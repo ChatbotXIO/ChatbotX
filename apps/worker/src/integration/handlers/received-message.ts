@@ -19,6 +19,7 @@ import {
   isUnpromotedStandbyCopy,
   messageCleanupService,
   messageService,
+  pendingAdClickService,
   queueMessageCreatedEvent,
   queueWorkspaceRealtimeEvent,
   quotaEnforcementService,
@@ -723,6 +724,29 @@ export const receiveMessage = async (
       })
     }
 
+    // The ad touch is written after the save and only for a new message, so a
+    // worker that stops in between would lose the click for good: the retry
+    // finds the message stored. Remember the click first; the touch write
+    // deletes it, and a repair job logs the ones left behind. Best effort: a
+    // failure is logged inside and never stops the message. A redelivery or
+    // retry finds the row written again; it is settled right after the save.
+    const pendingAdClick =
+      parsedMessage.referral &&
+      incomingMessage.sourceId &&
+      incomingMessage.messageType !== "outgoing"
+        ? {
+            sourceId: incomingMessage.sourceId,
+            referral: parsedMessage.referral,
+          }
+        : null
+    const holdsAd = pendingAdClick
+      ? await pendingAdClickService.record({
+          workspaceId: inbox.workspaceId,
+          contactInboxId: contactInbox.id,
+          ...pendingAdClick,
+        })
+      : false
+
     const { message: newMessage, isNew: isNewMessage } =
       await saveAndBroadcastMessage({
         inbox,
@@ -737,6 +761,23 @@ export const receiveMessage = async (
         contactInfoCaptureTypes,
         ...systemFieldUpdates,
       })
+
+    // The live touch only runs for a new message, so a stored one (redelivery,
+    // or a retry after a worker stopped) logs it here. Deduplicated by the
+    // message's key, so a click already logged adds nothing; it removes the row.
+    if (pendingAdClick && holdsAd && !isNewMessage) {
+      await pendingAdClickService.settleStoredMessage({
+        row: {
+          workspaceId: inbox.workspaceId,
+          contactId: contactInbox.contactId,
+          contactInboxId: contactInbox.id,
+          channel: contactInbox.channel,
+          sourceId: pendingAdClick.sourceId,
+          referral: pendingAdClick.referral,
+        },
+        messageCreatedAt: newMessage.createdAt,
+      })
+    }
 
     // After the message is stored, so a failed write never loses the message.
     // Rethrown: the job retries with the same deterministic jobId, the stored

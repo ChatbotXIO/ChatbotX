@@ -1,10 +1,20 @@
 import { sql } from "drizzle-orm"
-import { check, index, jsonb, pgEnum, pgTable, text } from "drizzle-orm/pg-core"
+import {
+  check,
+  index,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/pg-core"
 import {
   type MessagingAdOperationInput,
   messagingAdChannelTypes,
   messagingAdCreateStateValues,
+  messagingAdKindValues,
   messagingAdPublishStateValues,
+  type PartnershipAdInput,
 } from "../partials/messaging-ad"
 import { bigintAsString, sharedColumns } from "../partials/shared"
 import { userModel } from "./auth-user"
@@ -17,6 +27,8 @@ export const messagingAdChannel = pgEnum(
   "messagingAdChannel",
   messagingAdChannelTypes.options as [string, ...string[]],
 )
+
+export const messagingAdKind = pgEnum("messagingAdKind", messagingAdKindValues)
 
 export const messagingAdCreateState = pgEnum(
   "messagingAdCreateState",
@@ -53,6 +65,7 @@ export const messagingAdOperationModel = pgTable(
         onUpdate: "cascade",
       }),
     channel: messagingAdChannel().notNull(),
+    kind: messagingAdKind().notNull().default("messaging"),
     // Exactly one of these three is set, matching `channel` — enforced by
     // the check constraint below (mirrors AdsConversionEvent's pattern).
     integrationWhatsappId: bigintAsString().references(
@@ -76,16 +89,28 @@ export const messagingAdOperationModel = pgTable(
     metaAdSetId: text(),
     metaAdCreativeId: text(),
     metaAdId: text(),
-    input: jsonb().$type<MessagingAdOperationInput>().notNull(),
+    /** Snapshot of a `messaging` row; null for a `partnership` row. */
+    input: jsonb().$type<MessagingAdOperationInput>(),
+    /** Snapshot of a `partnership` row; null for a `messaging` row. */
+    partnershipInput: jsonb().$type<PartnershipAdInput>(),
     lastError: text(),
     /** Best-effort cleanup (delete/pause compensation) failure — observable, never silently swallowed. */
     cleanupError: text(),
+    /**
+     * Caller-chosen key that makes a create idempotent within a workspace (a
+     * creator partnership ad): a second create with the same key finds this
+     * row instead of making another ad tree. Null for rows without one.
+     */
+    idempotencyKey: text(),
     createdBy: bigintAsString().references(() => userModel.id, {
       onDelete: "set null",
       onUpdate: "cascade",
     }),
   },
   (table) => [
+    uniqueIndex("MessagingAdOperation_workspaceId_idempotencyKey_idx")
+      .on(table.workspaceId, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
     index("MessagingAdOperation_workspaceId_idx").using(
       "btree",
       table.workspaceId.asc().nullsLast(),
@@ -101,6 +126,12 @@ export const messagingAdOperationModel = pgTable(
     index("MessagingAdOperation_integrationInstagramId_idx").using(
       "btree",
       table.integrationInstagramId.asc().nullsLast(),
+    ),
+    check(
+      "MessagingAdOperation_kind_input_check",
+      // A messaging row carries `input` only; a partnership row carries
+      // `partnershipInput` only and runs on Instagram.
+      sql`(${table.kind} = 'messaging' AND ${table.input} IS NOT NULL AND ${table.partnershipInput} IS NULL) OR (${table.kind} = 'partnership' AND ${table.partnershipInput} IS NOT NULL AND ${table.input} IS NULL AND ${table.channel} = 'instagram')`,
     ),
     check(
       "MessagingAdOperation_channel_integration_check",

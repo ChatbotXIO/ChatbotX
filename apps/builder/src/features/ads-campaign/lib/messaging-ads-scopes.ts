@@ -1,5 +1,8 @@
 import type { MessagingAdChannel } from "@chatbotx.io/database/partials"
-import { FACEBOOK_ADS_SCOPES } from "@chatbotx.io/integration-facebook-ads"
+import {
+  FACEBOOK_ADS_SCOPES,
+  PARTNERSHIP_ADS_SCOPES,
+} from "@chatbotx.io/integration-facebook-ads"
 
 /**
  * Per-channel scope additions on top of the base `FACEBOOK_ADS_SCOPES` — v3
@@ -26,4 +29,17 @@ export function messagingAdsScopesForChannel(
 ): readonly string[] {
   const extra = MESSAGING_ADS_EXTRA_SCOPES[channel]
   return [...new Set([...FACEBOOK_ADS_SCOPES, ...extra])]
+}
+
+/**
+ * The Instagram scopes plus the partnership extras, asked only when someone
+ * connects (or reconnects) to promote creator posts.
+ */
+export function partnershipAdsScopes(): readonly string[] {
+  return [
+    ...new Set([
+      ...messagingAdsScopesForChannel("instagram"),
+      ...PARTNERSHIP_ADS_SCOPES,
+    ]),
+  ]
 }

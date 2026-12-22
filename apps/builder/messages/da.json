@@ -3033,6 +3033,13 @@
       "dataManager": "Data Manager API (anbefalet)",
       "legacy": "Gammelt upload-API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads-adgangsniveau",
+      "hint": "Angiv det adgangsniveau, Google har godkendt for dette Google Cloud-projekt.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Henviserens navn"
     },
@@ -3139,6 +3146,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS-samtykke"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App-ID",
+      "secret": "App-hemmelighed",
+      "secretKeepHint": "Lad feltet stå tomt for at beholde den gemte app-hemmelighed.",
+      "secretIsSet": "En app-hemmelighed er angivet.",
+      "secretIsNotSet": "Ingen app-hemmelighed er angivet.",
+      "secretRequired": "Indtast app-hemmeligheden: der er ikke gemt nogen endnu.",
+      "authorizationUrl": "Annoncørens autorisations-URL",
+      "authorizationUrlHint": "Kopiér den fra din TikTok-appside (Basic Information). Den skal være en TikTok-adresse, der starter med https://.",
+      "redirectUrl": "Omdirigerings-URL",
+      "redirectUrlHint": "Tilføj denne URL til appens omdirigerings-URL'er på TikTok."
     }
   },
   "flows": {
@@ -4285,6 +4305,38 @@
         "hint": "Disse annoncer ligger i andre annoncekonti eller er arkiveret eller slettet."
       }
     },
+    "google": {
+      "network": {
+        "label": "Netværk",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads-kampagner",
+        "total": "I alt",
+        "empty": "Ingen kampagner på denne Google Ads-konto i dette interval.",
+        "search": "Søg i kampagner"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads er ikke tilsluttet",
+          "body": "Tilslut Google Ads for at se kampagnestatistik."
+        },
+        "reconnectRequired": {
+          "title": "Tilslut Google Ads igen",
+          "body": "Google Ads-forbindelsen er udløbet eller har mistet sine tilladelser. Tilslut igen for at fortsætte."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads-kontoen blev ikke fundet",
+          "body": "Den tilsluttede Google-bruger kan ikke længere læse denne Google Ads-konto."
+        },
+        "unavailable": {
+          "title": "Google Ads-statistik er midlertidigt utilgængelig",
+          "body": "Google begrænser, hvor ofte kampagnestatistik kan læses. Prøv igen om ca. {minutes} minutter."
+        }
+      },
+      "stale": "Google Ads-statistikken kunne ikke opdateres. Viser data fra {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} bruges ikke længere til at læse statistik og administrere annoncer i ChatbotX.\nChatbotX fjerner denne forbindelse. Metas tilladelser ads_management og ads_read tilbagekaldes for den Facebook-konto kun, når ingen anden forbindelse stadig bruger dem; andre tilladelser tilbagekaldes aldrig.\nStatistik, der allerede er synkroniseret, bevares. Annoncer, der kører på Meta, stoppes ikke."
@@ -4304,8 +4356,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Sender konverteringer fra samtaler til Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Lader ChatbotX se dine TikTok-annoncørkonti."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} mere",
+        "disconnectDescription": "ChatbotX holder op med at bruge denne TikTok-autorisation og beder TikTok tilbagekalde adgangstokenet. Dine TikTok-annoncekonti og annoncer ændres ikke. TikTok-kanalen (beskeder, kommentarer, opslag) påvirkes ikke."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Understøttes ikke endnu: ChatbotX venter på TikToks godkendelse. Intet er ændret på din konto.",
+      "reconnectRequired": "Opret forbindelsen igen for at give én tilladelse mere."
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "Opdater",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-annoncer kræver stadig en tilknyttet Facebook-side (et Meta-krav) — du vælger den, når du opretter en annonce.",
       "emptyDashboardNote": "Annoncer oprettet her vises automatisk i annonceoversigten og statistikken."
+    },
+    "partnership": {
+      "cta": "Fremhæv et opslag fra en creator",
+      "title": "Fremhæv et opslag fra en creator",
+      "description": "Vælg et opslag, hvor en creator har tagget dit brand, og opret en sat på pause-annonce ud fra det. Intet kører, før du udgiver den.",
+      "postsLabel": "Creator-opslag",
+      "emptyTitle": "Ingen creator-opslag endnu",
+      "emptyHint": "Et opslag vises her, når en creator tagger din Instagram-konto som betalt partner eller inviterer den som medarbejder, og Meta viser det for din virksomhed.",
+      "viewPost": "Se opslag",
+      "ready": "Klar til annoncer",
+      "notReady": "Ikke tilgængelig til annoncer",
+      "loadMore": "Indlæs flere",
+      "loadFailed": "Creator-opslag kunne ikke indlæses.",
+      "businessMissing": "Denne annoncekonto ejes ikke af en Meta Business Manager, hvilket creator-opslag kræver. Vælg en anden annoncekonto.",
+      "postRequired": "Vælg først et opslag.",
+      "createDraft": "Opret annonce på pause",
+      "created": "Partnerskabsannoncen er oprettet som kladde. Den er på pause, indtil du udgiver den."
     },
     "insights": {
       "title": "Ydeevne",

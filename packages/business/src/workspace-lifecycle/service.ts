@@ -78,6 +78,7 @@ import { integrationOpenRouterService } from "../integration-openrouter/service"
 import { integrationSeedanceService } from "../integration-seedance/service"
 import { integrationSendGridService } from "../integration-sendgrid/service"
 import { integrationSmsService } from "../integration-sms/service"
+import { integrationTiktokAdsService } from "../integration-tiktok-ads/service"
 import { purgeLeaderboardDataForWorkspace } from "../leaderboard/purge"
 import { logger } from "../logger"
 import { shopifyIntegrationService } from "../shopify/integration.service"
@@ -211,6 +212,8 @@ class WorkspaceLifecycleService extends BaseService {
       ["openrouter", integrationOpenRouterService],
       ["seedance", integrationSeedanceService],
       ["sendgrid", integrationSendGridService],
+      // TikTok tokens never expire: revoke it at TikTok.
+      ["tiktok-ads", integrationTiktokAdsService],
       // Store sources: the stores stop calling the workspace's webhook URLs.
       ["shopify", shopifyIntegrationService],
       ["woocommerce", wooCommerceIntegrationService],

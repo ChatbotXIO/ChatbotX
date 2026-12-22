@@ -16,6 +16,14 @@ export const messagingAdChannelTypes = z.enum([
 export type MessagingAdChannel = z.infer<typeof messagingAdChannelTypes>
 
 /**
+ * What a `MessagingAdOperation` row is: a Click-to-Message ad (`input` holds
+ * its wizard snapshot) or a creator partnership ad (`partnershipInput` holds
+ * its snapshot). Exactly one of the two snapshots is set, per kind (check
+ * constraint `MessagingAdOperation_kind_input_check`).
+ */
+export const messagingAdKindValues = ["messaging", "partnership"] as const
+
+/**
  * Furthest completed step of the durable create-with-reconcile flow
  * (campaign -> ad set -> ad creative -> ad, out/plan/ctm-ctid-ads-manager.md
  * "Durable operation model"). Monotonic — never regresses except to
@@ -151,6 +159,12 @@ export function isStoredImageMedia(
   return media.kind === "image" && "imageKey" in media
 }
 
+/** The campaign-level settings every messaging-style ad create carries (Click-to-Message and creator partnership alike). */
+export type MessagingAdCampaignInput = {
+  specialAdCategories: string[]
+  specialAdCategoryCountry?: string[]
+}
+
 export type MessagingAdOperationInput = {
   adAccountId: string
   /**
@@ -159,11 +173,7 @@ export type MessagingAdOperationInput = {
    * operation can re-resolve the same Page without a full wizard resubmission.
    */
   whatsappPageIntegrationId?: string
-  campaign: {
-    name: string
-    specialAdCategories: string[]
-    specialAdCategoryCountry?: string[]
-  }
+  campaign: MessagingAdCampaignInput & { name: string }
   adSet: {
     dailyBudgetMinorUnits: number
     targeting: MessagingAdTargetingInput
@@ -174,4 +184,17 @@ export type MessagingAdOperationInput = {
     media: MessagingAdCreativeMediaInput
     welcomeMessage: MessagingAdWelcomeMessageInput
   }
+}
+
+/**
+ * Snapshot of a creator partnership ad draft, kept so a retry can replay the
+ * same create. The post itself is re-read from Meta by `contentId` on every
+ * run (author and permalink are never trusted from the client).
+ */
+export type PartnershipAdInput = {
+  adAccountId: string
+  /** Meta's `content_id` of the creator's Instagram media (Content Discovery API). */
+  contentId: string
+  campaign: MessagingAdCampaignInput
+  adSet: MessagingAdOperationInput["adSet"]
 }

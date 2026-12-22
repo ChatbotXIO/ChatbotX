@@ -79,6 +79,7 @@ import { refreshChannelTokens } from "./handlers/refresh-channel-tokens"
 import { refreshLicense } from "./handlers/refresh-license"
 import { refreshSocialAccountTokens } from "./handlers/refresh-social-account-tokens"
 import { registerSchedules } from "./handlers/register-schedules"
+import { repairPendingAdClicks } from "./handlers/repair-pending-ad-clicks"
 import { requeueStuckMediaNormalize } from "./handlers/requeue-stuck-media-normalize"
 import { scanAbandonedCarts } from "./handlers/scan-abandoned-carts"
 import { scanAiHandoverBulkRuns } from "./handlers/scan-ai-handover-bulk-runs"
@@ -191,6 +192,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.scanAppointmentReminders:
               await scanAppointmentReminders(job.data.data)
+              return
+
+            case ScheduleJobData.repairPendingAdClicks:
+              await repairPendingAdClicks()
               return
 
             case ScheduleJobData.scanAbandonedCarts:

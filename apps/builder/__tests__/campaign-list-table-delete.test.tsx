@@ -80,6 +80,7 @@ const row = (
   id: "op-1",
   workspaceId: "ws-1",
   channel: "messenger",
+  kind: "messaging",
   adAccountId: "act_1",
   name: "Spring sale",
   createState: "adCreated",

@@ -25,6 +25,7 @@ import type { CredentialScope } from "./scope"
 import { StripeSettings } from "./stripe/stripe-settings"
 import { ThreadsSettings } from "./threads/threads-settings"
 import { TiktokSettings } from "./tiktok/tiktok-settings"
+import { TiktokAdsSettings } from "./tiktok-ads/tiktok-ads-settings"
 import { TiktokPublishingSettings } from "./tiktok-publishing/tiktok-publishing-settings"
 import { WhatsappSettings } from "./whatsapp/whatsapp-settings"
 import { ZaloSettings } from "./zalo/zalo-settings"
@@ -98,6 +99,7 @@ export async function ManagePlatformCredentials({
     giphyResult,
     tiktokResult,
     tiktokPublishingResult,
+    tiktokAdsResult,
     makeResult,
     stripeResult,
     stripeWebhookResult,
@@ -113,6 +115,7 @@ export async function ManagePlatformCredentials({
     resolveCard(scopedUserId, "giphy"),
     resolveCard(scopedUserId, "tiktok"),
     resolveCard(scopedUserId, "tiktokPublishing"),
+    resolveCard(scopedUserId, "tiktokAds"),
     resolveCard(scopedUserId, "make"),
     resolveCard(scopedUserId, "stripe"),
     hasPlatformStripeWebhook({ userId: scopedUserId }),
@@ -144,6 +147,8 @@ export async function ManagePlatformCredentials({
     tiktokPublishingResult.status === "fulfilled"
       ? tiktokPublishingResult.value
       : emptyCard
+  const tiktokAds =
+    tiktokAdsResult.status === "fulfilled" ? tiktokAdsResult.value : emptyCard
   const make = makeResult.status === "fulfilled" ? makeResult.value : emptyCard
   const stripe =
     stripeResult.status === "fulfilled" ? stripeResult.value : emptyCard
@@ -233,6 +238,11 @@ export async function ManagePlatformCredentials({
           callbackOrigin={providerOriginFor(tiktokPublishing.isInherited)}
           isInherited={tiktokPublishing.isInherited}
           publicConfig={tiktokPublishing.publicConfig}
+        />
+        <TiktokAdsSettings
+          callbackOrigin={providerOriginFor(tiktokAds.isInherited)}
+          isInherited={tiktokAds.isInherited}
+          publicConfig={tiktokAds.publicConfig}
         />
         <GiphySettings
           isConfigured={giphy.publicConfig !== null}

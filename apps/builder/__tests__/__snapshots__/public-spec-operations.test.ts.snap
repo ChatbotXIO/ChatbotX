@@ -24,6 +24,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.createPartnershipAd",
+    "path": "/v1/ads/partnership-ads",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createRule",
     "path": "/v1/ads/conversion-rules",
   },
@@ -46,6 +51,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectReportingConnection",
     "path": "/v1/ads/reporting-connections/workspace",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.disconnectTikTokAds",
+    "path": "/v1/ads/tiktok-connection",
   },
   {
     "method": "GET",
@@ -71,6 +81,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getCampaignAdAccountDetails",
     "path": "/v1/ads/campaigns/ad-accounts/{adAccountId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getCampaignPerformanceReport",
+    "path": "/v1/ads/reports/campaign-performance",
   },
   {
     "method": "POST",
@@ -151,6 +166,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.listCustomAudiences",
     "path": "/v1/ads/custom-audiences",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listPartnershipContent",
+    "path": "/v1/ads/partnership-content",
   },
   {
     "method": "GET",

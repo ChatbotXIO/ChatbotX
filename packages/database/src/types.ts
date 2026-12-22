@@ -40,6 +40,7 @@ export type ConversionHistoryBackfillModel =
   typeof schema.conversionHistoryBackfillModel.$inferSelect
 export type ContactReferralEventModel =
   typeof schema.contactReferralEventModel.$inferSelect
+export type PendingAdClickModel = typeof schema.pendingAdClickModel.$inferSelect
 export type FieldModel = typeof schema.customFieldModel.$inferSelect
 export type AutomatedResponseModel =
   typeof schema.automatedResponseModel.$inferSelect

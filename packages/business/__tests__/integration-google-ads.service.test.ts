@@ -91,6 +91,7 @@ describe("IntegrationGoogleAdsService", () => {
     mocks.findByIntegrationId.mockResolvedValue({ status: "connected" })
     mocks.resolveOwner.mockResolvedValue("owner-1")
     mocks.resolveForOwner.mockResolvedValue({
+      id: "cred-9",
       config: {
         clientId: "client-id",
         clientSecret: "client-secret",
@@ -185,7 +186,12 @@ describe("IntegrationGoogleAdsService", () => {
     test("returns the owner's platform googleAds developer token", async () => {
       expect(
         await integrationGoogleAdsService.resolveDeveloperToken("ws-1"),
-      ).toEqual({ kind: "available", developerToken: "dev-token" })
+      ).toEqual({
+        kind: "available",
+        developerToken: "dev-token",
+        credentialId: "cred-9",
+        accessLevel: "explorer",
+      })
       expect(mocks.resolveOwner).toHaveBeenCalledWith("ws-1")
       expect(mocks.resolveForOwner).toHaveBeenCalledWith({
         ownerId: "owner-1",
@@ -210,16 +216,27 @@ describe("IntegrationGoogleAdsService", () => {
     })
 
     test.each([
-      ["no token configured", { config: { clientId: "c", clientSecret: "s" } }],
+      [
+        "no token configured",
+        { id: "cred-9", config: { clientId: "c", clientSecret: "s" } },
+      ],
       [
         "an empty token",
-        { config: { clientId: "c", clientSecret: "s", developerToken: "" } },
+        {
+          id: "cred-9",
+          config: { clientId: "c", clientSecret: "s", developerToken: "" },
+        },
       ],
     ])("an absent token is available without one (%s)", async (_n, credential) => {
       mocks.resolveForOwner.mockResolvedValue(credential)
       expect(
         await integrationGoogleAdsService.resolveDeveloperToken("ws-1"),
-      ).toEqual({ kind: "available", developerToken: undefined })
+      ).toEqual({
+        kind: "available",
+        developerToken: undefined,
+        credentialId: "cred-9",
+        accessLevel: "explorer",
+      })
     })
 
     test("isConfigured needs client id and client secret only", async () => {

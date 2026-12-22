@@ -1,11 +1,16 @@
 import {
   adsAnalyticsService,
   integrationFacebookAdsService,
+  integrationTiktokAdsService,
 } from "@chatbotx.io/business"
 import {
   adPerformanceReportQuerySchema,
   adPerformanceReportSchema,
 } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
+import {
+  campaignPerformanceReportQuerySchema,
+  campaignPerformanceReportSchema,
+} from "@chatbotx.io/business/ads-analytics/campaign-performance-report-schema"
 import {
   adConversationsReportQuerySchema,
   adConversationsReportSchema,
@@ -51,6 +56,30 @@ const adPerformanceRequest = adPerformanceReportQuerySchema.meta({
       withConversationsOnly: true,
       sortBy: "conversations",
       page: 2,
+    },
+  ],
+})
+
+const campaignPerformanceExample = {
+  network: "google",
+  from: "2026-12-01",
+  to: "2026-12-07",
+} as const
+
+const campaignPerformanceRequest = campaignPerformanceReportQuerySchema.meta({
+  examples: [
+    campaignPerformanceExample,
+    { ...campaignPerformanceExample, sortBy: "clicks", search: "brand" },
+  ],
+})
+
+const campaignPerformanceResponse = campaignPerformanceReportSchema.meta({
+  examples: [
+    { state: "notConnected" },
+    {
+      state: "unavailable",
+      reason: "appThrottled",
+      retryAfterSeconds: 3600,
     },
   ],
 })
@@ -188,6 +217,24 @@ export const adsReportingPublicRouter = {
       }),
     ),
 
+  getCampaignPerformanceReport: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/campaign-performance",
+      summary: "Get campaign performance report",
+      description: `Every campaign of the workspace's connected ad account with its cost (\`spend\`), impressions, clicks, \`ctr\`, \`cpc\` and \`cpm\` for a range of at most 366 days (the Ads page, Google). Only \`network: "google"\` exists today (a workspace has one connected Google Ads account, returned as \`adAccount\`). Cost is in \`adAccount.currency\`, days are read in \`adAccount.timezone\`. Search, sort and paging run on one stored copy of the report: pass the returned \`snapshotId\` back for another page or order without a new Google call. The copy is fresh for 60 minutes. Google limits reads per day for the whole Google Cloud project: when that budget is used up or Google fails, the last copy is served as \`ready\` with \`isStale: true\`, \`dataAsOf\` and an \`appThrottled\` or \`providerUnavailable\` warning; with no copy the state is \`unavailable\` (retry after \`retryAfterSeconds\`). \`notConnected\` and \`reconnectRequired\` need the Google Ads connection fixed in the builder (see \`ads.listConnectionStatuses\`); \`adAccountNotFound\` means the Google user lost access to the connected account; \`tooLarge\` is a range over 366 days or more than 2,000 campaigns.`,
+      tags: ["Ads"],
+    })
+    .input(campaignPerformanceRequest)
+    .output(campaignPerformanceResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context, input }) =>
+      adsAnalyticsService.getCampaignPerformanceReport({
+        ...input,
+        workspaceId: context.workspace.id,
+      }),
+    ),
+
   getDailyPerformanceReport: workspaceTokenAuthAPI
     .route({
       method: "GET",
@@ -261,7 +308,7 @@ export const adsReportingPublicRouter = {
       path: "/v1/ads/connection-statuses",
       summary: "List ads connection statuses",
       description:
-        "The state of every ads connection: the workspace's Meta Ads connection (`adsWide`), one `clickToMessage` item for every ads-eligible channel integration, connected or not (`notConnected` has no ads connection; `unsupported` is an Instagram account connected through native login, which cannot run these ads), and Google Ads (`googleAds`). `reconnectRequired` covers invalid and expired connections, which `ads.listConnections` omits; reconnecting happens in the builder. No Meta call is made.",
+        "The state of every ads connection: the workspace's Meta Ads connection (`adsWide`), one `clickToMessage` item for every ads-eligible channel integration, connected or not (`notConnected` has no ads connection; `unsupported` is an Instagram account connected through native login, which cannot run these ads), Google Ads (`googleAds`) and the TikTok Ads authorization (`tiktokAds`: its `advertisers` and a `capability`; `pending` means the platform has no approved TikTok app yet, so connecting is refused with nothing changed). `reconnectRequired` covers invalid and expired connections, which `ads.listConnections` omits; reconnecting happens in the builder. No Meta call is made.",
       tags: ["Ads"],
     })
     .input(z.object({}))
@@ -288,5 +335,20 @@ export const adsReportingPublicRouter = {
       await integrationFacebookAdsService.revokeAndDisconnect(
         context.workspace.id,
       )
+    }),
+
+  disconnectTikTokAds: adminTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/ads/tiktok-connection",
+      summary: "Disconnect workspace TikTok Ads authorization",
+      description:
+        "Deletes the workspace's TikTok Ads authorization (`tiktokAds` in `ads.listConnectionStatuses`) and asks TikTok to revoke its access token (best effort: a failed revoke never blocks the delete). The TikTok channel (messages, comments, posts) is not touched. Safe to repeat: 204 also when nothing is connected. Still allowed on a workspace whose plan has expired. Connecting needs the builder (an OAuth redirect). Needs a full-access token with the `adsAdmin` scope.",
+      successStatus: 204,
+      tags: ["Ads"],
+    })
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(async ({ context }) => {
+      await integrationTiktokAdsService.disconnect(context.workspace.id)
     }),
 }

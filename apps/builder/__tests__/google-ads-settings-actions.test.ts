@@ -57,6 +57,7 @@ type UpdateInput = {
   clientSecret?: string
   developerToken?: string
   uploadMethod?: "dataManager" | "legacy"
+  accessLevel?: "explorer" | "basic" | "standard"
 }
 
 const callDelete = deleteGoogleAdsSettingsAction as unknown as (
@@ -94,6 +95,8 @@ describe("Google Ads credential actions", () => {
       clientId: "client-id",
       clientSecret: "client-secret",
       developerToken: "dev-token",
+      uploadMethod: "dataManager",
+      accessLevel: "basic",
     })
 
     expect(findDecryptedSpy).not.toHaveBeenCalled()
@@ -104,6 +107,8 @@ describe("Google Ads credential actions", () => {
         clientId: "client-id",
         clientSecret: "client-secret",
         developerToken: "dev-token",
+        uploadMethod: "dataManager",
+        accessLevel: "basic",
       },
     })
   })
@@ -111,7 +116,13 @@ describe("Google Ads credential actions", () => {
   test("a fully submitted credential overwrites an undecryptable stored row", async () => {
     findDecryptedSpy.mockRejectedValue(new Error("decrypt failed"))
 
-    await update({ clientId: "c", clientSecret: "s", developerToken: "d" })
+    await update({
+      clientId: "c",
+      clientSecret: "s",
+      developerToken: "d",
+      uploadMethod: "dataManager",
+      accessLevel: "explorer",
+    })
 
     expect(upsertSpy).toHaveBeenCalledTimes(1)
   })
@@ -136,6 +147,33 @@ describe("Google Ads credential actions", () => {
       clientSecret: "stored-secret",
       developerToken: "stored-token",
     })
+  })
+
+  test("keeps the stored access level when it is omitted, and replaces it when given", async () => {
+    findDecryptedSpy.mockResolvedValue({
+      config: { ...STORED, accessLevel: "standard" },
+    })
+
+    await update({ clientId: "c" })
+    expect(upsertSpy.mock.calls[0]?.[0].config.accessLevel).toBe("standard")
+
+    await update({ clientId: "c", accessLevel: "basic" })
+    expect(upsertSpy.mock.calls[1]?.[0].config.accessLevel).toBe("basic")
+  })
+
+  test("keeps the stored upload method when all secrets and the access level are resubmitted without it", async () => {
+    findDecryptedSpy.mockResolvedValue({
+      config: { ...STORED, uploadMethod: "legacy" },
+    })
+
+    await update({
+      clientId: "c",
+      clientSecret: "s",
+      developerToken: "d",
+      accessLevel: "basic",
+    })
+
+    expect(upsertSpy.mock.calls[0]?.[0].config.uploadMethod).toBe("legacy")
   })
 
   test("replaces only the secret that was re-entered", async () => {

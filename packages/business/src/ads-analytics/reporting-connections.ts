@@ -2,7 +2,10 @@ import type { HiddenFeature } from "@chatbotx.io/database/partials"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { channelIntegrationService } from "../channel-integration/service"
 import { tenantService } from "../enterprise/tenant/service"
+import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { integrationGoogleAdsService } from "../integration-google-ads/service"
+import { integrationTiktokAdsService } from "../integration-tiktok-ads/service"
+import { platformCredentialService } from "../platform-credential/service"
 import { workspaceService } from "../workspace/service"
 import type {
   ClickToMessageConnection,
@@ -139,12 +142,44 @@ async function googleAdsItems(
   ]
 }
 
+async function tiktokAdsItems(
+  workspaceId: string,
+): Promise<ConnectionStatusItem[]> {
+  const row = await integrationTiktokAdsService.findByWorkspaceId(workspaceId)
+  if (row) {
+    return [
+      {
+        kind: "tiktokAds",
+        network: "tiktok",
+        label: row.advertisers[0]?.name ?? null,
+        status: "connected",
+        capability: "available",
+        advertisers: row.advertisers,
+      },
+    ]
+  }
+  const credential = await platformCredentialService.resolveForOwner({
+    ownerId: await resolveCredentialOwnerIdForWorkspace(workspaceId),
+    type: "tiktokAds",
+  })
+  return [
+    {
+      kind: "tiktokAds",
+      network: "tiktok",
+      label: null,
+      status: "notConnected",
+      capability: credential ? "available" : "pending",
+      advertisers: [],
+    },
+  ]
+}
+
 /** The connection kinds each hidden feature removes (white-label). */
 const KINDS_HIDDEN_BY_FEATURE: Record<
   HiddenFeature,
   readonly ConnectionKind[]
 > = {
-  ads: ["adsWide", "clickToMessage", "googleAds"],
+  ads: ["adsWide", "clickToMessage", "googleAds", "tiktokAds"],
   "ads.meta": ["adsWide", "clickToMessage"],
   "ads.google": ["googleAds"],
 }
@@ -165,12 +200,13 @@ export async function listConnectionStatuses(input: {
     [...hiddenFeatures].flatMap((feature) => KINDS_HIDDEN_BY_FEATURE[feature]),
   )
   const isShown = (kind: ConnectionKind) => !hiddenKinds.has(kind)
-  const [adsWide, clickToMessage, googleAds] = await Promise.all([
+  const [adsWide, clickToMessage, googleAds, tiktokAds] = await Promise.all([
     isShown("adsWide") ? adsWideItems(workspaceId) : [],
     isShown("clickToMessage")
       ? listMessagingAdsIntegrations({ workspaceId })
       : [],
     isShown("googleAds") ? googleAdsItems(workspaceId) : [],
+    isShown("tiktokAds") ? tiktokAdsItems(workspaceId) : [],
   ])
-  return { items: [...adsWide, ...clickToMessage, ...googleAds] }
+  return { items: [...adsWide, ...clickToMessage, ...googleAds, ...tiktokAds] }
 }

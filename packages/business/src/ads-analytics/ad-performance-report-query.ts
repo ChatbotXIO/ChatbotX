@@ -57,15 +57,16 @@ const compareValues = (a: number | string, b: number | string): number => {
   return a < b ? -1 : 1
 }
 
-/** Nulls last in either direction, ties broken by ad id so paging is stable. */
-function compareRows(
-  a: AdPerformanceRow,
-  b: AdPerformanceRow,
-  key: AdReportSortKey,
+/** Nulls last in either direction, ties broken by the row's id so paging is stable. */
+export function compareBySortValue<Row>(
+  a: Row,
+  b: Row,
+  sortValue: (row: Row) => SortValue,
   direction: "asc" | "desc",
+  idOf: (row: Row) => string,
 ): number {
-  const left = sortValueOf(a, key)
-  const right = sortValueOf(b, key)
+  const left = sortValue(a)
+  const right = sortValue(b)
   if (left === null || right === null) {
     if (left !== right) {
       return left === null ? 1 : -1
@@ -74,20 +75,33 @@ function compareRows(
     const order = compareValues(left, right)
     return direction === "asc" ? order : -order
   }
-  return compareValues(a.adId, b.adId)
+  return compareValues(idOf(a), idOf(b))
 }
 
-type ReportPage = {
-  rows: AdPerformanceRow[]
+type ReportPage<Row> = {
+  rows: Row[]
   totalCount: number
   pageCount: number
+}
+
+/** One page of already filtered and sorted rows, with the counts of the whole match. */
+export function pageOf<Row>(
+  matching: readonly Row[],
+  input: { page: number; perPage: number },
+): ReportPage<Row> {
+  const start = (input.page - 1) * input.perPage
+  return {
+    rows: matching.slice(start, start + input.perPage),
+    totalCount: matching.length,
+    pageCount: Math.ceil(matching.length / input.perPage),
+  }
 }
 
 /** Filter, then sort, then page: the table's controls never reach the snapshot's totals. */
 export function queryRows(
   rows: readonly AdPerformanceRow[],
   input: ParsedAdPerformanceReportInput,
-): ReportPage {
+): ReportPage<AdPerformanceRow> {
   const needle = input.search?.toLowerCase()
   const statuses = input.statuses?.length ? new Set(input.statuses) : null
   const matching = rows
@@ -98,11 +112,14 @@ export function queryRows(
     )
     .filter((row) => !input.withConversationsOnly || row.conversations > 0)
     .filter((row) => !needle || matchesSearch(row, needle))
-    .sort((a, b) => compareRows(a, b, input.sortBy, input.sortDirection))
-  const start = (input.page - 1) * input.perPage
-  return {
-    rows: matching.slice(start, start + input.perPage),
-    totalCount: matching.length,
-    pageCount: Math.ceil(matching.length / input.perPage),
-  }
+    .sort((a, b) =>
+      compareBySortValue(
+        a,
+        b,
+        (row) => sortValueOf(row, input.sortBy),
+        input.sortDirection,
+        (row) => row.adId,
+      ),
+    )
+  return pageOf(matching, input)
 }

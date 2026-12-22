@@ -1709,6 +1709,38 @@
         "hint": "המודעות האלה שייכות לחשבונות מודעות אחרים, או שהועברו לארכיון או נמחקו."
       }
     },
+    "google": {
+      "network": {
+        "label": "רשת",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "קמפיינים ב-Google Ads",
+        "total": "סה\"כ",
+        "empty": "אין קמפיינים בחשבון Google Ads הזה בטווח זה.",
+        "search": "חיפוש קמפיינים"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads לא מחובר",
+          "body": "חברו את Google Ads כדי לראות סטטיסטיקות קמפיינים."
+        },
+        "reconnectRequired": {
+          "title": "חברו מחדש את Google Ads",
+          "body": "החיבור ל-Google Ads פג תוקף או איבד את ההרשאות. חברו מחדש כדי להמשיך."
+        },
+        "adAccountNotFound": {
+          "title": "חשבון Google Ads לא נמצא",
+          "body": "משתמש Google המחובר כבר לא יכול לקרוא את חשבון Google Ads הזה."
+        },
+        "unavailable": {
+          "title": "סטטיסטיקות Google Ads אינן זמינות זמנית",
+          "body": "Google מגבילה את תדירות קריאת סטטיסטיקות הקמפיינים. נסו שוב בעוד כ-{minutes} דקות."
+        }
+      },
+      "stale": "לא ניתן היה לרענן את סטטיסטיקות Google Ads. מוצגים נתונים מ-{time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} יפסיק לשמש לקריאת סטטיסטיקה ולניהול מודעות ב-ChatbotX.\nChatbotX יסיר את החיבור הזה. ההרשאות ads_management ו-ads_read של Meta מבוטלות עבור חשבון Facebook זה רק אם אף חיבור אחר אינו משתמש בהן עוד; הרשאות אחרות אינן מבוטלות לעולם.\nסטטיסטיקה שכבר סונכרנה נשמרת. מודעות שרצות ב-Meta אינן נעצרות."
@@ -1728,8 +1760,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "שולח המרות משיחות אל Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "מאפשר ל-ChatbotX לראות את חשבונות המפרסם שלך ב-TikTok."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} נוספים",
+        "disconnectDescription": "ChatbotX יפסיק להשתמש בהרשאת TikTok זו ויבקש מ-TikTok לבטל את אסימון הגישה. חשבונות המודעות והמודעות שלך ב-TikTok לא ישתנו. ערוץ TikTok (הודעות, תגובות, פוסטים) לא יושפע."
       }
+    },
+    "errors": {
+      "notYetAvailable": "עדיין לא נתמך: ChatbotX ממתין לאישור של TikTok. לא השתנה דבר בחשבון שלך.",
+      "reconnectRequired": "חברו מחדש כדי להעניק הרשאה נוספת אחת."
     }
   },
   "googleSheets": {
@@ -9586,6 +9630,13 @@
       "dataManager": "Data Manager API (מומלץ)",
       "legacy": "ממשק העלאה ישן"
     },
+    "googleAdsAccessLevel": {
+      "label": "רמת גישה ל-Google Ads",
+      "hint": "הגדירו את רמת הגישה ש-Google אישרה לפרויקט Google Cloud הזה.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "שם הממליץ"
     },
@@ -9692,6 +9743,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "הסכמה ל-SMS"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "מזהה אפליקציה",
+      "secret": "סוד האפליקציה",
+      "secretKeepHint": "השאירו ריק כדי לשמור את סוד האפליקציה השמור.",
+      "secretIsSet": "סוד האפליקציה הוגדר.",
+      "secretIsNotSet": "סוד האפליקציה לא הוגדר.",
+      "secretRequired": "הזן את סוד האפליקציה: עדיין לא נשמר סוד.",
+      "authorizationUrl": "כתובת הרשאה של המפרסם",
+      "authorizationUrlHint": "העתק אותה מדף האפליקציה שלך ב-TikTok (Basic Information). חייבת להיות כתובת TikTok שמתחילה ב-https://.",
+      "redirectUrl": "כתובת הפניה",
+      "redirectUrlHint": "הוסף כתובת זו לכתובות ההפניה של האפליקציה ב-TikTok."
     }
   },
   "billing": {
@@ -11841,6 +11905,23 @@
       "refresh": "רענן",
       "whatsappPageRequiredNote": "מודעות Click-to-WhatsApp עדיין דורשות דף פייסבוק מקושר (דרישה של Meta) — תבחר אותו בעת יצירת מודעה.",
       "emptyDashboardNote": "מודעות שנוצרות כאן מופיעות אוטומטית בסקירת המודעות ובסטטיסטיקה."
+    },
+    "partnership": {
+      "cta": "קידום פוסט של יוצר תוכן",
+      "title": "קידום פוסט של יוצר תוכן",
+      "description": "בחרו פוסט שבו יוצר תוכן תייג את המותג שלכם וצרו ממנו מודעה מושהית. שום דבר לא רץ עד שתפרסמו אותה.",
+      "postsLabel": "פוסטים של יוצרי תוכן",
+      "emptyTitle": "אין עדיין פוסטים של יוצרי תוכן",
+      "emptyHint": "פוסט יופיע כאן כשיוצר תוכן יתייג את חשבון האינסטגרם שלכם כשותף בתשלום או יזמין אותו כמשתף פעולה, ו-Meta תציג אותו עבור העסק שלכם.",
+      "viewPost": "צפייה בפוסט",
+      "ready": "מוכן למודעות",
+      "notReady": "לא זמין למודעות",
+      "loadMore": "טעינת עוד",
+      "loadFailed": "לא ניתן לטעון את פוסטי יוצרי התוכן.",
+      "businessMissing": "חשבון המודעות הזה אינו בבעלות Meta Business Manager, שנדרש לפוסטים של יוצרי תוכן. בחרו חשבון מודעות אחר.",
+      "postRequired": "בחרו קודם פוסט.",
+      "createDraft": "יצירת מודעה מושהית",
+      "created": "מודעת השותפות נוצרה כטיוטה. היא נשארת מושהית עד שתפרסמו אותה."
     },
     "insights": {
       "title": "ביצועים",

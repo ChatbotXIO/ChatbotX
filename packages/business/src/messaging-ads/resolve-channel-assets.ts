@@ -33,6 +33,47 @@ export type ResolveMessagingAdChannelAssetsInput = {
   whatsappPageIntegrationId?: string
 }
 
+/** What a creator partnership ad needs from an Instagram channel: its resolver refuses a missing Page or professional account, so both ids are always set. */
+export type InstagramAdChannelAssets = MessagingAdChannelAssets & {
+  instagramActorId: string
+}
+
+export async function resolveInstagramAdAssets({
+  workspaceId,
+  integrationId,
+}: Pick<
+  ResolveMessagingAdChannelAssetsInput,
+  "workspaceId" | "integrationId"
+>): Promise<InstagramAdChannelAssets> {
+  const integration =
+    await integrationInstagramRepository.findWorkspaceIntegration({
+      id: integrationId,
+      workspaceId,
+    })
+  if (!integration) {
+    throw notFoundException("Instagram integration not found")
+  }
+  // Fail BEFORE the campaign is created — a missing Page or Instagram actor
+  // id would otherwise only surface as a Meta rejection at the ad-creative
+  // step, leaving an orphaned paused campaign + ad set behind (CTID requires
+  // object_story_spec.instagram_actor_id).
+  if (!integration.pageId) {
+    throw new ChatbotXException(
+      "This Instagram channel has no linked Facebook Page. Reconnect it before creating an ad.",
+      "messagingAdPageMissing",
+      400,
+    )
+  }
+  if (!integration.igId) {
+    throw new ChatbotXException(
+      "This Instagram channel is missing its Instagram professional account id. Reconnect it before creating an ad.",
+      "messagingAdInstagramActorMissing",
+      400,
+    )
+  }
+  return { pageId: integration.pageId, instagramActorId: integration.igId }
+}
+
 const LEADING_PLUS_RE = /^\+/
 const stripLeadingPlus = (value: string): string =>
   value.replace(LEADING_PLUS_RE, "")
@@ -71,35 +112,7 @@ const channelAssetResolvers: Record<
     }
     return { pageId: integration.pageId }
   },
-  instagram: async ({ workspaceId, integrationId }) => {
-    const integration =
-      await integrationInstagramRepository.findWorkspaceIntegration({
-        id: integrationId,
-        workspaceId,
-      })
-    if (!integration) {
-      throw notFoundException("Instagram integration not found")
-    }
-    // Fail BEFORE the campaign is created — a missing Page or Instagram actor
-    // id would otherwise only surface as a Meta rejection at the ad-creative
-    // step, leaving an orphaned paused campaign + ad set behind (CTID requires
-    // object_story_spec.instagram_actor_id).
-    if (!integration.pageId) {
-      throw new ChatbotXException(
-        "This Instagram channel has no linked Facebook Page. Reconnect it before creating an ad.",
-        "messagingAdPageMissing",
-        400,
-      )
-    }
-    if (!integration.igId) {
-      throw new ChatbotXException(
-        "This Instagram channel is missing its Instagram professional account id. Reconnect it before creating an ad.",
-        "messagingAdInstagramActorMissing",
-        400,
-      )
-    }
-    return { pageId: integration.pageId, instagramActorId: integration.igId }
-  },
+  instagram: resolveInstagramAdAssets,
   whatsapp: async ({
     workspaceId,
     integrationId,

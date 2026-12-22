@@ -2634,6 +2634,38 @@
         "hint": "De här annonserna finns i andra annonskonton, eller har arkiverats eller raderats."
       }
     },
+    "google": {
+      "network": {
+        "label": "Nätverk",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads-kampanjer",
+        "total": "Totalt",
+        "empty": "Inga kampanjer i det här Google Ads-kontot för det här intervallet.",
+        "search": "Sök kampanjer"
+      },
+      "states": {
+        "notConnected": {
+          "title": "Google Ads är inte anslutet",
+          "body": "Anslut Google Ads för att se kampanjstatistik."
+        },
+        "reconnectRequired": {
+          "title": "Anslut Google Ads igen",
+          "body": "Google Ads-anslutningen har gått ut eller förlorat sina behörigheter. Anslut igen för att fortsätta."
+        },
+        "adAccountNotFound": {
+          "title": "Google Ads-kontot hittades inte",
+          "body": "Den anslutna Google-användaren kan inte längre läsa det här Google Ads-kontot."
+        },
+        "unavailable": {
+          "title": "Google Ads-statistik är tillfälligt otillgänglig",
+          "body": "Google begränsar hur ofta kampanjstatistik kan läsas. Försök igen om cirka {minutes} minuter."
+        }
+      },
+      "stale": "Google Ads-statistiken kunde inte uppdateras. Visar data från {time}."
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} används inte längre för att läsa statistik och hantera annonser i ChatbotX.\nChatbotX tar bort den här anslutningen. Metas behörigheter ads_management och ads_read återkallas för det Facebook-kontot endast när ingen annan anslutning längre använder dem; andra behörigheter återkallas aldrig.\nRedan synkroniserad statistik behålls. Annonser som körs på Meta stoppas inte."
@@ -2653,8 +2685,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "Skickar konverteringar från konversationer till Google Ads."
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "Låter ChatbotX se dina TikTok-annonsörskonton."
         }
+      },
+      "tiktokAds": {
+        "more": "+{count} till",
+        "disconnectDescription": "ChatbotX slutar använda den här TikTok-auktoriseringen och ber TikTok återkalla åtkomsttoken. Dina TikTok-annonskonton och annonser ändras inte. TikTok-kanalen (meddelanden, kommentarer, inlägg) påverkas inte."
       }
+    },
+    "errors": {
+      "notYetAvailable": "Stöds inte ännu: ChatbotX väntar på TikToks godkännande. Inget har ändrats på ditt konto.",
+      "reconnectRequired": "Anslut igen för att ge ytterligare ett tillstånd."
     }
   },
   "facebookCommentAutomation": {
@@ -4445,6 +4489,13 @@
       "dataManager": "Data Manager API (rekommenderas)",
       "legacy": "Gammalt uppladdnings-API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Åtkomstnivå för Google Ads",
+      "hint": "Ange den åtkomstnivå som Google har godkänt för det här Google Cloud-projektet.",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "Värvarens namn"
     },
@@ -4551,6 +4602,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "SMS-samtycke"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "App-ID",
+      "secret": "Appens hemlighet",
+      "secretKeepHint": "Lämna tomt för att behålla appens sparade hemlighet.",
+      "secretIsSet": "Appens hemlighet är angiven.",
+      "secretIsNotSet": "Appens hemlighet är inte angiven.",
+      "secretRequired": "Ange appens hemlighet: ingen är sparad än.",
+      "authorizationUrl": "Annonsörens auktoriserings-URL",
+      "authorizationUrlHint": "Kopiera den från din TikTok-appsida (Basic Information). Den måste vara en TikTok-adress som börjar med https://.",
+      "redirectUrl": "Omdirigerings-URL",
+      "redirectUrlHint": "Lägg till den här URL:en bland appens omdirigerings-URL:er på TikTok."
     }
   },
   "flowAnalytics": {
@@ -11841,6 +11905,23 @@
       "refresh": "Uppdatera",
       "whatsappPageRequiredNote": "Click-to-WhatsApp-annonser kräver fortfarande en länkad Facebook-sida (ett krav från Meta) — du väljer den när du skapar en annons.",
       "emptyDashboardNote": "Annonser som skapas här visas automatiskt i annonsöversikten och statistiken."
+    },
+    "partnership": {
+      "cta": "Marknadsför ett inlägg från en skapare",
+      "title": "Marknadsför ett inlägg från en skapare",
+      "description": "Välj ett inlägg där en skapare har taggat ditt varumärke och skapa en pausad annons av det. Inget körs förrän du publicerar den.",
+      "postsLabel": "Skaparinlägg",
+      "emptyTitle": "Inga skaparinlägg än",
+      "emptyHint": "Ett inlägg visas här när en skapare taggar ditt Instagram-konto som betald partner eller bjuder in det som medarbetare och Meta listar det för ditt företag.",
+      "viewPost": "Visa inlägg",
+      "ready": "Redo för annonser",
+      "notReady": "Inte tillgängligt för annonser",
+      "loadMore": "Ladda fler",
+      "loadFailed": "Skaparinläggen kunde inte laddas.",
+      "businessMissing": "Det här annonskontot ägs inte av en Meta Business Manager, vilket skaparinlägg kräver. Välj ett annat annonskonto.",
+      "postRequired": "Välj först ett inlägg.",
+      "createDraft": "Skapa pausad annons",
+      "created": "Partnerskapsannonsen skapades som utkast. Den förblir pausad tills du publicerar den."
     },
     "insights": {
       "title": "Prestanda",

@@ -14,11 +14,13 @@ const mocks = vi.hoisted(() => ({
   assertApiNotRateLimited: vi.fn().mockResolvedValue(undefined),
   getAdPerformanceReport: vi.fn(),
   getDailyPerformanceReport: vi.fn(),
+  getCampaignPerformanceReport: vi.fn(),
   getAdConversationsReport: vi.fn(),
   listReportingAdAccounts: vi.fn(),
   listConnectionStatuses: vi.fn(),
   revokeAndDisconnectWorkspace: vi.fn(),
   revokeAndDisconnectChannel: vi.fn(),
+  disconnectTiktokAds: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
@@ -32,6 +34,7 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   adsAnalyticsService: {
     getAdPerformanceReport: mocks.getAdPerformanceReport,
     getDailyPerformanceReport: mocks.getDailyPerformanceReport,
+    getCampaignPerformanceReport: mocks.getCampaignPerformanceReport,
     getAdConversationsReport: mocks.getAdConversationsReport,
     listReportingAdAccounts: mocks.listReportingAdAccounts,
     listConnectionStatuses: mocks.listConnectionStatuses,
@@ -39,6 +42,7 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   integrationFacebookAdsService: {
     revokeAndDisconnect: mocks.revokeAndDisconnectWorkspace,
   },
+  integrationTiktokAdsService: { disconnect: mocks.disconnectTiktokAds },
   messagingAdsConnectionService: {
     revokeAndDisconnect: mocks.revokeAndDisconnectChannel,
   },
@@ -95,6 +99,12 @@ const REPORT_INPUT = {
   to: "2026-12-07",
 }
 
+const CAMPAIGN_INPUT = {
+  network: "google",
+  from: "2026-12-01",
+  to: "2026-12-07",
+}
+
 const NOT_CONNECTED = { state: "notConnected" }
 const NO_ACCOUNTS = { data: [], complete: true, sources: [] }
 const NO_CONNECTIONS = { items: [] }
@@ -112,6 +122,13 @@ const reads = [
     adsReportingPublicRouter.getDailyPerformanceReport,
     mocks.getDailyPerformanceReport,
     REPORT_INPUT,
+    NOT_CONNECTED,
+  ],
+  [
+    "getCampaignPerformanceReport",
+    adsReportingPublicRouter.getCampaignPerformanceReport,
+    mocks.getCampaignPerformanceReport,
+    CAMPAIGN_INPUT,
     NOT_CONNECTED,
   ],
   [
@@ -177,6 +194,41 @@ describe("ads reporting reads", () => {
       })
     }
     expect(service).not.toHaveBeenCalled()
+  })
+
+  test("the campaign report defaults its table options and reads the token's workspace", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(null))
+    mocks.getCampaignPerformanceReport.mockResolvedValue(NOT_CONNECTED)
+
+    await invoke(
+      adsReportingPublicRouter.getCampaignPerformanceReport,
+      CAMPAIGN_INPUT,
+    )
+
+    expect(mocks.getCampaignPerformanceReport).toHaveBeenCalledWith({
+      ...CAMPAIGN_INPUT,
+      workspaceId: "ws-1",
+      sortBy: "spend",
+      sortDirection: "desc",
+      page: 1,
+      perPage: 25,
+    })
+  })
+
+  test.each([
+    ["a network that is not google", { network: "meta" }],
+    ["a range that ends before it starts", { from: "2026-12-08" }],
+    ["a sort key of a column Google has not", { sortBy: "conversations" }],
+  ])("the campaign report refuses %s before any read", async (_name, patch) => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(null))
+
+    await expect(
+      invoke(adsReportingPublicRouter.getCampaignPerformanceReport, {
+        ...CAMPAIGN_INPUT,
+        ...patch,
+      }),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+    expect(mocks.getCampaignPerformanceReport).not.toHaveBeenCalled()
   })
 
   test("the ad report defaults the network and the table options for the caller", async () => {
@@ -268,6 +320,48 @@ describe("ads reporting-connection disconnect", () => {
   })
 })
 
+describe("ads TikTok authorization disconnect", () => {
+  const disconnect = adsReportingPublicRouter.disconnectTikTokAds
+
+  test("an adsAdmin token disconnects the token's workspace", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+
+    await expect(invoke(disconnect)).resolves.toBeUndefined()
+    expect(mocks.disconnectTiktokAds).toHaveBeenCalledWith("ws-1")
+    expect(mocks.revokeAndDisconnectWorkspace).not.toHaveBeenCalled()
+  })
+
+  test("a token with only the ads scope cannot disconnect", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+
+    await expect(invoke(disconnect)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Token is not authorized for the 'adsAdmin' scope",
+    })
+    expect(mocks.disconnectTiktokAds).not.toHaveBeenCalled()
+  })
+
+  test("a read-only token is refused even with the right scope", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(
+      authResult(["adsAdmin"], "read_only"),
+    )
+
+    await expect(invoke(disconnect)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Read-only token cannot perform this operation",
+    })
+    expect(mocks.disconnectTiktokAds).not.toHaveBeenCalled()
+  })
+
+  test("still allowed once the owner's plan has expired", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+    mocks.getAccessState.mockResolvedValue({ blocked: true })
+
+    await expect(invoke(disconnect)).resolves.toBeUndefined()
+    expect(mocks.disconnectTiktokAds).toHaveBeenCalledOnce()
+  })
+})
+
 describe("existing channel disconnect accepts either scope", () => {
   const input = { channel: "messenger", integrationId: "5" }
 
@@ -319,8 +413,10 @@ describe("OpenAPI", () => {
 
     expect(operations.map((op) => op.operationId).sort()).toEqual([
       "ads.disconnectReportingConnection",
+      "ads.disconnectTikTokAds",
       "ads.getAdConversationsReport",
       "ads.getAdPerformanceReport",
+      "ads.getCampaignPerformanceReport",
       "ads.getDailyPerformanceReport",
       "ads.listConnectionStatuses",
       "ads.listReportingAdAccounts",

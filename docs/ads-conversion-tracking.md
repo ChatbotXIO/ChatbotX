@@ -46,6 +46,22 @@ within 30 seconds. The other readers are distinct, latest or existence reads; a 
 that counts rows must apply the same rule. The ad's `ref` runs once too: `runRef` is
 deduplicated for 10 seconds per chat and ref, for ads only.
 
+**Pending click (no click lost on a crash).** The touch is written after the message is
+saved and only for a new message, so a worker that stopped in between would lose the click:
+the retry finds the message stored and skips it. Before the save, a message that carries an
+ad referral and has a `sourceId` (and is not outgoing) first writes a `PendingAdClick` row
+(unique per contact inbox and `sourceId`; a retry or duplicate delivery keeps the first). The
+live touch write deletes the row in the same transaction. A failed row write is logged and
+never stops the message. A repair job (schedule queue, every minute) takes rows older than
+5 minutes, finds the stored message by contact inbox and `sourceId`, and records the touch
+with that message's own key and time, so a click already logged is not added twice; it is
+idempotent and runs per workspace only for an unblocked owner. A row 24 hours old (longer than the incoming-message job's retries) is deleted at
+the end of each run, after the repair pass, whatever became of it (no message, frozen workspace, a failing write).
+A redelivery, or a retry after a worker stopped, finds the message already stored: it logs the touch right then with the stored message's key and time (a touch already logged adds nothing) and removes the row, so the repair job is only the last resort.
+Pending rows are work items of the repair job: reports, conversions, filters and the contact
+panel never read them, and they are deleted with the contact and the workspace. A click is
+still lost if both the live write and the pending write fail (both are logged).
+
 There is no backfill: history starts when the writer ships.
 
 ### TikTok Click-to-Message ads

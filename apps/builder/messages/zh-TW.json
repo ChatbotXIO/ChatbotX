@@ -1643,6 +1643,13 @@
       "dataManager": "Data Manager API（建議）",
       "legacy": "舊版上傳 API"
     },
+    "googleAdsAccessLevel": {
+      "label": "Google Ads 存取等級",
+      "hint": "設為 Google 為此 Google Cloud 專案核准的存取等級。",
+      "explorer": "Explorer",
+      "basic": "Basic",
+      "standard": "Standard"
+    },
     "referralName": {
       "label": "推薦人姓名"
     },
@@ -1749,6 +1756,19 @@
     "beta": "Beta",
     "smsOptIn": {
       "label": "簡訊訂閱"
+    },
+    "tiktokAds": {
+      "label": "TikTok Ads",
+      "appId": "應用程式 ID",
+      "secret": "應用程式密鑰",
+      "secretKeepHint": "留空以保留已儲存的應用程式密鑰。",
+      "secretIsSet": "已設定應用程式密鑰。",
+      "secretIsNotSet": "尚未設定應用程式密鑰。",
+      "secretRequired": "請輸入應用程式密鑰：尚未儲存任何密鑰。",
+      "authorizationUrl": "廣告主授權 URL",
+      "authorizationUrlHint": "從你的 TikTok 應用程式頁面（Basic Information）複製。必須是以 https:// 開頭的 TikTok 位址。",
+      "redirectUrl": "重新導向 URL",
+      "redirectUrlHint": "將此 URL 新增到 TikTok 應用程式的重新導向 URL 中。"
     }
   },
   "inboxTranslation": {
@@ -4886,6 +4906,38 @@
         "hint": "這些廣告屬於其他廣告帳號，或已封存或刪除。"
       }
     },
+    "google": {
+      "network": {
+        "label": "廣告聯播網",
+        "meta": "Meta",
+        "google": "Google"
+      },
+      "campaigns": {
+        "title": "Google Ads 廣告活動",
+        "total": "總計",
+        "empty": "此 Google Ads 帳戶在此時間範圍內沒有廣告活動。",
+        "search": "搜尋廣告活動"
+      },
+      "states": {
+        "notConnected": {
+          "title": "尚未連結 Google Ads",
+          "body": "連結 Google Ads 以查看廣告活動統計資料。"
+        },
+        "reconnectRequired": {
+          "title": "重新連結 Google Ads",
+          "body": "Google Ads 連結已過期或失去權限。請重新連結以繼續。"
+        },
+        "adAccountNotFound": {
+          "title": "找不到 Google Ads 帳戶",
+          "body": "已連結的 Google 使用者無法再讀取此 Google Ads 帳戶。"
+        },
+        "unavailable": {
+          "title": "Google Ads 統計資料暫時無法使用",
+          "body": "Google 限制了廣告活動統計資料的讀取頻率。請在約 {minutes} 分鐘後重試。"
+        }
+      },
+      "stale": "無法重新整理 Google Ads 統計資料。顯示的是 {time} 的資料。"
+    },
     "connections": {
       "disconnect": {
         "description": "{connection} 將不再用於在 ChatbotX 中讀取統計資料和管理廣告。\nChatbotX 將移除此連線。只有在沒有其他連線仍在使用時，才會為該 Facebook 帳號撤銷 Meta 的 ads_management 與 ads_read 權限；其他權限絕不會被撤銷。\n已同步的統計資料會保留。Meta 上正在投放的廣告不會停止。"
@@ -4905,8 +4957,20 @@
         "googleAds": {
           "title": "Google Ads",
           "description": "將對話產生的轉換傳送到 Google Ads。"
+        },
+        "tiktokAds": {
+          "title": "TikTok Ads",
+          "description": "讓 ChatbotX 查看你的 TikTok 廣告主帳戶。"
         }
+      },
+      "tiktokAds": {
+        "more": "另有 {count} 個",
+        "disconnectDescription": "ChatbotX 將停止使用此 TikTok 授權，並請求 TikTok 撤銷其存取權杖。你的 TikTok 廣告帳戶和廣告不會變更。TikTok 頻道（訊息、留言、貼文）不受影響。"
       }
+    },
+    "errors": {
+      "notYetAvailable": "尚未支援：ChatbotX 正在等待 TikTok 審核。你的帳戶沒有任何變更。",
+      "reconnectRequired": "請重新連線以授予一項額外權限。"
     }
   },
   "googleSheets": {
@@ -11841,6 +11905,23 @@
       "refresh": "重新整理",
       "whatsappPageRequiredNote": "點擊即可開啟 WhatsApp 的廣告仍須連結一個 Facebook 粉絲專頁（Meta 的規定）——您可在建立廣告時選擇。",
       "emptyDashboardNote": "在此建立的廣告會自動顯示在廣告總覽和統計中。"
+    },
+    "partnership": {
+      "cta": "推廣創作者的貼文",
+      "title": "推廣創作者的貼文",
+      "description": "選擇創作者標註了你品牌的貼文，並據此建立一則暫停的廣告。在你發布之前不會投放。",
+      "postsLabel": "創作者貼文",
+      "emptyTitle": "還沒有創作者貼文",
+      "emptyHint": "當創作者將你的 Instagram 帳號標註為付費合作夥伴或邀請其為協作者，且 Meta 為你的企業列出該貼文後，它會顯示在這裡。",
+      "viewPost": "查看貼文",
+      "ready": "可用於廣告",
+      "notReady": "無法用於廣告",
+      "loadMore": "載入更多",
+      "loadFailed": "無法載入創作者貼文。",
+      "businessMissing": "此廣告帳號不屬於 Meta Business Manager，而創作者貼文需要它。請選擇其他廣告帳號。",
+      "postRequired": "請先選擇一則貼文。",
+      "createDraft": "建立暫停的廣告",
+      "created": "已將合作廣告建立為草稿。在你發布之前保持暫停。"
     },
     "insights": {
       "title": "成效",

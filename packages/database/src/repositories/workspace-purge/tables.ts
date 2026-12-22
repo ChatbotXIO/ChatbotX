@@ -28,6 +28,9 @@ export const HEAVY_WORKSPACE_TABLES = [
   "ContactConversion",
   // Parent of the two conversion tables (SET NULL), so it drains after them.
   "ContactReferralEvent",
+  // Transient (deleted once its touch is logged, expired after 24 hours); drained
+  // here so a purge never leans on the final cascade.
+  "PendingAdClick",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
   // One short link per (tool, contact inbox | contact) a flow ever sent.
