@@ -14753,6 +14753,13 @@
     "previewLabel": "Voorbeeld van themakleur",
     "previewPlaceholder": "Tagnaam"
   },
+  "tagPosition": {
+    "column": "Nr.",
+    "label": "Weergavevolgorde",
+    "placeholder": "Niet ingesteld",
+    "hint": "Tags met een nummer worden eerst getoond, in deze volgorde. Laat leeg om de tag daarna te tonen (gekleurde tags eerst).",
+    "invalid": "Voer een geheel getal van 1 tot {max} in, of laat het leeg."
+  },
   "composerTags": {
     "title": "Tags",
     "searchLabel": "Tags zoeken",

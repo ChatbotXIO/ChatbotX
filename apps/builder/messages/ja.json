@@ -14753,6 +14753,13 @@
     "previewLabel": "テーマカラーのプレビュー",
     "previewPlaceholder": "タグ名"
   },
+  "tagPosition": {
+    "column": "番号",
+    "label": "表示順",
+    "placeholder": "未設定",
+    "hint": "番号のあるタグがこの順で先に表示されます。空欄の場合はその後に表示されます（色付きのタグが先）。",
+    "invalid": "1〜{max} の整数を入力するか、空欄のままにしてください。"
+  },
   "composerTags": {
     "title": "タグ",
     "searchLabel": "タグを検索",

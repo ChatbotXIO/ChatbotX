@@ -36,7 +36,7 @@ export const tagsPublicRouter = {
       path: "/v1/tags",
       summary: "Get all tags",
       description:
-        "Lists tags in the workspace with how many contacts have each, newest first unless `sort` is given. Filter by `name` (substring) or `folderId`. Use `tags.create` to add one, or `contacts.addTags` to attach existing ones to a contact.",
+        "Lists tags in the workspace with how many contacts have each, newest first unless `sort` is given (sort by `position` for the display order). Filter by `name` (substring) or `folderId`. Use `tags.create` to add one, or `contacts.addTags` to attach existing ones to a contact.",
       tags: ["Tags"],
     })
     .input(listTagsPublicRequest)
@@ -57,7 +57,7 @@ export const tagsPublicRouter = {
       path: "/v1/tags",
       summary: "Create tag",
       description:
-        "Adds a workspace tag (optionally with a `#RRGGBB` `color`) and returns its id for later attachment to contacts. Use `tags.list` to check for an existing tag, or `contacts.addTags` to attach it.",
+        "Adds a workspace tag (optionally with a `#RRGGBB` `color` and a display `position`, which shifts the tags from there down) and returns its id for later attachment to contacts. Use `tags.list` to check for an existing tag, or `contacts.addTags` to attach it.",
       successStatus: 201,
       tags: ["Tags"],
     })
@@ -105,7 +105,7 @@ export const tagsPublicRouter = {
       path: "/v1/tags/{id}",
       summary: "Update tag",
       description:
-        "Renames a tag, sets or clears its `color` (omit to leave it unchanged, null to clear) and, when `folderId` is given, moves it to that folder. Send at least one of `name`, `color` or `folderId`; omitted fields are left unchanged. Use `tags.list` to find its id first.",
+        "Renames a tag, sets or clears its `color` or display `position` (omit to leave either unchanged, null to clear; a new position shifts the tags it passes) and, when `folderId` is given, moves it to that folder. Send at least one of `name`, `color`, `position` or `folderId`; omitted fields are left unchanged. Use `tags.list` to find its id first.",
       tags: ["Tags"],
     })
     .input(updateTagPublicRequest)

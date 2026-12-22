@@ -14753,6 +14753,13 @@
     "previewLabel": "Màu chủ đề sẽ được hiển thị",
     "previewPlaceholder": "Tên thẻ"
   },
+  "tagPosition": {
+    "column": "STT",
+    "label": "Số thứ tự",
+    "placeholder": "Chưa đặt",
+    "hint": "Thẻ có số thứ tự được hiển thị trước, theo thứ tự này. Để trống thì thẻ hiển thị sau (thẻ có màu trước).",
+    "invalid": "Nhập số nguyên từ 1 đến {max}, hoặc để trống."
+  },
   "composerTags": {
     "title": "Thẻ",
     "searchLabel": "Tìm thẻ",

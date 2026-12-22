@@ -138,37 +138,38 @@ describe("ComposerTagGrid", () => {
 
     expect(chip("alpha")?.getAttribute("aria-pressed")).toBe("true")
     expect(chip("beta")?.getAttribute("aria-pressed")).toBe("false")
-    // Applied: full color; unapplied: the color at 40% alpha; text always white.
+    // Applied: full color; unapplied: an opaque pastel of it; text always white.
     expect(chip("alpha")?.style.backgroundColor).toBe("rgb(0, 0, 0)")
     expect(chip("alpha")?.style.color).toBe("rgb(255, 255, 255)")
-    expect(chip("beta")?.style.backgroundColor).toBe("rgba(140, 140, 140, 0.4)")
+    expect(chip("beta")?.style.backgroundColor).toBe("rgb(175, 175, 175)")
     expect(chip("beta")?.style.color).toBe("rgb(255, 255, 255)")
   })
 
-  test("lays the tags out as equal flex cells in a 1px-gap container with no background, with a dot on applied ones", async () => {
+  test("lays the tags out as equal square flex cells, 2px apart on a soft panel, with a dot on applied ones", async () => {
     appliedIds = ["t1"]
     await render()
 
     const row = chip("alpha")?.parentElement
     const grid = row?.parentElement
-    expect(grid?.className).not.toContain("bg-[")
-    expect(grid?.className).not.toContain("pt-0.5")
-    expect(grid?.className).toContain("gap-px")
-    expect(row?.className).toContain("gap-px")
+    expect(grid?.className).toContain("bg-muted")
+    expect(grid?.className).toContain("rounded-md")
+    expect(grid?.className).toContain("flex-col-reverse")
+    expect(grid?.className).toContain("gap-0.5")
+    expect(row?.className).toContain("gap-0.5")
     expect(chip("alpha")?.className).toContain("flex-1")
     expect(chip("alpha")?.className).toContain("basis-0")
     expect(chip("alpha")?.className).toContain("min-w-0")
     expect(chip("alpha")?.className).toContain("leading-[20px]")
     expect(chip("alpha")?.className).toContain("enabled:hover:opacity-70")
-    expect(chip("alpha")?.className).toContain("rounded-[2px]")
-    expect(chip("alpha")?.className).toContain("text-[10px]")
+    expect(chip("alpha")?.className).toContain("rounded-none")
+    expect(chip("alpha")?.className).toContain("text-[11px]")
     expect(chip("alpha")?.className).toContain("font-normal")
     expect(chip("alpha")?.querySelector("[data-applied-dot]")).not.toBeNull()
     expect(chip("alpha")?.className).toContain("truncate")
     expect(chip("beta")?.querySelector("[data-applied-dot]")).toBeNull()
   })
 
-  test("the remainder row comes first, then full rows", async () => {
+  test("rows go bottom-up: full rows of the first tags, the remainder last (drawn on top)", async () => {
     const width = vi
       .spyOn(HTMLElement.prototype, "clientWidth", "get")
       .mockReturnValue(264)
@@ -178,12 +179,12 @@ describe("ComposerTagGrid", () => {
     })
     await render()
 
-    // 264px fits 3 columns: 7 tags -> 1, 3, 3.
+    // 264px fits 3 columns: 7 tags -> 3, 3, 1 in DOM order (the 1 drawn on top).
     const grid = chip("a")?.parentElement?.parentElement
     const rowSizes = Array.from(grid?.children ?? []).map(
       (row) => row.querySelectorAll("button").length,
     )
-    expect(rowSizes).toEqual([1, 3, 3])
+    expect(rowSizes).toEqual([3, 3, 1])
     width.mockRestore()
   })
 
@@ -193,19 +194,19 @@ describe("ComposerTagGrid", () => {
     if (!target) {
       throw new Error("beta should render")
     }
-    Object.defineProperty(target, "offsetTop", { value: 500 })
-    Object.defineProperty(target, "offsetHeight", { value: 28 })
+    // Above the collapsed box: a later row of the bottom-up grid.
+    target.getBoundingClientRect = () => ({ top: -40, bottom: -20 }) as DOMRect
     await act(async () => target.focus())
 
     const toggle = container.querySelector("[aria-expanded]")
     expect(toggle?.getAttribute("aria-expanded")).toBe("true")
   })
 
-  test("the collapsed grid is three 20px rows with 1px gaps", async () => {
+  test("the collapsed grid is three 20px rows with 2px gaps inside the panel padding", async () => {
     await render()
 
     expect(chip("alpha")?.parentElement?.parentElement?.style.maxHeight).toBe(
-      "62px",
+      "68px",
     )
   })
 

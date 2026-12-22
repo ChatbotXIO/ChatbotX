@@ -3,11 +3,13 @@ import type { UpdateTagSchema } from "../schema/action"
 type UpdateTagFormValues = {
   name?: string
   color?: string | null
+  position?: number | null
 }
 
 type UpdateTagDirtyFields = {
   name?: boolean
   color?: boolean
+  position?: boolean
 }
 
 /**
@@ -27,8 +29,13 @@ export const buildUpdateTagPayload = (input: {
     ? {}
     : { name: input.values.name }),
   ...(input.dirtyFields.color ? { color: input.values.color ?? null } : {}),
+  ...(input.dirtyFields.position
+    ? { position: input.values.position ?? null }
+    : {}),
 })
 
 /** Whether the payload changes nothing (the form was saved untouched). */
 export const isEmptyUpdateTagPayload = (payload: UpdateTagSchema): boolean =>
-  payload.name === undefined && payload.color === undefined
+  payload.name === undefined &&
+  payload.color === undefined &&
+  payload.position === undefined

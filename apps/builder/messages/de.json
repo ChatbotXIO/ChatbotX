@@ -14753,6 +14753,13 @@
     "previewLabel": "Vorschau der Designfarbe",
     "previewPlaceholder": "Tag-Name"
   },
+  "tagPosition": {
+    "column": "Nr.",
+    "label": "Anzeigereihenfolge",
+    "placeholder": "Nicht festgelegt",
+    "hint": "Tags mit einer Nummer werden zuerst in dieser Reihenfolge angezeigt. Leer lassen, um das Tag danach anzuzeigen (farbige Tags zuerst).",
+    "invalid": "Gib eine ganze Zahl von 1 bis {max} ein oder lass das Feld leer."
+  },
   "composerTags": {
     "title": "Tags",
     "searchLabel": "Tags suchen",

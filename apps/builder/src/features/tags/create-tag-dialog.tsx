@@ -36,6 +36,7 @@ import {
   TAG_DIALOG_INPUT_CLASS,
   TAG_DIALOG_TITLE_CLASS,
 } from "./tag-dialog-styles"
+import { TagPositionField } from "./tag-position-field"
 
 type CreateTagDialogProps = {
   workspaceId: string
@@ -78,6 +79,7 @@ export const CreateTagDialog = ({
             name: "",
             folderId: null,
             color: null,
+            position: null,
           },
         },
         errorMapProps: {},
@@ -125,6 +127,7 @@ export const CreateTagDialog = ({
             onSubmit={handleSubmitWithAction}
           >
             <div className={TAG_DIALOG_BODY_CLASS}>
+              <TagPositionField />
               <InputField
                 className={TAG_DIALOG_INPUT_CLASS}
                 formItemClassName={TAG_DIALOG_FIELD_CLASS}

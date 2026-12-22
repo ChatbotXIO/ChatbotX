@@ -11,6 +11,12 @@ import {
 import type { ContactTagPreviewResource } from "../schema/resource"
 
 /**
+ * Tag pills get a fixed 5px corner (about a quarter of their 18px height): a
+ * theme radius class scales with `--radius` and turns them into capsules.
+ */
+const TAG_PILL_CLASS = `${ROW_PILL_CLASS} rounded-[5px]`
+
+/**
  * The first few tags of a conversation's contact, then a count-only "+N" for
  * the rest. The hidden tags are not named: only the first
  * `ROW_TAG_PREVIEW_LIMIT` were loaded for the row. Renders nothing when the
@@ -40,7 +46,7 @@ export function ConversationTagPreview({
       <span className="flex min-w-0 items-center gap-1 overflow-hidden">
         {shown.map((tag) => (
           <Badge
-            className={`${ROW_PILL_CLASS} min-w-0 max-w-20 shrink justify-start`}
+            className={`${TAG_PILL_CLASS} min-w-0 max-w-20 shrink justify-start`}
             key={tag.id}
             style={solidTagBadgeStyle(tag.color)}
             title={tag.name}
@@ -53,7 +59,7 @@ export function ConversationTagPreview({
       {hidden > 0 && (
         <Badge
           aria-label={t("moreLabel", { count: hidden })}
-          className={`${ROW_PILL_CLASS} shrink-0`}
+          className={`${TAG_PILL_CLASS} shrink-0`}
           style={solidTagBadgeStyle(null)}
           variant="outline"
         >

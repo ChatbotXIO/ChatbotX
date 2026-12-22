@@ -14753,6 +14753,13 @@
     "previewLabel": "Pré-visualização da cor do tema",
     "previewPlaceholder": "Nome da tag"
   },
+  "tagPosition": {
+    "column": "Nº",
+    "label": "Ordem de exibição",
+    "placeholder": "Não definida",
+    "hint": "Tags com número aparecem primeiro, nesta ordem. Deixe vazio para exibir a tag depois delas (tags coloridas primeiro).",
+    "invalid": "Digite um número inteiro de 1 a {max} ou deixe vazio."
+  },
   "composerTags": {
     "title": "Tags",
     "searchLabel": "Buscar tags",

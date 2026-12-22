@@ -14753,6 +14753,13 @@
     "previewLabel": "Aperçu de la couleur du thème",
     "previewPlaceholder": "Nom du tag"
   },
+  "tagPosition": {
+    "column": "N°",
+    "label": "Ordre d'affichage",
+    "placeholder": "Non défini",
+    "hint": "Les étiquettes numérotées s'affichent en premier, dans cet ordre. Laissez vide pour afficher l'étiquette après elles (étiquettes colorées d'abord).",
+    "invalid": "Saisissez un nombre entier de 1 à {max}, ou laissez vide."
+  },
   "composerTags": {
     "title": "Étiquettes",
     "searchLabel": "Rechercher des étiquettes",

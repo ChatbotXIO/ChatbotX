@@ -14753,6 +14753,13 @@
     "previewLabel": "Mövzu rənginin önizləməsi",
     "previewPlaceholder": "Etiket adı"
   },
+  "tagPosition": {
+    "column": "№",
+    "label": "Göstərilmə sırası",
+    "placeholder": "Təyin edilməyib",
+    "hint": "Nömrəsi olan teqlər bu sıra ilə əvvəlcə göstərilir. Boş saxlasanız, teq onlardan sonra göstərilir (rəngli teqlər əvvəlcə).",
+    "invalid": "1-dən {max}-a qədər tam ədəd daxil edin və ya boş saxlayın."
+  },
   "composerTags": {
     "title": "Teqlər",
     "searchLabel": "Teqlərdə axtar",

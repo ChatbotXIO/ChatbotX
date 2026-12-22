@@ -12,7 +12,8 @@ export const TAG_DIALOG_TITLE_CLASS =
 export const TAG_DIALOG_FORM_CLASS =
   "[&_[data-slot=label]]:font-normal [&_[data-slot=label]]:text-sm [&_[data-slot=label]]:leading-[22px] [&_[data-slot=label]]:text-[#1D2939] dark:[&_[data-slot=label]]:text-popover-foreground"
 
-export const TAG_DIALOG_BODY_CLASS = "px-6"
+/** 8px more under the title than the header leaves, so the first field never hugs it. */
+export const TAG_DIALOG_BODY_CLASS = "px-6 pt-2"
 
 /** Name field block: 24px under it, the control 8px under its label. */
 export const TAG_DIALOG_FIELD_CLASS = "mb-6"

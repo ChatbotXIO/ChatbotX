@@ -47,6 +47,7 @@ import {
   TAG_DIALOG_INPUT_CLASS,
   TAG_DIALOG_TITLE_CLASS,
 } from "./tag-dialog-styles"
+import { TagPositionField } from "./tag-position-field"
 
 export function UpdateTagDialog({
   workspaceId,
@@ -101,7 +102,11 @@ export function UpdateTagDialog({
   useEffect(() => {
     if (tag) {
       // Real defaults, so `dirtyFields` says what the agent changed.
-      reset({ name: tag.name, color: tag.color ?? null })
+      reset({
+        name: tag.name,
+        color: tag.color ?? null,
+        position: tag.position ?? null,
+      })
     }
   }, [tag, reset])
 
@@ -129,6 +134,8 @@ export function UpdateTagDialog({
         <Form {...form}>
           <form className={TAG_DIALOG_FORM_CLASS} onSubmit={onSubmit}>
             <div className={TAG_DIALOG_BODY_CLASS}>
+              {/* Not template content: editable on a View-only copy too. */}
+              <TagPositionField />
               <LockedDialogFieldset
                 bannerKey="tagEditorBanner"
                 resourceId={tag?.id}

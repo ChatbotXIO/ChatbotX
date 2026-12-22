@@ -14753,6 +14753,13 @@
     "previewLabel": "Förhandsvisning av temafärg",
     "previewPlaceholder": "Taggnamn"
   },
+  "tagPosition": {
+    "column": "Nr",
+    "label": "Visningsordning",
+    "placeholder": "Inte angiven",
+    "hint": "Taggar med ett nummer visas först, i den här ordningen. Lämna tomt för att visa taggen efter dem (färgade taggar först).",
+    "invalid": "Ange ett heltal från 1 till {max}, eller lämna tomt."
+  },
   "composerTags": {
     "title": "Taggar",
     "searchLabel": "Sök taggar",

@@ -7,6 +7,16 @@ const updateWhere = vi.fn()
 const updateReturning = vi.fn()
 const enqueueDelete = vi.fn()
 const invalidateCacheByTags = vi.fn()
+/** Lock, update and renumber calls in the order they ran. */
+const callOrder: string[] = []
+const lockPositions = vi.fn(() => {
+  callOrder.push("lock")
+  return Promise.resolve()
+})
+const renumberPositions = vi.fn(() => {
+  callOrder.push("renumber")
+  return Promise.resolve()
+})
 
 // The template lock guard has its own suite; these tests cover the service.
 vi.mock("../src/template/installed-resource.service", async () => ({
@@ -19,6 +29,7 @@ vi.mock("../src/template/installed-resource.service", async () => ({
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     update: (...args: unknown[]) => {
+      callOrder.push("update")
       dbUpdate(...args)
       return {
         set: (values: unknown) => {
@@ -40,6 +51,10 @@ vi.mock("@chatbotx.io/database/client", () => ({
   inArray: (col: unknown, vals: unknown) => ({ inArray: [col, vals] }),
   isNull: (col: unknown) => ({ isNull: col }),
   findOrFail: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/database/repositories/tag", () => ({
+  tagRepository: { lockPositions, renumberPositions },
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({
@@ -98,10 +113,29 @@ beforeEach(() => {
   updateReturning.mockReset()
   enqueueDelete.mockClear()
   invalidateCacheByTags.mockClear()
+  lockPositions.mockClear()
+  renumberPositions.mockClear()
+  callOrder.length = 0
   updateReturning.mockResolvedValue([])
 })
 
 describe("tagService.softDelete", () => {
+  test("locks positions before writing any row, then closes the deleted tags' gaps", async () => {
+    updateReturning.mockResolvedValue([{ id: "t1" }])
+    await tagService.softDelete({ workspaceId: WS, ids: ["t1"] })
+    expect(callOrder).toEqual(["lock", "update", "renumber"])
+    expect(renumberPositions).toHaveBeenCalledWith(
+      { workspaceId: WS },
+      expect.anything(),
+    )
+  })
+
+  test("renumbers nothing when no tag was deleted", async () => {
+    updateReturning.mockResolvedValue([])
+    await tagService.softDelete({ workspaceId: WS, ids: ["t99"] })
+    expect(renumberPositions).not.toHaveBeenCalled()
+  })
+
   test("calls db.update once for <=200 ids", async () => {
     updateReturning.mockResolvedValue([{ id: "t1" }])
     await tagService.softDelete({ workspaceId: WS, ids: ["t1"] })

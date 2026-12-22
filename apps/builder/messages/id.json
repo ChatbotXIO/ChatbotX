@@ -14753,6 +14753,13 @@
     "previewLabel": "Pratinjau warna tema",
     "previewPlaceholder": "Nama tag"
   },
+  "tagPosition": {
+    "column": "No.",
+    "label": "Urutan tampilan",
+    "placeholder": "Belum diatur",
+    "hint": "Tag yang memiliki nomor ditampilkan lebih dulu sesuai urutan ini. Kosongkan untuk menampilkan tag setelahnya (tag berwarna lebih dulu).",
+    "invalid": "Masukkan bilangan bulat dari 1 sampai {max}, atau kosongkan."
+  },
   "composerTags": {
     "title": "Tag",
     "searchLabel": "Cari tag",

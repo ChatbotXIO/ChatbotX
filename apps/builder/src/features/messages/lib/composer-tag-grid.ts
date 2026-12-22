@@ -9,11 +9,21 @@ export const COMPOSER_TAG_SEARCH_DEBOUNCE_MS = 300
 
 /** Cell height and the gap between cells and rows, in px (no container padding or background). */
 export const COMPOSER_TAG_CELL_PX = 20
-export const COMPOSER_TAG_GAP_PX = 1
+export const COMPOSER_TAG_GAP_PX = 2
+/** Padding of the panel behind the cells, on each side (its `p-0.5`). */
+export const COMPOSER_TAG_PANEL_PADDING_PX = 2
 export const COMPOSER_TAG_COLLAPSED_ROWS = 3
 export const COMPOSER_TAG_COLLAPSED_MAX_PX =
   COMPOSER_TAG_CELL_PX * COMPOSER_TAG_COLLAPSED_ROWS +
-  COMPOSER_TAG_GAP_PX * (COMPOSER_TAG_COLLAPSED_ROWS - 1)
+  COMPOSER_TAG_GAP_PX * (COMPOSER_TAG_COLLAPSED_ROWS - 1) +
+  COMPOSER_TAG_PANEL_PADDING_PX * 2
+
+/**
+ * Whether a cell lies (partly) outside the collapsed grid's box. The rows are
+ * bottom-up, so the clipped ones are above the box, not below it.
+ */
+export const isClippedBy = (cell: DOMRect, container: DOMRect): boolean =>
+  cell.top < container.top - 0.5 || cell.bottom > container.bottom + 0.5
 
 /** Narrowest a cell may get, and the most cells on one row. */
 export const COMPOSER_TAG_MIN_CELL_PX = 88
@@ -27,17 +37,19 @@ export const composerTagColumns = (widthPx: number): number =>
   )
 
 /**
- * Splits `items` into rows of `columns`, the shorter remainder row FIRST (23
- * items at 10 columns: 3, 10, 10) so the full rows sit flush at the bottom.
+ * Splits `items` into rows of `columns` from the BOTTOM up: the first row holds
+ * the first tags and is drawn nearest the composer, and the shorter remainder
+ * (the last tags) ends up on top (23 items at 10 columns: rows 0-9, 10-19,
+ * 20-22). The grid renders them `flex-col-reverse`, so the first tags stay in
+ * view when the grid is collapsed and come first in tab order.
  */
-export const chunkRemainderFirst = <T>(
+export const chunkBottomUp = <T>(
   items: readonly T[],
   columns: number,
 ): T[][] => {
   const size = Math.max(1, Math.floor(columns))
-  const remainder = items.length % size
-  const rows: T[][] = remainder > 0 ? [items.slice(0, remainder)] : []
-  for (let start = remainder; start < items.length; start += size) {
+  const rows: T[][] = []
+  for (let start = 0; start < items.length; start += size) {
     rows.push(items.slice(start, start + size))
   }
   return rows

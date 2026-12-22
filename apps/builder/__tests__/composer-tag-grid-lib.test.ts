@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest"
 import {
   COMPOSER_TAG_COLLAPSED_MAX_PX,
-  chunkRemainderFirst,
+  chunkBottomUp,
   composerTagColumns,
+  isClippedBy,
   isTagShownApplied,
   nextTagPageParam,
   resolveComposerTagDisabledReason,
@@ -72,34 +73,50 @@ describe("composerTagColumns", () => {
   })
 })
 
-describe("chunkRemainderFirst", () => {
+describe("chunkBottomUp", () => {
   const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
-  test("puts the remainder row first, then full rows", () => {
-    expect(chunkRemainderFirst(range(23), 10).map((row) => row.length)).toEqual(
-      [3, 10, 10],
-    )
-    expect(chunkRemainderFirst(range(23), 10)[0]).toEqual([0, 1, 2])
+  test("the first row holds the first tags; the short remainder (last tags) comes last, drawn on top", () => {
+    const rows = chunkBottomUp(range(23), 10)
+    expect(rows.map((row) => row.length)).toEqual([10, 10, 3])
+    expect(rows[0]).toEqual(range(10))
+    expect(rows[2]).toEqual([20, 21, 22])
   })
 
   test("has no short row when the count divides evenly", () => {
-    expect(chunkRemainderFirst(range(20), 10).map((row) => row.length)).toEqual(
-      [10, 10],
-    )
+    expect(chunkBottomUp(range(20), 10).map((row) => row.length)).toEqual([
+      10, 10,
+    ])
   })
 
   test("one short row when fewer tags than columns", () => {
-    expect(chunkRemainderFirst(range(4), 10)).toEqual([[0, 1, 2, 3]])
+    expect(chunkBottomUp(range(4), 10)).toEqual([[0, 1, 2, 3]])
   })
 
   test("no tags, no rows; a non-positive column count means one per row", () => {
-    expect(chunkRemainderFirst([], 5)).toEqual([])
-    expect(chunkRemainderFirst(range(3), 0)).toEqual([[0], [1], [2]])
+    expect(chunkBottomUp([], 5)).toEqual([])
+    expect(chunkBottomUp(range(3), 0)).toEqual([[0], [1], [2]])
+  })
+})
+
+describe("isClippedBy", () => {
+  const box = { top: 100, bottom: 168 } as DOMRect
+
+  test("a cell inside the box is not clipped", () => {
+    expect(isClippedBy({ top: 146, bottom: 166 } as DOMRect, box)).toBe(false)
+  })
+
+  test("a cell above the box (a later row of the bottom-up grid) is clipped", () => {
+    expect(isClippedBy({ top: 78, bottom: 98 } as DOMRect, box)).toBe(true)
+  })
+
+  test("a cell below the box is clipped", () => {
+    expect(isClippedBy({ top: 160, bottom: 180 } as DOMRect, box)).toBe(true)
   })
 })
 
 describe("COMPOSER_TAG_COLLAPSED_MAX_PX", () => {
-  test("is three 20px rows, two 1px gaps and 2px top padding", () => {
-    expect(COMPOSER_TAG_COLLAPSED_MAX_PX).toBe(62)
+  test("is three 20px rows, two 2px gaps and the panel's 2px padding on each side", () => {
+    expect(COMPOSER_TAG_COLLAPSED_MAX_PX).toBe(68)
   })
 })

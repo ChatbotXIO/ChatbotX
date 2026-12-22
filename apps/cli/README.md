@@ -156,9 +156,9 @@ chatbotx response-sla delete                         # Stop tracking; open deadl
 
 ```bash
 chatbotx tags list                                   # Get all tags [--name --folderId --sort]
-chatbotx tags create --name <name>                   # Create tag [--folderId --color '#RRGGBB']
+chatbotx tags create --name <name>                   # Create tag [--folderId --color '#RRGGBB' --position <n>]
 chatbotx tags get <idOrName>                         # Get tag
-chatbotx tags update <id>                            # Update tag: give at least one of --name, --color '#RRGGBB' (sets it; omit to keep it), --folderId (move it)
+chatbotx tags update <id>                            # Update tag: give at least one of --name, --color '#RRGGBB' (sets it; omit to keep it), --position <n> (display order; later tags shift), --folderId (move it)
 chatbotx tags delete <id>                            # Delete tag
 ```
 

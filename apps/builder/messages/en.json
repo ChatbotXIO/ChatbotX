@@ -14753,6 +14753,13 @@
     "previewLabel": "Theme color preview",
     "previewPlaceholder": "Tag name"
   },
+  "tagPosition": {
+    "column": "No.",
+    "label": "Display order",
+    "placeholder": "Not set",
+    "hint": "Tags with a number come first, in this order. Leave empty to list the tag after them (colored tags first).",
+    "invalid": "Enter a whole number from 1 to {max}, or leave it empty."
+  },
   "composerTags": {
     "title": "Tags",
     "searchLabel": "Search tags",
