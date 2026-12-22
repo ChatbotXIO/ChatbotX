@@ -1,5 +1,6 @@
 "use client"
 
+import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { useSidebar } from "@chatbotx.io/ui/components/ui/sidebar"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useTranslations } from "next-intl"
@@ -27,7 +28,7 @@ export interface QuotaSummary {
  * Sidebar-footer plan + usage block. Renders a segmented usage bar for the
  * headline metric and a plan-state CTA:
  *  - trial   → countdown text + prominent Upgrade CTA.
- *  - pastDue → destructive "Update payment" CTA.
+ *  - pastDue → destructive "Update payment" link to portal billing.
  * Renders nothing when collapsed to icons, or when there is no limit to show
  * and no active trial/past-due state (free / active-without-limits).
  */
@@ -90,9 +91,17 @@ export function NavUsage({
           <p className="text-center text-destructive text-xs">
             {t("billing.pastDue.message")}
           </p>
-          <UpgradePlanButton className="w-full" size="sm" variant="destructive">
+          {/* Plain anchor: the portal app serves this through a proxy. */}
+          <a
+            className={buttonVariants({
+              variant: "destructive",
+              size: "sm",
+              className: "w-full",
+            })}
+            href="/portal/billing"
+          >
             {t("actions.updatePayment")}
-          </UpgradePlanButton>
+          </a>
         </>
       )}
     </div>

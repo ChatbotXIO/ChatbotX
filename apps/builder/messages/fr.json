@@ -616,7 +616,11 @@
       "mac": "Vous avez atteint votre limite de contacts actifs mensuels. Changez de forfait pour toucher davantage de contacts."
     },
     "pastDue": {
-      "message": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour que votre espace de travail reste actif."
+      "message": "Votre dernier paiement a échoué. Mettez à jour votre moyen de paiement pour que votre espace de travail reste actif.",
+      "bannerTitle": "Échec du paiement",
+      "bannerDescription": "La création de nouvelles ressources est désactivée jusqu’à ce que vous mettiez à jour votre moyen de paiement. Vous pouvez toujours déconnecter des canaux et planifier la suppression de l’espace de travail.",
+      "bannerCta": "Mettre à jour le paiement",
+      "createDisabled": "La création de {feature} est désactivée jusqu’à ce que vous mettiez à jour votre moyen de paiement."
     },
     "trial": {
       "planName": "Essai",

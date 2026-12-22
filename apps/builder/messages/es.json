@@ -616,7 +616,11 @@
       "mac": "Has alcanzado el límite de contactos activos mensuales. Mejora tu plan para llegar a más."
     },
     "pastDue": {
-      "message": "Tu último pago ha fallado. Actualiza el método de pago para mantener activo tu espacio de trabajo."
+      "message": "Tu último pago ha fallado. Actualiza el método de pago para mantener activo tu espacio de trabajo.",
+      "bannerTitle": "El pago ha fallado",
+      "bannerDescription": "La creación de recursos está desactivada hasta que actualices el método de pago. Aún puedes desconectar canales y programar la eliminación del espacio de trabajo.",
+      "bannerCta": "Actualizar pago",
+      "createDisabled": "La creación de {feature} está desactivada hasta que actualices el método de pago."
     },
     "trial": {
       "planName": "Prueba",

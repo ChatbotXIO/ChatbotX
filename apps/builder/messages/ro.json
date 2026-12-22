@@ -2244,7 +2244,11 @@
       "mac": "Ai atins limita de contacte active lunar. Actualizează planul pentru a ajunge la mai multe."
     },
     "pastDue": {
-      "message": "Ultima plată a eșuat. Actualizează metoda de plată pentru a menține activ spațiul de lucru."
+      "message": "Ultima plată a eșuat. Actualizează metoda de plată pentru a menține activ spațiul de lucru.",
+      "bannerTitle": "Plată eșuată",
+      "bannerDescription": "Crearea de resurse noi este dezactivată până când actualizezi metoda de plată. Poți în continuare să deconectezi canale și să programezi ștergerea spațiului de lucru.",
+      "bannerCta": "Actualizează plata",
+      "createDisabled": "Crearea unui nou {feature} este dezactivată până când actualizezi metoda de plată."
     },
     "trial": {
       "planName": "Probă",

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl"
 import { memo } from "react"
 import { ScanQRCodeDialog } from "@/features/qr-codes/scan-qrcode"
 import { useTenantSettings } from "@/features/tenant"
+import type { BlockReason } from "@/lib/quota-metrics"
 import { InboxIcon } from "./inbox-icon"
 import InboxNewCard from "./inbox-new-card"
 
@@ -17,7 +18,7 @@ type InboxCardListProps = {
   allowAddNew?: boolean
   blocked?: boolean
   /** Why creation is blocked; picks the create-card copy. Defaults to the plan/trial message. */
-  reason?: "status" | "mac" | null
+  reason?: BlockReason | null
   inboxes: ListInboxesResponse["data"]
 }
 

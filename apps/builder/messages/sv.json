@@ -664,7 +664,11 @@
       "createDisabled": "Det går inte att skapa nya {feature} förrän du uppgraderar abonnemanget."
     },
     "pastDue": {
-      "message": "Din senaste betalning misslyckades. Uppdatera betalningsmetoden för att hålla arbetsytan aktiv."
+      "message": "Din senaste betalning misslyckades. Uppdatera betalningsmetoden för att hålla arbetsytan aktiv.",
+      "bannerTitle": "Betalningen misslyckades",
+      "bannerDescription": "Det går inte att skapa nya resurser förrän du uppdaterar betalningsmetoden. Du kan fortfarande koppla från kanaler och schemalägga borttagning av arbetsytan.",
+      "bannerCta": "Uppdatera betalning",
+      "createDisabled": "Det går inte att skapa nya {feature} förrän du uppdaterar betalningsmetoden."
     },
     "plan": {
       "free": "Kostnadsfritt",

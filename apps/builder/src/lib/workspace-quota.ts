@@ -6,11 +6,21 @@ import {
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { UserQuotaModel } from "@chatbotx.io/database/types"
 import { cache } from "react"
-import { resolveBlockReason, resolveTrialEndsAt } from "./quota-metrics"
+import {
+  type BlockReason,
+  resolveBlockReason,
+  resolveTrialEndsAt,
+} from "./quota-metrics"
+
+const BLOCKED_WRITE_MESSAGES = {
+  status: "This workspace's plan/trial has expired",
+  pastDue: "Payment failed. Update your payment method to continue",
+  mac: "Contact limit reached for this plan",
+} as const satisfies Record<BlockReason, string>
 
 export interface WorkspaceBlockState {
   blocked: boolean
-  blockReason: "status" | "mac" | null
+  blockReason: BlockReason | null
   quota: UserQuotaModel | null
   trialEndsAt: string | null
 }
@@ -66,9 +76,7 @@ export async function assertWorkspaceNotBlocked(
   const { blocked, blockReason } = await resolveWorkspaceBlockState(ownerId)
   if (blocked) {
     throw new ChatbotXException(
-      blockReason === "mac"
-        ? "Contact limit reached for this plan"
-        : "This workspace's plan/trial has expired",
+      BLOCKED_WRITE_MESSAGES[blockReason ?? "status"],
       "workspaceBlocked",
       402,
     )

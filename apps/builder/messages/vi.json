@@ -658,7 +658,11 @@
       "mac": "Bạn đã đạt giới hạn liên hệ hoạt động hằng tháng. Nâng cấp gói để tiếp cận thêm."
     },
     "pastDue": {
-      "message": "Thanh toán gần nhất của bạn không thành công. Cập nhật phương thức thanh toán để tiếp tục sử dụng workspace."
+      "message": "Thanh toán gần nhất của bạn không thành công. Cập nhật phương thức thanh toán để tiếp tục sử dụng workspace.",
+      "bannerTitle": "Thanh toán không thành công",
+      "bannerDescription": "Tạo tài nguyên mới đã bị vô hiệu hóa cho đến khi bạn cập nhật phương thức thanh toán. Bạn vẫn có thể ngắt kết nối các kênh và lên lịch xóa workspace.",
+      "bannerCta": "Cập nhật thanh toán",
+      "createDisabled": "Tạo {feature} mới đã bị vô hiệu hóa cho đến khi bạn cập nhật phương thức thanh toán."
     },
     "trial": {
       "planName": "Dùng thử",

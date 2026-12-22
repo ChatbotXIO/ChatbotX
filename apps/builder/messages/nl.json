@@ -616,7 +616,11 @@
       "mac": "Je hebt de limiet voor maandelijks actieve contacten bereikt. Upgrade je abonnement om meer contacten te bereiken."
     },
     "pastDue": {
-      "message": "Je laatste betaling is mislukt. Werk je betaalmethode bij om je werkruimte actief te houden."
+      "message": "Je laatste betaling is mislukt. Werk je betaalmethode bij om je werkruimte actief te houden.",
+      "bannerTitle": "Betaling mislukt",
+      "bannerDescription": "Het maken van nieuwe resources is uitgeschakeld totdat je je betaalmethode bijwerkt. Je kunt nog steeds kanalen loskoppelen en het verwijderen van werkruimten plannen.",
+      "bannerCta": "Betaling bijwerken",
+      "createDisabled": "Het maken van een nieuwe {feature} is uitgeschakeld totdat je je betaalmethode bijwerkt."
     },
     "trial": {
       "planName": "Proefperiode",

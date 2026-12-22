@@ -658,7 +658,11 @@
       "mac": "Aylıq aktiv kontakt həddinə çatmısınız. Daha çox kontakta çatmaq üçün tarif planınızı yüksəldin."
     },
     "pastDue": {
-      "message": "Son ödənişiniz uğursuz oldu. İş sahənizi aktiv saxlamaq üçün ödəniş üsulunuzu yeniləyin."
+      "message": "Son ödənişiniz uğursuz oldu. İş sahənizi aktiv saxlamaq üçün ödəniş üsulunuzu yeniləyin.",
+      "bannerTitle": "Ödəniş uğursuz oldu",
+      "bannerDescription": "Ödəniş üsulunuzu yeniləyənədək yeni resursların yaradılması deaktivdir. Hələ də kanalları ayıra və iş sahəsinin silinməsini planlaşdıra bilərsiniz.",
+      "bannerCta": "Ödənişi yenilə",
+      "createDisabled": "Ödəniş üsulunuzu yeniləyənədək yeni {feature} yaratmaq imkanı deaktivdir."
     },
     "trial": {
       "planName": "Sınaq",

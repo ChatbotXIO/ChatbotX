@@ -616,7 +616,11 @@
       "mac": "Du har nået grænsen for månedligt aktive kontakter. Opgrader dit abonnement for at nå ud til flere."
     },
     "pastDue": {
-      "message": "Din seneste betaling mislykkedes. Opdater din betalingsmetode for at holde dit arbejdsområde aktivt."
+      "message": "Din seneste betaling mislykkedes. Opdater din betalingsmetode for at holde dit arbejdsområde aktivt.",
+      "bannerTitle": "Betalingen mislykkedes",
+      "bannerDescription": "Oprettelse af nye ressourcer er deaktiveret, indtil du opdaterer din betalingsmetode. Du kan stadig afbryde kanaler og planlægge sletning af arbejdsområdet.",
+      "bannerCta": "Opdater betaling",
+      "createDisabled": "Oprettelse af nye {feature} er deaktiveret, indtil du opdaterer din betalingsmetode."
     },
     "trial": {
       "planName": "Prøveperiode",

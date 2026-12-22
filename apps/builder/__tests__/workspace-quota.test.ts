@@ -18,7 +18,9 @@ vi.mock("@chatbotx.io/business/errors", () => ({
   ChatbotXException: class ChatbotXException extends Error {},
 }))
 
-const { resolveWorkspaceBlockState } = await import("@/lib/workspace-quota")
+const { assertWorkspaceNotBlocked, resolveWorkspaceBlockState } = await import(
+  "@/lib/workspace-quota"
+)
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -52,5 +54,17 @@ describe("resolveWorkspaceBlockState", () => {
     })
     expect(getForUser).not.toHaveBeenCalled()
     expect(hasReachedLimit).not.toHaveBeenCalled()
+  })
+})
+
+describe("assertWorkspaceNotBlocked", () => {
+  test.each([
+    ["past_due", "Payment failed. Update your payment method to continue"],
+    ["expired", "This workspace's plan/trial has expired"],
+  ])("explains a %s block", async (planStatus, message) => {
+    isBillingEnabled.mockResolvedValue(true)
+    getForUser.mockResolvedValue({ planStatus, periodEnd: null })
+
+    await expect(assertWorkspaceNotBlocked("owner-1")).rejects.toThrow(message)
   })
 })

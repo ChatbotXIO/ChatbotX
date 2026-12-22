@@ -147,7 +147,14 @@ export const AccountRail = async ({
             )}
             {notice?.kind === "pastDue" && (
               <p className="text-destructive text-xs">
-                {t("billing.pastDue.message")}
+                {t("billing.pastDue.message")}{" "}
+                {/* Plain anchor: the portal app serves this through a proxy. */}
+                <a
+                  className="font-medium underline underline-offset-2"
+                  href="/portal/billing"
+                >
+                  {t("actions.updatePayment")}
+                </a>
               </p>
             )}
           </div>

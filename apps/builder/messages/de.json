@@ -616,7 +616,11 @@
       "mac": "Sie haben Ihr Limit für monatlich aktive Kontakte erreicht. Upgraden Sie Ihren Tarif, um mehr Kontakte zu erreichen."
     },
     "pastDue": {
-      "message": "Ihre letzte Zahlung ist fehlgeschlagen. Aktualisieren Sie Ihre Zahlungsmethode, damit Ihr Arbeitsbereich aktiv bleibt."
+      "message": "Ihre letzte Zahlung ist fehlgeschlagen. Aktualisieren Sie Ihre Zahlungsmethode, damit Ihr Arbeitsbereich aktiv bleibt.",
+      "bannerTitle": "Zahlung fehlgeschlagen",
+      "bannerDescription": "Das Erstellen neuer Ressourcen ist deaktiviert, bis Sie Ihre Zahlungsmethode aktualisieren. Sie können weiterhin Kanäle trennen und die Löschung des Arbeitsbereichs planen.",
+      "bannerCta": "Zahlung aktualisieren",
+      "createDisabled": "Das Erstellen neuer Elemente für {feature} ist deaktiviert, bis Sie Ihre Zahlungsmethode aktualisieren."
     },
     "trial": {
       "planName": "Testphase",

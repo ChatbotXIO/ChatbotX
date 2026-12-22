@@ -616,7 +616,11 @@
       "mac": "Anda telah mencapai batas kontak aktif bulanan. Tingkatkan paket untuk menjangkau lebih banyak."
     },
     "pastDue": {
-      "message": "Pembayaran terakhir Anda gagal. Perbarui metode pembayaran agar workspace tetap aktif."
+      "message": "Pembayaran terakhir Anda gagal. Perbarui metode pembayaran agar workspace tetap aktif.",
+      "bannerTitle": "Pembayaran gagal",
+      "bannerDescription": "Pembuatan sumber daya baru dinonaktifkan hingga Anda memperbarui metode pembayaran. Anda masih dapat memutuskan kanal dan menjadwalkan penghapusan workspace.",
+      "bannerCta": "Perbarui pembayaran",
+      "createDisabled": "Pembuatan {feature} baru dinonaktifkan hingga Anda memperbarui metode pembayaran."
     },
     "trial": {
       "planName": "Uji coba",

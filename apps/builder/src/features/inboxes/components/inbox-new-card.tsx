@@ -10,6 +10,7 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { PlusCircleIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { type BlockReason, blockedCreateMessageKey } from "@/lib/quota-metrics"
 
 const CARD_STYLES =
   "flex h-14 w-full items-center justify-center gap-2 text-sm transition-colors"
@@ -22,15 +23,12 @@ export default function InboxNewCard({
   workspaceId: string
   blocked?: boolean
   /** Why creation is blocked; picks the tooltip copy. Defaults to the plan/trial message. */
-  reason?: "status" | "mac" | null
+  reason?: BlockReason | null
 }) {
   const t = useTranslations()
-  const disabledReason = t(
-    reason === "mac"
-      ? "billing.macLimitReached.createDisabled"
-      : "billing.trialExpired.createDisabled",
-    { feature: t("fields.inbox.label") },
-  )
+  const disabledReason = t(blockedCreateMessageKey(reason), {
+    feature: t("fields.inbox.label"),
+  })
 
   if (blocked) {
     return (

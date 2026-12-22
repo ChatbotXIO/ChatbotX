@@ -2397,7 +2397,11 @@
       "mac": "Hai raggiunto il limite di contatti attivi mensili. Aggiorna il piano per raggiungerne altri."
     },
     "pastDue": {
-      "message": "L'ultimo pagamento non è riuscito. Aggiorna il metodo di pagamento per mantenere attivo il tuo spazio di lavoro."
+      "message": "L'ultimo pagamento non è riuscito. Aggiorna il metodo di pagamento per mantenere attivo il tuo spazio di lavoro.",
+      "bannerTitle": "Pagamento non riuscito",
+      "bannerDescription": "La creazione di nuove risorse è disabilitata finché non aggiorni il metodo di pagamento. Puoi comunque disconnettere i canali e pianificare l'eliminazione dello spazio di lavoro.",
+      "bannerCta": "Aggiorna pagamento",
+      "createDisabled": "La creazione di {feature} è disabilitata finché non aggiorni il metodo di pagamento."
     },
     "trial": {
       "planName": "Prova",
