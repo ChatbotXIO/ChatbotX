@@ -125,8 +125,10 @@ export function usageMonth(
     periodEnd &&
     periodEnd.getTime() - periodStart.getTime() <= MAX_MONTHLY_BILLING_PERIOD_MS
   ) {
-    if (periodStart <= now && now < periodEnd) {
-      return { start: startOfMinuteUtc(periodStart), end: periodEnd }
+    // The stamp is this start cut to the minute, so compare at that precision.
+    const start = startOfMinuteUtc(periodStart)
+    if (start <= now && now < periodEnd) {
+      return { start, end: periodEnd }
     }
     if (now >= periodEnd) {
       return anchoredPeriod(now, periodEnd)
@@ -210,6 +212,19 @@ export function eventUsageMonth(
     return month
   }
   return { start: stamp, end: anchoredPeriod(stamp, stamp).end }
+}
+
+/**
+ * The first moment `isUsageResetDue` turns true for the account as it stands: a
+ * later usage month has started and the month counted now is at least a month
+ * old. A billing period published before that date restarts the counters early.
+ */
+export function nextUsageReset(now: Date, account: UsageAccount): Date {
+  // Unstamped, or already due: the month the reset job is about to stamp.
+  const stamp = eventUsageMonth(now, account).start
+  const nextMonthStart = usageMonth(stamp, account).end
+  const stampedMonthEnd = anchoredPeriod(stamp, stamp).end
+  return nextMonthStart > stampedMonthEnd ? nextMonthStart : stampedMonthEnd
 }
 
 /** The ledger rows one event of a workspace is written under. */

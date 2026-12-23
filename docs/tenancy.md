@@ -238,6 +238,25 @@ reached on its own tenant's domain; they can differ if a workspace is opened on
 another host. It lives under `google-ads/` today; move it to a shared location
 before reusing it for another provider.
 
+## A reseller without white label
+
+Losing white label suspends the tenant; nothing is deleted. On a billing
+deployment:
+
+- **Sub-account bots pause.** `resolveWorkspaceFreezeReasonById`
+  (`packages/business/src/workspace-lifecycle/with-blocked-owner-guard.ts`)
+  answers `ownerBlocked` for a workspace of a non-root tenant whose owner is not
+  the tenant's owner, while the tenant is not `active` or the reseller's own
+  status blocks access (an ended trial included). A `past_due` reseller does not
+  pause them: their customers have already paid them. The check runs with each
+  job, so they run again by themselves. The reseller's own workspaces follow the owner
+  check alone.
+- **MAC is the reseller's own again.** `userQuotaService.recountOwnMac` assigns
+  the ledger sum of their own workspaces for the month being counted. Bot
+  messages have no ledger on that month and wait for the monthly reset. The
+  billing layer decides when to call it. Without a billing period, and with no
+  MAC in the pool's ledger either, the count is kept.
+
 ## Default workspace
 
 A user with no workspace membership gets a default workspace when they open
