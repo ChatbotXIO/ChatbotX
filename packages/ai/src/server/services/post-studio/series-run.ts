@@ -21,7 +21,9 @@ import {
 import { firstSentenceOf } from "./prompt-blocks"
 import {
   askForJson,
+  BODY_RULE,
   block,
+  HOOK_RULE,
   languageLine,
   looseId,
   maxTokensForVersions,
@@ -128,7 +130,8 @@ const buildSeriesRunPrompt = (
     offered.length > 0
       ? 'You may build the post on one product of the PRODUCTS block: put its id in "productId". Use only an id listed there, and null when no product fits the topic.'
       : 'There is no product to offer: "productId" must be null.',
-    "Open every version with one short, specific hook that fits the angle. Do not repeat the hook in the body of the post.",
+    `${HOOK_RULE} It fits the angle.`,
+    BODY_RULE,
     ...networkLines({
       limit: null,
       mode: "write",

@@ -21,7 +21,7 @@ import {
   studioProfileOf,
 } from "./studio-shared"
 
-/** Posts a list tool returns; the text of each is cut. */
+/** Posts a list tool returns; the text of each is cut (`getPost` returns one whole, to be edited). */
 const LIST_LIMIT = 20
 const LIST_TEXT_CHARS = 300
 /** The page profile a tool returns is cut to these sizes: the assistant gets the gist, not the whole profile. */
@@ -103,11 +103,14 @@ export type AssistantResult = {
 const isNotFound = (error: unknown): boolean =>
   error instanceof ChatbotXException && error.httpStatusCode === 404
 
-const summaryOf = (post: SocialPostDto): PostSummary => ({
+const summaryOf = (
+  post: SocialPostDto,
+  maxChars: number = LIST_TEXT_CHARS,
+): PostSummary => ({
   id: post.id,
   scheduledAt: post.scheduledAt?.toISOString() ?? null,
   status: post.status,
-  text: (post.text ?? "").slice(0, LIST_TEXT_CHARS),
+  text: (post.text ?? "").slice(0, maxChars),
   updatedAt: post.updatedAt.toISOString(),
 })
 
@@ -243,7 +246,9 @@ class SocialPostAssistantService {
       },
       getPost: async ({ id }) => {
         try {
-          return summaryOf(await socialPostService.get({ id, workspaceId }))
+          // Whole: an edit proposed from a cut text would drop the rest of the post.
+          const found = await socialPostService.get({ id, workspaceId })
+          return summaryOf(found, Number.POSITIVE_INFINITY)
         } catch (error) {
           // Another workspace's post or none: the same answer, nothing leaks.
           if (isNotFound(error)) {

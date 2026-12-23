@@ -22,7 +22,18 @@ export const ownerInstructionsBlock = (items: readonly string[]): string =>
  * each writing call, so every word of it is paid for by the workspace.
  */
 export const WRITING_RULE =
-  "Write like the person who runs the page, not like an advert: concrete details from the material, no cliches, stock phrases or empty praise, and no opening that would fit any other business. What the material says about one product is not a fact about another, and a city, a service (such as delivery) or a shop detail it does not give is never mentioned."
+  "Write like the person who runs the page, not like an advert: one main message for one reader, with concrete details from the material; no cliches, stock phrases or empty praise. Never invent a story, experience, number, quote or fact the material does not give, not even one that only seems to follow from it. What the material says about one product is not a fact about another, and a city, a service (such as delivery) or a shop detail it does not give is never mentioned."
+
+/**
+ * How a post opens: the first 1 to 2 sentences, written before the rest
+ * (an opening suggestion is only this part).
+ */
+export const HOOK_RULE =
+  'The hook (the short opening) makes the page\'s readers stop: the problem, benefit or question from the material that matters most to them. No stock opener that would fit any post (such as "Discover the secret...", "The best...", "The top..." in any language), nothing cringy.'
+
+/** What follows the hook in every post. */
+export const BODY_RULE =
+  "The body does not repeat the hook, says the facts in plain, simple words with one idea per line and a line break between ideas, never one block of text, and, when the length leaves room, ends with a question that invites the reader to reply."
 
 /** Versions of a text that are shown to the model, newest last. */
 const PREVIOUS_MAX_VERSIONS = 3
@@ -120,4 +131,69 @@ export const repeatsPrevious = (
     (previous ?? []).map(firstSentenceKey).filter((key) => key !== ""),
   )
   return seen.size > 0 && texts.some((text) => seen.has(firstSentenceKey(text)))
+}
+
+/** A sentence shorter than this (in words) is too common to count as copied ("Inbox us."). */
+const COPIED_MIN_WORDS = 4
+/** Share of a source sentence's words that must appear in the same order in one written sentence to count as copied (a word or two changed). */
+const COPIED_MIN_SHARE = 0.75
+/** Words by the rules of their language, also for scripts written without spaces. */
+const WORDS = new Intl.Segmenter(undefined, { granularity: "word" })
+
+const wordsOf = (sentence: string): string[] =>
+  [...WORDS.segment(sentence.toLowerCase())]
+    .filter((part) => part.isWordLike)
+    .map((part) => part.segment)
+
+const sentencesIn = (text: string): string[] =>
+  text
+    .split("\n")
+    .flatMap((line) =>
+      [...SENTENCES.segment(line)].map(({ segment }) => segment.trim()),
+    )
+
+/** How many words `a` and `b` share in the same order (their longest common subsequence). */
+const sharedInOrder = (a: readonly string[], b: readonly string[]): number => {
+  let row = new Array<number>(b.length + 1).fill(0)
+  for (const word of a) {
+    const next = [0]
+    for (let index = 0; index < b.length; index += 1) {
+      next.push(
+        word === b[index]
+          ? (row[index] ?? 0) + 1
+          : Math.max(row[index + 1] ?? 0, next[index] ?? 0),
+      )
+    }
+    row = next
+  }
+  return row[b.length] ?? 0
+}
+
+/** The sentences of `source` long enough to tell a copy from a coincidence. */
+export const checkedSentences = (source: string): string[] =>
+  sentencesIn(source).filter(
+    (sentence) => wordsOf(sentence).length >= COPIED_MIN_WORDS,
+  )
+
+/**
+ * The sentences of `source` that `text` repeats, word for word or with a word
+ * or two changed (most of the sentence's words, in the same order, in one
+ * sentence of `text`), in `source` order. The same words in another order are
+ * new wording. Words are split by each language's own rules.
+ */
+export const copiedSentences = (text: string, source: string): string[] => {
+  const sentences = sentencesIn(text).map(wordsOf)
+  // Also two neighbours together: a copied sentence may be split over two lines.
+  const written = [
+    ...sentences,
+    ...sentences
+      .slice(1)
+      .map((words, index) => [...(sentences[index] ?? []), ...words]),
+  ]
+  return checkedSentences(source).filter((sentence) => {
+    const words = wordsOf(sentence)
+    return written.some(
+      (other) => sharedInOrder(words, other) >= words.length * COPIED_MIN_SHARE,
+    )
+  })
 }
