@@ -1,6 +1,7 @@
 import {
   claimGoogleClickLookup,
   contactInboxService,
+  enqueueAdsAttributionRecountForTouches,
   GOOGLE_CLICK_LOOKUP_TIMEOUT_MS,
   integrationGoogleAdsService,
   isGoogleClickLookupCandidate,
@@ -107,6 +108,7 @@ const persistLookedUpReferral = async (
   }: Pick<GoogleClickLookupInput, "inbox" | "contactInbox">,
   referral: MessageReferral,
 ): Promise<boolean> => {
+  let touches: { occurredAt: Date }[] = []
   try {
     // Atomic: once the click is in the snapshot a later lookup no longer offers
     // it, so it must reach the log in the same commit.
@@ -117,8 +119,10 @@ const persistLookedUpReferral = async (
       data: { referral },
       // The click id keys the touch; a profile lookup has no carrying event.
       referralOccurrence: { occurredAt: new Date() },
+      onAdActivity: (entries) => {
+        touches = entries
+      },
     })
-    return true
   } catch (error) {
     logger.warn(
       {
@@ -130,6 +134,14 @@ const persistLookedUpReferral = async (
     )
     return false
   }
+  // The touch is committed, at the click's own time: a message already stored
+  // after it may now be credited to it.
+  await enqueueAdsAttributionRecountForTouches({
+    workspaceId: inbox.workspaceId,
+    contactInboxId: contactInbox.id,
+    touches,
+  })
+  return true
 }
 
 /**

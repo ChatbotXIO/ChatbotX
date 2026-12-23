@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   claimGoogleClickLookup: vi.fn(),
   markGoogleClickLookupDone: vi.fn(),
   updateTrackingAtomic: vi.fn(),
+  enqueueRecount: vi.fn(),
   runChannelHandler: vi.fn(),
   resolveContext: vi.fn(),
   warn: vi.fn(),
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   GOOGLE_CLICK_LOOKUP_TIMEOUT_MS: 5000,
+  enqueueAdsAttributionRecountForTouches: mocks.enqueueRecount,
   isGoogleClickLookupCandidate: mocks.isGoogleClickLookupCandidate,
   claimGoogleClickLookup: mocks.claimGoogleClickLookup,
   markGoogleClickLookupDone: mocks.markGoogleClickLookupDone,
@@ -69,6 +71,7 @@ const expectedTracking = {
   data: { referral: lookedUp },
   // The click id keys the touch; a profile lookup has no carrying event.
   referralOccurrence: { occurredAt: expect.any(Date) },
+  onAdActivity: expect.any(Function),
 }
 
 describe("lookupAndPersistGoogleClick", () => {
@@ -106,6 +109,32 @@ describe("lookupAndPersistGoogleClick", () => {
     )
     expect(mocks.updateTrackingAtomic).toHaveBeenCalledWith(expectedTracking)
     expect(mocks.markGoogleClickLookupDone).toHaveBeenCalledWith("ci-1")
+  })
+
+  test("asks for a recount from the stored touch time once the click is committed", async () => {
+    const clickedAt = new Date("2026-10-25T00:00:00.000Z")
+    mocks.updateTrackingAtomic.mockImplementationOnce(
+      (props: { onAdActivity: (entries: unknown[]) => void }) => {
+        props.onAdActivity([{ occurredAt: clickedAt }])
+        return Promise.resolve(null)
+      },
+    )
+
+    await run()
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      contactInboxId: "ci-1",
+      touches: [{ occurredAt: clickedAt }],
+    })
+  })
+
+  test("asks for no recount when the click could not be saved", async () => {
+    mocks.updateTrackingAtomic.mockRejectedValueOnce(new Error("down"))
+
+    await run()
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
   })
 
   test.each([

@@ -54,6 +54,9 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   // Broadcast "left a phone/email" attribution: bounded, rate-limited, and the
   // statistic may be late, so it must never compete with chat/integration.
   contactInfoCapture: "bulk",
+  // Ad attribution facts (conversation starts, phone numbers): reads message
+  // history, never latency-critical, and a late fact only delays a statistic.
+  adsAttribution: "bulk",
   // Composed posts published to social networks: one job per destination.
   postPublish: "bulk",
   // Channel comment exports: long reads that wait on the channel, never latency-critical.

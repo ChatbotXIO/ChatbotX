@@ -5,6 +5,7 @@ import {
   isKeywordMediaFileType,
 } from "@chatbotx.io/automated-response"
 import {
+  adsAttributionHints,
   contactInboxService,
   contactService,
   conversationService,
@@ -287,6 +288,14 @@ export async function handleCreateWebchatMessage({
       workspace.targetCountry,
     )
 
+    // Read before the guest message is recorded, which moves the contact
+    // inbox's last incoming time.
+    const attributionHints = adsAttributionHints({
+      lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+      messageCreatedAt: newMessage.createdAt ?? now,
+      infoTypes: contactInfoTypes,
+    })
+
     await integrationWebchatService.recordGuestMessage({
       contact,
       contactInbox,
@@ -308,6 +317,7 @@ export async function handleCreateWebchatMessage({
       sourceId: newMessage.sourceId ?? undefined,
       origin: "inbound",
       messageId: newMessage.id,
+      ...attributionHints,
       contactInfoCapture:
         contactInfoTypes.length > 0
           ? {

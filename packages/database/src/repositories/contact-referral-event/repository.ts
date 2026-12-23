@@ -65,6 +65,24 @@ export type ContactAdTouch = Pick<
   | "metadata"
 >
 
+/** The ad touch an outcome is credited to (`findWinningAdTouch`). */
+export type WinningAdTouch = Pick<
+  ContactReferralEventModel,
+  | "id"
+  | "channel"
+  | "provider"
+  | "occurredAt"
+  | "adId"
+  | "campaignId"
+  | "adGroupId"
+>
+
+/** How long before an outcome a touch can still win it. */
+export const AD_TOUCH_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000
+
+/** How long after an outcome a touch that was detected late can still win it. */
+export const AD_TOUCH_LATE_DETECTION_MS = 72 * 60 * 60 * 1000
+
 export type ContactAdTouchCursor = { occurredAt: Date; id: string }
 
 type AdTouchStatsRow = {
@@ -227,6 +245,46 @@ export const latestAdTouchKey = (pin: LatestAdTouchPin): string =>
   JSON.stringify([pin.contactInboxId, pin.clickId || null, pin.adId || null])
 
 export const contactReferralEventRepository = {
+  /**
+   * The ad touch an outcome at `at` (exact timestamptz text) is credited to:
+   * the newest touch of the contact inbox that reached us in the 7 days up to
+   * `at` and was stored no later than 72 hours after it (a touch can be
+   * detected late). The bounds are computed by PostgreSQL from the exact text,
+   * so microseconds are kept. Served by `ContactReferralEvent_attribution_touch_idx`.
+   */
+  async findWinningAdTouch(
+    input: { workspaceId: string; contactInboxId: string; at: string },
+    tx: DatabaseClient = db,
+  ): Promise<WinningAdTouch | null> {
+    const at = sql`${input.at}::timestamptz`
+    const [row] = await tx
+      .select({
+        id: contactReferralEventModel.id,
+        channel: contactReferralEventModel.channel,
+        provider: contactReferralEventModel.provider,
+        occurredAt: contactReferralEventModel.occurredAt,
+        adId: contactReferralEventModel.adId,
+        campaignId: contactReferralEventModel.campaignId,
+        adGroupId: contactReferralEventModel.adGroupId,
+      })
+      .from(contactReferralEventModel)
+      .where(
+        and(
+          adTouchScope(input.workspaceId),
+          eq(contactReferralEventModel.contactInboxId, input.contactInboxId),
+          sql`${contactReferralEventModel.occurredAt} >= ${at} - ${AD_TOUCH_LOOKBACK_MS}::float8 * interval '1 millisecond'`,
+          sql`${contactReferralEventModel.occurredAt} <= ${at}`,
+          sql`${contactReferralEventModel.createdAt} <= ${at} + ${AD_TOUCH_LATE_DETECTION_MS}::float8 * interval '1 millisecond'`,
+        ),
+      )
+      .orderBy(
+        desc(contactReferralEventModel.occurredAt),
+        desc(contactReferralEventModel.id),
+      )
+      .limit(1)
+    return row ?? null
+  },
+
   /** `null` when the touch was already recorded (webhook retry, repeat lookup). */
   async insertIgnoreDuplicate(
     values: ContactReferralEventCreateValues,

@@ -6,6 +6,7 @@ import {
   type PendingAdClickCursor,
   pendingAdClickRepository,
 } from "@chatbotx.io/database/repositories"
+import { enqueueAdsAttributionRecountForTouches } from "../ads-attribution/recount-enqueue"
 import { toAdTouches } from "../contact-referral-event/ad-touch"
 import { contactReferralEventService } from "../contact-referral-event/service"
 import { logger } from "../logger"
@@ -183,18 +184,28 @@ class PendingAdClickService {
     row: PendingClick,
     messageCreatedAt: Date,
   ): Promise<void> {
-    await db.transaction(async (tx) => {
-      await contactReferralEventService.recordAdTouches(
-        {
-          workspaceId: row.workspaceId,
-          contactId: row.contactId,
-          contactInboxId: row.contactInboxId,
-          channel: row.channel,
-          referral: row.referral,
-          occurrence: { occurredAt: messageCreatedAt, eventKey: row.sourceId },
-        },
-        tx,
-      )
+    const touches = await db.transaction(
+      async (tx) =>
+        await contactReferralEventService.recordAdTouches(
+          {
+            workspaceId: row.workspaceId,
+            contactId: row.contactId,
+            contactInboxId: row.contactInboxId,
+            channel: row.channel,
+            referral: row.referral,
+            occurrence: {
+              occurredAt: messageCreatedAt,
+              eventKey: row.sourceId,
+            },
+          },
+          tx,
+        ),
+    )
+    // The touches are committed: messages they can now be credited to are re-derived.
+    await enqueueAdsAttributionRecountForTouches({
+      workspaceId: row.workspaceId,
+      contactInboxId: row.contactInboxId,
+      touches,
     })
   }
 }

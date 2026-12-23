@@ -265,6 +265,19 @@ export const env = createEnv({
       .min(1)
       .max(1000)
       .default(20),
+    // Ad attribution facts: each run reads a bounded slice of message history.
+    ADS_ATTRIBUTION_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .default(4),
+    ADS_ATTRIBUTION_JOBS_PER_SECOND: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(2000)
+      .default(100),
     PROFILE_SNAPSHOT_JOBS_PER_SECOND: z.coerce
       .number()
       .int()

@@ -122,7 +122,10 @@ vi.mock("@chatbotx.io/automated-response", () => ({
     ["image", "gif", "video", "audio"].includes(fileType),
 }))
 
+const mockAdsAttributionHints = vi.hoisted(() => vi.fn())
+
 vi.mock("@chatbotx.io/business", async () => ({
+  adsAttributionHints: mockAdsAttributionHints,
   queueWorkspaceRealtimeEvent: mockQueueWorkspaceRealtimeEvent,
   queueMessageCreatedEvent: (
     workspaceId: string,
@@ -1178,7 +1181,33 @@ describe("handleCreateWebchatMessage — contact info capture event", () => {
 
   beforeEach(() => {
     resetCommonMocks()
+    mockAdsAttributionHints.mockReturnValue({})
     mockContactInboxFindLatest.mockResolvedValue(contactInbox)
+  })
+
+  test("carries the attribution hints, read from the contact inbox as it was before the message", async () => {
+    const lastIncomingMessageAt = new Date("2026-11-01T00:00:00.000Z")
+    mockContactInboxFindLatest.mockResolvedValue({
+      ...contactInbox,
+      lastIncomingMessageAt,
+    })
+    mockAdsAttributionHints.mockReturnValue({
+      mayStartConversation: true,
+      hasPhone: true,
+    })
+
+    await send("0901234567", "VN")
+
+    expect(mockAdsAttributionHints).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lastIncomingMessageAt,
+        infoTypes: ["phone"],
+      }),
+    )
+    expect(receivedPayload()).toMatchObject({
+      mayStartConversation: true,
+      hasPhone: true,
+    })
   })
 
   test("carries the kinds, conversation and its creation time, never the values", async () => {

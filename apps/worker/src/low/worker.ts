@@ -3,6 +3,7 @@ import {
   withBlockedOwnerGuard,
 } from "@chatbotx.io/business"
 import {
+  type AdsAttributionJobData,
   type ContactInfoCaptureJobData,
   type LeaderboardJobData,
   LowJobAction,
@@ -13,6 +14,7 @@ import {
   type TemporaryFileDeliveryJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { processAdsAttributionJob } from "../ads-attribution/process-job"
 import { backfillFirstCustomerMessageAt } from "../backfill/first-customer-message-at"
 import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
@@ -224,6 +226,7 @@ async function settleMissedCommentReplay(job: Job<LowJobData>): Promise<void> {
  * (contact relationship snapshots) — non-urgent provider enrichment that must
  * not occupy the integration process — the small, rate-limited
  * `contactInfoCapture` consumer, the composed-post `postPublish` consumer,
+ * the `adsAttribution` consumer (conversation and phone facts),
  * Zalo personal (QR logins as `low` jobs, and the live Zalo sockets),
  * and the `temporaryFileDelivery` consumer (knowledge files streamed to
  * Meta's agent).
@@ -348,6 +351,27 @@ function startLowWorker() {
         duration: 60 * 1000,
       },
       onFailed: logDeliveryJobFailed,
+    },
+  )
+
+  // Ad attribution facts: its own queue so a burst of first messages never
+  // takes `low` slots; rate limited because every run reads message history.
+  createQueueWorker(
+    queueNames.enum.adsAttribution,
+    async (job: Job<AdsAttributionJobData>) => {
+      const workspaceId = job.data.data.workspaceId
+      await withBlockedOwnerGuard(workspaceId, async () => {
+        await runJobWithAuditContext(
+          { workspaceId, source: `ads-attribution:${job.data.type}` },
+          async () => {
+            await processAdsAttributionJob(job.data)
+          },
+        )
+      })
+    },
+    {
+      concurrency: env.ADS_ATTRIBUTION_CONCURRENCY,
+      limiter: { max: env.ADS_ATTRIBUTION_JOBS_PER_SECOND, duration: 1000 },
     },
   )
 }

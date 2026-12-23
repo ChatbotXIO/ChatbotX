@@ -13,6 +13,7 @@ import {
 import {
   contactActivityService,
   contactInboxService,
+  isAdsAttributionEnabled,
   workspaceUsageService,
 } from "@chatbotx.io/business"
 import type {
@@ -27,6 +28,8 @@ import { EVENT_BUS_MESSAGE_ID } from "@chatbotx.io/event-bus"
 import { messageEventTypeSchema } from "@chatbotx.io/flow-config"
 import { withTimeout } from "@chatbotx.io/utils"
 import {
+  adsAttributionQueue,
+  buildAdsAttributionMessageJob,
   buildContactInfoCaptureJob,
   contactInfoCaptureQueue,
 } from "@chatbotx.io/worker-config"
@@ -103,6 +106,9 @@ function formatSendFailureError(errorData: unknown): string {
  */
 const CONTACT_INFO_CAPTURE_ENQUEUE_TIMEOUT_MS = 2000
 
+/** Same bound for the ad attribution enqueue. */
+const ADS_ATTRIBUTION_ENQUEUE_TIMEOUT_MS = 2000
+
 /**
  * "Left a phone / email" attribution. Hands the inbound messages in which a
  * phone/email was extracted to the dedicated `contactInfoCapture` queue; the
@@ -161,6 +167,59 @@ async function enqueueContactInfoCaptures(
     logger.warn(
       { err, count: jobs.length },
       "contact-info-capture: enqueue did not finish in time; the batch is not held",
+    )
+  }
+}
+
+/**
+ * Ad attribution facts. Hands only the inbound messages that may have started a
+ * conversation or carry a phone number to the `adsAttribution` queue; the rest
+ * of the batch costs one in-memory filter. Never throws: a lost or late job
+ * only undercounts a statistic, and the job id makes a redelivered event a
+ * no-op. Off with the kill switch.
+ */
+async function enqueueAdsAttribution(
+  payloads: MessageReceivedPayload[],
+): Promise<void> {
+  if (!isAdsAttributionEnabled()) {
+    return
+  }
+  const jobs = payloads.flatMap((payload) => {
+    const { messageId } = payload
+    if (
+      payload.origin !== "inbound" ||
+      !messageId ||
+      !(payload.mayStartConversation || payload.hasPhone)
+    ) {
+      return []
+    }
+    return [
+      buildAdsAttributionMessageJob({
+        workspaceId: payload.workspaceId,
+        contactInboxId: payload.contactInboxId,
+        messageId,
+        messageCreatedAt: new Date(payload.occurredAt).toISOString(),
+        conversationCandidate: payload.mayStartConversation === true,
+        phone: payload.hasPhone === true,
+      }),
+    ]
+  })
+  if (jobs.length === 0) {
+    return
+  }
+
+  // The failure is logged here, so a rejection that arrives after the timeout
+  // abandoned the wait is still visible, and the wait itself never rejects.
+  const enqueued: Promise<unknown> = adsAttributionQueue.addBulk(jobs)
+  const work = enqueued.catch((err: unknown) => {
+    logger.warn({ err, count: jobs.length }, "ads-attribution: enqueue failed")
+  })
+  try {
+    await withTimeout(work, ADS_ATTRIBUTION_ENQUEUE_TIMEOUT_MS)
+  } catch (err) {
+    logger.warn(
+      { err, count: jobs.length },
+      "ads-attribution: enqueue did not finish in time; the batch is not held",
     )
   }
 }
@@ -359,6 +418,10 @@ export const messageListeners: Partial<MessageEvenTypeMap> = {
     {
       name: "contact-info-capture",
       handler: enqueueContactInfoCaptures,
+    },
+    {
+      name: "ads-attribution",
+      handler: enqueueAdsAttribution,
     },
   ],
 }

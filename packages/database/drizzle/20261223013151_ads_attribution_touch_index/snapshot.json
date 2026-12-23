@@ -1,0 +1,80 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bb6bbb91-21e0-4a85-ad5c-26115cd3cdab",
+  "prevIds": [
+    "2c3be6f9-9b58-4e5a-b37d-7f2321123ce1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactReferralEvent",
+        "ContactReferralEvent_attribution_touch_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactReferralEvent_attribution_touch_idx",
+        "n|idx|public.ContactReferralEvent_attribution_touch_idx",
+        "e|idx|public.ContactReferralEvent_attribution_touch_idx",
+        "n|rel|public.ContactReferralEvent_attribution_touch_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactReferralEvent",
+        "n|sch|public",
+        "n|col|public.ContactReferralEvent.workspaceId",
+        "n|col|public.ContactReferralEvent.contactInboxId",
+        "n|col|public.ContactReferralEvent.occurredAt",
+        "n|col|public.ContactReferralEvent.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactReferralEvent",
+        "name": "ContactReferralEvent_attribution_touch_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactInboxId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurredAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"type\" = 'ad'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

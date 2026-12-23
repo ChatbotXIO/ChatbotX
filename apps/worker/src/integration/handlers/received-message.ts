@@ -1,5 +1,7 @@
 import { automatedResponseService } from "@chatbotx.io/automated-response"
 import {
+  type AdsAttributionHints,
+  adsAttributionHints,
   adsConversionService,
   appointmentService,
   buildContext,
@@ -13,6 +15,7 @@ import {
   contactInboxService,
   contactService,
   conversationService,
+  enqueueAdsAttributionRecountForTouches,
   getContactInboxIdentityConflictConstraint,
   hasOnDemandProfileApi,
   hasRealAvatar,
@@ -1203,6 +1206,7 @@ export const receiveMessage = async (
   // lost forever and `runRef` below would run without the persisted
   // referral. The jsonb merge is idempotent, so a retry is safe.
   if (!incomingMessage && parsedMessage.referral) {
+    let adActivity: { occurredAt: Date }[] = []
     await contactInboxService.updateTracking({
       contactInboxId: contactInbox.id,
       contactId: contactInbox.contactId,
@@ -1215,6 +1219,15 @@ export const receiveMessage = async (
             eventKey: String(parsedMessage.occurredAt.getTime()),
           }
         : undefined,
+      onAdActivity: (entries) => {
+        adActivity = entries
+      },
+    })
+    // The touches are committed: messages they can now be credited to are re-derived.
+    await enqueueAdsAttributionRecountForTouches({
+      workspaceId: inbox.workspaceId,
+      contactInboxId: contactInbox.id,
+      touches: adActivity,
     })
   }
 
@@ -1689,6 +1702,7 @@ const emitMessageReceived = ({
   isFirstIncomingMessage,
   contactInfoCaptureTypes,
   conversationCreatedAt,
+  adsAttributionHints,
 }: {
   inbox: InboxModel
   contactInbox: ContactInboxModel
@@ -1698,6 +1712,7 @@ const emitMessageReceived = ({
   isFirstIncomingMessage: boolean
   contactInfoCaptureTypes?: ContactInfoCaptureInfoType[]
   conversationCreatedAt: Date
+  adsAttributionHints: AdsAttributionHints
 }): void => {
   emit(messageEventTypeSchema.enum["message:received"], {
     workspaceId: inbox.workspaceId,
@@ -1711,6 +1726,7 @@ const emitMessageReceived = ({
     origin: inbound ? "inbound" : undefined,
     messageId: message.id,
     isFirstIncomingMessage,
+    ...adsAttributionHints,
     contactInfoCapture:
       inbound && contactInfoCaptureTypes?.length
         ? {
@@ -1756,6 +1772,28 @@ const recordInboundReplyOccurrence = async (props: {
         before: message,
         conversationId: message.conversationId,
       })),
+  })
+}
+
+/**
+ * The ad attribution hints of a stored contact message. `contactInbox` is the
+ * snapshot loaded before this message was recorded, so its last incoming time
+ * is the one before this message. Comments and our own sends carry none.
+ */
+const resolveAdsAttributionHints = (props: {
+  contactInbox: ContactInboxModel
+  incomingMessage: IncomingMessage
+  message: SavedMessage
+  infoTypes: ContactInfoCaptureInfoType[] | undefined
+}): AdsAttributionHints => {
+  const { contactInbox, incomingMessage, message, infoTypes } = props
+  if (!isInboundConversationMessage(incomingMessage)) {
+    return {}
+  }
+  return adsAttributionHints({
+    lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+    messageCreatedAt: message.createdAt,
+    infoTypes,
   })
 }
 
@@ -1860,6 +1898,12 @@ const persistMessage = async (
 
   if (isNew) {
     emitMessageReceived({
+      adsAttributionHints: resolveAdsAttributionHints({
+        contactInbox,
+        incomingMessage,
+        message,
+        infoTypes: props.contactInfoCaptureTypes,
+      }),
       inbox,
       contactInbox,
       conversationId: conversation.id,
