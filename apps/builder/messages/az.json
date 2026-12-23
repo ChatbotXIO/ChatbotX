@@ -9865,6 +9865,7 @@
     "portalCustomDomain": "Fərdi domen",
     "portalPaymentProcessor": "Ödəniş emalçısı",
     "portalSmtp": "SMTP parametrləri",
+    "portalResellerApi": "Reseller API",
     "portalPricingPage": "Qiymətlər",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import {
   BarChart2,
   Globe,
+  KeyRound,
   Layers,
   LayoutList,
   Mail,
@@ -29,6 +30,7 @@ export type PortalSaasNavKey =
   | "portalCustomDomain"
   | "portalPaymentProcessor"
   | "portalSmtp"
+  | "portalResellerApi"
 
 /** Sidebar group an item belongs to: reseller admin, what is sold, or configuration. */
 type PortalNavGroup = "saas" | "billing" | "settings"
@@ -108,6 +110,13 @@ export const portalSaasNavConfigs: PortalSaasNavConfig[] = [
     group: "settings",
     pathSuffix: "/settings/smtp",
     icon: Mail,
+    requires: "whiteLabel",
+  },
+  {
+    key: "portalResellerApi",
+    group: "settings",
+    pathSuffix: "/settings/reseller-api",
+    icon: KeyRound,
     requires: "whiteLabel",
   },
 ]

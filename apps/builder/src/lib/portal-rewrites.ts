@@ -24,6 +24,8 @@ const PORTAL_ROUTES = [
     target: "/portal/api/billing/custom",
     subPaths: true,
   },
+  // Reseller API, authenticated in the portal by the reseller's API key.
+  { path: "/api/reseller", target: "/portal/api/reseller", subPaths: true },
 ] as const
 
 const DEV_PORTAL_URL = "http://localhost:3201"

@@ -8931,6 +8931,7 @@
     "portalCustomDomain": "Mukautettu verkkotunnus",
     "portalPaymentProcessor": "Maksunkäsittelijä",
     "portalSmtp": "SMTP-asetukset",
+    "portalResellerApi": "Jälleenmyyjän API",
     "portalPricingPage": "Hinnoittelu",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

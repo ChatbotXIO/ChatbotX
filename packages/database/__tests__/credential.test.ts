@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest"
 import {
+  credentialPublicSchemas,
+  credentialSchemas,
+  credentialTypes,
   giphyCredentialUpdateSchema,
   googleAdsCredentialPublicSchema,
   googleAdsCredentialSchema,
@@ -332,5 +335,36 @@ describe("tiktokAds credential", () => {
         authorizationUrl: base.authorizationUrl,
       }).success,
     ).toBe(true)
+  })
+})
+
+describe("reseller_api credential", () => {
+  const value = {
+    apiKeyHash: "a".repeat(64),
+    keyPrefix: "rsk_1234",
+    createdAt: "2026-12-23T00:00:00.000Z",
+  }
+
+  test("is a credential type whose value keeps the key hash", () => {
+    expect(credentialTypes.parse("reseller_api")).toBe("reseller_api")
+    expect(credentialSchemas.reseller_api.parse(value)).toEqual(value)
+  })
+
+  test("never puts the key hash in the public config", () => {
+    expect(credentialPublicSchemas.reseller_api.parse(value)).toEqual({
+      keyPrefix: value.keyPrefix,
+      createdAt: value.createdAt,
+    })
+  })
+
+  test.each([
+    "apiKeyHash",
+    "keyPrefix",
+    "createdAt",
+  ])("requires %s", (field) => {
+    expect(
+      credentialSchemas.reseller_api.safeParse({ ...value, [field]: undefined })
+        .success,
+    ).toBe(false)
   })
 })

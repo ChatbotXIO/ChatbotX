@@ -9865,6 +9865,7 @@
     "portalCustomDomain": "Custom Domain",
     "portalPaymentProcessor": "Payment Processor",
     "portalSmtp": "SMTP Settings",
+    "portalResellerApi": "Reseller API",
     "portalPricingPage": "Pricing",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",
