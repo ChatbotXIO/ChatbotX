@@ -113,6 +113,16 @@ describe("deleteExpiredFacts", () => {
     expect(result).toMatchObject({ budgetReached: true, next: "1" })
   })
 
+  test("the time budget starts when the run starts, whatever cutoff day it is given", async () => {
+    mocks.listWorkspaceIdsAfter.mockResolvedValueOnce(["1"])
+    mocks.deleteOccurredBefore.mockResolvedValueOnce(5).mockResolvedValue(0)
+    const anHourAgo = new Date(Date.now() - 3_600_000)
+
+    const result = await deleteExpiredFacts(budget(), anHourAgo)
+
+    expect(result).toMatchObject({ budgetReached: false, deleted: 5 })
+  })
+
   test("continues after the cursor it is given", async () => {
     await deleteExpiredFacts(budget({ after: "42" }), NOW)
 
