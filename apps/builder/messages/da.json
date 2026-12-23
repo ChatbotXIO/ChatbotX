@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Hvad vil du slå op om?",
-        "description": "Vælg en idé. AI foreslår ud fra din side, tidligere opslag, produkter og kundespørgsmål.",
+        "description": "Vælg en idé. AI foreslår ud fra din side, tidligere opslag og kundespørgsmål.",
         "more": "Se andre idéer",
         "haveOwn": "Har du allerede noget?",
         "ownIdea": "Min idé",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Hvad skal der skrives om",
       "topicPlaceholder": "For eksempel: tips til at brygge kaffe derhjemme",
       "topicIdeas": {
-        "product": "Præsenter et produkt",
         "questions": "Besvar et spørgsmål, kunder ofte stiller",
         "behindScenes": "Bag kulisserne"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} af {max} datoer valgt",
       "datesRemove": "Fjern {date}",
       "imageTitle": "Billede til hvert opslag",
-      "imageNote": "Et produktfoto, hvis der er et, ellers tegner AI et.",
+      "imageNote": "AI tegner et billede til hvert opslag.",
       "leadNote": "AI er færdig med at skrive 1 dag før udgivelsestidspunktet og giver dig besked. Hvis du ikke har godkendt det inden da, bliver opslaget ikke udgivet.",
       "cost": "Omkring {count} AI-skrivekald og op til {count} AI-tegnede billeder om måneden, betalt via din AI-konto.",
       "costTotal": "Omkring {count} AI-skrivekald og op til {count} AI-tegnede billeder i alt, betalt via din AI-konto.",

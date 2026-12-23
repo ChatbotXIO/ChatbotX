@@ -306,15 +306,45 @@ describe("PostPromptBox", () => {
     expect(button.disabled).toBe(true)
   })
 
-  test("opening the page or focusing the box asks for no suggestion; Suggest ideas does, once", async () => {
+  test("an empty box offers no Suggest ideas: there is nothing to build on", async () => {
     await render()
+
+    await focusBox()
+
+    expect(buttonByText("Suggest ideas")).toBeUndefined()
+    expect(h.ideas).not.toHaveBeenCalled()
+  })
+
+  test("Suggest ideas builds on the typed sentence and the first selected page, once", async () => {
+    await render()
+    await type("Giới thiệu ChatbotX")
 
     await focusBox()
     expect(h.ideas).not.toHaveBeenCalled()
     await press(buttonByText("Suggest ideas"))
 
     expect(h.ideas).toHaveBeenCalledTimes(1)
+    expect(h.ideas.mock.calls[0]?.[0]).toMatchObject({
+      destination: "fb",
+      from: { text: "Giới thiệu ChatbotX" },
+    })
     expect(buttonByText("Suggest ideas")).toBeUndefined()
+  })
+
+  test("typing after the ideas came asks nothing until Suggest ideas is pressed again", async () => {
+    await render()
+    await type("cà phê")
+    await press(buttonByText("Suggest ideas"))
+
+    await type("cà phê muối")
+
+    expect(h.ideas).toHaveBeenCalledTimes(1)
+    expect(ideaCard("Salted coffee")).toBeUndefined()
+    await press(buttonByText("Suggest ideas"))
+    expect(h.ideas).toHaveBeenCalledTimes(2)
+    expect(h.ideas.mock.calls[1]?.[0]).toMatchObject({
+      from: { text: "cà phê muối" },
+    })
   })
 
   test("focusing a box that already has a sentence asks for none", async () => {
@@ -326,8 +356,26 @@ describe("PostPromptBox", () => {
     expect(h.ideas).not.toHaveBeenCalled()
   })
 
+  test("changing the page or the language after the ideas came asks nothing until Suggest ideas is pressed again", async () => {
+    await render()
+    await type("cà phê")
+    await press(buttonByText("Suggest ideas"))
+
+    await press(buttonByText("dest-fb"))
+    await press(buttonByText("Thai"))
+
+    expect(h.ideas).toHaveBeenCalledTimes(1)
+    await press(buttonByText("Suggest ideas"))
+    expect(h.ideas).toHaveBeenCalledTimes(2)
+    expect(h.ideas.mock.calls[1]?.[0]).toMatchObject({
+      destination: "ig",
+      language: "th",
+    })
+  })
+
   test("at most two suggestions are shown, and tapping one fills the box without creating", async () => {
     await render()
+    await type("cà phê")
     await press(buttonByText("Suggest ideas"))
 
     expect(ideaCard("Salted coffee")).toBeDefined()
@@ -344,6 +392,7 @@ describe("PostPromptBox", () => {
     h.ideas.mockResolvedValue({ ideas: [], needsBusinessDescription: true })
 
     await render()
+    await type("cà phê")
     await press(buttonByText("Suggest ideas"))
 
     expect(buttonByText("Salted coffee")).toBeUndefined()
@@ -377,6 +426,7 @@ describe("PostPromptBox", () => {
 
     await press(buttonByText("Thai"))
     expect(pressedLanguage()).toEqual(["Thai"])
+    await type("cà phê")
     await press(buttonByText("Suggest ideas"))
     await press(buttonByText("Create post"))
 
@@ -593,6 +643,7 @@ describe("PostPromptBox", () => {
   test("while suggestions load the screen says so, and no card shows yet", async () => {
     h.ideas.mockReturnValue(new Promise(() => undefined))
     await render()
+    await type("cà phê")
 
     await press(buttonByText("Suggest ideas"))
 
@@ -604,6 +655,7 @@ describe("PostPromptBox", () => {
   test("an answer with no ideas leaves the button to ask again", async () => {
     h.ideas.mockResolvedValue({ ideas: [], needsBusinessDescription: false })
     await render()
+    await type("cà phê")
     await press(buttonByText("Suggest ideas"))
 
     expect(buttonByText("Suggest ideas")).toBeDefined()
@@ -621,6 +673,7 @@ describe("PostPromptBox", () => {
   test("a failed suggestion says so and offers Try again", async () => {
     h.ideas.mockRejectedValue(new Error("boom"))
     await render()
+    await type("cà phê")
     await press(buttonByText("Suggest ideas"))
 
     expect(document.body.querySelector("[role=alert]")).not.toBeNull()

@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Nə haqqında paylaşmaq istəyirsiniz?",
-        "description": "Bir ideya seçin. Süni intellekt səhifənizə, əvvəlki postlara, məhsullara və müştəri suallarına əsasən təklif edir.",
+        "description": "Bir ideya seçin. Süni intellekt səhifənizə, əvvəlki postlara və müştəri suallarına əsasən təklif edir.",
         "more": "Digər ideyalara bax",
         "haveOwn": "Artıq bir şeyiniz var?",
         "ownIdea": "Mənim ideyam",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Nə haqqında yazılsın",
       "topicPlaceholder": "Məsələn: evdə qəhvə dəmləmək üçün məsləhətlər",
       "topicIdeas": {
-        "product": "Bir məhsulu təqdim et",
         "questions": "Müştərilərin tez-tez verdiyi sualı cavablandır",
         "behindScenes": "Pərdəarxası"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{max} tarixdən {count} seçildi",
       "datesRemove": "{date} tarixini sil",
       "imageTitle": "Hər paylaşım üçün şəkil",
-      "imageNote": "Məhsul şəkli varsa o, yoxdursa AI çəkir.",
+      "imageNote": "Süni intellekt hər paylaşım üçün şəkil çəkir.",
       "leadNote": "AI dərc vaxtından 1 gün əvvəl yazıb bitirir və sizə bildirir. O vaxta qədər təsdiqləməsəniz, paylaşım dərc olunmur.",
       "cost": "Ayda təxminən {count} süni intellekt yazı çağırışı və ən çox {count} süni intellektin çəkdiyi şəkil; AI hesabınızdan ödənilir.",
       "costTotal": "Cəmi təxminən {count} süni intellekt yazı çağırışı və ən çox {count} süni intellektin çəkdiyi şəkil; AI hesabınızdan ödənilir.",

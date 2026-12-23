@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "¿Sobre qué quieres publicar?",
-        "description": "Elige una idea. La IA sugiere según tu página, publicaciones anteriores, productos y preguntas de clientes.",
+        "description": "Elige una idea. La IA sugiere según tu página, publicaciones anteriores y preguntas de clientes.",
         "more": "Ver otras ideas",
         "haveOwn": "¿Ya tienes algo?",
         "ownIdea": "Mi idea",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Sobre qué escribir",
       "topicPlaceholder": "Por ejemplo: consejos para preparar café en casa",
       "topicIdeas": {
-        "product": "Presentar un producto",
         "questions": "Responder una pregunta frecuente de los clientes",
         "behindScenes": "Detrás de cámaras"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} de {max} fechas elegidas",
       "datesRemove": "Quitar {date}",
       "imageTitle": "Imagen para cada publicación",
-      "imageNote": "Una foto del producto si la hay; si no, la IA dibuja una.",
+      "imageNote": "La IA dibuja una imagen para cada publicación.",
       "leadNote": "La IA termina de escribir 1 día antes de la hora de publicación y te avisa. Si no la has aprobado para entonces, la publicación no se publica.",
       "cost": "Unas {count} llamadas de escritura con IA y hasta {count} imágenes dibujadas por IA al mes, cobradas en tu cuenta de IA.",
       "costTotal": "Unas {count} llamadas de escritura con IA y hasta {count} imágenes dibujadas por IA en total, cobradas en tu cuenta de IA.",

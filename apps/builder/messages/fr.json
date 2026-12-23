@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "De quoi voulez-vous parler ?",
-        "description": "Choisissez une idée. L’IA propose à partir de votre page, de vos publications, produits et questions de clients.",
+        "description": "Choisissez une idée. L’IA propose à partir de votre page, de vos publications et des questions de clients.",
         "more": "Voir d’autres idées",
         "haveOwn": "Vous avez déjà quelque chose ?",
         "ownIdea": "Mon idée",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Sujet de la publication",
       "topicPlaceholder": "Par exemple : astuces pour préparer le café à la maison",
       "topicIdeas": {
-        "product": "Présenter un produit",
         "questions": "Répondre à une question fréquente des clients",
         "behindScenes": "Les coulisses"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} date(s) choisie(s) sur {max}",
       "datesRemove": "Retirer {date}",
       "imageTitle": "Image pour chaque publication",
-      "imageNote": "Une photo du produit s'il y en a une, sinon l'IA en dessine une.",
+      "imageNote": "L’IA dessine une image pour chaque publication.",
       "leadNote": "L'IA termine la rédaction 1 jour avant l'heure de publication et vous prévient. Sans approbation d'ici là, la publication n'est pas publiée.",
       "cost": "Environ {count} appels d'écriture IA et jusqu'à {count} images dessinées par l'IA par mois, facturés sur votre compte IA.",
       "costTotal": "Environ {count} appels d'écriture IA et jusqu'à {count} images dessinées par l'IA au total, facturés sur votre compte IA.",

@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Waarover wil je posten?",
-        "description": "Kies een idee. De AI stelt voor op basis van je pagina, eerdere berichten, producten en klantvragen.",
+        "description": "Kies een idee. De AI stelt voor op basis van je pagina, eerdere berichten en klantvragen.",
         "more": "Andere ideeën bekijken",
         "haveOwn": "Heb je al iets?",
         "ownIdea": "Mijn idee",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Waarover schrijven",
       "topicPlaceholder": "Bijvoorbeeld: tips voor koffie zetten thuis",
       "topicIdeas": {
-        "product": "Een product voorstellen",
         "questions": "Een veelgestelde klantvraag beantwoorden",
         "behindScenes": "Achter de schermen"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} van {max} datums gekozen",
       "datesRemove": "{date} verwijderen",
       "imageTitle": "Afbeelding voor elk bericht",
-      "imageNote": "Een productfoto als die er is, anders tekent de AI er een.",
+      "imageNote": "AI tekent een afbeelding voor elk bericht.",
       "leadNote": "De AI is 1 dag voor het publicatietijdstip klaar met schrijven en laat het je weten. Heb je het dan niet goedgekeurd, dan wordt het bericht niet gepubliceerd.",
       "cost": "Ongeveer {count} AI-schrijfaanroepen en tot {count} door AI getekende afbeeldingen per maand, in rekening gebracht op je AI-account.",
       "costTotal": "Ongeveer {count} AI-schrijfaanroepen en tot {count} door AI getekende afbeeldingen in totaal, in rekening gebracht op je AI-account.",

@@ -94,7 +94,7 @@ export const suggestIdeasResource = z.object({
   needsBusinessDescription: z
     .boolean()
     .describe(
-      "True when the page has no description, fewer than 3 posts and no products and no `from` was sent: ask the seller what they sell, then call again with `from.text`. No model was called.",
+      "True when the page has no description and fewer than 3 posts (products do not count) and no `from` was sent: ask the seller what they sell, then call again with `from.text`. No model was called.",
     ),
 })
 

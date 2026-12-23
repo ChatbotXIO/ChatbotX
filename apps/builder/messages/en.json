@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "What do you want to post about?",
-        "description": "Pick one idea. AI suggests from your page, past posts, products and customer questions.",
+        "description": "Pick one idea. AI suggests from your page, past posts and customer questions.",
         "more": "See other ideas",
         "haveOwn": "Already have something?",
         "ownIdea": "My idea",
@@ -17844,7 +17844,6 @@
       "topicLabel": "What to write about",
       "topicPlaceholder": "For example: tips for brewing coffee at home",
       "topicIdeas": {
-        "product": "Introduce one product",
         "questions": "Answer a question customers often ask",
         "behindScenes": "Behind the scenes"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} of {max} dates picked",
       "datesRemove": "Remove {date}",
       "imageTitle": "Picture for each post",
-      "imageNote": "A product photo if there is one, otherwise AI draws one.",
+      "imageNote": "AI draws a picture for each post.",
       "leadNote": "AI finishes writing 1 day before the post time and tells you. If you have not approved it by then, the post is not published.",
       "cost": "About {count} AI writing calls and up to {count} AI-drawn pictures a month, charged to your AI account.",
       "costTotal": "About {count} AI writing calls and up to {count} AI-drawn pictures in total, charged to your AI account.",

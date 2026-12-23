@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Đăng về cái gì?",
-        "description": "Chọn một ý. AI gợi ý từ trang, bài cũ, sản phẩm và câu khách hay hỏi.",
+        "description": "Chọn một ý. AI gợi ý từ trang, bài cũ và câu khách hay hỏi.",
         "more": "Xem ý khác",
         "haveOwn": "Bạn đã có sẵn?",
         "ownIdea": "Ý của tôi",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Viết về gì",
       "topicPlaceholder": "Ví dụ: mẹo pha cà phê tại nhà",
       "topicIdeas": {
-        "product": "Giới thiệu sản phẩm",
         "questions": "Trả lời câu khách hay hỏi",
         "behindScenes": "Hậu trường"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "Đã chọn {count} trên {max} ngày",
       "datesRemove": "Bỏ ngày {date}",
       "imageTitle": "Hình cho mỗi bài",
-      "imageNote": "Có ảnh sản phẩm thì dùng ảnh thật, không thì AI vẽ.",
+      "imageNote": "AI vẽ hình cho mỗi bài.",
       "leadNote": "AI viết xong trước giờ đăng 1 ngày và báo cho bạn. Tới giờ mà chưa duyệt thì bài đó không đăng.",
       "cost": "Khoảng {count} lần AI viết và tối đa {count} ảnh AI vẽ mỗi tháng, tính vào tài khoản AI của bạn.",
       "costTotal": "Khoảng {count} lần AI viết và tối đa {count} ảnh AI vẽ tổng cộng, tính vào tài khoản AI của bạn.",

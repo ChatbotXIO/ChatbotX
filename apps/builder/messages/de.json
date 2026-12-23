@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Worüber möchtest du posten?",
-        "description": "Wähle eine Idee. Die KI schlägt vor, was zu deiner Seite, früheren Beiträgen, Produkten und Kundenfragen passt.",
+        "description": "Wähle eine Idee. Die KI schlägt vor, was zu deiner Seite, früheren Beiträgen und Kundenfragen passt.",
         "more": "Andere Ideen ansehen",
         "haveOwn": "Du hast schon etwas?",
         "ownIdea": "Meine Idee",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Worüber soll geschrieben werden?",
       "topicPlaceholder": "Zum Beispiel: Tipps für Kaffee zu Hause",
       "topicIdeas": {
-        "product": "Ein Produkt vorstellen",
         "questions": "Eine häufige Kundenfrage beantworten",
         "behindScenes": "Hinter den Kulissen"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} von {max} Daten gewählt",
       "datesRemove": "{date} entfernen",
       "imageTitle": "Bild für jeden Beitrag",
-      "imageNote": "Ein Produktfoto, falls vorhanden, sonst zeichnet die KI eines.",
+      "imageNote": "Die KI zeichnet für jeden Beitrag ein Bild.",
       "leadNote": "Die KI schreibt 1 Tag vor der Veröffentlichungszeit fertig und benachrichtigt dich. Wenn du bis dahin nicht genehmigt hast, wird der Beitrag nicht veröffentlicht.",
       "cost": "Etwa {count} KI-Schreibaufrufe und bis zu {count} KI-gezeichnete Bilder pro Monat, abgerechnet über dein KI-Konto.",
       "costTotal": "Etwa {count} KI-Schreibaufrufe und bis zu {count} KI-gezeichnete Bilder insgesamt, abgerechnet über dein KI-Konto.",

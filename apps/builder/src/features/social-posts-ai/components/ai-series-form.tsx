@@ -53,7 +53,6 @@ import { NeedsAiNote } from "./needs-ai-note"
 import { PostLanguageChips } from "./post-language-chips"
 
 const IDEAS = [
-  "socialPostsAi.series.topicIdeas.product",
   "socialPostsAi.series.topicIdeas.questions",
   "socialPostsAi.series.topicIdeas.behindScenes",
 ] as const

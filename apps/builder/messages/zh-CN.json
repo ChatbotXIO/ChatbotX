@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "想发布什么内容？",
-        "description": "选择一个创意。AI 会根据你的主页、过往帖子、商品和客户问题给出建议。",
+        "description": "选择一个创意。AI 会根据你的主页、过往帖子和客户问题给出建议。",
         "more": "查看其他创意",
         "haveOwn": "已经有想法了？",
         "ownIdea": "我的创意",
@@ -17844,7 +17844,6 @@
       "topicLabel": "写什么",
       "topicPlaceholder": "例如：在家冲泡咖啡的小技巧",
       "topicIdeas": {
-        "product": "介绍一款产品",
         "questions": "回答顾客常问的问题",
         "behindScenes": "幕后花絮"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "已选 {count}/{max} 个日期",
       "datesRemove": "移除 {date}",
       "imageTitle": "每篇帖子的图片",
-      "imageNote": "有产品照片就用照片，没有则由 AI 绘制。",
+      "imageNote": "AI 为每篇帖子绘制配图。",
       "leadNote": "AI 会在发布时间前 1 天写好并通知你。如果到时你还没批准，这篇帖子就不会发布。",
       "cost": "每月约 {count} 次 AI 写作调用，最多 {count} 张 AI 绘制图片，费用计入你的 AI 账户。",
       "costTotal": "总计约 {count} 次 AI 写作调用，最多 {count} 张 AI 绘制图片，费用计入你的 AI 账户。",

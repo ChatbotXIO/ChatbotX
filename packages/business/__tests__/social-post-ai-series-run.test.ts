@@ -196,6 +196,20 @@ describe("prepare", () => {
     })
   })
 
+  test("a run never reads the shop's catalog: the AI is offered no product", async () => {
+    await socialPostAiSeriesRunService.prepare({ claim, run })
+
+    const writeSeriesRun = vi.fn(async () => draft)
+    await mocks.runGuarded.mock.calls[0][0].produce(
+      { writeSeriesRun },
+      new AbortController().signal,
+    )
+    expect(mocks.readProducts).not.toHaveBeenCalled()
+    expect(writeSeriesRun).toHaveBeenCalledWith(
+      expect.objectContaining({ products: [] }),
+    )
+  })
+
   test("every text ends with the default signature; what the AI remembers and draws from does not", async () => {
     mocks.defaultSignature.mockResolvedValue("Shop Test")
 
