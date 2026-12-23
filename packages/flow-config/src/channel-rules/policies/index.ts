@@ -11,6 +11,7 @@ import { smtpFlowPolicy } from "./smtp"
 import { telegramFlowPolicy } from "./telegram"
 import { threadsFlowPolicy } from "./threads"
 import { tiktokFlowPolicy } from "./tiktok"
+import { tiktokPersonalFlowPolicy } from "./tiktok-personal"
 import { voiceFlowPolicy } from "./voice"
 import { webchatFlowPolicy } from "./webchat"
 import { whatsappFlowPolicy } from "./whatsapp"
@@ -28,6 +29,7 @@ export const CHANNEL_FLOW_POLICIES: ChannelFlowPolicyMap = {
   [channelTypes.enum.telegram]: telegramFlowPolicy,
   [channelTypes.enum.threads]: threadsFlowPolicy,
   [channelTypes.enum.tiktok]: tiktokFlowPolicy,
+  [channelTypes.enum.tiktokPersonal]: tiktokPersonalFlowPolicy,
   [channelTypes.enum.voice]: voiceFlowPolicy,
   [channelTypes.enum.webchat]: webchatFlowPolicy,
   [channelTypes.enum.whatsapp]: whatsappFlowPolicy,

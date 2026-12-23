@@ -5133,6 +5133,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/tiktok-events/connection",
   },
   {
+    "method": "POST",
+    "operationId": "tiktokPersonal.cancelQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}/cancel",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "tiktokPersonal.delete",
+    "path": "/v1/tiktok-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.get",
+    "path": "/v1/tiktok-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.getQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.list",
+    "path": "/v1/tiktok-personal",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.reconnect",
+    "path": "/v1/tiktok-personal/{id}/reconnect",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.startQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins",
+  },
+  {
     "method": "GET",
     "operationId": "token.get",
     "path": "/v1/token",

@@ -1,0 +1,273 @@
+"use client"
+
+import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@chatbotx.io/ui/components/ui/dialog"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { Loader2Icon, RefreshCwIcon } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
+import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
+import { orpc } from "@/lib/orpc/query"
+import type { TiktokPersonalQrLoginResource } from "../schema/resource"
+import { useInvalidateTiktokPersonal } from "./use-invalidate-tiktok-personal"
+
+const POLL_INTERVAL_MS = 2000
+
+const FINISHED_STATUSES: ReadonlySet<TiktokPersonalQrLoginResource["status"]> =
+  new Set(["connected", "expired", "cancelled", "failed"])
+
+const isFinished = (login: TiktokPersonalQrLoginResource | undefined) =>
+  login ? FINISHED_STATUSES.has(login.status) : false
+
+const ERROR_KEYS = {
+  channelDuplicated: "tiktokPersonal.qr.errors.channelDuplicated",
+  channelLimitReached: "tiktokPersonal.qr.errors.channelLimitReached",
+  qrNotReady: "tiktokPersonal.qr.errors.qrNotReady",
+  browserMissing: "tiktokPersonal.qr.errors.browserMissing",
+  ticketGuardMissing: "tiktokPersonal.qr.errors.ticketGuardMissing",
+  unknown: "tiktokPersonal.qr.errors.unknown",
+} as const
+
+/** Seconds left before the QR expires, ticking once a second. */
+const useSecondsLeft = (
+  expiresAt: string | null | undefined,
+): number | null => {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!expiresAt) {
+      return
+    }
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [expiresAt])
+  if (!expiresAt) {
+    return null
+  }
+  return Math.max(0, Math.round((Date.parse(expiresAt) - now) / 1000))
+}
+
+/**
+ * Connects a TikTok account by QR: opening the dialog starts a login the
+ * worker drives (a headless Chrome on TikTok's QR page); the dialog polls it,
+ * shows the QR and the scan, and cancels it when closed before it finished.
+ */
+export function TiktokPersonalQrDialog({
+  workspaceId,
+  open,
+  onOpenChange,
+}: {
+  workspaceId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const t = useTranslations()
+  const invalidateAccounts = useInvalidateTiktokPersonal()
+  const invalidateInboxes = useInvalidateInboxes()
+  const [loginId, setLoginId] = useState<string | null>(null)
+  const handledLoginId = useRef<string | null>(null)
+
+  const start = useMutation(
+    orpc.tiktokPersonalAPI.startQrLogin.mutationOptions({
+      onSuccess: (login) => setLoginId(login.id),
+      onError: (error) =>
+        toast.error(error.message || t("tiktokPersonal.errors.generic")),
+    }),
+  )
+  const cancel = useMutation(
+    orpc.tiktokPersonalAPI.cancelQrLogin.mutationOptions(),
+  )
+
+  const loginQuery = useQuery(
+    orpc.tiktokPersonalAPI.getQrLogin.queryOptions({
+      input: { workspaceId, id: loginId ?? "" },
+      enabled: Boolean(loginId) && open,
+      refetchInterval: (query) =>
+        isFinished(query.state.data) ? false : POLL_INTERVAL_MS,
+    }),
+  )
+  const login = loginQuery.data
+  const secondsLeft = useSecondsLeft(
+    login?.status === "qr" || login?.status === "scanned"
+      ? login.qrExpiresAt
+      : null,
+  )
+
+  const { reset: resetStart } = start
+  // The next opening starts a fresh login.
+  const resetAndClose = useCallback(() => {
+    setLoginId(null)
+    resetStart()
+    onOpenChange(false)
+  }, [resetStart, onOpenChange])
+
+  const startLogin = useCallback(() => {
+    setLoginId(null)
+    start.mutate({ workspaceId })
+  }, [start, workspaceId])
+
+  // One login per opening of the dialog.
+  useEffect(() => {
+    if (open && !loginId && start.isIdle) {
+      startLogin()
+    }
+  }, [open, loginId, start.isIdle, startLogin])
+
+  // A connected login is announced once, then the dialog closes.
+  useEffect(() => {
+    if (login?.status !== "connected" || handledLoginId.current === login.id) {
+      return
+    }
+    handledLoginId.current = login.id
+    toast.success(
+      t(
+        login.reconnected
+          ? "tiktokPersonal.renewed"
+          : "tiktokPersonal.connected",
+      ),
+    )
+    invalidateAccounts()
+    invalidateInboxes()
+    resetAndClose()
+  }, [login, t, invalidateAccounts, invalidateInboxes, resetAndClose])
+
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      onOpenChange(true)
+      return
+    }
+    if (loginId && !isFinished(login)) {
+      cancel.mutate({ workspaceId, id: loginId })
+    }
+    resetAndClose()
+  }
+
+  const finishedMessage = (() => {
+    switch (login?.status) {
+      case "expired":
+        return t("tiktokPersonal.qr.expired")
+      case "cancelled":
+        return t("tiktokPersonal.qr.cancelled")
+      case "failed":
+        return t(ERROR_KEYS[login.errorCode ?? "unknown"])
+      default:
+        return null
+    }
+  })()
+
+  return (
+    <Dialog onOpenChange={handleOpenChange} open={open}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("tiktokPersonal.qr.title")}</DialogTitle>
+          <DialogDescription>
+            {t("tiktokPersonal.qr.description")}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="flex flex-col items-center gap-3">
+          {/* The QR needs a white box in both themes, so its text gets fixed
+              dark colours: the theme's own are pale in dark mode. */}
+          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2 text-neutral-900">
+            {login?.status === "qr" && login.qrImage ? (
+              // biome-ignore lint/performance/noImgElement: a data URL, nothing for next/image to optimize
+              <img
+                alt={t("tiktokPersonal.qr.imageAlt")}
+                className="size-full"
+                height={208}
+                src={`data:image/png;base64,${login.qrImage}`}
+                width={208}
+              />
+            ) : (
+              <QrPlaceholder
+                finishedMessage={finishedMessage}
+                status={login?.status}
+              />
+            )}
+          </div>
+
+          {login?.status === "qr" && secondsLeft !== null && (
+            <p className="text-muted-foreground text-sm">
+              {t("tiktokPersonal.qr.expiresIn", { seconds: secondsLeft })}
+            </p>
+          )}
+          {login?.status === "scanned" && secondsLeft !== null && (
+            <p className="text-center text-muted-foreground text-sm">
+              {t("tiktokPersonal.qr.confirmWithin", { seconds: secondsLeft })}
+            </p>
+          )}
+
+          <ol className="list-decimal space-y-1 ps-5 text-sm">
+            <li>{t("tiktokPersonal.qr.step1")}</li>
+            <li>{t("tiktokPersonal.qr.step2")}</li>
+            <li>{t("tiktokPersonal.qr.step3")}</li>
+          </ol>
+
+          <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+            <AlertDescription>
+              <ul className="list-disc space-y-1 ps-4 text-xs">
+                <li>{t("tiktokPersonal.qr.noteReplyOnly")}</li>
+                <li>{t("tiktokPersonal.qr.noteContent")}</li>
+                <li>{t("tiktokPersonal.qr.noteRisk")}</li>
+              </ul>
+            </AlertDescription>
+          </Alert>
+        </div>
+
+        <DialogFooter>
+          <Button
+            disabled={start.isPending || !(isFinished(login) || start.isError)}
+            onClick={startLogin}
+            variant="secondary"
+          >
+            {start.isPending ? (
+              <Loader2Icon className="animate-spin" />
+            ) : (
+              <RefreshCwIcon />
+            )}
+            {t("tiktokPersonal.qr.newCode")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function QrPlaceholder({
+  status,
+  finishedMessage,
+}: {
+  status: TiktokPersonalQrLoginResource["status"] | undefined
+  finishedMessage: string | null
+}) {
+  const t = useTranslations()
+  if (finishedMessage) {
+    return (
+      <p className="text-center text-neutral-500 text-sm">{finishedMessage}</p>
+    )
+  }
+  // Scanned: the phone confirms, then the worker logs in and stores the
+  // account, which can take a while, so it reads as work in progress.
+  if (status === "scanned") {
+    return (
+      <div className="flex flex-col items-center gap-2 text-center text-sm">
+        <Loader2Icon className="animate-spin text-neutral-500" />
+        {t("tiktokPersonal.qr.scanned")}
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-col items-center gap-2 text-neutral-500 text-sm">
+      <Loader2Icon className="animate-spin" />
+      {t("tiktokPersonal.qr.preparing")}
+    </div>
+  )
+}

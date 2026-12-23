@@ -232,6 +232,12 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/zalo-personal/proxy-tests": "zalo-personal:proxy:test",
   "PUT /v1/zalo-personal/{id}/proxy": "zalo-personal:proxy:set",
   "PUT /v1/zalo-personal/{id}/proxy-retry": "zalo-personal:proxy-retry:set",
+  // TikTok personal: same verbs as Zalo personal.
+  "POST /v1/tiktok-personal/qr-logins": "tiktok-personal:qr-login:start",
+  "GET /v1/tiktok-personal/qr-logins/{id}": "tiktok-personal:qr-login:get",
+  "POST /v1/tiktok-personal/qr-logins/{id}/cancel":
+    "tiktok-personal:qr-login:cancel",
+  "POST /v1/tiktok-personal/{id}/reconnect": "tiktok-personal:reconnect",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":

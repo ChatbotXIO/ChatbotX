@@ -145,6 +145,7 @@ import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
 import { integrationTiktokRelations } from "./integration-tiktok"
 import { integrationTiktokAdsRelations } from "./integration-tiktok-ads"
+import { integrationTiktokPersonalRelations } from "./integration-tiktok-personal"
 import { integrationVoiceRelations } from "./integration-voice"
 import { integrationWebchatRelations } from "./integration-webchat"
 import { integrationWhatsappRelations } from "./integration-whatsapp"
@@ -341,6 +342,7 @@ export const relations = {
   ...integrationWebchatRelations,
   ...integrationZaloRelations,
   ...integrationZaloPersonalRelations,
+  ...integrationTiktokPersonalRelations,
   ...integrationLineRelations,
   ...invitationRelations,
   ...emailTopicRelations,

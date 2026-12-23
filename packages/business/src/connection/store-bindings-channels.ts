@@ -32,6 +32,7 @@ import {
   integrationTelegramModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationTiktokPersonalModel,
   integrationVoiceModel,
   integrationWebchatModel,
   integrationWhatsappModel,
@@ -418,6 +419,15 @@ export const buildConnectionStoreBindings = (
     identityColumn: "zaloUserId",
     onDisconnect: "keep_row",
     duplicateConstraint: "IntegrationZaloPersonal_zaloUserId_key",
+  }),
+  // Connected only by the QR scan (`integrationTiktokPersonalService`); the
+  // account uid comes from the validated auth, never from client config.
+  tiktokPersonal: makeChannelBinding({
+    table: integrationTiktokPersonalModel,
+    tableName: "IntegrationTiktokPersonal",
+    identityColumn: "tiktokUserId",
+    onDisconnect: "keep_row",
+    duplicateConstraint: "IntegrationTiktokPersonal_tiktokUserId_key",
   }),
   telegram: makeChannelBinding({
     table: integrationTelegramModel,

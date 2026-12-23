@@ -27,6 +27,7 @@ export const channelTypes = z.enum([
   "instagram",
   "threads",
   "tiktok",
+  "tiktokPersonal",
   "line",
   "api",
   "voice",
@@ -155,6 +156,14 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     manageable: true,
     requiresCredential: true,
     order: 5,
+    callable: false,
+  },
+  // A personal TikTok account connected by QR scan; sits right after TikTok.
+  tiktokPersonal: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 5.5,
     callable: false,
   },
   telegram: {

@@ -1439,6 +1439,9 @@
     "zaloPersonal": {
       "label": "Zalo Pessoal"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Token do bot",
@@ -6643,6 +6646,51 @@
       "sync": "Sincronizar"
     },
     "signedOutScanQr": "O Zalo terminou a sessão desta conta. Leia o código QR para voltar a iniciar sessão."
+  },
+  "tiktokPersonal": {
+    "connected": "Conta TikTok ligada",
+    "renewed": "Início de sessão TikTok renovado",
+    "reconnected": "Conta TikTok religada",
+    "reconnect": "Voltar a ligar",
+    "statusLabel": "Estado",
+    "status": {
+      "connected": "Ligada",
+      "needsReauth": "Precisa de voltar a ligar",
+      "paused": "Em pausa",
+      "disconnected": "Desligada"
+    },
+    "lastError": {
+      "sessionExpired": "O TikTok já não aceita esta sessão (terminada ou expirada). Prima Voltar a ligar e leia o código QR com a aplicação TikTok."
+    },
+    "errors": {
+      "generic": "Ocorreu um erro. Tente novamente."
+    },
+    "qr": {
+      "title": "Ligar uma conta pessoal do TikTok",
+      "description": "Leia o código QR com a app TikTok no telemóvel.",
+      "imageAlt": "Código QR de início de sessão TikTok",
+      "expiresIn": "O código expira dentro de {seconds} s",
+      "step1": "Abra a app TikTok no telemóvel",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "Leia este código e confirme o início de sessão",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "Esta é uma ligação não oficial. Enviar muitas mensagens ou escrever a desconhecidos pode levar o TikTok a restringir a conta.",
+      "newCode": "Criar um novo código QR",
+      "expired": "O código QR expirou. Crie um novo.",
+      "cancelled": "O início de sessão foi cancelado.",
+      "preparing": "A preparar o código QR…",
+      "scanned": "Lido. Confirme o início de sessão no telemóvel.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "Esta conta TikTok já está ligada a outro espaço de trabalho.",
+        "channelLimitReached": "O seu plano não tem espaço para outro canal.",
+        "qrNotReady": "Não foi possível preparar o código QR. Tente novamente dentro de alguns minutos.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "Não foi possível ligar a conta TikTok. Tente novamente."
+      }
+    }
   },
   "telegram": {
     "description": "Esta integração permite-lhe criar bots do Telegram.",

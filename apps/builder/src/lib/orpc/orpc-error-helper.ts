@@ -2229,6 +2229,37 @@ const zaloPersonalErrors = {
   },
 } satisfies ErrorMap
 
+/** A TikTok personal call (reconnect) TikTok answered. */
+const tiktokPersonalErrors = {
+  tiktokPersonalSessionExpired: {
+    message:
+      "TikTok no longer accepts this account's login. Scan a new QR code.",
+    status: 409,
+  },
+  tiktokPersonalUnavailable: {
+    message: "Could not reach TikTok. Try again shortly.",
+    status: 503,
+  },
+  tiktokPersonalRequestFailed: {
+    message: "TikTok refused the request",
+    status: 400,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnStartingTiktokPersonalQrLogin = {
+  notFound,
+  businessError,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnTiktokPersonalRequest = {
+  notFound,
+  businessError,
+  ...tiktokPersonalErrors,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 export const possibleErrorsOnStartingZaloPersonalQrLogin = {
   notFound,
   businessError,

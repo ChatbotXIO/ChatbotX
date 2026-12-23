@@ -1,0 +1,213 @@
+import { distributedStore } from "@chatbotx.io/redis"
+import { createId } from "@chatbotx.io/utils"
+import { z } from "zod"
+
+/**
+ * One QR login for a personal TikTok account. The builder starts it and polls
+ * it; the worker drives it (it runs the headless Chrome showing TikTok's QR
+ * page) and writes each step here. Lives only in Redis: it is short, and a lost one is
+ * just a new scan.
+ */
+export const tiktokPersonalQrStatuses = z.enum([
+  /** Queued; the worker has not produced a QR yet. */
+  "pending",
+  /** A QR image is ready to scan. */
+  "qr",
+  /** Scanned; waiting for the user to confirm on the phone. */
+  "scanned",
+  "connected",
+  "expired",
+  "cancelled",
+  "failed",
+])
+export type TiktokPersonalQrStatus = z.infer<typeof tiktokPersonalQrStatuses>
+
+export const TERMINAL_TIKTOK_PERSONAL_QR_STATUSES: ReadonlySet<TiktokPersonalQrStatus> =
+  new Set(["connected", "expired", "cancelled", "failed"])
+
+/**
+ * Why a login `failed`, as a stable code the UI translates: the account is
+ * held by another workspace, the workspace has no room for another channel,
+ * or anything else.
+ */
+export const tiktokPersonalQrErrorCodes = z.enum([
+  "channelDuplicated",
+  "channelLimitReached",
+  /** No QR within `PENDING_TIMEOUT_MS`: no worker picked the login up, or TikTok did not answer. */
+  "qrNotReady",
+  /** The worker has no Chrome / Chromium to show TikTok's QR page with. */
+  "browserMissing",
+  /** TikTok did not hand over the keys it signs sends with: try again. */
+  "ticketGuardMissing",
+  "unknown",
+])
+export type TiktokPersonalQrErrorCode = z.infer<
+  typeof tiktokPersonalQrErrorCodes
+>
+
+export const tiktokPersonalQrSessionSchema = z.object({
+  id: z.string(),
+  workspaceId: z.string(),
+  userId: z.string(),
+  status: tiktokPersonalQrStatuses,
+  /** Base64 PNG, no `data:` prefix. */
+  qrImage: z.string().nullable(),
+  qrExpiresAt: z.string().nullable(),
+  inboxId: z.string().nullable(),
+  integrationId: z.string().nullable(),
+  reconnected: z.boolean(),
+  errorCode: tiktokPersonalQrErrorCodes.nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
+export type TiktokPersonalQrSession = z.infer<
+  typeof tiktokPersonalQrSessionSchema
+>
+
+/** Long enough for a few QRs (a minute each) plus the confirmation, then gone. */
+const SESSION_TTL_SECONDS = 10 * 60
+
+/**
+ * A worker starts Chrome and shows the QR within seconds. A login still
+ * `pending` after this long will never get one (no worker consumes the queue,
+ * or TikTok is unreachable from it), so a reader ends it instead of polling
+ * forever.
+ */
+const PENDING_TIMEOUT_MS = 90 * 1000
+
+const isStalePending = (session: TiktokPersonalQrSession): boolean =>
+  session.status === "pending" &&
+  Date.now() - Date.parse(session.createdAt) > PENDING_TIMEOUT_MS
+
+const sessionKey = (id: string) => `tiktok-personal:qr:${id}`
+const cancelKey = (id: string) => `tiktok-personal:qr-cancel:${id}`
+const currentKey = (workspaceId: string) =>
+  `tiktok-personal:qr-current:${workspaceId}`
+
+const read = async (id: string): Promise<TiktokPersonalQrSession | null> => {
+  const raw = await distributedStore.get<unknown>(sessionKey(id))
+  const parsed = tiktokPersonalQrSessionSchema.safeParse(raw)
+  return parsed.success ? parsed.data : null
+}
+
+export const tiktokPersonalQrSessionStore = {
+  /**
+   * Creates a pending login. A workspace runs one at a time: starting a new
+   * one asks the previous one to stop, so a closed dialog never leaves a
+   * login running behind a fresh one.
+   */
+  async create(input: {
+    workspaceId: string
+    userId: string
+  }): Promise<TiktokPersonalQrSession> {
+    const now = new Date().toISOString()
+    const session: TiktokPersonalQrSession = {
+      id: createId(),
+      workspaceId: input.workspaceId,
+      userId: input.userId,
+      status: "pending",
+      qrImage: null,
+      qrExpiresAt: null,
+      inboxId: null,
+      integrationId: null,
+      reconnected: false,
+      errorCode: null,
+      createdAt: now,
+      updatedAt: now,
+    }
+    const previousId = await distributedStore.get<string>(
+      currentKey(input.workspaceId),
+    )
+    if (previousId) {
+      await this.requestCancel(previousId)
+    }
+    await distributedStore.put(
+      sessionKey(session.id),
+      session,
+      SESSION_TTL_SECONDS,
+    )
+    await distributedStore.put(
+      currentKey(input.workspaceId),
+      session.id,
+      SESSION_TTL_SECONDS,
+    )
+    return session
+  },
+
+  /**
+   * The login, only when it belongs to `workspaceId`. A login stuck in
+   * `pending` ends here as `failed` (`qrNotReady`) and asks a late worker to
+   * stop, so a poller sees an outcome instead of waiting forever.
+   */
+  async get(props: {
+    id: string
+    workspaceId: string
+  }): Promise<TiktokPersonalQrSession | null> {
+    const session = await read(props.id)
+    if (session?.workspaceId !== props.workspaceId) {
+      return null
+    }
+    if (!isStalePending(session)) {
+      return session
+    }
+    await this.requestCancel(session.id)
+    return (
+      (await this.update(session.id, {
+        status: "failed",
+        errorCode: "qrNotReady",
+      })) ?? session
+    )
+  },
+
+  /** For the worker, which already holds the id it was given. */
+  getById: read,
+
+  /**
+   * Writes a step. A login that already ended is never moved again, so a
+   * late QR event cannot reopen a cancelled or connected login. The one
+   * exception is `connected` over `cancelled`: a cancel that lands while the
+   * worker is already storing the account cannot undo it, and the login must
+   * report the inbox that now exists.
+   */
+  async update(
+    id: string,
+    patch: Partial<
+      Omit<
+        TiktokPersonalQrSession,
+        "id" | "workspaceId" | "userId" | "createdAt"
+      >
+    >,
+  ): Promise<TiktokPersonalQrSession | null> {
+    const current = await read(id)
+    if (!current) {
+      return null
+    }
+    const connectedAfterCancel =
+      current.status === "cancelled" && patch.status === "connected"
+    if (
+      TERMINAL_TIKTOK_PERSONAL_QR_STATUSES.has(current.status) &&
+      !connectedAfterCancel
+    ) {
+      return current
+    }
+    const next: TiktokPersonalQrSession = {
+      ...current,
+      ...patch,
+      // A finished login drops its QR: it must not be scanned any more.
+      ...(patch.status && TERMINAL_TIKTOK_PERSONAL_QR_STATUSES.has(patch.status)
+        ? { qrImage: null }
+        : {}),
+      updatedAt: new Date().toISOString(),
+    }
+    await distributedStore.put(sessionKey(id), next, SESSION_TTL_SECONDS)
+    return next
+  },
+
+  async requestCancel(id: string): Promise<void> {
+    await distributedStore.put(cancelKey(id), true, SESSION_TTL_SECONDS)
+  },
+
+  async isCancelRequested(id: string): Promise<boolean> {
+    return await distributedStore.exists(cancelKey(id))
+  },
+}

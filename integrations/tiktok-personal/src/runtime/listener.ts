@@ -1,0 +1,139 @@
+import type { API, TikTokMessage } from "tca-js"
+import { loginWithSession } from "../lib/client"
+import { isTiktokPersonalSessionError } from "../lib/error-mapper"
+import { logger } from "../lib/logger"
+import type {
+  TiktokPersonalAuthValue,
+  TiktokPersonalMessagePayload,
+} from "../schema"
+import { toTiktokPersonalPayload } from "./payload"
+
+/** Why a listener ended for good: `expired` needs a new QR scan. */
+export type TiktokListenerEndReason = "expired" | "closed"
+
+export type TiktokListenerHandlers = {
+  onMessage: (payload: TiktokPersonalMessagePayload) => void
+  onConnected?: () => void
+  onEnd: (reason: TiktokListenerEndReason, code: number) => void
+}
+
+export type TiktokListenerHandle = {
+  tiktokUserId: string
+  stop: () => void
+}
+
+/**
+ * How often the session is checked while the socket is open. The socket
+ * itself keeps reconnecting with dead cookies, so expiry is only seen here.
+ */
+const SESSION_CHECK_MS = 10 * 60 * 1000
+
+/**
+ * True only when TikTok refused the session. `isAlive()` also answers false
+ * when the request fails on the network, so a false is confirmed with a fresh
+ * login: tca-js throws `SESSION_EXPIRED` there only for a logged-out cookie,
+ * and anything else (network, timeout) keeps the socket running.
+ */
+export const checkSession = async (
+  api: Pick<API, "isAlive">,
+  auth: TiktokPersonalAuthValue,
+  login: (auth: TiktokPersonalAuthValue) => Promise<unknown> = loginWithSession,
+): Promise<boolean> => {
+  if (await api.isAlive()) {
+    return false
+  }
+  try {
+    await login(auth)
+    return false
+  } catch (error) {
+    if (isTiktokPersonalSessionError(error)) {
+      return true
+    }
+    throw error
+  }
+}
+
+/**
+ * Logs in with the stored session and opens the account's message socket.
+ * Throws a `ChannelError` when the login fails (see `loginWithSession`).
+ * The library reconnects a dropped socket on its own; `onEnd` fires only
+ * when the session is gone (`expired`). After `stop()` the handle is inert.
+ */
+export const startTiktokListener = async (
+  auth: TiktokPersonalAuthValue,
+  handlers: TiktokListenerHandlers,
+): Promise<TiktokListenerHandle> => {
+  const api = await loginWithSession(auth)
+  const ownUserId = String(api.getOwnId())
+  const { listener } = api
+  let stopped = false
+
+  const stop = () => {
+    if (stopped) {
+      return
+    }
+    stopped = true
+    clearInterval(sessionCheck)
+    try {
+      listener.stop()
+    } catch (error) {
+      logger.warn({ err: error }, "Stopping a TikTok personal listener failed")
+    }
+  }
+
+  const end = (reason: TiktokListenerEndReason, code: number) => {
+    if (stopped) {
+      return
+    }
+    stop()
+    handlers.onEnd(reason, code)
+  }
+
+  const sessionCheck = setInterval(() => {
+    checkSession(api, auth)
+      .then((expired) => {
+        if (expired) {
+          end("expired", 0)
+        }
+      })
+      .catch((error: unknown) => {
+        logger.warn(
+          { err: error, tiktokUserId: ownUserId },
+          "Checking a TikTok personal session failed",
+        )
+      })
+  }, SESSION_CHECK_MS)
+  sessionCheck.unref?.()
+
+  listener.on("connected", () => {
+    if (stopped) {
+      listener.stop()
+      return
+    }
+    handlers.onConnected?.()
+  })
+  listener.on("message", (message: TikTokMessage) => {
+    if (stopped) {
+      return
+    }
+    try {
+      const payload = toTiktokPersonalPayload(message, ownUserId)
+      if (payload) {
+        handlers.onMessage(payload)
+      }
+    } catch (error) {
+      logger.error({ err: error }, "Could not read a TikTok personal message")
+    }
+  })
+  listener.on("error", (error: Error) => {
+    if (!stopped) {
+      logger.warn(
+        { err: error, tiktokUserId: ownUserId },
+        "TikTok personal listener error",
+      )
+    }
+  })
+
+  listener.start({ retryOnClose: true })
+  return { tiktokUserId: ownUserId, stop }
+}

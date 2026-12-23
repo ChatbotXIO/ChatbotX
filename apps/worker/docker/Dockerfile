@@ -33,11 +33,16 @@ RUN node scripts/prune-sourcemaps.mjs apps/worker/dist
 FROM base AS release
 # License verification keys depend on NODE_ENV; never trust the dev key at runtime.
 ENV NODE_ENV=production
+# `chromium` runs TikTok personal QR logins (`tca-js` opens TikTok's QR page in
+# a headless browser: the login API needs the page's own signatures). Only the
+# `low` worker uses it; see docs/tiktok-personal.md.
 RUN apt update && \
   apt install -y tini redis ffmpeg && \
+  apt install -y --no-install-recommends chromium fonts-liberation && \
   apt-get autoremove -y && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
+ENV CHROME_PATH=/usr/bin/chromium
 COPY apps/worker/docker/rootfs/ /
 
 COPY --from=deps /app/apps/worker/dist /app/apps/worker/dist

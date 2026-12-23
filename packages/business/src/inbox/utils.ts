@@ -179,6 +179,14 @@ export function buildInboxLink(
       refKey: "ref",
       refValue,
     },
+    // The account's profile page; TikTok has no ref parameter for a DM.
+    tiktokPersonal: inbox.integrationTiktokPersonal?.username
+      ? {
+          url: `https://www.tiktok.com/@${inbox.integrationTiktokPersonal.username}`,
+          refKey: "ref",
+          refValue: undefined,
+        }
+      : undefined,
     smtp: undefined,
     api: undefined,
     // A phone number has no shareable deep link.
@@ -229,6 +237,7 @@ export function buildPostLink(channel: ChannelType, postId: string): string {
     zaloPersonal: "",
     line: "",
     tiktok: "",
+    tiktokPersonal: "",
     webchat: "",
     smtp: "",
     api: "",
@@ -254,6 +263,7 @@ export function buildMessageLink(
     zaloPersonal: "",
     line: "",
     tiktok: "",
+    tiktokPersonal: "",
     webchat: "",
     smtp: "",
     api: "",

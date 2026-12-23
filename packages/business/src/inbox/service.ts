@@ -89,6 +89,7 @@ class InboxService extends BaseService {
     integrationZalo: true,
     integrationLine: true,
     integrationZaloPersonal: true,
+    integrationTiktokPersonal: true,
     integrationTelegram: true,
     integrationSmtp: true,
     integrationTiktok: true,

@@ -1439,6 +1439,9 @@
     "zaloPersonal": {
       "label": "Zalo 個人"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "ボットトークン",
@@ -6620,6 +6623,51 @@
       "sync": "同期"
     },
     "signedOutScanQr": "Zalo がこのアカウントをログアウトしました。QR コードを読み取って再度ログインしてください。"
+  },
+  "tiktokPersonal": {
+    "connected": "TikTokアカウントを接続しました",
+    "renewed": "TikTokのログインを更新しました",
+    "reconnected": "TikTokアカウントを再接続しました",
+    "reconnect": "再接続",
+    "statusLabel": "ステータス",
+    "status": {
+      "connected": "接続済み",
+      "needsReauth": "再接続が必要",
+      "paused": "一時停止中",
+      "disconnected": "切断済み"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、TikTok アプリで QR コードを読み取ってください。"
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。"
+    },
+    "qr": {
+      "title": "TikTok個人アカウントを接続",
+      "description": "スマートフォンのTikTokアプリでQRコードをスキャンしてください。",
+      "imageAlt": "TikTokログインQRコード",
+      "expiresIn": "コードの有効期限まで {seconds} 秒",
+      "step1": "スマートフォンでTikTokアプリを開く",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "このコードをスキャンしてログインを確認",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "これは非公式の接続です。大量のメッセージ送信や知らない相手へのメッセージで、TikTokによりアカウントが制限されることがあります。",
+      "newCode": "新しいQRコードを作成",
+      "expired": "QRコードの有効期限が切れました。新しいコードを作成してください。",
+      "cancelled": "ログインがキャンセルされました。",
+      "preparing": "QRコードを準備しています…",
+      "scanned": "スキャンされました。スマートフォンでログインを確認してください。",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "このTikTokアカウントは既に別のワークスペースに接続されています。",
+        "channelLimitReached": "現在のプランでは追加のチャネルを作成できません。",
+        "qrNotReady": "QRコードを準備できませんでした。数分後にもう一度お試しください。",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "TikTokアカウントを接続できませんでした。もう一度お試しください。"
+      }
+    }
   },
   "telegram": {
     "description": "この連携を使用すると、Telegramボットを作成できます。",

@@ -4039,6 +4039,51 @@
     },
     "signedOutScanQr": "Zalo ניתק את החשבון הזה. סרקו את קוד ה-QR כדי להתחבר שוב."
   },
+  "tiktokPersonal": {
+    "connected": "חשבון TikTok חובר",
+    "renewed": "ההתחברות ל-TikTok חודשה",
+    "reconnected": "חשבון TikTok חובר מחדש",
+    "reconnect": "חיבור מחדש",
+    "statusLabel": "סטטוס",
+    "status": {
+      "connected": "מחובר",
+      "needsReauth": "נדרש חיבור מחדש",
+      "paused": "מושהה",
+      "disconnected": "מנותק"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok כבר לא מקבל את ההתחברות הזו (נותקה או פגה). לחצו על התחברות מחדש וסרקו את קוד ה-QR באפליקציית TikTok."
+    },
+    "errors": {
+      "generic": "משהו השתבש. נסו שוב."
+    },
+    "qr": {
+      "title": "חיבור חשבון TikTok אישי",
+      "description": "סרקו את קוד ה-QR באפליקציית TikTok בטלפון.",
+      "imageAlt": "קוד QR להתחברות ל-TikTok",
+      "expiresIn": "הקוד יפוג בעוד {seconds} שניות",
+      "step1": "פתחו את אפליקציית TikTok בטלפון",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "סרקו את הקוד ואשרו את ההתחברות",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "זהו חיבור לא רשמי. שליחת הרבה הודעות או פנייה לזרים עלולה לגרום ל-TikTok להגביל את החשבון.",
+      "newCode": "יצירת קוד QR חדש",
+      "expired": "תוקף קוד ה-QR פג. צרו קוד חדש.",
+      "cancelled": "ההתחברות בוטלה.",
+      "preparing": "מכינים את קוד ה-QR…",
+      "scanned": "נסרק. אשרו את ההתחברות בטלפון.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "חשבון TikTok זה כבר מחובר לסביבת עבודה אחרת.",
+        "channelLimitReached": "בתוכנית שלכם אין מקום לערוץ נוסף.",
+        "qrNotReady": "לא ניתן היה להכין את קוד ה-QR. נסו שוב בעוד כמה דקות.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "לא ניתן היה לחבר את חשבון TikTok. נסו שוב."
+      }
+    }
+  },
   "telegram": {
     "description": "שילוב זה מאפשר ליצור בוטים ל-Telegram.",
     "title": "Telegram"
@@ -8036,6 +8081,9 @@
     },
     "zaloPersonal": {
       "label": "Zalo אישי"
+    },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
     },
     "telegram": {
       "label": "Telegram",

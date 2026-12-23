@@ -161,6 +161,14 @@ export const CHANNEL_CONTACT_IDENTITIES: Record<
       "7000000000000000000",
     ),
   },
+  // The other person's TikTok uid. Not filterable yet (no filter field).
+  tiktokPersonal: {
+    sourceId: asSentIdentity(
+      "fields.channelIdentity.tiktokUserId",
+      null,
+      "7000000000000000000",
+    ),
+  },
   telegram: {
     sourceId: asSentIdentity(
       "fields.channelIdentity.telegramChatId",

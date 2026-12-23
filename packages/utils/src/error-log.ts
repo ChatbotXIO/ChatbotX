@@ -102,6 +102,7 @@ export const errorLogProviderLabels = {
   instagram: "Instagram",
   threads: "Threads",
   tiktok: "TikTok",
+  tiktokPersonal: "TikTok Personal",
   api: "API",
   voice: "Voice",
   sms: "SMS",

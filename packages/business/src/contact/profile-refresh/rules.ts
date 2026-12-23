@@ -53,6 +53,7 @@ export const contactProfileNameCapabilities = {
   telegram: { inbound: "channelApi", onDemand: true, fullName: false }, // getChat keyed by the contact's chat id — identity-safe (payload names a clicking user, not the chat)
   whatsapp: { inbound: "payload", onDemand: false, fullName: false }, // contacts[0].profile.name; no user-profile API
   tiktok: { inbound: null, onDemand: false, fullName: false }, // webhook carries ids only, no profile API
+  tiktokPersonal: { inbound: "channelApi", onDemand: true, fullName: true }, // im/user/profile keyed by the contact's TikTok uid
   threads: { inbound: null, onDemand: false, fullName: false }, // comment-only channel: no message webhook parses an IncomingContact, and the integration exposes no contact.getProfile handler
   api: { inbound: "payload", onDemand: false, fullName: false },
   webchat: { inbound: null, onDemand: false, fullName: false },

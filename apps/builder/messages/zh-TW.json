@@ -67,6 +67,9 @@
     "zaloPersonal": {
       "label": "Zalo 個人帳號"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "機器人代幣",
@@ -6689,6 +6692,51 @@
       "sync": "同步"
     },
     "signedOutScanQr": "Zalo 已將此帳號登出。請掃描 QR 碼重新登入。"
+  },
+  "tiktokPersonal": {
+    "connected": "TikTok 帳號已連接",
+    "renewed": "TikTok 登入已更新",
+    "reconnected": "TikTok 帳號已重新連接",
+    "reconnect": "重新連接",
+    "statusLabel": "狀態",
+    "status": {
+      "connected": "已連接",
+      "needsReauth": "需要重新連接",
+      "paused": "已暫停",
+      "disconnected": "已中斷連接"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok 已不再接受此登入（已登出或已過期）。請點擊「重新連線」，並用 TikTok 應用程式掃描 QR 碼。"
+    },
+    "errors": {
+      "generic": "發生問題，請再試一次。"
+    },
+    "qr": {
+      "title": "連接 TikTok 個人帳號",
+      "description": "請用手機上的 TikTok 應用程式掃描 QR 碼。",
+      "imageAlt": "TikTok 登入 QR 碼",
+      "expiresIn": "QR 碼將在 {seconds} 秒後過期",
+      "step1": "在手機上開啟 TikTok 應用程式",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "掃描此 QR 碼並確認登入",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "這是非官方連接。大量傳送訊息或傳訊息給陌生人可能導致 TikTok 限制該帳號。",
+      "newCode": "產生新的 QR 碼",
+      "expired": "QR 碼已過期，請產生新的 QR 碼。",
+      "cancelled": "已取消登入。",
+      "preparing": "正在準備 QR 碼…",
+      "scanned": "已掃描，請在手機上確認登入。",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "此 TikTok 帳號已連接到其他工作區。",
+        "channelLimitReached": "目前方案無法再新增管道。",
+        "qrNotReady": "無法產生 QR 碼。請幾分鐘後再試一次。",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "無法連接 TikTok 帳號，請再試一次。"
+      }
+    }
   },
   "telegram": {
     "description": "此整合可讓您建立Telegram 機器人。",

@@ -25,6 +25,10 @@ export const inboxRelations = defineRelationsPart(schema, (r) => ({
       from: r.inboxModel.id,
       to: r.integrationZaloPersonalModel.inboxId,
     }),
+    integrationTiktokPersonal: r.one.integrationTiktokPersonalModel({
+      from: r.inboxModel.id,
+      to: r.integrationTiktokPersonalModel.inboxId,
+    }),
     integrationLine: r.one.integrationLineModel({
       from: r.inboxModel.id,
       to: r.integrationLineModel.inboxId,

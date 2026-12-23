@@ -1685,6 +1685,9 @@
     "zaloPersonal": {
       "label": "Zalo الشخصي"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "رمز البوت",
@@ -6643,6 +6646,51 @@
       "sync": "مزامنة"
     },
     "signedOutScanQr": "سجّل Zalo خروج هذا الحساب. امسح رمز QR لتسجيل الدخول مجددًا."
+  },
+  "tiktokPersonal": {
+    "connected": "تم ربط حساب TikTok",
+    "renewed": "تم تجديد تسجيل الدخول إلى TikTok",
+    "reconnected": "تمت إعادة ربط حساب TikTok",
+    "reconnect": "إعادة الربط",
+    "statusLabel": "الحالة",
+    "status": {
+      "connected": "متصل",
+      "needsReauth": "يحتاج إلى إعادة الربط",
+      "paused": "متوقف مؤقتًا",
+      "disconnected": "غير متصل"
+    },
+    "lastError": {
+      "sessionExpired": "لم يعد TikTok يقبل تسجيل الدخول هذا (تم تسجيل الخروج أو انتهت صلاحيته). اضغط إعادة الاتصال وامسح رمز QR بتطبيق TikTok."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "qr": {
+      "title": "ربط حساب TikTok شخصي",
+      "description": "امسح رمز QR باستخدام تطبيق TikTok على هاتفك.",
+      "imageAlt": "رمز QR لتسجيل الدخول إلى TikTok",
+      "expiresIn": "تنتهي صلاحية الرمز خلال {seconds} ثانية",
+      "step1": "افتح تطبيق TikTok على هاتفك",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "امسح هذا الرمز وأكّد تسجيل الدخول",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "هذا اتصال غير رسمي. إرسال الكثير من الرسائل أو مراسلة الغرباء قد يدفع TikTok إلى تقييد الحساب.",
+      "newCode": "إنشاء رمز QR جديد",
+      "expired": "انتهت صلاحية رمز QR. أنشئ رمزًا جديدًا.",
+      "cancelled": "تم إلغاء تسجيل الدخول.",
+      "preparing": "جارٍ تجهيز رمز QR…",
+      "scanned": "تم المسح. أكّد تسجيل الدخول على هاتفك.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "حساب TikTok هذا مرتبط بالفعل بمساحة عمل أخرى.",
+        "channelLimitReached": "لا تتيح خطتك إضافة قناة أخرى.",
+        "qrNotReady": "تعذّر تجهيز رمز QR. يرجى المحاولة مرة أخرى بعد بضع دقائق.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "تعذّر ربط حساب TikTok. يرجى المحاولة مرة أخرى."
+      }
+    }
   },
   "telegram": {
     "description": "يتيح لك هذا التكامل إنشاء بوتات Telegram.",

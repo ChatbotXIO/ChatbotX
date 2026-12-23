@@ -201,6 +201,7 @@ const getChannelMultiSelectOptions = (
   { label: t("fields.telegram.label"), value: "telegram" },
   { label: t("fields.instagram.label"), value: "instagram" },
   { label: t("fields.tiktok.label"), value: "tiktok" },
+  { label: t("fields.tiktokPersonal.label"), value: "tiktokPersonal" },
 ]
 
 const getContactSourceOptions = (t: (key: string) => string): SelectOption[] =>

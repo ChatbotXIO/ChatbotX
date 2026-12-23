@@ -2078,6 +2078,21 @@ chatbotx zalo-personal proxy-retry set <id> --retryAfterMinutes 15   # when ever
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
 
+### `tiktok-personal`
+
+A personal TikTok account (not a TikTok Business account), connected by QR scan. Unofficial: see `docs/tiktok-personal.md`.
+
+```bash
+chatbotx tiktok-personal qr-login start          # returns a QR login id; poll it:
+chatbotx tiktok-personal qr-login get <id>       # status qr → show qrImage (base64 PNG); connected → inboxId
+chatbotx tiktok-personal qr-login cancel <id>
+chatbotx tiktok-personal list|get <id>
+chatbotx tiktok-personal reconnect <id>          # resume with the stored login; `lastError: session_expired` needs a new QR login
+chatbotx tiktok-personal delete <id>
+```
+
+The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
+
 ### `voice-channels`
 
 ```bash

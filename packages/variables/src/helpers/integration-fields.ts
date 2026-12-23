@@ -196,6 +196,8 @@ const getChannelIntegrationId = (
       return inbox.integrationLine?.id ?? null
     case channelTypes.enum.zaloPersonal:
       return inbox.integrationZaloPersonal?.id ?? null
+    case channelTypes.enum.tiktokPersonal:
+      return inbox.integrationTiktokPersonal?.id ?? null
     case channelTypes.enum.webchat:
       return inbox.integrationWebchat?.id ?? null
     case channelTypes.enum.smtp:
@@ -334,6 +336,8 @@ export const getIntegrationField = async (
           return inbox.integrationLine?.name ?? null
         case channelTypes.enum.zaloPersonal:
           return inbox.integrationZaloPersonal?.name ?? null
+        case channelTypes.enum.tiktokPersonal:
+          return inbox.integrationTiktokPersonal?.name ?? null
         case channelTypes.enum.webchat:
           return inbox.integrationWebchat?.name ?? null
         case channelTypes.enum.smtp:

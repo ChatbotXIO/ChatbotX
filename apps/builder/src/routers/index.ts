@@ -22,6 +22,11 @@ export const router = {
       default: m.googleAdsAPI,
     })),
   ),
+  tiktokPersonalAPI: lazy(() =>
+    import("@/features/integration-tiktok-personal/api").then((m) => ({
+      default: m.tiktokPersonalAPI,
+    })),
+  ),
   zaloPersonalAPI: lazy(() =>
     import("@/features/integration-zalo-personal/api").then((m) => ({
       default: m.zaloPersonalAPI,

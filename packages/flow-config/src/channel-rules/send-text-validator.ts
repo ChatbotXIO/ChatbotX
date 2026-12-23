@@ -55,6 +55,9 @@ export const sendTextValidator = {
   [channelTypes.enum.zalo]: sendTextStepSchema.superRefine(
     refineSendTextLengthForChannel(channelTypes.enum.zalo),
   ),
+  [channelTypes.enum.tiktokPersonal]: sendTextStepSchema.superRefine(
+    refineSendTextLengthForChannel(channelTypes.enum.tiktokPersonal),
+  ),
   [channelTypes.enum.zaloPersonal]: sendTextStepSchema.superRefine(
     refineSendTextLengthForChannel(channelTypes.enum.zaloPersonal),
   ),
