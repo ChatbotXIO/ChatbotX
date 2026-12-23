@@ -120,6 +120,29 @@ const KEEP_ROW_GLOBALLY_UNIQUE_PROVIDERS: ReadonlySet<string> = new Set([
   "line",
 ])
 
+/**
+ * `keep_row` channels leave their satellite row behind on disconnect, and its
+ * identity column is unique across ALL workspaces. A connection in ANOTHER
+ * workspace that is still in use (active, needs_reauth or paused) owns the
+ * target: offering it would end in a unique violation reported as
+ * "duplicated". A `disconnected` one does not: the connect releases its
+ * leftover satellite (`releaseIdentityHeldByDisconnected`), so the account
+ * can move to this workspace.
+ */
+const findSourceIdsHeldByOtherWorkspace = (
+  connections: ConnectionModel[],
+  workspaceId: string,
+): Set<string> =>
+  new Set(
+    connections
+      .filter(
+        (connection) =>
+          connection.workspaceId !== workspaceId &&
+          connection.status !== "disconnected",
+      )
+      .map((connection) => connection.sourceId),
+  )
+
 export const actorRefOf = (actor: ConnectSessionActor): ConnectSessionActor =>
   isUserActor(actor)
     ? { actorUserId: actor.actorUserId }
@@ -429,6 +452,14 @@ export const listAndAttachCandidates = async (
       existingBySourceId.set(existing.sourceId, existing)
     }
   }
+  const heldByOtherWorkspaceSourceIds = KEEP_ROW_GLOBALLY_UNIQUE_PROVIDERS.has(
+    session.provider,
+  )
+    ? findSourceIdsHeldByOtherWorkspace(
+        existingConnections,
+        session.workspaceId,
+      )
+    : new Set<string>()
 
   // `instagram` (native login) and `instagramFacebook` (linked via Facebook)
   // share one physical `IntegrationInstagram.igId` identity column but are
@@ -473,21 +504,23 @@ export const listAndAttachCandidates = async (
     const crossProviderWorkspaceId = crossProviderWorkspaceByIgId.get(
       candidate.sourceId,
     )
-    // `keep_row` channels leave their satellite row behind on disconnect, and
-    // its identity column is unique across ALL workspaces. A disconnected
-    // connection in ANOTHER workspace therefore still owns the target: offering
-    // it would end in a unique violation reported as "duplicated".
-    const heldByOtherWorkspaceSatellite =
-      existing !== undefined &&
-      existing.workspaceId !== session.workspaceId &&
-      KEEP_ROW_GLOBALLY_UNIQUE_PROVIDERS.has(session.provider)
+    const heldByOtherWorkspaceSatellite = heldByOtherWorkspaceSourceIds.has(
+      candidate.sourceId,
+    )
+    const activeExisting =
+      existing && isActiveConnectionStatus(existing.status)
+        ? existing
+        : undefined
     if (
-      (existing && isActiveConnectionStatus(existing.status)) ||
+      activeExisting ||
       heldByOtherWorkspaceSatellite ||
       crossProviderWorkspaceId
     ) {
+      // The first row is this workspace's own disconnected one when another
+      // workspace holds the account: report where the account is held.
       const connectedWorkspaceId =
-        existing?.workspaceId ?? crossProviderWorkspaceId
+        activeExisting?.workspaceId ??
+        (heldByOtherWorkspaceSatellite ? undefined : crossProviderWorkspaceId)
       const scope: "this_workspace" | "other_workspace" =
         connectedWorkspaceId === session.workspaceId
           ? "this_workspace"

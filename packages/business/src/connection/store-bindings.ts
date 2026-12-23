@@ -1,7 +1,7 @@
 import type { DatabaseClient } from "@chatbotx.io/database/client"
-import { and, db, eq } from "@chatbotx.io/database/client"
+import { and, db, eq, inArray, ne } from "@chatbotx.io/database/client"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
-import { integrationModel } from "@chatbotx.io/database/schema"
+import { connectionModel, integrationModel } from "@chatbotx.io/database/schema"
 import { type AuthValue, authValueSchema, SdkException } from "@chatbotx.io/sdk"
 import type { InferInsertModel, SQL } from "drizzle-orm"
 import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core"
@@ -98,6 +98,19 @@ export type ConnectionStoreBinding<TConfigColumn extends string = string> = {
    * column.
    */
   configColumns?: readonly TConfigColumn[]
+  /**
+   * Only on a channel whose satellite survives a disconnect (`keep_row`) and
+   * whose identity column is unique across all workspaces. Deletes the
+   * leftover satellite rows another workspace keeps for this identity after
+   * its connection was disconnected, so a fresh, verified connect can move
+   * the account here. A row whose connection is still in use (active,
+   * needs_reauth, paused) is never touched. Returns how many were deleted.
+   */
+  releaseIdentityHeldByDisconnected?: (
+    sourceId: string,
+    workspaceId: string,
+    tx?: DatabaseClient,
+  ) => Promise<number>
 }
 
 /**
@@ -281,6 +294,55 @@ export const makeChannelBinding = <TTable extends ChannelSatelliteTable>(opts: {
         .delete(rawTable)
         .where(withExtraWhere(eq(table.inboxId, inboxId), workspaceId))
     },
+    releaseIdentityHeldByDisconnected:
+      identityCol &&
+      opts.onDisconnect === "keep_row" &&
+      opts.duplicateConstraint
+        ? async (sourceId, workspaceId, tx = db) => {
+            const holderInboxIds = tx
+              .select({ inboxId: table.inboxId })
+              .from(rawTable)
+              .where(
+                and(
+                  eq(identityCol, sourceId),
+                  ne(table.workspaceId, workspaceId),
+                  ...extraConditions(),
+                ),
+              )
+            // Lock the holders' Connection rows first, then read their status:
+            // a holder reconnecting at the same time either commits before
+            // this read (seen as no longer disconnected, kept) or waits for
+            // this transaction. Deleting on an unlocked status check could
+            // remove the row of a connection that was just revived.
+            const holders = await tx
+              .select({
+                inboxId: connectionModel.inboxId,
+                status: connectionModel.status,
+              })
+              .from(connectionModel)
+              .where(inArray(connectionModel.inboxId, holderInboxIds))
+              .for("update")
+            const releasableInboxIds = holders
+              .filter((holder) => holder.status === "disconnected")
+              .map((holder) => holder.inboxId)
+              .filter((inboxId): inboxId is string => inboxId !== null)
+            if (releasableInboxIds.length === 0) {
+              return 0
+            }
+            const released = await tx
+              .delete(rawTable)
+              .where(
+                and(
+                  eq(identityCol, sourceId),
+                  ne(table.workspaceId, workspaceId),
+                  inArray(table.inboxId, releasableInboxIds),
+                  ...extraConditions(),
+                ),
+              )
+              .returning({ id: table.id })
+            return released.length
+          }
+        : undefined,
     duplicateConstraint: opts.duplicateConstraint,
     configColumns: opts.configColumns,
   }
