@@ -28,6 +28,15 @@ const FINISHED_STATUSES: ReadonlySet<TiktokPersonalQrLoginResource["status"]> =
 const isFinished = (login: TiktokPersonalQrLoginResource | undefined) =>
   login ? FINISHED_STATUSES.has(login.status) : false
 
+/**
+ * The login is gone from the server (404): its state outlived its TTL, e.g.
+ * the worker driving it died. It reads as expired, never as still loading.
+ */
+const isLoginGone = (error: unknown): boolean =>
+  typeof error === "object" &&
+  error !== null &&
+  (error as { status?: unknown }).status === 404
+
 const ERROR_KEYS = {
   channelDuplicated: "tiktokPersonal.qr.errors.channelDuplicated",
   channelLimitReached: "tiktokPersonal.qr.errors.channelLimitReached",
@@ -91,10 +100,16 @@ export function TiktokPersonalQrDialog({
       input: { workspaceId, id: loginId ?? "" },
       enabled: Boolean(loginId) && open,
       refetchInterval: (query) =>
-        isFinished(query.state.data) ? false : POLL_INTERVAL_MS,
+        isFinished(query.state.data) || isLoginGone(query.state.error)
+          ? false
+          : POLL_INTERVAL_MS,
+      retry: (failureCount, error) => !isLoginGone(error) && failureCount < 3,
     }),
   )
-  const login = loginQuery.data
+  const loginGone = Boolean(loginId) && isLoginGone(loginQuery.error)
+  // A vanished login keeps no stale `scanned` spinner on screen.
+  const login = loginGone ? undefined : loginQuery.data
+  const loginEnded = loginGone || isFinished(login)
   const secondsLeft = useSecondsLeft(
     login?.status === "qr" || login?.status === "scanned"
       ? login.qrExpiresAt
@@ -144,13 +159,16 @@ export function TiktokPersonalQrDialog({
       onOpenChange(true)
       return
     }
-    if (loginId && !isFinished(login)) {
+    if (loginId && !loginEnded) {
       cancel.mutate({ workspaceId, id: loginId })
     }
     resetAndClose()
   }
 
   const finishedMessage = (() => {
+    if (loginGone) {
+      return t("tiktokPersonal.qr.expired")
+    }
     switch (login?.status) {
       case "expired":
         return t("tiktokPersonal.qr.expired")
@@ -224,7 +242,7 @@ export function TiktokPersonalQrDialog({
 
         <DialogFooter>
           <Button
-            disabled={start.isPending || !(isFinished(login) || start.isError)}
+            disabled={start.isPending || !(loginEnded || start.isError)}
             onClick={startLogin}
             variant="secondary"
           >

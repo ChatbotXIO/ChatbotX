@@ -1,0 +1,97 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+const redis = vi.hoisted(() => new Map<string, unknown>())
+
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedStore: {
+    get: vi.fn((key: string) => Promise.resolve(redis.get(key) ?? null)),
+    put: vi.fn((key: string, value: unknown) => {
+      redis.set(key, JSON.parse(JSON.stringify(value)))
+      return Promise.resolve()
+    }),
+    exists: vi.fn((key: string) => Promise.resolve(redis.has(key))),
+  },
+}))
+
+const { tiktokPersonalQrSessionStore: store } = await import(
+  "../src/integration-tiktok-personal/qr-session"
+)
+
+const inMs = (ms: number) => new Date(Date.now() + ms).toISOString()
+
+const createScanned = async (deadlineMs: number) => {
+  const session = await store.create({ workspaceId: "w1", userId: "u1" })
+  await store.update(session.id, {
+    status: "scanned",
+    qrImage: null,
+    qrExpiresAt: inMs(deadlineMs),
+  })
+  return session
+}
+
+beforeEach(() => {
+  redis.clear()
+  vi.useFakeTimers()
+  vi.setSystemTime(new Date("2026-12-01T00:00:00Z"))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe("tiktokPersonalQrSessionStore.get", () => {
+  test("ends a login that never got a QR as failed/qrNotReady", async () => {
+    const session = await store.create({ workspaceId: "w1", userId: "u1" })
+    vi.advanceTimersByTime(91_000)
+
+    expect(
+      await store.get({ id: session.id, workspaceId: "w1" }),
+    ).toMatchObject({ status: "failed", errorCode: "qrNotReady" })
+  })
+
+  test("keeps a scan waiting for the phone while its deadline runs", async () => {
+    const session = await createScanned(180_000)
+    vi.advanceTimersByTime(170_000)
+
+    expect(
+      (await store.get({ id: session.id, workspaceId: "w1" }))?.status,
+    ).toBe("scanned")
+    expect(await store.isCancelRequested(session.id)).toBe(false)
+  })
+
+  test("ends a scan its worker left behind as expired and asks it to stop", async () => {
+    const session = await createScanned(180_000)
+    vi.advanceTimersByTime(180_000 + 31_000)
+
+    expect(
+      (await store.get({ id: session.id, workspaceId: "w1" }))?.status,
+    ).toBe("expired")
+    expect(await store.isCancelRequested(session.id)).toBe(true)
+    expect((await store.getById(session.id))?.status).toBe("expired")
+  })
+
+  test("ends a QR no worker refreshed as expired", async () => {
+    const session = await store.create({ workspaceId: "w1", userId: "u1" })
+    await store.update(session.id, {
+      status: "qr",
+      qrImage: "png",
+      qrExpiresAt: inMs(60_000),
+    })
+    vi.advanceTimersByTime(60_000 + 31_000)
+
+    expect(
+      await store.get({ id: session.id, workspaceId: "w1" }),
+    ).toMatchObject({ status: "expired", qrImage: null })
+  })
+
+  test("does not touch a login that already connected", async () => {
+    const session = await createScanned(180_000)
+    await store.update(session.id, { status: "connected", inboxId: "i1" })
+    vi.advanceTimersByTime(600_000)
+
+    expect(
+      (await store.get({ id: session.id, workspaceId: "w1" }))?.status,
+    ).toBe("connected")
+  })
+})

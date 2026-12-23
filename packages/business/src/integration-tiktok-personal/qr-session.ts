@@ -79,6 +79,20 @@ const isStalePending = (session: TiktokPersonalQrSession): boolean =>
   session.status === "pending" &&
   Date.now() - Date.parse(session.createdAt) > PENDING_TIMEOUT_MS
 
+/**
+ * How long past `qrExpiresAt` a QR or a scan may stay unanswered. The worker
+ * swaps in a new QR before the old one runs out and ends a scan at its own
+ * deadline (which `qrExpiresAt` carries), so a login still `qr` or `scanned`
+ * this long after it lost its worker: the process was restarted or killed
+ * mid-login (a deploy, `tsx --watch`) and nobody will ever finish it.
+ */
+const ORPHANED_GRACE_MS = 30 * 1000
+
+const isOrphaned = (session: TiktokPersonalQrSession): boolean =>
+  (session.status === "qr" || session.status === "scanned") &&
+  session.qrExpiresAt !== null &&
+  Date.now() - Date.parse(session.qrExpiresAt) > ORPHANED_GRACE_MS
+
 const sessionKey = (id: string) => `tiktok-personal:qr:${id}`
 const cancelKey = (id: string) => `tiktok-personal:qr-cancel:${id}`
 const currentKey = (workspaceId: string) =>
@@ -136,8 +150,10 @@ export const tiktokPersonalQrSessionStore = {
 
   /**
    * The login, only when it belongs to `workspaceId`. A login stuck in
-   * `pending` ends here as `failed` (`qrNotReady`) and asks a late worker to
-   * stop, so a poller sees an outcome instead of waiting forever.
+   * `pending` ends here as `failed` (`qrNotReady`), and one left `qr` or
+   * `scanned` past its deadline by a worker that died ends as `expired`; both
+   * ask a late worker to stop, so a poller sees an outcome instead of waiting
+   * forever.
    */
   async get(props: {
     id: string
@@ -147,16 +163,20 @@ export const tiktokPersonalQrSessionStore = {
     if (session?.workspaceId !== props.workspaceId) {
       return null
     }
-    if (!isStalePending(session)) {
-      return session
+    if (isStalePending(session)) {
+      await this.requestCancel(session.id)
+      return (
+        (await this.update(session.id, {
+          status: "failed",
+          errorCode: "qrNotReady",
+        })) ?? session
+      )
     }
-    await this.requestCancel(session.id)
-    return (
-      (await this.update(session.id, {
-        status: "failed",
-        errorCode: "qrNotReady",
-      })) ?? session
-    )
+    if (isOrphaned(session)) {
+      await this.requestCancel(session.id)
+      return (await this.update(session.id, { status: "expired" })) ?? session
+    }
+    return session
   },
 
   /** For the worker, which already holds the id it was given. */

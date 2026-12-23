@@ -1,4 +1,5 @@
 import { loginQR, TikTok, TikTokError } from "tca-js"
+import { logger } from "../lib/logger"
 import type { TiktokPersonalSession } from "../schema"
 import { tiktokTicketGuardSchema } from "../schema"
 
@@ -112,6 +113,10 @@ export const runTiktokQrLogin = async (input: {
           })
         } else if (event.type === "scanned") {
           report({ type: "scanned" })
+        } else if (event.type === "confirmed") {
+          // Only logged: the cookies and signing keys are read next, and a
+          // login that never gets past here shows where it stopped.
+          logger.info("TikTok QR login confirmed on the phone")
         }
       },
     })

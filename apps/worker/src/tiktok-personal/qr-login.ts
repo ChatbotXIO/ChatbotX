@@ -100,6 +100,8 @@ export const processTiktokPersonalQrLogin = async (
 
   // The whole login ends here, so after the scan the dialog counts down to it.
   const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
+  const logData = { qrLoginId: sessionId, workspaceId: session.workspaceId }
+  logger.info(logData, "TikTok personal QR login started")
   try {
     const result = await runTiktokQrLogin({
       signal: controller.signal,
@@ -112,6 +114,7 @@ export const processTiktokPersonalQrLogin = async (
           })
           return
         }
+        logger.info(logData, "TikTok personal QR code scanned")
         await tiktokPersonalQrSessionStore.update(sessionId, {
           status: "scanned",
           qrImage: null,
@@ -120,6 +123,10 @@ export const processTiktokPersonalQrLogin = async (
       },
     })
 
+    logger.info(
+      { ...logData, tiktokUserId: result.tiktokUserId },
+      "TikTok personal QR login confirmed; storing the account",
+    )
     const ownerId = await workspaceMemberService.findOwnerUserIdByWorkspaceId({
       workspaceId: session.workspaceId,
     })
@@ -173,6 +180,10 @@ export const processTiktokPersonalQrLogin = async (
   } catch (error) {
     if (error instanceof TiktokQrLoginError) {
       const outcome = toLoginOutcome(error)
+      logger.info(
+        { ...logData, outcome: outcome.status, reason: error.message },
+        "TikTok personal QR login ended",
+      )
       await tiktokPersonalQrSessionStore.update(sessionId, outcome)
       if (outcome.status === "failed") {
         logger.warn(
