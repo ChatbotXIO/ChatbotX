@@ -1,5 +1,7 @@
 import {
   adsAnalyticsService,
+  adsSettingsService,
+  getAdsTimeReport,
   integrationFacebookAdsService,
   integrationTiktokAdsService,
 } from "@chatbotx.io/business"
@@ -19,12 +21,19 @@ import {
   dailyPerformanceReportSchema,
   reportingAdAccountsSchema,
 } from "@chatbotx.io/business/ads-analytics/reporting-schema"
+import {
+  adsTimeReportQuerySchema,
+  adsTimeReportSchema,
+} from "@chatbotx.io/business/ads-attribution/time-report-schema"
+import { adsSettingsSchema } from "@chatbotx.io/business/ads-settings/schema"
 import { z } from "zod"
 import {
   possibleErrorsOnAdsConversationsReport,
   possibleErrorsOnAdsReport,
   possibleErrorsOnDeletingResource,
+  possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
+  possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 
@@ -198,6 +207,10 @@ const connectionStatusesResponse = connectionStatusesSchema.meta({
   ],
 })
 
+const adsSettingsExample = adsSettingsSchema.meta({
+  examples: [{ phoneCountMode: "perAdClick" }],
+})
+
 export const adsReportingPublicRouter = {
   getAdPerformanceReport: workspaceTokenAuthAPI
     .route({
@@ -282,6 +295,103 @@ export const adsReportingPublicRouter = {
         ...input,
         workspaceId: context.workspace.id,
       }),
+    ),
+
+  getTimeReport: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/time",
+      summary: "Get ads time report",
+      description:
+        "Conversations started and phone numbers captured from ads over time, from our own data with no Meta call. Pick a range (`from` inclusive, `to` exclusive, at most 366 days) and a `bucket`: `hour` (range of at most 31 days), `day`, `week` (Monday first), `month` or `year`. Buckets are cut in the workspace timezone (`timezone`), oldest first; the first and last are cut to the range, and a day with a clock change is simply shorter or longer. Each bucket and `totals` carry `conversationsFromAds` (by `network`, including clicks whose ad is unknown), `organicConversations`, `allConversations` and `phonesFromAds`; `totals` is the sum of the buckets for conversations and per-message phones; distinct phones (`perAdClick`, `perContact`) are counted over the whole range on their own, so they are not the sum of the buckets. Phones follow `phoneCountMode` (`ads.getSettings`, or the `phoneCountMode` of the request). Counting starts at `countedSince`: a bucket that begins before it (or before the 25 months facts are kept) has `coverage.complete: false` and null numbers (unknown, never 0). Numbers after `provisionalSince` can still grow because a click can be detected up to 72 hours late. `network` limits conversations and phones to one network (organic and total conversations are then null); `channel` and `inboxIds` (ids from `inboxes.list`, any channel, at most 50; a bad id is a 400 `invalidInboxIds`) limit them to a channel or inboxes. Orders are not in this report yet.",
+      tags: ["Ads"],
+    })
+    .input(
+      adsTimeReportQuerySchema.meta({
+        examples: [
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-08T00:00:00+07:00",
+            bucket: "day",
+          },
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-02T00:00:00+07:00",
+            bucket: "hour",
+            network: "meta",
+            channel: "whatsapp",
+          },
+        ],
+      }),
+    )
+    .output(
+      adsTimeReportSchema.meta({
+        examples: [
+          {
+            timezone: "Asia/Ho_Chi_Minh",
+            phoneCountMode: "perAdClick",
+            countedSince: "2026-12-01T03:00:00.000Z",
+            provisionalSince: "2026-12-05T10:00:00.000Z",
+            buckets: [
+              {
+                start: "2026-11-30T17:00:00.000Z",
+                end: "2026-12-01T17:00:00.000Z",
+                conversationsFromAds: null,
+                organicConversations: null,
+                allConversations: null,
+                phonesFromAds: null,
+                coverage: {
+                  countedSince: "2026-12-01T03:00:00.000Z",
+                  complete: false,
+                },
+              },
+            ],
+            totals: {
+              conversationsFromAds: null,
+              organicConversations: null,
+              allConversations: null,
+              phonesFromAds: null,
+              coverage: {
+                countedSince: "2026-12-01T03:00:00.000Z",
+                complete: false,
+              },
+            },
+          },
+        ],
+      }),
+    )
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ context, input }) =>
+      getAdsTimeReport({ ...input, workspaceId: context.workspace.id }),
+    ),
+
+  getSettings: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/settings",
+      summary: "Get ads settings",
+      description:
+        "The workspace's Ads settings: `phoneCountMode`, how phone numbers from ads are counted in `ads.getTimeReport` (`perAdClick`, the default, `perContact` or `perMessage`). Change it with `ads.updateSettings`.",
+      tags: ["Ads"],
+    })
+    .output(adsSettingsExample)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(({ context }) => adsSettingsService.get(context.workspace.id)),
+
+  updateSettings: adminTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/ads/settings",
+      summary: "Update ads settings",
+      description:
+        "Sets how phone numbers from ads are counted in reports. It changes how the stored numbers are counted from now on, never the stored data. Needs a full-access token with the `adsAdmin` scope. Returns the settings as they are now.",
+      tags: ["Ads"],
+    })
+    .input(adsSettingsSchema)
+    .output(adsSettingsExample)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      adsSettingsService.update(context.workspace.id, input),
     ),
 
   listReportingAdAccounts: workspaceTokenAuthAPI

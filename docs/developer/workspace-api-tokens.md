@@ -311,10 +311,11 @@ The `adsAdmin` scope is connection administration for Ads: `DELETE /v1/ads/repor
 (`ads.disconnectReportingConnection`, revokes and deletes the workspace's Meta Ads
 connection; idempotent, `204`, allowed after the plan expires, refused for a read-only
 token), `DELETE /v1/ads/tiktok-connection` (`ads.disconnectTikTokAds`, deletes the TikTok Ads
-authorization and revokes its token best effort; same rules) and, besides `ads`, `DELETE /v1/ads/connections/{channel}/{integrationId}`
+authorization and revokes its token best effort; same rules), `PATCH /v1/ads/settings`
+(`ads.updateSettings`, the workspace's phone count mode) and, besides `ads`, `DELETE /v1/ads/connections/{channel}/{integrationId}`
 (`requireTokenScope` takes a list and passes when the token holds any of them). The
 reporting reads (`ads.getAdPerformanceReport`, `ads.getDailyPerformanceReport`, `ads.getAdConversationsReport`,
-`ads.listReportingAdAccounts`, `ads.listConnectionStatuses`) stay on `ads`. Like every scope
+`ads.listReportingAdAccounts`, `ads.listConnectionStatuses`, `ads.getTimeReport`, `ads.getSettings`) stay on `ads`. Like every scope
 it is an enum value only, never a migration; a token with `scopes: null` has it.
 
 The `polls` scope covers the Poll Manager routes

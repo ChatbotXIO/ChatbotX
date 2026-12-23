@@ -332,6 +332,9 @@ describe("pathAndMethodToCommandName — conversions", () => {
     ],
     ["/v1/conversions/settings", "GET", "conversions:settings:get"],
     ["/v1/conversions/settings", "PATCH", "conversions:settings:update"],
+    ["/v1/ads/settings", "GET", "ads:settings:get"],
+    ["/v1/ads/settings", "PATCH", "ads:settings:update"],
+    ["/v1/ads/reports/time", "GET", "ads:reports-time"],
     ["/v1/google-ads/order-settings", "GET", "google-ads:order-settings:get"],
     [
       "/v1/google-ads/order-settings",

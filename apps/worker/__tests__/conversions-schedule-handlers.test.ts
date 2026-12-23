@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   housekeeping: vi.fn(),
   backfill: vi.fn(),
   redrive: vi.fn(),
+  retention: vi.fn(),
   runExclusive: vi.fn(),
   sweepStranded: vi.fn(),
   sweepTiktok: vi.fn(),
@@ -24,6 +25,9 @@ vi.mock("@chatbotx.io/business/conversions/history-backfill", () => ({
 }))
 vi.mock("@chatbotx.io/business/ads-conversion/pending-redrive", () => ({
   redriveStalePendingAdsConversionEvents: mocks.redrive,
+}))
+vi.mock("../src/schedule/handlers/ads-attribution-fact-retention", () => ({
+  adsAttributionFactRetention: mocks.retention,
 }))
 vi.mock("@chatbotx.io/business/conversions/working-table-prune", () => ({
   pruneConversionWorkingTables: mocks.prune,
@@ -74,6 +78,11 @@ const cases = [
     jobType: "adsConversionPendingRedrive",
     lock: "schedule:ads-conversion-pending-redrive",
     service: mocks.redrive,
+  },
+  {
+    jobType: "adsAttributionFactRetention",
+    lock: "schedule:ads-attribution-fact-retention",
+    service: mocks.retention,
   },
 ] as const
 

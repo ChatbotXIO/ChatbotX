@@ -69,6 +69,7 @@ export const ScheduleJobData = {
   conversionHousekeeping: "conversionHousekeeping",
   conversionHistoryBackfill: "conversionHistoryBackfill",
   adsConversionPendingRedrive: "adsConversionPendingRedrive",
+  adsAttributionFactRetention: "adsAttributionFactRetention",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -471,6 +472,11 @@ export type ScheduleJobAdsConversionPendingRedrive = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsAttributionFactRetention = {
+  type: typeof ScheduleJobData.adsAttributionFactRetention
+  data: Record<string, never>
+}
+
 export type ScheduleJobGoogleAdsSyncSetups = {
   type: typeof ScheduleJobData.googleAdsSyncSetups
   data: Record<string, never>
@@ -663,6 +669,7 @@ export type ScheduleJobData =
   | ScheduleJobConversionHousekeeping
   | ScheduleJobConversionHistoryBackfill
   | ScheduleJobAdsConversionPendingRedrive
+  | ScheduleJobAdsAttributionFactRetention
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

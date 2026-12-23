@@ -78,6 +78,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     conversionHousekeeping: "conversionHousekeeping",
     conversionHistoryBackfill: "conversionHistoryBackfill",
     adsConversionPendingRedrive: "adsConversionPendingRedrive",
+    adsAttributionFactRetention: "adsAttributionFactRetention",
   },
   scheduleQueue: new FakeQueue(),
 }))
@@ -237,9 +238,13 @@ describe("registerSchedules — edition gating", () => {
       "conversionHousekeeping",
       "conversionHistoryBackfill",
       "adsConversionPendingRedrive",
+      "adsAttributionFactRetention",
     ]) {
       expect(upsertedRepeatOptionsFor(name)).toBeDefined()
     }
+    expect(
+      upsertedRepeatOptionsFor("adsAttributionFactRetention")?.pattern,
+    ).toBe("50 4 * * *")
   })
 
   test("google ads crons run every 10 minutes and daily at 03:30", async () => {

@@ -129,6 +129,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getSettings",
+    "path": "/v1/ads/settings",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getTimeReport",
+    "path": "/v1/ads/reports/time",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listCampaignAdAccounts",
     "path": "/v1/ads/campaigns/{channel}/{integrationId}/ad-accounts",
   },
@@ -241,6 +251,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "ads.updateRuleLegacy",
     "path": "/v1/ads/conversion-rules/{id}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ads.updateSettings",
+    "path": "/v1/ads/settings",
   },
   {
     "method": "POST",
