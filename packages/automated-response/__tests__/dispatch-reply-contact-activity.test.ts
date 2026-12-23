@@ -127,6 +127,26 @@ describe("dispatchAutomatedResponseReply contact activity", () => {
     expect(order).toEqual(["record", "enqueue"])
   })
 
+  test("sends the best matching rule's flow over an older, broader rule", async () => {
+    const keywordRule = (id: string, keyword: string) =>
+      rule({
+        id,
+        flowId: `flow-${id}`,
+        text: null,
+        keywords: [keyword],
+        conditions: [{ operator: "contains", values: [keyword] }],
+      })
+
+    await dispatch(
+      [keywordRule("overview", "học"), keywordRule("schedule", "lịch học")],
+      createId(),
+      "lịch học",
+    )
+
+    expect(mocks.findFlow).toHaveBeenCalledTimes(1)
+    expect(mocks.findFlow.mock.calls[0]?.[0].where.id).toBe("flow-schedule")
+  })
+
   test("records only the first actionable rule that wins", async () => {
     await dispatch([rule({ id: "ar-1" }), rule({ id: "ar-2" })])
 
