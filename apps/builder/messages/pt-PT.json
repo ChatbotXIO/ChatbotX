@@ -616,7 +616,11 @@
       "mac": "Atingiu o limite de contactos ativos mensais. Atualize o seu plano para alcançar mais."
     },
     "pastDue": {
-      "message": "O seu último pagamento falhou. Atualize o método de pagamento para manter o espaço de trabalho ativo."
+      "message": "O seu último pagamento falhou. Atualize o método de pagamento para manter o espaço de trabalho ativo.",
+      "bannerTitle": "O pagamento falhou",
+      "bannerDescription": "A criação de novos recursos está desativada até atualizar o método de pagamento. Ainda pode desligar canais e agendar a eliminação do espaço de trabalho.",
+      "bannerCta": "Atualizar pagamento",
+      "createDisabled": "A criação de novos recursos de {feature} está desativada até atualizar o método de pagamento."
     },
     "trial": {
       "planName": "Avaliação",

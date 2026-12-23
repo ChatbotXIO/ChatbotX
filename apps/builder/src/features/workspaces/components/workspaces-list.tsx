@@ -17,6 +17,7 @@ import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
 import { isCommunity } from "@/env"
+import { type BlockReason, blockedCreateMessageKey } from "@/lib/quota-metrics"
 import { formatScheduleTime } from "../helpers"
 import type { HomeTab } from "../schema/home-search-params"
 import type { WorkspaceResource } from "../schema/resource"
@@ -35,7 +36,7 @@ type WorkspacesListProps = {
   isAtLimit?: boolean
   blocked?: boolean
   /** Why creation is blocked; picks the create-card copy. Defaults to the plan/trial message. */
-  reason?: "status" | "mac" | null
+  reason?: BlockReason | null
   ownerWorkspaceIds?: string[]
   superAdminWorkspaceIds?: string[]
   /** The open section of the home page. */
@@ -239,12 +240,9 @@ const WorkspacesList = async ({
               disabled={isAtLimit || blocked}
               disabledReason={
                 blocked
-                  ? t(
-                      reason === "mac"
-                        ? "billing.macLimitReached.createDisabled"
-                        : "billing.trialExpired.createDisabled",
-                      { feature: t("fields.workspace.label") },
-                    )
+                  ? t(blockedCreateMessageKey(reason), {
+                      feature: t("fields.workspace.label"),
+                    })
                   : t("billing.limitReached.workspaces")
               }
               label={createLabel}

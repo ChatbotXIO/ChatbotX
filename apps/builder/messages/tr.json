@@ -616,7 +616,11 @@
       "mac": "Aylık etkin kişi sınırınıza ulaştınız. Daha fazla kişiye ulaşmak için planınızı yükseltin."
     },
     "pastDue": {
-      "message": "Son ödemeniz başarısız oldu. Çalışma alanınızı etkin tutmak için ödeme yönteminizi güncelleyin."
+      "message": "Son ödemeniz başarısız oldu. Çalışma alanınızı etkin tutmak için ödeme yönteminizi güncelleyin.",
+      "bannerTitle": "Ödeme başarısız oldu",
+      "bannerDescription": "Ödeme yönteminizi güncelleyene kadar yeni kaynak oluşturma devre dışıdır. Kanalların bağlantısını kesmeye ve çalışma alanının silinmesini planlamaya devam edebilirsiniz.",
+      "bannerCta": "Ödemeyi güncelle",
+      "createDisabled": "Ödeme yönteminizi güncelleyene kadar yeni {feature} oluşturma devre dışıdır."
     },
     "trial": {
       "planName": "Deneme",

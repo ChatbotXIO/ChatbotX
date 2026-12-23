@@ -658,7 +658,11 @@
       "mac": "You've reached your monthly active contact limit. Upgrade your plan to reach more."
     },
     "pastDue": {
-      "message": "Your last payment failed. Update your payment method to keep your workspace active."
+      "message": "Your last payment failed. Update your payment method to keep your workspace active.",
+      "bannerTitle": "Payment failed",
+      "bannerDescription": "Creating new resources is disabled until you update your payment method. You can still disconnect channels and schedule workspace deletion.",
+      "bannerCta": "Update payment",
+      "createDisabled": "Creating new {feature} is disabled until you update your payment method."
     },
     "trial": {
       "planName": "Trial",

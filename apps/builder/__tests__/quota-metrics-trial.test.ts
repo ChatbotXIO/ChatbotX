@@ -2,6 +2,7 @@
 import { planStatuses } from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
 import {
+  blockedCreateMessageKey,
   buildPlanNotice,
   buildQuotaMetrics,
   buildTrialInfo,
@@ -9,6 +10,7 @@ import {
   isBlockedFromPlan,
   type QuotaMetric,
   quotaUsageState,
+  resolveBlockReason,
   selectPrimaryMetric,
 } from "@/lib/quota-metrics"
 
@@ -241,5 +243,53 @@ describe("isBlockedFromPlan", () => {
     } finally {
       Date.now = realNow
     }
+  })
+})
+
+describe("resolveBlockReason", () => {
+  const past = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+
+  test("reports a failed payment as pastDue, apart from other statuses", () => {
+    expect(resolveBlockReason(PAST_DUE_STATUS, null, false)).toBe("pastDue")
+  })
+
+  test("reports an expired plan or an ended trial as status", () => {
+    expect(resolveBlockReason(EXPIRED_STATUS, null, false)).toBe("status")
+    expect(resolveBlockReason(TRIAL_STATUS, past, false)).toBe("status")
+    expect(resolveBlockReason("unrecognized", null, false)).toBe("status")
+  })
+
+  test("gives the plan status precedence over the MAC limit", () => {
+    expect(resolveBlockReason(PAST_DUE_STATUS, null, true)).toBe("pastDue")
+    expect(resolveBlockReason(EXPIRED_STATUS, null, true)).toBe("status")
+  })
+
+  test("reports the MAC limit when the status does not block", () => {
+    expect(resolveBlockReason(ACTIVE_STATUS, null, true)).toBe("mac")
+    expect(resolveBlockReason(TRIAL_STATUS, future, true)).toBe("mac")
+    expect(resolveBlockReason(null, null, true)).toBe("mac")
+  })
+
+  test("returns null when nothing blocks", () => {
+    expect(resolveBlockReason(ACTIVE_STATUS, null, false)).toBeNull()
+    expect(resolveBlockReason(null, null, false)).toBeNull()
+  })
+})
+
+describe("blockedCreateMessageKey", () => {
+  test("picks the copy for each block reason", () => {
+    expect(blockedCreateMessageKey("pastDue")).toBe(
+      "billing.pastDue.createDisabled",
+    )
+    expect(blockedCreateMessageKey("mac")).toBe(
+      "billing.macLimitReached.createDisabled",
+    )
+    expect(blockedCreateMessageKey("status")).toBe(
+      "billing.trialExpired.createDisabled",
+    )
+    expect(blockedCreateMessageKey(null)).toBe(
+      "billing.trialExpired.createDisabled",
+    )
   })
 })

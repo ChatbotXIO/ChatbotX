@@ -150,10 +150,27 @@ export function isBlockedFromPlan(
   return trialEnd <= Date.now()
 }
 
+/** Why an account is blocked; picks the banner and create-disabled copy. */
+export type BlockReason = "status" | "pastDue" | "mac"
+
+const BLOCKED_CREATE_MESSAGE_KEYS = {
+  status: "billing.trialExpired.createDisabled",
+  pastDue: "billing.pastDue.createDisabled",
+  mac: "billing.macLimitReached.createDisabled",
+} as const satisfies Record<BlockReason, string>
+
+/** Message key for a disabled create control. Defaults to the plan/trial message. */
+export function blockedCreateMessageKey(
+  reason: BlockReason | null | undefined,
+) {
+  return BLOCKED_CREATE_MESSAGE_KEYS[reason ?? "status"]
+}
+
 /**
- * Discriminates WHY the account is blocked, mirroring
- * `userQuotaService.getAccessState`'s `reason` field: `"status"` when the
- * plan itself blocks (see {@link isBlockedFromPlan}), else `"mac"` when the
+ * Discriminates WHY the account is blocked. Refines
+ * `userQuotaService.getAccessState`'s `reason` field for copy only: when the
+ * plan itself blocks (see {@link isBlockedFromPlan}) the result is `"pastDue"`
+ * for a failed payment and `"status"` otherwise, else `"mac"` when the
  * account has hit its monthly-active-contacts limit (the caller obtains it
  * through `quotaEnforcementService.hasReachedLimit({ metric: "mac" })`), else
  * `null`.
@@ -162,9 +179,9 @@ export function resolveBlockReason(
   planStatus: string | null,
   trialEndsAt: string | null,
   macAtLimit: boolean,
-): "status" | "mac" | null {
+): BlockReason | null {
   if (isBlockedFromPlan(planStatus, trialEndsAt)) {
-    return "status"
+    return planStatus === PAST_DUE_STATUS ? "pastDue" : "status"
   }
   return macAtLimit ? "mac" : null
 }

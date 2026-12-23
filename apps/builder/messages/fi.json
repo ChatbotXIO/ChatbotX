@@ -616,7 +616,11 @@
       "mac": "Olet saavuttanut kuukausittain aktiivisten yhteystietojen enimmäismäärän. Tavoita useampia päivittämällä tilauksesi."
     },
     "pastDue": {
-      "message": "Viimeisin maksusi epäonnistui. Pidä työtilasi aktiivisena päivittämällä maksutapasi."
+      "message": "Viimeisin maksusi epäonnistui. Pidä työtilasi aktiivisena päivittämällä maksutapasi.",
+      "bannerTitle": "Maksu epäonnistui",
+      "bannerDescription": "Uusien resurssien luominen on poistettu käytöstä, kunnes päivität maksutapasi. Voit edelleen katkaista kanavayhteyksiä ja ajastaa työtilan poistamisen.",
+      "bannerCta": "Päivitä maksu",
+      "createDisabled": "Uuden kohteen {feature} luominen on poistettu käytöstä, kunnes päivität maksutapasi."
     },
     "trial": {
       "planName": "Kokeilu",

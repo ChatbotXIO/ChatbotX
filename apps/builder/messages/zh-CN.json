@@ -1000,7 +1000,11 @@
       "createDisabled": "创建新的 {feature} 将被停用，直到您升级您的方案。"
     },
     "pastDue": {
-      "message": "您上次付款失败。请更新付款方式以保持工作区可用。"
+      "message": "您上次付款失败。请更新付款方式以保持工作区可用。",
+      "bannerTitle": "付款失败",
+      "bannerDescription": "在您更新付款方式之前，无法创建新资源。您仍然可以中断频道连接并安排删除工作区。",
+      "bannerCta": "更新付款",
+      "createDisabled": "在您更新付款方式之前，无法创建新的 {feature}。"
     },
     "plan": {
       "currentLabel": "目前方案",
