@@ -17419,7 +17419,10 @@
         "doneEditing": "סיום",
         "replaceTitle": "להשתמש בפתיחה אחרת?",
         "replaceDescription": "הפוסט ייכתב מחדש מהפתיחה הזו, והשינויים שעשית יאבדו.",
-        "replaceConfirm": "כתיבה מחדש"
+        "replaceConfirm": "כתיבה מחדש",
+        "askLabel": "בקשו מה-AI לשנות את הפוסט",
+        "askPlaceholder": "לדוגמה: להאריך, להוסיף את שעות הפתיחה",
+        "ask": "בקשו מה-AI"
       },
       "step3": {
         "title": "בחר תמונה",

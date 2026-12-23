@@ -1,6 +1,7 @@
 "use client"
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { cn } from "@chatbotx.io/ui/lib/utils"
@@ -10,7 +11,10 @@ import { type Dispatch, useEffect, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { TOUCH_HEIGHT } from "@/features/social-posts/lib/segment-styles"
 import { orpc } from "@/lib/orpc/query"
-import { usePostTextCall } from "../../hooks/use-post-text-call"
+import {
+  type PostTextRequest,
+  usePostTextCall,
+} from "../../hooks/use-post-text-call"
 import { useSignatures } from "../../hooks/use-signed-words"
 import type {
   GuidedFlowAction,
@@ -18,6 +22,7 @@ import type {
   GuidedVariant,
 } from "../../lib/guided-flow-state"
 import { MAX_AI_INPUT_CHARS, PREVIOUS_VERSIONS_USED } from "../../lib/limits"
+import { MAX_INSTRUCTION_CHARS } from "../../schema/text"
 import { AiChip } from "../ai-chip"
 import { AiFailureAlert } from "../ai-failure-alert"
 import { ChoiceCard } from "../choice-card"
@@ -27,6 +32,9 @@ import { GapText } from "./gap-text"
 import { GroupLabel, GuidedScreen, GuidedTitle } from "./guided-screen"
 import { segmentPanelId, segmentTabId } from "./segment-tabs"
 import { VariantTabs } from "./variant-tabs"
+
+/** What one page edit asks the AI for; the page and its words are added by `editActive`. */
+type ActiveEdit = Pick<PostTextRequest, "instruction" | "mode" | "tone">
 
 export const StepWrite = ({
   autoStart,
@@ -56,6 +64,7 @@ export const StepWrite = ({
   // edit): another opening rewrites them, so it asks first.
   const [edited, setEdited] = useState(false)
   const [replacingWith, setReplacingWith] = useState<string | null>(null)
+  const [request, setRequest] = useState("")
   const active =
     variants.find((variant) => variant.provider === activeProvider) ??
     variants[0]
@@ -112,6 +121,7 @@ export const StepWrite = ({
     if (idea && opening) {
       draftRequest.mutate({
         destinations: state.destinationIds,
+        format: state.length ?? undefined,
         idea,
         idempotencyKey: fresh ? crypto.randomUUID() : undefined,
         language,
@@ -171,18 +181,14 @@ export const StepWrite = ({
         .map((variant) => split(variant.text).words)
         .slice(-PREVIOUS_VERSIONS_USED),
     )
-  const editActive = (mode: "shorten" | "tone") => {
+  /** One edit of the page shown: shorter, funnier, or the seller's own request. */
+  const editActive = (edit: ActiveEdit, onDone?: () => void) => {
     if (active) {
       const { provider, text } = active
       // The AI edits the words; the signature is put back after them.
       const { sign, words } = split(text)
       editRequest.ask(
-        {
-          mode,
-          providers: [provider],
-          text: words,
-          tone: mode === "tone" ? "playful" : undefined,
-        },
+        { ...edit, providers: [provider], text: words },
         (result) => {
           const current = latest.current.variants.find(
             (variant) => variant.provider === provider,
@@ -195,6 +201,7 @@ export const StepWrite = ({
               text: sign(result.text),
               type: "editVariant",
             })
+            onDone?.()
           }
         },
       )
@@ -311,10 +318,16 @@ export const StepWrite = ({
             <AiChip disabled={busy} icon onClick={rewrite}>
               {t("socialPostsAi.guided.step2.rewrite")}
             </AiChip>
-            <AiChip disabled={busy} onClick={() => editActive("shorten")}>
+            <AiChip
+              disabled={busy}
+              onClick={() => editActive({ mode: "shorten" })}
+            >
               {t("socialPostsAi.guided.step2.shorter")}
             </AiChip>
-            <AiChip disabled={busy} onClick={() => editActive("tone")}>
+            <AiChip
+              disabled={busy}
+              onClick={() => editActive({ mode: "tone", tone: "playful" })}
+            >
               {t("socialPostsAi.guided.step2.funnier")}
             </AiChip>
             {/* Same size as the chips: the row reads as one line of choices. */}
@@ -326,6 +339,35 @@ export const StepWrite = ({
                 ? t("socialPostsAi.guided.step2.doneEditing")
                 : t("socialPostsAi.guided.step2.edit")}
             </SelfServeButton>
+            {/* On the same line as the edits when it fits, so the step needs no scrolling. */}
+            <form
+              className="flex min-w-64 flex-1 items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                editActive(
+                  { instruction: request.trim(), mode: "rewrite" },
+                  () => setRequest(""),
+                )
+              }}
+            >
+              <Input
+                aria-label={t("socialPostsAi.guided.step2.askLabel")}
+                className="min-w-0 flex-1"
+                disabled={busy}
+                maxLength={MAX_INSTRUCTION_CHARS}
+                onChange={(event) => setRequest(event.target.value)}
+                placeholder={t("socialPostsAi.guided.step2.askPlaceholder")}
+                value={request}
+              />
+              <Button
+                disabled={busy || request.trim() === ""}
+                size="sm"
+                type="submit"
+                variant="outline"
+              >
+                {t("socialPostsAi.guided.step2.ask")}
+              </Button>
+            </form>
           </div>
           {editRequest.error ? (
             <AiFailureAlert

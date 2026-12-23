@@ -17419,7 +17419,10 @@
         "doneEditing": "Selesai",
         "replaceTitle": "Pakai kalimat pembuka lain?",
         "replaceDescription": "Postingan ditulis ulang dari kalimat pembuka ini, dan perubahan Anda akan hilang.",
-        "replaceConfirm": "Tulis ulang"
+        "replaceConfirm": "Tulis ulang",
+        "askLabel": "Minta AI mengubah postingan",
+        "askPlaceholder": "Misalnya: buat lebih panjang, tambahkan jam buka",
+        "ask": "Tanya AI"
       },
       "step3": {
         "title": "Pilih gambar",

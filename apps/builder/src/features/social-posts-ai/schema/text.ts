@@ -19,6 +19,9 @@ import {
 const MAX_PROVIDERS = 4
 const MAX_VARIANTS = 3
 
+/** The longest request a seller may type for one edit. */
+export const MAX_INSTRUCTION_CHARS = 500
+
 export const generatePostTextFields = z.strictObject({
   callToAction: z
     .boolean()
@@ -83,6 +86,15 @@ export const generatePostTextFields = z.strictObject({
     .optional()
     .describe(
       "What the post is about (mode `write`). Sent to the AI provider, which is the workspace's own AI integration.",
+    ),
+  instruction: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_INSTRUCTION_CHARS)
+    .optional()
+    .describe(
+      'With mode `rewrite` only: what to change, in the seller\'s own words, such as "make it longer and add the opening hours". The AI follows it for content, tone and length, within the length limit. Cannot be combined with `focus`.',
     ),
   destinationIds: z
     .array(zodBigintIdAsString())
@@ -158,6 +170,12 @@ export const checkGeneratePostTextRequest = (
   }
   if (request.focus && request.mode !== "rewrite") {
     missing("focus", "`focus` works with mode `rewrite` only.")
+  }
+  if (request.instruction && request.mode !== "rewrite") {
+    missing("instruction", "`instruction` works with mode `rewrite` only.")
+  }
+  if (request.instruction && request.focus) {
+    missing("instruction", "`instruction` cannot be combined with `focus`.")
   }
   if (request.focus && request.perNetwork) {
     missing("perNetwork", "`focus` cannot be combined with `perNetwork`.")

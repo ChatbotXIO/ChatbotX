@@ -17419,7 +17419,10 @@
         "doneEditing": "Terminé",
         "replaceTitle": "Utiliser une autre accroche ?",
         "replaceDescription": "La publication est réécrite à partir de cette accroche et vos modifications sont perdues.",
-        "replaceConfirm": "Réécrire"
+        "replaceConfirm": "Réécrire",
+        "askLabel": "Demander à l'IA de modifier la publication",
+        "askPlaceholder": "Par exemple : rends-la plus longue, ajoute les horaires d'ouverture",
+        "ask": "Demander à l'IA"
       },
       "step3": {
         "title": "Choisissez l’image",

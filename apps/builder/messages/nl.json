@@ -17419,7 +17419,10 @@
         "doneEditing": "Klaar",
         "replaceTitle": "Een andere opening gebruiken?",
         "replaceDescription": "Het bericht wordt opnieuw geschreven vanuit deze opening en je wijzigingen gaan verloren.",
-        "replaceConfirm": "Opnieuw schrijven"
+        "replaceConfirm": "Opnieuw schrijven",
+        "askLabel": "Vraag AI om het bericht aan te passen",
+        "askPlaceholder": "Bijvoorbeeld: maak het langer, voeg de openingstijden toe",
+        "ask": "Vraag AI"
       },
       "step3": {
         "title": "Kies de afbeelding",

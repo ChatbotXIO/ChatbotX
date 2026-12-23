@@ -8,7 +8,7 @@ import type {
   generatePostTextResource,
 } from "../schema"
 
-type PostTextRequest = Omit<
+export type PostTextRequest = Omit<
   z.input<typeof generatePostTextFields>,
   "idempotencyKey"
 >

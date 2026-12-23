@@ -10,6 +10,10 @@ import type { SocialProvider } from "./social-account"
 export const postFormats = z.enum(["short", "long", "thread"])
 export type PostFormat = z.infer<typeof postFormats>
 
+/** A length the AI writes one post at: the formats but `thread`. */
+export const postLengths = postFormats.exclude(["thread"])
+export type PostLength = z.infer<typeof postLengths>
+
 /** Pieces of a thread, the head included. */
 export const MIN_THREAD_PIECES = 2
 export const MAX_THREAD_PIECES = MAX_POST_PARTS

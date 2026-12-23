@@ -1,5 +1,6 @@
 import type { StudioProduct } from "@chatbotx.io/business/social-post-ai/studio-product"
 import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { postIdeaClaims } from "@chatbotx.io/utils/post-idea-claims"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
@@ -15,6 +16,7 @@ import { ideaBlock } from "./openings"
 import {
   askForJson,
   block,
+  LENGTH_RULES,
   languageLine,
   maxTokensForVersions,
   missingFactsOf,
@@ -38,6 +40,8 @@ export type DraftResult = {
 }
 
 type DraftProps = {
+  /** `short` or `long`; omitted: each network's usual length. */
+  format?: PostLength
   idea: PostIdea
   model: LanguageModel
   /** The opening the seller chose; every version starts with it. Without one the model writes its own hook. */
@@ -78,7 +82,9 @@ const buildDraftPrompt = (props: DraftProps): string => {
     props.opening
       ? "Start every version with the text in the OPENING block (you may fix its grammar) and do not repeat it later in the post."
       : "Open every version with one short hook that fits the idea and uses only facts of the material.",
+    ...(props.format ? [LENGTH_RULES[props.format]] : []),
     ...networkLines({
+      length: props.format,
       limit: null,
       mode: "write",
       perNetwork: true,

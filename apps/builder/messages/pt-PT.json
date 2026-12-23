@@ -17419,7 +17419,10 @@
         "doneEditing": "Concluído",
         "replaceTitle": "Usar outra abertura?",
         "replaceDescription": "A publicação será reescrita a partir desta abertura e as tuas alterações serão perdidas.",
-        "replaceConfirm": "Reescrever"
+        "replaceConfirm": "Reescrever",
+        "askLabel": "Peça à IA para alterar a publicação",
+        "askPlaceholder": "Por exemplo: torne-a mais longa, adicione o horário de funcionamento",
+        "ask": "Pedir à IA"
       },
       "step3": {
         "title": "Escolhe a imagem",

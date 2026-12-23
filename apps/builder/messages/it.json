@@ -17419,7 +17419,10 @@
         "doneEditing": "Fatto",
         "replaceTitle": "Usare un altro attacco?",
         "replaceDescription": "Il post viene riscritto da questo attacco e le tue modifiche vanno perse.",
-        "replaceConfirm": "Riscrivi"
+        "replaceConfirm": "Riscrivi",
+        "askLabel": "Chiedi all'IA di modificare il post",
+        "askPlaceholder": "Ad esempio: rendilo più lungo, aggiungi gli orari di apertura",
+        "ask": "Chiedi all'IA"
       },
       "step3": {
         "title": "Scegli l’immagine",

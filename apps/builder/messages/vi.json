@@ -17419,7 +17419,10 @@
         "doneEditing": "Sửa xong",
         "replaceTitle": "Dùng câu mở đầu khác?",
         "replaceDescription": "Bài sẽ được viết lại từ câu mở đầu này, những chỗ bạn đã sửa sẽ mất.",
-        "replaceConfirm": "Viết lại"
+        "replaceConfirm": "Viết lại",
+        "askLabel": "Yêu cầu AI sửa bài",
+        "askPlaceholder": "Ví dụ: viết dài hơn, thêm giờ mở cửa",
+        "ask": "Gửi yêu cầu"
       },
       "step3": {
         "title": "Chọn hình cho bài",

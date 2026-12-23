@@ -17419,7 +17419,10 @@
         "doneEditing": "Bitti",
         "replaceTitle": "Başka bir giriş cümlesi mi kullanılsın?",
         "replaceDescription": "Gönderi bu giriş cümlesiyle yeniden yazılır ve yaptığın değişiklikler kaybolur.",
-        "replaceConfirm": "Yeniden yaz"
+        "replaceConfirm": "Yeniden yaz",
+        "askLabel": "Gönderiyi değiştirmesi için yapay zekâdan iste",
+        "askPlaceholder": "Örneğin: daha uzun yaz, çalışma saatlerini ekle",
+        "ask": "Yapay zekâya sor"
       },
       "step3": {
         "title": "Görseli seç",

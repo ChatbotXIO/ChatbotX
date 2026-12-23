@@ -33,8 +33,9 @@ export const PostFormatChips = ({
 }: {
   disabled: boolean
   onChange: (format: PostFormat | null) => void
-  onPiecesChange: (pieces: number) => void
-  pieces: number
+  /** Needed only where a thread can be chosen. */
+  onPiecesChange?: (pieces: number) => void
+  pieces?: number
   threadAvailable: boolean
   value: PostFormat | null
 }) => {
@@ -76,7 +77,7 @@ export const PostFormatChips = ({
             {option.label}
           </label>
         ))}
-        {value === "thread" ? (
+        {value === "thread" && onPiecesChange ? (
           <select
             aria-label={t("piecesLabel")}
             className={cn(

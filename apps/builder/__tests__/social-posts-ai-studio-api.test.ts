@@ -427,6 +427,27 @@ describe("destinations and results", () => {
       }),
     )
   })
+  test("the draft passes the length the seller chose, and refuses a thread", async () => {
+    h.draftFromIdea.mockResolvedValue({ missingFacts: [], variants: [] })
+    h.resolveDestinations.mockResolvedValue(["d1"])
+    h.draftFromIdea.mockClear()
+    const draft = find("POST", "/v1/posts/ai/draft")
+    const { draftFromIdeaRequest } = await import(
+      "@/features/social-posts-ai/schema"
+    )
+
+    await draft.handler({
+      context: contextOf("tok-1"),
+      input: draftFromIdeaRequest.parse({ format: "long", idea }),
+    })
+
+    expect(h.draftFromIdea).toHaveBeenCalledWith(
+      expect.objectContaining({ format: "long" }),
+    )
+    expect(
+      draftFromIdeaRequest.safeParse({ format: "thread", idea }).success,
+    ).toBe(false)
+  })
 })
 
 describe("the routes", () => {

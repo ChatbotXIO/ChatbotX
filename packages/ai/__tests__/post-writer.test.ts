@@ -128,6 +128,47 @@ describe("generatePostText", () => {
     expect(call.providerOptions.openai).toEqual({ store: false })
   })
 
+  // A model sometimes writes broken JSON, such as trailing commas.
+  const BROKEN = '{"variants":[{"text":"Sale today!"},],}'
+
+  test("an answer that cannot be read is asked for once more", async () => {
+    mocks.generateText
+      .mockResolvedValueOnce({ text: BROKEN })
+      .mockResolvedValueOnce({ text: '{"variants":[{"text":"Sale today!"}]}' })
+
+    const output = await generatePostText({ model: "model" as never, request })
+
+    expect(output.variants).toEqual([{ provider: null, text: "Sale today!" }])
+    expect(mocks.generateText).toHaveBeenCalledTimes(2)
+  })
+
+  test("a retry the provider refuses keeps the first, paid answer's outcome instead of an error that frees the key", async () => {
+    mocks.generateText
+      .mockResolvedValueOnce({ text: BROKEN })
+      .mockRejectedValueOnce(
+        new APICallError({
+          message: "slow down",
+          requestBodyValues: {},
+          statusCode: 429,
+          url: "https://example.test",
+        }),
+      )
+
+    const output = await generatePostText({ model: "model" as never, request })
+
+    expect(output.variants).toEqual([])
+    expect(mocks.generateText).toHaveBeenCalledTimes(2)
+  })
+
+  test("a second unreadable answer is not paid for a third time", async () => {
+    mocks.generateText.mockResolvedValue({ text: BROKEN })
+
+    const output = await generatePostText({ model: "model" as never, request })
+
+    expect(output.variants).toEqual([])
+    expect(mocks.generateText).toHaveBeenCalledTimes(2)
+  })
+
   test("asks a thinking model for the least thinking (DeepSeek V4 spent its whole budget thinking)", async () => {
     await generatePostText({
       model: { modelId: "deepseek-v4-pro", provider: "deepseek.chat" } as never,
@@ -177,6 +218,10 @@ describe("generatePostText", () => {
   })
 })
 
+const THREADS_LINE_WITH_LIMIT =
+  /- threads \(Threads\):[^\n]*At most 500 characters\./
+const FACEBOOK_LINE_WITH_LIMIT = /- facebook \(Facebook\):[^\n]*At most/
+
 const base = request
 const write = (extra: Partial<PostWriterRequest>): PostWriterRequest => ({
   ...base,
@@ -195,6 +240,59 @@ describe("buildPostWriterPrompt network guides and options", () => {
       ).prompt
     expect(aimed("shorten")).toContain("Aim for about 120 characters.")
     expect(aimed("rewrite")).toContain("Aim for about 500 characters.")
+  })
+
+  test("a rewrite with the seller's own request puts it in SELLER_REQUEST and lets it decide the length within the limit", () => {
+    const { prompt, system } = buildPostWriterPrompt(
+      write({
+        instruction: "make it longer and add the opening hours",
+        limit: 2000,
+        mode: "rewrite",
+        providers: ["facebook"],
+        text: "x".repeat(200),
+      }),
+    )
+
+    expect(prompt).toContain(
+      "=====BEGIN SELLER_REQUEST=====\nmake it longer and add the opening hours\n",
+    )
+    expect(prompt).not.toContain("Aim for about")
+    expect(prompt).toContain("The result must be at most 2000 characters.")
+    expect(system).toContain("SELLER_REQUEST block")
+    // "Translate this into English" is a normal request for this box.
+    expect(system).toContain(
+      "When it asks for another language, write in that language.",
+    )
+  })
+
+  test("per-network versions are bounded by their own network line, never by another network's limit", () => {
+    const { prompt } = buildPostWriterPrompt(
+      write({
+        limit: 500,
+        perNetwork: true,
+        providerLimits: [{ limit: 500, provider: "threads" }],
+        providers: ["facebook", "threads"],
+      }),
+    )
+
+    expect(prompt).not.toContain("No version may be longer than 500")
+    expect(prompt).toContain("- threads (Threads):")
+    expect(prompt).toMatch(THREADS_LINE_WITH_LIMIT)
+    expect(prompt).not.toMatch(FACEBOOK_LINE_WITH_LIMIT)
+  })
+
+  test("without a request the rewrite keeps the network's usual length", () => {
+    const { prompt } = buildPostWriterPrompt(
+      write({
+        limit: null,
+        mode: "rewrite",
+        providers: ["facebook"],
+        text: "x",
+      }),
+    )
+
+    expect(prompt).not.toContain("SELLER_REQUEST")
+    expect(prompt).toContain("Aim for about 500 characters.")
   })
 
   test.each([

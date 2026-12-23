@@ -1,3 +1,4 @@
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import type { IdeaClaimFacts } from "@chatbotx.io/utils/post-idea-claims"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
@@ -67,6 +68,8 @@ export async function loadIdeaChainInputs(
  * `PostAiProviderFailure("emptyOutput")`.
  */
 export async function draftChosenIdea(props: {
+  /** `short` or `long`; omitted: each network's usual length. */
+  format?: PostLength
   inputs: IdeaChainInputs
   language: PostLanguage | null
   ops: Pick<
@@ -111,6 +114,7 @@ export async function draftChosenIdea(props: {
     throw new PostAiProviderFailure("emptyOutput")
   }
   const draft = await ops.draftFromIdea({
+    format: props.format,
     idea,
     language,
     opening,

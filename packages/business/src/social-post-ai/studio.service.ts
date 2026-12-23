@@ -5,6 +5,7 @@ import type {
 } from "@chatbotx.io/database/partials"
 import { socialPostSchedulingRepository } from "@chatbotx.io/database/repositories"
 import { toLogSafeError } from "@chatbotx.io/logger"
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { resolvePostLanguage } from "@chatbotx.io/utils/post-language"
 import { upcomingOccasions } from "@chatbotx.io/utils/post-occasions"
@@ -219,6 +220,8 @@ class SocialPostStudioService {
   async draftFromIdea(
     props: Scope & {
       destinationIds: string[]
+      /** `short` or `long`; omitted: each network's usual length. */
+      format?: PostLength
       idea: PostIdea
       /** The post's language (a BCP-47 code); omitted: the page's. */
       language?: string
@@ -246,6 +249,7 @@ class SocialPostStudioService {
       deadlineSeconds: deadlineFor(DRAFT_CALLS),
       produce: async (ops, signal) =>
         await ops.draftFromIdea({
+          format: props.format,
           idea: props.idea,
           language,
           opening: props.opening,
@@ -259,6 +263,7 @@ class SocialPostStudioService {
       request: {
         choice: props.run.choice,
         destinationIds,
+        format: props.format ?? null,
         idea: props.idea,
         language: props.language ?? null,
         op: "draftFromIdea",
@@ -528,6 +533,8 @@ class SocialPostStudioService {
       /** The workspace's time zone: the calendar days of the occasions are read in it. */
       timezone: string
       destinationIds: string[]
+      /** `short` or `long`; omitted: each network's usual length. */
+      format?: PostLength
       /** The post's language (a BCP-47 code); omitted: the page's. */
       language?: string
       now?: Date
@@ -565,6 +572,7 @@ class SocialPostStudioService {
       ),
       produce: async (ops, signal) => {
         const { draft, found, idea, opening } = await draftChosenIdea({
+          format: props.format,
           inputs,
           language,
           ops,
@@ -619,6 +627,7 @@ class SocialPostStudioService {
         choice: props.run.choice,
         destinationIds,
         destination: props.publishDestinationId,
+        format: props.format ?? null,
         language: props.language ?? null,
         op: "autoDraft",
       },

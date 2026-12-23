@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
+import { type PostLength, postLengths } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
@@ -19,6 +20,7 @@ import { answeredIdea, ownIdea, productIdea } from "../../lib/guided-idea"
 import { aiSettingsPath } from "../../lib/integrations-path"
 import { MAX_AI_INPUT_CHARS } from "../../lib/limits"
 import { IdeaCards } from "../idea-cards"
+import { PostFormatChips } from "../post-format-chips"
 import { PostLanguageChips } from "../post-language-chips"
 import { SelfServeButton } from "../self-serve-button"
 import { GroupLabel, GuidedScreen, GuidedTitle } from "./guided-screen"
@@ -36,9 +38,11 @@ export const StepIdeas = ({
   destinationId,
   header,
   language,
+  length,
   onChooseForMe,
   onContinue,
   onLanguageChange,
+  onLengthChange,
   onPick,
   onPickWithoutAi,
   workspaceId,
@@ -51,10 +55,13 @@ export const StepIdeas = ({
   header: React.ReactNode
   /** The language the AI writes in; `null`: the page's. */
   language: string | null
+  /** The post style the AI writes at; `null`: each network's usual length. */
+  length: PostLength | null
   onChooseForMe: () => void
   /** Goes on with `current` and keeps what was written from it. */
   onContinue: () => void
   onLanguageChange: (language: string | null) => void
+  onLengthChange: (length: PostLength | null) => void
   onPick: (idea: PostIdea, media: ComposerMedia | null) => void
   /** With no AI the seller's own idea or image goes straight to a draft. */
   onPickWithoutAi: (text: string, media: ComposerMedia | null) => void
@@ -205,12 +212,22 @@ export const StepIdeas = ({
         </div>
       ) : null}
       {canWrite ? (
-        <PostLanguageChips
-          destinationId={destinationId}
-          onChange={onLanguageChange}
-          value={language}
-          workspaceId={workspaceId}
-        />
+        <>
+          <PostLanguageChips
+            destinationId={destinationId}
+            onChange={onLanguageChange}
+            value={language}
+            workspaceId={workspaceId}
+          />
+          <PostFormatChips
+            disabled={false}
+            onChange={(next) =>
+              onLengthChange(postLengths.safeParse(next).data ?? null)
+            }
+            threadAvailable={false}
+            value={length}
+          />
+        </>
       ) : null}
       {body}
       <GroupLabel>{t("socialPostsAi.guided.step1.haveOwn")}</GroupLabel>

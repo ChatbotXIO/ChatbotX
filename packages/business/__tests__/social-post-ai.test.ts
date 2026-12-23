@@ -415,6 +415,30 @@ describe("socialPostAiService.generate", () => {
     expect(result.usage.outputChars).toBe(15)
   })
 
+  test("a version for a network with no documented limit is never cut to another network's limit", async () => {
+    const long = "x".repeat(800)
+    const result = await run({
+      limits: [{ limit: 500, provider: "threads" }],
+      produce: () =>
+        Promise.resolve({
+          variants: [
+            { provider: "facebook", text: long },
+            { provider: "threads", text: long },
+          ],
+        }),
+    })
+
+    expect(result.variants).toEqual([
+      { limit: null, provider: "facebook", text: long, truncated: false },
+      {
+        limit: 500,
+        provider: "threads",
+        text: "x".repeat(500),
+        truncated: true,
+      },
+    ])
+  })
+
   test("a hashtags-only draft is a result, an empty draft is not", async () => {
     const tags = await run({
       produce: () => Promise.resolve({ hashtags: ["#a", "#b"], variants: [] }),

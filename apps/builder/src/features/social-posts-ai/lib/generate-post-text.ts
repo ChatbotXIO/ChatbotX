@@ -20,6 +20,7 @@ import {
   socialPostAiService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { postTextLimitsFor } from "@chatbotx.io/business/social-post-ai/text-limits"
 import { getChildLogger, toLogSafeError } from "@chatbotx.io/logger"
 import { socialProviders } from "@chatbotx.io/utils/social-account"
 import type { z } from "zod"
@@ -116,8 +117,11 @@ export async function generatePostText(props: {
     destinationIds,
     workspaceId: workspace.id,
   })
-  const destinationLimits = targets.limits
   const providers = uniqueProviders(request.providers ?? targets.providers)
+  // The destinations' limits; networks named without a destination (an edit
+  // of one page's version) keep their own documented limits.
+  const destinationLimits =
+    destinationIds.length > 0 ? targets.limits : postTextLimitsFor(providers)
   // A first comment is cut to its own short cap, also for a network that
   // documents no limit and when no network is named.
   const limits =
@@ -140,6 +144,7 @@ export async function generatePostText(props: {
     callToAction: request.callToAction ?? Boolean(request.callToActionText),
     callToActionText: request.callToActionText ?? null,
     focus: request.focus ?? null,
+    instruction: request.instruction ?? null,
     emoji: request.emoji ?? defaults.emoji,
     hashtags: request.hashtags ?? defaults.hashtags,
     languageName: languageNameOf(request.language),
@@ -173,6 +178,7 @@ export async function generatePostText(props: {
       inputChars:
         (request.text?.length ?? 0) +
         (request.brief?.length ?? 0) +
+        (request.instruction?.length ?? 0) +
         (request.callToActionText?.length ?? 0),
       limits,
       prepare: () => resolveModel(request, workspace.id),

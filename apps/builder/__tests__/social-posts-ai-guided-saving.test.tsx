@@ -629,6 +629,20 @@ describe("the flow's page", () => {
     expect(container.innerHTML).not.toMatch(NARROW_COLUMN)
   })
 
+  test("Choose for me sends the post style picked in step 1", async () => {
+    h.get.mockResolvedValue({
+      ...resumable(NOW, 1),
+      aiStudio: {
+        guided: { savedAt: NOW, state: { ...stateAt(1), length: "long" } },
+      },
+    })
+    await mount(flow({ resumeId: "p1" }))
+    await flush()
+    await press(button("stub-ideas"))
+
+    expect(h.autoDraft.mock.calls[0]?.[0]).toMatchObject({ format: "long" })
+  })
+
   test("a new post starts on the ready pages, and a different resume entry remounts the flow", async () => {
     await mount(flow())
     await flush()

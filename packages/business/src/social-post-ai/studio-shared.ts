@@ -4,6 +4,7 @@ import type {
   PageProfileData,
 } from "@chatbotx.io/database/partials"
 import { publishDestinationStateRepository } from "@chatbotx.io/database/repositories"
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import {
   computeIdeaClaimFacts,
@@ -60,6 +61,8 @@ export type StudioDraft = {
  */
 export type StudioModelOps = {
   draftFromIdea: (input: {
+    /** `short` or `long`; omitted: each network's usual length. */
+    format?: PostLength
     idea: PostIdea
     opening?: string
     previous?: readonly string[]
