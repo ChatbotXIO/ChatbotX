@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   countConversations: vi.fn(),
   countPhones: vi.fn(),
+  countOrders: vi.fn(),
   getCountedSince: vi.fn(),
   findPhoneCountMode: vi.fn(),
   listTimezones: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock(
     advertisingAttributionFactRepository: {
       countConversationsByBucket: mocks.countConversations,
       countPhonesByBucket: mocks.countPhones,
+      countOrdersByBucket: mocks.countOrders,
     },
   }),
 )
@@ -46,6 +48,7 @@ beforeEach(() => {
   mocks.findPhoneCountMode.mockResolvedValue(null)
   mocks.countConversations.mockResolvedValue([])
   mocks.countPhones.mockResolvedValue([])
+  mocks.countOrders.mockResolvedValue([])
 })
 
 describe("getAdsTimeReport", () => {
@@ -161,7 +164,7 @@ describe("getAdsTimeReport", () => {
       phoneCountMode: "perContact",
     })
 
-    expect(report.totals).toEqual({
+    expect(report.totals).toMatchObject({
       conversationsFromAds: [
         { network: "google", count: 4 },
         { network: "meta", count: 2 },
@@ -278,5 +281,112 @@ describe("getAdsTimeReport", () => {
       }),
     ).rejects.toThrow()
     expect(mocks.countConversations).not.toHaveBeenCalled()
+  })
+})
+
+describe("getAdsTimeReport orders", () => {
+  const ORDERS_SINCE = "2026-12-03T00:00:00.000Z"
+
+  const orderRow = (overrides: Record<string, unknown> = {}) => ({
+    bucket: 1,
+    network: "meta",
+    currency: "USD",
+    newOrders: 10,
+    closedOrders: 6,
+    unknownOrders: 2,
+    revenue: "600",
+    ...overrides,
+  })
+
+  const withOrderMarker = () => {
+    mocks.getCountedSince.mockImplementation((key: string) =>
+      Promise.resolve(
+        key === "adsAttribution.ordersCountedSince"
+          ? ORDERS_SINCE
+          : COUNTED_SINCE,
+      ),
+    )
+  }
+
+  test("orders have their own start: a bucket counted for conversations can still be unknown for orders", async () => {
+    withOrderMarker()
+
+    const report = await getAdsTimeReport(range)
+
+    expect(report.buckets.map((bucket) => bucket.coverage.complete)).toEqual([
+      false,
+      true,
+      true,
+    ])
+    expect(
+      report.buckets.map((bucket) => bucket.orderCoverage.complete),
+    ).toEqual([false, false, true])
+    expect(report.buckets[1]?.newOrders).toBeNull()
+    expect(report.buckets[2]?.newOrders).toBe(0)
+    expect(report.totals.newOrders).toBeNull()
+    expect(report.buckets[2]?.orderCoverage.countedSince).toBe(ORDERS_SINCE)
+  })
+
+  test("before orders were counted every order number is null and nothing is read", async () => {
+    mocks.getCountedSince.mockImplementation((key: string) =>
+      Promise.resolve(
+        key === "adsAttribution.ordersCountedSince" ? null : COUNTED_SINCE,
+      ),
+    )
+
+    const report = await getAdsTimeReport(range)
+
+    for (const metrics of [...report.buckets, report.totals]) {
+      expect(metrics).toMatchObject({
+        newOrders: null,
+        closeRate: null,
+        revenueByCurrency: null,
+        orderCoverage: { countedSince: null, complete: false },
+      })
+    }
+    expect(mocks.countOrders).not.toHaveBeenCalled()
+    expect(report.buckets[1]?.conversationsFromAds).toEqual([])
+  })
+
+  test("only the buckets counted for orders are read, with their starts", async () => {
+    withOrderMarker()
+
+    await getAdsTimeReport(range)
+
+    expect(mocks.countOrders).toHaveBeenCalledOnce()
+    expect(mocks.countOrders.mock.calls[0]?.[0].starts).toEqual([
+      new Date("2026-12-03T00:00:00.000Z"),
+    ])
+  })
+
+  test("an order row lands on the bucket it names, counted from the first bucket read", async () => {
+    mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
+    mocks.countOrders.mockResolvedValue([
+      orderRow({ bucket: 1, newOrders: 4 }),
+      orderRow({ bucket: 3, newOrders: 6 }),
+    ])
+
+    const report = await getAdsTimeReport(range)
+
+    expect(report.buckets.map((bucket) => bucket.newOrders)).toEqual([4, 0, 6])
+  })
+
+  test("the filters are passed to the order read like the others", async () => {
+    mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
+    mocks.listInboxes.mockResolvedValue([{ id: "5" }])
+
+    await getAdsTimeReport({
+      ...range,
+      network: "meta",
+      channel: "whatsapp",
+      inboxIds: ["5"],
+    })
+
+    expect(mocks.countOrders.mock.calls[0]?.[0]).toMatchObject({
+      workspaceId: "1",
+      network: "meta",
+      channel: "whatsapp",
+      inboxIds: ["5"],
+    })
   })
 })

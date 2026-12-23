@@ -56,11 +56,14 @@ const FAKE_CUSTOM_TO = new Date("2026-08-05T12:00:00.000Z")
 
 vi.mock("@chatbotx.io/ui/components/ui/calendar", () => ({
   Calendar: ({
+    disabled,
     onSelect,
   }: {
+    disabled?: { after: Date }
     onSelect: (range: { from: Date; to: Date } | undefined) => void
   }) => (
     <button
+      data-disabled-after={disabled?.after.getTime()}
       onClick={() => onSelect({ from: FAKE_CUSTOM_FROM, to: FAKE_CUSTOM_TO })}
       type="button"
     >
@@ -429,6 +432,80 @@ describe("DateRangePresetFilter", () => {
       const labels = menuItemLabels(container)
       expect(labels).toContain("fields.lifeTime.label")
       expect(labels).toContain("fields.lastMonth.label")
+    })
+  })
+
+  describe("today prop", () => {
+    // The workspace is a day behind the viewer: the viewer's clock says Dec 25.
+    const workspaceToday = new Date(2026, 11, 24)
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date(2026, 11, 25, 12))
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    test.each([
+      ["fields.today.label", workspaceToday, workspaceToday],
+      ["fields.last7days.label", new Date(2026, 11, 18), workspaceToday],
+    ])("selecting %s measures from the given today", async (label, from, to) => {
+      const onChange = vi.fn()
+      await act(async () => {
+        root.render(
+          <DateRangePresetFilter onChange={onChange} today={workspaceToday} />,
+        )
+        await flush()
+      })
+
+      await act(async () => {
+        findMenuItemByText(container, label).click()
+        await flush()
+      })
+
+      expect(onChange).toHaveBeenCalledWith({
+        from: startOfDay(from),
+        to: endOfDay(to),
+      })
+    })
+
+    test("disables the days after the given today in the custom calendar", async () => {
+      await act(async () => {
+        root.render(
+          <DateRangePresetFilter onChange={vi.fn()} today={workspaceToday} />,
+        )
+        await flush()
+      })
+      await act(async () => {
+        findMenuItemByText(container, "fields.customRange.label").click()
+        await flush()
+      })
+
+      expect(
+        container
+          .querySelector("[data-disabled-after]")
+          ?.getAttribute("data-disabled-after"),
+      ).toBe(String(workspaceToday.getTime()))
+    })
+
+    test("keeps the viewer's today when omitted", async () => {
+      const onChange = vi.fn()
+      await act(async () => {
+        root.render(<DateRangePresetFilter onChange={onChange} />)
+        await flush()
+      })
+
+      await act(async () => {
+        findMenuItemByText(container, "fields.today.label").click()
+        await flush()
+      })
+
+      expect(onChange).toHaveBeenCalledWith({
+        from: new Date(2026, 11, 25),
+        to: endOfDay(new Date(2026, 11, 25)),
+      })
     })
   })
 })

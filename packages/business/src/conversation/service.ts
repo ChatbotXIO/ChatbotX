@@ -91,6 +91,7 @@ import {
   notificationQueue,
 } from "@chatbotx.io/worker-config"
 import type { AnyPgColumn, PgUpdateSetSource } from "drizzle-orm/pg-core"
+import { enqueueContactOrdersRecountForTouches } from "../ads-attribution/recount-enqueue"
 import { BaseService } from "../base.service"
 import { contactService } from "../contact"
 import {
@@ -3524,8 +3525,8 @@ class ConversationService extends BaseService {
       isExternalHumanEcho,
     })
 
-    return await db.transaction(async (tx) => {
-      let adActivity: ContactActivityEntry[] = []
+    let adActivity: ContactActivityEntry[] = []
+    const result = await db.transaction(async (tx) => {
       const invalidation = await contactInboxService.updateTracking({
         tx,
         contactInboxId,
@@ -3606,6 +3607,15 @@ class ConversationService extends BaseService {
         archivedAt: conversationRow?.archivedAt ?? null,
       }
     })
+    // Only a message that stored an ad touch pays this; never throws.
+    if (adActivity.length > 0) {
+      await enqueueContactOrdersRecountForTouches({
+        workspaceId,
+        contactId,
+        touches: adActivity,
+      })
+    }
+    return result
   }
 
   /**

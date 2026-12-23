@@ -19,3 +19,9 @@ export const factRetentionCutoff = (now: Date = new Date()): Date => {
 
 /** Facts of this age or newer can still change when a click is detected late. */
 export const PROVISIONAL_WINDOW_MS = 72 * 60 * 60 * 1000
+
+/**
+ * Orders created this long before the first order recount ran still count:
+ * that job runs a moment after the order that queued it was stored.
+ */
+export const ORDERS_COUNTED_GRACE_MS = 60 * 1000

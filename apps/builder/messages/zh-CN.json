@@ -319,7 +319,8 @@
       "automationRules": "自动化规则",
       "groupResources": "资源",
       "soon": "即将推出",
-      "backToMainMenu": "主菜单"
+      "backToMainMenu": "主菜单",
+      "time": "时间"
     },
     "soon": {
       "campaigns": "在一棵树中查看营销活动、广告组和广告，可开关各级并编辑预算和排期。",
@@ -573,6 +574,76 @@
     "errors": {
       "notYetAvailable": "暂不支持：ChatbotX 正在等待 TikTok 审核。你的账户没有任何变化。",
       "reconnectRequired": "请重新连接以授予一项额外权限。"
+    },
+    "time": {
+      "filters": {
+        "network": "广告网络",
+        "allNetworks": "所有网络",
+        "more": "筛选（{count}）",
+        "fromHour": "开始时间",
+        "toHour": "结束时间"
+      },
+      "bucket": {
+        "label": "分组方式",
+        "day": "日",
+        "hour": "小时",
+        "hourDisabled": "按小时查看需要不超过 31 天的范围"
+      },
+      "chart": {
+        "description": "广告带来的电话、会话和新订单随时间变化",
+        "phones": "广告电话",
+        "conversations": "广告会话",
+        "orders": "新订单"
+      },
+      "table": {
+        "caption": "广告会话、电话和订单（按时间）",
+        "time": "时间",
+        "adConversations": "来自广告的会话",
+        "networkConversations": "{network} 会话",
+        "organic": "自然会话",
+        "allConversations": "全部会话",
+        "phones": "广告电话",
+        "newOrders": "新订单",
+        "closedOrders": "已成交订单",
+        "unknownOrders": "未知订单",
+        "closeRate": "成交率",
+        "revenue": "收入",
+        "total": "合计",
+        "helpLabel": "关于{column}",
+        "help": {
+          "adConversations": "客户的私信，且此前7天内双向均无私信，归因于7天内该聊天中最新的一次广告点击。",
+          "network": "同上,但只统计此广告网络的广告。",
+          "organic": "客户的私信，且此前7天内双向均无私信，并且7天内该聊天中没有广告点击。",
+          "all": "来自广告的会话与自然会话之和。",
+          "phones": "客户在该聊天中的广告点击后7天内发送的电话号码，按表格下方的说明统计。",
+          "newOrders": "客户在任意聊天中点击广告后7天内创建的订单,计入最新一次点击。",
+          "closed": "该点击后7天内被接受、未取消且未退款的新订单。",
+          "unknown": "已接受、已发货或已完成但接受时间未知的订单,例如Shopify或WooCommerce订单。不计入成交率。",
+          "closeRate": "已成交订单除以(新订单减去未知订单)。",
+          "revenue": "已成交订单的合计,每种货币一行,不会相加。"
+        },
+        "phonesNote": {
+          "perAdClick": "同一次广告点击后多次发送号码的客户，在总数中只计一次。",
+          "perContact": "无论客户留下多少个号码,在合计中每位客户只算一次。",
+          "perMessage": "每条含电话号码的消息都会被统计。"
+        }
+      },
+      "networkOther": "其他网络",
+      "provisional": "暂估",
+      "provisionalHint": "这些数字仍可能变化：点击最多可能延迟 72 小时才被识别，订单之后也可能被取消或退款。",
+      "notCounted": "未统计：从 {since} 开始统计",
+      "notCountedYet": "尚未统计",
+      "unavailableWithNetwork": "选择广告网络时不可用",
+      "notStarted": "统计从此功能上线后开始，之后的时间才会显示数据。",
+      "empty": {
+        "title": "此时段没有广告活动",
+        "body": "这些筛选条件下没有统计到任何内容。请尝试更宽的日期范围。"
+      },
+      "error": {
+        "title": "无法加载报告",
+        "body": "出了点问题，请重试。",
+        "retry": "重试"
+      }
     }
   },
   "aiAgent": {
@@ -803,6 +874,7 @@
     "conversationsMovedToHumanOrBot": "转交给真人客服／机器人的对话",
     "date": "日期",
     "dateFilterPreset": "日期过滤器缺省",
+    "refresh": "刷新",
     "fallback": "缺省回复",
     "firstResponseTime": "首次回应时间",
     "followUpConversations": "跟进对话",

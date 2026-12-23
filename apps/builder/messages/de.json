@@ -520,6 +520,7 @@
     "messagesSent": "Gesendete Nachrichten",
     "selectRange": "Zeitraum auswählen",
     "dateFilterPreset": "Voreinstellung für Datumsfilter",
+    "refresh": "Aktualisieren",
     "noResults": "Keine Ergebnisse.",
     "noData": "Keine Daten",
     "errorLogRetentionNotice": "Es werden nur die Fehlerprotokolle der letzten {days} Tage gespeichert.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatisierungsregeln",
       "groupResources": "Ressourcen",
       "soon": "Bald",
-      "backToMainMenu": "Hauptmenü"
+      "backToMainMenu": "Hauptmenü",
+      "time": "Zeit"
     },
     "soon": {
       "campaigns": "Kampagnen, Anzeigengruppen und Anzeigen in einer Baumansicht, mit Ein-/Ausschalten sowie Bearbeitung von Budgets und Zeitplänen.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Noch nicht unterstützt: ChatbotX wartet auf die Freigabe durch TikTok. An Ihrem Konto wurde nichts geändert.",
       "reconnectRequired": "Verbinde erneut, um eine weitere Berechtigung zu erteilen."
+    },
+    "time": {
+      "filters": {
+        "network": "Werbenetzwerk",
+        "allNetworks": "Alle Netzwerke",
+        "more": "Filter ({count})",
+        "fromHour": "Ab Stunde",
+        "toHour": "Bis Stunde"
+      },
+      "bucket": {
+        "label": "Gruppieren nach",
+        "day": "Tag",
+        "hour": "Stunde",
+        "hourDisabled": "Die Stundenansicht benötigt einen Zeitraum von höchstens 31 Tagen"
+      },
+      "chart": {
+        "description": "Telefonnummern, Unterhaltungen und neue Bestellungen aus Anzeigen im Zeitverlauf",
+        "phones": "Telefonnummern aus Anzeigen",
+        "conversations": "Unterhaltungen aus Anzeigen",
+        "orders": "Neue Bestellungen"
+      },
+      "table": {
+        "caption": "Unterhaltungen, Telefonnummern und Bestellungen aus Anzeigen nach Zeit",
+        "time": "Zeit",
+        "adConversations": "Unterhaltungen aus Anzeigen",
+        "networkConversations": "Unterhaltungen von {network}",
+        "organic": "Organische Unterhaltungen",
+        "allConversations": "Alle Unterhaltungen",
+        "phones": "Telefonnummern aus Anzeigen",
+        "newOrders": "Neue Bestellungen",
+        "closedOrders": "Abgeschlossene Bestellungen",
+        "unknownOrders": "Unbekannte Bestellungen",
+        "closeRate": "Abschlussquote",
+        "revenue": "Umsatz",
+        "total": "Gesamt",
+        "helpLabel": "Info zu {column}",
+        "help": {
+          "adConversations": "Direktnachricht eines Kunden ohne Direktnachricht in eine der beiden Richtungen in den 7 Tagen davor, dem neuesten Anzeigenklick in diesem Chat innerhalb von 7 Tagen zugeordnet.",
+          "network": "Dasselbe, nur für Anzeigen dieses Netzwerks.",
+          "organic": "Direktnachricht eines Kunden ohne Direktnachricht in eine der beiden Richtungen in den 7 Tagen davor und ohne Anzeigenklick in diesem Chat innerhalb von 7 Tagen.",
+          "all": "Unterhaltungen aus Anzeigen und organische Unterhaltungen zusammen.",
+          "phones": "Telefonnummern, die Kunden innerhalb von 7 Tagen nach einem Anzeigenklick in diesem Chat gesendet haben, gezählt wie in der Notiz unter der Tabelle erklärt.",
+          "newOrders": "Bestellungen, die innerhalb von 7 Tagen nach einem Anzeigenklick des Kunden in irgendeinem Chat erstellt wurden, dem neuesten Klick zugeordnet.",
+          "closed": "Neue Bestellungen, die innerhalb von 7 Tagen nach diesem Klick angenommen, nicht storniert und nicht erstattet wurden.",
+          "unknown": "Angenommene, versandte oder abgeschlossene Bestellungen ohne bekannte Annahmezeit, etwa aus Shopify oder WooCommerce. Nicht in der Abschlussquote.",
+          "closeRate": "Abgeschlossene Bestellungen geteilt durch neue Bestellungen minus unbekannte Bestellungen.",
+          "revenue": "Summe der abgeschlossenen Bestellungen, eine Zeile pro Währung, nie addiert."
+        },
+        "phonesNote": {
+          "perAdClick": "Ein Kunde, der nach demselben Anzeigenklick mehrmals Nummern sendet, zählt in der Summe einmal.",
+          "perContact": "Jeder Kunde zählt in der Summe einmal, egal wie viele Nummern er hinterlässt.",
+          "perMessage": "Jede Nachricht mit einer Telefonnummer wird gezählt."
+        }
+      },
+      "networkOther": "Anderes Netzwerk",
+      "provisional": "Vorläufig",
+      "provisionalHint": "Diese Zahlen können sich noch ändern: Ein Klick kann bis zu 72 Stunden später erkannt werden, und eine Bestellung kann später storniert oder erstattet werden.",
+      "notCounted": "Nicht gezählt: Die Zählung beginnt {since}",
+      "notCountedYet": "Noch nicht gezählt",
+      "unavailableWithNetwork": "Nicht verfügbar, wenn ein Werbenetzwerk ausgewählt ist",
+      "notStarted": "Die Zählung beginnt, sobald diese Funktion bereitgestellt ist. Zahlen erscheinen für die Zeit danach.",
+      "empty": {
+        "title": "Keine Anzeigenaktivität in diesem Zeitraum",
+        "body": "Mit diesen Filtern wurde nichts gezählt. Versuche einen größeren Zeitraum."
+      },
+      "error": {
+        "title": "Bericht konnte nicht geladen werden",
+        "body": "Etwas ist schiefgelaufen. Versuche es erneut.",
+        "retry": "Erneut versuchen"
+      }
     }
   },
   "googleSheets": {

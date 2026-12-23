@@ -11,8 +11,12 @@
 import { createId } from "@chatbotx.io/utils"
 import { describe, expect, test, vi } from "vitest"
 import { type DatabaseClient, db, eq, sql } from "../../src/client"
-import { advertisingAttributionFactRepository } from "../../src/repositories/advertising-attribution-fact"
+import {
+  advertisingAttributionFactRepository,
+  NO_ORDER_COLUMNS,
+} from "../../src/repositories/advertising-attribution-fact"
 import { contactReferralEventRepository } from "../../src/repositories/contact-referral-event/repository"
+import { orderRepository } from "../../src/repositories/order"
 // biome-ignore lint/performance/noNamespaceImport: the seeds insert into several tables
 import * as schema from "../../src/schema"
 import { ShardedMessageRepository } from "../../src/sharding/message/repository/sharded-message-repository"
@@ -517,6 +521,7 @@ describe.skipIf(!databaseUrl)("fact upsert", () => {
     campaignId: null,
     referralEventId: null,
     touchAt: null,
+    ...NO_ORDER_COLUMNS,
   }
   const read = async (tx: DatabaseClient) =>
     (
@@ -555,6 +560,252 @@ describe.skipIf(!databaseUrl)("fact upsert", () => {
         state: "attributed",
         adKey: "ad-1",
       })
+    })
+  })
+})
+
+describe.skipIf(!databaseUrl)("order fact upsert", () => {
+  const orderPayload = {
+    workspaceId: String(
+      BigInt(9_100_000_000_000) + BigInt(Date.now()) * BigInt(1000) + 7n,
+    ),
+    outcomeType: "orderCreated" as const,
+    outcomeKey: "order-1",
+    outcomeOccurredAt: T,
+    contactId: "11",
+    contactInboxId: "12",
+    inboxId: "13",
+    channel: "messenger",
+    state: "attributed" as const,
+    network: "meta",
+    adKey: "ad-1",
+    campaignId: null,
+    referralEventId: "14",
+    touchAt: before(DAY_MS),
+    orderStatus: "accepted" as const,
+    paymentStatus: "unpaid" as const,
+    orderAcceptedAt: before(HOUR_MS),
+    orderAcceptedAtSource: "orderEvent" as const,
+    value: "12.5",
+    currency: "USD",
+  }
+  const read = async (tx: DatabaseClient) =>
+    (
+      await advertisingAttributionFactRepository.findMany(
+        { ...orderPayload, outcomeKeys: [orderPayload.outcomeKey] },
+        tx,
+      )
+    )[0]
+  const write = async (
+    tx: DatabaseClient,
+    next: Parameters<typeof advertisingAttributionFactRepository.upsert>[0],
+  ) =>
+    await advertisingAttributionFactRepository.upsert(
+      next,
+      (await read(tx)) ?? null,
+      tx,
+    )
+
+  test("stores the order columns, ignores a rewrite of the same amount, and revises a change", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      expect(await write(tx, orderPayload)).toBe(true)
+      expect(await read(tx)).toMatchObject({
+        orderStatus: "accepted",
+        orderAcceptedAtSource: "orderEvent",
+        currency: "USD",
+        revision: "1",
+      })
+
+      // The column reads back as 12.500000; the same amount is not a change.
+      expect(await write(tx, orderPayload)).toBe(false)
+
+      expect(
+        await write(tx, {
+          ...orderPayload,
+          orderStatus: "cancelled" as const,
+          paymentStatus: "refunded" as const,
+          value: "20",
+        }),
+      ).toBe(true)
+      expect(await read(tx)).toMatchObject({
+        orderStatus: "cancelled",
+        paymentStatus: "refunded",
+        revision: "2",
+      })
+    })
+  })
+})
+
+describe.skipIf(!databaseUrl)("contact-wide winner and order range", () => {
+  const seedContact = async (tx: DatabaseClient) => {
+    const suffix = `${Date.now()}-${Math.random()}`
+    const { workspaceId } = await seedOwnerWorkspace(tx, {
+      prefix: "ads-order",
+      suffix,
+    })
+    const [contact] = await tx
+      .insert(schema.contactModel)
+      .values({ workspaceId })
+      .returning({ id: schema.contactModel.id })
+    const contactId = contact?.id ?? ""
+    const addChat = async (name: string) => {
+      const inboxId = await seedInbox(tx, {
+        name,
+        channel: "messenger",
+        sourceId: `${name}-${suffix}`,
+        workspaceId,
+      })
+      const [row] = await tx
+        .insert(schema.contactInboxModel)
+        .values({
+          originalContactId: contactId,
+          contactId,
+          inboxId,
+          channel: "messenger",
+          source: "messenger",
+          sourceId: `${name}-chat-${suffix}`,
+        })
+        .returning({ id: schema.contactInboxModel.id })
+      return { contactInboxId: row?.id ?? "", inboxId }
+    }
+    let counter = 0
+    const addTouch = async (input: {
+      contactInboxId: string
+      occurredAt: Date
+      adId: string
+      storedAt?: Date
+    }) => {
+      counter += 1
+      await tx.insert(schema.contactReferralEventModel).values({
+        workspaceId,
+        contactId,
+        contactInboxId: input.contactInboxId,
+        channel: "messenger",
+        type: "ad",
+        provider: "meta",
+        occurredAt: input.occurredAt,
+        createdAt: input.storedAt ?? input.occurredAt,
+        adId: input.adId,
+        dedupKey: `${input.adId}:${counter}`,
+      })
+    }
+    const winner = (at: Date) =>
+      contactReferralEventRepository.findWinningAdTouchForContact(
+        { workspaceId, contactId, at: at.toISOString() },
+        tx,
+      )
+    const addOrder = async (createdAt: Date) => {
+      counter += 1
+      const [row] = await tx
+        .insert(schema.orderModel)
+        .values({
+          workspaceId,
+          contactId,
+          createdAt,
+          currency: "USD",
+          discountTotal: 0,
+          number: counter,
+          serviceFeeTotal: 0,
+          shippingTotal: 0,
+          source: "manual",
+          subtotal: 0,
+          taxTotal: 0,
+          total: 0,
+        })
+        .returning({ id: schema.orderModel.id })
+      return row?.id ?? ""
+    }
+    return { addChat, addTouch, addOrder, winner, workspaceId, contactId }
+  }
+
+  test("the newest touch of the contact wins, whichever chat it came on", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { addChat, addTouch, winner } = await seedContact(tx)
+      const first = await addChat("first")
+      const second = await addChat("second")
+      await addTouch({
+        contactInboxId: first.contactInboxId,
+        occurredAt: before(2 * DAY_MS),
+        adId: "old",
+      })
+      await addTouch({
+        contactInboxId: second.contactInboxId,
+        occurredAt: before(DAY_MS),
+        adId: "new",
+      })
+
+      const touch = await winner(T)
+
+      expect(touch?.adId).toBe("new")
+      expect(touch?.contactInboxId).toBe(second.contactInboxId)
+    })
+  })
+
+  test("a click after the order never wins it, and one 7 days or more before does not either", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { addChat, addTouch, winner } = await seedContact(tx)
+      const chat = await addChat("a")
+      await addTouch({
+        contactInboxId: chat.contactInboxId,
+        occurredAt: new Date(T.getTime() + 1000),
+        adId: "after",
+      })
+      await addTouch({
+        contactInboxId: chat.contactInboxId,
+        occurredAt: before(7 * DAY_MS + 1),
+        adId: "stale",
+      })
+
+      expect(await winner(T)).toBeNull()
+    })
+  })
+
+  test("a click stored within 72 hours of the order counts, one stored later does not", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { addChat, addTouch, winner } = await seedContact(tx)
+      const chat = await addChat("a")
+      await addTouch({
+        contactInboxId: chat.contactInboxId,
+        occurredAt: before(HOUR_MS),
+        adId: "late",
+        storedAt: new Date(T.getTime() + 72 * HOUR_MS),
+      })
+      expect((await winner(T))?.adId).toBe("late")
+
+      await addTouch({
+        contactInboxId: chat.contactInboxId,
+        occurredAt: before(30 * 60 * 1000),
+        adId: "too-late",
+        storedAt: new Date(T.getTime() + 72 * HOUR_MS + 1000),
+      })
+      expect((await winner(T))?.adId).toBe("late")
+    })
+  })
+
+  test("lists the contact's orders created in the range, ascending, after a cursor", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { addOrder, workspaceId, contactId } = await seedContact(tx)
+      const early = await addOrder(before(2 * DAY_MS))
+      const inRange1 = await addOrder(before(HOUR_MS))
+      const inRange2 = await addOrder(T)
+      await addOrder(new Date(T.getTime() + DAY_MS))
+      const list = (afterId?: string, limit = 10) =>
+        orderRepository.listIdsByContactCreatedBetween(
+          {
+            workspaceId,
+            contactId,
+            from: before(DAY_MS),
+            to: T,
+            afterId,
+            limit,
+          },
+          tx,
+        )
+
+      expect(early).not.toBe(inRange1)
+      expect(await list()).toEqual([inRange1, inRange2])
+      expect(await list(inRange1)).toEqual([inRange2])
+      expect(await list(undefined, 1)).toEqual([inRange1])
     })
   })
 })

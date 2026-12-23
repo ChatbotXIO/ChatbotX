@@ -27,6 +27,7 @@ const { authorizedGate, procedures, mocks } = vi.hoisted(() => ({
     getAdPerformanceReport: vi.fn(),
     getDailyPerformanceReport: vi.fn(),
     getAdConversationsReport: vi.fn(),
+    getAdsTimeReport: vi.fn(),
     listReportingAdAccounts: vi.fn(),
     listConnectionStatuses: vi.fn(),
     getCapiDeliverySummary: vi.fn(),
@@ -76,6 +77,7 @@ vi.mock("@chatbotx.io/business", () => ({
     listReportingAdAccounts: mocks.listReportingAdAccounts,
     listConnectionStatuses: mocks.listConnectionStatuses,
   },
+  getAdsTimeReport: mocks.getAdsTimeReport,
   adsConversionService: {},
   getCapiDeliverySummary: mocks.getCapiDeliverySummary,
   contactReferralEventService: { getAdStats: mocks.getAdStats },
@@ -152,6 +154,7 @@ describe("Ads reporting private twins", () => {
     "/ads/reports/ad-performance",
     "/ads/reports/daily-performance",
     "/ads/reports/conversations",
+    "/ads/reports/time",
     "/ads/ad-accounts",
     "/ads/connection-statuses",
     "/ads/referral-stats",
@@ -186,6 +189,20 @@ describe("twins call the same business functions as the public procedures", () =
       state: "ready",
     })
     expect(service).toHaveBeenCalledWith(input)
+  })
+
+  test("the time report twin calls the public function with the whole input, orders included", async () => {
+    const input = {
+      workspaceId: "ws-1",
+      from: "2026-12-01T00:00:00Z",
+      to: "2026-12-08T00:00:00Z",
+      bucket: "day",
+    }
+    mocks.getAdsTimeReport.mockResolvedValue({ buckets: [], totals: {} })
+
+    await handlerOf("/ads/reports/time", "GET")?.({ input })
+
+    expect(mocks.getAdsTimeReport).toHaveBeenCalledWith(input)
   })
 
   test("the delivery read calls the public service function with the whole input", async () => {

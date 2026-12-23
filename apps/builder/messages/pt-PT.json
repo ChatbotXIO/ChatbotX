@@ -520,6 +520,7 @@
     "messagesSent": "Mensagens enviadas",
     "selectRange": "Selecionar intervalo",
     "dateFilterPreset": "Predefinição do filtro de data",
+    "refresh": "Atualizar",
     "noResults": "Nenhum resultado.",
     "noData": "Sem dados",
     "errorLogRetentionNotice": "Apenas os registos de erros dos últimos {days} dias são mantidos.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Regras de automatização",
       "groupResources": "Recursos",
       "soon": "Brevemente",
-      "backToMainMenu": "Menu principal"
+      "backToMainMenu": "Menu principal",
+      "time": "Tempo"
     },
     "soon": {
       "campaigns": "Veja campanhas, conjuntos de anúncios e anúncios numa árvore, ative ou desative cada um e edite orçamentos e agendamentos.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Ainda não suportado: o ChatbotX está a aguardar a aprovação do TikTok. Nada mudou na sua conta.",
       "reconnectRequired": "Volte a ligar para conceder mais uma permissão."
+    },
+    "time": {
+      "filters": {
+        "network": "Rede de anúncios",
+        "allNetworks": "Todas as redes",
+        "more": "Filtros ({count})",
+        "fromHour": "Da hora",
+        "toHour": "Até à hora"
+      },
+      "bucket": {
+        "label": "Agrupar por",
+        "day": "Dia",
+        "hour": "Hora",
+        "hourDisabled": "A vista por hora exige um intervalo até 31 dias"
+      },
+      "chart": {
+        "description": "Telefones, conversas e novas encomendas de anúncios ao longo do tempo",
+        "phones": "Telefones de anúncios",
+        "conversations": "Conversas de anúncios",
+        "orders": "Novas encomendas"
+      },
+      "table": {
+        "caption": "Conversas, telefones e encomendas de anúncios por período",
+        "time": "Período",
+        "adConversations": "Conversas de anúncios",
+        "networkConversations": "Conversas de {network}",
+        "organic": "Conversas orgânicas",
+        "allConversations": "Todas as conversas",
+        "phones": "Telefones de anúncios",
+        "newOrders": "Novas encomendas",
+        "closedOrders": "Encomendas fechadas",
+        "unknownOrders": "Encomendas desconhecidas",
+        "closeRate": "Taxa de fecho",
+        "revenue": "Receita",
+        "total": "Total",
+        "helpLabel": "Sobre {column}",
+        "help": {
+          "adConversations": "Mensagem direta de um cliente sem nenhuma mensagem direta, em qualquer sentido, nos 7 dias anteriores, atribuída ao clique mais recente num anúncio nessa conversa em até 7 dias.",
+          "network": "O mesmo, só para anúncios desta rede.",
+          "organic": "Mensagem direta de um cliente sem nenhuma mensagem direta, em qualquer sentido, nos 7 dias anteriores e sem clique num anúncio nessa conversa em até 7 dias.",
+          "all": "Conversas de anúncios e conversas orgânicas juntas.",
+          "phones": "Números de telefone que os clientes enviaram numa conversa em até 7 dias após um clique num anúncio nessa conversa, contados como explica a nota abaixo da tabela.",
+          "newOrders": "Encomendas criadas nos 7 dias após um clique em anúncio do cliente em qualquer chat, atribuídas ao clique mais recente.",
+          "closed": "Encomendas novas aceites nos 7 dias após esse clique, sem cancelamento nem reembolso.",
+          "unknown": "Encomendas aceites, enviadas ou concluídas sem hora de aceitação conhecida, como as do Shopify ou WooCommerce. Fora da taxa de fecho.",
+          "closeRate": "Encomendas fechadas divididas pelas encomendas novas menos as desconhecidas.",
+          "revenue": "Total das encomendas fechadas, uma linha por moeda, nunca somadas."
+        },
+        "phonesNote": {
+          "perAdClick": "Um cliente que envia números várias vezes após o mesmo clique num anúncio é contado uma vez no total.",
+          "perContact": "Cada cliente é contado uma vez no total, independentemente de quantos números deixe.",
+          "perMessage": "Cada mensagem com número de telefone é contada."
+        }
+      },
+      "networkOther": "Outra rede",
+      "provisional": "Provisório",
+      "provisionalHint": "Estes números ainda podem mudar: um clique pode ser detetado até 72 horas depois e uma encomenda pode ser cancelada ou reembolsada mais tarde.",
+      "notCounted": "Não contado: a contagem começa em {since}",
+      "notCountedYet": "Ainda não contado",
+      "unavailableWithNetwork": "Indisponível quando uma rede de anúncios está selecionada",
+      "notStarted": "A contagem começa depois de esta funcionalidade ser publicada. Os números aparecem para o período seguinte.",
+      "empty": {
+        "title": "Sem atividade de anúncios neste período",
+        "body": "Nada foi contado com estes filtros. Experimente um intervalo de datas maior."
+      },
+      "error": {
+        "title": "Não foi possível carregar o relatório",
+        "body": "Algo correu mal. Tente novamente.",
+        "retry": "Tentar novamente"
+      }
     }
   },
   "googleSheets": {

@@ -520,6 +520,7 @@
     "messagesSent": "Verzonden berichten",
     "selectRange": "Bereik selecteren",
     "dateFilterPreset": "Voorinstelling voor datumfilter",
+    "refresh": "Vernieuwen",
     "noResults": "Geen resultaten.",
     "noData": "Geen gegevens",
     "errorLogRetentionNotice": "Alleen de foutlogboeken van de afgelopen {days} dagen worden bewaard.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatiseringsregels",
       "groupResources": "Bronnen",
       "soon": "Binnenkort",
-      "backToMainMenu": "Hoofdmenu"
+      "backToMainMenu": "Hoofdmenu",
+      "time": "Tijd"
     },
     "soon": {
       "campaigns": "Bekijk je campagnes, advertentiesets en advertenties in één boom, zet ze aan of uit en bewerk budgetten en schema's.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Nog niet ondersteund: ChatbotX wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
       "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven."
+    },
+    "time": {
+      "filters": {
+        "network": "Advertentienetwerk",
+        "allNetworks": "Alle netwerken",
+        "more": "Filters ({count})",
+        "fromHour": "Vanaf uur",
+        "toHour": "Tot uur"
+      },
+      "bucket": {
+        "label": "Groeperen op",
+        "day": "Dag",
+        "hour": "Uur",
+        "hourDisabled": "De uurweergave vraagt een periode van maximaal 31 dagen"
+      },
+      "chart": {
+        "description": "Telefoonnummers, gesprekken en nieuwe bestellingen uit advertenties in de tijd",
+        "phones": "Telefoonnummers uit advertenties",
+        "conversations": "Gesprekken uit advertenties",
+        "orders": "Nieuwe bestellingen"
+      },
+      "table": {
+        "caption": "Gesprekken, telefoonnummers en bestellingen uit advertenties per tijd",
+        "time": "Tijd",
+        "adConversations": "Gesprekken uit advertenties",
+        "networkConversations": "Gesprekken van {network}",
+        "organic": "Organische gesprekken",
+        "allConversations": "Alle gesprekken",
+        "phones": "Telefoonnummers uit advertenties",
+        "newOrders": "Nieuwe bestellingen",
+        "closedOrders": "Afgesloten bestellingen",
+        "unknownOrders": "Onbekende bestellingen",
+        "closeRate": "Sluitingspercentage",
+        "revenue": "Omzet",
+        "total": "Totaal",
+        "helpLabel": "Over {column}",
+        "help": {
+          "adConversations": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor, toegeschreven aan de nieuwste advertentieklik op die chat binnen 7 dagen.",
+          "network": "Hetzelfde, alleen voor advertenties van dit netwerk.",
+          "organic": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor en zonder advertentieklik op die chat binnen 7 dagen.",
+          "all": "Gesprekken uit advertenties en organische gesprekken samen.",
+          "phones": "Telefoonnummers die klanten in een chat stuurden binnen 7 dagen na een advertentieklik op die chat, geteld zoals de opmerking onder de tabel uitlegt.",
+          "newOrders": "Bestellingen gemaakt binnen 7 dagen na een advertentieklik van de klant op een willekeurige chat, toegerekend aan de nieuwste klik.",
+          "closed": "Nieuwe bestellingen geaccepteerd binnen 7 dagen na die klik, niet geannuleerd en niet terugbetaald.",
+          "unknown": "Geaccepteerde, verzonden of voltooide bestellingen zonder bekende acceptatietijd, zoals bestellingen uit Shopify of WooCommerce. Buiten het afsluitpercentage.",
+          "closeRate": "Gesloten bestellingen gedeeld door nieuwe bestellingen min onbekende bestellingen.",
+          "revenue": "Totaal van gesloten bestellingen, één regel per valuta, nooit opgeteld."
+        },
+        "phonesNote": {
+          "perAdClick": "Een klant die na dezelfde advertentieklik meerdere keren nummers stuurt, telt één keer mee in het totaal.",
+          "perContact": "Elke klant telt één keer mee in het totaal, hoeveel nummers hij ook achterlaat.",
+          "perMessage": "Elk bericht met een telefoonnummer wordt geteld."
+        }
+      },
+      "networkOther": "Ander netwerk",
+      "provisional": "Voorlopig",
+      "provisionalHint": "Deze cijfers kunnen nog veranderen: een klik kan tot 72 uur later worden herkend en een bestelling kan later worden geannuleerd of terugbetaald.",
+      "notCounted": "Niet geteld: tellen begint {since}",
+      "notCountedYet": "Nog niet geteld",
+      "unavailableWithNetwork": "Niet beschikbaar als een advertentienetwerk is gekozen",
+      "notStarted": "Het tellen begint nadat deze functie is uitgerold. Cijfers verschijnen voor de tijd daarna.",
+      "empty": {
+        "title": "Geen advertentieactiviteit in deze periode",
+        "body": "Met deze filters is niets geteld. Probeer een bredere periode."
+      },
+      "error": {
+        "title": "Rapport kon niet worden geladen",
+        "body": "Er ging iets mis. Probeer het opnieuw.",
+        "retry": "Opnieuw proberen"
+      }
     }
   },
   "googleSheets": {

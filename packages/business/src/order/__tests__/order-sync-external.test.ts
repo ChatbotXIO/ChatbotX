@@ -22,11 +22,15 @@ const mocks = vi.hoisted(() => ({
   findContact: vi.fn(),
   findWorkspace: vi.fn(),
   listOrders: vi.fn(),
+  enqueueRecount: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
   emitOrderStatus: (...args: unknown[]) => mocks.emitOrderStatus(...args),
   emitProductOrdered: (...args: unknown[]) => mocks.emitProductOrdered(...args),
+}))
+vi.mock("../../ads-attribution/recount-enqueue", () => ({
+  enqueueOrderRecount: (...args: unknown[]) => mocks.enqueueRecount(...args),
 }))
 vi.mock("../../discount-code/service", () => ({ discountCodeService: {} }))
 vi.mock("../../order-payment/settle", () => ({}))
@@ -172,11 +176,13 @@ beforeEach(() => {
   mocks.queueAdd.mockResolvedValue(undefined)
   mocks.insertOrder.mockImplementation(async (row: object) => ({
     id: "o1",
+    createdAt: new Date(),
     ...row,
   }))
   mocks.updateOrder.mockImplementation(async (input: { values: object }) => ({
     id: "o1",
     workspaceId: "ws1",
+    createdAt: new Date(),
     ...input.values,
   }))
   mocks.findDetail.mockResolvedValue({ id: "o1", number: 12, items: [] })
@@ -352,5 +358,57 @@ describe("orderService.exportCsv", () => {
     const result = await orderService.exportCsv({ workspaceId: "ws1" })
     expect(result.rowCount).toBe(5000)
     expect(result.truncated).toBe(true)
+  })
+})
+
+describe("orderService.syncExternal — ad attribution recount", () => {
+  test("a history sync that announces nothing still queues the recount", async () => {
+    mocks.findByExternalIdForUpdate.mockResolvedValue(undefined)
+
+    await sync("accepted", {}, false)
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws1",
+      orderId: "o1",
+    })
+    expect(emittedEvents()).toEqual([])
+  })
+
+  test("an order created before the retention window is not queued", async () => {
+    mocks.findByExternalIdForUpdate.mockResolvedValue(undefined)
+    mocks.insertOrder.mockImplementationOnce(async (row: object) => ({
+      id: "o1",
+      ...row,
+      createdAt: new Date("2000-01-01T00:00:00.000Z"),
+    }))
+
+    await sync("accepted", {}, false)
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
+  })
+
+  test("a live sync queues it once, whatever it announces", async () => {
+    mocks.findByExternalIdForUpdate.mockResolvedValue(undefined)
+
+    await sync("shipped")
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledTimes(1)
+  })
+
+  test("a payment-only change of an order already there is queued too", async () => {
+    mocks.findByExternalIdForUpdate.mockResolvedValue({
+      id: "o1",
+      workspaceId: "ws1",
+      status: "accepted",
+      paymentStatus: "unpaid",
+      contactId: "c1",
+    })
+
+    await sync("accepted", { paymentStatus: "paid" }, false)
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws1",
+      orderId: "o1",
+    })
   })
 })

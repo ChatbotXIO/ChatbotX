@@ -107,4 +107,22 @@ describe("resolvePresetOption", () => {
       ),
     ).toBe("lifeTime")
   })
+
+  test("resolves presets against the given today instead of the clock", () => {
+    const today = new Date(2026, 10, 14)
+    expect(
+      resolvePresetOption(
+        { from: startOfDay(today), to: endOfDay(today) },
+        undefined,
+        today,
+      ),
+    ).toBe("today")
+    expect(
+      resolvePresetOption(
+        { from: startOfDay(subDays(today, 6)), to: endOfDay(today) },
+        undefined,
+        today,
+      ),
+    ).toBe("last7")
+  })
 })

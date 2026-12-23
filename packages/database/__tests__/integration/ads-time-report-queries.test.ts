@@ -379,4 +379,174 @@ describe.skipIf(!databaseUrl)("ads time report queries", () => {
       }
     })
   })
+  describe("orders", () => {
+    type OrderFactInput = {
+      occurredAt?: string
+      state?: "attributed" | "organic" | "retracted"
+      network?: "meta" | "google" | "tiktok"
+      status?: "pending" | "accepted" | "shipped" | "concluded" | "cancelled"
+      paymentStatus?: "unpaid" | "paid" | "refunded"
+      /** Hours after the touch; null for no evidence of an acceptance time. */
+      acceptedAfterHours?: number | null
+      value?: string
+      currency?: string
+    }
+
+    const TOUCH_AT = "2026-12-01T00:00:00"
+    const HOUR_MS = 60 * 60 * 1000
+
+    const insertOrderFact = async (input: OrderFactInput = {}) => {
+      const acceptedAfterHours =
+        input.acceptedAfterHours === undefined ? 2 : input.acceptedAfterHours
+      await database()
+        .insert(schema.advertisingAttributionFactModel)
+        .values({
+          workspaceId,
+          outcomeType: "orderCreated",
+          outcomeKey: `o${nextKey++}`,
+          attributionVersion: LAST_TOUCH_7D_VERSION,
+          outcomeOccurredAt: at(input.occurredAt ?? "2026-12-01T10:00:00"),
+          contactId: "1",
+          channel: "whatsapp",
+          inboxId: "100",
+          state: input.state ?? "attributed",
+          network: input.network ?? "meta",
+          referralEventId: "500",
+          touchAt: at(TOUCH_AT),
+          orderStatus: input.status ?? "accepted",
+          paymentStatus: input.paymentStatus ?? "unpaid",
+          orderAcceptedAt:
+            acceptedAfterHours === null
+              ? null
+              : new Date(at(TOUCH_AT).getTime() + acceptedAfterHours * HOUR_MS),
+          orderAcceptedAtSource:
+            acceptedAfterHours === null ? null : "orderEvent",
+          value: input.value ?? "100",
+          currency: input.currency ?? "USD",
+          revision: "1",
+          computedAt: new Date(),
+        })
+    }
+
+    const totalOf = (
+      rows: Awaited<ReturnType<typeof facts.countOrdersByBucket>>,
+    ) => ({
+      newOrders: rows.reduce((sum, row) => sum + row.newOrders, 0),
+      closedOrders: rows.reduce((sum, row) => sum + row.closedOrders, 0),
+      unknownOrders: rows.reduce((sum, row) => sum + row.unknownOrders, 0),
+    })
+
+    test("10 new, 6 closed and 2 without an acceptance time count as such", async () => {
+      for (let index = 0; index < 6; index++) {
+        await insertOrderFact()
+      }
+      for (let index = 0; index < 2; index++) {
+        await insertOrderFact({ status: "shipped", acceptedAfterHours: null })
+      }
+      for (let index = 0; index < 2; index++) {
+        await insertOrderFact({ status: "pending", acceptedAfterHours: null })
+      }
+
+      const rows = await facts.countOrdersByBucket(scope())
+
+      expect(totalOf(rows)).toEqual({
+        newOrders: 10,
+        closedOrders: 6,
+        unknownOrders: 2,
+      })
+    })
+
+    test("an order accepted after 7 days, cancelled or refunded is new but not closed", async () => {
+      await insertOrderFact({ acceptedAfterHours: 7 * 24 + 1 })
+      await insertOrderFact({ status: "cancelled" })
+      await insertOrderFact({ paymentStatus: "refunded" })
+
+      const rows = await facts.countOrdersByBucket(scope())
+
+      expect(totalOf(rows)).toEqual({
+        newOrders: 3,
+        closedOrders: 0,
+        unknownOrders: 0,
+      })
+    })
+
+    test("acceptance on day 7 counts, and a shipped or completed order stays closed", async () => {
+      await insertOrderFact({ acceptedAfterHours: 7 * 24 })
+      await insertOrderFact({ status: "shipped" })
+      await insertOrderFact({ status: "concluded", paymentStatus: "paid" })
+
+      const rows = await facts.countOrdersByBucket(scope())
+
+      expect(totalOf(rows).closedOrders).toBe(3)
+    })
+
+    test("revenue sums the closed orders per currency and never across them", async () => {
+      await insertOrderFact({ value: "100.5", currency: "USD" })
+      await insertOrderFact({ value: "20.25", currency: "USD" })
+      await insertOrderFact({ value: "300000", currency: "VND" })
+      await insertOrderFact({
+        value: "999",
+        currency: "USD",
+        status: "cancelled",
+      })
+
+      const rows = await facts.countOrdersByBucket(scope())
+      const revenue = Object.fromEntries(
+        rows.map((row) => [row.currency, Number(row.revenue)]),
+      )
+
+      expect(revenue).toEqual({ USD: 120.75, VND: 300_000 })
+    })
+
+    test("groups by bucket and network, and the network filter narrows the facts", async () => {
+      await insertOrderFact({ occurredAt: "2026-12-01T10:00:00" })
+      await insertOrderFact({ occurredAt: "2026-12-02T10:00:00" })
+      await insertOrderFact({
+        occurredAt: "2026-12-02T11:00:00",
+        network: "google",
+      })
+
+      const all = await facts.countOrdersByBucket(scope())
+      const metaOnly = await facts.countOrdersByBucket(
+        scope({ network: "meta" }),
+      )
+
+      expect(
+        all
+          .map((row) => `${row.bucket}|${row.network}|${row.newOrders}`)
+          .sort(),
+      ).toEqual(["1|meta|1", "2|google|1", "2|meta|1"])
+      expect(totalOf(metaOnly).newOrders).toBe(2)
+    })
+
+    test("leaves out organic and retracted facts and other outcome types", async () => {
+      await insertOrderFact()
+      await insertOrderFact({ state: "organic" })
+      await insertOrderFact({ state: "retracted" })
+      await insertFact({ occurredAt: "2026-12-01T10:00:00" })
+
+      const rows = await facts.countOrdersByBucket(scope())
+
+      expect(totalOf(rows).newOrders).toBe(1)
+    })
+
+    test("channel and inbox filters narrow the facts, and only the given buckets are read", async () => {
+      await insertOrderFact({ occurredAt: "2026-12-01T10:00:00" })
+      await insertOrderFact({ occurredAt: "2026-12-02T10:00:00" })
+
+      const wrongChannel = await facts.countOrdersByBucket(
+        scope({ channel: "messenger" }),
+      )
+      const wrongInbox = await facts.countOrdersByBucket(
+        scope({ inboxIds: ["200"] }),
+      )
+      const laterOnly = await facts.countOrdersByBucket(
+        scope({ starts: [at("2026-12-02T00:00:00")] }),
+      )
+
+      expect(wrongChannel).toEqual([])
+      expect(wrongInbox).toEqual([])
+      expect(totalOf(laterOnly).newOrders).toBe(1)
+    })
+  })
 })

@@ -68,6 +68,16 @@ export type DateRangePresetFilterProps = {
    * Omitted (the default) means unlimited: every existing caller is unchanged.
    */
   maxRangeDays?: number
+  /**
+   * Local midnight of the calendar day to treat as "today" — the presets, the
+   * all-time end, the `maxRangeDays` bound and the calendar's disabled future
+   * days are all computed from it. For a dashboard reporting in another
+   * timezone than the viewer's, so "Today" is that timezone's day.
+   *
+   * Omitted (the default): the viewer's own today, so every existing caller is
+   * unchanged.
+   */
+  today?: Date
   onChange: (range: DateRangeResult) => void
   /**
    * Makes the refresh button re-apply the current range and then call this.
@@ -79,43 +89,36 @@ export type DateRangePresetFilterProps = {
   onRefresh?: () => void
 }
 
-function getTodayRange(): DateRangeResult {
-  const today = new Date()
-
+function getTodayRange(today: Date): DateRangeResult {
   return { from: startOfDay(today), to: endOfDay(today) }
 }
 
-function getYesterdayRange(): DateRangeResult {
-  const today = new Date()
+function getYesterdayRange(today: Date): DateRangeResult {
   const yesterday = subDays(today, 1)
 
   return { from: startOfDay(yesterday), to: endOfDay(yesterday) }
 }
 
-function getLast7DaysRange(): DateRangeResult {
-  const today = new Date()
+function getLast7DaysRange(today: Date): DateRangeResult {
   const start = subDays(today, 6)
 
   return { from: startOfDay(start), to: endOfDay(today) }
 }
 
-function getLast30DaysRange(): DateRangeResult {
-  const today = new Date()
+function getLast30DaysRange(today: Date): DateRangeResult {
   const start = subDays(today, 29)
 
   return { from: startOfDay(start), to: endOfDay(today) }
 }
 
-function getThisMonthRange(): DateRangeResult {
-  const today = new Date()
+function getThisMonthRange(today: Date): DateRangeResult {
   const start = startOfMonth(today)
   const end = endOfMonth(today)
 
   return { from: start, to: end }
 }
 
-function getLastMonthRange(): DateRangeResult {
-  const today = new Date()
+function getLastMonthRange(today: Date): DateRangeResult {
   const start = startOfMonth(subMonths(today, 1))
   const end = endOfMonth(start)
 
@@ -126,12 +129,15 @@ function getLastMonthRange(): DateRangeResult {
 // this date is not expected to exist and a wider floor wastes partition scans.
 const LIFETIME_FLOOR = new Date("2020-01-01T00:00:00.000Z")
 
-function getLifeTimeRange(workspaceCreatedAt?: Date): DateRangeResult {
+function getLifeTimeRange(
+  today: Date,
+  workspaceCreatedAt?: Date,
+): DateRangeResult {
   const floor =
     workspaceCreatedAt && workspaceCreatedAt > LIFETIME_FLOOR
       ? workspaceCreatedAt
       : LIFETIME_FLOOR
-  return { from: startOfDay(floor), to: endOfDay(new Date()) }
+  return { from: startOfDay(floor), to: endOfDay(today) }
 }
 
 /** Every named preset → its current range. Single source for computing a
@@ -139,15 +145,15 @@ function getLifeTimeRange(workspaceCreatedAt?: Date): DateRangeResult {
  * "custom" is excluded (it has no computed range; it opens the dialog). */
 const PRESET_RANGE_BUILDERS: Record<
   Exclude<PresetOption, "custom">,
-  (workspaceCreatedAt?: Date) => DateRangeResult
+  (today: Date, workspaceCreatedAt?: Date) => DateRangeResult
 > = {
-  today: () => getTodayRange(),
-  yesterday: () => getYesterdayRange(),
-  last7: () => getLast7DaysRange(),
-  last30: () => getLast30DaysRange(),
-  thisMonth: () => getThisMonthRange(),
-  lastMonth: () => getLastMonthRange(),
-  lifeTime: (workspaceCreatedAt) => getLifeTimeRange(workspaceCreatedAt),
+  today: getTodayRange,
+  yesterday: getYesterdayRange,
+  last7: getLast7DaysRange,
+  last30: getLast30DaysRange,
+  thisMonth: getThisMonthRange,
+  lastMonth: getLastMonthRange,
+  lifeTime: getLifeTimeRange,
 }
 
 const NAMED_PRESETS = Object.keys(PRESET_RANGE_BUILDERS) as Exclude<
@@ -171,17 +177,26 @@ const PRESET_LABEL_KEYS: Record<PresetOption, string> = {
 /** The oldest day a `maxRangeDays`-bounded filter may reach, or `null` when the
  * caller set no bound. Inclusive: `maxRangeDays: 30` allows today plus the 29
  * days before it, matching how `last30` is built. */
-function getEarliestSelectableDay(maxRangeDays?: number): Date | null {
+function getEarliestSelectableDay(
+  today: Date,
+  maxRangeDays?: number,
+): Date | null {
   if (!maxRangeDays || maxRangeDays <= 0) {
     return null
   }
-  return startOfDay(subDays(new Date(), maxRangeDays - 1))
+  return startOfDay(subDays(today, maxRangeDays - 1))
 }
 
 const toLocalDateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
     date.getDate(),
   ).padStart(2, "0")}`
+
+/** The day presets are measured from: the caller's `today`, else the viewer's
+ * now. Takes a timestamp so memo deps stay primitive. */
+function resolveToday(todayMs?: number): Date {
+  return todayMs === undefined ? new Date() : new Date(todayMs)
+}
 
 /**
  * The preset a given range currently corresponds to (by local calendar day),
@@ -193,11 +208,12 @@ const toLocalDateKey = (date: Date): string =>
 export function resolvePresetOption(
   range: DateRangeResult,
   workspaceCreatedAt?: Date,
+  today: Date = new Date(),
 ): PresetOption {
   const fromKey = toLocalDateKey(range.from)
   const toKey = toLocalDateKey(range.to)
   const matched = NAMED_PRESETS.find((preset) => {
-    const candidate = PRESET_RANGE_BUILDERS[preset](workspaceCreatedAt)
+    const candidate = PRESET_RANGE_BUILDERS[preset](today, workspaceCreatedAt)
     return (
       toLocalDateKey(candidate.from) === fromKey &&
       toLocalDateKey(candidate.to) === toKey
@@ -212,9 +228,11 @@ export function DateRangePresetFilter({
   defaultPreset = "last7",
   workspaceCreatedAt,
   maxRangeDays,
+  today,
   onChange,
   onRefresh,
 }: DateRangePresetFilterProps) {
+  const todayMs = today?.getTime()
   const t = useTranslations()
   const locale = useLocale()
 
@@ -222,7 +240,7 @@ export function DateRangePresetFilter({
     resolver: zodResolver(analysisFilterSchema),
     defaultValues: {
       preset: defaultPreset,
-      ...getLast7DaysRange(),
+      ...getLast7DaysRange(resolveToday(todayMs)),
     },
   })
 
@@ -239,8 +257,11 @@ export function DateRangePresetFilter({
     if (defaultPreset === "custom") {
       return null
     }
-    return PRESET_RANGE_BUILDERS[defaultPreset](workspaceCreatedAt)
-  }, [initialFrom, initialTo, defaultPreset, workspaceCreatedAt])
+    return PRESET_RANGE_BUILDERS[defaultPreset](
+      resolveToday(todayMs),
+      workspaceCreatedAt,
+    )
+  }, [initialFrom, initialTo, defaultPreset, workspaceCreatedAt, todayMs])
 
   const [range, setRange] = useState<DateRangeResult | null>(initialRange)
 
@@ -277,7 +298,9 @@ export function DateRangePresetFilter({
       setDialogOpen(true)
       return
     }
-    applyRange(PRESET_RANGE_BUILDERS[value](workspaceCreatedAt))
+    applyRange(
+      PRESET_RANGE_BUILDERS[value](resolveToday(todayMs), workspaceCreatedAt),
+    )
   }
 
   const canApplyCustom = !!(customRange?.from && customRange?.to)
@@ -289,7 +312,12 @@ export function DateRangePresetFilter({
       return
     }
     if (preset !== "custom") {
-      applyRange(PRESET_RANGE_BUILDERS[preset](workspaceCreatedAt))
+      applyRange(
+        PRESET_RANGE_BUILDERS[preset](
+          resolveToday(todayMs),
+          workspaceCreatedAt,
+        ),
+      )
     } else if (range) {
       applyRange(range)
     }
@@ -297,8 +325,8 @@ export function DateRangePresetFilter({
   }
 
   const earliestSelectableDay = useMemo(
-    () => getEarliestSelectableDay(maxRangeDays),
-    [maxRangeDays],
+    () => getEarliestSelectableDay(resolveToday(todayMs), maxRangeDays),
+    [maxRangeDays, todayMs],
   )
 
   /** Presets to offer: everything, minus the ones reaching past the retention
@@ -307,12 +335,14 @@ export function DateRangePresetFilter({
     const named = earliestSelectableDay
       ? NAMED_PRESETS.filter(
           (option) =>
-            PRESET_RANGE_BUILDERS[option](workspaceCreatedAt).from >=
-            earliestSelectableDay,
+            PRESET_RANGE_BUILDERS[option](
+              resolveToday(todayMs),
+              workspaceCreatedAt,
+            ).from >= earliestSelectableDay,
         )
       : NAMED_PRESETS
     return [...named, "custom"]
-  }, [earliestSelectableDay, workspaceCreatedAt])
+  }, [earliestSelectableDay, workspaceCreatedAt, todayMs])
 
   const clearRange = () => {
     setRange(null)
@@ -322,7 +352,13 @@ export function DateRangePresetFilter({
   return (
     <Form {...form}>
       <form className="flex flex-wrap items-end justify-end gap-2 sm:gap-3">
-        <Button onClick={handleRefresh} type="button" variant="outline">
+        <Button
+          aria-label={t("analytics.refresh")}
+          onClick={handleRefresh}
+          title={t("analytics.refresh")}
+          type="button"
+          variant="outline"
+        >
           <RotateCwIcon />
         </Button>
         <DropdownMenu>
@@ -374,8 +410,11 @@ export function DateRangePresetFilter({
                 className="w-full"
                 disabled={
                   earliestSelectableDay
-                    ? { after: new Date(), before: earliestSelectableDay }
-                    : { after: new Date() }
+                    ? {
+                        after: resolveToday(todayMs),
+                        before: earliestSelectableDay,
+                      }
+                    : { after: resolveToday(todayMs) }
                 }
                 mode="range"
                 onSelect={(r) => {

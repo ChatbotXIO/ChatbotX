@@ -204,6 +204,7 @@ class PendingAdClickService {
     // The touches are committed: messages they can now be credited to are re-derived.
     await enqueueAdsAttributionRecountForTouches({
       workspaceId: row.workspaceId,
+      contactId: row.contactId,
       contactInboxId: row.contactInboxId,
       touches,
     })

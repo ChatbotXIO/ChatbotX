@@ -37,3 +37,17 @@ export function zonedRangeInstants(
     until: zonedDayEnd(range.to, timezone),
   }
 }
+
+/**
+ * Today in `timezone`, as LOCAL midnight of that calendar day, so the local-day
+ * range helpers count the workspace's days instead of the viewer's.
+ */
+export function zonedToday(timezone: string, now = new Date()): Date {
+  const key = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+  return parseLocalDateKey(key)
+}

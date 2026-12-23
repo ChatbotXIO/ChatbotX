@@ -38,6 +38,30 @@ export type AttributionFactPayload = Pick<
   | "campaignId"
   | "referralEventId"
   | "touchAt"
+  | "orderStatus"
+  | "paymentStatus"
+  | "orderAcceptedAt"
+  | "orderAcceptedAtSource"
+  | "value"
+  | "currency"
+>
+
+/** The order columns of a conversation or phone fact, which has none. */
+export const NO_ORDER_COLUMNS = {
+  orderStatus: null,
+  paymentStatus: null,
+  orderAcceptedAt: null,
+  orderAcceptedAtSource: null,
+  value: null,
+  currency: null,
+} as const satisfies Pick<
+  AttributionFactPayload,
+  | "orderStatus"
+  | "paymentStatus"
+  | "orderAcceptedAt"
+  | "orderAcceptedAtSource"
+  | "value"
+  | "currency"
 >
 
 /** What a time report reads: a workspace's facts in `[starts[0], to)` cut into the buckets that begin at `starts`. */
@@ -63,6 +87,20 @@ export type ConversationCountRow = {
 
 /** One group of phone facts. `bucket` as in {@link ConversationCountRow}; null is the distinct count of the whole range. */
 export type PhoneCountRow = { bucket: number | null; count: number }
+
+/** One group of order facts credited to an ad, by bucket, network and currency; `revenue` is a decimal text. */
+export type OrderCountRow = {
+  bucket: number
+  network: ContactActivityAdProvider | null
+  currency: string | null
+  newOrders: number
+  closedOrders: number
+  unknownOrders: number
+  revenue: string
+}
+
+/** Days after the winning click an accepted order still counts as closed. */
+const ORDER_CLOSE_WINDOW_DAYS = 7
 
 /** `ARRAY` literal of instants; ISO text only, bound as one parameter. */
 const instantArray = (dates: Date[]): SQL =>
@@ -165,8 +203,39 @@ export const phoneCountQuery = (
   `
 }
 
+/**
+ * The order count of {@link advertisingAttributionFactRepository.countOrdersByBucket}.
+ * Closed: accepted (with evidence) within 7 days of the winning click, not
+ * cancelled, not refunded. Unknown: past acceptance but with no evidence of
+ * when. Revenue is the sum of closed orders, never mixed across currencies.
+ */
+export const orderCountQuery = (scope: TimeReportScope): SQL => sql`
+  SELECT s."bucket"::int AS "bucket", s."network", s."currency",
+         count(*)::int AS "newOrders",
+         (count(*) FILTER (WHERE s."closed"))::int AS "closedOrders",
+         (count(*) FILTER (WHERE s."unknown"))::int AS "unknownOrders",
+         coalesce(sum(s."value") FILTER (WHERE s."closed"), 0)::text AS "revenue"
+  FROM (
+    SELECT width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)}) AS "bucket",
+           f."network", f."currency", f."value",
+           (f."orderAcceptedAtSource" IS NOT NULL
+             AND f."orderAcceptedAt" <= f."touchAt" + make_interval(days => ${ORDER_CLOSE_WINDOW_DAYS})
+             AND f."orderStatus" IS DISTINCT FROM 'cancelled'
+             AND f."paymentStatus" IS DISTINCT FROM 'refunded') AS "closed",
+           (f."orderAcceptedAtSource" IS NULL
+             AND f."orderStatus" IN ('accepted', 'shipped', 'concluded')) AS "unknown"
+    FROM "AdvertisingAttributionFact" f
+    WHERE ${reportRowsWhere(scope, "orderCreated", sql`f."state" = 'attributed'`)}
+  ) s
+  GROUP BY s."bucket", s."network", s."currency"
+`
+
 const sameInstant = (a: Date | null, b: Date | null): boolean =>
   (a?.getTime() ?? null) === (b?.getTime() ?? null)
+
+/** Amounts compare as numbers: the column returns `12.500000` for a payload of `12.5`. */
+const sameAmount = (a: string | null, b: string | null): boolean =>
+  (a === null ? null : Number(a)) === (b === null ? null : Number(b))
 
 /** Whether a stored fact already says what `payload` says (revision and compute time aside). */
 export const isSameFactPayload = (
@@ -183,7 +252,13 @@ export const isSameFactPayload = (
   stored.campaignId === payload.campaignId &&
   stored.referralEventId === payload.referralEventId &&
   sameInstant(stored.touchAt, payload.touchAt) &&
-  sameInstant(stored.outcomeOccurredAt, payload.outcomeOccurredAt)
+  sameInstant(stored.outcomeOccurredAt, payload.outcomeOccurredAt) &&
+  stored.orderStatus === payload.orderStatus &&
+  stored.paymentStatus === payload.paymentStatus &&
+  sameInstant(stored.orderAcceptedAt, payload.orderAcceptedAt) &&
+  stored.orderAcceptedAtSource === payload.orderAcceptedAtSource &&
+  sameAmount(stored.value, payload.value) &&
+  stored.currency === payload.currency
 
 /**
  * Raw SQL for the FK-less, `workspaceId`-hash-partitioned
@@ -288,6 +363,12 @@ export const advertisingAttributionFactRepository = {
           campaignId: payload.campaignId,
           referralEventId: payload.referralEventId,
           touchAt: payload.touchAt,
+          orderStatus: payload.orderStatus,
+          paymentStatus: payload.paymentStatus,
+          orderAcceptedAt: payload.orderAcceptedAt,
+          orderAcceptedAtSource: payload.orderAcceptedAtSource,
+          value: payload.value,
+          currency: payload.currency,
           revision,
           computedAt: now,
         },
@@ -308,6 +389,15 @@ export const advertisingAttributionFactRepository = {
     const result = await tx.execute<ConversationCountRow>(
       conversationCountQuery(scope),
     )
+    return result.rows
+  },
+
+  /** Order facts credited to an ad, by bucket, network and currency. */
+  async countOrdersByBucket(
+    scope: TimeReportScope,
+    tx: DatabaseClient = db,
+  ): Promise<OrderCountRow[]> {
+    const result = await tx.execute<OrderCountRow>(orderCountQuery(scope))
     return result.rows
   },
 

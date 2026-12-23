@@ -1,11 +1,16 @@
 import {
   and,
+  asc,
   type DatabaseClient,
   db,
   eq,
+  gt,
+  gte,
   inArray,
+  lte,
   ne,
   relationsFilterToSQL,
+  sql,
 } from "@chatbotx.io/database/client"
 import type {
   FulfillmentStatus,
@@ -241,6 +246,30 @@ export const orderRepository = {
   },
 
   /**
+   * When the order was created, as a `Date` and as exact timestamptz text
+   * (microseconds kept). Unlocked: an order's creation time never changes.
+   */
+  async findCreatedAt(
+    input: { workspaceId: string; orderId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{ createdAt: Date; createdAtText: string } | null> {
+    const [row] = await tx
+      .select({
+        createdAt: orderModel.createdAt,
+        createdAtText: sql<string>`${orderModel.createdAt}::text`,
+      })
+      .from(orderModel)
+      .where(
+        and(
+          eq(orderModel.workspaceId, input.workspaceId),
+          eq(orderModel.id, input.orderId),
+        ),
+      )
+      .limit(1)
+    return row ?? null
+  },
+
+  /**
    * Locks the order until the transaction ends, so a status move and a
    * delete of the same order run one after the other and each reads the
    * status the other left.
@@ -336,6 +365,38 @@ export const orderRepository = {
       .values({ id: createId(), ...values })
       .returning()
     return row
+  },
+
+  /**
+   * Ids of a contact's orders created in `[from, to]`, ascending, after `afterId`.
+   * The contact's orders are read by `Order_contactId_idx`; a contact has few.
+   */
+  async listIdsByContactCreatedBetween(
+    input: {
+      workspaceId: string
+      contactId: string
+      from: Date
+      to: Date
+      afterId?: string
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<string[]> {
+    const rows = await tx
+      .select({ id: orderModel.id })
+      .from(orderModel)
+      .where(
+        and(
+          eq(orderModel.workspaceId, input.workspaceId),
+          eq(orderModel.contactId, input.contactId),
+          gte(orderModel.createdAt, input.from),
+          lte(orderModel.createdAt, input.to),
+          input.afterId ? gt(orderModel.id, input.afterId) : undefined,
+        ),
+      )
+      .orderBy(asc(orderModel.id))
+      .limit(input.limit)
+    return rows.map((row) => row.id)
   },
 
   /** Deletes the order; its lines and history go with it (cascade). */

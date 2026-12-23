@@ -1,4 +1,4 @@
-import { adsAnalyticsService } from "@chatbotx.io/business"
+import { adsAnalyticsService, getAdsTimeReport } from "@chatbotx.io/business"
 import {
   adPerformanceReportInputSchema,
   adPerformanceReportSchema,
@@ -15,6 +15,10 @@ import {
   dailyPerformanceReportSchema,
   reportingAdAccountsSchema,
 } from "@chatbotx.io/business/ads-analytics/reporting-schema"
+import {
+  adsTimeReportInputSchema,
+  adsTimeReportSchema,
+} from "@chatbotx.io/business/ads-attribution/time-report-schema"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import {
   possibleErrorsOnAdsConversationsReport,
@@ -97,6 +101,20 @@ export const adsReportingAuthenticatedAPI = {
     .handler(({ input }) =>
       adsAnalyticsService.getAdConversationsReport(input),
     ),
+
+  getTimeReport: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/reports/time",
+      summary: "Get ads time report",
+      tags: ["Ads"],
+    })
+    .input(adsTimeReportInputSchema)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(adsTimeReportSchema)
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ input }) => getAdsTimeReport(input)),
 
   listReportingAdAccounts: authorizedAPI
     .route({

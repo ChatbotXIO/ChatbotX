@@ -520,6 +520,7 @@
     "messagesSent": "Lähetetyt viestit",
     "selectRange": "Valitse aikaväli",
     "dateFilterPreset": "Päivämääräsuodattimen esiasetus",
+    "refresh": "Päivitä",
     "noResults": "Ei tuloksia.",
     "noData": "Ei tietoja",
     "errorLogRetentionNotice": "Vain viimeisten {days} päivän virhelokit säilytetään.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automaatiosäännöt",
       "groupResources": "Resurssit",
       "soon": "Pian",
-      "backToMainMenu": "Päävalikko"
+      "backToMainMenu": "Päävalikko",
+      "time": "Aika"
     },
     "soon": {
       "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Ei vielä tuettu: ChatbotX odottaa TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
       "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden."
+    },
+    "time": {
+      "filters": {
+        "network": "Mainosverkosto",
+        "allNetworks": "Kaikki verkostot",
+        "more": "Suodattimet ({count})",
+        "fromHour": "Alkaen tunnista",
+        "toHour": "Päättyen tuntiin"
+      },
+      "bucket": {
+        "label": "Ryhmittele",
+        "day": "Päivä",
+        "hour": "Tunti",
+        "hourDisabled": "Tuntinäkymä vaatii enintään 31 päivän jakson"
+      },
+      "chart": {
+        "description": "Mainoksista tulleet puhelinnumerot, keskustelut ja uudet tilaukset ajan mukaan",
+        "phones": "Puhelinnumerot mainoksista",
+        "conversations": "Keskustelut mainoksista",
+        "orders": "Uudet tilaukset"
+      },
+      "table": {
+        "caption": "Mainoksista tulleet keskustelut, puhelinnumerot ja tilaukset ajan mukaan",
+        "time": "Aika",
+        "adConversations": "Keskustelut mainoksista",
+        "networkConversations": "{network}-keskustelut",
+        "organic": "Orgaaniset keskustelut",
+        "allConversations": "Kaikki keskustelut",
+        "phones": "Puhelinnumerot mainoksista",
+        "newOrders": "Uudet tilaukset",
+        "closedOrders": "Päätetyt tilaukset",
+        "unknownOrders": "Tuntemattomat tilaukset",
+        "closeRate": "Päättymisprosentti",
+        "revenue": "Liikevaihto",
+        "total": "Yhteensä",
+        "helpLabel": "Tietoa: {column}",
+        "help": {
+          "adConversations": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, hyvitetään kyseisen keskustelun uusimmalle mainosklikille 7 päivän sisällä.",
+          "network": "Sama, vain tämän verkon mainoksille.",
+          "organic": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, eikä kyseisessä keskustelussa ole ollut mainosklikkiä 7 päivän sisällä.",
+          "all": "Mainoksista tulleet ja orgaaniset keskustelut yhteensä.",
+          "phones": "Puhelinnumerot, jotka asiakkaat lähettivät keskustelussa 7 päivän sisällä kyseisen keskustelun mainosklikin jälkeen, laskettuna taulukon alla olevan huomautuksen mukaan.",
+          "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta missä tahansa chatissa, hyvitetty uusimmalle klikkaukselle.",
+          "closed": "Uudet tilaukset, jotka hyväksyttiin 7 päivän sisällä tuosta klikkauksesta, ei peruttu eikä hyvitetty.",
+          "unknown": "Hyväksytyt, lähetetyt tai valmistuneet tilaukset ilman tiedossa olevaa hyväksymisaikaa, kuten Shopify- tai WooCommerce-tilaukset. Ei mukana päättymisprosentissa.",
+          "closeRate": "Suljetut tilaukset jaettuna uusilla tilauksilla miinus tuntemattomat tilaukset.",
+          "revenue": "Suljettujen tilausten summa, yksi rivi valuuttaa kohti, ei koskaan yhteenlaskettuna."
+        },
+        "phonesNote": {
+          "perAdClick": "Asiakas, joka lähettää numeroita useita kertoja saman mainosklikin jälkeen, lasketaan summaan kerran.",
+          "perContact": "Jokainen asiakas lasketaan summaan kerran riippumatta siitä, montako numeroa hän jättää.",
+          "perMessage": "Jokainen puhelinnumeron sisältävä viesti lasketaan."
+        }
+      },
+      "networkOther": "Muu verkosto",
+      "provisional": "Alustava",
+      "provisionalHint": "Nämä luvut voivat vielä muuttua: klikkaus voidaan tunnistaa jopa 72 tuntia myöhässä, ja tilaus voidaan perua tai hyvittää myöhemmin.",
+      "notCounted": "Ei laskettu: laskenta alkaa {since}",
+      "notCountedYet": "Ei vielä laskettu",
+      "unavailableWithNetwork": "Ei saatavilla, kun mainosverkosto on valittu",
+      "notStarted": "Laskenta alkaa, kun ominaisuus on otettu käyttöön. Luvut näkyvät sen jälkeiselle ajalle.",
+      "empty": {
+        "title": "Ei mainostoimintaa tällä jaksolla",
+        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä."
+      },
+      "error": {
+        "title": "Raporttia ei voitu ladata",
+        "body": "Jokin meni pieleen. Yritä uudelleen.",
+        "retry": "Yritä uudelleen"
+      }
     }
   },
   "googleSheets": {

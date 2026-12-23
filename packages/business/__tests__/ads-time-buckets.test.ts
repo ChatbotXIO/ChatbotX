@@ -1,6 +1,9 @@
 import { formatInTimeZone } from "date-fns-tz"
 import { describe, expect, test } from "vitest"
-import { buildTimeBuckets } from "../src/ads-attribution/time-buckets"
+import {
+  buildTimeBuckets,
+  localHoursInstants,
+} from "../src/ads-attribution/time-buckets"
 
 const HOUR_MS = 60 * 60 * 1000
 const instant = (text: string): Date => new Date(text)
@@ -256,5 +259,56 @@ describe("buildTimeBuckets rare clock changes", () => {
     const starts = buckets.map((bucket) => bucket.start.getTime())
     expect(new Set(starts).size).toBe(starts.length)
     expect(starts).toEqual([...starts].sort((a, b) => a - b))
+  })
+})
+
+describe("localHoursInstants", () => {
+  const iso = (range: { from: Date; to: Date }) => ({
+    from: range.from.toISOString(),
+    to: range.to.toISOString(),
+  })
+
+  test("hours 0 and 24 cover the whole local days", () => {
+    expect(
+      iso(
+        localHoursInstants(
+          { from: "2026-12-10", to: "2026-12-11", fromHour: 0, toHour: 24 },
+          "Asia/Ho_Chi_Minh",
+        ),
+      ),
+    ).toEqual({
+      from: "2026-12-09T17:00:00.000Z",
+      to: "2026-12-11T17:00:00.000Z",
+    })
+  })
+
+  test("a skipped hour starts at the next instant that exists", () => {
+    // 2026-03-08 in New York: 02:00 EST jumps to 03:00 EDT (07:00 UTC).
+    expect(
+      iso(
+        localHoursInstants(
+          { from: "2026-03-08", to: "2026-03-08", fromHour: 2, toHour: 4 },
+          "America/New_York",
+        ),
+      ),
+    ).toEqual({
+      from: "2026-03-08T07:00:00.000Z",
+      to: "2026-03-08T08:00:00.000Z",
+    })
+  })
+
+  test("a repeated hour starts at its first occurrence", () => {
+    // 2026-11-01 in New York: 01:00 EDT (05:00 UTC), then 01:00 EST (06:00 UTC).
+    expect(
+      iso(
+        localHoursInstants(
+          { from: "2026-11-01", to: "2026-11-01", fromHour: 1, toHour: 2 },
+          "America/New_York",
+        ),
+      ),
+    ).toEqual({
+      from: "2026-11-01T05:00:00.000Z",
+      to: "2026-11-01T07:00:00.000Z",
+    })
   })
 })

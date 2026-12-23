@@ -24,11 +24,36 @@ const mocks = vi.hoisted(() => ({
     fieldMapping: [],
   })),
   googleSection: vi.fn(() => <span data-google-section />),
+  listAnalyticsFilterOptions: vi.fn(async () => [
+    { id: "11", name: "Page A", channel: "messenger" },
+    { id: "12", name: "Shop line", channel: "line" },
+  ]),
   loadAdsInboxOptions: vi.fn(async () => [
     { id: "11", name: "Page A", channel: "messenger", integrationId: "901" },
   ]),
 }))
 
+vi.mock("@chatbotx.io/business", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
+  inboxService: {
+    listAnalyticsFilterOptions: mocks.listAnalyticsFilterOptions,
+  },
+}))
+vi.mock("@/features/ads/components/ads-time-view", () => ({
+  AdsTimeView: ({
+    inboxOptions,
+    workspaceTimezone,
+  }: {
+    inboxOptions: { id: string }[]
+    workspaceTimezone: string
+  }) => (
+    <span
+      data-inboxes={inboxOptions.map((option) => option.id).join(",")}
+      data-time-view
+      data-timezone={workspaceTimezone}
+    />
+  ),
+}))
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
@@ -105,6 +130,9 @@ vi.mock(
 const { default: OverviewPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/overview/page"
 )
+const { default: TimePage } = await import(
+  "../src/app/space/[workspaceId]/ads/(section)/time/page"
+)
 const { default: ConnectionsPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/connections/page"
 )
@@ -169,6 +197,28 @@ describe("Overview page", () => {
 
     asMember({ superAdmin: true }, "+07:00")
     expect(await open()).toContain('data-timezone="UTC"')
+  })
+})
+
+describe("Time page", () => {
+  const open = async () =>
+    html((await TimePage({ params: Promise.resolve(params) })) as ReactElement)
+
+  test("the view gets every inbox of the workspace, on any channel, and its timezone", async () => {
+    asMember({ analytics: true }, "Asia/Tokyo")
+
+    const markup = await open()
+
+    expect(markup).toContain('data-inboxes="11,12"')
+    expect(markup).toContain('data-timezone="Asia/Tokyo"')
+    expect(mocks.listAnalyticsFilterOptions).toHaveBeenCalledWith("1")
+  })
+
+  test("a member without ads or analytics gets a 404 and no inbox query runs", async () => {
+    asMember({ contacts: true })
+
+    await expect(open()).rejects.toThrow("notFound")
+    expect(mocks.listAnalyticsFilterOptions).not.toHaveBeenCalled()
   })
 })
 

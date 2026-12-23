@@ -64,7 +64,7 @@ describe("/ads", () => {
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
 
-    await expect(open()).rejects.toThrow("redirect:/space/1/ads/conversions")
+    await expect(open()).rejects.toThrow("redirect:/space/1/ads/time")
   })
 
   test("is a 404 when the tenant hides ads", async () => {

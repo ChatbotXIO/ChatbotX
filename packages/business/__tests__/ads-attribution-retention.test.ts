@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   listWorkspaceIdsAfter: vi.fn(),
@@ -24,9 +24,16 @@ const budget = (overrides: Record<string, unknown> = {}) => ({
 })
 
 beforeEach(() => {
+  // The run budget is measured against the clock: pin it to NOW.
+  vi.useFakeTimers({ toFake: ["Date"] })
+  vi.setSystemTime(NOW)
   vi.resetAllMocks()
   mocks.listWorkspaceIdsAfter.mockResolvedValue([])
   mocks.deleteOccurredBefore.mockResolvedValue(0)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe("factRetentionCutoff", () => {

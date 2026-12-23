@@ -17,7 +17,13 @@ const paths = (
     group.items.map((item) => item.url.replace("/space/w1/ads/", "")),
   )
 
-const BUILT = ["overview", "ad-performance", "click-to-message", "leads"]
+const BUILT = [
+  "overview",
+  "ad-performance",
+  "time",
+  "click-to-message",
+  "leads",
+]
 const SOON = ["campaigns", "creatives", "audiences", "automation-rules"]
 
 describe("buildAdsMenu", () => {
@@ -36,7 +42,14 @@ describe("buildAdsMenu", () => {
         group.items.map((item) => item.url.replace("/space/w1/ads/", "")),
       ),
     ).toEqual([
-      ["overview", "ad-performance", "campaigns", "click-to-message", "leads"],
+      [
+        "overview",
+        "ad-performance",
+        "time",
+        "campaigns",
+        "click-to-message",
+        "leads",
+      ],
       ["creatives", "audiences"],
       ["conversions", "automation-rules"],
       ["connections"],
@@ -62,6 +75,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ ads: true }))).toEqual([
       "overview",
       "ad-performance",
+      "time",
       "campaigns",
       "click-to-message",
       "leads",
@@ -77,6 +91,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ analytics: true }))).toEqual([
       "overview",
       "ad-performance",
+      "time",
       "campaigns",
       "leads",
       "creatives",
@@ -98,7 +113,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ flows: true, conversions: true }))).toEqual(["leads"])
   })
 
-  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Conversions and Connections", () => {
+  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Time, Conversions and Connections", () => {
     const menu = buildAdsMenu(
       "w1",
       only({ superAdmin: true }),
@@ -106,10 +121,12 @@ describe("buildAdsMenu", () => {
     )
 
     expect(menu.groups.map((group) => group.labelKey)).toEqual([
+      undefined,
       "ads.nav.groupTracking",
       "ads.nav.groupSettings",
     ])
     expect(paths(only({ superAdmin: true }), ["ads.meta"])).toEqual([
+      "time",
       "conversions",
       "connections",
     ])
