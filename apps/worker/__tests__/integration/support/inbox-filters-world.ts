@@ -629,29 +629,23 @@ export const tagIdsByName = async (
   )
 }
 
-/**
- * Runs a REAL published flow that holds one step through the flow engine
- * (`runFlowNode`), for the customer's conversation. Queue adds are captured, so
- * nothing reaches Redis; steps that only change state (such as `disableBot`)
- * need no other job.
- */
-export const runFlowWithStep = async (
-  world: InboxFiltersWorld,
-  customer: Customer,
-  step: DisableBotStepSchema,
-): Promise<void> => {
-  const { conversation, contactInbox } = await rowsOf(world, customer)
+/** A flow whose start node holds one step. */
+export const seedFlowWithStep = async (
+  workspaceId: string,
+  step: Record<string, unknown>,
+  options: { published: boolean } = { published: true },
+): Promise<{ flowId: string; nodeId: string }> => {
   const flowId = createId()
   const versionId = createId()
   const nodeId = createId()
   await db
     .insert(flowModel)
-    .values({ id: flowId, name: "E2E flow", workspaceId: world.workspaceId })
+    .values({ id: flowId, name: "E2E flow", workspaceId })
   const version: typeof flowVersionModel.$inferInsert = {
     edges: [],
     flowId,
     id: versionId,
-    isDraft: false,
+    isDraft: !options.published,
     isLatest: true,
     nodes: [
       {
@@ -670,13 +664,31 @@ export const runFlowWithStep = async (
       },
     ],
     startNodeId: nodeId,
-    workspaceId: world.workspaceId,
+    workspaceId,
   }
   await db.insert(flowVersionModel).values(version)
-  await db
-    .update(flowModel)
-    .set({ currentVersionId: versionId })
-    .where(eq(flowModel.id, flowId))
+  if (options.published) {
+    await db
+      .update(flowModel)
+      .set({ currentVersionId: versionId })
+      .where(eq(flowModel.id, flowId))
+  }
+  return { flowId, nodeId }
+}
+
+/**
+ * Runs a REAL published flow that holds one step through the flow engine
+ * (`runFlowNode`), for the customer's conversation. Queue adds are captured, so
+ * nothing reaches Redis; steps that only change state (such as `disableBot`)
+ * need no other job.
+ */
+export const runFlowWithStep = async (
+  world: InboxFiltersWorld,
+  customer: Customer,
+  step: DisableBotStepSchema,
+): Promise<void> => {
+  const { conversation, contactInbox } = await rowsOf(world, customer)
+  const { flowId, nodeId } = await seedFlowWithStep(world.workspaceId, step)
   const spies = [
     vi.spyOn(chatQueue, "add").mockResolvedValue("" as never),
     vi.spyOn(integrationQueue, "add").mockResolvedValue("" as never),

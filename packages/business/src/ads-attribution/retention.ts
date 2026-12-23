@@ -33,7 +33,9 @@ export const deleteExpiredFacts = async (
   now: Date = new Date(),
 ): Promise<RetentionResult> => {
   const before = factRetentionCutoff(now)
-  const deadline = now.getTime() + budget.maxMilliseconds
+  // The time budget is the run's own: counted from the real clock, never from
+  // `now`, which only says how old is old (a `now` in the past is no budget spent).
+  const deadline = Date.now() + budget.maxMilliseconds
   let after = budget.after
   let deleted = 0
   let batches = 0

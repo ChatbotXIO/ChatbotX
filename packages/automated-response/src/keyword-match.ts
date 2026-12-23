@@ -53,7 +53,7 @@ type KeywordMatchRule = Pick<
 const MAX_SIMILARITY_TEXT_LENGTH = 500
 // Up to one edit per five characters (80% similar) still counts as similar.
 const SIMILARITY_EDITS_DIVISOR = 5
-const WORD_SEPARATOR_RE = /[^\p{L}\p{N}]+/u
+const WORD_RE = /[\p{L}\p{N}]+/gu
 // Variation selector and skin-tone modifiers: 👍🏽 and 👍️ are still 👍.
 const THUMBS_UP_NOISE_RE = /\s|\u{FE0F}|[\u{1F3FB}-\u{1F3FF}]/gu
 const THUMBS_UP_ONLY_RE = /^(?:\u{1F44D})+$/u
@@ -61,28 +61,19 @@ const THUMBS_UP_ONLY_RE = /^(?:\u{1F44D})+$/u
 const normalizeMessageText = (value: string): string =>
   normalizeForMatch(value).replace(/\s+/g, " ").trim()
 
-const splitWords = (value: string): string[] =>
-  value.split(WORD_SEPARATOR_RE).filter((word) => word.length > 0)
-
-const containsWholeWord = (text: string, keyword: string): boolean => {
-  const keywordWords = splitWords(keyword)
+const findWholeWords = (text: string, keyword: string): number => {
+  const keywordWords = keyword.match(WORD_RE)
   // An emoji/punctuation-only keyword has no words to align on.
-  if (keywordWords.length === 0) {
-    return text.includes(keyword)
+  if (!keywordWords) {
+    return text.indexOf(keyword)
   }
-  const textWords = splitWords(text)
-  for (
-    let start = 0;
-    start <= textWords.length - keywordWords.length;
-    start++
-  ) {
-    if (
-      keywordWords.every((word, offset) => textWords[start + offset] === word)
-    ) {
-      return true
-    }
-  }
-  return false
+  const textWords = [...text.matchAll(WORD_RE)]
+  const firstWord = textWords.find((_, start) =>
+    keywordWords.every(
+      (word, offset) => textWords[start + offset]?.[0] === word,
+    ),
+  )
+  return firstWord?.index ?? -1
 }
 
 const isSimilarTo = (text: string, keyword: string): boolean => {
@@ -151,26 +142,30 @@ const hasAttachment = (
 ): boolean =>
   input.attachmentFileTypes.some((fileType) => fileTypes.includes(fileType))
 
-const matchesKeywordValue = (
+/** Where the keyword matches in the message, or -1. Both are normalized. */
+const findKeyword = (
   operator: KeywordCondition["operator"],
   text: string,
   keyword: string,
-): boolean => {
+): number => {
   switch (operator) {
     case "is":
-      return text === keyword
+      return text === keyword ? 0 : -1
     case "similarTo":
-      return isSimilarTo(text, keyword)
+      return isSimilarTo(text, keyword) ? 0 : -1
     case "containsWholeWord":
-      return containsWholeWord(text, keyword)
+      return findWholeWords(text, keyword)
     case "beginsWith":
-      return text.startsWith(keyword)
+      return text.startsWith(keyword) ? 0 : -1
     case "endsWith":
-      return text.endsWith(keyword)
+      return text.endsWith(keyword) ? text.length - keyword.length : -1
     default:
-      return text.includes(keyword)
+      return text.indexOf(keyword)
   }
 }
+
+const normalizeKeywords = (values: readonly string[]): string[] =>
+  values.map(normalizeMessageText).filter((keyword) => keyword.length > 0)
 
 export const keywordConditionMatches = (
   condition: KeywordCondition,
@@ -203,17 +198,15 @@ export const keywordConditionMatches = (
   }
 
   const text = normalizeMessageText(rawText)
-  const keywords = condition.values
-    .map(normalizeMessageText)
-    .filter((keyword) => keyword.length > 0)
+  const keywords = normalizeKeywords(condition.values)
   if (condition.operator === "notContains") {
     return !keywords.some((keyword) => text.includes(keyword))
   }
   if (text.length === 0) {
     return false
   }
-  return keywords.some((keyword) =>
-    matchesKeywordValue(condition.operator, text, keyword),
+  return keywords.some(
+    (keyword) => findKeyword(condition.operator, text, keyword) >= 0,
   )
 }
 
@@ -274,3 +267,56 @@ export const matchesAnyKeywordRule = (
   input: KeywordMatchInput,
   rules: KeywordMatchRule[],
 ): boolean => rules.some((rule) => ruleMatchesMessage(rule, input))
+
+type KeywordPosition = { start: number; length: number }
+
+const compareKeywordPositions = (
+  a: KeywordPosition,
+  b: KeywordPosition,
+): number => a.start - b.start || b.length - a.length
+
+/** Undefined for a rule that matched on something else (phone, image, regex…). */
+const findFirstKeyword = (
+  rule: KeywordMatchRule,
+  input: KeywordMatchInput,
+): KeywordPosition | undefined => {
+  const text = normalizeMessageText(input.text ?? "")
+  return (rule.conditions ?? [])
+    .filter(
+      ({ operator }) =>
+        operator !== "notContains" && operator !== "matchesRegex",
+    )
+    .flatMap(({ operator, values }) =>
+      normalizeKeywords(values).map((keyword) => ({
+        start: findKeyword(operator, text, keyword),
+        length: keyword.length,
+      })),
+    )
+    .filter(({ start }) => start >= 0)
+    .toSorted(compareKeywordPositions)
+    .at(0)
+}
+
+/**
+ * The rules matching the message, in the order they should answer: the keyword
+ * the contact said first wins, and of two starting at the same place the
+ * longer one does ("học phí" over "học"); the given order (oldest first)
+ * breaks ties. A rule that matched without a keyword keeps its place.
+ */
+export const rankMatchingRules = <T extends KeywordMatchRule>(
+  rules: readonly T[],
+  input: KeywordMatchInput,
+): T[] => {
+  const ranked = rules.filter((rule) => ruleMatchesMessage(rule, input))
+  const keywordRules = ranked.flatMap((rule, place) => {
+    const position = findFirstKeyword(rule, input)
+    return position ? [{ rule, place, position }] : []
+  })
+  const byPosition = keywordRules.toSorted((a, b) =>
+    compareKeywordPositions(a.position, b.position),
+  )
+  for (const [index, { place }] of keywordRules.entries()) {
+    ranked[place] = byPosition[index].rule
+  }
+  return ranked
+}
