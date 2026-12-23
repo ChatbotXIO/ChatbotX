@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Akun ini sudah terhubung ke workspace.",
     "errorUnavailable": "Tautan ini tidak dapat digunakan lagi. Silakan minta tautan baru kepada pengirimnya.",
     "errorProviderRejected": "Penyedia tidak menerima akun ini. Silakan coba akun lain atau minta tautan baru.",
-    "errorInternal": "Terjadi kesalahan di sisi kami. Silakan coba lagi sebentar lagi."
+    "errorInternal": "Terjadi kesalahan di sisi kami. Silakan coba lagi sebentar lagi.",
+    "autoConnectDescription": "Menghubungkan akun Anda. Halaman ini akan diperbarui otomatis.",
+    "noSelectableTarget": "Tidak ada akun yang dapat dihubungkan dengan tautan ini.",
+    "targetConnectedHere": "Sudah terhubung ke workspace ini",
+    "targetConnectedElsewhere": "Sudah tertaut ke workspace lain",
+    "targetUnavailable": "Akun ini tidak dapat dihubungkan"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

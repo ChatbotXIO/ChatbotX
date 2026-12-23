@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Dit account is al verbonden met de werkruimte.",
     "errorUnavailable": "Deze link kan niet meer worden gebruikt. Vraag de persoon die hem stuurde om een nieuwe.",
     "errorProviderRejected": "De provider heeft dit account niet geaccepteerd. Probeer een ander account of vraag om een nieuwe link.",
-    "errorInternal": "Er is iets misgegaan aan onze kant. Probeer het zo meteen opnieuw."
+    "errorInternal": "Er is iets misgegaan aan onze kant. Probeer het zo meteen opnieuw.",
+    "autoConnectDescription": "Je account wordt gekoppeld. Deze pagina wordt automatisch bijgewerkt.",
+    "noSelectableTarget": "Geen van deze accounts kan met deze link worden gekoppeld.",
+    "targetConnectedHere": "Al gekoppeld aan deze workspace",
+    "targetConnectedElsewhere": "Al gekoppeld aan een andere workspace",
+    "targetUnavailable": "Dit account kan niet worden gekoppeld"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

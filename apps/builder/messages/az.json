@@ -9955,7 +9955,12 @@
     "errorDuplicated": "Bu hesab artıq iş sahəsinə qoşulub.",
     "errorUnavailable": "Bu keçiddən artıq istifadə etmək olmaz. Zəhmət olmasa, onu göndərən şəxsdən yenisini istəyin.",
     "errorProviderRejected": "Provayder bu hesabı qəbul etmədi. Zəhmət olmasa, başqa hesab sınayın və ya yeni keçid istəyin.",
-    "errorInternal": "Bizim tərəfdə nəsə səhv oldu. Zəhmət olmasa, bir azdan yenidən cəhd edin."
+    "errorInternal": "Bizim tərəfdə nəsə səhv oldu. Zəhmət olmasa, bir azdan yenidən cəhd edin.",
+    "autoConnectDescription": "Hesabınız qoşulur. Bu səhifə avtomatik yenilənəcək.",
+    "noSelectableTarget": "Bu keçidlə bu hesabların heç biri qoşula bilməz.",
+    "targetConnectedHere": "Artıq bu iş sahəsinə qoşulub",
+    "targetConnectedElsewhere": "Artıq başqa iş sahəsinə bağlıdır",
+    "targetUnavailable": "Bu hesab qoşula bilməz"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

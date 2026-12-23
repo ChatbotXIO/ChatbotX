@@ -9259,7 +9259,12 @@
     "errorDuplicated": "Tài khoản này đã được kết nối với không gian làm việc.",
     "errorUnavailable": "Liên kết này không còn dùng được nữa. Vui lòng yêu cầu người đã gửi cho bạn một liên kết mới.",
     "errorProviderRejected": "Nhà cung cấp không chấp nhận tài khoản này. Vui lòng thử tài khoản khác hoặc yêu cầu liên kết mới.",
-    "errorInternal": "Đã xảy ra lỗi từ phía chúng tôi. Vui lòng thử lại sau giây lát."
+    "errorInternal": "Đã xảy ra lỗi từ phía chúng tôi. Vui lòng thử lại sau giây lát.",
+    "autoConnectDescription": "Đang kết nối tài khoản của bạn. Trang sẽ tự cập nhật.",
+    "noSelectableTarget": "Không có tài khoản nào kết nối được bằng link này.",
+    "targetConnectedHere": "Đã kết nối với workspace này",
+    "targetConnectedElsewhere": "Đang được liên kết với một workspace khác",
+    "targetUnavailable": "Tài khoản này không thể kết nối"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

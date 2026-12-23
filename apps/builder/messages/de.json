@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Dieses Konto ist bereits mit dem Arbeitsbereich verbunden.",
     "errorUnavailable": "Dieser Link kann nicht mehr verwendet werden. Bitte bitten Sie die Person, die ihn gesendet hat, um einen neuen.",
     "errorProviderRejected": "Der Anbieter hat dieses Konto nicht akzeptiert. Bitte versuchen Sie ein anderes Konto oder fordern Sie einen neuen Link an.",
-    "errorInternal": "Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es gleich erneut."
+    "errorInternal": "Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es gleich erneut.",
+    "autoConnectDescription": "Dein Konto wird verbunden. Diese Seite aktualisiert sich automatisch.",
+    "noSelectableTarget": "Keines dieser Konten kann mit diesem Link verbunden werden.",
+    "targetConnectedHere": "Bereits mit diesem Workspace verbunden",
+    "targetConnectedElsewhere": "Bereits mit einem anderen Workspace verknüpft",
+    "targetUnavailable": "Dieses Konto kann nicht verbunden werden"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

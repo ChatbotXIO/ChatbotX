@@ -9656,7 +9656,12 @@
     "errorDuplicated": "Det här kontot är redan anslutet till arbetsytan.",
     "errorUnavailable": "Den här länken kan inte längre användas. Be personen som skickade den om en ny.",
     "errorProviderRejected": "Leverantören godkände inte det här kontot. Prova ett annat konto eller be om en ny länk.",
-    "errorInternal": "Något gick fel hos oss. Försök igen om en stund."
+    "errorInternal": "Något gick fel hos oss. Försök igen om en stund.",
+    "autoConnectDescription": "Ditt konto ansluts. Sidan uppdateras automatiskt.",
+    "noSelectableTarget": "Inget av dessa konton kan anslutas med den här länken.",
+    "targetConnectedHere": "Redan anslutet till den här arbetsytan",
+    "targetConnectedElsewhere": "Redan kopplat till en annan arbetsyta",
+    "targetUnavailable": "Det här kontot kan inte anslutas"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

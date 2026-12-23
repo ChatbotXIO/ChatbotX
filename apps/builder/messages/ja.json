@@ -9005,7 +9005,12 @@
     "errorDuplicated": "このアカウントは、すでにワークスペースに接続されています。",
     "errorUnavailable": "このリンクは使用できなくなりました。送信者に新しいリンクを依頼してください。",
     "errorProviderRejected": "プロバイダーがこのアカウントを受け付けませんでした。別のアカウントを試すか、新しいリンクを依頼してください。",
-    "errorInternal": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。"
+    "errorInternal": "当社側で問題が発生しました。しばらくしてからもう一度お試しください。",
+    "autoConnectDescription": "アカウントを接続しています。このページは自動的に更新されます。",
+    "noSelectableTarget": "このリンクで接続できるアカウントはありません。",
+    "targetConnectedHere": "このワークスペースに接続済み",
+    "targetConnectedElsewhere": "別のワークスペースに接続済み",
+    "targetUnavailable": "このアカウントは接続できません"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

@@ -9051,7 +9051,12 @@
     "errorDuplicated": "此帳號已連接到該工作區。",
     "errorUnavailable": "此連結已無法使用。請向傳送連結的人索取新連結。",
     "errorProviderRejected": "供應商未接受此帳號。請嘗試其他帳號，或索取新連結。",
-    "errorInternal": "我們這邊發生問題。請稍後再試一次。"
+    "errorInternal": "我們這邊發生問題。請稍後再試一次。",
+    "autoConnectDescription": "正在連接您的帳號，此頁面將自動更新。",
+    "noSelectableTarget": "這些帳號都無法透過此連結連接。",
+    "targetConnectedHere": "已連接到此工作區",
+    "targetConnectedElsewhere": "已關聯到另一個工作區",
+    "targetUnavailable": "此帳號無法連接"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

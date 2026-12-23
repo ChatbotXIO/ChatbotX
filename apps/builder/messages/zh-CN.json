@@ -9656,7 +9656,12 @@
     "errorDuplicated": "此账号已连接到该工作区。",
     "errorUnavailable": "此链接已无法使用。请向发送者索取新链接。",
     "errorProviderRejected": "提供商未接受此账号。请尝试其他账号或索取新链接。",
-    "errorInternal": "我们这边出了点问题。请稍后重试。"
+    "errorInternal": "我们这边出了点问题。请稍后重试。",
+    "autoConnectDescription": "正在连接您的账号，此页面将自动更新。",
+    "noSelectableTarget": "这些账号都无法通过此链接连接。",
+    "targetConnectedHere": "已连接到此工作区",
+    "targetConnectedElsewhere": "已关联到另一个工作区",
+    "targetUnavailable": "此账号无法连接"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

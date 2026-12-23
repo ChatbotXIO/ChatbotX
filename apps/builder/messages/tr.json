@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Bu hesap zaten çalışma alanına bağlı.",
     "errorUnavailable": "Bu bağlantı artık kullanılamaz. Lütfen bağlantıyı gönderen kişiden yenisini isteyin.",
     "errorProviderRejected": "Sağlayıcı bu hesabı kabul etmedi. Lütfen başka bir hesap deneyin veya yeni bir bağlantı isteyin.",
-    "errorInternal": "Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin."
+    "errorInternal": "Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.",
+    "autoConnectDescription": "Hesabınız bağlanıyor. Bu sayfa otomatik olarak güncellenecek.",
+    "noSelectableTarget": "Bu bağlantıyla bu hesapların hiçbiri bağlanamaz.",
+    "targetConnectedHere": "Bu çalışma alanına zaten bağlı",
+    "targetConnectedElsewhere": "Zaten başka bir çalışma alanına bağlı",
+    "targetUnavailable": "Bu hesap bağlanamaz"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
