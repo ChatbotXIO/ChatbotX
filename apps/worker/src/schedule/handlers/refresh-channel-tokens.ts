@@ -33,6 +33,8 @@ const refreshTokenAdapter: Record<
   telegram: undefined,
   // A Zalo Web session has no token to refresh; a dead one needs a QR scan.
   zaloPersonal: undefined,
+  // Same for a TikTok Web session.
+  tiktokPersonal: undefined,
   api: undefined,
   voice: undefined,
   sms: undefined,

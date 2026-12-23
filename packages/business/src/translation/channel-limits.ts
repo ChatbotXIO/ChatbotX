@@ -23,6 +23,8 @@ export const TRANSLATION_CHANNEL_MAX_LENGTH: Record<ChannelType, number> = {
   instagram: 1000,
   threads: 1000,
   tiktok: 1000,
+  // Longer replies are split into several messages by the channel.
+  tiktokPersonal: 1000,
   line: 5000,
   api: 4000,
   voice: 50_000, // same as smtp: no per-message transport limit

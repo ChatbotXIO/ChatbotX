@@ -1443,6 +1443,9 @@
     "zaloPersonal": {
       "label": "Zalo Pribadi"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Token Bot",
@@ -6647,6 +6650,51 @@
       "sync": "Sinkronkan"
     },
     "signedOutScanQr": "Zalo mengeluarkan akun ini. Pindai kode QR untuk masuk lagi."
+  },
+  "tiktokPersonal": {
+    "connected": "Akun TikTok terhubung",
+    "renewed": "Login TikTok diperbarui",
+    "reconnected": "Akun TikTok terhubung kembali",
+    "reconnect": "Hubungkan ulang",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Terhubung",
+      "needsReauth": "Perlu dihubungkan ulang",
+      "paused": "Dijeda",
+      "disconnected": "Terputus"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok tidak lagi menerima login ini (sudah keluar atau kedaluwarsa). Tekan Hubungkan ulang lalu pindai kode QR dengan aplikasi TikTok."
+    },
+    "errors": {
+      "generic": "Terjadi kesalahan. Silakan coba lagi."
+    },
+    "qr": {
+      "title": "Hubungkan akun TikTok pribadi",
+      "description": "Pindai kode QR dengan aplikasi TikTok di ponsel Anda.",
+      "imageAlt": "Kode QR login TikTok",
+      "expiresIn": "Kode kedaluwarsa dalam {seconds} dtk",
+      "step1": "Buka aplikasi TikTok di ponsel Anda",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "Pindai kode ini dan konfirmasi login",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "Ini adalah koneksi tidak resmi. Mengirim banyak pesan atau mengirim pesan ke orang asing dapat membuat TikTok membatasi akun.",
+      "newCode": "Buat kode QR baru",
+      "expired": "Kode QR kedaluwarsa. Buat yang baru.",
+      "cancelled": "Login dibatalkan.",
+      "preparing": "Menyiapkan kode QR…",
+      "scanned": "Sudah dipindai. Konfirmasi login di ponsel Anda.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "Akun TikTok ini sudah terhubung ke workspace lain.",
+        "channelLimitReached": "Paket Anda tidak memiliki ruang untuk saluran lain.",
+        "qrNotReady": "Kode QR tidak dapat disiapkan. Coba lagi dalam beberapa menit.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "Akun TikTok tidak dapat dihubungkan. Silakan coba lagi."
+      }
+    }
   },
   "telegram": {
     "description": "Integrasi ini memungkinkan Anda membuat bot Telegram.",

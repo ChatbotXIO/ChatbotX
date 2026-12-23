@@ -4,6 +4,7 @@ import {
   type ContactProfileFetcher,
   type IntegrationContext,
   instagramIntegrationService,
+  integrationTiktokPersonalService,
   integrationZaloPersonalService,
   lineIntegrationService,
   messengerIntegrationService,
@@ -16,6 +17,7 @@ import type { InstagramAuthValue as InstagramFacebookAuthValue } from "@chatbotx
 import type { LineAuthValue } from "@chatbotx.io/integration-line"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger/schema"
 import type { TelegramAuthValue } from "@chatbotx.io/integration-telegram"
+import type { TiktokPersonalAuthValue } from "@chatbotx.io/integration-tiktok-personal/schema"
 import type { ZaloAuthValue } from "@chatbotx.io/integration-zalo/schema"
 import type { ZaloPersonalAuthValue } from "@chatbotx.io/integration-zalo-personal/schema"
 import type { AuthValue } from "@chatbotx.io/sdk"
@@ -215,6 +217,25 @@ export const profileFetcherFactories: Record<
         row: { ...row, auth: row.auth as ZaloPersonalAuthValue },
         runChannelHandler: (group, name, props) =>
           integrations.zaloPersonal.runChannelHandler(group, name, props),
+      })
+    },
+  tiktokPersonal:
+    ({ workspaceId, inboxId, sourceId, includeProfileSnapshot }) =>
+    async (options) => {
+      const row =
+        await integrationTiktokPersonalService.findByInboxIdForWorkspace({
+          inboxId,
+          workspaceId,
+        })
+      return fetchChannelProfile<TiktokPersonalAuthValue>({
+        ...options,
+        includeProfileSnapshot,
+        workspaceId,
+        sourceId,
+        integrationType: "tiktokPersonal",
+        row: { ...row, auth: row.auth as TiktokPersonalAuthValue },
+        runChannelHandler: (group, name, props) =>
+          integrations.tiktokPersonal.runChannelHandler(group, name, props),
       })
     },
 }

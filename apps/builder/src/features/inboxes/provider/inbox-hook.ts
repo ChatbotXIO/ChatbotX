@@ -48,6 +48,10 @@ export const allInboxConfigs = {
     label: "TikTok",
     value: "tiktok",
   },
+  tiktokPersonal: {
+    label: "TikTok Personal",
+    value: "tiktokPersonal",
+  },
   line: {
     label: "LINE",
     value: "line",

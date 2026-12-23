@@ -44,6 +44,8 @@ import { processReconnectPublishFanOut } from "../publish-destination/reconnect-
 import { refreshPublishDestinationAvatar } from "../publish-destination/refresh-avatar"
 import { logDeliveryJobFailed } from "../temporary-file/errors"
 import { processTemporaryFileDeliveryJob } from "../temporary-file/process-job"
+import { runTiktokPersonalQrLoginJob } from "../tiktok-personal/qr-login"
+import { startTiktokPersonal } from "../tiktok-personal/start"
 import { runZaloPersonalQrLoginJob } from "../zalo-personal/qr-login"
 import { startZaloPersonal } from "../zalo-personal/start"
 import "../post-publish/register-feed-fetcher"
@@ -156,6 +158,10 @@ async function processLowJob(
           }
           case LowJobAction.zaloPersonalQrLogin: {
             await runZaloPersonalQrLoginJob(job, token, jobData.data)
+            return
+          }
+          case LowJobAction.tiktokPersonalQrLogin: {
+            await runTiktokPersonalQrLoginJob(job, token, jobData.data)
             return
           }
           case LowJobAction.liveVideoStatusChange: {
@@ -321,6 +327,10 @@ function startLowWorker() {
   // `low` jobs (above). Light I/O that needs an event loop no heavy job blocks,
   // which this process gives; sized by ZALO_PERSONAL_* (docs/zalo-personal.md).
   startZaloPersonal()
+
+  // TikTok personal: the live TikTok sockets. QR logins (headless Chrome) are
+  // `low` jobs (above); sized by TIKTOK_PERSONAL_* (docs/tiktok-personal.md).
+  startTiktokPersonal()
 
   // Knowledge files uploaded to Meta's agent: each streams up to 100 MB for up
   // to 10 minutes, so it has its own queue (it never takes a slot of the

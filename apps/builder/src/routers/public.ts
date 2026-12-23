@@ -78,6 +78,7 @@ import { messengerTemplatesPublicRouter } from "@/features/integration-messenger
 import { smsPublicRouter } from "@/features/integration-sms/api/public"
 import { smtpIntegrationsPublicRouter } from "@/features/integration-smtp/api/public"
 import { tiktokChannelsPublicRouter } from "@/features/integration-tiktok/api/public"
+import { tiktokPersonalPublicRouter } from "@/features/integration-tiktok-personal/api/public"
 import { voicePublicRouter } from "@/features/integration-voice/api/public"
 import { webchatsPublicRouter } from "@/features/integration-webchat/api/public"
 import { whatsappCallingPublicRouter } from "@/features/integration-whatsapp/calling/api/public"
@@ -311,6 +312,7 @@ export const publicRouter = {
   workspaceSettings: workspaceSettingsPublicRouter,
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,
+  tiktokPersonal: tiktokPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
   smsChannels: smsPublicRouter,
   voiceChannels: voicePublicRouter,

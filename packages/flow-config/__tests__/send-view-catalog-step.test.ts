@@ -224,6 +224,7 @@ describe("channel policy", () => {
       whatsapp: stepSupport.full,
       zalo: stepSupport.unsupported,
       zaloPersonal: stepSupport.unsupported,
+      tiktokPersonal: stepSupport.unsupported,
       line: stepSupport.unsupported,
     })
   })

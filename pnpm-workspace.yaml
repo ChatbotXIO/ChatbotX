@@ -59,6 +59,9 @@ catalog:
   react-dom: 19.2.5
   react-hook-form: "^7.74.0"
   remeda: "^2.37.0"
+  # Unofficial TikTok Web chat client (personal accounts). Pinned: TikTok can
+  # change its private protocol at any time, so upgrades are reviewed by hand.
+  tca-js: 0.5.0
   tldts: "^7.4.2"
   tsdown: 0.22.3
   tsx: "^4.23.0"

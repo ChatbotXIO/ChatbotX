@@ -112,6 +112,7 @@ const DERIVED_SOURCE_ID: Record<
   zaloPersonal: fromChannelUserId("zaloPersonal"),
   line: fromChannelUserId("line"),
   tiktok: fromChannelUserId("tiktok"),
+  tiktokPersonal: fromChannelUserId("tiktokPersonal"),
   threads: fromChannelUserId("threads"),
   api: fromChannelUserId("api"),
   voice: ({ phoneE164 }) =>

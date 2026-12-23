@@ -91,6 +91,8 @@ describe("CONNECTION_REGISTRY", () => {
     //     number, so numbers connect through `smsChannels.connectTwilio`.
     //   - `zaloPersonal`: connected only by a QR scan the worker drives
     //     (`zaloPersonal.startQrLogin`); there is no credential to submit.
+    //   - `tiktokPersonal`: same, a QR scan the worker drives
+    //     (`tiktokPersonal.startQrLogin`).
     // A new credential-strategy provider added here without `fromCredentials`
     // silently becomes unreachable via `POST /v1/connections` — this pins
     // the exception list so that is a conscious choice, not a silent gap.
@@ -103,6 +105,7 @@ describe("CONNECTION_REGISTRY", () => {
       "webchat",
       "whatsapp",
       "zaloPersonal",
+      "tiktokPersonal",
     ]
     const credentialStrategies: Record<string, true> = {
       token: true,

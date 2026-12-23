@@ -141,6 +141,12 @@ const CHANNEL_RULES: Record<ChannelType, ChannelAttachmentRule> = {
     kinds: { image: upTo(3, { imageTypes: [JPEG, PNG] }) },
     split: { images: "separate", maxParts: 10 },
   },
+  // TikTok Web DMs carry photos only, one per message; the integration
+  // downloads each itself, 25 MB at most.
+  tiktokPersonal: {
+    kinds: { image: upTo(25, { imageTypes: [JPEG, PNG] }) },
+    split: { images: "separate" },
+  },
   // One image per message: 1 MB JPEG or PNG, or a GIF up to 5 MB (its own
   // upload). Documents are PDF, DOC, DOCX or CSV up to 5 MB.
   // https://developers.zalo.me/docs/official-account/tin-nhan/quan-ly-tin-nhan/upload-file

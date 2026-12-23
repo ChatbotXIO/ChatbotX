@@ -34,6 +34,8 @@ export const INBOX_IMAGE_SUPPORT: Record<
   messenger: { message: 10, comment: 1, privateReply: 10 },
   instagram: { message: 10, comment: 0, privateReply: 10 },
   tiktok: { message: 10, comment: 0, privateReply: 0 },
+  // Sent one photo per message.
+  tiktokPersonal: { message: 10, comment: 0, privateReply: 0 },
   whatsapp: { message: 10, comment: 0, privateReply: 0 },
   telegram: { message: 10, comment: 0, privateReply: 0 },
   line: { message: 10, comment: 0, privateReply: 0 },

@@ -1731,6 +1731,9 @@
     "zaloPersonal": {
       "label": "Zalo Personal"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -7385,6 +7388,51 @@
       "sync": "Sync"
     },
     "signedOutScanQr": "Zalo signed this account out. Scan the QR code to sign in again."
+  },
+  "tiktokPersonal": {
+    "connected": "TikTok account connected",
+    "renewed": "TikTok login renewed",
+    "reconnected": "TikTok account reconnected",
+    "reconnect": "Reconnect",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Connected",
+      "needsReauth": "Needs reconnecting",
+      "paused": "Paused",
+      "disconnected": "Disconnected"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok no longer accepts this login (logged out or expired). Press Reconnect and scan a new QR code with the TikTok app."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "qr": {
+      "title": "Connect a TikTok personal account",
+      "description": "Scan the QR code with the TikTok app on your phone.",
+      "imageAlt": "TikTok login QR code",
+      "expiresIn": "The code expires in {seconds}s",
+      "step1": "Open the TikTok app on your phone",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "Scan this code and confirm the login",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "This is an unofficial connection. Sending a lot of messages or messaging strangers can get the account restricted by TikTok.",
+      "newCode": "Create a new QR code",
+      "expired": "The QR code expired. Create a new one.",
+      "cancelled": "The login was cancelled.",
+      "preparing": "Preparing the QR code…",
+      "scanned": "Scanned. In the TikTok app, tap Confirm to log in.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "This TikTok account is already connected to another workspace.",
+        "channelLimitReached": "Your plan has no room for another channel.",
+        "qrNotReady": "The QR code could not be prepared. Please try again in a few minutes.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "The TikTok account could not be connected. Please try again."
+      }
+    }
   },
   "telegram": {
     "description": "This integration lets you create Telegram bots.",

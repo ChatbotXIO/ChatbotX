@@ -1443,6 +1443,9 @@
     "zaloPersonal": {
       "label": "Zalo Personlig"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -6647,6 +6650,51 @@
       "sync": "Synkroniser"
     },
     "signedOutScanQr": "Zalo har logget denne konto ud. Scan QR-koden for at logge ind igen."
+  },
+  "tiktokPersonal": {
+    "connected": "TikTok-konto forbundet",
+    "renewed": "TikTok-login fornyet",
+    "reconnected": "TikTok-konto forbundet igen",
+    "reconnect": "Forbind igen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Forbundet",
+      "needsReauth": "Skal forbindes igen",
+      "paused": "Sat på pause",
+      "disconnected": "Afbrudt"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok accepterer ikke længere dette login (logget ud eller udløbet). Tryk på Genopret forbindelse, og scan QR-koden med TikTok-appen."
+    },
+    "errors": {
+      "generic": "Noget gik galt. Prøv igen."
+    },
+    "qr": {
+      "title": "Forbind en personlig TikTok-konto",
+      "description": "Scan QR-koden med TikTok-appen på din telefon.",
+      "imageAlt": "QR-kode til TikTok-login",
+      "expiresIn": "Koden udløber om {seconds} s",
+      "step1": "Åbn TikTok-appen på din telefon",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "Scan denne kode, og bekræft login",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "Dette er en uofficiel forbindelse. Mange beskeder eller beskeder til fremmede kan få TikTok til at begrænse kontoen.",
+      "newCode": "Opret en ny QR-kode",
+      "expired": "QR-koden er udløbet. Opret en ny.",
+      "cancelled": "Login blev annulleret.",
+      "preparing": "Forbereder QR-koden…",
+      "scanned": "Scannet. Bekræft login på din telefon.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "Denne TikTok-konto er allerede forbundet til et andet workspace.",
+        "channelLimitReached": "Dit abonnement har ikke plads til endnu en kanal.",
+        "qrNotReady": "QR-koden kunne ikke klargøres. Prøv igen om et par minutter.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "TikTok-kontoen kunne ikke forbindes. Prøv igen."
+      }
+    }
   },
   "telegram": {
     "description": "Denne integration lets du opret Telegram bots.",

@@ -200,6 +200,14 @@ export const INBOUND_WEBHOOK_CHANNEL_SPECS: Record<
     channelUserId: { kind: "zaloUserId", examplePath: "$.user_id" },
     creationIdentities: ["channelUserId"],
   },
+  // The inbox is the account's own uid, which no third party sends, and a
+  // contact can only be messaged from a conversation it opened: a webhook
+  // finds existing contacts but creates none.
+  tiktokPersonal: {
+    inboxIdentifiers: noInboxIdentifiers,
+    channelUserId: null,
+    creationIdentities: [],
+  },
   // The TikTok connect path in business stores the username as `Inbox.sourceId`
   // while `Connection.sourceId` is always the account open id.
   tiktok: {

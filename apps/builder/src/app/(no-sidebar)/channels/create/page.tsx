@@ -15,6 +15,7 @@ import { SmsConnect } from "@/features/integration-sms/components/sms-connect"
 import { TelegramConnect } from "@/features/integration-telegram/components/telegram-connect"
 import { generateThreadsRedirectUri } from "@/features/integration-threads/libs/oauth"
 import { generateTiktokRedirectUri } from "@/features/integration-tiktok/libs/tiktok"
+import { TIKTOK_PERSONAL_CONNECT_PARAM } from "@/features/integration-tiktok-personal/lib/constants"
 import { VoiceConnect } from "@/features/integration-voice/components/voice-connect"
 import { SimpleCreateWebchat } from "@/features/integration-webchat/simple-create-webchat"
 import WhatsappCreate from "@/features/integration-whatsapp/components/whatsapp-create"
@@ -114,6 +115,17 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   ) {
     redirect(
       `/space/${workspaceId}/settings/channels/zaloPersonal?${ZALO_PERSONAL_CONNECT_PARAM}=1`,
+    )
+  }
+
+  // A personal TikTok account is connected by QR the same way.
+  if (
+    selectedChannel === "tiktokPersonal" &&
+    workspaceId &&
+    isVisible("tiktokPersonal")
+  ) {
+    redirect(
+      `/space/${workspaceId}/settings/channels/tiktokPersonal?${TIKTOK_PERSONAL_CONNECT_PARAM}=1`,
     )
   }
 
@@ -300,6 +312,7 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
           : visibleChannels.filter(
               (channel) =>
                 channel !== "zaloPersonal" &&
+                channel !== "tiktokPersonal" &&
                 channel !== "voice" &&
                 channel !== "sms",
             )

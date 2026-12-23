@@ -1,0 +1,118 @@
+import { zodBigintAsString } from "@chatbotx.io/utils"
+import { z } from "zod"
+import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
+import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
+import { authorizedAPI } from "@/orpc"
+import {
+  cancelTiktokPersonalQrLogin,
+  getTiktokPersonalQrLogin,
+  listTiktokPersonalAccounts,
+  reconnectTiktokPersonalAccount,
+  startTiktokPersonalQrLogin,
+} from "../lib/manage-tiktok-personal"
+import {
+  tiktokPersonalAccountIdRequest,
+  tiktokPersonalQrLoginIdRequest,
+} from "../schema/request"
+import {
+  tiktokPersonalAccountResource,
+  tiktokPersonalQrLoginResource,
+} from "../schema/resource"
+
+const workspaceRequest = z.object({ workspaceId: zodBigintAsString() })
+
+/**
+ * Session-authed twins of the public `tiktokPersonal.*` procedures, for the
+ * settings page and the QR dialog. Both call the same functions in
+ * `lib/manage-tiktok-personal.ts`.
+ */
+export const tiktokPersonalAPI = {
+  list: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/tiktok-personal",
+      summary: "List TikTok personal accounts",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(z.object({ data: z.array(tiktokPersonalAccountResource) }))
+    .handler(async ({ input }) => ({
+      data: await listTiktokPersonalAccounts({
+        workspaceId: input.workspaceId,
+      }),
+    })),
+
+  startQrLogin: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/tiktok-personal/qr-logins",
+      summary: "Start TikTok personal QR login",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalQrLoginResource)
+    .handler(async ({ input, context }) => {
+      // The QR signs an account into this workspace: channel admins only.
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await startTiktokPersonalQrLogin({
+        workspaceId: input.workspaceId,
+        user: context.user,
+      })
+    }),
+
+  getQrLogin: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/tiktok-personal/qr-logins/{id}",
+      summary: "Get TikTok personal QR login",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalQrLoginIdRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalQrLoginResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await getTiktokPersonalQrLogin({
+        workspaceId: input.workspaceId,
+        id: input.id,
+      })
+    }),
+
+  cancelQrLogin: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/tiktok-personal/qr-logins/{id}/cancel",
+      summary: "Cancel TikTok personal QR login",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalQrLoginIdRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalQrLoginResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await cancelTiktokPersonalQrLogin({
+        workspaceId: input.workspaceId,
+        id: input.id,
+      })
+    }),
+
+  reconnect: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/tiktok-personal/{id}/reconnect",
+      summary: "Reconnect TikTok personal account",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalAccountIdRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalAccountResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await reconnectTiktokPersonalAccount({
+        workspaceId: input.workspaceId,
+        id: input.id,
+      })
+    }),
+}

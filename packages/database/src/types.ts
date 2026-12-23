@@ -147,6 +147,8 @@ export type IntegrationLineModel =
   typeof schema.integrationLineModel.$inferSelect
 export type IntegrationZaloPersonalModel =
   typeof schema.integrationZaloPersonalModel.$inferSelect
+export type IntegrationTiktokPersonalModel =
+  typeof schema.integrationTiktokPersonalModel.$inferSelect
 export type IntegrationTelegramModel =
   typeof schema.integrationTelegramModel.$inferSelect
 export type IntegrationSmsModel = typeof schema.integrationSmsModel.$inferSelect
@@ -414,6 +416,7 @@ export type InboxWithIntegrations = InboxModel & {
   integrationZalo?: IntegrationZaloModel | null
   integrationLine?: IntegrationLineModel | null
   integrationZaloPersonal?: IntegrationZaloPersonalModel | null
+  integrationTiktokPersonal?: IntegrationTiktokPersonalModel | null
   integrationSmtp?: IntegrationSmtpModel | null
   integrationTiktok?: IntegrationTiktokModel | null
 }

@@ -112,6 +112,13 @@ export const INBOX_ICON_CONFIG: Record<ChannelType, InboxIconConfig> = {
     iconClassName:
       "[paint-order:stroke_fill] stroke-2 stroke-white dark:fill-zinc-100 dark:stroke-zinc-900",
   },
+  tiktokPersonal: {
+    Icon: SiTiktok,
+    fill: SiTiktokHex,
+    defaultLabelKey: "fields.tiktokPersonal.label",
+    iconClassName:
+      "[paint-order:stroke_fill] stroke-2 stroke-white dark:fill-zinc-100 dark:stroke-zinc-900",
+  },
   webchat: {
     Icon: AppWindowIcon,
     iconClassName: "fill-zinc-100 dark:stroke-zinc-800",

@@ -1689,6 +1689,9 @@
     "zaloPersonal": {
       "label": "Zalo Kişisel"
     },
+    "tiktokPersonal": {
+      "label": "TikTok Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Jetonu",
@@ -6647,6 +6650,51 @@
       "sync": "Eşitle"
     },
     "signedOutScanQr": "Zalo bu hesabın oturumunu kapattı. Yeniden giriş yapmak için QR kodunu tarayın."
+  },
+  "tiktokPersonal": {
+    "connected": "TikTok hesabı bağlandı",
+    "renewed": "TikTok oturumu yenilendi",
+    "reconnected": "TikTok hesabı yeniden bağlandı",
+    "reconnect": "Yeniden bağla",
+    "statusLabel": "Durum",
+    "status": {
+      "connected": "Bağlı",
+      "needsReauth": "Yeniden bağlanmalı",
+      "paused": "Duraklatıldı",
+      "disconnected": "Bağlantı kesildi"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok artık bu oturumu kabul etmiyor (çıkış yapılmış veya süresi dolmuş). Yeniden bağlan'a basın ve QR kodunu TikTok uygulamasıyla tarayın."
+    },
+    "errors": {
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+    },
+    "qr": {
+      "title": "Kişisel TikTok hesabı bağla",
+      "description": "QR kodu telefonunuzdaki TikTok uygulamasıyla tarayın.",
+      "imageAlt": "TikTok giriş QR kodu",
+      "expiresIn": "Kodun süresi {seconds} sn içinde doluyor",
+      "step1": "Telefonunuzda TikTok uygulamasını açın",
+      "step2": "Tap the search bar, then the scan icon",
+      "step3": "Bu kodu tarayın ve girişi onaylayın",
+      "noteReplyOnly": "Messages arrive only from people who already chat with this account.",
+      "noteContent": "Text and photos are supported; videos and voice messages are not sent.",
+      "noteRisk": "Bu resmi olmayan bir bağlantıdır. Çok fazla mesaj göndermek veya tanımadığınız kişilere yazmak TikTok'nun hesabı kısıtlamasına neden olabilir.",
+      "newCode": "Yeni QR kodu oluştur",
+      "expired": "QR kodunun süresi doldu. Yeni bir tane oluşturun.",
+      "cancelled": "Giriş iptal edildi.",
+      "preparing": "QR kodu hazırlanıyor…",
+      "scanned": "Tarandı. Girişi telefonunuzda onaylayın.",
+      "confirmWithin": "Waiting for you to confirm on the phone ({seconds}s left). If the app shows no Confirm button, close this and scan a new code.",
+      "errors": {
+        "channelDuplicated": "Bu TikTok hesabı zaten başka bir çalışma alanına bağlı.",
+        "channelLimitReached": "Planınızda başka bir kanal için yer yok.",
+        "qrNotReady": "QR kodu hazırlanamadı. Lütfen birkaç dakika sonra tekrar deneyin.",
+        "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
+        "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
+        "unknown": "TikTok hesabı bağlanamadı. Lütfen tekrar deneyin."
+      }
+    }
   },
   "telegram": {
     "description": "Bu entegrasyon, Telegram botları oluşturmanızı sağlar.",

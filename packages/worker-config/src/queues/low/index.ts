@@ -40,6 +40,7 @@ export const LowJobAction = {
   refreshPostAuthorAvatar: "refreshPostAuthorAvatar",
   recheckPublishDestinationScopes: "recheckPublishDestinationScopes",
   zaloPersonalQrLogin: "zaloPersonalQrLogin",
+  tiktokPersonalQrLogin: "tiktokPersonalQrLogin",
   backfillFirstCustomerMessageAt: "backfillFirstCustomerMessageAt",
   // Routed here by `enqueueIntegrationJob`; same strings as IntegrationJobAction.
   messageStatus: "messageStatus",
@@ -249,6 +250,22 @@ export type LowJobZaloPersonalQrLogin = {
 }
 
 /**
+ * One TikTok personal account QR login: the worker runs a headless Chrome on
+ * TikTok's QR page until the QR is scanned, expires or is cancelled. Like the
+ * Zalo login it mostly waits on a person, so each process runs a few at once
+ * (`TIKTOK_PERSONAL_QR_CONCURRENCY`) and parks the rest. The QR image and
+ * progress live in Redis (`tiktokPersonalQrSessionStore`), never in the job.
+ */
+export type LowJobTiktokPersonalQrLogin = {
+  type: typeof LowJobAction.tiktokPersonalQrLogin
+  data: {
+    /** The `tiktokPersonalQrSessionStore` login this job drives. */
+    sessionId: string
+    workspaceId: string
+  }
+}
+
+/**
  * One step of the `Conversation.firstCustomerMessageAt` backfill. The job IS
  * the durable cursor: `runStart` (when the run began) is set by whoever starts
  * the run and carried unchanged by every later job; `afterConversationId` is the
@@ -302,9 +319,14 @@ export const firstCustomerMessageBackfillJobId = (
 export const zaloPersonalQrLoginJobId = (sessionId: string): string =>
   `zalo-qr-${sessionId}`
 
+/** `tiktok-qr-<sessionId>`: one job per login, so a double enqueue is a no-op. */
+export const tiktokPersonalQrLoginJobId = (sessionId: string): string =>
+  `tiktok-qr-${sessionId}`
+
 export type LowJobData =
   | LowJobBackfillFirstCustomerMessageAt
   | LowJobZaloPersonalQrLogin
+  | LowJobTiktokPersonalQrLogin
   | LowJobRecheckPublishDestinationScopes
   | LowJobReconnectPublishFanOut
   | LowJobRefreshPublishDestinationAvatar
@@ -338,6 +360,25 @@ export const enqueueZaloPersonalQrLogin = (
     { type: LowJobAction.zaloPersonalQrLogin, data },
     {
       jobId: zaloPersonalQrLoginJobId(data.sessionId),
+      attempts: 1,
+      removeOnComplete: true,
+      removeOnFail: { count: 1000 },
+    },
+  )
+
+/**
+ * Queues a TikTok personal QR login. One attempt: a retry would show a QR
+ * nobody asked for; a failed login is recorded as `failed` and the user
+ * starts again.
+ */
+export const enqueueTiktokPersonalQrLogin = (
+  data: LowJobTiktokPersonalQrLogin["data"],
+) =>
+  lowQueue.add(
+    LowJobAction.tiktokPersonalQrLogin,
+    { type: LowJobAction.tiktokPersonalQrLogin, data },
+    {
+      jobId: tiktokPersonalQrLoginJobId(data.sessionId),
       attempts: 1,
       removeOnComplete: true,
       removeOnFail: { count: 1000 },

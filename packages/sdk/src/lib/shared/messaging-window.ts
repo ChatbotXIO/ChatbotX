@@ -102,6 +102,8 @@ export const MESSAGING_WINDOW_POLICY: Record<
   webchat: null,
   zalo: null,
   zaloPersonal: null,
+  // A person's own account: TikTok sets no reply window, only who may DM whom.
+  tiktokPersonal: null,
   smtp: null,
   telegram: null,
   threads: null,

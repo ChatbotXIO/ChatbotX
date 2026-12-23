@@ -1731,6 +1731,9 @@
     "zaloPersonal": {
       "label": "Zalo Cá nhân"
     },
+    "tiktokPersonal": {
+      "label": "TikTok cá nhân"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -6689,6 +6692,51 @@
       "sync": "Đồng bộ"
     },
     "signedOutScanQr": "Zalo đã đăng xuất tài khoản này. Hãy quét mã QR để đăng nhập lại."
+  },
+  "tiktokPersonal": {
+    "connected": "Đã kết nối tài khoản TikTok",
+    "renewed": "Đã gia hạn đăng nhập TikTok",
+    "reconnected": "Đã kết nối lại tài khoản TikTok",
+    "reconnect": "Kết nối lại",
+    "statusLabel": "Trạng thái",
+    "status": {
+      "connected": "Đã kết nối",
+      "needsReauth": "Cần kết nối lại",
+      "paused": "Tạm dừng",
+      "disconnected": "Đã ngắt kết nối"
+    },
+    "lastError": {
+      "sessionExpired": "TikTok không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại và quét mã QR mới bằng ứng dụng TikTok."
+    },
+    "errors": {
+      "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "qr": {
+      "title": "Kết nối tài khoản TikTok cá nhân",
+      "description": "Quét mã QR bằng ứng dụng TikTok trên điện thoại.",
+      "imageAlt": "Mã QR đăng nhập TikTok",
+      "expiresIn": "Mã hết hạn sau {seconds} giây",
+      "step1": "Mở ứng dụng TikTok trên điện thoại",
+      "step2": "Chạm vào ô tìm kiếm, rồi chạm biểu tượng quét",
+      "step3": "Quét mã này và xác nhận đăng nhập",
+      "noteReplyOnly": "Chỉ nhận tin nhắn từ những người đã nhắn tin với tài khoản này.",
+      "noteContent": "Hỗ trợ chữ và ảnh; video và tin nhắn thoại chưa gửi được.",
+      "noteRisk": "Đây là kết nối không chính thức. Gửi quá nhiều tin hoặc nhắn cho người lạ có thể khiến TikTok hạn chế tài khoản.",
+      "newCode": "Tạo mã QR mới",
+      "expired": "Mã QR đã hết hạn. Hãy tạo mã mới.",
+      "cancelled": "Đã hủy đăng nhập.",
+      "preparing": "Đang chuẩn bị mã QR…",
+      "scanned": "Đã quét. Trong ứng dụng TikTok, bấm Xác nhận để đăng nhập.",
+      "confirmWithin": "Đang chờ bạn xác nhận trên điện thoại (còn {seconds} giây). Nếu ứng dụng không hiện nút Xác nhận, hãy đóng hộp này và quét mã mới.",
+      "errors": {
+        "channelDuplicated": "Tài khoản TikTok này đã được kết nối với một workspace khác.",
+        "channelLimitReached": "Gói của bạn không còn chỗ cho kênh mới.",
+        "qrNotReady": "Không chuẩn bị được mã QR. Vui lòng thử lại sau vài phút.",
+        "browserMissing": "Máy chủ chưa có trình duyệt Chrome để hiện mã QR của TikTok. Hãy nhờ quản trị viên cài đặt.",
+        "ticketGuardMissing": "TikTok chưa hoàn tất đăng nhập. Vui lòng quét mã QR mới.",
+        "unknown": "Không kết nối được tài khoản TikTok. Vui lòng thử lại."
+      }
+    }
   },
   "telegram": {
     "description": "Tích hợp này cho phép bạn tạo bot Telegram.",

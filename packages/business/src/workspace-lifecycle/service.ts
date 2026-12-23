@@ -31,6 +31,7 @@ import {
   integrationTelegramModel,
   integrationThreadsModel,
   integrationTiktokModel,
+  integrationTiktokPersonalModel,
   integrationVoiceModel,
   integrationWebchatModel,
   integrationWhatsappModel,
@@ -847,6 +848,22 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(integrations?.zaloPersonal)
         return
       }
+      case channelTypes.enum.tiktokPersonal: {
+        // The worker's listener drops the account on its next sweep once the
+        // row (and with it the stored session) is gone.
+        if (removeIntegrationRow && inbox.integrationTiktokPersonal) {
+          await tx
+            .delete(integrationTiktokPersonalModel)
+            .where(
+              eq(
+                integrationTiktokPersonalModel.id,
+                inbox.integrationTiktokPersonal.id,
+              ),
+            )
+        }
+        await finish(integrations?.tiktokPersonal)
+        return
+      }
       case channelTypes.enum.telegram: {
         if (removeIntegrationRow && inbox.integrationTelegram) {
           await tx
@@ -975,6 +992,8 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationLine?.auth
     case channelTypes.enum.zaloPersonal:
       return inbox.integrationZaloPersonal?.auth
+    case channelTypes.enum.tiktokPersonal:
+      return inbox.integrationTiktokPersonal?.auth
     case channelTypes.enum.telegram:
       return inbox.integrationTelegram?.auth
     case channelTypes.enum.tiktok:

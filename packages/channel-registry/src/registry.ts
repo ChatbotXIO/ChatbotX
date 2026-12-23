@@ -38,6 +38,7 @@ import { integration as integrationSmtp } from "@chatbotx.io/integration-smtp"
 import { integration as integrationTelegram } from "@chatbotx.io/integration-telegram"
 import { integration as integrationThreads } from "@chatbotx.io/integration-threads"
 import { integration as integrationTiktok } from "@chatbotx.io/integration-tiktok"
+import { integration as integrationTiktokPersonal } from "@chatbotx.io/integration-tiktok-personal"
 import { integration as integrationVoice } from "@chatbotx.io/integration-voice"
 import { integration as integrationWebchat } from "@chatbotx.io/integration-webchat"
 import { integration as integrationWhatsapp } from "@chatbotx.io/integration-whatsapp"
@@ -88,6 +89,7 @@ export const integrations = {
   whatsapp: integrationWhatsapp,
   zalo: integrationZalo,
   zaloPersonal: integrationZaloPersonal,
+  tiktokPersonal: integrationTiktokPersonal,
 } as const
 
 export type IntegrationKey = keyof typeof integrations
@@ -253,6 +255,11 @@ export const integrationService = {
         columnName = "zaloUserId"
         break
       }
+      case "tiktokPersonal": {
+        modelName = "IntegrationTiktokPersonal"
+        columnName = "tiktokUserId"
+        break
+      }
       case "instagram":
       case "instagramFacebook": {
         modelName = "IntegrationInstagram"
@@ -360,6 +367,7 @@ export const integrationService = {
       whatsapp: "IntegrationWhatsapp",
       zalo: "IntegrationZalo",
       zaloPersonal: "IntegrationZaloPersonal",
+      tiktokPersonal: "IntegrationTiktokPersonal",
     }
     const integrationTable = integrationTableByChannel[contactInbox.channel]
     if (!integrationTable) {

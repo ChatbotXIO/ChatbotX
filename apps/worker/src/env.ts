@@ -290,6 +290,24 @@ export const env = createEnv({
       .default(200),
     // Off: this process holds no Zalo socket (other replicas still can).
     ZALO_PERSONAL_LISTENER_ENABLED: z.stringbool().default(true),
+    // Personal TikTok (docs/tiktok-personal.md). Each QR login holds a
+    // headless Chrome for up to three minutes, so few run per process; the
+    // rest wait in the delayed set.
+    TIKTOK_PERSONAL_QR_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .default(3),
+    // How many accounts one worker process keeps a live TikTok socket for.
+    TIKTOK_PERSONAL_MAX_LISTENERS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(5000)
+      .default(200),
+    // Off: this process holds no TikTok socket (other replicas still can).
+    TIKTOK_PERSONAL_LISTENER_ENABLED: z.stringbool().default(true),
     // Temporary-file deliveries (today: knowledge files to Meta's agent): each streams up to 100 MB for up
     // to 10 minutes, so few run at once per process; the per-minute limit is
     // global (BullMQ keeps it in Redis, across every worker process).

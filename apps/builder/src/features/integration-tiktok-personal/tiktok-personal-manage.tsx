@@ -1,0 +1,209 @@
+"use client"
+
+import { Badge } from "@chatbotx.io/ui/components/ui/badge"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@chatbotx.io/ui/components/ui/table"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { Loader2Icon, PlusCircleIcon, RefreshCwIcon } from "lucide-react"
+import { useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+import { toast } from "sonner"
+import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
+import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
+import { orpc } from "@/lib/orpc/query"
+import { TiktokPersonalDisconnect } from "./components/tiktok-personal-disconnect"
+import { TiktokPersonalQrDialog } from "./components/tiktok-personal-qr-dialog"
+import { useInvalidateTiktokPersonal } from "./components/use-invalidate-tiktok-personal"
+import { TIKTOK_PERSONAL_CONNECT_PARAM } from "./lib/constants"
+import type { TiktokPersonalAccountResource } from "./schema/resource"
+
+type Status = TiktokPersonalAccountResource["status"]
+
+const STATUS_KEYS = {
+  connected: "tiktokPersonal.status.connected",
+  degraded: "tiktokPersonal.status.connected",
+  needs_reauth: "tiktokPersonal.status.needsReauth",
+  paused: "tiktokPersonal.status.paused",
+  disconnected: "tiktokPersonal.status.disconnected",
+} as const satisfies Record<Status, string>
+
+const LAST_ERROR_KEYS = {
+  session_expired: "tiktokPersonal.lastError.sessionExpired",
+} as const satisfies Record<
+  NonNullable<TiktokPersonalAccountResource["lastError"]>,
+  string
+>
+
+export function TiktokPersonalManage({
+  canCreate = true,
+  workspaceId,
+}: {
+  canCreate?: boolean
+  workspaceId: string
+}) {
+  const t = useTranslations()
+  const searchParams = useSearchParams()
+  const [qrOpen, setQrOpen] = useState(
+    () => canCreate && searchParams.get(TIKTOK_PERSONAL_CONNECT_PARAM) === "1",
+  )
+  const accountsQuery = useQuery(
+    orpc.tiktokPersonalAPI.list.queryOptions({ input: { workspaceId } }),
+  )
+  const accounts = accountsQuery.data?.data ?? []
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex justify-end gap-2">
+        <AddChannelButton
+          canCreate={canCreate}
+          label={t("fields.tiktokPersonal.label")}
+          render={
+            <Button
+              onClick={() => setQrOpen(true)}
+              size="sm"
+              variant="secondary"
+            >
+              <PlusCircleIcon className="h-4 w-4" />
+              {t("actions.addFeature", {
+                feature: t("fields.tiktokPersonal.label"),
+              })}
+            </Button>
+          }
+        />
+      </div>
+
+      <div className="overflow-x-auto rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("fields.name.label")}</TableHead>
+              <TableHead>{t("tiktokPersonal.statusLabel")}</TableHead>
+              <TableHead>{t("inboxes.markReadOnOutbound.label")}</TableHead>
+              <TableHead className="w-72" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {accounts.map((account) => (
+              <AccountRow
+                account={account}
+                key={account.id}
+                onScanAgain={() => setQrOpen(true)}
+                workspaceId={workspaceId}
+              />
+            ))}
+            {accounts.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4}>
+                  {accountsQuery.isPending ? (
+                    <Loader2Icon className="animate-spin" />
+                  ) : (
+                    t("analytics.noData")
+                  )}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <TiktokPersonalQrDialog
+        onOpenChange={setQrOpen}
+        open={qrOpen}
+        workspaceId={workspaceId}
+      />
+    </div>
+  )
+}
+
+function AccountRow({
+  account,
+  workspaceId,
+  onScanAgain,
+}: {
+  account: TiktokPersonalAccountResource
+  workspaceId: string
+  onScanAgain: () => void
+}) {
+  const t = useTranslations()
+  const needsReconnect = account.status === "needs_reauth"
+  const invalidateAccounts = useInvalidateTiktokPersonal()
+  const invalidateInboxes = useInvalidateInboxes()
+  const reconnect = useMutation(
+    orpc.tiktokPersonalAPI.reconnect.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("tiktokPersonal.reconnected"))
+        invalidateAccounts()
+        invalidateInboxes()
+      },
+      // A login TikTok refuses can only be fixed by a new scan.
+      onError: () => onScanAgain(),
+    }),
+  )
+
+  /** A dead session needs a QR scan; anything else tries the stored login. */
+  const onReconnect = () => {
+    if (account.lastError === "session_expired") {
+      onScanAgain()
+      return
+    }
+    reconnect.mutate({ workspaceId, id: account.id })
+  }
+
+  return (
+    <TableRow>
+      <TableCell>
+        <div className="font-medium">{account.name}</div>
+        {account.username && (
+          <div className="text-muted-foreground text-xs">
+            @{account.username}
+          </div>
+        )}
+      </TableCell>
+      <TableCell>
+        <Badge variant={needsReconnect ? "destructive" : "secondary"}>
+          {t(STATUS_KEYS[account.status])}
+        </Badge>
+        {needsReconnect && account.lastError && (
+          <div className="mt-1 w-72 whitespace-normal text-muted-foreground text-xs">
+            {t(LAST_ERROR_KEYS[account.lastError])}
+          </div>
+        )}
+      </TableCell>
+      <TableCell>
+        <InboxMarkReadOnOutboundSwitch
+          inboxId={account.inboxId}
+          workspaceId={workspaceId}
+        />
+      </TableCell>
+      <TableCell className="w-72">
+        <div className="flex justify-end gap-2">
+          {needsReconnect && (
+            <Button
+              disabled={reconnect.isPending}
+              onClick={onReconnect}
+              size="sm"
+              variant="outline"
+            >
+              {reconnect.isPending ? (
+                <Loader2Icon className="animate-spin" />
+              ) : (
+                <RefreshCwIcon />
+              )}
+              {t("tiktokPersonal.reconnect")}
+            </Button>
+          )}
+          <TiktokPersonalDisconnect integrationId={account.id} />
+        </div>
+      </TableCell>
+    </TableRow>
+  )
+}
