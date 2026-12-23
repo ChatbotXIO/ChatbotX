@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   deleteExpired: vi.fn(),
   findManyBySourceIds: vi.fn(),
   recordAdTouches: vi.fn(),
+  enqueueRecount: vi.fn(),
   logError: vi.fn(),
   logWarn: vi.fn(),
 }))
@@ -29,6 +30,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 }))
 vi.mock("../src/contact-referral-event/service", () => ({
   contactReferralEventService: { recordAdTouches: mocks.recordAdTouches },
+}))
+vi.mock("../src/ads-attribution/recount-enqueue", () => ({
+  enqueueAdsAttributionRecountForTouches: mocks.enqueueRecount,
 }))
 vi.mock("../src/logger", () => ({
   logger: { error: mocks.logError, warn: mocks.logWarn },
@@ -213,6 +217,33 @@ describe("pendingAdClickService.repair", () => {
 
     expect(mocks.logWarn).toHaveBeenCalledTimes(1)
     expect(mocks.recordAdTouches).toHaveBeenCalledTimes(2)
+  })
+
+  test("asks for a recount from the touch times the write recorded, once it is committed", async () => {
+    const clickedAt = new Date("2026-12-01T10:00:00Z")
+    mocks.findManyBySourceIds.mockResolvedValueOnce([
+      storedMessage(new Date("2026-12-01T11:49:00Z")),
+    ])
+    mocks.recordAdTouches.mockResolvedValueOnce([{ occurredAt: clickedAt }])
+
+    await pendingAdClickService.repair("1", [row])
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledWith({
+      workspaceId: "1",
+      contactInboxId: "3",
+      touches: [{ occurredAt: clickedAt }],
+    })
+  })
+
+  test("asks for no recount when the touch could not be written", async () => {
+    mocks.findManyBySourceIds.mockResolvedValueOnce([
+      storedMessage(new Date("2026-12-01T11:49:00Z")),
+    ])
+    mocks.recordAdTouches.mockRejectedValueOnce(new Error("write failed"))
+
+    await pendingAdClickService.repair("1", [row])
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
   })
 
   test("lets a failed read throw so every row stays for the next run", async () => {

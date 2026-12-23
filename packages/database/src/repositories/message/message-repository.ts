@@ -229,6 +229,49 @@ export interface FindOutgoingBeforeParams {
   workspaceId: string
 }
 
+/** One message of a direct conversation that counts for a conversation start. */
+export type EligibleDirectMessage = {
+  id: string
+  createdAt: Date
+  /** The exact stored time as UTC microsecond text (sorts as text). */
+  createdAtText: string
+  messageType: "incoming" | "outgoing"
+}
+
+/** Oldest first by exact stored time, then by id (numeric, ids are bigints). */
+export const compareEligibleDirectMessages = (
+  a: Pick<EligibleDirectMessage, "createdAtText" | "id">,
+  b: Pick<EligibleDirectMessage, "createdAtText" | "id">,
+): number => {
+  if (a.createdAtText !== b.createdAtText) {
+    return a.createdAtText < b.createdAtText ? -1 : 1
+  }
+  const left = BigInt(a.id)
+  const right = BigInt(b.id)
+  if (left === right) {
+    return 0
+  }
+  return left < right ? -1 : 1
+}
+
+/** A point in time as exact timestamptz text, moved by whole microseconds in PostgreSQL. */
+export type ExactTimeBound = { at: string; plusMicros?: number }
+
+export interface ListEligibleDirectMessagesParams {
+  /** Resume strictly after this `(createdAt, id)` tuple; `createdAt` is timestamptz text. */
+  after?: { createdAt: string; id: string }
+  contactInboxId: string
+  /** The contact's direct conversations (one contact inbox can have several email threads). */
+  conversationIds: string[]
+  /** Exclusive lower bound on `createdAt`. */
+  createdAfter: ExactTimeBound
+  /** Inclusive upper bound on `createdAt`. */
+  createdThrough: ExactTimeBound
+  incomingOnly: boolean
+  limit: number
+  workspaceId: string
+}
+
 export interface HasIncomingBeforeParams {
   /**
    * Exclusive upper bound: an incoming message strictly older than this
@@ -744,6 +787,17 @@ export interface IMessageRepository {
    * (removed comments excluded), for the comments of a post.
    */
   listComments(query: ListCommentsQuery): Promise<PaginatedComments>
+
+  /**
+   * The oldest `limit` messages of a contact inbox's direct conversations in a
+   * time range that count for a conversation start (not deleted; incoming, or
+   * outgoing without a send error), merged across every message database by
+   * `(createdAt, id)`. Read from the primaries; an unavailable database fails
+   * the read, never "no messages".
+   */
+  listEligibleDirectMessages(
+    params: ListEligibleDirectMessagesParams,
+  ): Promise<EligibleDirectMessage[]>
 
   listIncomingTextsByContactInbox(
     params: ListIncomingTextsByContactInboxParams,

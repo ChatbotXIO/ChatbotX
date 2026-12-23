@@ -341,6 +341,9 @@ vi.mock("../src/integration/handlers/whatsapp-call-permission-reply", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  adsAttributionHints: () => ({}),
+  enqueueAdsAttributionRecountForTouches: vi.fn(),
+  isAdsAttributionEnabled: () => false,
   adsConversionService: {
     recordReplyOccurrence: mockRecordReplyOccurrence,
   },

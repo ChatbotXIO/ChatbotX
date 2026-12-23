@@ -8,7 +8,9 @@ export type {
   CreateMessageInput,
   CreateMessageResult,
   DistributedLock,
+  EligibleDirectMessage,
   EmailParentRow,
+  ExactTimeBound,
   FindAIContextMessagesOptions,
   FindAttachmentByIdParams,
   FindEmailParentParams,
@@ -29,6 +31,7 @@ export type {
   ListCommentsQuery,
   ListContactInboxMessagesQuery,
   ListConversationMessagesQuery,
+  ListEligibleDirectMessagesParams,
   ListedComment,
   ListIncomingTextsByContactInboxParams,
   MessageForTranslation,
@@ -46,6 +49,7 @@ export type {
   UpdateAttachmentParams,
 } from "./message-repository"
 export {
+  compareEligibleDirectMessages,
   type MessageQuotaMarkerKey,
   messageQuotaMarkerKeys,
 } from "./message-repository"

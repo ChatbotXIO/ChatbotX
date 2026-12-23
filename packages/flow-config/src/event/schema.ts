@@ -184,6 +184,11 @@ export const receivedPayloadSchema = z.object({
   // Present only when the inbound message carried a phone/email; consumed by
   // the `contact-info-capture` listener. Absent costs nothing on the wire.
   contactInfoCapture: contactInfoCapturePayloadSchema.optional(),
+  // Set only on a contact-authored message that may start a conversation (the
+  // contact had been quiet for 7 days, or never wrote) or carries a phone
+  // number; consumed by the ads attribution listener.
+  mayStartConversation: z.boolean().optional(),
+  hasPhone: z.boolean().optional(),
 })
 export type MessageReceivedPayload = z.infer<typeof receivedPayloadSchema>
 

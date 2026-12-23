@@ -24,6 +24,7 @@ const workerState = vi.hoisted(() => ({
   updateContactAvatar: vi.fn(async () => undefined),
   captureContactProfileSnapshot: vi.fn(async () => undefined),
   processContactInfoCapture: vi.fn(async () => undefined),
+  processAdsAttributionJob: vi.fn(async () => undefined),
   processTemporaryFileDeliveryJob: vi.fn(async () => undefined),
   receiveComment: vi.fn(async () => undefined),
   handleMessageStatus: vi.fn(async () => undefined),
@@ -82,6 +83,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
       profileSnapshot: "profileSnapshot",
       leaderboard: "leaderboard",
       contactInfoCapture: "contactInfoCapture",
+      adsAttribution: "adsAttribution",
       postPublish: "postPublish",
       temporaryFileDelivery: "temporaryFileDelivery",
     },
@@ -125,6 +127,8 @@ vi.mock("../src/env", () => ({
     LEADERBOARD_WORKER_CONCURRENCY: 10,
     CONTACT_INFO_CAPTURE_CONCURRENCY: 2,
     CONTACT_INFO_CAPTURE_JOBS_PER_SECOND: 20,
+    ADS_ATTRIBUTION_CONCURRENCY: 4,
+    ADS_ATTRIBUTION_JOBS_PER_SECOND: 100,
     TEMPORARY_FILE_DELIVERY_CONCURRENCY: 2,
     TEMPORARY_FILE_DELIVERY_MAX_PER_MINUTE: 30,
   },
@@ -166,6 +170,10 @@ vi.mock("../src/integration/handlers/capture-contact-profile-snapshot", () => ({
 
 vi.mock("../src/integration/handlers/contact-info-capture", () => ({
   processContactInfoCapture: workerState.processContactInfoCapture,
+}))
+
+vi.mock("../src/ads-attribution/process-job", () => ({
+  processAdsAttributionJob: workerState.processAdsAttributionJob,
 }))
 
 vi.mock("../src/integration/handlers/message-status", () => ({
@@ -211,7 +219,7 @@ vi.mock("../src/zalo-personal/start", () => ({
 // Importing the worker module boots it exactly once (ESM module cache).
 await import("../src/low/worker")
 await vi.waitFor(() => {
-  expect(workerState.capturedWorkers).toHaveLength(6)
+  expect(workerState.capturedWorkers).toHaveLength(7)
 })
 
 describe("low worker process boot", () => {
@@ -240,7 +248,7 @@ describe("low worker process boot", () => {
   })
 
   test("boots the low Worker at the env-tunable concurrency plus the dedicated profileSnapshot and leaderboard Workers", () => {
-    expect(workerState.capturedWorkers).toHaveLength(6)
+    expect(workerState.capturedWorkers).toHaveLength(7)
     expect(workerState.capturedWorkers[0]?.queueName).toBe("low")
     expect(workerState.capturedWorkers[0]?.options.concurrency).toBe(30)
     expect(workerState.capturedWorkers[1]?.queueName).toBe("profileSnapshot")
@@ -304,6 +312,23 @@ describe("low worker process boot", () => {
     expect(workerState.processContactInfoCapture).not.toHaveBeenCalled()
   })
 
+  test("the adsAttribution Worker is rate limited and runs its jobs behind the owner guard", async () => {
+    const worker = workerState.capturedWorkers[6]
+    const data = { type: "message", data: { workspaceId: "ws-9" } }
+
+    expect(worker?.queueName).toBe("adsAttribution")
+    expect(worker?.options.concurrency).toBe(4)
+    expect(worker?.options.limiter).toEqual({ max: 100, duration: 1000 })
+
+    await worker?.processor({ data })
+
+    expect(workerState.processAdsAttributionJob).toHaveBeenCalledWith(data)
+    expect(workerState.withBlockedOwnerGuard).toHaveBeenCalledWith(
+      "ws-9",
+      expect.any(Function),
+    )
+  })
+
   test("the profileSnapshot Worker is serial and carries the PROFILE_SNAPSHOT_JOBS_PER_SECOND limiter", () => {
     const [, snapshotWorker] = workerState.capturedWorkers
 
@@ -358,7 +383,7 @@ describe("low worker process boot", () => {
     await vi.waitFor(() => {
       expect(exit).toHaveBeenCalledWith(0)
     })
-    expect(workerState.workerClose).toHaveBeenCalledTimes(6)
+    expect(workerState.workerClose).toHaveBeenCalledTimes(7)
     exit.mockRestore()
   })
 

@@ -1,3 +1,4 @@
+export { listDirectConversationIdsByContact } from "./direct-ids"
 export {
   findFirstCustomerMessageScanWindowEnd,
   listFirstCustomerMessageCandidates,

@@ -33,6 +33,7 @@ import type {
   CreateMessageResult,
   DistributedLock,
   EarliestContactMessage,
+  EligibleDirectMessage,
   EmailParentRow,
   FindAIContextMessagesOptions,
   FindAttachmentByIdParams,
@@ -56,6 +57,7 @@ import type {
   ListCommentsQuery,
   ListContactInboxMessagesQuery,
   ListConversationMessagesQuery,
+  ListEligibleDirectMessagesParams,
   ListIncomingTextsByContactInboxParams,
   MessageForTranslation,
   MessageQuotaMarkerKey,
@@ -72,6 +74,7 @@ import type {
   TranslationContextMessage,
   UpdateAttachmentParams,
 } from "../../../repositories/message/message-repository"
+import { compareEligibleDirectMessages } from "../../../repositories/message/message-repository"
 import { getSafeSinceTime } from "../../../repositories/message/safe-since-time"
 import type { RichResponseContentAttributes } from "../../../schema"
 import { runWithStatementTimeout } from "../../../statement-timeout"
@@ -98,6 +101,10 @@ import {
 } from "./attachment-scope"
 import { compareBigintIds, compareIdDesc } from "./bigint-id-order"
 import { eraseContactInboxFromShard } from "./contact-inbox-erase"
+import {
+  exactBoundFloor,
+  queryEligibleDirectMessages,
+} from "./eligible-direct-messages"
 import { readLastMessagesFromShard } from "./last-messages"
 import {
   withCreatedAt,
@@ -3191,6 +3198,35 @@ export class ShardedMessageRepository implements IMessageRepository {
       }),
     )
     return hits.some(Boolean)
+  }
+
+  async listEligibleDirectMessages(
+    params: ListEligibleDirectMessagesParams,
+  ): Promise<EligibleDirectMessage[]> {
+    // The caller's own lower bound is the plan: every readable database is read
+    // from it, with no floor lookup.
+    const scans = this.readableOrThrow(
+      "listEligibleDirectMessages",
+      await this.planScans(
+        "listEligibleDirectMessages",
+        params.workspaceId,
+        [],
+        exactBoundFloor(params.createdAfter),
+      ),
+    )
+    const pages = await Promise.all(
+      scans.map(async (scan) => {
+        try {
+          return await queryEligibleDirectMessages(scan.client, params)
+        } catch (error) {
+          throw this.toStorageError("list eligible direct messages", error)
+        }
+      }),
+    )
+    return pages
+      .flat()
+      .sort(compareEligibleDirectMessages)
+      .slice(0, params.limit)
   }
 
   async findManyByIds(

@@ -1,6 +1,7 @@
 export * from "./account-api-token"
 export * from "./admin-workspace"
 export * from "./ads-analytics"
+export * from "./ads-attribution"
 export * from "./ads-conversion"
 // Sends to Meta, so it stays out of the ads-conversion barrel (a light import for its many users).
 export * from "./ads-conversion/rule-test"

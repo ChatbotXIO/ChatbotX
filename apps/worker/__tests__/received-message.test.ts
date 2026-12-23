@@ -341,6 +341,10 @@ const mockRecordReplyOccurrence = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
 const mockHasIncomingBefore = vi.hoisted(() => vi.fn())
+const mockAdsAttributionHints = vi.hoisted(() => vi.fn())
+const mockEnqueueAdsRecount = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
 const mockEmitChannelOrderCreated = vi.hoisted(() =>
   vi.fn(async (..._args: unknown[]): Promise<void> => undefined),
 )
@@ -349,6 +353,9 @@ const mockRecordContactActivity = vi.hoisted(() =>
 )
 
 vi.mock("@chatbotx.io/business", () => ({
+  adsAttributionHints: mockAdsAttributionHints,
+  enqueueAdsAttributionRecountForTouches: mockEnqueueAdsRecount,
+  isAdsAttributionEnabled: () => true,
   adsConversionService: {
     recordReplyOccurrence: mockRecordReplyOccurrence,
   },
@@ -1411,6 +1418,51 @@ describe("receiveMessage — message repository branch", () => {
       )
     })
 
+    test("asks for a recount from the stored touch time after a referral-only touch", async () => {
+      const occurredAt = new Date("2026-10-20T08:00:00.000Z")
+      const clickedAt = new Date("2026-10-19T08:00:00.000Z")
+      mockRunChannelHandler.mockResolvedValue({
+        message: null,
+        contact: { sourceId: "psid-123" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        referral: googleReferral,
+        occurredAt,
+      })
+      mockUpdateTracking.mockImplementationOnce(
+        (props: { onAdActivity?: (entries: unknown[]) => void }) => {
+          props.onAdActivity?.([{ occurredAt: clickedAt }])
+          return Promise.resolve(null)
+        },
+      )
+
+      await receiveMessage(baseProps)
+
+      expect(mockEnqueueAdsRecount).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactInboxId: "ci-1",
+        touches: [{ occurredAt: clickedAt }],
+      })
+    })
+
+    test("asks for no recount when no touch was recorded", async () => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: null,
+        contact: { sourceId: "psid-123" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        referral: googleReferral,
+      })
+
+      await receiveMessage(baseProps)
+
+      expect(mockEnqueueAdsRecount).toHaveBeenCalledWith(
+        expect.objectContaining({ touches: [] }),
+      )
+    })
+
     test("logs no ad touch for a referral-only delivery without a provider time", async () => {
       mockRunChannelHandler.mockResolvedValue({
         message: null,
@@ -1863,6 +1915,71 @@ describe("receiveMessage — message repository branch", () => {
         messageId: fakeCreatedMessage.id,
         isFirstIncomingMessage: true,
       }),
+    )
+  })
+
+  test("hands the contact inbox's earlier last incoming time to the attribution hints and emits them", async () => {
+    const lastIncomingMessageAt = new Date("2025-12-31T00:00:00Z")
+    mockAdsAttributionHints.mockReturnValue({
+      mayStartConversation: true,
+      hasPhone: true,
+    })
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      lastIncomingMessageAt,
+      contact: fakeContact,
+    })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123", firstName: "Test" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: null,
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockAdsAttributionHints).toHaveBeenCalledWith(
+      expect.objectContaining({ lastIncomingMessageAt }),
+    )
+    expect(mockEmit).toHaveBeenCalledWith(
+      "message:received",
+      expect.objectContaining({ mayStartConversation: true, hasPhone: true }),
+    )
+  })
+
+  test("the attribution hints read nothing, so a failing workspace read after the save cannot stop message:received", async () => {
+    const { workspaceService } = await import("@chatbotx.io/business")
+    const workspaceRow = {
+      isActive: true,
+      startTime: null,
+      endTime: null,
+      timezone: "UTC",
+    }
+    // The first read is the handler's own; any later one fails.
+    vi.mocked(workspaceService.findById)
+      .mockResolvedValueOnce(workspaceRow as never)
+      .mockRejectedValue(new Error("workspace read failed"))
+    mockAdsAttributionHints.mockReturnValue({ mayStartConversation: true })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123", firstName: "Test" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: null,
+    })
+
+    try {
+      await receiveMessage(baseProps)
+    } finally {
+      vi.mocked(workspaceService.findById).mockResolvedValue(
+        workspaceRow as never,
+      )
+    }
+
+    expect(mockEmit).toHaveBeenCalledWith(
+      "message:received",
+      expect.objectContaining({ mayStartConversation: true }),
     )
   })
 
@@ -4819,6 +4936,7 @@ describe("receiveMessage — referral-only events", () => {
           adId: "ad-9",
         },
       },
+      onAdActivity: expect.any(Function),
     })
     // Distinguishes this call from the `persistNewMessageSideEffects` path,
     // which always passes `tx` — this call runs standalone and

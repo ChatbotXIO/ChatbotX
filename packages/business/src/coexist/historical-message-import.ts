@@ -13,6 +13,8 @@ import {
 } from "@chatbotx.io/database/repositories"
 import { type IncomingMessage, toKeepOriginal } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { CONVERSATION_QUIET_MS } from "../ads-attribution/constants"
+import { enqueueAdsAttributionRecount } from "../ads-attribution/recount-enqueue"
 import { contactService } from "../contact/service"
 import { contactInboxService } from "../contact-inbox/service"
 import { conversationService } from "../conversation/service"
@@ -932,6 +934,24 @@ export const bulkImportMessages = async (props: {
     },
     null,
   )
+
+  // The chunk is stored: conversation starts of the contact inbox, those of
+  // the 7 days after the chunk included, are re-derived. The range is the
+  // stored times of the messages inserted, fallback times included.
+  const storedTimes = messages.flatMap((msg) => {
+    const storedAt = messageCreatedAtBySourceId.get(msg.sourceId)
+    return storedAt && insertedMessageBySourceId.has(msg.sourceId)
+      ? [storedAt.getTime()]
+      : []
+  })
+  if (storedTimes.length > 0) {
+    await enqueueAdsAttributionRecount({
+      workspaceId,
+      contactInboxId,
+      from: new Date(Math.min(...storedTimes)),
+      to: new Date(Math.max(...storedTimes) + CONVERSATION_QUIET_MS),
+    })
+  }
 
   return {
     importedMessages,

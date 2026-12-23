@@ -112,6 +112,16 @@ export const contactReferralEventModel = pgTable(
         table.contactInboxId,
       )
       .where(sql`${table.type} = 'ad'`),
+    // The touch an outcome is credited to: the newest ad touch of a contact
+    // inbox in a time range.
+    index("ContactReferralEvent_attribution_touch_idx")
+      .on(
+        table.workspaceId,
+        table.contactInboxId,
+        table.occurredAt.desc(),
+        table.id.desc(),
+      )
+      .where(sql`${table.type} = 'ad'`),
     check(
       "ContactReferralEvent_type_check",
       sql`"type" IN ('ad', 'refLink', 'shortLink', 'qr')`,

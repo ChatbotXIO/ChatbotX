@@ -6,8 +6,12 @@ const {
   mockRecordSendFailure,
   mockRecordDelivered,
   mockAddBulk,
+  mockAdsAddBulk,
+  mockAdsEnabled,
   mockLoggerWarn,
 } = vi.hoisted(() => ({
+  mockAdsAddBulk: vi.fn().mockResolvedValue([]),
+  mockAdsEnabled: vi.fn().mockReturnValue(true),
   mockRecordSendFailure: vi.fn().mockResolvedValue(undefined),
   mockRecordDelivered: vi.fn().mockResolvedValue(true),
   mockAddBulk: vi.fn().mockResolvedValue([]),
@@ -50,6 +54,7 @@ vi.mock("@chatbotx.io/business", () => ({
   contactInboxService: {
     recordSendFailure: mockRecordSendFailure,
   },
+  isAdsAttributionEnabled: mockAdsEnabled,
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -64,6 +69,7 @@ vi.mock("../src/lib/logger", () => ({
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/worker-config")>()),
   contactInfoCaptureQueue: { addBulk: mockAddBulk },
+  adsAttributionQueue: { addBulk: mockAdsAddBulk },
 }))
 
 const { messageListeners } = await import("../src/events/message/listener")
@@ -104,6 +110,8 @@ describe("messageListeners", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockAddBulk.mockResolvedValue([])
+    mockAdsAddBulk.mockResolvedValue([])
+    mockAdsEnabled.mockReturnValue(true)
     mockRecordSendFailure.mockResolvedValue(undefined)
   })
 
@@ -476,6 +484,103 @@ describe("messageListeners", () => {
       } finally {
         vi.useRealTimers()
       }
+    })
+  })
+  describe("ads-attribution", () => {
+    const adsPayload = (overrides: Record<string, unknown> = {}) => ({
+      workspaceId: "ws-1",
+      contactId: "contact-1",
+      contactInboxId: "ci-1",
+      channel: "messenger",
+      inboxId: "inbox-1",
+      occurredAt: new Date("2026-11-18T10:00:00.123Z"),
+      origin: "inbound" as const,
+      messageId: "msg-1",
+      mayStartConversation: true,
+      ...overrides,
+    })
+
+    const adsListener = () => {
+      const listener = messageListeners[
+        messageEventTypeSchema.enum["message:received"]
+      ]?.find((candidate) => candidate.name === "ads-attribution")
+      if (!listener?.handler) {
+        throw new Error("ads-attribution listener is missing")
+      }
+      return listener
+    }
+
+    const enqueuedJobs = () =>
+      (mockAdsAddBulk.mock.calls[0]?.[0] ?? []) as {
+        data: unknown
+        opts: { jobId: string }
+      }[]
+
+    test("enqueues one deduplicated job for a message that may start a conversation", async () => {
+      await adsListener().handler?.([adsPayload()])
+
+      expect(enqueuedJobs()).toHaveLength(1)
+      expect(enqueuedJobs()[0]?.opts.jobId).toBe("msg-msg-1")
+      expect(enqueuedJobs()[0]?.opts.jobId).not.toContain(":")
+      expect(enqueuedJobs()[0]?.data).toEqual({
+        type: "message",
+        data: {
+          workspaceId: "ws-1",
+          contactInboxId: "ci-1",
+          messageId: "msg-1",
+          messageCreatedAt: "2026-11-18T10:00:00.123Z",
+          conversationCandidate: true,
+          phone: false,
+        },
+      })
+    })
+
+    test("a phone number alone is enough for a job", async () => {
+      await adsListener().handler?.([
+        adsPayload({ mayStartConversation: undefined, hasPhone: true }),
+      ])
+
+      expect(enqueuedJobs()[0]?.data).toMatchObject({
+        data: { conversationCandidate: false, phone: true },
+      })
+    })
+
+    test("a message inside an active conversation enqueues nothing", async () => {
+      await adsListener().handler?.([
+        adsPayload({ mayStartConversation: undefined }),
+      ])
+
+      expect(mockAdsAddBulk).not.toHaveBeenCalled()
+    })
+
+    test("skips a message that is not inbound or has no id", async () => {
+      await adsListener().handler?.([
+        adsPayload({ origin: undefined }),
+        adsPayload({ messageId: undefined }),
+      ])
+
+      expect(mockAdsAddBulk).not.toHaveBeenCalled()
+    })
+
+    test("the kill switch off enqueues nothing", async () => {
+      mockAdsEnabled.mockReturnValue(false)
+
+      await adsListener().handler?.([adsPayload()])
+
+      expect(mockAdsAddBulk).not.toHaveBeenCalled()
+    })
+
+    test("a queue failure is logged with the error, not thrown", async () => {
+      const err = new Error("redis down")
+      mockAdsAddBulk.mockRejectedValueOnce(err)
+
+      await expect(
+        adsListener().handler?.([adsPayload()]),
+      ).resolves.toBeUndefined()
+      expect(mockLoggerWarn).toHaveBeenCalledWith(
+        expect.objectContaining({ err }),
+        "ads-attribution: enqueue failed",
+      )
     })
   })
 })

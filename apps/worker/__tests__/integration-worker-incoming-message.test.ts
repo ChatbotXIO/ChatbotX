@@ -384,6 +384,9 @@ vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  adsAttributionHints: () => ({}),
+  enqueueAdsAttributionRecountForTouches: vi.fn(),
+  isAdsAttributionEnabled: () => false,
   // Ads-eligible channels store the contactReplied occurrence with the
   // persisted message; these tests are about routing, not that occurrence.
   adsConversionService: {
