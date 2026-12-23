@@ -115,6 +115,31 @@ export const withQuotaCompensation = async <T>(
 }
 
 /**
+ * A `keep_row` channel keeps its satellite after a disconnect, and that row's
+ * identity is unique across workspaces: without this, an account disconnected
+ * in one workspace could never be connected in another. Runs in the connect's
+ * own transaction, so a failed insert restores the released row.
+ */
+const releaseIdentityHeldElsewhere = async (input: {
+  tx: DatabaseClient
+  workspaceId: string
+  sourceId: string
+  store: ConnectionStoreBinding
+}): Promise<void> => {
+  const released = await input.store.releaseIdentityHeldByDisconnected?.(
+    input.sourceId,
+    input.workspaceId,
+    input.tx,
+  )
+  if (released) {
+    logger.info(
+      { workspaceId: input.workspaceId, sourceId: input.sourceId, released },
+      "connection: released an identity a disconnected workspace still held",
+    )
+  }
+}
+
+/**
  * Saves auth/config to an existing satellite row when its foreign key still
  * matches, otherwise recreates that satellite row. A disconnected
  * `delete_row` connection retains its stale foreign key after its satellite
@@ -152,6 +177,12 @@ export const saveOrInsertSatellite = async (input: {
       if (!input.inboxId) {
         throw new Error("Channel connection requires an inbox ID")
       }
+      await releaseIdentityHeldElsewhere({
+        tx: input.tx,
+        workspaceId: input.workspaceId,
+        sourceId: input.descriptor.sourceId,
+        store: input.store,
+      })
       const inserted = await input.store.insertRow(
         {
           kind: "channel",

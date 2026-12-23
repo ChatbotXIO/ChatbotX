@@ -2081,7 +2081,9 @@ describe("ConnectionService.completeAuthorization", () => {
     )
   })
 
-  it("marks a keep_row candidate held by another workspace's disconnected connection as other_workspace (F4)", async () => {
+  const completeTiktokAuthorization = async (
+    connections: { sourceId: string; workspaceId: string; status: string }[],
+  ) => {
     mocks.findByNonce.mockResolvedValue({
       id: "session-1",
       workspaceId: "ws-1",
@@ -2098,13 +2100,7 @@ describe("ConnectionService.completeAuthorization", () => {
       actorUserId: "user-1",
       status: "authorized",
     })
-    mocks.findByProviderAndSourceIdsAnyWorkspace.mockResolvedValue([
-      {
-        sourceId: "page-1",
-        workspaceId: "ws-2",
-        status: "disconnected",
-      },
-    ])
+    mocks.findByProviderAndSourceIdsAnyWorkspace.mockResolvedValue(connections)
     await connectionService.completeAuthorization({
       sessionId: "session-1",
       nonce: "nonce-abc",
@@ -2112,6 +2108,44 @@ describe("ConnectionService.completeAuthorization", () => {
       callbackUrl: "https://app.example.test/callback",
       credential: {},
     })
+  }
+
+  it("offers a keep_row candidate another workspace has disconnected: the connect releases its leftover row", async () => {
+    await completeTiktokAuthorization([
+      { sourceId: "page-1", workspaceId: "ws-2", status: "disconnected" },
+    ])
+    expect(mocks.attachAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targets: [expect.objectContaining({ id: "page-1", selectable: true })],
+      }),
+    )
+  })
+
+  it.each([
+    "needs_reauth",
+    "paused",
+  ])("marks a keep_row candidate another workspace still holds (%s) as other_workspace (F4)", async (status) => {
+    await completeTiktokAuthorization([
+      { sourceId: "page-1", workspaceId: "ws-2", status },
+    ])
+    expect(mocks.attachAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targets: [
+          expect.objectContaining({
+            id: "page-1",
+            selectable: false,
+            alreadyConnected: "other_workspace",
+          }),
+        ],
+      }),
+    )
+  })
+
+  it("reports other_workspace when this workspace's own row is disconnected but another still holds the account", async () => {
+    await completeTiktokAuthorization([
+      { sourceId: "page-1", workspaceId: "ws-1", status: "disconnected" },
+      { sourceId: "page-1", workspaceId: "ws-2", status: "needs_reauth" },
+    ])
     expect(mocks.attachAuthorization).toHaveBeenCalledWith(
       expect.objectContaining({
         targets: [
