@@ -111,7 +111,7 @@
     "libphonenumber-js": "catalog:",
     "linkedom": "^0.18.12",
     "mailparser": "catalog:",
-    "mammoth": "^1.12.0",
+    "mammoth": "^1.12.3",
     "mime-types": "catalog:",
     "p-limit": "^7.3.0",
     "pdf-parse-new": "2.0.0",
