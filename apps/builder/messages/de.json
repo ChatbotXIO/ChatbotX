@@ -8927,6 +8927,7 @@
     "portalCustomDomain": "Benutzerdefinierte Domain",
     "portalPaymentProcessor": "Zahlungsdienstleister",
     "portalSmtp": "SMTP-Einstellungen",
+    "portalResellerApi": "Reseller-API",
     "portalPricingPage": "Preise",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

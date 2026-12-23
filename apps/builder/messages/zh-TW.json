@@ -8973,6 +8973,7 @@
     "portalCustomDomain": "自訂網域",
     "portalPaymentProcessor": "支付處理器",
     "portalSmtp": "SMTP設定",
+    "portalResellerApi": "經銷商 API",
     "portalPricingPage": "定價",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

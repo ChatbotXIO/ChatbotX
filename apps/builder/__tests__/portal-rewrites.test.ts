@@ -26,6 +26,7 @@ describe("portal rewrites", () => {
         "/api/billing/custom/:path*",
         `${PORTAL}/portal/api/billing/custom/:path*`,
       ],
+      ["/api/reseller/:path*", `${PORTAL}/portal/api/reseller/:path*`],
     ])
   })
 
@@ -36,6 +37,7 @@ describe("portal rewrites", () => {
     ["/checkout/success", "/portal/checkout/success"],
     ["/api/billing/webhook", "/portal/api/billing/webhook"],
     ["/api/billing/custom/orders", "/portal/api/billing/custom/orders"],
+    ["/api/reseller/v1/plans", "/portal/api/reseller/v1/plans"],
   ])("forwards %s", (pathname, target) => {
     expect(resolvePortalDestination(pathname, PORTAL)).toBe(
       `${PORTAL}${target}`,
@@ -48,6 +50,7 @@ describe("portal rewrites", () => {
     "/pricing-guide",
     "/api/billing/webhook-logs",
     "/api/licenses/refresh",
+    "/api/resellers",
     "/api/contacts",
   ])("leaves %s to the builder", (pathname) => {
     expect(resolvePortalDestination(pathname, PORTAL)).toBeNull()

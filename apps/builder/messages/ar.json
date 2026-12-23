@@ -8531,6 +8531,7 @@
     "portalCustomDomain": "النطاق المخصص",
     "portalPaymentProcessor": "معالج الدفع",
     "portalSmtp": "إعدادات SMTP",
+    "portalResellerApi": "واجهة API للموزّعين",
     "portalPricingPage": "التسعير",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

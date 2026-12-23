@@ -22,6 +22,7 @@ export const credentialTypes = z.enum([
   "tiktokPublishing",
   "tiktokAds",
   "make",
+  "reseller_api",
 ])
 export type CredentialType = z.infer<typeof credentialTypes>
 
@@ -472,6 +473,24 @@ export const makeCredentialPublicSchema = makeCredentialSchema.pick({
 })
 export type MakeCredentialPublic = z.infer<typeof makeCredentialPublicSchema>
 
+// Key of a reseller's Reseller API (`rsk_…`), one per reseller. `apiKeyHash` is
+// the sha256 of the key; the key itself is shown once and never stored.
+export const resellerApiCredentialSchema = z.object({
+  apiKeyHash: z.string(),
+  keyPrefix: z.string().max(48),
+  createdAt: z.iso.datetime(),
+})
+export type ResellerApiCredential = z.infer<typeof resellerApiCredentialSchema>
+
+export const resellerApiCredentialPublicSchema =
+  resellerApiCredentialSchema.pick({
+    keyPrefix: true,
+    createdAt: true,
+  })
+export type ResellerApiCredentialPublic = z.infer<
+  typeof resellerApiCredentialPublicSchema
+>
+
 export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
@@ -493,6 +512,7 @@ export const credentialSchemas = {
   tiktokPublishing: tiktokPublishingCredentialSchema,
   tiktokAds: tiktokAdsCredentialSchema,
   make: makeCredentialSchema,
+  reseller_api: resellerApiCredentialSchema,
 } as const
 
 export const credentialPublicSchemas = {
@@ -516,6 +536,7 @@ export const credentialPublicSchemas = {
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
   tiktokAds: tiktokAdsCredentialPublicSchema,
   make: makeCredentialPublicSchema,
+  reseller_api: resellerApiCredentialPublicSchema,
 } as const
 
 export type CredentialByType = {
@@ -539,6 +560,7 @@ export type CredentialByType = {
   tiktokPublishing: TiktokPublishingCredential
   tiktokAds: TiktokAdsCredential
   make: MakeCredential
+  reseller_api: ResellerApiCredential
 }
 
 export type CredentialPublicByType = {
@@ -562,6 +584,7 @@ export type CredentialPublicByType = {
   tiktokPublishing: TiktokPublishingCredentialPublic
   tiktokAds: TiktokAdsCredentialPublic
   make: MakeCredentialPublic
+  reseller_api: ResellerApiCredentialPublic
 }
 
 // ─── Update schemas (credential fields required except deliberate optionals) ─

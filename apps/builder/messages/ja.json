@@ -8927,6 +8927,7 @@
     "portalCustomDomain": "カスタムドメイン",
     "portalPaymentProcessor": "決済サービス",
     "portalSmtp": "SMTP設定",
+    "portalResellerApi": "リセラーAPI",
     "portalPricingPage": "料金",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

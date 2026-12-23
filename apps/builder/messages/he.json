@@ -6322,6 +6322,7 @@
     "portalCustomDomain": "דומיין מותאם אישית",
     "portalPaymentProcessor": "מעבד תשלומים",
     "portalSmtp": "הגדרות SMTP",
+    "portalResellerApi": "API למשווקים",
     "portalPricingPage": "תמחור",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

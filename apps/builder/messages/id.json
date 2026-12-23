@@ -8927,6 +8927,7 @@
     "portalCustomDomain": "Domain Khusus",
     "portalPaymentProcessor": "Pemroses Pembayaran",
     "portalSmtp": "Pengaturan SMTP",
+    "portalResellerApi": "API Reseller",
     "portalPricingPage": "Harga",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

@@ -8927,6 +8927,7 @@
     "portalCustomDomain": "Brugerdefineret Domain",
     "portalPaymentProcessor": "Payment Processor",
     "portalSmtp": "SMTP Indstillinger",
+    "portalResellerApi": "Forhandler-API",
     "portalPricingPage": "Pricing",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",

@@ -9165,6 +9165,7 @@
     "portalCustomDomain": "Tên miền tùy chỉnh",
     "portalPaymentProcessor": "Cổng thanh toán",
     "portalSmtp": "Cài đặt SMTP",
+    "portalResellerApi": "API cho reseller",
     "portalPricingPage": "Bảng giá",
     "billingGroup": "Thanh toán",
     "settingsGroup": "Cài đặt",

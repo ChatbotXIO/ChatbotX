@@ -8927,6 +8927,7 @@
     "portalCustomDomain": "Özel Alan Adı",
     "portalPaymentProcessor": "Ödeme İşlemcisi",
     "portalSmtp": "SMTP Ayarları",
+    "portalResellerApi": "Bayi API'si",
     "portalPricingPage": "Fiyatlandırma",
     "billingGroup": "Billing",
     "settingsGroup": "Settings",
