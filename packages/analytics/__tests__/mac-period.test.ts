@@ -6,6 +6,7 @@ import {
   isUsageResetDue,
   ledgerMonths,
   ledgerWindows,
+  nextUsageReset,
   secondsUntilEndOfHour,
   truncateHourInTimezone,
   type UsageAccount,
@@ -657,5 +658,134 @@ describe("usage resets over time", () => {
       "2027-01",
       "2027-02",
     ])
+  })
+})
+
+describe("nextUsageReset", () => {
+  const date = (value: string) => new Date(value)
+  const isDueAt = (at: Date, account: UsageAccount, stamp: Date) =>
+    isUsageResetDue({
+      now: at,
+      monthStart: usageMonth(at, account).start,
+      stamp,
+      periodStart: account.periodStart,
+    })
+
+  test.each([
+    [
+      "a monthly period",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: date("2026-03-10T08:00:00Z"),
+        periodEnd: date("2026-04-10T08:00:00Z"),
+        createdAt: date("2025-01-01T00:00:00Z"),
+        usageStart: date("2026-03-10T08:00:00Z"),
+      },
+      "2026-04-10T08:00:00Z",
+    ],
+    [
+      "a monthly period ending on a later day than it started",
+      "2026-03-29T00:00:00Z",
+      {
+        periodStart: date("2026-02-28T00:00:00Z"),
+        periodEnd: date("2026-03-31T00:00:00Z"),
+        createdAt: date("2025-01-01T00:00:00Z"),
+        usageStart: date("2026-02-28T00:00:00Z"),
+      },
+      "2026-03-31T00:00:00Z",
+    ],
+    [
+      "a monthly period that starts within a minute",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: date("2026-02-28T10:00:30Z"),
+        periodEnd: date("2026-03-31T10:00:30Z"),
+        createdAt: date("2025-01-01T00:00:00Z"),
+        usageStart: date("2026-02-28T10:00:00Z"),
+      },
+      "2026-03-31T10:00:30Z",
+    ],
+    [
+      "a yearly period",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: date("2026-01-31T00:00:00Z"),
+        periodEnd: date("2027-01-31T00:00:00Z"),
+        createdAt: date("2025-01-01T00:00:00Z"),
+        usageStart: date("2026-02-28T00:00:00Z"),
+      },
+      "2026-03-31T00:00:00Z",
+    ],
+    [
+      "a lifetime grant",
+      "2026-05-20T00:00:00Z",
+      {
+        periodStart: date("2025-02-12T00:00:00Z"),
+        periodEnd: null,
+        createdAt: date("2025-01-01T00:00:00Z"),
+        usageStart: date("2026-05-12T00:00:00Z"),
+      },
+      "2026-06-12T00:00:00Z",
+    ],
+    [
+      "Free",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: null,
+        periodEnd: null,
+        createdAt: date("2025-01-05T00:00:00Z"),
+        usageStart: date("2026-03-05T00:00:00Z"),
+      },
+      "2026-04-05T00:00:00Z",
+    ],
+    [
+      "Free after a period that started mid-month",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: null,
+        periodEnd: null,
+        createdAt: date("2025-01-05T00:00:00Z"),
+        usageStart: date("2026-03-18T00:00:00Z"),
+      },
+      "2026-04-18T00:00:00Z",
+    ],
+    [
+      "an unstamped row",
+      "2026-03-20T00:00:00Z",
+      {
+        periodStart: null,
+        periodEnd: null,
+        createdAt: date("2025-01-05T00:00:00Z"),
+        usageStart: null,
+      },
+      "2026-04-05T00:00:00Z",
+    ],
+  ])("is the first moment a reset is due for %s", (_label, now, account, expected) => {
+    const reset = nextUsageReset(date(now), account)
+
+    expect(reset).toEqual(date(expected))
+    // An unstamped row is stamped with the month running now.
+    const stamp = account.usageStart ?? usageMonth(date(now), account).start
+    expect(isDueAt(reset, account, stamp)).toBe(true)
+    const earlier = [reset.getTime() - 60_000]
+    for (let at = date(now).getTime(); at < reset.getTime(); at += 3_600_000) {
+      earlier.push(at)
+    }
+    expect(
+      earlier.filter((at) => isDueAt(new Date(at), account, stamp)),
+    ).toEqual([])
+  })
+
+  test("is the reset after the one already due", () => {
+    const account: UsageAccount = {
+      periodStart: null,
+      periodEnd: null,
+      createdAt: date("2025-01-05T00:00:00Z"),
+      usageStart: date("2026-01-05T00:00:00Z"),
+    }
+
+    expect(nextUsageReset(date("2026-03-20T00:00:00Z"), account)).toEqual(
+      date("2026-04-05T00:00:00Z"),
+    )
   })
 })
