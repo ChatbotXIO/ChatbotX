@@ -6818,7 +6818,8 @@
       "disconnected": "切断済み"
     },
     "lastError": {
-      "sessionExpired": "TikTok はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、TikTok アプリで QR コードを読み取ってください。"
+      "sessionExpired": "TikTok はこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。「再接続」を押して、TikTok アプリで QR コードを読み取ってください。",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "問題が発生しました。もう一度お試しください。"
@@ -6846,8 +6847,44 @@
         "qrNotReady": "QRコードを準備できませんでした。数分後にもう一度お試しください。",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTokアカウントを接続できませんでした。もう一度お試しください。"
-      }
+        "unknown": "TikTokアカウントを接続できませんでした。もう一度お試しください。",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "このTikTokアカウントのプロキシ",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "プロキシ",
+      "edit": "プロキシ",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "保存済みのプロキシ：",
+      "inUse": "使用中",
+      "listLabel": "プロキシのアドレス（1行に1つ）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "優先順：最初に動くものを使い、残りは予備です。最大10個。",
+      "tooMany": "プロキシは最大{max}個です。",
+      "test": "テスト",
+      "lineOk": "{line}行目：TikTok に接続できます（{ms} ms）。",
+      "lineFailed": "{line}行目：{reason}",
+      "reasons": {
+        "invalidUrl": "プロキシのアドレスが正しくありません。http://ユーザー:パスワード@IP:ポート の形式で入力してください。",
+        "blocked": "このアドレスはプライベートまたは内部のアドレスのため使えません。",
+        "unreachable": "このアドレスから応答がありません。IPとポートを確認してください。",
+        "authFailed": "ユーザー名またはパスワードが違います。",
+        "rejected": "プロキシがTikTokへの接続を拒否しました。",
+        "tiktokUnreachable": "プロキシがTikTokに届きませんでした。",
+        "timeout": "プロキシが時間内に応答しませんでした。"
+      },
+      "testFirst": "保存する前にプロキシをテストしてください。少なくとも1つが動く必要があります。",
+      "save": "保存",
+      "saved": "Proxies saved",
+      "needsRescan": "アドレスが変わったため、TikTokがこのアカウントをログアウトしました。QRコードをもう一度読み取ってください。"
     }
   },
   "telegram": {

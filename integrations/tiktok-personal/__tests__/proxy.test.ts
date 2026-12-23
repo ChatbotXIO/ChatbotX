@@ -1,0 +1,387 @@
+import { once } from "node:events"
+import { createServer, request as httpRequest, type Server } from "node:http"
+import { type AddressInfo, connect, type Socket } from "node:net"
+import { HttpsProxyAgent } from "https-proxy-agent"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import {
+  buildTiktokProxyOptions,
+  decryptTiktokProxyUrls,
+  describeTiktokProxy,
+  encryptTiktokProxyUrls,
+  MAX_TIKTOK_PROXIES,
+  parseTiktokProxyUrl,
+  pickWorkingTiktokProxy,
+  readTiktokProxyUrl,
+  readTiktokProxyUrls,
+  TiktokProxyUrlError,
+  toTiktokQrLoginProxy,
+} from "../src/lib/proxy"
+import { testTiktokProxy } from "../src/lib/proxy-check"
+
+const PASSWORD = /s3cret/
+
+const listen = async (server: Server): Promise<number> => {
+  server.listen(0, "127.0.0.1")
+  await once(server, "listening")
+  return (server.address() as AddressInfo).port
+}
+
+/**
+ * A forward proxy like Squid or tinyproxy: tunnels `CONNECT` (every https
+ * call, which is all of TikTok) and relays plain http requests, recording the
+ * `host:port` each one went to. With `connectStatus`, it answers every
+ * `CONNECT` with that status instead of a tunnel.
+ */
+const startConnectProxy = async (options: { connectStatus?: number } = {}) => {
+  const targets: string[] = []
+  const sockets = new Set<Socket>()
+  const server = createServer((request, response) => {
+    const target = new URL(request.url ?? "")
+    targets.push(target.host)
+    request.pipe(
+      httpRequest(
+        target,
+        { method: request.method, headers: request.headers },
+        (upstreamResponse) => {
+          response.writeHead(
+            upstreamResponse.statusCode ?? 502,
+            upstreamResponse.headers,
+          )
+          upstreamResponse.pipe(response)
+        },
+      ),
+    )
+  })
+  server.on("connect", (request, clientSocket: Socket, head) => {
+    const target = request.url ?? ""
+    targets.push(target)
+    if (options.connectStatus) {
+      clientSocket.end(`HTTP/1.1 ${options.connectStatus} No\r\n\r\n`)
+      return
+    }
+    const [host, port] = target.split(":")
+    const upstream = connect(Number(port), host, () => {
+      clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n")
+      upstream.write(head)
+      upstream.pipe(clientSocket)
+      clientSocket.pipe(upstream)
+    })
+    for (const socket of [clientSocket, upstream]) {
+      sockets.add(socket)
+      socket.on("error", () => undefined)
+      socket.on("close", () => sockets.delete(socket))
+    }
+  })
+  const port = await listen(server)
+  return {
+    url: `http://127.0.0.1:${port}`,
+    targets,
+    close: async () => {
+      for (const socket of sockets) {
+        socket.destroy()
+      }
+      server.close()
+      await once(server, "close")
+    },
+  }
+}
+
+describe("buildTiktokProxyOptions", () => {
+  let upstream: Server
+  let upstreamPort: number
+  let proxy: Awaited<ReturnType<typeof startConnectProxy>>
+  let otherProxy: Awaited<ReturnType<typeof startConnectProxy>>
+
+  beforeAll(async () => {
+    upstream = createServer((request, response) => {
+      response.setHeader("set-cookie", ["a=1; Path=/", "b=2; Path=/"])
+      response.end(JSON.stringify({ path: request.url }))
+    })
+    upstreamPort = await listen(upstream)
+    proxy = await startConnectProxy()
+    otherProxy = await startConnectProxy()
+  })
+
+  afterAll(async () => {
+    await proxy.close()
+    await otherProxy.close()
+    upstream.close()
+  })
+
+  it("adds nothing without a proxy, so tca-js keeps its defaults", () => {
+    expect(buildTiktokProxyOptions(null)).toEqual({})
+    expect(buildTiktokProxyOptions(undefined)).toEqual({})
+    expect(buildTiktokProxyOptions("")).toEqual({})
+  })
+
+  it("sends tca-js HTTP calls through the proxy, keeping every cookie", async () => {
+    const options = buildTiktokProxyOptions(proxy.url)
+    expect(options.fetch).toBeTypeOf("function")
+    proxy.targets.length = 0
+
+    const response = await (options.fetch as typeof fetch)(
+      `http://127.0.0.1:${upstreamPort}/api/v1/im/message`,
+      { method: "POST", body: "v=1" },
+    )
+
+    expect(await response.json()).toEqual({ path: "/api/v1/im/message" })
+    expect(response.headers.getSetCookie()).toEqual([
+      "a=1; Path=/",
+      "b=2; Path=/",
+    ])
+    expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+  })
+
+  it("gives the message socket an agent that tunnels through the proxy", async () => {
+    const { wsAgent } = buildTiktokProxyOptions(proxy.url)
+    expect(wsAgent).toBeInstanceOf(HttpsProxyAgent)
+    proxy.targets.length = 0
+
+    const body = await new Promise<string>((resolve, reject) => {
+      httpRequest(
+        `http://127.0.0.1:${upstreamPort}/ws`,
+        { agent: wsAgent as HttpsProxyAgent<string> },
+        (response) => {
+          let text = ""
+          response.on("data", (chunk) => {
+            text += chunk
+          })
+          response.on("end", () => resolve(text))
+        },
+      )
+        .on("error", reject)
+        .end()
+    })
+
+    expect(JSON.parse(body)).toEqual({ path: "/ws" })
+    expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+  })
+
+  it("keeps two channels' proxies apart and reuses one set per URL", async () => {
+    expect(buildTiktokProxyOptions(proxy.url)).toBe(
+      buildTiktokProxyOptions(proxy.url),
+    )
+    const first = buildTiktokProxyOptions(proxy.url).fetch as typeof fetch
+    const second = buildTiktokProxyOptions(otherProxy.url).fetch as typeof fetch
+    proxy.targets.length = 0
+    otherProxy.targets.length = 0
+
+    await (await first(`http://127.0.0.1:${upstreamPort}/one`)).text()
+    await (await second(`http://127.0.0.1:${upstreamPort}/two`)).text()
+
+    expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+    expect(otherProxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+  })
+
+  it.each([
+    "user:s3cret@203.0.113.7:3128",
+    "socks5://user:s3cret@203.0.113.7:1080",
+    "http://user:s3cret@ bad host",
+    "http://user:s3cret@203.0.113.7:3128/path",
+  ])("rejects %s without echoing its password", (value) => {
+    expect(() => buildTiktokProxyOptions(value)).toThrowError(
+      TiktokProxyUrlError,
+    )
+    expect(() => buildTiktokProxyOptions(value)).not.toThrowError(PASSWORD)
+  })
+})
+
+describe("toTiktokQrLoginProxy", () => {
+  it("hands Chrome the server alone and the decoded credentials apart", () => {
+    expect(
+      toTiktokQrLoginProxy("http://us%40er:s3c%3Aret@203.0.113.7:3128"),
+    ).toEqual({
+      server: "http://203.0.113.7:3128",
+      username: "us@er",
+      password: "s3c:ret",
+    })
+    expect(toTiktokQrLoginProxy("https://proxy.example")).toEqual({
+      server: "https://proxy.example",
+    })
+  })
+})
+
+describe("proxy lists", () => {
+  const session = { v: 1 as const, iv: "iv", text: "x", tag: "t" }
+  const A = "http://user:pass@203.0.113.7:3128"
+  const B = "http://203.0.113.8:8080"
+
+  it("stores the list encrypted and reads the proxy in use", async () => {
+    const proxy = await encryptTiktokProxyUrls({ tiktokUserId: "uid-1" }, [
+      A,
+      B,
+    ])
+    expect(JSON.stringify(proxy)).not.toContain("pass")
+    const auth = { tiktokUserId: "uid-1", session, proxy }
+    expect(await readTiktokProxyUrls(auth)).toEqual([`${A}/`, `${B}/`])
+    expect(await readTiktokProxyUrl(auth)).toBe(`${A}/`)
+    expect(await readTiktokProxyUrl({ ...auth, proxyActive: 1 })).toBe(`${B}/`)
+    // Past the end of a shorter list: back to the first.
+    expect(await readTiktokProxyUrl({ ...auth, proxyActive: 5 })).toBe(`${A}/`)
+  })
+
+  it("reads nothing for an account without proxies", async () => {
+    const auth = { tiktokUserId: "uid-1", session }
+    expect(await readTiktokProxyUrls(auth)).toEqual([])
+    expect(await readTiktokProxyUrl(auth)).toBeNull()
+  })
+
+  it("binds a list to its owner: another account or a login cannot read it", async () => {
+    const proxy = await encryptTiktokProxyUrls({ tiktokUserId: "uid-1" }, [A])
+    await expect(
+      decryptTiktokProxyUrls({ tiktokUserId: "uid-2" }, proxy),
+    ).rejects.toThrow()
+    await expect(
+      decryptTiktokProxyUrls({ qrLoginId: "uid-1" }, proxy),
+    ).rejects.toThrow()
+
+    const forLogin = await encryptTiktokProxyUrls({ qrLoginId: "login-1" }, [
+      A,
+      B,
+    ])
+    expect(
+      await decryptTiktokProxyUrls({ qrLoginId: "login-1" }, forLogin),
+    ).toEqual([`${A}/`, `${B}/`])
+    await expect(
+      decryptTiktokProxyUrls({ qrLoginId: "login-2" }, forLogin),
+    ).rejects.toThrow()
+  })
+
+  it("refuses an empty list, a too long one and a bad URL", async () => {
+    const owner = { tiktokUserId: "uid-1" }
+    await expect(encryptTiktokProxyUrls(owner, [])).rejects.toThrow(
+      TiktokProxyUrlError,
+    )
+    await expect(
+      encryptTiktokProxyUrls(owner, new Array(MAX_TIKTOK_PROXIES + 1).fill(A)),
+    ).rejects.toThrow(TiktokProxyUrlError)
+    await expect(
+      encryptTiktokProxyUrls(owner, [A, "socks5://x:1"]),
+    ).rejects.toThrow(TiktokProxyUrlError)
+  })
+})
+
+describe("pickWorkingTiktokProxy", () => {
+  const urls = ["a", "b", "c"]
+  const working =
+    (...alive: string[]) =>
+    (url: string) =>
+      Promise.resolve({ ok: alive.includes(url) })
+
+  it("keeps the proxy in use when it answers", async () => {
+    expect(await pickWorkingTiktokProxy(urls, 1, working("b", "c"))).toEqual({
+      status: "ok",
+      index: 1,
+    })
+  })
+
+  it("moves to the next working one, wrapping round", async () => {
+    expect(await pickWorkingTiktokProxy(urls, 1, working("c"))).toEqual({
+      status: "switched",
+      index: 2,
+    })
+    expect(await pickWorkingTiktokProxy(urls, 2, working("a", "b"))).toEqual({
+      status: "switched",
+      index: 0,
+    })
+  })
+
+  it("reports when none answers", async () => {
+    expect(await pickWorkingTiktokProxy(urls, 0, working())).toEqual({
+      status: "allDead",
+    })
+  })
+})
+
+describe("describeTiktokProxy", () => {
+  it("shows the host and port, never the password", () => {
+    expect(describeTiktokProxy("http://user:s3cret@203.0.113.7:3128")).toEqual({
+      host: "203.0.113.7",
+      port: 3128,
+      hasAuth: true,
+    })
+    expect(describeTiktokProxy("https://proxy.example")).toEqual({
+      host: "proxy.example",
+      port: 443,
+      hasAuth: false,
+    })
+    expect(parseTiktokProxyUrl(" http://[::1]:8080 ").hostname).toBe("[::1]")
+  })
+})
+
+describe("testTiktokProxy", () => {
+  let plainUpstream: Server
+  let target: { host: string; port: number }
+  const proxies: Awaited<ReturnType<typeof startConnectProxy>>[] = []
+  const start = async (options?: { connectStatus?: number }) => {
+    const proxy = await startConnectProxy(options)
+    proxies.push(proxy)
+    return proxy
+  }
+
+  beforeAll(async () => {
+    // Answers in plain HTTP: a TLS handshake through the tunnel fails, as it
+    // would when the tunnel does not reach TikTok.
+    plainUpstream = createServer((_request, response) => response.end("no"))
+    target = { host: "127.0.0.1", port: await listen(plainUpstream) }
+  })
+
+  afterAll(async () => {
+    await Promise.all(proxies.map((proxy) => proxy.close()))
+    plainUpstream.close()
+  })
+
+  it("refuses a malformed URL", async () => {
+    expect(await testTiktokProxy("socks5://203.0.113.7:1080")).toEqual({
+      ok: false,
+      reason: "invalidUrl",
+    })
+  })
+
+  it("reports a proxy nothing answers at", async () => {
+    const server = createServer()
+    const port = await listen(server)
+    server.close()
+    await once(server, "close")
+    expect(
+      await testTiktokProxy(`http://127.0.0.1:${port}`, { target }),
+    ).toEqual({ ok: false, reason: "unreachable" })
+  })
+
+  it("tells a refused password apart from a refused tunnel", async () => {
+    const needsAuth = await start({ connectStatus: 407 })
+    const forbidden = await start({ connectStatus: 403 })
+    expect(
+      await testTiktokProxy(needsAuth.url.replace("//", "//u:s3cret@"), {
+        target,
+      }),
+    ).toEqual({ ok: false, reason: "authFailed" })
+    expect(await testTiktokProxy(forbidden.url, { target })).toEqual({
+      ok: false,
+      reason: "rejected",
+    })
+  })
+
+  it("reports a tunnel that does not reach a TLS server", async () => {
+    const proxy = await start()
+    expect(await testTiktokProxy(proxy.url, { target })).toEqual({
+      ok: false,
+      reason: "tiktokUnreachable",
+    })
+    expect(proxy.targets).toEqual([`127.0.0.1:${target.port}`])
+  })
+
+  it("gives up after the timeout", async () => {
+    // Accepts the connection and never answers.
+    const silent = createServer()
+    silent.on("connect", () => undefined)
+    const port = await listen(silent)
+    const result = await testTiktokProxy(`http://127.0.0.1:${port}`, {
+      target,
+      timeoutMs: 200,
+    })
+    silent.closeAllConnections()
+    silent.close()
+    expect(result).toEqual({ ok: false, reason: "timeout" })
+  })
+})

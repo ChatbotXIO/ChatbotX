@@ -6841,7 +6841,8 @@
       "disconnected": "Katkaistu"
     },
     "lastError": {
-      "sessionExpired": "TikTok ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi TikTok-sovelluksella."
+      "sessionExpired": "TikTok ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi TikTok-sovelluksella.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen."
@@ -6869,8 +6870,44 @@
         "qrNotReady": "QR-koodia ei voitu valmistella. Yritä uudelleen muutaman minuutin kuluttua.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTok-tiliä ei voitu yhdistää. Yritä uudelleen."
-      }
+        "unknown": "TikTok-tiliä ei voitu yhdistää. Yritä uudelleen.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "Tämän TikTok-tilin välityspalvelin",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Välityspalvelin",
+      "edit": "Välityspalvelin",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Tallennetut välityspalvelimet:",
+      "inUse": "Käytössä",
+      "listLabel": "Välityspalvelinten osoitteet (yksi per rivi)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Tärkeysjärjestyksessä: ensimmäistä toimivaa käytetään, muut ovat varalla. Enintään 10.",
+      "tooMany": "Enintään {max} välityspalvelinta.",
+      "test": "Testaa",
+      "lineOk": "Rivi {line}: TikTok tavoitetaan ({ms} ms).",
+      "lineFailed": "Rivi {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Virheellinen välityspalvelimen osoite. Käytä muotoa http://käyttäjä:salasana@IP:portti.",
+        "blocked": "Osoite on yksityinen tai sisäinen, eikä sitä voi käyttää.",
+        "unreachable": "Tästä osoitteesta ei vastata. Tarkista IP ja portti.",
+        "authFailed": "Väärä käyttäjätunnus tai salasana.",
+        "rejected": "Välityspalvelin kieltäytyi yhdistämästä TikTokon.",
+        "tiktokUnreachable": "Välityspalvelin ei tavoittanut TikToka.",
+        "timeout": "Välityspalvelin ei vastannut ajoissa."
+      },
+      "testFirst": "Testaa välityspalvelimet ennen tallennusta: vähintään yhden on toimittava.",
+      "save": "Tallenna",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok kirjasi tilin ulos osoitteen vaihduttua. Skannaa QR-koodi uudelleen."
     }
   },
   "telegram": {

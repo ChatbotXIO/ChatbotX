@@ -6841,7 +6841,8 @@
       "disconnected": "Deconectat"
     },
     "lastError": {
-      "sessionExpired": "TikTok nu mai acceptă această autentificare (deconectată sau expirată). Apăsați Reconectare și scanați codul QR cu aplicația TikTok."
+      "sessionExpired": "TikTok nu mai acceptă această autentificare (deconectată sau expirată). Apăsați Reconectare și scanați codul QR cu aplicația TikTok.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "A apărut o eroare. Încearcă din nou."
@@ -6869,8 +6870,44 @@
         "qrNotReady": "Codul QR nu a putut fi pregătit. Încearcă din nou peste câteva minute.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "Contul TikTok nu a putut fi conectat. Încearcă din nou."
-      }
+        "unknown": "Contul TikTok nu a putut fi conectat. Încearcă din nou.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "Proxy pentru acest cont TikTok",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Proxy-uri salvate:",
+      "inUse": "În uz",
+      "listLabel": "Adrese proxy (câte una pe linie)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "În ordinea preferinței: se folosește primul care funcționează, celelalte sunt de rezervă. Până la 10.",
+      "tooMany": "Până la {max} proxy-uri.",
+      "test": "Testează",
+      "lineOk": "Linia {line}: TikTok poate fi accesat ({ms} ms).",
+      "lineFailed": "Linia {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Adresă de proxy invalidă. Folosește http://utilizator:parolă@IP:port.",
+        "blocked": "Această adresă este privată sau internă și nu poate fi folosită.",
+        "unreachable": "Nu răspunde nimic la această adresă. Verifică IP-ul și portul.",
+        "authFailed": "Nume de utilizator sau parolă greșite.",
+        "rejected": "Proxy-ul a refuzat conectarea la TikTok.",
+        "tiktokUnreachable": "Proxy-ul nu a putut ajunge la TikTok.",
+        "timeout": "Proxy-ul nu a răspuns la timp."
+      },
+      "testFirst": "Testați proxy-urile înainte de salvare: cel puțin unul trebuie să funcționeze.",
+      "save": "Salvează",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok a deconectat contul după schimbarea adresei. Scanează din nou codul QR."
     }
   },
   "telegram": {

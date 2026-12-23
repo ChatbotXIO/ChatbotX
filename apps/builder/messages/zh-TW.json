@@ -6887,7 +6887,8 @@
       "disconnected": "已中斷連接"
     },
     "lastError": {
-      "sessionExpired": "TikTok 已不再接受此登入（已登出或已過期）。請點擊「重新連線」，並用 TikTok 應用程式掃描 QR 碼。"
+      "sessionExpired": "TikTok 已不再接受此登入（已登出或已過期）。請點擊「重新連線」，並用 TikTok 應用程式掃描 QR 碼。",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "發生問題，請再試一次。"
@@ -6915,8 +6916,44 @@
         "qrNotReady": "無法產生 QR 碼。請幾分鐘後再試一次。",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "無法連接 TikTok 帳號，請再試一次。"
-      }
+        "unknown": "無法連接 TikTok 帳號，請再試一次。",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "此 TikTok 帳號的代理",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "代理",
+      "edit": "代理",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "已儲存的代理：",
+      "inUse": "使用中",
+      "listLabel": "代理位址（每行一個）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "依優先順序：使用第一個可用的，其餘為備用。最多 10 個。",
+      "tooMany": "最多 {max} 個代理。",
+      "test": "測試",
+      "lineOk": "第 {line} 行：可以連線 TikTok（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "reasons": {
+        "invalidUrl": "代理位址無效。請使用 http://使用者:密碼@IP:連接埠。",
+        "blocked": "此位址為私有或內部位址，無法使用。",
+        "unreachable": "此位址沒有回應。請檢查 IP 和連接埠。",
+        "authFailed": "使用者名稱或密碼錯誤。",
+        "rejected": "代理拒絕連線到 TikTok。",
+        "tiktokUnreachable": "代理無法連到 TikTok。",
+        "timeout": "代理未及時回應。"
+      },
+      "testFirst": "儲存前請先測試代理：至少要有一個可用。",
+      "save": "儲存",
+      "saved": "Proxies saved",
+      "needsRescan": "位址變更後 TikTok 已將此帳號登出。請重新掃描 QR 碼。"
     }
   },
   "telegram": {

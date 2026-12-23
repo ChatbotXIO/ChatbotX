@@ -16,12 +16,21 @@ Connects a **personal TikTok account** (not a TikTok Business account; that is t
 
 ## QR login
 
-1. `tiktokPersonal.startQrLogin` stores a pending login and enqueues the worker job.
-2. The worker opens TikTok's QR page in headless Chrome (`CHROME_PATH`, Docker image installs `chromium`) and writes each QR (base64 PNG) to the login.
+1. `tiktokPersonal.startQrLogin` (with `proxyUrls`, or `accountId` to re-scan through an account's stored proxies) stores a pending login and enqueues the worker job.
+2. The worker picks the first working proxy, then opens TikTok's QR page in headless Chrome behind it (`CHROME_PATH`, Docker image installs `chromium`) and writes each QR (base64 PNG) to the login.
 3. After the scan it logs in, reads the profile and the **ticket-guard keys** (required to send), encrypts the session (AAD `tiktokPersonal:<uid>`) and connects or renews the account.
-4. Failures: `qrNotReady`, `browserMissing`, `ticketGuardMissing`, `channelDuplicated`, `channelLimitReached`, `unknown`.
+4. Failures: `proxyFailed` (no proxy of the list works), `qrNotReady`, `browserMissing`, `ticketGuardMissing`, `channelDuplicated`, `channelLimitReached`, `unknown`.
 
 Concurrency: `TIKTOK_PERSONAL_QR_CONCURRENCY` (default 3). Each login runs its own Chrome.
+
+## Proxies
+
+TikTok holds a login from a foreign data centre for review ("unusual device or location") and the phone confirmation never completes, so **every account goes out through its own proxies** (required). Up to 10 forward proxies (`http(s)://user:pass@host:port`, they must accept `CONNECT`) in the account's country; the first working one is used, the rest are spares.
+
+- Stored encrypted in `auth.proxy` (AAD `tiktokPersonal:proxy:<uid>`); `auth.proxyActive` is the index in use. A QR login holds them encrypted for the login (`tiktokPersonal:qr-proxy:<loginId>`) until the account is known, then the worker re-encrypts them for the account. URLs carry passwords: never logged, never returned (only host/port).
+- Every call of the account uses the proxy in use: Chrome in the QR login (`--proxy-server`, credentials answered over the DevTools protocol), the session login, API calls, media and the message socket. tca-js has no proxy option: `patches/tca-js@0.5.0.patch` adds `TikTok({ fetch, wsAgent })` and `loginQR({ proxy })`. Bumping tca-js means redoing the patch.
+- `tiktokPersonal.testProxy` tests a list (CONNECT to `www.tiktok.com:443` + TLS, SSRF-guarded, 30/min); `startQrLogin` and `setProxy` refuse a list with a bad URL or no working proxy. `setProxy` checks the session through the new proxy.
+- Failover: after every 3rd listener failure in a row the worker tests the list from the proxy in use onwards and moves to the first that answers; none working sets `lastError: proxy_unreachable` (the account stays active and keeps retrying). `reconnect` also picks a working one first.
 
 ## Messages
 
@@ -39,4 +48,4 @@ The listener checks the session every 10 minutes. When TikTok refuses it, the ac
 
 ## Not included
 
-Proxy, old message sync, custom flow steps, broadcasts, contact filter field.
+Old message sync, custom flow steps, broadcasts, contact filter field.

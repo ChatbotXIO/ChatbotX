@@ -29,6 +29,11 @@ import type {
  * A login TikTok refuses, or a session found dead while listening, takes the
  * account out of the active set (`needs_reauth`). A failed start is retried
  * with a growing pause; a dropped socket is reconnected by the library.
+ * An account with proxies gets them tested at every
+ * {@link PROXY_CHECK_AFTER_FAILURES}th failure in a row: a dead one in use
+ * moves it to the next working proxy of its list, and none working records
+ * `proxy_unreachable` while the account stays active and keeps retrying, so
+ * it resumes by itself once a proxy answers again.
  */
 
 export const LEASE_TTL_SECONDS = 60
@@ -37,6 +42,15 @@ export const LEASE_TTL_SECONDS = 60
  * landed, so it is gone before another replica can claim the account.
  */
 export const LEASE_SAFETY_MS = 15_000
+/**
+ * Failed starts in a row before the account's proxies are tested. One
+ * failure can be a blip of the proxy or of TikTok; three in a row are worth
+ * a proxy test.
+ */
+export const PROXY_CHECK_AFTER_FAILURES = 3
+
+export type ProxyFailoverStatus = "ok" | "switched" | "allDead"
+
 /** Retry pauses after a failed start, then the last one repeats. */
 export const RESTART_BACKOFF_MS = [5000, 30_000, 120_000, 300_000] as const
 
@@ -64,6 +78,16 @@ export type SupervisorDeps = {
     target: TiktokPersonalListenTarget,
     error: TiktokPersonalListenerError,
   ) => Promise<void>
+  /**
+   * Tests the account's proxy in use and, when it is dead, the next ones of
+   * its list, moving the account to the first that answers. `null`: nothing
+   * to do (no proxies, or the list changed while it was tested).
+   */
+  failoverProxy?: (
+    target: TiktokPersonalListenTarget,
+  ) => Promise<ProxyFailoverStatus | null>
+  /** None of the account's proxies answers (it stays active). */
+  markProxyUnreachable?: (target: TiktokPersonalListenTarget) => Promise<void>
   log: {
     info: (data: Record<string, unknown>, message: string) => void
     warn: (data: Record<string, unknown>, message: string) => void
@@ -88,15 +112,21 @@ export const listenerLeaseKey = (integrationId: string): string =>
 
 type StoredBlob = { iv?: unknown; tag?: unknown } | undefined
 
+const blobFingerprint = (blob: StoredBlob): string =>
+  blob ? `${String(blob.iv ?? "")}:${String(blob.tag ?? "")}` : "none"
+
 /**
- * Changes whenever the stored session does (a new QR scan re-encrypts it):
- * the socket is reopened with the new one.
+ * Changes whenever the stored session or proxy does (a new QR scan or a new
+ * proxy list re-encrypts it, or the account moved to another proxy of its
+ * list): the socket is reopened with the new one.
  */
 const authFingerprint = (auth: TiktokPersonalListenTarget["auth"]): string => {
-  const { session } = auth as { session?: StoredBlob }
-  return session
-    ? `${String(session.iv ?? "")}:${String(session.tag ?? "")}`
-    : "none"
+  const { session, proxy, proxyActive } = auth as {
+    session?: StoredBlob
+    proxy?: StoredBlob
+    proxyActive?: unknown
+  }
+  return `${blobFingerprint(session)}|${blobFingerprint(proxy)}|${String(proxyActive ?? 0)}`
 }
 
 export class TiktokPersonalListenerSupervisor {
@@ -206,8 +236,8 @@ export class TiktokPersonalListenerSupervisor {
         continue
       }
       if (authFingerprint(target.auth) !== held.fingerprint) {
-        // A new QR scan: restart now with the new session.
-        await this.drop(id, "session changed")
+        // A new QR scan or proxy: restart now with the new one.
+        await this.drop(id, "session or proxy changed")
         this.failures.delete(id)
       }
     }
@@ -321,7 +351,7 @@ export class TiktokPersonalListenerSupervisor {
           { err: error, integrationId: target.id },
           "TikTok personal listener could not start; retrying later",
         )
-        this.backOff(target.id)
+        await this.afterFailure(target)
       })
   }
 
@@ -335,7 +365,53 @@ export class TiktokPersonalListenerSupervisor {
       await this.markStoppedSafely(target, "session_expired")
       return
     }
-    this.backOff(target.id)
+    await this.afterFailure(target)
+  }
+
+  /**
+   * Backs off; at every {@link PROXY_CHECK_AFTER_FAILURES}th failure in a row
+   * of an account with proxies, tests them: a dead one in use moves the
+   * account to the next working one (retried at once), and none working
+   * records `proxy_unreachable` while the backoff keeps retrying.
+   */
+  private async afterFailure(
+    target: TiktokPersonalListenTarget,
+  ): Promise<void> {
+    const count = this.backOff(target.id)
+    if (count % PROXY_CHECK_AFTER_FAILURES !== 0 || !this.deps.failoverProxy) {
+      return
+    }
+    let status: ProxyFailoverStatus | null
+    try {
+      status = await this.deps.failoverProxy(target)
+    } catch (error) {
+      this.deps.log.warn(
+        { err: error, integrationId: target.id },
+        "Testing a TikTok personal proxy failed",
+      )
+      return
+    }
+    if (status === "switched") {
+      this.deps.log.info(
+        { integrationId: target.id, workspaceId: target.workspaceId },
+        "TikTok personal proxy is not working; moved to the next one",
+      )
+      // The next sweep reads the new proxy and starts the socket at once.
+      this.failures.delete(target.id)
+      return
+    }
+    if (status === "allDead") {
+      this.deps.log.warn(
+        { integrationId: target.id, workspaceId: target.workspaceId },
+        "No TikTok personal proxy of the account works; retrying later",
+      )
+      await this.deps.markProxyUnreachable?.(target).catch((error: unknown) => {
+        this.deps.log.warn(
+          { err: error, integrationId: target.id },
+          "Recording a dead TikTok personal proxy failed",
+        )
+      })
+    }
   }
 
   private async markStoppedSafely(

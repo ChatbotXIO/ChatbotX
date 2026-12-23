@@ -2232,10 +2232,27 @@ const tiktokPersonalErrors = {
   },
 } satisfies ErrorMap
 
+const tiktokPersonalProxyErrors = {
+  tooManyRequests: {
+    message: "Too many proxy tests. Wait a minute.",
+    status: 429,
+  },
+  tiktokPersonalProxyFailed: {
+    message: "The proxy does not work. Check it with tiktokPersonal.testProxy.",
+    status: 400,
+  },
+  tiktokPersonalProxyRequired: {
+    message:
+      "A TikTok personal account connects through proxies: give proxyUrls.",
+    status: 400,
+  },
+} satisfies ErrorMap
+
 export const possibleErrorsOnStartingTiktokPersonalQrLogin = {
   notFound,
   businessError,
   channelHidden,
+  ...tiktokPersonalProxyErrors,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2244,6 +2261,17 @@ export const possibleErrorsOnTiktokPersonalRequest = {
   businessError,
   ...tiktokPersonalErrors,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingTiktokPersonalProxy = {
+  businessError,
+  tooManyRequests: tiktokPersonalProxyErrors.tooManyRequests,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnSettingTiktokPersonalProxy = {
+  ...possibleErrorsOnTiktokPersonalRequest,
+  ...tiktokPersonalProxyErrors,
 } satisfies ErrorMap
 
 export const possibleErrorsOnStartingZaloPersonalQrLogin = {

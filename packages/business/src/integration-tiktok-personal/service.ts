@@ -43,7 +43,12 @@ export type TiktokPersonalIntegrationAuth = {
   authType: "custom"
   tiktokUserId: string
   session: Record<string, unknown>
+  proxy?: TiktokPersonalEncryptedProxy
+  proxyActive?: number
 }
+
+/** The channel's proxy list as stored: an AES-GCM blob, never in clear. */
+export type TiktokPersonalEncryptedProxy = Record<string, unknown>
 
 export type TiktokPersonalProfile = {
   displayName: string
@@ -55,9 +60,14 @@ export type TiktokPersonalProfile = {
  * Why a listener stopped, stored on `IntegrationTiktokPersonal.lastError`:
  * - `session_expired`: TikTok no longer accepts the session (logged out,
  *   expired, sends blocked). A new QR scan is the only fix.
+ * - `proxy_unreachable`: none of the channel's proxies answers. Unlike an
+ *   expired session the account stays active: the listener keeps retrying
+ *   and resumes by itself once a proxy answers again (or the user fixes the
+ *   list), and the error clears when it connects.
  */
 export const tiktokPersonalListenerErrors = {
   sessionExpired: "session_expired",
+  proxyUnreachable: "proxy_unreachable",
 } as const
 export type TiktokPersonalListenerError =
   (typeof tiktokPersonalListenerErrors)[keyof typeof tiktokPersonalListenerErrors]
@@ -78,6 +88,13 @@ export type TiktokPersonalAccountWithStatus = Pick<
 > & {
   lastError: TiktokPersonalListenerError | null
   status: ConnectionStatus
+  /**
+   * The encrypted proxy blob, for the caller to describe (host and port)
+   * server-side. Never send it to a client as is.
+   */
+  proxy: TiktokPersonalEncryptedProxy | null
+  /** Index of the proxy in use in that list; null without one. */
+  proxyActive: number | null
 }
 
 /** What the worker's listener supervisor needs per connected account. */
@@ -138,7 +155,8 @@ class IntegrationTiktokPersonalService extends BaseService {
 
   /**
    * The workspace's accounts with their connection state, for the settings
-   * list and the public API. `auth` is never selected.
+   * list and the public API. `auth` is never selected whole: only its
+   * encrypted proxy blob, which the caller describes as host and port.
    */
   async listWithStatus(props: {
     workspaceId: string
@@ -156,6 +174,10 @@ class IntegrationTiktokPersonalService extends BaseService {
         lastConnectedAt: integrationTiktokPersonalModel.lastConnectedAt,
         createdAt: integrationTiktokPersonalModel.createdAt,
         status: connectionModel.status,
+        proxy: sql<TiktokPersonalEncryptedProxy | null>`${integrationTiktokPersonalModel.auth} -> 'proxy'`,
+        proxyActive: sql<
+          number | null
+        >`(${integrationTiktokPersonalModel.auth} ->> 'proxyActive')::int`,
       })
       .from(integrationTiktokPersonalModel)
       .leftJoin(
@@ -467,6 +489,76 @@ class IntegrationTiktokPersonalService extends BaseService {
       workspaceId: props.workspaceId,
       reason: "token_revoked",
     })
+  }
+
+  /**
+   * None of the channel's proxies answers. Only records it: the account stays
+   * active and its listener keeps retrying, so it resumes by itself once a
+   * proxy answers again; `markListening` clears it.
+   */
+  async markProxyUnreachable(props: {
+    id: string
+    workspaceId: string
+  }): Promise<void> {
+    await db
+      .update(integrationTiktokPersonalModel)
+      .set({ lastError: tiktokPersonalListenerErrors.proxyUnreachable })
+      .where(byIdInWorkspace(props))
+  }
+
+  /**
+   * Sets the channel's own proxy list: `proxy` is the list already encrypted
+   * for this account, `proxyActive` the index of the one to use. Changes
+   * only `auth.proxy` and `auth.proxyActive`, in one statement, so a QR scan
+   * landing at the same time keeps its session. A list is required: a
+   * channel never goes back to the server's own address. Clears a
+   * `proxy_unreachable` error, which was about the old list.
+   */
+  async setProxy(props: {
+    workspaceId: string
+    id: string
+    proxy: TiktokPersonalEncryptedProxy
+    proxyActive: number
+  }): Promise<void> {
+    const [row] = await db
+      .update(integrationTiktokPersonalModel)
+      .set({
+        auth: sql`${integrationTiktokPersonalModel.auth} || jsonb_build_object('proxy', ${JSON.stringify(props.proxy)}::jsonb, 'proxyActive', ${props.proxyActive}::int)`,
+        lastError: sql`CASE WHEN ${integrationTiktokPersonalModel.lastError} = ${tiktokPersonalListenerErrors.proxyUnreachable} THEN NULL ELSE ${integrationTiktokPersonalModel.lastError} END`,
+      })
+      .where(byIdInWorkspace(props))
+      .returning({ id: integrationTiktokPersonalModel.id })
+    if (!row) {
+      throw notFoundException("TikTok personal account not found")
+    }
+  }
+
+  /**
+   * Moves the channel to another proxy of its list (the one in use died and
+   * this one answered). Changes only `auth.proxyActive`, and only while the
+   * stored list is still the one that was tested (`proxy` blob unchanged):
+   * a list the user saved meanwhile wins. The listener sees the change and
+   * reopens its socket through the new proxy. Returns whether it changed.
+   */
+  async switchActiveProxy(props: {
+    id: string
+    workspaceId: string
+    proxy: TiktokPersonalEncryptedProxy
+    index: number
+  }): Promise<boolean> {
+    const rows = await db
+      .update(integrationTiktokPersonalModel)
+      .set({
+        auth: sql`${integrationTiktokPersonalModel.auth} || jsonb_build_object('proxyActive', ${props.index}::int)`,
+      })
+      .where(
+        and(
+          byIdInWorkspace(props),
+          sql`${integrationTiktokPersonalModel.auth} -> 'proxy' = ${JSON.stringify(props.proxy)}::jsonb`,
+        ),
+      )
+      .returning({ id: integrationTiktokPersonalModel.id })
+    return rows.length > 0
   }
 
   /** A send or check found the session dead: a QR scan is due. */

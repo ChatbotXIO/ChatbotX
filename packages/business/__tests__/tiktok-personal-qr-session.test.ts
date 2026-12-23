@@ -95,3 +95,33 @@ describe("tiktokPersonalQrSessionStore.get", () => {
     ).toBe("connected")
   })
 })
+
+describe("tiktokPersonalQrSessionStore.create", () => {
+  test("encrypts the proxies for the login's own id", async () => {
+    const encryptProxy = vi.fn((loginId: string) =>
+      Promise.resolve({ sealedFor: loginId }),
+    )
+    const session = await store.create({
+      workspaceId: "w1",
+      userId: "u1",
+      encryptProxy,
+    })
+
+    expect(encryptProxy).toHaveBeenCalledWith(session.id)
+    expect((await store.getById(session.id))?.proxy).toEqual({
+      sealedFor: session.id,
+    })
+  })
+
+  test("keeps no proxy for a re-scan, which reads the account's own", async () => {
+    const session = await store.create({
+      workspaceId: "w1",
+      userId: "u1",
+      rescanAccountId: "acc-1",
+    })
+
+    const stored = await store.getById(session.id)
+    expect(stored?.proxy).toBeNull()
+    expect(stored?.rescanAccountId).toBe("acc-1")
+  })
+})

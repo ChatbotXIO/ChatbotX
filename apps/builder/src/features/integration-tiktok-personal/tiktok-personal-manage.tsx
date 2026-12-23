@@ -11,7 +11,12 @@ import {
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { Loader2Icon, PlusCircleIcon, RefreshCwIcon } from "lucide-react"
+import {
+  GlobeIcon,
+  Loader2Icon,
+  PlusCircleIcon,
+  RefreshCwIcon,
+} from "lucide-react"
 import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -23,6 +28,8 @@ import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inb
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
 import { TiktokPersonalDisconnect } from "./components/tiktok-personal-disconnect"
+import { TiktokPersonalProxyDialog } from "./components/tiktok-personal-proxy-dialog"
+import { formatTiktokProxyAddress } from "./components/tiktok-personal-proxy-input"
 import { TiktokPersonalQrDialog } from "./components/tiktok-personal-qr-dialog"
 import { useInvalidateTiktokPersonal } from "./components/use-invalidate-tiktok-personal"
 import { TIKTOK_PERSONAL_CONNECT_PARAM } from "./lib/constants"
@@ -40,6 +47,7 @@ const STATUS_KEYS = {
 
 const LAST_ERROR_KEYS = {
   session_expired: "tiktokPersonal.lastError.sessionExpired",
+  proxy_unreachable: "tiktokPersonal.lastError.proxyUnreachable",
 } as const satisfies Record<
   NonNullable<TiktokPersonalAccountResource["lastError"]>,
   string
@@ -57,6 +65,13 @@ export function TiktokPersonalManage({
   const [qrOpen, setQrOpen] = useState(
     () => canCreate && searchParams.get(TIKTOK_PERSONAL_CONNECT_PARAM) === "1",
   )
+  // A re-scan goes through the account's own proxies.
+  const [rescanAccount, setRescanAccount] =
+    useState<TiktokPersonalAccountResource | null>(null)
+  const openQr = (account: TiktokPersonalAccountResource | null) => {
+    setRescanAccount(account)
+    setQrOpen(true)
+  }
   const accountsQuery = useQuery(
     orpc.tiktokPersonalAPI.list.queryOptions({ input: { workspaceId } }),
   )
@@ -69,11 +84,7 @@ export function TiktokPersonalManage({
           canCreate={canCreate}
           label={t("fields.tiktokPersonal.label")}
           render={
-            <Button
-              onClick={() => setQrOpen(true)}
-              size="sm"
-              variant="secondary"
-            >
+            <Button onClick={() => openQr(null)} size="sm" variant="secondary">
               <PlusCircleIcon className="h-4 w-4" />
               {t("actions.addFeature", {
                 feature: t("fields.tiktokPersonal.label"),
@@ -89,6 +100,7 @@ export function TiktokPersonalManage({
             <TableRow>
               <TableHead>{t("fields.name.label")}</TableHead>
               <TableHead>{t("tiktokPersonal.statusLabel")}</TableHead>
+              <TableHead>{t("tiktokPersonal.proxy.column")}</TableHead>
               <TableHead>{t("inboxes.markReadOnOutbound.label")}</TableHead>
               <TableHead className="w-72" />
             </TableRow>
@@ -98,13 +110,13 @@ export function TiktokPersonalManage({
               <AccountRow
                 account={account}
                 key={account.id}
-                onScanAgain={() => setQrOpen(true)}
+                onScanAgain={() => openQr(account)}
                 workspaceId={workspaceId}
               />
             ))}
             {accounts.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4}>
+                <TableCell colSpan={5}>
                   {accountsQuery.isPending ? (
                     <Loader2Icon className="animate-spin" />
                   ) : (
@@ -118,8 +130,11 @@ export function TiktokPersonalManage({
       </div>
 
       <TiktokPersonalQrDialog
+        // Remounted per account: the proxy step depends on it.
+        key={rescanAccount?.id ?? "new"}
         onOpenChange={setQrOpen}
         open={qrOpen}
+        rescanAccount={rescanAccount}
         workspaceId={workspaceId}
       />
     </div>
@@ -136,7 +151,9 @@ function AccountRow({
   onScanAgain: () => void
 }) {
   const t = useTranslations()
+  const [proxyOpen, setProxyOpen] = useState(false)
   const needsReconnect = account.status === "needs_reauth"
+  const proxyDead = account.lastError === "proxy_unreachable"
   const invalidateAccounts = useInvalidateTiktokPersonal()
   const invalidateInboxes = useInvalidateInboxes()
   const reconnect = useMutation(
@@ -176,13 +193,34 @@ function AccountRow({
         </div>
       </TableCell>
       <TableCell>
-        <Badge variant={needsReconnect ? "destructive" : "secondary"}>
+        <Badge
+          variant={needsReconnect || proxyDead ? "destructive" : "secondary"}
+        >
           {t(STATUS_KEYS[account.status])}
         </Badge>
-        {needsReconnect && account.lastError && (
+        {(needsReconnect || proxyDead) && account.lastError && (
           <div className="mt-1 w-72 whitespace-normal text-muted-foreground text-xs">
             {t(LAST_ERROR_KEYS[account.lastError])}
           </div>
+        )}
+      </TableCell>
+      <TableCell className="font-mono text-xs">
+        {account.proxy ? (
+          <span>
+            {formatTiktokProxyAddress(account.proxy)}
+            {account.proxies.length > 1 && (
+              <span className="text-muted-foreground">
+                {" "}
+                {t("tiktokPersonal.proxy.spares", {
+                  count: account.proxies.length - 1,
+                })}
+              </span>
+            )}
+          </span>
+        ) : (
+          <span className="font-sans text-destructive">
+            {t("tiktokPersonal.proxy.missing")}
+          </span>
         )}
       </TableCell>
       <TableCell>
@@ -209,8 +247,23 @@ function AccountRow({
               {t("tiktokPersonal.reconnect")}
             </Button>
           )}
+          <Button
+            onClick={() => setProxyOpen(true)}
+            size="sm"
+            variant={proxyDead || !account.proxy ? "destructive" : "outline"}
+          >
+            <GlobeIcon />
+            {t("tiktokPersonal.proxy.edit")}
+          </Button>
           <TiktokPersonalDisconnect integrationId={account.id} />
         </div>
+        <TiktokPersonalProxyDialog
+          account={account}
+          onNeedsRescan={onScanAgain}
+          onOpenChange={setProxyOpen}
+          open={proxyOpen}
+          workspaceId={workspaceId}
+        />
       </TableCell>
     </TableRow>
   )

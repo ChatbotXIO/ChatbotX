@@ -1,0 +1,264 @@
+diff --git a/dist/index.d.mts b/dist/index.d.mts
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93844af10c 100644
+--- a/dist/index.d.mts
++++ b/dist/index.d.mts
+@@ -66,6 +66,10 @@ interface TikTokOptions {
+     logger?: (level: 'debug' | 'warn', msg: string) => void;
+     /** Timeout per HTTP request (ms). */
+     timeoutMs?: number;
++    /** `fetch` used for every HTTP call (e.g. one routed through a proxy). Defaults to the global `fetch`. */
++    fetch?: typeof fetch;
++    /** Agent the message socket connects through (e.g. a proxy agent). */
++    wsAgent?: import("node:http").Agent;
+ }
+ /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
+ interface ConversationRef {
+@@ -366,6 +370,12 @@ type QrLoginEvent =
+     type: 'confirmed';
+ };
+ interface QrLoginOptions {
++    /** Proxy Chrome goes out through: `server` like `http://host:port`; credentials answered over CDP. */
++    proxy?: {
++        server: string;
++        username?: string;
++        password?: string;
++    };
+     /**
+      * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
+      * usual install locations are searched.
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93844af10c 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -66,6 +66,10 @@ interface TikTokOptions {
+     logger?: (level: 'debug' | 'warn', msg: string) => void;
+     /** Timeout per HTTP request (ms). */
+     timeoutMs?: number;
++    /** `fetch` used for every HTTP call (e.g. one routed through a proxy). Defaults to the global `fetch`. */
++    fetch?: typeof fetch;
++    /** Agent the message socket connects through (e.g. a proxy agent). */
++    wsAgent?: import("node:http").Agent;
+ }
+ /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
+ interface ConversationRef {
+@@ -366,6 +370,12 @@ type QrLoginEvent =
+     type: 'confirmed';
+ };
+ interface QrLoginOptions {
++    /** Proxy Chrome goes out through: `server` like `http://host:port`; credentials answered over CDP. */
++    proxy?: {
++        server: string;
++        username?: string;
++        password?: string;
++    };
+     /**
+      * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
+      * usual install locations are searched.
+diff --git a/dist/index.js b/dist/index.js
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..573b50f7e9819b9416b5def614588a09a5638b50 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -475,6 +475,7 @@ var Listener = class extends import_node_events.EventEmitter {
+   }
+   connect() {
+     const ws = new import_ws.default(this.url(), {
++      agent: this.ctx.options.wsAgent,
+       headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
+     });
+     this.ws = ws;
+@@ -618,7 +619,7 @@ var MediaClient = class {
+     k = hmac(k, IMAGEX_SERVICE);
+     k = hmac(k, "aws4_request");
+     const signature = (0, import_node_crypto2.createHmac)("sha256", k).update(toSign).digest("hex");
+-    const res = await fetch(`https://${c.host}/?${query}`, {
++    const res = await (this.ctx.options.fetch ?? fetch)(`https://${c.host}/?${query}`, {
+       method,
+       headers: {
+         ...headers,
+@@ -658,7 +659,7 @@ var MediaClient = class {
+     const store = addr.StoreInfos[0];
+     const host = addr.UploadHosts[0];
+     if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
+-    const up = await fetch(`https://${host}/upload/v1/${store.StoreUri}`, {
++    const up = await (this.ctx.options.fetch ?? fetch)(`https://${host}/upload/v1/${store.StoreUri}`, {
+       method: "POST",
+       headers: {
+         Authorization: store.Auth,
+@@ -854,7 +855,7 @@ var API = class {
+    */
+   async downloadAvatar(user) {
+     for (const url of user.avatars) {
+-      const res = await fetch(url, {
++      const res = await (this.ctx.options.fetch ?? fetch)(url, {
+         headers: { "User-Agent": this.ctx.userAgent },
+         referrerPolicy: "no-referrer",
+         signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
+@@ -899,7 +900,7 @@ var API = class {
+   // ─── Media ─────────────────────────────────────────────────────────────────
+   /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
+   async downloadSticker(sticker) {
+-    const res = await fetch(sticker.url, {
++    const res = await (this.ctx.options.fetch ?? fetch)(sticker.url, {
+       headers: { "User-Agent": this.ctx.userAgent },
+       referrerPolicy: "no-referrer",
+       signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
+@@ -1019,7 +1020,7 @@ var Context = class {
+   /** `fetch` with cookies + UA + timeout. */
+   async fetch(url, init = {}) {
+     try {
+-      return await fetch(url, {
++      return await (this.options.fetch ?? fetch)(url, {
+         ...init,
+         headers: {
+           "User-Agent": this.userAgent,
+@@ -1210,7 +1211,7 @@ function resolveChromePath(chromePath) {
+   }
+   return found;
+ }
+-async function launchChrome(chromePath, userAgent) {
++async function launchChrome(chromePath, userAgent, proxyServer) {
+   const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
+   const proc = (0, import_node_child_process.spawn)(
+     chromePath,
+@@ -1228,6 +1229,7 @@ async function launchChrome(chromePath, userAgent) {
+       "--lang=vi-VN",
+       // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
+       `--user-agent=${userAgent}`,
++      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
+       "about:blank"
+     ],
+     { stdio: ["ignore", "ignore", "pipe"] }
+@@ -1266,13 +1268,28 @@ async function launchChrome(chromePath, userAgent) {
+ async function loginQR(opts) {
+   const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
+   const maxRefresh = opts.maxRefresh ?? 3;
+-  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
++  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server);
+   let cdp = null;
+   try {
+     cdp = await openTab(ws);
+     const tab = cdp;
+     await tab.send("Network.enable");
+     await tab.send("Page.enable");
++    if (opts.proxy && (opts.proxy.username || opts.proxy.password)) {
++      // Chrome takes no credentials in --proxy-server: answer the proxy's challenge over CDP.
++      const proxyAuth = opts.proxy;
++      tab.on((method, p) => {
++        if (method === "Fetch.authRequired") {
++          void tab.send("Fetch.continueWithAuth", {
++            requestId: p.requestId,
++            authChallengeResponse: p.authChallenge?.source === "Proxy" ? { response: "ProvideCredentials", username: proxyAuth.username ?? "", password: proxyAuth.password ?? "" } : { response: "CancelAuth" }
++          }).catch(() => void 0);
++        } else if (method === "Fetch.requestPaused") {
++          void tab.send("Fetch.continueRequest", { requestId: p.requestId }).catch(() => void 0);
++        }
++      });
++      await tab.send("Fetch.enable", { handleAuthRequests: true });
++    }
+     const result = new Promise((resolve, reject) => {
+       const urlById = /* @__PURE__ */ new Map();
+       let refreshes = 0;
+diff --git a/dist/index.mjs b/dist/index.mjs
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..dc818a29b44fb676317119a538384b19020fa45b 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -432,6 +432,7 @@ var Listener = class extends EventEmitter {
+   }
+   connect() {
+     const ws = new WebSocket(this.url(), {
++      agent: this.ctx.options.wsAgent,
+       headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
+     });
+     this.ws = ws;
+@@ -575,7 +576,7 @@ var MediaClient = class {
+     k = hmac(k, IMAGEX_SERVICE);
+     k = hmac(k, "aws4_request");
+     const signature = createHmac("sha256", k).update(toSign).digest("hex");
+-    const res = await fetch(`https://${c.host}/?${query}`, {
++    const res = await (this.ctx.options.fetch ?? fetch)(`https://${c.host}/?${query}`, {
+       method,
+       headers: {
+         ...headers,
+@@ -615,7 +616,7 @@ var MediaClient = class {
+     const store = addr.StoreInfos[0];
+     const host = addr.UploadHosts[0];
+     if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
+-    const up = await fetch(`https://${host}/upload/v1/${store.StoreUri}`, {
++    const up = await (this.ctx.options.fetch ?? fetch)(`https://${host}/upload/v1/${store.StoreUri}`, {
+       method: "POST",
+       headers: {
+         Authorization: store.Auth,
+@@ -811,7 +812,7 @@ var API = class {
+    */
+   async downloadAvatar(user) {
+     for (const url of user.avatars) {
+-      const res = await fetch(url, {
++      const res = await (this.ctx.options.fetch ?? fetch)(url, {
+         headers: { "User-Agent": this.ctx.userAgent },
+         referrerPolicy: "no-referrer",
+         signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
+@@ -856,7 +857,7 @@ var API = class {
+   // ─── Media ─────────────────────────────────────────────────────────────────
+   /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
+   async downloadSticker(sticker) {
+-    const res = await fetch(sticker.url, {
++    const res = await (this.ctx.options.fetch ?? fetch)(sticker.url, {
+       headers: { "User-Agent": this.ctx.userAgent },
+       referrerPolicy: "no-referrer",
+       signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
+@@ -976,7 +977,7 @@ var Context = class {
+   /** `fetch` with cookies + UA + timeout. */
+   async fetch(url, init = {}) {
+     try {
+-      return await fetch(url, {
++      return await (this.options.fetch ?? fetch)(url, {
+         ...init,
+         headers: {
+           "User-Agent": this.userAgent,
+@@ -1167,7 +1168,7 @@ function resolveChromePath(chromePath) {
+   }
+   return found;
+ }
+-async function launchChrome(chromePath, userAgent) {
++async function launchChrome(chromePath, userAgent, proxyServer) {
+   const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
+   const proc = spawn(
+     chromePath,
+@@ -1185,6 +1186,7 @@ async function launchChrome(chromePath, userAgent) {
+       "--lang=vi-VN",
+       // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
+       `--user-agent=${userAgent}`,
++      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
+       "about:blank"
+     ],
+     { stdio: ["ignore", "ignore", "pipe"] }
+@@ -1223,13 +1225,28 @@ async function launchChrome(chromePath, userAgent) {
+ async function loginQR(opts) {
+   const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
+   const maxRefresh = opts.maxRefresh ?? 3;
+-  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
++  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server);
+   let cdp = null;
+   try {
+     cdp = await openTab(ws);
+     const tab = cdp;
+     await tab.send("Network.enable");
+     await tab.send("Page.enable");
++    if (opts.proxy && (opts.proxy.username || opts.proxy.password)) {
++      // Chrome takes no credentials in --proxy-server: answer the proxy's challenge over CDP.
++      const proxyAuth = opts.proxy;
++      tab.on((method, p) => {
++        if (method === "Fetch.authRequired") {
++          void tab.send("Fetch.continueWithAuth", {
++            requestId: p.requestId,
++            authChallengeResponse: p.authChallenge?.source === "Proxy" ? { response: "ProvideCredentials", username: proxyAuth.username ?? "", password: proxyAuth.password ?? "" } : { response: "CancelAuth" }
++          }).catch(() => void 0);
++        } else if (method === "Fetch.requestPaused") {
++          void tab.send("Fetch.continueRequest", { requestId: p.requestId }).catch(() => void 0);
++        }
++      });
++      await tab.send("Fetch.enable", { handleAuthRequests: true });
++    }
+     const result = new Promise((resolve, reject) => {
+       const urlById = /* @__PURE__ */ new Map();
+       let refreshes = 0;

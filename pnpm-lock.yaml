@@ -172,6 +172,9 @@ overrides:
   ws: ^8.23.0
 
 patchedDependencies:
+  tca-js@0.5.0:
+    hash: 8355e519084f48fe46a1a1d7f44a9235902d2f8469a7a89470b8f82c8afb2f0b
+    path: patches/tca-js@0.5.0.patch
   zca-js@2.2.0:
     hash: c6369af2a6bd0d96fc540770574dda877021819f4a31fc020346e21345f60cab
     path: patches/zca-js@2.2.0.patch
@@ -2313,9 +2316,15 @@ importers:
       '@chatbotx.io/utils':
         specifier: workspace:*
         version: link:../../packages/utils
+      https-proxy-agent:
+        specifier: 'catalog:'
+        version: 7.0.6
       tca-js:
         specifier: 'catalog:'
-        version: 0.5.0
+        version: 0.5.0(patch_hash=8355e519084f48fe46a1a1d7f44a9235902d2f8469a7a89470b8f82c8afb2f0b)
+      undici:
+        specifier: 'catalog:'
+        version: 8.12.3
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -19675,7 +19684,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
-  tca-js@0.5.0:
+  tca-js@0.5.0(patch_hash=8355e519084f48fe46a1a1d7f44a9235902d2f8469a7a89470b8f82c8afb2f0b):
     dependencies:
       ws: 8.23.2
     transitivePeerDependencies:

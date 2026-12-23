@@ -2096,11 +2096,13 @@ The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openap
 A personal TikTok account (not a TikTok Business account), connected by QR scan. Unofficial: see `docs/tiktok-personal.md`.
 
 ```bash
-chatbotx tiktok-personal qr-login start          # returns a QR login id; poll it:
-chatbotx tiktok-personal qr-login get <id>       # status qr → show qrImage (base64 PNG); connected → inboxId
+chatbotx tiktok-personal proxy test --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'   # results per proxy: ok + latencyMs, or reason (authFailed, unreachable, …)
+chatbotx tiktok-personal qr-login start --proxyUrls '["http://user:pass@203.0.113.7:3128"]'   # proxies are required (in the account's country); returns a QR login id; poll it (--accountId <id> re-scans through that account's stored proxies instead)
+chatbotx tiktok-personal qr-login get <id>       # status qr → show qrImage (base64 PNG); connected → inboxId; failed + errorCode proxyFailed → no proxy worked
 chatbotx tiktok-personal qr-login cancel <id>
 chatbotx tiktok-personal list|get <id>
-chatbotx tiktok-personal reconnect <id>          # resume with the stored login; `lastError: session_expired` needs a new QR login
+chatbotx tiktok-personal reconnect <id>          # resume with the stored login (moves to the first working proxy first); `lastError: session_expired` needs a new QR login
+chatbotx tiktok-personal proxy set <id> --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'  # replace the account's proxies in order; the first working one is used, the rest are spares
 chatbotx tiktok-personal delete <id>
 ```
 

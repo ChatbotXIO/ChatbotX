@@ -250,6 +250,8 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/tiktok-personal/qr-logins/{id}/cancel":
     "tiktok-personal:qr-login:cancel",
   "POST /v1/tiktok-personal/{id}/reconnect": "tiktok-personal:reconnect",
+  "POST /v1/tiktok-personal/proxy-tests": "tiktok-personal:proxy:test",
+  "PUT /v1/tiktok-personal/{id}/proxy": "tiktok-personal:proxy:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":

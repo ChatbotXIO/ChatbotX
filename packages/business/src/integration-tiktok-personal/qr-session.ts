@@ -39,6 +39,8 @@ export const tiktokPersonalQrErrorCodes = z.enum([
   "browserMissing",
   /** TikTok did not hand over the keys it signs sends with: try again. */
   "ticketGuardMissing",
+  /** None of the login's proxies answered, so the QR page could not load. */
+  "proxyFailed",
   "unknown",
 ])
 export type TiktokPersonalQrErrorCode = z.infer<
@@ -53,6 +55,14 @@ export const tiktokPersonalQrSessionSchema = z.object({
   /** Base64 PNG, no `data:` prefix. */
   qrImage: z.string().nullable(),
   qrExpiresAt: z.string().nullable(),
+  /**
+   * The proxy list the login goes out through, encrypted for this login's
+   * id (only the worker decrypts it). Null for a re-scan, which uses the
+   * proxies of `rescanAccountId`. Never returned to a client.
+   */
+  proxy: z.record(z.string(), z.unknown()).nullable().default(null),
+  /** Re-scan of this account: the login goes through its stored proxies. */
+  rescanAccountId: z.string().nullable().default(null),
   inboxId: z.string().nullable(),
   integrationId: z.string().nullable(),
   reconnected: z.boolean(),
@@ -113,15 +123,24 @@ export const tiktokPersonalQrSessionStore = {
   async create(input: {
     workspaceId: string
     userId: string
+    /**
+     * Encrypts the login's proxy list for the new login's id (it binds the
+     * blob to the login). Leave out for a re-scan (`rescanAccountId`).
+     */
+    encryptProxy?: (loginId: string) => Promise<Record<string, unknown>>
+    rescanAccountId?: string | null
   }): Promise<TiktokPersonalQrSession> {
     const now = new Date().toISOString()
+    const id = createId()
     const session: TiktokPersonalQrSession = {
-      id: createId(),
+      id,
       workspaceId: input.workspaceId,
       userId: input.userId,
       status: "pending",
       qrImage: null,
       qrExpiresAt: null,
+      proxy: input.encryptProxy ? await input.encryptProxy(id) : null,
+      rescanAccountId: input.rescanAccountId ?? null,
       inboxId: null,
       integrationId: null,
       reconnected: false,

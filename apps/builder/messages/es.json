@@ -6841,7 +6841,8 @@
       "disconnected": "Desconectada"
     },
     "lastError": {
-      "sessionExpired": "TikTok ya no acepta este inicio de sesión (se cerró o caducó). Pulsa Reconectar y escanea el código QR con la app de TikTok."
+      "sessionExpired": "TikTok ya no acepta este inicio de sesión (se cerró o caducó). Pulsa Reconectar y escanea el código QR con la app de TikTok.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo."
@@ -6869,8 +6870,44 @@
         "qrNotReady": "No se pudo preparar el código QR. Inténtalo de nuevo en unos minutos.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "No se pudo conectar la cuenta de TikTok. Inténtalo de nuevo."
-      }
+        "unknown": "No se pudo conectar la cuenta de TikTok. Inténtalo de nuevo.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "Proxy de esta cuenta de TikTok",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Proxies guardados:",
+      "inUse": "En uso",
+      "listLabel": "Direcciones de proxy (una por línea)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "En orden de preferencia: se usa el primero que funcione; los demás son de reserva. Hasta 10.",
+      "tooMany": "Hasta {max} proxies.",
+      "test": "Probar",
+      "lineOk": "Línea {line}: se puede llegar a TikTok ({ms} ms).",
+      "lineFailed": "Línea {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "No es una dirección de proxy válida. Usa http://usuario:contraseña@IP:puerto.",
+        "blocked": "Esta dirección es privada o interna y no se puede usar.",
+        "unreachable": "Nada responde en esta dirección. Revisa la IP y el puerto.",
+        "authFailed": "Usuario o contraseña incorrectos.",
+        "rejected": "El proxy rechazó conectar con TikTok.",
+        "tiktokUnreachable": "El proxy no pudo llegar a TikTok.",
+        "timeout": "El proxy no respondió a tiempo."
+      },
+      "testFirst": "Prueba los proxies antes de guardar: al menos uno debe funcionar.",
+      "save": "Guardar",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok cerró la sesión de esta cuenta al cambiar su dirección. Escanea el código QR de nuevo."
     }
   },
   "telegram": {

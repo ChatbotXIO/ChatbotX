@@ -7,7 +7,17 @@ import {
   workspaceMemberService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
-import { buildTiktokPersonalAuth } from "@chatbotx.io/integration-tiktok-personal"
+import {
+  buildTiktokPersonalAuth,
+  decryptTiktokProxyUrls,
+  encryptTiktokProxyUrls,
+  pickWorkingTiktokProxy,
+  readTiktokProxyUrls,
+  type TiktokEncryptedProxies,
+  type TiktokPersonalAuthValue,
+  tiktokActiveProxyIndex,
+} from "@chatbotx.io/integration-tiktok-personal"
+import { testTiktokProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
 import {
   runTiktokQrLogin,
   TIKTOK_QR_LOGIN_DEADLINE_MS,
@@ -64,6 +74,38 @@ const toLoginOutcome = (
   }
 }
 
+type QrSession = NonNullable<
+  Awaited<ReturnType<typeof tiktokPersonalQrSessionStore.getById>>
+>
+
+/** The proxy list a login goes out through, and where to start in it. */
+type LoginProxies = { urls: string[]; active: number }
+
+/**
+ * The login's proxies: the list given with it (encrypted for this login),
+ * or for a re-scan the stored list of that account. Empty: the login goes
+ * out through the server (accounts connected before proxies were required).
+ */
+const loadLoginProxies = async (session: QrSession): Promise<LoginProxies> => {
+  if (session.proxy) {
+    const urls = await decryptTiktokProxyUrls(
+      { qrLoginId: session.id },
+      session.proxy as TiktokEncryptedProxies,
+    )
+    return { urls, active: 0 }
+  }
+  if (session.rescanAccountId) {
+    const row = await integrationTiktokPersonalService.findById({
+      id: session.rescanAccountId,
+      workspaceId: session.workspaceId,
+    })
+    const auth = row.auth as TiktokPersonalAuthValue
+    const urls = await readTiktokProxyUrls(auth)
+    return { urls, active: tiktokActiveProxyIndex(auth, urls.length) }
+  }
+  return { urls: [], active: 0 }
+}
+
 /**
  * Drives one QR login: publishes the QR and the scan to the login's Redis
  * state, then stores the session as a channel of the workspace. Never
@@ -98,13 +140,39 @@ export const processTiktokPersonalQrLogin = async (
       .catch(() => undefined)
   }, CANCEL_POLL_MS)
 
-  // The whole login ends here, so after the scan the dialog counts down to it.
-  const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
   const logData = { qrLoginId: sessionId, workspaceId: session.workspaceId }
-  logger.info(logData, "TikTok personal QR login started")
   try {
+    // Chrome starts behind the first working proxy: TikTok then sees the
+    // account sign in from the proxy's country (a login from the server's
+    // foreign data centre is held for review and never completes).
+    const proxies = await loadLoginProxies(session)
+    const picked =
+      proxies.urls.length > 0
+        ? await pickWorkingTiktokProxy(proxies.urls, proxies.active, (url) =>
+            testTiktokProxy(url),
+          )
+        : null
+    if (picked?.status === "allDead") {
+      logger.warn(logData, "No proxy of the TikTok personal QR login answers")
+      await tiktokPersonalQrSessionStore.update(sessionId, {
+        status: "failed",
+        errorCode: "proxyFailed",
+      })
+      return
+    }
+    const proxyIndex = picked ? picked.index : null
+    const proxyUrl =
+      proxyIndex === null ? null : (proxies.urls[proxyIndex] ?? null)
+
+    // The whole login ends here, so after the scan the dialog counts down to it.
+    const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
+    logger.info(
+      { ...logData, viaProxy: proxyUrl !== null },
+      "TikTok personal QR login started",
+    )
     const result = await runTiktokQrLogin({
       signal: controller.signal,
+      proxyUrl,
       onEvent: async (event) => {
         if (event.type === "qr") {
           await tiktokPersonalQrSessionStore.update(sessionId, {
@@ -133,10 +201,24 @@ export const processTiktokPersonalQrLogin = async (
     if (!ownerId) {
       throw new Error(`Workspace ${session.workspaceId} has no owner`)
     }
-    const auth = await buildTiktokPersonalAuth(
+    const sessionAuth = await buildTiktokPersonalAuth(
       result.tiktokUserId,
       result.session,
     )
+    // The account keeps the list the login used, now bound to its own uid,
+    // with the proxy that worked in use: every later call goes out the same
+    // address TikTok saw at sign-in.
+    const auth: TiktokPersonalAuthValue =
+      proxyIndex === null
+        ? sessionAuth
+        : {
+            ...sessionAuth,
+            proxy: await encryptTiktokProxyUrls(
+              { tiktokUserId: result.tiktokUserId },
+              proxies.urls,
+            ),
+            proxyActive: proxyIndex,
+          }
     const connected = await integrationTiktokPersonalService.connectFromQr({
       workspaceId: session.workspaceId,
       ownerId,

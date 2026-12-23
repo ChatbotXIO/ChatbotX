@@ -22,11 +22,19 @@ const storedBlobSchema = z.object({
  * person's TikTok, so it is never stored in clear: `session` is an AES-GCM
  * blob bound to the account id (see `lib/session.ts`). `tiktokUserId` is the
  * account's own TikTok uid.
+ *
+ * `proxy` is the channel's own list of forward proxies, encrypted the same
+ * way (see `lib/proxy.ts`): every TikTok call of the account goes through
+ * the one at `proxyActive` (not secret; the first when unset), and the
+ * worker moves to the next working one when it dies. Accounts connected
+ * before proxies existed have none and go out through the server.
  */
 export const tiktokPersonalAuthSchema = z.object({
   authType: z.literal("custom"),
   tiktokUserId: z.string().trim().min(1),
   session: storedBlobSchema,
+  proxy: storedBlobSchema.optional(),
+  proxyActive: z.number().int().min(0).optional(),
 })
 export type TiktokPersonalAuthValue = z.infer<typeof tiktokPersonalAuthSchema>
 

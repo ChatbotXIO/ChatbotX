@@ -7579,7 +7579,8 @@
       "disconnected": "Ayrılıb"
     },
     "lastError": {
-      "sessionExpired": "TikTok artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu TikTok tətbiqi ilə skan edin."
+      "sessionExpired": "TikTok artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu TikTok tətbiqi ilə skan edin.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin."
@@ -7607,8 +7608,44 @@
         "qrNotReady": "QR kod hazırlana bilmədi. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTok hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin."
-      }
+        "unknown": "TikTok hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "Bu TikTok hesabı üçün proksi",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proksi",
+      "edit": "Proksi",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Saxlanmış proksilər:",
+      "inUse": "İstifadədə",
+      "listLabel": "Proksi ünvanları (hər sətirdə bir)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Üstünlük sırası: ilk işləyən istifadə olunur, qalanları ehtiyatdır. 10-a qədər.",
+      "tooMany": "{max}-a qədər proksi.",
+      "test": "Yoxla",
+      "lineOk": "Sətir {line}: TikTok-ya çatmaq olur ({ms} ms).",
+      "lineFailed": "Sətir {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Proksi ünvanı düzgün deyil. http://istifadəçi:parol@IP:port formasından istifadə edin.",
+        "blocked": "Bu ünvan şəxsi və ya daxilidir, istifadə edilə bilməz.",
+        "unreachable": "Bu ünvanda heç nə cavab vermir. IP və portu yoxlayın.",
+        "authFailed": "İstifadəçi adı və ya parol səhvdir.",
+        "rejected": "Proksi TikTok-ya qoşulmağı rədd etdi.",
+        "tiktokUnreachable": "Proksi TikTok-ya çata bilmədi.",
+        "timeout": "Proksi vaxtında cavab vermədi."
+      },
+      "testFirst": "Saxlamazdan əvvəl proksiləri yoxlayın: ən azı biri işləməlidir.",
+      "save": "Yadda saxla",
+      "saved": "Proxies saved",
+      "needsRescan": "Ünvan dəyişdikdən sonra TikTok bu hesabdan çıxış etdi. QR kodu yenidən skan edin."
     }
   },
   "telegram": {

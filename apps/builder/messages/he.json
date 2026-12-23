@@ -4225,7 +4225,8 @@
       "disconnected": "מנותק"
     },
     "lastError": {
-      "sessionExpired": "TikTok כבר לא מקבל את ההתחברות הזו (נותקה או פגה). לחצו על התחברות מחדש וסרקו את קוד ה-QR באפליקציית TikTok."
+      "sessionExpired": "TikTok כבר לא מקבל את ההתחברות הזו (נותקה או פגה). לחצו על התחברות מחדש וסרקו את קוד ה-QR באפליקציית TikTok.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "משהו השתבש. נסו שוב."
@@ -4253,8 +4254,44 @@
         "qrNotReady": "לא ניתן היה להכין את קוד ה-QR. נסו שוב בעוד כמה דקות.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "לא ניתן היה לחבר את חשבון TikTok. נסו שוב."
-      }
+        "unknown": "לא ניתן היה לחבר את חשבון TikTok. נסו שוב.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "פרוקסי לחשבון TikTok הזה",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "פרוקסי",
+      "edit": "פרוקסי",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "פרוקסי שמורים:",
+      "inUse": "בשימוש",
+      "listLabel": "כתובות פרוקסי (אחת בכל שורה)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "לפי סדר עדיפות: נעשה שימוש בראשון שעובד, השאר לגיבוי. עד 10.",
+      "tooMany": "עד {max} פרוקסי.",
+      "test": "בדיקה",
+      "lineOk": "שורה {line}: אפשר להגיע ל-TikTok ({ms} ms).",
+      "lineFailed": "שורה {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "כתובת פרוקסי לא תקינה. השתמשו ב-http://user:password@IP:port.",
+        "blocked": "הכתובת הזו פרטית או פנימית ואי אפשר להשתמש בה.",
+        "unreachable": "אף אחד לא עונה בכתובת הזו. בדקו את ה-IP והפורט.",
+        "authFailed": "שם משתמש או סיסמה שגויים.",
+        "rejected": "הפרוקסי סירב להתחבר ל-TikTok.",
+        "tiktokUnreachable": "הפרוקסי לא הצליח להגיע ל-TikTok.",
+        "timeout": "הפרוקסי לא ענה בזמן."
+      },
+      "testFirst": "בדקו את הפרוקסי לפני השמירה: לפחות אחד חייב לעבוד.",
+      "save": "שמירה",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok ניתק את החשבון אחרי שהכתובת השתנתה. סרקו שוב את קוד ה-QR."
     }
   },
   "telegram": {

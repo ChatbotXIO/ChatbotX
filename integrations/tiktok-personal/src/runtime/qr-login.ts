@@ -1,5 +1,7 @@
-import { loginQR, TikTok, TikTokError } from "tca-js"
+import { type API, loginQR, TikTokError } from "tca-js"
+import { createTiktokClient } from "../lib/client"
 import { logger } from "../lib/logger"
+import { toTiktokQrLoginProxy } from "../lib/proxy"
 import type { TiktokPersonalSession } from "../schema"
 import { tiktokTicketGuardSchema } from "../schema"
 
@@ -76,10 +78,14 @@ const toQrLoginError = (error: unknown): TiktokQrLoginError => {
  * own signatures). `onEvent` reports each QR image (a data URL) and the scan;
  * the promise settles with the new session or a `TiktokQrLoginError`. The
  * Chrome binary comes from `CHROME_PATH` or the usual install paths.
+ * `proxyUrl`: Chrome, and the login right after the scan, go out through it,
+ * so TikTok sees the account sign in from the proxy's country, the same
+ * address every later call of the account uses.
  */
 export const runTiktokQrLogin = async (input: {
   onEvent: (event: TiktokQrLoginEvent) => void | Promise<void>
   signal?: AbortSignal
+  proxyUrl?: string | null
 }): Promise<TiktokQrLoginResult> => {
   const controller = new AbortController()
   const onAbort = () => controller.abort()
@@ -104,6 +110,9 @@ export const runTiktokQrLogin = async (input: {
       signal: controller.signal,
       timeoutMs: TIKTOK_QR_LOGIN_DEADLINE_MS,
       maxRefresh: QR_MAX_REFRESH,
+      ...(input.proxyUrl
+        ? { proxy: toTiktokQrLoginProxy(input.proxyUrl) }
+        : {}),
       onEvent: (event) => {
         if (event.type === "qr") {
           report({
@@ -136,9 +145,9 @@ export const runTiktokQrLogin = async (input: {
       "TikTok did not provide the request-signing keys; sends would be blocked",
     )
   }
-  let api: Awaited<ReturnType<TikTok["login"]>>
+  let api: API
   try {
-    api = await new TikTok().login(credentials)
+    api = await createTiktokClient(input.proxyUrl).login(credentials)
   } catch (error) {
     throw toQrLoginError(error)
   }

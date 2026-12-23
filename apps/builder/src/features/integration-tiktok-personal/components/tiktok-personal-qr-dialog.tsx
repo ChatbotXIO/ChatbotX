@@ -17,7 +17,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
-import type { TiktokPersonalQrLoginResource } from "../schema/resource"
+import type {
+  TiktokPersonalAccountResource,
+  TiktokPersonalQrLoginResource,
+} from "../schema/resource"
+import { useTiktokProxyList } from "./tiktok-personal-proxy-input"
 import { useInvalidateTiktokPersonal } from "./use-invalidate-tiktok-personal"
 
 const POLL_INTERVAL_MS = 2000
@@ -43,6 +47,7 @@ const ERROR_KEYS = {
   qrNotReady: "tiktokPersonal.qr.errors.qrNotReady",
   browserMissing: "tiktokPersonal.qr.errors.browserMissing",
   ticketGuardMissing: "tiktokPersonal.qr.errors.ticketGuardMissing",
+  proxyFailed: "tiktokPersonal.qr.errors.proxyFailed",
   unknown: "tiktokPersonal.qr.errors.unknown",
 } as const
 
@@ -64,25 +69,40 @@ const useSecondsLeft = (
   return Math.max(0, Math.round((Date.parse(expiresAt) - now) / 1000))
 }
 
+type Step = "proxy" | "qr"
+
 /**
- * Connects a TikTok account by QR: opening the dialog starts a login the
- * worker drives (a headless Chrome on TikTok's QR page); the dialog polls it,
- * shows the QR and the scan, and cancels it when closed before it finished.
+ * Connects a TikTok account by QR in two steps. First the proxies (required:
+ * TikTok holds a login from the server's foreign data centre for review and
+ * it never completes), tested before they can be used; a re-scan of an
+ * account that has proxies skips this step and goes through its own. Then
+ * the QR: a login the worker drives (a headless Chrome behind the proxy on
+ * TikTok's QR page); the dialog polls it, shows the QR and the scan, and
+ * cancels it when closed before it finished.
  */
 export function TiktokPersonalQrDialog({
   workspaceId,
   open,
   onOpenChange,
+  rescanAccount = null,
 }: {
   workspaceId: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Re-scan of this account (its login expired). */
+  rescanAccount?: TiktokPersonalAccountResource | null
 }) {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateTiktokPersonal()
   const invalidateInboxes = useInvalidateInboxes()
+  const usesStoredProxies = Boolean(rescanAccount?.proxies.length)
+  const [step, setStep] = useState<Step>(usesStoredProxies ? "qr" : "proxy")
+  // The tested list the login goes through; it holds passwords, so it lives
+  // only in this dialog's state and is dropped when the dialog closes.
+  const [proxyUrls, setProxyUrls] = useState<string[] | null>(null)
   const [loginId, setLoginId] = useState<string | null>(null)
   const handledLoginId = useRef<string | null>(null)
+  const proxyList = useTiktokProxyList({ workspaceId })
 
   const start = useMutation(
     orpc.tiktokPersonalAPI.startQrLogin.mutationOptions({
@@ -117,24 +137,50 @@ export function TiktokPersonalQrDialog({
   )
 
   const { reset: resetStart } = start
-  // The next opening starts a fresh login.
+  const { reset: resetProxyList } = proxyList
+  // The next opening starts afresh, proxies included.
   const resetAndClose = useCallback(() => {
     setLoginId(null)
+    setProxyUrls(null)
+    setStep(usesStoredProxies ? "qr" : "proxy")
+    resetProxyList()
     resetStart()
     onOpenChange(false)
-  }, [resetStart, onOpenChange])
+  }, [resetStart, resetProxyList, onOpenChange, usesStoredProxies])
 
   const startLogin = useCallback(() => {
     setLoginId(null)
-    start.mutate({ workspaceId })
-  }, [start, workspaceId])
+    start.mutate({
+      workspaceId,
+      ...(proxyUrls ? { proxyUrls } : {}),
+      ...(rescanAccount ? { accountId: rescanAccount.id } : {}),
+    })
+  }, [start, workspaceId, proxyUrls, rescanAccount])
 
-  // One login per opening of the dialog.
+  // One login per opening of the dialog, once its proxies are known.
+  const readyToStart = step === "qr" && (usesStoredProxies || proxyUrls)
   useEffect(() => {
-    if (open && !loginId && start.isIdle) {
+    if (open && readyToStart && !loginId && start.isIdle) {
       startLogin()
     }
-  }, [open, loginId, start.isIdle, startLogin])
+  }, [open, readyToStart, loginId, start.isIdle, startLogin])
+
+  const continueWithProxies = () => {
+    setProxyUrls(proxyList.lines)
+    resetStart()
+    setStep("qr")
+  }
+
+  /** Back to the proxy step: the running login is cancelled. */
+  const changeProxies = () => {
+    if (loginId && !loginEnded) {
+      cancel.mutate({ workspaceId, id: loginId })
+    }
+    setLoginId(null)
+    setProxyUrls(null)
+    resetStart()
+    setStep("proxy")
+  }
 
   // A connected login is announced once, then the dialog closes.
   useEffect(() => {
@@ -187,72 +233,111 @@ export function TiktokPersonalQrDialog({
         <DialogHeader>
           <DialogTitle>{t("tiktokPersonal.qr.title")}</DialogTitle>
           <DialogDescription>
-            {t("tiktokPersonal.qr.description")}
+            {step === "proxy"
+              ? t("tiktokPersonal.qr.proxyStepDescription")
+              : t("tiktokPersonal.qr.description")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center gap-3">
-          {/* The QR needs a white box in both themes, so its text gets fixed
-              dark colours: the theme's own are pale in dark mode. */}
-          <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2 text-neutral-900">
-            {login?.status === "qr" && login.qrImage ? (
-              // biome-ignore lint/performance/noImgElement: a data URL, nothing for next/image to optimize
-              <img
-                alt={t("tiktokPersonal.qr.imageAlt")}
-                className="size-full"
-                height={208}
-                src={`data:image/png;base64,${login.qrImage}`}
-                width={208}
-              />
-            ) : (
-              <QrPlaceholder
-                finishedMessage={finishedMessage}
-                status={login?.status}
-              />
-            )}
+        {step === "proxy" ? (
+          <div className="flex min-w-0 flex-col gap-3">
+            {proxyList.input}
+            <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+              <AlertDescription className="text-xs">
+                {t("tiktokPersonal.qr.proxyWhy")}
+              </AlertDescription>
+            </Alert>
           </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3">
+            {/* The QR needs a white box in both themes, so its text gets fixed
+              dark colours: the theme's own are pale in dark mode. */}
+            <div className="flex size-56 items-center justify-center rounded-md border bg-white p-2 text-neutral-900">
+              {login?.status === "qr" && login.qrImage ? (
+                // biome-ignore lint/performance/noImgElement: a data URL, nothing for next/image to optimize
+                <img
+                  alt={t("tiktokPersonal.qr.imageAlt")}
+                  className="size-full"
+                  height={208}
+                  src={`data:image/png;base64,${login.qrImage}`}
+                  width={208}
+                />
+              ) : (
+                <QrPlaceholder
+                  finishedMessage={finishedMessage}
+                  status={login?.status}
+                />
+              )}
+            </div>
 
-          {login?.status === "qr" && secondsLeft !== null && (
-            <p className="text-muted-foreground text-sm">
-              {t("tiktokPersonal.qr.expiresIn", { seconds: secondsLeft })}
-            </p>
-          )}
-          {login?.status === "scanned" && secondsLeft !== null && (
-            <p className="text-center text-muted-foreground text-sm">
-              {t("tiktokPersonal.qr.confirmWithin", { seconds: secondsLeft })}
-            </p>
-          )}
-
-          <ol className="list-decimal space-y-1 ps-5 text-sm">
-            <li>{t("tiktokPersonal.qr.step1")}</li>
-            <li>{t("tiktokPersonal.qr.step2")}</li>
-            <li>{t("tiktokPersonal.qr.step3")}</li>
-          </ol>
-
-          <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
-            <AlertDescription>
-              <ul className="list-disc space-y-1 ps-4 text-xs">
-                <li>{t("tiktokPersonal.qr.noteReplyOnly")}</li>
-                <li>{t("tiktokPersonal.qr.noteContent")}</li>
-                <li>{t("tiktokPersonal.qr.noteRisk")}</li>
-              </ul>
-            </AlertDescription>
-          </Alert>
-        </div>
-
-        <DialogFooter>
-          <Button
-            disabled={start.isPending || !(loginEnded || start.isError)}
-            onClick={startLogin}
-            variant="secondary"
-          >
-            {start.isPending ? (
-              <Loader2Icon className="animate-spin" />
-            ) : (
-              <RefreshCwIcon />
+            {login?.status === "qr" && secondsLeft !== null && (
+              <p className="text-muted-foreground text-sm">
+                {t("tiktokPersonal.qr.expiresIn", { seconds: secondsLeft })}
+              </p>
             )}
-            {t("tiktokPersonal.qr.newCode")}
-          </Button>
+            {login?.status === "scanned" && secondsLeft !== null && (
+              <p className="text-center text-muted-foreground text-sm">
+                {t("tiktokPersonal.qr.confirmWithin", { seconds: secondsLeft })}
+              </p>
+            )}
+
+            <ol className="list-decimal space-y-1 ps-5 text-sm">
+              <li>{t("tiktokPersonal.qr.step1")}</li>
+              <li>{t("tiktokPersonal.qr.step2")}</li>
+              <li>{t("tiktokPersonal.qr.step3")}</li>
+            </ol>
+
+            <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+              <AlertDescription>
+                <ul className="list-disc space-y-1 ps-4 text-xs">
+                  <li>{t("tiktokPersonal.qr.noteReplyOnly")}</li>
+                  <li>{t("tiktokPersonal.qr.noteContent")}</li>
+                  <li>{t("tiktokPersonal.qr.noteRisk")}</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        <DialogFooter className="gap-2">
+          {step === "proxy" ? (
+            <Button
+              disabled={proxyList.testing || !proxyList.testedOk}
+              onClick={continueWithProxies}
+              title={
+                proxyList.testedOk
+                  ? undefined
+                  : t("tiktokPersonal.proxy.testFirst")
+              }
+            >
+              {t("tiktokPersonal.qr.continue")}
+            </Button>
+          ) : (
+            <>
+              {!usesStoredProxies && (
+                <Button
+                  className="sm:me-auto"
+                  disabled={start.isPending}
+                  onClick={changeProxies}
+                  variant="ghost"
+                >
+                  {t("tiktokPersonal.qr.changeProxies")}
+                </Button>
+              )}
+              <Button
+                disabled={start.isPending || !(loginEnded || start.isError)}
+                onClick={startLogin}
+                variant="secondary"
+              >
+                {start.isPending ? (
+                  <Loader2Icon className="animate-spin" />
+                ) : (
+                  <RefreshCwIcon />
+                )}
+                {t("tiktokPersonal.qr.newCode")}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

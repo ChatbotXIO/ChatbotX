@@ -10892,7 +10892,8 @@
       "disconnected": "Frånkopplad"
     },
     "lastError": {
-      "sessionExpired": "TikTok accepterar inte längre den här inloggningen (utloggad eller utgången). Tryck på Återanslut och skanna QR-koden med TikTok-appen."
+      "sessionExpired": "TikTok accepterar inte längre den här inloggningen (utloggad eller utgången). Tryck på Återanslut och skanna QR-koden med TikTok-appen.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Något gick fel. Försök igen."
@@ -10920,8 +10921,44 @@
         "qrNotReady": "QR-koden kunde inte förberedas. Försök igen om några minuter.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTok-kontot kunde inte anslutas. Försök igen."
-      }
+        "unknown": "TikTok-kontot kunde inte anslutas. Försök igen.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies"
+    },
+    "proxy": {
+      "title": "Proxy för det här TikTok-kontot",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Sparade proxyservrar:",
+      "inUse": "Används",
+      "listLabel": "Proxyadresser (en per rad)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "I prioritetsordning: den första som fungerar används, de andra är reserver. Upp till 10.",
+      "tooMany": "Upp till {max} proxyservrar.",
+      "test": "Testa",
+      "lineOk": "Rad {line}: TikTok kan nås ({ms} ms).",
+      "lineFailed": "Rad {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Ingen giltig proxyadress. Använd http://användare:lösenord@IP:port.",
+        "blocked": "Adressen är privat eller intern och kan inte användas.",
+        "unreachable": "Inget svarar på den här adressen. Kontrollera IP och port.",
+        "authFailed": "Fel användarnamn eller lösenord.",
+        "rejected": "Proxyn vägrade ansluta till TikTok.",
+        "tiktokUnreachable": "Proxyn kunde inte nå TikTok.",
+        "timeout": "Proxyn svarade inte i tid."
+      },
+      "testFirst": "Testa proxyservrarna innan du sparar: minst en måste fungera.",
+      "save": "Spara",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen."
     }
   },
   "bookingWebview": {

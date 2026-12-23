@@ -6883,7 +6883,8 @@
       "disconnected": "Đã ngắt kết nối"
     },
     "lastError": {
-      "sessionExpired": "TikTok không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại và quét mã QR mới bằng ứng dụng TikTok."
+      "sessionExpired": "TikTok không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại và quét mã QR mới bằng ứng dụng TikTok.",
+      "proxyUnreachable": "Không proxy nào của kênh này dùng được nên tin nhắn đã dừng. Kênh vẫn tự thử lại và chạy tiếp khi có proxy hoạt động; hoặc bạn sửa danh sách proxy."
     },
     "errors": {
       "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
@@ -6911,8 +6912,44 @@
         "qrNotReady": "Không chuẩn bị được mã QR. Vui lòng thử lại sau vài phút.",
         "browserMissing": "Máy chủ chưa có trình duyệt Chrome để hiện mã QR của TikTok. Hãy nhờ quản trị viên cài đặt.",
         "ticketGuardMissing": "TikTok chưa hoàn tất đăng nhập. Vui lòng quét mã QR mới.",
-        "unknown": "Không kết nối được tài khoản TikTok. Vui lòng thử lại."
-      }
+        "unknown": "Không kết nối được tài khoản TikTok. Vui lòng thử lại.",
+        "proxyFailed": "Không proxy nào trả lời nên không mở được trang mã QR của TikTok. Hãy kiểm tra lại proxy rồi thử lại."
+      },
+      "proxyStepDescription": "Bước 1/2: thêm proxy mà tài khoản này sẽ đi qua.",
+      "proxyWhy": "TikTok giữ lại để xem xét các lần đăng nhập từ máy chủ ở nước ngoài, và các lần đó không bao giờ hoàn tất. Có proxy ở nước bạn (ví dụ Việt Nam), TikTok sẽ thấy lần đăng nhập, và mọi tin nhắn sau này, đến từ đó.",
+      "continue": "Tiếp tục",
+      "changeProxies": "Đổi proxy"
+    },
+    "proxy": {
+      "title": "Proxy cho tài khoản TikTok này",
+      "description": "Mọi việc của kênh trên TikTok đều đi qua proxy: nhận và gửi tin nhắn, ảnh, kiểm tra đăng nhập. Hãy dùng proxy ở nước bạn. Nên thêm proxy dự phòng: khi proxy đang dùng hỏng, kênh tự chuyển sang proxy tiếp theo còn chạy.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "Chưa có proxy",
+      "spares": "+{count} dự phòng",
+      "none": "Chưa lưu proxy nào: kênh đang đi qua địa chỉ của máy chủ. Hãy thêm proxy bên dưới.",
+      "savedList": "Proxy đã lưu:",
+      "inUse": "Đang dùng",
+      "listLabel": "Địa chỉ proxy (mỗi dòng một proxy)",
+      "listPlaceholder": "http://user:mat-khau@IP:cong\nhttp://user:mat-khau@IP:cong",
+      "listHint": "Theo thứ tự ưu tiên: dùng proxy đầu tiên còn chạy, các proxy sau là dự phòng. Tối đa 10.",
+      "tooMany": "Tối đa {max} proxy.",
+      "test": "Kiểm tra",
+      "lineOk": "Dòng {line}: kết nối tới TikTok được ({ms} ms).",
+      "lineFailed": "Dòng {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Địa chỉ proxy không hợp lệ. Hãy dùng dạng http://user:mật-khẩu@IP:cổng.",
+        "blocked": "Đây là địa chỉ nội bộ, không dùng được.",
+        "unreachable": "Không có gì trả lời ở địa chỉ này. Hãy kiểm tra IP và cổng.",
+        "authFailed": "Sai tên đăng nhập hoặc mật khẩu.",
+        "rejected": "Proxy từ chối kết nối tới TikTok.",
+        "tiktokUnreachable": "Proxy không tới được TikTok.",
+        "timeout": "Proxy không trả lời kịp."
+      },
+      "testFirst": "Hãy kiểm tra proxy trước: phải có ít nhất một proxy chạy được.",
+      "save": "Lưu",
+      "saved": "Đã lưu proxy",
+      "needsRescan": "TikTok đã đăng xuất tài khoản này sau khi địa chỉ thay đổi. Hãy quét lại mã QR."
     }
   },
   "telegram": {
