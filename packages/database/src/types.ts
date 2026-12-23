@@ -278,6 +278,9 @@ export type ContactActivityTextReferenceModel =
 export type ContactKeywordMessageModel =
   typeof schema.contactKeywordMessageModel.$inferSelect
 export type ContactStateModel = typeof schema.contactStateModel.$inferSelect
+export type AdsSettingsModel = typeof schema.adsSettingsModel.$inferSelect
+export type AdvertisingAttributionFactModel =
+  typeof schema.advertisingAttributionFactModel.$inferSelect
 export type ContactInfoCaptureModel =
   typeof schema.contactInfoCaptureModel.$inferSelect
 export type ContactInboxPostModel =
