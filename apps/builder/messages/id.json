@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Anggaran harian",
         "placeholder": "mis. 2000",
-        "description": "Masukkan jumlah dalam satuan mata uang terkecil akun iklan Anda (mis. sen untuk USD)."
+        "description": "Dalam satuan terkecil mata uang: dong untuk VND (50000 = 50.000 ₫), sen untuk USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Negara"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Iklan yang dibuat di sini otomatis muncul di ringkasan iklan dan statistik."
     },
     "partnership": {
-      "cta": "Promosikan postingan kreator",
-      "title": "Promosikan postingan kreator",
-      "description": "Pilih postingan tempat kreator menandai brand Anda, lalu buat iklan dalam keadaan dijeda darinya. Tidak ada yang berjalan sampai Anda menerbitkannya.",
+      "cta": "Iklan kemitraan",
+      "title": "Iklan kemitraan",
+      "description": "Pilih postingan kreator yang menandai brand Anda untuk dijalankan sebagai iklan. Iklan dibuat dalam keadaan nonaktif dan baru berjalan saat Anda mengaktifkannya.",
       "postsLabel": "Postingan kreator",
-      "emptyTitle": "Belum ada postingan kreator",
-      "emptyHint": "Postingan muncul di sini setelah kreator menandai akun Instagram Anda sebagai mitra berbayar atau mengundangnya sebagai kolaborator, dan Meta mendaftarkannya untuk bisnis Anda.",
+      "emptyTitle": "Belum ada postingan",
+      "emptyHint": "Postingan muncul di sini saat kreator menandai akun Instagram Anda sebagai mitra berbayar atau mengundang Anda berkolaborasi di postingan.",
       "viewPost": "Lihat postingan",
       "ready": "Siap untuk iklan",
       "notReady": "Tidak tersedia untuk iklan",
-      "loadMore": "Muat lebih banyak",
+      "reasons": {
+        "pending": "Kreator belum menyetujui iklan untuk postingan ini.",
+        "revoked": "Kreator mencabut izin iklan untuk postingan ini.",
+        "other": "Meta belum mengizinkan iklan dengan postingan ini."
+      },
+      "loadMore": "Muat lainnya",
       "loadFailed": "Postingan kreator tidak dapat dimuat.",
-      "businessMissing": "Akun iklan ini tidak dimiliki Meta Business Manager, yang dibutuhkan postingan kreator. Pilih akun iklan lain.",
+      "businessMissing": "Akun iklan ini tidak berada di Meta Business Manager, sehingga tidak dapat menjalankan iklan kemitraan. Pilih akun iklan lain.",
       "postRequired": "Pilih postingan terlebih dahulu.",
-      "createDraft": "Buat iklan yang dijeda",
-      "created": "Iklan kemitraan dibuat sebagai draf. Iklan tetap dijeda sampai Anda menerbitkannya."
+      "validation": {
+        "adAccountRequired": "Pilih akun iklan.",
+        "nameRequired": "Masukkan nama untuk iklan.",
+        "nameTooLong": "Gunakan maksimal 120 karakter.",
+        "budgetRequired": "Masukkan anggaran di atas 0.",
+        "countriesRequired": "Pilih setidaknya satu negara."
+      },
+      "createDraft": "Buat iklan",
+      "created": "Iklan kemitraan dibuat. Iklan nonaktif dan baru berjalan saat Anda mengaktifkannya."
     },
     "insights": {
       "title": "Performa",

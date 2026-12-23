@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Päiväbudjetti",
         "placeholder": "esim. 2000",
-        "description": "Anna summa mainostilisi pienimpänä valuuttayksikkönä (esim. sentteinä USD:lle)."
+        "description": "Valuutan pienimmässä yksikössä: dong VND:lle (50000 = 50 000 ₫), sentti USD:lle (1000 = 10 USD)."
       },
       "countries": {
         "label": "Maat"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Täällä luodut mainokset näkyvät automaattisesti mainosten yleiskatsauksessa ja tilastoissa."
     },
     "partnership": {
-      "cta": "Mainosta sisällöntuottajan julkaisua",
-      "title": "Mainosta sisällöntuottajan julkaisua",
-      "description": "Valitse julkaisu, jossa sisällöntuottaja merkitsi brändisi, ja luo siitä keskeytetty mainos. Mikään ei käynnisty ennen kuin julkaiset sen.",
-      "postsLabel": "Sisällöntuottajien julkaisut",
-      "emptyTitle": "Ei vielä sisällöntuottajien julkaisuja",
-      "emptyHint": "Julkaisu näkyy tässä, kun sisällöntuottaja merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sen yhteistyökumppaniksi ja Meta listaa sen yrityksellesi.",
+      "cta": "Kumppanuusmainos",
+      "title": "Kumppanuusmainos",
+      "description": "Valitse tekijän julkaisu, jossa brändisi on merkitty, ja aja se mainoksena. Mainos luodaan pois päältä, ja se alkaa pyöriä vasta kun kytket sen päälle.",
+      "postsLabel": "Tekijöiden julkaisut",
+      "emptyTitle": "Ei vielä julkaisuja",
+      "emptyHint": "Julkaisut näkyvät täällä, kun tekijä merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sinut yhteistyöhön julkaisussa.",
       "viewPost": "Näytä julkaisu",
-      "ready": "Valmis mainoksiin",
-      "notReady": "Ei käytettävissä mainoksiin",
+      "ready": "Valmis mainontaan",
+      "notReady": "Ei käytettävissä mainontaan",
+      "reasons": {
+        "pending": "Tekijä ei ole vielä hyväksynyt mainoksia tälle julkaisulle.",
+        "revoked": "Tekijä on peruuttanut mainosluvan tälle julkaisulle.",
+        "other": "Meta ei vielä salli mainoksia tällä julkaisulla."
+      },
       "loadMore": "Lataa lisää",
-      "loadFailed": "Sisällöntuottajien julkaisuja ei voitu ladata.",
-      "businessMissing": "Tämä mainostili ei kuulu Meta Business Manageriin, jota sisällöntuottajien julkaisut vaativat. Valitse toinen mainostili.",
+      "loadFailed": "Tekijöiden julkaisujen lataus epäonnistui.",
+      "businessMissing": "Tämä mainostili ei kuulu Meta Business Manageriin, joten sillä ei voi ajaa kumppanuusmainoksia. Valitse toinen mainostili.",
       "postRequired": "Valitse ensin julkaisu.",
-      "createDraft": "Luo keskeytetty mainos",
-      "created": "Kumppanuusmainos luotu luonnoksena. Se pysyy keskeytettynä, kunnes julkaiset sen."
+      "validation": {
+        "adAccountRequired": "Valitse mainostili.",
+        "nameRequired": "Anna mainokselle nimi.",
+        "nameTooLong": "Käytä enintään 120 merkkiä.",
+        "budgetRequired": "Anna budjetti, joka on suurempi kuin 0.",
+        "countriesRequired": "Valitse vähintään yksi maa."
+      },
+      "createDraft": "Luo mainos",
+      "created": "Kumppanuusmainos luotu. Se on pois päältä ja alkaa pyöriä vasta kun kytket sen päälle."
     },
     "insights": {
       "title": "Suorituskyky",

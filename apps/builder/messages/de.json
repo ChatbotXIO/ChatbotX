@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Tagesbudget",
         "placeholder": "z. B. 2000",
-        "description": "Gib den Betrag in der kleinsten Währungseinheit deines Werbekontos ein (z. B. Cent bei EUR)."
+        "description": "In der kleinsten Währungseinheit: Dong bei VND (50000 = 50.000 ₫), Cent bei USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Länder"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Hier erstellte Anzeigen erscheinen automatisch in der Anzeigenübersicht und Statistik."
     },
     "partnership": {
-      "cta": "Beitrag eines Creators bewerben",
-      "title": "Beitrag eines Creators bewerben",
-      "description": "Wähle einen Beitrag, in dem ein Creator deine Marke markiert hat, und erstelle daraus eine pausierte Anzeige. Nichts läuft, bis du sie veröffentlichst.",
+      "cta": "Partnerschaftsanzeige",
+      "title": "Partnerschaftsanzeige",
+      "description": "Wähle den Beitrag eines Creators, der deine Marke markiert, um ihn als Anzeige zu schalten. Die Anzeige wird deaktiviert erstellt und läuft erst, wenn du sie aktivierst.",
       "postsLabel": "Creator-Beiträge",
-      "emptyTitle": "Noch keine Creator-Beiträge",
-      "emptyHint": "Ein Beitrag erscheint hier, sobald ein Creator dein Instagram-Konto als bezahlten Partner markiert oder als Mitwirkenden einlädt und Meta ihn für dein Unternehmen auflistet.",
+      "emptyTitle": "Noch keine Beiträge",
+      "emptyHint": "Beiträge erscheinen hier, wenn ein Creator dein Instagram-Konto als bezahlten Partner markiert oder dich zur Zusammenarbeit an einem Beitrag einlädt.",
       "viewPost": "Beitrag ansehen",
       "ready": "Bereit für Anzeigen",
       "notReady": "Für Anzeigen nicht verfügbar",
+      "reasons": {
+        "pending": "Der Creator hat Werbung für diesen Beitrag noch nicht genehmigt.",
+        "revoked": "Der Creator hat die Werbeerlaubnis für diesen Beitrag zurückgezogen.",
+        "other": "Meta erlaubt für diesen Beitrag noch keine Werbung."
+      },
       "loadMore": "Mehr laden",
       "loadFailed": "Creator-Beiträge konnten nicht geladen werden.",
-      "businessMissing": "Dieses Werbekonto gehört keinem Meta Business Manager, den Creator-Beiträge benötigen. Wähle ein anderes Werbekonto.",
+      "businessMissing": "Dieses Werbekonto gehört zu keinem Meta Business Manager und kann daher keine Partnerschaftsanzeigen schalten. Wähle ein anderes Werbekonto.",
       "postRequired": "Wähle zuerst einen Beitrag.",
-      "createDraft": "Pausierte Anzeige erstellen",
-      "created": "Partnerschaftsanzeige als Entwurf erstellt. Sie bleibt pausiert, bis du sie veröffentlichst."
+      "validation": {
+        "adAccountRequired": "Wähle ein Werbekonto aus.",
+        "nameRequired": "Gib einen Namen für die Anzeige ein.",
+        "nameTooLong": "Verwende höchstens 120 Zeichen.",
+        "budgetRequired": "Gib ein Budget über 0 ein.",
+        "countriesRequired": "Wähle mindestens ein Land aus."
+      },
+      "createDraft": "Anzeige erstellen",
+      "created": "Partnerschaftsanzeige erstellt. Sie ist deaktiviert und läuft erst, wenn du sie aktivierst."
     },
     "insights": {
       "title": "Leistung",

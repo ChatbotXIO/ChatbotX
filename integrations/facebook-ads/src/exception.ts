@@ -1,6 +1,6 @@
 import { SdkException, UNKNOWN_ERROR } from "@chatbotx.io/sdk"
 import { formatGraphError } from "@chatbotx.io/utils/graph-error"
-import { isHTTPError, isNetworkError, isTimeoutError } from "ky"
+import { type HTTPError, isHTTPError, isNetworkError, isTimeoutError } from "ky"
 import { z } from "zod"
 import { facebookAdsLogger } from "./logger"
 
@@ -14,6 +14,7 @@ type GraphErrorBody = {
     error_user_title?: string
     error_user_msg?: string
     error_subcode?: number | string
+    fbtrace_id?: string
   }
 }
 
@@ -139,6 +140,9 @@ export function isGraphTransportError(error: unknown): boolean {
 }
 
 const TOKEN_QUERY_PARAM = /\b(access_token|appsecret_proof)=[^&\s"'<>)]*/gi
+/** A bare Meta access token (they start with `EAA`) or a bearer credential anywhere in a text. */
+const BARE_META_TOKEN = /\bEAA[A-Za-z0-9]{20,}/g
+const BEARER_CREDENTIAL = /\b(Bearer)\s+[A-Za-z0-9._~+/|-]+=*/gi
 
 /**
  * ky puts the full request URL (including `access_token=...`) in the message
@@ -146,7 +150,10 @@ const TOKEN_QUERY_PARAM = /\b(access_token|appsecret_proof)=[^&\s"'<>)]*/gi
  * message `rescue` passes on, since it reaches logs and the browser.
  */
 export function redactTokens(message: string): string {
-  return message.replace(TOKEN_QUERY_PARAM, "$1=[REDACTED]")
+  return message
+    .replace(TOKEN_QUERY_PARAM, "$1=[REDACTED]")
+    .replace(BARE_META_TOKEN, "[REDACTED]")
+    .replace(BEARER_CREDENTIAL, "$1 [REDACTED]")
 }
 
 /** A paged read stopped between two requests because the caller's `shouldStop` said so; nothing partial is returned. */
@@ -154,6 +161,61 @@ export class GraphReadStoppedError extends Error {
   constructor() {
     super("Graph read stopped before the next request")
     this.name = "GraphReadStoppedError"
+  }
+}
+
+/** A short error code such as `invalid_token` or `OAuthException`: safe to log, unlike free text. */
+const ERROR_CODE_TEXT = /^[A-Za-z_]{1,40}$/
+/** A trace id: letters, digits, `_` and `-` only. */
+const TRACE_ID_TEXT = /^[A-Za-z0-9_-]{1,64}$/
+/** `error="invalid_token"` in a standard `WWW-Authenticate` header. */
+const AUTH_ERROR_PARAM = /(?:^|[\s,])error="([A-Za-z_]{1,40})"/
+/** Meta's own form: `OAuth "Facebook Platform" "invalid_token" "…"`; the code is the second quoted value. */
+const META_AUTH_HEADER = /^OAuth\s+"Facebook Platform"\s+"([A-Za-z_]{1,40})"/
+
+const errorCodeOf = (value: unknown): string | undefined =>
+  typeof value === "string" && ERROR_CODE_TEXT.test(value) ? value : undefined
+
+const traceIdOf = (value: unknown): string | undefined =>
+  typeof value === "string" && TRACE_ID_TEXT.test(value) ? value : undefined
+
+/** The media type of a `Content-Type` header, without its parameters. */
+const MEDIA_TYPE = /^[A-Za-z0-9.+-]{1,40}\/[A-Za-z0-9.+-]{1,60}$/
+
+const mediaTypeOf = (header: string | null): string | undefined => {
+  const mediaType = header?.split(";")[0]?.trim()
+  return mediaType && MEDIA_TYPE.test(mediaType) ? mediaType : undefined
+}
+
+/** A Graph code or subcode: a whole number, or nothing. */
+const numericCodeOf = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isSafeInteger(value) ? value : undefined
+
+const authErrorOf = (header: string | null): string | undefined =>
+  header
+    ? (META_AUTH_HEADER.exec(header)?.[1] ?? AUTH_ERROR_PARAM.exec(header)?.[1])
+    : undefined
+
+/**
+ * The only parts of a failed response that may reach the logs: identifiers,
+ * never free text. A Graph message or a body can hold a customer's email,
+ * phone or a secret no pattern catches, so neither is logged. Meta support
+ * can look a failure up by its trace id.
+ */
+function safeResponseFields(error: HTTPError): Record<string, unknown> {
+  const body = asObject<GraphErrorBody>(error.data)
+  const graph = asObject<NonNullable<GraphErrorBody["error"]>>(body?.error)
+  const headers = error.response.headers
+  return {
+    graphCode: numericCodeOf(graph?.code),
+    graphSubcode: numericCodeOf(graph?.error_subcode),
+    graphType: errorCodeOf(graph?.type),
+    fbtraceId:
+      traceIdOf(graph?.fbtrace_id) ?? traceIdOf(headers.get("x-fb-trace-id")),
+    errorCode: errorCodeOf(body?.error),
+    authError: authErrorOf(headers.get("www-authenticate")),
+    contentType: mediaTypeOf(headers.get("content-type")),
+    bodyLength: typeof error.data === "string" ? error.data.length : undefined,
   }
 }
 
@@ -176,6 +238,7 @@ export const rescue = async <T>(
       {
         endpoint,
         status: isHTTPError(error) ? error.response.status : undefined,
+        ...(isHTTPError(error) ? safeResponseFields(error) : {}),
       },
       "Facebook Ads API call failed",
     )

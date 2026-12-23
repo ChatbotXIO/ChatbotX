@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Budget giornaliero",
         "placeholder": "es. 2000",
-        "description": "Inserisci l'importo nella più piccola unità di valuta del tuo account pubblicitario (ad es. centesimi per EUR)."
+        "description": "Nell'unità più piccola della valuta: dong per VND (50000 = 50.000 ₫), centesimi per USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Paesi"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Le inserzioni create qui compaiono automaticamente nella panoramica inserzioni e nelle statistiche."
     },
     "partnership": {
-      "cta": "Promuovi un post di un creator",
-      "title": "Promuovi un post di un creator",
-      "description": "Scegli un post in cui un creator ha taggato il tuo brand e crea da esso un annuncio in pausa. Nulla va in onda finché non lo pubblichi.",
+      "cta": "Inserzione in partnership",
+      "title": "Inserzione in partnership",
+      "description": "Scegli un post di un creator che tagga il tuo brand per pubblicarlo come inserzione. L'inserzione viene creata disattivata e va in onda solo quando la attivi.",
       "postsLabel": "Post dei creator",
-      "emptyTitle": "Ancora nessun post dei creator",
-      "emptyHint": "Un post compare qui quando un creator tagga il tuo account Instagram come partner a pagamento o lo invita come collaboratore e Meta lo elenca per la tua azienda.",
-      "viewPost": "Vedi post",
-      "ready": "Pronto per gli annunci",
-      "notReady": "Non disponibile per gli annunci",
-      "loadMore": "Carica altro",
+      "emptyTitle": "Ancora nessun post",
+      "emptyHint": "I post compaiono qui quando un creator tagga il tuo account Instagram come partner a pagamento o ti invita a collaborare a un post.",
+      "viewPost": "Visualizza post",
+      "ready": "Pronto per le inserzioni",
+      "notReady": "Non disponibile per le inserzioni",
+      "reasons": {
+        "pending": "Il creator non ha ancora approvato le inserzioni per questo post.",
+        "revoked": "Il creator ha revocato l'autorizzazione alle inserzioni per questo post.",
+        "other": "Meta non consente ancora inserzioni con questo post."
+      },
+      "loadMore": "Carica altri",
       "loadFailed": "Impossibile caricare i post dei creator.",
-      "businessMissing": "Questo account pubblicitario non appartiene a un Meta Business Manager, richiesto per i post dei creator. Scegli un altro account pubblicitario.",
+      "businessMissing": "Questo account pubblicitario non è in un Meta Business Manager, quindi non può pubblicare inserzioni in partnership. Scegli un altro account pubblicitario.",
       "postRequired": "Scegli prima un post.",
-      "createDraft": "Crea annuncio in pausa",
-      "created": "Annuncio di partnership creato come bozza. Resta in pausa finché non lo pubblichi."
+      "validation": {
+        "adAccountRequired": "Scegli un account pubblicitario.",
+        "nameRequired": "Inserisci un nome per l'annuncio.",
+        "nameTooLong": "Usa al massimo 120 caratteri.",
+        "budgetRequired": "Inserisci un budget superiore a 0.",
+        "countriesRequired": "Scegli almeno un paese."
+      },
+      "createDraft": "Crea inserzione",
+      "created": "Inserzione in partnership creata. È disattivata e va in onda solo quando la attivi."
     },
     "insights": {
       "title": "Rendimento",

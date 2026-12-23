@@ -11860,7 +11860,7 @@
       "dailyBudget": {
         "label": "Gündəlik büdcə",
         "placeholder": "Məsələn, 2000",
-        "description": "Məbləği reklam hesabınızın ən kiçik valyuta vahidi ilə daxil edin (məsələn, USD üçün sentlə)."
+        "description": "Valyutanın ən kiçik vahidi ilə: VND üçün dong (50000 = 50.000 ₫), USD üçün sent (1000 = 10 USD)."
       },
       "countries": {
         "label": "Ölkələr"
@@ -11993,21 +11993,33 @@
       "emptyDashboardNote": "Burada yaradılan reklamlar Reklam icmalında və statistikada avtomatik görünür."
     },
     "partnership": {
-      "cta": "Kontent yaradıcısının postunu təşviq et",
-      "title": "Kontent yaradıcısının postunu təşviq et",
-      "description": "Kontent yaradıcısının brendinizi qeyd etdiyi postu seçin və ondan dayandırılmış reklam yaradın. Siz dərc edənə qədər heç nə işə düşmür.",
-      "postsLabel": "Kontent yaradıcılarının postları",
-      "emptyTitle": "Hələ kontent yaradıcısı postu yoxdur",
-      "emptyHint": "Kontent yaradıcısı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya əməkdaş kimi dəvət etdikdə və Meta onu biznesiniz üçün siyahıya saldıqda post burada görünür.",
-      "viewPost": "Posta bax",
+      "cta": "Tərəfdaşlıq reklamı",
+      "title": "Tərəfdaşlıq reklamı",
+      "description": "Brendinizi qeyd edən yaradıcının paylaşımını reklam kimi işə salmaq üçün seçin. Reklam söndürülmüş halda yaradılır və yalnız siz yandırdıqda işləyir.",
+      "postsLabel": "Yaradıcı paylaşımları",
+      "emptyTitle": "Hələ paylaşım yoxdur",
+      "emptyHint": "Yaradıcı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya sizi paylaşımda əməkdaşlığa dəvət etdikdə paylaşımlar burada görünür.",
+      "viewPost": "Paylaşıma bax",
       "ready": "Reklam üçün hazırdır",
       "notReady": "Reklam üçün əlçatan deyil",
+      "reasons": {
+        "pending": "Yaradıcı bu paylaşım üçün reklamı hələ təsdiqləməyib.",
+        "revoked": "Yaradıcı bu paylaşım üçün reklam icazəsini geri götürüb.",
+        "other": "Meta bu paylaşımla reklama hələ icazə vermir."
+      },
       "loadMore": "Daha çox yüklə",
-      "loadFailed": "Kontent yaradıcılarının postları yüklənmədi.",
-      "businessMissing": "Bu reklam hesabı Meta Business Manager-ə aid deyil, bu isə kontent yaradıcısı postları üçün lazımdır. Başqa reklam hesabı seçin.",
-      "postRequired": "Əvvəlcə post seçin.",
-      "createDraft": "Dayandırılmış reklam yarat",
-      "created": "Tərəfdaşlıq reklamı qaralama kimi yaradıldı. Siz dərc edənə qədər dayandırılmış qalır."
+      "loadFailed": "Yaradıcı paylaşımları yüklənmədi.",
+      "businessMissing": "Bu reklam hesabı Meta Business Manager-də deyil, ona görə tərəfdaşlıq reklamları işlədə bilməz. Başqa reklam hesabı seçin.",
+      "postRequired": "Əvvəlcə paylaşım seçin.",
+      "validation": {
+        "adAccountRequired": "Reklam hesabını seçin.",
+        "nameRequired": "Reklam üçün ad daxil edin.",
+        "nameTooLong": "Ən çox 120 simvol istifadə edin.",
+        "budgetRequired": "0-dan böyük büdcə daxil edin.",
+        "countriesRequired": "Ən azı bir ölkə seçin."
+      },
+      "createDraft": "Reklam yarat",
+      "created": "Tərəfdaşlıq reklamı yaradıldı. O söndürülüb və yalnız siz yandırdıqda işləyir."
     },
     "insights": {
       "title": "Performans",

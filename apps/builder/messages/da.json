@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Dagligt budget",
         "placeholder": "f.eks. 2000",
-        "description": "Angiv beløbet i din annoncekontos mindste valutaenhed (f.eks. cent for USD)."
+        "description": "I valutaens mindste enhed: dong for VND (50000 = 50.000 ₫), cent for USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Lande"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Annoncer oprettet her vises automatisk i annonceoversigten og statistikken."
     },
     "partnership": {
-      "cta": "Fremhæv et opslag fra en creator",
-      "title": "Fremhæv et opslag fra en creator",
-      "description": "Vælg et opslag, hvor en creator har tagget dit brand, og opret en sat på pause-annonce ud fra det. Intet kører, før du udgiver den.",
-      "postsLabel": "Creator-opslag",
-      "emptyTitle": "Ingen creator-opslag endnu",
-      "emptyHint": "Et opslag vises her, når en creator tagger din Instagram-konto som betalt partner eller inviterer den som medarbejder, og Meta viser det for din virksomhed.",
+      "cta": "Partnerskabsannonce",
+      "title": "Partnerskabsannonce",
+      "description": "Vælg en skabers opslag, der tagger dit brand, for at køre det som annonce. Annoncen oprettes slået fra og kører først, når du slår den til.",
+      "postsLabel": "Skaberopslag",
+      "emptyTitle": "Ingen opslag endnu",
+      "emptyHint": "Opslag vises her, når en skaber tagger din Instagram-konto som betalt partner eller inviterer dig til at samarbejde om et opslag.",
       "viewPost": "Se opslag",
       "ready": "Klar til annoncer",
       "notReady": "Ikke tilgængelig til annoncer",
+      "reasons": {
+        "pending": "Skaberen har endnu ikke godkendt annoncer for dette opslag.",
+        "revoked": "Skaberen har trukket tilladelsen til annoncer for dette opslag tilbage.",
+        "other": "Meta tillader endnu ikke annoncer med dette opslag."
+      },
       "loadMore": "Indlæs flere",
-      "loadFailed": "Creator-opslag kunne ikke indlæses.",
-      "businessMissing": "Denne annoncekonto ejes ikke af en Meta Business Manager, hvilket creator-opslag kræver. Vælg en anden annoncekonto.",
+      "loadFailed": "Skaberopslag kunne ikke indlæses.",
+      "businessMissing": "Denne annoncekonto er ikke i en Meta Business Manager og kan derfor ikke køre partnerskabsannoncer. Vælg en anden annoncekonto.",
       "postRequired": "Vælg først et opslag.",
-      "createDraft": "Opret annonce på pause",
-      "created": "Partnerskabsannoncen er oprettet som kladde. Den er på pause, indtil du udgiver den."
+      "validation": {
+        "adAccountRequired": "Vælg en annoncekonto.",
+        "nameRequired": "Indtast et navn til annoncen.",
+        "nameTooLong": "Brug højst 120 tegn.",
+        "budgetRequired": "Indtast et budget over 0.",
+        "countriesRequired": "Vælg mindst ét land."
+      },
+      "createDraft": "Opret annonce",
+      "created": "Partnerskabsannoncen er oprettet. Den er slået fra og kører først, når du slår den til."
     },
     "insights": {
       "title": "Ydeevne",

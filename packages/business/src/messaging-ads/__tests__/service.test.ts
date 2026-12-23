@@ -671,6 +671,9 @@ describe("retryDraft — a partnership ad resumes through the partnership steps"
     mocks.claimForRetry.mockResolvedValue(record)
     accumulateCreateProgress(record)
     mocks.runAction.mockImplementation((action: string) => {
+      if (action === "listGrantedPermissions") {
+        return ["instagram_branded_content_ads_brand", "business_management"]
+      }
       if (action === "createPartnershipAdSet") {
         return { id: "adset_1" }
       }
@@ -689,6 +692,7 @@ describe("retryDraft — a partnership ad resumes through the partnership steps"
     })
 
     expect(mocks.runAction.mock.calls.map((call) => call[0])).toEqual([
+      "listGrantedPermissions",
       "createPartnershipAdSet",
       "createPartnershipAdCreative",
       "createMessagingAd",

@@ -1,3 +1,4 @@
+import { z } from "zod"
 import {
   DEFAULT_API_VERSION,
   FACEBOOK_ADS_SCOPES,
@@ -115,5 +116,25 @@ export function getAppScopedUserId(accessToken: string): Promise<string> {
       searchParams: { fields: "id", access_token: accessToken },
     })
     return res.id
+  })
+}
+
+const permissionsResponseSchema = z.object({
+  data: z.array(z.object({ permission: z.string(), status: z.string() })),
+})
+
+/** The permissions the user token has actually been granted (`GET /me/permissions`, status "granted"). */
+export function listGrantedPermissions(accessToken: string): Promise<string[]> {
+  const endpoint = `${DEFAULT_API_VERSION}/me/permissions`
+
+  return rescue(endpoint, async () => {
+    const res = permissionsResponseSchema.parse(
+      await facebookAdsGraphClient.get(endpoint, {
+        searchParams: { access_token: accessToken },
+      }),
+    )
+    return res.data
+      .filter((entry) => entry.status === "granted")
+      .map((entry) => entry.permission)
   })
 }

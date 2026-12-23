@@ -1,6 +1,10 @@
 "use client"
 
-import { Alert, AlertTitle } from "@chatbotx.io/ui/components/ui/alert"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@chatbotx.io/ui/components/ui/alert"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
@@ -12,6 +16,19 @@ import { orpc } from "@/lib/orpc/query"
 import { isAdsReconnectRequired } from "../lib/ads-reconnect-required"
 
 const PAGE_SIZE = 25
+
+const NOT_READY_REASON_KEYS = {
+  PENDING: "adsCampaign.partnership.reasons.pending",
+  REVOKED: "adsCampaign.partnership.reasons.revoked",
+} as const
+
+function notReadyReasonKey(permissionStatus: string | undefined) {
+  return (
+    NOT_READY_REASON_KEYS[
+      permissionStatus as keyof typeof NOT_READY_REASON_KEYS
+    ] ?? "adsCampaign.partnership.reasons.other"
+  )
+}
 
 type Props = {
   workspaceId: string
@@ -88,14 +105,16 @@ export function PartnershipContentList({
             : t("adsCampaign.partnership.loadFailed")}
         </AlertTitle>
         {!isBusinessMissing && (
-          <Button
-            onClick={() => posts.refetch()}
-            size="sm"
-            type="button"
-            variant="secondary"
-          >
-            {t("actions.retry")}
-          </Button>
+          <AlertDescription>
+            <Button
+              onClick={() => posts.refetch()}
+              size="sm"
+              type="button"
+              variant="secondary"
+            >
+              {t("actions.retry")}
+            </Button>
+          </AlertDescription>
         )}
       </Alert>
     )
@@ -145,9 +164,9 @@ export function PartnershipContentList({
                     {post.caption}
                   </span>
                 )}
-                {!isReady && post.eligibilityErrors[0]?.message && (
+                {!isReady && (
                   <span className="text-muted-foreground text-xs">
-                    {post.eligibilityErrors[0].message}
+                    {t(notReadyReasonKey(post.permissionStatus))}
                   </span>
                 )}
               </button>

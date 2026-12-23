@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Budget quotidien",
         "placeholder": "ex. 2000",
-        "description": "Saisissez le montant dans la plus petite unité monétaire de votre compte publicitaire (par ex. des centimes pour l'EUR)."
+        "description": "Dans la plus petite unité de la devise : le dong pour le VND (50000 = 50 000 ₫), le centime pour l'USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Pays"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Les publicités créées ici apparaissent automatiquement dans l’aperçu des publicités et les statistiques."
     },
     "partnership": {
-      "cta": "Promouvoir une publication d'un créateur",
-      "title": "Promouvoir une publication d'un créateur",
-      "description": "Choisissez une publication où un créateur a identifié votre marque et créez-en une publicité en pause. Rien ne diffuse tant que vous ne la publiez pas.",
+      "cta": "Publicité en partenariat",
+      "title": "Publicité en partenariat",
+      "description": "Choisissez une publication d'un créateur qui identifie votre marque pour la diffuser comme publicité. La publicité est créée désactivée et ne diffuse que lorsque vous l'activez.",
       "postsLabel": "Publications de créateurs",
-      "emptyTitle": "Aucune publication de créateur pour le moment",
-      "emptyHint": "Une publication apparaît ici quand un créateur identifie votre compte Instagram comme partenaire rémunéré ou l'invite comme collaborateur, et que Meta la liste pour votre entreprise.",
+      "emptyTitle": "Aucune publication pour le moment",
+      "emptyHint": "Les publications apparaissent ici lorsqu'un créateur identifie votre compte Instagram comme partenaire rémunéré ou vous invite à collaborer sur une publication.",
       "viewPost": "Voir la publication",
-      "ready": "Prête pour les publicités",
-      "notReady": "Indisponible pour les publicités",
+      "ready": "Prête pour la publicité",
+      "notReady": "Non disponible pour la publicité",
+      "reasons": {
+        "pending": "Le créateur n'a pas encore approuvé les publicités pour ce post.",
+        "revoked": "Le créateur a retiré l'autorisation de publicité pour ce post.",
+        "other": "Meta n'autorise pas encore les publicités avec ce post."
+      },
       "loadMore": "Charger plus",
       "loadFailed": "Impossible de charger les publications de créateurs.",
-      "businessMissing": "Ce compte publicitaire n'appartient à aucun Meta Business Manager, requis pour les publications de créateurs. Choisissez un autre compte publicitaire.",
+      "businessMissing": "Ce compte publicitaire n'est pas dans un Meta Business Manager et ne peut donc pas diffuser de publicités en partenariat. Choisissez un autre compte publicitaire.",
       "postRequired": "Choisissez d'abord une publication.",
-      "createDraft": "Créer une publicité en pause",
-      "created": "Publicité de partenariat créée en brouillon. Elle reste en pause jusqu'à sa publication."
+      "validation": {
+        "adAccountRequired": "Choisissez un compte publicitaire.",
+        "nameRequired": "Saisissez un nom pour l'annonce.",
+        "nameTooLong": "Utilisez 120 caractères maximum.",
+        "budgetRequired": "Saisissez un budget supérieur à 0.",
+        "countriesRequired": "Choisissez au moins un pays."
+      },
+      "createDraft": "Créer la publicité",
+      "created": "Publicité en partenariat créée. Elle est désactivée et ne diffuse que lorsque vous l'activez."
     },
     "insights": {
       "title": "Performance",

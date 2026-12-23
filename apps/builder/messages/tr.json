@@ -11802,7 +11802,7 @@
       "dailyBudget": {
         "label": "Günlük bütçe",
         "placeholder": "örn. 2000",
-        "description": "Tutarı reklam hesabınızın en küçük para birimi biriminde girin (örn. USD için cent)."
+        "description": "Para biriminin en küçük biriminden girin: VND için dong (50000 = ₫50.000), USD için sent (1000 = 10 $)."
       },
       "countries": {
         "label": "Ülkeler"
@@ -11935,21 +11935,33 @@
       "emptyDashboardNote": "Burada oluşturulan reklamlar reklam genel bakışında ve istatistiklerde otomatik olarak görünür."
     },
     "partnership": {
-      "cta": "Bir içerik üreticisinin gönderisini tanıt",
-      "title": "Bir içerik üreticisinin gönderisini tanıt",
-      "description": "Bir içerik üreticisinin markanı etiketlediği gönderiyi seç ve ondan duraklatılmış bir reklam oluştur. Sen yayınlayana kadar hiçbir şey yayınlanmaz.",
-      "postsLabel": "İçerik üreticisi gönderileri",
-      "emptyTitle": "Henüz içerik üreticisi gönderisi yok",
-      "emptyHint": "Bir içerik üreticisi Instagram hesabını ücretli ortak olarak etiketlediğinde veya iş birlikçi olarak davet ettiğinde ve Meta bunu işletmen için listelediğinde gönderi burada görünür.",
+      "cta": "Ortaklık reklamı",
+      "title": "Ortaklık reklamı",
+      "description": "Markanızı etiketleyen bir içerik üreticisinin gönderisini reklam olarak yayınlamak için seçin. Reklam kapalı olarak oluşturulur ve yalnızca siz açtığınızda yayınlanır.",
+      "postsLabel": "İçerik üretici gönderileri",
+      "emptyTitle": "Henüz gönderi yok",
+      "emptyHint": "Bir içerik üretici Instagram hesabınızı ücretli ortak olarak etiketlediğinde veya sizi bir gönderide iş birliğine davet ettiğinde gönderiler burada görünür.",
       "viewPost": "Gönderiyi görüntüle",
-      "ready": "Reklama hazır",
-      "notReady": "Reklam için kullanılamaz",
+      "ready": "Reklam için hazır",
+      "notReady": "Reklam için uygun değil",
+      "reasons": {
+        "pending": "İçerik üreticisi bu gönderi için reklamı henüz onaylamadı.",
+        "revoked": "İçerik üreticisi bu gönderi için reklam iznini geri çekti.",
+        "other": "Meta bu gönderiyle reklama henüz izin vermiyor."
+      },
       "loadMore": "Daha fazla yükle",
-      "loadFailed": "İçerik üreticisi gönderileri yüklenemedi.",
-      "businessMissing": "Bu reklam hesabı, içerik üreticisi gönderileri için gerekli olan bir Meta Business Manager'a ait değil. Başka bir reklam hesabı seç.",
-      "postRequired": "Önce bir gönderi seç.",
-      "createDraft": "Duraklatılmış reklam oluştur",
-      "created": "Ortaklık reklamı taslak olarak oluşturuldu. Sen yayınlayana kadar duraklatılmış kalır."
+      "loadFailed": "İçerik üretici gönderileri yüklenemedi.",
+      "businessMissing": "Bu reklam hesabı bir Meta Business Manager içinde değil, bu yüzden ortaklık reklamı yayınlayamaz. Başka bir reklam hesabı seçin.",
+      "postRequired": "Önce bir gönderi seçin.",
+      "validation": {
+        "adAccountRequired": "Bir reklam hesabı seçin.",
+        "nameRequired": "Reklam için bir ad girin.",
+        "nameTooLong": "En fazla 120 karakter kullanın.",
+        "budgetRequired": "0'dan büyük bir bütçe girin.",
+        "countriesRequired": "En az bir ülke seçin."
+      },
+      "createDraft": "Reklam oluştur",
+      "created": "Ortaklık reklamı oluşturuldu. Kapalıdır ve yalnızca siz açtığınızda yayınlanır."
     },
     "insights": {
       "title": "Performans",
