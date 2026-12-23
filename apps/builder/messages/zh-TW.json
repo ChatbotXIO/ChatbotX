@@ -15755,6 +15755,9 @@
     "addMedia": "新增相片或影片",
     "removeDestination": "移除發佈位置",
     "customise": "為此管道自訂",
+    "backToSharedTitle": "改回使用共用內容？",
+    "backToSharedBody": "此頻道自己的文字和檔案將被刪除，並發布共用內容。再次開啟自訂時會從共用內容開始。",
+    "backToSharedConfirm": "使用共用內容",
     "usesSharedContent": "使用共用內容",
     "channelText": "此管道的文字",
     "channelTextPlaceholder": "留空則使用共用文字",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {無法讀取此影片} other {無法讀取此圖片}}",
       "retry": "重試",
       "uploadAnother": "{kind, select, video {上傳其他影片} other {上傳其他圖片}}",
-      "publishWait": "{kind, select, video {請等待影片最佳化完成} other {請等待圖片最佳化完成}}",
-      "scheduleHint": "{kind, select, video {影片最佳化完成後將發佈貼文} other {圖片最佳化完成後將發佈貼文}}"
+      "originalHint": "{kind, select, video {仍在最佳化：發布時若未完成，將發布原始影片} other {仍在最佳化：發布時若未完成，將發布原始圖片}}"
     },
     "changedElsewhere": {
       "title": "這篇貼文已在別處被修改",

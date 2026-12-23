@@ -15755,6 +15755,9 @@
     "addMedia": "Aggiungi foto o video",
     "removeDestination": "Rimuovi destinazione",
     "customise": "Personalizza per questo canale",
+    "backToSharedTitle": "Usare di nuovo il contenuto condiviso?",
+    "backToSharedBody": "Il testo e i file propri di questo canale vengono rimossi e pubblicherà il contenuto condiviso. Se riattivi la personalizzazione, ripartirà dal contenuto condiviso.",
+    "backToSharedConfirm": "Usa il contenuto condiviso",
     "usesSharedContent": "Usa il contenuto condiviso",
     "channelText": "Testo per questo canale",
     "channelTextPlaceholder": "Lascia vuoto per usare il testo condiviso",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Impossibile leggere questo video} other {Impossibile leggere questa immagine}}",
       "retry": "Riprova",
       "uploadAnother": "{kind, select, video {Carica un altro video} other {Carica un'altra immagine}}",
-      "publishWait": "{kind, select, video {Attendi che il video sia ottimizzato} other {Attendi che l'immagine sia ottimizzata}}",
-      "scheduleHint": "{kind, select, video {Il post uscirà quando il video sarà ottimizzato} other {Il post uscirà quando l'immagine sarà ottimizzata}}"
+      "originalHint": "{kind, select, video {Ottimizzazione in corso: se non è pronto alla pubblicazione, viene pubblicato il video originale} other {Ottimizzazione in corso: se non è pronta alla pubblicazione, viene pubblicata l’immagine originale}}"
     },
     "changedElsewhere": {
       "title": "Questo post è stato modificato altrove",

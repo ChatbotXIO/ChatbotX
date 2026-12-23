@@ -15755,6 +15755,9 @@
     "addMedia": "Foto və ya video əlavə et",
     "removeDestination": "Təyinatı sil",
     "customise": "Bu kanal üçün fərdiləşdir",
+    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
+    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
+    "backToSharedConfirm": "Ümumi məzmundan istifadə et",
     "usesSharedContent": "Ortaq məzmundan istifadə edir",
     "channelText": "Bu kanal üçün mətn",
     "channelTextPlaceholder": "Ortaq mətndən istifadə üçün boş saxlayın",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Bu videonu oxumaq mümkün olmadı} other {Bu şəkli oxumaq mümkün olmadı}}",
       "retry": "Yenidən cəhd et",
       "uploadAnother": "{kind, select, video {Başqa video yüklə} other {Başqa şəkil yüklə}}",
-      "publishWait": "{kind, select, video {Videonun optimallaşdırılmasını gözləyin} other {Şəklin optimallaşdırılmasını gözləyin}}",
-      "scheduleHint": "{kind, select, video {Paylaşım video optimallaşdırıldıqdan sonra dərc olunacaq} other {Paylaşım şəkil optimallaşdırıldıqdan sonra dərc olunacaq}}"
+      "originalHint": "{kind, select, video {Optimallaşdırılır: paylaşım vaxtı hazır olmasa, orijinal video paylaşılır} other {Optimallaşdırılır: paylaşım vaxtı hazır olmasa, orijinal şəkil paylaşılır}}"
     },
     "changedElsewhere": {
       "title": "Bu paylaşım başqa yerdə dəyişdirilib",

@@ -291,6 +291,24 @@ export const StepMedia = ({
             onCreate={jobs.renderCarousel}
             onMakeVideo={() => setTab("video")}
             otherBusy={otherBusy.carousel}
+            own={
+              // "Several images": an upload joins the post's images (the slides start from them), never replaces them.
+              <MediaLibraryTrigger
+                fileType="image"
+                onSelect={(file) => {
+                  const added = fromLibraryFile(file)
+                  const images = media.filter(
+                    (item) => item.kind === "image" && !sameFile(item, added),
+                  )
+                  onChange([...images, added])
+                }}
+                workspaceId={workspaceId}
+              >
+                <SelfServeButton>
+                  {t("socialPostsAi.guided.step3.upload")}
+                </SelfServeButton>
+              </MediaLibraryTrigger>
+            }
             pictures={[...media, ...productImages]}
             postText={postText}
             suggestion={jobs.carouselSuggestion}
@@ -306,22 +324,6 @@ export const StepMedia = ({
                 ),
             )}
           />
-          {/* "Several images": an upload joins the post's images (the slides start from them), never replaces them. */}
-          <MediaLibraryTrigger
-            fileType="image"
-            onSelect={(file) => {
-              const added = fromLibraryFile(file)
-              const images = media.filter(
-                (item) => item.kind === "image" && !sameFile(item, added),
-              )
-              onChange([...images, added])
-            }}
-            workspaceId={workspaceId}
-          >
-            <SelfServeButton>
-              {t("socialPostsAi.guided.step3.upload")}
-            </SelfServeButton>
-          </MediaLibraryTrigger>
         </TabPanel>
       ) : null}
       {tab === "video" ? (
@@ -351,119 +353,134 @@ export const StepMedia = ({
             onRender={jobs.renderVideo}
             onScenesChange={onScenesChange}
             otherBusy={otherBusy.video}
+            own={
+              <>
+                <FilesInPost
+                  files={[...videoMedia, ...media].filter(isVideo)}
+                />
+                <MediaLibraryTrigger
+                  onSelect={(file) => {
+                    if (file.mimeType.startsWith("video/")) {
+                      jobs.placeVideo([fromLibraryFile(file)])
+                    } else {
+                      toast.error(t("socialPostsAi.media.notVideo"))
+                    }
+                  }}
+                  workspaceId={workspaceId}
+                >
+                  <SelfServeButton>
+                    {t("socialPostsAi.guided.step3.uploadVideo")}
+                  </SelfServeButton>
+                </MediaLibraryTrigger>
+              </>
+            }
             savedVoice={ai.savedVoice}
             savedVoiceName={ai.savedVoiceName}
             scenes={shownScenes}
             workspaceId={workspaceId}
           />
-          <FilesInPost files={[...videoMedia, ...media].filter(isVideo)} />
-          <MediaLibraryTrigger
-            onSelect={(file) => {
-              if (file.mimeType.startsWith("video/")) {
-                jobs.placeVideo([fromLibraryFile(file)])
-              } else {
-                toast.error(t("socialPostsAi.media.notVideo"))
-              }
-            }}
-            workspaceId={workspaceId}
-          >
-            <SelfServeButton>
-              {t("socialPostsAi.guided.step3.uploadVideo")}
-            </SelfServeButton>
-          </MediaLibraryTrigger>
         </TabPanel>
       ) : null}
       {tab === "image" ? (
-        <TabPanel className="flex flex-col gap-3" tab="image">
-          <GroupLabel>{t("socialPostsAi.guided.step3.yours")}</GroupLabel>
-          {product.isLoading ? (
-            <div aria-busy className="grid grid-cols-3 gap-2">
-              {SKELETONS.map((key) => (
-                <Skeleton className="h-[124px] rounded-xl" key={key} />
-              ))}
-            </div>
-          ) : null}
-          {choices.length > 0 ? (
-            <ul className="grid grid-cols-3 gap-2">
-              {choices.map((file) => {
-                const selected = chosen ? sameFile(chosen, file) : false
-                return (
-                  <li key={file.id ?? file.url}>
-                    <button
-                      aria-label={file.name}
-                      aria-pressed={selected}
-                      className={cn(
-                        "h-[124px] w-full cursor-pointer overflow-hidden rounded-xl border-[3px] bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed",
-                        selected ? "border-primary" : "border-transparent",
-                      )}
-                      disabled={isBroken(file)}
-                      onClick={() => toggle(file)}
-                      type="button"
-                    >
-                      <PostThumbnail
-                        className="size-full"
-                        height={124}
-                        iconClassName="size-8"
-                        onError={() => markBroken(file)}
-                        src={file.url}
-                        width={124}
-                      />
-                    </button>
-                    {file.aiGenerated ? (
-                      <span className="mt-1 inline-block rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary text-xs">
-                        {t("socialPostsAi.draft.mediaDrawnByAi")}
-                      </span>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ul>
-          ) : null}
-          {brokenNote ? <NeedsInputNote>{brokenNote}</NeedsInputNote> : null}
-          <div className="flex flex-wrap gap-2">
-            <MediaLibraryTrigger
-              fileType="image"
-              onSelect={(file) => onChange([fromLibraryFile(file)])}
-              workspaceId={workspaceId}
-            >
-              <SelfServeButton>
-                {t("socialPostsAi.guided.step3.upload")}
+        <TabPanel
+          // Two columns on a wide screen, so the step fits without scrolling:
+          // the seller's own pictures on the left, the AI's drawing on the right.
+          className="grid items-start gap-x-6 gap-y-3 lg:grid-cols-2"
+          tab="image"
+        >
+          <div className="flex min-w-0 flex-col gap-3">
+            <GroupLabel>{t("socialPostsAi.guided.step3.yours")}</GroupLabel>
+            {product.isLoading ? (
+              <div aria-busy className="grid grid-cols-3 gap-2">
+                {SKELETONS.map((key) => (
+                  <Skeleton className="h-[124px] rounded-xl" key={key} />
+                ))}
+              </div>
+            ) : null}
+            {choices.length > 0 ? (
+              <ul className="grid grid-cols-3 gap-2">
+                {choices.map((file) => {
+                  const selected = chosen ? sameFile(chosen, file) : false
+                  return (
+                    <li key={file.id ?? file.url}>
+                      <button
+                        aria-label={file.name}
+                        aria-pressed={selected}
+                        className={cn(
+                          "h-[124px] w-full cursor-pointer overflow-hidden rounded-xl border-[3px] bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed",
+                          selected ? "border-primary" : "border-transparent",
+                        )}
+                        disabled={isBroken(file)}
+                        onClick={() => toggle(file)}
+                        type="button"
+                      >
+                        <PostThumbnail
+                          className="size-full"
+                          height={124}
+                          iconClassName="size-8"
+                          onError={() => markBroken(file)}
+                          src={file.url}
+                          width={124}
+                        />
+                      </button>
+                      {file.aiGenerated ? (
+                        <span className="mt-1 inline-block rounded-md bg-primary/10 px-2 py-0.5 font-semibold text-primary text-xs">
+                          {t("socialPostsAi.draft.mediaDrawnByAi")}
+                        </span>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : null}
+            {brokenNote ? <NeedsInputNote>{brokenNote}</NeedsInputNote> : null}
+            <div className="flex flex-wrap gap-2">
+              <MediaLibraryTrigger
+                fileType="image"
+                onSelect={(file) => onChange([fromLibraryFile(file)])}
+                workspaceId={workspaceId}
+              >
+                <SelfServeButton>
+                  {t("socialPostsAi.guided.step3.upload")}
+                </SelfServeButton>
+              </MediaLibraryTrigger>
+              <SelfServeButton
+                disabled={media.length === 0}
+                onClick={() => onChange([])}
+              >
+                {t("socialPostsAi.guided.step3.noImage")}
               </SelfServeButton>
-            </MediaLibraryTrigger>
-            <SelfServeButton
-              disabled={media.length === 0}
-              onClick={() => onChange([])}
-            >
-              {t("socialPostsAi.guided.step3.noImage")}
-            </SelfServeButton>
+            </div>
+            {blockedNames.length > 0 && media.length === 0 ? (
+              <NeedsInputNote>
+                {t("socialPostsAi.draft.mediaRequiredFor", {
+                  names: blockedNames.join(", "),
+                })}
+              </NeedsInputNote>
+            ) : null}
+            {videoOnlyNames.length > 0 && !hasVideo ? (
+              <NeedsInputNote
+                action={{
+                  label: t("socialPostsAi.guided.step3.makeVideo"),
+                  onClick: () => setTab("video"),
+                }}
+              >
+                {t("socialPostsAi.guided.step3.videoOnly", {
+                  names: videoOnlyNames.join(", "),
+                })}
+              </NeedsInputNote>
+            ) : null}
           </div>
-          <AiImageRow
-            canDraw={ai.canDrawImages}
-            creation={jobs.image}
-            disabled={busy || postText.trim() === ""}
-            inUse={<AiInUseLine task="image" workspaceId={workspaceId} />}
-            onDraw={jobs.drawImage}
-            workspaceId={workspaceId}
-          />
-          {blockedNames.length > 0 && media.length === 0 ? (
-            <NeedsInputNote>
-              {t("socialPostsAi.draft.mediaRequiredFor", {
-                names: blockedNames.join(", "),
-              })}
-            </NeedsInputNote>
-          ) : null}
-          {videoOnlyNames.length > 0 && !hasVideo ? (
-            <NeedsInputNote
-              action={{
-                label: t("socialPostsAi.guided.step3.makeVideo"),
-                onClick: () => setTab("video"),
-              }}
-            >
-              {t("socialPostsAi.guided.step3.videoOnly", {
-                names: videoOnlyNames.join(", "),
-              })}
-            </NeedsInputNote>
-          ) : null}
+          <div className="min-w-0">
+            <AiImageRow
+              canDraw={ai.canDrawImages}
+              creation={jobs.image}
+              disabled={busy || postText.trim() === ""}
+              inUse={<AiInUseLine task="image" workspaceId={workspaceId} />}
+              onDraw={jobs.drawImage}
+              workspaceId={workspaceId}
+            />
+          </div>
         </TabPanel>
       ) : null}
     </GuidedScreen>

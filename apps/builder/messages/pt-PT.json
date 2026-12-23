@@ -15755,6 +15755,9 @@
     "addMedia": "Adicionar foto ou vídeo",
     "removeDestination": "Remover destino",
     "customise": "Personalizar para este canal",
+    "backToSharedTitle": "Usar novamente o conteúdo partilhado?",
+    "backToSharedBody": "O texto e os ficheiros próprios deste canal são removidos e publica o conteúdo partilhado. Ao personalizar novamente, começa pelo conteúdo partilhado.",
+    "backToSharedConfirm": "Usar o conteúdo partilhado",
     "usesSharedContent": "Usa o conteúdo partilhado",
     "channelText": "Texto para este canal",
     "channelTextPlaceholder": "Deixe vazio para usar o texto partilhado",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Não é possível ler este vídeo} other {Não é possível ler esta imagem}}",
       "retry": "Tentar novamente",
       "uploadAnother": "{kind, select, video {Carregar outro vídeo} other {Carregar outra imagem}}",
-      "publishWait": "{kind, select, video {Aguarde que o vídeo termine de ser otimizado} other {Aguarde que a imagem termine de ser otimizada}}",
-      "scheduleHint": "{kind, select, video {A publicação sai quando o vídeo estiver otimizado} other {A publicação sai quando a imagem estiver otimizada}}"
+      "originalHint": "{kind, select, video {Ainda a otimizar: se não estiver pronto na hora de publicar, é publicado o vídeo original} other {Ainda a otimizar: se não estiver pronta na hora de publicar, é publicada a imagem original}}"
     },
     "changedElsewhere": {
       "title": "Esta publicação foi alterada noutro local",

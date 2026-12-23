@@ -49,8 +49,8 @@ vi.mock("@/features/media-library/components/media-library-trigger", () => ({
 const { MediaStatusNotes } = await import(
   "../src/features/social-posts/components/media-status-notes"
 )
-const { PublishNowButton } = await import(
-  "../src/features/social-posts/components/publish-now-button"
+const { ComposerFooter } = await import(
+  "../src/features/social-posts/components/composer-footer"
 )
 const { useMediaProcessingSync } = await import(
   "../src/features/social-posts/hooks/use-media-processing-sync"
@@ -162,33 +162,35 @@ describe("MediaStatusNotes", () => {
   })
 })
 
-describe("PublishNowButton", () => {
-  test("is disabled while a file is optimized", async () => {
-    await render(
-      <PublishNowButton
-        disabled={false}
-        isPending={false}
-        onPublish={vi.fn()}
-        waitingFor="video"
-      />,
-    )
-
-    const button = container.querySelector("button")
-    expect(button?.disabled).toBe(true)
-  })
-
-  test("is usable when nothing is processing", async () => {
+describe("the footer while a file is optimized", () => {
+  test("Publish now stays usable and says the original is posted if it is not ready", async () => {
     const onPublish = vi.fn()
     await render(
-      <PublishNowButton
-        disabled={false}
-        isPending={false}
+      <ComposerFooter
+        approval={null}
+        cancelHref="/posts"
+        canSave
+        fillAction={null}
+        footerNote={null}
+        isPromptDraft={false}
+        isSaving={false}
         onPublish={onPublish}
+        onSaveDraft={vi.fn()}
+        onSchedule={vi.fn()}
+        processingKind="video"
+        publishDisabled={false}
+        refusedCount={0}
+        reviewCount={0}
+        scheduleDisabled={false}
+        scheduleLabel={null}
       />,
     )
 
-    await act(async () => container.querySelector("button")?.click())
-
+    expect(container.textContent).toContain("original video")
+    const publish = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Publish now"),
+    )
+    await act(async () => publish?.click())
     expect(onPublish).toHaveBeenCalled()
   })
 })

@@ -131,7 +131,13 @@ export const CreateStart = ({
       )
     }
     if (mode === "write") {
-      return <ComposerView readOnly={readOnly} workspaceId={workspaceId} />
+      return (
+        <ComposerView
+          aiText={false}
+          readOnly={readOnly}
+          workspaceId={workspaceId}
+        />
+      )
     }
     return <PostPromptBox readOnly={readOnly} workspaceId={workspaceId} />
   })()

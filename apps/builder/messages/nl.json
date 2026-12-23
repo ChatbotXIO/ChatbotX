@@ -15755,6 +15755,9 @@
     "addMedia": "Foto of video toevoegen",
     "removeDestination": "Bestemming verwijderen",
     "customise": "Aanpassen voor dit kanaal",
+    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
+    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
+    "backToSharedConfirm": "Gedeelde inhoud gebruiken",
     "usesSharedContent": "Gebruikt de gedeelde inhoud",
     "channelText": "Tekst voor dit kanaal",
     "channelTextPlaceholder": "Laat leeg om de gedeelde tekst te gebruiken",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Deze video kan niet worden gelezen} other {Deze afbeelding kan niet worden gelezen}}",
       "retry": "Opnieuw proberen",
       "uploadAnother": "{kind, select, video {Andere video uploaden} other {Andere afbeelding uploaden}}",
-      "publishWait": "{kind, select, video {Wacht tot de video is geoptimaliseerd} other {Wacht tot de afbeelding is geoptimaliseerd}}",
-      "scheduleHint": "{kind, select, video {Het bericht wordt geplaatst zodra de video is geoptimaliseerd} other {Het bericht wordt geplaatst zodra de afbeelding is geoptimaliseerd}}"
+      "originalHint": "{kind, select, video {Wordt nog geoptimaliseerd: is het niet klaar bij het plaatsen, dan wordt de originele video geplaatst} other {Wordt nog geoptimaliseerd: is het niet klaar bij het plaatsen, dan wordt de originele afbeelding geplaatst}}"
     },
     "changedElsewhere": {
       "title": "Dit bericht is ergens anders gewijzigd",

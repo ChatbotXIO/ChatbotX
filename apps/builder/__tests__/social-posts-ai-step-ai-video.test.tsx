@@ -4,7 +4,15 @@ import { QueryClientProvider } from "@tanstack/react-query"
 import { NextIntlClientProvider } from "next-intl"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest"
 import messages from "../messages/en.json"
 import { makeQueryClient } from "./query-test-utils"
 
@@ -444,6 +452,51 @@ describe("the start image, the length and the frame", () => {
     const sent = h.create.mock.calls[0][0]
     expect(sent.startImageUrl).toBe("https://cdn.example.com/null.png")
     expect(sent.startMediaFileId).toBeNull()
+  })
+
+  test("a start picture whose address no longer loads is skipped and never sent", async () => {
+    // A catalog's picture links expire: the first one here is dead.
+    await openAiVideo({ media: [photo(null), photo("lib-2")] })
+    const dead = document.body.querySelector<HTMLImageElement>(
+      'img[src="https://cdn.example.com/null.png"]',
+    )
+    await act(() => dead?.dispatchEvent(new Event("error")))
+    await flush()
+
+    expect(
+      document.body.querySelector(
+        'img[src="https://cdn.example.com/null.png"]',
+      ),
+    ).toBeNull()
+    await press(createButton())
+    await press(button("Yes, film it"))
+    const sent = h.create.mock.calls[0][0]
+    expect(sent.startMediaFileId).toBe("lib-2")
+    expect(sent.startImageUrl).toBeUndefined()
+  })
+
+  test("a picture that failed to load can be picked again from the library", async () => {
+    const before = h.library.current
+    h.library.current = {
+      id: "lib-1",
+      mimeType: "image/png",
+      name: "lib-1.png",
+      url: "https://cdn.example.com/lib-1.png",
+    }
+    onTestFinished(() => {
+      h.library.current = before
+    })
+    await openAiVideo({ media: [photo("lib-1")] })
+    const dead = document.body.querySelector<HTMLImageElement>(
+      'img[src="https://cdn.example.com/lib-1.png"]',
+    )
+    await act(() => dead?.dispatchEvent(new Event("error")))
+    await flush()
+
+    await press(button("Choose a photo"))
+    await press(createButton())
+    await press(button("Yes, film it"))
+    expect(h.create.mock.calls[0][0].startMediaFileId).toBe("lib-1")
   })
 
   test("a library image is sent by id and never also by address", async () => {

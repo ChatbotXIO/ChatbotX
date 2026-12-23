@@ -26,10 +26,12 @@ import { VideoCoverPicker } from "./video-cover-picker"
 
 /**
  * One card per selected destination, with the AI fixes next to its problems
- * and the first-comment suggestion. The AI parts appear only when `canWrite`
- * (a writing AI is connected, known once by the composer).
+ * and the first-comment suggestion. The AI writing parts appear only when
+ * `canWrite` (a writing AI is connected, known once by the composer) and
+ * `aiText` (the seller did not choose to write the post themselves).
  */
 export const ComposerTargetList = ({
+  aiText,
   canWrite,
   destinations,
   edit,
@@ -46,6 +48,8 @@ export const ComposerTargetList = ({
   timezone,
   workspaceId,
 }: {
+  /** AI writing tools for a page's own words, the first comment and a text that is too long; off when the seller writes the post themselves. */
+  aiText: boolean
   canWrite: boolean
   destinations: ReadonlyMap<string, TargetDestination>
   edit: (change: (current: ComposerState) => ComposerState) => void
@@ -68,6 +72,9 @@ export const ComposerTargetList = ({
   workspaceId: string
 }) => {
   const t = useTranslations()
+  // The AI may write here only when one is connected and the seller did not
+  // choose to write the post themselves.
+  const aiWrites = canWrite && aiText
   if (state.targets.length === 0) {
     return (
       <p className="rounded-xl border border-dashed p-4 text-center text-muted-foreground text-sm">
@@ -103,7 +110,7 @@ export const ComposerTargetList = ({
           <TargetCard
             aiFix={
               <TargetAiFix
-                canWrite={canWrite}
+                canWrite={aiWrites}
                 currentMedia={state.media}
                 destinationId={target.destinationId}
                 destinationName={destination.name}
@@ -169,7 +176,7 @@ export const ComposerTargetList = ({
                         workspaceId={workspaceId}
                       />
                     ),
-                    text: (
+                    text: aiText ? (
                       <TargetTextAiChips
                         destinationId={target.destinationId}
                         disabled={locked}
@@ -181,7 +188,7 @@ export const ComposerTargetList = ({
                         text={target.text}
                         workspaceId={workspaceId}
                       />
-                    ),
+                    ) : null,
                   }
                 : undefined
             }
@@ -192,7 +199,7 @@ export const ComposerTargetList = ({
               (item) => item.destinationId === target.destinationId,
             )}
             renderFirstCommentHint={
-              canWrite
+              aiWrites
                 ? (isEmpty) => (
                     <FirstCommentSuggestion
                       destinationId={target.destinationId}
@@ -209,6 +216,7 @@ export const ComposerTargetList = ({
                 : undefined
             }
             rules={network?.contentTypes ?? []}
+            shared={{ media: state.media, text: state.text }}
             target={target}
             timezone={timezone}
             workspaceId={workspaceId}
