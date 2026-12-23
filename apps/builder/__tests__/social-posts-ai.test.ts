@@ -194,6 +194,52 @@ describe("generatePostText", () => {
     })
   })
 
+  test("destinations keep their limits even when the request names no network", async () => {
+    h.textTargetsForDestinations.mockResolvedValue({
+      limits: [{ limit: 500, provider: "threads" }],
+      providers: ["threads"],
+    })
+
+    await generatePostText({
+      actorId: "u1",
+      request: { ...request, destinationIds: ["1"], providers: [] },
+      workspace,
+    })
+
+    expect(h.callWriter.mock.calls[0]?.[0].request).toMatchObject({
+      limit: 500,
+    })
+  })
+
+  test("a request for named networks without destinations still keeps their text limits", async () => {
+    await generatePostText({
+      actorId: "u1",
+      request: { ...request, providers: ["threads"] },
+      workspace,
+    })
+
+    expect(h.callWriter.mock.calls[0]?.[0].request).toMatchObject({
+      limit: 500,
+      providerLimits: [{ limit: 500, provider: "threads" }],
+    })
+  })
+
+  test("passes the seller's own request to the writer and counts it as input", async () => {
+    await generatePostText({
+      actorId: "u1",
+      request: { ...request, instruction: "make it longer" },
+      workspace,
+    })
+
+    expect(h.callWriter.mock.calls[0]?.[0].request).toMatchObject({
+      instruction: "make it longer",
+      mode: "rewrite",
+    })
+    expect(h.generate.mock.calls[0]?.[0].inputChars).toBe(
+      "Sale today".length + "make it longer".length,
+    )
+  })
+
   test("a Facebook-only post is written for Facebook, though Facebook documents no text limit", async () => {
     h.textTargetsForDestinations.mockResolvedValue({
       limits: [],

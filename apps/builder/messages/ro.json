@@ -17419,7 +17419,10 @@
         "doneEditing": "Gata",
         "replaceTitle": "Folosești alt început?",
         "replaceDescription": "Postarea se rescrie pornind de la acest început, iar modificările tale se pierd.",
-        "replaceConfirm": "Rescrie"
+        "replaceConfirm": "Rescrie",
+        "askLabel": "Cere AI să modifice postarea",
+        "askPlaceholder": "De exemplu: fă-o mai lungă, adaugă programul",
+        "ask": "Întreabă AI"
       },
       "step3": {
         "title": "Alege imaginea",

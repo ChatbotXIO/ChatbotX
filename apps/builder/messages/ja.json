@@ -17419,7 +17419,10 @@
         "doneEditing": "完了",
         "replaceTitle": "別の書き出しを使いますか？",
         "replaceDescription": "この書き出しで投稿が書き直され、あなたの変更は失われます。",
-        "replaceConfirm": "書き直す"
+        "replaceConfirm": "書き直す",
+        "askLabel": "投稿の変更をAIに依頼",
+        "askPlaceholder": "例: もっと長くして、営業時間を追加して",
+        "ask": "AIに依頼"
       },
       "step3": {
         "title": "画像を選ぶ",

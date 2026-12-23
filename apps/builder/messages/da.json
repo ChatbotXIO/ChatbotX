@@ -17419,7 +17419,10 @@
         "doneEditing": "Færdig",
         "replaceTitle": "Brug en anden indledning?",
         "replaceDescription": "Opslaget skrives igen ud fra denne indledning, og dine ændringer går tabt.",
-        "replaceConfirm": "Skriv igen"
+        "replaceConfirm": "Skriv igen",
+        "askLabel": "Bed AI om at ændre opslaget",
+        "askPlaceholder": "For eksempel: gør det længere, tilføj åbningstiderne",
+        "ask": "Spørg AI"
       },
       "step3": {
         "title": "Vælg billedet",

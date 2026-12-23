@@ -1,5 +1,6 @@
 "use client"
 
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import { useMutation } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { type Dispatch, useEffect, useRef, useState } from "react"
@@ -7,6 +8,10 @@ import { toast } from "sonner"
 import { client } from "@/lib/orpc/orpc"
 import type { GuidedFlowAction } from "../lib/guided-flow-state"
 import { useSignatures } from "./use-signed-words"
+
+type AutoDraftInput = Parameters<
+  typeof client.socialPostsAiAPIs.privateAutoDraftAPI
+>[0]
 
 /**
  * "Choose for me": the AI picks the idea, writes the post and chooses the
@@ -21,12 +26,15 @@ export const useGuidedAutoDraft = ({
   destinationIds,
   dispatch,
   language,
+  length,
   workspaceId,
 }: {
   destinationIds: string[]
   dispatch: Dispatch<GuidedFlowAction>
   /** The language the seller picked; `null`: the page's. */
   language: string | null
+  /** The post style the seller picked; `null`: each network's usual length. */
+  length: PostLength | null
   workspaceId: string
 }) => {
   const t = useTranslations()
@@ -37,12 +45,7 @@ export const useGuidedAutoDraft = ({
   const freshAfterStop = useRef(false)
   const autoDraft = useMutation({
     // Its own call so "Stop" can abort the request.
-    mutationFn: (input: {
-      destinations: string[]
-      idempotencyKey?: string
-      language?: string
-      workspaceId: string
-    }) => {
+    mutationFn: (input: AutoDraftInput) => {
       abort.current = new AbortController()
       return client.socialPostsAiAPIs.privateAutoDraftAPI(input, {
         signal: abort.current.signal,
@@ -83,6 +86,7 @@ export const useGuidedAutoDraft = ({
       setWorking("running")
       autoDraft.mutate({
         destinations: destinationIds,
+        format: length ?? undefined,
         idempotencyKey:
           fresh || freshAfterStop.current ? crypto.randomUUID() : undefined,
         language: language ?? undefined,

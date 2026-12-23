@@ -401,6 +401,7 @@ export async function draftFromIdeaFor(
     })
     return await socialPostStudioService.draftFromIdea({
       destinationIds,
+      format: request.format,
       idea: request.idea,
       language: request.language,
       opening: request.opening,
@@ -430,6 +431,7 @@ export async function autoDraftFor(
       country: ctx.workspace.targetCountry,
       timezone: ctx.workspace.timezone,
       destinationIds,
+      format: request.format,
       language: request.language,
       publishDestinationId: destinationIds[0],
       run: await runFor({

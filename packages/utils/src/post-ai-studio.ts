@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { postLengths } from "./post-format"
 import { postIdeaSchema } from "./post-idea"
 import { postIdeaClaims } from "./post-idea-claims"
 import { postLanguageCode } from "./post-language"
@@ -84,6 +85,8 @@ export const guidedFlowStateSchema = z.object({
   idea: postIdeaSchema.nullable(),
   /** The language the seller picked for the post (`null`: the page's); also stored as the draft's `aiStudio.language`. */
   language: postLanguageCode.nullable().optional(),
+  /** The post style the seller picked (`null`: each network's usual length); sent with every draft. */
+  length: postLengths.nullable().optional(),
   media: z.array(guidedMedia).max(MAX_FILES),
   missingFacts: z.array(shortText).max(MAX_LIST),
   opening: postText.nullable(),

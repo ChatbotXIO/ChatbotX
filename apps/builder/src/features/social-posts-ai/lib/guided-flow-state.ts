@@ -1,5 +1,6 @@
 import type { SocialProvider } from "@chatbotx.io/database/partials"
 import type { guidedFlowStateSchema } from "@chatbotx.io/utils/post-ai-studio"
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostIdea } from "@chatbotx.io/utils/post-idea"
 import { findPlaceholders } from "@chatbotx.io/utils/post-placeholders"
 import { isVideoOnly } from "@chatbotx.io/utils/post-review"
@@ -45,6 +46,7 @@ export type GuidedFlowAction =
   | { type: "setVideoMedia"; media: ComposerMedia[] }
   | { type: "savedFiles"; saved: SavedFiles }
   | { type: "setLanguage"; language: string | null }
+  | { type: "setLength"; length: PostLength | null }
   | { type: "setTime"; time: GuidedTime }
   | { type: "setDestinations"; destinationIds: string[] }
   | { type: "chooseForMe"; result: AutoDraftResult }
@@ -170,6 +172,8 @@ const nextState = (
       return state.language === action.language
         ? state
         : { ...state, language: action.language }
+    case "setLength":
+      return { ...state, length: action.length }
     case "setTime":
       return { ...state, time: action.time }
     case "setDestinations":

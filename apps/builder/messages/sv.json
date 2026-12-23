@@ -17419,7 +17419,10 @@
         "doneEditing": "Klart",
         "replaceTitle": "Använda en annan inledning?",
         "replaceDescription": "Inlägget skrivs om utifrån den här inledningen och dina ändringar går förlorade.",
-        "replaceConfirm": "Skriv om"
+        "replaceConfirm": "Skriv om",
+        "askLabel": "Be AI ändra inlägget",
+        "askPlaceholder": "Till exempel: gör det längre, lägg till öppettiderna",
+        "ask": "Fråga AI"
       },
       "step3": {
         "title": "Välj bild",

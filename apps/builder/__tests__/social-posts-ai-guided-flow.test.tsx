@@ -102,6 +102,7 @@ const idea = (n: number, needsInput: string | null = null) => ({
 let container: HTMLDivElement
 let root: Root
 const onPick = vi.fn()
+const onLengthChange = vi.fn()
 const onChooseForMe = vi.fn()
 const onPickWithoutAi = vi.fn()
 const onContinue = vi.fn()
@@ -125,9 +126,11 @@ const render = async (
             current={current}
             header={null}
             language={null}
+            length={null}
             onChooseForMe={onChooseForMe}
             onContinue={onContinue}
             onLanguageChange={vi.fn()}
+            onLengthChange={onLengthChange}
             onPick={onPick}
             onPickWithoutAi={onPickWithoutAi}
             workspaceId={W}
@@ -180,6 +183,22 @@ describe("guided flow step 1", () => {
     await press(button("Suggest ideas"))
     expect(h.ideas).toHaveBeenCalledOnce()
     expect(document.body.textContent).toContain("Idea 1")
+  })
+
+  test("the post style is picked here, before the idea press starts the draft", async () => {
+    await render(true, false)
+
+    const long = Array.from(document.body.querySelectorAll("label"))
+      .find((element) => element.textContent?.trim() === "Long")
+      ?.querySelector("input") as HTMLInputElement
+    await act(() => long.click())
+
+    expect(onLengthChange).toHaveBeenCalledWith("long")
+    expect(
+      Array.from(document.body.querySelectorAll("label")).some(
+        (element) => element.textContent?.trim() === "Thread",
+      ),
+    ).toBe(false)
   })
 
   test("shows four ideas with their source and asks again without those four titles", async () => {

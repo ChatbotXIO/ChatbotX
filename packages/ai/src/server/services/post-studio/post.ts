@@ -27,6 +27,7 @@ import { replaceFirstSentence, WRITING_RULE } from "./prompt-blocks"
 import {
   askForJson,
   block,
+  LENGTH_RULES,
   languageLine,
   looseId,
   PostStudioOutputError,
@@ -163,13 +164,6 @@ const researchBlock = (props: Pick<PostProps, "research">): string | null =>
           .join("\n"),
       )
     : null
-
-/** The length asked for; the characters it means come from the network lines. */
-const LENGTH_RULES: Record<Exclude<PostFormat, "thread">, string> = {
-  long: "Make every version long and detailed, as the aim of its network line says.",
-  short:
-    "Keep every version short: a few sentences, as the aim of its network line says.",
-}
 
 const buildPrompt = (props: PostProps): string => {
   const first = props.providers[0]

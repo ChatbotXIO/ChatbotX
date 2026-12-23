@@ -17419,7 +17419,10 @@
         "doneEditing": "Valmis",
         "replaceTitle": "Käytetäänkö toista aloitusta?",
         "replaceDescription": "Julkaisu kirjoitetaan uudelleen tällä aloituksella, ja tekemäsi muutokset menetetään.",
-        "replaceConfirm": "Kirjoita uudelleen"
+        "replaceConfirm": "Kirjoita uudelleen",
+        "askLabel": "Pyydä tekoälyä muuttamaan julkaisua",
+        "askPlaceholder": "Esimerkiksi: tee siitä pidempi, lisää aukioloajat",
+        "ask": "Kysy tekoälyltä"
       },
       "step3": {
         "title": "Valitse kuva",

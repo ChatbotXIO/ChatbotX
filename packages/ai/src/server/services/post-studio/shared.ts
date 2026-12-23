@@ -6,6 +6,7 @@
 import { PostAiProviderFailure } from "@chatbotx.io/business/social-post-ai/service"
 import type { StudioProduct } from "@chatbotx.io/business/social-post-ai/studio-product"
 import type { StudioProfile } from "@chatbotx.io/business/social-post-ai/studio-shared"
+import type { PostLength } from "@chatbotx.io/utils/post-format"
 import type { PostLanguage } from "@chatbotx.io/utils/post-language"
 import { findPlaceholders } from "@chatbotx.io/utils/post-placeholders"
 import { generateText, type LanguageModel, Output, wrapLanguageModel } from "ai"
@@ -277,4 +278,11 @@ export const asProviderFailure = async <T>(
     }
     throw error
   }
+}
+
+/** The length asked for; the characters it means come from the network lines. */
+export const LENGTH_RULES: Record<PostLength, string> = {
+  long: "Make every version long and detailed, as the aim of its network line says.",
+  short:
+    "Keep every version short: a few sentences, as the aim of its network line says.",
 }

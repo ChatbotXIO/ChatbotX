@@ -17419,7 +17419,10 @@
         "doneEditing": "Hazırdır",
         "replaceTitle": "Başqa giriş cümləsi istifadə edilsin?",
         "replaceDescription": "Post bu giriş cümləsi ilə yenidən yazılacaq və etdiyiniz dəyişikliklər itəcək.",
-        "replaceConfirm": "Yenidən yaz"
+        "replaceConfirm": "Yenidən yaz",
+        "askLabel": "Paylaşımı dəyişmək üçün AI-dan xahiş edin",
+        "askPlaceholder": "Məsələn: daha uzun yaz, iş saatlarını əlavə et",
+        "ask": "AI-dan xahiş et"
       },
       "step3": {
         "title": "Şəkli seçin",

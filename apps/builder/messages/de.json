@@ -17419,7 +17419,10 @@
         "doneEditing": "Fertig",
         "replaceTitle": "Einen anderen Einstieg verwenden?",
         "replaceDescription": "Der Beitrag wird mit diesem Einstieg neu geschrieben, und deine Änderungen gehen verloren.",
-        "replaceConfirm": "Neu schreiben"
+        "replaceConfirm": "Neu schreiben",
+        "askLabel": "KI bitten, den Beitrag zu ändern",
+        "askPlaceholder": "Zum Beispiel: länger schreiben, die Öffnungszeiten ergänzen",
+        "ask": "KI fragen"
       },
       "step3": {
         "title": "Bild wählen",

@@ -17419,7 +17419,10 @@
         "doneEditing": "完成",
         "replaceTitle": "使用另一個開頭？",
         "replaceDescription": "貼文將依這個開頭重寫，你所做的修改會遺失。",
-        "replaceConfirm": "重寫"
+        "replaceConfirm": "重寫",
+        "askLabel": "讓 AI 修改貼文",
+        "askPlaceholder": "例如：寫長一點，加上營業時間",
+        "ask": "讓 AI 修改"
       },
       "step3": {
         "title": "選擇圖片",

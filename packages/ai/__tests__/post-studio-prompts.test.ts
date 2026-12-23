@@ -172,6 +172,28 @@ describe("prompts", () => {
     expect(prompt).toContain("write [NAME OF THE MISSING FACT]")
   })
 
+  test.each([
+    ["long", "Make every version long and detailed", "800"],
+    ["short", "Keep every version short", "200"],
+  ] as const)("a %s draft says so and aims at that length", async (format, rule, chars) => {
+    answer({
+      missingFacts: [],
+      variants: [{ provider: "instagram", text: "ig" }],
+    })
+
+    await draftFromIdea({
+      format,
+      idea: savedIdea,
+      model,
+      profile: salted.profile,
+      providerLimits: [{ limit: 2200, provider: "instagram" }],
+      providers: ["instagram"],
+    })
+
+    expect(lastPrompt()).toContain(rule)
+    expect(lastPrompt()).toContain(`Aim for about ${chars} characters.`)
+  })
+
   test("without an opening the prompt asks for a hook and has no OPENING block", async () => {
     answer({
       missingFacts: [],

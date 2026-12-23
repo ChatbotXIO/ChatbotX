@@ -9,6 +9,7 @@ import {
   MAX_THREAD_PIECES,
   MIN_THREAD_PIECES,
   postFormats,
+  postLengths,
 } from "@chatbotx.io/utils/post-format"
 import {
   MAX_IDEA_TITLE_CHARS,
@@ -271,6 +272,11 @@ export const draftFromIdeaFields = z.strictObject({
   ...studioModelFields,
   language: postLanguageField,
   destinations: destinationsField,
+  format: postLengths
+    .optional()
+    .describe(
+      "Optional. `short` (a few sentences) or `long` (detailed, about twice each network's usual length, within its limit). Omit it and each network gets its usual length.",
+    ),
   idea: ideaField,
   opening: z
     .string()
@@ -387,6 +393,7 @@ export const autoDraftFields = z.strictObject({
   ...studioModelFields,
   language: postLanguageField,
   destinations: destinationsField,
+  format: draftFromIdeaFields.shape.format,
 })
 
 export const autoDraftRequest = autoDraftFields.superRefine(checkModelChoice)

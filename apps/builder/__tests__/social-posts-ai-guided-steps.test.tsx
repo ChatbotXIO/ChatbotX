@@ -201,6 +201,10 @@ afterEach(async () => {
   container.remove()
 })
 
+const radio = (label: string) =>
+  Array.from(document.body.querySelectorAll("label"))
+    .find((element) => element.textContent?.trim() === label)
+    ?.querySelector("input") as HTMLInputElement | undefined
 const writeStep = (initial: State, autoStart = false) => (
   <Harness
     initial={initial}
@@ -356,6 +360,61 @@ describe("guided step 2", () => {
     expect(h.draft.mock.calls.at(-1)?.[0]).toMatchObject({
       previous: ["words"],
     })
+  })
+
+  test("the post style picked in step 1 goes with the draft written right after the idea press", async () => {
+    h.openings.mockResolvedValue({ openings: ["one"] })
+    h.draft.mockResolvedValue({
+      missingFacts: [],
+      variants: [{ provider: "facebook", text: "words" }],
+    })
+
+    await mount(writeStep({ ...base(), length: "long" }, true))
+
+    expect(h.draft.mock.calls[0]?.[0]).toMatchObject({ format: "long" })
+  })
+
+  test("the post style picked in step 1 also goes with Rewrite, and step 2 has no style chips of its own", async () => {
+    h.openings.mockResolvedValue({ openings: ["one"] })
+    h.draft.mockResolvedValue({
+      missingFacts: [],
+      variants: [{ provider: "facebook", text: "words" }],
+    })
+    await mount(writeStep({ ...base(), length: "short" }))
+    expect(radio("Short")).toBeUndefined()
+
+    await press(button("Write with AI"))
+    await press(button("Rewrite"))
+
+    expect(h.draft.mock.calls[0]?.[0]).toMatchObject({ format: "short" })
+    expect(h.draft.mock.calls[1]?.[0]).toMatchObject({ format: "short" })
+  })
+
+  test("the seller's own request edits the page shown, and needs words first", async () => {
+    h.edit.mockResolvedValue({ text: "a longer post" })
+    await mount(writeStep(drafted()))
+    const ask = () => button("Ask AI") as HTMLButtonElement
+    expect(ask().disabled).toBe(true)
+
+    const box = document.body.querySelector(
+      "input[aria-label='Ask AI to change the post']",
+    ) as HTMLInputElement
+    await act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set?.call(box, "make it longer")
+      box.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await press(ask())
+
+    expect(h.edit.mock.calls[0]?.[0]).toMatchObject({
+      instruction: "make it longer",
+      mode: "rewrite",
+      providers: ["facebook"],
+      text: "FB price [PRICE]",
+    })
+    expect(stateOf().variants[0]?.text).toBe("a longer post")
   })
 
   test("shorter on one page sends only that page and ignores an answer for words that changed", async () => {

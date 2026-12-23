@@ -294,6 +294,7 @@ const GuidedFlowRun = ({
     destinationIds: state.destinationIds,
     dispatch,
     language: state.language ?? null,
+    length: state.length ?? null,
     workspaceId,
   })
 
@@ -437,11 +438,13 @@ const GuidedFlowRun = ({
           destinationId={state.destinationIds[0]}
           header={header}
           language={state.language ?? null}
+          length={state.length ?? null}
           onChooseForMe={() => autoDraft.chooseForMe()}
           onContinue={() => dispatch({ step: 2, type: "goTo" })}
           onLanguageChange={(language) =>
             dispatch({ language, type: "setLanguage" })
           }
+          onLengthChange={(length) => dispatch({ length, type: "setLength" })}
           onPick={pickIdea}
           onPickWithoutAi={pickWithoutAi}
           workspaceId={workspaceId}

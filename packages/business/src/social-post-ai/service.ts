@@ -496,11 +496,11 @@ class SocialPostAiService {
       if (!cleaned) {
         return []
       }
-      // A per-network version is cut to its own network's limit only.
-      const own = item.provider
+      // A per-network version is cut to its own network's limit only (none
+      // when that network documents none); a shared one fits every network.
+      const limits = item.provider
         ? input.limits.filter((limit) => limit.provider === item.provider)
-        : []
-      const limits = own.length > 0 ? own : input.limits
+        : input.limits
       const { text, truncated } = clampToLimits(cleaned, limits)
       return [
         {
