@@ -22,7 +22,7 @@ import {
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
-import { ruleMatchesMessage } from "./keyword-match"
+import { rankMatchingRules } from "./keyword-match"
 
 /** Channels whose leaderboards offer the "keywords" rule. */
 const KEYWORD_LEADERBOARD_CHANNELS = new Set([
@@ -105,19 +105,14 @@ export const dispatchAutomatedResponseReply = async (props: {
     props
   let keywordAwarded = false
 
-  for (const rule of rules) {
-    // Contact rules match on their `conditions`; Page rules (and Contact
-    // rules without conditions) keep the mode derived from `rule.type` — see
-    // `automatedResponseFolderTypeByType`.
-    const matched = ruleMatchesMessage(rule, {
-      text,
-      attachmentFileTypes: props.attachmentFileTypes ?? [],
-    })
+  // Best match first; a rule that cannot send (its flow is gone) falls through
+  // to the next one.
+  const matchingRules = rankMatchingRules(rules, {
+    text,
+    attachmentFileTypes: props.attachmentFileTypes ?? [],
+  })
 
-    if (!matched) {
-      continue
-    }
-
+  for (const rule of matchingRules) {
     if (rule.type === "inbound" && !keywordAwarded) {
       keywordAwarded = true
       await awardKeywordLeaderboard({ conversation, contactInbox, messageId })
