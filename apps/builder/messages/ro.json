@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "Buget zilnic",
         "placeholder": "de ex. 2000",
-        "description": "Introdu suma în cea mai mică unitate monetară a contului tău publicitar (de ex. cenți pentru USD)."
+        "description": "În cea mai mică unitate a monedei: dong pentru VND (50000 = 50.000 ₫), cenți pentru USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Țări"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "Reclamele create aici apar automat în prezentarea generală a reclamelor și în statistici."
     },
     "partnership": {
-      "cta": "Promovează o postare a unui creator",
-      "title": "Promovează o postare a unui creator",
-      "description": "Alege o postare în care un creator ți-a etichetat brandul și creează din ea o reclamă în pauză. Nimic nu rulează până nu o publici.",
+      "cta": "Reclamă în parteneriat",
+      "title": "Reclamă în parteneriat",
+      "description": "Alege o postare a unui creator care îți etichetează brandul pentru a o difuza ca reclamă. Reclama este creată dezactivată și rulează doar când o activezi.",
       "postsLabel": "Postările creatorilor",
-      "emptyTitle": "Încă nu există postări de la creatori",
-      "emptyHint": "O postare apare aici când un creator îți etichetează contul de Instagram ca partener plătit sau îl invită drept colaborator, iar Meta o listează pentru compania ta.",
+      "emptyTitle": "Nicio postare încă",
+      "emptyHint": "Postările apar aici când un creator îți etichetează contul de Instagram ca partener plătit sau te invită să colaborezi la o postare.",
       "viewPost": "Vezi postarea",
-      "ready": "Gata pentru reclame",
+      "ready": "Pregătită pentru reclame",
       "notReady": "Indisponibilă pentru reclame",
+      "reasons": {
+        "pending": "Creatorul nu a aprobat încă reclamele pentru această postare.",
+        "revoked": "Creatorul a retras permisiunea pentru reclame la această postare.",
+        "other": "Meta nu permite încă reclame cu această postare."
+      },
       "loadMore": "Încarcă mai multe",
       "loadFailed": "Postările creatorilor nu au putut fi încărcate.",
-      "businessMissing": "Acest cont de reclame nu aparține unui Meta Business Manager, necesar pentru postările creatorilor. Alege alt cont de reclame.",
+      "businessMissing": "Acest cont publicitar nu este într-un Meta Business Manager, deci nu poate difuza reclame în parteneriat. Alege alt cont publicitar.",
       "postRequired": "Alege mai întâi o postare.",
-      "createDraft": "Creează reclamă în pauză",
-      "created": "Reclama de parteneriat a fost creată ca ciornă. Rămâne în pauză până o publici."
+      "validation": {
+        "adAccountRequired": "Alege un cont de reclame.",
+        "nameRequired": "Introdu un nume pentru reclamă.",
+        "nameTooLong": "Folosește cel mult 120 de caractere.",
+        "budgetRequired": "Introdu un buget mai mare de 0.",
+        "countriesRequired": "Alege cel puțin o țară."
+      },
+      "createDraft": "Creează reclama",
+      "created": "Reclama în parteneriat a fost creată. Este dezactivată și rulează doar când o activezi."
     },
     "insights": {
       "title": "Performanță",

@@ -32,11 +32,16 @@ const { PartnershipContentList } = await import(
 let container: HTMLDivElement
 let root: Root
 
-const post = (contentId: string, isAdReady: boolean) => ({
+const post = (
+  contentId: string,
+  isAdReady: boolean,
+  permissionStatus?: string,
+) => ({
   contentId,
   isAdReady,
   caption: `caption ${contentId}`,
   permalink: `https://www.instagram.com/p/${contentId}/`,
+  permissionStatus,
   eligibilityErrors: isAdReady ? [] : [{ message: "Copyrighted music" }],
 })
 
@@ -106,9 +111,30 @@ describe("PartnershipContentList", () => {
     const [ready, refused] = Array.from(container.querySelectorAll("button"))
     expect(ready?.getAttribute("aria-pressed")).toBe("true")
     expect(refused?.disabled).toBe(true)
-    expect(container.textContent).toContain("Copyrighted music")
     act(() => ready?.click())
     expect(mocks.onSelect).toHaveBeenCalledWith("m_1")
+  })
+
+  test.each([
+    ["PENDING", "pending"],
+    ["REVOKED", "revoked"],
+    ["DECLINED", "other"],
+    [undefined, "other"],
+  ])("a %s post shows the translated reason, not Meta's text", (status, reason) => {
+    mocks.query.mockReturnValue({
+      isPending: false,
+      isError: false,
+      hasNextPage: false,
+      data: {
+        pages: [{ data: [post("m_2", false, status)], nextCursor: null }],
+      },
+    })
+    render()
+
+    expect(container.textContent).toContain(
+      `adsCampaign.partnership.reasons.${reason}`,
+    )
+    expect(container.textContent).not.toContain("Copyrighted music")
   })
 
   test("the link to the post sits beside the selection button, not inside it", () => {

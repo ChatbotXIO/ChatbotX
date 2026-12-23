@@ -11861,7 +11861,7 @@
       "dailyBudget": {
         "label": "Daily budget",
         "placeholder": "e.g. 2000",
-        "description": "Enter the amount in your ad account's smallest currency unit (e.g. cents for USD)."
+        "description": "In the currency's smallest unit: dong for VND (50000 = ₫50,000), cents for USD (1000 = $10)."
       },
       "countries": {
         "label": "Countries"
@@ -11994,21 +11994,33 @@
       "emptyDashboardNote": "Ads created here appear in the Ads overview and statistics automatically."
     },
     "partnership": {
-      "cta": "Promote a creator post",
-      "title": "Promote a creator post",
-      "description": "Pick a post where a creator tagged your brand and create a paused ad from it. Nothing runs until you publish it.",
+      "cta": "Partnership ad",
+      "title": "Partnership ad",
+      "description": "Pick a creator's post that tags your brand to run it as an ad. The ad is created turned off and only runs when you turn it on.",
       "postsLabel": "Creator posts",
-      "emptyTitle": "No creator posts yet",
-      "emptyHint": "A post appears here once a creator tags your Instagram account as a paid partner or invites it as a collaborator, and Meta lists it for your business.",
+      "emptyTitle": "No posts yet",
+      "emptyHint": "Posts show up here when a creator tags your Instagram account as a paid partner or invites you to collaborate on a post.",
       "viewPost": "View post",
       "ready": "Ready for ads",
       "notReady": "Not available for ads",
+      "reasons": {
+        "pending": "The creator hasn't approved ads for this post yet.",
+        "revoked": "The creator withdrew ad permission for this post.",
+        "other": "Meta doesn't allow ads with this post yet."
+      },
       "loadMore": "Load more",
-      "loadFailed": "Could not load creator posts.",
-      "businessMissing": "This ad account is not owned by a Meta Business Manager, which creator posts need. Pick another ad account.",
+      "loadFailed": "Couldn't load creator posts.",
+      "businessMissing": "This ad account isn't in a Meta Business Manager, so it can't run partnership ads. Pick another ad account.",
       "postRequired": "Pick a post first.",
-      "createDraft": "Create paused ad",
-      "created": "Partnership ad created as a draft. It stays paused until you publish it."
+      "validation": {
+        "adAccountRequired": "Pick an ad account.",
+        "nameRequired": "Enter a name for the ad.",
+        "nameTooLong": "Use at most 120 characters.",
+        "budgetRequired": "Enter a budget above 0.",
+        "countriesRequired": "Pick at least one country."
+      },
+      "createDraft": "Create ad",
+      "created": "Partnership ad created. It's turned off and only runs when you turn it on."
     },
     "insights": {
       "title": "Performance",

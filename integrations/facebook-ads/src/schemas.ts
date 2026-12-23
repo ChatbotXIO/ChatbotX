@@ -288,6 +288,10 @@ export type FacebookAdsActions = {
     },
     MetaAdCreative
   >
+  listGrantedPermissions: Handler<
+    { ctx: Context<FacebookAdsAuthValue> },
+    string[]
+  >
   getAdAccountBusinessId: Handler<
     { ctx: Context<FacebookAdsAuthValue>; props: { adAccountId: string } },
     string | null

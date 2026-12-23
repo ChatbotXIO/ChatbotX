@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "Dagbudget",
         "placeholder": "bijv. 2000",
-        "description": "Voer het bedrag in de kleinste valuta-eenheid van uw advertentieaccount in (bijv. centen voor USD)."
+        "description": "In de kleinste eenheid van de valuta: dong voor VND (50000 = ₫ 50.000), cent voor USD (1000 = $ 10)."
       },
       "countries": {
         "label": "Landen"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "Hier gemaakte advertenties verschijnen automatisch in het advertentieoverzicht en de statistieken."
     },
     "partnership": {
-      "cta": "Een creatorpost promoten",
-      "title": "Een creatorpost promoten",
-      "description": "Kies een post waarin een creator je merk heeft getagd en maak daarvan een gepauzeerde advertentie. Er loopt niets totdat je hem publiceert.",
-      "postsLabel": "Creatorposts",
-      "emptyTitle": "Nog geen creatorposts",
-      "emptyHint": "Een post verschijnt hier zodra een creator je Instagram-account tagt als betaalde partner of uitnodigt als medewerker en Meta hem voor je bedrijf toont.",
-      "viewPost": "Post bekijken",
+      "cta": "Partnerschapsadvertentie",
+      "title": "Partnerschapsadvertentie",
+      "description": "Kies een bericht van een creator waarin je merk is getagd om het als advertentie te tonen. De advertentie wordt uitgeschakeld aangemaakt en loopt pas als je hem inschakelt.",
+      "postsLabel": "Creatorberichten",
+      "emptyTitle": "Nog geen berichten",
+      "emptyHint": "Berichten verschijnen hier wanneer een creator je Instagram-account tagt als betaalde partner of je uitnodigt om samen te werken aan een bericht.",
+      "viewPost": "Bericht bekijken",
       "ready": "Klaar voor advertenties",
       "notReady": "Niet beschikbaar voor advertenties",
+      "reasons": {
+        "pending": "De maker heeft advertenties voor dit bericht nog niet goedgekeurd.",
+        "revoked": "De maker heeft de advertentietoestemming voor dit bericht ingetrokken.",
+        "other": "Meta staat nog geen advertenties met dit bericht toe."
+      },
       "loadMore": "Meer laden",
-      "loadFailed": "Creatorposts konden niet worden geladen.",
-      "businessMissing": "Dit advertentieaccount is niet van een Meta Business Manager, wat creatorposts vereisen. Kies een ander advertentieaccount.",
-      "postRequired": "Kies eerst een post.",
-      "createDraft": "Gepauzeerde advertentie maken",
-      "created": "Partnerschapsadvertentie als concept gemaakt. Hij blijft gepauzeerd totdat je hem publiceert."
+      "loadFailed": "Creatorberichten konden niet worden geladen.",
+      "businessMissing": "Dit advertentieaccount zit niet in een Meta Business Manager en kan daarom geen partnerschapsadvertenties tonen. Kies een ander advertentieaccount.",
+      "postRequired": "Kies eerst een bericht.",
+      "validation": {
+        "adAccountRequired": "Kies een advertentieaccount.",
+        "nameRequired": "Vul een naam voor de advertentie in.",
+        "nameTooLong": "Gebruik maximaal 120 tekens.",
+        "budgetRequired": "Vul een budget hoger dan 0 in.",
+        "countriesRequired": "Kies minstens één land."
+      },
+      "createDraft": "Advertentie maken",
+      "created": "Partnerschapsadvertentie gemaakt. Hij is uitgeschakeld en loopt pas als je hem inschakelt."
     },
     "insights": {
       "title": "Prestaties",

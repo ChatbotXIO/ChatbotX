@@ -11861,7 +11861,7 @@
       "dailyBudget": {
         "label": "Ngân sách hàng ngày",
         "placeholder": "vd. 2000",
-        "description": "Nhập số tiền theo đơn vị tiền tệ nhỏ nhất của tài khoản quảng cáo của bạn (vd. cent đối với USD)."
+        "description": "Tính bằng đơn vị nhỏ nhất của tiền tệ: VND là đồng (50000 = 50.000 ₫), USD là cent (1000 = 10 USD)."
       },
       "countries": {
         "label": "Quốc gia"
@@ -11994,21 +11994,33 @@
       "emptyDashboardNote": "Quảng cáo tạo ở đây tự động xuất hiện trong Tổng quan và số liệu của mục Quảng cáo."
     },
     "partnership": {
-      "cta": "Quảng bá bài đăng của nhà sáng tạo",
-      "title": "Quảng bá bài đăng của nhà sáng tạo",
-      "description": "Chọn một bài đăng mà nhà sáng tạo đã gắn thẻ thương hiệu của bạn và tạo quảng cáo ở trạng thái tạm dừng từ bài đó. Quảng cáo chỉ chạy khi bạn xuất bản.",
-      "postsLabel": "Bài đăng của nhà sáng tạo",
-      "emptyTitle": "Chưa có bài đăng của nhà sáng tạo",
-      "emptyHint": "Bài đăng sẽ xuất hiện ở đây khi nhà sáng tạo gắn thẻ tài khoản Instagram của bạn là đối tác trả phí hoặc mời làm cộng tác viên, và Meta liệt kê bài đó cho doanh nghiệp của bạn.",
-      "viewPost": "Xem bài đăng",
-      "ready": "Sẵn sàng chạy quảng cáo",
-      "notReady": "Không dùng được cho quảng cáo",
+      "cta": "Quảng cáo hợp tác",
+      "title": "Quảng cáo hợp tác",
+      "description": "Chọn bài của nhà sáng tạo đã gắn thẻ thương hiệu bạn để chạy quảng cáo. Quảng cáo được tạo ở trạng thái tắt, chỉ chạy khi bạn bật.",
+      "postsLabel": "Bài của nhà sáng tạo",
+      "emptyTitle": "Chưa có bài nào",
+      "emptyHint": "Bài sẽ hiện ở đây khi nhà sáng tạo gắn thẻ tài khoản Instagram của bạn là đối tác trả phí, hoặc mời bạn cùng đăng bài.",
+      "viewPost": "Xem bài",
+      "ready": "Chạy quảng cáo được",
+      "notReady": "Chưa chạy quảng cáo được",
+      "reasons": {
+        "pending": "Nhà sáng tạo chưa duyệt cho chạy quảng cáo với bài này.",
+        "revoked": "Nhà sáng tạo đã thu hồi quyền chạy quảng cáo với bài này.",
+        "other": "Meta chưa cho chạy quảng cáo với bài này."
+      },
       "loadMore": "Tải thêm",
-      "loadFailed": "Không thể tải bài đăng của nhà sáng tạo.",
-      "businessMissing": "Tài khoản quảng cáo này không thuộc Meta Business Manager, điều kiện cần cho bài đăng của nhà sáng tạo. Hãy chọn tài khoản quảng cáo khác.",
-      "postRequired": "Hãy chọn một bài đăng trước.",
-      "createDraft": "Tạo quảng cáo tạm dừng",
-      "created": "Đã tạo quảng cáo hợp tác dưới dạng bản nháp. Quảng cáo vẫn tạm dừng cho đến khi bạn xuất bản."
+      "loadFailed": "Không tải được bài của nhà sáng tạo.",
+      "businessMissing": "Tài khoản quảng cáo này chưa nằm trong Meta Business Manager nên không dùng được cho quảng cáo hợp tác. Hãy chọn tài khoản khác.",
+      "postRequired": "Hãy chọn một bài.",
+      "validation": {
+        "adAccountRequired": "Hãy chọn tài khoản quảng cáo.",
+        "nameRequired": "Hãy nhập tên quảng cáo.",
+        "nameTooLong": "Tên tối đa 120 ký tự.",
+        "budgetRequired": "Hãy nhập ngân sách lớn hơn 0.",
+        "countriesRequired": "Hãy chọn ít nhất một quốc gia."
+      },
+      "createDraft": "Tạo quảng cáo",
+      "created": "Đã tạo quảng cáo hợp tác. Quảng cáo đang tắt, chỉ chạy khi bạn bật."
     },
     "insights": {
       "title": "Hiệu quả",

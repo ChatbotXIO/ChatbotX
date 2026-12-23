@@ -429,7 +429,7 @@ unchanged (`docs/ads-conversion-tracking.md`).
   keeps the ad in pending delivery; that is not an error. The extra scopes `instagram_branded_content_ads_brand`
   and `business_management` (`PARTNERSHIP_ADS_SCOPES`) are requested only by `connectPartnershipAdsAction`:
   a reconnect (`auth_type=rerequest`) of the Instagram ads connection that requests the Instagram scope set plus
-  the extras; Meta prompts only for the ones not yet granted. They are never in `FACEBOOK_ADS_SCOPES`. When Meta's own error says a
+  the extras; Meta prompts only for the ones not yet granted. Before Content Discovery (list and create) `GET /me/permissions` is read and a missing `PARTNERSHIP_ADS_SCOPES` entry throws `adsReconnectRequired` at once (a failed read only logs a warning and the content call goes on). They are never in `FACEBOOK_ADS_SCOPES`. When Meta's own error says a
   permission is missing (`metaAdsCapability` = reconnect) the call throws `adsReconnectRequired` (409,
   `data.network`) outside `withTokenInvalidation`, so an invalid token still marks the connection invalid; the
   dialog (and a failed row action in the table) shows "Reconnect" and keeps what was typed in `sessionStorage` (per workspace

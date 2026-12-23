@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "Daglig budget",
         "placeholder": "t.ex. 2000",
-        "description": "Ange beloppet i annonskontots minsta valutaenhet (t.ex. cent för USD)."
+        "description": "I valutans minsta enhet: dong för VND (50000 = 50 000 ₫), cent för USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Länder"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "Annonser som skapas här visas automatiskt i annonsöversikten och statistiken."
     },
     "partnership": {
-      "cta": "Marknadsför ett inlägg från en skapare",
-      "title": "Marknadsför ett inlägg från en skapare",
-      "description": "Välj ett inlägg där en skapare har taggat ditt varumärke och skapa en pausad annons av det. Inget körs förrän du publicerar den.",
+      "cta": "Partnerskapsannons",
+      "title": "Partnerskapsannons",
+      "description": "Välj ett inlägg från en skapare som taggar ditt varumärke för att köra det som annons. Annonsen skapas avstängd och körs först när du slår på den.",
       "postsLabel": "Skaparinlägg",
-      "emptyTitle": "Inga skaparinlägg än",
-      "emptyHint": "Ett inlägg visas här när en skapare taggar ditt Instagram-konto som betald partner eller bjuder in det som medarbetare och Meta listar det för ditt företag.",
+      "emptyTitle": "Inga inlägg ännu",
+      "emptyHint": "Inlägg visas här när en skapare taggar ditt Instagram-konto som betald partner eller bjuder in dig att samarbeta i ett inlägg.",
       "viewPost": "Visa inlägg",
       "ready": "Redo för annonser",
       "notReady": "Inte tillgängligt för annonser",
+      "reasons": {
+        "pending": "Skaparen har inte godkänt annonser för det här inlägget ännu.",
+        "revoked": "Skaparen har återkallat tillståndet för annonser med det här inlägget.",
+        "other": "Meta tillåter inte annonser med det här inlägget ännu."
+      },
       "loadMore": "Ladda fler",
-      "loadFailed": "Skaparinläggen kunde inte laddas.",
-      "businessMissing": "Det här annonskontot ägs inte av en Meta Business Manager, vilket skaparinlägg kräver. Välj ett annat annonskonto.",
-      "postRequired": "Välj först ett inlägg.",
-      "createDraft": "Skapa pausad annons",
-      "created": "Partnerskapsannonsen skapades som utkast. Den förblir pausad tills du publicerar den."
+      "loadFailed": "Det gick inte att ladda skaparinlägg.",
+      "businessMissing": "Det här annonskontot ligger inte i en Meta Business Manager och kan därför inte köra partnerskapsannonser. Välj ett annat annonskonto.",
+      "postRequired": "Välj ett inlägg först.",
+      "validation": {
+        "adAccountRequired": "Välj ett annonskonto.",
+        "nameRequired": "Ange ett namn för annonsen.",
+        "nameTooLong": "Använd högst 120 tecken.",
+        "budgetRequired": "Ange en budget över 0.",
+        "countriesRequired": "Välj minst ett land."
+      },
+      "createDraft": "Skapa annons",
+      "created": "Partnerskapsannonsen har skapats. Den är avstängd och körs först när du slår på den."
     },
     "insights": {
       "title": "Prestanda",

@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "Orçamento diário",
         "placeholder": "ex.: 2000",
-        "description": "Informe o valor na menor unidade monetária da sua conta de anúncios (ex.: centavos para USD)."
+        "description": "Na menor unidade da moeda: dong para VND (50000 = ₫ 50.000), centavos para USD (1000 = US$ 10)."
       },
       "countries": {
         "label": "Países"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "Os anúncios criados aqui aparecem automaticamente na visão geral de anúncios e nas estatísticas."
     },
     "partnership": {
-      "cta": "Promover uma publicação de criador",
-      "title": "Promover uma publicação de criador",
-      "description": "Escolha uma publicação em que um criador marcou sua marca e crie um anúncio pausado a partir dela. Nada roda até você publicá-lo.",
+      "cta": "Anúncio de parceria",
+      "title": "Anúncio de parceria",
+      "description": "Escolha uma publicação de um criador que marca sua marca para veicular como anúncio. O anúncio é criado desativado e só roda quando você o ativar.",
       "postsLabel": "Publicações de criadores",
-      "emptyTitle": "Ainda não há publicações de criadores",
-      "emptyHint": "Uma publicação aparece aqui quando um criador marca sua conta do Instagram como parceira paga ou a convida como colaboradora, e a Meta a lista para sua empresa.",
+      "emptyTitle": "Nenhuma publicação ainda",
+      "emptyHint": "As publicações aparecem aqui quando um criador marca sua conta do Instagram como parceira paga ou convida você para colaborar em uma publicação.",
       "viewPost": "Ver publicação",
       "ready": "Pronta para anúncios",
       "notReady": "Indisponível para anúncios",
+      "reasons": {
+        "pending": "O criador ainda não aprovou anúncios para esta publicação.",
+        "revoked": "O criador retirou a permissão de anúncios para esta publicação.",
+        "other": "A Meta ainda não permite anúncios com esta publicação."
+      },
       "loadMore": "Carregar mais",
       "loadFailed": "Não foi possível carregar as publicações de criadores.",
-      "businessMissing": "Esta conta de anúncios não pertence a um Meta Business Manager, exigido para publicações de criadores. Escolha outra conta de anúncios.",
+      "businessMissing": "Esta conta de anúncios não está em um Meta Business Manager, então não pode veicular anúncios de parceria. Escolha outra conta de anúncios.",
       "postRequired": "Escolha uma publicação primeiro.",
-      "createDraft": "Criar anúncio pausado",
-      "created": "Anúncio de parceria criado como rascunho. Ele fica pausado até você publicá-lo."
+      "validation": {
+        "adAccountRequired": "Escolha uma conta de anúncios.",
+        "nameRequired": "Digite um nome para o anúncio.",
+        "nameTooLong": "Use no máximo 120 caracteres.",
+        "budgetRequired": "Digite um orçamento maior que 0.",
+        "countriesRequired": "Escolha pelo menos um país."
+      },
+      "createDraft": "Criar anúncio",
+      "created": "Anúncio de parceria criado. Ele está desativado e só roda quando você o ativar."
     },
     "insights": {
       "title": "Desempenho",

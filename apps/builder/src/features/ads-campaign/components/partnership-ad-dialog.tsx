@@ -44,14 +44,26 @@ type Props = {
   isReconnecting: boolean
 }
 
-const partnershipFormSchema = partnershipDraftSchema.extend({
-  idempotencyKey: z.string().min(1),
-  adAccountId: z.string().min(1),
-  name: z.string().trim().min(1).max(120),
-  contentId: z.string().min(1),
-  dailyBudgetMinorUnits: z.number().int().positive(),
-  countries: z.array(z.string()).min(1),
-})
+const partnershipFormSchemaOf = (t: ReturnType<typeof useTranslations>) =>
+  partnershipDraftSchema.extend({
+    idempotencyKey: z.string().min(1),
+    adAccountId: z
+      .string()
+      .min(1, t("adsCampaign.partnership.validation.adAccountRequired")),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("adsCampaign.partnership.validation.nameRequired"))
+      .max(120, t("adsCampaign.partnership.validation.nameTooLong")),
+    contentId: z.string().min(1, t("adsCampaign.partnership.postRequired")),
+    dailyBudgetMinorUnits: z
+      .number({ error: t("adsCampaign.partnership.validation.budgetRequired") })
+      .int(t("adsCampaign.partnership.validation.budgetRequired"))
+      .positive(t("adsCampaign.partnership.validation.budgetRequired")),
+    countries: z
+      .array(z.string())
+      .min(1, t("adsCampaign.partnership.validation.countriesRequired")),
+  })
 
 export function PartnershipAdDialog({
   workspaceId,
@@ -65,7 +77,7 @@ export function PartnershipAdDialog({
   const t = useTranslations()
   const identity = { workspaceId, integrationId }
   const form = useForm<PartnershipDraft>({
-    resolver: zodResolver(partnershipFormSchema),
+    resolver: zodResolver(partnershipFormSchemaOf(t)),
     defaultValues: newPartnershipDraft(),
   })
   const contentId = form.watch("contentId")
@@ -163,7 +175,7 @@ export function PartnershipAdDialog({
                 />
                 {form.formState.errors.contentId && (
                   <p className="text-destructive text-sm">
-                    {t("adsCampaign.partnership.postRequired")}
+                    {form.formState.errors.contentId.message}
                   </p>
                 )}
               </div>

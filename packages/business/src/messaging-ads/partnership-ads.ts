@@ -7,6 +7,7 @@ import { messagingAdOperationRepository } from "@chatbotx.io/database/repositori
 import type { MessagingAdOperationModel } from "@chatbotx.io/database/types"
 import {
   integration as facebookAdsIntegration,
+  PARTNERSHIP_ADS_SCOPES,
   type PartnershipContent,
   type PartnershipContentPage,
   type SpecialAdCategory,
@@ -15,11 +16,16 @@ import { withCache } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
 import { throwIfMetaReconnectRequired } from "../ads-capability/capability"
 import { isSameJsonValue } from "../audit/diff"
-import { ChatbotXException, toPublicErrorMessage } from "../errors"
+import {
+  adsReconnectRequiredException,
+  ChatbotXException,
+  toPublicErrorMessage,
+} from "../errors"
 import {
   type FacebookAdsContext,
   withTokenInvalidation,
 } from "../integration-facebook-ads/graph-reads"
+import { logger } from "../logger"
 import {
   buildMessagingAdsContext,
   invalidateMessagingAdsCache,
@@ -75,6 +81,31 @@ function partnershipInputOf(
 }
 
 /**
+ * Asks for a reconnect when the token lacks a partnership permission, before
+ * Meta's Content Discovery API answers with an error nobody can classify. A
+ * failed permissions read never blocks: the content call decides then.
+ */
+async function assertPartnershipPermissions(
+  ctx: FacebookAdsContext,
+): Promise<void> {
+  let granted: string[]
+  try {
+    granted = await facebookAdsIntegration.runAction("listGrantedPermissions", {
+      ctx,
+    })
+  } catch {
+    // The reading itself is logged where it fails.
+    logger.warn(
+      "Could not read the granted permissions of the ads connection; continuing",
+    )
+    return
+  }
+  if (PARTNERSHIP_ADS_SCOPES.some((scope) => !granted.includes(scope))) {
+    throw adsReconnectRequiredException("meta")
+  }
+}
+
+/**
  * Reads the posts the brand can promote. Meta needs the Business Manager that
  * owns the ad account (the Content Discovery API is addressed by business id).
  */
@@ -89,6 +120,7 @@ async function readContent(
     contentIds?: string[]
   },
 ): Promise<PartnershipContentPage> {
+  await assertPartnershipPermissions(ctx)
   const businessId = await withCache(
     `fb-ads:partnership-business:${identityKey}:${input.adAccountId}`,
     () =>
@@ -239,6 +271,7 @@ class PartnershipAdService {
       return existing
     }
     // Claims a `failed` row, or an unfinished one whose process died (no write for the lease); a create still progressing is not claimable.
+    await assertPartnershipPermissions(ctx)
     const identity = { id: existing.id, workspaceId: existing.workspaceId }
     const claimed = await messagingAdOperationRepository.claimForRetry(identity)
     if (!claimed) {
@@ -273,6 +306,7 @@ class PartnershipAdService {
     })
     const assets = await resolveInstagramAdAssets(identity)
     const ctx = await buildMessagingAdsContext(identity)
+    await assertPartnershipPermissions(ctx)
     const claimed = await claimForRetryOrThrow({
       id: record.id,
       workspaceId: record.workspaceId,

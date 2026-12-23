@@ -17,7 +17,9 @@ const mocks = vi.hoisted(() => ({
   resolveInstagramAdAssets: vi.fn(),
   createId: vi.fn(() => "op_1"),
   withCache: vi.fn((_key: string, load: () => unknown) => load()),
+  warn: vi.fn(),
 }))
+vi.mock("../../logger", () => ({ logger: { warn: mocks.warn } }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   messagingAdOperationRepository: {
@@ -106,6 +108,10 @@ function record(overrides: Record<string, unknown> = {}) {
 /** Answers each Graph action by name; `overrides` replace one answer with a value or an error to throw. */
 function answerGraph(overrides: Record<string, unknown> = {}) {
   const answers: Record<string, unknown> = {
+    listGrantedPermissions: [
+      "instagram_branded_content_ads_brand",
+      "business_management",
+    ],
     getAdAccountBusinessId: "b_1",
     listPartnershipContent: readyPost,
     createMessagingCampaign: { id: "camp_1" },
@@ -155,6 +161,7 @@ describe("partnershipAdService.createDraft", () => {
     const result = await partnershipAdService.createDraft(input)
 
     expect(calledActions()).toEqual([
+      "listGrantedPermissions",
       "getAdAccountBusinessId",
       "listPartnershipContent",
       "createMessagingCampaign",
@@ -163,7 +170,7 @@ describe("partnershipAdService.createDraft", () => {
       "createMessagingAd",
     ])
     expect(mocks.runAction).toHaveBeenNthCalledWith(
-      2,
+      3,
       "listPartnershipContent",
       {
         ctx,
@@ -183,7 +190,7 @@ describe("partnershipAdService.createDraft", () => {
       }),
     )
     expect(mocks.createPartnership.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.runAction.mock.invocationCallOrder[2] ?? 0,
+      mocks.runAction.mock.invocationCallOrder[3] ?? 0,
     )
     expect(result.metaAdId).toBe("ad_1")
     expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalled()
@@ -295,6 +302,7 @@ describe("partnershipAdService.createDraft", () => {
     })
 
     expect(calledActions()).toEqual([
+      "listGrantedPermissions",
       "createPartnershipAdSet",
       "createPartnershipAdCreative",
       "createMessagingAd",
@@ -315,7 +323,7 @@ describe("partnershipAdService.createDraft", () => {
     })
 
     expect(result).toBe(current)
-    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
   })
 
   test("a create of the same key still progressing is returned as it is", async () => {
@@ -331,7 +339,7 @@ describe("partnershipAdService.createDraft", () => {
         idempotencyKey: "key-1",
       }),
     ).toBe(running)
-    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
   })
 
   test("resumes an unfinished create whose process died, with the ids already created", async () => {
@@ -353,6 +361,7 @@ describe("partnershipAdService.createDraft", () => {
       workspaceId: "ws_1",
     })
     expect(calledActions()).toEqual([
+      "listGrantedPermissions",
       "createPartnershipAdSet",
       "createPartnershipAdCreative",
       "createMessagingAd",
@@ -446,8 +455,10 @@ describe("partnershipAdService.createDraft", () => {
       }),
     ).toBe(other)
     expect(calledActions()).toEqual([
+      "listGrantedPermissions",
       "getAdAccountBusinessId",
       "listPartnershipContent",
+      "listGrantedPermissions",
     ])
   })
 
@@ -508,5 +519,68 @@ describe("partnershipAdService.listContent", () => {
       code: "adsReconnectRequired",
       data: { network: "meta" },
     })
+  })
+})
+
+describe("partnership permission pre-check", () => {
+  const listRequest = {
+    workspaceId: "ws_1",
+    integrationId: "ig_row_1",
+    adAccountId: "act_9",
+    limit: 25,
+  }
+  const reconnect = { code: "adsReconnectRequired", data: { network: "meta" } }
+
+  test("listContent asks for a reconnect before any content call when a permission is missing", async () => {
+    answerGraph({ listGrantedPermissions: ["business_management"] })
+
+    await expect(
+      partnershipAdService.listContent(listRequest),
+    ).rejects.toMatchObject(reconnect)
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
+  })
+
+  test("createDraft asks for a reconnect before any lookup or write when a permission is missing", async () => {
+    answerGraph({ listGrantedPermissions: [] })
+
+    await expect(partnershipAdService.createDraft(input)).rejects.toMatchObject(
+      reconnect,
+    )
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
+    expect(mocks.createPartnership).not.toHaveBeenCalled()
+  })
+
+  test("goes on to the content call, and warns, when the permissions read fails", async () => {
+    answerGraph({
+      listGrantedPermissions: new FacebookAdsException("down", 500, 2),
+    })
+
+    expect(await partnershipAdService.listContent(listRequest)).toEqual(
+      readyPost,
+    )
+    expect(mocks.warn).toHaveBeenCalledOnce()
+  })
+
+  test("a resumed create asks for a reconnect without claiming or writing when a permission is missing", async () => {
+    answerGraph({ listGrantedPermissions: [] })
+    mocks.findByIdempotencyKey.mockResolvedValue(
+      record({ createState: "failed" }),
+    )
+
+    await expect(
+      partnershipAdService.createDraft({ ...input, idempotencyKey: "key-1" }),
+    ).rejects.toMatchObject(reconnect)
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
+  })
+
+  test("retry asks for a reconnect without claiming or writing when a permission is missing", async () => {
+    answerGraph({ listGrantedPermissions: [] })
+
+    await expect(
+      partnershipAdService.retry(record({ createState: "failed" }) as never),
+    ).rejects.toMatchObject(reconnect)
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
   })
 })

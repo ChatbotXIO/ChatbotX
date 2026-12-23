@@ -23,7 +23,11 @@ import {
   getAudienceMarketingMessagesPage,
   mutateAudienceUsers,
 } from "./apis/audience-users"
-import { exchangeCodeForToken, exchangeLongLivedToken } from "./apis/auth"
+import {
+  exchangeCodeForToken,
+  exchangeLongLivedToken,
+  listGrantedPermissions,
+} from "./apis/auth"
 import { createCampaign, updateCampaignStatus } from "./apis/campaigns"
 import { createCustomAudience } from "./apis/custom-audiences"
 import { getAdInsights, getMessagingAdsInsightsByAdIds } from "./apis/insights"
@@ -190,6 +194,8 @@ const config: IntegrationDefinition<
         accessToken: ctx.auth.accessToken,
         ...props,
       }),
+    listGrantedPermissions: ({ ctx }) =>
+      listGrantedPermissions(ctx.auth.accessToken),
     getAdAccountBusinessId: ({ ctx, props }) =>
       getAdAccountBusinessId(ctx.auth.accessToken, props.adAccountId),
     listPartnershipContent: ({ ctx, props }) =>

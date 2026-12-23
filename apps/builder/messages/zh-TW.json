@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "每日預算",
         "placeholder": "例如 2000",
-        "description": "請以廣告帳戶的最小貨幣單位輸入金額（例如美元對應美分）。"
+        "description": "以貨幣的最小單位填寫：越南盾 VND 以「盾」為單位（50000 = ₫50,000），美元 USD 以美分為單位（1000 = $10）。"
       },
       "countries": {
         "label": "國家"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "在此建立的廣告會自動顯示在廣告總覽和統計中。"
     },
     "partnership": {
-      "cta": "推廣創作者的貼文",
-      "title": "推廣創作者的貼文",
-      "description": "選擇創作者標註了你品牌的貼文，並據此建立一則暫停的廣告。在你發布之前不會投放。",
+      "cta": "合作夥伴廣告",
+      "title": "合作夥伴廣告",
+      "description": "選擇標註你品牌的創作者貼文，將其作為廣告投放。廣告建立後為關閉狀態，只有你開啟後才會投放。",
       "postsLabel": "創作者貼文",
-      "emptyTitle": "還沒有創作者貼文",
-      "emptyHint": "當創作者將你的 Instagram 帳號標註為付費合作夥伴或邀請其為協作者，且 Meta 為你的企業列出該貼文後，它會顯示在這裡。",
+      "emptyTitle": "尚無貼文",
+      "emptyHint": "當創作者將你的 Instagram 帳號標註為付費合作夥伴，或邀請你合作發文時，貼文會顯示在這裡。",
       "viewPost": "查看貼文",
       "ready": "可用於廣告",
       "notReady": "無法用於廣告",
+      "reasons": {
+        "pending": "創作者尚未核准此貼文用於投放廣告。",
+        "revoked": "創作者已撤銷此貼文的廣告投放權限。",
+        "other": "Meta 目前不允許使用此貼文投放廣告。"
+      },
       "loadMore": "載入更多",
       "loadFailed": "無法載入創作者貼文。",
-      "businessMissing": "此廣告帳號不屬於 Meta Business Manager，而創作者貼文需要它。請選擇其他廣告帳號。",
+      "businessMissing": "此廣告帳號不在 Meta Business Manager 中，無法投放合作夥伴廣告。請選擇其他廣告帳號。",
       "postRequired": "請先選擇一則貼文。",
-      "createDraft": "建立暫停的廣告",
-      "created": "已將合作廣告建立為草稿。在你發布之前保持暫停。"
+      "validation": {
+        "adAccountRequired": "請選擇廣告帳號。",
+        "nameRequired": "請輸入廣告名稱。",
+        "nameTooLong": "最多 120 個字元。",
+        "budgetRequired": "請輸入大於 0 的預算。",
+        "countriesRequired": "請至少選擇一個國家或地區。"
+      },
+      "createDraft": "建立廣告",
+      "created": "已建立合作夥伴廣告。廣告為關閉狀態，只有你開啟後才會投放。"
     },
     "insights": {
       "title": "成效",

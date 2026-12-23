@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "Presupuesto diario",
         "placeholder": "p. ej. 2000",
-        "description": "Introduce el importe en la unidad monetaria más pequeña de tu cuenta publicitaria (por ejemplo, céntimos para EUR)."
+        "description": "En la unidad más pequeña de la moneda: dong para VND (50000 = 50.000 ₫), centavos para USD (1000 = 10 USD)."
       },
       "countries": {
         "label": "Países"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "Los anuncios creados aquí aparecen automáticamente en el resumen de anuncios y en las estadísticas."
     },
     "partnership": {
-      "cta": "Promocionar una publicación de un creador",
-      "title": "Promocionar una publicación de un creador",
-      "description": "Elige una publicación en la que un creador etiquetó tu marca y crea un anuncio en pausa a partir de ella. Nada se publica hasta que lo publiques.",
+      "cta": "Anuncio de colaboración",
+      "title": "Anuncio de colaboración",
+      "description": "Elige una publicación de un creador que etiquete tu marca para publicarla como anuncio. El anuncio se crea desactivado y solo se publica cuando lo actives.",
       "postsLabel": "Publicaciones de creadores",
-      "emptyTitle": "Aún no hay publicaciones de creadores",
-      "emptyHint": "Una publicación aparece aquí cuando un creador etiqueta tu cuenta de Instagram como socio de pago o la invita como colaboradora, y Meta la lista para tu empresa.",
+      "emptyTitle": "Aún no hay publicaciones",
+      "emptyHint": "Las publicaciones aparecen aquí cuando un creador etiqueta tu cuenta de Instagram como socio de pago o te invita a colaborar en una publicación.",
       "viewPost": "Ver publicación",
-      "ready": "Lista para anuncios",
+      "ready": "Listo para anuncios",
       "notReady": "No disponible para anuncios",
+      "reasons": {
+        "pending": "El creador aún no ha aprobado anuncios para esta publicación.",
+        "revoked": "El creador retiró el permiso de anuncios para esta publicación.",
+        "other": "Meta aún no permite anuncios con esta publicación."
+      },
       "loadMore": "Cargar más",
       "loadFailed": "No se pudieron cargar las publicaciones de creadores.",
-      "businessMissing": "Esta cuenta publicitaria no pertenece a un Meta Business Manager, que las publicaciones de creadores requieren. Elige otra cuenta publicitaria.",
-      "postRequired": "Primero elige una publicación.",
-      "createDraft": "Crear anuncio en pausa",
-      "created": "Anuncio de colaboración creado como borrador. Sigue en pausa hasta que lo publiques."
+      "businessMissing": "Esta cuenta publicitaria no está en un Meta Business Manager, por lo que no puede publicar anuncios de colaboración. Elige otra cuenta publicitaria.",
+      "postRequired": "Elige primero una publicación.",
+      "validation": {
+        "adAccountRequired": "Elige una cuenta publicitaria.",
+        "nameRequired": "Escribe un nombre para el anuncio.",
+        "nameTooLong": "Usa como máximo 120 caracteres.",
+        "budgetRequired": "Introduce un presupuesto mayor que 0.",
+        "countriesRequired": "Elige al menos un país."
+      },
+      "createDraft": "Crear anuncio",
+      "created": "Anuncio de colaboración creado. Está desactivado y solo se publica cuando lo actives."
     },
     "insights": {
       "title": "Rendimiento",

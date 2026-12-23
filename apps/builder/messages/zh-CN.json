@@ -11803,7 +11803,7 @@
       "dailyBudget": {
         "label": "每日预算",
         "placeholder": "例如 2000",
-        "description": "请以广告账户的最小货币单位输入金额（例如美元对应美分）。"
+        "description": "按货币的最小单位填写：越南盾 VND 以“盾”为单位（50000 = ₫50,000），美元 USD 以美分为单位（1000 = $10）。"
       },
       "countries": {
         "label": "国家/地区"
@@ -11936,21 +11936,33 @@
       "emptyDashboardNote": "在此创建的广告会自动显示在广告概览和统计中。"
     },
     "partnership": {
-      "cta": "推广创作者的帖子",
-      "title": "推广创作者的帖子",
-      "description": "选择创作者标记了你品牌的帖子，并据此创建一条暂停的广告。在你发布之前不会投放。",
+      "cta": "合作伙伴广告",
+      "title": "合作伙伴广告",
+      "description": "选择标记了你品牌的创作者帖子，将其作为广告投放。广告创建后为关闭状态，只有你开启后才会投放。",
       "postsLabel": "创作者帖子",
-      "emptyTitle": "还没有创作者帖子",
-      "emptyHint": "当创作者将你的 Instagram 账号标记为付费合作伙伴或邀请其为合作者，且 Meta 为你的企业列出该帖子后，它会显示在这里。",
+      "emptyTitle": "暂无帖子",
+      "emptyHint": "当创作者将你的 Instagram 账号标记为付费合作伙伴，或邀请你合作发帖时，帖子会显示在这里。",
       "viewPost": "查看帖子",
       "ready": "可用于广告",
       "notReady": "不可用于广告",
+      "reasons": {
+        "pending": "创作者尚未批准此帖子用于投放广告。",
+        "revoked": "创作者已撤销此帖子的广告投放权限。",
+        "other": "Meta 暂不允许使用此帖子投放广告。"
+      },
       "loadMore": "加载更多",
       "loadFailed": "无法加载创作者帖子。",
-      "businessMissing": "此广告账户不属于 Meta Business Manager，而创作者帖子需要它。请选择其他广告账户。",
+      "businessMissing": "此广告账户不在 Meta Business Manager 中，无法投放合作伙伴广告。请选择其他广告账户。",
       "postRequired": "请先选择一个帖子。",
-      "createDraft": "创建暂停的广告",
-      "created": "已将合作广告创建为草稿。在你发布之前保持暂停。"
+      "validation": {
+        "adAccountRequired": "请选择广告账户。",
+        "nameRequired": "请输入广告名称。",
+        "nameTooLong": "最多 120 个字符。",
+        "budgetRequired": "请输入大于 0 的预算。",
+        "countriesRequired": "请至少选择一个国家或地区。"
+      },
+      "createDraft": "创建广告",
+      "created": "已创建合作伙伴广告。广告为关闭状态，只有你开启后才会投放。"
     },
     "insights": {
       "title": "效果",
