@@ -5,6 +5,7 @@ import {
   db,
   desc,
   eq,
+  gt,
   ilike,
   or,
 } from "../../client"
@@ -94,7 +95,14 @@ class WorkspaceDeletionRecordRepository {
           periodStart: workspaceMacModel.periodStart,
         })
         .from(workspaceMacModel)
-        .where(eq(workspaceMacModel.workspaceId, input.workspaceId)),
+        .where(
+          and(
+            eq(workspaceMacModel.workspaceId, input.workspaceId),
+            // A reseller pool's rows (`periodEnd = periodStart`) repeat the
+            // owner's activity.
+            gt(workspaceMacModel.periodEnd, workspaceMacModel.periodStart),
+          ),
+        ),
       client
         .select({
           count: workspaceBotMessageUsageModel.count,

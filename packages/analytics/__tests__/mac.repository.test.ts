@@ -214,6 +214,7 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
   test("a single entry maps the returned id", async () => {
     const client = makeClient()
+    queueResult([])
     queueResult([{ id: "wm-99", workspaceId: "ws-1", periodStart, periodEnd }])
 
     const map = await repo.ensureWorkspaceMac(
@@ -229,6 +230,7 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
   test("stamps ownership from the workspace row", async () => {
     const client = makeClient()
+    queueResult([])
     queueResult([{ id: "wm-99", workspaceId: "ws-1", periodStart, periodEnd }])
 
     await repo.ensureWorkspaceMac(
@@ -243,7 +245,9 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
   test("distinct entries issue one insert each and map every key", async () => {
     const client = makeClient()
+    queueResult([])
     queueResult([{ id: "wm-1", workspaceId: "ws-1", periodStart, periodEnd }])
+    queueResult([])
     queueResult([{ id: "wm-2", workspaceId: "ws-2", periodStart, periodEnd }])
 
     const map = await repo.ensureWorkspaceMac(
@@ -265,7 +269,9 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
   test("duplicate pairs both resolve to the same id", async () => {
     const client = makeClient()
+    queueResult([])
     queueResult([{ id: "wm-5", workspaceId: "ws-1", periodStart, periodEnd }])
+    queueResult([])
     queueResult([{ id: "wm-5", workspaceId: "ws-1", periodStart, periodEnd }])
 
     const map = await repo.ensureWorkspaceMac(
@@ -282,6 +288,7 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
   test("a returned row without an id is skipped", async () => {
     const client = makeClient()
+    queueResult([])
     queueResult([{ workspaceId: "ws-1", periodStart, periodEnd }])
 
     const map = await repo.ensureWorkspaceMac(
@@ -291,9 +298,114 @@ describe("MacRepository — ensureWorkspaceMac", () => {
 
     expect(map.size).toBe(0)
   })
+
+  test("takes entries in (workspaceId, periodStart) order", async () => {
+    const client = makeClient()
+    const earlier = new Date("2026-03-10T09:00:00.000Z")
+
+    await repo.ensureWorkspaceMac(
+      [
+        { workspaceId: "ws-2", periodStart: earlier, periodEnd },
+        { workspaceId: "ws-1", periodStart, periodEnd },
+        { workspaceId: "ws-1", periodStart: earlier, periodEnd },
+      ],
+      client,
+    )
+
+    const lookups = (column: string) =>
+      eq.mock.calls.filter(([name]) => name === column).map(([, v]) => v)
+    expect(lookups("wm.workspaceId")).toEqual(["ws-1", "ws-1", "ws-2"])
+    expect(lookups("wm.periodStart")).toEqual([earlier, periodStart, earlier])
+  })
+
+  test("inserts with the existing row's end, so the conflict target matches it", async () => {
+    const client = makeClient()
+    // A period ending on day 29-31: the two months disagree on the end.
+    const start = new Date("2026-02-28T00:00:00.000Z")
+    const existingEnd = new Date("2026-03-31T00:00:00.000Z")
+    queueResult([{ periodEnd: existingEnd }])
+    queueResult([{ id: "wm-7", workspaceId: "ws-1" }])
+
+    await repo.ensureWorkspaceMac(
+      [
+        {
+          workspaceId: "ws-1",
+          periodStart: start,
+          periodEnd: new Date("2026-03-28T00:00:00.000Z"),
+        },
+      ],
+      client,
+    )
+
+    // The second select is the row being inserted.
+    const inserted = (client.select as ReturnType<typeof vi.fn>).mock
+      .calls[1]?.[0] as { periodEnd: { values: unknown[] } }
+    expect(inserted.periodEnd.values).toEqual([existingEnd.toISOString()])
+  })
+
+  test("reuses the row of a month with the same start and another end", async () => {
+    const client = makeClient()
+    const poolEnd = periodStart
+    queueResult([{ periodEnd }])
+    queueResult([{ id: "wm-7", workspaceId: "ws-1" }])
+
+    const map = await repo.ensureWorkspaceMac(
+      [{ workspaceId: "ws-1", periodStart, periodEnd: poolEnd }],
+      client,
+    )
+
+    // The conflict target is the existing window, so no second row appears.
+    const chain = (client.insert as ReturnType<typeof vi.fn>).mock.results[0]
+      ?.value as QueryChain
+    const { set } = chain.onConflictDoUpdate.mock.calls[0]?.[0] as {
+      set: { periodEnd: { values: unknown[] } }
+    }
+    expect(set.periodEnd.values).toContain(poolEnd.toISOString())
+    expect(
+      map.get(`ws-1|${periodStart.toISOString()}|${poolEnd.toISOString()}`),
+    ).toBe("wm-7")
+  })
 })
 
 describe("MacRepository — upsertMonthlyPresence", () => {
+  test("inserts rows and returns deltas in lock order", async () => {
+    const client = makeClient()
+    const earlier = new Date("2026-03-10T09:00:00.000Z")
+    // RETURNING comes back in yet another order.
+    queueResult([
+      { workspaceMacId: "wm-3" },
+      { workspaceMacId: "wm-2" },
+      { workspaceMacId: "wm-1" },
+    ])
+
+    const deltas = await repo.upsertMonthlyPresence(
+      [
+        makeRow({ workspaceId: "ws-2", workspaceMacId: "wm-3" }),
+        makeRow({ workspaceId: "ws-1", workspaceMacId: "wm-2" }),
+        makeRow({
+          workspaceId: "ws-1",
+          workspaceMacId: "wm-1",
+          periodStart: earlier,
+        }),
+      ],
+      client,
+    )
+
+    const chain = (client.insert as ReturnType<typeof vi.fn>).mock.results[0]
+      ?.value as QueryChain
+    const inserted = chain.values.mock.calls[0]?.[0] as PreparedRow[]
+    expect(inserted.map((row) => row.workspaceMacId)).toEqual([
+      "wm-1",
+      "wm-2",
+      "wm-3",
+    ])
+    expect(deltas.map((delta) => delta.workspaceMacId)).toEqual([
+      "wm-1",
+      "wm-2",
+      "wm-3",
+    ])
+  })
+
   test("groups new-contact counts for one workspaceMacId", async () => {
     const client = makeClient()
     queueResult([{ workspaceMacId: "wm-1" }, { workspaceMacId: "wm-1" }])

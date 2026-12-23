@@ -72,11 +72,13 @@ const ownerRows = vi.hoisted(() => ({
     workspaceId: string
     userId: string
     periodStart: Date | null
+    createdAt?: Date
   }[],
 }))
 const selectChain = {
   from: vi.fn(() => selectChain),
   leftJoin: vi.fn(() => selectChain),
+  innerJoin: vi.fn(() => selectChain),
   where: vi.fn(() => selectChain),
   limit: vi.fn(async () => ownerRows.rows),
 }
@@ -106,6 +108,8 @@ vi.mock("@chatbotx.io/database/client", () => ({
 vi.mock("@chatbotx.io/database/schema", () => ({
   userQuotaModel: {},
   workspaceMemberModel: {},
+  userModel: {},
+  tenantModel: {},
 }))
 vi.mock("../src/lib/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn() },
@@ -117,9 +121,22 @@ const { MacTrackingService } = await import(
 
 type QuotaContext = {
   userId: string
-  periodStart: Date
+  account: {
+    periodStart: Date | null
+    periodEnd: Date | null
+    createdAt: Date
+    usageStart: Date | null
+  }
+  pool: null
   ownerMetered: boolean
 }
+
+const account = (periodStart: Date) => ({
+  periodStart,
+  periodEnd: null,
+  createdAt: periodStart,
+  usageStart: null,
+})
 
 type IncrementCaches = (
   deltas: { workspaceMacId: string; count: number }[],
@@ -142,13 +159,19 @@ const incrementCaches = (user2Metered = true) =>
     new Map([
       [
         "ws-1",
-        { userId: "user-1", periodStart: new Date(), ownerMetered: true },
+        {
+          userId: "user-1",
+          account: account(new Date()),
+          pool: null,
+          ownerMetered: true,
+        },
       ],
       [
         "ws-2",
         {
           userId: "user-2",
-          periodStart: new Date(),
+          account: account(new Date()),
+          pool: null,
           ownerMetered: user2Metered,
         },
       ],
@@ -291,11 +314,13 @@ describe("MacTrackingService owner quota context", () => {
 
     const contexts = await getQuotaContexts(["ws-1"])
 
-    // The quota row is LEFT JOINed, so the owner is found without one.
-    expect(selectChain.leftJoin).toHaveBeenCalledTimes(1)
+    // The quota row and tenant are LEFT JOINed, so the owner is found without
+    // either.
+    expect(selectChain.leftJoin).toHaveBeenCalledTimes(2)
     expect(contexts.get("ws-1")).toEqual({
       userId: "owner-1",
-      periodStart: NOVEMBER,
+      account: account(NOVEMBER),
+      pool: null,
       ownerMetered: false,
     })
     // The month flips at the boundary, so this context is never cached.
@@ -318,19 +343,39 @@ describe("MacTrackingService owner quota context", () => {
     process.env.NEXT_PUBLIC_EDITION = "enterprise"
     const ownPeriod = new Date("2026-11-09T00:00:00.000Z")
     ownerRows.rows = [
-      { workspaceId: "ws-1", userId: "owner-1", periodStart: ownPeriod },
+      {
+        workspaceId: "ws-1",
+        userId: "owner-1",
+        periodStart: ownPeriod,
+        createdAt: ownPeriod,
+      },
     ]
 
     const contexts = await getQuotaContexts(["ws-1"])
 
     expect(contexts.get("ws-1")).toEqual({
       userId: "owner-1",
-      periodStart: ownPeriod,
+      account: {
+        periodStart: ownPeriod,
+        periodEnd: undefined,
+        createdAt: ownPeriod,
+        usageStart: undefined,
+      },
+      pool: null,
       ownerMetered: true,
     })
     expect(distributedStore.putMany).toHaveBeenCalledWith([
       expect.objectContaining({
-        value: { userId: "owner-1", periodStart: ownPeriod.toISOString() },
+        value: {
+          userId: "owner-1",
+          account: {
+            periodStart: ownPeriod.toISOString(),
+            periodEnd: null,
+            createdAt: ownPeriod.toISOString(),
+            usageStart: null,
+          },
+          pool: null,
+        },
       }),
     ])
   })
@@ -352,7 +397,12 @@ describe("MacTrackingService billing owner on a self-hosted deployment", () => {
   test("an owner with a UserQuota period counts on the deployment and their own counter", async () => {
     process.env.NEXT_PUBLIC_EDITION = "enterprise"
     ownerRows.rows = [
-      { workspaceId: "ws-1", userId: "user-1", periodStart: new Date() },
+      {
+        workspaceId: "ws-1",
+        userId: "user-1",
+        periodStart: new Date(),
+        createdAt: new Date(),
+      },
     ]
     const contexts = await getQuotaContexts(["ws-1"])
 

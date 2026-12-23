@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 // userQuotaService — the non-reseller self-reconcile surface moved from
 // sync-user-quota.ts: reconcileUserSelfUsage, raiseMacUsed,
-// applyMonthlyBotMessagesReset. AGENTS.md invariants 11/12: counts are
+// getUsageMarkers, resetUsageMonth, stampUsageMonth, the ledger sum and the
+// due-user walk. AGENTS.md invariants 11/12: counts are
 // assigned directly (never GREATEST); onConflictDoUpdate upserts must never
 // become plain inserts. Mirrors the mock scaffolding in
 // user-quota-bootstrap-plan.test.ts.
@@ -12,6 +13,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const {
   dbInsert,
   dbSelect,
+  dbUpdate,
+  updateBuilder,
+  findFirstUser,
+  hsetnx,
+  hmget,
   countDistinctTeamMembersForOwner,
   findFirstUserQuota,
   hset,
@@ -22,6 +28,8 @@ const {
   userQuotaModel,
   countResults,
   sumForTenant,
+  sumForOwner,
+  selectBuilder,
 } = vi.hoisted(() => {
   const userQuotaModel = {
     userId: "userId-column",
@@ -33,6 +41,8 @@ const {
     subAccountsUsed: "subAccountsUsed-column",
     monthlyBotMessagesUsed: "monthlyBotMessagesUsed-column",
     monthlyBotMessagesPeriodStart: "monthlyBotMessagesPeriodStart-column",
+    periodStart: "periodStart-column",
+    periodEnd: "periodEnd-column",
   }
   const insertBuilder = {
     values: vi.fn(),
@@ -41,6 +51,14 @@ const {
   insertBuilder.values.mockReturnValue(insertBuilder)
   insertBuilder.onConflictDoUpdate.mockReturnValue(Promise.resolve(undefined))
 
+  const updateBuilder = {
+    set: vi.fn(),
+    where: vi.fn(),
+    returning: vi.fn(async () => [{ userId: "user-1" }]),
+  }
+  updateBuilder.set.mockReturnValue(updateBuilder)
+  updateBuilder.where.mockReturnValue(updateBuilder)
+
   // Dequeued in the order reconcileUserSelfUsage issues them:
   // [contacts, workspaces, channels]. teamMembers comes from
   // countDistinctTeamMembersForOwner, not a select.
@@ -48,19 +66,30 @@ const {
   const selectBuilder = {
     from: vi.fn(),
     innerJoin: vi.fn(),
-    where: vi.fn(async () => [{ count: countResults.shift() ?? 3 }]),
+    where: vi.fn((): unknown =>
+      Promise.resolve([{ count: countResults.shift() ?? 3 }]),
+    ),
   }
   selectBuilder.from.mockReturnValue(selectBuilder)
   selectBuilder.innerJoin.mockReturnValue(selectBuilder)
 
   return {
+    selectBuilder,
     dbInsert: vi.fn(() => insertBuilder),
     dbSelect: vi.fn(() => selectBuilder),
+    dbUpdate: vi.fn(() => updateBuilder),
+    updateBuilder,
+    findFirstUser: vi.fn(async () => ({
+      createdAt: new Date("2025-06-15T00:00:00Z"),
+    })),
+    hsetnx: vi.fn(async () => 1),
+    hmget: vi.fn(async () => [null, null] as (string | null)[]),
     countDistinctTeamMembersForOwner: vi.fn(async () => 2),
     findFirstUserQuota: vi.fn(async () => ({
       macUsed: 10,
       periodStart: new Date("2026-01-01T00:00:00Z"),
       periodEnd: new Date("2026-02-01T00:00:00Z"),
+      monthlyBotMessagesUsed: 4,
       monthlyBotMessagesPeriodStart: new Date("2026-01-01T00:00:00Z"),
     })),
     hset: vi.fn(async () => undefined),
@@ -71,6 +100,7 @@ const {
     userQuotaModel,
     countResults,
     sumForTenant: vi.fn(async () => 0),
+    sumForOwner: vi.fn(async () => 0),
   }
 })
 
@@ -78,20 +108,25 @@ vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     insert: dbInsert,
     select: dbSelect,
+    update: dbUpdate,
     query: {
       userQuotaModel: { findFirst: findFirstUserQuota },
+      userModel: { findFirst: findFirstUser },
     },
   },
   and: (...args: unknown[]) => ({ and: args }),
   count: vi.fn(() => "count()"),
   countDistinct: vi.fn(() => "countDistinct()"),
   eq: (a: unknown, b: unknown) => ({ eq: [a, b] }),
-  gt: vi.fn(),
+  gt: (a: unknown, b: unknown) => ({ gt: [a, b] }),
   inArray: (a: unknown, b: unknown) => ({ inArray: [a, b] }),
-  lte: vi.fn(),
+  isNull: (a: unknown) => ({ isNull: a }),
   or: (...args: unknown[]) => ({ or: args }),
   sql: Object.assign(
-    (strings: TemplateStringsArray) => ({ sql: strings.join("?") }),
+    (strings: TemplateStringsArray, ...values: unknown[]) => ({
+      sql: strings.join("?"),
+      values,
+    }),
     { raw: vi.fn() },
   ),
   sum: vi.fn(),
@@ -127,6 +162,8 @@ vi.mock("@chatbotx.io/redis", () => ({
     useExisting: vi.fn(async () => ({
       eval: redisEval,
       hset,
+      hsetnx,
+      hmget,
       // `raiseMany` pipelines its evals; run them through the same mock.
       pipeline: () => {
         const calls: unknown[][] = []
@@ -163,7 +200,7 @@ vi.mock("@chatbotx.io/database/repositories/tenant", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories/workspace-mac", () => ({
-  workspaceMacRepository: { sumForTenant },
+  workspaceMacRepository: { sumForTenant, sumForOwner },
 }))
 
 const { userQuotaService } = await import("../src/user-quota/service")
@@ -174,6 +211,7 @@ beforeEach(() => {
     macUsed: 10,
     periodStart: new Date("2026-01-01T00:00:00Z"),
     periodEnd: new Date("2026-02-01T00:00:00Z"),
+    monthlyBotMessagesUsed: 4,
     monthlyBotMessagesPeriodStart: new Date("2026-01-01T00:00:00Z"),
   })
   tenantFindById.mockResolvedValue(undefined)
@@ -188,13 +226,7 @@ describe("reconcileOwnerAfterTeardown", () => {
   test("reconciles a root owner against only the owner's self usage", async () => {
     const selfUsage = vi
       .spyOn(userQuotaService, "reconcileUserSelfUsage")
-      .mockResolvedValue({
-        channelsUsed: 0,
-        contactsUsed: 0,
-        macUsed: 0,
-        teamMembersUsed: 0,
-        workspacesUsed: 0,
-      })
+      .mockResolvedValue(undefined)
     tenantFindByOwner.mockResolvedValueOnce(undefined)
     const ownerPool = vi.spyOn(userQuotaService, "reconcileOwnerPoolUsage")
 
@@ -241,7 +273,11 @@ describe("reconcileOwnerPoolUsage", () => {
   test("counts the tenant's workspaces plus the owner's root workspaces as one pool", async () => {
     await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
 
-    expect(sumForTenant).toHaveBeenCalledWith("tenant-1", "owner-1")
+    expect(sumForTenant).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+      poolOwnerId: "owner-1",
+      periodStart: new Date("2026-01-01T00:00:00Z"),
+    })
     const wheres = dbSelect.mock.results
       .map((r) => r.value)
       .flatMap((b) => b.where.mock.calls.map((c: unknown[]) => c[0]))
@@ -293,14 +329,54 @@ describe("reconcileOwnerPoolUsage", () => {
     )
   })
 
-  test("does not restore MAC after a quota rollover races the reconcile", async () => {
+  test("sums only the stamped month while a reset is due, so it cannot add two months", async () => {
+    findFirstUserQuota.mockResolvedValue({
+      macUsed: 10,
+      periodStart: new Date("2026-02-01T00:00:00Z"),
+      periodEnd: new Date("2026-03-01T00:00:00Z"),
+      monthlyBotMessagesUsed: 4,
+      monthlyBotMessagesPeriodStart: new Date("2026-01-01T00:00:30Z"),
+    })
+
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
+
+    expect(sumForTenant).toHaveBeenCalledTimes(1)
+    expect(sumForTenant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        periodStart: new Date("2026-01-01T00:00:00Z"),
+      }),
+    )
+  })
+
+  test("sums the current usage month of a pool that was never stamped", async () => {
+    vi.useFakeTimers({ now: new Date("2026-03-20T00:00:00Z") })
+    findFirstUserQuota.mockResolvedValue({
+      macUsed: 0,
+      periodStart: null,
+      periodEnd: null,
+      monthlyBotMessagesUsed: 0,
+      monthlyBotMessagesPeriodStart: null,
+    })
+
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
+    vi.useRealTimers()
+
+    // Anchored on the sign-up day.
+    expect(sumForTenant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        periodStart: new Date("2026-03-15T00:00:00Z"),
+      }),
+    )
+  })
+
+  test("does not restore MAC after a usage reset races the reconcile", async () => {
     await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
 
     const builder = dbInsert.mock.results.at(-1)?.value
     const conflict = builder?.onConflictDoUpdate.mock.calls[0]?.[0] as {
       set: { macUsed: { sql: string } }
     }
-    expect(conflict.set.macUsed.sql).toContain("WHEN ? IS NOT DISTINCT FROM ?")
+    expect(conflict.set.macUsed.sql).toContain("WHEN ?")
     expect(conflict.set.macUsed.sql).toContain("ELSE ?")
   })
 
@@ -433,39 +509,48 @@ describe("reconcileUserSelfUsage", () => {
     ])
     expect(fields).not.toContain("mac")
   })
+})
 
-  test("returns the four markers from one round-trip read-back", async () => {
-    const result = await userQuotaService.reconcileUserSelfUsage("user-1")
+describe("getUsageMarkers", () => {
+  test("returns null for a user that no longer exists", async () => {
+    findFirstUser.mockResolvedValueOnce(undefined as never)
 
-    expect(result).toEqual({
+    await expect(userQuotaService.getUsageMarkers("gone")).resolves.toBeNull()
+  })
+
+  test("returns the usage month markers with the sign-up date", async () => {
+    await expect(userQuotaService.getUsageMarkers("user-1")).resolves.toEqual({
+      createdAt: new Date("2025-06-15T00:00:00Z"),
       macUsed: 10,
+      monthlyBotMessagesUsed: 4,
       periodStart: new Date("2026-01-01T00:00:00Z"),
       periodEnd: new Date("2026-02-01T00:00:00Z"),
-      monthlyBotMessagesPeriodStart: new Date("2026-01-01T00:00:00Z"),
+      usageStart: new Date("2026-01-01T00:00:00Z"),
     })
   })
 
   test("returns zeroed/null markers when no quota row exists yet", async () => {
     findFirstUserQuota.mockResolvedValue(undefined)
 
-    const result = await userQuotaService.reconcileUserSelfUsage("user-1")
-
-    expect(result).toEqual({
+    await expect(
+      userQuotaService.getUsageMarkers("user-1"),
+    ).resolves.toMatchObject({
       macUsed: 0,
+      monthlyBotMessagesUsed: 0,
       periodStart: null,
       periodEnd: null,
-      monthlyBotMessagesPeriodStart: null,
+      usageStart: null,
     })
   })
 })
 
 describe("raiseMacUsed", () => {
-  test("upserts a period-pinned monotonic MAC value", async () => {
-    const periodStart = new Date("2026-01-01T00:00:00Z")
+  test("upserts a monotonic MAC value pinned to the usage month", async () => {
+    const usageStart = new Date("2026-01-01T00:00:00Z")
     await userQuotaService.raiseMacUsed({
       userId: "user-1",
       value: 42,
-      periodStart,
+      usageStart,
     })
 
     const call = dbInsert.mock.results.at(-1)?.value as {
@@ -475,46 +560,254 @@ describe("raiseMacUsed", () => {
     expect(call.values).toHaveBeenCalledWith(
       expect.objectContaining({
         macUsed: 42,
-        periodStart,
+        monthlyBotMessagesPeriodStart: usageStart,
         userId: "user-1",
       }),
     )
     expect(call.onConflictDoUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({ setWhere: expect.anything() }),
+      expect.objectContaining({
+        setWhere: {
+          eq: ["monthlyBotMessagesPeriodStart-column", usageStart],
+        },
+      }),
     )
   })
 })
 
-describe("applyMonthlyBotMessagesReset", () => {
-  test("reset branch zeroes monthlyBotMessagesUsed and stamps the period", async () => {
-    await userQuotaService.applyMonthlyBotMessagesReset({
-      userId: "user-1",
-      periodStart: new Date("2026-02-01T00:00:00Z"),
-      reset: true,
-    })
+describe("resetUsageMonth", () => {
+  const input = {
+    userId: "user-1",
+    previousStart: new Date("2026-01-01T00:00:00Z"),
+    usageStart: new Date("2026-02-01T00:00:00Z"),
+    macUsed: 2,
+  }
 
-    const call = dbInsert.mock.results.at(-1)?.value as {
-      values: ReturnType<typeof vi.fn>
-    }
-    expect(call.values).toHaveBeenCalledWith(
-      expect.objectContaining({ monthlyBotMessagesUsed: 0 }),
+  test("restarts both counters in one UPDATE guarded by the old stamp, then Redis", async () => {
+    await expect(userQuotaService.resetUsageMonth(input)).resolves.toBe(true)
+
+    expect(dbUpdate).toHaveBeenCalledTimes(1)
+    expect(updateBuilder.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        macUsed: 2,
+        monthlyBotMessagesUsed: 0,
+        monthlyBotMessagesPeriodStart: input.usageStart,
+      }),
+    )
+    // Exactly these columns: the lifetime `botMessagesUsed` never restarts.
+    const [values] = updateBuilder.set.mock.calls[0] as [object]
+    expect(Object.keys(values).sort()).toEqual([
+      "macUsed",
+      "monthlyBotMessagesPeriodStart",
+      "monthlyBotMessagesUsed",
+      "updatedAt",
+    ])
+    expect(updateBuilder.where).toHaveBeenCalledWith({
+      and: [
+        { eq: ["userId-column", "user-1"] },
+        {
+          eq: ["monthlyBotMessagesPeriodStart-column", input.previousStart],
+        },
+      ],
+    })
+    // Compare-and-set on the old stamp.
+    expect(redisEval).toHaveBeenCalledWith(
+      expect.stringContaining("~= ARGV[2]"),
+      1,
+      expect.any(String),
+      "macPeriodStart",
+      "2026-01-01T00:00:00.000Z",
+      "2026-02-01T00:00:00.000Z",
+      "2",
+      "0",
+    )
+    expect(updateBuilder.returning.mock.invocationCallOrder[0]).toBeLessThan(
+      redisEval.mock.invocationCallOrder[0] as number,
     )
   })
 
-  test("non-reset branch stamps only, without touching the counter", async () => {
-    await userQuotaService.applyMonthlyBotMessagesReset({
-      userId: "user-1",
-      periodStart: new Date("2026-02-01T00:00:00Z"),
-      reset: false,
+  test("marks the live hash with the old stamp before the UPDATE", async () => {
+    updateBuilder.returning.mockRejectedValueOnce(new Error("crash"))
+
+    await expect(userQuotaService.resetUsageMonth(input)).rejects.toThrow(
+      "crash",
+    )
+
+    expect(hsetnx).toHaveBeenCalledWith(
+      expect.any(String),
+      "macPeriodStart",
+      "2026-01-01T00:00:00.000Z",
+    )
+    expect(hsetnx.mock.invocationCallOrder[0]).toBeLessThan(
+      dbUpdate.mock.invocationCallOrder[0] as number,
+    )
+    expect(redisEval).not.toHaveBeenCalled()
+  })
+
+  test("leaves Redis counters alone when another worker already reset", async () => {
+    updateBuilder.returning.mockResolvedValueOnce([])
+
+    await expect(userQuotaService.resetUsageMonth(input)).resolves.toBe(false)
+
+    expect(redisEval).not.toHaveBeenCalled()
+    expect(hset).not.toHaveBeenCalled()
+  })
+})
+
+describe("sumUsageLedger", () => {
+  const periodStart = new Date("2026-02-01T10:00:45Z")
+  const truncated = new Date("2026-02-01T10:00:00Z")
+
+  test("sums a user's own rows of exactly that month", async () => {
+    sumForOwner.mockResolvedValueOnce(3)
+
+    await expect(
+      userQuotaService.sumUsageLedger({
+        userId: "user-1",
+        tenantId: null,
+        periodStart,
+      }),
+    ).resolves.toBe(3)
+
+    expect(sumForOwner).toHaveBeenCalledWith({
+      ownerId: "user-1",
+      periodStart: truncated,
+    })
+    expect(sumForTenant).not.toHaveBeenCalled()
+  })
+
+  test("sums the tenant pool's rows for a reseller", async () => {
+    await userQuotaService.sumUsageLedger({
+      userId: "owner-1",
+      tenantId: "tenant-1",
+      periodStart,
     })
 
-    const call = dbInsert.mock.results.at(-1)?.value as {
-      values: ReturnType<typeof vi.fn>
-    }
-    const valuesArg = call.values.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(valuesArg).not.toHaveProperty("monthlyBotMessagesUsed")
-    expect(valuesArg.monthlyBotMessagesPeriodStart).toEqual(
-      new Date("2026-02-01T00:00:00Z"),
+    expect(sumForTenant).toHaveBeenCalledWith({
+      tenantId: "tenant-1",
+      poolOwnerId: "owner-1",
+      periodStart: truncated,
+    })
+  })
+})
+
+describe("listUsageResetDueUserIds", () => {
+  const conditions = () => {
+    const where = selectBuilder.where.mock.calls.at(-1) as unknown as [
+      {
+        and: [unknown, { or: { isNull?: string; sql?: string }[] }]
+      },
+    ]
+    return where[0].and
+  }
+
+  const page = async (afterUserId: string | null) => {
+    const limit = vi.fn(async () => [{ userId: "7" }])
+    const orderBy = vi.fn(() => ({ limit }))
+    selectBuilder.where.mockReturnValueOnce({ orderBy })
+    const ids = await userQuotaService.listUsageResetDueUserIds({
+      afterUserId,
+      limit: 500,
+    })
+    return { ids, limit, orderBy }
+  }
+
+  test("reads one page ordered by user id", async () => {
+    const { ids, limit, orderBy } = await page(null)
+
+    expect(ids).toEqual(["7"])
+    expect(orderBy).toHaveBeenCalledWith("userId-column")
+    expect(limit).toHaveBeenCalledWith(500)
+    expect(conditions()[0]).toBeUndefined()
+  })
+
+  test("continues after the previous page", async () => {
+    await page("5")
+
+    expect(conditions()[0]).toEqual({ gt: ["userId-column", "5"] })
+  })
+
+  test("covers unstamped rows, a month gone by, and a new period", async () => {
+    await page(null)
+
+    const [unstamped, ...rules] = conditions()[1].or
+    expect(unstamped).toEqual({
+      isNull: "monthlyBotMessagesPeriodStart-column",
+    })
+    expect(rules).toEqual([
+      {
+        sql: "? + interval '1 month' <= now()",
+        values: ["monthlyBotMessagesPeriodStart-column"],
+      },
+      {
+        sql: "date_trunc('minute', ?) > ?",
+        values: ["periodStart-column", "monthlyBotMessagesPeriodStart-column"],
+      },
+    ])
+  })
+})
+
+describe("live usage", () => {
+  test("reads the live MAC count with its stamp", async () => {
+    hmget.mockResolvedValueOnce(["4", "2026-01-01T00:00:00.000Z"])
+
+    await expect(userQuotaService.getLiveMacState("user-1")).resolves.toEqual({
+      mac: "4",
+      stamp: "2026-01-01T00:00:00.000Z",
+    })
+  })
+
+  test.each([
+    [null, ""],
+    ["2026-01-01T00:00:00.000Z", "2026-01-01T00:00:00.000Z"],
+  ])("adopts the live count only while the stamp is still %s", async (expectedStamp, argument) => {
+    redisEval.mockResolvedValueOnce("4" as never)
+
+    await expect(
+      userQuotaService.adoptLiveUsage({
+        userId: "user-1",
+        expectedStamp,
+        usageStart: new Date("2026-02-01T00:00:00Z"),
+      }),
+    ).resolves.toBe("4")
+
+    expect(redisEval).toHaveBeenCalledWith(
+      expect.stringContaining("~= ARGV[2]"),
+      1,
+      expect.stringContaining("user-1"),
+      "macPeriodStart",
+      argument,
+      "2026-02-01T00:00:00.000Z",
     )
+    expect(hset).not.toHaveBeenCalled()
+  })
+
+  test("resolves null when the script returns no count", async () => {
+    redisEval.mockResolvedValueOnce(null as never)
+
+    await expect(
+      userQuotaService.adoptLiveUsage({
+        userId: "user-1",
+        expectedStamp: null,
+        usageStart: new Date("2026-02-01T00:00:00Z"),
+      }),
+    ).resolves.toBeNull()
+  })
+})
+
+describe("stampUsageMonth", () => {
+  test("stamps an unstamped row without touching the counters", async () => {
+    const usageStart = new Date("2026-02-01T00:00:00Z")
+
+    await userQuotaService.stampUsageMonth("user-1", usageStart)
+
+    const values = updateBuilder.set.mock.calls[0]?.[0] as object
+    expect(values).not.toHaveProperty("macUsed")
+    expect(values).not.toHaveProperty("monthlyBotMessagesUsed")
+    expect(updateBuilder.where).toHaveBeenCalledWith({
+      and: [
+        { eq: ["userId-column", "user-1"] },
+        { isNull: "monthlyBotMessagesPeriodStart-column" },
+      ],
+    })
   })
 })

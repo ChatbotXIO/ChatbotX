@@ -1,4 +1,5 @@
-import { anchoredPeriod, macRepository } from "@chatbotx.io/analytics"
+import { macRepository } from "@chatbotx.io/analytics"
+import { isUsageResetDue, usageMonth } from "@chatbotx.io/analytics/mac-period"
 import {
   isBillingEnabled,
   parseLiveCount,
@@ -9,7 +10,6 @@ import {
   workspaceUsageService,
 } from "@chatbotx.io/business"
 import { isForeignKeyViolationError } from "@chatbotx.io/database/client"
-import { workspaceMacRepository } from "@chatbotx.io/database/repositories/workspace-mac"
 import { cacheConnections } from "@chatbotx.io/redis"
 import { liveKeyFor, USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { logger } from "../../lib/logger"
@@ -17,15 +17,9 @@ import { logger } from "../../lib/logger"
 // Derived from the shared key builder so the reconcile walks exactly the keys
 // the UserQuotaService writes (`liveKeyFor(label, "")` → `${label}-live:`).
 const LIVE_KEY_PREFIX = liveKeyFor(USER_QUOTA_LABEL, "")
-/** Live-counter hash field holding the running monthly-active-contacts count. */
-const MAC_FIELD = "mac"
-/**
- * Live-counter hash field stamping which billing period the `mac` count belongs
- * to (the `UserQuota.periodStart` ISO, or "" when the user has no period). We
- * key the monthly reset off this stamp rather than a DB column so no migration
- * is needed and the marker is reseeded from the DB on cache eviction.
- */
-const MAC_PERIOD_FIELD = "macPeriodStart"
+/** Users read from the DB per page of the usage reset walk, and per run. */
+const USAGE_RESET_PAGE_SIZE = 500
+const USAGE_RESET_RUN_CAP = 5000
 
 type CacheClient = Awaited<ReturnType<typeof cacheConnections.useExisting>>
 
@@ -61,11 +55,11 @@ export const syncUserQuota = async (): Promise<void> => {
   // key yet, or key expired) are always walked — their pool counters must be
   // reconciled even before any sub-account activity warms the live-counter key.
   const activeOwnerIds = await tenantService.listActiveOwnerIds()
-  const userIdSet = new Set(userIds)
-  for (const ownerId of activeOwnerIds) {
-    userIdSet.add(ownerId)
-  }
-  const allUserIds = [...userIdSet]
+  // A user blocked at a monthly limit may have no live key either.
+  const resetDueIds = await listUsageResetDue()
+  const allUserIds = [
+    ...new Set([...userIds, ...activeOwnerIds, ...resetDueIds]),
+  ]
 
   if (allUserIds.length === 0) {
     return
@@ -100,6 +94,25 @@ export const syncUserQuota = async (): Promise<void> => {
       batch.filter((id) => existingIds.has(id)).map(reconcileUser),
     )
   }
+}
+
+const listUsageResetDue = async (): Promise<string[]> => {
+  const userIds: string[] = []
+  while (userIds.length < USAGE_RESET_RUN_CAP) {
+    const page = await userQuotaService.listUsageResetDueUserIds({
+      afterUserId: userIds.at(-1) ?? null,
+      limit: USAGE_RESET_PAGE_SIZE,
+    })
+    userIds.push(...page)
+    if (page.length < USAGE_RESET_PAGE_SIZE) {
+      return userIds
+    }
+  }
+  logger.warn(
+    { cap: USAGE_RESET_RUN_CAP },
+    "user-quota: usage reset walk capped, the rest waits for a later run",
+  )
+  return userIds
 }
 
 /**
@@ -170,34 +183,18 @@ export const reconcileUser = async (userId: string): Promise<void> => {
     // suspended tenant falls through to the per-user path (ex-reseller governed
     // as a normal root-tenant user), mirroring the enforcement fallback.
     const ownedTenant = await tenantService.findByOwner(userId)
-    if (ownedTenant?.status === "active") {
-      await userQuotaService.reconcileOwnerPoolUsage(userId, ownedTenant.id)
-      return
+    const poolTenantId =
+      ownedTenant?.status === "active" ? ownedTenant.id : null
+
+    if (poolTenantId) {
+      await userQuotaService.reconcileOwnerPoolUsage(userId, poolTenantId)
+    } else {
+      // Authoritative current counts assigned directly (not GREATEST) so
+      // removing contacts/team members/workspaces/channels frees quota.
+      await userQuotaService.reconcileUserSelfUsage(userId)
     }
 
-    const client = await cacheConnections.useExisting()
-
-    // Authoritative current counts assigned directly (not GREATEST) so
-    // removing contacts/team members/workspaces/channels frees quota, and
-    // the four billing markers read back in one round-trip.
-    const stored = await userQuotaService.reconcileUserSelfUsage(userId)
-    const isLifetime = stored.periodEnd == null
-
-    await reconcileMac(
-      userId,
-      client,
-      stored.macUsed,
-      stored.periodStart?.toISOString() ?? "",
-      isLifetime,
-    )
-
-    await reconcileMonthlyBotMessages(
-      userId,
-      client,
-      stored.monthlyBotMessagesPeriodStart,
-      stored.periodStart,
-      isLifetime,
-    )
+    await reconcileUsageMonth(userId, poolTenantId)
 
     await userQuotaService.invalidate(userId)
   } catch (err) {
@@ -218,239 +215,133 @@ export const reconcileUser = async (userId: string): Promise<void> => {
 }
 
 /**
- * Reconcile the monthly-active-contacts counter between the live Redis hash and
- * the durable `UserQuota.macUsed` column, handling the billing-cycle reset.
- *
- * Ownership split: the private enterprise quota-worker owns the plan logic — on
- * a recurring renewal it advances `UserQuota.periodStart` and zeroes `macUsed`;
- * for a lifetime plan (`periodEnd` null) `periodStart` never advances, so MAC
- * never resets. This OSS-side helper only makes the volatile live counter follow
- * that DB authority, keyed entirely off the `periodStart` stamp:
- *   - new period (stamp differs)  → trust the DB (reset value), re-stamp;
- *   - same period                 → snapshot the live count into the DB so the
- *                                    usage display stays current and survives
- *                                    cache eviction.
- *
- * Live increments (`mac-tracking`) use a raw HINCRBY that never stamps the
- * period, so an unstamped counter is adopted into the current period rather than
- * wiped — avoiding data loss on the first sync after the field appears. The only
- * gap: a counter created AND a cycle rollover both landing inside a single sync
- * interval before any stamp exists would briefly carry over; it self-corrects at
- * the next boundary.
+ * Keeps the two monthly counters (`macUsed`, `monthlyBotMessagesUsed`) on the
+ * current usage month (see `usageMonth`), for every plan type and for reseller
+ * pools:
+ *   - never stamped          → stamp, keeping the counts;
+ *   - reset due              → restart both (`macUsed` from the ledger);
+ *   - live stamp differs     → the DB wins for both live counters;
+ *   - otherwise              → reconcile the MAC count.
  */
-const reconcileMac = async (
+const reconcileUsageMonth = async (
   userId: string,
-  client: CacheClient,
-  dbMacUsed: number,
-  dbPeriodIso: string,
-  isLifetime: boolean,
+  poolTenantId: string | null,
 ): Promise<void> => {
-  const liveKey = liveKeyFor(USER_QUOTA_LABEL, userId)
-  const [liveMacRaw, livePeriod] = await client.hmget(
-    liveKey,
-    MAC_FIELD,
-    MAC_PERIOD_FIELD,
-  )
-
-  const _rolledOver = livePeriod !== null && livePeriod !== dbPeriodIso
-
-  // The retained owner-keyed rollup is durable billing evidence. Its value may
-  // repair a lost increment, but never lowers usage in an active period.
-  if (dbPeriodIso && livePeriod === dbPeriodIso) {
-    const periodStart = isLifetime
-      ? null
-      : anchoredPeriod(new Date(), new Date(dbPeriodIso)).start
-    const ledgerMac = await workspaceMacRepository.sumForOwner({
-      ownerId: userId,
-      periodStart,
-      cumulative: isLifetime,
-    })
-    await userQuotaService.raiseLiveMac({
-      userId,
-      value: ledgerMac,
-      periodIso: dbPeriodIso,
-    })
-    await userQuotaService.raiseMacUsed({
-      userId,
-      value: ledgerMac,
-      periodStart: new Date(dbPeriodIso),
-    })
-    return
-  }
-
-  const action = resolveMacReconcileAction(
-    liveMacRaw,
-    livePeriod,
-    dbMacUsed,
-    dbPeriodIso,
-  )
-
-  if (action.setLiveMac !== null && action.stampPeriod) {
-    await client.hset(
-      liveKey,
-      MAC_FIELD,
-      String(action.setLiveMac),
-      MAC_PERIOD_FIELD,
-      dbPeriodIso,
+  // Redis first: a reset seen on the live hash is then also in the DB read.
+  const live = await userQuotaService.getLiveMacState(userId)
+  const markers = await userQuotaService.getUsageMarkers(userId)
+  if (!markers) {
+    await userQuotaService.clearLiveCounters(userId)
+    logger.info(
+      { userId },
+      "user-quota: skipped reconcile for a user that no longer exists",
     )
-  } else if (action.stampPeriod) {
-    await client.hset(liveKey, MAC_PERIOD_FIELD, dbPeriodIso)
-  }
-
-  if (action.raiseMacUsed !== null && dbPeriodIso) {
-    await userQuotaService.raiseMacUsed({
-      userId,
-      value: action.raiseMacUsed,
-      periodStart: new Date(dbPeriodIso),
-    })
-  }
-}
-
-/** Live-counter hash field holding the running monthly-bot-messages count. */
-const MONTHLY_BOT_MESSAGES_FIELD = "monthlyBotMessages"
-
-/**
- * Reconcile the monthly-bot-messages counter's billing-cycle reset. Unlike MAC
- * (which is keyed off a Redis-only stamp, safe because a durable ledger
- * backstops it), this metric has no reconcile ledger at all — losing the stamp
- * would silently mis-fire or skip a reset on a value that (once top-up credits
- * exist) also gates paid purchases. So the stamp is a real DB column,
- * `UserQuota.monthlyBotMessagesPeriodStart`, not a Redis field.
- *
- * - Lifetime plan (`periodEnd` null) → never reset; `botMessages`/credits ride
- *   the separate lifetime cap, and this metric simply isn't in play.
- * - No billing anchor (`periodStart` null) → no-op.
- * - Unstamped row (`monthlyBotMessagesPeriodStart` null; first run or a row
- *   that predates this column) → stamp to the current `periodStart`, but do
- *   NOT zero the counter — existing rows have accumulated an un-reset count
- *   since forever, and zeroing on first sight would hand every existing
- *   customer a free month. Adopt-into-current-period, mirroring the MAC
- *   unstamped-counter rule (`resolveMacReconcileAction`).
- * - Stamp older than `periodStart` → the billing cycle rolled over: zero the
- *   counter and re-stamp.
- * - Stamp equal to `periodStart` → no-op, already reconciled this period.
- */
-export interface MonthlyBotMessagesResetAction {
-  /** Zero `UserQuota.monthlyBotMessagesUsed` and the live counter field. */
-  reset: boolean
-  /** (Re)stamp `monthlyBotMessagesPeriodStart` to `periodStart`. */
-  stamp: boolean
-}
-
-const NO_OP_MONTHLY_RESET: MonthlyBotMessagesResetAction = {
-  reset: false,
-  stamp: false,
-}
-
-export function resolveMonthlyBotMessagesReset(
-  storedPeriodStamp: Date | null,
-  periodStart: Date | null,
-  isLifetime: boolean,
-): MonthlyBotMessagesResetAction {
-  if (isLifetime || periodStart === null) {
-    return NO_OP_MONTHLY_RESET
-  }
-
-  if (storedPeriodStamp === null) {
-    return { reset: false, stamp: true }
-  }
-
-  if (storedPeriodStamp.getTime() < periodStart.getTime()) {
-    return { reset: true, stamp: true }
-  }
-
-  return NO_OP_MONTHLY_RESET
-}
-
-/**
- * Apply {@link resolveMonthlyBotMessagesReset}'s decision. Ordering matters: the
- * DB counter is zeroed BEFORE the live Redis field, so a crash between the two
- * writes leaves the live count high — enforcement fails CLOSED (briefly
- * over-blocks) rather than open (under-blocks past a paid-for cap).
- */
-const reconcileMonthlyBotMessages = async (
-  userId: string,
-  client: CacheClient,
-  storedPeriodStamp: Date | null,
-  periodStart: Date | null,
-  isLifetime: boolean,
-): Promise<void> => {
-  const action = resolveMonthlyBotMessagesReset(
-    storedPeriodStamp,
-    periodStart,
-    isLifetime,
-  )
-
-  if (!action.stamp) {
     return
   }
 
-  // Ordering is load-bearing: the DB counter is zeroed BEFORE the live Redis
-  // field, so `applyMonthlyBotMessagesReset` (which writes the DB row) is
-  // awaited first, and the live `hset` for the reset branch stays here,
-  // after it — fail-closed if a crash lands between the two.
-  await userQuotaService.applyMonthlyBotMessagesReset({
+  const { usageStart, periodStart } = markers
+  const now = new Date()
+  const month = usageMonth(now, markers)
+  const sumLedger = (monthStart: Date): Promise<number> =>
+    userQuotaService.sumUsageLedger({
+      userId,
+      tenantId: poolTenantId,
+      periodStart: monthStart,
+    })
+
+  if (!usageStart) {
+    await userQuotaService.stampUsageMonth(userId, month.start)
+    await adoptLiveCounter({
+      userId,
+      liveStamp: live.stamp,
+      dbMacUsed: markers.macUsed,
+      usageStart: month.start,
+    })
+    return
+  }
+
+  const monthStart = month.start
+  if (isUsageResetDue({ now, monthStart, stamp: usageStart, periodStart })) {
+    const reset = await userQuotaService.resetUsageMonth({
+      userId,
+      previousStart: usageStart,
+      usageStart: monthStart,
+      macUsed: await sumLedger(monthStart),
+    })
+    if (reset) {
+      logger.info(
+        { userId, previousStart: usageStart, usageStart: monthStart },
+        "user-quota: monthly usage reset",
+      )
+    }
+    return
+  }
+
+  const periodIso = usageStart.toISOString()
+  if (live.stamp === null) {
+    await adoptLiveCounter({
+      userId,
+      liveStamp: live.stamp,
+      dbMacUsed: markers.macUsed,
+      usageStart,
+    })
+    return
+  }
+
+  if (live.stamp !== periodIso) {
+    logger.info(
+      { userId, liveStamp: live.stamp, usageStart },
+      "user-quota: live usage counters restored from the database",
+    )
+    await userQuotaService.replaceLiveUsage({
+      userId,
+      expectedStamp: live.stamp,
+      usageStart,
+      macUsed: markers.macUsed,
+      monthlyBotMessagesUsed: markers.monthlyBotMessagesUsed,
+    })
+    return
+  }
+
+  // The retained ledger is durable billing evidence: it may repair a lost
+  // increment, but never lowers usage.
+  const ledgerMac = await sumLedger(usageStart)
+  await userQuotaService.raiseLiveMac({
     userId,
-    periodStart,
-    reset: action.reset,
+    value: Math.max(ledgerMac, markers.macUsed),
+    periodIso,
   })
-
-  if (action.reset) {
-    await client.hset(
-      liveKeyFor(USER_QUOTA_LABEL, userId),
-      MONTHLY_BOT_MESSAGES_FIELD,
-      "0",
-    )
-  }
-}
-
-/** What `reconcileMac` should write, derived purely from the current state. */
-export interface MacReconcileAction {
-  /** Raise `UserQuota.macUsed` to this value (null = no DB write). */
-  raiseMacUsed: number | null
-  /** Overwrite the live `mac` field with this value (null = leave it). */
-  setLiveMac: number | null
-  /** (Re)stamp the live period field to the DB period. */
-  stampPeriod: boolean
-}
-
-const NO_OP: MacReconcileAction = {
-  raiseMacUsed: null,
-  setLiveMac: null,
-  stampPeriod: false,
+  await userQuotaService.raiseMacUsed({
+    userId,
+    value: ledgerMac,
+    usageStart,
+  })
 }
 
 /**
- * Pure decision for the monthly-active-contacts reconciliation. Keyed entirely
- * off the live period stamp vs. the DB `periodStart`:
- *   - nothing tracked or stored      → no-op (don't create empty fields);
- *   - stamp present and differs      → cycle rolled over: trust the DB value and
- *                                       re-stamp (lifetime never rolls, so this
- *                                       never fires for it);
- *   - no stamp (first sight) / equal  → live counter is authoritative: stamp if
- *                                       needed and snapshot it into the DB.
+ * Live increments (`mac-tracking`) use a raw HINCRBY that never stamps the
+ * month, so an unstamped counter is adopted into the current month and
+ * snapshotted into the DB rather than wiped.
  */
-export function resolveMacReconcileAction(
-  liveMacRaw: string | null,
-  livePeriod: string | null,
-  dbMacUsed: number,
-  dbPeriodIso: string,
-): MacReconcileAction {
-  if (liveMacRaw === null && dbMacUsed === 0) {
-    return NO_OP
-  }
-
-  if (livePeriod !== null && livePeriod !== dbPeriodIso) {
-    return { raiseMacUsed: null, setLiveMac: dbMacUsed, stampPeriod: true }
-  }
-
-  // Fail closed on a corrupt (non-numeric) live field: fall back to the DB value
-  // rather than coercing to NaN, which would otherwise be persisted into the
-  // integer `macUsed` column and corrupt the durable count.
-  const liveMac = parseLiveCount(liveMacRaw) ?? dbMacUsed
-  return {
-    raiseMacUsed: liveMac === dbMacUsed ? null : liveMac,
-    setLiveMac: null,
-    stampPeriod: livePeriod === null,
+const adoptLiveCounter = async (input: {
+  userId: string
+  liveStamp: string | null
+  dbMacUsed: number
+  usageStart: Date
+}): Promise<void> => {
+  const { userId, liveStamp, dbMacUsed, usageStart } = input
+  const liveMacRaw = await userQuotaService.adoptLiveUsage({
+    userId,
+    expectedStamp: liveStamp,
+    usageStart,
+  })
+  // A corrupt (non-numeric) live field is never persisted.
+  const liveMac = parseLiveCount(liveMacRaw)
+  if (liveMac !== null && liveMac !== dbMacUsed) {
+    await userQuotaService.raiseMacUsed({
+      userId,
+      value: liveMac,
+      usageStart,
+    })
   }
 }

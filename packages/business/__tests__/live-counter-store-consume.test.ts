@@ -32,7 +32,12 @@ const countDistinct = vi.fn((column: unknown) => ({ countDistinct: column }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
-    query: { userQuotaModel: { findFirst: findFirstQuota } },
+    query: {
+      userQuotaModel: { findFirst: findFirstQuota },
+      userModel: {
+        findFirst: vi.fn(async () => ({ createdAt: new Date("2025-01-01") })),
+      },
+    },
     insert,
     select,
     update,
