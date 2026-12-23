@@ -245,6 +245,27 @@ describe("create", () => {
     expect(mocks.createPlan).not.toHaveBeenCalled()
   })
 
+  test("a shop with only products and no description or posts needs a business description: plans never build on the catalog", async () => {
+    mocks.collectStudioSources.mockResolvedValue({
+      ...THIN_SOURCES,
+      products: [
+        {
+          description: null,
+          id: "p-1",
+          name: "Coffee",
+          price: null,
+          unitsSold: null,
+        },
+      ],
+    })
+    const ops = makeOps()
+
+    const result = await socialPostPlanService.create(base(ops))
+
+    expect(result).toEqual({ needsBusinessDescription: true })
+    expect(ops.suggestPlan).not.toHaveBeenCalled()
+  })
+
   test("a destination of another workspace is 404 before anything is paid for", async () => {
     mocks.findDestinations.mockResolvedValue([])
     const ops = makeOps()

@@ -61,6 +61,19 @@ beforeEach(() => {
 })
 
 describe("suggestPlan", () => {
+  test("never builds on the shop's catalog: no product is sent and a product idea is dropped", async () => {
+    answer({
+      ideas: [item(1, { productId: "p-salted", source: "product" }), item(2)],
+    })
+    answer({ ideas: [item(1)] })
+
+    const plan = await suggestPlan(props(2))
+
+    expect(promptOf(0)).not.toContain("=====BEGIN PRODUCTS=====")
+    expect(promptOf(0)).toContain("best-selling product ids: none")
+    expect(plan.every((p) => p.idea.source !== "product")).toBe(true)
+  })
+
   test("returns one idea per slot, in slot order, with distinct titles and the slot's date and time", async () => {
     answer({ ideas: [3, 1, 2, 4].map((n) => item(n)) })
 

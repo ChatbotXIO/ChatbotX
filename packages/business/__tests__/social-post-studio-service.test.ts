@@ -216,6 +216,33 @@ describe("runGuardedAiCall", () => {
 })
 
 describe("socialPostStudioService.suggestIdeas", () => {
+  test("a shop with only products and no description or posts needs a business description: ideas never come from the catalog", async () => {
+    mocks.collectStudioSources.mockResolvedValue({
+      comments: [],
+      products: [
+        {
+          description: null,
+          id: "p-1",
+          name: "Coffee",
+          price: null,
+          unitsSold: null,
+        },
+      ],
+      recentPosts: [],
+    })
+    const ops = makeOps()
+
+    const result = await socialPostStudioService.suggestIdeas({
+      ...SCOPE,
+      country: "VN",
+      timezone: "UTC",
+      run: runOf(ops),
+    })
+
+    expect(result).toEqual({ needsBusinessDescription: true })
+    expect(ops.suggestIdeas).not.toHaveBeenCalled()
+  })
+
   test("a page with no description, posts or products needs a business description and never calls the model", async () => {
     mocks.collectStudioSources.mockResolvedValue({
       comments: [],

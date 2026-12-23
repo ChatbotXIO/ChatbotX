@@ -19,6 +19,7 @@ import { AiSuggestionCard } from "./ai-suggestion-card"
  */
 export const IdeaCards = ({
   count,
+  destinationId,
   disabled = false,
   from,
   language,
@@ -30,6 +31,8 @@ export const IdeaCards = ({
 }: {
   /** How many ideas to show: the screen decides what fits. */
   count: number
+  /** The page the post is for; omitted: the server picks one. */
+  destinationId?: string
   disabled?: boolean
   /** What the seller sells, answered after the server asked for it. */
   from?: string
@@ -51,12 +54,18 @@ export const IdeaCards = ({
   )
   // The key belongs to one request: "More ideas" or a new answer to the sell
   // question is a different request and must not replay it (server 422).
-  const request = JSON.stringify([excluded, from ?? null, language ?? null])
+  const request = JSON.stringify([
+    excluded,
+    from ?? null,
+    language ?? null,
+    destinationId ?? null,
+  ])
   const retryKey = retry?.request === request ? retry.key : undefined
   const ideas = useQuery(
     ideasQueryOptions({
       enabled: asked,
       input: {
+        destination: destinationId,
         excludeTitles: excluded.length > 0 ? excluded : undefined,
         from: from ? { text: from } : undefined,
         idempotencyKey: retryKey,

@@ -60,7 +60,7 @@ import {
   claimFactsOf,
   deadlineFor,
   guardOf,
-  needsBusinessDescription,
+  needsIdeaDescription,
   type Scope,
   type StudioRun,
   studioProfileOf,
@@ -150,7 +150,7 @@ class SocialPostPlanService {
               ),
               workspaceOccasionService.list(props.workspaceId),
             ])
-          if (needsBusinessDescription(profile, sources)) {
+          if (needsIdeaDescription(profile, sources)) {
             throw new NeedsBusinessDescription()
           }
           const start = planStart({

@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Ingin memposting tentang apa?",
-        "description": "Pilih satu ide. AI menyarankan dari halaman, postingan lama, produk, dan pertanyaan pelanggan.",
+        "description": "Pilih satu ide. AI menyarankan dari halaman, postingan lama, dan pertanyaan pelanggan.",
         "more": "Lihat ide lain",
         "haveOwn": "Sudah punya sesuatu?",
         "ownIdea": "Ide saya",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Menulis tentang apa",
       "topicPlaceholder": "Contoh: tips menyeduh kopi di rumah",
       "topicIdeas": {
-        "product": "Perkenalkan satu produk",
         "questions": "Jawab pertanyaan yang sering diajukan pelanggan",
         "behindScenes": "Di balik layar"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} dari {max} tanggal dipilih",
       "datesRemove": "Hapus {date}",
       "imageTitle": "Gambar untuk setiap postingan",
-      "imageNote": "Foto produk jika ada, jika tidak AI menggambarnya.",
+      "imageNote": "AI menggambar gambar untuk setiap postingan.",
       "leadNote": "AI selesai menulis 1 hari sebelum waktu terbit dan memberi tahu Anda. Jika belum Anda setujui saat itu, postingan tidak diterbitkan.",
       "cost": "Sekitar {count} panggilan penulisan AI dan hingga {count} gambar buatan AI per bulan, ditagihkan ke akun AI Anda.",
       "costTotal": "Sekitar {count} panggilan penulisan AI dan hingga {count} gambar buatan AI secara total, ditagihkan ke akun AI Anda.",

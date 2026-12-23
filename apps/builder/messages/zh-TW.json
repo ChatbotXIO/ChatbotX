@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "想發佈什麼內容？",
-        "description": "選擇一個想法。AI 會根據你的專頁、過往貼文、商品和顧客問題提供建議。",
+        "description": "選擇一個想法。AI 會根據你的專頁、過往貼文和顧客問題提供建議。",
         "more": "查看其他想法",
         "haveOwn": "已經有想法了嗎？",
         "ownIdea": "我的想法",
@@ -17844,7 +17844,6 @@
       "topicLabel": "要寫什麼",
       "topicPlaceholder": "例如：在家沖泡咖啡的小技巧",
       "topicIdeas": {
-        "product": "介紹一項產品",
         "questions": "回答顧客常問的問題",
         "behindScenes": "幕後花絮"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "已選 {count}/{max} 個日期",
       "datesRemove": "移除 {date}",
       "imageTitle": "每篇貼文的圖片",
-      "imageNote": "有產品照片就用照片，沒有則由 AI 繪製。",
+      "imageNote": "AI 為每篇貼文繪製配圖。",
       "leadNote": "AI 會在發佈時間前 1 天寫好並通知你。若到時你還沒核准，這篇貼文就不會發佈。",
       "cost": "每月約 {count} 次 AI 寫作呼叫，最多 {count} 張 AI 繪製圖片，費用計入你的 AI 帳戶。",
       "costTotal": "總計約 {count} 次 AI 寫作呼叫，最多 {count} 張 AI 繪製圖片，費用計入你的 AI 帳戶。",

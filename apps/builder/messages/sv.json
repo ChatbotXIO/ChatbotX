@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Vad vill du lägga upp om?",
-        "description": "Välj en idé. AI:n föreslår utifrån din sida, tidigare inlägg, produkter och kundfrågor.",
+        "description": "Välj en idé. AI:n föreslår utifrån din sida, tidigare inlägg och kundfrågor.",
         "more": "Se andra idéer",
         "haveOwn": "Har du redan något?",
         "ownIdea": "Min idé",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Vad ska det handla om",
       "topicPlaceholder": "Till exempel: tips för att brygga kaffe hemma",
       "topicIdeas": {
-        "product": "Presentera en produkt",
         "questions": "Svara på en vanlig kundfråga",
         "behindScenes": "Bakom kulisserna"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} av {max} datum valda",
       "datesRemove": "Ta bort {date}",
       "imageTitle": "Bild till varje inlägg",
-      "imageNote": "Ett produktfoto om det finns, annars ritar AI en.",
+      "imageNote": "AI ritar en bild till varje inlägg.",
       "leadNote": "AI skriver klart 1 dag före publiceringstiden och meddelar dig. Har du inte godkänt det till dess publiceras inte inlägget.",
       "cost": "Ungefär {count} AI-skrivanrop och upp till {count} AI-ritade bilder per månad, debiteras ditt AI-konto.",
       "costTotal": "Ungefär {count} AI-skrivanrop och upp till {count} AI-ritade bilder totalt, debiteras ditt AI-konto.",

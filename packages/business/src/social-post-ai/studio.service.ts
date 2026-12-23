@@ -46,7 +46,7 @@ import {
   IDEA_CALLS,
   IDEA_CHAIN_CALLS,
   type IdeaSeed,
-  needsBusinessDescription,
+  needsIdeaDescription,
   OCCASION_WINDOW_DAYS,
   OPENING_CALLS,
   type OpeningsSubject,
@@ -122,7 +122,7 @@ class SocialPostStudioService {
       studioProfileOf(props),
       collectStudioSources(props),
     ])
-    if (!props.from && needsBusinessDescription(profile, sources)) {
+    if (!props.from && needsIdeaDescription(profile, sources)) {
       return { needsBusinessDescription: true }
     }
     const excludeTitles = props.excludeTitles ?? []

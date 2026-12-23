@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Despre ce vrei să postezi?",
-        "description": "Alege o idee. AI sugerează pe baza paginii, a postărilor anterioare, a produselor și a întrebărilor clienților.",
+        "description": "Alege o idee. AI sugerează pe baza paginii, a postărilor anterioare și a întrebărilor clienților.",
         "more": "Vezi alte idei",
         "haveOwn": "Ai deja ceva?",
         "ownIdea": "Ideea mea",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Despre ce să scrie",
       "topicPlaceholder": "De exemplu: sfaturi pentru prepararea cafelei acasă",
       "topicIdeas": {
-        "product": "Prezintă un produs",
         "questions": "Răspunde la o întrebare frecventă a clienților",
         "behindScenes": "Din culise"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} din {max} date alese",
       "datesRemove": "Elimină {date}",
       "imageTitle": "Imagine pentru fiecare postare",
-      "imageNote": "O fotografie a produsului, dacă există, altfel AI-ul desenează una.",
+      "imageNote": "AI desenează o imagine pentru fiecare postare.",
       "leadNote": "AI-ul termină de scris cu 1 zi înainte de ora publicării și te anunță. Dacă nu ai aprobat până atunci, postarea nu se publică.",
       "cost": "Aproximativ {count} apeluri de scriere AI și până la {count} imagini desenate de AI pe lună, taxate în contul tău AI.",
       "costTotal": "Aproximativ {count} apeluri de scriere AI și până la {count} imagini desenate de AI în total, taxate în contul tău AI.",

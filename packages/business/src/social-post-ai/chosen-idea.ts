@@ -12,7 +12,7 @@ import { PostAiProviderFailure } from "./service"
 import { findStudioProduct } from "./studio-product"
 import {
   claimFactsOf,
-  needsBusinessDescription,
+  needsIdeaDescription,
   OCCASION_WINDOW_DAYS,
   type Scope,
   type StudioDraft,
@@ -42,7 +42,7 @@ export async function loadIdeaChainInputs(
     collectStudioSources(props),
     workspaceOccasionService.list(props.workspaceId),
   ])
-  if (needsBusinessDescription(profile, sources)) {
+  if (needsIdeaDescription(profile, sources)) {
     return null
   }
   return {

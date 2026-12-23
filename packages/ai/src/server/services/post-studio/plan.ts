@@ -23,6 +23,7 @@ import {
   ideaWireFields,
   toIdea,
   verifiedLines,
+  withChosenProductOnly,
 } from "./ideas"
 import {
   askForJson,
@@ -67,7 +68,6 @@ type Slot = PlanSlot & {
 }
 
 const buildPrompt = (
-  props: PlanProps,
   slots: readonly Slot[],
   ideasProps: IdeasProps,
   exclude: readonly string[],
@@ -75,7 +75,7 @@ const buildPrompt = (
   [
     `Task: Write one post idea for each of the ${slots.length} SLOTS below, for the next posts of this page.`,
     languageLine(ideasProps.language),
-    `Each idea is {"slot":<the slot number>,"title":"<short title>","source":"<one of: ${allowedIdeaSources(props.sources, ideasProps.claimFacts, []).join(", ")}, or occasion for an OCCASION slot>","brief":"<one or two sentences: what the post is about>","needsInput":<null, or one short question when a fact such as a price or date is missing>,"productId":<id from PRODUCTS or null>,"channelPostId":<id from PAST_POSTS or null>,"commentIndexes":[<numbers from COMMENTS the idea is built on, or empty>],"claimsUsed":[<claims the idea makes, or empty>]}.`,
+    `Each idea is {"slot":<the slot number>,"title":"<short title>","source":"<one of: ${allowedIdeaSources(ideasProps.sources, ideasProps.claimFacts, []).join(", ")}, or occasion for an OCCASION slot>","brief":"<one or two sentences: what the post is about>","needsInput":<null, or one short question when a fact such as a price or date is missing>,"productId":<id from PRODUCTS or null>,"channelPostId":<id from PAST_POSTS or null>,"commentIndexes":[<numbers from COMMENTS the idea is built on, or empty>],"claimsUsed":[<claims the idea makes, or empty>]}.`,
     CLAIMS_USED_RULE,
     'Use a source only when its block exists; fill what the sources cannot cover with "pageFit" ideas that fit what the page is about. Do not invent products, prices, dates or customer quotes.',
     "A slot marked OCCASION is on that day: its idea has source occasion and a needsInput question asking the seller how the page wants to mark that day (a message, a wish, an offer if it has one): never assume the page sells anything or that the day is a sales day. No other slot has source occasion.",
@@ -125,7 +125,8 @@ export async function suggestPlan(
   const slotOccasions = slots.flatMap((slot) =>
     slot.occasion ? [slot.occasion] : [],
   )
-  const ideasProps: IdeasProps = {
+  // A plan has no product the seller chose: the catalog is never a source.
+  const ideasProps = withChosenProductOnly({
     claimFacts: props.claimFacts,
     excludeTitles: props.excludeTitles,
     language: props.language,
@@ -134,7 +135,7 @@ export async function suggestPlan(
     profile: props.profile,
     signal: props.signal,
     sources: props.sources,
-  }
+  })
   const taken = new Set(
     props.excludeTitles.map((title) => normalizeForMatch(title).trim()),
   )
@@ -148,7 +149,7 @@ export async function suggestPlan(
           MAX_OUTPUT_TOKENS,
         ),
         model: props.model,
-        prompt: buildPrompt(props, open, ideasProps, [
+        prompt: buildPrompt(open, ideasProps, [
           ...props.excludeTitles,
           ...[...found.values()].map((idea) => idea.title),
         ]),
@@ -168,7 +169,7 @@ export async function suggestPlan(
         continue
       }
       const allowed: PostIdeaSource[] = [
-        ...allowedIdeaSources(props.sources, ideasProps.claimFacts, []),
+        ...allowedIdeaSources(ideasProps.sources, ideasProps.claimFacts, []),
         ...(slot.occasion ? (["occasion"] as const) : []),
       ]
       const idea = toIdea(raw, ideasProps, allowed)

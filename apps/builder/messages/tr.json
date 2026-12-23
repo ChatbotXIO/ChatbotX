@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Ne hakkında paylaşmak istiyorsun?",
-        "description": "Bir fikir seç. Yapay zekâ sayfandan, önceki gönderilerden, ürünlerden ve müşteri sorularından öneri üretir.",
+        "description": "Bir fikir seç. Yapay zekâ sayfandan, önceki gönderilerden ve müşteri sorularından öneri üretir.",
         "more": "Başka fikirler gör",
         "haveOwn": "Zaten bir şeyin var mı?",
         "ownIdea": "Benim fikrim",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Ne hakkında yazılsın",
       "topicPlaceholder": "Örneğin: evde kahve demleme ipuçları",
       "topicIdeas": {
-        "product": "Bir ürünü tanıt",
         "questions": "Müşterilerin sık sorduğu bir soruyu yanıtla",
         "behindScenes": "Perde arkası"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{max} tarihten {count} tanesi seçildi",
       "datesRemove": "{date} tarihini kaldır",
       "imageTitle": "Her gönderi için görsel",
-      "imageNote": "Varsa ürün fotoğrafı, yoksa yapay zekâ bir görsel çizer.",
+      "imageNote": "Yapay zeka her gönderi için bir görsel çizer.",
       "leadNote": "Yapay zekâ yazmayı yayın saatinden 1 gün önce bitirir ve sana haber verir. O zamana kadar onaylamazsan gönderi yayınlanmaz.",
       "cost": "Ayda yaklaşık {count} yapay zekâ yazma çağrısı ve en fazla {count} yapay zekâ çizimi resim; AI hesabınızdan ücretlendirilir.",
       "costTotal": "Toplamda yaklaşık {count} yapay zekâ yazma çağrısı ve en fazla {count} yapay zekâ çizimi resim; AI hesabınızdan ücretlendirilir.",

@@ -29,7 +29,6 @@ import { socialPostScheduleService } from "../social-post/schedule.service"
 import { socialPostService } from "../social-post/service"
 import { resolvePostAiImageModel } from "./ai-choice.service"
 import { defaultSigner } from "./default-signer"
-import { readProductFacts } from "./page-sources"
 import { importProductImage } from "./product-image"
 import {
   AI_DAILY_LIMIT_CODE,
@@ -157,7 +156,7 @@ class SocialPostAiSeriesRunService {
       return false
     }
     const destinationIds = [...new Set(series.destinationIds)].sort()
-    const [destinations, profile, products, targets] = await Promise.all([
+    const [destinations, profile, targets] = await Promise.all([
       socialPostRepository.findDestinations({
         ids: destinationIds,
         workspaceId,
@@ -166,7 +165,6 @@ class SocialPostAiSeriesRunService {
         publishDestinationId: destinationIds[0],
         workspaceId,
       }),
-      readProductFacts(workspaceId),
       socialPostAiService.textTargetsForDestinations({
         destinationIds,
         workspaceId,
@@ -192,7 +190,8 @@ class SocialPostAiSeriesRunService {
         await ops.writeSeriesRun({
           language,
           memory: series.memory,
-          products,
+          // The catalog is never a source: a series has no product the seller chose.
+          products: [],
           profile,
           providerLimits: targets.limits,
           providers: targets.providers,

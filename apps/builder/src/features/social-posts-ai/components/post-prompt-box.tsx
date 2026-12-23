@@ -311,13 +311,24 @@ export const PostPromptBox = ({
         {canSuggest ? (
           // Help with the words: side by side, each opening its answer below.
           <div className="flex flex-wrap items-start gap-2">
-            <IdeaCards
-              count={MAX_SUGGESTIONS}
-              disabled={create.isPending}
-              language={language}
-              onPick={(idea) => edit(idea.title)}
-              workspaceId={workspaceId}
-            />
+            {/* Ideas build on the sentence: none for an empty box. A new
+                sentence, page or language needs a new press (a paid call). */}
+            {prompt.trim() ? (
+              <IdeaCards
+                count={MAX_SUGGESTIONS}
+                destinationId={[...selected][0]}
+                disabled={create.isPending}
+                from={prompt.trim()}
+                key={JSON.stringify([
+                  prompt.trim(),
+                  [...selected][0] ?? null,
+                  language ?? null,
+                ])}
+                language={language}
+                onPick={(idea) => edit(idea.title)}
+                workspaceId={workspaceId}
+              />
+            ) : null}
             <PromptOpeningPicker
               destinationId={[...selected][0]}
               disabled={create.isPending}

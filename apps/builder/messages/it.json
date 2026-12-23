@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Di cosa vuoi parlare?",
-        "description": "Scegli un’idea. L’IA propone in base alla tua pagina, ai post precedenti, ai prodotti e alle domande dei clienti.",
+        "description": "Scegli un’idea. L’IA propone in base alla tua pagina, ai post precedenti e alle domande dei clienti.",
         "more": "Vedi altre idee",
         "haveOwn": "Hai già qualcosa?",
         "ownIdea": "La mia idea",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Di cosa scrivere",
       "topicPlaceholder": "Ad esempio: consigli per preparare il caffè a casa",
       "topicIdeas": {
-        "product": "Presentare un prodotto",
         "questions": "Rispondere a una domanda frequente dei clienti",
         "behindScenes": "Dietro le quinte"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} di {max} date scelte",
       "datesRemove": "Rimuovi {date}",
       "imageTitle": "Immagine per ogni post",
-      "imageNote": "Una foto del prodotto se c'è, altrimenti l'IA ne disegna una.",
+      "imageNote": "L’IA disegna un’immagine per ogni post.",
       "leadNote": "L'IA finisce di scrivere 1 giorno prima dell'ora di pubblicazione e ti avvisa. Se entro allora non l'hai approvato, il post non viene pubblicato.",
       "cost": "Circa {count} chiamate di scrittura IA e fino a {count} immagini disegnate dall'IA al mese, addebitate sul tuo account IA.",
       "costTotal": "Circa {count} chiamate di scrittura IA e fino a {count} immagini disegnate dall'IA in totale, addebitate sul tuo account IA.",

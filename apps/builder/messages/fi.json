@@ -17381,7 +17381,7 @@
       },
       "step1": {
         "title": "Mistä haluat julkaista?",
-        "description": "Valitse idea. Tekoäly ehdottaa sivusi, aiempien julkaisujen, tuotteiden ja asiakaskysymysten pohjalta.",
+        "description": "Valitse idea. Tekoäly ehdottaa sivusi, aiempien julkaisujen ja asiakaskysymysten pohjalta.",
         "more": "Näytä muita ideoita",
         "haveOwn": "Onko sinulla jo jotain?",
         "ownIdea": "Oma ideani",
@@ -17844,7 +17844,6 @@
       "topicLabel": "Mistä kirjoitetaan",
       "topicPlaceholder": "Esimerkiksi: vinkkejä kahvin valmistukseen kotona",
       "topicIdeas": {
-        "product": "Esittele yksi tuote",
         "questions": "Vastaa asiakkaiden usein kysymään kysymykseen",
         "behindScenes": "Kulissien takaa"
       },
@@ -17861,7 +17860,7 @@
       "datesCount": "{count} / {max} päivämäärää valittu",
       "datesRemove": "Poista {date}",
       "imageTitle": "Kuva jokaiseen julkaisuun",
-      "imageNote": "Tuotekuva, jos sellainen on, muuten tekoäly piirtää kuvan.",
+      "imageNote": "Tekoäly piirtää kuvan jokaiseen julkaisuun.",
       "leadNote": "Tekoäly saa kirjoituksen valmiiksi 1 päivää ennen julkaisuaikaa ja ilmoittaa sinulle. Jos et ole hyväksynyt sitä siihen mennessä, julkaisua ei julkaista.",
       "cost": "Noin {count} tekoälyn kirjoituskutsua ja enintään {count} tekoälyn piirtämää kuvaa kuukaudessa, veloitetaan tekoälytililtäsi.",
       "costTotal": "Noin {count} tekoälyn kirjoituskutsua ja enintään {count} tekoälyn piirtämää kuvaa yhteensä, veloitetaan tekoälytililtäsi.",

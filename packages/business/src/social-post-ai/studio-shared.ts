@@ -151,14 +151,13 @@ export type StudioRun<Ops = StudioModelOps> = Pick<
 
 export type Scope = { publishDestinationId: string; workspaceId: string }
 
-/** What the page's data says: the seller's own words about what they sell, posts, products. */
-export const needsBusinessDescription = (
+/** Too little for ideas and plans, which never come from the catalog: no words about what the page sells and too few posts. */
+export const needsIdeaDescription = (
   profile: StudioProfile,
   sources: StudioSources,
 ): boolean =>
   !profile.sells.value.trim() &&
-  sources.recentPosts.length < PAGE_PROFILE_MIN_POSTS &&
-  sources.products.length === 0
+  sources.recentPosts.length < PAGE_PROFILE_MIN_POSTS
 
 /** What the page's data supports an idea to claim ("best seller", "customers often ask"). */
 export const claimFactsOf = (sources: StudioSources): IdeaClaimFacts =>
