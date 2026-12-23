@@ -6400,7 +6400,12 @@
     "errorDuplicated": "חשבון זה כבר מחובר לסביבת העבודה.",
     "errorUnavailable": "לא ניתן עוד להשתמש בקישור זה. בקשו מהשולח קישור חדש.",
     "errorProviderRejected": "הספק לא קיבל חשבון זה. נסו חשבון אחר או בקשו קישור חדש.",
-    "errorInternal": "משהו השתבש בצד שלנו. נסו שוב בעוד רגע."
+    "errorInternal": "משהו השתבש בצד שלנו. נסו שוב בעוד רגע.",
+    "autoConnectDescription": "מחברים את החשבון שלך. הדף יתעדכן אוטומטית.",
+    "noSelectableTarget": "לא ניתן לחבר אף אחד מהחשבונות האלה עם הקישור הזה.",
+    "targetConnectedHere": "כבר מחובר לסביבת העבודה הזו",
+    "targetConnectedElsewhere": "כבר מקושר לסביבת עבודה אחרת",
+    "targetUnavailable": "לא ניתן לחבר את החשבון הזה"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

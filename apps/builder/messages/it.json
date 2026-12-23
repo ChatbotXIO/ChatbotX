@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Questo account è già collegato allo spazio di lavoro.",
     "errorUnavailable": "Questo link non può più essere usato. Chiedi a chi te l'ha inviato un nuovo link.",
     "errorProviderRejected": "Il provider non ha accettato questo account. Prova con un altro account o chiedi un nuovo link.",
-    "errorInternal": "Si è verificato un problema da parte nostra. Riprova tra un momento."
+    "errorInternal": "Si è verificato un problema da parte nostra. Riprova tra un momento.",
+    "autoConnectDescription": "Collegamento del tuo account in corso. La pagina si aggiornerà automaticamente.",
+    "noSelectableTarget": "Nessuno di questi account può essere collegato con questo link.",
+    "targetConnectedHere": "Già collegato a questo workspace",
+    "targetConnectedElsewhere": "Già collegato a un altro workspace",
+    "targetUnavailable": "Questo account non può essere collegato"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

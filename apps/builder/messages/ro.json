@@ -10529,7 +10529,12 @@
     "errorDuplicated": "Acest cont este deja conectat la spațiul de lucru.",
     "errorUnavailable": "Acest link nu mai poate fi folosit. Cereți persoanei care vi l-a trimis unul nou.",
     "errorProviderRejected": "Furnizorul nu a acceptat acest cont. Încercați alt cont sau cereți un link nou.",
-    "errorInternal": "Ceva nu a funcționat de partea noastră. Încercați din nou într-un moment."
+    "errorInternal": "Ceva nu a funcționat de partea noastră. Încercați din nou într-un moment.",
+    "autoConnectDescription": "Se conectează contul tău. Pagina se va actualiza automat.",
+    "noSelectableTarget": "Niciunul dintre aceste conturi nu poate fi conectat cu acest link.",
+    "targetConnectedHere": "Deja conectat la acest spațiu de lucru",
+    "targetConnectedElsewhere": "Deja asociat cu alt spațiu de lucru",
+    "targetUnavailable": "Acest cont nu poate fi conectat"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

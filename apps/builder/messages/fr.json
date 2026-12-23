@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Ce compte est déjà connecté à l'espace de travail.",
     "errorUnavailable": "Ce lien ne peut plus être utilisé. Demandez-en un nouveau à la personne qui vous l'a envoyé.",
     "errorProviderRejected": "Le fournisseur n'a pas accepté ce compte. Essayez un autre compte ou demandez un nouveau lien.",
-    "errorInternal": "Un problème est survenu de notre côté. Réessayez dans un instant."
+    "errorInternal": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+    "autoConnectDescription": "Connexion de votre compte. Cette page se mettra à jour automatiquement.",
+    "noSelectableTarget": "Aucun de ces comptes ne peut être connecté avec ce lien.",
+    "targetConnectedHere": "Déjà connecté à cet espace de travail",
+    "targetConnectedElsewhere": "Déjà lié à un autre espace de travail",
+    "targetUnavailable": "Ce compte ne peut pas être connecté"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

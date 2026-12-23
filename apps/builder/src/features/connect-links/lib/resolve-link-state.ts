@@ -55,12 +55,15 @@ const stateForLink = async (
     return { kind: "failed", link, session }
   }
   // Account names are shown only to the browser that started the session.
+  // Every target is returned, blocked ones included, so the picker can show
+  // why an account cannot be connected instead of an empty list. The commit
+  // path (`connectTargets`) still refuses a target that is not selectable.
   if (session.status === "awaiting_selection" && options.revealTargets) {
     return {
       kind: "selecting",
       link,
       session,
-      targets: session.targets.filter((target) => target.selectable),
+      targets: session.targets,
     }
   }
   return { kind: "processing", link }

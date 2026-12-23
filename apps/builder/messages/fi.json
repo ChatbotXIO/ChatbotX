@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Tämä tili on jo yhdistetty työtilaan.",
     "errorUnavailable": "Tätä linkkiä ei voi enää käyttää. Pyydä sen lähettäjältä uusi linkki.",
     "errorProviderRejected": "Palveluntarjoaja ei hyväksynyt tätä tiliä. Kokeile toista tiliä tai pyydä uusi linkki.",
-    "errorInternal": "Meidän päässämme tapahtui virhe. Yritä hetken kuluttua uudelleen."
+    "errorInternal": "Meidän päässämme tapahtui virhe. Yritä hetken kuluttua uudelleen.",
+    "autoConnectDescription": "Tiliäsi yhdistetään. Sivu päivittyy automaattisesti.",
+    "noSelectableTarget": "Mitään näistä tileistä ei voi yhdistää tällä linkillä.",
+    "targetConnectedHere": "Jo yhdistetty tähän työtilaan",
+    "targetConnectedElsewhere": "Jo liitetty toiseen työtilaan",
+    "targetUnavailable": "Tätä tiliä ei voi yhdistää"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

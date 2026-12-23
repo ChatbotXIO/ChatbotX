@@ -8609,7 +8609,12 @@
     "errorDuplicated": "هذا الحساب متصل بالفعل بمساحة العمل.",
     "errorUnavailable": "لم يعد بالإمكان استخدام هذا الرابط. يرجى طلب رابط جديد من الشخص الذي أرسله.",
     "errorProviderRejected": "لم يقبل المزوّد هذا الحساب. يرجى تجربة حساب آخر أو طلب رابط جديد.",
-    "errorInternal": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل."
+    "errorInternal": "حدث خطأ من جانبنا. يرجى المحاولة مرة أخرى بعد قليل.",
+    "autoConnectDescription": "جارٍ ربط حسابك. ستتحدث هذه الصفحة تلقائيًا.",
+    "noSelectableTarget": "لا يمكن ربط أي من هذه الحسابات بهذا الرابط.",
+    "targetConnectedHere": "مرتبط بالفعل بمساحة العمل هذه",
+    "targetConnectedElsewhere": "مرتبط بالفعل بمساحة عمل أخرى",
+    "targetUnavailable": "لا يمكن ربط هذا الحساب"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

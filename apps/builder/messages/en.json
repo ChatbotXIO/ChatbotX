@@ -9955,7 +9955,12 @@
     "errorDuplicated": "This account is already connected to the workspace.",
     "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
     "errorProviderRejected": "The provider did not accept this account. Please try another account or ask for a new link.",
-    "errorInternal": "Something went wrong on our side. Please try again in a moment."
+    "errorInternal": "Something went wrong on our side. Please try again in a moment.",
+    "autoConnectDescription": "Connecting your account. This page will update automatically.",
+    "noSelectableTarget": "None of these accounts can be connected with this link.",
+    "targetConnectedHere": "Already connected to this workspace",
+    "targetConnectedElsewhere": "Already linked to another workspace",
+    "targetUnavailable": "This account cannot be connected"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

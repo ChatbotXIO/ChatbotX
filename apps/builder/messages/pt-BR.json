@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Esta conta já está conectada ao espaço de trabalho.",
     "errorUnavailable": "Este link não pode mais ser usado. Peça um novo a quem o enviou.",
     "errorProviderRejected": "O provedor não aceitou esta conta. Tente outra conta ou peça um novo link.",
-    "errorInternal": "Algo deu errado do nosso lado. Tente novamente em instantes."
+    "errorInternal": "Algo deu errado do nosso lado. Tente novamente em instantes.",
+    "autoConnectDescription": "Conectando sua conta. Esta página será atualizada automaticamente.",
+    "noSelectableTarget": "Nenhuma destas contas pode ser conectada com este link.",
+    "targetConnectedHere": "Já conectada a este espaço de trabalho",
+    "targetConnectedElsewhere": "Já vinculada a outro espaço de trabalho",
+    "targetUnavailable": "Esta conta não pode ser conectada"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",

@@ -9005,7 +9005,12 @@
     "errorDuplicated": "Denne konto er allerede forbundet til workspacet.",
     "errorUnavailable": "Dette link kan ikke længere bruges. Bed den person, der sendte det, om et nyt.",
     "errorProviderRejected": "Udbyderen accepterede ikke denne konto. Prøv en anden konto, eller bed om et nyt link.",
-    "errorInternal": "Noget gik galt hos os. Prøv igen om lidt."
+    "errorInternal": "Noget gik galt hos os. Prøv igen om lidt.",
+    "autoConnectDescription": "Din konto forbindes. Siden opdateres automatisk.",
+    "noSelectableTarget": "Ingen af disse konti kan forbindes med dette link.",
+    "targetConnectedHere": "Allerede forbundet til dette arbejdsområde",
+    "targetConnectedElsewhere": "Allerede knyttet til et andet arbejdsområde",
+    "targetUnavailable": "Denne konto kan ikke forbindes"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
