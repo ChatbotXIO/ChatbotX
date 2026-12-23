@@ -21,7 +21,8 @@ import type {
   AdsAttributionRecountCursor,
   AdsAttributionRecountJobData,
 } from "@chatbotx.io/worker-config"
-import { CONVERSATION_QUIET_MS } from "./constants"
+import { CONVERSATION_QUIET_MS, factRetentionCutoff } from "./constants"
+import { recordCountedSince } from "./counted-since"
 import { buildFactPayload, retractedPayload } from "./fact-payload"
 import { isAdsAttributionEnabled } from "./keys"
 
@@ -139,6 +140,11 @@ const writeFact = async (
   outcomeKey: string,
   stored: AdvertisingAttributionFactModel | undefined,
 ): Promise<void> => {
+  // An outcome past retention is never recorded, so a recount cannot bring back
+  // a fact the daily cleanup deleted.
+  if (message.createdAt < factRetentionCutoff()) {
+    return
+  }
   const touch = await contactReferralEventRepository.findWinningAdTouch(
     {
       workspaceId: scope.workspaceId,
@@ -167,7 +173,8 @@ const retractFact = async (
   scope: Scope,
   stored: AdvertisingAttributionFactModel | undefined,
 ): Promise<void> => {
-  if (stored) {
+  // Past retention the fact is deleted by the cleanup; a recount must not bring it back.
+  if (stored && stored.outcomeOccurredAt >= factRetentionCutoff()) {
     await advertisingAttributionFactRepository.upsert(
       retractedPayload(stored),
       stored,
@@ -341,6 +348,7 @@ class AdsAttributionService {
     if (!isAdsAttributionEnabled()) {
       return
     }
+    await recordCountedSince()
     await withContactInboxLock(job, async (scope) => {
       const message = await locateMessage(
         scope,
@@ -387,6 +395,7 @@ class AdsAttributionService {
     if (!isAdsAttributionEnabled()) {
       return null
     }
+    await recordCountedSince()
     let next: AdsAttributionRecountCursor | null = null
     await withContactInboxLock(job, async (scope) => {
       const page = await listMessages(scope, {

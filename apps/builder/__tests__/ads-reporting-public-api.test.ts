@@ -21,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   revokeAndDisconnectWorkspace: vi.fn(),
   revokeAndDisconnectChannel: vi.fn(),
   disconnectTiktokAds: vi.fn(),
+  getAdsTimeReport: vi.fn(),
+  getAdsSettings: vi.fn(),
+  updateAdsSettings: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
@@ -43,6 +46,11 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
     revokeAndDisconnect: mocks.revokeAndDisconnectWorkspace,
   },
   integrationTiktokAdsService: { disconnect: mocks.disconnectTiktokAds },
+  getAdsTimeReport: mocks.getAdsTimeReport,
+  adsSettingsService: {
+    get: mocks.getAdsSettings,
+    update: mocks.updateAdsSettings,
+  },
   messagingAdsConnectionService: {
     revokeAndDisconnect: mocks.revokeAndDisconnectChannel,
   },
@@ -105,6 +113,28 @@ const CAMPAIGN_INPUT = {
   to: "2026-12-07",
 }
 
+const NOT_COUNTED = {
+  conversationsFromAds: null,
+  organicConversations: null,
+  allConversations: null,
+  phonesFromAds: null,
+  coverage: { countedSince: null, complete: false },
+}
+const TIME_REPORT = {
+  timezone: "UTC",
+  phoneCountMode: "perAdClick",
+  countedSince: null,
+  provisionalSince: "2026-12-05T10:00:00.000Z",
+  buckets: [
+    {
+      start: "2026-12-01T00:00:00.000Z",
+      end: "2026-12-02T00:00:00.000Z",
+      ...NOT_COUNTED,
+    },
+  ],
+  totals: NOT_COUNTED,
+}
+
 const NOT_CONNECTED = { state: "notConnected" }
 const NO_ACCOUNTS = { data: [], complete: true, sources: [] }
 const NO_CONNECTIONS = { items: [] }
@@ -142,6 +172,17 @@ const reads = [
       ads: [],
       points: [],
     },
+  ],
+  [
+    "getTimeReport",
+    adsReportingPublicRouter.getTimeReport,
+    mocks.getAdsTimeReport,
+    {
+      from: "2026-12-01T00:00:00+07:00",
+      to: "2026-12-08T00:00:00+07:00",
+      bucket: "day",
+    },
+    TIME_REPORT,
   ],
   [
     "listReportingAdAccounts",
@@ -320,6 +361,121 @@ describe("ads reporting-connection disconnect", () => {
   })
 })
 
+describe("ads settings read", () => {
+  const read = adsReportingPublicRouter.getSettings
+
+  test("an ads-scoped read-only token reads its workspace's mode", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(
+      authResult(["ads"], "read_only"),
+    )
+    mocks.getAdsSettings.mockResolvedValue({ phoneCountMode: "perAdClick" })
+
+    await expect(invoke(read)).resolves.toEqual({
+      phoneCountMode: "perAdClick",
+    })
+    expect(mocks.getAdsSettings).toHaveBeenCalledWith("ws-1")
+  })
+
+  test("a token without the ads scope is refused", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+
+    await expect(invoke(read)).rejects.toMatchObject({ code: "FORBIDDEN" })
+    expect(mocks.getAdsSettings).not.toHaveBeenCalled()
+  })
+})
+
+describe("ads settings update", () => {
+  const update = adsReportingPublicRouter.updateSettings
+
+  test("an adsAdmin token saves the mode for the token's workspace", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+    mocks.updateAdsSettings.mockResolvedValue({ phoneCountMode: "perContact" })
+
+    await expect(
+      invoke(update, { phoneCountMode: "perContact" }),
+    ).resolves.toEqual({ phoneCountMode: "perContact" })
+    expect(mocks.updateAdsSettings).toHaveBeenCalledWith("ws-1", {
+      phoneCountMode: "perContact",
+    })
+  })
+
+  test("a token with only the ads scope cannot save", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+
+    await expect(
+      invoke(update, { phoneCountMode: "perContact" }),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Token is not authorized for the 'adsAdmin' scope",
+    })
+    expect(mocks.updateAdsSettings).not.toHaveBeenCalled()
+  })
+
+  test("a value outside the three modes is refused", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+
+    await expect(
+      invoke(update, { phoneCountMode: "perEveryone" }),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+    expect(mocks.updateAdsSettings).not.toHaveBeenCalled()
+  })
+})
+
+describe("ads time report input", () => {
+  const range = {
+    from: "2026-12-01T00:00:00+07:00",
+    to: "2026-12-08T00:00:00+07:00",
+  }
+
+  test.each([
+    ["to before from", { from: range.to, to: range.from, bucket: "day" }],
+    [
+      "a range over 366 days",
+      { ...range, to: "2028-01-01T00:00:00Z", bucket: "day" },
+    ],
+    [
+      "hour buckets over 31 days",
+      { ...range, to: "2027-02-01T00:00:00+07:00", bucket: "hour" },
+    ],
+    [
+      "a naive instant",
+      { ...range, from: "2026-12-01T00:00:00", bucket: "day" },
+    ],
+    ["a date without a time", { ...range, from: "2026-12-01", bucket: "day" }],
+    ["an unknown bucket", { ...range, bucket: "minute" }],
+    ["an unknown network", { ...range, bucket: "day", network: "bing" }],
+  ])("%s is a 400", async (_name, input) => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+
+    await expect(
+      invoke(adsReportingPublicRouter.getTimeReport, input),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+    expect(mocks.getAdsTimeReport).not.toHaveBeenCalled()
+  })
+
+  test("inboxIds are deduplicated, and more than 50 are refused", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.getAdsTimeReport.mockResolvedValue(TIME_REPORT)
+
+    await invoke(adsReportingPublicRouter.getTimeReport, {
+      ...range,
+      bucket: "day",
+      inboxIds: "11,11,12",
+    })
+    expect(mocks.getAdsTimeReport).toHaveBeenCalledWith(
+      expect.objectContaining({ inboxIds: ["11", "12"] }),
+    )
+
+    await expect(
+      invoke(adsReportingPublicRouter.getTimeReport, {
+        ...range,
+        bucket: "day",
+        inboxIds: Array.from({ length: 51 }, (_, index) => String(index + 1)),
+      }),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+  })
+})
+
 describe("ads TikTok authorization disconnect", () => {
   const disconnect = adsReportingPublicRouter.disconnectTikTokAds
 
@@ -418,8 +574,11 @@ describe("OpenAPI", () => {
       "ads.getAdPerformanceReport",
       "ads.getCampaignPerformanceReport",
       "ads.getDailyPerformanceReport",
+      "ads.getSettings",
+      "ads.getTimeReport",
       "ads.listConnectionStatuses",
       "ads.listReportingAdAccounts",
+      "ads.updateSettings",
     ])
     for (const op of operations.filter((o) => o.responses["200"])) {
       expect(

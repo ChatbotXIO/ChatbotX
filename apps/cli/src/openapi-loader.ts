@@ -134,6 +134,8 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "translation/settings",
   // GET and PATCH would both derive `conversions:settings`.
   "conversions/settings",
+  // GET and PATCH would both derive `ads:settings`.
+  "ads/settings",
   // GET and PATCH would both derive `google-ads:order-settings`.
   "google-ads/order-settings",
   // GET and PUT would both derive `ecommerce:order-message-templates`.

@@ -33,6 +33,12 @@ export const conversionSchedules = [
     lockName: "ads-conversion-pending-redrive",
     lockTtlSeconds: 50,
   },
+  {
+    jobType: ScheduleJobData.adsAttributionFactRetention,
+    pattern: "50 4 * * *",
+    lockName: "ads-attribution-fact-retention",
+    lockTtlSeconds: 50 * SECONDS_PER_MINUTE,
+  },
 ] as const
 
 export type ConversionScheduleJobType =

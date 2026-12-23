@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
   listFailure: null as Error | null,
   listCalls: [] as Record<string, unknown>[],
   findManyCalls: 0,
+  countedSinceWrites: 0,
   storedPassedToUpsert: [] as (Record<string, unknown> | null)[],
 }))
 
@@ -89,6 +90,15 @@ vi.mock(
     },
   }),
 )
+
+vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
+  instanceSettingRepository: {
+    getOrCreate: (_key: string, value: string) => {
+      state.countedSinceWrites += 1
+      return Promise.resolve(value)
+    },
+  },
+}))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   contactInboxRepository: {
@@ -568,6 +578,52 @@ describe("adsAttributionService", () => {
         state: "attributed",
         adKey: "ad-A",
         revision: "2",
+      })
+    })
+  })
+
+  describe("activation and retention", () => {
+    test("the first job records when counting started, later jobs do not write it again", async () => {
+      const first = incoming("1", at(0))
+      state.messages = [first]
+
+      await messageJob(first)
+      await messageJob(first)
+
+      expect(state.countedSinceWrites).toBe(1)
+    })
+
+    test("a message older than the retention window gets no fact, in a live job or a recount", async () => {
+      const old = incoming("1", new Date("2020-01-01T00:00:00.000Z"))
+      state.messages = [old]
+
+      await messageJob(old, { phone: true })
+      await recountAll(
+        new Date("2019-12-31T00:00:00.000Z"),
+        new Date("2020-01-02T00:00:00.000Z"),
+      )
+
+      expect(state.facts.size).toBe(0)
+    })
+  })
+
+  describe("retraction past retention", () => {
+    test("a fact older than the retention window is left alone when its message is gone", async () => {
+      const old = incoming("1", new Date("2020-01-01T00:00:00.000Z"))
+      state.facts.set("conversationStarted|1", {
+        outcomeType: "conversationStarted",
+        outcomeKey: "1",
+        outcomeOccurredAt: old.createdAt,
+        state: "organic",
+        revision: "1",
+      })
+      state.messages = []
+
+      await messageJob(old)
+
+      expect(conversationFact("1")).toMatchObject({
+        state: "organic",
+        revision: "1",
       })
     })
   })

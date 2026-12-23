@@ -6,6 +6,7 @@ export * from "./ads-conversion"
 // Sends to Meta, so it stays out of the ads-conversion barrel (a light import for its many users).
 export * from "./ads-conversion/rule-test"
 export * from "./ads-retarget"
+export * from "./ads-settings"
 export * from "./ai-agent"
 export * from "./ai-file"
 export * from "./ai-function"

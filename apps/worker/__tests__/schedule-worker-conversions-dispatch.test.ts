@@ -63,6 +63,7 @@ vi.mock("../src/schedule/handlers/conversions", () => ({
       "conversionHousekeeping",
       "conversionHistoryBackfill",
       "adsConversionPendingRedrive",
+      "adsAttributionFactRetention",
     ].includes(job.type),
   dispatchConversionSchedule: state.dispatchConversionSchedule,
   conversionsMaintenance: state.conversionsMaintenance,
@@ -74,6 +75,7 @@ describe("schedule worker conversions dispatch", () => {
     ["conversionHousekeeping", state.dispatchConversionSchedule],
     ["conversionHistoryBackfill", state.dispatchConversionSchedule],
     ["adsConversionPendingRedrive", state.dispatchConversionSchedule],
+    ["adsAttributionFactRetention", state.dispatchConversionSchedule],
     ["metaCapiHousekeeping", state.conversionsMaintenance],
   ])("dispatches %s jobs to their handler only", async (type, handler) => {
     await vi.waitFor(() => expect(state.processor).toBeDefined())

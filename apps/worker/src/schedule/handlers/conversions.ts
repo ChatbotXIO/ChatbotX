@@ -20,6 +20,7 @@ import {
   type ConversionScheduleJobType,
   conversionSchedules,
 } from "../conversion-schedules"
+import { adsAttributionFactRetention } from "./ads-attribution-fact-retention"
 
 const SECONDS_PER_MINUTE = 60
 
@@ -32,6 +33,7 @@ const runByJob = {
   [ScheduleJobData.conversionHistoryBackfill]: runConversionHistoryBackfill,
   [ScheduleJobData.adsConversionPendingRedrive]:
     redriveStalePendingAdsConversionEvents,
+  [ScheduleJobData.adsAttributionFactRetention]: adsAttributionFactRetention,
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (
