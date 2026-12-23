@@ -70,6 +70,14 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
   zalo: ["full", "unsupported", "unsupported", "noButtons", "full"],
   // Video and audio go out as files; nothing carries buttons.
   zaloPersonal: ["noButtons", "noButtons", "noButtons", "noButtons", "full"],
+  // Photos only (TikTok Web DMs); nothing carries buttons.
+  tiktokPersonal: [
+    "noButtons",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+  ],
 } as const
 
 const MEDIA_STEP_TYPES = [
@@ -96,6 +104,7 @@ const TEXT_LIMITS = {
   whatsapp: 4096,
   zalo: 2000,
   zaloPersonal: 640,
+  tiktokPersonal: 640,
 } as const
 
 const collectIssues = (node: SendMessageNodeSchema) => {
@@ -251,9 +260,12 @@ describe("channel flow policies", () => {
 })
 
 describe("channelOffersQuickReplies", () => {
-  test("is false for Zalo OA and Zalo personal", () => {
+  test("is false for Zalo OA, Zalo personal and TikTok personal", () => {
     expect(channelOffersQuickReplies(channelTypes.enum.zalo)).toBe(false)
     expect(channelOffersQuickReplies(channelTypes.enum.zaloPersonal)).toBe(
+      false,
+    )
+    expect(channelOffersQuickReplies(channelTypes.enum.tiktokPersonal)).toBe(
       false,
     )
   })
@@ -263,6 +275,7 @@ describe("channelOffersQuickReplies", () => {
       if (
         channel === channelTypes.enum.zalo ||
         channel === channelTypes.enum.zaloPersonal ||
+        channel === channelTypes.enum.tiktokPersonal ||
         channel === channelTypes.enum.sms
       ) {
         continue

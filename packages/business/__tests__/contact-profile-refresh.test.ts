@@ -314,12 +314,13 @@ describe("capability table", () => {
     }
   })
 
-  test("hasOnDemandProfileApi is true for exactly messenger/instagram/zalo/zaloPersonal/line/telegram", () => {
+  test("hasOnDemandProfileApi is true for exactly messenger/instagram/zalo/zaloPersonal/tiktokPersonal/line/telegram", () => {
     const onDemandChannels = [
       "messenger",
       "instagram",
       "zalo",
       "zaloPersonal",
+      "tiktokPersonal",
       "line",
       "telegram",
     ]
@@ -337,6 +338,7 @@ describe("capability table", () => {
       "instagram",
       "zalo",
       "zaloPersonal",
+      "tiktokPersonal",
       "line",
     ]
     for (const channel of channelTypes.options) {

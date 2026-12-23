@@ -76,6 +76,8 @@ const EXPECTED_LIMITS = {
   zalo: [3, 3],
   // A personal Zalo account has no buttons at all.
   zaloPersonal: [0, 0],
+  // Nor does a personal TikTok account (TikTok Web DMs).
+  tiktokPersonal: [0, 0],
 } as const
 
 describe("button limits", () => {
