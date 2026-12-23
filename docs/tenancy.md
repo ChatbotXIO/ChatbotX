@@ -460,7 +460,7 @@ Quota is tracked in `UserQuota` rows only — there is no separate tenant-level 
 | Reseller owner | One row (their own, acts as the pool) | Gated by their own pool row only |
 | Sub-account | One row (their own) + owner's pool row | Gated by **both** their own row **and** the owner's pool row |
 
-The owner's `*Used` columns aggregate the owner's **pool**: every workspace in their tenant **plus the root-tenant workspaces the owner owns** (created on the platform host). Reconcile uses `poolWorkspaceScope(ownerId, tenantId)` for contacts/workspaces/channels, `countDistinctTeamMembersForPool` for team members and `workspaceMacRepository.sumForTenant(tenantId, ownerId)` for MAC, so one owner row covers both. Live consumption already resolves to the owner's row, so it needs no change.
+The owner's `*Used` columns aggregate the owner's **pool**: every workspace in their tenant **plus the root-tenant workspaces the owner owns** (created on the platform host). Reconcile uses `poolWorkspaceScope(ownerId, tenantId)` for contacts/workspaces/channels, `countDistinctTeamMembersForPool` for team members and `workspaceMacRepository.sumForTenant` (tenant, owner and the pool's usage month) for MAC, so one owner row covers both. Live consumption already resolves to the owner's row, so it needs no change.
 
 A sub-account of tenant `T` may not be created with the email of `T`'s owner (`tenantOwnerEmailReserved`, 409): `assertNotTenantOwnerEmail` runs in `provisionResellerAccount` and in the better-auth `user.create.before` hook. Tenant suspend/downgrade only tears down the tenant's own workspaces (`deactivateOwnerWorkspaces({ tenantId })`); the owner's root workspaces keep running, and `reactivate` resumes only that tenant's paused connections.
 
@@ -493,7 +493,7 @@ Capacity counts are written directly (not `GREATEST`), so a reconcile tick self-
 
 ### MAC billing ledger
 
-MAC is different: `WorkspaceMac` is an owner-keyed, period-scoped billing ledger. MAC is incremented with the monthly-contact presence insert and retained after a workspace is deleted; reconciliation sums that retained rollup and raises `UserQuota.macUsed` with `GREATEST`. Deleting contacts or a workspace therefore never reduces billed MAC during a period. Only the private `quota-worker` resets MAC when it advances the billing period.
+MAC is different: `WorkspaceMac` is an owner-keyed, period-scoped billing ledger. MAC is incremented with the monthly-contact presence insert and retained after a workspace is deleted; reconciliation sums that retained rollup and raises `UserQuota.macUsed` with `GREATEST`. Deleting contacts or a workspace therefore never reduces billed MAC during a period. `syncUserQuota` restarts MAC and monthly bot messages each usage month, for users and reseller pools; a sub-account's activity is also written under the pool's month (see `docs/mac-counting.md`, "Usage month, ledger key and reset").
 
 Workspace deletion records retain the workspace name, owner/requester email, membership and channel summaries, and billing rollups for billing-dispute and legal-claims evidence. They are retained outside Workspace cascades and are not exposed through workspace API tokens.
 
@@ -506,8 +506,8 @@ call site, best-effort (`.catch()` + log, never blocking the delete). A workspac
 batch delete. The scheduled reconcile remains the authority for races, failures in the synchronous
 release, and other drift.
 
-The private `quota-worker` remains the authority for plan limits and period resets; this repository
-also owns the runtime trial-expiry lifecycle: an expired cloud trial enters a blocked, read/delete-only
+The private `quota-worker` remains the authority for plan limits and billing periods; this repository
+owns the monthly usage reset. It also owns the runtime trial-expiry lifecycle: an expired cloud trial enters a blocked, read/delete-only
 state. Blocked owners cannot process new workspace work or send messages, while existing data remains
 available for export or deletion.
 

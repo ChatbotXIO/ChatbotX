@@ -1,5 +1,11 @@
 import { macTrackingService } from "@chatbotx.io/analytics"
 import {
+  anchoredPeriod,
+  type LedgerMonths,
+  ledgerMonths,
+  toUsageAccount,
+} from "@chatbotx.io/analytics/mac-period"
+import {
   db,
   type StatementTimeout,
   setLocalStatementTimeout,
@@ -19,11 +25,14 @@ const MAC_CREATE_STATEMENT_TIMEOUT: StatementTimeout = "30s"
 export type ConsumeLevel = "user" | "pool" | "deployment"
 export type { MacAdmissionStrategy } from "./keys"
 
+/** `UserQuota` rows also carry the usage month stamp; the deployment has none. */
+type LedgerQuotaRow = QuotaRow & { monthlyBotMessagesPeriodStart?: Date | null }
+
 export type QuotaLevel = {
   level: ConsumeLevel
   /** The row this level reads and writes (a user's `UserQuota`, or the deployment). */
   store: QuotaLevelStore
-  quota: QuotaRow | null
+  quota: LedgerQuotaRow | null
 }
 
 export type QuotaContext = {
@@ -73,21 +82,21 @@ export type MacPostCommitArgs = {
 
 export const runNewContactTransaction = <T>(
   args: Pick<MacAdmissionArgs<T>, "workspaceId" | "occurredAt" | "create"> & {
-    periodStart: Date | null
+    months: LedgerMonths | null
   },
 ): Promise<NewContactTransactionResult<T>> =>
   db.transaction(async (tx) => {
     await setLocalStatementTimeout(tx, MAC_CREATE_STATEMENT_TIMEOUT)
     const created = await args.create(tx)
     let counted = false
-    if (args.periodStart) {
+    if (args.months) {
       const claim = await macTrackingService.claimNewActiveContact(
         {
           workspaceId: args.workspaceId,
           contactId: created.contactId,
           contactInboxId: created.contactInboxId,
           inboxId: created.inboxId,
-          periodStart: args.periodStart,
+          months: args.months,
           occurredAt: args.occurredAt,
         },
         tx,
@@ -135,16 +144,49 @@ const resolveMacAdmissionStrategy = (input: {
 }
 
 /**
- * The anchor the new-contact ledger row is written under: the owner's own
- * billing period, else (enterprise) the deployment's UTC-month period.
+ * The ledger rows the new contact is written under: the owner's usage month
+ * (plus the pool's for a sub-account), else (enterprise) the deployment's
+ * UTC-month period. `null` records nothing.
  */
-export const ledgerPeriodStart = (
+export const resolveLedgerMonths = async (
   levels: QuotaLevel[],
   ownerId: string,
-): Date | null =>
-  levels.find((level) => level.store.id === ownerId)?.quota?.periodStart ??
-  levels.find((level) => level.level === "deployment")?.quota?.periodStart ??
-  null
+  occurredAt: Date,
+): Promise<LedgerMonths | null> => {
+  const owner = levels.find((level) => level.store.id === ownerId)?.quota
+  if (!owner?.periodStart) {
+    const deploymentStart = levels.find((level) => level.level === "deployment")
+      ?.quota?.periodStart
+    return deploymentStart
+      ? { owner: anchoredPeriod(occurredAt, deploymentStart), pool: null }
+      : null
+  }
+
+  const pool = levels.find(
+    (level) => level.level === "pool" && level.store.id !== ownerId,
+  )
+  return ledgerMonths(
+    occurredAt,
+    toUsageAccount(owner, owner.periodStart),
+    pool
+      ? toUsageAccount(
+          pool.quota ?? { periodStart: null, periodEnd: null },
+          pool.quota?.periodStart ?? (await signUpDate(pool.store.id)),
+        )
+      : null,
+  )
+}
+
+const signUpDate = async (userId: string): Promise<Date> => {
+  const user = await db.query.userModel.findFirst({
+    where: { id: userId },
+    columns: { createdAt: true },
+  })
+  if (!user) {
+    throw new Error(`Reseller ${userId} of a quota pool does not exist`)
+  }
+  return user.createdAt
+}
 
 type MacAdmissionResolution = {
   strategy: MacAdmissionStrategy

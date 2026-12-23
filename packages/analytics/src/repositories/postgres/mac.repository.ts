@@ -77,6 +77,21 @@ export function workspaceMacKey(
   return `${workspaceId}|${periodStart.toISOString()}|${periodEnd.toISOString()}`
 }
 
+/**
+ * The order every writer takes `WorkspaceMac` row locks in. A claim and an
+ * event batch both touch an owner row and a pool row; taking them in different
+ * orders deadlocks.
+ */
+function byLockOrder(
+  a: { workspaceId: string; periodStart: Date },
+  b: { workspaceId: string; periodStart: Date },
+): number {
+  return (
+    a.workspaceId.localeCompare(b.workspaceId) ||
+    a.periodStart.getTime() - b.periodStart.getTime()
+  )
+}
+
 function toIso(value: unknown): string | undefined {
   return value
     ? new Date(value as string | number | Date).toISOString()
@@ -90,7 +105,22 @@ export class MacRepository {
   ): Promise<Map<string, string>> {
     const result = new Map<string, string>()
 
-    for (const entry of entries) {
+    for (const entry of entries.toSorted(byLockOrder)) {
+      // One row per workspace and month: a month whose end differs (a period
+      // ending on day 29-31, a pool row) reuses the row with the same start.
+      const [existing] = await client
+        .select({ periodEnd: workspaceMacModel.periodEnd })
+        .from(workspaceMacModel)
+        .where(
+          and(
+            eq(workspaceMacModel.workspaceId, entry.workspaceId),
+            eq(workspaceMacModel.periodStart, entry.periodStart),
+          ),
+        )
+        .orderBy(desc(workspaceMacModel.periodEnd))
+        .limit(1)
+      const periodEnd = existing?.periodEnd ?? entry.periodEnd
+
       const [row] = await client
         .insert(workspaceMacModel)
         .select(
@@ -106,10 +136,9 @@ export class MacRepository {
                 sql<Date>`${entry.periodStart.toISOString()}::timestamptz`.as(
                   "periodStart",
                 ),
-              periodEnd:
-                sql<Date>`${entry.periodEnd.toISOString()}::timestamptz`.as(
-                  "periodEnd",
-                ),
+              periodEnd: sql<Date>`${periodEnd.toISOString()}::timestamptz`.as(
+                "periodEnd",
+              ),
               macCount: sql<number>`0`.as("macCount"),
             })
             .from(workspaceModel)
@@ -122,6 +151,8 @@ export class MacRepository {
             workspaceMacModel.periodEnd,
           ],
           set: {
+            // A pool row that becomes an owner row, or a longer period.
+            periodEnd: sql`GREATEST(${workspaceMacModel.periodEnd}, ${entry.periodEnd.toISOString()}::timestamptz)`,
             ownerId: sql`COALESCE(${workspaceMacModel.ownerId}, EXCLUDED."ownerId")`,
             tenantId: sql`COALESCE(${workspaceMacModel.tenantId}, EXCLUDED."tenantId")`,
             updatedAt: sql`now()`,
@@ -130,17 +161,12 @@ export class MacRepository {
         .returning({
           id: workspaceMacModel.id,
           workspaceId: workspaceMacModel.workspaceId,
-          periodStart: workspaceMacModel.periodStart,
-          periodEnd: workspaceMacModel.periodEnd,
         })
 
       if (row?.id) {
+        // Keyed by what was asked for, which is what callers look up.
         result.set(
-          workspaceMacKey(
-            row.workspaceId,
-            new Date(row.periodStart),
-            new Date(row.periodEnd),
-          ),
+          workspaceMacKey(row.workspaceId, entry.periodStart, entry.periodEnd),
           row.id,
         )
       }
@@ -156,10 +182,11 @@ export class MacRepository {
       return []
     }
 
+    const ordered = rows.toSorted(byLockOrder)
     const insertedRows = await client
       .insert(contactActiveMonthlyModel)
       .values(
-        rows.map((row) => ({
+        ordered.map((row) => ({
           workspaceId: row.workspaceId,
           contactId: row.contactId,
           contactInboxId: row.contactInboxId,
@@ -179,10 +206,13 @@ export class MacRepository {
       )
     }
 
+    // Returned in lock order: the counters are updated in this order.
+    const position = (workspaceMacId: string): number =>
+      ordered.findIndex((row) => row.workspaceMacId === workspaceMacId)
     return Array.from(countByWorkspaceMacId, ([workspaceMacId, count]) => ({
       workspaceMacId,
       count,
-    }))
+    })).sort((a, b) => position(a.workspaceMacId) - position(b.workspaceMacId))
   }
 
   async upsertHourlyPresence(

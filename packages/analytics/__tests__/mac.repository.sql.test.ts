@@ -58,7 +58,11 @@ describe("MacRepository — ensureWorkspaceMac SQL", () => {
       ),
     ).resolves.toEqual(new Map())
 
-    const [sql] = queries
+    const [lookup, sql] = queries
+    expect(lookup).toContain(
+      'where (("WorkspaceMac"."workspaceId" = $1) and ("WorkspaceMac"."periodStart" = $2))',
+    )
+    expect(sql).toContain('"periodEnd" = GREATEST("WorkspaceMac"."periodEnd"')
     expect(sql).toContain(
       'insert into "WorkspaceMac" ("id", "createdAt", "updatedAt", "workspaceId", "ownerId", "tenantId", "periodStart", "periodEnd", "macCount") select',
     )

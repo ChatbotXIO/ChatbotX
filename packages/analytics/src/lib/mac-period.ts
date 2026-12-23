@@ -25,7 +25,7 @@ export function workspaceMacCacheKey(workspaceId: string): string {
   return `mac:count:ws:${workspaceId}`
 }
 
-function startOfMinuteUtc(date: Date): Date {
+export function startOfMinuteUtc(date: Date): Date {
   const truncated = new Date(date)
   truncated.setUTCSeconds(0, 0)
   return truncated
@@ -97,6 +97,153 @@ export function anchoredPeriod(
   }
 
   return { start, end }
+}
+
+/** The longest billing period that is itself one usage month. */
+const MAX_MONTHLY_BILLING_PERIOD_MS = 32 * 24 * 60 * 60 * 1000
+
+/**
+ * The month containing `now` over which `UserQuota.macUsed` and
+ * `monthlyBotMessagesUsed` count. A running billing period of 32 days or less
+ * is that month, so a cycle renewing on day 29-31 is not cut short. Once it has
+ * ended and no renewal is published yet, the month is anchored on `periodEnd`,
+ * where the next period starts. Otherwise the month is anchored on
+ * `periodStart`, or on `createdAt` without one.
+ */
+export function usageMonth(
+  now: Date,
+  owner: {
+    periodStart: Date | null
+    periodEnd: Date | null
+    createdAt: Date
+  },
+): AnchoredPeriodBounds {
+  const { periodStart, periodEnd, createdAt } = owner
+
+  if (
+    periodStart &&
+    periodEnd &&
+    periodEnd.getTime() - periodStart.getTime() <= MAX_MONTHLY_BILLING_PERIOD_MS
+  ) {
+    if (periodStart <= now && now < periodEnd) {
+      return { start: startOfMinuteUtc(periodStart), end: periodEnd }
+    }
+    if (now >= periodEnd) {
+      return anchoredPeriod(now, periodEnd)
+    }
+  }
+
+  return anchoredPeriod(now, periodStart ?? createdAt)
+}
+
+/**
+ * Whether the counters stamped with the usage month starting at `stamp` must
+ * restart: a later month has started, and either a billing period newer than
+ * the stamp began or the stamped month is over. The month start alone also
+ * moves when nothing was bought (no period left, or an older grant).
+ */
+export function isUsageResetDue(input: {
+  now: Date
+  monthStart: Date
+  stamp: Date
+  periodStart: Date | null
+}): boolean {
+  const { now, monthStart, periodStart } = input
+  const stamp = startOfMinuteUtc(input.stamp)
+  if (monthStart <= stamp) {
+    return false
+  }
+  const newPeriod =
+    periodStart !== null && startOfMinuteUtc(periodStart) > stamp
+  return newPeriod || now >= anchoredPeriod(stamp, stamp).end
+}
+
+/** What decides which usage month an owner's (or pool's) activity counts in. */
+export type UsageAccount = {
+  periodStart: Date | null
+  periodEnd: Date | null
+  /** Anchors the month when there is no `periodStart`. */
+  createdAt: Date
+  /** `UserQuota.monthlyBotMessagesPeriodStart`: the month being counted. */
+  usageStart: Date | null
+}
+
+/** A `UserQuota` row as a {@link UsageAccount}. */
+export function toUsageAccount(
+  quota: {
+    periodStart: Date | null
+    periodEnd: Date | null
+    monthlyBotMessagesPeriodStart?: Date | null
+  },
+  createdAt: Date,
+): UsageAccount {
+  return {
+    periodStart: quota.periodStart,
+    periodEnd: quota.periodEnd,
+    createdAt,
+    usageStart: quota.monthlyBotMessagesPeriodStart ?? null,
+  }
+}
+
+/**
+ * The usage month an event at `occurredAt` counts in: the stamped month, or the
+ * new one once a reset is due. Ledger writers and the reset job share this, so
+ * rows written just before the job runs are already under the month it stamps.
+ */
+export function eventUsageMonth(
+  occurredAt: Date,
+  account: UsageAccount,
+): AnchoredPeriodBounds {
+  const month = usageMonth(occurredAt, account)
+  if (!account.usageStart) {
+    return month
+  }
+
+  const stamp = startOfMinuteUtc(account.usageStart)
+  const due = isUsageResetDue({
+    now: occurredAt,
+    monthStart: month.start,
+    stamp,
+    periodStart: account.periodStart,
+  })
+  if (due || month.start.getTime() === stamp.getTime()) {
+    return month
+  }
+  return { start: stamp, end: anchoredPeriod(stamp, stamp).end }
+}
+
+/** The ledger rows one event of a workspace is written under. */
+export type LedgerMonths = {
+  /** The workspace owner's usage month. */
+  owner: AnchoredPeriodBounds
+  /** Start of the reseller pool's month, when it differs from the owner's. */
+  pool: Date | null
+}
+
+/** `pool` is the reseller's account when the owner is their sub-account. */
+export function ledgerMonths(
+  occurredAt: Date,
+  owner: UsageAccount,
+  pool: UsageAccount | null,
+): LedgerMonths {
+  const ownerMonth = eventUsageMonth(occurredAt, owner)
+  const poolStart = pool ? eventUsageMonth(occurredAt, pool).start : null
+  return {
+    owner: ownerMonth,
+    pool:
+      poolStart && poolStart.getTime() !== ownerMonth.start.getTime()
+        ? poolStart
+        : null,
+  }
+}
+
+/**
+ * The `WorkspaceMac` windows of {@link LedgerMonths}. The pool's row ends where
+ * it starts, so no "current row" reader (`periodEnd > now`) ever adds it again.
+ */
+export function ledgerWindows(months: LedgerMonths): AnchoredPeriodBounds[] {
+  const { owner, pool } = months
+  return pool ? [owner, { start: pool, end: pool }] : [owner]
 }
 
 /**
