@@ -9,6 +9,7 @@ import { retryKeepingFirst } from "../post-writer"
 import {
   askForJson,
   block,
+  HOOK_RULE,
   languageLine,
   PostStudioOutputError,
   PREVIOUS_RULE,
@@ -64,6 +65,7 @@ const buildOpeningsPrompt = (props: OpeningsProps): string => {
     `Task: Write exactly ${POST_OPENING_COUNT} different opening lines for ${subject.name}. An opening is one short sentence that makes people stop and read on.`,
     languageLine(props.language),
     WRITING_RULE,
+    HOOK_RULE,
     "Make the openings clearly different in angle (for example a question, a benefit, a short scene). Use only facts that are in the material and never invent a fact, statistic, quote or story detail: when the material has no surprising fact, use a question or a benefit instead. Do not state a price, date or promotion that is not in the material.",
     ...(previous ? [PREVIOUS_RULE] : []),
     `Reply with JSON: {"openings":["<opening 1>","<opening 2>","<opening 3>"]} with exactly ${POST_OPENING_COUNT} items.`,

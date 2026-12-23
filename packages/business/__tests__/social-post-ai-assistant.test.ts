@@ -157,6 +157,20 @@ describe("socialPostAssistantService", () => {
     expect(mocks.get).toHaveBeenCalledWith({ id: "foreign", workspaceId: W })
   })
 
+  test("one post is read whole, so an edit can keep all of it; a list is cut", async () => {
+    const long = "x".repeat(1200)
+    mocks.get.mockResolvedValue({ ...post("p1"), text: long })
+    mocks.list.mockResolvedValue({ items: [{ ...post("p1"), text: long }] })
+    const ops = opsOf(async (tools) => {
+      expect((await tools.getPost({ id: "p1" }))?.text).toBe(long)
+      const [listed] = await tools.listPosts({})
+      expect(listed?.text.length).toBeLessThan(long.length)
+      return { proposals: [], reply: "ok" }
+    })
+
+    await reply(ops)
+  })
+
   test("a draft is saved only to this workspace's destinations, at most 3 per answer", async () => {
     const ops = opsOf(async (tools) => {
       for (let i = 0; i < 3; i++) {

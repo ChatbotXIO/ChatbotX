@@ -197,3 +197,25 @@ export async function studioProfileOf(scope: Scope): Promise<StudioProfile> {
     pageName: destination?.name ?? null,
   }
 }
+
+/**
+ * What an edit of a post's text keeps of the page it goes to: what the page
+ * is about and its voice, plus the owner's standing instructions as one list.
+ * Empty parts are `null`, so the writer leaves their block out.
+ */
+export async function pageWritingContextOf(scope: Scope): Promise<{
+  ownerInstructions: string | null
+  page: { about: string | null; voice: string | null } | null
+}> {
+  const profile = await studioProfileOf(scope)
+  const about = profile.sells.value || null
+  const voice = profile.voice.value || null
+  const instructions = profile.instructions ?? []
+  return {
+    ownerInstructions:
+      instructions.length > 0
+        ? instructions.map((item) => `- ${item}`).join("\n")
+        : null,
+    page: about || voice ? { about, voice } : null,
+  }
+}

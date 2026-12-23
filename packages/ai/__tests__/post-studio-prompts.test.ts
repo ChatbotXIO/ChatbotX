@@ -16,6 +16,9 @@ vi.mock("ai", async (importOriginal) => ({
 const { buildPostWriterPrompt, generatePostText } = await import(
   "../src/server/services/post-writer"
 )
+const { HOOK_RULE } = await import(
+  "../src/server/services/post-studio/prompt-blocks"
+)
 const {
   PostStudioOutputError,
   allowedIdeaSources,
@@ -209,7 +212,7 @@ describe("prompts", () => {
     })
 
     const prompt = lastPrompt()
-    expect(prompt).toContain("Open every version with one short hook")
+    expect(prompt).toContain(HOOK_RULE)
     expect(prompt).not.toContain("OPENING")
   })
 })
