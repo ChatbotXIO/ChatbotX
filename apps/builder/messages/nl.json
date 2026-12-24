@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Elk lid krijgt de hieronder geselecteerde machtigingen. Nieuwe e-mailadressen ontvangen een tijdelijk wachtwoord per e-mail.",
-      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen."
+      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen.",
+      "deleteDescription": "Alle contacten, instellingen en gegevens van deze werkruimte worden ongeveer 24 uur na je bevestiging permanent verwijderd. Je kunt dit ongedaan maken totdat de verwijdering begint. De werkruimteplek in het abonnement van de eigenaar komt pas vrij als de verwijdering klaar is, na ongeveer 24 uur.",
+      "ownerDeletionPending": "De eigenaar van deze werkruimte heeft gevraagd om het eigen account te verwijderen, dus de verwijdering van de werkruimte kan niet apart ongedaan worden gemaakt.",
+      "deletionRequestFailed": "Het verzoek kon niet worden voltooid. Probeer het opnieuw.",
+      "deleteConfirmHint": "Typ <code>{name}</code> om te bevestigen."
     },
     "admins": {
       "title": "Platform administrators",

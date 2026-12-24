@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Chaque membre reçoit les autorisations sélectionnées ci-dessous. Les nouvelles adresses e-mail reçoivent un mot de passe temporaire par e-mail.",
-      "createdSummary": "Espace de travail créé pour {ownerEmail} — {memberCount} membre(s) ajouté(s), {newAccountCount} nouveau(x) compte(s) ayant reçu un mot de passe temporaire par e-mail."
+      "createdSummary": "Espace de travail créé pour {ownerEmail} — {memberCount} membre(s) ajouté(s), {newAccountCount} nouveau(x) compte(s) ayant reçu un mot de passe temporaire par e-mail.",
+      "deleteDescription": "Tous les contacts, paramètres et données de cet espace de travail seront définitivement supprimés environ 24 heures après votre confirmation. Vous pouvez annuler jusqu’au début de la suppression. L’emplacement d’espace de travail du forfait du propriétaire n’est libéré qu’une fois la suppression terminée, au bout d’environ 24 heures.",
+      "ownerDeletionPending": "Le propriétaire de cet espace de travail a demandé la suppression de son compte ; la suppression de l’espace ne peut donc pas être annulée séparément.",
+      "deletionRequestFailed": "La demande n'a pas pu aboutir. Veuillez réessayer.",
+      "deleteConfirmHint": "Saisissez <code>{name}</code> pour confirmer."
     },
     "admins": {
       "title": "Platform administrators",

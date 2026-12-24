@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Her üye aşağıda seçilen izinleri alır. Yeni e-postalara geçici parola e-posta ile gönderilir.",
-      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi."
+      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi.",
+      "deleteDescription": "Bu çalışma alanının tüm kişileri, ayarları ve verileri onayınızdan yaklaşık 24 saat sonra kalıcı olarak silinecektir. Silme başlayana kadar geri alabilirsiniz. Sahibin planındaki çalışma alanı hakkı ancak silme tamamlandığında, yaklaşık 24 saat sonra geri gelir.",
+      "ownerDeletionPending": "Bu çalışma alanının sahibi hesabının silinmesini istedi, bu nedenle çalışma alanının silinmesi ayrıca geri alınamaz.",
+      "deletionRequestFailed": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+      "deleteConfirmHint": "Onaylamak için <code>{name}</code> yazın."
     },
     "admins": {
       "title": "Platform administrators",

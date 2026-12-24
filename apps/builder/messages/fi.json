@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Jokainen jäsen saa alla valitut oikeudet. Uudet sähköpostiosoitteet saavat väliaikaisen salasanan sähköpostitse.",
-      "createdSummary": "Työtila luotu käyttäjälle {ownerEmail} — {memberCount} jäsentä lisätty, {newAccountCount} uudelle tilille lähetettiin väliaikainen salasana sähköpostitse."
+      "createdSummary": "Työtila luotu käyttäjälle {ownerEmail} — {memberCount} jäsentä lisätty, {newAccountCount} uudelle tilille lähetettiin väliaikainen salasana sähköpostitse.",
+      "deleteDescription": "Kaikki tämän työtilan yhteystiedot, asetukset ja tiedot poistetaan pysyvästi noin 24 tunnin kuluttua vahvistuksesta. Voit kumota tämän, kunnes poistaminen alkaa. Omistajan paketin työtilapaikka vapautuu vasta, kun poisto on valmis, noin 24 tunnin kuluttua.",
+      "ownerDeletionPending": "Tämän työtilan omistaja on pyytänyt tilinsä poistamista, joten työtilan poistoa ei voi kumota erikseen.",
+      "deletionRequestFailed": "Pyyntöä ei voitu suorittaa. Yritä uudelleen.",
+      "deleteConfirmHint": "Kirjoita <code>{name}</code> vahvistaaksesi."
     },
     "admins": {
       "title": "Platform administrators",

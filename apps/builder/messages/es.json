@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Cada miembro recibe los permisos seleccionados abajo. A los correos nuevos se les envía por email una contraseña temporal.",
-      "createdSummary": "Espacio de trabajo creado para {ownerEmail} — {memberCount} miembro(s) añadido(s), {newAccountCount} cuenta(s) nueva(s) con contraseña temporal enviada por email."
+      "createdSummary": "Espacio de trabajo creado para {ownerEmail} — {memberCount} miembro(s) añadido(s), {newAccountCount} cuenta(s) nueva(s) con contraseña temporal enviada por email.",
+      "deleteDescription": "Todos los contactos, ajustes y datos de este espacio de trabajo se eliminarán de forma permanente unas 24 horas después de que confirmes. Puedes deshacerlo hasta que comience la eliminación. La plaza de espacio de trabajo del plan del propietario solo se recupera cuando termina la eliminación, al cabo de unas 24 horas.",
+      "ownerDeletionPending": "El propietario de este espacio de trabajo ha solicitado eliminar su cuenta, por lo que no se puede deshacer la eliminación del espacio por separado.",
+      "deletionRequestFailed": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+      "deleteConfirmHint": "Escribe <code>{name}</code> para confirmar."
     },
     "admins": {
       "title": "Platform administrators",

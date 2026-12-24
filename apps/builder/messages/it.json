@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Ogni membro ottiene i permessi selezionati qui sotto. I nuovi indirizzi email ricevono una password temporanea via email.",
-      "createdSummary": "Spazio di lavoro creato per {ownerEmail}: {memberCount} membro/i aggiunto/i, {newAccountCount} nuovo/i account a cui è stata inviata una password temporanea via email."
+      "createdSummary": "Spazio di lavoro creato per {ownerEmail}: {memberCount} membro/i aggiunto/i, {newAccountCount} nuovo/i account a cui è stata inviata una password temporanea via email.",
+      "deleteDescription": "Tutti i contatti, le impostazioni e i dati di questo spazio di lavoro verranno eliminati definitivamente circa 24 ore dopo la conferma. Puoi annullare fino all’inizio dell’eliminazione. Il posto per lo spazio di lavoro nel piano del proprietario torna disponibile solo al termine dell’eliminazione, dopo circa 24 ore.",
+      "ownerDeletionPending": "Il proprietario di questo spazio di lavoro ha richiesto l’eliminazione del proprio account, quindi l’eliminazione dello spazio non può essere annullata separatamente.",
+      "deletionRequestFailed": "Impossibile completare la richiesta. Riprova.",
+      "deleteConfirmHint": "Digita <code>{name}</code> per confermare."
     },
     "admins": {
       "title": "Platform administrators",

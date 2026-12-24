@@ -66,6 +66,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
     tenantId: "workspace.tenantId",
     createdAt: "workspace.createdAt",
     supportAccessUntil: "workspace.supportAccessUntil",
+    scheduledDeletionAt: "workspace.scheduledDeletionAt",
+    purgeStartedAt: "workspace.purgeStartedAt",
   },
 }))
 
@@ -242,6 +244,19 @@ describe("listWorkspaces", () => {
         { ilike: ["workspace.id", "%acme%"] },
       ],
     })
+  })
+
+  test("returns the deletion schedule of each workspace, scheduled ones included", async () => {
+    mockSelectChain([], 0)
+
+    await workspaceSupportAccessService.listWorkspaces({ page: 1, perPage: 20 })
+
+    expect(mocks.select).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scheduledDeletionAt: "workspace.scheduledDeletionAt",
+        purgeStartedAt: "workspace.purgeStartedAt",
+      }),
+    )
   })
 
   test("computes offset from page/perPage and pageCount from the count query", async () => {

@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Hvert medlem får de tilladelser, der er valgt nedenfor. Nye e-mails får tilsendt en midlertidig adgangskode.",
-      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode."
+      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode.",
+      "deleteDescription": "Alle kontakter, indstillinger og data i dette arbejdsområde slettes permanent cirka 24 timer efter, at du bekræfter. Du kan fortryde, indtil sletningen begynder. Pladsen til arbejdsområdet i ejerens abonnement frigives først, når sletningen er færdig, efter cirka 24 timer.",
+      "ownerDeletionPending": "Ejeren af dette arbejdsområde har bedt om at få slettet sin konto, så sletningen af arbejdsområdet kan ikke fortrydes separat.",
+      "deletionRequestFailed": "Anmodningen kunne ikke gennemføres. Prøv igen.",
+      "deleteConfirmHint": "Skriv <code>{name}</code> for at bekræfte."
     },
     "admins": {
       "title": "Platform administrators",

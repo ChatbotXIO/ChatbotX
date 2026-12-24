@@ -7386,7 +7386,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "每位成员都将获得下方所选的权限。新邮箱将收到邮件发送的临时密码。",
-      "createdSummary": "已为 {ownerEmail} 创建工作区 — 已添加 {memberCount} 名成员，已向 {newAccountCount} 个新账号发送临时密码邮件。"
+      "createdSummary": "已为 {ownerEmail} 创建工作区 — 已添加 {memberCount} 名成员，已向 {newAccountCount} 个新账号发送临时密码邮件。",
+      "deleteDescription": "此工作区的所有联系人、设置和数据将在您确认后约 24 小时永久删除。在删除开始之前，您可以撤销。所有者套餐中的工作区名额要等删除完成后（约 24 小时）才会恢复。",
+      "ownerDeletionPending": "此工作区的所有者已申请删除账户，因此无法单独撤销工作区的删除。",
+      "deletionRequestFailed": "无法完成请求，请重试。",
+      "deleteConfirmHint": "输入 <code>{name}</code> 以确认。"
     },
     "admins": {
       "title": "Platform administrators",

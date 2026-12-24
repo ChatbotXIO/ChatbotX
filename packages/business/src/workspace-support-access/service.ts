@@ -47,6 +47,8 @@ export type WorkspaceSupportAccessList = PaginatedResult<{
   tenantName: string | null
   createdAt: Date
   supportAccessUntil: Date | null
+  scheduledDeletionAt: Date | null
+  purgeStartedAt: Date | null
 }>
 
 export class WorkspaceSupportAccessService extends BaseService {
@@ -174,6 +176,8 @@ export class WorkspaceSupportAccessService extends BaseService {
           tenantName: tenantModel.brandName,
           createdAt: workspaceModel.createdAt,
           supportAccessUntil: workspaceModel.supportAccessUntil,
+          scheduledDeletionAt: workspaceModel.scheduledDeletionAt,
+          purgeStartedAt: workspaceModel.purgeStartedAt,
         })
         .from(workspaceModel)
         .innerJoin(userModel, eq(workspaceModel.ownerId, userModel.id))

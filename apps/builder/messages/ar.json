@@ -8350,7 +8350,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "يحصل كل عضو على الأذونات المحددة أدناه. تتلقى عناوين البريد الإلكتروني الجديدة كلمة مرور مؤقتة عبر البريد.",
-      "createdSummary": "تم إنشاء مساحة العمل لـ {ownerEmail} — تمت إضافة {memberCount} عضو، وأُرسلت كلمة مرور مؤقتة بالبريد إلى {newAccountCount} حساب جديد."
+      "createdSummary": "تم إنشاء مساحة العمل لـ {ownerEmail} — تمت إضافة {memberCount} عضو، وأُرسلت كلمة مرور مؤقتة بالبريد إلى {newAccountCount} حساب جديد.",
+      "deleteDescription": "سيتم حذف جميع جهات الاتصال والإعدادات والبيانات في مساحة العمل هذه نهائيًا بعد حوالي 24 ساعة من التأكيد. يمكنك التراجع حتى يبدأ الحذف. لن تعود خانة مساحة العمل إلى خطة المالك إلا عند اكتمال الحذف، بعد حوالي 24 ساعة.",
+      "ownerDeletionPending": "طلب مالك مساحة العمل هذه حذف حسابه، لذلك لا يمكن التراجع عن حذفها بشكل منفصل.",
+      "deletionRequestFailed": "تعذّر إكمال الطلب. يُرجى المحاولة مرة أخرى.",
+      "deleteConfirmHint": "اكتب <code>{name}</code> للتأكيد."
     },
     "admins": {
       "title": "Platform administrators",
