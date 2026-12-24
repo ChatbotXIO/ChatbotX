@@ -4477,7 +4477,9 @@
       "levels": {
         "label": "Tingkat laporan",
         "ad": "Iklan",
-        "campaign": "Kampanye"
+        "campaign": "Kampanye",
+        "adSet": "Set iklan",
+        "adGroup": "Grup iklan"
       },
       "search": "Cari berdasarkan nama atau ID",
       "onlyConversations": "Hanya baris yang ada percakapan",
@@ -4501,7 +4503,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Aksi"
+        "actions": "Aksi",
+        "budget": "Anggaran",
+        "budgetRemaining": "Sisa",
+        "reach": "Jangkauan",
+        "frequency": "Frekuensi",
+        "newMessagingConversations": "Kontak pesan baru",
+        "messagingConversationsStarted": "Percakapan pesan yang dimulai",
+        "leads": "Prospek (Meta)",
+        "purchases": "Pembelian",
+        "purchaseValue": "Nilai konversi pembelian",
+        "purchaseRoas": "ROAS",
+        "comments": "Komentar postingan",
+        "costPerClosedOrder": "Biaya per pesanan selesai",
+        "revenuePerSpend": "Pendapatan / pengeluaran",
+        "conversions": "Konversi (Google)",
+        "conversionsValue": "Nilai konversi (Google)",
+        "allConversions": "Semua konversi (Google)"
       },
       "help": {
         "conversations": "Pesan langsung dari pelanggan tanpa pesan langsung ke kedua arah dalam 7 hari sebelumnya, dikaitkan dengan klik iklan terbaru di chat itu dalam 7 hari.",
@@ -4513,10 +4531,26 @@
         "revenue": "Total pesanan selesai, satu baris per mata uang, tidak pernah dijumlahkan.",
         "spend": "Biaya yang ditagih jaringan iklan untuk periode ini, dalam mata uang dan zona waktu akun iklan.",
         "impressions": "Berapa kali jaringan iklan menayangkan iklan.",
-        "clicks": "Klik yang dihitung jaringan iklan. Hanya dijumlahkan saat satu jaringan dipilih.",
-        "ctr": "Klik dibagi tayangan. Hanya dijumlahkan saat satu jaringan dipilih.",
-        "cpc": "Biaya dibagi klik. Hanya dijumlahkan saat satu jaringan dipilih.",
-        "cpm": "Biaya untuk setiap 1.000 tayangan."
+        "clicks": "Meta: klik tautan. Google: semua klik pada iklan. Dijumlahkan hanya jika satu jaringan dipilih.",
+        "ctr": "Klik dibagi tayangan (Meta: klik tautan). Dijumlahkan hanya jika satu jaringan dipilih.",
+        "cpc": "Pengeluaran dibagi klik (Meta: klik tautan). Dijumlahkan hanya jika satu jaringan dipilih.",
+        "cpm": "Biaya untuk setiap 1.000 tayangan.",
+        "budget": "Batas maksimal yang dibelanjakan, per hari atau sepanjang waktu. Set iklan atau iklan menampilkan anggaran yang dipakainya, diatur di kampanye atau set iklannya.",
+        "budgetRemaining": "Anggaran total dikurangi yang sudah dibelanjakan.",
+        "reach": "Orang yang melihat iklan setidaknya sekali: angka jaringan sendiri untuk baris itu, tidak pernah dijumlahkan antarbaris.",
+        "frequency": "Tayangan per orang yang dijangkau. Tidak pernah dijumlahkan antarbaris.",
+        "newMessagingConversations": "Orang yang mengirim pesan pertama kali, menurut hitungan Meta. Google dan TikTok tidak punya angka ini.",
+        "messagingConversationsStarted": "Percakapan yang dimulai dari iklan, menurut hitungan jaringan.",
+        "leads": "Setiap prospek yang dihitung Meta untuk iklan: angka Meta sendiri, bukan nomor telepon yang dihitung ChatbotX.",
+        "purchases": "Pembelian yang dicatat jaringan.",
+        "purchaseValue": "Uang dari pembelian yang dicatat jaringan.",
+        "purchaseRoas": "Nilai konversi pembelian dibagi pengeluaran, menurut angka jaringan.",
+        "comments": "Komentar yang dihitung jaringan.",
+        "costPerClosedOrder": "Pengeluaran dibagi pesanan selesai.",
+        "revenuePerSpend": "Pendapatan di ChatbotX dibagi pengeluaran, dalam mata uang yang sama.",
+        "conversions": "Konversi menurut hitungan Google: hanya tindakan yang dihitung dalam Konversi. Google dapat memberi kredit sebagian konversi. Totalnya hanya ada jika satu jaringan dipilih.",
+        "conversionsValue": "Nilai konversi tersebut menurut Google, dalam mata uang akun iklan. Totalnya hanya ada jika satu jaringan dipilih.",
+        "allConversions": "Setiap tindakan konversi yang dicatat Google untuk iklan, termasuk yang tidak dihitung dalam Konversi. Totalnya hanya ada jika satu jaringan dipilih."
       },
       "row": {
         "unknownAd": "Iklan tidak diketahui",
@@ -4524,16 +4558,31 @@
         "adWithId": "Iklan {network} {id}",
         "googleAdWithId": "Iklan Google {adId} · grup iklan {adGroupId}",
         "campaignWithId": "Kampanye {network} {id}",
-        "noNetwork": "Jaringan iklan tidak diketahui"
+        "noNetwork": "Jaringan iklan tidak diketahui",
+        "adSetWithId": "Set iklan {network} {id}",
+        "unknownAdSet": "Set iklan tidak diketahui",
+        "performanceMax": "Performa Maksimal: Google tidak punya grup iklan atau iklan untuknya.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Grup iklan Google {id}"
       },
       "missing": {
         "noNetwork": "Klik tidak menyebutkan asal jaringan iklannya.",
         "notConnected": "{network} tidak terhubung, jadi angkanya tidak ditampilkan.",
         "unavailable": "Angka {network} tidak dapat dibaca saat ini.",
-        "campaignOnly": "{network} hanya memberi angka per kampanye. Lihat tingkat Kampanye.",
         "notReturned": "{network} tidak mengembalikan baris ini untuk periode ini.",
         "acrossNetworks": "Tidak dijumlahkan antarjaringan. Pilih satu jaringan untuk melihat total.",
-        "noNetworkData": "Tidak ada angka jaringan iklan untuk baris ini."
+        "noNetworkData": "Tidak ada angka jaringan iklan untuk baris ini.",
+        "unsupported": "{network} tidak punya angka ini.",
+        "unsupportedHere": "{network} hanya punya angka ini untuk: {levels}.",
+        "notReadYet": "Kami belum membaca angka {network}.",
+        "narrowed": "{network} memberi angka untuk seluruh kampanye, jadi tidak ditampilkan dengan filter kanal atau kotak masuk.",
+        "summedAds": "Dengan filter kanal atau kotak masuk, baris ini adalah jumlah iklannya, dan orang yang dijangkau tidak bisa dijumlahkan.",
+        "noBudget": "Tidak ada anggaran di level ini.",
+        "otherCurrency": "Pendapatan dan pengeluaran dalam mata uang berbeda.",
+        "severalCurrencies": "Pengeluaran dalam beberapa mata uang, jadi tidak dibagi dengan pesanan.",
+        "noTotal": "Anggaran tidak dijumlahkan.",
+        "noTotalReach": "Tidak dijumlahkan: satu orang bisa melihat beberapa iklan.",
+        "reachRangeTooLong": "{network} memberi jangkauan hanya untuk periode hingga 92 hari."
       },
       "coverage": {
         "title": "Beberapa angka jaringan iklan tidak ada. Angka kami sendiri lengkap.",
@@ -4559,7 +4608,8 @@
       "infoTip": {
         "title": "Cara halaman ini menghitung",
         "body": "Setiap jaringan (Meta, Google, TikTok) mengikuti satu aturan: percakapan, nomor telepon, atau pesanan masuk ke klik iklan terbaru pelanggan dalam 7 hari. Pesanan juga dihitung. Hari sebelum penghitungan dimulai menampilkan \"-\". Laporan yang dibaca lewat API tetap seperti semula.",
-        "dismiss": "Mengerti"
+        "dismiss": "Mengerti",
+        "linkClicks": "Kolom klik Meta kini memakai klik tautan (klik lebih sedikit, CTR lebih rendah, CPC lebih tinggi). API tetap menyimpan kolom semua klik."
       },
       "sortCurrency": "Urutkan jumlah dalam",
       "noMatch": "Tidak ada yang cocok dengan filter",
@@ -4571,6 +4621,129 @@
       },
       "rowActions": {
         "seeContacts": "Lihat kontak yang mengklik iklan ini"
+      },
+      "budget": {
+        "daily": "Harian",
+        "lifetime": "Sepanjang waktu",
+        "of": {
+          "campaign": "Anggaran kampanye",
+          "adSet": "Anggaran set iklan"
+        },
+        "shared": "Anggaran bersama, kampanye yang memakainya: {count}"
+      },
+      "status": {
+        "delivery": "Penayangan: {status}",
+        "switchOn": "Sakelar: aktif",
+        "switchOff": "Sakelar: nonaktif",
+        "review": "{count, plural, other {# catatan peninjauan}}"
+      },
+      "drill": {
+        "label": "Melihat di dalam",
+        "clear": "Tampilkan semua"
+      },
+      "summedAdsNote": "Dengan filter kanal atau kotak masuk, angka jaringan untuk kampanye atau set iklan adalah jumlah iklan yang cocok, jadi jangkauan dan frekuensi tidak ditampilkan.",
+      "performanceMaxNote": "Kampanye Performa Maksimal Google ({count}) tidak punya grup iklan atau iklan, jadi total tab ini lebih kecil dari Kampanye.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Iklan penelusuran responsif",
+        "EXPANDED_TEXT_AD": "Iklan teks yang diperluas",
+        "TEXT_AD": "Iklan teks",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Iklan penelusuran dinamis",
+        "CALL_AD": "Iklan panggilan",
+        "RESPONSIVE_DISPLAY_AD": "Iklan display responsif",
+        "SHOPPING_PRODUCT_AD": "Iklan Shopping",
+        "APP_AD": "Iklan aplikasi"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Sesuaikan kolom",
+      "title": "Sesuaikan kolom",
+      "description": "Pilih kolom laporan Iklan. Setiap perubahan disimpan untuk Anda.",
+      "presets": "Preset",
+      "preset": {
+        "performance": "Performa",
+        "leads": "Prospek",
+        "sales": "Penjualan",
+        "messages": "Pesan",
+        "delivery": "Penayangan"
+      },
+      "shown": "Ditampilkan ({count})",
+      "reorderHint": "Seret pegangan untuk mengurutkan, atau fokuskan lalu gunakan Spasi dan tombol panah.",
+      "move": "Pindahkan {column}",
+      "search": "Cari kolom"
+    },
+    "viewPreferences": {
+      "reset": "Atur ulang",
+      "done": "Selesai",
+      "saveError": "Tampilan Anda tidak dapat disimpan. Coba lagi."
+    },
+    "overviewCards": {
+      "label": "Kartu ringkasan",
+      "edit": "Edit kartu",
+      "description": "Pilih angka yang ditampilkan di Ringkasan.",
+      "networkLeftOut": "Belum termasuk data {networks}.",
+      "networkNone": "Belum ada data dari jaringan iklan mana pun."
+    },
+    "output": {
+      "download": "Unduh CSV",
+      "downloading": "Mengunduh…",
+      "print": "Cetak",
+      "downloadFailed": "File tidak dapat diunduh. Coba lagi.",
+      "tooLarge": {
+        "tooManyRows": "Laporan memiliki lebih dari 10.000 baris. Persempit rentang, jaringan, saluran, atau kotak masuk untuk mengunduhnya.",
+        "rangeTooLong": "Rentang lebih dari 366 hari. Pilih rentang yang lebih pendek untuk mengunduhnya.",
+        "fileTooLarge": "File akan lebih besar dari 8 MB. Pilih lebih sedikit kolom atau rentang yang lebih pendek."
+      }
+    },
+    "entity": {
+      "statusColumn": "Aktif/Nonaktif",
+      "selectColumn": "Pilih baris",
+      "select": "Pilih {name}",
+      "turnOnRow": "Aktifkan {name}",
+      "turnOffRow": "Nonaktifkan {name}",
+      "wait": "Tunggu {seconds} dtk sebelum mengubahnya lagi",
+      "status": {
+        "failed": "Perubahan tidak dapat dikirim. Coba lagi."
+      },
+      "result": {
+        "updated": "Diubah",
+        "unchanged": "Sudah sesuai",
+        "rejected": "Tidak diubah",
+        "unverified": "Belum dikonfirmasi: periksa status sebelum mencoba lagi"
+      },
+      "code": {
+        "invalidId": "ID tidak valid",
+        "notFound": "tidak ada di akun iklan yang terhubung",
+        "notConnected": "belum ada jaringan iklan yang terhubung",
+        "notSupported": "jaringan ini belum bisa melakukan ini di sini",
+        "inventoryUnavailable": "akun iklan tidak dapat dibaca saat ini",
+        "tooSoon": "diubah kurang dari 30 detik lalu",
+        "throttled": "jaringan membatasi permintaan: coba lagi nanti",
+        "permissionMissing": "koneksi tidak memiliki izin",
+        "reconnectRequired": "hubungkan ulang jaringan iklan",
+        "providerRejected": "jaringan menolak perubahan",
+        "providerUnavailable": "jaringan tidak merespons",
+        "writeUnconfirmed": "jaringan tidak mengonfirmasi perubahan",
+        "readBackFailed": "status baru tidak dapat dibaca"
+      },
+      "bulk": {
+        "label": "Baris terpilih",
+        "selected": "{count} baris dipilih",
+        "max": "Maksimal {max} baris sekaligus",
+        "turnOn": "Aktifkan",
+        "turnOff": "Nonaktifkan",
+        "clear": "Hapus pilihan"
+      },
+      "confirm": {
+        "title": "Aktifkan {count} item?",
+        "body": "Setelah aktif, iklan bisa langsung mulai memakai anggaran iklan Anda.",
+        "action": "{count, plural, one {Aktifkan} other {Aktifkan #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Perlu ditingkatkan} other {Perlu ditingkatkan (#)}}",
+        "open": "Saran jaringan iklan untuk {name} ({count})",
+        "title": "Perlu ditingkatkan",
+        "openInNetwork": "Buka di jaringan iklan",
+        "source": "Saran dari jaringan iklan, bukan dari kami."
       }
     }
   },

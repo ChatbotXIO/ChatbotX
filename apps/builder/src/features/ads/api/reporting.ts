@@ -128,7 +128,7 @@ export const adsReportingAuthenticatedAPI = {
     .route({
       method: "GET",
       path: "/workspaces/{workspaceId}/ads/reports/attributed-ads",
-      summary: "Get our numbers per ad or campaign",
+      summary: "Get our numbers per ad, ad set or campaign",
       tags: ["Ads"],
     })
     .input(adsAttributedAdsInputSchema)

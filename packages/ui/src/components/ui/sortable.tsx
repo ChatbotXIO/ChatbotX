@@ -108,6 +108,8 @@ type SortableRootProps<T> = DndContextProps & {
   strategy?: SortableContextProps["strategy"];
   orientation?: "vertical" | "horizontal" | "mixed";
   flatCursor?: boolean;
+  /** The name screen readers hear for an item; its id when omitted. */
+  getItemLabel?: (id: UniqueIdentifier) => string;
 } & (T extends object ? GetItemValue<T> : Partial<GetItemValue<T>>);
 
 function SortableRoot<T>(props: SortableRootProps<T>) {
@@ -121,6 +123,7 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
     orientation = "vertical",
     flatCursor = false,
     getItemValue: getItemValueProp,
+    getItemLabel = String,
     accessibility,
     ...sortableProps
   } = props;
@@ -160,8 +163,6 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
     (event: DragStartEvent) => {
       sortableProps.onDragStart?.(event);
 
-      if (event.activatorEvent.defaultPrevented) return;
-
       setActiveId(event.active.id);
     },
     [sortableProps.onDragStart],
@@ -170,8 +171,9 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
   const onDragEnd = React.useCallback(
     (event: DragEndEvent) => {
       sortableProps.onDragEnd?.(event);
-
-      if (event.activatorEvent.defaultPrevented) return;
+      // No `activatorEvent.defaultPrevented` opt-out: dnd-kit's KeyboardSensor
+      // prevents the default of the key that picks an item up, so it would
+      // drop every keyboard move.
 
       const { active, over } = event;
       if (over && active.id !== over?.id) {
@@ -197,8 +199,6 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
     (event: DragEndEvent) => {
       sortableProps.onDragCancel?.(event);
 
-      if (event.activatorEvent.defaultPrevented) return;
-
       setActiveId(null);
     },
     [sortableProps.onDragCancel],
@@ -207,7 +207,7 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
   const announcements: Announcements = React.useMemo(
     () => ({
       onDragStart({ active }) {
-        const activeValue = active.id.toString();
+        const activeValue = getItemLabel(active.id);
         return `Grabbed sortable item "${activeValue}". Current position is ${active.data.current?.sortable.index + 1} of ${value.length}. Use arrow keys to move, space to drop.`;
       },
       onDragOver({ active, over }) {
@@ -215,13 +215,13 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
           const overIndex = over.data.current?.sortable.index ?? 0;
           const activeIndex = active.data.current?.sortable.index ?? 0;
           const moveDirection = overIndex > activeIndex ? "down" : "up";
-          const activeValue = active.id.toString();
+          const activeValue = getItemLabel(active.id);
           return `Sortable item "${activeValue}" moved ${moveDirection} to position ${overIndex + 1} of ${value.length}.`;
         }
         return "Sortable item is no longer over a droppable area. Press escape to cancel.";
       },
       onDragEnd({ active, over }) {
-        const activeValue = active.id.toString();
+        const activeValue = getItemLabel(active.id);
         if (over) {
           const overIndex = over.data.current?.sortable.index ?? 0;
           return `Sortable item "${activeValue}" dropped at position ${overIndex + 1} of ${value.length}.`;
@@ -230,7 +230,7 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
       },
       onDragCancel({ active }) {
         const activeIndex = active.data.current?.sortable.index ?? 0;
-        const activeValue = active.id.toString();
+        const activeValue = getItemLabel(active.id);
         return `Sorting cancelled. Sortable item "${activeValue}" returned to position ${activeIndex + 1} of ${value.length}.`;
       },
       onDragMove({ active, over }) {
@@ -238,13 +238,13 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
           const overIndex = over.data.current?.sortable.index ?? 0;
           const activeIndex = active.data.current?.sortable.index ?? 0;
           const moveDirection = overIndex > activeIndex ? "down" : "up";
-          const activeValue = active.id.toString();
+          const activeValue = getItemLabel(active.id);
           return `Sortable item "${activeValue}" is moving ${moveDirection} to position ${overIndex + 1} of ${value.length}.`;
         }
         return "Sortable item is no longer over a droppable area. Press escape to cancel.";
       },
     }),
-    [value],
+    [value, getItemLabel],
   );
 
   const screenReaderInstructions: ScreenReaderInstructions = React.useMemo(

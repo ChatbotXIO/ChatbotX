@@ -3,9 +3,14 @@ import {
   type AdsBusinessUseCase,
   type AdsProviderErrorCategory,
   getAccountInsights,
+  getAccountRecommendations,
   getAdAccountDetails,
+  getAdSetInsights,
+  getCampaignInsights,
   getCompleteAdInsights,
+  listAccountAdSets,
   listAccountAds,
+  listAccountCampaigns,
 } from "@chatbotx.io/integration-facebook-ads"
 import { distributedStore } from "@chatbotx.io/redis"
 import { logger } from "../logger"
@@ -19,6 +24,7 @@ import type {
   ReportWarning,
   TooLargeReason,
 } from "./ad-performance-report-schema"
+import { mutationGenerationOf } from "./mutation-generation"
 import {
   type CandidateReadOutcome,
   type ReportingSourceRef,
@@ -79,7 +85,9 @@ export function readThroughCandidates<T>(
 /**
  * Same read through the cache (the entry lives exactly as long as it is fresh,
  * so no stale value exists to serve): a gate or a failure is the read's answer,
- * and nothing failed is ever cached.
+ * and nothing failed is ever cached. The key carries the account's mutation
+ * generation (`mutation-generation.ts`): after one of our status writes the
+ * next read goes to Meta, and a read that began before it is never served.
  */
 async function readCached<T>(
   scope: ReadScope,
@@ -92,9 +100,10 @@ async function readCached<T>(
   },
 ): Promise<ReadResult<T>> {
   let blockedGate: AdsThrottleGate | null = null
+  const generation = await mutationGenerationOf("meta", scope.adAccountId)
   try {
     const value = await getOrRevalidate<T>({
-      key: `ads:report:${spec.name}:${scope.workspaceId}:${scope.adAccountId}:${scope.fingerprint}`,
+      key: `ads:report:${spec.name}:${scope.workspaceId}:${scope.adAccountId}:${scope.fingerprint}:g${generation}`,
       ttlSeconds: spec.ttlSeconds,
       staleAfterSeconds: spec.ttlSeconds,
       lockWaitSeconds: spec.lockWaitSeconds,
@@ -248,6 +257,82 @@ export const readInventory = (scope: ReadScope) =>
         shouldStop,
       }),
     reject: truncatedFailure,
+  })
+
+/** Every campaign of the account, not archived or deleted (cached like the ad inventory); more than the bound is `tooLarge`. */
+export const readCampaignEntities = (scope: ReadScope) =>
+  readCached(scope, {
+    name: "campaigns",
+    businessUseCase: "ads_management",
+    ttlSeconds: INVENTORY_TTL_SECONDS,
+    lockWaitSeconds: INVENTORY_LOCK_WAIT_SECONDS,
+    read: (accessToken, shouldStop) =>
+      listAccountCampaigns({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        shouldStop,
+      }),
+    reject: truncatedFailure,
+  })
+
+/** Every ad set of the account, not archived or deleted (cached like the ad inventory); more than the bound is `tooLarge`. */
+export const readAdSetEntities = (scope: ReadScope) =>
+  readCached(scope, {
+    name: "adsets",
+    businessUseCase: "ads_management",
+    ttlSeconds: INVENTORY_TTL_SECONDS,
+    lockWaitSeconds: INVENTORY_LOCK_WAIT_SECONDS,
+    read: (accessToken, shouldStop) =>
+      listAccountAdSets({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        shouldStop,
+      }),
+    reject: truncatedFailure,
+  })
+
+/** Meta's advice for the account (`/act_<id>/recommendations`), cached like the inventory; a cut list keeps what was read. */
+export const readRecommendations = (scope: ReadScope) =>
+  readCached(scope, {
+    name: "recommendations",
+    businessUseCase: "ads_management",
+    ttlSeconds: INVENTORY_TTL_SECONDS,
+    read: (accessToken, shouldStop) =>
+      getAccountRecommendations({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        shouldStop,
+      }),
+  })
+
+type InsightsRange = { from: string; to: string }
+
+/** Every campaign's own insights for the range (its reach and frequency, not its ads' sum); more than the bound is `tooLarge`. */
+export const readCampaignInsights = (scope: ReadScope, range: InsightsRange) =>
+  readUncached(scope, {
+    businessUseCase: "ads_insights",
+    read: (accessToken, shouldStop) =>
+      getCampaignInsights({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        since: range.from,
+        until: range.to,
+        shouldStop,
+      }),
+  })
+
+/** Every ad set's own insights for the range; more than the bound is `tooLarge`. */
+export const readAdSetInsights = (scope: ReadScope, range: InsightsRange) =>
+  readUncached(scope, {
+    businessUseCase: "ads_insights",
+    read: (accessToken, shouldStop) =>
+      getAdSetInsights({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        since: range.from,
+        until: range.to,
+        shouldStop,
+      }),
   })
 
 /** Every ad's insights for the range; more than the bound is `tooLarge`. */

@@ -4477,7 +4477,9 @@
       "levels": {
         "label": "レポートのレベル",
         "ad": "広告",
-        "campaign": "キャンペーン"
+        "campaign": "キャンペーン",
+        "adSet": "広告セット",
+        "adGroup": "広告グループ"
       },
       "search": "名前またはIDで検索",
       "onlyConversations": "会話がある行のみ",
@@ -4501,7 +4503,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "操作"
+        "actions": "操作",
+        "budget": "予算",
+        "budgetRemaining": "残り",
+        "reach": "リーチ",
+        "frequency": "フリークエンシー",
+        "newMessagingConversations": "新しいメッセージの連絡先",
+        "messagingConversationsStarted": "開始されたメッセージスレッド",
+        "leads": "リード（Meta）",
+        "purchases": "購入",
+        "purchaseValue": "購入のコンバージョン値",
+        "purchaseRoas": "ROAS",
+        "comments": "投稿へのコメント",
+        "costPerClosedOrder": "成約注文あたりの費用",
+        "revenuePerSpend": "売上 / 費用",
+        "conversions": "コンバージョン（Google）",
+        "conversionsValue": "コンバージョン値（Google）",
+        "allConversions": "すべてのコンバージョン（Google）"
       },
       "help": {
         "conversations": "直前の7日間にどちらの方向のダイレクトメッセージもなかったお客様のダイレクトメッセージ。そのチャットで7日以内の最新の広告クリックに計上されます。",
@@ -4513,10 +4531,26 @@
         "revenue": "成約した注文の合計。通貨ごとに1行で、合算はしません。",
         "spend": "期間中に広告ネットワークが請求した金額。広告アカウントの通貨とタイムゾーンで表示します。",
         "impressions": "広告ネットワークが広告を表示した回数。",
-        "clicks": "広告ネットワークが数えたクリック数。ネットワークを1つ選んだときだけ合計します。",
-        "ctr": "クリック数をインプレッションで割った値。ネットワークを1つ選んだときだけ合計します。",
-        "cpc": "費用をクリック数で割った値。ネットワークを1つ選んだときだけ合計します。",
-        "cpm": "1,000インプレッションあたりの費用。"
+        "clicks": "Meta：リンクのクリック。Google：広告へのすべてのクリック。ネットワークを1つ選んだときだけ合計します。",
+        "ctr": "クリック数をインプレッションで割った値（Meta：リンクのクリック）。ネットワークを1つ選んだときだけ合計します。",
+        "cpc": "費用をクリック数で割った値（Meta：リンクのクリック）。ネットワークを1つ選んだときだけ合計します。",
+        "cpm": "1,000インプレッションあたりの費用。",
+        "budget": "1日または全期間で使える上限額。広告セットと広告には、キャンペーンまたは広告セットに設定された、消化元の予算が表示されます。",
+        "budgetRemaining": "通算予算から使った額を引いた値。",
+        "reach": "広告を1回以上見た人数：その行についてのネットワーク自身の数値で、行をまたいで合計しません。",
+        "frequency": "リーチした1人あたりのインプレッション数。行をまたいで合計しません。",
+        "newMessagingConversations": "初めてメッセージを送った人数（Metaの集計）。GoogleとTikTokにはこの数値はありません。",
+        "messagingConversationsStarted": "広告から始まった会話数（ネットワークの集計）。",
+        "leads": "Metaが広告に対して数えたすべてのリード：Metaの数値で、ChatbotXが数えた電話番号ではありません。",
+        "purchases": "ネットワークが記録した購入数。",
+        "purchaseValue": "ネットワークが記録した購入の金額。",
+        "purchaseRoas": "購入のコンバージョン値を費用で割った値（ネットワークの数値）。",
+        "comments": "ネットワークが数えたコメント数。",
+        "costPerClosedOrder": "費用を成約注文数で割った値。",
+        "revenuePerSpend": "ChatbotXの売上を同じ通貨の費用で割った値。",
+        "conversions": "Google が数えたコンバージョン：「コンバージョン」に含めるアクションのみ。Google はコンバージョンの一部を割り当てることがあります。合計はネットワークを 1 つ選んだときだけ表示されます。",
+        "conversionsValue": "それらのコンバージョンの Google 上の値（広告アカウントの通貨）。合計はネットワークを 1 つ選んだときだけ表示されます。",
+        "allConversions": "Google がこの広告について記録したすべてのコンバージョン アクション（「コンバージョン」に含めないものも含む）。合計はネットワークを 1 つ選んだときだけ表示されます。"
       },
       "row": {
         "unknownAd": "広告不明",
@@ -4524,16 +4558,31 @@
         "adWithId": "{network}広告 {id}",
         "googleAdWithId": "Google広告 {adId} · 広告グループ {adGroupId}",
         "campaignWithId": "{network}キャンペーン {id}",
-        "noNetwork": "広告ネットワーク不明"
+        "noNetwork": "広告ネットワーク不明",
+        "adSetWithId": "{network}の広告セット{id}",
+        "unknownAdSet": "不明な広告セット",
+        "performanceMax": "P-MAX：Google にはこのキャンペーンの広告グループや広告がありません。",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google 広告グループ {id}"
       },
       "missing": {
         "noNetwork": "クリックに、どの広告ネットワークから来たかの情報がありませんでした。",
         "notConnected": "{network}が接続されていないため、数値は表示されません。",
         "unavailable": "{network}の数値を現在読み取れませんでした。",
-        "campaignOnly": "{network}は数値をキャンペーン単位でのみ提供します。キャンペーンのレベルをご覧ください。",
         "notReturned": "{network}はこの期間のこの行を返しませんでした。",
         "acrossNetworks": "ネットワーク間では合算しません。合計を見るにはネットワークを1つ選んでください。",
-        "noNetworkData": "これらの行には広告ネットワークの数値がありません。"
+        "noNetworkData": "これらの行には広告ネットワークの数値がありません。",
+        "unsupported": "{network}にはこの数値がありません。",
+        "unsupportedHere": "{network}のこの数値は次のレベルだけです：{levels}。",
+        "notReadYet": "{network}の数値はまだ読み込んでいません。",
+        "narrowed": "{network}はキャンペーン全体の数値を返すため、チャネルや受信箱で絞り込むと表示されません。",
+        "summedAds": "チャネルや受信箱で絞り込むと、この行は配下の広告の合計になり、リーチした人数は合計できません。",
+        "noBudget": "このレベルには予算が設定されていません。",
+        "otherCurrency": "売上と費用の通貨が異なります。",
+        "severalCurrencies": "費用が複数の通貨にまたがるため、注文数で割りません。",
+        "noTotal": "予算は合計しません。",
+        "noTotalReach": "合計しません：1人が複数の広告を見ることがあります。",
+        "reachRangeTooLong": "{network} のリーチは 92 日以内の期間でのみ取得できます。"
       },
       "coverage": {
         "title": "広告ネットワークの数値の一部がありません。自社の数値は完全です。",
@@ -4559,7 +4608,8 @@
       "infoTip": {
         "title": "このページの集計方法",
         "body": "どのネットワーク（Meta、Google、TikTok）も同じルールです。会話、電話番号、注文は、7日以内のお客様の最新の広告クリックに計上されます。注文も集計します。集計開始前の日は「\"-\"」と表示されます。APIで読み取るレポートはこれまでどおりです。",
-        "dismiss": "わかりました"
+        "dismiss": "わかりました",
+        "linkClicks": "Metaのクリック列はリンクのクリックを使うようになりました（クリック数は減り、CTRは下がり、CPCは上がります）。APIはすべてのクリックの項目を残します。"
       },
       "sortCurrency": "金額の並べ替えに使う通貨",
       "noMatch": "フィルターに一致するものがありません",
@@ -4571,6 +4621,129 @@
       },
       "rowActions": {
         "seeContacts": "この広告をクリックした連絡先を見る"
+      },
+      "budget": {
+        "daily": "1日",
+        "lifetime": "通算",
+        "of": {
+          "campaign": "キャンペーンの予算",
+          "adSet": "広告セットの予算"
+        },
+        "shared": "共有予算、使用しているキャンペーン数：{count}"
+      },
+      "status": {
+        "delivery": "配信：{status}",
+        "switchOn": "スイッチ：オン",
+        "switchOff": "スイッチ：オフ",
+        "review": "{count, plural, other {審査メモ#件}}"
+      },
+      "drill": {
+        "label": "表示中の範囲",
+        "clear": "すべて表示"
+      },
+      "summedAdsNote": "チャネルや受信箱で絞り込むと、キャンペーンや広告セットのネットワーク数値は該当する広告の合計になるため、リーチとフリークエンシーは表示されません。",
+      "performanceMaxNote": "Google の P-MAX キャンペーン（{count}）には広告グループや広告がないため、このタブの合計はキャンペーンより少なくなります。",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "レスポンシブ検索広告",
+        "EXPANDED_TEXT_AD": "拡張テキスト広告",
+        "TEXT_AD": "テキスト広告",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "動的検索広告",
+        "CALL_AD": "電話専用広告",
+        "RESPONSIVE_DISPLAY_AD": "レスポンシブ ディスプレイ広告",
+        "SHOPPING_PRODUCT_AD": "ショッピング広告",
+        "APP_AD": "アプリ広告"
+      }
+    },
+    "columnsDrawer": {
+      "open": "列をカスタマイズ",
+      "title": "列をカスタマイズ",
+      "description": "広告レポートの列を選びます。変更はすべてあなた用に保存されます。",
+      "presets": "プリセット",
+      "preset": {
+        "performance": "成果",
+        "leads": "リード",
+        "sales": "販売",
+        "messages": "メッセージ",
+        "delivery": "配信"
+      },
+      "shown": "表示中（{count}）",
+      "reorderHint": "ハンドルをドラッグして並べ替えるか、フォーカスしてスペースキーと矢印キーを使います。",
+      "move": "{column}を移動",
+      "search": "列を検索"
+    },
+    "viewPreferences": {
+      "reset": "リセット",
+      "done": "完了",
+      "saveError": "表示を保存できませんでした。もう一度お試しください。"
+    },
+    "overviewCards": {
+      "label": "概要のカード",
+      "edit": "カードを編集",
+      "description": "概要に表示する数値を選びます。",
+      "networkLeftOut": "{networks}のデータは含まれていません。",
+      "networkNone": "広告ネットワークのデータはまだありません。"
+    },
+    "output": {
+      "download": "CSVをダウンロード",
+      "downloading": "ダウンロード中…",
+      "print": "印刷",
+      "downloadFailed": "ファイルをダウンロードできませんでした。もう一度お試しください。",
+      "tooLarge": {
+        "tooManyRows": "レポートが10,000行を超えています。期間、ネットワーク、チャネル、または受信箱を絞り込んでからダウンロードしてください。",
+        "rangeTooLong": "期間が366日を超えています。短い期間を選んでからダウンロードしてください。",
+        "fileTooLarge": "ファイルが8 MBを超えます。列を減らすか、期間を短くしてください。"
+      }
+    },
+    "entity": {
+      "statusColumn": "オン/オフ",
+      "selectColumn": "行を選択",
+      "select": "{name}を選択",
+      "turnOnRow": "{name}をオンにする",
+      "turnOffRow": "{name}をオフにする",
+      "wait": "再度変更するまで{seconds}秒お待ちください",
+      "status": {
+        "failed": "変更を送信できませんでした。もう一度お試しください。"
+      },
+      "result": {
+        "updated": "変更済み",
+        "unchanged": "すでに設定済み",
+        "rejected": "未変更",
+        "unverified": "未確認：再試行する前にステータスを確認してください"
+      },
+      "code": {
+        "invalidId": "無効なID",
+        "notFound": "接続済みの広告アカウントに見つかりません",
+        "notConnected": "広告ネットワークが接続されていません",
+        "notSupported": "このネットワークではまだここで実行できません",
+        "inventoryUnavailable": "広告アカウントを今は読み取れません",
+        "tooSoon": "30秒以内に変更されました",
+        "throttled": "ネットワークがリクエストを制限中です：後でお試しください",
+        "permissionMissing": "接続に権限がありません",
+        "reconnectRequired": "広告ネットワークを再接続してください",
+        "providerRejected": "ネットワークが変更を拒否しました",
+        "providerUnavailable": "ネットワークが応答しません",
+        "writeUnconfirmed": "ネットワークが変更を確認しませんでした",
+        "readBackFailed": "新しいステータスを読み取れませんでした"
+      },
+      "bulk": {
+        "label": "選択した行",
+        "selected": "{count}行を選択中",
+        "max": "一度に最大{max}行",
+        "turnOn": "オンにする",
+        "turnOff": "オフにする",
+        "clear": "選択を解除"
+      },
+      "confirm": {
+        "title": "{count}件をオンにしますか？",
+        "body": "オンにすると、すぐに広告予算の消化が始まる場合があります。",
+        "action": "{count, plural, one {オンにする} other {#件をオンにする}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {改善が必要} other {改善が必要 (#)}}",
+        "open": "{name}への広告ネットワークの提案（{count}）",
+        "title": "改善が必要",
+        "openInNetwork": "広告ネットワークで開く",
+        "source": "提案は広告ネットワークによるもので、当社のものではありません。"
       }
     }
   },

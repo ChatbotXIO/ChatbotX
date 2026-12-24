@@ -59,6 +59,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.exportReport",
+    "path": "/v1/ads/reports/export",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getAdConversationsReport",
     "path": "/v1/ads/reports/conversations",
   },
@@ -116,6 +121,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getDailyPerformanceReport",
     "path": "/v1/ads/reports/daily-performance",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getEntityRecommendations",
+    "path": "/v1/ads/entities/recommendations",
   },
   {
     "method": "GET",
@@ -246,6 +256,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "ads.toggleRuleStatus",
     "path": "/v1/ads/conversion-rules/{id}/status",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ads.updateEntityStatus",
+    "path": "/v1/ads/entities/status",
   },
   {
     "method": "PATCH",

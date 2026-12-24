@@ -275,6 +275,17 @@ describe("the union build", () => {
       messagingConversationsStarted: 9,
       conversations: 3,
       costPerConversation: 12,
+      // Added in PR 3: not read in this fixture, so null (never 0); frequency is never summed.
+      frequency: null,
+      linkClicks: null,
+      linkCtr: null,
+      linkCpc: null,
+      newMessagingConversations: null,
+      leads: null,
+      purchases: null,
+      purchaseValue: null,
+      purchaseRoas: null,
+      comments: null,
     })
     expect(report.rows.map((row) => [row.adId, row.adAccountId])).toEqual([
       ["act_1-ad", "act_1"],

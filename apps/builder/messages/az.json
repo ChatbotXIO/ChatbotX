@@ -5461,7 +5461,9 @@
       "levels": {
         "label": "Hesabat səviyyəsi",
         "ad": "Reklamlar",
-        "campaign": "Kampaniyalar"
+        "campaign": "Kampaniyalar",
+        "adSet": "Reklam dəstləri",
+        "adGroup": "Reklam qrupları"
       },
       "search": "Ad və ya ID ilə axtar",
       "onlyConversations": "Yalnız söhbəti olan sətirlər",
@@ -5485,7 +5487,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Əməliyyatlar"
+        "actions": "Əməliyyatlar",
+        "budget": "Büdcə",
+        "budgetRemaining": "Qalıq",
+        "reach": "Əhatə",
+        "frequency": "Tezlik",
+        "newMessagingConversations": "Yeni mesaj əlaqələri",
+        "messagingConversationsStarted": "Başladılmış mesaj söhbətləri",
+        "leads": "Potensial müştərilər (Meta)",
+        "purchases": "Alışlar",
+        "purchaseValue": "Alışların konversiya dəyəri",
+        "purchaseRoas": "ROAS",
+        "comments": "Paylaşım şərhləri",
+        "costPerClosedOrder": "Bağlanmış sifariş başına xərc",
+        "revenuePerSpend": "Gəlir / xərc",
+        "conversions": "Konversiyalar (Google)",
+        "conversionsValue": "Konversiya dəyəri (Google)",
+        "allConversions": "Bütün konversiyalar (Google)"
       },
       "help": {
         "conversations": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesajı olmayan birbaşa mesajı; həmin çatda 7 gün ərzində ən yeni reklam klikinə aid edilir.",
@@ -5497,10 +5515,26 @@
         "revenue": "Bağlanmış sifarişlərin cəmi, hər valyuta üçün bir sətir, heç vaxt bir-birinə əlavə edilmir.",
         "spend": "Reklam şəbəkəsinin dövr üçün tutduğu məbləğ, reklam hesabının valyutası və saat qurşağı ilə.",
         "impressions": "Reklam şəbəkəsinin reklamı neçə dəfə göstərdiyi.",
-        "clicks": "Reklam şəbəkəsinin saydığı kliklər. Yalnız bir şəbəkə seçiləndə toplanır.",
-        "ctr": "Kliklərin göstərimlərə bölünməsi. Yalnız bir şəbəkə seçiləndə toplanır.",
-        "cpc": "Xərcin kliklərə bölünməsi. Yalnız bir şəbəkə seçiləndə toplanır.",
-        "cpm": "Hər 1.000 göstərim üçün xərc."
+        "clicks": "Meta: link klikləri. Google: reklama edilən bütün kliklər. Yalnız bir şəbəkə seçiləndə toplanır.",
+        "ctr": "Kliklər bölünsün göstərimlərə (Meta: link klikləri). Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpc": "Xərc bölünsün kliklərə (Meta: link klikləri). Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpm": "Hər 1.000 göstərim üçün xərc.",
+        "budget": "Gündəlik və ya bütün müddət üçün xərclənəcək maksimum məbləğ. Reklam dəsti və ya reklam kampaniyasında və ya dəstində təyin olunan, xərclədiyi büdcəni göstərir.",
+        "budgetRemaining": "Ümumi büdcədən xərclənən çıxılır.",
+        "reach": "Reklamı ən azı bir dəfə görən insanlar: şəbəkənin sətir üçün öz rəqəmi, sətirlər arasında heç vaxt toplanmır.",
+        "frequency": "Əhatə olunan şəxs başına göstərim. Sətirlər arasında heç vaxt toplanmır.",
+        "newMessagingConversations": "Meta-nın saydığı kimi ilk dəfə yazan insanlar. Google və TikTok-da bu rəqəm yoxdur.",
+        "messagingConversationsStarted": "Şəbəkənin saydığı kimi reklamdan başlayan söhbətlər.",
+        "leads": "Meta-nın reklam üçün saydığı hər potensial müştəri: Meta-nın öz rəqəmi, ChatbotX-in saydığı telefon nömrələri deyil.",
+        "purchases": "Şəbəkənin qeyd etdiyi alışlar.",
+        "purchaseValue": "Şəbəkənin qeyd etdiyi alışlardan gələn pul.",
+        "purchaseRoas": "Alışların konversiya dəyəri bölünsün xərcə, şəbəkənin rəqəmlərinə görə.",
+        "comments": "Şəbəkənin saydığı şərhlər.",
+        "costPerClosedOrder": "Xərc bölünsün bağlanmış sifarişlərə.",
+        "revenuePerSpend": "ChatbotX-dəki gəlir bölünsün xərcə, eyni valyutada.",
+        "conversions": "Google-un saydığı konversiyalar: yalnız Konversiyalar sütununa daxil olan əməliyyatlar. Google konversiyanın bir hissəsini aid edə bilər. Cəm yalnız bir şəbəkə seçiləndə göstərilir.",
+        "conversionsValue": "Bu konversiyaların Google-a görə dəyəri, reklam hesabının valyutasında. Cəm yalnız bir şəbəkə seçiləndə göstərilir.",
+        "allConversions": "Google-un reklam üçün qeydə aldığı hər konversiya əməliyyatı, Konversiyalara daxil olmayanlar da. Cəm yalnız bir şəbəkə seçiləndə göstərilir."
       },
       "row": {
         "unknownAd": "Reklam naməlumdur",
@@ -5508,16 +5542,31 @@
         "adWithId": "{network} reklamı {id}",
         "googleAdWithId": "Google reklamı {adId} · reklam qrupu {adGroupId}",
         "campaignWithId": "{network} kampaniyası {id}",
-        "noNetwork": "Reklam şəbəkəsi naməlumdur"
+        "noNetwork": "Reklam şəbəkəsi naməlumdur",
+        "adSetWithId": "{network} reklam dəsti {id}",
+        "unknownAdSet": "Naməlum reklam dəsti",
+        "performanceMax": "Performance Max: Google-da bunun üçün reklam qrupu və ya reklam yoxdur.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google reklam qrupu {id}"
       },
       "missing": {
         "noNetwork": "Klik hansı reklam şəbəkəsindən gəldiyini bildirmədi.",
         "notConnected": "{network} qoşulmayıb, ona görə rəqəmləri göstərilmir.",
         "unavailable": "{network} rəqəmlərini indi oxumaq mümkün olmadı.",
-        "campaignOnly": "{network} rəqəmləri yalnız kampaniya üzrə verir. Kampaniyalar səviyyəsinə baxın.",
         "notReturned": "{network} bu sətri dövr üçün qaytarmadı.",
         "acrossNetworks": "Şəbəkələr arasında toplanmır. Yekunu görmək üçün bir şəbəkə seçin.",
-        "noNetworkData": "Bu sətirlər üçün reklam şəbəkəsi rəqəmi yoxdur."
+        "noNetworkData": "Bu sətirlər üçün reklam şəbəkəsi rəqəmi yoxdur.",
+        "unsupported": "{network} bu rəqəmə malik deyil.",
+        "unsupportedHere": "{network} bu rəqəmə yalnız burada malikdir: {levels}.",
+        "notReadYet": "{network} rəqəmlərini hələ oxumuruq.",
+        "narrowed": "{network} bütün kampaniya üçün rəqəm verir, ona görə kanal və ya gələnlər qutusu filtri ilə göstərilmir.",
+        "summedAds": "Kanal və ya gələnlər qutusu filtri ilə bu sətir reklamlarının cəmidir və əhatə olunan insanlar toplana bilməz.",
+        "noBudget": "Bu səviyyədə büdcə təyin olunmayıb.",
+        "otherCurrency": "Gəlir və xərc fərqli valyutalardadır.",
+        "severalCurrencies": "Xərc bir neçə valyutadadır, ona görə sifarişlərə bölünmür.",
+        "noTotal": "Büdcələr toplanmır.",
+        "noTotalReach": "Toplanmır: bir şəxs bir neçə reklam görə bilər.",
+        "reachRangeTooLong": "{network} əhatəni yalnız 92 günə qədər olan dövrlər üçün verir."
       },
       "coverage": {
         "title": "Bəzi reklam şəbəkəsi rəqəmləri çatışmır. Bizim öz rəqəmlərimiz tamdır.",
@@ -5543,7 +5592,8 @@
       "infoTip": {
         "title": "Bu səhifə necə sayır",
         "body": "Hər şəbəkə (Meta, Google, TikTok) bir qaydaya əməl edir: söhbət, telefon nömrəsi və ya sifariş müştərinin 7 gün ərzində ən yeni reklam klikinə aid edilir. Sifarişlər də sayılır. Sayımın başlamasından əvvəlki günlərdə \"-\" göstərilir. API ilə oxunan hesabatlar əvvəlki kimi qalır.",
-        "dismiss": "Anladım"
+        "dismiss": "Anladım",
+        "linkClicks": "Meta klik sütunları artıq link kliklərindən istifadə edir (daha az klik, daha aşağı CTR, daha yüksək CPC). API bütün klik sahələrini saxlayır."
       },
       "sortCurrency": "Məbləğləri bu valyutada sırala",
       "noMatch": "Filtrlərə uyğun heç nə yoxdur",
@@ -5555,6 +5605,129 @@
       },
       "rowActions": {
         "seeContacts": "Bu reklama klikləyən kontaktlara bax"
+      },
+      "budget": {
+        "daily": "Gündəlik",
+        "lifetime": "Bütün müddət",
+        "of": {
+          "campaign": "Kampaniya büdcəsi",
+          "adSet": "Reklam dəsti büdcəsi"
+        },
+        "shared": "Ortaq büdcə, istifadə edən kampaniyalar: {count}"
+      },
+      "status": {
+        "delivery": "Yayım: {status}",
+        "switchOn": "Açar: açıq",
+        "switchOff": "Açar: bağlı",
+        "review": "{count, plural, one {# yoxlama qeydi} other {# yoxlama qeydi}}"
+      },
+      "drill": {
+        "label": "Baxılan yer",
+        "clear": "Hamısını göstər"
+      },
+      "summedAdsNote": "Kanal və ya gələnlər qutusu filtri ilə kampaniyanın və ya reklam dəstinin şəbəkə rəqəmləri uyğun reklamlarının cəmidir, ona görə əhatə və tezlik göstərilmir.",
+      "performanceMaxNote": "Google Performance Max kampaniyalarının ({count}) reklam qrupu və ya reklamı yoxdur, ona görə bu tabın cəmi Kampaniyalardan azdır.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Uyğunlaşan axtarış reklamı",
+        "EXPANDED_TEXT_AD": "Genişləndirilmiş mətn reklamı",
+        "TEXT_AD": "Mətn reklamı",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dinamik axtarış reklamı",
+        "CALL_AD": "Zəng reklamı",
+        "RESPONSIVE_DISPLAY_AD": "Uyğunlaşan displey reklamı",
+        "SHOPPING_PRODUCT_AD": "Alış-veriş reklamı",
+        "APP_AD": "Tətbiq reklamı"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Sütunları fərdiləşdir",
+      "title": "Sütunları fərdiləşdir",
+      "description": "Reklamlar hesabatının sütunlarını seçin. Hər dəyişiklik sizin üçün saxlanılır.",
+      "presets": "Hazır dəstlər",
+      "preset": {
+        "performance": "Performans",
+        "leads": "Potensial müştərilər",
+        "sales": "Satışlar",
+        "messages": "Mesajlar",
+        "delivery": "Yayım"
+      },
+      "shown": "Göstərilən ({count})",
+      "reorderHint": "Sıranı dəyişmək üçün tutacağı sürüşdürün, ya da fokuslayıb Boşluq və ox düymələrindən istifadə edin.",
+      "move": "{column} köçür",
+      "search": "Sütun axtar"
+    },
+    "viewPreferences": {
+      "reset": "Sıfırla",
+      "done": "Hazır",
+      "saveError": "Görünüşünüz saxlanılmadı. Yenidən cəhd edin."
+    },
+    "overviewCards": {
+      "label": "İcmal kartları",
+      "edit": "Kartları redaktə et",
+      "description": "İcmalda göstəriləcək rəqəmləri seçin.",
+      "networkLeftOut": "{networks} məlumatları daxil deyil.",
+      "networkNone": "Hələ heç bir reklam şəbəkəsindən məlumat yoxdur."
+    },
+    "output": {
+      "download": "CSV yüklə",
+      "downloading": "Yüklənir…",
+      "print": "Çap et",
+      "downloadFailed": "Fayl yüklənmədi. Yenidən cəhd edin.",
+      "tooLarge": {
+        "tooManyRows": "Hesabatda 10.000-dən çox sətir var. Yükləmək üçün aralığı, şəbəkəni, kanalı və ya gələnlər qutularını daraldın.",
+        "rangeTooLong": "Aralıq 366 gündən uzundur. Yükləmək üçün daha qısa aralıq seçin.",
+        "fileTooLarge": "Fayl 8 MB-dan böyük olacaq. Daha az sütun və ya daha qısa aralıq seçin."
+      }
+    },
+    "entity": {
+      "statusColumn": "Aç/Bağla",
+      "selectColumn": "Sətirləri seç",
+      "select": "{name} seç",
+      "turnOnRow": "{name} aç",
+      "turnOffRow": "{name} bağla",
+      "wait": "Yenidən dəyişməzdən əvvəl {seconds} san gözləyin",
+      "status": {
+        "failed": "Dəyişiklik göndərilmədi. Yenidən cəhd edin."
+      },
+      "result": {
+        "updated": "Dəyişdirildi",
+        "unchanged": "Artıq belədir",
+        "rejected": "Dəyişdirilmədi",
+        "unverified": "Təsdiqlənmədi: yenidən cəhd etməzdən əvvəl statusu yoxlayın"
+      },
+      "code": {
+        "invalidId": "yanlış ID",
+        "notFound": "qoşulmuş reklam hesablarınızda tapılmadı",
+        "notConnected": "reklam şəbəkəsi qoşulmayıb",
+        "notSupported": "bu şəbəkə burada hələ bunu edə bilmir",
+        "inventoryUnavailable": "reklam hesabı indi oxunmur",
+        "tooSoon": "30 saniyədən az əvvəl dəyişdirilib",
+        "throttled": "şəbəkə sorğuları məhdudlaşdırır: sonra cəhd edin",
+        "permissionMissing": "bağlantının icazəsi yoxdur",
+        "reconnectRequired": "reklam şəbəkəsini yenidən qoşun",
+        "providerRejected": "şəbəkə dəyişikliyi rədd etdi",
+        "providerUnavailable": "şəbəkə cavab vermir",
+        "writeUnconfirmed": "şəbəkə dəyişikliyi təsdiqləmədi",
+        "readBackFailed": "yeni status oxunmadı"
+      },
+      "bulk": {
+        "label": "Seçilmiş sətirlər",
+        "selected": "{count} sətir seçildi",
+        "max": "Bir dəfəyə ən çox {max} sətir",
+        "turnOn": "Aç",
+        "turnOff": "Bağla",
+        "clear": "Seçimi təmizlə"
+      },
+      "confirm": {
+        "title": "{count} element açılsın?",
+        "body": "Açıldıqdan sonra reklam büdcənizi dərhal xərcləməyə başlaya bilər.",
+        "action": "{count, plural, one {Aç} other {# elementi aç}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Təkmilləşdirmə lazımdır} other {Təkmilləşdirmə lazımdır (#)}}",
+        "open": "{name} üçün reklam şəbəkəsinin tövsiyələri ({count})",
+        "title": "Təkmilləşdirmə lazımdır",
+        "openInNetwork": "Reklam şəbəkəsində aç",
+        "source": "Tövsiyələri reklam şəbəkəsi göndərir, biz yox."
       }
     }
   },

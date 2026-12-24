@@ -11,7 +11,7 @@ const context = { locale: "en", currency: "USD" }
 
 describe("formatAdMetric", () => {
   test("writes Meta's CTR, already a percentage, once", () => {
-    expect(formatAdMetric("ctr", 2.5, context)).toBe("2.50%")
+    expect(formatAdMetric("linkCtr", 2.5, context)).toBe("2.50%")
   })
 
   test("writes a missing value as a dash, never as zero", () => {

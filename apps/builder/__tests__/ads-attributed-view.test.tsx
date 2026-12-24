@@ -1,9 +1,5 @@
 // @vitest-environment jsdom
 
-import type {
-  AttributedAdsRow,
-  ReadyAdsAttributedAds,
-} from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import {
   NuqsTestingAdapter,
@@ -14,8 +10,21 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { AdsAttributedView } from "@/features/ads/components/ads-attributed-view"
 import type { AdsInboxOption } from "@/features/ads/hooks/use-ads-report-scope"
+import {
+  ATTRIBUTED_RANGE,
+  attributedReport,
+  attributedRow,
+  networkData,
+  networkEntry,
+} from "./helpers/ads-attributed-fixtures"
 
-const mocks = vi.hoisted(() => ({ getAttributedAds: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  getAttributedAds: vi.fn(),
+  getViewPreferences: vi.fn(),
+  updateViewPreferences: vi.fn(),
+  updateEntityStatus: vi.fn(),
+  getEntityRecommendations: vi.fn(),
+}))
 
 vi.mock("next-intl", () => ({
   // Keys with their values, so a test reads the params a message got.
@@ -88,116 +97,22 @@ vi.mock("@chatbotx.io/ui/components/ui/dropdown-menu", () => ({
     children,
 }))
 vi.mock("@/lib/orpc/orpc", () => ({
-  client: { adsAPI: { getAttributedAds: mocks.getAttributedAds } },
+  client: {
+    adsAPI: {
+      getAttributedAds: mocks.getAttributedAds,
+      getViewPreferences: mocks.getViewPreferences,
+      updateViewPreferences: mocks.updateViewPreferences,
+      updateEntityStatus: mocks.updateEntityStatus,
+      getEntityRecommendations: mocks.getEntityRecommendations,
+    },
+  },
 }))
 
 const HELP_KEY = /ads\.attributed\.help\./
 
-const EFFECTIVE = {
-  from: "2026-12-09T17:00:00.000Z",
-  to: "2026-12-12T17:00:00.000Z",
-}
-
-const row = (patch: Partial<AttributedAdsRow> = {}): AttributedAdsRow => ({
-  key: "meta:111",
-  network: "meta",
-  adKey: "111",
-  campaignId: "c1",
-  name: "Summer sale",
-  campaignName: "Summer",
-  adAccountId: "act_9",
-  conversations: 4,
-  phones: 3,
-  newOrders: 2,
-  closedOrders: 1,
-  unknownOrders: 0,
-  closeRate: 0.5,
-  revenueByCurrency: [{ amount: "500000", currency: "VND" }],
-  networkData: {
-    currency: "USD",
-    spend: 12.5,
-    impressions: 1000,
-    clicks: 25,
-    ctr: 2.5,
-    cpc: 0.5,
-    cpm: 12.5,
-    status: "active",
-  },
-  ...patch,
-})
-
-const report = (
-  patch: Partial<ReadyAdsAttributedAds> = {},
-): ReadyAdsAttributedAds => ({
-  state: "ready",
-  level: "ad",
-  timezone: "Asia/Ho_Chi_Minh",
-  requestedRange: EFFECTIVE,
-  effectiveRange: EFFECTIVE,
-  expandedToWholeDays: false,
-  attributionVersion: "last_touch_7d_v1",
-  phoneCountMode: "perAdClick",
-  dataAsOf: "2026-12-24T00:00:00.000Z",
-  provisionalSince: "2026-12-21T00:00:00.000Z",
-  coverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
-  orderCoverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
-  rows: [
-    row(),
-    row({
-      key: "google:~",
-      network: "google",
-      adKey: null,
-      campaignId: null,
-      name: null,
-      campaignName: null,
-      adAccountId: null,
-      networkData: null,
-    }),
-  ],
-  totals: {
-    conversations: 6,
-    phones: 4,
-    newOrders: 3,
-    closedOrders: 1,
-    unknownOrders: 1,
-    closeRate: 0.5,
-    revenueByCurrency: [{ amount: "500000", currency: "VND" }],
-    networkByCurrency: [
-      {
-        currency: "USD",
-        spend: 12.5,
-        impressions: 1000,
-        clicks: 25,
-        ctr: 2.5,
-        cpc: 0.5,
-        cpm: 12.5,
-      },
-    ],
-  },
-  page: 1,
-  perPage: 25,
-  totalCount: 2,
-  pageCount: 1,
-  networkCoverage: [
-    {
-      network: "meta",
-      state: "connected",
-      dataLevel: "ad",
-      timezone: "Asia/Ho_Chi_Minh",
-      dataAsOf: "2026-12-24T00:00:00.000Z",
-      isStale: false,
-    },
-    {
-      network: "google",
-      state: "notConnected",
-      dataLevel: null,
-      timezone: null,
-      dataAsOf: null,
-      isStale: false,
-    },
-  ],
-  ...patch,
-})
+const EFFECTIVE = ATTRIBUTED_RANGE
+const row = attributedRow
+const report = attributedReport
 
 const inboxOptions = [
   { id: "11", name: "Page A", channel: "messenger" },
@@ -217,6 +132,21 @@ describe("AdsAttributedView", () => {
     vi.stubGlobal("PointerEvent", MouseEvent)
     window.localStorage.clear()
     mocks.getAttributedAds.mockReset()
+    mocks.getViewPreferences.mockReset()
+    mocks.getViewPreferences.mockResolvedValue({
+      columns: null,
+      overviewCards: null,
+    })
+    mocks.updateViewPreferences.mockReset()
+    mocks.updateViewPreferences.mockImplementation(
+      async ({ columns, overviewCards }) => ({
+        columns: columns ?? null,
+        overviewCards: overviewCards ?? null,
+      }),
+    )
+    mocks.updateEntityStatus.mockReset()
+    mocks.getEntityRecommendations.mockReset()
+    mocks.getEntityRecommendations.mockResolvedValue({ results: [] })
     onUrlUpdate = vi.fn<OnUrlUpdateFunction>()
     container = document.createElement("div")
     document.body.append(container)
@@ -347,9 +277,10 @@ describe("AdsAttributedView", () => {
     const groups = Array.from(
       container.querySelectorAll("thead th[scope=colgroup]"),
     ).map((cell) => [cell.textContent, cell.getAttribute("colspan")])
+    // The default preset (Performance): six of ours, seven of the network's.
     expect(groups).toEqual([
-      ["ads.attributed.groups.own", "7"],
-      ["ads.attributed.groups.network", "6"],
+      ["ads.attributed.groups.own", "6"],
+      ["ads.attributed.groups.network", "7"],
     ])
     const titled = container.querySelectorAll("thead tr:nth-child(2) th")
     expect(titled).toHaveLength(13)
@@ -367,27 +298,22 @@ describe("AdsAttributedView", () => {
     const [meta, unknown] = bodyRows()
     expect(meta?.[0]).toContain("Summer sale")
     expect(meta?.[0]).toContain("Summer")
-    expect(meta?.slice(1, 8)).toEqual([
-      "4",
-      "3",
-      "2",
-      "1",
-      "0",
-      "50%",
-      "₫500,000",
-    ])
-    expect(meta?.slice(8, 14)).toEqual([
+    // closed, new, revenue, phones, conversations, close rate
+    expect(meta?.slice(1, 7)).toEqual(["1", "2", "₫500,000", "3", "4", "50%"])
+    // budget, spend, impressions, reach, then Meta's link clicks, CTR, CPC
+    expect(meta?.slice(7, 14)).toEqual([
+      "-",
       "$12.50",
       "1,000",
-      "25",
-      "2.5%",
-      "$0.50",
-      "$12.50",
+      "800",
+      "20",
+      "2%",
+      "$0.63",
     ])
     // Ad unknown, Google not connected: our numbers, network columns "-".
     expect(unknown?.[0]).toContain("ads.attributed.row.unknownAd")
     expect(unknown?.[0]).toContain("ads.attributed.row.unknownCampaign")
-    expect(unknown?.slice(8, 14).every((text) => text === "-")).toBe(true)
+    expect(unknown?.slice(7, 14).every((text) => text === "-")).toBe(true)
     const dash = container
       .querySelectorAll("tbody tr")[1]
       ?.querySelector("[data-missing]")
@@ -425,26 +351,29 @@ describe("AdsAttributedView", () => {
 
     render()
     await waitForTable()
-    expect(footer().slice(8, 14)).toEqual([
+    // budget and reach never; link clicks, CTR, CPC only with one network
+    expect(footer().slice(7, 14)).toEqual([
+      "-",
       "$12.50",
       "1,000",
       "-",
       "-",
       "-",
-      "$12.50",
+      "-",
     ])
     act(() => root.unmount())
     root = createRoot(container)
 
     render("from=2026-12-10&to=2026-12-12&network=meta")
     await waitForTable()
-    expect(footer().slice(8, 14)).toEqual([
+    expect(footer().slice(7, 14)).toEqual([
+      "-",
       "$12.50",
       "1,000",
-      "25",
-      "2.5%",
-      "$0.50",
-      "$12.50",
+      "-",
+      "20",
+      "2%",
+      "$0.63",
     ])
   })
 
@@ -477,7 +406,7 @@ describe("AdsAttributedView", () => {
 
     expect(
       bodyRows()[0]
-        ?.slice(1, 8)
+        ?.slice(1, 7)
         .every((text) => text === "-"),
     ).toBe(true)
     expect(
@@ -494,9 +423,7 @@ describe("AdsAttributedView", () => {
     await waitForTable()
     await act(async () =>
       container
-        .querySelector<HTMLButtonElement>(
-          "thead tr:nth-child(2) th:first-child button",
-        )
+        .querySelector<HTMLButtonElement>("thead th[data-column=conv] button")
         ?.click(),
     )
 
@@ -534,17 +461,7 @@ describe("AdsAttributedView", () => {
         totals: {
           ...report().totals,
           revenueByCurrency: [],
-          networkByCurrency: [
-            {
-              currency: "EUR",
-              spend: 3,
-              impressions: 100,
-              clicks: 2,
-              ctr: 2,
-              cpc: 1.5,
-              cpm: 30,
-            },
-          ],
+          networkByCurrency: [networkEntry({ currency: "EUR", spend: 3 })],
         },
       }),
     )
@@ -597,15 +514,31 @@ describe("AdsAttributedView", () => {
     expect(container.querySelector("[data-menu]")).toBeNull()
   })
 
-  test("Ads | Campaigns is a compact toggle that switches the level in the URL", async () => {
+  test("Campaigns | Ad sets | Ads are tabs that switch the level in the URL as a new history entry", async () => {
     mocks.getAttributedAds.mockResolvedValue(report())
 
-    render()
+    render("from=2026-12-10&to=2026-12-12&campaignId=c1")
     await waitForTable()
-    expect(container.querySelector("[role=tablist]")).toBeNull()
-    await act(async () => button("ads.attributed.levels.campaign")?.click())
+    const tabs = Array.from(container.querySelectorAll("[role=tab]")).map(
+      (tab) => tab.textContent,
+    )
+    expect(tabs).toEqual([
+      "ads.attributed.levels.campaign",
+      "ads.attributed.levels.adSet",
+      "ads.attributed.levels.ad",
+    ])
+    const before = onUrlUpdate.mock.calls.length
+    await act(async () => button("ads.attributed.levels.adSet")?.click())
+    await vi.waitFor(() =>
+      expect(onUrlUpdate.mock.calls.length).toBeGreaterThan(before),
+    )
 
-    expect((await lastQuery()).get("level")).toBe("campaign")
+    const update = onUrlUpdate.mock.calls.at(-1)?.[0]
+    const query = new URLSearchParams(update?.queryString)
+    expect(query.get("level")).toBe("adSet")
+    // A tab shows the whole level.
+    expect(query.get("campaignId")).toBeNull()
+    expect(update?.options.history).toBe("push")
   })
 
   test("a row with no revenue shows a dash, like a close rate that does not apply", async () => {
@@ -616,7 +549,7 @@ describe("AdsAttributedView", () => {
     render()
     await waitForTable()
 
-    expect(bodyRows()[0]?.[7]).toBe("-")
+    expect(bodyRows()[0]?.[3]).toBe("-")
   })
 
   test("a column help tooltip closes when focus leaves it, even under the pointer", async () => {
@@ -682,6 +615,7 @@ describe("AdsAttributedView", () => {
             reason: "accountThrottled",
             excludedAccountCount: 2,
             dataLevel: "ad",
+            metricBasis: "native",
             timezone: "Asia/Ho_Chi_Minh",
             dataAsOf: "2026-12-24T00:00:00.000Z",
             isStale: false,
@@ -867,5 +801,188 @@ describe("AdsAttributedView", () => {
     expect(container.querySelector("tbody tr")?.textContent).not.toContain(
       "ads.attributed.rowActions.seeContacts",
     )
+  })
+
+  test("a campaign's name opens its ad sets as a new history entry; the request and the path follow the URL", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        level: "campaign",
+        rows: [row({ key: "meta:c1", adKey: null, adSetId: null })],
+        totalCount: 1,
+      }),
+    )
+
+    render("from=2026-12-10&to=2026-12-12&level=campaign&sort=conversations")
+    await waitForTable()
+    const before = onUrlUpdate.mock.calls.length
+    await act(async () => button("Summer sale")?.click())
+    await vi.waitFor(() =>
+      expect(onUrlUpdate.mock.calls.length).toBeGreaterThan(before),
+    )
+
+    const update = onUrlUpdate.mock.calls.at(-1)?.[0]
+    const query = new URLSearchParams(update?.queryString)
+    expect(query.get("level")).toBe("adSet")
+    expect(query.get("campaignId")).toBe("c1")
+    // Filters and sort stay; Back returns to the campaigns.
+    expect(query.get("sort")).toBe("conversations")
+    expect(update?.options.history).toBe("push")
+    await vi.waitFor(() =>
+      expect(mocks.getAttributedAds).toHaveBeenLastCalledWith(
+        expect.objectContaining({ level: "adSet", campaignId: "c1" }),
+        expect.anything(),
+      ),
+    )
+  })
+
+  test("a Google campaign opens its ad groups; a Performance Max campaign has nothing to open, with its note", async () => {
+    const google = (campaignId: string) =>
+      row({
+        key: `google:${campaignId}`,
+        network: "google",
+        adKey: null,
+        campaignId,
+        name: `Campaign ${campaignId}`,
+        adSetId: null,
+        networkData: null,
+      })
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        level: "campaign",
+        rows: [google("g1"), google("pmax")],
+        totalCount: 2,
+        networkCoverage: [
+          {
+            network: "google",
+            state: "connected",
+            dataLevel: "campaign",
+            metricBasis: "native",
+            timezone: null,
+            dataAsOf: null,
+            isStale: false,
+            performanceMaxCampaignIds: ["pmax"],
+          },
+        ],
+      }),
+    )
+
+    render("from=2026-12-10&to=2026-12-12&level=campaign")
+    await waitForTable()
+
+    expect(button("Campaign pmax")).toBeUndefined()
+    expect(document.body.textContent).toContain(
+      "ads.attributed.row.performanceMax",
+    )
+    await act(async () => button("Campaign g1")?.click())
+    const query = await lastQuery()
+    expect(query.get("level")).toBe("adSet")
+    expect(query.get("campaignId")).toBe("g1")
+  })
+
+  test("drilled into an ad set: its ads are asked for, the path names it and Show all goes back to every ad", async () => {
+    mocks.getAttributedAds.mockResolvedValue(report())
+
+    render("from=2026-12-10&to=2026-12-12&campaignId=c1&adSetId=s1")
+    await waitForTable()
+
+    expect(mocks.getAttributedAds).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: "ad",
+        campaignId: "c1",
+        adSetId: "s1",
+      }),
+      expect.anything(),
+    )
+    const path = container.querySelector(
+      'nav[aria-label="ads.attributed.drill.label"]',
+    )
+    expect(path?.textContent).toContain("Summer › Women 25-34")
+    await act(async () => button("ads.attributed.drill.clear")?.click())
+    const query = await lastQuery()
+    expect(query.get("campaignId")).toBeNull()
+    expect(query.get("adSetId")).toBeNull()
+  })
+
+  test("the table shows the member's saved columns in order, without ids no longer known", async () => {
+    mocks.getViewPreferences.mockResolvedValue({
+      columns: { version: 1, visible: ["spend", "gone", "conv"] },
+      overviewCards: null,
+    })
+    mocks.getAttributedAds.mockResolvedValue(report())
+
+    render()
+    await waitForTable()
+
+    // Ours first, then the network's, each in the saved order.
+    const columns = Array.from(
+      container.querySelectorAll("thead th[data-column]"),
+    ).map((cell) => cell.getAttribute("data-column"))
+    expect(columns).toEqual(["conv", "spend"])
+  })
+
+  test("a parent row under an inbox filter says its network numbers are summed from its ads", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        level: "campaign",
+        rows: [
+          row({
+            key: "meta:c1",
+            adKey: null,
+            networkData: networkData({ reach: null, frequency: null }),
+          }),
+        ],
+        totalCount: 1,
+        networkCoverage: [
+          {
+            network: "meta",
+            state: "connected",
+            dataLevel: "ad",
+            metricBasis: "summedAds",
+            timezone: "Asia/Ho_Chi_Minh",
+            dataAsOf: "2026-12-24T00:00:00.000Z",
+            isStale: false,
+          },
+        ],
+      }),
+    )
+
+    render("from=2026-12-10&to=2026-12-12&level=campaign&inboxIds=11")
+    await waitForTable()
+
+    const reach = container.querySelector(
+      "tbody td:nth-child(11) [data-missing]",
+    )
+    expect(reach?.getAttribute("aria-label")).toBe(
+      "ads.attributed.missing.summedAds",
+    )
+    expect(container.textContent).toContain("ads.attributed.summedAdsNote")
+  })
+
+  test("delivery, the row's own switch and its review are shown as separate facts, with no switch to press", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        rows: [
+          row({
+            networkData: networkData({
+              status: "rejected",
+              configuredStatus: "PAUSED",
+              reviewFeedback: [{ policy: "Prohibited content", message: null }],
+            }),
+          }),
+        ],
+        totalCount: 1,
+      }),
+    )
+
+    render()
+    await waitForTable()
+
+    const name = container.querySelector("tbody th")?.textContent ?? ""
+    expect(name).toContain(
+      'ads.attributed.status.delivery {"status":"ads.performance.status.rejected"}',
+    )
+    expect(name).toContain("ads.attributed.status.switchOff")
+    expect(name).toContain('ads.attributed.status.review {"count":1}')
+    expect(container.querySelector("tbody [role=switch]")).toBeNull()
   })
 })

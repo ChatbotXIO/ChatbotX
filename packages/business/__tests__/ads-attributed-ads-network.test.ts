@@ -2,29 +2,24 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import { ConversionsRequestError } from "../src/conversions/errors"
 
 const mocks = vi.hoisted(() => ({
-  openReportSources: vi.fn(),
-  resolveReportAccountScope: vi.fn(),
-  serveAdReportSnapshot: vi.fn(),
-  serveCampaignSnapshot: vi.fn(),
+  readMetaNetworkLevel: vi.fn(),
+  readGoogleNetworkLevel: vi.fn(),
 }))
 
-vi.mock("../src/ads-analytics/report-opening", () => ({
-  openReportSources: mocks.openReportSources,
+vi.mock("../src/ads-analytics/meta-network-adapter", async () => ({
+  networkMetricsOfRow: (
+    await vi.importActual<
+      typeof import("../src/ads-analytics/meta-network-adapter")
+    >("../src/ads-analytics/meta-network-adapter")
+  ).networkMetricsOfRow,
 }))
-vi.mock(
-  "../src/ads-analytics/report-account-scope",
-  async (importOriginal) => ({
-    ...(await importOriginal<
-      typeof import("../src/ads-analytics/report-account-scope")
-    >()),
-    resolveReportAccountScope: mocks.resolveReportAccountScope,
-  }),
-)
-vi.mock("../src/ads-analytics/ad-performance-report", () => ({
-  serveAdReportSnapshot: mocks.serveAdReportSnapshot,
-}))
-vi.mock("../src/ads-analytics/campaign-performance-report", () => ({
-  serveCampaignSnapshot: mocks.serveCampaignSnapshot,
+vi.mock("../src/ads-analytics/network-adapter", () => ({
+  ADS_REPORTING_ADAPTERS: {
+    meta: { readLevel: mocks.readMetaNetworkLevel },
+    google: { readLevel: mocks.readGoogleNetworkLevel },
+    tiktok: null,
+  },
+  adsAdapterOf: () => null,
 }))
 
 const { readNetworkData } = await import(
@@ -38,62 +33,282 @@ const days = {
   lastDay: "2026-12-02",
 }
 type Health = "connected" | "reconnectRequired" | "temporarilyUnavailable"
-const healthySources = (
-  accounts: { id: string; currency: string }[],
-  health: Health[] = ["connected"],
-) => ({
-  accounts,
+const sourcesOf = (health: Health[] = ["connected"]) => ({
+  accounts: [],
   accountsComplete: true,
   sources: health.map((entry) => ({ kind: "workspace", health: entry })),
 })
-const read = (network?: "meta" | "google" | "tiktok") =>
-  readNetworkData({ workspaceId: "1", days, network })
+
+const METRICS = {
+  spend: 1,
+  impressions: 10,
+  reach: 5,
+  frequency: 2,
+  clicks: 1,
+  ctr: 10,
+  cpc: 1,
+  cpm: 100,
+  linkClicks: null,
+  linkCtr: null,
+  linkCpc: null,
+  messagingConversationsStarted: null,
+  newMessagingConversations: null,
+  leads: null,
+  purchases: null,
+  purchaseValue: null,
+  purchaseRoas: null,
+  comments: null,
+}
+
+const adRow = (adId: string) => ({
+  adId,
+  adName: adId,
+  adAccountId: "act_1",
+  campaignId: "c1",
+  campaignName: "C1",
+  adSetId: "s1",
+  adSetName: "S1",
+  conversations: 9,
+  costPerConversation: null,
+  ...METRICS,
+})
+
+type Part = {
+  builtAt?: number
+  timezone?: string
+  adAccounts?: { id: string; included: boolean; reason?: string }[]
+  accountsComplete?: false
+}
+
+const groupOf = (input: {
+  currency?: string
+  accountCount?: number
+  ads?: Part & { rows?: ReturnType<typeof adRow>[] }
+  level?: Part
+  staleFailure?: {
+    state: "unavailable"
+    reason: string
+    retryAfterSeconds: number
+  }
+  failure?: { state: string; reason?: string }
+}) => {
+  const currency = input.currency ?? "USD"
+  if (input.failure) {
+    return {
+      currency,
+      accountCount: input.accountCount ?? 1,
+      ads: { failure: input.failure },
+      level: { failure: input.failure },
+      rows: null,
+    }
+  }
+  const snapshot = (part: Part | undefined) => ({
+    builtAt: 0,
+    timezone: "UTC",
+    currency,
+    ...part,
+  })
+  return {
+    currency,
+    accountCount: input.accountCount ?? 1,
+    ads: {
+      snapshot: { rows: [], ...snapshot(input.ads) },
+      ...(input.staleFailure ? { staleFailure: input.staleFailure } : {}),
+    },
+    level: { snapshot: snapshot(input.level) },
+    rows: [{ id: `row-${currency}`, currency }],
+  }
+}
+
+const read = (
+  input: {
+    network?: "meta" | "google" | "tiktok"
+    level?: "ad" | "adSet" | "campaign"
+    isNarrowed?: boolean
+  } = {},
+) =>
+  readNetworkData({
+    workspaceId: "1",
+    days,
+    network: input.network,
+    level: input.level ?? "ad",
+    isNarrowed: input.isNarrowed ?? false,
+  })
 
 beforeEach(() => {
   vi.resetAllMocks()
-  mocks.openReportSources.mockResolvedValue({
-    sources: healthySources([{ id: "act_1", currency: "USD" }]),
+  mocks.readMetaNetworkLevel.mockResolvedValue({
+    sources: sourcesOf(),
+    groups: [groupOf({})],
   })
-  mocks.resolveReportAccountScope.mockResolvedValue({
-    scope: { kind: "account", adAccountId: "act_1" },
-  })
-  mocks.serveAdReportSnapshot.mockResolvedValue({
-    snapshot: { builtAt: 0, currency: "USD", timezone: "UTC", rows: [] },
-  })
-  mocks.serveCampaignSnapshot.mockResolvedValue({
+  mocks.readGoogleNetworkLevel.mockResolvedValue({
     failure: { state: "notConnected" },
   })
 })
 
-describe("readNetworkData", () => {
-  test("reads Meta over the whole days with no inbox or channel, Google per campaign, TikTok not yet", async () => {
-    const data = await read()
+/** Google's level read (`readGoogleNetworkLevel`), served. */
+const googleLevel = (overrides: Record<string, unknown> = {}) => ({
+  rows: [{ id: "g-row" }],
+  adAccount: { id: "123", name: null, currency: "EUR", timezone: "UTC" },
+  reach: "read",
+  performanceMaxCampaignIds: [],
+  dataAsOf: 5000,
+  ...overrides,
+})
 
-    expect(mocks.openReportSources).toHaveBeenCalledWith({
+describe("readNetworkData", () => {
+  test("reads Meta and Google at the level over the whole days, TikTok not yet", async () => {
+    const data = await read({ level: "campaign" })
+
+    expect(mocks.readMetaNetworkLevel).toHaveBeenCalledWith({
       workspaceId: "1",
-      network: "meta",
       from: "2026-12-01",
       to: "2026-12-02",
+      level: "campaign",
+      withLevelInsights: true,
+    })
+    expect(mocks.readGoogleNetworkLevel).toHaveBeenCalledWith({
+      workspaceId: "1",
+      from: "2026-12-01",
+      to: "2026-12-02",
+      level: "campaign",
     })
     expect(data.coverage.map((entry) => [entry.network, entry.state])).toEqual([
       ["meta", "connected"],
       ["google", "notConnected"],
       ["tiktok", "unavailable"],
     ])
-    expect(data.coverage[0]).toMatchObject({ dataLevel: "ad", isStale: false })
+    expect(data.coverage[0]).toMatchObject({
+      dataLevel: "campaign",
+      metricBasis: "native",
+      isStale: false,
+    })
     expect(data.coverage[2]?.reason).toBe("notSupported")
   })
 
-  test("a throttled, stale or throwing network is that network's state, never an error", async () => {
-    mocks.serveAdReportSnapshot.mockResolvedValue({
-      snapshot: { builtAt: 0, currency: "USD", timezone: "UTC", rows: [] },
-      staleFailure: {
-        state: "unavailable",
-        reason: "appThrottled",
-        retryAfterSeconds: 60,
-      },
+  test("narrowed, Meta's and Google's parent rows are summed from their ads", async () => {
+    mocks.readGoogleNetworkLevel.mockImplementation(
+      (input: { level: string }) =>
+        Promise.resolve(googleLevel({ rows: [{ id: `g-${input.level}` }] })),
+    )
+
+    const campaign = await read({ level: "campaign", isNarrowed: true })
+    expect(campaign.coverage[0]).toMatchObject({
+      dataLevel: "ad",
+      metricBasis: "summedAds",
     })
-    mocks.serveCampaignSnapshot.mockRejectedValue(new Error("boom"))
+    expect(campaign.coverage[1]).toMatchObject({
+      network: "google",
+      state: "connected",
+      dataLevel: "ad",
+      metricBasis: "summedAds",
+    })
+    expect(campaign.googleRows).toEqual([{ id: "g-campaign" }])
+    expect(campaign.googleAds).toEqual([{ id: "g-ad" }])
+
+    expect(mocks.readMetaNetworkLevel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ level: "campaign", withLevelInsights: false }),
+    )
+
+    const ad = await read({ level: "ad", isNarrowed: true })
+    expect(ad.coverage[0]).toMatchObject({
+      dataLevel: "ad",
+      metricBasis: "native",
+    })
+  })
+
+  test("Google at the ad group level: its rows, native numbers and its notes in the coverage", async () => {
+    mocks.readGoogleNetworkLevel.mockResolvedValue(
+      googleLevel({
+        performanceMaxCampaignIds: ["pmax"],
+        staleFailure: {
+          state: "unavailable",
+          reason: "appThrottled",
+          retryAfterSeconds: 120,
+        },
+      }),
+    )
+
+    const data = await read({ level: "adSet", network: "google" })
+
+    expect(mocks.readGoogleNetworkLevel).toHaveBeenCalledWith(
+      expect.objectContaining({ level: "adSet" }),
+    )
+    expect(mocks.readMetaNetworkLevel).not.toHaveBeenCalled()
+    expect(data.googleRows).toEqual([{ id: "g-row" }])
+    expect(data.coverage).toEqual([
+      {
+        network: "google",
+        state: "connected",
+        dataLevel: "adSet",
+        metricBasis: "native",
+        timezone: "UTC",
+        dataAsOf: new Date(5000).toISOString(),
+        isStale: true,
+        retryAfterSeconds: 120,
+        performanceMaxCampaignIds: ["pmax"],
+      },
+    ])
+  })
+
+  test("Google's reach over 92 days is said in the coverage", async () => {
+    mocks.readGoogleNetworkLevel.mockResolvedValue(
+      googleLevel({ reach: "rangeTooLong" }),
+    )
+
+    const data = await read({ level: "campaign", network: "google" })
+
+    expect(data.coverage[0]).toMatchObject({ reachNotRead: "rangeTooLong" })
+  })
+
+  test("keeps every ad of the ad snapshots (parents and delivery) and the level's rows, each in its group's currency", async () => {
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [
+        groupOf({
+          ads: { rows: [adRow("usd-ad")], builtAt: 2000 },
+          level: { builtAt: 3000 },
+        }),
+        groupOf({
+          currency: "VND",
+          ads: { rows: [adRow("vnd-ad")], builtAt: 1000 },
+        }),
+      ],
+    })
+
+    const data = await read({ network: "meta" })
+
+    expect(data.metaAds.map((ad) => [ad.adId, ad.currency])).toEqual([
+      ["usd-ad", "USD"],
+      ["vnd-ad", "VND"],
+    ])
+    expect(data.metaAds[0]).toMatchObject({
+      campaignId: "c1",
+      adSetId: "s1",
+      metrics: METRICS,
+    })
+    expect(data.metaAds[0]?.metrics).not.toHaveProperty("conversations")
+    expect(data.metaRows.map((row) => row.id)).toEqual(["row-USD", "row-VND"])
+    expect(data.coverage[0]).toMatchObject({
+      state: "connected",
+      dataAsOf: new Date(0).toISOString(),
+    })
+  })
+
+  test("a stale part or a throwing network is that network's state, never an error", async () => {
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [
+        groupOf({
+          staleFailure: {
+            state: "unavailable",
+            reason: "appThrottled",
+            retryAfterSeconds: 60,
+          },
+        }),
+      ],
+    })
+    mocks.readGoogleNetworkLevel.mockRejectedValue(new Error("boom"))
 
     const data = await read()
 
@@ -109,193 +324,91 @@ describe("readNetworkData", () => {
     })
   })
 
-  test("a range Meta no longer keeps is `rangeTooOld` for Meta only", async () => {
-    mocks.openReportSources.mockRejectedValue(
+  test("a range Meta no longer keeps is `rangeTooOld` for Meta only; a reconnect failure is the reason", async () => {
+    mocks.readMetaNetworkLevel.mockRejectedValue(
       new ConversionsRequestError("rangeTooOld"),
     )
-
-    const data = await read("meta")
-
-    expect(data.coverage).toEqual([
-      expect.objectContaining({
-        network: "meta",
-        state: "unavailable",
-        reason: "rangeTooOld",
-      }),
+    const old = await read({ network: "meta" })
+    expect(old.coverage).toEqual([
+      expect.objectContaining({ state: "unavailable", reason: "rangeTooOld" }),
     ])
-    expect(data.metaAds).toEqual([])
-    expect(mocks.serveCampaignSnapshot).not.toHaveBeenCalled()
-  })
+    expect(old.metaAds).toEqual([])
 
-  test("a Meta reconnect failure is passed on as the reason", async () => {
-    mocks.openReportSources.mockResolvedValue({
+    mocks.readMetaNetworkLevel.mockResolvedValue({
       failure: { state: "reconnectRequired" },
     })
-
-    const data = await read("meta")
-
-    expect(data.coverage[0]).toMatchObject({
+    expect((await read({ network: "meta" })).coverage[0]).toMatchObject({
       state: "unavailable",
       reason: "reconnectRequired",
     })
   })
 
-  test("reads every Meta currency group through its own snapshot; each row keeps its currency", async () => {
-    const account = (id: string, currency: string) => ({ id, currency })
-    const sources = healthySources([
-      account("act_1", "USD"),
-      account("act_2", "USD"),
-      account("act_3", "VND"),
-    ])
-    mocks.openReportSources.mockResolvedValue({ sources })
-    mocks.resolveReportAccountScope.mockResolvedValue({
-      scope: { kind: "account", adAccountId: "act_3" },
+  test("an account left out of either snapshot counts once; a failed group leaves only its accounts out", async () => {
+    const excluded = [
+      { id: "act_1", included: true },
+      { id: "act_2", included: false, reason: "accountThrottled" },
+    ]
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [
+        groupOf({
+          ads: { adAccounts: excluded, rows: [adRow("a1")] },
+          level: { adAccounts: excluded },
+        }),
+        groupOf({
+          currency: "EUR",
+          accountCount: 3,
+          failure: { state: "reconnectRequired" },
+        }),
+      ],
     })
-    mocks.serveAdReportSnapshot.mockImplementation(
-      (input: { currency: string }) => {
-        const isVnd = input.currency === "VND"
-        return {
-          snapshot: {
-            builtAt: isVnd ? 1000 : 2000,
-            currency: input.currency,
-            timezone: isVnd ? "Asia/Ho_Chi_Minh" : "UTC",
-            rows: [{ adId: isVnd ? "vnd-ad" : "usd-ad" }],
-          },
-        }
-      },
-    )
 
-    const data = await read("meta")
+    const data = await read({ network: "meta" })
 
-    expect(mocks.resolveReportAccountScope).toHaveBeenCalledWith(
-      expect.objectContaining({ currency: "VND" }),
-      sources,
-    )
-    expect(data.metaAds.map((row) => [row.adId, row.currency])).toEqual([
-      ["usd-ad", "USD"],
-      ["vnd-ad", "VND"],
-    ])
+    expect(data.metaAds.map((ad) => ad.adId)).toEqual(["a1"])
     expect(data.coverage[0]).toMatchObject({
-      state: "connected",
-      timezone: "UTC",
-      dataAsOf: new Date(1000).toISOString(),
+      state: "partial",
+      reason: "reconnectRequired",
+      excludedAccountCount: 4,
     })
   })
 
-  test("excluded accounts, an incomplete account list or a failed currency make Meta partial", async () => {
-    mocks.serveAdReportSnapshot.mockResolvedValue({
-      snapshot: {
-        builtAt: 0,
-        currency: "USD",
-        timezone: "UTC",
-        rows: [],
-        adAccounts: [
-          { id: "act_1", included: true },
-          { id: "act_2", included: false, reason: "accountThrottled" },
-        ],
-      },
+  test("an incomplete account list, or an expired connection that may hold others, is partial with no known count", async () => {
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [groupOf({ level: { accountsComplete: false } })],
     })
-    expect((await read("meta")).coverage[0]).toMatchObject({
-      state: "partial",
-      reason: "accountThrottled",
-      excludedAccountCount: 1,
-    })
-
-    mocks.serveAdReportSnapshot.mockResolvedValue({
-      snapshot: {
-        builtAt: 0,
-        currency: "USD",
-        timezone: "UTC",
-        rows: [],
-        accountsComplete: false,
-      },
-    })
-    expect((await read("meta")).coverage[0]).toMatchObject({
+    expect((await read({ network: "meta" })).coverage[0]).toMatchObject({
       state: "partial",
       reason: "providerUnavailable",
       excludedAccountCount: 0,
     })
 
-    mocks.openReportSources.mockResolvedValue({
-      sources: healthySources([
-        { id: "act_1", currency: "USD" },
-        { id: "act_2", currency: "USD" },
-        { id: "act_3", currency: "EUR" },
-      ]),
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(["connected", "reconnectRequired"]),
+      groups: [groupOf({})],
     })
-    mocks.serveAdReportSnapshot.mockResolvedValue({
-      snapshot: { builtAt: 0, currency: "USD", timezone: "UTC", rows: [] },
-    })
-    mocks.resolveReportAccountScope.mockImplementation(
-      async (input: { currency: string }) =>
-        input.currency === "EUR"
-          ? { failure: { state: "reconnectRequired" } }
-          : { scope: { kind: "account", adAccountId: "act_1" } },
-    )
-    expect((await read("meta")).coverage[0]).toMatchObject({
-      state: "partial",
-      reason: "reconnectRequired",
-      excludedAccountCount: 1,
-    })
-  })
-
-  test("an expired connection that may hold other accounts makes Meta partial with an unknown count", async () => {
-    mocks.openReportSources.mockResolvedValue({
-      sources: healthySources(
-        [{ id: "act_1", currency: "USD" }],
-        ["connected", "reconnectRequired"],
-      ),
-    })
-
-    expect((await read("meta")).coverage[0]).toMatchObject({
+    expect((await read({ network: "meta" })).coverage[0]).toMatchObject({
       state: "partial",
       reason: "reconnectRequired",
       excludedAccountCount: 0,
     })
   })
 
-  test("each currency group is guarded alone: a group over the account limit or a thrown read leaves only its accounts out", async () => {
-    const accounts = [
-      ...Array.from({ length: 51 }, (_, index) => ({
-        id: `act_usd_${index}`,
-        currency: "USD",
-      })),
-      { id: "act_eur", currency: "EUR" },
-      { id: "act_gbp", currency: "GBP" },
-    ]
-    mocks.openReportSources.mockResolvedValue({
-      sources: healthySources(accounts),
-    })
-    mocks.resolveReportAccountScope.mockImplementation(
-      (input: { currency: string }) => {
-        if (input.currency === "USD") {
-          return { failure: { state: "tooLarge", reason: "tooManyAds" } }
-        }
-        if (input.currency === "GBP") {
-          throw new Error("boom")
-        }
-        return { scope: { kind: "account", adAccountId: "act_eur" } }
-      },
-    )
-    mocks.serveAdReportSnapshot.mockResolvedValue({
-      snapshot: {
-        builtAt: 0,
-        currency: "EUR",
-        timezone: "Europe/Paris",
-        rows: [{ adId: "eur-ad" }],
-      },
+  test("every group failing is the first group's failure", async () => {
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [
+        groupOf({ failure: { state: "tooLarge", reason: "tooManyAds" } }),
+      ],
     })
 
-    const data = await read("meta")
+    const data = await read({ network: "meta" })
 
-    expect(data.metaAds.map((row) => [row.adId, row.currency])).toEqual([
-      ["eur-ad", "EUR"],
-    ])
+    expect(data.metaRows).toEqual([])
     expect(data.coverage[0]).toMatchObject({
-      state: "partial",
+      state: "unavailable",
       reason: "tooManyAds",
-      excludedAccountCount: 52,
-      timezone: "Europe/Paris",
     })
   })
 })

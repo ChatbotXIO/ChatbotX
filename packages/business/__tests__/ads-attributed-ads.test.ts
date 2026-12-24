@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import type { NetworkMetrics } from "../src/ads-analytics/ad-performance-report-schema"
+import type { GoogleNetworkRow } from "../src/ads-analytics/google-network-adapter"
+import type { AdsNetworkRow } from "../src/ads-analytics/network-adapter"
 import type { NetworkData } from "../src/ads-attribution/attributed-ads-network"
 
 const mocks = vi.hoisted(() => ({
@@ -35,46 +38,137 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   workspaceRepository: { listTimezones: mocks.listTimezones },
   inboxRepository: { listIdentitiesByIds: mocks.listInboxes },
 }))
-vi.mock("../src/ads-attribution/attributed-ads-network", () => ({
-  readNetworkData: mocks.readNetworkData,
-}))
+vi.mock(
+  "../src/ads-attribution/attributed-ads-network",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("../src/ads-attribution/attributed-ads-network")
+    >()),
+    readNetworkData: mocks.readNetworkData,
+  }),
+)
 
 const { getAdsAttributedAds } = await import(
   "../src/ads-attribution/attributed-ads"
 )
 
-type MetaAd = NetworkData["metaAds"][number]
-
-const metaAd = (overrides: Partial<MetaAd> & { adId: string }): MetaAd => ({
-  adName: `Ad ${overrides.adId}`,
-  campaignId: "mc1",
-  campaignName: "Meta campaign",
-  adSetId: null,
-  adSetName: null,
-  status: "active",
-  providerStatus: "ACTIVE",
-  hadDelivery: true,
-  adAccountId: "act_1",
-  currency: "USD",
+const metrics = (overrides: Partial<NetworkMetrics> = {}): NetworkMetrics => ({
   spend: 10,
   impressions: 1000,
   reach: null,
+  frequency: null,
   clicks: 10,
   ctr: 1,
   cpc: 1,
   cpm: 10,
+  linkClicks: null,
+  linkCtr: null,
+  linkCpc: null,
   messagingConversationsStarted: null,
-  conversations: 99,
-  costPerConversation: null,
+  newMessagingConversations: null,
+  leads: null,
+  purchases: null,
+  purchaseValue: null,
+  purchaseRoas: null,
+  comments: null,
   ...overrides,
 })
 
-const network = (overrides: Partial<NetworkData> = {}): NetworkData => ({
-  metaAds: [],
-  googleCampaigns: [],
-  coverage: [],
+/** A Meta row of any level (an ad by default), as the adapter returns it. */
+const metaRow = (
+  overrides: Partial<Omit<AdsNetworkRow, "metrics">> & {
+    id: string
+    metrics?: Partial<NetworkMetrics>
+  },
+): AdsNetworkRow => ({
+  network: "meta",
+  level: "ad",
+  name: `Ad ${overrides.id}`,
+  campaignId: "mc1",
+  campaignName: "Meta campaign",
+  adSetId: null,
+  adSetName: null,
+  adAccountId: "act_1",
+  currency: "USD",
+  configuredStatus: "ACTIVE",
+  effectiveStatus: "ACTIVE",
+  status: "active",
+  issues: [],
+  reviewFeedback: [],
+  budget: null,
+  schedule: null,
+  hadDelivery: true,
   ...overrides,
+  metrics: metrics(overrides.metrics),
 })
+const metaAd = (
+  overrides: Partial<Omit<AdsNetworkRow, "metrics">> & {
+    adId: string
+    metrics?: Partial<NetworkMetrics>
+  },
+): AdsNetworkRow => {
+  const { adId, ...rest } = overrides
+  return metaRow({ ...rest, id: adId })
+}
+
+/** A Google row of any level (a campaign by default), as `readGoogleNetworkLevel` returns it. */
+const googleRow = (
+  overrides: Partial<Omit<AdsNetworkRow, "metrics">> & {
+    id: string
+    metrics?: Partial<NetworkMetrics>
+    google?: Partial<GoogleNetworkRow["google"]>
+  },
+): GoogleNetworkRow => {
+  const { google, ...rest } = overrides
+  return {
+    ...metaRow({
+      level: "campaign",
+      name: `Campaign ${overrides.id}`,
+      campaignId: overrides.id,
+      campaignName: `Campaign ${overrides.id}`,
+      adAccountId: "1234567890",
+      configuredStatus: "ENABLED",
+      effectiveStatus: null,
+      ...rest,
+      network: "google",
+    }),
+    google: {
+      conversions: null,
+      conversionsValue: null,
+      allConversions: null,
+      performanceMax: false,
+      sharedBudget: null,
+      adId: null,
+      adType: null,
+      nameFromType: false,
+      ...google,
+    },
+  }
+}
+
+/** `ads` are the ad snapshot's ads; `metaRows` the rows of the level (the ads themselves by default). */
+const network = (
+  overrides: Partial<NetworkData> & { ads?: AdsNetworkRow[] } = {},
+): NetworkData => {
+  const { ads = [], ...rest } = overrides
+  return {
+    metaAds: ads.map((row) => ({
+      adId: row.id,
+      adAccountId: row.adAccountId,
+      campaignId: row.campaignId,
+      campaignName: row.campaignName,
+      adSetId: row.adSetId,
+      adSetName: row.adSetName,
+      currency: row.currency,
+      metrics: row.metrics,
+    })),
+    metaRows: ads,
+    googleRows: [],
+    googleAds: [],
+    coverage: [],
+    ...rest,
+  }
+}
 
 const group = (
   overrides: Partial<{
@@ -105,9 +199,15 @@ const orderGroup = (
 const phoneRow = (
   overrides: Partial<ReturnType<typeof group>> & {
     count: number
+    adSetId?: string | null
     storedCampaignId?: string | null
   },
-) => ({ storedCampaignId: null, ...group(overrides), ...overrides })
+) => ({
+  storedCampaignId: null,
+  adSetId: null,
+  ...group(overrides),
+  ...overrides,
+})
 
 const request = {
   workspaceId: "1",
@@ -171,7 +271,7 @@ describe("getAdsAttributedAds", () => {
 
   test("unites the network's ads with our facts; an unknown ad is an ordinary row", async () => {
     mocks.readNetworkData.mockResolvedValue(
-      network({ metaAds: [metaAd({ adId: "a1" })] }),
+      network({ ads: [metaAd({ adId: "a1" })] }),
     )
     mocks.countConversations.mockResolvedValue([
       { ...group({ adKey: "a1" }), count: 4 },
@@ -200,9 +300,17 @@ describe("getAdsAttributedAds", () => {
   test("a campaign is the network's current one, else the click's, else unknown; phones are recounted per campaign", async () => {
     mocks.readNetworkData.mockResolvedValue(
       network({
-        metaAds: [
-          metaAd({ adId: "a1", campaignId: "now", spend: 5 }),
-          metaAd({ adId: "a3", campaignId: "now", spend: 7 }),
+        ads: [
+          metaAd({ adId: "a1", campaignId: "now", metrics: { spend: 5 } }),
+          metaAd({ adId: "a3", campaignId: "now", metrics: { spend: 7 } }),
+        ],
+        metaRows: [
+          metaRow({
+            id: "now",
+            level: "campaign",
+            name: "Now",
+            metrics: { spend: 12, impressions: 2000, clicks: 20 },
+          }),
         ],
       }),
     )
@@ -231,10 +339,10 @@ describe("getAdsAttributedAds", () => {
       expect.objectContaining({
         grouping: {
           level: "campaign",
-          campaignOfAd: [
-            { network: "meta", adKey: "a1", campaignId: "now" },
-            { network: "meta", adKey: "a3", campaignId: "now" },
-            { network: "meta", adKey: "a2", campaignId: "old" },
+          parentsOfAd: [
+            { network: "meta", adKey: "a1", campaignId: "now", adSetId: null },
+            { network: "meta", adKey: "a3", campaignId: "now", adSetId: null },
+            { network: "meta", adKey: "a2", campaignId: "old", adSetId: null },
           ],
         },
       }),
@@ -250,54 +358,270 @@ describe("getAdsAttributedAds", () => {
       spend: 12,
       impressions: 2000,
       clicks: 20,
-      status: null,
+      status: "active",
     })
     expect(report.rows[0]?.adKey).toBeNull()
   })
 
-  test("Google numbers come per campaign: a campaign row has them, an ad row does not", async () => {
+  test("Google ads: its own numbers, conversions and parents; an unnamed ad gives its type and id", async () => {
     mocks.readNetworkData.mockResolvedValue(
       network({
-        googleCampaigns: [
-          {
+        googleRows: [
+          googleRow({
+            id: "ag~ad",
+            level: "ad",
+            name: "RESPONSIVE_SEARCH_AD ad",
             campaignId: "g1",
             campaignName: "Search",
-            network: "google",
-            status: "active",
-            providerStatus: "ENABLED",
+            adSetId: "ag",
+            adSetName: "Shoes",
             currency: "VND",
-            spend: 100,
-            impressions: 50,
-            clicks: 5,
-            ctr: 10,
-            cpc: 20,
-            cpm: 2000,
-          },
+            metrics: { spend: 100, reach: null },
+            google: {
+              conversions: 2.5,
+              conversionsValue: 300,
+              allConversions: 4,
+              adId: "ad",
+              adType: "RESPONSIVE_SEARCH_AD",
+              nameFromType: true,
+            },
+          }),
         ],
       }),
     )
     mocks.countConversations.mockResolvedValue([
       {
-        ...group({ network: "google", adKey: "ag~ad", campaignId: "g1" }),
+        ...group({ network: "google", adKey: "ag~ad", campaignId: "old" }),
         count: 1,
       },
     ])
 
     const ads = await ready()
+
     expect(ads.rows).toHaveLength(1)
     expect(ads.rows[0]).toMatchObject({
       key: "google:ag~ad",
+      name: "RESPONSIVE_SEARCH_AD ad",
+      unnamedAd: { type: "RESPONSIVE_SEARCH_AD", id: "ad" },
+      // Google's current campaign wins over the one the click stored.
+      campaignId: "g1",
       campaignName: "Search",
-      networkData: null,
+      adSetId: "ag",
+      adSetName: "Shoes",
+      adAccountId: "1234567890",
+      conversations: 1,
+      networkData: {
+        currency: "VND",
+        spend: 100,
+        conversions: 2.5,
+        conversionsValue: 300,
+        allConversions: 4,
+        configuredStatus: "ENABLED",
+      },
     })
+  })
 
-    const campaigns = await ready({ level: "campaign" })
+  test("Google campaigns: a Performance Max campaign has its row and spend; a shared budget says by how many", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        googleRows: [
+          googleRow({
+            id: "pmax",
+            metrics: { spend: 70, reach: 900 },
+            budget: {
+              ownerLevel: "campaign",
+              ownerId: "pmax",
+              period: "daily",
+              amount: 20,
+              remaining: null,
+              currency: "USD",
+            },
+            google: {
+              performanceMax: true,
+              sharedBudget: { campaignCount: 3 },
+            },
+          }),
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      {
+        ...group({ network: "google", adKey: null, campaignId: "pmax" }),
+        count: 2,
+      },
+    ])
+
+    const report = await ready({ level: "campaign" })
+
+    expect(report.rows).toHaveLength(1)
+    expect(report.rows[0]).toMatchObject({
+      key: "google:pmax",
+      name: "Campaign pmax",
+      conversations: 2,
+      unnamedAd: null,
+      networkData: {
+        spend: 70,
+        reach: 900,
+        budget: { period: "daily", amount: 20, sharedCampaignCount: 3 },
+      },
+    })
+  })
+
+  test("Google ad groups are ad set rows: an ad's group is the one of its key, its campaign Google's", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        googleRows: [
+          googleRow({
+            id: "ag",
+            level: "adSet",
+            name: "Shoes",
+            campaignId: "g1",
+            adSetId: "ag",
+            adSetName: "Shoes",
+            metrics: { spend: 9 },
+          }),
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      {
+        ...group({ network: "google", adKey: "ag~1", campaignId: "old" }),
+        count: 2,
+      },
+      {
+        ...group({ network: "google", adKey: "other~2", campaignId: "g2" }),
+        count: 1,
+      },
+    ])
+
+    const report = await ready({ level: "adSet" })
+
+    expect(
+      report.rows.map((row) => [
+        row.key,
+        row.campaignId,
+        row.conversations,
+        row.networkData?.spend ?? null,
+      ]),
+    ).toEqual([
+      ["google:ag", "g1", 2, 9],
+      // An ad group Google did not return keeps the campaign its click stored.
+      ["google:other", "g2", 1, null],
+    ])
+    expect(mocks.countPhonesByRow).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        grouping: {
+          level: "adSet",
+          parentsOfAd: [
+            {
+              network: "google",
+              adKey: "ag~1",
+              campaignId: "g1",
+              adSetId: "ag",
+            },
+            {
+              network: "google",
+              adKey: "other~2",
+              campaignId: "g2",
+              adSetId: "other",
+            },
+          ],
+        },
+      }),
+    )
+  })
+
+  test("narrowed, a Google campaign row is the sum of its matching ads (reach null, conversions summed); an ad row keeps the whole ad's", async () => {
+    mocks.countConversations.mockResolvedValue([
+      {
+        ...group({ network: "google", adKey: "ag~ad1", campaignId: "g1" }),
+        count: 1,
+      },
+      {
+        ...group({ network: "google", adKey: "ag~ad2", campaignId: "g1" }),
+        count: 1,
+      },
+    ])
+    const googleAd = (id: string, spend: number, conversions: number) =>
+      googleRow({
+        id,
+        level: "ad",
+        adSetId: "ag",
+        campaignId: "g1",
+        metrics: { spend, impressions: spend * 100, clicks: spend, reach: 7 },
+        google: { conversions },
+      })
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        googleRows: [
+          googleRow({
+            id: "g1",
+            metrics: { spend: 100, impressions: 10_000, reach: 900 },
+            google: { conversions: 40 },
+          }),
+        ],
+        googleAds: [
+          googleAd("ag~ad1", 3, 1),
+          googleAd("ag~ad2", 4, 2),
+          // No facts in the scope: its spend is never part of the sum.
+          googleAd("ag~ad3", 50, 9),
+        ],
+      }),
+    )
+    const campaigns = await ready({ level: "campaign", channel: "zalo" })
     expect(campaigns.rows[0]).toMatchObject({
       key: "google:g1",
-      name: "Search",
-      conversations: 1,
-      networkData: { currency: "VND", spend: 100 },
+      networkData: {
+        spend: 7,
+        impressions: 700,
+        reach: null,
+        frequency: null,
+        conversions: 3,
+        configuredStatus: "ENABLED",
+      },
     })
+
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        googleRows: [
+          googleRow({
+            id: "ag~ad1",
+            level: "ad",
+            adSetId: "ag",
+            campaignId: "g1",
+          }),
+        ],
+      }),
+    )
+    const ads = await ready({ channel: "zalo" })
+    expect(ads.rows[0]?.networkData?.spend).toBe(10)
+  })
+
+  test("sorts by Google's conversions over every row, rows without them last", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        googleRows: [
+          googleRow({ id: "g1", google: { conversions: 1 } }),
+          googleRow({ id: "g2", google: { conversions: 5 } }),
+        ],
+        metaRows: [metaRow({ id: "m1", level: "campaign" })],
+      }),
+    )
+
+    const report = await ready({ level: "campaign", sortBy: "conversions" })
+
+    expect(report.rows.map((row) => row.key)).toEqual([
+      "google:g2",
+      "google:g1",
+      "meta:m1",
+    ])
+    await expect(
+      getAdsAttributedAds({
+        ...request,
+        level: "campaign",
+        sortBy: "conversionsValue",
+      }),
+    ).rejects.toThrow()
   })
 
   test("sorts every row globally: nulls last both ways, ties by key, revenue compared exactly", async () => {
@@ -351,7 +675,7 @@ describe("getAdsAttributedAds", () => {
       expect.objectContaining({
         mode: "perAdClick",
         rows: expect.arrayContaining([
-          { network: "meta", adKey: "ad15", campaignId: null },
+          { network: "meta", adKey: "ad15", adSetId: null, campaignId: null },
         ]),
       }),
     )
@@ -416,7 +740,7 @@ describe("getAdsAttributedAds", () => {
   test("before counting started our numbers are null (never 0) and nothing is read", async () => {
     mocks.getCountedSince.mockResolvedValue(undefined)
     mocks.readNetworkData.mockResolvedValue(
-      network({ metaAds: [metaAd({ adId: "a1" })] }),
+      network({ ads: [metaAd({ adId: "a1" })] }),
     )
 
     const report = await ready()
@@ -438,7 +762,7 @@ describe("getAdsAttributedAds", () => {
   test("narrowed to a channel, network-only rows are left out", async () => {
     mocks.readNetworkData.mockResolvedValue(
       network({
-        metaAds: [metaAd({ adId: "a1" }), metaAd({ adId: "quiet" })],
+        ads: [metaAd({ adId: "a1" }), metaAd({ adId: "quiet" })],
       }),
     )
     mocks.countConversations.mockResolvedValue([
@@ -454,7 +778,7 @@ describe("getAdsAttributedAds", () => {
   test("archived or deleted Meta ads with no delivery are not listed", async () => {
     mocks.readNetworkData.mockResolvedValue(
       network({
-        metaAds: [
+        ads: [
           metaAd({ adId: "gone", status: "deleted", hadDelivery: false }),
           metaAd({ adId: "old", status: "archived", hadDelivery: false }),
           metaAd({ adId: "spent", status: "archived", hadDelivery: true }),
@@ -497,6 +821,37 @@ describe("getAdsAttributedAds", () => {
     const ofCampaign = await ready({ campaignId: "c2" })
     expect(ofCampaign.rows.map((row) => row.adKey)).toEqual(["a2"])
     expect(ofCampaign.totals.conversations).toBe(0)
+  })
+
+  test("adAccountId keeps the rows Meta lists in that account, our numbers and totals with them", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAd({ adId: "a1", adAccountId: "act_1", metrics: { spend: 5 } }),
+          metaAd({ adId: "a2", adAccountId: "act_2", metrics: { spend: 7 } }),
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ adKey: "a1" }), count: 2 },
+      { ...group({ adKey: "a2" }), count: 3 },
+      { ...group({ adKey: "unlisted", campaignId: "c9" }), count: 4 },
+      {
+        ...group({ network: "google", adKey: "g~1", campaignId: "g1" }),
+        count: 1,
+      },
+    ])
+
+    const ofAccount = await ready({ adAccountId: "act_2" })
+
+    expect(ofAccount.rows.map((row) => row.adKey)).toEqual(["a2"])
+    expect(ofAccount.totals.conversations).toBe(3)
+    expect(
+      ofAccount.totals.networkByCurrency.map((entry) => entry.spend),
+    ).toEqual([7])
+    await expect(
+      getAdsAttributedAds({ ...request, adAccountId: "123" }),
+    ).rejects.toThrow()
   })
 
   test("a money sort needs sortCurrency, and inbox ids must be the workspace's", async () => {
@@ -563,24 +918,17 @@ describe("getAdsAttributedAds", () => {
   })
 
   test("clicks, CTR and CPC have a total only for one network; spend, impressions and CPM always", async () => {
+    const metaCampaign = metaRow({ id: "mc1", level: "campaign" })
     mocks.readNetworkData.mockResolvedValue(
       network({
-        metaAds: [metaAd({ adId: "a1" })],
-        googleCampaigns: [
-          {
-            campaignId: "g1",
-            campaignName: "Search",
-            network: "google",
-            status: "active",
-            providerStatus: "ENABLED",
-            currency: "USD",
-            spend: 30,
-            impressions: 1000,
-            clicks: 50,
-            ctr: 5,
-            cpc: 0.6,
-            cpm: 30,
-          },
+        ads: [metaAd({ adId: "a1" })],
+        metaRows: [metaCampaign],
+        googleRows: [
+          googleRow({
+            id: "g1",
+            metrics: { spend: 30, impressions: 1000, clicks: 50 },
+            google: { conversions: 3 },
+          }),
         ],
       }),
     )
@@ -595,11 +943,24 @@ describe("getAdsAttributedAds", () => {
         ctr: null,
         cpc: null,
         cpm: 20,
+        linkClicks: null,
+        linkCtr: null,
+        linkCpc: null,
+        messagingConversationsStarted: null,
+        newMessagingConversations: null,
+        leads: null,
+        purchases: null,
+        purchaseValue: null,
+        purchaseRoas: null,
+        comments: null,
+        conversions: null,
+        conversionsValue: null,
+        allConversions: null,
       },
     ])
 
     mocks.readNetworkData.mockResolvedValue(
-      network({ metaAds: [metaAd({ adId: "a1" })] }),
+      network({ ads: [metaAd({ adId: "a1" })], metaRows: [metaCampaign] }),
     )
     const meta = await ready({ level: "campaign", network: "meta" })
     expect(meta.totals.networkByCurrency[0]).toMatchObject({
@@ -639,5 +1000,270 @@ describe("getAdsAttributedAds", () => {
     expect(mocks.readNetworkData).toHaveBeenCalledWith(
       expect.objectContaining({ network: "meta" }),
     )
+  })
+})
+
+describe("getAdsAttributedAds levels", () => {
+  const campaignOf = (
+    id: string,
+    overrides: Parameters<typeof metaRow>[0] extends infer T
+      ? Partial<T>
+      : never = {},
+  ) =>
+    metaRow({
+      level: "campaign",
+      name: `Campaign ${id}`,
+      campaignName: `Campaign ${id}`,
+      ...overrides,
+      id,
+      campaignId: id,
+    })
+
+  test("a campaign's reach is Meta's own at that level, never the sum of its ads", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAd({ adId: "a1", metrics: { reach: 100 } }),
+          metaAd({ adId: "a2", metrics: { reach: 100 } }),
+        ],
+        metaRows: [
+          campaignOf("mc1", {
+            metrics: {
+              spend: 20,
+              impressions: 2000,
+              reach: 150,
+              frequency: 1.3,
+            },
+          }),
+        ],
+      }),
+    )
+
+    const report = await ready({ level: "campaign" })
+
+    expect(report.rows[0]?.networkData).toMatchObject({
+      spend: 20,
+      reach: 150,
+      frequency: 1.3,
+    })
+    expect(report.networkCapabilities).toEqual([])
+  })
+
+  test("narrowed, a campaign sums only its ads with facts there: a sibling's spend is left out, reach is null", async () => {
+    const budget = {
+      ownerLevel: "campaign" as const,
+      ownerId: "mc1",
+      period: "daily" as const,
+      amount: 50,
+      remaining: 20,
+      currency: "USD",
+    }
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAd({
+            adId: "a1",
+            metrics: { spend: 5, impressions: 500, clicks: 5, reach: 400 },
+          }),
+          metaAd({
+            adId: "a2",
+            metrics: { spend: 7, impressions: 700, clicks: 70, reach: 600 },
+          }),
+        ],
+        metaRows: [
+          campaignOf("mc1", {
+            budget,
+            metrics: { spend: 12, impressions: 1200, reach: 900 },
+          }),
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ adKey: "a1" }), count: 2 },
+    ])
+
+    const report = await ready({ level: "campaign", channel: "zalo" })
+
+    expect(mocks.readNetworkData).toHaveBeenCalledWith(
+      expect.objectContaining({ level: "campaign", isNarrowed: true }),
+    )
+    expect(report.rows).toHaveLength(1)
+    expect(report.rows[0]?.networkData).toMatchObject({
+      currency: "USD",
+      spend: 5,
+      impressions: 500,
+      clicks: 5,
+      ctr: 1,
+      cpc: 1,
+      reach: null,
+      frequency: null,
+      budget,
+      status: "active",
+    })
+  })
+
+  test("ad sets group their ads; ads Meta does not list and ad-less clicks are one unknown ad set per campaign", async () => {
+    const adSet = metaRow({
+      id: "s1",
+      level: "adSet",
+      name: "Set 1",
+      adSetId: "s1",
+      adSetName: "Set 1",
+      metrics: { spend: 30, reach: 77 },
+    })
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [metaAd({ adId: "a1", adSetId: "s1", adSetName: "Set 1" })],
+        metaRows: [adSet],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ adKey: "a1", campaignId: "mc1" }), count: 3 },
+      { ...group({ adKey: "a9", campaignId: "mc1" }), count: 2 },
+      { ...group({ adKey: null, campaignId: "mc1" }), count: 1 },
+    ])
+    mocks.countPhonesByRow
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        phoneRow({ adKey: null, adSetId: "s1", campaignId: "mc1", count: 2 }),
+        phoneRow({ adKey: null, adSetId: null, campaignId: "mc1", count: 1 }),
+      ])
+
+    const report = await ready({ level: "adSet", sortBy: "conversations" })
+
+    expect(mocks.countPhonesByRow).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        grouping: {
+          level: "adSet",
+          parentsOfAd: [
+            { network: "meta", adKey: "a1", campaignId: "mc1", adSetId: "s1" },
+            { network: "meta", adKey: "a9", campaignId: "mc1", adSetId: null },
+          ],
+        },
+      }),
+    )
+    expect(
+      report.rows.map((row) => [
+        row.key,
+        row.adSetId,
+        row.campaignId,
+        row.name,
+        row.conversations,
+        row.phones,
+      ]),
+    ).toEqual([
+      // A tie in conversations: by key.
+      ["meta::mc1", null, "mc1", null, 3, 1],
+      ["meta:s1", "s1", "mc1", "Set 1", 3, 2],
+    ])
+    expect(report.rows[0]?.networkData).toBeNull()
+    expect(report.rows[1]?.networkData).toMatchObject({ spend: 30, reach: 77 })
+
+    // The ads of one ad set; the ad shows its ad set.
+    const ads = await ready({ adSetId: "s1" })
+    expect(ads.rows.map((row) => [row.key, row.adSetName])).toEqual([
+      ["meta:a1", "Set 1"],
+    ])
+  })
+
+  test("distinct phones of the matching ad sets are recounted with their ad set keys", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAd({ adId: "a1", adSetId: "s1" }),
+          metaAd({ adId: "a2", adSetId: "s2" }),
+        ],
+        metaRows: [
+          metaRow({ id: "s1", level: "adSet", name: "Alpha", adSetId: "s1" }),
+          metaRow({ id: "s2", level: "adSet", name: "Beta", adSetId: "s2" }),
+        ],
+      }),
+    )
+    mocks.countDistinctPhones.mockResolvedValue(3)
+
+    const report = await ready({ level: "adSet", search: "alpha" })
+
+    expect(report.totals.phones).toBe(3)
+    expect(mocks.countDistinctPhones).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "perAdClick",
+        grouping: expect.objectContaining({ level: "adSet" }),
+        rows: [
+          { network: "meta", adKey: null, adSetId: "s1", campaignId: "mc1" },
+        ],
+      }),
+    )
+  })
+
+  test("totals: no reach or frequency; link clicks and actions only for one network; currencies apart", async () => {
+    const ads = [
+      metaAd({
+        adId: "a1",
+        metrics: { linkClicks: 4, leads: 2, purchaseValue: 30, reach: 9 },
+      }),
+      metaAd({
+        adId: "a2",
+        metrics: { linkClicks: 6, leads: null, purchaseValue: 10 },
+      }),
+      metaAd({
+        adId: "a3",
+        currency: "VND",
+        metrics: { spend: 1000, linkClicks: 1 },
+      }),
+    ]
+    mocks.readNetworkData.mockResolvedValue(network({ ads }))
+
+    const all = await ready()
+    expect(all.totals.networkByCurrency.map((t) => t.currency)).toEqual([
+      "USD",
+      "VND",
+    ])
+    const [usd] = all.totals.networkByCurrency
+    expect(usd).not.toHaveProperty("reach")
+    expect(usd).not.toHaveProperty("frequency")
+    expect(usd).toMatchObject({ spend: 20, linkClicks: null, leads: null })
+
+    const meta = await ready({ network: "meta" })
+    expect(meta.totals.networkByCurrency[0]).toMatchObject({
+      spend: 20,
+      impressions: 2000,
+      linkClicks: 10,
+      linkCtr: 0.5,
+      linkCpc: 2,
+      leads: 2,
+      purchaseValue: 40,
+      purchaseRoas: 2,
+    })
+  })
+
+  test("capabilities come per network of the report from its adapter", async () => {
+    const coverage = (network: "meta" | "google" | "tiktok") => ({
+      network,
+      state: "notConnected" as const,
+      dataLevel: null,
+      metricBasis: null,
+      timezone: null,
+      dataAsOf: null,
+      isStale: false,
+    })
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        coverage: [coverage("meta"), coverage("google"), coverage("tiktok")],
+      }),
+    )
+
+    const report = await ready()
+
+    const [meta, google, tiktok] = report.networkCapabilities
+    expect(meta?.levels).toEqual(["campaign", "adSet", "ad"])
+    expect(meta?.columns.reach).toMatchObject({ totals: "none" })
+    expect(google?.levels).toEqual(["campaign", "adSet", "ad"])
+    expect(google?.columns.reach?.levels).toEqual(["campaign"])
+    expect(google?.columns.conversions).toMatchObject({
+      totals: "singleNetwork",
+    })
+    expect(google?.columns.budgetRemaining).toBeUndefined()
+    expect(meta?.columns.conversions).toBeUndefined()
+    expect(tiktok?.columns).toEqual({})
   })
 })

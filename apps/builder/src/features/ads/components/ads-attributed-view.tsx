@@ -9,10 +9,7 @@ import {
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { DropdownMenuItem } from "@chatbotx.io/ui/components/ui/dropdown-menu"
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@chatbotx.io/ui/components/ui/toggle-group"
+import { Tabs, TabsList, TabsTrigger } from "@chatbotx.io/ui/components/ui/tabs"
 import {
   type AdsEligibleChannelType,
   adsEligibleChannelTypes,
@@ -24,25 +21,38 @@ import { useLocale, useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { FilterSelect } from "@/components/filter-select"
 import { orpc } from "@/lib/orpc/query"
-import { useAdsAttributedScope } from "../hooks/use-ads-attributed-scope"
+import {
+  type AdsAttributedScope,
+  useAdsAttributedScope,
+} from "../hooks/use-ads-attributed-scope"
+import { useAdsEntityControls } from "../hooks/use-ads-entity-controls"
 import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import type { AdsInboxOption } from "../hooks/use-ads-report-scope"
+import { useAdsViewPreferences } from "../hooks/use-ads-view-preferences"
 import {
   formatAttributedRowName,
   isProvisionalRange,
   sortCurrencies,
 } from "../lib/ads-attributed-report"
+import { displayColumns } from "../lib/ads-columns"
 import { buildAdsExportHref } from "../lib/build-ads-export-href"
 import { buildClickedAdContactsHref } from "../lib/build-clicked-ad-contacts-href"
 import { AdsAttributedFilters } from "./ads-attributed-filters"
 import {
   AdsAttributedInfoTip,
   AdsNetworkCoverageNotice,
+  AdsPerformanceMaxNotice,
   AdsWholeDaysNotice,
 } from "./ads-attributed-notices"
 import { AdsAttributedTable } from "./ads-attributed-table"
+import { AdsColumnsDrawer } from "./ads-columns-drawer"
 import { InboxLinkAction } from "./ads-inbox-link-action"
 import { AdsPageHeader } from "./ads-page-header"
+import {
+  ADS_PRINT_HIDE_CLASS,
+  ADS_PRINT_PAGE_CLASS,
+  AdsReportOutputActions,
+} from "./ads-report-output-actions"
 import { AdsReportPager } from "./ads-report-pager"
 import {
   notCountedReason,
@@ -60,6 +70,11 @@ import { AdRowMenu, CHANNEL_ROW_ACTIONS } from "./ads-row-menu"
 const adsManagerUrl = (adAccountId: string, adId: string) =>
   `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${adAccountId.replace("act_", "")}&selected_ad_ids=${adId}`
 
+/** The tabs, in the prototype's order. */
+const LEVEL_TABS = ["campaign", "adSet", "ad"] as const
+const isLevel = (value: unknown): value is (typeof LEVEL_TABS)[number] =>
+  LEVEL_TABS.some((level) => level === value)
+
 const isEligibleChannel = (
   channel: string | null,
 ): channel is AdsEligibleChannelType =>
@@ -70,10 +85,12 @@ const metaAdIdOf = (row: AttributedAdsRow): string | null =>
   row.network === "meta" && row.adKey ? row.adKey : null
 
 /**
- * The Ads page: our numbers per ad or per campaign for every network (newest
- * click within 7 days, orders included), next to what each network reports,
- * from the private twin of `ads.getAttributedAds`. No connection is needed:
- * a network that is not connected only leaves its own columns empty.
+ * The Ads page: our numbers per campaign, ad set or ad for every network
+ * (newest click within 7 days, orders included), next to what each network
+ * reports, from the private twin of `ads.getAttributedAds`. A campaign's name
+ * opens its ad sets, an ad set's its ads (URL state: Back returns). The
+ * columns are the member's own, saved on the server. No connection is
+ * needed: a network that is not connected only leaves its own columns empty.
  */
 export function AdsAttributedView({
   adsInboxOptions,
@@ -109,6 +126,12 @@ export function AdsAttributedView({
   )
   const report = query.data
   const ready = report?.state === "ready" ? report : null
+  const entityControls = useAdsEntityControls({
+    workspaceId,
+    report: ready,
+    canManage,
+  })
+  const preferences = useAdsViewPreferences(workspaceId)
 
   // The old Meta-only actions take the ads-eligible inboxes; a selection with none of them (or another channel) has none.
   const channel = isEligibleChannel(params.channel) ? params.channel : undefined
@@ -238,7 +261,7 @@ export function AdsAttributedView({
         />
       )
     }
-    if (!report) {
+    if (!(report && preferences.isReady)) {
       return (
         <ReportSkeleton className="px-4" testId="ads-attributed-skeleton" />
       )
@@ -266,7 +289,9 @@ export function AdsAttributedView({
     }
     return (
       <ReadyReport
+        columns={preferences.columns}
         currencies={currencies}
+        entityControls={entityControls}
         network={params.network}
         noRows={
           <ReportMessage
@@ -283,6 +308,7 @@ export function AdsAttributedView({
             title={t("ads.attributed.noMatch")}
           />
         }
+        onDrill={scope.drillInto}
         onPage={scope.setPage}
         onSort={onSort}
         perPage={params.perPage}
@@ -302,42 +328,62 @@ export function AdsAttributedView({
   }
 
   return (
-    <>
+    <div className={ADS_PRINT_PAGE_CLASS}>
       <AdsPageHeader
         actions={
-          ready && actionsApply ? (
-            <>
-              {canExport ? (
-                <InboxLinkAction
-                  hrefFor={(integrationId) =>
-                    buildAdsExportHref({
+          <div
+            className={`${ADS_PRINT_HIDE_CLASS} flex flex-wrap items-center gap-2`}
+          >
+            <AdsReportOutputActions
+              input={
+                ready && preferences.isReady
+                  ? {
                       workspaceId,
-                      range,
-                      timezone: ready.timezone,
-                      channel,
-                      integrationId,
-                    })
-                  }
-                  inboxes={actionInboxes}
-                  label={
-                    <>
-                      <DownloadIcon aria-hidden="true" />
-                      {t("ads.analytics.export.conversations")}
-                    </>
-                  }
-                />
-              ) : null}
-              {broadcastAction ? (
-                <InboxLinkAction
-                  hrefFor={(integrationId) =>
-                    broadcastAction.href({ integrationId, range, workspaceId })
-                  }
-                  inboxes={actionInboxes}
-                  label={t(broadcastAction.labelKey)}
-                />
-              ) : null}
-            </>
-          ) : null
+                      tab: "attributed",
+                      ...scope.input,
+                      columns: displayColumns(preferences.columns),
+                    }
+                  : null
+              }
+            />
+            {ready && actionsApply ? (
+              <>
+                {canExport ? (
+                  <InboxLinkAction
+                    hrefFor={(integrationId) =>
+                      buildAdsExportHref({
+                        workspaceId,
+                        range,
+                        timezone: ready.timezone,
+                        channel,
+                        integrationId,
+                      })
+                    }
+                    inboxes={actionInboxes}
+                    label={
+                      <>
+                        <DownloadIcon aria-hidden="true" />
+                        {t("ads.analytics.export.conversations")}
+                      </>
+                    }
+                  />
+                ) : null}
+                {broadcastAction ? (
+                  <InboxLinkAction
+                    hrefFor={(integrationId) =>
+                      broadcastAction.href({
+                        integrationId,
+                        range,
+                        workspaceId,
+                      })
+                    }
+                    inboxes={actionInboxes}
+                    label={t(broadcastAction.labelKey)}
+                  />
+                ) : null}
+              </>
+            ) : null}
+          </div>
         }
         title={t("ads.nav.adPerformance")}
       />
@@ -355,40 +401,54 @@ export function AdsAttributedView({
       ) : null}
       {ready ? <AdsWholeDaysNotice report={ready} /> : null}
       {ready ? <AdsNetworkCoverageNotice report={ready} /> : null}
+      {ready ? <AdsPerformanceMaxNotice report={ready} /> : null}
       <Card>
         <CardContent
           aria-busy={query.isFetching}
           className="flex flex-col gap-3 px-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-4">
-            {/* The same compact segmented control as the Time page's Day | Hour. */}
-            <ToggleGroup
-              aria-label={t("ads.attributed.levels.label")}
-              onValueChange={(values) => {
-                const next = values.find(
-                  (value) => value === "ad" || value === "campaign",
-                )
-                if (next) {
-                  scope.setLevel(next)
+            <Tabs
+              className="min-w-0 max-w-full"
+              onValueChange={(value) => {
+                if (isLevel(value)) {
+                  scope.setLevel(value)
                 }
               }}
-              value={[params.level]}
-              variant="outline"
+              value={params.level}
             >
-              <ToggleGroupItem value="ad">
-                {t("ads.attributed.levels.ad")}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="campaign">
-                {t("ads.attributed.levels.campaign")}
-              </ToggleGroupItem>
-            </ToggleGroup>
-            {ready && isProvisionalRange(ready) ? (
-              <ProvisionalBadge
-                hint={t("ads.time.provisionalHint")}
-                label={t("ads.time.provisional")}
-              />
-            ) : null}
+              <TabsList
+                aria-label={t("ads.attributed.levels.label")}
+                className="max-w-full overflow-x-auto rounded-lg px-4 shadow-none"
+              >
+                {LEVEL_TABS.map((level) => (
+                  <TabsTrigger className="py-2" key={level} value={level}>
+                    {level === "adSet" && params.network === "google"
+                      ? t("ads.attributed.levels.adGroup")
+                      : t(`ads.attributed.levels.${level}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            <div className="flex flex-wrap items-center gap-2">
+              {ready && isProvisionalRange(ready) ? (
+                <ProvisionalBadge
+                  hint={t("ads.time.provisionalHint")}
+                  label={t("ads.time.provisional")}
+                />
+              ) : null}
+              {/* Only once the saved columns are read: a change before would be lost. */}
+              {preferences.isReady ? (
+                <div className={ADS_PRINT_HIDE_CLASS}>
+                  <AdsColumnsDrawer
+                    columns={preferences.columns}
+                    onChange={preferences.saveColumns}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
+          <DrillPath report={ready} scope={scope} />
           {content()}
         </CardContent>
       </Card>
@@ -407,15 +467,18 @@ export function AdsAttributedView({
           workspaceId={workspaceId}
         />
       ) : null}
-    </>
+    </div>
   )
 }
 
 /** A ready report: the amount-sort currency when it has a choice, the table, the pager and the phones note. */
 function ReadyReport({
+  columns,
   currencies,
+  entityControls,
   network,
   noRows,
+  onDrill,
   onPage,
   onSort,
   perPage,
@@ -448,20 +511,71 @@ function ReadyReport({
         </div>
       ) : null}
       <AdsAttributedTable
+        columns={columns}
         currencies={currencies}
+        entityControls={entityControls}
         network={network}
         noRows={noRows}
+        onDrill={onDrill}
         onSort={onSort}
         renderMenu={renderMenu}
         report={report}
         sort={sort}
       />
       {report.totalCount > 0 ? (
-        <AdsReportPager onChange={onPage} perPage={perPage} report={report} />
+        <div className={ADS_PRINT_HIDE_CLASS}>
+          <AdsReportPager onChange={onPage} perPage={perPage} report={report} />
+        </div>
       ) : null}
       <p className="px-4 text-muted-foreground text-xs">
         {t(PHONES_NOTE_KEYS[report.phoneCountMode])}
       </p>
+      {report.networkCoverage.some(
+        (entry) => entry.metricBasis === "summedAds",
+      ) ? (
+        <p className="px-4 text-muted-foreground text-xs">
+          {t("ads.attributed.summedAdsNote")}
+        </p>
+      ) : null}
     </>
+  )
+}
+
+/**
+ * The campaign and ad set drilled into, from the rows' own names (the URL
+ * holds only ids), with "Show all" back to the whole level.
+ */
+function DrillPath({
+  report,
+  scope,
+}: {
+  report: ReadyAdsAttributedAds | null
+  scope: AdsAttributedScope
+}) {
+  const t = useTranslations()
+  const { campaignId, adSetId } = scope.params
+  if (!(campaignId || adSetId)) {
+    return null
+  }
+  const first = report?.rows[0]
+  const parts = [
+    campaignId ? (first?.campaignName ?? campaignId) : null,
+    adSetId ? (first?.adSetName ?? adSetId) : null,
+  ].filter((part): part is string => part !== null)
+  return (
+    <nav
+      aria-label={t("ads.attributed.drill.label")}
+      className="flex flex-wrap items-center gap-2 px-4 text-sm"
+    >
+      <span className="min-w-0 truncate font-medium">{parts.join(" › ")}</span>
+      <Button
+        className="h-auto p-0"
+        onClick={scope.clearDrill}
+        type="button"
+        variant="link"
+      >
+        {t("ads.attributed.drill.clear")}
+      </Button>
+    </nav>
   )
 }

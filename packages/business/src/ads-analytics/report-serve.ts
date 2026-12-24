@@ -7,6 +7,7 @@ import {
 import type { UnavailableFailure } from "./ad-performance-report-reads"
 import type {
   AdPerformanceReportFailure,
+  AdsLevel,
   ParsedReportRangeInput,
   ReportAdAccount,
 } from "./ad-performance-report-schema"
@@ -20,6 +21,7 @@ import {
   type SnapshotMeta,
   saveSnapshot,
 } from "./ad-performance-snapshot-store"
+import { mutationGenerationsOf } from "./mutation-generation"
 import {
   accountScopeKeyOf,
   availableCurrenciesOf,
@@ -39,9 +41,22 @@ export type ServedReport<S> =
   | { snapshot: S; staleFailure?: UnavailableFailure }
   | { failure: Failure }
 
-/** The key of one report's snapshot: `kind` keeps the reports of one input apart, `fieldsVersion` makes snapshots of an old shape unreachable. */
-export const reportKeyHash = (
-  kind: "ad" | "daily",
+/** The accounts a scope reads: the one account, or every account of the currency group. */
+const accountIdsOf = (opening: ReportOpening): string[] =>
+  opening.accountScope.kind === "account"
+    ? [opening.accountScope.adAccountId]
+    : opening.accountScope.accounts.map((account) => account.id)
+
+/**
+ * The key of one report's snapshot: `kind` keeps the reports (and the levels)
+ * of one input apart, `fieldsVersion` makes snapshots of an old shape
+ * unreachable, and the mutation generation of every account in the scope
+ * (`mutation-generation.ts`) makes a snapshot built before one of our status
+ * writes unreachable: its pointer, an explicit `snapshotId` of it and the
+ * stale fallback all live under the old key.
+ */
+export const reportKeyHash = async (
+  kind: "ad" | "daily" | `level:${AdsLevel}` | `level:${AdsLevel}:entities`,
   input: ParsedReportRangeInput,
   opening: ReportOpening,
   fieldsVersion: number,
@@ -58,6 +73,7 @@ export const reportKeyHash = (
       opening.inboxScope?.integrationIds ?? null,
       fieldsVersion,
       opening.sources.sourcesFingerprint,
+      await mutationGenerationsOf(input.network, accountIdsOf(opening)),
     ]),
   )
 

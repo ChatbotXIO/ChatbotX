@@ -4477,7 +4477,9 @@
       "levels": {
         "label": "Rapportniveau",
         "ad": "Advertenties",
-        "campaign": "Campagnes"
+        "campaign": "Campagnes",
+        "adSet": "Advertentiesets",
+        "adGroup": "Advertentiegroepen"
       },
       "search": "Zoek op naam of ID",
       "onlyConversations": "Alleen rijen met gesprekken",
@@ -4501,7 +4503,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Acties"
+        "actions": "Acties",
+        "budget": "Budget",
+        "budgetRemaining": "Resterend",
+        "reach": "Bereik",
+        "frequency": "Frequentie",
+        "newMessagingConversations": "Nieuwe berichtcontacten",
+        "messagingConversationsStarted": "Gestarte berichtgesprekken",
+        "leads": "Leads (Meta)",
+        "purchases": "Aankopen",
+        "purchaseValue": "Conversiewaarde van aankopen",
+        "purchaseRoas": "ROAS",
+        "comments": "Reacties op bericht",
+        "costPerClosedOrder": "Kosten per afgeronde bestelling",
+        "revenuePerSpend": "Omzet / uitgaven",
+        "conversions": "Conversies (Google)",
+        "conversionsValue": "Conversiewaarde (Google)",
+        "allConversions": "Alle conversies (Google)"
       },
       "help": {
         "conversations": "Een direct bericht van een klant zonder direct bericht in beide richtingen in de 7 dagen ervoor, toegewezen aan de nieuwste advertentieklik in die chat binnen 7 dagen.",
@@ -4513,10 +4531,26 @@
         "revenue": "Totaal van afgesloten bestellingen, een regel per valuta, nooit bij elkaar opgeteld.",
         "spend": "Wat het advertentienetwerk voor de periode heeft gerekend, in de valuta en tijdzone van het advertentieaccount.",
         "impressions": "Hoe vaak het advertentienetwerk de advertentie heeft getoond.",
-        "clicks": "Klikken die het advertentienetwerk heeft geteld. Alleen getotaliseerd als één netwerk is gekozen.",
-        "ctr": "Klikken gedeeld door vertoningen. Alleen getotaliseerd als één netwerk is gekozen.",
-        "cpc": "Uitgaven gedeeld door klikken. Alleen getotaliseerd als één netwerk is gekozen.",
-        "cpm": "Uitgaven per 1.000 vertoningen."
+        "clicks": "Meta: linkklikken. Google: elke klik op de advertentie. Alleen opgeteld als één netwerk is gekozen.",
+        "ctr": "Klikken gedeeld door weergaven (Meta: linkklikken). Alleen opgeteld als één netwerk is gekozen.",
+        "cpc": "Uitgaven gedeeld door klikken (Meta: linkklikken). Alleen opgeteld als één netwerk is gekozen.",
+        "cpm": "Uitgaven per 1.000 vertoningen.",
+        "budget": "Het maximum om uit te geven, per dag of voor de hele looptijd. Een advertentieset of advertentie toont het budget waaruit hij uitgeeft, ingesteld op de campagne of advertentieset.",
+        "budgetRemaining": "Totaal budget min de uitgaven.",
+        "reach": "Mensen die de advertentie minstens één keer zagen: het eigen getal van het netwerk voor de rij, nooit opgeteld over rijen.",
+        "frequency": "Weergaven per bereikte persoon. Nooit opgeteld over rijen.",
+        "newMessagingConversations": "Mensen die voor het eerst een bericht stuurden, zoals Meta ze telt. Google en TikTok hebben dit getal niet.",
+        "messagingConversationsStarted": "Gesprekken gestart vanuit de advertentie, zoals het netwerk ze telt.",
+        "leads": "Elke lead die Meta voor de advertentie telt: het getal van Meta, niet de telefoonnummers die ChatbotX telt.",
+        "purchases": "Aankopen die het netwerk registreerde.",
+        "purchaseValue": "Geld uit aankopen die het netwerk registreerde.",
+        "purchaseRoas": "Conversiewaarde van aankopen gedeeld door uitgaven, volgens de getallen van het netwerk.",
+        "comments": "Reacties die het netwerk telde.",
+        "costPerClosedOrder": "Uitgaven gedeeld door afgeronde bestellingen.",
+        "revenuePerSpend": "Omzet in ChatbotX gedeeld door uitgaven, in dezelfde valuta.",
+        "conversions": "Conversies zoals Google ze telt: alleen de acties die in Conversies meetellen. Google kan een deel van een conversie toekennen. Alleen een totaal met één gekozen netwerk.",
+        "conversionsValue": "De waarde van die conversies volgens Google, in de valuta van het advertentieaccount. Alleen een totaal met één gekozen netwerk.",
+        "allConversions": "Elke conversieactie die Google voor de advertentie registreert, ook die niet in Conversies meetellen. Alleen een totaal met één gekozen netwerk."
       },
       "row": {
         "unknownAd": "Advertentie onbekend",
@@ -4524,16 +4558,31 @@
         "adWithId": "{network}-advertentie {id}",
         "googleAdWithId": "Google-advertentie {adId} · advertentiegroep {adGroupId}",
         "campaignWithId": "{network}-campagne {id}",
-        "noNetwork": "Advertentienetwerk onbekend"
+        "noNetwork": "Advertentienetwerk onbekend",
+        "adSetWithId": "{network}-advertentieset {id}",
+        "unknownAdSet": "Advertentieset onbekend",
+        "performanceMax": "Performance Max: Google heeft er geen advertentiegroepen of advertenties voor.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-advertentiegroep {id}"
       },
       "missing": {
         "noNetwork": "De klik gaf niet aan van welk advertentienetwerk hij kwam.",
         "notConnected": "{network} is niet gekoppeld, dus de cijfers worden niet getoond.",
         "unavailable": "De cijfers van {network} konden nu niet worden gelezen.",
-        "campaignOnly": "{network} geeft cijfers alleen per campagne. Zie het niveau Campagnes.",
         "notReturned": "{network} heeft deze rij niet teruggegeven voor de periode.",
         "acrossNetworks": "Niet opgeteld over netwerken heen. Kies één netwerk om het totaal te zien.",
-        "noNetworkData": "Geen cijfers van het advertentienetwerk voor deze rijen."
+        "noNetworkData": "Geen cijfers van het advertentienetwerk voor deze rijen.",
+        "unsupported": "{network} heeft dit getal niet.",
+        "unsupportedHere": "{network} heeft dit getal alleen voor: {levels}.",
+        "notReadYet": "We lezen de getallen van {network} nog niet.",
+        "narrowed": "{network} geeft getallen voor de hele campagne, dus ze worden niet getoond met een kanaal- of inboxfilter.",
+        "summedAds": "Met een kanaal- of inboxfilter is deze rij de som van zijn advertenties, en bereikte mensen kun je niet optellen.",
+        "noBudget": "Op dit niveau is geen budget ingesteld.",
+        "otherCurrency": "Omzet en uitgaven zijn in verschillende valuta.",
+        "severalCurrencies": "De uitgaven zijn in meerdere valuta, dus ze worden niet gedeeld door bestellingen.",
+        "noTotal": "Budgetten worden niet opgeteld.",
+        "noTotalReach": "Niet opgeteld: één persoon kan meerdere advertenties zien.",
+        "reachRangeTooLong": "{network} geeft het bereik alleen voor perioden tot 92 dagen."
       },
       "coverage": {
         "title": "Sommige cijfers van het advertentienetwerk ontbreken. Onze eigen cijfers zijn compleet.",
@@ -4559,7 +4608,8 @@
       "infoTip": {
         "title": "Hoe deze pagina telt",
         "body": "Elk netwerk (Meta, Google, TikTok) volgt één regel: een gesprek, telefoonnummer of bestelling gaat naar de nieuwste advertentieklik van de klant binnen 7 dagen. Bestellingen worden ook geteld. Dagen vóór het begin van het tellen tonen \"-\". Rapporten die via de API worden gelezen, blijven zoals ze waren.",
-        "dismiss": "Begrepen"
+        "dismiss": "Begrepen",
+        "linkClicks": "De klikkolommen van Meta gebruiken nu linkklikken (minder klikken, lagere CTR, hogere CPC). De API behoudt de velden voor alle klikken."
       },
       "sortCurrency": "Bedragen sorteren in",
       "noMatch": "Niets komt overeen met de filters",
@@ -4571,6 +4621,129 @@
       },
       "rowActions": {
         "seeContacts": "Contacten bekijken die op deze advertentie hebben geklikt"
+      },
+      "budget": {
+        "daily": "Dagelijks",
+        "lifetime": "Hele looptijd",
+        "of": {
+          "campaign": "Campagnebudget",
+          "adSet": "Budget van de advertentieset"
+        },
+        "shared": "Gedeeld budget, campagnes die het gebruiken: {count}"
+      },
+      "status": {
+        "delivery": "Levering: {status}",
+        "switchOn": "Schakelaar: aan",
+        "switchOff": "Schakelaar: uit",
+        "review": "{count, plural, one {# beoordelingsnotitie} other {# beoordelingsnotities}}"
+      },
+      "drill": {
+        "label": "Bekeken binnen",
+        "clear": "Alles tonen"
+      },
+      "summedAdsNote": "Met een kanaal- of inboxfilter zijn de netwerkgetallen van een campagne of advertentieset de som van de passende advertenties, dus bereik en frequentie worden niet getoond.",
+      "performanceMaxNote": "Performance Max-campagnes van Google ({count}) hebben geen advertentiegroepen of advertenties, dus dit tabblad telt op tot minder dan Campagnes.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsieve zoekadvertentie",
+        "EXPANDED_TEXT_AD": "Uitgebreide tekstadvertentie",
+        "TEXT_AD": "Tekstadvertentie",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamische zoekadvertentie",
+        "CALL_AD": "Oproepadvertentie",
+        "RESPONSIVE_DISPLAY_AD": "Responsieve displayadvertentie",
+        "SHOPPING_PRODUCT_AD": "Shopping-advertentie",
+        "APP_AD": "App-advertentie"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Kolommen aanpassen",
+      "title": "Kolommen aanpassen",
+      "description": "Kies de kolommen van het advertentierapport. Elke wijziging wordt voor jou opgeslagen.",
+      "presets": "Sjablonen",
+      "preset": {
+        "performance": "Prestaties",
+        "leads": "Leads",
+        "sales": "Verkoop",
+        "messages": "Berichten",
+        "delivery": "Levering"
+      },
+      "shown": "Getoond ({count})",
+      "reorderHint": "Sleep een greep om de volgorde te wijzigen, of focus erop en gebruik spatie en de pijltjestoetsen.",
+      "move": "{column} verplaatsen",
+      "search": "Kolommen zoeken"
+    },
+    "viewPreferences": {
+      "reset": "Herstellen",
+      "done": "Klaar",
+      "saveError": "Je weergave kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "overviewCards": {
+      "label": "Overzichtskaarten",
+      "edit": "Kaarten bewerken",
+      "description": "Kies de getallen die in het overzicht worden getoond.",
+      "networkLeftOut": "Zonder cijfers van {networks}.",
+      "networkNone": "Nog geen cijfers van een advertentienetwerk."
+    },
+    "output": {
+      "download": "CSV downloaden",
+      "downloading": "Bezig met downloaden…",
+      "print": "Afdrukken",
+      "downloadFailed": "Het bestand kon niet worden gedownload. Probeer het opnieuw.",
+      "tooLarge": {
+        "tooManyRows": "Het rapport heeft meer dan 10.000 rijen. Beperk de periode, het netwerk, het kanaal of de inboxen om het te downloaden.",
+        "rangeTooLong": "De periode is langer dan 366 dagen. Kies een kortere om het te downloaden.",
+        "fileTooLarge": "Het bestand zou groter zijn dan 8 MB. Kies minder kolommen of een kortere periode."
+      }
+    },
+    "entity": {
+      "statusColumn": "Aan/Uit",
+      "selectColumn": "Rijen selecteren",
+      "select": "{name} selecteren",
+      "turnOnRow": "{name} inschakelen",
+      "turnOffRow": "{name} uitschakelen",
+      "wait": "Wacht {seconds} s voordat je het opnieuw wijzigt",
+      "status": {
+        "failed": "De wijziging kon niet worden verzonden. Probeer het opnieuw."
+      },
+      "result": {
+        "updated": "Gewijzigd",
+        "unchanged": "Stond al zo",
+        "rejected": "Niet gewijzigd",
+        "unverified": "Niet bevestigd: controleer de status voordat je het opnieuw probeert"
+      },
+      "code": {
+        "invalidId": "ongeldige ID",
+        "notFound": "niet gevonden in je gekoppelde advertentieaccounts",
+        "notConnected": "geen advertentienetwerk gekoppeld",
+        "notSupported": "dit netwerk kan dit hier nog niet",
+        "inventoryUnavailable": "het advertentieaccount kan nu niet worden gelezen",
+        "tooSoon": "minder dan 30 seconden geleden gewijzigd",
+        "throttled": "het netwerk beperkt verzoeken: probeer het later",
+        "permissionMissing": "de koppeling mist toestemming",
+        "reconnectRequired": "koppel het advertentienetwerk opnieuw",
+        "providerRejected": "het netwerk weigerde de wijziging",
+        "providerUnavailable": "het netwerk reageert niet",
+        "writeUnconfirmed": "het netwerk bevestigde de wijziging niet",
+        "readBackFailed": "de nieuwe status kon niet worden teruggelezen"
+      },
+      "bulk": {
+        "label": "Geselecteerde rijen",
+        "selected": "{count, plural, one {# rij geselecteerd} other {# rijen geselecteerd}}",
+        "max": "Maximaal {max} rijen tegelijk",
+        "turnOn": "Inschakelen",
+        "turnOff": "Uitschakelen",
+        "clear": "Selectie wissen"
+      },
+      "confirm": {
+        "title": "{count, plural, one {# item inschakelen?} other {# items inschakelen?}}",
+        "body": "Eenmaal aan kan het direct je advertentiebudget uitgeven.",
+        "action": "{count, plural, one {Inschakelen} other {# inschakelen}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Kan beter} other {Kan beter (#)}}",
+        "open": "Advies van het advertentienetwerk voor {name} ({count})",
+        "title": "Kan beter",
+        "openInNetwork": "Openen in het advertentienetwerk",
+        "source": "Advies van het advertentienetwerk, niet van ons."
       }
     }
   },

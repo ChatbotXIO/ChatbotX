@@ -55,17 +55,18 @@ export const AD_METRICS = {
     format: "count",
     labelKey: "ads.performance.metrics.reach",
   },
-  clicks: {
+  // Meta's click numbers on the pages are its link clicks; the API keeps the all-click fields.
+  linkClicks: {
     source: "facebook",
     format: "count",
     labelKey: "ads.performance.metrics.clicks",
   },
-  cpc: {
+  linkCpc: {
     source: "facebook",
     format: "money",
     labelKey: "ads.performance.metrics.cpc",
   },
-  ctr: {
+  linkCtr: {
     source: "facebook",
     format: "metaPercent",
     labelKey: "ads.performance.metrics.ctr",

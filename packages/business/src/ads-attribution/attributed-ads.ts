@@ -11,22 +11,28 @@ import {
   resolveTimezone,
 } from "../ads-analytics/date-range"
 import { adsSettingsService } from "../ads-settings/service"
-import { readNetworkData } from "./attributed-ads-network"
+import {
+  networkCapabilitiesOf,
+  readNetworkData,
+} from "./attributed-ads-network"
 import {
   adFactsOfPhoneRows,
   buildRowDrafts,
-  campaignOfAdsOf,
   identityOfRow,
   matchingRows,
-  sortAndPage,
+  pageRows,
+  parentsOfAdsOf,
+  sortRows,
   toRow,
   totalsOf,
 } from "./attributed-ads-rows"
 import {
   type AdsAttributedAds,
   type AdsAttributedAdsInput,
+  type AttributedAdsRow,
   adsAttributedAdsInputSchema,
   MAX_ATTRIBUTED_ADS_ROWS,
+  type ReadyAdsAttributedAds,
 } from "./attributed-ads-schema"
 import { factRetentionCutoff, PROVISIONAL_WINDOW_MS } from "./constants"
 import { findCountedSince, findOrdersCountedSince } from "./counted-since"
@@ -34,17 +40,52 @@ import { assertWorkspaceInboxes, coverageOf } from "./report-scope"
 import { wholeLocalDays } from "./time-buckets"
 
 /**
- * Our numbers per ad or per campaign, every network, from the attribution
- * facts (newest click within 7 days), next to what the networks report. The
- * range is widened to whole days of the workspace timezone. The network rows
- * are read first through their own snapshots and gates (no transaction held);
- * a network that cannot be read leaves its columns empty, never our numbers.
+ * Our numbers per ad, ad set or campaign, every network, from the
+ * attribution facts (newest click within 7 days), next to what the networks
+ * report at that level. The range is widened to whole days of the workspace
+ * timezone. The network rows are read first through their own snapshots and
+ * gates (no transaction held); a network that cannot be read leaves its
+ * columns empty, never our numbers. Narrowed to a channel or inboxes, a
+ * parent row's network numbers are the sum of its ads with facts there.
  * Search, filters and totals cover every matching row; sorting runs over all
  * of them before the page is cut. Live reads: nothing here is cached.
  */
 export async function getAdsAttributedAds(
   raw: AdsAttributedAdsInput,
 ): Promise<AdsAttributedAds> {
+  const input = adsAttributedAdsInputSchema.parse(raw)
+  const built = await buildAdsAttributedAds(input)
+  if (built.state !== "ready") {
+    return built
+  }
+  const { rows, ...report } = built
+  const page = pageRows(rows, input)
+  return {
+    ...report,
+    rows: page.rows,
+    page: input.page,
+    perPage: input.perPage,
+    totalCount: page.totalCount,
+    pageCount: page.pageCount,
+  }
+}
+
+/** The whole report before paging: every matching row, sorted, with the totals over all of them. */
+export type AdsAttributedAdsResult =
+  | Exclude<AdsAttributedAds, { state: "ready" }>
+  | (Omit<
+      ReadyAdsAttributedAds,
+      "rows" | "page" | "perPage" | "totalCount" | "pageCount"
+    > & { rows: AttributedAdsRow[] })
+
+/**
+ * Builds the report once, before any page is cut: `getAdsAttributedAds`
+ * pages it and the CSV export (`ads.exportReport`) writes every row, so a
+ * file is never assembled from live pages that can move between reads.
+ */
+export async function buildAdsAttributedAds(
+  raw: AdsAttributedAdsInput,
+): Promise<AdsAttributedAdsResult> {
   const input = adsAttributedAdsInputSchema.parse(raw)
   const { workspaceId, level } = input
   if (input.inboxIds) {
@@ -58,13 +99,21 @@ export async function getAdsAttributedAds(
     return { state: "tooLarge", reason: "rangeTooLong" }
   }
 
+  // Narrowed to a channel or inboxes, only rows with facts there are listed.
+  const isNarrowed = input.channel !== undefined || input.inboxIds !== undefined
   const [phoneCountMode, countedSince, ordersCountedSince, network] =
     await Promise.all([
       input.phoneCountMode ??
         adsSettingsService.get(workspaceId).then((s) => s.phoneCountMode),
       findCountedSince(),
       findOrdersCountedSince(),
-      readNetworkData({ workspaceId, days, network: input.network }),
+      readNetworkData({
+        workspaceId,
+        days,
+        network: input.network,
+        level,
+        isNarrowed,
+      }),
     ])
   const retentionCutoff = factRetentionCutoff()
   const coverage = coverageOf(countedSince, days.from, retentionCutoff)
@@ -86,7 +135,7 @@ export async function getAdsAttributedAds(
     channel: input.channel,
     inboxIds: input.inboxIds,
   }
-  // First every fact per ad (phones per ad too), so each ad gets one campaign.
+  // First every fact per ad (phones per ad too), so each ad gets its parents.
   const [conversations, orders, adPhoneRows] = await Promise.all([
     counted.conversations
       ? attributedAdsFactRepository.countConversations(scope)
@@ -95,38 +144,38 @@ export async function getAdsAttributedAds(
     counted.conversations
       ? attributedAdsFactRepository.countPhonesByRow({
           scope,
-          // Per campaign, the ad read only resolves campaigns: a plain count is enough.
+          // Per parent, the ad read only resolves parents: a plain count is enough.
           mode: level === "ad" ? phoneCountMode : "perMessage",
           grouping: { level: "ad" },
         })
       : [],
   ])
-  const campaignOfAd = campaignOfAdsOf(network, [
+  const adFacts = [
     ...conversations,
     ...orders,
     ...adFactsOfPhoneRows(adPhoneRows),
-  ])
+  ]
+  const parentsOfAd = parentsOfAdsOf(network, adFacts)
   const grouping: AttributedRowGrouping =
-    level === "ad" ? { level } : { level, campaignOfAd }
+    level === "ad" ? { level } : { level, parentsOfAd }
   const phoneRows =
-    level === "campaign" && counted.conversations
+    level !== "ad" && counted.conversations
       ? await attributedAdsFactRepository.countPhonesByRow({
           scope,
           mode: phoneCountMode,
           grouping,
         })
       : adPhoneRows
-
   const drafts = buildRowDrafts({
     level,
     network,
-    campaignOfAd,
+    isNarrowed,
+    parentsOfAd,
+    adFacts,
     conversations,
     orders,
     phoneRows,
   })
-  // Narrowed to a channel or inboxes, only rows with facts there are listed.
-  const isNarrowed = input.channel !== undefined || input.inboxIds !== undefined
   const listed = [...drafts.values()].filter(
     (draft) => draft.hasFacts || !isNarrowed,
   )
@@ -145,7 +194,7 @@ export async function getAdsAttributedAds(
             scope,
             mode: phoneCountMode,
             grouping,
-            // Every row matches: no need to send their keys.
+            // Every fact is in a matching row: no need to send their keys.
             rows:
               matching.length === rows.length
                 ? undefined
@@ -153,7 +202,6 @@ export async function getAdsAttributedAds(
           })
   }
 
-  const page = sortAndPage(matching, input)
   const now = Date.now()
   const effectiveRange = {
     from: days.from.toISOString(),
@@ -177,17 +225,16 @@ export async function getAdsAttributedAds(
     provisionalSince: new Date(now - PROVISIONAL_WINDOW_MS).toISOString(),
     coverage,
     orderCoverage,
-    rows: page.rows,
+    rows: sortRows(matching, input),
     totals: totalsOf({
       rows: matching,
       phones,
       counted,
       isOneNetwork: input.network !== undefined,
     }),
-    page: input.page,
-    perPage: input.perPage,
-    totalCount: page.totalCount,
-    pageCount: page.pageCount,
     networkCoverage: network.coverage,
+    networkCapabilities: network.coverage.map((entry) =>
+      networkCapabilitiesOf(entry.network),
+    ),
   }
 }

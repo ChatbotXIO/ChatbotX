@@ -16,7 +16,7 @@ import { relations } from "../../src/relations"
 import {
   type AttributedAdsScope,
   type AttributedRowGrouping,
-  type AttributedRowIdentity,
+  type AttributedRowKey,
   attributedAdsFactRepository as facts,
   LAST_TOUCH_7D_VERSION,
 } from "../../src/repositories/advertising-attribution-fact"
@@ -155,7 +155,12 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       await insertFact()
       await insertFact({ adKey: "ad2", campaignId: null })
       await insertFact({ network: "google", adKey: "g1~a1", campaignId: "gc" })
-      await insertFact({ network: "google", adKey: null, campaignId: null })
+      await insertFact({
+        network: "google",
+        adKey: null,
+        adSetId: null,
+        campaignId: null,
+      })
       // The same ad id on another network is another ad.
       await insertFact({ network: "tiktok", adKey: "ad1", campaignId: null })
 
@@ -235,6 +240,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       const adRow = (adKey: string, count: number) => ({
         network: "meta",
         adKey,
+        adSetId: null,
         campaignId: null,
         count,
         storedCampaignId: "c1",
@@ -258,7 +264,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       await seedPhones()
       const grouping: AttributedRowGrouping = {
         level: "campaign",
-        campaignOfAd: [],
+        parentsOfAd: [],
       }
 
       const rows = await facts.countPhonesByRow(
@@ -271,6 +277,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
         {
           network: "meta",
           adKey: null,
+          adSetId: null,
           campaignId: "c1",
           count: 2,
           storedCampaignId: "c1",
@@ -284,7 +291,9 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       await phone({ contactId: "3", adKey: null, campaignId: null })
       const grouping: AttributedRowGrouping = {
         level: "campaign",
-        campaignOfAd: [{ network: "meta", adKey: "ad1", campaignId: "now" }],
+        parentsOfAd: [
+          { network: "meta", adKey: "ad1", campaignId: "now", adSetId: "s1" },
+        ],
       }
 
       const rows = await facts.countPhonesByRow(
@@ -296,6 +305,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
         {
           network: "meta",
           adKey: null,
+          adSetId: null,
           campaignId: "now",
           count: 1,
           storedCampaignId: "old",
@@ -303,6 +313,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
         {
           network: "meta",
           adKey: null,
+          adSetId: null,
           campaignId: null,
           count: 2,
           storedCampaignId: null,
@@ -319,7 +330,7 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
         campaignId: null,
       })
 
-      const total = async (rows: AttributedRowIdentity[] | undefined) =>
+      const total = async (rows: AttributedRowKey[] | undefined) =>
         await facts.countDistinctPhones(
           { scope: scope(), mode: "perContact", grouping: AD_LEVEL, rows },
           database(),
@@ -329,16 +340,20 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       // ad1 and ad2 share contact 1.
       expect(
         await total([
-          { network: "meta", adKey: "ad1", campaignId: null },
-          { network: "meta", adKey: "ad2", campaignId: null },
+          { network: "meta", adKey: "ad1", adSetId: null, campaignId: null },
+          { network: "meta", adKey: "ad2", adSetId: null, campaignId: null },
         ]),
       ).toBe(2)
       // The unknown Google ad matches by its null key.
       expect(
-        await total([{ network: "google", adKey: null, campaignId: null }]),
+        await total([
+          { network: "google", adKey: null, adSetId: null, campaignId: null },
+        ]),
       ).toBe(1)
       expect(
-        await total([{ network: "meta", adKey: null, campaignId: null }]),
+        await total([
+          { network: "meta", adKey: null, adSetId: null, campaignId: null },
+        ]),
       ).toBe(0)
       expect(
         await facts.countDistinctPhones(
@@ -381,7 +396,9 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
           scope: scope(),
           mode: "perContact",
           grouping: AD_LEVEL,
-          rows: [{ network: "meta", adKey: null, campaignId: "c2" }],
+          rows: [
+            { network: "meta", adKey: null, adSetId: null, campaignId: "c2" },
+          ],
         },
         database(),
       )
@@ -393,7 +410,9 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
       await phone({ contactId: "2", adKey: "ad2", campaignId: "old" })
       const grouping: AttributedRowGrouping = {
         level: "campaign",
-        campaignOfAd: [{ network: "meta", adKey: "ad1", campaignId: "now" }],
+        parentsOfAd: [
+          { network: "meta", adKey: "ad1", campaignId: "now", adSetId: "s1" },
+        ],
       }
 
       const total = await facts.countDistinctPhones(
@@ -401,12 +420,86 @@ describe.skipIf(!databaseUrl)("ads attributed ads queries", () => {
           scope: scope(),
           mode: "perContact",
           grouping,
-          rows: [{ network: "meta", adKey: null, campaignId: "now" }],
+          rows: [
+            { network: "meta", adKey: null, adSetId: null, campaignId: "now" },
+          ],
         },
         database(),
       )
 
       expect(total).toBe(1)
+    })
+  })
+
+  describe("ad sets", () => {
+    const grouping: AttributedRowGrouping = {
+      level: "adSet",
+      parentsOfAd: [
+        { network: "meta", adKey: "ad1", campaignId: "c1", adSetId: "s1" },
+        { network: "meta", adKey: "ad2", campaignId: "c1", adSetId: "s1" },
+        { network: "meta", adKey: "ad3", campaignId: "c1", adSetId: "s2" },
+        // Not in the network's list now: no ad set.
+        { network: "meta", adKey: "ad9", campaignId: "c1", adSetId: null },
+      ],
+    }
+
+    test("recounts distinct contacts per ad set; unknown ad sets are one row per network and campaign", async () => {
+      // Contact 1 on ad1 and ad2 of s1: one phone of s1, not two.
+      await phone({ contactId: "1", adKey: "ad1", referralEventId: "500" })
+      await phone({ contactId: "1", adKey: "ad2", referralEventId: "501" })
+      await phone({ contactId: "2", adKey: "ad3" })
+      await phone({ contactId: "3", adKey: "ad9" })
+      await phone({ contactId: "4", adKey: null, campaignId: "c1" })
+      await phone({ contactId: "5", adKey: null, campaignId: "c2" })
+
+      const rows = await facts.countPhonesByRow(
+        { scope: scope(), mode: "perContact", grouping },
+        database(),
+      )
+
+      expect(
+        byKey(rows, (row) => `${row.campaignId}:${row.adSetId}`).map((row) => [
+          row.adKey,
+          row.adSetId,
+          row.campaignId,
+          row.count,
+        ]),
+      ).toEqual([
+        [null, null, "c1", 2],
+        [null, "s1", "c1", 1],
+        [null, "s2", "c1", 1],
+        [null, null, "c2", 1],
+      ])
+      const perMessage = await facts.countPhonesByRow(
+        { scope: scope(), mode: "perMessage", grouping },
+        database(),
+      )
+      expect(perMessage.find((row) => row.adSetId === "s1")?.count).toBe(2)
+    })
+
+    test("the distinct total matches ad set rows by ad set and campaign, and never sums them", async () => {
+      await phone({ contactId: "1", adKey: "ad1" })
+      await phone({ contactId: "1", adKey: "ad3" })
+      await phone({ contactId: "2", adKey: "ad3" })
+      await phone({ contactId: "3", adKey: null, campaignId: "c1" })
+
+      const total = async (rows: AttributedRowKey[] | undefined) =>
+        await facts.countDistinctPhones(
+          { scope: scope(), mode: "perContact", grouping, rows },
+          database(),
+        )
+      const setRow = (adSetId: string | null): AttributedRowKey => ({
+        network: "meta",
+        adKey: null,
+        adSetId,
+        campaignId: "c1",
+      })
+
+      expect(await total(undefined)).toBe(3)
+      // Contact 1 is in s1 and s2: one phone.
+      expect(await total([setRow("s1"), setRow("s2")])).toBe(2)
+      expect(await total([setRow("s1")])).toBe(1)
+      expect(await total([setRow(null)])).toBe(1)
     })
   })
 

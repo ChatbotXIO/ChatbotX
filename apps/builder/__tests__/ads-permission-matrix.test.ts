@@ -33,6 +33,8 @@ const { authorizedGate, procedures, mocks } = vi.hoisted(() => ({
     listConnectionStatuses: vi.fn(),
     getCapiDeliverySummary: vi.fn(),
     getAdStats: vi.fn(),
+    getViewPreferences: vi.fn(),
+    updateViewPreferences: vi.fn(),
   },
 }))
 
@@ -85,6 +87,12 @@ vi.mock("@chatbotx.io/business", () => ({
   contactReferralEventService: { getAdStats: mocks.getAdStats },
   resolveChannelAdAccountSources: vi.fn(),
   integrationFacebookAdsService: {},
+  adsViewPreferenceService: {
+    get: mocks.getViewPreferences,
+    update: mocks.updateViewPreferences,
+  },
+  adsViewPreferencesSchema: {},
+  updateAdsViewPreferencesSchema: { and: () => ({}) },
 }))
 
 await import("@/features/ads-campaign/api/private")
@@ -213,7 +221,8 @@ describe("twins call the same business functions as the public procedures", () =
       workspaceId: "ws-1",
       from: "2026-12-01T00:00:00Z",
       to: "2026-12-08T00:00:00Z",
-      level: "campaign",
+      level: "adSet",
+      campaignId: "c1",
     }
     mocks.getAdsAttributedAds.mockResolvedValue({
       state: "tooLarge",
@@ -237,5 +246,56 @@ describe("twins call the same business functions as the public procedures", () =
     await handlerOf("/ads/capi-delivery", "GET")?.({ input })
 
     expect(mocks.getCapiDeliverySummary).toHaveBeenCalledWith(input)
+  })
+})
+
+describe("Ads view preferences (personal, session-only)", () => {
+  const procedureOf = (method: string) =>
+    procedures.find(
+      (procedure) =>
+        procedure.path.endsWith("/ads/view-preferences") &&
+        procedure.method === method,
+    )
+  // A caller who smuggles another user's id into the input.
+  const call = (method: string, input: Record<string, unknown>) =>
+    (
+      procedureOf(method)?.handler as unknown as (args: {
+        input: Record<string, unknown>
+        context: unknown
+      }) => Promise<unknown>
+    )({
+      input: { workspaceId: "ws-1", userId: "someone-else", ...input },
+      context: { workspace: { id: "ws-1" }, user: { id: "me" } },
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test.each([
+    "GET",
+    "PATCH",
+  ])("%s checks membership first, then ads or analytics", (method) => {
+    expect(procedureOf(method)?.gates).toEqual([authorizedGate, ...ADS_READ])
+  })
+
+  test("the read is keyed by the session user, never by input", async () => {
+    await call("GET", {})
+
+    expect(mocks.getViewPreferences).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      userId: "me",
+    })
+  })
+
+  test("the save is keyed by the session user and passes only the view parts", async () => {
+    const columns = { version: 1, visible: ["spend"] }
+
+    await call("PATCH", { columns })
+
+    expect(mocks.updateViewPreferences).toHaveBeenCalledWith(
+      { workspaceId: "ws-1", userId: "me" },
+      { columns, overviewCards: undefined },
+    )
   })
 })

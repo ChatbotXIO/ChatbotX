@@ -19,9 +19,13 @@ import {
   type FacebookAccountInsight,
   type FacebookAdInsight,
   type FacebookReportingAdInsight,
+  type FacebookReportingAdSetInsight,
+  type FacebookReportingCampaignInsight,
   facebookAccountInsightSchema,
   facebookAdInsightSchema,
   facebookReportingAdInsightSchema,
+  facebookReportingAdSetInsightSchema,
+  facebookReportingCampaignInsightSchema,
   findActionValue,
   graphInsightActionSchema,
   toFiniteNumber,
@@ -85,40 +89,69 @@ export type GetReportingInsightsInput = {
   shouldStop?: () => Promise<boolean>
 }
 
+/** Every reporting read asks for these; `actions` must stay (README §9: without it Meta returns a wrong reach). */
 const REPORTING_METRIC_FIELDS =
-  "spend,impressions,reach,clicks,ctr,cpc,cpm,actions"
+  "spend,impressions,reach,frequency,clicks,ctr,cpc,cpm,inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,actions,action_values,purchase_roas"
 
-/** Complete ad-level reporting read (all pages up to the row bound, `reach` and conversations null when absent). */
-export function getCompleteAdInsights({
-  accessToken,
-  adAccountId,
-  since,
-  until,
-  maxRows = REPORTING_MAX_ROWS,
-  shouldStop,
-}: GetReportingInsightsInput): Promise<
-  BoundedPages<FacebookReportingAdInsight>
-> {
+/** The identity fields of each Meta `level` a reporting read asks for. */
+const LEVEL_IDENTITY_FIELDS = {
+  campaign: "campaign_id,campaign_name",
+  adset: "campaign_id,campaign_name,adset_id,adset_name",
+  ad: "campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name",
+} as const
+
+/**
+ * Complete reporting read of one level over the whole range, no daily
+ * breakdown: all pages up to the row bound. A level's reach and frequency are
+ * Meta's own for that level, never a sum of its children.
+ */
+function getInsightsAtLevel<Row>(
+  level: keyof typeof LEVEL_IDENTITY_FIELDS,
+  schema: z.ZodType<Row, unknown>,
+  {
+    accessToken,
+    adAccountId,
+    since,
+    until,
+    maxRows = REPORTING_MAX_ROWS,
+    shouldStop,
+  }: GetReportingInsightsInput,
+): Promise<BoundedPages<Row>> {
   const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/insights`
 
   return rescue(endpoint, async () => {
     const { data, truncated } = await fetchGraphPages<unknown>(
       endpoint,
       {
-        level: "ad",
-        fields: `ad_id,ad_name,campaign_id,campaign_name,adset_id,adset_name,account_currency,${REPORTING_METRIC_FIELDS}`,
+        level,
+        fields: `${LEVEL_IDENTITY_FIELDS[level]},account_currency,${REPORTING_METRIC_FIELDS}`,
         time_range: JSON.stringify({ since, until }),
         limit: String(ADS_PAGE_LIMIT),
         access_token: accessToken,
       },
       { maxRows, shouldStop },
     )
-    return {
-      data: z.array(facebookReportingAdInsightSchema).parse(data),
-      truncated,
-    }
+    return { data: z.array(schema).parse(data), truncated }
   })
 }
+
+/** Ad-level reporting read (`level=ad`). */
+export const getCompleteAdInsights = (
+  input: GetReportingInsightsInput,
+): Promise<BoundedPages<FacebookReportingAdInsight>> =>
+  getInsightsAtLevel("ad", facebookReportingAdInsightSchema, input)
+
+/** Ad-set-level reporting read (`level=adset`). */
+export const getAdSetInsights = (
+  input: GetReportingInsightsInput,
+): Promise<BoundedPages<FacebookReportingAdSetInsight>> =>
+  getInsightsAtLevel("adset", facebookReportingAdSetInsightSchema, input)
+
+/** Campaign-level reporting read (`level=campaign`). */
+export const getCampaignInsights = (
+  input: GetReportingInsightsInput,
+): Promise<BoundedPages<FacebookReportingCampaignInsight>> =>
+  getInsightsAtLevel("campaign", facebookReportingCampaignInsightSchema, input)
 
 export type GetAccountInsightsInput = GetReportingInsightsInput & {
   /** 1 = one row per day (adds `date_start`); omitted = one row for the whole range. */

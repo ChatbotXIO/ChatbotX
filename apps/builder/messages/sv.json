@@ -2793,7 +2793,9 @@
       "levels": {
         "label": "Rapportnivå",
         "ad": "Annonser",
-        "campaign": "Kampanjer"
+        "campaign": "Kampanjer",
+        "adSet": "Annonsgrupper",
+        "adGroup": "Annonsgrupper"
       },
       "search": "Sök efter namn eller ID",
       "onlyConversations": "Endast rader med konversationer",
@@ -2817,7 +2819,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Åtgärder"
+        "actions": "Åtgärder",
+        "budget": "Budget",
+        "budgetRemaining": "Kvar",
+        "reach": "Räckvidd",
+        "frequency": "Frekvens",
+        "newMessagingConversations": "Nya meddelandekontakter",
+        "messagingConversationsStarted": "Påbörjade meddelandekonversationer",
+        "leads": "Leads (Meta)",
+        "purchases": "Köp",
+        "purchaseValue": "Konverteringsvärde för köp",
+        "purchaseRoas": "ROAS",
+        "comments": "Kommentarer på inlägg",
+        "costPerClosedOrder": "Kostnad per avslutad order",
+        "revenuePerSpend": "Intäkter / kostnad",
+        "conversions": "Konverteringar (Google)",
+        "conversionsValue": "Konverteringsvärde (Google)",
+        "allConversions": "Alla konverteringar (Google)"
       },
       "help": {
         "conversations": "Ett direktmeddelande från en kund utan direktmeddelanden i någon riktning de 7 dagarna före, tillskrivet det senaste annonsklicket i den chatten inom 7 dagar.",
@@ -2829,10 +2847,26 @@
         "revenue": "Summa av avslutade beställningar, en rad per valuta, aldrig sammanlagda.",
         "spend": "Vad annonsnätverket har debiterat för perioden, i annonskontots valuta och tidszon.",
         "impressions": "Hur många gånger annonsnätverket visade annonsen.",
-        "clicks": "Klick som annonsnätverket räknat. Summeras bara när ett nätverk är valt.",
-        "ctr": "Klick delat med visningar. Summeras bara när ett nätverk är valt.",
-        "cpc": "Kostnad delat med klick. Summeras bara när ett nätverk är valt.",
-        "cpm": "Kostnad per 1 000 visningar."
+        "clicks": "Meta: länkklick. Google: alla klick på annonsen. Summeras bara när ett nätverk är valt.",
+        "ctr": "Klick delat med visningar (Meta: länkklick). Summeras bara när ett nätverk är valt.",
+        "cpc": "Kostnad delad med klick (Meta: länkklick). Summeras bara när ett nätverk är valt.",
+        "cpm": "Kostnad per 1 000 visningar.",
+        "budget": "Det högsta beloppet att spendera, per dag eller för hela perioden. En annonsgrupp eller annons visar budgeten den spenderar från, satt på kampanjen eller annonsgruppen.",
+        "budgetRemaining": "Total budget minus det som spenderats.",
+        "reach": "Personer som sett annonsen minst en gång: nätverkets egen siffra för raden, aldrig summerad mellan rader.",
+        "frequency": "Visningar per nådd person. Aldrig summerad mellan rader.",
+        "newMessagingConversations": "Personer som skrev för första gången, enligt Meta. Google och TikTok har inte den siffran.",
+        "messagingConversationsStarted": "Konversationer som startats från annonsen, enligt nätverket.",
+        "leads": "Varje lead som Meta räknar för annonsen: Metas egen siffra, inte telefonnumren som ChatbotX räknar.",
+        "purchases": "Köp som nätverket registrerat.",
+        "purchaseValue": "Pengar från köp som nätverket registrerat.",
+        "purchaseRoas": "Konverteringsvärde för köp delat med kostnad, enligt nätverkets siffror.",
+        "comments": "Kommentarer som nätverket räknat.",
+        "costPerClosedOrder": "Kostnad delad med avslutade ordrar.",
+        "revenuePerSpend": "Intäkter i ChatbotX delade med kostnad, i samma valuta.",
+        "conversions": "Konverteringar som Google räknar dem: bara åtgärder som ingår i Konverteringar. Google kan tillskriva en del av en konvertering. Summeras bara när ett nätverk är valt.",
+        "conversionsValue": "Värdet av de konverteringarna enligt Google, i annonskontots valuta. Summeras bara när ett nätverk är valt.",
+        "allConversions": "Varje konverteringsåtgärd Google registrerar för annonsen, även de som inte ingår i Konverteringar. Summeras bara när ett nätverk är valt."
       },
       "row": {
         "unknownAd": "Annons okänd",
@@ -2840,16 +2874,31 @@
         "adWithId": "{network}-annons {id}",
         "googleAdWithId": "Google-annons {adId} · annonsgrupp {adGroupId}",
         "campaignWithId": "{network}-kampanj {id}",
-        "noNetwork": "Annonsnätverk okänt"
+        "noNetwork": "Annonsnätverk okänt",
+        "adSetWithId": "{network}-annonsgrupp {id}",
+        "unknownAdSet": "Okänd annonsgrupp",
+        "performanceMax": "Performance Max: Google har inga annonsgrupper eller annonser för den.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-annonsgrupp {id}"
       },
       "missing": {
         "noNetwork": "Klicket angav inte vilket annonsnätverk det kom från.",
         "notConnected": "{network} är inte anslutet, så dess siffror visas inte.",
         "unavailable": "Siffrorna från {network} kunde inte läsas just nu.",
-        "campaignOnly": "{network} ger bara siffror per kampanj. Se nivån Kampanjer.",
         "notReturned": "{network} returnerade inte den här raden för perioden.",
         "acrossNetworks": "Inte sammanlagt över nätverk. Välj ett nätverk för att se summan.",
-        "noNetworkData": "Inga siffror från annonsnätverket för dessa rader."
+        "noNetworkData": "Inga siffror från annonsnätverket för dessa rader.",
+        "unsupported": "{network} har inte den här siffran.",
+        "unsupportedHere": "{network} har den här siffran bara för: {levels}.",
+        "notReadYet": "Vi läser inte {network}s siffror ännu.",
+        "narrowed": "{network} ger siffror för hela kampanjen, så de visas inte med ett kanal- eller inkorgsfilter.",
+        "summedAds": "Med ett kanal- eller inkorgsfilter är raden summan av sina annonser, och nådda personer går inte att summera.",
+        "noBudget": "Ingen budget är satt på den här nivån.",
+        "otherCurrency": "Intäkter och kostnad är i olika valutor.",
+        "severalCurrencies": "Kostnaden är i flera valutor, så den delas inte med ordrar.",
+        "noTotal": "Budgetar summeras inte.",
+        "noTotalReach": "Summeras inte: en person kan se flera annonser.",
+        "reachRangeTooLong": "{network} ger räckvidd bara för perioder på upp till 92 dagar."
       },
       "coverage": {
         "title": "Vissa siffror från annonsnätverket saknas. Våra egna siffror är kompletta.",
@@ -2875,7 +2924,8 @@
       "infoTip": {
         "title": "Så räknar den här sidan",
         "body": "Varje nätverk (Meta, Google, TikTok) följer en regel: en konversation, ett telefonnummer eller en beställning går till kundens senaste annonsklick inom 7 dagar. Beställningar räknas också. Dagar före räkningens start visar \"-\". Rapporter som läses via API:et förblir som de var.",
-        "dismiss": "Uppfattat"
+        "dismiss": "Uppfattat",
+        "linkClicks": "Metas klickkolumner använder nu länkklick (färre klick, lägre CTR, högre CPC). API:et behåller fälten för alla klick."
       },
       "sortCurrency": "Sortera belopp i",
       "noMatch": "Inget matchar filtren",
@@ -2887,6 +2937,129 @@
       },
       "rowActions": {
         "seeContacts": "Visa kontakter som klickade på den här annonsen"
+      },
+      "budget": {
+        "daily": "Daglig",
+        "lifetime": "Hela perioden",
+        "of": {
+          "campaign": "Kampanjbudget",
+          "adSet": "Annonsgruppens budget"
+        },
+        "shared": "Delad budget, kampanjer som använder den: {count}"
+      },
+      "status": {
+        "delivery": "Leverans: {status}",
+        "switchOn": "Brytare: på",
+        "switchOff": "Brytare: av",
+        "review": "{count, plural, one {# granskningsanteckning} other {# granskningsanteckningar}}"
+      },
+      "drill": {
+        "label": "Visar inom",
+        "clear": "Visa alla"
+      },
+      "summedAdsNote": "Med ett kanal- eller inkorgsfilter är nätverkets siffror för en kampanj eller annonsgrupp summan av de matchande annonserna, så räckvidd och frekvens visas inte.",
+      "performanceMaxNote": "Googles Performance Max-kampanjer ({count}) har inga annonsgrupper eller annonser, så den här fliken summerar till mindre än Kampanjer.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsiv sökannons",
+        "EXPANDED_TEXT_AD": "Utökad textannons",
+        "TEXT_AD": "Textannons",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamisk sökannons",
+        "CALL_AD": "Samtalsannons",
+        "RESPONSIVE_DISPLAY_AD": "Responsiv displayannons",
+        "SHOPPING_PRODUCT_AD": "Shoppingannons",
+        "APP_AD": "Appannons"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Anpassa kolumner",
+      "title": "Anpassa kolumner",
+      "description": "Välj kolumnerna i annonsrapporten. Varje ändring sparas åt dig.",
+      "presets": "Mallar",
+      "preset": {
+        "performance": "Resultat",
+        "leads": "Leads",
+        "sales": "Försäljning",
+        "messages": "Meddelanden",
+        "delivery": "Leverans"
+      },
+      "shown": "Visas ({count})",
+      "reorderHint": "Dra i ett handtag för att ändra ordning, eller fokusera det och använd mellanslag och piltangenterna.",
+      "move": "Flytta {column}",
+      "search": "Sök kolumner"
+    },
+    "viewPreferences": {
+      "reset": "Återställ",
+      "done": "Klar",
+      "saveError": "Det gick inte att spara din vy. Försök igen."
+    },
+    "overviewCards": {
+      "label": "Översiktskort",
+      "edit": "Redigera kort",
+      "description": "Välj siffrorna som visas i översikten.",
+      "networkLeftOut": "Utan siffror från {networks}.",
+      "networkNone": "Inga siffror från något annonsnätverk ännu."
+    },
+    "output": {
+      "download": "Ladda ned CSV",
+      "downloading": "Laddar ned…",
+      "print": "Skriv ut",
+      "downloadFailed": "Filen kunde inte laddas ned. Försök igen.",
+      "tooLarge": {
+        "tooManyRows": "Rapporten har fler än 10 000 rader. Begränsa perioden, nätverket, kanalen eller inkorgarna för att ladda ned den.",
+        "rangeTooLong": "Perioden är längre än 366 dagar. Välj en kortare för att ladda ned den.",
+        "fileTooLarge": "Filen skulle bli större än 8 MB. Välj färre kolumner eller en kortare period."
+      }
+    },
+    "entity": {
+      "statusColumn": "På/Av",
+      "selectColumn": "Välj rader",
+      "select": "Välj {name}",
+      "turnOnRow": "Slå på {name}",
+      "turnOffRow": "Stäng av {name}",
+      "wait": "Vänta {seconds} s innan du ändrar igen",
+      "status": {
+        "failed": "Ändringen kunde inte skickas. Försök igen."
+      },
+      "result": {
+        "updated": "Ändrad",
+        "unchanged": "Redan inställd",
+        "rejected": "Inte ändrad",
+        "unverified": "Inte bekräftad: kontrollera statusen innan du försöker igen"
+      },
+      "code": {
+        "invalidId": "ogiltigt ID",
+        "notFound": "finns inte i dina anslutna annonskonton",
+        "notConnected": "inget annonsnätverk anslutet",
+        "notSupported": "nätverket kan inte göra detta här ännu",
+        "inventoryUnavailable": "annonskontot kan inte läsas just nu",
+        "tooSoon": "ändrades för mindre än 30 sekunder sedan",
+        "throttled": "nätverket begränsar anrop: försök senare",
+        "permissionMissing": "anslutningen saknar behörighet",
+        "reconnectRequired": "anslut annonsnätverket igen",
+        "providerRejected": "nätverket avvisade ändringen",
+        "providerUnavailable": "nätverket svarar inte",
+        "writeUnconfirmed": "nätverket bekräftade inte ändringen",
+        "readBackFailed": "den nya statusen kunde inte läsas"
+      },
+      "bulk": {
+        "label": "Valda rader",
+        "selected": "{count, plural, one {# rad vald} other {# rader valda}}",
+        "max": "Högst {max} rader åt gången",
+        "turnOn": "Slå på",
+        "turnOff": "Stäng av",
+        "clear": "Rensa val"
+      },
+      "confirm": {
+        "title": "{count, plural, one {Slå på # objekt?} other {Slå på # objekt?}}",
+        "body": "När den är på kan den direkt börja använda din annonsbudget.",
+        "action": "{count, plural, one {Slå på} other {Slå på #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Behöver förbättras} other {Behöver förbättras (#)}}",
+        "open": "Råd från annonsnätverket för {name} ({count})",
+        "title": "Behöver förbättras",
+        "openInNetwork": "Öppna i annonsnätverket",
+        "source": "Råd från annonsnätverket, inte från oss."
       }
     }
   },

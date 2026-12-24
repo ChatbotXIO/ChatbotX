@@ -4765,7 +4765,9 @@
       "levels": {
         "label": "Cấp báo cáo",
         "ad": "Quảng cáo",
-        "campaign": "Chiến dịch"
+        "campaign": "Chiến dịch",
+        "adSet": "Nhóm quảng cáo",
+        "adGroup": "Nhóm quảng cáo"
       },
       "search": "Tìm theo tên hoặc ID",
       "onlyConversations": "Chỉ dòng có hội thoại",
@@ -4789,7 +4791,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Thao tác"
+        "actions": "Thao tác",
+        "budget": "Ngân sách",
+        "budgetRemaining": "Còn lại",
+        "reach": "Người tiếp cận",
+        "frequency": "Tần suất",
+        "newMessagingConversations": "Kết nối tin nhắn mới",
+        "messagingConversationsStarted": "Lượt bắt đầu hội thoại",
+        "leads": "Khách tiềm năng (Meta)",
+        "purchases": "Lượt mua",
+        "purchaseValue": "Giá trị chuyển đổi lượt mua",
+        "purchaseRoas": "ROAS",
+        "comments": "Bình luận về bài viết",
+        "costPerClosedOrder": "Chi phí mỗi đơn chốt",
+        "revenuePerSpend": "Doanh thu / chi tiêu",
+        "conversions": "Lượt chuyển đổi (Google)",
+        "conversionsValue": "Giá trị chuyển đổi (Google)",
+        "allConversions": "Tất cả lượt chuyển đổi (Google)"
       },
       "help": {
         "conversations": "Tin nhắn riêng của khách mà 7 ngày trước đó không có tin nhắn riêng nào giữa hai bên, tính cho lượt bấm quảng cáo mới nhất trên cuộc trò chuyện đó trong vòng 7 ngày.",
@@ -4801,10 +4819,26 @@
         "revenue": "Tổng giá trị đơn chốt, mỗi loại tiền một dòng, không cộng gộp.",
         "spend": "Số tiền mạng quảng cáo tính cho khoảng thời gian này, theo tiền tệ và múi giờ của tài khoản quảng cáo.",
         "impressions": "Số lần mạng quảng cáo hiển thị quảng cáo.",
-        "clicks": "Lượt click mạng quảng cáo đếm được. Chỉ cộng tổng khi chọn một mạng.",
-        "ctr": "Lượt click chia cho lượt hiển thị. Chỉ cộng tổng khi chọn một mạng.",
-        "cpc": "Chi tiêu chia cho lượt click. Chỉ cộng tổng khi chọn một mạng.",
-        "cpm": "Chi tiêu cho mỗi 1.000 lượt hiển thị."
+        "clicks": "Meta: bấm vào liên kết. Google: mọi lượt bấm vào quảng cáo. Chỉ cộng tổng khi chọn một mạng.",
+        "ctr": "Lượt click chia lượt hiển thị (Meta: bấm vào liên kết). Chỉ cộng tổng khi chọn một mạng.",
+        "cpc": "Chi tiêu chia cho lượt click (Meta: bấm vào liên kết). Chỉ cộng tổng khi chọn một mạng.",
+        "cpm": "Chi tiêu cho mỗi 1.000 lượt hiển thị.",
+        "budget": "Số tiền tối đa đặt cho chiến dịch, theo ngày hoặc toàn thời gian. Nhóm quảng cáo và quảng cáo hiện ngân sách mà nó đang chi, đặt ở chiến dịch hoặc nhóm quảng cáo.",
+        "budgetRemaining": "Ngân sách toàn thời gian trừ đã chi tiêu.",
+        "reach": "Số người thấy quảng cáo ít nhất một lần, theo số của mạng cho từng dòng. Không cộng giữa các dòng.",
+        "frequency": "Số lượt hiển thị trên mỗi người tiếp cận. Không cộng giữa các dòng.",
+        "newMessagingConversations": "Số người nhắn lần đầu, do Meta đếm. Google và TikTok không có số này.",
+        "messagingConversationsStarted": "Số hội thoại bắt đầu từ quảng cáo, do mạng đếm theo cách riêng.",
+        "leads": "Mọi khách tiềm năng Meta đếm cho quảng cáo: số của Meta, không phải số điện thoại ChatbotX đếm được.",
+        "purchases": "Số lượt mua do mạng ghi nhận.",
+        "purchaseValue": "Tiền từ lượt mua do mạng ghi nhận.",
+        "purchaseRoas": "Giá trị chuyển đổi lượt mua chia đã chi tiêu, theo số của mạng.",
+        "comments": "Bình luận do mạng đếm.",
+        "costPerClosedOrder": "Đã chi tiêu chia cho đơn chốt.",
+        "revenuePerSpend": "Doanh thu trong ChatbotX chia cho đã chi tiêu, cùng một loại tiền.",
+        "conversions": "Lượt chuyển đổi theo cách Google đếm: chỉ các hành động được tính vào cột Lượt chuyển đổi. Google có thể ghi nhận một phần của lượt chuyển đổi. Chỉ có tổng khi chọn một mạng.",
+        "conversionsValue": "Giá trị của các lượt chuyển đổi đó theo Google ghi nhận, bằng tiền tệ của tài khoản quảng cáo. Chỉ có tổng khi chọn một mạng.",
+        "allConversions": "Mọi hành động chuyển đổi Google ghi nhận cho quảng cáo, kể cả hành động không tính vào Lượt chuyển đổi. Chỉ có tổng khi chọn một mạng."
       },
       "row": {
         "unknownAd": "Chưa rõ quảng cáo",
@@ -4812,16 +4846,31 @@
         "adWithId": "Quảng cáo {network} {id}",
         "googleAdWithId": "Quảng cáo Google {adId} · nhóm quảng cáo {adGroupId}",
         "campaignWithId": "Chiến dịch {network} {id}",
-        "noNetwork": "Chưa rõ mạng quảng cáo"
+        "noNetwork": "Chưa rõ mạng quảng cáo",
+        "adSetWithId": "Nhóm quảng cáo {network} {id}",
+        "unknownAdSet": "Chưa rõ nhóm quảng cáo",
+        "performanceMax": "Tối đa hoá hiệu suất: Google không có nhóm quảng cáo hay quảng cáo cho chiến dịch này.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Nhóm quảng cáo Google {id}"
       },
       "missing": {
         "noNetwork": "Lượt bấm không cho biết đến từ mạng quảng cáo nào.",
         "notConnected": "{network} chưa kết nối nên không có số liệu của mạng.",
         "unavailable": "Hiện chưa đọc được số liệu của {network}.",
-        "campaignOnly": "{network} chỉ trả số liệu theo chiến dịch. Xem ở cấp Chiến dịch.",
         "notReturned": "{network} không trả về dòng này cho khoảng thời gian đã chọn.",
         "acrossNetworks": "Không cộng giữa các mạng. Chọn một mạng để xem tổng.",
-        "noNetworkData": "Không có số liệu của mạng quảng cáo cho các dòng này."
+        "noNetworkData": "Không có số liệu của mạng quảng cáo cho các dòng này.",
+        "unsupported": "{network} không có số này.",
+        "unsupportedHere": "{network} chỉ có số này ở: {levels}.",
+        "notReadYet": "Chưa đọc số liệu của {network}.",
+        "narrowed": "{network} chỉ cho số của cả chiến dịch, nên không hiện khi lọc theo kênh hoặc hộp thư.",
+        "summedAds": "Khi lọc theo kênh hoặc hộp thư, dòng này là tổng các quảng cáo của nó, và người tiếp cận không cộng được.",
+        "noBudget": "Không đặt ngân sách ở cấp này.",
+        "otherCurrency": "Doanh thu và chi tiêu khác loại tiền.",
+        "severalCurrencies": "Chi tiêu có nhiều loại tiền, nên không chia cho số đơn.",
+        "noTotal": "Không cộng ngân sách.",
+        "noTotalReach": "Không cộng được vì một người có thể thấy nhiều quảng cáo.",
+        "reachRangeTooLong": "{network} chỉ cho số người tiếp cận khi chọn khoảng thời gian tối đa 92 ngày."
       },
       "coverage": {
         "title": "Thiếu một phần số liệu của mạng quảng cáo. Số liệu của ChatbotX vẫn đầy đủ.",
@@ -4847,7 +4896,8 @@
       "infoTip": {
         "title": "Cách trang này đếm",
         "body": "Mọi mạng (Meta, Google, TikTok) dùng chung một quy tắc: hội thoại, số điện thoại và đơn hàng tính cho lượt bấm quảng cáo mới nhất của khách trong vòng 7 ngày. Có đếm cả đơn hàng. Những ngày trước khi bắt đầu đếm hiện \"-\". Báo cáo đọc qua API vẫn giữ như cũ.",
-        "dismiss": "Đã hiểu"
+        "dismiss": "Đã hiểu",
+        "linkClicks": "Các cột lượt click của Meta giờ dùng lượt bấm vào liên kết (ít lượt click hơn, CTR thấp hơn, CPC cao hơn). API vẫn giữ các trường tính mọi lượt click."
       },
       "sortCurrency": "Sắp xếp số tiền theo",
       "noMatch": "Không có dòng nào khớp bộ lọc",
@@ -4859,6 +4909,129 @@
       },
       "rowActions": {
         "seeContacts": "Xem khách đã bấm quảng cáo này"
+      },
+      "budget": {
+        "daily": "Hàng ngày",
+        "lifetime": "Toàn thời gian",
+        "of": {
+          "campaign": "Ngân sách của chiến dịch",
+          "adSet": "Ngân sách của nhóm quảng cáo"
+        },
+        "shared": "Ngân sách dùng chung, số chiến dịch dùng: {count}"
+      },
+      "status": {
+        "delivery": "Phân phối: {status}",
+        "switchOn": "Công tắc: bật",
+        "switchOff": "Công tắc: tắt",
+        "review": "{count, plural, other {# ghi chú xét duyệt}}"
+      },
+      "drill": {
+        "label": "Đang xem trong",
+        "clear": "Bỏ lọc"
+      },
+      "summedAdsNote": "Khi lọc theo kênh hoặc hộp thư, số của mạng ở chiến dịch và nhóm quảng cáo là tổng các quảng cáo khớp bộ lọc, nên không hiện người tiếp cận và tần suất.",
+      "performanceMaxNote": "Chiến dịch Tối đa hoá hiệu suất của Google ({count}) không có nhóm quảng cáo hay quảng cáo, nên tổng ở tab này nhỏ hơn tab Chiến dịch.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Quảng cáo tìm kiếm thích ứng",
+        "EXPANDED_TEXT_AD": "Quảng cáo văn bản mở rộng",
+        "TEXT_AD": "Quảng cáo văn bản",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Quảng cáo tìm kiếm động",
+        "CALL_AD": "Quảng cáo cuộc gọi",
+        "RESPONSIVE_DISPLAY_AD": "Quảng cáo hiển thị thích ứng",
+        "SHOPPING_PRODUCT_AD": "Quảng cáo mua sắm",
+        "APP_AD": "Quảng cáo ứng dụng"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Tuỳ chỉnh cột",
+      "title": "Tuỳ chỉnh cột",
+      "description": "Chọn các cột của bảng Quảng cáo. Mỗi thay đổi được lưu cho riêng bạn.",
+      "presets": "Chọn bộ có sẵn",
+      "preset": {
+        "performance": "Hiệu quả",
+        "leads": "Khách tiềm năng",
+        "sales": "Bán hàng",
+        "messages": "Tin nhắn",
+        "delivery": "Phân phối"
+      },
+      "shown": "Đang hiện ({count})",
+      "reorderHint": "Kéo tay nắm để đổi thứ tự, hoặc chọn tay nắm rồi dùng phím Cách và phím mũi tên.",
+      "move": "Di chuyển {column}",
+      "search": "Tìm cột"
+    },
+    "viewPreferences": {
+      "reset": "Đặt lại",
+      "done": "Xong",
+      "saveError": "Không lưu được. Hãy thử lại."
+    },
+    "overviewCards": {
+      "label": "Thẻ ở Tổng quan",
+      "edit": "Sửa thẻ",
+      "description": "Chọn chỉ số hiển thị ở Tổng quan.",
+      "networkLeftOut": "Chưa gồm số liệu của {networks}.",
+      "networkNone": "Chưa có số liệu từ mạng quảng cáo nào."
+    },
+    "output": {
+      "download": "Tải CSV",
+      "downloading": "Đang tải…",
+      "print": "In",
+      "downloadFailed": "Không tải được tệp. Hãy thử lại.",
+      "tooLarge": {
+        "tooManyRows": "Báo cáo có hơn 10.000 dòng. Hãy thu hẹp khoảng ngày, mạng, kênh hoặc hộp thư để tải xuống.",
+        "rangeTooLong": "Khoảng ngày dài hơn 366 ngày. Hãy chọn khoảng ngắn hơn để tải xuống.",
+        "fileTooLarge": "Tệp sẽ lớn hơn 8 MB. Hãy chọn ít cột hơn hoặc khoảng ngày ngắn hơn."
+      }
+    },
+    "entity": {
+      "statusColumn": "Bật/Tắt",
+      "selectColumn": "Chọn dòng",
+      "select": "Chọn {name}",
+      "turnOnRow": "Bật {name}",
+      "turnOffRow": "Tắt {name}",
+      "wait": "Chờ {seconds} giây rồi mới đổi tiếp",
+      "status": {
+        "failed": "Không gửi được thay đổi. Hãy thử lại."
+      },
+      "result": {
+        "updated": "Đã đổi",
+        "unchanged": "Đã đúng trạng thái",
+        "rejected": "Không đổi",
+        "unverified": "Chưa xác nhận: kiểm tra trạng thái trước khi thử lại"
+      },
+      "code": {
+        "invalidId": "ID không hợp lệ",
+        "notFound": "không có trong tài khoản quảng cáo đã kết nối",
+        "notConnected": "chưa kết nối mạng quảng cáo",
+        "notSupported": "mạng này chưa làm được việc này ở đây",
+        "inventoryUnavailable": "chưa đọc được tài khoản quảng cáo",
+        "tooSoon": "vừa đổi chưa đến 30 giây",
+        "throttled": "mạng đang giới hạn lượt gọi: thử lại sau",
+        "permissionMissing": "kết nối thiếu quyền",
+        "reconnectRequired": "kết nối lại mạng quảng cáo",
+        "providerRejected": "mạng từ chối thay đổi",
+        "providerUnavailable": "mạng không phản hồi",
+        "writeUnconfirmed": "mạng chưa xác nhận thay đổi",
+        "readBackFailed": "không đọc lại được trạng thái mới"
+      },
+      "bulk": {
+        "label": "Các dòng đã chọn",
+        "selected": "Đã chọn {count} dòng",
+        "max": "Tối đa {max} dòng một lần",
+        "turnOn": "Bật",
+        "turnOff": "Tắt",
+        "clear": "Bỏ chọn"
+      },
+      "confirm": {
+        "title": "Bật {count} mục?",
+        "body": "Sau khi bật, quảng cáo có thể bắt đầu tiêu ngân sách ngay.",
+        "action": "{count, plural, one {Bật} other {Bật #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Cần cải thiện} other {Cần cải thiện (#)}}",
+        "open": "Gợi ý của mạng quảng cáo cho {name} ({count})",
+        "title": "Cần cải thiện",
+        "openInNetwork": "Mở bên mạng quảng cáo",
+        "source": "Gợi ý do mạng quảng cáo gửi, không phải của ChatbotX."
       }
     }
   },

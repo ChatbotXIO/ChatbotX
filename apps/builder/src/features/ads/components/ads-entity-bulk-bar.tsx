@@ -1,0 +1,114 @@
+"use client"
+
+import { MAX_ENTITY_IDS } from "@chatbotx.io/business/ads-entity-management/schema"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@chatbotx.io/ui/components/ui/alert-dialog"
+import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { useTranslations } from "next-intl"
+import type { AdsEntityControls } from "../hooks/use-ads-entity-controls"
+
+/** The chosen rows (up to 50): turn them all on (asks first) or off. */
+export function AdsEntityBulkBar({
+  controls,
+}: {
+  controls: AdsEntityControls
+}) {
+  const t = useTranslations()
+  const count = controls.selectedRows.length
+  if (count === 0) {
+    return null
+  }
+  return (
+    <section
+      aria-label={t("ads.entity.bulk.label")}
+      className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm"
+    >
+      <span className="font-medium">
+        {t("ads.entity.bulk.selected", { count })}
+      </span>
+      {controls.canSelectMore ? null : (
+        <span className="text-muted-foreground text-xs">
+          {t("ads.entity.bulk.max", { max: MAX_ENTITY_IDS })}
+        </span>
+      )}
+      <span className="ms-auto flex gap-2">
+        <Button
+          disabled={controls.isPending}
+          onClick={() =>
+            controls.requestStatus(controls.selectedRows, "active")
+          }
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {t("ads.entity.bulk.turnOn")}
+        </Button>
+        <Button
+          disabled={controls.isPending}
+          onClick={() =>
+            controls.requestStatus(controls.selectedRows, "paused")
+          }
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {t("ads.entity.bulk.turnOff")}
+        </Button>
+        <Button
+          onClick={controls.clearSelection}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          {t("ads.entity.bulk.clear")}
+        </Button>
+      </span>
+    </section>
+  )
+}
+
+/** Turning on may start spending: it is confirmed here, never in the API. */
+export function AdsEntityConfirmDialog({
+  controls,
+}: {
+  controls: AdsEntityControls
+}) {
+  const t = useTranslations()
+  const count = controls.confirming?.length ?? 0
+  return (
+    <AlertDialog
+      onOpenChange={(open) => (open ? undefined : controls.cancelTurnOn())}
+      open={count > 0}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {t("ads.entity.confirm.title", { count })}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("ads.entity.confirm.body")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(event) => {
+              event.preventDefault()
+              controls.confirmTurnOn().catch(() => undefined)
+            }}
+          >
+            {t("ads.entity.confirm.action", { count })}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

@@ -16,6 +16,7 @@ import {
   META_STATUS,
 } from "../messaging-ads/constants"
 import type { CreateAdInput, MetaAd } from "../messaging-ads/types"
+import { adReviewFeedbackSchema, issuesInfoSchema } from "./ad-entities"
 
 const AD_FIELDS = "id,name,status,effective_status"
 
@@ -119,13 +120,15 @@ export function listAdsByIds(input: {
 }
 
 const ACCOUNT_AD_FIELDS =
-  "id,name,effective_status,campaign{id,name},adset{id,name}"
+  "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name}"
 
 const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
 
-const accountAdSchema = adSchema.omit({ status: true }).extend({
+const accountAdSchema = adSchema.extend({
   campaign: idNameSchema.optional(),
   adset: idNameSchema.optional(),
+  issues_info: issuesInfoSchema,
+  ad_review_feedback: adReviewFeedbackSchema,
 })
 export type AccountAd = z.infer<typeof accountAdSchema>
 
@@ -135,7 +138,7 @@ const INVENTORY_EFFECTIVE_STATUSES = ALL_ADS_EFFECTIVE_STATUSES.filter(
   (status) => !EXCLUDED_INVENTORY_STATUSES.includes(status),
 )
 
-/** Every ad of the account except archived and deleted ones, in one cursor-paged read. */
+/** Every ad of the account except archived and deleted ones, with its configured status, issues and review feedback, in one cursor-paged read. */
 export function listAccountAds({
   accessToken,
   adAccountId,

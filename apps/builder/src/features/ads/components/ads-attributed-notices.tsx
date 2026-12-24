@@ -7,7 +7,8 @@ import { NoticeAlert } from "@/components/notice-alert"
 import { missingNetworks, wholeDayLabels } from "../lib/ads-attributed-report"
 import { NETWORK_LABELS } from "../lib/ads-time-report"
 
-const INFO_TIP_STORAGE_KEY = "chatbotx:ads-attributed-info-tip-dismissed"
+// v2: the tip gained the link-click change, so it shows again once.
+const INFO_TIP_STORAGE_KEY = "chatbotx:ads-attributed-info-tip-dismissed-v2"
 const SECONDS_PER_MINUTE = 60
 
 const readDismissed = (): boolean => {
@@ -50,6 +51,7 @@ export function AdsAttributedInfoTip() {
       tone="default"
     >
       <p>{t("ads.attributed.infoTip.body")}</p>
+      <p>{t("ads.attributed.infoTip.linkClicks")}</p>
     </NoticeAlert>
   )
 }
@@ -68,6 +70,29 @@ export function AdsWholeDaysNotice({
   return (
     <p className="text-muted-foreground text-sm" role="status">
       {t("ads.attributed.wholeDays", wholeDayLabels(report, locale))}
+    </p>
+  )
+}
+
+/**
+ * Below campaign level: Google's Performance Max campaigns have no ad group
+ * and no ad, so this tab adds up to less than the Campaigns tab.
+ */
+export function AdsPerformanceMaxNotice({
+  report,
+}: {
+  report: ReadyAdsAttributedAds
+}) {
+  const t = useTranslations()
+  const count =
+    report.networkCoverage.find((entry) => entry.network === "google")
+      ?.performanceMaxCampaignIds?.length ?? 0
+  if (report.level === "campaign" || count === 0) {
+    return null
+  }
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {t("ads.attributed.performanceMaxNote", { count })}
     </p>
   )
 }

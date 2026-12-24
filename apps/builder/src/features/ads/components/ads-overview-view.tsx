@@ -29,6 +29,7 @@ import {
 } from "./ads-conversations-fallback"
 import { AdsDailyChart } from "./ads-daily-chart"
 import { CardGroup, MetricCard } from "./ads-metric-cards"
+import { AdsOverviewCards } from "./ads-overview-cards"
 import { AdsPageHeader } from "./ads-page-header"
 import { AdsReferralStats } from "./ads-referral-stats"
 import {
@@ -44,9 +45,9 @@ const FACEBOOK_CARDS = [
   "spend",
   "impressions",
   "reach",
-  "clicks",
-  "ctr",
-  "cpc",
+  "linkClicks",
+  "linkCtr",
+  "linkCpc",
   "cpm",
   "messagingConversationsStarted",
 ] as const satisfies readonly AdMetricKey[]
@@ -271,6 +272,16 @@ export function AdsOverviewView({
           />
         ) : null}
       </AdsReportPageTop>
+      {inboxSelectionEmpty ? null : (
+        <AdsOverviewCards
+          adAccountId={adAccountId}
+          channel={channel}
+          inboxIds={inboxIds}
+          range={range}
+          workspaceId={workspaceId}
+          workspaceTimezone={workspaceTimezone}
+        />
+      )}
       {outcome.kind === "loading" ? <OverviewSkeleton /> : null}
       {ready && totals ? (
         <>
@@ -374,7 +385,7 @@ export function AdsOverviewView({
         </>
       ) : null}
       {outcome.kind === "loading" ? null : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
           {inboxSelectionEmpty ? null : (
             <DeliveryCard
               channel={channel}

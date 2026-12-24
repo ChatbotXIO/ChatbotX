@@ -14,16 +14,27 @@ import {
 export type AttributedAdsScope = ReportRowsScope
 
 /**
- * One report row's identity, and the identity facts are grouped by (additive
- * counts are mapped onto rows by the caller). Ad level: the ad key, or on an
- * `Ad unknown` row (no ad key) the campaign its clicks stored, one row per
- * network and campaign. Campaign level: the resolved campaign (`adKey` null).
- * A null `campaignId` on a campaign or `Ad unknown` row is the unknown campaign.
+ * The identity facts are grouped by (additive counts are mapped onto report
+ * rows by the caller), and of an ad or campaign row. Ad level: the ad key,
+ * or on an `Ad unknown` row (no ad key) the campaign its clicks stored, one
+ * row per network and campaign. Campaign level: the resolved campaign
+ * (`adKey` null). A null `campaignId` on a campaign or `Ad unknown` row is
+ * the unknown campaign.
  */
 export type AttributedRowIdentity = {
   network: ContactActivityAdProvider | null
   adKey: string | null
   campaignId: string | null
+}
+
+/**
+ * A report row's identity at any level. Ad set level: the ad's current ad
+ * set (`adKey` null) with its campaign; an ad with no known ad set is in the
+ * `Ad set unknown` row of its network and campaign (`adSetId` null).
+ * `adSetId` is null at the other levels.
+ */
+export type AttributedRowKey = AttributedRowIdentity & {
+  adSetId: string | null
 }
 
 export type AttributedConversationGroup = AttributedRowIdentity & {
@@ -40,23 +51,25 @@ export type AttributedOrderGroup = AttributedRowIdentity & {
 }
 
 /**
- * The campaign of an ad for the report: the one the network lists it under
- * now, else the smallest campaign its facts in range stored. Every fact of the
- * ad is in that campaign, on every level, filter and recount.
+ * The parents of an ad for the report: the campaign the network lists it
+ * under now, else the smallest campaign its facts in range stored, and the ad
+ * set the network lists it under now (null when unknown). Every fact of the
+ * ad is in those parents, on every level, filter and recount.
  */
-export type CampaignOfAd = {
+export type ParentsOfAd = {
   network: ContactActivityAdProvider | null
   adKey: string
   campaignId: string
+  adSetId: string | null
 }
 
-/** How facts become report rows: per ad, or per campaign with the campaign of each ad. */
+/** How facts become report rows: per ad, or per campaign or ad set with the parents of each ad. */
 export type AttributedRowGrouping =
   | { level: "ad" }
-  | { level: "campaign"; campaignOfAd: CampaignOfAd[] }
+  | { level: "campaign" | "adSet"; parentsOfAd: ParentsOfAd[] }
 
 /** `storedCampaignId`: the smallest campaign the row's facts stored (resolves an ad the network does not list). */
-export type AttributedPhoneRow = AttributedRowIdentity & {
+export type AttributedPhoneRow = AttributedRowKey & {
   count: number
   storedCampaignId: string | null
 }
@@ -71,29 +84,31 @@ const attributedRows = (
 
 /**
  * The row identity of a fact under `grouping`, and the join that resolves an
- * ad's campaign. A fact with no ad key matches no entry: it keeps the
- * campaign it stored.
+ * ad's parents. A fact with no ad key matches no entry: it keeps the campaign
+ * it stored and has no ad set.
  */
 const rowIdOf = (
   grouping: AttributedRowGrouping,
-): { adKey: SQL; campaignId: SQL; join: SQL } => {
+): { adKey: SQL; adSetId: SQL; campaignId: SQL; join: SQL } => {
   if (grouping.level === "ad") {
     return {
       adKey: sql`f."adKey"`,
+      adSetId: sql`NULL::text`,
       campaignId: sql`CASE WHEN f."adKey" IS NULL THEN f."campaignId" END`,
       join: sql``,
     }
   }
   return {
     adKey: sql`NULL::text`,
+    adSetId: grouping.level === "adSet" ? sql`m."adSetId"` : sql`NULL::text`,
     campaignId: sql`coalesce(m."campaignId", f."campaignId")`,
     join: sql`LEFT JOIN jsonb_to_recordset(${JSON.stringify(
-      grouping.campaignOfAd.map((entry) => ({
+      grouping.parentsOfAd.map((entry) => ({
         ...entry,
         network: entry.network ?? NULL_KEY,
       })),
     )}::jsonb)
-        AS m("network" text, "adKey" text, "campaignId" text)
+        AS m("network" text, "adKey" text, "campaignId" text, "adSetId" text)
       ON m."network" = coalesce(f."network", ${NULL_KEY}) AND m."adKey" = f."adKey"`,
   }
 }
@@ -133,26 +148,28 @@ export const attributedPhoneRowsQuery = (
   const where = attributedRows(scope, "phoneCaptured")
   if (mode === "perMessage") {
     return sql`
-      SELECT f."network", ${row.adKey} AS "adKey", ${row.campaignId} AS "campaignId",
+      SELECT f."network", ${row.adKey} AS "adKey", ${row.adSetId} AS "adSetId",
+             ${row.campaignId} AS "campaignId",
              count(*)::int AS "count", min(f."campaignId") AS "storedCampaignId"
       FROM "AdvertisingAttributionFact" f
       ${row.join}
       WHERE ${where}
-      GROUP BY 1, 2, 3
+      GROUP BY 1, 2, 3, 4
     `
   }
   return sql`
-    SELECT d."network", d."adKey", d."campaignId", count(*)::int AS "count",
+    SELECT d."network", d."adKey", d."adSetId", d."campaignId", count(*)::int AS "count",
            min(d."storedCampaignId") AS "storedCampaignId"
     FROM (
-      SELECT f."network", ${row.adKey} AS "adKey", ${row.campaignId} AS "campaignId",
+      SELECT f."network", ${row.adKey} AS "adKey", ${row.adSetId} AS "adSetId",
+             ${row.campaignId} AS "campaignId",
              min(f."campaignId") AS "storedCampaignId"
       FROM "AdvertisingAttributionFact" f
       ${row.join}
       WHERE ${where}
-      GROUP BY f."network", ${row.adKey}, ${row.campaignId}, ${phoneKeyOf(mode)}
+      GROUP BY f."network", ${row.adKey}, ${row.adSetId}, ${row.campaignId}, ${phoneKeyOf(mode)}
     ) d
-    GROUP BY d."network", d."adKey", d."campaignId"
+    GROUP BY d."network", d."adKey", d."adSetId", d."campaignId"
   `
 }
 
@@ -165,7 +182,7 @@ export const attributedPhoneTotalQuery = (
   scope: AttributedAdsScope,
   mode: Exclude<AdsPhoneCountMode, "perMessage">,
   grouping: AttributedRowGrouping,
-  rows: AttributedRowIdentity[] | undefined,
+  rows: AttributedRowKey[] | undefined,
 ): SQL => {
   const row = rowIdOf(grouping)
   const matching = rows
@@ -173,11 +190,13 @@ export const attributedPhoneTotalQuery = (
         rows.map((key) => ({
           network: key.network ?? NULL_KEY,
           adKey: key.adKey ?? NULL_KEY,
+          adSetId: key.adSetId ?? NULL_KEY,
           campaignId: key.campaignId ?? NULL_KEY,
         })),
-      )}::jsonb) AS k("network" text, "adKey" text, "campaignId" text)
+      )}::jsonb) AS k("network" text, "adKey" text, "adSetId" text, "campaignId" text)
         ON k."network" = coalesce(f."network", ${NULL_KEY})
        AND k."adKey" = coalesce(${row.adKey}, ${NULL_KEY})
+       AND k."adSetId" = coalesce(${row.adSetId}, ${NULL_KEY})
        AND k."campaignId" = coalesce(${row.campaignId}, ${NULL_KEY})`
     : sql``
   return sql`
@@ -193,7 +212,7 @@ export const attributedPhoneTotalQuery = (
 }
 
 /**
- * Grouped reads of attributed facts for the per-ad and per-campaign report.
+ * Grouped reads of attributed facts for the per-ad, ad set and campaign report.
  * Every statement carries `workspaceId` first (one partition) and reads the
  * `(workspaceId, outcomeType, outcomeOccurredAt)` index over the range.
  */
@@ -237,7 +256,7 @@ export const attributedAdsFactRepository = {
       scope: AttributedAdsScope
       mode: Exclude<AdsPhoneCountMode, "perMessage">
       grouping: AttributedRowGrouping
-      rows: AttributedRowIdentity[] | undefined
+      rows: AttributedRowKey[] | undefined
     },
     tx: DatabaseClient = db,
   ): Promise<number> {

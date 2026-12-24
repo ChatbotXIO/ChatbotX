@@ -650,7 +650,9 @@
       "levels": {
         "label": "报告层级",
         "ad": "广告",
-        "campaign": "广告系列"
+        "campaign": "广告系列",
+        "adSet": "广告组",
+        "adGroup": "广告组"
       },
       "search": "按名称或 ID 搜索",
       "onlyConversations": "仅显示有会话的行",
@@ -674,7 +676,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "操作"
+        "actions": "操作",
+        "budget": "预算",
+        "budgetRemaining": "剩余",
+        "reach": "覆盖人数",
+        "frequency": "频次",
+        "newMessagingConversations": "新消息联系人",
+        "messagingConversationsStarted": "发起的消息对话",
+        "leads": "潜在客户（Meta）",
+        "purchases": "购买",
+        "purchaseValue": "购买转化价值",
+        "purchaseRoas": "ROAS",
+        "comments": "帖子评论",
+        "costPerClosedOrder": "每笔成交订单费用",
+        "revenuePerSpend": "收入 / 花费",
+        "conversions": "转化次数（Google）",
+        "conversionsValue": "转化价值（Google）",
+        "allConversions": "所有转化次数（Google）"
       },
       "help": {
         "conversations": "客户发来的私信，且此前 7 天内双方都没有私信往来，计入该聊天中 7 天内最近一次广告点击。",
@@ -686,10 +704,26 @@
         "revenue": "已成交订单的合计，每种币种一行，不会相加。",
         "spend": "广告网络在该时段收取的费用，按广告账户的币种和时区计算。",
         "impressions": "广告网络展示该广告的次数。",
-        "clicks": "广告网络统计的点击次数。仅在选定一个网络时汇总。",
-        "ctr": "点击次数除以展示次数。仅在选定一个网络时汇总。",
-        "cpc": "花费除以点击次数。仅在选定一个网络时汇总。",
-        "cpm": "每 1,000 次展示的花费。"
+        "clicks": "Meta：链接点击。Google：广告的所有点击。仅在选择一个网络时合计。",
+        "ctr": "点击数除以展示次数（Meta：链接点击）。仅在选择一个网络时合计。",
+        "cpc": "花费除以点击数（Meta：链接点击）。仅在选择一个网络时合计。",
+        "cpm": "每 1,000 次展示的花费。",
+        "budget": "每天或整个投放期内可花费的上限。广告组和广告显示其花费所用的预算，设置在其广告系列或广告组上。",
+        "budgetRemaining": "总预算减去已花费金额。",
+        "reach": "至少看过一次广告的人数：网络自身对该行的数字，从不跨行相加。",
+        "frequency": "每位覆盖人数的展示次数。从不跨行相加。",
+        "newMessagingConversations": "首次发消息的人数（按 Meta 统计）。Google 和 TikTok 没有这个数字。",
+        "messagingConversationsStarted": "从广告开始的对话数（按网络统计）。",
+        "leads": "Meta 为该广告统计的所有潜在客户：Meta 自己的数字，不是 ChatbotX 统计的电话号码。",
+        "purchases": "网络记录的购买次数。",
+        "purchaseValue": "网络记录的购买金额。",
+        "purchaseRoas": "购买转化价值除以花费，按网络的数字计算。",
+        "comments": "网络统计的评论数。",
+        "costPerClosedOrder": "花费除以成交订单数。",
+        "revenuePerSpend": "ChatbotX 中的收入除以同一货币的花费。",
+        "conversions": "按 Google 统计的转化：只含计入“转化次数”的操作。Google 可能只归因部分转化。仅在选择一个广告网络时显示合计。",
+        "conversionsValue": "这些转化在 Google 记录的价值，以广告账号的币种计。仅在选择一个广告网络时显示合计。",
+        "allConversions": "Google 为该广告记录的每一项转化操作，包括未计入“转化次数”的操作。仅在选择一个广告网络时显示合计。"
       },
       "row": {
         "unknownAd": "广告未知",
@@ -697,16 +731,31 @@
         "adWithId": "{network} 广告 {id}",
         "googleAdWithId": "Google 广告 {adId} · 广告组 {adGroupId}",
         "campaignWithId": "{network} 广告系列 {id}",
-        "noNetwork": "广告网络未知"
+        "noNetwork": "广告网络未知",
+        "adSetWithId": "{network} 广告组 {id}",
+        "unknownAdSet": "未知广告组",
+        "performanceMax": "效果最大化：Google 没有为它提供广告组或广告。",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google 广告组 {id}"
       },
       "missing": {
         "noNetwork": "该次点击没有说明来自哪个广告网络。",
         "notConnected": "{network} 未连接，因此不显示其数据。",
         "unavailable": "暂时无法读取 {network} 的数据。",
-        "campaignOnly": "{network} 只按广告系列提供数据。请查看“广告系列”层级。",
         "notReturned": "{network} 没有返回该时段的这一行。",
         "acrossNetworks": "不跨网络汇总。选择一个网络即可查看合计。",
-        "noNetworkData": "这些行没有广告网络数据。"
+        "noNetworkData": "这些行没有广告网络数据。",
+        "unsupported": "{network} 没有这个数字。",
+        "unsupportedHere": "{network} 仅在以下级别有这个数字：{levels}。",
+        "notReadYet": "我们尚未读取 {network} 的数字。",
+        "narrowed": "{network} 提供整个广告系列的数字，因此按渠道或收件箱筛选时不显示。",
+        "summedAds": "按渠道或收件箱筛选时，此行是其广告的合计，覆盖人数无法相加。",
+        "noBudget": "此级别未设置预算。",
+        "otherCurrency": "收入和花费的货币不同。",
+        "severalCurrencies": "花费涉及多种货币，因此不按订单数相除。",
+        "noTotal": "预算不合计。",
+        "noTotalReach": "不合计：一个人可能看到多个广告。",
+        "reachRangeTooLong": "{network} 只在不超过 92 天的时间段内提供覆盖人数。"
       },
       "coverage": {
         "title": "部分广告网络数据缺失。我们自己的数据是完整的。",
@@ -732,7 +781,8 @@
       "infoTip": {
         "title": "本页如何统计",
         "body": "每个网络（Meta、Google、TikTok）都遵循同一条规则：会话、电话或订单计入客户 7 天内最近一次广告点击。订单也会统计。开始统计之前的日期显示 \"-\"。通过 API 读取的报告保持不变。",
-        "dismiss": "知道了"
+        "dismiss": "知道了",
+        "linkClicks": "Meta 的点击列现在使用链接点击（点击更少、CTR 更低、CPC 更高）。API 保留所有点击的字段。"
       },
       "sortCurrency": "金额排序币种",
       "noMatch": "没有符合筛选条件的内容",
@@ -744,6 +794,129 @@
       },
       "rowActions": {
         "seeContacts": "查看点击过此广告的联系人"
+      },
+      "budget": {
+        "daily": "每日",
+        "lifetime": "总计",
+        "of": {
+          "campaign": "广告系列预算",
+          "adSet": "广告组预算"
+        },
+        "shared": "共享预算，使用它的广告系列：{count}"
+      },
+      "status": {
+        "delivery": "投放：{status}",
+        "switchOn": "开关：开",
+        "switchOff": "开关：关",
+        "review": "{count, plural, other {# 条审核备注}}"
+      },
+      "drill": {
+        "label": "当前查看范围",
+        "clear": "显示全部"
+      },
+      "summedAdsNote": "按渠道或收件箱筛选时，广告系列或广告组的网络数字是其匹配广告的合计，因此不显示覆盖人数和频次。",
+      "performanceMaxNote": "Google 的效果最大化广告系列（{count}）没有广告组或广告，所以此标签页的合计小于“广告系列”。",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "自适应搜索广告",
+        "EXPANDED_TEXT_AD": "加大型文字广告",
+        "TEXT_AD": "文字广告",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "动态搜索广告",
+        "CALL_AD": "来电广告",
+        "RESPONSIVE_DISPLAY_AD": "自适应展示广告",
+        "SHOPPING_PRODUCT_AD": "购物广告",
+        "APP_AD": "应用广告"
+      }
+    },
+    "columnsDrawer": {
+      "open": "自定义列",
+      "title": "自定义列",
+      "description": "选择广告报表的列。每次更改都会为你保存。",
+      "presets": "预设",
+      "preset": {
+        "performance": "效果",
+        "leads": "潜在客户",
+        "sales": "销售",
+        "messages": "消息",
+        "delivery": "投放"
+      },
+      "shown": "已显示（{count}）",
+      "reorderHint": "拖动手柄以重新排序，或聚焦后使用空格键和方向键。",
+      "move": "移动{column}",
+      "search": "搜索列"
+    },
+    "viewPreferences": {
+      "reset": "重置",
+      "done": "完成",
+      "saveError": "无法保存你的视图。请重试。"
+    },
+    "overviewCards": {
+      "label": "概览卡片",
+      "edit": "编辑卡片",
+      "description": "选择在概览中显示的数字。",
+      "networkLeftOut": "不含 {networks} 的数据。",
+      "networkNone": "暂无任何广告网络的数据。"
+    },
+    "output": {
+      "download": "下载 CSV",
+      "downloading": "正在下载…",
+      "print": "打印",
+      "downloadFailed": "无法下载文件，请重试。",
+      "tooLarge": {
+        "tooManyRows": "报告超过 10,000 行。请缩小时间范围、广告网络、渠道或收件箱后再下载。",
+        "rangeTooLong": "时间范围超过 366 天。请选择更短的范围后再下载。",
+        "fileTooLarge": "文件将超过 8 MB。请减少列数或缩短时间范围。"
+      }
+    },
+    "entity": {
+      "statusColumn": "开/关",
+      "selectColumn": "选择行",
+      "select": "选择 {name}",
+      "turnOnRow": "开启 {name}",
+      "turnOffRow": "关闭 {name}",
+      "wait": "请等待 {seconds} 秒后再更改",
+      "status": {
+        "failed": "无法发送更改，请重试。"
+      },
+      "result": {
+        "updated": "已更改",
+        "unchanged": "已是该状态",
+        "rejected": "未更改",
+        "unverified": "未确认：重试前请先检查状态"
+      },
+      "code": {
+        "invalidId": "无效 ID",
+        "notFound": "不在已连接的广告账户中",
+        "notConnected": "未连接广告网络",
+        "notSupported": "该网络暂不支持在此执行此操作",
+        "inventoryUnavailable": "暂时无法读取广告账户",
+        "tooSoon": "不到 30 秒前刚更改过",
+        "throttled": "网络正在限制请求：请稍后再试",
+        "permissionMissing": "连接缺少权限",
+        "reconnectRequired": "请重新连接广告网络",
+        "providerRejected": "网络拒绝了更改",
+        "providerUnavailable": "网络无响应",
+        "writeUnconfirmed": "网络未确认更改",
+        "readBackFailed": "无法读取新状态"
+      },
+      "bulk": {
+        "label": "已选行",
+        "selected": "已选择 {count} 行",
+        "max": "一次最多 {max} 行",
+        "turnOn": "开启",
+        "turnOff": "关闭",
+        "clear": "清除选择"
+      },
+      "confirm": {
+        "title": "开启 {count} 项？",
+        "body": "开启后可能会立即开始消耗广告预算。",
+        "action": "{count, plural, one {开启} other {开启 # 项}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {需要改进} other {需要改进 (#)}}",
+        "open": "广告网络对 {name} 的建议（{count}）",
+        "title": "需要改进",
+        "openInNetwork": "在广告网络中打开",
+        "source": "建议来自广告网络，而非我们。"
       }
     }
   },

@@ -77,6 +77,10 @@ vi.mock("@chatbotx.io/business", () => ({
   adsConversionService: {
     list: mocks.listRules,
   },
+  // The view-preferences procedures' schemas, registered with the router.
+  adsViewPreferenceService: {},
+  adsViewPreferencesSchema: {},
+  updateAdsViewPreferencesSchema: { and: () => ({}) },
 }))
 
 vi.mock("@/features/ads/schema/public", () => ({

@@ -1,0 +1,100 @@
+import {
+  getAdsEntityRecommendations,
+  updateAdsEntityStatus,
+} from "@chatbotx.io/business"
+import {
+  getEntityRecommendationsInputSchema,
+  getEntityRecommendationsOutputSchema,
+  updateEntityStatusInputSchema,
+  updateEntityStatusOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/schema"
+import {
+  possibleErrorsOnListingResource,
+  possibleErrorsOnMutatingResource,
+} from "@/lib/orpc/orpc-error-helper"
+import { workspaceTokenAuthAPIForScope } from "@/orpc"
+
+// Owner decision (2026-12-24): turning ads on or off needs the `ads` scope,
+// not `adsAdmin`; a read-only token is refused (not a GET). Turning on is
+// confirmed only in the builder: this API does not ask again.
+const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
+
+const statusExample = {
+  network: "meta",
+  level: "ad",
+  ids: ["120212345678901234", "120212345678901235"],
+  status: "paused",
+} as const
+
+const recommendationsExample = {
+  network: "meta",
+  level: "adSet",
+  ids: ["120212345678900001"],
+} as const
+
+/** `ads.updateEntityStatus` and `ads.getEntityRecommendations`: the builder's twins are in `entity-management.ts`. */
+export const adsEntityManagementPublicRouter = {
+  updateEntityStatus: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/ads/entities/status",
+      summary: "Turn ads on or off",
+      description:
+        "Sets the own switch of up to 50 campaigns, ad sets or ads of one network (`active` or `paused`). Meta only today; Google and TikTok answer `notSupported` per id (`networkCapabilities[].operations` of `ads.getAttributedAds` says which network can). Each id must be an object of an ad account the workspace's own connections reach, at `level`; any other id is refused without calling the network. Nothing is retried: each row says `updated` (read back from the network), `unchanged`, `rejected` with a `code`, or `unverified` (the change may or may not have been made: read the report before trying again). Meta accepts one change per object every 30 seconds: a row refused with `tooSoon` says how long to wait (`retryAfterSeconds`). `active` may start spending: ask the person before turning anything on. Turning a campaign off does not change the switches of its ad sets and ads; their delivery then reads `CAMPAIGN_PAUSED`. The report shows the new status on the next read. Needs the `ads` scope and a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(updateEntityStatusInputSchema.meta({ examples: [statusExample] }))
+    .output(
+      updateEntityStatusOutputSchema.meta({
+        examples: [
+          {
+            results: [
+              {
+                id: "120212345678901234",
+                outcome: "updated",
+                adAccountId: "act_1234567890",
+                configuredStatus: "PAUSED",
+                effectiveStatus: "PAUSED",
+                retryAfterSeconds: 30,
+              },
+              {
+                id: "120212345678901235",
+                outcome: "rejected",
+                adAccountId: null,
+                configuredStatus: null,
+                effectiveStatus: null,
+                code: "notFound",
+              },
+            ],
+          },
+        ],
+      }),
+    )
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      updateAdsEntityStatus({ ...input, workspaceId: context.workspace.id }),
+    ),
+
+  getEntityRecommendations: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/entities/recommendations",
+      summary: "Get ad network advice for ads",
+      description:
+        "The network's own advice (\"Cần cải thiện\") for up to 50 campaigns, ad sets or ads of one network: Meta's `/act_<id>/recommendations`, only the items that name the object, each with its text, the expected gain as Meta words it and a link into Ads Manager (an https facebook.com address, else null). Never our own opinion; an object without advice has an empty list. Applying advice is not offered. Ids are checked like `ads.updateEntityStatus`. Meta only today; Google and TikTok answer `notSupported`. Read only.",
+      tags: ["Ads"],
+    })
+    .input(
+      getEntityRecommendationsInputSchema.meta({
+        examples: [recommendationsExample],
+      }),
+    )
+    .output(getEntityRecommendationsOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context, input }) =>
+      getAdsEntityRecommendations({
+        ...input,
+        workspaceId: context.workspace.id,
+      }),
+    ),
+}
