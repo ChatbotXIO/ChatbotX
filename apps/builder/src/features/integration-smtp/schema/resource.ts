@@ -45,6 +45,7 @@ export const integrationSmtpResource = createSelectSchema(
     lastPollError: true,
   })
   .extend({
+    inboxId: z.string(),
     provider: z.string(),
     inboundWebhookIssued: z.boolean(),
   })

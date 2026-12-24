@@ -22,6 +22,7 @@ vi.mock("@/features/analytics/components/analytics-channel-filter", () => ({
 }))
 vi.mock("@/features/inboxes/queries", () => ({
   listInboxes: async () => ({ data: [] }),
+  listInboxContactCounts: async () => ({ data: [] }),
 }))
 vi.mock("@/features/inboxes/components/inbox-card-list", () => ({
   InboxCardList: () => null,

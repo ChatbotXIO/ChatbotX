@@ -18131,5 +18131,71 @@
     "pausedIndefinitely": "Bot en pausa indefinidamente",
     "pause": "Pausar el bot",
     "invalidAmount": "Introduce un número entero de al menos 1, hasta 365 días en total."
+  },
+  "channelHealth": {
+    "tab": "Información de la integración",
+    "open": "Información de la integración",
+    "title": "Información de la integración",
+    "description": "Estado de la cuenta, el token y el webhook tal como lo informa el canal.",
+    "refresh": "Actualizar información",
+    "refreshing": "Actualizando…",
+    "refreshed": "Información del canal actualizada",
+    "refreshFailed": "No se pudo actualizar la información del canal",
+    "refreshHint": "Vuelve a leer la cuenta desde el canal y actualiza su nombre. El token de acceso no cambia.",
+    "loadFailed": "No se pudo cargar el estado del canal",
+    "checkedAt": "Actualizado {time}",
+    "source": {
+      "live": "Desde la API del canal",
+      "database": "Guardado en el sistema"
+    },
+    "databaseOnly": "Este canal no tiene una API para leer su cuenta, por lo que se muestran los datos guardados.",
+    "error": {
+      "authorization": "El canal rechazó el token guardado. Vuelve a conectar este canal.",
+      "api": "No se pudo leer el canal en este momento. Se muestran los datos guardados; inténtalo de nuevo más tarde."
+    },
+    "status": {
+      "ok": "Correcto",
+      "warning": "Requiere atención",
+      "error": "Problema",
+      "unknown": "Desconocido"
+    },
+    "sections": {
+      "checks": "Comprobaciones",
+      "details": "Detalles"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Abrir perfil"
+    },
+    "never": "No caduca nunca",
+    "tokenValid": "Válido",
+    "tokenInvalid": "No válido",
+    "items": {
+      "connection": "Estado de la conexión",
+      "totalContacts": "Total de contactos",
+      "token": "Token de acceso",
+      "tokenExpiresAt": "El token caduca",
+      "dataAccessExpiresAt": "El acceso a los datos caduca",
+      "scopes": "Permisos concedidos",
+      "webhook": "Suscripción al webhook",
+      "webhookUrl": "URL del webhook",
+      "webhookError": "Último error del webhook",
+      "pendingUpdates": "Actualizaciones pendientes",
+      "followers": "Seguidores",
+      "mediaCount": "Publicaciones",
+      "category": "Categoría",
+      "verified": "Verificado",
+      "accountType": "Tipo de cuenta",
+      "phoneNumber": "Número de teléfono",
+      "qualityRating": "Calificación de calidad",
+      "messagingLimit": "Límite de mensajes",
+      "nameStatus": "Estado del nombre visible",
+      "chatMode": "Modo de chat",
+      "provider": "Proveedor",
+      "accountStatus": "Estado de la cuenta",
+      "lastPolledAt": "Última comprobación del buzón",
+      "lastPollError": "Último error del buzón",
+      "connectedAt": "Conectado el"
+    }
   }
 }

@@ -79,12 +79,26 @@ export const refreshAccessToken = (
     return tokens
   })
 
+/**
+ * `GET v2.0/oa/getoa`.
+ * Docs: https://developers.zalo.me/docs/official-account/quan-ly/quan-ly-thong-tin-oa/lay-thong-tin-zalo-official-account
+ */
 export type ZaloOAProfileResponse = {
   data: {
     oa_id: string
     name: string
     description: string
     avatar: string
+    cover?: string
+    oa_alias?: string
+    is_verified?: boolean
+    oa_type?: number
+    cate_name?: string
+    num_follower?: number
+    package_name?: string
+    /** `dd/MM/yyyy` */
+    package_valid_through_date?: string
+    package_auto_renew_date?: string
   }
   error: number
   message: string

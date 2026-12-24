@@ -13,6 +13,8 @@ import { PlusCircleIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { use } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { LineConnect } from "./components/line-connect"
@@ -66,7 +68,10 @@ export function LineManage({
             {integrationLines.map((integrationLine) => (
               <TableRow key={integrationLine.id}>
                 <TableCell>
-                  {integrationLine.name} ({integrationLine.basicId})
+                  <div className="flex items-center gap-2">
+                    {integrationLine.name} ({integrationLine.basicId})
+                    <InboxContactCountCell inboxId={integrationLine.inboxId} />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <InboxMarkReadOnOutboundSwitch
@@ -74,12 +79,15 @@ export function LineManage({
                     workspaceId={workspaceId}
                   />
                 </TableCell>
-                <TableCell className="flex w-60 justify-end gap-2">
-                  <LineTestWebhook
-                    integrationId={integrationLine.id}
-                    workspaceId={workspaceId}
-                  />
-                  <LineDisconnect integrationId={integrationLine.id} />
+                <TableCell className="w-60">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet inboxId={integrationLine.inboxId} />
+                    <LineTestWebhook
+                      integrationId={integrationLine.id}
+                      workspaceId={workspaceId}
+                    />
+                    <LineDisconnect integrationId={integrationLine.id} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

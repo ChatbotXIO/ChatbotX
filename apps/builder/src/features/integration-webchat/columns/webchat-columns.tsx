@@ -19,6 +19,8 @@ import { format } from "date-fns"
 import { CodeIcon, ExternalLinkIcon, MoreHorizontalIcon } from "lucide-react"
 import Link from "next/link"
 import type { useTranslations } from "next-intl"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { LockBadge } from "@/features/templates/components/lock-badge"
 import { UndeletableGuard } from "@/features/templates/components/lock-context"
 import { EmbedCodeDialog } from "../dialogs/embed-code-dialog"
@@ -44,19 +46,22 @@ export function getWebchatColumns({
       cell: ({ row }) => {
         const webchat = row.original
         return (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <div className="flex max-w-75 items-center">
-                  <span className="truncate">{webchat.name}</span>
-                  <LockBadge resourceId={webchat.id} />
-                </div>
-              }
-            />
-            <TooltipContent>
-              <p>{webchat.name}</p>
-            </TooltipContent>
-          </Tooltip>
+          <div className="flex items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <div className="flex max-w-75 items-center">
+                    <span className="truncate">{webchat.name}</span>
+                    <LockBadge resourceId={webchat.id} />
+                  </div>
+                }
+              />
+              <TooltipContent>
+                <p>{webchat.name}</p>
+              </TooltipContent>
+            </Tooltip>
+            <InboxContactCountCell inboxId={webchat.inboxId} />
+          </div>
         )
       },
       enableHiding: false,
@@ -103,6 +108,7 @@ export function getWebchatColumns({
 
         return (
           <div className="flex items-center justify-end gap-2">
+            <ChannelHealthSheet inboxId={webchat.inboxId} />
             <Button
               aria-label={t("actions.openWebchat")}
               onClick={() => {

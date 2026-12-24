@@ -18131,5 +18131,71 @@
     "pausedIndefinitely": "Bot is paused until turned back on",
     "pause": "Pause bot",
     "invalidAmount": "Enter a whole number of at least 1, up to 365 days in total."
+  },
+  "channelHealth": {
+    "tab": "Integration info",
+    "open": "Integration info",
+    "title": "Integration info",
+    "description": "Account, token and webhook status as the channel reports it.",
+    "refresh": "Refresh info",
+    "refreshing": "Refreshing…",
+    "refreshed": "Channel info refreshed",
+    "refreshFailed": "Could not refresh channel info",
+    "refreshHint": "Re-reads the account from the channel and updates its name. The access token is not changed.",
+    "loadFailed": "Could not load channel health",
+    "checkedAt": "Updated {time}",
+    "source": {
+      "live": "From the channel's API",
+      "database": "Saved in the system"
+    },
+    "databaseOnly": "This channel has no API to read its account, so stored data is shown.",
+    "error": {
+      "authorization": "The channel refused the stored token. Reconnect this channel.",
+      "api": "The channel could not be read right now. Stored data is shown; try again later."
+    },
+    "status": {
+      "ok": "Healthy",
+      "warning": "Needs attention",
+      "error": "Problem",
+      "unknown": "Unknown"
+    },
+    "sections": {
+      "checks": "Checks",
+      "details": "Details"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Open profile"
+    },
+    "never": "Never expires",
+    "tokenValid": "Valid",
+    "tokenInvalid": "Invalid",
+    "items": {
+      "connection": "Connection status",
+      "totalContacts": "Total Contacts",
+      "token": "Access token",
+      "tokenExpiresAt": "Token expires",
+      "dataAccessExpiresAt": "Data access expires",
+      "scopes": "Granted permissions",
+      "webhook": "Webhook subscription",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "Last webhook error",
+      "pendingUpdates": "Pending updates",
+      "followers": "Followers",
+      "mediaCount": "Posts",
+      "category": "Category",
+      "verified": "Verified",
+      "accountType": "Account type",
+      "phoneNumber": "Phone number",
+      "qualityRating": "Quality rating",
+      "messagingLimit": "Messaging limit",
+      "nameStatus": "Display name status",
+      "chatMode": "Chat mode",
+      "provider": "Provider",
+      "accountStatus": "Account status",
+      "lastPolledAt": "Last mailbox check",
+      "lastPollError": "Last mailbox error",
+      "connectedAt": "Connected on"
+    }
   }
 }

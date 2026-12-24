@@ -22,6 +22,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { orpc } from "@/lib/orpc/query"
 import {
@@ -296,14 +298,19 @@ function AccountRow({
   return (
     <TableRow>
       <TableCell>
-        <div className="font-medium">{account.name}</div>
-        {account.phoneNumber && (
-          <div className="text-muted-foreground text-xs">
-            {account.phoneNumber}
+        <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="font-medium">{account.name}</div>
+            {account.phoneNumber && (
+              <div className="text-muted-foreground text-xs">
+                {account.phoneNumber}
+              </div>
+            )}
+            <div className="text-muted-foreground text-xs">
+              <ProxyRowLabel account={account} />
+            </div>
           </div>
-        )}
-        <div className="text-muted-foreground text-xs">
-          <ProxyRowLabel account={account} />
+          <InboxContactCountCell inboxId={account.inboxId} />
         </div>
       </TableCell>
       <TableCell>
@@ -331,6 +338,7 @@ function AccountRow({
       </TableCell>
       <TableCell className="w-96">
         <div className="flex justify-end gap-2">
+          <ChannelHealthSheet inboxId={account.inboxId} />
           {canReconnectZaloPersonal(account) && (
             <Button
               disabled={reconnect.isPending}

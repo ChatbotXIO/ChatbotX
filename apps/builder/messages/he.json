@@ -18131,5 +18131,71 @@
     "pausedIndefinitely": "הבוט מושהה ללא הגבלת זמן",
     "pause": "השהיית הבוט",
     "invalidAmount": "הזינו מספר שלם של 1 לפחות, עד 365 ימים בסך הכול."
+  },
+  "channelHealth": {
+    "tab": "פרטי האינטגרציה",
+    "open": "פרטי האינטגרציה",
+    "title": "פרטי האינטגרציה",
+    "description": "מצב החשבון, האסימון וה-Webhook כפי שהערוץ מדווח.",
+    "refresh": "רענון מידע",
+    "refreshing": "מרענן…",
+    "refreshed": "מידע הערוץ רוענן",
+    "refreshFailed": "לא ניתן היה לרענן את מידע הערוץ",
+    "refreshHint": "קורא מחדש את החשבון מהערוץ ומעדכן את שמו. אסימון הגישה אינו משתנה.",
+    "loadFailed": "לא ניתן היה לטעון את תקינות הערוץ",
+    "checkedAt": "עודכן {time}",
+    "source": {
+      "live": "מה-API של הערוץ",
+      "database": "שמור במערכת"
+    },
+    "databaseOnly": "לערוץ זה אין API לקריאת החשבון, ולכן מוצגים נתונים שמורים.",
+    "error": {
+      "authorization": "הערוץ דחה את האסימון השמור. חבר מחדש את הערוץ.",
+      "api": "לא ניתן היה לקרוא את הערוץ כרגע. מוצגים נתונים שמורים; נסה שוב מאוחר יותר."
+    },
+    "status": {
+      "ok": "תקין",
+      "warning": "דורש תשומת לב",
+      "error": "בעיה",
+      "unknown": "לא ידוע"
+    },
+    "sections": {
+      "checks": "בדיקות",
+      "details": "פרטים"
+    },
+    "account": {
+      "externalId": "מזהה",
+      "openProfile": "פתיחת פרופיל"
+    },
+    "never": "לא פג תוקף",
+    "tokenValid": "תקף",
+    "tokenInvalid": "לא תקף",
+    "items": {
+      "connection": "מצב החיבור",
+      "totalContacts": "סך כל אנשי הקשר",
+      "token": "אסימון גישה",
+      "tokenExpiresAt": "תפוגת האסימון",
+      "dataAccessExpiresAt": "תפוגת הגישה לנתונים",
+      "scopes": "הרשאות שהוענקו",
+      "webhook": "מנוי Webhook",
+      "webhookUrl": "כתובת Webhook",
+      "webhookError": "שגיאת Webhook אחרונה",
+      "pendingUpdates": "עדכונים ממתינים",
+      "followers": "עוקבים",
+      "mediaCount": "פוסטים",
+      "category": "קטגוריה",
+      "verified": "מאומת",
+      "accountType": "סוג חשבון",
+      "phoneNumber": "מספר טלפון",
+      "qualityRating": "דירוג איכות",
+      "messagingLimit": "מגבלת הודעות",
+      "nameStatus": "סטטוס שם תצוגה",
+      "chatMode": "מצב צ'אט",
+      "provider": "ספק",
+      "accountStatus": "סטטוס חשבון",
+      "lastPolledAt": "בדיקת תיבת דואר אחרונה",
+      "lastPollError": "שגיאת תיבת דואר אחרונה",
+      "connectedAt": "מחובר מתאריך"
+    }
   }
 }

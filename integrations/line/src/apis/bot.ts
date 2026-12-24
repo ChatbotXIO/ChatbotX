@@ -1,6 +1,8 @@
 import type {
   LineAuthValue,
   LineBotInfo,
+  LineMessageQuota,
+  LineMessageQuotaConsumption,
   LineWebhookEndpoint,
   LineWebhookTestResult,
 } from "../schema"
@@ -26,6 +28,24 @@ export const getWebhookEndpoint = (
   lineFetch<LineWebhookEndpoint>(auth, {
     method: "GET",
     path: "/v2/bot/channel/webhook/endpoint",
+  })
+
+/** The monthly message limit of the channel's plan. */
+export const getMessageQuota = (
+  auth: LineAuthValue,
+): Promise<LineMessageQuota> =>
+  lineFetch<LineMessageQuota>(auth, {
+    method: "GET",
+    path: "/v2/bot/message/quota",
+  })
+
+/** Messages sent this month that count against the quota. */
+export const getMessageQuotaConsumption = (
+  auth: LineAuthValue,
+): Promise<LineMessageQuotaConsumption> =>
+  lineFetch<LineMessageQuotaConsumption>(auth, {
+    method: "GET",
+    path: "/v2/bot/message/quota/consumption",
   })
 
 export const testWebhookEndpoint = (

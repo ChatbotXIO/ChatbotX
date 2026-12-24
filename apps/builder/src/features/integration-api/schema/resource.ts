@@ -11,6 +11,7 @@ export const apiResource = createSelectSchema(integrationApiModel, {
   workspaceId: zodBigintAsString(),
 }).pick({
   id: true,
+  inboxId: true,
   name: true,
   tokenPrefix: true,
   callbackUrl: true,

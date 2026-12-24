@@ -18131,5 +18131,71 @@
     "pausedIndefinitely": "機器人已無限期暫停",
     "pause": "暫停機器人",
     "invalidAmount": "請輸入不小於 1 的整數，總計不超過 365 天。"
+  },
+  "channelHealth": {
+    "tab": "整合資訊",
+    "open": "整合資訊",
+    "title": "整合資訊",
+    "description": "頻道回報的帳號、權杖和 Webhook 狀態。",
+    "refresh": "重新整理資訊",
+    "refreshing": "重新整理中…",
+    "refreshed": "頻道資訊已重新整理",
+    "refreshFailed": "無法重新整理頻道資訊",
+    "refreshHint": "從頻道重新讀取帳號並更新其名稱。存取權杖不會變更。",
+    "loadFailed": "無法載入頻道健康狀態",
+    "checkedAt": "更新於 {time}",
+    "source": {
+      "live": "來自頻道 API",
+      "database": "已儲存在系統中"
+    },
+    "databaseOnly": "此頻道沒有可讀取帳號的 API，因此顯示已儲存的資料。",
+    "error": {
+      "authorization": "頻道拒絕了已儲存的權杖。請重新連接此頻道。",
+      "api": "目前無法讀取該頻道。顯示的是已儲存的資料，請稍後再試。"
+    },
+    "status": {
+      "ok": "正常",
+      "warning": "需要注意",
+      "error": "異常",
+      "unknown": "未知"
+    },
+    "sections": {
+      "checks": "檢查項目",
+      "details": "詳細資料"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "開啟個人檔案"
+    },
+    "never": "永不過期",
+    "tokenValid": "有效",
+    "tokenInvalid": "無效",
+    "items": {
+      "connection": "連線狀態",
+      "totalContacts": "聯絡人總數",
+      "token": "存取權杖",
+      "tokenExpiresAt": "權杖到期時間",
+      "dataAccessExpiresAt": "資料存取到期時間",
+      "scopes": "已授予的權限",
+      "webhook": "Webhook 訂閱",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "最近的 Webhook 錯誤",
+      "pendingUpdates": "待處理的更新",
+      "followers": "粉絲",
+      "mediaCount": "貼文",
+      "category": "類別",
+      "verified": "已驗證",
+      "accountType": "帳號類型",
+      "phoneNumber": "電話號碼",
+      "qualityRating": "品質評等",
+      "messagingLimit": "訊息傳送上限",
+      "nameStatus": "顯示名稱狀態",
+      "chatMode": "聊天模式",
+      "provider": "提供者",
+      "accountStatus": "帳號狀態",
+      "lastPolledAt": "最近信箱檢查",
+      "lastPollError": "最近信箱錯誤",
+      "connectedAt": "連線時間"
+    }
   }
 }

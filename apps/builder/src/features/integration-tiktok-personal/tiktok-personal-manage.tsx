@@ -17,6 +17,8 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
@@ -161,12 +163,17 @@ function AccountRow({
   return (
     <TableRow>
       <TableCell>
-        <div className="font-medium">{account.name}</div>
-        {account.username && (
-          <div className="text-muted-foreground text-xs">
-            @{account.username}
+        <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="font-medium">{account.name}</div>
+            {account.username && (
+              <div className="text-muted-foreground text-xs">
+                @{account.username}
+              </div>
+            )}
           </div>
-        )}
+          <InboxContactCountCell inboxId={account.inboxId} />
+        </div>
       </TableCell>
       <TableCell>
         <Badge variant={needsReconnect ? "destructive" : "secondary"}>
@@ -186,6 +193,7 @@ function AccountRow({
       </TableCell>
       <TableCell className="w-72">
         <div className="flex justify-end gap-2">
+          <ChannelHealthSheet inboxId={account.inboxId} />
           {needsReconnect && (
             <Button
               disabled={reconnect.isPending}

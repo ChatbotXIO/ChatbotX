@@ -1,11 +1,22 @@
-import { inboxService, publishDestinationService } from "@chatbotx.io/business"
 import {
+  channelHealthResource,
+  inboxService,
+  listInboxContactCountsResponse,
+  publishDestinationService,
+} from "@chatbotx.io/business"
+import {
+  possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
-import { listInboxes } from "../queries"
+import { listInboxContactCounts, listInboxes } from "../queries"
 import {
+  getInboxChannelHealth,
+  refreshInboxChannelInfo,
+} from "../queries/channel-health"
+import {
+  inboxHealthPublicRequest,
   listInboxAvatarsPublicRequest,
   listInboxAvatarsResponse,
   publicInboxResource,
@@ -16,6 +27,9 @@ import {
 } from "../schema/action"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("inbox")
+// Reading a channel's account, token and webhook, and renaming its inbox from
+// it, are channel operations: they need the `channels` scope.
+const channelsTokenAuthAPI = workspaceTokenAuthAPIForScope("channels")
 
 export const inboxesPublicRouter = {
   list: workspaceTokenAuthAPI
@@ -38,6 +52,46 @@ export const inboxesPublicRouter = {
         }),
     ),
 
+  getHealth: channelsTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/inboxes/{id}/health",
+      summary: "Get inbox channel health",
+      description:
+        "Reads the inbox's channel account and connection health: name, platform id, token validity and expiry, granted scopes, webhook subscription and channel-specific facts (followers, quality rating, pending updates…). Channels with a readable API (Messenger, Instagram, Threads, WhatsApp, Telegram, LINE, Zalo OA, TikTok) are read live; others show stored data (`source: database`). Cached up to 10 minutes; call `inboxes.refreshInfo` for a fresh read. `error.type` `authorization` means the stored token was refused: reconnect the channel.",
+      tags: ["Channels"],
+    })
+    .input(inboxHealthPublicRequest)
+    .output(channelHealthResource)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(
+      async ({ context, input }) =>
+        await getInboxChannelHealth({
+          workspaceId: context.workspace.id,
+          inboxId: input.id,
+        }),
+    ),
+
+  refreshInfo: channelsTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/inboxes/{id}/refresh-info",
+      summary: "Refresh inbox channel info",
+      description:
+        "Reads the inbox's channel now (bypassing the 10-minute cache), stores the account name the channel reports on the inbox, and returns the fresh health. Does not refresh or change the access token.",
+      tags: ["Channels"],
+    })
+    .input(inboxHealthPublicRequest)
+    .output(channelHealthResource)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(
+      async ({ context, input }) =>
+        await refreshInboxChannelInfo({
+          workspaceId: context.workspace.id,
+          inboxId: input.id,
+        }),
+    ),
+
   listAvatars: workspaceTokenAuthAPI
     .route({
       method: "GET",
@@ -56,6 +110,21 @@ export const inboxesPublicRouter = {
         workspaceId: context.workspace.id,
       }),
     })),
+
+  listContactCounts: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/inboxes/contact-counts",
+      summary: "Count contacts per inbox",
+      description:
+        "Returns how many contacts have messaged each inbox (page) of the workspace, the same total the dashboard inbox cards and the channel settings lists show. Inboxes with no contact are left out. Use `inboxes.list` for inbox names.",
+      tags: ["Channels"],
+    })
+    .output(listInboxContactCountsResponse)
+    .errors(possibleErrorsOnListingResource)
+    .handler(
+      async ({ context }) => await listInboxContactCounts(context.workspace.id),
+    ),
 
   update: workspaceTokenAuthAPI
     .route({

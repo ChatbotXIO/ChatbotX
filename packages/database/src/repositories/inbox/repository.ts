@@ -1,10 +1,46 @@
 import { and, type DatabaseClient, db, eq, isNull, lt, or } from "../../client"
 import { type ChannelType, inboxStatuses } from "../../partials"
 import { THREAD_CONTROL_SEEN_REFRESH_MS } from "../../partials/thread-control"
-import { connectionModel, inboxModel, workspaceModel } from "../../schema"
+import {
+  connectionModel,
+  inboxContactStatsModel,
+  inboxModel,
+  integrationInstagramModel,
+  integrationLineModel,
+  integrationMessengerModel,
+  integrationTelegramModel,
+  integrationThreadsModel,
+  integrationTiktokModel,
+  integrationWhatsappModel,
+  integrationZaloModel,
+  workspaceModel,
+} from "../../schema"
 import type { InboxModel } from "../../types"
 
 export type InboxChannelOption = { id: string; name: string }
+
+/**
+ * Channel integration tables whose `name` mirrors the account name the
+ * channel reports (the ones a live health read can rename).
+ */
+const NAMED_INTEGRATION_TABLES = {
+  instagram: integrationInstagramModel,
+  line: integrationLineModel,
+  messenger: integrationMessengerModel,
+  telegram: integrationTelegramModel,
+  threads: integrationThreadsModel,
+  tiktok: integrationTiktokModel,
+  whatsapp: integrationWhatsappModel,
+  zalo: integrationZaloModel,
+} as const
+
+export type RenamableChannel = keyof typeof NAMED_INTEGRATION_TABLES
+
+export const isRenamableChannel = (
+  channel: string,
+): channel is RenamableChannel => channel in NAMED_INTEGRATION_TABLES
+
+export type InboxContactCountRow = { inboxId: string; totalContacts: number }
 
 export type InboxAnalyticsOption = {
   id: string
@@ -160,6 +196,71 @@ export const inboxRepository = {
    * integration, so it is not offered; its past events still count under "All".
    * No integration relations are loaded.
    */
+  /**
+   * Stores the account name the channel now reports on both the inbox and its
+   * integration row, in one transaction so the two never disagree.
+   */
+  async renameWithIntegration(input: {
+    workspaceId: string
+    inboxId: string
+    channel: RenamableChannel
+    name: string
+  }): Promise<void> {
+    const table = NAMED_INTEGRATION_TABLES[input.channel]
+    await db.transaction(async (tx) => {
+      await tx
+        .update(inboxModel)
+        .set({ name: input.name })
+        .where(
+          and(
+            eq(inboxModel.id, input.inboxId),
+            eq(inboxModel.workspaceId, input.workspaceId),
+          ),
+        )
+      await tx
+        .update(table)
+        .set({ name: input.name })
+        .where(
+          and(
+            eq(table.inboxId, input.inboxId),
+            eq(table.workspaceId, input.workspaceId),
+          ),
+        )
+    })
+  },
+
+  /** One inbox's trigger-maintained contact total; 0 before its first contact. */
+  async findContactCount(
+    inboxId: string,
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const [row] = await tx
+      .select({ totalContacts: inboxContactStatsModel.totalContacts })
+      .from(inboxContactStatsModel)
+      .where(eq(inboxContactStatsModel.inboxId, inboxId))
+      .limit(1)
+    return row?.totalContacts ?? 0
+  },
+
+  /**
+   * The contact total of each of the workspace's inboxes, read from the
+   * trigger-maintained `InboxContactStat` row (not a live `COUNT`). An inbox
+   * with no stat row yet has no contact and is left out.
+   */
+  async listContactCountsByWorkspace(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<InboxContactCountRow[]> {
+    return await tx
+      .select({
+        inboxId: inboxContactStatsModel.inboxId,
+        totalContacts: inboxContactStatsModel.totalContacts,
+      })
+      .from(inboxContactStatsModel)
+      .innerJoin(inboxModel, eq(inboxModel.id, inboxContactStatsModel.inboxId))
+      .where(eq(inboxModel.workspaceId, workspaceId))
+  },
+
   async listAnalyticsOptionsByWorkspace(input: {
     workspaceId: string
     tx?: DatabaseClient

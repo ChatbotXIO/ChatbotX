@@ -18131,5 +18131,71 @@
     "pausedIndefinitely": "Botul este în pauză pe termen nedefinit",
     "pause": "Pune botul pe pauză",
     "invalidAmount": "Introduceți un număr întreg de cel puțin 1, în total cel mult 365 de zile."
+  },
+  "channelHealth": {
+    "tab": "Informații integrare",
+    "open": "Informații integrare",
+    "title": "Informații integrare",
+    "description": "Starea contului, a tokenului și a webhook-ului, așa cum o raportează canalul.",
+    "refresh": "Actualizează informațiile",
+    "refreshing": "Se actualizează…",
+    "refreshed": "Informațiile canalului au fost actualizate",
+    "refreshFailed": "Informațiile canalului nu au putut fi actualizate",
+    "refreshHint": "Citește din nou contul din canal și îi actualizează numele. Tokenul de acces nu se modifică.",
+    "loadFailed": "Starea canalului nu a putut fi încărcată",
+    "checkedAt": "Actualizat {time}",
+    "source": {
+      "live": "Din API-ul canalului",
+      "database": "Salvat în sistem"
+    },
+    "databaseOnly": "Acest canal nu are API pentru citirea contului, așa că sunt afișate datele salvate.",
+    "error": {
+      "authorization": "Canalul a refuzat tokenul salvat. Reconectează acest canal.",
+      "api": "Canalul nu a putut fi citit acum. Sunt afișate datele salvate; încearcă din nou mai târziu."
+    },
+    "status": {
+      "ok": "Funcțional",
+      "warning": "Necesită atenție",
+      "error": "Problemă",
+      "unknown": "Necunoscut"
+    },
+    "sections": {
+      "checks": "Verificări",
+      "details": "Detalii"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Deschide profilul"
+    },
+    "never": "Nu expiră niciodată",
+    "tokenValid": "Valid",
+    "tokenInvalid": "Nevalid",
+    "items": {
+      "connection": "Starea conexiunii",
+      "totalContacts": "Total contacte",
+      "token": "Token de acces",
+      "tokenExpiresAt": "Tokenul expiră",
+      "dataAccessExpiresAt": "Accesul la date expiră",
+      "scopes": "Permisiuni acordate",
+      "webhook": "Abonare webhook",
+      "webhookUrl": "URL webhook",
+      "webhookError": "Ultima eroare webhook",
+      "pendingUpdates": "Actualizări în așteptare",
+      "followers": "Urmăritori",
+      "mediaCount": "Postări",
+      "category": "Categorie",
+      "verified": "Verificat",
+      "accountType": "Tip cont",
+      "phoneNumber": "Număr de telefon",
+      "qualityRating": "Evaluare calitate",
+      "messagingLimit": "Limită de mesaje",
+      "nameStatus": "Starea numelui afișat",
+      "chatMode": "Mod chat",
+      "provider": "Furnizor",
+      "accountStatus": "Starea contului",
+      "lastPolledAt": "Ultima verificare a căsuței",
+      "lastPollError": "Ultima eroare a căsuței",
+      "connectedAt": "Conectat la"
+    }
   }
 }

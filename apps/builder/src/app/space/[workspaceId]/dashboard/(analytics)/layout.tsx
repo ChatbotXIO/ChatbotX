@@ -4,7 +4,8 @@ import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { AnalyticsChannelFilter } from "@/features/analytics/components/analytics-channel-filter"
 import { InboxCardList } from "@/features/inboxes/components/inbox-card-list"
-import { listInboxes } from "@/features/inboxes/queries"
+import { toInboxContactCounts } from "@/features/inboxes/lib/contact-counts"
+import { listInboxContactCounts, listInboxes } from "@/features/inboxes/queries"
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { enforcePasswordCurrent } from "@/lib/auth/require-password-current"
 import { getCurrentUserAndTargetWorkspace } from "@/lib/auth/utils"
@@ -43,11 +44,12 @@ export default async function DashboardLayout({
     userAndWorkspace.targetWorkspaceMember.permissions,
     "superAdmin",
   )
-  const [inboxesResult, { blocked, blockReason }, filterInboxes] =
+  const [inboxesResult, { blocked, blockReason }, filterInboxes, counts] =
     await Promise.all([
       listInboxes({ workspaceId, includes: ["integration"] }),
       getWorkspaceBlockStateForRender(targetWorkspace.ownerId),
       inboxService.listAnalyticsFilterOptions(workspaceId),
+      listInboxContactCounts(workspaceId),
     ])
   const inboxes = inboxesResult.data
 
@@ -58,6 +60,7 @@ export default async function DashboardLayout({
       <InboxCardList
         allowAddNew={isSuperAdmin}
         blocked={blocked}
+        contactCounts={toInboxContactCounts(counts.data)}
         inboxes={inboxes}
         reason={blockReason}
         workspaceId={workspaceId}
