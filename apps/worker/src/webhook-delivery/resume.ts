@@ -1,17 +1,14 @@
 import { webhookDeliveryService } from "@chatbotx.io/business"
 import {
-  enqueueWebhookBusyDrain,
   enqueueWebhookDeliveries,
   enqueueWebhookDrain,
   enqueueWebhookResume,
   type WebhookDeliveryJobData,
 } from "@chatbotx.io/worker-config"
-import { env } from "../env"
 import { logger } from "../lib/logger"
 import { beginProbe } from "./breaker"
-import { clearWebhookBusy, markWebhookBusy } from "./busy"
-import { MAX_CLOCK_SKEW_MS } from "./clock-skew"
 import { canSendToWebhook } from "./sendable"
+import { MAX_CLOCK_SKEW_MS } from "./timing"
 
 /** Rows woken when a pause ends: enough to see whether the endpoint is back, few enough to cost nothing if it is not. */
 export const PROBE_BATCH_SIZE = 3
@@ -21,10 +18,6 @@ export const DRAIN_INTERVAL_MS = 2000
 
 type ResumeJob = Extract<WebhookDeliveryJobData, { type: "resume" }>["data"]
 type DrainJob = Extract<WebhookDeliveryJobData, { type: "drain" }>["data"]
-type BusyDrainJob = Extract<
-  WebhookDeliveryJobData,
-  { type: "busyDrain" }
->["data"]
 
 /** The one re-run of a resume that ran before the database clock reached the end of the pause. */
 const RESUME_REWAKE_DELAY_MS = MAX_CLOCK_SKEW_MS + 1000
@@ -129,33 +122,4 @@ export async function drainWebhookDeliveries(job: DrainJob): Promise<void> {
       DRAIN_INTERVAL_MS,
     )
   }
-}
-
-/**
- * The heartbeat of a busy webhook (see `enqueueWebhookBusyDrain`): throughput
- * follows finishing deliveries (`wakeNextWhenBusy`); this resumes a chain that
- * stalled (a lost wake-up, Redis down for a moment). One step: wakes up
- * to the in-flight cap's worth of its due rows, oldest first, and re-arms
- * itself while it found any. It stops when none are due, or the webhook is
- * paused (its resume job wakes the rows), off or deleted. Work is linear in
- * the backlog: each step touches a cap's worth of rows, never the whole of it.
- */
-export async function drainBusyWebhook(job: BusyDrainJob): Promise<void> {
-  const { bucket, ...webhook } = job
-  if (!(await canSendToWebhook(webhook))) {
-    await clearWebhookBusy(job.webhookId)
-    return
-  }
-  const { rows: batch } = await webhookDeliveryService.listWaiting({
-    limit: env.WEBHOOK_DELIVERY_MAX_IN_FLIGHT_PER_WEBHOOK,
-    webhookId: job.webhookId,
-    workspaceId: job.workspaceId,
-  })
-  if (batch.length === 0) {
-    await clearWebhookBusy(job.webhookId)
-    return
-  }
-  await markWebhookBusy(job.webhookId)
-  await enqueueWebhookDeliveries(batch)
-  await enqueueWebhookBusyDrain(webhook, Date.now(), bucket)
 }

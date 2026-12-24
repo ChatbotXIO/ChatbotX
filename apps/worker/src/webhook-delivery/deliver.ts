@@ -9,17 +9,16 @@ import {
   webhookSigningSecretService,
 } from "@chatbotx.io/business/webhook/signing-secret"
 import type {
+  DueScanCursor,
   WebhookDeliveryScope,
   WebhookDeliverySettlement,
 } from "@chatbotx.io/database/repositories"
 import type { WebhookDeliveryModel } from "@chatbotx.io/database/types"
 import {
-  enqueueWebhookBusyDrain,
   enqueueWebhookDeliveries,
   enqueueWebhookDrain,
   enqueueWebhookResume,
   type WebhookDeliveryJobRef,
-  type WebhookDrainCursor,
 } from "@chatbotx.io/worker-config"
 import { env } from "../env"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
@@ -30,9 +29,7 @@ import {
   recordDeliveryFailure,
   recordDeliverySuccess,
 } from "./breaker"
-import { markWebhookBusy, wakeNextWhenBusy } from "./busy"
-import { MAX_CLOCK_SKEW_MS } from "./clock-skew"
-import { DELIVERY_LEASE_SECONDS } from "./lease"
+import { armBusyDrain, wakeNextWhenBusy } from "./busy"
 import {
   classifyResponse,
   classifyTransportError,
@@ -40,11 +37,29 @@ import {
   toFailureSettlement,
 } from "./outcome"
 import { acquireDeliveryPermit } from "./permits"
+import { DELIVERY_LEASE_SECONDS, MAX_CLOCK_SKEW_MS } from "./timing"
 
 /** Lease left over after the request ends, for settling the row. */
 const SETTLE_MARGIN_MS = 2000
-/** A row that cannot be sent within its lease is pushed back this long, without spending the attempt. */
-const LEASE_SHORT_DEFER_MS = 5000
+/**
+ * Reasons to push a row back without sending, spending no attempt and not
+ * counting toward the breaker: neither says anything about the endpoint.
+ * A failed address lookup is our resolver's problem, so retrying the row
+ * every minute until the 6-hour expiry is the right amount of patience.
+ */
+const SEND_HOLDS = {
+  leaseTooShort: {
+    deferMs: 5000,
+    message:
+      "Webhook delivery deferred: too little of the lease was left to send",
+  },
+  lookupFailed: {
+    deferMs: 60_000,
+    message:
+      "Webhook delivery deferred: the endpoint's address could not be looked up",
+  },
+} as const
+type SendHold = keyof typeof SEND_HOLDS
 
 /** Why the row must not be sent now (drop it, or push it back); `undefined` when it can go. */
 const holdSettlement = (
@@ -63,21 +78,17 @@ const send = async (
   webhook: WebhookForDelivery,
   delivery: WebhookDeliveryModel,
   claimStartedAt: number,
-): Promise<DeliveryOutcome | "leaseTooShort"> => {
+): Promise<DeliveryOutcome | SendHold> => {
   const safety = await checkSsrfSafety(webhook.url)
   if (safety.unsafe) {
-    return safety.reason === "lookupFailed"
-      ? {
-          kind: "retry",
-          status: null,
-          retryAfterSeconds: null,
-          error: "Could not look up the endpoint's address",
-        }
-      : {
-          kind: "failed",
-          status: null,
-          error: "The endpoint address is not public",
-        }
+    if (safety.reason === "lookupFailed") {
+      return "lookupFailed"
+    }
+    return {
+      kind: "failed",
+      status: null,
+      error: "The endpoint address is not public",
+    }
   }
   // The address lookup ate into the lease: never start a request that could outlive it.
   // Measured on this worker's clock (the claim started no later than the lease), not the database's.
@@ -114,7 +125,7 @@ const send = async (
 /** Wakes the rest of the waiting rows after a probe delivery succeeded (best effort: the sweeper is the net). */
 const startDrain = async (
   webhook: Pick<WebhookForDelivery, "id" | "workspaceId">,
-  after: WebhookDrainCursor,
+  after: DueScanCursor,
 ): Promise<void> => {
   try {
     await enqueueWebhookDrain({
@@ -193,7 +204,7 @@ const updateWebhookHealth = async (
 
 type Settle = (
   settlement: WebhookDeliverySettlement,
-  options?: { wakeWhenDue: boolean },
+  shouldWake?: boolean,
 ) => Promise<boolean>
 
 const PREPARE_ERROR = "Internal error preparing the delivery"
@@ -233,19 +244,17 @@ const attempt = async (
   if (hold) {
     // A pause pushes the row to its end without a wake-up of its own: the
     // webhook's one resume job wakes the rows, a few at a time.
-    await settle(hold, { wakeWhenDue: false })
+    await settle(hold, false)
     return
   }
 
   const outcome = await send(webhook, delivery, claimStartedAt)
-  if (outcome === "leaseTooShort") {
-    logger.warn(
-      { deliveryId: job.id, webhookId: job.webhookId },
-      "Webhook delivery deferred: too little of the lease was left to send",
-    )
+  if (typeof outcome === "string") {
+    const hold = SEND_HOLDS[outcome]
+    logger.warn({ deliveryId: job.id, webhookId: job.webhookId }, hold.message)
     await settle({
       outcome: "deferred",
-      nextAttemptAt: new Date(Date.now() + LEASE_SHORT_DEFER_MS),
+      nextAttemptAt: new Date(Date.now() + hold.deferMs),
     })
     return
   }
@@ -350,10 +359,7 @@ async function claimAndDeliver(job: WebhookDeliveryJobRef): Promise<void> {
     }
     return
   }
-  const settle: Settle = async (
-    settlement,
-    { wakeWhenDue: wakes } = { wakeWhenDue: true },
-  ) => {
+  const settle: Settle = async (settlement, shouldWake = true) => {
     const settled = await webhookDeliveryService.settle({
       ...scope,
       claimToken,
@@ -361,7 +367,7 @@ async function claimAndDeliver(job: WebhookDeliveryJobRef): Promise<void> {
     })
     if (
       settled &&
-      wakes &&
+      shouldWake &&
       (settlement.outcome === "retry" || settlement.outcome === "deferred")
     ) {
       await wakeWhenDue(scope, delivery.attemptCount, settlement.nextAttemptAt)
@@ -399,29 +405,6 @@ async function claimAndDeliver(job: WebhookDeliveryJobRef): Promise<void> {
       id: job.webhookId,
       workspaceId: job.workspaceId,
     })
-  }
-}
-
-/**
- * A wake-up that finds its webhook at the in-flight cap is dropped: the row
- * stays pending and due, untouched, and the webhook's one busy drain (a
- * deduplicated heartbeat job, see `drainBusyWebhook`) and every delivery that
- * finishes (`wakeNextWhenBusy`) wake it as slots free up. Re-adding every turned-away job instead would cycle a backlog of N
- * rows through the queue again and again. Best effort, like every wake-up:
- * the sweeper is the safety net.
- */
-const armBusyDrain = async (job: WebhookDeliveryJobRef): Promise<void> => {
-  try {
-    await markWebhookBusy(job.webhookId)
-    await enqueueWebhookBusyDrain({
-      webhookId: job.webhookId,
-      workspaceId: job.workspaceId,
-    })
-  } catch (err) {
-    logger.warn(
-      { err, deliveryId: job.id, webhookId: job.webhookId },
-      "Could not arm the busy drain of a webhook at its in-flight cap; the sweeper will wake its rows",
-    )
   }
 }
 

@@ -130,6 +130,7 @@ test.each([
   ["POST", "/v1/webhooks/{id}/signing-secret/rotate"],
   // The delivery body holds customer message content.
   ["GET", "/v1/webhooks/{id}/deliveries/{deliveryId}"],
+  ["POST", "/v1/webhooks/{id}/deliveries/{deliveryId}/resend"],
 ])("%s %s needs a full-access token", (method, path) => {
   expect(findProcedure(method, path).middleware).toContain(
     requireFullAccessToken,

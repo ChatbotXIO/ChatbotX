@@ -1,78 +1,23 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+/**
+ * The wrapper around TRIP_SCRIPT: its arguments, its error paths. The
+ * algorithm itself runs on a real Redis in webhook-delivery-breaker-lua.test.ts.
+ */
 const redis = vi.hoisted(() => {
-  const store = new Map<string, string>()
-  const ttls = new Map<string, unknown[]>()
-  const remove = (keys: string[]): number =>
-    keys.filter((key) => store.delete(key)).length
-  const client = {
-    multi: () => {
-      const steps: Array<() => unknown> = []
-      const chain = {
-        incr: (key: string) => {
-          steps.push(() => {
-            const next = Number(store.get(key) ?? 0) + 1
-            store.set(key, String(next))
-            return next
-          })
-          return chain
-        },
-        expire: () => chain,
-        set: (key: string, value: string | number, ...rest: unknown[]) => {
-          steps.push(() => {
-            ttls.set(key, rest)
-            return store.set(key, String(value))
-          })
-          return chain
-        },
-        get: (key: string) => {
-          steps.push(() => store.get(key) ?? null)
-          return chain
-        },
-        del: (key: string) => {
-          steps.push(() => remove([key]))
-          return chain
-        },
-        exec: async () => steps.map((step) => [null, step()]),
-      }
-      return chain
-    },
-    // Mirrors TRIP_SCRIPT: the real one runs atomically inside Redis.
-    eval: vi.fn(
-      (
-        _script: string,
-        _keyCount: number,
-        failures: string,
-        probe: string,
-        tripped: string,
-        threshold: number,
-        counterTtl: number,
-        seed: number,
-        seedTtl: number,
-        trippedTtl: number,
-      ) => {
-        const count = Number(store.get(failures) ?? 0) + 1
-        store.set(failures, String(count))
-        if (count >= threshold && !store.has(tripped)) {
-          store.set(failures, String(seed))
-          ttls.set(failures, ["EX", seedTtl])
-          store.set(tripped, "1")
-          ttls.set(tripped, ["EX", trippedTtl])
-          store.delete(probe)
-          return Promise.resolve(1)
-        }
-        ttls.set(failures, ["EX", counterTtl])
-        return Promise.resolve(0)
-      },
-    ),
-    del: vi.fn((...keys: string[]) => Promise.resolve(remove(keys))),
-    set: vi.fn((key: string, value: string, ...rest: unknown[]) => {
-      ttls.set(key, rest)
-      store.set(key, String(value))
-      return Promise.resolve("OK")
-    }),
+  const exec = vi.fn()
+  const chain = {
+    get: vi.fn(() => chain),
+    del: vi.fn(() => chain),
+    exec,
   }
-  return { store, ttls, client, useExisting: vi.fn(async () => client) }
+  const client = {
+    eval: vi.fn(),
+    del: vi.fn(),
+    set: vi.fn(),
+    multi: vi.fn(() => chain),
+  }
+  return { client, chain, exec, useExisting: vi.fn() }
 })
 
 vi.mock("@chatbotx.io/redis", () => ({
@@ -104,175 +49,111 @@ const {
 
 const CURSOR = { nextAttemptAt: "2026-01-01 00:00:00+00", id: "7" }
 
-/** The pause is over: its marker expired. */
-const endPause = () => redis.store.delete("webhook-breaker:tripped:w1")
-
-const failTimes = async (count: number, webhookId = "w1") => {
-  const verdicts: boolean[] = []
-  for (let i = 0; i < count; i++) {
-    verdicts.push(await recordDeliveryFailure(webhookId))
-  }
-  return verdicts
-}
-
 beforeEach(() => {
-  redis.store.clear()
-  redis.ttls.clear()
-  redis.useExisting.mockImplementation(async () => redis.client)
   vi.clearAllMocks()
+  redis.useExisting.mockImplementation(async () => redis.client)
+  redis.client.eval.mockResolvedValue(0)
+  redis.client.del.mockResolvedValue(1)
+  redis.client.set.mockResolvedValue("OK")
+  redis.exec.mockResolvedValue([[null, null]])
 })
 
-describe("delivery circuit breaker", () => {
-  test("pauses once, on the failure that reaches the threshold; stragglers during the pause do not pause again", async () => {
-    expect(await failTimes(4)).toEqual([false, false, true, false])
-  })
+describe("recordDeliveryFailure", () => {
+  test("hands the script the webhook's keys, the threshold, and the TTLs of the counter, the pause and the trip marker", async () => {
+    await recordDeliveryFailure("w1")
 
-  test("a success ends the streak, so the threshold starts over", async () => {
-    await failTimes(2)
-    await recordDeliverySuccess("w1")
-    expect(await failTimes(2)).toEqual([false, false])
-  })
-
-  test("each webhook counts on its own", async () => {
-    await failTimes(2, "w1")
-    expect(await failTimes(1, "w2")).toEqual([false])
-  })
-
-  test("keeps pausing a webhook that keeps failing, once per pause; it is never disabled here", async () => {
-    const verdicts: boolean[] = []
-    for (let pause = 0; pause < 3; pause++) {
-      verdicts.push(...(await failTimes(pause === 0 ? 4 : 2)))
-      endPause()
-    }
-
-    expect(verdicts).toEqual([
-      false,
-      false,
-      true,
-      false,
-      true,
-      false,
-      true,
-      false,
-    ])
-  })
-
-  test("a pause leaves the breaker half-open for as long as it lasts plus the usual TTL", async () => {
-    await failTimes(3)
-
-    expect(redis.store.get("webhook-breaker:failures:w1")).toBe("2")
-    expect(redis.ttls.get("webhook-breaker:failures:w1")).toEqual([
-      "EX",
+    expect(redis.client.eval).toHaveBeenCalledWith(
+      expect.stringContaining("INCR"),
+      3,
+      "webhook-breaker:failures:w1",
+      "webhook-breaker:probe:w1",
+      "webhook-breaker:tripped:w1",
+      3,
+      60 * 60,
+      // Reseeded one short of the threshold, for the pause plus the usual TTL.
+      2,
       600 + 60 * 60,
-    ])
-  })
-
-  test("the first failure after a pause pauses again, whoever woke the row (no probe needed)", async () => {
-    await failTimes(3)
-
-    // Stragglers of the pause do not trip it again; the first failure once it ended does.
-    expect(await failTimes(2)).toEqual([false, false])
-    endPause()
-    expect(await failTimes(1)).toEqual([true])
-  })
-
-  test("the trip marker lasts one delivery lease (timeout + margin), not the pause", async () => {
-    await failTimes(3)
-
-    // 5s timeout + 10s lease margin.
-    expect(redis.ttls.get("webhook-breaker:tripped:w1")).toEqual(["EX", 15])
-  })
-
-  test("with no pause recorded, a failure after the marker expired trips again", async () => {
-    await failTimes(3)
-    endPause()
-
-    expect(await failTimes(1)).toEqual([true])
-  })
-
-  test("a pause that could not be recorded drops the marker so the next failure trips", async () => {
-    await failTimes(3)
-    await clearBreakerTrip("w1")
-
-    expect(await failTimes(1)).toEqual([true])
-  })
-
-  test("concurrent failures at the threshold trip exactly once", async () => {
-    await failTimes(2)
-
-    const verdicts = await Promise.all(
-      Array.from({ length: 3 }, () => recordDeliveryFailure("w1")),
+      // One delivery lease: 5s timeout + 10s margin.
+      15,
     )
-
-    expect(verdicts.filter(Boolean)).toHaveLength(1)
   })
 
-  test("a success clears the pause marker, so the threshold starts over", async () => {
-    await failTimes(3)
-    await recordDeliverySuccess("w1")
+  test.each([
+    [1, true],
+    [0, false],
+  ])("script result %s asks for a pause: %s", async (result, verdict) => {
+    redis.client.eval.mockResolvedValue(result)
 
-    expect(redis.store.has("webhook-breaker:tripped:w1")).toBe(false)
-    expect(await failTimes(3)).toEqual([false, false, true])
+    expect(await recordDeliveryFailure("w1")).toBe(verdict)
   })
 
-  test("a counter already past the threshold (a failed reseed) still trips, and is reseeded", async () => {
-    redis.store.set("webhook-breaker:failures:w1", "9")
-
-    expect(await failTimes(1)).toEqual([true])
-    expect(redis.store.get("webhook-breaker:failures:w1")).toBe("2")
-  })
-
-  test("a success after a pause closes the breaker: the threshold starts over", async () => {
-    await failTimes(3)
-    await recordDeliverySuccess("w1")
-
-    expect(await failTimes(3)).toEqual([false, false, true])
-  })
-
-  test("beginProbe only arms the drain, it does not touch the failure counter", async () => {
-    await failTimes(3)
-    await beginProbe("w1", CURSOR)
-
-    expect(redis.store.get("webhook-breaker:failures:w1")).toBe("2")
-    expect(await recordDeliverySuccess("w1")).toEqual(CURSOR)
-  })
-
-  test("the first success after a probe returns where the drain continues, and only once", async () => {
-    await beginProbe("w1", CURSOR)
-
-    expect(await recordDeliverySuccess("w1")).toEqual(CURSOR)
-    expect(await recordDeliverySuccess("w1")).toBeUndefined()
-  })
-
-  test("a success without a probe has nothing to drain", async () => {
-    await failTimes(2)
-
-    expect(await recordDeliverySuccess("w1")).toBeUndefined()
-  })
-
-  test("a failure that pauses the webhook again clears the probe, so a late success drains nothing", async () => {
-    await failTimes(3)
-    endPause()
-    await beginProbe("w1", CURSOR)
-    await failTimes(1)
-
-    expect(await recordDeliverySuccess("w1")).toBeUndefined()
-  })
-
-  test("with Redis down, failures and successes are ignored and never throw", async () => {
+  test("with Redis down it never throws and the breaker is off", async () => {
     redis.useExisting.mockRejectedValue(new Error("redis down"))
-    expect(await failTimes(5)).toEqual(new Array(5).fill(false))
-    await expect(recordDeliverySuccess("w1")).resolves.toBeUndefined()
-    await expect(beginProbe("w1", CURSOR)).resolves.toBeUndefined()
+
+    expect(await recordDeliveryFailure("w1")).toBe(false)
     expect(warn).toHaveBeenCalled()
   })
 
   test("a Redis that hangs does not hold the delivery", async () => {
     vi.useFakeTimers()
     redis.useExisting.mockImplementation(() => new Promise(() => undefined))
+
     const verdict = recordDeliveryFailure("w1")
     await vi.advanceTimersByTimeAsync(1500)
+
     expect(await verdict).toBe(false)
     vi.useRealTimers()
+  })
+})
+
+describe("recordDeliverySuccess", () => {
+  test("ends the streak in one transaction and returns the probe's cursor", async () => {
+    redis.exec.mockResolvedValue([[null, JSON.stringify(CURSOR)]])
+
+    expect(await recordDeliverySuccess("w1")).toEqual(CURSOR)
+    expect(redis.chain.get).toHaveBeenCalledWith("webhook-breaker:probe:w1")
+    expect(redis.chain.del.mock.calls.map(([key]) => key)).toEqual([
+      "webhook-breaker:probe:w1",
+      "webhook-breaker:failures:w1",
+      "webhook-breaker:tripped:w1",
+    ])
+  })
+
+  test("a success without a probe has nothing to drain", async () => {
+    expect(await recordDeliverySuccess("w1")).toBeUndefined()
+  })
+
+  test("with Redis down it never throws", async () => {
+    redis.useExisting.mockRejectedValue(new Error("redis down"))
+
+    await expect(recordDeliverySuccess("w1")).resolves.toBeUndefined()
+    expect(warn).toHaveBeenCalled()
+  })
+})
+
+describe("beginProbe and clearBreakerTrip", () => {
+  test("beginProbe stores where the drain continues, and nothing else", async () => {
+    await beginProbe("w1", CURSOR)
+
+    expect(redis.client.set).toHaveBeenCalledWith(
+      "webhook-breaker:probe:w1",
+      JSON.stringify(CURSOR),
+      "EX",
+      60 * 60,
+    )
+    expect(redis.client.eval).not.toHaveBeenCalled()
+  })
+
+  test("clearBreakerTrip drops only the trip marker", async () => {
+    await clearBreakerTrip("w1")
+
+    expect(redis.client.del).toHaveBeenCalledWith("webhook-breaker:tripped:w1")
+  })
+
+  test("with Redis down they never throw", async () => {
+    redis.useExisting.mockRejectedValue(new Error("redis down"))
+
+    await expect(beginProbe("w1", CURSOR)).resolves.toBeUndefined()
+    await expect(clearBreakerTrip("w1")).resolves.toBeUndefined()
   })
 })

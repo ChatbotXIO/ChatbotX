@@ -9,6 +9,7 @@ import {
   inArray,
   isStatementTimeoutError,
   lt,
+  lte,
   or,
   sql,
 } from "../../client"
@@ -19,12 +20,12 @@ import {
   type WebhookDeliveryEventType,
   type WebhookDeliveryStatus,
 } from "../../partials/webhook"
-import { webhookDeliveryModel, webhookModel } from "../../schema"
+import { webhookDeliveryModel } from "../../schema"
 import {
   type StatementTimeout,
   setLocalStatementTimeout,
 } from "../../statement-timeout"
-import type { WebhookDeliveryModel, WebhookModel } from "../../types"
+import type { WebhookDeliveryModel } from "../../types"
 
 /** `(id, createdAt)`: the primary key of the hypertable, carried by every lookup, claim and write. */
 export type WebhookDeliveryKey = Pick<WebhookDeliveryModel, "createdAt" | "id">
@@ -44,8 +45,23 @@ export type WebhookDeliveryDueIn = Pick<WebhookDeliveryModel, "status"> & {
 export type DueWebhookDeliveryRef = WebhookDeliveryScope &
   Pick<WebhookDeliveryModel, "attemptCount">
 
-/** A history row: everything except the payload, which is read on demand with `getWebhookDelivery`. */
-export type WebhookDeliveryListRow = Omit<WebhookDeliveryModel, "payload">
+/**
+ * A history row: what the list shows. Not the payload (read on demand with
+ * `getWebhookDelivery`) nor the worker's claim token, lease and owner ids.
+ */
+export type WebhookDeliveryListRow = Pick<
+  WebhookDeliveryModel,
+  | "attemptCount"
+  | "createdAt"
+  | "deliveredAt"
+  | "eventId"
+  | "eventType"
+  | "id"
+  | "lastError"
+  | "lastResponseStatus"
+  | "nextAttemptAt"
+  | "status"
+>
 
 export type WebhookDeliverySettlement =
   | { outcome: "succeeded"; lastResponseStatus: number }
@@ -120,6 +136,64 @@ const withDate = <Row extends { createdAt: string | Date }>(
 type RawDueRow = RawKeyRow &
   Pick<WebhookDeliveryModel, "attemptCount" | "webhookId" | "workspaceId">
 
+/** A raw due row as the exact ref the consumers enqueue: nothing else of the row travels into a job payload. */
+const toDueRef = (row: RawDueRow): DueWebhookDeliveryRef => ({
+  id: row.id,
+  createdAt: new Date(row.createdAt),
+  workspaceId: row.workspaceId,
+  webhookId: row.webhookId,
+  attemptCount: row.attemptCount,
+})
+
+const cursorOf = (row: { cursorAt: string; id: string }): DueScanCursor => ({
+  nextAttemptAt: row.cursorAt,
+  id: row.id,
+})
+
+/** `rows` and where the next page continues (`last`, `null` when empty), from raw rows ordered by `(nextAttemptAt, id)`. */
+const toWaitingPage = (
+  rows: (RawDueRow & { cursorAt: string })[],
+): WaitingWebhookDeliveryPage => {
+  const lastRow = rows.at(-1)
+  return {
+    rows: rows.map(toDueRef),
+    last: lastRow ? cursorOf(lastRow) : null,
+  }
+}
+
+/**
+ * Serialises everything that records or copies one event: taken on the event id
+ * for the rest of the transaction, before the dedupe read.
+ */
+const lockEvent = async (inner: DatabaseClient, eventId: string) => {
+  await inner.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended('webhook-delivery:' || ${eventId}, 0))`,
+  )
+}
+
+/** The workspace purge fence: yields a row only while the workspace is not being purged, and holds a key share on it. Joined into an INSERT. */
+const purgeFence = (workspaceId: string) => sql`"fence" AS (
+        SELECT 1
+        FROM "Workspace"
+        WHERE "id" = ${workspaceId}::bigint
+          AND "purgeStartedAt" IS NULL
+        FOR KEY SHARE
+      )`
+
+/**
+ * Continues a `(nextAttemptAt, id)` scan strictly after `after`. `>= nextAttemptAt`
+ * lets the partial index bound the scan; the row comparison makes it strict.
+ * `prefix` qualifies the columns (`delivery.`) when the query aliases the table.
+ */
+const afterDueCursor = (
+  after: DueScanCursor | null | undefined,
+  prefix = sql``,
+) =>
+  after
+    ? sql`AND ${prefix}"nextAttemptAt" >= ${after.nextAttemptAt}::timestamptz
+      AND (${prefix}"nextAttemptAt", ${prefix}"id") > (${after.nextAttemptAt}::timestamptz, ${after.id}::bigint)`
+    : sql``
+
 /**
  * Records one event for each of `webhookIds`, once. Takes the advisory lock on
  * the event id, then inserts only the (event, webhook) pairs that have no row
@@ -151,17 +225,9 @@ export async function recordWebhookDeliveries(
   }
   const ids = webhookIds.map(() => createId())
   return await tx.transaction(async (inner) => {
-    await inner.execute(
-      sql`SELECT pg_advisory_xact_lock(hashtextextended('webhook-delivery:' || ${input.eventId}, 0))`,
-    )
+    await lockEvent(inner, input.eventId)
     const result = await inner.execute<RawKeyRow & { webhookId: string }>(sql`
-      WITH "fence" AS (
-        SELECT 1
-        FROM "Workspace"
-        WHERE "id" = ${input.workspaceId}::bigint
-          AND "purgeStartedAt" IS NULL
-        FOR KEY SHARE
-      )
+      WITH ${purgeFence(input.workspaceId)}
       INSERT INTO "WebhookDelivery" (
         "id", "createdAt", "workspaceId", "webhookId", "eventType", "eventId",
         "payload", "status", "attemptCount", "nextAttemptAt"
@@ -231,9 +297,7 @@ export async function insertWebhookDeliveryResend(
     if (!original) {
       return { outcome: "refused", reason: "notFound" }
     }
-    await inner.execute(
-      sql`SELECT pg_advisory_xact_lock(hashtextextended('webhook-delivery:' || ${original.eventId}, 0))`,
-    )
+    await lockEvent(inner, original.eventId)
     // The one place the resend conditions are written. Evaluated under the lock, so no
     // concurrent resend or recording can change the answer before the insert below.
     const [state] = (
@@ -279,13 +343,7 @@ export async function insertWebhookDeliveryResend(
       return { outcome: "refused", reason: "liveCopyExists" }
     }
     const inserted = await inner.execute<RawKeyRow>(sql`
-      WITH "fence" AS (
-        SELECT 1
-        FROM "Workspace"
-        WHERE "id" = ${source.workspaceId}::bigint
-          AND "purgeStartedAt" IS NULL
-        FOR KEY SHARE
-      )
+      WITH ${purgeFence(source.workspaceId)}
       INSERT INTO "WebhookDelivery" (
         "id", "createdAt", "workspaceId", "webhookId", "eventType", "eventId",
         "payload", "status", "attemptCount", "nextAttemptAt"
@@ -380,17 +438,15 @@ type RawDueScanRow = RawDueRow & {
  * full, and `null` once the end of the due rows was reached. A scan that runs
  * past the statement timeout returns nothing and the same `next` as `after`,
  * so the next run tries again.
- * `createdBefore` narrows it further.
  */
 export async function listDueWebhookDeliveries(
-  input: { after?: DueScanCursor; createdBefore?: Date; limit: number },
+  input: { after?: DueScanCursor; limit: number },
   tx: DatabaseClient,
 ): Promise<DueWebhookDeliveryPage> {
   const { after = null } = input
   try {
     return await tx.transaction(async (inner) => {
       await setLocalStatementTimeout(inner, DUE_SCAN_STATEMENT_TIMEOUT)
-      // `>= nextAttemptAt` lets the partial index bound the scan; the row comparison makes it strict.
       const result = await inner.execute<RawDueScanRow>(sql`
     WITH candidates AS (
       SELECT delivery."id", delivery."createdAt", delivery."workspaceId",
@@ -400,13 +456,7 @@ export async function listDueWebhookDeliveries(
       WHERE delivery."status" IN (${liveStatusList()})
         AND delivery."nextAttemptAt" <= now()
         AND delivery."createdAt" >= ${uncompressedWindowStart()}
-        ${input.createdBefore ? sql`AND delivery."createdAt" < ${input.createdBefore}` : sql``}
-        ${
-          after
-            ? sql`AND delivery."nextAttemptAt" >= ${after.nextAttemptAt}::timestamptz
-              AND (delivery."nextAttemptAt", delivery."id") > (${after.nextAttemptAt}::timestamptz, ${after.id}::bigint)`
-            : sql``
-        }
+        ${afterDueCursor(after, sql`delivery.`)}
       ORDER BY delivery."nextAttemptAt" ASC, delivery."id" ASC
       LIMIT ${DUE_SCAN_WINDOW}
     ),
@@ -437,11 +487,13 @@ export async function listDueWebhookDeliveries(
   `)
       const scanned = result.rows
       const rows = scanned.filter(({ isEligible }) => isEligible)
-      if (rows.length >= input.limit) {
-        const last = rows[input.limit - 1]
+      // The statement keeps the first `limit` eligible rows plus the window's last row (the
+      // cursor anchor), which is eligible and past `limit` once the window is full.
+      const lastReturned = rows[input.limit - 1]
+      if (lastReturned) {
         return {
-          rows: rows.slice(0, input.limit).map(withDate),
-          next: { nextAttemptAt: last.cursorAt, id: last.id },
+          rows: rows.slice(0, input.limit).map(toDueRef),
+          next: cursorOf(lastReturned),
         }
       }
       const lastScanned = scanned.at(-1)
@@ -449,11 +501,8 @@ export async function listDueWebhookDeliveries(
         lastScanned !== undefined &&
         Number(lastScanned.windowSize) >= DUE_SCAN_WINDOW
       return {
-        rows: rows.map(withDate),
-        next:
-          isWindowFull && lastScanned
-            ? { nextAttemptAt: lastScanned.cursorAt, id: lastScanned.id }
-            : null,
+        rows: rows.map(toDueRef),
+        next: isWindowFull && lastScanned ? cursorOf(lastScanned) : null,
       }
     })
   } catch (error) {
@@ -498,52 +547,16 @@ export async function listWaitingWebhookDeliveries(
       AND "status" = 'pending'
       AND "nextAttemptAt" <= now()
       AND "createdAt" >= ${uncompressedWindowStart()}
-      ${
-        after
-          ? sql`AND "nextAttemptAt" >= ${after.nextAttemptAt}::timestamptz
-            AND ("nextAttemptAt", "id") > (${after.nextAttemptAt}::timestamptz, ${after.id}::bigint)`
-          : sql``
-      }
+      ${afterDueCursor(after)}
     ORDER BY "nextAttemptAt" ASC, "id" ASC
     LIMIT ${input.limit}
   `)
-  const lastRow = result.rows.at(-1)
-  return {
-    rows: result.rows.map(({ cursorAt: _cursorAt, ...row }) => withDate(row)),
-    last: lastRow ? { nextAttemptAt: lastRow.cursorAt, id: lastRow.id } : null,
-  }
+  return toWaitingPage(result.rows)
 }
 
 export type WaitingWebhookDeliveryPage = {
   rows: DueWebhookDeliveryRef[]
   last: DueScanCursor | null
-}
-
-/** What decides whether a webhook's rows may be sent now. `null` when the webhook does not exist. */
-export type WebhookDeliveryState = Pick<
-  WebhookModel,
-  "active" | "disabledAt" | "pausedUntil"
->
-
-export async function getWebhookDeliveryState(
-  input: { id: string; workspaceId: string },
-  tx: DatabaseClient,
-): Promise<WebhookDeliveryState | null> {
-  const [row] = await tx
-    .select({
-      active: webhookModel.active,
-      disabledAt: webhookModel.disabledAt,
-      pausedUntil: webhookModel.pausedUntil,
-    })
-    .from(webhookModel)
-    .where(
-      and(
-        eq(webhookModel.id, input.id),
-        eq(webhookModel.workspaceId, input.workspaceId),
-      ),
-    )
-    .limit(1)
-  return row ?? null
 }
 
 const settlementValues = (settlement: WebhookDeliverySettlement) => {
@@ -704,12 +717,7 @@ export async function rescheduleWaitingWebhookDeliveries(
           AND "webhookId" = ${input.webhookId}
           AND "status" = 'pending'
           AND "createdAt" >= ${uncompressedWindowStart()}
-          ${
-            after
-              ? sql`AND "nextAttemptAt" >= ${after.nextAttemptAt}::timestamptz
-                AND ("nextAttemptAt", "id") > (${after.nextAttemptAt}::timestamptz, ${after.id}::bigint)`
-              : sql``
-          }
+          ${afterDueCursor(after)}
         ORDER BY "nextAttemptAt" ASC, "id" ASC
         LIMIT ${input.limit}
         FOR UPDATE SKIP LOCKED
@@ -724,11 +732,7 @@ export async function rescheduleWaitingWebhookDeliveries(
     FROM woken
     ORDER BY "nextAttemptAt" ASC, "id" ASC
   `)
-  const lastRow = result.rows.at(-1)
-  return {
-    rows: result.rows.map(({ cursorAt: _cursorAt, ...row }) => withDate(row)),
-    last: lastRow ? { nextAttemptAt: lastRow.cursorAt, id: lastRow.id } : null,
-  }
+  return toWaitingPage(result.rows)
 }
 
 /**
@@ -766,9 +770,19 @@ export async function getWebhookDelivery(
 
 // A function: importing the repositories must not read the schema at load time.
 const listColumns = () => {
-  const { payload: _payload, ...columns } =
-    getTableColumns(webhookDeliveryModel)
-  return columns
+  const columns = getTableColumns(webhookDeliveryModel)
+  return {
+    id: columns.id,
+    createdAt: columns.createdAt,
+    eventType: columns.eventType,
+    eventId: columns.eventId,
+    status: columns.status,
+    attemptCount: columns.attemptCount,
+    nextAttemptAt: columns.nextAttemptAt,
+    lastResponseStatus: columns.lastResponseStatus,
+    lastError: columns.lastError,
+    deliveredAt: columns.deliveredAt,
+  }
 }
 
 /**
@@ -802,12 +816,17 @@ export async function listWebhookDeliveries(
         input.eventType
           ? eq(webhookDeliveryModel.eventType, input.eventType)
           : undefined,
+        // `<=` is implied by the `or` below, but it is the part that bounds the index scan on
+        // `(webhookId, createdAt DESC, id DESC)`; the `or` alone is only a filter, so page N would read N pages.
         cursor
-          ? or(
-              lt(webhookDeliveryModel.createdAt, cursor.createdAt),
-              and(
-                eq(webhookDeliveryModel.createdAt, cursor.createdAt),
-                lt(webhookDeliveryModel.id, cursor.id),
+          ? and(
+              lte(webhookDeliveryModel.createdAt, cursor.createdAt),
+              or(
+                lt(webhookDeliveryModel.createdAt, cursor.createdAt),
+                and(
+                  eq(webhookDeliveryModel.createdAt, cursor.createdAt),
+                  lt(webhookDeliveryModel.id, cursor.id),
+                ),
               ),
             )
           : undefined,

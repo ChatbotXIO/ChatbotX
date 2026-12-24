@@ -10,7 +10,6 @@ export type {
   WebhookDeliveryResendResult,
   WebhookDeliveryScope,
   WebhookDeliverySettlement,
-  WebhookDeliveryState,
 } from "./repository"
 export {
   claimWebhookDelivery,
@@ -18,7 +17,6 @@ export {
   expireStaleWebhookDeliveries,
   getWebhookDelivery,
   getWebhookDeliveryDueIn,
-  getWebhookDeliveryState,
   insertWebhookDeliveryResend,
   listDueWebhookDeliveries,
   listWaitingWebhookDeliveries,

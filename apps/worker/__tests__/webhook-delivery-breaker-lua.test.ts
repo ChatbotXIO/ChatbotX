@@ -1,10 +1,18 @@
 import { Redis } from "ioredis"
-import { afterAll, beforeAll, describe, expect, test, vi } from "vitest"
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vitest"
 import { webhookBreakerKeys } from "../../../packages/worker-config/src/queues/webhook-delivery/redis-keys"
 
 /**
  * Runs the real TRIP_SCRIPT against a local Redis with throwaway keys; skipped
- * when none answers. Run with a Redis on `REDIS_URL` (default localhost:6379).
+ * when none answers. Run with a Redis on `BREAKER_TEST_REDIS_URL` (default localhost:6379).
  */
 const url = process.env.BREAKER_TEST_REDIS_URL ?? "redis://localhost:6379"
 const webhookId = `lua-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -37,8 +45,12 @@ vi.mock("../src/env", () => ({
 }))
 vi.mock("../src/lib/logger", () => ({ logger: { warn: vi.fn() } }))
 
-const { clearBreakerTrip, recordDeliveryFailure, recordDeliverySuccess } =
-  await import("../src/webhook-delivery/breaker")
+const {
+  beginProbe,
+  clearBreakerTrip,
+  recordDeliveryFailure,
+  recordDeliverySuccess,
+} = await import("../src/webhook-delivery/breaker")
 
 beforeAll(async () => {
   try {
@@ -56,77 +68,169 @@ afterAll(async () => {
   client.disconnect()
 })
 
+const CURSOR = { nextAttemptAt: "2026-01-01 00:00:00+00", id: "7" }
+
+const failTimes = async (count: number, id = webhookId) => {
+  const verdicts: boolean[] = []
+  for (let i = 0; i < count; i++) {
+    verdicts.push(await recordDeliveryFailure(id))
+  }
+  return verdicts
+}
+
+/** The pause is over: its marker expired. */
+const endPause = () => client.del(tripped)
+
+/** Every test starts from no keys and sets up its own state. */
+const redisTest = (name: string, run: () => Promise<void>) =>
+  test(name, async (ctx) => {
+    if (!isUp) {
+      ctx.skip()
+    }
+    await run()
+  })
+
+beforeEach(async () => {
+  if (isUp) {
+    await client.del(...keys)
+  }
+})
+
 describe("breaker TRIP_SCRIPT on a real Redis", () => {
-  test("3 concurrent failures at the threshold trip exactly once", async (ctx) => {
-    if (!isUp) {
-      ctx.skip()
-    }
-    await client.del(...keys)
-    await recordDeliveryFailure(webhookId)
-    await recordDeliveryFailure(webhookId)
-    // Two earlier failures; three more arrive together.
-    await client.set(keys[0], "2")
+  redisTest(
+    "pauses once, on the failure that reaches the threshold; stragglers do not pause again",
+    async () => {
+      expect(await failTimes(4)).toEqual([false, false, true, false])
+    },
+  )
 
-    const verdicts = await Promise.all(
-      Array.from({ length: 3 }, () => recordDeliveryFailure(webhookId)),
-    )
+  redisTest(
+    "a pause leaves the counter one short of the threshold for the pause plus the usual TTL, and a trip marker of one delivery lease",
+    async () => {
+      await failTimes(3)
 
-    expect(verdicts.filter(Boolean)).toHaveLength(1)
-    const ttl = await client.ttl(keys[2])
-    expect(ttl).toBeGreaterThan(0)
-    // One delivery lease: 5s timeout + 10s margin, not the 600s pause.
-    expect(ttl).toBeLessThanOrEqual(15)
+      expect(await client.get(failures)).toBe("2")
+      const counterTtl = await client.ttl(failures)
+      expect(counterTtl).toBeGreaterThan(600 + 3600 - 30)
+      expect(counterTtl).toBeLessThanOrEqual(600 + 3600)
+      // 5s timeout + 10s margin, not the 600s pause.
+      const markerTtl = await client.ttl(tripped)
+      expect(markerTtl).toBeGreaterThan(0)
+      expect(markerTtl).toBeLessThanOrEqual(15)
+    },
+  )
+
+  redisTest(
+    "concurrent failures at the threshold trip exactly once",
+    async () => {
+      await client.set(failures, "2")
+
+      const verdicts = await Promise.all(
+        Array.from({ length: 3 }, () => recordDeliveryFailure(webhookId)),
+      )
+
+      expect(verdicts.filter(Boolean)).toHaveLength(1)
+    },
+  )
+
+  redisTest(
+    "the first failure after the marker expired trips again, once per pause",
+    async () => {
+      const verdicts = [...(await failTimes(4))]
+      await endPause()
+      verdicts.push(...(await failTimes(2)))
+      await endPause()
+      verdicts.push(...(await failTimes(2)))
+
+      expect(verdicts).toEqual([
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+      ])
+    },
+  )
+
+  redisTest(
+    "a counter already past the threshold (a failed reseed) still trips, and is reseeded",
+    async () => {
+      await client.set(failures, "9")
+
+      expect(await failTimes(1)).toEqual([true])
+      expect(await client.get(failures)).toBe("2")
+    },
+  )
+
+  redisTest(
+    "a failure that pauses again clears the probe, so a late success drains nothing",
+    async () => {
+      await failTimes(3)
+      await endPause()
+      await beginProbe(webhookId, CURSOR)
+
+      await failTimes(1)
+
+      expect(await recordDeliverySuccess(webhookId)).toBeUndefined()
+    },
+  )
+
+  redisTest("each webhook counts on its own", async () => {
+    const other = `${webhookId}-other`
+    await failTimes(2)
+
+    expect(await failTimes(1, other)).toEqual([false])
+    await client.del(...Object.values(webhookBreakerKeys(other)))
   })
 
-  test("after the marker expires the first failure trips again", async (ctx) => {
-    if (!isUp) {
-      ctx.skip()
-    }
-    expect(await recordDeliveryFailure(webhookId)).toBe(false)
-    await client.del(keys[2])
+  redisTest(
+    "a success clears the counter and the marker, so the threshold starts over",
+    async () => {
+      await failTimes(3)
 
-    expect(await recordDeliveryFailure(webhookId)).toBe(true)
-  })
+      expect(await recordDeliverySuccess(webhookId)).toBeUndefined()
 
-  test("a success clears the counter and the marker", async (ctx) => {
-    if (!isUp) {
-      ctx.skip()
-    }
-    await recordDeliverySuccess(webhookId)
+      expect(await client.exists(failures, tripped)).toBe(0)
+      expect(await failTimes(3)).toEqual([false, false, true])
+    },
+  )
 
-    expect(await client.exists(keys[0], keys[2])).toBe(0)
-    expect(await recordDeliveryFailure(webhookId)).toBe(false)
-  })
+  redisTest(
+    "the first success after a probe returns where the drain continues, and only once; beginProbe leaves the counter alone",
+    async () => {
+      await failTimes(3)
+      await beginProbe(webhookId, CURSOR)
+      expect(await client.get(failures)).toBe("2")
 
-  test("deleting the shared breaker keys (a manual resume) lets failures pause again at the threshold", async (ctx) => {
-    if (!isUp) {
-      ctx.skip()
-    }
-    await client.del(...keys)
-    await recordDeliveryFailure(webhookId)
-    await recordDeliveryFailure(webhookId)
-    await recordDeliveryFailure(webhookId)
-    expect(await client.exists(tripped)).toBe(1)
+      expect(await recordDeliverySuccess(webhookId)).toEqual(CURSOR)
+      expect(await recordDeliverySuccess(webhookId)).toBeUndefined()
+    },
+  )
 
-    await client.del(failures, probe, tripped)
+  redisTest(
+    "deleting the shared breaker keys (a manual resume) lets failures pause again at the threshold",
+    async () => {
+      await failTimes(3)
+      expect(await client.exists(tripped)).toBe(1)
 
-    expect(await recordDeliveryFailure(webhookId)).toBe(false)
-    expect(await recordDeliveryFailure(webhookId)).toBe(false)
-    expect(await recordDeliveryFailure(webhookId)).toBe(true)
-  })
+      await client.del(failures, probe, tripped)
 
-  test("clearBreakerTrip drops the marker, so a failure with no pause recorded trips", async (ctx) => {
-    if (!isUp) {
-      ctx.skip()
-    }
-    await client.del(...keys)
-    await recordDeliveryFailure(webhookId)
-    await recordDeliveryFailure(webhookId)
-    expect(await recordDeliveryFailure(webhookId)).toBe(true)
-    expect(await recordDeliveryFailure(webhookId)).toBe(false)
+      expect(await failTimes(3)).toEqual([false, false, true])
+    },
+  )
 
-    await clearBreakerTrip(webhookId)
+  redisTest(
+    "clearBreakerTrip drops the marker, so a failure with no pause recorded trips",
+    async () => {
+      await failTimes(3)
+      expect(await failTimes(1)).toEqual([false])
 
-    expect(await recordDeliveryFailure(webhookId)).toBe(true)
-  })
+      await clearBreakerTrip(webhookId)
+
+      expect(await failTimes(1)).toEqual([true])
+    },
+  )
 })

@@ -7534,6 +7534,7 @@
       "allStatuses": "All statuses",
       "allEvents": "All events",
       "retention": "Showing the last 3 days.",
+      "adminOnlyHint": "Only workspace admins can view what was sent and send it again.",
       "empty": "No deliveries yet.",
       "emptyHint": "Deliveries appear here once a message event matches this webhook.",
       "error": "Could not load the deliveries.",

@@ -12,6 +12,7 @@ import {
   getWebhookDeliveryState,
   listDueWebhookDeliveries,
   listWaitingWebhookDeliveries,
+  listWebhookDeliveries,
 } from "../../src/repositories"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
@@ -29,7 +30,11 @@ import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
 const HOUR_MS = 60 * 60 * 1000
+const CURSOR_INDEX_COND = /Index Cond:.*"createdAt" <=/
+const READ_STATEMENT = /^\s*(WITH|SELECT)\b/i
 const payload = { event: "message_received", message: { id: "1" } }
+
+type LoggedStatement = { params: unknown[]; sql: string }
 
 const seed = async (tx: DatabaseClient) => {
   const { workspaceId } = await seedOwnerWorkspace(tx, {
@@ -75,16 +80,52 @@ const insertRow = async (
 describe.skipIf(!databaseUrl)("paused webhook reads", () => {
   let client: Client
   let db: DatabaseClient
+  let recordingDb: DatabaseClient
+  const logged: LoggedStatement[] = []
 
   beforeAll(async () => {
     client = new Client({ connectionString: databaseUrl ?? undefined })
     await client.connect()
     db = drizzle({ client, schema, relations })
+    recordingDb = drizzle({
+      client,
+      schema,
+      relations,
+      logger: {
+        logQuery: (query, params) => {
+          logged.push({ sql: query, params })
+        },
+      },
+    })
   })
 
   afterAll(async () => {
     await client.end()
   })
+
+  /**
+   * Runs a repository function for real, then `EXPLAIN`s each read it sent (the
+   * statements drizzle logged, with their parameters, in the same transaction),
+   * so a test checks the statements the repository builds, not a copy of them.
+   */
+  const explainReads = async (
+    run: () => Promise<unknown>,
+  ): Promise<string[]> => {
+    const start = logged.length
+    await run()
+    const reads = logged
+      .slice(start)
+      .filter((statement) => READ_STATEMENT.test(statement.sql))
+    const plans: string[] = []
+    for (const read of reads) {
+      const result = await client.query<{ "QUERY PLAN": string }>({
+        text: `EXPLAIN ${read.sql}`,
+        values: read.params,
+      })
+      plans.push(result.rows.map((row) => row["QUERY PLAN"]).join("\n"))
+    }
+    return plans
+  }
 
   const pause = (tx: DatabaseClient, id: string, pausedUntil: Date | null) =>
     tx
@@ -336,8 +377,8 @@ describe.skipIf(!databaseUrl)("paused webhook reads", () => {
       expect(missing).toBeNull()
     }))
 
-  test("the sweeper's anti-join and the waiting-rows page are served by indexes", () =>
-    withRolledBackTransaction(db, async (tx) => {
+  test("the sweeper's scan, the waiting-rows page and the history page run on their indexes", () =>
+    withRolledBackTransaction(recordingDb, async (tx) => {
       // Enough live rows (and fresh statistics) for the planner to choose as it
       // would in production: on a near-empty table any live index is "cheapest".
       await tx.execute(sql`
@@ -350,25 +391,41 @@ describe.skipIf(!databaseUrl)("paused webhook reads", () => {
         FROM generate_series(1, 20000) AS g`)
       await tx.execute(sql`ANALYZE "WebhookDelivery"`)
       await tx.execute(sql`SET LOCAL enable_seqscan = off`)
-      const plan = async (query: ReturnType<typeof sql>) =>
-        (await tx.execute<{ "QUERY PLAN": string }>(query)).rows
-          .map((row) => row["QUERY PLAN"])
-          .join("\n")
+      const workspaceId = "990000000000000001"
+      const webhookId = "990000000000000100"
+      const cursor = {
+        createdAt: new Date(Date.now() - 3 * HOUR_MS),
+        id: "990000000000010000",
+      }
 
-      const sweeper = await plan(sql`EXPLAIN
-        SELECT delivery."id" FROM "WebhookDelivery" AS delivery
-        WHERE delivery."status" IN ('pending', 'processing')
-          AND delivery."nextAttemptAt" <= now()
-          AND delivery."createdAt" >= (date_trunc('day', now(), 'UTC') - interval '1 day')
-          AND NOT EXISTS (
-            SELECT 1 FROM "Webhook" AS webhook
-            WHERE webhook."id" = delivery."webhookId"
-              AND webhook."workspaceId" = delivery."workspaceId"
-              AND webhook."pausedUntil" > now())
-        ORDER BY delivery."nextAttemptAt" ASC, delivery."id" ASC LIMIT 2000`)
+      const [sweeper] = await explainReads(() =>
+        listDueWebhookDeliveries({ limit: 200 }, tx),
+      )
+      const [waiting] = await explainReads(() =>
+        listWaitingWebhookDeliveries(
+          { limit: 200, webhookId, workspaceId },
+          tx,
+        ),
+      )
+      const [history] = await explainReads(() =>
+        listWebhookDeliveries(
+          {
+            createdAfter: new Date(Date.now() - 24 * HOUR_MS),
+            cursor,
+            limit: 51,
+            webhookId,
+            workspaceId,
+          },
+          tx,
+        ),
+      )
 
-      expect(sweeper).toContain("Anti Join")
       expect(sweeper).toContain("WebhookDelivery_nextAttemptAt_live_idx")
+      // Chunk index names are cut at 63 characters, so match the start of the name.
+      expect(waiting).toContain("WebhookDelivery_webhookId_nextAttemptAt_l")
+      expect(history).toContain("WebhookDelivery_webhookId_createdAt_id_")
+      // The cursor bound is part of the index condition, not a filter after reading the rows.
+      expect(history).toMatch(CURSOR_INDEX_COND)
     }))
 })
 

@@ -9784,106 +9784,107 @@
   "webhooks": {
     "title": "Webhookar",
     "list": {
-      "inboxes": "Inboxes",
-      "allInboxes": "All inboxes (auto)",
-      "inboxCount": "{count, plural, one {# inbox} other {# inboxes}}"
+      "inboxes": "Inkorgar",
+      "allInboxes": "Alla inkorgar (automatiskt)",
+      "inboxCount": "{count, plural, one {# inkorg} other {# inkorgar}}"
     },
     "messages": {
-      "title": "Messages",
-      "group": "Conversations",
+      "title": "Meddelanden",
+      "group": "Konversationer",
       "events": {
-        "label": "Events",
-        "placeholder": "Select events",
-        "required": "Select at least one event.",
-        "received": "Message received",
-        "sent": "Message sent",
-        "read": "Message read",
-        "failed": "Message failed"
+        "label": "Händelser",
+        "placeholder": "Välj händelser",
+        "required": "Välj minst en händelse.",
+        "received": "Meddelande mottaget",
+        "sent": "Meddelande skickat",
+        "read": "Meddelande läst",
+        "failed": "Meddelande misslyckades"
       },
       "inboxes": {
-        "label": "Inboxes",
-        "all": "All inboxes",
-        "allHint": "Includes inboxes you connect later.",
-        "selected": "Only selected inboxes",
-        "selectedHint": "Inboxes you connect later are not included.",
-        "placeholder": "Select inboxes",
-        "required": "Select at least one inbox.",
-        "removed": "Removed inbox"
+        "label": "Inkorgar",
+        "all": "Alla inkorgar",
+        "allHint": "Inkluderar inkorgar som du ansluter senare.",
+        "selected": "Endast valda inkorgar",
+        "selectedHint": "Inkorgar som du ansluter senare ingår inte.",
+        "placeholder": "Välj inkorgar",
+        "required": "Välj minst en inkorg.",
+        "removed": "Borttagen inkorg"
       },
       "summary": {
-        "all": "Sends {events} from all inboxes, including ones you connect later.",
-        "selected": "{count, plural, one {Sends {events} from 1 selected inbox.} other {Sends {events} from # selected inboxes.}}"
+        "all": "Skickar {events} från alla inkorgar, även sådana som du ansluter senare.",
+        "selected": "{count, plural, one {Skickar {events} från 1 vald inkorg.} other {Skickar {events} från # valda inkorgar.}}"
       },
       "receipts": {
         "read": {
-          "some": "Read events are sent only for channels that report reads: {channels}.",
-          "none": "None of these inboxes' channels report reads, so no read events will be sent."
+          "some": "Läst-händelser skickas bara för kanaler som rapporterar läsningar: {channels}.",
+          "none": "Ingen av dessa inkorgars kanaler rapporterar läsningar, så inga läst-händelser skickas."
         },
         "failed": {
-          "some": "Failures that a channel reports after sending come from: {channels}. Sends that are refused right away are reported for every inbox.",
-          "none": "Sends that are refused right away are reported. None of these channels report failures later."
+          "some": "Fel som en kanal rapporterar efter sändning kommer från: {channels}. Sändningar som nekas direkt rapporteras för alla inkorgar.",
+          "none": "Sändningar som nekas direkt rapporteras. Ingen av dessa kanaler rapporterar fel i efterhand."
         }
       }
     },
     "security": {
-      "title": "Signing secret",
-      "description": "Every delivery is signed with this secret, so your server can check that it really came from us.",
-      "reveal": "Reveal secret",
-      "hide": "Hide secret",
-      "rotate": "Rotate secret",
-      "rotateTitle": "Rotate the signing secret?",
-      "rotateBody": "A new secret is created now. The current secret keeps working for 24 hours, so you have time to update your server. After that, deliveries are signed with the new secret only.",
-      "rotateConfirm": "Rotate secret",
-      "rotated": "New signing secret created. The previous one works for 24 hours.",
-      "rotateFailed": "The signing secret could not be rotated.",
-      "rotateGraceActive": "The previous signing secret is still valid, so it cannot be rotated again yet. You can rotate it again after {date}.",
-      "revealFailed": "The signing secret could not be loaded.",
-      "helpLabel": "About the signing secret",
-      "help": "<h>What is the signing secret for?</h><p>It lets your server confirm that a request really comes from us and was not forged or changed.</p><h>How to verify a request</h><ol><li>Read the headers <code>webhook-id</code>, <code>webhook-timestamp</code> and <code>webhook-signature</code>.</li><li>Compute HMAC-SHA256 of <code>webhook-id.webhook-timestamp.body</code> with this secret (drop <code>whsec_</code>, then base64-decode it), and base64-encode the result.</li><li>The <code>webhook-signature</code> header looks like <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>: <code>v1</code> is the signature version, the part after the comma is the signature. If it equals your result from step 2, the request is genuine; otherwise ignore it. While a secret is being rotated the header holds two signatures separated by a space: one match is enough.</li></ol>",
-      "adminOnly": "Only workspace admins can see or rotate the signing secret."
+      "title": "Signeringshemlighet",
+      "description": "Varje leverans signeras med den här hemligheten, så att din server kan kontrollera att den verkligen kommer från oss.",
+      "reveal": "Visa hemlighet",
+      "hide": "Dölj hemlighet",
+      "rotate": "Rotera hemlighet",
+      "rotateTitle": "Rotera signeringshemligheten?",
+      "rotateBody": "En ny hemlighet skapas nu. Den nuvarande hemligheten fortsätter fungera i 24 timmar så att du hinner uppdatera din server. Därefter signeras leveranser bara med den nya hemligheten.",
+      "rotateConfirm": "Rotera hemlighet",
+      "rotated": "Ny signeringshemlighet skapad. Den förra fungerar i 24 timmar.",
+      "rotateFailed": "Signeringshemligheten kunde inte roteras.",
+      "rotateGraceActive": "Den förra signeringshemligheten är fortfarande giltig, så den kan inte roteras igen ännu. Du kan rotera den igen efter {date}.",
+      "revealFailed": "Signeringshemligheten kunde inte läsas in.",
+      "helpLabel": "Om signeringshemligheten",
+      "help": "<h>Vad används signeringshemligheten till?</h><p>Den låter din server bekräfta att en förfrågan verkligen kommer från oss och inte har förfalskats eller ändrats.</p><h>Så verifierar du en förfrågan</h><ol><li>Läs rubrikerna <code>webhook-id</code>, <code>webhook-timestamp</code> och <code>webhook-signature</code>.</li><li>Beräkna HMAC-SHA256 av <code>webhook-id.webhook-timestamp.body</code> med den här hemligheten (ta bort <code>whsec_</code> och base64-avkoda den) och base64-koda resultatet.</li><li>Rubriken <code>webhook-signature</code> ser ut så här: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> är signaturversionen och delen efter kommatecknet är signaturen. Om den är lika med ditt resultat från steg 2 är förfrågan äkta, annars ska du ignorera den. Medan en hemlighet roteras innehåller rubriken två signaturer åtskilda av ett mellanslag: en matchning räcker.</li></ol>",
+      "adminOnly": "Bara arbetsytans administratörer kan se eller rotera signeringshemligheten."
     },
     "status": {
-      "disabledTitle": "Deliveries are turned off",
-      "disabledBody": "Your endpoint answered HTTP 410 (Gone), so deliveries were turned off. Events are still recorded. Fix or replace the URL, then resume.",
-      "pausedTitle": "Deliveries are paused",
-      "pausedBody": "Your endpoint kept failing, so deliveries are paused until {time}. Events keep being recorded and are sent once deliveries resume.",
-      "resumed": "Deliveries resumed.",
-      "resumeFailed": "Deliveries could not be resumed."
+      "disabledTitle": "Leveranser är avstängda",
+      "disabledBody": "Din slutpunkt svarade med HTTP 410 (Gone), så leveranserna stängdes av. Händelser registreras fortfarande. Åtgärda eller byt ut URL:en och återuppta sedan.",
+      "pausedTitle": "Leveranser är pausade",
+      "pausedBody": "Din slutpunkt fortsatte att misslyckas, så leveranserna är pausade till {time}. Händelser registreras fortfarande och skickas när leveranserna återupptas.",
+      "resumed": "Leveranser återupptagna.",
+      "resumeFailed": "Leveranserna kunde inte återupptas."
     },
     "history": {
-      "filterStatus": "Filter by status",
-      "filterEvent": "Filter by event",
-      "allStatuses": "All statuses",
-      "allEvents": "All events",
-      "retention": "Showing the last 3 days.",
-      "empty": "No deliveries yet.",
-      "emptyHint": "Deliveries appear here once a message event matches this webhook.",
-      "error": "Could not load the deliveries.",
-      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
-      "lastError": "Last error",
-      "responseStatus": "Your endpoint answered with HTTP {status}.",
-      "payload": "What was sent",
-      "payloadError": "Could not load what was sent.",
-      "resent": "Delivery queued to send again.",
-      "resendFailed": "The delivery could not be sent again. The webhook may be turned off, or a copy of it is already waiting.",
+      "filterStatus": "Filtrera efter status",
+      "filterEvent": "Filtrera efter händelse",
+      "allStatuses": "Alla statusar",
+      "allEvents": "Alla händelser",
+      "retention": "Visar de senaste 3 dagarna.",
+      "adminOnlyHint": "Bara arbetsytans administratörer kan se vad som skickades och skicka det igen.",
+      "empty": "Inga leveranser ännu.",
+      "emptyHint": "Leveranser visas här när en meddelandehändelse matchar den här webhooken.",
+      "error": "Leveranserna kunde inte läsas in.",
+      "attempts": "{count, plural, one {# försök} other {# försök}}",
+      "lastError": "Senaste fel",
+      "responseStatus": "Din slutpunkt svarade med HTTP {status}.",
+      "payload": "Vad som skickades",
+      "payloadError": "Det som skickades kunde inte läsas in.",
+      "resent": "Leverans köad för att skickas igen.",
+      "resendFailed": "Leveransen kunde inte skickas igen. Webhooken kan vara avstängd eller så väntar redan en kopia.",
       "status": {
-        "pending": "Waiting",
-        "processing": "Sending",
-        "succeeded": "Delivered",
-        "failed": "Failed",
-        "skipped": "Skipped"
+        "pending": "Väntar",
+        "processing": "Skickar",
+        "succeeded": "Levererat",
+        "failed": "Misslyckades",
+        "skipped": "Överhoppat"
       },
-      "title": "Delivery history",
-      "description": "What was sent to this webhook in the last 3 days.",
-      "back": "Back to webhook",
+      "title": "Leveranshistorik",
+      "description": "Vad som skickades till den här webhooken de senaste 3 dagarna.",
+      "back": "Tillbaka till webhooken",
       "resendErrors": {
-        "webhookDeliveryInProgress": "This delivery is still being sent. Wait for it to finish, then send it again.",
-        "webhookUnavailable": "This webhook is turned off, disabled or was deleted. Turn it on or resume it, then send again.",
-        "webhookDeliveryAlreadyQueued": "A copy of this delivery is already waiting to be sent.",
-        "notFound": "This delivery is no longer available. Deliveries are kept for 3 days."
+        "webhookDeliveryInProgress": "Den här leveransen skickas fortfarande. Vänta tills den är klar och skicka den sedan igen.",
+        "webhookUnavailable": "Den här webhooken är avstängd, inaktiverad eller borttagen. Slå på eller återuppta den och skicka sedan igen.",
+        "webhookDeliveryAlreadyQueued": "En kopia av den här leveransen väntar redan på att skickas.",
+        "notFound": "Den här leveransen är inte längre tillgänglig. Leveranser sparas i 3 dagar."
       }
     },
-    "editorDescription": "Choose which events are sent and where. Every delivery is signed."
+    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras."
   },
   "whatsapp": {
     "accountHealths": {

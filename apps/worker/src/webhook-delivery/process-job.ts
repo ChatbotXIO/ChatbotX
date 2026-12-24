@@ -3,12 +3,9 @@ import {
   type WebhookDeliveryJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { drainBusyWebhook } from "./busy"
 import { deliverWebhook } from "./deliver"
-import {
-  drainBusyWebhook,
-  drainWebhookDeliveries,
-  resumeWebhookDeliveries,
-} from "./resume"
+import { drainWebhookDeliveries, resumeWebhookDeliveries } from "./resume"
 
 /** Dispatches one job of the `webhookDelivery` queue by type. */
 export async function processWebhookDeliveryJob(

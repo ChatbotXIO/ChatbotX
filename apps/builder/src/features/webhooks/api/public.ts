@@ -43,7 +43,8 @@ import { updateWebhookSettingsRequest } from "../schema/update-webhook-schema"
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("integrations")
 
 // Only a full-access token (the API analogue of a workspace admin) may read or
-// rotate the signing secret, or read a delivery body (customer message content).
+// rotate the signing secret, read a delivery body (customer message content),
+// or resend one (it goes to the webhook's current URL).
 const fullAccessAPI = workspaceTokenAuthAPI.use(requireFullAccessToken)
 
 /** Sent on every response that carries the plaintext secret, so no proxy or browser keeps it. */
@@ -312,7 +313,7 @@ export const webhooksPublicRouter = {
         }),
     ),
 
-  resendDelivery: workspaceTokenAuthAPI
+  resendDelivery: fullAccessAPI
     .route({
       method: "POST",
       path: "/v1/webhooks/{id}/deliveries/{deliveryId}/resend",

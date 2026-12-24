@@ -6724,106 +6724,107 @@
   "webhooks": {
     "title": "خطافات الويب",
     "list": {
-      "inboxes": "Inboxes",
-      "allInboxes": "All inboxes (auto)",
-      "inboxCount": "{count, plural, one {# inbox} other {# inboxes}}"
+      "inboxes": "صناديق الوارد",
+      "allInboxes": "كل صناديق الوارد (تلقائي)",
+      "inboxCount": "{count, plural, one {# صندوق وارد} other {# صناديق وارد}}"
     },
     "messages": {
-      "title": "Messages",
-      "group": "Conversations",
+      "title": "الرسائل",
+      "group": "المحادثات",
       "events": {
-        "label": "Events",
-        "placeholder": "Select events",
-        "required": "Select at least one event.",
-        "received": "Message received",
-        "sent": "Message sent",
-        "read": "Message read",
-        "failed": "Message failed"
+        "label": "الأحداث",
+        "placeholder": "اختر الأحداث",
+        "required": "اختر حدثًا واحدًا على الأقل.",
+        "received": "تم استلام رسالة",
+        "sent": "تم إرسال رسالة",
+        "read": "تمت قراءة رسالة",
+        "failed": "فشلت رسالة"
       },
       "inboxes": {
-        "label": "Inboxes",
-        "all": "All inboxes",
-        "allHint": "Includes inboxes you connect later.",
-        "selected": "Only selected inboxes",
-        "selectedHint": "Inboxes you connect later are not included.",
-        "placeholder": "Select inboxes",
-        "required": "Select at least one inbox.",
-        "removed": "Removed inbox"
+        "label": "صناديق الوارد",
+        "all": "كل صناديق الوارد",
+        "allHint": "يشمل صناديق الوارد التي تربطها لاحقًا.",
+        "selected": "صناديق الوارد المحددة فقط",
+        "selectedHint": "صناديق الوارد التي تربطها لاحقًا غير مشمولة.",
+        "placeholder": "اختر صناديق الوارد",
+        "required": "اختر صندوق وارد واحدًا على الأقل.",
+        "removed": "صندوق وارد محذوف"
       },
       "summary": {
-        "all": "Sends {events} from all inboxes, including ones you connect later.",
-        "selected": "{count, plural, one {Sends {events} from 1 selected inbox.} other {Sends {events} from # selected inboxes.}}"
+        "all": "يرسل {events} من كل صناديق الوارد، بما فيها التي تربطها لاحقًا.",
+        "selected": "{count, plural, one {يرسل {events} من صندوق وارد واحد محدد.} other {يرسل {events} من # صناديق وارد محددة.}}"
       },
       "receipts": {
         "read": {
-          "some": "Read events are sent only for channels that report reads: {channels}.",
-          "none": "None of these inboxes' channels report reads, so no read events will be sent."
+          "some": "تُرسل أحداث القراءة فقط للقنوات التي تُبلغ عن القراءة: {channels}.",
+          "none": "لا توجد قناة في صناديق الوارد هذه تُبلغ عن القراءة، لذا لن تُرسل أحداث قراءة."
         },
         "failed": {
-          "some": "Failures that a channel reports after sending come from: {channels}. Sends that are refused right away are reported for every inbox.",
-          "none": "Sends that are refused right away are reported. None of these channels report failures later."
+          "some": "الإخفاقات التي تُبلغ عنها القناة بعد الإرسال تأتي من: {channels}. أما عمليات الإرسال المرفوضة فورًا فيُبلَّغ عنها لكل صندوق وارد.",
+          "none": "يُبلَّغ عن عمليات الإرسال المرفوضة فورًا. لا تُبلغ أي من هذه القنوات عن إخفاقات لاحقًا."
         }
       }
     },
     "security": {
-      "title": "Signing secret",
-      "description": "Every delivery is signed with this secret, so your server can check that it really came from us.",
-      "reveal": "Reveal secret",
-      "hide": "Hide secret",
-      "rotate": "Rotate secret",
-      "rotateTitle": "Rotate the signing secret?",
-      "rotateBody": "A new secret is created now. The current secret keeps working for 24 hours, so you have time to update your server. After that, deliveries are signed with the new secret only.",
-      "rotateConfirm": "Rotate secret",
-      "rotated": "New signing secret created. The previous one works for 24 hours.",
-      "rotateFailed": "The signing secret could not be rotated.",
-      "rotateGraceActive": "The previous signing secret is still valid, so it cannot be rotated again yet. You can rotate it again after {date}.",
-      "revealFailed": "The signing secret could not be loaded.",
-      "helpLabel": "About the signing secret",
-      "help": "<h>What is the signing secret for?</h><p>It lets your server confirm that a request really comes from us and was not forged or changed.</p><h>How to verify a request</h><ol><li>Read the headers <code>webhook-id</code>, <code>webhook-timestamp</code> and <code>webhook-signature</code>.</li><li>Compute HMAC-SHA256 of <code>webhook-id.webhook-timestamp.body</code> with this secret (drop <code>whsec_</code>, then base64-decode it), and base64-encode the result.</li><li>The <code>webhook-signature</code> header looks like <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>: <code>v1</code> is the signature version, the part after the comma is the signature. If it equals your result from step 2, the request is genuine; otherwise ignore it. While a secret is being rotated the header holds two signatures separated by a space: one match is enough.</li></ol>",
-      "adminOnly": "Only workspace admins can see or rotate the signing secret."
+      "title": "سر التوقيع",
+      "description": "يُوقَّع كل تسليم بهذا السر، حتى يتمكن خادمك من التحقق من أنه جاء منا فعلًا.",
+      "reveal": "إظهار السر",
+      "hide": "إخفاء السر",
+      "rotate": "تدوير السر",
+      "rotateTitle": "تدوير سر التوقيع؟",
+      "rotateBody": "يتم إنشاء سر جديد الآن. يستمر السر الحالي في العمل لمدة 24 ساعة، لذا لديك وقت لتحديث خادمك. بعد ذلك تُوقَّع عمليات التسليم بالسر الجديد فقط.",
+      "rotateConfirm": "تدوير السر",
+      "rotated": "تم إنشاء سر توقيع جديد. يعمل السر السابق لمدة 24 ساعة.",
+      "rotateFailed": "تعذّر تدوير سر التوقيع.",
+      "rotateGraceActive": "سر التوقيع السابق لا يزال صالحًا، لذا لا يمكن تدويره مرة أخرى بعد. يمكنك تدويره مجددًا بعد {date}.",
+      "revealFailed": "تعذّر تحميل سر التوقيع.",
+      "helpLabel": "حول سر التوقيع",
+      "help": "<h>ما فائدة سر التوقيع؟</h><p>يتيح لخادمك التأكد من أن الطلب جاء منا فعلًا وأنه لم يُزوَّر أو يُعدَّل.</p><h>كيفية التحقق من طلب</h><ol><li>اقرأ الترويسات <code>webhook-id</code> و<code>webhook-timestamp</code> و<code>webhook-signature</code>.</li><li>احسب HMAC-SHA256 للقيمة <code>webhook-id.webhook-timestamp.body</code> باستخدام هذا السر (احذف <code>whsec_</code> ثم فك ترميزه من base64)، ثم رمّز الناتج بصيغة base64.</li><li>تبدو الترويسة <code>webhook-signature</code> هكذا: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> هو إصدار التوقيع، والجزء بعد الفاصلة هو التوقيع. إذا طابق ناتجك من الخطوة 2 فالطلب أصلي، وإلا فتجاهله. أثناء تدوير السر تحتوي الترويسة على توقيعين يفصل بينهما فراغ: يكفي تطابق واحد.</li></ol>",
+      "adminOnly": "يمكن لمشرفي مساحة العمل فقط رؤية سر التوقيع أو تدويره."
     },
     "status": {
-      "disabledTitle": "Deliveries are turned off",
-      "disabledBody": "Your endpoint answered HTTP 410 (Gone), so deliveries were turned off. Events are still recorded. Fix or replace the URL, then resume.",
-      "pausedTitle": "Deliveries are paused",
-      "pausedBody": "Your endpoint kept failing, so deliveries are paused until {time}. Events keep being recorded and are sent once deliveries resume.",
-      "resumed": "Deliveries resumed.",
-      "resumeFailed": "Deliveries could not be resumed."
+      "disabledTitle": "عمليات التسليم متوقفة",
+      "disabledBody": "ردّت نقطة النهاية لديك بـ HTTP 410 (Gone)، لذا أُوقفت عمليات التسليم. لا تزال الأحداث تُسجَّل. أصلح الرابط أو استبدله ثم استأنف.",
+      "pausedTitle": "عمليات التسليم متوقفة مؤقتًا",
+      "pausedBody": "استمرت نقطة النهاية لديك في الفشل، لذا أُوقفت عمليات التسليم مؤقتًا حتى {time}. تستمر الأحداث في التسجيل وتُرسل عند استئناف عمليات التسليم.",
+      "resumed": "تم استئناف عمليات التسليم.",
+      "resumeFailed": "تعذّر استئناف عمليات التسليم."
     },
     "history": {
-      "filterStatus": "Filter by status",
-      "filterEvent": "Filter by event",
-      "allStatuses": "All statuses",
-      "allEvents": "All events",
-      "retention": "Showing the last 3 days.",
-      "empty": "No deliveries yet.",
-      "emptyHint": "Deliveries appear here once a message event matches this webhook.",
-      "error": "Could not load the deliveries.",
-      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
-      "lastError": "Last error",
-      "responseStatus": "Your endpoint answered with HTTP {status}.",
-      "payload": "What was sent",
-      "payloadError": "Could not load what was sent.",
-      "resent": "Delivery queued to send again.",
-      "resendFailed": "The delivery could not be sent again. The webhook may be turned off, or a copy of it is already waiting.",
+      "filterStatus": "تصفية حسب الحالة",
+      "filterEvent": "تصفية حسب الحدث",
+      "allStatuses": "كل الحالات",
+      "allEvents": "كل الأحداث",
+      "retention": "عرض آخر 3 أيام.",
+      "adminOnlyHint": "يمكن لمشرفي مساحة العمل فقط رؤية ما تم إرساله وإعادة إرساله.",
+      "empty": "لا توجد عمليات تسليم بعد.",
+      "emptyHint": "تظهر عمليات التسليم هنا عندما يطابق حدث رسالة هذا الـ webhook.",
+      "error": "تعذّر تحميل عمليات التسليم.",
+      "attempts": "{count, plural, one {# محاولة} other {# محاولات}}",
+      "lastError": "آخر خطأ",
+      "responseStatus": "ردّت نقطة النهاية لديك بـ HTTP {status}.",
+      "payload": "ما تم إرساله",
+      "payloadError": "تعذّر تحميل ما تم إرساله.",
+      "resent": "أُضيف التسليم إلى قائمة الانتظار لإعادة إرساله.",
+      "resendFailed": "تعذّر إعادة إرسال التسليم. قد يكون الـ webhook متوقفًا، أو توجد نسخة منه بالفعل في الانتظار.",
       "status": {
-        "pending": "Waiting",
-        "processing": "Sending",
-        "succeeded": "Delivered",
-        "failed": "Failed",
-        "skipped": "Skipped"
+        "pending": "قيد الانتظار",
+        "processing": "جارٍ الإرسال",
+        "succeeded": "مُسلَّم",
+        "failed": "فشل",
+        "skipped": "تم التخطي"
       },
-      "title": "Delivery history",
-      "description": "What was sent to this webhook in the last 3 days.",
-      "back": "Back to webhook",
+      "title": "سجل عمليات التسليم",
+      "description": "ما تم إرساله إلى هذا الـ webhook خلال آخر 3 أيام.",
+      "back": "العودة إلى الـ webhook",
       "resendErrors": {
-        "webhookDeliveryInProgress": "This delivery is still being sent. Wait for it to finish, then send it again.",
-        "webhookUnavailable": "This webhook is turned off, disabled or was deleted. Turn it on or resume it, then send again.",
-        "webhookDeliveryAlreadyQueued": "A copy of this delivery is already waiting to be sent.",
-        "notFound": "This delivery is no longer available. Deliveries are kept for 3 days."
+        "webhookDeliveryInProgress": "لا يزال هذا التسليم قيد الإرسال. انتظر حتى ينتهي ثم أعد إرساله.",
+        "webhookUnavailable": "هذا الـ webhook متوقف أو معطّل أو محذوف. شغّله أو استأنفه ثم أعد الإرسال.",
+        "webhookDeliveryAlreadyQueued": "توجد بالفعل نسخة من هذا التسليم في انتظار الإرسال.",
+        "notFound": "لم يعد هذا التسليم متاحًا. تُحفظ عمليات التسليم لمدة 3 أيام."
       }
     },
-    "editorDescription": "Choose which events are sent and where. Every delivery is signed."
+    "editorDescription": "اختر الأحداث التي تُرسل وإلى أين. كل عملية تسليم موقّعة."
   },
   "reflinks": {
     "title": "روابط نقاط الدخول",

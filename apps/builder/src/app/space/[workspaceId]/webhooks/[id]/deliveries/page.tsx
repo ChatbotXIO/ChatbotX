@@ -8,6 +8,7 @@ import { findWebhook } from "@/features/webhooks/queries"
 import { WebhookDeliveryHistory } from "@/features/webhooks/webhook-delivery-history"
 import { WebhookPageHeader } from "@/features/webhooks/webhook-page-header"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
+import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 
 export default async function WebhookDeliveriesPage({
@@ -20,7 +21,10 @@ export default async function WebhookDeliveriesPage({
     notFound()
   }
   const { workspaceId, id } = data
-  await requireWorkspacePermission(workspaceId, "webhooks")
+  const { targetWorkspaceMember } = await requireWorkspacePermission(
+    workspaceId,
+    "webhooks",
+  )
   const webhook = await findWebhook({ workspaceId, id })
   if (!webhook) {
     notFound()
@@ -55,7 +59,14 @@ export default async function WebhookDeliveriesPage({
           title={webhook.name}
         />
         <CardContent>
-          <WebhookDeliveryHistory webhookId={id} workspaceId={workspaceId} />
+          <WebhookDeliveryHistory
+            canInspect={hasWorkspacePermission(
+              targetWorkspaceMember.permissions,
+              "superAdmin",
+            )}
+            webhookId={id}
+            workspaceId={workspaceId}
+          />
         </CardContent>
       </Card>
     </div>

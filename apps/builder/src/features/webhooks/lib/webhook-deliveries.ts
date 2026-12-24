@@ -1,4 +1,5 @@
 import { webhookDeliveryService, webhookService } from "@chatbotx.io/business"
+import type { WebhookDeliveryListRow } from "@chatbotx.io/database/repositories"
 import type {
   ListWebhookDeliveriesRequest,
   ListWebhookDeliveriesResponse,
@@ -6,8 +7,6 @@ import type {
   PublicWebhookDeliveryDetail,
   WebhookDeliveryKey,
 } from "../schema/delivery"
-
-type DeliveryRow = Awaited<ReturnType<typeof webhookDeliveryService.get>>
 
 type WebhookScope = { webhookId: string; workspaceId: string }
 
@@ -21,7 +20,7 @@ const toPublicDeliveryId = (key: WebhookDeliveryKey): string =>
 
 /** Safe projection: drops the claim token and lease the worker keeps on the row. */
 const toPublicDelivery = (
-  row: Omit<DeliveryRow, "payload">,
+  row: WebhookDeliveryListRow,
 ): PublicWebhookDelivery => ({
   id: toPublicDeliveryId(row),
   event: row.eventType,

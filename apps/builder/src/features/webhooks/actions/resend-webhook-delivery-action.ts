@@ -4,6 +4,7 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { webhookErrors } from "@chatbotx.io/business/webhook/error-table"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { getTranslations } from "next-intl/server"
+import { assertSuperAdminPermission } from "@/lib/auth/assert-workspace-super-admin"
 import { webhooksActionClient } from "@/lib/safe-action"
 import { resendWebhookDelivery } from "../lib/webhook-deliveries"
 import { webhookDeliveryPath } from "../schema/delivery"
@@ -23,11 +24,18 @@ const isResendRefusal = (
   code: string,
 ): code is keyof typeof resendErrorMessageKeys => code in resendErrorMessageKeys
 
+// Workspace-admin only: a resend sends the stored message content to the webhook's
+// current URL, which a member holding only `webhooks` could have just changed.
 export const resendWebhookDeliveryAction = webhooksActionClient
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
   .inputSchema(webhookDeliveryPath.pick({ deliveryId: true }))
   .action(
-    async ({ bindArgsParsedInputs: [workspaceId, webhookId], parsedInput }) => {
+    async ({
+      bindArgsParsedInputs: [workspaceId, webhookId],
+      ctx: { workspaceMemberPermissions },
+      parsedInput,
+    }) => {
+      await assertSuperAdminPermission(workspaceMemberPermissions)
       try {
         return await resendWebhookDelivery({
           workspaceId,

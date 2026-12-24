@@ -342,14 +342,6 @@ describe.skipIf(!databaseUrl)("webhook delivery repositories", () => {
       const again = mine(
         (await listDueWebhookDeliveries({ limit: 1000 }, tx)).rows,
       )
-      const before = mine(
-        (
-          await listDueWebhookDeliveries(
-            { limit: 1000, createdBefore: ago(HOUR_MS) },
-            tx,
-          )
-        ).rows,
-      )
       const stored = await getWebhookDelivery(
         scopeOf(due, workspaceId, webhookId),
         tx,
@@ -359,7 +351,6 @@ describe.skipIf(!databaseUrl)("webhook delivery repositories", () => {
       expect(all).toHaveLength(2)
       expect(all.map(({ id }) => id)).toContain(due.id)
       expect(again).toEqual(all)
-      expect(before).toEqual([])
       // Listing changes nothing: no claim, no spent attempt.
       expect(stored).toMatchObject({
         status: "pending",

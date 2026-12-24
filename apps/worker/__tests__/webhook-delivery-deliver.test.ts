@@ -16,8 +16,7 @@ const mocks = vi.hoisted(() => ({
   recordDeliveryFailure: vi.fn(),
   recordDeliverySuccess: vi.fn(),
   enqueue: vi.fn(),
-  enqueueBusyDrain: vi.fn(),
-  markBusy: vi.fn(),
+  armBusyDrain: vi.fn(),
   wakeNext: vi.fn(),
   enqueueResume: vi.fn(),
   enqueueDrain: vi.fn(),
@@ -51,12 +50,11 @@ vi.mock("@chatbotx.io/business/webhook/signing-secret", async (original) => ({
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueWebhookDeliveries: mocks.enqueue,
-  enqueueWebhookBusyDrain: mocks.enqueueBusyDrain,
   enqueueWebhookResume: mocks.enqueueResume,
   enqueueWebhookDrain: mocks.enqueueDrain,
 }))
 vi.mock("../src/webhook-delivery/busy", () => ({
-  markWebhookBusy: mocks.markBusy,
+  armBusyDrain: mocks.armBusyDrain,
   wakeNextWhenBusy: mocks.wakeNext,
 }))
 vi.mock("../src/webhook-delivery/permits", () => ({
@@ -155,8 +153,7 @@ beforeEach(async () => {
   })
   mocks.recordDeliveryFailure.mockResolvedValue(false)
   mocks.enqueue.mockResolvedValue(undefined)
-  mocks.enqueueBusyDrain.mockResolvedValue(undefined)
-  mocks.markBusy.mockResolvedValue(undefined)
+  mocks.armBusyDrain.mockResolvedValue(undefined)
   mocks.wakeNext.mockResolvedValue(undefined)
   mocks.enqueueResume.mockResolvedValue(undefined)
   mocks.enqueueDrain.mockResolvedValue(undefined)
@@ -209,21 +206,6 @@ describe("deliverWebhook outcomes", () => {
     const { nextAttemptAt } = settlementOf()
     expect(nextAttemptAt.getTime() - before).toBeGreaterThanOrEqual(299_000)
     expect(nextAttemptAt.getTime() - before).toBeLessThan(305_000)
-  })
-
-  test("the third attempt that fails is final", async () => {
-    mocks.claim.mockResolvedValue(deliveryRow(3))
-    respond = (response) => {
-      response.statusCode = 500
-      response.end()
-    }
-
-    await deliverWebhook(ref)
-
-    expect(settlementOf()).toMatchObject({
-      outcome: "failed",
-      lastResponseStatus: 500,
-    })
   })
 
   test("an endpoint that does not answer in time is retried", async () => {
@@ -411,15 +393,22 @@ describe("deliverWebhook address safety", () => {
     expect(seen).toHaveLength(0)
   })
 
-  test("a DNS lookup that failed is retried, not failed", async () => {
+  test("a failed address lookup is our resolver's problem: deferred a minute, no attempt spent, breaker untouched", async () => {
     mocks.checkSsrfSafety.mockResolvedValue({
       unsafe: true,
       reason: "lookupFailed",
     })
+    const before = Date.now()
 
     await deliverWebhook(ref)
 
-    expect(settlementOf()).toMatchObject({ outcome: "retry" })
+    const settlement = settlementOf()
+    expect(settlement).toMatchObject({ outcome: "deferred" })
+    const deferredBy =
+      (settlement as { nextAttemptAt: Date }).nextAttemptAt.getTime() - before
+    expect(deferredBy).toBeGreaterThanOrEqual(60_000)
+    expect(deferredBy).toBeLessThan(65_000)
+    expect(mocks.recordDeliveryFailure).not.toHaveBeenCalled()
     expect(seen).toHaveLength(0)
   })
 
@@ -803,32 +792,8 @@ describe("deliverWebhook in-flight cap", () => {
     expect(mocks.claim).not.toHaveBeenCalled()
     expect(mocks.settle).not.toHaveBeenCalled()
     expect(mocks.enqueue).not.toHaveBeenCalled()
-    expect(mocks.markBusy).toHaveBeenCalledWith("w1")
+    expect(mocks.armBusyDrain).toHaveBeenCalledWith(ref)
     expect(mocks.wakeNext).not.toHaveBeenCalled()
-    expect(mocks.enqueueBusyDrain).toHaveBeenCalledTimes(1)
-    expect(mocks.enqueueBusyDrain).toHaveBeenCalledWith({
-      webhookId: "w1",
-      workspaceId: "ws1",
-    })
-  })
-
-  test("a backlog turned away arms the same drain every time, never a job per row", async () => {
-    mocks.acquirePermit.mockResolvedValue(undefined)
-
-    await deliverWebhook(ref)
-    await deliverWebhook({ ...ref, id: "8" })
-    await deliverWebhook({ ...ref, id: "9" })
-
-    const armed = mocks.enqueueBusyDrain.mock.calls.map(([input]) => input)
-    expect(new Set(armed.map((input) => JSON.stringify(input))).size).toBe(1)
-  })
-
-  test("a drain that cannot be armed is logged and the row is left to the sweeper", async () => {
-    mocks.acquirePermit.mockResolvedValue(undefined)
-    mocks.enqueueBusyDrain.mockRejectedValue(new Error("redis down"))
-
-    await expect(deliverWebhook(ref)).resolves.toBeUndefined()
-    expect(mocks.warn).toHaveBeenCalled()
   })
 
   test("the permit lasts at least the whole lease and is returned after a delivery", async () => {

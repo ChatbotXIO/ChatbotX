@@ -6,11 +6,8 @@ const mocks = vi.hoisted(() => ({
   beginProbe: vi.fn(),
   enqueue: vi.fn(),
   enqueueDrain: vi.fn(),
-  enqueueBusyDrain: vi.fn(),
   enqueueResume: vi.fn(),
   warn: vi.fn(),
-  markBusy: vi.fn(),
-  clearBusy: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -20,7 +17,6 @@ vi.mock("@chatbotx.io/business", () => ({
   },
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
-  enqueueWebhookBusyDrain: mocks.enqueueBusyDrain,
   enqueueWebhookDeliveries: mocks.enqueue,
   enqueueWebhookDrain: mocks.enqueueDrain,
   enqueueWebhookResume: mocks.enqueueResume,
@@ -31,10 +27,6 @@ vi.mock("../src/env", () => ({
 vi.mock("../src/lib/logger", () => ({
   logger: { info: vi.fn(), warn: mocks.warn },
 }))
-vi.mock("../src/webhook-delivery/busy", () => ({
-  markWebhookBusy: mocks.markBusy,
-  clearWebhookBusy: mocks.clearBusy,
-}))
 vi.mock("../src/webhook-delivery/breaker", () => ({
   beginProbe: mocks.beginProbe,
 }))
@@ -43,7 +35,6 @@ const {
   DRAIN_BATCH_SIZE,
   DRAIN_INTERVAL_MS,
   PROBE_BATCH_SIZE,
-  drainBusyWebhook,
   drainWebhookDeliveries,
   resumeWebhookDeliveries,
 } = await import("../src/webhook-delivery/resume")
@@ -88,7 +79,6 @@ beforeEach(() => {
   mocks.enqueue.mockResolvedValue(undefined)
   mocks.enqueueDrain.mockResolvedValue(undefined)
   mocks.beginProbe.mockResolvedValue(undefined)
-  mocks.enqueueBusyDrain.mockResolvedValue(undefined)
   mocks.enqueueResume.mockResolvedValue(undefined)
 })
 
@@ -198,68 +188,6 @@ describe("resumeWebhookDeliveries running early (clock skew)", () => {
     await resumeWebhookDeliveries(job)
 
     expect(mocks.enqueueResume).not.toHaveBeenCalled()
-  })
-})
-
-describe("drainBusyWebhook (a webhook that went over its in-flight cap)", () => {
-  const busyJob = { webhookId: "w1", workspaceId: "ws1", bucket: 7 }
-
-  beforeEach(() => {
-    mocks.getWebhookState.mockResolvedValue(state({ pausedUntil: null }))
-  })
-
-  test("wakes a cap's worth of due rows, oldest first, and re-arms itself", async () => {
-    const batch = rows(4)
-    mocks.listWaiting.mockResolvedValue(page(batch))
-
-    await drainBusyWebhook(busyJob)
-
-    expect(mocks.listWaiting).toHaveBeenCalledWith({
-      limit: 4,
-      webhookId: "w1",
-      workspaceId: "ws1",
-    })
-    expect(mocks.enqueue).toHaveBeenCalledWith(batch)
-    expect(mocks.enqueueBusyDrain).toHaveBeenCalledWith(
-      { webhookId: "w1", workspaceId: "ws1" },
-      expect.any(Number),
-      7,
-    )
-    expect(mocks.markBusy).toHaveBeenCalledWith("w1")
-  })
-
-  test("stops re-arming when nothing is due any more", async () => {
-    mocks.listWaiting.mockResolvedValue(page([]))
-
-    await drainBusyWebhook(busyJob)
-
-    expect(mocks.enqueue).not.toHaveBeenCalled()
-    expect(mocks.enqueueBusyDrain).not.toHaveBeenCalled()
-    expect(mocks.clearBusy).toHaveBeenCalledWith("w1")
-  })
-
-  test("a stalled chain resumes: the heartbeat wakes the due rows although no delivery finished", async () => {
-    mocks.listWaiting.mockResolvedValue(page(rows(2)))
-
-    await drainBusyWebhook(busyJob)
-
-    expect(mocks.enqueue).toHaveBeenCalledWith(rows(2))
-    expect(mocks.enqueueBusyDrain).toHaveBeenCalledTimes(1)
-  })
-
-  test.each([
-    ["paused", state({ pausedUntil: new Date(Date.now() + 600_000) })],
-    ["turned off", state({ active: false, pausedUntil: null })],
-    ["disabled", state({ disabledAt: new Date(), pausedUntil: null })],
-    ["deleted", null],
-  ])("stops, reading nothing, when the webhook is %s", async (_name, current) => {
-    mocks.getWebhookState.mockResolvedValue(current)
-
-    await drainBusyWebhook(busyJob)
-
-    expect(mocks.clearBusy).toHaveBeenCalledWith("w1")
-    expect(mocks.listWaiting).not.toHaveBeenCalled()
-    expect(mocks.enqueueBusyDrain).not.toHaveBeenCalled()
   })
 })
 

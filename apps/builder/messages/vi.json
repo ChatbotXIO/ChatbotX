@@ -7161,6 +7161,7 @@
       "allStatuses": "Mọi trạng thái",
       "allEvents": "Mọi sự kiện",
       "retention": "Hiển thị 3 ngày gần nhất.",
+      "adminOnlyHint": "Chỉ quản trị viên không gian làm việc mới xem được nội dung gửi đi và gửi lại.",
       "empty": "Chưa có lần gửi nào.",
       "emptyHint": "Các lần gửi sẽ hiện ở đây khi có sự kiện tin nhắn khớp với webhook này.",
       "error": "Không thể tải các lần gửi.",

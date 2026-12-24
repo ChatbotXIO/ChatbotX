@@ -1,7 +1,7 @@
 /**
  * The Redis keys of outbound webhook delivery state, in one place: the worker
- * writes them (breaker, busy marker) and the business layer clears them when a
- * user resumes a webhook by hand.
+ * writes them (breaker, busy marker, in-flight permits, sweep cursor) and the
+ * business layer clears the breaker's when a user resumes a webhook by hand.
  */
 export const webhookBreakerKeys = (webhookId: string) => ({
   /** Failures counted towards the pause threshold. */
@@ -19,3 +19,10 @@ export const webhookBusyKey = (webhookId: string) =>
 /** Short lock on a row already woken for a busy webhook. */
 export const webhookWokenKey = (rowId: string) =>
   `webhook-delivery:busy-woken:${rowId}`
+
+/** A webhook's in-flight permits (a sorted set of holders scored by expiry). */
+export const webhookInFlightKey = (webhookId: string) =>
+  `webhook-delivery:in-flight:${webhookId}`
+
+/** Where the sweeper's last scan of due rows stopped. */
+export const WEBHOOK_SWEEP_CURSOR_KEY = "webhook-delivery:sweep-cursor"

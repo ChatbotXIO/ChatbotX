@@ -6724,106 +6724,107 @@
   "webhooks": {
     "title": "Webhooks",
     "list": {
-      "inboxes": "Inboxes",
-      "allInboxes": "All inboxes (auto)",
-      "inboxCount": "{count, plural, one {# inbox} other {# inboxes}}"
+      "inboxes": "Bandejas de entrada",
+      "allInboxes": "Todas las bandejas de entrada (auto)",
+      "inboxCount": "{count, plural, one {# bandeja de entrada} other {# bandejas de entrada}}"
     },
     "messages": {
-      "title": "Messages",
-      "group": "Conversations",
+      "title": "Mensajes",
+      "group": "Conversaciones",
       "events": {
-        "label": "Events",
-        "placeholder": "Select events",
-        "required": "Select at least one event.",
-        "received": "Message received",
-        "sent": "Message sent",
-        "read": "Message read",
-        "failed": "Message failed"
+        "label": "Eventos",
+        "placeholder": "Selecciona eventos",
+        "required": "Selecciona al menos un evento.",
+        "received": "Mensaje recibido",
+        "sent": "Mensaje enviado",
+        "read": "Mensaje leído",
+        "failed": "Mensaje fallido"
       },
       "inboxes": {
-        "label": "Inboxes",
-        "all": "All inboxes",
-        "allHint": "Includes inboxes you connect later.",
-        "selected": "Only selected inboxes",
-        "selectedHint": "Inboxes you connect later are not included.",
-        "placeholder": "Select inboxes",
-        "required": "Select at least one inbox.",
-        "removed": "Removed inbox"
+        "label": "Bandejas de entrada",
+        "all": "Todas las bandejas de entrada",
+        "allHint": "Incluye las bandejas de entrada que conectes más adelante.",
+        "selected": "Solo las bandejas de entrada seleccionadas",
+        "selectedHint": "Las bandejas de entrada que conectes más adelante no se incluyen.",
+        "placeholder": "Selecciona bandejas de entrada",
+        "required": "Selecciona al menos una bandeja de entrada.",
+        "removed": "Bandeja de entrada eliminada"
       },
       "summary": {
-        "all": "Sends {events} from all inboxes, including ones you connect later.",
-        "selected": "{count, plural, one {Sends {events} from 1 selected inbox.} other {Sends {events} from # selected inboxes.}}"
+        "all": "Envía {events} desde todas las bandejas de entrada, incluidas las que conectes más adelante.",
+        "selected": "{count, plural, one {Envía {events} desde 1 bandeja de entrada seleccionada.} other {Envía {events} desde # bandejas de entrada seleccionadas.}}"
       },
       "receipts": {
         "read": {
-          "some": "Read events are sent only for channels that report reads: {channels}.",
-          "none": "None of these inboxes' channels report reads, so no read events will be sent."
+          "some": "Los eventos de lectura solo se envían para los canales que informan de las lecturas: {channels}.",
+          "none": "Ninguno de los canales de estas bandejas de entrada informa de las lecturas, por lo que no se enviará ningún evento de lectura."
         },
         "failed": {
-          "some": "Failures that a channel reports after sending come from: {channels}. Sends that are refused right away are reported for every inbox.",
-          "none": "Sends that are refused right away are reported. None of these channels report failures later."
+          "some": "Los fallos que un canal notifica después del envío provienen de: {channels}. Los envíos rechazados de inmediato se notifican para cada bandeja de entrada.",
+          "none": "Los envíos rechazados de inmediato se notifican. Ninguno de estos canales notifica fallos posteriores."
         }
       }
     },
     "security": {
-      "title": "Signing secret",
-      "description": "Every delivery is signed with this secret, so your server can check that it really came from us.",
-      "reveal": "Reveal secret",
-      "hide": "Hide secret",
-      "rotate": "Rotate secret",
-      "rotateTitle": "Rotate the signing secret?",
-      "rotateBody": "A new secret is created now. The current secret keeps working for 24 hours, so you have time to update your server. After that, deliveries are signed with the new secret only.",
-      "rotateConfirm": "Rotate secret",
-      "rotated": "New signing secret created. The previous one works for 24 hours.",
-      "rotateFailed": "The signing secret could not be rotated.",
-      "rotateGraceActive": "The previous signing secret is still valid, so it cannot be rotated again yet. You can rotate it again after {date}.",
-      "revealFailed": "The signing secret could not be loaded.",
-      "helpLabel": "About the signing secret",
-      "help": "<h>What is the signing secret for?</h><p>It lets your server confirm that a request really comes from us and was not forged or changed.</p><h>How to verify a request</h><ol><li>Read the headers <code>webhook-id</code>, <code>webhook-timestamp</code> and <code>webhook-signature</code>.</li><li>Compute HMAC-SHA256 of <code>webhook-id.webhook-timestamp.body</code> with this secret (drop <code>whsec_</code>, then base64-decode it), and base64-encode the result.</li><li>The <code>webhook-signature</code> header looks like <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>: <code>v1</code> is the signature version, the part after the comma is the signature. If it equals your result from step 2, the request is genuine; otherwise ignore it. While a secret is being rotated the header holds two signatures separated by a space: one match is enough.</li></ol>",
-      "adminOnly": "Only workspace admins can see or rotate the signing secret."
+      "title": "Secreto de firma",
+      "description": "Cada entrega se firma con este secreto, para que tu servidor pueda comprobar que realmente proviene de nosotros.",
+      "reveal": "Mostrar secreto",
+      "hide": "Ocultar secreto",
+      "rotate": "Rotar secreto",
+      "rotateTitle": "¿Rotar el secreto de firma?",
+      "rotateBody": "Se crea un secreto nuevo ahora. El secreto actual sigue funcionando durante 24 horas, así que tienes tiempo para actualizar tu servidor. Después, las entregas se firman solo con el secreto nuevo.",
+      "rotateConfirm": "Rotar secreto",
+      "rotated": "Nuevo secreto de firma creado. El anterior funciona durante 24 horas.",
+      "rotateFailed": "No se pudo rotar el secreto de firma.",
+      "rotateGraceActive": "El secreto de firma anterior sigue siendo válido, por lo que aún no se puede rotar de nuevo. Podrás rotarlo otra vez después del {date}.",
+      "revealFailed": "No se pudo cargar el secreto de firma.",
+      "helpLabel": "Acerca del secreto de firma",
+      "help": "<h>¿Para qué sirve el secreto de firma?</h><p>Permite a tu servidor confirmar que una solicitud realmente proviene de nosotros y que no ha sido falsificada ni modificada.</p><h>Cómo verificar una solicitud</h><ol><li>Lee los encabezados <code>webhook-id</code>, <code>webhook-timestamp</code> y <code>webhook-signature</code>.</li><li>Calcula el HMAC-SHA256 de <code>webhook-id.webhook-timestamp.body</code> con este secreto (quita <code>whsec_</code> y decodifícalo en base64) y codifica el resultado en base64.</li><li>El encabezado <code>webhook-signature</code> tiene este aspecto: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> es la versión de la firma y la parte posterior a la coma es la firma. Si coincide con tu resultado del paso 2, la solicitud es auténtica; si no, ignórala. Mientras se rota un secreto, el encabezado contiene dos firmas separadas por un espacio: basta con que coincida una.</li></ol>",
+      "adminOnly": "Solo los administradores del espacio de trabajo pueden ver o rotar el secreto de firma."
     },
     "status": {
-      "disabledTitle": "Deliveries are turned off",
-      "disabledBody": "Your endpoint answered HTTP 410 (Gone), so deliveries were turned off. Events are still recorded. Fix or replace the URL, then resume.",
-      "pausedTitle": "Deliveries are paused",
-      "pausedBody": "Your endpoint kept failing, so deliveries are paused until {time}. Events keep being recorded and are sent once deliveries resume.",
-      "resumed": "Deliveries resumed.",
-      "resumeFailed": "Deliveries could not be resumed."
+      "disabledTitle": "Las entregas están desactivadas",
+      "disabledBody": "Tu endpoint respondió HTTP 410 (Gone), por lo que las entregas se desactivaron. Los eventos se siguen registrando. Corrige o sustituye la URL y luego reanuda.",
+      "pausedTitle": "Las entregas están en pausa",
+      "pausedBody": "Tu endpoint falló repetidamente, por lo que las entregas están en pausa hasta {time}. Los eventos se siguen registrando y se enviarán cuando se reanuden las entregas.",
+      "resumed": "Entregas reanudadas.",
+      "resumeFailed": "No se pudieron reanudar las entregas."
     },
     "history": {
-      "filterStatus": "Filter by status",
-      "filterEvent": "Filter by event",
-      "allStatuses": "All statuses",
-      "allEvents": "All events",
-      "retention": "Showing the last 3 days.",
-      "empty": "No deliveries yet.",
-      "emptyHint": "Deliveries appear here once a message event matches this webhook.",
-      "error": "Could not load the deliveries.",
-      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
-      "lastError": "Last error",
-      "responseStatus": "Your endpoint answered with HTTP {status}.",
-      "payload": "What was sent",
-      "payloadError": "Could not load what was sent.",
-      "resent": "Delivery queued to send again.",
-      "resendFailed": "The delivery could not be sent again. The webhook may be turned off, or a copy of it is already waiting.",
+      "filterStatus": "Filtrar por estado",
+      "filterEvent": "Filtrar por evento",
+      "allStatuses": "Todos los estados",
+      "allEvents": "Todos los eventos",
+      "retention": "Se muestran los últimos 3 días.",
+      "adminOnlyHint": "Solo los administradores del espacio de trabajo pueden ver lo que se envió y reenviarlo.",
+      "empty": "Aún no hay entregas.",
+      "emptyHint": "Las entregas aparecerán aquí cuando un evento de mensaje coincida con este webhook.",
+      "error": "No se pudieron cargar las entregas.",
+      "attempts": "{count, plural, one {# intento} other {# intentos}}",
+      "lastError": "Último error",
+      "responseStatus": "Tu endpoint respondió con HTTP {status}.",
+      "payload": "Lo que se envió",
+      "payloadError": "No se pudo cargar lo que se envió.",
+      "resent": "Entrega en cola para reenviarse.",
+      "resendFailed": "No se pudo reenviar la entrega. Puede que el webhook esté desactivado o que ya haya una copia en espera.",
       "status": {
-        "pending": "Waiting",
-        "processing": "Sending",
-        "succeeded": "Delivered",
-        "failed": "Failed",
-        "skipped": "Skipped"
+        "pending": "En espera",
+        "processing": "Enviando",
+        "succeeded": "Entregado",
+        "failed": "Falló",
+        "skipped": "Omitido"
       },
-      "title": "Delivery history",
-      "description": "What was sent to this webhook in the last 3 days.",
-      "back": "Back to webhook",
+      "title": "Historial de entregas",
+      "description": "Lo que se envió a este webhook en los últimos 3 días.",
+      "back": "Volver al webhook",
       "resendErrors": {
-        "webhookDeliveryInProgress": "This delivery is still being sent. Wait for it to finish, then send it again.",
-        "webhookUnavailable": "This webhook is turned off, disabled or was deleted. Turn it on or resume it, then send again.",
-        "webhookDeliveryAlreadyQueued": "A copy of this delivery is already waiting to be sent.",
-        "notFound": "This delivery is no longer available. Deliveries are kept for 3 days."
+        "webhookDeliveryInProgress": "Esta entrega aún se está enviando. Espera a que termine y luego reenvíala.",
+        "webhookUnavailable": "Este webhook está desactivado o se eliminó. Actívalo o reanúdalo y luego vuelve a enviar.",
+        "webhookDeliveryAlreadyQueued": "Ya hay una copia de esta entrega esperando para enviarse.",
+        "notFound": "Esta entrega ya no está disponible. Las entregas se conservan durante 3 días."
       }
     },
-    "editorDescription": "Choose which events are sent and where. Every delivery is signed."
+    "editorDescription": "Elige qué eventos se envían y adónde. Cada entrega está firmada."
   },
   "reflinks": {
     "title": "Entry Point Enlaces",

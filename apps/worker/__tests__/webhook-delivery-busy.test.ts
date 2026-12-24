@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { webhookBusyKey } from "../../../packages/worker-config/src/queues/webhook-delivery/redis-keys"
 
 const mocks = vi.hoisted(() => {
   const store = new Map<string, string>()
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => {
     listWaiting: vi.fn(),
     getWebhookState: vi.fn(),
     enqueue: vi.fn(),
+    enqueueBusyDrain: vi.fn(),
     warn: vi.fn(),
   }
 })
@@ -38,15 +40,21 @@ vi.mock("@chatbotx.io/worker-config", async () => ({
     "../../../packages/worker-config/src/queues/webhook-delivery/redis-keys"
   )),
   enqueueWebhookDeliveries: mocks.enqueue,
+  enqueueWebhookBusyDrain: mocks.enqueueBusyDrain,
 }))
 vi.mock("../src/env", () => ({
   env: { WEBHOOK_DELIVERY_MAX_IN_FLIGHT_PER_WEBHOOK: 4 },
 }))
 vi.mock("../src/lib/logger", () => ({ logger: { warn: mocks.warn } }))
 
-const { clearWebhookBusy, markWebhookBusy, wakeNextWhenBusy } = await import(
+const { armBusyDrain, drainBusyWebhook, wakeNextWhenBusy } = await import(
   "../src/webhook-delivery/busy"
 )
+
+/** The marker a turned-away wake-up leaves (`armBusyDrain`). */
+const makeBusy = () => {
+  mocks.store.set(webhookBusyKey("w1"), "1")
+}
 
 const ref = { webhookId: "w1", workspaceId: "ws1" }
 const row = (n: number) => ({
@@ -70,6 +78,7 @@ beforeEach(() => {
     pausedUntil: null,
   })
   mocks.enqueue.mockResolvedValue(undefined)
+  mocks.enqueueBusyDrain.mockResolvedValue(undefined)
 })
 
 describe("wakeNextWhenBusy (throughput follows completions)", () => {
@@ -77,11 +86,12 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
     await wakeNextWhenBusy(ref)
 
     expect(mocks.listWaiting).not.toHaveBeenCalled()
+    expect(mocks.getWebhookState).not.toHaveBeenCalled()
     expect(mocks.enqueue).not.toHaveBeenCalled()
   })
 
   test("a busy webhook wakes the oldest due row per finished delivery", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
 
     await wakeNextWhenBusy(ref)
 
@@ -90,7 +100,7 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
   })
 
   test("N completions wake N different rows, in order", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
 
     for (let i = 0; i < 5; i++) {
       await wakeNextWhenBusy(ref)
@@ -101,7 +111,7 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
   })
 
   test("concurrent finishers never wake the same row", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
 
     await Promise.all(Array.from({ length: 4 }, () => wakeNextWhenBusy(ref)))
 
@@ -110,12 +120,6 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
     )
     expect(new Set(woken).size).toBe(woken.length)
     expect(woken).toHaveLength(4)
-  })
-
-  test("a webhook that is not busy costs no state read either", async () => {
-    await wakeNextWhenBusy(ref)
-
-    expect(mocks.getWebhookState).not.toHaveBeenCalled()
   })
 
   test.each([
@@ -131,7 +135,7 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
     ["disabled", { active: true, disabledAt: new Date(), pausedUntil: null }],
     ["deleted", null],
   ])("a busy webhook that is %s wakes nothing and stops being busy", async (_name, state) => {
-    await markWebhookBusy("w1")
+    makeBusy()
     mocks.getWebhookState.mockResolvedValue(state)
 
     await wakeNextWhenBusy(ref)
@@ -144,7 +148,7 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
   })
 
   test("completions stop waking rows the moment the breaker pauses the webhook", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
 
     await wakeNextWhenBusy(ref)
     mocks.getWebhookState.mockResolvedValue({
@@ -159,7 +163,7 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
   })
 
   test("the marker is cleared when no due row remains", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
     mocks.listWaiting.mockResolvedValue({ rows: [], last: null })
 
     await wakeNextWhenBusy(ref)
@@ -167,15 +171,6 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
     await wakeNextWhenBusy(ref)
 
     expect(mocks.enqueue).not.toHaveBeenCalled()
-    expect(mocks.listWaiting).not.toHaveBeenCalled()
-  })
-
-  test("clearWebhookBusy stops the wake-ups", async () => {
-    await markWebhookBusy("w1")
-    await clearWebhookBusy("w1")
-
-    await wakeNextWhenBusy(ref)
-
     expect(mocks.listWaiting).not.toHaveBeenCalled()
   })
 
@@ -188,10 +183,83 @@ describe("wakeNextWhenBusy (throughput follows completions)", () => {
   })
 
   test("a database failure is logged, not thrown into the delivery", async () => {
-    await markWebhookBusy("w1")
+    makeBusy()
     mocks.listWaiting.mockRejectedValue(new Error("db down"))
 
     await expect(wakeNextWhenBusy(ref)).resolves.toBeUndefined()
+    expect(mocks.warn).toHaveBeenCalled()
+  })
+})
+
+describe("drainBusyWebhook (the heartbeat of a busy webhook)", () => {
+  const busyJob = { ...ref, bucket: 7 }
+
+  test("wakes a cap's worth of due rows, oldest first, and re-arms itself (a stalled chain resumes)", async () => {
+    const batch = rows(4)
+    mocks.listWaiting.mockResolvedValue({ rows: batch, last: null })
+
+    await drainBusyWebhook(busyJob)
+
+    expect(mocks.listWaiting).toHaveBeenCalledWith({ limit: 4, ...ref })
+    expect(mocks.enqueue).toHaveBeenCalledWith(batch)
+    expect(mocks.enqueueBusyDrain).toHaveBeenCalledWith(
+      ref,
+      expect.any(Number),
+      7,
+    )
+    expect(mocks.store.has(webhookBusyKey("w1"))).toBe(true)
+  })
+
+  test("stops re-arming, and clears the marker, when nothing is due any more", async () => {
+    makeBusy()
+    mocks.listWaiting.mockResolvedValue({ rows: [], last: null })
+
+    await drainBusyWebhook(busyJob)
+
+    expect(mocks.enqueue).not.toHaveBeenCalled()
+    expect(mocks.enqueueBusyDrain).not.toHaveBeenCalled()
+    expect(mocks.store.has(webhookBusyKey("w1"))).toBe(false)
+  })
+
+  test.each([
+    [
+      "paused",
+      {
+        active: true,
+        disabledAt: null,
+        pausedUntil: new Date(Date.now() + 600_000),
+      },
+    ],
+    ["turned off", { active: false, disabledAt: null, pausedUntil: null }],
+    ["disabled", { active: true, disabledAt: new Date(), pausedUntil: null }],
+    ["deleted", null],
+  ])("stops, reading nothing, when the webhook is %s", async (_name, state) => {
+    makeBusy()
+    mocks.getWebhookState.mockResolvedValue(state)
+
+    await drainBusyWebhook(busyJob)
+
+    expect(mocks.store.has(webhookBusyKey("w1"))).toBe(false)
+    expect(mocks.listWaiting).not.toHaveBeenCalled()
+    expect(mocks.enqueueBusyDrain).not.toHaveBeenCalled()
+  })
+})
+
+describe("armBusyDrain (a wake-up turned away at the cap)", () => {
+  const turnedAway = { ...row(1), createdAt: "2026-01-01T00:00:01.000Z" }
+
+  test("marks the webhook busy and arms its one busy drain", async () => {
+    await armBusyDrain(turnedAway)
+
+    expect(mocks.store.has(webhookBusyKey("w1"))).toBe(true)
+    expect(mocks.enqueueBusyDrain).toHaveBeenCalledTimes(1)
+    expect(mocks.enqueueBusyDrain).toHaveBeenCalledWith(ref)
+  })
+
+  test("a drain that cannot be armed is logged and the row is left to the sweeper", async () => {
+    mocks.enqueueBusyDrain.mockRejectedValue(new Error("redis down"))
+
+    await expect(armBusyDrain(turnedAway)).resolves.toBeUndefined()
     expect(mocks.warn).toHaveBeenCalled()
   })
 })

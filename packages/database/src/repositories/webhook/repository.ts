@@ -192,17 +192,12 @@ export async function resumeWebhook(
   return rows.length > 0
 }
 
-type WebhookMessageSubscriptionRow = {
-  /** The raw `messages` condition value; validate with `messagesConditionValueSchema`. */
-  value: unknown
-  webhookId: string
-}
-
 /** The `messages` conditions of the workspace's active, not disabled webhooks: the source of the subscription cache. */
 export async function listWebhookMessageSubscriptions(
   workspaceId: string,
   tx: DatabaseClient = db,
-): Promise<WebhookMessageSubscriptionRow[]> {
+) {
+  // `value` is the raw `messages` condition value; validate it with `messagesConditionValueSchema`.
   return await tx
     .select({ webhookId: webhookModel.id, value: conditionModel.value })
     .from(conditionModel)
@@ -215,4 +210,27 @@ export async function listWebhookMessageSubscriptions(
         eq(conditionModel.type, WEBHOOK_MESSAGES_CONDITION_TYPE),
       ),
     )
+}
+
+/** What decides whether a webhook's deliveries may be sent now. */
+export type WebhookDeliveryState = Pick<
+  WebhookModel,
+  "active" | "disabledAt" | "pausedUntil"
+>
+
+/** The delivery-relevant state of one webhook, `null` when it does not exist. */
+export async function getWebhookDeliveryState(
+  input: WebhookScope,
+  tx: DatabaseClient = db,
+): Promise<WebhookDeliveryState | null> {
+  const [row] = await tx
+    .select({
+      active: webhookModel.active,
+      disabledAt: webhookModel.disabledAt,
+      pausedUntil: webhookModel.pausedUntil,
+    })
+    .from(webhookModel)
+    .where(webhookScopeWhere(input))
+    .limit(1)
+  return row ?? null
 }

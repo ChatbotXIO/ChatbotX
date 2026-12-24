@@ -4,7 +4,10 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { webhookErrors } from "@chatbotx.io/business/webhook/error-table"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const resend = vi.hoisted(() => vi.fn())
+const { assertSuperAdmin, resend } = vi.hoisted(() => ({
+  assertSuperAdmin: vi.fn(),
+  resend: vi.fn(),
+}))
 
 vi.mock("@/lib/safe-action", () => {
   const chain: Record<string, unknown> = {}
@@ -13,6 +16,9 @@ vi.mock("@/lib/safe-action", () => {
   chain.action = (fn: unknown) => fn
   return { webhooksActionClient: chain }
 })
+vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
+  assertSuperAdminPermission: assertSuperAdmin,
+}))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }))
@@ -26,18 +32,31 @@ const { resendWebhookDeliveryAction } = await import(
 
 type Handler = (args: {
   bindArgsParsedInputs: [string, string]
+  ctx: { workspaceMemberPermissions: Record<string, boolean> }
   parsedInput: { deliveryId: { id: string; createdAt: Date } }
 }) => Promise<unknown>
+
+const MEMBER_PERMISSIONS = { webhooks: true }
 
 const run = () =>
   (resendWebhookDeliveryAction as unknown as Handler)({
     bindArgsParsedInputs: ["ws", "wh"],
+    ctx: { workspaceMemberPermissions: MEMBER_PERMISSIONS },
     parsedInput: { deliveryId: { id: "9", createdAt: new Date(1) } },
   })
 
 beforeEach(() => vi.clearAllMocks())
 
 describe("resendWebhookDeliveryAction", () => {
+  test("a member without workspace admin rights is refused before anything is sent", async () => {
+    const refusal = new Error("superAdminRequired")
+    assertSuperAdmin.mockRejectedValueOnce(refusal)
+
+    await expect(run()).rejects.toBe(refusal)
+    expect(assertSuperAdmin).toHaveBeenCalledWith(MEMBER_PERMISSIONS)
+    expect(resend).not.toHaveBeenCalled()
+  })
+
   test("a resend goes through for the workspace and webhook it was bound to", async () => {
     resend.mockResolvedValueOnce({ id: "10.2" })
 

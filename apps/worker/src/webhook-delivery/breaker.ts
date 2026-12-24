@@ -1,12 +1,8 @@
-import { cacheConnections } from "@chatbotx.io/redis"
-import {
-  type WebhookDrainCursor,
-  webhookBreakerKeys,
-} from "@chatbotx.io/worker-config"
+import type { DueScanCursor } from "@chatbotx.io/database/repositories"
+import { webhookBreakerKeys } from "@chatbotx.io/worker-config"
 import { env } from "../env"
-import { logger } from "../lib/logger"
-import { DELIVERY_LEASE_SECONDS } from "./lease"
-import { withRedisTimeout } from "./redis-timeout"
+import { bestEffortRedis, type RedisClient } from "./redis-timeout"
+import { DELIVERY_LEASE_SECONDS } from "./timing"
 
 /** A counter nobody touched this long is stale: the endpoint recovered or lost its traffic. */
 const FAILURE_COUNTER_TTL_SECONDS = 60 * 60
@@ -26,12 +22,12 @@ const PROBE_TTL_SECONDS = 60 * 60
 export async function recordDeliveryFailure(
   webhookId: string,
 ): Promise<boolean> {
-  try {
-    return await withRedisTimeout(trip(webhookId))
-  } catch (err) {
-    logger.warn({ err, webhookId }, "Webhook breaker unavailable (failure)")
-    return false
-  }
+  const tripped = await bestEffortRedis(
+    (redis) => trip(redis, webhookId),
+    { webhookId },
+    "Webhook breaker unavailable (failure)",
+  )
+  return tripped ?? false
 }
 
 /**
@@ -59,14 +55,14 @@ redis.call('EXPIRE', KEYS[1], ARGV[2])
 return 0
 `
 
-async function trip(webhookId: string): Promise<boolean> {
-  const redis = await cacheConnections.useExisting()
+async function trip(redis: RedisClient, webhookId: string): Promise<boolean> {
+  const keys = webhookBreakerKeys(webhookId)
   const tripped = await redis.eval(
     TRIP_SCRIPT,
     3,
-    webhookBreakerKeys(webhookId).failures,
-    webhookBreakerKeys(webhookId).probe,
-    webhookBreakerKeys(webhookId).tripped,
+    keys.failures,
+    keys.probe,
+    keys.tripped,
     env.WEBHOOK_DELIVERY_BREAKER_THRESHOLD,
     FAILURE_COUNTER_TTL_SECONDS,
     env.WEBHOOK_DELIVERY_BREAKER_THRESHOLD - 1,
@@ -84,40 +80,37 @@ async function trip(webhookId: string): Promise<boolean> {
  */
 export async function beginProbe(
   webhookId: string,
-  after: WebhookDrainCursor,
+  after: DueScanCursor,
 ): Promise<void> {
-  try {
-    await withRedisTimeout(
-      (async () => {
-        const redis = await cacheConnections.useExisting()
-        await redis.set(
-          webhookBreakerKeys(webhookId).probe,
-          JSON.stringify(after),
-          "EX",
-          PROBE_TTL_SECONDS,
-        )
-      })(),
-    )
-  } catch (err) {
-    logger.warn({ err, webhookId }, "Webhook breaker unavailable (probe)")
-  }
+  await bestEffortRedis(
+    (redis) =>
+      redis.set(
+        webhookBreakerKeys(webhookId).probe,
+        JSON.stringify(after),
+        "EX",
+        PROBE_TTL_SECONDS,
+      ),
+    { webhookId },
+    "Webhook breaker unavailable (probe)",
+  )
 }
 
 /** Ends the streak; returns where the drain continues when this success is the probe's (exactly one caller gets it). */
 async function endStreak(
+  redis: RedisClient,
   webhookId: string,
-): Promise<WebhookDrainCursor | undefined> {
-  const redis = await cacheConnections.useExisting()
+): Promise<DueScanCursor | undefined> {
+  const keys = webhookBreakerKeys(webhookId)
   const results = await redis
     .multi()
-    .get(webhookBreakerKeys(webhookId).probe)
-    .del(webhookBreakerKeys(webhookId).probe)
-    .del(webhookBreakerKeys(webhookId).failures)
-    .del(webhookBreakerKeys(webhookId).tripped)
+    .get(keys.probe)
+    .del(keys.probe)
+    .del(keys.failures)
+    .del(keys.tripped)
     .exec()
   const probe = results?.[0]?.[1]
   return typeof probe === "string"
-    ? (JSON.parse(probe) as WebhookDrainCursor)
+    ? (JSON.parse(probe) as DueScanCursor)
     : undefined
 }
 
@@ -127,20 +120,19 @@ async function endStreak(
  */
 export async function recordDeliverySuccess(
   webhookId: string,
-): Promise<WebhookDrainCursor | undefined> {
-  try {
-    return await withRedisTimeout(endStreak(webhookId))
-  } catch (err) {
-    logger.warn({ err, webhookId }, "Webhook breaker unavailable (success)")
-  }
+): Promise<DueScanCursor | undefined> {
+  return await bestEffortRedis(
+    (redis) => endStreak(redis, webhookId),
+    { webhookId },
+    "Webhook breaker unavailable (success)",
+  )
 }
 
 /** Drops the "just tripped" marker when the pause could not be recorded, so the next failures trip again. Never throws. */
 export async function clearBreakerTrip(webhookId: string): Promise<void> {
-  try {
-    const redis = await cacheConnections.useExisting()
-    await withRedisTimeout(redis.del(webhookBreakerKeys(webhookId).tripped))
-  } catch (err) {
-    logger.warn({ err, webhookId }, "Webhook breaker unavailable (clear trip)")
-  }
+  await bestEffortRedis(
+    (redis) => redis.del(webhookBreakerKeys(webhookId).tripped),
+    { webhookId },
+    "Webhook breaker unavailable (clear trip)",
+  )
 }

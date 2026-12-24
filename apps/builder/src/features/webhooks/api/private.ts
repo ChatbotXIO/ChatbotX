@@ -27,7 +27,9 @@ const withWorkspaceId = { workspaceId: zodBigintAsString() }
 /**
  * The webhook page's delivery history. Same functions as the public
  * `webhooks.listDeliveries` / `webhooks.getDelivery`; only the caller's
- * session and `webhooks` permission differ.
+ * session differs. The list needs the `webhooks` permission; one delivery
+ * carries the message content it sent (3 days of customers' messages), so it
+ * needs workspace superAdmin, like the public API's full-access token.
  */
 export const webhooksAuthenticatedAPI = {
   listWebhookDeliveriesAuthenticatedAPI: authorizedAPI
@@ -60,7 +62,7 @@ export const webhooksAuthenticatedAPI = {
     .input(webhookDeliveryPath.extend(withWorkspaceId))
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .use(
-      workspacePermissionMiddleware("webhooks"),
+      workspacePermissionMiddleware("superAdmin"),
       (input) => input.workspaceId,
     )
     .output(publicWebhookDeliveryDetail)

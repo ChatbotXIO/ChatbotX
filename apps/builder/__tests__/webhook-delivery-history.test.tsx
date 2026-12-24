@@ -35,13 +35,19 @@ vi.mock("@tanstack/react-query", () => ({
 let root: Root | null = null
 let container: HTMLDivElement | null = null
 
-const render = (history: Record<string, unknown>) => {
+const render = (history: Record<string, unknown>, canInspect = true) => {
   query.history = { refetch: vi.fn(), ...history }
   container = document.createElement("div")
   document.body.appendChild(container)
   root = createRoot(container)
   act(() =>
-    root?.render(<WebhookDeliveryHistory webhookId="w" workspaceId="ws" />),
+    root?.render(
+      <WebhookDeliveryHistory
+        canInspect={canInspect}
+        webhookId="w"
+        workspaceId="ws"
+      />,
+    ),
   )
   return container
 }
@@ -58,8 +64,8 @@ const delivery = (id: string, status: string) => ({
   status,
   attemptCount: 1,
   nextAttemptAt: new Date(),
-  lastResponseStatus: null,
-  lastError: null,
+  lastResponseStatus: null as number | null,
+  lastError: null as string | null,
   deliveredAt: null,
   createdAt: new Date(),
 })
@@ -94,5 +100,33 @@ describe("WebhookDeliveryHistory", () => {
     expect(el.querySelectorAll("li").length).toBe(2)
     expect(el.textContent).toContain("webhooks.history.status.failed")
     expect(el.textContent).toContain("webhooks.history.status.pending")
+  })
+
+  test("a workspace admin can expand a delivery to read its payload and resend it", () => {
+    const el = render(page(delivery("1", "failed")))
+    expect(el.querySelectorAll("li button").length).toBe(1)
+    expect(el.textContent).not.toContain("webhooks.history.adminOnlyHint")
+  })
+
+  test("another member sees the rows without payload or resend, and is told why", () => {
+    const el = render(page(delivery("1", "failed")), false)
+    expect(el.querySelectorAll("li").length).toBe(1)
+    expect(el.querySelector("li button")).toBeNull()
+    expect(el.textContent).toContain("webhooks.history.status.failed")
+    expect(el.textContent).toContain("webhooks.history.adminOnlyHint")
+  })
+
+  test("another member still sees why a delivery failed", () => {
+    const el = render(
+      page({
+        ...delivery("1", "failed"),
+        lastError: "The endpoint answered 503",
+        lastResponseStatus: 503,
+      }),
+      false,
+    )
+    expect(el.textContent).toContain("The endpoint answered 503")
+    expect(el.textContent).toContain("webhooks.history.responseStatus")
+    expect(el.querySelector("li button")).toBeNull()
   })
 })

@@ -6,10 +6,12 @@ export type {
   ActiveDateTimeWebhookRow,
   DateTimeContactCustomFieldRow,
   DateTimeWebhookConditionRow,
+  WebhookDeliveryState,
 } from "./repository"
 export {
   disableWebhook,
   findWebhookWithConditions,
+  getWebhookDeliveryState,
   listActiveDateTimeWebhooks,
   listContactCustomFieldsForDateTimeSweep,
   listWebhookMessageSubscriptions,

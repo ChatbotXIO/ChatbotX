@@ -34,12 +34,6 @@ export type WebhookDeliveryJobRef = Omit<WebhookDeliveryScope, "createdAt"> & {
   isRewake?: boolean
 }
 
-/**
- * A row's position in a webhook's waiting rows (`nextAttemptAt`, `id` order), so a
- * drain continues where the previous batch stopped.
- */
-export type WebhookDrainCursor = DueScanCursor
-
 export type WebhookDeliveryJobData =
   | {
       type: typeof WebhookDeliveryJobAction.deliver
@@ -68,7 +62,8 @@ export type WebhookDeliveryJobData =
   | {
       type: typeof WebhookDeliveryJobAction.drain
       data: {
-        after: WebhookDrainCursor
+        /** A row's position in the webhook's waiting rows (`nextAttemptAt`, `id` order): the drain continues where the previous batch stopped. */
+        after: DueScanCursor
         webhookId: string
         workspaceId: string
       }
@@ -227,7 +222,7 @@ export const enqueueWebhookResume = async (input: {
  */
 export const enqueueWebhookDrain = async (
   input: {
-    after: WebhookDrainCursor
+    after: DueScanCursor
     webhookId: string
     workspaceId: string
   },

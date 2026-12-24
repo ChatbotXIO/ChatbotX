@@ -65,6 +65,34 @@ const LIVE_REFETCH_MS = 5000
 
 type HistoryScope = { webhookId: string; workspaceId: string }
 
+const DETAIL_CLASS_NAME = "flex flex-col gap-3 border-t bg-muted/30 p-3 text-sm"
+
+/** Why a delivery failed: from the list itself, so every member who sees the history sees it. */
+function DeliveryDiagnostics({
+  delivery,
+}: {
+  delivery: PublicWebhookDelivery
+}) {
+  const t = useTranslations()
+  return (
+    <>
+      {delivery.lastError ? (
+        <div>
+          <p className="font-medium">{t("webhooks.history.lastError")}</p>
+          <p className="break-words text-destructive">{delivery.lastError}</p>
+        </div>
+      ) : null}
+      {delivery.lastResponseStatus === null ? null : (
+        <p className="text-muted-foreground">
+          {t("webhooks.history.responseStatus", {
+            status: delivery.lastResponseStatus,
+          })}
+        </p>
+      )}
+    </>
+  )
+}
+
 function DeliveryDetail({
   delivery,
   scope,
@@ -98,20 +126,8 @@ function DeliveryDetail({
   )
 
   return (
-    <div className="flex flex-col gap-3 border-t bg-muted/30 p-3 text-sm">
-      {delivery.lastError ? (
-        <div>
-          <p className="font-medium">{t("webhooks.history.lastError")}</p>
-          <p className="break-words text-destructive">{delivery.lastError}</p>
-        </div>
-      ) : null}
-      {delivery.lastResponseStatus === null ? null : (
-        <p className="text-muted-foreground">
-          {t("webhooks.history.responseStatus", {
-            status: delivery.lastResponseStatus,
-          })}
-        </p>
-      )}
+    <div className={DETAIL_CLASS_NAME}>
+      <DeliveryDiagnostics delivery={delivery} />
       <div>
         <p className="font-medium">{t("webhooks.history.payload")}</p>
         {detail.isPending ? <Skeleton className="mt-1 h-24 w-full" /> : null}
@@ -148,38 +164,70 @@ function DeliveryDetail({
   )
 }
 
-function DeliveryRow({
-  delivery,
-  scope,
-}: {
-  delivery: PublicWebhookDelivery
-  scope: HistoryScope
-}) {
+function DeliverySummary({ delivery }: { delivery: PublicWebhookDelivery }) {
   const t = useTranslations()
   const format = useFormatter()
   return (
+    <>
+      <span className="min-w-0 flex-1 font-medium">
+        {t(eventLabelKeys[delivery.event])}
+      </span>
+      <Badge variant={statusBadgeVariants[delivery.status]}>
+        {t(statusLabelKeys[delivery.status])}
+      </Badge>
+      <span className="text-muted-foreground text-xs">
+        {t("webhooks.history.attempts", { count: delivery.attemptCount })}
+      </span>
+      <time
+        className="text-muted-foreground text-xs"
+        dateTime={delivery.createdAt.toISOString()}
+      >
+        {format.dateTime(delivery.createdAt, {
+          dateStyle: "medium",
+          timeStyle: "medium",
+        })}
+      </time>
+    </>
+  )
+}
+
+const ROW_CLASS_NAME =
+  "flex w-full flex-wrap items-center gap-x-3 gap-y-1 p-3 text-start text-sm"
+
+function DeliveryRow({
+  canInspect,
+  delivery,
+  scope,
+}: {
+  canInspect: boolean
+  delivery: PublicWebhookDelivery
+  scope: HistoryScope
+}) {
+  // A delivery's payload is the message content it sent, and a resend sends it again: workspace admins only.
+  if (!canInspect) {
+    const hasDiagnostics =
+      Boolean(delivery.lastError) || delivery.lastResponseStatus !== null
+    return (
+      <li>
+        <div className={ROW_CLASS_NAME}>
+          <DeliverySummary delivery={delivery} />
+        </div>
+        {hasDiagnostics ? (
+          <div className={DETAIL_CLASS_NAME}>
+            <DeliveryDiagnostics delivery={delivery} />
+          </div>
+        ) : null}
+      </li>
+    )
+  }
+  return (
     <li>
       <Collapsible>
-        <CollapsibleTrigger className="group flex w-full flex-wrap items-center gap-x-3 gap-y-1 p-3 text-start text-sm hover:bg-muted/50">
+        <CollapsibleTrigger
+          className={`group ${ROW_CLASS_NAME} hover:bg-muted/50`}
+        >
           <ChevronDownIcon className="size-4 shrink-0 transition-transform group-data-panel-open:rotate-180" />
-          <span className="min-w-0 flex-1 font-medium">
-            {t(eventLabelKeys[delivery.event])}
-          </span>
-          <Badge variant={statusBadgeVariants[delivery.status]}>
-            {t(statusLabelKeys[delivery.status])}
-          </Badge>
-          <span className="text-muted-foreground text-xs">
-            {t("webhooks.history.attempts", { count: delivery.attemptCount })}
-          </span>
-          <time
-            className="text-muted-foreground text-xs"
-            dateTime={delivery.createdAt.toISOString()}
-          >
-            {format.dateTime(delivery.createdAt, {
-              dateStyle: "medium",
-              timeStyle: "medium",
-            })}
-          </time>
+          <DeliverySummary delivery={delivery} />
         </CollapsibleTrigger>
         <CollapsibleContent>
           <DeliveryDetail delivery={delivery} scope={scope} />
@@ -190,7 +238,13 @@ function DeliveryRow({
 }
 
 /** The last 3 days of deliveries of one webhook: filter, read what was sent and why it failed, send it again. */
-export function WebhookDeliveryHistory(scope: HistoryScope) {
+export function WebhookDeliveryHistory({
+  canInspect,
+  ...scope
+}: HistoryScope & {
+  /** A workspace admin may read a delivery's payload and send it again; any other member sees the rows only. */
+  canInspect: boolean
+}) {
   const t = useTranslations()
   const [status, setStatus] = useState<WebhookDeliveryStatus | typeof ALL>(ALL)
   const [event, setEvent] = useState<WebhookDeliveryEventType | typeof ALL>(ALL)
@@ -247,6 +301,7 @@ export function WebhookDeliveryHistory(scope: HistoryScope) {
         />
         <p className="text-muted-foreground text-xs sm:ms-auto">
           {t("webhooks.history.retention")}
+          {canInspect ? null : ` ${t("webhooks.history.adminOnlyHint")}`}
         </p>
       </div>
 
@@ -281,7 +336,12 @@ export function WebhookDeliveryHistory(scope: HistoryScope) {
       {deliveries.length > 0 ? (
         <ul className="flex flex-col divide-y rounded-md border">
           {deliveries.map((delivery) => (
-            <DeliveryRow delivery={delivery} key={delivery.id} scope={scope} />
+            <DeliveryRow
+              canInspect={canInspect}
+              delivery={delivery}
+              key={delivery.id}
+              scope={scope}
+            />
           ))}
         </ul>
       ) : null}
