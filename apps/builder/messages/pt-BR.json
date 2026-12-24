@@ -1355,6 +1355,9 @@
       "adPrefix": "anúncio",
       "allAds": "todos os anúncios"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# caixa de entrada} other {# caixas de entrada}}"
+    },
     "noTopic": "Sem tópico",
     "trackingSince": "Registrado desde {date}. A atividade anterior não está incluída.",
     "channelOrderCreatedHint": "Os pedidos da loja online são contados em \"Número de pedidos\".",
@@ -1514,6 +1517,7 @@
       "anyConditions": "Qualquer uma das condições abaixo.",
       "label": "Filtro de contatos",
       "onlyContactsMatch": "Somente contatos que correspondam a",
+      "invalidFilter": "Filtro inválido de um link: nenhum contato corresponde. Remova-o para ver os contatos.",
       "moreOptions": "Mais opções"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "A contagem começa depois que este recurso for publicado. Os números aparecem para o período seguinte.",
       "empty": {
         "title": "Sem atividade de anúncios neste período",
-        "body": "Nada foi contado com estes filtros. Tente um intervalo de datas maior."
+        "body": "Nada foi contado com estes filtros. Tente um intervalo de datas maior.",
+        "bodyNoFilters": "Nada foi contabilizado neste período. Tente um intervalo de datas maior."
       },
       "error": {
         "title": "Não foi possível carregar o relatório",
         "body": "Algo deu errado. Tente novamente.",
         "retry": "Tentar novamente"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Nível do relatório",
+        "ad": "Anúncios",
+        "campaign": "Campanhas"
+      },
+      "search": "Buscar por nome ou ID",
+      "onlyConversations": "Só linhas com conversas",
+      "caption": "Nossos números e os da rede de anúncios por anúncio ou campanha",
+      "groups": {
+        "own": "Dados do ChatbotX",
+        "network": "Dados da rede de anúncios"
+      },
+      "columns": {
+        "name": "Nome",
+        "conversations": "Conversas",
+        "phones": "Telefones",
+        "newOrders": "Novos pedidos",
+        "closedOrders": "Pedidos fechados",
+        "unknownOrders": "Pedidos desconhecidos",
+        "closeRate": "Taxa de fechamento",
+        "revenue": "Receita",
+        "spend": "Gasto",
+        "impressions": "Impressões",
+        "clicks": "Cliques",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Ações"
+      },
+      "help": {
+        "conversations": "Uma mensagem direta de um cliente sem mensagem direta em nenhum sentido nos 7 dias anteriores, atribuída ao clique mais recente em um anúncio nesse chat em até 7 dias.",
+        "phones": "Telefones que os clientes enviaram em um chat em até 7 dias após um clique em um anúncio nesse chat, contados como a nota abaixo da tabela explica. O total os conta de novo, nunca soma as linhas.",
+        "newOrders": "Pedidos criados em até 7 dias após um clique do cliente em um anúncio, em qualquer chat, atribuídos ao clique mais recente.",
+        "closedOrders": "Novos pedidos aceitos em até 7 dias após esse clique, não cancelados e não reembolsados.",
+        "unknownOrders": "Pedidos aceitos, enviados ou concluídos sem horário de aceitação conhecido, como os pedidos do Shopify ou WooCommerce. Ficam fora da taxa de fechamento.",
+        "closeRate": "Pedidos fechados divididos por novos pedidos menos pedidos desconhecidos.",
+        "revenue": "Total dos pedidos fechados, uma linha por moeda, nunca somadas entre si.",
+        "spend": "O que a rede de anúncios cobrou no período, na moeda e no fuso horário da conta de anúncios.",
+        "impressions": "Quantas vezes a rede de anúncios exibiu o anúncio.",
+        "clicks": "Cliques que a rede de anúncios contou. Totalizado só quando uma rede é escolhida.",
+        "ctr": "Cliques divididos por impressões. Totalizado só quando uma rede é escolhida.",
+        "cpc": "Gasto dividido por cliques. Totalizado só quando uma rede é escolhida.",
+        "cpm": "Gasto a cada 1.000 impressões."
+      },
+      "row": {
+        "unknownAd": "Anúncio desconhecido",
+        "unknownCampaign": "Campanha desconhecida",
+        "adWithId": "Anúncio {network} {id}",
+        "googleAdWithId": "Anúncio do Google {adId} · grupo de anúncios {adGroupId}",
+        "campaignWithId": "Campanha {network} {id}",
+        "noNetwork": "Rede de anúncios desconhecida"
+      },
+      "missing": {
+        "noNetwork": "O clique não informou de qual rede de anúncios veio.",
+        "notConnected": "{network} não está conectado, por isso seus números não aparecem.",
+        "unavailable": "Não foi possível ler os números de {network} agora.",
+        "campaignOnly": "{network} dá seus números só por campanha. Veja o nível Campanhas.",
+        "notReturned": "{network} não retornou esta linha para o período.",
+        "acrossNetworks": "Não somado entre redes. Escolha uma rede para ver o total.",
+        "noNetworkData": "Sem números da rede de anúncios para estas linhas."
+      },
+      "coverage": {
+        "title": "Faltam alguns números da rede de anúncios. Nossos números estão completos.",
+        "item": "{network}: {reason}",
+        "notConnected": "não conectado",
+        "stale": "números de {time}",
+        "retryAfter": "Tente de novo em {minutes} min.",
+        "partial": "{count, plural, =0 {a lista de contas de anúncios está incompleta} one {não foi possível ler # conta de anúncios} other {não foi possível ler # contas de anúncios}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reconecte para ver os números da rede de anúncios",
+          "adAccountNotFound": "a conta de anúncios não foi encontrada",
+          "accountThrottled": "a rede limita as solicitações por enquanto",
+          "appThrottled": "a rede limita as solicitações por enquanto",
+          "rateLimited": "a rede limita as solicitações por enquanto",
+          "providerUnavailable": "a rede não está respondendo",
+          "tooManyAds": "anúncios demais para ler",
+          "tooMuchData": "dados demais para ler",
+          "rangeTooOld": "a rede não guarda dados tão antigos",
+          "notSupported": "ainda não lemos os números dela"
+        }
+      },
+      "wholeDays": "Contado em dias inteiros: {from} – {to}.",
+      "infoTip": {
+        "title": "Como esta página conta",
+        "body": "Todas as redes (Meta, Google, TikTok) seguem uma regra: uma conversa, telefone ou pedido vai para o clique mais recente do cliente em um anúncio em até 7 dias. Os pedidos também são contados. Dias antes do início da contagem mostram \"-\". Relatórios lidos pela API continuam como estavam.",
+        "dismiss": "Entendi"
+      },
+      "sortCurrency": "Ordenar valores em",
+      "noMatch": "Nada corresponde aos filtros",
+      "notCountedTitle": "Não contado neste período",
+      "tooLarge": {
+        "title": "Este relatório é grande demais",
+        "tooManyRows": "Ele tem mais de 10.000 linhas. Reduza o intervalo de datas, a rede, o canal ou as caixas de entrada.",
+        "rangeTooLong": "O intervalo é maior que 366 dias. Escolha um intervalo menor."
+      },
+      "rowActions": {
+        "seeContacts": "Ver contatos que clicaram neste anúncio"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Adicionar foto ou vídeo",
     "removeDestination": "Remover destino",
     "customise": "Personalizar para este canal",
-    "backToSharedTitle": "Usar o conteúdo compartilhado de novo?",
-    "backToSharedBody": "O texto e os arquivos próprios deste canal são removidos e ele publica o conteúdo compartilhado. Ao personalizar de novo, começa pelo conteúdo compartilhado.",
-    "backToSharedConfirm": "Usar o conteúdo compartilhado",
     "usesSharedContent": "Usa o conteúdo compartilhado",
     "channelText": "Texto para este canal",
     "channelTextPlaceholder": "Deixe vazio para usar o texto compartilhado",
@@ -16210,7 +16312,10 @@
     "removedOn": "Removido {time}",
     "dueOn": "Agendado {time}",
     "viewOnNetwork": "Ver no {network}",
-    "settingsTitle": "Configurações do post"
+    "settingsTitle": "Configurações do post",
+    "backToSharedTitle": "Usar o conteúdo compartilhado de novo?",
+    "backToSharedBody": "O texto e os arquivos próprios deste canal são removidos e ele publica o conteúdo compartilhado. Ao personalizar de novo, começa pelo conteúdo compartilhado.",
+    "backToSharedConfirm": "Usar o conteúdo compartilhado"
   },
   "postCommentVariables": {
     "group": "Comentário da postagem",

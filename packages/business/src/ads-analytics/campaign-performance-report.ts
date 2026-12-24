@@ -42,7 +42,7 @@ import {
 } from "./date-range"
 import { chargeGoogleReadQuota } from "./google-read-quota"
 import { guardReport } from "./report-opening"
-import { serveCoalescedReport } from "./report-serve"
+import { type ServedReport, serveCoalescedReport } from "./report-serve"
 
 /** Bump when the snapshot's shape changes: old snapshots become unreachable. */
 const FIELDS_VERSION = 1
@@ -55,7 +55,7 @@ type Totals = Pick<
   "spend" | "impressions" | "clicks" | "ctr" | "cpc" | "cpm"
 >
 
-type CampaignSnapshot = SnapshotMeta & {
+export type CampaignSnapshot = SnapshotMeta & {
   adAccount: ReadyCampaignPerformanceReport["adAccount"]
   rows: CampaignRow[]
 }
@@ -149,7 +149,7 @@ function failureOfGoogleRead(error: unknown): Failure | undefined {
 }
 
 async function buildSnapshot(
-  input: ParsedCampaignPerformanceReportInput,
+  input: CampaignSnapshotInput,
   integration: IntegrationGoogleAdsModel,
 ): Promise<Outcome> {
   if (!(await isBuildAllowed(input.workspaceId))) {
@@ -285,47 +285,63 @@ function toReady(
   }
 }
 
+/** What a campaign snapshot is keyed and built by. */
+export type CampaignSnapshotInput = Pick<
+  ParsedCampaignPerformanceReportInput,
+  "workspaceId" | "network" | "from" | "to" | "snapshotId"
+>
+
 /**
- * The campaign table of the workspace's connected ad account. One coalesced
- * snapshot per account and range (fresh 60 minutes); search, sort and paging
- * run on it. A temporary failure or the project's used-up daily read budget
- * serves the last snapshot as stale with the reason.
+ * The complete campaign snapshot of the workspace's connected account for the
+ * range: one coalesced snapshot per account and range (fresh 60 minutes). A
+ * temporary failure or the project's used-up daily read budget serves the last
+ * snapshot as stale with the reason.
+ */
+export async function serveCampaignSnapshot(
+  input: CampaignSnapshotInput,
+): Promise<ServedReport<CampaignSnapshot>> {
+  if (rangeDays(input.from, input.to) > MAX_ADS_ANALYTICS_RANGE_DAYS) {
+    return { failure: { state: "tooLarge", reason: "rangeTooLong" } }
+  }
+  const setup = await integrationGoogleAdsService.getSetup(input.workspaceId)
+  if (!setup) {
+    return { failure: { state: "notConnected" } }
+  }
+  if (
+    setup.readiness === "needs_reauth" ||
+    !hasRequiredScopes(setup.integration.auth as GoogleAdsAuthValue)
+  ) {
+    return { failure: { state: "reconnectRequired" } }
+  }
+  const keyHash = await sha256Hex(
+    JSON.stringify([
+      "campaign",
+      input.workspaceId,
+      input.network,
+      setup.integration.customerId,
+      input.from,
+      input.to,
+      FIELDS_VERSION,
+    ]),
+  )
+  return await serveCoalescedReport<CampaignSnapshot>({
+    workspaceId: input.workspaceId,
+    keyHash,
+    snapshotId: input.snapshotId,
+    build: () => buildSnapshot(input, setup.integration),
+  })
+}
+
+/**
+ * The campaign table of the workspace's connected ad account: search, sort and
+ * paging run on its snapshot ({@link serveCampaignSnapshot}).
  */
 export function getCampaignPerformanceReport(
   raw: CampaignPerformanceReportInput,
 ): Promise<CampaignPerformanceReport> {
   const input = campaignPerformanceReportInputSchema.parse(raw)
   return guardReport<CampaignPerformanceReport>(input.workspaceId, async () => {
-    if (rangeDays(input.from, input.to) > MAX_ADS_ANALYTICS_RANGE_DAYS) {
-      return { state: "tooLarge", reason: "rangeTooLong" }
-    }
-    const setup = await integrationGoogleAdsService.getSetup(input.workspaceId)
-    if (!setup) {
-      return { state: "notConnected" }
-    }
-    if (
-      setup.readiness === "needs_reauth" ||
-      !hasRequiredScopes(setup.integration.auth as GoogleAdsAuthValue)
-    ) {
-      return { state: "reconnectRequired" }
-    }
-    const keyHash = await sha256Hex(
-      JSON.stringify([
-        "campaign",
-        input.workspaceId,
-        input.network,
-        setup.integration.customerId,
-        input.from,
-        input.to,
-        FIELDS_VERSION,
-      ]),
-    )
-    const served = await serveCoalescedReport<CampaignSnapshot>({
-      workspaceId: input.workspaceId,
-      keyHash,
-      snapshotId: input.snapshotId,
-      build: () => buildSnapshot(input, setup.integration),
-    })
+    const served = await serveCampaignSnapshot(input)
     return "failure" in served
       ? served.failure
       : toReady(served.snapshot, input, served.staleFailure)

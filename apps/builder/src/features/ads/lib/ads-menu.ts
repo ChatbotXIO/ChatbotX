@@ -80,7 +80,7 @@ const isMetaReportVisible = (context: AdsMenuContext) =>
 const isConversionsVisible = (context: AdsMenuContext) =>
   canReadAds(context) && !isHidden(context, "ads.google")
 
-/** Connections lists Meta Ads and Google Ads, and Time counts every network: with both hidden neither has anything to show. */
+/** Connections lists Meta Ads and Google Ads, and Ads and Time count every network: with both hidden neither has anything to show. */
 const isAnyNetworkVisible = (context: AdsMenuContext) =>
   canReadAds(context) &&
   (isMetaVisible(context) || !isHidden(context, "ads.google"))
@@ -107,7 +107,8 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         labelKey: "ads.nav.adPerformance",
         path: "ad-performance",
         icon: MegaphoneIcon,
-        isVisible: isMetaReportVisible,
+        // Our numbers for every network: no Meta needed.
+        isVisible: isAnyNetworkVisible,
       },
       {
         labelKey: "ads.nav.time",

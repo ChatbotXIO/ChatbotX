@@ -1355,6 +1355,9 @@
       "adPrefix": "mainos",
       "allAds": "kaikki mainokset"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# saapuneet-kansio} other {# saapuneet-kansiota}}"
+    },
     "noTopic": "Ei aihetta",
     "trackingSince": "Seurattu {date} alkaen. Aiempi toiminta ei sisälly.",
     "channelOrderCreatedHint": "Verkkokaupan tilaukset lasketaan kohdassa \"Tilausten määrä\".",
@@ -1514,6 +1517,7 @@
       "anyConditions": "Mikä tahansa seuraavista ehdoista.",
       "label": "Yhteystietosuodatin",
       "onlyContactsMatch": "Vain yhteystiedot, jotka täsmäävät",
+      "invalidFilter": "Linkin suodatin on virheellinen: mikään yhteystieto ei vastaa sitä. Poista se nähdäksesi yhteystiedot.",
       "moreOptions": "Lisää vaihtoehtoja"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "Laskenta alkaa, kun ominaisuus on otettu käyttöön. Luvut näkyvät sen jälkeiselle ajalle.",
       "empty": {
         "title": "Ei mainostoimintaa tällä jaksolla",
-        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä."
+        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä.",
+        "bodyNoFilters": "Tältä ajanjaksolta ei laskettu mitään. Kokeile laajempaa aikaväliä."
       },
       "error": {
         "title": "Raporttia ei voitu ladata",
         "body": "Jokin meni pieleen. Yritä uudelleen.",
         "retry": "Yritä uudelleen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Raportin taso",
+        "ad": "Mainokset",
+        "campaign": "Kampanjat"
+      },
+      "search": "Hae nimellä tai ID:llä",
+      "onlyConversations": "Vain rivit, joilla on keskusteluja",
+      "caption": "Meidän lukumme ja mainosverkoston luvut mainosta tai kampanjaa kohden",
+      "groups": {
+        "own": "ChatbotX:n tiedot",
+        "network": "Mainosverkoston tiedot"
+      },
+      "columns": {
+        "name": "Nimi",
+        "conversations": "Keskustelut",
+        "phones": "Puhelinnumerot",
+        "newOrders": "Uudet tilaukset",
+        "closedOrders": "Päätetyt tilaukset",
+        "unknownOrders": "Tuntemattomat tilaukset",
+        "closeRate": "Päättymisprosentti",
+        "revenue": "Liikevaihto",
+        "spend": "Kulut",
+        "impressions": "Näyttökerrat",
+        "clicks": "Klikkaukset",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Toiminnot"
+      },
+      "help": {
+        "conversations": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoria viestejä kumpaankaan suuntaan, kohdistettuna kyseisen chatin viimeisimpään mainosklikkaukseen 7 päivän sisällä.",
+        "phones": "Puhelinnumerot, jotka asiakkaat lähettivät chatissa 7 päivän sisällä mainosklikkauksen jälkeen kyseisessä chatissa, laskettuna taulukon alla olevan huomautuksen mukaan. Kokonaissumma laskee ne uudelleen, se ei koskaan summaa rivejä.",
+        "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta missä tahansa chatissa, kohdistettuna viimeisimpään klikkaukseen.",
+        "closedOrders": "Uudet tilaukset, jotka hyväksyttiin 7 päivän sisällä kyseisestä klikkauksesta, ei peruttu eikä hyvitetty.",
+        "unknownOrders": "Hyväksytyt, lähetetyt tai valmistuneet tilaukset, joiden hyväksymisaikaa ei tiedetä, kuten Shopify- tai WooCommerce-tilaukset. Ei mukana päättymisprosentissa.",
+        "closeRate": "Päätetyt tilaukset jaettuna uusilla tilauksilla miinus tuntemattomat tilaukset.",
+        "revenue": "Päätettyjen tilausten summa, yksi rivi valuuttaa kohden, ei koskaan yhteenlaskettuna.",
+        "spend": "Mitä mainosverkosto veloitti jaksolta mainostilin valuutassa ja aikavyöhykkeessä.",
+        "impressions": "Kuinka monta kertaa mainosverkosto näytti mainoksen.",
+        "clicks": "Mainosverkoston laskemat klikkaukset. Summataan vain, kun valitaan yksi verkosto.",
+        "ctr": "Klikkaukset jaettuna näyttökerroilla. Summataan vain, kun valitaan yksi verkosto.",
+        "cpc": "Kulut jaettuna klikkauksilla. Summataan vain, kun valitaan yksi verkosto.",
+        "cpm": "Kulut 1 000 näyttökertaa kohden."
+      },
+      "row": {
+        "unknownAd": "Mainos tuntematon",
+        "unknownCampaign": "Kampanja tuntematon",
+        "adWithId": "{network}-mainos {id}",
+        "googleAdWithId": "Google-mainos {adId} · mainosryhmä {adGroupId}",
+        "campaignWithId": "{network}-kampanja {id}",
+        "noNetwork": "Mainosverkosto tuntematon"
+      },
+      "missing": {
+        "noNetwork": "Klikkaus ei kertonut, miltä mainosverkostolta se tuli.",
+        "notConnected": "{network} ei ole yhdistetty, joten sen lukuja ei näytetä.",
+        "unavailable": "{network}:n lukuja ei voitu lukea juuri nyt.",
+        "campaignOnly": "{network} antaa luvut vain kampanjoittain. Katso Kampanjat-taso.",
+        "notReturned": "{network} ei palauttanut tätä riviä jaksolle.",
+        "acrossNetworks": "Ei summata verkostojen yli. Valitse yksi verkosto nähdäksesi kokonaissumman.",
+        "noNetworkData": "Näille riveille ei ole mainosverkoston lukuja."
+      },
+      "coverage": {
+        "title": "Joitakin mainosverkoston lukuja puuttuu. Omat lukumme ovat täydelliset.",
+        "item": "{network}: {reason}",
+        "notConnected": "ei yhdistetty",
+        "stale": "luvut ajalta {time}",
+        "retryAfter": "Yritä uudelleen {minutes} min kuluttua.",
+        "partial": "{count, plural, =0 {mainostililuettelo on puutteellinen} one {# mainostiliä ei voitu lukea} other {# mainostiliä ei voitu lukea}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "yhdistä uudelleen nähdäksesi mainosverkoston luvut",
+          "adAccountNotFound": "mainostiliä ei löytynyt",
+          "accountThrottled": "verkosto rajoittaa pyyntöjä toistaiseksi",
+          "appThrottled": "verkosto rajoittaa pyyntöjä toistaiseksi",
+          "rateLimited": "verkosto rajoittaa pyyntöjä toistaiseksi",
+          "providerUnavailable": "verkosto ei vastaa",
+          "tooManyAds": "liikaa mainoksia luettavaksi",
+          "tooMuchData": "liikaa dataa luettavaksi",
+          "rangeTooOld": "verkosto ei säilytä näin vanhaa dataa",
+          "notSupported": "emme vielä lue sen lukuja"
+        }
+      },
+      "wholeDays": "Laskettu kokonaisina päivinä: {from} – {to}.",
+      "infoTip": {
+        "title": "Näin tämä sivu laskee",
+        "body": "Jokainen verkosto (Meta, Google, TikTok) noudattaa yhtä sääntöä: keskustelu, puhelinnumero tai tilaus kohdistetaan asiakkaan viimeisimpään mainosklikkaukseen 7 päivän sisällä. Myös tilaukset lasketaan. Päivät ennen laskennan alkua näyttävät \"-\". API:n kautta luetut raportit pysyvät ennallaan.",
+        "dismiss": "Selvä"
+      },
+      "sortCurrency": "Lajittele summat valuutassa",
+      "noMatch": "Mikään ei vastaa suodattimia",
+      "notCountedTitle": "Ei laskettu tälle jaksolle",
+      "tooLarge": {
+        "title": "Tämä raportti on liian suuri",
+        "tooManyRows": "Siinä on yli 10 000 riviä. Rajaa päivämääräväliä, verkostoa, kanavaa tai postilaatikoita.",
+        "rangeTooLong": "Väli on yli 366 päivää. Valitse lyhyempi väli."
+      },
+      "rowActions": {
+        "seeContacts": "Näytä kontaktit, jotka klikkasivat tätä mainosta"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Lisää kuva tai video",
     "removeDestination": "Poista kohde",
     "customise": "Mukauta tälle kanavalle",
-    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
-    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
-    "backToSharedConfirm": "Käytä yhteistä sisältöä",
     "usesSharedContent": "Käyttää yhteistä sisältöä",
     "channelText": "Teksti tälle kanavalle",
     "channelTextPlaceholder": "Jätä tyhjäksi käyttääksesi yhteistä tekstiä",
@@ -16210,7 +16312,10 @@
     "removedOn": "Poistettu {time}",
     "dueOn": "Ajastettu {time}",
     "viewOnNetwork": "Näytä palvelussa {network}",
-    "settingsTitle": "Julkaisun asetukset"
+    "settingsTitle": "Julkaisun asetukset",
+    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
+    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
+    "backToSharedConfirm": "Käytä yhteistä sisältöä"
   },
   "postCommentVariables": {
     "group": "Julkaisun kommentti",

@@ -7,14 +7,11 @@ import type { AdsEligibleChannelType } from "@chatbotx.io/utils/channel"
 import { useQuery } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
-import type { AdsInboxOption } from "../hooks/use-ads-report-scope"
 import { AD_METRICS, formatCount } from "../lib/format-ads-metric"
 import { retryReportQuery } from "../lib/report-outcome"
-import { AdConversationsTable } from "./ads-conversations-table"
 import { AdsDailyChart } from "./ads-daily-chart"
 import { CardGroup, MetricCard } from "./ads-metric-cards"
 import { DeliveryError } from "./ads-report-state-panel"
-import type { ChannelRowAction } from "./ads-row-menu"
 
 type ConversationsScope = {
   channel?: AdsEligibleChannelType
@@ -115,45 +112,6 @@ export function ConversationsFallbackOverview(scope: ConversationsScope) {
           <AdsDailyChart points={report.data.points} />
         </CardContent>
       </Card>
-    </>
-  )
-}
-
-/** Ad Performance, when Facebook data cannot be read: the ads that have conversations, with their row menu. */
-export function ConversationsFallbackTable({
-  broadcastAction,
-  inboxes,
-  onRetarget,
-  ...scope
-}: ConversationsScope & {
-  broadcastAction?: ChannelRowAction
-  inboxes: readonly AdsInboxOption[]
-  onRetarget?: (adId: string) => void
-}) {
-  const t = useTranslations()
-  const report = useAdConversations(scope)
-  if (report.isLoadingError) {
-    return <DeliveryError error={report.error} />
-  }
-  if (!report.data) {
-    return <Skeleton aria-busy="true" className="h-40 w-full" />
-  }
-  if (report.data.ads.length === 0) {
-    return null
-  }
-
-  return (
-    <>
-      <FallbackCaption />
-      <AdConversationsTable
-        broadcastAction={broadcastAction}
-        inboxes={inboxes}
-        onRetarget={onRetarget}
-        range={scope.range}
-        rows={report.data.ads}
-        title={t("ads.performance.table.title")}
-        workspaceId={scope.workspaceId}
-      />
     </>
   )
 }

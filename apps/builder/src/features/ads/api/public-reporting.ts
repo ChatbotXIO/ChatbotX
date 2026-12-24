@@ -1,6 +1,7 @@
 import {
   adsAnalyticsService,
   adsSettingsService,
+  getAdsAttributedAds,
   getAdsTimeReport,
   integrationFacebookAdsService,
   integrationTiktokAdsService,
@@ -21,6 +22,10 @@ import {
   dailyPerformanceReportSchema,
   reportingAdAccountsSchema,
 } from "@chatbotx.io/business/ads-analytics/reporting-schema"
+import {
+  adsAttributedAdsQuerySchema,
+  adsAttributedAdsSchema,
+} from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import {
   adsTimeReportQuerySchema,
   adsTimeReportSchema,
@@ -408,6 +413,167 @@ export const adsReportingPublicRouter = {
     .errors(possibleErrorsOnAdsConversationsReport)
     .handler(({ context, input }) =>
       getAdsTimeReport({ ...input, workspaceId: context.workspace.id }),
+    ),
+
+  getAttributedAds: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/attributed-ads",
+      summary: "Get our numbers per ad or campaign",
+      description:
+        "Our own numbers per ad (`level: ad`) or per campaign (`level: campaign`) for every ad network, from the attribution facts (a conversation, phone or order is credited to the newest ad click of its contact within 7 days, `attributionVersion`), next to what the network reports. The range (`from` inclusive, `to` exclusive, ISO instants) is widened to whole days of the workspace timezone: `from` down to the start of its day, `to` up to the start of the next; `effectiveRange` is what was counted and `expandedToWholeDays` says whether it was widened. Each row has `conversations`, `phones` (by `phoneCountMode`: the request's, else `ads.getSettings`), `newOrders`, `closedOrders`, `unknownOrders`, `closeRate` and `revenueByCurrency` (as in `ads.getTimeReport`), and `networkData` (spend, impressions, clicks, CTR, CPC, CPM in the ad account's currency and timezone): Meta per ad (a campaign row sums its ads), Google per campaign only (null on Google ad rows), TikTok none yet; it is always the whole ad's delivery, whatever `channel` or `inboxIds` say. Rows are united from the network's list and our facts: an ad the network does not return still has its row with our numbers, a click without an ad id is the network's `Ad unknown` row (`adKey` null) and an ad with no known campaign is in the `Campaign unknown` row (`campaignId` null). An ad's campaign is the one the network lists it under now; else the one its click carried. `networkCoverage` says per network whether its numbers are in (`connected`), it is not connected, or it could not be read now (`unavailable` with a `reason`): our numbers never depend on it. Search, `campaignId` and `withConversationsOnly` filter the rows; `totals` covers every matching row before paging (counts and revenue summed, distinct phones counted again so a contact in two rows is one, `closeRate` recomputed, network numbers summed per currency). Sorting (`sortBy`, default `closedOrders` descending; amounts need `sortCurrency`) runs over all matching rows, rows without a value last, ties by `key`. Counting starts at `coverage.countedSince` (conversations and phones) and `orderCoverage.countedSince` (orders): a range that begins before it has null numbers (unknown, never 0). Every page is read live, so numbers can move between pages as new facts arrive (`dataAsOf`). More than 10,000 rows is `tooLarge` (`tooManyRows`), never a truncated list. `inboxIds` (ids from `inboxes.list`, any channel, at most 50; a bad id is a 400 `invalidInboxIds`) and `channel` limit our numbers to the credited click's inbox and channel, and then list only rows with numbers there.",
+      tags: ["Ads"],
+    })
+    .input(
+      adsAttributedAdsQuerySchema.meta({
+        examples: [
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-08T00:00:00+07:00",
+          },
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-31T00:00:00+07:00",
+            level: "campaign",
+            network: "google",
+            sortBy: "revenue",
+            sortCurrency: "VND",
+            perPage: 50,
+          },
+        ],
+      }),
+    )
+    .output(
+      adsAttributedAdsSchema.meta({
+        examples: [
+          {
+            state: "ready",
+            level: "ad",
+            timezone: "Asia/Ho_Chi_Minh",
+            requestedRange: {
+              from: "2026-11-30T17:00:00.000Z",
+              to: "2026-12-07T17:00:00.000Z",
+            },
+            effectiveRange: {
+              from: "2026-11-30T17:00:00.000Z",
+              to: "2026-12-07T17:00:00.000Z",
+            },
+            expandedToWholeDays: false,
+            attributionVersion: "last_touch_7d_v1",
+            phoneCountMode: "perAdClick",
+            dataAsOf: "2026-12-08T03:00:00.000Z",
+            provisionalSince: "2026-12-05T03:00:00.000Z",
+            coverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+            },
+            orderCoverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+            },
+            rows: [
+              {
+                key: "meta:120211234567890",
+                network: "meta",
+                adKey: "120211234567890",
+                campaignId: "120210000000001",
+                name: "Tet sale - video",
+                campaignName: "Tet sale",
+                adAccountId: "act_1234567890",
+                conversations: 42,
+                phones: 18,
+                newOrders: 10,
+                closedOrders: 6,
+                unknownOrders: 2,
+                closeRate: 0.75,
+                revenueByCurrency: [{ currency: "VND", amount: "5400000" }],
+                networkData: {
+                  currency: "VND",
+                  spend: 1_500_000,
+                  impressions: 52_000,
+                  clicks: 830,
+                  ctr: 1.596,
+                  cpc: 1807.23,
+                  cpm: 28_846.15,
+                  status: "active",
+                },
+              },
+              {
+                key: "google:",
+                network: "google",
+                adKey: null,
+                campaignId: null,
+                name: null,
+                campaignName: null,
+                adAccountId: null,
+                conversations: 3,
+                phones: 1,
+                newOrders: 0,
+                closedOrders: 0,
+                unknownOrders: 0,
+                closeRate: null,
+                revenueByCurrency: [],
+                networkData: null,
+              },
+            ],
+            totals: {
+              conversations: 45,
+              phones: 19,
+              newOrders: 10,
+              closedOrders: 6,
+              unknownOrders: 2,
+              closeRate: 0.75,
+              revenueByCurrency: [{ currency: "VND", amount: "5400000" }],
+              networkByCurrency: [
+                {
+                  currency: "VND",
+                  spend: 1_500_000,
+                  impressions: 52_000,
+                  clicks: 830,
+                  ctr: 1.596,
+                  cpc: 1807.23,
+                  cpm: 28_846.15,
+                },
+              ],
+            },
+            page: 1,
+            perPage: 25,
+            totalCount: 2,
+            pageCount: 1,
+            networkCoverage: [
+              {
+                network: "meta",
+                state: "connected",
+                dataLevel: "ad",
+                timezone: "Asia/Ho_Chi_Minh",
+                dataAsOf: "2026-12-08T02:55:00.000Z",
+                isStale: false,
+              },
+              {
+                network: "google",
+                state: "notConnected",
+                dataLevel: null,
+                timezone: null,
+                dataAsOf: null,
+                isStale: false,
+              },
+              {
+                network: "tiktok",
+                state: "unavailable",
+                reason: "notSupported",
+                dataLevel: null,
+                timezone: null,
+                dataAsOf: null,
+                isStale: false,
+              },
+            ],
+          },
+        ],
+      }),
+    )
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ context, input }) =>
+      getAdsAttributedAds({ ...input, workspaceId: context.workspace.id }),
     ),
 
   getSettings: workspaceTokenAuthAPI

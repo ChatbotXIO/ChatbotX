@@ -158,6 +158,7 @@ import {
   tiktokAdConversationPredicate,
 } from "../ad-referral"
 import { googleClickPredicate } from "../google-click"
+import { buildClickedAdSelectorWhere } from "./clicked-ad"
 
 const hasWhereParts = (where: ContactWhere): boolean =>
   Object.keys(where).length > 0
@@ -721,6 +722,13 @@ function buildConditionWhere(
         operator,
         value,
       )
+
+    // With an exact `adClick` selector, the clicks of one ad of one network;
+    // without one, the saved numeric ad ids of the activity store.
+    case "clickedAd":
+      return condition.adClick === undefined
+        ? buildContactActivityWhere(field, operator, value, context.workspaceId)
+        : buildClickedAdSelectorWhere(condition.adClick, context.workspaceId)
 
     case "ctwaRetarget": {
       const segment = condition.segment

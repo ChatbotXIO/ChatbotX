@@ -1246,6 +1246,7 @@
       "anyConditions": "Een of meer van de onderstaande voorwaarden.",
       "label": "Contactfilter",
       "onlyContactsMatch": "Alleen contacten die voldoen aan",
+      "invalidFilter": "Ongeldig filter uit een link: er komen geen contacten mee overeen. Verwijder het om contacten te zien.",
       "moreOptions": "Meer opties"
     },
     "contactNote": {
@@ -3139,6 +3140,9 @@
       "adPrefix": "advertentie",
       "allAds": "alle advertenties"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxen}}"
+    },
     "noTopic": "Geen onderwerp",
     "trackingSince": "Bijgehouden sinds {date}. Eerdere activiteit is niet inbegrepen.",
     "channelOrderCreatedHint": "Bestellingen uit de webshop worden geteld onder \"Aantal bestellingen\".",
@@ -4460,12 +4464,113 @@
       "notStarted": "Het tellen begint nadat deze functie is uitgerold. Cijfers verschijnen voor de tijd daarna.",
       "empty": {
         "title": "Geen advertentieactiviteit in deze periode",
-        "body": "Met deze filters is niets geteld. Probeer een bredere periode."
+        "body": "Met deze filters is niets geteld. Probeer een bredere periode.",
+        "bodyNoFilters": "In deze periode is niets geteld. Probeer een ruimer datumbereik."
       },
       "error": {
         "title": "Rapport kon niet worden geladen",
         "body": "Er ging iets mis. Probeer het opnieuw.",
         "retry": "Opnieuw proberen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Rapportniveau",
+        "ad": "Advertenties",
+        "campaign": "Campagnes"
+      },
+      "search": "Zoek op naam of ID",
+      "onlyConversations": "Alleen rijen met gesprekken",
+      "caption": "Onze cijfers en die van het advertentienetwerk per advertentie of campagne",
+      "groups": {
+        "own": "Gegevens van ChatbotX",
+        "network": "Gegevens van het advertentienetwerk"
+      },
+      "columns": {
+        "name": "Naam",
+        "conversations": "Gesprekken",
+        "phones": "Telefoonnummers",
+        "newOrders": "Nieuwe bestellingen",
+        "closedOrders": "Afgesloten bestellingen",
+        "unknownOrders": "Onbekende bestellingen",
+        "closeRate": "Sluitingspercentage",
+        "revenue": "Omzet",
+        "spend": "Uitgaven",
+        "impressions": "Vertoningen",
+        "clicks": "Klikken",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Acties"
+      },
+      "help": {
+        "conversations": "Een direct bericht van een klant zonder direct bericht in beide richtingen in de 7 dagen ervoor, toegewezen aan de nieuwste advertentieklik in die chat binnen 7 dagen.",
+        "phones": "Telefoonnummers die klanten binnen 7 dagen na een advertentieklik in die chat hebben gestuurd, geteld zoals de opmerking onder de tabel uitlegt. Het totaal telt ze opnieuw, het telt nooit rijen op.",
+        "newOrders": "Bestellingen die binnen 7 dagen na een advertentieklik van de klant in een willekeurige chat zijn aangemaakt, toegewezen aan de nieuwste klik.",
+        "closedOrders": "Nieuwe bestellingen die binnen 7 dagen na die klik zijn geaccepteerd, niet geannuleerd en niet terugbetaald.",
+        "unknownOrders": "Bestellingen die zijn geaccepteerd, verzonden of voltooid zonder bekend acceptatietijdstip, zoals bestellingen uit Shopify of WooCommerce. Niet meegeteld in het sluitingspercentage.",
+        "closeRate": "Afgesloten bestellingen gedeeld door nieuwe bestellingen min onbekende bestellingen.",
+        "revenue": "Totaal van afgesloten bestellingen, een regel per valuta, nooit bij elkaar opgeteld.",
+        "spend": "Wat het advertentienetwerk voor de periode heeft gerekend, in de valuta en tijdzone van het advertentieaccount.",
+        "impressions": "Hoe vaak het advertentienetwerk de advertentie heeft getoond.",
+        "clicks": "Klikken die het advertentienetwerk heeft geteld. Alleen getotaliseerd als één netwerk is gekozen.",
+        "ctr": "Klikken gedeeld door vertoningen. Alleen getotaliseerd als één netwerk is gekozen.",
+        "cpc": "Uitgaven gedeeld door klikken. Alleen getotaliseerd als één netwerk is gekozen.",
+        "cpm": "Uitgaven per 1.000 vertoningen."
+      },
+      "row": {
+        "unknownAd": "Advertentie onbekend",
+        "unknownCampaign": "Campagne onbekend",
+        "adWithId": "{network}-advertentie {id}",
+        "googleAdWithId": "Google-advertentie {adId} · advertentiegroep {adGroupId}",
+        "campaignWithId": "{network}-campagne {id}",
+        "noNetwork": "Advertentienetwerk onbekend"
+      },
+      "missing": {
+        "noNetwork": "De klik gaf niet aan van welk advertentienetwerk hij kwam.",
+        "notConnected": "{network} is niet gekoppeld, dus de cijfers worden niet getoond.",
+        "unavailable": "De cijfers van {network} konden nu niet worden gelezen.",
+        "campaignOnly": "{network} geeft cijfers alleen per campagne. Zie het niveau Campagnes.",
+        "notReturned": "{network} heeft deze rij niet teruggegeven voor de periode.",
+        "acrossNetworks": "Niet opgeteld over netwerken heen. Kies één netwerk om het totaal te zien.",
+        "noNetworkData": "Geen cijfers van het advertentienetwerk voor deze rijen."
+      },
+      "coverage": {
+        "title": "Sommige cijfers van het advertentienetwerk ontbreken. Onze eigen cijfers zijn compleet.",
+        "item": "{network}: {reason}",
+        "notConnected": "niet gekoppeld",
+        "stale": "cijfers van {time}",
+        "retryAfter": "Probeer het over {minutes} min. opnieuw.",
+        "partial": "{count, plural, =0 {de lijst met advertentieaccounts is onvolledig} one {# advertentieaccount kon niet worden gelezen} other {# advertentieaccounts konden niet worden gelezen}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "koppel opnieuw om de cijfers van het advertentienetwerk te zien",
+          "adAccountNotFound": "het advertentieaccount is niet gevonden",
+          "accountThrottled": "het netwerk beperkt voorlopig verzoeken",
+          "appThrottled": "het netwerk beperkt voorlopig verzoeken",
+          "rateLimited": "het netwerk beperkt voorlopig verzoeken",
+          "providerUnavailable": "het netwerk reageert niet",
+          "tooManyAds": "te veel advertenties om te lezen",
+          "tooMuchData": "te veel gegevens om te lezen",
+          "rangeTooOld": "het netwerk bewaart zulke oude gegevens niet",
+          "notSupported": "we lezen de cijfers nog niet uit"
+        }
+      },
+      "wholeDays": "Geteld in hele dagen: {from} – {to}.",
+      "infoTip": {
+        "title": "Hoe deze pagina telt",
+        "body": "Elk netwerk (Meta, Google, TikTok) volgt één regel: een gesprek, telefoonnummer of bestelling gaat naar de nieuwste advertentieklik van de klant binnen 7 dagen. Bestellingen worden ook geteld. Dagen vóór het begin van het tellen tonen \"-\". Rapporten die via de API worden gelezen, blijven zoals ze waren.",
+        "dismiss": "Begrepen"
+      },
+      "sortCurrency": "Bedragen sorteren in",
+      "noMatch": "Niets komt overeen met de filters",
+      "notCountedTitle": "Niet geteld voor deze periode",
+      "tooLarge": {
+        "title": "Dit rapport is te groot",
+        "tooManyRows": "Het heeft meer dan 10.000 rijen. Beperk het datumbereik, het netwerk, het kanaal of de inboxen.",
+        "rangeTooLong": "Het bereik is langer dan 366 dagen. Kies een korter bereik."
+      },
+      "rowActions": {
+        "seeContacts": "Contacten bekijken die op deze advertentie hebben geklikt"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Foto of video toevoegen",
     "removeDestination": "Bestemming verwijderen",
     "customise": "Aanpassen voor dit kanaal",
-    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
-    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
-    "backToSharedConfirm": "Gedeelde inhoud gebruiken",
     "usesSharedContent": "Gebruikt de gedeelde inhoud",
     "channelText": "Tekst voor dit kanaal",
     "channelTextPlaceholder": "Laat leeg om de gedeelde tekst te gebruiken",
@@ -16210,7 +16312,10 @@
     "removedOn": "Verwijderd {time}",
     "dueOn": "Gepland {time}",
     "viewOnNetwork": "Bekijken op {network}",
-    "settingsTitle": "Berichtinstellingen"
+    "settingsTitle": "Berichtinstellingen",
+    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
+    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
+    "backToSharedConfirm": "Gedeelde inhoud gebruiken"
   },
   "postCommentVariables": {
     "group": "Berichtreactie",

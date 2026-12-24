@@ -9,7 +9,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { AdsTimeView } from "@/features/ads/components/ads-time-view"
-import type { AdsTimeInboxOption } from "@/features/ads/hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "@/features/ads/hooks/use-ads-fact-report-range"
 import {
   timeMetrics,
   timeReport,
@@ -58,7 +58,7 @@ vi.mock("@/lib/orpc/orpc", () => ({
 const DONG_500K = /₫\s?500,000/
 const HELP_KEY = /^ads\.time\.table\.help\./
 
-const inboxOptions: AdsTimeInboxOption[] = [
+const inboxOptions: AdsFactReportInboxOption[] = [
   { id: "11", name: "Page A", channel: "messenger" },
   { id: "12", name: "Shop line", channel: "line" },
 ]
@@ -136,6 +136,17 @@ describe("AdsTimeView", () => {
     expect(container.textContent).not.toContain("ads.time.empty")
     expect(container.textContent).not.toContain("ads.time.error")
     expect(container.querySelector("table")).toBeNull()
+  })
+
+  test("a malformed range in the URL falls back to the default range instead of crashing", async () => {
+    mocks.getTimeReport.mockResolvedValue(timeReport())
+
+    render("from=2026-11-27T09:00&to=2026-12-23T17:00")
+    await vi.waitFor(() => expect(mocks.getTimeReport).toHaveBeenCalled())
+
+    const input = mocks.getTimeReport.mock.calls.at(-1)?.[0]
+    expect(Number.isNaN(new Date(input.from).getTime())).toBe(false)
+    expect(Number.isNaN(new Date(input.to).getTime())).toBe(false)
   })
 
   test("shows an error with a retry that asks again", async () => {
@@ -376,7 +387,18 @@ describe("AdsTimeView", () => {
     await vi.waitFor(() =>
       expect(container.textContent).toContain("ads.time.empty.title"),
     )
+    expect(container.textContent).toContain("ads.time.empty.bodyNoFilters")
     expect(container.querySelector("table")).toBeNull()
+    act(() => root.unmount())
+    root = createRoot(container)
+
+    // With a filter set, the wording points at the filters.
+    render("from=2026-12-10&to=2026-12-12&network=meta")
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain("ads.time.empty.title"),
+    )
+    expect(container.textContent).not.toContain("bodyNoFilters")
+    expect(container.textContent).toContain("ads.time.empty.body")
   })
 
   test("disables the hour toggle for a range longer than 31 days", async () => {

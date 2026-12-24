@@ -1355,6 +1355,9 @@
       "adPrefix": "Anzeige",
       "allAds": "alle Anzeigen"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# Posteingang} other {# Posteingänge}}"
+    },
     "noTopic": "Kein Thema",
     "trackingSince": "Erfasst seit {date}. Frühere Aktivität ist nicht enthalten.",
     "channelOrderCreatedHint": "Bestellungen des Onlineshops werden unter „Anzahl der Bestellungen“ gezählt.",
@@ -1514,6 +1517,7 @@
       "anyConditions": "Eine der folgenden Bedingungen.",
       "label": "Kontaktfilter",
       "onlyContactsMatch": "Nur Kontakte, die übereinstimmen mit",
+      "invalidFilter": "Ungültiger Filter aus einem Link: Keine Kontakte passen dazu. Entfernen Sie ihn, um Kontakte zu sehen.",
       "moreOptions": "Weitere Optionen"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "Die Zählung beginnt, sobald diese Funktion bereitgestellt ist. Zahlen erscheinen für die Zeit danach.",
       "empty": {
         "title": "Keine Anzeigenaktivität in diesem Zeitraum",
-        "body": "Mit diesen Filtern wurde nichts gezählt. Versuche einen größeren Zeitraum."
+        "body": "Mit diesen Filtern wurde nichts gezählt. Versuche einen größeren Zeitraum.",
+        "bodyNoFilters": "In diesem Zeitraum wurde nichts gezählt. Versuchen Sie einen größeren Zeitraum."
       },
       "error": {
         "title": "Bericht konnte nicht geladen werden",
         "body": "Etwas ist schiefgelaufen. Versuche es erneut.",
         "retry": "Erneut versuchen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Berichtsebene",
+        "ad": "Anzeigen",
+        "campaign": "Kampagnen"
+      },
+      "search": "Nach Name oder ID suchen",
+      "onlyConversations": "Nur Zeilen mit Unterhaltungen",
+      "caption": "Unsere Zahlen und die Zahlen des Werbenetzwerks je Anzeige oder Kampagne",
+      "groups": {
+        "own": "Daten von ChatbotX",
+        "network": "Daten vom Werbenetzwerk"
+      },
+      "columns": {
+        "name": "Name",
+        "conversations": "Unterhaltungen",
+        "phones": "Telefonnummern",
+        "newOrders": "Neue Bestellungen",
+        "closedOrders": "Abgeschlossene Bestellungen",
+        "unknownOrders": "Unbekannte Bestellungen",
+        "closeRate": "Abschlussquote",
+        "revenue": "Umsatz",
+        "spend": "Ausgaben",
+        "impressions": "Impressionen",
+        "clicks": "Klicks",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Aktionen"
+      },
+      "help": {
+        "conversations": "Eine Direktnachricht eines Kunden ohne Direktnachricht in beide Richtungen in den 7 Tagen davor, zugeordnet dem neuesten Anzeigenklick in diesem Chat innerhalb von 7 Tagen.",
+        "phones": "Telefonnummern, die Kunden innerhalb von 7 Tagen nach einem Anzeigenklick in diesem Chat gesendet haben, gezählt wie in der Notiz unter der Tabelle beschrieben. Die Summe zählt sie neu, sie addiert nie die Zeilen.",
+        "newOrders": "Bestellungen, die innerhalb von 7 Tagen nach einem Anzeigenklick des Kunden in einem beliebigen Chat erstellt wurden, zugeordnet dem neuesten Klick.",
+        "closedOrders": "Neue Bestellungen, die innerhalb von 7 Tagen nach diesem Klick angenommen wurden, nicht storniert und nicht erstattet.",
+        "unknownOrders": "Bestellungen, die angenommen, versendet oder abgeschlossen wurden, ohne bekannten Annahmezeitpunkt, etwa Shopify- oder WooCommerce-Bestellungen. Nicht in der Abschlussquote enthalten.",
+        "closeRate": "Abgeschlossene Bestellungen geteilt durch neue Bestellungen abzüglich unbekannter Bestellungen.",
+        "revenue": "Summe der abgeschlossenen Bestellungen, eine Zeile je Währung, nie zusammengerechnet.",
+        "spend": "Was das Werbenetzwerk für den Zeitraum berechnet hat, in Währung und Zeitzone des Werbekontos.",
+        "impressions": "Wie oft das Werbenetzwerk die Anzeige ausgespielt hat.",
+        "clicks": "Klicks, die das Werbenetzwerk gezählt hat. Nur bei einem gewählten Netzwerk summiert.",
+        "ctr": "Klicks geteilt durch Impressionen. Nur bei einem gewählten Netzwerk summiert.",
+        "cpc": "Ausgaben geteilt durch Klicks. Nur bei einem gewählten Netzwerk summiert.",
+        "cpm": "Ausgaben pro 1.000 Impressionen."
+      },
+      "row": {
+        "unknownAd": "Anzeige unbekannt",
+        "unknownCampaign": "Kampagne unbekannt",
+        "adWithId": "{network}-Anzeige {id}",
+        "googleAdWithId": "Google-Anzeige {adId} · Anzeigengruppe {adGroupId}",
+        "campaignWithId": "{network}-Kampagne {id}",
+        "noNetwork": "Werbenetzwerk unbekannt"
+      },
+      "missing": {
+        "noNetwork": "Der Klick enthielt keine Angabe, von welchem Werbenetzwerk er stammt.",
+        "notConnected": "{network} ist nicht verbunden, daher werden die Zahlen nicht angezeigt.",
+        "unavailable": "Die Zahlen von {network} konnten gerade nicht gelesen werden.",
+        "campaignOnly": "{network} liefert Zahlen nur je Kampagne. Siehe Ebene Kampagnen.",
+        "notReturned": "{network} hat diese Zeile für den Zeitraum nicht geliefert.",
+        "acrossNetworks": "Nicht netzwerkübergreifend summiert. Wähle ein Netzwerk, um die Summe zu sehen.",
+        "noNetworkData": "Keine Zahlen des Werbenetzwerks für diese Zeilen."
+      },
+      "coverage": {
+        "title": "Einige Zahlen des Werbenetzwerks fehlen. Unsere eigenen Zahlen sind vollständig.",
+        "item": "{network}: {reason}",
+        "notConnected": "nicht verbunden",
+        "stale": "Zahlen von {time}",
+        "retryAfter": "Versuche es in {minutes} Min. erneut.",
+        "partial": "{count, plural, =0 {die Liste der Werbekonten ist unvollständig} one {# Werbekonto konnte nicht gelesen werden} other {# Werbekonten konnten nicht gelesen werden}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "neu verbinden, um die Zahlen des Werbenetzwerks zu sehen",
+          "adAccountNotFound": "das Werbekonto wurde nicht gefunden",
+          "accountThrottled": "das Netzwerk begrenzt Anfragen vorerst",
+          "appThrottled": "das Netzwerk begrenzt Anfragen vorerst",
+          "rateLimited": "das Netzwerk begrenzt Anfragen vorerst",
+          "providerUnavailable": "das Netzwerk antwortet nicht",
+          "tooManyAds": "zu viele Anzeigen zum Lesen",
+          "tooMuchData": "zu viele Daten zum Lesen",
+          "rangeTooOld": "das Netzwerk speichert keine so alten Daten",
+          "notSupported": "wir lesen die Zahlen noch nicht aus"
+        }
+      },
+      "wholeDays": "In ganzen Tagen gezählt: {from} – {to}.",
+      "infoTip": {
+        "title": "So zählt diese Seite",
+        "body": "Alle Netzwerke (Meta, Google, TikTok) folgen einer Regel: Eine Unterhaltung, Telefonnummer oder Bestellung geht an den neuesten Anzeigenklick des Kunden innerhalb von 7 Tagen. Bestellungen werden ebenfalls gezählt. Tage vor Beginn der Zählung zeigen \"-\". Über die API gelesene Berichte bleiben unverändert.",
+        "dismiss": "Verstanden"
+      },
+      "sortCurrency": "Beträge sortieren in",
+      "noMatch": "Keine Treffer für die Filter",
+      "notCountedTitle": "Für diesen Zeitraum nicht gezählt",
+      "tooLarge": {
+        "title": "Dieser Bericht ist zu groß",
+        "tooManyRows": "Er hat mehr als 10.000 Zeilen. Grenze den Zeitraum, das Netzwerk, den Kanal oder die Postfächer ein.",
+        "rangeTooLong": "Der Zeitraum ist länger als 366 Tage. Wähle einen kürzeren Zeitraum."
+      },
+      "rowActions": {
+        "seeContacts": "Kontakte ansehen, die auf diese Anzeige geklickt haben"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Foto oder Video hinzufügen",
     "removeDestination": "Ziel entfernen",
     "customise": "Für diesen Kanal anpassen",
-    "backToSharedTitle": "Wieder den gemeinsamen Inhalt verwenden?",
-    "backToSharedBody": "Eigener Text und eigene Dateien dieses Kanals werden entfernt und er veröffentlicht den gemeinsamen Inhalt. Wenn du das Anpassen wieder einschaltest, beginnt es mit dem gemeinsamen Inhalt.",
-    "backToSharedConfirm": "Gemeinsamen Inhalt verwenden",
     "usesSharedContent": "Verwendet den gemeinsamen Inhalt",
     "channelText": "Text für diesen Kanal",
     "channelTextPlaceholder": "Leer lassen, um den gemeinsamen Text zu verwenden",
@@ -16210,7 +16312,10 @@
     "removedOn": "Entfernt {time}",
     "dueOn": "Geplant {time}",
     "viewOnNetwork": "Auf {network} ansehen",
-    "settingsTitle": "Beitragseinstellungen"
+    "settingsTitle": "Beitragseinstellungen",
+    "backToSharedTitle": "Wieder den gemeinsamen Inhalt verwenden?",
+    "backToSharedBody": "Eigener Text und eigene Dateien dieses Kanals werden entfernt und er veröffentlicht den gemeinsamen Inhalt. Wenn du das Anpassen wieder einschaltest, beginnt es mit dem gemeinsamen Inhalt.",
+    "backToSharedConfirm": "Gemeinsamen Inhalt verwenden"
   },
   "postCommentVariables": {
     "group": "Beitragskommentar",

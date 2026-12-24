@@ -132,7 +132,7 @@ const buildConditionSchema = (
 const CRITERIA_OPERATOR_DESCRIPTION =
   "How conditions combine: `and` = contact must match all, `or` = any."
 const CRITERIA_CONDITIONS_DESCRIPTION =
-  "Conditions to combine. Each has `field`, `operator` and usually `value`; dynamic fields use `field: customField|botField|couponTopic|leaderboardScore|pipelineItem` with their id (`pipelineItem` also takes `attribute` and `pipelineId`). See `contacts.listFilterFields`."
+  "Conditions to combine. Each has `field`, `operator` and usually `value`; dynamic fields use `field: customField|botField|couponTopic|leaderboardScore|pipelineItem` with their id (`pipelineItem` also takes `attribute` and `pipelineId`; `clickedAd` takes an exact `adClick` selector instead of `value`). See `contacts.listFilterFields`."
 const CRITERIA_TIMEZONE_DESCRIPTION =
   "IANA timezone (e.g. `Asia/Ho_Chi_Minh`) used to interpret date/datetime values without an offset. Defaults to UTC."
 

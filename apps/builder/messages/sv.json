@@ -1654,6 +1654,9 @@
       "adPrefix": "annons",
       "allAds": "alla annonser"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inkorg} other {# inkorgar}}"
+    },
     "valuePlaceholder": "...",
     "yes": "Ja",
     "noTopic": "Inget ämne",
@@ -2777,12 +2780,113 @@
       "notStarted": "Räkningen startar efter att funktionen har driftsatts. Siffror visas för tiden efter det.",
       "empty": {
         "title": "Ingen annonsaktivitet under perioden",
-        "body": "Inget räknades med dessa filter. Prova ett längre datumintervall."
+        "body": "Inget räknades med dessa filter. Prova ett längre datumintervall.",
+        "bodyNoFilters": "Inget räknades under den här perioden. Prova ett bredare datumintervall."
       },
       "error": {
         "title": "Rapporten kunde inte laddas",
         "body": "Något gick fel. Försök igen.",
         "retry": "Försök igen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Rapportnivå",
+        "ad": "Annonser",
+        "campaign": "Kampanjer"
+      },
+      "search": "Sök efter namn eller ID",
+      "onlyConversations": "Endast rader med konversationer",
+      "caption": "Våra siffror och annonsnätverkets siffror per annons eller kampanj",
+      "groups": {
+        "own": "Data från ChatbotX",
+        "network": "Data från annonsnätverket"
+      },
+      "columns": {
+        "name": "Namn",
+        "conversations": "Konversationer",
+        "phones": "Telefonnummer",
+        "newOrders": "Nya beställningar",
+        "closedOrders": "Avslutade beställningar",
+        "unknownOrders": "Okända beställningar",
+        "closeRate": "Avslutsfrekvens",
+        "revenue": "Intäkter",
+        "spend": "Kostnad",
+        "impressions": "Visningar",
+        "clicks": "Klick",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Åtgärder"
+      },
+      "help": {
+        "conversations": "Ett direktmeddelande från en kund utan direktmeddelanden i någon riktning de 7 dagarna före, tillskrivet det senaste annonsklicket i den chatten inom 7 dagar.",
+        "phones": "Telefonnummer som kunder skickade i en chatt inom 7 dagar efter ett annonsklick i den chatten, räknade som noten under tabellen förklarar. Summan räknar dem på nytt, den adderar aldrig rader.",
+        "newOrders": "Beställningar som skapats inom 7 dagar efter kundens annonsklick i valfri chatt, tillskrivna det senaste klicket.",
+        "closedOrders": "Nya beställningar som godkänts inom 7 dagar efter det klicket, inte avbrutna och inte återbetalda.",
+        "unknownOrders": "Beställningar som godkänts, skickats eller slutförts utan känd godkännandetid, som Shopify- eller WooCommerce-beställningar. Ingår inte i avslutsfrekvensen.",
+        "closeRate": "Avslutade beställningar delat med nya beställningar minus okända beställningar.",
+        "revenue": "Summa av avslutade beställningar, en rad per valuta, aldrig sammanlagda.",
+        "spend": "Vad annonsnätverket har debiterat för perioden, i annonskontots valuta och tidszon.",
+        "impressions": "Hur många gånger annonsnätverket visade annonsen.",
+        "clicks": "Klick som annonsnätverket räknat. Summeras bara när ett nätverk är valt.",
+        "ctr": "Klick delat med visningar. Summeras bara när ett nätverk är valt.",
+        "cpc": "Kostnad delat med klick. Summeras bara när ett nätverk är valt.",
+        "cpm": "Kostnad per 1 000 visningar."
+      },
+      "row": {
+        "unknownAd": "Annons okänd",
+        "unknownCampaign": "Kampanj okänd",
+        "adWithId": "{network}-annons {id}",
+        "googleAdWithId": "Google-annons {adId} · annonsgrupp {adGroupId}",
+        "campaignWithId": "{network}-kampanj {id}",
+        "noNetwork": "Annonsnätverk okänt"
+      },
+      "missing": {
+        "noNetwork": "Klicket angav inte vilket annonsnätverk det kom från.",
+        "notConnected": "{network} är inte anslutet, så dess siffror visas inte.",
+        "unavailable": "Siffrorna från {network} kunde inte läsas just nu.",
+        "campaignOnly": "{network} ger bara siffror per kampanj. Se nivån Kampanjer.",
+        "notReturned": "{network} returnerade inte den här raden för perioden.",
+        "acrossNetworks": "Inte sammanlagt över nätverk. Välj ett nätverk för att se summan.",
+        "noNetworkData": "Inga siffror från annonsnätverket för dessa rader."
+      },
+      "coverage": {
+        "title": "Vissa siffror från annonsnätverket saknas. Våra egna siffror är kompletta.",
+        "item": "{network}: {reason}",
+        "notConnected": "inte anslutet",
+        "stale": "siffror från {time}",
+        "retryAfter": "Försök igen om {minutes} min.",
+        "partial": "{count, plural, =0 {listan över annonskonton är ofullständig} one {# annonskonto kunde inte läsas} other {# annonskonton kunde inte läsas}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "anslut igen för att se siffrorna från annonsnätverket",
+          "adAccountNotFound": "annonskontot hittades inte",
+          "accountThrottled": "nätverket begränsar förfrågningar för tillfället",
+          "appThrottled": "nätverket begränsar förfrågningar för tillfället",
+          "rateLimited": "nätverket begränsar förfrågningar för tillfället",
+          "providerUnavailable": "nätverket svarar inte",
+          "tooManyAds": "för många annonser att läsa",
+          "tooMuchData": "för mycket data att läsa",
+          "rangeTooOld": "nätverket sparar inte så gammal data",
+          "notSupported": "vi läser inte dess siffror än"
+        }
+      },
+      "wholeDays": "Räknat i hela dagar: {from} – {to}.",
+      "infoTip": {
+        "title": "Så räknar den här sidan",
+        "body": "Varje nätverk (Meta, Google, TikTok) följer en regel: en konversation, ett telefonnummer eller en beställning går till kundens senaste annonsklick inom 7 dagar. Beställningar räknas också. Dagar före räkningens start visar \"-\". Rapporter som läses via API:et förblir som de var.",
+        "dismiss": "Uppfattat"
+      },
+      "sortCurrency": "Sortera belopp i",
+      "noMatch": "Inget matchar filtren",
+      "notCountedTitle": "Inte räknat för den här perioden",
+      "tooLarge": {
+        "title": "Den här rapporten är för stor",
+        "tooManyRows": "Den har fler än 10 000 rader. Begränsa datumintervallet, nätverket, kanalen eller inkorgarna.",
+        "rangeTooLong": "Intervallet är längre än 366 dagar. Välj ett kortare intervall."
+      },
+      "rowActions": {
+        "seeContacts": "Visa kontakter som klickade på den här annonsen"
       }
     }
   },
@@ -3159,7 +3263,8 @@
       "anyConditions": "Något av villkoren nedan.",
       "label": "Kontaktfilter",
       "moreOptions": "Fler alternativ",
-      "onlyContactsMatch": "Endast kontakter som matchar"
+      "onlyContactsMatch": "Endast kontakter som matchar",
+      "invalidFilter": "Ogiltigt filter från en länk: inga kontakter matchar det. Ta bort det för att se kontakter."
     },
     "contactId": {
       "label": "Kontakt-ID"
@@ -15861,9 +15966,6 @@
     "addMedia": "Lägg till foto eller video",
     "removeDestination": "Ta bort mål",
     "customise": "Anpassa för den här kanalen",
-    "backToSharedTitle": "Använda det gemensamma innehållet igen?",
-    "backToSharedBody": "Kanalens egen text och egna filer tas bort och den publicerar det gemensamma innehållet. Slår du på anpassning igen börjar den från det gemensamma innehållet.",
-    "backToSharedConfirm": "Använd det gemensamma innehållet",
     "usesSharedContent": "Använder det delade innehållet",
     "channelText": "Text för den här kanalen",
     "channelTextPlaceholder": "Lämna tomt för att använda den delade texten",
@@ -16210,7 +16312,10 @@
     "removedOn": "Borttaget {time}",
     "dueOn": "Planerat {time}",
     "viewOnNetwork": "Visa på {network}",
-    "settingsTitle": "Inläggets inställningar"
+    "settingsTitle": "Inläggets inställningar",
+    "backToSharedTitle": "Använda det gemensamma innehållet igen?",
+    "backToSharedBody": "Kanalens egen text och egna filer tas bort och den publicerar det gemensamma innehållet. Slår du på anpassning igen börjar den från det gemensamma innehållet.",
+    "backToSharedConfirm": "Använd det gemensamma innehållet"
   },
   "postCommentVariables": {
     "group": "Inläggskommentar",

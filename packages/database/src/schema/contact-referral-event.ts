@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm"
+import { type AnyColumn, type SQL, sql } from "drizzle-orm"
 import {
   check,
   index,
@@ -36,6 +36,20 @@ type ContactReferralEventMetadata = {
   // TikTok: the ad account the clicked ad belongs to.
   advertiserId?: string | null
 }
+
+/**
+ * The ad key of a touch, in SQL: the ad id, or `adGroupId~adId` for Google;
+ * NULL when the ad is unknown. The same rule as `adKeyOf`
+ * (business `ads-attribution/fact-payload.ts`), empty strings included. The
+ * clicked-ad index is built on this expression, so a query must use it
+ * verbatim to reach the index.
+ */
+export const contactReferralEventAdKeySql = (columns: {
+  provider: AnyColumn
+  adId: AnyColumn
+  adGroupId: AnyColumn
+}): SQL =>
+  sql`(CASE WHEN ${columns.provider} = 'google' THEN NULLIF(${columns.adGroupId}, '') || '~' || NULLIF(${columns.adId}, '') ELSE NULLIF(${columns.adId}, '') END)`
 
 /**
  * Append-only log of every referral a contact arrived through. Unlike
@@ -120,6 +134,19 @@ export const contactReferralEventModel = pgTable(
         table.contactInboxId,
         table.occurredAt.desc(),
         table.id.desc(),
+      )
+      .where(sql`${table.type} = 'ad'`),
+    // Contacts who clicked one ad of one network in a time range (the
+    // clicked-ad contact filter). The migration adds INCLUDE (channel,
+    // contactInboxId) so channel and inbox scopes are read from the index;
+    // drizzle has no INCLUDE.
+    index("ContactReferralEvent_clicked_ad_idx")
+      .on(
+        table.workspaceId,
+        table.provider,
+        contactReferralEventAdKeySql(table),
+        table.occurredAt,
+        table.contactId,
       )
       .where(sql`${table.type} = 'ad'`),
     check(

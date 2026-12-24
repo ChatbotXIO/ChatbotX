@@ -2,7 +2,10 @@
 
 import { describe, expect, test } from "vitest"
 import { formatAdMetric } from "@/features/ads/lib/format-ads-metric"
-import { resolveAdsRange } from "@/features/ads/schema/ads-overview-search-params"
+import {
+  adsPageParsers,
+  resolveAdsRange,
+} from "@/features/ads/schema/ads-overview-search-params"
 
 const context = { locale: "en", currency: "USD" }
 
@@ -74,5 +77,15 @@ describe("resolveAdsRange", () => {
     expect(
       resolveAdsRange({ from: "2020-01-01", to: "2026-03-29" }, march),
     ).toEqual({ from: "2025-03-29", to: "2026-03-29", clamped: true })
+  })
+})
+
+describe("adsPageParsers from/to", () => {
+  test("accept only a real YYYY-MM-DD day", () => {
+    expect(adsPageParsers.from.parse("2026-12-10")).toBe("2026-12-10")
+    for (const value of ["2026-11-27T09:00", "2026-02-30", "2026-13-01", "x"]) {
+      expect(adsPageParsers.from.parse(value)).toBeNull()
+      expect(adsPageParsers.to.parse(value)).toBeNull()
+    }
   })
 })

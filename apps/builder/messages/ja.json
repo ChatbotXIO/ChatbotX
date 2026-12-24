@@ -1355,6 +1355,9 @@
       "adPrefix": "広告",
       "allAds": "すべての広告"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# 件の受信箱} other {# 件の受信箱}}"
+    },
     "noTopic": "トピックなし",
     "trackingSince": "{date} から記録されています。それ以前のアクティビティは含まれません。",
     "channelOrderCreatedHint": "オンラインストアの注文は「注文数」で集計されます。",
@@ -1514,6 +1517,7 @@
       "anyConditions": "以下のいずれかの条件",
       "label": "連絡先フィルター",
       "onlyContactsMatch": "次の条件に一致する連絡先のみ",
+      "invalidFilter": "リンクのフィルターが無効です。一致する連絡先はありません。連絡先を表示するには削除してください。",
       "moreOptions": "その他のオプション"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "集計はこの機能の公開後に始まります。数値はそれ以降の期間に表示されます。",
       "empty": {
         "title": "この期間に広告の動きはありません",
-        "body": "これらの条件で集計された項目はありません。より広い期間をお試しください。"
+        "body": "これらの条件で集計された項目はありません。より広い期間をお試しください。",
+        "bodyNoFilters": "この期間には何もカウントされていません。期間を広げてお試しください。"
       },
       "error": {
         "title": "レポートを読み込めませんでした",
         "body": "問題が発生しました。もう一度お試しください。",
         "retry": "再試行"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "レポートのレベル",
+        "ad": "広告",
+        "campaign": "キャンペーン"
+      },
+      "search": "名前またはIDで検索",
+      "onlyConversations": "会話がある行のみ",
+      "caption": "広告またはキャンペーンごとの自社の数値と広告ネットワークの数値",
+      "groups": {
+        "own": "ChatbotXのデータ",
+        "network": "広告ネットワークのデータ"
+      },
+      "columns": {
+        "name": "名前",
+        "conversations": "会話",
+        "phones": "電話番号",
+        "newOrders": "新規注文",
+        "closedOrders": "成約した注文",
+        "unknownOrders": "不明な注文",
+        "closeRate": "成約率",
+        "revenue": "売上",
+        "spend": "費用",
+        "impressions": "インプレッション",
+        "clicks": "クリック",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "操作"
+      },
+      "help": {
+        "conversations": "直前の7日間にどちらの方向のダイレクトメッセージもなかったお客様のダイレクトメッセージ。そのチャットで7日以内の最新の広告クリックに計上されます。",
+        "phones": "お客様がそのチャットで広告をクリックしてから7日以内にチャットで送った電話番号。表の下の注記のとおりに数えます。合計は数え直したもので、行を足し合わせることはありません。",
+        "newOrders": "お客様がいずれかのチャットで広告をクリックしてから7日以内に作成された注文。最新のクリックに計上されます。",
+        "closedOrders": "そのクリックから7日以内に承認された新規注文で、キャンセルも返金もされていないもの。",
+        "unknownOrders": "承認・発送・完了済みで、承認時刻が不明な注文（ShopifyやWooCommerceの注文など）。成約率には含めません。",
+        "closeRate": "成約した注文を、新規注文から不明な注文を引いた数で割った値。",
+        "revenue": "成約した注文の合計。通貨ごとに1行で、合算はしません。",
+        "spend": "期間中に広告ネットワークが請求した金額。広告アカウントの通貨とタイムゾーンで表示します。",
+        "impressions": "広告ネットワークが広告を表示した回数。",
+        "clicks": "広告ネットワークが数えたクリック数。ネットワークを1つ選んだときだけ合計します。",
+        "ctr": "クリック数をインプレッションで割った値。ネットワークを1つ選んだときだけ合計します。",
+        "cpc": "費用をクリック数で割った値。ネットワークを1つ選んだときだけ合計します。",
+        "cpm": "1,000インプレッションあたりの費用。"
+      },
+      "row": {
+        "unknownAd": "広告不明",
+        "unknownCampaign": "キャンペーン不明",
+        "adWithId": "{network}広告 {id}",
+        "googleAdWithId": "Google広告 {adId} · 広告グループ {adGroupId}",
+        "campaignWithId": "{network}キャンペーン {id}",
+        "noNetwork": "広告ネットワーク不明"
+      },
+      "missing": {
+        "noNetwork": "クリックに、どの広告ネットワークから来たかの情報がありませんでした。",
+        "notConnected": "{network}が接続されていないため、数値は表示されません。",
+        "unavailable": "{network}の数値を現在読み取れませんでした。",
+        "campaignOnly": "{network}は数値をキャンペーン単位でのみ提供します。キャンペーンのレベルをご覧ください。",
+        "notReturned": "{network}はこの期間のこの行を返しませんでした。",
+        "acrossNetworks": "ネットワーク間では合算しません。合計を見るにはネットワークを1つ選んでください。",
+        "noNetworkData": "これらの行には広告ネットワークの数値がありません。"
+      },
+      "coverage": {
+        "title": "広告ネットワークの数値の一部がありません。自社の数値は完全です。",
+        "item": "{network}：{reason}",
+        "notConnected": "未接続",
+        "stale": "{time}時点の数値",
+        "retryAfter": "{minutes}分後にもう一度お試しください。",
+        "partial": "{count, plural, =0 {広告アカウントの一覧が不完全です} one {#件の広告アカウントを読み取れませんでした} other {#件の広告アカウントを読み取れませんでした}}（{reason}）",
+        "reasons": {
+          "reconnectRequired": "広告ネットワークの数値を見るには再接続してください",
+          "adAccountNotFound": "広告アカウントが見つかりません",
+          "accountThrottled": "ネットワークがいまリクエストを制限しています",
+          "appThrottled": "ネットワークがいまリクエストを制限しています",
+          "rateLimited": "ネットワークがいまリクエストを制限しています",
+          "providerUnavailable": "ネットワークが応答していません",
+          "tooManyAds": "読み取る広告が多すぎます",
+          "tooMuchData": "読み取るデータが多すぎます",
+          "rangeTooOld": "ネットワークがこれほど古いデータを保持していません",
+          "notSupported": "その数値はまだ読み取っていません"
+        }
+      },
+      "wholeDays": "日単位で集計：{from} – {to}。",
+      "infoTip": {
+        "title": "このページの集計方法",
+        "body": "どのネットワーク（Meta、Google、TikTok）も同じルールです。会話、電話番号、注文は、7日以内のお客様の最新の広告クリックに計上されます。注文も集計します。集計開始前の日は「\"-\"」と表示されます。APIで読み取るレポートはこれまでどおりです。",
+        "dismiss": "わかりました"
+      },
+      "sortCurrency": "金額の並べ替えに使う通貨",
+      "noMatch": "フィルターに一致するものがありません",
+      "notCountedTitle": "この期間は集計していません",
+      "tooLarge": {
+        "title": "このレポートは大きすぎます",
+        "tooManyRows": "10,000行を超えています。日付範囲、ネットワーク、チャネル、受信トレイを絞り込んでください。",
+        "rangeTooLong": "範囲が366日を超えています。もっと短い範囲を選んでください。"
+      },
+      "rowActions": {
+        "seeContacts": "この広告をクリックした連絡先を見る"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "写真または動画を追加",
     "removeDestination": "公開先を削除",
     "customise": "このチャネル用にカスタマイズ",
-    "backToSharedTitle": "共通の内容に戻しますか？",
-    "backToSharedBody": "このチャネル独自のテキストとファイルは削除され、共通の内容が投稿されます。再びカスタマイズすると共通の内容から始まります。",
-    "backToSharedConfirm": "共通の内容を使う",
     "usesSharedContent": "共通コンテンツを使用",
     "channelText": "このチャネル用のテキスト",
     "channelTextPlaceholder": "空欄の場合は共通テキストを使用します",
@@ -16210,7 +16312,10 @@
     "removedOn": "削除 {time}",
     "dueOn": "予定 {time}",
     "viewOnNetwork": "{network} で見る",
-    "settingsTitle": "投稿の設定"
+    "settingsTitle": "投稿の設定",
+    "backToSharedTitle": "共通の内容に戻しますか？",
+    "backToSharedBody": "このチャネル独自のテキストとファイルは削除され、共通の内容が投稿されます。再びカスタマイズすると共通の内容から始まります。",
+    "backToSharedConfirm": "共通の内容を使う"
   },
   "postCommentVariables": {
     "group": "投稿へのコメント",

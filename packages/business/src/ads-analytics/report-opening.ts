@@ -49,14 +49,16 @@ export function metaInsightsEarliestDay(now: Date = new Date()): string {
 }
 
 /**
- * The checks every report of an ad account makes before any Meta call: the
- * range bounds (`ConversionsRequestError` when it predates what Meta keeps),
- * the inbox selection, whether the workspace has any reporting source and what
- * the report is over.
+ * The checks every report of an ad account makes before resolving what it is
+ * over: the range bounds (`ConversionsRequestError` when it predates what Meta
+ * keeps), the inbox selection and whether the workspace has any reporting
+ * source.
  */
-export async function openReport(
+export async function openReportSources(
   input: ParsedReportRangeInput,
-): Promise<{ failure: AdPerformanceReportFailure } | ReportOpening> {
+): Promise<
+  { failure: AdPerformanceReportFailure } | Omit<ReportOpening, "accountScope">
+> {
   // Before anything else: a bad selection is the caller's input (400), never an "all inboxes" report.
   const inboxScope = input.inboxIds
     ? await resolveReportInboxScope({
@@ -84,11 +86,22 @@ export async function openReport(
   if (sources.sources.length === 0) {
     return { failure: { state: "notConnected" } }
   }
-  const resolved = await resolveReportAccountScope(input, sources)
+  return { inboxScope, sources }
+}
+
+/** `openReportSources`, then what the report is over. */
+export async function openReport(
+  input: ParsedReportRangeInput,
+): Promise<{ failure: AdPerformanceReportFailure } | ReportOpening> {
+  const opened = await openReportSources(input)
+  if ("failure" in opened) {
+    return opened
+  }
+  const resolved = await resolveReportAccountScope(input, opened.sources)
   if ("failure" in resolved) {
     return resolved
   }
-  return { inboxScope, sources, accountScope: resolved.scope }
+  return { ...opened, accountScope: resolved.scope }
 }
 
 /**

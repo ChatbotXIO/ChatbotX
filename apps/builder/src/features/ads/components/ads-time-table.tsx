@@ -4,7 +4,6 @@ import type {
   AdsTimeReport,
   AdsTimeReportMetrics,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
-import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import {
   TableBody,
   TableCell,
@@ -12,15 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { InfoIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useId } from "react"
 import {
   type AdsTimeNetworkColumn,
   adConversationTotal,
@@ -28,11 +20,21 @@ import {
   formatCloseRate,
   formatRevenue,
   isProvisional,
-  NETWORK_LABELS,
   networkColumns,
   networkCount,
+  networkLabel,
 } from "../lib/ads-time-report"
 import { formatCount } from "../lib/format-ads-metric"
+import {
+  ColumnHelp,
+  MissingValue,
+  notCountedReason,
+  PHONES_NOTE_KEYS,
+  ProvisionalBadge,
+  ReportValueLines,
+  STICKY_FIRST,
+  STICKY_FIRST_TOTAL,
+} from "./ads-report-table-parts"
 
 type CellKind = "conversation" | "order"
 
@@ -45,60 +47,14 @@ type Cell = {
 
 type Header = { id: string; label: string; help: string }
 
-const PHONES_NOTE_KEYS = {
-  perAdClick: "ads.time.table.phonesNote.perAdClick",
-  perContact: "ads.time.table.phonesNote.perContact",
-  perMessage: "ads.time.table.phonesNote.perMessage",
-} as const satisfies Record<AdsTimeReport["phoneCountMode"], string>
-
-const STICKY_FIRST = "sticky left-0 z-10 bg-background"
-const STICKY_FIRST_TOTAL = "sticky left-0 z-10 bg-muted"
-
 const missingReason = (
   coverage: AdsTimeReportMetrics["coverage"],
   t: ReturnType<typeof useTranslations>,
   locale: string,
-): string => {
-  if (coverage.complete) {
-    return t("ads.time.unavailableWithNetwork")
-  }
-  if (!coverage.countedSince) {
-    return t("ads.time.notCountedYet")
-  }
-  return t("ads.time.notCounted", {
-    since: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-      new Date(coverage.countedSince),
-    ),
-  })
-}
-
-/** A value the report does not have: "-", with the reason a reader can reach by hover or keyboard. */
-function MissingValue({
-  coverage,
-}: {
-  coverage: AdsTimeReportMetrics["coverage"]
-}) {
-  const t = useTranslations()
-  const locale = useLocale()
-  const reason = missingReason(coverage, t, locale)
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            aria-label={reason}
-            className="cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-            data-missing
-            type="button"
-          />
-        }
-      >
-        -
-      </TooltipTrigger>
-      <TooltipContent className="max-w-xs">{reason}</TooltipContent>
-    </Tooltip>
-  )
-}
+): string =>
+  coverage.complete
+    ? t("ads.time.unavailableWithNetwork")
+    : notCountedReason(coverage, t, locale)
 
 function CellValue({
   cell,
@@ -107,6 +63,8 @@ function CellValue({
   cell: Cell
   metrics: AdsTimeReportMetrics
 }) {
+  const t = useTranslations()
+  const locale = useLocale()
   if (cell.text === null) {
     const coverage =
       cell.kind === "order" ? metrics.orderCoverage : metrics.coverage
@@ -114,19 +72,11 @@ function CellValue({
     return cell.kind === "order" && coverage.complete ? (
       "-"
     ) : (
-      <MissingValue coverage={coverage} />
+      <MissingValue reason={missingReason(coverage, t, locale)} />
     )
   }
   if (Array.isArray(cell.text)) {
-    return cell.text.length === 0 ? (
-      "0"
-    ) : (
-      <ul className="flex flex-col">
-        {cell.text.map((amount) => (
-          <li key={amount}>{amount}</li>
-        ))}
-      </ul>
-    )
+    return <ReportValueLines lines={cell.text} />
   }
   return cell.text
 }
@@ -134,32 +84,13 @@ function CellValue({
 /** A column title with a one-line explanation, reachable by hover, focus and screen readers. */
 function ColumnHeader({ header }: { header: Header }) {
   const t = useTranslations()
-  const helpId = useId()
   return (
     <span className="inline-flex items-center justify-end gap-1">
       {header.label}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <button
-              aria-describedby={helpId}
-              aria-label={t("ads.time.table.helpLabel", {
-                column: header.label,
-              })}
-              className="cursor-help rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-              type="button"
-            />
-          }
-        >
-          <InfoIcon aria-hidden className="size-3.5" />
-        </TooltipTrigger>
-        <TooltipContent className="max-w-xs font-normal">
-          {header.help}
-        </TooltipContent>
-      </Tooltip>
-      <span className="sr-only" id={helpId}>
-        {header.help}
-      </span>
+      <ColumnHelp
+        help={header.help}
+        helpLabel={t("ads.time.table.helpLabel", { column: header.label })}
+      />
     </span>
   )
 }
@@ -279,7 +210,7 @@ export function AdsTimeTable({
     ...networks.map((network) => ({
       id: `network-${network ?? "other"}`,
       label: t("ads.time.table.networkConversations", {
-        network: network ? NETWORK_LABELS[network] : t("ads.time.networkOther"),
+        network: networkLabel(network, t),
       }),
       help: t("ads.time.table.help.network"),
     })),
@@ -361,22 +292,10 @@ export function AdsTimeTable({
                   <span className="flex items-center gap-2">
                     {label}
                     {isProvisional(item, report.provisionalSince) ? (
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <Badge
-                              className="cursor-help font-normal"
-                              tabIndex={0}
-                              variant="outline"
-                            />
-                          }
-                        >
-                          {t("ads.time.provisional")}
-                        </TooltipTrigger>
-                        <TooltipContent className="max-w-xs">
-                          {t("ads.time.provisionalHint")}
-                        </TooltipContent>
-                      </Tooltip>
+                      <ProvisionalBadge
+                        hint={t("ads.time.provisionalHint")}
+                        label={t("ads.time.provisional")}
+                      />
                     ) : null}
                   </span>
                 }

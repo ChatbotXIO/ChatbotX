@@ -79,6 +79,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getAttributedAds",
+    "path": "/v1/ads/reports/attributed-ads",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getCampaignAdAccountDetails",
     "path": "/v1/ads/campaigns/ad-accounts/{adAccountId}",
   },

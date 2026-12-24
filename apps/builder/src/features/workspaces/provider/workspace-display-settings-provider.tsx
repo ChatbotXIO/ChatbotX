@@ -19,21 +19,34 @@ const WorkspaceDisplaySettingsContext = createContext<TimeDisplayFormat>(
   DEFAULT_TIME_DISPLAY_FORMAT,
 )
 
+// `null` outside the provider: `useWorkspaceTimezone` falls back to the browser's.
+const WorkspaceTimezoneContext = createContext<string | null>(null)
+
 /**
- * Controlled: the value is the server row's `timeDisplayFormat`, re-seeded by
- * `router.refresh()`. There is deliberately no internal state to drift.
+ * Controlled: the values are the server row's `timeDisplayFormat` and
+ * (resolved) `timezone`, re-seeded by `router.refresh()`. There is
+ * deliberately no internal state to drift.
  */
 export const WorkspaceDisplaySettingsProvider = ({
   timeDisplayFormat,
+  timezone,
   children,
 }: {
   timeDisplayFormat: TimeDisplayFormat
+  /** The workspace's resolved IANA zone; absent (tests, previews) = the browser's. */
+  timezone?: string
   children: ReactNode
 }) => (
   <WorkspaceDisplaySettingsContext.Provider value={timeDisplayFormat}>
-    {children}
+    <WorkspaceTimezoneContext.Provider value={timezone ?? null}>
+      {children}
+    </WorkspaceTimezoneContext.Provider>
   </WorkspaceDisplaySettingsContext.Provider>
 )
+
+/** The workspace's IANA timezone; the browser's outside a workspace. */
+export const useWorkspaceTimezone = (): string =>
+  useContext(WorkspaceTimezoneContext) ?? getBrowserTimezone()
 
 type DateTimeInput = Parameters<ReturnType<typeof useFormatter>["dateTime"]>[0]
 

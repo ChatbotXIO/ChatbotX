@@ -1272,12 +1272,113 @@
       "notStarted": "Numărarea începe după lansarea acestei funcții. Cifrele apar pentru perioada de după.",
       "empty": {
         "title": "Nicio activitate de reclame în această perioadă",
-        "body": "Nu s-a numărat nimic cu aceste filtre. Încearcă un interval mai larg."
+        "body": "Nu s-a numărat nimic cu aceste filtre. Încearcă un interval mai larg.",
+        "bodyNoFilters": "Nu s-a numărat nimic în această perioadă. Încercați un interval de date mai larg."
       },
       "error": {
         "title": "Raportul nu a putut fi încărcat",
         "body": "Ceva nu a mers. Încearcă din nou.",
         "retry": "Încearcă din nou"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Nivelul raportului",
+        "ad": "Reclame",
+        "campaign": "Campanii"
+      },
+      "search": "Caută după nume sau ID",
+      "onlyConversations": "Doar rândurile cu conversații",
+      "caption": "Cifrele noastre și cele ale rețelei de reclame pe reclamă sau campanie",
+      "groups": {
+        "own": "Date din ChatbotX",
+        "network": "Date de la rețeaua de reclame"
+      },
+      "columns": {
+        "name": "Nume",
+        "conversations": "Conversații",
+        "phones": "Telefoane",
+        "newOrders": "Comenzi noi",
+        "closedOrders": "Comenzi încheiate",
+        "unknownOrders": "Comenzi necunoscute",
+        "closeRate": "Rata de încheiere",
+        "revenue": "Venituri",
+        "spend": "Cheltuieli",
+        "impressions": "Afișări",
+        "clicks": "Clicuri",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Acțiuni"
+      },
+      "help": {
+        "conversations": "Un mesaj direct de la un client fără mesaje directe în niciun sens în cele 7 zile dinainte, atribuit ultimului clic pe o reclamă în acel chat în 7 zile.",
+        "phones": "Numere de telefon trimise de clienți într-un chat în 7 zile după un clic pe o reclamă în acel chat, numărate așa cum explică nota de sub tabel. Totalul le numără din nou, nu adună niciodată rândurile.",
+        "newOrders": "Comenzi create în 7 zile după un clic al clientului pe o reclamă, în orice chat, atribuite ultimului clic.",
+        "closedOrders": "Comenzi noi acceptate în 7 zile după acel clic, neanulate și nerambursate.",
+        "unknownOrders": "Comenzi acceptate, expediate sau finalizate fără o oră de acceptare cunoscută, cum sunt comenzile Shopify sau WooCommerce. Nu intră în rata de încheiere.",
+        "closeRate": "Comenzi încheiate împărțite la comenzi noi minus comenzi necunoscute.",
+        "revenue": "Totalul comenzilor încheiate, un rând pe monedă, niciodată adunate între ele.",
+        "spend": "Ce a taxat rețeaua de reclame pentru perioadă, în moneda și fusul orar al contului de reclame.",
+        "impressions": "De câte ori a afișat rețeaua de reclame reclama.",
+        "clicks": "Clicuri numărate de rețeaua de reclame. Totalizat doar când este aleasă o rețea.",
+        "ctr": "Clicuri împărțite la afișări. Totalizat doar când este aleasă o rețea.",
+        "cpc": "Cheltuieli împărțite la clicuri. Totalizat doar când este aleasă o rețea.",
+        "cpm": "Cheltuieli la 1.000 de afișări."
+      },
+      "row": {
+        "unknownAd": "Reclamă necunoscută",
+        "unknownCampaign": "Campanie necunoscută",
+        "adWithId": "Reclama {network} {id}",
+        "googleAdWithId": "Reclama Google {adId} · grup de reclame {adGroupId}",
+        "campaignWithId": "Campania {network} {id}",
+        "noNetwork": "Rețea de reclame necunoscută"
+      },
+      "missing": {
+        "noNetwork": "Clicul nu a indicat de la ce rețea de reclame provine.",
+        "notConnected": "{network} nu este conectat, de aceea cifrele lui nu sunt afișate.",
+        "unavailable": "Cifrele {network} nu au putut fi citite acum.",
+        "campaignOnly": "{network} oferă cifrele doar pe campanie. Vezi nivelul Campanii.",
+        "notReturned": "{network} nu a returnat acest rând pentru perioadă.",
+        "acrossNetworks": "Nu se adună între rețele. Alege o rețea ca să vezi totalul.",
+        "noNetworkData": "Nu există cifre de la rețeaua de reclame pentru aceste rânduri."
+      },
+      "coverage": {
+        "title": "Lipsesc unele cifre de la rețeaua de reclame. Cifrele noastre sunt complete.",
+        "item": "{network}: {reason}",
+        "notConnected": "neconectat",
+        "stale": "cifre din {time}",
+        "retryAfter": "Încearcă din nou peste {minutes} min.",
+        "partial": "{count, plural, =0 {lista conturilor de publicitate este incompletă} one {# cont de publicitate nu a putut fi citit} other {# conturi de publicitate nu au putut fi citite}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reconectează-te ca să vezi cifrele de la rețeaua de reclame",
+          "adAccountNotFound": "contul de reclame nu a fost găsit",
+          "accountThrottled": "rețeaua limitează cererile pentru moment",
+          "appThrottled": "rețeaua limitează cererile pentru moment",
+          "rateLimited": "rețeaua limitează cererile pentru moment",
+          "providerUnavailable": "rețeaua nu răspunde",
+          "tooManyAds": "prea multe reclame de citit",
+          "tooMuchData": "prea multe date de citit",
+          "rangeTooOld": "rețeaua nu păstrează date atât de vechi",
+          "notSupported": "nu citim încă cifrele ei"
+        }
+      },
+      "wholeDays": "Numărat în zile întregi: {from} – {to}.",
+      "infoTip": {
+        "title": "Cum numără această pagină",
+        "body": "Fiecare rețea (Meta, Google, TikTok) urmează o singură regulă: o conversație, un număr de telefon sau o comandă merge la ultimul clic al clientului pe o reclamă în 7 zile. Se numără și comenzile. Zilele de dinaintea începerii numărării afișează \"-\". Rapoartele citite prin API rămân cum erau.",
+        "dismiss": "Am înțeles"
+      },
+      "sortCurrency": "Sortează sumele în",
+      "noMatch": "Nimic nu se potrivește cu filtrele",
+      "notCountedTitle": "Nenumărat pentru această perioadă",
+      "tooLarge": {
+        "title": "Acest raport este prea mare",
+        "tooManyRows": "Are mai mult de 10.000 de rânduri. Restrânge intervalul de date, rețeaua, canalul sau căsuțele de intrare.",
+        "rangeTooLong": "Intervalul depășește 366 de zile. Alege un interval mai scurt."
+      },
+      "rowActions": {
+        "seeContacts": "Vezi contactele care au dat clic pe această reclamă"
       }
     }
   },
@@ -3054,6 +3155,9 @@
       "adPrefix": "anunț",
       "allAds": "toate anunțurile"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxuri}}"
+    },
     "noTopic": "Fără subiect",
     "trackingSince": "Urmărit din {date}. Activitatea anterioară nu este inclusă.",
     "channelOrderCreatedHint": "Comenzile din magazinul online sunt numărate la \"Număr de comenzi\".",
@@ -3213,6 +3317,7 @@
       "anyConditions": "Oricare dintre condițiile de mai jos.",
       "label": "Filtru de contacte",
       "onlyContactsMatch": "Numai contactele care corespund",
+      "invalidFilter": "Filtru nevalid dintr-un link: nicio persoană de contact nu corespunde. Eliminați-l pentru a vedea contactele.",
       "moreOptions": "Mai multe opțiuni"
     },
     "contactNote": {
@@ -15861,9 +15966,6 @@
     "addMedia": "Adaugă fotografie sau videoclip",
     "removeDestination": "Elimină destinația",
     "customise": "Personalizează pentru acest canal",
-    "backToSharedTitle": "Folosești din nou conținutul comun?",
-    "backToSharedBody": "Textul și fișierele proprii ale acestui canal sunt șterse și va publica conținutul comun. Dacă reactivezi personalizarea, pornește de la conținutul comun.",
-    "backToSharedConfirm": "Folosește conținutul comun",
     "usesSharedContent": "Folosește conținutul comun",
     "channelText": "Text pentru acest canal",
     "channelTextPlaceholder": "Lasă gol pentru a folosi textul comun",
@@ -16210,7 +16312,10 @@
     "removedOn": "Eliminat {time}",
     "dueOn": "Programat {time}",
     "viewOnNetwork": "Vezi pe {network}",
-    "settingsTitle": "Setările postării"
+    "settingsTitle": "Setările postării",
+    "backToSharedTitle": "Folosești din nou conținutul comun?",
+    "backToSharedBody": "Textul și fișierele proprii ale acestui canal sunt șterse și va publica conținutul comun. Dacă reactivezi personalizarea, pornește de la conținutul comun.",
+    "backToSharedConfirm": "Folosește conținutul comun"
   },
   "postCommentVariables": {
     "group": "Comentariu la postare",

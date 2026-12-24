@@ -1,8 +1,10 @@
 import {
   CONTACT_ACTIVITY_FILTERS,
+  clickedAdSelectorSchema,
   contactBotPauseKindFilterValues,
   contactBotResumesAtOperators,
   contactBotStateFilterValues,
+  contactFilterFields,
   isContactActivityFilterField,
   type OperatorType,
   operatorTypes,
@@ -314,144 +316,202 @@ const identifierValueSchema = z
   .min(1)
   .max(MAX_CONTACT_IDENTIFIER_LENGTH)
 
+const staticFieldConditionShape = <T extends string>(field: T) => {
+  const valueSchema = getExactMatchField(field)
+    ? identifierValueSchema
+    : sampleStringSchema
+  return {
+    field: z
+      .literal(field)
+      .describe(
+        "Contact filter field key. Valid keys and their operators are listed by `contacts.listFilterFields`.",
+      ),
+    operator: operatorTypes.describe(
+      "Comparison operator. Allowed operators depend on the field; see `contacts.listFilterFields` (`isEmpty`/`isNotEmpty` take no value; `isBetween`/`notBetween` take a two-item value).",
+    ),
+    value: z
+      .union([
+        valueSchema,
+        z.array(valueSchema),
+        z.tuple([valueSchema, valueSchema]),
+      ])
+      .optional()
+      .describe(
+        "Value to compare: a string, an array of ids/strings for `in`/`notIn`, or a two-item `[from, to]` array for `isBetween`/`notBetween`. Omit for `isEmpty`/`isNotEmpty`.",
+      ),
+  }
+}
+
+type StaticFieldCondition = z.infer<
+  z.ZodObject<ReturnType<typeof staticFieldConditionShape<string>>>
+>
+
+/** The checks of a `{ field, operator, value }` condition on `field`. */
+const refineStaticFieldCondition =
+  (field: string, surface: ContactFilterSurface) =>
+  (condition: StaticFieldCondition, ctx: z.RefinementCtx): void => {
+    const exactMatchField = getExactMatchField(field)
+    const enabledOperators = enabledOperatorsForStaticField(field)
+    if (!enabledOperators.includes(condition.operator)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Operator is not supported for this field",
+        path: ["operator"],
+      })
+      return
+    }
+
+    if (isValuelessOperator(condition.operator)) {
+      return
+    }
+
+    if (exactMatchField) {
+      // The flow Condition step resolves `{{variables}}` before matching, so a
+      // placeholder is a value there; every other surface rejects it, as an
+      // unresolved one would match nobody.
+      const message = exactMatchValueIssue(field, exactMatchField, {
+        operator: condition.operator,
+        value: condition.value,
+        allowPlaceholders: surface === "flowCondition",
+      })
+      if (message) {
+        ctx.addIssue({ code: "custom", message, path: ["value"] })
+      }
+      return
+    }
+
+    const idSetRule = STATIC_ID_SET_RULES[field]
+    if (idSetRule) {
+      if (!isUniqueIdSet(condition.value, idSetRule)) {
+        ctx.addIssue({
+          code: "custom",
+          message: idSetRule.message,
+          path: ["value"],
+        })
+      }
+      return
+    }
+
+    const enumValues =
+      STATIC_ENUM_VALUE_RULES[field] ??
+      (isSetOperator(condition.operator)
+        ? STATIC_SET_ENUM_VALUE_RULES[field]
+        : undefined)
+    if (enumValues) {
+      if (!isEnumValueSet(condition.value, enumValues)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Values must be one or more of: ${enumValues.join(", ")}`,
+          path: ["value"],
+        })
+      }
+      return
+    }
+
+    if (isContactActivityFilterField(field)) {
+      const config = CONTACT_ACTIVITY_FILTERS[field]
+      if (!parseContactActivityReferences(config, condition.value)) {
+        const fixedValues = Object.keys(config.fixedReferences)
+        const accepted = [
+          ...(config.valueFormat === "fixed"
+            ? []
+            : [`${config.valueFormat} ids`]),
+          ...fixedValues,
+        ]
+        ctx.addIssue({
+          code: "custom",
+          message: `Values must be ${accepted.join(" or ")} (one to 500)`,
+          path: ["value"],
+        })
+      }
+      return
+    }
+
+    if (field === "sentMessage") {
+      if (
+        typeof condition.value !== "string" ||
+        normalizeForMatch(condition.value).trim() === "" ||
+        condition.value.length > MAX_SENT_MESSAGE_FILTER_LENGTH
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Sent message requires text of at most ${MAX_SENT_MESSAGE_FILTER_LENGTH} characters`,
+          path: ["value"],
+        })
+      }
+      return
+    }
+
+    if (isIntervalOperator(condition.operator)) {
+      if (!(Array.isArray(condition.value) && condition.value.length === 2)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Interval operators require two values",
+          path: ["value"],
+        })
+      }
+      return
+    }
+
+    if (!hasValue(condition.value)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Operator requires a value",
+        path: ["value"],
+      })
+    }
+  }
+
 export const staticFieldFilter = <T extends string>(
   field: T,
   { surface = "contacts" }: StaticFieldFilterOptions = {},
-) => {
-  const exactMatchField = getExactMatchField(field)
-  const valueSchema = exactMatchField
-    ? identifierValueSchema
-    : sampleStringSchema
-  return z
+) =>
+  z
+    .object(staticFieldConditionShape(field))
+    .superRefine(refineStaticFieldCondition(field, surface))
+
+/**
+ * `clickedAd`: the saved numeric ad ids (`value`), or the exact selector
+ * `adClick` (one ad of one network in a time range, matched on one click).
+ * The two are mutually exclusive, so an old condition keeps its meaning.
+ * `adClick` holds inbox ids no template rewrites, so it stays off the flow
+ * Condition step.
+ */
+export const clickedAdFilter = (surface: ContactFilterSurface) =>
+  z
     .object({
-      field: z
-        .literal(field)
-        .describe(
-          "Contact filter field key. Valid keys and their operators are listed by `contacts.listFilterFields`.",
-        ),
-      operator: operatorTypes.describe(
-        "Comparison operator. Allowed operators depend on the field; see `contacts.listFilterFields` (`isEmpty`/`isNotEmpty` take no value; `isBetween`/`notBetween` take a two-item value).",
-      ),
-      value: z
-        .union([
-          valueSchema,
-          z.array(valueSchema),
-          z.tuple([valueSchema, valueSchema]),
-        ])
+      ...staticFieldConditionShape(contactFilterFields.enum.clickedAd),
+      adClick: clickedAdSelectorSchema
         .optional()
         .describe(
-          "Value to compare: a string, an array of ids/strings for `in`/`notIn`, or a two-item `[from, to]` array for `isBetween`/`notBetween`. Omit for `isEmpty`/`isNotEmpty`.",
+          "Exact selector instead of `value`: contacts with one ad click matching every part at once (network, ad key or unknown ad, time range, channel, inboxes). Use with operator `in` and no `value`.",
         ),
     })
     .superRefine((condition, ctx) => {
-      const enabledOperators = enabledOperatorsForStaticField(field)
-      if (!enabledOperators.includes(condition.operator)) {
+      const { adClick, ...rest } = condition
+      if (adClick === undefined) {
+        refineStaticFieldCondition(condition.field, surface)(rest, ctx)
+        return
+      }
+      if (surface !== "contacts") {
         ctx.addIssue({
           code: "custom",
-          message: "Operator is not supported for this field",
+          message: "`adClick` is not supported here",
+          path: ["adClick"],
+        })
+      }
+      if (condition.operator !== operatorTypes.enum.in) {
+        ctx.addIssue({
+          code: "custom",
+          message: "`adClick` takes the `in` operator",
           path: ["operator"],
         })
-        return
       }
-
-      if (isValuelessOperator(condition.operator)) {
-        return
-      }
-
-      if (exactMatchField) {
-        // The flow Condition step resolves `{{variables}}` before matching, so a
-        // placeholder is a value there; every other surface rejects it, as an
-        // unresolved one would match nobody.
-        const message = exactMatchValueIssue(field, exactMatchField, {
-          operator: condition.operator,
-          value: condition.value,
-          allowPlaceholders: surface === "flowCondition",
-        })
-        if (message) {
-          ctx.addIssue({ code: "custom", message, path: ["value"] })
-        }
-        return
-      }
-
-      const idSetRule = STATIC_ID_SET_RULES[field]
-      if (idSetRule) {
-        if (!isUniqueIdSet(condition.value, idSetRule)) {
-          ctx.addIssue({
-            code: "custom",
-            message: idSetRule.message,
-            path: ["value"],
-          })
-        }
-        return
-      }
-
-      const enumValues =
-        STATIC_ENUM_VALUE_RULES[field] ??
-        (isSetOperator(condition.operator)
-          ? STATIC_SET_ENUM_VALUE_RULES[field]
-          : undefined)
-      if (enumValues) {
-        if (!isEnumValueSet(condition.value, enumValues)) {
-          ctx.addIssue({
-            code: "custom",
-            message: `Values must be one or more of: ${enumValues.join(", ")}`,
-            path: ["value"],
-          })
-        }
-        return
-      }
-
-      if (isContactActivityFilterField(field)) {
-        const config = CONTACT_ACTIVITY_FILTERS[field]
-        if (!parseContactActivityReferences(config, condition.value)) {
-          const fixedValues = Object.keys(config.fixedReferences)
-          const accepted = [
-            ...(config.valueFormat === "fixed"
-              ? []
-              : [`${config.valueFormat} ids`]),
-            ...fixedValues,
-          ]
-          ctx.addIssue({
-            code: "custom",
-            message: `Values must be ${accepted.join(" or ")} (one to 500)`,
-            path: ["value"],
-          })
-        }
-        return
-      }
-
-      if (field === "sentMessage") {
-        if (
-          typeof condition.value !== "string" ||
-          normalizeForMatch(condition.value).trim() === "" ||
-          condition.value.length > MAX_SENT_MESSAGE_FILTER_LENGTH
-        ) {
-          ctx.addIssue({
-            code: "custom",
-            message: `Sent message requires text of at most ${MAX_SENT_MESSAGE_FILTER_LENGTH} characters`,
-            path: ["value"],
-          })
-        }
-        return
-      }
-
-      if (isIntervalOperator(condition.operator)) {
-        if (!(Array.isArray(condition.value) && condition.value.length === 2)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Interval operators require two values",
-            path: ["value"],
-          })
-        }
-        return
-      }
-
-      if (!hasValue(condition.value)) {
+      if (condition.value !== undefined) {
         ctx.addIssue({
           code: "custom",
-          message: "Operator requires a value",
+          message: "Send either `value` or `adClick`, not both",
           path: ["value"],
         })
       }
     })
-}

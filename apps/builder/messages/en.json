@@ -1397,6 +1397,9 @@
       "adPrefix": "ad",
       "allAds": "all ads"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxes}}"
+    },
     "noTopic": "No Topic",
     "trackingSince": "Tracked since {date}. Earlier activity is not included.",
     "channelOrderCreatedHint": "Online store orders are counted by \"Number of orders\".",
@@ -1802,6 +1805,7 @@
       "anyConditions": "Any of the below conditions.",
       "label": "Contact filter",
       "onlyContactsMatch": "Only contacts, that match to",
+      "invalidFilter": "Invalid filter from a link: no contacts match it. Remove it to see contacts.",
       "moreOptions": "More Options"
     },
     "contactNote": {
@@ -5444,12 +5448,113 @@
       "notStarted": "Counting starts after this feature is deployed. Numbers appear for the time after that.",
       "empty": {
         "title": "No ad activity in this period",
-        "body": "Nothing was counted for these filters. Try a wider date range."
+        "body": "Nothing was counted for these filters. Try a wider date range.",
+        "bodyNoFilters": "Nothing was counted in this period. Try a wider date range."
       },
       "error": {
         "title": "Couldn’t load the report",
         "body": "Something went wrong. Try again.",
         "retry": "Try again"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Report level",
+        "ad": "Ads",
+        "campaign": "Campaigns"
+      },
+      "search": "Search by name or ID",
+      "onlyConversations": "Only rows with conversations",
+      "caption": "Our numbers and the ad network's numbers per ad or campaign",
+      "groups": {
+        "own": "Data from ChatbotX",
+        "network": "Data from the ad network"
+      },
+      "columns": {
+        "name": "Name",
+        "conversations": "Conversations",
+        "phones": "Phone numbers",
+        "newOrders": "New orders",
+        "closedOrders": "Closed orders",
+        "unknownOrders": "Unknown orders",
+        "closeRate": "Close rate",
+        "revenue": "Revenue",
+        "spend": "Spend",
+        "impressions": "Impressions",
+        "clicks": "Clicks",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Actions"
+      },
+      "help": {
+        "conversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
+        "phones": "Phone numbers customers sent in a chat within 7 days after an ad click on that chat, counted as the note below the table explains. The total counts them again, it never adds up rows.",
+        "newOrders": "Orders created within 7 days after an ad click by the customer on any chat, credited to the newest click.",
+        "closedOrders": "New orders accepted within 7 days after that click, not cancelled and not refunded.",
+        "unknownOrders": "Orders accepted, shipped or completed with no known acceptance time, such as Shopify or WooCommerce orders. Left out of the close rate.",
+        "closeRate": "Closed orders divided by new orders minus unknown orders.",
+        "revenue": "Total of closed orders, one line per currency, never added together.",
+        "spend": "What the ad network charged for the period, in the ad account's currency and timezone.",
+        "impressions": "How many times the ad network showed the ad.",
+        "clicks": "Clicks the ad network counted. Totalled only when one network is picked.",
+        "ctr": "Clicks divided by impressions. Totalled only when one network is picked.",
+        "cpc": "Spend divided by clicks. Totalled only when one network is picked.",
+        "cpm": "Spend for every 1,000 impressions."
+      },
+      "row": {
+        "unknownAd": "Ad unknown",
+        "unknownCampaign": "Campaign unknown",
+        "adWithId": "{network} ad {id}",
+        "googleAdWithId": "Google ad {adId} · ad group {adGroupId}",
+        "campaignWithId": "{network} campaign {id}",
+        "noNetwork": "Ad network unknown"
+      },
+      "missing": {
+        "noNetwork": "The click did not say which ad network it came from.",
+        "notConnected": "{network} is not connected, so its numbers are not shown.",
+        "unavailable": "{network} numbers could not be read right now.",
+        "campaignOnly": "{network} gives its numbers per campaign only. See the Campaigns level.",
+        "notReturned": "{network} did not return this row for the period.",
+        "acrossNetworks": "Not added up across networks. Pick one network to see the total.",
+        "noNetworkData": "No ad network numbers for these rows."
+      },
+      "coverage": {
+        "title": "Some ad network numbers are missing. Our own numbers are complete.",
+        "item": "{network}: {reason}",
+        "notConnected": "not connected",
+        "stale": "numbers from {time}",
+        "retryAfter": "Try again in {minutes} min.",
+        "partial": "{count, plural, =0 {the ad account list is incomplete} one {# ad account could not be read} other {# ad accounts could not be read}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reconnect to see the numbers from the ad network",
+          "adAccountNotFound": "the ad account was not found",
+          "accountThrottled": "the network limits requests for now",
+          "appThrottled": "the network limits requests for now",
+          "rateLimited": "the network limits requests for now",
+          "providerUnavailable": "the network is not responding",
+          "tooManyAds": "too many ads to read",
+          "tooMuchData": "too much data to read",
+          "rangeTooOld": "the network does not keep data this old",
+          "notSupported": "we do not read its numbers yet"
+        }
+      },
+      "wholeDays": "Counted in whole days: {from} – {to}.",
+      "infoTip": {
+        "title": "How this page counts",
+        "body": "Every network (Meta, Google, TikTok) follows one rule: a conversation, phone number or order goes to the customer's newest ad click within 7 days. Orders are counted too. Days before counting started show \"-\". Reports read through the API stay as they were.",
+        "dismiss": "Got it"
+      },
+      "sortCurrency": "Sort amounts in",
+      "noMatch": "Nothing matches the filters",
+      "notCountedTitle": "Not counted for this period",
+      "tooLarge": {
+        "title": "This report is too large",
+        "tooManyRows": "It has more than 10,000 rows. Narrow the date range, the network, the channel or the inboxes.",
+        "rangeTooLong": "The range is longer than 366 days. Pick a shorter range."
+      },
+      "rowActions": {
+        "seeContacts": "See contacts who clicked this ad"
       }
     }
   },
@@ -15878,9 +15983,6 @@
     "addMedia": "Add photo or video",
     "removeDestination": "Remove destination",
     "customise": "Customise for this channel",
-    "backToSharedTitle": "Use the shared content again?",
-    "backToSharedBody": "This channel's own text and files are removed and it posts the shared content. Turning customise on again starts from the shared content.",
-    "backToSharedConfirm": "Use the shared content",
     "usesSharedContent": "Uses the shared content",
     "channelText": "Text for this channel",
     "channelTextPlaceholder": "Leave empty to use the shared text",
@@ -16210,7 +16312,10 @@
     "removedOn": "Removed {time}",
     "dueOn": "Due {time}",
     "viewOnNetwork": "View on {network}",
-    "settingsTitle": "Post settings"
+    "settingsTitle": "Post settings",
+    "backToSharedTitle": "Use the shared content again?",
+    "backToSharedBody": "This channel's own text and files are removed and it posts the shared content. Turning customise on again starts from the shared content.",
+    "backToSharedConfirm": "Use the shared content"
   },
   "postCommentVariables": {
     "group": "Post comment",

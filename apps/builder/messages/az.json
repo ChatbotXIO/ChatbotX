@@ -1397,6 +1397,9 @@
       "adPrefix": "Reklam",
       "allAds": "Bütün reklamlar"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# gələnlər qutusu} other {# gələnlər qutusu}}"
+    },
     "noTopic": "Mövzusuz",
     "trackingSince": "{date} tarixindən izlənir. Əvvəlki fəaliyyət daxil deyil.",
     "channelOrderCreatedHint": "Onlayn mağaza sifarişləri \"Sifarişlərin sayı\" ilə sayılır.",
@@ -1802,6 +1805,7 @@
       "anyConditions": "Aşağıdakı şərtlərdən hər hansı biri.",
       "label": "Kontakt süzgəci",
       "onlyContactsMatch": "Yalnız uyğun gələn kontaktlar",
+      "invalidFilter": "Keçiddən gələn etibarsız filtr: heç bir kontakt uyğun gəlmir. Kontaktları görmək üçün onu silin.",
       "moreOptions": "Əlavə seçimlər"
     },
     "contactNote": {
@@ -5444,12 +5448,113 @@
       "notStarted": "Hesablama bu funksiya yayımlandıqdan sonra başlayır. Rəqəmlər ondan sonrakı vaxt üçün görünür.",
       "empty": {
         "title": "Bu dövrdə reklam fəaliyyəti yoxdur",
-        "body": "Bu filtrlərlə heç nə hesablanmayıb. Daha geniş tarix aralığını sınayın."
+        "body": "Bu filtrlərlə heç nə hesablanmayıb. Daha geniş tarix aralığını sınayın.",
+        "bodyNoFilters": "Bu dövrdə heç nə sayılmadı. Daha geniş tarix aralığı sınayın."
       },
       "error": {
         "title": "Hesabat yüklənmədi",
         "body": "Xəta baş verdi. Yenidən cəhd edin.",
         "retry": "Yenidən cəhd et"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Hesabat səviyyəsi",
+        "ad": "Reklamlar",
+        "campaign": "Kampaniyalar"
+      },
+      "search": "Ad və ya ID ilə axtar",
+      "onlyConversations": "Yalnız söhbəti olan sətirlər",
+      "caption": "Reklam və ya kampaniya üzrə bizim rəqəmlərimiz və reklam şəbəkəsinin rəqəmləri",
+      "groups": {
+        "own": "ChatbotX məlumatları",
+        "network": "Reklam şəbəkəsinin məlumatları"
+      },
+      "columns": {
+        "name": "Ad",
+        "conversations": "Söhbətlər",
+        "phones": "Telefon nömrələri",
+        "newOrders": "Yeni sifarişlər",
+        "closedOrders": "Bağlanmış sifarişlər",
+        "unknownOrders": "Naməlum sifarişlər",
+        "closeRate": "Bağlanma dərəcəsi",
+        "revenue": "Gəlir",
+        "spend": "Xərc",
+        "impressions": "Göstərimlər",
+        "clicks": "Kliklər",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Əməliyyatlar"
+      },
+      "help": {
+        "conversations": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesajı olmayan birbaşa mesajı; həmin çatda 7 gün ərzində ən yeni reklam klikinə aid edilir.",
+        "phones": "Müştərilərin həmin çatda reklama kliklədikdən sonra 7 gün ərzində çatda göndərdiyi telefon nömrələri; cədvəlin altındakı qeyddə izah olunduğu kimi sayılır. Yekun onları yenidən sayır, sətirləri heç vaxt toplamır.",
+        "newOrders": "Müştərinin istənilən çatda reklama klikindən sonra 7 gün ərzində yaradılan sifarişlər, ən yeni klikə aid edilir.",
+        "closedOrders": "Həmin klikdən sonra 7 gün ərzində qəbul edilmiş, ləğv edilməmiş və geri ödənilməmiş yeni sifarişlər.",
+        "unknownOrders": "Qəbul vaxtı məlum olmayan qəbul edilmiş, göndərilmiş və ya tamamlanmış sifarişlər, məsələn Shopify və ya WooCommerce sifarişləri. Bağlanma dərəcəsinə daxil edilmir.",
+        "closeRate": "Bağlanmış sifarişlərin yeni sifarişlərdən naməlum sifarişlər çıxıldıqda alınan saya bölünməsi.",
+        "revenue": "Bağlanmış sifarişlərin cəmi, hər valyuta üçün bir sətir, heç vaxt bir-birinə əlavə edilmir.",
+        "spend": "Reklam şəbəkəsinin dövr üçün tutduğu məbləğ, reklam hesabının valyutası və saat qurşağı ilə.",
+        "impressions": "Reklam şəbəkəsinin reklamı neçə dəfə göstərdiyi.",
+        "clicks": "Reklam şəbəkəsinin saydığı kliklər. Yalnız bir şəbəkə seçiləndə toplanır.",
+        "ctr": "Kliklərin göstərimlərə bölünməsi. Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpc": "Xərcin kliklərə bölünməsi. Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpm": "Hər 1.000 göstərim üçün xərc."
+      },
+      "row": {
+        "unknownAd": "Reklam naməlumdur",
+        "unknownCampaign": "Kampaniya naməlumdur",
+        "adWithId": "{network} reklamı {id}",
+        "googleAdWithId": "Google reklamı {adId} · reklam qrupu {adGroupId}",
+        "campaignWithId": "{network} kampaniyası {id}",
+        "noNetwork": "Reklam şəbəkəsi naməlumdur"
+      },
+      "missing": {
+        "noNetwork": "Klik hansı reklam şəbəkəsindən gəldiyini bildirmədi.",
+        "notConnected": "{network} qoşulmayıb, ona görə rəqəmləri göstərilmir.",
+        "unavailable": "{network} rəqəmlərini indi oxumaq mümkün olmadı.",
+        "campaignOnly": "{network} rəqəmləri yalnız kampaniya üzrə verir. Kampaniyalar səviyyəsinə baxın.",
+        "notReturned": "{network} bu sətri dövr üçün qaytarmadı.",
+        "acrossNetworks": "Şəbəkələr arasında toplanmır. Yekunu görmək üçün bir şəbəkə seçin.",
+        "noNetworkData": "Bu sətirlər üçün reklam şəbəkəsi rəqəmi yoxdur."
+      },
+      "coverage": {
+        "title": "Bəzi reklam şəbəkəsi rəqəmləri çatışmır. Bizim öz rəqəmlərimiz tamdır.",
+        "item": "{network}: {reason}",
+        "notConnected": "qoşulmayıb",
+        "stale": "{time} tarixli rəqəmlər",
+        "retryAfter": "{minutes} dəq sonra yenidən cəhd edin.",
+        "partial": "{count, plural, =0 {reklam hesabları siyahısı natamamdır} one {# reklam hesabı oxuna bilmədi} other {# reklam hesabı oxuna bilmədi}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reklam şəbəkəsinin rəqəmlərini görmək üçün yenidən qoşun",
+          "adAccountNotFound": "reklam hesabı tapılmadı",
+          "accountThrottled": "şəbəkə hələlik sorğuları məhdudlaşdırır",
+          "appThrottled": "şəbəkə hələlik sorğuları məhdudlaşdırır",
+          "rateLimited": "şəbəkə hələlik sorğuları məhdudlaşdırır",
+          "providerUnavailable": "şəbəkə cavab vermir",
+          "tooManyAds": "oxumaq üçün çox reklam var",
+          "tooMuchData": "oxumaq üçün çox məlumat var",
+          "rangeTooOld": "şəbəkə bu qədər köhnə məlumatı saxlamır",
+          "notSupported": "onun rəqəmlərini hələ oxumuruq"
+        }
+      },
+      "wholeDays": "Tam günlərlə sayılıb: {from} – {to}.",
+      "infoTip": {
+        "title": "Bu səhifə necə sayır",
+        "body": "Hər şəbəkə (Meta, Google, TikTok) bir qaydaya əməl edir: söhbət, telefon nömrəsi və ya sifariş müştərinin 7 gün ərzində ən yeni reklam klikinə aid edilir. Sifarişlər də sayılır. Sayımın başlamasından əvvəlki günlərdə \"-\" göstərilir. API ilə oxunan hesabatlar əvvəlki kimi qalır.",
+        "dismiss": "Anladım"
+      },
+      "sortCurrency": "Məbləğləri bu valyutada sırala",
+      "noMatch": "Filtrlərə uyğun heç nə yoxdur",
+      "notCountedTitle": "Bu dövr üçün sayılmayıb",
+      "tooLarge": {
+        "title": "Bu hesabat çox böyükdür",
+        "tooManyRows": "10.000-dən çox sətri var. Tarix aralığını, şəbəkəni, kanalı və ya gələnlər qutularını daraltın.",
+        "rangeTooLong": "Aralıq 366 gündən uzundur. Daha qısa aralıq seçin."
+      },
+      "rowActions": {
+        "seeContacts": "Bu reklama klikləyən kontaktlara bax"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Foto və ya video əlavə et",
     "removeDestination": "Təyinatı sil",
     "customise": "Bu kanal üçün fərdiləşdir",
-    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
-    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
-    "backToSharedConfirm": "Ümumi məzmundan istifadə et",
     "usesSharedContent": "Ortaq məzmundan istifadə edir",
     "channelText": "Bu kanal üçün mətn",
     "channelTextPlaceholder": "Ortaq mətndən istifadə üçün boş saxlayın",
@@ -16210,7 +16312,10 @@
     "removedOn": "Silinib {time}",
     "dueOn": "Vaxtı {time}",
     "viewOnNetwork": "{network} üzərində bax",
-    "settingsTitle": "Post parametrləri"
+    "settingsTitle": "Post parametrləri",
+    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
+    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
+    "backToSharedConfirm": "Ümumi məzmundan istifadə et"
   },
   "postCommentVariables": {
     "group": "Post şərhi",

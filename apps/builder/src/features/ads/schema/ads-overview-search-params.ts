@@ -4,7 +4,6 @@ import {
   CURRENCY_RE,
   MAX_SEARCH_LENGTH,
 } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
-import { campaignSortKeySchema } from "@chatbotx.io/business/ads-analytics/campaign-performance-report-schema"
 import {
   isValidDateKey,
   MAX_ADS_ANALYTICS_RANGE_DAYS,
@@ -75,26 +74,6 @@ export const adsPageParsers = {
     PER_PAGE_OPTIONS[0],
   ),
   snapshotId: parseAsString,
-}
-
-/** The ad network the Ads page shows; Meta is the default and stays out of the URL. */
-export const adsNetworkParser = parseAsStringLiteral([
-  "meta",
-  "google",
-] as const).withDefault("meta")
-
-/** The Google campaign table: the date range, search, paging and snapshot of the ad table, with its own sort keys. */
-export const adsCampaignParsers = {
-  from: adsPageParsers.from,
-  to: adsPageParsers.to,
-  q: adsPageParsers.q,
-  sort: parseAsStringLiteral(campaignSortKeySchema.options).withDefault(
-    "spend",
-  ),
-  dir: adsPageParsers.dir,
-  page: adsPageParsers.page,
-  perPage: adsPageParsers.perPage,
-  snapshotId: adsPageParsers.snapshotId,
 }
 
 const isUsableDay = (key: string | null): key is string =>

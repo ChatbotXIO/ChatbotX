@@ -1397,6 +1397,9 @@
       "adPrefix": "quảng cáo",
       "allAds": "tất cả quảng cáo"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# hộp thư} other {# hộp thư}}"
+    },
     "noTopic": "Không có chủ đề",
     "trackingSince": "Được theo dõi từ {date}. Hoạt động trước đó không được tính.",
     "channelOrderCreatedHint": "Đơn hàng của cửa hàng trực tuyến được tính ở \"Số đơn hàng\".",
@@ -1793,6 +1796,7 @@
       "anyConditions": "Bất kỳ điều kiện nào bên dưới.",
       "label": "Bộ lọc liên hệ",
       "onlyContactsMatch": "Chỉ các liên hệ khớp với",
+      "invalidFilter": "Bộ lọc từ liên kết không hợp lệ: không có liên hệ nào khớp. Xóa bộ lọc để xem liên hệ.",
       "moreOptions": "Thêm tùy chọn"
     },
     "contactNote": {
@@ -4748,12 +4752,113 @@
       "notStarted": "Hệ thống bắt đầu đếm sau khi tính năng này được triển khai. Số liệu sẽ xuất hiện cho khoảng thời gian sau đó.",
       "empty": {
         "title": "Không có hoạt động quảng cáo trong khoảng này",
-        "body": "Không có gì được đếm với các bộ lọc này. Hãy thử khoảng thời gian rộng hơn."
+        "body": "Không có gì được đếm với các bộ lọc này. Hãy thử khoảng thời gian rộng hơn.",
+        "bodyNoFilters": "Không có số liệu nào trong khoảng thời gian này. Hãy thử khoảng ngày rộng hơn."
       },
       "error": {
         "title": "Không tải được báo cáo",
         "body": "Đã xảy ra lỗi. Hãy thử lại.",
         "retry": "Thử lại"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Cấp báo cáo",
+        "ad": "Quảng cáo",
+        "campaign": "Chiến dịch"
+      },
+      "search": "Tìm theo tên hoặc ID",
+      "onlyConversations": "Chỉ dòng có hội thoại",
+      "caption": "Số liệu của ChatbotX và của mạng quảng cáo theo từng quảng cáo hoặc chiến dịch",
+      "groups": {
+        "own": "Dữ liệu từ ChatbotX",
+        "network": "Dữ liệu từ mạng quảng cáo"
+      },
+      "columns": {
+        "name": "Tên",
+        "conversations": "Hội thoại",
+        "phones": "Số điện thoại",
+        "newOrders": "Đơn mới",
+        "closedOrders": "Đơn chốt",
+        "unknownOrders": "Đơn chưa rõ",
+        "closeRate": "Tỉ lệ chốt",
+        "revenue": "Doanh thu",
+        "spend": "Chi tiêu",
+        "impressions": "Lượt hiển thị",
+        "clicks": "Lượt click",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Thao tác"
+      },
+      "help": {
+        "conversations": "Tin nhắn riêng của khách mà 7 ngày trước đó không có tin nhắn riêng nào giữa hai bên, tính cho lượt bấm quảng cáo mới nhất trên cuộc trò chuyện đó trong vòng 7 ngày.",
+        "phones": "Số điện thoại khách gửi trong cuộc trò chuyện trong vòng 7 ngày sau lượt bấm quảng cáo trên cuộc trò chuyện đó, đếm như ghi chú dưới bảng. Dòng tổng đếm lại, không cộng từ các dòng.",
+        "newOrders": "Đơn tạo trong vòng 7 ngày sau khi khách bấm quảng cáo trên bất kỳ cuộc trò chuyện nào, tính cho lượt bấm mới nhất.",
+        "closedOrders": "Đơn mới được xác nhận trong vòng 7 ngày sau lượt bấm đó, không bị huỷ và không hoàn tiền.",
+        "unknownOrders": "Đơn đã xác nhận, đang giao hoặc hoàn tất nhưng không rõ lúc xác nhận, ví dụ đơn Shopify hoặc WooCommerce. Không tính vào tỉ lệ chốt.",
+        "closeRate": "Đơn chốt chia cho đơn mới trừ đơn chưa rõ.",
+        "revenue": "Tổng giá trị đơn chốt, mỗi loại tiền một dòng, không cộng gộp.",
+        "spend": "Số tiền mạng quảng cáo tính cho khoảng thời gian này, theo tiền tệ và múi giờ của tài khoản quảng cáo.",
+        "impressions": "Số lần mạng quảng cáo hiển thị quảng cáo.",
+        "clicks": "Lượt click mạng quảng cáo đếm được. Chỉ cộng tổng khi chọn một mạng.",
+        "ctr": "Lượt click chia cho lượt hiển thị. Chỉ cộng tổng khi chọn một mạng.",
+        "cpc": "Chi tiêu chia cho lượt click. Chỉ cộng tổng khi chọn một mạng.",
+        "cpm": "Chi tiêu cho mỗi 1.000 lượt hiển thị."
+      },
+      "row": {
+        "unknownAd": "Chưa rõ quảng cáo",
+        "unknownCampaign": "Chưa rõ chiến dịch",
+        "adWithId": "Quảng cáo {network} {id}",
+        "googleAdWithId": "Quảng cáo Google {adId} · nhóm quảng cáo {adGroupId}",
+        "campaignWithId": "Chiến dịch {network} {id}",
+        "noNetwork": "Chưa rõ mạng quảng cáo"
+      },
+      "missing": {
+        "noNetwork": "Lượt bấm không cho biết đến từ mạng quảng cáo nào.",
+        "notConnected": "{network} chưa kết nối nên không có số liệu của mạng.",
+        "unavailable": "Hiện chưa đọc được số liệu của {network}.",
+        "campaignOnly": "{network} chỉ trả số liệu theo chiến dịch. Xem ở cấp Chiến dịch.",
+        "notReturned": "{network} không trả về dòng này cho khoảng thời gian đã chọn.",
+        "acrossNetworks": "Không cộng giữa các mạng. Chọn một mạng để xem tổng.",
+        "noNetworkData": "Không có số liệu của mạng quảng cáo cho các dòng này."
+      },
+      "coverage": {
+        "title": "Thiếu một phần số liệu của mạng quảng cáo. Số liệu của ChatbotX vẫn đầy đủ.",
+        "item": "{network}: {reason}",
+        "notConnected": "chưa kết nối",
+        "stale": "số liệu lúc {time}",
+        "retryAfter": "Thử lại sau {minutes} phút.",
+        "partial": "{count, plural, =0 {danh sách tài khoản quảng cáo chưa đầy đủ} one {không đọc được # tài khoản quảng cáo} other {không đọc được # tài khoản quảng cáo}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "kết nối lại để xem số liệu từ mạng quảng cáo",
+          "adAccountNotFound": "không tìm thấy tài khoản quảng cáo",
+          "accountThrottled": "mạng đang giới hạn lượt gọi",
+          "appThrottled": "mạng đang giới hạn lượt gọi",
+          "rateLimited": "mạng đang giới hạn lượt gọi",
+          "providerUnavailable": "mạng không phản hồi",
+          "tooManyAds": "quá nhiều quảng cáo để đọc",
+          "tooMuchData": "quá nhiều dữ liệu để đọc",
+          "rangeTooOld": "mạng không lưu dữ liệu cũ như vậy",
+          "notSupported": "chưa đọc số liệu của mạng này"
+        }
+      },
+      "wholeDays": "Tính theo ngày trọn vẹn: {from} – {to}.",
+      "infoTip": {
+        "title": "Cách trang này đếm",
+        "body": "Mọi mạng (Meta, Google, TikTok) dùng chung một quy tắc: hội thoại, số điện thoại và đơn hàng tính cho lượt bấm quảng cáo mới nhất của khách trong vòng 7 ngày. Có đếm cả đơn hàng. Những ngày trước khi bắt đầu đếm hiện \"-\". Báo cáo đọc qua API vẫn giữ như cũ.",
+        "dismiss": "Đã hiểu"
+      },
+      "sortCurrency": "Sắp xếp số tiền theo",
+      "noMatch": "Không có dòng nào khớp bộ lọc",
+      "notCountedTitle": "Chưa đếm cho khoảng thời gian này",
+      "tooLarge": {
+        "title": "Báo cáo quá lớn",
+        "tooManyRows": "Báo cáo có hơn 10.000 dòng. Hãy thu hẹp khoảng ngày, mạng, kênh hoặc hộp thư.",
+        "rangeTooLong": "Khoảng ngày dài hơn 366 ngày. Hãy chọn khoảng ngắn hơn."
+      },
+      "rowActions": {
+        "seeContacts": "Xem khách đã bấm quảng cáo này"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Thêm ảnh hoặc video",
     "removeDestination": "Bỏ trang hoặc tài khoản này",
     "customise": "Tùy chỉnh cho kênh này",
-    "backToSharedTitle": "Dùng lại nội dung chung?",
-    "backToSharedBody": "Nội dung và tệp riêng của kênh này sẽ bị xóa và kênh sẽ đăng nội dung chung. Bật tùy chỉnh lại sẽ bắt đầu từ nội dung chung.",
-    "backToSharedConfirm": "Dùng nội dung chung",
     "usesSharedContent": "Dùng nội dung chung",
     "channelText": "Nội dung cho kênh này",
     "channelTextPlaceholder": "Để trống để dùng nội dung chung",
@@ -16210,7 +16312,10 @@
     "removedOn": "Gỡ {time}",
     "dueOn": "Hẹn đăng {time}",
     "viewOnNetwork": "Xem trên {network}",
-    "settingsTitle": "Thiết lập của bài"
+    "settingsTitle": "Thiết lập của bài",
+    "backToSharedTitle": "Dùng lại nội dung chung?",
+    "backToSharedBody": "Nội dung và tệp riêng của kênh này sẽ bị xóa và kênh sẽ đăng nội dung chung. Bật tùy chỉnh lại sẽ bắt đầu từ nội dung chung.",
+    "backToSharedConfirm": "Dùng nội dung chung"
   },
   "postCommentVariables": {
     "group": "Bình luận bài đăng",

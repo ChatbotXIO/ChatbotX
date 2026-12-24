@@ -1355,6 +1355,9 @@
       "adPrefix": "annonce",
       "allAds": "toutes les annonces"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# boîte de réception} other {# boîtes de réception}}"
+    },
     "noTopic": "Sans sujet",
     "trackingSince": "Suivi depuis le {date}. L'activité antérieure n'est pas incluse.",
     "channelOrderCreatedHint": "Les commandes de la boutique en ligne sont comptées dans « Nombre de commandes ».",
@@ -1514,6 +1517,7 @@
       "anyConditions": "L’une des conditions ci-dessous.",
       "label": "Filtre de contacts",
       "onlyContactsMatch": "Uniquement les contacts qui correspondent à",
+      "invalidFilter": "Filtre non valide provenant d'un lien : aucun contact ne correspond. Supprimez-le pour voir les contacts.",
       "moreOptions": "Plus d’options"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "Le comptage commence après le déploiement de cette fonctionnalité. Les chiffres apparaissent pour la période suivante.",
       "empty": {
         "title": "Aucune activité publicitaire sur cette période",
-        "body": "Rien n’a été compté avec ces filtres. Essayez une période plus large."
+        "body": "Rien n’a été compté avec ces filtres. Essayez une période plus large.",
+        "bodyNoFilters": "Rien n'a été compté sur cette période. Essayez une plage de dates plus large."
       },
       "error": {
         "title": "Impossible de charger le rapport",
         "body": "Une erreur s’est produite. Réessayez.",
         "retry": "Réessayer"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Niveau du rapport",
+        "ad": "Publicités",
+        "campaign": "Campagnes"
+      },
+      "search": "Rechercher par nom ou ID",
+      "onlyConversations": "Uniquement les lignes avec des conversations",
+      "caption": "Nos chiffres et ceux du réseau publicitaire par publicité ou campagne",
+      "groups": {
+        "own": "Données de ChatbotX",
+        "network": "Données du réseau publicitaire"
+      },
+      "columns": {
+        "name": "Nom",
+        "conversations": "Conversations",
+        "phones": "Téléphones",
+        "newOrders": "Nouvelles commandes",
+        "closedOrders": "Commandes conclues",
+        "unknownOrders": "Commandes inconnues",
+        "closeRate": "Taux de conclusion",
+        "revenue": "Chiffre d’affaires",
+        "spend": "Dépenses",
+        "impressions": "Impressions",
+        "clicks": "Clics",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Actions"
+      },
+      "help": {
+        "conversations": "Un message direct d’un client sans message direct dans un sens ou dans l’autre les 7 jours précédents, attribué au clic le plus récent sur une publicité dans ce chat sous 7 jours.",
+        "phones": "Téléphones envoyés par des clients dans un chat sous 7 jours après un clic sur une publicité dans ce chat, comptés comme l’explique la note sous le tableau. Le total les recompte, il n’additionne jamais les lignes.",
+        "newOrders": "Commandes créées sous 7 jours après un clic du client sur une publicité, dans n’importe quel chat, attribuées au clic le plus récent.",
+        "closedOrders": "Nouvelles commandes acceptées sous 7 jours après ce clic, ni annulées ni remboursées.",
+        "unknownOrders": "Commandes acceptées, expédiées ou terminées sans heure d’acceptation connue, comme les commandes Shopify ou WooCommerce. Exclues du taux de conclusion.",
+        "closeRate": "Commandes conclues divisées par les nouvelles commandes moins les commandes inconnues.",
+        "revenue": "Total des commandes conclues, une ligne par devise, jamais additionnées entre elles.",
+        "spend": "Ce que le réseau publicitaire a facturé sur la période, dans la devise et le fuseau horaire du compte publicitaire.",
+        "impressions": "Nombre de fois où le réseau publicitaire a affiché la publicité.",
+        "clicks": "Clics comptés par le réseau publicitaire. Totalisés uniquement quand un seul réseau est choisi.",
+        "ctr": "Clics divisés par impressions. Totalisé uniquement quand un seul réseau est choisi.",
+        "cpc": "Dépenses divisées par clics. Totalisé uniquement quand un seul réseau est choisi.",
+        "cpm": "Dépenses pour 1 000 impressions."
+      },
+      "row": {
+        "unknownAd": "Publicité inconnue",
+        "unknownCampaign": "Campagne inconnue",
+        "adWithId": "Publicité {network} {id}",
+        "googleAdWithId": "Publicité Google {adId} · groupe d’annonces {adGroupId}",
+        "campaignWithId": "Campagne {network} {id}",
+        "noNetwork": "Réseau publicitaire inconnu"
+      },
+      "missing": {
+        "noNetwork": "Le clic n’indiquait pas de quel réseau publicitaire il venait.",
+        "notConnected": "{network} n’est pas connecté, ses chiffres ne sont donc pas affichés.",
+        "unavailable": "Les chiffres de {network} n’ont pas pu être lus pour le moment.",
+        "campaignOnly": "{network} ne donne ses chiffres que par campagne. Voir le niveau Campagnes.",
+        "notReturned": "{network} n’a pas renvoyé cette ligne pour la période.",
+        "acrossNetworks": "Non additionné entre réseaux. Choisissez un réseau pour voir le total.",
+        "noNetworkData": "Aucun chiffre du réseau publicitaire pour ces lignes."
+      },
+      "coverage": {
+        "title": "Certains chiffres du réseau publicitaire manquent. Nos propres chiffres sont complets.",
+        "item": "{network} : {reason}",
+        "notConnected": "non connecté",
+        "stale": "chiffres du {time}",
+        "retryAfter": "Réessayez dans {minutes} min.",
+        "partial": "{count, plural, =0 {la liste des comptes publicitaires est incomplète} one {# compte publicitaire n’a pas pu être lu} other {# comptes publicitaires n’ont pas pu être lus}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reconnectez-vous pour voir les chiffres du réseau publicitaire",
+          "adAccountNotFound": "le compte publicitaire est introuvable",
+          "accountThrottled": "le réseau limite les requêtes pour le moment",
+          "appThrottled": "le réseau limite les requêtes pour le moment",
+          "rateLimited": "le réseau limite les requêtes pour le moment",
+          "providerUnavailable": "le réseau ne répond pas",
+          "tooManyAds": "trop de publicités à lire",
+          "tooMuchData": "trop de données à lire",
+          "rangeTooOld": "le réseau ne conserve pas des données aussi anciennes",
+          "notSupported": "nous ne lisons pas encore ses chiffres"
+        }
+      },
+      "wholeDays": "Comptés en jours entiers : {from} – {to}.",
+      "infoTip": {
+        "title": "Comment cette page compte",
+        "body": "Tous les réseaux (Meta, Google, TikTok) suivent une seule règle : une conversation, un téléphone ou une commande est attribué au clic le plus récent du client sur une publicité sous 7 jours. Les commandes sont aussi comptées. Les jours avant le début du comptage affichent \"-\". Les rapports lus via l’API restent inchangés.",
+        "dismiss": "Compris"
+      },
+      "sortCurrency": "Trier les montants en",
+      "noMatch": "Aucun résultat pour ces filtres",
+      "notCountedTitle": "Non compté pour cette période",
+      "tooLarge": {
+        "title": "Ce rapport est trop volumineux",
+        "tooManyRows": "Il compte plus de 10 000 lignes. Réduisez la période, le réseau, le canal ou les boîtes de réception.",
+        "rangeTooLong": "La période dépasse 366 jours. Choisissez une période plus courte."
+      },
+      "rowActions": {
+        "seeContacts": "Voir les contacts qui ont cliqué sur cette publicité"
       }
     }
   },
@@ -15861,9 +15966,6 @@
     "addMedia": "Ajouter une photo ou une vidéo",
     "removeDestination": "Retirer la destination",
     "customise": "Personnaliser pour ce canal",
-    "backToSharedTitle": "Revenir au contenu partagé ?",
-    "backToSharedBody": "Le texte et les fichiers propres à ce canal sont supprimés et il publie le contenu partagé. Si vous personnalisez à nouveau, vous repartez du contenu partagé.",
-    "backToSharedConfirm": "Utiliser le contenu partagé",
     "usesSharedContent": "Utilise le contenu partagé",
     "channelText": "Texte pour ce canal",
     "channelTextPlaceholder": "Laissez vide pour utiliser le texte partagé",
@@ -16210,7 +16312,10 @@
     "removedOn": "Retiré {time}",
     "dueOn": "Prévu {time}",
     "viewOnNetwork": "Voir sur {network}",
-    "settingsTitle": "Paramètres de la publication"
+    "settingsTitle": "Paramètres de la publication",
+    "backToSharedTitle": "Revenir au contenu partagé ?",
+    "backToSharedBody": "Le texte et les fichiers propres à ce canal sont supprimés et il publie le contenu partagé. Si vous personnalisez à nouveau, vous repartez du contenu partagé.",
+    "backToSharedConfirm": "Utiliser le contenu partagé"
   },
   "postCommentVariables": {
     "group": "Commentaire de publication",

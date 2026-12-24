@@ -1,9 +1,11 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { useWorkspaceTimezone } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import type { ContactFilterCriteria } from "../schema"
 import {
+  formatClickedAdSelectorLabel,
   formatCtwaRetargetChipLabel,
   formatFilterConditionValue,
 } from "./contact-filter-config"
@@ -43,6 +45,8 @@ function ContactFilterSummaryList({
   inboxChannel,
 }: ContactFilterSummaryProps & { contactFilter: ContactFilterCriteria }) {
   const t = useTranslations()
+  const locale = useLocale()
+  const timeZone = useWorkspaceTimezone()
   const { configs, operatorLabelByValue } = useContactFilterConfigs(
     inboxChannel,
     false,
@@ -74,6 +78,18 @@ function ContactFilterSummaryList({
                 key={`ctwaRetarget:${condition.segment}:${condition.adId ?? "all"}:${condition.since}:${condition.until}`}
               >
                 {formatCtwaRetargetChipLabel(condition, t)}
+              </div>
+            )
+          }
+
+          if ("adClick" in condition && condition.adClick) {
+            const { adClick } = condition
+            return (
+              <div
+                className="rounded-md border bg-background px-3 py-2 text-sm"
+                key={`clickedAd:${adClick.network}:${adClick.adKey ?? "unknown"}:${adClick.campaignId === undefined ? "any" : (adClick.campaignId ?? "none")}:${adClick.from}:${adClick.to}:${adClick.channel ?? ""}:${adClick.inboxIds?.join(",") ?? ""}`}
+              >
+                {formatClickedAdSelectorLabel(adClick, t, locale, timeZone)}
               </div>
             )
           }
