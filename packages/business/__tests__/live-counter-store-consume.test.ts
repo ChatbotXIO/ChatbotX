@@ -64,7 +64,11 @@ vi.mock("@chatbotx.io/database/repositories/tenant", () => ({
   tenantRepository: {
     countSubAccounts: vi.fn().mockResolvedValue(0),
     findById: vi.fn(),
-    findByOwner: vi.fn(),
+    findByOwner: vi.fn(async () => ({
+      id: "tenant-1",
+      ownerId: "owner-1",
+      status: "active",
+    })),
   },
 }))
 
@@ -125,6 +129,9 @@ const logger = { warn: vi.fn() }
 vi.mock("@chatbotx.io/redis", () => ({
   distributedStore,
   cacheConnections,
+  distributedLock: {
+    runExclusive: ({ fn }: { fn: () => Promise<unknown> }) => fn(),
+  },
   invalidateCacheByTags: vi.fn(async () => undefined),
 }))
 vi.mock("../src/logger", () => ({ logger }))

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
 // userQuotaService — the non-reseller self-reconcile surface moved from
@@ -30,6 +30,7 @@ const {
   sumForTenant,
   sumForOwner,
   selectBuilder,
+  runExclusive,
 } = vi.hoisted(() => {
   const userQuotaModel = {
     userId: "userId-column",
@@ -75,6 +76,7 @@ const {
 
   return {
     selectBuilder,
+    runExclusive: vi.fn(({ fn }: { fn: () => Promise<unknown> }) => fn()),
     dbInsert: vi.fn(() => insertBuilder),
     dbSelect: vi.fn(() => selectBuilder),
     dbUpdate: vi.fn(() => updateBuilder),
@@ -187,6 +189,9 @@ vi.mock("@chatbotx.io/redis", () => ({
     delete: vi.fn(async () => undefined),
   },
   invalidateCacheByTags: vi.fn(async () => undefined),
+  distributedLock: { runExclusive },
+  isLockAcquisitionError: (err: unknown, key?: string) =>
+    err instanceof Error && err.message === `busy:${key}`,
 }))
 
 vi.mock("../src/keys", () => ({ isCloud: vi.fn(() => true) }))
@@ -203,6 +208,7 @@ vi.mock("@chatbotx.io/database/repositories/workspace-mac", () => ({
   workspaceMacRepository: { sumForTenant, sumForOwner },
 }))
 
+const { distributedStore } = await import("@chatbotx.io/redis")
 const { userQuotaService } = await import("../src/user-quota/service")
 
 beforeEach(() => {
@@ -222,7 +228,12 @@ beforeEach(() => {
     "countDistinctTeamMembersForOwner",
   ).mockImplementation(countDistinctTeamMembersForOwner)
 })
+
 describe("reconcileOwnerAfterTeardown", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test("reconciles a root owner against only the owner's self usage", async () => {
     const selfUsage = vi
       .spyOn(userQuotaService, "reconcileUserSelfUsage")
@@ -250,7 +261,27 @@ describe("reconcileOwnerAfterTeardown", () => {
     await userQuotaService.reconcileOwnerAfterTeardown("owner-1")
 
     expect(ownerPool).toHaveBeenCalledWith("owner-1", "tenant-1")
-    expect(selfUsage).toHaveBeenCalledWith("owner-1")
+    // Self counts written first would sit in the pool row while the lock is busy.
+    expect(selfUsage).not.toHaveBeenCalled()
+  })
+
+  test("reconciles a sub-account owner's own row as well as the pool", async () => {
+    const selfUsage = vi
+      .spyOn(userQuotaService, "reconcileUserSelfUsage")
+      .mockResolvedValue(undefined)
+    const ownerPool = vi
+      .spyOn(userQuotaService, "reconcileOwnerPoolUsage")
+      .mockResolvedValue(undefined)
+    tenantFindById.mockResolvedValueOnce({
+      id: "tenant-1",
+      ownerId: "reseller-owner",
+      status: "active",
+    })
+
+    await userQuotaService.reconcileOwnerAfterTeardown("sub-1", "tenant-1")
+
+    expect(selfUsage).toHaveBeenCalledWith("sub-1")
+    expect(ownerPool).toHaveBeenCalledWith("reseller-owner", "tenant-1")
   })
 
   test("uses the reseller tenant rather than the root tenant for root-owned workspaces", async () => {
@@ -269,7 +300,73 @@ describe("reconcileOwnerAfterTeardown", () => {
   })
 })
 
+describe("reconcileOwnerAfterTeardown when the usage lock is busy", () => {
+  const activeTenant = {
+    id: "tenant-1",
+    ownerId: "owner-1",
+    status: "active",
+  }
+
+  beforeEach(() => {
+    tenantFindByOwner.mockResolvedValue(activeTenant)
+  })
+
+  test("leaves the pool recount to the sync instead of failing the teardown", async () => {
+    runExclusive.mockRejectedValueOnce(new Error("busy:quota-usage:owner-1"))
+
+    await expect(
+      userQuotaService.reconcileOwnerAfterTeardown("owner-1"),
+    ).resolves.toBeUndefined()
+
+    expect(sumForTenant).not.toHaveBeenCalled()
+    // Not even the owner's own counts: the row keeps the pool's.
+    expect(dbInsert).not.toHaveBeenCalled()
+  })
+
+  test("still surfaces any other failure", async () => {
+    runExclusive.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(
+      userQuotaService.reconcileOwnerAfterTeardown("owner-1"),
+    ).rejects.toThrow("redis down")
+  })
+})
+
 describe("reconcileOwnerPoolUsage", () => {
+  beforeEach(() => {
+    tenantFindByOwner.mockResolvedValue({
+      id: "tenant-1",
+      ownerId: "owner-1",
+      status: "active",
+    })
+  })
+
+  test("writes the owner's own counts once the tenant is suspended", async () => {
+    tenantFindByOwner.mockResolvedValue({
+      id: "tenant-1",
+      ownerId: "owner-1",
+      status: "suspended",
+    })
+    const selfUsage = vi
+      .spyOn(userQuotaService, "reconcileUserSelfUsage")
+      .mockResolvedValue(undefined)
+
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
+
+    expect(selfUsage).toHaveBeenCalledWith("owner-1")
+    // The publish path has no later invalidate of its own.
+    expect(distributedStore.delete).toHaveBeenCalled()
+    expect(sumForTenant).not.toHaveBeenCalled()
+    expect(dbInsert).not.toHaveBeenCalled()
+  })
+
+  test("writes nothing for a tenant that is not the owner's pool", async () => {
+    await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-2")
+
+    expect(sumForTenant).not.toHaveBeenCalled()
+    expect(dbInsert).not.toHaveBeenCalled()
+  })
+
   test("counts the tenant's workspaces plus the owner's root workspaces as one pool", async () => {
     await userQuotaService.reconcileOwnerPoolUsage("owner-1", "tenant-1")
 

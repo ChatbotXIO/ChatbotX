@@ -7,6 +7,10 @@ const state = {
 }
 
 const userQuotaService = {
+  withUsageLock: vi.fn(
+    async (_userId: string, fn: (poolTenantId: string | null) => unknown) =>
+      await fn(null),
+  ),
   reconcileUserSelfUsage: vi.fn(async () => undefined),
   getLiveMacState: vi.fn(async () => state.live),
   getUsageMarkers: vi.fn(async () => state.markers),

@@ -114,9 +114,12 @@ vi.mock("@/features/products/components/product-combobox", () => ({
 vi.mock("@/features/media-library/components/media-library-trigger", () => ({
   MediaLibraryTrigger: () => null,
 }))
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: h.push, replace: h.push }),
-}))
+// One router for every render, as Next's `useRouter` gives: a new object each
+// render re-runs effects that depend on it (the composer hand-over looped).
+vi.mock("next/navigation", () => {
+  const router = { push: h.push, replace: h.push }
+  return { useRouter: () => router }
+})
 vi.mock("sonner", () => ({
   toast: { error: h.toastError, info: h.toastInfo, success: vi.fn() },
 }))
@@ -756,8 +759,12 @@ describe("the flow's page", () => {
   test("Continue on a post changed in the composer opens the composer instead", async () => {
     h.get.mockResolvedValue(resumable(1000, 1, 5000))
     await mount(flow({ resumeId: "p1" }))
+    // A few more ticks: the hand-over happens once, it does not repeat.
+    await flush()
+    await flush()
+    expect(h.push).toHaveBeenCalledTimes(1)
     expect(h.push).toHaveBeenCalledWith(`/space/${W}/posts/p1/edit`)
-    expect(h.push).not.toHaveBeenCalledWith(POSTS)
+    expect(h.studio).toHaveBeenCalledTimes(1)
     expect(h.studio).toHaveBeenCalledWith(FORGET_TAKEN_OVER)
     expect(h.update).not.toHaveBeenCalled()
   })
