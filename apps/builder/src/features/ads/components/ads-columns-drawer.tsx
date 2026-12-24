@@ -1,5 +1,6 @@
 "use client"
 
+import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import {
@@ -19,6 +20,7 @@ import {
   columnDef,
   columnHelpKey,
   columnLabelKey,
+  columnsFor,
 } from "../lib/ads-columns"
 import { AdsViewSheet, AdsViewToggle } from "./ads-view-sheet"
 
@@ -85,21 +87,30 @@ function ShownGroup({
  * `onChange(null)` is Reset. The columns are one layout for every level.
  */
 export function AdsColumnsDrawer({
-  columns,
+  columns: saved,
+  network,
   onChange,
 }: {
+  /** The saved columns, every network's. */
   columns: readonly AdsColumnId[]
+  /** The network picked in the filter; null for all. Columns only other networks have are neither listed nor changed. */
+  network: ContactActivityAdProvider | null
   onChange: (columns: readonly AdsColumnId[] | null) => void
 }) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
+  const columns = columnsFor(saved, network)
+  const hidden = saved.filter((id) => !columns.includes(id))
   const label = (id: AdsColumnId) => t(columnLabelKey(id))
   const query = search.trim().toLocaleLowerCase()
   const shownIn = (group: ColumnGroup) =>
     columns.filter((id) => columnDef(id).group === group)
+  // A change keeps the columns this network does not show: they come back on another network.
+  const change = (next: readonly AdsColumnId[]) =>
+    onChange([...next, ...hidden])
   const toggle = (id: AdsColumnId, checked: boolean) =>
-    onChange(
+    change(
       checked ? [...columns, id] : columns.filter((column) => column !== id),
     )
 
@@ -126,7 +137,10 @@ export function AdsColumnsDrawer({
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((preset) => (
               <Button
-                aria-pressed={sameColumns(columns, ADS_COLUMN_PRESETS[preset])}
+                aria-pressed={sameColumns(
+                  columns,
+                  columnsFor(ADS_COLUMN_PRESETS[preset], network),
+                )}
                 key={preset}
                 onClick={() => onChange(ADS_COLUMN_PRESETS[preset])}
                 size="sm"
@@ -160,7 +174,7 @@ export function AdsColumnsDrawer({
                 label={label}
                 // The table shows ours first, then the network's: so is the saved order.
                 onReorder={(next) =>
-                  onChange(
+                  change(
                     GROUPS.flatMap((each) =>
                       each === group ? next : shownIn(each),
                     ),
@@ -186,7 +200,7 @@ export function AdsColumnsDrawer({
           />
         </div>
         {GROUPS.map((group) => {
-          const ids = ADS_COLUMN_IDS.filter(
+          const ids = columnsFor(ADS_COLUMN_IDS, network).filter(
             (id) =>
               columnDef(id).group === group &&
               label(id).toLocaleLowerCase().includes(query),
@@ -210,7 +224,11 @@ export function AdsColumnsDrawer({
                     <AdsViewToggle
                       checked={checked}
                       disabled={checked && columns.length === 1}
-                      help={t(columnHelpKey(id))}
+                      help={
+                        columnHelpKey(id)
+                          ? t(columnHelpKey(id) as string)
+                          : null
+                      }
                       key={id}
                       label={label(id)}
                       onCheckedChange={(next) => toggle(id, next)}

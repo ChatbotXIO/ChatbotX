@@ -16,6 +16,7 @@ import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
 import { entityIdOf, rowSupports, switchStateOf } from "../lib/ads-entity-rows"
+import { levelNounKey } from "../lib/ads-level-noun"
 
 type TargetStatus = "active" | "paused"
 
@@ -170,18 +171,21 @@ export function useAdsEntityControls(input: {
         : [],
     [report],
   )
+  const adviceChunks = chunksOf(adviceRows, level)
   const adviceQueries = useQueries({
-    queries: chunksOf(adviceRows, level).map((chunk) =>
+    queries: adviceChunks.map((chunk) =>
       orpc.adsAPI.getEntityRecommendations.queryOptions({
         input: { workspaceId, network: chunk.network, level, ids: chunk.ids },
         staleTime: ADVICE_STALE_MS,
       }),
     ),
   })
+  // Ids of different networks can be equal: advice is kept by the network of the query that answered.
   const advice = new Map<string, EntityRecommendation[]>()
-  for (const query of adviceQueries) {
+  for (const [index, query] of adviceQueries.entries()) {
+    const network = adviceChunks[index]?.network
     for (const result of query.data?.results ?? []) {
-      advice.set(result.id, result.recommendations)
+      advice.set(`${network}:${result.id}`, result.recommendations)
     }
   }
 
@@ -222,7 +226,7 @@ export function useAdsEntityControls(input: {
       secondsLeft(results.get(row.key)?.waitUntil ?? null, now),
     adviceOf: (row: AttributedAdsRow): EntityRecommendation[] => {
       const id = entityIdOf(row, level)
-      return id === null ? [] : (advice.get(id) ?? [])
+      return id === null ? [] : (advice.get(`${row.network}:${id}`) ?? [])
     },
     isSelected: (row: AttributedAdsRow) => selected.has(row.key),
     /** False when 50 rows are chosen already: no 51st. */
@@ -237,10 +241,28 @@ export function useAdsEntityControls(input: {
         }
         return next
       }),
+    /** Selects (or unselects) the rows that can switch; at most 50 are chosen, the first ones. */
+    setRowsSelected: (rows: readonly AttributedAdsRow[], on: boolean) =>
+      setSelected((current) => {
+        const next = new Set(current)
+        for (const row of rows.filter(canSwitch)) {
+          if (!on) {
+            next.delete(row.key)
+          } else if (next.size < MAX_ENTITY_IDS) {
+            next.add(row.key)
+          }
+        }
+        return next
+      }),
     clearSelection: () => setSelected(new Set()),
     selectedRows,
     requestStatus,
     confirming,
+    /** The word for the rows being confirmed (one level; Google's ad sets are ad groups). */
+    confirmNounKey: levelNounKey(
+      level,
+      confirming?.every((row) => row.network === "google") ? "google" : null,
+    ),
     confirmTurnOn: async () => {
       const rows = confirming
       setConfirming(null)

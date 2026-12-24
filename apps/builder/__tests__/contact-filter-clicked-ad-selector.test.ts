@@ -101,6 +101,45 @@ describe("clickedAd exact selector (adClick)", () => {
     }
   })
 
+  test("adKeys (a TikTok Smart+ ad's creative ids) is kept beside the ad's own key", () => {
+    const condition = {
+      field: "clickedAd",
+      operator: "in",
+      adClick: {
+        ...adClick,
+        network: "tiktok",
+        adKey: "ad_1",
+        adKeys: ["c1", "c2"],
+      },
+    }
+    expect(parse(condition).data).toEqual(condition)
+  })
+
+  test.each([
+    [
+      "adKeys without an ad key (the unknown ad)",
+      { network: "tiktok", adKey: null, adKeys: ["c1"] },
+    ],
+    ["an empty adKeys", { network: "tiktok", adKey: "ad_1", adKeys: [] }],
+    [
+      "more than 100 adKeys",
+      {
+        network: "tiktok",
+        adKey: "ad_1",
+        adKeys: Array.from({ length: 101 }, (_, index) => `c${index}`),
+      },
+    ],
+    ["a Google adKeys without its ad group", { adKeys: ["700123"] }],
+  ])("rejects %s", (_name, selectorPatch) => {
+    expect(
+      parse({
+        field: "clickedAd",
+        operator: "in",
+        adClick: { ...adClick, ...selectorPatch },
+      }).success,
+    ).toBe(false)
+  })
+
   test("rejects more than 50 inboxes", () => {
     const inboxIds = Array.from({ length: 51 }, (_, index) => `${index + 1}`)
     expect(

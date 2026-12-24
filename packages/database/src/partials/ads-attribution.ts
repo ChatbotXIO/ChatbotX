@@ -27,3 +27,9 @@ export const adsPhoneCountModes = z.enum([
   "perMessage",
 ])
 export type AdsPhoneCountMode = z.infer<typeof adsPhoneCountModes>
+
+/** What a workspace that never saved a mode gets (no `AdsSettings` row). */
+export const DEFAULT_ADS_PHONE_COUNT_MODE: AdsPhoneCountMode = "perAdClick"
+
+/** The networks whose ad accounts a workspace can choose (`AdsAdOwnership.network`). Google has one connected customer. */
+export type AdsAdOwnershipNetwork = "meta" | "tiktok"

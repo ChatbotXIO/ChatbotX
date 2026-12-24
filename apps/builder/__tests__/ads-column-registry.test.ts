@@ -10,12 +10,14 @@ import {
   totalCell,
 } from "@/features/ads/lib/ads-column-cells"
 import {
+  columnsFor,
   DEFAULT_COLUMNS,
   DEFAULT_OVERVIEW_CARDS,
   resolveColumns,
   resolveOverviewCards,
   sortKeyOf,
 } from "@/features/ads/lib/ads-columns"
+import { levelNounKey } from "@/features/ads/lib/ads-level-noun"
 import {
   attributedReport,
   attributedRow,
@@ -447,5 +449,134 @@ describe("Google", () => {
     expect(
       drillTargetOf({ ...googleCampaign(), campaignId: "pmax" }, report),
     ).toBeNull()
+  })
+})
+
+describe("TikTok", () => {
+  const ALL = ["campaign", "adSet", "ad"] as const
+  const sum = (totals: "sameCurrency" | "singleNetwork") => ({
+    levels: [...ALL],
+    aggregation: "sum" as const,
+    totals,
+  })
+  const tiktokCapabilities = {
+    network: "tiktok" as const,
+    levels: [...ALL],
+    columns: {
+      spend: sum("sameCurrency"),
+      reach: {
+        levels: [...ALL],
+        aggregation: "none" as const,
+        totals: "none" as const,
+      },
+      clicks: sum("singleNetwork"),
+      tiktokDirectMessageConversations: sum("singleNetwork"),
+      tiktokMessagingAppConversations: sum("singleNetwork"),
+    },
+    actions: {},
+    operations: [],
+  }
+  const tiktokCoverage = (
+    patch: Partial<CellContext["report"]["networkCoverage"][number]> = {},
+  ): CellContext["report"]["networkCoverage"][number] => ({
+    network: "tiktok",
+    state: "connected",
+    dataLevel: "ad",
+    metricBasis: "native",
+    timezone: "Asia/Ho_Chi_Minh",
+    dataAsOf: null,
+    isStale: false,
+    gmvMaxNotIncluded: true,
+    ...patch,
+  })
+  const tiktokAd = (patch: Partial<NetworkData> = {}) =>
+    attributedRow({
+      key: "tiktok:v2-1",
+      network: "tiktok",
+      adKey: "v2-1",
+      adAccountId: "700",
+      networkData: networkData({
+        currency: "VND",
+        linkClicks: null,
+        tiktokDirectMessageConversations: 12,
+        tiktokMessagingAppConversations: 6,
+        ...patch,
+      }),
+    })
+  const ads = (
+    coverage: Partial<CellContext["report"]["networkCoverage"][number]> = {},
+  ) =>
+    context({
+      networkCoverage: [
+        ...attributedReport().networkCoverage,
+        tiktokCoverage(coverage),
+      ],
+      networkCapabilities: [
+        ...attributedReport().networkCapabilities,
+        tiktokCapabilities,
+      ],
+    })
+
+  test("its two conversation numbers are two columns; other networks do not have them", () => {
+    expect(text(rowCell("ttdm", tiktokAd(), ads()))).toBe("12")
+    expect(text(rowCell("ttapp", tiktokAd(), ads()))).toBe("6")
+    expect(reason(rowCell("ttdm", attributedRow(), ads()))).toBe(
+      'ads.attributed.missing.unsupported {"network":"Meta"}',
+    )
+    expect(sortKeyOf("ttdm", null)).toBe("tiktokDirectMessageConversations")
+    expect(sortKeyOf("ttapp", null)).toBe("tiktokMessagingAppConversations")
+  })
+
+  test("clicks are TikTok's own clicks; reach over 365 days is a dash with the reason", () => {
+    expect(text(rowCell("click", tiktokAd(), ads()))).toBe("25")
+    expect(
+      reason(
+        rowCell(
+          "reach",
+          tiktokAd({ reach: null }),
+          ads({ reachNotRead: "readInParts" }),
+        ),
+      ),
+    ).toBe('ads.attributed.missing.reachReadInParts {"network":"TikTok"}')
+  })
+})
+
+describe("network-only columns", () => {
+  const all = [
+    "conv",
+    "spend",
+    "ttdm",
+    "ttapp",
+    "gconv",
+    "newmsg",
+    "cmt",
+  ] as const
+
+  test("with a network picked, only the columns that network has stay", () => {
+    expect(columnsFor(all, "google")).toEqual(["conv", "spend", "gconv"])
+    expect(columnsFor(all, "tiktok")).toEqual([
+      "conv",
+      "spend",
+      "ttdm",
+      "ttapp",
+      "cmt",
+    ])
+    expect(columnsFor(all, "meta")).toEqual(["conv", "spend", "newmsg", "cmt"])
+  })
+
+  test("with every network, every column stays (a row of another network shows a dash)", () => {
+    expect(columnsFor(all, null)).toEqual([...all])
+  })
+})
+
+describe("level noun", () => {
+  test("Google's ad set is an ad group; every other level keeps its word", () => {
+    expect(levelNounKey("adSet", "google")).toBe("ads.attributed.nouns.adGroup")
+    expect(levelNounKey("adSet", "tiktok")).toBe("ads.attributed.nouns.adSet")
+    expect(levelNounKey("adSet", null)).toBe("ads.attributed.nouns.adSet")
+    expect(levelNounKey("campaign", "google")).toBe(
+      "ads.attributed.nouns.campaign",
+    )
+    expect(levelNounKey("ad", null)).toBe("ads.attributed.nouns.ad")
   })
 })

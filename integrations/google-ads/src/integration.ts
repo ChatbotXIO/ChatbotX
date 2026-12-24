@@ -13,6 +13,12 @@ import {
   retrieveRequestStatus,
 } from "./apis/data-manager"
 import {
+  getEntityStatuses,
+  getOptimizationScoreUrls,
+  getRecommendations,
+  mutateEntityStatus,
+} from "./apis/entity-management"
+import {
   getCampaignReport,
   getCustomer,
   getUploadClickConversionReport,
@@ -238,6 +244,30 @@ const config: IntegrationDefinition<
         credentialsOf(ctx.auth, props.developerToken),
         props.customerId,
         { level: props.level, range: { from: props.from, to: props.to } },
+      ),
+    getEntityStatuses: async ({ ctx, props }) =>
+      await getEntityStatuses(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        { level: props.level, ids: props.ids },
+      ),
+    updateEntityStatus: async ({ ctx, props }) =>
+      await mutateEntityStatus(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        { level: props.level, ids: props.ids, status: props.status },
+      ),
+    getRecommendations: async ({ ctx, props }) =>
+      await getRecommendations(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        props.scope,
+      ),
+    getOptimizationScoreUrls: async ({ ctx, props }) =>
+      await getOptimizationScoreUrls(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        props.campaignIds,
       ),
     listConversionActions: async ({ ctx, props }) =>
       await listUploadClickConversionActions(

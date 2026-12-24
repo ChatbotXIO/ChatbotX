@@ -1,8 +1,12 @@
 import { workspaceRepository } from "@chatbotx.io/database/repositories"
 import type { IntegrationGoogleAdsModel } from "@chatbotx.io/database/types"
 import {
+  GOOGLE_ADS_LEVEL_ROW_LIMIT,
   type GoogleAdsAuthValue,
+  type GoogleAdsEntity,
+  type GoogleAdsReportLevel,
   hasRequiredScopes,
+  integration as integrationGoogleAds,
 } from "@chatbotx.io/integration-google-ads"
 import {
   type DeveloperTokenResult,
@@ -63,7 +67,8 @@ export async function googleReadTokenOf(
 }
 
 /**
- * ONE Google Ads report request, counted first: refused at the cap without
+ * ONE Google Ads request, counted first (`operations`, default 1: a report
+ * read is one, a status mutate one per object): refused at the cap without
  * calling Google. A counted request that Google refuses stays counted, as
  * Google counts it. A Google failure is the report's failure; an unknown
  * error is thrown.
@@ -72,11 +77,13 @@ export async function chargedGoogleRead<T>(input: {
   workspaceId: string
   token: GoogleReadToken
   read: () => Promise<T>
+  operations?: number
 }): Promise<GoogleReadOutcome<T>> {
   const quota = await chargeGoogleReadQuota({
     credentialId: input.token.credentialId,
     accessLevel: input.token.accessLevel,
     workspaceId: input.workspaceId,
+    ...(input.operations === undefined ? {} : { operations: input.operations }),
   })
   if (!quota.allowed) {
     return {
@@ -104,4 +111,49 @@ export async function workspaceTimezoneOf(
 ): Promise<string> {
   const [workspace] = await workspaceRepository.listTimezones([workspaceId])
   return workspace?.timezone ?? ""
+}
+
+// ── Requests every Google Ads feature shares ────────────────────────────────
+
+export type GoogleCall = {
+  workspaceId: string
+  integration: IntegrationGoogleAdsModel
+  token: GoogleReadToken
+}
+
+export const googleActionContextOf = (call: GoogleCall) =>
+  integrationGoogleAdsService.buildActionContext(
+    call.workspaceId,
+    call.integration,
+  )
+
+const TOO_MANY_ROWS: Failure = { state: "tooLarge", reason: "tooManyAds" }
+
+/** A read of more rows than the bound is `tooLarge` (the query asks for one more to see it). */
+export const boundedGoogleRows = <T>(
+  read: GoogleReadOutcome<T[]>,
+): GoogleReadOutcome<T[]> =>
+  "value" in read && read.value.length > GOOGLE_ADS_LEVEL_ROW_LIMIT
+    ? { failure: TOO_MANY_ROWS }
+    : read
+
+/** The level's entities (not removed) of the connected account: one counted request; more than the bound is `tooLarge`. */
+export async function readGoogleLevelEntities(
+  call: GoogleCall,
+  level: GoogleAdsReportLevel,
+): Promise<GoogleReadOutcome<GoogleAdsEntity[]>> {
+  return boundedGoogleRows(
+    await chargedGoogleRead({
+      ...call,
+      read: async () =>
+        integrationGoogleAds.runAction("getLevelEntities", {
+          ctx: await googleActionContextOf(call),
+          props: {
+            developerToken: call.token.developerToken,
+            customerId: call.integration.customerId,
+            level,
+          },
+        }),
+    }),
+  )
 }

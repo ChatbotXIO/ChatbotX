@@ -16,6 +16,7 @@ export const accounts = (
       timezone: "Asia/Ho_Chi_Minh",
       status: "active",
       providerStatus: 1,
+      selected: true,
     },
   ],
   complete: true,

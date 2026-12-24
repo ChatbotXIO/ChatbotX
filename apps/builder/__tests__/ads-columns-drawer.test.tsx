@@ -70,6 +70,9 @@ vi.mock("@chatbotx.io/ui/components/ui/sortable", () => ({
   ),
 }))
 
+// The network picked in the filter; each test sets it before it renders.
+let pickedNetwork: "google" | "tiktok" | null = null
+
 function Harness() {
   const preferences = useAdsViewPreferences("ws-1")
   return (
@@ -77,6 +80,7 @@ function Harness() {
       <output data-testid="columns">{preferences.columns.join(",")}</output>
       <AdsColumnsDrawer
         columns={preferences.columns}
+        network={pickedNetwork}
         onChange={preferences.saveColumns}
       />
     </>
@@ -89,6 +93,7 @@ describe("AdsColumnsDrawer", () => {
 
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    pickedNetwork = null
     vi.stubGlobal("PointerEvent", MouseEvent)
     for (const mock of Object.values(mocks)) {
       mock.mockReset()
@@ -171,6 +176,33 @@ describe("AdsColumnsDrawer", () => {
     await act(async () => switchOf("ads.attributed.columns.leads")?.click())
 
     expect(savedColumns()?.visible.at(-1)).toBe("leads")
+  })
+
+  test("a network-only column is offered only where that network is picked", async () => {
+    pickedNetwork = "google"
+    await render()
+    expect(
+      switchOf("ads.attributed.columns.tiktokDirectMessageConversations"),
+    ).toBeUndefined()
+    expect(
+      switchOf("ads.attributed.columns.tiktokMessagingAppConversations"),
+    ).toBeUndefined()
+    expect(switchOf("ads.attributed.columns.conversions")).toBeDefined()
+    expect(switchOf("ads.attributed.columns.reach")).toBeDefined()
+  })
+
+  test("a change on one network keeps the columns another network shows", async () => {
+    mocks.getViewPreferences.mockResolvedValue({
+      columns: { version: 1, visible: ["conv", "spend", "ttdm"] },
+      overviewCards: null,
+    })
+    pickedNetwork = "google"
+    await render()
+    await vi.waitFor(() => expect(shown()).toBe("conv,spend,ttdm"))
+
+    await act(async () => switchOf("ads.attributed.columns.spend")?.click())
+
+    expect(savedColumns()?.visible).toEqual(["conv", "ttdm"])
   })
 
   test("shown columns come in two groups, ours then the network's, as in the table", async () => {

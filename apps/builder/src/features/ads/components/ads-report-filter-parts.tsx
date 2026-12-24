@@ -92,7 +92,7 @@ export function AdsNetworkSelect({
   ]
   return (
     <FilterSelect
-      className="w-36 sm:w-40"
+      className="min-w-36 max-w-56 sm:min-w-40"
       label={t("ads.time.filters.network")}
       onChange={(value) =>
         onChange(

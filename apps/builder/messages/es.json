@@ -1254,7 +1254,7 @@
       "fromGoogleAd": "Desde Google Ads",
       "fromTiktokAd": "Desde anuncio de TikTok",
       "clickedAd": "Hizo clic en el anuncio",
-      "clickedAdProvider": "Plataforma de anuncio clicada",
+      "clickedAdProvider": "Red publicitaria clicada",
       "visitedWebPage": "Página web visitada",
       "visitedWebParam": "Visitó con parámetro de campaña",
       "privateReplyReceived": "Recibió respuesta privada de una publicación",
@@ -4333,14 +4333,14 @@
       "trackingLinks": "Enlaces de seguimiento"
     },
     "soon": {
-      "campaigns": "Consulta tus campañas, conjuntos de anuncios y anuncios en un árbol, actívalos o desactívalos y edita presupuestos y calendarios.",
+      "campaigns": "Consulta campañas, conjuntos de anuncios y anuncios en un solo lugar; actívalos o desactívalos y edita presupuestos y calendarios.",
       "creatives": "Una biblioteca de imágenes, vídeos y creatividades, con vista previa para cada ubicación.",
-      "audiences": "Gestiona las audiencias que has creado y crea audiencias similares, de sitio web y de interacción.",
-      "automationRules": "Pausa anuncios o cambia presupuestos cuando una métrica supere un límite, y recibe un aviso cuando un anuncio sea rechazado o se quede sin presupuesto."
+      "audiences": "Gestiona audiencias y crea audiencias similares, de sitio web y de interacción.",
+      "automationRules": "Pausa anuncios o cambia presupuestos cuando una métrica supere un límite, y recibe alertas cuando un anuncio sea rechazado o se quede sin presupuesto."
     },
     "connectAccounts": {
       "adAccountName": "Nombre de la cuenta publicitaria",
-      "adAccountsReconnectBanner": "El token de tu cuenta publicitaria de Meta ha caducado o perdió permisos. Vuelve a conectar Facebook Ads para mantener disponibles los informes de anuncios.",
+      "adAccountsReconnectBanner": "El acceso a tu cuenta publicitaria de Meta ha caducado o se ha revocado. Vuelve a conectar Facebook Ads para seguir viendo los informes de anuncios.",
       "adAccountsEmpty": "No se encontraron cuentas publicitarias de Meta para esta conexión de Facebook Ads.",
       "reconnect": "Volver a conectar",
       "reconnectSuccess": "Cuenta de WhatsApp reconectada.",
@@ -4370,14 +4370,14 @@
       "retarget": "Reorientar",
       "thoseWhoStartedConversation": "Quienes iniciaron una conversación",
       "retargetDialog": {
-        "title": "Reorientar contactos de anuncios",
+        "title": "Reorientar a clientes de anuncios",
         "createAudience": "Crear audiencia",
         "useExistingAudience": "Usar audiencia existente",
         "audienceName": "Nombre de la audiencia",
         "audiencePrefix": "Anuncios",
         "confirm": "Iniciar sincronización",
-        "success": "Sincronización de la audiencia de reorientación en cola.",
-        "error": "No se pudo poner en cola la sincronización de la audiencia de reorientación.",
+        "success": "Sincronizando la audiencia de reorientación.",
+        "error": "No se pudo iniciar la sincronización de la audiencia de reorientación.",
         "pickChannel": "Selecciona un canal",
         "pickInbox": "Selecciona una bandeja de entrada"
       },
@@ -4394,13 +4394,13 @@
         "contactName": "Nombre del contacto",
         "phone": "Teléfono",
         "adId": "ID del anuncio",
-        "occurredAt": "Ocurrió el",
+        "occurredAt": "Hora",
         "channel": "Canal"
       },
       "inboxFilter": {
         "label": "Bandeja de entrada",
         "chooseChannel": "Elige primero un canal",
-        "dropped": "{count, plural, one {# bandeja del enlace no está disponible y se ignoró.} other {# bandejas del enlace no están disponibles y se ignoraron.}}",
+        "dropped": "{count, plural, one {# bandeja del enlace no se puede usar y se omitió.} other {# bandejas del enlace no se pueden usar y se omitieron.}}",
         "clear": "Borrar filtro de bandeja",
         "more": "Bandejas: {count}"
       }
@@ -4420,10 +4420,10 @@
       "noTags": "No se encontraron etiquetas.",
       "keywordRules": "Reglas de palabras clave",
       "selectKeywordRules": "Seleccionar reglas de palabras clave",
-      "noKeywordRules": "No se encontraron reglas de palabras clave entrantes.",
+      "noKeywordRules": "Aún no hay reglas de palabras clave para mensajes entrantes.",
       "replyOptions": "Opciones de respuesta",
       "firstReplyOnly": "Solo el primer mensaje",
-      "dedupeNote": "Como máximo 1 evento por día, por conversación y por regla."
+      "dedupeNote": "Cada conversación envía como máximo 1 evento por día por regla."
     },
     "overview": {
       "lastUpdated": "Última actualización {time}",
@@ -4431,8 +4431,8 @@
       "conversationsOnly": "Conversaciones de todos los anuncios, contadas desde tus bandejas de entrada.",
       "otherAds": "Conversaciones de otros anuncios",
       "groups": {
-        "facebook": "Datos de Facebook",
-        "conversations": "Datos de conversaciones"
+        "facebook": "De Facebook",
+        "conversations": "De las conversaciones"
       },
       "chart": {
         "title": "Rendimiento a lo largo del tiempo",
@@ -4440,22 +4440,22 @@
         "spend": "Gasto ({currency}, eje izquierdo)",
         "conversations": "Conversaciones de anuncios (eje derecho)",
         "description": "Gasto y conversaciones de anuncios por día, {from} – {to}.",
-        "inboxSpendCaption": "El gasto corresponde a toda la cuenta publicitaria; las conversaciones, a las bandejas seleccionadas."
+        "inboxSpendCaption": "El gasto abarca toda la cuenta publicitaria; las conversaciones, las bandejas seleccionadas."
       },
       "actions": {
         "connectMeta": "Conectar Meta",
         "reconnect": "Reconectar"
       },
       "warnings": {
-        "throttled": "Facebook está limitando las llamadas para esta cuenta publicitaria. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
-        "providerUnavailable": "No se pudo conectar con Facebook. Se muestran los datos de {time}; se actualizarán cuando Facebook vuelva a estar disponible.",
-        "rateLimited": "Se solicitaron demasiados informes para este espacio de trabajo. Se muestran los datos de {time}; se actualizarán en unos {minutes} minutos.",
-        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo esta conexión puede leer no están incluidas."
+        "throttled": "Facebook está limitando el acceso a esta cuenta publicitaria. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
+        "providerUnavailable": "No se pudo conectar con Facebook. Se muestran datos de {time}; se actualizarán cuando Facebook vuelva a funcionar.",
+        "rateLimited": "Este espacio de trabajo solicitó demasiados informes. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
+        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo puede leer esta conexión no se cuentan."
       },
       "states": {
         "notConnected": {
           "title": "Conecta Meta para ver las estadísticas de anuncios",
-          "body": "Las estadísticas se leen de tu cuenta publicitaria y se muestran junto a las conversaciones que tus anuncios traen a ChatbotX."
+          "body": "Consulta el gasto y los resultados de los anuncios junto a las conversaciones que traen a ChatbotX."
         },
         "notConnectedMember": {
           "title": "Meta no está conectado",
@@ -4467,24 +4467,24 @@
         },
         "adAccountNotFound": {
           "title": "Cuenta publicitaria no encontrada",
-          "body": "La cuenta publicitaria seleccionada ya no es accesible con las conexiones actuales. Elige otra cuenta."
+          "body": "Ya no se puede acceder a la cuenta publicitaria seleccionada. Elige otra cuenta."
         },
         "tooLarge": {
           "title": "Informe demasiado grande",
           "body": "Elige un rango de fechas más corto.",
           "action": "Ver los últimos 7 días",
-          "tooManyAdsAllAccounts": "Hay demasiados anuncios para mostrarlos todos juntos. Elige una cuenta publicitaria.",
+          "tooManyAdsAllAccounts": "Hay demasiados anuncios para mostrarlos a la vez. Elige una cuenta publicitaria.",
           "tooManyAdsOneAccount": "Esta cuenta publicitaria tiene demasiados anuncios para mostrarlos."
         },
         "unavailable": {
           "title": "Estadísticas no disponibles temporalmente",
-          "body": "Facebook está limitando las llamadas para esta cuenta publicitaria. Inténtalo de nuevo en unos {minutes} minutos.",
+          "body": "Facebook está limitando el acceso a esta cuenta publicitaria. Inténtalo de nuevo en unos {minutes} minutos.",
           "providerUnavailable": "No se pudieron cargar los datos de Facebook. Inténtalo de nuevo.",
-          "rateLimited": "Se crearon demasiados informes en este espacio de trabajo en el último minuto. Inténtalo de nuevo en un momento."
+          "rateLimited": "Este espacio de trabajo ha creado demasiados informes. Inténtalo de nuevo en unos minutos."
         },
         "rangeTooOld": {
           "title": "El rango empieza demasiado pronto",
-          "body": "El rango empieza antes del historial almacenado. Elige una fecha de inicio posterior."
+          "body": "No hay datos almacenados tan antiguos. Elige una fecha de inicio posterior."
         },
         "failed": {
           "title": "No se pudieron cargar las estadísticas",
@@ -4492,7 +4492,6 @@
         },
         "noAds": {
           "title": "Esta cuenta publicitaria aún no tiene anuncios",
-          "body": "Cuando la cuenta tenga anuncios, sus estadísticas aparecerán aquí.",
           "action": "Crear un anuncio Click-to-Message"
         },
         "noMatch": {
@@ -4505,18 +4504,18 @@
         },
         "inboxesUnavailable": {
           "title": "Estas bandejas no están disponibles",
-          "body": "Las bandejas de este enlace ya no existen o pertenecen a otro canal. Borra el filtro de bandeja para ver los anuncios de nuevo."
+          "body": "Las bandejas de este enlace se eliminaron o pertenecen a otro canal. Borra el filtro de bandeja para ver los anuncios de nuevo."
         }
       },
       "reach": {
-        "accounts": "No disponible al sumar varias cuentas publicitarias",
+        "accounts": "No disponible al combinar varias cuentas publicitarias",
         "inbox": "No disponible al filtrar por bandeja de entrada"
       },
       "accounts": {
         "excluded": "Estas cuentas publicitarias no están incluidas en los totales:",
-        "incomplete": "La lista de cuentas publicitarias puede estar incompleta, por lo que puede faltar una cuenta en estos totales.",
+        "incomplete": "La lista de cuentas publicitarias puede estar incompleta, por lo que a los totales les puede faltar una cuenta.",
         "reasons": {
-          "throttled": "Facebook está limitando las llamadas",
+          "throttled": "Facebook está limitando el acceso",
           "providerUnavailable": "No se pudo conectar con Facebook",
           "reconnectRequired": "requiere reconexión",
           "adAccountNotFound": "ya no es accesible"
@@ -4555,20 +4554,20 @@
         "placeholder": "Buscar campañas, conjuntos de anuncios, anuncios o ID"
       },
       "table": {
-        "title": "Estadísticas por ID de anuncio",
-        "tooltip": "Todos los anuncios de la cuenta (excepto los eliminados), incluidos los que aún no se han entregado. Las métricas abarcan el rango de fechas seleccionado.",
+        "title": "Estadísticas por anuncio",
+        "tooltip": "Todos los anuncios que no se han eliminado, incluidos los que aún no se han publicado. Las cifras abarcan las fechas seleccionadas.",
         "tooltipAria": "Alcance de los datos",
         "caption": "{count} anuncios · {account}",
         "adId": "ID del anuncio",
         "name": "Nombre",
         "status": "Estado",
         "actions": "Acciones",
-        "unattributed": "No atribuido a un anuncio",
-        "unattributedHint": "Conversaciones de anuncios en las que Facebook no envió un ID de anuncio",
+        "unattributed": "No vinculado a un anuncio",
+        "unattributedHint": "Conversaciones de anuncios en las que Facebook no envió un Ad ID",
         "account": "Cuenta publicitaria"
       },
       "pager": {
-        "range": "{from}–{to} de {total} anuncios",
+        "range": "{from}–{to} de {total} {noun}",
         "perPage": "{count} filas / página",
         "perPageAria": "Filas por página",
         "previous": "Anterior",
@@ -4583,7 +4582,7 @@
       },
       "otherAds": {
         "title": "Otros anuncios con conversaciones",
-        "hint": "Estos anuncios están en otras cuentas publicitarias, o se archivaron o eliminaron."
+        "hint": "Estos anuncios pertenecen a otras cuentas publicitarias, o están archivados o eliminados."
       }
     },
     "google": {
@@ -4595,7 +4594,7 @@
       "campaigns": {
         "title": "Campañas de Google Ads",
         "total": "Total",
-        "empty": "No hay campañas en esta cuenta de Google Ads en este intervalo.",
+        "empty": "Esta cuenta de Google Ads no tiene campañas en este intervalo.",
         "search": "Buscar campañas"
       },
       "states": {
@@ -4609,21 +4608,34 @@
         },
         "adAccountNotFound": {
           "title": "Cuenta de Google Ads no encontrada",
-          "body": "El usuario de Google conectado ya no puede leer esta cuenta de Google Ads."
+          "body": "La cuenta de Google conectada ya no puede leer esta cuenta de Google Ads."
         },
         "unavailable": {
           "title": "Las estadísticas de Google Ads no están disponibles temporalmente",
-          "body": "Google limita la frecuencia con la que se pueden leer las estadísticas de campañas. Inténtalo de nuevo en unos {minutes} minutos."
+          "body": "Google está limitando el acceso a las estadísticas de campañas. Inténtalo de nuevo en unos {minutes} minutos."
         }
       },
       "stale": "No se pudieron actualizar las estadísticas de Google Ads. Se muestran datos de {time}."
     },
+    "accountSelection": {
+      "title": "Cuentas publicitarias en Ads",
+      "description": "Los informes y las acciones solo cubren las cuentas elegidas.",
+      "pickOne": "Elige al menos una cuenta.",
+      "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+      "count": "Seleccionadas {count}/{total}",
+      "search": "Buscar cuentas",
+      "noMatch": "No se encontró ninguna cuenta.",
+      "laterNotIncluded": "Las cuentas añadidas más tarde no se incluyen.",
+      "saved": "Guardado.",
+      "selectAll": "Seleccionar todas",
+      "clearAll": "Quitar selección"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} dejará de usarse para leer estadísticas y gestionar anuncios en ChatbotX.\nChatbotX eliminará esta conexión. Los permisos ads_management y ads_read de Meta se revocan para esa cuenta de Facebook solo cuando ninguna otra conexión los sigue usando; los demás permisos nunca se revocan.\nLas estadísticas ya sincronizadas se conservan. Los anuncios que se ejecutan en Meta no se detienen."
+        "description": "{connection} dejará de usarse para leer estadísticas o gestionar anuncios en ChatbotX.\nLos permisos ads_management y ads_read de Meta se revocan para esta cuenta de Facebook solo cuando ninguna otra conexión los usa; los demás permisos nunca se revocan.\nSe conservan las estadísticas sincronizadas. Los anuncios que se ejecutan en Meta no se detienen."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Pide a un administrador del espacio de trabajo con acceso a Anuncios que conecte, reconecte o desconecte las cuentas publicitarias.",
+      "askSuperAdmin": "Solo un administrador del espacio de trabajo con acceso a Anuncios puede conectar, reconectar o desconectar cuentas publicitarias.",
       "status": {
         "connected": "Conectado",
         "reconnectRequired": "Requiere reconexión",
@@ -4632,7 +4644,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Lee las estadísticas de tus cuentas publicitarias y gestiona los anuncios de todo el espacio de trabajo."
+          "description": "Lee estadísticas y gestiona anuncios de tus cuentas publicitarias de Meta."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -4640,16 +4652,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Permite que ChatbotX vea tus cuentas de anunciante de TikTok."
+          "description": "Lee estadísticas de tus cuentas de TikTok Ads."
         }
       },
       "tiktokAds": {
         "more": "+{count} más",
-        "disconnectDescription": "ChatbotX dejará de usar esta autorización de TikTok y pedirá a TikTok que revoque su token de acceso. Tus cuentas publicitarias y anuncios de TikTok no cambian. El canal de TikTok (mensajes, comentarios, publicaciones) no se ve afectado."
+        "disconnectDescription": "ChatbotX dejará de usar esta conexión de TikTok Ads y revocará su acceso. Tus cuentas publicitarias y anuncios de TikTok no cambian. El canal de TikTok (mensajes, comentarios, publicaciones) no se ve afectado."
       }
     },
     "errors": {
-      "notYetAvailable": "Aún no es compatible: ChatbotX está esperando la aprobación de TikTok. No ha cambiado nada en tu cuenta.",
+      "notYetAvailable": "Aún no es compatible: a la espera de la aprobación de TikTok. No ha cambiado nada en tu cuenta.",
       "reconnectRequired": "Vuelve a conectar para conceder un permiso más."
     },
     "time": {
@@ -4688,30 +4700,29 @@
         "total": "Total",
         "helpLabel": "Acerca de {column}",
         "help": {
-          "adConversations": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores, atribuido al clic en un anuncio más reciente en ese chat dentro de 7 días.",
-          "network": "Lo mismo, solo para anuncios de esta red.",
-          "organic": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores y sin clic en un anuncio en ese chat dentro de 7 días.",
-          "all": "Conversaciones de anuncios y orgánicas juntas.",
-          "phones": "Números de teléfono que los clientes enviaron en un chat dentro de los 7 días posteriores a un clic en un anuncio en ese chat, contados como explica la nota bajo la tabla.",
-          "newOrders": "Pedidos creados en los 7 días posteriores a un clic en anuncio del cliente en cualquier chat, atribuidos al clic más reciente.",
-          "closed": "Pedidos nuevos aceptados en los 7 días posteriores a ese clic, sin cancelar ni reembolsar.",
-          "unknown": "Pedidos aceptados, enviados o completados sin hora de aceptación conocida, como los de Shopify o WooCommerce. Fuera de la tasa de cierre.",
-          "closeRate": "Pedidos cerrados divididos entre pedidos nuevos menos pedidos desconocidos.",
+          "adConversations": "Nueva conversación de un cliente (sin mensajes directos en los 7 días anteriores), atribuida a su último clic en un anuncio dentro de 7 días.",
+          "network": "Igual, solo para anuncios de esta red.",
+          "organic": "Nueva conversación de un cliente (sin mensajes directos en los 7 días anteriores) sin clic en un anuncio dentro de 7 días.",
+          "phones": "Números de teléfono que los clientes envían en los 7 días posteriores a un clic en un anuncio. La nota bajo la tabla explica cómo se cuentan.",
+          "newOrders": "Pedidos creados en los 7 días posteriores al clic del cliente en un anuncio, atribuidos al último clic.",
+          "closed": "Pedidos nuevos confirmados en los 7 días posteriores a ese clic, sin cancelar ni reembolsar.",
+          "unknown": "Pedidos confirmados, enviados o completados sin hora de confirmación conocida (como los de Shopify o WooCommerce). No cuentan en la tasa de cierre.",
+          "closeRate": "Pedidos cerrados divididos entre (pedidos nuevos menos pedidos desconocidos).",
           "revenue": "Total de pedidos cerrados, una línea por moneda, nunca sumadas."
         },
         "phonesNote": {
           "perAdClick": "Un cliente que envía números varias veces tras el mismo clic en un anuncio se cuenta una sola vez en el total.",
           "perContact": "Cada cliente se cuenta una vez en el total, sin importar cuántos números deje.",
-          "perMessage": "Se cuenta cada mensaje con un número de teléfono."
+          "perMessage": "Cada mensaje con un número de teléfono se cuenta una vez."
         }
       },
       "networkOther": "Otra red",
       "provisional": "Provisional",
-      "provisionalHint": "Estas cifras aún pueden cambiar: un clic puede detectarse hasta 72 horas tarde y un pedido puede cancelarse o reembolsarse después.",
+      "provisionalHint": "Estas cifras aún pueden cambiar: un clic puede registrarse hasta 72 horas tarde y un pedido puede cancelarse o reembolsarse después.",
       "notCounted": "Sin contar: el recuento empieza {since}",
       "notCountedYet": "Aún sin contar",
-      "unavailableWithNetwork": "No disponible cuando se elige una red publicitaria",
-      "notStarted": "El recuento empieza cuando se despliega esta función. Las cifras aparecen para el tiempo posterior.",
+      "unavailableWithNetwork": "No disponible al filtrar por red publicitaria",
+      "notStarted": "El recuento solo empezó cuando se activó esta función; los días anteriores no tienen cifras.",
       "empty": {
         "title": "Sin actividad de anuncios en este periodo",
         "body": "No se contó nada con estos filtros. Prueba un rango de fechas más amplio.",
@@ -4762,45 +4773,44 @@
         "messagingConversationsStarted": "Conversaciones por mensaje iniciadas",
         "leads": "Clientes potenciales (Meta)",
         "purchases": "Compras",
-        "purchaseValue": "Valor de conversión de compras",
+        "purchaseValue": "Valor de compras",
         "purchaseRoas": "ROAS",
         "comments": "Comentarios en la publicación",
         "costPerClosedOrder": "Costo por pedido cerrado",
         "revenuePerSpend": "Ingresos / gasto",
         "conversions": "Conversiones (Google)",
         "conversionsValue": "Valor de conversión (Google)",
-        "allConversions": "Todas las conversiones (Google)"
+        "allConversions": "Todas las conversiones (Google)",
+        "tiktokDirectMessageConversations": "Conversaciones por DM de TikTok",
+        "tiktokMessagingAppConversations": "Conversaciones en apps de mensajería (TikTok)"
       },
       "help": {
-        "conversations": "Un mensaje directo de un cliente sin mensajes directos en ningún sentido en los 7 días anteriores, atribuido al clic más reciente en un anuncio en ese chat dentro de 7 días.",
-        "phones": "Teléfonos que los clientes enviaron en un chat dentro de los 7 días posteriores a un clic en un anuncio en ese chat, contados como explica la nota bajo la tabla. El total los vuelve a contar, nunca suma las filas.",
-        "newOrders": "Pedidos creados dentro de los 7 días posteriores a un clic del cliente en un anuncio, en cualquier chat, atribuidos al clic más reciente.",
-        "closedOrders": "Pedidos nuevos aceptados dentro de los 7 días posteriores a ese clic, no cancelados ni reembolsados.",
-        "unknownOrders": "Pedidos aceptados, enviados o completados sin hora de aceptación conocida, como los de Shopify o WooCommerce. No cuentan en la tasa de cierre.",
-        "closeRate": "Pedidos cerrados divididos entre pedidos nuevos menos pedidos desconocidos.",
+        "conversations": "Nueva conversación de un cliente (sin mensajes directos en los 7 días anteriores), atribuida a su último clic en un anuncio dentro de 7 días.",
+        "phones": "Teléfonos que los clientes envían en los 7 días posteriores a un clic en un anuncio, contados como explica la nota bajo la tabla. El total los vuelve a contar y nunca suma las filas.",
+        "newOrders": "Pedidos creados en los 7 días posteriores al clic del cliente en un anuncio, atribuidos al último clic.",
+        "closedOrders": "Pedidos nuevos confirmados dentro de los 7 días posteriores a ese clic, no cancelados ni reembolsados.",
+        "unknownOrders": "Pedidos confirmados, enviados o completados sin hora de confirmación conocida (como los de Shopify o WooCommerce). No cuentan en la tasa de cierre.",
+        "closeRate": "Pedidos cerrados divididos entre (pedidos nuevos menos pedidos desconocidos).",
         "revenue": "Total de pedidos cerrados, una línea por moneda, nunca sumadas entre sí.",
-        "spend": "Lo que cobró la red publicitaria en el período, en la moneda y zona horaria de la cuenta publicitaria.",
-        "impressions": "Cuántas veces la red publicitaria mostró el anuncio.",
-        "clicks": "Meta: clics en el enlace. Google: todos los clics en el anuncio. Solo se suma cuando se elige una red.",
-        "ctr": "Clics divididos por impresiones (Meta: clics en el enlace). Solo se suma cuando se elige una red.",
-        "cpc": "Gasto dividido por clics (Meta: clics en el enlace). Solo se suma cuando se elige una red.",
+        "spend": "Lo gastado en el período, en la moneda y zona horaria de la cuenta publicitaria.",
+        "clicks": "Meta: clics en el enlace. Google: todos los clics en el anuncio. Total solo al elegir una red.",
+        "ctr": "Clics divididos por impresiones (Meta: clics en el enlace). Total solo al elegir una red.",
+        "cpc": "Gasto dividido por clics (Meta: clics en el enlace). Total solo al elegir una red.",
         "cpm": "Gasto por cada 1.000 impresiones.",
-        "budget": "El máximo fijado para gastar, por día o para todo el tiempo. Un conjunto de anuncios o un anuncio muestra el presupuesto del que gasta, fijado en su campaña o conjunto.",
+        "budget": "Lo máximo que se puede gastar, por día o en total. Los conjuntos de anuncios y los anuncios muestran el presupuesto del nivel del que gastan.",
         "budgetRemaining": "Presupuesto total menos lo gastado.",
-        "reach": "Personas que vieron el anuncio al menos una vez: la cifra propia de la red para la fila, nunca sumada entre filas.",
+        "reach": "Personas que vieron el anuncio al menos una vez. Nunca se suma entre filas.",
         "frequency": "Impresiones por persona alcanzada. Nunca se suma entre filas.",
         "newMessagingConversations": "Personas que escribieron por primera vez, según Meta. Google y TikTok no tienen esta cifra.",
-        "messagingConversationsStarted": "Conversaciones iniciadas desde el anuncio, según la red.",
-        "leads": "Cada cliente potencial que Meta cuenta para el anuncio: la cifra de Meta, no los números de teléfono contados en ChatbotX.",
-        "purchases": "Compras registradas por la red.",
-        "purchaseValue": "Dinero de las compras registradas por la red.",
-        "purchaseRoas": "Valor de conversión de compras dividido por el gasto, según las cifras de la red.",
-        "comments": "Comentarios contados por la red.",
-        "costPerClosedOrder": "Gasto dividido por pedidos cerrados.",
+        "messagingConversationsStarted": "Conversaciones iniciadas desde el anuncio, según la red publicitaria.",
+        "leads": "Clientes potenciales que Meta cuenta para el anuncio. No es lo mismo que los números de teléfono que cuenta ChatbotX.",
+        "purchaseRoas": "Valor de compras dividido por el gasto, según las cifras de la red.",
         "revenuePerSpend": "Ingresos en ChatbotX divididos por el gasto, en la misma moneda.",
-        "conversions": "Conversiones según Google: solo las acciones que cuentan en Conversiones. Google puede atribuir parte de una conversión. Con total solo al elegir una red.",
-        "conversionsValue": "El valor de esas conversiones según Google, en la moneda de la cuenta publicitaria. Con total solo al elegir una red.",
-        "allConversions": "Cada acción de conversión que Google registra para el anuncio, también las que no cuentan en Conversiones. Con total solo al elegir una red."
+        "conversions": "Conversiones según Google: solo las acciones que cuentan en Conversiones. Google puede atribuir parte de una conversión. Total solo al elegir una red.",
+        "conversionsValue": "El valor de esas conversiones según Google, en la moneda de la cuenta publicitaria. Total solo al elegir una red.",
+        "allConversions": "Cada acción de conversión que Google registra para el anuncio, incluidas las que no cuentan en Conversiones. Total solo al elegir una red.",
+        "tiktokDirectMessageConversations": "Conversaciones en mensajes directos de TikTok que TikTok atribuye al anuncio. Nunca se suman a la cifra de apps de mensajería ni a las conversaciones de ChatbotX.",
+        "tiktokMessagingAppConversations": "Conversaciones iniciadas en una app de mensajería (Messenger, WhatsApp, Zalo, LINE...) que TikTok atribuye al anuncio. Nunca se suman a la cifra de DM de TikTok."
       },
       "row": {
         "unknownAd": "Anuncio desconocido",
@@ -4817,25 +4827,27 @@
       },
       "missing": {
         "noNetwork": "El clic no indicó de qué red publicitaria venía.",
-        "notConnected": "{network} no está conectado, por eso no se muestran sus cifras.",
+        "notConnected": "{network} no está conectado, por eso no hay cifras.",
         "unavailable": "No se pudieron leer las cifras de {network} en este momento.",
-        "notReturned": "{network} no devolvió esta fila para el período.",
+        "notReturned": "{network} no devolvió cifras para esta fila en el intervalo seleccionado.",
         "acrossNetworks": "No se suma entre redes. Elige una red para ver el total.",
-        "noNetworkData": "No hay cifras de la red publicitaria para estas filas.",
+        "noNetworkData": "No hay cifras de la red publicitaria para esta fila.",
         "unsupported": "{network} no tiene esta cifra.",
         "unsupportedHere": "{network} solo tiene esta cifra en: {levels}.",
-        "notReadYet": "Todavía no leemos las cifras de {network}.",
-        "narrowed": "{network} da cifras de toda la campaña, así que no se muestran con un filtro de canal o bandeja de entrada.",
-        "summedAds": "Con un filtro de canal o bandeja de entrada esta fila es la suma de sus anuncios, y las personas alcanzadas no se pueden sumar.",
+        "notReadYet": "ChatbotX aún no puede leer las cifras de {network}.",
+        "narrowed": "{network} solo da cifras de toda la campaña, así que no se muestran con un filtro de canal o bandeja de entrada.",
+        "summedAds": "Con un filtro de canal o bandeja de entrada esta fila es la suma de sus anuncios, por lo que las personas alcanzadas no están disponibles.",
         "noBudget": "No hay presupuesto fijado en este nivel.",
-        "otherCurrency": "Los ingresos y el gasto están en monedas distintas.",
+        "otherCurrency": "Los ingresos y el gasto están en monedas distintas, por lo que no se pueden dividir.",
         "severalCurrencies": "El gasto está en varias monedas, así que no se divide por pedidos.",
         "noTotal": "Los presupuestos no se suman.",
         "noTotalReach": "No se suma: una persona puede ver varios anuncios.",
-        "reachRangeTooLong": "{network} da el alcance solo para periodos de hasta 92 días."
+        "reachRangeTooLong": "{network} solo da el alcance para intervalos de hasta 92 días.",
+        "reachReadInParts": "{network} lee los intervalos de más de 365 días en dos partes, así que las personas alcanzadas no se pueden sumar."
       },
       "coverage": {
         "title": "Faltan algunas cifras de la red publicitaria. Nuestras cifras están completas.",
+        "titleSelection": "Faltan algunas cifras de la red publicitaria, así que nuestras cifras de esas cuentas publicitarias también pueden estar incompletas.",
         "item": "{network}: {reason}",
         "notConnected": "no conectado",
         "stale": "cifras de {time}",
@@ -4844,24 +4856,24 @@
         "reasons": {
           "reconnectRequired": "vuelve a conectar para ver las cifras de la red publicitaria",
           "adAccountNotFound": "no se encontró la cuenta publicitaria",
-          "accountThrottled": "la red limita las solicitudes por ahora",
-          "appThrottled": "la red limita las solicitudes por ahora",
-          "rateLimited": "la red limita las solicitudes por ahora",
+          "accountThrottled": "la red está limitando el acceso por ahora",
+          "appThrottled": "la red está limitando el acceso por ahora",
+          "rateLimited": "la red está limitando el acceso por ahora",
           "providerUnavailable": "la red no responde",
           "tooManyAds": "demasiados anuncios para leer",
           "tooMuchData": "demasiados datos para leer",
-          "rangeTooOld": "la red no conserva datos tan antiguos",
-          "notSupported": "todavía no leemos sus cifras"
+          "rangeTooOld": "la red no tiene datos tan antiguos",
+          "notSupported": "todavía no podemos leer sus cifras"
         }
       },
       "wholeDays": "Contado en días completos: {from} – {to}.",
       "infoTip": {
         "title": "Cómo cuenta esta página",
-        "body": "Todas las redes (Meta, Google, TikTok) siguen una regla: una conversación, un teléfono o un pedido se atribuye al clic más reciente del cliente en un anuncio dentro de 7 días. También se cuentan los pedidos. Los días anteriores al inicio del conteo muestran \"-\". Los informes leídos por la API quedan como estaban.",
+        "body": "Meta, Google y TikTok siguen una sola regla: una conversación, un teléfono o un pedido se atribuye al último clic del cliente en un anuncio dentro de 7 días. Los días anteriores al inicio del conteo muestran \"-\".",
         "dismiss": "Entendido",
-        "linkClicks": "Las columnas de clics de Meta ahora usan clics en el enlace (menos clics, CTR más bajo, CPC más alto). La API mantiene los campos de todos los clics."
+        "linkClicks": "Las columnas de clics de Meta ahora usan clics en el enlace (menos clics, CTR más bajo, CPC más alto)."
       },
-      "sortCurrency": "Ordenar importes en",
+      "sortCurrency": "Ordenar por moneda",
       "noMatch": "Nada coincide con los filtros",
       "notCountedTitle": "No se contó en este período",
       "tooLarge": {
@@ -4870,7 +4882,8 @@
         "rangeTooLong": "El rango supera los 366 días. Elige un rango más corto."
       },
       "rowActions": {
-        "seeContacts": "Ver contactos que hicieron clic en este anuncio"
+        "seeContacts": "Ver contactos que hicieron clic en este anuncio",
+        "seeContactsUnavailable": "No se pueden mostrar los contactos que hicieron clic: este anuncio tiene demasiados creativos"
       },
       "budget": {
         "daily": "Diario",
@@ -4879,20 +4892,19 @@
           "campaign": "Presupuesto de la campaña",
           "adSet": "Presupuesto del conjunto de anuncios"
         },
-        "shared": "Presupuesto compartido, campañas que lo usan: {count}"
+        "shared": "Presupuesto compartido · {count, plural, one {# campaña} other {# campañas}}"
       },
       "status": {
         "delivery": "Entrega: {status}",
-        "switchOn": "Interruptor: activado",
-        "switchOff": "Interruptor: desactivado",
         "review": "{count, plural, one {# nota de revisión} other {# notas de revisión}}"
       },
       "drill": {
-        "label": "Viendo dentro de",
-        "clear": "Mostrar todo"
+        "label": "Filtrado por",
+        "clear": "Borrar"
       },
-      "summedAdsNote": "Con un filtro de canal o bandeja de entrada, las cifras de la red de una campaña o conjunto de anuncios son la suma de sus anuncios coincidentes, así que no se muestran el alcance ni la frecuencia.",
+      "summedAdsNote": "Con un filtro de canal o bandeja de entrada, las cifras de la red de una campaña o conjunto de anuncios son la suma de sus anuncios coincidentes, así que el alcance y la frecuencia no están disponibles.",
       "performanceMaxNote": "Las campañas Performance Max de Google ({count}) no tienen grupos de anuncios ni anuncios, así que esta pestaña suma menos que Campañas.",
+      "tiktokNote": "TikTok: las campañas GMV Max no se incluyen (TikTok las informa por separado) y las compras cuentan solo compras en el sitio web.",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "Anuncio de búsqueda responsivo",
         "EXPANDED_TEXT_AD": "Anuncio de texto expandido",
@@ -4902,12 +4914,18 @@
         "RESPONSIVE_DISPLAY_AD": "Anuncio de display responsivo",
         "SHOPPING_PRODUCT_AD": "Anuncio de Shopping",
         "APP_AD": "Anuncio de aplicación"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {anuncio} other {anuncios}}",
+        "campaign": "{count, plural, one {campaña} other {campañas}}",
+        "adSet": "{count, plural, one {conjunto de anuncios} other {conjuntos de anuncios}}",
+        "adGroup": "{count, plural, one {grupo de anuncios} other {grupos de anuncios}}"
       }
     },
     "columnsDrawer": {
       "open": "Personalizar columnas",
       "title": "Personalizar columnas",
-      "description": "Elige las columnas del informe de anuncios. Cada cambio se guarda para ti.",
+      "description": "Elige las columnas que se muestran en la tabla de anuncios. Los cambios se guardan automáticamente.",
       "presets": "Plantillas",
       "preset": {
         "performance": "Rendimiento",
@@ -4917,7 +4935,7 @@
         "delivery": "Entrega"
       },
       "shown": "Mostradas ({count})",
-      "reorderHint": "Arrastra un asa para reordenar, o enfócala y usa Espacio y las flechas.",
+      "reorderHint": "Arrastra para reordenar. Con el teclado: enfoca el asa, pulsa Espacio y usa las flechas.",
       "move": "Mover {column}",
       "search": "Buscar columnas"
     },
@@ -4929,7 +4947,6 @@
     "overviewCards": {
       "label": "Tarjetas del resumen",
       "edit": "Editar tarjetas",
-      "description": "Elige las cifras que se muestran en el resumen.",
       "networkLeftOut": "No incluye datos de {networks}.",
       "networkNone": "Aún no hay datos de ninguna red publicitaria."
     },
@@ -4951,7 +4968,6 @@
     },
     "entity": {
       "statusColumn": "Activar/Desactivar",
-      "selectColumn": "Seleccionar filas",
       "select": "Seleccionar {name}",
       "turnOnRow": "Activar {name}",
       "turnOffRow": "Desactivar {name}",
@@ -4961,7 +4977,7 @@
       },
       "result": {
         "updated": "Cambiado",
-        "unchanged": "Ya estaba así",
+        "unchanged": "Ya estaba en este estado",
         "rejected": "Sin cambios",
         "unverified": "Sin confirmar: revisa el estado antes de reintentar"
       },
@@ -4972,13 +4988,13 @@
         "notSupported": "esta red aún no puede hacer esto aquí",
         "inventoryUnavailable": "no se pudo leer la cuenta publicitaria ahora",
         "tooSoon": "cambiado hace menos de 30 segundos",
-        "throttled": "la red está limitando las solicitudes: inténtalo más tarde",
+        "throttled": "la red está limitando el acceso: inténtalo más tarde",
         "permissionMissing": "a la conexión le falta permiso",
         "reconnectRequired": "vuelve a conectar la red publicitaria",
         "providerRejected": "la red rechazó el cambio",
         "providerUnavailable": "la red no responde",
         "writeUnconfirmed": "la red no confirmó el cambio",
-        "readBackFailed": "no se pudo leer el nuevo estado"
+        "readBackFailed": "no se pudo comprobar el nuevo estado"
       },
       "bulk": {
         "label": "Filas seleccionadas",
@@ -4989,22 +5005,22 @@
         "clear": "Quitar selección"
       },
       "confirm": {
-        "title": "{count, plural, one {¿Activar # elemento?} other {¿Activar # elementos?}}",
+        "title": "¿Activar {count} {noun}?",
         "body": "Una vez activo, puede empezar a gastar tu presupuesto publicitario de inmediato.",
-        "action": "{count, plural, one {Activar} other {Activar #}}"
+        "action": "Activar"
       },
       "advice": {
         "label": "{count, plural, one {Necesita mejoras} other {Necesita mejoras (#)}}",
         "open": "Consejos de la red publicitaria para {name} ({count})",
         "title": "Necesita mejoras",
         "openInNetwork": "Abrir en la red publicitaria",
-        "source": "Consejos enviados por la red publicitaria, no por nosotros."
+        "source": "Consejos enviados por la red publicitaria, no por nosotros.",
+        "noText": "La red publicitaria no envió ninguna descripción con este consejo."
       }
     },
     "trackingLinks": {
       "create": "Crear enlace",
       "note": "Para redes que aún no podemos conectar: Zalo Ads, LINE Ads, Telegram Ads.",
-      "docsNote": "Los formatos de enlace siguen la documentación de cada canal y aún no se han probado con un mensaje real.",
       "empty": "Aún no hay enlaces de seguimiento.",
       "deleted": "Enlace eliminado",
       "deleteTitle": "¿Eliminar este enlace?",
@@ -5013,33 +5029,35 @@
       "columns": {
         "ad": "Anuncio",
         "network": "Red",
-        "inbox": "Los clientes escriben a",
+        "inbox": "Bandeja receptora",
         "actions": "Acciones"
       },
       "actions": {
         "copy": "Copiar enlace",
-        "enterCost": "Introducir coste",
         "costs": "Costes",
         "viewReport": "Ver en el informe de Ads",
         "menuAria": "Acciones de {name}"
       },
       "form": {
         "title": "Crear un enlace de seguimiento",
-        "description": "Pon nombre al anuncio, elige dónde te escriben los clientes y pega el enlace en el anuncio.",
+        "description": "Pega el enlace en tu anuncio para ver desde qué anuncio escribe cada cliente.",
         "name": "Nombre del anuncio",
         "namePlaceholder": "Banner Zalo enero",
         "campaign": "Nombre de la campaña",
         "network": "Red publicitaria",
-        "inbox": "Los clientes escriben a",
+        "inbox": "Bandeja receptora",
         "inboxPlaceholder": "Selecciona una bandeja",
-        "noInbox": "Ninguna bandeja puede llevar un enlace de seguimiento. Conecta primero una bandeja de Messenger, Instagram, WhatsApp, Telegram o LINE.",
-        "noTelegramInbox": "Telegram Ads solo puede enlazar a un bot de Telegram. Conecta primero una bandeja de Telegram."
+        "noInbox": "Aún ninguna bandeja puede llevar un enlace de seguimiento. Conecta primero una bandeja de Messenger, Instagram, WhatsApp, Telegram, LINE o Zalo.",
+        "noTelegramInbox": "Telegram Ads solo puede enlazar a un bot de Telegram. Conecta primero una bandeja de Telegram.",
+        "greeting": "Saludo",
+        "greetingHint": "Se rellena automáticamente en el cuadro de chat de Zalo del cliente cuando abre el enlace. Máximo {max} caracteres.",
+        "greetingPreview": "Vista previa del enlace"
       },
       "ready": {
         "title": "Enlace listo",
         "paste": "Pega este enlace en el anuncio:",
         "counted": "Los clientes que pulsan el enlace y luego envían un mensaje se cuentan para este anuncio.",
-        "visibleRef": "El cliente verá \"/ref-…\" escrito en el cuadro de mensaje y debe enviarlo sin cambios.",
+        "visibleRef": "El cuadro de mensaje del cliente mostrará \"/ref-…\". Debe enviarlo sin cambios.",
         "telegramBot": "Telegram Ads debe enlazar a un bot de Telegram.",
         "done": "Hecho"
       },
@@ -5049,7 +5067,7 @@
         "to": "Hasta",
         "amount": "Importe",
         "currency": "Moneda",
-        "hint": "El coste se reparte por igual entre los días elegidos (el resto en el último día).",
+        "hint": "El importe se reparte por igual entre los días elegidos, con el resto en el último día.",
         "saved": "Coste guardado"
       },
       "costs": {
@@ -5070,7 +5088,8 @@
         "currencyMismatch": "El coste de este enlace está en otra moneda. Usa la misma moneda.",
         "generic": "Algo salió mal. Inténtalo de nuevo.",
         "telegramNeedsBot": "Telegram Ads solo puede enlazar a un bot de Telegram. Elige una bandeja de Telegram.",
-        "invalidDate": "Introduce una fecha válida."
+        "invalidDate": "Introduce una fecha válida.",
+        "greetingNeedsZalo": "Solo un enlace a una bandeja de Zalo tiene saludo."
       },
       "edit": {
         "title": "Editar enlace de seguimiento",
@@ -10139,7 +10158,7 @@
   },
   "contactAdReferrals": {
     "title": "Historial de anuncios",
-    "empty": "Aún no se han registrado clics en anuncios de este contacto."
+    "empty": "Este contacto aún no ha hecho clic en ningún anuncio."
   },
   "contactTouchpoints": {
     "title": "Se unió a través de",
@@ -10169,10 +10188,10 @@
   },
   "adsReferralStats": {
     "title": "Contactos por anuncio",
-    "description": "Contactos que alcanzó cada anuncio y las conversiones atribuidas a sus clics. Se cuentan los clics desde que empezó el seguimiento.",
+    "description": "Contactos y conversiones atribuidos a cada anuncio, desde que empezó el seguimiento.",
     "ad": "Anuncio",
     "contacts": "Contactos",
-    "firstTouch": "Primer contacto",
+    "firstTouch": "Primer clic",
     "leads": "Leads",
     "purchases": "Compras",
     "revenue": "Ingresos",

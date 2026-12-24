@@ -18,7 +18,7 @@ const entityIds = z
 
 const entityTarget = {
   network: contactActivityAdProviders.describe(
-    "The ad network. Only `meta` does this today; any other network refuses every id with `notSupported`.",
+    "The ad network. `meta`, `google` and `tiktok` do this today; any other network refuses every id with `notSupported`. Google: ad set = ad group, an ad id is `adGroupId~adId`; advice exists for campaigns and ad groups only (an ad is `notSupported`). TikTok: ad set = ad group, ids are TikTok's decimal ids (an ad is `ad_id_v2`, an Upgraded Smart+ ad its `smart_plus_ad_id`); advice exists for ad groups only.",
   ),
   level: adsLevels.describe("The level of every id: campaign, ad set or ad."),
   ids: entityIds,
@@ -69,13 +69,13 @@ export const entityStatusResultSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "The object's own switch as the network's read-back shows it (Meta `status`: `ACTIVE`, `PAUSED`); null when not read back. Never a guess.",
+      "The object's own switch as the network's read-back shows it (Meta `status`: `ACTIVE`, `PAUSED`; Google `status`: `ENABLED`, `PAUSED`; TikTok `operation_status`: `ENABLE`, `DISABLE`); null when not read back. Never a guess.",
     ),
   effectiveStatus: z
     .string()
     .nullable()
     .describe(
-      "Its delivery as read back (Meta `effective_status`, e.g. `CAMPAIGN_PAUSED` for an ad whose campaign is off); null when not read back.",
+      "Its delivery as read back (Meta `effective_status`, e.g. `CAMPAIGN_PAUSED` for an ad whose campaign is off); null when not read back, and always null for Google and TikTok (their delivery status is not read).",
     ),
   code: entityStatusCodes.optional(),
   retryAfterSeconds: z
@@ -84,7 +84,7 @@ export const entityStatusResultSchema = z.object({
     .nonnegative()
     .optional()
     .describe(
-      "Wait this long before changing it again (Meta allows one change per object every 30 seconds).",
+      "Wait this long before changing it again (Meta allows one change per object every 30 seconds; for Google, the time left of another change in flight, or of the used-up daily budget).",
     ),
 })
 export type EntityStatusResult = z.infer<typeof entityStatusResultSchema>
@@ -105,19 +105,29 @@ export type GetEntityRecommendationsInput = z.infer<
 >
 
 export const entityRecommendationSchema = z.object({
-  type: z.string().nullable().describe("The network's name for the advice."),
-  body: z.string().nullable().describe("The network's text."),
+  type: z
+    .string()
+    .nullable()
+    .describe(
+      "The network's name for the advice (Google: its `RecommendationType`, e.g. `CAMPAIGN_BUDGET`; TikTok: the diagnosis category and issue, e.g. `bid_and_budget:SUGGEST_BUDGET`).",
+    ),
+  body: z
+    .string()
+    .nullable()
+    .describe(
+      "The network's text; null when it sent none (Google and TikTok never do).",
+    ),
   liftEstimate: z
     .string()
     .nullable()
     .describe(
-      "The network's own sentence about the expected gain (Meta `lift_estimate`, e.g. `Up to 3% more Traffic`).",
+      "The network's own sentence about the expected gain (Meta `lift_estimate`, e.g. `Up to 3% more Traffic`); null for Google and TikTok.",
     ),
   url: z
     .string()
     .nullable()
     .describe(
-      "Where to act on it in the network's own tool (an https Facebook address); null when the network sent none or another address.",
+      "Where to act on it in the network's own tool (an https Facebook address; Google: its `metrics.optimization_score_url` on ads.google.com for the campaign and advice type); null when the network sent none or another address (TikTok: always null, its docs name no Ads Manager address).",
     ),
   objectIds: z
     .array(z.string())

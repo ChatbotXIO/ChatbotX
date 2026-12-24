@@ -467,11 +467,13 @@ describe("ads settings read", () => {
     mocks.findWorkspaceByTokenHash.mockResolvedValue(
       authResult(["ads"], "read_only"),
     )
-    mocks.getAdsSettings.mockResolvedValue({ phoneCountMode: "perAdClick" })
-
-    await expect(invoke(read)).resolves.toEqual({
+    const settings = {
       phoneCountMode: "perAdClick",
-    })
+      adAccounts: { meta: null, tiktok: null },
+    }
+    mocks.getAdsSettings.mockResolvedValue(settings)
+
+    await expect(invoke(read)).resolves.toEqual(settings)
     expect(mocks.getAdsSettings).toHaveBeenCalledWith("ws-1")
   })
 
@@ -488,11 +490,15 @@ describe("ads settings update", () => {
 
   test("an adsAdmin token saves the mode for the token's workspace", async () => {
     mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
-    mocks.updateAdsSettings.mockResolvedValue({ phoneCountMode: "perContact" })
+    const saved = {
+      phoneCountMode: "perContact",
+      adAccounts: { meta: null, tiktok: null },
+    }
+    mocks.updateAdsSettings.mockResolvedValue(saved)
 
     await expect(
       invoke(update, { phoneCountMode: "perContact" }),
-    ).resolves.toEqual({ phoneCountMode: "perContact" })
+    ).resolves.toEqual(saved)
     expect(mocks.updateAdsSettings).toHaveBeenCalledWith("ws-1", {
       phoneCountMode: "perContact",
     })
@@ -507,6 +513,37 @@ describe("ads settings update", () => {
       code: "FORBIDDEN",
       message: "Token is not authorized for the 'adsAdmin' scope",
     })
+    expect(mocks.updateAdsSettings).not.toHaveBeenCalled()
+  })
+
+  test("an adsAdmin token chooses the workspace's ad accounts; null returns a network to all", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+    const saved = {
+      phoneCountMode: "perAdClick",
+      adAccounts: { meta: ["act_1"], tiktok: null },
+    }
+    mocks.updateAdsSettings.mockResolvedValue(saved)
+
+    await expect(
+      invoke(update, { adAccounts: { meta: ["act_1"], tiktok: null } }),
+    ).resolves.toEqual(saved)
+    expect(mocks.updateAdsSettings).toHaveBeenCalledWith("ws-1", {
+      adAccounts: { meta: ["act_1"], tiktok: null },
+    })
+  })
+
+  test("ids of the wrong shape and an empty list are refused", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+
+    for (const adAccounts of [
+      { meta: ["1234"] },
+      { tiktok: ["act_1"] },
+      { meta: [] },
+    ]) {
+      await expect(invoke(update, { adAccounts })).rejects.toMatchObject({
+        code: "invalidRequestData",
+      })
+    }
     expect(mocks.updateAdsSettings).not.toHaveBeenCalled()
   })
 

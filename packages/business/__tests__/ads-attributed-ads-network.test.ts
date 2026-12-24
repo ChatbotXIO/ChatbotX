@@ -4,6 +4,7 @@ import { ConversionsRequestError } from "../src/conversions/errors"
 const mocks = vi.hoisted(() => ({
   readMetaNetworkLevel: vi.fn(),
   readGoogleNetworkLevel: vi.fn(),
+  readTiktokNetworkLevel: vi.fn(),
   listTrackingLinks: vi.fn(),
   listCostEntries: vi.fn(),
 }))
@@ -24,7 +25,7 @@ vi.mock("../src/ads-analytics/network-adapter", () => ({
   ADS_REPORTING_ADAPTERS: {
     meta: { readLevel: mocks.readMetaNetworkLevel },
     google: { readLevel: mocks.readGoogleNetworkLevel },
-    tiktok: null,
+    tiktok: { readLevel: mocks.readTiktokNetworkLevel },
   },
   adsAdapterOf: () => null,
 }))
@@ -152,6 +153,9 @@ beforeEach(() => {
   mocks.readGoogleNetworkLevel.mockResolvedValue({
     failure: { state: "notConnected" },
   })
+  mocks.readTiktokNetworkLevel.mockResolvedValue({
+    failure: { state: "notConnected" },
+  })
   mocks.listTrackingLinks.mockResolvedValue([])
   mocks.listCostEntries.mockResolvedValue([])
 })
@@ -167,7 +171,7 @@ const googleLevel = (overrides: Record<string, unknown> = {}) => ({
 })
 
 describe("readNetworkData", () => {
-  test("reads Meta and Google at the level over the whole days, TikTok not yet", async () => {
+  test("reads Meta, Google and TikTok at the level over the whole days", async () => {
     const data = await read({ level: "campaign" })
 
     expect(mocks.readMetaNetworkLevel).toHaveBeenCalledWith({
@@ -186,14 +190,111 @@ describe("readNetworkData", () => {
     expect(data.coverage.map((entry) => [entry.network, entry.state])).toEqual([
       ["meta", "connected"],
       ["google", "notConnected"],
-      ["tiktok", "unavailable"],
+      ["tiktok", "notConnected"],
     ])
+    expect(mocks.readTiktokNetworkLevel).toHaveBeenCalledWith({
+      workspaceId: "1",
+      from: "2026-12-01",
+      to: "2026-12-02",
+      level: "campaign",
+    })
     expect(data.coverage[0]).toMatchObject({
       dataLevel: "campaign",
       metricBasis: "native",
       isStale: false,
     })
-    expect(data.coverage[2]?.reason).toBe("notSupported")
+  })
+
+  /** TikTok's level read (`readTiktokNetworkLevel`), served. */
+  const tiktokLevel = (overrides: Record<string, unknown> = {}) => ({
+    rows: [{ id: "t-row" }],
+    adRefs: [
+      { id: "v2", clickedIds: ["v2", "c1"], campaignId: "tc", adSetId: "tg" },
+    ],
+    timezone: "Asia/Ho_Chi_Minh",
+    readInParts: false,
+    failedAdvertisers: [],
+    dataAsOf: 7000,
+    ...overrides,
+  })
+
+  test("TikTok: its rows, ad refs and coverage; GMV Max is always noted", async () => {
+    mocks.readTiktokNetworkLevel.mockResolvedValue(tiktokLevel())
+
+    const data = await read({ network: "tiktok", level: "adSet" })
+
+    expect(mocks.readMetaNetworkLevel).not.toHaveBeenCalled()
+    expect(data.tiktokRows).toEqual([{ id: "t-row" }])
+    expect(data.tiktokAds).toEqual([])
+    expect(data.tiktokAdRefs).toEqual(tiktokLevel().adRefs)
+    expect(data.coverage).toEqual([
+      {
+        network: "tiktok",
+        state: "connected",
+        dataLevel: "adSet",
+        metricBasis: "native",
+        timezone: "Asia/Ho_Chi_Minh",
+        dataAsOf: new Date(7000).toISOString(),
+        isStale: false,
+        gmvMaxNotIncluded: true,
+      },
+    ])
+  })
+
+  test("TikTok over 365 days has no reach; a failed advertiser makes it partial; narrowed parents sum ads", async () => {
+    mocks.readTiktokNetworkLevel.mockImplementation(
+      (input: { level: string }) =>
+        Promise.resolve(
+          tiktokLevel({
+            rows: [{ id: `t-${input.level}` }],
+            readInParts: true,
+            failedAdvertisers: [
+              {
+                advertiserId: "701",
+                failure: {
+                  state: "unavailable",
+                  reason: "accountThrottled",
+                  retryAfterSeconds: 300,
+                },
+              },
+            ],
+          }),
+        ),
+    )
+
+    const data = await read({
+      network: "tiktok",
+      level: "campaign",
+      isNarrowed: true,
+    })
+
+    expect(data.tiktokRows).toEqual([{ id: "t-campaign" }])
+    expect(data.tiktokAds).toEqual([{ id: "t-ad" }])
+    expect(data.coverage[0]).toMatchObject({
+      network: "tiktok",
+      state: "partial",
+      reason: "accountThrottled",
+      excludedAccountCount: 1,
+      dataLevel: "ad",
+      metricBasis: "summedAds",
+      reachNotRead: "readInParts",
+      gmvMaxNotIncluded: true,
+    })
+  })
+
+  test("TikTok failing leaves only its own numbers out", async () => {
+    mocks.readTiktokNetworkLevel.mockResolvedValue({
+      failure: { state: "reconnectRequired" },
+    })
+
+    const data = await read({ network: "tiktok" })
+
+    expect(data.tiktokRows).toEqual([])
+    expect(data.coverage[0]).toMatchObject({
+      network: "tiktok",
+      state: "unavailable",
+      reason: "reconnectRequired",
+    })
   })
 
   test("narrowed, Meta's and Google's parent rows are summed from their ads", async () => {

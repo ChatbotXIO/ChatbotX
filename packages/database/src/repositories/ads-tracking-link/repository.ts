@@ -46,6 +46,7 @@ export const adsTrackingLinkRepository = {
       network: AdsTrackingLinkNetwork
       name: string
       campaignName: string | null
+      greeting: string | null
       createdById: string | null
     },
     tx: DatabaseClient = db,
@@ -91,6 +92,24 @@ export const adsTrackingLinkRepository = {
       )
   },
 
+  /** Whether the inbox has at least one tracking link. */
+  async existsForInbox(
+    input: WorkspaceScoped & { inboxId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: adsTrackingLinkModel.id })
+      .from(adsTrackingLinkModel)
+      .where(
+        and(
+          eq(adsTrackingLinkModel.workspaceId, input.workspaceId),
+          eq(adsTrackingLinkModel.inboxId, input.inboxId),
+        ),
+      )
+      .limit(1)
+    return row !== undefined
+  },
+
   /** One link of the workspace; with `lock`, held FOR UPDATE until the transaction ends. */
   async find(
     input: WorkspaceScoped & { id: string; lock?: boolean },
@@ -113,7 +132,7 @@ export const adsTrackingLinkRepository = {
   async update(
     input: WorkspaceScoped & {
       id: string
-      set: { name?: string; campaignName?: string | null }
+      set: { name?: string; campaignName?: string | null; greeting?: string }
     },
     tx: DatabaseClient = db,
   ): Promise<AdsTrackingLinkModel | null> {

@@ -45,7 +45,7 @@ type Cell = {
   strong?: boolean
 }
 
-type Header = { id: string; label: string; help: string }
+type Header = { id: string; label: string; help?: string }
 
 const missingReason = (
   coverage: AdsTimeReportMetrics["coverage"],
@@ -85,12 +85,14 @@ function CellValue({
 function ColumnHeader({ header }: { header: Header }) {
   const t = useTranslations()
   return (
-    <span className="inline-flex items-center justify-end gap-1">
+    <span className="inline-flex items-center justify-end gap-1 whitespace-nowrap">
       {header.label}
-      <ColumnHelp
-        help={header.help}
-        helpLabel={t("ads.time.table.helpLabel", { column: header.label })}
-      />
+      {header.help ? (
+        <ColumnHelp
+          help={header.help}
+          helpLabel={t("ads.time.table.helpLabel", { column: header.label })}
+        />
+      ) : null}
     </span>
   )
 }
@@ -222,7 +224,6 @@ export function AdsTimeTable({
     {
       id: "all",
       label: t("ads.time.table.allConversations"),
-      help: t("ads.time.table.help.all"),
     },
     {
       id: "phones",
@@ -274,7 +275,7 @@ export function AdsTimeTable({
               </TableHead>
               {headers.map((header) => (
                 <TableHead
-                  className="min-w-28 whitespace-normal text-right"
+                  className="min-w-28 whitespace-nowrap text-right"
                   key={header.id}
                   scope="col"
                 >

@@ -113,7 +113,7 @@ const contactFilterFieldPublicResource = z.object({
     })
     .optional()
     .describe(
-      "Present on `clickedAd` (not on the flow Condition step): instead of `value`, send operator `in` with an exact `adClick` selector `{ network, adKey, from, to, channel?, inboxIds? }`. It matches contacts with ONE ad click that meets every part: the network, the ad key as `ads.getAttributedAds` returns it (the ad id, or `adGroupId~adId` for Google; `null` = clicks whose ad is unknown), `from` (inclusive) to `to` (exclusive), and the channel and inboxes when given. Clicks are known from when ad tracking began.",
+      "Present on `clickedAd` (not on the flow Condition step): instead of `value`, send operator `in` with an exact `adClick` selector `{ network, adKey, adKeys?, from, to, channel?, inboxIds? }`. It matches contacts with ONE ad click that meets every part: the network, the ad key as `ads.getAttributedAds` returns it (the ad id, or `adGroupId~adId` for Google; `null` = clicks whose ad is unknown; with `adKeys` it is the ad's own key), optionally `adKeys` (at most 100, any of them matches: a row's `clickedAdKeys` from `ads.getAttributedAds`, set for a TikTok Upgraded Smart+ ad whose clicks carry its creative ids), `from` (inclusive) to `to` (exclusive), and the channel and inboxes when given. Clicks are known from when ad tracking began.",
     ),
   valueSource: contactFilterFieldValueSourcePublicResource
     .optional()

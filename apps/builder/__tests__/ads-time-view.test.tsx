@@ -224,6 +224,10 @@ describe("AdsTimeView", () => {
     const columns = container.querySelectorAll("thead th[scope=col]")
     // Every column but the time one has a help button pointing at its sr-only text.
     for (const column of Array.from(columns).slice(1)) {
+      // "All conversations" says it all in its title: no help.
+      if (!column.querySelector("button")) {
+        continue
+      }
       const describedBy = column
         .querySelector("button")
         ?.getAttribute("aria-describedby")

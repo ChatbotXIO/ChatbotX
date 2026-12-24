@@ -20,4 +20,5 @@ export const CHANNEL_LABEL_KEY = {
   whatsapp: "fields.whatsapp.label",
   telegram: "fields.telegram.label",
   line: "fields.line.label",
+  zalo: "fields.zalo.label",
 } as const satisfies Record<TrackingLinkChannel, string>

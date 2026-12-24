@@ -5,6 +5,7 @@ import {
   normalizeGender,
 } from "@chatbotx.io/sdk"
 import { consumeGoogleClickRef } from "@chatbotx.io/utils/google-click"
+import { ADS_TRACKING_LINK_REF_PREFIX } from "@chatbotx.io/utils/referral"
 import { ZALO_API_ENDPOINTS } from "../constants"
 import { handleZaloError } from "../lib/exception"
 import { ZaloHttpClient } from "../lib/http-client"
@@ -82,6 +83,19 @@ const readGoogleReferral = (
   return googleReferral ? { referral: googleReferral } : {}
 }
 
+/**
+ * An Ads tracking-link ref carried by the user's last `dynamic_param`
+ * (`at_<id>`, the format of a tracking link built by `buildInboxLink`; docs
+ * only, not checked on a real account). Only the prefix is checked here: the
+ * worker validates the id. Anything else is ignored and never stored.
+ */
+const readTrackingLinkRef = (
+  dynamicParam: string | undefined,
+): Pick<IncomingContact, "trackingLinkRef"> =>
+  dynamicParam?.startsWith(ADS_TRACKING_LINK_REF_PREFIX)
+    ? { trackingLinkRef: dynamicParam }
+    : {}
+
 export const getUserProfile = ({
   ctx,
   psid,
@@ -110,6 +124,7 @@ export const getUserProfile = ({
       phoneNumber: detail?.shared_info?.phone || "",
       gender: normalizeZaloGender(detail?.user_gender),
       ...readGoogleReferral(detail?.dynamic_param),
+      ...readTrackingLinkRef(detail?.dynamic_param),
       ...(includeProfileSnapshot
         ? { profileSnapshot: toZaloProfileSnapshot(detail) }
         : {}),

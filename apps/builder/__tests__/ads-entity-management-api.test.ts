@@ -70,6 +70,11 @@ vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
   getAdsEntityRecommendations: mocks.getAdsEntityRecommendations,
 }))
 
+import {
+  getEntityRecommendationsInputSchema,
+  updateEntityStatusInputSchema,
+} from "@chatbotx.io/business/ads-entity-management/schema"
+
 await import("@/features/ads/api/entity-management")
 await import("@/features/ads/api/public-entity-management")
 
@@ -152,5 +157,77 @@ describe("one service for both paths", () => {
       ids: ["11"],
       workspaceId: "7",
     })
+  })
+})
+
+describe("Google and TikTok", () => {
+  test.each([
+    ["google", { ids: ["155~700123"], status: "active" }],
+    ["tiktok", { ids: ["1790000000000001"], status: "paused" }],
+  ])("%s is an accepted network for a status change and for advice", (network, change) => {
+    expect(
+      updateEntityStatusInputSchema.safeParse({
+        workspaceId: "7",
+        network,
+        level: "ad",
+        ...change,
+      }).success,
+    ).toBe(true)
+    expect(
+      getEntityRecommendationsInputSchema.safeParse({
+        workspaceId: "7",
+        network,
+        level: "adSet",
+        ids: change.ids,
+      }).success,
+    ).toBe(true)
+  })
+
+  test("a network that is not an ad network is refused", () => {
+    expect(
+      updateEntityStatusInputSchema.safeParse({
+        workspaceId: "7",
+        network: "bing",
+        level: "ad",
+        ids: ["1"],
+        status: "active",
+      }).success,
+    ).toBe(false)
+  })
+
+  test("the token path sends TikTok's ad-level advice request to the service as is and returns its notSupported answer", async () => {
+    const answer = {
+      results: [
+        { id: "1790000000000001", state: "rejected", code: "notSupported" },
+      ],
+    }
+    mocks.getAdsEntityRecommendations.mockResolvedValueOnce(answer)
+    const input = { network: "tiktok", level: "ad", ids: ["1790000000000001"] }
+    const result = await find(
+      "public",
+      "/v1/ads/entities/recommendations",
+    ).handler?.({ input, context: { workspace: { id: "7" } } })
+    expect(mocks.getAdsEntityRecommendations).toHaveBeenLastCalledWith({
+      ...input,
+      workspaceId: "7",
+    })
+    expect(result).toBe(answer)
+  })
+
+  test("the token path sends a Google status change to the service with the token's workspace", async () => {
+    const input = {
+      network: "google",
+      level: "adSet",
+      ids: ["155"],
+      status: "paused",
+    }
+    await find("public", "/v1/ads/entities/status").handler?.({
+      input,
+      context: { workspace: { id: "7" } },
+    })
+    expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
+      { ...input, workspaceId: "7" },
+      { via: "token" },
+    )
   })
 })

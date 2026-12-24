@@ -284,8 +284,14 @@ describe("AdsAttributedView", () => {
     ])
     const titled = container.querySelectorAll("thead tr:nth-child(2) th")
     expect(titled).toHaveLength(13)
+    // A column whose title says it all (Impressions, Purchases, ...) has no help icon.
+    const helped = Array.from(titled).filter((cell) =>
+      HELP_KEY.test(cell.textContent ?? ""),
+    )
+    expect(helped.length).toBeGreaterThan(0)
     for (const cell of Array.from(titled)) {
-      expect(cell.textContent).toMatch(HELP_KEY)
+      const hasHelp = cell.querySelector("[data-column-help]") !== null
+      expect(hasHelp).toBe(HELP_KEY.test(cell.textContent ?? ""))
     }
   })
 
@@ -633,6 +639,35 @@ describe("AdsAttributedView", () => {
     )
   })
 
+  test("with a chosen ad account selection the notice does not call our numbers complete", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        networkCoverage: [
+          {
+            network: "tiktok",
+            state: "unavailable",
+            reason: "providerUnavailable",
+            accountSelectionNarrows: true,
+            dataLevel: null,
+            metricBasis: null,
+            timezone: null,
+            dataAsOf: null,
+            isStale: false,
+          },
+        ],
+      }),
+    )
+
+    render()
+    await waitForTable()
+
+    const notice = container.querySelector("[data-testid=ads-network-coverage]")
+    expect(notice?.textContent).toContain(
+      "ads.attributed.coverage.titleSelection",
+    )
+    expect(notice?.textContent).not.toContain("ads.attributed.coverage.title ")
+  })
+
   test("the info tip shows once and stays closed after dismissal", async () => {
     mocks.getAttributedAds.mockResolvedValue(report())
 
@@ -746,6 +781,58 @@ describe("AdsAttributedView", () => {
       adKey: null,
       campaignId: null,
     })
+  })
+
+  test("the actions column is pinned to the right, in the header, every row and the totals", async () => {
+    mocks.getAttributedAds.mockResolvedValue(report())
+
+    render("from=2026-12-10&to=2026-12-12")
+    await waitForTable()
+
+    const pinned = (cell: Element | null | undefined) => {
+      expect(cell?.className).toContain("sticky")
+      expect(cell?.className).toContain("right-0")
+    }
+    pinned(container.querySelector("thead tr:first-child th:last-child"))
+    for (const row of Array.from(container.querySelectorAll("tbody tr"))) {
+      pinned(row.querySelector("td:last-child"))
+    }
+    pinned(container.querySelector("tfoot tr td:last-child"))
+  })
+
+  test("the pager names the level (ads here)", async () => {
+    mocks.getAttributedAds.mockResolvedValue(report())
+    render("from=2026-12-10&to=2026-12-12")
+    await waitForTable()
+    expect(container.textContent).toContain("ads.attributed.nouns.ad {")
+  })
+
+  test("row menu: a row whose click keys are over the cap has no contacts link and says why", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        rows: [
+          row({
+            key: "tiktok:v2-1",
+            network: "tiktok",
+            adKey: "v2-1",
+            clickedContactsUnavailable: true,
+          }),
+        ],
+      }),
+    )
+
+    render("from=2026-12-10&to=2026-12-12")
+    await waitForTable()
+
+    const tr = container.querySelector("tbody tr")
+    expect(tr?.textContent).toContain(
+      "ads.attributed.rowActions.seeContactsUnavailable",
+    )
+    expect(
+      Array.from(tr?.querySelectorAll("a") ?? []).some((a) =>
+        a.href.includes("contactFilter"),
+      ),
+    ).toBe(false)
   })
 
   test('row menu: each "Ad unknown" row opens the contacts of its own campaign', async () => {
@@ -879,6 +966,30 @@ describe("AdsAttributedView", () => {
     expect(query.get("campaignId")).toBe("g1")
   })
 
+  test("TikTok read: the page says GMV Max is not included and purchases are website ones", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({
+        networkCoverage: [
+          {
+            network: "tiktok",
+            state: "connected",
+            dataLevel: "ad",
+            metricBasis: "native",
+            timezone: "Asia/Ho_Chi_Minh",
+            dataAsOf: null,
+            isStale: false,
+            gmvMaxNotIncluded: true,
+          },
+        ],
+      }),
+    )
+
+    render("from=2026-12-10&to=2026-12-12")
+    await waitForTable()
+
+    expect(document.body.textContent).toContain("ads.attributed.tiktokNote")
+  })
+
   test("drilled into an ad set: its ads are asked for, the path names it and Show all goes back to every ad", async () => {
     mocks.getAttributedAds.mockResolvedValue(report())
 
@@ -981,7 +1092,7 @@ describe("AdsAttributedView", () => {
     expect(name).toContain(
       'ads.attributed.status.delivery {"status":"ads.performance.status.rejected"}',
     )
-    expect(name).toContain("ads.attributed.status.switchOff")
+    expect(name).not.toContain("ads.attributed.status.switch")
     expect(name).toContain('ads.attributed.status.review {"count":1}')
     expect(container.querySelector("tbody [role=switch]")).toBeNull()
   })

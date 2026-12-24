@@ -40,7 +40,7 @@ export const adsTrackingLinksPublicRouter = {
       method: "POST",
       path: "/v1/ads/tracking-links",
       summary: "Create ad tracking link",
-      description: `A link for an ad on a network we cannot read (Zalo Ads, LINE Ads, Telegram Ads): name the ad, pick the inbox the customer lands in, put the returned \`url\` in the ad. A customer who arrives through it and writes counts as "from this ad" in \`ads.getAttributedAds\` (row \`<network>:at:<id>\`), \`ads.getTimeReport\` and the clicked-ad contact filter. Attribution only: no flow is sent. Inboxes: Messenger, Instagram, Telegram (\`t.me/<bot>?start=at_<code>\`), WhatsApp and LINE (the customer sees \`/ref-at_<code>\` typed in and must send it unchanged). Any other inbox is refused (\`trackingLinkChannelUnsupported\`). ${DOCS_ONLY} Add its cost with \`ads.createCostEntry\`.`,
+      description: `A link for an ad on a network we cannot read (Zalo Ads, LINE Ads, Telegram Ads): name the ad, pick the inbox the customer lands in, put the returned \`url\` in the ad. A customer who arrives through it and writes counts as "from this ad" in \`ads.getAttributedAds\` (row \`<network>:at:<id>\`), \`ads.getTimeReport\` and the clicked-ad contact filter. Attribution only: no flow is sent. Inboxes: Messenger, Instagram, Telegram (\`t.me/<bot>?start=at_<code>\`), WhatsApp and LINE (the customer sees \`/ref-at_<code>\` typed in and must send it unchanged), Zalo (\`zalo.me/<OA id>?open_type=c&prefill_text=<greeting>&dynamic_param=at_<code>\`; \`greeting\` is the text pre-filled in the customer's chat box, default "Xin chào", Zalo only). Any other inbox is refused (\`trackingLinkChannelUnsupported\`). ${DOCS_ONLY} Add its cost with \`ads.createCostEntry\`.`,
       successStatus: 201,
       tags: ["Ads"],
     })
@@ -88,7 +88,7 @@ export const adsTrackingLinksPublicRouter = {
       path: "/v1/ads/tracking-links/{id}",
       summary: "Update ad tracking link",
       description:
-        "Changes the ad's name or campaign name (`null` clears the campaign). The network and inbox never change: create another link instead. The link itself stays the same.",
+        "Changes the ad's name or campaign name (`null` clears the campaign), or a Zalo link's `greeting` (refused for any other channel: `trackingLinkGreetingNeedsZalo`). The network and inbox never change: create another link instead. The link itself stays the same.",
       tags: ["Ads"],
     })
     .input(updateTrackingLinkInputSchema)

@@ -1,5 +1,9 @@
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import type { InboxWithIntegrations } from "@chatbotx.io/database/types"
+import {
+  ZALO_DEFAULT_GREETING,
+  zaloDynamicParamLink,
+} from "../ads-tracking-link/zalo-link"
 import { encodeRef, type RefConfig } from "../referral"
 
 type LinkConfig = {
@@ -27,6 +31,10 @@ type LinkConfig = {
  * (`tiktok.me` below is not a real host either.)
  * Implementing extraction at either site means adding the channel here and
  * nothing else.
+ *
+ * Zalo is not here either: it reads only an Ads tracking-link ref, from the
+ * user's `dynamic_param` (a user detail call, not the webhook), never a ref
+ * link, QR code, poll or minigame ref.
  *
  * LINE is not here: it reads only an Ads tracking-link ref, sent as visible
  * text (`/ref-at_<id>`, `integrations/line/.../incoming-message.ts`), never a
@@ -164,6 +172,8 @@ export function buildInboxLink(
   appUrl: string,
   inbox: InboxWithIntegrations,
   refConfig?: RefConfig,
+  /** The greeting of a Zalo tracking link; null or absent: the default. */
+  zaloGreeting?: string | null,
 ): string | undefined {
   const refValue = refConfig ? encodeRef(refConfig) : undefined
   const allLinkConfigs: Record<ChannelType, LinkConfig | undefined> = {
@@ -248,6 +258,19 @@ export function buildInboxLink(
     inbox.integrationLine?.basicId
   ) {
     return lineOaMessageLink(inbox.integrationLine.basicId, refValue)
+  }
+  // Zalo drops `?ref=`: only a tracking link gets the `dynamic_param` link.
+  if (
+    inbox.channel === "zalo" &&
+    refConfig?.type === "tracking-link" &&
+    refValue &&
+    inbox.sourceId
+  ) {
+    return zaloDynamicParamLink({
+      oaId: inbox.sourceId,
+      greeting: zaloGreeting ?? ZALO_DEFAULT_GREETING,
+      ref: refValue,
+    })
   }
 
   const url = new URL(config.url)

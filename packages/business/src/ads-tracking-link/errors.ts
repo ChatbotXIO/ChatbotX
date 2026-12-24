@@ -21,13 +21,19 @@ export const adsTrackingLinkErrors = {
     code: "trackingLinkChannelUnsupported",
     status: 422,
     message:
-      "This channel cannot carry a tracking link. Use a Messenger, Instagram, WhatsApp, Telegram or LINE inbox that has its page, account, number or bot name.",
+      "This channel cannot carry a tracking link. Use a Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo inbox that has its page, account, number or bot name.",
   },
   telegramNeedsBot: {
     code: "trackingLinkTelegramNeedsBot",
     status: 422,
     message:
       "A Telegram Ads ad can only link to a Telegram bot: choose a Telegram inbox.",
+  },
+  greetingNeedsZalo: {
+    code: "trackingLinkGreetingNeedsZalo",
+    status: 422,
+    message:
+      "A greeting is only for a link to a Zalo inbox: leave it out for any other channel.",
   },
   nameTaken: {
     code: "trackingLinkNameTaken",

@@ -63,6 +63,22 @@ const occurrence = {
 describe("contactReferralEventService.recordAdTouches", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // The insert answers the row it wrote; `null` is a duplicate.
+    mocks.insertIgnoreDuplicate.mockResolvedValue({ id: "1" })
+  })
+
+  test("a touch the dedup key already had logs no second activity", async () => {
+    mocks.insertIgnoreDuplicate.mockResolvedValue(null)
+
+    await contactReferralEventService.recordAdTouches({
+      ...identity,
+      referral: { adId: "ad-1", source: "ADS" },
+      occurrence,
+    })
+
+    expect(mocks.recordActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ entries: [] }),
+    )
   })
 
   test("marks the pending click of the carrying message done in the same transaction", async () => {

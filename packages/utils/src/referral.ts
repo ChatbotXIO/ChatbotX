@@ -1,6 +1,13 @@
 import { z } from "zod"
 
 /**
+ * Ref prefix of an Ads tracking link: `at_<base62 link id>`. Shared by the ref
+ * encoder (business) and the channels that read it from a carrier of their
+ * own (Zalo `dynamic_param`).
+ */
+export const ADS_TRACKING_LINK_REF_PREFIX = "at_"
+
+/**
  * `referral.source` on a Messenger/Instagram ad referral — Meta's own
  * `messaging_referrals` vocabulary, stored verbatim by `normalizeMetaAdReferral`.
  *

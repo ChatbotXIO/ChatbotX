@@ -30,6 +30,8 @@ export type TiktokConversionEventModel =
   typeof schema.tiktokConversionEventModel.$inferSelect
 export type IntegrationGoogleAdsModel =
   typeof schema.integrationGoogleAdsModel.$inferSelect
+export type IntegrationTiktokAdsModel =
+  typeof schema.integrationTiktokAdsModel.$inferSelect
 export type MetaCapiEventModel = typeof schema.metaCapiEventModel.$inferSelect
 export type ConversionEventModel =
   typeof schema.conversionEventModel.$inferSelect

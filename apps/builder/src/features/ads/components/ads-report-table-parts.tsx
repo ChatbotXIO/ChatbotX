@@ -16,6 +16,11 @@ import { useId, useState } from "react"
 /** The first column of a report table, pinned while the rest scrolls sideways. */
 export const STICKY_FIRST = "sticky left-0 z-10 bg-background"
 export const STICKY_FIRST_TOTAL = "sticky left-0 z-10 bg-muted"
+/** The last column ("..." actions), pinned on the right with a hairline on its left edge. */
+export const STICKY_LAST =
+  "sticky right-0 z-10 w-10 min-w-10 max-w-10 bg-background shadow-[-1px_0_0_var(--color-border)]"
+export const STICKY_LAST_TOTAL =
+  "sticky right-0 z-10 w-10 min-w-10 max-w-10 bg-muted shadow-[-1px_0_0_var(--color-border)]"
 
 /** The note under a fact report table on how its phones were counted. */
 export const PHONES_NOTE_KEYS = {

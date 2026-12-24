@@ -1,6 +1,7 @@
 import { isDatabaseError } from "@chatbotx.io/database/client"
 import { integrationTiktokAdsRepository } from "@chatbotx.io/database/repositories"
 import type { TiktokAdsAdvertiser } from "@chatbotx.io/database/schema"
+import type { IntegrationTiktokAdsModel } from "@chatbotx.io/database/types"
 import { encryptedDataSchema, encryptUtils } from "@chatbotx.io/encryption"
 import {
   revokeAccessToken,
@@ -30,6 +31,52 @@ type TiktokAdsGrantInput = {
 class IntegrationTiktokAdsService extends BaseService {
   findByWorkspaceId(workspaceId: string) {
     return integrationTiktokAdsRepository.findByWorkspaceId(workspaceId)
+  }
+
+  /**
+   * The workspace's connection with its decrypted token and the TikTok app
+   * whose rate limits its report reads count against. The token never leaves
+   * the caller (never logged, never returned to a client). `unreadable`: the
+   * stored token cannot be decrypted, so only a reconnect helps.
+   */
+  async readReportingAccess(workspaceId: string): Promise<
+    | {
+        kind: "connected"
+        row: IntegrationTiktokAdsModel
+        accessToken: string
+        appId: string
+      }
+    | { kind: "notConnected" | "unreadable" | "credentialMissing" }
+  > {
+    const row =
+      await integrationTiktokAdsRepository.findByWorkspaceId(workspaceId)
+    if (!row) {
+      return { kind: "notConnected" }
+    }
+    let accessToken: string
+    try {
+      const auth = await encryptUtils.decryptObject(
+        encryptedDataSchema.parse(row.auth),
+        tiktokAdsAuthSchema,
+      )
+      accessToken = auth.accessToken
+    } catch (err) {
+      logger.warn({ err, workspaceId }, "TikTok Ads stored token unreadable")
+      return { kind: "unreadable" }
+    }
+    const credential = await platformCredentialService.resolveForOwner({
+      ownerId: await resolveCredentialOwnerIdForWorkspace(workspaceId),
+      type: "tiktokAds",
+    })
+    if (!credential) {
+      return { kind: "credentialMissing" }
+    }
+    return {
+      kind: "connected",
+      row,
+      accessToken,
+      appId: credential.config.appId,
+    }
   }
 
   /**

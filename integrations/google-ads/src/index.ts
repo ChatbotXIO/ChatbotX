@@ -1,4 +1,5 @@
 export * from "./apis/data-manager"
+export * from "./apis/entity-management"
 export * from "./apis/google-ads"
 export * from "./apis/legacy-upload"
 export * from "./apis/reporting"
