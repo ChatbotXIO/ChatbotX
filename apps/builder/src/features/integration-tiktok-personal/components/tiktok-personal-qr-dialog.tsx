@@ -2,6 +2,7 @@
 
 import { Alert, AlertDescription } from "@chatbotx.io/ui/components/ui/alert"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -13,7 +14,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { Loader2Icon, RefreshCwIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
@@ -22,9 +23,17 @@ import type {
   TiktokPersonalQrLoginResource,
 } from "../schema/resource"
 import { useTiktokProxyList } from "./tiktok-personal-proxy-input"
+import { TiktokPersonalQrVerify } from "./tiktok-personal-qr-verify"
 import { useInvalidateTiktokPersonal } from "./use-invalidate-tiktok-personal"
 
 const POLL_INTERVAL_MS = 2000
+
+/**
+ * A development build may skip the proxies and go out through the server's
+ * own address (a developer's home network); the server refuses it in
+ * production.
+ */
+const CAN_SKIP_PROXIES = process.env.NODE_ENV !== "production"
 
 const FINISHED_STATUSES: ReadonlySet<TiktokPersonalQrLoginResource["status"]> =
   new Set(["connected", "expired", "cancelled", "failed"])
@@ -48,6 +57,8 @@ const ERROR_KEYS = {
   browserMissing: "tiktokPersonal.qr.errors.browserMissing",
   ticketGuardMissing: "tiktokPersonal.qr.errors.ticketGuardMissing",
   proxyFailed: "tiktokPersonal.qr.errors.proxyFailed",
+  captchaRequired: "tiktokPersonal.qr.errors.captchaRequired",
+  verifyUnsupported: "tiktokPersonal.qr.errors.verifyUnsupported",
   unknown: "tiktokPersonal.qr.errors.unknown",
 } as const
 
@@ -85,12 +96,15 @@ export function TiktokPersonalQrDialog({
   open,
   onOpenChange,
   rescanAccount = null,
+  onConnected,
 }: {
   workspaceId: string
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Re-scan of this account (its login expired). */
   rescanAccount?: TiktokPersonalAccountResource | null
+  /** After a login connected (a new account or a renewed one). */
+  onConnected?: (login: TiktokPersonalQrLoginResource) => void
 }) {
   const t = useTranslations()
   const invalidateAccounts = useInvalidateTiktokPersonal()
@@ -101,6 +115,12 @@ export function TiktokPersonalQrDialog({
   // only in this dialog's state and is dropped when the dialog closes.
   const [proxyUrls, setProxyUrls] = useState<string[] | null>(null)
   const [loginId, setLoginId] = useState<string | null>(null)
+  const [skipProxies, setSkipProxies] = useState(false)
+  // The owner confirms the proxy is set on the phone and TikTok was opened
+  // through it: TikTok then knows its address and lets the QR login in
+  // without asking to verify them.
+  const [phoneUsesProxy, setPhoneUsesProxy] = useState(false)
+  const phoneConfirmId = useId()
   const handledLoginId = useRef<string | null>(null)
   const proxyList = useTiktokProxyList({ workspaceId })
 
@@ -131,7 +151,9 @@ export function TiktokPersonalQrDialog({
   const login = loginGone ? undefined : loginQuery.data
   const loginEnded = loginGone || isFinished(login)
   const secondsLeft = useSecondsLeft(
-    login?.status === "qr" || login?.status === "scanned"
+    login?.status === "qr" ||
+      login?.status === "scanned" ||
+      login?.status === "verify"
       ? login.qrExpiresAt
       : null,
   )
@@ -142,6 +164,8 @@ export function TiktokPersonalQrDialog({
   const resetAndClose = useCallback(() => {
     setLoginId(null)
     setProxyUrls(null)
+    setSkipProxies(false)
+    setPhoneUsesProxy(false)
     setStep(usesStoredProxies ? "qr" : "proxy")
     resetProxyList()
     resetStart()
@@ -158,12 +182,31 @@ export function TiktokPersonalQrDialog({
   }, [start, workspaceId, proxyUrls, rescanAccount])
 
   // One login per opening of the dialog, once its proxies are known.
-  const readyToStart = step === "qr" && (usesStoredProxies || proxyUrls)
+  const readyToStart =
+    step === "qr" && (usesStoredProxies || proxyUrls || skipProxies)
   useEffect(() => {
     if (open && readyToStart && !loginId && start.isIdle) {
       startLogin()
     }
   }, [open, readyToStart, loginId, start.isIdle, startLogin])
+
+  /** Why Continue is off: the proxy is not tested, or the phone not confirmed. */
+  const continueBlockedReason = (() => {
+    if (!proxyList.testedOk) {
+      return t("tiktokPersonal.proxy.testFirst")
+    }
+    if (!phoneUsesProxy) {
+      return t("tiktokPersonal.qr.phoneProxyFirst")
+    }
+    return null
+  })()
+
+  const continueWithoutProxies = () => {
+    setProxyUrls(null)
+    setSkipProxies(true)
+    resetStart()
+    setStep("qr")
+  }
 
   const continueWithProxies = () => {
     setProxyUrls(proxyList.lines)
@@ -178,6 +221,7 @@ export function TiktokPersonalQrDialog({
     }
     setLoginId(null)
     setProxyUrls(null)
+    setSkipProxies(false)
     resetStart()
     setStep("proxy")
   }
@@ -197,8 +241,16 @@ export function TiktokPersonalQrDialog({
     )
     invalidateAccounts()
     invalidateInboxes()
+    onConnected?.(login)
     resetAndClose()
-  }, [login, t, invalidateAccounts, invalidateInboxes, resetAndClose])
+  }, [
+    login,
+    t,
+    invalidateAccounts,
+    invalidateInboxes,
+    onConnected,
+    resetAndClose,
+  ])
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -227,6 +279,11 @@ export function TiktokPersonalQrDialog({
     }
   })()
 
+  const verifyLogin =
+    login?.status === "verify" && login.verify
+      ? { ...login, verify: login.verify }
+      : null
+
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogContent className="sm:max-w-md">
@@ -239,16 +296,45 @@ export function TiktokPersonalQrDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {step === "proxy" ? (
+        {step === "proxy" && (
           <div className="flex min-w-0 flex-col gap-3">
             {proxyList.input}
+            <div className="flex items-start gap-2 rounded-md border p-3">
+              <Checkbox
+                checked={phoneUsesProxy}
+                className="mt-0.5"
+                id={phoneConfirmId}
+                onCheckedChange={(checked) =>
+                  setPhoneUsesProxy(checked === true)
+                }
+              />
+              <div className="flex flex-col gap-1">
+                <label
+                  className="cursor-pointer font-medium text-sm leading-snug"
+                  htmlFor={phoneConfirmId}
+                >
+                  {t("tiktokPersonal.qr.phoneProxyConfirm")}
+                </label>
+                <p className="text-muted-foreground text-xs">
+                  {t("tiktokPersonal.qr.phoneProxyHint")}
+                </p>
+              </div>
+            </div>
             <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
               <AlertDescription className="text-xs">
                 {t("tiktokPersonal.qr.proxyWhy")}
               </AlertDescription>
             </Alert>
           </div>
-        ) : (
+        )}
+        {step !== "proxy" && verifyLogin && (
+          <TiktokPersonalQrVerify
+            login={verifyLogin}
+            secondsLeft={secondsLeft}
+            workspaceId={workspaceId}
+          />
+        )}
+        {step !== "proxy" && !verifyLogin && (
           <div className="flex flex-col items-center gap-3">
             {/* The QR needs a white box in both themes, so its text gets fixed
               dark colours: the theme's own are pale in dark mode. */}
@@ -301,17 +387,26 @@ export function TiktokPersonalQrDialog({
 
         <DialogFooter className="gap-2">
           {step === "proxy" ? (
-            <Button
-              disabled={proxyList.testing || !proxyList.testedOk}
-              onClick={continueWithProxies}
-              title={
-                proxyList.testedOk
-                  ? undefined
-                  : t("tiktokPersonal.proxy.testFirst")
-              }
-            >
-              {t("tiktokPersonal.qr.continue")}
-            </Button>
+            <>
+              {CAN_SKIP_PROXIES && (
+                <Button
+                  className="sm:me-auto"
+                  onClick={continueWithoutProxies}
+                  variant="ghost"
+                >
+                  {t("tiktokPersonal.qr.skipProxies")}
+                </Button>
+              )}
+              <Button
+                disabled={
+                  proxyList.testing || !proxyList.testedOk || !phoneUsesProxy
+                }
+                onClick={continueWithProxies}
+                title={continueBlockedReason ?? undefined}
+              >
+                {t("tiktokPersonal.qr.continue")}
+              </Button>
+            </>
           ) : (
             <>
               {!usesStoredProxies && (

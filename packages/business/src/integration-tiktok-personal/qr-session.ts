@@ -15,6 +15,11 @@ export const tiktokPersonalQrStatuses = z.enum([
   "qr",
   /** Scanned; waiting for the user to confirm on the phone. */
   "scanned",
+  /**
+   * TikTok asks to verify the identity (a code sent to the email or phone,
+   * or the password) before it lets the scan in: see `verify`.
+   */
+  "verify",
   "connected",
   "expired",
   "cancelled",
@@ -41,10 +46,96 @@ export const tiktokPersonalQrErrorCodes = z.enum([
   "ticketGuardMissing",
   /** None of the login's proxies answered, so the QR page could not load. */
   "proxyFailed",
+  /** TikTok asked for a captcha after the scan, which cannot be solved here. */
+  "captchaRequired",
+  /** TikTok asked for a check after the scan that cannot be done here. */
+  "verifyUnsupported",
   "unknown",
 ])
 export type TiktokPersonalQrErrorCode = z.infer<
   typeof tiktokPersonalQrErrorCodes
+>
+
+/** How TikTok can verify the identity (`other`: one that cannot be done here). */
+export const tiktokPersonalVerifyMethodKinds = z.enum([
+  "email",
+  "sms",
+  "password",
+  "totp",
+  "pin",
+  "other",
+])
+export type TiktokPersonalVerifyMethodKind = z.infer<
+  typeof tiktokPersonalVerifyMethodKinds
+>
+
+/** Why the last verification step did not pass. */
+export const tiktokPersonalVerifyErrorReasons = z.enum([
+  "tooManyAttempts",
+  "rejected",
+  "notSent",
+  "timeout",
+  "unsupported",
+  "pageChanged",
+])
+export type TiktokPersonalVerifyErrorReason = z.infer<
+  typeof tiktokPersonalVerifyErrorReasons
+>
+
+/** TikTok's identity check, while the login is `verify`. */
+export const tiktokPersonalVerifyStateSchema = z.object({
+  /** What TikTok offers, in its order (`index` is what a choice names). */
+  methods: z.array(
+    z.object({
+      index: z.number().int().min(0),
+      kind: tiktokPersonalVerifyMethodKinds,
+      label: z.string(),
+      hint: z.string().nullable(),
+    }),
+  ),
+  /** The method opened, if any. */
+  step: z
+    .object({
+      method: z.number().int().min(0),
+      kind: tiktokPersonalVerifyMethodKinds,
+      /** A code went to the email or phone. */
+      codeSent: z.boolean(),
+      /** TikTok accepted the code or password; the login is finishing. */
+      accepted: z.boolean(),
+    })
+    .nullable(),
+  error: z
+    .object({
+      reason: tiktokPersonalVerifyErrorReasons,
+      /** TikTok's own message, when it gave one. */
+      detail: z.string().nullable(),
+    })
+    .nullable(),
+  /** A choice or a value was sent and the worker has not finished it yet. */
+  pending: z.boolean(),
+})
+export type TiktokPersonalVerifyState = z.infer<
+  typeof tiktokPersonalVerifyStateSchema
+>
+
+/**
+ * What the person asks the worker to do in TikTok's check. `submit` carries
+ * the code or password encrypted for the login.
+ */
+export const tiktokPersonalVerifyCommandSchema = z.discriminatedUnion(
+  "action",
+  [
+    z.object({ action: z.literal("choose"), method: z.number().int().min(0) }),
+    z.object({ action: z.literal("resend") }),
+    z.object({ action: z.literal("back") }),
+    z.object({
+      action: z.literal("submit"),
+      value: z.record(z.string(), z.unknown()),
+    }),
+  ],
+)
+export type TiktokPersonalVerifyCommand = z.infer<
+  typeof tiktokPersonalVerifyCommandSchema
 >
 
 export const tiktokPersonalQrSessionSchema = z.object({
@@ -67,6 +158,7 @@ export const tiktokPersonalQrSessionSchema = z.object({
   integrationId: z.string().nullable(),
   reconnected: z.boolean(),
   errorCode: tiktokPersonalQrErrorCodes.nullable(),
+  verify: tiktokPersonalVerifyStateSchema.nullable().default(null),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -99,12 +191,18 @@ const isStalePending = (session: TiktokPersonalQrSession): boolean =>
 const ORPHANED_GRACE_MS = 30 * 1000
 
 const isOrphaned = (session: TiktokPersonalQrSession): boolean =>
-  (session.status === "qr" || session.status === "scanned") &&
+  (session.status === "qr" ||
+    session.status === "scanned" ||
+    session.status === "verify") &&
   session.qrExpiresAt !== null &&
   Date.now() - Date.parse(session.qrExpiresAt) > ORPHANED_GRACE_MS
 
 const sessionKey = (id: string) => `tiktok-personal:qr:${id}`
 const cancelKey = (id: string) => `tiktok-personal:qr-cancel:${id}`
+const verifyCommandKey = (id: string) =>
+  `tiktok-personal:qr-verify-command:${id}`
+/** A step not picked up by then is dropped (its login is gone). */
+const VERIFY_COMMAND_TTL_SECONDS = 2 * 60
 const currentKey = (workspaceId: string) =>
   `tiktok-personal:qr-current:${workspaceId}`
 
@@ -145,6 +243,7 @@ export const tiktokPersonalQrSessionStore = {
       integrationId: null,
       reconnected: false,
       errorCode: null,
+      verify: null,
       createdAt: now,
       updatedAt: now,
     }
@@ -240,6 +339,38 @@ export const tiktokPersonalQrSessionStore = {
     }
     await distributedStore.put(sessionKey(id), next, SESSION_TTL_SECONDS)
     return next
+  },
+
+  /**
+   * Hands the worker one step of TikTok's identity check and marks the check
+   * busy until the worker reports back. One step at a time: a new one
+   * replaces a step not yet picked up.
+   */
+  async sendVerifyCommand(
+    id: string,
+    command: TiktokPersonalVerifyCommand,
+  ): Promise<TiktokPersonalQrSession | null> {
+    const current = await read(id)
+    if (!(current?.status === "verify" && current.verify)) {
+      return current
+    }
+    await distributedStore.put(
+      verifyCommandKey(id),
+      command,
+      VERIFY_COMMAND_TTL_SECONDS,
+    )
+    return await this.update(id, {
+      verify: { ...current.verify, pending: true, error: null },
+    })
+  },
+
+  /** For the worker: the step waiting, read once. */
+  async takeVerifyCommand(
+    id: string,
+  ): Promise<TiktokPersonalVerifyCommand | null> {
+    const raw = await distributedStore.take<unknown>(verifyCommandKey(id))
+    const parsed = tiktokPersonalVerifyCommandSchema.safeParse(raw)
+    return parsed.success ? parsed.data : null
   },
 
   async requestCancel(id: string): Promise<void> {

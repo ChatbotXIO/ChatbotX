@@ -302,7 +302,7 @@ const coexistStatusResponse = z.object({
  * builder's toggle.
  */
 export const createCoexistRoute = (
-  // Zalo personal has its own `zaloPersonal.*HistorySync` procedures.
+  // Zalo and TikTok personal have their own `*.getHistorySync` / `*.setHistorySync` procedures.
   channel: Exclude<CoexistChannel, "zaloPersonal">,
 ) => {
   const label = channelLabels[channel]

@@ -1,5 +1,5 @@
 diff --git a/dist/index.d.mts b/dist/index.d.mts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93844af10c 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45c213dacf 100644
 --- a/dist/index.d.mts
 +++ b/dist/index.d.mts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -13,9 +13,28 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -366,6 +370,12 @@ type QrLoginEvent =
+@@ -364,14 +368,39 @@ type QrLoginEvent =
+ /** Confirmed — fetching cookies. */
+  | {
      type: 'confirmed';
++}
++/** TikTok answered the QR check with an error (e.g. 2135: verify the identity in the page; 2022: captcha). */
++ | {
++    type: 'qrError';
++    errorCode: number;
++    description: string;
  };
++/** The QR login's page, for a caller that must act in it (e.g. TikTok's identity check). */
++interface QrLoginPage {
++    /** Evaluates an expression in the page (promises awaited); its JSON value, `undefined` on failure. */
++    evaluate: (expression: string) => Promise<unknown>;
++    /** Types text into the focused element. */
++    insertText: (text: string) => Promise<void>;
++    /** Calls `listener` with each `/passport/` JSON response (not the QR polls). Returns an unsubscribe. */
++    onResponse: (listener: (url: string, body: unknown) => void) => () => void;
++    /** Restarts the login's overall timeout with `ms` from now. */
++    extendTimeout: (ms: number) => void;
++}
  interface QrLoginOptions {
 +    /** Proxy Chrome goes out through: `server` like `http://host:port`; credentials answered over CDP. */
 +    proxy?: {
@@ -26,8 +45,22 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93
      /**
       * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
       * usual install locations are searched.
+      */
+     chromePath?: string;
+     onEvent?: (e: QrLoginEvent) => void;
++    /** Called once with the login's page. */
++    onPage?: (page: QrLoginPage) => void;
+     signal?: AbortSignal;
+     /** Total time to wait for a scan (ms) — default 5 minutes. */
+     timeoutMs?: number;
+@@ -392,4 +421,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+ declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
+ 
+ export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
+-export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
++export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93844af10c 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45c213dacf 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -41,9 +74,28 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -366,6 +370,12 @@ type QrLoginEvent =
+@@ -364,14 +368,39 @@ type QrLoginEvent =
+ /** Confirmed — fetching cookies. */
+  | {
      type: 'confirmed';
++}
++/** TikTok answered the QR check with an error (e.g. 2135: verify the identity in the page; 2022: captcha). */
++ | {
++    type: 'qrError';
++    errorCode: number;
++    description: string;
  };
++/** The QR login's page, for a caller that must act in it (e.g. TikTok's identity check). */
++interface QrLoginPage {
++    /** Evaluates an expression in the page (promises awaited); its JSON value, `undefined` on failure. */
++    evaluate: (expression: string) => Promise<unknown>;
++    /** Types text into the focused element. */
++    insertText: (text: string) => Promise<void>;
++    /** Calls `listener` with each `/passport/` JSON response (not the QR polls). Returns an unsubscribe. */
++    onResponse: (listener: (url: string, body: unknown) => void) => () => void;
++    /** Restarts the login's overall timeout with `ms` from now. */
++    extendTimeout: (ms: number) => void;
++}
  interface QrLoginOptions {
 +    /** Proxy Chrome goes out through: `server` like `http://host:port`; credentials answered over CDP. */
 +    proxy?: {
@@ -54,8 +106,22 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..e4ea3988d0c40fab63f6b26eb9207d93
      /**
       * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
       * usual install locations are searched.
+      */
+     chromePath?: string;
+     onEvent?: (e: QrLoginEvent) => void;
++    /** Called once with the login's page. */
++    onPage?: (page: QrLoginPage) => void;
+     signal?: AbortSignal;
+     /** Total time to wait for a scan (ms) — default 5 minutes. */
+     timeoutMs?: number;
+@@ -392,4 +421,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+ declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
+ 
+ export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
+-export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
++export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.js b/dist/index.js
-index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..573b50f7e9819b9416b5def614588a09a5638b50 100644
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f78a80829e 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -475,6 +475,7 @@ var Listener = class extends import_node_events.EventEmitter {
@@ -120,15 +186,16 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..573b50f7e9819b9416b5def614588a09
    const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
    const proc = (0, import_node_child_process.spawn)(
      chromePath,
-@@ -1228,6 +1229,7 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1228,6 +1229,8 @@ async function launchChrome(chromePath, userAgent) {
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
 +      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
++      "--lang=en-US",
        "about:blank"
      ],
      { stdio: ["ignore", "ignore", "pipe"] }
-@@ -1266,13 +1268,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1266,13 +1269,28 @@ async function launchChrome(chromePath, userAgent) {
  async function loginQR(opts) {
    const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
@@ -158,8 +225,71 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..573b50f7e9819b9416b5def614588a09
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
+@@ -1286,10 +1304,33 @@ async function loginQR(opts) {
+         if (err) reject(err);
+         else resolve(creds);
+       };
+-      const timer = setTimeout(
++      let timer = setTimeout(
+         () => finish(new TikTokError("LOGIN_FAILED", "Timed out waiting for QR scan")),
+         opts.timeoutMs ?? 5 * 6e4
+       );
++      // Lets the caller drive TikTok's own page (e.g. its identity check after the scan).
++      const responseListeners = /* @__PURE__ */ new Set();
++      opts.onPage?.({
++        evaluate: async (expression) => {
++          const r = await tab.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }).catch(() => null);
++          return r?.result?.value;
++        },
++        insertText: async (text) => {
++          await tab.send("Input.insertText", { text });
++        },
++        onResponse: (listener) => {
++          responseListeners.add(listener);
++          return () => responseListeners.delete(listener);
++        },
++        extendTimeout: (ms) => {
++          if (done) return;
++          clearTimeout(timer);
++          timer = setTimeout(
++            () => finish(new TikTokError("LOGIN_FAILED", "Timed out waiting for QR scan")),
++            ms
++          );
++        }
++      });
+       const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
+       opts.signal?.addEventListener("abort", onAbort);
+       const body = async (requestId) => {
+@@ -1352,6 +1393,16 @@ async function loginQR(opts) {
+         }
+         if (method !== "Network.loadingFinished") return;
+         const url = urlById.get(p.requestId) ?? "";
++        if (responseListeners.size > 0 && url.includes("/passport/") && !url.includes("/check_qrconnect/") && !url.includes("/get_qrcode/")) {
++          void body(p.requestId).then((j) => {
++            for (const listener of responseListeners) {
++              try {
++                listener(url, j);
++              } catch {
++              }
++            }
++          });
++        }
+         if (url.includes("/passport/web/get_qrcode/")) {
+           void body(p.requestId).then((j) => {
+             const qr = j?.data?.qrcode;
+@@ -1366,6 +1417,10 @@ async function loginQR(opts) {
+         } else if (url.includes("/passport/web/check_qrconnect/")) {
+           void body(p.requestId).then((j) => {
+             const status = String(j?.data?.status ?? "");
++            const errorCode = j?.data?.error_code;
++            if (typeof errorCode === "number" && errorCode !== 0) {
++              opts.onEvent?.({ type: "qrError", errorCode, description: String(j?.data?.description ?? "") });
++            }
+             if (status === "scanned" && !scanned) {
+               scanned = true;
+               opts.onEvent?.({ type: "scanned" });
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..dc818a29b44fb676317119a538384b19020fa45b 100644
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a12ef80ea5 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -432,6 +432,7 @@ var Listener = class extends EventEmitter {
@@ -224,15 +354,16 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..dc818a29b44fb676317119a538384b19
    const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
    const proc = spawn(
      chromePath,
-@@ -1185,6 +1186,7 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1185,6 +1186,8 @@ async function launchChrome(chromePath, userAgent) {
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
 +      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
++      "--lang=en-US",
        "about:blank"
      ],
      { stdio: ["ignore", "ignore", "pipe"] }
-@@ -1223,13 +1225,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1223,13 +1226,28 @@ async function launchChrome(chromePath, userAgent) {
  async function loginQR(opts) {
    const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
@@ -262,3 +393,66 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..dc818a29b44fb676317119a538384b19
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
+@@ -1243,10 +1261,33 @@ async function loginQR(opts) {
+         if (err) reject(err);
+         else resolve(creds);
+       };
+-      const timer = setTimeout(
++      let timer = setTimeout(
+         () => finish(new TikTokError("LOGIN_FAILED", "Timed out waiting for QR scan")),
+         opts.timeoutMs ?? 5 * 6e4
+       );
++      // Lets the caller drive TikTok's own page (e.g. its identity check after the scan).
++      const responseListeners = /* @__PURE__ */ new Set();
++      opts.onPage?.({
++        evaluate: async (expression) => {
++          const r = await tab.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }).catch(() => null);
++          return r?.result?.value;
++        },
++        insertText: async (text) => {
++          await tab.send("Input.insertText", { text });
++        },
++        onResponse: (listener) => {
++          responseListeners.add(listener);
++          return () => responseListeners.delete(listener);
++        },
++        extendTimeout: (ms) => {
++          if (done) return;
++          clearTimeout(timer);
++          timer = setTimeout(
++            () => finish(new TikTokError("LOGIN_FAILED", "Timed out waiting for QR scan")),
++            ms
++          );
++        }
++      });
+       const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
+       opts.signal?.addEventListener("abort", onAbort);
+       const body = async (requestId) => {
+@@ -1309,6 +1350,16 @@ async function loginQR(opts) {
+         }
+         if (method !== "Network.loadingFinished") return;
+         const url = urlById.get(p.requestId) ?? "";
++        if (responseListeners.size > 0 && url.includes("/passport/") && !url.includes("/check_qrconnect/") && !url.includes("/get_qrcode/")) {
++          void body(p.requestId).then((j) => {
++            for (const listener of responseListeners) {
++              try {
++                listener(url, j);
++              } catch {
++              }
++            }
++          });
++        }
+         if (url.includes("/passport/web/get_qrcode/")) {
+           void body(p.requestId).then((j) => {
+             const qr = j?.data?.qrcode;
+@@ -1323,6 +1374,10 @@ async function loginQR(opts) {
+         } else if (url.includes("/passport/web/check_qrconnect/")) {
+           void body(p.requestId).then((j) => {
+             const status = String(j?.data?.status ?? "");
++            const errorCode = j?.data?.error_code;
++            if (typeof errorCode === "number" && errorCode !== 0) {
++              opts.onEvent?.({ type: "qrError", errorCode, description: String(j?.data?.description ?? "") });
++            }
+             if (status === "scanned" && !scanned) {
+               scanned = true;
+               opts.onEvent?.({ type: "scanned" });

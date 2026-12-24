@@ -2,15 +2,14 @@
 
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
-import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { useMutation } from "@tanstack/react-query"
 import { CheckCircle2Icon, Loader2Icon, XCircleIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
-import { TIKTOK_PERSONAL_MAX_PROXIES } from "../schema/request"
 import type {
   TiktokPersonalAccountResource,
   TiktokPersonalProxyTestOutcomeResource,
@@ -44,12 +43,11 @@ export const formatTiktokProxyAddress = (
     ? `[${proxy.host}]:${proxy.port}`
     : `${proxy.host}:${proxy.port}`
 
-/** The typed proxies, one per line, blank lines dropped. */
-const toProxyLines = (text: string): string[] =>
-  text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
+/** The typed proxy as a list of one, empty when nothing is typed. */
+const toProxyLines = (text: string): string[] => {
+  const value = text.trim()
+  return value ? [value] : []
+}
 
 export type TiktokProxyListState = {
   /** The typed proxies, in order. */
@@ -62,10 +60,10 @@ export type TiktokProxyListState = {
 }
 
 /**
- * The proxy list box with its test: one proxy per line, in order of
- * preference. A list counts as usable only once a test of exactly what is
- * typed found at least one working. The typed URLs hold passwords: they stay
- * in this state, never in a URL or storage, and `reset` clears them.
+ * The proxy box with its test: one proxy per channel. It counts as usable
+ * only once a test of exactly what is typed found it working. The typed URL
+ * holds a password: it stays in this state, never in a URL or storage, and
+ * `reset` clears it.
  */
 export function useTiktokProxyList({
   workspaceId,
@@ -84,7 +82,6 @@ export function useTiktokProxyList({
 
   const lines = toProxyLines(proxyText)
   const linesKey = lines.join("\n")
-  const tooMany = lines.length > TIKTOK_PERSONAL_MAX_PROXIES
 
   const test = useMutation(
     orpc.tiktokPersonalAPI.testProxy.mutationOptions({
@@ -111,30 +108,23 @@ export function useTiktokProxyList({
 
   const input = (
     <div className="flex min-w-0 flex-col gap-2 text-sm">
-      <Label htmlFor={inputId}>{t("tiktokPersonal.proxy.listLabel")}</Label>
-      <Textarea
+      <Label htmlFor={inputId}>{t("tiktokPersonal.proxy.singleLabel")}</Label>
+      <Input
         autoComplete="off"
-        // Fixed size, one proxy per visual line: a long address scrolls
-        // sideways instead of widening the dialog or looking like two.
-        className="field-sizing-fixed h-28 min-w-0 overflow-x-auto whitespace-pre font-mono text-xs"
+        className="min-w-0 font-mono text-xs"
         disabled={disabled}
         id={inputId}
         onChange={(event) => setProxyText(event.target.value)}
-        placeholder={t("tiktokPersonal.proxy.listPlaceholder")}
+        placeholder={t("tiktokPersonal.proxy.singlePlaceholder")}
         spellCheck={false}
         value={proxyText}
-        wrap="off"
       />
       <p className="text-muted-foreground text-xs">
-        {tooMany
-          ? t("tiktokPersonal.proxy.tooMany", {
-              max: TIKTOK_PERSONAL_MAX_PROXIES,
-            })
-          : t("tiktokPersonal.proxy.listHint")}
+        {t("tiktokPersonal.proxy.singleHint")}
       </p>
       <div>
         <Button
-          disabled={disabled || test.isPending || lines.length === 0 || tooMany}
+          disabled={disabled || test.isPending || lines.length === 0}
           onClick={() => test.mutate({ workspaceId, proxyUrls: lines })}
           size="sm"
           variant="secondary"
@@ -214,8 +204,7 @@ function TestOutcomes({
               key={key}
             >
               <CheckCircle2Icon className="size-4 shrink-0" />
-              {t("tiktokPersonal.proxy.lineOk", {
-                line,
+              {t("tiktokPersonal.proxy.singleOk", {
                 ms: outcome.latencyMs ?? 0,
               })}
             </li>
@@ -224,10 +213,7 @@ function TestOutcomes({
         return (
           <li className="flex items-center gap-2 text-destructive" key={key}>
             <XCircleIcon className="size-4 shrink-0" />
-            {t("tiktokPersonal.proxy.lineFailed", {
-              line,
-              reason: t(REASON_KEYS[outcome.reason ?? "unreachable"]),
-            })}
+            {t(REASON_KEYS[outcome.reason ?? "unreachable"])}
           </li>
         )
       })}

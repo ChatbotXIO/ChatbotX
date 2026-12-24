@@ -13,6 +13,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query"
 import {
   GlobeIcon,
+  HistoryIcon,
   Loader2Icon,
   PlusCircleIcon,
   RefreshCwIcon,
@@ -28,6 +29,7 @@ import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inb
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { orpc } from "@/lib/orpc/query"
 import { TiktokPersonalDisconnect } from "./components/tiktok-personal-disconnect"
+import { TiktokPersonalHistorySyncDialog } from "./components/tiktok-personal-history-sync-dialog"
 import { TiktokPersonalProxyDialog } from "./components/tiktok-personal-proxy-dialog"
 import { formatTiktokProxyAddress } from "./components/tiktok-personal-proxy-input"
 import { TiktokPersonalQrDialog } from "./components/tiktok-personal-qr-dialog"
@@ -72,6 +74,8 @@ export function TiktokPersonalManage({
     setRescanAccount(account)
     setQrOpen(true)
   }
+  // The account whose old message sync dialog is open.
+  const [historyAccountId, setHistoryAccountId] = useState<string | null>(null)
   const accountsQuery = useQuery(
     orpc.tiktokPersonalAPI.list.queryOptions({ input: { workspaceId } }),
   )
@@ -102,7 +106,7 @@ export function TiktokPersonalManage({
               <TableHead>{t("tiktokPersonal.statusLabel")}</TableHead>
               <TableHead>{t("tiktokPersonal.proxy.column")}</TableHead>
               <TableHead>{t("inboxes.markReadOnOutbound.label")}</TableHead>
-              <TableHead className="w-72" />
+              <TableHead className="w-96" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -110,6 +114,7 @@ export function TiktokPersonalManage({
               <AccountRow
                 account={account}
                 key={account.id}
+                onOpenHistory={() => setHistoryAccountId(account.id)}
                 onScanAgain={() => openQr(account)}
                 workspaceId={workspaceId}
               />
@@ -132,11 +137,37 @@ export function TiktokPersonalManage({
       <TiktokPersonalQrDialog
         // Remounted per account: the proxy step depends on it.
         key={rescanAccount?.id ?? "new"}
+        // A newly connected account is offered its old messages once, straight
+        // away: the login already names the account.
+        onConnected={(login) => {
+          if (!login.reconnected && login.accountId) {
+            setHistoryAccountId(login.accountId)
+          }
+        }}
         onOpenChange={setQrOpen}
         open={qrOpen}
         rescanAccount={rescanAccount}
         workspaceId={workspaceId}
       />
+
+      {historyAccountId && (
+        <TiktokPersonalHistorySyncDialog
+          accountId={historyAccountId}
+          onNeedsRescan={() =>
+            openQr(
+              accounts.find((account) => account.id === historyAccountId) ??
+                null,
+            )
+          }
+          onOpenChange={(open) => {
+            if (!open) {
+              setHistoryAccountId(null)
+            }
+          }}
+          open
+          workspaceId={workspaceId}
+        />
+      )}
     </div>
   )
 }
@@ -145,10 +176,12 @@ function AccountRow({
   account,
   workspaceId,
   onScanAgain,
+  onOpenHistory,
 }: {
   account: TiktokPersonalAccountResource
   workspaceId: string
   onScanAgain: () => void
+  onOpenHistory: () => void
 }) {
   const t = useTranslations()
   const [proxyOpen, setProxyOpen] = useState(false)
@@ -229,7 +262,7 @@ function AccountRow({
           workspaceId={workspaceId}
         />
       </TableCell>
-      <TableCell className="w-72">
+      <TableCell className="w-96">
         <div className="flex justify-end gap-2">
           <ChannelHealthSheet inboxId={account.inboxId} />
           {needsReconnect && (
@@ -247,6 +280,10 @@ function AccountRow({
               {t("tiktokPersonal.reconnect")}
             </Button>
           )}
+          <Button onClick={onOpenHistory} size="sm" variant="outline">
+            <HistoryIcon />
+            {t("tiktokPersonal.historySync.open")}
+          </Button>
           <Button
             onClick={() => setProxyOpen(true)}
             size="sm"

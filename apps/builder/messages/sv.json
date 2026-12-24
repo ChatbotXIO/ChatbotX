@@ -10922,12 +10922,45 @@
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
         "unknown": "TikTok-kontot kunde inte anslutas. Försök igen.",
-        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
       },
       "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
       "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
       "continue": "Continue",
-      "changeProxies": "Change proxies"
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
     },
     "proxy": {
       "title": "Proxy för det här TikTok-kontot",
@@ -10958,7 +10991,37 @@
       "testFirst": "Testa proxyservrarna innan du sparar: minst en måste fungera.",
       "save": "Spara",
       "saved": "Proxies saved",
-      "needsRescan": "TikTok loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen."
+      "needsRescan": "TikTok loggade ut kontot efter att adressen ändrades. Skanna QR-koden igen.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Gamla meddelanden",
+      "title": "Synkronisera gamla meddelanden",
+      "description": "Importera kontots 1:1-chattar på TikTok till inkorgen, med kontakterna och de ursprungliga tiderna.",
+      "noteWindow": "Går upp till 90 dagar tillbaka, högst de 500 senaste chattarna. Gruppchattar hoppas över.",
+      "noteNoAutomation": "Gamla meddelanden startar aldrig flöden, nyckelordsregler, AI-svar eller aviseringar, och meddelanden som redan finns i inkorgen dupliceras inte.",
+      "noteListener": "Den startar inom en minut medan kontot är anslutet och pausar mellan TikTok-anrop så att kontot inte flaggas, så många chattar kan ta en stund. Du kan stänga det här fönstret.",
+      "aiReads": "Låt AI:n läsa de gamla meddelandena",
+      "start": "Starta synkronisering",
+      "startAgain": "Synkronisera igen",
+      "stop": "Stoppa synkronisering",
+      "close": "Stäng",
+      "started": "Synkronisering av gamla meddelanden har startat",
+      "stopped": "Synkronisering av gamla meddelanden har stoppats",
+      "progress": "{done} av {total} chattar",
+      "counts": "{contacts} kontakter och {messages} meddelanden importerade",
+      "sessionExpired": "TikTok accepterar inte längre kontots inloggning. Skanna QR-koden igen och synkronisera sedan igen.",
+      "status": {
+        "waiting": "Väntar på att kontot ansluter",
+        "listing": "Läser chattlistan",
+        "running": "Importerar meddelanden",
+        "succeeded": "Klart",
+        "partial": "Klart, vissa chattar misslyckades",
+        "failed": "Misslyckades"
+      }
     }
   },
   "bookingWebview": {

@@ -28,6 +28,7 @@ import { DelayedError, type Job } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
 import { env } from "../env"
 import { logger } from "../lib/logger"
+import { createTiktokQrVerifyHandler } from "./qr-verify"
 
 /** How often a running login checks whether the user cancelled it. */
 const CANCEL_POLL_MS = 2000
@@ -68,6 +69,8 @@ const toLoginOutcome = (
       return { status: error.reason }
     case "browserMissing":
     case "ticketGuardMissing":
+    case "captchaRequired":
+    case "verifyUnsupported":
       return { status: "failed", errorCode: error.reason }
     default:
       return { status: "failed", errorCode: "unknown" }
@@ -173,6 +176,7 @@ export const processTiktokPersonalQrLogin = async (
     const result = await runTiktokQrLogin({
       signal: controller.signal,
       proxyUrl,
+      onVerify: createTiktokQrVerifyHandler(sessionId),
       onEvent: async (event) => {
         if (event.type === "qr") {
           await tiktokPersonalQrSessionStore.update(sessionId, {

@@ -88,6 +88,21 @@ export type SupervisorDeps = {
   ) => Promise<ProxyFailoverStatus | null>
   /** None of the account's proxies answers (it stays active). */
   markProxyUnreachable?: (target: TiktokPersonalListenTarget) => Promise<void>
+  /**
+   * Old message sync (`history-sync.ts`). Optional so a deployment or a test
+   * can leave it out. `listRuns` names the claimable runs of accounts this
+   * process holds; `sync` drives one to its end.
+   */
+  history?: {
+    listRuns: (
+      integrationIds: string[],
+    ) => Promise<{ id: string; integrationId: string }[]>
+    sync: (input: {
+      runId: string
+      target: TiktokPersonalListenTarget
+      isHeld: () => boolean
+    }) => Promise<void>
+  }
   log: {
     info: (data: Record<string, unknown>, message: string) => void
     warn: (data: Record<string, unknown>, message: string) => void
@@ -101,6 +116,8 @@ type Held = {
   fingerprint: string
   /** Set once the socket is open; `null` while it is starting. */
   handle: TiktokListenerHandle | null
+  /** The socket reported itself connected (the session works). */
+  connected: boolean
   /** Bumped on every stop, so a late start or end of an old socket is ignored. */
   generation: number
   /** When the Redis lease runs out unless renewed (local clock). */
@@ -131,6 +148,8 @@ const authFingerprint = (auth: TiktokPersonalListenTarget["auth"]): string => {
 
 export class TiktokPersonalListenerSupervisor {
   private readonly held = new Map<string, Held>()
+  /** Accounts whose old message sync runs in this process. */
+  private readonly syncingHistory = new Set<string>()
   private readonly failures = new Map<
     string,
     { count: number; retryAt: number }
@@ -265,6 +284,61 @@ export class TiktokPersonalListenerSupervisor {
         this.start(target, claimedAt)
       }
     }
+    await this.driveHistory()
+  }
+
+  /** Starts the old message sync of every held, connected account that has one due. */
+  private async driveHistory(): Promise<void> {
+    const history = this.deps.history
+    if (!history || this.stopped) {
+      return
+    }
+    const ready = [...this.held.values()].filter(
+      (held) =>
+        held.handle &&
+        held.connected &&
+        !this.syncingHistory.has(held.target.id),
+    )
+    if (ready.length === 0) {
+      return
+    }
+    let runs: { id: string; integrationId: string }[]
+    try {
+      runs = await history.listRuns(ready.map((held) => held.target.id))
+    } catch (error) {
+      this.deps.log.warn(
+        { err: error },
+        "Listing TikTok personal history runs failed",
+      )
+      return
+    }
+    for (const held of ready) {
+      const run = runs.find((item) => item.integrationId === held.target.id)
+      if (run) {
+        this.syncHistory(held, run.id)
+      }
+    }
+  }
+
+  private syncHistory(held: Held, runId: string): void {
+    const { target, generation } = held
+    this.syncingHistory.add(target.id)
+    this.deps.history
+      ?.sync({
+        runId,
+        target,
+        isHeld: () =>
+          !this.stopped && this.held.get(target.id)?.generation === generation,
+      })
+      .catch((error: unknown) => {
+        this.deps.log.error(
+          { err: error, integrationId: target.id, runId },
+          "TikTok personal history sync failed",
+        )
+      })
+      .finally(() => {
+        this.syncingHistory.delete(target.id)
+      })
   }
 
   private async safely(call: () => Promise<boolean>): Promise<boolean> {
@@ -283,6 +357,7 @@ export class TiktokPersonalListenerSupervisor {
       target,
       fingerprint: authFingerprint(target.auth),
       handle: null,
+      connected: false,
       generation,
       leaseExpiresAt: claimedAt + LEASE_TTL_SECONDS * 1000,
     }
@@ -307,6 +382,7 @@ export class TiktokPersonalListenerSupervisor {
           if (!isCurrent()) {
             return
           }
+          held.connected = true
           this.failures.delete(target.id)
           this.deps.markListening(target).catch((error: unknown) => {
             this.deps.log.warn(

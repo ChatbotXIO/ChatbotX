@@ -7609,12 +7609,45 @@
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
         "unknown": "TikTok hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin.",
-        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again."
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
       },
       "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
       "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
       "continue": "Continue",
-      "changeProxies": "Change proxies"
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
     },
     "proxy": {
       "title": "Bu TikTok hesabı üçün proksi",
@@ -7645,7 +7678,37 @@
       "testFirst": "Saxlamazdan əvvəl proksiləri yoxlayın: ən azı biri işləməlidir.",
       "save": "Yadda saxla",
       "saved": "Proxies saved",
-      "needsRescan": "Ünvan dəyişdikdən sonra TikTok bu hesabdan çıxış etdi. QR kodu yenidən skan edin."
+      "needsRescan": "Ünvan dəyişdikdən sonra TikTok bu hesabdan çıxış etdi. QR kodu yenidən skan edin.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Köhnə mesajlar",
+      "title": "Köhnə mesajları sinxronlaşdır",
+      "description": "Bu hesabın TikTok təkbətək söhbətlərini kontaktlar və orijinal vaxtlarla birlikdə gələnlər qutusuna idxal edin.",
+      "noteWindow": "90 günə qədər geriyə, ən çoxu son 500 söhbət. Qrup söhbətləri ötürülür.",
+      "noteNoAutomation": "Köhnə mesajlar heç vaxt axın, açar söz qaydası, AI cavabı və ya bildiriş başlatmır, gələnlər qutusunda olan mesajlar təkrarlanmır.",
+      "noteListener": "Hesab qoşulu olduqda bir dəqiqə ərzində başlayır və hesab işarələnməsin deyə TikTok sorğuları arasında fasilə verir, ona görə çox söhbət vaxt apara bilər. Bu pəncərəni bağlaya bilərsiniz.",
+      "aiReads": "AI köhnə mesajları oxusun",
+      "start": "Sinxronlaşdırmanı başlat",
+      "startAgain": "Yenidən sinxronlaşdır",
+      "stop": "Sinxronlaşdırmanı dayandır",
+      "close": "Bağla",
+      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
+      "progress": "{total} söhbətdən {done}",
+      "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
+      "sessionExpired": "TikTok artıq bu hesabın girişini qəbul etmir. QR kodu yenidən skan edin, sonra yenidən sinxronlaşdırın.",
+      "status": {
+        "waiting": "Hesabın qoşulması gözlənilir",
+        "listing": "Söhbət siyahısı oxunur",
+        "running": "Mesajlar idxal edilir",
+        "succeeded": "Hazırdır",
+        "partial": "Hazırdır, bəzi söhbətlər alınmadı",
+        "failed": "Uğursuz oldu"
+      }
     }
   },
   "telegram": {

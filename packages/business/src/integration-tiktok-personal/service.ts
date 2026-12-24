@@ -23,6 +23,7 @@ import {
 import type { IntegrationTiktokPersonalModel } from "@chatbotx.io/database/types"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { BaseService } from "../base.service"
+import { coexistService } from "../coexist/service"
 import {
   CONNECTION_STORE_BINDINGS,
   type ConnectionQuotaConsumption,
@@ -591,6 +592,15 @@ class IntegrationTiktokPersonalService extends BaseService {
       if (!row) {
         throw notFoundException("TikTok personal account not found")
       }
+      // No listener holds the account any more, so a live old message sync
+      // would wait forever.
+      await coexistService.tearDownForIntegration({
+        workspaceId: input.workspaceId,
+        integrationId: input.id,
+        channel: "tiktokPersonal",
+        currentError: "Integration disconnected",
+        tx: client,
+      })
       await connectionStateService.disconnectInbox({
         inboxId: row.inboxId,
         workspaceId: input.workspaceId,

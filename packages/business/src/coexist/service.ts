@@ -81,6 +81,9 @@ export const coexistJobStrategies = {
     action: IntegrationJobAction.coexistWhatsappFlush,
   },
   zaloPersonal: { mode: "listener" },
+  // TikTok keeps the history on its servers, but the listener still drives
+  // the run: one run per account at a time, through the account's own proxy.
+  tiktokPersonal: { mode: "listener" },
 } satisfies Record<CoexistChannel, CoexistJobStrategy>
 
 /** Channels the scheduler must leave alone (`pickDueRuns.excludeChannels`). */

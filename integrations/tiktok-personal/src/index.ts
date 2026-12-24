@@ -1,4 +1,5 @@
 export { toIncomingContact as toTiktokPersonalIncomingContact } from "./handlers/contact"
+export { toIncomingMessage as toTiktokPersonalIncomingMessage } from "./handlers/message/incoming-message"
 export {
   integration,
   TIKTOK_PERSONAL_INTEGRATION_NAME,
@@ -25,6 +26,12 @@ export {
   tiktokActiveProxyIndex,
 } from "./lib/proxy"
 export { buildTiktokPersonalAuth } from "./lib/session"
+export {
+  decryptTiktokVerifyValue,
+  encryptTiktokVerifyValue,
+  MAX_TIKTOK_VERIFY_VALUE_LENGTH,
+  type TiktokEncryptedVerifyValue,
+} from "./lib/verify-secret"
 export type {
   TiktokPersonalActions,
   TiktokPersonalAuthValue,

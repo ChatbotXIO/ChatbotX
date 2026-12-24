@@ -2099,10 +2099,14 @@ A personal TikTok account (not a TikTok Business account), connected by QR scan.
 chatbotx tiktok-personal proxy test --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'   # results per proxy: ok + latencyMs, or reason (authFailed, unreachable, …)
 chatbotx tiktok-personal qr-login start --proxyUrls '["http://user:pass@203.0.113.7:3128"]'   # proxies are required (in the account's country); returns a QR login id; poll it (--accountId <id> re-scans through that account's stored proxies instead)
 chatbotx tiktok-personal qr-login get <id>       # status qr → show qrImage (base64 PNG); connected → inboxId; failed + errorCode proxyFailed → no proxy worked
+chatbotx tiktok-personal qr-login verify <id> --action choose --method 0   # status verify: TikTok asks to verify the owner; choose one of verify.methods (email/phone get a code)
+chatbotx tiktok-personal qr-login verify <id> --action submit --value 123456   # the code (or password); also --action resend | back
 chatbotx tiktok-personal qr-login cancel <id>
 chatbotx tiktok-personal list|get <id>
 chatbotx tiktok-personal reconnect <id>          # resume with the stored login (moves to the first working proxy first); `lastError: session_expired` needs a new QR login
 chatbotx tiktok-personal proxy set <id> --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'  # replace the account's proxies in order; the first working one is used, the rest are spares
+chatbotx tiktok-personal history-sync set <id> --enabled true   # import old 1:1 chats; --aiReadsSyncedHistory true to let the AI read them
+chatbotx tiktok-personal history-sync get <id>
 chatbotx tiktok-personal delete <id>
 ```
 

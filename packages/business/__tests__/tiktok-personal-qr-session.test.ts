@@ -11,6 +11,11 @@ vi.mock("@chatbotx.io/redis", () => ({
       return Promise.resolve()
     }),
     exists: vi.fn((key: string) => Promise.resolve(redis.has(key))),
+    take: vi.fn((key: string) => {
+      const value = redis.get(key) ?? null
+      redis.delete(key)
+      return Promise.resolve(value)
+    }),
   },
 }))
 
@@ -123,5 +128,53 @@ describe("tiktokPersonalQrSessionStore.create", () => {
     const stored = await store.getById(session.id)
     expect(stored?.proxy).toBeNull()
     expect(stored?.rescanAccountId).toBe("acc-1")
+  })
+})
+
+describe("tiktokPersonalQrSessionStore verify commands", () => {
+  const verifying = async () => {
+    const session = await store.create({ workspaceId: "w1", userId: "u1" })
+    await store.update(session.id, {
+      status: "verify",
+      qrExpiresAt: inMs(600_000),
+      verify: {
+        methods: [
+          { index: 0, kind: "email", label: "Email", hint: "a***@x.com" },
+        ],
+        step: null,
+        error: { reason: "timeout", detail: null },
+        pending: false,
+      },
+    })
+    return session
+  }
+
+  test("hands one step to the worker, once, and marks the check busy", async () => {
+    const session = await verifying()
+    const updated = await store.sendVerifyCommand(session.id, {
+      action: "choose",
+      method: 0,
+    })
+    expect(updated?.verify).toMatchObject({ pending: true, error: null })
+
+    expect(await store.takeVerifyCommand(session.id)).toEqual({
+      action: "choose",
+      method: 0,
+    })
+    expect(await store.takeVerifyCommand(session.id)).toBeNull()
+  })
+
+  test("sends nothing to a login that is not verifying", async () => {
+    const session = await store.create({ workspaceId: "w1", userId: "u1" })
+    await store.sendVerifyCommand(session.id, { action: "back" })
+    expect(await store.takeVerifyCommand(session.id)).toBeNull()
+  })
+
+  test("ends a check its worker left behind as expired", async () => {
+    const session = await verifying()
+    vi.advanceTimersByTime(600_000 + 31_000)
+    expect(
+      (await store.get({ id: session.id, workspaceId: "w1" }))?.status,
+    ).toBe("expired")
   })
 })

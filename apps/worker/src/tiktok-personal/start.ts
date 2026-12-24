@@ -1,12 +1,20 @@
-import { integrationTiktokPersonalService } from "@chatbotx.io/business"
+import {
+  coexistService,
+  integrationTiktokPersonalService,
+  withBlockedOwnerGuard,
+} from "@chatbotx.io/business"
 import {
   isTiktokPersonalSessionError,
   type TiktokPersonalAuthValue,
 } from "@chatbotx.io/integration-tiktok-personal"
 import { findWorkingTiktokAccountProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
-import { startTiktokListener } from "@chatbotx.io/integration-tiktok-personal/runtime"
+import {
+  getTiktokApi,
+  startTiktokListener,
+} from "@chatbotx.io/integration-tiktok-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import {
   enqueueIntegrationJob,
   IntegrationJobAction,
@@ -14,7 +22,9 @@ import {
 import { normalizeError } from "universal-error-normalizer"
 import { env } from "../env"
 import { logger } from "../lib/logger"
+import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown } from "../lib/shutdown"
+import { runTiktokPersonalHistorySync } from "./history-sync"
 import { TiktokPersonalListenerSupervisor } from "./listener-supervisor"
 import { abortActiveTiktokQrLogins } from "./qr-login"
 
@@ -125,6 +135,30 @@ const startListenerSupervisor = () => {
         id: target.id,
         workspaceId: target.workspaceId,
       }),
+    history: {
+      listRuns: (integrationIds) =>
+        coexistService.findClaimableRunsForIntegrations({
+          channel: channelTypes.enum.tiktokPersonal,
+          integrationIds,
+        }),
+      sync: async ({ runId, target, isHeld }) => {
+        await withBlockedOwnerGuard(target.workspaceId, () =>
+          runJobWithAuditContext(
+            {
+              workspaceId: target.workspaceId,
+              source: "tiktokPersonal:historySync",
+            },
+            () =>
+              runTiktokPersonalHistorySync({
+                runId,
+                target,
+                source: { api: getTiktokApi },
+                isHeld,
+              }),
+          ),
+        )
+      },
+    },
     log: {
       info: (data, message) => logger.info(toLogData(data), message),
       warn: (data, message) => logger.warn(toLogData(data), message),

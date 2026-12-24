@@ -2269,9 +2269,28 @@ export const possibleErrorsOnTestingTiktokPersonalProxy = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+export const possibleErrorsOnVerifyingTiktokPersonalQrLogin = {
+  ...possibleErrorsOnMutatingResource,
+  tiktokPersonalQrVerifyUnavailable: {
+    message:
+      "The QR login is not waiting for this step: check its status and verify.step with tiktokPersonal.getQrLogin (or the previous step is still running).",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 export const possibleErrorsOnSettingTiktokPersonalProxy = {
   ...possibleErrorsOnTiktokPersonalRequest,
   ...tiktokPersonalProxyErrors,
+} satisfies ErrorMap
+
+/** TikTok personal old message sync: a contact import still holds the inbox (409). */
+export const possibleErrorsOnSettingTiktokPersonalHistorySync = {
+  ...possibleErrorsOnMutatingResource,
+  coexistContactImportRunning: {
+    message:
+      "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 export const possibleErrorsOnStartingZaloPersonalQrLogin = {
