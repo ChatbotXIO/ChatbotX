@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "Bot qeyri-müəyyən müddətə dayandırılıb",
     "pause": "Botu dayandır",
     "invalidAmount": "Ən azı 1 olan tam ədəd daxil edin, cəmi ən çox 365 gün."
+  },
+  "channelHealth": {
+    "tab": "İnteqrasiya məlumatı",
+    "open": "İnteqrasiya məlumatı",
+    "title": "İnteqrasiya məlumatı",
+    "description": "Kanalın bildirdiyi hesab, token və webhook vəziyyəti.",
+    "refresh": "Məlumatı yenilə",
+    "refreshing": "Yenilənir…",
+    "refreshed": "Kanal məlumatı yeniləndi",
+    "refreshFailed": "Kanal məlumatını yeniləmək mümkün olmadı",
+    "refreshHint": "Hesabı kanaldan yenidən oxuyur və adını yeniləyir. Giriş tokeni dəyişmir.",
+    "loadFailed": "Kanalın sağlamlığını yükləmək mümkün olmadı",
+    "checkedAt": "Yeniləndi {time}",
+    "source": {
+      "live": "Kanalın API-sindən",
+      "database": "Sistemdə saxlanılıb"
+    },
+    "databaseOnly": "Bu kanalın hesabı oxumaq üçün API-si yoxdur, buna görə saxlanmış məlumat göstərilir.",
+    "error": {
+      "authorization": "Kanal saxlanmış tokeni rədd etdi. Bu kanalı yenidən qoşun.",
+      "api": "Kanalı indi oxumaq mümkün olmadı. Saxlanmış məlumat göstərilir; sonra yenidən cəhd edin."
+    },
+    "status": {
+      "ok": "Sağlamdır",
+      "warning": "Diqqət tələb edir",
+      "error": "Problem",
+      "unknown": "Naməlum"
+    },
+    "sections": {
+      "checks": "Yoxlamalar",
+      "details": "Təfərrüatlar"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profili aç"
+    },
+    "never": "Heç vaxt bitmir",
+    "tokenValid": "Etibarlı",
+    "tokenInvalid": "Etibarsız",
+    "items": {
+      "connection": "Bağlantı vəziyyəti",
+      "totalContacts": "Kontaktların ümumi sayı",
+      "token": "Giriş tokeni",
+      "tokenExpiresAt": "Tokenin bitmə vaxtı",
+      "dataAccessExpiresAt": "Məlumat girişinin bitmə vaxtı",
+      "scopes": "Verilmiş icazələr",
+      "webhook": "Webhook abunəliyi",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "Son webhook xətası",
+      "pendingUpdates": "Gözləyən yeniləmələr",
+      "followers": "İzləyicilər",
+      "mediaCount": "Paylaşımlar",
+      "category": "Kateqoriya",
+      "verified": "Təsdiqlənib",
+      "accountType": "Hesab növü",
+      "phoneNumber": "Telefon nömrəsi",
+      "qualityRating": "Keyfiyyət reytinqi",
+      "messagingLimit": "Mesaj limiti",
+      "nameStatus": "Görünən adın statusu",
+      "chatMode": "Çat rejimi",
+      "provider": "Provayder",
+      "accountStatus": "Hesab statusu",
+      "lastPolledAt": "Son poçt qutusu yoxlaması",
+      "lastPollError": "Son poçt qutusu xətası",
+      "connectedAt": "Qoşulma tarixi"
+    }
   }
 }

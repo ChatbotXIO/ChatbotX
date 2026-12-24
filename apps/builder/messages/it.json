@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "Bot in pausa a tempo indeterminato",
     "pause": "Metti in pausa il bot",
     "invalidAmount": "Inserisci un numero intero di almeno 1, fino a 365 giorni in totale."
+  },
+  "channelHealth": {
+    "tab": "Info integrazione",
+    "open": "Info integrazione",
+    "title": "Info integrazione",
+    "description": "Stato di account, token e webhook come riportato dal canale.",
+    "refresh": "Aggiorna info",
+    "refreshing": "Aggiornamento…",
+    "refreshed": "Info del canale aggiornate",
+    "refreshFailed": "Impossibile aggiornare le info del canale",
+    "refreshHint": "Rilegge l'account dal canale e ne aggiorna il nome. Il token di accesso non viene modificato.",
+    "loadFailed": "Impossibile caricare lo stato del canale",
+    "checkedAt": "Aggiornato {time}",
+    "source": {
+      "live": "Dall'API del canale",
+      "database": "Salvato nel sistema"
+    },
+    "databaseOnly": "Questo canale non ha un'API per leggere il proprio account, quindi vengono mostrati i dati salvati.",
+    "error": {
+      "authorization": "Il canale ha rifiutato il token salvato. Ricollega questo canale.",
+      "api": "Al momento non è stato possibile leggere il canale. Vengono mostrati i dati salvati; riprova più tardi."
+    },
+    "status": {
+      "ok": "Integro",
+      "warning": "Richiede attenzione",
+      "error": "Problema",
+      "unknown": "Sconosciuto"
+    },
+    "sections": {
+      "checks": "Controlli",
+      "details": "Dettagli"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Apri profilo"
+    },
+    "never": "Non scade mai",
+    "tokenValid": "Valido",
+    "tokenInvalid": "Non valido",
+    "items": {
+      "connection": "Stato della connessione",
+      "totalContacts": "Contatti totali",
+      "token": "Token di accesso",
+      "tokenExpiresAt": "Scadenza del token",
+      "dataAccessExpiresAt": "Scadenza dell'accesso ai dati",
+      "scopes": "Autorizzazioni concesse",
+      "webhook": "Iscrizione al webhook",
+      "webhookUrl": "URL del webhook",
+      "webhookError": "Ultimo errore del webhook",
+      "pendingUpdates": "Aggiornamenti in sospeso",
+      "followers": "Follower",
+      "mediaCount": "Post",
+      "category": "Categoria",
+      "verified": "Verificato",
+      "accountType": "Tipo di account",
+      "phoneNumber": "Numero di telefono",
+      "qualityRating": "Valutazione della qualità",
+      "messagingLimit": "Limite di messaggi",
+      "nameStatus": "Stato del nome visualizzato",
+      "chatMode": "Modalità chat",
+      "provider": "Provider",
+      "accountStatus": "Stato dell'account",
+      "lastPolledAt": "Ultimo controllo della casella",
+      "lastPollError": "Ultimo errore della casella",
+      "connectedAt": "Connesso il"
+    }
   }
 }

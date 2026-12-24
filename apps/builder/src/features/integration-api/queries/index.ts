@@ -8,6 +8,7 @@ const toResource = (row: IntegrationApiModel): ApiResource => ({
   id: row.id,
   name: row.name,
   tokenPrefix: row.tokenPrefix,
+  inboxId: row.inboxId,
   callbackUrl: row.callbackUrl,
   enabled: row.enabled,
   createdAt: row.createdAt,

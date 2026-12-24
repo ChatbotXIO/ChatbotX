@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "机器人已无限期暂停",
     "pause": "暂停机器人",
     "invalidAmount": "请输入不小于 1 的整数，总计不超过 365 天。"
+  },
+  "channelHealth": {
+    "tab": "集成信息",
+    "open": "集成信息",
+    "title": "集成信息",
+    "description": "渠道报告的账号、令牌和 Webhook 状态。",
+    "refresh": "刷新信息",
+    "refreshing": "正在刷新…",
+    "refreshed": "渠道信息已刷新",
+    "refreshFailed": "无法刷新渠道信息",
+    "refreshHint": "从渠道重新读取账号并更新其名称。访问令牌不会更改。",
+    "loadFailed": "无法加载渠道健康状态",
+    "checkedAt": "更新于 {time}",
+    "source": {
+      "live": "来自渠道 API",
+      "database": "已保存在系统中"
+    },
+    "databaseOnly": "此渠道没有可读取账号的 API，因此显示已存储的数据。",
+    "error": {
+      "authorization": "渠道拒绝了已存储的令牌。请重新连接此渠道。",
+      "api": "暂时无法读取该渠道。显示的是已存储的数据，请稍后重试。"
+    },
+    "status": {
+      "ok": "正常",
+      "warning": "需要关注",
+      "error": "异常",
+      "unknown": "未知"
+    },
+    "sections": {
+      "checks": "检查项",
+      "details": "详情"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "打开主页"
+    },
+    "never": "永不过期",
+    "tokenValid": "有效",
+    "tokenInvalid": "无效",
+    "items": {
+      "connection": "连接状态",
+      "totalContacts": "联系人总数",
+      "token": "访问令牌",
+      "tokenExpiresAt": "令牌到期时间",
+      "dataAccessExpiresAt": "数据访问到期时间",
+      "scopes": "已授予的权限",
+      "webhook": "Webhook 订阅",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "最近的 Webhook 错误",
+      "pendingUpdates": "待处理的更新",
+      "followers": "粉丝",
+      "mediaCount": "帖子",
+      "category": "类别",
+      "verified": "已验证",
+      "accountType": "账号类型",
+      "phoneNumber": "电话号码",
+      "qualityRating": "质量评级",
+      "messagingLimit": "消息发送限额",
+      "nameStatus": "显示名称状态",
+      "chatMode": "聊天模式",
+      "provider": "提供商",
+      "accountStatus": "账号状态",
+      "lastPolledAt": "最近邮箱检查",
+      "lastPollError": "最近邮箱错误",
+      "connectedAt": "连接时间"
+    }
   }
 }

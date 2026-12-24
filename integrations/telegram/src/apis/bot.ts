@@ -19,6 +19,7 @@ import type {
   TelegramSendVideoNoteRequest,
   TelegramSendVideoRequest,
   TelegramSendVoiceRequest,
+  TelegramWebhookInfo,
 } from "../schema"
 
 const ENTITY_PARSE_ERROR_PATTERN = /can't parse entities/i
@@ -163,6 +164,22 @@ export const getMe = (auth: TelegramAuthValue): Promise<TelegramBotInfo> =>
     const client = createTelegramClient(auth.secretText)
     const response =
       await client.get<TelegramApiResponse<TelegramBotInfo>>("getMe")
+    return response.result
+  })
+
+/**
+ * The bot's webhook status: URL, pending updates and the last delivery error.
+ * Docs: https://core.telegram.org/bots/api#getwebhookinfo
+ */
+export const getWebhookInfo = (
+  auth: TelegramAuthValue,
+): Promise<TelegramWebhookInfo> =>
+  rescue("getWebhookInfo", async () => {
+    const client = createTelegramClient(auth.secretText)
+    const response =
+      await client.get<TelegramApiResponse<TelegramWebhookInfo>>(
+        "getWebhookInfo",
+      )
     return response.result
   })
 

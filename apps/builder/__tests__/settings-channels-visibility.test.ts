@@ -49,6 +49,13 @@ vi.mock("@/lib/workspace/preview-channels", () => ({
 
 // The connect-link entry point is a client dialog with its own provider
 // lookups; this suite only pins which channels the accordion lists.
+vi.mock("@/lib/auth/require-workspace-permission", () => ({
+  resolveGuardedWorkspaceId: async (params: Promise<{ workspaceId: string }>) =>
+    (await params).workspaceId,
+}))
+vi.mock("@/features/inboxes/queries", () => ({
+  listInboxContactCounts: async () => ({ data: [] }),
+}))
 vi.mock("@/features/connect-links/components/connect-link-dialog", () => ({
   ConnectLinkDialog: () => null,
 }))

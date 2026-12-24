@@ -430,9 +430,15 @@ export function hasMarketingMessages(scopes?: string[]): boolean {
   return scopes?.includes(MARKETING_MESSAGES_SCOPE) ?? false
 }
 
+/** Docs: https://developers.facebook.com/docs/graph-api/reference/debug_token */
 export type DebugTokenData = {
   scopes?: string[]
   is_valid?: boolean
+  /** Unix seconds; 0 when the token never expires. */
+  expires_at?: number
+  /** Unix seconds after which the token can no longer read user data. */
+  data_access_expires_at?: number
+  error?: { code?: number; message?: string; subcode?: number }
 }
 
 /** App access token (`APP_ID|APP_SECRET`) for the app these credentials identify. */

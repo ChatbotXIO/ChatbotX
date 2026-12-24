@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "Bot dijeda tanpa batas waktu",
     "pause": "Jeda bot",
     "invalidAmount": "Masukkan bilangan bulat minimal 1, total maksimal 365 hari."
+  },
+  "channelHealth": {
+    "tab": "Info integrasi",
+    "open": "Info integrasi",
+    "title": "Info integrasi",
+    "description": "Status akun, token, dan webhook sesuai laporan kanal.",
+    "refresh": "Segarkan info",
+    "refreshing": "Menyegarkan…",
+    "refreshed": "Info kanal disegarkan",
+    "refreshFailed": "Tidak dapat menyegarkan info kanal",
+    "refreshHint": "Membaca ulang akun dari kanal dan memperbarui namanya. Access token tidak diubah.",
+    "loadFailed": "Tidak dapat memuat kesehatan kanal",
+    "checkedAt": "Diperbarui {time}",
+    "source": {
+      "live": "Dari API saluran",
+      "database": "Tersimpan di sistem"
+    },
+    "databaseOnly": "Kanal ini tidak memiliki API untuk membaca akunnya, sehingga data tersimpan ditampilkan.",
+    "error": {
+      "authorization": "Kanal menolak token yang tersimpan. Hubungkan ulang kanal ini.",
+      "api": "Kanal tidak dapat dibaca saat ini. Data tersimpan ditampilkan; coba lagi nanti."
+    },
+    "status": {
+      "ok": "Sehat",
+      "warning": "Perlu perhatian",
+      "error": "Masalah",
+      "unknown": "Tidak diketahui"
+    },
+    "sections": {
+      "checks": "Pemeriksaan",
+      "details": "Detail"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Buka profil"
+    },
+    "never": "Tidak pernah kedaluwarsa",
+    "tokenValid": "Valid",
+    "tokenInvalid": "Tidak valid",
+    "items": {
+      "connection": "Status koneksi",
+      "totalContacts": "Total Kontak",
+      "token": "Access token",
+      "tokenExpiresAt": "Token kedaluwarsa",
+      "dataAccessExpiresAt": "Akses data kedaluwarsa",
+      "scopes": "Izin yang diberikan",
+      "webhook": "Langganan webhook",
+      "webhookUrl": "URL webhook",
+      "webhookError": "Error webhook terakhir",
+      "pendingUpdates": "Pembaruan tertunda",
+      "followers": "Pengikut",
+      "mediaCount": "Postingan",
+      "category": "Kategori",
+      "verified": "Terverifikasi",
+      "accountType": "Jenis akun",
+      "phoneNumber": "Nomor telepon",
+      "qualityRating": "Peringkat kualitas",
+      "messagingLimit": "Batas pesan",
+      "nameStatus": "Status nama tampilan",
+      "chatMode": "Mode obrolan",
+      "provider": "Penyedia",
+      "accountStatus": "Status akun",
+      "lastPolledAt": "Pengecekan kotak surat terakhir",
+      "lastPollError": "Error kotak surat terakhir",
+      "connectedAt": "Terhubung pada"
+    }
   }
 }

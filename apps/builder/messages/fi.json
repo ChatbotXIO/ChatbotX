@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "Botti on keskeytetty toistaiseksi",
     "pause": "Keskeytä botti",
     "invalidAmount": "Anna kokonaisluku, vähintään 1, yhteensä enintään 365 päivää."
+  },
+  "channelHealth": {
+    "tab": "Integraation tiedot",
+    "open": "Integraation tiedot",
+    "title": "Integraation tiedot",
+    "description": "Tilin, tunnuksen ja webhookin tila kanavan ilmoittamana.",
+    "refresh": "Päivitä tiedot",
+    "refreshing": "Päivitetään…",
+    "refreshed": "Kanavan tiedot päivitetty",
+    "refreshFailed": "Kanavan tietojen päivitys epäonnistui",
+    "refreshHint": "Lukee tilin uudelleen kanavalta ja päivittää sen nimen. Käyttöoikeustunnus ei muutu.",
+    "loadFailed": "Kanavan tilan lataus epäonnistui",
+    "checkedAt": "Päivitetty {time}",
+    "source": {
+      "live": "Kanavan API:sta",
+      "database": "Tallennettu järjestelmään"
+    },
+    "databaseOnly": "Tällä kanavalla ei ole API:a tilin lukemiseen, joten näytetään tallennetut tiedot.",
+    "error": {
+      "authorization": "Kanava hylkäsi tallennetun tunnuksen. Yhdistä kanava uudelleen.",
+      "api": "Kanavaa ei voitu lukea juuri nyt. Näytetään tallennetut tiedot; yritä myöhemmin uudelleen."
+    },
+    "status": {
+      "ok": "Kunnossa",
+      "warning": "Vaatii huomiota",
+      "error": "Ongelma",
+      "unknown": "Tuntematon"
+    },
+    "sections": {
+      "checks": "Tarkistukset",
+      "details": "Tiedot"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Avaa profiili"
+    },
+    "never": "Ei vanhene koskaan",
+    "tokenValid": "Voimassa",
+    "tokenInvalid": "Ei voimassa",
+    "items": {
+      "connection": "Yhteyden tila",
+      "totalContacts": "Yhteystietoja yhteensä",
+      "token": "Käyttöoikeustunnus",
+      "tokenExpiresAt": "Tunnus vanhenee",
+      "dataAccessExpiresAt": "Tietojen käyttöoikeus vanhenee",
+      "scopes": "Myönnetyt oikeudet",
+      "webhook": "Webhook-tilaus",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Viimeisin webhook-virhe",
+      "pendingUpdates": "Odottavat päivitykset",
+      "followers": "Seuraajat",
+      "mediaCount": "Julkaisut",
+      "category": "Luokka",
+      "verified": "Vahvistettu",
+      "accountType": "Tilin tyyppi",
+      "phoneNumber": "Puhelinnumero",
+      "qualityRating": "Laatuluokitus",
+      "messagingLimit": "Viestirajoitus",
+      "nameStatus": "Näyttönimen tila",
+      "chatMode": "Chat-tila",
+      "provider": "Palveluntarjoaja",
+      "accountStatus": "Tilin tila",
+      "lastPolledAt": "Viimeisin postilaatikon tarkistus",
+      "lastPollError": "Viimeisin postilaatikon virhe",
+      "connectedAt": "Yhdistetty"
+    }
   }
 }

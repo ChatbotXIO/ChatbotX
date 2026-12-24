@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "ボットは無期限で一時停止中",
     "pause": "ボットを一時停止",
     "invalidAmount": "1以上の整数を入力してください（合計365日まで）。"
+  },
+  "channelHealth": {
+    "tab": "連携情報",
+    "open": "連携情報",
+    "title": "連携情報",
+    "description": "チャネルが報告するアカウント、トークン、Webhook の状態です。",
+    "refresh": "情報を更新",
+    "refreshing": "更新中…",
+    "refreshed": "チャネル情報を更新しました",
+    "refreshFailed": "チャネル情報を更新できませんでした",
+    "refreshHint": "チャネルからアカウントを再取得し、名前を更新します。アクセストークンは変更されません。",
+    "loadFailed": "チャネルのヘルスを読み込めませんでした",
+    "checkedAt": "{time}に更新",
+    "source": {
+      "live": "チャネルの API から取得",
+      "database": "システムに保存済み"
+    },
+    "databaseOnly": "このチャネルにはアカウントを取得する API がないため、保存済みデータを表示しています。",
+    "error": {
+      "authorization": "チャネルが保存済みのトークンを拒否しました。このチャネルを再接続してください。",
+      "api": "現在チャネルを読み取れません。保存済みデータを表示しています。しばらくしてからもう一度お試しください。"
+    },
+    "status": {
+      "ok": "正常",
+      "warning": "要確認",
+      "error": "問題あり",
+      "unknown": "不明"
+    },
+    "sections": {
+      "checks": "チェック",
+      "details": "詳細"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "プロフィールを開く"
+    },
+    "never": "期限なし",
+    "tokenValid": "有効",
+    "tokenInvalid": "無効",
+    "items": {
+      "connection": "接続状態",
+      "totalContacts": "連絡先の合計",
+      "token": "アクセストークン",
+      "tokenExpiresAt": "トークンの有効期限",
+      "dataAccessExpiresAt": "データアクセスの有効期限",
+      "scopes": "付与された権限",
+      "webhook": "Webhook サブスクリプション",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "最後の Webhook エラー",
+      "pendingUpdates": "保留中の更新",
+      "followers": "フォロワー",
+      "mediaCount": "投稿",
+      "category": "カテゴリ",
+      "verified": "認証済み",
+      "accountType": "アカウントタイプ",
+      "phoneNumber": "電話番号",
+      "qualityRating": "品質評価",
+      "messagingLimit": "メッセージ送信上限",
+      "nameStatus": "表示名のステータス",
+      "chatMode": "チャットモード",
+      "provider": "プロバイダー",
+      "accountStatus": "アカウントのステータス",
+      "lastPolledAt": "最後のメールボックス確認",
+      "lastPollError": "最後のメールボックスエラー",
+      "connectedAt": "接続日"
+    }
   }
 }

@@ -18137,5 +18137,71 @@
     "pausedIndefinitely": "Boten är pausad tills vidare",
     "pause": "Pausa boten",
     "invalidAmount": "Ange ett heltal på minst 1, totalt högst 365 dagar."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, token- och webhook-status som kanalen rapporterar.",
+    "refresh": "Uppdatera info",
+    "refreshing": "Uppdaterar…",
+    "refreshed": "Kanalinfo uppdaterad",
+    "refreshFailed": "Det gick inte att uppdatera kanalinfo",
+    "refreshHint": "Läser om kontot från kanalen och uppdaterar namnet. Åtkomsttoken ändras inte.",
+    "loadFailed": "Det gick inte att läsa in kanalstatus",
+    "checkedAt": "Uppdaterad {time}",
+    "source": {
+      "live": "Från kanalens API",
+      "database": "Sparat i systemet"
+    },
+    "databaseOnly": "Den här kanalen saknar API för att läsa kontot, så sparad data visas.",
+    "error": {
+      "authorization": "Kanalen nekade den sparade token. Anslut kanalen igen.",
+      "api": "Kanalen kunde inte läsas just nu. Sparad data visas; försök igen senare."
+    },
+    "status": {
+      "ok": "Fungerar",
+      "warning": "Kräver åtgärd",
+      "error": "Problem",
+      "unknown": "Okänd"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Detaljer"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Öppna profil"
+    },
+    "never": "Går aldrig ut",
+    "tokenValid": "Giltig",
+    "tokenInvalid": "Ogiltig",
+    "items": {
+      "connection": "Anslutningsstatus",
+      "totalContacts": "Totalt antal kontakter",
+      "token": "Åtkomsttoken",
+      "tokenExpiresAt": "Token går ut",
+      "dataAccessExpiresAt": "Dataåtkomst går ut",
+      "scopes": "Beviljade behörigheter",
+      "webhook": "Webhook-prenumeration",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Senaste webhook-fel",
+      "pendingUpdates": "Väntande uppdateringar",
+      "followers": "Följare",
+      "mediaCount": "Inlägg",
+      "category": "Kategori",
+      "verified": "Verifierad",
+      "accountType": "Kontotyp",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Kvalitetsbetyg",
+      "messagingLimit": "Meddelandegräns",
+      "nameStatus": "Status för visningsnamn",
+      "chatMode": "Chattläge",
+      "provider": "Leverantör",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Senaste brevlådekontroll",
+      "lastPollError": "Senaste brevlådefel",
+      "connectedAt": "Ansluten den"
+    }
   }
 }

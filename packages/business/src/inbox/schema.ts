@@ -92,3 +92,25 @@ export const analyticsFilterOptionResource = z.object({
 export type AnalyticsFilterOption = z.infer<
   typeof analyticsFilterOptionResource
 >
+
+export const inboxContactCountResource = z.object({
+  inboxId: z.string().describe("The inbox the total belongs to."),
+  totalContacts: z
+    .number()
+    .int()
+    .describe(
+      "Contacts that have messaged this inbox (page), kept up to date as contacts join or are deleted.",
+    ),
+})
+export type InboxContactCount = z.infer<typeof inboxContactCountResource>
+
+export const listInboxContactCountsResponse = z.object({
+  data: z
+    .array(inboxContactCountResource)
+    .describe(
+      "One entry per inbox of the workspace that has at least one contact. An inbox left out has none.",
+    ),
+})
+export type ListInboxContactCountsResponse = z.infer<
+  typeof listInboxContactCountsResponse
+>

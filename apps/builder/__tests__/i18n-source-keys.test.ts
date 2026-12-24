@@ -253,5 +253,7 @@ test("the scan actually reached the source tree", () => {
   // inbox filters key ad providers and bot categories by enum value.
   // 260: the inbox order card and form, the store's ad signals and the TikTok
   // Events page key their labels by payment method, field, event and status.
-  expect(dynamicKeys).toBeLessThan(260)
+  // 270: the channel integration info panel keys its rows, statuses, data
+  // sources and error types by enum value.
+  expect(dynamicKeys).toBeLessThan(270)
 })

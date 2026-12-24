@@ -115,9 +115,15 @@ export function generateCapiAuthUrl({
   return `${FACEBOOK_OAUTH_BASE}/${version}/dialog/oauth?${params.toString()}`
 }
 
+/** Docs: https://developers.facebook.com/docs/graph-api/reference/debug_token */
 export type DebugTokenData = {
   scopes?: string[]
   is_valid?: boolean
+  /** Unix seconds; 0 when the token never expires. */
+  expires_at?: number
+  /** Unix seconds after which the token can no longer read user data. */
+  data_access_expires_at?: number
+  error?: { code?: number; message?: string; subcode?: number }
 }
 
 export function toAppAccessToken(credentials: {
