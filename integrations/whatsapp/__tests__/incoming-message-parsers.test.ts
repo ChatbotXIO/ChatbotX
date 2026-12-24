@@ -80,6 +80,16 @@ describe("WhatsApp receiveMessage — text", () => {
     expect(result.ref).toBe("xyz")
     expect(result.message?.text).toBeUndefined()
   })
+
+  // The text a tracking link's wa.me URL pre-fills (faq.whatsapp.com
+  // 5913398998672934): docs only, not checked on a real payload.
+  test("a tracking link's /ref-at_ text becomes its ref", async () => {
+    const result = await receiveMessage(
+      buildProps({ type: "text", text: { body: "/ref-at_2bX9" } }),
+    )
+
+    expect(result.ref).toBe("at_2bX9")
+  })
 })
 
 describe("WhatsApp receiveMessage — media", () => {

@@ -1,0 +1,265 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4389064a-cea3-4c9d-a7d3-78ba7276c49a",
+  "prevIds": [
+    "5736a0f6-7da7-48a2-a618-456825da54cb",
+    "61c8fb20-a9fd-44a2-b93f-b31b6a0463e9"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsViewPreference"
+      ],
+      "writes": [
+        "s|tbl|public.AdsViewPreference",
+        "n|tbl|public.AdsViewPreference",
+        "e|tbl|public.AdsViewPreference",
+        "n|rel|public.AdsViewPreference",
+        "n|type|public.AdsViewPreference",
+        "n|rel|public.AdsViewPreference_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsViewPreference",
+        "AdsViewPreference_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsViewPreference_userId_idx",
+        "n|idx|public.AdsViewPreference_userId_idx",
+        "e|idx|public.AdsViewPreference_userId_idx",
+        "n|rel|public.AdsViewPreference_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsViewPreference",
+        "n|sch|public",
+        "n|col|public.AdsViewPreference.userId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsViewPreference"
+      ],
+      "writes": [
+        "s|fk|public.AdsViewPreference.AdsViewPreference_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsViewPreference.AdsViewPreference_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsViewPreference.AdsViewPreference_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsViewPreference.AdsViewPreference_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsViewPreference",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsViewPreference.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsViewPreference"
+      ],
+      "writes": [
+        "s|fk|public.AdsViewPreference.AdsViewPreference_userId_User_id_fkey",
+        "n|fk|public.AdsViewPreference.AdsViewPreference_userId_User_id_fkey",
+        "e|fk|public.AdsViewPreference.AdsViewPreference_userId_User_id_fkey",
+        "n|con|public.AdsViewPreference.AdsViewPreference_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsViewPreference",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.AdsViewPreference.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsViewPreference",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "userId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "columns",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "overviewCards",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "AdsViewPreference_userId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "AdsViewPreference_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "AdsViewPreference_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsViewPreference",
+        "name": "AdsViewPreference_pkey",
+        "columns": [
+          "workspaceId",
+          "userId"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

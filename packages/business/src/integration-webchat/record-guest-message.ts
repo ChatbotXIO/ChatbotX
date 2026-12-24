@@ -72,6 +72,13 @@ export async function recordGuestMessage(input: {
       contactRepliedAt: message.createdAt,
       contactLastReadAt: now,
       webTouches,
+      // A new guest's landing page was read when it was created; a known
+      // guest's page is read again only when it changed.
+      ...(parentUrl &&
+      guestWebTouches === undefined &&
+      parentUrl !== contactInbox.webchatParentUrl
+        ? { webClickUrl: parentUrl }
+        : {}),
       origin: { conversation, webTouches: originWebTouches },
       tracking: {
         firstInteractionAt: message.createdAt,

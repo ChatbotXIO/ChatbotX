@@ -201,6 +201,7 @@ export async function handleCreateWebchatMessage({
         contactInboxId: contactInbox,
         ref: parsedInput.initRef,
         isNewContact,
+        occurredAt: new Date().toISOString(),
       },
     })
     return null

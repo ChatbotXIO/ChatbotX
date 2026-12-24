@@ -632,6 +632,12 @@ export type IntegrationJobRunRef = {
     ref: string
     messageId?: string
     isNewContact?: boolean
+    /**
+     * When the ref reached us (ISO): the carrying message's stored time, else
+     * the event time. A tracking-link click is logged at it, so the message it
+     * came with is credited to the ad. Missing on older jobs: the run time.
+     */
+    occurredAt?: string
   }
 }
 

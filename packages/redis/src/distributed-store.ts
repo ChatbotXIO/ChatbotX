@@ -104,6 +104,15 @@ end
 return 0
 `
 
+// Compare-and-SET: a new owner and TTL only while the old owner still holds it.
+const REPLACE_IF_OWNER_LUA = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
+  return 1
+end
+return 0
+`
+
 const RELEASE_IF_OWNER_LUA = `
 if redis.call('GET', KEYS[1]) == ARGV[1] then
   return redis.call('DEL', KEYS[1])
@@ -533,6 +542,25 @@ export const distributedStoreFactory = (
       ttlInSeconds,
     )
     return renewed === 1
+  },
+
+  /** Stores `nextOwner` with a fresh TTL only while `owner` still holds the marker (compare-and-set). */
+  async replaceKeyIfOwner(
+    key: string,
+    owner: string,
+    nextOwner: string,
+    ttlInSeconds: number,
+  ): Promise<boolean> {
+    const redisClient = await getRedisClient()
+    const replaced = await redisClient.eval(
+      REPLACE_IF_OWNER_LUA,
+      1,
+      key,
+      owner,
+      nextOwner,
+      ttlInSeconds,
+    )
+    return replaced === 1
   },
 
   /** Deletes the marker only while `owner` still holds it (compare-and-delete). */

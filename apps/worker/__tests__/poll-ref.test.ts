@@ -8,6 +8,10 @@ const mocks = vi.hoisted(() => ({
   emit: vi.fn(),
 }))
 
+// Tracking-link refs are not under test here.
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
 vi.mock("@chatbotx.io/business", () => ({
   decodeRef: mocks.decodeRef,
   encodeRef: vi.fn(),

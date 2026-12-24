@@ -31,7 +31,8 @@ const CUSTOMER_RESOURCE_PREFIX = /^customers\//
 const customerIdFromResourceName = (resourceName: string): string =>
   resourceName.replace(CUSTOMER_RESOURCE_PREFIX, "")
 
-const searchStream = async (
+/** One searchStream request (one operation of the daily quota), every streamed batch flattened. */
+export const searchStream = async (
   credentials: GoogleAdsCredentials,
   customerId: string,
   query: string,
@@ -152,13 +153,8 @@ export const listUploadClickConversionActions = async (
 const ACTION_RESOURCE_ID = /conversionActions\/(\d+)$/
 const REPORT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-/** Per-day conversions Google recorded per conversion action, by conversion date; the caller keeps the actions it sends to. */
-export const getUploadClickConversionReport = async (
-  credentials: GoogleAdsCredentials,
-  conversionCustomerId: string,
-  range: { from: string; to: string },
-): Promise<GoogleAdsConversionReportRow[]> => {
-  // Interpolated into GAQL, so only a plain date may pass.
+/** A range is interpolated into GAQL, so only plain dates may pass. */
+export const requireReportRange = (range: { from: string; to: string }) => {
   if (
     !(
       REPORT_DATE_PATTERN.test(range.from) && REPORT_DATE_PATTERN.test(range.to)
@@ -166,6 +162,15 @@ export const getUploadClickConversionReport = async (
   ) {
     throw new Error("Report range must be YYYY-MM-DD dates")
   }
+}
+
+/** Per-day conversions Google recorded per conversion action, by conversion date; the caller keeps the actions it sends to. */
+export const getUploadClickConversionReport = async (
+  credentials: GoogleAdsCredentials,
+  conversionCustomerId: string,
+  range: { from: string; to: string },
+): Promise<GoogleAdsConversionReportRow[]> => {
+  requireReportRange(range)
   const results = await searchStream(
     credentials,
     conversionCustomerId,
@@ -201,14 +206,7 @@ export const getCampaignReport = async (
   customerId: string,
   range: { from: string; to: string },
 ): Promise<GoogleAdsCampaignReport> => {
-  // Interpolated into GAQL, so only a plain date may pass.
-  if (
-    !(
-      REPORT_DATE_PATTERN.test(range.from) && REPORT_DATE_PATTERN.test(range.to)
-    )
-  ) {
-    throw new Error("Report range must be YYYY-MM-DD dates")
-  }
+  requireReportRange(range)
   const results = await searchStream(
     credentials,
     customerId,

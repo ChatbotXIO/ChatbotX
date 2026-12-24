@@ -7,8 +7,14 @@ import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
 import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import { useAdsTimeScope } from "../hooks/use-ads-time-scope"
-import { isEmptyReport } from "../lib/ads-time-report"
+import { isEmptyReport, timeExportColumns } from "../lib/ads-time-report"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
+import {
+  ADS_PRINT_HIDE_CLASS,
+  ADS_PRINT_PAGE_CLASS,
+  AdsReportOutputActions,
+} from "./ads-report-output-actions"
 import { ReportMessage, ReportSkeleton } from "./ads-report-table-parts"
 import { AdsTimeChart } from "./ads-time-chart"
 import { AdsTimeFilters } from "./ads-time-filters"
@@ -17,7 +23,7 @@ import { AdsTimeTable } from "./ads-time-table"
 /**
  * The Ads Time tab: phones, conversations and new orders from ads over time,
  * as a chart and a table of buckets, from the private twin of
- * `ads.getTimeReport`.
+ * `ads.getTimeReport`; Download saves the same table as CSV and Print prints it.
  */
 export function AdsTimeView({
   inboxOptions,
@@ -92,13 +98,38 @@ export function AdsTimeView({
   }
 
   return (
-    <>
-      <AdsPageHeader title={t("ads.nav.time")} />
-      <AdsTimeFilters
+    <div className={ADS_PRINT_PAGE_CLASS}>
+      <AdsPageHeader
+        actions={
+          <AdsReportOutputActions
+            input={
+              report
+                ? {
+                    workspaceId,
+                    tab: "time",
+                    ...scope.input,
+                    columns: timeExportColumns(report),
+                  }
+                : null
+            }
+          />
+        }
+        title={t("ads.nav.time")}
+      />
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsTimeFilters
+          inboxOptions={inboxOptions}
+          scope={scope}
+          workspaceCreatedAt={workspaceCreatedAt}
+          workspaceTimezone={workspaceTimezone}
+        />
+      </div>
+      <AdsPrintFilterSummary
+        channel={scope.params.channel}
+        inboxIds={scope.inboxIds}
         inboxOptions={inboxOptions}
-        scope={scope}
-        workspaceCreatedAt={workspaceCreatedAt}
-        workspaceTimezone={workspaceTimezone}
+        network={scope.params.network}
+        range={scope.range}
       />
       {scope.rangeClamped ? (
         <p className="text-muted-foreground text-sm" role="status">
@@ -113,6 +144,6 @@ export function AdsTimeView({
           {content()}
         </CardContent>
       </Card>
-    </>
+    </div>
   )
 }

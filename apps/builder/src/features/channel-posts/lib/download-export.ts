@@ -33,7 +33,7 @@ const fileNameOf = (response: Response): string =>
     response.headers.get("Content-Disposition") ?? "",
   )?.[1] ?? FALLBACK_FILE_NAME
 
-const saveBlob = (blob: Blob, fileName: string): void => {
+export const saveBlob = (blob: Blob, fileName: string): void => {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement("a")
   anchor.href = url

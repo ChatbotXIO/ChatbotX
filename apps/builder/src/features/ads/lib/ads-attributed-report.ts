@@ -4,47 +4,10 @@ import type {
   AttributedAdsRow,
   ReadyAdsAttributedAds,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
-import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
 import type { useTranslations } from "next-intl"
 import { networkLabel } from "./ads-time-report"
 
 export type AttributedAdsTotals = ReadyAdsAttributedAds["totals"]
-
-/** Our columns, in table order (white, "Data from ChatbotX"). */
-export const OWN_COLUMNS = [
-  "conversations",
-  "phones",
-  "newOrders",
-  "closedOrders",
-  "unknownOrders",
-  "closeRate",
-  "revenue",
-] as const
-export type OwnColumn = (typeof OWN_COLUMNS)[number]
-
-/** The network's columns, in table order (blue, "Data from the ad network"). */
-export const NETWORK_COLUMNS = [
-  "spend",
-  "impressions",
-  "clicks",
-  "ctr",
-  "cpc",
-  "cpm",
-] as const
-export type NetworkColumn = (typeof NETWORK_COLUMNS)[number]
-
-/** Columns whose total is added across networks; the rest only with one network picked. */
-const ALWAYS_TOTALLED: ReadonlySet<NetworkColumn> = new Set([
-  "spend",
-  "impressions",
-  "cpm",
-])
-
-/** Whether the totals row shows a network column: clicks, CTR and CPC only when one network is picked. */
-export const hasNetworkTotal = (
-  column: NetworkColumn,
-  network: ContactActivityAdProvider | null,
-): boolean => ALWAYS_TOTALLED.has(column) || network !== null
 
 /** Every currency an amount sort can compare in: our revenue's and the networks', sorted. */
 export function sortCurrencies(totals: AttributedAdsTotals): string[] {
@@ -55,12 +18,31 @@ export function sortCurrencies(totals: AttributedAdsTotals): string[] {
   return [...currencies].sort()
 }
 
+type Translate = ReturnType<typeof useTranslations>
+
+/** A Google ad type (`AdType`) in words; a type without a translation shows as Google names it. */
+const adTypeLabel = (type: string, t: Translate): string => {
+  const key = `ads.attributed.adTypes.${type}`
+  return t.has(key) ? t(key) : type
+}
+
 /** The row's name, or its kind and id when the network did not return one: never empty. */
 export function formatAttributedRowName(
-  row: Pick<AttributedAdsRow, "name" | "adKey" | "campaignId" | "network">,
+  row: Pick<
+    AttributedAdsRow,
+    "name" | "adKey" | "campaignId" | "adSetId" | "network"
+  > &
+    Partial<Pick<AttributedAdsRow, "unnamedAd">>,
   level: AttributedAdsLevel,
-  t: ReturnType<typeof useTranslations>,
+  t: Translate,
 ): string {
+  // A Google ad with no name (most types have none): its type and id.
+  if (row.unnamedAd) {
+    return t("ads.attributed.row.unnamedAd", {
+      type: adTypeLabel(row.unnamedAd.type, t),
+      id: row.unnamedAd.id,
+    })
+  }
   if (row.name) {
     return row.name
   }
@@ -71,6 +53,17 @@ export function formatAttributedRowName(
           id: row.campaignId,
         })
       : t("ads.attributed.row.unknownCampaign")
+  }
+  if (level === "adSet") {
+    if (row.adSetId && row.network === "google") {
+      return t("ads.attributed.row.adGroupWithId", { id: row.adSetId })
+    }
+    return row.adSetId
+      ? t("ads.attributed.row.adSetWithId", {
+          network: networkLabel(row.network, t),
+          id: row.adSetId,
+        })
+      : t("ads.attributed.row.unknownAdSet")
   }
   if (!row.adKey) {
     return t("ads.attributed.row.unknownAd")
@@ -84,36 +77,6 @@ export function formatAttributedRowName(
     network: networkLabel(row.network, t),
     id: row.adKey,
   })
-}
-
-/** Why a row has no network numbers. */
-export type MissingNetworkReason =
-  | { kind: "noNetwork" }
-  | { kind: "notConnected"; network: ContactActivityAdProvider }
-  | { kind: "unavailable"; network: ContactActivityAdProvider }
-  | { kind: "campaignOnly"; network: ContactActivityAdProvider }
-  | { kind: "notReturned"; network: ContactActivityAdProvider }
-
-export function missingNetworkReason(
-  row: Pick<AttributedAdsRow, "network">,
-  level: AttributedAdsLevel,
-  coverage: readonly AttributedAdsNetworkCoverage[],
-): MissingNetworkReason {
-  const { network } = row
-  if (network === null) {
-    return { kind: "noNetwork" }
-  }
-  const entry = coverage.find((item) => item.network === network)
-  if (!entry || entry.state === "notConnected") {
-    return { kind: "notConnected", network }
-  }
-  if (entry.state === "unavailable") {
-    return { kind: "unavailable", network }
-  }
-  if (level === "ad" && entry.dataLevel === "campaign") {
-    return { kind: "campaignOnly", network }
-  }
-  return { kind: "notReturned", network }
 }
 
 /** The networks whose numbers are not in, for the notice above the table (one network missing never hides the others). */
@@ -152,3 +115,46 @@ export const formatCtr = (locale: string, value: number): string =>
     style: "percent",
     maximumFractionDigits: 2,
   }).format(value / 100)
+
+/** A Google Performance Max campaign: Google has no ad group and no ad under it. */
+export const isPerformanceMaxRow = (
+  row: Pick<AttributedAdsRow, "network" | "campaignId">,
+  report: Pick<ReadyAdsAttributedAds, "networkCoverage">,
+): boolean =>
+  row.campaignId !== null &&
+  (report.networkCoverage
+    .find((entry) => entry.network === row.network)
+    ?.performanceMaxCampaignIds?.includes(row.campaignId) ??
+    false)
+
+/** Where a row's name leads: a campaign to its ad sets (or its ads when its network has no ad sets), an ad set to its ads; null for an ad, an unknown row or a campaign with nothing under it (Performance Max). */
+export function drillTargetOf(
+  row: Pick<AttributedAdsRow, "network" | "campaignId" | "adSetId">,
+  report: Pick<
+    ReadyAdsAttributedAds,
+    "level" | "networkCapabilities" | "networkCoverage"
+  >,
+): {
+  level: AttributedAdsLevel
+  campaignId: string | null
+  adSetId: string | null
+} | null {
+  if (
+    report.level === "campaign" &&
+    row.campaignId &&
+    !isPerformanceMaxRow(row, report)
+  ) {
+    const levels = report.networkCapabilities.find(
+      (entry) => entry.network === row.network,
+    )?.levels
+    return {
+      level: levels && !levels.includes("adSet") ? "ad" : "adSet",
+      campaignId: row.campaignId,
+      adSetId: null,
+    }
+  }
+  if (report.level === "adSet" && row.adSetId) {
+    return { level: "ad", campaignId: row.campaignId, adSetId: row.adSetId }
+  }
+  return null
+}

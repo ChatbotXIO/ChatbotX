@@ -77,7 +77,10 @@ describe("buildMinigameShareUrl", () => {
   })
 
   test("uses each channel's own ref parameter", async () => {
-    mockFindWithIntegrationsById.mockResolvedValue(inbox("telegram"))
+    // The bot username stored at connect, not the inbox name.
+    mockFindWithIntegrationsById.mockResolvedValue(
+      inbox("telegram", { integrationTelegram: { name: "my_bot" } }),
+    )
     await expect(build({ channel: "telegram" })).resolves.toBe(
       `https://t.me/my_bot?start=${EXPECTED_REF}`,
     )

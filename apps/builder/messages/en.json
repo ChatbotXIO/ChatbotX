@@ -1307,7 +1307,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
@@ -5064,7 +5067,8 @@
       "groupResources": "Resources",
       "soon": "Soon",
       "backToMainMenu": "Main menu",
-      "time": "Time"
+      "time": "Time",
+      "trackingLinks": "Tracking links"
     },
     "soon": {
       "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
@@ -5461,7 +5465,9 @@
       "levels": {
         "label": "Report level",
         "ad": "Ads",
-        "campaign": "Campaigns"
+        "campaign": "Campaigns",
+        "adSet": "Ad sets",
+        "adGroup": "Ad groups"
       },
       "search": "Search by name or ID",
       "onlyConversations": "Only rows with conversations",
@@ -5485,7 +5491,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Actions"
+        "actions": "Actions",
+        "budget": "Budget",
+        "budgetRemaining": "Remaining",
+        "reach": "Reach",
+        "frequency": "Frequency",
+        "newMessagingConversations": "New messaging contacts",
+        "messagingConversationsStarted": "Messaging conversations started",
+        "leads": "Leads (Meta)",
+        "purchases": "Purchases",
+        "purchaseValue": "Purchase conversion value",
+        "purchaseRoas": "ROAS",
+        "comments": "Post comments",
+        "costPerClosedOrder": "Cost per closed order",
+        "revenuePerSpend": "Revenue / spend",
+        "conversions": "Conversions (Google)",
+        "conversionsValue": "Conversion value (Google)",
+        "allConversions": "All conversions (Google)"
       },
       "help": {
         "conversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
@@ -5497,10 +5519,26 @@
         "revenue": "Total of closed orders, one line per currency, never added together.",
         "spend": "What the ad network charged for the period, in the ad account's currency and timezone.",
         "impressions": "How many times the ad network showed the ad.",
-        "clicks": "Clicks the ad network counted. Totalled only when one network is picked.",
-        "ctr": "Clicks divided by impressions. Totalled only when one network is picked.",
-        "cpc": "Spend divided by clicks. Totalled only when one network is picked.",
-        "cpm": "Spend for every 1,000 impressions."
+        "clicks": "Meta: link clicks. Google: every click on the ad. Totalled only when one network is picked.",
+        "ctr": "Clicks divided by impressions (Meta: link clicks). Totalled only when one network is picked.",
+        "cpc": "Spend divided by clicks (Meta: link clicks). Totalled only when one network is picked.",
+        "cpm": "Spend for every 1,000 impressions.",
+        "budget": "The most set to spend, per day or for the whole time. An ad set or ad shows the budget it spends from, set on its campaign or ad set.",
+        "budgetRemaining": "Lifetime budget minus what was spent.",
+        "reach": "People who saw the ad at least once: the network's own number for the row, never added up across rows.",
+        "frequency": "Impressions per person reached. Never added up across rows.",
+        "newMessagingConversations": "People who messaged for the first time, as Meta counts them. Google and TikTok do not have this number.",
+        "messagingConversationsStarted": "Conversations started from the ad, as the network counts them.",
+        "leads": "Every lead Meta counts for the ad: Meta's own number, not the phone numbers counted in ChatbotX.",
+        "purchases": "Purchases the network recorded.",
+        "purchaseValue": "Money from purchases the network recorded.",
+        "purchaseRoas": "Purchase conversion value divided by spend, from the network's numbers.",
+        "comments": "Comments the network counted.",
+        "costPerClosedOrder": "Spend divided by closed orders.",
+        "revenuePerSpend": "Revenue in ChatbotX divided by spend, in the same currency.",
+        "conversions": "Conversions as Google counts them: only the actions set to count in Conversions. Google can credit part of a conversion. Totalled only when one network is picked.",
+        "conversionsValue": "The value of those conversions as Google records it, in the ad account's currency. Totalled only when one network is picked.",
+        "allConversions": "Every conversion action Google records for the ad, also those not counted in Conversions. Totalled only when one network is picked."
       },
       "row": {
         "unknownAd": "Ad unknown",
@@ -5508,16 +5546,31 @@
         "adWithId": "{network} ad {id}",
         "googleAdWithId": "Google ad {adId} · ad group {adGroupId}",
         "campaignWithId": "{network} campaign {id}",
-        "noNetwork": "Ad network unknown"
+        "noNetwork": "Ad network unknown",
+        "adSetWithId": "{network} ad set {id}",
+        "unknownAdSet": "Ad set unknown",
+        "performanceMax": "Performance Max: Google has no ad groups or ads for it.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google ad group {id}"
       },
       "missing": {
         "noNetwork": "The click did not say which ad network it came from.",
         "notConnected": "{network} is not connected, so its numbers are not shown.",
         "unavailable": "{network} numbers could not be read right now.",
-        "campaignOnly": "{network} gives its numbers per campaign only. See the Campaigns level.",
         "notReturned": "{network} did not return this row for the period.",
         "acrossNetworks": "Not added up across networks. Pick one network to see the total.",
-        "noNetworkData": "No ad network numbers for these rows."
+        "noNetworkData": "No ad network numbers for these rows.",
+        "unsupported": "{network} does not have this number.",
+        "unsupportedHere": "{network} has this number only for: {levels}.",
+        "notReadYet": "We do not read {network} numbers yet.",
+        "narrowed": "{network} gives numbers for a whole campaign, so they are not shown with a channel or inbox filter.",
+        "summedAds": "With a channel or inbox filter this row is the sum of its ads, and people reached cannot be added up.",
+        "noBudget": "No budget is set at this level.",
+        "otherCurrency": "Revenue and spend are in different currencies.",
+        "severalCurrencies": "Spend is in several currencies, so it is not divided by orders.",
+        "noTotal": "Budgets are not added up.",
+        "noTotalReach": "Not added up: one person can see several ads.",
+        "reachRangeTooLong": "{network} gives people reached only for periods of up to 92 days."
       },
       "coverage": {
         "title": "Some ad network numbers are missing. Our own numbers are complete.",
@@ -5543,7 +5596,8 @@
       "infoTip": {
         "title": "How this page counts",
         "body": "Every network (Meta, Google, TikTok) follows one rule: a conversation, phone number or order goes to the customer's newest ad click within 7 days. Orders are counted too. Days before counting started show \"-\". Reports read through the API stay as they were.",
-        "dismiss": "Got it"
+        "dismiss": "Got it",
+        "linkClicks": "Meta click columns now use link clicks (fewer clicks, lower CTR, higher CPC). The API keeps the all-click fields."
       },
       "sortCurrency": "Sort amounts in",
       "noMatch": "Nothing matches the filters",
@@ -5555,6 +5609,210 @@
       },
       "rowActions": {
         "seeContacts": "See contacts who clicked this ad"
+      },
+      "budget": {
+        "daily": "Daily",
+        "lifetime": "Lifetime",
+        "of": {
+          "campaign": "Campaign budget",
+          "adSet": "Ad set budget"
+        },
+        "shared": "Shared budget, campaigns using it: {count}"
+      },
+      "status": {
+        "delivery": "Delivery: {status}",
+        "switchOn": "Switch: on",
+        "switchOff": "Switch: off",
+        "review": "{count, plural, one {# review note} other {# review notes}}"
+      },
+      "drill": {
+        "label": "Drilled into",
+        "clear": "Show all"
+      },
+      "summedAdsNote": "With a channel or inbox filter, a campaign's or ad set's network numbers are the sum of its matching ads, so reach and frequency are not shown.",
+      "performanceMaxNote": "Google Performance Max campaigns ({count}) have no ad groups or ads, so this tab adds up to less than Campaigns.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsive search ad",
+        "EXPANDED_TEXT_AD": "Expanded text ad",
+        "TEXT_AD": "Text ad",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamic search ad",
+        "CALL_AD": "Call ad",
+        "RESPONSIVE_DISPLAY_AD": "Responsive display ad",
+        "SHOPPING_PRODUCT_AD": "Shopping ad",
+        "APP_AD": "App ad"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Customize columns",
+      "title": "Customize columns",
+      "description": "Choose the columns of the Ads report. Every change is saved for you.",
+      "presets": "Presets",
+      "preset": {
+        "performance": "Performance",
+        "leads": "Leads",
+        "sales": "Sales",
+        "messages": "Messages",
+        "delivery": "Delivery"
+      },
+      "shown": "Shown ({count})",
+      "reorderHint": "Drag a handle to reorder, or focus it and use Space and the arrow keys.",
+      "move": "Move {column}",
+      "search": "Search columns"
+    },
+    "viewPreferences": {
+      "reset": "Reset",
+      "done": "Done",
+      "saveError": "Could not save your view. Try again."
+    },
+    "overviewCards": {
+      "label": "Overview cards",
+      "edit": "Edit cards",
+      "description": "Choose the numbers shown on Overview.",
+      "networkLeftOut": "Not included: {networks}.",
+      "networkNone": "No ad network's numbers are included yet."
+    },
+    "output": {
+      "download": "Download CSV",
+      "downloading": "Downloading…",
+      "print": "Print",
+      "downloadFailed": "The file could not be downloaded. Try again.",
+      "tooLarge": {
+        "tooManyRows": "The report has more than 10,000 rows. Narrow the range, network, channel or inboxes to download it.",
+        "rangeTooLong": "The range is longer than 366 days. Choose a shorter one to download it.",
+        "fileTooLarge": "The file would be larger than 8 MB. Choose fewer columns or a shorter range."
+      },
+      "printSummary": {
+        "dates": "Dates",
+        "search": "Search",
+        "allInboxes": "All inboxes"
+      }
+    },
+    "entity": {
+      "statusColumn": "On/off",
+      "selectColumn": "Select rows",
+      "select": "Select {name}",
+      "turnOnRow": "Turn on {name}",
+      "turnOffRow": "Turn off {name}",
+      "wait": "Wait {seconds} s before changing it again",
+      "status": {
+        "failed": "The change could not be sent. Try again."
+      },
+      "result": {
+        "updated": "Changed",
+        "unchanged": "Already set",
+        "rejected": "Not changed",
+        "unverified": "Not confirmed: check the status before trying again"
+      },
+      "code": {
+        "invalidId": "invalid id",
+        "notFound": "not found in your connected ad accounts",
+        "notConnected": "no ad network connected",
+        "notSupported": "this network cannot do this here yet",
+        "inventoryUnavailable": "the ad account could not be read now",
+        "tooSoon": "changed less than 30 seconds ago",
+        "throttled": "the network is limiting requests: try again later",
+        "permissionMissing": "the connection lacks permission",
+        "reconnectRequired": "reconnect the ad network",
+        "providerRejected": "the network refused the change",
+        "providerUnavailable": "the network is not answering",
+        "writeUnconfirmed": "the network did not confirm the change",
+        "readBackFailed": "the new status could not be read back"
+      },
+      "bulk": {
+        "label": "Selected rows",
+        "selected": "{count, plural, one {# row selected} other {# rows selected}}",
+        "max": "At most {max} rows at a time",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "clear": "Clear selection"
+      },
+      "confirm": {
+        "title": "{count, plural, one {Turn on # item?} other {Turn on # items?}}",
+        "body": "Once on, it may start spending your ad budget right away.",
+        "action": "{count, plural, one {Turn on} other {Turn on #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Needs improvement} other {Needs improvement (#)}}",
+        "open": "Advice from the ad network for {name} ({count})",
+        "title": "Needs improvement",
+        "openInNetwork": "Open in the ad network",
+        "source": "Advice sent by the ad network, not by us."
+      }
+    },
+    "trackingLinks": {
+      "create": "Create link",
+      "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Link formats follow each channel's documentation and have not been tested on a real message yet.",
+      "empty": "No tracking links yet.",
+      "deleted": "Link deleted",
+      "deleteTitle": "Delete this link?",
+      "deleteBody": "Its cost entries are deleted too. Customers already counted stay in the report, without an ad name.",
+      "linkUnavailable": "This inbox can no longer build the link (it is disconnected, or its page, number or bot name is missing).",
+      "columns": {
+        "ad": "Ad",
+        "network": "Network",
+        "inbox": "Customers message",
+        "actions": "Actions"
+      },
+      "actions": {
+        "copy": "Copy link",
+        "enterCost": "Enter cost",
+        "costs": "Costs",
+        "viewReport": "View in Ads report",
+        "menuAria": "Actions for {name}"
+      },
+      "form": {
+        "title": "Create a tracking link",
+        "description": "Name the ad, choose where customers message you, then paste the link into the ad.",
+        "name": "Ad name",
+        "namePlaceholder": "Banner Zalo January",
+        "campaign": "Campaign name",
+        "network": "Ad network",
+        "inbox": "Customers message",
+        "inboxPlaceholder": "Select an inbox",
+        "noInbox": "No inbox can carry a tracking link. Connect a Messenger, Instagram, WhatsApp, Telegram or LINE inbox first.",
+        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first."
+      },
+      "ready": {
+        "title": "Link ready",
+        "paste": "Paste this link into the ad:",
+        "counted": "Customers who tap the link and then send a message are counted for this ad.",
+        "visibleRef": "The customer will see \"/ref-…\" typed in the message box and must send it unchanged.",
+        "telegramBot": "Telegram Ads must link to a Telegram bot.",
+        "done": "Done"
+      },
+      "cost": {
+        "title": "Enter cost",
+        "from": "From date",
+        "to": "To date",
+        "amount": "Amount",
+        "currency": "Currency",
+        "hint": "The cost is split evenly over the chosen days (the remainder on the last day).",
+        "saved": "Cost saved"
+      },
+      "costs": {
+        "title": "Costs",
+        "empty": "No cost entered yet.",
+        "range": "{from} to {to}",
+        "deleted": "Cost entry deleted",
+        "deleteTitle": "Delete this cost entry?",
+        "deleteBody": "The cost of these days is removed from the report."
+      },
+      "errors": {
+        "channelUnsupported": "This channel cannot carry a tracking link.",
+        "nameTaken": "Another link already has this name.",
+        "limit": "You have reached the limit of tracking links.",
+        "invalidDates": "The dates are not valid: the end date must not be before the start date.",
+        "invalidAmount": "The amount is not valid.",
+        "overlap": "A cost entry already covers some of these days.",
+        "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
+        "generic": "Something went wrong. Please try again.",
+        "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
+        "invalidDate": "Enter a valid date."
+      },
+      "edit": {
+        "title": "Edit tracking link",
+        "saved": "Link saved"
       }
     }
   },

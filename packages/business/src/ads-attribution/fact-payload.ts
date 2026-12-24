@@ -15,6 +15,8 @@ type FactIdentity = Pick<
   "workspaceId" | "outcomeType" | "outcomeKey" | "outcomeOccurredAt"
 >
 
+const GOOGLE_AD_KEY_SEPARATOR = "~"
+
 /**
  * The ad key of a touch. Google's ad is only unique inside its ad group, so a
  * Google touch without a group names no ad.
@@ -26,7 +28,17 @@ export const adKeyOf = (touch: WinningAdTouch): string | null => {
   if (touch.provider !== "google") {
     return touch.adId
   }
-  return touch.adGroupId ? `${touch.adGroupId}~${touch.adId}` : null
+  return touch.adGroupId
+    ? `${touch.adGroupId}${GOOGLE_AD_KEY_SEPARATOR}${touch.adId}`
+    : null
+}
+
+/** The ad group and ad of a Google `adKey` (`adKeyOf`); null for a key of another shape. */
+export function googleAdKeyParts(
+  adKey: string,
+): { adGroupId: string; adId: string } | null {
+  const [adGroupId, adId, ...rest] = adKey.split(GOOGLE_AD_KEY_SEPARATOR)
+  return adGroupId && adId && rest.length === 0 ? { adGroupId, adId } : null
 }
 
 /** The columns that say which touch a fact is credited to. */

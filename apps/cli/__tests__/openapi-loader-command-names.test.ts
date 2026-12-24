@@ -152,6 +152,36 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
   })
 })
 
+describe("pathAndMethodToCommandName — ads tracking links", () => {
+  test("each tracking-link and cost-entry operation gets its own command", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/tracking-links", "GET"),
+      pathAndMethodToCommandName("/v1/ads/tracking-links", "POST"),
+      pathAndMethodToCommandName("/v1/ads/tracking-links/{id}", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/tracking-links/{id}", "DELETE"),
+      pathAndMethodToCommandName(
+        "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+        "GET",
+      ),
+      pathAndMethodToCommandName(
+        "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+        "POST",
+      ),
+      pathAndMethodToCommandName("/v1/ads/cost-entries/{id}", "DELETE"),
+    ]
+
+    expect(names).toEqual([
+      "ads:list-tracking-links",
+      "ads:create-tracking-link",
+      "ads:update-tracking-link",
+      "ads:delete-tracking-link",
+      "ads:list-cost-entries",
+      "ads:create-cost-entry",
+      "ads:delete-cost-entry",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — creator partnership ads", () => {
   test("the post list and the ad create get their own ads commands", () => {
     const names = [

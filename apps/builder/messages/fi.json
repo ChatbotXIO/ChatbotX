@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Mainoksen konversio",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Resurssit",
       "soon": "Pian",
       "backToMainMenu": "Päävalikko",
-      "time": "Aika"
+      "time": "Aika",
+      "trackingLinks": "Seurantalinkit"
     },
     "soon": {
       "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
@@ -4477,7 +4481,9 @@
       "levels": {
         "label": "Raportin taso",
         "ad": "Mainokset",
-        "campaign": "Kampanjat"
+        "campaign": "Kampanjat",
+        "adSet": "Mainossarjat",
+        "adGroup": "Mainosryhmät"
       },
       "search": "Hae nimellä tai ID:llä",
       "onlyConversations": "Vain rivit, joilla on keskusteluja",
@@ -4501,7 +4507,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Toiminnot"
+        "actions": "Toiminnot",
+        "budget": "Budjetti",
+        "budgetRemaining": "Jäljellä",
+        "reach": "Kattavuus",
+        "frequency": "Toistuvuus",
+        "newMessagingConversations": "Uudet viestikontaktit",
+        "messagingConversationsStarted": "Aloitetut viestikeskustelut",
+        "leads": "Liidit (Meta)",
+        "purchases": "Ostot",
+        "purchaseValue": "Ostojen konversioarvo",
+        "purchaseRoas": "ROAS",
+        "comments": "Julkaisun kommentit",
+        "costPerClosedOrder": "Kustannus suljettua tilausta kohden",
+        "revenuePerSpend": "Tulot / kulut",
+        "conversions": "Konversiot (Google)",
+        "conversionsValue": "Konversioarvo (Google)",
+        "allConversions": "Kaikki konversiot (Google)"
       },
       "help": {
         "conversations": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoria viestejä kumpaankaan suuntaan, kohdistettuna kyseisen chatin viimeisimpään mainosklikkaukseen 7 päivän sisällä.",
@@ -4513,10 +4535,26 @@
         "revenue": "Päätettyjen tilausten summa, yksi rivi valuuttaa kohden, ei koskaan yhteenlaskettuna.",
         "spend": "Mitä mainosverkosto veloitti jaksolta mainostilin valuutassa ja aikavyöhykkeessä.",
         "impressions": "Kuinka monta kertaa mainosverkosto näytti mainoksen.",
-        "clicks": "Mainosverkoston laskemat klikkaukset. Summataan vain, kun valitaan yksi verkosto.",
-        "ctr": "Klikkaukset jaettuna näyttökerroilla. Summataan vain, kun valitaan yksi verkosto.",
-        "cpc": "Kulut jaettuna klikkauksilla. Summataan vain, kun valitaan yksi verkosto.",
-        "cpm": "Kulut 1 000 näyttökertaa kohden."
+        "clicks": "Meta: linkkiklikkaukset. Google: kaikki mainoksen klikkaukset. Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "ctr": "Klikkaukset jaettuna näyttökerroilla (Meta: linkkiklikkaukset). Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "cpc": "Kulut jaettuna klikkauksilla (Meta: linkkiklikkaukset). Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "cpm": "Kulut 1 000 näyttökertaa kohden.",
+        "budget": "Enimmäissumma käytettäväksi päivässä tai koko ajalle. Mainossarja tai mainos näyttää budjetin, josta se kuluttaa, kampanjasta tai mainossarjasta.",
+        "budgetRemaining": "Kokonaisbudjetti miinus kulut.",
+        "reach": "Ihmiset, jotka näkivät mainoksen vähintään kerran: verkon oma luku riville, ei koskaan laskettu yhteen rivien kesken.",
+        "frequency": "Näyttökerrat tavoitettua henkilöä kohden. Ei koskaan laskettu yhteen rivien kesken.",
+        "newMessagingConversations": "Ihmiset, jotka kirjoittivat ensimmäistä kertaa, Metan laskemana. Googlella ja TikTokilla ei ole tätä lukua.",
+        "messagingConversationsStarted": "Mainoksesta aloitetut keskustelut verkon laskemana.",
+        "leads": "Jokainen liidi, jonka Meta laskee mainokselle: Metan oma luku, ei ChatbotX:n laskemia puhelinnumeroita.",
+        "purchases": "Verkon kirjaamat ostot.",
+        "purchaseValue": "Verkon kirjaamien ostojen rahamäärä.",
+        "purchaseRoas": "Ostojen konversioarvo jaettuna kuluilla, verkon lukujen mukaan.",
+        "comments": "Verkon laskemat kommentit.",
+        "costPerClosedOrder": "Kulut jaettuna suljetuilla tilauksilla.",
+        "revenuePerSpend": "ChatbotX:n tulot jaettuna kuluilla samassa valuutassa.",
+        "conversions": "Konversiot Googlen laskemina: vain toiminnot, jotka lasketaan Konversioihin. Google voi kohdistaa osan konversiosta. Summa vain, kun yksi verkosto on valittu.",
+        "conversionsValue": "Näiden konversioiden arvo Googlen mukaan, mainostilin valuutassa. Summa vain, kun yksi verkosto on valittu.",
+        "allConversions": "Jokainen konversiotoiminto, jonka Google kirjaa mainokselle, myös ne, joita ei lasketa Konversioihin. Summa vain, kun yksi verkosto on valittu."
       },
       "row": {
         "unknownAd": "Mainos tuntematon",
@@ -4524,16 +4562,31 @@
         "adWithId": "{network}-mainos {id}",
         "googleAdWithId": "Google-mainos {adId} · mainosryhmä {adGroupId}",
         "campaignWithId": "{network}-kampanja {id}",
-        "noNetwork": "Mainosverkosto tuntematon"
+        "noNetwork": "Mainosverkosto tuntematon",
+        "adSetWithId": "{network}-mainossarja {id}",
+        "unknownAdSet": "Tuntematon mainossarja",
+        "performanceMax": "Performance Max: Googlella ei ole sille mainosryhmiä eikä mainoksia.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-mainosryhmä {id}"
       },
       "missing": {
         "noNetwork": "Klikkaus ei kertonut, miltä mainosverkostolta se tuli.",
         "notConnected": "{network} ei ole yhdistetty, joten sen lukuja ei näytetä.",
         "unavailable": "{network}:n lukuja ei voitu lukea juuri nyt.",
-        "campaignOnly": "{network} antaa luvut vain kampanjoittain. Katso Kampanjat-taso.",
         "notReturned": "{network} ei palauttanut tätä riviä jaksolle.",
         "acrossNetworks": "Ei summata verkostojen yli. Valitse yksi verkosto nähdäksesi kokonaissumman.",
-        "noNetworkData": "Näille riveille ei ole mainosverkoston lukuja."
+        "noNetworkData": "Näille riveille ei ole mainosverkoston lukuja.",
+        "unsupported": "{network}: tätä lukua ei ole.",
+        "unsupportedHere": "{network}: luku on vain tasoilla {levels}.",
+        "notReadYet": "Emme lue vielä verkon {network} lukuja.",
+        "narrowed": "{network} antaa luvut koko kampanjalle, joten niitä ei näytetä kanava- tai saapuneet-suodattimen kanssa.",
+        "summedAds": "Kanava- tai saapuneet-suodattimen kanssa rivi on sen mainosten summa, eikä tavoitettuja ihmisiä voi laskea yhteen.",
+        "noBudget": "Tällä tasolla ei ole budjettia.",
+        "otherCurrency": "Tulot ja kulut ovat eri valuutoissa.",
+        "severalCurrencies": "Kulut ovat useassa valuutassa, joten niitä ei jaeta tilauksilla.",
+        "noTotal": "Budjetteja ei lasketa yhteen.",
+        "noTotalReach": "Ei laskettu yhteen: yksi ihminen voi nähdä useita mainoksia.",
+        "reachRangeTooLong": "{network} antaa kattavuuden vain enintään 92 päivän jaksoille."
       },
       "coverage": {
         "title": "Joitakin mainosverkoston lukuja puuttuu. Omat lukumme ovat täydelliset.",
@@ -4559,7 +4612,8 @@
       "infoTip": {
         "title": "Näin tämä sivu laskee",
         "body": "Jokainen verkosto (Meta, Google, TikTok) noudattaa yhtä sääntöä: keskustelu, puhelinnumero tai tilaus kohdistetaan asiakkaan viimeisimpään mainosklikkaukseen 7 päivän sisällä. Myös tilaukset lasketaan. Päivät ennen laskennan alkua näyttävät \"-\". API:n kautta luetut raportit pysyvät ennallaan.",
-        "dismiss": "Selvä"
+        "dismiss": "Selvä",
+        "linkClicks": "Metan klikkaussarakkeet käyttävät nyt linkkiklikkauksia (vähemmän klikkauksia, pienempi CTR, suurempi CPC). API säilyttää kaikkien klikkausten kentät."
       },
       "sortCurrency": "Lajittele summat valuutassa",
       "noMatch": "Mikään ei vastaa suodattimia",
@@ -4571,6 +4625,210 @@
       },
       "rowActions": {
         "seeContacts": "Näytä kontaktit, jotka klikkasivat tätä mainosta"
+      },
+      "budget": {
+        "daily": "Päivittäinen",
+        "lifetime": "Koko aika",
+        "of": {
+          "campaign": "Kampanjan budjetti",
+          "adSet": "Mainossarjan budjetti"
+        },
+        "shared": "Jaettu budjetti, sitä käyttäviä kampanjoita: {count}"
+      },
+      "status": {
+        "delivery": "Toimitus: {status}",
+        "switchOn": "Kytkin: päällä",
+        "switchOff": "Kytkin: pois",
+        "review": "{count, plural, one {# tarkistushuomautus} other {# tarkistushuomautusta}}"
+      },
+      "drill": {
+        "label": "Näkymä kohteessa",
+        "clear": "Näytä kaikki"
+      },
+      "summedAdsNote": "Kanava- tai saapuneet-suodattimen kanssa kampanjan tai mainossarjan verkon luvut ovat vastaavien mainosten summa, joten kattavuutta ja toistuvuutta ei näytetä.",
+      "performanceMaxNote": "Googlen Performance Max -kampanjoilla ({count}) ei ole mainosryhmiä eikä mainoksia, joten tämän välilehden summa on pienempi kuin Kampanjoiden.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsiivinen hakumainos",
+        "EXPANDED_TEXT_AD": "Laajennettu tekstimainos",
+        "TEXT_AD": "Tekstimainos",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynaaminen hakumainos",
+        "CALL_AD": "Puhelumainos",
+        "RESPONSIVE_DISPLAY_AD": "Responsiivinen display-mainos",
+        "SHOPPING_PRODUCT_AD": "Shopping-mainos",
+        "APP_AD": "Sovellusmainos"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Mukauta sarakkeita",
+      "title": "Mukauta sarakkeita",
+      "description": "Valitse mainosraportin sarakkeet. Jokainen muutos tallennetaan sinulle.",
+      "presets": "Mallit",
+      "preset": {
+        "performance": "Tehokkuus",
+        "leads": "Liidit",
+        "sales": "Myynti",
+        "messages": "Viestit",
+        "delivery": "Toimitus"
+      },
+      "shown": "Näkyvissä ({count})",
+      "reorderHint": "Vedä kahvasta järjestääksesi, tai kohdista siihen ja käytä välilyöntiä ja nuolinäppäimiä.",
+      "move": "Siirrä {column}",
+      "search": "Hae sarakkeita"
+    },
+    "viewPreferences": {
+      "reset": "Palauta",
+      "done": "Valmis",
+      "saveError": "Näkymää ei voitu tallentaa. Yritä uudelleen."
+    },
+    "overviewCards": {
+      "label": "Yleiskatsauksen kortit",
+      "edit": "Muokkaa kortteja",
+      "description": "Valitse yleiskatsauksessa näytettävät luvut.",
+      "networkLeftOut": "Ei sisällä lukuja: {networks}.",
+      "networkNone": "Mainosverkoista ei ole vielä lukuja."
+    },
+    "output": {
+      "download": "Lataa CSV",
+      "downloading": "Ladataan…",
+      "print": "Tulosta",
+      "downloadFailed": "Tiedostoa ei voitu ladata. Yritä uudelleen.",
+      "tooLarge": {
+        "tooManyRows": "Raportissa on yli 10 000 riviä. Rajaa aikaväliä, verkkoa, kanavaa tai saapuneet-kansioita ladataksesi sen.",
+        "rangeTooLong": "Aikaväli on yli 366 päivää. Valitse lyhyempi ladataksesi sen.",
+        "fileTooLarge": "Tiedosto olisi yli 8 Mt. Valitse vähemmän sarakkeita tai lyhyempi aikaväli."
+      },
+      "printSummary": {
+        "dates": "Päivämäärät",
+        "search": "Haku",
+        "allInboxes": "Kaikki saapuneet"
+      }
+    },
+    "entity": {
+      "statusColumn": "Päällä/Pois",
+      "selectColumn": "Valitse rivejä",
+      "select": "Valitse {name}",
+      "turnOnRow": "Laita {name} päälle",
+      "turnOffRow": "Laita {name} pois",
+      "wait": "Odota {seconds} s ennen kuin muutat uudelleen",
+      "status": {
+        "failed": "Muutosta ei voitu lähettää. Yritä uudelleen."
+      },
+      "result": {
+        "updated": "Muutettu",
+        "unchanged": "Oli jo valmiiksi",
+        "rejected": "Ei muutettu",
+        "unverified": "Ei vahvistettu: tarkista tila ennen uutta yritystä"
+      },
+      "code": {
+        "invalidId": "virheellinen tunnus",
+        "notFound": "ei löydy yhdistetyistä mainostileistäsi",
+        "notConnected": "mainosverkostoa ei ole yhdistetty",
+        "notSupported": "tämä verkosto ei vielä tue tätä täällä",
+        "inventoryUnavailable": "mainostiliä ei voi lukea juuri nyt",
+        "tooSoon": "muutettu alle 30 sekuntia sitten",
+        "throttled": "verkosto rajoittaa pyyntöjä: yritä myöhemmin",
+        "permissionMissing": "yhteydeltä puuttuu oikeus",
+        "reconnectRequired": "yhdistä mainosverkosto uudelleen",
+        "providerRejected": "verkosto hylkäsi muutoksen",
+        "providerUnavailable": "verkosto ei vastaa",
+        "writeUnconfirmed": "verkosto ei vahvistanut muutosta",
+        "readBackFailed": "uutta tilaa ei voitu lukea"
+      },
+      "bulk": {
+        "label": "Valitut rivit",
+        "selected": "{count, plural, one {# rivi valittu} other {# riviä valittu}}",
+        "max": "Enintään {max} riviä kerrallaan",
+        "turnOn": "Päälle",
+        "turnOff": "Pois",
+        "clear": "Tyhjennä valinta"
+      },
+      "confirm": {
+        "title": "{count, plural, one {Laitetaanko # kohde päälle?} other {Laitetaanko # kohdetta päälle?}}",
+        "body": "Päällä ollessaan se voi heti alkaa käyttää mainosbudjettiasi.",
+        "action": "{count, plural, one {Päälle} other {# päälle}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Parannettavaa} other {Parannettavaa (#)}}",
+        "open": "Mainosverkoston neuvot kohteelle {name} ({count})",
+        "title": "Parannettavaa",
+        "openInNetwork": "Avaa mainosverkostossa",
+        "source": "Neuvot tulevat mainosverkostolta, eivät meiltä."
+      }
+    },
+    "trackingLinks": {
+      "create": "Luo linkki",
+      "note": "Verkoille, joita emme vielä voi yhdistää: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Linkkimuodot noudattavat kunkin kanavan dokumentaatiota, eikä niitä ole vielä testattu oikealla viestillä.",
+      "empty": "Ei vielä seurantalinkkejä.",
+      "deleted": "Linkki poistettu",
+      "deleteTitle": "Poistetaanko tämä linkki?",
+      "deleteBody": "Myös sen kustannustiedot poistetaan. Jo lasketut asiakkaat pysyvät raportissa ilman mainoksen nimeä.",
+      "linkUnavailable": "Tämä saapuneet-kansio ei enää voi muodostaa linkkiä (yhteys katkaistu tai sivu, numero tai botin nimi puuttuu).",
+      "columns": {
+        "ad": "Mainos",
+        "network": "Verkko",
+        "inbox": "Asiakkaat kirjoittavat kohteeseen",
+        "actions": "Toiminnot"
+      },
+      "actions": {
+        "copy": "Kopioi linkki",
+        "enterCost": "Syötä kustannus",
+        "costs": "Kustannukset",
+        "viewReport": "Näytä Ads-raportissa",
+        "menuAria": "Toiminnot: {name}"
+      },
+      "form": {
+        "title": "Luo seurantalinkki",
+        "description": "Anna mainokselle nimi, valitse minne asiakkaat kirjoittavat ja liitä linkki mainokseen.",
+        "name": "Mainoksen nimi",
+        "namePlaceholder": "Zalo-banneri tammikuu",
+        "campaign": "Kampanjan nimi",
+        "network": "Mainosverkko",
+        "inbox": "Asiakkaat kirjoittavat kohteeseen",
+        "inboxPlaceholder": "Valitse saapuneet-kansio",
+        "noInbox": "Mikään saapuneet-kansio ei voi kantaa seurantalinkkiä. Yhdistä ensin Messenger-, Instagram-, WhatsApp-, Telegram- tai LINE-kansio.",
+        "noTelegramInbox": "Telegram Ads voi linkittää vain Telegram-bottiin. Yhdistä ensin Telegram-saapuneet."
+      },
+      "ready": {
+        "title": "Linkki on valmis",
+        "paste": "Liitä tämä linkki mainokseen:",
+        "counted": "Asiakkaat, jotka napauttavat linkkiä ja lähettävät sitten viestin, lasketaan tälle mainokselle.",
+        "visibleRef": "Asiakas näkee viestikentässä tekstin \"/ref-…\" ja hänen on lähetettävä se muuttamattomana.",
+        "telegramBot": "Telegram Adsin on linkitettävä Telegram-bottiin.",
+        "done": "Valmis"
+      },
+      "cost": {
+        "title": "Syötä kustannus",
+        "from": "Alkupäivä",
+        "to": "Loppupäivä",
+        "amount": "Summa",
+        "currency": "Valuutta",
+        "hint": "Kustannus jaetaan tasan valituille päiville (jäännös viimeiselle päivälle).",
+        "saved": "Kustannus tallennettu"
+      },
+      "costs": {
+        "title": "Kustannukset",
+        "empty": "Kustannuksia ei ole vielä syötetty.",
+        "range": "{from} – {to}",
+        "deleted": "Kustannus poistettu",
+        "deleteTitle": "Poistetaanko tämä kustannus?",
+        "deleteBody": "Näiden päivien kustannus poistetaan raportista."
+      },
+      "errors": {
+        "channelUnsupported": "Tämä kanava ei voi kantaa seurantalinkkiä.",
+        "nameTaken": "Toisella linkillä on jo tämä nimi.",
+        "limit": "Seurantalinkkien raja on täynnä.",
+        "invalidDates": "Päivämäärät eivät kelpaa: loppupäivä ei voi olla ennen alkupäivää.",
+        "invalidAmount": "Summa ei kelpaa.",
+        "overlap": "Kustannus kattaa jo osan näistä päivistä.",
+        "currencyMismatch": "Tämän linkin kustannus on toisessa valuutassa. Käytä samaa valuuttaa.",
+        "generic": "Jokin meni pieleen. Yritä uudelleen.",
+        "telegramNeedsBot": "Telegram Ads voi linkittää vain Telegram-bottiin. Valitse Telegram-saapuneet.",
+        "invalidDate": "Anna kelvollinen päivämäärä."
+      },
+      "edit": {
+        "title": "Muokkaa seurantalinkkiä",
+        "saved": "Linkki tallennettu"
       }
     }
   },

@@ -24,6 +24,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.createCostEntry",
+    "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createPartnershipAd",
     "path": "/v1/ads/partnership-ads",
   },
@@ -33,14 +38,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules",
   },
   {
+    "method": "POST",
+    "operationId": "ads.createTrackingLink",
+    "path": "/v1/ads/tracking-links",
+  },
+  {
     "method": "DELETE",
     "operationId": "ads.deleteCampaign",
     "path": "/v1/ads/campaigns/{id}",
   },
   {
     "method": "DELETE",
+    "operationId": "ads.deleteCostEntry",
+    "path": "/v1/ads/cost-entries/{id}",
+  },
+  {
+    "method": "DELETE",
     "operationId": "ads.deleteRule",
     "path": "/v1/ads/conversion-rules/{id}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.deleteTrackingLink",
+    "path": "/v1/ads/tracking-links/{id}",
   },
   {
     "method": "DELETE",
@@ -56,6 +76,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectTikTokAds",
     "path": "/v1/ads/tiktok-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.exportReport",
+    "path": "/v1/ads/reports/export",
   },
   {
     "method": "GET",
@@ -119,6 +144,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getEntityRecommendations",
+    "path": "/v1/ads/entities/recommendations",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getFunnel",
     "path": "/v1/ads/funnel",
   },
@@ -179,6 +209,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listCostEntries",
+    "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listCustomAudiences",
     "path": "/v1/ads/custom-audiences",
   },
@@ -206,6 +241,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.listRuleStats",
     "path": "/v1/ads/conversion-rules/stats",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listTrackingLinks",
+    "path": "/v1/ads/tracking-links",
   },
   {
     "method": "POST",
@@ -249,6 +289,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "PATCH",
+    "operationId": "ads.updateEntityStatus",
+    "path": "/v1/ads/entities/status",
+  },
+  {
+    "method": "PATCH",
     "operationId": "ads.updateRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -261,6 +306,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "ads.updateSettings",
     "path": "/v1/ads/settings",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ads.updateTrackingLink",
+    "path": "/v1/ads/tracking-links/{id}",
   },
   {
     "method": "POST",

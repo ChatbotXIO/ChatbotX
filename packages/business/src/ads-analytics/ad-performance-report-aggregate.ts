@@ -49,7 +49,10 @@ import type { ReportingSources } from "./reporting-sources"
 export type AdAccountPart = {
   inventoryById: Map<string, AccountAd>
   insightById: Map<string, FacebookReportingAdInsight>
-  lookedById: Map<string, { name?: string; effective_status?: string }>
+  lookedById: Map<
+    string,
+    { name?: string; status?: string; effective_status?: string }
+  >
   /** The account's own totals row; none when its totals are not read (inbox mode) or it had no delivery. */
   accountInsight: FacebookAccountInsight | undefined
 }

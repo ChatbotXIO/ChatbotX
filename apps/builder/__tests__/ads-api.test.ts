@@ -77,7 +77,17 @@ vi.mock("@chatbotx.io/business", () => ({
   adsConversionService: {
     list: mocks.listRules,
   },
+  // The view-preferences procedures' schemas, registered with the router.
+  adsViewPreferenceService: {},
+  adsViewPreferencesSchema: {},
+  updateAdsViewPreferencesSchema: { and: () => ({}) },
 }))
+
+vi.mock("@chatbotx.io/business/ads-entity-management", () => ({}))
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
+vi.mock("@chatbotx.io/business/ads-export", () => ({}))
 
 vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},

@@ -1,36 +1,60 @@
 import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
-import { serveAdReportSnapshot } from "../ads-analytics/ad-performance-report"
+import type { Snapshot } from "../ads-analytics/ad-performance-report-rows"
 import type {
-  Snapshot,
-  SnapshotRow,
-} from "../ads-analytics/ad-performance-report-rows"
-import {
-  type AdPerformanceReportFailure,
-  defaultCurrencyOf,
-  type ParsedReportRangeInput,
+  AdPerformanceReportFailure,
+  AdsLevel,
+  NetworkMetrics,
 } from "../ads-analytics/ad-performance-report-schema"
-import { serveCampaignSnapshot } from "../ads-analytics/campaign-performance-report"
-import type { CampaignRow } from "../ads-analytics/campaign-performance-report-schema"
+import type { GoogleNetworkRow } from "../ads-analytics/google-network-adapter"
 import {
-  availableCurrenciesOf,
-  resolveReportAccountScope,
-} from "../ads-analytics/report-account-scope"
-import { openReportSources } from "../ads-analytics/report-opening"
+  type LevelSnapshot,
+  type MetaNetworkGroup,
+  networkMetricsOfRow,
+} from "../ads-analytics/meta-network-adapter"
+import {
+  ADS_REPORTING_ADAPTERS,
+  type AdsNetworkRow,
+  adsAdapterOf,
+} from "../ads-analytics/network-adapter"
 import type { ServedReport } from "../ads-analytics/report-serve"
 import type { ReportingSources } from "../ads-analytics/reporting-sources"
 import { ConversionsRequestError } from "../conversions/errors"
 import { logger } from "../logger"
-import type { AttributedAdsNetworkCoverage } from "./attributed-ads-schema"
+import type {
+  AttributedAdsNetworkCapabilities,
+  AttributedAdsNetworkCoverage,
+} from "./attributed-ads-schema"
+import {
+  isTrackingLinkNetwork,
+  readTrackingLinkData,
+  TRACKING_LINK_CAPABILITIES,
+} from "./attributed-ads-tracking-links"
 import type { WholeLocalDays } from "./time-buckets"
 
-/** A Meta ad of the shared ad report snapshot, in its account's currency. */
-export type MetaAdRow = SnapshotRow & { currency: string }
+/** A Meta ad of the ad snapshots: where Meta lists it now, and its whole delivery in its account's currency. */
+export type MetaAd = {
+  adId: string
+  adAccountId: string
+  campaignId: string | null
+  campaignName: string | null
+  adSetId: string | null
+  adSetName: string | null
+  currency: string
+  metrics: NetworkMetrics
+}
 
-/** The networks' own rows for the report: Meta per ad, Google per campaign. */
+/** The networks' own rows for the report. */
 export type NetworkData = {
-  /** Meta ads of every account of the workspace, each in its account's currency. */
-  metaAds: MetaAdRow[]
-  googleCampaigns: CampaignRow[]
+  /** Every Meta ad of the read accounts (the parents of an ad, and the ads a narrowed parent sums). */
+  metaAds: MetaAd[]
+  /** Meta's rows of the report's level, with Meta's own numbers at that level. */
+  metaRows: AdsNetworkRow[]
+  /** Google's rows of the report's level (ad set = ad group), with Google's own numbers at that level. */
+  googleRows: GoogleNetworkRow[]
+  /** Google's ads, read only for a campaign or ad group report narrowed by a channel or inboxes: the rows sum the matching ones. */
+  googleAds: GoogleNetworkRow[]
+  /** Tracking links (Zalo, LINE, Telegram) as ad rows, with the cost entered for the range. */
+  trackingLinkRows: AdsNetworkRow[]
   coverage: AttributedAdsNetworkCoverage[]
 }
 
@@ -39,6 +63,7 @@ type Reason = NonNullable<Coverage["reason"]>
 
 const NO_DATA = {
   dataLevel: null,
+  metricBasis: null,
   timezone: null,
   dataAsOf: null,
   isStale: false,
@@ -86,22 +111,6 @@ const failedCoverage = (
   }
 }
 
-const servedCoverage = (
-  network: ContactActivityAdProvider,
-  served: Extract<ServedReport<{ builtAt: number }>, { snapshot: unknown }>,
-  details: { dataLevel: Coverage["dataLevel"]; timezone: string },
-): Coverage => ({
-  network,
-  state: "connected",
-  dataLevel: details.dataLevel,
-  timezone: details.timezone,
-  dataAsOf: new Date(served.snapshot.builtAt).toISOString(),
-  isStale: served.staleFailure !== undefined,
-  ...(served.staleFailure?.retryAfterSeconds === undefined
-    ? {}
-    : { retryAfterSeconds: served.staleFailure.retryAfterSeconds }),
-})
-
 /**
  * What an error of a network read means for that network: a range it no
  * longer keeps is `rangeTooOld`, anything else (logged) is `unavailable`.
@@ -128,73 +137,43 @@ function coverageOfError(
 async function readSafely<T>(
   network: ContactActivityAdProvider,
   workspaceId: string,
-  read: () => Promise<{ value: T[]; coverage: Coverage }>,
-): Promise<{ value: T[]; coverage: Coverage }> {
+  read: () => Promise<{ value: T; coverage: Coverage }>,
+  none: T,
+): Promise<{ value: T; coverage: Coverage }> {
   try {
     return await read()
   } catch (err) {
     return {
-      value: [],
+      value: none,
       coverage: coverageOfError(network, workspaceId, err),
     }
   }
 }
 
-/** The Meta ad accounts of one currency, as read for the report. */
-type MetaGroupRead =
-  | {
-      kind: "served"
-      currency: string
-      served: Extract<ServedReport<Snapshot>, { snapshot: unknown }>
-    }
-  /** `coverage` is what Meta's would be had no group been read. */
-  | { kind: "failed"; coverage: Coverage; accounts: number }
+type ServedPart<S> = Extract<ServedReport<S>, { snapshot: unknown }>
 
-/**
- * One currency group through the shared ad report snapshot (its gates, cache
- * and rate limit). Every failure, a group over the account limit or a thrown
- * read included, leaves just this group's accounts out.
- */
-async function readMetaGroup(
-  input: ParsedReportRangeInput & { currency: string },
-  sources: ReportingSources,
-  accounts: number,
-): Promise<MetaGroupRead> {
-  try {
-    const resolved = await resolveReportAccountScope(input, sources)
-    if ("failure" in resolved) {
-      return {
-        kind: "failed",
-        coverage: failedCoverage("meta", resolved.failure),
-        accounts,
-      }
-    }
-    const served = await serveAdReportSnapshot(input, {
-      sources,
-      accountScope: resolved.scope,
-    })
-    if ("failure" in served) {
-      return {
-        kind: "failed",
-        coverage: failedCoverage("meta", served.failure),
-        accounts,
-      }
-    }
-    return { kind: "served", currency: served.snapshot.currency, served }
-  } catch (err) {
-    return {
-      kind: "failed",
-      coverage: coverageOfError("meta", input.workspaceId, err),
-      accounts,
-    }
+/** The served parts of a group whose rows were built, else the group's failure. */
+const partsOf = (
+  group: MetaNetworkGroup,
+):
+  | { parts: [ServedPart<Snapshot>, ServedPart<LevelSnapshot>] }
+  | { failure: AdPerformanceReportFailure } => {
+  if ("failure" in group.ads) {
+    return { failure: group.ads.failure }
   }
+  if ("failure" in group.level) {
+    return { failure: group.level.failure }
+  }
+  return group.rows === null
+    ? { failure: UNAVAILABLE }
+    : { parts: [group.ads, group.level] }
 }
 
-const excludedAccountsOf = (snapshot: Snapshot): number =>
-  snapshot.adAccounts?.filter((account) => !account.included).length ?? 0
-
-const firstExclusionReason = (snapshot: Snapshot): Reason | undefined =>
-  snapshot.adAccounts?.find((account) => !account.included)?.reason
+type PartSnapshot = {
+  builtAt: number
+  adAccounts?: { id: string; included: boolean; reason?: Reason }[]
+  accountsComplete?: false
+}
 
 /**
  * Why a connection that could not list its ad accounts may hide some: an
@@ -214,35 +193,56 @@ function sourcesReasonOf(sources: ReportingSources): Reason | undefined {
 
 /**
  * Meta's coverage over every currency group: `connected` when every account
- * of every group is in and every connection listed its accounts, `partial`
- * (with the known missing accounts, 0 when only a connection's list is
- * missing) otherwise, the first group's failure when none could be read.
+ * of every group is in (in both of its snapshots) and every connection listed
+ * its accounts, `partial` (with the known missing accounts, 0 when only a
+ * connection's list is missing) otherwise, the first group's failure when
+ * none could be read.
  */
 function metaCoverageOf(
-  groups: MetaGroupRead[],
+  groups: MetaNetworkGroup[],
   sources: ReportingSources,
+  basis: Pick<Coverage, "dataLevel" | "metricBasis">,
 ): Coverage {
-  const served = groups.filter((group) => group.kind === "served")
-  const failed = groups.filter((group) => group.kind === "failed")
+  const reads = groups.map((group) => ({ group, read: partsOf(group) }))
+  const served = reads.flatMap(({ read }) => ("parts" in read ? [read] : []))
+  const failed = reads.flatMap(({ group, read }) =>
+    "failure" in read
+      ? [
+          {
+            coverage: failedCoverage("meta", read.failure),
+            accounts: group.accountCount,
+          },
+        ]
+      : [],
+  )
   const [first] = served
   if (!first) {
     return failed[0]?.coverage ?? failedCoverage("meta", UNAVAILABLE)
   }
-  const snapshots = served.map((group) => group.served.snapshot)
+  const parts = served.flatMap((read) => read.parts)
+  const snapshots: PartSnapshot[] = parts.map((part) => part.snapshot)
+  // An account left out of either snapshot of its group is missing once.
+  const excluded = new Map<string, Reason | undefined>()
+  for (const snapshot of snapshots) {
+    for (const account of snapshot.adAccounts ?? []) {
+      if (!(account.included || excluded.has(account.id))) {
+        excluded.set(account.id, account.reason)
+      }
+    }
+  }
   const excludedAccountCount =
-    failed.reduce((sum, group) => sum + group.accounts, 0) +
-    snapshots.reduce((sum, snapshot) => sum + excludedAccountsOf(snapshot), 0)
+    failed.reduce((sum, group) => sum + group.accounts, 0) + excluded.size
   const sourcesReason = sourcesReasonOf(sources)
   const isPartial =
     excludedAccountCount > 0 ||
     sourcesReason !== undefined ||
     snapshots.some((snapshot) => snapshot.accountsComplete === false)
-  const staleRetries = served.flatMap(
-    (group) => group.served.staleFailure?.retryAfterSeconds ?? [],
+  const staleRetries = parts.flatMap(
+    (part) => part.staleFailure?.retryAfterSeconds ?? [],
   )
   const reason: Reason =
     failed.map((group) => group.coverage.reason).find(Boolean) ??
-    snapshots.map(firstExclusionReason).find(Boolean) ??
+    [...excluded.values()].find(Boolean) ??
     sourcesReason ??
     "providerUnavailable"
   return {
@@ -250,12 +250,12 @@ function metaCoverageOf(
     ...(isPartial
       ? { state: "partial", reason, excludedAccountCount }
       : { state: "connected" }),
-    dataLevel: "ad",
-    timezone: first.served.snapshot.timezone,
+    ...basis,
+    timezone: first.parts[0].snapshot.timezone,
     dataAsOf: new Date(
       Math.min(...snapshots.map((snapshot) => snapshot.builtAt)),
     ).toISOString(),
-    isStale: served.some((group) => group.served.staleFailure !== undefined),
+    isStale: parts.some((part) => part.staleFailure !== undefined),
     ...(staleRetries.length > 0
       ? { retryAfterSeconds: Math.max(...staleRetries) }
       : {}),
@@ -263,133 +263,217 @@ function metaCoverageOf(
 }
 
 /**
- * Every Meta ad of the workspace's accounts: the sources are resolved once,
- * then each currency group (the default one first) is resolved and read on
- * its own through the shared ad report snapshot (its own counts are not
- * used); each row keeps its group's currency.
+ * Meta's ads and the rows of `level`, through the adapter's ad and level
+ * snapshots (their gates, caches and build budget), one currency group after
+ * the other. A group that cannot be read leaves only its accounts out. A
+ * campaign or ad set report narrowed by a channel or inboxes sums its ads
+ * (`metricBasis: summedAds`); otherwise the rows are Meta's own numbers.
  */
 async function readMeta(
   workspaceId: string,
   days: WholeLocalDays,
-): Promise<{ value: MetaAdRow[]; coverage: Coverage }> {
-  // No inbox or channel: the network's delivery is always the whole ad's.
-  const input = {
+  level: AdsLevel,
+  isNarrowed: boolean,
+): Promise<{
+  value: Pick<NetworkData, "metaAds" | "metaRows">
+  coverage: Coverage
+}> {
+  const read = await ADS_REPORTING_ADAPTERS.meta.readLevel({
     workspaceId,
-    network: "meta" as const,
     from: days.firstDay,
     to: days.lastDay,
-  }
-  const opened = await openReportSources(input)
-  if ("failure" in opened) {
-    return { value: [], coverage: failedCoverage("meta", opened.failure) }
-  }
-  const { sources } = opened
-  if (sources.accounts.length === 0) {
-    // No account to group: the scope resolution says why (reconnect, not found, unavailable).
-    const resolved = await resolveReportAccountScope(input, sources)
+    level,
+    withLevelInsights: !isNarrowed,
+  })
+  if ("failure" in read) {
     return {
-      value: [],
-      coverage: failedCoverage(
-        "meta",
-        "failure" in resolved ? resolved.failure : UNAVAILABLE,
-      ),
+      value: { metaAds: [], metaRows: [] },
+      coverage: failedCoverage("meta", read.failure),
     }
   }
-  const byCurrency = Map.groupBy(
-    sources.accounts,
-    (account) => account.currency,
-  )
-  const defaultCurrency = defaultCurrencyOf(sources.accounts)
-  const currencies = [
-    defaultCurrency,
-    ...availableCurrenciesOf(sources.accounts).filter(
-      (currency) => currency !== defaultCurrency,
-    ),
-  ]
-  const groups = await Promise.all(
-    currencies.map((currency) =>
-      readMetaGroup(
-        { ...input, currency },
-        sources,
-        byCurrency.get(currency)?.length ?? 0,
-      ),
-    ),
-  )
-  return {
-    value: groups.flatMap((group) =>
-      group.kind === "served"
-        ? group.served.snapshot.rows.map((row) => ({
-            ...row,
-            currency: group.currency,
-          }))
-        : [],
-    ),
-    coverage: metaCoverageOf(groups, sources),
+  const metaAds: MetaAd[] = []
+  const metaRows: AdsNetworkRow[] = []
+  for (const group of read.groups) {
+    const served = partsOf(group)
+    if (!("parts" in served) || group.rows === null) {
+      continue
+    }
+    const [ads] = served.parts
+    for (const row of ads.snapshot.rows) {
+      metaAds.push({
+        adId: row.adId,
+        adAccountId: row.adAccountId,
+        campaignId: row.campaignId,
+        campaignName: row.campaignName,
+        adSetId: row.adSetId,
+        adSetName: row.adSetName,
+        currency: ads.snapshot.currency,
+        metrics: networkMetricsOfRow(row),
+      })
+    }
+    metaRows.push(...group.rows)
   }
-}
-
-/** Every Google campaign of the workspace's connected account, from the shared campaign snapshot. */
-async function readGoogle(
-  workspaceId: string,
-  days: WholeLocalDays,
-): Promise<{ value: CampaignRow[]; coverage: Coverage }> {
-  const served = await serveCampaignSnapshot({
-    workspaceId,
-    network: "google",
-    from: days.firstDay,
-    to: days.lastDay,
-  })
-  if ("failure" in served) {
-    return { value: [], coverage: failedCoverage("google", served.failure) }
-  }
+  const isSummed = isNarrowed && level !== "ad"
   return {
-    value: served.snapshot.rows,
-    coverage: servedCoverage("google", served, {
-      dataLevel: "campaign",
-      timezone: served.snapshot.adAccount.timezone,
+    value: { metaAds, metaRows },
+    coverage: metaCoverageOf(read.groups, read.sources, {
+      dataLevel: isSummed ? "ad" : level,
+      metricBasis: isSummed ? "summedAds" : "native",
     }),
   }
 }
 
-/** TikTok has no reporting read yet. */
-const TIKTOK_COVERAGE: Coverage = {
-  network: "tiktok",
+/**
+ * Google's rows of `level` from the connected account's level snapshot.
+ * Narrowed (`isNarrowed`), a campaign or ad group row is the sum of its ads
+ * that have our numbers in that scope, like Meta's (a whole campaign's spend
+ * is never shown as filtered spend; reach "-"): Google's ads are read too, and
+ * the report fails for Google when either read does. An ad row keeps the
+ * whole ad's numbers.
+ */
+async function readGoogle(
+  workspaceId: string,
+  days: WholeLocalDays,
+  level: AdsLevel,
+  isNarrowed: boolean,
+): Promise<{
+  value: Pick<NetworkData, "googleRows" | "googleAds">
+  coverage: Coverage
+}> {
+  const isSummed = isNarrowed && level !== "ad"
+  const readLevel = (at: AdsLevel) =>
+    ADS_REPORTING_ADAPTERS.google.readLevel({
+      workspaceId,
+      from: days.firstDay,
+      to: days.lastDay,
+      level: at,
+    })
+  const [read, ads] = await Promise.all([
+    readLevel(level),
+    isSummed ? readLevel("ad") : null,
+  ])
+  const failed = (failure: AdPerformanceReportFailure) => ({
+    value: { googleRows: [], googleAds: [] },
+    coverage: failedCoverage("google", failure),
+  })
+  if ("failure" in read) {
+    return failed(read.failure)
+  }
+  if (ads && "failure" in ads) {
+    return failed(ads.failure)
+  }
+  const staleRetries = [read, ...(ads ? [ads] : [])].flatMap(
+    (part) => part.staleFailure?.retryAfterSeconds ?? [],
+  )
+  return {
+    value: { googleRows: read.rows, googleAds: ads?.rows ?? [] },
+    coverage: {
+      network: "google",
+      state: "connected",
+      dataLevel: isSummed ? "ad" : level,
+      metricBasis: isSummed ? "summedAds" : "native",
+      timezone: read.adAccount.timezone,
+      dataAsOf: new Date(
+        Math.min(read.dataAsOf, ads?.dataAsOf ?? read.dataAsOf),
+      ).toISOString(),
+      isStale:
+        read.staleFailure !== undefined || ads?.staleFailure !== undefined,
+      ...(staleRetries.length > 0
+        ? { retryAfterSeconds: Math.max(...staleRetries) }
+        : {}),
+      performanceMaxCampaignIds: read.performanceMaxCampaignIds,
+      ...(read.reach === "rangeTooLong" ? { reachNotRead: read.reach } : {}),
+    },
+  }
+}
+
+/** A network we do not read yet (TikTok). */
+const notSupported = (network: ContactActivityAdProvider): Coverage => ({
+  network,
   state: "unavailable",
   reason: "notSupported",
   ...NO_DATA,
+})
+
+const ALL_LEVELS: AdsLevel[] = ["campaign", "adSet", "ad"]
+
+/** What each network supports in this report, from its adapter (none for TikTok; typed-in spend for a tracking-link network), and which of its operations this API performs. */
+export function networkCapabilitiesOf(
+  network: ContactActivityAdProvider,
+): AttributedAdsNetworkCapabilities {
+  const adapter = adsAdapterOf(network)
+  const capabilities = isTrackingLinkNetwork(network)
+    ? TRACKING_LINK_CAPABILITIES
+    : adapter?.capabilities
+  return {
+    network,
+    levels: ALL_LEVELS,
+    columns: capabilities?.columns ?? {},
+    actions: capabilities?.actions ?? {},
+    operations: [
+      ...(adapter?.updateEntityStatus ? ["updateEntityStatus" as const] : []),
+      ...(adapter?.readRecommendations
+        ? ["getEntityRecommendations" as const]
+        : []),
+    ],
+  }
 }
 
 /**
- * The networks' rows for the report's whole days (read in each ad account's
- * own timezone), through the existing snapshots, gates and caches. Runs
- * outside any database transaction; only `network` is read when it is set.
+ * The networks' rows of `level` for the report's whole days (read in each ad
+ * account's own timezone), through the existing snapshots, gates and caches.
+ * Runs outside any database transaction; only `network` is read when it is
+ * set. `isNarrowed` (a channel or inboxes) makes every network's parent rows
+ * sums of its matching ads (Meta and Google).
  */
 export async function readNetworkData(input: {
   workspaceId: string
   days: WholeLocalDays
   network: ContactActivityAdProvider | undefined
+  level: AdsLevel
+  isNarrowed: boolean
+  /** The workspace timezone: the days of tracking-link cost entries. */
+  timezone: string
 }): Promise<NetworkData> {
+  const { workspaceId, days, level, isNarrowed } = input
   const wants = (network: ContactActivityAdProvider): boolean =>
     input.network === undefined || input.network === network
-  const [meta, google] = await Promise.all([
+  const [meta, google, trackingLinks] = await Promise.all([
     wants("meta")
-      ? readSafely("meta", input.workspaceId, () =>
-          readMeta(input.workspaceId, input.days),
+      ? readSafely(
+          "meta",
+          workspaceId,
+          () => readMeta(workspaceId, days, level, isNarrowed),
+          { metaAds: [], metaRows: [] },
         )
       : null,
     wants("google")
-      ? readSafely("google", input.workspaceId, () =>
-          readGoogle(input.workspaceId, input.days),
+      ? readSafely(
+          "google",
+          workspaceId,
+          () => readGoogle(workspaceId, days, level, isNarrowed),
+          { googleRows: [], googleAds: [] },
         )
       : null,
+    readTrackingLinkData({
+      workspaceId,
+      days,
+      level,
+      timezone: input.timezone,
+      wants,
+    }),
   ])
   return {
-    metaAds: meta?.value ?? [],
-    googleCampaigns: google?.value ?? [],
+    metaAds: meta?.value.metaAds ?? [],
+    metaRows: meta?.value.metaRows ?? [],
+    googleRows: google?.value.googleRows ?? [],
+    googleAds: google?.value.googleAds ?? [],
+    trackingLinkRows: trackingLinks.rows,
     coverage: [
       ...(meta ? [meta.coverage] : []),
       ...(google ? [google.coverage] : []),
-      ...(wants("tiktok") ? [TIKTOK_COVERAGE] : []),
+      ...(wants("tiktok") ? [notSupported("tiktok")] : []),
+      ...trackingLinks.coverage,
     ],
   }
 }

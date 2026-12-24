@@ -16,6 +16,7 @@ import type { AdsInboxOption } from "@/features/ads/hooks/use-ads-report-scope"
 import { formatAdMetric } from "@/features/ads/lib/format-ads-metric"
 import { lastDaysRange } from "@/features/ads/schema/ads-overview-search-params"
 import { orpc } from "@/lib/orpc/query"
+import { attributedReport } from "./helpers/ads-attributed-fixtures"
 import { accounts, readyReport } from "./helpers/ads-report-fixtures"
 
 const mocks = vi.hoisted(() => ({
@@ -25,6 +26,9 @@ const mocks = vi.hoisted(() => ({
   getCapiDeliverySummary: vi.fn(),
   getAdConversationsReport: vi.fn(),
   getReferralStats: vi.fn(),
+  getAttributedAds: vi.fn(),
+  getViewPreferences: vi.fn(),
+  updateViewPreferences: vi.fn(),
   connect: vi.fn(),
   filterProps: vi.fn(),
   resolvePreset: vi.fn(),
@@ -81,6 +85,9 @@ vi.mock("@/lib/orpc/orpc", () => ({
       getCapiDeliverySummary: mocks.getCapiDeliverySummary,
       getAdConversationsReport: mocks.getAdConversationsReport,
       getReferralStats: mocks.getReferralStats,
+      getAttributedAds: mocks.getAttributedAds,
+      getViewPreferences: mocks.getViewPreferences,
+      updateViewPreferences: mocks.updateViewPreferences,
     },
     integrationFacebookAdsAPI: {
       listAdAccounts: vi.fn().mockResolvedValue({ data: [] }),
@@ -100,6 +107,16 @@ const totals = {
   messagingConversationsStarted: 12,
   conversations: 10,
   costPerConversation: 500_000,
+  frequency: null,
+  linkClicks: 40,
+  linkCtr: 4,
+  linkCpc: 125_000,
+  newMessagingConversations: null,
+  leads: null,
+  purchases: null,
+  purchaseValue: null,
+  purchaseRoas: null,
+  comments: null,
 }
 
 const dailyPoint = (date: string, overrides: Record<string, number> = {}) => ({
@@ -202,6 +219,11 @@ describe("AdsOverviewView", () => {
       skippedRegion: 0,
     })
     mocks.getReferralStats.mockResolvedValue({ data: [] })
+    mocks.getAttributedAds.mockResolvedValue(attributedReport())
+    mocks.getViewPreferences.mockResolvedValue({
+      columns: null,
+      overviewCards: null,
+    })
     mocks.getAdConversationsReport.mockResolvedValue(conversationsReport())
     onUrlUpdate = vi.fn<OnUrlUpdateFunction>()
     container = document.createElement("div")
@@ -306,12 +328,31 @@ describe("AdsOverviewView", () => {
     expect(container.textContent).not.toContain("ads.overview.states")
   })
 
+  test("the Facebook cards show Meta's link clicks, link CTR and link CPC, not all clicks", async () => {
+    await render(true)
+    await settled("ads.overview.groups.facebook")
+
+    const card = (label: string) =>
+      Array.from(container.querySelectorAll("dt")).find(
+        (dt) => dt.textContent === label,
+      )?.nextElementSibling?.textContent
+    expect(card("ads.performance.metrics.clicks")).toBe("40")
+    expect(card("ads.performance.metrics.ctr")).toBe("4.00%")
+    expect(card("ads.performance.metrics.cpc")).toBe(
+      formatAdMetric("linkCpc", 125_000, { locale: "en", currency: "VND" }),
+    )
+  })
+
   test("a super admin sees Retarget, both card groups, the chart, delivery and referral cards", async () => {
     await render(true)
     await settled("ads.overview.groups.conversations")
 
     expect(container.textContent).toContain("ads.overview.groups.facebook")
-    expect(container.querySelectorAll("dl")).toHaveLength(3)
+    // Facebook, conversations and delivery; our cards are their own section.
+    const metaGroups = Array.from(container.querySelectorAll("dl")).filter(
+      (dl) => !dl.closest("[data-testid=ads-overview-cards]"),
+    )
+    expect(metaGroups).toHaveLength(3)
     await vi.waitFor(() =>
       expect(container.querySelector("[data-testid=chart]")?.textContent).toBe(
         "2",

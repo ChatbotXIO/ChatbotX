@@ -11,7 +11,7 @@ export function MetricCard({
   hint?: string
   label: string
   source: "facebook" | "conversations"
-  value: string
+  value: React.ReactNode
 }) {
   return (
     <Card
@@ -36,10 +36,13 @@ export function MetricCard({
 
 export function CardGroup({
   children,
+  note,
   swatch,
   title,
 }: {
   children: React.ReactNode
+  /** A line under the title, e.g. what the numbers leave out. */
+  note?: string
   swatch: string
   title: string
 }) {
@@ -49,6 +52,7 @@ export function CardGroup({
         <span aria-hidden="true" className={cn("size-3 rounded-sm", swatch)} />
         {title}
       </h2>
+      {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
       <dl className="grid grid-cols-2 gap-2.5 md:grid-cols-4">{children}</dl>
     </section>
   )

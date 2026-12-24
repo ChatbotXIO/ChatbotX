@@ -3406,7 +3406,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "廣告轉換",
       "lastUserInputTypes": {
@@ -4682,7 +4685,8 @@
       "groupResources": "資源",
       "soon": "即將推出",
       "backToMainMenu": "主選單",
-      "time": "時間"
+      "time": "時間",
+      "trackingLinks": "追蹤連結"
     },
     "soon": {
       "campaigns": "在一棵樹中檢視行銷活動、廣告組合和廣告，可開關各層級並編輯預算與排程。",
@@ -5079,7 +5083,9 @@
       "levels": {
         "label": "報表層級",
         "ad": "廣告",
-        "campaign": "廣告活動"
+        "campaign": "廣告活動",
+        "adSet": "廣告組合",
+        "adGroup": "廣告群組"
       },
       "search": "依名稱或 ID 搜尋",
       "onlyConversations": "僅顯示有對話的列",
@@ -5103,7 +5109,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "操作"
+        "actions": "操作",
+        "budget": "預算",
+        "budgetRemaining": "剩餘",
+        "reach": "觸及人數",
+        "frequency": "頻率",
+        "newMessagingConversations": "新訊息聯絡人",
+        "messagingConversationsStarted": "開始的訊息對話",
+        "leads": "潛在顧客（Meta）",
+        "purchases": "購買",
+        "purchaseValue": "購買轉換價值",
+        "purchaseRoas": "ROAS",
+        "comments": "貼文留言",
+        "costPerClosedOrder": "每筆成交訂單成本",
+        "revenuePerSpend": "營收 / 花費",
+        "conversions": "轉換次數（Google）",
+        "conversionsValue": "轉換價值（Google）",
+        "allConversions": "所有轉換（Google）"
       },
       "help": {
         "conversations": "客戶傳來的私訊，且之前 7 天內雙方都沒有私訊往來，計入該聊天中 7 天內最近一次廣告點擊。",
@@ -5115,10 +5137,26 @@
         "revenue": "已成交訂單的總計，每種幣別一列，不會相加。",
         "spend": "廣告聯播網在該期間收取的費用，依廣告帳號的幣別與時區計算。",
         "impressions": "廣告聯播網顯示該廣告的次數。",
-        "clicks": "廣告聯播網統計的點擊次數。僅在選定一個聯播網時彙總。",
-        "ctr": "點擊次數除以曝光次數。僅在選定一個聯播網時彙總。",
-        "cpc": "花費除以點擊次數。僅在選定一個聯播網時彙總。",
-        "cpm": "每 1,000 次曝光的花費。"
+        "clicks": "Meta：連結點擊。Google：廣告的所有點擊。僅在選擇一個網路時加總。",
+        "ctr": "點擊數除以曝光次數（Meta：連結點擊）。僅在選擇一個網路時加總。",
+        "cpc": "花費除以點擊數（Meta：連結點擊）。僅在選擇一個網路時加總。",
+        "cpm": "每 1,000 次曝光的花費。",
+        "budget": "每天或整個走期可花費的上限。廣告組合和廣告會顯示其花費所用的預算，設定在其行銷活動或廣告組合上。",
+        "budgetRemaining": "總預算減去已花費金額。",
+        "reach": "至少看過一次廣告的人數：網路自身對該列的數字，從不跨列加總。",
+        "frequency": "每位觸及人數的曝光次數。從不跨列加總。",
+        "newMessagingConversations": "首次傳送訊息的人數（依 Meta 統計）。Google 和 TikTok 沒有這個數字。",
+        "messagingConversationsStarted": "從廣告開始的對話數（依網路統計）。",
+        "leads": "Meta 為該廣告統計的所有潛在顧客：Meta 自己的數字，不是 ChatbotX 統計的電話號碼。",
+        "purchases": "網路記錄的購買次數。",
+        "purchaseValue": "網路記錄的購買金額。",
+        "purchaseRoas": "購買轉換價值除以花費，依網路的數字計算。",
+        "comments": "網路統計的留言數。",
+        "costPerClosedOrder": "花費除以成交訂單數。",
+        "revenuePerSpend": "ChatbotX 中的營收除以同一貨幣的花費。",
+        "conversions": "依 Google 計算的轉換：只含計入「轉換」的動作。Google 可能只歸因部分轉換。僅在選擇一個廣告網路時顯示總計。",
+        "conversionsValue": "這些轉換在 Google 記錄的價值，以廣告帳戶的幣別計。僅在選擇一個廣告網路時顯示總計。",
+        "allConversions": "Google 為該廣告記錄的每個轉換動作，包括未計入「轉換」的動作。僅在選擇一個廣告網路時顯示總計。"
       },
       "row": {
         "unknownAd": "廣告未知",
@@ -5126,16 +5164,31 @@
         "adWithId": "{network} 廣告 {id}",
         "googleAdWithId": "Google 廣告 {adId} · 廣告群組 {adGroupId}",
         "campaignWithId": "{network} 廣告活動 {id}",
-        "noNetwork": "廣告聯播網未知"
+        "noNetwork": "廣告聯播網未知",
+        "adSetWithId": "{network} 廣告組合 {id}",
+        "unknownAdSet": "未知的廣告組合",
+        "performanceMax": "最高成效：Google 沒有為它提供廣告群組或廣告。",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google 廣告群組 {id}"
       },
       "missing": {
         "noNetwork": "該次點擊沒有說明來自哪個廣告聯播網。",
         "notConnected": "{network} 未連結，因此不顯示其數據。",
         "unavailable": "暫時無法讀取 {network} 的數據。",
-        "campaignOnly": "{network} 只依廣告活動提供數據。請查看「廣告活動」層級。",
         "notReturned": "{network} 沒有回傳該期間的這一列。",
         "acrossNetworks": "不跨聯播網彙總。選擇一個聯播網即可查看總計。",
-        "noNetworkData": "這些列沒有廣告聯播網數據。"
+        "noNetworkData": "這些列沒有廣告聯播網數據。",
+        "unsupported": "{network} 沒有這個數字。",
+        "unsupportedHere": "{network} 僅在以下層級有這個數字：{levels}。",
+        "notReadYet": "我們尚未讀取 {network} 的數字。",
+        "narrowed": "{network} 提供整個行銷活動的數字，因此依頻道或收件匣篩選時不顯示。",
+        "summedAds": "依頻道或收件匣篩選時，此列是其廣告的加總，觸及人數無法加總。",
+        "noBudget": "此層級未設定預算。",
+        "otherCurrency": "營收和花費的貨幣不同。",
+        "severalCurrencies": "花費涉及多種貨幣，因此不依訂單數相除。",
+        "noTotal": "預算不加總。",
+        "noTotalReach": "不加總：一個人可能看到多個廣告。",
+        "reachRangeTooLong": "{network} 只在不超過 92 天的期間內提供觸及人數。"
       },
       "coverage": {
         "title": "部分廣告聯播網數據缺漏。我們自己的數據是完整的。",
@@ -5161,7 +5214,8 @@
       "infoTip": {
         "title": "本頁如何統計",
         "body": "每個聯播網（Meta、Google、TikTok）都遵循同一條規則：對話、電話或訂單計入客戶 7 天內最近一次廣告點擊。訂單也會統計。開始統計之前的日期顯示 \"-\"。透過 API 讀取的報表維持不變。",
-        "dismiss": "知道了"
+        "dismiss": "知道了",
+        "linkClicks": "Meta 的點擊欄位現在使用連結點擊（點擊較少、CTR 較低、CPC 較高）。API 保留所有點擊的欄位。"
       },
       "sortCurrency": "金額排序幣別",
       "noMatch": "沒有符合篩選條件的內容",
@@ -5173,6 +5227,210 @@
       },
       "rowActions": {
         "seeContacts": "查看點擊過此廣告的聯絡人"
+      },
+      "budget": {
+        "daily": "每日",
+        "lifetime": "總計",
+        "of": {
+          "campaign": "行銷活動預算",
+          "adSet": "廣告組合預算"
+        },
+        "shared": "共用預算，使用它的廣告活動：{count}"
+      },
+      "status": {
+        "delivery": "投放：{status}",
+        "switchOn": "開關：開",
+        "switchOff": "開關：關",
+        "review": "{count, plural, one {# 則審查備註} other {# 則審查備註}}"
+      },
+      "drill": {
+        "label": "目前檢視範圍",
+        "clear": "顯示全部"
+      },
+      "summedAdsNote": "依頻道或收件匣篩選時，行銷活動或廣告組合的網路數字是其相符廣告的加總，因此不顯示觸及人數和頻率。",
+      "performanceMaxNote": "Google 的最高成效廣告活動（{count}）沒有廣告群組或廣告，所以此分頁的總計少於「廣告活動」。",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "回應式搜尋廣告",
+        "EXPANDED_TEXT_AD": "加大型文字廣告",
+        "TEXT_AD": "文字廣告",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "動態搜尋廣告",
+        "CALL_AD": "來電廣告",
+        "RESPONSIVE_DISPLAY_AD": "回應式多媒體廣告",
+        "SHOPPING_PRODUCT_AD": "購物廣告",
+        "APP_AD": "應用程式廣告"
+      }
+    },
+    "columnsDrawer": {
+      "open": "自訂欄位",
+      "title": "自訂欄位",
+      "description": "選擇廣告報表的欄位。每次變更都會為你儲存。",
+      "presets": "預設組合",
+      "preset": {
+        "performance": "成效",
+        "leads": "潛在顧客",
+        "sales": "銷售",
+        "messages": "訊息",
+        "delivery": "投放"
+      },
+      "shown": "已顯示（{count}）",
+      "reorderHint": "拖曳把手以重新排序，或聚焦後使用空白鍵和方向鍵。",
+      "move": "移動{column}",
+      "search": "搜尋欄位"
+    },
+    "viewPreferences": {
+      "reset": "重設",
+      "done": "完成",
+      "saveError": "無法儲存你的檢視。請再試一次。"
+    },
+    "overviewCards": {
+      "label": "總覽卡片",
+      "edit": "編輯卡片",
+      "description": "選擇在總覽中顯示的數字。",
+      "networkLeftOut": "不含 {networks} 的資料。",
+      "networkNone": "尚無任何廣告網路的資料。"
+    },
+    "output": {
+      "download": "下載 CSV",
+      "downloading": "正在下載…",
+      "print": "列印",
+      "downloadFailed": "無法下載檔案，請重試。",
+      "tooLarge": {
+        "tooManyRows": "報告超過 10,000 列。請縮小時間範圍、廣告網路、管道或收件匣後再下載。",
+        "rangeTooLong": "時間範圍超過 366 天。請選擇較短的範圍後再下載。",
+        "fileTooLarge": "檔案將超過 8 MB。請減少欄數或縮短時間範圍。"
+      },
+      "printSummary": {
+        "dates": "日期",
+        "search": "搜尋",
+        "allInboxes": "所有收件匣"
+      }
+    },
+    "entity": {
+      "statusColumn": "開/關",
+      "selectColumn": "選取列",
+      "select": "選取 {name}",
+      "turnOnRow": "開啟 {name}",
+      "turnOffRow": "關閉 {name}",
+      "wait": "請等待 {seconds} 秒後再變更",
+      "status": {
+        "failed": "無法傳送變更，請重試。"
+      },
+      "result": {
+        "updated": "已變更",
+        "unchanged": "已是該狀態",
+        "rejected": "未變更",
+        "unverified": "未確認：重試前請先檢查狀態"
+      },
+      "code": {
+        "invalidId": "無效 ID",
+        "notFound": "不在已連結的廣告帳戶中",
+        "notConnected": "未連結廣告網路",
+        "notSupported": "此網路暫不支援在此執行此操作",
+        "inventoryUnavailable": "暫時無法讀取廣告帳戶",
+        "tooSoon": "不到 30 秒前剛變更過",
+        "throttled": "網路正在限制請求：請稍後再試",
+        "permissionMissing": "連結缺少權限",
+        "reconnectRequired": "請重新連結廣告網路",
+        "providerRejected": "網路拒絕了變更",
+        "providerUnavailable": "網路無回應",
+        "writeUnconfirmed": "網路未確認變更",
+        "readBackFailed": "無法讀取新狀態"
+      },
+      "bulk": {
+        "label": "已選取的列",
+        "selected": "{count, plural, one {已選取 # 列} other {已選取 # 列}}",
+        "max": "一次最多 {max} 列",
+        "turnOn": "開啟",
+        "turnOff": "關閉",
+        "clear": "清除選取"
+      },
+      "confirm": {
+        "title": "{count, plural, one {開啟 # 項？} other {開啟 # 項？}}",
+        "body": "開啟後可能會立即開始消耗廣告預算。",
+        "action": "{count, plural, one {開啟} other {開啟 # 項}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {需要改善} other {需要改善 (#)}}",
+        "open": "廣告網路對 {name} 的建議（{count}）",
+        "title": "需要改善",
+        "openInNetwork": "在廣告網路中開啟",
+        "source": "建議來自廣告網路，而非我們。"
+      }
+    },
+    "trackingLinks": {
+      "create": "建立連結",
+      "note": "適用於我們暫時無法串接的網路：Zalo Ads、LINE Ads、Telegram Ads。",
+      "docsNote": "連結格式依據各管道的文件，尚未在真實訊息上測試。",
+      "empty": "尚無追蹤連結。",
+      "deleted": "連結已刪除",
+      "deleteTitle": "刪除此連結？",
+      "deleteBody": "它的費用紀錄也會一併刪除。已統計的客戶仍保留在報表中，但不再顯示廣告名稱。",
+      "linkUnavailable": "此收件匣已無法產生連結（已中斷連線，或缺少粉絲專頁、號碼或機器人名稱）。",
+      "columns": {
+        "ad": "廣告",
+        "network": "網路",
+        "inbox": "客戶傳訊到",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "複製連結",
+        "enterCost": "輸入費用",
+        "costs": "費用",
+        "viewReport": "在廣告報表中檢視",
+        "menuAria": "{name} 的操作"
+      },
+      "form": {
+        "title": "建立追蹤連結",
+        "description": "為廣告命名，選擇客戶傳訊的位置，然後把連結貼到廣告中。",
+        "name": "廣告名稱",
+        "namePlaceholder": "Zalo 一月橫幅",
+        "campaign": "活動名稱",
+        "network": "廣告網路",
+        "inbox": "客戶傳訊到",
+        "inboxPlaceholder": "選擇收件匣",
+        "noInbox": "沒有可承載追蹤連結的收件匣。請先連接 Messenger、Instagram、WhatsApp、Telegram 或 LINE 收件匣。",
+        "noTelegramInbox": "Telegram 廣告只能連結到 Telegram 機器人。請先連接一個 Telegram 收件匣。"
+      },
+      "ready": {
+        "title": "連結已就緒",
+        "paste": "把此連結貼到廣告中：",
+        "counted": "點擊連結後傳送訊息的客戶會計入此廣告。",
+        "visibleRef": "客戶會看到訊息框中已輸入「/ref-…」，必須原樣傳送。",
+        "telegramBot": "Telegram 廣告必須連結到 Telegram 機器人。",
+        "done": "完成"
+      },
+      "cost": {
+        "title": "輸入費用",
+        "from": "開始日期",
+        "to": "結束日期",
+        "amount": "金額",
+        "currency": "幣別",
+        "hint": "費用將平均分配到所選日期（餘數計入最後一天）。",
+        "saved": "費用已儲存"
+      },
+      "costs": {
+        "title": "費用",
+        "empty": "尚未輸入費用。",
+        "range": "{from} 至 {to}",
+        "deleted": "費用紀錄已刪除",
+        "deleteTitle": "刪除此費用紀錄？",
+        "deleteBody": "這些日期的費用將從報表中移除。"
+      },
+      "errors": {
+        "channelUnsupported": "此管道無法承載追蹤連結。",
+        "nameTaken": "已有另一個連結使用此名稱。",
+        "limit": "已達追蹤連結數量上限。",
+        "invalidDates": "日期無效：結束日期不能早於開始日期。",
+        "invalidAmount": "金額無效。",
+        "overlap": "已有費用紀錄涵蓋其中部分日期。",
+        "currencyMismatch": "此連結的費用使用另一種幣別，請使用相同幣別。",
+        "generic": "發生錯誤，請再試一次。",
+        "telegramNeedsBot": "Telegram 廣告只能連結到 Telegram 機器人。請選擇一個 Telegram 收件匣。",
+        "invalidDate": "請輸入有效日期。"
+      },
+      "edit": {
+        "title": "編輯追蹤連結",
+        "saved": "連結已儲存"
       }
     }
   },

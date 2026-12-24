@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Annoncekonvertering",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Ressourcer",
       "soon": "Snart",
       "backToMainMenu": "Hovedmenu",
-      "time": "Tid"
+      "time": "Tid",
+      "trackingLinks": "Sporingslinks"
     },
     "soon": {
       "campaigns": "Se dine kampagner, annoncesæt og annoncer i ét træ, slå dem til eller fra, og redigér budgetter og tidsplaner.",
@@ -4477,7 +4481,9 @@
       "levels": {
         "label": "Rapportniveau",
         "ad": "Annoncer",
-        "campaign": "Kampagner"
+        "campaign": "Kampagner",
+        "adSet": "Annoncesæt",
+        "adGroup": "Annoncegrupper"
       },
       "search": "Søg efter navn eller ID",
       "onlyConversations": "Kun rækker med samtaler",
@@ -4501,7 +4507,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Handlinger"
+        "actions": "Handlinger",
+        "budget": "Budget",
+        "budgetRemaining": "Resterende",
+        "reach": "Rækkevidde",
+        "frequency": "Frekvens",
+        "newMessagingConversations": "Nye beskedkontakter",
+        "messagingConversationsStarted": "Påbegyndte beskedsamtaler",
+        "leads": "Leads (Meta)",
+        "purchases": "Køb",
+        "purchaseValue": "Konverteringsværdi for køb",
+        "purchaseRoas": "ROAS",
+        "comments": "Kommentarer på opslag",
+        "costPerClosedOrder": "Pris pr. afsluttet ordre",
+        "revenuePerSpend": "Omsætning / forbrug",
+        "conversions": "Konverteringer (Google)",
+        "conversionsValue": "Konverteringsværdi (Google)",
+        "allConversions": "Alle konverteringer (Google)"
       },
       "help": {
         "conversations": "En kundes direkte besked uden direkte beskeder i nogen retning i de 7 dage før, tilskrevet det nyeste annonceklik i den chat inden for 7 dage.",
@@ -4513,10 +4535,26 @@
         "revenue": "Sum af afsluttede ordrer, én linje pr. valuta, aldrig lagt sammen.",
         "spend": "Hvad annoncenetværket har opkrævet for perioden, i annoncekontoens valuta og tidszone.",
         "impressions": "Hvor mange gange annoncenetværket viste annoncen.",
-        "clicks": "Klik, som annoncenetværket har talt. Kun summeret, når ét netværk er valgt.",
-        "ctr": "Klik divideret med visninger. Kun summeret, når ét netværk er valgt.",
-        "cpc": "Forbrug divideret med klik. Kun summeret, når ét netværk er valgt.",
-        "cpm": "Forbrug pr. 1.000 visninger."
+        "clicks": "Meta: linkklik. Google: alle klik på annoncen. Lægges kun sammen, når ét netværk er valgt.",
+        "ctr": "Klik delt med visninger (Meta: linkklik). Lægges kun sammen, når ét netværk er valgt.",
+        "cpc": "Forbrug delt med klik (Meta: linkklik). Lægges kun sammen, når ét netværk er valgt.",
+        "cpm": "Forbrug pr. 1.000 visninger.",
+        "budget": "Det højeste beløb at bruge, pr. dag eller for hele perioden. Et annoncesæt eller en annonce viser det budget, den bruger af, sat på kampagnen eller annoncesættet.",
+        "budgetRemaining": "Samlet budget minus forbrug.",
+        "reach": "Personer, der så annoncen mindst én gang: netværkets eget tal for rækken, aldrig lagt sammen på tværs af rækker.",
+        "frequency": "Visninger pr. person nået. Aldrig lagt sammen på tværs af rækker.",
+        "newMessagingConversations": "Personer, der skrev for første gang, som Meta tæller dem. Google og TikTok har ikke dette tal.",
+        "messagingConversationsStarted": "Samtaler startet fra annoncen, som netværket tæller dem.",
+        "leads": "Hvert lead, Meta tæller for annoncen: Metas eget tal, ikke de telefonnumre, ChatbotX tæller.",
+        "purchases": "Køb, som netværket har registreret.",
+        "purchaseValue": "Penge fra køb, som netværket har registreret.",
+        "purchaseRoas": "Konverteringsværdi for køb delt med forbrug, efter netværkets tal.",
+        "comments": "Kommentarer, som netværket har talt.",
+        "costPerClosedOrder": "Forbrug delt med afsluttede ordrer.",
+        "revenuePerSpend": "Omsætning i ChatbotX delt med forbrug, i samme valuta.",
+        "conversions": "Konverteringer, som Google tæller dem: kun handlinger, der indgår i Konverteringer. Google kan tilskrive en del af en konvertering. Kun total, når ét netværk er valgt.",
+        "conversionsValue": "Værdien af disse konverteringer ifølge Google, i annoncekontoens valuta. Kun total, når ét netværk er valgt.",
+        "allConversions": "Alle konverteringshandlinger, Google registrerer for annoncen, også dem, der ikke indgår i Konverteringer. Kun total, når ét netværk er valgt."
       },
       "row": {
         "unknownAd": "Annonce ukendt",
@@ -4524,16 +4562,31 @@
         "adWithId": "{network}-annonce {id}",
         "googleAdWithId": "Google-annonce {adId} · annoncegruppe {adGroupId}",
         "campaignWithId": "{network}-kampagne {id}",
-        "noNetwork": "Annoncenetværk ukendt"
+        "noNetwork": "Annoncenetværk ukendt",
+        "adSetWithId": "{network}-annoncesæt {id}",
+        "unknownAdSet": "Ukendt annoncesæt",
+        "performanceMax": "Performance Max: Google har ingen annoncegrupper eller annoncer til den.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-annoncegruppe {id}"
       },
       "missing": {
         "noNetwork": "Klikket oplyste ikke, hvilket annoncenetværk det kom fra.",
         "notConnected": "{network} er ikke forbundet, så tallene vises ikke.",
         "unavailable": "Tallene fra {network} kunne ikke læses lige nu.",
-        "campaignOnly": "{network} giver kun tal pr. kampagne. Se niveauet Kampagner.",
         "notReturned": "{network} returnerede ikke denne række for perioden.",
         "acrossNetworks": "Ikke lagt sammen på tværs af netværk. Vælg ét netværk for at se totalen.",
-        "noNetworkData": "Ingen tal fra annoncenetværket for disse rækker."
+        "noNetworkData": "Ingen tal fra annoncenetværket for disse rækker.",
+        "unsupported": "{network} har ikke dette tal.",
+        "unsupportedHere": "{network} har kun dette tal for: {levels}.",
+        "notReadYet": "Vi læser ikke {network}s tal endnu.",
+        "narrowed": "{network} giver tal for hele kampagnen, så de vises ikke med et kanal- eller indbakkefilter.",
+        "summedAds": "Med et kanal- eller indbakkefilter er rækken summen af dens annoncer, og personer nået kan ikke lægges sammen.",
+        "noBudget": "Der er ikke sat et budget på dette niveau.",
+        "otherCurrency": "Omsætning og forbrug er i forskellige valutaer.",
+        "severalCurrencies": "Forbruget er i flere valutaer, så det deles ikke med ordrer.",
+        "noTotal": "Budgetter lægges ikke sammen.",
+        "noTotalReach": "Ikke lagt sammen: én person kan se flere annoncer.",
+        "reachRangeTooLong": "{network} giver kun rækkevidde for perioder på op til 92 dage."
       },
       "coverage": {
         "title": "Nogle tal fra annoncenetværket mangler. Vores egne tal er komplette.",
@@ -4559,7 +4612,8 @@
       "infoTip": {
         "title": "Sådan tæller denne side",
         "body": "Hvert netværk (Meta, Google, TikTok) følger én regel: en samtale, et telefonnummer eller en ordre går til kundens nyeste annonceklik inden for 7 dage. Ordrer tælles også. Dage før optællingen startede viser \"-\". Rapporter læst via API'en forbliver, som de var.",
-        "dismiss": "Forstået"
+        "dismiss": "Forstået",
+        "linkClicks": "Metas klikkolonner bruger nu linkklik (færre klik, lavere CTR, højere CPC). API'en beholder felterne for alle klik."
       },
       "sortCurrency": "Sortér beløb i",
       "noMatch": "Intet matcher filtrene",
@@ -4571,6 +4625,210 @@
       },
       "rowActions": {
         "seeContacts": "Se kontakter, der klikkede på denne annonce"
+      },
+      "budget": {
+        "daily": "Dagligt",
+        "lifetime": "Hele perioden",
+        "of": {
+          "campaign": "Kampagnebudget",
+          "adSet": "Annoncesættets budget"
+        },
+        "shared": "Delt budget, kampagner der bruger det: {count}"
+      },
+      "status": {
+        "delivery": "Levering: {status}",
+        "switchOn": "Kontakt: til",
+        "switchOff": "Kontakt: fra",
+        "review": "{count, plural, one {# gennemgangsnote} other {# gennemgangsnoter}}"
+      },
+      "drill": {
+        "label": "Viser inden for",
+        "clear": "Vis alle"
+      },
+      "summedAdsNote": "Med et kanal- eller indbakkefilter er netværkets tal for en kampagne eller et annoncesæt summen af de matchende annoncer, så rækkevidde og frekvens vises ikke.",
+      "performanceMaxNote": "Googles Performance Max-kampagner ({count}) har ingen annoncegrupper eller annoncer, så denne fane summerer til mindre end Kampagner.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsiv søgeannonce",
+        "EXPANDED_TEXT_AD": "Udvidet tekstannonce",
+        "TEXT_AD": "Tekstannonce",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamisk søgeannonce",
+        "CALL_AD": "Opkaldsannonce",
+        "RESPONSIVE_DISPLAY_AD": "Responsiv displayannonce",
+        "SHOPPING_PRODUCT_AD": "Shopping-annonce",
+        "APP_AD": "App-annonce"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Tilpas kolonner",
+      "title": "Tilpas kolonner",
+      "description": "Vælg kolonnerne i annoncerapporten. Hver ændring gemmes for dig.",
+      "presets": "Skabeloner",
+      "preset": {
+        "performance": "Resultater",
+        "leads": "Leads",
+        "sales": "Salg",
+        "messages": "Beskeder",
+        "delivery": "Levering"
+      },
+      "shown": "Vist ({count})",
+      "reorderHint": "Træk i et håndtag for at ændre rækkefølgen, eller fokuser det og brug mellemrum og piletasterne.",
+      "move": "Flyt {column}",
+      "search": "Søg kolonner"
+    },
+    "viewPreferences": {
+      "reset": "Nulstil",
+      "done": "Færdig",
+      "saveError": "Din visning kunne ikke gemmes. Prøv igen."
+    },
+    "overviewCards": {
+      "label": "Oversigtskort",
+      "edit": "Rediger kort",
+      "description": "Vælg de tal, der vises i oversigten.",
+      "networkLeftOut": "Tal fra {networks} er ikke med.",
+      "networkNone": "Der er endnu ingen tal fra et annoncenetværk."
+    },
+    "output": {
+      "download": "Download CSV",
+      "downloading": "Downloader…",
+      "print": "Udskriv",
+      "downloadFailed": "Filen kunne ikke downloades. Prøv igen.",
+      "tooLarge": {
+        "tooManyRows": "Rapporten har mere end 10.000 rækker. Indsnævr perioden, netværket, kanalen eller indbakkerne for at downloade den.",
+        "rangeTooLong": "Perioden er længere end 366 dage. Vælg en kortere for at downloade den.",
+        "fileTooLarge": "Filen ville blive større end 8 MB. Vælg færre kolonner eller en kortere periode."
+      },
+      "printSummary": {
+        "dates": "Datoer",
+        "search": "Søg",
+        "allInboxes": "Alle indbakker"
+      }
+    },
+    "entity": {
+      "statusColumn": "Til/Fra",
+      "selectColumn": "Vælg rækker",
+      "select": "Vælg {name}",
+      "turnOnRow": "Slå {name} til",
+      "turnOffRow": "Slå {name} fra",
+      "wait": "Vent {seconds} s før du ændrer igen",
+      "status": {
+        "failed": "Ændringen kunne ikke sendes. Prøv igen."
+      },
+      "result": {
+        "updated": "Ændret",
+        "unchanged": "Allerede indstillet",
+        "rejected": "Ikke ændret",
+        "unverified": "Ikke bekræftet: tjek status før du prøver igen"
+      },
+      "code": {
+        "invalidId": "ugyldigt ID",
+        "notFound": "findes ikke i dine forbundne annoncekonti",
+        "notConnected": "intet annoncenetværk forbundet",
+        "notSupported": "netværket kan ikke gøre dette her endnu",
+        "inventoryUnavailable": "annoncekontoen kan ikke læses lige nu",
+        "tooSoon": "ændret for under 30 sekunder siden",
+        "throttled": "netværket begrænser kald: prøv senere",
+        "permissionMissing": "forbindelsen mangler tilladelse",
+        "reconnectRequired": "forbind annoncenetværket igen",
+        "providerRejected": "netværket afviste ændringen",
+        "providerUnavailable": "netværket svarer ikke",
+        "writeUnconfirmed": "netværket bekræftede ikke ændringen",
+        "readBackFailed": "den nye status kunne ikke læses"
+      },
+      "bulk": {
+        "label": "Valgte rækker",
+        "selected": "{count, plural, one {# række valgt} other {# rækker valgt}}",
+        "max": "Højst {max} rækker ad gangen",
+        "turnOn": "Slå til",
+        "turnOff": "Slå fra",
+        "clear": "Ryd valg"
+      },
+      "confirm": {
+        "title": "{count, plural, one {Slå # element til?} other {Slå # elementer til?}}",
+        "body": "Når den er slået til, kan den straks begynde at bruge dit annoncebudget.",
+        "action": "{count, plural, one {Slå til} other {Slå # til}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Kan forbedres} other {Kan forbedres (#)}}",
+        "open": "Råd fra annoncenetværket for {name} ({count})",
+        "title": "Kan forbedres",
+        "openInNetwork": "Åbn i annoncenetværket",
+        "source": "Råd fra annoncenetværket, ikke fra os."
+      }
+    },
+    "trackingLinks": {
+      "create": "Opret link",
+      "note": "Til netværk, vi endnu ikke kan forbinde: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Linkformaterne følger hver kanals dokumentation og er endnu ikke testet på en rigtig besked.",
+      "empty": "Ingen sporingslinks endnu.",
+      "deleted": "Linket er slettet",
+      "deleteTitle": "Slet dette link?",
+      "deleteBody": "Dets omkostningsposter slettes også. Kunder, der allerede er talt med, forbliver i rapporten uden annoncenavn.",
+      "linkUnavailable": "Denne indbakke kan ikke længere lave linket (afbrudt, eller side, nummer eller botnavn mangler).",
+      "columns": {
+        "ad": "Annonce",
+        "network": "Netværk",
+        "inbox": "Kunder skriver til",
+        "actions": "Handlinger"
+      },
+      "actions": {
+        "copy": "Kopiér link",
+        "enterCost": "Indtast omkostning",
+        "costs": "Omkostninger",
+        "viewReport": "Se i Ads-rapporten",
+        "menuAria": "Handlinger for {name}"
+      },
+      "form": {
+        "title": "Opret et sporingslink",
+        "description": "Navngiv annoncen, vælg hvor kunder skriver til dig, og sæt linket ind i annoncen.",
+        "name": "Annoncenavn",
+        "namePlaceholder": "Banner Zalo januar",
+        "campaign": "Kampagnenavn",
+        "network": "Annoncenetværk",
+        "inbox": "Kunder skriver til",
+        "inboxPlaceholder": "Vælg en indbakke",
+        "noInbox": "Ingen indbakke kan bære et sporingslink. Forbind først en Messenger-, Instagram-, WhatsApp-, Telegram- eller LINE-indbakke.",
+        "noTelegramInbox": "Telegram Ads kan kun linke til en Telegram-bot. Tilslut først en Telegram-indbakke."
+      },
+      "ready": {
+        "title": "Linket er klar",
+        "paste": "Sæt dette link ind i annoncen:",
+        "counted": "Kunder, der trykker på linket og derefter sender en besked, tælles for denne annonce.",
+        "visibleRef": "Kunden vil se \"/ref-…\" skrevet i beskedfeltet og skal sende det uændret.",
+        "telegramBot": "Telegram Ads skal linke til en Telegram-bot.",
+        "done": "Færdig"
+      },
+      "cost": {
+        "title": "Indtast omkostning",
+        "from": "Fra dato",
+        "to": "Til dato",
+        "amount": "Beløb",
+        "currency": "Valuta",
+        "hint": "Omkostningen fordeles ligeligt over de valgte dage (resten på sidste dag).",
+        "saved": "Omkostning gemt"
+      },
+      "costs": {
+        "title": "Omkostninger",
+        "empty": "Ingen omkostning indtastet endnu.",
+        "range": "{from} til {to}",
+        "deleted": "Omkostningspost slettet",
+        "deleteTitle": "Slet denne omkostningspost?",
+        "deleteBody": "Omkostningen for disse dage fjernes fra rapporten."
+      },
+      "errors": {
+        "channelUnsupported": "Denne kanal kan ikke bære et sporingslink.",
+        "nameTaken": "Et andet link har allerede dette navn.",
+        "limit": "Grænsen for sporingslinks er nået.",
+        "invalidDates": "Datoerne er ugyldige: slutdatoen må ikke ligge før startdatoen.",
+        "invalidAmount": "Beløbet er ugyldigt.",
+        "overlap": "En omkostningspost dækker allerede nogle af disse dage.",
+        "currencyMismatch": "Dette links omkostning er i en anden valuta. Brug samme valuta.",
+        "generic": "Noget gik galt. Prøv igen.",
+        "telegramNeedsBot": "Telegram Ads kan kun linke til en Telegram-bot. Vælg en Telegram-indbakke.",
+        "invalidDate": "Angiv en gyldig dato."
+      },
+      "edit": {
+        "title": "Rediger sporingslink",
+        "saved": "Link gemt"
       }
     }
   },

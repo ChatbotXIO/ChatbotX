@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversión de anuncio",
       "lastUserInputTypes": {
@@ -4326,7 +4329,8 @@
       "groupResources": "Recursos",
       "soon": "Pronto",
       "backToMainMenu": "Menú principal",
-      "time": "Tiempo"
+      "time": "Tiempo",
+      "trackingLinks": "Enlaces de seguimiento"
     },
     "soon": {
       "campaigns": "Consulta tus campañas, conjuntos de anuncios y anuncios en un árbol, actívalos o desactívalos y edita presupuestos y calendarios.",
@@ -4723,7 +4727,9 @@
       "levels": {
         "label": "Nivel del informe",
         "ad": "Anuncios",
-        "campaign": "Campañas"
+        "campaign": "Campañas",
+        "adSet": "Conjuntos de anuncios",
+        "adGroup": "Grupos de anuncios"
       },
       "search": "Buscar por nombre o ID",
       "onlyConversations": "Solo filas con conversaciones",
@@ -4747,7 +4753,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "budget": "Presupuesto",
+        "budgetRemaining": "Restante",
+        "reach": "Alcance",
+        "frequency": "Frecuencia",
+        "newMessagingConversations": "Nuevos contactos por mensaje",
+        "messagingConversationsStarted": "Conversaciones por mensaje iniciadas",
+        "leads": "Clientes potenciales (Meta)",
+        "purchases": "Compras",
+        "purchaseValue": "Valor de conversión de compras",
+        "purchaseRoas": "ROAS",
+        "comments": "Comentarios en la publicación",
+        "costPerClosedOrder": "Costo por pedido cerrado",
+        "revenuePerSpend": "Ingresos / gasto",
+        "conversions": "Conversiones (Google)",
+        "conversionsValue": "Valor de conversión (Google)",
+        "allConversions": "Todas las conversiones (Google)"
       },
       "help": {
         "conversations": "Un mensaje directo de un cliente sin mensajes directos en ningún sentido en los 7 días anteriores, atribuido al clic más reciente en un anuncio en ese chat dentro de 7 días.",
@@ -4759,10 +4781,26 @@
         "revenue": "Total de pedidos cerrados, una línea por moneda, nunca sumadas entre sí.",
         "spend": "Lo que cobró la red publicitaria en el período, en la moneda y zona horaria de la cuenta publicitaria.",
         "impressions": "Cuántas veces la red publicitaria mostró el anuncio.",
-        "clicks": "Clics que contó la red publicitaria. Se totaliza solo al elegir una red.",
-        "ctr": "Clics divididos entre impresiones. Se totaliza solo al elegir una red.",
-        "cpc": "Gasto dividido entre clics. Se totaliza solo al elegir una red.",
-        "cpm": "Gasto por cada 1.000 impresiones."
+        "clicks": "Meta: clics en el enlace. Google: todos los clics en el anuncio. Solo se suma cuando se elige una red.",
+        "ctr": "Clics divididos por impresiones (Meta: clics en el enlace). Solo se suma cuando se elige una red.",
+        "cpc": "Gasto dividido por clics (Meta: clics en el enlace). Solo se suma cuando se elige una red.",
+        "cpm": "Gasto por cada 1.000 impresiones.",
+        "budget": "El máximo fijado para gastar, por día o para todo el tiempo. Un conjunto de anuncios o un anuncio muestra el presupuesto del que gasta, fijado en su campaña o conjunto.",
+        "budgetRemaining": "Presupuesto total menos lo gastado.",
+        "reach": "Personas que vieron el anuncio al menos una vez: la cifra propia de la red para la fila, nunca sumada entre filas.",
+        "frequency": "Impresiones por persona alcanzada. Nunca se suma entre filas.",
+        "newMessagingConversations": "Personas que escribieron por primera vez, según Meta. Google y TikTok no tienen esta cifra.",
+        "messagingConversationsStarted": "Conversaciones iniciadas desde el anuncio, según la red.",
+        "leads": "Cada cliente potencial que Meta cuenta para el anuncio: la cifra de Meta, no los números de teléfono contados en ChatbotX.",
+        "purchases": "Compras registradas por la red.",
+        "purchaseValue": "Dinero de las compras registradas por la red.",
+        "purchaseRoas": "Valor de conversión de compras dividido por el gasto, según las cifras de la red.",
+        "comments": "Comentarios contados por la red.",
+        "costPerClosedOrder": "Gasto dividido por pedidos cerrados.",
+        "revenuePerSpend": "Ingresos en ChatbotX divididos por el gasto, en la misma moneda.",
+        "conversions": "Conversiones según Google: solo las acciones que cuentan en Conversiones. Google puede atribuir parte de una conversión. Con total solo al elegir una red.",
+        "conversionsValue": "El valor de esas conversiones según Google, en la moneda de la cuenta publicitaria. Con total solo al elegir una red.",
+        "allConversions": "Cada acción de conversión que Google registra para el anuncio, también las que no cuentan en Conversiones. Con total solo al elegir una red."
       },
       "row": {
         "unknownAd": "Anuncio desconocido",
@@ -4770,16 +4808,31 @@
         "adWithId": "Anuncio de {network} {id}",
         "googleAdWithId": "Anuncio de Google {adId} · grupo de anuncios {adGroupId}",
         "campaignWithId": "Campaña de {network} {id}",
-        "noNetwork": "Red publicitaria desconocida"
+        "noNetwork": "Red publicitaria desconocida",
+        "adSetWithId": "Conjunto de anuncios de {network} {id}",
+        "unknownAdSet": "Conjunto de anuncios desconocido",
+        "performanceMax": "Performance Max: Google no tiene grupos de anuncios ni anuncios para ella.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Grupo de anuncios de Google {id}"
       },
       "missing": {
         "noNetwork": "El clic no indicó de qué red publicitaria venía.",
         "notConnected": "{network} no está conectado, por eso no se muestran sus cifras.",
         "unavailable": "No se pudieron leer las cifras de {network} en este momento.",
-        "campaignOnly": "{network} da sus cifras solo por campaña. Mira el nivel Campañas.",
         "notReturned": "{network} no devolvió esta fila para el período.",
         "acrossNetworks": "No se suma entre redes. Elige una red para ver el total.",
-        "noNetworkData": "No hay cifras de la red publicitaria para estas filas."
+        "noNetworkData": "No hay cifras de la red publicitaria para estas filas.",
+        "unsupported": "{network} no tiene esta cifra.",
+        "unsupportedHere": "{network} solo tiene esta cifra en: {levels}.",
+        "notReadYet": "Todavía no leemos las cifras de {network}.",
+        "narrowed": "{network} da cifras de toda la campaña, así que no se muestran con un filtro de canal o bandeja de entrada.",
+        "summedAds": "Con un filtro de canal o bandeja de entrada esta fila es la suma de sus anuncios, y las personas alcanzadas no se pueden sumar.",
+        "noBudget": "No hay presupuesto fijado en este nivel.",
+        "otherCurrency": "Los ingresos y el gasto están en monedas distintas.",
+        "severalCurrencies": "El gasto está en varias monedas, así que no se divide por pedidos.",
+        "noTotal": "Los presupuestos no se suman.",
+        "noTotalReach": "No se suma: una persona puede ver varios anuncios.",
+        "reachRangeTooLong": "{network} da el alcance solo para periodos de hasta 92 días."
       },
       "coverage": {
         "title": "Faltan algunas cifras de la red publicitaria. Nuestras cifras están completas.",
@@ -4805,7 +4858,8 @@
       "infoTip": {
         "title": "Cómo cuenta esta página",
         "body": "Todas las redes (Meta, Google, TikTok) siguen una regla: una conversación, un teléfono o un pedido se atribuye al clic más reciente del cliente en un anuncio dentro de 7 días. También se cuentan los pedidos. Los días anteriores al inicio del conteo muestran \"-\". Los informes leídos por la API quedan como estaban.",
-        "dismiss": "Entendido"
+        "dismiss": "Entendido",
+        "linkClicks": "Las columnas de clics de Meta ahora usan clics en el enlace (menos clics, CTR más bajo, CPC más alto). La API mantiene los campos de todos los clics."
       },
       "sortCurrency": "Ordenar importes en",
       "noMatch": "Nada coincide con los filtros",
@@ -4817,6 +4871,210 @@
       },
       "rowActions": {
         "seeContacts": "Ver contactos que hicieron clic en este anuncio"
+      },
+      "budget": {
+        "daily": "Diario",
+        "lifetime": "Total",
+        "of": {
+          "campaign": "Presupuesto de la campaña",
+          "adSet": "Presupuesto del conjunto de anuncios"
+        },
+        "shared": "Presupuesto compartido, campañas que lo usan: {count}"
+      },
+      "status": {
+        "delivery": "Entrega: {status}",
+        "switchOn": "Interruptor: activado",
+        "switchOff": "Interruptor: desactivado",
+        "review": "{count, plural, one {# nota de revisión} other {# notas de revisión}}"
+      },
+      "drill": {
+        "label": "Viendo dentro de",
+        "clear": "Mostrar todo"
+      },
+      "summedAdsNote": "Con un filtro de canal o bandeja de entrada, las cifras de la red de una campaña o conjunto de anuncios son la suma de sus anuncios coincidentes, así que no se muestran el alcance ni la frecuencia.",
+      "performanceMaxNote": "Las campañas Performance Max de Google ({count}) no tienen grupos de anuncios ni anuncios, así que esta pestaña suma menos que Campañas.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Anuncio de búsqueda responsivo",
+        "EXPANDED_TEXT_AD": "Anuncio de texto expandido",
+        "TEXT_AD": "Anuncio de texto",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Anuncio dinámico de búsqueda",
+        "CALL_AD": "Anuncio de llamada",
+        "RESPONSIVE_DISPLAY_AD": "Anuncio de display responsivo",
+        "SHOPPING_PRODUCT_AD": "Anuncio de Shopping",
+        "APP_AD": "Anuncio de aplicación"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Personalizar columnas",
+      "title": "Personalizar columnas",
+      "description": "Elige las columnas del informe de anuncios. Cada cambio se guarda para ti.",
+      "presets": "Plantillas",
+      "preset": {
+        "performance": "Rendimiento",
+        "leads": "Clientes potenciales",
+        "sales": "Ventas",
+        "messages": "Mensajes",
+        "delivery": "Entrega"
+      },
+      "shown": "Mostradas ({count})",
+      "reorderHint": "Arrastra un asa para reordenar, o enfócala y usa Espacio y las flechas.",
+      "move": "Mover {column}",
+      "search": "Buscar columnas"
+    },
+    "viewPreferences": {
+      "reset": "Restablecer",
+      "done": "Listo",
+      "saveError": "No se pudo guardar tu vista. Inténtalo de nuevo."
+    },
+    "overviewCards": {
+      "label": "Tarjetas del resumen",
+      "edit": "Editar tarjetas",
+      "description": "Elige las cifras que se muestran en el resumen.",
+      "networkLeftOut": "No incluye datos de {networks}.",
+      "networkNone": "Aún no hay datos de ninguna red publicitaria."
+    },
+    "output": {
+      "download": "Descargar CSV",
+      "downloading": "Descargando…",
+      "print": "Imprimir",
+      "downloadFailed": "No se pudo descargar el archivo. Inténtalo de nuevo.",
+      "tooLarge": {
+        "tooManyRows": "El informe tiene más de 10.000 filas. Acota el período, la red, el canal o las bandejas de entrada para descargarlo.",
+        "rangeTooLong": "El período supera los 366 días. Elige uno más corto para descargarlo.",
+        "fileTooLarge": "El archivo superaría los 8 MB. Elige menos columnas o un período más corto."
+      },
+      "printSummary": {
+        "dates": "Fechas",
+        "search": "Búsqueda",
+        "allInboxes": "Todas las bandejas"
+      }
+    },
+    "entity": {
+      "statusColumn": "Activar/Desactivar",
+      "selectColumn": "Seleccionar filas",
+      "select": "Seleccionar {name}",
+      "turnOnRow": "Activar {name}",
+      "turnOffRow": "Desactivar {name}",
+      "wait": "Espera {seconds} s antes de volver a cambiarlo",
+      "status": {
+        "failed": "No se pudo enviar el cambio. Inténtalo de nuevo."
+      },
+      "result": {
+        "updated": "Cambiado",
+        "unchanged": "Ya estaba así",
+        "rejected": "Sin cambios",
+        "unverified": "Sin confirmar: revisa el estado antes de reintentar"
+      },
+      "code": {
+        "invalidId": "ID no válido",
+        "notFound": "no está en tus cuentas publicitarias conectadas",
+        "notConnected": "ninguna red publicitaria conectada",
+        "notSupported": "esta red aún no puede hacer esto aquí",
+        "inventoryUnavailable": "no se pudo leer la cuenta publicitaria ahora",
+        "tooSoon": "cambiado hace menos de 30 segundos",
+        "throttled": "la red está limitando las solicitudes: inténtalo más tarde",
+        "permissionMissing": "a la conexión le falta permiso",
+        "reconnectRequired": "vuelve a conectar la red publicitaria",
+        "providerRejected": "la red rechazó el cambio",
+        "providerUnavailable": "la red no responde",
+        "writeUnconfirmed": "la red no confirmó el cambio",
+        "readBackFailed": "no se pudo leer el nuevo estado"
+      },
+      "bulk": {
+        "label": "Filas seleccionadas",
+        "selected": "{count, plural, one {# fila seleccionada} other {# filas seleccionadas}}",
+        "max": "Como máximo {max} filas a la vez",
+        "turnOn": "Activar",
+        "turnOff": "Desactivar",
+        "clear": "Quitar selección"
+      },
+      "confirm": {
+        "title": "{count, plural, one {¿Activar # elemento?} other {¿Activar # elementos?}}",
+        "body": "Una vez activo, puede empezar a gastar tu presupuesto publicitario de inmediato.",
+        "action": "{count, plural, one {Activar} other {Activar #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Necesita mejoras} other {Necesita mejoras (#)}}",
+        "open": "Consejos de la red publicitaria para {name} ({count})",
+        "title": "Necesita mejoras",
+        "openInNetwork": "Abrir en la red publicitaria",
+        "source": "Consejos enviados por la red publicitaria, no por nosotros."
+      }
+    },
+    "trackingLinks": {
+      "create": "Crear enlace",
+      "note": "Para redes que aún no podemos conectar: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Los formatos de enlace siguen la documentación de cada canal y aún no se han probado con un mensaje real.",
+      "empty": "Aún no hay enlaces de seguimiento.",
+      "deleted": "Enlace eliminado",
+      "deleteTitle": "¿Eliminar este enlace?",
+      "deleteBody": "Sus registros de coste también se eliminan. Los clientes ya contados siguen en el informe, sin nombre de anuncio.",
+      "linkUnavailable": "Esta bandeja ya no puede generar el enlace (está desconectada o falta la página, el número o el nombre del bot).",
+      "columns": {
+        "ad": "Anuncio",
+        "network": "Red",
+        "inbox": "Los clientes escriben a",
+        "actions": "Acciones"
+      },
+      "actions": {
+        "copy": "Copiar enlace",
+        "enterCost": "Introducir coste",
+        "costs": "Costes",
+        "viewReport": "Ver en el informe de Ads",
+        "menuAria": "Acciones de {name}"
+      },
+      "form": {
+        "title": "Crear un enlace de seguimiento",
+        "description": "Pon nombre al anuncio, elige dónde te escriben los clientes y pega el enlace en el anuncio.",
+        "name": "Nombre del anuncio",
+        "namePlaceholder": "Banner Zalo enero",
+        "campaign": "Nombre de la campaña",
+        "network": "Red publicitaria",
+        "inbox": "Los clientes escriben a",
+        "inboxPlaceholder": "Selecciona una bandeja",
+        "noInbox": "Ninguna bandeja puede llevar un enlace de seguimiento. Conecta primero una bandeja de Messenger, Instagram, WhatsApp, Telegram o LINE.",
+        "noTelegramInbox": "Telegram Ads solo puede enlazar a un bot de Telegram. Conecta primero una bandeja de Telegram."
+      },
+      "ready": {
+        "title": "Enlace listo",
+        "paste": "Pega este enlace en el anuncio:",
+        "counted": "Los clientes que pulsan el enlace y luego envían un mensaje se cuentan para este anuncio.",
+        "visibleRef": "El cliente verá \"/ref-…\" escrito en el cuadro de mensaje y debe enviarlo sin cambios.",
+        "telegramBot": "Telegram Ads debe enlazar a un bot de Telegram.",
+        "done": "Hecho"
+      },
+      "cost": {
+        "title": "Introducir coste",
+        "from": "Desde",
+        "to": "Hasta",
+        "amount": "Importe",
+        "currency": "Moneda",
+        "hint": "El coste se reparte por igual entre los días elegidos (el resto en el último día).",
+        "saved": "Coste guardado"
+      },
+      "costs": {
+        "title": "Costes",
+        "empty": "Aún no se ha introducido ningún coste.",
+        "range": "{from} a {to}",
+        "deleted": "Registro de coste eliminado",
+        "deleteTitle": "¿Eliminar este registro de coste?",
+        "deleteBody": "El coste de estos días se quita del informe."
+      },
+      "errors": {
+        "channelUnsupported": "Este canal no puede llevar un enlace de seguimiento.",
+        "nameTaken": "Otro enlace ya tiene este nombre.",
+        "limit": "Se alcanzó el límite de enlaces de seguimiento.",
+        "invalidDates": "Las fechas no son válidas: la fecha final no puede ser anterior a la inicial.",
+        "invalidAmount": "El importe no es válido.",
+        "overlap": "Un registro de coste ya cubre algunos de estos días.",
+        "currencyMismatch": "El coste de este enlace está en otra moneda. Usa la misma moneda.",
+        "generic": "Algo salió mal. Inténtalo de nuevo.",
+        "telegramNeedsBot": "Telegram Ads solo puede enlazar a un bot de Telegram. Elige una bandeja de Telegram.",
+        "invalidDate": "Introduce una fecha válida."
+      },
+      "edit": {
+        "title": "Editar enlace de seguimiento",
+        "saved": "Enlace guardado"
       }
     }
   },

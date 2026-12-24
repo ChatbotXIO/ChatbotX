@@ -2,6 +2,8 @@ import { accountApiTokenRelations } from "./account-api-token"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
 import { adsSettingsRelations } from "./ads-settings"
+import { adsTrackingLinkRelations } from "./ads-tracking-link"
+import { adsViewPreferenceRelations } from "./ads-view-preference"
 import { aiAgentRelations } from "./ai-agent"
 import { aiConversationSourceRelations } from "./ai-conversation-source"
 import { aiEmbeddingRelations } from "./ai-embedding"
@@ -387,6 +389,8 @@ export const relations = {
   ...integrationGoogleAdsRelations,
   ...googleAdsConversionEventRelations,
   ...adsSettingsRelations,
+  ...adsTrackingLinkRelations,
+  ...adsViewPreferenceRelations,
   ...googleAdsSettingsRelations,
   ...tiktokEventsRelations,
   ...integrationGoogleCalendarRelations,

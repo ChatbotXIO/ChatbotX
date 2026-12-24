@@ -3,14 +3,27 @@ import {
   attributedAdsLevels,
   attributedAdsSortKeys,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
-import { parseAsBoolean, parseAsStringLiteral } from "nuqs"
+import { createParser, parseAsBoolean, parseAsStringLiteral } from "nuqs"
 import { adsPageParsers } from "./ads-overview-search-params"
 import { adsTimeParsers } from "./ads-time-search-params"
 
+/** The report refuses a longer entity id. */
+const MAX_ENTITY_ID_LENGTH = 256
+
+/** A campaign or ad set id as the report takes it; empty or too long reads as absent. */
+const parseEntityId = createParser<string>({
+  parse: (value) => {
+    const id = value.trim()
+    return id.length > 0 && id.length <= MAX_ENTITY_ID_LENGTH ? id : null
+  },
+  serialize: String,
+})
+
 /**
  * The Ads page's URL state: the range (its hours only come from a link: the
- * report counts whole days), level, network, channel, inboxes, search, sort
- * and paging. Defaults stay out of the URL.
+ * report counts whole days), level, the campaign and ad set drilled into,
+ * network, channel, inboxes, search, sort and paging. Defaults stay out of the
+ * URL.
  */
 export const adsAttributedParsers = {
   from: adsTimeParsers.from,
@@ -18,6 +31,10 @@ export const adsAttributedParsers = {
   fromHour: adsTimeParsers.fromHour,
   toHour: adsTimeParsers.toHour,
   level: parseAsStringLiteral(attributedAdsLevels.options).withDefault("ad"),
+  /** Drilled into a campaign: its ad sets (or, without ad sets, its ads). */
+  campaignId: parseEntityId,
+  /** Drilled into an ad set: its ads. */
+  adSetId: parseEntityId,
   network: adsTimeParsers.network,
   channel: adsTimeParsers.channel,
   inboxIds: adsTimeParsers.inboxIds,

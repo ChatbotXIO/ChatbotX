@@ -33,6 +33,12 @@ export const mocks = {
   accountInsights: vi.fn(),
   dailyInsights: vi.fn(),
   lookup: vi.fn(),
+  /** Campaign and ad set inventory (`listAccountCampaigns`, `listAccountAdSets`). */
+  campaigns: vi.fn(),
+  adSets: vi.fn(),
+  /** Level insights (`getCampaignInsights`, `getAdSetInsights`). */
+  campaignInsights: vi.fn(),
+  adSetInsights: vi.fn(),
   /** Conversations per ad (`countConversationsByAd`). */
   funnel: vi.fn(),
   /** Conversations per day and ad (`countConversationsByDayAndAd`). */
@@ -120,6 +126,10 @@ export const redisModule = {
       })
       return Promise.resolve(true)
     },
+    getKeyOwner: (key: string) => {
+      const entry = live(key)
+      return Promise.resolve(entry ? (JSON.parse(entry.value) as string) : null)
+    },
     renewKeyIfOwner: (key: string, owner: string, ttl: number) => {
       const entry = live(key)
       if (entry && entry.value === JSON.stringify(owner)) {
@@ -128,6 +138,21 @@ export const redisModule = {
       }
       return Promise.resolve(false)
     },
+    replaceKeyIfOwner: (
+      key: string,
+      owner: string,
+      nextOwner: string,
+      ttl: number,
+    ) => {
+      if (live(key)?.value !== JSON.stringify(owner)) {
+        return Promise.resolve(false)
+      }
+      mocks.kv.set(key, {
+        value: JSON.stringify(nextOwner),
+        expiresAt: Date.now() + ttl * 1000,
+      })
+      return Promise.resolve(true)
+    },
     releaseKeyIfOwner: (key: string, owner: string) => {
       guard("releaseKeyIfOwner")
       if (live(key)?.value === JSON.stringify(owner)) {
@@ -135,7 +160,13 @@ export const redisModule = {
       }
       return Promise.resolve(true)
     },
+    getNumber: (key: string) => {
+      guard("getNumber")
+      const entry = live(key)
+      return Promise.resolve(entry ? Number(entry.value) : null)
+    },
     incrWithWindow: (key: string, ttl: number) => {
+      guard("incrWithWindow")
       const entry = live(key)
       const next = (entry ? Number(entry.value) : 0) + 1
       mocks.kv.set(key, {
@@ -219,6 +250,10 @@ export const metaReaders = {
       ? mocks.dailyInsights(args)
       : mocks.accountInsights(args),
   listAdsByIds: mocks.lookup,
+  listAccountCampaigns: mocks.campaigns,
+  listAccountAdSets: mocks.adSets,
+  getCampaignInsights: mocks.campaignInsights,
+  getAdSetInsights: mocks.adSetInsights,
 }
 
 export const conversationCountsModule = {
@@ -335,6 +370,14 @@ export function resetAdsReportMocks(): void {
     truncated: false,
   })
   mocks.lookup.mockReset().mockResolvedValue([])
+  mocks.campaigns.mockReset().mockResolvedValue({ data: [], truncated: false })
+  mocks.adSets.mockReset().mockResolvedValue({ data: [], truncated: false })
+  mocks.campaignInsights
+    .mockReset()
+    .mockResolvedValue({ data: [], truncated: false })
+  mocks.adSetInsights
+    .mockReset()
+    .mockResolvedValue({ data: [], truncated: false })
   mocks.funnel.mockReset().mockResolvedValue([])
   mocks.dailyFunnel.mockReset().mockResolvedValue([])
   mocks.dailyEvents.mockReset().mockResolvedValue([])

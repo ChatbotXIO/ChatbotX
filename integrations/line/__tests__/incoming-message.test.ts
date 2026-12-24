@@ -75,6 +75,54 @@ describe("replyTokenKey", () => {
 })
 
 describe("receiveMessage", () => {
+  // The text a tracking link's `oaMessage` URL pre-fills, as LINE's message
+  // event documents a text message (developers.line.biz Messaging API
+  // reference): docs only, not checked on a real payload.
+  test("a /ref-at_ tracking text becomes the ref, not the customer's words", async () => {
+    const result = await run(
+      buildCtx(),
+      messageEvent({ id: "m-ref", type: "text", text: "/ref-at_2bX9" }),
+    )
+
+    expect(result?.ref).toBe("at_2bX9")
+    expect(result?.message?.text).toBeUndefined()
+  })
+
+  test("text that only mentions /ref- later, or a bare prefix, is a plain message", async () => {
+    const later = await run(
+      buildCtx(),
+      messageEvent({ id: "m-1", type: "text", text: "hi /ref-at_2bX9" }),
+    )
+    const bare = await run(
+      buildCtx(),
+      messageEvent({ id: "m-2", type: "text", text: "/ref-" }),
+    )
+
+    expect(later?.ref).toBeNull()
+    expect(later?.message?.text).toBe("hi /ref-at_2bX9")
+    expect(bare?.ref).toBeNull()
+  })
+
+  test("any /ref- that is not a complete tracking ref stays the customer's text", async () => {
+    const texts = [
+      "/ref-summer_sale",
+      "/ref-qr_menu",
+      "/ref-pl_2bX9",
+      "/ref-at_",
+      "/ref-at_2bX9 please call me",
+      "/ref-at_123456789012",
+      "/ref-at_zzzzzzzzzzz",
+    ]
+    for (const [index, text] of texts.entries()) {
+      const result = await run(
+        buildCtx(),
+        messageEvent({ id: `m-other-${index}`, type: "text", text }),
+      )
+      expect(result?.ref).toBeNull()
+      expect(result?.message?.text).toBe(text)
+    }
+  })
+
   test("maps text", async () => {
     const result = await run(
       buildCtx(),

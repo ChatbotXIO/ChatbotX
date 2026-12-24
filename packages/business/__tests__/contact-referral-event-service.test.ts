@@ -183,6 +183,63 @@ describe("contactReferralEventService.recordAdTouches", () => {
   })
 })
 
+describe("contactReferralEventService.recordWebClick (docs only, not checked on a real payload)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  const webClick = (pageUrl: string | null) =>
+    contactReferralEventService.recordWebClick({
+      workspaceId: "1",
+      contactId: "2",
+      contactInboxId: "3",
+      pageUrl,
+      occurredAt: occurrence.occurredAt,
+    })
+
+  test("logs each landing-page click id as an `Ad unknown` webchat touch", async () => {
+    await webClick("https://shop.example/landing?fbclid=IwAR0&wbraid=w1#top")
+
+    const rows = mocks.insertIgnoreDuplicate.mock.calls.map(([row]) => row)
+    expect(rows).toEqual([
+      expect.objectContaining({
+        type: "ad",
+        channel: "webchat",
+        provider: "google",
+        clickIdType: "wbraid",
+        clickId: "w1",
+        adId: null,
+        campaignId: null,
+        sourceUrl: "https://shop.example/landing",
+        dedupKey: "wbraid:w1",
+      }),
+      expect.objectContaining({
+        provider: "meta",
+        clickIdType: "fbclid",
+        clickId: "IwAR0",
+        adId: null,
+        dedupKey: "fbclid:IwAR0",
+      }),
+    ])
+    expect(mocks.recordActivity).toHaveBeenCalledTimes(1)
+  })
+
+  test("a page without a click id writes nothing", async () => {
+    await webClick("https://shop.example/landing?utm_source=zalo")
+    await webClick(null)
+
+    expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
+  })
+
+  test("a failed write is contained: the guest and its message are never failed by it", async () => {
+    mocks.insertIgnoreDuplicate.mockRejectedValueOnce(new Error("boom"))
+
+    await expect(
+      webClick("https://shop.example/?ttclid=E.C.P"),
+    ).resolves.toEqual([])
+  })
+})
+
 describe("contactReferralEventService.findAttributedTouchId", () => {
   beforeEach(() => {
     vi.clearAllMocks()

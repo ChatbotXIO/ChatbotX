@@ -289,6 +289,17 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/ads/conversion-rules": "ads:create-conversion-rule",
   "PATCH /v1/ads/conversion-rules/{id}": "ads:update-conversion-rule",
   "DELETE /v1/ads/conversion-rules/{id}": "ads:delete-conversion-rule",
+  // Tracking links and their cost entries: the derived names collide in pairs
+  // (`ads:tracking-links` for both GET and POST, and so on).
+  "GET /v1/ads/tracking-links": "ads:list-tracking-links",
+  "POST /v1/ads/tracking-links": "ads:create-tracking-link",
+  "PATCH /v1/ads/tracking-links/{id}": "ads:update-tracking-link",
+  "DELETE /v1/ads/tracking-links/{id}": "ads:delete-tracking-link",
+  "GET /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
+    "ads:list-cost-entries",
+  "POST /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
+    "ads:create-cost-entry",
+  "DELETE /v1/ads/cost-entries/{id}": "ads:delete-cost-entry",
   "POST /v1/mini-apps/{id}/publish-whatsapp": "mini-apps:publish-whatsapp",
   "GET /v1/mini-apps/{id}/flow-json": "mini-apps:flow-json",
   "POST /v1/mini-apps/{id}/duplicate": "mini-apps:duplicate",

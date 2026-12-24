@@ -5,9 +5,16 @@ import {
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import {
+  AD_ACCOUNT_ID_MAX_LENGTH,
+  adsBudgetSchema,
+  adsLevels,
+  adsReviewFeedbackSchema,
   CURRENCY_RE,
+  conversionMetricsShape,
   MAX_PER_PAGE,
   MAX_SEARCH_LENGTH,
+  META_AD_ACCOUNT_ID_RE,
+  networkMetricsShape,
   rowStatusSchema,
 } from "../ads-analytics/ad-performance-report-schema"
 import {
@@ -20,9 +27,10 @@ import {
 /** More matching rows than this is `tooLarge`: never a truncated report. */
 export const MAX_ATTRIBUTED_ADS_ROWS = 10_000
 const DEFAULT_PER_PAGE = 25
-const MAX_CAMPAIGN_ID_LENGTH = 256
+const MAX_ENTITY_ID_LENGTH = 256
 
-export const attributedAdsLevels = z.enum(["ad", "campaign"])
+/** The report's levels: the networks' levels. */
+export const attributedAdsLevels = adsLevels
 export type AttributedAdsLevel = z.infer<typeof attributedAdsLevels>
 
 export const attributedAdsSortKeys = z.enum([
@@ -40,6 +48,21 @@ export const attributedAdsSortKeys = z.enum([
   "ctr",
   "cpc",
   "cpm",
+  "reach",
+  "frequency",
+  "linkClicks",
+  "linkCtr",
+  "linkCpc",
+  "leads",
+  "newMessagingConversations",
+  "messagingConversationsStarted",
+  "purchases",
+  "purchaseValue",
+  "purchaseRoas",
+  "comments",
+  "conversions",
+  "conversionsValue",
+  "allConversions",
 ])
 export type AttributedAdsSortKey = z.infer<typeof attributedAdsSortKeys>
 
@@ -49,6 +72,9 @@ export const MONEY_SORT_KEYS: ReadonlySet<AttributedAdsSortKey> = new Set([
   "spend",
   "cpc",
   "cpm",
+  "linkCpc",
+  "purchaseValue",
+  "conversionsValue",
 ])
 
 /** The sort of a report request that names none. */
@@ -73,11 +99,22 @@ export const adsAttributedAdsQuerySchema = z
     level: attributedAdsLevels
       .default("ad")
       .describe(
-        "`ad`: one row per ad (`network` + `adKey`). `campaign`: one row per campaign (`network` + `campaignId`), the sum of its ads.",
+        "`ad`: one row per ad (`network` + `adKey`). `adSet`: one row per ad set (`network` + `adSetId`; for Google, its ad group). `campaign`: one row per campaign (`network` + `campaignId`). Our numbers of a parent row are its ads' facts; its network numbers are the network's own at that level (see `networkData`). Google Performance Max campaigns have no ad group and no ad: they have a campaign row only (`networkCoverage[].performanceMaxCampaignIds`).",
       ),
     network: contactActivityAdProviders
       .optional()
       .describe("Only rows of this ad network. Omit for every network."),
+    adAccountId: z
+      .string()
+      .max(AD_ACCOUNT_ID_MAX_LENGTH)
+      .regex(
+        META_AD_ACCOUNT_ID_RE,
+        "Meta ad account ids look like act_<digits>",
+      )
+      .optional()
+      .describe(
+        "Only rows of this Meta ad account (`act_<digits>`, as `id` from `ads.listReportingAdAccounts`): the rows Meta lists in it now, with our numbers of their ads. Rows of other networks, and ads Meta does not list (no `adAccountId`), are left out; totals cover the kept rows only.",
+      ),
     channel: timeFilters.channel,
     inboxIds: timeFilters.inboxIds,
     phoneCountMode: timeFilters.phoneCountMode,
@@ -85,10 +122,19 @@ export const adsAttributedAdsQuerySchema = z
       .string()
       .trim()
       .min(1)
-      .max(MAX_CAMPAIGN_ID_LENGTH)
+      .max(MAX_ENTITY_ID_LENGTH)
       .optional()
       .describe(
-        "Only rows of this campaign, as `campaignId` of a row (with `level: ad`, the ads of one campaign).",
+        "Only rows of this campaign, as `campaignId` of a row (with `level: adSet` or `ad`, the ad sets or ads of one campaign).",
+      ),
+    adSetId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(MAX_ENTITY_ID_LENGTH)
+      .optional()
+      .describe(
+        "Only rows of this ad set, as `adSetId` of a row (with `level: ad`, the ads of one ad set).",
       ),
     search: z
       .string()
@@ -96,7 +142,7 @@ export const adsAttributedAdsQuerySchema = z
       .max(MAX_SEARCH_LENGTH)
       .optional()
       .describe(
-        "Only rows whose name, campaign name, `adKey` or `campaignId` contains this text (case-insensitive).",
+        "Only rows whose name, campaign name, ad set name, `adKey`, `adSetId` or `campaignId` contains this text (case-insensitive).",
       ),
     withConversationsOnly: z
       .boolean()
@@ -105,7 +151,7 @@ export const adsAttributedAdsQuerySchema = z
     sortBy: attributedAdsSortKeys
       .default(ATTRIBUTED_ADS_DEFAULT_SORT.sortBy)
       .describe(
-        "The column to sort by, over every matching row before paging. Rows without a value come last in either direction; ties are broken by `key`. `revenue`, `spend`, `cpc` and `cpm` need `sortCurrency`.",
+        "The column to sort by, over every matching row before paging. Rows without a value come last in either direction; ties are broken by `key`. `revenue`, `spend`, `cpc`, `cpm`, `linkCpc`, `purchaseValue` and `conversionsValue` need `sortCurrency`.",
       ),
     sortDirection: z
       .enum(["asc", "desc"])
@@ -116,7 +162,7 @@ export const adsAttributedAdsQuerySchema = z
       .regex(CURRENCY_RE, "An ISO 4217 code such as USD")
       .optional()
       .describe(
-        "The currency (ISO 4217) an amount sort compares in; rows with no amount in it come last. Required when `sortBy` is `revenue`, `spend`, `cpc` or `cpm`.",
+        "The currency (ISO 4217) an amount sort compares in; rows with no amount in it come last. Required when `sortBy` is an amount (`revenue`, `spend`, `cpc`, `cpm`, `linkCpc`, `purchaseValue`, `conversionsValue`).",
       ),
     page: z.number().int().min(1).default(1).describe("Page number, from 1."),
     perPage: z
@@ -165,40 +211,80 @@ const ownMetricsSchema = z.object(ownMetricsShape)
 export type AttributedAdsOwnMetrics = z.infer<typeof ownMetricsSchema>
 
 const deliveryShape = {
-  currency: z.string().describe("ISO 4217 code of `spend`, `cpc` and `cpm`."),
-  spend: z.number(),
+  currency: z
+    .string()
+    .describe("ISO 4217 code of every amount (`spend`, `cpc`, `cpm`, ...)."),
+  ...networkMetricsShape,
   impressions: z.number().int(),
-  clicks: z.number().int(),
-  ctr: z
+  clicks: z
     .number()
-    .nullable()
-    .describe("Clicks per impression in percent; null with no impression."),
-  cpc: z.number().nullable().describe("Spend per click; null with no click."),
-  cpm: z
-    .number()
-    .nullable()
-    .describe("Spend per 1,000 impressions; null with no impression."),
+    .int()
+    .describe(
+      "All clicks (Meta `clicks`), as before; `linkClicks` are the link clicks.",
+    ),
+  ctr: networkMetricsShape.ctr.describe(
+    "All-click CTR, in percent; null with no impression.",
+  ),
+  cpc: networkMetricsShape.cpc.describe(
+    "Spend per click (all clicks); null with no click.",
+  ),
+  cpm: networkMetricsShape.cpm.describe(
+    "Spend per 1,000 impressions; null with no impression.",
+  ),
+  reach: networkMetricsShape.reach.describe(
+    "People reached, the network's own number at the row's level; never added up (null on a row summed from its ads). Google: campaign rows only, and only for ranges up to 92 days (`networkCoverage[].reachNotRead`).",
+  ),
+  ...conversionMetricsShape,
 }
 
 const networkDataSchema = z
   .object({
     ...deliveryShape,
+    budget: adsBudgetSchema
+      .extend({
+        sharedCampaignCount: z
+          .number()
+          .int()
+          .nullable()
+          .describe(
+            "Google: the budget is shared, by this many campaigns (spending on one leaves less for the others). Null when it is not shared.",
+          ),
+      })
+      .nullable()
+      .describe(
+        "The budget the row spends from: the campaign's when set there, else the ad set's (`ownerLevel`, `ownerId`); shown on every row under it, never added up. Google budgets are always the campaign's, with no `remaining`.",
+      ),
     status: rowStatusSchema
       .nullable()
       .describe(
-        "The ad's delivery status on the network (`level: ad`, Meta only); null otherwise.",
+        "The row's delivery status on the network (Meta, every level). Null for Google (its delivery status is not read; `configuredStatus` is its switch) and when the network did not return it.",
       ),
+    configuredStatus: z
+      .string()
+      .nullable()
+      .describe(
+        "The row's own switch on the network (Meta `status`: `ACTIVE`, `PAUSED`, ...; Google `status`: `ENABLED`, `PAUSED`, `REMOVED`), apart from its delivery; null when not read.",
+      ),
+    effectiveStatus: z
+      .string()
+      .nullable()
+      .describe(
+        "The network's own delivery status (Meta `effective_status`), which `status` is derived from.",
+      ),
+    reviewFeedback: z
+      .array(adsReviewFeedbackSchema)
+      .describe("Meta's review notes (`level: ad` only; empty otherwise)."),
   })
   .nullable()
   .describe(
-    "What the ad network reports for the range, in the ad account's timezone: Meta per ad (a campaign row sums its ads), Google per campaign only (null on its ad rows), TikTok none yet. Null when the network did not return the row or could not be read (`networkCoverage`). Always the whole ad's delivery: `channel` and `inboxIds` do not narrow it.",
+    "What the ad network reports for the range, in the ad account's timezone. Without `channel` and `inboxIds`, the network's own numbers at the row's level (a campaign's reach is the campaign's, never a sum of its ads). With `channel` or `inboxIds`, an ad row keeps the whole ad's numbers; a campaign or ad set row (Meta and Google) is the sum of only its ads that have our numbers in that scope (ratios recomputed, `reach` and `frequency` null; a whole campaign's spend is never shown as filtered spend): the delivery of the selected ads, not only of the impressions that reached that inbox. TikTok none yet. Null when the network did not return the row or could not be read (`networkCoverage`). `networkCoverage[].metricBasis` says which applies. `networkCapabilities` says which columns a network fills at which level: a column it does not list is null, not 0.",
   )
 
 export const attributedAdsRowSchema = z.object({
   key: z
     .string()
     .describe(
-      "Stable id of the row within its level: `<network>:<adKey>` (`level: ad`) or `<network>:<campaignId>` (`level: campaign`). An `Ad unknown` row is one per network and campaign its clicks carried: `<network>::<campaignId>`, or `<network>:` when the campaign is unknown too.",
+      "Stable id of the row within its level: `<network>:<adKey>` (`level: ad`), `<network>:<adSetId>` (`level: adSet`) or `<network>:<campaignId>` (`level: campaign`). An `Ad unknown` row (or, per ad set, an `Ad set unknown` row) is one per network and campaign: `<network>::<campaignId>`, or `<network>:` when the campaign is unknown too.",
     ),
   network: contactActivityAdProviders
     .nullable()
@@ -209,11 +295,24 @@ export const attributedAdsRowSchema = z.object({
     .describe(
       "`level: ad` only: the ad as the click names it (Meta: ad id; Google: `<adGroupId>~<adId>`; TikTok: the id the click carried). Null on an `Ad unknown` row (the click had no ad id; one row per network and campaign the click carried) and on every campaign row.",
     ),
+  unnamedAd: z
+    .object({
+      type: z
+        .string()
+        .describe(
+          "Google's ad type (`AdType`, e.g. `RESPONSIVE_SEARCH_AD`; `UNKNOWN` when Google did not say).",
+        ),
+      id: z.string().describe("Google's ad id (without the ad group)."),
+    })
+    .nullable()
+    .describe(
+      "`level: ad`, Google: the ad has no name on Google (most ad types have none), so `name` is `<type> <id>`; show the type and id. Null otherwise.",
+    ),
   campaignId: z
     .string()
     .nullable()
     .describe(
-      "The campaign the network lists the ad under now; else the smallest campaign its clicks in the range carried (an `Ad unknown` row: the campaign its clicks carried); null is `Campaign unknown`. All of an ad's numbers are in this one campaign, so the `campaignId` filter's totals equal the campaign's row.",
+      "The campaign the network lists the ad under now (Google: the campaign of the ad's ad group, when the report's level read it); else the smallest campaign its clicks in the range carried (an `Ad unknown` row: the campaign its clicks carried); null is `Campaign unknown`. All of an ad's numbers are in this one campaign, so the `campaignId` filter's totals equal the campaign's row.",
     ),
   name: z
     .string()
@@ -225,11 +324,21 @@ export const attributedAdsRowSchema = z.object({
     .string()
     .nullable()
     .describe("The campaign's name on the network, when known."),
+  adSetId: z
+    .string()
+    .nullable()
+    .describe(
+      "`level: ad` and `adSet`: the ad set the ad is in (an ad set row: its own id). Meta: the one Meta lists the ad under now. Google: the ad group of `adKey` (a Google ad never leaves its ad group). Null on campaign rows, on TikTok rows and on an `Ad set unknown` row (one per network and campaign: a Meta ad not in Meta's current list, or the click had no ad id).",
+    ),
+  adSetName: z
+    .string()
+    .nullable()
+    .describe("The ad set's name on the network, when known."),
   adAccountId: z
     .string()
     .nullable()
     .describe(
-      "The Meta ad account of the ad (for an Ads Manager link); null otherwise.",
+      "The ad account of the row when the network returned it (Meta: `act_<id>`, for an Ads Manager link; Google: the customer id); null otherwise.",
     ),
   ...ownMetricsShape,
   networkData: networkDataSchema,
@@ -271,7 +380,25 @@ const networkCoverageSchema = z.object({
   dataLevel: attributedAdsLevels
     .nullable()
     .describe(
-      "The level the network's numbers come at (`campaign` for Google); null when it has none.",
+      "The level the network's numbers are read at for this report: the requested level (`ad` when a campaign or ad set report is narrowed by `channel` or `inboxIds`: its rows are summed from ads); null when it has none.",
+    ),
+  metricBasis: z
+    .enum(["native", "summedAds"])
+    .nullable()
+    .describe(
+      "What the rows' `networkData` is: `native`, the network's own numbers at the row's level; `summedAds`, the sum of the row's ads that have our numbers in `channel` / `inboxIds` (`reach` and `frequency` null). Null when the rows of this level carry no network numbers: not connected or unavailable.",
+    ),
+  performanceMaxCampaignIds: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "Google: the account's Performance Max campaigns. Google has no ad group and no ad under them, so the ad set and ad levels add up to less than the campaigns.",
+    ),
+  reachNotRead: z
+    .enum(["rangeTooLong"])
+    .optional()
+    .describe(
+      "Google: why `reach` is null on every campaign row. `rangeTooLong`: Google reads reach only for ranges up to 92 days.",
     ),
   timezone: z
     .string()
@@ -290,6 +417,71 @@ const networkCoverageSchema = z.object({
     ),
 })
 export type AttributedAdsNetworkCoverage = z.infer<typeof networkCoverageSchema>
+
+/** The columns and actions of `AdsCapabilities` (`network-adapter.ts`); the adapter's values are checked against them where they are returned. */
+const columnIds = z.enum([
+  ...z.object(networkMetricsShape).keyof().options,
+  ...z.object(conversionMetricsShape).keyof().options,
+  "budget",
+  "budgetRemaining",
+  "deliveryStatus",
+  "review",
+])
+const rowActions = z.enum([
+  "status",
+  "rename",
+  "budget",
+  "schedule",
+  "copy",
+  "delete",
+  "preview",
+])
+
+const networkCapabilitiesSchema = z
+  .object({
+    network: contactActivityAdProviders,
+    levels: z
+      .array(attributedAdsLevels)
+      .describe(
+        "The levels this network has rows at in this report (Google's ad set is its ad group).",
+      ),
+    columns: z
+      .partialRecord(
+        columnIds,
+        z.object({
+          levels: z.array(attributedAdsLevels).readonly(),
+          aggregation: z
+            .enum(["sum", "ratio", "none"])
+            .describe(
+              "How rows combine: added up, recomputed from sums, or never combined.",
+            ),
+          totals: z
+            .enum(["sameCurrency", "singleNetwork", "none"])
+            .describe(
+              "Which total it has: per currency over every network, only with one `network` chosen, or none.",
+            ),
+        }),
+      )
+      .describe(
+        "The network columns this network fills, at which levels; a column it does not list is not available (show it as not supported, never 0).",
+      ),
+    actions: z
+      .partialRecord(rowActions, z.array(attributedAdsLevels).readonly())
+      .describe(
+        "The row actions the network supports per level. Provider support only: never a permission, and not an action this API performs.",
+      ),
+    operations: z
+      .array(z.enum(["updateEntityStatus", "getEntityRecommendations"]))
+      .describe(
+        "The operations this API performs for the network today (`ads.updateEntityStatus`, `ads.getEntityRecommendations`); a network not listed refuses them with `notSupported`. Still needs the caller's permission.",
+      ),
+  })
+  .describe(
+    "What a network supports, as documented by the provider: never a permission.",
+  )
+export type AttributedAdsNetworkCapabilities = z.infer<
+  typeof networkCapabilitiesSchema
+>
 
 const rangeSchema = z.object({
   from: z.iso.datetime().describe("Inclusive, as a UTC instant."),
@@ -329,22 +521,22 @@ const readyAttributedAdsSchema = z.object({
       networkByCurrency: z
         .array(
           z.object({
-            ...deliveryShape,
+            ...z.object(deliveryShape).omit({ reach: true, frequency: true })
+              .shape,
+            impressions: deliveryShape.impressions
+              .nullable()
+              .describe(
+                "Null when no row in this currency has impressions: only typed-in costs of tracking links (`zalo`, `line`, `telegram`), which have no delivery numbers.",
+              ),
             clicks: deliveryShape.clicks
               .nullable()
               .describe(
                 "Null unless `network` is set: networks count clicks differently, so they are never added across networks.",
               ),
-            ctr: deliveryShape.ctr.describe(
-              "Clicks per impression in percent; null with no impression, and unless `network` is set.",
-            ),
-            cpc: deliveryShape.cpc.describe(
-              "Spend per click; null with no click, and unless `network` is set.",
-            ),
           }),
         )
         .describe(
-          "The network numbers of the matching rows, one entry per currency (never added across currencies); ratios recomputed from the sums. `spend`, `impressions` and `cpm` always have a total; `clicks`, `ctr` and `cpc` only when one `network` is chosen. Reach is not summed.",
+          "The network numbers of the matching rows, one entry per currency (never added across currencies); ratios recomputed from the sums. `spend`, `impressions` and `cpm` always have a total; clicks, link clicks, their ratios and the action counts (`leads`, messaging, purchases and their value and ROAS, `comments`, Google's conversions and their value) only when one `network` is chosen (null otherwise). Reach and frequency have no total.",
         ),
     })
     .describe(
@@ -357,6 +549,11 @@ const readyAttributedAdsSchema = z.object({
   networkCoverage: z
     .array(networkCoverageSchema)
     .describe("Each network of the report and whether its numbers are in."),
+  networkCapabilities: z
+    .array(networkCapabilitiesSchema)
+    .describe(
+      "Each network of the report and what it supports: its levels, columns and row actions.",
+    ),
 })
 export type ReadyAdsAttributedAds = z.infer<typeof readyAttributedAdsSchema>
 

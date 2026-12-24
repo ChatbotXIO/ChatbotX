@@ -888,7 +888,8 @@
       "groupResources": "Resurse",
       "soon": "În curând",
       "backToMainMenu": "Meniu principal",
-      "time": "Timp"
+      "time": "Timp",
+      "trackingLinks": "Linkuri de urmărire"
     },
     "soon": {
       "campaigns": "Vezi campaniile, seturile de anunțuri și anunțurile într-un singur arbore, pornește-le sau oprește-le și editează bugetele și programările.",
@@ -1285,7 +1286,9 @@
       "levels": {
         "label": "Nivelul raportului",
         "ad": "Reclame",
-        "campaign": "Campanii"
+        "campaign": "Campanii",
+        "adSet": "Seturi de reclame",
+        "adGroup": "Grupuri de anunțuri"
       },
       "search": "Caută după nume sau ID",
       "onlyConversations": "Doar rândurile cu conversații",
@@ -1309,7 +1312,23 @@
         "ctr": "CTR",
         "cpc": "CPC",
         "cpm": "CPM",
-        "actions": "Acțiuni"
+        "actions": "Acțiuni",
+        "budget": "Buget",
+        "budgetRemaining": "Rămas",
+        "reach": "Acoperire",
+        "frequency": "Frecvență",
+        "newMessagingConversations": "Contacte noi prin mesaje",
+        "messagingConversationsStarted": "Conversații prin mesaje începute",
+        "leads": "Clienți potențiali (Meta)",
+        "purchases": "Achiziții",
+        "purchaseValue": "Valoarea conversiilor din achiziții",
+        "purchaseRoas": "ROAS",
+        "comments": "Comentarii la postare",
+        "costPerClosedOrder": "Cost pe comandă încheiată",
+        "revenuePerSpend": "Venit / cheltuieli",
+        "conversions": "Conversii (Google)",
+        "conversionsValue": "Valoarea conversiilor (Google)",
+        "allConversions": "Toate conversiile (Google)"
       },
       "help": {
         "conversations": "Un mesaj direct de la un client fără mesaje directe în niciun sens în cele 7 zile dinainte, atribuit ultimului clic pe o reclamă în acel chat în 7 zile.",
@@ -1321,10 +1340,26 @@
         "revenue": "Totalul comenzilor încheiate, un rând pe monedă, niciodată adunate între ele.",
         "spend": "Ce a taxat rețeaua de reclame pentru perioadă, în moneda și fusul orar al contului de reclame.",
         "impressions": "De câte ori a afișat rețeaua de reclame reclama.",
-        "clicks": "Clicuri numărate de rețeaua de reclame. Totalizat doar când este aleasă o rețea.",
-        "ctr": "Clicuri împărțite la afișări. Totalizat doar când este aleasă o rețea.",
-        "cpc": "Cheltuieli împărțite la clicuri. Totalizat doar când este aleasă o rețea.",
-        "cpm": "Cheltuieli la 1.000 de afișări."
+        "clicks": "Meta: clicuri pe link. Google: toate clicurile pe reclamă. Însumat doar când e aleasă o rețea.",
+        "ctr": "Clicuri împărțite la afișări (Meta: clicuri pe link). Însumat doar când e aleasă o rețea.",
+        "cpc": "Cheltuieli împărțite la clicuri (Meta: clicuri pe link). Însumat doar când e aleasă o rețea.",
+        "cpm": "Cheltuieli la 1.000 de afișări.",
+        "budget": "Suma maximă stabilită, pe zi sau pe toată durata. Un set de reclame sau o reclamă arată bugetul din care cheltuie, stabilit pe campanie sau pe set.",
+        "budgetRemaining": "Bugetul total minus cheltuielile.",
+        "reach": "Persoanele care au văzut reclama cel puțin o dată: cifra rețelei pentru rând, niciodată adunată între rânduri.",
+        "frequency": "Afișări pe persoană acoperită. Niciodată adunată între rânduri.",
+        "newMessagingConversations": "Persoanele care au scris prima dată, după Meta. Google și TikTok nu au această cifră.",
+        "messagingConversationsStarted": "Conversații începute din reclamă, după rețea.",
+        "leads": "Fiecare client potențial numărat de Meta pentru reclamă: cifra Meta, nu numerele de telefon numărate în ChatbotX.",
+        "purchases": "Achiziții înregistrate de rețea.",
+        "purchaseValue": "Bani din achizițiile înregistrate de rețea.",
+        "purchaseRoas": "Valoarea conversiilor din achiziții împărțită la cheltuieli, după cifrele rețelei.",
+        "comments": "Comentarii numărate de rețea.",
+        "costPerClosedOrder": "Cheltuieli împărțite la comenzile încheiate.",
+        "revenuePerSpend": "Venitul din ChatbotX împărțit la cheltuieli, în aceeași monedă.",
+        "conversions": "Conversii așa cum le numără Google: doar acțiunile incluse în Conversii. Google poate atribui o parte dintr-o conversie. Total doar când e aleasă o singură rețea.",
+        "conversionsValue": "Valoarea acestor conversii conform Google, în moneda contului de publicitate. Total doar când e aleasă o singură rețea.",
+        "allConversions": "Fiecare acțiune de conversie pe care Google o înregistrează pentru reclamă, inclusiv cele neincluse în Conversii. Total doar când e aleasă o singură rețea."
       },
       "row": {
         "unknownAd": "Reclamă necunoscută",
@@ -1332,16 +1367,31 @@
         "adWithId": "Reclama {network} {id}",
         "googleAdWithId": "Reclama Google {adId} · grup de reclame {adGroupId}",
         "campaignWithId": "Campania {network} {id}",
-        "noNetwork": "Rețea de reclame necunoscută"
+        "noNetwork": "Rețea de reclame necunoscută",
+        "adSetWithId": "Set de reclame {network} {id}",
+        "unknownAdSet": "Set de reclame necunoscut",
+        "performanceMax": "Performance Max: Google nu are grupuri de anunțuri sau anunțuri pentru ea.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Grup de anunțuri Google {id}"
       },
       "missing": {
         "noNetwork": "Clicul nu a indicat de la ce rețea de reclame provine.",
         "notConnected": "{network} nu este conectat, de aceea cifrele lui nu sunt afișate.",
         "unavailable": "Cifrele {network} nu au putut fi citite acum.",
-        "campaignOnly": "{network} oferă cifrele doar pe campanie. Vezi nivelul Campanii.",
         "notReturned": "{network} nu a returnat acest rând pentru perioadă.",
         "acrossNetworks": "Nu se adună între rețele. Alege o rețea ca să vezi totalul.",
-        "noNetworkData": "Nu există cifre de la rețeaua de reclame pentru aceste rânduri."
+        "noNetworkData": "Nu există cifre de la rețeaua de reclame pentru aceste rânduri.",
+        "unsupported": "{network} nu are această cifră.",
+        "unsupportedHere": "{network} are această cifră doar pentru: {levels}.",
+        "notReadYet": "Nu citim încă cifrele {network}.",
+        "narrowed": "{network} dă cifre pentru întreaga campanie, deci nu sunt afișate cu un filtru de canal sau inbox.",
+        "summedAds": "Cu un filtru de canal sau inbox, acest rând este suma reclamelor sale, iar persoanele acoperite nu se pot aduna.",
+        "noBudget": "Niciun buget stabilit la acest nivel.",
+        "otherCurrency": "Venitul și cheltuielile sunt în monede diferite.",
+        "severalCurrencies": "Cheltuielile sunt în mai multe monede, deci nu sunt împărțite la comenzi.",
+        "noTotal": "Bugetele nu se adună.",
+        "noTotalReach": "Neînsumat: o persoană poate vedea mai multe reclame.",
+        "reachRangeTooLong": "{network} oferă acoperirea doar pentru perioade de cel mult 92 de zile."
       },
       "coverage": {
         "title": "Lipsesc unele cifre de la rețeaua de reclame. Cifrele noastre sunt complete.",
@@ -1367,7 +1417,8 @@
       "infoTip": {
         "title": "Cum numără această pagină",
         "body": "Fiecare rețea (Meta, Google, TikTok) urmează o singură regulă: o conversație, un număr de telefon sau o comandă merge la ultimul clic al clientului pe o reclamă în 7 zile. Se numără și comenzile. Zilele de dinaintea începerii numărării afișează \"-\". Rapoartele citite prin API rămân cum erau.",
-        "dismiss": "Am înțeles"
+        "dismiss": "Am înțeles",
+        "linkClicks": "Coloanele de clicuri Meta folosesc acum clicurile pe link (mai puține clicuri, CTR mai mic, CPC mai mare). API-ul păstrează câmpurile pentru toate clicurile."
       },
       "sortCurrency": "Sortează sumele în",
       "noMatch": "Nimic nu se potrivește cu filtrele",
@@ -1379,6 +1430,210 @@
       },
       "rowActions": {
         "seeContacts": "Vezi contactele care au dat clic pe această reclamă"
+      },
+      "budget": {
+        "daily": "Zilnic",
+        "lifetime": "Pe toată durata",
+        "of": {
+          "campaign": "Bugetul campaniei",
+          "adSet": "Bugetul setului de reclame"
+        },
+        "shared": "Buget partajat, campanii care îl folosesc: {count}"
+      },
+      "status": {
+        "delivery": "Livrare: {status}",
+        "switchOn": "Comutator: pornit",
+        "switchOff": "Comutator: oprit",
+        "review": "{count, plural, one {# notă de revizuire} other {# de note de revizuire}}"
+      },
+      "drill": {
+        "label": "Vizualizare în",
+        "clear": "Arată tot"
+      },
+      "summedAdsNote": "Cu un filtru de canal sau inbox, cifrele rețelei pentru o campanie sau un set de reclame sunt suma reclamelor potrivite, deci acoperirea și frecvența nu sunt afișate.",
+      "performanceMaxNote": "Campaniile Performance Max ale Google ({count}) nu au grupuri de anunțuri sau anunțuri, deci această filă însumează mai puțin decât Campanii.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Anunț adaptabil în rețeaua de căutare",
+        "EXPANDED_TEXT_AD": "Anunț text extins",
+        "TEXT_AD": "Anunț text",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Anunț dinamic în rețeaua de căutare",
+        "CALL_AD": "Anunț de apel",
+        "RESPONSIVE_DISPLAY_AD": "Anunț display adaptabil",
+        "SHOPPING_PRODUCT_AD": "Anunț Shopping",
+        "APP_AD": "Anunț pentru aplicație"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Personalizează coloanele",
+      "title": "Personalizează coloanele",
+      "description": "Alege coloanele raportului de reclame. Fiecare schimbare este salvată pentru tine.",
+      "presets": "Șabloane",
+      "preset": {
+        "performance": "Performanță",
+        "leads": "Clienți potențiali",
+        "sales": "Vânzări",
+        "messages": "Mesaje",
+        "delivery": "Livrare"
+      },
+      "shown": "Afișate ({count})",
+      "reorderHint": "Trage un mâner pentru a reordona, sau focalizează-l și folosește Spațiu și săgețile.",
+      "move": "Mută {column}",
+      "search": "Caută coloane"
+    },
+    "viewPreferences": {
+      "reset": "Resetează",
+      "done": "Gata",
+      "saveError": "Vizualizarea nu a putut fi salvată. Încearcă din nou."
+    },
+    "overviewCards": {
+      "label": "Carduri din prezentare generală",
+      "edit": "Editează cardurile",
+      "description": "Alege cifrele afișate în prezentarea generală.",
+      "networkLeftOut": "Fără datele din {networks}.",
+      "networkNone": "Încă nu există date de la nicio rețea de reclame."
+    },
+    "output": {
+      "download": "Descarcă CSV",
+      "downloading": "Se descarcă…",
+      "print": "Tipărește",
+      "downloadFailed": "Fișierul nu a putut fi descărcat. Încearcă din nou.",
+      "tooLarge": {
+        "tooManyRows": "Raportul are peste 10.000 de rânduri. Restrânge intervalul, rețeaua, canalul sau inbox-urile pentru a-l descărca.",
+        "rangeTooLong": "Intervalul depășește 366 de zile. Alege unul mai scurt pentru a-l descărca.",
+        "fileTooLarge": "Fișierul ar depăși 8 MB. Alege mai puține coloane sau un interval mai scurt."
+      },
+      "printSummary": {
+        "dates": "Date",
+        "search": "Căutare",
+        "allInboxes": "Toate căsuțele"
+      }
+    },
+    "entity": {
+      "statusColumn": "Pornit/Oprit",
+      "selectColumn": "Selectează rânduri",
+      "select": "Selectează {name}",
+      "turnOnRow": "Pornește {name}",
+      "turnOffRow": "Oprește {name}",
+      "wait": "Așteaptă {seconds} s înainte de a-l schimba din nou",
+      "status": {
+        "failed": "Modificarea nu a putut fi trimisă. Încearcă din nou."
+      },
+      "result": {
+        "updated": "Modificat",
+        "unchanged": "Era deja setat",
+        "rejected": "Nemodificat",
+        "unverified": "Neconfirmat: verifică starea înainte să reîncerci"
+      },
+      "code": {
+        "invalidId": "ID invalid",
+        "notFound": "nu se găsește în conturile de publicitate conectate",
+        "notConnected": "nicio rețea de publicitate conectată",
+        "notSupported": "această rețea nu poate face asta aici încă",
+        "inventoryUnavailable": "contul de publicitate nu poate fi citit acum",
+        "tooSoon": "modificat acum mai puțin de 30 de secunde",
+        "throttled": "rețeaua limitează cererile: încearcă mai târziu",
+        "permissionMissing": "conexiunii îi lipsește permisiunea",
+        "reconnectRequired": "reconectează rețeaua de publicitate",
+        "providerRejected": "rețeaua a refuzat modificarea",
+        "providerUnavailable": "rețeaua nu răspunde",
+        "writeUnconfirmed": "rețeaua nu a confirmat modificarea",
+        "readBackFailed": "noua stare nu a putut fi citită"
+      },
+      "bulk": {
+        "label": "Rânduri selectate",
+        "selected": "{count, plural, one {# rând selectat} other {# de rânduri selectate}}",
+        "max": "Cel mult {max} rânduri odată",
+        "turnOn": "Pornește",
+        "turnOff": "Oprește",
+        "clear": "Golește selecția"
+      },
+      "confirm": {
+        "title": "{count, plural, one {Pornești # element?} other {Pornești # de elemente?}}",
+        "body": "Odată pornit, poate începe imediat să cheltuiască bugetul de publicitate.",
+        "action": "{count, plural, one {Pornește} other {Pornește #}}"
+      },
+      "advice": {
+        "label": "{count, plural, one {Necesită îmbunătățiri} other {Necesită îmbunătățiri (#)}}",
+        "open": "Sfaturi de la rețeaua de publicitate pentru {name} ({count})",
+        "title": "Necesită îmbunătățiri",
+        "openInNetwork": "Deschide în rețeaua de publicitate",
+        "source": "Sfaturi trimise de rețeaua de publicitate, nu de noi."
+      }
+    },
+    "trackingLinks": {
+      "create": "Creează link",
+      "note": "Pentru rețelele pe care nu le putem conecta încă: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Formatele linkurilor urmează documentația fiecărui canal și nu au fost încă testate pe un mesaj real.",
+      "empty": "Încă nu există linkuri de urmărire.",
+      "deleted": "Link șters",
+      "deleteTitle": "Ștergi acest link?",
+      "deleteBody": "Intrările lui de cost se șterg și ele. Clienții deja numărați rămân în raport, fără numele reclamei.",
+      "linkUnavailable": "Această căsuță nu mai poate crea linkul (deconectată sau lipsește pagina, numărul ori numele botului).",
+      "columns": {
+        "ad": "Reclamă",
+        "network": "Rețea",
+        "inbox": "Clienții scriu către",
+        "actions": "Acțiuni"
+      },
+      "actions": {
+        "copy": "Copiază linkul",
+        "enterCost": "Introdu costul",
+        "costs": "Costuri",
+        "viewReport": "Vezi în raportul Ads",
+        "menuAria": "Acțiuni pentru {name}"
+      },
+      "form": {
+        "title": "Creează un link de urmărire",
+        "description": "Dă un nume reclamei, alege unde îți scriu clienții și lipește linkul în reclamă.",
+        "name": "Numele reclamei",
+        "namePlaceholder": "Banner Zalo ianuarie",
+        "campaign": "Numele campaniei",
+        "network": "Rețea de reclame",
+        "inbox": "Clienții scriu către",
+        "inboxPlaceholder": "Alege o căsuță",
+        "noInbox": "Nicio căsuță nu poate purta un link de urmărire. Conectează mai întâi o căsuță Messenger, Instagram, WhatsApp, Telegram sau LINE.",
+        "noTelegramInbox": "Telegram Ads poate trimite doar către un bot Telegram. Conectați mai întâi o căsuță Telegram."
+      },
+      "ready": {
+        "title": "Link gata",
+        "paste": "Lipește acest link în reclamă:",
+        "counted": "Clienții care ating linkul și apoi trimit un mesaj sunt numărați pentru această reclamă.",
+        "visibleRef": "Clientul va vedea \"/ref-…\" scris în câmpul de mesaj și trebuie să îl trimită nemodificat.",
+        "telegramBot": "Telegram Ads trebuie să trimită către un bot Telegram.",
+        "done": "Gata"
+      },
+      "cost": {
+        "title": "Introdu costul",
+        "from": "De la data",
+        "to": "Până la data",
+        "amount": "Sumă",
+        "currency": "Monedă",
+        "hint": "Costul se împarte egal pe zilele alese (restul în ultima zi).",
+        "saved": "Cost salvat"
+      },
+      "costs": {
+        "title": "Costuri",
+        "empty": "Niciun cost introdus încă.",
+        "range": "{from} – {to}",
+        "deleted": "Intrare de cost ștearsă",
+        "deleteTitle": "Ștergi această intrare de cost?",
+        "deleteBody": "Costul acestor zile este scos din raport."
+      },
+      "errors": {
+        "channelUnsupported": "Acest canal nu poate purta un link de urmărire.",
+        "nameTaken": "Alt link are deja acest nume.",
+        "limit": "S-a atins limita de linkuri de urmărire.",
+        "invalidDates": "Datele nu sunt valide: data de final nu poate fi înaintea celei de început.",
+        "invalidAmount": "Suma nu este validă.",
+        "overlap": "O intrare de cost acoperă deja unele dintre aceste zile.",
+        "currencyMismatch": "Costul acestui link este în altă monedă. Folosește aceeași monedă.",
+        "generic": "Ceva nu a mers. Încearcă din nou.",
+        "telegramNeedsBot": "Telegram Ads poate trimite doar către un bot Telegram. Alegeți o căsuță Telegram.",
+        "invalidDate": "Introduceți o dată validă."
+      },
+      "edit": {
+        "title": "Editați linkul de urmărire",
+        "saved": "Link salvat"
       }
     }
   },
@@ -3065,7 +3320,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversie anunț",
       "lastUserInputTypes": {

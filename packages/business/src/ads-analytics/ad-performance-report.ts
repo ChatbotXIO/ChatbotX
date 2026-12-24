@@ -43,7 +43,7 @@ import {
 import { createReportRequestScope } from "./reporting-sources"
 
 /** Bump when a snapshot's shape or its metric fields change: old snapshots become unreachable. */
-const FIELDS_VERSION = 6
+const FIELDS_VERSION = 7
 
 type Failure = AdPerformanceReportFailure
 type Outcome = BuildOutcome<Snapshot, Failure>

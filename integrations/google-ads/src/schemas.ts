@@ -102,6 +102,74 @@ export type GoogleAdsCampaignReport = {
   campaigns: GoogleAdsCampaignRow[]
 }
 
+/** Google's own level names: an "ad set" is an ad group there. */
+export type GoogleAdsReportLevel = "campaign" | "adGroup" | "ad"
+
+/** A campaign budget as Google sets it (campaign only, maybe shared by several campaigns); amounts in micros. */
+export type GoogleAdsCampaignBudget = {
+  id: string | null
+  /** `BudgetPeriod`: DAILY uses `amountMicros`, CUSTOM_PERIOD `totalAmountMicros`. */
+  period: string
+  amountMicros: number | null
+  totalAmountMicros: number | null
+  explicitlyShared: boolean
+  /** Campaigns actively using the budget. */
+  referenceCount: number
+}
+
+/** Where a campaign, ad group or ad sits, as one report row names it. */
+export type GoogleAdsEntityRef = {
+  level: GoogleAdsReportLevel
+  /** Campaign or ad group id; an ad is `adGroupId~adId` (Google's ad id is unique only inside its ad group). */
+  id: string
+  name: string | null
+  /** Ads only: Google's own ad id. */
+  adId: string | null
+  /** Ads only: `AdType` (the name exists only for some types). */
+  adType: string | null
+  campaignId: string
+  campaignName: string | null
+  /** Campaigns only: `AdvertisingChannelType` (PERFORMANCE_MAX has no ad group and no ad). */
+  channelType: string | null
+  adGroupId: string | null
+  adGroupName: string | null
+}
+
+/** A listed campaign, ad group or ad: its own status and, for a campaign, its budget. */
+export type GoogleAdsEntity = GoogleAdsEntityRef & {
+  /** `CampaignStatus` / `AdGroupStatus` / `AdGroupAdStatus`. */
+  status: string
+  budget: GoogleAdsCampaignBudget | null
+}
+
+/** One entity's numbers over a range; cost in micros. A metric Google does not have at the level is null. */
+export type GoogleAdsLevelMetrics = GoogleAdsEntityRef & {
+  costMicros: number
+  impressions: number
+  clicks: number
+  conversions: number
+  conversionsValue: number
+  allConversions: number
+  /** Campaign and ad group only. */
+  messageChats: number | null
+  /** Campaign only, ranges of at most 92 days. */
+  uniqueUsers: number | null
+}
+
+/** One entity's conversions of the PURCHASE category over a range. */
+export type GoogleAdsLevelPurchases = {
+  id: string
+  conversions: number
+  conversionsValue: number
+}
+
+/** A level's numbers; `currencyCode`/`timeZone` are the customer's, null when Google returned no row. */
+export type GoogleAdsLevelMetricsRead = {
+  currencyCode: string | null
+  timeZone: string | null
+  rows: GoogleAdsLevelMetrics[]
+}
+
 /** One day of one conversion action as Google reports it (by conversion date, the basis ChatbotX counts by). */
 export type GoogleAdsConversionReportRow = {
   date: string
@@ -126,6 +194,35 @@ export const searchStreamResponseSchema = z.array(
               id: z.string(),
               name: z.string().optional(),
               status: z.string().optional(),
+              advertisingChannelType: z.string().optional(),
+            })
+            .optional(),
+          campaignBudget: z
+            .object({
+              id: z.string().optional(),
+              period: z.string().optional(),
+              amountMicros: int64Schema.optional(),
+              totalAmountMicros: int64Schema.optional(),
+              // Proto3 JSON leaves a `false` out.
+              explicitlyShared: z.boolean().optional(),
+              referenceCount: int64Schema.optional(),
+            })
+            .optional(),
+          adGroup: z
+            .object({
+              id: z.string(),
+              name: z.string().optional(),
+              status: z.string().optional(),
+            })
+            .optional(),
+          adGroupAd: z
+            .object({
+              status: z.string().optional(),
+              ad: z.object({
+                id: z.string(),
+                name: z.string().optional(),
+                type: z.string().optional(),
+              }),
             })
             .optional(),
           segments: z
@@ -133,6 +230,7 @@ export const searchStreamResponseSchema = z.array(
               date: z.string().optional(),
               conversionAction: z.string().optional(),
               conversionActionName: z.string().optional(),
+              conversionActionCategory: z.string().optional(),
             })
             .optional(),
           // Doubles arrive as JSON numbers; absent when zero is not guaranteed, so default at the reader.
@@ -140,6 +238,11 @@ export const searchStreamResponseSchema = z.array(
             .object({
               conversionsByConversionDate: z.number().optional(),
               conversionsValueByConversionDate: z.number().optional(),
+              conversions: z.number().optional(),
+              conversionsValue: z.number().optional(),
+              allConversions: z.number().optional(),
+              messageChats: int64Schema.optional(),
+              uniqueUsers: int64Schema.optional(),
               // int64 fields are JSON strings in proto3 JSON.
               costMicros: int64Schema.optional(),
               impressions: int64Schema.optional(),
@@ -326,6 +429,42 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsCampaignReport
+  >
+  getLevelEntities: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+      }
+    },
+    GoogleAdsEntity[]
+  >
+  getLevelMetrics: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        from: string
+        to: string
+        /** Campaign only: adds `metrics.unique_users` (Google refuses ranges over 92 days). */
+        withReach: boolean
+      }
+    },
+    GoogleAdsLevelMetricsRead
+  >
+  getLevelPurchases: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        from: string
+        to: string
+      }
+    },
+    GoogleAdsLevelPurchases[]
   >
   listConversionActions: Handler<
     {

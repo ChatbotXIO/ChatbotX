@@ -202,6 +202,22 @@ describe("getAdsTimeReport", () => {
     )
   })
 
+  test("a tracking-link customer counts for its network, and a network filter on it is accepted", async () => {
+    mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
+    mocks.countConversations.mockResolvedValue([
+      { bucket: 1, state: "attributed", network: "zalo", count: 3 },
+    ])
+
+    const report = await getAdsTimeReport({ ...range, network: "zalo" })
+
+    expect(report.buckets[0]?.conversationsFromAds).toEqual([
+      { network: "zalo", count: 3 },
+    ])
+    expect(mocks.countConversations).toHaveBeenCalledWith(
+      expect.objectContaining({ network: "zalo" }),
+    )
+  })
+
   test("the phone mode is the request's, else the workspace's, else per ad click", async () => {
     mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
 

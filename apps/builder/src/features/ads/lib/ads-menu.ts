@@ -3,6 +3,7 @@ import {
   ChartNoAxesColumnIcon,
   ClockIcon,
   CrosshairIcon,
+  Link2Icon,
   type LucideIcon,
   MegaphoneIcon,
   SendIcon,
@@ -24,6 +25,7 @@ type AdsNavLabelKey =
   | "ads.nav.leads"
   | "ads.nav.conversions"
   | "ads.nav.connections"
+  | "ads.nav.trackingLinks"
   | (typeof ADS_SOON_PAGES)[AdsSoonSlug]["labelKey"]
 
 type AdsNavGroupKey =
@@ -144,6 +146,13 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         path: "conversions",
         icon: CrosshairIcon,
         isVisible: isConversionsVisible,
+      },
+      {
+        labelKey: "ads.nav.trackingLinks",
+        path: "tracking-links",
+        icon: Link2Icon,
+        // Links count for the networks we cannot read: no Meta or Google needed.
+        isVisible: canReadAds,
       },
       soonItem("automation-rules"),
     ],

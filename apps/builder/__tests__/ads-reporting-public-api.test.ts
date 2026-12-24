@@ -174,7 +174,10 @@ const ATTRIBUTED_ADS = {
       campaignId: null,
       name: null,
       campaignName: null,
+      adSetId: null,
+      adSetName: null,
       adAccountId: null,
+      unnamedAd: null,
       conversations: 3,
       phones: 1,
       newOrders: 1,
@@ -204,9 +207,19 @@ const ATTRIBUTED_ADS = {
       network: "google",
       state: "notConnected",
       dataLevel: null,
+      metricBasis: null,
       timezone: null,
       dataAsOf: null,
       isStale: false,
+    },
+  ],
+  networkCapabilities: [
+    {
+      network: "google",
+      levels: ["campaign", "adSet", "ad"],
+      columns: {},
+      actions: {},
+      operations: [],
     },
   ],
 }
@@ -632,7 +645,7 @@ describe("ads attributed ads input", () => {
     ["to before from", { from: range.to, to: range.from }],
     ["a range over 366 days", { ...range, to: "2028-01-01T00:00:00Z" }],
     ["a naive instant", { ...range, from: "2026-12-01T00:00:00" }],
-    ["an unknown level", { ...range, level: "adSet" }],
+    ["an unknown level", { ...range, level: "adGroup" }],
     ["a money sort without a currency", { ...range, sortBy: "revenue" }],
     ["more than 100 per page", { ...range, perPage: 101 }],
   ])("%s is a 400", async (_name, input) => {
@@ -665,6 +678,91 @@ describe("ads attributed ads input", () => {
         withConversationsOnly: false,
       }),
     )
+  })
+
+  test("passes the ad set level and an ad set filter to the shared function", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.getAdsAttributedAds.mockResolvedValue({
+      state: "tooLarge",
+      reason: "tooManyRows",
+    })
+
+    await invoke(adsReportingPublicRouter.getAttributedAds, {
+      ...range,
+      level: "adSet",
+      adSetId: "s1",
+      sortBy: "linkCpc",
+      sortCurrency: "USD",
+    })
+
+    expect(mocks.getAdsAttributedAds).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        level: "adSet",
+        adSetId: "s1",
+        sortBy: "linkCpc",
+      }),
+    )
+  })
+
+  test("Google's ad groups, conversion columns and notes are served as the shared function returns them", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    const [row] = ATTRIBUTED_ADS.rows
+    const googleReport = {
+      ...ATTRIBUTED_ADS,
+      level: "ad",
+      rows: [
+        {
+          ...row,
+          key: "google:ag~77",
+          network: "google",
+          adKey: "ag~77",
+          campaignId: "g1",
+          adSetId: "ag",
+          name: "RESPONSIVE_SEARCH_AD 77",
+          unnamedAd: { type: "RESPONSIVE_SEARCH_AD", id: "77" },
+        },
+      ],
+      networkCoverage: [
+        {
+          network: "google",
+          state: "connected",
+          dataLevel: "ad",
+          metricBasis: "native",
+          timezone: "UTC",
+          dataAsOf: "2026-12-08T03:00:00.000Z",
+          isStale: false,
+          performanceMaxCampaignIds: ["pmax"],
+        },
+      ],
+    }
+    mocks.getAdsAttributedAds.mockResolvedValue(googleReport)
+
+    await expect(
+      invoke(adsReportingPublicRouter.getAttributedAds, {
+        ...range,
+        network: "google",
+        sortBy: "conversionsValue",
+        sortCurrency: "USD",
+      }),
+    ).resolves.toEqual(googleReport)
+    expect(mocks.getAdsAttributedAds).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        sortBy: "conversionsValue",
+      }),
+    )
+  })
+
+  test("a link CPC sort needs a currency", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+
+    await expect(
+      invoke(adsReportingPublicRouter.getAttributedAds, {
+        ...range,
+        sortBy: "linkCpc",
+      }),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
   })
 
   test("a row missing a field is not served", async () => {

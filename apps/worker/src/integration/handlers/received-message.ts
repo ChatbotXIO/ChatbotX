@@ -49,6 +49,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import { toContactInfoCaptureTypes } from "@chatbotx.io/business/detect-contact-info"
+import { decodeTrackingLinkRef } from "@chatbotx.io/business/referral"
 import {
   type ChannelType,
   type CommentAutomationType,
@@ -1282,7 +1283,13 @@ export const receiveMessage = async (
     contactInbox: { id: contactInbox.id, contactId: contactInbox.contactId },
   })
 
-  if (ref && canAutomate) {
+  // A tracking-link ref only logs the ad click (no flow runs), so it is not an
+  // automation: a standby copy or an SMS keyword still counts the click. The
+  // workspace must still be active, as for every other write of this job.
+  if (
+    ref &&
+    (canAutomate || (isWorkspaceActive && decodeTrackingLinkRef(ref) !== null))
+  ) {
     await integrationQueue.add(
       IntegrationJobAction.runRef,
       {
@@ -1293,6 +1300,11 @@ export const receiveMessage = async (
           ref,
           messageId: createdMessage?.id,
           isNewContact,
+          occurredAt: (
+            createdMessage?.createdAt ??
+            parsedMessage.occurredAt ??
+            new Date()
+          ).toISOString(),
         },
       },
       getAdRefJobOptions({

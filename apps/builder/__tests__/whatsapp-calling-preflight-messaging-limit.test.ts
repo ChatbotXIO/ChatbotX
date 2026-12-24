@@ -49,7 +49,8 @@ vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
   whatsappVoipSignalingService: {},
 }))
 
-vi.mock("@chatbotx.io/database/partials", () => ({
+vi.mock("@chatbotx.io/database/partials", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/partials")>()),
   channelTypes: { enum: { whatsapp: "whatsapp" } },
 }))
 

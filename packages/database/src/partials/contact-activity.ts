@@ -160,8 +160,19 @@ const NO_REFERENCE: ContactActivityReference = {
   referenceId: NO_REFERENCE_ID,
 }
 
-/** The ad platforms an ad touch can come from, by their public value. */
-export const contactActivityAdProviders = z.enum(["meta", "google", "tiktok"])
+/**
+ * The ad platforms an ad touch can come from, by their public value. `zalo`,
+ * `line` and `telegram` (Zalo Ads, LINE Ads, Telegram Ads) have no reporting
+ * API we read: their clicks come only from our tracking links.
+ */
+export const contactActivityAdProviders = z.enum([
+  "meta",
+  "google",
+  "tiktok",
+  "zalo",
+  "line",
+  "telegram",
+])
 export type ContactActivityAdProvider = z.infer<
   typeof contactActivityAdProviders
 >
@@ -174,6 +185,12 @@ const AD_PROVIDER_FIXED_REFERENCES = {
   meta: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "1" },
   google: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "2" },
   tiktok: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "3" },
+  zalo: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "4" },
+  line: { parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID, referenceId: "5" },
+  telegram: {
+    parentReferenceId: UNSCOPED_PARENT_REFERENCE_ID,
+    referenceId: "6",
+  },
 } as const satisfies Record<ContactActivityAdProvider, ContactActivityReference>
 
 /**
