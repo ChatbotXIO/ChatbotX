@@ -16,7 +16,10 @@ import {
   type TiktokPersonalAuthValue,
   tiktokActiveProxyIndex,
 } from "@chatbotx.io/integration-tiktok-personal"
-import { findWorkingTiktokProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
+import {
+  findWorkingTiktokProxy,
+  lookupTiktokProxyTimezone,
+} from "@chatbotx.io/integration-tiktok-personal/proxy-check"
 import {
   runTiktokQrLogin,
   TIKTOK_QR_LOGIN_DEADLINE_MS,
@@ -164,16 +167,19 @@ export const processTiktokPersonalQrLogin = async (
     }
     const proxyIndex = picked ? picked.index : null
     const proxy = picked ? picked.proxy : null
+    // Chrome runs in the proxy's time zone, not the server's.
+    const timezone = proxy ? await lookupTiktokProxyTimezone(proxy) : null
 
     // The whole login ends here, so after the scan the dialog counts down to it.
     const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
     logger.info(
-      { ...logData, viaProxy: proxy !== null },
+      { ...logData, viaProxy: proxy !== null, timezone },
       "TikTok personal QR login started",
     )
     const result = await runTiktokQrLogin({
       signal: controller.signal,
       proxy,
+      timezone,
       onVerify: createTiktokQrVerifyHandler(sessionId),
       onEvent: async (event) => {
         if (event.type === "qr") {

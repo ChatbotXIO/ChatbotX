@@ -39,6 +39,8 @@ export type TiktokQrLoginProxy = {
   password?: string
   /** Chrome's `--host-resolver-rules`: pins an https proxy's name to its vetted address. */
   hostResolverRules?: string
+  /** IANA time zone Chrome runs in: the proxy's, so the page sees no foreign clock. */
+  timezone?: string
 }
 
 /**
@@ -191,6 +193,7 @@ const pinnedProxyUrl = (proxy: VettedTiktokProxy): URL => {
  */
 export const toTiktokQrLoginProxy = (
   proxy: VettedTiktokProxy,
+  timezone?: string | null,
 ): TiktokQrLoginProxy => {
   const url = new URL(proxy.url)
   const servername = tiktokProxyServername(proxy)
@@ -205,6 +208,7 @@ export const toTiktokQrLoginProxy = (
           hostResolverRules: `MAP ${servername} ${ipAsHost(proxy.address)}`,
         }
       : {}),
+    ...(timezone ? { timezone } : {}),
   }
 }
 

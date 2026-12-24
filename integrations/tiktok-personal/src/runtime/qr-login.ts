@@ -115,6 +115,8 @@ export const runTiktokQrLogin = async (input: {
   onVerify?: TiktokQrVerifyHandler
   signal?: AbortSignal
   proxy?: VettedTiktokProxy | null
+  /** The proxy's time zone (`lookupTiktokProxyTimezone`): Chrome runs in it. */
+  timezone?: string | null
 }): Promise<TiktokQrLoginResult> => {
   const controller = new AbortController()
   // Ends the identity check's handler with the login, however it ends.
@@ -192,7 +194,9 @@ export const runTiktokQrLogin = async (input: {
       signal: controller.signal,
       timeoutMs: TIKTOK_QR_LOGIN_DEADLINE_MS,
       maxRefresh: QR_MAX_REFRESH,
-      ...(input.proxy ? { proxy: toTiktokQrLoginProxy(input.proxy) } : {}),
+      ...(input.proxy
+        ? { proxy: toTiktokQrLoginProxy(input.proxy, input.timezone) }
+        : {}),
       onPage: (loginPage) => {
         page = loginPage
       },
