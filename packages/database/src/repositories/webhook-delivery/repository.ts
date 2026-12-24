@@ -671,37 +671,64 @@ export async function expireStaleWebhookDeliveries(
 }
 
 /**
- * Makes up to `limit` of a webhook's waiting rows (retries and rows pushed back
- * by a pause) due now, and returns them; call again while a call returns a full
- * batch. One bounded statement per call, so a paused high-volume webhook never
- * holds a million row locks in one transaction. Locked rows are skipped (a
- * worker is settling them). Only the chunks that can still be uncompressed are
- * touched, like the sweeper's scan.
+ * Wakes up to `limit` of a webhook's waiting rows (retries, rows pushed back by
+ * a pause, rows an earlier pause left with a past `nextAttemptAt`): every
+ * pending row, oldest due first, strictly after `after`. Rows due later are
+ * made due now (`LEAST(nextAttemptAt, now())`); rows already due are returned
+ * as they are. `last` is the position of the last row returned, by its new due
+ * time: pass it as `after` to continue, until a call returns fewer than
+ * `limit` rows. One bounded statement per call, so a paused high-volume
+ * webhook never holds a million row locks in one transaction. Locked rows are
+ * skipped (a worker is settling them). Only the chunks that can still be
+ * uncompressed are touched, like the sweeper's scan; the per-webhook partial
+ * index `(webhookId, nextAttemptAt, id)` serves the order.
  */
 export async function rescheduleWaitingWebhookDeliveries(
-  input: { limit: number; webhookId: string; workspaceId: string },
+  input: {
+    after?: DueScanCursor
+    limit: number
+    webhookId: string
+    workspaceId: string
+  },
   tx: DatabaseClient,
-): Promise<DueWebhookDeliveryRef[]> {
-  const result = await tx.execute<RawDueRow>(sql`
-    UPDATE "WebhookDelivery" AS delivery
-    SET "nextAttemptAt" = now()
-    FROM (
-      SELECT "id", "createdAt"
-      FROM "WebhookDelivery"
-      WHERE "workspaceId" = ${input.workspaceId}
-        AND "webhookId" = ${input.webhookId}
-        AND "status" = 'pending'
-        AND "nextAttemptAt" > now()
-        AND "createdAt" >= ${uncompressedWindowStart()}
-      LIMIT ${input.limit}
-      FOR UPDATE SKIP LOCKED
-    ) AS batch
-    WHERE delivery."id" = batch."id" AND delivery."createdAt" = batch."createdAt"
-      AND delivery."createdAt" >= ${uncompressedWindowStart()}
-    RETURNING delivery."id", delivery."createdAt", delivery."workspaceId",
-      delivery."webhookId", delivery."attemptCount"
+): Promise<WaitingWebhookDeliveryPage> {
+  const { after } = input
+  const result = await tx.execute<RawDueRow & { cursorAt: string }>(sql`
+    WITH woken AS (
+      UPDATE "WebhookDelivery" AS delivery
+      SET "nextAttemptAt" = LEAST(delivery."nextAttemptAt", now())
+      FROM (
+        SELECT "id", "createdAt"
+        FROM "WebhookDelivery"
+        WHERE "workspaceId" = ${input.workspaceId}
+          AND "webhookId" = ${input.webhookId}
+          AND "status" = 'pending'
+          AND "createdAt" >= ${uncompressedWindowStart()}
+          ${
+            after
+              ? sql`AND "nextAttemptAt" >= ${after.nextAttemptAt}::timestamptz
+                AND ("nextAttemptAt", "id") > (${after.nextAttemptAt}::timestamptz, ${after.id}::bigint)`
+              : sql``
+          }
+        ORDER BY "nextAttemptAt" ASC, "id" ASC
+        LIMIT ${input.limit}
+        FOR UPDATE SKIP LOCKED
+      ) AS batch
+      WHERE delivery."id" = batch."id" AND delivery."createdAt" = batch."createdAt"
+        AND delivery."createdAt" >= ${uncompressedWindowStart()}
+      RETURNING delivery."id", delivery."createdAt", delivery."workspaceId",
+        delivery."webhookId", delivery."attemptCount", delivery."nextAttemptAt"
+    )
+    SELECT "id", "createdAt", "workspaceId", "webhookId", "attemptCount",
+      "nextAttemptAt"::text AS "cursorAt"
+    FROM woken
+    ORDER BY "nextAttemptAt" ASC, "id" ASC
   `)
-  return result.rows.map(withDate)
+  const lastRow = result.rows.at(-1)
+  return {
+    rows: result.rows.map(({ cursorAt: _cursorAt, ...row }) => withDate(row)),
+    last: lastRow ? { nextAttemptAt: lastRow.cursorAt, id: lastRow.id } : null,
+  }
 }
 
 /**

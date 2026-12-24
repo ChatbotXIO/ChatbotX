@@ -33,7 +33,10 @@ vi.mock("@chatbotx.io/business", () => ({
     getWebhookState: mocks.getWebhookState,
   },
 }))
-vi.mock("@chatbotx.io/worker-config", () => ({
+vi.mock("@chatbotx.io/worker-config", async () => ({
+  ...(await import(
+    "../../../packages/worker-config/src/queues/webhook-delivery/redis-keys"
+  )),
   enqueueWebhookDeliveries: mocks.enqueue,
 }))
 vi.mock("../src/env", () => ({

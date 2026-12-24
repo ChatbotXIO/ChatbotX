@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getDueIn: vi.fn(),
   disable: vi.fn(),
   pauseUntil: vi.fn(),
+  clearTrip: vi.fn(),
   loadForDelivery: vi.fn(),
   checkSsrfSafety: vi.fn(),
   isBlockedWorkspace: vi.fn(),
@@ -71,6 +72,7 @@ vi.mock("../src/lib/logger", () => ({
 vi.mock("../src/webhook-delivery/breaker", () => ({
   recordDeliveryFailure: mocks.recordDeliveryFailure,
   recordDeliverySuccess: mocks.recordDeliverySuccess,
+  clearBreakerTrip: mocks.clearTrip,
 }))
 
 const { deliverWebhook } = await import("../src/webhook-delivery/deliver")
@@ -724,6 +726,17 @@ describe("deliverWebhook circuit breaker", () => {
     expect({ id, workspaceId }).toEqual({ id: "w1", workspaceId: "ws1" })
     expect(pausedUntil.getTime() - before).toBeGreaterThanOrEqual(599_000)
     expect(mocks.disable).not.toHaveBeenCalled()
+  })
+
+  test("a pause that cannot be recorded drops the trip marker, so failures count again", async () => {
+    failWith(500)
+    mocks.recordDeliveryFailure.mockResolvedValue(true)
+    mocks.pauseUntil.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(deliverWebhook(ref)).rejects.toThrow("db down")
+
+    expect(mocks.clearTrip).toHaveBeenCalledWith("w1")
+    expect(mocks.enqueueResume).not.toHaveBeenCalled()
   })
 
   test("pausing schedules exactly one resume job, for the end of that pause", async () => {

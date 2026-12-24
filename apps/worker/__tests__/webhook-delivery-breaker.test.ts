@@ -44,16 +44,20 @@ const redis = vi.hoisted(() => {
         _keyCount: number,
         failures: string,
         probe: string,
+        tripped: string,
         threshold: number,
         counterTtl: number,
         seed: number,
         seedTtl: number,
+        trippedTtl: number,
       ) => {
         const count = Number(store.get(failures) ?? 0) + 1
         store.set(failures, String(count))
-        if (count >= threshold) {
+        if (count >= threshold && !store.has(tripped)) {
           store.set(failures, String(seed))
           ttls.set(failures, ["EX", seedTtl])
+          store.set(tripped, "1")
+          ttls.set(tripped, ["EX", trippedTtl])
           store.delete(probe)
           return Promise.resolve(1)
         }
@@ -74,19 +78,34 @@ const redis = vi.hoisted(() => {
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: { useExisting: redis.useExisting },
 }))
+vi.mock(
+  "@chatbotx.io/worker-config",
+  () =>
+    import(
+      "../../../packages/worker-config/src/queues/webhook-delivery/redis-keys"
+    ),
+)
 vi.mock("../src/env", () => ({
   env: {
     WEBHOOK_DELIVERY_BREAKER_THRESHOLD: 3,
     WEBHOOK_DELIVERY_BREAKER_PAUSE_SECONDS: 600,
+    WEBHOOK_DELIVERY_TIMEOUT_MS: 5000,
   },
 }))
 const warn = vi.hoisted(() => vi.fn())
 vi.mock("../src/lib/logger", () => ({ logger: { warn } }))
 
-const { beginProbe, recordDeliveryFailure, recordDeliverySuccess } =
-  await import("../src/webhook-delivery/breaker")
+const {
+  beginProbe,
+  clearBreakerTrip,
+  recordDeliveryFailure,
+  recordDeliverySuccess,
+} = await import("../src/webhook-delivery/breaker")
 
 const CURSOR = { nextAttemptAt: "2026-01-01 00:00:00+00", id: "7" }
+
+/** The pause is over: its marker expired. */
+const endPause = () => redis.store.delete("webhook-breaker:tripped:w1")
 
 const failTimes = async (count: number, webhookId = "w1") => {
   const verdicts: boolean[] = []
@@ -104,8 +123,8 @@ beforeEach(() => {
 })
 
 describe("delivery circuit breaker", () => {
-  test("pauses on the failure that reaches the threshold, and again on every failure after it until a success", async () => {
-    expect(await failTimes(4)).toEqual([false, false, true, true])
+  test("pauses once, on the failure that reaches the threshold; stragglers during the pause do not pause again", async () => {
+    expect(await failTimes(4)).toEqual([false, false, true, false])
   })
 
   test("a success ends the streak, so the threshold starts over", async () => {
@@ -119,11 +138,22 @@ describe("delivery circuit breaker", () => {
     expect(await failTimes(1, "w2")).toEqual([false])
   })
 
-  test("keeps pausing a webhook that keeps failing; it is never disabled here", async () => {
-    expect(await failTimes(9)).toEqual([
+  test("keeps pausing a webhook that keeps failing, once per pause; it is never disabled here", async () => {
+    const verdicts: boolean[] = []
+    for (let pause = 0; pause < 3; pause++) {
+      verdicts.push(...(await failTimes(pause === 0 ? 4 : 2)))
+      endPause()
+    }
+
+    expect(verdicts).toEqual([
       false,
       false,
-      ...new Array(7).fill(true),
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
     ])
   })
 
@@ -140,8 +170,49 @@ describe("delivery circuit breaker", () => {
   test("the first failure after a pause pauses again, whoever woke the row (no probe needed)", async () => {
     await failTimes(3)
 
-    // Every failure of a still-failing endpoint pauses it again.
-    expect(await failTimes(2)).toEqual([true, true])
+    // Stragglers of the pause do not trip it again; the first failure once it ended does.
+    expect(await failTimes(2)).toEqual([false, false])
+    endPause()
+    expect(await failTimes(1)).toEqual([true])
+  })
+
+  test("the trip marker lasts one delivery lease (timeout + margin), not the pause", async () => {
+    await failTimes(3)
+
+    // 5s timeout + 10s lease margin.
+    expect(redis.ttls.get("webhook-breaker:tripped:w1")).toEqual(["EX", 15])
+  })
+
+  test("with no pause recorded, a failure after the marker expired trips again", async () => {
+    await failTimes(3)
+    endPause()
+
+    expect(await failTimes(1)).toEqual([true])
+  })
+
+  test("a pause that could not be recorded drops the marker so the next failure trips", async () => {
+    await failTimes(3)
+    await clearBreakerTrip("w1")
+
+    expect(await failTimes(1)).toEqual([true])
+  })
+
+  test("concurrent failures at the threshold trip exactly once", async () => {
+    await failTimes(2)
+
+    const verdicts = await Promise.all(
+      Array.from({ length: 3 }, () => recordDeliveryFailure("w1")),
+    )
+
+    expect(verdicts.filter(Boolean)).toHaveLength(1)
+  })
+
+  test("a success clears the pause marker, so the threshold starts over", async () => {
+    await failTimes(3)
+    await recordDeliverySuccess("w1")
+
+    expect(redis.store.has("webhook-breaker:tripped:w1")).toBe(false)
+    expect(await failTimes(3)).toEqual([false, false, true])
   })
 
   test("a counter already past the threshold (a failed reseed) still trips, and is reseeded", async () => {
@@ -181,6 +252,7 @@ describe("delivery circuit breaker", () => {
 
   test("a failure that pauses the webhook again clears the probe, so a late success drains nothing", async () => {
     await failTimes(3)
+    endPause()
     await beginProbe("w1", CURSOR)
     await failTimes(1)
 

@@ -25,9 +25,14 @@ import { env } from "../env"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import { logger } from "../lib/logger"
 import { postWebhook, signedWebhookHeaders } from "../webhook/signed-post"
-import { recordDeliveryFailure, recordDeliverySuccess } from "./breaker"
+import {
+  clearBreakerTrip,
+  recordDeliveryFailure,
+  recordDeliverySuccess,
+} from "./breaker"
 import { markWebhookBusy, wakeNextWhenBusy } from "./busy"
 import { MAX_CLOCK_SKEW_MS } from "./clock-skew"
+import { DELIVERY_LEASE_SECONDS } from "./lease"
 import {
   classifyResponse,
   classifyTransportError,
@@ -35,11 +40,6 @@ import {
   toFailureSettlement,
 } from "./outcome"
 import { acquireDeliveryPermit } from "./permits"
-
-/** The lease outlives the request by this much, so a slow endpoint cannot have its row taken mid-request. */
-const LEASE_MARGIN_SECONDS = 10
-const DELIVERY_LEASE_SECONDS =
-  Math.ceil(env.WEBHOOK_DELIVERY_TIMEOUT_MS / 1000) + LEASE_MARGIN_SECONDS
 
 /** Lease left over after the request ends, for settling the row. */
 const SETTLE_MARGIN_MS = 2000
@@ -140,11 +140,17 @@ const pauseWebhook = async (
   const pausedUntil = new Date(
     Date.now() + env.WEBHOOK_DELIVERY_BREAKER_PAUSE_SECONDS * 1000,
   )
-  await webhookService.pauseUntil({
-    id: webhook.id,
-    workspaceId: webhook.workspaceId,
-    pausedUntil,
-  })
+  try {
+    await webhookService.pauseUntil({
+      id: webhook.id,
+      workspaceId: webhook.workspaceId,
+      pausedUntil,
+    })
+  } catch (err) {
+    // Not paused after all: failures must count again, not be absorbed as stragglers.
+    await clearBreakerTrip(webhook.id)
+    throw err
+  }
   logger.warn({ webhookId: webhook.id }, "Webhook paused by the breaker")
   try {
     await enqueueWebhookResume({

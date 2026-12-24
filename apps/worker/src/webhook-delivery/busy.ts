@@ -1,6 +1,10 @@
 import { webhookDeliveryService } from "@chatbotx.io/business"
 import { cacheConnections } from "@chatbotx.io/redis"
-import { enqueueWebhookDeliveries } from "@chatbotx.io/worker-config"
+import {
+  enqueueWebhookDeliveries,
+  webhookBusyKey,
+  webhookWokenKey,
+} from "@chatbotx.io/worker-config"
 import { env } from "../env"
 import { logger } from "../lib/logger"
 import { withRedisTimeout } from "./redis-timeout"
@@ -15,9 +19,6 @@ import { canSendToWebhook } from "./sendable"
 const BUSY_MARKER_TTL_SECONDS = 30
 /** A row woken by a finishing delivery is not woken again by another finisher for this long. */
 const WOKEN_ROW_TTL_SECONDS = 10
-
-const busyKey = (webhookId: string) => `webhook-delivery:busy:${webhookId}`
-const wokenKey = (rowId: string) => `webhook-delivery:busy-woken:${rowId}`
 
 type WebhookRef = { webhookId: string; workspaceId: string }
 
@@ -39,7 +40,12 @@ export const markWebhookBusy = async (webhookId: string): Promise<void> => {
   await bestEffort(
     async () => {
       const redis = await cacheConnections.useExisting()
-      await redis.set(busyKey(webhookId), "1", "EX", BUSY_MARKER_TTL_SECONDS)
+      await redis.set(
+        webhookBusyKey(webhookId),
+        "1",
+        "EX",
+        BUSY_MARKER_TTL_SECONDS,
+      )
     },
     "mark",
     webhookId,
@@ -50,7 +56,7 @@ export const clearWebhookBusy = async (webhookId: string): Promise<void> => {
   await bestEffort(
     async () => {
       const redis = await cacheConnections.useExisting()
-      await redis.del(busyKey(webhookId))
+      await redis.del(webhookBusyKey(webhookId))
     },
     "clear",
     webhookId,
@@ -61,7 +67,7 @@ const isWebhookBusy = async (webhookId: string): Promise<boolean> =>
   (await bestEffort(
     async () => {
       const redis = await cacheConnections.useExisting()
-      return (await redis.exists(busyKey(webhookId))) === 1
+      return (await redis.exists(webhookBusyKey(webhookId))) === 1
     },
     "check",
     webhookId,
@@ -83,7 +89,7 @@ const claimRows = async <Row extends { id: string }>(
         const redis = await cacheConnections.useExisting()
         return (
           (await redis.set(
-            wokenKey(row.id),
+            webhookWokenKey(row.id),
             "1",
             "EX",
             WOKEN_ROW_TTL_SECONDS,

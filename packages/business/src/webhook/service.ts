@@ -6,6 +6,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import {
   conditionRepository,
+  type DueScanCursor,
   disableWebhook,
   inboxRepository,
   listWebhooksPaginated,
@@ -18,9 +19,13 @@ import {
 import { conditionModel, webhookModel } from "@chatbotx.io/database/schema"
 import type { ConditionModel, WebhookModel } from "@chatbotx.io/database/types"
 import { removeWebhookCache, updateWebhookCache } from "@chatbotx.io/events"
-import { distributedLock } from "@chatbotx.io/redis"
+import { cacheConnections, distributedLock } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
-import { enqueueWebhookDeliveries } from "@chatbotx.io/worker-config"
+import {
+  enqueueWebhookDeliveries,
+  webhookBreakerKeys,
+  webhookBusyKey,
+} from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
@@ -266,7 +271,7 @@ class WebhookService extends BaseService {
   }
 
   /**
-   * Makes the rows waiting out a retry delay or a pause due now and wakes them,
+   * Makes every waiting row (a retry delay, a pause, or a past due time an earlier pause left) due now and wakes them,
    * one short batch at a time, until a batch comes back short or the time
    * budget is spent. Rows not reached keep their delayed wake-ups (queued when
    * they were settled) and the sweeper picks up the rest, so nothing is lost.
@@ -279,10 +284,12 @@ class WebhookService extends BaseService {
   }): Promise<void> {
     const deadline = Date.now() + RESUME_RESCHEDULE_BUDGET_MS
     let batchSize: number
+    let after: DueScanCursor | undefined
     try {
       do {
-        const batch = await rescheduleWaitingWebhookDeliveries(
+        const { rows: batch, last } = await rescheduleWaitingWebhookDeliveries(
           {
+            after,
             limit: RESUME_RESCHEDULE_BATCH_SIZE,
             webhookId: input.id,
             workspaceId: input.workspaceId,
@@ -290,6 +297,7 @@ class WebhookService extends BaseService {
           db,
         )
         batchSize = batch.length
+        after = last ?? undefined
         try {
           await enqueueWebhookDeliveries(batch)
         } catch (err) {
@@ -317,7 +325,26 @@ class WebhookService extends BaseService {
     }
     await messageSubscriptionCache.invalidate(input.workspaceId)
     await this.audit("update", `resumed a webhook (#${input.id})`)
+    await this.resetBreaker(input.id)
     await this.wakeWaitingDeliveries(input)
+  }
+
+  /**
+   * A manual resume starts the breaker over: no pause marker, no failure
+   * count, no probe, not busy, so failures after it pause the webhook
+   * normally. Best effort: the resume is already committed.
+   */
+  private async resetBreaker(webhookId: string): Promise<void> {
+    try {
+      const redis = await cacheConnections.useExisting()
+      const { failures, probe, tripped } = webhookBreakerKeys(webhookId)
+      await redis.del(failures, probe, tripped, webhookBusyKey(webhookId))
+    } catch (err) {
+      logger.warn(
+        { err, webhookId },
+        "Could not reset the breaker of a resumed webhook",
+      )
+    }
   }
 
   /**

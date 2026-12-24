@@ -338,6 +338,17 @@ describe.skipIf(!databaseUrl)("paused webhook reads", () => {
 
   test("the sweeper's anti-join and the waiting-rows page are served by indexes", () =>
     withRolledBackTransaction(db, async (tx) => {
+      // Enough live rows (and fresh statistics) for the planner to choose as it
+      // would in production: on a near-empty table any live index is "cheapest".
+      await tx.execute(sql`
+        INSERT INTO "WebhookDelivery"
+          ("id", "createdAt", "workspaceId", "webhookId", "eventType", "eventId", "payload", "status", "nextAttemptAt")
+        SELECT 990000000000000000 + g, now() - (g % 21600) * interval '1 second',
+          990000000000000001, 990000000000000100 + (g % 50), 'message_received', 'plan-' || g, '{}'::jsonb,
+          'pending',
+          CASE WHEN g % 3 = 0 THEN now() - interval '1 minute' ELSE now() + (g % 600) * interval '1 second' END
+        FROM generate_series(1, 20000) AS g`)
+      await tx.execute(sql`ANALYZE "WebhookDelivery"`)
       await tx.execute(sql`SET LOCAL enable_seqscan = off`)
       const plan = async (query: ReturnType<typeof sql>) =>
         (await tx.execute<{ "QUERY PLAN": string }>(query)).rows
@@ -354,7 +365,7 @@ describe.skipIf(!databaseUrl)("paused webhook reads", () => {
             WHERE webhook."id" = delivery."webhookId"
               AND webhook."workspaceId" = delivery."workspaceId"
               AND webhook."pausedUntil" > now())
-        ORDER BY delivery."nextAttemptAt" ASC LIMIT 200`)
+        ORDER BY delivery."nextAttemptAt" ASC, delivery."id" ASC LIMIT 2000`)
 
       expect(sweeper).toContain("Anti Join")
       expect(sweeper).toContain("WebhookDelivery_nextAttemptAt_live_idx")

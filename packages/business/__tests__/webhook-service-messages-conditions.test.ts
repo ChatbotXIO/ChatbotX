@@ -12,8 +12,10 @@ const mocks = vi.hoisted(() => ({
   resumeWebhook: vi.fn().mockResolvedValue(true),
   disableWebhook: vi.fn().mockResolvedValue(true),
   pauseWebhookUntil: vi.fn().mockResolvedValue(undefined),
-  reschedule: vi.fn().mockResolvedValue([]),
+  reschedule: vi.fn().mockResolvedValue({ rows: [], last: null }),
   enqueue: vi.fn().mockResolvedValue(undefined),
+  redisDel: vi.fn().mockResolvedValue(4),
+  useRedis: vi.fn(),
   warn: vi.fn(),
   audit: vi.fn().mockResolvedValue(undefined),
   db: {
@@ -50,9 +52,18 @@ vi.mock("@chatbotx.io/events", () => ({
 }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   enqueueWebhookDeliveries: mocks.enqueue,
+  webhookBreakerKeys: (id: string) => ({
+    failures: `failures:${id}`,
+    probe: `probe:${id}`,
+    tripped: `tripped:${id}`,
+  }),
+  webhookBusyKey: (id: string) => `busy:${id}`,
 }))
 vi.mock("../src/logger", () => ({ logger: { warn: mocks.warn } }))
-vi.mock("@chatbotx.io/redis", () => ({ distributedLock: {} }))
+vi.mock("@chatbotx.io/redis", () => ({
+  distributedLock: {},
+  cacheConnections: { useExisting: mocks.useRedis },
+}))
 vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/utils")>()),
   createId: vi.fn(),
@@ -172,6 +183,34 @@ describe("webhook state changes invalidate the subscription cache", () => {
     expect(mocks.invalidate).toHaveBeenCalledWith(WS)
   })
 
+  test("a manual resume starts the breaker over: pause marker, counter, probe and busy keys are cleared", async () => {
+    mocks.useRedis.mockResolvedValue({ del: mocks.redisDel })
+
+    await webhookService.resume({ id: "w1", workspaceId: WS })
+
+    expect(mocks.redisDel).toHaveBeenCalledWith(
+      "failures:w1",
+      "probe:w1",
+      "tripped:w1",
+      "busy:w1",
+    )
+  })
+
+  test("a Redis failure while resetting the breaker is logged and does not fail the resume", async () => {
+    const err = new Error("redis down")
+    mocks.useRedis.mockRejectedValue(err)
+
+    await expect(
+      webhookService.resume({ id: "w1", workspaceId: WS }),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.warn).toHaveBeenCalledWith(
+      { err, webhookId: "w1" },
+      expect.any(String),
+    )
+    expect(mocks.reschedule).toHaveBeenCalled()
+  })
+
   describe("resume waking the waiting rows", () => {
     const batchOf = (size: number) =>
       Array.from({ length: size }, (_, index) => ({
@@ -181,6 +220,14 @@ describe("webhook state changes invalidate the subscription cache", () => {
         workspaceId: WS,
         attemptCount: 1,
       }))
+
+    const page = (rows: ReturnType<typeof batchOf>) => ({
+      rows,
+      last:
+        rows.length > 0
+          ? { nextAttemptAt: "t", id: String(rows.length) }
+          : null,
+    })
 
     afterEach(() => {
       vi.useRealTimers()
@@ -193,13 +240,21 @@ describe("webhook state changes invalidate the subscription cache", () => {
         batchOf(3),
       ]
       mocks.reschedule
-        .mockResolvedValueOnce(first)
-        .mockResolvedValueOnce(second)
-        .mockResolvedValueOnce(third)
+        .mockResolvedValueOnce(page(first))
+        .mockResolvedValueOnce(page(second))
+        .mockResolvedValueOnce(page(third))
 
       await webhookService.resume({ id: "w1", workspaceId: WS })
 
       expect(mocks.reschedule).toHaveBeenCalledTimes(3)
+      // Each call continues after where the previous one stopped.
+      expect(mocks.reschedule.mock.calls.map(([input]) => input.after)).toEqual(
+        [
+          undefined,
+          { nextAttemptAt: "t", id: String(BATCH) },
+          { nextAttemptAt: "t", id: String(BATCH) },
+        ],
+      )
       expect(mocks.enqueue.mock.calls.map(([batch]) => batch)).toEqual([
         first,
         second,
@@ -211,7 +266,7 @@ describe("webhook state changes invalidate the subscription cache", () => {
       vi.useFakeTimers()
       mocks.reschedule.mockImplementation(() => {
         vi.advanceTimersByTime(3000)
-        return Promise.resolve(batchOf(BATCH))
+        return Promise.resolve(page(batchOf(BATCH)))
       })
 
       await webhookService.resume({ id: "w1", workspaceId: WS })
@@ -245,8 +300,8 @@ describe("webhook state changes invalidate the subscription cache", () => {
     test("a failed enqueue is logged with the error and neither fails the resume nor stops the next batch", async () => {
       const err = new Error("redis down")
       mocks.reschedule
-        .mockResolvedValueOnce(batchOf(BATCH))
-        .mockResolvedValueOnce(batchOf(1))
+        .mockResolvedValueOnce(page(batchOf(BATCH)))
+        .mockResolvedValueOnce(page(batchOf(1)))
       mocks.enqueue.mockRejectedValueOnce(err)
 
       await expect(

@@ -400,7 +400,7 @@ describe.skipIf(!databaseUrl)("webhook delivery repositories", () => {
         (await getWebhookDelivery(scopeOf(row, workspaceId, id), tx))
           ?.nextAttemptAt
 
-      const rescheduled = await rescheduleWaitingWebhookDeliveries(
+      const { rows: rescheduled } = await rescheduleWaitingWebhookDeliveries(
         { limit: 10, workspaceId, webhookId },
         tx,
       )
@@ -425,37 +425,82 @@ describe.skipIf(!databaseUrl)("webhook delivery repositories", () => {
       )
     }))
 
-  test("rescheduling takes at most the limit per call and the next call takes the rest", () =>
+  test("rescheduling takes at most the limit per call and continuing after `last` reaches the rest, past-due rows included", () =>
     withRolledBackTransaction(db, async (tx) => {
       const { workspaceId, webhookIds } = await seed(tx)
       const [webhookId] = webhookIds
       const later = new Date(Date.now() + HOUR_MS)
-      for (const eventId of ["e1", "e2", "e3"]) {
-        await insertAt(tx, {
-          workspaceId,
-          webhookId,
-          eventId,
-          nextAttemptAt: later,
-        })
+      const earlier = new Date(Date.now() - HOUR_MS)
+      // Two rows an earlier pause left with a past due time, three still in the future.
+      const ids: string[] = []
+      for (const [eventId, nextAttemptAt] of [
+        ["p1", earlier],
+        ["p2", earlier],
+        ["f1", later],
+        ["f2", later],
+        ["f3", later],
+      ] as const) {
+        ids.push(
+          (
+            await insertAt(tx, {
+              workspaceId,
+              webhookId,
+              eventId,
+              nextAttemptAt,
+            })
+          ).id,
+        )
       }
 
-      const first = await rescheduleWaitingWebhookDeliveries(
-        { limit: 2, workspaceId, webhookId },
-        tx,
+      const woken: string[] = []
+      let after: { nextAttemptAt: string; id: string } | undefined
+      let calls = 0
+      let size: number
+      do {
+        const page = await rescheduleWaitingWebhookDeliveries(
+          { limit: 2, workspaceId, webhookId, after },
+          tx,
+        )
+        woken.push(...page.rows.map((row) => row.id))
+        after = page.last ?? undefined
+        size = page.rows.length
+        calls++
+      } while (size === 2 && calls < 10)
+
+      // Every waiting row exactly once: nothing skipped, nothing woken twice.
+      expect(woken.sort()).toEqual([...ids].sort())
+      expect(calls).toBe(3)
+      const stillFuture = await tx.execute(
+        sql`SELECT count(*)::int AS n FROM "WebhookDelivery" WHERE "webhookId" = ${webhookId} AND "nextAttemptAt" > now()`,
       )
-      const second = await rescheduleWaitingWebhookDeliveries(
-        { limit: 2, workspaceId, webhookId },
-        tx,
-      )
-      const third = await rescheduleWaitingWebhookDeliveries(
-        { limit: 2, workspaceId, webhookId },
+      expect(stillFuture.rows[0]).toEqual({ n: 0 })
+    }))
+
+  test("a resume wakes rows left with a past due time as well as future ones", () =>
+    withRolledBackTransaction(db, async (tx) => {
+      const { workspaceId, webhookIds } = await seed(tx)
+      const [webhookId] = webhookIds
+      const past = await insertAt(tx, {
+        workspaceId,
+        webhookId,
+        eventId: "e-past",
+        nextAttemptAt: new Date(Date.now() - HOUR_MS),
+      })
+      const future = await insertAt(tx, {
+        workspaceId,
+        webhookId,
+        eventId: "e-future",
+        nextAttemptAt: new Date(Date.now() + HOUR_MS),
+      })
+
+      const { rows } = await rescheduleWaitingWebhookDeliveries(
+        { limit: 10, workspaceId, webhookId },
         tx,
       )
 
-      expect(first).toHaveLength(2)
-      expect(second).toHaveLength(1)
-      expect(third).toHaveLength(0)
-      expect(new Set([...first, ...second].map((row) => row.id)).size).toBe(3)
+      expect(rows.map((row) => row.id).sort()).toEqual(
+        [past.id, future.id].sort(),
+      )
     }))
 
   test("the due-in read gives the status and the database-clock time left, zero when due, null when missing", () =>
