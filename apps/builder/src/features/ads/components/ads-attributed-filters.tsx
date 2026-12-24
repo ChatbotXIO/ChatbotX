@@ -9,7 +9,7 @@ import { SearchIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import type { AdsAttributedScope } from "../hooks/use-ads-attributed-scope"
-import type { AdsTimeInboxOption } from "../hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import {
   AdsDateRangeFilter,
   AdsMoreFilters,
@@ -67,7 +67,7 @@ export function AdsAttributedFilters({
   workspaceCreatedAt,
   workspaceTimezone,
 }: {
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   scope: AdsAttributedScope
   workspaceCreatedAt: Date
   workspaceTimezone: string

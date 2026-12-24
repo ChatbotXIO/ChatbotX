@@ -51,6 +51,15 @@ export const MONEY_SORT_KEYS: ReadonlySet<AttributedAdsSortKey> = new Set([
   "cpm",
 ])
 
+/** The sort of a report request that names none. */
+export const ATTRIBUTED_ADS_DEFAULT_SORT = {
+  sortBy: "closedOrders",
+  sortDirection: "desc",
+} as const satisfies {
+  sortBy: AttributedAdsSortKey
+  sortDirection: "asc" | "desc"
+}
+
 const timeFilters = adsTimeReportQuerySchema.shape
 
 export const adsAttributedAdsQuerySchema = z
@@ -94,13 +103,13 @@ export const adsAttributedAdsQuerySchema = z
       .default(false)
       .describe("Only rows with at least one conversation in the range."),
     sortBy: attributedAdsSortKeys
-      .default("closedOrders")
+      .default(ATTRIBUTED_ADS_DEFAULT_SORT.sortBy)
       .describe(
         "The column to sort by, over every matching row before paging. Rows without a value come last in either direction; ties are broken by `key`. `revenue`, `spend`, `cpc` and `cpm` need `sortCurrency`.",
       ),
     sortDirection: z
       .enum(["asc", "desc"])
-      .default("desc")
+      .default(ATTRIBUTED_ADS_DEFAULT_SORT.sortDirection)
       .describe("`desc` puts the largest first."),
     sortCurrency: z
       .string()
@@ -147,11 +156,9 @@ const ownMetricsShape = {
   phones: nullableCount(
     "Phone numbers captured in conversations credited to this ad or campaign, counted by `phoneCountMode`. Distinct modes are counted on their own for every row and for the totals, never added up from other rows. Null when the range is not fully counted (`coverage`).",
   ),
-  newOrders: orderMetricsShape.newOrders,
-  closedOrders: orderMetricsShape.closedOrders,
-  unknownOrders: orderMetricsShape.unknownOrders,
-  closeRate: orderMetricsShape.closeRate,
-  revenueByCurrency: orderMetricsShape.revenueByCurrency,
+  ...z
+    .object(orderMetricsShape)
+    .omit({ ordersByNetwork: true, orderCoverage: true }).shape,
 }
 
 const ownMetricsSchema = z.object(ownMetricsShape)

@@ -1,22 +1,10 @@
 import { useQueryStates } from "nuqs"
-import { useMemo } from "react"
-import { zonedToday } from "../lib/ads-date-key"
-import {
-  type AdsTimeHours,
-  allowsHourBuckets,
-  rangeHours,
-  timeReportInstants,
-  usableInboxIds,
-} from "../lib/ads-time-report"
-import { resolveAdsRange } from "../schema/ads-overview-search-params"
+import { type AdsTimeHours, allowsHourBuckets } from "../lib/ads-time-report"
 import { adsTimeParsers } from "../schema/ads-time-search-params"
-
-/** An inbox the Time filters can pick: every inbox of the workspace, on any channel. */
-export type AdsTimeInboxOption = {
-  id: string
-  name: string
-  channel: string
-}
+import {
+  type AdsFactReportInboxOption,
+  useAdsFactReportRange,
+} from "./use-ads-fact-report-range"
 
 /**
  * The Time tab's URL state and what it asks the report for. The URL is the
@@ -25,26 +13,16 @@ export type AdsTimeInboxOption = {
  * long for them, and inboxes the workspace does not have are dropped.
  */
 export function useAdsTimeScope(
-  inboxOptions: readonly AdsTimeInboxOption[],
+  inboxOptions: readonly AdsFactReportInboxOption[],
   workspaceTimezone: string,
 ) {
   const [params, setParams] = useQueryStates(adsTimeParsers, {
     clearOnDefault: true,
   })
-  const { clamped: rangeClamped, ...range } = resolveAdsRange(
-    params,
-    zonedToday(workspaceTimezone),
-  )
-  const hours = rangeHours(range, params)
-  const instants = timeReportInstants({ ...range, ...hours }, workspaceTimezone)
+  const { range, rangeClamped, hours, instants, inboxIds, filterCount } =
+    useAdsFactReportRange(params, inboxOptions, workspaceTimezone)
   const hourAllowed = allowsHourBuckets(range)
   const bucket = hourAllowed ? params.bucket : "day"
-  const knownIds = useMemo(
-    () => new Set(inboxOptions.map((option) => option.id)),
-    [inboxOptions],
-  )
-  const inboxIds = usableInboxIds(params.inboxIds, knownIds)
-  const filterCount = (params.channel ? 1 : 0) + (inboxIds.length > 0 ? 1 : 0)
 
   return {
     params,

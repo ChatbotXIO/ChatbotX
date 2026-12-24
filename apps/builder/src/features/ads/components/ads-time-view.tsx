@@ -5,10 +5,8 @@ import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
-import {
-  type AdsTimeInboxOption,
-  useAdsTimeScope,
-} from "../hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
+import { useAdsTimeScope } from "../hooks/use-ads-time-scope"
 import { isEmptyReport } from "../lib/ads-time-report"
 import { AdsPageHeader } from "./ads-page-header"
 import { ReportMessage, ReportSkeleton } from "./ads-report-table-parts"
@@ -28,7 +26,7 @@ export function AdsTimeView({
   workspaceTimezone,
 }: {
   /** Every inbox of the workspace, on any channel. */
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   workspaceCreatedAt: Date
   workspaceId: string
   workspaceTimezone: string

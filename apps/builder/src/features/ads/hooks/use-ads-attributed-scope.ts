@@ -1,24 +1,24 @@
 import {
+  ATTRIBUTED_ADS_DEFAULT_SORT,
   type AttributedAdsSortKey,
   MONEY_SORT_KEYS,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import { useQueryStates } from "nuqs"
-import { useCallback, useMemo } from "react"
-import { zonedToday } from "../lib/ads-date-key"
-import {
-  rangeHours,
-  timeReportInstants,
-  usableInboxIds,
-  WHOLE_DAY_HOURS,
-} from "../lib/ads-time-report"
+import { useCallback } from "react"
+import { WHOLE_DAY_HOURS } from "../lib/ads-time-report"
 import { adsAttributedParsers } from "../schema/ads-attributed-search-params"
-import { resolveAdsRange } from "../schema/ads-overview-search-params"
-import type { AdsTimeInboxOption } from "./use-ads-time-scope"
+import {
+  type AdsFactReportInboxOption,
+  useAdsFactReportRange,
+} from "./use-ads-fact-report-range"
 
 type Params = ReturnType<typeof useQueryStates<typeof adsAttributedParsers>>[0]
 type Sort = { key: AttributedAdsSortKey; direction: "asc" | "desc" }
 
-const DEFAULT_SORT: Sort = { key: "closedOrders", direction: "desc" }
+const DEFAULT_SORT: Sort = {
+  key: ATTRIBUTED_ADS_DEFAULT_SORT.sortBy,
+  direction: ATTRIBUTED_ADS_DEFAULT_SORT.sortDirection,
+}
 
 /** The URL's sort, or the default when an amount sort has no currency to compare in. */
 const effectiveSortOf = (params: Params): Sort =>
@@ -34,27 +34,19 @@ const effectiveSortOf = (params: Params): Sort =>
  * page 1.
  */
 export function useAdsAttributedScope(
-  inboxOptions: readonly AdsTimeInboxOption[],
+  inboxOptions: readonly AdsFactReportInboxOption[],
   workspaceTimezone: string,
 ) {
   const [params, setParams] = useQueryStates(adsAttributedParsers, {
     clearOnDefault: true,
   })
-  const { clamped: rangeClamped, ...range } = resolveAdsRange(
+  const factRange = useAdsFactReportRange(
     params,
-    zonedToday(workspaceTimezone),
+    inboxOptions,
+    workspaceTimezone,
   )
-  const hours = rangeHours(range, params)
-  const instants = timeReportInstants({ ...range, ...hours }, workspaceTimezone)
-  const knownIds = useMemo(
-    () => new Set(inboxOptions.map((option) => option.id)),
-    [inboxOptions],
-  )
-  const inboxIds = usableInboxIds(params.inboxIds, knownIds)
-  const filterCount =
-    (params.channel ? 1 : 0) +
-    (inboxIds.length > 0 ? 1 : 0) +
-    (params.onlyConversations ? 1 : 0)
+  const { range, rangeClamped, instants, inboxIds } = factRange
+  const filterCount = factRange.filterCount + (params.onlyConversations ? 1 : 0)
   const sort = effectiveSortOf(params)
   /** Table params restart at page 1 unless the page is what changed. */
   const setTable = (patch: Partial<Params>) => setParams({ page: 1, ...patch })

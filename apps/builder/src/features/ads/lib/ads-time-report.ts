@@ -8,6 +8,7 @@ import {
   MAX_HOURLY_TIME_REPORT_DAYS,
   MAX_TIME_REPORT_INBOXES,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
+import type { useTranslations } from "next-intl"
 import { formatCurrencyValue } from "@/features/integration-google-ads/lib/stats-format"
 
 export type AdsTimeBucket = AdsTimeReport["buckets"][number]
@@ -23,6 +24,12 @@ export const NETWORK_LABELS: Record<AdsTimeNetwork, string> = {
   google: "Google",
   tiktok: "TikTok",
 }
+
+/** A network's brand name; "Other" for clicks that did not say. */
+export const networkLabel = (
+  network: AdsTimeNetworkColumn,
+  t: ReturnType<typeof useTranslations>,
+): string => (network ? NETWORK_LABELS[network] : t("ads.time.networkOther"))
 
 /** The hours of the range in the workspace timezone: `fromHour` of the first day up to (not including) `toHour` of the last. */
 export type AdsTimeHours = { fromHour: number; toHour: number }

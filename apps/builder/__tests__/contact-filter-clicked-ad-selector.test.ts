@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import { buildClickedAdContactsHref } from "@/features/ads/lib/build-clicked-ad-contacts-href"
 import {
   formatClickedAdSelectorLabel,
   formatClickedAdSelectorRange,
@@ -8,6 +9,9 @@ import {
   singleFlowConditionFilterConditionSchema,
 } from "@/features/contact-filter/schema"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
+
+const VN = "Asia/Ho_Chi_Minh"
+const NEW_YORK = "America/New_York"
 
 const adClick = {
   network: "google",
@@ -133,6 +137,7 @@ describe("clickedAd exact selector (adClick)", () => {
         },
         t,
         "en-US",
+        VN,
       ),
     ).toBe(
       // "Ad unknown" in the Ads report's own words; the exclusive end shown as its last day.
@@ -147,6 +152,7 @@ describe("clickedAd exact selector (adClick)", () => {
         { ...adClick, network: "meta", adKey: null, campaignId },
         t,
         "en-US",
+        VN,
       )
     expect(label("camp-a")).toContain(
       "condition.fields.adProviders.meta · ads.attributed.row.unknownAd · camp-a · Dec 1",
@@ -156,29 +162,76 @@ describe("clickedAd exact selector (adClick)", () => {
     )
   })
 
-  test("range: whole days show the inclusive last day as dates, in the selector's own clock", () => {
+  test("range: whole days in the workspace timezone show the inclusive last day as dates", () => {
     expect(
       formatClickedAdSelectorRange(
-        { from: "2026-11-27T00:00:00+07:00", to: "2026-12-24T00:00:00+07:00" },
+        { from: "2026-11-26T17:00:00.000Z", to: "2026-12-23T17:00:00.000Z" },
         "en-US",
+        VN,
       ),
     ).toBe("Nov 27 – Dec 23, 2026")
     expect(
       formatClickedAdSelectorRange(
         { from: "2026-12-23T00:00:00+07:00", to: "2026-12-24T00:00:00+07:00" },
         "en-US",
+        VN,
       ),
     ).toBe("Dec 23, 2026")
   })
 
-  test("range: hours show date and time, ending 1 ms before `to`", () => {
+  test("range: hours show date and time in the workspace timezone, ending 1 ms before `to`", () => {
     const label = formatClickedAdSelectorRange(
-      { from: "2026-11-27T09:00:00+07:00", to: "2026-12-23T17:00:00+07:00" },
+      { from: "2026-11-27T02:00:00.000Z", to: "2026-12-23T10:00:00.000Z" },
       "en-US",
+      VN,
     )
     expect(label).toContain("Nov 27, 2026")
     expect(label).toContain("9:00")
     expect(label).toContain("Dec 23, 2026")
     expect(label).toContain("4:59")
+  })
+
+  // The Ads report's `effectiveRange` is UTC instants of the workspace's day
+  // starts; the chip must read them back as those days, not as UTC clocks.
+  test.each([
+    [
+      VN,
+      { from: "2026-12-09T17:00:00.000Z", to: "2026-12-11T17:00:00.000Z" },
+      "Dec 10 – 11, 2026",
+    ],
+    [
+      // Spans the 2026-11-01 fall-back: the two ends have different offsets.
+      NEW_YORK,
+      { from: "2026-10-31T04:00:00.000Z", to: "2026-11-03T05:00:00.000Z" },
+      "Oct 31 – Nov 2, 2026",
+    ],
+  ])("report range → contacts link → chip label, in %s", (timeZone, range, expected) => {
+    const href = buildClickedAdContactsHref({
+      workspaceId: "1",
+      network: "meta",
+      adKey: "120250910339",
+      ...range,
+    })
+    const filter = JSON.parse(
+      new URL(href ?? "", "https://app.test").searchParams.get(
+        "contactFilter",
+      ) ?? "",
+    )
+    const result = parse(filter.conditions[0])
+    expect(result.success).toBe(true)
+    const condition = result.data
+    if (!(condition && "adClick" in condition && condition.adClick)) {
+      throw new Error("expected an adClick condition")
+    }
+    expect(
+      formatClickedAdSelectorLabel(
+        condition.adClick,
+        (key) => key,
+        "en-US",
+        timeZone,
+      ),
+    ).toBe(
+      `condition.fields.clickedAd: condition.fields.adProviders.meta · 120250910339 · ${expected}`,
+    )
   })
 })

@@ -65,6 +65,20 @@ export function MissingValue({ reason }: { reason: string }) {
   )
 }
 
+/** One line per value (an amount per currency); no value at all is a dash, like a close rate's. */
+export function ReportValueLines({ lines }: { lines: readonly string[] }) {
+  if (lines.length === 0) {
+    return "-"
+  }
+  return (
+    <ul className="flex flex-col">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
+  )
+}
+
 /** The "?" of a column title: its one-line explanation, by hover, focus and screen reader. */
 export function ColumnHelp({
   help,

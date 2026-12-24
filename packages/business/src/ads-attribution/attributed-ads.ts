@@ -30,17 +30,8 @@ import {
 } from "./attributed-ads-schema"
 import { factRetentionCutoff, PROVISIONAL_WINDOW_MS } from "./constants"
 import { findCountedSince, findOrdersCountedSince } from "./counted-since"
+import { assertWorkspaceInboxes, coverageOf } from "./report-scope"
 import { wholeLocalDays } from "./time-buckets"
-import { assertWorkspaceInboxes } from "./time-report"
-
-/** Whether `[from, …)` lies fully inside the counted time that began at `since`. */
-const coverageOf = (since: Date | null, from: Date) => ({
-  countedSince: since?.toISOString() ?? null,
-  complete:
-    since !== null &&
-    from >=
-      new Date(Math.max(since.getTime(), factRetentionCutoff().getTime())),
-})
 
 /**
  * Our numbers per ad or per campaign, every network, from the attribution
@@ -75,8 +66,13 @@ export async function getAdsAttributedAds(
       findOrdersCountedSince(),
       readNetworkData({ workspaceId, days, network: input.network }),
     ])
-  const coverage = coverageOf(countedSince, days.from)
-  const orderCoverage = coverageOf(ordersCountedSince, days.from)
+  const retentionCutoff = factRetentionCutoff()
+  const coverage = coverageOf(countedSince, days.from, retentionCutoff)
+  const orderCoverage = coverageOf(
+    ordersCountedSince,
+    days.from,
+    retentionCutoff,
+  )
   const counted = {
     conversations: coverage.complete,
     orders: orderCoverage.complete,

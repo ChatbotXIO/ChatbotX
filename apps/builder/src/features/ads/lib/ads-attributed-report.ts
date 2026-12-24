@@ -5,11 +5,10 @@ import type {
   ReadyAdsAttributedAds,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
+import type { useTranslations } from "next-intl"
+import { networkLabel } from "./ads-time-report"
 
 export type AttributedAdsTotals = ReadyAdsAttributedAds["totals"]
-export type AttributedNetworkReason = NonNullable<
-  AttributedAdsNetworkCoverage["reason"]
->
 
 /** Our columns, in table order (white, "Data from ChatbotX"). */
 export const OWN_COLUMNS = [
@@ -56,51 +55,42 @@ export function sortCurrencies(totals: AttributedAdsTotals): string[] {
   return [...currencies].sort()
 }
 
-/** What a row is called when the network gave no name: never empty. */
-export type RowNameParts =
-  | { kind: "name"; name: string }
-  | { kind: "unknownAd" | "unknownCampaign" }
-  | { kind: "adId"; network: ContactActivityAdProvider | null; id: string }
-  | { kind: "googleAd"; adGroupId: string; adId: string }
-  | {
-      kind: "campaignId"
-      network: ContactActivityAdProvider | null
-      id: string
-    }
-
-/** The row's name, or its kind and id when the network did not return one. */
-export function rowNameParts(
+/** The row's name, or its kind and id when the network did not return one: never empty. */
+export function formatAttributedRowName(
   row: Pick<AttributedAdsRow, "name" | "adKey" | "campaignId" | "network">,
   level: AttributedAdsLevel,
-): RowNameParts {
+  t: ReturnType<typeof useTranslations>,
+): string {
   if (row.name) {
-    return { kind: "name", name: row.name }
+    return row.name
   }
   if (level === "campaign") {
     return row.campaignId
-      ? { kind: "campaignId", network: row.network, id: row.campaignId }
-      : { kind: "unknownCampaign" }
+      ? t("ads.attributed.row.campaignWithId", {
+          network: networkLabel(row.network, t),
+          id: row.campaignId,
+        })
+      : t("ads.attributed.row.unknownCampaign")
   }
   if (!row.adKey) {
-    return { kind: "unknownAd" }
+    return t("ads.attributed.row.unknownAd")
   }
   // Google keys are `<adGroupId>~<adId>` (adKeyOf).
   const [adGroupId, adId] = row.adKey.split("~")
   if (row.network === "google" && adGroupId && adId) {
-    return { kind: "googleAd", adGroupId, adId }
+    return t("ads.attributed.row.googleAdWithId", { adId, adGroupId })
   }
-  return { kind: "adId", network: row.network, id: row.adKey }
+  return t("ads.attributed.row.adWithId", {
+    network: networkLabel(row.network, t),
+    id: row.adKey,
+  })
 }
 
 /** Why a row has no network numbers. */
 export type MissingNetworkReason =
   | { kind: "noNetwork" }
   | { kind: "notConnected"; network: ContactActivityAdProvider }
-  | {
-      kind: "unavailable"
-      network: ContactActivityAdProvider
-      reason: AttributedNetworkReason | null
-    }
+  | { kind: "unavailable"; network: ContactActivityAdProvider }
   | { kind: "campaignOnly"; network: ContactActivityAdProvider }
   | { kind: "notReturned"; network: ContactActivityAdProvider }
 
@@ -118,7 +108,7 @@ export function missingNetworkReason(
     return { kind: "notConnected", network }
   }
   if (entry.state === "unavailable") {
-    return { kind: "unavailable", network, reason: entry.reason ?? null }
+    return { kind: "unavailable", network }
   }
   if (level === "ad" && entry.dataLevel === "campaign") {
     return { kind: "campaignOnly", network }

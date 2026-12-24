@@ -23,7 +23,7 @@ import { useTranslations } from "next-intl"
 import { FilterSelect } from "@/components/filter-select"
 import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { orpc } from "@/lib/orpc/query"
-import type { AdsTimeInboxOption } from "../hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import {
   parseLocalDateKey,
   toLocalDateKey,
@@ -125,7 +125,7 @@ export function AdsMoreFilters({
   /** How many filters behind the button are in use. */
   filterCount: number
   inboxIds: readonly string[]
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   onChannelChange: (channel: ChannelType | null) => void
   onClear: () => void
   onInboxesChange: (ids: string[]) => void

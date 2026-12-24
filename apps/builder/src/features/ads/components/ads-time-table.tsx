@@ -20,9 +20,9 @@ import {
   formatCloseRate,
   formatRevenue,
   isProvisional,
-  NETWORK_LABELS,
   networkColumns,
   networkCount,
+  networkLabel,
 } from "../lib/ads-time-report"
 import { formatCount } from "../lib/format-ads-metric"
 import {
@@ -31,6 +31,7 @@ import {
   notCountedReason,
   PHONES_NOTE_KEYS,
   ProvisionalBadge,
+  ReportValueLines,
   STICKY_FIRST,
   STICKY_FIRST_TOTAL,
 } from "./ads-report-table-parts"
@@ -75,16 +76,7 @@ function CellValue({
     )
   }
   if (Array.isArray(cell.text)) {
-    // No revenue in any currency: not applicable, a dash like the close rate's.
-    return cell.text.length === 0 ? (
-      "-"
-    ) : (
-      <ul className="flex flex-col">
-        {cell.text.map((amount) => (
-          <li key={amount}>{amount}</li>
-        ))}
-      </ul>
-    )
+    return <ReportValueLines lines={cell.text} />
   }
   return cell.text
 }
@@ -218,7 +210,7 @@ export function AdsTimeTable({
     ...networks.map((network) => ({
       id: `network-${network ?? "other"}`,
       label: t("ads.time.table.networkConversations", {
-        network: network ? NETWORK_LABELS[network] : t("ads.time.networkOther"),
+        network: networkLabel(network, t),
       }),
       help: t("ads.time.table.help.network"),
     })),

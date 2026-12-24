@@ -25,11 +25,11 @@ import { useEffect } from "react"
 import { FilterSelect } from "@/components/filter-select"
 import { orpc } from "@/lib/orpc/query"
 import { useAdsAttributedScope } from "../hooks/use-ads-attributed-scope"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import type { AdsInboxOption } from "../hooks/use-ads-report-scope"
-import type { AdsTimeInboxOption } from "../hooks/use-ads-time-scope"
 import {
+  formatAttributedRowName,
   isProvisionalRange,
-  rowNameParts,
   sortCurrencies,
 } from "../lib/ads-attributed-report"
 import { buildAdsExportHref } from "../lib/build-ads-export-href"
@@ -40,7 +40,7 @@ import {
   AdsNetworkCoverageNotice,
   AdsWholeDaysNotice,
 } from "./ads-attributed-notices"
-import { AdsAttributedTable, rowNameText } from "./ads-attributed-table"
+import { AdsAttributedTable } from "./ads-attributed-table"
 import { InboxLinkAction } from "./ads-inbox-link-action"
 import { AdsPageHeader } from "./ads-page-header"
 import { AdsReportPager } from "./ads-report-pager"
@@ -91,7 +91,7 @@ export function AdsAttributedView({
   canExport: boolean
   canManage: boolean
   /** Every inbox of the workspace, on any channel: the filters. */
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   workspaceCreatedAt: Date
   workspaceId: string
   workspaceTimezone: string
@@ -187,7 +187,7 @@ export function AdsAttributedView({
     if (!(hasRetarget || hasBroadcast || managerUrl || contactsHref)) {
       return null
     }
-    const name = rowNameText(rowNameParts(row, "ad"), t)
+    const name = formatAttributedRowName(row, "ad", t)
     return (
       <AdRowMenu
         adId={hasBroadcast ? (metaAdId ?? undefined) : undefined}

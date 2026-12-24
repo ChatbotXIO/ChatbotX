@@ -18,9 +18,9 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { SiGoogleads, SiMeta, SiTiktok } from "@icons-pack/react-simple-icons"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { formatCurrencyValue } from "@/features/integration-google-ads/lib/stats-format"
 import {
   type AttributedAdsTotals,
+  formatAttributedRowName,
   formatCtr,
   hasNetworkTotal,
   type MissingNetworkReason,
@@ -29,15 +29,18 @@ import {
   type NetworkColumn,
   OWN_COLUMNS,
   type OwnColumn,
-  type RowNameParts,
-  rowNameParts,
 } from "../lib/ads-attributed-report"
-import { formatCloseRate, NETWORK_LABELS } from "../lib/ads-time-report"
+import {
+  formatCloseRate,
+  formatRevenue,
+  NETWORK_LABELS,
+} from "../lib/ads-time-report"
 import { formatCount, formatMoney } from "../lib/format-ads-metric"
 import {
   ColumnHelp,
   MissingValue,
   notCountedReason,
+  ReportValueLines,
   STICKY_FIRST,
   STICKY_FIRST_TOTAL,
 } from "./ads-report-table-parts"
@@ -75,46 +78,7 @@ function Value({ value }: { value: CellValue }) {
     case "missing":
       return <MissingValue reason={value.reason} />
     default:
-      // No revenue in any currency: not applicable, a dash like the close rate's.
-      return value.lines.length === 0 ? (
-        "-"
-      ) : (
-        <ul className="flex flex-col">
-          {value.lines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )
-  }
-}
-
-export const rowNameText = (parts: RowNameParts, t: Translate): string => {
-  switch (parts.kind) {
-    case "name":
-      return parts.name
-    case "unknownAd":
-      return t("ads.attributed.row.unknownAd")
-    case "unknownCampaign":
-      return t("ads.attributed.row.unknownCampaign")
-    case "googleAd":
-      return t("ads.attributed.row.googleAdWithId", {
-        adId: parts.adId,
-        adGroupId: parts.adGroupId,
-      })
-    case "adId":
-      return t("ads.attributed.row.adWithId", {
-        network: parts.network
-          ? NETWORK_LABELS[parts.network]
-          : t("ads.time.networkOther"),
-        id: parts.id,
-      })
-    default:
-      return t("ads.attributed.row.campaignWithId", {
-        network: parts.network
-          ? NETWORK_LABELS[parts.network]
-          : t("ads.time.networkOther"),
-        id: parts.id,
-      })
+      return <ReportValueLines lines={value.lines} />
   }
 }
 
@@ -156,6 +120,7 @@ function ownCells(
         }
       : { kind: "text", text: formatCount(locale, value) }
   const ordersMissing = count(null, true)
+  const revenue = formatRevenue(locale, metrics.revenueByCurrency)
   const closeRateCell = (rate: number | null): CellValue => {
     if (rate !== null) {
       return { kind: "text", text: formatCloseRate(locale, rate) }
@@ -171,14 +136,7 @@ function ownCells(
     unknownOrders: count(metrics.unknownOrders, true),
     closeRate: closeRateCell(metrics.closeRate),
     revenue:
-      metrics.revenueByCurrency === null
-        ? ordersMissing
-        : {
-            kind: "lines",
-            lines: metrics.revenueByCurrency.map(({ amount, currency }) =>
-              formatCurrencyValue(locale, amount, currency),
-            ),
-          },
+      revenue === null ? ordersMissing : { kind: "lines", lines: revenue },
   }
 }
 
@@ -349,14 +307,12 @@ function NameCell({
   row: AttributedAdsRow
 }) {
   const t = useTranslations()
-  const name = rowNameText(rowNameParts(row, report.level), t)
+  const name = formatAttributedRowName(row, report.level, t)
   const campaign =
     report.level === "ad"
-      ? rowNameText(
-          rowNameParts(
-            { ...row, name: row.campaignName, adKey: null },
-            "campaign",
-          ),
+      ? formatAttributedRowName(
+          { ...row, name: row.campaignName, adKey: null },
+          "campaign",
           t,
         )
       : null

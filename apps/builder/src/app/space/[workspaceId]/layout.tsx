@@ -8,6 +8,7 @@ import {
   isWorkspaceScheduledForDeletion,
   quotaEnforcementService,
 } from "@chatbotx.io/business"
+import { resolveTimezone } from "@chatbotx.io/business/ads-analytics/date-range"
 import {
   SidebarInset,
   SidebarMobileHandle,
@@ -228,6 +229,7 @@ export default async function WorkspaceLayout({
                 >
                   <WorkspaceDisplaySettingsProvider
                     timeDisplayFormat={targetWorkspace.timeDisplayFormat}
+                    timezone={resolveTimezone(targetWorkspace.timezone)}
                   >
                     <WorkspaceSettingsAccessProvider
                       canManageSettings={canManageSettings}

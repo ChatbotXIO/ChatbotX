@@ -7,10 +7,8 @@ import {
 import { useLocale, useTranslations } from "next-intl"
 import { useId } from "react"
 import { FilterSelect } from "@/components/filter-select"
-import type {
-  AdsTimeInboxOption,
-  AdsTimeScope,
-} from "../hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
+import type { AdsTimeScope } from "../hooks/use-ads-time-scope"
 import { FROM_HOURS, formatClockHour, TO_HOURS } from "../lib/ads-time-report"
 import {
   AdsDateRangeFilter,
@@ -57,7 +55,7 @@ export function AdsTimeFilters({
   workspaceCreatedAt,
   workspaceTimezone,
 }: {
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   scope: AdsTimeScope
   workspaceCreatedAt: Date
   workspaceTimezone: string

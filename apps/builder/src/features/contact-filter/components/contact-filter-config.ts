@@ -962,51 +962,37 @@ export const formatCtwaRetargetChipLabel = (
   )
 }
 
-const SELECTOR_WALL_CLOCK_RE =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?/
+const MIDNIGHT_CLOCK = "00:00:00"
+
+/** Whether `date` is a midnight (to the millisecond) on the clock of `timeZone`. */
+const isMidnightIn = (date: Date, timeZone: string): boolean =>
+  date.getUTCMilliseconds() === 0 &&
+  new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date) === MIDNIGHT_CLOCK
 
 /**
- * The clock time an ISO instant reads in its own offset (the workspace's, as
- * the Ads page wrote it), as a UTC `Date`: formatting it in UTC shows exactly
- * that clock time, whatever the viewer's timezone.
- */
-const selectorWallClock = (instant: string): Date => {
-  const [, year, month, day, hour, minute, second = "0", ms = "0"] =
-    SELECTOR_WALL_CLOCK_RE.exec(instant) ?? []
-  return new Date(
-    Date.UTC(
-      Number(year),
-      Number(month) - 1,
-      Number(day),
-      Number(hour),
-      Number(minute),
-      Number(second),
-      Number(ms.padEnd(3, "0")),
-    ),
-  )
-}
-
-const isMidnight = (date: Date): boolean =>
-  date.getUTCHours() === 0 &&
-  date.getUTCMinutes() === 0 &&
-  date.getUTCSeconds() === 0 &&
-  date.getUTCMilliseconds() === 0
-
-/**
- * The selector's range as the viewer reads it: `to` is exclusive, so the
- * last instant shown is `to` minus 1 ms. Whole days show as dates, anything
+ * The selector's range as the viewer reads it, in the workspace's `timeZone`
+ * (the one the Ads report took its days in): `to` is exclusive, so the last
+ * instant shown is `to` minus 1 ms. Whole days there show as dates, anything
  * else as dates with times, in `locale`.
  */
 export const formatClickedAdSelectorRange = (
   adClick: Pick<ClickedAdSelector, "from" | "to">,
   locale: string,
+  timeZone: string,
 ): string => {
-  const start = selectorWallClock(adClick.from)
-  const endExclusive = selectorWallClock(adClick.to)
-  const wholeDays = isMidnight(start) && isMidnight(endExclusive)
+  const start = new Date(adClick.from)
+  const endExclusive = new Date(adClick.to)
+  const wholeDays =
+    isMidnightIn(start, timeZone) && isMidnightIn(endExclusive, timeZone)
   const options: Intl.DateTimeFormatOptions = wholeDays
-    ? { dateStyle: "medium", timeZone: "UTC" }
-    : { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }
+    ? { dateStyle: "medium", timeZone }
+    : { dateStyle: "medium", timeStyle: "short", timeZone }
   return new Intl.DateTimeFormat(locale, options).formatRange(
     start,
     new Date(endExclusive.getTime() - 1),
@@ -1024,6 +1010,7 @@ export const formatClickedAdSelectorLabel = (
   adClick: ClickedAdSelector,
   t: (key: string, values?: Record<string, number>) => string,
   locale: string,
+  timeZone: string,
 ): string =>
   [
     `${t("condition.fields.clickedAd")}: ${t(`condition.fields.adProviders.${adClick.network}`)}`,
@@ -1031,7 +1018,7 @@ export const formatClickedAdSelectorLabel = (
     ...(adClick.campaignId === undefined
       ? []
       : [adClick.campaignId ?? t("ads.attributed.row.unknownCampaign")]),
-    formatClickedAdSelectorRange(adClick, locale),
+    formatClickedAdSelectorRange(adClick, locale, timeZone),
     ...(adClick.channel ? [channelLabel(adClick.channel)] : []),
     ...(adClick.inboxIds
       ? [

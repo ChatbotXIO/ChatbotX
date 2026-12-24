@@ -1,6 +1,5 @@
 import type {
   AttributedConversationGroup,
-  AttributedFactGroup,
   AttributedOrderGroup,
   AttributedPhoneRow,
   AttributedRowIdentity,
@@ -15,7 +14,14 @@ import type {
   ParsedAdsAttributedAdsInput,
   ReadyAdsAttributedAds,
 } from "./attributed-ads-schema"
-import { closeRateOf, fromUnits, toUnits } from "./time-report-orders"
+import {
+  addRevenue,
+  NOT_COUNTED_ORDER_COUNTS,
+  type OrderCounts,
+  orderCountMetricsOf,
+  sumOrderCounts,
+  toUnits,
+} from "./time-report-orders"
 
 type Delivery = {
   currency: string
@@ -23,12 +29,6 @@ type Delivery = {
   impressions: number
   clicks: number
   status: NonNullable<AttributedAdsRow["networkData"]>["status"]
-}
-
-type OrderCounts = {
-  newOrders: number
-  closedOrders: number
-  unknownOrders: number
 }
 
 const addDelivery = (
@@ -84,8 +84,6 @@ const adMapKey = (network: string | null, adKey: string): string =>
 const isListedMetaAd = (row: MetaAdRow): boolean =>
   row.hadDelivery || (row.status !== "deleted" && row.status !== "archived")
 
-type AdFact = Pick<AttributedFactGroup, "network" | "adKey" | "campaignId">
-
 /**
  * The campaign of every ad with facts or a network row: the network's current
  * campaign (Meta), else the smallest campaign its facts in range stored. One
@@ -94,7 +92,7 @@ type AdFact = Pick<AttributedFactGroup, "network" | "adKey" | "campaignId">
  */
 export function campaignOfAdsOf(
   network: NetworkData,
-  facts: readonly AdFact[],
+  facts: readonly AttributedRowIdentity[],
 ): CampaignOfAd[] {
   const campaigns = new Map<string, CampaignOfAd>()
   for (const row of network.metaAds) {
@@ -128,7 +126,7 @@ export function campaignOfAdsOf(
 /** The facts of the phone rows read per ad, as `campaignOfAdsOf` takes them. */
 export const adFactsOfPhoneRows = (
   rows: readonly AttributedPhoneRow[],
-): AdFact[] =>
+): AttributedRowIdentity[] =>
   rows.map((row) => ({
     network: row.network,
     adKey: row.adKey,
@@ -157,11 +155,11 @@ export function buildRowDrafts(input: {
       entry.campaignId,
     ]),
   )
-  const campaignOf = (fact: AdFact): string | null =>
+  const campaignOf = (fact: AttributedRowIdentity): string | null =>
     fact.adKey === null
       ? fact.campaignId
       : (campaignOfAd.get(adMapKey(fact.network, fact.adKey)) ?? null)
-  const identityOf = (fact: AdFact): AttributedRowIdentity => {
+  const identityOf = (fact: AttributedRowIdentity): AttributedRowIdentity => {
     if (level === "ad") {
       return {
         network: fact.network,
@@ -173,7 +171,7 @@ export function buildRowDrafts(input: {
   }
 
   const drafts = new Map<string, RowDraft>()
-  const draftOf = (fact: AdFact): RowDraft => {
+  const draftOf = (fact: AttributedRowIdentity): RowDraft => {
     const identity = identityOf(fact)
     const key = rowKeyOf(identity, level)
     const found = drafts.get(key)
@@ -232,7 +230,7 @@ export function buildRowDrafts(input: {
     }
   }
 
-  const factDraftOf = (fact: AdFact): RowDraft => {
+  const factDraftOf = (fact: AttributedRowIdentity): RowDraft => {
     const draft = draftOf(fact)
     draft.hasFacts = true
     return draft
@@ -242,14 +240,9 @@ export function buildRowDrafts(input: {
   }
   for (const group of input.orders) {
     const draft = factDraftOf(group)
-    draft.orders.newOrders += group.newOrders
-    draft.orders.closedOrders += group.closedOrders
-    draft.orders.unknownOrders += group.unknownOrders
+    draft.orders = sumOrderCounts([draft.orders, group])
     if (group.currency !== null && group.closedOrders > 0) {
-      draft.revenue.set(
-        group.currency,
-        (draft.revenue.get(group.currency) ?? 0n) + toUnits(group.revenue),
-      )
+      addRevenue(draft.revenue, group.currency, group.revenue)
     }
   }
   // A phone row is already one report row (its own distinct count).
@@ -272,13 +265,6 @@ export function buildRowDrafts(input: {
   return drafts
 }
 
-const revenueOf = (
-  revenue: Map<string, bigint>,
-): NonNullable<AttributedAdsRow["revenueByCurrency"]> =>
-  [...revenue]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([currency, units]) => ({ currency, amount: fromUnits(units) }))
-
 const networkDataOf = (
   delivery: Delivery | null,
 ): AttributedAdsRow["networkData"] =>
@@ -293,18 +279,8 @@ export function toRow(
   counted: { conversations: boolean; orders: boolean },
 ): AttributedAdsRow {
   const orders = counted.orders
-    ? {
-        ...draft.orders,
-        closeRate: closeRateOf(draft.orders),
-        revenueByCurrency: revenueOf(draft.revenue),
-      }
-    : {
-        newOrders: null,
-        closedOrders: null,
-        unknownOrders: null,
-        closeRate: null,
-        revenueByCurrency: null,
-      }
+    ? orderCountMetricsOf(draft.orders, draft.revenue)
+    : NOT_COUNTED_ORDER_COUNTS
   return {
     key: draft.key,
     network: draft.network,
@@ -417,13 +393,6 @@ export function sortAndPage(
   }
 }
 
-const sumOrNull = (
-  rows: readonly AttributedAdsRow[],
-  pick: (row: AttributedAdsRow) => number | null,
-  counted: boolean,
-): number | null =>
-  counted ? rows.reduce((sum, row) => sum + (pick(row) ?? 0), 0) : null
-
 /**
  * The totals of the matching rows: sums, with `closeRate` recomputed and
  * `phones` given by the caller (a distinct count is never a sum of rows).
@@ -441,10 +410,7 @@ export function totalsOf(input: {
   const delivery = new Map<string, Delivery>()
   for (const row of rows) {
     for (const entry of row.revenueByCurrency ?? []) {
-      revenue.set(
-        entry.currency,
-        (revenue.get(entry.currency) ?? 0n) + toUnits(entry.amount),
-      )
+      addRevenue(revenue, entry.currency, entry.amount)
     }
     if (row.networkData) {
       const { currency } = row.networkData
@@ -454,32 +420,14 @@ export function totalsOf(input: {
       )
     }
   }
-  const newOrders = sumOrNull(rows, (row) => row.newOrders, counted.orders)
-  const closedOrders = sumOrNull(
-    rows,
-    (row) => row.closedOrders,
-    counted.orders,
-  )
-  const unknownOrders = sumOrNull(
-    rows,
-    (row) => row.unknownOrders,
-    counted.orders,
-  )
   return {
-    conversations: sumOrNull(
-      rows,
-      (row) => row.conversations,
-      counted.conversations,
-    ),
+    conversations: counted.conversations
+      ? rows.reduce((sum, row) => sum + (row.conversations ?? 0), 0)
+      : null,
     phones: counted.conversations ? input.phones : null,
-    newOrders,
-    closedOrders,
-    unknownOrders,
-    closeRate:
-      newOrders === null || closedOrders === null || unknownOrders === null
-        ? null
-        : closeRateOf({ newOrders, closedOrders, unknownOrders }),
-    revenueByCurrency: counted.orders ? revenueOf(revenue) : null,
+    ...(counted.orders
+      ? orderCountMetricsOf(sumOrderCounts(rows), revenue)
+      : NOT_COUNTED_ORDER_COUNTS),
     networkByCurrency: [...delivery.values()]
       .sort((a, b) => a.currency.localeCompare(b.currency))
       .map(({ status: _status, ...sums }) => {

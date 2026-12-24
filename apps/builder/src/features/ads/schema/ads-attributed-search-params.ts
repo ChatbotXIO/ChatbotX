@@ -1,4 +1,5 @@
 import {
+  ATTRIBUTED_ADS_DEFAULT_SORT,
   attributedAdsLevels,
   attributedAdsSortKeys,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
@@ -23,7 +24,7 @@ export const adsAttributedParsers = {
   q: adsPageParsers.q,
   onlyConversations: parseAsBoolean.withDefault(false),
   sort: parseAsStringLiteral(attributedAdsSortKeys.options).withDefault(
-    "closedOrders",
+    ATTRIBUTED_ADS_DEFAULT_SORT.sortBy,
   ),
   dir: adsPageParsers.dir,
   /** The currency an amount sort compares in (ISO 4217). */

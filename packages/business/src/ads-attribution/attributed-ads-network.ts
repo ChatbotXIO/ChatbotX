@@ -128,14 +128,13 @@ function coverageOfError(
 async function readSafely<T>(
   network: ContactActivityAdProvider,
   workspaceId: string,
-  read: () => Promise<{ value: T; coverage: Coverage }>,
-  empty: T,
-): Promise<{ value: T; coverage: Coverage }> {
+  read: () => Promise<{ value: T[]; coverage: Coverage }>,
+): Promise<{ value: T[]; coverage: Coverage }> {
   try {
     return await read()
   } catch (err) {
     return {
-      value: empty,
+      value: [],
       coverage: coverageOfError(network, workspaceId, err),
     }
   }
@@ -374,19 +373,13 @@ export async function readNetworkData(input: {
     input.network === undefined || input.network === network
   const [meta, google] = await Promise.all([
     wants("meta")
-      ? readSafely(
-          "meta",
-          input.workspaceId,
-          () => readMeta(input.workspaceId, input.days),
-          [],
+      ? readSafely("meta", input.workspaceId, () =>
+          readMeta(input.workspaceId, input.days),
         )
       : null,
     wants("google")
-      ? readSafely(
-          "google",
-          input.workspaceId,
-          () => readGoogle(input.workspaceId, input.days),
-          [],
+      ? readSafely("google", input.workspaceId, () =>
+          readGoogle(input.workspaceId, input.days),
         )
       : null,
   ])

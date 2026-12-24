@@ -3,6 +3,7 @@
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { LockIcon, XIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
+import { useWorkspaceTimezone } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import type { ContactFilterCondition } from "../schema"
 import {
   type FieldConfig,
@@ -61,6 +62,7 @@ export const ContactFilterConditionRow = ({
 }: ContactFilterConditionRowProps) => {
   const t = useTranslations()
   const locale = useLocale()
+  const timeZone = useWorkspaceTimezone()
 
   // Machine-generated, no-operator condition (deep-linked from Ads Analytics'
   // Retarget menu) — render before any `row.operator` access, which this
@@ -84,7 +86,7 @@ export const ContactFilterConditionRow = ({
   if ("adClick" in row && row.adClick) {
     return (
       <ReadOnlyConditionRow
-        label={formatClickedAdSelectorLabel(row.adClick, t, locale)}
+        label={formatClickedAdSelectorLabel(row.adClick, t, locale, timeZone)}
         onRemove={onRemove}
       />
     )

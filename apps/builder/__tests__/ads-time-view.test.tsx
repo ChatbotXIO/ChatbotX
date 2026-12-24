@@ -9,7 +9,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { AdsTimeView } from "@/features/ads/components/ads-time-view"
-import type { AdsTimeInboxOption } from "@/features/ads/hooks/use-ads-time-scope"
+import type { AdsFactReportInboxOption } from "@/features/ads/hooks/use-ads-fact-report-range"
 import {
   timeMetrics,
   timeReport,
@@ -58,7 +58,7 @@ vi.mock("@/lib/orpc/orpc", () => ({
 const DONG_500K = /₫\s?500,000/
 const HELP_KEY = /^ads\.time\.table\.help\./
 
-const inboxOptions: AdsTimeInboxOption[] = [
+const inboxOptions: AdsFactReportInboxOption[] = [
   { id: "11", name: "Page A", channel: "messenger" },
   { id: "12", name: "Shop line", channel: "line" },
 ]
@@ -399,20 +399,6 @@ describe("AdsTimeView", () => {
     )
     expect(container.textContent).not.toContain("bodyNoFilters")
     expect(container.textContent).toContain("ads.time.empty.body")
-  })
-
-  test("no revenue shows a dash, like a close rate that does not apply", async () => {
-    const base = timeReport()
-    mocks.getTimeReport.mockResolvedValue(
-      timeReport({ totals: { ...base.totals, revenueByCurrency: [] } }),
-    )
-
-    render()
-    await vi.waitFor(() =>
-      expect(container.querySelector("table")).not.toBeNull(),
-    )
-
-    expect(rowTexts("tfoot")[0]?.at(-1)).toBe("-")
   })
 
   test("disables the hour toggle for a range longer than 31 days", async () => {

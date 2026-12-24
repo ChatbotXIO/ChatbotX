@@ -4,35 +4,34 @@ import type {
   ContactActivityAdProvider,
 } from "../../partials"
 import {
-  closedOrderSql,
+  orderGroupsQuery,
   phoneKeyOf,
+  type ReportRowsScope,
   reportRowsWhere,
-  unknownOrderSql,
 } from "./repository"
 
 /** What the per-ad report reads: a workspace's attributed facts in `[from, to)` and the filters. */
-export type AttributedAdsScope = {
-  workspaceId: string
-  from: Date
-  to: Date
-  network?: ContactActivityAdProvider
-  channel?: string
-  inboxIds?: string[]
-}
+export type AttributedAdsScope = ReportRowsScope
 
-/** The identity every fact is grouped by: additive counts are mapped onto report rows by the caller. */
-export type AttributedFactGroup = {
+/**
+ * One report row's identity, and the identity facts are grouped by (additive
+ * counts are mapped onto rows by the caller). Ad level: the ad key, or on an
+ * `Ad unknown` row (no ad key) the campaign its clicks stored, one row per
+ * network and campaign. Campaign level: the resolved campaign (`adKey` null).
+ * A null `campaignId` on a campaign or `Ad unknown` row is the unknown campaign.
+ */
+export type AttributedRowIdentity = {
   network: ContactActivityAdProvider | null
   adKey: string | null
   campaignId: string | null
 }
 
-export type AttributedConversationGroup = AttributedFactGroup & {
+export type AttributedConversationGroup = AttributedRowIdentity & {
   count: number
 }
 
 /** `revenue` is the decimal text of the closed orders' sum in `currency`. */
-export type AttributedOrderGroup = AttributedFactGroup & {
+export type AttributedOrderGroup = AttributedRowIdentity & {
   currency: string | null
   newOrders: number
   closedOrders: number
@@ -56,18 +55,6 @@ export type AttributedRowGrouping =
   | { level: "ad" }
   | { level: "campaign"; campaignOfAd: CampaignOfAd[] }
 
-/**
- * One report row's identity. Ad level: the ad key, or on an `Ad unknown` row
- * (no ad key) the campaign its clicks stored, one row per network and
- * campaign. Campaign level: the resolved campaign (`adKey` null). A null
- * `campaignId` on a campaign or `Ad unknown` row is the unknown campaign.
- */
-export type AttributedRowIdentity = {
-  network: ContactActivityAdProvider | null
-  adKey: string | null
-  campaignId: string | null
-}
-
 /** `storedCampaignId`: the smallest campaign the row's facts stored (resolves an ad the network does not list). */
 export type AttributedPhoneRow = AttributedRowIdentity & {
   count: number
@@ -80,12 +67,7 @@ const NULL_KEY = ""
 const attributedRows = (
   scope: AttributedAdsScope,
   outcome: "conversationStarted" | "phoneCaptured" | "orderCreated",
-): SQL =>
-  reportRowsWhere(
-    { ...scope, starts: [scope.from], withTotals: false },
-    outcome,
-    sql`f."state" = 'attributed'`,
-  )
+): SQL => reportRowsWhere(scope, outcome, sql`f."state" = 'attributed'`)
 
 /**
  * The row identity of a fact under `grouping`, and the join that resolves an
@@ -127,23 +109,15 @@ export const attributedConversationGroupsQuery = (
 `
 
 /** Orders credited to an ad, by network, ad key, stored campaign and currency; same rules as the Time report. */
-export const attributedOrderGroupsQuery = (
-  scope: AttributedAdsScope,
-): SQL => sql`
-  SELECT s."network", s."adKey", s."campaignId", s."currency",
-         count(*)::int AS "newOrders",
-         (count(*) FILTER (WHERE s."closed"))::int AS "closedOrders",
-         (count(*) FILTER (WHERE s."unknown"))::int AS "unknownOrders",
-         coalesce(sum(s."value") FILTER (WHERE s."closed"), 0)::text AS "revenue"
-  FROM (
-    SELECT f."network", f."adKey", f."campaignId", f."currency", f."value",
-           ${closedOrderSql()} AS "closed",
-           ${unknownOrderSql()} AS "unknown"
-    FROM "AdvertisingAttributionFact" f
-    WHERE ${attributedRows(scope, "orderCreated")}
-  ) s
-  GROUP BY s."network", s."adKey", s."campaignId", s."currency"
-`
+export const attributedOrderGroupsQuery = (scope: AttributedAdsScope): SQL =>
+  orderGroupsQuery(
+    {
+      network: sql`f."network"`,
+      adKey: sql`f."adKey"`,
+      campaignId: sql`f."campaignId"`,
+    },
+    attributedRows(scope, "orderCreated"),
+  )
 
 /**
  * Phones per report row, counted by `mode`: one per message is a plain count;
