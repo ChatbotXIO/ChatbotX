@@ -5,6 +5,7 @@ import {
   toDedupedStepTextStream,
   toolPrefixes,
 } from "@chatbotx.io/ai"
+import { createPlatformLanguageModel } from "@chatbotx.io/ai/platform"
 import {
   aiContextService,
   aiIntegrationService,
@@ -19,12 +20,15 @@ import {
   normalizeMcpContent,
 } from "@chatbotx.io/ai/server"
 import { integrationOpenaiCompatibleService } from "@chatbotx.io/business"
-import type {
-  AIAgentModelConfig,
-  AIAgentOpenaiCompatibleProviderModel,
-  AIAgentProvider,
-  AIAgentProviderModel,
-  AIAgentProviderModels,
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
+import { isMessageStorageError } from "@chatbotx.io/database/errors"
+import {
+  type AIAgentModelConfig,
+  type AIAgentOpenaiCompatibleProviderModel,
+  type AIAgentProvider,
+  type AIAgentProviderModel,
+  type AIAgentProviderModels,
+  isAiPlatformModelConfig,
 } from "@chatbotx.io/database/partials"
 import type {
   AIAgentModel,
@@ -32,15 +36,28 @@ import type {
   ConversationModel,
 } from "@chatbotx.io/database/types"
 import { contactVariableService } from "@chatbotx.io/variables"
-import { isStepCount, type ModelMessage, streamText, type ToolSet } from "ai"
-import { normalizeError } from "universal-error-normalizer"
+import {
+  isStepCount,
+  type LanguageModel,
+  type ModelMessage,
+  streamText,
+  type ToolSet,
+} from "ai"
 import { logger } from "../../../lib/logger"
 import {
   type AgentToolStats,
   createAgentToolStatsCollector,
 } from "./agent-tool-stats"
+import { aiPlatformStreamOnError } from "./ai-platform-refusal"
 import { logProviderAttempt } from "./provider-attempt-logger"
 import { createMcpTokenResolver } from "./resolve-mcp-token"
+
+/**
+ * One entry of the chain a reply runs through. An AI Platform entry
+ * (`model` "" = the tenant's default chat model) comes from an AI Agent's
+ * chain or a Text Agent flow step's model.
+ */
+type RunModel = AIAgentModelConfig
 
 export type ReplyByAIProps = {
   conversation: ConversationModel
@@ -49,14 +66,14 @@ export type ReplyByAIProps = {
   aiAgent: AIAgentModel
   summary?: string
   preferredProvider?: AIAgentProvider
-  preferredModel?: AIAgentModelConfig
+  preferredModel?: RunModel
   /** The inbox user who sent the running flow, for `{{admin_name}}` in the prompt. */
   sentByUserId?: string
 }
 
 export type ReplyByAIExecutionResult = {
   responded: boolean
-  provider: AIAgentProvider | "openaiCompatible"
+  provider: AIAgentProvider | "openaiCompatible" | "aiPlatform"
   modelId: string
   usedFallbackText: boolean
   fullText: string
@@ -68,7 +85,7 @@ export async function runAIAgentRunner(
 ): Promise<null | ReplyByAIExecutionResult> {
   const { aiAgent, preferredModel, preferredProvider } = props
   const providers = aiAgent.models as AIAgentProviderModels
-  let providersToRun = providers
+  let providersToRun: RunModel[] = providers
 
   if (preferredModel) {
     providersToRun = [preferredModel]
@@ -80,6 +97,9 @@ export async function runAIAgentRunner(
     )
   }
 
+  if (preferredProvider && !providersToRun.length) {
+    throw new Error("No model configured for the selected provider")
+  }
   const { tools, cleanup } = await getAIToolset({
     workspaceId: aiAgent.workspaceId,
     tools: aiAgent.tools,
@@ -144,23 +164,32 @@ export async function runAIAgentRunner(
 
 async function runAIReplyInternal(
   props: ReplyByAIProps,
-  providerInfo: AIAgentModelConfig,
+  providerInfo: RunModel,
   tools: ToolSet,
   abortSignal: AbortSignal,
 ): Promise<null | ReplyByAIExecutionResult> {
   const { conversation, messages, aiAgent } = props
   const provider = getProviderName(providerInfo)
+  const explicit = Boolean(props.preferredModel || props.preferredProvider)
+  let executedTool = false
   try {
-    const selectedModelId = providerInfo.model
-    const model = await createAgentModel({
+    const agentModel = await createAgentModel({
       conversationId: conversation.id,
       providerInfo,
       workspaceId: conversation.workspaceId,
     })
 
-    if (!model) {
+    if (!agentModel) {
+      if (explicit) {
+        throw new Error(
+          provider === "openaiCompatible"
+            ? "OpenAI-compatible integration is missing or disabled"
+            : "AI integration is missing or disabled",
+        )
+      }
       return null
     }
+    const { model, modelId: selectedModelId } = agentModel
 
     const variables = await contactVariableService.getAll({
       contactId: conversation.contactId,
@@ -194,6 +223,9 @@ async function runAIReplyInternal(
     })
 
     const hasTools = Object.keys(tools).length > 0
+    // An AI Platform refusal raised inside the model (no credits left) is
+    // an `error` part the text stream drops; keep it to rethrow below.
+    let streamError: unknown
     const result = await streamText({
       model,
       instructions: systemPrompt,
@@ -211,6 +243,12 @@ async function runAIReplyInternal(
       },
       onStepEnd: toolStats.onStepEnd,
       onToolExecutionEnd: toolStats.onToolExecutionEnd,
+      onToolExecutionStart: () => {
+        executedTool = true
+      },
+      onError: ({ error }) => {
+        streamError ??= error ?? new Error("AI stream failed")
+      },
       abortSignal,
     })
 
@@ -220,22 +258,16 @@ async function runAIReplyInternal(
         // noop: fullText is accumulated internally, no message to send
       },
       { sendParts: false },
-    ).catch((streamError) => {
-      const normalizedError = normalizeError(streamError)
-      logger.error(
-        {
-          err: normalizedError,
-          provider,
-          modelId: selectedModelId,
-          conversationId: conversation.id,
-        },
-        "[ai-agent-runner] processStreamingText threw error",
-      )
-      return { fullText: "" }
-    })
-
-    if (fullText) {
+    )
+    if (streamError) {
+      throw streamError
+    }
+    if (abortSignal.aborted) {
+      throw new DOMException("AI request timed out", "TimeoutError")
+    }
+    if (fullText.trim()) {
       await aiContextService.appendHistory({
+        agentId: aiAgent.id,
         conversationId: conversation.id,
         newMessages: [
           {
@@ -258,7 +290,8 @@ async function runAIReplyInternal(
       }
     }
 
-    if (toolStats.hasToolActivity()) {
+    const stats = toolStats.toToolStats()
+    if (stats.toolResultsCount > 0 && !stats.toolErrorsCount) {
       return {
         responded: true,
         provider,
@@ -269,28 +302,52 @@ async function runAIReplyInternal(
       }
     }
 
+    if (explicit || executedTool) {
+      throw new Error(
+        stats.toolErrorsCount
+          ? "AI tool execution failed"
+          : "AI returned no usable response",
+      )
+    }
     return null
   } catch (error) {
-    const normalizedError = normalizeError(error)
-    logger.error(
-      {
-        err: normalizedError,
-        provider,
-        conversationId: conversation.id,
-        workspaceId: conversation.workspaceId,
-      },
-      "[ai-agent-runner] runAIReplyInternal failed",
-    )
+    if (
+      isMessageStorageError(error) ||
+      explicit ||
+      executedTool ||
+      (isAiPlatformError(error) && error.reason === "callReplayed")
+    ) {
+      throw error
+    }
+    // Only fall back before a tool starts. A later credit refusal cannot undo
+    // an appointment, payment or other side effect from a previous step.
+    const reportError = aiPlatformStreamOnError({
+      conversation,
+      contactInbox: props.contactInbox,
+      agentId: aiAgent.id,
+      provider,
+      modelId: providerInfo.model,
+    })
+    await reportError({ error })
     return null
   }
 }
 
 async function createAgentModel(props: {
   conversationId: string
-  providerInfo: AIAgentModelConfig
+  providerInfo: RunModel
   workspaceId: string
-}) {
+}): Promise<{ model: LanguageModel; modelId: string } | null> {
   const { conversationId, providerInfo, workspaceId } = props
+
+  if (isAiPlatformModelConfig(providerInfo)) {
+    const platform = await createPlatformLanguageModel({
+      workspaceId,
+      step: { stepType: "aiGenerateTextAgent" },
+      modelId: providerInfo.model,
+    })
+    return { model: platform.model, modelId: platform.modelId }
+  }
 
   if (isOpenaiCompatibleProviderModel(providerInfo)) {
     const integration =
@@ -303,10 +360,13 @@ async function createAgentModel(props: {
       return null
     }
 
-    return createOpenaiCompatibleModelInstance({
-      integration,
+    return {
+      model: createOpenaiCompatibleModelInstance({
+        integration,
+        modelId: providerInfo.model,
+      }),
       modelId: providerInfo.model,
-    })
+    }
   }
 
   const integration = await aiIntegrationService.findBy({
@@ -318,27 +378,35 @@ async function createAgentModel(props: {
     return null
   }
 
-  return createAIModelInstance({
-    model: integration,
-    provider: providerInfo.provider,
+  return {
+    model: createAIModelInstance({
+      model: integration,
+      provider: providerInfo.provider,
+      modelId: providerInfo.model,
+      traceId: conversationId,
+    }),
     modelId: providerInfo.model,
-    traceId: conversationId,
-  })
+  }
 }
 
 function isNativeProviderModel(
-  providerInfo: AIAgentModelConfig,
+  providerInfo: RunModel,
 ): providerInfo is AIAgentProviderModel {
   return "provider" in providerInfo
 }
 
 function isOpenaiCompatibleProviderModel(
-  providerInfo: AIAgentModelConfig,
+  providerInfo: RunModel,
 ): providerInfo is AIAgentOpenaiCompatibleProviderModel {
   return "kind" in providerInfo && providerInfo.kind === "openaiCompatible"
 }
 
-function getProviderName(providerInfo: AIAgentModelConfig) {
+function getProviderName(
+  providerInfo: RunModel,
+): ReplyByAIExecutionResult["provider"] {
+  if (isAiPlatformModelConfig(providerInfo)) {
+    return "aiPlatform"
+  }
   return isOpenaiCompatibleProviderModel(providerInfo)
     ? "openaiCompatible"
     : providerInfo.provider

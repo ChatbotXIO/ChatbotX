@@ -19,6 +19,11 @@ export const aiFileModel = pgTable(
     chunking: jsonb().$type<AIFileChunking>(),
     chunkingConfig: jsonb().$type<AIFileChunkingConfig>(),
     processingRun: jsonb().$type<AIFileProcessingRun>(),
+    // The embedding model every `success` chunk of this file was embedded
+    // with, as `provider:model` (e.g. `openai:text-embedding-ada-002`), the
+    // same for a workspace key and AI Platform. NULL = embedded before this
+    // column existed; never copied by a template install.
+    embeddingModelKey: text(),
     workspaceId: bigintAsString()
       .notNull()
       .references(() => workspaceModel.id, {

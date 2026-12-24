@@ -7,6 +7,10 @@ const mocks = vi.hoisted(() => ({
   createOpenaiCompatibleModelInstance: vi.fn(),
 }))
 
+const platformModel = vi.hoisted(() => vi.fn())
+vi.mock("../src/server/platform/language-model", () => ({
+  createPlatformLanguageModel: platformModel,
+}))
 vi.mock("@chatbotx.io/business/integration-openai-compatible/service", () => ({
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: mocks.findByWorkspaceIdAndId,
@@ -159,5 +163,21 @@ describe("resolveTranslationModel", () => {
     await expect(attempt).rejects.not.toBeInstanceOf(
       TranslationIntegrationUnavailableError,
     )
+  })
+})
+
+test("uses the tenant chat factory for an explicit Platform translation", async () => {
+  platformModel.mockResolvedValue({ model: "wrapped", modelId: "current" })
+  await expect(
+    resolveTranslationModel({
+      workspaceId: "w",
+      modelConfig: { kind: "aiPlatform", model: "" },
+    }),
+  ).resolves.toEqual({ model: "wrapped", modelId: "aiPlatform/current" })
+  expect(platformModel).toHaveBeenCalledWith({
+    workspaceId: "w",
+    capability: "chat",
+    feature: "inboxTranslation",
+    modelId: "",
   })
 })

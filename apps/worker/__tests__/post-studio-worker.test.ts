@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   logJobFailed: vi.fn(),
   loggerError: vi.fn(),
   loggerWarn: vi.fn(),
+  processJob: vi.fn<(job: unknown) => Promise<void>>(),
   workerOptions: [] as {
     onFailed: (job: unknown, err: Error) => void
     maxStalledCount: number
@@ -59,7 +60,12 @@ vi.mock("../src/lib/logger", () => ({
   logger: { error: state.loggerError, info: vi.fn(), warn: state.loggerWarn },
 }))
 vi.mock("../src/lib/create-queue-worker", () => ({
-  createQueueWorker: (_queue: string, _processor: unknown, options: never) => {
+  createQueueWorker: (
+    _queue: string,
+    processor: (job: unknown) => Promise<void>,
+    options: never,
+  ) => {
+    state.processJob.mockImplementation(processor)
     state.workerOptions.push(options)
   },
   logJobFailed: state.logJobFailed,
@@ -77,6 +83,7 @@ const { runClaimedAiMediaJob } = await import(
   "../src/post-studio/run-claimed-media-job"
 )
 const { ClaimLostError } = await import("../src/post-studio/library-image")
+const { postStudioHandlers } = await import("../src/post-studio/handlers")
 const { startPostStudioWorker } = await import("../src/post-studio/start")
 const { decideStaleJob, reconcileStaleAiMediaJobs } = await import(
   "../src/post-studio/reconcile-stale-jobs"
@@ -590,6 +597,31 @@ describe("startPostStudioWorker", () => {
     startPostStudioWorker()
     return state.workerOptions[0]
   }
+
+  test("only a refused profile retains its completed job id for 15 minutes", async () => {
+    const handler = vi
+      .spyOn(postStudioHandlers, "buildPageProfile")
+      .mockResolvedValueOnce("profileUnavailable")
+      .mockResolvedValueOnce(undefined)
+    const job = {
+      attemptsMade: 0,
+      data: {
+        type: "buildPageProfile",
+        data: { workspaceId: "w1", jobId: "d1" },
+      },
+      opts: { removeOnComplete: true },
+    }
+    startPostStudioWorker()
+    try {
+      await state.processJob(job)
+      expect(job.opts.removeOnComplete).toEqual({ age: 900 })
+      const success = { ...job, opts: { removeOnComplete: true } }
+      await state.processJob(success)
+      expect(success.opts.removeOnComplete).toBe(true)
+    } finally {
+      handler.mockRestore()
+    }
+  })
 
   test("a stalled job fails instead of running again: paid work is never repeated by BullMQ", () => {
     expect(options().maxStalledCount).toBe(0)

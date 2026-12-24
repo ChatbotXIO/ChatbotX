@@ -27,6 +27,12 @@ vi.mock("@chatbotx.io/analytics", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: {
+    findById: vi.fn().mockResolvedValue({
+      aiPlatformEnabled: false,
+      aiPlatformAutoReply: false,
+    }),
+  },
   aiAgentService: { findByIdForWorkspace: mocks.findAIAgent },
   commentAutomationService: { findActive: mocks.findActive },
   contactInboxService: { findBy: mocks.findContactInbox },

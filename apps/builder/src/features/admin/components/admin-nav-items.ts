@@ -1,4 +1,5 @@
 import {
+  BotIcon,
   Building2Icon,
   CircleHelpIcon,
   Grid2x2PlusIcon,
@@ -91,6 +92,11 @@ export function buildAdminNavGroups({
       title: t("platformAdmin.platformCredentials.title"),
       url: "/admin/platform-credentials",
       icon: Grid2x2PlusIcon,
+    },
+    {
+      title: t("aiPlatform.title"),
+      url: "/admin/ai-platform",
+      icon: BotIcon,
     },
   ]
   if (selfHostedEntitled) {

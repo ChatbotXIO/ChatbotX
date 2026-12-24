@@ -47,6 +47,15 @@ const videoJobInput = z.object({
     .object({
       model: z.string(),
       provider: z.string(),
+      platform: z
+        .object({
+          ownerId: z.string(),
+          tenantId: z.string(),
+          provider: z.literal("openai"),
+          providerModelId: z.string(),
+          free: z.boolean(),
+        })
+        .optional(),
       voice: z.string().optional(),
     })
     .nullable()

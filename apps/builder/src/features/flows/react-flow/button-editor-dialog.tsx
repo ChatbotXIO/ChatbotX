@@ -53,6 +53,7 @@ import {
   useCreateButtonTarget,
   useHandleEdges,
 } from "./hooks/use-button-target"
+import { useMenuAiPlatform } from "./hooks/use-menu-ai-platform"
 import { sendMessageEditorMenusWithButton } from "./nodes/send-message/menu"
 import type { MenuItem } from "./nodes/types"
 import { allSteps, DynamicStepEditor } from "./steps"
@@ -160,6 +161,7 @@ function ButtonSteps({
   channel?: string
 }) {
   const t = useTranslations()
+  const aiPlatform = useMenuAiPlatform()
   const { control } = useFormContext()
   const allowsSteps = useMemo(
     () =>
@@ -224,7 +226,7 @@ function ButtonSteps({
         />
         <DropdownMenuContent className="w-max">
           <RecursiveDropdownMenu
-            data={sendMessageEditorMenusWithButton(t, channel)}
+            data={sendMessageEditorMenusWithButton(t, channel, aiPlatform)}
             onClick={onAddAction}
           />
         </DropdownMenuContent>

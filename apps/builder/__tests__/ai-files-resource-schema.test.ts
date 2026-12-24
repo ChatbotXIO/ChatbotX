@@ -45,6 +45,12 @@ const serviceRow = {
   },
   chunkingOutdated: false,
   indexOutdated: false,
+  embeddingOutdated: false,
+  embeddingTarget: {
+    provider: "openai",
+    model: "text-embedding-ada-002",
+    aiPlatform: false,
+  },
   processingRun,
   workspaceId: "1",
   createdAt: new Date("2026-10-24T00:00:00.000Z"),
@@ -94,7 +100,10 @@ describe("AI file response schemas", () => {
   })
 
   test("expose the same fields on every row of the list response", () => {
-    const parsed = listAIFilesResponse.parse({ data: [serviceRow] })
+    const parsed = listAIFilesResponse.parse({
+      data: [serviceRow],
+      embeddingTarget: serviceRow.embeddingTarget,
+    })
 
     expect(parsed.data[0]).toMatchObject({
       chunking: serviceRow.chunking,

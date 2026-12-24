@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import { type Job, type Processor, Worker, type WorkerOptions } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
+import { withJobPlatformOperation } from "./job-platform-operation"
 import { logger } from "./logger"
 import { isShutdownRequested, onShutdown } from "./shutdown"
 
@@ -49,11 +50,15 @@ export function createQueueWorker<TData>(
     throw new Error(`Cannot start ${queue} worker: shutdown already requested`)
   }
 
-  const worker = new Worker<TData>(queue, processor, {
-    connection: getQueueConnection(queue),
-    ...defaultWorkerOptions,
-    ...options,
-  })
+  const worker = new Worker<TData>(
+    queue,
+    withJobPlatformOperation(queue, processor),
+    {
+      connection: getQueueConnection(queue),
+      ...defaultWorkerOptions,
+      ...options,
+    },
+  )
 
   worker.on("error", (err) => {
     logger.error({ err: normalizeError(err), queue }, "Queue worker error")

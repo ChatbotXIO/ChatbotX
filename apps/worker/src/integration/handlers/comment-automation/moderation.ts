@@ -36,6 +36,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import { generateText, Output } from "ai"
 import { z } from "zod"
+import { autoReplyModels } from "../../../lib/ai/auto-reply-models"
 import { createReplyModel, getProviderName } from "../../../lib/ai/reply-model"
 import { logger } from "../../../lib/logger"
 import {
@@ -406,8 +407,10 @@ async function classifyComment(props: {
 }): Promise<ClassifyResult> {
   const instructions = buildModerationInstructions(props.aiModeration)
 
+  const attemptedModels = new Set<string>()
   for (const providerInfo of props.providers) {
     const modelConfig = await createReplyModel({
+      attemptedModels,
       workspaceId: props.workspaceId,
       providerInfo,
     })
@@ -427,11 +430,11 @@ async function classifyComment(props: {
         status: "ok",
         verdict: result.output,
         provider,
-        modelId: providerInfo.model,
+        modelId: modelConfig.modelId ?? providerInfo.model,
       }
     } catch (err) {
       logger.warn(
-        { err, provider, modelId: providerInfo.model },
+        { err, provider, modelId: modelConfig.modelId ?? providerInfo.model },
         "[comment-moderation] provider failed, trying the next one",
       )
       await logProviderError({
@@ -543,7 +546,10 @@ async function classifyWithEngine(props: {
   }
   return await classifyComment({
     ...props,
-    providers: aiAgent.models as AIAgentProviderModels,
+    providers: await autoReplyModels(
+      workspaceId,
+      aiAgent.models as AIAgentProviderModels,
+    ),
   })
 }
 

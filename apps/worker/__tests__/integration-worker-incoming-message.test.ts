@@ -279,6 +279,9 @@ vi.mock("../src/integration/handlers/template-flow-response", () => ({
 vi.mock("../src/integration/handlers/wait-resume", () => ({
   runWaitResume: vi.fn(),
 }))
+vi.mock("../src/integration/handlers/whatsapp-call-transcribe", () => ({
+  handleWhatsappCallTranscribe: vi.fn(),
+}))
 vi.mock("../src/integration/handlers/thread-control", () => ({
   receiveThreadControlEvent: mockReceiveThreadControlEvent,
   releaseOwnedThread: mockReleaseOwnedThread,
@@ -369,6 +372,10 @@ vi.mock("@chatbotx.io/business/ai-agent/service", () => ({
 }))
 vi.mock("@chatbotx.io/business/ai-file/service", () => ({
   aiFileService: {},
+}))
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  withPlatformOperation: (_context: unknown, run: () => Promise<unknown>) =>
+    run(),
 }))
 vi.mock("@chatbotx.io/business/contact-custom-field", () => ({
   contactCustomFieldService: {},

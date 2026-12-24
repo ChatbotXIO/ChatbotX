@@ -1,5 +1,7 @@
 import { db } from "@chatbotx.io/database/client"
 import {
+  aiEmbeddingModel,
+  aiFileModel,
   appointmentCalendarModel,
   appointmentModel,
   attachmentModel,
@@ -23,6 +25,7 @@ import {
   questionnaireModel,
   questionnaireSubmissionModel,
   userModel,
+  userQuotaModel,
   workspaceMemberModel,
   workspaceModel,
 } from "@chatbotx.io/database/schema"
@@ -74,6 +77,62 @@ export const seedWorkspace = async () => {
     role: "owner",
   })
   return { owner, workspace }
+}
+
+export const seedAiCredits = async (
+  userId: string,
+  limit: number,
+  monthlyLimit = 0,
+) => {
+  await db.insert(userQuotaModel).values({
+    userId,
+    aiCreditLimit: limit,
+    monthlyAiCreditsLimit: monthlyLimit,
+  })
+}
+
+export const seedSiblingWorkspace = async (ownerId: string) => {
+  const [workspace] = await db
+    .insert(workspaceModel)
+    .values({ ownerId, name: uniq("ws"), aiPlatformEnabled: true })
+    .returning({ id: workspaceModel.id })
+  return workspace.id
+}
+
+export async function seedPendingChunk(workspaceId: string, modelKey: string) {
+  const runId = createId()
+  const startedAt = new Date(0).toISOString()
+  const [file] = await db
+    .insert(aiFileModel)
+    .values({
+      name: "prices.csv",
+      path: uniq("prices.csv"),
+      size: 10,
+      mimeType: "text/csv",
+      workspaceId,
+      embeddingModelKey: modelKey,
+      processingRun: {
+        id: runId,
+        status: "processing",
+        queuedAt: startedAt,
+        startedAt,
+        heartbeatAt: startedAt,
+        finishedAt: null,
+        error: null,
+      },
+    })
+    .returning({ id: aiFileModel.id })
+  const [chunk] = await db
+    .insert(aiEmbeddingModel)
+    .values({
+      workspaceId,
+      aiFileId: file.id,
+      content: "test price",
+      chunkIndex: 0,
+      status: "pending",
+    })
+    .returning({ id: aiEmbeddingModel.id })
+  return { aiFileId: file.id, aiEmbeddingId: chunk.id, runId }
 }
 
 export const seedAgent = async (workspaceId: string, name: string | null) => {

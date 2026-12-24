@@ -68,10 +68,18 @@ export const userQuotaModel = pgTable(
     aiCreditUsed: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
+    // Billing publishes the monthly allowance and advances the usage period.
+    // Managed AI calls debit the current period atomically at settlement.
+    monthlyAiCreditsLimit: numeric({ precision: 23, scale: 6, mode: "number" })
+      .notNull()
+      .default(0),
+    monthlyAiCreditsUsed: numeric({ precision: 23, scale: 6, mode: "number" })
+      .notNull()
+      .default(0),
     whiteLabel: boolean().notNull().default(false),
     ssoSaml: boolean().notNull().default(false),
     saasMode: boolean().notNull().default(false),
-    // Whether this reseller's plan may sell AI credit (enterprise `aiResale`
+    // Whether this reseller's plan may sell AI credit and configure AI Platform (enterprise `aiResale`
     // plan flag; root-tenant users only). Writer: enterprise
     // `publishEntitlements` ONLY; the OSS AI screen reads it.
     aiResale: boolean().notNull().default(false),

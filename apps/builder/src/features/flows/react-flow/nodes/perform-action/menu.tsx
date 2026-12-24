@@ -1,3 +1,4 @@
+import type { PlatformAiCapability } from "@chatbotx.io/business/ai-platform/client"
 import { type ChannelType, channelTypes } from "@chatbotx.io/database/partials"
 import { stepTypes } from "@chatbotx.io/flow-config"
 import {
@@ -50,6 +51,7 @@ import {
   SearchIcon,
   SheetIcon,
   ShuffleIcon,
+  SparklesIcon,
   SquareKanbanIcon,
   StarIcon,
   StarOffIcon,
@@ -64,7 +66,7 @@ import {
 } from "lucide-react"
 import { OpenAIIcon } from "@/icons/openai"
 import { isAdEventStepAvailable } from "../../lib/ad-event-step-channels"
-import type { MenuItem, TranslationFn } from "../types"
+import type { MenuAiPlatform, MenuItem, TranslationFn } from "../types"
 
 const sheetsMenus = (t: TranslationFn): MenuItem[] => [
   {
@@ -344,6 +346,99 @@ const PROVIDER_CONFIGS: ProviderConfig[] = [
   },
 ]
 
+type AiPlatformStepEntry = StepEntry & {
+  /** What the active provider needs to offer for the step to be listed. */
+  capability: PlatformAiCapability
+}
+
+/**
+ * The AI Platform's steps. A step is listed only when the active provider has
+ * an enabled model for what it needs: Analyze Image needs a model that reads
+ * images (DeepSeek has none), the image steps need OpenAI or Gemini, the
+ * speech steps OpenAI.
+ */
+const AI_PLATFORM_STEPS: AiPlatformStepEntry[] = [
+  {
+    stepType: stepTypes.enum.aiGenerateText,
+    getLabel: stepWithName("flows.aiGenerateText.label"),
+    capability: "chat",
+  },
+  {
+    stepType: stepTypes.enum.aiAnalyzeImage,
+    getLabel: stepWithName("flows.aiAnalyzeImage.label"),
+    capability: "imageInput",
+  },
+  {
+    stepType: stepTypes.enum.aiGenerateTextAgent,
+    getLabel: stepWithAiName("fields.flows.aiGenerateTextAgent"),
+    capability: "chat",
+  },
+  {
+    stepType: stepTypes.enum.aiExtractData,
+    getLabel: stepWithName("flows.aiExtractData.label"),
+    capability: "chat",
+  },
+  {
+    stepType: stepTypes.enum.aiGenerateImage,
+    getLabel: stepWithName("flows.aiGenerateImage.label"),
+    capability: "imageGenerate",
+  },
+  {
+    stepType: stepTypes.enum.aiEditImage,
+    getLabel: stepWithName("flows.aiEditImage.label"),
+    capability: "imageEdit",
+  },
+  {
+    stepType: stepTypes.enum.aiSpeechToText,
+    getLabel: stepWithAiName("fields.flows.aiSpeechToText"),
+    capability: "speechToText",
+  },
+  {
+    stepType: stepTypes.enum.aiTextToSpeech,
+    getLabel: stepWithAiName("fields.flows.aiTextToSpeech"),
+    capability: "textToSpeech",
+  },
+  {
+    stepType: stepTypes.enum.aiDeleteMessageHistory,
+    getLabel: stepWithAiName("fields.flows.aiDeleteMessageHistory"),
+    capability: "chat",
+  },
+]
+
+const aiPlatformSteps = (platform: NonNullable<MenuAiPlatform>): StepEntry[] =>
+  AI_PLATFORM_STEPS.filter(
+    (step) =>
+      platform.capabilities.includes(step.capability) &&
+      (step.capability !== "textToSpeech" || platform.provider === "openai"),
+  )
+
+function buildAiPlatformMenu(
+  t: TranslationFn,
+  aiPlatform: MenuAiPlatform | undefined,
+): MenuItem[] {
+  if (!aiPlatform) {
+    return []
+  }
+  const label = t("aiProviders.aiPlatform")
+  return [
+    {
+      label,
+      icon: SparklesIcon,
+      stepType: null,
+      children: aiPlatformSteps(aiPlatform).map((step) => ({
+        label: step.getLabel(t, label),
+        icon: SparklesIcon,
+        stepType: step.stepType,
+        // "" = the default model of the tenant's provider.
+        props:
+          step.stepType === stepTypes.enum.aiDeleteMessageHistory
+            ? { provider: "aiPlatform" }
+            : { provider: "aiPlatform", model: "" },
+      })),
+    },
+  ]
+}
+
 function buildProviderStepProps(providerKey: string, stepType: StepType) {
   // SAM always runs on the Muse integration; the step has no provider field.
   if (stepType === stepTypes.enum.aiSegmentImage) {
@@ -375,7 +470,10 @@ function buildProviderMenus(t: TranslationFn): MenuItem[] {
   }))
 }
 
-const allActionMenus = (t: TranslationFn): MenuItem[] => [
+const allActionMenus = (
+  t: TranslationFn,
+  aiPlatform?: MenuAiPlatform,
+): MenuItem[] => [
   {
     label: t("flows.actions.inboxActions"),
     icon: MessagesSquareIcon,
@@ -791,6 +889,7 @@ const allActionMenus = (t: TranslationFn): MenuItem[] => [
       },
     ],
   },
+  ...buildAiPlatformMenu(t, aiPlatform),
   ...buildProviderMenus(t),
 ]
 
@@ -808,12 +907,19 @@ const VOICE_ACTION_GROUP_LABEL_KEYS = [
   "flows.actions.moreOptions",
 ] as const
 
-const voiceActionMenus = (t: TranslationFn): MenuItem[] => {
+const voiceActionMenus = (
+  t: TranslationFn,
+  aiPlatform?: MenuAiPlatform,
+): MenuItem[] => {
   const allowed = new Set<string>(
     VOICE_ACTION_GROUP_LABEL_KEYS.map((key) => t(key)),
   )
-  const providerLabels = new Set(buildProviderMenus(t).map((m) => m.label))
-  const groups = allActionMenus(t).filter(
+  const providerLabels = new Set(
+    [...buildAiPlatformMenu(t, aiPlatform), ...buildProviderMenus(t)].map(
+      (m) => m.label,
+    ),
+  )
+  const groups = allActionMenus(t, aiPlatform).filter(
     (item) => allowed.has(item.label) || providerLabels.has(item.label),
   )
 
@@ -842,10 +948,11 @@ const voiceActionMenus = (t: TranslationFn): MenuItem[] => {
 export const performActionMenus = (
   t: TranslationFn,
   channel?: ChannelType | string | null,
+  aiPlatform?: MenuAiPlatform,
 ): MenuItem[] =>
   channel === channelTypes.enum.voice
-    ? voiceActionMenus(t)
+    ? voiceActionMenus(t, aiPlatform)
     : // Ad-event steps only where they can run (a Meta step is never offered on Zalo).
-      allActionMenus(t).filter((item) =>
+      allActionMenus(t, aiPlatform).filter((item) =>
         isAdEventStepAvailable(item.stepType, channel),
       )

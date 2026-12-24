@@ -24,6 +24,7 @@ const MINUTE_SECONDS = 60
 const DAY_SECONDS = 86_400
 
 export type PostAiFailureCode =
+  | "creditsExhausted"
   | "emptyOutput"
   | "integrationUnavailable"
   | "providerError"

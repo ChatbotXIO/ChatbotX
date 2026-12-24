@@ -31,7 +31,7 @@ export const updateTranslationSettingsRequest = z.object({
   modelConfig: aiAgentModelConfig
     .nullable()
     .describe(
-      'AI provider and model: `{ provider, model }` for a connected provider (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`), or `{ kind: "openaiCompatible", integrationId, model }`. Connect the integration first (`connections.list`). `null` clears the choice.',
+      'AI provider and model: `{ provider, model }` for a connected provider (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`), or `{ kind: "openaiCompatible", integrationId, model }`. For AI Platform use `{ kind: "aiPlatform", model: "" }` for default chat or supply a model ID. Calls may spend AI credits. `null` clears the choice.',
     ),
 })
 export type UpdateTranslationSettingsRequest = z.infer<

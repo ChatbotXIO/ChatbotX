@@ -1,3 +1,4 @@
+import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const {
@@ -7,6 +8,7 @@ const {
   mockIntegrationQueueAdd,
   mockLogProviderError,
   mockResolveRoute,
+  mockRunAgentReply,
   mockRunExclusive,
   mockWriteMetadata,
   mockHandoffExecute,
@@ -20,6 +22,7 @@ const {
   mockIntegrationQueueAdd: vi.fn(),
   mockLogProviderError: vi.fn(),
   mockResolveRoute: vi.fn(),
+  mockRunAgentReply: vi.fn(),
   mockRunExclusive: vi.fn(),
   mockWriteMetadata: vi.fn(),
   mockHandoffExecute: vi.fn(),
@@ -84,7 +87,7 @@ vi.mock("../src/integration/handlers/automated-response/replies", () => ({
 }))
 vi.mock(
   "../src/integration/handlers/automated-response/run-agent-reply",
-  () => ({ runAgentReply: vi.fn() }),
+  () => ({ runAgentReply: mockRunAgentReply }),
 )
 
 const {
@@ -218,6 +221,140 @@ describe("Global Router worker boundary", () => {
     await expect(runGlobalRouter(routerInput as never)).resolves.toBe(
       "retryableFailure",
     )
+  })
+
+  describe("selected agent with a fallback Flow", () => {
+    beforeEach(() => {
+      mockFindEnabledForWorkspace.mockResolvedValue({
+        config: { fallback: { id: "fallback-flow", type: "flow" } },
+        connection: {},
+        profile: { id: "profile-1" },
+        status: "usable",
+      })
+      mockEvaluateInboundMessage.mockResolvedValue({
+        answer: { choice: "route_to_agent", confidence: 1, type: "choice" },
+        status: "answer",
+      })
+      mockResolveRoute.mockReturnValue({
+        destination: { id: "primary-agent", type: "aiAgent" },
+      })
+      mockWriteMetadata.mockResolvedValue({ status: "skipped" })
+      mockFindAgent.mockResolvedValue({ id: "primary-agent" })
+      mockFindActiveFlow.mockResolvedValue({ currentVersionId: "version-1" })
+    })
+
+    test("stops both router and default fallback on a replayed call", async () => {
+      mockRunAgentReply.mockRejectedValueOnce(
+        new AiPlatformError("callReplayed"),
+      )
+      const status = await runGlobalRouter(routerInput as never)
+      expect(status).toBe("terminal")
+      expect(shouldStopAutomatedResponseAfterGlobalRouter(status)).toBe(true)
+      expect(mockRunAgentReply).toHaveBeenCalledOnce()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("accepts a completed primary reply without sending a fallback", async () => {
+      mockRunAgentReply.mockResolvedValueOnce({ responded: true })
+      await expect(runGlobalRouter(routerInput as never)).resolves.toBe(
+        "success",
+      )
+      expect(mockRunAgentReply).toHaveBeenCalledOnce()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      "threshold",
+      "provider",
+      "exception",
+    ])("a replay at the fallback agent stops the default reply after a decision %s failure", async (failure) => {
+      mockFindEnabledForWorkspace.mockResolvedValueOnce({
+        config: { fallback: { id: "fallback-agent", type: "aiAgent" } },
+        connection: {},
+        profile: { id: "profile-1" },
+        status: "usable",
+      })
+      if (failure === "exception") {
+        mockEvaluateInboundMessage.mockRejectedValueOnce(new Error("timeout"))
+      } else {
+        mockEvaluateInboundMessage.mockResolvedValueOnce(
+          failure === "threshold"
+            ? { status: "thresholdUnmet" }
+            : { status: "error", reason: "responseInvalid" },
+        )
+      }
+      mockRunAgentReply.mockRejectedValueOnce(
+        new AiPlatformError("callReplayed"),
+      )
+      const status = await runGlobalRouter(routerInput as never)
+      expect(status).toBe("terminal")
+      expect(shouldStopAutomatedResponseAfterGlobalRouter(status)).toBe(true)
+      expect(mockRunAgentReply).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          trackingTriggerType: "bot_response_global_router_fallback",
+        }),
+      )
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("allows the default reply if both destinations are unavailable before dispatch", async () => {
+      mockFindAgent.mockResolvedValueOnce(null)
+      mockFindActiveFlow.mockResolvedValueOnce(null)
+      const status = await runGlobalRouter(routerInput as never)
+      expect(status).toBe("unavailable")
+      expect(shouldStopAutomatedResponseAfterGlobalRouter(status)).toBe(false)
+      expect(mockRunAgentReply).not.toHaveBeenCalled()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("an existing team handoff ends fallback after a pre-dispatch refusal", async () => {
+      const business = await import("@chatbotx.io/business")
+      vi.mocked(business.inboxTeamService.exists).mockResolvedValueOnce(true)
+      mockFindEnabledForWorkspace.mockResolvedValueOnce({
+        config: { fallback: { id: "team-1", type: "team" } },
+        connection: {},
+        profile: { id: "profile-1" },
+        status: "usable",
+      })
+      mockRunAgentReply.mockRejectedValueOnce(
+        new AiPlatformError("creditsExhausted"),
+      )
+      mockHandoffExecute.mockResolvedValueOnce({ status: "alreadyHandedOff" })
+      await expect(runGlobalRouter(routerInput as never)).resolves.toBe(
+        "terminal",
+      )
+      expect(mockRunAgentReply).toHaveBeenCalledOnce()
+      expect(mockHandoffExecute).toHaveBeenCalledOnce()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("stops after a tool runs and the next model step runs out of credits", async () => {
+      mockRunAgentReply.mockImplementationOnce(({ onTerminalFailure }) => {
+        onTerminalFailure()
+        throw new AiPlatformError("creditsExhausted")
+      })
+      await expect(runGlobalRouter(routerInput as never)).resolves.toBe(
+        "terminal",
+      )
+      expect(mockRunAgentReply).toHaveBeenCalledOnce()
+      expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("still runs the fallback Flow on a refusal before dispatch", async () => {
+      mockRunAgentReply.mockRejectedValueOnce(
+        new AiPlatformError("creditsExhausted"),
+      )
+      await expect(runGlobalRouter(routerInput as never)).resolves.toBe(
+        "success",
+      )
+      expect(mockIntegrationQueueAdd).toHaveBeenCalledExactlyOnceWith(
+        "sendFlow",
+        expect.objectContaining({
+          data: expect.objectContaining({ flowId: "fallback-flow" }),
+        }),
+        expect.anything(),
+      )
+    })
   })
 
   test("queues the selected Flow route with a deterministic primary job id", async () => {

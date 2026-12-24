@@ -25,6 +25,9 @@ const modelOptions: Record<AIProvider, SelectOption[]> = {
   deepseek: deepseekModelOptions,
   openrouter: openrouterModelOptions,
   muse: museModelOptions,
+  // AI Platform steps pick from the tenant's enabled models instead
+  // (`AiPlatformModelSelect`).
+  aiPlatform: [],
 }
 
 type AIModelSelectProps = SelectFieldProps<FieldValues> & {

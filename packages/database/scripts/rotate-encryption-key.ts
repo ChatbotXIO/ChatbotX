@@ -1,7 +1,8 @@
 /**
  * Re-encrypts all Credential rows, every `User.connectionAuthorizations`
- * entry, every social account / destination token and every webhook signing secret from the previous key to
- * the current key.
+ * entry, every social account / destination token, every AI Platform key
+ * (`PlatformAiProvider.secret`) and every webhook signing secret from the
+ * previous key to the current key.
  *
  * Usage:
  *   pnpm --filter @chatbotx.io/database rotate:encryption-key [--dry-run]
@@ -35,6 +36,10 @@ import {
   rotateConnectionAuthorizations,
 } from "./rotate-connection-authorizations"
 import {
+  type PlatformAiCredentialCrypto,
+  rotatePlatformAiCredentials,
+} from "./rotate-platform-ai-credentials"
+import {
   rotateSocialAccountTokens,
   type SocialAccountTokenCrypto,
 } from "./rotate-social-account-tokens"
@@ -50,6 +55,12 @@ const authorizationCrypto: ConnectionAuthorizationCrypto = {
 }
 
 const socialAccountCrypto: SocialAccountTokenCrypto = {
+  decrypt: async (blob, aad) =>
+    await encryptUtils.decryptObject(blob, z.unknown(), aad),
+  encrypt: async (value, aad) => await encryptUtils.encryptObject(value, aad),
+}
+
+const platformAiCrypto: PlatformAiCredentialCrypto = {
   decrypt: async (blob, aad) =>
     await encryptUtils.decryptObject(blob, z.unknown(), aad),
   encrypt: async (value, aad) => await encryptUtils.encryptObject(value, aad),
@@ -97,6 +108,14 @@ const main = async (): Promise<void> => {
     })
     console.log(
       `Found ${socialAccounts.toRotate} social account tokens (of ${socialAccounts.scanned} rows) to rotate.`,
+    )
+    const platformAi = await rotatePlatformAiCredentials({
+      activeKid,
+      crypto: platformAiCrypto,
+      dryRun: true,
+    })
+    console.log(
+      `Found ${platformAi.toRotate} AI Platform keys (of ${platformAi.scanned} rows) to rotate.`,
     )
     const webhookSecrets = await rotateWebhookSigningSecrets({
       activeKid,
@@ -158,6 +177,14 @@ const main = async (): Promise<void> => {
   console.log(
     `Social account tokens: ${socialAccounts.rotated} rotated, ${socialAccounts.skippedChanged} changed meanwhile, ${socialAccounts.errors} errors.`,
   )
+  const platformAi = await rotatePlatformAiCredentials({
+    activeKid,
+    crypto: platformAiCrypto,
+    dryRun: false,
+  })
+  console.log(
+    `AI Platform keys: ${platformAi.rotated} rotated, ${platformAi.skippedChanged} changed meanwhile, ${platformAi.errors} errors.`,
+  )
   const webhookSecrets = await rotateWebhookSigningSecrets({
     activeKid,
     crypto: webhookSecretCrypto,
@@ -170,6 +197,7 @@ const main = async (): Promise<void> => {
     errors > 0 ||
     authorizations.errors > 0 ||
     socialAccounts.errors > 0 ||
+    platformAi.errors > 0 ||
     webhookSecrets.errors > 0
   ) {
     process.exit(1)

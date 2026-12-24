@@ -131,6 +131,7 @@ export const useSendQueueRunner = (props: {
       // for the agent to send it again as a new message.
       const markNotSent = (
         items: QueuedSend<CreateMessageWithRoutingBypassRequest>[],
+        creditsExhausted = false,
       ) => {
         setOutgoingStatus(
           items.map((queued) => queued.clientId),
@@ -140,7 +141,9 @@ export const useSendQueueRunner = (props: {
           markMessageFailed(
             queued.optimisticMessageId ?? "",
             queued.clientId,
-            t("inboxTranslation.send.failed"),
+            creditsExhausted
+              ? t("aiPlatform.errors.creditsExhausted")
+              : t("inboxTranslation.send.failed"),
           )
         }
       }
@@ -185,7 +188,7 @@ export const useSendQueueRunner = (props: {
         }
         const sent = readSentTranslation(result?.data)
         if (sent?.kind === "notSent") {
-          markNotSent([item])
+          markNotSent([item], sent.creditsExhausted)
           let taken: QueuedSend<CreateMessageWithRoutingBypassRequest>[] = []
           updateSendQueue(conversationId, (queue) => {
             const dropped = dropUnsentSend(queue, item.clientId, Date.now())

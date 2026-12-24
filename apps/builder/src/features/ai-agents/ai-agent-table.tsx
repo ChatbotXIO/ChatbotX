@@ -18,6 +18,7 @@ import { DeleteAIAgentsDialog } from "@/features/ai-agents/delete-ai-agent"
 import { useInvalidateAIAgents } from "@/features/ai-agents/hooks/use-ai-agents"
 import type { listAIAgents } from "@/features/ai-agents/queries"
 import { UpdateAIAgentDialog } from "@/features/ai-agents/update-ai-agent"
+import type { AiPlatformStatusResource } from "@/features/ai-platform/schema/public"
 import type { listIntegrationOpenaiCompatible } from "@/features/integration-openai-compatible/queries"
 import { TemplateLockedList } from "@/features/templates/components/lock-context"
 import type { AIAgentActionOptions } from "./components/ai-actions-field"
@@ -35,6 +36,7 @@ type AIAgentsTableProps = {
     [
       Awaited<ReturnType<typeof listAIAgents>>,
       Awaited<ReturnType<typeof listIntegrationOpenaiCompatible>>,
+      AiPlatformStatusResource,
       Pick<WorkspaceModel, "smartResponseDelaySeconds"> & { token?: never },
       AIAgentActionOptions,
     ]
@@ -45,6 +47,7 @@ export function AIAgentsTable({ workspaceId, promises }: AIAgentsTableProps) {
   const [
     { data, pageCount },
     openaiCompatibleIntegrations,
+    aiPlatform,
     workspace,
     actionOptions,
   ] = use(promises)
@@ -94,6 +97,7 @@ export function AIAgentsTable({ workspaceId, promises }: AIAgentsTableProps) {
             <DataTableToolbar table={table}>
               <CreateAIAgentDialog
                 actionOptions={actionOptions}
+                aiPlatform={aiPlatform}
                 onSuccess={() => {
                   router.refresh()
                   invalidateAIAgents()
@@ -121,6 +125,7 @@ export function AIAgentsTable({ workspaceId, promises }: AIAgentsTableProps) {
         <UpdateAIAgentDialog
           actionOptions={actionOptions}
           agent={rowAction?.row.original || null}
+          aiPlatform={aiPlatform}
           onOpenChange={() => setRowAction(null)}
           onSuccess={() => {
             router.refresh()

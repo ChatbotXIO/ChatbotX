@@ -95,6 +95,14 @@ export type MediaJobRequest = DistributiveOmit<
 
 /** The AI and voice a video's voice-over reads with (`provider` is the integration id). */
 export type StoredSpeech = {
+  /** Present only for jobs billed through AI Platform. */
+  platform?: {
+    ownerId: string
+    tenantId: string
+    provider: "openai"
+    providerModelId: string
+    free: boolean
+  }
   model: string
   provider: string
   /** Absent when the choice has no voice (an ElevenLabs list that could not be loaded). */

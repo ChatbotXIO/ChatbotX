@@ -1,6 +1,5 @@
 "use client"
 
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import {
   AI_FILE_CHUNKING_LIMITS,
   type AIFileChunkingConfig,
@@ -33,8 +32,10 @@ import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useState } from "react"
 import { toast } from "sonner"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import { orpc } from "@/lib/orpc/query"
 import { reindexAIFileAction } from "../actions/reindex-ai-file.action"
+import { EmbeddingModelChangedText } from "./embedding-model-changed-text"
 
 const CHUNK_SIZE_PRESETS = [
   { key: "small", value: 500 },
@@ -201,7 +202,11 @@ export function ReindexAIFileDialog({
           render={
             <Button
               size="sm"
-              variant={file.chunkingOutdated ? "default" : "outline"}
+              variant={
+                file.chunkingOutdated || file.embeddingOutdated
+                  ? "default"
+                  : "outline"
+              }
             >
               {t("aiFiles.reindex.action")}
             </Button>
@@ -216,6 +221,11 @@ export function ReindexAIFileDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 text-sm">
+          {file.embeddingOutdated ? (
+            <p className="text-amber-700 dark:text-amber-400">
+              <EmbeddingModelChangedText file={file} />
+            </p>
+          ) : null}
           <p className="font-medium">{t("aiFiles.reindex.parameters")}</p>
           {showStrategy ? (
             <fieldset className="space-y-1">

@@ -6,6 +6,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   appendHistory: vi.fn(),
+  findDefault: vi.fn(),
+  findFlow: vi.fn(),
+  enqueue: vi.fn(),
   findAIContextMessages: vi.fn(),
   claimQueuedMessagesForReply: vi.fn(),
   getOrInitContext: vi.fn(),
@@ -41,12 +44,14 @@ vi.mock("@chatbotx.io/automated-response", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  aiAgentService: {
-    findDefault: vi.fn(async () => ({ id: "agent-1", models: [] })),
+  aiAgentService: { findDefault: mocks.findDefault },
+  flowService: { findBy: mocks.findFlow },
+  defaultReplyThrottleService: {
+    tryAcquire: vi.fn().mockResolvedValue({ result: "bypassed" }),
   },
   getContactInputAttachments: () => [],
   workspaceService: {
-    findById: vi.fn(async () => ({ id: "ws-1", defaultReply: null })),
+    findById: vi.fn(async () => ({ id: "ws-1", defaultReply: "flow-1" })),
     isActiveNow: () => true,
   },
 }))
@@ -97,8 +102,12 @@ vi.mock("../src/lib/logger", () => ({
   },
 }))
 
-vi.mock("../src/integration/handlers/automated-response/default-reply", () => ({
-  triggerDefaultReplyFlow: vi.fn(),
+vi.mock("@chatbotx.io/worker-config", () => ({
+  IntegrationJobAction: { sendFlow: "sendFlow" },
+  integrationQueue: { add: mocks.enqueue },
+}))
+vi.mock("@chatbotx.io/events/context", () => ({
+  webhookChannelOrigin: () => "webhook",
 }))
 
 vi.mock("../src/integration/handlers/automated-response/global-router", () => ({
@@ -158,6 +167,12 @@ const claimed = (props: { ownedIds?: string[]; queuedIds?: string[] }) =>
 describe("processAutomatedResponse — one reply for the messages the job takes", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.findDefault.mockResolvedValue({ id: "agent-1", models: [] })
+    mocks.findFlow.mockResolvedValue({
+      id: "flow-1",
+      active: true,
+      currentVersionId: "v1",
+    })
     mocks.process.mockResolvedValue({ status: "noMatch" })
     claimed({})
     mocks.findAIContextMessages.mockResolvedValue([earlier, howMuch, thatLamp])
@@ -234,6 +249,58 @@ describe("processAutomatedResponse — one reply for the messages the job takes"
     mocks.claimQueuedMessagesForReply.mockRejectedValue(new Error("redis down"))
 
     await expect(run()).rejects.toThrow("Claiming queued messages failed")
+    expect(mocks.runAgentReply).not.toHaveBeenCalled()
+  })
+
+  const poolError = new Error("Failed query", {
+    cause: Object.assign(new Error("too many clients already"), {
+      code: "53300",
+    }),
+  })
+
+  test("a transient default agent lookup fails the job before a single reply on retry", async () => {
+    mocks.findDefault.mockRejectedValueOnce(poolError)
+    await expect(run()).rejects.toThrow()
+    expect(mocks.runAgentReply).not.toHaveBeenCalled()
+    await run()
+    expect(mocks.runAgentReply).toHaveBeenCalledTimes(1)
+  })
+
+  test("a workspace without an agent retries the flow lookup before enqueueing once", async () => {
+    mocks.findDefault.mockResolvedValue(undefined)
+    mocks.findFlow.mockRejectedValueOnce(poolError)
+    await expect(run()).rejects.toThrow()
+    expect(mocks.enqueue).not.toHaveBeenCalled()
+    await run()
+    expect(mocks.enqueue).toHaveBeenCalledTimes(1)
+  })
+
+  test("an ambiguous Flow enqueue failure does not replay the job", async () => {
+    mocks.findDefault.mockResolvedValue(undefined)
+    mocks.enqueue.mockRejectedValueOnce(poolError)
+    await expect(run()).resolves.toBeUndefined()
+    expect(mocks.enqueue).toHaveBeenCalledTimes(1)
+  })
+
+  test("a failed fallback lookup after an AI attempt does not replay the agent", async () => {
+    mocks.runAgentReply.mockResolvedValueOnce(null)
+    mocks.findFlow.mockRejectedValueOnce(poolError)
+    await expect(run()).resolves.toBeUndefined()
+    expect(mocks.findFlow).toHaveBeenCalledOnce()
+    expect(mocks.runAgentReply).toHaveBeenCalledOnce()
+  })
+
+  test("a database error during a reply cannot replay a tool or a send", async () => {
+    mocks.runAgentReply.mockRejectedValueOnce(poolError)
+    await expect(run()).resolves.toBeUndefined()
+    expect(mocks.runAgentReply).toHaveBeenCalledOnce()
+  })
+
+  test("a permanent query error keeps the existing failure policy", async () => {
+    mocks.findDefault.mockRejectedValueOnce(
+      Object.assign(new Error("missing column"), { code: "42703" }),
+    )
+    await expect(run()).resolves.toBeUndefined()
     expect(mocks.runAgentReply).not.toHaveBeenCalled()
   })
 })

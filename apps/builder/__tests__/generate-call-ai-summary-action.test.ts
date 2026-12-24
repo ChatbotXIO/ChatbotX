@@ -28,15 +28,17 @@ vi.mock("@/lib/safe-action", () => {
 
 vi.mock("@chatbotx.io/ai", async () => {
   const { z } = await import("zod")
+  const byokAiProviders = z.enum([
+    "openai",
+    "gemini",
+    "claude",
+    "deepseek",
+    "openrouter",
+    "muse",
+  ])
   return {
-    aiProviders: z.enum([
-      "openai",
-      "gemini",
-      "claude",
-      "deepseek",
-      "openrouter",
-      "muse",
-    ]),
+    aiProviders: byokAiProviders,
+    byokAiProviders,
   }
 })
 

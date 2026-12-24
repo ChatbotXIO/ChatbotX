@@ -19,6 +19,8 @@ import { useEffect, useState } from "react"
 import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 
 type AIEditImageDialogProps = {
@@ -82,6 +84,16 @@ export const AIEditImageDialog = ({ parentName }: AIEditImageDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
+              {provider === "aiPlatform" && (
+                <>
+                  <AiPlatformWarningBadge
+                    capability="imageEdit"
+                    model={form.watch("model")}
+                  />
+                  <AiPlatformModelSelect capability="imageEdit" name="model" />
+                </>
+              )}
+
               <CustomFieldSelect
                 allowCreate={false}
                 includeReserved={false}

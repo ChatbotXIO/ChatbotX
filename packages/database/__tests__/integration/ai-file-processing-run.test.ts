@@ -37,8 +37,7 @@ const FRESH = "2026-10-24T09:30:00.000Z"
 /** Thrown at the end of a fixture transaction so it never commits. */
 class RollbackSignal extends Error {}
 
-const createDatabase = (client: Client) =>
-  drizzle({ client, schema, relations })
+const createDatabase = (client: Client) => drizzle({ client, relations })
 
 const withRolledBackTransaction = async (
   db: ReturnType<typeof createDatabase>,
@@ -71,6 +70,10 @@ const buildRun = (
 
 type Fixture = { workspaceId: string; aiFileId: string }
 
+/** The model the fixture file is pinned to (`AIFile.embeddingModelKey`). */
+const MODEL_KEY = "openai:text-embedding-ada-002"
+const OTHER_MODEL_KEY = "gemini:gemini-embedding-001"
+
 const seedFixture = async (
   tx: DatabaseClient,
   processingRun: unknown,
@@ -93,6 +96,7 @@ const seedFixture = async (
       workspaceId: workspace.id,
       // Malformed jsonb is part of the matrix, so bypass the column type.
       processingRun: processingRun as AIFileProcessingRun | null,
+      embeddingModelKey: MODEL_KEY,
     })
     .returning({ id: schema.aiFileModel.id })
   return { workspaceId: workspace.id, aiFileId: file.id }
@@ -303,7 +307,7 @@ describe.skipIf(!databaseUrl)(
       )
     })
 
-    test("reconcile retries the error chunks it keeps and leaves processing and success alone", async () => {
+    test("reconcile retries unfinished chunks and keeps successful chunks on the same model", async () => {
       await run(null, async (repository, fixture, tx) => {
         await tx.insert(schema.aiEmbeddingModel).values(
           (
@@ -323,6 +327,7 @@ describe.skipIf(!databaseUrl)(
 
         const pending = await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "910000000000000001", content: "a", chunkIndex: 0 },
             { id: "910000000000000002", content: "b", chunkIndex: 1 },
@@ -330,10 +335,10 @@ describe.skipIf(!databaseUrl)(
           ],
         })
 
-        // Only a chunk whose embedding job gave up (`error`) is retried. A
-        // file's chunks never take `processing` (the run's lease covers the
-        // file, not its chunks), so one such row is left as it is.
-        expect(pending.map((row) => row.id)).toEqual(["910000000000000001"])
+        expect(pending.map((row) => row.id).sort()).toEqual([
+          "910000000000000001",
+          "910000000000000002",
+        ])
         const rows = await tx
           .select({
             id: schema.aiEmbeddingModel.id,
@@ -349,7 +354,7 @@ describe.skipIf(!databaseUrl)(
         expect(
           Object.fromEntries(rows.map((row) => [row.id, row.status])),
         ).toEqual({
-          "910000000000000002": "processing",
+          "910000000000000002": "pending",
           "910000000000000003": "success",
         })
       })
@@ -445,6 +450,7 @@ describe.skipIf(!databaseUrl)(
 
         await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "920000000000000001", content: "a", chunkIndex: 0 },
             // Same id arriving with another position cannot happen (the id
@@ -477,6 +483,7 @@ describe.skipIf(!databaseUrl)(
       await run(null, async (repository, fixture, tx) => {
         await repository.reconcilePendingChunks({
           ...fixture,
+          targetModelKey: MODEL_KEY,
           chunks: [
             { id: "930000000000000001", content: "a", chunkIndex: 0 },
             { id: "930000000000000002", content: "b", chunkIndex: 1 },
@@ -488,6 +495,172 @@ describe.skipIf(!databaseUrl)(
           .from(schema.aiEmbeddingModel)
           .where(eq(schema.aiEmbeddingModel.aiFileId, fixture.aiFileId))
         expect(rows.map((row) => row.chunkIndex).sort()).toEqual([0, 1])
+      })
+    })
+
+    test("reconcile onto another model re-embeds every kept chunk and pins the file", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        await seedChunks(tx, fixture, [
+          ["950000000000000001", 0],
+          ["950000000000000002", 1],
+        ])
+
+        const pending = await repository.reconcilePendingChunks({
+          ...fixture,
+          targetModelKey: OTHER_MODEL_KEY,
+          chunks: [
+            { id: "950000000000000001", content: "a", chunkIndex: 0 },
+            { id: "950000000000000002", content: "b", chunkIndex: 1 },
+          ],
+        })
+
+        // One file never mixes two models: success chunks go back to pending.
+        expect(pending.map((row) => row.id).sort()).toEqual([
+          "950000000000000001",
+          "950000000000000002",
+        ])
+        const [file] = await tx
+          .select({ key: schema.aiFileModel.embeddingModelKey })
+          .from(schema.aiFileModel)
+          .where(eq(schema.aiFileModel.id, fixture.aiFileId))
+        expect(file?.key).toBe(OTHER_MODEL_KEY)
+      })
+    })
+
+    test("a chunk vector is stored only while the file is pinned to the model used", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        const embeddingId = "960000000000000001"
+        await tx.insert(schema.aiEmbeddingModel).values({
+          ...fixture,
+          id: embeddingId,
+          content: "chunk",
+          status: "pending",
+        })
+        const save = (modelKey: string, workspaceId = fixture.workspaceId) =>
+          repository.saveChunkEmbedding({
+            embeddingId,
+            workspaceId,
+            embedding: Array.from({ length: 1536 }, () => 0.01),
+            modelKey,
+          })
+
+        await expect(save(OTHER_MODEL_KEY)).resolves.toBe(false)
+        await expect(save(MODEL_KEY, "999999999999999999")).resolves.toBe(false)
+        await expect(save(MODEL_KEY)).resolves.toBe(true)
+        await expect(save(MODEL_KEY)).resolves.toBe(false)
+      })
+    })
+
+    test("a late embedding cannot replace the new run's vector after reindex", async () => {
+      const oldRun = buildRun({
+        status: "processing",
+        queuedAt: OLD,
+        startedAt: OLD,
+        heartbeatAt: OLD,
+      })
+      await run(oldRun, async (repository, fixture, tx) => {
+        const id = "960000000000000002"
+        const chunks = [{ id, content: "same chunk", chunkIndex: 0 }]
+        const nextRun = buildRun({
+          id: "new-run",
+          status: "queued",
+          startedAt: null,
+        })
+        const save = (runId: string, modelKey: string, value: number) =>
+          repository.saveChunkEmbedding({
+            embeddingId: id,
+            workspaceId: fixture.workspaceId,
+            runId,
+            modelKey,
+            embedding: Array.from({ length: 1536 }, () => value),
+          })
+        // The old provider request is in flight when the stale run is reclaimed.
+        expect(
+          await repository.reconcilePendingChunks({
+            ...fixture,
+            chunks,
+            runId: oldRun.id,
+            targetModelKey: MODEL_KEY,
+          }),
+        ).toEqual([{ id }])
+        expect(
+          await repository.claimProcessingRun({
+            ...fixture,
+            run: nextRun,
+            staleBeforeIso: STALE_BEFORE,
+          }),
+        ).toBe(true)
+        expect(
+          await repository.markProcessingRunStarted({
+            ...fixture,
+            runId: nextRun.id,
+            now: NOW,
+          }),
+        ).toBe(true)
+        expect(
+          await repository.reconcilePendingChunks({
+            ...fixture,
+            chunks,
+            runId: nextRun.id,
+            targetModelKey: OTHER_MODEL_KEY,
+          }),
+        ).toEqual([{ id }])
+
+        // Exercise each fence while the chunk is still writable.
+        expect(await save(oldRun.id, OTHER_MODEL_KEY, 1)).toBe(false)
+        expect(await save(nextRun.id, MODEL_KEY, 1)).toBe(false)
+        expect(await save(nextRun.id, OTHER_MODEL_KEY, 2)).toBe(true)
+        expect(await save(oldRun.id, MODEL_KEY, 1)).toBe(false)
+        expect(
+          await repository.reconcilePendingChunks({
+            ...fixture,
+            chunks,
+            runId: oldRun.id,
+            targetModelKey: MODEL_KEY,
+          }),
+        ).toEqual([])
+        const [stored] = await tx
+          .select({
+            vector: schema.aiEmbeddingModel.embedding,
+            status: schema.aiEmbeddingModel.status,
+            model: schema.aiFileModel.embeddingModelKey,
+          })
+          .from(schema.aiEmbeddingModel)
+          .innerJoin(
+            schema.aiFileModel,
+            eq(schema.aiFileModel.id, schema.aiEmbeddingModel.aiFileId),
+          )
+          .where(eq(schema.aiEmbeddingModel.id, id))
+        expect(stored.model).toBe(OTHER_MODEL_KEY)
+        expect(stored.status).toBe("success")
+        expect(stored.vector).toEqual(Array.from({ length: 1536 }, () => 2))
+      })
+    })
+
+    test("countFilesWithOtherModel counts only files pinned to another model", async () => {
+      await run(null, async (repository, fixture, tx) => {
+        const count = (modelKey: string) =>
+          repository.countFilesWithOtherModel({
+            workspaceId: fixture.workspaceId,
+            fileIds: [fixture.aiFileId],
+            modelKey,
+          })
+        await expect(count(MODEL_KEY)).resolves.toBe(0)
+        await expect(count(OTHER_MODEL_KEY)).resolves.toBe(1)
+        // Another workspace never sees the file.
+        await expect(
+          repository.countFilesWithOtherModel({
+            workspaceId: "999999999999999999",
+            fileIds: [fixture.aiFileId],
+            modelKey: OTHER_MODEL_KEY,
+          }),
+        ).resolves.toBe(0)
+        // A NULL key (embedded before the key existed) is never outdated.
+        await tx
+          .update(schema.aiFileModel)
+          .set({ embeddingModelKey: null })
+          .where(eq(schema.aiFileModel.id, fixture.aiFileId))
+        await expect(count(OTHER_MODEL_KEY)).resolves.toBe(0)
       })
     })
 

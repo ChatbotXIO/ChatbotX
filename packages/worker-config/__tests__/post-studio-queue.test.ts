@@ -153,6 +153,23 @@ describe("page profile build", () => {
     expect(state.removed).toEqual([])
   })
 
+  test.each([
+    [false, 1000, false],
+    [true, 1000, true],
+    [false, PAGE_PROFILE_FAILED_RETRY_MS, true],
+  ] as const)("completed refusal with force=%s and age=%i permits removal=%s", async (force, age, remove) => {
+    state.previous = {
+      finishedOn: Date.now() - age,
+      isFailed: async () => false,
+    }
+    await enqueueBuildPageProfile({
+      force,
+      publishDestinationId: "d1",
+      workspaceId: "w",
+    })
+    expect(state.removed).toEqual(remove ? ["page-profile-d1"] : [])
+  })
+
   test("an automatic build leaves a waiting or running job alone", async () => {
     state.previous = { finishedOn: undefined, isFailed: async () => false }
     await enqueueBuildPageProfile({

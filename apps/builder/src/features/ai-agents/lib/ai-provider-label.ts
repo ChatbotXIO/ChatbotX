@@ -10,6 +10,7 @@ const aiProviderLabelKeyByProvider = {
   openrouter: "aiProviders.openrouter",
   muse: "aiProviders.muse",
   openaiCompatible: "aiProviders.openaiCompatible",
+  aiPlatform: "aiProviders.aiPlatform",
 } as const satisfies Record<AIProviderWithCompatible, string>
 
 export const getAiProviderLabelKey = (provider: AIProviderWithCompatible) =>

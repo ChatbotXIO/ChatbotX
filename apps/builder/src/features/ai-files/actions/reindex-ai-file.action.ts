@@ -5,6 +5,7 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { getTranslations } from "next-intl/server"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { toAIFileEmbeddingActionError } from "../lib/create-error-message"
 import { assertAIFileActionNotRateLimited } from "../lib/rate-limit"
 import { reindexAIFileRequest } from "../schema/public"
 
@@ -31,6 +32,6 @@ export const reindexAIFileAction = workspaceActionClient
           409,
         )
       }
-      throw error
+      throw (await toAIFileEmbeddingActionError(error)) ?? error
     }
   })

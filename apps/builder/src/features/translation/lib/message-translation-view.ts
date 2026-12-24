@@ -9,7 +9,7 @@ export type MessageTranslationView =
   | { kind: "pending" }
   /** Asked for, no answer for 30 s: neutral, not an error. */
   | { kind: "waiting" }
-  | { kind: "failed" }
+  | { kind: "failed"; creditsExhausted?: boolean }
   | {
       kind: "translated"
       direction: "inbound" | "outbound"
@@ -87,7 +87,14 @@ export function resolveMessageTranslationView(input: {
     }
     if (translation.status === "failed") {
       // A retry in progress shows as translating, not as the old failure.
-      return requestState ? { kind: requestState } : { kind: "failed" }
+      return requestState
+        ? { kind: requestState }
+        : {
+            kind: "failed",
+            ...(translation.failureCode === "creditsExhausted"
+              ? { creditsExhausted: true }
+              : {}),
+          }
     }
     return { kind: "none" }
   }

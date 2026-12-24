@@ -15,10 +15,22 @@ vi.mock("@chatbotx.io/channel-registry/media-hydration", () => ({
   ensureAttachmentStored: mocks.ensureAttachmentStored,
   MediaNotReadyError: MediaNotReadyErrorStub,
 }))
-vi.mock("@chatbotx.io/business", () => ({ assertPublicUrl: vi.fn() }))
+vi.mock("@chatbotx.io/business", async () => ({
+  assertPublicUrl: vi.fn(),
+  ...(await import(
+    "../../../packages/business/src/ai-file/conversation-embedding"
+  )),
+}))
+vi.mock("../../../packages/business/src/ai-platform/workspace-service", () => ({
+  aiPlatformWorkspaceService: { getEmbeddingAvailability: vi.fn() },
+}))
+vi.mock("../../../packages/business/src/ai-platform/credit-service", () => ({
+  aiPlatformCreditService: { assertCanStart: vi.fn() },
+}))
 vi.mock("@chatbotx.io/database/partials", () => ({
   aiConversationSourceStatuses: {
     enum: {
+      pending: "pending",
       success: "success",
       error: "error",
       processing: "processing",
@@ -103,10 +115,14 @@ describe("processConversationSource — ensure stored", () => {
     await processConversationSource({ sourceId: "src-1" } as never)
 
     expect(mocks.extractTextFromFile).not.toHaveBeenCalled()
-    expect(mocks.update).toHaveBeenLastCalledWith("src-1", {
-      status: "error",
-      errorMessage: "Attachment unavailable for document source",
-    })
+    expect(mocks.update).toHaveBeenLastCalledWith(
+      "src-1",
+      {
+        status: "error",
+        errorMessage: "Attachment unavailable for document source",
+      },
+      source,
+    )
   })
 
   it("rethrows a not-ready attachment so the job is retried instead of failing the source", async () => {
@@ -121,6 +137,7 @@ describe("processConversationSource — ensure stored", () => {
     expect(mocks.update).not.toHaveBeenCalledWith(
       "src-1",
       expect.objectContaining({ status: "error" }),
+      expect.objectContaining({ id: "src-1" }),
     )
   })
 })

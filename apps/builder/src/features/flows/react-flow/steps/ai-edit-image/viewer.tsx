@@ -4,6 +4,7 @@ import type { AIEditImageSchema } from "@chatbotx.io/flow-config"
 import { useTranslations } from "next-intl"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
 import { AIIcon } from "../ai-generate-text/components/ai-icon"
+import { AiPlatformStepModel } from "../ai-generate-text/components/ai-platform-step-model"
 import { StepStateHandles } from "../base/step-state-handles"
 
 type AIEditImageViewerProps = {
@@ -24,6 +25,9 @@ export const AIEditImageViewer = (props: AIEditImageViewerProps) => {
           provider={data.provider}
         />
       </div>
+      {data.provider === "aiPlatform" && (
+        <AiPlatformStepModel capability="imageEdit" model={data.model} />
+      )}
       <StepStateHandles states={data.states} />
     </div>
   )

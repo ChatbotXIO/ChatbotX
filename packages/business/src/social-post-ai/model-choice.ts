@@ -11,6 +11,8 @@ import {
 
 // Client-safe (the builder's pickers import it): nothing here reads a database.
 
+/** Nonempty on the wire for Posts and Feed. Outside the Platform model ID alphabet. */
+export const PLATFORM_DEFAULT_MODEL = "@default"
 const OPENAI_COMPATIBLE_ID = /^\d{1,30}$/
 
 /** A model choice as the request carries it: both fields, or neither. */
@@ -25,12 +27,20 @@ export type AiModelChoice = {
  * or the id of an OpenAI-compatible integration (digits).
  */
 export const isAiIntegrationId = (value: string): boolean =>
-  aiAgentProviders.safeParse(value).success || OPENAI_COMPATIBLE_ID.test(value)
+  value === "aiPlatform" ||
+  aiAgentProviders.safeParse(value).success ||
+  OPENAI_COMPATIBLE_ID.test(value)
 
 /** The `modelConfig` a choice stands for, in the shape AI agents and translation store. Check `isAiIntegrationId` first. */
 export const modelConfigFromChoice = (
   choice: AiModelChoice,
 ): AIAgentModelConfig => {
+  if (choice.integrationId === "aiPlatform") {
+    return {
+      kind: "aiPlatform",
+      model: choice.model === PLATFORM_DEFAULT_MODEL ? "" : choice.model,
+    }
+  }
   const provider = aiAgentProviders.safeParse(choice.integrationId)
   if (provider.success) {
     return { model: choice.model, provider: provider.data }
@@ -42,7 +52,12 @@ export const modelConfigFromChoice = (
   }
 }
 
-export type PostAiOption = { label: string; value: string }
+export type PostAiOption = {
+  label: string
+  value: string
+  voices?: string[]
+  creditsPerCall?: number
+}
 
 /**
  * The models a connected AI can be asked to use for each Posts AI task, with

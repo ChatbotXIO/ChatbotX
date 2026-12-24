@@ -1,5 +1,5 @@
 import type { AiMediaJobKind } from "@chatbotx.io/database/partials"
-import { type Job, type JobsOptions, Queue } from "bullmq"
+import { type JobsOptions, Queue } from "bullmq"
 import {
   fakeQueue,
   getQueueConnection,
@@ -191,26 +191,10 @@ export async function enqueuePostStudioJob(props: {
 }
 
 /**
- * Whether a failed build kept as the dedupe marker must go before a new one
- * is added: always for `force`, else once it is older than
- * `PAGE_PROFILE_FAILED_RETRY_MS`. BullMQ applies `removeOnFail.age` only when
- * a later job of the queue fails, so on a quiet queue an old failure would
- * otherwise block every rebuild long after the interval.
- */
-const isStaleFailedMarker = async (
-  job: Job,
-  force: boolean | undefined,
-): Promise<boolean> =>
-  (await job.isFailed()) &&
-  (force === true ||
-    Date.now() - (job.finishedOn ?? 0) >= PAGE_PROFILE_FAILED_RETRY_MS)
-
-/**
- * Builds the page profile in the background. A build that is waiting, running
- * or failed within `PAGE_PROFILE_FAILED_RETRY_MS` keeps its id, so this adds
- * nothing then. An older failed build, or any failed build when `force` (the
- * seller asked for a rebuild), is dropped first; a waiting or running one
- * stays.
+ * Both a failed job and a completed workspace refusal retain the job id.
+ * Expire either marker on read too: BullMQ cleans by age only on later
+ * completions or failures. A forced rebuild can replace either immediately.
+ * Waiting and active jobs have no finishedOn.
  */
 export async function enqueueBuildPageProfile(props: {
   /** Wait this long first (a caller inside a transaction lets it commit). */
@@ -222,7 +206,11 @@ export async function enqueueBuildPageProfile(props: {
   const action = PostStudioJobAction.buildPageProfile
   const jobId = pageProfileJobId(props.publishDestinationId)
   const previous = await postStudioQueue.getJob(jobId)
-  if (previous && (await isStaleFailedMarker(previous, props.force))) {
+  if (
+    previous?.finishedOn != null &&
+    (props.force ||
+      Date.now() - previous.finishedOn >= PAGE_PROFILE_FAILED_RETRY_MS)
+  ) {
     // `Queue.remove` answers 0 (never throws) when a concurrent rebuild or
     // BullMQ's own clean-up already removed it.
     await postStudioQueue.remove(jobId)

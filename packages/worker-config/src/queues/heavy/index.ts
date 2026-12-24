@@ -385,7 +385,8 @@ export const heavyExtractTextFromFileResultSchema = z.object({
 })
 
 export const heavyAnalyzeImageResultSchema = z.object({
-  analysis: z.string().min(1),
+  // An empty result selects the image tool fallback.
+  analysis: z.string(),
 })
 
 export type HeavyJobData = z.infer<typeof heavyJobDataSchema>

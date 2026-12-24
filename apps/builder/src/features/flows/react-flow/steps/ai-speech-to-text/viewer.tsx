@@ -4,6 +4,7 @@ import type { AISpeechToTextSchema } from "@chatbotx.io/flow-config"
 import { useTranslations } from "next-intl"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
 import { AIIcon } from "../ai-generate-text/components/ai-icon"
+import { AiPlatformStepModel } from "../ai-generate-text/components/ai-platform-step-model"
 import { StepStateHandles } from "../base/step-state-handles"
 
 type AISpeechToTextViewerProps = {
@@ -24,6 +25,9 @@ const AISpeechToTextViewer = (props: AISpeechToTextViewerProps) => {
           provider={data.provider}
         />
       </div>
+      {data.provider === "aiPlatform" && (
+        <AiPlatformStepModel capability="speechToText" model={data.model} />
+      )}
       <StepStateHandles states={data.states} />
     </div>
   )

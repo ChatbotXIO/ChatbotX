@@ -69,6 +69,10 @@ vi.mock("bullmq", () => {
   return { Worker: WorkerMock }
 })
 
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  withPlatformOperation: vi.fn(),
+}))
+
 vi.mock("@chatbotx.io/worker-config", () => ({
   LowJobAction: {
     coexistAttachmentDownload: "coexistAttachmentDownload",

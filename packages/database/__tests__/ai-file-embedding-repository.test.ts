@@ -71,13 +71,64 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
       fileIds: ["10", "20"],
       queryVector: [0.1, 0.2],
       limit: 5,
+      modelKey: "openai:text-embedding-ada-002",
     })
 
     expect(captured?.sql).toContain('"workspaceId" = $')
     expect(captured?.sql).toContain('"status" =')
     expect(captured?.sql).toContain('"embedding" IS NOT NULL')
+    // Only files of the query's model, or embedded before the key existed.
+    expect(captured?.sql).toContain('"embeddingModelKey" = $')
+    expect(captured?.sql).toContain('"embeddingModelKey" IS NULL')
     expect(captured?.params).toEqual(
-      expect.arrayContaining(["workspace-1", "10", "20", "[0.1,0.2]", 5]),
+      expect.arrayContaining([
+        "workspace-1",
+        "10",
+        "20",
+        "[0.1,0.2]",
+        5,
+        "openai:text-embedding-ada-002",
+      ]),
+    )
+  })
+
+  test("stores a chunk vector only while its file is pinned to the model used", async () => {
+    let captured: ReturnType<PgDialect["sqlToQuery"]> | undefined
+    let written: unknown
+    const returning = vi.fn().mockResolvedValue([])
+    const repository = new AiFileEmbeddingRepository({
+      update: () => ({
+        set: (set: unknown) => {
+          written = set
+          return {
+            where: (condition: Parameters<PgDialect["sqlToQuery"]>[0]) => {
+              captured = dialect.sqlToQuery(condition)
+              return { returning }
+            },
+          }
+        },
+      }),
+    } as unknown as DatabaseClient)
+
+    await expect(
+      repository.saveChunkEmbedding({
+        embeddingId: "e1",
+        workspaceId: "workspace-1",
+        embedding: [0.1],
+        modelKey: "gemini:gemini-embedding-001",
+      }),
+    ).resolves.toBe(false)
+
+    expect(written).toEqual(
+      expect.objectContaining({ embedding: [0.1], status: "success" }),
+    )
+    expect(captured?.sql).toContain('"AIFile"."embeddingModelKey" = $')
+    expect(captured?.params).toEqual(
+      expect.arrayContaining([
+        "e1",
+        "workspace-1",
+        "gemini:gemini-embedding-001",
+      ]),
     )
   })
 
@@ -93,6 +144,7 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
         fileIds: [],
         queryVector: [0.1],
         limit: 5,
+        modelKey: "openai:text-embedding-ada-002",
       }),
     ).resolves.toEqual([])
     expect(execute).not.toHaveBeenCalled()
@@ -378,14 +430,24 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
     }
   })
 
-  test("reconcile resets only kept error chunks to pending", async () => {
+  /**
+   * A transaction double for `reconcilePendingChunks`. `modelChanged` is what
+   * the guarded `AIFile` key update returns (a row = the key changed).
+   */
+  const buildReconcileTx = (modelChanged: boolean) => {
     const updates: Array<{
+      table: unknown
       set: unknown
       where: ReturnType<PgDialect["sqlToQuery"]>
     }> = []
     const inserted: unknown[] = []
     const conflicts: unknown[] = []
     const tx = {
+      select: () => ({
+        from: () => ({
+          where: () => ({ for: () => Promise.resolve([{ id: "1" }]) }),
+        }),
+      }),
       delete: () => ({ where: () => Promise.resolve() }),
       insert: () => ({
         values: (rows: unknown) => {
@@ -398,11 +460,16 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
           }
         },
       }),
-      update: () => ({
+      update: (table: unknown) => ({
         set: (set: unknown) => ({
           where: (condition: Parameters<PgDialect["sqlToQuery"]>[0]) => {
-            updates.push({ set, where: dialect.sqlToQuery(condition) })
-            return Promise.resolve()
+            updates.push({ table, set, where: dialect.sqlToQuery(condition) })
+            return Object.assign(Promise.resolve(), {
+              returning: () =>
+                Promise.resolve(
+                  table === aiFileModel && modelChanged ? [{ id: "1" }] : [],
+                ),
+            })
           },
         }),
       }),
@@ -419,17 +486,60 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
     const repository = new AiFileEmbeddingRepository({
       transaction: (fn: (client: unknown) => unknown) => fn(tx),
     } as unknown as DatabaseClient)
+    return { repository, updates, inserted, conflicts }
+  }
+
+  test("reconcile pins the file to the model and, on a change, re-embeds every kept chunk", async () => {
+    const { repository, updates } = buildReconcileTx(true)
+
+    await repository.reconcilePendingChunks({
+      aiFileId: "1",
+      workspaceId: "workspace-1",
+      targetModelKey: "gemini:gemini-embedding-001",
+      chunks: [
+        { id: "c1", content: "a", chunkIndex: 0 },
+        { id: "c2", content: "b", chunkIndex: 1 },
+      ],
+    })
+
+    const [keyUpdate, chunkUpdate] = updates
+    expect(keyUpdate?.table).toBe(aiFileModel)
+    expect(keyUpdate?.set).toEqual({
+      embeddingModelKey: "gemini:gemini-embedding-001",
+    })
+    // NULL (before the column) counts as a change too.
+    expect(keyUpdate?.where.sql).toContain("IS DISTINCT FROM")
+    expect(chunkUpdate?.set).toEqual({
+      status: "pending",
+      updatedAt: expect.any(Date),
+    })
+    // No status filter: `success` chunks of the old model go back too.
+    expect(chunkUpdate?.where.params).not.toContain("error")
+    expect(chunkUpdate?.where.params).toEqual(
+      expect.arrayContaining(["1", "workspace-1", "c1", "c2"]),
+    )
+  })
+
+  test("reconcile resets only kept unfinished chunks to pending", async () => {
+    const {
+      repository,
+      updates: allUpdates,
+      inserted,
+      conflicts,
+    } = buildReconcileTx(false)
 
     await expect(
       repository.reconcilePendingChunks({
         aiFileId: "1",
         workspaceId: "workspace-1",
+        targetModelKey: "openai:text-embedding-ada-002",
         chunks: [
           { id: "c1", content: "a", chunkIndex: 0 },
           { id: "c2", content: "b", chunkIndex: 1 },
         ],
       }),
     ).resolves.toEqual([{ id: "c1" }])
+    const updates = allUpdates.filter((update) => update.table !== aiFileModel)
 
     // Positions are stored with the row, and a kept row only gains a missing
     // position: status and embedding are not in the conflict update.
@@ -443,12 +553,14 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
     expect(conflicts[0]).toHaveProperty("setWhere")
 
     expect(updates).toHaveLength(1)
-    expect(updates[0]?.set).toEqual({ status: "pending" })
+    expect(updates[0]?.set).toEqual({
+      status: "pending",
+      updatedAt: expect.any(Date),
+    })
     expect(updates[0]?.where.params).toEqual(
       expect.arrayContaining(["1", "workspace-1", "c1", "c2", "error"]),
     )
-    // `processing` is never written for file chunks, and `success` keeps its vector.
-    expect(updates[0]?.where.params).not.toContain("processing")
+    expect(updates[0]?.where.params).toContain("processing")
     expect(updates[0]?.where.params).not.toContain("success")
   })
 
@@ -462,6 +574,7 @@ describe("AiFileEmbeddingRepository query boundaries", () => {
       repository.reconcilePendingChunks({
         aiFileId: "1",
         workspaceId: "workspace-1",
+        targetModelKey: "openai:text-embedding-ada-002",
         chunks: [],
       }),
     ).rejects.toThrow("at least one chunk")
@@ -502,7 +615,8 @@ describe("AiFileEmbeddingRepository.markEmbeddingFailed", () => {
       expect.objectContaining({ status: "error" }),
     )
     expect(getWhere()?.sql).toContain('"workspaceId" = $')
-    expect(getWhere()?.sql).toContain('"status" = $')
+    expect(getWhere()?.sql).toContain('"status" in (')
+    expect(getWhere()?.sql).toContain('"processingRun"')
     expect(getWhere()?.params).toEqual(
       expect.arrayContaining(["emb-1", "ws-A", "pending"]),
     )

@@ -19,6 +19,10 @@ import { useEffect, useState } from "react"
 import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformImageSizeSelect } from "@/features/ai-platform/components/ai-platform-image-size-select"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
+import { useAiPlatformStatus } from "@/features/ai-platform/hooks/use-ai-platform-status"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 import { QualitySelect, SizeSelect } from "../constants"
 import { AIModelSelect } from "./ai-model-select"
@@ -63,7 +67,12 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
     setOpen(false)
   })
 
-  const isOpenAI = provider === "openai"
+  const isAiPlatform = provider === "aiPlatform"
+  const { data: aiPlatformStatus } = useAiPlatformStatus()
+  // On the AI Platform the quality is read only when OpenAI is active.
+  const isOpenAI = isAiPlatform
+    ? aiPlatformStatus?.provider === "openai"
+    : provider === "openai"
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
@@ -87,7 +96,20 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
-              <AIModelSelect name="model" provider={provider} required />
+              {isAiPlatform ? (
+                <>
+                  <AiPlatformWarningBadge
+                    capability="imageGenerate"
+                    model={model}
+                  />
+                  <AiPlatformModelSelect
+                    capability="imageGenerate"
+                    name="model"
+                  />
+                </>
+              ) : (
+                <AIModelSelect name="model" provider={provider} required />
+              )}
 
               <TiptapEditorField
                 label={t("fields.userMessage.label")}
@@ -97,7 +119,15 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
 
               {isOpenAI && <QualitySelect name="quality" />}
 
-              <SizeSelect model={model ?? ""} name="size" provider={provider} />
+              {isAiPlatform ? (
+                <AiPlatformImageSizeSelect name="size" />
+              ) : (
+                <SizeSelect
+                  model={model ?? ""}
+                  name="size"
+                  provider={provider}
+                />
+              )}
 
               <CustomFieldSelect
                 allowCreate={true}

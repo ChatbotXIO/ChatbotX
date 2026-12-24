@@ -168,10 +168,9 @@ export const FeedFormDialog = ({
       aiInstructions: draft.aiWrite
         ? draft.aiInstructions.trim() || null
         : null,
-      // The AI that writes is the workspace's "AI in use"; the model the
-      // previous feed form saved on existing feeds is cleared.
-      aiIntegrationId: null,
-      aiModel: null,
+      // Keep the explicit pair set through the public API when editing the feed.
+      aiIntegrationId: feed?.aiIntegrationId ?? null,
+      aiModel: feed?.aiModel ?? null,
       aiTextMode: draft.aiTextMode,
       aiWrite: draft.aiWrite,
       dailyCap: draft.dailyCap,
@@ -431,7 +430,19 @@ export const FeedFormDialog = ({
             </p>
             {draft.aiWrite ? (
               <div className="space-y-2">
-                <AiInUseLine task="write" workspaceId={workspaceId} />
+                {feed?.aiIntegrationId ? (
+                  <p>
+                    {feed.aiIntegrationId} · {feed.aiModel}
+                  </p>
+                ) : (
+                  <AiInUseLine task="write" workspaceId={workspaceId} />
+                )}
+                {(!feed?.aiIntegrationId ||
+                  feed.aiIntegrationId === "aiPlatform") && (
+                  <p className="text-muted-foreground text-sm">
+                    {t("aiPlatform.feedBilling")}
+                  </p>
+                )}
                 <FeedAiTextModeField
                   onChange={(aiTextMode) => patchDraft({ aiTextMode })}
                   value={draft.aiTextMode}

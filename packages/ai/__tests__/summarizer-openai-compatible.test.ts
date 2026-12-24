@@ -61,7 +61,7 @@ describe("summarizeConversation OpenAI Compatible fallback", () => {
       messages: [{ role: "user", content: "Hello" }],
     })
 
-    expect(result).toBe("Conversation summary")
+    expect(result).toEqual({ success: true, summary: "Conversation summary" })
     expect(mocks.createAIModelInstance).not.toHaveBeenCalled()
     expect(mocks.createOpenaiCompatibleModelInstance).toHaveBeenCalledWith({
       integration,
@@ -100,7 +100,7 @@ describe("summarizeConversation OpenAI Compatible fallback", () => {
       ],
     })
 
-    expect(result).toBe("Agent summary")
+    expect(result).toEqual({ success: true, summary: "Agent summary" })
     expect(mocks.createAIModelInstance).not.toHaveBeenCalled()
     expect(
       mocks.getOpenaiCompatibleAutoReplyIntegrationInDB,

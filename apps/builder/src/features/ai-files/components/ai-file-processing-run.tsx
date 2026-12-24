@@ -1,7 +1,7 @@
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import type { AIFileProcessingRunErrorCode } from "@chatbotx.io/database/partials"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { useFormatter, useTranslations } from "next-intl"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 
 const statusKey = {
   queued: "aiFiles.processingRun.status.queued",
@@ -19,6 +19,7 @@ const errorKey = {
   fileUnreadable: "aiFiles.processingRun.error.fileUnreadable",
   noExtractableContent: "aiFiles.processingRun.error.noExtractableContent",
   noEmbeddingProvider: "aiFiles.processingRun.error.noEmbeddingProvider",
+  creditsExhausted: "aiFiles.processingRun.error.creditsExhausted",
   enqueueFailed: "aiFiles.processingRun.error.enqueueFailed",
   unknown: "aiFiles.processingRun.error.unknown",
 } as const satisfies Record<AIFileProcessingRunErrorCode, string>

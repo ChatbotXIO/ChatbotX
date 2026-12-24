@@ -12,7 +12,11 @@ const performActionNodeConfig = (t: TranslationFn) => ({
   icon: ZapIcon,
   label: t("flows.actions.performAction"),
   menus: (menuT: TranslationFn, menuData?: MenuData) =>
-    performActionMenus(menuT, menuData?.beforeStep?.channel),
+    performActionMenus(
+      menuT,
+      menuData?.beforeStep?.channel,
+      menuData?.aiPlatform,
+    ),
   type: nodeTypeSchema.enum.performAction,
   validator: performActionNodeSchema,
 })

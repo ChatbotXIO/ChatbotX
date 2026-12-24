@@ -8,6 +8,7 @@ import {
   whatsappCallSummaryService,
   whatsappCallTranscriptService,
 } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import {
   ChatbotXException,
   summaryAlreadyGeneratingException,
@@ -36,7 +37,7 @@ const GENERATE_LOCK_TIMEOUT_SECONDS = 120
 export const generateCallSummaryForCall = async (input: {
   workspaceId: string
   callId: string
-  /** Omitted: the workspace's only connected provider is used. */
+  /** Omitted: the workspace's only connected BYOK provider is used. */
   provider?: AIProvider
 }): Promise<WhatsappCallAiSummary> => {
   const { workspaceId, callId } = input
@@ -90,8 +91,9 @@ const resolveOnlyConnectedProvider = async (
   workspaceId: string,
 ): Promise<AIProvider> => {
   const connected = await listConnectedCallSummaryProviders(workspaceId)
-  const [only] = connected
-  if (connected.length === 1 && only) {
+  const own = connected.filter((item) => item.provider !== "aiPlatform")
+  const [only] = own
+  if (own.length === 1 && only) {
     return only.provider
   }
   if (connected.length === 0) {
@@ -102,7 +104,7 @@ const resolveOnlyConnectedProvider = async (
     )
   }
   throw new ChatbotXException(
-    `Several AI providers are connected (${connected
+    `Choose an AI provider explicitly (${connected
       .map((item) => item.provider)
       .join(", ")}): pass \`provider\``,
     CALL_SUMMARY_PROVIDER_REQUIRED_CODE,
@@ -118,6 +120,20 @@ const summarize = async (input: {
   try {
     return await generateCallSummary(input)
   } catch (error) {
+    if (isAiPlatformError(error)) {
+      if (error.reason === "creditsExhausted") {
+        throw new ChatbotXException(
+          "No AI credits left.",
+          "aiPlatformCreditsExhausted",
+          402,
+        )
+      }
+      throw new ChatbotXException(
+        "AI Platform chat is unavailable",
+        CALL_SUMMARY_PROVIDER_NOT_CONNECTED_CODE,
+        UNPROCESSABLE_STATUS,
+      )
+    }
     if (error instanceof CallSummaryProviderNotConnectedError) {
       throw new ChatbotXException(
         `The ${input.provider} integration is not connected to this workspace`,

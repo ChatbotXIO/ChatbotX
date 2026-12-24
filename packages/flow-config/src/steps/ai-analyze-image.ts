@@ -25,6 +25,7 @@ export type AIAnalyzeImageProvider = z.infer<typeof aiAnalyzeImageProvider>
 export const aiAnalyzeImageProviderSchema = z.enum([
   ...aiAnalyzeImageProvider.options,
   "openaiCompatible",
+  "aiPlatform",
 ])
 
 export const defaultAnalyzeModels = {
@@ -63,7 +64,8 @@ export const aiAnalyzeImageSchema = z
     states: z.tuple([successStateSchema, errorStateSchema]).optional(),
   })
   .superRefine((value, ctx) => {
-    if (!value.model.trim()) {
+    // AI Platform: an empty model means the tenant's default model.
+    if (value.provider !== "aiPlatform" && !value.model.trim()) {
       ctx.addIssue({
         code: "custom",
         path: ["model"],
@@ -94,9 +96,9 @@ export const AIAnalyzeImageDefaultFn = (
   const provider = props.provider ?? "openai"
   const model: string =
     props.model ??
-    (provider === "openaiCompatible"
+    (provider === "openaiCompatible" || provider === "aiPlatform"
       ? ""
-      : defaultAnalyzeModels[provider as keyof typeof defaultAnalyzeModels])
+      : defaultAnalyzeModels[provider])
 
   return {
     id: createId(),

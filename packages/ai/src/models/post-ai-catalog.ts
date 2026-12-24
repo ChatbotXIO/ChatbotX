@@ -6,6 +6,7 @@ import { openAITTSModelOptions, openaiImageModelOptions } from "./openai"
 import { aiChatProviders } from "./registry"
 
 export const aiProviderLabels: Record<AIProvider, string> = {
+  aiPlatform: "AI Platform",
   claude: "Claude",
   deepseek: "DeepSeek",
   gemini: "Gemini",

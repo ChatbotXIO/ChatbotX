@@ -21,7 +21,9 @@ class MockSlotUnavailableException extends Error {}
 class MockAppointmentAvailabilityChangedException extends Error {}
 class MockAppointmentAlreadyScheduledException extends Error {}
 
+const workspaceLookup = vi.hoisted(() => vi.fn())
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: { findById: workspaceLookup },
   appointmentCalendarService: {
     findByOrFail: findCalendarByOrFail,
   },
@@ -113,6 +115,10 @@ const checkAvailabilityStep = {
 
 describe("appointmentScheduling handler", () => {
   beforeEach(() => {
+    workspaceLookup.mockResolvedValue({
+      aiPlatformEnabled: false,
+      aiPlatformAutoReply: false,
+    })
     vi.clearAllMocks()
     findCalendarByOrFail.mockResolvedValue({
       id: "calendar-1",
@@ -412,6 +418,37 @@ describe("appointmentScheduling handler", () => {
         ],
       },
     })
+  })
+
+  test("tries Platform once before the own key when both switches are enabled", async () => {
+    workspaceLookup.mockResolvedValue({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: true,
+    })
+    resolveFlowAIModel.mockRejectedValueOnce(new Error("creditsExhausted"))
+    await appointmentScheduling({
+      ...baseProps,
+      metadata: {
+        type: "appointmentAvailabilityRangeSelection",
+        stepId: "step-1",
+        contactInboxId: "contact-inbox-1",
+        startDate: "2026-08-10T09:00:00.000",
+        endDate: "2026-08-11T17:00:00.000",
+      },
+      step: {
+        ...checkAvailabilityStep,
+        resultUsedByAI: true,
+      },
+    } as never)
+
+    expect(resolveFlowAIModel).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ provider: "aiPlatform", modelId: "" }),
+    )
+    expect(resolveFlowAIModel).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ provider: "openai" }),
+    )
   })
 
   test("checkAvailability: uses AI response when resultUsedByAI is enabled", async () => {

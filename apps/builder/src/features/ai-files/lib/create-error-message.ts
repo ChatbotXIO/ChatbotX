@@ -1,4 +1,5 @@
 import {
+  AI_PLATFORM_CREDITS_EXHAUSTED_CODE,
   type AIFileCreateErrorReason,
   AIFileCreateException,
 } from "@chatbotx.io/business"
@@ -23,6 +24,36 @@ const createErrorKey = {
 } as const satisfies Record<AIFileCreateErrorReason, string>
 
 /**
+ * A translated copy of the refusals every AI file call that embeds shares
+ * (create, reindex, search): no embedding provider, or AI Platform out of
+ * credits; same code and status. `undefined` for any other error. Server-only.
+ */
+export async function toAIFileEmbeddingActionError(
+  error: unknown,
+): Promise<ChatbotXException | undefined> {
+  if (!(error instanceof ChatbotXException)) {
+    return
+  }
+  if (error.code === "noEmbeddingProvider") {
+    const t = await getTranslations()
+    return new ChatbotXException(
+      t("aiFiles.noEmbeddingProvider"),
+      error.code,
+      error.httpStatusCode,
+    )
+  }
+  if (error.code === AI_PLATFORM_CREDITS_EXHAUSTED_CODE) {
+    const t = await getTranslations()
+    return new ChatbotXException(
+      t("aiFiles.creditsExhausted"),
+      error.code,
+      error.httpStatusCode,
+    )
+  }
+  return
+}
+
+/**
  * What a create server action throws for an `aiFileService.create` failure:
  * a translated copy of a missing embedding provider or a known create refusal
  * (same code and status), otherwise the error unchanged. Server-only.
@@ -33,13 +64,14 @@ export async function toAIFileCreateActionError(
   if (!(error instanceof ChatbotXException)) {
     return error
   }
-  const t = await getTranslations()
-  if (error.code === "noEmbeddingProvider") {
-    return new ChatbotXException(t("aiFiles.noEmbeddingProvider"))
+  const embeddingError = await toAIFileEmbeddingActionError(error)
+  if (embeddingError) {
+    return embeddingError
   }
   if (!(error instanceof AIFileCreateException)) {
     return error
   }
+  const t = await getTranslations()
   // Runtime guard: a reason this build has no key for keeps its English message.
   const key = createErrorKey[error.reason] as string | undefined
   if (!key) {

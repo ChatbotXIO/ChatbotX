@@ -1,6 +1,6 @@
 "use client"
 
-import { aiChatProviders } from "@chatbotx.io/ai"
+import { type AIProvider, aiChatProviders } from "@chatbotx.io/ai"
 import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
 import { ComboboxField } from "@chatbotx.io/ui/components/form/combobox-field"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
@@ -21,6 +21,7 @@ import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import { SettingRow } from "@/components/setting-row"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
 import { AIModelSelect } from "@/features/flows/react-flow/steps/ai-generate-text/components/ai-model-select"
 import {
   buildOpenaiCompatibleIntegrationOptions,
@@ -33,10 +34,11 @@ import {
   useInvalidateTranslation,
   useTranslationSettings,
 } from "../hooks/use-translation-settings"
+import { TRANSLATION_API_ERRORS } from "../schema/errors"
 import type { TranslationSettingsResource } from "../schema/resource"
 
 export type ConnectedAiProvider = {
-  provider: "openai" | "gemini" | "claude" | "deepseek" | "openrouter" | "muse"
+  provider: AIProvider
   label: string
 }
 
@@ -63,12 +65,13 @@ const toFormValues = (settings: TranslationSettingsResource): FormValues => {
   if (!config) {
     return { enabled: settings.enabled, integration: "", model: "" }
   }
+  const integration = "kind" in config ? config.kind : config.provider
   return {
     enabled: settings.enabled,
     integration:
-      "kind" in config
+      "integrationId" in config
         ? `${COMPATIBLE_PREFIX}${config.integrationId}`
-        : config.provider,
+        : integration,
     model: config.model,
   }
 }
@@ -78,6 +81,9 @@ const toModelConfig = (
   values: Pick<FormValues, "integration" | "model">,
 ): AIAgentModelConfig | null => {
   const model = values.model.trim()
+  if (values.integration === "aiPlatform") {
+    return { kind: "aiPlatform", model }
+  }
   if (!(values.integration && model)) {
     return null
   }
@@ -204,7 +210,11 @@ function TranslationSettingsForm(
       onError: ({ error }) =>
         setTestResult({
           kind: "error",
-          message: error.serverError ?? t("test.failed"),
+          message:
+            error.serverError ===
+            TRANSLATION_API_ERRORS.creditsExhausted.message
+              ? tc("aiPlatform.errors.creditsExhausted")
+              : (error.serverError ?? t("test.failed")),
         }),
     },
   )
@@ -274,7 +284,11 @@ function TranslationSettingsForm(
             )}
 
             <SettingRow
-              description={t("enabled.description")}
+              description={
+                integration === "aiPlatform"
+                  ? t("platformBilling")
+                  : t("enabled.description")
+              }
               label={t("enabled.label")}
             >
               <SwitchField disabled={!canManage} name="enabled" />
@@ -295,25 +309,36 @@ function TranslationSettingsForm(
 
             {integration && (
               <SettingRow label={tc("fields.model.label")}>
-                {compatibleIntegration ? (
-                  <InputField
-                    disabled={!canManage}
-                    name="model"
-                    placeholder={getOpenaiCompatibleIntegrationLabel(
-                      compatibleIntegration,
-                    )}
-                  />
-                ) : (
-                  <AIModelSelect
-                    disabled={!canManage}
-                    name="model"
-                    provider={
-                      aiChatProviders.find(
-                        (candidate) => candidate.provider === integration,
-                      )?.provider ?? "openai"
-                    }
-                  />
-                )}
+                <div>
+                  {integration === "aiPlatform" && (
+                    <AiPlatformModelSelect
+                      allowPinDefault
+                      capability="chat"
+                      disabled={!canManage}
+                      name="model"
+                    />
+                  )}
+                  {compatibleIntegration && (
+                    <InputField
+                      disabled={!canManage}
+                      name="model"
+                      placeholder={getOpenaiCompatibleIntegrationLabel(
+                        compatibleIntegration,
+                      )}
+                    />
+                  )}
+                  {integration !== "aiPlatform" && !compatibleIntegration && (
+                    <AIModelSelect
+                      disabled={!canManage}
+                      name="model"
+                      provider={
+                        aiChatProviders.find(
+                          (candidate) => candidate.provider === integration,
+                        )?.provider ?? "openai"
+                      }
+                    />
+                  )}
+                </div>
               </SettingRow>
             )}
 

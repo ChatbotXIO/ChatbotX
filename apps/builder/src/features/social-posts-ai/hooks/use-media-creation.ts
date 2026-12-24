@@ -221,7 +221,11 @@ export const useMediaCreation = (props: {
         pressContext
       // A slideshow video that was asked to have a voice-over and has none says why.
       if (kind === "video" && voiceSkippedReason) {
-        toast.info(t(`socialPostsAi.media.voiceSkipped.${voiceSkippedReason}`))
+        toast.info(
+          voiceSkippedReason === "voiceCreditsExhausted"
+            ? t("aiPlatform.voiceCreditsExhausted")
+            : t(`socialPostsAi.media.voiceSkipped.${voiceSkippedReason}`),
+        )
       }
       onReady.current(files.map(mediaOfJobFile), { context })
     }

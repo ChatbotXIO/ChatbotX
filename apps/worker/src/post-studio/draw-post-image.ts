@@ -4,6 +4,7 @@ import {
   contentRejectionOf,
   modelFailureFacts,
 } from "@chatbotx.io/ai"
+import { createPlatformImageModel } from "@chatbotx.io/ai/platform"
 import {
   asProviderFailure,
   type PostImageAspect,
@@ -267,13 +268,14 @@ export async function drawPostImage(props: {
   const image = await resolvePostAiImageModel({
     workspaceId: props.workspaceId,
   })
-  const integration = image
-    ? await aiIntegrationService.findBy({
-        provider: image.provider,
-        workspaceId: props.workspaceId,
-      })
-    : null
-  if (!(image && integration)) {
+  const integration =
+    image && image.provider !== "aiPlatform"
+      ? await aiIntegrationService.findBy({
+          provider: image.provider,
+          workspaceId: props.workspaceId,
+        })
+      : null
+  if (!image) {
     return { errorCode: IMAGE_MODEL_UNAVAILABLE }
   }
   const signal = AbortSignal.any([
@@ -281,19 +283,37 @@ export async function drawPostImage(props: {
     AbortSignal.timeout(aiTimeouts.aiTotal),
   ])
   try {
+    const platform =
+      image.provider === "aiPlatform"
+        ? await createPlatformImageModel({
+            workspaceId: props.workspaceId,
+            step: { stepType: "aiGenerateImage" },
+            modelId: image.modelId,
+          })
+        : null
+    if (platform && platform.modelId !== image.modelId) {
+      return { errorCode: IMAGE_MODEL_UNAVAILABLE }
+    }
+    const source = integration
+      ? { integration, modelId: image.modelId, provider: image.provider }
+      : platform
+    if (!source) {
+      return { errorCode: IMAGE_MODEL_UNAVAILABLE }
+    }
     const ownPrompt = props.prompt?.trim()
     const prompt = ownPrompt
       ? [ownPrompt, props.style ? styleDirectionOf(props.style) : ""]
           .filter(Boolean)
           .join(" ")
       : await writePrompt({ ...props, signal })
-    const { crop, ...shape } = shapeFor(image.provider, props.aspect)
+    const { crop, ...shape } = shapeFor(
+      platform?.provider ?? image.provider,
+      props.aspect,
+    )
     const drawn = await generateAiImage({
       abortSignal: signal,
-      integration,
-      modelId: image.modelId,
+      ...source,
       prompt,
-      provider: image.provider,
       ...shape,
     })
     const { buffer, contentType } = await toPostImage(drawn, crop)

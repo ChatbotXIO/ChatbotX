@@ -1,4 +1,8 @@
-import type { AIProvider } from "@chatbotx.io/ai"
+import {
+  type AIProvider,
+  isBillingError,
+  isInvalidApiKeyError,
+} from "@chatbotx.io/ai"
 import type { ErrorLogProvider } from "@chatbotx.io/utils/error-log"
 
 /**
@@ -23,6 +27,7 @@ const aiErrorLogProviders = {
   openrouter: "openrouter",
   muse: "muse",
   openaiCompatible: "openai-compatible",
+  aiPlatform: "ai-platform",
 } as const satisfies Record<AIProvider | "openaiCompatible", ErrorLogProvider>
 
 export type AIStepProvider = keyof typeof aiErrorLogProviders
@@ -30,3 +35,14 @@ export type AIStepProvider = keyof typeof aiErrorLogProviders
 export const aiErrorLogProvider = (
   provider: AIStepProvider,
 ): ErrorLogProvider => aiErrorLogProviders[provider]
+
+// Workspace Error Log details must never include provider-supplied text.
+export function aiProviderRefusalMessage(error: unknown) {
+  if (isBillingError(error)) {
+    return "AI provider quota exhausted"
+  }
+  if (isInvalidApiKeyError(error)) {
+    return "AI provider rejected the API key"
+  }
+  return null
+}
