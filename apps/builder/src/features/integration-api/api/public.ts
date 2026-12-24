@@ -126,7 +126,7 @@ export const channelsPublicRouter = {
       path: "/v1/channels/api/delivery-status",
       summary: "Report delivery status for outbound message",
       description:
-        "`messageId` correlates to the id returned in the outbound callback response, if one was supplied.",
+        "Reports that an outbound message was delivered, read or failed. Both fields identify the message: `messageId` is the id your outbound callback returned for it, and `contact.sourceId` is the contact's id in your system.",
       tags: ["API Channel"],
       successStatus: 204,
     })
@@ -138,10 +138,19 @@ export const channelsPublicRouter = {
           .describe(
             "Id of the message being reported on, echoed back from the outbound callback.",
           ),
+        contact: z
+          .object({
+            sourceId: z.string().min(1).describe("Contact id in your system."),
+          })
+          .describe("Contact the message was sent to."),
         status: z
           .enum(["delivered", "failed", "read"])
           .describe("Delivery outcome for the message."),
-        timestamp: z.string().describe("When the status change occurred."),
+        timestamp: z.iso
+          .datetime({ offset: true })
+          .describe(
+            "When the status change occurred, as an ISO 8601 datetime with a UTC offset, e.g. `2026-01-01T00:00:00Z`.",
+          ),
         error: z
           .unknown()
           .optional()
@@ -157,7 +166,8 @@ export const channelsPublicRouter = {
         data: {
           integrationType: "api",
           integrationIdentifier: context.inbox.id,
-          payload: input,
+          // The worker reads epoch values; the API takes ISO 8601.
+          payload: { ...input, timestamp: Date.parse(input.timestamp) },
         },
       })
     }),

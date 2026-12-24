@@ -50,6 +50,7 @@ The `heavy` queue is a workload-class queue (RAM/CPU/I/O/model-heavy jobs); see 
 - **A worker not imported by an entry point never runs** under `worker standalone` — do all three registration steps.
 - **Cron handlers that mutate shared state** wrap their body in `distributedLock.runExclusive({ key, timeoutInSeconds, fn })`; the TTL must be shorter than the schedule cadence. When changing `purgeWorkspaces`, also read `workspace-purge`.
 - **Never `console`**; never a per-entry signal handler or `process.exit()`.
+- **Outbound webhook delivery** (`WebhookDelivery` rows, the `webhookDelivery` job on the `low` queue, sweeper, breaker, signing) has its own rules: read `outbound-webhooks` before touching it. Claims are fenced by `claimToken`, every row access carries `(id, createdAt)`, and a delivery job never trusts the queue for dedupe (the row is the source of truth).
 
 ### Blocked-owner guard
 

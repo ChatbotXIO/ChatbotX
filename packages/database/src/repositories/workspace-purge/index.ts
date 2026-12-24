@@ -176,16 +176,24 @@ const hasPartitionedWorkspaceRows = async (
   return result.rows.length > 0
 }
 
+// The time column the slices are cut on: `occurredAt` unless the hypertable partitions on another.
+const SLICE_TIME_COLUMN_OVERRIDES: Partial<
+  Record<WorkspaceAnalyticsHypertable, string>
+> = { WebhookDelivery: "createdAt" }
+
+const sliceTimeColumn = (table: WorkspaceAnalyticsHypertable) =>
+  sql.raw(`"${SLICE_TIME_COLUMN_OVERRIDES[table] ?? "occurredAt"}"`)
+
 const findNextAnalyticsRowAt = async (
   table: WorkspaceAnalyticsHypertable,
   workspaceId: string,
   tx: DatabaseClient = db,
 ): Promise<Date | null> => {
   const result = await tx.execute<{ occurredAt: string }>(sql`
-    SELECT "occurredAt"
+    SELECT ${sliceTimeColumn(table)} AS "occurredAt"
     FROM ${quotedTable(table)}
     WHERE "workspaceId" = ${workspaceId}
-    ORDER BY "occurredAt" ASC
+    ORDER BY ${sliceTimeColumn(table)} ASC
     LIMIT 1
   `)
   const occurredAt = result.rows[0]?.occurredAt
@@ -203,8 +211,8 @@ const deleteAnalyticsSlice = async (
   const result = await tx.execute<Record<string, unknown>>(sql`
     DELETE FROM ${quotedTable(table)}
     WHERE "workspaceId" = ${workspaceId}
-      AND "occurredAt" >= ${from}
-      AND "occurredAt" < ${to}
+      AND ${sliceTimeColumn(table)} >= ${from}
+      AND ${sliceTimeColumn(table)} < ${to}
   `)
   return result.rowCount ?? 0
 }

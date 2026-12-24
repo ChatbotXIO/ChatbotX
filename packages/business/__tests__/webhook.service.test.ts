@@ -59,6 +59,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   listWebhooksPaginated: mocks.listWebhooksPaginated,
   conditionRepository: { listByWebhookIds: mocks.listByWebhookIds },
+  webhookColumnsSelection: () => ({}),
+  webhookColumnsWithoutSecrets: {},
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
@@ -74,7 +76,8 @@ const distributedLock = {
 vi.mock("@chatbotx.io/redis", () => ({ distributedLock }))
 
 let idCounter = 0
-vi.mock("@chatbotx.io/utils", () => ({
+vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/utils")>()),
   createId: vi.fn(() => `generated-id-${++idCounter}`),
 }))
 
@@ -87,6 +90,10 @@ vi.mock("../src/folder/service", () => ({
 }))
 
 const dispatchAuditRecord = vi.fn(async () => undefined)
+vi.mock("../src/webhook/message-subscriptions", () => ({
+  messageSubscriptionCache: { invalidate: vi.fn() },
+}))
+
 vi.mock("../src/audit/dispatcher", () => ({ dispatchAuditRecord }))
 
 vi.mock("../src/trigger/condition-columns", () => ({

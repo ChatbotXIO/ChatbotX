@@ -27,7 +27,10 @@ import {
   type IntegrationJobMessageStatus,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
-import { settleFailedOutgoingMessage } from "../../chat/handlers/send-message"
+import {
+  recordOutgoingWebhookEvent,
+  settleFailedOutgoingMessage,
+} from "../../chat/handlers/send-message"
 import { findSmsDirectMessage } from "../../chat/utils/sms-direct"
 import { jobScheduledAt } from "../../lib/job-scheduled-at"
 import { logger } from "../../lib/logger"
@@ -152,10 +155,16 @@ export const handleMessageStatus = async (
       getSafeSinceTime(contactInbox.lastMessageAt, 365 * 24 * 60 * 60 * 1000),
     )
 
-    const seenAt =
-      eventStatus === "read"
-        ? (normalizeEpochTimestamp(payload.timestamp) ?? new Date())
-        : new Date()
+    // read/failed carry the provider's reported time; delivered keeps "now"
+    // (its reported time rides on `providerOccurredAt`). A reported time ahead
+    // of ours (client clock) is clamped to now, because `markReadByContact`
+    // only moves forward and a future value would pin `contactLastReadAt`.
+    const now = new Date()
+    const reported =
+      eventStatus === "read" || eventStatus === "failed"
+        ? normalizeEpochTimestamp(payload.timestamp)
+        : null
+    const reportedAt = reported && reported < now ? reported : now
 
     const eventLog = {
       context: {
@@ -173,7 +182,7 @@ export const handleMessageStatus = async (
           | string
           | undefined,
       },
-      occurredAt: seenAt,
+      occurredAt: reportedAt,
       nodeId: (message?.contentAttributes?.nodeId ?? "") as string,
       metadata: {
         type: UPDATE_STATUS_PAYLOAD_TYPE,
@@ -209,10 +218,17 @@ export const handleMessageStatus = async (
         conversationId: contactInbox.conversation.id,
         contactInboxId: contactInbox.id,
         contactId: contactInbox.contactId,
-        seenAt,
+        seenAt: reportedAt,
       })
 
       await emit(messageEventTypeSchema.enum["message:seen"], eventLog)
+      if (message?.messageType === "outgoing") {
+        await recordOutgoingWebhookEvent(
+          { conversation: contactInbox.conversation, contactInbox, message },
+          { event: "read" },
+          reportedAt,
+        )
+      }
     }
 
     if (eventStatus === "failed") {
@@ -235,6 +251,14 @@ export const handleMessageStatus = async (
         // re-attempt it whatever the error body claims about retryability.
         willRetry: false,
       })
+      // Before `settleFailedOutgoingMessage` below deletes the row.
+      if (message?.messageType === "outgoing") {
+        await recordOutgoingWebhookEvent(
+          { conversation: contactInbox.conversation, contactInbox, message },
+          { event: "failed", error: payload.error },
+          reportedAt,
+        )
+      }
     }
 
     if (!message || (eventStatus !== "delivered" && eventStatus !== "failed")) {

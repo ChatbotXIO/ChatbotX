@@ -9,6 +9,7 @@
     "backfill:meta-ads-facebook-user-id": "dotenv -e ../../.env -- tsx scripts/backfill-meta-ads-facebook-user-id.ts",
     "backfill:telegram-webhooks": "dotenv -e ../../.env -- tsx scripts/reregister-telegram-webhooks.ts",
     "build": "tsdown",
+    "perf:webhook-delivery": "dotenv -e ../../.env -- tsx scripts/webhook-delivery-perf.ts",
     "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "dev": "pnpm worker:core | pino-pretty",
     "https": "pnpm dev",

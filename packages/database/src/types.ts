@@ -1,3 +1,4 @@
+import type { webhookColumnsWithoutSecrets } from "./repositories/webhook/columns"
 import type * as schema from "./schema"
 
 export type IntegrationWebchatModel =
@@ -255,7 +256,14 @@ export type ContactsOnSequenceModel =
 export type SequenceDispatchModel =
   typeof schema.sequenceDispatchModel.$inferSelect
 export type TriggerModel = typeof schema.triggerModel.$inferSelect
-export type WebhookModel = typeof schema.webhookModel.$inferSelect
+type WebhookRow = typeof schema.webhookModel.$inferSelect
+/** A `Webhook` row as read for app code: without the secret columns (`webhookColumnsWithoutSecrets`). */
+export type WebhookModel = Omit<
+  WebhookRow,
+  keyof typeof webhookColumnsWithoutSecrets
+>
+export type WebhookDeliveryModel =
+  typeof schema.webhookDeliveryModel.$inferSelect
 export type InboundWebhookModel = typeof schema.inboundWebhookModel.$inferSelect
 export type InboundWebhookRequestModel =
   typeof schema.inboundWebhookRequestModel.$inferSelect

@@ -198,7 +198,14 @@ vi.mock("@chatbotx.io/database/schema", () => {
   }
 })
 
+const mockRecordStoredWebhookEvent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: mockRecordStoredWebhookEvent,
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   broadcastService: { markContactFailed: mockMarkContactFailed },
   appointmentCalendarService: {
     findByPublicLinkSlug: mockFindAppointmentCalendarBySlug,
@@ -1037,6 +1044,26 @@ describe("sendFlowStep", () => {
       })
     })
 
+    test("announces message_failed before the row is settled", async () => {
+      const order: string[] = []
+      mockRecordStoredWebhookEvent.mockImplementationOnce(() => {
+        order.push("webhook")
+        return Promise.resolve()
+      })
+      mockSettleFailedOutgoingMessage.mockImplementationOnce(() => {
+        order.push("settle")
+        return Promise.resolve("removed")
+      })
+
+      await sendFlowStep(baseParams)
+
+      expect(order).toEqual(["webhook", "settle"])
+      expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ messageId: "msg-created" }),
+        expect.objectContaining({ event: "failed" }),
+      )
+    })
+
     test("of a flow sent from the inbox passes sendFrom so the message is kept", async () => {
       await sendFlowStep({ ...baseParams, sendFrom: "inbox" })
 
@@ -1056,6 +1083,19 @@ describe("sendFlowStep", () => {
         expect.objectContaining({ silent: true }),
       )
     })
+  })
+
+  test("a throw after the channel accepted the step never announces message_failed", async () => {
+    mockSendFlowStepToChannel.mockImplementationOnce(
+      (input: { dispatch: { accepted: boolean } }) => {
+        input.dispatch.accepted = true
+        return Promise.reject(new Error("bookkeeping failed"))
+      },
+    )
+
+    await sendFlowStep(baseParams)
+
+    expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalled()
   })
 
   test("VoiceCallEndedError settles silently", async () => {

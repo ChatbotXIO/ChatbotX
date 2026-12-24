@@ -89,7 +89,14 @@ const mockSerializeLike = vi.hoisted(() => vi.fn())
 const mockHasRoom = vi.hoisted(() => vi.fn())
 const mockResolveChannelPost = vi.hoisted(() => vi.fn())
 
+const mockRecordStoredWebhookEvent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: mockRecordStoredWebhookEvent,
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   // No page has helper accounts here: every comment call keeps the page token.
   facebookPageHelperAccountService: {
     findSendSettings: vi.fn(() => Promise.resolve(null)),
@@ -1910,6 +1917,169 @@ describe("chat send-message handlers", () => {
       eventType: "messageRemoved",
       data: { messageIds: ["msg-broadcast-continuation"] },
       route: { assignedTeamIds: [], assignedUserIds: [] },
+    })
+  })
+
+  describe("outbound webhook events", () => {
+    const outgoing = {
+      id: "msg-1",
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      contentType: "text",
+      messageType: "outgoing",
+      senderType: "user",
+      text: "hello",
+      createdAt: new Date("2026-07-09T08:37:21.108Z"),
+    } as never
+
+    test("announces message_sent once for an accepted send", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockRecordStoredWebhookEvent).toHaveBeenCalledTimes(1)
+      expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageId: "msg-1",
+          conversationId: "conv-1",
+        }),
+        { event: "sent" },
+      )
+    })
+
+    test("announces nothing when the channel sent nothing", async () => {
+      mockRunChannelHandler.mockResolvedValueOnce({
+        messageIds: [],
+        sentCount: 0,
+      })
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalled()
+    })
+
+    test("a terminal failure announces message_failed with the parsed error", async () => {
+      mockRunChannelHandler.mockRejectedValueOnce(
+        new ChannelError(
+          "expired window",
+          ChannelErrorCategory.PAYLOAD_INVALID,
+          {
+            code: "messenger_human_agent_window_expired",
+          },
+        ),
+      )
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+        sendFrom: "inbox",
+      })
+
+      expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ messageId: "msg-1" }),
+        { event: "failed", error: { message: "sdk error" } },
+      )
+      expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalledWith(
+        expect.anything(),
+        { event: "sent" },
+      )
+    })
+
+    test("a throw after the channel accepted the message never announces message_failed", async () => {
+      mockQueueWorkspaceRealtimeEvent.mockRejectedValueOnce(new Error("redis"))
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+        sendFrom: "inbox",
+      }).catch(() => undefined)
+
+      expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
+        expect.anything(),
+        { event: "sent" },
+      )
+      expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ event: "failed" }),
+      )
+    })
+
+    describe("sendFlowStepToChannel", () => {
+      const createdAt = new Date("2026-07-09T08:37:21.108Z")
+      const flowSend = (
+        overrides: Record<string, unknown> = {},
+        dispatch?: { accepted: boolean },
+      ) =>
+        sendFlowStepToChannel({
+          conversation: conversation as never,
+          contactInbox: contactInbox as never,
+          flowId: "flow-1",
+          step: {
+            id: "step-1",
+            nodeId: "node-1",
+            stepType: "sendText",
+            text: "hello",
+          } as never,
+          messageId: "msg-1",
+          messageCreatedAt: createdAt,
+          botSentAnalytics: {
+            triggerHandler: "sendFlowStepToChannel",
+            triggerType: "message_bot_sent_flow_step_channel",
+          },
+          dispatch,
+          ...overrides,
+        })
+
+      test("announces message_sent once the channel accepted the step", async () => {
+        const dispatch = { accepted: false }
+
+        await flowSend({}, dispatch)
+
+        expect(dispatch.accepted).toBe(true)
+        expect(mockRecordStoredWebhookEvent).toHaveBeenCalledTimes(1)
+        expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
+          expect.objectContaining({ messageId: "msg-1", createdAt }),
+          { event: "sent" },
+        )
+      })
+
+      test("announces nothing when nothing was sent", async () => {
+        mockRunChannelHandler.mockResolvedValueOnce({
+          messageIds: [],
+          sentCount: 0,
+        })
+
+        await flowSend()
+
+        expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalled()
+      })
+
+      test("a refused send is neither accepted nor announced", async () => {
+        const dispatch = { accepted: false }
+        mockRunChannelHandler.mockRejectedValueOnce(new Error("refused"))
+
+        await flowSend({}, dispatch).catch(() => undefined)
+
+        expect(dispatch.accepted).toBe(false)
+        expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalled()
+      })
+    })
+
+    test("a comment conversation announces nothing", async () => {
+      await sendMessageToChannel({
+        conversation: { ...conversation, sourceId: "post-1" } as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockRecordStoredWebhookEvent).not.toHaveBeenCalled()
     })
   })
 

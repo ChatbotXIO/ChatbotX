@@ -2,7 +2,11 @@ import { createServer, type IncomingMessage, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import { Agent } from "undici"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { pinnedGet, pinnedPost } from "../src/net/pinned-fetch"
+import {
+  parseRetryAfterSeconds,
+  pinnedGet,
+  pinnedPost,
+} from "../src/net/pinned-fetch"
 
 type Seen = { host: string | undefined; url: string | undefined }
 
@@ -100,11 +104,13 @@ describe("pinnedPost with a real undici connection", () => {
   }[]
   let status = 200
   let location: string | undefined
+  let retryAfter: string | undefined
 
   beforeEach(async () => {
     seen = []
     status = 200
     location = undefined
+    retryAfter = undefined
     server = createServer((request, response) => {
       const chunks: Buffer[] = []
       request.on("data", (chunk) => chunks.push(chunk))
@@ -117,6 +123,9 @@ describe("pinnedPost with a real undici connection", () => {
         response.statusCode = status
         if (location) {
           response.setHeader("location", location)
+        }
+        if (retryAfter) {
+          response.setHeader("retry-after", retryAfter)
         }
         response.end("done")
       })
@@ -133,7 +142,7 @@ describe("pinnedPost with a real undici connection", () => {
 
   test("dials the pinned address and keeps the Host header", async () => {
     const result = await pinnedPost({
-      address: "127.0.0.1",
+      addresses: ["127.0.0.1"],
       body: '{"a":1}',
       url: `http://pinned.test:${port}/hook`,
     })
@@ -147,7 +156,7 @@ describe("pinnedPost with a real undici connection", () => {
     status = 302
     location = `http://pinned.test:${port}/elsewhere`
     const result = await pinnedPost({
-      address: "127.0.0.1",
+      addresses: ["127.0.0.1"],
       body: "x",
       url: `http://pinned.test:${port}/hook`,
     })
@@ -158,7 +167,7 @@ describe("pinnedPost with a real undici connection", () => {
   test("closes the dispatcher on success and on error", async () => {
     const close = vi.spyOn(Agent.prototype, "close")
     await pinnedPost({
-      address: "127.0.0.1",
+      addresses: ["127.0.0.1"],
       body: "x",
       url: `http://pinned.test:${port}/hook`,
     })
@@ -167,11 +176,76 @@ describe("pinnedPost with a real undici connection", () => {
     close.mockClear()
     await expect(
       pinnedPost({
-        address: "127.0.0.1",
+        addresses: ["127.0.0.1"],
         body: "x",
         url: "http://pinned.test:1/hook",
       }),
     ).rejects.toThrow()
     expect(closeCalls(close)).toBe(1)
+  })
+  test("returns Retry-After in seconds", async () => {
+    status = 429
+    retryAfter = "120"
+    const result = await pinnedPost({
+      addresses: ["127.0.0.1"],
+      body: "x",
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(result).toEqual({
+      status: 429,
+      retryAfterSeconds: 120,
+      location: null,
+    })
+  })
+
+  test("moves on to the next address only after a connect failure", async () => {
+    // 127.0.0.2 has no listener on this port: ECONNREFUSED, nothing was sent.
+    const result = await pinnedPost({
+      addresses: ["127.0.0.2", "127.0.0.1"],
+      body: "x",
+      connectTimeoutMs: 500,
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(result.status).toBe(200)
+    expect(seen).toHaveLength(1)
+  })
+
+  test("does not try another address after the server answered", async () => {
+    status = 500
+    const result = await pinnedPost({
+      addresses: ["127.0.0.1", "127.0.0.1"],
+      body: "x",
+      url: `http://pinned.test:${port}/hook`,
+    })
+    expect(result.status).toBe(500)
+    expect(seen).toHaveLength(1)
+  })
+
+  test("rejects when every address fails to connect", async () => {
+    await expect(
+      pinnedPost({
+        addresses: ["127.0.0.2", "127.0.0.3"],
+        body: "x",
+        connectTimeoutMs: 500,
+        url: `http://pinned.test:${port}/hook`,
+      }),
+    ).rejects.toThrow()
+    expect(seen).toEqual([])
+  })
+})
+
+describe("parseRetryAfterSeconds", () => {
+  const now = new Date("2026-01-01T00:00:00Z")
+
+  test.each([
+    [null, null],
+    ["", null],
+    ["30", 30],
+    ["  7 ", 7],
+    ["Thu, 01 Jan 2026 00:01:00 GMT", 60],
+    ["Wed, 31 Dec 2025 23:00:00 GMT", 0],
+    ["soon", null],
+  ])("%s -> %s", (value, expected) => {
+    expect(parseRetryAfterSeconds(value, now)).toBe(expected)
   })
 })

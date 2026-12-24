@@ -27,6 +27,7 @@ export const queueNames = z.enum([
   "temporaryFileDelivery",
   "postStudio",
   "mediaNormalize",
+  "webhookDelivery",
 ])
 
 export type QueueName = z.infer<typeof queueNames>

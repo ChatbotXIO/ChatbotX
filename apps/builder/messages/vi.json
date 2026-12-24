@@ -7087,7 +7087,108 @@
     "title": "Menu cố định người dùng"
   },
   "webhooks": {
-    "title": "Webhooks"
+    "title": "Webhooks",
+    "list": {
+      "inboxes": "Hộp thư",
+      "allInboxes": "Tất cả hộp thư (tự động)",
+      "inboxCount": "{count, plural, one {# hộp thư} other {# hộp thư}}"
+    },
+    "messages": {
+      "title": "Tin nhắn",
+      "group": "Hội thoại",
+      "events": {
+        "label": "Sự kiện",
+        "placeholder": "Chọn sự kiện",
+        "required": "Chọn ít nhất một sự kiện.",
+        "received": "Nhận tin nhắn",
+        "sent": "Gửi tin nhắn",
+        "read": "Tin nhắn được đọc",
+        "failed": "Gửi tin nhắn thất bại"
+      },
+      "inboxes": {
+        "label": "Hộp thư",
+        "all": "Tất cả hộp thư",
+        "allHint": "Gồm cả hộp thư bạn kết nối sau này.",
+        "selected": "Chỉ các hộp thư đã chọn",
+        "selectedHint": "Hộp thư bạn kết nối sau này không được tính.",
+        "placeholder": "Chọn hộp thư",
+        "required": "Chọn ít nhất một hộp thư.",
+        "removed": "Hộp thư đã xóa"
+      },
+      "summary": {
+        "all": "Gửi các sự kiện “{events}” từ tất cả hộp thư, gồm cả hộp thư bạn kết nối sau này.",
+        "selected": "{count, plural, one {Gửi các sự kiện “{events}” từ 1 hộp thư đã chọn.} other {Gửi các sự kiện “{events}” từ # hộp thư đã chọn.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Sự kiện đã đọc chỉ được gửi với các kênh có báo đã đọc: {channels}.",
+          "none": "Không kênh nào của các hộp thư này báo đã đọc, nên sẽ không có sự kiện đã đọc."
+        },
+        "failed": {
+          "some": "Lỗi do kênh báo lại sau khi gửi đến từ: {channels}. Tin bị từ chối ngay khi gửi được báo cho mọi hộp thư.",
+          "none": "Tin bị từ chối ngay khi gửi vẫn được báo. Không kênh nào ở đây báo lỗi về sau."
+        }
+      }
+    },
+    "security": {
+      "title": "Khóa ký",
+      "description": "Mỗi lần gửi đều được ký bằng khóa này để máy chủ của bạn kiểm tra rằng nó thật sự đến từ chúng tôi.",
+      "reveal": "Hiện khóa",
+      "hide": "Ẩn khóa",
+      "rotate": "Đổi khóa",
+      "rotateTitle": "Đổi khóa ký?",
+      "rotateBody": "Một khóa mới được tạo ngay bây giờ. Khóa hiện tại vẫn dùng được trong 24 giờ để bạn kịp cập nhật máy chủ. Sau đó chỉ khóa mới được dùng để ký.",
+      "rotateConfirm": "Đổi khóa",
+      "rotated": "Đã tạo khóa ký mới. Khóa cũ vẫn dùng được trong 24 giờ.",
+      "rotateFailed": "Không thể đổi khóa ký.",
+      "rotateGraceActive": "Khóa ký trước đó vẫn còn hiệu lực nên chưa thể đổi lại. Bạn có thể đổi khóa lại sau {date}.",
+      "revealFailed": "Không thể tải khóa ký.",
+      "helpLabel": "Giới thiệu về khóa ký",
+      "help": "<h>Khóa ký dùng để làm gì?</h><p>Để server của bạn biết chắc request đúng là do chúng tôi gửi, không bị giả mạo hay sửa nội dung.</p><h>Cách kiểm tra một request</h><ol><li>Lấy 3 header <code>webhook-id</code>, <code>webhook-timestamp</code> và <code>webhook-signature</code>.</li><li>Tính HMAC-SHA256 của <code>webhook-id.webhook-timestamp.body</code> bằng khóa này (bỏ <code>whsec_</code>, rồi giải mã base64), sau đó mã hóa kết quả sang base64.</li><li>Header <code>webhook-signature</code> có dạng <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>: <code>v1</code> là phiên bản cách ký, phần sau dấu phẩy là chữ ký. Chữ ký bằng kết quả ở bước 2 thì request hợp lệ, khác thì bỏ qua. Khi đang đổi khóa, header có 2 chữ ký cách nhau dấu cách: khớp một cái là được.</li></ol>",
+      "adminOnly": "Chỉ quản trị viên không gian làm việc mới xem hoặc đổi được khóa ký."
+    },
+    "status": {
+      "disabledTitle": "Việc gửi đã bị tắt",
+      "disabledBody": "Máy chủ của bạn trả lời HTTP 410 (không còn tồn tại) nên việc gửi đã bị tắt. Sự kiện vẫn được ghi lại. Hãy sửa hoặc đổi URL, rồi bấm Tiếp tục.",
+      "pausedTitle": "Việc gửi đang tạm dừng",
+      "pausedBody": "Máy chủ của bạn liên tục lỗi nên việc gửi tạm dừng đến {time}. Sự kiện vẫn được ghi lại và sẽ gửi khi tiếp tục.",
+      "resumed": "Đã tiếp tục gửi.",
+      "resumeFailed": "Không thể tiếp tục gửi."
+    },
+    "history": {
+      "filterStatus": "Lọc theo trạng thái",
+      "filterEvent": "Lọc theo sự kiện",
+      "allStatuses": "Mọi trạng thái",
+      "allEvents": "Mọi sự kiện",
+      "retention": "Hiển thị 3 ngày gần nhất.",
+      "empty": "Chưa có lần gửi nào.",
+      "emptyHint": "Các lần gửi sẽ hiện ở đây khi có sự kiện tin nhắn khớp với webhook này.",
+      "error": "Không thể tải các lần gửi.",
+      "attempts": "{count, plural, one {# lần thử} other {# lần thử}}",
+      "lastError": "Lỗi gần nhất",
+      "responseStatus": "Máy chủ của bạn trả lời HTTP {status}.",
+      "payload": "Nội dung đã gửi",
+      "payloadError": "Không thể tải nội dung đã gửi.",
+      "resent": "Đã xếp lịch gửi lại.",
+      "resendFailed": "Không thể gửi lại. Webhook có thể đang tắt, hoặc một bản sao đang chờ gửi.",
+      "status": {
+        "pending": "Đang chờ",
+        "processing": "Đang gửi",
+        "succeeded": "Đã gửi",
+        "failed": "Thất bại",
+        "skipped": "Bỏ qua"
+      },
+      "title": "Lịch sử gửi",
+      "description": "Những gì đã được gửi tới webhook này trong 3 ngày gần nhất.",
+      "back": "Quay lại webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Lần gửi này vẫn đang được gửi. Hãy đợi xong rồi gửi lại.",
+        "webhookUnavailable": "Webhook này đang tắt, bị vô hiệu hóa hoặc đã bị xóa. Hãy bật hoặc tiếp tục nó rồi gửi lại.",
+        "webhookDeliveryAlreadyQueued": "Một bản sao của lần gửi này đang chờ được gửi.",
+        "notFound": "Lần gửi này không còn nữa. Lịch sử chỉ được giữ 3 ngày."
+      }
+    },
+    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký."
   },
   "reflinks": {
     "title": "Liên kết giới thiệu",

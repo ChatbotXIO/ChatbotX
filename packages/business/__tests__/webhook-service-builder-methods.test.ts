@@ -78,6 +78,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   listWebhooksPaginated: vi.fn(),
   conditionRepository: { listByWebhookIds: vi.fn() },
+  webhookColumnsSelection: () => ({}),
+  webhookColumnsWithoutSecrets: {},
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
@@ -89,7 +91,8 @@ vi.mock("@chatbotx.io/redis", () => ({
   distributedLock: { runExclusive: vi.fn() },
 }))
 
-vi.mock("@chatbotx.io/utils", () => ({
+vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/utils")>()),
   createId: mockCreateId,
 }))
 
@@ -115,11 +118,18 @@ vi.mock("../src/trigger/condition-columns", () => ({
   }),
 }))
 
+vi.mock("../src/webhook/message-subscriptions", () => ({
+  messageSubscriptionCache: { invalidate: vi.fn() },
+}))
+
 vi.mock("../src/audit/dispatcher", () => ({
   dispatchAuditRecord: mockDispatchAuditRecord,
 }))
 
 const { webhookService } = await import("../src/webhook/service")
+const { messageSubscriptionCache } = await import(
+  "../src/webhook/message-subscriptions"
+)
 
 const WS = "ws-1"
 
@@ -141,6 +151,7 @@ describe("webhookService.deleteMany", () => {
 
     expect(mockDelete).toHaveBeenCalled()
     expect(mockRemoveWebhookCache).toHaveBeenCalledWith(WS)
+    expect(messageSubscriptionCache.invalidate).toHaveBeenCalledWith(WS)
     expect(mockDispatchAuditRecord).toHaveBeenCalledWith({
       action: "delete",
       detail: "deleted webhooks (#webhook-1, #webhook-2)",
@@ -216,6 +227,7 @@ describe("webhookService.updateSettings", () => {
     })
 
     expect(mockUpdateWebhookCache).toHaveBeenCalledWith(WS)
+    expect(messageSubscriptionCache.invalidate).toHaveBeenCalledWith(WS)
     expect(mockDispatchAuditRecord).toHaveBeenCalledWith({
       action: "update",
       detail: "updated a webhook (#webhook-1)",

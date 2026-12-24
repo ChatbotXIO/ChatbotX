@@ -282,12 +282,6 @@ vi.mock("../src/integration/handlers/wait-resume", () => ({
 vi.mock("../src/integration/handlers/thread-control", () => ({
   receiveThreadControlEvent: mockReceiveThreadControlEvent,
   releaseOwnedThread: mockReleaseOwnedThread,
-  // Real logic (pure helper): a thrown-error retry bumps attemptsMade, a
-  // stalled-job recovery bumps stalledCounter.
-  isThreadControlJobReprocess: (job: {
-    attemptsMade?: number
-    stalledCounter?: number
-  }) => (job.attemptsMade ?? 0) > 0 || (job.stalledCounter ?? 0) > 0,
 }))
 
 // ---------------------------------------------------------------------------
@@ -383,10 +377,17 @@ vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
   whatsappVoipSignalingService: {},
 }))
 
+const mockRecordWebhookStrict = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 vi.mock("@chatbotx.io/business", () => ({
   adsAttributionHints: () => ({}),
   enqueueAdsAttributionRecountForTouches: vi.fn(),
   isAdsAttributionEnabled: () => false,
+  hasMessageWebhookSubscribers: vi.fn().mockResolvedValue(false),
+  recordMessageWebhookEvent: mockRecordWebhookStrict,
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
   // Ads-eligible channels store the contactReplied occurrence with the
   // persisted message; these tests are about routing, not that occurrence.
   adsConversionService: {
@@ -1367,6 +1368,39 @@ describe("integration worker — conversation routing (thread control)", () => {
 
     expect(mockReceiveThreadControlEvent).toHaveBeenCalledWith(data, {
       isRetry: true,
+    })
+  })
+
+  describe("message_received recording of a stored duplicate", () => {
+    const storedDuplicate = () => {
+      mockRunChannelHandler.mockResolvedValue(parsedMessage())
+      mockCreateOrUpdate.mockResolvedValue({
+        message: fakeCreatedMessage,
+        isNew: false,
+      })
+    }
+
+    test("a first attempt records nothing for an already stored message", async () => {
+      storedDuplicate()
+      mockRecordWebhookStrict.mockClear()
+
+      await runJob(incomingJob)
+
+      expect(mockRecordWebhookStrict).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["a retried attempt", { attemptsMade: 1, stalledCounter: 0 }],
+      ["a stalled-job recovery", { attemptsMade: 0, stalledCounter: 1 }],
+    ])("%s records it (deduped by event id)", async (_name, job) => {
+      storedDuplicate()
+      mockRecordWebhookStrict.mockClear()
+
+      await findIntegrationWorker().processor({ data: incomingJob, ...job })
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({ event: "received" }),
+      )
     })
   })
 

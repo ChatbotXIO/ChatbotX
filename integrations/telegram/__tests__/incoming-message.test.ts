@@ -102,6 +102,78 @@ describe("receiveMessage", () => {
     expect(result.contact.locale).toBe("vi")
   })
 
+  test.each([
+    ["location", { location: { latitude: 1, longitude: 2 } }, "location"],
+    [
+      "venue (which also carries a location)",
+      {
+        venue: { title: "Cafe", address: "1 Main St" },
+        location: { latitude: 1, longitude: 2 },
+      },
+      "venue",
+    ],
+    [
+      "contact",
+      { contact: { phone_number: "+84", first_name: "B" } },
+      "contact",
+    ],
+    ["poll", { poll: { id: "p1", question: "Q?" } }, "poll"],
+    ["dice", { dice: { emoji: "🎲", value: 3 } }, "dice"],
+    [
+      "video note",
+      { video_note: { file_id: "vn1", length: 240 } },
+      "video_note",
+    ],
+  ])("marks a %s message as unsupported content and keeps it", async (_label, content, channelContentType) => {
+    const result = await receiveMessage({
+      ctx,
+      data: {
+        integrationType: "telegram",
+        integrationIdentifier: "bot-1",
+        payload: {
+          update_id: 1,
+          message: {
+            message_id: 11,
+            from: { id: 100, is_bot: false, first_name: "Ada" },
+            chat: { id: 100, type: "private" },
+            date: 1_765_440_000,
+            ...content,
+          },
+        },
+      },
+    })
+
+    expect(result.message.sourceId).toBe("11")
+    expect(result.message.text).toBeUndefined()
+    expect(result.message.attachments).toEqual([])
+    expect(result.message.contentAttributes).toEqual({
+      type: "unsupported_content",
+      channelContentType,
+    })
+  })
+
+  test("leaves contentAttributes unset for a plain text message", async () => {
+    const result = await receiveMessage({
+      ctx,
+      data: {
+        integrationType: "telegram",
+        integrationIdentifier: "bot-1",
+        payload: {
+          update_id: 1,
+          message: {
+            message_id: 12,
+            from: { id: 100, is_bot: false, first_name: "Ada" },
+            chat: { id: 100, type: "private" },
+            date: 1_765_440_000,
+            text: "hi",
+          },
+        },
+      },
+    })
+
+    expect(result.message.contentAttributes).toBeUndefined()
+  })
+
   test("stores locale from callback query sender language_code", async () => {
     const result = await receiveMessage({
       ctx,

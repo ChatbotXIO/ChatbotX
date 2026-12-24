@@ -1,14 +1,26 @@
 import { and, db, eq, inArray } from "@chatbotx.io/database/client"
-import type { FolderType } from "@chatbotx.io/database/partials"
+import {
+  type FolderType,
+  messagesConditionValueSchema,
+  WEBHOOK_MESSAGES_CONDITION_TYPE,
+} from "@chatbotx.io/database/partials"
 import {
   conditionRepository,
+  disableWebhook,
+  inboxRepository,
   listWebhooksPaginated,
+  pauseWebhookUntil,
+  rescheduleWaitingWebhookDeliveries,
+  resumeWebhook,
+  webhookColumnsSelection,
+  webhookColumnsWithoutSecrets,
 } from "@chatbotx.io/database/repositories"
 import { conditionModel, webhookModel } from "@chatbotx.io/database/schema"
 import type { ConditionModel, WebhookModel } from "@chatbotx.io/database/types"
 import { removeWebhookCache, updateWebhookCache } from "@chatbotx.io/events"
 import { distributedLock } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { enqueueWebhookDeliveries } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
@@ -16,11 +28,18 @@ import {
   validationException,
 } from "../errors"
 import { folderService } from "../folder/service"
+import { logger } from "../logger"
 import { assertPublicUrl } from "../net/ssrf-guard"
 import {
   type ConditionInput,
   toConditionColumnsShared as toConditionColumns,
 } from "../trigger/condition-columns"
+import { messageSubscriptionCache } from "./message-subscriptions"
+
+/** Rows made due (and woken with one `addBulk`) per statement after a resume. */
+const RESUME_RESCHEDULE_BATCH_SIZE = 1000
+/** A resume stops making more rows due after this long; the rest wait for their delayed wake-ups or the sweeper. */
+const RESUME_RESCHEDULE_BUDGET_MS = 5000
 
 export const MAX_WEBHOOKS_PER_WORKSPACE = 100
 const LOCK_TIMEOUT_SECONDS = 30
@@ -123,9 +142,9 @@ class WebhookService extends BaseService {
         workspaceId,
         url: "",
       })
-      .returning()
+      .returning(webhookColumnsSelection())
 
-    await updateWebhookCache(workspaceId)
+    await this.refreshCaches(workspaceId)
 
     await this.audit("create", `created a new webhook (#${created.id})`)
 
@@ -141,6 +160,7 @@ class WebhookService extends BaseService {
     const { workspaceId, name, url, conditions } = props
 
     await this.assertDeliverableUrl(url)
+    await this.assertValidMessagesConditions({ workspaceId, conditions })
 
     const created = await distributedLock.runExclusive({
       key: `webhook:${workspaceId}`,
@@ -161,7 +181,7 @@ class WebhookService extends BaseService {
           const [webhook] = await tx
             .insert(webhookModel)
             .values({ id: createId(), workspaceId, name, url })
-            .returning()
+            .returning(webhookColumnsSelection())
 
           await tx.insert(conditionModel).values(
             conditions.map((condition) => ({
@@ -179,11 +199,154 @@ class WebhookService extends BaseService {
       },
     })
 
-    await updateWebhookCache(workspaceId)
+    await this.refreshCaches(workspaceId)
 
     await this.audit("create", `created a new webhook (#${created.id})`)
 
     return created
+  }
+
+  /** The trigger-style "is anyone listening" cache and the message-event subscription cache both follow every webhook change. */
+  private async refreshCaches(workspaceId: string): Promise<void> {
+    await Promise.all([
+      updateWebhookCache(workspaceId),
+      messageSubscriptionCache.invalidate(workspaceId),
+    ])
+  }
+
+  private async dropCaches(workspaceId: string): Promise<void> {
+    await Promise.all([
+      removeWebhookCache(workspaceId),
+      messageSubscriptionCache.invalidate(workspaceId),
+    ])
+  }
+
+  /**
+   * The one validation of `messages` conditions, shared by the builder actions
+   * and the public API (both save through `register` / `updateWithConditions`):
+   * at most one per webhook, a valid value (events, explicit inbox scope), and
+   * every selected inbox belongs to the workspace (one query).
+   */
+  async assertValidMessagesConditions(input: {
+    conditions: { type: string; value?: unknown }[]
+    workspaceId: string
+  }): Promise<void> {
+    const messagesConditions = input.conditions.filter(
+      (condition) => condition.type === WEBHOOK_MESSAGES_CONDITION_TYPE,
+    )
+    if (messagesConditions.length === 0) {
+      return
+    }
+    if (messagesConditions.length > 1) {
+      throw validationException(
+        "conditions",
+        "A webhook can have only one messages condition",
+      )
+    }
+    const parsed = messagesConditionValueSchema.safeParse(
+      messagesConditions[0].value,
+    )
+    if (!parsed.success) {
+      throw validationException(
+        "conditions",
+        parsed.error.issues.map((issue) => issue.message).join("; "),
+      )
+    }
+    const { inboxIds } = parsed.data
+    const owned = await inboxRepository.listIdentitiesByIds({
+      workspaceId: input.workspaceId,
+      ids: inboxIds,
+    })
+    if (owned.length !== inboxIds.length) {
+      throw validationException(
+        "conditions",
+        "One or more selected inboxes do not belong to this workspace",
+      )
+    }
+  }
+
+  /**
+   * Makes the rows waiting out a retry delay or a pause due now and wakes them,
+   * one short batch at a time, until a batch comes back short or the time
+   * budget is spent. Rows not reached keep their delayed wake-ups (queued when
+   * they were settled) and the sweeper picks up the rest, so nothing is lost.
+   * Waking is best effort: a failure (making the rows due or queueing them)
+   * is logged and never fails the resume, which is already committed.
+   */
+  private async wakeWaitingDeliveries(input: {
+    id: string
+    workspaceId: string
+  }): Promise<void> {
+    const deadline = Date.now() + RESUME_RESCHEDULE_BUDGET_MS
+    let batchSize: number
+    try {
+      do {
+        const batch = await rescheduleWaitingWebhookDeliveries(
+          {
+            limit: RESUME_RESCHEDULE_BATCH_SIZE,
+            webhookId: input.id,
+            workspaceId: input.workspaceId,
+          },
+          db,
+        )
+        batchSize = batch.length
+        try {
+          await enqueueWebhookDeliveries(batch)
+        } catch (err) {
+          logger.warn(
+            { err, webhookId: input.id },
+            "Could not wake the deliveries of a resumed webhook; the sweeper will pick them up",
+          )
+        }
+      } while (
+        batchSize === RESUME_RESCHEDULE_BATCH_SIZE &&
+        Date.now() < deadline
+      )
+    } catch (err) {
+      logger.warn(
+        { err, webhookId: input.id },
+        "Could not make the deliveries of a resumed webhook due; the sweeper will pick them up",
+      )
+    }
+  }
+
+  /** Clears the temporary pause and the permanent disable ("Resume"). */
+  async resume(input: { id: string; workspaceId: string }): Promise<void> {
+    if (!(await resumeWebhook(input, db))) {
+      throw notFoundException("Webhook not found")
+    }
+    await messageSubscriptionCache.invalidate(input.workspaceId)
+    await this.audit("update", `resumed a webhook (#${input.id})`)
+    await this.wakeWaitingDeliveries(input)
+  }
+
+  /**
+   * Permanent disable, for example after the endpoint answered 410. Worker
+   * path: a webhook deleted since the delivery was claimed is not an error.
+   */
+  async disable(input: {
+    id: string
+    reason: string
+    workspaceId: string
+  }): Promise<void> {
+    const isDisabled = await disableWebhook({
+      id: input.id,
+      workspaceId: input.workspaceId,
+      disabledAt: new Date(),
+      disabledReason: input.reason,
+    })
+    if (isDisabled) {
+      await messageSubscriptionCache.invalidate(input.workspaceId)
+    }
+  }
+
+  /** Circuit breaker: deliveries are pushed back until `pausedUntil` (subscriptions stay: events keep being recorded). */
+  async pauseUntil(input: {
+    id: string
+    pausedUntil: Date
+    workspaceId: string
+  }): Promise<void> {
+    await pauseWebhookUntil(input)
   }
 
   /**
@@ -208,6 +371,7 @@ class WebhookService extends BaseService {
     id: string
   }): Promise<WebhookWithConditions> {
     const webhook = await db.query.webhookModel.findFirst({
+      columns: webhookColumnsWithoutSecrets,
       where: { id: input.id, workspaceId: input.workspaceId },
       with: { conditions: true },
     })
@@ -233,7 +397,7 @@ class WebhookService extends BaseService {
       throw notFoundException("Webhook not found")
     }
 
-    await removeWebhookCache(workspaceId)
+    await this.dropCaches(workspaceId)
 
     await this.audit("delete", `deleted webhook(s) (#${id})`)
   }
@@ -257,7 +421,7 @@ class WebhookService extends BaseService {
         ),
       )
 
-    await removeWebhookCache(input.workspaceId)
+    await this.dropCaches(input.workspaceId)
 
     if (deletedWebhooks.length > 0) {
       await this.audit(
@@ -283,6 +447,7 @@ class WebhookService extends BaseService {
     const { workspaceId, id, url, conditions } = input
 
     await this.assertDeliverableUrl(url)
+    await this.assertValidMessagesConditions({ workspaceId, conditions })
 
     const result = await db.transaction(async (tx) => {
       // Conditions are keyed by `webhookId` alone, so the workspace check has
@@ -354,6 +519,7 @@ class WebhookService extends BaseService {
       }
 
       return await tx.query.webhookModel.findFirst({
+        columns: webhookColumnsWithoutSecrets,
         where: {
           id,
           workspaceId,
@@ -361,7 +527,7 @@ class WebhookService extends BaseService {
       })
     })
 
-    await updateWebhookCache(workspaceId)
+    await this.refreshCaches(workspaceId)
 
     if (result) {
       await this.audit("update", `updated a webhook (#${result.id})`)
@@ -385,6 +551,7 @@ class WebhookService extends BaseService {
     const { workspaceId, id, ...patch } = input
 
     const webhook = await db.query.webhookModel.findFirst({
+      columns: webhookColumnsWithoutSecrets,
       where: {
         id,
         workspaceId,
@@ -413,7 +580,7 @@ class WebhookService extends BaseService {
       return
     }
 
-    await updateWebhookCache(workspaceId)
+    await this.refreshCaches(workspaceId)
 
     const changedKeys = changedEntries.map(([key]) => key)
     let detail = `updated a webhook (#${webhook.id})`
@@ -431,6 +598,7 @@ class WebhookService extends BaseService {
     workspaceId: string
   }): Promise<WebhookWithConditions[]> {
     return (await db.query.webhookModel.findMany({
+      columns: webhookColumnsWithoutSecrets,
       where: {
         workspaceId: input.workspaceId,
         active: true,

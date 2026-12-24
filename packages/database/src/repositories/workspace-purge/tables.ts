@@ -187,6 +187,8 @@ export const WORKSPACE_ANALYTICS_HYPERTABLES = [
   "AnalyticsMessageEvent",
   // Conversion history (13 months, `occurredAt` like the analytics tables).
   "ConversionEvent",
+  // Outbound webhook deliveries (3 days, no FKs, `createdAt` partition key).
+  "WebhookDelivery",
 ] as const
 export const NO_FK_WORKSPACE_TABLES = [
   {

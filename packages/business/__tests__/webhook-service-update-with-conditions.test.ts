@@ -73,6 +73,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   listWebhooksPaginated: vi.fn(),
   conditionRepository: { listByWebhookIds: vi.fn() },
+  webhookColumnsSelection: () => ({}),
+  webhookColumnsWithoutSecrets: {},
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
@@ -86,7 +88,8 @@ vi.mock("@chatbotx.io/redis", () => ({
   ),
 }))
 
-vi.mock("@chatbotx.io/utils", () => ({
+vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/utils")>()),
   createId: mockCreateId,
 }))
 
@@ -100,6 +103,10 @@ const { mockAssertPublicUrl } = vi.hoisted(() => ({
 
 vi.mock("../src/net/ssrf-guard", () => ({
   assertPublicUrl: mockAssertPublicUrl,
+}))
+
+vi.mock("../src/webhook/message-subscriptions", () => ({
+  messageSubscriptionCache: { invalidate: vi.fn() },
 }))
 
 vi.mock("../src/audit/dispatcher", () => ({

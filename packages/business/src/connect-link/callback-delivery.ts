@@ -142,7 +142,7 @@ const deliverOne = async (link: ConnectLinkModel): Promise<DeliveryOutcome> => {
     const body = JSON.stringify(event)
     const timestamp = String(Math.floor(Date.now() / 1000))
     const { status } = await pinnedPost({
-      address,
+      addresses: [address],
       url: link.callbackUrl,
       body,
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

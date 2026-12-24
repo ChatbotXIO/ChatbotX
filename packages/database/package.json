@@ -51,6 +51,7 @@
     "ads:time-report-load": "dotenv -e ../../.env -- tsx scripts/ads-time-report-load.ts",
     "db:backfill-connections": "dotenv -e ../../.env -- tsx scripts/backfill-connections.ts",
     "template:kinds-preflight": "dotenv -e ../../.env -- tsx scripts/template-kinds-preflight.ts",
+    "backfill:webhook-signing-secrets": "dotenv -e ../../.env -- tsx scripts/backfill-webhook-signing-secrets.ts",
     "rotate:encryption-key": "dotenv -e ../../.env -- tsx scripts/rotate-encryption-key.ts",
     "test": "vitest run --passWithNoTests",
     "test:db": "pnpm test:db:parallel && pnpm test:db:plans",

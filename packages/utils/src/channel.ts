@@ -120,6 +120,13 @@ export type ChannelCapability = {
    * calling channel fails to compile until it declares its answer here.
    */
   callable: boolean
+  /**
+   * Delivery receipts the channel reports back after a send: `read` when it
+   * says the contact opened the message, `failed` when it says the send did
+   * not arrive. Verified per provider, so a webhook subscriber is only
+   * promised events a channel can actually produce.
+   */
+  messageReceipts: { read: boolean; failed: boolean }
 }
 
 export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
@@ -129,6 +136,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 1,
     callable: true,
+    messageReceipts: { read: true, failed: true },
   },
   messenger: {
     creatable: true,
@@ -136,6 +144,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 2,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   instagram: {
     creatable: true,
@@ -143,6 +152,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 3,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   threads: {
     creatable: true,
@@ -150,6 +160,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 4,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   tiktok: {
     creatable: true,
@@ -157,6 +168,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 5,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   // A personal TikTok account connected by QR scan; sits right after TikTok.
   tiktokPersonal: {
@@ -165,6 +177,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 5.5,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   telegram: {
     creatable: true,
@@ -172,6 +185,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 6,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   zalo: {
     creatable: true,
@@ -179,6 +193,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: true,
     order: 8,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   line: {
     creatable: true,
@@ -186,6 +201,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 7,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   // A personal Zalo account connected by QR scan; sits right after Zalo OA.
   zaloPersonal: {
@@ -194,6 +210,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 8.5,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   webchat: {
     creatable: true,
@@ -201,6 +218,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 9,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   smtp: {
     creatable: false,
@@ -208,6 +226,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 10,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   api: {
     creatable: true,
@@ -215,6 +234,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 11,
     callable: false,
+    messageReceipts: { read: true, failed: true },
   },
   voice: {
     creatable: true,
@@ -222,6 +242,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 12,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
   sms: {
     creatable: true,
@@ -229,6 +250,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 12.5,
     callable: false,
+    messageReceipts: { read: false, failed: true },
   },
   // Not a real connectable channel — the fallback icon/label for unknown
   // channel strings (see `InboxIcon`'s `isChannelType` guard). Never offered
@@ -239,6 +261,7 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     requiresCredential: false,
     order: 13,
     callable: false,
+    messageReceipts: { read: false, failed: false },
   },
 }
 

@@ -480,6 +480,11 @@ export const router = {
       default: m.templatesAPI,
     })),
   ),
+  webhooksAPI: lazy(() =>
+    import("@/features/webhooks/api/private").then((m) => ({
+      default: m.webhooksAuthenticatedAPI,
+    })),
+  ),
   analyticsRoutes: authorizedAPI
     // `workspaceAuthorizedMidddleware` (middlewares/auth.ts) takes an
     // `(input) => input.workspaceId` mapper. Every other call site applies it

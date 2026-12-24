@@ -116,11 +116,9 @@ vi.mock("../src/integration/handlers/whatsapp-call-permission-reply", () => ({
   recordWhatsappCallPermissionReply: mocks.recordCallPermissionReply,
 }))
 
-const {
-  isThreadControlJobReprocess,
-  receiveThreadControlEvent,
-  releaseOwnedThread,
-} = await import("../src/integration/handlers/thread-control")
+const { receiveThreadControlEvent, releaseOwnedThread } = await import(
+  "../src/integration/handlers/thread-control"
+)
 
 const OCCURRED_AT = new Date("2026-09-29T09:00:00.000Z")
 const inbox = { id: "inbox-1", workspaceId: "ws-1", channel: "whatsapp" }
@@ -179,29 +177,6 @@ beforeEach(() => {
   mocks.syncThreadOwner.mockResolvedValue({})
 })
 
-describe("isThreadControlJobReprocess", () => {
-  test("a fresh delivery is not a reprocess", () => {
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 0, stalledCounter: 0 }),
-    ).toBe(false)
-  })
-
-  test("a thrown-error retry (attemptsMade bumped) is a reprocess", () => {
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 1, stalledCounter: 0 }),
-    ).toBe(true)
-  })
-
-  test("a stalled-job recovery after a crash (only stalledCounter bumped) is a reprocess", () => {
-    // BullMQ's stalled checker bumps stalledCounter, never attemptsMade, so a
-    // crash between recordEvent and the resume enqueue must still count as a
-    // reprocess or the resume flow is lost.
-    expect(
-      isThreadControlJobReprocess({ attemptsMade: 0, stalledCounter: 1 }),
-    ).toBe(true)
-  })
-})
-
 describe("receiveThreadControlEvent — routing", () => {
   test("hands the job payload to the channel handler", async () => {
     mocks.runChannelHandler.mockResolvedValue(handover())
@@ -257,6 +232,7 @@ describe("receiveThreadControlEvent — routing", () => {
       integrationType: "whatsapp",
       integrationIdentifier: "phone-1",
       payload: receivePayload,
+      isJobRetry: false,
     })
     expect(mocks.recordEvent).not.toHaveBeenCalled()
   })
@@ -269,6 +245,7 @@ describe("receiveThreadControlEvent — routing", () => {
     })
     mocks.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message,
       conversation,
       postbackAction: null,
@@ -295,6 +272,7 @@ describe("receiveThreadControlEvent — routing", () => {
     // (`message` null) but is still the stored standby copy.
     mocks.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message: null,
       conversation,
       postbackAction: null,
@@ -319,6 +297,7 @@ describe("receiveThreadControlEvent — routing", () => {
     })
     mocks.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message: null,
       conversation,
       standbyCopy: null,
@@ -329,7 +308,7 @@ describe("receiveThreadControlEvent — routing", () => {
     expect(mocks.recordCallPermissionReply).not.toHaveBeenCalled()
   })
 
-  test("the conversion occurrence of a standby message is the last step, also when there is no standby copy to handle", async () => {
+  test("the conversion occurrence of a standby message and the webhook event are the last steps, also when there is no standby copy to handle", async () => {
     const order: string[] = []
     mocks.recordCallPermissionReply.mockImplementation(() => {
       order.push("account state")
@@ -345,6 +324,10 @@ describe("receiveThreadControlEvent — routing", () => {
         order.push("conversion")
         return Promise.resolve()
       },
+      recordWebhookEvent: () => {
+        order.push("webhook")
+        return Promise.resolve()
+      },
       message,
       conversation,
       postbackAction: null,
@@ -354,12 +337,16 @@ describe("receiveThreadControlEvent — routing", () => {
     })
 
     await receiveThreadControlEvent(jobData)
-    expect(order).toEqual(["account state", "conversion"])
+    expect(order).toEqual(["account state", "conversion", "webhook"])
 
     order.length = 0
     mocks.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => {
         order.push("conversion")
+        return Promise.resolve()
+      },
+      recordWebhookEvent: () => {
+        order.push("webhook")
         return Promise.resolve()
       },
       message: null,
@@ -368,7 +355,7 @@ describe("receiveThreadControlEvent — routing", () => {
     })
 
     await receiveThreadControlEvent(jobData)
-    expect(order).toEqual(["conversion"])
+    expect(order).toEqual(["conversion", "webhook"])
   })
 
   describe("AI take-back hook", () => {
@@ -392,6 +379,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("a stored customer standby copy asks for a take-back with the channel's replay payload", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,
@@ -426,6 +414,7 @@ describe("receiveThreadControlEvent — routing", () => {
       })
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,
@@ -451,6 +440,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("a failure in the reply watch rethrows so the standby job retries (the stored copy makes it idempotent)", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,
@@ -467,6 +457,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("a duplicate (no standby copy) never reaches the reply watch", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: null,
         conversation,
         standbyCopy: null,
@@ -480,6 +471,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("the retry of a standby job asks again (the take-back job id dedupes it)", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: null,
         conversation,
         postbackAction: null,
@@ -495,6 +487,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("a duplicate (no standby copy) never asks", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: null,
         conversation,
         standbyCopy: null,
@@ -510,6 +503,7 @@ describe("receiveThreadControlEvent — routing", () => {
       ]) {
         mocks.receiveMessage.mockResolvedValue({
           recordConversionOccurrences: () => Promise.resolve(),
+          recordWebhookEvent: () => Promise.resolve(),
           message: standbyCopy,
           conversation,
           standbyCopy,
@@ -525,6 +519,7 @@ describe("receiveThreadControlEvent — routing", () => {
     test("a failed take-back enqueue rethrows so the standby job retries", async () => {
       mocks.receiveMessage.mockResolvedValue({
         recordConversionOccurrences: () => Promise.resolve(),
+        recordWebhookEvent: () => Promise.resolve(),
         message: standbyCopy,
         conversation,
         postbackAction: null,

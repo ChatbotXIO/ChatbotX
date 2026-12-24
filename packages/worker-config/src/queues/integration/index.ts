@@ -442,6 +442,8 @@ export type IntegrationJobMessageStatus = {
     integrationIdentifier: string
     payload: {
       messageId: string
+      /** The recipient, for a channel whose status carries no recipient identity of its own (API channel). */
+      contact?: { sourceId: string }
       status: "delivered" | "failed" | "read"
       // ISO string or epoch (seconds or milliseconds): SMS sends a number.
       timestamp: string | number

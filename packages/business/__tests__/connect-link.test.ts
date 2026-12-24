@@ -322,7 +322,7 @@ describe("deliverDueConnectLinkCallbacks", () => {
     const totals = await deliverDueConnectLinkCallbacks({})
     expect(totals.delivered).toBe(1)
     const call = mocks.pinnedPost.mock.calls[0][0]
-    expect(call.address).toBe("203.0.113.10")
+    expect(call.addresses).toEqual(["203.0.113.10"])
     expect(call.headers["x-chatbotx-event-id"]).toBe("link-1:connected")
     expect(call.headers["x-chatbotx-signature"]).toMatch(
       SIGNATURE_PREFIX_PATTERN,

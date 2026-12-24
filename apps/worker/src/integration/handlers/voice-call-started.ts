@@ -57,6 +57,7 @@ const VOICE_START_LOOKBACK_MS = 60 * 60 * 1000
  */
 export async function processVoiceCallStarted(
   data: IntegrationJobVoiceCallStarted["data"],
+  isJobRetry = false,
 ): Promise<void> {
   const payload = voiceInboundPayloadSchema.parse(data.payload)
   if (payload.kind !== "callStarted") {
@@ -67,7 +68,7 @@ export async function processVoiceCallStarted(
     return
   }
 
-  const received = await receiveMessage(data)
+  const received = await receiveMessage({ ...data, isJobRetry })
   if (received?.conversation) {
     // The webhook reads the pending question of this conversation (pending
     // window, keypad answers); every reply is sent after this point. Done on a
@@ -80,6 +81,9 @@ export async function processVoiceCallStarted(
   if (!received) {
     return
   }
+  // This handler is idempotent end to end (a retry re-runs it from the stored
+  // row), so a failed recording simply retries the job.
+  await received.recordWebhookEvent()
   const { conversation } = received
   const { workspaceId } = conversation
   const message =

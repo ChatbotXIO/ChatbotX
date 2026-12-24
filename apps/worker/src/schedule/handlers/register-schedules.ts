@@ -695,6 +695,20 @@ export const registerSchedules = async () => {
     },
   )
 
+  // The outbound message webhook outbox sweep: rows whose enqueue was lost or
+  // whose lease expired, and rows too old to deliver. Every edition.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.sweepWebhookDeliveries,
+    { every: 15_000 },
+    {
+      name: ScheduleJobData.sweepWebhookDeliveries,
+      data: {
+        type: ScheduleJobData.sweepWebhookDeliveries,
+        data: {},
+      },
+    },
+  )
+
   // The template-install outbox sweep (the row is the outbox) applies to
   // every edition.
   await scheduleQueue.upsertJobScheduler(

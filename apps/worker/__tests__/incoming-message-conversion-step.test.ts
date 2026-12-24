@@ -67,6 +67,7 @@ const received = (over: Record<string, unknown> = {}) => ({
     mocks.order.push("conversion")
     return Promise.resolve()
   }),
+  recordWebhookEvent: vi.fn(() => Promise.resolve()),
   ...over,
 })
 
@@ -92,6 +93,20 @@ describe("processIncomingMessage: the conversion occurrence is the last step", (
     await processIncomingMessage(data)
 
     expect(mocks.order).toEqual(["routing", "conversion"])
+  })
+
+  test("the webhook event is recorded after the conversion occurrence, the very last step", async () => {
+    const step = received({
+      recordWebhookEvent: vi.fn(() => {
+        mocks.order.push("webhook")
+        return Promise.resolve()
+      }),
+    })
+    mocks.receiveMessage.mockResolvedValue(step)
+
+    await processIncomingMessage(data)
+
+    expect(mocks.order).toEqual(["routing", "conversion", "webhook"])
   })
 
   test.each([

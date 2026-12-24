@@ -93,7 +93,12 @@ const mockSettleFailedTemplateMessage = vi.hoisted(() =>
   vi.fn().mockResolvedValue("removed"),
 )
 
+const mockRecordOutgoingWebhookEvent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 vi.mock("../src/chat/handlers/send-message", () => ({
+  recordOutgoingWebhookEvent: mockRecordOutgoingWebhookEvent,
   isDeliveredDirectMessage: ({ result }: { result: { sentCount: number } }) =>
     result.sentCount > 0,
   markConversationReadAfterDelivery: (props: unknown) =>
@@ -123,6 +128,11 @@ vi.mock("@chatbotx.io/encryption/mini-app-token", () => ({
   signMiniAppResumeToken,
 }))
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   publishWorkspaceRealtimeEvent: vi.fn(),
   queueWorkspaceRealtimeEvent: vi.fn(),
   queueMessageCreatedEvent: vi.fn(),
@@ -728,5 +738,86 @@ describe("processMessengerTemplate — header variable guard", () => {
     expect(sentParams().button).toEqual([
       { sub_type: "url", index: 0, text: "custom" },
     ])
+  })
+})
+
+describe("processMessengerTemplate — outbound webhook events", () => {
+  const send = (extra: Record<string, unknown> = {}) =>
+    processMessengerTemplate({
+      conversation: CONVERSATION,
+      contactInbox: CONTACT_INBOX,
+      template: TEMPLATE,
+      ...extra,
+    } as unknown as Parameters<typeof processMessengerTemplate>[0])
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockValidate.mockResolvedValue(VALIDATED)
+    mockReplace.mockImplementation(
+      ({ templateParams }: { templateParams: unknown }) =>
+        Promise.resolve(templateParams),
+    )
+  })
+
+  test("announces message_sent once the channel accepted the template", async () => {
+    mockSendFlowStep.mockResolvedValueOnce({
+      messageIds: ["mid.XYZ"],
+      sentCount: 1,
+    })
+
+    await send()
+
+    expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledTimes(1)
+    expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      { event: "sent" },
+    )
+  })
+
+  test("announces nothing when nothing was sent", async () => {
+    mockSendFlowStep.mockResolvedValueOnce({ messageIds: [], sentCount: 0 })
+
+    await send()
+
+    expect(mockRecordOutgoingWebhookEvent).not.toHaveBeenCalled()
+  })
+
+  test("a final failure announces message_failed before the row is settled", async () => {
+    mockSendFlowStep.mockRejectedValueOnce(new Error("provider down"))
+
+    await expect(send()).rejects.toThrow("provider down")
+
+    expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ event: "failed" }),
+    )
+    expect(
+      mockRecordOutgoingWebhookEvent.mock.invocationCallOrder[0],
+    ).toBeLessThan(mockSettleFailedTemplateMessage.mock.invocationCallOrder[0])
+  })
+
+  test("a retryable attempt announces nothing, a throw after acceptance announces message_sent", async () => {
+    mockSendFlowStep.mockRejectedValueOnce(
+      new ChannelError("rate limited", ChannelErrorCategory.RATE_LIMITED, {
+        code: "rate_limited",
+      }),
+    )
+    await expect(send({ willRetryOnThrow: true })).rejects.toBeInstanceOf(
+      ChannelError,
+    )
+
+    mockSendFlowStep.mockImplementationOnce(
+      (input: { dispatch: { accepted: boolean } }) => {
+        input.dispatch.accepted = true
+        return Promise.reject(new Error("bookkeeping failed"))
+      },
+    )
+    await expect(send()).rejects.toThrow("bookkeeping failed")
+
+    expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledTimes(1)
+    expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      { event: "sent" },
+    )
   })
 })

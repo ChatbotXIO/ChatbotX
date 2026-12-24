@@ -43,6 +43,11 @@ vi.mock("../src/integration/handlers/received-message", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   workspaceService: {
     findById: mockWorkspaceFindById,
     isActiveNow: mockWorkspaceIsActiveNow,
@@ -113,7 +118,11 @@ const contactInbox = {
 describe("processVoiceCallStarted", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockReceiveMessage.mockResolvedValue({ message, conversation })
+    mockReceiveMessage.mockResolvedValue({
+      message,
+      conversation,
+      recordWebhookEvent: () => Promise.resolve(),
+    })
     mockWorkspaceFindById.mockResolvedValue({
       id: "ws-1",
       defaultReply: "flow-1",
@@ -143,7 +152,10 @@ describe("processVoiceCallStarted", () => {
   test("call start enqueues sendFlow for workspace.defaultReply without consulting the throttle", async () => {
     await processVoiceCallStarted(data)
 
-    expect(mockReceiveMessage).toHaveBeenCalledWith(data)
+    expect(mockReceiveMessage).toHaveBeenCalledWith({
+      ...data,
+      isJobRetry: false,
+    })
     expect(mockFlowFindBy).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       id: "flow-1",
@@ -280,7 +292,11 @@ describe("processVoiceCallStarted", () => {
   })
 
   test("a redelivered call start on a live call still enqueues the flow from the stored row", async () => {
-    mockReceiveMessage.mockResolvedValue({ message: null, conversation })
+    mockReceiveMessage.mockResolvedValue({
+      message: null,
+      conversation,
+      recordWebhookEvent: () => Promise.resolve(),
+    })
 
     await processVoiceCallStarted(data)
 
@@ -303,7 +319,11 @@ describe("processVoiceCallStarted", () => {
   })
 
   test("a redelivered call start settles only questions asked before the call started", async () => {
-    mockReceiveMessage.mockResolvedValue({ message: null, conversation })
+    mockReceiveMessage.mockResolvedValue({
+      message: null,
+      conversation,
+      recordWebhookEvent: () => Promise.resolve(),
+    })
 
     await processVoiceCallStarted(data)
 
@@ -313,7 +333,11 @@ describe("processVoiceCallStarted", () => {
   })
 
   test("a redelivered call start after the call ended does nothing", async () => {
-    mockReceiveMessage.mockResolvedValue({ message: null, conversation })
+    mockReceiveMessage.mockResolvedValue({
+      message: null,
+      conversation,
+      recordWebhookEvent: () => Promise.resolve(),
+    })
     mockSessionGet.mockResolvedValue(null)
 
     await processVoiceCallStarted(data)
@@ -326,7 +350,11 @@ describe("processVoiceCallStarted", () => {
   })
 
   test("a redelivered call start while hanging up does nothing", async () => {
-    mockReceiveMessage.mockResolvedValue({ message: null, conversation })
+    mockReceiveMessage.mockResolvedValue({
+      message: null,
+      conversation,
+      recordWebhookEvent: () => Promise.resolve(),
+    })
     mockSessionGet.mockResolvedValue({ hangingUp: true })
 
     await processVoiceCallStarted(data)

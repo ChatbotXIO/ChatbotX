@@ -96,6 +96,11 @@ vi.mock("@chatbotx.io/business/mini-app", () => ({
   miniAppService: { findUnscoped: vi.fn() },
 }))
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   publishWorkspaceRealtimeEvent: mockBroadcast,
   queueWorkspaceRealtimeEvent: mockBroadcast,
   queueMessageCreatedEvent: (
@@ -190,6 +195,7 @@ vi.mock("../src/lib/logger", () => ({
 // Delivery helpers stubbed with their real contract; this file only checks
 // message creation, so the mark-read forward is a no-op here.
 vi.mock("../src/chat/handlers/send-message", () => ({
+  recordOutgoingWebhookEvent: vi.fn().mockResolvedValue(undefined),
   isDeliveredDirectMessage: ({ result }: { result: { sentCount: number } }) =>
     result.sentCount > 0,
   markConversationReadAfterDelivery: vi.fn().mockResolvedValue(undefined),

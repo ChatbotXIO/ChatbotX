@@ -439,6 +439,8 @@ describe("x-mcp outbound policy", () => {
       "postFeeds.resume",
       "socialPosts.publish",
       "tiktokEvents.sendTestEvent",
+      "webhooks.resendDelivery",
+      "webhooks.resume",
       "whatsappChannels.sendCapiTestEvent",
       "zaloPersonal.sendFriendRequest",
     ])

@@ -337,6 +337,14 @@ const mockFindMessageWithAttachments = vi.hoisted(() =>
   vi.fn(async (_params: unknown): Promise<unknown> => null),
 )
 
+const mockHasSubscribers = vi.hoisted(() => vi.fn().mockResolvedValue(false))
+const mockRecordWebhookBestEffort = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+const mockRecordWebhookStrict = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 const mockRecordReplyOccurrence = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
@@ -356,6 +364,9 @@ vi.mock("@chatbotx.io/business", () => ({
   adsAttributionHints: mockAdsAttributionHints,
   enqueueAdsAttributionRecountForTouches: mockEnqueueAdsRecount,
   isAdsAttributionEnabled: () => true,
+  hasMessageWebhookSubscribers: mockHasSubscribers,
+  recordMessageWebhookEvent: mockRecordWebhookStrict,
+  recordMessageWebhookEventBestEffort: mockRecordWebhookBestEffort,
   adsConversionService: {
     recordReplyOccurrence: mockRecordReplyOccurrence,
   },
@@ -2174,6 +2185,83 @@ describe("receiveMessage — message repository branch", () => {
     })
   })
 
+  describe("outbound webhook event of an echo", () => {
+    beforeEach(() => {
+      mockHasSubscribers.mockResolvedValue(true)
+    })
+
+    afterEach(() => {
+      mockHasSubscribers.mockResolvedValue(false)
+      mockFindLastByConversation.mockReset()
+      mockFindLastByConversation.mockResolvedValue([])
+    })
+
+    const receiveEcho = async () => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: {
+          ...baseIncomingMessage,
+          messageType: "outgoing",
+          attachments: [],
+        },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+      })
+      mockCreateOrUpdate.mockResolvedValue({
+        message: { ...fakeCreatedMessage, messageType: "outgoing" },
+        isNew: true,
+      })
+      const received = await receiveMessage(baseProps)
+      await received?.recordWebhookEvent()
+    }
+
+    test("an echo no own send matches is announced as message_sent from `external`", async () => {
+      mockFindLastByConversation.mockResolvedValue([])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).toHaveBeenCalledTimes(1)
+      expect(mockRecordWebhookBestEffort).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "sent",
+          sender: { type: "external", userId: null },
+        }),
+      )
+    })
+
+    test("an echo of our own send whose row already has a provider id is not announced", async () => {
+      mockFindLastByConversation.mockResolvedValue([
+        {
+          id: "msg-own-send",
+          sourceId: "provider-id",
+          text: fakeCreatedMessage.text,
+        },
+      ])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
+    })
+
+    test("an echo whose own-send match throws is not announced", async () => {
+      mockFindLastByConversation.mockRejectedValue(new Error("db down"))
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
+    })
+
+    test("reads nothing extra when no webhook listens to message_sent", async () => {
+      mockHasSubscribers.mockResolvedValueOnce(false)
+      mockFindLastByConversation.mockResolvedValue([])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
+    })
+  })
+
   test("marks a new outgoing echo read when no recent outgoing row matches", async () => {
     mockFindLastByConversation.mockResolvedValueOnce([])
     mockRunChannelHandler.mockResolvedValue({
@@ -3700,6 +3788,53 @@ describe("receiveMessage — message repository branch", () => {
     expect(mockCreateOrUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ text: "hello" }),
     )
+  })
+
+  describe("button tap in the message_received event (D3)", () => {
+    const tap = async (overrides: Record<string, unknown>) => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        ...overrides,
+      })
+      const received = await receiveMessage(baseProps)
+      await received?.recordWebhookEvent()
+    }
+
+    test("a postback tap with a visible title is announced as its title only", async () => {
+      await tap({
+        postbackAction: encodeButtonPayload({ flowId: "42", buttonId: "77" }),
+        buttonTitle: "Nút Messenger",
+      })
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "received",
+          tap: { title: "Nút Messenger" },
+        }),
+      )
+    })
+
+    test("a quick reply tap uses the visible text", async () => {
+      await tap({
+        quickReplyAction: encodeButtonPayload({ flowId: "42", buttonId: "7" }),
+      })
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({ tap: { title: "hello" } }),
+      )
+    })
+
+    test("a typed message has no tap", async () => {
+      await tap({})
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({ event: "received", tap: undefined }),
+      )
+    })
   })
 
   test("sends Vietnamese feedback instead of going silent when an appointment cancel token is invalid", async () => {

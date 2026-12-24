@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   emit: vi.fn().mockResolvedValue(undefined),
+  markReadByContact: vi.fn(),
   findBySourceId: vi.fn(),
   findContactInbox: vi.fn(),
   identifyIntegration: vi.fn(),
@@ -11,11 +12,12 @@ const mocks = vi.hoisted(() => ({
   optOutSmsByPhone: vi.fn().mockResolvedValue([]),
   findSmsDirectMessage: vi.fn().mockResolvedValue(null),
   settleFailedOutgoingMessage: vi.fn().mockResolvedValue("removed"),
+  recordOutgoingWebhookEvent: vi.fn().mockResolvedValue(undefined),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
   buildContext: vi.fn().mockResolvedValue({ workspaceId: "ws-1" }),
-  conversationService: { markReadByContact: vi.fn() },
+  conversationService: { markReadByContact: mocks.markReadByContact },
   contactService: {
     setSmsOptIn: mocks.setSmsOptIn,
     optOutSmsByPhone: mocks.optOutSmsByPhone,
@@ -93,6 +95,7 @@ vi.mock("../src/chat/utils/sms-direct", () => ({
 }))
 
 vi.mock("../src/chat/handlers/send-message", () => ({
+  recordOutgoingWebhookEvent: mocks.recordOutgoingWebhookEvent,
   settleFailedOutgoingMessage: mocks.settleFailedOutgoingMessage,
 }))
 
@@ -154,6 +157,135 @@ describe("handleMessageStatus — a provider reports a send failed", () => {
       errorMessage: "Recipient not on WA",
       silent: false,
     })
+  })
+
+  test("announces message_failed with the provider error, before the row is deleted", async () => {
+    const order: string[] = []
+    mocks.recordOutgoingWebhookEvent.mockImplementationOnce(() => {
+      order.push("webhook")
+      return Promise.resolve()
+    })
+    mocks.settleFailedOutgoingMessage.mockImplementationOnce(() => {
+      order.push("settle")
+      return Promise.resolve("removed")
+    })
+    const error = { code: 131_047, message: "Re-engagement" }
+
+    await failedStatus(error)
+
+    expect(order).toEqual(["webhook", "settle"])
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.objectContaining({ id: "msg-1" }),
+      }),
+      { event: "failed", error },
+      expect.any(Date),
+    )
+  })
+
+  test("stamps message_failed with the provider's reported time", async () => {
+    await handleMessageStatus({
+      integrationType: "whatsapp",
+      integrationIdentifier: "phone-number-1",
+      payload: {
+        messageId: "wamid-1",
+        status: "failed",
+        timestamp: 1_700_000_000,
+        error: {},
+      },
+    } as never)
+
+    const reported = new Date(1_700_000_000_000)
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      { event: "failed", error: {} },
+      reported,
+    )
+    expect(mocks.emit).toHaveBeenCalledWith(
+      "message:failed",
+      expect.objectContaining({ occurredAt: reported }),
+    )
+  })
+
+  test("stamps message_failed with now when the provider gives no time", async () => {
+    vi.useFakeTimers()
+    const now = new Date("2026-12-01T00:00:00.000Z")
+    vi.setSystemTime(now)
+    try {
+      await failedStatus()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ event: "failed" }),
+      now,
+    )
+  })
+
+  test("announces nothing when the message is not found or is not ours", async () => {
+    mocks.findBySourceId.mockResolvedValueOnce(undefined)
+    await failedStatus()
+    mocks.findBySourceId.mockResolvedValueOnce(
+      storedMessage({ messageType: "incoming" }),
+    )
+    await failedStatus()
+
+    expect(mocks.recordOutgoingWebhookEvent).not.toHaveBeenCalled()
+  })
+
+  test("announces message_read once for a read receipt of our message", async () => {
+    await handleMessageStatus({
+      integrationType: "whatsapp",
+      integrationIdentifier: "phone-number-1",
+      payload: {
+        messageId: "wamid-1",
+        status: "read",
+        timestamp: 1_700_000_000,
+      },
+    } as never)
+
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledTimes(1)
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      { event: "read" },
+      new Date(1_700_000_000_000),
+    )
+  })
+
+  test.each([
+    "read",
+    "failed",
+  ] as const)("clamps a future %s time to now", async (status) => {
+    vi.useFakeTimers()
+    const now = new Date("2026-12-01T00:00:00.000Z")
+    vi.setSystemTime(now)
+    try {
+      await handleMessageStatus({
+        integrationType: "whatsapp",
+        integrationIdentifier: "phone-number-1",
+        payload: {
+          messageId: "wamid-1",
+          status,
+          timestamp: Math.floor(now.getTime() / 1000) + 3600,
+          error: {},
+        },
+      } as never)
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(mocks.recordOutgoingWebhookEvent).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ event: status }),
+      now,
+    )
+    if (status === "read") {
+      expect(mocks.markReadByContact).toHaveBeenCalledWith(
+        expect.objectContaining({ seenAt: now }),
+      )
+    }
   })
 
   test("falls back to a generic error text when the provider gives none", async () => {

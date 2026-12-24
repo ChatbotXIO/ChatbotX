@@ -75,6 +75,7 @@ After confirmation, execute these 4 phases **in order**. Each phase ends with a 
 - **Webhook URLs on white-label** — register provider webhook URLs on the broker host (`getBrokerOrigin()` / `buildBrokerCallbackUrl()`), not the tenant's custom domain; see [webhook-flow.md](references/webhook-flow.md).
 - **Phase 3 checkpoint:** run `pnpm lint` and `pnpm --filter <touched-workspace> check-types`; fix undeclared-variable / missing-import errors before continuing.
 - **Connection authorization backup:** a new connect path must call `userService.recordConnectionAuthorization` once it holds an `AuthValue` (AGENTS.md invariant 26); a rejected credential records nothing.
+- **Outbound message webhooks (`message_received` etc.):** map a new inbound content kind to a `PublicMessageContent` kind or stamp it `unsupported_content`, and set `messageReceipts` in `CHANNEL_CAPABILITIES`. See the `outbound-webhooks` skill.
 - **Logging:** use the structured logger, never `console`, and log with `{ err: error }` (AGENTS.md invariant 20).
 
 ## Post-Creation Verification

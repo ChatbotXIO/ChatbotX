@@ -105,6 +105,11 @@ export const hasReelShare = (message: InstagramMessage): boolean =>
     (attachment) => attachment.type === "ig_reel" || attachment.type === "reel",
   ) ?? false
 
+/** A shared location arrives with no url, so it yields no attachment and no text. */
+const hasLocationShare = (message: InstagramMessage): boolean =>
+  message.attachments?.some((attachment) => attachment.type === "location") ??
+  false
+
 const getMessageEntity = async (
   ctx: Context<InstagramAuthValue>,
   messaging: InstagramMessagingEvent,
@@ -133,6 +138,11 @@ const getMessageEntity = async (
       contentAttributes = { type: "story_mention" }
     } else if (hasReelShare(messaging.message)) {
       contentAttributes = { type: "reel_share" }
+    } else if (hasLocationShare(messaging.message)) {
+      contentAttributes = {
+        type: "unsupported_content",
+        channelContentType: "location",
+      }
     }
     message = {
       sourceId: messaging.message.mid,

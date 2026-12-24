@@ -153,6 +153,7 @@ describe("getRedisConnection queue-group routing", () => {
       temporaryFileDelivery: "bulk",
       postStudio: "bulk",
       mediaNormalize: "bulk",
+      webhookDelivery: "bulk",
     })
   })
 })

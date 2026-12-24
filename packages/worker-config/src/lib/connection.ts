@@ -63,6 +63,10 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   channelPostExport: "bulk",
   // Temporary-file deliveries: long streamed destination calls, rate limited, never latency-critical.
   temporaryFileDelivery: "bulk",
+  // Outbound message webhook deliveries: I/O to customer endpoints, bursty
+  // (a broadcast fans out one row per message), so they never queue behind the
+  // receipts of `low`. Its own bulk connection keeps a backlog off the hot one.
+  webhookDelivery: "bulk",
   // ffmpeg re-encodes of uploaded media: minutes of CPU, never latency-critical.
   mediaNormalize: "bulk",
   // AI images, videos and drafts for Posts: model calls and renders that run

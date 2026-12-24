@@ -1,7 +1,13 @@
 import { and, count, type DatabaseClient, db, eq, isNull } from "../../client"
 import { rootFolderId } from "../../partials"
 import { triggerEventTypes } from "../../partials/trigger"
-import { webhookModel } from "../../schema"
+import { WEBHOOK_MESSAGES_CONDITION_TYPE } from "../../partials/webhook"
+import { conditionModel, webhookModel } from "../../schema"
+import type { WebhookModel } from "../../types"
+import {
+  webhookColumnsSelection,
+  webhookColumnsWithoutSecrets,
+} from "./columns"
 
 export type { DateTimeContactCustomFieldRow } from "../contact-custom-field"
 export { listContactCustomFieldsForDateTimeSweep } from "../contact-custom-field"
@@ -27,6 +33,7 @@ export async function listActiveDateTimeWebhooks(params: {
   webhooks: ActiveDateTimeWebhookRow[]
 }> {
   const activeWebhooks = await db.query.webhookModel.findMany({
+    columns: webhookColumnsWithoutSecrets,
     where: {
       active: true,
       ...(params.cursor ? { id: { gt: params.cursor } } : {}),
@@ -74,7 +81,7 @@ export async function listWebhooksPaginated(
     offset: number
   },
   tx: DatabaseClient = db,
-): Promise<{ rows: (typeof webhookModel.$inferSelect)[]; total: number }> {
+): Promise<{ rows: WebhookModel[]; total: number }> {
   const conditions = [eq(webhookModel.workspaceId, input.workspaceId)]
 
   if (input.folderId !== undefined) {
@@ -97,7 +104,7 @@ export async function listWebhooksPaginated(
 
   const [rows, countResult] = await Promise.all([
     tx
-      .select()
+      .select(webhookColumnsSelection())
       .from(webhookModel)
       .where(whereClause)
       .limit(input.limit)
@@ -127,6 +134,7 @@ export async function findWebhookWithConditions(
   }
 
   const result = await tx.query.webhookModel.findFirst({
+    columns: webhookColumnsWithoutSecrets,
     where,
     with: {
       conditions: true,
@@ -134,4 +142,77 @@ export async function findWebhookWithConditions(
   })
 
   return result ?? null
+}
+
+type WebhookScope = { id: string; workspaceId: string }
+
+const webhookScopeWhere = (input: WebhookScope) =>
+  and(
+    eq(webhookModel.id, input.id),
+    eq(webhookModel.workspaceId, input.workspaceId),
+  )
+
+/** Circuit breaker: deliveries are pushed back until `pausedUntil`. */
+export async function pauseWebhookUntil(
+  input: WebhookScope & { pausedUntil: Date },
+  tx: DatabaseClient = db,
+): Promise<void> {
+  await tx
+    .update(webhookModel)
+    .set({ pausedUntil: input.pausedUntil })
+    .where(webhookScopeWhere(input))
+}
+
+/** Permanent disable (for example the endpoint answered 410); only a resume re-enables it. */
+export async function disableWebhook(
+  input: WebhookScope & { disabledAt: Date; disabledReason: string },
+  tx: DatabaseClient = db,
+): Promise<boolean> {
+  const rows = await tx
+    .update(webhookModel)
+    .set({
+      disabledAt: input.disabledAt,
+      disabledReason: input.disabledReason,
+    })
+    .where(webhookScopeWhere(input))
+    .returning({ id: webhookModel.id })
+  return rows.length > 0
+}
+
+/** Clears both the temporary pause and the permanent disable. */
+export async function resumeWebhook(
+  input: WebhookScope,
+  tx: DatabaseClient = db,
+): Promise<boolean> {
+  const rows = await tx
+    .update(webhookModel)
+    .set({ pausedUntil: null, disabledAt: null, disabledReason: null })
+    .where(webhookScopeWhere(input))
+    .returning({ id: webhookModel.id })
+  return rows.length > 0
+}
+
+type WebhookMessageSubscriptionRow = {
+  /** The raw `messages` condition value; validate with `messagesConditionValueSchema`. */
+  value: unknown
+  webhookId: string
+}
+
+/** The `messages` conditions of the workspace's active, not disabled webhooks: the source of the subscription cache. */
+export async function listWebhookMessageSubscriptions(
+  workspaceId: string,
+  tx: DatabaseClient = db,
+): Promise<WebhookMessageSubscriptionRow[]> {
+  return await tx
+    .select({ webhookId: webhookModel.id, value: conditionModel.value })
+    .from(conditionModel)
+    .innerJoin(webhookModel, eq(webhookModel.id, conditionModel.webhookId))
+    .where(
+      and(
+        eq(webhookModel.workspaceId, workspaceId),
+        eq(webhookModel.active, true),
+        isNull(webhookModel.disabledAt),
+        eq(conditionModel.type, WEBHOOK_MESSAGES_CONDITION_TYPE),
+      ),
+    )
 }

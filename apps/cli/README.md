@@ -835,11 +835,17 @@ chatbotx triggers delete <id>
 chatbotx webhooks list
 chatbotx webhooks get <id>                             # URL, active state and conditions
 chatbotx webhooks create --name <name> --url <url> --conditions <conditions>
-                                                     # conditions: JSON array of event conditions, at least one required
+                                                     # conditions: JSON array of event conditions, at least one required; a `messages` condition (`value`: `events`, `inboxScope` all|selected, `inboxIds`) sends message events
 chatbotx webhooks update <id> --url <url> --conditions <conditions>  # Full replace; keep a condition's `id` to update it
 chatbotx webhooks settings update <id>                 # [--name] [--active]
 chatbotx webhooks delete <id>
 chatbotx webhooks bulk-delete --ids <ids>
+chatbotx webhooks resume <id>                          # Clear a pause or disable after fixing the endpoint
+chatbotx webhooks deliveries list <id>                 # Last 3 days; [--status] [--event] [--cursor] [--limit]
+chatbotx webhooks deliveries get <id> <deliveryId>     # Includes the exact payload sent
+chatbotx webhooks deliveries resend <id> <deliveryId>  # Send a finished delivery again (same event id)
+chatbotx webhooks signing-secret get <id>              # Full-access token; the secret that signs deliveries
+chatbotx webhooks signing-secret rotate <id>           # New secret; the old one signs for 24 more hours
 ```
 
 ---

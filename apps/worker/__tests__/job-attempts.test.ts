@@ -1,6 +1,10 @@
 import type { Job } from "bullmq"
 import { describe, expect, test } from "vitest"
-import { hasExhaustedAttempts, isFinalAttempt } from "../src/lib/job-attempts"
+import {
+  hasExhaustedAttempts,
+  isFinalAttempt,
+  isJobReprocess,
+} from "../src/lib/job-attempts"
 
 /**
  * Only the two fields either helper reads. A real BullMQ `Job` carries far
@@ -47,5 +51,22 @@ describe("hasExhaustedAttempts — called from a `failed` EVENT", () => {
     const secondOfThree = jobWith(2, 3)
     expect(isFinalAttempt(secondOfThree)).toBe(true)
     expect(hasExhaustedAttempts(secondOfThree)).toBe(false)
+  })
+})
+
+describe("isJobReprocess", () => {
+  test("a fresh delivery is not a reprocess", () => {
+    expect(isJobReprocess({ attemptsMade: 0, stalledCounter: 0 })).toBe(false)
+  })
+
+  test("a thrown-error retry (attemptsMade bumped) is a reprocess", () => {
+    expect(isJobReprocess({ attemptsMade: 1, stalledCounter: 0 })).toBe(true)
+  })
+
+  test("a stalled-job recovery after a crash (only stalledCounter bumped) is a reprocess", () => {
+    // BullMQ's stalled checker bumps stalledCounter, never attemptsMade, so a
+    // crash between recordEvent and the resume enqueue must still count as a
+    // reprocess or the resume flow is lost.
+    expect(isJobReprocess({ attemptsMade: 0, stalledCounter: 1 })).toBe(true)
   })
 })

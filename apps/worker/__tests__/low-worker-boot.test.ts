@@ -30,6 +30,7 @@ const workerState = vi.hoisted(() => ({
   handleMessageStatus: vi.fn(async () => undefined),
   contactMarkAsRead: vi.fn(async () => undefined),
   processIncomingMessage: vi.fn(async () => undefined),
+  processWebhookDeliveryJob: vi.fn(async () => undefined),
   resolveWorkspaceId: vi.fn(
     async (): Promise<string | undefined> => "ws-resolved",
   ),
@@ -86,6 +87,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
       adsAttribution: "adsAttribution",
       postPublish: "postPublish",
       temporaryFileDelivery: "temporaryFileDelivery",
+      webhookDelivery: "webhookDelivery",
     },
   },
   closeAllQueueEvents: vi.fn(async () => undefined),
@@ -123,6 +125,7 @@ vi.mock("@chatbotx.io/ai/feed-post-writer", () => ({
 vi.mock("../src/env", () => ({
   env: {
     LOW_WORKER_CONCURRENCY: 30,
+    WEBHOOK_DELIVERY_CONCURRENCY: 20,
     PROFILE_SNAPSHOT_JOBS_PER_SECOND: 5,
     LEADERBOARD_WORKER_CONCURRENCY: 10,
     CONTACT_INFO_CAPTURE_CONCURRENCY: 2,
@@ -201,6 +204,10 @@ vi.mock("../src/lib/lock-contention-deferral", () => ({
   deferOnLockContention: workerState.deferOnLockContention,
 }))
 
+vi.mock("../src/webhook-delivery/process-job", () => ({
+  processWebhookDeliveryJob: workerState.processWebhookDeliveryJob,
+}))
+
 vi.mock("../src/integration/handlers/received-message", () => ({
   receiveComment: workerState.receiveComment,
 }))
@@ -219,7 +226,7 @@ vi.mock("../src/zalo-personal/start", () => ({
 // Importing the worker module boots it exactly once (ESM module cache).
 await import("../src/low/worker")
 await vi.waitFor(() => {
-  expect(workerState.capturedWorkers).toHaveLength(7)
+  expect(workerState.capturedWorkers).toHaveLength(8)
 })
 
 describe("low worker process boot", () => {
@@ -236,6 +243,7 @@ describe("low worker process boot", () => {
     workerState.handleMessageStatus.mockClear()
     workerState.contactMarkAsRead.mockClear()
     workerState.processIncomingMessage.mockClear()
+    workerState.processWebhookDeliveryJob.mockClear()
     workerState.resolveWorkspaceId.mockClear()
     workerState.resolveWorkspaceId.mockResolvedValue("ws-resolved")
     workerState.deferOnLockContention.mockClear()
@@ -248,7 +256,7 @@ describe("low worker process boot", () => {
   })
 
   test("boots the low Worker at the env-tunable concurrency plus the dedicated profileSnapshot and leaderboard Workers", () => {
-    expect(workerState.capturedWorkers).toHaveLength(7)
+    expect(workerState.capturedWorkers).toHaveLength(8)
     expect(workerState.capturedWorkers[0]?.queueName).toBe("low")
     expect(workerState.capturedWorkers[0]?.options.concurrency).toBe(30)
     expect(workerState.capturedWorkers[1]?.queueName).toBe("profileSnapshot")
@@ -259,6 +267,26 @@ describe("low worker process boot", () => {
     expect(workerState.capturedWorkers[5]?.queueName).toBe(
       "temporaryFileDelivery",
     )
+  })
+
+  test("hosts the webhookDelivery consumer inside this process, at its own concurrency", () => {
+    const worker = workerState.capturedWorkers.find(
+      (w) => w.queueName === "webhookDelivery",
+    )
+
+    expect(worker?.queueName).toBe("webhookDelivery")
+    expect(worker?.options.concurrency).toBe(20)
+  })
+
+  test("hands every webhookDelivery job to the delivery dispatcher, outside the owner guard (a blocked owner's row must still settle)", async () => {
+    const job = { data: { type: "deliver", data: { id: "9" } } }
+
+    await workerState.capturedWorkers
+      .find((w) => w.queueName === "webhookDelivery")
+      ?.processor(job)
+
+    expect(workerState.processWebhookDeliveryJob).toHaveBeenCalledWith(job)
+    expect(workerState.withBlockedOwnerGuard).not.toHaveBeenCalled()
   })
 
   test("the temporaryFileDelivery Worker is small and carries the global per-minute limiter", () => {
@@ -383,7 +411,7 @@ describe("low worker process boot", () => {
     await vi.waitFor(() => {
       expect(exit).toHaveBeenCalledWith(0)
     })
-    expect(workerState.workerClose).toHaveBeenCalledTimes(7)
+    expect(workerState.workerClose).toHaveBeenCalledTimes(8)
     exit.mockRestore()
   })
 

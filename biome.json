@@ -120,6 +120,7 @@
         "apps/builder/src/features/integration-messenger/lib/update-messenger-settings.ts",
         "apps/builder/src/features/integration-whatsapp/actions/disconnect.action.ts",
         "apps/builder/src/features/messages/actions/create-webchat-message.action.ts",
+        "apps/worker/scripts/webhook-delivery-perf.ts",
         "apps/worker/src/ai-agent/handlers/process-conversation-source-embedding.ts",
         "apps/worker/src/ai-agent/handlers/process-pending-embeddings.ts",
         "apps/worker/src/default/handlers/send-audit-log.ts",

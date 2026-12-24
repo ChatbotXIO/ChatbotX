@@ -103,3 +103,21 @@ describe("Instagram reel shares", () => {
     ).toBe(false)
   })
 })
+
+describe("Instagram shared locations", () => {
+  // A location attachment has no url, so it yields no attachment and no text;
+  // without a marker the message would be stored as an empty row.
+  test("marks a location share as unsupported content and keeps the message", async () => {
+    const result = await receive({
+      attachments: [{ type: "location", payload: {} }],
+    })
+
+    expect(result.message?.sourceId).toBe("mid-1")
+    expect(result.message?.text).toBeUndefined()
+    expect(result.message?.attachments).toEqual([])
+    expect(result.message?.contentAttributes).toEqual({
+      type: "unsupported_content",
+      channelContentType: "location",
+    })
+  })
+})
