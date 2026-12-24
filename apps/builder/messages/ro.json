@@ -15755,6 +15755,9 @@
     "addMedia": "Adaugă fotografie sau videoclip",
     "removeDestination": "Elimină destinația",
     "customise": "Personalizează pentru acest canal",
+    "backToSharedTitle": "Folosești din nou conținutul comun?",
+    "backToSharedBody": "Textul și fișierele proprii ale acestui canal sunt șterse și va publica conținutul comun. Dacă reactivezi personalizarea, pornește de la conținutul comun.",
+    "backToSharedConfirm": "Folosește conținutul comun",
     "usesSharedContent": "Folosește conținutul comun",
     "channelText": "Text pentru acest canal",
     "channelTextPlaceholder": "Lasă gol pentru a folosi textul comun",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Acest videoclip nu poate fi citit} other {Această imagine nu poate fi citită}}",
       "retry": "Încearcă din nou",
       "uploadAnother": "{kind, select, video {Încarcă alt videoclip} other {Încarcă altă imagine}}",
-      "publishWait": "{kind, select, video {Așteaptă finalizarea optimizării videoclipului} other {Așteaptă finalizarea optimizării imaginii}}",
-      "scheduleHint": "{kind, select, video {Postarea va fi publicată după optimizarea videoclipului} other {Postarea va fi publicată după optimizarea imaginii}}"
+      "originalHint": "{kind, select, video {Se optimizează încă: dacă nu e gata la publicare, se publică videoclipul original} other {Se optimizează încă: dacă nu e gata la publicare, se publică imaginea originală}}"
     },
     "changedElsewhere": {
       "title": "Postarea a fost modificată în altă parte",

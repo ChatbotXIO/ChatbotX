@@ -44,6 +44,7 @@ import { SnippetPicker } from "./snippet-picker"
 /** The text, link, files and topics every destination shares. */
 export const ContentEditor = ({
   aiFilled,
+  aiText = true,
   canWrite,
   destinationProviders,
   disabled,
@@ -61,6 +62,8 @@ export const ContentEditor = ({
   /** The text is already marked as AI-written (it may hold `[NAME]` gaps). */
   aiFilled: boolean
   /** A writing AI is connected: only then the language chips show. */
+  /** AI writing tools (idea cards, Write it better, Change the opening); off when the seller writes the post themselves. */
+  aiText?: boolean
   canWrite: boolean
   /** The network of each selected destination, by destination id. */
   destinationProviders: ReadonlyMap<string, SocialProvider>
@@ -160,30 +163,34 @@ export const ContentEditor = ({
           workspaceId={workspaceId}
         />
       ) : null}
-      <ComposerEmptyIdeas
-        destinationIds={state.targets.map((target) => target.destinationId)}
-        disabled={disabled}
-        language={language}
-        onFill={(variants) => {
-          const next = applyRewrite(state, variants, (id) =>
-            destinationProviders.get(id),
-          )
-          onChange({ targets: next.targets, text: next.text })
-          onAiFilled(true)
-        }}
-        text={state.text}
-        workspaceId={workspaceId}
-      />
-      <ComposerAiChips
-        aiFilled={aiFilled}
-        destinationProviders={destinationProviders}
-        disabled={disabled}
-        language={language}
-        onAiFilled={onAiFilled}
-        onChange={onChange}
-        state={state}
-        workspaceId={workspaceId}
-      />
+      {aiText ? (
+        <>
+          <ComposerEmptyIdeas
+            destinationIds={state.targets.map((target) => target.destinationId)}
+            disabled={disabled}
+            language={language}
+            onFill={(variants) => {
+              const next = applyRewrite(state, variants, (id) =>
+                destinationProviders.get(id),
+              )
+              onChange({ targets: next.targets, text: next.text })
+              onAiFilled(true)
+            }}
+            text={state.text}
+            workspaceId={workspaceId}
+          />
+          <ComposerAiChips
+            aiFilled={aiFilled}
+            destinationProviders={destinationProviders}
+            disabled={disabled}
+            language={language}
+            onAiFilled={onAiFilled}
+            onChange={onChange}
+            state={state}
+            workspaceId={workspaceId}
+          />
+        </>
+      ) : null}
       <div className="space-y-1.5">
         <Label htmlFor={linkId}>{t("composer.link")}</Label>
         <Input

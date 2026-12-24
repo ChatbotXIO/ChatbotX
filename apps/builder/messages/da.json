@@ -15755,6 +15755,9 @@
     "addMedia": "Tilføj foto eller video",
     "removeDestination": "Fjern destination",
     "customise": "Tilpas til denne kanal",
+    "backToSharedTitle": "Brug det fælles indhold igen?",
+    "backToSharedBody": "Kanalens egen tekst og filer fjernes, og den udgiver det fælles indhold. Slår du tilpasning til igen, starter den fra det fælles indhold.",
+    "backToSharedConfirm": "Brug det fælles indhold",
     "usesSharedContent": "Bruger det delte indhold",
     "channelText": "Tekst til denne kanal",
     "channelTextPlaceholder": "Lad feltet stå tomt for at bruge den delte tekst",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Kan ikke læse denne video} other {Kan ikke læse dette billede}}",
       "retry": "Prøv igen",
       "uploadAnother": "{kind, select, video {Upload en anden video} other {Upload et andet billede}}",
-      "publishWait": "{kind, select, video {Vent, til videoen er optimeret} other {Vent, til billedet er optimeret}}",
-      "scheduleHint": "{kind, select, video {Opslaget udgives, når videoen er optimeret} other {Opslaget udgives, når billedet er optimeret}}"
+      "originalHint": "{kind, select, video {Optimeres stadig: er den ikke klar, når opslaget udgives, udgives den originale video} other {Optimeres stadig: er det ikke klar, når opslaget udgives, udgives det originale billede}}"
     },
     "changedElsewhere": {
       "title": "Opslaget er ændret et andet sted",

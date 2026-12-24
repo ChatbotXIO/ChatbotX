@@ -265,16 +265,6 @@ describe("createMedia", () => {
 })
 
 describe("the error contracts of media", () => {
-  test("a publish refused while files are optimized declares and forwards data.fileIds", () => {
-    const declared =
-      errorHelper.possibleErrorsOnChangingSocialPost.mediaProcessing
-    expect(declared.status).toBe(409)
-    expect(declared.data.parse({ fileIds: "1,2" })).toEqual({
-      fileIds: "1,2",
-    })
-    expect(errorHelper.STRUCTURED_ERROR_CODES.has("mediaProcessing")).toBe(true)
-  })
-
   test("the ElevenLabs voice list and a file retry declare their own refusals", () => {
     expect(errorHelper.possibleErrorsOnListingElevenLabsVoices).toMatchObject({
       elevenLabsKeyRejected: { status: 409 },

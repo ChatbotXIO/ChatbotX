@@ -15755,6 +15755,9 @@
     "addMedia": "添加照片或视频",
     "removeDestination": "移除发布位置",
     "customise": "为此渠道自定义",
+    "backToSharedTitle": "改回使用共享内容？",
+    "backToSharedBody": "此频道自己的文字和文件将被删除，并发布共享内容。再次开启自定义时会从共享内容开始。",
+    "backToSharedConfirm": "使用共享内容",
     "usesSharedContent": "使用共享内容",
     "channelText": "此渠道的文字",
     "channelTextPlaceholder": "留空则使用共享文字",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {无法读取此视频} other {无法读取此图片}}",
       "retry": "重试",
       "uploadAnother": "{kind, select, video {上传其他视频} other {上传其他图片}}",
-      "publishWait": "{kind, select, video {请等待视频优化完成} other {请等待图片优化完成}}",
-      "scheduleHint": "{kind, select, video {视频优化完成后将发布帖子} other {图片优化完成后将发布帖子}}"
+      "originalHint": "{kind, select, video {仍在优化：发布时若未完成，将发布原始视频} other {仍在优化：发布时若未完成，将发布原始图片}}"
     },
     "changedElsewhere": {
       "title": "这篇帖子已在别处被修改",

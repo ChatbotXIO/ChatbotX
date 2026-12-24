@@ -484,6 +484,22 @@ describe("step 3 carousel tab", () => {
     })
   })
 
+  test("a slide picture whose address no longer loads is drawn by the AI instead, never sent", async () => {
+    // A catalog's picture links expire.
+    const product = { ...photo("p"), id: null as unknown as string }
+    await openCarousel({ media: [product] })
+    const dead = document.body.querySelector<HTMLImageElement>(
+      'img[src="https://cdn.example.com/p.png"]',
+    )
+    await act(() => dead?.dispatchEvent(new Event("error")))
+    await flush()
+
+    await press(button("Make the images"))
+    const first = h.create.mock.calls[0][0].slides[0]
+    expect(first.mediaFileId).toBeNull()
+    expect(first.url).toBeUndefined()
+  })
+
   test("shows the slide the worker is on and waits for it", async () => {
     await openCarousel({ media: [photo("a")] })
     await press(button("Make the images"))

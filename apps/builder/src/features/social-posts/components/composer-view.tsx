@@ -128,6 +128,7 @@ const FREE_SLOT_PREVIEW_COUNT = 3
 const INLINE_TIME_CHIPS = 2
 
 const ComposerForm = ({
+  aiText,
   groups,
   initial,
   onReload,
@@ -135,6 +136,7 @@ const ComposerForm = ({
   socialPost,
   workspaceId,
 }: {
+  aiText: boolean
   groups: PublishDestinationGroup[]
   initial: ComposerState
   /** Starts the editor over from the post as it is stored now. */
@@ -294,7 +296,8 @@ const ComposerForm = ({
       isVideoOnlyTarget(target.destinationId) ? (target.media ?? []) : [],
     ),
   ]
-  // A file the server is still converting for the networks: Publish now waits for it.
+  // A file the server is still converting for the networks: the post does not
+  // wait for it, its original is posted (the footer says so).
   const processingMedia = [
     ...state.media,
     ...state.targets.flatMap((target) => target.media ?? []),
@@ -400,6 +403,7 @@ const ComposerForm = ({
                 />
                 <ContentEditor
                   aiFilled={aiFilled.aiFilled}
+                  aiText={aiText}
                   canWrite={canWrite}
                   destinationProviders={
                     new Map(
@@ -468,6 +472,7 @@ const ComposerForm = ({
                   workspaceId={workspaceId}
                 />
                 <ComposerTargetList
+                  aiText={aiText}
                   canWrite={canWrite}
                   destinations={destinations}
                   edit={edit}
@@ -585,12 +590,11 @@ const ComposerForm = ({
               footerNote={prompt.footerNote}
               isPromptDraft={prompt.isPromptDraft}
               isSaving={isSaving}
-              mediaWaitKind={processingMedia?.kind ?? null}
               onPublish={() => save("now")}
               onSaveDraft={() => save("draft", scheduleInstant ?? null)}
               onSchedule={() => prompt.askBeforeSchedule(submitSchedule)}
+              processingKind={processingMedia?.kind ?? null}
               publishDisabled={
-                processingMedia !== undefined ||
                 repeat !== null ||
                 !canSave ||
                 previewIssues.length > 0 ||
@@ -643,10 +647,13 @@ const ComposerError = ({ onRetry }: { onRetry: () => void }) => {
  * editing), then hands a ready state to the form.
  */
 export const ComposerView = ({
+  aiText = true,
   readOnly,
   socialPostId,
   workspaceId,
 }: {
+  /** AI writing tools; off for "Write it myself", which keeps only the AI image, video and assistant. */
+  aiText?: boolean
   /** The workspace is blocked (trial or limit): look, do not change. */
   readOnly: boolean
   socialPostId?: string
@@ -723,6 +730,7 @@ export const ComposerView = ({
         <h1 className="font-semibold text-lg">{t("posts.edit.title")}</h1>
       ) : null}
       <ComposerForm
+        aiText={aiText}
         groups={groups}
         initial={
           post.data

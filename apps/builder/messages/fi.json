@@ -15755,6 +15755,9 @@
     "addMedia": "Lisää kuva tai video",
     "removeDestination": "Poista kohde",
     "customise": "Mukauta tälle kanavalle",
+    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
+    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
+    "backToSharedConfirm": "Käytä yhteistä sisältöä",
     "usesSharedContent": "Käyttää yhteistä sisältöä",
     "channelText": "Teksti tälle kanavalle",
     "channelTextPlaceholder": "Jätä tyhjäksi käyttääksesi yhteistä tekstiä",
@@ -16075,8 +16078,7 @@
       "failed": "{kind, select, video {Tätä videota ei voi lukea} other {Tätä kuvaa ei voi lukea}}",
       "retry": "Yritä uudelleen",
       "uploadAnother": "{kind, select, video {Lataa toinen video} other {Lataa toinen kuva}}",
-      "publishWait": "{kind, select, video {Odota, että video on optimoitu} other {Odota, että kuva on optimoitu}}",
-      "scheduleHint": "{kind, select, video {Julkaisu lähtee, kun video on optimoitu} other {Julkaisu lähtee, kun kuva on optimoitu}}"
+      "originalHint": "{kind, select, video {Optimoidaan vielä: jos se ei ole valmis julkaisuhetkellä, julkaistaan alkuperäinen video} other {Optimoidaan vielä: jos se ei ole valmis julkaisuhetkellä, julkaistaan alkuperäinen kuva}}"
     },
     "changedElsewhere": {
       "title": "Julkaisua on muokattu muualla",

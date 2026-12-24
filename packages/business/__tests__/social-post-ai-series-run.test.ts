@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
-  cleanup: vi.fn(),
   checkClaimInTx: vi.fn(),
   createImageInTx: vi.fn(),
   queueStored: vi.fn(),
@@ -12,14 +11,11 @@ const mocks = vi.hoisted(() => ({
   emit: vi.fn(),
   findClaimedRun: vi.fn(),
   findDestinations: vi.fn(),
-  findStudioProduct: vi.fn(),
   imageModel: vi.fn(),
   limits: vi.fn(),
   markPending: vi.fn(),
   prepareDraftTime: vi.fn(),
-  readProducts: vi.fn(),
   releaseClaim: vi.fn(),
-  resolve: vi.fn(),
   runGuarded: vi.fn(),
   settleRunInTx: vi.fn(),
   takeSlots: vi.fn(),
@@ -56,12 +52,6 @@ vi.mock("../src/social-post/ai-series.service", () => ({
     settleRunInTx: mocks.settleRunInTx,
   },
 }))
-vi.mock("../src/social-post/media", () => ({
-  MediaImportSession: class {
-    cleanup = mocks.cleanup
-    resolve = mocks.resolve
-  },
-}))
 vi.mock("../src/social-post/notify", () => ({
   announcePostAwaitingApproval: mocks.announce,
   emitSocialPostChanged: mocks.emit,
@@ -80,9 +70,6 @@ vi.mock("../src/social-post-snippet/service", () => ({
 vi.mock("../src/social-post-ai/ai-choice.service", () => ({
   resolvePostAiImageModel: mocks.imageModel,
 }))
-vi.mock("../src/social-post-ai/page-sources", () => ({
-  readProductFacts: mocks.readProducts,
-}))
 vi.mock("../src/social-post-ai/service", () => ({
   AI_DAILY_LIMIT_CODE: "aiDailyLimitReached",
   givePostAiDailySlotsBack: mocks.giveSlotsBack,
@@ -94,9 +81,6 @@ vi.mock("../src/social-post-ai/studio-shared", () => ({
   deadlineFor: (calls: number) => calls * 15,
   guardOf: ({ choice: _choice, ...guard }: Record<string, unknown>) => guard,
   studioProfileOf: async () => ({}),
-}))
-vi.mock("../src/social-post-ai/studio-product", () => ({
-  findStudioProduct: mocks.findStudioProduct,
 }))
 
 const { socialPostAiSeriesRunService, seriesRunKey } = await import(
@@ -118,7 +102,6 @@ const draft = {
   angle: "morning",
   missingFacts: [],
   opening: "Hello.",
-  productId: null as string | null,
   variants: [
     { provider: "facebook", text: "FB text" },
     { provider: "instagram", text: "IG text" },
@@ -143,7 +126,6 @@ beforeEach(() => {
     { id: "d1", provider: "facebook" },
     { id: "d2", provider: "instagram" },
   ])
-  mocks.readProducts.mockResolvedValue([])
   mocks.limits.mockResolvedValue({
     limits: [
       { limit: 100, provider: "facebook" },
@@ -196,7 +178,7 @@ describe("prepare", () => {
     })
   })
 
-  test("a run never reads the shop's catalog: the AI is offered no product", async () => {
+  test("a run never builds on the shop's catalog: no product, product link or product picture", async () => {
     await socialPostAiSeriesRunService.prepare({ claim, run })
 
     const writeSeriesRun = vi.fn(async () => draft)
@@ -204,10 +186,10 @@ describe("prepare", () => {
       { writeSeriesRun },
       new AbortController().signal,
     )
-    expect(mocks.readProducts).not.toHaveBeenCalled()
-    expect(writeSeriesRun).toHaveBeenCalledWith(
-      expect.objectContaining({ products: [] }),
-    )
+    expect(writeSeriesRun.mock.calls[0]?.[0]).not.toHaveProperty("products")
+    const input = mocks.createInTx.mock.calls[0][1]
+    expect(input.linkUrl).toBeUndefined()
+    expect(input.media).toBeUndefined()
   })
 
   test("every text ends with the default signature; what the AI remembers and draws from does not", async () => {
@@ -283,8 +265,6 @@ describe("prepare", () => {
       timezone: "UTC",
       topic: "t",
     })
-    mocks.runGuarded.mockResolvedValue({ ...draft, productId: "pNew" })
-    mocks.findStudioProduct.mockResolvedValue(null)
 
     await socialPostAiSeriesRunService.prepare({ claim, run })
 
@@ -292,10 +272,10 @@ describe("prepare", () => {
     expect(next.angles).toHaveLength(12)
     expect(next.angles.at(-1)).toBe("morning")
     expect(next.angles[0]).toBe("a1")
-    expect(next.productIds.at(-1)).toBe("pNew")
+    expect(next.productIds).toEqual(full.productIds)
   })
 
-  test("a lost claim at settle rolls the post back, gives the claim up and cleans the imported file", async () => {
+  test("a lost claim at settle rolls the post back and gives the claim up", async () => {
     mocks.settleRunInTx.mockResolvedValue(false)
 
     await expect(
@@ -303,7 +283,6 @@ describe("prepare", () => {
     ).resolves.toBe(false)
 
     expect(mocks.releaseClaim).toHaveBeenCalledWith(claim)
-    expect(mocks.cleanup).toHaveBeenCalled()
     expect(mocks.emit).not.toHaveBeenCalled()
   })
 
@@ -330,26 +309,6 @@ describe("prepare", () => {
 })
 
 describe("media", () => {
-  const product = {
-    imageUrl: "https://shop.example/p.jpg",
-    linkUrl: null,
-    product: { id: "p9" },
-  }
-
-  test("a product with a picture attaches the imported file and draws nothing", async () => {
-    mocks.runGuarded.mockResolvedValue({ ...draft, productId: "p9" })
-    mocks.findStudioProduct.mockResolvedValue(product)
-    mocks.resolve.mockResolvedValue([{ mediaLibraryFileId: "file-1" }])
-
-    await socialPostAiSeriesRunService.prepare({ claim, run })
-
-    expect(mocks.resolve).toHaveBeenCalledWith([{ url: product.imageUrl }])
-    expect(mocks.createInTx.mock.calls[0][1].media).toEqual([
-      { mediaLibraryFileId: "file-1" },
-    ])
-    expect(mocks.createImageInTx).not.toHaveBeenCalled()
-  })
-
   test("without a product the image job is stored in the same transaction as the post, and queued after it", async () => {
     const order: string[] = []
     mocks.createInTx.mockImplementation(() => {
@@ -506,18 +465,6 @@ describe("media", () => {
     expect(mocks.queueStored).not.toHaveBeenCalled()
   })
 
-  test("a product picture that cannot be imported is not replaced by a drawing", async () => {
-    mocks.runGuarded.mockResolvedValue({ ...draft, productId: "p9" })
-    mocks.findStudioProduct.mockResolvedValue(product)
-    mocks.resolve.mockRejectedValue(
-      new ChatbotXException("refused", "validation", 422),
-    )
-
-    await socialPostAiSeriesRunService.prepare({ claim, run })
-
-    expect(mocks.createImageInTx).not.toHaveBeenCalled()
-  })
-
   test("a replayed job is not queued twice", async () => {
     mocks.createImageInTx.mockResolvedValue({ created: false, id: "job-0" })
 
@@ -602,23 +549,6 @@ describe("claim checks", () => {
       expect.objectContaining({ outcome: "prepared", socialPostId: null }),
     )
     expect(mocks.releaseClaim).not.toHaveBeenCalled()
-  })
-
-  test("the product's name and price at writing time are stored with the run", async () => {
-    mocks.runGuarded.mockResolvedValue({ ...draft, productId: "p9" })
-    mocks.findStudioProduct.mockResolvedValue({
-      imageUrl: null,
-      linkUrl: null,
-      product: { id: "p9", name: "Salted coffee", price: "45000 VND" },
-    })
-
-    await socialPostAiSeriesRunService.prepare({ claim, run })
-
-    expect(mocks.settleRunInTx.mock.calls[0][1].facts).toEqual({
-      name: "Salted coffee",
-      price: "45000 VND",
-      productId: "p9",
-    })
   })
 
   test("a run with no product stores no facts", async () => {

@@ -120,7 +120,10 @@ export const StepTime = ({
         >
           {t("socialPostsAi.guided.step4.now")}
         </SelfServeButton>
-        <SelfServeButton onClick={() => setPicking(true)}>
+        <SelfServeButton
+          aria-pressed={isCustom}
+          onClick={() => setPicking(true)}
+        >
           {t("socialPostsAi.guided.step4.pick")}
         </SelfServeButton>
         <SelfServeButton

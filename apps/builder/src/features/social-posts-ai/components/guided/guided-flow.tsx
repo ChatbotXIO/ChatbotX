@@ -90,9 +90,15 @@ export const GuidedFlowPage = ({
   )
 }
 
-/** The flow's own box: its steps scroll inside it. */
+/**
+ * The flow's own box: its steps scroll inside it, so the page itself must not.
+ * 19.5rem is what the screen keeps around it: above, the shell's padding, the
+ * posts tabs and the "Create post" row (9rem); below, the posts layout's
+ * `pb-36` that keeps the assistant button clear (9rem) and the shell's bottom
+ * padding (1.5rem).
+ */
 const FlowFrame = ({ children }: { children: React.ReactNode }) => (
-  <div className="h-[calc(100dvh-18.5rem)] min-h-[400px] overflow-hidden rounded-xl border bg-card">
+  <div className="h-[calc(100dvh-19.5rem)] min-h-[400px] overflow-hidden rounded-xl border bg-card">
     {children}
   </div>
 )

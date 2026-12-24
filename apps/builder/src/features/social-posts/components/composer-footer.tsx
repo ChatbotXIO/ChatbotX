@@ -22,10 +22,10 @@ export const ComposerFooter = ({
   footerNote,
   isPromptDraft,
   isSaving,
-  mediaWaitKind,
   onPublish,
   onSaveDraft,
   onSchedule,
+  processingKind,
   publishDisabled,
   refusedCount,
   reviewCount,
@@ -40,11 +40,11 @@ export const ComposerFooter = ({
   footerNote: ReactNode
   isPromptDraft: boolean
   isSaving: boolean
-  /** The kind of file still being optimized, or `null`. Publish now waits; scheduling does not. */
-  mediaWaitKind: "image" | "video" | null
   onPublish: () => void
   onSaveDraft: () => void
   onSchedule: () => void
+  /** The kind of file still being optimized, or `null`: the post does not wait for it, its original is posted. */
+  processingKind: "image" | "video" | null
   publishDisabled: boolean
   /** Issues the server refused the last save with. */
   refusedCount: number
@@ -59,9 +59,9 @@ export const ComposerFooter = ({
         <ReviewFooter action={fillAction ?? undefined} count={reviewCount} />
       ) : null}
       {refusedCount === 0 && reviewCount === 0 ? footerNote : null}
-      {mediaWaitKind ? (
+      {processingKind ? (
         <p className="me-auto text-muted-foreground text-sm">
-          {t("composer.mediaStatus.scheduleHint", { kind: mediaWaitKind })}
+          {t("composer.mediaStatus.originalHint", { kind: processingKind })}
         </p>
       ) : null}
       {refusedCount > 0 ? (
@@ -105,7 +105,6 @@ export const ComposerFooter = ({
             isPending={isSaving}
             onPublish={onPublish}
             variant={isPromptDraft ? "outline" : "default"}
-            waitingFor={mediaWaitKind}
           />
         </>
       )}

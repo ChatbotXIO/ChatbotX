@@ -2,7 +2,7 @@
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import type { MediaCreation } from "../../hooks/use-media-creation"
 import type { MediaCreationRequest } from "../../lib/media-job-memory"
 import {
@@ -25,7 +25,7 @@ import {
 /** Everything the AI-filmed way needs, when the workspace's status offers it. */
 export type StepVideoAi = Omit<
   React.ComponentProps<typeof StepAiVideo>,
-  "workspaceId"
+  "own" | "workspaceId"
 >
 
 /**
@@ -70,6 +70,7 @@ export const StepVideo = ({
   onRender,
   otherBusy = false,
   onScenesChange,
+  own,
   savedVoice,
   savedVoiceName,
   scenes,
@@ -94,6 +95,8 @@ export const StepVideo = ({
   /** Starts the job; the screen adds what only it knows (the post to attach to, the media it saw). */
   onRender: (request: Extract<MediaCreationRequest, { kind: "video" }>) => void
   onScenesChange: (scenes: VideoScene[]) => void
+  /** The seller's own video (the files and the upload), shown after the maker. */
+  own?: ReactNode
   /** The voice the workspace saved (`getStatus` `aiInUse.voice.voice`). */
   savedVoice?: string | null
   /** The name to show for `savedVoice` when it is an ElevenLabs voice id. */
@@ -148,14 +151,16 @@ export const StepVideo = ({
   // The server renders no slideshow: only the AI video is offered, or nothing.
   if (!canMakeVideo) {
     return aiFilmed ? (
-      <StepAiVideo {...aiFilmed} workspaceId={workspaceId} />
-    ) : null
+      <StepAiVideo {...aiFilmed} own={own} workspaceId={workspaceId} />
+    ) : (
+      own
+    )
   }
   if (aiFilmed && filming) {
     return (
       <div className="space-y-3">
         {modes}
-        <StepAiVideo {...aiFilmed} workspaceId={workspaceId} />
+        <StepAiVideo {...aiFilmed} own={own} workspaceId={workspaceId} />
       </div>
     )
   }
@@ -233,6 +238,7 @@ export const StepVideo = ({
         onClick={render}
         otherBusy={otherBusy}
       />
+      {own}
     </div>
   )
 }

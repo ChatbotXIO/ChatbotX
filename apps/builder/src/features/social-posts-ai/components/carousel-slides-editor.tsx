@@ -6,7 +6,9 @@ import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { PlusIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
+import { PostThumbnail } from "@/features/post-analytics/components/post-thumbnail"
 import { fromLibraryFile } from "@/features/social-posts/lib/composer-state"
 import { TOUCH_HEIGHT } from "@/features/social-posts/lib/segment-styles"
 import {
@@ -24,6 +26,7 @@ import { FieldName } from "./field-name"
  * Every change is one the seller made by hand, which a new kind would overwrite.
  */
 export const CarouselSlidesEditor = ({
+  aside,
   disabled,
   editing,
   limits,
@@ -32,6 +35,8 @@ export const CarouselSlidesEditor = ({
   slides,
   workspaceId,
 }: {
+  /** Shown at the end of the title row (the seller's own upload). */
+  aside?: ReactNode
   disabled: boolean
   /** The slide whose words are open for editing. */
   editing: number | null
@@ -46,28 +51,37 @@ export const CarouselSlidesEditor = ({
     onChange(slides.map((item, at) => (at === index ? slide : item)))
   return (
     <div className="space-y-2">
-      <h3 className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
-        {t("socialPostsAi.carousel.slidesTitle", { count: slides.length })}
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+          {t("socialPostsAi.carousel.slidesTitle", { count: slides.length })}
+        </h3>
+        {aside}
+      </div>
       <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1">
         {slides.map((slide, index) => (
           <li
-            className="w-64 shrink-0 snap-start space-y-2"
+            className="w-48 shrink-0 snap-start space-y-2"
             // A slide has no id of its own: its place in the list is its identity.
             // biome-ignore lint/suspicious/noArrayIndexKey: slides are edited in place
             key={index}
           >
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-primary/10">
               {slide.file ? (
-                // biome-ignore lint/performance/noImgElement: a seller's own file at an arbitrary address
-                <img
-                  alt=""
-                  className="size-full object-cover"
-                  height={320}
+                <PostThumbnail
+                  className="size-full"
+                  height={240}
+                  // An address that no longer loads (a catalog's links
+                  // expire) could not be drawn on either: the AI draws it.
+                  onError={() => change(index, { ...slide, file: null })}
                   src={slide.file.url}
-                  width={256}
+                  width={192}
                 />
               ) : null}
+              <span className="absolute start-2 top-2 rounded-md bg-card/90 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                {slide.file
+                  ? t("socialPostsAi.carousel.imageOwn")
+                  : t("socialPostsAi.carousel.imageAi")}
+              </span>
               {/* Both lines, as they are drawn on the picture. */}
               <div className="absolute inset-x-2 bottom-2 space-y-0.5 rounded-lg bg-card px-2.5 py-2 text-center leading-snug">
                 <p className="font-semibold text-sm">{slide.headline || "…"}</p>
@@ -128,11 +142,6 @@ export const CarouselSlidesEditor = ({
               </div>
             ) : null}
             <div className="flex flex-wrap items-center gap-x-1 text-muted-foreground text-xs">
-              <span>
-                {slide.file
-                  ? t("socialPostsAi.carousel.imageOwn")
-                  : t("socialPostsAi.carousel.imageAi")}
-              </span>
               <Button
                 className={cn("font-semibold text-xs", TOUCH_HEIGHT)}
                 disabled={disabled}
@@ -179,20 +188,23 @@ export const CarouselSlidesEditor = ({
             </div>
           </li>
         ))}
+        {/* The last tile of the strip, so adding a slide takes no row of its own. */}
+        <li className="w-48 shrink-0 snap-start">
+          <Button
+            className="aspect-[4/5] h-auto w-full flex-col rounded-2xl border-muted-foreground/60 bg-card text-[13px]"
+            disabled={disabled || slides.length >= limits.max}
+            onClick={() => {
+              onChange([...slides, { body: null, file: null, headline: "" }])
+              onEditingChange(slides.length)
+            }}
+            type="button"
+            variant="dashed"
+          >
+            <PlusIcon aria-hidden />
+            {t("socialPostsAi.carousel.addSlide")}
+          </Button>
+        </li>
       </ul>
-      <Button
-        className="min-h-8 pointer-coarse:min-h-11 rounded-xl border-muted-foreground/60 bg-card text-[13px]"
-        disabled={disabled || slides.length >= limits.max}
-        onClick={() => {
-          onChange([...slides, { body: null, file: null, headline: "" }])
-          onEditingChange(slides.length)
-        }}
-        type="button"
-        variant="dashed"
-      >
-        <PlusIcon aria-hidden />
-        {t("socialPostsAi.carousel.addSlide")}
-      </Button>
     </div>
   )
 }

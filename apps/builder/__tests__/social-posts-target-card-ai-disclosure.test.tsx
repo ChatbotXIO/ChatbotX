@@ -98,6 +98,7 @@ const renderCard = async (props: {
             } as never
           }
           rules={tiktokRules}
+          shared={{ media: [], text: "" }}
           target={{
             contentType: null,
             customised: false,

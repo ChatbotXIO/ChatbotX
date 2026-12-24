@@ -8,9 +8,7 @@ vi.mock("ai", async (importOriginal) => ({
   generateText: mocks.generateText,
 }))
 
-const { productsOffered, writeSeriesRun } = await import(
-  "../src/server/post-studio"
-)
+const { writeSeriesRun } = await import("../src/server/post-studio")
 
 const model = "model" as never
 const profile = (postStudioBriefs[0] as (typeof postStudioBriefs)[number])
@@ -20,18 +18,11 @@ const answer = (value: unknown) =>
 const lastPrompt = (): string =>
   mocks.generateText.mock.calls.at(-1)?.[0].prompt ?? ""
 
-const products = ["p1", "p2", "p3"].map((id) => ({
-  description: null,
-  id,
-  name: `Product ${id}`,
-  price: null,
-}))
 const empty = { angles: [], openings: [], productIds: [] }
 const run = (extra: Partial<Parameters<typeof writeSeriesRun>[0]> = {}) =>
   writeSeriesRun({
     memory: empty,
     model,
-    products,
     profile,
     providerLimits: [{ limit: 2200, provider: "instagram" }],
     providers: ["instagram"],
@@ -41,7 +32,6 @@ const run = (extra: Partial<Parameters<typeof writeSeriesRun>[0]> = {}) =>
 const reply = (text: string, extra: Record<string, unknown> = {}) =>
   answer({
     angle: "angle",
-    productId: null,
     variants: [{ provider: "instagram", text }],
     ...extra,
   })
@@ -73,50 +63,34 @@ describe("series run prompt", () => {
     expect(lastPrompt()).toContain("[NAME OF THE MISSING FACT]")
   })
 
-  test("recent angles and openings are shown and products already used are not offered", async () => {
+  test("recent angles and openings are shown, and no product is ever offered", async () => {
     reply("Fresh. Body.")
 
     await run({
       memory: {
         angles: ["morning ritual"],
         openings: ["Old opening."],
-        productIds: ["p1", "p2"],
+        productIds: ["p1"],
       },
     })
 
     const prompt = lastPrompt()
     expect(prompt).toContain("- morning ritual")
     expect(prompt).toContain("=====BEGIN PREVIOUS=====")
-    expect(prompt).toContain("id: p3")
-    expect(prompt).not.toContain("id: p1")
-    expect(prompt).not.toContain("id: p2")
-  })
-
-  test("when every product was used the one used longest ago is offered", () => {
-    expect(productsOffered(products, ["p2", "p3", "p1"])).toEqual([products[1]])
+    expect(prompt).not.toContain("PRODUCTS")
+    expect(prompt).not.toContain("productId")
   })
 })
 
 describe("series run answer", () => {
-  test("a product id that was not offered is dropped", async () => {
-    reply("Hello. Body.", { productId: "p1" })
-
-    const result = await run({
-      memory: { ...empty, productIds: ["p1"] },
-    })
-
-    expect(result.productId).toBeNull()
-  })
-
-  test("an offered product, the opening and the missing facts are returned", async () => {
-    reply("Hello there. Price [GIÁ].", { productId: "p2" })
+  test("the opening and the missing facts are returned", async () => {
+    reply("Hello there. Price [GIÁ].")
 
     const result = await run()
 
     expect(result).toMatchObject({
       missingFacts: ["GIÁ"],
       opening: "Hello there.",
-      productId: "p2",
     })
   })
 
@@ -215,8 +189,8 @@ describe("series run answer", () => {
   })
 
   test("a network without text, twice, is an emptyOutput error", async () => {
-    answer({ angle: null, productId: null, variants: [] })
-    answer({ angle: null, productId: null, variants: [] })
+    answer({ angle: null, variants: [] })
+    answer({ angle: null, variants: [] })
 
     await expect(run()).rejects.toMatchObject({ code: "emptyOutput" })
   })

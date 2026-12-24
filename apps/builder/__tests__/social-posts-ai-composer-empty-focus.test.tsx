@@ -53,7 +53,7 @@ vi.mock("@/features/channel-posts/components/post-topic-picker", () => ({
   PostTopicPicker: () => null,
 }))
 vi.mock("@/features/social-posts-ai/components/composer-ai-chips", () => ({
-  ComposerAiChips: () => null,
+  ComposerAiChips: () => <span data-ai-chips />,
 }))
 vi.mock("../src/features/social-posts/components/snippet-picker", () => ({
   SnippetPicker: () => null,
@@ -85,6 +85,7 @@ const state: ComposerState = {
 }
 
 let initialText = ""
+let aiText = true
 let container: HTMLDivElement
 let root: Root
 const flush = () =>
@@ -99,6 +100,7 @@ const renderEditor = async () => {
         <NextIntlClientProvider locale="en" messages={messages}>
           <ContentEditor
             aiFilled={false}
+            aiText={aiText}
             canWrite={false}
             destinationProviders={new Map([["fb", "facebook"]])}
             disabled={false}
@@ -120,6 +122,7 @@ const renderEditor = async () => {
 
 beforeEach(async () => {
   initialText = ""
+  aiText = true
   h.status.mockResolvedValue({ ai: { canWrite: true } })
   h.ideas.mockResolvedValue({ ideas: [], needsBusinessDescription: false })
   container = document.createElement("div")
@@ -174,5 +177,17 @@ describe("ContentEditor idea cards", () => {
     })
 
     expect(h.aiFilled).toHaveBeenCalledWith(false)
+  })
+})
+
+describe("ContentEditor when the seller writes the post themselves", () => {
+  test("offers no AI writing: no idea cards and no Write it better or Change the opening", async () => {
+    expect(document.body.querySelector("[data-ai-chips]")).not.toBeNull()
+    aiText = false
+    await renderEditor()
+    await flush()
+
+    expect(document.body.querySelector("[data-ai-chips]")).toBeNull()
+    expect(document.body.textContent).not.toContain("Suggest ideas")
   })
 })
