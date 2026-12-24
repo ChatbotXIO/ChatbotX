@@ -27,6 +27,14 @@ const meta = vi.hoisted(() => ({
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: meta.logError, info: vi.fn() },
 }))
+// TikTok's adapter is stubbed without a handler here; its handlers are tested in ads-tiktok-entity-status.test.ts.
+vi.mock("../src/ads-analytics/tiktok-network-adapter", () => ({
+  tiktokReportingAdapter: {
+    network: "tiktok",
+    capabilities: { columns: {}, actions: {} },
+    readLevel: vi.fn(),
+  },
+}))
 // Google's adapter has no status handler; its reads are not part of these tests.
 vi.mock("../src/ads-analytics/google-network-adapter", () => ({
   googleReportingAdapter: {
@@ -245,7 +253,7 @@ describe("ownership before any write", () => {
     expect(results[0]).toMatchObject({ code: "notConnected" })
   })
 
-  test("Google and TikTok have no handler: notSupported, nothing read", async () => {
+  test("a network without a handler (Google is mocked without one here): notSupported, nothing read", async () => {
     for (const network of ["google", "tiktok"] as const) {
       const { results } = await updateStatus({
         network,

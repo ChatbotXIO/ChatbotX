@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import type { NetworkMetrics } from "../src/ads-analytics/ad-performance-report-schema"
 import type { GoogleNetworkRow } from "../src/ads-analytics/google-network-adapter"
 import type { AdsNetworkRow } from "../src/ads-analytics/network-adapter"
+import type { TiktokNetworkRow } from "../src/ads-analytics/tiktok-network-rows"
 import type { NetworkData } from "../src/ads-attribution/attributed-ads-network"
 
 const mocks = vi.hoisted(() => ({
@@ -10,10 +11,13 @@ const mocks = vi.hoisted(() => ({
   countPhonesByRow: vi.fn(),
   countDistinctPhones: vi.fn(),
   getCountedSince: vi.fn(),
-  findPhoneCountMode: vi.fn(),
+  findSettings: vi.fn(),
   listTimezones: vi.fn(),
   listInboxes: vi.fn(),
   readNetworkData: vi.fn(),
+  upsertOwnership: vi.fn(),
+  claimKey: vi.fn(),
+  releaseKeyIfOwner: vi.fn(),
 }))
 
 vi.mock(
@@ -31,8 +35,18 @@ vi.mock(
 vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
   instanceSettingRepository: { get: mocks.getCountedSince },
 }))
+vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
+  distributedStore: {
+    claimKey: mocks.claimKey,
+    releaseKeyIfOwner: mocks.releaseKeyIfOwner,
+  },
+}))
+vi.mock("@chatbotx.io/database/repositories/ads-ad-ownership", () => ({
+  adsAdOwnershipRepository: { upsertMany: mocks.upsertOwnership },
+}))
 vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
-  adsSettingsRepository: { findPhoneCountMode: mocks.findPhoneCountMode },
+  adsSettingsRepository: { findSettings: mocks.findSettings },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   workspaceRepository: { listTimezones: mocks.listTimezones },
@@ -165,6 +179,9 @@ const network = (
     metaRows: ads,
     googleRows: [],
     googleAds: [],
+    tiktokRows: [],
+    tiktokAds: [],
+    tiktokAdRefs: [],
     trackingLinkRows: [],
     coverage: [],
     ...rest,
@@ -220,12 +237,15 @@ beforeEach(() => {
   vi.resetAllMocks()
   mocks.listTimezones.mockResolvedValue([{ id: "1", timezone: "UTC" }])
   mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
-  mocks.findPhoneCountMode.mockResolvedValue(null)
+  mocks.findSettings.mockResolvedValue(null)
   mocks.countConversations.mockResolvedValue([])
   mocks.countOrders.mockResolvedValue([])
   mocks.countPhonesByRow.mockResolvedValue([])
   mocks.countDistinctPhones.mockResolvedValue(0)
   mocks.readNetworkData.mockResolvedValue(network())
+  mocks.upsertOwnership.mockResolvedValue(undefined)
+  mocks.claimKey.mockResolvedValue(true)
+  mocks.releaseKeyIfOwner.mockResolvedValue(true)
 })
 
 const ready = async (input: Record<string, unknown> = {}) => {
@@ -855,6 +875,305 @@ describe("getAdsAttributedAds", () => {
     ).rejects.toThrow()
   })
 
+  describe("the workspace's ad account selection", () => {
+    const selected = (meta: string[] | null = ["act_1"]) =>
+      mocks.findSettings.mockResolvedValue({
+        phoneCountMode: "perMessage",
+        metaAdAccountIds: meta,
+        tiktokAdvertiserIds: null,
+      })
+    const facts = () =>
+      mocks.countConversations.mockResolvedValue([
+        { ...group({ adKey: "a1" }), count: 2 },
+        { ...group({ adKey: "gone", campaignId: "c9" }), count: 5 },
+      ])
+
+    test.each([
+      ["connected", { network: "meta", state: "connected" }],
+      [
+        "partial",
+        {
+          network: "meta",
+          state: "partial",
+          reason: "providerUnavailable",
+          excludedAccountCount: 1,
+        },
+      ],
+      [
+        "unavailable",
+        {
+          network: "meta",
+          state: "unavailable",
+          reason: "providerUnavailable",
+        },
+      ],
+    ])("meta read %s: the coverage says when the selection leaves numbers incomplete", async (_name, coverage) => {
+      selected()
+      facts()
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads:
+            coverage.state === "unavailable"
+              ? []
+              : [metaAd({ adId: "a1", adAccountId: "act_1" })],
+          coverage: [coverage as never],
+        }),
+      )
+
+      const report = await ready()
+
+      expect(report.networkCoverage).toEqual([
+        coverage.state === "connected"
+          ? coverage
+          : { ...coverage, accountSelectionNarrows: true },
+      ])
+    })
+
+    test("an archived campaign absent from the inventory is in the account of its ads", async () => {
+      selected()
+      mocks.countConversations.mockResolvedValue([
+        { ...group({ adKey: "a1" }), count: 2 },
+      ])
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads: [
+            metaAd({
+              adId: "a1",
+              adAccountId: "act_1",
+              campaignId: "old",
+              adSetId: "s1",
+            }),
+          ],
+          metaRows: [],
+          coverage: [{ network: "meta", state: "connected" } as never],
+        }),
+      )
+
+      const campaigns = await ready({ level: "campaign" })
+      const adSets = await ready({ level: "adSet" })
+
+      expect(campaigns.rows.map((row) => row.campaignId)).toEqual(["old"])
+      expect(campaigns.rows[0]?.adAccountId).toBe("act_1")
+      expect(adSets.rows.map((row) => row.adSetId)).toEqual(["s1"])
+    })
+
+    test("every fact read carries the same selection, at every level and for the distinct total", async () => {
+      selected(["act_1", "act_2"])
+      mocks.countConversations.mockResolvedValue([
+        { ...group({ adKey: "a1" }), count: 2 },
+      ])
+      mocks.countPhonesByRow.mockResolvedValue([
+        phoneRow({ adKey: "a1", count: 2 }),
+      ])
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads: [metaAd({ adId: "a1", adAccountId: "act_1" })],
+          coverage: [{ network: "meta", state: "connected" } as never],
+        }),
+      )
+
+      for (const level of ["ad", "adSet", "campaign"] as const) {
+        vi.clearAllMocks()
+        await ready({ level, phoneCountMode: "perContact" })
+
+        const scopes = [
+          mocks.countConversations.mock.calls[0]?.[0],
+          mocks.countOrders.mock.calls[0]?.[0],
+          ...mocks.countPhonesByRow.mock.calls.map(([input]) => input.scope),
+          ...mocks.countDistinctPhones.mock.calls.map(([input]) => input.scope),
+        ]
+        expect(scopes.length).toBeGreaterThanOrEqual(4)
+        for (const scope of scopes) {
+          expect(scope.adAccountSelections).toEqual([
+            { network: "meta", adAccountIds: ["act_1", "act_2"] },
+          ])
+          expect(scope).not.toHaveProperty("excludedFacts")
+        }
+      }
+    })
+
+    test("both networks narrowed are two selections; a network left at all has none", async () => {
+      mocks.findSettings.mockResolvedValue({
+        phoneCountMode: "perMessage",
+        metaAdAccountIds: null,
+        tiktokAdvertiserIds: ["700"],
+      })
+
+      await ready()
+
+      expect(
+        mocks.countConversations.mock.calls[0]?.[0].adAccountSelections,
+      ).toEqual([{ network: "tiktok", adAccountIds: ["700"] }])
+    })
+
+    test("with no selection the scope is the same as before: no predicate, every fact counts", async () => {
+      mocks.findSettings.mockResolvedValue(null)
+      mocks.countConversations.mockResolvedValue([
+        { ...group({ adKey: "ghost" }), count: 5 },
+        { ...group({ adKey: null, campaignId: null }), count: 2 },
+      ])
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads: [],
+          coverage: [{ network: "meta", state: "connected" } as never],
+        }),
+      )
+
+      const report = await ready({ level: "campaign" })
+
+      expect(report.totals.conversations).toBe(7)
+      for (const [input] of mocks.countPhonesByRow.mock.calls) {
+        expect(input.scope).not.toHaveProperty("adAccountSelections")
+      }
+      expect(mocks.countConversations.mock.calls[0]?.[0]).not.toHaveProperty(
+        "adAccountSelections",
+      )
+    })
+
+    const connected = (dataAsOf = "2026-12-01T10:00:00.000Z") =>
+      [{ network: "meta", state: "connected", dataAsOf }] as never
+
+    const inventory = (dataAsOf?: string) =>
+      network({
+        ads: [metaAd({ adId: "a1", adAccountId: "act_1", campaignId: "mc1" })],
+        coverage: connected(dataAsOf),
+      })
+
+    test("a fresh read with a selection records its ads as ownership before the facts are read", async () => {
+      selected()
+      const order: string[] = []
+      mocks.upsertOwnership.mockImplementation(() => {
+        order.push("ownership")
+        return Promise.resolve()
+      })
+      mocks.countConversations.mockImplementation(() => {
+        order.push("facts")
+        return Promise.resolve([])
+      })
+      mocks.readNetworkData.mockResolvedValue(inventory())
+
+      await ready()
+
+      expect(order).toEqual(["ownership", "facts"])
+      expect(mocks.upsertOwnership).toHaveBeenCalledWith({
+        workspaceId: "1",
+        ads: [
+          {
+            network: "meta",
+            adKey: "a1",
+            adAccountId: "act_1",
+            campaignId: "mc1",
+          },
+        ],
+      })
+    })
+
+    test("TikTok ads are recorded with every creative id that names them", async () => {
+      mocks.findSettings.mockResolvedValue({
+        phoneCountMode: "perMessage",
+        metaAdAccountIds: null,
+        tiktokAdvertiserIds: ["700"],
+      })
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          tiktokAdRefs: [
+            {
+              id: "v2-1",
+              clickedIds: ["v2-1", "c1"],
+              campaignId: "tc1",
+              adSetId: "tg1",
+              adAccountId: "700",
+            },
+          ],
+          coverage: [
+            {
+              network: "tiktok",
+              state: "connected",
+              dataAsOf: "2026-12-01T10:00:00.000Z",
+            } as never,
+          ],
+        }),
+      )
+
+      await ready()
+
+      expect(mocks.upsertOwnership.mock.calls[0]?.[0].ads).toEqual([
+        {
+          network: "tiktok",
+          adKey: "v2-1",
+          adAccountId: "700",
+          campaignId: "tc1",
+        },
+        {
+          network: "tiktok",
+          adKey: "c1",
+          adAccountId: "700",
+          campaignId: "tc1",
+        },
+      ])
+    })
+
+    test("no selection: nothing is recorded and Redis is not asked", async () => {
+      mocks.findSettings.mockResolvedValue(null)
+      mocks.readNetworkData.mockResolvedValue(inventory())
+
+      await ready()
+
+      expect(mocks.upsertOwnership).not.toHaveBeenCalled()
+      expect(mocks.claimKey).not.toHaveBeenCalled()
+    })
+
+    test("a snapshot already recorded (served from cache) writes nothing; a new build or selection records again", async () => {
+      selected()
+      mocks.readNetworkData.mockResolvedValue(inventory())
+      mocks.claimKey.mockResolvedValue(false)
+
+      await ready()
+
+      expect(mocks.upsertOwnership).not.toHaveBeenCalled()
+
+      mocks.claimKey.mockResolvedValue(true)
+      await ready()
+      selected(["act_1", "act_9"])
+      await ready()
+      mocks.readNetworkData.mockResolvedValue(
+        inventory("2026-12-01T10:15:00.000Z"),
+      )
+      await ready()
+
+      const keys = mocks.claimKey.mock.calls.map(([key]) => key)
+      expect(new Set(keys).size).toBe(3)
+      expect(mocks.upsertOwnership).toHaveBeenCalledTimes(3)
+    })
+
+    test("a failed ownership write gives the claim back and never fails the report", async () => {
+      selected()
+      mocks.upsertOwnership.mockRejectedValue(new Error("db down"))
+      mocks.readNetworkData.mockResolvedValue(inventory())
+
+      await expect(ready()).resolves.toMatchObject({ state: "ready" })
+      expect(mocks.releaseKeyIfOwner).toHaveBeenCalledTimes(1)
+    })
+
+    test("a campaign whose ads are in no chosen account (the read lists only chosen ones) stays out", async () => {
+      selected()
+      mocks.countConversations.mockResolvedValue([
+        { ...group({ adKey: "b1", campaignId: "old2" }), count: 4 },
+      ])
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads: [],
+          metaRows: [],
+          coverage: [{ network: "meta", state: "connected" } as never],
+        }),
+      )
+
+      const report = await ready({ level: "campaign" })
+
+      expect(report.rows).toEqual([])
+    })
+  })
+
   test("a money sort needs sortCurrency, and inbox ids must be the workspace's", async () => {
     await expect(
       getAdsAttributedAds({ ...request, sortBy: "spend" }),
@@ -957,6 +1276,8 @@ describe("getAdsAttributedAds", () => {
         conversions: null,
         conversionsValue: null,
         allConversions: null,
+        tiktokDirectMessageConversations: null,
+        tiktokMessagingAppConversations: null,
       },
     ])
 
@@ -1265,7 +1586,19 @@ describe("getAdsAttributedAds levels", () => {
     })
     expect(google?.columns.budgetRemaining).toBeUndefined()
     expect(meta?.columns.conversions).toBeUndefined()
-    expect(tiktok?.columns).toEqual({})
+    // TikTok (PR 5): every column at every level, its two conversation numbers apart, the switch and the advice (PR 7).
+    expect(tiktok?.columns.reach?.levels).toEqual(["campaign", "adSet", "ad"])
+    expect(tiktok?.columns.tiktokDirectMessageConversations).toMatchObject({
+      totals: "singleNetwork",
+    })
+    expect(tiktok?.columns.tiktokMessagingAppConversations).toBeDefined()
+    expect(tiktok?.columns.newMessagingConversations).toBeUndefined()
+    expect(tiktok?.columns.budgetRemaining).toBeUndefined()
+    expect(tiktok?.actions).toEqual({ status: ["campaign", "adSet", "ad"] })
+    expect(tiktok?.operations).toEqual([
+      "updateEntityStatus",
+      "getEntityRecommendations",
+    ])
   })
 })
 
@@ -1383,6 +1716,232 @@ describe("getAdsAttributedAds tracking links", () => {
         impressions: null,
         clicks: null,
         cpm: null,
+      }),
+    ])
+  })
+})
+
+describe("getAdsAttributedAds TikTok", () => {
+  /** A TikTok row of any level (an ad by default), as `readTiktokNetworkLevel` returns it. */
+  const tiktokRow = (
+    overrides: Partial<Omit<AdsNetworkRow, "metrics">> & {
+      id: string
+      metrics?: Partial<NetworkMetrics>
+    },
+  ): TiktokNetworkRow => ({
+    ...metaRow({
+      level: "ad",
+      campaignId: "tc1",
+      campaignName: "TikTok campaign",
+      adSetId: "tg1",
+      adSetName: "TikTok group",
+      adAccountId: "700",
+      currency: "VND",
+      configuredStatus: "ENABLE",
+      effectiveStatus: null,
+      ...overrides,
+      network: "tiktok",
+    }),
+    tiktok: {
+      tiktokDirectMessageConversations: 5,
+      tiktokMessagingAppConversations: 2,
+    },
+  })
+  const upgradedAd = {
+    id: "v2-1",
+    clickedIds: ["v2-1", "c1", "c2"],
+    campaignId: "tc1",
+    adSetId: "tg1",
+  }
+
+  test("every creative of an Upgraded Smart+ ad is one ad row (quang-cao-8)", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        tiktokRows: [tiktokRow({ id: "v2-1", name: "The ad" })],
+        tiktokAdRefs: [upgradedAd],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ network: "tiktok", adKey: "c1" }), count: 2 },
+      { ...group({ network: "tiktok", adKey: "c2" }), count: 3 },
+    ])
+    mocks.countOrders.mockResolvedValue([
+      orderGroup({ network: "tiktok", adKey: "c2", closedOrders: 1 }),
+    ])
+    // The phone read groups by the ad already (the aliases go to SQL).
+    mocks.countPhonesByRow.mockResolvedValue([
+      phoneRow({ network: "tiktok", adKey: "v2-1", count: 4 }),
+    ])
+
+    const report = await ready({ network: "tiktok" })
+
+    expect(report.rows).toHaveLength(1)
+    expect(report.rows[0]).toMatchObject({
+      key: "tiktok:v2-1",
+      adKey: "v2-1",
+      name: "The ad",
+      campaignId: "tc1",
+      adSetId: "tg1",
+      adAccountId: "700",
+      conversations: 5,
+      phones: 4,
+      closedOrders: 1,
+      clickedAdKeys: ["v2-1", "c1", "c2"],
+    })
+    expect(report.rows[0]?.networkData).toMatchObject({
+      currency: "VND",
+      tiktokDirectMessageConversations: 5,
+      tiktokMessagingAppConversations: 2,
+      // TikTok's status is its switch, as Google's.
+      status: null,
+      configuredStatus: "ENABLE",
+    })
+    expect(mocks.countPhonesByRow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        grouping: {
+          level: "ad",
+          adKeyAliases: [
+            { network: "tiktok", adKey: "c1", canonical: "v2-1" },
+            { network: "tiktok", adKey: "c2", canonical: "v2-1" },
+          ],
+        },
+      }),
+    )
+  })
+
+  test.each([
+    { creatives: 99, over: false },
+    { creatives: 100, over: true },
+  ])("an ad with $creatives creatives (+ its own key) over the cap: $over", async ({
+    creatives,
+    over,
+  }) => {
+    const ids = Array.from({ length: creatives }, (_, i) => `c${i}`)
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        tiktokRows: [tiktokRow({ id: "v2-1", name: "The ad" })],
+        tiktokAdRefs: [{ ...upgradedAd, clickedIds: ["v2-1", ...ids] }],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue(
+      ids.map((adKey) => ({
+        ...group({ network: "tiktok", adKey }),
+        count: 1,
+      })),
+    )
+
+    const report = await ready({ network: "tiktok" })
+    const row = report.rows[0]
+
+    if (over) {
+      // Never cut: the list is dropped and the row says so.
+      expect(row?.clickedAdKeys).toBeUndefined()
+      expect(row?.clickedContactsUnavailable).toBe(true)
+    } else {
+      expect(row?.clickedAdKeys).toHaveLength(creatives + 1)
+      expect(row?.clickedContactsUnavailable).toBeUndefined()
+    }
+  })
+
+  test("a campaign row gets the clicks on its ads' creatives; the phone recount maps them too", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        tiktokRows: [
+          tiktokRow({
+            id: "tc1",
+            level: "campaign",
+            adSetId: null,
+            adSetName: null,
+            name: "TikTok campaign",
+          }),
+        ],
+        tiktokAdRefs: [upgradedAd],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ network: "tiktok", adKey: "c1" }), count: 2 },
+    ])
+
+    const report = await ready({ level: "campaign", network: "tiktok" })
+
+    expect(report.rows).toHaveLength(1)
+    expect(report.rows[0]).toMatchObject({
+      key: "tiktok:tc1",
+      conversations: 2,
+    })
+    expect(mocks.countPhonesByRow).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        grouping: expect.objectContaining({
+          level: "campaign",
+          parentsOfAd: [
+            {
+              network: "tiktok",
+              adKey: "v2-1",
+              campaignId: "tc1",
+              adSetId: "tg1",
+            },
+          ],
+          adKeyAliases: expect.arrayContaining([
+            { network: "tiktok", adKey: "c1", canonical: "v2-1" },
+          ]),
+        }),
+      }),
+    )
+  })
+
+  test("a clicked id TikTok does not list keeps its own row", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({ tiktokAdRefs: [upgradedAd] }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ network: "tiktok", adKey: "gone" }), count: 1 },
+    ])
+
+    const report = await ready({ network: "tiktok" })
+
+    expect(report.rows.map((row) => row.key)).toEqual(["tiktok:gone"])
+    expect(report.rows[0]?.networkData).toBeNull()
+  })
+
+  test("currencies are never mixed; the two conversation numbers total only for one network", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [metaAd({ adId: "a1" })],
+        tiktokRows: [
+          tiktokRow({ id: "v2-1", metrics: { spend: 100_000 } }),
+          tiktokRow({ id: "m1", metrics: { spend: 50_000 } }),
+        ],
+      }),
+    )
+
+    const all = await ready()
+    expect(
+      all.totals.networkByCurrency.map((entry) => [
+        entry.currency,
+        entry.spend,
+        entry.tiktokDirectMessageConversations,
+      ]),
+    ).toEqual([
+      ["USD", 10, null],
+      ["VND", 150_000, null],
+    ])
+
+    // `readNetworkData` reads only the chosen network.
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        tiktokRows: [
+          tiktokRow({ id: "v2-1", metrics: { spend: 100_000 } }),
+          tiktokRow({ id: "m1", metrics: { spend: 50_000 } }),
+        ],
+      }),
+    )
+    const tiktok = await ready({ network: "tiktok" })
+    expect(tiktok.totals.networkByCurrency).toEqual([
+      expect.objectContaining({
+        currency: "VND",
+        spend: 150_000,
+        tiktokDirectMessageConversations: 10,
+        tiktokMessagingAppConversations: 4,
       }),
     ])
   })

@@ -8,6 +8,9 @@ vi.mock("../src/logger", () => ({
 const { buildInboxLink, canReceiveRef, canShareMinigame } = await import(
   "../src/inbox/utils"
 )
+const { ZALO_DEFAULT_GREETING } = await import(
+  "../src/ads-tracking-link/zalo-link"
+)
 const { decodeRef, encodeRef } = await import("../src/referral/utils")
 const { readWebClickIds } = await import("../src/contact-activity/web-source")
 const { logger } = await import("../src/logger")
@@ -17,6 +20,7 @@ const { logger } = await import("../src/logger")
 
 const LINK_ID = "123456789012345678"
 const TRACKING_REF = /^at_[0-9A-Za-z]+$/
+const UNENCODED_PREFILL = /prefill_text=[^&]*[ #?]/
 const TELEGRAM_START = /^[A-Za-z0-9_-]+$/
 const REF = encodeRef({ type: "tracking-link", trackingLinkId: LINK_ID })
 
@@ -126,6 +130,43 @@ describe("tracking-link URLs per channel", () => {
       ).toBeUndefined()
     }
     expect(linkOf({ channel: "whatsapp" })).toBeUndefined()
+  })
+
+  test("Zalo: dynamic_param link carrying the ref, inside the documented length limits", () => {
+    const url = new URL(linkOf({ channel: "zalo", sourceId: "oa-1" }) ?? "")
+    expect(url.origin + url.pathname).toBe("https://zalo.me/oa-1")
+    expect(url.searchParams.get("open_type")).toBe("c")
+    expect(url.searchParams.get("dynamic_param")).toBe(REF)
+    expect(url.searchParams.get("prefill_text")).toBe(ZALO_DEFAULT_GREETING)
+    // Google's partner document gives 140 and 100 characters without saying
+    // which field has which: the longest ref fits the smaller.
+    const longest = encodeRef({
+      type: "tracking-link",
+      trackingLinkId: "9223372036854775807",
+    })
+    expect(longest.length).toBeLessThanOrEqual(100)
+    // `?ref=` is dropped by Zalo, so any other ref keeps the plain OA link.
+    expect(
+      buildInboxLink("https://app.example", inbox({ channel: "zalo" }), {
+        type: "flow",
+        flowId: "1",
+      }),
+    ).not.toContain("dynamic_param")
+  })
+
+  test("Zalo: the seller's greeting is percent-encoded into prefill_text and reads back unchanged", () => {
+    const greeting = "Chào shop & bạn #1? 100% ok"
+    const link =
+      buildInboxLink(
+        "https://app.example",
+        inbox({ channel: "zalo", sourceId: "oa-1" }),
+        { type: "tracking-link", trackingLinkId: LINK_ID },
+        greeting,
+      ) ?? ""
+    expect(link).not.toMatch(UNENCODED_PREFILL)
+    const url = new URL(link)
+    expect(url.searchParams.get("prefill_text")).toBe(greeting)
+    expect(url.searchParams.get("dynamic_param")).toBe(REF)
   })
 
   test("Telegram: the bot username, never the inbox name a member can rename", () => {

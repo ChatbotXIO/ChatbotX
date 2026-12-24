@@ -6,6 +6,7 @@ import {
 } from "@chatbotx.io/business/ads-tracking-link/schema"
 import {
   ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH,
+  ADS_TRACKING_LINK_GREETING_MAX_LENGTH,
   ADS_TRACKING_LINK_NAME_MAX_LENGTH,
   type AdsTrackingLinkNetwork,
 } from "@chatbotx.io/database/partials"
@@ -37,10 +38,15 @@ import {
   CHANNEL_LABEL_KEY,
   NETWORK_OPTIONS,
 } from "../lib/tracking-link-options"
+import { TrackingLinkGreetingField } from "./ads-tracking-link-greeting-field"
 
-/** The campaign is typed text ("" for none); the API takes null for none. */
+/**
+ * The campaign and the greeting are typed text ("" for none); the API takes
+ * null for no campaign and no greeting for the default one.
+ */
 const formSchema = createTrackingLinkInputSchema.extend({
   campaignName: z.string().max(ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH),
+  greeting: z.string().max(ADS_TRACKING_LINK_GREETING_MAX_LENGTH),
 })
 type FormValues = z.infer<typeof formSchema>
 
@@ -156,6 +162,7 @@ function CreateForm({
       network: "zalo",
       inboxId: inboxOptions[0]?.id ?? "",
       campaignName: "",
+      greeting: "",
     },
   })
   const network = useWatch({ control: form.control, name: "network" })
@@ -165,6 +172,9 @@ function CreateForm({
     [inboxOptions, network],
   )
   const hasInbox = choices.length > 0
+  // The greeting is a Zalo link's `prefill_text`; no other channel has one.
+  const isZaloInbox =
+    choices.find((option) => option.id === inboxId)?.channel === "zalo"
   // A network that narrows the inboxes drops a choice it no longer lists.
   useEffect(() => {
     if (!choices.some((option) => option.id === inboxId)) {
@@ -180,11 +190,12 @@ function CreateForm({
       onError: (error) => toast.error(t(trackingLinkErrorKey(error))),
     }),
   )
-  const submit = form.handleSubmit((values) =>
+  const submit = form.handleSubmit(({ greeting, ...values }) =>
     create.mutate({
       ...values,
       workspaceId,
       campaignName: values.campaignName.trim() || null,
+      greeting: isZaloInbox ? greeting.trim() || undefined : undefined,
     }),
   )
   return (
@@ -229,6 +240,7 @@ function CreateForm({
               )}
             </p>
           )}
+          {isZaloInbox ? <TrackingLinkGreetingField /> : null}
           <DialogFooter>
             <Button onClick={onCancel} type="button" variant="ghost">
               {t("actions.cancel")}

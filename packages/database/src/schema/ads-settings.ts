@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, uniqueIndex } from "drizzle-orm/pg-core"
+import { pgEnum, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core"
 import {
   type AdsPhoneCountMode,
   adsPhoneCountModes,
@@ -29,6 +29,12 @@ export const adsSettingsModel = pgTable(
     // NO `.default()` on purpose (AGENTS.md): every insert writes it. No row
     // reads as `perAdClick`.
     phoneCountMode: adsPhoneCountModeEnum().notNull(),
+    // The ad accounts the Ads menu works with, per network. NULL (and no row)
+    // means every account the connection lists. A list is an explicit choice:
+    // accounts added later are not in it. Reads filter by it; facts and
+    // attribution are never stopped for the accounts left out.
+    metaAdAccountIds: text().array(),
+    tiktokAdvertiserIds: text().array(),
   },
   (table) => [uniqueIndex("AdsSettings_workspaceId_key").on(table.workspaceId)],
 )

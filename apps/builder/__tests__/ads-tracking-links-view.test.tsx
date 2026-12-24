@@ -73,6 +73,7 @@ const LINK: TrackingLink = {
   channel: "telegram",
   adKey: "at:7",
   ref: "at_abc",
+  greeting: null,
   url: "https://t.me/shop_bot?start=at_abc",
   createdAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-01T00:00:00.000Z",
@@ -89,7 +90,7 @@ const ENTRY: CostEntry = {
 const INBOXES: {
   id: string
   name: string
-  channel: "telegram" | "messenger"
+  channel: "telegram" | "messenger" | "zalo"
 }[] = [{ id: "11", name: "Shop Telegram", channel: "telegram" }]
 
 describe("AdsTrackingLinksView", () => {
@@ -172,6 +173,14 @@ describe("AdsTrackingLinksView", () => {
       item.dispatchEvent(new MouseEvent("click", { bubbles: true }))
     })
   }
+  /** The cost form: reached from the Costs dialog's own button, one menu item for both. */
+  const openCostForm = async () => {
+    await pick("ads.trackingLinks.actions.costs")
+    await vi.waitFor(() =>
+      expect(buttonWith("ads.trackingLinks.cost.title")).toBeDefined(),
+    )
+    await click("ads.trackingLinks.cost.title")
+  }
   const type = (name: string, value: string) =>
     act(() => {
       const input = document.querySelector<HTMLInputElement>(
@@ -196,7 +205,9 @@ describe("AdsTrackingLinksView", () => {
 
     expect(document.body.textContent).toContain("Tet")
     expect(document.body.textContent).toContain("ads.trackingLinks.note")
-    expect(document.body.textContent).toContain("ads.trackingLinks.docsNote")
+    expect(document.body.textContent).not.toContain(
+      "ads.trackingLinks.docsNote",
+    )
     await openRowMenu()
     expect(
       document.querySelector(
@@ -339,7 +350,7 @@ describe("AdsTrackingLinksView", () => {
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain("Banner Zalo"),
     )
-    await pick("ads.trackingLinks.actions.enterCost")
+    await openCostForm()
     await type("fromDate", "2026-12-10")
     await type("toDate", "2026-12-16")
     await type("amount", "1.200.000")
@@ -438,7 +449,6 @@ describe("AdsTrackingLinksView", () => {
     expect(menuItems().map((item) => item.textContent)).toEqual([
       "ads.trackingLinks.actions.copy",
       "actions.edit",
-      "ads.trackingLinks.actions.enterCost",
       "ads.trackingLinks.actions.costs",
       "ads.trackingLinks.actions.viewReport",
       "actions.delete",
@@ -481,7 +491,7 @@ describe("AdsTrackingLinksView", () => {
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain("Banner Zalo"),
     )
-    await pick("ads.trackingLinks.actions.enterCost")
+    await openCostForm()
     await type("fromDate", "2026-12-10")
     await type("toDate", "2026-12-16")
     await type("amount", amount)
@@ -500,12 +510,93 @@ describe("AdsTrackingLinksView", () => {
     expect(mocks.createCostEntry).not.toHaveBeenCalled()
   })
 
+  test("a Zalo inbox shows the greeting field with a live link preview; the typed greeting is sent", async () => {
+    const zaloInbox = { id: "12", name: "Shop Zalo", channel: "zalo" as const }
+    mocks.createTrackingLink.mockResolvedValue({ ...LINK, channel: "zalo" })
+    await render({ inboxes: [zaloInbox, ...INBOXES] })
+    await click("ads.trackingLinks.create")
+    // The first inbox is Zalo: the greeting field is there, the link previews the default.
+    expect(document.querySelector('input[name="greeting"]')).not.toBeNull()
+    expect(document.body.textContent).toContain(
+      "https://zalo.me/OA_ID?open_type=c&prefill_text=Xin%20ch%C3%A0o&dynamic_param=at_CODE",
+    )
+    await type("name", "Banner Zalo")
+    await type("greeting", "Chào bạn")
+    expect(document.body.textContent).toContain(
+      "prefill_text=Ch%C3%A0o%20b%E1%BA%A1n",
+    )
+    await vi.waitFor(() =>
+      expect(submitButton()?.hasAttribute("disabled")).toBe(false),
+    )
+    await act(() => {
+      document.querySelector("form")?.requestSubmit()
+    })
+
+    await vi.waitFor(() =>
+      expect(mocks.createTrackingLink).toHaveBeenCalledWith(
+        expect.objectContaining({ inboxId: "12", greeting: "Chào bạn" }),
+        expect.anything(),
+      ),
+    )
+  })
+
+  test("no greeting field for an inbox of another channel, and none is sent", async () => {
+    mocks.createTrackingLink.mockResolvedValue(LINK)
+    await render()
+    await click("ads.trackingLinks.create")
+    expect(document.querySelector('input[name="greeting"]')).toBeNull()
+    await type("name", "Banner")
+    await vi.waitFor(() =>
+      expect(submitButton()?.hasAttribute("disabled")).toBe(false),
+    )
+    await act(() => {
+      document.querySelector("form")?.requestSubmit()
+    })
+    await vi.waitFor(() => expect(mocks.createTrackingLink).toHaveBeenCalled())
+    expect(mocks.createTrackingLink.mock.calls[0]?.[0]).not.toHaveProperty(
+      "greeting",
+      expect.anything(),
+    )
+  })
+
+  test("editing a Zalo link changes its greeting and previews the real link", async () => {
+    const zaloLink: TrackingLink = {
+      ...LINK,
+      channel: "zalo",
+      greeting: "Xin chào",
+      url: "https://zalo.me/oa-1?open_type=c&prefill_text=Xin%20ch%C3%A0o&dynamic_param=at_abc",
+    }
+    mocks.listTrackingLinks.mockResolvedValue({ data: [zaloLink] })
+    mocks.updateTrackingLink.mockResolvedValue(zaloLink)
+    await render()
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain("Banner Zalo"),
+    )
+    await pick("actions.edit")
+    expect(
+      document.querySelector<HTMLInputElement>('input[name="greeting"]')?.value,
+    ).toBe("Xin chào")
+    await type("greeting", "Hello")
+    expect(document.body.textContent).toContain(
+      "https://zalo.me/oa-1?open_type=c&prefill_text=Hello&dynamic_param=at_abc",
+    )
+    await act(() => {
+      document.querySelector("form")?.requestSubmit()
+    })
+    await vi.waitFor(() =>
+      expect(mocks.updateTrackingLink).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "7", greeting: "Hello" }),
+        expect.anything(),
+      ),
+    )
+  })
+
   test("the cost dialog says when a date is not a real day (a date input then holds no value)", async () => {
     await render()
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain("Banner Zalo"),
     )
-    await pick("ads.trackingLinks.actions.enterCost")
+    await openCostForm()
     await type("fromDate", "2026-12-10")
     await type("fromDate", "2026-02-30")
     await vi.waitFor(() =>

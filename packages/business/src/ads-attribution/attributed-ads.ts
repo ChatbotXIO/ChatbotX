@@ -1,5 +1,6 @@
 import { workspaceRepository } from "@chatbotx.io/database/repositories"
 import {
+  type AdAccountSelection,
   type AttributedAdsScope,
   type AttributedRowGrouping,
   attributedAdsFactRepository,
@@ -11,20 +12,25 @@ import {
   resolveTimezone,
 } from "../ads-analytics/date-range"
 import { adsSettingsService } from "../ads-settings/service"
+import { recordAdOwnership } from "./ad-ownership"
 import {
   networkCapabilitiesOf,
   readNetworkData,
 } from "./attributed-ads-network"
 import {
   adFactsOfPhoneRows,
+  adKeyAliasesOf,
   buildRowDrafts,
+  clickedAdKeysByAd,
   identityOfRow,
+  isOutsideAccountSelection,
   matchingRows,
   pageRows,
   parentsOfAdsOf,
   sortRows,
   toRow,
   totalsOf,
+  withAliasedAdKeys,
 } from "./attributed-ads-rows"
 import {
   type AdsAttributedAds,
@@ -101,10 +107,9 @@ export async function buildAdsAttributedAds(
 
   // Narrowed to a channel or inboxes, only rows with facts there are listed.
   const isNarrowed = input.channel !== undefined || input.inboxIds !== undefined
-  const [phoneCountMode, countedSince, ordersCountedSince, network] =
+  const [settings, countedSince, ordersCountedSince, network] =
     await Promise.all([
-      input.phoneCountMode ??
-        adsSettingsService.get(workspaceId).then((s) => s.phoneCountMode),
+      adsSettingsService.get(workspaceId),
       findCountedSince(),
       findOrdersCountedSince(),
       readNetworkData({
@@ -116,6 +121,27 @@ export async function buildAdsAttributedAds(
         timezone,
       }),
     ])
+  const phoneCountMode = input.phoneCountMode ?? settings.phoneCountMode
+  // Networks whose ad accounts the workspace narrowed. Whatever the read
+  // answered (complete, partial or none), a row whose account is not known to
+  // be a chosen one stays out: the selection never silently widens, and the
+  // network's coverage entry tells the numbers are incomplete.
+  const adAccountSelections: AdAccountSelection[] = [
+    ...(settings.adAccounts.meta
+      ? [{ network: "meta" as const, adAccountIds: settings.adAccounts.meta }]
+      : []),
+    ...(settings.adAccounts.tiktok
+      ? [
+          {
+            network: "tiktok" as const,
+            adAccountIds: settings.adAccounts.tiktok,
+          },
+        ]
+      : []),
+  ]
+  const accountScopedNetworks = new Set<string>(
+    adAccountSelections.map((selection) => selection.network),
+  )
   const retentionCutoff = factRetentionCutoff()
   const coverage = coverageOf(countedSince, days.from, retentionCutoff)
   const orderCoverage = coverageOf(
@@ -135,19 +161,37 @@ export async function buildAdsAttributedAds(
     network: input.network,
     channel: input.channel,
     inboxIds: input.inboxIds,
+    ...(adAccountSelections.length > 0 ? { adAccountSelections } : {}),
   }
-  // First every fact per ad (phones per ad too), so each ad gets its parents.
+  // Which account each listed ad is in, before any fact read filters by it.
+  await recordAdOwnership({
+    workspaceId,
+    network,
+    selections: adAccountSelections,
+  })
+  // A clicked TikTok creative is counted on the ad it belongs to (quang-cao-8).
+  const adKeyAliases = adKeyAliasesOf(network)
+  const aliased = adKeyAliases.length > 0 ? { adKeyAliases } : {}
+  // Every fact per ad (phones per ad too), so each ad gets its parents. The
+  // ad account selection is part of every one of these reads (one SQL
+  // predicate), so no read can see a fact another read left out.
   const [conversations, orders, adPhoneRows] = await Promise.all([
     counted.conversations
-      ? attributedAdsFactRepository.countConversations(scope)
+      ? attributedAdsFactRepository
+          .countConversations(scope)
+          .then((groups) => withAliasedAdKeys(groups, adKeyAliases))
       : [],
-    counted.orders ? attributedAdsFactRepository.countOrders(scope) : [],
+    counted.orders
+      ? attributedAdsFactRepository
+          .countOrders(scope)
+          .then((groups) => withAliasedAdKeys(groups, adKeyAliases))
+      : [],
     counted.conversations
       ? attributedAdsFactRepository.countPhonesByRow({
           scope,
           // Per parent, the ad read only resolves parents: a plain count is enough.
           mode: level === "ad" ? phoneCountMode : "perMessage",
-          grouping: { level: "ad" },
+          grouping: { level: "ad", ...aliased },
         })
       : [],
   ])
@@ -158,7 +202,7 @@ export async function buildAdsAttributedAds(
   ]
   const parentsOfAd = parentsOfAdsOf(network, adFacts)
   const grouping: AttributedRowGrouping =
-    level === "ad" ? { level } : { level, parentsOfAd }
+    level === "ad" ? { level, ...aliased } : { level, parentsOfAd, ...aliased }
   const phoneRows =
     level !== "ad" && counted.conversations
       ? await attributedAdsFactRepository.countPhonesByRow({
@@ -177,13 +221,20 @@ export async function buildAdsAttributedAds(
     orders,
     phoneRows,
   })
-  const listed = [...drafts.values()].filter(
+  const clickedKeys =
+    level === "ad" ? clickedAdKeysByAd(adKeyAliases) : undefined
+  const withFactsOrAll = [...drafts.values()].filter(
     (draft) => draft.hasFacts || !isNarrowed,
   )
+  const listed = withFactsOrAll.filter(
+    (draft) => !isOutsideAccountSelection(draft, level, accountScopedNetworks),
+  )
+  // Facts of the rows left out are in the distinct-phone scan unless it is told which rows count.
+  const hasHiddenRows = listed.length < withFactsOrAll.length
   if (listed.length > MAX_ATTRIBUTED_ADS_ROWS) {
     return { state: "tooLarge", reason: "tooManyRows" }
   }
-  const rows = listed.map((draft) => toRow(draft, counted))
+  const rows = listed.map((draft) => toRow(draft, counted, clickedKeys))
   const matching = matchingRows(rows, input)
 
   let phones: number | null = null
@@ -197,7 +248,7 @@ export async function buildAdsAttributedAds(
             grouping,
             // Every fact is in a matching row: no need to send their keys.
             rows:
-              matching.length === rows.length
+              matching.length === rows.length && !hasHiddenRows
                 ? undefined
                 : matching.map((row) => identityOfRow(row, level)),
           })
@@ -233,7 +284,11 @@ export async function buildAdsAttributedAds(
       counted,
       isOneNetwork: input.network !== undefined,
     }),
-    networkCoverage: network.coverage,
+    networkCoverage: network.coverage.map((entry) =>
+      entry.state !== "connected" && accountScopedNetworks.has(entry.network)
+        ? { ...entry, accountSelectionNarrows: true as const }
+        : entry,
+    ),
     networkCapabilities: network.coverage.map((entry) =>
       networkCapabilitiesOf(entry.network),
     ),

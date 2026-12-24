@@ -1481,7 +1481,7 @@
       "fromGoogleAd": "Från Google Ads",
       "fromTiktokAd": "Från TikTok-annons",
       "clickedAd": "Klickade på annons",
-      "clickedAdProvider": "Klickad annonsplattform",
+      "clickedAdProvider": "Klickat annonsnätverk",
       "visitedWebPage": "Besökt webbsida",
       "visitedWebParam": "Besökte med kampanjparameter",
       "privateReplyReceived": "Fick privat svar från inlägg",
@@ -1813,7 +1813,7 @@
   },
   "contactAdReferrals": {
     "title": "Annonshistorik",
-    "empty": "Inga annonsklick har registrerats för den här kontakten ännu."
+    "empty": "Den här kontakten har inte klickat på någon annons än."
   },
   "contactTouchpoints": {
     "title": "Anmäld via",
@@ -1843,10 +1843,10 @@
   },
   "adsReferralStats": {
     "title": "Kontakter per annons",
-    "description": "Kontakter som varje annons nått och konverteringar som tillskrivs dess klick. Klick räknas sedan spårningen startade.",
+    "description": "Kontakter och konverteringar som tillskrivs varje annons, sedan spårningen startade.",
     "ad": "Annons",
     "contacts": "Kontakter",
-    "firstTouch": "Första kontakt",
+    "firstTouch": "Första klick",
     "leads": "Leads",
     "purchases": "Köp",
     "revenue": "Intäkter",
@@ -2403,14 +2403,14 @@
       "trackingLinks": "Spårningslänkar"
     },
     "soon": {
-      "campaigns": "Se dina kampanjer, annonsuppsättningar och annonser i ett träd, slå på eller av dem och redigera budgetar och scheman.",
+      "campaigns": "Se kampanjer, annonsuppsättningar och annonser på ett ställe; slå på eller av dem och redigera budgetar och scheman.",
       "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
-      "audiences": "Hantera de målgrupper du har skapat och bygg lookalike-, webbplats- och engagemangsmålgrupper.",
-      "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en varning när en annons avvisas eller får slut på budget."
+      "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
+      "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",
-      "adAccountsReconnectBanner": "Tokenet för ditt Meta-annonskonto har gått ut eller förlorat behörigheter. Anslut Facebook Ads igen för att fortsätta ha annonsrapportering tillgänglig.",
+      "adAccountsReconnectBanner": "Åtkomsten till ditt Meta-annonskonto har gått ut eller återkallats. Anslut Facebook Ads igen för att fortsätta se annonsrapporter.",
       "adAccountsEmpty": "Inga Meta-annonskonton hittades för denna Facebook Ads-anslutning.",
       "reconnect": "Anslut igen",
       "reconnectSuccess": "WhatsApp-kontot är återanslutet.",
@@ -2440,14 +2440,14 @@
       "retarget": "Retargeting",
       "thoseWhoStartedConversation": "De som startade en konversation",
       "retargetDialog": {
-        "title": "Retargeta annonskontakter",
+        "title": "Retargeta kunder från annonser",
         "createAudience": "Skapa målgrupp",
         "useExistingAudience": "Använd befintlig målgrupp",
         "audienceName": "Målgruppens namn",
         "audiencePrefix": "Annonser",
         "confirm": "Starta synkronisering",
-        "success": "Synkronisering av retargeting-målgrupp har lagts i kö.",
-        "error": "Det gick inte att köa synkronisering av retargeting-målgrupp.",
+        "success": "Synkar retargeting-målgruppen.",
+        "error": "Det gick inte att starta synkroniseringen av retargeting-målgruppen.",
         "pickChannel": "Välj en kanal",
         "pickInbox": "Välj en inkorg"
       },
@@ -2464,13 +2464,13 @@
         "contactName": "Kontaktens namn",
         "phone": "Telefon",
         "adId": "Annons-ID",
-        "occurredAt": "Skedde vid",
+        "occurredAt": "Tid",
         "channel": "Kanal"
       },
       "inboxFilter": {
         "label": "Inkorg",
         "chooseChannel": "Välj en kanal först",
-        "dropped": "{count, plural, one {# inkorg i länken är inte tillgänglig och ignorerades.} other {# inkorgar i länken är inte tillgängliga och ignorerades.}}",
+        "dropped": "{count, plural, one {# inkorg i länken kan inte användas och hoppades över.} other {# inkorgar i länken kan inte användas och hoppades över.}}",
         "clear": "Rensa inkorgsfilter",
         "more": "Inkorgar: {count}"
       }
@@ -2490,10 +2490,10 @@
       "noTags": "Inga taggar hittades.",
       "keywordRules": "Nyckelordsregler",
       "selectKeywordRules": "Välj nyckelordsregler",
-      "noKeywordRules": "Inga inkommande nyckelordsregler hittades.",
+      "noKeywordRules": "Inga nyckelordsregler för inkommande meddelanden än.",
       "replyOptions": "Svarsalternativ",
       "firstReplyOnly": "Endast det första meddelandet",
-      "dedupeNote": "Högst 1 händelse per dag per konversation per regel."
+      "dedupeNote": "Varje konversation skickar högst 1 händelse per dag för varje regel."
     },
     "overview": {
       "lastUpdated": "Senast uppdaterad {time}",
@@ -2501,8 +2501,8 @@
       "conversationsOnly": "Konversationer från alla annonser, räknade från dina inkorgar.",
       "otherAds": "Konversationer från andra annonser",
       "groups": {
-        "facebook": "Facebook-data",
-        "conversations": "Konversationsdata"
+        "facebook": "Från Facebook",
+        "conversations": "Från konversationer"
       },
       "chart": {
         "title": "Prestanda över tid",
@@ -2510,22 +2510,22 @@
         "spend": "Utgifter ({currency}, vänster axel)",
         "conversations": "Konversationer från annonser (höger axel)",
         "description": "Utgifter och konversationer från annonser per dag, {from} – {to}.",
-        "inboxSpendCaption": "Kostnaden gäller hela annonskontot; konversationerna gäller de valda inkorgarna."
+        "inboxSpendCaption": "Utgifterna gäller hela annonskontot; konversationerna gäller de valda inkorgarna."
       },
       "actions": {
         "connectMeta": "Anslut Meta",
         "reconnect": "Anslut igen"
       },
       "warnings": {
-        "throttled": "Facebook begränsar anropen för det här annonskontot. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
-        "providerUnavailable": "Det gick inte att nå Facebook. Visar data från {time}; de uppdateras när Facebook är tillgängligt igen.",
-        "rateLimited": "För många rapporter har begärts för den här arbetsytan. Visar data från {time}; de uppdateras om cirka {minutes} minuter.",
-        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa ingår inte."
+        "throttled": "Facebook begränsar åtkomsten till det här annonskontot. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
+        "providerUnavailable": "Det gick inte att nå Facebook. Visar data från {time}; den uppdateras när Facebook är tillbaka.",
+        "rateLimited": "Den här arbetsytan har begärt för många rapporter. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
+        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa räknas inte med."
       },
       "states": {
         "notConnected": {
           "title": "Anslut Meta för att se annonsstatistik",
-          "body": "Statistiken läses från ditt annonskonto och visas bredvid de konversationer som dina annonser ger i ChatbotX."
+          "body": "Se annonsutgifter och resultat bredvid de konversationer som dina annonser ger i ChatbotX."
         },
         "notConnectedMember": {
           "title": "Meta är inte anslutet",
@@ -2537,24 +2537,24 @@
         },
         "adAccountNotFound": {
           "title": "Annonskontot hittades inte",
-          "body": "Det valda annonskontot kan inte längre nås via de nuvarande anslutningarna. Välj ett annat konto."
+          "body": "Det valda annonskontot är inte längre tillgängligt. Välj ett annat konto."
         },
         "tooLarge": {
           "title": "Rapporten är för stor",
           "body": "Välj ett kortare datumintervall.",
           "action": "Visa de senaste 7 dagarna",
-          "tooManyAdsAllAccounts": "Det finns för många annonser för att visa alla tillsammans. Välj ett annonskonto.",
+          "tooManyAdsAllAccounts": "Det finns för många annonser för att visa på en gång. Välj ett annonskonto.",
           "tooManyAdsOneAccount": "Det här annonskontot har för många annonser för att visas."
         },
         "unavailable": {
           "title": "Statistiken är tillfälligt otillgänglig",
-          "body": "Facebook begränsar anropen för det här annonskontot. Försök igen om ungefär {minutes} minuter.",
+          "body": "Facebook begränsar åtkomsten till det här annonskontot. Försök igen om ungefär {minutes} minuter.",
           "providerUnavailable": "Facebook-data kunde inte läsas in. Försök igen.",
-          "rateLimited": "För många rapporter skapades i det här arbetsutrymmet den senaste minuten. Försök igen om en stund."
+          "rateLimited": "Den här arbetsytan har skapat för många rapporter. Försök igen om några minuter."
         },
         "rangeTooOld": {
           "title": "Perioden börjar för tidigt",
-          "body": "Perioden börjar före den lagrade historiken. Välj ett senare startdatum."
+          "body": "Det finns ingen lagrad data så långt bakåt. Välj ett senare startdatum."
         },
         "failed": {
           "title": "Det gick inte att läsa in statistiken",
@@ -2562,7 +2562,6 @@
         },
         "noAds": {
           "title": "Det här annonskontot har inga annonser än",
-          "body": "När kontot har annonser visas deras statistik här.",
           "action": "Skapa en Click-to-Message-annons"
         },
         "noMatch": {
@@ -2575,18 +2574,18 @@
         },
         "inboxesUnavailable": {
           "title": "Dessa inkorgar är inte tillgängliga",
-          "body": "Inkorgarna i den här länken finns inte längre eller tillhör en annan kanal. Rensa inkorgsfiltret för att se annonser igen."
+          "body": "Inkorgarna i den här länken har raderats eller tillhör en annan kanal. Rensa inkorgsfiltret för att se annonser igen."
         }
       },
       "reach": {
-        "accounts": "Inte tillgängligt när flera annonskonton summeras",
+        "accounts": "Inte tillgängligt när flera annonskonton kombineras",
         "inbox": "Inte tillgängligt vid filtrering på inkorg"
       },
       "accounts": {
         "excluded": "Dessa annonskonton ingår inte i summorna:",
-        "incomplete": "Listan över annonskonton kan vara ofullständig, så ett konto kan saknas i dessa summor.",
+        "incomplete": "Listan över annonskonton kan vara ofullständig, så summorna kan sakna ett konto.",
         "reasons": {
-          "throttled": "Facebook begränsar anropen",
+          "throttled": "Facebook begränsar åtkomsten",
           "providerUnavailable": "Facebook kunde inte nås",
           "reconnectRequired": "kräver ny anslutning",
           "adAccountNotFound": "kan inte längre nås"
@@ -2625,8 +2624,8 @@
         "placeholder": "Sök kampanjer, annonsuppsättningar, annonser eller ID"
       },
       "table": {
-        "title": "Statistik per annons-ID",
-        "tooltip": "Alla annonser i kontot (utom borttagna), även annonser som inte visats än. Måtten gäller det valda datumintervallet.",
+        "title": "Statistik per annons",
+        "tooltip": "Alla annonser som inte är borttagna, även de som inte har visats än. Siffrorna gäller de valda datumen.",
         "tooltipAria": "Datans omfattning",
         "caption": "{count} annonser · {account}",
         "adId": "Annons-ID",
@@ -2634,11 +2633,11 @@
         "status": "Status",
         "actions": "Åtgärder",
         "unattributed": "Inte kopplad till en annons",
-        "unattributedHint": "Konversationer från annonser där Facebook inte skickade något annons-ID",
+        "unattributedHint": "Konversationer från annonser där Facebook inte skickade något Ad ID",
         "account": "Annonskonto"
       },
       "pager": {
-        "range": "{from}–{to} av {total} annonser",
+        "range": "{from}–{to} av {total} {noun}",
         "perPage": "{count} rader / sida",
         "perPageAria": "Rader per sida",
         "previous": "Föregående",
@@ -2653,7 +2652,7 @@
       },
       "otherAds": {
         "title": "Andra annonser med konversationer",
-        "hint": "De här annonserna finns i andra annonskonton, eller har arkiverats eller raderats."
+        "hint": "De här annonserna tillhör andra annonskonton, eller är arkiverade eller borttagna."
       }
     },
     "google": {
@@ -2665,7 +2664,7 @@
       "campaigns": {
         "title": "Google Ads-kampanjer",
         "total": "Totalt",
-        "empty": "Inga kampanjer i det här Google Ads-kontot för det här intervallet.",
+        "empty": "Det här Google Ads-kontot har inga kampanjer i det här intervallet.",
         "search": "Sök kampanjer"
       },
       "states": {
@@ -2679,21 +2678,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads-kontot hittades inte",
-          "body": "Den anslutna Google-användaren kan inte längre läsa det här Google Ads-kontot."
+          "body": "Det anslutna Google-kontot kan inte längre läsa det här Google Ads-kontot."
         },
         "unavailable": {
           "title": "Google Ads-statistik är tillfälligt otillgänglig",
-          "body": "Google begränsar hur ofta kampanjstatistik kan läsas. Försök igen om cirka {minutes} minuter."
+          "body": "Google begränsar åtkomsten till kampanjstatistik. Försök igen om ungefär {minutes} minuter."
         }
       },
       "stale": "Google Ads-statistiken kunde inte uppdateras. Visar data från {time}."
     },
+    "accountSelection": {
+      "title": "Annonskonton i Ads",
+      "description": "Rapporter och åtgärder gäller bara de valda kontona.",
+      "pickOne": "Välj minst ett konto.",
+      "saveError": "Kunde inte spara. Försök igen.",
+      "count": "{count}/{total} valda",
+      "search": "Sök konton",
+      "noMatch": "Inget konto hittades.",
+      "laterNotIncluded": "Konton som läggs till senare ingår inte.",
+      "saved": "Sparat.",
+      "selectAll": "Markera alla",
+      "clearAll": "Avmarkera alla"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} används inte längre för att läsa statistik och hantera annonser i ChatbotX.\nChatbotX tar bort den här anslutningen. Metas behörigheter ads_management och ads_read återkallas för det Facebook-kontot endast när ingen annan anslutning längre använder dem; andra behörigheter återkallas aldrig.\nRedan synkroniserad statistik behålls. Annonser som körs på Meta stoppas inte."
+        "description": "{connection} används inte längre för att läsa statistik eller hantera annonser i ChatbotX.\nMetas behörigheter ads_management och ads_read återkallas för det här Facebook-kontot endast när ingen annan anslutning använder dem; andra behörigheter återkallas aldrig.\nSynkroniserad statistik behålls. Annonser som körs på Meta stoppas inte."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Be en arbetsyteadministratör med åtkomst till Annonser att ansluta, återansluta eller koppla från annonskonton.",
+      "askSuperAdmin": "Bara en arbetsyteadministratör med åtkomst till Annonser kan ansluta, återansluta eller koppla från annonskonton.",
       "status": {
         "connected": "Ansluten",
         "reconnectRequired": "Återanslutning krävs",
@@ -2702,7 +2714,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Läser statistik från dina annonskonton och hanterar annonser i hela arbetsytan."
+          "description": "Läser statistik och hanterar annonser från dina Meta-annonskonton."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -2710,16 +2722,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Låter ChatbotX se dina TikTok-annonsörskonton."
+          "description": "Läser statistik från dina TikTok Ads-konton."
         }
       },
       "tiktokAds": {
         "more": "+{count} till",
-        "disconnectDescription": "ChatbotX slutar använda den här TikTok-auktoriseringen och ber TikTok återkalla åtkomsttoken. Dina TikTok-annonskonton och annonser ändras inte. TikTok-kanalen (meddelanden, kommentarer, inlägg) påverkas inte."
+        "disconnectDescription": "ChatbotX slutar använda den här TikTok Ads-anslutningen och återkallar dess åtkomst. Dina TikTok-annonskonton och annonser ändras inte. TikTok-kanalen (meddelanden, kommentarer, inlägg) påverkas inte."
       }
     },
     "errors": {
-      "notYetAvailable": "Stöds inte ännu: ChatbotX väntar på TikToks godkännande. Inget har ändrats på ditt konto.",
+      "notYetAvailable": "Stöds inte ännu: väntar på TikToks godkännande. Inget har ändrats på ditt konto.",
       "reconnectRequired": "Anslut igen för att ge ytterligare ett tillstånd."
     },
     "time": {
@@ -2758,30 +2770,29 @@
         "total": "Totalt",
         "helpLabel": "Om {column}",
         "help": {
-          "adConversations": "En kunds direktmeddelande utan något direktmeddelande åt något håll under de 7 dagarna före, tillskrivet det senaste annonsklicket på den chatten inom 7 dagar.",
+          "adConversations": "En ny konversation från en kund (inga direktmeddelanden de 7 dagarna före), tillskriven kundens senaste annonsklick inom 7 dagar.",
           "network": "Samma sak, bara för annonser från det här nätverket.",
-          "organic": "En kunds direktmeddelande utan något direktmeddelande åt något håll under de 7 dagarna före och utan annonsklick på den chatten inom 7 dagar.",
-          "all": "Konversationer från annonser och organiska konversationer tillsammans.",
-          "phones": "Telefonnummer som kunder skickade i en chatt inom 7 dagar efter ett annonsklick på den chatten, räknade som anteckningen under tabellen förklarar.",
-          "newOrders": "Beställningar skapade inom 7 dagar efter kundens annonsklick i valfri chatt, tillskrivna det senaste klicket.",
-          "closed": "Nya beställningar som godkänts inom 7 dagar efter det klicket, inte avbrutna och inte återbetalda.",
-          "unknown": "Godkända, skickade eller slutförda beställningar utan känd godkännandetid, till exempel från Shopify eller WooCommerce. Ingår inte i avslutsandelen.",
-          "closeRate": "Avslutade beställningar delat med nya beställningar minus okända beställningar.",
+          "organic": "En ny konversation från en kund (inga direktmeddelanden de 7 dagarna före) utan annonsklick inom 7 dagar.",
+          "phones": "Telefonnummer som kunder skickar inom 7 dagar efter ett annonsklick. Se anteckningen under tabellen för hur de räknas.",
+          "newOrders": "Beställningar skapade inom 7 dagar efter kundens annonsklick, tillskrivna det senaste klicket.",
+          "closed": "Nya beställningar som bekräftats inom 7 dagar efter det klicket, inte avbrutna eller återbetalda.",
+          "unknown": "Bekräftade, skickade eller slutförda beställningar utan känd bekräftelsetid (till exempel Shopify- eller WooCommerce-beställningar). Ingår inte i avslutsandelen.",
+          "closeRate": "Avslutade beställningar delat med (nya beställningar minus okända beställningar).",
           "revenue": "Summan av avslutade beställningar, en rad per valuta, aldrig sammanlagda."
         },
         "phonesNote": {
           "perAdClick": "En kund som skickar nummer flera gånger efter samma annonsklick räknas en gång i totalen.",
           "perContact": "Varje kund räknas en gång i totalen, oavsett hur många nummer kunden lämnar.",
-          "perMessage": "Varje meddelande med ett telefonnummer räknas."
+          "perMessage": "Varje meddelande med ett telefonnummer räknas en gång."
         }
       },
       "networkOther": "Annat nätverk",
       "provisional": "Preliminärt",
-      "provisionalHint": "Dessa siffror kan fortfarande ändras: ett klick kan upptäckas upp till 72 timmar senare och en beställning kan senare avbokas eller återbetalas.",
+      "provisionalHint": "Siffrorna kan fortfarande ändras: ett klick kan registreras upp till 72 timmar senare och en beställning kan senare avbokas eller återbetalas.",
       "notCounted": "Inte räknat: räkningen startar {since}",
       "notCountedYet": "Inte räknat ännu",
-      "unavailableWithNetwork": "Inte tillgängligt när ett annonsnätverk är valt",
-      "notStarted": "Räkningen startar efter att funktionen har driftsatts. Siffror visas för tiden efter det.",
+      "unavailableWithNetwork": "Inte tillgängligt vid filtrering på annonsnätverk",
+      "notStarted": "Räkningen startade först när funktionen slogs på; tidigare dagar har inga siffror.",
       "empty": {
         "title": "Ingen annonsaktivitet under perioden",
         "body": "Inget räknades med dessa filter. Prova ett längre datumintervall.",
@@ -2832,45 +2843,44 @@
         "messagingConversationsStarted": "Påbörjade meddelandekonversationer",
         "leads": "Leads (Meta)",
         "purchases": "Köp",
-        "purchaseValue": "Konverteringsvärde för köp",
+        "purchaseValue": "Köpvärde",
         "purchaseRoas": "ROAS",
         "comments": "Kommentarer på inlägg",
         "costPerClosedOrder": "Kostnad per avslutad order",
         "revenuePerSpend": "Intäkter / kostnad",
         "conversions": "Konverteringar (Google)",
         "conversionsValue": "Konverteringsvärde (Google)",
-        "allConversions": "Alla konverteringar (Google)"
+        "allConversions": "Alla konverteringar (Google)",
+        "tiktokDirectMessageConversations": "TikTok DM-konversationer",
+        "tiktokMessagingAppConversations": "Konversationer i meddelandeappar (TikTok)"
       },
       "help": {
-        "conversations": "Ett direktmeddelande från en kund utan direktmeddelanden i någon riktning de 7 dagarna före, tillskrivet det senaste annonsklicket i den chatten inom 7 dagar.",
-        "phones": "Telefonnummer som kunder skickade i en chatt inom 7 dagar efter ett annonsklick i den chatten, räknade som noten under tabellen förklarar. Summan räknar dem på nytt, den adderar aldrig rader.",
-        "newOrders": "Beställningar som skapats inom 7 dagar efter kundens annonsklick i valfri chatt, tillskrivna det senaste klicket.",
-        "closedOrders": "Nya beställningar som godkänts inom 7 dagar efter det klicket, inte avbrutna och inte återbetalda.",
-        "unknownOrders": "Beställningar som godkänts, skickats eller slutförts utan känd godkännandetid, som Shopify- eller WooCommerce-beställningar. Ingår inte i avslutsfrekvensen.",
-        "closeRate": "Avslutade beställningar delat med nya beställningar minus okända beställningar.",
+        "conversations": "En ny konversation från en kund (inga direktmeddelanden de 7 dagarna före), tillskriven kundens senaste annonsklick inom 7 dagar.",
+        "phones": "Telefonnummer som kunder skickar inom 7 dagar efter ett annonsklick, räknade som anteckningen under tabellen förklarar. Summan räknar om dem och adderar aldrig rader.",
+        "newOrders": "Beställningar skapade inom 7 dagar efter kundens annonsklick, tillskrivna det senaste klicket.",
+        "closedOrders": "Nya beställningar som bekräftats inom 7 dagar efter det klicket, inte avbrutna eller återbetalda.",
+        "unknownOrders": "Bekräftade, skickade eller slutförda beställningar utan känd bekräftelsetid (till exempel Shopify- eller WooCommerce-beställningar). Ingår inte i avslutsfrekvensen.",
+        "closeRate": "Avslutade beställningar delat med (nya beställningar minus okända beställningar).",
         "revenue": "Summa av avslutade beställningar, en rad per valuta, aldrig sammanlagda.",
-        "spend": "Vad annonsnätverket har debiterat för perioden, i annonskontots valuta och tidszon.",
-        "impressions": "Hur många gånger annonsnätverket visade annonsen.",
-        "clicks": "Meta: länkklick. Google: alla klick på annonsen. Summeras bara när ett nätverk är valt.",
-        "ctr": "Klick delat med visningar (Meta: länkklick). Summeras bara när ett nätverk är valt.",
-        "cpc": "Kostnad delad med klick (Meta: länkklick). Summeras bara när ett nätverk är valt.",
+        "spend": "Det som spenderats under perioden, i annonskontots valuta och tidszon.",
+        "clicks": "Meta: länkklick. Google: alla klick på annonsen. Summan visas bara när ett nätverk är valt.",
+        "ctr": "Klick delat med visningar (Meta: länkklick). Summan visas bara när ett nätverk är valt.",
+        "cpc": "Utgifter delat med klick (Meta: länkklick). Summan visas bara när ett nätverk är valt.",
         "cpm": "Kostnad per 1 000 visningar.",
-        "budget": "Det högsta beloppet att spendera, per dag eller för hela perioden. En annonsgrupp eller annons visar budgeten den spenderar från, satt på kampanjen eller annonsgruppen.",
+        "budget": "Det högsta som kan spenderas, per dag eller för hela perioden. Annonsgrupper och annonser visar budgeten för den nivå de spenderar från.",
         "budgetRemaining": "Total budget minus det som spenderats.",
-        "reach": "Personer som sett annonsen minst en gång: nätverkets egen siffra för raden, aldrig summerad mellan rader.",
+        "reach": "Personer som sett annonsen minst en gång. Summeras aldrig mellan rader.",
         "frequency": "Visningar per nådd person. Aldrig summerad mellan rader.",
         "newMessagingConversations": "Personer som skrev för första gången, enligt Meta. Google och TikTok har inte den siffran.",
-        "messagingConversationsStarted": "Konversationer som startats från annonsen, enligt nätverket.",
-        "leads": "Varje lead som Meta räknar för annonsen: Metas egen siffra, inte telefonnumren som ChatbotX räknar.",
-        "purchases": "Köp som nätverket registrerat.",
-        "purchaseValue": "Pengar från köp som nätverket registrerat.",
-        "purchaseRoas": "Konverteringsvärde för köp delat med kostnad, enligt nätverkets siffror.",
-        "comments": "Kommentarer som nätverket räknat.",
-        "costPerClosedOrder": "Kostnad delad med avslutade ordrar.",
+        "messagingConversationsStarted": "Konversationer som startats från annonsen, enligt annonsnätverket.",
+        "leads": "Leads som Meta räknar för annonsen. Det är inte samma sak som telefonnumren ChatbotX räknar.",
+        "purchaseRoas": "Köpvärde delat med utgifter, enligt nätverkets siffror.",
         "revenuePerSpend": "Intäkter i ChatbotX delade med kostnad, i samma valuta.",
-        "conversions": "Konverteringar som Google räknar dem: bara åtgärder som ingår i Konverteringar. Google kan tillskriva en del av en konvertering. Summeras bara när ett nätverk är valt.",
-        "conversionsValue": "Värdet av de konverteringarna enligt Google, i annonskontots valuta. Summeras bara när ett nätverk är valt.",
-        "allConversions": "Varje konverteringsåtgärd Google registrerar för annonsen, även de som inte ingår i Konverteringar. Summeras bara när ett nätverk är valt."
+        "conversions": "Konverteringar som Google räknar dem: bara åtgärder som ingår i Konverteringar. Google kan tillskriva en del av en konvertering. Summan visas bara när ett nätverk är valt.",
+        "conversionsValue": "Värdet av de konverteringarna enligt Google, i annonskontots valuta. Summan visas bara när ett nätverk är valt.",
+        "allConversions": "Varje konverteringsåtgärd Google registrerar för annonsen, inklusive de som inte ingår i Konverteringar. Summan visas bara när ett nätverk är valt.",
+        "tiktokDirectMessageConversations": "Konversationer i TikToks direktmeddelanden som TikTok tillskriver annonsen. Läggs aldrig ihop med antalet för meddelandeappar eller ChatbotX-konversationer.",
+        "tiktokMessagingAppConversations": "Konversationer som startat i en meddelandeapp (Messenger, WhatsApp, Zalo, LINE...) som TikTok tillskriver annonsen. Läggs aldrig ihop med antalet TikTok DM."
       },
       "row": {
         "unknownAd": "Annons okänd",
@@ -2887,25 +2897,27 @@
       },
       "missing": {
         "noNetwork": "Klicket angav inte vilket annonsnätverk det kom från.",
-        "notConnected": "{network} är inte anslutet, så dess siffror visas inte.",
+        "notConnected": "{network} är inte anslutet, så det finns inga siffror.",
         "unavailable": "Siffrorna från {network} kunde inte läsas just nu.",
-        "notReturned": "{network} returnerade inte den här raden för perioden.",
+        "notReturned": "{network} returnerade inga siffror för den här raden i det valda intervallet.",
         "acrossNetworks": "Inte sammanlagt över nätverk. Välj ett nätverk för att se summan.",
-        "noNetworkData": "Inga siffror från annonsnätverket för dessa rader.",
+        "noNetworkData": "Inga siffror från annonsnätverket för den här raden.",
         "unsupported": "{network} har inte den här siffran.",
         "unsupportedHere": "{network} har den här siffran bara för: {levels}.",
-        "notReadYet": "Vi läser inte {network}s siffror ännu.",
-        "narrowed": "{network} ger siffror för hela kampanjen, så de visas inte med ett kanal- eller inkorgsfilter.",
-        "summedAds": "Med ett kanal- eller inkorgsfilter är raden summan av sina annonser, och nådda personer går inte att summera.",
+        "notReadYet": "ChatbotX kan inte läsa {network}s siffror ännu.",
+        "narrowed": "{network} ger bara siffror för en hel kampanj, så de visas inte med ett kanal- eller inkorgsfilter.",
+        "summedAds": "Med ett kanal- eller inkorgsfilter är raden summan av sina annonser, så räckvidd är inte tillgänglig.",
         "noBudget": "Ingen budget är satt på den här nivån.",
-        "otherCurrency": "Intäkter och kostnad är i olika valutor.",
+        "otherCurrency": "Intäkter och utgifter är i olika valutor, så de kan inte divideras.",
         "severalCurrencies": "Kostnaden är i flera valutor, så den delas inte med ordrar.",
         "noTotal": "Budgetar summeras inte.",
         "noTotalReach": "Summeras inte: en person kan se flera annonser.",
-        "reachRangeTooLong": "{network} ger räckvidd bara för perioder på upp till 92 dagar."
+        "reachRangeTooLong": "{network} ger bara räckvidd för intervall på upp till 92 dagar.",
+        "reachReadInParts": "{network} läser intervall över 365 dagar i två delar, så räckvidd kan inte läggas ihop."
       },
       "coverage": {
         "title": "Vissa siffror från annonsnätverket saknas. Våra egna siffror är kompletta.",
+        "titleSelection": "Vissa siffror från annonsnätverket saknas, så våra egna siffror för de annonskontona kan också vara ofullständiga.",
         "item": "{network}: {reason}",
         "notConnected": "inte anslutet",
         "stale": "siffror från {time}",
@@ -2914,24 +2926,24 @@
         "reasons": {
           "reconnectRequired": "anslut igen för att se siffrorna från annonsnätverket",
           "adAccountNotFound": "annonskontot hittades inte",
-          "accountThrottled": "nätverket begränsar förfrågningar för tillfället",
-          "appThrottled": "nätverket begränsar förfrågningar för tillfället",
-          "rateLimited": "nätverket begränsar förfrågningar för tillfället",
+          "accountThrottled": "nätverket begränsar åtkomsten för tillfället",
+          "appThrottled": "nätverket begränsar åtkomsten för tillfället",
+          "rateLimited": "nätverket begränsar åtkomsten för tillfället",
           "providerUnavailable": "nätverket svarar inte",
           "tooManyAds": "för många annonser att läsa",
           "tooMuchData": "för mycket data att läsa",
-          "rangeTooOld": "nätverket sparar inte så gammal data",
-          "notSupported": "vi läser inte dess siffror än"
+          "rangeTooOld": "nätverket har inte data så långt bakåt",
+          "notSupported": "vi kan inte läsa dess siffror än"
         }
       },
       "wholeDays": "Räknat i hela dagar: {from} – {to}.",
       "infoTip": {
         "title": "Så räknar den här sidan",
-        "body": "Varje nätverk (Meta, Google, TikTok) följer en regel: en konversation, ett telefonnummer eller en beställning går till kundens senaste annonsklick inom 7 dagar. Beställningar räknas också. Dagar före räkningens start visar \"-\". Rapporter som läses via API:et förblir som de var.",
+        "body": "Meta, Google och TikTok följer en regel: en konversation, ett telefonnummer eller en beställning går till kundens senaste annonsklick inom 7 dagar. Dagar före räkningens start visar \"-\".",
         "dismiss": "Uppfattat",
-        "linkClicks": "Metas klickkolumner använder nu länkklick (färre klick, lägre CTR, högre CPC). API:et behåller fälten för alla klick."
+        "linkClicks": "Metas klickkolumner använder nu länkklick (färre klick, lägre CTR, högre CPC)."
       },
-      "sortCurrency": "Sortera belopp i",
+      "sortCurrency": "Sortera efter valuta",
       "noMatch": "Inget matchar filtren",
       "notCountedTitle": "Inte räknat för den här perioden",
       "tooLarge": {
@@ -2940,7 +2952,8 @@
         "rangeTooLong": "Intervallet är längre än 366 dagar. Välj ett kortare intervall."
       },
       "rowActions": {
-        "seeContacts": "Visa kontakter som klickade på den här annonsen"
+        "seeContacts": "Visa kontakter som klickade på den här annonsen",
+        "seeContactsUnavailable": "Det går inte att visa kontakter som klickade: den här annonsen har för många kreativ"
       },
       "budget": {
         "daily": "Daglig",
@@ -2949,20 +2962,19 @@
           "campaign": "Kampanjbudget",
           "adSet": "Annonsgruppens budget"
         },
-        "shared": "Delad budget, kampanjer som använder den: {count}"
+        "shared": "Delad budget · {count, plural, one {# kampanj} other {# kampanjer}}"
       },
       "status": {
         "delivery": "Leverans: {status}",
-        "switchOn": "Brytare: på",
-        "switchOff": "Brytare: av",
         "review": "{count, plural, one {# granskningsanteckning} other {# granskningsanteckningar}}"
       },
       "drill": {
-        "label": "Visar inom",
-        "clear": "Visa alla"
+        "label": "Filtrerat på",
+        "clear": "Rensa"
       },
-      "summedAdsNote": "Med ett kanal- eller inkorgsfilter är nätverkets siffror för en kampanj eller annonsgrupp summan av de matchande annonserna, så räckvidd och frekvens visas inte.",
+      "summedAdsNote": "Med ett kanal- eller inkorgsfilter är nätverkets siffror för en kampanj eller annonsgrupp summan av de matchande annonserna, så räckvidd och frekvens är inte tillgängliga.",
       "performanceMaxNote": "Googles Performance Max-kampanjer ({count}) har inga annonsgrupper eller annonser, så den här fliken summerar till mindre än Kampanjer.",
+      "tiktokNote": "TikTok: GMV Max-kampanjer ingår inte (TikTok rapporterar dem separat), och köp räknar bara köp på webbplatsen.",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "Responsiv sökannons",
         "EXPANDED_TEXT_AD": "Utökad textannons",
@@ -2972,12 +2984,18 @@
         "RESPONSIVE_DISPLAY_AD": "Responsiv displayannons",
         "SHOPPING_PRODUCT_AD": "Shoppingannons",
         "APP_AD": "Appannons"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {annons} other {annonser}}",
+        "campaign": "{count, plural, one {kampanj} other {kampanjer}}",
+        "adSet": "{count, plural, one {annonsgrupp} other {annonsgrupper}}",
+        "adGroup": "{count, plural, one {annonsgrupp} other {annonsgrupper}}"
       }
     },
     "columnsDrawer": {
       "open": "Anpassa kolumner",
       "title": "Anpassa kolumner",
-      "description": "Välj kolumnerna i annonsrapporten. Varje ändring sparas åt dig.",
+      "description": "Välj kolumnerna som visas i annonstabellen. Ändringar sparas automatiskt.",
       "presets": "Mallar",
       "preset": {
         "performance": "Resultat",
@@ -2987,7 +3005,7 @@
         "delivery": "Leverans"
       },
       "shown": "Visas ({count})",
-      "reorderHint": "Dra i ett handtag för att ändra ordning, eller fokusera det och använd mellanslag och piltangenterna.",
+      "reorderHint": "Dra för att ändra ordning. Med tangentbord: fokusera handtaget, tryck mellanslag och använd sedan piltangenterna.",
       "move": "Flytta {column}",
       "search": "Sök kolumner"
     },
@@ -2999,7 +3017,6 @@
     "overviewCards": {
       "label": "Översiktskort",
       "edit": "Redigera kort",
-      "description": "Välj siffrorna som visas i översikten.",
       "networkLeftOut": "Utan siffror från {networks}.",
       "networkNone": "Inga siffror från något annonsnätverk ännu."
     },
@@ -3021,7 +3038,6 @@
     },
     "entity": {
       "statusColumn": "På/Av",
-      "selectColumn": "Välj rader",
       "select": "Välj {name}",
       "turnOnRow": "Slå på {name}",
       "turnOffRow": "Stäng av {name}",
@@ -3031,7 +3047,7 @@
       },
       "result": {
         "updated": "Ändrad",
-        "unchanged": "Redan inställd",
+        "unchanged": "Redan i det här läget",
         "rejected": "Inte ändrad",
         "unverified": "Inte bekräftad: kontrollera statusen innan du försöker igen"
       },
@@ -3042,13 +3058,13 @@
         "notSupported": "nätverket kan inte göra detta här ännu",
         "inventoryUnavailable": "annonskontot kan inte läsas just nu",
         "tooSoon": "ändrades för mindre än 30 sekunder sedan",
-        "throttled": "nätverket begränsar anrop: försök senare",
+        "throttled": "nätverket begränsar åtkomsten: försök igen senare",
         "permissionMissing": "anslutningen saknar behörighet",
         "reconnectRequired": "anslut annonsnätverket igen",
         "providerRejected": "nätverket avvisade ändringen",
         "providerUnavailable": "nätverket svarar inte",
         "writeUnconfirmed": "nätverket bekräftade inte ändringen",
-        "readBackFailed": "den nya statusen kunde inte läsas"
+        "readBackFailed": "den nya statusen kunde inte kontrolleras"
       },
       "bulk": {
         "label": "Valda rader",
@@ -3059,22 +3075,22 @@
         "clear": "Rensa val"
       },
       "confirm": {
-        "title": "{count, plural, one {Slå på # objekt?} other {Slå på # objekt?}}",
+        "title": "Slå på {count} {noun}?",
         "body": "När den är på kan den direkt börja använda din annonsbudget.",
-        "action": "{count, plural, one {Slå på} other {Slå på #}}"
+        "action": "Slå på"
       },
       "advice": {
         "label": "{count, plural, one {Behöver förbättras} other {Behöver förbättras (#)}}",
         "open": "Råd från annonsnätverket för {name} ({count})",
         "title": "Behöver förbättras",
         "openInNetwork": "Öppna i annonsnätverket",
-        "source": "Råd från annonsnätverket, inte från oss."
+        "source": "Råd från annonsnätverket, inte från oss.",
+        "noText": "Annonsnätverket skickade ingen beskrivning med det här rådet."
       }
     },
     "trackingLinks": {
       "create": "Skapa länk",
       "note": "För nätverk vi ännu inte kan ansluta: Zalo Ads, LINE Ads, Telegram Ads.",
-      "docsNote": "Länkformaten följer varje kanals dokumentation och har ännu inte testats på ett riktigt meddelande.",
       "empty": "Inga spårningslänkar än.",
       "deleted": "Länken raderades",
       "deleteTitle": "Radera den här länken?",
@@ -3083,33 +3099,35 @@
       "columns": {
         "ad": "Annons",
         "network": "Nätverk",
-        "inbox": "Kunder skriver till",
+        "inbox": "Mottagande inkorg",
         "actions": "Åtgärder"
       },
       "actions": {
         "copy": "Kopiera länk",
-        "enterCost": "Ange kostnad",
         "costs": "Kostnader",
         "viewReport": "Visa i Ads-rapporten",
         "menuAria": "Åtgärder för {name}"
       },
       "form": {
         "title": "Skapa en spårningslänk",
-        "description": "Namnge annonsen, välj var kunderna skriver till dig och klistra in länken i annonsen.",
+        "description": "Klistra in länken i din annons för att se vilken annons varje kund skriver från.",
         "name": "Annonsnamn",
         "namePlaceholder": "Banner Zalo januari",
         "campaign": "Kampanjnamn",
         "network": "Annonsnätverk",
-        "inbox": "Kunder skriver till",
+        "inbox": "Mottagande inkorg",
         "inboxPlaceholder": "Välj en inkorg",
-        "noInbox": "Ingen inkorg kan bära en spårningslänk. Anslut först en Messenger-, Instagram-, WhatsApp-, Telegram- eller LINE-inkorg.",
-        "noTelegramInbox": "Telegram Ads kan bara länka till en Telegram-bot. Anslut en Telegram-inkorg först."
+        "noInbox": "Ingen inkorg kan bära en spårningslänk än. Anslut först en Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- eller Zalo-inkorg.",
+        "noTelegramInbox": "Telegram Ads kan bara länka till en Telegram-bot. Anslut en Telegram-inkorg först.",
+        "greeting": "Hälsning",
+        "greetingHint": "Fylls i automatiskt i kundens Zalo-chattruta när de öppnar länken. Högst {max} tecken.",
+        "greetingPreview": "Förhandsgranskning av länken"
       },
       "ready": {
         "title": "Länken är klar",
         "paste": "Klistra in den här länken i annonsen:",
         "counted": "Kunder som trycker på länken och sedan skickar ett meddelande räknas för den här annonsen.",
-        "visibleRef": "Kunden ser \"/ref-…\" skrivet i meddelanderutan och måste skicka det oförändrat.",
+        "visibleRef": "Kundens meddelanderuta visar \"/ref-…\". Kunden måste skicka det oförändrat.",
         "telegramBot": "Telegram Ads måste länka till en Telegram-bot.",
         "done": "Klar"
       },
@@ -3119,7 +3137,7 @@
         "to": "Till datum",
         "amount": "Belopp",
         "currency": "Valuta",
-        "hint": "Kostnaden delas jämnt över de valda dagarna (resten på sista dagen).",
+        "hint": "Beloppet delas jämnt över de valda dagarna, med resten på sista dagen.",
         "saved": "Kostnaden sparades"
       },
       "costs": {
@@ -3140,7 +3158,8 @@
         "currencyMismatch": "Den här länkens kostnad är i en annan valuta. Använd samma valuta.",
         "generic": "Något gick fel. Försök igen.",
         "telegramNeedsBot": "Telegram Ads kan bara länka till en Telegram-bot. Välj en Telegram-inkorg.",
-        "invalidDate": "Ange ett giltigt datum."
+        "invalidDate": "Ange ett giltigt datum.",
+        "greetingNeedsZalo": "Bara en länk till en Zalo-inkorg har en hälsning."
       },
       "edit": {
         "title": "Redigera spårningslänk",

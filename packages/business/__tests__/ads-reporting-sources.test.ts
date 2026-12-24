@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
   return {
     gates,
     cache,
+    adAccountSelection: vi.fn(),
     findWorkspaceRow: vi.fn(),
     listConnectionRows: vi.fn(),
     listReportingAdAccounts: vi.fn(),
@@ -35,6 +36,10 @@ const mocks = vi.hoisted(() => {
     inFlight: { current: 0, max: 0 },
   }
 })
+
+vi.mock("../src/ads-settings/service", () => ({
+  adsSettingsService: { getAdAccountSelection: mocks.adAccountSelection },
+}))
 
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn() },
@@ -213,6 +218,7 @@ beforeEach(() => {
   mocks.cache.clear()
   mocks.inFlight.current = 0
   mocks.inFlight.max = 0
+  mocks.adAccountSelection.mockResolvedValue({ meta: null, tiktok: null })
   mocks.findWorkspaceRow.mockResolvedValue(undefined)
   mocks.listConnectionRows.mockResolvedValue([])
   mocks.listReportingAdAccounts.mockImplementation(async (token: string) => ({
@@ -814,5 +820,41 @@ describe("channelIntegrationLabel", () => {
       channelIntegrationLabel("whatsapp", { displayPhoneNumber: "+84 90" }),
     ).toBe("+84 90")
     expect(channelIntegrationLabel("whatsapp", null)).toBeNull()
+  })
+})
+
+describe("resolveReportingSources ad account selection", () => {
+  const twoSources = () => {
+    mocks.findWorkspaceRow.mockResolvedValue(workspaceRow())
+    mocks.listConnectionRows.mockResolvedValue([
+      connectionRow("1", "messenger"),
+    ])
+  }
+
+  test("every account is listed when nothing was chosen", async () => {
+    twoSources()
+
+    const result = await resolveReportingSources(WORKSPACE)
+
+    expect(result.selectedAccountIds).toBeNull()
+    expect(result.accounts.map((a) => a.id)).toHaveLength(2)
+  })
+
+  test("only the chosen accounts are listed, and the rest come back on request", async () => {
+    twoSources()
+    const all = (await resolveReportingSources(WORKSPACE)).accounts.map(
+      (a) => a.id,
+    )
+    const [chosen] = all
+    mocks.adAccountSelection.mockResolvedValue({ meta: [chosen], tiktok: null })
+
+    const narrowed = await resolveReportingSources(WORKSPACE)
+    const everything = await resolveReportingSources(WORKSPACE, {
+      includeUnselected: true,
+    })
+
+    expect(narrowed.accounts.map((a) => a.id)).toEqual([chosen])
+    expect(narrowed.selectedAccountIds).toEqual(new Set([chosen]))
+    expect(everything.accounts.map((a) => a.id)).toEqual(all)
   })
 })

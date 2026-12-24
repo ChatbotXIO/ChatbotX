@@ -163,6 +163,54 @@ describe("Integration.ensureFreshAuth", () => {
     expect(save).toHaveBeenCalledExactlyOnceWith(refreshedAuth)
   })
 
+  test("replayOnAuthFailure: false sends a rejected write once and rethrows, without refreshing", async () => {
+    const farFuture = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    const refreshAuth = vi.fn(async () => baseAuth(farFuture))
+    const write = vi.fn(() => {
+      throw new AuthException("token rejected")
+    })
+    const integration = new Integration({
+      name: "no-replay-fixture",
+      actions: { write },
+      handleRequest: async () => "ok",
+      disconnect: async () => undefined,
+      refreshAuth,
+    })
+    const { ctx } = makeContext(baseAuth(farFuture))
+
+    await expect(
+      integration.runAction("write", { ctx }, { replayOnAuthFailure: false }),
+    ).rejects.toBeInstanceOf(AuthException)
+    expect(write).toHaveBeenCalledTimes(1)
+    expect(refreshAuth).not.toHaveBeenCalled()
+  })
+
+  test("replayOnAuthFailure: false still refreshes an expiring token before the one send", async () => {
+    const newAuth = baseAuth(
+      new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    )
+    const refreshAuth = vi.fn(async () => newAuth)
+    const write = vi.fn(() => "ok")
+    const integration = new Integration({
+      name: "no-replay-proactive-fixture",
+      actions: { write },
+      handleRequest: async () => "ok",
+      disconnect: async () => undefined,
+      refreshAuth,
+    })
+    const { ctx } = makeContext(
+      baseAuth(new Date(Date.now() + 60 * 1000).toISOString()),
+    )
+
+    await integration.runAction(
+      "write",
+      { ctx },
+      { replayOnAuthFailure: false },
+    )
+    expect(refreshAuth).toHaveBeenCalledTimes(1)
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
   test("logs at info level when a rejected token is refreshed on demand", async () => {
     const infoSpy = vi
       .spyOn(sdkLogger, "info")

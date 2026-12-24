@@ -86,11 +86,13 @@ export function AdsReportStateNotice({
   return (
     <div className="flex flex-col items-center gap-1 py-6 text-center">
       <p className="font-medium text-sm">{t(copyKeyOf(block, "title"))}</p>
-      <p className="text-muted-foreground text-sm">
-        {t(bodyKeyOf(block, reason, allAccounts), {
-          minutes: minutesOf(retryAfterSeconds),
-        })}
-      </p>
+      {block === "noAds" ? null : (
+        <p className="text-muted-foreground text-sm">
+          {t(bodyKeyOf(block, reason, allAccounts), {
+            minutes: minutesOf(retryAfterSeconds),
+          })}
+        </p>
+      )}
       {retry && canRetry(block, reason) ? (
         <Button
           className="mt-2"
@@ -220,11 +222,13 @@ export function AdsReportStatePanel({
         <h2 className="font-semibold text-lg">
           {t(copyKeyOf(copyKey, "title"))}
         </h2>
-        <p className="max-w-prose text-muted-foreground text-sm">
-          {t(bodyKeyOf(copyKey, reason, allAccounts), {
-            minutes: minutesOf(retryAfterSeconds),
-          })}
-        </p>
+        {copyKey === "noAds" ? null : (
+          <p className="max-w-prose text-muted-foreground text-sm">
+            {t(bodyKeyOf(copyKey, reason, allAccounts), {
+              minutes: minutesOf(retryAfterSeconds),
+            })}
+          </p>
+        )}
         {action?.href ? (
           <Link
             className={buttonVariants({ className: "mt-3" })}

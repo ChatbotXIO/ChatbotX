@@ -27,7 +27,7 @@ export function AdsViewSheet({
   title,
 }: {
   children: React.ReactNode
-  description: string
+  description?: string
   onOpenChange: (open: boolean) => void
   onReset: () => void
   open: boolean
@@ -39,7 +39,9 @@ export function AdsViewSheet({
       <SheetContent className="w-full gap-0 sm:max-w-md">
         <SheetHeader className="border-b">
           <SheetTitle>{title}</SheetTitle>
-          <SheetDescription>{description}</SheetDescription>
+          {description ? (
+            <SheetDescription>{description}</SheetDescription>
+          ) : null}
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
           {children}
@@ -68,7 +70,7 @@ export function AdsViewToggle({
   checked: boolean
   /** The last column or card cannot be turned off. */
   disabled?: boolean
-  help: string
+  help: string | null
   label: string
   onCheckedChange: (checked: boolean) => void
 }) {
@@ -77,7 +79,9 @@ export function AdsViewToggle({
     <li className="flex items-start justify-between gap-3 py-2">
       <label className="flex min-w-0 flex-col" htmlFor={id}>
         <span className="font-medium text-sm">{label}</span>
-        <span className="text-muted-foreground text-xs">{help}</span>
+        {help ? (
+          <span className="text-muted-foreground text-xs">{help}</span>
+        ) : null}
       </label>
       <Switch
         checked={checked}

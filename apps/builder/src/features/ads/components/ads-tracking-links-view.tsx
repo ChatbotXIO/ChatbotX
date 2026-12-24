@@ -51,7 +51,6 @@ function LinkRow({
   onCosts,
   onDelete,
   onEdit,
-  onEnterCost,
   workspaceId,
 }: {
   canManage: boolean
@@ -59,24 +58,30 @@ function LinkRow({
   onCosts: () => void
   onDelete: () => void
   onEdit: () => void
-  onEnterCost: () => void
   workspaceId: string
 }) {
   const t = useTranslations()
   const { handleCopy } = useClipboard()
   return (
     <TableRow>
-      <TableCell className="whitespace-normal">
-        <p className="break-words font-medium">{link.name}</p>
+      <TableCell className="max-w-64">
+        <p className="truncate font-medium" title={link.name}>
+          {link.name}
+        </p>
         {link.campaignName ? (
-          <p className="break-words text-muted-foreground text-xs">
+          <p
+            className="truncate text-muted-foreground text-xs"
+            title={link.campaignName ?? undefined}
+          >
             {link.campaignName}
           </p>
         ) : null}
       </TableCell>
       <TableCell>{NETWORK_LABELS[link.network]}</TableCell>
-      <TableCell className="whitespace-normal">
-        <p className="break-words">{link.inboxName}</p>
+      <TableCell className="max-w-56">
+        <p className="truncate" title={link.inboxName ?? undefined}>
+          {link.inboxName}
+        </p>
         <p className="text-muted-foreground text-xs">
           {isTrackingChannel(link.channel)
             ? t(CHANNEL_LABEL_KEY[link.channel])
@@ -104,7 +109,7 @@ function LinkRow({
           >
             <EllipsisIcon aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="min-w-max">
             {link.url ? (
               <DropdownMenuItem
                 onClick={() => link.url && handleCopy(link.url)}
@@ -113,14 +118,9 @@ function LinkRow({
               </DropdownMenuItem>
             ) : null}
             {canManage ? (
-              <>
-                <DropdownMenuItem onClick={onEdit}>
-                  {t("actions.edit")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onEnterCost}>
-                  {t("ads.trackingLinks.actions.enterCost")}
-                </DropdownMenuItem>
-              </>
+              <DropdownMenuItem onClick={onEdit}>
+                {t("actions.edit")}
+              </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem onClick={onCosts}>
               {t("ads.trackingLinks.actions.costs")}
@@ -159,7 +159,8 @@ export function AdsTrackingLinksView({
   const t = useTranslations()
   const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
-  const [costFor, setCostFor] = useState<TrackingLink | null>(null)
+  // The costs list is the one place for costs; "Enter cost" is its next step, then back to the list.
+  const [enteringCost, setEnteringCost] = useState(false)
   const [costsFor, setCostsFor] = useState<TrackingLink | null>(null)
   const [deleting, setDeleting] = useState<TrackingLink | null>(null)
   const [editing, setEditing] = useState<TrackingLink | null>(null)
@@ -189,10 +190,9 @@ export function AdsTrackingLinksView({
         }
         title={t("ads.nav.trackingLinks")}
       />
-      <div className="flex flex-col gap-1 text-muted-foreground text-sm">
-        <p>{t("ads.trackingLinks.note")}</p>
-        <p>{t("ads.trackingLinks.docsNote")}</p>
-      </div>
+      <p className="text-muted-foreground text-sm">
+        {t("ads.trackingLinks.note")}
+      </p>
       {links.isPending ? (
         <div aria-busy="true" className="flex flex-col gap-2">
           {SKELETON_KEYS.map((key) => (
@@ -246,7 +246,6 @@ export function AdsTrackingLinksView({
                   onCosts={() => setCostsFor(link)}
                   onDelete={() => setDeleting(link)}
                   onEdit={() => setEditing(link)}
-                  onEnterCost={() => setCostFor(link)}
                   workspaceId={workspaceId}
                 />
               ))}
@@ -269,17 +268,18 @@ export function AdsTrackingLinksView({
           workspaceId={workspaceId}
         />
       ) : null}
-      {costFor ? (
+      {costsFor && enteringCost ? (
         <AdsTrackingLinkCostDialog
-          link={costFor}
-          onOpenChange={(open) => (open ? undefined : setCostFor(null))}
+          link={costsFor}
+          onOpenChange={(open) => (open ? undefined : setEnteringCost(false))}
           workspaceId={workspaceId}
         />
       ) : null}
-      {costsFor ? (
+      {costsFor && !enteringCost ? (
         <AdsTrackingLinkCostsDialog
           canManage={canManage}
           link={costsFor}
+          onEnterCost={() => setEnteringCost(true)}
           onOpenChange={(open) => (open ? undefined : setCostsFor(null))}
           workspaceId={workspaceId}
         />

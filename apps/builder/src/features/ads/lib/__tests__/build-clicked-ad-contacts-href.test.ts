@@ -47,6 +47,26 @@ describe("buildClickedAdContactsHref", () => {
     )
   })
 
+  test("clickedAdKeys become adKeys next to the row's adKey", () => {
+    const { contactFilter } = parseHref(
+      buildClickedAdContactsHref({
+        workspaceId: "1",
+        network: "tiktok",
+        adKey: "v2-1",
+        clickedAdKeys: ["v2-1", "c1", "c2"],
+        from: "2026-12-01T00:00:00Z",
+        to: "2026-12-02T00:00:00Z",
+      }),
+    )
+    expect(contactFilter.conditions[0].adClick).toMatchObject({
+      adKey: "v2-1",
+      adKeys: ["v2-1", "c1", "c2"],
+    })
+    expect(contactFilterCriteriaSchema.safeParse(contactFilter).success).toBe(
+      true,
+    )
+  })
+
   test("the Ad unknown row keeps adKey null and leaves out empty scopes", () => {
     const { contactFilter } = parseHref(
       buildClickedAdContactsHref({

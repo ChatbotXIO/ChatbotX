@@ -211,7 +211,6 @@ export function AdsOverviewCards({
       {body()}
       {preferences.isReady ? (
         <AdsViewSheet
-          description={t("ads.overviewCards.description")}
           onOpenChange={setEditing}
           onReset={() => preferences.saveOverviewCards(null)}
           open={editing}
@@ -223,7 +222,7 @@ export function AdsOverviewCards({
                 checked={cards.includes(id)}
                 // At least one card stays on.
                 disabled={cards.length === 1 && cards[0] === id}
-                help={t(columnHelpKey(id))}
+                help={columnHelpKey(id) ? t(columnHelpKey(id) as string) : null}
                 key={id}
                 label={t(columnLabelKey(id))}
                 onCheckedChange={(checked) => toggle(id, checked)}

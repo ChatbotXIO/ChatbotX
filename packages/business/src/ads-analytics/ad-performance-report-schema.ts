@@ -253,9 +253,10 @@ export const networkMetricsShape = {
 export type NetworkMetrics = z.infer<z.ZodObject<typeof networkMetricsShape>>
 
 /**
- * Google's own conversion columns (`ads-stage-1-statistics-plan.md` §4 PR 4):
- * null for a network that has none (Meta). Only the attribution report has
- * them; the older reports keep `networkMetricsShape`.
+ * A network's own extra columns: Google's conversion columns (stage 1 PR 4)
+ * and TikTok's two conversation numbers (PR 5), null for a network that has
+ * none. Only the attribution report has them; the older reports keep
+ * `networkMetricsShape`.
  */
 export const conversionMetricsShape = {
   conversions: z
@@ -273,6 +274,18 @@ export const conversionMetricsShape = {
     .nullable()
     .describe(
       "Google `metrics.all_conversions`: every conversion action, also those not counted in Conversions.",
+    ),
+  tiktokDirectMessageConversations: z
+    .number()
+    .nullable()
+    .describe(
+      "TikTok `messaging_total_conversation_tiktok_direct_message`: conversations in TikTok direct messages TikTok attributes to the ad. Never added to `tiktokMessagingAppConversations` or to our `conversations`.",
+    ),
+  tiktokMessagingAppConversations: z
+    .number()
+    .nullable()
+    .describe(
+      "TikTok `messaging_total_conversation_instant_messaging_app`: conversations started in an instant messaging app (Messenger, WhatsApp, Zalo, LINE, ...) TikTok attributes to the ad.",
     ),
 }
 export type ConversionMetrics = z.infer<

@@ -8,6 +8,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/popover"
 import { ExternalLinkIcon, LightbulbIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { adviceTypeLabel } from "../lib/advice-type-label"
 
 /**
  * "Cần cải thiện": the network's own advice for the row, only when it sent
@@ -40,32 +41,44 @@ export function AdsEntityAdvice({
           {t("ads.entity.advice.title")}
         </p>
         <ul className="flex flex-col gap-3">
-          {advice.map((item, index) => (
-            <li
-              className="flex flex-col gap-1 text-sm"
-              // Meta sends no id for an item: its position is its identity here.
-              // biome-ignore lint/suspicious/noArrayIndexKey: the list is read only
-              key={index}
-            >
-              {item.body ? <span>{item.body}</span> : null}
-              {item.liftEstimate ? (
-                <span className="text-muted-foreground text-xs">
-                  {item.liftEstimate}
-                </span>
-              ) : null}
-              {item.url ? (
-                <a
-                  className="inline-flex items-center gap-1 text-primary text-xs hover:underline"
-                  href={item.url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {t("ads.entity.advice.openInNetwork")}
-                  <ExternalLinkIcon aria-hidden className="size-3" />
-                </a>
-              ) : null}
-            </li>
-          ))}
+          {advice.map((item, index) => {
+            const typeLabel = adviceTypeLabel(item.type)
+            return (
+              <li
+                className="flex flex-col gap-1 text-sm"
+                // The networks send no id for an item: its position is its identity here.
+                // biome-ignore lint/suspicious/noArrayIndexKey: the list is read only
+                key={index}
+              >
+                {/* The network's type code, humanized: Google and TikTok send a code, no sentence. */}
+                {typeLabel ? (
+                  <span className="font-medium">{typeLabel}</span>
+                ) : null}
+                {item.body ? <span>{item.body}</span> : null}
+                {item.body || typeLabel ? null : (
+                  <span className="text-muted-foreground">
+                    {t("ads.entity.advice.noText")}
+                  </span>
+                )}
+                {item.liftEstimate ? (
+                  <span className="text-muted-foreground text-xs">
+                    {item.liftEstimate}
+                  </span>
+                ) : null}
+                {item.url ? (
+                  <a
+                    className="inline-flex items-center gap-1 text-primary text-xs hover:underline"
+                    href={item.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {t("ads.entity.advice.openInNetwork")}
+                    <ExternalLinkIcon aria-hidden className="size-3" />
+                  </a>
+                ) : null}
+              </li>
+            )
+          })}
         </ul>
         <p className="mt-3 text-muted-foreground text-xs">
           {t("ads.entity.advice.source")}

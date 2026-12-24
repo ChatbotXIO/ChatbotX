@@ -184,6 +184,33 @@ describe.skipIf(!databaseUrl)("clickedAd exact selector (adClick)", () => {
       ).toEqual({ ids: [noGroup], count: 1 })
     }))
 
+  test("adKeys match every stored key of one ad (Upgraded Smart+ creatives)", () =>
+    run(async (tx) => {
+      const w = await seedWorld(tx, "clicked-ad-keys")
+      const creativeA = await w.contactWith([
+        { provider: "tiktok", adId: "c1" },
+      ])
+      const creativeB = await w.contactWith([
+        { provider: "tiktok", adId: "c2" },
+      ])
+      await w.contactWith([{ provider: "tiktok", adId: "other" }])
+      expect(
+        await listAndCount(tx, w.workspaceId, [
+          {
+            field: "clickedAd",
+            operator: "in",
+            adClick: {
+              from: FROM,
+              to: TO,
+              network: "tiktok",
+              adKey: "v2-1",
+              adKeys: ["v2-1", "c1", "c2"],
+            },
+          },
+        ]),
+      ).toEqual({ ids: sorted(creativeA, creativeB), count: 2 })
+    }))
+
   test("non-numeric ad ids match exactly", () =>
     run(async (tx) => {
       const w = await seedWorld(tx, "clicked-ad-text")

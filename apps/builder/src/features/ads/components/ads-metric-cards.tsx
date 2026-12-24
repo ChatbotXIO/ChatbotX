@@ -16,16 +16,21 @@ export function MetricCard({
   return (
     <Card
       className={cn(
-        "gap-1 px-4 py-3",
+        "min-w-0 gap-1 px-4 py-3",
         source === "facebook" &&
           "border-transparent bg-blue-50 dark:bg-blue-950/40",
       )}
     >
-      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dt className="truncate text-muted-foreground text-sm" title={label}>
+        {label}
+      </dt>
       <dd className="font-semibold text-xl tabular-nums tracking-tight">
         {value}
         {hint ? (
-          <span className="block font-normal text-muted-foreground text-xs tracking-normal">
+          <span
+            className="block truncate font-normal text-muted-foreground text-xs tracking-normal"
+            title={hint}
+          >
             {hint}
           </span>
         ) : null}

@@ -1,6 +1,7 @@
 import {
   adsPhoneCountModes,
   contactActivityAdProviders,
+  MAX_CLICKED_AD_KEYS,
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
@@ -63,6 +64,8 @@ export const attributedAdsSortKeys = z.enum([
   "conversions",
   "conversionsValue",
   "allConversions",
+  "tiktokDirectMessageConversations",
+  "tiktokMessagingAppConversations",
 ])
 export type AttributedAdsSortKey = z.infer<typeof attributedAdsSortKeys>
 
@@ -220,7 +223,7 @@ const deliveryShape = {
     .number()
     .int()
     .describe(
-      "All clicks (Meta `clicks`), as before; `linkClicks` are the link clicks.",
+      'All clicks (Meta `clicks`), as before; `linkClicks` are the link clicks. Google: every click on the ad. TikTok: destination clicks (`clicks`, "Clicks (destination)").',
     ),
   ctr: networkMetricsShape.ctr.describe(
     "All-click CTR, in percent; null with no impression.",
@@ -232,7 +235,7 @@ const deliveryShape = {
     "Spend per 1,000 impressions; null with no impression.",
   ),
   reach: networkMetricsShape.reach.describe(
-    "People reached, the network's own number at the row's level; never added up (null on a row summed from its ads). Google: campaign rows only, and only for ranges up to 92 days (`networkCoverage[].reachNotRead`).",
+    "People reached, the network's own number at the row's level; never added up (null on a row summed from its ads). Google: campaign rows only, and only for ranges up to 92 days (`networkCoverage[].reachNotRead`). TikTok: every level, but null over 365 days (read in two parts) and on an Upgraded Smart+ ad made of several creatives.",
   ),
   ...conversionMetricsShape,
 }
@@ -277,7 +280,7 @@ const networkDataSchema = z
   })
   .nullable()
   .describe(
-    "What the ad network reports for the range, in the ad account's timezone. Without `channel` and `inboxIds`, the network's own numbers at the row's level (a campaign's reach is the campaign's, never a sum of its ads). With `channel` or `inboxIds`, an ad row keeps the whole ad's numbers; a campaign or ad set row (Meta and Google) is the sum of only its ads that have our numbers in that scope (ratios recomputed, `reach` and `frequency` null; a whole campaign's spend is never shown as filtered spend): the delivery of the selected ads, not only of the impressions that reached that inbox. TikTok none yet. Null when the network did not return the row or could not be read (`networkCoverage`). `networkCoverage[].metricBasis` says which applies. `networkCapabilities` says which columns a network fills at which level: a column it does not list is null, not 0.",
+    "What the ad network reports for the range, in the ad account's timezone. Without `channel` and `inboxIds`, the network's own numbers at the row's level (a campaign's reach is the campaign's, never a sum of its ads). With `channel` or `inboxIds`, an ad row keeps the whole ad's numbers; a campaign or ad set row (Meta, Google and TikTok) is the sum of only its ads that have our numbers in that scope (ratios recomputed, `reach` and `frequency` null; a whole campaign's spend is never shown as filtered spend): the delivery of the selected ads, not only of the impressions that reached that inbox. TikTok (every advertiser of the connection, each in its own currency): destination clicks, website purchases, value and ROAS, paid comments, and its two conversation numbers kept apart (`tiktokDirectMessageConversations`, `tiktokMessagingAppConversations`); an Upgraded Smart+ ad is one row with its creatives added up. Null when the network did not return the row or could not be read (`networkCoverage`). `networkCoverage[].metricBasis` says which applies. `networkCapabilities` says which columns a network fills at which level: a column it does not list is null, not 0.",
   )
 
 export const attributedAdsRowSchema = z.object({
@@ -293,7 +296,20 @@ export const attributedAdsRowSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "`level: ad` only: the ad as the click names it (Meta: ad id; Google: `<adGroupId>~<adId>`; TikTok: the id the click carried). Null on an `Ad unknown` row (the click had no ad id; one row per network and campaign the click carried) and on every campaign row.",
+      "`level: ad` only: the ad as the click names it (Meta: ad id; Google: `<adGroupId>~<adId>`; TikTok: the ad the seller sees, `ad_id_v2`, when the TikTok connection lists the clicked id, so every creative of an Upgraded Smart+ ad is one row; else the id the click carried). Null on an `Ad unknown` row (the click had no ad id; one row per network and campaign the click carried) and on every campaign row.",
+    ),
+  clickedAdKeys: z
+    .array(z.string())
+    .max(MAX_CLICKED_AD_KEYS)
+    .optional()
+    .describe(
+      "`level: ad`, TikTok Upgraded Smart+ only: the keys the stored clicks of this ad carry (its `adKey` and the creative ids that name it), present only when they differ from `adKey`. Use them as `adKeys` of the `clickedAd` contact filter to list the contacts who clicked this ad; `adKey` alone would miss the clicks that carry a creative id. Omitted otherwise.",
+    ),
+  clickedContactsUnavailable: z
+    .literal(true)
+    .optional()
+    .describe(
+      `\`level: ad\`, TikTok Upgraded Smart+ only: \`true\` when this ad's stored click keys are more than the ${MAX_CLICKED_AD_KEYS} the \`clickedAd\` contact filter accepts, so \`clickedAdKeys\` is omitted instead of cut and the contacts who clicked this ad cannot be listed from this row. Omitted otherwise.`,
     ),
   unnamedAd: z
     .object({
@@ -328,7 +344,7 @@ export const attributedAdsRowSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "`level: ad` and `adSet`: the ad set the ad is in (an ad set row: its own id). Meta: the one Meta lists the ad under now. Google: the ad group of `adKey` (a Google ad never leaves its ad group). Null on campaign rows, on TikTok rows and on an `Ad set unknown` row (one per network and campaign: a Meta ad not in Meta's current list, or the click had no ad id).",
+      "`level: ad` and `adSet`: the ad set the ad is in (an ad set row: its own id). Meta: the one Meta lists the ad under now. Google: the ad group of `adKey` (a Google ad never leaves its ad group). TikTok: the ad group of the ad. Null on campaign rows and on an `Ad set unknown` row (one per network and campaign: a Meta ad not in Meta's current list, or the click had no ad id).",
     ),
   adSetName: z
     .string()
@@ -338,7 +354,7 @@ export const attributedAdsRowSchema = z.object({
     .string()
     .nullable()
     .describe(
-      "The ad account of the row when the network returned it (Meta: `act_<id>`, for an Ads Manager link; Google: the customer id); null otherwise.",
+      "The ad account of the row when the network returned it (Meta: `act_<id>`, for an Ads Manager link; Google: the customer id; TikTok: the advertiser id); null otherwise.",
     ),
   ...ownMetricsShape,
   networkData: networkDataSchema,
@@ -350,7 +366,7 @@ const networkCoverageSchema = z.object({
   state: z
     .enum(["connected", "partial", "notConnected", "unavailable"])
     .describe(
-      "`connected`: the network's numbers are in `networkData`. `partial`: they are, except for some ad accounts that could not be read now (`excludedAccountCount`; 0 when the ad account list itself was incomplete) — their rows and totals are missing those accounts (see `reason`). `notConnected`: the workspace has no reporting connection for it. `unavailable`: it could not be read now or has no report yet (see `reason`); our own numbers are still complete.",
+      "`connected`: the network's numbers are in `networkData`. `partial`: they are, except for some ad accounts that could not be read now (`excludedAccountCount`; 0 when the ad account list itself was incomplete) — their rows and totals are missing those accounts (see `reason`). `notConnected`: the workspace has no reporting connection for it. `unavailable`: it could not be read now or has no report yet (see `reason`); our own numbers are still complete unless `accountSelectionNarrows` is true.",
     ),
   reason: z
     .enum([
@@ -367,7 +383,7 @@ const networkCoverageSchema = z.object({
     ])
     .optional()
     .describe(
-      "Why `unavailable` or `partial`. `notSupported`: we do not read this network's numbers yet (TikTok).",
+      "Why `unavailable` or `partial`. `notSupported`: we do not read this network's numbers.",
     ),
   excludedAccountCount: z
     .number()
@@ -377,6 +393,12 @@ const networkCoverageSchema = z.object({
       "`partial` only: how many known ad accounts are missing from the network's numbers.",
     ),
   retryAfterSeconds: z.number().optional(),
+  accountSelectionNarrows: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present when the workspace chose this network's ad accounts (`ads.getSettings`) and the network is not fully read: our own numbers of ads whose account could not be confirmed are left out too, so they may be incomplete.",
+    ),
   dataLevel: attributedAdsLevels
     .nullable()
     .describe(
@@ -395,10 +417,16 @@ const networkCoverageSchema = z.object({
       "Google: the account's Performance Max campaigns. Google has no ad group and no ad under them, so the ad set and ad levels add up to less than the campaigns.",
     ),
   reachNotRead: z
-    .enum(["rangeTooLong"])
+    .enum(["rangeTooLong", "readInParts"])
     .optional()
     .describe(
-      "Google: why `reach` is null on every campaign row. `rangeTooLong`: Google reads reach only for ranges up to 92 days.",
+      "Why `reach` is null on every row. `rangeTooLong` (Google, campaign rows): Google reads reach only for ranges up to 92 days. `readInParts` (TikTok): TikTok reports at most 365 days at a time, so a longer range is read in parts and people reached cannot be added up.",
+    ),
+  gmvMaxNotIncluded: z
+    .literal(true)
+    .optional()
+    .describe(
+      "TikTok: GMV Max campaigns (TikTok Shop) are not in TikTok's ad reports (`/gmv_max/report/get/`), so they have no rows and are not in the totals.",
     ),
   timezone: z
     .string()

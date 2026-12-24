@@ -36,6 +36,8 @@ export const networkData = (patch: Partial<NetworkData> = {}): NetworkData => ({
   conversions: null,
   conversionsValue: null,
   allConversions: null,
+  tiktokDirectMessageConversations: null,
+  tiktokMessagingAppConversations: null,
   budget: null,
   status: "active",
   configuredStatus: "ACTIVE",

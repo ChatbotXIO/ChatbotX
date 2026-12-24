@@ -57,6 +57,8 @@ type ColumnDef =
       field: NetworkField
       /** The networks that fill this column from another field (Meta click columns: link clicks). */
       fieldByNetwork?: Partial<Record<Network, NetworkField>>
+      /** The only networks that have this column; absent = every network. */
+      networks?: readonly Network[]
       format: NetworkFormat
       messageKey: string
     }
@@ -77,6 +79,7 @@ const metric = (
   field: NetworkField,
   format: NetworkFormat,
   fieldByNetwork?: Partial<Record<Network, NetworkField>>,
+  networks?: readonly Network[],
 ): ColumnDef => ({
   kind: "metric",
   group: "network",
@@ -84,6 +87,7 @@ const metric = (
   format,
   messageKey: field,
   ...(fieldByNetwork ? { fieldByNetwork } : {}),
+  ...(networks ? { networks } : {}),
 })
 
 /** Drawer order: ours, then the network's. */
@@ -122,23 +126,33 @@ export const ADS_COLUMNS = {
   },
   impr: metric("impressions", "count"),
   reach: metric("reach", "count"),
-  freq: metric("frequency", "decimal"),
+  freq: metric("frequency", "decimal", undefined, ["meta"]),
   // Meta's click columns are its link clicks; the API keeps the all-click fields.
   click: metric("clicks", "count", { meta: "linkClicks" }),
   cpm: metric("cpm", "money"),
   ctr: metric("ctr", "percent", { meta: "linkCtr" }),
-  newmsg: metric("newMessagingConversations", "count"),
-  start: metric("messagingConversationsStarted", "count"),
-  leads: metric("leads", "count"),
+  newmsg: metric("newMessagingConversations", "count", undefined, ["meta"]),
+  start: metric("messagingConversationsStarted", "count", undefined, [
+    "meta",
+    "google",
+  ]),
+  leads: metric("leads", "count", undefined, ["meta"]),
   cpc: metric("cpc", "money", { meta: "linkCpc" }),
   buy: metric("purchases", "count"),
   bval: metric("purchaseValue", "money"),
   roas: metric("purchaseRoas", "decimal"),
-  cmt: metric("comments", "count"),
+  cmt: metric("comments", "count", undefined, ["meta", "tiktok"]),
   // Google's own conversion columns (Google may count part of a conversion).
-  gconv: metric("conversions", "decimal"),
-  gcval: metric("conversionsValue", "money"),
-  gall: metric("allConversions", "decimal"),
+  gconv: metric("conversions", "decimal", undefined, ["google"]),
+  gcval: metric("conversionsValue", "money", undefined, ["google"]),
+  gall: metric("allConversions", "decimal", undefined, ["google"]),
+  // TikTok's two conversation numbers, never added together or to ours.
+  ttdm: metric("tiktokDirectMessageConversations", "count", undefined, [
+    "tiktok",
+  ]),
+  ttapp: metric("tiktokMessagingAppConversations", "count", undefined, [
+    "tiktok",
+  ]),
 } as const satisfies Record<string, ColumnDef>
 
 export type AdsColumnId = keyof typeof ADS_COLUMNS
@@ -148,8 +162,18 @@ export const columnDef = (id: AdsColumnId): ColumnDef => ADS_COLUMNS[id]
 
 export const columnLabelKey = (id: AdsColumnId): string =>
   `ads.attributed.columns.${ADS_COLUMNS[id].messageKey}`
-export const columnHelpKey = (id: AdsColumnId): string =>
-  `ads.attributed.help.${ADS_COLUMNS[id].messageKey}`
+/** Columns whose title says it all: no help icon, no help line. */
+const COLUMNS_WITHOUT_HELP: ReadonlySet<string> = new Set([
+  "impressions",
+  "purchases",
+  "purchaseValue",
+  "comments",
+  "costPerClosedOrder",
+])
+export const columnHelpKey = (id: AdsColumnId): string | null =>
+  COLUMNS_WITHOUT_HELP.has(ADS_COLUMNS[id].messageKey)
+    ? null
+    : `ads.attributed.help.${ADS_COLUMNS[id].messageKey}`
 
 /** The five column presets; "performance" is the default and what Reset gives. */
 export const ADS_COLUMN_PRESETS = {
@@ -181,7 +205,16 @@ export const ADS_COLUMN_PRESETS = {
     "bval",
     "roas",
   ],
-  messages: ["conv", "phone", "newmsg", "start", "spend", "cpc"],
+  messages: [
+    "conv",
+    "phone",
+    "newmsg",
+    "start",
+    "ttdm",
+    "ttapp",
+    "spend",
+    "cpc",
+  ],
   delivery: [
     "bud",
     "spend",
@@ -224,6 +257,25 @@ export const DEFAULT_OVERVIEW_CARDS: readonly OverviewCardId[] = [
   "cpm",
   "cpo",
 ]
+
+/**
+ * The columns that exist for the network picked in the filter: a column only
+ * some networks have (TikTok's conversations, Google's conversions) is dropped
+ * when another network is picked. With no network picked every column stays:
+ * a row of a network without it shows "-".
+ */
+export const columnsFor = (
+  columns: readonly AdsColumnId[],
+  network: Network | null,
+): AdsColumnId[] =>
+  columns.filter((id) => {
+    const def = columnDef(id)
+    return (
+      network === null ||
+      def.kind !== "metric" ||
+      (def.networks?.includes(network) ?? true)
+    )
+  })
 
 /** The saved ids this registry still knows, once each, in their saved order. */
 function knownIds<T extends string>(

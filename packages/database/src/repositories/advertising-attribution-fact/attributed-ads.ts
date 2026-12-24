@@ -1,5 +1,6 @@
 import { type DatabaseClient, db, type SQL, sql } from "../../client"
 import type {
+  AdsAdOwnershipNetwork,
   AdsPhoneCountMode,
   ContactActivityAdProvider,
 } from "../../partials"
@@ -10,8 +11,22 @@ import {
   reportRowsWhere,
 } from "./repository"
 
+/** A network the workspace narrowed to some of its ad accounts (`AdsSettings`); `adAccountIds` are 1 to 500 ids. */
+export type AdAccountSelection = {
+  network: AdsAdOwnershipNetwork
+  adAccountIds: string[]
+}
+
 /** What the per-ad report reads: a workspace's attributed facts in `[from, to)` and the filters. */
-export type AttributedAdsScope = ReportRowsScope
+export type AttributedAdsScope = ReportRowsScope & {
+  /**
+   * The workspace's ad account selection, per narrowed network. A fact of such
+   * a network counts when it carries no ad and no campaign id, or its ad (or,
+   * with no ad, its campaign) is recorded in `AdsAdOwnership` under a chosen
+   * account. Unset (or a network not listed) keeps every fact of the network.
+   */
+  adAccountSelections?: AdAccountSelection[]
+}
 
 /**
  * The identity facts are grouped by (additive counts are mapped onto report
@@ -63,10 +78,26 @@ export type ParentsOfAd = {
   adSetId: string | null
 }
 
-/** How facts become report rows: per ad, or per campaign or ad set with the parents of each ad. */
-export type AttributedRowGrouping =
+/**
+ * A clicked id that names another ad of the same network: a TikTok Upgraded
+ * Smart+ creative's `ad_id` names its ad (`ad_id_v2`). Facts keep the id the
+ * click carried; the report groups them under `canonical`.
+ */
+export type AdKeyAlias = {
+  network: ContactActivityAdProvider
+  adKey: string
+  canonical: string
+}
+
+/**
+ * How facts become report rows: per ad, or per campaign or ad set with the
+ * parents of each ad; `adKeyAliases` first maps clicked ids to the ad they
+ * name, so distinct phones are counted over all of an ad's creatives at once.
+ */
+export type AttributedRowGrouping = { adKeyAliases?: AdKeyAlias[] } & (
   | { level: "ad" }
   | { level: "campaign" | "adSet"; parentsOfAd: ParentsOfAd[] }
+)
 
 /** `storedCampaignId`: the smallest campaign the row's facts stored (resolves an ad the network does not list). */
 export type AttributedPhoneRow = AttributedRowKey & {
@@ -77,10 +108,49 @@ export type AttributedPhoneRow = AttributedRowKey & {
 /** Matching keys compare `''` for null, so the join stays a hash join (ids are never empty). */
 const NULL_KEY = ""
 
+/** The chosen accounts as one jsonb text array parameter; read once as an InitPlan, then an index lookup. */
+const accountsParam = (ids: readonly string[]): SQL =>
+  sql`ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))`
+
+/**
+ * A fact of a narrowed network is in when it has no ad key and no campaign id,
+ * or an ownership row of its ad key is in a chosen account (a primary key
+ * lookup, as the planner is expected to choose), or, with no ad key, its
+ * campaign is one of the chosen accounts' (an uncorrelated subquery, expected
+ * to be hashed once per statement; not guaranteed).
+ */
+const inSelection = (
+  workspaceId: string,
+  selection: AdAccountSelection,
+): SQL => {
+  const accounts = accountsParam(selection.adAccountIds)
+  return sql`(f."adKey" IS NULL AND f."campaignId" IS NULL)
+    OR EXISTS (
+      SELECT 1 FROM "AdsAdOwnership" o
+      WHERE o."workspaceId" = f."workspaceId" AND o."network" = f."network"
+        AND o."adKey" = f."adKey" AND o."adAccountId" = ANY(${accounts})
+    )
+    OR (f."adKey" IS NULL AND f."campaignId" IN (
+      SELECT o."campaignId" FROM "AdsAdOwnership" o
+      WHERE o."workspaceId" = ${workspaceId}::bigint AND o."network" = ${selection.network}
+        AND o."adAccountId" = ANY(${accounts})
+    ))`
+}
+
+const withinSelection = (scope: AttributedAdsScope): SQL => {
+  const clauses = (scope.adAccountSelections ?? []).map(
+    (selection) =>
+      sql`((f."network" = ${selection.network}) IS NOT TRUE OR ${inSelection(scope.workspaceId, selection)})`,
+  )
+  return clauses.length > 0
+    ? sql`f."state" = 'attributed' AND ${sql.join(clauses, sql` AND `)}`
+    : sql`f."state" = 'attributed'`
+}
+
 const attributedRows = (
   scope: AttributedAdsScope,
   outcome: "conversationStarted" | "phoneCaptured" | "orderCreated",
-): SQL => reportRowsWhere(scope, outcome, sql`f."state" = 'attributed'`)
+): SQL => reportRowsWhere(scope, outcome, withinSelection(scope))
 
 /**
  * The row identity of a fact under `grouping`, and the join that resolves an
@@ -90,26 +160,39 @@ const attributedRows = (
 const rowIdOf = (
   grouping: AttributedRowGrouping,
 ): { adKey: SQL; adSetId: SQL; campaignId: SQL; join: SQL } => {
+  const aliases = grouping.adKeyAliases ?? []
+  // The ad a fact's clicked id names (itself unless an alias maps it).
+  const adKey =
+    aliases.length > 0
+      ? sql`coalesce(a."canonical", f."adKey")`
+      : sql`f."adKey"`
+  const aliasJoin =
+    aliases.length > 0
+      ? sql`LEFT JOIN jsonb_to_recordset(${JSON.stringify(aliases)}::jsonb)
+        AS a("network" text, "adKey" text, "canonical" text)
+      ON a."network" = f."network" AND a."adKey" = f."adKey"`
+      : sql``
   if (grouping.level === "ad") {
     return {
-      adKey: sql`f."adKey"`,
+      adKey,
       adSetId: sql`NULL::text`,
       campaignId: sql`CASE WHEN f."adKey" IS NULL THEN f."campaignId" END`,
-      join: sql``,
+      join: aliasJoin,
     }
   }
   return {
     adKey: sql`NULL::text`,
     adSetId: grouping.level === "adSet" ? sql`m."adSetId"` : sql`NULL::text`,
     campaignId: sql`coalesce(m."campaignId", f."campaignId")`,
-    join: sql`LEFT JOIN jsonb_to_recordset(${JSON.stringify(
-      grouping.parentsOfAd.map((entry) => ({
-        ...entry,
-        network: entry.network ?? NULL_KEY,
-      })),
-    )}::jsonb)
+    join: sql`${aliasJoin}
+      LEFT JOIN jsonb_to_recordset(${JSON.stringify(
+        grouping.parentsOfAd.map((entry) => ({
+          ...entry,
+          network: entry.network ?? NULL_KEY,
+        })),
+      )}::jsonb)
         AS m("network" text, "adKey" text, "campaignId" text, "adSetId" text)
-      ON m."network" = coalesce(f."network", ${NULL_KEY}) AND m."adKey" = f."adKey"`,
+      ON m."network" = coalesce(f."network", ${NULL_KEY}) AND m."adKey" = ${adKey}`,
   }
 }
 

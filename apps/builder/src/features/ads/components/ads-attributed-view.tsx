@@ -34,7 +34,8 @@ import {
   isProvisionalRange,
   sortCurrencies,
 } from "../lib/ads-attributed-report"
-import { displayColumns } from "../lib/ads-columns"
+import { columnsFor, displayColumns } from "../lib/ads-columns"
+import { levelNounKey } from "../lib/ads-level-noun"
 import { buildAdsExportHref } from "../lib/build-ads-export-href"
 import { buildClickedAdContactsHref } from "../lib/build-clicked-ad-contacts-href"
 import { AdsAttributedFilters } from "./ads-attributed-filters"
@@ -42,6 +43,7 @@ import {
   AdsAttributedInfoTip,
   AdsNetworkCoverageNotice,
   AdsPerformanceMaxNotice,
+  AdsTiktokNotice,
   AdsWholeDaysNotice,
 } from "./ads-attributed-notices"
 import { AdsAttributedTable } from "./ads-attributed-table"
@@ -194,11 +196,12 @@ export function AdsAttributedView({
         ? adsManagerUrl(row.adAccountId, metaAdId)
         : null
     const contactsHref =
-      ready && row.network
+      ready && row.network && !row.clickedContactsUnavailable
         ? buildClickedAdContactsHref({
             workspaceId,
             network: row.network,
             adKey: row.adKey,
+            clickedAdKeys: row.clickedAdKeys,
             // An "Ad unknown" row is one per campaign its clicks carried; a
             // known ad's campaign is the network's, not the click's: any.
             ...(row.adKey === null ? { campaignId: row.campaignId } : {}),
@@ -208,7 +211,15 @@ export function AdsAttributedView({
             inboxIds,
           })
         : null
-    if (!(hasRetarget || hasBroadcast || managerUrl || contactsHref)) {
+    if (
+      !(
+        hasRetarget ||
+        hasBroadcast ||
+        managerUrl ||
+        contactsHref ||
+        row.clickedContactsUnavailable
+      )
+    ) {
       return null
     }
     const name = formatAttributedRowName(row, "ad", t)
@@ -229,6 +240,11 @@ export function AdsAttributedView({
         {contactsHref ? (
           <DropdownMenuItem render={<Link href={contactsHref} />}>
             {t("ads.attributed.rowActions.seeContacts")}
+          </DropdownMenuItem>
+        ) : null}
+        {row.clickedContactsUnavailable ? (
+          <DropdownMenuItem disabled>
+            {t("ads.attributed.rowActions.seeContactsUnavailable")}
           </DropdownMenuItem>
         ) : null}
         {managerUrl ? (
@@ -290,7 +306,7 @@ export function AdsAttributedView({
     }
     return (
       <ReadyReport
-        columns={preferences.columns}
+        columns={columnsFor(preferences.columns, params.network)}
         currencies={currencies}
         entityControls={entityControls}
         network={params.network}
@@ -342,7 +358,9 @@ export function AdsAttributedView({
                       workspaceId,
                       tab: "attributed",
                       ...scope.input,
-                      columns: displayColumns(preferences.columns),
+                      columns: displayColumns(
+                        columnsFor(preferences.columns, params.network),
+                      ),
                     }
                   : null
               }
@@ -410,7 +428,7 @@ export function AdsAttributedView({
         search={params.q}
       />
       <div className={ADS_PRINT_HIDE_CLASS}>
-        <AdsAttributedInfoTip />
+        <AdsAttributedInfoTip isMeta={params.network === "meta"} />
       </div>
       {scope.rangeClamped ? (
         <p className="text-muted-foreground text-sm" role="status">
@@ -420,6 +438,7 @@ export function AdsAttributedView({
       {ready ? <AdsWholeDaysNotice report={ready} /> : null}
       {ready ? <AdsNetworkCoverageNotice report={ready} /> : null}
       {ready ? <AdsPerformanceMaxNotice report={ready} /> : null}
+      {ready ? <AdsTiktokNotice report={ready} /> : null}
       <Card>
         <CardContent
           aria-busy={query.isFetching}
@@ -460,6 +479,7 @@ export function AdsAttributedView({
                 <div className={ADS_PRINT_HIDE_CLASS}>
                   <AdsColumnsDrawer
                     columns={preferences.columns}
+                    network={params.network}
                     onChange={preferences.saveColumns}
                   />
                 </div>
@@ -542,7 +562,12 @@ function ReadyReport({
       />
       {report.totalCount > 0 ? (
         <div className={ADS_PRINT_HIDE_CLASS}>
-          <AdsReportPager onChange={onPage} perPage={perPage} report={report} />
+          <AdsReportPager
+            nounKey={levelNounKey(report.level, network)}
+            onChange={onPage}
+            perPage={perPage}
+            report={report}
+          />
         </div>
       ) : null}
       <p className="px-4 text-muted-foreground text-xs">

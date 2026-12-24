@@ -40,6 +40,7 @@ import {
   googleReportingIntegrationOf,
   workspaceTimezoneOf,
 } from "./google-reporting-access"
+import { mutationGenerationOf } from "./mutation-generation"
 import { guardReport } from "./report-opening"
 import { type ServedReport, serveCoalescedReport } from "./report-serve"
 
@@ -248,6 +249,8 @@ export async function serveCampaignSnapshot(
       input.from,
       input.to,
       FIELDS_VERSION,
+      // Our status writes replace it: no snapshot from before one is served.
+      await mutationGenerationOf("google", setup.integration.customerId),
     ]),
   )
   return await serveCoalescedReport<CampaignSnapshot>({

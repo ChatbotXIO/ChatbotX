@@ -20,6 +20,7 @@
     "./ads-tracking-link": "./src/ads-tracking-link/index.ts",
     "./ads-tracking-link/errors": "./src/ads-tracking-link/errors.ts",
     "./ads-tracking-link/schema": "./src/ads-tracking-link/schema.ts",
+    "./ads-tracking-link/zalo-link": "./src/ads-tracking-link/zalo-link.ts",
     "./ads-settings/schema": "./src/ads-settings/schema.ts",
     "./ads-analytics/ad-performance-report-schema": "./src/ads-analytics/ad-performance-report-schema.ts",
     "./ads-analytics/campaign-performance-report-schema": "./src/ads-analytics/campaign-performance-report-schema.ts",

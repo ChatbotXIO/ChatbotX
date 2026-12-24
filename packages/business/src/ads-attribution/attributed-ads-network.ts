@@ -18,6 +18,10 @@ import {
 } from "../ads-analytics/network-adapter"
 import type { ServedReport } from "../ads-analytics/report-serve"
 import type { ReportingSources } from "../ads-analytics/reporting-sources"
+import type {
+  TiktokAdRef,
+  TiktokNetworkRow,
+} from "../ads-analytics/tiktok-network-rows"
 import { ConversionsRequestError } from "../conversions/errors"
 import { logger } from "../logger"
 import type {
@@ -53,6 +57,12 @@ export type NetworkData = {
   googleRows: GoogleNetworkRow[]
   /** Google's ads, read only for a campaign or ad group report narrowed by a channel or inboxes: the rows sum the matching ones. */
   googleAds: GoogleNetworkRow[]
+  /** TikTok's rows of the report's level (ad set = ad group; ad = `ad_id_v2`), with TikTok's own numbers at that level. */
+  tiktokRows: TiktokNetworkRow[]
+  /** TikTok's ads, read only for a campaign or ad group report narrowed by a channel or inboxes: the rows sum the matching ones. */
+  tiktokAds: TiktokNetworkRow[]
+  /** Every TikTok ad by the id the seller sees, with the ids a click on it can carry (an Upgraded Smart+ creative's) and its parents. */
+  tiktokAdRefs: TiktokAdRef[]
   /** Tracking links (Zalo, LINE, Telegram) as ad rows, with the cost entered for the range. */
   trackingLinkRows: AdsNetworkRow[]
   coverage: AttributedAdsNetworkCoverage[]
@@ -387,17 +397,103 @@ async function readGoogle(
   }
 }
 
-/** A network we do not read yet (TikTok). */
-const notSupported = (network: ContactActivityAdProvider): Coverage => ({
-  network,
-  state: "unavailable",
-  reason: "notSupported",
-  ...NO_DATA,
-})
+type TiktokValue = Pick<
+  NetworkData,
+  "tiktokRows" | "tiktokAds" | "tiktokAdRefs"
+>
+
+const NO_TIKTOK: TiktokValue = {
+  tiktokRows: [],
+  tiktokAds: [],
+  tiktokAdRefs: [],
+}
+
+/**
+ * TikTok's rows of `level` from the connection's level snapshot (every
+ * advertiser it authorized). Narrowed (`isNarrowed`), a campaign or ad group
+ * row is the sum of its ads that have our numbers in that scope, like Meta's
+ * and Google's: TikTok's ads are read too. An advertiser that could not be
+ * read leaves only its rows out (`partial`). GMV Max campaigns are never in
+ * TikTok's reports (`gmvMaxNotIncluded`); a range over 365 days is read in
+ * two parts and has no reach (`reachNotRead: readInParts`).
+ */
+async function readTiktok(
+  workspaceId: string,
+  days: WholeLocalDays,
+  level: AdsLevel,
+  isNarrowed: boolean,
+): Promise<{ value: TiktokValue; coverage: Coverage }> {
+  const isSummed = isNarrowed && level !== "ad"
+  const readLevel = (at: AdsLevel) =>
+    ADS_REPORTING_ADAPTERS.tiktok.readLevel({
+      workspaceId,
+      from: days.firstDay,
+      to: days.lastDay,
+      level: at,
+    })
+  const [read, ads] = await Promise.all([
+    readLevel(level),
+    isSummed ? readLevel("ad") : null,
+  ])
+  const failed = (failure: AdPerformanceReportFailure) => ({
+    value: NO_TIKTOK,
+    coverage: failedCoverage("tiktok", failure),
+  })
+  if ("failure" in read) {
+    return failed(read.failure)
+  }
+  if (ads && "failure" in ads) {
+    return failed(ads.failure)
+  }
+  const parts = [read, ...(ads ? [ads] : [])]
+  const staleRetries = parts.flatMap(
+    (part) => part.staleFailure?.retryAfterSeconds ?? [],
+  )
+  const failedAdvertisers = new Map(
+    parts.flatMap((part) =>
+      part.failedAdvertisers.map((entry) => [
+        entry.advertiserId,
+        entry.failure,
+      ]),
+    ),
+  )
+  const [firstFailure] = failedAdvertisers.values()
+  return {
+    value: {
+      tiktokRows: read.rows,
+      tiktokAds: ads?.rows ?? [],
+      tiktokAdRefs: read.adRefs,
+    },
+    coverage: {
+      network: "tiktok",
+      ...(firstFailure
+        ? {
+            state: "partial",
+            reason:
+              failedCoverage("tiktok", firstFailure).reason ??
+              "providerUnavailable",
+            excludedAccountCount: failedAdvertisers.size,
+          }
+        : { state: "connected" }),
+      dataLevel: isSummed ? "ad" : level,
+      metricBasis: isSummed ? "summedAds" : "native",
+      timezone: read.timezone,
+      dataAsOf: new Date(
+        Math.min(...parts.map((part) => part.dataAsOf)),
+      ).toISOString(),
+      isStale: parts.some((part) => part.staleFailure !== undefined),
+      ...(staleRetries.length > 0
+        ? { retryAfterSeconds: Math.max(...staleRetries) }
+        : {}),
+      gmvMaxNotIncluded: true,
+      ...(read.readInParts ? { reachNotRead: "readInParts" as const } : {}),
+    },
+  }
+}
 
 const ALL_LEVELS: AdsLevel[] = ["campaign", "adSet", "ad"]
 
-/** What each network supports in this report, from its adapter (none for TikTok; typed-in spend for a tracking-link network), and which of its operations this API performs. */
+/** What each network supports in this report, from its adapter (typed-in spend for a tracking-link network), and which of its operations this API performs. */
 export function networkCapabilitiesOf(
   network: ContactActivityAdProvider,
 ): AttributedAdsNetworkCapabilities {
@@ -424,7 +520,7 @@ export function networkCapabilitiesOf(
  * account's own timezone), through the existing snapshots, gates and caches.
  * Runs outside any database transaction; only `network` is read when it is
  * set. `isNarrowed` (a channel or inboxes) makes every network's parent rows
- * sums of its matching ads (Meta and Google).
+ * sums of its matching ads (Meta, Google and TikTok).
  */
 export async function readNetworkData(input: {
   workspaceId: string
@@ -438,7 +534,7 @@ export async function readNetworkData(input: {
   const { workspaceId, days, level, isNarrowed } = input
   const wants = (network: ContactActivityAdProvider): boolean =>
     input.network === undefined || input.network === network
-  const [meta, google, trackingLinks] = await Promise.all([
+  const [meta, google, tiktok, trackingLinks] = await Promise.all([
     wants("meta")
       ? readSafely(
           "meta",
@@ -455,6 +551,14 @@ export async function readNetworkData(input: {
           { googleRows: [], googleAds: [] },
         )
       : null,
+    wants("tiktok")
+      ? readSafely(
+          "tiktok",
+          workspaceId,
+          () => readTiktok(workspaceId, days, level, isNarrowed),
+          NO_TIKTOK,
+        )
+      : null,
     readTrackingLinkData({
       workspaceId,
       days,
@@ -468,11 +572,12 @@ export async function readNetworkData(input: {
     metaRows: meta?.value.metaRows ?? [],
     googleRows: google?.value.googleRows ?? [],
     googleAds: google?.value.googleAds ?? [],
+    ...(tiktok?.value ?? NO_TIKTOK),
     trackingLinkRows: trackingLinks.rows,
     coverage: [
       ...(meta ? [meta.coverage] : []),
       ...(google ? [google.coverage] : []),
-      ...(wants("tiktok") ? [notSupported("tiktok")] : []),
+      ...(tiktok ? [tiktok.coverage] : []),
       ...trackingLinks.coverage,
     ],
   }

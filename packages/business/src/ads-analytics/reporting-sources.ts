@@ -16,6 +16,7 @@ import {
 } from "@chatbotx.io/utils/channel"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import { ZodError } from "zod"
+import { adsSettingsService } from "../ads-settings/service"
 import { decryptFacebookAdsAuth } from "../integration-facebook-ads/connection-handle"
 import {
   buildFacebookAdsContext,
@@ -71,7 +72,10 @@ export type ReportingAccount = {
 }
 
 export type ReportingSources = {
+  /** The accounts the Ads menu works with: the workspace's selection applied (`includeUnselected` lifts it). */
   accounts: ReportingAccount[]
+  /** The workspace's chosen Meta ad account ids; null is every account. */
+  selectedAccountIds: ReadonlySet<string> | null
   /** False when a healthy source's list failed or was cut at the row bound: an account may be missing. */
   accountsComplete: boolean
   sources: ReportingSourceSummary[]
@@ -361,9 +365,14 @@ const fingerprintOf = (sources: ResolvedSource[]): Promise<string> =>
  */
 export async function resolveReportingSources(
   workspaceId: string,
-  now: number = Date.now(),
+  options: { now?: number; includeUnselected?: boolean } = {},
 ): Promise<ReportingSources> {
-  const stored = await loadStoredSources(workspaceId)
+  const now = options.now ?? Date.now()
+  const [stored, selection] = await Promise.all([
+    loadStoredSources(workspaceId),
+    adsSettingsService.getAdAccountSelection(workspaceId),
+  ])
+  const selectedAccountIds = selection.meta ? new Set(selection.meta) : null
   const resolved: ResolvedSource[] = await Promise.all(
     stored.map(async (source) => ({
       ...source,
@@ -409,8 +418,13 @@ export async function resolveReportingSources(
     .filter((source) => source.health !== "reconnectRequired")
     .map((source) => source.ref)
 
+  const listed = [...accountsById.values()]
   return {
-    accounts: [...accountsById.values()],
+    accounts:
+      selectedAccountIds && !options.includeUnselected
+        ? listed.filter((account) => selectedAccountIds.has(account.id))
+        : listed,
+    selectedAccountIds,
     accountsComplete,
     sources: sources.map(toSummary),
     sourcesFingerprint: await fingerprintOf(sources),

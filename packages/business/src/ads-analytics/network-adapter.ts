@@ -10,13 +10,13 @@
  * - `readLevel`: the rows of a level for the attribution report (Meta: per
  *   currency group, the shared ad snapshot plus the level snapshot; Google:
  *   the one connected account, every request counted against the daily
- *   quota). Their account scopes, failures and snapshots differ per network,
- *   so each entry keeps its own signature.
+ *   quota; TikTok: every advertiser of the connection, every request counted
+ *   against the app's per-minute limits). Their account scopes, failures and
+ *   snapshots differ per network, so each entry keeps its own signature.
  * - `updateEntityStatus` / `readRecommendations` (`ads.updateEntityStatus`,
  *   `ads.getEntityRecommendations`): only on a network whose handler exists
- *   (Meta today). A network without one refuses every id; its capability
+ *   (Meta, Google and TikTok today). A network without one refuses every id; its capability
  *   alone never makes a button.
- * TikTok has no reporting yet.
  *
  * Sum filtered children with `sumNetworkMetrics` (reach and frequency null).
  */
@@ -40,6 +40,7 @@ import type {
 } from "./ad-performance-report-schema"
 import { googleReportingAdapter } from "./google-network-adapter"
 import { metaReportingAdapter } from "./meta-network-adapter"
+import { tiktokReportingAdapter } from "./tiktok-network-adapter"
 
 export type AdsNetwork = ContactActivityAdProvider
 
@@ -159,7 +160,7 @@ export type AdsNetworkRow = Omit<AdsEntity, "budget"> & {
 export const ADS_REPORTING_ADAPTERS = {
   meta: metaReportingAdapter,
   google: googleReportingAdapter,
-  tiktok: null,
+  tiktok: tiktokReportingAdapter,
   // No reporting API we read: their only numbers are tracking-link cost
   // entries (`ads-attribution/attributed-ads-tracking-links.ts`).
   zalo: null,

@@ -5,6 +5,7 @@ import {
 } from "../ads-analytics/network-adapter"
 import { auditService } from "../audit/service"
 import { logger } from "../logger"
+import { notSupported } from "./refusal"
 import {
   type EntityStatusCode,
   type GetEntityRecommendationsInput,
@@ -14,6 +15,7 @@ import {
   type UpdateEntityStatusOutput,
   updateEntityStatusInputSchema,
 } from "./schema"
+import { rejectedRow } from "./status-rows"
 
 type WorkspaceInput<T> = T & { workspaceId: string }
 
@@ -32,7 +34,8 @@ const BUILDER_AUDIT_SOURCE = "builder"
 /**
  * Calls of `ads.updateEntityStatus` one workspace may make per clock minute
  * (each up to 50 objects): enough for a person or an agent working through a
- * report, well under Meta's account limits. A call past it changes nothing:
+ * report, well under Meta's account limits, TikTok's per-endpoint limits and Google's daily operations
+ * (each Google object changed is also counted in the project's daily budget). A call past it changes nothing:
  * every id is refused with `throttled` and the seconds left in the minute.
  */
 export const ENTITY_STATUS_CALLS_PER_MINUTE = 20
@@ -66,16 +69,7 @@ const refusedRow = (
   id: string,
   code: EntityStatusCode,
   retryAfterSeconds?: number,
-): AdsStatusWriteRow => ({
-  id,
-  outcome: "rejected",
-  adAccountId: null,
-  configuredStatus: null,
-  effectiveStatus: null,
-  code,
-  ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
-  before: null,
-})
+): AdsStatusWriteRow => rejectedRow(id, null, { code, retryAfterSeconds })
 
 const describeRow = (
   input: WorkspaceInput<UpdateEntityStatusInput>,
@@ -129,8 +123,8 @@ async function auditRows(
 
 /**
  * `ads.updateEntityStatus` (public and builder): the network adapter's status
- * handler, or every id refused with `notSupported` where the network has none
- * (Google and TikTok today). One audit entry per object, with what was read
+ * handler (Meta, Google and TikTok today), or every id refused with `notSupported`
+ * where the network has none. One audit entry per object, with what was read
  * before and after, written as soon as its account is done; never a token or
  * a network answer. A call past the workspace's rate limit sends and audits
  * nothing.
@@ -169,13 +163,7 @@ export async function getAdsEntityRecommendations(
   const reader = adsAdapterOf(input.network)?.readRecommendations
   if (!reader) {
     return {
-      results: input.ids.map((id) => ({
-        id,
-        adAccountId: null,
-        state: "rejected",
-        code: "notSupported",
-        recommendations: [],
-      })),
+      results: input.ids.map(notSupported),
     }
   }
   return { results: await reader(input) }

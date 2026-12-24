@@ -13,6 +13,7 @@ export const trackingLinkCreateErrors = {
     "inboxNotFound",
     "channelUnsupported",
     "telegramNeedsBot",
+    "greetingNeedsZalo",
     "nameTaken",
     "tooManyLinks",
   ]),
@@ -21,6 +22,7 @@ export const trackingLinkUpdateErrors = {
   ...possibleErrorsOnMutatingResource,
   ...declareBusinessErrors(adsTrackingLinkErrors, [
     "trackingLinkNotFound",
+    "greetingNeedsZalo",
     "nameTaken",
   ]),
 }

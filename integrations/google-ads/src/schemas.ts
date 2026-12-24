@@ -225,8 +225,20 @@ export const searchStreamResponseSchema = z.array(
               }),
             })
             .optional(),
+          recommendation: z
+            .object({
+              resourceName: z.string().optional(),
+              type: z.string().optional(),
+              // Proto3 JSON leaves a `false` out.
+              dismissed: z.boolean().optional(),
+              campaign: z.string().optional(),
+              campaigns: z.array(z.string()).optional(),
+              adGroup: z.string().optional(),
+            })
+            .optional(),
           segments: z
             .object({
+              recommendationType: z.string().optional(),
               date: z.string().optional(),
               conversionAction: z.string().optional(),
               conversionActionName: z.string().optional(),
@@ -247,6 +259,7 @@ export const searchStreamResponseSchema = z.array(
               costMicros: int64Schema.optional(),
               impressions: int64Schema.optional(),
               clicks: int64Schema.optional(),
+              optimizationScoreUrl: z.string().optional(),
             })
             .optional(),
         }),
@@ -398,6 +411,55 @@ export type GoogleAdsRequestStatus = {
   warningCounts: { reason: string; recordCount: number }[]
 }
 
+/** The own status a status write sets (`CampaignStatus`, `AdGroupStatus`, `AdGroupAdStatus`). */
+export type GoogleAdsEntityStatus = "ENABLED" | "PAUSED"
+
+/** One operation's error: the `errorCode` family and value (e.g. `databaseError` / `CONCURRENT_MODIFICATION`). */
+export type GoogleAdsOperationError = {
+  category: string | null
+  reason: string | null
+  message: string | null
+}
+
+/** One operation's answer: done (Google named the resource), refused with its error, or not said. */
+export type GoogleAdsStatusMutateResult =
+  | { id: string; kind: "done" }
+  | { id: string; kind: "failed"; error: GoogleAdsOperationError }
+  | { id: string; kind: "unknown" }
+
+/** One recommendation Google lists for the customer, not dismissed; its targets as our ids. */
+export type GoogleAdsRecommendation = {
+  resourceName: string
+  type: string | null
+  /** Campaign ids it targets (`recommendation.campaign`, `recommendation.campaigns`). */
+  campaignIds: string[]
+  /** The ad group id it targets (`recommendation.ad_group`), set only for a single ad group. */
+  adGroupId: string | null
+}
+
+/**
+ * What the recommendations are read for. GAQL combines `WHERE` conditions
+ * with AND only, so one query cannot be narrowed to "this campaign OR a
+ * campaign in this list": an ad group scope narrows on `recommendation.ad_group`
+ * (filterable, v25 field reference); a campaign scope reads the account's
+ * recommendations (campaign ones name `campaign` or the repeated `campaigns`).
+ */
+export type GoogleAdsRecommendationScope =
+  | { level: "campaign" }
+  | { level: "adGroup"; ids: readonly string[] }
+
+/** The recommendations read; `complete: false` when the row bound was hit and some may be missing. */
+export type GoogleAdsRecommendations = {
+  items: GoogleAdsRecommendation[]
+  complete: boolean
+}
+
+/** The Google Ads UI links by `campaignId:type`; `complete: false` when the row bound was hit. */
+export type GoogleAdsOptimizationScoreUrls = {
+  urls: Record<string, string>
+  complete: boolean
+}
+
 /** Sent as the `developer-token` header only when present. */
 type DeveloperToken = { developerToken?: string }
 
@@ -465,6 +527,48 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsLevelPurchases[]
+  >
+  /** The objects' own status now, by id (one SearchStream); absent ids are not the customer's. */
+  getEntityStatuses: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        ids: string[]
+      }
+    },
+    Record<string, string>
+  >
+  /** Sets the objects' own status in one partial-failure mutate (one quota operation per id). */
+  updateEntityStatus: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        ids: string[]
+        status: GoogleAdsEntityStatus
+      }
+    },
+    GoogleAdsStatusMutateResult[]
+  >
+  getRecommendations: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        scope: GoogleAdsRecommendationScope
+      }
+    },
+    GoogleAdsRecommendations
+  >
+  getOptimizationScoreUrls: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & { customerId: string; campaignIds: string[] }
+    },
+    GoogleAdsOptimizationScoreUrls
   >
   listConversionActions: Handler<
     {

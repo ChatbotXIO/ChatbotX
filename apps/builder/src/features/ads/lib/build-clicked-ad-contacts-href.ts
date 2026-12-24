@@ -22,6 +22,8 @@ export function buildClickedAdContactsHref(input: {
   workspaceId: string
   network: ContactActivityAdProvider
   adKey: string | null
+  /** The row's `clickedAdKeys` (stored keys when they differ from `adKey`); matched instead of `adKey`. */
+  clickedAdKeys?: readonly string[] | null
   campaignId?: string | null
   from: string
   to: string
@@ -31,6 +33,9 @@ export function buildClickedAdContactsHref(input: {
   const adClick: ClickedAdSelector = {
     network: input.network,
     adKey: input.adKey,
+    ...(input.clickedAdKeys && input.clickedAdKeys.length > 0
+      ? { adKeys: [...input.clickedAdKeys] }
+      : {}),
     ...(input.campaignId === undefined ? {} : { campaignId: input.campaignId }),
     from: input.from,
     to: input.to,

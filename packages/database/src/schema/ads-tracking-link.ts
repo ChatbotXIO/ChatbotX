@@ -41,6 +41,9 @@ export const adsTrackingLinkModel = pgTable(
     // The ad's name as the seller calls it; unique per workspace.
     name: text().notNull(),
     campaignName: text(),
+    // The text a Zalo link pre-fills in the chat box (`prefill_text`); NULL
+    // for every other channel. Only the service writes it.
+    greeting: text(),
     // NULL for an API-token write and once the member is gone.
     createdById: bigintAsString().references(() => userModel.id, {
       onDelete: "set null",

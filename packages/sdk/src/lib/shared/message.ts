@@ -93,6 +93,13 @@ export type IncomingContact = {
    * worker, never on `Contact`.
    */
   referral?: MessageReferral | null
+  /**
+   * An Ads tracking-link ref (`at_<id>`) the channel resolves by the same API
+   * lookup (Zalo `dynamic_param`, the user's LAST value: the same ref comes back
+   * until the user opens another link). Never stored on `Contact`; the worker
+   * records the click of the link.
+   */
+  trackingLinkRef?: string | null
 }
 
 /**

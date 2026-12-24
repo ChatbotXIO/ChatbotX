@@ -112,6 +112,9 @@ vi.mock("@/features/ads/components/ads-overview-view", () => ({
     />
   ),
 }))
+vi.mock("@/features/ads/components/ads-account-selection", () => ({
+  AdsAccountSelection: () => null,
+}))
 vi.mock("@/features/ads/components/ads-connections-view", () => ({
   AdsConnectionsView: ({ canManage }: { canManage: boolean }) => (
     <span data-can-manage={String(canManage)} data-view />

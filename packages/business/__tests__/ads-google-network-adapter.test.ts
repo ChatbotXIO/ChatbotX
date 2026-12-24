@@ -65,6 +65,14 @@ vi.mock("../src/integration-google-ads/service", () => ({
     buildActionContext: google.buildActionContext,
   },
 }))
+// TikTok's adapter shares the registry; its reads are tested in ads-tiktok-network-adapter.test.ts.
+vi.mock("../src/ads-analytics/tiktok-network-adapter", () => ({
+  tiktokReportingAdapter: {
+    network: "tiktok",
+    capabilities: { columns: {}, actions: {} },
+    readLevel: vi.fn(),
+  },
+}))
 vi.mock("../src/ads-analytics/google-read-quota", () => ({
   chargeGoogleReadQuota: google.charge,
 }))

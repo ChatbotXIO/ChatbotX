@@ -901,6 +901,7 @@ describe("AdsOverviewView", () => {
       timezone: "Asia/Ho_Chi_Minh",
       status: "active",
       providerStatus: 1,
+      selected: true,
     })
     const twoAccounts = accounts({
       data: [account("act_1", "USD"), account("act_2", "USD")],

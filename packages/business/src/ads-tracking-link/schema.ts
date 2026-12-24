@@ -1,5 +1,6 @@
 import {
   ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH,
+  ADS_TRACKING_LINK_GREETING_MAX_LENGTH,
   ADS_TRACKING_LINK_NAME_MAX_LENGTH,
   adsTrackingLinkNetworks,
 } from "@chatbotx.io/database/partials"
@@ -13,9 +14,10 @@ export const MAX_TRACKING_LINKS = 500
 /**
  * Channels a tracking link can open, each with a ref its webhook reads:
  * Messenger `m.me?ref=`, Instagram `ig.me/m?ref=`, Telegram `t.me?start=`,
- * WhatsApp and LINE a visible `/ref-…` text the customer sends unchanged.
- * Docs only, not checked on a real payload. Zalo is left out: its link format
- * is documented only by a Google partner page.
+ * WhatsApp and LINE a visible `/ref-…` text the customer sends unchanged,
+ * Zalo a `dynamic_param` read from the user detail API. Docs only, not checked
+ * on a real payload; Zalo's link format comes only from Google's partner
+ * document.
  */
 export const trackingLinkChannels = z.enum([
   "messenger",
@@ -23,6 +25,7 @@ export const trackingLinkChannels = z.enum([
   "whatsapp",
   "telegram",
   "line",
+  "zalo",
 ])
 export type TrackingLinkChannel = z.infer<typeof trackingLinkChannels>
 
@@ -41,6 +44,17 @@ const campaignName = z
   .max(ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH)
   .nullable()
   .describe("Optional campaign name, shown next to the ad. Null for none.")
+
+const greeting = z
+  .string()
+  .trim()
+  .min(1)
+  .max(ADS_TRACKING_LINK_GREETING_MAX_LENGTH)
+  // A greeting is one line: a line break cannot be typed in a Zalo chat box.
+  .regex(/^[^\p{Cc}]+$/u)
+  .describe(
+    `Zalo only: the greeting pre-filled in the customer's chat box when they open the link, at most ${ADS_TRACKING_LINK_GREETING_MAX_LENGTH} characters on one line. Omitted: "Xin chào". Refused (\`trackingLinkGreetingNeedsZalo\`) for an inbox of another channel.`,
+  )
 
 /** A real calendar day (`2026-02-30` is refused, where `Date.parse` would roll it over). */
 const isoDay = z.iso.date()
@@ -61,6 +75,12 @@ export const trackingLinkSchema = z.object({
       "The link's ad key in the reports (`adKey` of `ads.getAttributedAds`, `adKey` of the clicked-ad contact filter): `at:<id>`.",
     ),
   ref: z.string().describe("The ref the link carries: `at_<code>`."),
+  greeting: z
+    .string()
+    .nullable()
+    .describe(
+      "Zalo links: the greeting pre-filled in the customer's chat box. Null for every other channel.",
+    ),
   url: z
     .string()
     .nullable()
@@ -78,9 +98,10 @@ export const createTrackingLinkInputSchema = z.object({
     "The ad network the ad runs on: `zalo`, `line` or `telegram`.",
   ),
   inboxId: zodBigintIdAsString().describe(
-    "The inbox the customer lands in: Messenger, Instagram, WhatsApp, Telegram or LINE (`inboxes.list`). A Telegram Ads ad must link to a Telegram bot.",
+    "The inbox the customer lands in: Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo (`inboxes.list`). A Telegram Ads ad must link to a Telegram bot.",
   ),
   campaignName: campaignName.optional(),
+  greeting: greeting.optional(),
 })
 export type CreateTrackingLinkInput = z.infer<
   typeof createTrackingLinkInputSchema
@@ -97,6 +118,7 @@ export const updateTrackingLinkInputSchema = z.object({
   id: trackingLinkId,
   name: linkName.optional(),
   campaignName: campaignName.optional(),
+  greeting: greeting.optional(),
 })
 export type UpdateTrackingLinkInput = z.infer<
   typeof updateTrackingLinkInputSchema

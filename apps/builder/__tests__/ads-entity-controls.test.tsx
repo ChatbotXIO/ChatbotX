@@ -174,6 +174,56 @@ describe("Ads entity controls", () => {
     expect(headers()).toContain("ads.entity.statusColumn")
   })
 
+  const boxes = () =>
+    Array.from(document.querySelectorAll<HTMLElement>("[role=checkbox]"))
+  const selectAllBox = () => boxes()[0]
+
+  test("the header checkbox selects every switchable row, skips a deleted one, and clears", async () => {
+    const base = reportOf()
+    render(
+      true,
+      reportOf({
+        rows: [
+          ...base.rows,
+          attributedRow({
+            key: "meta:333",
+            adKey: "333",
+            name: "Gone",
+            networkData: networkData({
+              configuredStatus: "DELETED",
+              effectiveStatus: "DELETED",
+              status: "deleted",
+            }),
+          }),
+        ],
+      }),
+    )
+    // 1 header + 2 switchable rows; the deleted row has no checkbox.
+    expect(boxes()).toHaveLength(3)
+    expect(selectAllBox()?.getAttribute("aria-label")).toBe("actions.selectAll")
+    expect(selectAllBox()?.getAttribute("aria-checked")).toBe("false")
+
+    await act(async () => selectAllBox()?.click())
+    expect(container.textContent).toContain(
+      'ads.entity.bulk.selected {"count":2}',
+    )
+    expect(selectAllBox()?.getAttribute("aria-checked")).toBe("true")
+
+    await act(async () => selectAllBox()?.click())
+    expect(container.textContent).not.toContain("ads.entity.bulk.selected")
+    expect(selectAllBox()?.getAttribute("aria-checked")).toBe("false")
+  })
+
+  test("the header checkbox is half-ticked when only some rows are selected", async () => {
+    render(true)
+    await act(async () => boxes()[1]?.click())
+    expect(selectAllBox()?.getAttribute("aria-checked")).toBe("mixed")
+    await act(async () => selectAllBox()?.click())
+    expect(container.textContent).toContain(
+      'ads.entity.bulk.selected {"count":2}',
+    )
+  })
+
   test("turning off goes at once; the row says the result and how long to wait", async () => {
     render(true)
     expect(switches()).toHaveLength(2)
@@ -240,6 +290,8 @@ describe("Ads entity controls", () => {
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain("ads.entity.confirm.title"),
     )
+    // The question names the level's word, not "items".
+    expect(document.body.textContent).toContain("ads.attributed.nouns.ad")
     expect(mocks.updateEntityStatus).not.toHaveBeenCalled()
     await act(async () => buttonWith("actions.cancel")?.click())
     expect(mocks.updateEntityStatus).not.toHaveBeenCalled()
@@ -275,11 +327,9 @@ describe("Ads entity controls", () => {
       ],
     })
     render(true)
-    const boxes = Array.from(
-      document.querySelectorAll<HTMLElement>("[role=checkbox]"),
-    )
-    await act(async () => boxes[0]?.click())
-    await act(async () => boxes[1]?.click())
+    // boxes()[0] is the select-all header.
+    await act(async () => boxes()[1]?.click())
+    await act(async () => boxes()[2]?.click())
     expect(container.textContent).toContain(
       'ads.entity.bulk.selected {"count":2}',
     )
@@ -295,6 +345,163 @@ describe("Ads entity controls", () => {
     await vi.waitFor(() =>
       expect(container.textContent).toContain(
         "ads.entity.code.permissionMissing",
+      ),
+    )
+  })
+
+  test("a Google row switches like a Meta one: ENABLED reads as on, advice without text says so", async () => {
+    const googleCan = CAPABILITIES.map((entry) =>
+      entry.network === "google"
+        ? {
+            ...entry,
+            actions: { status: ["campaign", "adSet", "ad"] as const },
+            operations: [
+              "updateEntityStatus" as const,
+              "getEntityRecommendations" as const,
+            ],
+          }
+        : entry,
+    )
+    mocks.getEntityRecommendations.mockResolvedValue({
+      results: [
+        {
+          id: "21",
+          adAccountId: "1234567890",
+          state: "ready",
+          recommendations: [
+            {
+              type: "KEYWORD",
+              body: null,
+              liftEstimate: null,
+              url: "https://ads.google.com/x",
+              objectIds: ["21"],
+            },
+          ],
+        },
+      ],
+    })
+    render(
+      true,
+      reportOf({
+        level: "adSet",
+        networkCapabilities: googleCan,
+        rows: [
+          attributedRow({
+            key: "google:21",
+            network: "google",
+            adSetId: "21",
+            networkData: networkData({
+              configuredStatus: "ENABLED",
+              effectiveStatus: null,
+              status: "active",
+            }),
+          }),
+        ],
+      }),
+    )
+    expect(switches()).toHaveLength(1)
+    expect(switches()[0]?.getAttribute("aria-checked")).toBe("true")
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain(
+        'ads.entity.advice.label {"count":1}',
+      ),
+    )
+    await act(async () => switches()[0]?.click())
+    await vi.waitFor(() =>
+      expect(mocks.updateEntityStatus).toHaveBeenCalledWith(
+        {
+          workspaceId: "ws-1",
+          network: "google",
+          level: "adSet",
+          ids: ["21"],
+          status: "paused",
+        },
+        expect.anything(),
+      ),
+    )
+  })
+
+  test("a TikTok row switches too: ENABLE reads as on, a link-less advice item shows no link, DISABLE reads as off", async () => {
+    const tiktokCan = [
+      ...CAPABILITIES,
+      {
+        ...CAPABILITIES.filter((entry) => entry.network === "google")[0],
+        network: "tiktok" as const,
+        actions: { status: ["campaign", "adSet", "ad"] as const },
+        operations: [
+          "updateEntityStatus" as const,
+          "getEntityRecommendations" as const,
+        ],
+      },
+    ]
+    mocks.getEntityRecommendations.mockResolvedValue({
+      results: [
+        {
+          id: "21",
+          adAccountId: "700",
+          state: "ready",
+          recommendations: [
+            {
+              type: "bid_and_budget:SUGGEST_BUDGET",
+              body: null,
+              liftEstimate: null,
+              url: null,
+              objectIds: ["21"],
+            },
+          ],
+        },
+      ],
+    })
+    render(
+      true,
+      reportOf({
+        level: "adSet",
+        networkCapabilities: tiktokCan,
+        rows: [
+          attributedRow({
+            key: "tiktok:21",
+            network: "tiktok",
+            adSetId: "21",
+            networkData: networkData({
+              configuredStatus: "ENABLE",
+              effectiveStatus: null,
+              status: "active",
+            }),
+          }),
+          attributedRow({
+            key: "tiktok:22",
+            network: "tiktok",
+            adSetId: "22",
+            networkData: networkData({
+              configuredStatus: "DISABLE",
+              effectiveStatus: null,
+              status: "paused",
+            }),
+          }),
+        ],
+      }),
+    )
+    expect(switches().map((node) => node.getAttribute("aria-checked"))).toEqual(
+      ["true", "false"],
+    )
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain(
+        'ads.entity.advice.label {"count":1}',
+      ),
+    )
+    // The item has no link to open.
+    expect(container.querySelector("a[href]")).toBeNull()
+    await act(async () => switches()[0]?.click())
+    await vi.waitFor(() =>
+      expect(mocks.updateEntityStatus).toHaveBeenCalledWith(
+        {
+          workspaceId: "ws-1",
+          network: "tiktok",
+          level: "adSet",
+          ids: ["21"],
+          status: "paused",
+        },
+        expect.anything(),
       ),
     )
   })
@@ -343,5 +550,67 @@ describe("Ads entity controls", () => {
       },
       expect.anything(),
     )
+  })
+
+  test("the same id on two networks keeps each network's own advice; an empty answer erases nothing", async () => {
+    const bothCan = [
+      ...META_CAN,
+      {
+        ...CAPABILITIES.filter((entry) => entry.network === "google")[0],
+        network: "tiktok" as const,
+        actions: { status: ["campaign", "adSet", "ad"] as const },
+        operations: [
+          "updateEntityStatus" as const,
+          "getEntityRecommendations" as const,
+        ],
+      },
+    ]
+    mocks.getEntityRecommendations.mockImplementation(
+      (input: { network: string }) =>
+        Promise.resolve({
+          results: [
+            {
+              id: "5",
+              adAccountId: "9",
+              state: "ready",
+              recommendations:
+                input.network === "meta"
+                  ? [
+                      {
+                        type: "FRAGMENTATION",
+                        body: "Merge",
+                        liftEstimate: null,
+                        url: null,
+                        objectIds: ["5"],
+                      },
+                    ]
+                  : [],
+            },
+          ],
+        }),
+    )
+    render(
+      false,
+      reportOf({
+        networkCapabilities: bothCan,
+        rows: [
+          attributedRow({ key: "meta:5", adKey: "5" }),
+          attributedRow({ key: "tiktok:5", network: "tiktok", adKey: "5" }),
+        ],
+      }),
+    )
+
+    await vi.waitFor(() =>
+      expect(mocks.getEntityRecommendations).toHaveBeenCalledTimes(2),
+    )
+    await vi.waitFor(() =>
+      expect(
+        container.textContent?.match(/ads\.entity\.advice\.label/g),
+      ).toHaveLength(1),
+    )
+    const metaRow = Array.from(container.querySelectorAll("tr")).find((row) =>
+      row.textContent?.includes("ads.entity.advice.label"),
+    )
+    expect(metaRow?.textContent).not.toContain("tiktok")
   })
 })

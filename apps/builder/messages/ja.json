@@ -1254,7 +1254,7 @@
       "fromGoogleAd": "Google 広告経由",
       "fromTiktokAd": "TikTok広告から",
       "clickedAd": "広告をクリック",
-      "clickedAdProvider": "クリックした広告プラットフォーム",
+      "clickedAdProvider": "クリックした広告ネットワーク",
       "visitedWebPage": "訪問したウェブページ",
       "visitedWebParam": "キャンペーンパラメータ付きで訪問",
       "privateReplyReceived": "投稿からのプライベート返信を受信",
@@ -4087,14 +4087,14 @@
       "trackingLinks": "トラッキングリンク"
     },
     "soon": {
-      "campaigns": "キャンペーン、広告セット、広告を1つのツリーで確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
-      "creatives": "画像、動画、広告クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
-      "audiences": "作成したオーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
-      "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりすると通知します。"
+      "campaigns": "キャンペーン、広告セット、広告を1か所で確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
+      "creatives": "画像、動画、クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
+      "audiences": "オーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
+      "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりするとアラートを受け取れます。"
     },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",
-      "adAccountsReconnectBanner": "Meta広告アカウントのトークンが期限切れ、または権限が失われました。広告レポートを利用できる状態に保つには、Facebook広告を再接続してください。",
+      "adAccountsReconnectBanner": "Meta広告アカウントへのアクセスが期限切れ、または取り消されました。広告レポートを引き続き確認するには、Facebook広告を再接続してください。",
       "adAccountsEmpty": "このFacebook広告の接続では、Meta広告アカウントが見つかりませんでした。",
       "reconnect": "再接続",
       "reconnectSuccess": "WhatsAppアカウントを再接続しました。",
@@ -4124,14 +4124,14 @@
       "retarget": "リターゲット",
       "thoseWhoStartedConversation": "会話を開始したユーザー",
       "retargetDialog": {
-        "title": "広告連絡先をリターゲット",
+        "title": "広告経由の顧客をリターゲット",
         "createAudience": "オーディエンスを作成",
         "useExistingAudience": "既存のオーディエンスを使用",
         "audienceName": "オーディエンス名",
         "audiencePrefix": "広告",
         "confirm": "同期を開始",
-        "success": "リターゲットオーディエンスの同期をキューに追加しました。",
-        "error": "リターゲットオーディエンスの同期をキューに追加できませんでした。",
+        "success": "リターゲットオーディエンスを同期しています。",
+        "error": "リターゲットオーディエンスの同期を開始できませんでした。",
         "pickChannel": "チャネルを選択",
         "pickInbox": "受信トレイを選択"
       },
@@ -4148,13 +4148,13 @@
         "contactName": "連絡先名",
         "phone": "電話番号",
         "adId": "広告ID",
-        "occurredAt": "発生日時",
+        "occurredAt": "日時",
         "channel": "チャネル"
       },
       "inboxFilter": {
         "label": "受信トレイ",
         "chooseChannel": "先にチャンネルを選択してください",
-        "dropped": "{count, plural, one {リンク内の # 件の受信トレイは利用できないため無視されました。} other {リンク内の # 件の受信トレイは利用できないため無視されました。}}",
+        "dropped": "{count, plural, one {リンク内の # 件の受信トレイは使用できないためスキップされました。} other {リンク内の # 件の受信トレイは使用できないためスキップされました。}}",
         "clear": "受信トレイのフィルターを解除",
         "more": "受信トレイ：{count}"
       }
@@ -4174,10 +4174,10 @@
       "noTags": "タグが見つかりません。",
       "keywordRules": "キーワードルール",
       "selectKeywordRules": "キーワードルールを選択",
-      "noKeywordRules": "受信キーワードルールが見つかりません。",
+      "noKeywordRules": "受信メッセージのキーワードルールはまだありません。",
       "replyOptions": "返信オプション",
       "firstReplyOnly": "最初のメッセージのみ",
-      "dedupeNote": "1つの会話・ルールにつき、1日最大1件のイベントのみ記録されます。"
+      "dedupeNote": "各会話は、ルールごとに1日最大1件のイベントを送信します。"
     },
     "overview": {
       "lastUpdated": "最終更新 {time}",
@@ -4185,8 +4185,8 @@
       "conversationsOnly": "すべての広告からの会話を、受信ボックスから集計しています。",
       "otherAds": "その他の広告からの会話",
       "groups": {
-        "facebook": "Facebookのデータ",
-        "conversations": "会話のデータ"
+        "facebook": "Facebookから",
+        "conversations": "会話から"
       },
       "chart": {
         "title": "期間ごとのパフォーマンス",
@@ -4194,22 +4194,22 @@
         "spend": "費用（{currency}、左軸）",
         "conversations": "広告からの会話（右軸）",
         "description": "広告費と広告からの会話の日別推移、{from} – {to}。",
-        "inboxSpendCaption": "費用は広告アカウント全体の値で、会話は選択した受信トレイの値です。"
+        "inboxSpendCaption": "費用は広告アカウント全体が対象で、会話は選択した受信トレイが対象です。"
       },
       "actions": {
         "connectMeta": "Metaを接続",
         "reconnect": "再接続"
       },
       "warnings": {
-        "throttled": "Facebookがこの広告アカウントへの呼び出しを制限しています。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
-        "providerUnavailable": "Facebook に接続できませんでした。{time} 時点のデータを表示しています。Facebook が再び利用可能になると更新されます。",
-        "rateLimited": "このワークスペースで要求されたレポートが多すぎます。{time} 時点のデータを表示しています。約 {minutes} 分後に更新されます。",
-        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントは含まれていません。"
+        "throttled": "Facebookがこの広告アカウントへのアクセスを制限しています。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
+        "providerUnavailable": "Facebookに接続できませんでした。{time}時点のデータを表示中で、Facebookが復旧すると更新されます。",
+        "rateLimited": "このワークスペースのレポート要求が多すぎます。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
+        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントはカウントされません。"
       },
       "states": {
         "notConnected": {
           "title": "Metaを接続して広告の統計を表示",
-          "body": "統計は広告アカウントから読み取られ、広告がChatbotXにもたらした会話と並べて表示されます。"
+          "body": "広告アカウントの費用と成果を、広告がChatbotXにもたらした会話と並べて確認できます。"
         },
         "notConnectedMember": {
           "title": "Metaが接続されていません",
@@ -4221,24 +4221,24 @@
         },
         "adAccountNotFound": {
           "title": "広告アカウントが見つかりません",
-          "body": "選択した広告アカウントには、現在の接続からアクセスできなくなりました。別のアカウントを選択してください。"
+          "body": "選択した広告アカウントにはアクセスできなくなりました。別のアカウントを選択してください。"
         },
         "tooLarge": {
           "title": "レポートが大きすぎます",
           "body": "より短い期間を選択してください。",
           "action": "過去7日間を表示",
-          "tooManyAdsAllAccounts": "広告が多すぎるため、すべてをまとめて表示できません。広告アカウントを1つ選択してください。",
+          "tooManyAdsAllAccounts": "広告が多すぎて一度に表示できません。広告アカウントを1つ選択してください。",
           "tooManyAdsOneAccount": "この広告アカウントは広告が多すぎるため表示できません。"
         },
         "unavailable": {
           "title": "統計を一時的に利用できません",
-          "body": "Facebookがこの広告アカウントへの呼び出しを制限しています。約{minutes}分後にもう一度お試しください。",
+          "body": "Facebookがこの広告アカウントへのアクセスを制限しています。約{minutes}分後にもう一度お試しください。",
           "providerUnavailable": "Facebookのデータを読み込めませんでした。もう一度お試しください。",
-          "rateLimited": "このワークスペースで直近1分間に作成されたレポートが多すぎます。しばらくしてからもう一度お試しください。"
+          "rateLimited": "このワークスペースで作成されたレポートが多すぎます。数分後にもう一度お試しください。"
         },
         "rangeTooOld": {
           "title": "期間の開始が早すぎます",
-          "body": "期間が保存されている履歴より前から始まっています。開始日をもっと後の日付にしてください。"
+          "body": "そこまで過去の保存データはありません。開始日をもっと後の日付にしてください。"
         },
         "failed": {
           "title": "統計を読み込めませんでした",
@@ -4246,7 +4246,6 @@
         },
         "noAds": {
           "title": "この広告アカウントにはまだ広告がありません",
-          "body": "アカウントに広告ができると、その統計がここに表示されます。",
           "action": "Click-to-Message広告を作成"
         },
         "noMatch": {
@@ -4259,18 +4258,18 @@
         },
         "inboxesUnavailable": {
           "title": "これらの受信トレイは利用できません",
-          "body": "このリンクの受信トレイは存在しないか、別のチャンネルのものです。フィルターを解除すると広告を再び表示できます。"
+          "body": "このリンクの受信トレイは削除されたか、別のチャネルのものです。フィルターを解除すると広告を再び表示できます。"
         }
       },
       "reach": {
-        "accounts": "複数の広告アカウントを合算する場合は利用できません",
+        "accounts": "複数の広告アカウントをまとめる場合は利用できません",
         "inbox": "受信トレイで絞り込む場合は利用できません"
       },
       "accounts": {
         "excluded": "次の広告アカウントは合計に含まれていません:",
-        "incomplete": "広告アカウントの一覧が不完全な可能性があり、この合計にアカウントが欠けている場合があります。",
+        "incomplete": "広告アカウントの一覧が不完全な可能性があるため、合計にアカウントが欠けている場合があります。",
         "reasons": {
-          "throttled": "Facebook が呼び出しを制限しています",
+          "throttled": "Facebook がアクセスを制限しています",
           "providerUnavailable": "Facebook に接続できませんでした",
           "reconnectRequired": "再接続が必要です",
           "adAccountNotFound": "アクセスできなくなりました"
@@ -4309,8 +4308,8 @@
         "placeholder": "キャンペーン、広告セット、広告、IDを検索"
       },
       "table": {
-        "title": "広告ID別の統計",
-        "tooltip": "アカウント内のすべての広告（削除済みを除く）。まだ配信されていない広告も含みます。指標は選択した期間が対象です。",
+        "title": "広告別の統計",
+        "tooltip": "削除されていないすべての広告（まだ配信されていない広告も含む）。数値は選択した期間が対象です。",
         "tooltipAria": "データの範囲",
         "caption": "{count}件の広告 · {account}",
         "adId": "広告ID",
@@ -4322,7 +4321,7 @@
         "account": "広告アカウント"
       },
       "pager": {
-        "range": "{total}件中{from}–{to}件の広告",
+        "range": "{total}件の{noun}中 {from}–{to}件",
         "perPage": "{count}行 / ページ",
         "perPageAria": "ページあたりの行数",
         "previous": "前へ",
@@ -4337,7 +4336,7 @@
       },
       "otherAds": {
         "title": "会話があるその他の広告",
-        "hint": "これらの広告は別の広告アカウントにあるか、アーカイブまたは削除されています。"
+        "hint": "これらの広告は別の広告アカウントに属しているか、アーカイブまたは削除されています。"
       }
     },
     "google": {
@@ -4349,7 +4348,7 @@
       "campaigns": {
         "title": "Google 広告のキャンペーン",
         "total": "合計",
-        "empty": "この期間、この Google 広告アカウントにキャンペーンはありません。",
+        "empty": "この Google 広告アカウントには、この期間のキャンペーンがありません。",
         "search": "キャンペーンを検索"
       },
       "states": {
@@ -4363,21 +4362,34 @@
         },
         "adAccountNotFound": {
           "title": "Google 広告アカウントが見つかりません",
-          "body": "接続中の Google ユーザーは、この Google 広告アカウントを読み取れなくなりました。"
+          "body": "接続中の Google アカウントは、この Google 広告アカウントを読み取れなくなりました。"
         },
         "unavailable": {
           "title": "Google 広告の統計は一時的に利用できません",
-          "body": "Google はキャンペーン統計を読み取れる頻度を制限しています。約 {minutes} 分後にもう一度お試しください。"
+          "body": "Google がキャンペーン統計へのアクセスを制限しています。約 {minutes} 分後にもう一度お試しください。"
         }
       },
       "stale": "Google 広告の統計を更新できませんでした。{time} のデータを表示しています。"
     },
+    "accountSelection": {
+      "title": "Ads で使う広告アカウント",
+      "description": "レポートと操作は選択したアカウントのみが対象です。",
+      "pickOne": "アカウントを1つ以上選択してください。",
+      "saveError": "保存できませんでした。もう一度お試しください。",
+      "count": "{count}/{total} 件選択中",
+      "search": "アカウントを検索",
+      "noMatch": "アカウントが見つかりません。",
+      "laterNotIncluded": "後から追加したアカウントは含まれません。",
+      "saved": "保存しました。",
+      "selectAll": "すべて選択",
+      "clearAll": "選択を解除"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} は、ChatbotX での統計の取得と広告の管理に使われなくなります。\nChatbotX はこの接続を削除します。Meta の ads_management と ads_read の権限は、他にそれらを使用している接続がない場合にのみ、その Facebook アカウントについて取り消されます。それ以外の権限が取り消されることはありません。\n同期済みの統計は保持されます。Meta で配信中の広告は停止されません。"
+        "description": "{connection} は、ChatbotX での統計の取得と広告の管理に使われなくなります。\nMeta の ads_management と ads_read の権限は、他にそれらを使用している接続がない場合にのみ、この Facebook アカウントについて取り消されます。それ以外の権限が取り消されることはありません。\n同期済みの統計は保持されます。Meta で配信中の広告は停止されません。"
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "広告アカウントの接続、再接続、切断は、広告権限を持つワークスペース管理者に依頼してください。",
+      "askSuperAdmin": "広告アカウントの接続、再接続、切断ができるのは、広告権限を持つワークスペース管理者のみです。",
       "status": {
         "connected": "接続済み",
         "reconnectRequired": "再接続が必要",
@@ -4386,7 +4398,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "広告アカウントの統計を読み取り、ワークスペース全体の広告を管理します。"
+          "description": "Meta広告アカウントの統計を読み取り、広告を管理します。"
         },
         "googleAds": {
           "title": "Google Ads",
@@ -4394,16 +4406,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "ChatbotX があなたの TikTok 広告アカウントを確認できるようにします。"
+          "description": "TikTok広告アカウントの統計を読み取ります。"
         }
       },
       "tiktokAds": {
         "more": "ほか {count} 件",
-        "disconnectDescription": "ChatbotX はこの TikTok の認可の使用をやめ、TikTok にアクセストークンの取り消しを依頼します。TikTok の広告アカウントと広告は変更されません。TikTok チャネル（メッセージ、コメント、投稿）には影響しません。"
+        "disconnectDescription": "ChatbotX はこの TikTok 広告の接続の使用をやめ、アクセスを取り消します。TikTok の広告アカウントと広告は変更されません。TikTok チャネル（メッセージ、コメント、投稿）には影響しません。"
       }
     },
     "errors": {
-      "notYetAvailable": "まだ対応していません。ChatbotX は TikTok の承認を待っています。アカウントには何も変更はありません。",
+      "notYetAvailable": "まだ対応していません。TikTok の承認待ちです。アカウントには何も変更はありません。",
       "reconnectRequired": "もう1つの権限を付与するには、再接続してください。"
     },
     "time": {
@@ -4442,30 +4454,29 @@
         "total": "合計",
         "helpLabel": "{column}について",
         "help": {
-          "adConversations": "直前の7日間にどちら向きのダイレクトメッセージもない顧客のダイレクトメッセージ。7日以内のそのチャットでの最新の広告クリックに帰属します。",
+          "adConversations": "お客様の新しい会話（直前7日間にダイレクトメッセージなし）。7日以内の最新の広告クリックに計上されます。",
           "network": "同じ内容で、このネットワークの広告のみ。",
-          "organic": "直前の7日間にどちら向きのダイレクトメッセージもなく、7日以内にそのチャットでの広告クリックもない顧客のダイレクトメッセージ。",
-          "all": "広告からの会話とオーガニックの会話の合計。",
-          "phones": "広告クリックの後7日以内に、そのチャットで顧客が送信した電話番号。表の下の注記のとおりに集計します。",
-          "newOrders": "お客様がどのチャットでも広告をクリックしてから7日以内に作成された注文。最新のクリックに計上します。",
-          "closed": "そのクリックから7日以内に承認された新規注文で、キャンセルも返金もされていないもの。",
-          "unknown": "承認・発送・完了済みで承認時刻が不明な注文(ShopifyやWooCommerceの注文など)。成約率には含めません。",
-          "closeRate": "成約した注文を、新規注文から不明な注文を引いた数で割った値。",
+          "organic": "お客様の新しい会話（直前7日間にダイレクトメッセージなし）で、7日以内に広告クリックがないもの。",
+          "phones": "広告クリックの後7日以内にお客様が送信した電話番号。集計方法は表の下の注記を参照してください。",
+          "newOrders": "お客様の広告クリックから7日以内に作成された注文。最新のクリックに計上されます。",
+          "closed": "そのクリックから7日以内に確定した新規注文で、キャンセルも返金もされていないもの。",
+          "unknown": "確定・発送・完了済みで確定時刻が不明な注文（ShopifyやWooCommerceの注文など）。成約率には含めません。",
+          "closeRate": "成約した注文を、（新規注文 − 不明な注文）で割った値。",
           "revenue": "成約した注文の合計。通貨ごとに1行で、合算しません。"
         },
         "phonesNote": {
           "perAdClick": "同じ広告クリックの後に複数回番号を送信した顧客は、合計では1人として数えます。",
           "perContact": "残した番号の数にかかわらず、お客様は合計で1回だけ数えます。",
-          "perMessage": "電話番号を含むメッセージはすべて数えます。"
+          "perMessage": "電話番号を含むメッセージは1通ごとに数えます。"
         }
       },
       "networkOther": "その他のネットワーク",
       "provisional": "暫定",
-      "provisionalHint": "この数値は変わる可能性があります。クリックは最大72時間遅れて検出されることがあり、注文は後からキャンセルや返金される場合があります。",
+      "provisionalHint": "この数値は変わる可能性があります。クリックは最大72時間遅れて記録されることがあり、注文は後からキャンセルや返金される場合があります。",
       "notCounted": "未集計：集計は{since}から開始",
       "notCountedYet": "まだ集計されていません",
-      "unavailableWithNetwork": "広告ネットワークを選択している間は利用できません",
-      "notStarted": "集計はこの機能の公開後に始まります。数値はそれ以降の期間に表示されます。",
+      "unavailableWithNetwork": "広告ネットワークで絞り込んでいる間は利用できません",
+      "notStarted": "集計はこの機能をオンにした時点から始まったため、それ以前の日には数値がありません。",
       "empty": {
         "title": "この期間に広告の動きはありません",
         "body": "これらの条件で集計された項目はありません。より広い期間をお試しください。",
@@ -4516,45 +4527,44 @@
         "messagingConversationsStarted": "開始されたメッセージスレッド",
         "leads": "リード（Meta）",
         "purchases": "購入",
-        "purchaseValue": "購入のコンバージョン値",
+        "purchaseValue": "購入金額",
         "purchaseRoas": "ROAS",
         "comments": "投稿へのコメント",
         "costPerClosedOrder": "成約注文あたりの費用",
         "revenuePerSpend": "売上 / 費用",
         "conversions": "コンバージョン（Google）",
         "conversionsValue": "コンバージョン値（Google）",
-        "allConversions": "すべてのコンバージョン（Google）"
+        "allConversions": "すべてのコンバージョン（Google）",
+        "tiktokDirectMessageConversations": "TikTok DMの会話",
+        "tiktokMessagingAppConversations": "メッセージアプリの会話（TikTok）"
       },
       "help": {
-        "conversations": "直前の7日間にどちらの方向のダイレクトメッセージもなかったお客様のダイレクトメッセージ。そのチャットで7日以内の最新の広告クリックに計上されます。",
-        "phones": "お客様がそのチャットで広告をクリックしてから7日以内にチャットで送った電話番号。表の下の注記のとおりに数えます。合計は数え直したもので、行を足し合わせることはありません。",
-        "newOrders": "お客様がいずれかのチャットで広告をクリックしてから7日以内に作成された注文。最新のクリックに計上されます。",
-        "closedOrders": "そのクリックから7日以内に承認された新規注文で、キャンセルも返金もされていないもの。",
-        "unknownOrders": "承認・発送・完了済みで、承認時刻が不明な注文（ShopifyやWooCommerceの注文など）。成約率には含めません。",
-        "closeRate": "成約した注文を、新規注文から不明な注文を引いた数で割った値。",
+        "conversations": "お客様の新しい会話（直前7日間にダイレクトメッセージなし）。7日以内の最新の広告クリックに計上されます。",
+        "phones": "広告クリックの後7日以内にお客様が送信した電話番号。表の下の注記のとおりに数えます。合計は数え直したもので、行を足し合わせることはありません。",
+        "newOrders": "お客様の広告クリックから7日以内に作成された注文。最新のクリックに計上されます。",
+        "closedOrders": "そのクリックから7日以内に確定した新規注文で、キャンセルも返金もされていないもの。",
+        "unknownOrders": "確定・発送・完了済みで確定時刻が不明な注文（ShopifyやWooCommerceの注文など）。成約率には含めません。",
+        "closeRate": "成約した注文を、（新規注文 − 不明な注文）で割った値。",
         "revenue": "成約した注文の合計。通貨ごとに1行で、合算はしません。",
-        "spend": "期間中に広告ネットワークが請求した金額。広告アカウントの通貨とタイムゾーンで表示します。",
-        "impressions": "広告ネットワークが広告を表示した回数。",
-        "clicks": "Meta：リンクのクリック。Google：広告へのすべてのクリック。ネットワークを1つ選んだときだけ合計します。",
-        "ctr": "クリック数をインプレッションで割った値（Meta：リンクのクリック）。ネットワークを1つ選んだときだけ合計します。",
-        "cpc": "費用をクリック数で割った値（Meta：リンクのクリック）。ネットワークを1つ選んだときだけ合計します。",
+        "spend": "期間中に使われた金額。広告アカウントの通貨とタイムゾーンで表示します。",
+        "clicks": "Meta：リンクのクリック。Google：広告へのすべてのクリック。合計はネットワークを1つ選んだときだけ表示されます。",
+        "ctr": "クリック数をインプレッションで割った値（Meta：リンクのクリック）。合計はネットワークを1つ選んだときだけ表示されます。",
+        "cpc": "費用をクリック数で割った値（Meta：リンクのクリック）。合計はネットワークを1つ選んだときだけ表示されます。",
         "cpm": "1,000インプレッションあたりの費用。",
-        "budget": "1日または全期間で使える上限額。広告セットと広告には、キャンペーンまたは広告セットに設定された、消化元の予算が表示されます。",
+        "budget": "1日または通算で使える上限額。広告セットと広告には、消化元のレベルの予算が表示されます。",
         "budgetRemaining": "通算予算から使った額を引いた値。",
-        "reach": "広告を1回以上見た人数：その行についてのネットワーク自身の数値で、行をまたいで合計しません。",
+        "reach": "広告を1回以上見た人数。行をまたいで合計しません。",
         "frequency": "リーチした1人あたりのインプレッション数。行をまたいで合計しません。",
         "newMessagingConversations": "初めてメッセージを送った人数（Metaの集計）。GoogleとTikTokにはこの数値はありません。",
-        "messagingConversationsStarted": "広告から始まった会話数（ネットワークの集計）。",
-        "leads": "Metaが広告に対して数えたすべてのリード：Metaの数値で、ChatbotXが数えた電話番号ではありません。",
-        "purchases": "ネットワークが記録した購入数。",
-        "purchaseValue": "ネットワークが記録した購入の金額。",
-        "purchaseRoas": "購入のコンバージョン値を費用で割った値（ネットワークの数値）。",
-        "comments": "ネットワークが数えたコメント数。",
-        "costPerClosedOrder": "費用を成約注文数で割った値。",
+        "messagingConversationsStarted": "広告から始まった会話数（広告ネットワークの集計）。",
+        "leads": "Metaが広告に対して数えたリード。ChatbotXが数える電話番号とは異なります。",
+        "purchaseRoas": "購入金額を費用で割った値（ネットワークの数値）。",
         "revenuePerSpend": "ChatbotXの売上を同じ通貨の費用で割った値。",
         "conversions": "Google が数えたコンバージョン：「コンバージョン」に含めるアクションのみ。Google はコンバージョンの一部を割り当てることがあります。合計はネットワークを 1 つ選んだときだけ表示されます。",
         "conversionsValue": "それらのコンバージョンの Google 上の値（広告アカウントの通貨）。合計はネットワークを 1 つ選んだときだけ表示されます。",
-        "allConversions": "Google がこの広告について記録したすべてのコンバージョン アクション（「コンバージョン」に含めないものも含む）。合計はネットワークを 1 つ選んだときだけ表示されます。"
+        "allConversions": "Google がこの広告について記録したすべてのコンバージョン アクション（「コンバージョン」に含めないものも含む）。合計はネットワークを 1 つ選んだときだけ表示されます。",
+        "tiktokDirectMessageConversations": "TikTokが広告に帰属させたTikTokダイレクトメッセージの会話。メッセージアプリの数やChatbotXの会話数とは合算しません。",
+        "tiktokMessagingAppConversations": "TikTokが広告に帰属させた、メッセージアプリ（Messenger、WhatsApp、Zalo、LINEなど）で始まった会話。TikTok DMの数とは合算しません。"
       },
       "row": {
         "unknownAd": "広告不明",
@@ -4571,25 +4581,27 @@
       },
       "missing": {
         "noNetwork": "クリックに、どの広告ネットワークから来たかの情報がありませんでした。",
-        "notConnected": "{network}が接続されていないため、数値は表示されません。",
+        "notConnected": "{network}が接続されていないため、数値はありません。",
         "unavailable": "{network}の数値を現在読み取れませんでした。",
-        "notReturned": "{network}はこの期間のこの行を返しませんでした。",
+        "notReturned": "{network}は、選択した期間のこの行の数値を返しませんでした。",
         "acrossNetworks": "ネットワーク間では合算しません。合計を見るにはネットワークを1つ選んでください。",
-        "noNetworkData": "これらの行には広告ネットワークの数値がありません。",
+        "noNetworkData": "この行には広告ネットワークの数値がありません。",
         "unsupported": "{network}にはこの数値がありません。",
         "unsupportedHere": "{network}のこの数値は次のレベルだけです：{levels}。",
-        "notReadYet": "{network}の数値はまだ読み込んでいません。",
-        "narrowed": "{network}はキャンペーン全体の数値を返すため、チャネルや受信箱で絞り込むと表示されません。",
-        "summedAds": "チャネルや受信箱で絞り込むと、この行は配下の広告の合計になり、リーチした人数は合計できません。",
+        "notReadYet": "ChatbotXはまだ{network}の数値を読み取れません。",
+        "narrowed": "{network}はキャンペーン全体の数値のみを返すため、チャネルや受信トレイで絞り込むと表示されません。",
+        "summedAds": "チャネルや受信トレイで絞り込むと、この行は配下の広告の合計になるため、リーチした人数は利用できません。",
         "noBudget": "このレベルには予算が設定されていません。",
-        "otherCurrency": "売上と費用の通貨が異なります。",
+        "otherCurrency": "売上と費用の通貨が異なるため、割り算できません。",
         "severalCurrencies": "費用が複数の通貨にまたがるため、注文数で割りません。",
         "noTotal": "予算は合計しません。",
         "noTotalReach": "合計しません：1人が複数の広告を見ることがあります。",
-        "reachRangeTooLong": "{network} のリーチは 92 日以内の期間でのみ取得できます。"
+        "reachRangeTooLong": "{network} のリーチは 92 日以内の期間でのみ取得できます。",
+        "reachReadInParts": "{network}は365日を超える期間を2回に分けて読み込むため、リーチした人数は合算できません。"
       },
       "coverage": {
         "title": "広告ネットワークの数値の一部がありません。自社の数値は完全です。",
+        "titleSelection": "広告ネットワークの数値の一部がないため、それらの広告アカウントの自社の数値も不完全な可能性があります。",
         "item": "{network}：{reason}",
         "notConnected": "未接続",
         "stale": "{time}時点の数値",
@@ -4598,24 +4610,24 @@
         "reasons": {
           "reconnectRequired": "広告ネットワークの数値を見るには再接続してください",
           "adAccountNotFound": "広告アカウントが見つかりません",
-          "accountThrottled": "ネットワークがいまリクエストを制限しています",
-          "appThrottled": "ネットワークがいまリクエストを制限しています",
-          "rateLimited": "ネットワークがいまリクエストを制限しています",
+          "accountThrottled": "ネットワークがいまアクセスを制限しています",
+          "appThrottled": "ネットワークがいまアクセスを制限しています",
+          "rateLimited": "ネットワークがいまアクセスを制限しています",
           "providerUnavailable": "ネットワークが応答していません",
           "tooManyAds": "読み取る広告が多すぎます",
           "tooMuchData": "読み取るデータが多すぎます",
-          "rangeTooOld": "ネットワークがこれほど古いデータを保持していません",
-          "notSupported": "その数値はまだ読み取っていません"
+          "rangeTooOld": "ネットワークにそこまで過去のデータがありません",
+          "notSupported": "その数値はまだ読み取れません"
         }
       },
       "wholeDays": "日単位で集計：{from} – {to}。",
       "infoTip": {
         "title": "このページの集計方法",
-        "body": "どのネットワーク（Meta、Google、TikTok）も同じルールです。会話、電話番号、注文は、7日以内のお客様の最新の広告クリックに計上されます。注文も集計します。集計開始前の日は「\"-\"」と表示されます。APIで読み取るレポートはこれまでどおりです。",
+        "body": "Meta、Google、TikTokは同じルールです。会話、電話番号、注文は、7日以内のお客様の最新の広告クリックに計上されます。集計開始前の日は「-」と表示されます。",
         "dismiss": "わかりました",
-        "linkClicks": "Metaのクリック列はリンクのクリックを使うようになりました（クリック数は減り、CTRは下がり、CPCは上がります）。APIはすべてのクリックの項目を残します。"
+        "linkClicks": "Metaのクリック列はリンクのクリックを使うようになりました（クリック数は減り、CTRは下がり、CPCは上がります）。"
       },
-      "sortCurrency": "金額の並べ替えに使う通貨",
+      "sortCurrency": "通貨で並べ替え",
       "noMatch": "フィルターに一致するものがありません",
       "notCountedTitle": "この期間は集計していません",
       "tooLarge": {
@@ -4624,7 +4636,8 @@
         "rangeTooLong": "範囲が366日を超えています。もっと短い範囲を選んでください。"
       },
       "rowActions": {
-        "seeContacts": "この広告をクリックした連絡先を見る"
+        "seeContacts": "この広告をクリックした連絡先を見る",
+        "seeContactsUnavailable": "クリックした連絡先を表示できません: この広告にはクリエイティブが多すぎます"
       },
       "budget": {
         "daily": "1日",
@@ -4633,20 +4646,19 @@
           "campaign": "キャンペーンの予算",
           "adSet": "広告セットの予算"
         },
-        "shared": "共有予算、使用しているキャンペーン数：{count}"
+        "shared": "共有予算 · {count, plural, one {#件のキャンペーン} other {#件のキャンペーン}}"
       },
       "status": {
         "delivery": "配信：{status}",
-        "switchOn": "スイッチ：オン",
-        "switchOff": "スイッチ：オフ",
         "review": "{count, plural, one {審査メモ#件} other {審査メモ#件}}"
       },
       "drill": {
-        "label": "表示中の範囲",
-        "clear": "すべて表示"
+        "label": "絞り込み",
+        "clear": "クリア"
       },
-      "summedAdsNote": "チャネルや受信箱で絞り込むと、キャンペーンや広告セットのネットワーク数値は該当する広告の合計になるため、リーチとフリークエンシーは表示されません。",
+      "summedAdsNote": "チャネルや受信トレイで絞り込むと、キャンペーンや広告セットのネットワーク数値は該当する広告の合計になるため、リーチとフリークエンシーは利用できません。",
       "performanceMaxNote": "Google の P-MAX キャンペーン（{count}）には広告グループや広告がないため、このタブの合計はキャンペーンより少なくなります。",
+      "tiktokNote": "TikTok：GMV Maxキャンペーンは含まれません（TikTokが別途レポート）。購入にはウェブサイトでの購入のみが含まれます。",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "レスポンシブ検索広告",
         "EXPANDED_TEXT_AD": "拡張テキスト広告",
@@ -4656,12 +4668,18 @@
         "RESPONSIVE_DISPLAY_AD": "レスポンシブ ディスプレイ広告",
         "SHOPPING_PRODUCT_AD": "ショッピング広告",
         "APP_AD": "アプリ広告"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {広告} other {広告}}",
+        "campaign": "{count, plural, one {キャンペーン} other {キャンペーン}}",
+        "adSet": "{count, plural, one {広告セット} other {広告セット}}",
+        "adGroup": "{count, plural, one {広告グループ} other {広告グループ}}"
       }
     },
     "columnsDrawer": {
       "open": "列をカスタマイズ",
       "title": "列をカスタマイズ",
-      "description": "広告レポートの列を選びます。変更はすべてあなた用に保存されます。",
+      "description": "広告テーブルに表示する列を選びます。変更は自動で保存されます。",
       "presets": "プリセット",
       "preset": {
         "performance": "成果",
@@ -4671,7 +4689,7 @@
         "delivery": "配信"
       },
       "shown": "表示中（{count}）",
-      "reorderHint": "ハンドルをドラッグして並べ替えるか、フォーカスしてスペースキーと矢印キーを使います。",
+      "reorderHint": "ドラッグして並べ替えます。キーボードの場合は、ハンドルにフォーカスしてスペースキーを押し、矢印キーを使います。",
       "move": "{column}を移動",
       "search": "列を検索"
     },
@@ -4683,7 +4701,6 @@
     "overviewCards": {
       "label": "概要のカード",
       "edit": "カードを編集",
-      "description": "概要に表示する数値を選びます。",
       "networkLeftOut": "{networks}のデータは含まれていません。",
       "networkNone": "広告ネットワークのデータはまだありません。"
     },
@@ -4705,7 +4722,6 @@
     },
     "entity": {
       "statusColumn": "オン/オフ",
-      "selectColumn": "行を選択",
       "select": "{name}を選択",
       "turnOnRow": "{name}をオンにする",
       "turnOffRow": "{name}をオフにする",
@@ -4715,7 +4731,7 @@
       },
       "result": {
         "updated": "変更済み",
-        "unchanged": "すでに設定済み",
+        "unchanged": "すでにこの状態です",
         "rejected": "未変更",
         "unverified": "未確認：再試行する前にステータスを確認してください"
       },
@@ -4726,13 +4742,13 @@
         "notSupported": "このネットワークではまだここで実行できません",
         "inventoryUnavailable": "広告アカウントを今は読み取れません",
         "tooSoon": "30秒以内に変更されました",
-        "throttled": "ネットワークがリクエストを制限中です：後でお試しください",
+        "throttled": "ネットワークがアクセスを制限中です：後でお試しください",
         "permissionMissing": "接続に権限がありません",
         "reconnectRequired": "広告ネットワークを再接続してください",
         "providerRejected": "ネットワークが変更を拒否しました",
         "providerUnavailable": "ネットワークが応答しません",
         "writeUnconfirmed": "ネットワークが変更を確認しませんでした",
-        "readBackFailed": "新しいステータスを読み取れませんでした"
+        "readBackFailed": "新しいステータスを確認できませんでした"
       },
       "bulk": {
         "label": "選択した行",
@@ -4743,22 +4759,22 @@
         "clear": "選択を解除"
       },
       "confirm": {
-        "title": "{count, plural, one {#件をオンにしますか？} other {#件をオンにしますか？}}",
+        "title": "{count}件の{noun}をオンにしますか？",
         "body": "オンにすると、すぐに広告予算の消化が始まる場合があります。",
-        "action": "{count, plural, one {オンにする} other {#件をオンにする}}"
+        "action": "オンにする"
       },
       "advice": {
         "label": "{count, plural, one {改善が必要} other {改善が必要 (#)}}",
         "open": "{name}への広告ネットワークの提案（{count}）",
         "title": "改善が必要",
         "openInNetwork": "広告ネットワークで開く",
-        "source": "提案は広告ネットワークによるもので、当社のものではありません。"
+        "source": "提案は広告ネットワークによるもので、当社のものではありません。",
+        "noText": "広告ネットワークはこの提案に説明を付けていません。"
       }
     },
     "trackingLinks": {
       "create": "リンクを作成",
       "note": "まだ接続できないネットワーク向け：Zalo Ads、LINE Ads、Telegram Ads。",
-      "docsNote": "リンク形式は各チャネルのドキュメントに基づいており、実際のメッセージではまだ検証されていません。",
       "empty": "トラッキングリンクはまだありません。",
       "deleted": "リンクを削除しました",
       "deleteTitle": "このリンクを削除しますか？",
@@ -4767,33 +4783,35 @@
       "columns": {
         "ad": "広告",
         "network": "ネットワーク",
-        "inbox": "顧客のメッセージ先",
+        "inbox": "受信先の受信トレイ",
         "actions": "操作"
       },
       "actions": {
         "copy": "リンクをコピー",
-        "enterCost": "費用を入力",
         "costs": "費用",
         "viewReport": "Ads レポートで見る",
         "menuAria": "{name}の操作"
       },
       "form": {
         "title": "トラッキングリンクを作成",
-        "description": "広告に名前を付け、顧客のメッセージ先を選び、リンクを広告に貼り付けます。",
+        "description": "リンクを広告に貼り付けると、各顧客がどの広告からメッセージしたか分かります。",
         "name": "広告名",
         "namePlaceholder": "Zalo 1月バナー",
         "campaign": "キャンペーン名",
         "network": "広告ネットワーク",
-        "inbox": "顧客のメッセージ先",
+        "inbox": "受信先の受信トレイ",
         "inboxPlaceholder": "受信箱を選択",
-        "noInbox": "トラッキングリンクを使える受信箱がありません。先に Messenger、Instagram、WhatsApp、Telegram、LINE の受信箱を接続してください。",
-        "noTelegramInbox": "Telegram広告はTelegramボットにのみリンクできます。先にTelegramの受信箱を接続してください。"
+        "noInbox": "トラッキングリンクを使える受信トレイはまだありません。先に Messenger、Instagram、WhatsApp、Telegram、LINE、Zalo の受信トレイを接続してください。",
+        "noTelegramInbox": "Telegram広告はTelegramボットにのみリンクできます。先にTelegramの受信箱を接続してください。",
+        "greeting": "あいさつ文",
+        "greetingHint": "お客様がリンクを開くと、Zalo のチャット入力欄に自動で入力されます。最大 {max} 文字。",
+        "greetingPreview": "リンクのプレビュー"
       },
       "ready": {
         "title": "リンクの準備ができました",
         "paste": "このリンクを広告に貼り付けてください：",
         "counted": "リンクをタップしてメッセージを送った顧客は、この広告として集計されます。",
-        "visibleRef": "顧客のメッセージ欄に「/ref-…」が入力された状態で表示されます。そのまま送信してもらう必要があります。",
+        "visibleRef": "お客様のメッセージ欄に「/ref-…」が表示されます。そのまま送信してもらう必要があります。",
         "telegramBot": "Telegram 広告は Telegram ボットへリンクする必要があります。",
         "done": "完了"
       },
@@ -4803,7 +4821,7 @@
         "to": "終了日",
         "amount": "金額",
         "currency": "通貨",
-        "hint": "費用は選択した日数で均等に分割されます（端数は最終日）。",
+        "hint": "金額は選択した日数で均等に分割され、端数は最終日に加算されます。",
         "saved": "費用を保存しました"
       },
       "costs": {
@@ -4824,7 +4842,8 @@
         "currencyMismatch": "このリンクの費用は別の通貨です。同じ通貨を使ってください。",
         "generic": "問題が発生しました。もう一度お試しください。",
         "telegramNeedsBot": "Telegram広告はTelegramボットにのみリンクできます。Telegramの受信箱を選択してください。",
-        "invalidDate": "有効な日付を入力してください。"
+        "invalidDate": "有効な日付を入力してください。",
+        "greetingNeedsZalo": "あいさつ文を設定できるのは、Zalo の受信箱へのリンクだけです。"
       },
       "edit": {
         "title": "トラッキングリンクを編集",
@@ -10039,7 +10058,7 @@
   },
   "contactAdReferrals": {
     "title": "広告の履歴",
-    "empty": "このコンタクトの広告クリックはまだ記録されていません。"
+    "empty": "このコンタクトはまだ広告をクリックしていません。"
   },
   "contactTouchpoints": {
     "title": "参加経路",
@@ -10069,10 +10088,10 @@
   },
   "adsReferralStats": {
     "title": "広告別のコンタクト",
-    "description": "各広告が獲得したコンタクトと、そのクリックに帰属するコンバージョン。トラッキング開始以降のクリックを集計します。",
+    "description": "トラッキング開始以降の、各広告に帰属するコンタクトとコンバージョン。",
     "ad": "広告",
     "contacts": "コンタクト",
-    "firstTouch": "初回接触",
+    "firstTouch": "初回クリック",
     "leads": "リード",
     "purchases": "購入",
     "revenue": "売上",

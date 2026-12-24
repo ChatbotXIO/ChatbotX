@@ -22,6 +22,13 @@ export const adsTrackingLinkAdKey = (linkId: string): string => `at:${linkId}`
 
 /** Longest tracking link name (the prototype's form allows 60). */
 export const ADS_TRACKING_LINK_NAME_MAX_LENGTH = 60
+/**
+ * Longest Zalo greeting (the text pre-filled in the chat box). Google's partner
+ * document names a 140 and a 100 character limit without saying which field has
+ * which: the smaller applies to the text, counted in characters before URL
+ * encoding. Docs only, not checked on a real account.
+ */
+export const ADS_TRACKING_LINK_GREETING_MAX_LENGTH = 100
 /** Longest campaign name a seller may type for a tracking link. */
 export const ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH = 120
 /** Longest span of one cost entry, in days. */

@@ -4,6 +4,7 @@ import { ORPCError } from "@orpc/client"
 const ERROR_KEY_BY_CODE = {
   trackingLinkChannelUnsupported: "ads.trackingLinks.errors.channelUnsupported",
   trackingLinkTelegramNeedsBot: "ads.trackingLinks.errors.telegramNeedsBot",
+  trackingLinkGreetingNeedsZalo: "ads.trackingLinks.errors.greetingNeedsZalo",
   trackingLinkNameTaken: "ads.trackingLinks.errors.nameTaken",
   trackingLinkLimit: "ads.trackingLinks.errors.limit",
   costEntryInvalidDates: "ads.trackingLinks.errors.invalidDates",

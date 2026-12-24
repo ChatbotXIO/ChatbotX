@@ -1,74 +1,11 @@
-import ky from "ky"
 import { z } from "zod"
-import { TIKTOK_ADS_API_BASE, TIKTOK_ADS_REQUEST_TIMEOUT_MS } from "./constants"
-import { TiktokAdsException, toTiktokAdsTransportError } from "./exception"
 import {
   accessTokenDataSchema,
   advertiserListDataSchema,
   type TiktokAdsAppCredential,
   type TiktokAdsTokenGrant,
-  tiktokAdsEnvelopeSchema,
 } from "./schemas"
-
-const SUCCESS_CODE = 0
-/** `TiktokAdsException.code` of an answer that is not the documented envelope. */
-const UNEXPECTED_BODY_CODE = -1
-
-const client = ky.create({
-  prefix: TIKTOK_ADS_API_BASE,
-  timeout: TIKTOK_ADS_REQUEST_TIMEOUT_MS,
-  // The auth code is single use: a retried POST could only fail.
-  retry: 0,
-})
-
-/**
- * Sends one request and returns its parsed body. `advertiser/get` carries the
- * app secret in its query (TikTok requires it), so a ky error (its message and
- * `request.url`) must never leave this function: any failure becomes a
- * sanitized `TiktokAdsTransportError` that names only the endpoint and status.
- */
-const send = async (
-  endpoint: string,
-  request: () => Promise<unknown>,
-): Promise<unknown> => {
-  try {
-    return await request()
-  } catch (error) {
-    throw toTiktokAdsTransportError(endpoint, error)
-  }
-}
-
-/** Parses an answer and applies the `code` rule: non-zero is a failure even on HTTP 200. */
-const unwrap = <T extends z.ZodType>(
-  endpoint: string,
-  body: unknown,
-  dataSchema: T,
-): z.infer<T> => {
-  const envelope = tiktokAdsEnvelopeSchema.safeParse(body)
-  if (!envelope.success) {
-    throw new TiktokAdsException(
-      `TikTok Ads ${endpoint} answered an unexpected body`,
-      UNEXPECTED_BODY_CODE,
-    )
-  }
-  const { code, message, request_id, data } = envelope.data
-  if (code !== SUCCESS_CODE) {
-    throw new TiktokAdsException(
-      message ?? `TikTok Ads ${endpoint} failed`,
-      code,
-      request_id,
-    )
-  }
-  const parsed = dataSchema.safeParse(data)
-  if (!parsed.success) {
-    throw new TiktokAdsException(
-      `TikTok Ads ${endpoint} answered an unexpected body`,
-      UNEXPECTED_BODY_CODE,
-      request_id,
-    )
-  }
-  return parsed.data
-}
+import { client, send, unwrap } from "./transport"
 
 /** `POST /oauth2/access_token/`: exchanges the single-use `auth_code` for the long-term token. */
 export const exchangeAuthCode = async (

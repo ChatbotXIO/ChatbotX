@@ -166,8 +166,11 @@ class ContactReferralEventService {
     tx: DatabaseClient = db,
   ): Promise<ContactActivityEntry[]> {
     const { touches } = input
+    // Only a touch the dedup key did not already have is new: a retry or a
+    // concurrent duplicate logs no second activity.
+    const inserted: AdTouchValues[] = []
     for (const touch of touches) {
-      await contactReferralEventRepository.insertIgnoreDuplicate(
+      const row = await contactReferralEventRepository.insertIgnoreDuplicate(
         {
           ...touch,
           workspaceId: input.workspaceId,
@@ -178,9 +181,12 @@ class ContactReferralEventService {
         },
         tx,
       )
+      if (row) {
+        inserted.push(touch)
+      }
     }
 
-    const entries = toAdClickActivityEntries(touches, input.contactId)
+    const entries = toAdClickActivityEntries(inserted, input.contactId)
     await contactActivityService.record({
       entries,
       tx,
