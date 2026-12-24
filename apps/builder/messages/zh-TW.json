@@ -8792,7 +8792,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "每位成員都會獲得下方所選的權限。新的電子郵件會收到以郵件寄送的臨時密碼。",
-      "createdSummary": "已為 {ownerEmail} 建立工作區 — 已新增 {memberCount} 位成員，已寄送臨時密碼給 {newAccountCount} 個新帳號。"
+      "createdSummary": "已為 {ownerEmail} 建立工作區 — 已新增 {memberCount} 位成員，已寄送臨時密碼給 {newAccountCount} 個新帳號。",
+      "deleteDescription": "此工作區的所有聯絡人、設定和資料將在您確認後約 24 小時永久刪除。在刪除開始之前，您可以撤銷。擁有者方案中的工作區名額要等刪除完成後（約 24 小時）才會恢復。",
+      "ownerDeletionPending": "此工作區的擁有者已申請刪除帳戶，因此無法單獨撤銷工作區的刪除。",
+      "deletionRequestFailed": "無法完成要求，請再試一次。",
+      "deleteConfirmHint": "輸入 <code>{name}</code> 以確認。"
     },
     "admins": {
       "title": "Platform administrators",

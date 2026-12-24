@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Jedes Mitglied erhält die unten ausgewählten Berechtigungen. Neue E-Mail-Adressen erhalten ein temporäres Passwort per E-Mail.",
-      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt."
+      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt.",
+      "deleteDescription": "Alle Kontakte, Einstellungen und Daten dieses Arbeitsbereichs werden etwa 24 Stunden nach Ihrer Bestätigung dauerhaft gelöscht. Sie können dies rückgängig machen, bis die Löschung beginnt. Der Arbeitsbereich-Platz im Tarif des Inhabers wird erst nach Abschluss der Löschung wieder frei, nach etwa 24 Stunden.",
+      "ownerDeletionPending": "Der Inhaber dieses Arbeitsbereichs hat die Löschung seines Kontos beantragt, daher kann die Löschung des Arbeitsbereichs nicht separat rückgängig gemacht werden.",
+      "deletionRequestFailed": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+      "deleteConfirmHint": "Geben Sie <code>{name}</code> zur Bestätigung ein."
     },
     "admins": {
       "title": "Platform administrators",

@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Setiap anggota mendapatkan izin yang dipilih di bawah. Email baru menerima kata sandi sementara melalui email.",
-      "createdSummary": "Workspace dibuat untuk {ownerEmail} — {memberCount} anggota ditambahkan, {newAccountCount} akun baru dikirimi kata sandi sementara melalui email."
+      "createdSummary": "Workspace dibuat untuk {ownerEmail} — {memberCount} anggota ditambahkan, {newAccountCount} akun baru dikirimi kata sandi sementara melalui email.",
+      "deleteDescription": "Semua kontak, pengaturan, dan data ruang kerja ini akan dihapus secara permanen sekitar 24 jam setelah Anda mengonfirmasi. Anda dapat membatalkannya hingga penghapusan dimulai. Slot ruang kerja pada paket pemilik baru kembali setelah penghapusan selesai, sekitar 24 jam kemudian.",
+      "ownerDeletionPending": "Pemilik ruang kerja ini telah meminta penghapusan akunnya, sehingga penghapusan ruang kerja tidak dapat dibatalkan secara terpisah.",
+      "deletionRequestFailed": "Permintaan tidak dapat diselesaikan. Silakan coba lagi.",
+      "deleteConfirmHint": "Ketik <code>{name}</code> untuk mengonfirmasi."
     },
     "admins": {
       "title": "Platform administrators",

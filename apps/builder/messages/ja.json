@@ -8746,7 +8746,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "すべてのメンバーに、以下で選択した権限が付与されます。新しいメールアドレスには、一時パスワードがメールで送信されます。",
-      "createdSummary": "{ownerEmail}のワークスペースを作成しました — {memberCount}人のメンバーを追加し、{newAccountCount}件の新規アカウントに一時パスワードをメールで送信しました。"
+      "createdSummary": "{ownerEmail}のワークスペースを作成しました — {memberCount}人のメンバーを追加し、{newAccountCount}件の新規アカウントに一時パスワードをメールで送信しました。",
+      "deleteDescription": "このワークスペースのすべての連絡先、設定、データは、確認してから約24時間後に完全に削除されます。削除が始まるまでは取り消せます。オーナーのプランのワークスペース枠は、約24時間後に削除が完了してから戻ります。",
+      "ownerDeletionPending": "このワークスペースのオーナーがアカウントの削除をリクエストしているため、ワークスペースの削除だけを取り消すことはできません。",
+      "deletionRequestFailed": "リクエストを完了できませんでした。もう一度お試しください。",
+      "deleteConfirmHint": "確認するには <code>{name}</code> と入力してください。"
     },
     "admins": {
       "title": "Platform administrators",

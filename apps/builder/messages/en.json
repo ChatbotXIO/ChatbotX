@@ -9680,7 +9680,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Every member gets the permissions selected below. New emails get a mailed temporary password.",
-      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password."
+      "createdSummary": "Workspace created for {ownerEmail} — {memberCount} member(s) added, {newAccountCount} new account(s) emailed a temporary password.",
+      "deleteDescription": "All contacts, settings, and data of this workspace will be permanently deleted about 24 hours after you confirm. You can undo this until the deletion starts. The workspace slot of the owner's plan comes back only when the deletion finishes, after about 24 hours.",
+      "ownerDeletionPending": "The owner of this workspace has asked to delete their account, so its deletion cannot be undone separately.",
+      "deletionRequestFailed": "The request could not be completed. Please try again.",
+      "deleteConfirmHint": "Type <code>{name}</code> to confirm."
     },
     "admins": {
       "title": "Platform administrators",

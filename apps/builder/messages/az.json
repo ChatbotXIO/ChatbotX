@@ -9680,7 +9680,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Hər üzv aşağıda seçilmiş icazələri alır. Yeni e-poçtlara e-poçtla müvəqqəti parol göndərilir.",
-      "createdSummary": "{ownerEmail} üçün iş sahəsi yaradıldı — {memberCount} üzv əlavə edildi, {newAccountCount} yeni hesaba müvəqqəti parol e-poçtla göndərildi."
+      "createdSummary": "{ownerEmail} üçün iş sahəsi yaradıldı — {memberCount} üzv əlavə edildi, {newAccountCount} yeni hesaba müvəqqəti parol e-poçtla göndərildi.",
+      "deleteDescription": "Bu iş sahəsinin bütün kontaktları, parametrləri və məlumatları təsdiqinizdən təxminən 24 saat sonra həmişəlik silinəcək. Silinmə başlayana qədər bunu geri ala bilərsiniz. Sahibin planındakı iş sahəsi yeri yalnız silinmə bitdikdə, təxminən 24 saatdan sonra boşalır.",
+      "ownerDeletionPending": "Bu iş sahəsinin sahibi hesabının silinməsini tələb edib, ona görə iş sahəsinin silinməsini ayrıca geri almaq mümkün deyil.",
+      "deletionRequestFailed": "Sorğu tamamlana bilmədi. Yenidən cəhd edin.",
+      "deleteConfirmHint": "Təsdiq etmək üçün <code>{name}</code> yazın."
     },
     "admins": {
       "title": "Platform administrators",

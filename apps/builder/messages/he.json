@@ -6134,7 +6134,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "כל חבר מקבל את ההרשאות שנבחרו למטה. אימיילים חדשים יקבלו סיסמה זמנית בדואר.",
-      "createdSummary": "סביבת עבודה נוצרה עבור {ownerEmail} — נוספו {memberCount} חברים, ו-{newAccountCount} חשבונות חדשים קיבלו סיסמה זמנית באימייל."
+      "createdSummary": "סביבת עבודה נוצרה עבור {ownerEmail} — נוספו {memberCount} חברים, ו-{newAccountCount} חשבונות חדשים קיבלו סיסמה זמנית באימייל.",
+      "deleteDescription": "כל אנשי הקשר, ההגדרות והנתונים של סביבת עבודה זו יימחקו לצמיתות כ-24 שעות לאחר האישור. ניתן לבטל זאת עד לתחילת המחיקה. המקום לסביבת עבודה בתוכנית של הבעלים יתפנה רק בסיום המחיקה, לאחר כ-24 שעות.",
+      "ownerDeletionPending": "הבעלים של סביבת עבודה זו ביקש למחוק את חשבונו, ולכן לא ניתן לבטל את מחיקת הסביבה בנפרד.",
+      "deletionRequestFailed": "לא ניתן היה להשלים את הבקשה. נסו שוב.",
+      "deleteConfirmHint": "הקלד/י <code>{name}</code> כדי לאשר."
     },
     "admins": {
       "title": "Platform administrators",

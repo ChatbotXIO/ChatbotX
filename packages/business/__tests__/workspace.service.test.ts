@@ -914,6 +914,26 @@ describe("WorkspaceService.scheduleDeletion — deletion log", () => {
     expect(invalidateCacheByTags).toHaveBeenCalledTimes(1)
   })
 
+  test.each([
+    ["finalizeScheduledDeletion", "schedule_deletion"],
+    ["finalizeCancelledDeletion", "cancel_deletion"],
+  ] as const)("%s keeps the audit record when cache invalidation fails", async (method, action) => {
+    invalidateCacheByTags.mockRejectedValueOnce(new Error("redis down"))
+
+    await expect(
+      workspaceService[method]({ actorId: "user-9", id: "ws-1" }),
+    ).rejects.toThrow("redis down")
+
+    expect(dispatchAuditRecordSafely).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action,
+        userId: "user-9",
+        workspaceId: "ws-1",
+      }),
+      expect.any(String),
+    )
+  })
+
   test("writes nothing when the purge has already started", async () => {
     findByIdForUpdate.mockResolvedValue(lockedWorkspace())
     returningUpdatedWorkspace.mockResolvedValueOnce([])
@@ -966,10 +986,57 @@ describe("WorkspaceService.cancelDeletion — deletion log", () => {
     expect(
       resourceDeletionLogService.recordHistoricalRequest,
     ).not.toHaveBeenCalled()
-    expect(dispatchAuditRecord).toHaveBeenCalledWith({
-      action: "cancel_deletion",
-      detail: "canceled the workspace deletion",
+  })
+
+  test("finalizeCancelledDeletion audits the given actor and the workspace", async () => {
+    await workspaceService.finalizeCancelledDeletion({
+      actorId: "admin-1",
+      id: "ws-1",
     })
+
+    expect(dispatchAuditRecordSafely).toHaveBeenCalledWith(
+      {
+        action: "cancel_deletion",
+        detail: "canceled the workspace deletion",
+        userId: "admin-1",
+        workspaceId: "ws-1",
+      },
+      "workspace-deletion: failed to dispatch cancel audit record",
+    )
+    expect(invalidateCacheByTags).toHaveBeenCalledWith(["workspaces:ws-1"])
+  })
+
+  test("leaves the user to the audit context when no actor is given", async () => {
+    await workspaceService.cancelDeletion({ id: "ws-1" })
+
+    expect(dispatchAuditRecordSafely).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: undefined, workspaceId: "ws-1" }),
+      expect.any(String),
+    )
+  })
+
+  test("does not audit inside a caller-owned transaction", async () => {
+    await workspaceService.cancelDeletion({ id: "ws-1", tx: db as never })
+
+    expect(dispatchAuditRecordSafely).not.toHaveBeenCalled()
+  })
+
+  test("an audit failure does not fail the committed undo", async () => {
+    const { dispatchAuditRecordSafely: dispatchSafely } = await vi.importActual<
+      typeof import("../src/audit/dispatcher")
+    >("../src/audit/dispatcher")
+    dispatchAuditRecordSafely.mockImplementationOnce(dispatchSafely as never)
+    const recorder = vi.fn().mockRejectedValue(new Error("queue down"))
+    vi.stubGlobal("__chatbotxAuditRecord", recorder)
+
+    try {
+      await expect(
+        workspaceService.cancelDeletion({ id: "ws-1" }),
+      ).resolves.toMatchObject({ id: "ws-1" })
+      expect(recorder).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   test("recovers a request made before the log existed instead of losing it", async () => {

@@ -7,12 +7,19 @@ import { DataTableToolbar } from "@chatbotx.io/ui/components/data-table/data-tab
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useDataTable } from "@chatbotx.io/ui/hooks/use-data-table"
+import { formatDate } from "@chatbotx.io/ui/lib/format"
 import type { ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
+import { Loader2Icon } from "lucide-react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useRouter } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
+import { useAction } from "next-safe-action/hooks"
 import { use, useMemo } from "react"
 import { CreateAdminWorkspaceDialog } from "@/enterprise/features/admin-workspaces/create-admin-workspace-dialog"
+import { toastActionError } from "@/lib/errors/safe-action-error-handler"
+import { cancelAdminWorkspaceDeletionAction } from "./actions/workspace-deletion.action"
+import { DeleteAdminWorkspaceDialog } from "./delete-admin-workspace-dialog"
 import type { ListAdminWorkspacesResponse } from "./queries"
 
 type AdminWorkspacesTableProps = {
@@ -21,20 +28,16 @@ type AdminWorkspacesTableProps = {
   promises: Promise<[ListAdminWorkspacesResponse]>
 }
 
-function activeSupportUntil(
-  row: ListAdminWorkspacesResponse["data"][number],
-): Date | null {
+type AdminWorkspaceRow = ListAdminWorkspacesResponse["data"][number]
+
+function activeSupportUntil(row: AdminWorkspaceRow): Date | null {
   const { supportAccessUntil } = row
   return supportAccessUntil && isSupportAccessEnabled({ supportAccessUntil })
     ? supportAccessUntil
     : null
 }
 
-function OwnerCell({
-  row,
-}: {
-  row: ListAdminWorkspacesResponse["data"][number]
-}) {
+function OwnerCell({ row }: { row: AdminWorkspaceRow }) {
   const t = useTranslations()
 
   return (
@@ -47,6 +50,78 @@ function OwnerCell({
   )
 }
 
+function NameCell({ row }: { row: AdminWorkspaceRow }) {
+  const t = useTranslations()
+  const locale = useLocale()
+
+  if (!row.scheduledDeletionAt) {
+    return row.name
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span>{row.name}</span>
+      {row.purgeStartedAt ? (
+        <span className="text-destructive text-xs">
+          {t("workspace.deletion.purging")}
+        </span>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="destructive">{t("workspace.deletion.badge")}</Badge>
+          <span className="text-muted-foreground text-xs">
+            {formatDate(row.scheduledDeletionAt, {
+              hour: "numeric",
+              minute: "numeric",
+              locale,
+            })}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function UndoDeletionButton({ workspaceId }: { workspaceId: string }) {
+  const t = useTranslations()
+  const router = useRouter()
+  const { execute, isPending } = useAction(
+    cancelAdminWorkspaceDeletionAction.bind(null, workspaceId),
+    {
+      onSuccess: () => router.refresh(),
+      onError: (result) => {
+        toastActionError(t("platformAdmin.workspaces.deletionRequestFailed"))(
+          result,
+        )
+        router.refresh()
+      },
+    },
+  )
+
+  return (
+    <Button
+      disabled={isPending}
+      onClick={() => execute()}
+      size="sm"
+      type="button"
+      variant="outline"
+    >
+      {isPending && <Loader2Icon className="animate-spin" />}
+      {t("actions.undo")}
+    </Button>
+  )
+}
+
+function DeletionControl({ row }: { row: AdminWorkspaceRow }) {
+  if (row.purgeStartedAt) {
+    return null
+  }
+  return row.scheduledDeletionAt ? (
+    <UndoDeletionButton workspaceId={row.id} />
+  ) : (
+    <DeleteAdminWorkspaceDialog workspace={row} />
+  )
+}
+
 export function AdminWorkspacesTable({
   canCreateWorkspace,
   consentRequired,
@@ -55,9 +130,7 @@ export function AdminWorkspacesTable({
   const [{ data, pageCount }] = use(promises)
   const t = useTranslations()
 
-  const columns = useMemo<
-    ColumnDef<ListAdminWorkspacesResponse["data"][number]>[]
-  >(
+  const columns = useMemo<ColumnDef<AdminWorkspaceRow>[]>(
     () => [
       {
         id: "name",
@@ -67,7 +140,7 @@ export function AdminWorkspacesTable({
             title={t("fields.name.label")}
           />
         ),
-        cell: ({ row }) => row.original.name,
+        cell: ({ row }) => <NameCell row={row.original} />,
         meta: {
           label: t("fields.name.label"),
           placeholder: t("platformAdmin.workspaces.searchPlaceholder"),
@@ -152,18 +225,22 @@ export function AdminWorkspacesTable({
       {
         id: "actions",
         cell: ({ row }) => {
-          if (consentRequired && !activeSupportUntil(row.original)) {
-            return null
-          }
+          const canOpenAsSupport =
+            !consentRequired || activeSupportUntil(row.original) !== null
 
           return (
-            <Button
-              render={<Link href={`/space/${row.original.id}`} />}
-              size="sm"
-              variant="outline"
-            >
-              {t("platformAdmin.workspaces.openAsSupport")}
-            </Button>
+            <div className="flex items-center justify-end gap-2">
+              {canOpenAsSupport && (
+                <Button
+                  render={<Link href={`/space/${row.original.id}`} />}
+                  size="sm"
+                  variant="outline"
+                >
+                  {t("platformAdmin.workspaces.openAsSupport")}
+                </Button>
+              )}
+              <DeletionControl row={row.original} />
+            </div>
           )
         },
         enableHiding: false,

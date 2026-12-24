@@ -7386,7 +7386,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Varje medlem får de behörigheter som väljs nedan. Nya e-postadresser får ett tillfälligt lösenord via e-post.",
-      "createdSummary": "Arbetsyta skapad för {ownerEmail} — {memberCount} medlem(mar) tillagda, {newAccountCount} nytt/nya konto/konton fick ett tillfälligt lösenord via e-post."
+      "createdSummary": "Arbetsyta skapad för {ownerEmail} — {memberCount} medlem(mar) tillagda, {newAccountCount} nytt/nya konto/konton fick ett tillfälligt lösenord via e-post.",
+      "deleteDescription": "Alla kontakter, inställningar och data i den här arbetsytan raderas permanent cirka 24 timmar efter att du har bekräftat. Du kan ångra tills borttagningen börjar. Arbetsyteplatsen i ägarens abonnemang frigörs först när borttagningen är klar, efter cirka 24 timmar.",
+      "ownerDeletionPending": "Ägaren till den här arbetsytan har begärt att få sitt konto raderat, så borttagningen av arbetsytan kan inte ångras separat.",
+      "deletionRequestFailed": "Begäran kunde inte slutföras. Försök igen.",
+      "deleteConfirmHint": "Skriv <code>{name}</code> för att bekräfta."
     },
     "admins": {
       "title": "Platform administrators",

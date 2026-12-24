@@ -169,6 +169,7 @@
     "./workspace-lifecycle/predicates": "./src/workspace-lifecycle/predicates.ts",
     "./workspace-member/predicates": "./src/workspace-member/predicates.ts",
     "./workspace-member/permissions": "./src/workspace-member/permissions.ts",
+    "./workspace-removal": "./src/workspace-removal/index.ts",
     "./ai-agent/service": "./src/ai-agent/service.ts",
     "./ai-file/service": "./src/ai-file/service.ts",
     "./ai-mcp-server/endpoint-policy": "./src/ai-mcp-server/endpoint-policy.ts",

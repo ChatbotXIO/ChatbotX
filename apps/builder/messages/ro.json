@@ -8888,7 +8888,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Fiecare membru primește permisiunile selectate mai jos. E-mailurile noi primesc prin e-mail o parolă temporară.",
-      "createdSummary": "Spațiu de lucru creat pentru {ownerEmail} — {memberCount} membri adăugați, {newAccountCount} conturi noi au primit prin e-mail o parolă temporară."
+      "createdSummary": "Spațiu de lucru creat pentru {ownerEmail} — {memberCount} membri adăugați, {newAccountCount} conturi noi au primit prin e-mail o parolă temporară.",
+      "deleteDescription": "Toate contactele, setările și datele acestui spațiu de lucru vor fi șterse definitiv la aproximativ 24 de ore după confirmare. Poți anula până când începe ștergerea. Locul pentru spațiu de lucru din planul proprietarului revine abia după finalizarea ștergerii, după aproximativ 24 de ore.",
+      "ownerDeletionPending": "Proprietarul acestui spațiu de lucru a cerut ștergerea contului său, așa că ștergerea spațiului nu poate fi anulată separat.",
+      "deletionRequestFailed": "Solicitarea nu a putut fi finalizată. Încercați din nou.",
+      "deleteConfirmHint": "Tastați <code>{name}</code> pentru confirmare."
     },
     "admins": {
       "title": "Platform administrators",
