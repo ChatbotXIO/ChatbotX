@@ -10,7 +10,7 @@ import {
   workspaceUsageService,
 } from "@chatbotx.io/business"
 import { isForeignKeyViolationError } from "@chatbotx.io/database/client"
-import { cacheConnections } from "@chatbotx.io/redis"
+import { cacheConnections, isLockAcquisitionError } from "@chatbotx.io/redis"
 import { liveKeyFor, USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { logger } from "../../lib/logger"
 
@@ -182,19 +182,20 @@ export const reconcileUser = async (userId: string): Promise<void> => {
     // so they're already included) instead of the per-owner self-count below. A
     // suspended tenant falls through to the per-user path (ex-reseller governed
     // as a normal root-tenant user), mirroring the enforcement fallback.
+    // This cached status only picks the path; the locked steps read it again.
     const ownedTenant = await tenantService.findByOwner(userId)
-    const poolTenantId =
-      ownedTenant?.status === "active" ? ownedTenant.id : null
 
-    if (poolTenantId) {
-      await userQuotaService.reconcileOwnerPoolUsage(userId, poolTenantId)
+    if (ownedTenant?.status === "active") {
+      await userQuotaService.reconcileOwnerPoolUsage(userId, ownedTenant.id)
     } else {
       // Authoritative current counts assigned directly (not GREATEST) so
       // removing contacts/team members/workspaces/channels frees quota.
       await userQuotaService.reconcileUserSelfUsage(userId)
     }
 
-    await reconcileUsageMonth(userId, poolTenantId)
+    await userQuotaService.withUsageLock(userId, (poolTenantId) =>
+      reconcileUsageMonth(userId, poolTenantId),
+    )
 
     await userQuotaService.invalidate(userId)
   } catch (err) {
@@ -210,6 +211,13 @@ export const reconcileUser = async (userId: string): Promise<void> => {
       )
       return
     }
+    if (isLockAcquisitionError(err)) {
+      logger.warn(
+        { err, userId },
+        "user-quota: usage lock busy, skipped until the next sync",
+      )
+      return
+    }
     logger.error({ err, userId }, "user-quota: failed to reconcile user quota")
   }
 }
@@ -222,6 +230,8 @@ export const reconcileUser = async (userId: string): Promise<void> => {
  *   - reset due              → restart both (`macUsed` from the ledger);
  *   - live stamp differs     → the DB wins for both live counters;
  *   - otherwise              → reconcile the MAC count.
+ *
+ * Runs inside `userQuotaService.withUsageLock`.
  */
 const reconcileUsageMonth = async (
   userId: string,

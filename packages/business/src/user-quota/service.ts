@@ -35,7 +35,12 @@ import {
   workspaceModel,
 } from "@chatbotx.io/database/schema"
 import type { UserQuotaModel } from "@chatbotx.io/database/types"
-import { cacheConnections, distributedStore } from "@chatbotx.io/redis"
+import {
+  cacheConnections,
+  distributedLock,
+  distributedStore,
+  isLockAcquisitionError,
+} from "@chatbotx.io/redis"
 import { USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
 import { logger } from "../logger"
@@ -130,6 +135,15 @@ export interface AccessState {
   status: string | null
   trialEndsAt: Date | null
 }
+
+/** Not a `quota:*` admission key: admission never takes this lock, nor the reverse. */
+const usageLockKey = (userId: string): string => `quota-usage:${userId}`
+/** Extended while the holder runs; a dead holder's lock ends before a recount gives up. */
+const USAGE_LOCK_TTL_SECONDS = 20
+/** Short: the scheduled sync repeats every reconcile, so one may be skipped. */
+const RECONCILE_LOCK_WAIT_SECONDS = 5
+/** Long: nothing else lowers `macUsed` before the next monthly reset. */
+const RECOUNT_LOCK_WAIT_SECONDS = 30
 
 /** Live-hash field stamping which usage month the monthly counters belong to. */
 const MAC_PERIOD_FIELD = "macPeriodStart"
@@ -1013,8 +1027,26 @@ class UserQuotaService extends BaseService {
    * the billing layer. Not locked against a concurrent sign-up reserve/release:
    * a racing recount can drift the counter by one until the next tick (same
    * accepted drift as `channels`). Replaces the dropped `tenantQuotaService.reconcileFromDb`.
+   *
+   * Takes the usage lock (see {@link withUsageLock}). A tenant suspended by then
+   * is no pool: its owner gets their own counts instead.
    */
   async reconcileOwnerPoolUsage(
+    ownerId: string,
+    tenantId: string,
+  ): Promise<void> {
+    await this.withUsageLock(ownerId, async (poolTenantId) => {
+      if (poolTenantId === tenantId) {
+        await this.writeOwnerPoolUsage(ownerId, tenantId)
+      } else if (poolTenantId === null) {
+        await this.reconcileUserSelfUsage(ownerId)
+        await this.store.invalidate(ownerId)
+      }
+    })
+  }
+
+  /** The caller holds the usage lock. */
+  private async writeOwnerPoolUsage(
     ownerId: string,
     tenantId: string,
   ): Promise<void> {
@@ -1107,14 +1139,31 @@ class UserQuotaService extends BaseService {
     ownerId: string,
     tenantId?: string,
   ): Promise<void> {
-    await this.reconcileUserSelfUsage(ownerId)
-
     const tenant =
       tenantId && tenantId !== ROOT_TENANT_ID
         ? await tenantRepository.findById(tenantId)
         : await tenantRepository.findByOwner(ownerId)
-    if (tenant?.status === "active" && tenant.ownerId) {
+    const isActivePool = tenant?.status === "active"
+    // The pool's recount covers its owner. Writing their own counts first would
+    // leave those in the pool's row if the usage lock stays busy.
+    if (!(isActivePool && tenant.ownerId === ownerId)) {
+      await this.reconcileUserSelfUsage(ownerId)
+    }
+    if (!(isActivePool && tenant.ownerId)) {
+      return
+    }
+    try {
       await this.reconcileOwnerPoolUsage(tenant.ownerId, tenant.id)
+    } catch (err) {
+      // The teardown is done and the sync recounts every active pool, so a busy
+      // lock must not fail it.
+      if (!isLockAcquisitionError(err, usageLockKey(tenant.ownerId))) {
+        throw err
+      }
+      logger.warn(
+        { err, ownerId: tenant.ownerId, tenantId: tenant.id },
+        "user-quota: usage lock busy, the pool recount waits for the next sync",
+      )
     }
   }
 
@@ -1174,6 +1223,33 @@ class UserQuotaService extends BaseService {
       "channels",
       String(channelsUsed),
     )
+  }
+
+  /**
+   * Runs `fn` alone among the writers that set `macUsed` (row and live counter)
+   * from the ledger, so a sync cannot put back the pool's sum a recount just
+   * replaced. `fn` gets the tenant whose pool the user's row holds, `null` for
+   * their own usage; it must read the usage markers itself, inside the lock.
+   *
+   * Not re-entrant: `fn` must not call `reconcileOwnerPoolUsage`,
+   * `restartMonthlyUsage` or `recountOwnMac`. Rejects with a
+   * `LockAcquisitionError` when the lock stays busy for `waitSeconds`.
+   */
+  async withUsageLock<T>(
+    userId: string,
+    fn: (poolTenantId: string | null) => Promise<T>,
+    waitSeconds = RECONCILE_LOCK_WAIT_SECONDS,
+  ): Promise<T> {
+    return await distributedLock.runExclusive({
+      key: usageLockKey(userId),
+      timeoutInSeconds: USAGE_LOCK_TTL_SECONDS,
+      retryTimeoutInSeconds: waitSeconds,
+      fn: async () => {
+        // Not the cached tenant: that can still be active after a suspension.
+        const tenant = await tenantRepository.findByOwner(userId)
+        return await fn(tenant?.status === "active" ? tenant.id : null)
+      },
+    })
   }
 
   /** `null` when the user no longer exists. */
@@ -1415,30 +1491,35 @@ class UserQuotaService extends BaseService {
    * stamp. Resolves `false` when there was nothing to restart.
    */
   async restartMonthlyUsage(userId: string): Promise<boolean> {
-    const markers = await this.getUsageMarkers(userId)
-    if (!markers) {
-      return false
-    }
-    const { usageStart } = markers
-    const monthStart = usageMonth(new Date(), markers).start
-    if (
-      usageStart &&
-      startOfMinuteUtc(usageStart).getTime() === monthStart.getTime()
-    ) {
-      return false
-    }
-
-    const tenant = await tenantRepository.findByOwner(userId)
-    return await this.resetUsageMonth({
+    return await this.withUsageLock(
       userId,
-      previousStart: usageStart,
-      usageStart: monthStart,
-      macUsed: await this.sumUsageLedger({
-        userId,
-        tenantId: tenant?.status === "active" ? tenant.id : null,
-        periodStart: monthStart,
-      }),
-    })
+      async (poolTenantId) => {
+        const markers = await this.getUsageMarkers(userId)
+        if (!markers) {
+          return false
+        }
+        const { usageStart } = markers
+        const monthStart = usageMonth(new Date(), markers).start
+        if (
+          usageStart &&
+          startOfMinuteUtc(usageStart).getTime() === monthStart.getTime()
+        ) {
+          return false
+        }
+
+        return await this.resetUsageMonth({
+          userId,
+          previousStart: usageStart,
+          usageStart: monthStart,
+          macUsed: await this.sumUsageLedger({
+            userId,
+            tenantId: poolTenantId,
+            periodStart: monthStart,
+          }),
+        })
+      },
+      RECOUNT_LOCK_WAIT_SECONDS,
+    )
   }
 
   /**
@@ -1447,8 +1528,20 @@ class UserQuotaService extends BaseService {
    * the monthly reset this is the only write that lowers `macUsed`. An owner who
    * has neither a billing period nor a tenant has no ledger and keeps the count,
    * as does a tenant owner without a period whose ledger rows sum to 0.
+   *
+   * A sync running after a recount of a still active tenant raises the count to
+   * the pool's sum again, so recount (again) once the tenant is suspended.
    */
   async recountOwnMac(userId: string): Promise<void> {
+    await this.withUsageLock(
+      userId,
+      () => this.assignOwnMac(userId),
+      RECOUNT_LOCK_WAIT_SECONDS,
+    )
+  }
+
+  /** The caller holds the usage lock. */
+  private async assignOwnMac(userId: string): Promise<void> {
     const markers = await this.getUsageMarkers(userId)
     if (!markers) {
       return

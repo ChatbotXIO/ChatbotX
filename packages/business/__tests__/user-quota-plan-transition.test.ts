@@ -16,6 +16,7 @@ const {
   redis,
   cacheDelete,
   selectQuery,
+  runExclusive,
 } = vi.hoisted(() => {
   const quotaRow = { current: null as Record<string, unknown> | null }
   return {
@@ -37,6 +38,7 @@ const {
     },
     cacheDelete: vi.fn(async () => undefined),
     selectQuery: vi.fn(),
+    runExclusive: vi.fn(({ fn }: { fn: () => Promise<unknown> }) => fn()),
   }
 })
 
@@ -121,6 +123,7 @@ vi.mock("@chatbotx.io/database/repositories/workspace-mac", () => ({
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: { useExisting: vi.fn(async () => redis) },
+  distributedLock: { runExclusive },
   distributedStore: {
     get: defaultPlan,
     put: vi.fn(async () => undefined),
@@ -415,6 +418,39 @@ describe("recountOwnMac", () => {
     await userQuotaService.recountOwnMac("user-1")
 
     expect(redis.eval).not.toHaveBeenCalled()
+  })
+})
+
+describe("the usage lock", () => {
+  test.each([
+    ["recountOwnMac", () => userQuotaService.recountOwnMac("user-1")],
+    [
+      "restartMonthlyUsage",
+      () => userQuotaService.restartMonthlyUsage("user-1"),
+    ],
+  ])("%s waits long for it, then rejects without a write", async (_name, call) => {
+    const busy = new Error("lock busy")
+    runExclusive.mockRejectedValueOnce(busy)
+
+    await expect(call()).rejects.toBe(busy)
+
+    const lock = runExclusive.mock.calls[0]?.[0]
+    expect(lock).toMatchObject({
+      key: "quota-usage:user-1",
+      // Shorter than the wait: a dead holder's lock ends before the wait does.
+      timeoutInSeconds: 20,
+      retryTimeoutInSeconds: 30,
+    })
+    expect(findFirstUserQuota).not.toHaveBeenCalled()
+    expect(updateSet).not.toHaveBeenCalled()
+  })
+})
+
+test("the usage lock waits only briefly unless asked to wait", async () => {
+  await userQuotaService.withUsageLock("user-1", async () => undefined)
+
+  expect(runExclusive.mock.calls[0]?.[0]).toMatchObject({
+    retryTimeoutInSeconds: 5,
   })
 })
 

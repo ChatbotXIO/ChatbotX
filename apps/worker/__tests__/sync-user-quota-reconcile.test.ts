@@ -33,6 +33,8 @@ const state = {
   // error, to exercise both the FK race (user deleted mid-run) and unrelated
   // failures.
   insertRejectError: null as Error | null,
+  // The pool tenant the usage lock reads from the database.
+  poolTenantId: null as string | null,
 }
 
 // The handler still consults `isForeignKeyViolationError` directly to decide
@@ -58,6 +60,10 @@ vi.mock("@chatbotx.io/business", () => ({
     return Number.isFinite(parsed) ? parsed : null
   },
   userQuotaService: {
+    withUsageLock: vi.fn(
+      async (_userId: string, fn: (poolTenantId: string | null) => unknown) =>
+        await fn(state.poolTenantId),
+    ),
     invalidate: vi.fn(async () => undefined),
     reconcileOwnerPoolUsage: vi.fn((_userId: string, _tenantId: string) => {
       if (state.insertRejectError) {
@@ -148,6 +154,7 @@ const redisClient = {
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: { useExisting: vi.fn(async () => redisClient) },
   distributedStore: { delete: vi.fn(async () => undefined) },
+  isLockAcquisitionError: () => false,
 }))
 
 vi.mock("@chatbotx.io/analytics", () => ({
@@ -328,6 +335,7 @@ describe("reconcileUser — reseller owner reconciles the tenant pool", () => {
       ownerId: "owner-1",
       status: "active",
     })
+    state.poolTenantId = "tenant-1"
     state.live = { mac: "40", stamp: "2026-06-01T00:00:00.000Z" }
     state.ledgerMac = 3
     state.stored = {
@@ -339,6 +347,7 @@ describe("reconcileUser — reseller owner reconciles the tenant pool", () => {
     await reconcileUser("owner-1")
     vi.useRealTimers()
     state.live = { mac: null, stamp: null }
+    state.poolTenantId = null
 
     expect(userQuotaService.sumUsageLedger).toHaveBeenCalledWith({
       userId: "owner-1",
