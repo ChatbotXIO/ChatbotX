@@ -22,7 +22,11 @@ import {
   type VettedTiktokProxy,
   vetTiktokProxyUrl,
 } from "../src/lib/proxy"
-import { findWorkingTiktokProxy, testTiktokProxy } from "../src/lib/proxy-check"
+import {
+  findWorkingTiktokProxy,
+  lookupTiktokProxyTimezone,
+  testTiktokProxy,
+} from "../src/lib/proxy-check"
 
 const PASSWORD = /s3cret/
 
@@ -539,5 +543,49 @@ describe("SSRF pinning", () => {
       server: "https://proxy.example",
       hostResolverRules: "MAP proxy.example [2001:4860::8]",
     })
+  })
+})
+
+describe("the QR login's time zone", () => {
+  const proxy = loopback("http://127.0.0.1:3128")
+  const answering =
+    (body: unknown, status = 200): typeof fetch =>
+    () =>
+      Promise.resolve(Response.json(body, { status }))
+
+  it("runs Chrome in the proxy's time zone", () => {
+    expect(toTiktokQrLoginProxy(proxy, "Asia/Ho_Chi_Minh")).toEqual({
+      server: "http://127.0.0.1:3128",
+      timezone: "Asia/Ho_Chi_Minh",
+    })
+    expect(toTiktokQrLoginProxy(proxy, null)).toEqual({
+      server: "http://127.0.0.1:3128",
+    })
+  })
+
+  it("reads the time zone of the proxy's exit address", async () => {
+    await expect(
+      lookupTiktokProxyTimezone(proxy, {
+        fetch: answering({ country: "VN", timezone: "Asia/Ho_Chi_Minh" }),
+      }),
+    ).resolves.toBe("Asia/Ho_Chi_Minh")
+  })
+
+  it("gives null for an unknown zone, an error answer or a failed call", async () => {
+    await expect(
+      lookupTiktokProxyTimezone(proxy, {
+        fetch: answering({ timezone: "Mars/Olympus --flag" }),
+      }),
+    ).resolves.toBeNull()
+    await expect(
+      lookupTiktokProxyTimezone(proxy, {
+        fetch: answering({ timezone: "Asia/Ho_Chi_Minh" }, 429),
+      }),
+    ).resolves.toBeNull()
+    await expect(
+      lookupTiktokProxyTimezone(proxy, {
+        fetch: () => Promise.reject(new Error("proxy down")),
+      }),
+    ).resolves.toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import { isIP, type Socket } from "node:net"
 import { connect as tlsConnect } from "node:tls"
 import type { TiktokPersonalAuthValue } from "../schema"
 import {
+  buildTiktokProxyOptions,
   pickWorkingTiktokProxy,
   readTiktokProxyUrls,
   TiktokProxyBlockedError,
@@ -291,4 +292,50 @@ export const findWorkingTiktokAccountProxy = async (
     tiktokActiveProxyIndex(auth, urls.length),
     options,
   )
+}
+
+const PROXY_GEO_URL = "https://ipinfo.io/json"
+const PROXY_GEO_TIMEOUT_MS = 5000
+
+/** A time zone this runtime knows (`Asia/Ho_Chi_Minh`), never free text. */
+const isKnownTimezone = (value: unknown): value is string => {
+  if (typeof value !== "string" || value.length > 64) {
+    return false
+  }
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The time zone of the proxy's exit address, asked through the proxy itself
+ * (ipinfo.io sees only the proxy's address). The QR login's Chrome runs in
+ * it: a page whose clock says the server's country, behind a proxy in
+ * another, is a login TikTok places in the server's country. `null` when the
+ * lookup fails; never throws.
+ */
+export const lookupTiktokProxyTimezone = async (
+  proxy: VettedTiktokProxy,
+  options: { fetch?: typeof fetch; timeoutMs?: number } = {},
+): Promise<string | null> => {
+  const proxiedFetch = options.fetch ?? buildTiktokProxyOptions(proxy).fetch
+  if (!proxiedFetch) {
+    return null
+  }
+  try {
+    const response = await proxiedFetch(PROXY_GEO_URL, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(options.timeoutMs ?? PROXY_GEO_TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      return null
+    }
+    const body = (await response.json()) as { timezone?: unknown }
+    return isKnownTimezone(body.timezone) ? body.timezone : null
+  } catch {
+    return null
+  }
 }
