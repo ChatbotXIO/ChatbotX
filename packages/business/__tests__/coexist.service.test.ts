@@ -337,6 +337,7 @@ describe("coexistService", () => {
       instagram: { mode: "pull", action: "coexistInstagramSync" },
       whatsapp: { mode: "buffered", action: "coexistWhatsappFlush" },
       zaloPersonal: { mode: "listener" },
+      tiktokPersonal: { mode: "listener" },
     })
   })
 
@@ -351,7 +352,7 @@ describe("coexistService", () => {
       type: "coexist",
       batchSize: 10,
       maxAttempts: 5,
-      excludeChannels: ["zaloPersonal"],
+      excludeChannels: ["zaloPersonal", "tiktokPersonal"],
     })
   })
 })

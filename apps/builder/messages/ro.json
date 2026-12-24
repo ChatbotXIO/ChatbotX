@@ -6841,7 +6841,8 @@
       "disconnected": "Deconectat"
     },
     "lastError": {
-      "sessionExpired": "TikTok nu mai acceptă această autentificare (deconectată sau expirată). Apăsați Reconectare și scanați codul QR cu aplicația TikTok."
+      "sessionExpired": "TikTok nu mai acceptă această autentificare (deconectată sau expirată). Apăsați Reconectare și scanați codul QR cu aplicația TikTok.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "A apărut o eroare. Încearcă din nou."
@@ -6869,7 +6870,106 @@
         "qrNotReady": "Codul QR nu a putut fi pregătit. Încearcă din nou peste câteva minute.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "Contul TikTok nu a putut fi conectat. Încearcă din nou."
+        "unknown": "Contul TikTok nu a putut fi conectat. Încearcă din nou.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Proxy pentru acest cont TikTok",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Proxy-uri salvate:",
+      "inUse": "În uz",
+      "listLabel": "Adrese proxy (câte una pe linie)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "În ordinea preferinței: se folosește primul care funcționează, celelalte sunt de rezervă. Până la 10.",
+      "tooMany": "Până la {max} proxy-uri.",
+      "test": "Testează",
+      "lineOk": "Linia {line}: TikTok poate fi accesat ({ms} ms).",
+      "lineFailed": "Linia {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Adresă de proxy invalidă. Folosește http://utilizator:parolă@IP:port.",
+        "blocked": "Această adresă este privată sau internă și nu poate fi folosită.",
+        "unreachable": "Nu răspunde nimic la această adresă. Verifică IP-ul și portul.",
+        "authFailed": "Nume de utilizator sau parolă greșite.",
+        "rejected": "Proxy-ul a refuzat conectarea la TikTok.",
+        "tiktokUnreachable": "Proxy-ul nu a putut ajunge la TikTok.",
+        "timeout": "Proxy-ul nu a răspuns la timp."
+      },
+      "testFirst": "Testați proxy-urile înainte de salvare: cel puțin unul trebuie să funcționeze.",
+      "save": "Salvează",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok a deconectat contul după schimbarea adresei. Scanează din nou codul QR.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Mesaje vechi",
+      "title": "Sincronizează mesajele vechi",
+      "description": "Importă în inbox conversațiile TikTok 1:1 ale acestui cont, cu contactele și orele originale.",
+      "noteWindow": "Merge înapoi până la 90 de zile, cel mult cele mai recente 500 de conversații. Conversațiile de grup sunt omise.",
+      "noteNoAutomation": "Mesajele vechi nu pornesc niciodată fluxuri, reguli de cuvinte cheie, răspunsuri AI sau notificări, iar mesajele aflate deja în inbox nu sunt duplicate.",
+      "noteListener": "Pornește în mai puțin de un minut cât timp contul este conectat și face pauze între apelurile către TikTok ca să nu fie semnalat contul, așa că multe conversații pot dura. Poți închide această fereastră.",
+      "aiReads": "Permite AI-ului să citească mesajele vechi",
+      "start": "Pornește sincronizarea",
+      "startAgain": "Sincronizează din nou",
+      "stop": "Oprește sincronizarea",
+      "close": "Închide",
+      "started": "Sincronizarea mesajelor vechi a pornit",
+      "stopped": "Sincronizarea mesajelor vechi a fost oprită",
+      "progress": "{done} din {total} conversații",
+      "counts": "{contacts} contacte și {messages} mesaje importate",
+      "sessionExpired": "TikTok nu mai acceptă autentificarea acestui cont. Scanează din nou codul QR, apoi sincronizează din nou.",
+      "status": {
+        "waiting": "Se așteaptă conectarea contului",
+        "listing": "Se citește lista de conversații",
+        "running": "Se importă mesajele",
+        "succeeded": "Gata",
+        "partial": "Gata, unele conversații au eșuat",
+        "failed": "Eșuat"
       }
     }
   },

@@ -6841,7 +6841,8 @@
       "disconnected": "Desconectada"
     },
     "lastError": {
-      "sessionExpired": "TikTok ya no acepta este inicio de sesión (se cerró o caducó). Pulsa Reconectar y escanea el código QR con la app de TikTok."
+      "sessionExpired": "TikTok ya no acepta este inicio de sesión (se cerró o caducó). Pulsa Reconectar y escanea el código QR con la app de TikTok.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo."
@@ -6869,7 +6870,106 @@
         "qrNotReady": "No se pudo preparar el código QR. Inténtalo de nuevo en unos minutos.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "No se pudo conectar la cuenta de TikTok. Inténtalo de nuevo."
+        "unknown": "No se pudo conectar la cuenta de TikTok. Inténtalo de nuevo.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Proxy de esta cuenta de TikTok",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Proxies guardados:",
+      "inUse": "En uso",
+      "listLabel": "Direcciones de proxy (una por línea)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "En orden de preferencia: se usa el primero que funcione; los demás son de reserva. Hasta 10.",
+      "tooMany": "Hasta {max} proxies.",
+      "test": "Probar",
+      "lineOk": "Línea {line}: se puede llegar a TikTok ({ms} ms).",
+      "lineFailed": "Línea {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "No es una dirección de proxy válida. Usa http://usuario:contraseña@IP:puerto.",
+        "blocked": "Esta dirección es privada o interna y no se puede usar.",
+        "unreachable": "Nada responde en esta dirección. Revisa la IP y el puerto.",
+        "authFailed": "Usuario o contraseña incorrectos.",
+        "rejected": "El proxy rechazó conectar con TikTok.",
+        "tiktokUnreachable": "El proxy no pudo llegar a TikTok.",
+        "timeout": "El proxy no respondió a tiempo."
+      },
+      "testFirst": "Prueba los proxies antes de guardar: al menos uno debe funcionar.",
+      "save": "Guardar",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok cerró la sesión de esta cuenta al cambiar su dirección. Escanea el código QR de nuevo.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Mensajes antiguos",
+      "title": "Sincronizar mensajes antiguos",
+      "description": "Importa los chats 1:1 de TikTok de esta cuenta a la bandeja de entrada, con los contactos y las horas originales.",
+      "noteWindow": "Retrocede hasta 90 días, como máximo los 500 chats más recientes. Se omiten los chats de grupo.",
+      "noteNoAutomation": "Los mensajes antiguos nunca inician flujos, reglas de palabras clave, respuestas de IA ni notificaciones, y los mensajes que ya están en la bandeja no se duplican.",
+      "noteListener": "Empieza en menos de un minuto mientras la cuenta está conectada y hace pausas entre las llamadas a TikTok para que la cuenta no sea marcada, así que muchos chats pueden tardar un rato. Puedes cerrar esta ventana.",
+      "aiReads": "Permitir que la IA lea los mensajes antiguos",
+      "start": "Iniciar sincronización",
+      "startAgain": "Sincronizar de nuevo",
+      "stop": "Detener sincronización",
+      "close": "Cerrar",
+      "started": "Sincronización de mensajes antiguos iniciada",
+      "stopped": "Sincronización de mensajes antiguos detenida",
+      "progress": "{done} de {total} chats",
+      "counts": "{contacts} contactos y {messages} mensajes importados",
+      "sessionExpired": "TikTok ya no acepta el inicio de sesión de esta cuenta. Escanea el código QR de nuevo y vuelve a sincronizar.",
+      "status": {
+        "waiting": "Esperando a que la cuenta se conecte",
+        "listing": "Leyendo la lista de chats",
+        "running": "Importando mensajes",
+        "succeeded": "Listo",
+        "partial": "Listo, algunos chats fallaron",
+        "failed": "Falló"
       }
     }
   },

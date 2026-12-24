@@ -6883,7 +6883,8 @@
       "disconnected": "Đã ngắt kết nối"
     },
     "lastError": {
-      "sessionExpired": "TikTok không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại và quét mã QR mới bằng ứng dụng TikTok."
+      "sessionExpired": "TikTok không còn chấp nhận lần đăng nhập này (đã đăng xuất hoặc hết hạn). Bấm Kết nối lại và quét mã QR mới bằng ứng dụng TikTok.",
+      "proxyUnreachable": "Không proxy nào của kênh này dùng được nên tin nhắn đã dừng. Kênh vẫn tự thử lại và chạy tiếp khi có proxy hoạt động; hoặc bạn sửa danh sách proxy."
     },
     "errors": {
       "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
@@ -6911,7 +6912,106 @@
         "qrNotReady": "Không chuẩn bị được mã QR. Vui lòng thử lại sau vài phút.",
         "browserMissing": "Máy chủ chưa có trình duyệt Chrome để hiện mã QR của TikTok. Hãy nhờ quản trị viên cài đặt.",
         "ticketGuardMissing": "TikTok chưa hoàn tất đăng nhập. Vui lòng quét mã QR mới.",
-        "unknown": "Không kết nối được tài khoản TikTok. Vui lòng thử lại."
+        "unknown": "Không kết nối được tài khoản TikTok. Vui lòng thử lại.",
+        "proxyFailed": "Không proxy nào trả lời nên không mở được trang mã QR của TikTok. Hãy kiểm tra lại proxy rồi thử lại.",
+        "captchaRequired": "Sau khi quét, TikTok bắt giải captcha, việc này không làm được ở đây. Hãy đợi một lúc, hoặc thử qua proxy khác.",
+        "verifyUnsupported": "TikTok yêu cầu một bước kiểm tra không làm được ở đây. Hãy đợi một lúc, hoặc thử qua proxy khác."
+      },
+      "proxyStepDescription": "Bước 1/2: nhập proxy mà tài khoản này sẽ đi qua.",
+      "proxyWhy": "TikTok giữ lại để xem xét các lần đăng nhập từ máy chủ ở nước ngoài, và chúng không bao giờ hoàn tất. Dùng proxy ở nước của bạn (ví dụ Việt Nam) thì TikTok thấy lần đăng nhập, và mọi tin nhắn sau này, đến từ đó.",
+      "continue": "Tiếp tục",
+      "changeProxies": "Đổi proxy",
+      "verify": {
+        "title": "TikTok cần xác minh đó là bạn",
+        "description": "TikTok thấy lần đăng nhập này từ thiết bị hoặc địa chỉ mới, nên yêu cầu kiểm tra thêm một bước. Hãy chọn một cách; thông tin bạn nhập chỉ được chuyển cho TikTok một lần, không lưu lại.",
+        "timeLeft": "Thời gian còn lại: {time}",
+        "chooseMethod": "Chọn cách xác minh:",
+        "unsupportedMethod": "Không làm được ở đây",
+        "codeSentTo": "TikTok đã gửi mã tới {target}. Nhập mã bên dưới.",
+        "codeNotSent": "TikTok chưa gửi mã. Bấm Gửi lại mã.",
+        "codeLabel": "Mã xác minh",
+        "totpLabel": "Mã từ ứng dụng xác thực",
+        "pinLabel": "Mã PIN",
+        "passwordLabel": "Mật khẩu TikTok",
+        "passwordNote": "Chỉ dùng một lần để trả lời TikTok, không lưu lại.",
+        "submit": "Xác minh",
+        "resend": "Gửi lại mã",
+        "back": "Cách khác",
+        "accepted": "Đã xác minh. Đang hoàn tất đăng nhập…",
+        "tiktokSays": "TikTok báo: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok tạm không cho thử thêm. Hãy đợi một lúc (có thể vài giờ) rồi tạo mã QR mới.",
+          "rejected": "TikTok không chấp nhận. Hãy kiểm tra lại và thử lại.",
+          "notSent": "TikTok không gửi được mã. Hãy bấm Gửi lại mã, hoặc chọn cách khác.",
+          "timeout": "TikTok không trả lời kịp. Hãy thử lại.",
+          "unsupported": "Cách này không làm được ở đây. Hãy chọn cách khác.",
+          "pageChanged": "Trang TikTok không phản hồi như mong đợi. Hãy chọn cách khác hoặc tạo mã QR mới."
+        }
+      },
+      "skipProxies": "Bỏ qua proxy (chỉ khi thử ở máy local)",
+      "phoneProxyConfirm": "Tôi đã kết nối proxy này trên điện thoại và đã mở TikTok qua proxy đó",
+      "phoneProxyHint": "Cài đúng proxy này trong phần Wi-Fi hoặc cài đặt proxy của điện thoại, rồi mở app TikTok và kiểm tra là đã đăng nhập. Khi đó TikTok đã quen địa chỉ này nên lần đăng nhập bằng QR sẽ không bị bắt xác minh thêm.",
+      "phoneProxyFirst": "Hãy xác nhận trước là điện thoại đang dùng proxy này và đã đăng nhập TikTok."
+    },
+    "proxy": {
+      "title": "Proxy cho tài khoản TikTok này",
+      "description": "Mọi hoạt động của kênh này trên TikTok đều đi qua proxy: nhận, gửi tin nhắn, ảnh và kiểm tra đăng nhập. Hãy dùng proxy ở nước của bạn, và cài cùng proxy đó trên điện thoại đang dùng tài khoản TikTok này.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "Chưa có proxy",
+      "spares": "+{count} dự phòng",
+      "none": "Chưa lưu proxy nào: kênh đang đi qua địa chỉ của máy chủ. Hãy thêm proxy bên dưới.",
+      "savedList": "Proxy đã lưu:",
+      "inUse": "Đang dùng",
+      "listLabel": "Địa chỉ proxy (mỗi dòng một proxy)",
+      "listPlaceholder": "http://user:mat-khau@IP:cong\nhttp://user:mat-khau@IP:cong",
+      "listHint": "Theo thứ tự ưu tiên: dùng proxy đầu tiên còn chạy, các proxy sau là dự phòng. Tối đa 10.",
+      "tooMany": "Tối đa {max} proxy.",
+      "test": "Kiểm tra",
+      "lineOk": "Dòng {line}: kết nối tới TikTok được ({ms} ms).",
+      "lineFailed": "Dòng {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Địa chỉ proxy không hợp lệ. Hãy dùng dạng http://user:mật-khẩu@IP:cổng.",
+        "blocked": "Đây là địa chỉ nội bộ, không dùng được.",
+        "unreachable": "Không có gì trả lời ở địa chỉ này. Hãy kiểm tra IP và cổng.",
+        "authFailed": "Sai tên đăng nhập hoặc mật khẩu.",
+        "rejected": "Proxy từ chối kết nối tới TikTok.",
+        "tiktokUnreachable": "Proxy không tới được TikTok.",
+        "timeout": "Proxy không trả lời kịp."
+      },
+      "testFirst": "Hãy kiểm tra proxy trước: proxy phải chạy được.",
+      "save": "Lưu",
+      "saved": "Đã lưu proxy",
+      "needsRescan": "TikTok đã đăng xuất tài khoản này sau khi địa chỉ thay đổi. Hãy quét lại mã QR.",
+      "singleLabel": "Địa chỉ proxy",
+      "singlePlaceholder": "http://user:mật-khẩu@IP:cổng",
+      "singleHint": "Một proxy ở nước của bạn. Mọi hoạt động của tài khoản này trên TikTok đều đi qua proxy này.",
+      "singleOk": "Kết nối tới TikTok qua proxy này được ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Tin nhắn cũ",
+      "title": "Đồng bộ tin nhắn cũ",
+      "description": "Đưa các cuộc trò chuyện 1-1 cũ của tài khoản TikTok này vào Inbox, kèm khách hàng và đúng thời gian gốc.",
+      "noteWindow": "Lấy lại tối đa 90 ngày, nhiều nhất 500 cuộc trò chuyện gần nhất. Bỏ qua chat nhóm.",
+      "noteNoAutomation": "Tin cũ không chạy flow, từ khoá, AI hay gửi thông báo, và tin đã có trong Inbox không bị lưu trùng.",
+      "noteListener": "Việc đồng bộ bắt đầu trong vòng một phút khi tài khoản đang kết nối, và nghỉ giữa các lần gọi TikTok để tài khoản không bị đánh dấu, nên nhiều cuộc trò chuyện có thể mất một lúc. Bạn có thể đóng cửa sổ này.",
+      "aiReads": "Cho AI đọc tin nhắn cũ",
+      "start": "Bắt đầu đồng bộ",
+      "startAgain": "Đồng bộ lại",
+      "stop": "Dừng đồng bộ",
+      "close": "Đóng",
+      "started": "Đã bắt đầu đồng bộ tin nhắn cũ",
+      "stopped": "Đã dừng đồng bộ tin nhắn cũ",
+      "progress": "{done}/{total} cuộc trò chuyện",
+      "counts": "Đã nhập {contacts} khách hàng và {messages} tin nhắn",
+      "sessionExpired": "TikTok không còn chấp nhận đăng nhập của tài khoản này. Hãy quét lại mã QR rồi đồng bộ lại.",
+      "status": {
+        "waiting": "Đang chờ tài khoản kết nối",
+        "listing": "Đang đọc danh sách trò chuyện",
+        "running": "Đang nhập tin nhắn",
+        "succeeded": "Xong",
+        "partial": "Xong, một số cuộc trò chuyện bị lỗi",
+        "failed": "Thất bại"
       }
     }
   },

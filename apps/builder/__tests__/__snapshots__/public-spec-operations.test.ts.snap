@@ -5184,6 +5184,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "tiktokPersonal.getHistorySync",
+    "path": "/v1/tiktok-personal/{id}/history-sync",
+  },
+  {
+    "method": "GET",
     "operationId": "tiktokPersonal.getQrLogin",
     "path": "/v1/tiktok-personal/qr-logins/{id}",
   },
@@ -5198,9 +5203,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/tiktok-personal/{id}/reconnect",
   },
   {
+    "method": "PUT",
+    "operationId": "tiktokPersonal.setHistorySync",
+    "path": "/v1/tiktok-personal/{id}/history-sync",
+  },
+  {
+    "method": "PUT",
+    "operationId": "tiktokPersonal.setProxy",
+    "path": "/v1/tiktok-personal/{id}/proxy",
+  },
+  {
     "method": "POST",
     "operationId": "tiktokPersonal.startQrLogin",
     "path": "/v1/tiktok-personal/qr-logins",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.testProxy",
+    "path": "/v1/tiktok-personal/proxy-tests",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.verifyQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}/verify",
   },
   {
     "method": "GET",

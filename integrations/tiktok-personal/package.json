@@ -10,7 +10,9 @@
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/sdk": "workspace:*",
     "@chatbotx.io/utils": "workspace:*",
+    "https-proxy-agent": "catalog:",
     "tca-js": "catalog:",
+    "undici": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -23,7 +25,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./runtime": "./src/runtime/index.ts"
+    "./runtime": "./src/runtime/index.ts",
+    "./proxy-check": "./src/lib/proxy-check.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

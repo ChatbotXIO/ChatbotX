@@ -10892,7 +10892,8 @@
       "disconnected": "已断开"
     },
     "lastError": {
-      "sessionExpired": "TikTok 已不再接受此登录（已退出或已过期）。请点击“重新连接”，并用 TikTok 应用扫描二维码。"
+      "sessionExpired": "TikTok 已不再接受此登录（已退出或已过期）。请点击“重新连接”，并用 TikTok 应用扫描二维码。",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "出现问题，请重试。"
@@ -10920,7 +10921,106 @@
         "qrNotReady": "无法生成二维码。请几分钟后重试。",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "无法连接 TikTok 账号，请重试。"
+        "unknown": "无法连接 TikTok 账号，请重试。",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "此 TikTok 账号的代理",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "代理",
+      "edit": "代理",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "已保存的代理：",
+      "inUse": "使用中",
+      "listLabel": "代理地址（每行一个）",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "按优先顺序：使用第一个可用的，其余为备用。最多 10 个。",
+      "tooMany": "最多 {max} 个代理。",
+      "test": "测试",
+      "lineOk": "第 {line} 行：可以连接 TikTok（{ms} ms）。",
+      "lineFailed": "第 {line} 行：{reason}",
+      "reasons": {
+        "invalidUrl": "代理地址无效。请使用 http://用户名:密码@IP:端口。",
+        "blocked": "此地址为私有或内部地址，无法使用。",
+        "unreachable": "此地址无响应。请检查 IP 和端口。",
+        "authFailed": "用户名或密码错误。",
+        "rejected": "代理拒绝连接到 TikTok。",
+        "tiktokUnreachable": "代理无法访问 TikTok。",
+        "timeout": "代理未及时响应。"
+      },
+      "testFirst": "保存前请先测试代理：至少要有一个可用。",
+      "save": "保存",
+      "saved": "Proxies saved",
+      "needsRescan": "地址变更后 TikTok 已将此账号登出。请重新扫描二维码。",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "旧消息",
+      "title": "同步旧消息",
+      "description": "将此账号的 TikTok 一对一聊天导入收件箱，包括联系人和原始时间。",
+      "noteWindow": "最多回溯 90 天，最多最近 500 个聊天。群聊会被跳过。",
+      "noteNoAutomation": "旧消息不会触发流程、关键词规则、AI 回复或通知，收件箱中已有的消息不会重复保存。",
+      "noteListener": "账号连接时会在一分钟内开始，并在每次调用 TikTok 之间暂停，避免账号被标记，因此聊天较多时可能需要一段时间。你可以关闭此窗口。",
+      "aiReads": "允许 AI 读取旧消息",
+      "start": "开始同步",
+      "startAgain": "重新同步",
+      "stop": "停止同步",
+      "close": "关闭",
+      "started": "已开始同步旧消息",
+      "stopped": "已停止同步旧消息",
+      "progress": "{done}/{total} 个聊天",
+      "counts": "已导入 {contacts} 个联系人和 {messages} 条消息",
+      "sessionExpired": "TikTok 不再接受此账号的登录。请重新扫描二维码，然后再同步一次。",
+      "status": {
+        "waiting": "正在等待账号连接",
+        "listing": "正在读取聊天列表",
+        "running": "正在导入消息",
+        "succeeded": "完成",
+        "partial": "完成，部分聊天失败",
+        "failed": "失败"
       }
     }
   },

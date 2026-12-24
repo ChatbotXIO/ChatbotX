@@ -223,6 +223,11 @@ vi.mock("../src/zalo-personal/start", () => ({
   },
 }))
 
+// TikTok personal too: its listener and history sync have their own tests.
+vi.mock("../src/tiktok-personal/start", () => ({
+  startTiktokPersonal: vi.fn(),
+}))
+
 // Importing the worker module boots it exactly once (ESM module cache).
 await import("../src/low/worker")
 await vi.waitFor(() => {

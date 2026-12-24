@@ -32,6 +32,7 @@ export type ApiRateLimitScope =
   | "ai-file-reindex-rate-limit"
   | "ai-file-create-url-rate-limit"
   | "zalo-personal-proxy-test-rate-limit"
+  | "tiktok-personal-proxy-test-rate-limit"
   | "mcp-client-registration"
   | "account-token-rate-limit"
   | "connect-link-landing-rate-limit"

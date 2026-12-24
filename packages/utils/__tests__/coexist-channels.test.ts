@@ -35,6 +35,7 @@ describe("COEXIST_CHANNELS", () => {
       "messenger",
       "instagram",
       "zaloPersonal",
+      "tiktokPersonal",
     ])
   })
 })

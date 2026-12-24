@@ -1,8 +1,20 @@
-import { integrationTiktokPersonalService } from "@chatbotx.io/business"
-import { isTiktokPersonalSessionError } from "@chatbotx.io/integration-tiktok-personal"
-import { startTiktokListener } from "@chatbotx.io/integration-tiktok-personal/runtime"
+import {
+  coexistService,
+  integrationTiktokPersonalService,
+  withBlockedOwnerGuard,
+} from "@chatbotx.io/business"
+import {
+  isTiktokPersonalSessionError,
+  type TiktokPersonalAuthValue,
+} from "@chatbotx.io/integration-tiktok-personal"
+import { findWorkingTiktokAccountProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
+import {
+  getTiktokApi,
+  startTiktokListener,
+} from "@chatbotx.io/integration-tiktok-personal/runtime"
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
+import { channelTypes } from "@chatbotx.io/utils/channel"
 import {
   enqueueIntegrationJob,
   IntegrationJobAction,
@@ -10,7 +22,9 @@ import {
 import { normalizeError } from "universal-error-normalizer"
 import { env } from "../env"
 import { logger } from "../lib/logger"
+import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown } from "../lib/shutdown"
+import { runTiktokPersonalHistorySync } from "./history-sync"
 import { TiktokPersonalListenerSupervisor } from "./listener-supervisor"
 import { abortActiveTiktokQrLogins } from "./qr-login"
 
@@ -24,6 +38,36 @@ const LEASE_RENEW_INTERVAL_MS = 15_000
  */
 const messageJobId = (tiktokUserId: string, serverMessageId: string): string =>
   `tiktokp-${tiktokUserId}-${serverMessageId}`.replaceAll(":", "-")
+
+type ProxyTarget = {
+  id: string
+  workspaceId: string
+  auth: Record<string, unknown>
+}
+
+/**
+ * Finds a working proxy of the account's list and, when it is not the one in
+ * use, moves the account to it. `null` (nothing to do) when the account has
+ * no proxy or its list was changed while it was tested: the listener picks
+ * the new list up on its own.
+ */
+const failoverTiktokProxy = async (target: ProxyTarget) => {
+  const auth = target.auth as TiktokPersonalAuthValue
+  const found = await findWorkingTiktokAccountProxy(auth)
+  if (!found) {
+    return null
+  }
+  if (found.status === "switched" && auth.proxy) {
+    const switched = await integrationTiktokPersonalService.switchActiveProxy({
+      id: target.id,
+      workspaceId: target.workspaceId,
+      proxy: auth.proxy,
+      index: found.index,
+    })
+    return switched ? "switched" : null
+  }
+  return found.status
+}
 
 const toLogData = (data: Record<string, unknown>) => {
   const { err, ...rest } = data
@@ -85,6 +129,36 @@ const startListenerSupervisor = () => {
         workspaceId: target.workspaceId,
         error,
       }),
+    failoverProxy: (target) => failoverTiktokProxy(target),
+    markProxyUnreachable: (target) =>
+      integrationTiktokPersonalService.markProxyUnreachable({
+        id: target.id,
+        workspaceId: target.workspaceId,
+      }),
+    history: {
+      listRuns: (integrationIds) =>
+        coexistService.findClaimableRunsForIntegrations({
+          channel: channelTypes.enum.tiktokPersonal,
+          integrationIds,
+        }),
+      sync: async ({ runId, target, isHeld }) => {
+        await withBlockedOwnerGuard(target.workspaceId, () =>
+          runJobWithAuditContext(
+            {
+              workspaceId: target.workspaceId,
+              source: "tiktokPersonal:historySync",
+            },
+            () =>
+              runTiktokPersonalHistorySync({
+                runId,
+                target,
+                source: { api: getTiktokApi },
+                isHeld,
+              }),
+          ),
+        )
+      },
+    },
     log: {
       info: (data, message) => logger.info(toLogData(data), message),
       warn: (data, message) => logger.warn(toLogData(data), message),

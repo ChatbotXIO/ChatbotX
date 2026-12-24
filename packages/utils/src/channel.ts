@@ -313,6 +313,9 @@ export const coexistChannels = z.enum([
   // Not Meta coexistence: a personal Zalo account's old 1:1 chats, pulled by
   // the account's listener (docs/zalo-personal.md, "Old message sync").
   "zaloPersonal",
+  // A personal TikTok account's old 1:1 chats, pulled from TikTok's servers by
+  // the account's listener (docs/tiktok-personal.md, "Old message sync").
+  "tiktokPersonal",
 ])
 
 export type CoexistChannel = z.infer<typeof coexistChannels>

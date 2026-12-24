@@ -2232,10 +2232,27 @@ const tiktokPersonalErrors = {
   },
 } satisfies ErrorMap
 
+const tiktokPersonalProxyErrors = {
+  tooManyRequests: {
+    message: "Too many proxy tests. Wait a minute.",
+    status: 429,
+  },
+  tiktokPersonalProxyFailed: {
+    message: "The proxy does not work. Check it with tiktokPersonal.testProxy.",
+    status: 400,
+  },
+  tiktokPersonalProxyRequired: {
+    message:
+      "A TikTok personal account connects through proxies: give proxyUrls.",
+    status: 400,
+  },
+} satisfies ErrorMap
+
 export const possibleErrorsOnStartingTiktokPersonalQrLogin = {
   notFound,
   businessError,
   channelHidden,
+  ...tiktokPersonalProxyErrors,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2244,6 +2261,36 @@ export const possibleErrorsOnTiktokPersonalRequest = {
   businessError,
   ...tiktokPersonalErrors,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingTiktokPersonalProxy = {
+  businessError,
+  tooManyRequests: tiktokPersonalProxyErrors.tooManyRequests,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnVerifyingTiktokPersonalQrLogin = {
+  ...possibleErrorsOnMutatingResource,
+  tiktokPersonalQrVerifyUnavailable: {
+    message:
+      "The QR login is not waiting for this step: check its status and verify.step with tiktokPersonal.getQrLogin (or the previous step is still running).",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnSettingTiktokPersonalProxy = {
+  ...possibleErrorsOnTiktokPersonalRequest,
+  ...tiktokPersonalProxyErrors,
+} satisfies ErrorMap
+
+/** TikTok personal old message sync: a contact import still holds the inbox (409). */
+export const possibleErrorsOnSettingTiktokPersonalHistorySync = {
+  ...possibleErrorsOnMutatingResource,
+  coexistContactImportRunning: {
+    message:
+      "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 export const possibleErrorsOnStartingZaloPersonalQrLogin = {

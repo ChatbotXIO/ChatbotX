@@ -1,0 +1,108 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6ee03687-6698-45ba-962c-ade7289aa01e",
+  "prevIds": [
+    "69e299bc-b6a2-4785-99c7-76dbcf032b38"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "coexistChannel"
+      ],
+      "writes": [
+        "s|enum|public.coexistChannel"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationTiktokPersonal",
+        "coexistEnabled"
+      ],
+      "writes": [
+        "s|col|public.IntegrationTiktokPersonal.coexistEnabled",
+        "n|col|public.IntegrationTiktokPersonal.coexistEnabled",
+        "e|col|public.IntegrationTiktokPersonal.coexistEnabled"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokPersonal",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "IntegrationTiktokPersonal",
+        "coexistAiReadsSyncedHistory"
+      ],
+      "writes": [
+        "s|col|public.IntegrationTiktokPersonal.coexistAiReadsSyncedHistory",
+        "n|col|public.IntegrationTiktokPersonal.coexistAiReadsSyncedHistory",
+        "e|col|public.IntegrationTiktokPersonal.coexistAiReadsSyncedHistory"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationTiktokPersonal",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokPersonal",
+        "name": "coexistEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationTiktokPersonal",
+        "name": "coexistAiReadsSyncedHistory",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"coexistChannel\"]",
+      "set": {
+        "values": [
+          "whatsapp",
+          "messenger",
+          "instagram",
+          "zaloPersonal",
+          "tiktokPersonal"
+        ]
+      }
+    }
+  ]
+}
