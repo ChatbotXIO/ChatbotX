@@ -6,6 +6,8 @@ import {
   META_BUSINESS_AGENT_TOOLS_PATH,
 } from "@/features/meta-business-agent/api/public-base"
 
+import { WEBHOOK_SIGNING_SECRET_ROTATE_PATH } from "@/features/webhooks/lib/api-paths"
+
 export const IDEMPOTENCY_KEY_HEADER = "Idempotency-Key"
 export const IDEMPOTENT_REPLAYED_HEADER = "Idempotent-Replayed"
 export const MAX_IDEMPOTENCY_KEY_LENGTH = 255
@@ -54,6 +56,8 @@ export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   // which skip or do not need replay protection.)
   META_BUSINESS_AGENT_TOOLS_PATH,
   META_BUSINESS_AGENT_TOOL_PATH,
+  // Rotation answers with the new signing secret: never stored for 24 hours.
+  WEBHOOK_SIGNING_SECRET_ROTATE_PATH,
   // Pasting a Meta dataset ID and access token: the request carries a credential
   // that must not even be fingerprinted for 24 hours, and a replay would report a
   // connection the member may have removed since.

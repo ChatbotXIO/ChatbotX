@@ -6794,7 +6794,109 @@
     "title": "Persistente Benutzermenüs"
   },
   "webhooks": {
-    "title": "Webhooks"
+    "title": "Webhooks",
+    "list": {
+      "inboxes": "Posteingänge",
+      "allInboxes": "Alle Posteingänge (automatisch)",
+      "inboxCount": "{count, plural, one {# Posteingang} other {# Posteingänge}}"
+    },
+    "messages": {
+      "title": "Nachrichten",
+      "group": "Unterhaltungen",
+      "events": {
+        "label": "Ereignisse",
+        "placeholder": "Ereignisse auswählen",
+        "required": "Wähle mindestens ein Ereignis aus.",
+        "received": "Nachricht empfangen",
+        "sent": "Nachricht gesendet",
+        "read": "Nachricht gelesen",
+        "failed": "Nachricht fehlgeschlagen"
+      },
+      "inboxes": {
+        "label": "Posteingänge",
+        "all": "Alle Posteingänge",
+        "allHint": "Enthält auch Posteingänge, die du später verbindest.",
+        "selected": "Nur ausgewählte Posteingänge",
+        "selectedHint": "Posteingänge, die du später verbindest, sind nicht enthalten.",
+        "placeholder": "Posteingänge auswählen",
+        "required": "Wähle mindestens einen Posteingang aus.",
+        "removed": "Entfernter Posteingang"
+      },
+      "summary": {
+        "all": "Sendet {events} aus allen Posteingängen, auch aus denen, die du später verbindest.",
+        "selected": "{count, plural, one {Sendet {events} aus 1 ausgewählten Posteingang.} other {Sendet {events} aus # ausgewählten Posteingängen.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Gelesen-Ereignisse werden nur für Kanäle gesendet, die Lesebestätigungen melden: {channels}.",
+          "none": "Keiner der Kanäle dieser Posteingänge meldet Lesebestätigungen, daher werden keine Gelesen-Ereignisse gesendet."
+        },
+        "failed": {
+          "some": "Fehler, die ein Kanal nach dem Senden meldet, kommen von: {channels}. Sofort abgelehnte Sendungen werden für jeden Posteingang gemeldet.",
+          "none": "Sofort abgelehnte Sendungen werden gemeldet. Keiner dieser Kanäle meldet Fehler zu einem späteren Zeitpunkt."
+        }
+      }
+    },
+    "security": {
+      "title": "Signaturgeheimnis",
+      "description": "Jede Zustellung wird mit diesem Geheimnis signiert, damit dein Server prüfen kann, dass sie wirklich von uns stammt.",
+      "reveal": "Geheimnis anzeigen",
+      "hide": "Geheimnis ausblenden",
+      "rotate": "Geheimnis rotieren",
+      "rotateTitle": "Signaturgeheimnis rotieren?",
+      "rotateBody": "Jetzt wird ein neues Geheimnis erstellt. Das aktuelle Geheimnis funktioniert noch 24 Stunden weiter, sodass du Zeit hast, deinen Server zu aktualisieren. Danach werden Zustellungen nur noch mit dem neuen Geheimnis signiert.",
+      "rotateConfirm": "Geheimnis rotieren",
+      "rotated": "Neues Signaturgeheimnis erstellt. Das vorherige funktioniert noch 24 Stunden.",
+      "rotateFailed": "Das Signaturgeheimnis konnte nicht rotiert werden.",
+      "rotateGraceActive": "Das vorherige Signaturgeheimnis ist noch gültig und kann daher noch nicht erneut rotiert werden. Du kannst es nach {date} erneut rotieren.",
+      "revealFailed": "Das Signaturgeheimnis konnte nicht geladen werden.",
+      "helpLabel": "Über das Signaturgeheimnis",
+      "help": "<h>Wofür dient das Signaturgeheimnis?</h><p>Damit kann dein Server bestätigen, dass eine Anfrage wirklich von uns stammt und nicht gefälscht oder verändert wurde.</p><h>So überprüfst du eine Anfrage</h><ol><li>Lies die Header <code>webhook-id</code>, <code>webhook-timestamp</code> und <code>webhook-signature</code>.</li><li>Berechne HMAC-SHA256 von <code>webhook-id.webhook-timestamp.body</code> mit diesem Geheimnis (entferne <code>whsec_</code> und dekodiere es dann per Base64) und kodiere das Ergebnis per Base64.</li><li>Der Header <code>webhook-signature</code> sieht so aus: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> ist die Signaturversion, der Teil nach dem Komma ist die Signatur. Stimmt sie mit deinem Ergebnis aus Schritt 2 überein, ist die Anfrage echt, andernfalls ignoriere sie. Während ein Geheimnis rotiert wird, enthält der Header zwei durch ein Leerzeichen getrennte Signaturen: Eine Übereinstimmung genügt.</li></ol>",
+      "adminOnly": "Nur Workspace-Admins können das Signaturgeheimnis sehen oder rotieren."
+    },
+    "status": {
+      "disabledTitle": "Zustellungen sind ausgeschaltet",
+      "disabledBody": "Dein Endpunkt hat mit HTTP 410 (Gone) geantwortet, daher wurden die Zustellungen ausgeschaltet. Ereignisse werden weiterhin aufgezeichnet. Korrigiere oder ersetze die URL und setze die Zustellungen dann fort.",
+      "pausedTitle": "Zustellungen sind pausiert",
+      "pausedBody": "Dein Endpunkt ist wiederholt fehlgeschlagen, daher sind die Zustellungen bis {time} pausiert. Ereignisse werden weiterhin aufgezeichnet und gesendet, sobald die Zustellungen fortgesetzt werden.",
+      "resumed": "Zustellungen wurden fortgesetzt.",
+      "resumeFailed": "Die Zustellungen konnten nicht fortgesetzt werden."
+    },
+    "history": {
+      "filterStatus": "Nach Status filtern",
+      "filterEvent": "Nach Ereignis filtern",
+      "allStatuses": "Alle Status",
+      "allEvents": "Alle Ereignisse",
+      "retention": "Es werden die letzten 3 Tage angezeigt.",
+      "adminOnlyHint": "Nur Workspace-Admins können sehen, was gesendet wurde, und es erneut senden.",
+      "empty": "Noch keine Zustellungen.",
+      "emptyHint": "Zustellungen erscheinen hier, sobald ein Nachrichtenereignis zu diesem Webhook passt.",
+      "error": "Die Zustellungen konnten nicht geladen werden.",
+      "attempts": "{count, plural, one {# Versuch} other {# Versuche}}",
+      "lastError": "Letzter Fehler",
+      "responseStatus": "Dein Endpunkt hat mit HTTP {status} geantwortet.",
+      "payload": "Was gesendet wurde",
+      "payloadError": "Das Gesendete konnte nicht geladen werden.",
+      "resent": "Zustellung zum erneuten Senden eingereiht.",
+      "resendFailed": "Die Zustellung konnte nicht erneut gesendet werden. Der Webhook ist möglicherweise ausgeschaltet oder eine Kopie wartet bereits.",
+      "status": {
+        "pending": "Wartet",
+        "processing": "Wird gesendet",
+        "succeeded": "Zugestellt",
+        "failed": "Fehlgeschlagen",
+        "skipped": "Übersprungen"
+      },
+      "title": "Zustellungsverlauf",
+      "description": "Was in den letzten 3 Tagen an diesen Webhook gesendet wurde.",
+      "back": "Zurück zum Webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Diese Zustellung wird noch gesendet. Warte, bis sie abgeschlossen ist, und sende sie dann erneut.",
+        "webhookUnavailable": "Dieser Webhook ist ausgeschaltet, deaktiviert oder wurde gelöscht. Schalte ihn ein oder setze ihn fort und sende dann erneut.",
+        "webhookDeliveryAlreadyQueued": "Eine Kopie dieser Zustellung wartet bereits auf das Senden.",
+        "notFound": "Diese Zustellung ist nicht mehr verfügbar. Zustellungen werden 3 Tage lang aufbewahrt."
+      }
+    },
+    "editorDescription": "Wähle aus, welche Ereignisse wohin gesendet werden. Jede Zustellung wird signiert."
   },
   "reflinks": {
     "title": "Einstiegspunkt-Links",

@@ -6840,7 +6840,109 @@
     "title": "使用者常駐選單"
   },
   "webhooks": {
-    "title": "Webhook"
+    "title": "Webhook",
+    "list": {
+      "inboxes": "收件匣",
+      "allInboxes": "所有收件匣（自動）",
+      "inboxCount": "{count, plural, one {# 個收件匣} other {# 個收件匣}}"
+    },
+    "messages": {
+      "title": "訊息",
+      "group": "對話",
+      "events": {
+        "label": "事件",
+        "placeholder": "選擇事件",
+        "required": "請至少選擇一個事件。",
+        "received": "收到訊息",
+        "sent": "訊息已傳送",
+        "read": "訊息已讀",
+        "failed": "訊息失敗"
+      },
+      "inboxes": {
+        "label": "收件匣",
+        "all": "所有收件匣",
+        "allHint": "包含您之後連接的收件匣。",
+        "selected": "僅限所選收件匣",
+        "selectedHint": "不包含您之後連接的收件匣。",
+        "placeholder": "選擇收件匣",
+        "required": "請至少選擇一個收件匣。",
+        "removed": "已移除的收件匣"
+      },
+      "summary": {
+        "all": "從所有收件匣傳送{events}，包含您之後連接的收件匣。",
+        "selected": "{count, plural, one {從所選的 1 個收件匣傳送{events}。} other {從所選的 # 個收件匣傳送{events}。}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "僅會為回報已讀狀態的管道傳送已讀事件：{channels}。",
+          "none": "這些收件匣的管道皆不回報已讀狀態，因此不會傳送已讀事件。"
+        },
+        "failed": {
+          "some": "管道在傳送後回報的失敗來自：{channels}。被立即拒絕的傳送會針對每個收件匣回報。",
+          "none": "被立即拒絕的傳送會回報。這些管道都不會在之後回報失敗。"
+        }
+      }
+    },
+    "security": {
+      "title": "簽章密鑰",
+      "description": "每次投遞都使用此密鑰簽章，方便您的伺服器驗證投遞確實來自我們。",
+      "reveal": "顯示密鑰",
+      "hide": "隱藏密鑰",
+      "rotate": "輪替密鑰",
+      "rotateTitle": "要輪替簽章密鑰嗎？",
+      "rotateBody": "現在會建立新密鑰。目前的密鑰在 24 小時內仍然有效，讓您有時間更新伺服器。之後，投遞將僅使用新密鑰簽章。",
+      "rotateConfirm": "輪替密鑰",
+      "rotated": "已建立新的簽章密鑰。舊密鑰在 24 小時內有效。",
+      "rotateFailed": "無法輪替簽章密鑰。",
+      "rotateGraceActive": "前一個簽章密鑰仍然有效，因此暫時無法再次輪替。您可以在 {date} 之後再次輪替。",
+      "revealFailed": "無法載入簽章密鑰。",
+      "helpLabel": "關於簽章密鑰",
+      "help": "<h>簽章密鑰有什麼用？</h><p>它能讓您的伺服器確認請求確實來自我們，且未被偽造或竄改。</p><h>如何驗證請求</h><ol><li>讀取標頭 <code>webhook-id</code>、<code>webhook-timestamp</code> 和 <code>webhook-signature</code>。</li><li>使用此密鑰（移除 <code>whsec_</code>，再進行 Base64 解碼）對 <code>webhook-id.webhook-timestamp.body</code> 計算 HMAC-SHA256，並將結果進行 Base64 編碼。</li><li><code>webhook-signature</code> 標頭形如 <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>：<code>v1</code> 是簽章版本，逗號後面的部分是簽章。如果它與第 2 步的結果一致，則請求是真實的；否則請忽略。密鑰輪替期間，標頭會包含兩個以空格分隔的簽章：任一個相符即可。</li></ol>",
+      "adminOnly": "只有工作區管理員可以檢視或輪替簽章密鑰。"
+    },
+    "status": {
+      "disabledTitle": "投遞已關閉",
+      "disabledBody": "您的端點回傳了 HTTP 410 (Gone)，因此投遞已關閉。事件仍會被記錄。請修正或更換 URL，然後恢復。",
+      "pausedTitle": "投遞已暫停",
+      "pausedBody": "您的端點持續失敗，因此投遞已暫停至 {time}。事件仍會被記錄，並在投遞恢復後傳送。",
+      "resumed": "投遞已恢復。",
+      "resumeFailed": "無法恢復投遞。"
+    },
+    "history": {
+      "filterStatus": "依狀態篩選",
+      "filterEvent": "依事件篩選",
+      "allStatuses": "所有狀態",
+      "allEvents": "所有事件",
+      "retention": "顯示最近 3 天。",
+      "adminOnlyHint": "只有工作區管理員可以檢視已傳送的內容並重新傳送。",
+      "empty": "尚無投遞。",
+      "emptyHint": "當訊息事件與此 webhook 相符時，投遞會顯示在這裡。",
+      "error": "無法載入投遞。",
+      "attempts": "{count, plural, one {# 次嘗試} other {# 次嘗試}}",
+      "lastError": "最近一次錯誤",
+      "responseStatus": "您的端點回傳了 HTTP {status}。",
+      "payload": "已傳送的內容",
+      "payloadError": "無法載入已傳送的內容。",
+      "resent": "投遞已加入佇列，將重新傳送。",
+      "resendFailed": "無法重新傳送該投遞。webhook 可能已關閉，或已有一份副本正在等待。",
+      "status": {
+        "pending": "等待中",
+        "processing": "傳送中",
+        "succeeded": "已交付",
+        "failed": "失敗",
+        "skipped": "已略過"
+      },
+      "title": "投遞記錄",
+      "description": "過去 3 天內傳送到此 webhook 的內容。",
+      "back": "返回 webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "此投遞仍在傳送中。請等待其完成，然後再重新傳送。",
+        "webhookUnavailable": "此 webhook 已關閉、已停用或已刪除。請開啟或恢復它，然後重新傳送。",
+        "webhookDeliveryAlreadyQueued": "此投遞的副本已在等待傳送。",
+        "notFound": "此投遞已不可用。投遞記錄保留 3 天。"
+      }
+    },
+    "editorDescription": "選擇要傳送哪些事件以及傳送到哪裡。每次投遞都會簽章。"
   },
   "reflinks": {
     "title": "入口點連結",

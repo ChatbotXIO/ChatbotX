@@ -19,6 +19,7 @@ import type { DataTableRowAction } from "@chatbotx.io/ui/types/data-table"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
   FolderUpIcon,
+  HistoryIcon,
   MoreHorizontalIcon,
   PencilIcon,
   TextIcon,
@@ -30,6 +31,7 @@ import { useAction } from "next-safe-action/hooks"
 import type { Dispatch, SetStateAction } from "react"
 import { updateWebhookSettingsAction } from "./actions/update-webhook-settings-action"
 import type { WebhookResource } from "./schema"
+import { WebhookInboxScopeCell } from "./webhook-inbox-scope-cell"
 
 type GetColumnsProps = {
   workspaceId: string
@@ -106,6 +108,18 @@ export function getColumns({
       enableSorting: true,
     },
     {
+      id: "inboxes",
+      header: t("webhooks.list.inboxes"),
+      cell: ({ row }) => (
+        <WebhookInboxScopeCell conditions={row.original.conditions} />
+      ),
+      meta: {
+        label: t("webhooks.list.inboxes"),
+      },
+      size: 160,
+      enableSorting: false,
+    },
+    {
       id: "status",
       accessorKey: "status",
       header: ({ column }) => (
@@ -166,6 +180,16 @@ export function getColumns({
                 >
                   <PencilIcon />
                   {t("actions.edit")}
+                </Link>
+              }
+            />
+            <DropdownMenuItem
+              render={
+                <Link
+                  href={`/space/${workspaceId}/webhooks/${row.original.id}/deliveries`}
+                >
+                  <HistoryIcon />
+                  {t("webhooks.history.title")}
                 </Link>
               }
             />

@@ -85,6 +85,11 @@ const mockSerializeLike = vi.hoisted(() => vi.fn())
 const mockHasRoom = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   chargeCommentActionOnce: mockChargeCommentActionOnce,
   commentLikeFence: {
     isLatest: mockLikeIsLatest,

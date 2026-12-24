@@ -6794,7 +6794,109 @@
     "title": "Kullanıcı Kalıcı Menüleri"
   },
   "webhooks": {
-    "title": "Webhook'lar"
+    "title": "Webhook'lar",
+    "list": {
+      "inboxes": "Gelen kutuları",
+      "allInboxes": "Tüm gelen kutuları (otomatik)",
+      "inboxCount": "{count, plural, one {# gelen kutusu} other {# gelen kutusu}}"
+    },
+    "messages": {
+      "title": "Mesajlar",
+      "group": "Görüşmeler",
+      "events": {
+        "label": "Olaylar",
+        "placeholder": "Olay seçin",
+        "required": "En az bir olay seçin.",
+        "received": "Mesaj alındı",
+        "sent": "Mesaj gönderildi",
+        "read": "Mesaj okundu",
+        "failed": "Mesaj başarısız oldu"
+      },
+      "inboxes": {
+        "label": "Gelen kutuları",
+        "all": "Tüm gelen kutuları",
+        "allHint": "Daha sonra bağlayacağınız gelen kutularını da kapsar.",
+        "selected": "Yalnızca seçili gelen kutuları",
+        "selectedHint": "Daha sonra bağlayacağınız gelen kutuları dahil değildir.",
+        "placeholder": "Gelen kutusu seçin",
+        "required": "En az bir gelen kutusu seçin.",
+        "removed": "Kaldırılan gelen kutusu"
+      },
+      "summary": {
+        "all": "{events} olaylarını tüm gelen kutularından gönderir, daha sonra bağlayacaklarınız dahil.",
+        "selected": "{count, plural, one {{events} olaylarını seçili 1 gelen kutusundan gönderir.} other {{events} olaylarını seçili # gelen kutusundan gönderir.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Okundu olayları yalnızca okunma bilgisini bildiren kanallar için gönderilir: {channels}.",
+          "none": "Bu gelen kutularının hiçbir kanalı okunma bilgisini bildirmiyor, bu nedenle okundu olayı gönderilmeyecek."
+        },
+        "failed": {
+          "some": "Bir kanalın gönderimden sonra bildirdiği hatalar şu kanallardan gelir: {channels}. Hemen reddedilen gönderimler her gelen kutusu için bildirilir.",
+          "none": "Hemen reddedilen gönderimler bildirilir. Bu kanalların hiçbiri sonradan hata bildirmez."
+        }
+      }
+    },
+    "security": {
+      "title": "İmzalama anahtarı",
+      "description": "Her teslimat bu anahtarla imzalanır; böylece sunucunuz teslimatın gerçekten bizden geldiğini doğrulayabilir.",
+      "reveal": "Anahtarı göster",
+      "hide": "Anahtarı gizle",
+      "rotate": "Anahtarı yenile",
+      "rotateTitle": "İmzalama anahtarı yenilensin mi?",
+      "rotateBody": "Şimdi yeni bir anahtar oluşturulur. Mevcut anahtar 24 saat daha çalışır, böylece sunucunuzu güncellemek için zamanınız olur. Sonrasında teslimatlar yalnızca yeni anahtarla imzalanır.",
+      "rotateConfirm": "Anahtarı yenile",
+      "rotated": "Yeni imzalama anahtarı oluşturuldu. Önceki anahtar 24 saat çalışır.",
+      "rotateFailed": "İmzalama anahtarı yenilenemedi.",
+      "rotateGraceActive": "Önceki imzalama anahtarı hâlâ geçerli, bu yüzden henüz tekrar yenilenemez. {date} tarihinden sonra tekrar yenileyebilirsiniz.",
+      "revealFailed": "İmzalama anahtarı yüklenemedi.",
+      "helpLabel": "İmzalama anahtarı hakkında",
+      "help": "<h>İmzalama anahtarı ne işe yarar?</h><p>Sunucunuzun, bir isteğin gerçekten bizden geldiğini ve sahte olmadığını ya da değiştirilmediğini doğrulamasını sağlar.</p><h>Bir istek nasıl doğrulanır</h><ol><li><code>webhook-id</code>, <code>webhook-timestamp</code> ve <code>webhook-signature</code> başlıklarını okuyun.</li><li><code>webhook-id.webhook-timestamp.body</code> değerinin HMAC-SHA256 hesabını bu anahtarla yapın (<code>whsec_</code> kısmını çıkarın, ardından base64 ile çözün) ve sonucu base64 ile kodlayın.</li><li><code>webhook-signature</code> başlığı şuna benzer: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> imza sürümüdür, virgülden sonraki kısım imzadır. 2. adımdaki sonucunuza eşitse istek gerçektir; değilse yok sayın. Bir anahtar yenilenirken başlık, boşlukla ayrılmış iki imza içerir: bir eşleşme yeterlidir.</li></ol>",
+      "adminOnly": "İmzalama anahtarını yalnızca çalışma alanı yöneticileri görebilir veya yenileyebilir."
+    },
+    "status": {
+      "disabledTitle": "Teslimatlar kapalı",
+      "disabledBody": "Uç noktanız HTTP 410 (Gone) yanıtı verdi, bu nedenle teslimatlar kapatıldı. Olaylar yine de kaydedilir. URL'yi düzeltin veya değiştirin, ardından devam ettirin.",
+      "pausedTitle": "Teslimatlar duraklatıldı",
+      "pausedBody": "Uç noktanız art arda başarısız oldu, bu nedenle teslimatlar {time} zamanına kadar duraklatıldı. Olaylar kaydedilmeye devam eder ve teslimatlar yeniden başladığında gönderilir.",
+      "resumed": "Teslimatlar yeniden başlatıldı.",
+      "resumeFailed": "Teslimatlar yeniden başlatılamadı."
+    },
+    "history": {
+      "filterStatus": "Duruma göre filtrele",
+      "filterEvent": "Olaya göre filtrele",
+      "allStatuses": "Tüm durumlar",
+      "allEvents": "Tüm olaylar",
+      "retention": "Son 3 gün gösteriliyor.",
+      "adminOnlyHint": "Gönderilenleri görmek ve yeniden göndermek yalnızca çalışma alanı yöneticileri için mümkündür.",
+      "empty": "Henüz teslimat yok.",
+      "emptyHint": "Bir mesaj olayı bu webhook ile eşleştiğinde teslimatlar burada görünür.",
+      "error": "Teslimatlar yüklenemedi.",
+      "attempts": "{count, plural, one {# deneme} other {# deneme}}",
+      "lastError": "Son hata",
+      "responseStatus": "Uç noktanız HTTP {status} ile yanıt verdi.",
+      "payload": "Gönderilenler",
+      "payloadError": "Gönderilenler yüklenemedi.",
+      "resent": "Teslimat yeniden gönderilmek üzere sıraya alındı.",
+      "resendFailed": "Teslimat yeniden gönderilemedi. Webhook kapalı olabilir veya bir kopyası zaten bekliyor.",
+      "status": {
+        "pending": "Bekliyor",
+        "processing": "Gönderiliyor",
+        "succeeded": "Teslim Edildi",
+        "failed": "Başarısız",
+        "skipped": "Atlandı"
+      },
+      "title": "Teslimat geçmişi",
+      "description": "Son 3 günde bu webhook'a gönderilenler.",
+      "back": "Webhook'a dön",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Bu teslimat hâlâ gönderiliyor. Bitmesini bekleyin, ardından yeniden gönderin.",
+        "webhookUnavailable": "Bu webhook kapalı, devre dışı veya silinmiş. Açın ya da devam ettirin, ardından yeniden gönderin.",
+        "webhookDeliveryAlreadyQueued": "Bu teslimatın bir kopyası zaten gönderilmeyi bekliyor.",
+        "notFound": "Bu teslimat artık mevcut değil. Teslimatlar 3 gün saklanır."
+      }
+    },
+    "editorDescription": "Hangi olayların nereye gönderileceğini seçin. Her teslimat imzalanır."
   },
   "reflinks": {
     "title": "Giriş Noktası Bağlantıları",

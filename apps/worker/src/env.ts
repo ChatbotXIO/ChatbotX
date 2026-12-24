@@ -69,6 +69,60 @@ export const env = createEnv({
       .min(1)
       .max(200)
       .default(50),
+    // Outbound message webhooks have their own `webhookDelivery` queue, consumed
+    // inside the `low` worker process; a slot is idle I/O while the endpoint
+    // answers, at most TIMEOUT_MS long.
+    WEBHOOK_DELIVERY_CONCURRENCY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .default(20),
+    // Deliveries of one webhook in flight at once (across every worker process),
+    // so one webhook's backlog cannot take every slot; a wake-up over the cap is dropped and its row woken as slots free up.
+    WEBHOOK_DELIVERY_MAX_IN_FLIGHT_PER_WEBHOOK: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(50)
+      .default(4),
+    // A dead or unreachable host fails within this (per resolved address).
+    WEBHOOK_DELIVERY_CONNECT_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(100)
+      .max(10_000)
+      .default(1000),
+    // Total time of one delivery request, response included.
+    WEBHOOK_DELIVERY_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(10_000)
+      .default(5000),
+    // Seconds before each retry; its length + 1 is the attempts allowed.
+    WEBHOOK_DELIVERY_RETRY_DELAYS: z
+      .string()
+      .regex(/^\d+(,\d+)*$/)
+      .default("60,600")
+      .transform((value) => value.split(",").map(Number))
+      .refine(
+        (delays) => delays.every((seconds) => seconds >= 1 && seconds <= 3600),
+        "each delay must be 1 to 3600 seconds",
+      ),
+    // Consecutive failed attempts of one webhook that pause it.
+    WEBHOOK_DELIVERY_BREAKER_THRESHOLD: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(10_000)
+      .default(20),
+    WEBHOOK_DELIVERY_BREAKER_PAUSE_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(3600)
+      .default(600),
     // A slot is mostly idle I/O: a message step holds it while the `chat` queue
     // sends. Raise together with CHAT_WORKER_CONCURRENCY (keep chat at least half
     // of this) and DATABASE_POOL_MAX; see docs/scaling-messaging.md.
@@ -341,8 +395,16 @@ export const env = createEnv({
   skipValidation: process.env.SKIP_ENV_CHECK === "true",
 })
 
-// The bounds of each Posts AI limit are checked above; this checks the pair of
-// video limits together (scenes against seconds) and stops the worker if not.
 if (process.env.SKIP_ENV_CHECK !== "true") {
+  // The bounds of each Posts AI limit are checked above; this checks the pair of
+  // video limits together (scenes against seconds) and stops the worker if not.
   postAiLimits()
+  // The connect timeout is part of the total one, so a larger value could never take effect.
+  if (
+    env.WEBHOOK_DELIVERY_CONNECT_TIMEOUT_MS > env.WEBHOOK_DELIVERY_TIMEOUT_MS
+  ) {
+    throw new Error(
+      "WEBHOOK_DELIVERY_CONNECT_TIMEOUT_MS must not exceed WEBHOOK_DELIVERY_TIMEOUT_MS",
+    )
+  }
 }

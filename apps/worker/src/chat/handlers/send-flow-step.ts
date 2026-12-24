@@ -106,6 +106,7 @@ import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fi
 import {
   isDeliveredDirectMessage,
   markConversationReadAfterDelivery,
+  recordOutgoingWebhookEvent,
   sendFlowStepToChannel,
   sendMessageToChannel,
   settleFailedOutgoingMessage,
@@ -896,6 +897,8 @@ export async function sendFlowStep({
   }
 
   let message: MessageModel | MessageWithAttachments | undefined
+  // Set by `sendFlowStepToChannel` once the channel accepted the step.
+  const dispatch = { accepted: false }
 
   try {
     // Before the stored content, so the row stores the real text and post card.
@@ -1245,6 +1248,7 @@ export async function sendFlowStep({
             triggerHandler: "sendFlowStep",
             triggerType: "message_bot_sent_flow",
           },
+          dispatch,
         })
 
     if (!isBulkOutbound) {
@@ -1392,6 +1396,15 @@ export async function sendFlowStep({
       error,
       `sendFlowStep error for conversationId: ${conversationId}`,
     )
+
+    // Terminal here; the snapshot is taken before `settleFailedOutgoingMessage` deletes the row.
+    // An accepted send never produces `message_failed`.
+    if (message && !dispatch.accepted) {
+      await recordOutgoingWebhookEvent(
+        { conversation, contactInbox: deliveryContactInbox, message },
+        { event: "failed", error: parsedError },
+      )
+    }
 
     await emit(messageEventTypeSchema.enum["message:failed"], {
       ...eventLogData,

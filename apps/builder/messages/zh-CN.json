@@ -9858,7 +9858,109 @@
     "workspaceUnavailable": "此工作区不再可用。"
   },
   "webhooks": {
-    "title": "Webhook"
+    "title": "Webhook",
+    "list": {
+      "inboxes": "收件箱",
+      "allInboxes": "所有收件箱（自动）",
+      "inboxCount": "{count, plural, one {# 个收件箱} other {# 个收件箱}}"
+    },
+    "messages": {
+      "title": "消息",
+      "group": "对话",
+      "events": {
+        "label": "事件",
+        "placeholder": "选择事件",
+        "required": "请至少选择一个事件。",
+        "received": "收到消息",
+        "sent": "消息已发送",
+        "read": "消息已读",
+        "failed": "消息失败"
+      },
+      "inboxes": {
+        "label": "收件箱",
+        "all": "所有收件箱",
+        "allHint": "包括你之后连接的收件箱。",
+        "selected": "仅所选收件箱",
+        "selectedHint": "不包括你之后连接的收件箱。",
+        "placeholder": "选择收件箱",
+        "required": "请至少选择一个收件箱。",
+        "removed": "已移除的收件箱"
+      },
+      "summary": {
+        "all": "从所有收件箱发送{events}，包括你之后连接的收件箱。",
+        "selected": "{count, plural, one {从所选的 1 个收件箱发送{events}。} other {从所选的 # 个收件箱发送{events}。}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "仅会为上报已读状态的渠道发送已读事件：{channels}。",
+          "none": "这些收件箱的渠道均不上报已读状态，因此不会发送已读事件。"
+        },
+        "failed": {
+          "some": "渠道在发送后上报的失败来自：{channels}。被立即拒绝的发送会针对每个收件箱上报。",
+          "none": "被立即拒绝的发送会上报。这些渠道都不会在之后上报失败。"
+        }
+      }
+    },
+    "security": {
+      "title": "签名密钥",
+      "description": "每次投递都使用此密钥签名，方便你的服务器验证投递确实来自我们。",
+      "reveal": "显示密钥",
+      "hide": "隐藏密钥",
+      "rotate": "轮换密钥",
+      "rotateTitle": "轮换签名密钥？",
+      "rotateBody": "现在会创建新密钥。当前密钥在 24 小时内仍然有效，让你有时间更新服务器。之后，投递将仅使用新密钥签名。",
+      "rotateConfirm": "轮换密钥",
+      "rotated": "已创建新的签名密钥。旧密钥在 24 小时内有效。",
+      "rotateFailed": "无法轮换签名密钥。",
+      "rotateGraceActive": "上一个签名密钥仍然有效，因此暂时无法再次轮换。你可以在 {date} 之后再次轮换。",
+      "revealFailed": "无法加载签名密钥。",
+      "helpLabel": "关于签名密钥",
+      "help": "<h>签名密钥有什么用？</h><p>它能让你的服务器确认请求确实来自我们，且未被伪造或篡改。</p><h>如何验证请求</h><ol><li>读取请求头 <code>webhook-id</code>、<code>webhook-timestamp</code> 和 <code>webhook-signature</code>。</li><li>使用此密钥（去掉 <code>whsec_</code>，再进行 Base64 解码）对 <code>webhook-id.webhook-timestamp.body</code> 计算 HMAC-SHA256，并将结果进行 Base64 编码。</li><li><code>webhook-signature</code> 请求头形如 <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>：<code>v1</code> 是签名版本，逗号后面的部分是签名。如果它与第 2 步的结果一致，则请求是真实的；否则请忽略。密钥轮换期间，请求头会包含两个以空格分隔的签名：任意一个匹配即可。</li></ol>",
+      "adminOnly": "只有工作区管理员可以查看或轮换签名密钥。"
+    },
+    "status": {
+      "disabledTitle": "投递已关闭",
+      "disabledBody": "你的端点返回了 HTTP 410 (Gone)，因此投递已关闭。事件仍会被记录。请修复或更换 URL，然后恢复。",
+      "pausedTitle": "投递已暂停",
+      "pausedBody": "你的端点持续失败，因此投递已暂停至 {time}。事件仍会被记录，并在投递恢复后发送。",
+      "resumed": "投递已恢复。",
+      "resumeFailed": "无法恢复投递。"
+    },
+    "history": {
+      "filterStatus": "按状态筛选",
+      "filterEvent": "按事件筛选",
+      "allStatuses": "所有状态",
+      "allEvents": "所有事件",
+      "retention": "显示最近 3 天。",
+      "adminOnlyHint": "只有工作区管理员可以查看已发送的内容并重新发送。",
+      "empty": "暂无投递。",
+      "emptyHint": "当消息事件与此 webhook 匹配时，投递会显示在这里。",
+      "error": "无法加载投递。",
+      "attempts": "{count, plural, one {# 次尝试} other {# 次尝试}}",
+      "lastError": "最近一次错误",
+      "responseStatus": "你的端点返回了 HTTP {status}。",
+      "payload": "已发送的内容",
+      "payloadError": "无法加载已发送的内容。",
+      "resent": "投递已加入队列，将重新发送。",
+      "resendFailed": "无法重新发送该投递。webhook 可能已关闭，或已有一份副本在等待。",
+      "status": {
+        "pending": "等待中",
+        "processing": "发送中",
+        "succeeded": "已交付",
+        "failed": "失败",
+        "skipped": "已跳过"
+      },
+      "title": "投递历史",
+      "description": "过去 3 天内发送到此 webhook 的内容。",
+      "back": "返回 webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "此投递仍在发送中。请等待其完成，然后再重新发送。",
+        "webhookUnavailable": "此 webhook 已关闭、已停用或已删除。请开启或恢复它，然后重新发送。",
+        "webhookDeliveryAlreadyQueued": "此投递的副本已在等待发送。",
+        "notFound": "此投递已不可用。投递记录保留 3 天。"
+      }
+    },
+    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。"
   },
   "whatsapp": {
     "accountHealths": {

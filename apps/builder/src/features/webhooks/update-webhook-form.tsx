@@ -1,9 +1,12 @@
 "use client"
 
-import type { StoreSource } from "@chatbotx.io/database/partials"
-import type { WebhookModel } from "@chatbotx.io/database/types"
+import {
+  type StoreSource,
+  WEBHOOK_MESSAGES_CONDITION_TYPE,
+} from "@chatbotx.io/database/partials"
 import { TextareaField } from "@chatbotx.io/ui/components/form/textarea-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { Form, FormMessage } from "@chatbotx.io/ui/components/ui/form"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,26 +14,20 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import { Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useMemo } from "react"
 import { useFieldArray } from "react-hook-form"
 import { toast } from "sonner"
+import type z from "zod"
 import { ConditionEditor } from "../conditions/editor"
 import { updateWebhookAction } from "./actions/update-webhook-action"
 import { AddCondition } from "./add-condition"
 import { BaseEditor } from "./base-editor"
+import { MessagesConditionEditor } from "./messages-condition-editor"
+import type { WebhookWithConditions } from "./schema"
 import {
   type UpdateWebhookSchema,
   updateWebhookRequest,
 } from "./schema/update-webhook-schema"
-
-type WebhookWithConditions = WebhookModel & {
-  conditions?: Array<{
-    id: string
-    type: string
-    sourceId: string | null
-    operator: string | null
-    value: unknown
-  }>
-}
 
 type UpdateWebhookFormProps = {
   workspaceId: string
@@ -38,10 +35,29 @@ type UpdateWebhookFormProps = {
   storeSource?: StoreSource
 }
 
+/** Plain-language messages for the Messages condition's "pick at least one" rules, instead of the schema's raw ones. */
+const messagesIssueMessage =
+  (t: ReturnType<typeof useTranslations>) => (issue: z.core.$ZodRawIssue) => {
+    if (issue.code !== "too_small") {
+      return
+    }
+    const field = issue.path?.join(".") ?? ""
+    if (field.endsWith("value.events")) {
+      return t("webhooks.messages.events.required")
+    }
+    if (field.endsWith("value.inboxIds")) {
+      return t("webhooks.messages.inboxes.required")
+    }
+  }
+
 export default function UpdateWebhookForm(props: UpdateWebhookFormProps) {
   const { workspaceId, webhook, storeSource } = props
   const t = useTranslations()
   const router = useRouter()
+  const resolver = useMemo(
+    () => zodResolver(updateWebhookRequest, { error: messagesIssueMessage(t) }),
+    [t],
+  )
 
   const {
     form,
@@ -49,7 +65,7 @@ export default function UpdateWebhookForm(props: UpdateWebhookFormProps) {
     form: { control },
   } = useHookFormAction(
     updateWebhookAction.bind(null, workspaceId, webhook.id),
-    zodResolver(updateWebhookRequest),
+    resolver,
     {
       actionProps: {
         onSuccess: () => {
@@ -94,47 +110,63 @@ export default function UpdateWebhookForm(props: UpdateWebhookFormProps) {
 
   return (
     <Form {...form}>
-      <form className="flex-1 space-y-4" onSubmit={handleSubmitWithAction}>
-        <div className="flex gap-10">
-          {/* condition block */}
-          <div className="flex flex-1 flex-col gap-4">
-            <Label htmlFor="conditions">{t("trigger.when")}</Label>
-            {conditions.map((condition, index) => (
-              <BaseEditor
-                conditionType={condition.type}
-                // biome-ignore lint/suspicious/noArrayIndexKey: wip
-                key={index}
-                onRemove={() => removeConditions(index)}
-              >
-                <ConditionEditor
-                  parentName={`conditions.${index}`}
-                  type={condition.type}
-                />
-              </BaseEditor>
-            ))}
-            <FormMessage />
-            <AddCondition
-              onAdd={(option) => {
-                const condition =
-                  option.defaultFn() as UpdateWebhookSchema["conditions"][number]
-                appendConditions(condition)
-              }}
-              storeSource={storeSource}
-            />
-          </div>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
+        <Card>
+          <CardContent className="flex flex-col gap-6 lg:flex-row lg:gap-10">
+            {/* condition block */}
+            <div className="flex flex-1 flex-col gap-4">
+              <Label htmlFor="conditions">{t("trigger.when")}</Label>
+              {conditions.map((condition, index) => (
+                <BaseEditor
+                  conditionType={condition.type}
+                  // biome-ignore lint/suspicious/noArrayIndexKey: wip
+                  key={index}
+                  onRemove={() => removeConditions(index)}
+                >
+                  {condition.type === WEBHOOK_MESSAGES_CONDITION_TYPE ? (
+                    <MessagesConditionEditor
+                      parentName={`conditions.${index}`}
+                    />
+                  ) : (
+                    <ConditionEditor
+                      parentName={`conditions.${index}`}
+                      type={condition.type}
+                    />
+                  )}
+                </BaseEditor>
+              ))}
+              <FormMessage />
+              <AddCondition
+                hasMessagesCondition={conditions.some(
+                  (condition) =>
+                    condition.type === WEBHOOK_MESSAGES_CONDITION_TYPE,
+                )}
+                onAdd={(option) => {
+                  const condition =
+                    option.defaultFn() as UpdateWebhookSchema["conditions"][number]
+                  appendConditions(condition)
+                }}
+                storeSource={storeSource}
+              />
+            </div>
 
-          <div className="flex flex-1 flex-col gap-4">
-            <Label>URL</Label>
-            <TextareaField
-              name="url"
-              placeholder={t("fields.url.placeholder")}
-            />
-          </div>
-        </div>
+            <div className="flex flex-1 flex-col gap-4">
+              <Label>URL</Label>
+              <TextareaField
+                name="url"
+                placeholder={t("fields.url.placeholder")}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* footer */}
-        <div className="flex justify-end gap-4">
-          <Button onClick={() => router.back()} type="button" variant="ghost">
+        {/* Same fixed bottom bar as the inbound webhook editor. */}
+        <div className="fixed inset-x-0 bottom-0 z-10 flex justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:start-auto">
+          <Button
+            onClick={() => router.push(`/space/${workspaceId}/webhooks`)}
+            type="button"
+            variant="ghost"
+          >
             {t("actions.cancel")}
           </Button>
           <Button

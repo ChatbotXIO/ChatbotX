@@ -184,6 +184,8 @@ One line each; the full text (reasons, file paths, edge cases) is in `docs/agent
 27. **Every resource a user builds has a template decision** — declare `TOOL_TEMPLATE_COVERAGE` for a new Tools card, classify every column of a template-copied table in the adapter map, and keep shared `insertInTx`/`deleteInTx` cores; see `template-integration`.
 
 28. **Derive the conversation kind** — `direct` / `comment` / `review` come from `conversationKindOfSource` (TS) and the `isDirect|Review|CommentConversationSql` predicates (SQL); never test `sourceId` by hand (lint-checked).
+
+29. **Outbound message events are recorded through the `message-event-recorder.ts` helpers right after the producer's write** (never inside the sharded `Message` transaction); payloads use `PublicMessageContent`. See `docs/agents/invariants.md`.
 <!-- END GENERATED: SHARED-INVARIANTS -->
 
 ## Git conventions

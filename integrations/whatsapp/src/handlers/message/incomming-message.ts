@@ -454,7 +454,14 @@ export const receiveMessage: MessageHandlers<WhatsappAuthValue>["receiveMessage"
           whatsappClient,
           receivedAt: whatsappTimestampToDate(data.message.timestamp),
         })
-      : { text: `Received ${data.message.type}` }
+      : {
+          // No label text, like Messenger and TikTok: the inbox renders the
+          // "view it in the app" notice for this marker.
+          contentAttributes: {
+            type: "unsupported_content",
+            channelContentType: data.message.type,
+          },
+        }
 
     const referral: MessageReferral | null = fragment.googleClick
       ? {

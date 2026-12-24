@@ -24,7 +24,11 @@ import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-vi
 import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
-import { hasExhaustedAttempts, isFinalAttempt } from "../lib/job-attempts"
+import {
+  hasExhaustedAttempts,
+  isFinalAttempt,
+  isJobReprocess,
+} from "../lib/job-attempts"
 import { jobScheduledAt } from "../lib/job-scheduled-at"
 import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
@@ -94,7 +98,6 @@ import {
 } from "./handlers/step-input-resolution"
 import { captureTemplateFlowResponse } from "./handlers/template-flow-response"
 import {
-  isThreadControlJobReprocess,
   receiveThreadControlEvent,
   releaseOwnedThread,
 } from "./handlers/thread-control"
@@ -283,11 +286,11 @@ function startIntegrationWorker() {
           switch (job.data.type) {
             case IntegrationJobAction.incomingMessage:
             case IntegrationJobAction.incomingMessageEcho: {
-              await processIncomingMessage(job.data.data)
+              await processIncomingMessage(job.data.data, isJobReprocess(job))
               return
             }
             case IntegrationJobAction.voiceCallStarted: {
-              await processVoiceCallStarted(job.data.data)
+              await processVoiceCallStarted(job.data.data, isJobReprocess(job))
               return
             }
             case IntegrationJobAction.liveVideoStatusChange: {
@@ -604,7 +607,7 @@ function startIntegrationWorker() {
             }
             case IntegrationJobAction.threadControlEvent: {
               await receiveThreadControlEvent(job.data.data, {
-                isRetry: isThreadControlJobReprocess(job),
+                isRetry: isJobReprocess(job),
                 jobId: job.id,
               })
               return

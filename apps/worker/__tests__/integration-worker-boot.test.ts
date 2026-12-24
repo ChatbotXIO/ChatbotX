@@ -839,6 +839,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     })
     workerState.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message: {
         id: "message-1",
         contactInboxId: "contact-inbox-1",
@@ -882,6 +883,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message: {
         id: "message-2",
         contactInboxId: "contact-inbox-1",
@@ -938,6 +940,7 @@ describe("Phase 1 AI reply compatibility forwarding", () => {
     workerState.getStoryReply.mockReturnValue(undefined)
     workerState.receiveMessage.mockResolvedValue({
       recordConversionOccurrences: () => Promise.resolve(),
+      recordWebhookEvent: () => Promise.resolve(),
       message: {
         id: "message-3",
         contactInboxId: "contact-inbox-1",

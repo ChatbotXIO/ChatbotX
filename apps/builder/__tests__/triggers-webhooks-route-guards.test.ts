@@ -15,6 +15,9 @@ vi.mock("@/lib/auth/utils", () => ({
   getCurrentUserAndTargetWorkspace: mocks.getCurrentUserAndTargetWorkspace,
 }))
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }))
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}))
 vi.mock("@/lib/workspace/require-not-scheduled-for-deletion", () => ({
   enforceWorkspaceNotScheduledForDeletionFromRequest: vi.fn(
     async () => undefined,

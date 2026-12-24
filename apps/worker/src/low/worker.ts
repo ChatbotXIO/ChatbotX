@@ -12,6 +12,7 @@ import {
   type ProfileSnapshotJobData,
   queueNames,
   type TemporaryFileDeliveryJobData,
+  type WebhookDeliveryJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { processAdsAttributionJob } from "../ads-attribution/process-job"
@@ -48,6 +49,7 @@ import { logDeliveryJobFailed } from "../temporary-file/errors"
 import { processTemporaryFileDeliveryJob } from "../temporary-file/process-job"
 import { runTiktokPersonalQrLoginJob } from "../tiktok-personal/qr-login"
 import { startTiktokPersonal } from "../tiktok-personal/start"
+import { processWebhookDeliveryJob } from "../webhook-delivery/process-job"
 import { runZaloPersonalQrLoginJob } from "../zalo-personal/qr-login"
 import { startZaloPersonal } from "../zalo-personal/start"
 import "../post-publish/register-feed-fetcher"
@@ -228,8 +230,9 @@ async function settleMissedCommentReplay(job: Job<LowJobData>): Promise<void> {
  * `contactInfoCapture` consumer, the composed-post `postPublish` consumer,
  * the `adsAttribution` consumer (conversation and phone facts),
  * Zalo personal (QR logins as `low` jobs, and the live Zalo sockets),
- * and the `temporaryFileDelivery` consumer (knowledge files streamed to
- * Meta's agent).
+ * the `temporaryFileDelivery` consumer (knowledge files streamed to
+ * Meta's agent), and the `webhookDelivery` consumer (outbound message
+ * webhooks, on its own queue so a tenant's broadcast never delays receipts).
  */
 /** Concurrent publish attempts of one worker process. */
 const POST_PUBLISH_WORKER_CONCURRENCY = 3
@@ -373,6 +376,18 @@ function startLowWorker() {
       concurrency: env.ADS_ATTRIBUTION_CONCURRENCY,
       limiter: { max: env.ADS_ATTRIBUTION_JOBS_PER_SECOND, duration: 1000 },
     },
+  )
+
+  // Outbound message webhooks: its own queue and concurrency. A delivery to a
+  // blocked workspace must still settle its row as skipped (`deliverWebhook`
+  // does), which the blocked-owner guard's bare return would leave leased, so
+  // there is no guard here. The per-webhook in-flight cap lives in the job.
+  createQueueWorker(
+    queueNames.enum.webhookDelivery,
+    async (job: Job<WebhookDeliveryJobData>) => {
+      await processWebhookDeliveryJob(job)
+    },
+    { concurrency: env.WEBHOOK_DELIVERY_CONCURRENCY },
   )
 }
 

@@ -104,6 +104,11 @@ vi.mock("@chatbotx.io/worker-config", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   publishWorkspaceRealtimeEvent: mockBroadcast,
   queueWorkspaceRealtimeEvent: mockBroadcast,
   queueMessageCreatedEvent: (
@@ -224,7 +229,12 @@ const mockSettleFailedTemplateMessage = vi.hoisted(() =>
   vi.fn().mockResolvedValue("removed"),
 )
 
+const mockRecordOutgoingWebhookEvent = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 vi.mock("../src/chat/handlers/send-message", () => ({
+  recordOutgoingWebhookEvent: mockRecordOutgoingWebhookEvent,
   isDeliveredDirectMessage: ({ result }: { result: { sentCount: number } }) =>
     result.sentCount > 0,
   markConversationReadAfterDelivery: (props: unknown) =>
@@ -753,6 +763,85 @@ describe("processWhatsappTemplate", () => {
     ).rejects.toBe(error)
 
     expect(mockSendFlowStep).toHaveBeenCalledTimes(1)
+  })
+
+  describe("outbound webhook events", () => {
+    const send = (extra: Record<string, unknown> = {}) =>
+      processWhatsappTemplate({
+        conversation: fakeConversation,
+        contactInbox: fakeContactInbox,
+        template: fakeTemplate,
+        ...extra,
+      })
+
+    test("announces message_sent once the provider accepted the template", async () => {
+      await send()
+
+      expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledTimes(1)
+      expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.objectContaining({ id: "msg-created" }),
+        }),
+        { event: "sent" },
+      )
+    })
+
+    test("announces nothing when nothing was sent", async () => {
+      mockSendFlowStep.mockResolvedValueOnce({ messageIds: [], sentCount: 0 })
+
+      await send()
+
+      expect(mockRecordOutgoingWebhookEvent).not.toHaveBeenCalled()
+    })
+
+    test("a final failure announces message_failed before the row is settled", async () => {
+      mockSendFlowStep.mockRejectedValueOnce(new Error("provider down"))
+
+      await expect(send()).rejects.toThrow("provider down")
+
+      expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.objectContaining({ id: "msg-created" }),
+        }),
+        expect.objectContaining({ event: "failed" }),
+      )
+      expect(
+        mockRecordOutgoingWebhookEvent.mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        mockSettleFailedTemplateMessage.mock.invocationCallOrder[0],
+      )
+    })
+
+    test("an attempt BullMQ will retry announces nothing", async () => {
+      mockSendFlowStep.mockRejectedValueOnce(
+        new ChannelError("rate limited", ChannelErrorCategory.RATE_LIMITED, {
+          code: "rate_limited",
+        }),
+      )
+
+      await expect(send({ willRetryOnThrow: true })).rejects.toBeInstanceOf(
+        ChannelError,
+      )
+
+      expect(mockRecordOutgoingWebhookEvent).not.toHaveBeenCalled()
+    })
+
+    test("a throw after the channel accepted the template announces message_sent, never message_failed", async () => {
+      mockSendFlowStep.mockImplementationOnce(
+        (input: { dispatch: { accepted: boolean } }) => {
+          input.dispatch.accepted = true
+          return Promise.reject(new Error("bookkeeping failed"))
+        },
+      )
+
+      await expect(send()).rejects.toThrow("bookkeeping failed")
+
+      expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledTimes(1)
+      expect(mockRecordOutgoingWebhookEvent).toHaveBeenCalledWith(
+        expect.anything(),
+        { event: "sent" },
+      )
+    })
   })
 
   describe("settling the message of a failed send", () => {

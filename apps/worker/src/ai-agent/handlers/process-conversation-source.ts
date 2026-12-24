@@ -24,7 +24,7 @@ import { parseHTML } from "linkedom"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
 import { logger } from "../../lib/logger"
-import { withTimeout } from "../lib/async-utils"
+import { withTimeout } from "../../lib/with-timeout"
 import { isSupportedDocumentMimeType } from "../lib/mime-utils"
 import { extractTextFromFile } from "../lib/text-extractor"
 

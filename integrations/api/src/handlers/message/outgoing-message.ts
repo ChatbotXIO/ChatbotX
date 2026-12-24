@@ -9,8 +9,11 @@ import { z } from "zod"
 import { postSignedEnvelope } from "../../lib/delivery"
 import type { ApiAuthValue } from "../../schema"
 
+// The public delivery-status route's payload. The status names no recipient of
+// its own, so the contact it was sent to is how the worker finds the conversation.
 const messageStatusPayloadSchema = z.object({
-  messageSourceId: z.string().min(1),
+  messageId: z.string().min(1),
+  contact: z.object({ sourceId: z.string().min(1) }),
   status: z.string(),
 })
 
@@ -181,12 +184,12 @@ export const handleMessageStatus: NonNullable<
 
   return Promise.resolve({
     message: {
-      sourceId: validated.messageSourceId,
+      sourceId: validated.messageId,
       messageType: "outgoing",
       contentType: contentTypes.enum.text,
       contentAttributes: { deliveryStatus: validated.status },
     },
-    contact: { sourceId: "" },
+    contact: { sourceId: validated.contact.sourceId },
     postbackAction: null,
     quickReplyAction: null,
     ref: null,

@@ -12,7 +12,7 @@
 | schedule | (cron) | `src/schedule/worker.ts` |
 | sequence-scheduler | `sequenceScheduler` | `src/sequence-scheduler/worker*.ts` |
 | notification | `notification` | `src/notification/worker.ts` |
-| low | `low` | `src/low/worker.ts` |
+| low | `low` | `src/low/worker.ts` (also hosts the `webhookDelivery` queue consumer, own concurrency `WEBHOOK_DELIVERY_CONCURRENCY`: `deliver` wakes one `WebhookDelivery` row, `resume`/`drain` probe and drain a paused webhook; logic in `src/webhook-delivery/`; per-webhook in-flight cap in `permits.ts`; the `sweepWebhookDeliveries` schedule re-wakes lost rows) |
 | marketing-message | `marketingMessage` | `src/marketing-message/worker.ts` |
 | zalo-personal | — (`low`) | No queue or entry of its own: code in `src/zalo-personal/`, registered by `low/worker.ts` like `leaderboard/`. QR logins are `low` jobs (`LowJobAction.zaloPersonalQrLogin`, capped per process by `ZALO_PERSONAL_QR_CONCURRENCY`); `startZaloPersonal` starts the listener supervisor (one socket per account under a Redis lease; see `docs/zalo-personal.md`) |
 | events | event-bus (not BullMQ) | `src/events/worker.ts` — `startWorker([...listeners])` from `@chatbotx.io/event-bus/worker` |

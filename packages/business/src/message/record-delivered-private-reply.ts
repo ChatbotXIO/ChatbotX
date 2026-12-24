@@ -8,6 +8,7 @@ import { contactInboxService } from "../contact-inbox/service"
 import { conversationService } from "../conversation/service"
 import { logger } from "../logger"
 import { queueMessageCreatedEvent } from "../platform/realtime-broadcast"
+import { recordMessageWebhookEventBestEffort } from "../webhook/message-event-recorder"
 
 /**
  * The contact's DM conversation (`sourceId IS NULL`), created when this is
@@ -119,6 +120,19 @@ export const recordDeliveredDirectMessage = async (props: {
       text,
       contentAttributes: props.contentAttributes,
       createdAt: new Date(),
+    })
+
+    // The message already left: announce it before the bookkeeping, never failing it.
+    await recordMessageWebhookEventBestEffort({
+      event: "sent",
+      sender: { type: "bot", userId: null },
+      workspaceId,
+      conversationId,
+      contactId: contactInbox.contactId,
+      inboxId: contactInbox.inboxId,
+      channelType: contactInbox.channel,
+      message: { ...message, attachments: [] },
+      occurredAt: message.createdAt,
     })
 
     const trackingInvalidation =

@@ -6794,7 +6794,109 @@
     "title": "Käyttäjän pysyvät valikot"
   },
   "webhooks": {
-    "title": "Webhookit"
+    "title": "Webhookit",
+    "list": {
+      "inboxes": "Saapuneet-kansiot",
+      "allInboxes": "Kaikki saapuneet-kansiot (automaattinen)",
+      "inboxCount": "{count, plural, one {# saapuneet-kansio} other {# saapuneet-kansiota}}"
+    },
+    "messages": {
+      "title": "Viestit",
+      "group": "Keskustelut",
+      "events": {
+        "label": "Tapahtumat",
+        "placeholder": "Valitse tapahtumat",
+        "required": "Valitse vähintään yksi tapahtuma.",
+        "received": "Viesti vastaanotettu",
+        "sent": "Viesti lähetetty",
+        "read": "Viesti luettu",
+        "failed": "Viesti epäonnistui"
+      },
+      "inboxes": {
+        "label": "Saapuneet-kansiot",
+        "all": "Kaikki saapuneet-kansiot",
+        "allHint": "Sisältää myöhemmin yhdistämäsi saapuneet-kansiot.",
+        "selected": "Vain valitut saapuneet-kansiot",
+        "selectedHint": "Myöhemmin yhdistämiäsi saapuneet-kansioita ei sisällytetä.",
+        "placeholder": "Valitse saapuneet-kansiot",
+        "required": "Valitse vähintään yksi saapuneet-kansio.",
+        "removed": "Poistettu saapuneet-kansio"
+      },
+      "summary": {
+        "all": "Lähettää {events} kaikista saapuneet-kansioista, myös myöhemmin yhdistämistäsi.",
+        "selected": "{count, plural, one {Lähettää {events} 1 valitusta saapuneet-kansiosta.} other {Lähettää {events} # valitusta saapuneet-kansiosta.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Luettu-tapahtumat lähetetään vain kanaville, jotka ilmoittavat lukemisen: {channels}.",
+          "none": "Mikään näiden saapuneet-kansioiden kanavista ei ilmoita lukemisia, joten luettu-tapahtumia ei lähetetä."
+        },
+        "failed": {
+          "some": "Viat, jotka kanava ilmoittaa lähetyksen jälkeen, tulevat näistä: {channels}. Heti hylätyt lähetykset ilmoitetaan jokaiselle saapuneet-kansiolle.",
+          "none": "Heti hylätyt lähetykset ilmoitetaan. Mikään näistä kanavista ei ilmoita vikoja myöhemmin."
+        }
+      }
+    },
+    "security": {
+      "title": "Allekirjoitussalaisuus",
+      "description": "Jokainen toimitus allekirjoitetaan tällä salaisuudella, jotta palvelimesi voi varmistaa sen tulevan meiltä.",
+      "reveal": "Näytä salaisuus",
+      "hide": "Piilota salaisuus",
+      "rotate": "Vaihda salaisuus",
+      "rotateTitle": "Vaihdetaanko allekirjoitussalaisuus?",
+      "rotateBody": "Uusi salaisuus luodaan nyt. Nykyinen salaisuus toimii vielä 24 tuntia, joten ehdit päivittää palvelimesi. Sen jälkeen toimitukset allekirjoitetaan vain uudella salaisuudella.",
+      "rotateConfirm": "Vaihda salaisuus",
+      "rotated": "Uusi allekirjoitussalaisuus luotu. Edellinen toimii 24 tuntia.",
+      "rotateFailed": "Allekirjoitussalaisuutta ei voitu vaihtaa.",
+      "rotateGraceActive": "Edellinen allekirjoitussalaisuus on vielä voimassa, joten sitä ei voi vielä vaihtaa uudelleen. Voit vaihtaa sen uudelleen {date} jälkeen.",
+      "revealFailed": "Allekirjoitussalaisuutta ei voitu ladata.",
+      "helpLabel": "Tietoa allekirjoitussalaisuudesta",
+      "help": "<h>Mihin allekirjoitussalaisuutta käytetään?</h><p>Sen avulla palvelimesi voi varmistaa, että pyyntö tulee oikeasti meiltä eikä sitä ole väärennetty tai muutettu.</p><h>Pyynnön tarkistaminen</h><ol><li>Lue otsikot <code>webhook-id</code>, <code>webhook-timestamp</code> ja <code>webhook-signature</code>.</li><li>Laske HMAC-SHA256 arvosta <code>webhook-id.webhook-timestamp.body</code> tällä salaisuudella (poista <code>whsec_</code> ja pura se base64-koodauksesta) ja koodaa tulos base64:llä.</li><li>Otsikko <code>webhook-signature</code> näyttää tältä: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> on allekirjoituksen versio, ja pilkun jälkeinen osa on allekirjoitus. Jos se on sama kuin vaiheen 2 tulos, pyyntö on aito; muuten ohita se. Kun salaisuutta vaihdetaan, otsikossa on kaksi välilyönnillä erotettua allekirjoitusta: yksi vastaavuus riittää.</li></ol>",
+      "adminOnly": "Vain työtilan ylläpitäjät voivat nähdä tai vaihtaa allekirjoitussalaisuuden."
+    },
+    "status": {
+      "disabledTitle": "Toimitukset on kytketty pois päältä",
+      "disabledBody": "Päätepisteesi vastasi HTTP 410 (Gone), joten toimitukset kytkettiin pois päältä. Tapahtumat tallennetaan edelleen. Korjaa tai vaihda URL ja jatka sitten.",
+      "pausedTitle": "Toimitukset on keskeytetty",
+      "pausedBody": "Päätepisteesi epäonnistui toistuvasti, joten toimitukset on keskeytetty kello {time} asti. Tapahtumat tallennetaan edelleen ja lähetetään, kun toimitukset jatkuvat.",
+      "resumed": "Toimitukset jatkuvat.",
+      "resumeFailed": "Toimituksia ei voitu jatkaa."
+    },
+    "history": {
+      "filterStatus": "Suodata tilan mukaan",
+      "filterEvent": "Suodata tapahtuman mukaan",
+      "allStatuses": "Kaikki tilat",
+      "allEvents": "Kaikki tapahtumat",
+      "retention": "Näytetään viimeiset 3 päivää.",
+      "adminOnlyHint": "Vain työtilan ylläpitäjät voivat nähdä, mitä lähetettiin, ja lähettää sen uudelleen.",
+      "empty": "Ei vielä toimituksia.",
+      "emptyHint": "Toimitukset näkyvät tässä, kun viestitapahtuma vastaa tätä webhookia.",
+      "error": "Toimituksia ei voitu ladata.",
+      "attempts": "{count, plural, one {# yritys} other {# yritystä}}",
+      "lastError": "Viimeisin virhe",
+      "responseStatus": "Päätepisteesi vastasi HTTP {status}.",
+      "payload": "Mitä lähetettiin",
+      "payloadError": "Lähetettyä sisältöä ei voitu ladata.",
+      "resent": "Toimitus asetettu jonoon uudelleenlähetystä varten.",
+      "resendFailed": "Toimitusta ei voitu lähettää uudelleen. Webhook voi olla pois päältä, tai sen kopio odottaa jo.",
+      "status": {
+        "pending": "Odottaa",
+        "processing": "Lähetetään",
+        "succeeded": "Toimitettu",
+        "failed": "Epäonnistunut",
+        "skipped": "Ohitettu"
+      },
+      "title": "Toimitushistoria",
+      "description": "Mitä tähän webhookiin lähetettiin viimeisen 3 päivän aikana.",
+      "back": "Takaisin webhookiin",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Tätä toimitusta lähetetään vielä. Odota, että se valmistuu, ja lähetä se sitten uudelleen.",
+        "webhookUnavailable": "Tämä webhook on pois päältä, poistettu käytöstä tai poistettu. Kytke se päälle tai jatka sitä ja lähetä sitten uudelleen.",
+        "webhookDeliveryAlreadyQueued": "Tämän toimituksen kopio odottaa jo lähetystä.",
+        "notFound": "Tämä toimitus ei ole enää saatavilla. Toimitukset säilytetään 3 päivää."
+      }
+    },
+    "editorDescription": "Valitse, mitkä tapahtumat lähetetään ja minne. Jokainen toimitus on allekirjoitettu."
   },
   "reflinks": {
     "title": "Aloituspisteiden linkit",

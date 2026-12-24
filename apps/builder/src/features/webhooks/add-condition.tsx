@@ -5,6 +5,7 @@ import {
   type StoreSource,
   type TriggerEventType,
   triggerEventTypes,
+  WEBHOOK_MESSAGES_CONDITION_TYPE,
 } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -30,10 +31,11 @@ import {
 } from "../conditions/schema/simple-conditions"
 import { defaultFn as addTagAppliedCondition } from "../conditions/schema/tag-applied"
 import { defaultFn as addTagRemovedCondition } from "../conditions/schema/tag-removed"
+import { defaultMessagesCondition } from "./schema/messages-condition"
 
 type ConditionOption = {
   label: string
-  value: TriggerEventType
+  value: TriggerEventType | typeof WEBHOOK_MESSAGES_CONDITION_TYPE
   defaultFn: () => unknown
 }
 
@@ -48,14 +50,32 @@ const WHATSAPP_CATALOG_EVENTS: ReadonlySet<TriggerEventType> = new Set([
 
 export function AddCondition({
   onAdd,
+  hasMessagesCondition,
   storeSource = "chatbotx",
 }: {
   onAdd: (option: ConditionOption) => void
+  /** A webhook holds at most one Messages condition, so the entry is hidden once it exists. */
+  hasMessagesCondition: boolean
   storeSource?: StoreSource
 }) {
   const t = useTranslations()
   const options = useMemo(
     () => [
+      ...(hasMessagesCondition
+        ? []
+        : [
+            {
+              label: t("webhooks.messages.group"),
+              children: [
+                {
+                  label: t("webhooks.messages.title"),
+                  value:
+                    WEBHOOK_MESSAGES_CONDITION_TYPE as typeof WEBHOOK_MESSAGES_CONDITION_TYPE,
+                  defaultFn: defaultMessagesCondition,
+                },
+              ],
+            },
+          ]),
       {
         label: t("fields.tags.label"),
         children: [
@@ -288,7 +308,7 @@ export function AddCondition({
         ],
       },
     ],
-    [t, storeSource],
+    [t, storeSource, hasMessagesCondition],
   )
 
   return (

@@ -25,6 +25,7 @@
 | New table / FK / workspace-scoped data, or any change to workspace deletion/purge/freeze | `workspace-purge` |
 | New background job or queue | `worker-development` |
 | New channel integration | `integration-channel` |
+| Outbound message webhooks (`message_received`/`sent`/`read`/`failed`: a new event, a new message kind in the payload, delivery/signing/history changes) | `outbound-webhooks` |
 | Contact filter field/operator, filter SQL, or contact-based audience | `contact-filter` |
 | Comment automation (auto-reply/like/hide on post comments — Messenger, Instagram, Threads, TikTok) | `comment-automation` |
 | Minigame tool (Jackpot CRUD, prize draw, public play link/token, extending to a new minigame type) | `minigame` |

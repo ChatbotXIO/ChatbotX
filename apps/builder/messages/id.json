@@ -6794,7 +6794,109 @@
     "title": "Menu Persisten Pengguna"
   },
   "webhooks": {
-    "title": "Webhook"
+    "title": "Webhook",
+    "list": {
+      "inboxes": "Kotak Masuk",
+      "allInboxes": "Semua kotak masuk (otomatis)",
+      "inboxCount": "{count, plural, one {# kotak masuk} other {# kotak masuk}}"
+    },
+    "messages": {
+      "title": "Pesan",
+      "group": "Percakapan",
+      "events": {
+        "label": "Peristiwa",
+        "placeholder": "Pilih peristiwa",
+        "required": "Pilih setidaknya satu peristiwa.",
+        "received": "Pesan diterima",
+        "sent": "Pesan terkirim",
+        "read": "Pesan dibaca",
+        "failed": "Pesan gagal"
+      },
+      "inboxes": {
+        "label": "Kotak Masuk",
+        "all": "Semua kotak masuk",
+        "allHint": "Termasuk kotak masuk yang Anda hubungkan nanti.",
+        "selected": "Hanya kotak masuk yang dipilih",
+        "selectedHint": "Kotak masuk yang Anda hubungkan nanti tidak disertakan.",
+        "placeholder": "Pilih kotak masuk",
+        "required": "Pilih setidaknya satu kotak masuk.",
+        "removed": "Kotak masuk dihapus"
+      },
+      "summary": {
+        "all": "Mengirim {events} dari semua kotak masuk, termasuk yang Anda hubungkan nanti.",
+        "selected": "{count, plural, one {Mengirim {events} dari 1 kotak masuk yang dipilih.} other {Mengirim {events} dari # kotak masuk yang dipilih.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Peristiwa dibaca hanya dikirim untuk kanal yang melaporkan status dibaca: {channels}.",
+          "none": "Tidak ada kanal dari kotak masuk ini yang melaporkan status dibaca, sehingga tidak ada peristiwa dibaca yang akan dikirim."
+        },
+        "failed": {
+          "some": "Kegagalan yang dilaporkan kanal setelah pengiriman berasal dari: {channels}. Pengiriman yang langsung ditolak dilaporkan untuk setiap kotak masuk.",
+          "none": "Pengiriman yang langsung ditolak dilaporkan. Tidak ada kanal ini yang melaporkan kegagalan di kemudian hari."
+        }
+      }
+    },
+    "security": {
+      "title": "Rahasia penandatanganan",
+      "description": "Setiap pengiriman ditandatangani dengan rahasia ini, sehingga server Anda dapat memeriksa bahwa pengiriman itu benar-benar berasal dari kami.",
+      "reveal": "Tampilkan rahasia",
+      "hide": "Sembunyikan rahasia",
+      "rotate": "Rotasi rahasia",
+      "rotateTitle": "Rotasi rahasia penandatanganan?",
+      "rotateBody": "Rahasia baru dibuat sekarang. Rahasia saat ini tetap berfungsi selama 24 jam, sehingga Anda punya waktu untuk memperbarui server. Setelah itu, pengiriman hanya ditandatangani dengan rahasia baru.",
+      "rotateConfirm": "Rotasi rahasia",
+      "rotated": "Rahasia penandatanganan baru dibuat. Yang sebelumnya berfungsi selama 24 jam.",
+      "rotateFailed": "Rahasia penandatanganan tidak dapat dirotasi.",
+      "rotateGraceActive": "Rahasia penandatanganan sebelumnya masih berlaku, sehingga belum dapat dirotasi lagi. Anda dapat merotasinya lagi setelah {date}.",
+      "revealFailed": "Rahasia penandatanganan tidak dapat dimuat.",
+      "helpLabel": "Tentang rahasia penandatanganan",
+      "help": "<h>Untuk apa rahasia penandatanganan?</h><p>Rahasia ini memungkinkan server Anda memastikan bahwa permintaan benar-benar berasal dari kami dan tidak dipalsukan atau diubah.</p><h>Cara memverifikasi permintaan</h><ol><li>Baca header <code>webhook-id</code>, <code>webhook-timestamp</code>, dan <code>webhook-signature</code>.</li><li>Hitung HMAC-SHA256 dari <code>webhook-id.webhook-timestamp.body</code> dengan rahasia ini (hapus <code>whsec_</code>, lalu dekode base64), dan enkode hasilnya dengan base64.</li><li>Header <code>webhook-signature</code> terlihat seperti <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>: <code>v1</code> adalah versi tanda tangan, bagian setelah koma adalah tanda tangannya. Jika sama dengan hasil Anda dari langkah 2, permintaan itu asli; jika tidak, abaikan. Saat rahasia sedang dirotasi, header berisi dua tanda tangan yang dipisahkan spasi: satu yang cocok sudah cukup.</li></ol>",
+      "adminOnly": "Hanya admin workspace yang dapat melihat atau merotasi rahasia penandatanganan."
+    },
+    "status": {
+      "disabledTitle": "Pengiriman dimatikan",
+      "disabledBody": "Endpoint Anda menjawab HTTP 410 (Gone), sehingga pengiriman dimatikan. Peristiwa tetap dicatat. Perbaiki atau ganti URL, lalu lanjutkan.",
+      "pausedTitle": "Pengiriman dijeda",
+      "pausedBody": "Endpoint Anda terus gagal, sehingga pengiriman dijeda hingga {time}. Peristiwa tetap dicatat dan dikirim setelah pengiriman dilanjutkan.",
+      "resumed": "Pengiriman dilanjutkan.",
+      "resumeFailed": "Pengiriman tidak dapat dilanjutkan."
+    },
+    "history": {
+      "filterStatus": "Filter menurut status",
+      "filterEvent": "Filter menurut peristiwa",
+      "allStatuses": "Semua status",
+      "allEvents": "Semua peristiwa",
+      "retention": "Menampilkan 3 hari terakhir.",
+      "adminOnlyHint": "Hanya admin workspace yang dapat melihat apa yang dikirim dan mengirimkannya lagi.",
+      "empty": "Belum ada pengiriman.",
+      "emptyHint": "Pengiriman muncul di sini setelah peristiwa pesan cocok dengan webhook ini.",
+      "error": "Pengiriman tidak dapat dimuat.",
+      "attempts": "{count, plural, one {# percobaan} other {# percobaan}}",
+      "lastError": "Kesalahan terakhir",
+      "responseStatus": "Endpoint Anda menjawab dengan HTTP {status}.",
+      "payload": "Yang dikirim",
+      "payloadError": "Isi yang dikirim tidak dapat dimuat.",
+      "resent": "Pengiriman diantrekan untuk dikirim ulang.",
+      "resendFailed": "Pengiriman tidak dapat dikirim ulang. Webhook mungkin dimatikan, atau salinannya sudah menunggu.",
+      "status": {
+        "pending": "Menunggu",
+        "processing": "Mengirim",
+        "succeeded": "Tersampaikan",
+        "failed": "Gagal",
+        "skipped": "Dilewati"
+      },
+      "title": "Riwayat pengiriman",
+      "description": "Yang dikirim ke webhook ini dalam 3 hari terakhir.",
+      "back": "Kembali ke webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Pengiriman ini masih dikirim. Tunggu hingga selesai, lalu kirim lagi.",
+        "webhookUnavailable": "Webhook ini dimatikan, dinonaktifkan, atau dihapus. Aktifkan atau lanjutkan, lalu kirim lagi.",
+        "webhookDeliveryAlreadyQueued": "Salinan pengiriman ini sudah menunggu untuk dikirim.",
+        "notFound": "Pengiriman ini tidak tersedia lagi. Pengiriman disimpan selama 3 hari."
+      }
+    },
+    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani."
   },
   "reflinks": {
     "title": "Tautan Titik Masuk",

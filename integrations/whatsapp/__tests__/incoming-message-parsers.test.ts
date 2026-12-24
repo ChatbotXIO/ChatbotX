@@ -629,12 +629,17 @@ describe("WhatsApp receiveMessage — the message a Flow response answers", () =
 })
 
 describe("WhatsApp receiveMessage — unlisted message types", () => {
-  test("an unlisted top-level type falls back to a fixed label", async () => {
+  test("an unlisted top-level type is kept and marked as unsupported content", async () => {
     const result = await receiveMessage(
       buildProps({ type: "reaction", reaction: { message_id: "wamid.other" } }),
     )
 
-    expect(result.message?.text).toBe("Received reaction")
+    expect(result.message?.sourceId).toBeDefined()
+    expect(result.message?.text).toBeUndefined()
+    expect(result.message?.contentAttributes).toEqual({
+      type: "unsupported_content",
+      channelContentType: "reaction",
+    })
   })
 })
 

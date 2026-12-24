@@ -9858,7 +9858,109 @@
     "workspaceUnavailable": "Den här arbetsytan är inte längre tillgänglig."
   },
   "webhooks": {
-    "title": "Webhookar"
+    "title": "Webhookar",
+    "list": {
+      "inboxes": "Inkorgar",
+      "allInboxes": "Alla inkorgar (automatiskt)",
+      "inboxCount": "{count, plural, one {# inkorg} other {# inkorgar}}"
+    },
+    "messages": {
+      "title": "Meddelanden",
+      "group": "Konversationer",
+      "events": {
+        "label": "Händelser",
+        "placeholder": "Välj händelser",
+        "required": "Välj minst en händelse.",
+        "received": "Meddelande mottaget",
+        "sent": "Meddelande skickat",
+        "read": "Meddelande läst",
+        "failed": "Meddelande misslyckades"
+      },
+      "inboxes": {
+        "label": "Inkorgar",
+        "all": "Alla inkorgar",
+        "allHint": "Inkluderar inkorgar som du ansluter senare.",
+        "selected": "Endast valda inkorgar",
+        "selectedHint": "Inkorgar som du ansluter senare ingår inte.",
+        "placeholder": "Välj inkorgar",
+        "required": "Välj minst en inkorg.",
+        "removed": "Borttagen inkorg"
+      },
+      "summary": {
+        "all": "Skickar {events} från alla inkorgar, även sådana som du ansluter senare.",
+        "selected": "{count, plural, one {Skickar {events} från 1 vald inkorg.} other {Skickar {events} från # valda inkorgar.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Läst-händelser skickas bara för kanaler som rapporterar läsningar: {channels}.",
+          "none": "Ingen av dessa inkorgars kanaler rapporterar läsningar, så inga läst-händelser skickas."
+        },
+        "failed": {
+          "some": "Fel som en kanal rapporterar efter sändning kommer från: {channels}. Sändningar som nekas direkt rapporteras för alla inkorgar.",
+          "none": "Sändningar som nekas direkt rapporteras. Ingen av dessa kanaler rapporterar fel i efterhand."
+        }
+      }
+    },
+    "security": {
+      "title": "Signeringshemlighet",
+      "description": "Varje leverans signeras med den här hemligheten, så att din server kan kontrollera att den verkligen kommer från oss.",
+      "reveal": "Visa hemlighet",
+      "hide": "Dölj hemlighet",
+      "rotate": "Rotera hemlighet",
+      "rotateTitle": "Rotera signeringshemligheten?",
+      "rotateBody": "En ny hemlighet skapas nu. Den nuvarande hemligheten fortsätter fungera i 24 timmar så att du hinner uppdatera din server. Därefter signeras leveranser bara med den nya hemligheten.",
+      "rotateConfirm": "Rotera hemlighet",
+      "rotated": "Ny signeringshemlighet skapad. Den förra fungerar i 24 timmar.",
+      "rotateFailed": "Signeringshemligheten kunde inte roteras.",
+      "rotateGraceActive": "Den förra signeringshemligheten är fortfarande giltig, så den kan inte roteras igen ännu. Du kan rotera den igen efter {date}.",
+      "revealFailed": "Signeringshemligheten kunde inte läsas in.",
+      "helpLabel": "Om signeringshemligheten",
+      "help": "<h>Vad används signeringshemligheten till?</h><p>Den låter din server bekräfta att en förfrågan verkligen kommer från oss och inte har förfalskats eller ändrats.</p><h>Så verifierar du en förfrågan</h><ol><li>Läs rubrikerna <code>webhook-id</code>, <code>webhook-timestamp</code> och <code>webhook-signature</code>.</li><li>Beräkna HMAC-SHA256 av <code>webhook-id.webhook-timestamp.body</code> med den här hemligheten (ta bort <code>whsec_</code> och base64-avkoda den) och base64-koda resultatet.</li><li>Rubriken <code>webhook-signature</code> ser ut så här: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> är signaturversionen och delen efter kommatecknet är signaturen. Om den är lika med ditt resultat från steg 2 är förfrågan äkta, annars ska du ignorera den. Medan en hemlighet roteras innehåller rubriken två signaturer åtskilda av ett mellanslag: en matchning räcker.</li></ol>",
+      "adminOnly": "Bara arbetsytans administratörer kan se eller rotera signeringshemligheten."
+    },
+    "status": {
+      "disabledTitle": "Leveranser är avstängda",
+      "disabledBody": "Din slutpunkt svarade med HTTP 410 (Gone), så leveranserna stängdes av. Händelser registreras fortfarande. Åtgärda eller byt ut URL:en och återuppta sedan.",
+      "pausedTitle": "Leveranser är pausade",
+      "pausedBody": "Din slutpunkt fortsatte att misslyckas, så leveranserna är pausade till {time}. Händelser registreras fortfarande och skickas när leveranserna återupptas.",
+      "resumed": "Leveranser återupptagna.",
+      "resumeFailed": "Leveranserna kunde inte återupptas."
+    },
+    "history": {
+      "filterStatus": "Filtrera efter status",
+      "filterEvent": "Filtrera efter händelse",
+      "allStatuses": "Alla statusar",
+      "allEvents": "Alla händelser",
+      "retention": "Visar de senaste 3 dagarna.",
+      "adminOnlyHint": "Bara arbetsytans administratörer kan se vad som skickades och skicka det igen.",
+      "empty": "Inga leveranser ännu.",
+      "emptyHint": "Leveranser visas här när en meddelandehändelse matchar den här webhooken.",
+      "error": "Leveranserna kunde inte läsas in.",
+      "attempts": "{count, plural, one {# försök} other {# försök}}",
+      "lastError": "Senaste fel",
+      "responseStatus": "Din slutpunkt svarade med HTTP {status}.",
+      "payload": "Vad som skickades",
+      "payloadError": "Det som skickades kunde inte läsas in.",
+      "resent": "Leverans köad för att skickas igen.",
+      "resendFailed": "Leveransen kunde inte skickas igen. Webhooken kan vara avstängd eller så väntar redan en kopia.",
+      "status": {
+        "pending": "Väntar",
+        "processing": "Skickar",
+        "succeeded": "Levererat",
+        "failed": "Misslyckades",
+        "skipped": "Överhoppat"
+      },
+      "title": "Leveranshistorik",
+      "description": "Vad som skickades till den här webhooken de senaste 3 dagarna.",
+      "back": "Tillbaka till webhooken",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Den här leveransen skickas fortfarande. Vänta tills den är klar och skicka den sedan igen.",
+        "webhookUnavailable": "Den här webhooken är avstängd, inaktiverad eller borttagen. Slå på eller återuppta den och skicka sedan igen.",
+        "webhookDeliveryAlreadyQueued": "En kopia av den här leveransen väntar redan på att skickas.",
+        "notFound": "Den här leveransen är inte längre tillgänglig. Leveranser sparas i 3 dagar."
+      }
+    },
+    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras."
   },
   "whatsapp": {
     "accountHealths": {

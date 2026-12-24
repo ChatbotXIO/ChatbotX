@@ -13,6 +13,7 @@ const mockInvalidateTracking = vi.fn()
 const mockUnblockIfBlocked = vi.fn()
 const mockQueueMessageCreatedEvent = vi.fn()
 const mockLoggerWarn = vi.fn()
+const mockRecordWebhookEvent = vi.fn()
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   createMessageRepository: mockCreateMessageRepository,
@@ -43,6 +44,10 @@ vi.mock("../src/platform/realtime-broadcast", () => ({
   queueMessageCreatedEvent: mockQueueMessageCreatedEvent,
 }))
 
+vi.mock("../src/webhook/message-event-recorder", () => ({
+  recordMessageWebhookEventBestEffort: mockRecordWebhookEvent,
+}))
+
 vi.mock("../src/logger", () => ({
   logger: { warn: mockLoggerWarn, error: vi.fn(), info: vi.fn() },
 }))
@@ -67,6 +72,53 @@ const record = () =>
     sourceId: "mid-1",
   })
 
+describe("recordDeliveredPrivateReply — message_sent webhook event", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockCreateMessageRepository.mockResolvedValue({
+      create: mockRepositoryCreate,
+    })
+    mockRepositoryCreate.mockImplementation(async (input) => ({
+      id: "msg-1",
+      ...input,
+      createdAt,
+    }))
+    mockFindDMByContact.mockResolvedValue({ id: "dm-1" })
+    mockRecordOutboundMessageActivity.mockResolvedValue(null)
+    mockConversationInvalidate.mockResolvedValue(undefined)
+    mockMarkReadByOutbound.mockResolvedValue(true)
+    mockRecordOutboundMessageSent.mockResolvedValue(null)
+    mockUnblockIfBlocked.mockResolvedValue(null)
+    mockRecordWebhookEvent.mockResolvedValue(undefined)
+  })
+
+  test("announces the delivered DM once, from the bot", async () => {
+    await record()
+
+    expect(mockRecordWebhookEvent).toHaveBeenCalledTimes(1)
+    expect(mockRecordWebhookEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: "sent",
+        sender: { type: "bot", userId: null },
+        workspaceId: "ws-1",
+        conversationId: "dm-1",
+        contactId: "contact-1",
+        inboxId: "inbox-1",
+        message: expect.objectContaining({ id: "msg-1", attachments: [] }),
+        occurredAt: createdAt,
+      }),
+    )
+  })
+
+  test("announces nothing when the row could not be stored, and never throws", async () => {
+    mockRepositoryCreate.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(record()).resolves.toBeNull()
+
+    expect(mockRecordWebhookEvent).not.toHaveBeenCalled()
+  })
+})
+
 describe("recordDeliveredPrivateReply", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -86,6 +138,7 @@ describe("recordDeliveredPrivateReply", () => {
     mockRecordOutboundMessageSent.mockResolvedValue(null)
     mockInvalidateTracking.mockResolvedValue(undefined)
     mockUnblockIfBlocked.mockResolvedValue(null)
+    mockRecordWebhookEvent.mockResolvedValue(undefined)
   })
 
   test("writes onto the contact's existing DM conversation", async () => {

@@ -1,8 +1,8 @@
 import z from "zod"
-import { allConditions } from "../../conditions/schema"
+import { webhookConditionSchema } from "./messages-condition"
 
 export const updateWebhookRequest = z.object({
-  conditions: z.array(z.union(Object.values(allConditions))),
+  conditions: z.array(webhookConditionSchema),
   url: z.url().max(1000),
 })
 export type UpdateWebhookSchema = z.infer<typeof updateWebhookRequest>

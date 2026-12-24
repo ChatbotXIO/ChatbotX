@@ -128,10 +128,39 @@ describe("AddCondition order", () => {
   })
 })
 
+const openWebhookMenu = (hasMessagesCondition: boolean) => {
+  act(() => {
+    root.render(
+      <AddWebhookCondition
+        hasMessagesCondition={hasMessagesCondition}
+        onAdd={vi.fn()}
+      />,
+    )
+  })
+  act(() => {
+    container
+      .querySelector("button")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+  })
+  return Array.from(document.querySelectorAll('[role="menuitem"]')).map(
+    (item) => item.textContent,
+  )
+}
+
 describe("AddCondition for webhooks", () => {
+  test("offers one Messages entry until the webhook has it", () => {
+    expect(openWebhookMenu(false)).toContain("webhooks.messages.title")
+  })
+
+  test("hides the Messages entry once the webhook has it", () => {
+    expect(openWebhookMenu(true)).not.toContain("webhooks.messages.title")
+  })
+
   test("offers the channel order event right after New Order", () => {
     act(() => {
-      root.render(<AddWebhookCondition onAdd={vi.fn()} />)
+      root.render(
+        <AddWebhookCondition hasMessagesCondition={false} onAdd={vi.fn()} />,
+      )
     })
     act(() => {
       container

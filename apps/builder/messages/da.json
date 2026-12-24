@@ -6794,7 +6794,109 @@
     "title": "Bruger Persistent Menus"
   },
   "webhooks": {
-    "title": "Webhooks"
+    "title": "Webhooks",
+    "list": {
+      "inboxes": "Indbakker",
+      "allInboxes": "Alle indbakker (automatisk)",
+      "inboxCount": "{count, plural, one {# indbakke} other {# indbakker}}"
+    },
+    "messages": {
+      "title": "Beskeder",
+      "group": "Samtaler",
+      "events": {
+        "label": "Hændelser",
+        "placeholder": "Vælg hændelser",
+        "required": "Vælg mindst én hændelse.",
+        "received": "Besked modtaget",
+        "sent": "Besked sendt",
+        "read": "Besked læst",
+        "failed": "Besked mislykkedes"
+      },
+      "inboxes": {
+        "label": "Indbakker",
+        "all": "Alle indbakker",
+        "allHint": "Omfatter indbakker, du forbinder senere.",
+        "selected": "Kun valgte indbakker",
+        "selectedHint": "Indbakker, du forbinder senere, er ikke med.",
+        "placeholder": "Vælg indbakker",
+        "required": "Vælg mindst én indbakke.",
+        "removed": "Fjernet indbakke"
+      },
+      "summary": {
+        "all": "Sender {events} fra alle indbakker, også dem du forbinder senere.",
+        "selected": "{count, plural, one {Sender {events} fra 1 valgt indbakke.} other {Sender {events} fra # valgte indbakker.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Læst-hændelser sendes kun for kanaler, der rapporterer læsninger: {channels}.",
+          "none": "Ingen af disse indbakkers kanaler rapporterer læsninger, så der sendes ingen læst-hændelser."
+        },
+        "failed": {
+          "some": "Fejl, som en kanal rapporterer efter afsendelse, kommer fra: {channels}. Afsendelser, der afvises med det samme, rapporteres for alle indbakker.",
+          "none": "Afsendelser, der afvises med det samme, rapporteres. Ingen af disse kanaler rapporterer fejl senere."
+        }
+      }
+    },
+    "security": {
+      "title": "Signeringshemmelighed",
+      "description": "Hver levering signeres med denne hemmelighed, så din server kan kontrollere, at den virkelig kommer fra os.",
+      "reveal": "Vis hemmelighed",
+      "hide": "Skjul hemmelighed",
+      "rotate": "Roter hemmelighed",
+      "rotateTitle": "Roter signeringshemmeligheden?",
+      "rotateBody": "Der oprettes en ny hemmelighed nu. Den nuværende hemmelighed virker i 24 timer endnu, så du har tid til at opdatere din server. Derefter signeres leveringer kun med den nye hemmelighed.",
+      "rotateConfirm": "Roter hemmelighed",
+      "rotated": "Ny signeringshemmelighed oprettet. Den forrige virker i 24 timer.",
+      "rotateFailed": "Signeringshemmeligheden kunne ikke roteres.",
+      "rotateGraceActive": "Den forrige signeringshemmelighed er stadig gyldig, så den kan ikke roteres igen endnu. Du kan rotere den igen efter {date}.",
+      "revealFailed": "Signeringshemmeligheden kunne ikke indlæses.",
+      "helpLabel": "Om signeringshemmeligheden",
+      "help": "<h>Hvad bruges signeringshemmeligheden til?</h><p>Den lader din server bekræfte, at en anmodning virkelig kommer fra os og ikke er forfalsket eller ændret.</p><h>Sådan verificerer du en anmodning</h><ol><li>Læs headerne <code>webhook-id</code>, <code>webhook-timestamp</code> og <code>webhook-signature</code>.</li><li>Beregn HMAC-SHA256 af <code>webhook-id.webhook-timestamp.body</code> med denne hemmelighed (fjern <code>whsec_</code>, og base64-dekod den), og base64-kod resultatet.</li><li>Headeren <code>webhook-signature</code> ser sådan ud: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> er signaturversionen, og delen efter kommaet er signaturen. Hvis den er lig med dit resultat fra trin 2, er anmodningen ægte; ellers skal du ignorere den. Mens en hemmelighed roteres, indeholder headeren to signaturer adskilt af et mellemrum: Ét match er nok.</li></ol>",
+      "adminOnly": "Kun workspace-administratorer kan se eller rotere signeringshemmeligheden."
+    },
+    "status": {
+      "disabledTitle": "Leveringer er slået fra",
+      "disabledBody": "Dit endpoint svarede HTTP 410 (Gone), så leveringerne blev slået fra. Hændelser registreres stadig. Ret eller udskift URL'en, og genoptag derefter.",
+      "pausedTitle": "Leveringer er sat på pause",
+      "pausedBody": "Dit endpoint blev ved med at fejle, så leveringerne er sat på pause indtil {time}. Hændelser registreres stadig og sendes, når leveringerne genoptages.",
+      "resumed": "Leveringer genoptaget.",
+      "resumeFailed": "Leveringerne kunne ikke genoptages."
+    },
+    "history": {
+      "filterStatus": "Filtrer efter status",
+      "filterEvent": "Filtrer efter hændelse",
+      "allStatuses": "Alle statusser",
+      "allEvents": "Alle hændelser",
+      "retention": "Viser de seneste 3 dage.",
+      "adminOnlyHint": "Kun workspace-administratorer kan se, hvad der blev sendt, og sende det igen.",
+      "empty": "Ingen leveringer endnu.",
+      "emptyHint": "Leveringer vises her, når en beskedhændelse matcher denne webhook.",
+      "error": "Leveringerne kunne ikke indlæses.",
+      "attempts": "{count, plural, one {# forsøg} other {# forsøg}}",
+      "lastError": "Seneste fejl",
+      "responseStatus": "Dit endpoint svarede med HTTP {status}.",
+      "payload": "Hvad der blev sendt",
+      "payloadError": "Det, der blev sendt, kunne ikke indlæses.",
+      "resent": "Levering sat i kø til at blive sendt igen.",
+      "resendFailed": "Leveringen kunne ikke sendes igen. Webhooken kan være slået fra, eller der venter allerede en kopi.",
+      "status": {
+        "pending": "Venter",
+        "processing": "Sender",
+        "succeeded": "Leveret",
+        "failed": "Mislykkedes",
+        "skipped": "Sprunget over"
+      },
+      "title": "Leveringshistorik",
+      "description": "Hvad der blev sendt til denne webhook de seneste 3 dage.",
+      "back": "Tilbage til webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Denne levering sendes stadig. Vent til den er færdig, og send den derefter igen.",
+        "webhookUnavailable": "Denne webhook er slået fra, deaktiveret eller slettet. Slå den til eller genoptag den, og send derefter igen.",
+        "webhookDeliveryAlreadyQueued": "En kopi af denne levering venter allerede på at blive sendt.",
+        "notFound": "Denne levering er ikke længere tilgængelig. Leveringer gemmes i 3 dage."
+      }
+    },
+    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret."
   },
   "reflinks": {
     "title": "Indgangslinks",

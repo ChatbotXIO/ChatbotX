@@ -6794,7 +6794,109 @@
     "title": "Permanente gebruikersmenu's"
   },
   "webhooks": {
-    "title": "Webhooks"
+    "title": "Webhooks",
+    "list": {
+      "inboxes": "Inboxen",
+      "allInboxes": "Alle inboxen (automatisch)",
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxen}}"
+    },
+    "messages": {
+      "title": "Berichten",
+      "group": "Gesprekken",
+      "events": {
+        "label": "Gebeurtenissen",
+        "placeholder": "Selecteer gebeurtenissen",
+        "required": "Selecteer minstens één gebeurtenis.",
+        "received": "Bericht ontvangen",
+        "sent": "Bericht verzonden",
+        "read": "Bericht gelezen",
+        "failed": "Bericht mislukt"
+      },
+      "inboxes": {
+        "label": "Inboxen",
+        "all": "Alle inboxen",
+        "allHint": "Omvat inboxen die je later koppelt.",
+        "selected": "Alleen geselecteerde inboxen",
+        "selectedHint": "Inboxen die je later koppelt, zijn niet inbegrepen.",
+        "placeholder": "Selecteer inboxen",
+        "required": "Selecteer minstens één inbox.",
+        "removed": "Verwijderde inbox"
+      },
+      "summary": {
+        "all": "Verzendt {events} vanuit alle inboxen, ook die je later koppelt.",
+        "selected": "{count, plural, one {Verzendt {events} vanuit 1 geselecteerde inbox.} other {Verzendt {events} vanuit # geselecteerde inboxen.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Gelezen-gebeurtenissen worden alleen verzonden voor kanalen die leesbevestigingen melden: {channels}.",
+          "none": "Geen van de kanalen van deze inboxen meldt leesbevestigingen, dus er worden geen gelezen-gebeurtenissen verzonden."
+        },
+        "failed": {
+          "some": "Fouten die een kanaal na het verzenden meldt, komen van: {channels}. Verzendingen die meteen worden geweigerd, worden voor elke inbox gemeld.",
+          "none": "Verzendingen die meteen worden geweigerd, worden gemeld. Geen van deze kanalen meldt later nog fouten."
+        }
+      }
+    },
+    "security": {
+      "title": "Ondertekeningsgeheim",
+      "description": "Elke aflevering wordt met dit geheim ondertekend, zodat je server kan controleren dat ze echt van ons komt.",
+      "reveal": "Geheim tonen",
+      "hide": "Geheim verbergen",
+      "rotate": "Geheim vernieuwen",
+      "rotateTitle": "Het ondertekeningsgeheim vernieuwen?",
+      "rotateBody": "Er wordt nu een nieuw geheim aangemaakt. Het huidige geheim blijft nog 24 uur werken, zodat je tijd hebt om je server bij te werken. Daarna worden afleveringen alleen met het nieuwe geheim ondertekend.",
+      "rotateConfirm": "Geheim vernieuwen",
+      "rotated": "Nieuw ondertekeningsgeheim aangemaakt. Het vorige werkt nog 24 uur.",
+      "rotateFailed": "Het ondertekeningsgeheim kon niet worden vernieuwd.",
+      "rotateGraceActive": "Het vorige ondertekeningsgeheim is nog geldig en kan daarom nog niet opnieuw worden vernieuwd. Je kunt het na {date} opnieuw vernieuwen.",
+      "revealFailed": "Het ondertekeningsgeheim kon niet worden geladen.",
+      "helpLabel": "Over het ondertekeningsgeheim",
+      "help": "<h>Waar dient het ondertekeningsgeheim voor?</h><p>Hiermee kan je server bevestigen dat een verzoek echt van ons komt en niet is vervalst of gewijzigd.</p><h>Een verzoek verifiëren</h><ol><li>Lees de headers <code>webhook-id</code>, <code>webhook-timestamp</code> en <code>webhook-signature</code>.</li><li>Bereken de HMAC-SHA256 van <code>webhook-id.webhook-timestamp.body</code> met dit geheim (laat <code>whsec_</code> weg en decodeer het met base64) en codeer het resultaat met base64.</li><li>De header <code>webhook-signature</code> ziet er zo uit: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> is de handtekeningversie, het deel na de komma is de handtekening. Is die gelijk aan je resultaat uit stap 2, dan is het verzoek echt; negeer het anders. Terwijl een geheim wordt vernieuwd, bevat de header twee handtekeningen gescheiden door een spatie: één overeenkomst volstaat.</li></ol>",
+      "adminOnly": "Alleen workspace-beheerders kunnen het ondertekeningsgeheim zien of vernieuwen."
+    },
+    "status": {
+      "disabledTitle": "Afleveringen staan uit",
+      "disabledBody": "Je eindpunt antwoordde met HTTP 410 (Gone), dus afleveringen zijn uitgezet. Gebeurtenissen worden nog steeds vastgelegd. Corrigeer of vervang de URL en hervat daarna.",
+      "pausedTitle": "Afleveringen zijn gepauzeerd",
+      "pausedBody": "Je eindpunt bleef falen, dus afleveringen zijn gepauzeerd tot {time}. Gebeurtenissen worden nog steeds vastgelegd en verzonden zodra afleveringen worden hervat.",
+      "resumed": "Afleveringen hervat.",
+      "resumeFailed": "Afleveringen konden niet worden hervat."
+    },
+    "history": {
+      "filterStatus": "Filteren op status",
+      "filterEvent": "Filteren op gebeurtenis",
+      "allStatuses": "Alle statussen",
+      "allEvents": "Alle gebeurtenissen",
+      "retention": "De laatste 3 dagen worden getoond.",
+      "adminOnlyHint": "Alleen workspace-beheerders kunnen zien wat er is verzonden en het opnieuw verzenden.",
+      "empty": "Nog geen afleveringen.",
+      "emptyHint": "Afleveringen verschijnen hier zodra een berichtgebeurtenis overeenkomt met deze webhook.",
+      "error": "De afleveringen konden niet worden geladen.",
+      "attempts": "{count, plural, one {# poging} other {# pogingen}}",
+      "lastError": "Laatste fout",
+      "responseStatus": "Je eindpunt antwoordde met HTTP {status}.",
+      "payload": "Wat er is verzonden",
+      "payloadError": "Wat er is verzonden kon niet worden geladen.",
+      "resent": "Aflevering in de wachtrij gezet om opnieuw te verzenden.",
+      "resendFailed": "De aflevering kon niet opnieuw worden verzonden. De webhook staat mogelijk uit of er wacht al een kopie.",
+      "status": {
+        "pending": "Wachtend",
+        "processing": "Verzenden",
+        "succeeded": "Afgeleverd",
+        "failed": "Mislukt",
+        "skipped": "Overgeslagen"
+      },
+      "title": "Afleveringsgeschiedenis",
+      "description": "Wat er de afgelopen 3 dagen naar deze webhook is verzonden.",
+      "back": "Terug naar webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Deze aflevering wordt nog verzonden. Wacht tot ze klaar is en verzend haar dan opnieuw.",
+        "webhookUnavailable": "Deze webhook staat uit, is uitgeschakeld of is verwijderd. Zet hem aan of hervat hem en verzend opnieuw.",
+        "webhookDeliveryAlreadyQueued": "Er wacht al een kopie van deze aflevering om te worden verzonden.",
+        "notFound": "Deze aflevering is niet meer beschikbaar. Afleveringen worden 3 dagen bewaard."
+      }
+    },
+    "editorDescription": "Kies welke gebeurtenissen worden verzonden en waarheen. Elke aflevering is ondertekend."
   },
   "reflinks": {
     "title": "Toegangspuntlinks",

@@ -1157,6 +1157,31 @@ describe("pathAndMethodToCommandName — message attachment uploads", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — webhook deliveries and signing secret", () => {
+  test.each([
+    ["POST", "/v1/webhooks/{id}/resume", "webhooks:resume"],
+    ["GET", "/v1/webhooks/{id}/deliveries", "webhooks:deliveries:list"],
+    [
+      "GET",
+      "/v1/webhooks/{id}/deliveries/{deliveryId}",
+      "webhooks:deliveries:get",
+    ],
+    [
+      "POST",
+      "/v1/webhooks/{id}/deliveries/{deliveryId}/resend",
+      "webhooks:deliveries:resend",
+    ],
+    ["GET", "/v1/webhooks/{id}/signing-secret", "webhooks:signing-secret:get"],
+    [
+      "POST",
+      "/v1/webhooks/{id}/signing-secret/rotate",
+      "webhooks:signing-secret:rotate",
+    ],
+  ])("%s %s is %s", (method, path, name) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(name)
+  })
+})
+
 describe("pathAndMethodToCommandName — inbox channel health", () => {
   test("health reads one snapshot, refresh-info is an action, contact counts read the collection", () => {
     expect(pathAndMethodToCommandName("/v1/inboxes/{id}/health", "GET")).toBe(

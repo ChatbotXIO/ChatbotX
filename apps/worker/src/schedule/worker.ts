@@ -93,6 +93,7 @@ import { scanSmartDelay } from "./handlers/scan-smart-delay"
 import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
 import { sweepConnectLinksJob } from "./handlers/sweep-connect-links"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
+import { sweepWebhookDeliveries } from "./handlers/sweep-webhook-deliveries"
 import { syncDeploymentQuota } from "./handlers/sync-deployment-quota"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
@@ -368,6 +369,10 @@ async function startScheduleWorker() {
             // default worker), so no `isBlockedJob` guard here either.
             case ScheduleJobData.redispatchInboundWebhookRequests:
               await redispatchInboundWebhookRequests()
+              return
+
+            case ScheduleJobData.sweepWebhookDeliveries:
+              await sweepWebhookDeliveries()
               return
 
             case ScheduleJobData.redispatchTemplateJobs:

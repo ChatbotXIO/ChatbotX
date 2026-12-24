@@ -6771,7 +6771,109 @@
     "title": "ユーザー固定メニュー"
   },
   "webhooks": {
-    "title": "Webhook"
+    "title": "Webhook",
+    "list": {
+      "inboxes": "受信箱",
+      "allInboxes": "すべての受信箱（自動）",
+      "inboxCount": "{count, plural, one {# 件の受信箱} other {# 件の受信箱}}"
+    },
+    "messages": {
+      "title": "メッセージ",
+      "group": "会話",
+      "events": {
+        "label": "イベント",
+        "placeholder": "イベントを選択",
+        "required": "イベントを1つ以上選択してください。",
+        "received": "メッセージ受信",
+        "sent": "メッセージ送信",
+        "read": "メッセージ既読",
+        "failed": "メッセージ失敗"
+      },
+      "inboxes": {
+        "label": "受信箱",
+        "all": "すべての受信箱",
+        "allHint": "後から接続する受信箱も含まれます。",
+        "selected": "選択した受信箱のみ",
+        "selectedHint": "後から接続する受信箱は含まれません。",
+        "placeholder": "受信箱を選択",
+        "required": "受信箱を1つ以上選択してください。",
+        "removed": "削除された受信箱"
+      },
+      "summary": {
+        "all": "後から接続するものを含め、すべての受信箱から{events}を送信します。",
+        "selected": "{count, plural, one {選択した1件の受信箱から{events}を送信します。} other {選択した#件の受信箱から{events}を送信します。}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "既読イベントは、既読を通知するチャンネルに対してのみ送信されます: {channels}。",
+          "none": "これらの受信箱のチャンネルはいずれも既読を通知しないため、既読イベントは送信されません。"
+        },
+        "failed": {
+          "some": "送信後にチャンネルから通知される失敗は、次のチャンネルから届きます: {channels}。即座に拒否された送信は、すべての受信箱について通知されます。",
+          "none": "即座に拒否された送信は通知されます。これらのチャンネルはいずれも、後から失敗を通知しません。"
+        }
+      }
+    },
+    "security": {
+      "title": "署名シークレット",
+      "description": "すべての配信にこのシークレットで署名が付与されるため、サーバー側で配信が確かに当社から送られたものかを確認できます。",
+      "reveal": "シークレットを表示",
+      "hide": "シークレットを非表示",
+      "rotate": "シークレットをローテーション",
+      "rotateTitle": "署名シークレットをローテーションしますか？",
+      "rotateBody": "新しいシークレットが今すぐ作成されます。現在のシークレットは24時間引き続き有効なので、その間にサーバーを更新できます。その後、配信には新しいシークレットのみで署名されます。",
+      "rotateConfirm": "シークレットをローテーション",
+      "rotated": "新しい署名シークレットを作成しました。以前のシークレットは24時間有効です。",
+      "rotateFailed": "署名シークレットをローテーションできませんでした。",
+      "rotateGraceActive": "以前の署名シークレットがまだ有効なため、まだ再度ローテーションできません。{date}以降に再度ローテーションできます。",
+      "revealFailed": "署名シークレットを読み込めませんでした。",
+      "helpLabel": "署名シークレットについて",
+      "help": "<h>署名シークレットとは？</h><p>リクエストが確かに当社から送信され、偽造や改ざんがされていないことをサーバー側で確認するためのものです。</p><h>リクエストの検証方法</h><ol><li><code>webhook-id</code>、<code>webhook-timestamp</code>、<code>webhook-signature</code> の各ヘッダーを読み取ります。</li><li>このシークレット（<code>whsec_</code> を除き、Base64 デコードしたもの）で <code>webhook-id.webhook-timestamp.body</code> の HMAC-SHA256 を計算し、結果を Base64 エンコードします。</li><li><code>webhook-signature</code> ヘッダーは <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code> のような形式です。<code>v1</code> は署名のバージョンで、カンマの後ろが署名です。手順2の結果と一致すればリクエストは本物です。一致しなければ無視してください。シークレットのローテーション中は、ヘッダーにスペース区切りで2つの署名が含まれます。どちらか1つが一致すれば問題ありません。</li></ol>",
+      "adminOnly": "署名シークレットを表示またはローテーションできるのは、ワークスペース管理者のみです。"
+    },
+    "status": {
+      "disabledTitle": "配信はオフになっています",
+      "disabledBody": "エンドポイントが HTTP 410 (Gone) を返したため、配信はオフになりました。イベントは引き続き記録されます。URL を修正または置き換えてから、再開してください。",
+      "pausedTitle": "配信は一時停止中です",
+      "pausedBody": "エンドポイントでの失敗が続いたため、配信は{time}まで一時停止されています。イベントは引き続き記録され、配信の再開後に送信されます。",
+      "resumed": "配信を再開しました。",
+      "resumeFailed": "配信を再開できませんでした。"
+    },
+    "history": {
+      "filterStatus": "ステータスで絞り込み",
+      "filterEvent": "イベントで絞り込み",
+      "allStatuses": "すべてのステータス",
+      "allEvents": "すべてのイベント",
+      "retention": "直近3日間を表示しています。",
+      "adminOnlyHint": "送信内容の確認と再送信ができるのは、ワークスペース管理者のみです。",
+      "empty": "まだ配信はありません。",
+      "emptyHint": "メッセージイベントがこの webhook に一致すると、ここに配信が表示されます。",
+      "error": "配信を読み込めませんでした。",
+      "attempts": "{count, plural, one {#回の試行} other {#回の試行}}",
+      "lastError": "最後のエラー",
+      "responseStatus": "エンドポイントは HTTP {status} を返しました。",
+      "payload": "送信内容",
+      "payloadError": "送信内容を読み込めませんでした。",
+      "resent": "配信を再送信のためキューに追加しました。",
+      "resendFailed": "配信を再送信できませんでした。webhook がオフになっているか、すでにコピーが待機中の可能性があります。",
+      "status": {
+        "pending": "待機中",
+        "processing": "送信中",
+        "succeeded": "配信済み",
+        "failed": "失敗",
+        "skipped": "スキップ"
+      },
+      "title": "配信履歴",
+      "description": "直近3日間にこの webhook へ送信された内容です。",
+      "back": "webhook に戻る",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "この配信はまだ送信中です。完了するまで待ってから、再送信してください。",
+        "webhookUnavailable": "この webhook はオフ、無効、または削除されています。オンにするか再開してから、再送信してください。",
+        "webhookDeliveryAlreadyQueued": "この配信のコピーがすでに送信待ちです。",
+        "notFound": "この配信は利用できなくなりました。配信は3日間保持されます。"
+      }
+    },
+    "editorDescription": "送信するイベントと送信先を選択します。すべての配信には署名が付与されます。"
   },
   "reflinks": {
     "title": "エントリーポイントリンク",

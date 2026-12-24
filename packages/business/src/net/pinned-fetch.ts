@@ -4,6 +4,7 @@ import {
   fetch as undiciFetch,
 } from "undici"
 
+const DELTA_SECONDS = /^\d+$/
 const IP_LITERAL = /^[\d.]+$|:/
 
 /**
@@ -26,6 +27,7 @@ const IP_LITERAL = /^[\d.]+$|:/
 export const createPinnedDispatcher = (
   address: string,
   hostname: string,
+  connectTimeoutMs?: number,
 ): Agent => {
   const family = address.includes(":") ? 6 : 4
   const lookup = (
@@ -46,6 +48,7 @@ export const createPinnedDispatcher = (
   return new Agent({
     connect: {
       lookup,
+      ...(connectTimeoutMs === undefined ? {} : { timeout: connectTimeoutMs }),
       // SNI must be a DNS name; an IP literal is dialled as-is.
       ...(IP_LITERAL.test(hostname) ? {} : { servername: hostname }),
     },
@@ -145,21 +148,66 @@ export const pinnedGet = async (input: {
   }
 }
 
-/**
- * POSTs `body` to `url` over a connection pinned to `address` (an already
- * SSRF-validated public IP), never following redirects. The response body is
- * not needed by callers, so it is drained and the dispatcher closed here.
- */
-export const pinnedPost = async (input: {
+/** Connect-phase failures: nothing was sent, so the request can safely go to the next address. */
+const CONNECT_FAILURE_CODES = new Set([
+  "ECONNREFUSED",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "UND_ERR_CONNECT_TIMEOUT",
+])
+
+/** Bounds the fallback loop when a host resolves to many addresses; the caller's signal bounds the time. */
+const MAX_PINNED_ADDRESS_ATTEMPTS = 4
+
+/** The `code` undici puts on the `cause` of a failed request (for example `ECONNREFUSED`), if any. */
+export const errorCauseCode = (error: unknown): string | undefined => {
+  const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code
+  return typeof code === "string" ? code : undefined
+}
+
+const isConnectFailure = (error: unknown): boolean => {
+  const code = errorCauseCode(error)
+  return code !== undefined && CONNECT_FAILURE_CODES.has(code)
+}
+
+/** `Retry-After` as seconds from now: a delta-seconds value or an HTTP date; `null` when absent or unusable. */
+export const parseRetryAfterSeconds = (
+  value: string | null,
+  now: Date = new Date(),
+): number | null => {
+  if (!value) {
+    return null
+  }
+  const trimmed = value.trim()
+  if (DELTA_SECONDS.test(trimmed)) {
+    return Number(trimmed)
+  }
+  const dateMs = Date.parse(trimmed)
+  return Number.isNaN(dateMs)
+    ? null
+    : Math.max(0, Math.ceil((dateMs - now.getTime()) / 1000))
+}
+
+export type PinnedPostResult = {
+  /** `Retry-After` of the response, in seconds; `null` when absent or unusable. */
+  retryAfterSeconds: number | null
+  status: number
+  /** `Location` of a redirect answer (never followed); `null` when absent. */
+  location: string | null
+}
+
+const postOnce = async (input: {
   address: string
   body: string
+  connectTimeoutMs?: number
   headers?: Record<string, string>
   signal?: AbortSignal
   url: string
-}): Promise<{ status: number }> => {
+}): Promise<PinnedPostResult> => {
   const dispatcher = createPinnedDispatcher(
     input.address,
     new URL(input.url).hostname,
+    input.connectTimeoutMs,
   )
   try {
     const response = await undiciFetch(input.url, {
@@ -171,8 +219,47 @@ export const pinnedPost = async (input: {
       signal: input.signal,
     })
     await response.body?.cancel()
-    return { status: response.status }
+    return {
+      status: response.status,
+      retryAfterSeconds: parseRetryAfterSeconds(
+        response.headers.get("retry-after"),
+      ),
+      location: response.headers.get("location"),
+    }
   } finally {
     dispatcher.close().catch(() => undefined)
   }
+}
+
+/**
+ * POSTs `body` to `url` over a connection pinned to an already SSRF-validated
+ * public IP, never following redirects. `addresses` are tried in order and only
+ * a connect-phase failure moves on to the next one (nothing was sent, so no
+ * duplicate); any HTTP response, a timeout after connecting or an abort is
+ * final. The response body is not needed by callers, so it is drained and the
+ * dispatcher closed here.
+ */
+export const pinnedPost = async (input: {
+  addresses: readonly string[]
+  body: string
+  /** Time allowed to establish the TCP/TLS connection, per address. */
+  connectTimeoutMs?: number
+  headers?: Record<string, string>
+  signal?: AbortSignal
+  url: string
+}): Promise<PinnedPostResult> => {
+  const { addresses, ...request } = input
+  const candidates = addresses.slice(0, MAX_PINNED_ADDRESS_ATTEMPTS)
+  let lastError: unknown = new Error("pinnedPost needs at least one address")
+  for (const address of candidates) {
+    try {
+      return await postOnce({ ...request, address })
+    } catch (error) {
+      lastError = error
+      if (!isConnectFailure(error) || input.signal?.aborted) {
+        throw error
+      }
+    }
+  }
+  throw lastError
 }

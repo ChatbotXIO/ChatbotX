@@ -210,6 +210,16 @@ function extractPathParamNames(pathTemplate: string): string[] {
  * unambiguous verb here. Keyed by `METHOD path`.
  */
 const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  // Webhook deliveries and signing secret: verbs on one webhook, not sub-resources
+  // to "add" (they would derive `webhooks:resume:add`, `webhooks:deliverie:get`,
+  // `webhooks:signing-secret:list`, `webhooks:rotate:add`).
+  "POST /v1/webhooks/{id}/resume": "webhooks:resume",
+  "GET /v1/webhooks/{id}/deliveries/{deliveryId}": "webhooks:deliveries:get",
+  "POST /v1/webhooks/{id}/deliveries/{deliveryId}/resend":
+    "webhooks:deliveries:resend",
+  "GET /v1/webhooks/{id}/signing-secret": "webhooks:signing-secret:get",
+  "POST /v1/webhooks/{id}/signing-secret/rotate":
+    "webhooks:signing-secret:rotate",
   // Ads reporting: `ads ad-accounts` is already the group of
   // `GET /v1/ads/{channel}/ad-accounts` (`ads ad-accounts list <channel>`),
   // which would swallow the all-accounts read; the DELETE is a verb on the

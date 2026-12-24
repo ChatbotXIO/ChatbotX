@@ -344,6 +344,11 @@ vi.mock("@chatbotx.io/business", () => ({
   adsAttributionHints: () => ({}),
   enqueueAdsAttributionRecountForTouches: vi.fn(),
   isAdsAttributionEnabled: () => false,
+  recordStoredMessageWebhookEventBestEffort: vi
+    .fn()
+    .mockResolvedValue(undefined),
+  recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
+  recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
   adsConversionService: {
     recordReplyOccurrence: mockRecordReplyOccurrence,
   },

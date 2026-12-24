@@ -13,6 +13,7 @@ import {
   isWorkspaceScheduledForDeletion,
   messageService,
   queueMessageCreatedEvent,
+  recordMessageWebhookEventBestEffort,
   resolveTenantSettings,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -211,23 +212,25 @@ export async function handleCreateWebchatMessage({
     "postback" in parsedInput
       ? decodeStepInputSkipPostback(parsedInput.postback)
       : null
+  const flowPostback =
+    "postback" in parsedInput &&
+    parsedInput.postback &&
+    !stepInputSkipChallengeId
+      ? parsedInput.postback
+      : null
 
   // Runs after the visitor's message is stored (and an archived conversation
   // reopened by `recordGuestMessage`), as the worker does for the other
   // channels, so the flow never starts on a conversation still archived. A
   // postback without a message has nothing to store and starts it directly.
   const enqueuePostbackFlow = async () => {
-    if (
-      "postback" in parsedInput &&
-      parsedInput.postback &&
-      !stepInputSkipChallengeId
-    ) {
+    if (flowPostback) {
       await automatedResponseService.enqueueFlowAction({
         kind: "postback",
         data: {
           conversationId: conversation,
           contactInboxId: contactInbox,
-          action: parsedInput.postback,
+          action: flowPostback,
         },
       })
     }
@@ -336,6 +339,24 @@ export async function handleCreateWebchatMessage({
       },
       conversation,
     )
+
+    // Webchat has no job to retry (a guest's resend would store a second
+    // message), so a recording failure only warns instead of dropping the
+    // automation below. A tap on a visible button is a `button_reply` (D3).
+    await recordMessageWebhookEventBestEffort({
+      event: "received",
+      workspaceId: conversation.workspaceId,
+      conversationId: conversation.id,
+      contactId: contactInbox.contactId,
+      inboxId: contactInbox.inboxId,
+      channelType: channelTypes.enum.webchat,
+      message: newMessage,
+      occurredAt: newMessage.createdAt,
+      tap:
+        flowPostback && "text" in parsedInput && parsedInput.text
+          ? { title: parsedInput.text }
+          : undefined,
+    })
 
     await enqueuePostbackFlow()
 

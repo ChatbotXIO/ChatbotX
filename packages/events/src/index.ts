@@ -27,3 +27,4 @@ export * as WebhookEventEmitter from "./webhook/emitter"
 
 // NOTE: Context functions are exported from @chatbotx.io/events/context
 // to avoid Edge Runtime issues with AsyncLocalStorage
+export * from "./webhook/message-subscription-cache"

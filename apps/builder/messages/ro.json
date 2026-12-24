@@ -6794,7 +6794,109 @@
     "title": "Meniuri persistente utilizator"
   },
   "webhooks": {
-    "title": "Webhook-uri"
+    "title": "Webhook-uri",
+    "list": {
+      "inboxes": "Inbox-uri",
+      "allInboxes": "Toate inbox-urile (automat)",
+      "inboxCount": "{count, plural, one {# inbox} other {# de inbox-uri}}"
+    },
+    "messages": {
+      "title": "Mesaje",
+      "group": "Conversații",
+      "events": {
+        "label": "Evenimente",
+        "placeholder": "Selectează evenimente",
+        "required": "Selectează cel puțin un eveniment.",
+        "received": "Mesaj primit",
+        "sent": "Mesaj trimis",
+        "read": "Mesaj citit",
+        "failed": "Mesaj eșuat"
+      },
+      "inboxes": {
+        "label": "Inbox-uri",
+        "all": "Toate inbox-urile",
+        "allHint": "Include inbox-urile pe care le conectezi mai târziu.",
+        "selected": "Doar inbox-urile selectate",
+        "selectedHint": "Inbox-urile pe care le conectezi mai târziu nu sunt incluse.",
+        "placeholder": "Selectează inbox-uri",
+        "required": "Selectează cel puțin un inbox.",
+        "removed": "Inbox eliminat"
+      },
+      "summary": {
+        "all": "Trimite {events} din toate inbox-urile, inclusiv din cele pe care le conectezi mai târziu.",
+        "selected": "{count, plural, one {Trimite {events} dintr-un inbox selectat.} other {Trimite {events} din # de inbox-uri selectate.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Evenimentele de citire sunt trimise doar pentru canalele care raportează citirile: {channels}.",
+          "none": "Niciun canal din aceste inbox-uri nu raportează citirile, deci nu se vor trimite evenimente de citire."
+        },
+        "failed": {
+          "some": "Eșecurile pe care un canal le raportează după trimitere provin de la: {channels}. Trimiterile refuzate imediat sunt raportate pentru fiecare inbox.",
+          "none": "Trimiterile refuzate imediat sunt raportate. Niciunul dintre aceste canale nu raportează eșecuri ulterior."
+        }
+      }
+    },
+    "security": {
+      "title": "Secret de semnare",
+      "description": "Fiecare livrare este semnată cu acest secret, astfel încât serverul tău să poată verifica faptul că provine cu adevărat de la noi.",
+      "reveal": "Afișează secretul",
+      "hide": "Ascunde secretul",
+      "rotate": "Rotește secretul",
+      "rotateTitle": "Rotești secretul de semnare?",
+      "rotateBody": "Un secret nou este creat acum. Secretul curent continuă să funcționeze 24 de ore, așa că ai timp să îți actualizezi serverul. După aceea, livrările sunt semnate doar cu secretul nou.",
+      "rotateConfirm": "Rotește secretul",
+      "rotated": "Secret de semnare nou creat. Cel anterior funcționează 24 de ore.",
+      "rotateFailed": "Secretul de semnare nu a putut fi rotit.",
+      "rotateGraceActive": "Secretul de semnare anterior este încă valid, deci nu poate fi rotit din nou încă. Îl poți roti din nou după {date}.",
+      "revealFailed": "Secretul de semnare nu a putut fi încărcat.",
+      "helpLabel": "Despre secretul de semnare",
+      "help": "<h>Pentru ce este secretul de semnare?</h><p>Permite serverului tău să confirme că o solicitare provine cu adevărat de la noi și nu a fost falsificată sau modificată.</p><h>Cum verifici o solicitare</h><ol><li>Citește antetele <code>webhook-id</code>, <code>webhook-timestamp</code> și <code>webhook-signature</code>.</li><li>Calculează HMAC-SHA256 pentru <code>webhook-id.webhook-timestamp.body</code> cu acest secret (elimină <code>whsec_</code>, apoi decodează-l din base64) și codifică rezultatul în base64.</li><li>Antetul <code>webhook-signature</code> arată astfel: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> este versiunea semnăturii, iar partea de după virgulă este semnătura. Dacă este egală cu rezultatul tău de la pasul 2, solicitarea este autentică; în caz contrar, ignor-o. Cât timp un secret este rotit, antetul conține două semnături separate printr-un spațiu: este suficientă o singură potrivire.</li></ol>",
+      "adminOnly": "Doar administratorii spațiului de lucru pot vedea sau roti secretul de semnare."
+    },
+    "status": {
+      "disabledTitle": "Livrările sunt dezactivate",
+      "disabledBody": "Endpointul tău a răspuns cu HTTP 410 (Gone), așa că livrările au fost dezactivate. Evenimentele sunt în continuare înregistrate. Corectează sau înlocuiește URL-ul, apoi reia.",
+      "pausedTitle": "Livrările sunt în pauză",
+      "pausedBody": "Endpointul tău a eșuat repetat, așa că livrările sunt în pauză până la {time}. Evenimentele continuă să fie înregistrate și sunt trimise când livrările se reiau.",
+      "resumed": "Livrările au fost reluate.",
+      "resumeFailed": "Livrările nu au putut fi reluate."
+    },
+    "history": {
+      "filterStatus": "Filtrează după stare",
+      "filterEvent": "Filtrează după eveniment",
+      "allStatuses": "Toate stările",
+      "allEvents": "Toate evenimentele",
+      "retention": "Se afișează ultimele 3 zile.",
+      "adminOnlyHint": "Doar administratorii spațiului de lucru pot vedea ce a fost trimis și îl pot retrimite.",
+      "empty": "Încă nu există livrări.",
+      "emptyHint": "Livrările apar aici de îndată ce un eveniment de mesaj se potrivește cu acest webhook.",
+      "error": "Livrările nu au putut fi încărcate.",
+      "attempts": "{count, plural, one {# încercare} other {# de încercări}}",
+      "lastError": "Ultima eroare",
+      "responseStatus": "Endpointul tău a răspuns cu HTTP {status}.",
+      "payload": "Ce a fost trimis",
+      "payloadError": "Nu s-a putut încărca ce a fost trimis.",
+      "resent": "Livrare pusă în coadă pentru retrimitere.",
+      "resendFailed": "Livrarea nu a putut fi retrimisă. Webhookul poate fi dezactivat sau o copie așteaptă deja.",
+      "status": {
+        "pending": "În așteptare",
+        "processing": "Se trimite",
+        "succeeded": "Livrat",
+        "failed": "Eșuat",
+        "skipped": "Omis"
+      },
+      "title": "Istoricul livrărilor",
+      "description": "Ce a fost trimis către acest webhook în ultimele 3 zile.",
+      "back": "Înapoi la webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Această livrare este încă în curs de trimitere. Așteaptă să se termine, apoi retrimite-o.",
+        "webhookUnavailable": "Acest webhook este dezactivat sau a fost șters. Activează-l sau reia-l, apoi trimite din nou.",
+        "webhookDeliveryAlreadyQueued": "O copie a acestei livrări așteaptă deja să fie trimisă.",
+        "notFound": "Această livrare nu mai este disponibilă. Livrările sunt păstrate 3 zile."
+      }
+    },
+    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată."
   },
   "reflinks": {
     "title": "Linkuri de intrare",

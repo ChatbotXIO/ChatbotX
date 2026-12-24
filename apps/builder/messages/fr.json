@@ -6794,7 +6794,109 @@
     "title": "Menus persistants des utilisateurs"
   },
   "webhooks": {
-    "title": "Webhooks"
+    "title": "Webhooks",
+    "list": {
+      "inboxes": "Boîtes de réception",
+      "allInboxes": "Toutes les boîtes de réception (auto)",
+      "inboxCount": "{count, plural, one {# boîte de réception} other {# boîtes de réception}}"
+    },
+    "messages": {
+      "title": "Messages",
+      "group": "Conversations",
+      "events": {
+        "label": "Événements",
+        "placeholder": "Sélectionner des événements",
+        "required": "Sélectionnez au moins un événement.",
+        "received": "Message reçu",
+        "sent": "Message envoyé",
+        "read": "Message lu",
+        "failed": "Échec du message"
+      },
+      "inboxes": {
+        "label": "Boîtes de réception",
+        "all": "Toutes les boîtes de réception",
+        "allHint": "Inclut les boîtes de réception que vous connecterez plus tard.",
+        "selected": "Uniquement les boîtes de réception sélectionnées",
+        "selectedHint": "Les boîtes de réception que vous connecterez plus tard ne sont pas incluses.",
+        "placeholder": "Sélectionner des boîtes de réception",
+        "required": "Sélectionnez au moins une boîte de réception.",
+        "removed": "Boîte de réception supprimée"
+      },
+      "summary": {
+        "all": "Envoie {events} depuis toutes les boîtes de réception, y compris celles que vous connecterez plus tard.",
+        "selected": "{count, plural, one {Envoie {events} depuis 1 boîte de réception sélectionnée.} other {Envoie {events} depuis # boîtes de réception sélectionnées.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Les événements de lecture ne sont envoyés que pour les canaux qui signalent les lectures : {channels}.",
+          "none": "Aucun canal de ces boîtes de réception ne signale les lectures, donc aucun événement de lecture ne sera envoyé."
+        },
+        "failed": {
+          "some": "Les échecs signalés par un canal après l'envoi proviennent de : {channels}. Les envois refusés immédiatement sont signalés pour chaque boîte de réception.",
+          "none": "Les envois refusés immédiatement sont signalés. Aucun de ces canaux ne signale d'échecs par la suite."
+        }
+      }
+    },
+    "security": {
+      "title": "Secret de signature",
+      "description": "Chaque livraison est signée avec ce secret, afin que votre serveur puisse vérifier qu'elle provient bien de nous.",
+      "reveal": "Afficher le secret",
+      "hide": "Masquer le secret",
+      "rotate": "Renouveler le secret",
+      "rotateTitle": "Renouveler le secret de signature ?",
+      "rotateBody": "Un nouveau secret est créé maintenant. Le secret actuel reste valide pendant 24 heures, ce qui vous laisse le temps de mettre à jour votre serveur. Ensuite, les livraisons sont signées uniquement avec le nouveau secret.",
+      "rotateConfirm": "Renouveler le secret",
+      "rotated": "Nouveau secret de signature créé. Le précédent reste valide pendant 24 heures.",
+      "rotateFailed": "Le secret de signature n'a pas pu être renouvelé.",
+      "rotateGraceActive": "Le secret de signature précédent est toujours valide, il ne peut donc pas encore être renouvelé. Vous pourrez le renouveler après le {date}.",
+      "revealFailed": "Le secret de signature n'a pas pu être chargé.",
+      "helpLabel": "À propos du secret de signature",
+      "help": "<h>À quoi sert le secret de signature ?</h><p>Il permet à votre serveur de confirmer qu'une requête provient bien de nous et n'a été ni falsifiée ni modifiée.</p><h>Comment vérifier une requête</h><ol><li>Lisez les en-têtes <code>webhook-id</code>, <code>webhook-timestamp</code> et <code>webhook-signature</code>.</li><li>Calculez le HMAC-SHA256 de <code>webhook-id.webhook-timestamp.body</code> avec ce secret (retirez <code>whsec_</code>, puis décodez-le en base64), et encodez le résultat en base64.</li><li>L'en-tête <code>webhook-signature</code> ressemble à <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code> : <code>v1</code> est la version de la signature, la partie après la virgule est la signature. Si elle est égale à votre résultat de l'étape 2, la requête est authentique ; sinon, ignorez-la. Pendant le renouvellement d'un secret, l'en-tête contient deux signatures séparées par une espace : une seule correspondance suffit.</li></ol>",
+      "adminOnly": "Seuls les administrateurs de l'espace de travail peuvent voir ou renouveler le secret de signature."
+    },
+    "status": {
+      "disabledTitle": "Les livraisons sont désactivées",
+      "disabledBody": "Votre point de terminaison a répondu HTTP 410 (Gone), les livraisons ont donc été désactivées. Les événements sont toujours enregistrés. Corrigez ou remplacez l'URL, puis reprenez.",
+      "pausedTitle": "Les livraisons sont en pause",
+      "pausedBody": "Votre point de terminaison a échoué à plusieurs reprises, les livraisons sont donc en pause jusqu'à {time}. Les événements continuent d'être enregistrés et sont envoyés à la reprise des livraisons.",
+      "resumed": "Livraisons reprises.",
+      "resumeFailed": "Impossible de reprendre les livraisons."
+    },
+    "history": {
+      "filterStatus": "Filtrer par statut",
+      "filterEvent": "Filtrer par événement",
+      "allStatuses": "Tous les statuts",
+      "allEvents": "Tous les événements",
+      "retention": "Affichage des 3 derniers jours.",
+      "adminOnlyHint": "Seuls les administrateurs de l'espace de travail peuvent voir ce qui a été envoyé et le renvoyer.",
+      "empty": "Aucune livraison pour l'instant.",
+      "emptyHint": "Les livraisons apparaissent ici dès qu'un événement de message correspond à ce webhook.",
+      "error": "Impossible de charger les livraisons.",
+      "attempts": "{count, plural, one {# tentative} other {# tentatives}}",
+      "lastError": "Dernière erreur",
+      "responseStatus": "Votre point de terminaison a répondu HTTP {status}.",
+      "payload": "Ce qui a été envoyé",
+      "payloadError": "Impossible de charger ce qui a été envoyé.",
+      "resent": "Livraison mise en file d'attente pour un nouvel envoi.",
+      "resendFailed": "La livraison n'a pas pu être renvoyée. Le webhook est peut-être désactivé, ou une copie est déjà en attente.",
+      "status": {
+        "pending": "En attente",
+        "processing": "Envoi en cours",
+        "succeeded": "Distribué",
+        "failed": "Échec",
+        "skipped": "Ignoré"
+      },
+      "title": "Historique des livraisons",
+      "description": "Ce qui a été envoyé à ce webhook au cours des 3 derniers jours.",
+      "back": "Retour au webhook",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Cette livraison est encore en cours d'envoi. Attendez qu'elle se termine, puis renvoyez-la.",
+        "webhookUnavailable": "Ce webhook est désactivé ou a été supprimé. Activez-le ou reprenez-le, puis renvoyez.",
+        "webhookDeliveryAlreadyQueued": "Une copie de cette livraison attend déjà d'être envoyée.",
+        "notFound": "Cette livraison n'est plus disponible. Les livraisons sont conservées pendant 3 jours."
+      }
+    },
+    "editorDescription": "Choisissez les événements envoyés et où ils le sont. Chaque livraison est signée."
   },
   "reflinks": {
     "title": "Liens de point d’entrée",

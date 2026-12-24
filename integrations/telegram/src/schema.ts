@@ -76,6 +76,9 @@ export const telegramStickerSchema = z.object({
 })
 export type TelegramSticker = z.infer<typeof telegramStickerSchema>
 
+// Kinds the inbox cannot render: only their presence is read, so the payload is kept opaque.
+const opaquePayloadSchema = z.record(z.string(), z.unknown()).optional()
+
 export const telegramMessageSchema = z.object({
   message_id: z.number(),
   from: telegramUserSchema.optional(),
@@ -91,6 +94,12 @@ export const telegramMessageSchema = z.object({
   /** A GIF (sent as mp4). Telegram also fills `document` for the same file. */
   animation: telegramFileSchema.optional(),
   sticker: telegramStickerSchema.optional(),
+  venue: opaquePayloadSchema,
+  location: opaquePayloadSchema,
+  contact: opaquePayloadSchema,
+  poll: opaquePayloadSchema,
+  dice: opaquePayloadSchema,
+  video_note: opaquePayloadSchema,
   /**
    * Set on a message in a business account's private chat (Telegram
    * Business): the connection the bot must pass to reply in that chat.

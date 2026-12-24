@@ -1,31 +1,45 @@
+import { createHmac } from "node:crypto"
 import { triggerEventTypes } from "@chatbotx.io/database/partials"
 import type { MatchableEventType } from "@chatbotx.io/events"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import type { WebhookWithConditions } from "../src/webhook/types"
 
 const {
-  assertPublicUrl,
+  checkSsrfSafety,
+  loadForDelivery,
+  pinnedPost,
   contactFindById,
   listCustomFields,
   findNameByIdForWorkspace,
 } = vi.hoisted(() => ({
-  assertPublicUrl: vi.fn().mockResolvedValue(undefined),
+  checkSsrfSafety: vi.fn(),
+  loadForDelivery: vi.fn(),
+  pinnedPost: vi.fn(),
   contactFindById: vi.fn(),
   listCustomFields: vi.fn(),
   findNameByIdForWorkspace: vi.fn(),
 }))
 
+vi.mock("@chatbotx.io/business/net/ssrf-guard", () => ({ checkSsrfSafety }))
+vi.mock("@chatbotx.io/business/net/pinned-fetch", async (original) => ({
+  ...(await original<object>()),
+  pinnedPost,
+}))
+vi.mock("@chatbotx.io/business/webhook/signing-secret", async (original) => ({
+  ...(await original<object>()),
+  webhookSigningSecretService: { loadForDelivery },
+}))
 vi.mock("@chatbotx.io/business", () => ({
-  assertPublicUrl,
   contactCustomFieldService: { listWithDefinitions: listCustomFields },
   contactService: { findById: contactFindById },
   tagService: { findNameByIdForWorkspace },
 }))
 
+const loggerWarn = vi.hoisted(() => vi.fn())
 vi.mock("../src/lib/logger", () => ({
   logger: {
     error: vi.fn(),
-    warn: vi.fn(),
+    warn: loggerWarn,
   },
 }))
 
@@ -39,6 +53,7 @@ const { buildWebhookPayload } = await import(
 const timestamp = new Date("2026-07-11T10:00:00.000Z")
 const webhook = {
   id: "webhook-1",
+  workspaceId: "workspace-1",
   url: "https://example.com/webhook",
 } as WebhookWithConditions
 
@@ -334,12 +349,29 @@ const payloadCases = [
   },
 ] satisfies PayloadCase[]
 
-describe("WebhookExecutor payloads", () => {
-  const fetchMock = vi.fn()
+const SECRET = `whsec_${Buffer.from("0123456789abcdef0123456789abcdef").toString("base64")}`
 
+const sentRequest = () =>
+  pinnedPost.mock.calls[0][0] as {
+    addresses: string[]
+    body: string
+    headers: Record<string, string>
+    url: string
+  }
+
+describe("WebhookExecutor payloads", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    fetchMock.mockResolvedValue(new Response(null, { status: 200 }))
+    checkSsrfSafety.mockResolvedValue({
+      unsafe: false,
+      resolvedIps: ["93.184.216.34"],
+    })
+    loadForDelivery.mockResolvedValue({ secrets: [SECRET] })
+    pinnedPost.mockResolvedValue({
+      status: 200,
+      retryAfterSeconds: null,
+      location: null,
+    })
     findNameByIdForWorkspace.mockResolvedValue("VIP")
     contactFindById.mockResolvedValue({
       id: "contact-1",
@@ -350,7 +382,6 @@ describe("WebhookExecutor payloads", () => {
       email: "ada@example.com",
     })
     listCustomFields.mockResolvedValue([{ name: "plan", value: "Pro" }])
-    vi.stubGlobal("fetch", fetchMock)
   })
 
   test.each(payloadCases)("sends the current payload for $eventType", async ({
@@ -369,8 +400,7 @@ describe("WebhookExecutor payloads", () => {
     })
     await executor.execute({ webhook, payload })
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect(JSON.parse(String(init.body))).toEqual(expectedPayload)
+    expect(JSON.parse(sentRequest().body)).toEqual(expectedPayload)
   })
 
   // The tag id arrives as event metadata, so it must never be trusted to belong
@@ -422,8 +452,7 @@ describe("WebhookExecutor payloads", () => {
     })
     await executor.execute({ webhook, payload })
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect(JSON.parse(String(init.body))).toEqual({
+    expect(JSON.parse(sentRequest().body)).toEqual({
       ...basePayload("new_contact"),
       name: "Ada",
       first_name: null,
@@ -433,5 +462,144 @@ describe("WebhookExecutor payloads", () => {
       custom_fields: {},
     })
     expect(listCustomFields).not.toHaveBeenCalled()
+  })
+})
+
+describe("WebhookExecutor transport", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    checkSsrfSafety.mockResolvedValue({
+      unsafe: false,
+      resolvedIps: ["93.184.216.34"],
+    })
+    loadForDelivery.mockResolvedValue({ secrets: [SECRET] })
+    pinnedPost.mockResolvedValue({
+      status: 200,
+      retryAfterSeconds: null,
+      location: null,
+    })
+  })
+
+  const payload = { event: "new_contact" }
+
+  test("signs the body it sends and uses the neutral User-Agent", async () => {
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    const request = sentRequest()
+    const { headers } = request
+    expect(headers["user-agent"]).toBe("Webhook/1.0")
+    const signed = `${headers["webhook-id"]}.${headers["webhook-timestamp"]}.${request.body}`
+    const expected = createHmac(
+      "sha256",
+      Buffer.from(SECRET.slice(6), "base64"),
+    )
+      .update(signed)
+      .digest("base64")
+    expect(headers["webhook-signature"]).toBe(`v1,${expected}`)
+  })
+
+  test("connects to the validated address, not a second lookup", async () => {
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    expect(sentRequest().addresses).toEqual(["93.184.216.34"])
+  })
+
+  test("a non-2xx answer is the end: no retry", async () => {
+    pinnedPost.mockResolvedValue({
+      status: 500,
+      retryAfterSeconds: null,
+      location: null,
+    })
+
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    expect(pinnedPost).toHaveBeenCalledTimes(1)
+  })
+
+  test("loads the signing secret once per execute, not per retry", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] })
+    pinnedPost
+      .mockRejectedValueOnce(
+        Object.assign(new Error("fetch failed"), {
+          cause: { code: "UND_ERR_CONNECT_TIMEOUT" },
+        }),
+      )
+      .mockResolvedValueOnce({
+        status: 200,
+        retryAfterSeconds: null,
+        location: null,
+      })
+
+    const done = new WebhookExecutor().execute({ webhook, payload })
+    await vi.waitFor(() => expect(pinnedPost).toHaveBeenCalledTimes(1))
+    await vi.advanceTimersByTimeAsync(2000)
+    await done
+    vi.useRealTimers()
+
+    expect(pinnedPost).toHaveBeenCalledTimes(2)
+    expect(loadForDelivery).toHaveBeenCalledTimes(1)
+  })
+
+  test("a disabled webhook is not delivered", async () => {
+    loadForDelivery.mockResolvedValue({
+      secrets: [SECRET],
+      disabledAt: new Date(),
+    })
+
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    expect(pinnedPost).not.toHaveBeenCalled()
+  })
+
+  test("a redirect is not followed and only the target origin is logged", async () => {
+    pinnedPost.mockResolvedValue({
+      status: 301,
+      retryAfterSeconds: null,
+      location: "https://user:pw@elsewhere.test/hook?token=secret",
+    })
+
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    expect(pinnedPost).toHaveBeenCalledTimes(1)
+    expect(loggerWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ redirectOrigin: "https://elsewhere.test" }),
+      expect.any(String),
+    )
+    expect(JSON.stringify(loggerWarn.mock.calls)).not.toContain("secret")
+  })
+
+  test("a private address is never contacted", async () => {
+    checkSsrfSafety.mockResolvedValue({ unsafe: true })
+
+    await new WebhookExecutor().execute({ webhook, payload })
+
+    expect(pinnedPost).not.toHaveBeenCalled()
+  })
+
+  test("a refused connection is retried with the same webhook-id", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] })
+    pinnedPost
+      .mockRejectedValueOnce(
+        Object.assign(new Error("fetch failed"), {
+          cause: { code: "ECONNREFUSED" },
+        }),
+      )
+      .mockResolvedValueOnce({
+        status: 200,
+        retryAfterSeconds: null,
+        location: null,
+      })
+
+    const done = new WebhookExecutor().execute({ webhook, payload })
+    await vi.waitFor(() => expect(pinnedPost).toHaveBeenCalledTimes(1))
+    await vi.advanceTimersByTimeAsync(2000)
+    await done
+    vi.useRealTimers()
+
+    expect(pinnedPost).toHaveBeenCalledTimes(2)
+    const ids = pinnedPost.mock.calls.map(
+      ([request]) => request.headers["webhook-id"],
+    )
+    expect(ids[0]).toBe(ids[1])
   })
 })

@@ -60,8 +60,10 @@ export abstract class BaseCache {
   ): Promise<Record<TriggerEventType, string[]>> {
     const tableName = this.getTableName()
 
+    // Only the conditions are read: a whole-row read would pull secret columns (Webhook signing secrets) into memory.
     // biome-ignore lint/suspicious/noExplicitAny: Dynamic table access
     const items = await (db.query as Record<string, any>)[tableName].findMany({
+      columns: { id: true },
       where: {
         workspaceId,
         active: true,

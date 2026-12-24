@@ -29,6 +29,16 @@ import type {
 } from "../../schema"
 import { telegramUpdateSchema } from "../../schema"
 
+// A venue also carries a `location`, so it is listed first.
+const UNSUPPORTED_MESSAGE_KINDS = [
+  "venue",
+  "location",
+  "contact",
+  "poll",
+  "dice",
+  "video_note",
+] as const satisfies ReadonlyArray<keyof TelegramMessage>
+
 export const receiveMessage = async ({
   ctx,
   data,
@@ -69,6 +79,9 @@ const getMessageResult = async (
     : String(message.from?.id ?? message.chat.id)
 
   const attachments = await getMessageAttachments(ctx, message)
+  const unsupportedKind = UNSUPPORTED_MESSAGE_KINDS.find(
+    (kind) => message[kind],
+  )
 
   const incomingMessage: IncomingMessage = {
     sourceId: String(message.message_id),
@@ -77,6 +90,9 @@ const getMessageResult = async (
       : messageTypes.enum.incoming,
     text: message.text ?? message.caption,
     contentType: contentTypes.enum.text,
+    contentAttributes: unsupportedKind
+      ? { type: "unsupported_content", channelContentType: unsupportedKind }
+      : undefined,
     attachments,
   }
 

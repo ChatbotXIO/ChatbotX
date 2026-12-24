@@ -8,7 +8,7 @@ vi.mock("../src/lib/delivery", () => ({
   postSignedEnvelope: mockPostSignedEnvelope,
 }))
 
-const { sendFlowStep } = await import(
+const { handleMessageStatus, sendFlowStep } = await import(
   "../src/handlers/message/outgoing-message"
 )
 const { sendTyping } = await import("../src/handlers/conversation")
@@ -110,5 +110,27 @@ describe("api sendTyping", () => {
 
     expect(result).toEqual({ shown: false })
     expect(mockPostSignedEnvelope).not.toHaveBeenCalled()
+  })
+})
+
+describe("api handleMessageStatus", () => {
+  const run = (payload: unknown) =>
+    handleMessageStatus({ ctx, data: { payload } } as never)
+
+  test("keys the status by the callback's message id and the contact it was sent to", async () => {
+    await expect(
+      run({
+        messageId: "m_1",
+        contact: { sourceId: "source-1" },
+        status: "read",
+      }),
+    ).resolves.toMatchObject({
+      message: { sourceId: "m_1" },
+      contact: { sourceId: "source-1" },
+    })
+  })
+
+  test("rejects a status that names no contact instead of resolving an empty identity", () => {
+    expect(() => run({ messageId: "m_1", status: "read" })).toThrow()
   })
 })

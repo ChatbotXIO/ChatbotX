@@ -7532,7 +7532,109 @@
     "title": "İstifadəçinin daimi menyuları"
   },
   "webhooks": {
-    "title": "Webhook-lar"
+    "title": "Webhook-lar",
+    "list": {
+      "inboxes": "Gələn qutuları",
+      "allInboxes": "Bütün gələn qutuları (avtomatik)",
+      "inboxCount": "{count, plural, one {# gələn qutusu} other {# gələn qutusu}}"
+    },
+    "messages": {
+      "title": "Mesajlar",
+      "group": "Söhbətlər",
+      "events": {
+        "label": "Hadisələr",
+        "placeholder": "Hadisələri seçin",
+        "required": "Ən azı bir hadisə seçin.",
+        "received": "Mesaj alındı",
+        "sent": "Mesaj göndərildi",
+        "read": "Mesaj oxundu",
+        "failed": "Mesaj uğursuz oldu"
+      },
+      "inboxes": {
+        "label": "Gələn qutuları",
+        "all": "Bütün gələn qutuları",
+        "allHint": "Sonradan qoşacağınız gələn qutularını da əhatə edir.",
+        "selected": "Yalnız seçilmiş gələn qutuları",
+        "selectedHint": "Sonradan qoşacağınız gələn qutuları daxil deyil.",
+        "placeholder": "Gələn qutularını seçin",
+        "required": "Ən azı bir gələn qutusu seçin.",
+        "removed": "Silinmiş gələn qutusu"
+      },
+      "summary": {
+        "all": "{events} hadisələrini bütün gələn qutularından göndərir, sonradan qoşacaqlarınız da daxil.",
+        "selected": "{count, plural, one {{events} hadisələrini seçilmiş 1 gələn qutusundan göndərir.} other {{events} hadisələrini seçilmiş # gələn qutusundan göndərir.}}"
+      },
+      "receipts": {
+        "read": {
+          "some": "Oxundu hadisələri yalnız oxunma barədə məlumat verən kanallar üçün göndərilir: {channels}.",
+          "none": "Bu gələn qutularının heç bir kanalı oxunma barədə məlumat vermir, ona görə də oxundu hadisəsi göndərilməyəcək."
+        },
+        "failed": {
+          "some": "Kanalın göndərildikdən sonra bildirdiyi xətalar bunlardan gəlir: {channels}. Dərhal rədd edilən göndərmələr hər gələn qutusu üçün bildirilir.",
+          "none": "Dərhal rədd edilən göndərmələr bildirilir. Bu kanalların heç biri sonradan xəta bildirmir."
+        }
+      }
+    },
+    "security": {
+      "title": "İmzalama sirri",
+      "description": "Hər çatdırılma bu sirrlə imzalanır ki, serveriniz onun həqiqətən bizdən gəldiyini yoxlaya bilsin.",
+      "reveal": "Sirri göstər",
+      "hide": "Sirri gizlət",
+      "rotate": "Sirri yenilə",
+      "rotateTitle": "İmzalama sirri yenilənsin?",
+      "rotateBody": "İndi yeni sirr yaradılır. Cari sirr 24 saat daha işləyir, beləliklə serverinizi yeniləmək üçün vaxtınız olur. Bundan sonra çatdırılmalar yalnız yeni sirrlə imzalanır.",
+      "rotateConfirm": "Sirri yenilə",
+      "rotated": "Yeni imzalama sirri yaradıldı. Əvvəlkisi 24 saat işləyir.",
+      "rotateFailed": "İmzalama sirrini yeniləmək mümkün olmadı.",
+      "rotateGraceActive": "Əvvəlki imzalama sirri hələ də etibarlıdır, buna görə də onu hələ təkrar yeniləmək olmaz. {date} tarixindən sonra yenidən yeniləyə bilərsiniz.",
+      "revealFailed": "İmzalama sirrini yükləmək mümkün olmadı.",
+      "helpLabel": "İmzalama sirri haqqında",
+      "help": "<h>İmzalama sirri nə üçündür?</h><p>Serverinizə sorğunun həqiqətən bizdən gəldiyini və saxtalaşdırılmadığını və ya dəyişdirilmədiyini təsdiqləməyə imkan verir.</p><h>Sorğunu necə yoxlamaq olar</h><ol><li><code>webhook-id</code>, <code>webhook-timestamp</code> və <code>webhook-signature</code> başlıqlarını oxuyun.</li><li><code>webhook-id.webhook-timestamp.body</code> üçün bu sirrlə HMAC-SHA256 hesablayın (<code>whsec_</code> hissəsini silin, sonra base64 ilə deşifrə edin) və nəticəni base64 ilə kodlaşdırın.</li><li><code>webhook-signature</code> başlığı belə görünür: <code>v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=</code>. <code>v1</code> imza versiyasıdır, vergüldən sonrakı hissə isə imzadır. 2-ci addımdakı nəticənizə bərabərdirsə, sorğu həqiqidir; əks halda onu nəzərə almayın. Sirr yenilənərkən başlıqda boşluqla ayrılmış iki imza olur: bir uyğunluq kifayətdir.</li></ol>",
+      "adminOnly": "İmzalama sirrini yalnız iş sahəsi adminləri görə və ya yeniləyə bilər."
+    },
+    "status": {
+      "disabledTitle": "Çatdırılmalar söndürülüb",
+      "disabledBody": "Son nöqtəniz HTTP 410 (Gone) cavabı verdi, ona görə çatdırılmalar söndürüldü. Hadisələr hələ də qeydə alınır. URL-i düzəldin və ya əvəz edin, sonra davam etdirin.",
+      "pausedTitle": "Çatdırılmalar dayandırılıb",
+      "pausedBody": "Son nöqtəniz dəfələrlə uğursuz oldu, ona görə çatdırılmalar {time} vaxtınadək dayandırılıb. Hadisələr qeydə alınmağa davam edir və çatdırılmalar bərpa olunanda göndərilir.",
+      "resumed": "Çatdırılmalar bərpa edildi.",
+      "resumeFailed": "Çatdırılmaları bərpa etmək mümkün olmadı."
+    },
+    "history": {
+      "filterStatus": "Statusa görə filtrlə",
+      "filterEvent": "Hadisəyə görə filtrlə",
+      "allStatuses": "Bütün statuslar",
+      "allEvents": "Bütün hadisələr",
+      "retention": "Son 3 gün göstərilir.",
+      "adminOnlyHint": "Nəyin göndərildiyini görmək və yenidən göndərmək yalnız iş sahəsi adminləri üçün mümkündür.",
+      "empty": "Hələ çatdırılma yoxdur.",
+      "emptyHint": "Mesaj hadisəsi bu webhook ilə uyğunlaşdıqda çatdırılmalar burada görünür.",
+      "error": "Çatdırılmaları yükləmək mümkün olmadı.",
+      "attempts": "{count, plural, one {# cəhd} other {# cəhd}}",
+      "lastError": "Son xəta",
+      "responseStatus": "Son nöqtəniz HTTP {status} ilə cavab verdi.",
+      "payload": "Nə göndərildi",
+      "payloadError": "Göndərilənləri yükləmək mümkün olmadı.",
+      "resent": "Çatdırılma yenidən göndərilmək üçün növbəyə qoyuldu.",
+      "resendFailed": "Çatdırılmanı yenidən göndərmək mümkün olmadı. Webhook söndürülmüş ola bilər və ya onun surəti artıq gözləyir.",
+      "status": {
+        "pending": "Gözləyir",
+        "processing": "Göndərilir",
+        "succeeded": "Çatdırılıb",
+        "failed": "Uğursuz",
+        "skipped": "Keçildi"
+      },
+      "title": "Çatdırılma tarixçəsi",
+      "description": "Son 3 gündə bu webhook-a nə göndərildi.",
+      "back": "Webhook-a qayıt",
+      "resendErrors": {
+        "webhookDeliveryInProgress": "Bu çatdırılma hələ göndərilir. Bitməsini gözləyin, sonra yenidən göndərin.",
+        "webhookUnavailable": "Bu webhook söndürülüb, deaktiv edilib və ya silinib. Onu yandırın və ya davam etdirin, sonra yenidən göndərin.",
+        "webhookDeliveryAlreadyQueued": "Bu çatdırılmanın surəti artıq göndərilməyi gözləyir.",
+        "notFound": "Bu çatdırılma artıq əlçatan deyil. Çatdırılmalar 3 gün saxlanılır."
+      }
+    },
+    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır."
   },
   "reflinks": {
     "title": "Giriş nöqtəsi keçidləri",

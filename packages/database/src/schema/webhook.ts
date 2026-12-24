@@ -1,5 +1,9 @@
-import { boolean, index, pgTable, text } from "drizzle-orm/pg-core"
-import { bigintAsString, sharedColumns } from "../partials/shared"
+import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import {
+  bigintAsString,
+  sharedColumns,
+  timestampConfig,
+} from "../partials/shared"
 import { folderModel } from "./folder"
 import { workspaceModel } from "./workspace"
 
@@ -14,6 +18,18 @@ export const webhookModel = pgTable(
       onUpdate: "cascade",
     }),
     url: text().notNull(),
+    // Encrypted `whsec_...` signing secrets (associated data: workspace + webhook).
+    // NULL until the webhook is first signed (existing rows are backfilled).
+    // Read only through `webhookColumnsWithoutSecrets` or the privileged accessor.
+    signingSecret: text(),
+    previousSigningSecret: text(),
+    // End of the rotation grace window: both secrets sign until then.
+    previousSecretExpiresAt: timestamp(timestampConfig),
+    // Circuit breaker: temporary pause (deliveries are pushed back) ...
+    pausedUntil: timestamp(timestampConfig),
+    // ... and permanent disable (for example after a 410). "Resume" clears both.
+    disabledAt: timestamp(timestampConfig),
+    disabledReason: text(),
     workspaceId: bigintAsString()
       .notNull()
       .references(() => workspaceModel.id, {
