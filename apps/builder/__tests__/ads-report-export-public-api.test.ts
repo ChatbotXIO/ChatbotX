@@ -23,6 +23,9 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   isWorkspaceScheduledForDeletion: mocks.isWorkspaceScheduledForDeletion,
   userQuotaService: { getAccessState: mocks.getAccessState },
   quotaEnforcementService: { isAtLimit: mocks.isAtLimit },
+}))
+vi.mock("@chatbotx.io/business/ads-export", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   exportAdsReport: mocks.exportAdsReport,
 }))
 vi.mock("@chatbotx.io/database/client", () => {

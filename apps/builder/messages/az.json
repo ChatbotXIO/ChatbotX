@@ -1307,7 +1307,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Reklam çevrilməsi",
       "lastUserInputTypes": {
@@ -5064,7 +5067,8 @@
       "groupResources": "Resurslar",
       "soon": "Tezliklə",
       "backToMainMenu": "Əsas menyu",
-      "time": "Vaxt"
+      "time": "Vaxt",
+      "trackingLinks": "İzləmə linkləri"
     },
     "soon": {
       "campaigns": "Kampaniyalarınızı, reklam qruplarınızı və reklamlarınızı bir ağacda görün, onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
@@ -5676,6 +5680,11 @@
         "tooManyRows": "Hesabatda 10.000-dən çox sətir var. Yükləmək üçün aralığı, şəbəkəni, kanalı və ya gələnlər qutularını daraldın.",
         "rangeTooLong": "Aralıq 366 gündən uzundur. Yükləmək üçün daha qısa aralıq seçin.",
         "fileTooLarge": "Fayl 8 MB-dan böyük olacaq. Daha az sütun və ya daha qısa aralıq seçin."
+      },
+      "printSummary": {
+        "dates": "Tarixlər",
+        "search": "Axtarış",
+        "allInboxes": "Bütün gələnlər qutuları"
       }
     },
     "entity": {
@@ -5711,14 +5720,14 @@
       },
       "bulk": {
         "label": "Seçilmiş sətirlər",
-        "selected": "{count} sətir seçildi",
+        "selected": "{count, plural, one {# sətir seçildi} other {# sətir seçildi}}",
         "max": "Bir dəfəyə ən çox {max} sətir",
         "turnOn": "Aç",
         "turnOff": "Bağla",
         "clear": "Seçimi təmizlə"
       },
       "confirm": {
-        "title": "{count} element açılsın?",
+        "title": "{count, plural, one {# element açılsın?} other {# element açılsın?}}",
         "body": "Açıldıqdan sonra reklam büdcənizi dərhal xərcləməyə başlaya bilər.",
         "action": "{count, plural, one {Aç} other {# elementi aç}}"
       },
@@ -5728,6 +5737,82 @@
         "title": "Təkmilləşdirmə lazımdır",
         "openInNetwork": "Reklam şəbəkəsində aç",
         "source": "Tövsiyələri reklam şəbəkəsi göndərir, biz yox."
+      }
+    },
+    "trackingLinks": {
+      "create": "Link yarat",
+      "note": "Hələ qoşa bilmədiyimiz şəbəkələr üçün: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Link formatları hər kanalın sənədlərinə əsaslanır və hələ real mesajda sınaqdan keçirilməyib.",
+      "empty": "Hələ izləmə linki yoxdur.",
+      "deleted": "Link silindi",
+      "deleteTitle": "Bu link silinsin?",
+      "deleteBody": "Onun xərc qeydləri də silinir. Artıq sayılmış müştərilər hesabatda reklam adı olmadan qalır.",
+      "linkUnavailable": "Bu gələn qutusu artıq linki yarada bilmir (bağlantı kəsilib və ya səhifə, nömrə ya da bot adı yoxdur).",
+      "columns": {
+        "ad": "Reklam",
+        "network": "Şəbəkə",
+        "inbox": "Müştərilər bura yazır",
+        "actions": "Əməliyyatlar"
+      },
+      "actions": {
+        "copy": "Linki kopyala",
+        "enterCost": "Xərci daxil et",
+        "costs": "Xərclər",
+        "viewReport": "Ads hesabatında bax",
+        "menuAria": "{name} üçün əməliyyatlar"
+      },
+      "form": {
+        "title": "İzləmə linki yarat",
+        "description": "Reklama ad verin, müştərilərin yazacağı yeri seçin və linki reklama yapışdırın.",
+        "name": "Reklamın adı",
+        "namePlaceholder": "Zalo yanvar bannerı",
+        "campaign": "Kampaniya adı",
+        "network": "Reklam şəbəkəsi",
+        "inbox": "Müştərilər bura yazır",
+        "inboxPlaceholder": "Gələn qutusu seçin",
+        "noInbox": "Heç bir gələn qutusu izləmə linki daşıya bilmir. Əvvəlcə Messenger, Instagram, WhatsApp, Telegram və ya LINE gələn qutusunu qoşun.",
+        "noTelegramInbox": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Əvvəlcə Telegram gələnlər qutusu qoşun."
+      },
+      "ready": {
+        "title": "Link hazırdır",
+        "paste": "Bu linki reklama yapışdırın:",
+        "counted": "Linkə toxunub sonra mesaj göndərən müştərilər bu reklam üçün sayılır.",
+        "visibleRef": "Müştəri mesaj qutusunda \"/ref-…\" yazıldığını görəcək və onu dəyişmədən göndərməlidir.",
+        "telegramBot": "Telegram Ads Telegram botuna yönləndirməlidir.",
+        "done": "Hazırdır"
+      },
+      "cost": {
+        "title": "Xərci daxil et",
+        "from": "Başlanğıc tarix",
+        "to": "Son tarix",
+        "amount": "Məbləğ",
+        "currency": "Valyuta",
+        "hint": "Xərc seçilmiş günlərə bərabər bölünür (qalıq son günə əlavə olunur).",
+        "saved": "Xərc yadda saxlanıldı"
+      },
+      "costs": {
+        "title": "Xərclər",
+        "empty": "Hələ xərc daxil edilməyib.",
+        "range": "{from} - {to}",
+        "deleted": "Xərc qeydi silindi",
+        "deleteTitle": "Bu xərc qeydi silinsin?",
+        "deleteBody": "Bu günlərin xərci hesabatdan çıxarılır."
+      },
+      "errors": {
+        "channelUnsupported": "Bu kanal izləmə linki daşıya bilmir.",
+        "nameTaken": "Başqa link artıq bu adı daşıyır.",
+        "limit": "İzləmə linki limitinə çatıldı.",
+        "invalidDates": "Tarixlər yararsızdır: son tarix başlanğıc tarixindən əvvəl ola bilməz.",
+        "invalidAmount": "Məbləğ yararsızdır.",
+        "overlap": "Bir xərc qeydi bu günlərin bir hissəsini artıq əhatə edir.",
+        "currencyMismatch": "Bu linkin xərci başqa valyutadadır. Eyni valyutadan istifadə edin.",
+        "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+        "telegramNeedsBot": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Telegram gələnlər qutusu seçin.",
+        "invalidDate": "Düzgün tarix daxil edin."
+      },
+      "edit": {
+        "title": "İzləmə linkini redaktə et",
+        "saved": "Link yadda saxlanıldı"
       }
     }
   },

@@ -83,6 +83,12 @@ vi.mock("@chatbotx.io/business", () => ({
   updateAdsViewPreferencesSchema: { and: () => ({}) },
 }))
 
+vi.mock("@chatbotx.io/business/ads-entity-management", () => ({}))
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
+vi.mock("@chatbotx.io/business/ads-export", () => ({}))
+
 vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},
   getCtwaFunnelPublicRequest: { and: () => ({}) },

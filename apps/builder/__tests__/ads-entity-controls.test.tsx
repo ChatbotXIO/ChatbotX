@@ -153,15 +153,25 @@ describe("Ads entity controls", () => {
       button.textContent?.includes(text),
     )
 
-  test("a member without the ads permission sees no switch and no checkbox", () => {
+  const headers = () =>
+    Array.from(document.querySelectorAll("th")).map((th) => th.textContent)
+
+  test("a member without the ads permission sees no switch, no checkbox and no empty On/off column", () => {
     render(false)
     expect(switches()).toHaveLength(0)
     expect(document.querySelectorAll("[role=checkbox]")).toHaveLength(0)
+    expect(headers()).not.toContain("ads.entity.statusColumn")
   })
 
-  test("no switch for a network this API cannot change (capability alone is not enough)", () => {
+  test("no switch for a network this API cannot change (capability alone is not enough), and no On/off column", () => {
     render(true, reportOf({ networkCapabilities: CAPABILITIES }))
     expect(switches()).toHaveLength(0)
+    expect(headers()).not.toContain("ads.entity.statusColumn")
+  })
+
+  test("the On/off column shows when a row can be switched", () => {
+    render(true)
+    expect(headers()).toContain("ads.entity.statusColumn")
   })
 
   test("turning off goes at once; the row says the result and how long to wait", async () => {
@@ -186,6 +196,41 @@ describe("Ads entity controls", () => {
     )
     expect(container.textContent).toContain('ads.entity.wait {"seconds":30}')
     expect(switches()[0]?.getAttribute("aria-checked")).toBe("false")
+  })
+
+  test("the answer shows until a report read after it arrives; then the report wins", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+    const show = (report: ReadyAdsAttributedAds) =>
+      act(() => {
+        root.render(
+          <QueryClientProvider client={queryClient}>
+            <Harness canManage report={report} />
+          </QueryClientProvider>,
+        )
+      })
+    const readAt = (iso: string) =>
+      reportOf().networkCoverage.map((entry) => ({ ...entry, dataAsOf: iso }))
+    show(reportOf())
+    await act(async () => switches()[0]?.click())
+    await vi.waitFor(() =>
+      expect(switches()[0]?.getAttribute("aria-checked")).toBe("false"),
+    )
+
+    // A report read before the answer (an older snapshot): the answer stays.
+    show(reportOf({ networkCoverage: readAt("2026-01-01T00:00:00.000Z") }))
+    expect(switches()[0]?.getAttribute("aria-checked")).toBe("false")
+
+    // Someone turned it on again in Ads Manager; a later read shows it.
+    show(
+      reportOf({
+        networkCoverage: readAt(new Date(Date.now() + 60_000).toISOString()),
+      }),
+    )
+    expect(switches()[0]?.getAttribute("aria-checked")).toBe("true")
+    // The answer's message and wait are kept.
+    expect(container.textContent).toContain("ads.entity.result.updated")
   })
 
   test("turning on asks first; cancelling sends nothing", async () => {

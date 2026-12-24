@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Annoncekonvertering",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Ressourcer",
       "soon": "Snart",
       "backToMainMenu": "Hovedmenu",
-      "time": "Tid"
+      "time": "Tid",
+      "trackingLinks": "Sporingslinks"
     },
     "soon": {
       "campaigns": "Se dine kampagner, annoncesæt og annoncer i ét træ, slå dem til eller fra, og redigér budgetter og tidsplaner.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Rapporten har mere end 10.000 rækker. Indsnævr perioden, netværket, kanalen eller indbakkerne for at downloade den.",
         "rangeTooLong": "Perioden er længere end 366 dage. Vælg en kortere for at downloade den.",
         "fileTooLarge": "Filen ville blive større end 8 MB. Vælg færre kolonner eller en kortere periode."
+      },
+      "printSummary": {
+        "dates": "Datoer",
+        "search": "Søg",
+        "allInboxes": "Alle indbakker"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Kan forbedres",
         "openInNetwork": "Åbn i annoncenetværket",
         "source": "Råd fra annoncenetværket, ikke fra os."
+      }
+    },
+    "trackingLinks": {
+      "create": "Opret link",
+      "note": "Til netværk, vi endnu ikke kan forbinde: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Linkformaterne følger hver kanals dokumentation og er endnu ikke testet på en rigtig besked.",
+      "empty": "Ingen sporingslinks endnu.",
+      "deleted": "Linket er slettet",
+      "deleteTitle": "Slet dette link?",
+      "deleteBody": "Dets omkostningsposter slettes også. Kunder, der allerede er talt med, forbliver i rapporten uden annoncenavn.",
+      "linkUnavailable": "Denne indbakke kan ikke længere lave linket (afbrudt, eller side, nummer eller botnavn mangler).",
+      "columns": {
+        "ad": "Annonce",
+        "network": "Netværk",
+        "inbox": "Kunder skriver til",
+        "actions": "Handlinger"
+      },
+      "actions": {
+        "copy": "Kopiér link",
+        "enterCost": "Indtast omkostning",
+        "costs": "Omkostninger",
+        "viewReport": "Se i Ads-rapporten",
+        "menuAria": "Handlinger for {name}"
+      },
+      "form": {
+        "title": "Opret et sporingslink",
+        "description": "Navngiv annoncen, vælg hvor kunder skriver til dig, og sæt linket ind i annoncen.",
+        "name": "Annoncenavn",
+        "namePlaceholder": "Banner Zalo januar",
+        "campaign": "Kampagnenavn",
+        "network": "Annoncenetværk",
+        "inbox": "Kunder skriver til",
+        "inboxPlaceholder": "Vælg en indbakke",
+        "noInbox": "Ingen indbakke kan bære et sporingslink. Forbind først en Messenger-, Instagram-, WhatsApp-, Telegram- eller LINE-indbakke.",
+        "noTelegramInbox": "Telegram Ads kan kun linke til en Telegram-bot. Tilslut først en Telegram-indbakke."
+      },
+      "ready": {
+        "title": "Linket er klar",
+        "paste": "Sæt dette link ind i annoncen:",
+        "counted": "Kunder, der trykker på linket og derefter sender en besked, tælles for denne annonce.",
+        "visibleRef": "Kunden vil se \"/ref-…\" skrevet i beskedfeltet og skal sende det uændret.",
+        "telegramBot": "Telegram Ads skal linke til en Telegram-bot.",
+        "done": "Færdig"
+      },
+      "cost": {
+        "title": "Indtast omkostning",
+        "from": "Fra dato",
+        "to": "Til dato",
+        "amount": "Beløb",
+        "currency": "Valuta",
+        "hint": "Omkostningen fordeles ligeligt over de valgte dage (resten på sidste dag).",
+        "saved": "Omkostning gemt"
+      },
+      "costs": {
+        "title": "Omkostninger",
+        "empty": "Ingen omkostning indtastet endnu.",
+        "range": "{from} til {to}",
+        "deleted": "Omkostningspost slettet",
+        "deleteTitle": "Slet denne omkostningspost?",
+        "deleteBody": "Omkostningen for disse dage fjernes fra rapporten."
+      },
+      "errors": {
+        "channelUnsupported": "Denne kanal kan ikke bære et sporingslink.",
+        "nameTaken": "Et andet link har allerede dette navn.",
+        "limit": "Grænsen for sporingslinks er nået.",
+        "invalidDates": "Datoerne er ugyldige: slutdatoen må ikke ligge før startdatoen.",
+        "invalidAmount": "Beløbet er ugyldigt.",
+        "overlap": "En omkostningspost dækker allerede nogle af disse dage.",
+        "currencyMismatch": "Dette links omkostning er i en anden valuta. Brug samme valuta.",
+        "generic": "Noget gik galt. Prøv igen.",
+        "telegramNeedsBot": "Telegram Ads kan kun linke til en Telegram-bot. Vælg en Telegram-indbakke.",
+        "invalidDate": "Angiv en gyldig dato."
+      },
+      "edit": {
+        "title": "Rediger sporingslink",
+        "saved": "Link gemt"
       }
     }
   },

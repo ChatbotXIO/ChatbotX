@@ -138,6 +138,21 @@ export const redisModule = {
       }
       return Promise.resolve(false)
     },
+    replaceKeyIfOwner: (
+      key: string,
+      owner: string,
+      nextOwner: string,
+      ttl: number,
+    ) => {
+      if (live(key)?.value !== JSON.stringify(owner)) {
+        return Promise.resolve(false)
+      }
+      mocks.kv.set(key, {
+        value: JSON.stringify(nextOwner),
+        expiresAt: Date.now() + ttl * 1000,
+      })
+      return Promise.resolve(true)
+    },
     releaseKeyIfOwner: (key: string, owner: string) => {
       guard("releaseKeyIfOwner")
       if (live(key)?.value === JSON.stringify(owner)) {

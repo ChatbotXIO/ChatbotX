@@ -31,6 +31,11 @@ export const HEAVY_WORKSPACE_TABLES = [
   // Transient (deleted once its touch is logged, expired after 24 hours); drained
   // here so a purge never leans on the final cascade.
   "PendingAdClick",
+  // Typed-in ad costs (no count cap) cascade from their tracking link: drained
+  // first, then the links (up to 500 per workspace), so the final cascade
+  // deletes neither.
+  "AdsCostEntry",
+  "AdsTrackingLink",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
   // One short link per (tool, contact inbox | contact) a flow ever sent.

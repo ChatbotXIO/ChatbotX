@@ -1307,7 +1307,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Chuyển đổi quảng cáo",
       "lastUserInputTypes": {
@@ -4368,7 +4371,8 @@
       "groupResources": "Tài nguyên",
       "soon": "Sắp có",
       "backToMainMenu": "Menu chính",
-      "time": "Thời gian"
+      "time": "Thời gian",
+      "trackingLinks": "Link theo dõi"
     },
     "soon": {
       "campaigns": "Xem chiến dịch, nhóm quảng cáo và quảng cáo trong một cây, bật/tắt từng cấp, sửa ngân sách và lịch chạy.",
@@ -4923,7 +4927,7 @@
         "delivery": "Phân phối: {status}",
         "switchOn": "Công tắc: bật",
         "switchOff": "Công tắc: tắt",
-        "review": "{count, plural, other {# ghi chú xét duyệt}}"
+        "review": "{count, plural, one {# ghi chú xét duyệt} other {# ghi chú xét duyệt}}"
       },
       "drill": {
         "label": "Đang xem trong",
@@ -4980,6 +4984,11 @@
         "tooManyRows": "Báo cáo có hơn 10.000 dòng. Hãy thu hẹp khoảng ngày, mạng, kênh hoặc hộp thư để tải xuống.",
         "rangeTooLong": "Khoảng ngày dài hơn 366 ngày. Hãy chọn khoảng ngắn hơn để tải xuống.",
         "fileTooLarge": "Tệp sẽ lớn hơn 8 MB. Hãy chọn ít cột hơn hoặc khoảng ngày ngắn hơn."
+      },
+      "printSummary": {
+        "dates": "Ngày",
+        "search": "Tìm kiếm",
+        "allInboxes": "Tất cả inbox"
       }
     },
     "entity": {
@@ -5015,14 +5024,14 @@
       },
       "bulk": {
         "label": "Các dòng đã chọn",
-        "selected": "Đã chọn {count} dòng",
+        "selected": "{count, plural, one {Đã chọn # dòng} other {Đã chọn # dòng}}",
         "max": "Tối đa {max} dòng một lần",
         "turnOn": "Bật",
         "turnOff": "Tắt",
         "clear": "Bỏ chọn"
       },
       "confirm": {
-        "title": "Bật {count} mục?",
+        "title": "{count, plural, one {Bật # mục?} other {Bật # mục?}}",
         "body": "Sau khi bật, quảng cáo có thể bắt đầu tiêu ngân sách ngay.",
         "action": "{count, plural, one {Bật} other {Bật #}}"
       },
@@ -5032,6 +5041,82 @@
         "title": "Cần cải thiện",
         "openInNetwork": "Mở bên mạng quảng cáo",
         "source": "Gợi ý do mạng quảng cáo gửi, không phải của ChatbotX."
+      }
+    },
+    "trackingLinks": {
+      "create": "Tạo link",
+      "note": "Dùng cho mạng chưa kết nối được: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Định dạng link theo tài liệu của từng kênh, chưa được thử trên tin nhắn thật.",
+      "empty": "Chưa có link theo dõi.",
+      "deleted": "Đã xóa link",
+      "deleteTitle": "Xóa link này?",
+      "deleteBody": "Các khoản chi phí của link cũng bị xóa. Khách đã được tính vẫn nằm trong báo cáo, nhưng không còn tên quảng cáo.",
+      "linkUnavailable": "Hộp thư này không còn tạo được link (đã ngắt kết nối, hoặc thiếu trang, số hay tên bot).",
+      "columns": {
+        "ad": "Quảng cáo",
+        "network": "Mạng",
+        "inbox": "Khách nhắn vào",
+        "actions": "Thao tác"
+      },
+      "actions": {
+        "copy": "Chép link",
+        "enterCost": "Nhập chi phí",
+        "costs": "Chi phí",
+        "viewReport": "Xem trong báo cáo Ads",
+        "menuAria": "Thao tác cho {name}"
+      },
+      "form": {
+        "title": "Tạo link theo dõi",
+        "description": "Đặt tên quảng cáo, chọn nơi khách nhắn tin, rồi dán link vào quảng cáo.",
+        "name": "Tên quảng cáo",
+        "namePlaceholder": "Banner Zalo tháng 1",
+        "campaign": "Tên chiến dịch",
+        "network": "Mạng quảng cáo",
+        "inbox": "Khách nhắn vào",
+        "inboxPlaceholder": "Chọn hộp thư",
+        "noInbox": "Không có hộp thư nào gắn được link theo dõi. Hãy kết nối hộp thư Messenger, Instagram, WhatsApp, Telegram hoặc LINE trước.",
+        "noTelegramInbox": "Quảng cáo Telegram chỉ được dẫn tới bot Telegram. Hãy kết nối một inbox Telegram trước."
+      },
+      "ready": {
+        "title": "Link đã sẵn sàng",
+        "paste": "Dán link này vào quảng cáo:",
+        "counted": "Khách bấm link rồi nhắn tin thì được tính cho quảng cáo này.",
+        "visibleRef": "Khách sẽ thấy \"/ref-…\" được gõ sẵn trong ô nhắn tin và phải gửi nguyên văn.",
+        "telegramBot": "Quảng cáo Telegram phải trỏ tới một bot Telegram.",
+        "done": "Xong"
+      },
+      "cost": {
+        "title": "Nhập chi phí",
+        "from": "Từ ngày",
+        "to": "Đến ngày",
+        "amount": "Số tiền",
+        "currency": "Loại tiền",
+        "hint": "Chi phí được chia đều cho các ngày đã chọn (phần dư vào ngày cuối).",
+        "saved": "Đã lưu chi phí"
+      },
+      "costs": {
+        "title": "Chi phí",
+        "empty": "Chưa nhập chi phí nào.",
+        "range": "{from} đến {to}",
+        "deleted": "Đã xóa khoản chi phí",
+        "deleteTitle": "Xóa khoản chi phí này?",
+        "deleteBody": "Chi phí của các ngày này sẽ bị bỏ khỏi báo cáo."
+      },
+      "errors": {
+        "channelUnsupported": "Kênh này không gắn được link theo dõi.",
+        "nameTaken": "Đã có link khác trùng tên.",
+        "limit": "Đã đạt số link theo dõi tối đa.",
+        "invalidDates": "Ngày không hợp lệ: ngày kết thúc không được trước ngày bắt đầu.",
+        "invalidAmount": "Số tiền không hợp lệ.",
+        "overlap": "Đã có khoản chi phí trùng một số ngày này.",
+        "currencyMismatch": "Chi phí của link này đang tính bằng loại tiền khác. Hãy dùng cùng loại tiền.",
+        "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
+        "telegramNeedsBot": "Quảng cáo Telegram chỉ được dẫn tới bot Telegram. Hãy chọn một inbox Telegram.",
+        "invalidDate": "Hãy nhập ngày hợp lệ."
+      },
+      "edit": {
+        "title": "Sửa link theo dõi",
+        "saved": "Đã lưu link"
       }
     }
   },

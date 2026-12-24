@@ -264,39 +264,57 @@ async function bumpAfter(adAccountId: string): Promise<void> {
   }
 }
 
-type Held = { id: string; release: () => Promise<void> }
-
-/** Takes the 30 s slot of each object; a busy or unreachable store refuses the row. */
-async function reserveAll(
-  ids: readonly string[],
-  adAccountId: string,
-  rows: Map<string, AdsStatusWriteRow>,
-): Promise<Held[]> {
-  const held: Held[] = []
-  for (const id of ids) {
-    let reservation: Reservation
-    try {
-      reservation = await reserveObjectChange("meta", id)
-    } catch (err) {
-      logger.warn({ err, id }, "Ads status write: change slot unavailable")
-      rows.set(id, rejected(id, adAccountId, "providerUnavailable"))
-      continue
-    }
-    if (reservation.kind === "busy") {
-      rows.set(
-        id,
-        rejected(id, adAccountId, "tooSoon", reservation.retryAfterSeconds),
-      )
-      continue
-    }
-    held.push({ id, release: reservation.release })
+/**
+ * One object's write: its 30 s slot is taken right before the send (never for
+ * a whole batch up front, where the last objects' slots could run out before
+ * their turn), held while the send is in flight, and counted again from the
+ * end of the send once something may have changed. A busy or unreachable
+ * store refuses the object; a refusal that proves nothing changed frees it.
+ */
+async function reserveAndSend(
+  scope: ReadScope,
+  level: AdsLevel,
+  id: string,
+  status: MetaStatus,
+): Promise<SendOutcome> {
+  let reservation: Reservation
+  try {
+    reservation = await reserveObjectChange("meta", id)
+  } catch (err) {
+    logger.warn({ err, id }, "Ads status write: change slot unavailable")
+    return { kind: "refused", code: "providerUnavailable", releasable: false }
   }
-  return held
+  if (reservation.kind === "busy") {
+    return {
+      kind: "refused",
+      code: "tooSoon",
+      retryAfterSeconds: reservation.retryAfterSeconds,
+      releasable: false,
+    }
+  }
+  let outcome: SendOutcome
+  try {
+    outcome = await send(scope, level, id, status)
+  } catch {
+    // `send` never throws by design; a throw is an unknown outcome.
+    outcome = { kind: "ambiguous" }
+  }
+  // A refusal that proves nothing changed frees the slot; anything else
+  // (a send, an unknown outcome, or Meta's own "too soon") stops renewing and
+  // starts the 30 s cooldown, so the slot always ends.
+  if (outcome.kind === "refused" && outcome.releasable) {
+    await reservation.release().catch(() => undefined)
+  } else {
+    await reservation.restart().catch((err: unknown) => {
+      logger.warn({ err, id }, "Ads status write: change slot not restarted")
+    })
+  }
+  return outcome
 }
 
 /**
  * One account's ids: read now, leave alone what already is at the target,
- * reserve and send the rest, read back, and say per id what was seen. The
+ * send the rest (each under its own slot), read back, and say per id what was seen. The
  * account's generation moves before the first send and after the read-back,
  * so no cache keeps the status from before.
  */
@@ -334,8 +352,7 @@ async function updateAccount(input: {
       toSend.push(id)
     }
   }
-  const held = await reserveAll(toSend, adAccountId, rows)
-  if (held.length === 0) {
+  if (toSend.length === 0) {
     return
   }
   try {
@@ -345,8 +362,7 @@ async function updateAccount(input: {
       { err, adAccountId },
       "Ads status write: generation unavailable",
     )
-    for (const { id, release } of held) {
-      await release().catch(() => undefined)
+    for (const id of toSend) {
       rows.set(id, rejected(id, adAccountId, "providerUnavailable"))
     }
     return
@@ -357,7 +373,7 @@ async function updateAccount(input: {
       adAccountId,
       level,
       status,
-      held,
+      ids: toSend,
       before: before.value.observed,
       rows,
     })
@@ -371,26 +387,23 @@ async function sendAndReadBack(input: {
   adAccountId: string
   level: AdsLevel
   status: MetaStatus
-  held: Held[]
+  ids: string[]
   before: Map<string, Observed>
   rows: Map<string, AdsStatusWriteRow>
 }): Promise<void> {
-  const { scope, adAccountId, level, status, held, before, rows } = input
-  const settled = await mapWithConcurrency(held, WRITES_AT_ONCE, ({ id }) =>
-    send(scope, level, id, status),
+  const { scope, adAccountId, level, status, ids, before, rows } = input
+  const settled = await mapWithConcurrency(ids, WRITES_AT_ONCE, (id) =>
+    reserveAndSend(scope, level, id, status),
   )
   const attempted: string[] = []
   const outcomes = new Map<string, SendOutcome>()
-  for (const [index, { id, release }] of held.entries()) {
+  for (const [index, id] of ids.entries()) {
     const result = settled[index]
-    // `send` never throws by design; a throw is an unknown outcome.
+    // `reserveAndSend` never throws by design; a throw is an unknown outcome.
     const outcome: SendOutcome =
       result?.status === "fulfilled" ? result.value : { kind: "ambiguous" }
     outcomes.set(id, outcome)
     if (outcome.kind === "refused") {
-      if (outcome.releasable) {
-        await release().catch(() => undefined)
-      }
       rows.set(
         id,
         rejected(id, adAccountId, outcome.code, outcome.retryAfterSeconds),
@@ -440,23 +453,55 @@ async function sendAndReadBack(input: {
  * without any write), then each account in turn. Only the object's own switch
  * is sent: a campaign turned off keeps the switches of its ad sets and ads,
  * whose delivery then reads `CAMPAIGN_PAUSED` on Meta. Never retried
- * automatically; one result per id, in the request's order.
+ * automatically; one result per id, in the request's order. Each account's
+ * rows go to `settled` once its writes are done; an account that throws
+ * leaves its unanswered ids `unverified` and the next accounts still run.
  */
-export const updateMetaEntityStatus: AdsStatusWriter = async (input) => {
+export const updateMetaEntityStatus: AdsStatusWriter = async (
+  input,
+  settled,
+) => {
   const resolution = await resolveMetaEntities(input)
   const rows = new Map<string, AdsStatusWriteRow>()
-  for (const [id, code] of resolution.refused) {
-    rows.set(id, rejected(id, null, code))
+  const refused = [...resolution.refused].map(([id, code]) =>
+    rejected(id, null, code),
+  )
+  for (const row of refused) {
+    rows.set(row.id, row)
   }
+  await settled(refused)
   for (const group of byAccount(resolution)) {
-    await updateAccount({
-      scope: group.scope,
-      adAccountId: group.account.id,
-      level: input.level,
-      ids: group.ids,
-      status: TARGET_STATUS[input.status],
-      rows,
-    })
+    const adAccountId = group.account.id
+    try {
+      await updateAccount({
+        scope: group.scope,
+        adAccountId,
+        level: input.level,
+        ids: group.ids,
+        status: TARGET_STATUS[input.status],
+        rows,
+      })
+    } catch (err) {
+      logger.error(
+        { err, adAccountId },
+        "Ads status write: account failed midway; its writes may have been sent",
+      )
+      for (const id of group.ids) {
+        if (!rows.has(id)) {
+          rows.set(id, {
+            id,
+            outcome: "unverified",
+            adAccountId,
+            ...NOT_READ,
+            code: "writeUnconfirmed",
+            retryAfterSeconds: OBJECT_CHANGE_INTERVAL_SECONDS,
+            before: null,
+          })
+        }
+      }
+    } finally {
+      await settled(group.ids.flatMap((id) => rows.get(id) ?? []))
+    }
   }
   return input.ids.map(
     (id) => rows.get(id) ?? rejected(id, null, "providerUnavailable"),

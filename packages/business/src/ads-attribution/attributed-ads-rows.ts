@@ -25,6 +25,7 @@ import type {
   ParsedAdsAttributedAdsInput,
   ReadyAdsAttributedAds,
 } from "./attributed-ads-schema"
+import { isTrackingLinkNetwork } from "./attributed-ads-tracking-links"
 import { googleAdKeyParts } from "./fact-payload"
 import {
   addRevenue,
@@ -43,7 +44,12 @@ type NetworkRow = AdsNetworkRow | GoogleNetworkRow
 const networkRowsOf = (network: NetworkData): NetworkRow[] => [
   ...network.metaRows,
   ...network.googleRows,
+  ...network.trackingLinkRows,
 ]
+
+/** A tracking link with no cost entered for the range: its spend is unknown, never 0. */
+const isCostlessTrackingRow = (row: NetworkRow): boolean =>
+  isTrackingLinkNetwork(row.network) && !row.hadDelivery
 
 /** A report row while it is assembled from the network's rows and our fact groups. */
 export type RowDraft = AttributedRowKey & {
@@ -280,8 +286,10 @@ const summableAdsOf = (network: NetworkData) => [
   })),
 ]
 
-/** Google's conversion columns summed over ads; null where no ad reported one. */
-const sumConversions = (parts: ConversionMetrics[]): ConversionMetrics => ({
+/** Google's conversion columns summed over ads or rows; null where none reported one. */
+const sumConversions = (
+  parts: readonly ConversionMetrics[],
+): ConversionMetrics => ({
   conversions: sumReported(parts.map((part) => part.conversions)),
   conversionsValue: sumReported(parts.map((part) => part.conversionsValue)),
   allConversions: sumReported(parts.map((part) => part.allConversions)),
@@ -487,7 +495,8 @@ function fillNetworkData(input: {
     }
     const native = nativeByKey.get(draft.key)
     draft.name = native?.name ?? null
-    draft.adAccountId = native?.adAccountId ?? null
+    // A tracking link has no ad account.
+    draft.adAccountId = native?.adAccountId || null
     draft.unnamedAd = unnamedAdOf(native)
     draft.campaignName =
       native?.campaignName ??
@@ -505,7 +514,10 @@ function fillNetworkData(input: {
       draft.name ??= draft.adSetName
     }
     if (!summed) {
-      draft.networkData = native ? networkDataOfRow(native) : null
+      draft.networkData =
+        native && !isCostlessTrackingRow(native)
+          ? networkDataOfRow(native)
+          : null
       continue
     }
     const ads = summed.get(draft.key)
@@ -708,15 +720,6 @@ const NO_CROSS_NETWORK_TOTAL = {
   Record<keyof NetworkMetrics | keyof ConversionMetrics, null>
 >
 
-/** Google's conversion columns summed: null when no row reported them. */
-const sumConversionMetrics = (
-  parts: readonly ConversionMetrics[],
-): ConversionMetrics => ({
-  conversions: sumReported(parts.map((part) => part.conversions)),
-  conversionsValue: sumReported(parts.map((part) => part.conversionsValue)),
-  allConversions: sumReported(parts.map((part) => part.allConversions)),
-})
-
 /**
  * The totals of the matching rows: sums, with `closeRate` recomputed and
  * `phones` given by the caller (a distinct count is never a sum of rows).
@@ -736,16 +739,31 @@ export function totalsOf(input: {
     string,
     (NetworkMetrics & ConversionMetrics)[]
   >()
+  const typedSpendByCurrency = new Map<string, number>()
   for (const row of rows) {
     for (const entry of row.revenueByCurrency ?? []) {
       addRevenue(revenue, entry.currency, entry.amount)
     }
     if (row.networkData) {
       const { currency } = row.networkData
+      // A tracking link adds its spend only: its zero impressions and clicks
+      // must not lower the CPM, CTR or CPC of the networks' own rows.
+      if (isTrackingLinkNetwork(row.network)) {
+        typedSpendByCurrency.set(
+          currency,
+          (typedSpendByCurrency.get(currency) ?? 0) + row.networkData.spend,
+        )
+        continue
+      }
       metricsByCurrency.set(currency, [
         ...(metricsByCurrency.get(currency) ?? []),
         row.networkData,
       ])
+    }
+  }
+  for (const currency of typedSpendByCurrency.keys()) {
+    if (!metricsByCurrency.has(currency)) {
+      metricsByCurrency.set(currency, [])
     }
   }
   return {
@@ -764,7 +782,14 @@ export function totalsOf(input: {
           frequency: _frequency,
           ...sums
         } = sumNetworkMetrics(parts)
-        const withConversions = { ...sums, ...sumConversionMetrics(parts) }
+        const withConversions = {
+          ...sums,
+          // Only typed-in costs in this currency: no row has impressions or clicks, so no total (never 0).
+          impressions: parts.length > 0 ? sums.impressions : null,
+          clicks: parts.length > 0 ? sums.clicks : null,
+          spend: sums.spend + (typedSpendByCurrency.get(currency) ?? 0),
+          ...sumConversions(parts),
+        }
         return input.isOneNetwork
           ? { currency, ...withConversions }
           : { currency, ...withConversions, ...NO_CROSS_NETWORK_TOTAL }

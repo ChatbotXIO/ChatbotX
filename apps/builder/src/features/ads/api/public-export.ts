@@ -1,4 +1,4 @@
-import { exportAdsReport } from "@chatbotx.io/business"
+import { exportAdsReport } from "@chatbotx.io/business/ads-export"
 import {
   adsReportExportQuerySchema,
   adsReportExportSchema,

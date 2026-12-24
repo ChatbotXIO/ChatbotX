@@ -24,9 +24,21 @@ export type ContactReferralEventProvider = z.infer<
   typeof contactReferralEventProviderSchema
 >
 
-// Only "ad" is written today; the other types are reserved by the CHECK below.
+// Only "ad" is written today (a tracking-link click is an "ad" touch too, so
+// every report reads it); the other types are reserved by the CHECK below.
 type ContactReferralEventType = "ad" | "refLink" | "shortLink" | "qr"
-type ContactReferralClickIdType = "ctwa" | "gclid" | "gbraid"
+/**
+ * `wbraid`, `fbclid`, `ttclid` (and `gclid`, `gbraid` on a website) come from
+ * the landing page address of a webchat visitor: docs only, not checked on a
+ * real payload.
+ */
+export type ContactReferralClickIdType =
+  | "ctwa"
+  | "gclid"
+  | "gbraid"
+  | "wbraid"
+  | "fbclid"
+  | "ttclid"
 
 /** Provider detail of the touch that has no column of its own. */
 type ContactReferralEventMetadata = {
@@ -155,11 +167,11 @@ export const contactReferralEventModel = pgTable(
     ),
     check(
       "ContactReferralEvent_provider_check",
-      sql`"provider" IS NULL OR "provider" IN ('meta', 'google', 'tiktok')`,
+      sql`"provider" IS NULL OR "provider" IN ('meta', 'google', 'tiktok', 'zalo', 'line', 'telegram')`,
     ),
     check(
       "ContactReferralEvent_clickIdType_check",
-      sql`"clickIdType" IS NULL OR "clickIdType" IN ('ctwa', 'gclid', 'gbraid')`,
+      sql`"clickIdType" IS NULL OR "clickIdType" IN ('ctwa', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid')`,
     ),
     check(
       "ContactReferralEvent_clickId_check",

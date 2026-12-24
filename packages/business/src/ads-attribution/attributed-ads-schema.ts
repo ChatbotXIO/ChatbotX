@@ -523,6 +523,11 @@ const readyAttributedAdsSchema = z.object({
           z.object({
             ...z.object(deliveryShape).omit({ reach: true, frequency: true })
               .shape,
+            impressions: deliveryShape.impressions
+              .nullable()
+              .describe(
+                "Null when no row in this currency has impressions: only typed-in costs of tracking links (`zalo`, `line`, `telegram`), which have no delivery numbers.",
+              ),
             clicks: deliveryShape.clicks
               .nullable()
               .describe(

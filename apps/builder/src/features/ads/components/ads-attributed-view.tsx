@@ -48,6 +48,7 @@ import { AdsAttributedTable } from "./ads-attributed-table"
 import { AdsColumnsDrawer } from "./ads-columns-drawer"
 import { InboxLinkAction } from "./ads-inbox-link-action"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
 import {
   ADS_PRINT_HIDE_CLASS,
   ADS_PRINT_PAGE_CLASS,
@@ -387,13 +388,30 @@ export function AdsAttributedView({
         }
         title={t("ads.nav.adPerformance")}
       />
-      <AdsAttributedFilters
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsAttributedFilters
+          inboxOptions={inboxOptions}
+          scope={scope}
+          workspaceCreatedAt={workspaceCreatedAt}
+          workspaceTimezone={workspaceTimezone}
+        />
+      </div>
+      <AdsPrintFilterSummary
+        channel={params.channel}
+        inboxIds={scope.inboxIds}
         inboxOptions={inboxOptions}
-        scope={scope}
-        workspaceCreatedAt={workspaceCreatedAt}
-        workspaceTimezone={workspaceTimezone}
+        level={
+          params.level === "adSet" && params.network === "google"
+            ? t("ads.attributed.levels.adGroup")
+            : t(`ads.attributed.levels.${params.level}`)
+        }
+        network={params.network}
+        range={scope.range}
+        search={params.q}
       />
-      <AdsAttributedInfoTip />
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsAttributedInfoTip />
+      </div>
       {scope.rangeClamped ? (
         <p className="text-muted-foreground text-sm" role="status">
           {t("ads.overview.rangeClamped")}
@@ -409,7 +427,7 @@ export function AdsAttributedView({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-4">
             <Tabs
-              className="min-w-0 max-w-full"
+              className={`${ADS_PRINT_HIDE_CLASS} min-w-0 max-w-full`}
               onValueChange={(value) => {
                 if (isLevel(value)) {
                   scope.setLevel(value)
@@ -496,7 +514,7 @@ function ReadyReport({
   return (
     <>
       {sortCurrency ? (
-        <div className="flex justify-end px-4">
+        <div className={`${ADS_PRINT_HIDE_CLASS} flex justify-end px-4`}>
           <FilterSelect
             className="w-40"
             label={t("ads.attributed.sortCurrency")}

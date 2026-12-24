@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const decodeRef = vi.fn()
 const encodeRef = vi.fn()
+// Tracking-link refs are not under test here.
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
 vi.mock("@chatbotx.io/business", () => ({
   decodeRef,
   encodeRef,

@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Anzeigenkonversion",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Ressourcen",
       "soon": "Bald",
       "backToMainMenu": "Hauptmenü",
-      "time": "Zeit"
+      "time": "Zeit",
+      "trackingLinks": "Tracking-Links"
     },
     "soon": {
       "campaigns": "Kampagnen, Anzeigengruppen und Anzeigen in einer Baumansicht, mit Ein-/Ausschalten sowie Bearbeitung von Budgets und Zeitplänen.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Der Bericht hat mehr als 10.000 Zeilen. Schränke Zeitraum, Netzwerk, Kanal oder Posteingänge ein, um ihn herunterzuladen.",
         "rangeTooLong": "Der Zeitraum ist länger als 366 Tage. Wähle einen kürzeren, um ihn herunterzuladen.",
         "fileTooLarge": "Die Datei wäre größer als 8 MB. Wähle weniger Spalten oder einen kürzeren Zeitraum."
+      },
+      "printSummary": {
+        "dates": "Zeitraum",
+        "search": "Suche",
+        "allInboxes": "Alle Posteingänge"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Verbesserung nötig",
         "openInNetwork": "Im Werbenetzwerk öffnen",
         "source": "Hinweise des Werbenetzwerks, nicht von uns."
+      }
+    },
+    "trackingLinks": {
+      "create": "Link erstellen",
+      "note": "Für Netzwerke, die wir noch nicht anbinden können: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Die Linkformate folgen der Dokumentation des jeweiligen Kanals und wurden noch nicht mit einer echten Nachricht getestet.",
+      "empty": "Noch keine Tracking-Links.",
+      "deleted": "Link gelöscht",
+      "deleteTitle": "Diesen Link löschen?",
+      "deleteBody": "Seine Kosteneinträge werden ebenfalls gelöscht. Bereits gezählte Kunden bleiben im Bericht, ohne Anzeigennamen.",
+      "linkUnavailable": "Dieser Posteingang kann den Link nicht mehr erzeugen (getrennt oder Seite, Nummer oder Bot-Name fehlt).",
+      "columns": {
+        "ad": "Anzeige",
+        "network": "Netzwerk",
+        "inbox": "Kunden schreiben an",
+        "actions": "Aktionen"
+      },
+      "actions": {
+        "copy": "Link kopieren",
+        "enterCost": "Kosten eintragen",
+        "costs": "Kosten",
+        "viewReport": "Im Ads-Bericht ansehen",
+        "menuAria": "Aktionen für {name}"
+      },
+      "form": {
+        "title": "Tracking-Link erstellen",
+        "description": "Benenne die Anzeige, wähle, wo Kunden dir schreiben, und füge den Link in die Anzeige ein.",
+        "name": "Name der Anzeige",
+        "namePlaceholder": "Banner Zalo Januar",
+        "campaign": "Kampagnenname",
+        "network": "Werbenetzwerk",
+        "inbox": "Kunden schreiben an",
+        "inboxPlaceholder": "Posteingang auswählen",
+        "noInbox": "Kein Posteingang kann einen Tracking-Link tragen. Verbinde zuerst einen Messenger-, Instagram-, WhatsApp-, Telegram- oder LINE-Posteingang.",
+        "noTelegramInbox": "Telegram Ads kann nur auf einen Telegram-Bot verlinken. Verbinde zuerst einen Telegram-Posteingang."
+      },
+      "ready": {
+        "title": "Link bereit",
+        "paste": "Füge diesen Link in die Anzeige ein:",
+        "counted": "Kunden, die auf den Link tippen und dann eine Nachricht senden, werden dieser Anzeige zugerechnet.",
+        "visibleRef": "Der Kunde sieht „/ref-…“ im Nachrichtenfeld und muss es unverändert senden.",
+        "telegramBot": "Telegram Ads müssen auf einen Telegram-Bot verlinken.",
+        "done": "Fertig"
+      },
+      "cost": {
+        "title": "Kosten eintragen",
+        "from": "Von Datum",
+        "to": "Bis Datum",
+        "amount": "Betrag",
+        "currency": "Währung",
+        "hint": "Die Kosten werden gleichmäßig auf die gewählten Tage verteilt (der Rest auf den letzten Tag).",
+        "saved": "Kosten gespeichert"
+      },
+      "costs": {
+        "title": "Kosten",
+        "empty": "Noch keine Kosten eingetragen.",
+        "range": "{from} bis {to}",
+        "deleted": "Kosteneintrag gelöscht",
+        "deleteTitle": "Diesen Kosteneintrag löschen?",
+        "deleteBody": "Die Kosten dieser Tage werden aus dem Bericht entfernt."
+      },
+      "errors": {
+        "channelUnsupported": "Dieser Kanal kann keinen Tracking-Link tragen.",
+        "nameTaken": "Ein anderer Link hat bereits diesen Namen.",
+        "limit": "Das Limit für Tracking-Links ist erreicht.",
+        "invalidDates": "Die Daten sind ungültig: Das Enddatum darf nicht vor dem Startdatum liegen.",
+        "invalidAmount": "Der Betrag ist ungültig.",
+        "overlap": "Ein Kosteneintrag deckt bereits einige dieser Tage ab.",
+        "currencyMismatch": "Die Kosten dieses Links sind in einer anderen Währung. Verwende dieselbe Währung.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+        "telegramNeedsBot": "Telegram Ads kann nur auf einen Telegram-Bot verlinken. Wähle einen Telegram-Posteingang.",
+        "invalidDate": "Gib ein gültiges Datum ein."
+      },
+      "edit": {
+        "title": "Tracking-Link bearbeiten",
+        "saved": "Link gespeichert"
       }
     }
   },

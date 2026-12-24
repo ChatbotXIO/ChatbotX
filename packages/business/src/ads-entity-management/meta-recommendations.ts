@@ -11,10 +11,18 @@ import type {
   EntityRecommendationsResult,
 } from "./schema"
 
-/** Meta's links go to Ads Manager; only an https address on facebook.com is shown. */
-const ALLOWED_HOST = /^(?:[a-z0-9-]+\.)*facebook\.com$/
+/**
+ * Meta's links go to Ads Manager: only these hosts are shown. Facebook's
+ * redirect hosts (`l.`, `lm.facebook.com`) would forward anywhere, so no other
+ * subdomain is allowed.
+ */
+const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
+  "www.facebook.com",
+  "business.facebook.com",
+  "adsmanager.facebook.com",
+])
 
-/** The link when it is an https Facebook address, else null (never rendered). */
+/** The link when it is an https address on an allowed Facebook host, else null (never rendered). */
 export function safeNetworkUrl(raw: string | null): string | null {
   if (!raw) {
     return null
@@ -24,7 +32,7 @@ export function safeNetworkUrl(raw: string | null): string | null {
     return url.protocol === "https:" &&
       url.username === "" &&
       url.password === "" &&
-      ALLOWED_HOST.test(url.hostname)
+      ALLOWED_HOSTS.has(url.hostname)
       ? url.toString()
       : null
   } catch {

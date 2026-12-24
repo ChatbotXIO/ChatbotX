@@ -1307,7 +1307,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
@@ -5064,7 +5067,8 @@
       "groupResources": "Resources",
       "soon": "Soon",
       "backToMainMenu": "Main menu",
-      "time": "Time"
+      "time": "Time",
+      "trackingLinks": "Tracking links"
     },
     "soon": {
       "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
@@ -5676,6 +5680,11 @@
         "tooManyRows": "The report has more than 10,000 rows. Narrow the range, network, channel or inboxes to download it.",
         "rangeTooLong": "The range is longer than 366 days. Choose a shorter one to download it.",
         "fileTooLarge": "The file would be larger than 8 MB. Choose fewer columns or a shorter range."
+      },
+      "printSummary": {
+        "dates": "Dates",
+        "search": "Search",
+        "allInboxes": "All inboxes"
       }
     },
     "entity": {
@@ -5728,6 +5737,82 @@
         "title": "Needs improvement",
         "openInNetwork": "Open in the ad network",
         "source": "Advice sent by the ad network, not by us."
+      }
+    },
+    "trackingLinks": {
+      "create": "Create link",
+      "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Link formats follow each channel's documentation and have not been tested on a real message yet.",
+      "empty": "No tracking links yet.",
+      "deleted": "Link deleted",
+      "deleteTitle": "Delete this link?",
+      "deleteBody": "Its cost entries are deleted too. Customers already counted stay in the report, without an ad name.",
+      "linkUnavailable": "This inbox can no longer build the link (it is disconnected, or its page, number or bot name is missing).",
+      "columns": {
+        "ad": "Ad",
+        "network": "Network",
+        "inbox": "Customers message",
+        "actions": "Actions"
+      },
+      "actions": {
+        "copy": "Copy link",
+        "enterCost": "Enter cost",
+        "costs": "Costs",
+        "viewReport": "View in Ads report",
+        "menuAria": "Actions for {name}"
+      },
+      "form": {
+        "title": "Create a tracking link",
+        "description": "Name the ad, choose where customers message you, then paste the link into the ad.",
+        "name": "Ad name",
+        "namePlaceholder": "Banner Zalo January",
+        "campaign": "Campaign name",
+        "network": "Ad network",
+        "inbox": "Customers message",
+        "inboxPlaceholder": "Select an inbox",
+        "noInbox": "No inbox can carry a tracking link. Connect a Messenger, Instagram, WhatsApp, Telegram or LINE inbox first.",
+        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first."
+      },
+      "ready": {
+        "title": "Link ready",
+        "paste": "Paste this link into the ad:",
+        "counted": "Customers who tap the link and then send a message are counted for this ad.",
+        "visibleRef": "The customer will see \"/ref-…\" typed in the message box and must send it unchanged.",
+        "telegramBot": "Telegram Ads must link to a Telegram bot.",
+        "done": "Done"
+      },
+      "cost": {
+        "title": "Enter cost",
+        "from": "From date",
+        "to": "To date",
+        "amount": "Amount",
+        "currency": "Currency",
+        "hint": "The cost is split evenly over the chosen days (the remainder on the last day).",
+        "saved": "Cost saved"
+      },
+      "costs": {
+        "title": "Costs",
+        "empty": "No cost entered yet.",
+        "range": "{from} to {to}",
+        "deleted": "Cost entry deleted",
+        "deleteTitle": "Delete this cost entry?",
+        "deleteBody": "The cost of these days is removed from the report."
+      },
+      "errors": {
+        "channelUnsupported": "This channel cannot carry a tracking link.",
+        "nameTaken": "Another link already has this name.",
+        "limit": "You have reached the limit of tracking links.",
+        "invalidDates": "The dates are not valid: the end date must not be before the start date.",
+        "invalidAmount": "The amount is not valid.",
+        "overlap": "A cost entry already covers some of these days.",
+        "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
+        "generic": "Something went wrong. Please try again.",
+        "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
+        "invalidDate": "Enter a valid date."
+      },
+      "edit": {
+        "title": "Edit tracking link",
+        "saved": "Link saved"
       }
     }
   },

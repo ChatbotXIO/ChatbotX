@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Reklam dönüşümü",
       "lastUserInputTypes": {
@@ -4326,7 +4329,8 @@
       "groupResources": "Kaynaklar",
       "soon": "Yakında",
       "backToMainMenu": "Ana menü",
-      "time": "Zaman"
+      "time": "Zaman",
+      "trackingLinks": "İzleme bağlantıları"
     },
     "soon": {
       "campaigns": "Kampanyalarınızı, reklam setlerinizi ve reklamlarınızı tek bir ağaçta görün, açıp kapatın, bütçeleri ve zamanlamaları düzenleyin.",
@@ -4938,6 +4942,11 @@
         "tooManyRows": "Raporda 10.000'den fazla satır var. İndirmek için tarih aralığını, ağı, kanalı veya gelen kutularını daraltın.",
         "rangeTooLong": "Aralık 366 günden uzun. İndirmek için daha kısa bir aralık seçin.",
         "fileTooLarge": "Dosya 8 MB'tan büyük olur. Daha az sütun veya daha kısa bir aralık seçin."
+      },
+      "printSummary": {
+        "dates": "Tarihler",
+        "search": "Arama",
+        "allInboxes": "Tüm gelen kutuları"
       }
     },
     "entity": {
@@ -4973,14 +4982,14 @@
       },
       "bulk": {
         "label": "Seçili satırlar",
-        "selected": "{count} satır seçildi",
+        "selected": "{count, plural, one {# satır seçildi} other {# satır seçildi}}",
         "max": "Bir seferde en fazla {max} satır",
         "turnOn": "Aç",
         "turnOff": "Kapat",
         "clear": "Seçimi temizle"
       },
       "confirm": {
-        "title": "{count} öğe açılsın mı?",
+        "title": "{count, plural, one {# öğe açılsın mı?} other {# öğe açılsın mı?}}",
         "body": "Açıldığında reklam bütçenizi hemen harcamaya başlayabilir.",
         "action": "{count, plural, one {Aç} other {# öğeyi aç}}"
       },
@@ -4990,6 +4999,82 @@
         "title": "İyileştirme gerekli",
         "openInNetwork": "Reklam ağında aç",
         "source": "Öneriler reklam ağından gelir, bizden değil."
+      }
+    },
+    "trackingLinks": {
+      "create": "Bağlantı oluştur",
+      "note": "Henüz bağlayamadığımız ağlar için: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Bağlantı biçimleri her kanalın belgelerine dayanır ve henüz gerçek bir mesajda denenmemiştir.",
+      "empty": "Henüz izleme bağlantısı yok.",
+      "deleted": "Bağlantı silindi",
+      "deleteTitle": "Bu bağlantı silinsin mi?",
+      "deleteBody": "Maliyet kayıtları da silinir. Zaten sayılmış müşteriler raporda reklam adı olmadan kalır.",
+      "linkUnavailable": "Bu gelen kutusu artık bağlantı oluşturamıyor (bağlantısı kopmuş ya da sayfa, numara veya bot adı eksik).",
+      "columns": {
+        "ad": "Reklam",
+        "network": "Ağ",
+        "inbox": "Müşteriler şuraya yazar",
+        "actions": "İşlemler"
+      },
+      "actions": {
+        "copy": "Bağlantıyı kopyala",
+        "enterCost": "Maliyet gir",
+        "costs": "Maliyetler",
+        "viewReport": "Ads raporunda gör",
+        "menuAria": "{name} için işlemler"
+      },
+      "form": {
+        "title": "İzleme bağlantısı oluştur",
+        "description": "Reklama ad verin, müşterilerin size nereden yazacağını seçin, sonra bağlantıyı reklama yapıştırın.",
+        "name": "Reklam adı",
+        "namePlaceholder": "Zalo Ocak banner",
+        "campaign": "Kampanya adı",
+        "network": "Reklam ağı",
+        "inbox": "Müşteriler şuraya yazar",
+        "inboxPlaceholder": "Bir gelen kutusu seçin",
+        "noInbox": "Hiçbir gelen kutusu izleme bağlantısı taşıyamıyor. Önce bir Messenger, Instagram, WhatsApp, Telegram veya LINE gelen kutusu bağlayın.",
+        "noTelegramInbox": "Telegram Ads yalnızca bir Telegram botuna bağlantı verebilir. Önce bir Telegram gelen kutusu bağlayın."
+      },
+      "ready": {
+        "title": "Bağlantı hazır",
+        "paste": "Bu bağlantıyı reklama yapıştırın:",
+        "counted": "Bağlantıya dokunup mesaj gönderen müşteriler bu reklama sayılır.",
+        "visibleRef": "Müşteri mesaj kutusunda \"/ref-…\" yazılı görecek ve değiştirmeden göndermelidir.",
+        "telegramBot": "Telegram Ads bir Telegram botuna bağlanmalıdır.",
+        "done": "Bitti"
+      },
+      "cost": {
+        "title": "Maliyet gir",
+        "from": "Başlangıç tarihi",
+        "to": "Bitiş tarihi",
+        "amount": "Tutar",
+        "currency": "Para birimi",
+        "hint": "Maliyet seçilen günlere eşit bölünür (kalan son güne eklenir).",
+        "saved": "Maliyet kaydedildi"
+      },
+      "costs": {
+        "title": "Maliyetler",
+        "empty": "Henüz maliyet girilmedi.",
+        "range": "{from} - {to}",
+        "deleted": "Maliyet kaydı silindi",
+        "deleteTitle": "Bu maliyet kaydı silinsin mi?",
+        "deleteBody": "Bu günlerin maliyeti rapordan kaldırılır."
+      },
+      "errors": {
+        "channelUnsupported": "Bu kanal izleme bağlantısı taşıyamıyor.",
+        "nameTaken": "Başka bir bağlantı bu adı zaten kullanıyor.",
+        "limit": "İzleme bağlantısı sınırına ulaşıldı.",
+        "invalidDates": "Tarihler geçerli değil: bitiş tarihi başlangıçtan önce olamaz.",
+        "invalidAmount": "Tutar geçerli değil.",
+        "overlap": "Bir maliyet kaydı bu günlerin bir kısmını zaten kapsıyor.",
+        "currencyMismatch": "Bu bağlantının maliyeti başka bir para biriminde. Aynı para birimini kullanın.",
+        "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+        "telegramNeedsBot": "Telegram Ads yalnızca bir Telegram botuna bağlantı verebilir. Bir Telegram gelen kutusu seçin.",
+        "invalidDate": "Geçerli bir tarih girin."
+      },
+      "edit": {
+        "title": "İzleme bağlantısını düzenle",
+        "saved": "Bağlantı kaydedildi"
       }
     }
   },

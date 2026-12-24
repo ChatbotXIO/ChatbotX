@@ -37,6 +37,9 @@ export function timeColumnValue(
     case "conversations.meta":
     case "conversations.google":
     case "conversations.tiktok":
+    case "conversations.zalo":
+    case "conversations.line":
+    case "conversations.telegram":
       return networkCount(
         metrics,
         id.slice("conversations.".length) as ContactActivityAdProvider,

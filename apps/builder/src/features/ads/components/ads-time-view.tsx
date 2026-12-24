@@ -9,7 +9,9 @@ import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-rang
 import { useAdsTimeScope } from "../hooks/use-ads-time-scope"
 import { isEmptyReport, timeExportColumns } from "../lib/ads-time-report"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
 import {
+  ADS_PRINT_HIDE_CLASS,
   ADS_PRINT_PAGE_CLASS,
   AdsReportOutputActions,
 } from "./ads-report-output-actions"
@@ -114,11 +116,20 @@ export function AdsTimeView({
         }
         title={t("ads.nav.time")}
       />
-      <AdsTimeFilters
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsTimeFilters
+          inboxOptions={inboxOptions}
+          scope={scope}
+          workspaceCreatedAt={workspaceCreatedAt}
+          workspaceTimezone={workspaceTimezone}
+        />
+      </div>
+      <AdsPrintFilterSummary
+        channel={scope.params.channel}
+        inboxIds={scope.inboxIds}
         inboxOptions={inboxOptions}
-        scope={scope}
-        workspaceCreatedAt={workspaceCreatedAt}
-        workspaceTimezone={workspaceTimezone}
+        network={scope.params.network}
+        range={scope.range}
       />
       {scope.rangeClamped ? (
         <p className="text-muted-foreground text-sm" role="status">

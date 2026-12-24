@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Mainoksen konversio",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Resurssit",
       "soon": "Pian",
       "backToMainMenu": "Päävalikko",
-      "time": "Aika"
+      "time": "Aika",
+      "trackingLinks": "Seurantalinkit"
     },
     "soon": {
       "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Raportissa on yli 10 000 riviä. Rajaa aikaväliä, verkkoa, kanavaa tai saapuneet-kansioita ladataksesi sen.",
         "rangeTooLong": "Aikaväli on yli 366 päivää. Valitse lyhyempi ladataksesi sen.",
         "fileTooLarge": "Tiedosto olisi yli 8 Mt. Valitse vähemmän sarakkeita tai lyhyempi aikaväli."
+      },
+      "printSummary": {
+        "dates": "Päivämäärät",
+        "search": "Haku",
+        "allInboxes": "Kaikki saapuneet"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Parannettavaa",
         "openInNetwork": "Avaa mainosverkostossa",
         "source": "Neuvot tulevat mainosverkostolta, eivät meiltä."
+      }
+    },
+    "trackingLinks": {
+      "create": "Luo linkki",
+      "note": "Verkoille, joita emme vielä voi yhdistää: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Linkkimuodot noudattavat kunkin kanavan dokumentaatiota, eikä niitä ole vielä testattu oikealla viestillä.",
+      "empty": "Ei vielä seurantalinkkejä.",
+      "deleted": "Linkki poistettu",
+      "deleteTitle": "Poistetaanko tämä linkki?",
+      "deleteBody": "Myös sen kustannustiedot poistetaan. Jo lasketut asiakkaat pysyvät raportissa ilman mainoksen nimeä.",
+      "linkUnavailable": "Tämä saapuneet-kansio ei enää voi muodostaa linkkiä (yhteys katkaistu tai sivu, numero tai botin nimi puuttuu).",
+      "columns": {
+        "ad": "Mainos",
+        "network": "Verkko",
+        "inbox": "Asiakkaat kirjoittavat kohteeseen",
+        "actions": "Toiminnot"
+      },
+      "actions": {
+        "copy": "Kopioi linkki",
+        "enterCost": "Syötä kustannus",
+        "costs": "Kustannukset",
+        "viewReport": "Näytä Ads-raportissa",
+        "menuAria": "Toiminnot: {name}"
+      },
+      "form": {
+        "title": "Luo seurantalinkki",
+        "description": "Anna mainokselle nimi, valitse minne asiakkaat kirjoittavat ja liitä linkki mainokseen.",
+        "name": "Mainoksen nimi",
+        "namePlaceholder": "Zalo-banneri tammikuu",
+        "campaign": "Kampanjan nimi",
+        "network": "Mainosverkko",
+        "inbox": "Asiakkaat kirjoittavat kohteeseen",
+        "inboxPlaceholder": "Valitse saapuneet-kansio",
+        "noInbox": "Mikään saapuneet-kansio ei voi kantaa seurantalinkkiä. Yhdistä ensin Messenger-, Instagram-, WhatsApp-, Telegram- tai LINE-kansio.",
+        "noTelegramInbox": "Telegram Ads voi linkittää vain Telegram-bottiin. Yhdistä ensin Telegram-saapuneet."
+      },
+      "ready": {
+        "title": "Linkki on valmis",
+        "paste": "Liitä tämä linkki mainokseen:",
+        "counted": "Asiakkaat, jotka napauttavat linkkiä ja lähettävät sitten viestin, lasketaan tälle mainokselle.",
+        "visibleRef": "Asiakas näkee viestikentässä tekstin \"/ref-…\" ja hänen on lähetettävä se muuttamattomana.",
+        "telegramBot": "Telegram Adsin on linkitettävä Telegram-bottiin.",
+        "done": "Valmis"
+      },
+      "cost": {
+        "title": "Syötä kustannus",
+        "from": "Alkupäivä",
+        "to": "Loppupäivä",
+        "amount": "Summa",
+        "currency": "Valuutta",
+        "hint": "Kustannus jaetaan tasan valituille päiville (jäännös viimeiselle päivälle).",
+        "saved": "Kustannus tallennettu"
+      },
+      "costs": {
+        "title": "Kustannukset",
+        "empty": "Kustannuksia ei ole vielä syötetty.",
+        "range": "{from} – {to}",
+        "deleted": "Kustannus poistettu",
+        "deleteTitle": "Poistetaanko tämä kustannus?",
+        "deleteBody": "Näiden päivien kustannus poistetaan raportista."
+      },
+      "errors": {
+        "channelUnsupported": "Tämä kanava ei voi kantaa seurantalinkkiä.",
+        "nameTaken": "Toisella linkillä on jo tämä nimi.",
+        "limit": "Seurantalinkkien raja on täynnä.",
+        "invalidDates": "Päivämäärät eivät kelpaa: loppupäivä ei voi olla ennen alkupäivää.",
+        "invalidAmount": "Summa ei kelpaa.",
+        "overlap": "Kustannus kattaa jo osan näistä päivistä.",
+        "currencyMismatch": "Tämän linkin kustannus on toisessa valuutassa. Käytä samaa valuuttaa.",
+        "generic": "Jokin meni pieleen. Yritä uudelleen.",
+        "telegramNeedsBot": "Telegram Ads voi linkittää vain Telegram-bottiin. Valitse Telegram-saapuneet.",
+        "invalidDate": "Anna kelvollinen päivämäärä."
+      },
+      "edit": {
+        "title": "Muokkaa seurantalinkkiä",
+        "saved": "Linkki tallennettu"
       }
     }
   },

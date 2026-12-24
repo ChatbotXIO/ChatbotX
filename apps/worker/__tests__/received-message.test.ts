@@ -1511,6 +1511,48 @@ describe("receiveMessage — message repository branch", () => {
     })
   })
 
+  describe("tracking-link ref and the automation gate", () => {
+    const deliverRef = (ref: string) =>
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref,
+        threadControl: { delivery: "standby" },
+      })
+    const queuedRefs = () =>
+      mockIntegrationQueueAdd.mock.calls
+        .filter(([action]) => action === "runRef")
+        .map(([, job]) => (job as { data: { ref: string } }).data.ref)
+
+    test("a standby delivery still queues a tracking-link ref (attribution only)", async () => {
+      deliverRef("at_2bX9")
+
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual(["at_2bX9"])
+    })
+
+    test("a standby delivery queues no other ref, nor a malformed tracking ref", async () => {
+      deliverRef("summer_sale")
+      await receiveMessage(baseProps)
+      deliverRef("at_!!")
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual([])
+    })
+
+    test("an inactive workspace queues no tracking-link ref", async () => {
+      mockWorkspaceIsActiveNow.mockReturnValueOnce(false)
+      deliverRef("at_2bX9")
+
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual([])
+    })
+  })
+
   test("auto-unblocks on inbound messages using the loaded contact", async () => {
     mockRunChannelHandler.mockResolvedValue({
       message: { ...baseIncomingMessage, attachments: [] },

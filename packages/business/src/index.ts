@@ -5,11 +5,17 @@ export * from "./ads-attribution"
 export * from "./ads-conversion"
 // Sends to Meta, so it stays out of the ads-conversion barrel (a light import for its many users).
 export * from "./ads-conversion/rule-test"
-export * from "./ads-entity-management"
-export * from "./ads-export"
+// Not barrel-exported: the status service records audit entries, and `audit/context`
+// imports `node:async_hooks`. This barrel is traced into the builder's Edge Runtime
+// bundle. Import from `@chatbotx.io/business/ads-entity-management` instead.
+// `exportAdsReport` is not barrel-exported (audit/context -> `node:async_hooks`, traced into
+// the Edge bundle); import it from `@chatbotx.io/business/ads-export`.
+export * from "./ads-export/export-schema"
 export * from "./ads-preferences"
 export * from "./ads-retarget"
 export * from "./ads-settings"
+// Not barrel-exported: same reason as `ads-entity-management` above. Import the
+// service from `@chatbotx.io/business/ads-tracking-link`.
 export * from "./ai-agent"
 export * from "./ai-file"
 export * from "./ai-function"

@@ -26,6 +26,7 @@ import {
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
 import { adsReportingAuthenticatedAPI } from "./reporting"
+import { adsTrackingLinksAPI } from "./tracking-links"
 import { adsViewPreferencesAPI } from "./view-preferences"
 
 export const adsAPI = {
@@ -33,6 +34,7 @@ export const adsAPI = {
   ...adsExportAuthenticatedAPI,
   ...adsViewPreferencesAPI,
   ...adsEntityManagementAPI,
+  ...adsTrackingLinksAPI,
 
   listRules: authorizedAPI
     .route({

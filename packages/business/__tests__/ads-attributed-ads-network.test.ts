@@ -4,6 +4,13 @@ import { ConversionsRequestError } from "../src/conversions/errors"
 const mocks = vi.hoisted(() => ({
   readMetaNetworkLevel: vi.fn(),
   readGoogleNetworkLevel: vi.fn(),
+  listTrackingLinks: vi.fn(),
+  listCostEntries: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/database/repositories/ads-tracking-link", () => ({
+  adsTrackingLinkRepository: { list: mocks.listTrackingLinks },
+  adsCostEntryRepository: { list: mocks.listCostEntries },
 }))
 
 vi.mock("../src/ads-analytics/meta-network-adapter", async () => ({
@@ -122,7 +129,7 @@ const groupOf = (input: {
 
 const read = (
   input: {
-    network?: "meta" | "google" | "tiktok"
+    network?: "meta" | "google" | "tiktok" | "zalo" | "line" | "telegram"
     level?: "ad" | "adSet" | "campaign"
     isNarrowed?: boolean
   } = {},
@@ -133,6 +140,7 @@ const read = (
     network: input.network,
     level: input.level ?? "ad",
     isNarrowed: input.isNarrowed ?? false,
+    timezone: "Asia/Ho_Chi_Minh",
   })
 
 beforeEach(() => {
@@ -144,6 +152,8 @@ beforeEach(() => {
   mocks.readGoogleNetworkLevel.mockResolvedValue({
     failure: { state: "notConnected" },
   })
+  mocks.listTrackingLinks.mockResolvedValue([])
+  mocks.listCostEntries.mockResolvedValue([])
 })
 
 /** Google's level read (`readGoogleNetworkLevel`), served. */
@@ -410,5 +420,88 @@ describe("readNetworkData", () => {
       state: "unavailable",
       reason: "tooManyAds",
     })
+  })
+})
+
+describe("readNetworkData tracking links", () => {
+  const link = (id: string, network: string, name: string) => ({
+    id,
+    workspaceId: "1",
+    inboxId: "9",
+    network,
+    name,
+    campaignName: null,
+    createdById: null,
+    createdAt: new Date("2026-11-01T00:00:00Z"),
+    updatedAt: new Date("2026-11-01T00:00:00Z"),
+  })
+
+  test("a link is an ad row of its network with the cost of the report's days; a network with a link is covered", async () => {
+    mocks.listTrackingLinks.mockResolvedValue([
+      link("7", "zalo", "Banner Zalo"),
+      link("8", "line", "Khuyen mai LINE"),
+    ])
+    // 700.000 đ over 7 days (2026-11-28 to 2026-12-04): the report's 2 days are 200.000 đ.
+    mocks.listCostEntries.mockResolvedValue([
+      {
+        id: "1",
+        trackingLinkId: "7",
+        fromDate: "2026-11-28",
+        toDate: "2026-12-04",
+        amountMinor: 700_000n,
+        currency: "VND",
+      },
+    ])
+
+    const data = await read({ level: "ad" })
+
+    expect(mocks.listCostEntries).toHaveBeenCalledWith(
+      expect.objectContaining({
+        trackingLinkIds: ["7", "8"],
+        firstDay: "2026-12-01",
+        lastDay: "2026-12-02",
+      }),
+    )
+    expect(
+      data.trackingLinkRows.map((row) => [
+        row.network,
+        row.id,
+        row.name,
+        row.hadDelivery,
+        row.currency,
+        row.metrics.spend,
+      ]),
+    ).toEqual([
+      ["zalo", "at:7", "Banner Zalo", true, "VND", 200_000],
+      ["line", "at:8", "Khuyen mai LINE", false, "", 0],
+    ])
+    expect(
+      data.coverage
+        .filter((entry) => ["zalo", "line", "telegram"].includes(entry.network))
+        .map((entry) => [entry.network, entry.state, entry.timezone]),
+    ).toEqual([
+      ["zalo", "connected", "Asia/Ho_Chi_Minh"],
+      ["line", "connected", "Asia/Ho_Chi_Minh"],
+    ])
+  })
+
+  test("only the network asked for is read; above the ad level a link has no row", async () => {
+    mocks.listTrackingLinks.mockResolvedValue([
+      link("7", "zalo", "Banner Zalo"),
+      link("8", "telegram", "Kenh Telegram"),
+    ])
+
+    const data = await read({ network: "telegram", level: "campaign" })
+
+    expect(mocks.readMetaNetworkLevel).not.toHaveBeenCalled()
+    expect(data.trackingLinkRows).toEqual([])
+    expect(data.coverage).toEqual([
+      expect.objectContaining({
+        network: "telegram",
+        state: "connected",
+        dataLevel: null,
+        metricBasis: null,
+      }),
+    ])
   })
 })

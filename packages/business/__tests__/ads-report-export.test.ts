@@ -341,6 +341,25 @@ describe("exportAdsReport — Ads tab", () => {
     ])
   })
 
+  test("a total no row has a value for stays empty, never 0 (typed-in tracking-link cost only)", async () => {
+    mocks.buildAdsAttributedAds.mockResolvedValue(
+      built({
+        totals: {
+          ...built().totals,
+          networkByCurrency: [
+            { ...totalsEntry("USD", 12.5), impressions: null, cpm: null },
+          ],
+        },
+      }),
+    )
+
+    const file = await ready({ ...ATTRIBUTED, columns: ["spend", "impr"] })
+
+    expect(tableOf(file.csv).at(-1)).toBe(
+      '"total","","","","","","","","","USD","12.5",""',
+    )
+  })
+
   test("a range before counting started leaves our numbers empty, never 0", async () => {
     mocks.buildAdsAttributedAds.mockResolvedValue(
       built({

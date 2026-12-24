@@ -21,10 +21,11 @@ const meta = vi.hoisted(() => ({
   updateAd: vi.fn(),
   recommendations: vi.fn(),
   audit: vi.fn(),
+  logError: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
-  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
+  logger: { warn: vi.fn(), error: meta.logError, info: vi.fn() },
 }))
 // Google's adapter has no status handler; its reads are not part of these tests.
 vi.mock("../src/ads-analytics/google-network-adapter", () => ({
@@ -81,6 +82,7 @@ import {
   updateAdsEntityStatus,
 } from "../src/ads-entity-management"
 import { safeNetworkUrl } from "../src/ads-entity-management/meta-recommendations"
+import { ENTITY_STATUS_CALLS_PER_MINUTE } from "../src/ads-entity-management/service"
 
 const WORKSPACE = "1"
 
@@ -113,11 +115,13 @@ const adsList = () => ({
 
 const updateStatus = (
   input: Omit<Parameters<typeof updateAdsEntityStatus>[0], "workspaceId">,
-) => updateAdsEntityStatus({ ...input, workspaceId: WORKSPACE })
+  actor: Parameters<typeof updateAdsEntityStatus>[1] = { via: "token" },
+) => updateAdsEntityStatus({ ...input, workspaceId: WORKSPACE }, actor)
 
 beforeEach(() => {
   resetAdsReportMocks()
-  meta.audit.mockReset().mockResolvedValue(undefined)
+  meta.audit.mockReset().mockResolvedValue(true)
+  meta.logError.mockReset()
   mocks.sources.current = sourcesOf({ accounts: [account("act_1")] })
   metaAds.clear()
   metaAds.set("11", { status: "ACTIVE", effective: "ACTIVE" })
@@ -384,6 +388,118 @@ describe("writes", () => {
     }
   })
 
+  test("each object's 30 s count from its own write, however long the batch takes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      const ids = Array.from({ length: 12 }, (_, i) => String(300 + i))
+      for (const id of ids) {
+        metaAds.set(id, { status: "ACTIVE", effective: "ACTIVE" })
+      }
+      meta.updateAd.mockImplementation(
+        (input: { adId: string; status: string }) => {
+          // A slow write: the batch takes far longer than 30 s.
+          vi.setSystemTime(Date.now() + 20_000)
+          metaAds.set(input.adId, { status: input.status, effective: "x" })
+          return Promise.resolve()
+        },
+      )
+
+      const { results } = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids,
+        status: "paused",
+      })
+      expect(results.every((row) => row.outcome === "updated")).toBe(true)
+
+      // The last write has just finished: another caller must still wait.
+      const again = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: [ids.at(-1) ?? ""],
+        status: "active",
+      })
+      expect(again.results[0]).toMatchObject({
+        outcome: "rejected",
+        code: "tooSoon",
+        retryAfterSeconds: 30,
+      })
+      expect(meta.updateAd).toHaveBeenCalledTimes(ids.length)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("a write slower than 30 s keeps its slot until it ends; the 30 s count from the end", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] })
+    try {
+      let duringWrite: Awaited<ReturnType<typeof updateStatus>> | undefined
+      meta.updateAd.mockImplementationOnce(
+        async (input: { adId: string; status: string }) => {
+          await vi.advanceTimersByTimeAsync(45_000)
+          duringWrite = await updateStatus({
+            network: "meta",
+            level: "ad",
+            ids: [input.adId],
+            status: "paused",
+          })
+          metaAds.set(input.adId, { status: input.status, effective: "x" })
+        },
+      )
+      const first = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11"],
+        status: "paused",
+      })
+      expect(first.results[0]).toMatchObject({ outcome: "updated" })
+      expect(duringWrite?.results[0]).toMatchObject({
+        outcome: "rejected",
+        code: "tooSoon",
+      })
+
+      vi.setSystemTime(Date.now() + 29_000)
+      const beforeCooldown = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11"],
+        status: "active",
+      })
+      expect(beforeCooldown.results[0]).toMatchObject({ code: "tooSoon" })
+      expect(meta.updateAd).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("after Meta's too-soon answer the slot still ends 30 s later", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] })
+    try {
+      meta.updateAd.mockRejectedValueOnce(
+        new FacebookAdsException("too soon", 400, 613, 4_841_018),
+      )
+      const tooSoon = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11"],
+        status: "paused",
+      })
+      expect(tooSoon.results[0]).toMatchObject({ code: "tooSoon" })
+
+      await vi.advanceTimersByTimeAsync(31_000)
+      const later = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11"],
+        status: "paused",
+      })
+      expect(later.results[0]).toMatchObject({ outcome: "updated" })
+      expect(meta.updateAd).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test("Meta's too-soon answer refuses the row without closing the account; another throttle opens its gate", async () => {
     meta.updateAd.mockRejectedValueOnce(
       new FacebookAdsException("too soon", 400, 613, 4_841_018),
@@ -480,6 +596,127 @@ describe("writes", () => {
       code: "readBackFailed",
       retryAfterSeconds: 30,
     })
+  })
+})
+
+describe("audit and limits", () => {
+  test("a throw after the account's writes reached Meta still audits them and answers per id", async () => {
+    let reads = 0
+    mocks.lookup.mockImplementation(() => {
+      reads += 1
+      return reads === 1
+        ? Promise.resolve([
+            { id: "11", status: "ACTIVE", effective_status: "ACTIVE" },
+          ])
+        : Promise.reject(new Error("read-back blew up"))
+    })
+
+    const { results } = await updateStatus({
+      network: "meta",
+      level: "ad",
+      ids: ["11", "999"],
+      status: "paused",
+    })
+
+    expect(meta.updateAd).toHaveBeenCalledTimes(1)
+    expect(results).toEqual([
+      expect.objectContaining({
+        id: "11",
+        outcome: "unverified",
+        code: "writeUnconfirmed",
+      }),
+      expect.objectContaining({ id: "999", code: "notFound" }),
+    ])
+    const details = meta.audit.mock.calls.map(
+      ([entry]) => (entry as { detail: string }).detail,
+    )
+    expect(details).toHaveLength(2)
+    expect(details.some((detail) => detail.includes('"id":"11"'))).toBe(true)
+  })
+
+  test("an audit entry that cannot be queued is logged at error", async () => {
+    meta.audit.mockResolvedValue(false)
+
+    await updateStatus({
+      network: "meta",
+      level: "ad",
+      ids: ["11"],
+      status: "paused",
+    })
+
+    expect(meta.logError).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "11", outcome: "updated" }),
+      "Ads status write: audit entry not queued",
+    )
+  })
+
+  test("the audit says whether the builder or a token made the change", async () => {
+    await updateStatus(
+      { network: "meta", level: "ad", ids: ["11"], status: "paused" },
+      { via: "builder", userId: "u1" },
+    )
+    expect(meta.audit).toHaveBeenLastCalledWith(
+      expect.objectContaining({ userId: "u1", source: "builder" }),
+    )
+
+    await updateStatus({
+      network: "meta",
+      level: "ad",
+      ids: ["12"],
+      status: "paused",
+    })
+    // The token middleware's audit context names the token.
+    const [tokenEntry] = meta.audit.mock.lastCall ?? []
+    expect(tokenEntry).not.toHaveProperty("source")
+    expect(tokenEntry).not.toHaveProperty("userId")
+  })
+
+  test(`a workspace past ${ENTITY_STATUS_CALLS_PER_MINUTE} calls a minute is refused per id with the seconds left, nothing sent`, async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      vi.setSystemTime(new Date("2026-12-24T10:00:15.000Z"))
+      for (let call = 0; call < ENTITY_STATUS_CALLS_PER_MINUTE; call += 1) {
+        await updateStatus({
+          network: "google",
+          level: "campaign",
+          ids: ["1"],
+          status: "paused",
+        })
+      }
+      meta.audit.mockClear()
+
+      const { results } = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11", "12"],
+        status: "paused",
+      })
+
+      expect(results).toEqual(
+        ["11", "12"].map((id) => ({
+          id,
+          outcome: "rejected",
+          adAccountId: null,
+          configuredStatus: null,
+          effectiveStatus: null,
+          code: "throttled",
+          retryAfterSeconds: 45,
+        })),
+      )
+      expect(meta.updateAd).not.toHaveBeenCalled()
+      expect(meta.audit).not.toHaveBeenCalled()
+
+      vi.setSystemTime(new Date("2026-12-24T10:01:00.000Z"))
+      const nextMinute = await updateStatus({
+        network: "meta",
+        level: "ad",
+        ids: ["11"],
+        status: "paused",
+      })
+      expect(nextMinute.results[0]).toMatchObject({ outcome: "updated" })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -600,7 +837,7 @@ describe("advice", () => {
     expect(meta.recommendations).toHaveBeenCalledTimes(1)
   })
 
-  test("a link is kept only when it is https on facebook.com", () => {
+  test("a link is kept only when it is https on an Ads Manager host", () => {
     expect(safeNetworkUrl("https://adsmanager.facebook.com/x")).toBe(
       "https://adsmanager.facebook.com/x",
     )
@@ -608,5 +845,12 @@ describe("advice", () => {
     expect(safeNetworkUrl("http://adsmanager.facebook.com/x")).toBeNull()
     expect(safeNetworkUrl("https://user:pw@www.facebook.com/x")).toBeNull()
     expect(safeNetworkUrl("not a url")).toBeNull()
+    for (const host of ["www", "business"]) {
+      expect(safeNetworkUrl(`https://${host}.facebook.com/x`)).not.toBeNull()
+    }
+    // Facebook's redirect hosts forward anywhere.
+    expect(safeNetworkUrl("https://l.facebook.com/l.php?u=x")).toBeNull()
+    expect(safeNetworkUrl("https://lm.facebook.com/l.php?u=x")).toBeNull()
+    expect(safeNetworkUrl("https://facebook.com/x")).toBeNull()
   })
 })

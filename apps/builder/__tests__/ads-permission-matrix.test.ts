@@ -50,7 +50,13 @@ vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},
   getCtwaFunnelPublicRequest: { and: () => ({}) },
 }))
+// The public tracking-link router is built on import; only its private twins are checked here.
+const noopChain: object = new Proxy(() => noopChain, {
+  get: () => noopChain,
+  apply: () => noopChain,
+})
 vi.mock("@/orpc", () => ({
+  workspaceTokenAuthAPIForScope: () => noopChain,
   authorizedAPI: {
     route: (config: { method: string; path: string }) => {
       const procedure: Procedure = { ...config, gates: [] }
@@ -91,8 +97,29 @@ vi.mock("@chatbotx.io/business", () => ({
     get: mocks.getViewPreferences,
     update: mocks.updateViewPreferences,
   },
+  adsTrackingLinkErrors: Object.fromEntries(
+    [
+      "inboxNotFound",
+      "channelUnsupported",
+      "nameTaken",
+      "tooManyLinks",
+      "trackingLinkNotFound",
+      "invalidDates",
+      "invalidAmount",
+      "overlap",
+      "currencyMismatch",
+    ].map((key) => [key, { code: key, status: 409, message: key }]),
+  ),
   adsViewPreferencesSchema: {},
   updateAdsViewPreferencesSchema: { and: () => ({}) },
+}))
+
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
+vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
+  getAdsEntityRecommendations: vi.fn(),
+  updateAdsEntityStatus: vi.fn(),
 }))
 
 await import("@/features/ads-campaign/api/private")
@@ -172,6 +199,25 @@ describe("Ads reporting private twins", () => {
     "/ads/capi-delivery",
   ])("%s needs ads or analytics", (suffix) => {
     expect(gatesAfterMembership(suffix, "GET")).toEqual(ADS_READ)
+  })
+})
+
+describe("Tracking link private procedures", () => {
+  test.each([
+    ["POST", "/ads/tracking-links"],
+    ["PATCH", "/ads/tracking-links/{id}"],
+    ["DELETE", "/ads/tracking-links/{id}"],
+    ["POST", "/ads/tracking-links/{trackingLinkId}/cost-entries"],
+    ["DELETE", "/ads/cost-entries/{id}"],
+  ])("%s %s (a write) needs ads", (method, suffix) => {
+    expect(gatesAfterMembership(suffix, method)).toEqual(ADS)
+  })
+
+  test.each([
+    ["GET", "/ads/tracking-links"],
+    ["GET", "/ads/tracking-links/{trackingLinkId}/cost-entries"],
+  ])("%s %s (a read) needs ads or analytics", (method, suffix) => {
+    expect(gatesAfterMembership(suffix, method)).toEqual(ADS_READ)
   })
 })
 

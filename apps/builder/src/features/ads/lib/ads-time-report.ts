@@ -31,6 +31,9 @@ export const NETWORK_LABELS: Record<AdsTimeNetwork, string> = {
   meta: "Meta",
   google: "Google",
   tiktok: "TikTok",
+  zalo: "Zalo",
+  line: "LINE",
+  telegram: "Telegram",
 }
 
 /** A network's brand name; "Other" for clicks that did not say. */

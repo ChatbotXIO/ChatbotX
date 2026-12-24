@@ -20,7 +20,14 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { SiGoogleads, SiMeta, SiTiktok } from "@icons-pack/react-simple-icons"
+import {
+  SiGoogleads,
+  SiLine,
+  SiMeta,
+  SiTelegram,
+  SiTiktok,
+  SiZalo,
+} from "@icons-pack/react-simple-icons"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import type { AdsDrillTarget } from "../hooks/use-ads-attributed-scope"
@@ -43,7 +50,6 @@ import {
   columnLabelKey,
   sortKeyOf,
 } from "../lib/ads-columns"
-import { rowSupports } from "../lib/ads-entity-rows"
 import { NETWORK_LABELS } from "../lib/ads-time-report"
 import { AdsEntityBulkBar, AdsEntityConfirmDialog } from "./ads-entity-bulk-bar"
 import {
@@ -70,6 +76,9 @@ const NETWORK_ICONS = {
   meta: SiMeta,
   google: SiGoogleads,
   tiktok: SiTiktok,
+  zalo: SiZalo,
+  line: SiLine,
+  telegram: SiTelegram,
 } as const satisfies Record<ContactActivityAdProvider, unknown>
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 const SORT_ICON = { asc: ArrowUpIcon, desc: ArrowDownIcon } as const
@@ -372,12 +381,16 @@ export function AdsAttributedTable({
   // A column exists only when some row on the page has what it holds.
   const selectable =
     entityControls !== undefined && report.rows.some(entityControls.canSwitch)
+  // The On/off column only when some row has a switch, the network's advice
+  // or a change's answer to show: never a column of empty cells (§5, a
+  // button exists only where the network can do it).
   const controls =
     entityControls !== undefined &&
     report.rows.some(
       (row) =>
-        rowSupports(report, row, "updateEntityStatus") ||
-        rowSupports(report, row, "getEntityRecommendations"),
+        entityControls.canSwitch(row) ||
+        entityControls.adviceOf(row).length > 0 ||
+        entityControls.resultOf(row) !== undefined,
     )
       ? entityControls
       : undefined

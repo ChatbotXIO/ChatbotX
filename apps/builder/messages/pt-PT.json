@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversão de anúncio",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Recursos",
       "soon": "Brevemente",
       "backToMainMenu": "Menu principal",
-      "time": "Tempo"
+      "time": "Tempo",
+      "trackingLinks": "Links de rastreio"
     },
     "soon": {
       "campaigns": "Veja campanhas, conjuntos de anúncios e anúncios numa árvore, ative ou desative cada um e edite orçamentos e agendamentos.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "O relatório tem mais de 10 000 linhas. Restrinja o período, a rede, o canal ou as caixas de entrada para o transferir.",
         "rangeTooLong": "O período ultrapassa 366 dias. Escolha um mais curto para o transferir.",
         "fileTooLarge": "O ficheiro ultrapassaria 8 MB. Escolha menos colunas ou um período mais curto."
+      },
+      "printSummary": {
+        "dates": "Datas",
+        "search": "Pesquisa",
+        "allInboxes": "Todas as caixas de entrada"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Precisa de melhorias",
         "openInNetwork": "Abrir na rede de anúncios",
         "source": "Sugestões enviadas pela rede de anúncios, não por nós."
+      }
+    },
+    "trackingLinks": {
+      "create": "Criar link",
+      "note": "Para redes que ainda não conseguimos ligar: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Os formatos de link seguem a documentação de cada canal e ainda não foram testados numa mensagem real.",
+      "empty": "Ainda não há links de rastreio.",
+      "deleted": "Link eliminado",
+      "deleteTitle": "Eliminar este link?",
+      "deleteBody": "Os custos registados nele também são eliminados. Os clientes já contados continuam no relatório, sem nome de anúncio.",
+      "linkUnavailable": "Esta caixa de entrada já não consegue gerar o link (desligada, ou faltam página, número ou nome do bot).",
+      "columns": {
+        "ad": "Anúncio",
+        "network": "Rede",
+        "inbox": "Os clientes enviam mensagem para",
+        "actions": "Ações"
+      },
+      "actions": {
+        "copy": "Copiar link",
+        "enterCost": "Indicar custo",
+        "costs": "Custos",
+        "viewReport": "Ver no relatório de Ads",
+        "menuAria": "Ações de {name}"
+      },
+      "form": {
+        "title": "Criar um link de rastreio",
+        "description": "Dê um nome ao anúncio, escolha onde os clientes lhe escrevem e cole o link no anúncio.",
+        "name": "Nome do anúncio",
+        "namePlaceholder": "Banner Zalo janeiro",
+        "campaign": "Nome da campanha",
+        "network": "Rede de anúncios",
+        "inbox": "Os clientes enviam mensagem para",
+        "inboxPlaceholder": "Selecione uma caixa de entrada",
+        "noInbox": "Nenhuma caixa de entrada pode levar um link de rastreio. Ligue primeiro uma caixa de Messenger, Instagram, WhatsApp, Telegram ou LINE.",
+        "noTelegramInbox": "O Telegram Ads só pode ligar a um bot do Telegram. Ligue primeiro uma caixa de entrada do Telegram."
+      },
+      "ready": {
+        "title": "Link pronto",
+        "paste": "Cole este link no anúncio:",
+        "counted": "Os clientes que tocam no link e depois enviam uma mensagem são contados para este anúncio.",
+        "visibleRef": "O cliente verá \"/ref-…\" escrito na caixa de mensagem e deve enviá-lo sem alterar.",
+        "telegramBot": "O Telegram Ads tem de apontar para um bot do Telegram.",
+        "done": "Concluído"
+      },
+      "cost": {
+        "title": "Indicar custo",
+        "from": "Data inicial",
+        "to": "Data final",
+        "amount": "Valor",
+        "currency": "Moeda",
+        "hint": "O custo é dividido igualmente pelos dias escolhidos (o resto vai para o último dia).",
+        "saved": "Custo guardado"
+      },
+      "costs": {
+        "title": "Custos",
+        "empty": "Ainda não foi indicado nenhum custo.",
+        "range": "{from} a {to}",
+        "deleted": "Custo eliminado",
+        "deleteTitle": "Eliminar este custo?",
+        "deleteBody": "O custo destes dias é removido do relatório."
+      },
+      "errors": {
+        "channelUnsupported": "Este canal não pode levar um link de rastreio.",
+        "nameTaken": "Outro link já tem este nome.",
+        "limit": "Foi atingido o limite de links de rastreio.",
+        "invalidDates": "As datas não são válidas: a data final não pode ser anterior à inicial.",
+        "invalidAmount": "O valor não é válido.",
+        "overlap": "Um custo já abrange alguns destes dias.",
+        "currencyMismatch": "O custo deste link está noutra moeda. Utilize a mesma moeda.",
+        "generic": "Algo correu mal. Tente novamente.",
+        "telegramNeedsBot": "O Telegram Ads só pode ligar a um bot do Telegram. Escolha uma caixa de entrada do Telegram.",
+        "invalidDate": "Introduza uma data válida."
+      },
+      "edit": {
+        "title": "Editar link de rastreio",
+        "saved": "Link guardado"
       }
     }
   },

@@ -165,6 +165,7 @@ const network = (
     metaRows: ads,
     googleRows: [],
     googleAds: [],
+    trackingLinkRows: [],
     coverage: [],
     ...rest,
   }
@@ -172,7 +173,7 @@ const network = (
 
 const group = (
   overrides: Partial<{
-    network: "meta" | "google" | "tiktok" | null
+    network: "meta" | "google" | "tiktok" | "zalo" | "line" | "telegram" | null
     adKey: string | null
     campaignId: string | null
   }>,
@@ -1265,5 +1266,124 @@ describe("getAdsAttributedAds levels", () => {
     expect(google?.columns.budgetRemaining).toBeUndefined()
     expect(meta?.columns.conversions).toBeUndefined()
     expect(tiktok?.columns).toEqual({})
+  })
+})
+
+describe("getAdsAttributedAds tracking links", () => {
+  /** A tracking link's ad row, as `readTrackingLinkData` builds it. */
+  const linkRow = (
+    id: string,
+    spend: number | null,
+    network: "zalo" | "line" | "telegram" = "zalo",
+  ): AdsNetworkRow => ({
+    ...metaRow({
+      id: `at:${id}`,
+      name: `Link ${id}`,
+      campaignId: null,
+      campaignName: null,
+      adAccountId: "",
+      currency: spend === null ? "" : "USD",
+      configuredStatus: null,
+      effectiveStatus: null,
+      status: "unknown",
+      hadDelivery: spend !== null,
+      metrics: {
+        spend: spend ?? 0,
+        impressions: 0,
+        clicks: 0,
+        ctr: null,
+        cpc: null,
+        cpm: null,
+      },
+    }),
+    network,
+  })
+
+  test("a customer from a tracking link counts for its link and network; its cost is the row's spend", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [metaAd({ adId: "a1" })],
+        trackingLinkRows: [linkRow("7", 20), linkRow("8", null, "line")],
+        coverage: [
+          {
+            network: "zalo",
+            state: "connected",
+            dataLevel: "ad",
+            metricBasis: "native",
+            timezone: "UTC",
+            dataAsOf: "2026-12-03T00:00:00.000Z",
+            isStale: false,
+          },
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...group({ network: "zalo", adKey: "at:7" }), count: 3 },
+    ])
+    mocks.countOrders.mockResolvedValue([
+      orderGroup({ network: "zalo", adKey: "at:7", closedOrders: 2 }),
+    ])
+
+    const report = await ready({ sortBy: "conversations" })
+
+    const link = report.rows.find((row) => row.key === "zalo:at:7")
+    expect(link).toMatchObject({
+      network: "zalo",
+      adKey: "at:7",
+      name: "Link 7",
+      adAccountId: null,
+      conversations: 3,
+      closedOrders: 2,
+    })
+    expect(link?.networkData).toMatchObject({ spend: 20, currency: "USD" })
+    // No cost entered for the range: unknown, never 0.
+    const costless = report.rows.find((row) => row.key === "line:at:8")
+    expect(costless?.name).toBe("Link 8")
+    expect(costless?.networkData).toBeNull()
+    expect(
+      report.networkCapabilities.find((entry) => entry.network === "zalo")
+        ?.columns,
+    ).toEqual({
+      spend: { levels: ["ad"], aggregation: "sum", totals: "sameCurrency" },
+    })
+  })
+
+  test("typed spend adds to the currency's spend total without lowering the networks' CPM", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAd({ adId: "a1", metrics: { spend: 10, impressions: 1000 } }),
+        ],
+        trackingLinkRows: [linkRow("7", 20)],
+      }),
+    )
+
+    const report = await ready()
+
+    const usd = report.totals.networkByCurrency.find(
+      (entry) => entry.currency === "USD",
+    )
+    expect(usd?.spend).toBe(30)
+    expect(usd?.impressions).toBe(1000)
+    // CPM of Meta's own delivery: 10 / 1000 impressions.
+    expect(usd?.cpm).toBe(10)
+  })
+
+  test("a currency with only typed spend has no impressions or clicks total, never 0", async () => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({ ads: [], trackingLinkRows: [linkRow("7", 20)] }),
+    )
+
+    const report = await ready({ network: "zalo" })
+
+    expect(report.totals.networkByCurrency).toEqual([
+      expect.objectContaining({
+        currency: "USD",
+        spend: 20,
+        impressions: null,
+        clicks: null,
+        cpm: null,
+      }),
+    ])
   })
 })

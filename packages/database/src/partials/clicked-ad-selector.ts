@@ -38,7 +38,7 @@ const isGoogleAdKey = (adKey: string): boolean => {
 export const clickedAdSelectorSchema = z
   .object({
     network: contactActivityAdProviders.describe(
-      "Ad network of the click: `meta`, `google` or `tiktok`.",
+      "Ad network of the click: `meta`, `google`, `tiktok`, or `zalo`, `line`, `telegram` (clicks of an `ads.createTrackingLink` link only).",
     ),
     adKey: z
       .string()

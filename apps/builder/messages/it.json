@@ -3050,7 +3050,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversione inserzione",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Risorse",
       "soon": "Presto",
       "backToMainMenu": "Menu principale",
-      "time": "Tempo"
+      "time": "Tempo",
+      "trackingLinks": "Link di tracciamento"
     },
     "soon": {
       "campaigns": "Vedi campagne, gruppi di inserzioni e inserzioni in un unico albero, attivali o disattivali e modifica budget e programmazioni.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Il report ha più di 10.000 righe. Restringi il periodo, la rete, il canale o le caselle di posta per scaricarlo.",
         "rangeTooLong": "Il periodo supera i 366 giorni. Scegline uno più breve per scaricarlo.",
         "fileTooLarge": "Il file supererebbe gli 8 MB. Scegli meno colonne o un periodo più breve."
+      },
+      "printSummary": {
+        "dates": "Date",
+        "search": "Ricerca",
+        "allInboxes": "Tutte le caselle"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Da migliorare",
         "openInNetwork": "Apri nella rete pubblicitaria",
         "source": "Consigli inviati dalla rete pubblicitaria, non da noi."
+      }
+    },
+    "trackingLinks": {
+      "create": "Crea link",
+      "note": "Per le reti che non possiamo ancora collegare: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "I formati dei link seguono la documentazione di ogni canale e non sono ancora stati provati su un messaggio reale.",
+      "empty": "Nessun link di tracciamento.",
+      "deleted": "Link eliminato",
+      "deleteTitle": "Eliminare questo link?",
+      "deleteBody": "Vengono eliminati anche i suoi costi. I clienti già conteggiati restano nel report, senza nome dell'annuncio.",
+      "linkUnavailable": "Questa casella non può più creare il link (disconnessa, o mancano pagina, numero o nome del bot).",
+      "columns": {
+        "ad": "Annuncio",
+        "network": "Rete",
+        "inbox": "I clienti scrivono a",
+        "actions": "Azioni"
+      },
+      "actions": {
+        "copy": "Copia link",
+        "enterCost": "Inserisci costo",
+        "costs": "Costi",
+        "viewReport": "Vedi nel report Ads",
+        "menuAria": "Azioni per {name}"
+      },
+      "form": {
+        "title": "Crea un link di tracciamento",
+        "description": "Dai un nome all'annuncio, scegli dove ti scrivono i clienti e incolla il link nell'annuncio.",
+        "name": "Nome dell'annuncio",
+        "namePlaceholder": "Banner Zalo gennaio",
+        "campaign": "Nome della campagna",
+        "network": "Rete pubblicitaria",
+        "inbox": "I clienti scrivono a",
+        "inboxPlaceholder": "Seleziona una casella",
+        "noInbox": "Nessuna casella può portare un link di tracciamento. Collega prima una casella Messenger, Instagram, WhatsApp, Telegram o LINE.",
+        "noTelegramInbox": "Telegram Ads può collegarsi solo a un bot Telegram. Collega prima una casella Telegram."
+      },
+      "ready": {
+        "title": "Link pronto",
+        "paste": "Incolla questo link nell'annuncio:",
+        "counted": "I clienti che toccano il link e poi inviano un messaggio vengono conteggiati per questo annuncio.",
+        "visibleRef": "Il cliente vedrà \"/ref-…\" scritto nella casella del messaggio e deve inviarlo senza modifiche.",
+        "telegramBot": "Telegram Ads deve puntare a un bot Telegram.",
+        "done": "Fatto"
+      },
+      "cost": {
+        "title": "Inserisci costo",
+        "from": "Dal",
+        "to": "Al",
+        "amount": "Importo",
+        "currency": "Valuta",
+        "hint": "Il costo è diviso in parti uguali sui giorni scelti (il resto sull'ultimo giorno).",
+        "saved": "Costo salvato"
+      },
+      "costs": {
+        "title": "Costi",
+        "empty": "Nessun costo inserito.",
+        "range": "{from} al {to}",
+        "deleted": "Costo eliminato",
+        "deleteTitle": "Eliminare questo costo?",
+        "deleteBody": "Il costo di questi giorni viene tolto dal report."
+      },
+      "errors": {
+        "channelUnsupported": "Questo canale non può portare un link di tracciamento.",
+        "nameTaken": "Un altro link ha già questo nome.",
+        "limit": "Hai raggiunto il limite di link di tracciamento.",
+        "invalidDates": "Le date non sono valide: la data finale non può precedere quella iniziale.",
+        "invalidAmount": "L'importo non è valido.",
+        "overlap": "Un costo copre già alcuni di questi giorni.",
+        "currencyMismatch": "Il costo di questo link è in un'altra valuta. Usa la stessa valuta.",
+        "generic": "Qualcosa è andato storto. Riprova.",
+        "telegramNeedsBot": "Telegram Ads può collegarsi solo a un bot Telegram. Scegli una casella Telegram.",
+        "invalidDate": "Inserisci una data valida."
+      },
+      "edit": {
+        "title": "Modifica link di tracciamento",
+        "saved": "Link salvato"
       }
     }
   },

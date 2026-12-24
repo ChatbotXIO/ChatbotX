@@ -65,17 +65,10 @@ vi.mock("@/orpc", () => ({
       chainFor({ api: "public", ...config, scope, gates: [] }),
   }),
 }))
-vi.mock("@chatbotx.io/business", () => {
-  const schema = { meta: () => schema, extend: () => schema }
-  return {
-    updateAdsEntityStatus: mocks.updateAdsEntityStatus,
-    getAdsEntityRecommendations: mocks.getAdsEntityRecommendations,
-    updateEntityStatusInputSchema: schema,
-    updateEntityStatusOutputSchema: schema,
-    getEntityRecommendationsInputSchema: schema,
-    getEntityRecommendationsOutputSchema: schema,
-  }
-})
+vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
+  updateAdsEntityStatus: mocks.updateAdsEntityStatus,
+  getAdsEntityRecommendations: mocks.getAdsEntityRecommendations,
+}))
 
 await import("@/features/ads/api/entity-management")
 await import("@/features/ads/api/public-entity-management")
@@ -136,7 +129,7 @@ describe("one service for both paths", () => {
     })
     expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
       { ...statusInput, workspaceId: "7" },
-      { userId: "u1" },
+      { via: "builder", userId: "u1" },
     )
 
     await find("public", "/v1/ads/entities/status").handler?.({
@@ -144,10 +137,10 @@ describe("one service for both paths", () => {
       context: { workspace: { id: "7" } },
     })
     // A workspace in the body never wins over the token's.
-    expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith({
-      ...statusInput,
-      workspaceId: "7",
-    })
+    expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
+      { ...statusInput, workspaceId: "7" },
+      { via: "token" },
+    )
 
     await find("public", "/v1/ads/entities/recommendations").handler?.({
       input: { network: "meta", level: "ad", ids: ["11"] },

@@ -48,7 +48,7 @@ vi.mock("@/orpc", () => ({
     },
   },
 }))
-vi.mock("@chatbotx.io/business", () => ({ exportAdsReport }))
+vi.mock("@chatbotx.io/business/ads-export", () => ({ exportAdsReport }))
 
 await import("@/features/ads/api/export")
 

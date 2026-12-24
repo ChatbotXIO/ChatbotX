@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversion publicitaire",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Ressources",
       "soon": "Bientôt",
       "backToMainMenu": "Menu principal",
-      "time": "Temps"
+      "time": "Temps",
+      "trackingLinks": "Liens de suivi"
     },
     "soon": {
       "campaigns": "Consultez vos campagnes, ensembles de publicités et publicités dans une arborescence, activez-les ou désactivez-les, et modifiez budgets et calendriers.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Le rapport compte plus de 10 000 lignes. Réduisez la période, le réseau, le canal ou les boîtes de réception pour le télécharger.",
         "rangeTooLong": "La période dépasse 366 jours. Choisissez-en une plus courte pour le télécharger.",
         "fileTooLarge": "Le fichier dépasserait 8 Mo. Choisissez moins de colonnes ou une période plus courte."
+      },
+      "printSummary": {
+        "dates": "Dates",
+        "search": "Recherche",
+        "allInboxes": "Toutes les boîtes"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "À améliorer",
         "openInNetwork": "Ouvrir dans le réseau publicitaire",
         "source": "Conseils envoyés par le réseau publicitaire, pas par nous."
+      }
+    },
+    "trackingLinks": {
+      "create": "Créer un lien",
+      "note": "Pour les réseaux que nous ne pouvons pas encore connecter : Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Les formats de lien suivent la documentation de chaque canal et n'ont pas encore été testés sur un vrai message.",
+      "empty": "Aucun lien de suivi pour l'instant.",
+      "deleted": "Lien supprimé",
+      "deleteTitle": "Supprimer ce lien ?",
+      "deleteBody": "Ses coûts saisis sont aussi supprimés. Les clients déjà comptés restent dans le rapport, sans nom de publicité.",
+      "linkUnavailable": "Cette boîte ne peut plus générer le lien (déconnectée, ou page, numéro ou nom du bot manquant).",
+      "columns": {
+        "ad": "Publicité",
+        "network": "Réseau",
+        "inbox": "Les clients écrivent à",
+        "actions": "Actions"
+      },
+      "actions": {
+        "copy": "Copier le lien",
+        "enterCost": "Saisir le coût",
+        "costs": "Coûts",
+        "viewReport": "Voir dans le rapport Ads",
+        "menuAria": "Actions pour {name}"
+      },
+      "form": {
+        "title": "Créer un lien de suivi",
+        "description": "Nommez la publicité, choisissez où les clients vous écrivent, puis collez le lien dans la publicité.",
+        "name": "Nom de la publicité",
+        "namePlaceholder": "Bannière Zalo janvier",
+        "campaign": "Nom de la campagne",
+        "network": "Réseau publicitaire",
+        "inbox": "Les clients écrivent à",
+        "inboxPlaceholder": "Choisir une boîte",
+        "noInbox": "Aucune boîte ne peut porter un lien de suivi. Connectez d'abord une boîte Messenger, Instagram, WhatsApp, Telegram ou LINE.",
+        "noTelegramInbox": "Telegram Ads ne peut renvoyer que vers un bot Telegram. Connectez d’abord une boîte Telegram."
+      },
+      "ready": {
+        "title": "Lien prêt",
+        "paste": "Collez ce lien dans la publicité :",
+        "counted": "Les clients qui touchent le lien puis envoient un message sont comptés pour cette publicité.",
+        "visibleRef": "Le client verra « /ref-… » saisi dans la zone de message et doit l'envoyer tel quel.",
+        "telegramBot": "Telegram Ads doit pointer vers un bot Telegram.",
+        "done": "Terminé"
+      },
+      "cost": {
+        "title": "Saisir le coût",
+        "from": "Du",
+        "to": "Au",
+        "amount": "Montant",
+        "currency": "Devise",
+        "hint": "Le coût est réparti également sur les jours choisis (le reste sur le dernier jour).",
+        "saved": "Coût enregistré"
+      },
+      "costs": {
+        "title": "Coûts",
+        "empty": "Aucun coût saisi pour l'instant.",
+        "range": "{from} au {to}",
+        "deleted": "Coût supprimé",
+        "deleteTitle": "Supprimer ce coût ?",
+        "deleteBody": "Le coût de ces jours est retiré du rapport."
+      },
+      "errors": {
+        "channelUnsupported": "Ce canal ne peut pas porter de lien de suivi.",
+        "nameTaken": "Un autre lien porte déjà ce nom.",
+        "limit": "La limite de liens de suivi est atteinte.",
+        "invalidDates": "Les dates ne sont pas valides : la date de fin ne peut pas précéder la date de début.",
+        "invalidAmount": "Le montant n'est pas valide.",
+        "overlap": "Un coût couvre déjà certains de ces jours.",
+        "currencyMismatch": "Le coût de ce lien est dans une autre devise. Utilisez la même devise.",
+        "generic": "Une erreur s'est produite. Veuillez réessayer.",
+        "telegramNeedsBot": "Telegram Ads ne peut renvoyer que vers un bot Telegram. Choisissez une boîte Telegram.",
+        "invalidDate": "Saisissez une date valide."
+      },
+      "edit": {
+        "title": "Modifier le lien de suivi",
+        "saved": "Lien enregistré"
       }
     }
   },

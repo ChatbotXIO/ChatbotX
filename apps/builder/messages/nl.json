@@ -3050,7 +3050,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Advertentieconversie",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Bronnen",
       "soon": "Binnenkort",
       "backToMainMenu": "Hoofdmenu",
-      "time": "Tijd"
+      "time": "Tijd",
+      "trackingLinks": "Trackinglinks"
     },
     "soon": {
       "campaigns": "Bekijk je campagnes, advertentiesets en advertenties in één boom, zet ze aan of uit en bewerk budgetten en schema's.",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Het rapport heeft meer dan 10.000 rijen. Beperk de periode, het netwerk, het kanaal of de inboxen om het te downloaden.",
         "rangeTooLong": "De periode is langer dan 366 dagen. Kies een kortere om het te downloaden.",
         "fileTooLarge": "Het bestand zou groter zijn dan 8 MB. Kies minder kolommen of een kortere periode."
+      },
+      "printSummary": {
+        "dates": "Datums",
+        "search": "Zoeken",
+        "allInboxes": "Alle inboxen"
       }
     },
     "entity": {
@@ -4744,6 +4753,82 @@
         "title": "Kan beter",
         "openInNetwork": "Openen in het advertentienetwerk",
         "source": "Advies van het advertentienetwerk, niet van ons."
+      }
+    },
+    "trackingLinks": {
+      "create": "Link maken",
+      "note": "Voor netwerken die we nog niet kunnen koppelen: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "De linkindelingen volgen de documentatie van elk kanaal en zijn nog niet getest met een echt bericht.",
+      "empty": "Nog geen trackinglinks.",
+      "deleted": "Link verwijderd",
+      "deleteTitle": "Deze link verwijderen?",
+      "deleteBody": "De bijbehorende kosten worden ook verwijderd. Al getelde klanten blijven in het rapport, zonder advertentienaam.",
+      "linkUnavailable": "Deze inbox kan de link niet meer maken (losgekoppeld, of pagina, nummer of botnaam ontbreekt).",
+      "columns": {
+        "ad": "Advertentie",
+        "network": "Netwerk",
+        "inbox": "Klanten sturen bericht naar",
+        "actions": "Acties"
+      },
+      "actions": {
+        "copy": "Link kopiëren",
+        "enterCost": "Kosten invoeren",
+        "costs": "Kosten",
+        "viewReport": "Bekijken in Ads-rapport",
+        "menuAria": "Acties voor {name}"
+      },
+      "form": {
+        "title": "Trackinglink maken",
+        "description": "Geef de advertentie een naam, kies waar klanten je berichten en plak de link in de advertentie.",
+        "name": "Naam van de advertentie",
+        "namePlaceholder": "Banner Zalo januari",
+        "campaign": "Campagnenaam",
+        "network": "Advertentienetwerk",
+        "inbox": "Klanten sturen bericht naar",
+        "inboxPlaceholder": "Kies een inbox",
+        "noInbox": "Geen enkele inbox kan een trackinglink dragen. Koppel eerst een Messenger-, Instagram-, WhatsApp-, Telegram- of LINE-inbox.",
+        "noTelegramInbox": "Telegram Ads kan alleen naar een Telegram-bot linken. Koppel eerst een Telegram-inbox."
+      },
+      "ready": {
+        "title": "Link klaar",
+        "paste": "Plak deze link in de advertentie:",
+        "counted": "Klanten die op de link tikken en dan een bericht sturen, worden voor deze advertentie geteld.",
+        "visibleRef": "De klant ziet \"/ref-…\" in het berichtvak staan en moet dit ongewijzigd versturen.",
+        "telegramBot": "Telegram Ads moet naar een Telegram-bot linken.",
+        "done": "Klaar"
+      },
+      "cost": {
+        "title": "Kosten invoeren",
+        "from": "Vanaf datum",
+        "to": "Tot datum",
+        "amount": "Bedrag",
+        "currency": "Valuta",
+        "hint": "De kosten worden gelijk verdeeld over de gekozen dagen (de rest op de laatste dag).",
+        "saved": "Kosten opgeslagen"
+      },
+      "costs": {
+        "title": "Kosten",
+        "empty": "Nog geen kosten ingevoerd.",
+        "range": "{from} tot {to}",
+        "deleted": "Kostenpost verwijderd",
+        "deleteTitle": "Deze kostenpost verwijderen?",
+        "deleteBody": "De kosten van deze dagen worden uit het rapport gehaald."
+      },
+      "errors": {
+        "channelUnsupported": "Dit kanaal kan geen trackinglink dragen.",
+        "nameTaken": "Een andere link heeft al deze naam.",
+        "limit": "De limiet voor trackinglinks is bereikt.",
+        "invalidDates": "De datums zijn ongeldig: de einddatum mag niet voor de startdatum liggen.",
+        "invalidAmount": "Het bedrag is ongeldig.",
+        "overlap": "Een kostenpost dekt al enkele van deze dagen.",
+        "currencyMismatch": "De kosten van deze link staan in een andere valuta. Gebruik dezelfde valuta.",
+        "generic": "Er ging iets mis. Probeer het opnieuw.",
+        "telegramNeedsBot": "Telegram Ads kan alleen naar een Telegram-bot linken. Kies een Telegram-inbox.",
+        "invalidDate": "Voer een geldige datum in."
+      },
+      "edit": {
+        "title": "Trackinglink bewerken",
+        "saved": "Link opgeslagen"
       }
     }
   },

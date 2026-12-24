@@ -24,6 +24,11 @@ import type {
   AttributedAdsNetworkCapabilities,
   AttributedAdsNetworkCoverage,
 } from "./attributed-ads-schema"
+import {
+  isTrackingLinkNetwork,
+  readTrackingLinkData,
+  TRACKING_LINK_CAPABILITIES,
+} from "./attributed-ads-tracking-links"
 import type { WholeLocalDays } from "./time-buckets"
 
 /** A Meta ad of the ad snapshots: where Meta lists it now, and its whole delivery in its account's currency. */
@@ -48,6 +53,8 @@ export type NetworkData = {
   googleRows: GoogleNetworkRow[]
   /** Google's ads, read only for a campaign or ad group report narrowed by a channel or inboxes: the rows sum the matching ones. */
   googleAds: GoogleNetworkRow[]
+  /** Tracking links (Zalo, LINE, Telegram) as ad rows, with the cost entered for the range. */
+  trackingLinkRows: AdsNetworkRow[]
   coverage: AttributedAdsNetworkCoverage[]
 }
 
@@ -390,16 +397,19 @@ const notSupported = (network: ContactActivityAdProvider): Coverage => ({
 
 const ALL_LEVELS: AdsLevel[] = ["campaign", "adSet", "ad"]
 
-/** What each network supports in this report, from its adapter (none for TikTok), and which of its operations this API performs. */
+/** What each network supports in this report, from its adapter (none for TikTok; typed-in spend for a tracking-link network), and which of its operations this API performs. */
 export function networkCapabilitiesOf(
   network: ContactActivityAdProvider,
 ): AttributedAdsNetworkCapabilities {
   const adapter = adsAdapterOf(network)
+  const capabilities = isTrackingLinkNetwork(network)
+    ? TRACKING_LINK_CAPABILITIES
+    : adapter?.capabilities
   return {
     network,
     levels: ALL_LEVELS,
-    columns: adapter?.capabilities.columns ?? {},
-    actions: adapter?.capabilities.actions ?? {},
+    columns: capabilities?.columns ?? {},
+    actions: capabilities?.actions ?? {},
     operations: [
       ...(adapter?.updateEntityStatus ? ["updateEntityStatus" as const] : []),
       ...(adapter?.readRecommendations
@@ -422,11 +432,13 @@ export async function readNetworkData(input: {
   network: ContactActivityAdProvider | undefined
   level: AdsLevel
   isNarrowed: boolean
+  /** The workspace timezone: the days of tracking-link cost entries. */
+  timezone: string
 }): Promise<NetworkData> {
   const { workspaceId, days, level, isNarrowed } = input
   const wants = (network: ContactActivityAdProvider): boolean =>
     input.network === undefined || input.network === network
-  const [meta, google] = await Promise.all([
+  const [meta, google, trackingLinks] = await Promise.all([
     wants("meta")
       ? readSafely(
           "meta",
@@ -443,16 +455,25 @@ export async function readNetworkData(input: {
           { googleRows: [], googleAds: [] },
         )
       : null,
+    readTrackingLinkData({
+      workspaceId,
+      days,
+      level,
+      timezone: input.timezone,
+      wants,
+    }),
   ])
   return {
     metaAds: meta?.value.metaAds ?? [],
     metaRows: meta?.value.metaRows ?? [],
     googleRows: google?.value.googleRows ?? [],
     googleAds: google?.value.googleAds ?? [],
+    trackingLinkRows: trackingLinks.rows,
     coverage: [
       ...(meta ? [meta.coverage] : []),
       ...(google ? [google.coverage] : []),
       ...(wants("tiktok") ? [notSupported("tiktok")] : []),
+      ...trackingLinks.coverage,
     ],
   }
 }

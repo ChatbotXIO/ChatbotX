@@ -888,7 +888,8 @@
       "groupResources": "Resurse",
       "soon": "În curând",
       "backToMainMenu": "Meniu principal",
-      "time": "Timp"
+      "time": "Timp",
+      "trackingLinks": "Linkuri de urmărire"
     },
     "soon": {
       "campaigns": "Vezi campaniile, seturile de anunțuri și anunțurile într-un singur arbore, pornește-le sau oprește-le și editează bugetele și programările.",
@@ -1443,7 +1444,7 @@
         "delivery": "Livrare: {status}",
         "switchOn": "Comutator: pornit",
         "switchOff": "Comutator: oprit",
-        "review": "{count, plural, one {# notă de revizuire} few {# note de revizuire} other {# de note de revizuire}}"
+        "review": "{count, plural, one {# notă de revizuire} other {# de note de revizuire}}"
       },
       "drill": {
         "label": "Vizualizare în",
@@ -1500,6 +1501,11 @@
         "tooManyRows": "Raportul are peste 10.000 de rânduri. Restrânge intervalul, rețeaua, canalul sau inbox-urile pentru a-l descărca.",
         "rangeTooLong": "Intervalul depășește 366 de zile. Alege unul mai scurt pentru a-l descărca.",
         "fileTooLarge": "Fișierul ar depăși 8 MB. Alege mai puține coloane sau un interval mai scurt."
+      },
+      "printSummary": {
+        "dates": "Date",
+        "search": "Căutare",
+        "allInboxes": "Toate căsuțele"
       }
     },
     "entity": {
@@ -1535,14 +1541,14 @@
       },
       "bulk": {
         "label": "Rânduri selectate",
-        "selected": "{count, plural, one {# rând selectat} few {# rânduri selectate} other {# de rânduri selectate}}",
+        "selected": "{count, plural, one {# rând selectat} other {# de rânduri selectate}}",
         "max": "Cel mult {max} rânduri odată",
         "turnOn": "Pornește",
         "turnOff": "Oprește",
         "clear": "Golește selecția"
       },
       "confirm": {
-        "title": "{count, plural, one {Pornești # element?} few {Pornești # elemente?} other {Pornești # de elemente?}}",
+        "title": "{count, plural, one {Pornești # element?} other {Pornești # de elemente?}}",
         "body": "Odată pornit, poate începe imediat să cheltuiască bugetul de publicitate.",
         "action": "{count, plural, one {Pornește} other {Pornește #}}"
       },
@@ -1552,6 +1558,82 @@
         "title": "Necesită îmbunătățiri",
         "openInNetwork": "Deschide în rețeaua de publicitate",
         "source": "Sfaturi trimise de rețeaua de publicitate, nu de noi."
+      }
+    },
+    "trackingLinks": {
+      "create": "Creează link",
+      "note": "Pentru rețelele pe care nu le putem conecta încă: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Formatele linkurilor urmează documentația fiecărui canal și nu au fost încă testate pe un mesaj real.",
+      "empty": "Încă nu există linkuri de urmărire.",
+      "deleted": "Link șters",
+      "deleteTitle": "Ștergi acest link?",
+      "deleteBody": "Intrările lui de cost se șterg și ele. Clienții deja numărați rămân în raport, fără numele reclamei.",
+      "linkUnavailable": "Această căsuță nu mai poate crea linkul (deconectată sau lipsește pagina, numărul ori numele botului).",
+      "columns": {
+        "ad": "Reclamă",
+        "network": "Rețea",
+        "inbox": "Clienții scriu către",
+        "actions": "Acțiuni"
+      },
+      "actions": {
+        "copy": "Copiază linkul",
+        "enterCost": "Introdu costul",
+        "costs": "Costuri",
+        "viewReport": "Vezi în raportul Ads",
+        "menuAria": "Acțiuni pentru {name}"
+      },
+      "form": {
+        "title": "Creează un link de urmărire",
+        "description": "Dă un nume reclamei, alege unde îți scriu clienții și lipește linkul în reclamă.",
+        "name": "Numele reclamei",
+        "namePlaceholder": "Banner Zalo ianuarie",
+        "campaign": "Numele campaniei",
+        "network": "Rețea de reclame",
+        "inbox": "Clienții scriu către",
+        "inboxPlaceholder": "Alege o căsuță",
+        "noInbox": "Nicio căsuță nu poate purta un link de urmărire. Conectează mai întâi o căsuță Messenger, Instagram, WhatsApp, Telegram sau LINE.",
+        "noTelegramInbox": "Telegram Ads poate trimite doar către un bot Telegram. Conectați mai întâi o căsuță Telegram."
+      },
+      "ready": {
+        "title": "Link gata",
+        "paste": "Lipește acest link în reclamă:",
+        "counted": "Clienții care ating linkul și apoi trimit un mesaj sunt numărați pentru această reclamă.",
+        "visibleRef": "Clientul va vedea \"/ref-…\" scris în câmpul de mesaj și trebuie să îl trimită nemodificat.",
+        "telegramBot": "Telegram Ads trebuie să trimită către un bot Telegram.",
+        "done": "Gata"
+      },
+      "cost": {
+        "title": "Introdu costul",
+        "from": "De la data",
+        "to": "Până la data",
+        "amount": "Sumă",
+        "currency": "Monedă",
+        "hint": "Costul se împarte egal pe zilele alese (restul în ultima zi).",
+        "saved": "Cost salvat"
+      },
+      "costs": {
+        "title": "Costuri",
+        "empty": "Niciun cost introdus încă.",
+        "range": "{from} – {to}",
+        "deleted": "Intrare de cost ștearsă",
+        "deleteTitle": "Ștergi această intrare de cost?",
+        "deleteBody": "Costul acestor zile este scos din raport."
+      },
+      "errors": {
+        "channelUnsupported": "Acest canal nu poate purta un link de urmărire.",
+        "nameTaken": "Alt link are deja acest nume.",
+        "limit": "S-a atins limita de linkuri de urmărire.",
+        "invalidDates": "Datele nu sunt valide: data de final nu poate fi înaintea celei de început.",
+        "invalidAmount": "Suma nu este validă.",
+        "overlap": "O intrare de cost acoperă deja unele dintre aceste zile.",
+        "currencyMismatch": "Costul acestui link este în altă monedă. Folosește aceeași monedă.",
+        "generic": "Ceva nu a mers. Încearcă din nou.",
+        "telegramNeedsBot": "Telegram Ads poate trimite doar către un bot Telegram. Alegeți o căsuță Telegram.",
+        "invalidDate": "Introduceți o dată validă."
+      },
+      "edit": {
+        "title": "Editați linkul de urmărire",
+        "saved": "Link salvat"
       }
     }
   },
@@ -3238,7 +3320,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Conversie anunț",
       "lastUserInputTypes": {

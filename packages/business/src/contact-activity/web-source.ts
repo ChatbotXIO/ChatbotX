@@ -67,6 +67,60 @@ const toWebParam = (
     : undefined
 }
 
+/**
+ * Ad click ids a landing page address can carry, in the order one is picked:
+ * Google's `gclid`, then `wbraid` (iOS app to web), then `gbraid` (Google's
+ * own order); Meta's `fbclid`; TikTok's `ttclid`. Docs only, not checked on a
+ * real payload: Google adds them with auto-tagging (support.google.com
+ * answer 9744275), Meta "when a user clicks an ad" (Conversions API fbc doc),
+ * TikTok with "Click ID auto-attachment" or the `__CLICKID__` macro. None of
+ * them names the ad, so the click is "Ad unknown". They go to the click log,
+ * never to the activity dictionary (see {@link WEB_PARAM_ALLOW_LIST}).
+ */
+const WEB_CLICK_ID_PARAMS = [
+  { name: "gclid", provider: "google" },
+  { name: "wbraid", provider: "google" },
+  { name: "gbraid", provider: "google" },
+  { name: "fbclid", provider: "meta" },
+  { name: "ttclid", provider: "tiktok" },
+] as const
+
+export type WebClickId = {
+  provider: (typeof WEB_CLICK_ID_PARAMS)[number]["provider"]
+  clickIdType: (typeof WEB_CLICK_ID_PARAMS)[number]["name"]
+  clickId: string
+}
+
+/**
+ * The ad click ids of a page address, at most one per network (the first
+ * present one of the network, in {@link WEB_CLICK_ID_PARAMS} order). A value
+ * is kept under the same rules as a campaign parameter (not empty, no control
+ * character, at most {@link WEB_PARAM_VALUE_MAX_BYTES}); no network documents
+ * a length, so a longer one is dropped and reported through `onDropped`.
+ */
+export const readWebClickIds = (
+  raw: string | null | undefined,
+  onDropped?: (dropped: { name: string; bytes: number }) => void,
+): WebClickId[] => {
+  const url = raw ? parseWebUrl(raw) : undefined
+  if (!url) {
+    return []
+  }
+  const found = new Map<WebClickId["provider"], WebClickId>()
+  for (const { name, provider } of WEB_CLICK_ID_PARAMS) {
+    const rawValue = url.searchParams.get(name)?.trim()
+    if (!rawValue || found.has(provider)) {
+      continue
+    }
+    if (!toWebParam(name, rawValue)) {
+      onDropped?.({ name, bytes: byteLength(rawValue) })
+      continue
+    }
+    found.set(provider, { provider, clickIdType: name, clickId: rawValue })
+  }
+  return [...found.values()]
+}
+
 const isAllowListedParam = (name: string): boolean =>
   WEB_PARAM_ALLOW_LIST.some((allowed) => allowed === name)
 

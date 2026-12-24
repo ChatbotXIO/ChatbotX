@@ -1,9 +1,11 @@
 /*
  * Printing an Ads report page (the Print button, `window.print()`): only the
- * page's own content, the table whole (no scrolling box, nothing pinned), its
- * header repeated on every sheet and the totals once at the end. Filters,
- * notices, the chosen columns and the totals stay; buttons, menus and paging
- * (`ads-print-hide`) are left off the paper.
+ * page's own content, the table whole and as wide as the sheet (no scrolling
+ * box, nothing pinned, smaller type, headers and cells wrap so every chosen
+ * column fits), its header repeated on every sheet and the totals once at the
+ * end. The filter summary (`AdsPrintFilterSummary`), the data notes, the
+ * chosen columns and the totals stay; controls, the "how this page counts"
+ * tip, menus, switches and paging (`ads-print-hide`) are left off the paper.
  */
 @media print {
   @page {
@@ -23,7 +25,9 @@
   }
 
   .ads-print-page .ads-print-hide,
-  .ads-print-page [data-slot="dropdown-menu-trigger"] {
+  .ads-print-page [data-slot="dropdown-menu-trigger"],
+  .ads-print-page [data-slot="switch"],
+  .ads-print-page [data-slot="checkbox"] {
     display: none !important;
   }
 
@@ -31,6 +35,23 @@
   .ads-print-page [data-testid="ads-attributed-table"] {
     max-height: none !important;
     overflow: visible !important;
+  }
+
+  .ads-print-page table {
+    width: 100% !important;
+    font-size: 7.5pt;
+    table-layout: auto;
+  }
+
+  .ads-print-page th,
+  .ads-print-page td {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 2px 4px !important;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+    box-shadow: none !important;
   }
 
   .ads-print-page .sticky {

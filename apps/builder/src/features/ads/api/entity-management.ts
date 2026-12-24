@@ -1,7 +1,7 @@
 import {
   getAdsEntityRecommendations,
   updateAdsEntityStatus,
-} from "@chatbotx.io/business"
+} from "@chatbotx.io/business/ads-entity-management"
 import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
@@ -43,7 +43,10 @@ export const adsEntityManagementAPI = {
     .output(updateEntityStatusOutputSchema)
     .errors(possibleErrorsOnMutatingResource)
     .handler(({ context, input }) =>
-      updateAdsEntityStatus(input, { userId: context.user.id }),
+      updateAdsEntityStatus(input, {
+        via: "builder",
+        userId: context.user.id,
+      }),
     ),
 
   getEntityRecommendations: authorizedAPI

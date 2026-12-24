@@ -119,9 +119,15 @@ export type AdsStatusWriteRow = EntityStatusResult & {
 
 type WorkspaceScoped<T> = Omit<T, "network"> & { workspaceId: string }
 
-/** Changes the objects' own switch: every id resolved through the workspace's own accounts first, read back after. */
+/**
+ * Changes the objects' own switch: every id resolved through the workspace's
+ * own accounts first, read back after. `settled` receives each group of rows
+ * as soon as it is final (an account's writes done, or ids refused before any
+ * write), so they are audited even when a later account throws.
+ */
 export type AdsStatusWriter = (
   input: WorkspaceScoped<UpdateEntityStatusInput>,
+  settled: (rows: AdsStatusWriteRow[]) => Promise<void>,
 ) => Promise<AdsStatusWriteRow[]>
 
 /** The network's own advice for the objects, after the same resolution. */
@@ -154,6 +160,11 @@ export const ADS_REPORTING_ADAPTERS = {
   meta: metaReportingAdapter,
   google: googleReportingAdapter,
   tiktok: null,
+  // No reporting API we read: their only numbers are tracking-link cost
+  // entries (`ads-attribution/attributed-ads-tracking-links.ts`).
+  zalo: null,
+  line: null,
+  telegram: null,
 } as const satisfies Record<AdsNetwork, AdsReportingAdapter<unknown> | null>
 
 /** The adapter of a network, without its read (whose signature is the network's own). */

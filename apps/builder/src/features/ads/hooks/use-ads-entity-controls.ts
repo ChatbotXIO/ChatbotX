@@ -19,8 +19,9 @@ import { entityIdOf, rowSupports, switchStateOf } from "../lib/ads-entity-rows"
 
 type TargetStatus = "active" | "paused"
 
-/** A row's last answer, and until when (epoch ms) the network wants it left alone. */
+/** A row's last answer, when it came (epoch ms), and until when the network wants it left alone. */
 export type AdsEntityRowResult = EntityStatusResult & {
+  answeredAt: number
   waitUntil: number | null
 }
 
@@ -127,6 +128,7 @@ export function useAdsEntityControls(input: {
             if (key) {
               next.set(key, {
                 ...result,
+                answeredAt: at,
                 waitUntil:
                   result.retryAfterSeconds === undefined
                     ? null
@@ -183,6 +185,21 @@ export function useAdsEntityControls(input: {
     }
   }
 
+  // When each network's statuses in the report were read (epoch ms).
+  const networkReadAt = new Map(
+    report?.networkCoverage.flatMap((entry) =>
+      entry.dataAsOf ? [[entry.network, Date.parse(entry.dataAsOf)]] : [],
+    ) ?? [],
+  )
+  /** The row's answer, while no report read after it has come in. */
+  const answerNewerThanReport = (row: AttributedAdsRow) => {
+    const answer = results.get(row.key)
+    const readAt = row.network ? networkReadAt.get(row.network) : undefined
+    return answer && (readAt === undefined || readAt <= answer.answeredAt)
+      ? answer
+      : undefined
+  }
+
   const rowsByKey = new Map(report?.rows.map((row) => [row.key, row]) ?? [])
   const selectedRows = [...selected].flatMap((key) => {
     const row = rowsByKey.get(key)
@@ -192,9 +209,9 @@ export function useAdsEntityControls(input: {
   return {
     canSwitch,
     isPending: mutation.isPending,
-    /** The switch as the network last showed it: the row's answer when there is one, else the report's. */
+    /** The switch as the network last showed it: the row's answer until a report read after it arrives, then the report's. */
     isOn: (row: AttributedAdsRow): boolean => {
-      const answer = results.get(row.key)?.configuredStatus
+      const answer = answerNewerThanReport(row)?.configuredStatus
       return (
         switchStateOf(answer ?? row.networkData?.configuredStatus ?? null) ??
         false

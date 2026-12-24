@@ -3406,7 +3406,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "廣告轉換",
       "lastUserInputTypes": {
@@ -4682,7 +4685,8 @@
       "groupResources": "資源",
       "soon": "即將推出",
       "backToMainMenu": "主選單",
-      "time": "時間"
+      "time": "時間",
+      "trackingLinks": "追蹤連結"
     },
     "soon": {
       "campaigns": "在一棵樹中檢視行銷活動、廣告組合和廣告，可開關各層級並編輯預算與排程。",
@@ -5237,7 +5241,7 @@
         "delivery": "投放：{status}",
         "switchOn": "開關：開",
         "switchOff": "開關：關",
-        "review": "{count, plural, other {# 則審查備註}}"
+        "review": "{count, plural, one {# 則審查備註} other {# 則審查備註}}"
       },
       "drill": {
         "label": "目前檢視範圍",
@@ -5294,6 +5298,11 @@
         "tooManyRows": "報告超過 10,000 列。請縮小時間範圍、廣告網路、管道或收件匣後再下載。",
         "rangeTooLong": "時間範圍超過 366 天。請選擇較短的範圍後再下載。",
         "fileTooLarge": "檔案將超過 8 MB。請減少欄數或縮短時間範圍。"
+      },
+      "printSummary": {
+        "dates": "日期",
+        "search": "搜尋",
+        "allInboxes": "所有收件匣"
       }
     },
     "entity": {
@@ -5329,14 +5338,14 @@
       },
       "bulk": {
         "label": "已選取的列",
-        "selected": "已選取 {count} 列",
+        "selected": "{count, plural, one {已選取 # 列} other {已選取 # 列}}",
         "max": "一次最多 {max} 列",
         "turnOn": "開啟",
         "turnOff": "關閉",
         "clear": "清除選取"
       },
       "confirm": {
-        "title": "開啟 {count} 項？",
+        "title": "{count, plural, one {開啟 # 項？} other {開啟 # 項？}}",
         "body": "開啟後可能會立即開始消耗廣告預算。",
         "action": "{count, plural, one {開啟} other {開啟 # 項}}"
       },
@@ -5346,6 +5355,82 @@
         "title": "需要改善",
         "openInNetwork": "在廣告網路中開啟",
         "source": "建議來自廣告網路，而非我們。"
+      }
+    },
+    "trackingLinks": {
+      "create": "建立連結",
+      "note": "適用於我們暫時無法串接的網路：Zalo Ads、LINE Ads、Telegram Ads。",
+      "docsNote": "連結格式依據各管道的文件，尚未在真實訊息上測試。",
+      "empty": "尚無追蹤連結。",
+      "deleted": "連結已刪除",
+      "deleteTitle": "刪除此連結？",
+      "deleteBody": "它的費用紀錄也會一併刪除。已統計的客戶仍保留在報表中，但不再顯示廣告名稱。",
+      "linkUnavailable": "此收件匣已無法產生連結（已中斷連線，或缺少粉絲專頁、號碼或機器人名稱）。",
+      "columns": {
+        "ad": "廣告",
+        "network": "網路",
+        "inbox": "客戶傳訊到",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "複製連結",
+        "enterCost": "輸入費用",
+        "costs": "費用",
+        "viewReport": "在廣告報表中檢視",
+        "menuAria": "{name} 的操作"
+      },
+      "form": {
+        "title": "建立追蹤連結",
+        "description": "為廣告命名，選擇客戶傳訊的位置，然後把連結貼到廣告中。",
+        "name": "廣告名稱",
+        "namePlaceholder": "Zalo 一月橫幅",
+        "campaign": "活動名稱",
+        "network": "廣告網路",
+        "inbox": "客戶傳訊到",
+        "inboxPlaceholder": "選擇收件匣",
+        "noInbox": "沒有可承載追蹤連結的收件匣。請先連接 Messenger、Instagram、WhatsApp、Telegram 或 LINE 收件匣。",
+        "noTelegramInbox": "Telegram 廣告只能連結到 Telegram 機器人。請先連接一個 Telegram 收件匣。"
+      },
+      "ready": {
+        "title": "連結已就緒",
+        "paste": "把此連結貼到廣告中：",
+        "counted": "點擊連結後傳送訊息的客戶會計入此廣告。",
+        "visibleRef": "客戶會看到訊息框中已輸入「/ref-…」，必須原樣傳送。",
+        "telegramBot": "Telegram 廣告必須連結到 Telegram 機器人。",
+        "done": "完成"
+      },
+      "cost": {
+        "title": "輸入費用",
+        "from": "開始日期",
+        "to": "結束日期",
+        "amount": "金額",
+        "currency": "幣別",
+        "hint": "費用將平均分配到所選日期（餘數計入最後一天）。",
+        "saved": "費用已儲存"
+      },
+      "costs": {
+        "title": "費用",
+        "empty": "尚未輸入費用。",
+        "range": "{from} 至 {to}",
+        "deleted": "費用紀錄已刪除",
+        "deleteTitle": "刪除此費用紀錄？",
+        "deleteBody": "這些日期的費用將從報表中移除。"
+      },
+      "errors": {
+        "channelUnsupported": "此管道無法承載追蹤連結。",
+        "nameTaken": "已有另一個連結使用此名稱。",
+        "limit": "已達追蹤連結數量上限。",
+        "invalidDates": "日期無效：結束日期不能早於開始日期。",
+        "invalidAmount": "金額無效。",
+        "overlap": "已有費用紀錄涵蓋其中部分日期。",
+        "currencyMismatch": "此連結的費用使用另一種幣別，請使用相同幣別。",
+        "generic": "發生錯誤，請再試一次。",
+        "telegramNeedsBot": "Telegram 廣告只能連結到 Telegram 機器人。請選擇一個 Telegram 收件匣。",
+        "invalidDate": "請輸入有效日期。"
+      },
+      "edit": {
+        "title": "編輯追蹤連結",
+        "saved": "連結已儲存"
       }
     }
   },

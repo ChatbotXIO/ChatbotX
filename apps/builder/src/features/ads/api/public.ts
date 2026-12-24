@@ -84,6 +84,7 @@ import {
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
 import { adsReportingPublicRouter } from "./public-reporting"
+import { adsTrackingLinksPublicRouter } from "./public-tracking-links"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 
@@ -614,4 +615,5 @@ export const adsPublicRouter = {
   ...adsAnalyticsPublicRouter,
   ...adsCampaignPublicRouter,
   ...adsEntityManagementPublicRouter,
+  ...adsTrackingLinksPublicRouter,
 }

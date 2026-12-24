@@ -113,6 +113,7 @@ export async function buildAdsAttributedAds(
         network: input.network,
         level,
         isNarrowed,
+        timezone,
       }),
     ])
   const retentionCutoff = factRetentionCutoff()

@@ -1265,7 +1265,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Konversi iklan",
       "lastUserInputTypes": {
@@ -4080,7 +4083,8 @@
       "groupResources": "Sumber daya",
       "soon": "Segera",
       "backToMainMenu": "Menu utama",
-      "time": "Waktu"
+      "time": "Waktu",
+      "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
       "campaigns": "Lihat kampanye, set iklan, dan iklan dalam satu pohon, nyalakan atau matikan, serta ubah anggaran dan jadwal.",
@@ -4635,7 +4639,7 @@
         "delivery": "Penayangan: {status}",
         "switchOn": "Sakelar: aktif",
         "switchOff": "Sakelar: nonaktif",
-        "review": "{count, plural, other {# catatan peninjauan}}"
+        "review": "{count, plural, one {# catatan peninjauan} other {# catatan peninjauan}}"
       },
       "drill": {
         "label": "Melihat di dalam",
@@ -4692,6 +4696,11 @@
         "tooManyRows": "Laporan memiliki lebih dari 10.000 baris. Persempit rentang, jaringan, saluran, atau kotak masuk untuk mengunduhnya.",
         "rangeTooLong": "Rentang lebih dari 366 hari. Pilih rentang yang lebih pendek untuk mengunduhnya.",
         "fileTooLarge": "File akan lebih besar dari 8 MB. Pilih lebih sedikit kolom atau rentang yang lebih pendek."
+      },
+      "printSummary": {
+        "dates": "Tanggal",
+        "search": "Pencarian",
+        "allInboxes": "Semua kotak masuk"
       }
     },
     "entity": {
@@ -4727,14 +4736,14 @@
       },
       "bulk": {
         "label": "Baris terpilih",
-        "selected": "{count} baris dipilih",
+        "selected": "{count, plural, one {# baris dipilih} other {# baris dipilih}}",
         "max": "Maksimal {max} baris sekaligus",
         "turnOn": "Aktifkan",
         "turnOff": "Nonaktifkan",
         "clear": "Hapus pilihan"
       },
       "confirm": {
-        "title": "Aktifkan {count} item?",
+        "title": "{count, plural, one {Aktifkan # item?} other {Aktifkan # item?}}",
         "body": "Setelah aktif, iklan bisa langsung mulai memakai anggaran iklan Anda.",
         "action": "{count, plural, one {Aktifkan} other {Aktifkan #}}"
       },
@@ -4744,6 +4753,82 @@
         "title": "Perlu ditingkatkan",
         "openInNetwork": "Buka di jaringan iklan",
         "source": "Saran dari jaringan iklan, bukan dari kami."
+      }
+    },
+    "trackingLinks": {
+      "create": "Buat tautan",
+      "note": "Untuk jaringan yang belum bisa kami hubungkan: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Format tautan mengikuti dokumentasi tiap kanal dan belum diuji pada pesan sungguhan.",
+      "empty": "Belum ada tautan pelacakan.",
+      "deleted": "Tautan dihapus",
+      "deleteTitle": "Hapus tautan ini?",
+      "deleteBody": "Catatan biayanya ikut dihapus. Pelanggan yang sudah terhitung tetap ada di laporan, tanpa nama iklan.",
+      "linkUnavailable": "Kotak masuk ini tidak lagi bisa membuat tautan (terputus, atau halaman, nomor, atau nama bot hilang).",
+      "columns": {
+        "ad": "Iklan",
+        "network": "Jaringan",
+        "inbox": "Pelanggan mengirim pesan ke",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "copy": "Salin tautan",
+        "enterCost": "Masukkan biaya",
+        "costs": "Biaya",
+        "viewReport": "Lihat di laporan Ads",
+        "menuAria": "Tindakan untuk {name}"
+      },
+      "form": {
+        "title": "Buat tautan pelacakan",
+        "description": "Beri nama iklan, pilih tempat pelanggan mengirim pesan, lalu tempel tautan ke iklan.",
+        "name": "Nama iklan",
+        "namePlaceholder": "Banner Zalo Januari",
+        "campaign": "Nama kampanye",
+        "network": "Jaringan iklan",
+        "inbox": "Pelanggan mengirim pesan ke",
+        "inboxPlaceholder": "Pilih kotak masuk",
+        "noInbox": "Tidak ada kotak masuk yang bisa membawa tautan pelacakan. Hubungkan dulu kotak masuk Messenger, Instagram, WhatsApp, Telegram, atau LINE.",
+        "noTelegramInbox": "Telegram Ads hanya bisa menautkan ke bot Telegram. Hubungkan kotak masuk Telegram terlebih dahulu."
+      },
+      "ready": {
+        "title": "Tautan siap",
+        "paste": "Tempel tautan ini ke iklan:",
+        "counted": "Pelanggan yang mengetuk tautan lalu mengirim pesan dihitung untuk iklan ini.",
+        "visibleRef": "Pelanggan akan melihat \"/ref-…\" sudah diketik di kotak pesan dan harus mengirimnya tanpa diubah.",
+        "telegramBot": "Telegram Ads harus mengarah ke bot Telegram.",
+        "done": "Selesai"
+      },
+      "cost": {
+        "title": "Masukkan biaya",
+        "from": "Dari tanggal",
+        "to": "Sampai tanggal",
+        "amount": "Jumlah",
+        "currency": "Mata uang",
+        "hint": "Biaya dibagi rata ke hari yang dipilih (sisanya di hari terakhir).",
+        "saved": "Biaya disimpan"
+      },
+      "costs": {
+        "title": "Biaya",
+        "empty": "Belum ada biaya yang dimasukkan.",
+        "range": "{from} sampai {to}",
+        "deleted": "Biaya dihapus",
+        "deleteTitle": "Hapus biaya ini?",
+        "deleteBody": "Biaya hari-hari ini dihapus dari laporan."
+      },
+      "errors": {
+        "channelUnsupported": "Kanal ini tidak bisa membawa tautan pelacakan.",
+        "nameTaken": "Tautan lain sudah memakai nama ini.",
+        "limit": "Batas tautan pelacakan tercapai.",
+        "invalidDates": "Tanggal tidak valid: tanggal akhir tidak boleh sebelum tanggal mulai.",
+        "invalidAmount": "Jumlah tidak valid.",
+        "overlap": "Sebuah biaya sudah mencakup sebagian hari ini.",
+        "currencyMismatch": "Biaya tautan ini dalam mata uang lain. Gunakan mata uang yang sama.",
+        "generic": "Terjadi kesalahan. Silakan coba lagi.",
+        "telegramNeedsBot": "Telegram Ads hanya bisa menautkan ke bot Telegram. Pilih kotak masuk Telegram.",
+        "invalidDate": "Masukkan tanggal yang valid."
+      },
+      "edit": {
+        "title": "Edit tautan pelacakan",
+        "saved": "Tautan disimpan"
       }
     }
   },

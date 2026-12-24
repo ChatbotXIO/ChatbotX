@@ -1492,7 +1492,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Annonskonvertering",
       "contactCreatedDate": "Datum då kontakten skapades",
@@ -2396,7 +2399,8 @@
       "groupResources": "Resurser",
       "soon": "Snart",
       "backToMainMenu": "Huvudmeny",
-      "time": "Tid"
+      "time": "Tid",
+      "trackingLinks": "Spårningslänkar"
     },
     "soon": {
       "campaigns": "Se dina kampanjer, annonsuppsättningar och annonser i ett träd, slå på eller av dem och redigera budgetar och scheman.",
@@ -3008,6 +3012,11 @@
         "tooManyRows": "Rapporten har fler än 10 000 rader. Begränsa perioden, nätverket, kanalen eller inkorgarna för att ladda ned den.",
         "rangeTooLong": "Perioden är längre än 366 dagar. Välj en kortare för att ladda ned den.",
         "fileTooLarge": "Filen skulle bli större än 8 MB. Välj färre kolumner eller en kortare period."
+      },
+      "printSummary": {
+        "dates": "Datum",
+        "search": "Sök",
+        "allInboxes": "Alla inkorgar"
       }
     },
     "entity": {
@@ -3060,6 +3069,82 @@
         "title": "Behöver förbättras",
         "openInNetwork": "Öppna i annonsnätverket",
         "source": "Råd från annonsnätverket, inte från oss."
+      }
+    },
+    "trackingLinks": {
+      "create": "Skapa länk",
+      "note": "För nätverk vi ännu inte kan ansluta: Zalo Ads, LINE Ads, Telegram Ads.",
+      "docsNote": "Länkformaten följer varje kanals dokumentation och har ännu inte testats på ett riktigt meddelande.",
+      "empty": "Inga spårningslänkar än.",
+      "deleted": "Länken raderades",
+      "deleteTitle": "Radera den här länken?",
+      "deleteBody": "Dess kostnadsposter raderas också. Kunder som redan räknats finns kvar i rapporten, utan annonsnamn.",
+      "linkUnavailable": "Den här inkorgen kan inte längre skapa länken (frånkopplad, eller sida, nummer eller botnamn saknas).",
+      "columns": {
+        "ad": "Annons",
+        "network": "Nätverk",
+        "inbox": "Kunder skriver till",
+        "actions": "Åtgärder"
+      },
+      "actions": {
+        "copy": "Kopiera länk",
+        "enterCost": "Ange kostnad",
+        "costs": "Kostnader",
+        "viewReport": "Visa i Ads-rapporten",
+        "menuAria": "Åtgärder för {name}"
+      },
+      "form": {
+        "title": "Skapa en spårningslänk",
+        "description": "Namnge annonsen, välj var kunderna skriver till dig och klistra in länken i annonsen.",
+        "name": "Annonsnamn",
+        "namePlaceholder": "Banner Zalo januari",
+        "campaign": "Kampanjnamn",
+        "network": "Annonsnätverk",
+        "inbox": "Kunder skriver till",
+        "inboxPlaceholder": "Välj en inkorg",
+        "noInbox": "Ingen inkorg kan bära en spårningslänk. Anslut först en Messenger-, Instagram-, WhatsApp-, Telegram- eller LINE-inkorg.",
+        "noTelegramInbox": "Telegram Ads kan bara länka till en Telegram-bot. Anslut en Telegram-inkorg först."
+      },
+      "ready": {
+        "title": "Länken är klar",
+        "paste": "Klistra in den här länken i annonsen:",
+        "counted": "Kunder som trycker på länken och sedan skickar ett meddelande räknas för den här annonsen.",
+        "visibleRef": "Kunden ser \"/ref-…\" skrivet i meddelanderutan och måste skicka det oförändrat.",
+        "telegramBot": "Telegram Ads måste länka till en Telegram-bot.",
+        "done": "Klar"
+      },
+      "cost": {
+        "title": "Ange kostnad",
+        "from": "Från datum",
+        "to": "Till datum",
+        "amount": "Belopp",
+        "currency": "Valuta",
+        "hint": "Kostnaden delas jämnt över de valda dagarna (resten på sista dagen).",
+        "saved": "Kostnaden sparades"
+      },
+      "costs": {
+        "title": "Kostnader",
+        "empty": "Ingen kostnad angiven än.",
+        "range": "{from} till {to}",
+        "deleted": "Kostnadsposten raderades",
+        "deleteTitle": "Radera den här kostnadsposten?",
+        "deleteBody": "Kostnaden för de här dagarna tas bort från rapporten."
+      },
+      "errors": {
+        "channelUnsupported": "Den här kanalen kan inte bära en spårningslänk.",
+        "nameTaken": "En annan länk har redan det här namnet.",
+        "limit": "Gränsen för spårningslänkar är nådd.",
+        "invalidDates": "Datumen är ogiltiga: slutdatumet får inte vara före startdatumet.",
+        "invalidAmount": "Beloppet är ogiltigt.",
+        "overlap": "En kostnadspost täcker redan några av de här dagarna.",
+        "currencyMismatch": "Den här länkens kostnad är i en annan valuta. Använd samma valuta.",
+        "generic": "Något gick fel. Försök igen.",
+        "telegramNeedsBot": "Telegram Ads kan bara länka till en Telegram-bot. Välj en Telegram-inkorg.",
+        "invalidDate": "Ange ett giltigt datum."
+      },
+      "edit": {
+        "title": "Redigera spårningslänk",
+        "saved": "Länken sparades"
       }
     }
   },

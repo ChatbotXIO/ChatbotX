@@ -1,7 +1,7 @@
 import {
   getAdsEntityRecommendations,
   updateAdsEntityStatus,
-} from "@chatbotx.io/business"
+} from "@chatbotx.io/business/ads-entity-management"
 import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
@@ -40,7 +40,7 @@ export const adsEntityManagementPublicRouter = {
       path: "/v1/ads/entities/status",
       summary: "Turn ads on or off",
       description:
-        "Sets the own switch of up to 50 campaigns, ad sets or ads of one network (`active` or `paused`). Meta only today; Google and TikTok answer `notSupported` per id (`networkCapabilities[].operations` of `ads.getAttributedAds` says which network can). Each id must be an object of an ad account the workspace's own connections reach, at `level`; any other id is refused without calling the network. Nothing is retried: each row says `updated` (read back from the network), `unchanged`, `rejected` with a `code`, or `unverified` (the change may or may not have been made: read the report before trying again). Meta accepts one change per object every 30 seconds: a row refused with `tooSoon` says how long to wait (`retryAfterSeconds`). `active` may start spending: ask the person before turning anything on. Turning a campaign off does not change the switches of its ad sets and ads; their delivery then reads `CAMPAIGN_PAUSED`. The report shows the new status on the next read. Needs the `ads` scope and a full-access token.",
+        "Sets the own switch of up to 50 campaigns, ad sets or ads of one network (`active` or `paused`). Meta only today; Google and TikTok answer `notSupported` per id (`networkCapabilities[].operations` of `ads.getAttributedAds` says which network can). Each id must be an object of an ad account the workspace's own connections reach, at `level`; any other id is refused without calling the network. Nothing is retried: each row says `updated` (read back from the network), `unchanged`, `rejected` with a `code`, or `unverified` (the change may or may not have been made: read the report before trying again). Meta accepts one change per object every 30 seconds: a row refused with `tooSoon` says how long to wait (`retryAfterSeconds`). A workspace may make 20 calls a minute; a call past that changes nothing and refuses every id with `throttled` and `retryAfterSeconds`. `active` may start spending: ask the person before turning anything on. Turning a campaign off does not change the switches of its ad sets and ads; their delivery then reads `CAMPAIGN_PAUSED`. The report shows the new status on the next read. Needs the `ads` scope and a full-access token.",
       tags: ["Ads"],
     })
     .input(updateEntityStatusInputSchema.meta({ examples: [statusExample] }))
@@ -72,7 +72,10 @@ export const adsEntityManagementPublicRouter = {
     )
     .errors(possibleErrorsOnMutatingResource)
     .handler(({ context, input }) =>
-      updateAdsEntityStatus({ ...input, workspaceId: context.workspace.id }),
+      updateAdsEntityStatus(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token" },
+      ),
     ),
 
   getEntityRecommendations: workspaceTokenAuthAPI
@@ -81,7 +84,7 @@ export const adsEntityManagementPublicRouter = {
       path: "/v1/ads/entities/recommendations",
       summary: "Get ad network advice for ads",
       description:
-        "The network's own advice (\"Cần cải thiện\") for up to 50 campaigns, ad sets or ads of one network: Meta's `/act_<id>/recommendations`, only the items that name the object, each with its text, the expected gain as Meta words it and a link into Ads Manager (an https facebook.com address, else null). Never our own opinion; an object without advice has an empty list. Applying advice is not offered. Ids are checked like `ads.updateEntityStatus`. Meta only today; Google and TikTok answer `notSupported`. Read only.",
+        "The network's own advice (\"Cần cải thiện\") for up to 50 campaigns, ad sets or ads of one network: Meta's `/act_<id>/recommendations`, only the items that name the object, each with its text, the expected gain as Meta words it and a link into Ads Manager (https on www., business. or adsmanager.facebook.com, else null). Never our own opinion; an object without advice has an empty list. Applying advice is not offered. Ids are checked like `ads.updateEntityStatus`. Meta only today; Google and TikTok answer `notSupported`. Read only.",
       tags: ["Ads"],
     })
     .input(

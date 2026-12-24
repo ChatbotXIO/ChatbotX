@@ -320,7 +320,8 @@
       "groupResources": "资源",
       "soon": "即将推出",
       "backToMainMenu": "主菜单",
-      "time": "时间"
+      "time": "时间",
+      "trackingLinks": "跟踪链接"
     },
     "soon": {
       "campaigns": "在一棵树中查看营销活动、广告组和广告，可开关各级并编辑预算和排期。",
@@ -808,7 +809,7 @@
         "delivery": "投放：{status}",
         "switchOn": "开关：开",
         "switchOff": "开关：关",
-        "review": "{count, plural, other {# 条审核备注}}"
+        "review": "{count, plural, one {# 条审核备注} other {# 条审核备注}}"
       },
       "drill": {
         "label": "当前查看范围",
@@ -865,6 +866,11 @@
         "tooManyRows": "报告超过 10,000 行。请缩小时间范围、广告网络、渠道或收件箱后再下载。",
         "rangeTooLong": "时间范围超过 366 天。请选择更短的范围后再下载。",
         "fileTooLarge": "文件将超过 8 MB。请减少列数或缩短时间范围。"
+      },
+      "printSummary": {
+        "dates": "日期",
+        "search": "搜索",
+        "allInboxes": "所有收件箱"
       }
     },
     "entity": {
@@ -900,14 +906,14 @@
       },
       "bulk": {
         "label": "已选行",
-        "selected": "已选择 {count} 行",
+        "selected": "{count, plural, one {已选择 # 行} other {已选择 # 行}}",
         "max": "一次最多 {max} 行",
         "turnOn": "开启",
         "turnOff": "关闭",
         "clear": "清除选择"
       },
       "confirm": {
-        "title": "开启 {count} 项？",
+        "title": "{count, plural, one {开启 # 项？} other {开启 # 项？}}",
         "body": "开启后可能会立即开始消耗广告预算。",
         "action": "{count, plural, one {开启} other {开启 # 项}}"
       },
@@ -917,6 +923,82 @@
         "title": "需要改进",
         "openInNetwork": "在广告网络中打开",
         "source": "建议来自广告网络，而非我们。"
+      }
+    },
+    "trackingLinks": {
+      "create": "创建链接",
+      "note": "适用于我们暂时无法连接的网络：Zalo Ads、LINE Ads、Telegram Ads。",
+      "docsNote": "链接格式依据各渠道的文档，尚未在真实消息上测试。",
+      "empty": "还没有跟踪链接。",
+      "deleted": "链接已删除",
+      "deleteTitle": "删除此链接？",
+      "deleteBody": "它的费用记录也会一并删除。已统计的客户仍保留在报表中，但不再显示广告名称。",
+      "linkUnavailable": "此收件箱已无法生成链接（已断开连接，或缺少主页、号码或机器人名称）。",
+      "columns": {
+        "ad": "广告",
+        "network": "网络",
+        "inbox": "客户发消息到",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "复制链接",
+        "enterCost": "录入费用",
+        "costs": "费用",
+        "viewReport": "在广告报表中查看",
+        "menuAria": "{name} 的操作"
+      },
+      "form": {
+        "title": "创建跟踪链接",
+        "description": "为广告命名，选择客户发消息的位置，然后把链接粘贴到广告中。",
+        "name": "广告名称",
+        "namePlaceholder": "Zalo 一月横幅",
+        "campaign": "活动名称",
+        "network": "广告网络",
+        "inbox": "客户发消息到",
+        "inboxPlaceholder": "选择收件箱",
+        "noInbox": "没有可承载跟踪链接的收件箱。请先连接 Messenger、Instagram、WhatsApp、Telegram 或 LINE 收件箱。",
+        "noTelegramInbox": "Telegram 广告只能链接到 Telegram 机器人。请先连接一个 Telegram 收件箱。"
+      },
+      "ready": {
+        "title": "链接已就绪",
+        "paste": "把此链接粘贴到广告中：",
+        "counted": "点击链接后发送消息的客户会计入此广告。",
+        "visibleRef": "客户会看到消息框中已输入“/ref-…”，必须原样发送。",
+        "telegramBot": "Telegram 广告必须链接到 Telegram 机器人。",
+        "done": "完成"
+      },
+      "cost": {
+        "title": "录入费用",
+        "from": "开始日期",
+        "to": "结束日期",
+        "amount": "金额",
+        "currency": "币种",
+        "hint": "费用将平均分配到所选日期（余数计入最后一天）。",
+        "saved": "费用已保存"
+      },
+      "costs": {
+        "title": "费用",
+        "empty": "尚未录入费用。",
+        "range": "{from} 至 {to}",
+        "deleted": "费用记录已删除",
+        "deleteTitle": "删除此费用记录？",
+        "deleteBody": "这些日期的费用将从报表中移除。"
+      },
+      "errors": {
+        "channelUnsupported": "此渠道无法承载跟踪链接。",
+        "nameTaken": "已有另一个链接使用此名称。",
+        "limit": "已达到跟踪链接数量上限。",
+        "invalidDates": "日期无效：结束日期不能早于开始日期。",
+        "invalidAmount": "金额无效。",
+        "overlap": "已有费用记录覆盖了其中部分日期。",
+        "currencyMismatch": "此链接的费用使用了另一种币种，请使用相同币种。",
+        "generic": "出了点问题，请重试。",
+        "telegramNeedsBot": "Telegram 广告只能链接到 Telegram 机器人。请选择一个 Telegram 收件箱。",
+        "invalidDate": "请输入有效日期。"
+      },
+      "edit": {
+        "title": "编辑跟踪链接",
+        "saved": "链接已保存"
       }
     }
   },
@@ -2218,7 +2300,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "fullName": "全名",
       "gender": "性别",
