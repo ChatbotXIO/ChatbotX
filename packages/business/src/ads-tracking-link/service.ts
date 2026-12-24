@@ -348,6 +348,8 @@ class AdsTrackingLinkService {
     workspaceId: string
     contactId: string
     contactInboxId: string
+    /** The inbox the ref arrived on; a link only counts on its own inbox. */
+    inboxId: string
     channel: string
     trackingLinkId: string
     ref: string
@@ -369,6 +371,19 @@ class AdsTrackingLinkService {
           trackingLinkId: input.trackingLinkId,
         },
         "Tracking link ref: link not in workspace",
+      )
+      return []
+    }
+    // A ref is not signed: one typed into another inbox (or the webchat) of
+    // the same workspace must not credit this link.
+    if (link.inboxId !== input.inboxId) {
+      logger.warn(
+        {
+          workspaceId: input.workspaceId,
+          trackingLinkId: input.trackingLinkId,
+          inboxId: input.inboxId,
+        },
+        "Tracking link ref: arrived on another inbox",
       )
       return []
     }

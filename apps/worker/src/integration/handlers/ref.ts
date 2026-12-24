@@ -135,6 +135,7 @@ export async function runRef(data: IntegrationJobRunRef["data"]) {
         workspaceId: conversation.workspaceId,
         contactId: contactInbox.contactId,
         contactInboxId: contactInbox.id,
+        inboxId: contactInbox.inboxId,
         channel: contactInbox.channel,
         trackingLinkId: refData.trackingLinkId,
         ref,

@@ -383,6 +383,7 @@ describe("adsTrackingLinkService.recordClick", () => {
     workspaceId: "1",
     contactId: "c1",
     contactInboxId: "ci1",
+    inboxId: "9",
     channel: "messenger",
     trackingLinkId: "77",
     ref: "at_x",
@@ -415,6 +416,18 @@ describe("adsTrackingLinkService.recordClick", () => {
     expect(mocks.enqueueRecount).toHaveBeenCalledWith(
       expect.objectContaining({ contactInboxId: "ci1" }),
     )
+  })
+
+  test("a ref that arrives on another inbox of the workspace (or the webchat) logs nothing", async () => {
+    await adsTrackingLinkService.recordClick({ ...click, inboxId: "10" })
+    await adsTrackingLinkService.recordClick({
+      ...click,
+      inboxId: "11",
+      channel: "webchat",
+    })
+
+    expect(mocks.recordTouches).not.toHaveBeenCalled()
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
   })
 
   test("a link of another workspace, a deleted one or an out-of-range id logs nothing", async () => {

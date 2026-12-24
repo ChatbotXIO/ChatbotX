@@ -93,6 +93,7 @@ describe("runRef - ads tracking link", () => {
     await runRef({
       conversationId: "conversation-1",
       contactInboxId: "ci-1",
+      inboxId: "inbox-1",
       ref: "at_x",
       messageId: "m1",
       occurredAt: "2026-12-24T10:00:00.000Z",
@@ -102,6 +103,7 @@ describe("runRef - ads tracking link", () => {
       workspaceId: "workspace-1",
       contactId: undefined,
       contactInboxId: "ci-1",
+      inboxId: "inbox-1",
       channel: "messenger",
       trackingLinkId: "77",
       ref: "at_x",
@@ -117,6 +119,7 @@ describe("runRef - ads tracking link", () => {
     await runRef({
       conversationId: "conversation-1",
       contactInboxId: "ci-1",
+      inboxId: "inbox-1",
       ref: "at_x",
       occurredAt: "2026-12-24T10:00:00.000Z",
     } as never)
