@@ -1,7 +1,7 @@
 import { type API, loginQR, type QrLoginPage, TikTokError } from "tca-js"
 import { createTiktokClient } from "../lib/client"
 import { logger } from "../lib/logger"
-import { toTiktokQrLoginProxy } from "../lib/proxy"
+import { toTiktokQrLoginProxy, type VettedTiktokProxy } from "../lib/proxy"
 import type { TiktokPersonalSession } from "../schema"
 import { tiktokTicketGuardSchema } from "../schema"
 import { TiktokQrVerifier, type TiktokVerifyMethod } from "./qr-verify"
@@ -105,16 +105,16 @@ export type TiktokQrVerifyHandler = (input: {
  * own signatures). `onEvent` reports each QR image (a data URL) and the scan;
  * the promise settles with the new session or a `TiktokQrLoginError`. The
  * Chrome binary comes from `CHROME_PATH` or the usual install paths.
- * `proxyUrl`: Chrome, and the login right after the scan, go out through it,
- * so TikTok sees the account sign in from the proxy's country, the same
- * address every later call of the account uses.
+ * `proxy`: Chrome, and the login right after the scan, go out through it
+ * (to the address it was vetted at), so TikTok sees the account sign in from
+ * the proxy's country, the same address every later call of the account uses.
  */
 export const runTiktokQrLogin = async (input: {
   onEvent: (event: TiktokQrLoginEvent) => void | Promise<void>
   /** Without one, a login TikTok wants verified fails as `verifyUnsupported`. */
   onVerify?: TiktokQrVerifyHandler
   signal?: AbortSignal
-  proxyUrl?: string | null
+  proxy?: VettedTiktokProxy | null
 }): Promise<TiktokQrLoginResult> => {
   const controller = new AbortController()
   // Ends the identity check's handler with the login, however it ends.
@@ -192,9 +192,7 @@ export const runTiktokQrLogin = async (input: {
       signal: controller.signal,
       timeoutMs: TIKTOK_QR_LOGIN_DEADLINE_MS,
       maxRefresh: QR_MAX_REFRESH,
-      ...(input.proxyUrl
-        ? { proxy: toTiktokQrLoginProxy(input.proxyUrl) }
-        : {}),
+      ...(input.proxy ? { proxy: toTiktokQrLoginProxy(input.proxy) } : {}),
       onPage: (loginPage) => {
         page = loginPage
       },
@@ -247,7 +245,7 @@ export const runTiktokQrLogin = async (input: {
   }
   let api: API
   try {
-    api = await createTiktokClient(input.proxyUrl).login(credentials)
+    api = await createTiktokClient(input.proxy).login(credentials)
   } catch (error) {
     throw toQrLoginError(error)
   }

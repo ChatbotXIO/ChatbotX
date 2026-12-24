@@ -11,13 +11,12 @@ import {
   buildTiktokPersonalAuth,
   decryptTiktokProxyUrls,
   encryptTiktokProxyUrls,
-  pickWorkingTiktokProxy,
   readTiktokProxyUrls,
   type TiktokEncryptedProxies,
   type TiktokPersonalAuthValue,
   tiktokActiveProxyIndex,
 } from "@chatbotx.io/integration-tiktok-personal"
-import { testTiktokProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
+import { findWorkingTiktokProxy } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
 import {
   runTiktokQrLogin,
   TIKTOK_QR_LOGIN_DEADLINE_MS,
@@ -147,13 +146,13 @@ export const processTiktokPersonalQrLogin = async (
   try {
     // Chrome starts behind the first working proxy: TikTok then sees the
     // account sign in from the proxy's country (a login from the server's
-    // foreign data centre is held for review and never completes).
+    // foreign data centre is held for review and never completes). Each
+    // address is vetted again here, and Chrome and the login after the scan
+    // connect to the address that passed.
     const proxies = await loadLoginProxies(session)
     const picked =
       proxies.urls.length > 0
-        ? await pickWorkingTiktokProxy(proxies.urls, proxies.active, (url) =>
-            testTiktokProxy(url),
-          )
+        ? await findWorkingTiktokProxy(proxies.urls, proxies.active)
         : null
     if (picked?.status === "allDead") {
       logger.warn(logData, "No proxy of the TikTok personal QR login answers")
@@ -164,18 +163,17 @@ export const processTiktokPersonalQrLogin = async (
       return
     }
     const proxyIndex = picked ? picked.index : null
-    const proxyUrl =
-      proxyIndex === null ? null : (proxies.urls[proxyIndex] ?? null)
+    const proxy = picked ? picked.proxy : null
 
     // The whole login ends here, so after the scan the dialog counts down to it.
     const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
     logger.info(
-      { ...logData, viaProxy: proxyUrl !== null },
+      { ...logData, viaProxy: proxy !== null },
       "TikTok personal QR login started",
     )
     const result = await runTiktokQrLogin({
       signal: controller.signal,
-      proxyUrl,
+      proxy,
       onVerify: createTiktokQrVerifyHandler(sessionId),
       onEvent: async (event) => {
         if (event.type === "qr") {

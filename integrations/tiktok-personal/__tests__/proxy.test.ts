@@ -1,8 +1,10 @@
 import { once } from "node:events"
 import { createServer, request as httpRequest, type Server } from "node:http"
 import { type AddressInfo, connect, type Socket } from "node:net"
+import { ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { HttpsProxyAgent } from "https-proxy-agent"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { toTiktokPersonalChannelError } from "../src/lib/error-mapper"
 import {
   buildTiktokProxyOptions,
   decryptTiktokProxyUrls,
@@ -13,12 +15,26 @@ import {
   pickWorkingTiktokProxy,
   readTiktokProxyUrl,
   readTiktokProxyUrls,
+  TiktokProxyBlockedError,
   TiktokProxyUrlError,
+  type TiktokProxyVet,
   toTiktokQrLoginProxy,
+  type VettedTiktokProxy,
+  vetTiktokProxyUrl,
 } from "../src/lib/proxy"
-import { testTiktokProxy } from "../src/lib/proxy-check"
+import { findWorkingTiktokProxy, testTiktokProxy } from "../src/lib/proxy-check"
 
 const PASSWORD = /s3cret/
+
+/** The fake proxies listen on loopback, which the real SSRF check refuses. */
+const allowLoopback: TiktokProxyVet = () =>
+  Promise.resolve({ unsafe: false, resolvedIps: ["127.0.0.1"] })
+
+/** A proxy as the SSRF check passes it: pinned to the fake proxy's address. */
+const loopback = (url: string): VettedTiktokProxy => ({
+  url: parseTiktokProxyUrl(url).href,
+  address: "127.0.0.1",
+})
 
 const listen = async (server: Server): Promise<number> => {
   server.listen(0, "127.0.0.1")
@@ -111,11 +127,10 @@ describe("buildTiktokProxyOptions", () => {
   it("adds nothing without a proxy, so tca-js keeps its defaults", () => {
     expect(buildTiktokProxyOptions(null)).toEqual({})
     expect(buildTiktokProxyOptions(undefined)).toEqual({})
-    expect(buildTiktokProxyOptions("")).toEqual({})
   })
 
   it("sends tca-js HTTP calls through the proxy, keeping every cookie", async () => {
-    const options = buildTiktokProxyOptions(proxy.url)
+    const options = buildTiktokProxyOptions(loopback(proxy.url))
     expect(options.fetch).toBeTypeOf("function")
     proxy.targets.length = 0
 
@@ -133,7 +148,7 @@ describe("buildTiktokProxyOptions", () => {
   })
 
   it("gives the message socket an agent that tunnels through the proxy", async () => {
-    const { wsAgent } = buildTiktokProxyOptions(proxy.url)
+    const { wsAgent } = buildTiktokProxyOptions(loopback(proxy.url))
     expect(wsAgent).toBeInstanceOf(HttpsProxyAgent)
     proxy.targets.length = 0
 
@@ -158,11 +173,13 @@ describe("buildTiktokProxyOptions", () => {
   })
 
   it("keeps two channels' proxies apart and reuses one set per URL", async () => {
-    expect(buildTiktokProxyOptions(proxy.url)).toBe(
-      buildTiktokProxyOptions(proxy.url),
+    expect(buildTiktokProxyOptions(loopback(proxy.url))).toBe(
+      buildTiktokProxyOptions(loopback(proxy.url)),
     )
-    const first = buildTiktokProxyOptions(proxy.url).fetch as typeof fetch
-    const second = buildTiktokProxyOptions(otherProxy.url).fetch as typeof fetch
+    const first = buildTiktokProxyOptions(loopback(proxy.url))
+      .fetch as typeof fetch
+    const second = buildTiktokProxyOptions(loopback(otherProxy.url))
+      .fetch as typeof fetch
     proxy.targets.length = 0
     otherProxy.targets.length = 0
 
@@ -178,26 +195,11 @@ describe("buildTiktokProxyOptions", () => {
     "socks5://user:s3cret@203.0.113.7:1080",
     "http://user:s3cret@ bad host",
     "http://user:s3cret@203.0.113.7:3128/path",
-  ])("rejects %s without echoing its password", (value) => {
-    expect(() => buildTiktokProxyOptions(value)).toThrowError(
-      TiktokProxyUrlError,
-    )
-    expect(() => buildTiktokProxyOptions(value)).not.toThrowError(PASSWORD)
-  })
-})
-
-describe("toTiktokQrLoginProxy", () => {
-  it("hands Chrome the server alone and the decoded credentials apart", () => {
-    expect(
-      toTiktokQrLoginProxy("http://us%40er:s3c%3Aret@203.0.113.7:3128"),
-    ).toEqual({
-      server: "http://203.0.113.7:3128",
-      username: "us@er",
-      password: "s3c:ret",
-    })
-    expect(toTiktokQrLoginProxy("https://proxy.example")).toEqual({
-      server: "https://proxy.example",
-    })
+    "http://user:s3cret@a.example,b.example:3128",
+  ])("rejects %s without echoing its password", async (value) => {
+    const vetting = vetTiktokProxyUrl(value, allowLoopback)
+    await expect(vetting).rejects.toThrowError(TiktokProxyUrlError)
+    await expect(vetting).rejects.not.toThrowError(PASSWORD)
   })
 })
 
@@ -344,7 +346,10 @@ describe("testTiktokProxy", () => {
     server.close()
     await once(server, "close")
     expect(
-      await testTiktokProxy(`http://127.0.0.1:${port}`, { target }),
+      await testTiktokProxy(`http://127.0.0.1:${port}`, {
+        target,
+        vet: allowLoopback,
+      }),
     ).toEqual({ ok: false, reason: "unreachable" })
   })
 
@@ -354,9 +359,12 @@ describe("testTiktokProxy", () => {
     expect(
       await testTiktokProxy(needsAuth.url.replace("//", "//u:s3cret@"), {
         target,
+        vet: allowLoopback,
       }),
     ).toEqual({ ok: false, reason: "authFailed" })
-    expect(await testTiktokProxy(forbidden.url, { target })).toEqual({
+    expect(
+      await testTiktokProxy(forbidden.url, { target, vet: allowLoopback }),
+    ).toEqual({
       ok: false,
       reason: "rejected",
     })
@@ -364,7 +372,9 @@ describe("testTiktokProxy", () => {
 
   it("reports a tunnel that does not reach a TLS server", async () => {
     const proxy = await start()
-    expect(await testTiktokProxy(proxy.url, { target })).toEqual({
+    expect(
+      await testTiktokProxy(proxy.url, { target, vet: allowLoopback }),
+    ).toEqual({
       ok: false,
       reason: "tiktokUnreachable",
     })
@@ -378,10 +388,156 @@ describe("testTiktokProxy", () => {
     const port = await listen(silent)
     const result = await testTiktokProxy(`http://127.0.0.1:${port}`, {
       target,
+      vet: allowLoopback,
       timeoutMs: 200,
     })
     silent.closeAllConnections()
     silent.close()
     expect(result).toEqual({ ok: false, reason: "timeout" })
+  })
+})
+
+/**
+ * The proxy's name is resolved once, by the SSRF check, and every connection
+ * goes to the address that check passed: a second lookup by Node could land
+ * elsewhere (DNS rebinding, split-horizon DNS). `.invalid` never resolves, so
+ * a socket that reaches the fake proxy went to the vetted address.
+ */
+describe("SSRF pinning", () => {
+  const vetAs =
+    (address: string): TiktokProxyVet =>
+    () =>
+      Promise.resolve({ unsafe: false, resolvedIps: [address] })
+  let plainUpstream: Server
+  let target: { host: string; port: number }
+  let proxy: Awaited<ReturnType<typeof startConnectProxy>>
+  let proxyPort: number
+
+  beforeAll(async () => {
+    plainUpstream = createServer((_request, response) => response.end("no"))
+    target = { host: "127.0.0.1", port: await listen(plainUpstream) }
+    proxy = await startConnectProxy()
+    proxyPort = Number(new URL(proxy.url).port)
+  })
+
+  afterAll(async () => {
+    await proxy.close()
+    plainUpstream.close()
+  })
+
+  it("tests the proxy at the vetted address, never resolving its name again", async () => {
+    proxy.targets.length = 0
+    expect(
+      await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
+        target,
+        vet: vetAs("127.0.0.1"),
+      }),
+    ).toEqual({ ok: false, reason: "tiktokUnreachable" })
+    expect(proxy.targets).toEqual([`127.0.0.1:${target.port}`])
+  })
+
+  it("refuses a private address before any socket opens", async () => {
+    proxy.targets.length = 0
+    // The real check: a loopback literal is blocked without a DNS lookup.
+    expect(await testTiktokProxy(proxy.url, { target })).toEqual({
+      ok: false,
+      reason: "blocked",
+    })
+    expect(
+      await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
+        target,
+        vet: () => Promise.resolve({ unsafe: true, reason: "lookupFailed" }),
+      }),
+    ).toEqual({ ok: false, reason: "blocked" })
+    expect(proxy.targets).toEqual([])
+  })
+
+  it("vets a stored proxy again when it picks a working one", async () => {
+    const found = await findWorkingTiktokProxy(
+      [proxy.url, `http://u:s3cret@proxy.invalid:${proxyPort}`],
+      0,
+      {
+        target: { ...target, rejectUnauthorized: false },
+        vet: vetAs("127.0.0.1"),
+      },
+    )
+    // Both fail the TLS step against the plain upstream: none works.
+    expect(found).toEqual({ status: "allDead" })
+    const blocked = await findWorkingTiktokProxy([proxy.url], 0, { target })
+    expect(blocked).toEqual({ status: "allDead" })
+  })
+
+  it("sends tca-js calls to the vetted address, credentials kept", async () => {
+    const upstream = createServer((request, response) =>
+      response.end(JSON.stringify({ path: request.url })),
+    )
+    const upstreamPort = await listen(upstream)
+    const vetted = await vetTiktokProxyUrl(
+      `http://u:s3cret@proxy.invalid:${proxyPort}`,
+      vetAs("127.0.0.1"),
+    )
+    expect(vetted.address).toBe("127.0.0.1")
+    const options = buildTiktokProxyOptions(vetted)
+    proxy.targets.length = 0
+    const response = await (options.fetch as typeof fetch)(
+      `http://127.0.0.1:${upstreamPort}/pinned`,
+    )
+    expect(await response.json()).toEqual({ path: "/pinned" })
+    expect(proxy.targets).toEqual([`127.0.0.1:${upstreamPort}`])
+    upstream.close()
+  })
+
+  it("opens the message socket at the vetted address, TLS still checked against the name", async () => {
+    const vetted = await vetTiktokProxyUrl(
+      "https://proxy.example:8443",
+      vetAs("198.18.0.1"),
+    )
+    const { wsAgent } = buildTiktokProxyOptions(vetted)
+    const connectOpts = (wsAgent as unknown as { connectOpts: object })
+      .connectOpts
+    expect(connectOpts).toMatchObject({
+      host: "198.18.0.1",
+      port: 8443,
+      servername: "proxy.example",
+    })
+  })
+
+  it("keeps a proxy that failed the check from being used", async () => {
+    await expect(
+      vetTiktokProxyUrl("http://127.0.0.1:3128"),
+    ).rejects.toThrowError(TiktokProxyBlockedError)
+    await expect(
+      vetTiktokProxyUrl("http://proxy.example:3128", () =>
+        Promise.reject(new Error("down")),
+      ),
+    ).rejects.toThrowError(TiktokProxyBlockedError)
+    // A login through it fails like one through a dead proxy (failover).
+    expect(
+      toTiktokPersonalChannelError(new TiktokProxyBlockedError()).category,
+    ).toBe(ChannelErrorCategory.NETWORK_ERROR)
+  })
+
+  it("points Chrome at the vetted address", async () => {
+    expect(
+      toTiktokQrLoginProxy(
+        await vetTiktokProxyUrl(
+          "http://us%40er:s3c%3Aret@proxy.example:3128",
+          vetAs("198.51.100.7"),
+        ),
+      ),
+    ).toEqual({
+      server: "http://198.51.100.7:3128",
+      username: "us@er",
+      password: "s3c:ret",
+    })
+    // An https proxy keeps its name for the TLS check; Chrome maps it.
+    expect(
+      toTiktokQrLoginProxy(
+        await vetTiktokProxyUrl("https://proxy.example", vetAs("2001:4860::8")),
+      ),
+    ).toEqual({
+      server: "https://proxy.example",
+      hostResolverRules: "MAP proxy.example [2001:4860::8]",
+    })
   })
 })

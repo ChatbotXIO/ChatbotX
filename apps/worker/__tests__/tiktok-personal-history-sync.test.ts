@@ -328,6 +328,46 @@ describe("runTiktokPersonalHistorySync", () => {
     expect(mocks.resetForRetry).not.toHaveBeenCalled()
   })
 
+  it("stops importing the rest of a chat once the run is turned off after a page", async () => {
+    const tiktok = fakeTiktok({ "1": [] })
+    const pages = [30, 20, 10].map((index) => [message("1", index, NOW - DAY)])
+    tiktok.getMessages.mockImplementation(
+      (_ref: unknown, options: { before?: string }) => {
+        const at = options.before
+          ? pages.findIndex((page) => page[0].index === options.before) + 1
+          : 0
+        return Promise.resolve({
+          messages: pages[at],
+          hasMore: at < pages.length - 1,
+        })
+      },
+    )
+    // The user turns the sync off right after the first page was written.
+    let turnedOff = false
+    mocks.updateProgress.mockImplementation(async () => (turnedOff ? 0 : 1))
+    mocks.bulkImportMessages.mockImplementation(
+      (input: { messages: unknown[] }) => {
+        turnedOff = true
+        return Promise.resolve({
+          importedMessages: input.messages.length,
+          skippedMessages: 0,
+          newestMessageId: "m-newest",
+          newestMessageAt: new Date(NOW),
+          oldestMessageAt: new Date(NOW),
+          newestIncomingMessageAt: new Date(NOW),
+          firstCustomerMessageAt: null,
+        })
+      },
+    )
+
+    await drive(async () => tiktok)
+
+    expect(mocks.bulkImportMessages).toHaveBeenCalledTimes(1)
+    expect(tiktok.getMessages).toHaveBeenCalledTimes(2)
+    expect(mocks.markSucceeded).not.toHaveBeenCalled()
+    expect(mocks.resetForRetry).not.toHaveBeenCalled()
+  })
+
   it("gives up after the last attempt", async () => {
     mocks.claimRun.mockResolvedValue(claimedRun({ attempts: 3 }))
     const api = vi.fn()

@@ -110,4 +110,55 @@ describe("TikTok personal proxy failover", () => {
     expect(failoverProxy).toHaveBeenCalledTimes(1)
     expect(markProxyUnreachable).not.toHaveBeenCalled()
   })
+
+  describe("a socket that breaks after it started", () => {
+    const startLive = async (failover: ProxyFailoverStatus | null) => {
+      const ctx = setup(failover)
+      let handlers: Parameters<SupervisorDeps["startListener"]>[1] | undefined
+      ctx.startListener.mockImplementation(((
+        _auth: unknown,
+        given: Parameters<SupervisorDeps["startListener"]>[1],
+      ) => {
+        handlers = given
+        return Promise.resolve({ tiktokUserId: "111", stop: vi.fn() })
+      }) as never)
+      await ctx.supervisor.sweep()
+      await flush()
+      handlers?.onConnected?.()
+      const fail = async () => {
+        handlers?.onConnectionFailure?.(1006)
+        await flush()
+      }
+      return { ...ctx, fail, connect: () => handlers?.onConnected?.() }
+    }
+
+    it("tests the proxies after three socket failures in a row", async () => {
+      const { failoverProxy, fail } = await startLive("ok")
+      await fail()
+      await fail()
+      expect(failoverProxy).not.toHaveBeenCalled()
+      await fail()
+      expect(failoverProxy).toHaveBeenCalledWith(target)
+    })
+
+    it("records a dead proxy list and keeps the account active", async () => {
+      const { markProxyUnreachable, markStopped, fail } =
+        await startLive("allDead")
+      for (let step = 0; step < PROXY_CHECK_AFTER_FAILURES; step += 1) {
+        await fail()
+      }
+      expect(markProxyUnreachable).toHaveBeenCalledWith(target)
+      expect(markStopped).not.toHaveBeenCalled()
+    })
+
+    it("restarts the streak after a reconnect", async () => {
+      const { failoverProxy, fail, connect } = await startLive("ok")
+      await fail()
+      await fail()
+      connect()
+      await fail()
+      await fail()
+      expect(failoverProxy).not.toHaveBeenCalled()
+    })
+  })
 })

@@ -150,6 +150,8 @@ export class TiktokPersonalListenerSupervisor {
   private readonly held = new Map<string, Held>()
   /** Accounts whose old message sync runs in this process. */
   private readonly syncingHistory = new Set<string>()
+  /** Accounts whose proxies are being tested after a broken socket. */
+  private readonly testingProxies = new Set<string>()
   private readonly failures = new Map<
     string,
     { count: number; retryAt: number }
@@ -390,6 +392,26 @@ export class TiktokPersonalListenerSupervisor {
               "Recording a TikTok personal connection failed",
             )
           })
+        },
+        onConnectionFailure: (code) => {
+          if (
+            !isCurrent() ||
+            this.stopped ||
+            this.testingProxies.has(target.id)
+          ) {
+            return
+          }
+          this.testingProxies.add(target.id)
+          this.afterFailure(target)
+            .catch((error: unknown) => {
+              this.deps.log.error(
+                { err: error, integrationId: target.id, code },
+                "Handling a broken TikTok personal socket failed",
+              )
+            })
+            .finally(() => {
+              this.testingProxies.delete(target.id)
+            })
         },
         onEnd: (reason, code) => {
           if (isCurrent()) {

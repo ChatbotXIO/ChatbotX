@@ -29,11 +29,12 @@ type VerifyDeps = {
   sleep: (ms: number) => Promise<void>
 }
 
-const defaultDeps: VerifyDeps = {
+/** Built on use, not at import: the worker boots without touching the store. */
+const defaultDeps = (): VerifyDeps => ({
   store: tiktokPersonalQrSessionStore,
   decryptValue: decryptTiktokVerifyValue,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-}
+})
 
 /** The check's state after one step; `error` set when the step failed. */
 const runStep = async (
@@ -88,7 +89,10 @@ const runStep = async (
  * here, typed into TikTok's page, and never logged.
  */
 export const createTiktokQrVerifyHandler =
-  (sessionId: string, deps: VerifyDeps = defaultDeps): TiktokQrVerifyHandler =>
+  (
+    sessionId: string,
+    deps: VerifyDeps = defaultDeps(),
+  ): TiktokQrVerifyHandler =>
   async ({ verifier, methods, deadline, signal }) => {
     const logData = { qrLoginId: sessionId }
     let state: TiktokPersonalVerifyState = {

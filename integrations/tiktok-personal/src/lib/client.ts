@@ -1,7 +1,13 @@
 import { type API, TikTok } from "tca-js"
 import type { TiktokPersonalAuthValue } from "../schema"
 import { toTiktokPersonalChannelError } from "./error-mapper"
-import { buildTiktokProxyOptions, readTiktokProxyUrl } from "./proxy"
+import {
+  buildTiktokProxyOptions,
+  readTiktokProxyUrl,
+  type TiktokProxyVet,
+  type VettedTiktokProxy,
+  vetTiktokProxyUrl,
+} from "./proxy"
 import { readTiktokPersonalSession } from "./session"
 
 /**
@@ -33,28 +39,35 @@ const sessionFingerprint = (auth: TiktokPersonalAuthValue): string =>
   ].join(":")
 
 /**
- * A tca-js client going out through `proxyUrl` (every HTTP call and the
- * message socket), or through the server's own address without one.
+ * A tca-js client going out through `proxy` (every HTTP call and the
+ * message socket), connecting to the address it was vetted at, or through
+ * the server's own address without one.
  */
-export const createTiktokClient = (proxyUrl?: string | null): TikTok =>
+export const createTiktokClient = (proxy?: VettedTiktokProxy | null): TikTok =>
   new TikTok({
     timeoutMs: REQUEST_TIMEOUT_MS,
-    ...buildTiktokProxyOptions(proxyUrl),
+    ...buildTiktokProxyOptions(proxy),
   })
 
 /**
  * Logs in with the stored session, through the account's own proxy when it
- * has one, without the per-process cache.
+ * has one, without the per-process cache. The stored proxy is vetted again
+ * for this client (its name may resolve elsewhere now): a private or
+ * unresolvable address fails the login as a network error.
  */
 export const loginWithSession = async (
   auth: TiktokPersonalAuthValue,
+  options: { vet?: TiktokProxyVet } = {},
 ): Promise<API> => {
   const [session, proxyUrl] = await Promise.all([
     readTiktokPersonalSession(auth),
     readTiktokProxyUrl(auth),
   ])
   try {
-    return await createTiktokClient(proxyUrl).login({
+    const proxy = proxyUrl
+      ? await vetTiktokProxyUrl(proxyUrl, options.vet)
+      : null
+    return await createTiktokClient(proxy).login({
       cookies: session.cookies,
       userAgent: session.userAgent,
       ticketGuard: session.ticketGuard,

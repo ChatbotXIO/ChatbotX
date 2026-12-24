@@ -1,5 +1,5 @@
 diff --git a/dist/index.d.mts b/dist/index.d.mts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45c213dacf 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d9e7743e3ac4e539c6d4d00857c08d4fa274c410 100644
 --- a/dist/index.d.mts
 +++ b/dist/index.d.mts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -13,7 +13,7 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -364,14 +368,39 @@ type QrLoginEvent =
+@@ -364,14 +368,41 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -41,6 +41,8 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
 +        server: string;
 +        username?: string;
 +        password?: string;
++        /** Chrome's `--host-resolver-rules` (e.g. `MAP proxy.example 203.0.113.7`): pins the proxy's name to an address. */
++        hostResolverRules?: string;
 +    };
      /**
       * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
@@ -53,14 +55,14 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +421,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +423,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 +export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45c213dacf 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d9e7743e3ac4e539c6d4d00857c08d4fa274c410 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -74,7 +76,7 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -364,14 +368,39 @@ type QrLoginEvent =
+@@ -364,14 +368,41 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -102,6 +104,8 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
 +        server: string;
 +        username?: string;
 +        password?: string;
++        /** Chrome's `--host-resolver-rules` (e.g. `MAP proxy.example 203.0.113.7`): pins the proxy's name to an address. */
++        hostResolverRules?: string;
 +    };
      /**
       * Path to Chrome / Chromium (e.g. `/usr/bin/chromium-browser`). Optional — when omitted, `CHROME_PATH` and the
@@ -114,14 +118,14 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..4dea8c0e4a08b26cf6d59cf91f654b45
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +421,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +423,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 +export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.js b/dist/index.js
-index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f78a80829e 100644
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..3d6a5c67f4625bf6bef5e89f53b86855f4f59fba 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -475,6 +475,7 @@ var Listener = class extends import_node_events.EventEmitter {
@@ -182,25 +186,26 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f7
    return found;
  }
 -async function launchChrome(chromePath, userAgent) {
-+async function launchChrome(chromePath, userAgent, proxyServer) {
++async function launchChrome(chromePath, userAgent, proxyServer, hostResolverRules) {
    const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
    const proc = (0, import_node_child_process.spawn)(
      chromePath,
-@@ -1228,6 +1229,8 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1228,6 +1229,9 @@ async function launchChrome(chromePath, userAgent) {
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
 +      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
++      ...hostResolverRules ? [`--host-resolver-rules=${hostResolverRules}`] : [],
 +      "--lang=en-US",
        "about:blank"
      ],
      { stdio: ["ignore", "ignore", "pipe"] }
-@@ -1266,13 +1269,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1266,13 +1270,28 @@ async function launchChrome(chromePath, userAgent) {
  async function loginQR(opts) {
    const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
 -  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
-+  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server);
++  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules);
    let cdp = null;
    try {
      cdp = await openTab(ws);
@@ -225,7 +230,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f7
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1286,10 +1304,33 @@ async function loginQR(opts) {
+@@ -1286,10 +1305,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -260,7 +265,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f7
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1352,6 +1393,16 @@ async function loginQR(opts) {
+@@ -1352,6 +1394,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -277,7 +282,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f7
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1366,6 +1417,10 @@ async function loginQR(opts) {
+@@ -1366,6 +1418,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");
@@ -289,7 +294,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..617880a1abcd465ae22c3c689d9362f7
                scanned = true;
                opts.onEvent?.({ type: "scanned" });
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a12ef80ea5 100644
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..f378a58ed9914e0f8656eaa166511acb82dafef7 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -432,6 +432,7 @@ var Listener = class extends EventEmitter {
@@ -350,25 +355,26 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a1
    return found;
  }
 -async function launchChrome(chromePath, userAgent) {
-+async function launchChrome(chromePath, userAgent, proxyServer) {
++async function launchChrome(chromePath, userAgent, proxyServer, hostResolverRules) {
    const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
    const proc = spawn(
      chromePath,
-@@ -1185,6 +1186,8 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1185,6 +1186,9 @@ async function launchChrome(chromePath, userAgent) {
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
 +      ...proxyServer ? [`--proxy-server=${proxyServer}`] : [],
++      ...hostResolverRules ? [`--host-resolver-rules=${hostResolverRules}`] : [],
 +      "--lang=en-US",
        "about:blank"
      ],
      { stdio: ["ignore", "ignore", "pipe"] }
-@@ -1223,13 +1226,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1223,13 +1227,28 @@ async function launchChrome(chromePath, userAgent) {
  async function loginQR(opts) {
    const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
 -  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
-+  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server);
++  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules);
    let cdp = null;
    try {
      cdp = await openTab(ws);
@@ -393,7 +399,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a1
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1243,10 +1261,33 @@ async function loginQR(opts) {
+@@ -1243,10 +1262,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -428,7 +434,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a1
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1309,6 +1350,16 @@ async function loginQR(opts) {
+@@ -1309,6 +1351,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -445,7 +451,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..644383dc2f46dae8a600e543c64ea9a1
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1323,6 +1374,10 @@ async function loginQR(opts) {
+@@ -1323,6 +1375,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");

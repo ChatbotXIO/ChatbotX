@@ -4,12 +4,15 @@ import { isIP, type Socket } from "node:net"
 import { connect as tlsConnect } from "node:tls"
 import type { TiktokPersonalAuthValue } from "../schema"
 import {
-  parseTiktokProxyUrl,
   pickWorkingTiktokProxy,
   readTiktokProxyUrls,
-  type TiktokProxyFailover,
+  TiktokProxyBlockedError,
+  type TiktokProxyVet,
   tiktokActiveProxyIndex,
   tiktokProxyPort,
+  tiktokProxyServername,
+  type VettedTiktokProxy,
+  vetTiktokProxyUrl,
 } from "./proxy"
 
 /**
@@ -22,6 +25,8 @@ import {
 export type TiktokProxyTestFailure =
   /** Not an `http(s)://host:port` URL. */
   | "invalidUrl"
+  /** The proxy's address is private or internal, or its name did not resolve. */
+  | "blocked"
   /** Nothing answers at the proxy's address. */
   | "unreachable"
   /** The proxy asked for a user name and password, or refused them (407). */
@@ -58,18 +63,23 @@ const proxyAuthorizationHeader = (url: URL): Record<string, string> => {
   }
 }
 
-/** Asks the proxy for a tunnel to `target`; resolves with the open socket. */
+/**
+ * Asks the proxy, at its pinned address, for a tunnel to `target`; resolves
+ * with the open socket. An https proxy's certificate is checked against its
+ * name (`servername`), or against the IP it was given by (`""`: no SNI).
+ */
 const openTunnel = (
-  proxyUrl: URL,
+  proxy: VettedTiktokProxy,
   target: { host: string; port: number },
   signal: AbortSignal,
 ): Promise<Socket> =>
   new Promise<Socket>((resolve, reject) => {
-    const request = (
-      proxyUrl.protocol === "https:" ? httpsRequest : httpRequest
-    )({
-      host: proxyUrl.hostname.replace(/^\[|\]$/g, ""),
+    const proxyUrl = new URL(proxy.url)
+    const isHttps = proxyUrl.protocol === "https:"
+    const request = (isHttps ? httpsRequest : httpRequest)({
+      host: proxy.address,
       port: tiktokProxyPort(proxyUrl),
+      ...(isHttps ? { servername: tiktokProxyServername(proxy) ?? "" } : {}),
       method: "CONNECT",
       path: `${target.host}:${target.port}`,
       headers: {
@@ -144,27 +154,19 @@ const handshake = (
     })
   })
 
-/**
- * Whether TikTok can be reached through the proxy: opens a `CONNECT` tunnel to
- * `www.tiktok.com:443` and completes a verified TLS handshake with it, timed.
- * Never throws and never puts the URL in its answer. Does not vet the proxy
- * address: callers holding a user's URL check it first (the server must not
- * be made to probe its own network).
- */
-export const testTiktokProxy = async (
-  value: string,
-  options: {
-    timeoutMs?: number
-    /** Tests only: another target than TikTok. */
-    target?: { host: string; port: number; rejectUnauthorized?: boolean }
-  } = {},
+type TiktokProxyTestOptions = {
+  timeoutMs?: number
+  /** Tests only: another target than TikTok. */
+  target?: { host: string; port: number; rejectUnauthorized?: boolean }
+  /** Tests only: another SSRF check than `checkSsrfSafety`. */
+  vet?: TiktokProxyVet
+}
+
+/** The test itself, through a proxy already vetted and pinned. */
+const testVettedTiktokProxy = async (
+  proxy: VettedTiktokProxy,
+  options: TiktokProxyTestOptions,
 ): Promise<TiktokProxyTestResult> => {
-  let proxyUrl: URL
-  try {
-    proxyUrl = parseTiktokProxyUrl(value)
-  } catch {
-    return { ok: false, reason: "invalidUrl" }
-  }
   const target = options.target ?? {
     host: TIKTOK_TEST_HOST,
     port: TIKTOK_TEST_PORT,
@@ -176,7 +178,7 @@ export const testTiktokProxy = async (
   )
   const startedAt = performance.now()
   try {
-    const socket = await openTunnel(proxyUrl, target, controller.signal)
+    const socket = await openTunnel(proxy, target, controller.signal)
     await handshake(
       socket,
       target,
@@ -197,22 +199,96 @@ export const testTiktokProxy = async (
   }
 }
 
+/** Vets the proxy's address (`vetTiktokProxyUrl`); a failure as a test result. */
+const vetForTest = async (
+  value: string,
+  vet: TiktokProxyVet | undefined,
+): Promise<
+  | { ok: true; proxy: VettedTiktokProxy }
+  | { ok: false; reason: TiktokProxyTestFailure }
+> => {
+  try {
+    return { ok: true, proxy: await vetTiktokProxyUrl(value, vet) }
+  } catch (error) {
+    return {
+      ok: false,
+      reason:
+        error instanceof TiktokProxyBlockedError ? "blocked" : "invalidUrl",
+    }
+  }
+}
+
+/**
+ * Whether TikTok can be reached through the proxy: checks that its address
+ * is public (a private, loopback or cloud metadata one is `blocked` before
+ * any socket opens, or the test would let a caller probe the server's
+ * network), then opens a `CONNECT` tunnel to `www.tiktok.com:443` at the
+ * address that check passed and completes a verified TLS handshake with
+ * TikTok, timed. Never throws and never puts the URL in its answer.
+ */
+export const testTiktokProxy = async (
+  value: string,
+  options: TiktokProxyTestOptions = {},
+): Promise<TiktokProxyTestResult> => {
+  const vetted = await vetForTest(value, options.vet)
+  if (!vetted.ok) {
+    return vetted
+  }
+  return await testVettedTiktokProxy(vetted.proxy, options)
+}
+
+/** A working proxy of a list, vetted and pinned, ready to connect through. */
+export type TiktokWorkingProxy =
+  | { status: "ok" | "switched"; index: number; proxy: VettedTiktokProxy }
+  | { status: "allDead" }
+
+/**
+ * Finds a working proxy of `urls`, from `active` onwards (wrapping round),
+ * vetting each stored address again before testing it, and hands back the
+ * one that worked pinned to the address it was tested at: whoever connects
+ * through it next goes to that address, not to a new lookup.
+ */
+export const findWorkingTiktokProxy = async (
+  urls: readonly string[],
+  active: number,
+  options: TiktokProxyTestOptions = {},
+): Promise<TiktokWorkingProxy> => {
+  // Set by the test below; read once the walk ends.
+  let working = null as VettedTiktokProxy | null
+  const found = await pickWorkingTiktokProxy(urls, active, async (url) => {
+    const vetted = await vetForTest(url, options.vet)
+    if (!vetted.ok) {
+      return vetted
+    }
+    const result = await testVettedTiktokProxy(vetted.proxy, options)
+    if (result.ok) {
+      working = vetted.proxy
+    }
+    return result
+  })
+  if (found.status === "allDead" || !working) {
+    return { status: "allDead" }
+  }
+  return { ...found, proxy: working }
+}
+
 /**
  * Finds a working proxy of the account's list, from the one in use onwards,
  * for the worker deciding whether repeated listener failures are the proxy's
- * fault and moving to the next one. `null` when it has none. The stored
- * addresses were vetted when they were saved.
+ * fault and moving to the next one. `null` when it has none. Each stored
+ * address is vetted again: the name may resolve elsewhere now.
  */
 export const findWorkingTiktokAccountProxy = async (
   auth: TiktokPersonalAuthValue,
-): Promise<TiktokProxyFailover | null> => {
+  options: TiktokProxyTestOptions = {},
+): Promise<TiktokWorkingProxy | null> => {
   const urls = await readTiktokProxyUrls(auth)
   if (urls.length === 0) {
     return null
   }
-  return await pickWorkingTiktokProxy(
+  return await findWorkingTiktokProxy(
     urls,
     tiktokActiveProxyIndex(auth, urls.length),
-    (url) => testTiktokProxy(url),
+    options,
   )
 }

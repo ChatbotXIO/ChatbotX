@@ -1,3 +1,7 @@
+import {
+  checkSsrfSafety,
+  type SsrfCheckResult,
+} from "@chatbotx.io/business/net/ssrf-guard"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { HttpsProxyAgent } from "https-proxy-agent"
 import type { TikTokOptions } from "tca-js"
@@ -33,7 +37,25 @@ export type TiktokQrLoginProxy = {
   server: string
   username?: string
   password?: string
+  /** Chrome's `--host-resolver-rules`: pins an https proxy's name to its vetted address. */
+  hostResolverRules?: string
 }
+
+/**
+ * A proxy URL whose address passed the SSRF check, with the address it
+ * passed: every connection goes to `address`, never to a fresh lookup of
+ * the name (DNS rebinding or split-horizon DNS could land on a private
+ * address after the check). Built only by `vetTiktokProxyUrl`.
+ */
+export type VettedTiktokProxy = {
+  /** The URL, credentials included: never log it. */
+  url: string
+  /** A public IP the proxy's name resolved to when it was checked. */
+  address: string
+}
+
+/** The SSRF check (`checkSsrfSafety`); tests pass another one. */
+export type TiktokProxyVet = (url: string) => Promise<SsrfCheckResult>
 
 const PROXY_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:"])
 const DEFAULT_PORTS: Readonly<Record<string, number>> = {
@@ -52,6 +74,23 @@ export class TiktokProxyUrlError extends Error {
   }
 }
 
+/** A proxy whose address is private, internal or could not be resolved. */
+export class TiktokProxyBlockedError extends Error {
+  constructor() {
+    super(
+      "The proxy's address is not on the public internet or could not be resolved",
+    )
+    this.name = "TiktokProxyBlockedError"
+  }
+}
+
+/**
+ * Host names (punycode for IDNs) and bracketed IPv6 literals only: a name
+ * with other characters (`,` passes the URL parser) could smuggle a second
+ * rule into Chrome's `--host-resolver-rules`.
+ */
+const PROXY_HOST_PATTERN = /^(?:[a-z0-9._-]+|\[[0-9a-f:.]+\])$/i
+
 export const parseTiktokProxyUrl = (value: string): URL => {
   let url: URL
   try {
@@ -61,7 +100,13 @@ export const parseTiktokProxyUrl = (value: string): URL => {
   }
   const hasOnlyOrigin =
     (url.pathname === "/" || url.pathname === "") && !url.search && !url.hash
-  if (!(PROXY_PROTOCOLS.has(url.protocol) && url.hostname && hasOnlyOrigin)) {
+  if (
+    !(
+      PROXY_PROTOCOLS.has(url.protocol) &&
+      PROXY_HOST_PATTERN.test(url.hostname) &&
+      hasOnlyOrigin
+    )
+  ) {
     throw new TiktokProxyUrlError()
   }
   return url
@@ -82,20 +127,89 @@ export const describeTiktokProxy = (value: string): TiktokProxySummary => {
 }
 
 /**
+ * Checks that the proxy's address is public and pins it: the URL with the
+ * address it resolved to. Run it whenever a connection or client is built
+ * from a stored URL, so a name that now resolves elsewhere is checked again.
+ * Throws `TiktokProxyUrlError` (not a proxy URL) or `TiktokProxyBlockedError`
+ * (private, internal, or the lookup failed); neither carries the URL.
+ */
+export const vetTiktokProxyUrl = async (
+  value: string,
+  vet: TiktokProxyVet = checkSsrfSafety,
+): Promise<VettedTiktokProxy> => {
+  const url = parseTiktokProxyUrl(value)
+  let result: SsrfCheckResult
+  try {
+    result = await vet(url.href)
+  } catch {
+    throw new TiktokProxyBlockedError()
+  }
+  const address = result.unsafe ? undefined : result.resolvedIps[0]
+  if (!address) {
+    throw new TiktokProxyBlockedError()
+  }
+  return { url: url.href, address }
+}
+
+const IPV4_HOST = /^\d{1,3}(?:\.\d{1,3}){3}$/
+
+/** `URL.hostname` is an IP literal (the parser normalises IPv4 forms). */
+const isIpHost = (hostname: string): boolean =>
+  IPV4_HOST.test(hostname) || hostname.startsWith("[")
+
+/** An IP as a URL host: IPv6 bracketed. */
+const ipAsHost = (address: string): string =>
+  address.includes(":") ? `[${address}]` : address
+
+/**
+ * The name an https proxy's certificate is checked against (and sent as
+ * SNI) once its connection goes to the pinned IP; `undefined` for an http
+ * proxy or one given by IP.
+ */
+export const tiktokProxyServername = (
+  proxy: VettedTiktokProxy,
+): string | undefined => {
+  const url = new URL(proxy.url)
+  return url.protocol === "https:" && !isIpHost(url.hostname)
+    ? url.hostname
+    : undefined
+}
+
+/** The proxy URL with its host replaced by the pinned IP, credentials kept. */
+const pinnedProxyUrl = (proxy: VettedTiktokProxy): URL => {
+  const url = new URL(proxy.url)
+  url.hostname = ipAsHost(proxy.address)
+  return url
+}
+
+/**
  * Chrome's `--proxy-server` takes no credentials: they are answered over the
  * DevTools protocol by the patched tca-js (`patches/tca-js@0.5.0.patch`).
+ * Chrome goes to the pinned address: an http proxy is named by it; an https
+ * one keeps its name (its certificate is checked against it) and a
+ * `--host-resolver-rules` entry maps the name to the address.
  */
-export const toTiktokQrLoginProxy = (value: string): TiktokQrLoginProxy => {
-  const url = parseTiktokProxyUrl(value)
+export const toTiktokQrLoginProxy = (
+  proxy: VettedTiktokProxy,
+): TiktokQrLoginProxy => {
+  const url = new URL(proxy.url)
+  const servername = tiktokProxyServername(proxy)
   return {
-    server: `${url.protocol}//${url.host}`,
+    server: servername
+      ? `${url.protocol}//${url.host}`
+      : `${url.protocol}//${ipAsHost(proxy.address)}:${tiktokProxyPort(url)}`,
     ...(url.username ? { username: decodeURIComponent(url.username) } : {}),
     ...(url.password ? { password: decodeURIComponent(url.password) } : {}),
+    ...(servername
+      ? {
+          hostResolverRules: `MAP ${servername} ${ipAsHost(proxy.address)}`,
+        }
+      : {}),
   }
 }
 
 /**
- * Proxy clients are reused per URL: each holds its own pool of connections
+ * Proxy clients are reused per URL and pinned address: each holds its own pool of connections
  * to the proxy. Bounded, oldest first out, so a long-running worker serving
  * many channels does not keep a client per proxy it ever saw.
  */
@@ -109,8 +223,17 @@ const optionsCache = new Map<string, TiktokProxyClientOptions>()
  * the proxy, so TikTok sees one address for the login, the calls and the
  * socket.
  */
-const createProxyOptions = (proxyUrl: URL): TiktokProxyClientOptions => {
-  const dispatcher = new ProxyAgent(proxyUrl.href)
+const createProxyOptions = (
+  proxy: VettedTiktokProxy,
+): TiktokProxyClientOptions => {
+  // Both connect to the pinned IP; an https proxy's certificate is still
+  // checked against its name.
+  const pinned = pinnedProxyUrl(proxy)
+  const servername = tiktokProxyServername(proxy)
+  const dispatcher = new ProxyAgent({
+    uri: pinned.href,
+    ...(servername ? { proxyTls: { servername } } : {}),
+  })
   const proxiedFetch = (input: unknown, init?: unknown) =>
     undiciFetch(
       input as Parameters<typeof undiciFetch>[0],
@@ -121,24 +244,27 @@ const createProxyOptions = (proxyUrl: URL): TiktokProxyClientOptions => {
     )
   return {
     fetch: proxiedFetch as unknown as typeof fetch,
-    wsAgent: new HttpsProxyAgent(proxyUrl),
+    wsAgent: new HttpsProxyAgent(pinned, servername ? { servername } : {}),
   }
 }
 
-/** The tca-js client options for one proxy URL; empty without a proxy. */
+/**
+ * The tca-js client options for one vetted proxy; empty without a proxy.
+ * Keyed by the pinned address too: a name re-vetted to another address gets
+ * new connections.
+ */
 export const buildTiktokProxyOptions = (
-  value: string | null | undefined,
+  proxy: VettedTiktokProxy | null | undefined,
 ): TiktokProxyClientOptions => {
-  if (!value) {
+  if (!proxy) {
     return {}
   }
-  const proxyUrl = parseTiktokProxyUrl(value)
-  const key = proxyUrl.href
+  const key = `${proxy.address} ${proxy.url}`
   const cached = optionsCache.get(key)
   if (cached) {
     return cached
   }
-  const options = createProxyOptions(proxyUrl)
+  const options = createProxyOptions(proxy)
   optionsCache.set(key, options)
   if (optionsCache.size > MAX_CACHED_PROXIES) {
     const oldest = optionsCache.keys().next().value
@@ -221,9 +347,9 @@ export type TiktokProxyFailover =
 
 /**
  * Tests the proxy in use, then each next one in order (wrapping round), one
- * at a time, and stops at the first that answers. The test is passed in: the
- * worker uses the raw one, the builder its SSRF-guarded one; this module
- * stays free of Node-only imports.
+ * at a time, and stops at the first that answers. The test is passed in
+ * (`testTiktokProxy`, which vets each address first, lives in the Node-only
+ * `proxy-check.ts`); this module stays free of Node-only imports.
  */
 export const pickWorkingTiktokProxy = async (
   urls: readonly string[],

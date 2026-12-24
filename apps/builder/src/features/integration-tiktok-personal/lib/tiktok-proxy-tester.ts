@@ -1,10 +1,7 @@
 import type { TiktokProxyTestResult } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
 
-/** Why a proxy test failed, as the API reports it. */
-export type TiktokPersonalProxyTestOutcome =
-  | TiktokProxyTestResult
-  /** The proxy's address is not on the public internet. */
-  | { ok: false; reason: "blocked" }
+/** A proxy test's answer, as the API reports it (`blocked` included). */
+export type TiktokPersonalProxyTestOutcome = TiktokProxyTestResult
 
 type TiktokProxyTester = (
   proxyUrl: string,

@@ -253,7 +253,14 @@ const syncConversation = async (
       ref: conversation.ref,
       ownUserId: state.scope.auth.tiktokUserId,
       cutoff: state.scope.cutoff,
-      onPage: (payloads) => importTiktokHistoryPage(state, link, payloads),
+      onPage: async (payloads) => {
+        // One cheap guarded heartbeat before every write: a run turned off
+        // or taken over (claim token changed) imports nothing more.
+        if (!(await state.progress({}))) {
+          throw new Error("TikTok history sync was turned off or taken over")
+        }
+        await importTiktokHistoryPage(state, link, payloads)
+      },
     })
   } catch (error) {
     // Aborts and a dead session end the whole run; anything else costs this
