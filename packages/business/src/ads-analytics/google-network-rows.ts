@@ -47,7 +47,13 @@ export const googleStatusOf = (status: string | null): CampaignStatus =>
   (status !== null && STATUS_BY_GOOGLE_STATUS[status]) || "unknown"
 
 /** What a Google row says beyond the shared row: its conversion columns and notes. */
-export type GoogleRowNotes = ConversionMetrics & {
+/** Google's own conversion columns. */
+type GoogleConversionMetrics = Pick<
+  ConversionMetrics,
+  "conversions" | "conversionsValue" | "allConversions"
+>
+
+export type GoogleRowNotes = GoogleConversionMetrics & {
   /** A Performance Max campaign: Google has no ad group and no ad under it, so the levels below add up to less. */
   performanceMax: boolean
   /** The campaign budget is shared: by this many campaigns. Null when not shared. */
@@ -57,12 +63,6 @@ export type GoogleRowNotes = ConversionMetrics & {
   adType: string | null
   /** True when Google has no name for the ad (most types have none): `name` is "<AdType> <adId>". */
   nameFromType: boolean
-}
-
-export const NO_CONVERSION_METRICS: ConversionMetrics = {
-  conversions: null,
-  conversionsValue: null,
-  allConversions: null,
 }
 
 /**
@@ -139,14 +139,14 @@ export function googleNetworkMetricsOf(
 
 export const googleConversionMetricsOf = (
   row: GoogleAdsLevelMetrics | undefined,
-): ConversionMetrics =>
+): GoogleConversionMetrics =>
   row
     ? {
         conversions: row.conversions,
         conversionsValue: row.conversionsValue,
         allConversions: row.allConversions,
       }
-    : NO_CONVERSION_METRICS
+    : { conversions: null, conversionsValue: null, allConversions: null }
 
 /** A Google ad without a name shows its type and id (quang-cao-9); others keep their name. */
 export function googleDisplayNameOf(

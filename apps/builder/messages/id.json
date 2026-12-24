@@ -1254,7 +1254,7 @@
       "fromGoogleAd": "Dari Google Ads",
       "fromTiktokAd": "Dari iklan TikTok",
       "clickedAd": "Mengeklik iklan",
-      "clickedAdProvider": "Platform iklan yang diklik",
+      "clickedAdProvider": "Jaringan iklan yang diklik",
       "visitedWebPage": "Halaman web yang dikunjungi",
       "visitedWebParam": "Berkunjung dengan parameter kampanye",
       "privateReplyReceived": "Menerima balasan pribadi dari postingan",
@@ -4087,14 +4087,14 @@
       "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
-      "campaigns": "Lihat kampanye, set iklan, dan iklan dalam satu pohon, nyalakan atau matikan, serta ubah anggaran dan jadwal.",
-      "creatives": "Pustaka gambar, video, dan materi iklan, dengan pratinjau untuk setiap penempatan.",
-      "audiences": "Kelola audiens yang sudah dibuat dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
+      "campaigns": "Lihat kampanye, set iklan, dan iklan di satu tempat; nyalakan atau matikan, serta ubah anggaran dan jadwal.",
+      "creatives": "Pustaka gambar, video, dan materi kreatif, dengan pratinjau untuk setiap penempatan.",
+      "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
-      "adAccountsReconnectBanner": "Token akun iklan Meta Anda telah berakhir atau kehilangan izin. Hubungkan kembali Iklan Facebook agar pelaporan iklan tetap tersedia.",
+      "adAccountsReconnectBanner": "Akses ke akun iklan Meta Anda telah berakhir atau dicabut. Hubungkan kembali Iklan Facebook agar laporan iklan tetap tampil.",
       "adAccountsEmpty": "Tidak ditemukan akun iklan Meta untuk koneksi Iklan Facebook ini.",
       "reconnect": "Hubungkan Kembali",
       "reconnectSuccess": "Akun WhatsApp berhasil dihubungkan kembali.",
@@ -4124,14 +4124,14 @@
       "retarget": "Retarget",
       "thoseWhoStartedConversation": "Mereka yang memulai percakapan",
       "retargetDialog": {
-        "title": "Retarget kontak iklan",
+        "title": "Retarget pelanggan dari iklan",
         "createAudience": "Buat audiens",
         "useExistingAudience": "Gunakan audiens yang ada",
         "audienceName": "Nama audiens",
         "audiencePrefix": "Iklan",
         "confirm": "Mulai sinkronisasi",
-        "success": "Sinkronisasi audiens retarget dimasukkan ke antrean.",
-        "error": "Gagal memasukkan sinkronisasi audiens retarget ke antrean.",
+        "success": "Menyinkronkan audiens retarget.",
+        "error": "Tidak dapat memulai sinkronisasi audiens retarget.",
         "pickChannel": "Pilih saluran",
         "pickInbox": "Pilih kotak masuk"
       },
@@ -4148,13 +4148,13 @@
         "contactName": "Nama kontak",
         "phone": "Telepon",
         "adId": "ID Iklan",
-        "occurredAt": "Terjadi pada",
+        "occurredAt": "Waktu",
         "channel": "Saluran"
       },
       "inboxFilter": {
         "label": "Kotak masuk",
         "chooseChannel": "Pilih saluran terlebih dahulu",
-        "dropped": "{count, plural, one {# kotak masuk di tautan tidak tersedia dan diabaikan.} other {# kotak masuk di tautan tidak tersedia dan diabaikan.}}",
+        "dropped": "{count, plural, one {# kotak masuk di tautan tidak dapat dipakai dan dilewati.} other {# kotak masuk di tautan tidak dapat dipakai dan dilewati.}}",
         "clear": "Hapus filter kotak masuk",
         "more": "Kotak masuk: {count}"
       }
@@ -4174,10 +4174,10 @@
       "noTags": "Tidak ditemukan tag.",
       "keywordRules": "Aturan kata kunci",
       "selectKeywordRules": "Pilih aturan kata kunci",
-      "noKeywordRules": "Tidak ditemukan aturan kata kunci masuk.",
+      "noKeywordRules": "Belum ada aturan kata kunci untuk pesan masuk.",
       "replyOptions": "Opsi balasan",
       "firstReplyOnly": "Hanya pesan pertama",
-      "dedupeNote": "Maksimal 1 peristiwa per hari untuk setiap percakapan per aturan."
+      "dedupeNote": "Setiap percakapan mengirim maksimal 1 peristiwa per hari untuk setiap aturan."
     },
     "overview": {
       "lastUpdated": "Terakhir diperbarui {time}",
@@ -4185,8 +4185,8 @@
       "conversationsOnly": "Percakapan dari semua iklan, dihitung dari kotak masuk Anda.",
       "otherAds": "Percakapan dari iklan lain",
       "groups": {
-        "facebook": "Data Facebook",
-        "conversations": "Data percakapan"
+        "facebook": "Dari Facebook",
+        "conversations": "Dari percakapan"
       },
       "chart": {
         "title": "Performa dari waktu ke waktu",
@@ -4194,22 +4194,22 @@
         "spend": "Pengeluaran ({currency}, sumbu kiri)",
         "conversations": "Percakapan dari iklan (sumbu kanan)",
         "description": "Pengeluaran dan percakapan dari iklan per hari, {from} – {to}.",
-        "inboxSpendCaption": "Biaya untuk seluruh akun iklan; percakapan untuk kotak masuk yang dipilih."
+        "inboxSpendCaption": "Pengeluaran mencakup seluruh akun iklan; percakapan mencakup kotak masuk yang dipilih."
       },
       "actions": {
         "connectMeta": "Hubungkan Meta",
         "reconnect": "Hubungkan kembali"
       },
       "warnings": {
-        "throttled": "Facebook membatasi panggilan untuk akun iklan ini. Menampilkan data dari {time}; akan diperbarui sekitar {minutes} menit lagi.",
-        "providerUnavailable": "Facebook tidak dapat dijangkau. Menampilkan data dari {time}; data akan diperbarui saat Facebook tersedia kembali.",
-        "rateLimited": "Terlalu banyak laporan diminta untuk workspace ini. Menampilkan data dari {time}; data akan diperbarui dalam sekitar {minutes} menit.",
-        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca oleh koneksi ini tidak disertakan."
+        "throttled": "Facebook membatasi akses ke akun iklan ini. Menampilkan data dari {time}; akan diperbarui sekitar {minutes} menit lagi.",
+        "providerUnavailable": "Facebook tidak dapat dijangkau. Menampilkan data dari {time}; data akan diperbarui saat Facebook kembali normal.",
+        "rateLimited": "Workspace ini meminta terlalu banyak laporan. Menampilkan data dari {time}; data akan diperbarui dalam sekitar {minutes} menit.",
+        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca koneksi ini tidak dihitung."
       },
       "states": {
         "notConnected": {
           "title": "Hubungkan Meta untuk melihat statistik iklan",
-          "body": "Statistik dibaca dari akun iklan Anda dan ditampilkan di samping percakapan yang dibawa iklan Anda ke ChatbotX."
+          "body": "Lihat biaya dan hasil iklan di samping percakapan yang dibawa iklan Anda ke ChatbotX."
         },
         "notConnectedMember": {
           "title": "Meta belum terhubung",
@@ -4221,7 +4221,7 @@
         },
         "adAccountNotFound": {
           "title": "Akun iklan tidak ditemukan",
-          "body": "Akun iklan yang dipilih tidak lagi dapat dijangkau melalui koneksi saat ini. Pilih akun lain."
+          "body": "Akun iklan yang dipilih tidak lagi dapat diakses. Pilih akun lain."
         },
         "tooLarge": {
           "title": "Laporan terlalu besar",
@@ -4232,13 +4232,13 @@
         },
         "unavailable": {
           "title": "Statistik sementara tidak tersedia",
-          "body": "Facebook membatasi panggilan untuk akun iklan ini. Coba lagi sekitar {minutes} menit lagi.",
+          "body": "Facebook membatasi akses ke akun iklan ini. Coba lagi sekitar {minutes} menit lagi.",
           "providerUnavailable": "Data Facebook tidak dapat dimuat. Coba lagi.",
-          "rateLimited": "Terlalu banyak laporan dibuat di ruang kerja ini dalam satu menit terakhir. Coba lagi sebentar lagi."
+          "rateLimited": "Workspace ini telah membuat terlalu banyak laporan. Coba lagi dalam beberapa menit."
         },
         "rangeTooOld": {
           "title": "Rentang dimulai terlalu awal",
-          "body": "Rentang dimulai sebelum riwayat yang tersimpan. Pilih tanggal mulai yang lebih akhir."
+          "body": "Tidak ada data tersimpan sejauh itu. Pilih tanggal mulai yang lebih akhir."
         },
         "failed": {
           "title": "Gagal memuat statistik",
@@ -4246,7 +4246,6 @@
         },
         "noAds": {
           "title": "Akun iklan ini belum memiliki iklan",
-          "body": "Setelah akun memiliki iklan, statistiknya akan muncul di sini.",
           "action": "Buat iklan Click-to-Message"
         },
         "noMatch": {
@@ -4259,18 +4258,18 @@
         },
         "inboxesUnavailable": {
           "title": "Kotak masuk ini tidak tersedia",
-          "body": "Kotak masuk di tautan ini sudah tidak ada atau milik saluran lain. Hapus filter kotak masuk untuk melihat iklan lagi."
+          "body": "Kotak masuk di tautan ini telah dihapus atau milik saluran lain. Hapus filter kotak masuk untuk melihat iklan lagi."
         }
       },
       "reach": {
-        "accounts": "Tidak tersedia saat menjumlahkan beberapa akun iklan",
+        "accounts": "Tidak tersedia saat menggabungkan beberapa akun iklan",
         "inbox": "Tidak tersedia saat memfilter menurut kotak masuk"
       },
       "accounts": {
         "excluded": "Akun iklan ini tidak termasuk dalam total:",
-        "incomplete": "Daftar akun iklan mungkin tidak lengkap, sehingga ada akun yang mungkin hilang dari total ini.",
+        "incomplete": "Daftar akun iklan mungkin tidak lengkap, sehingga total bisa kehilangan satu akun.",
         "reasons": {
-          "throttled": "Facebook membatasi panggilan",
+          "throttled": "Facebook membatasi akses",
           "providerUnavailable": "Facebook tidak dapat dijangkau",
           "reconnectRequired": "perlu dihubungkan ulang",
           "adAccountNotFound": "tidak dapat dijangkau lagi"
@@ -4309,20 +4308,20 @@
         "placeholder": "Cari kampanye, set iklan, iklan, atau ID"
       },
       "table": {
-        "title": "Statistik per ID iklan",
-        "tooltip": "Semua iklan di akun (kecuali yang dihapus), termasuk iklan yang belum tayang. Metrik mencakup rentang tanggal yang dipilih.",
+        "title": "Statistik per iklan",
+        "tooltip": "Semua iklan yang tidak dihapus, termasuk iklan yang belum tayang. Angka mencakup tanggal yang dipilih.",
         "tooltipAria": "Cakupan data",
         "caption": "{count} iklan · {account}",
         "adId": "ID iklan",
         "name": "Nama",
         "status": "Status",
         "actions": "Tindakan",
-        "unattributed": "Tidak dikaitkan dengan iklan",
-        "unattributedHint": "Percakapan dari iklan yang ID iklannya tidak dikirim Facebook",
+        "unattributed": "Tidak ditautkan ke iklan",
+        "unattributedHint": "Percakapan dari iklan yang Ad ID-nya tidak dikirim Facebook",
         "account": "Akun iklan"
       },
       "pager": {
-        "range": "{from}–{to} dari {total} iklan",
+        "range": "{from}–{to} dari {total} {noun}",
         "perPage": "{count} baris / halaman",
         "perPageAria": "Baris per halaman",
         "previous": "Sebelumnya",
@@ -4337,7 +4336,7 @@
       },
       "otherAds": {
         "title": "Iklan lain dengan percakapan",
-        "hint": "Iklan ini berada di akun iklan lain, atau sudah diarsipkan atau dihapus."
+        "hint": "Iklan ini milik akun iklan lain, atau sudah diarsipkan atau dihapus."
       }
     },
     "google": {
@@ -4349,7 +4348,7 @@
       "campaigns": {
         "title": "Kampanye Google Ads",
         "total": "Total",
-        "empty": "Tidak ada kampanye di akun Google Ads ini untuk rentang ini.",
+        "empty": "Akun Google Ads ini tidak memiliki kampanye pada rentang ini.",
         "search": "Cari kampanye"
       },
       "states": {
@@ -4363,21 +4362,34 @@
         },
         "adAccountNotFound": {
           "title": "Akun Google Ads tidak ditemukan",
-          "body": "Pengguna Google yang terhubung tidak lagi dapat membaca akun Google Ads ini."
+          "body": "Akun Google yang terhubung tidak lagi dapat membaca akun Google Ads ini."
         },
         "unavailable": {
           "title": "Statistik Google Ads sementara tidak tersedia",
-          "body": "Google membatasi seberapa sering statistik kampanye dapat dibaca. Coba lagi dalam sekitar {minutes} menit."
+          "body": "Google membatasi akses ke statistik kampanye. Coba lagi dalam sekitar {minutes} menit."
         }
       },
       "stale": "Statistik Google Ads tidak dapat diperbarui. Menampilkan data dari {time}."
     },
+    "accountSelection": {
+      "title": "Akun iklan di Ads",
+      "description": "Laporan dan tindakan hanya mencakup akun yang dipilih.",
+      "pickOne": "Pilih setidaknya satu akun.",
+      "saveError": "Gagal menyimpan. Coba lagi.",
+      "count": "Dipilih {count}/{total}",
+      "search": "Cari akun",
+      "noMatch": "Akun tidak ditemukan.",
+      "laterNotIncluded": "Akun yang ditambahkan nanti tidak disertakan.",
+      "saved": "Tersimpan.",
+      "selectAll": "Pilih semua",
+      "clearAll": "Batal pilih semua"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} tidak akan lagi dipakai untuk membaca statistik dan mengelola iklan di ChatbotX.\nChatbotX akan menghapus koneksi ini. Izin ads_management dan ads_read Meta dicabut untuk akun Facebook tersebut hanya jika tidak ada koneksi lain yang masih menggunakannya; izin lainnya tidak pernah dicabut.\nStatistik yang sudah disinkronkan tetap disimpan. Iklan yang berjalan di Meta tidak dihentikan."
+        "description": "{connection} tidak akan lagi dipakai untuk membaca statistik atau mengelola iklan di ChatbotX.\nIzin ads_management dan ads_read Meta dicabut untuk akun Facebook ini hanya jika tidak ada koneksi lain yang menggunakannya; izin lainnya tidak pernah dicabut.\nStatistik yang sudah disinkronkan tetap disimpan. Iklan yang berjalan di Meta tidak dihentikan."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Minta admin ruang kerja dengan akses Iklan untuk menghubungkan, menghubungkan ulang, atau memutuskan akun iklan.",
+      "askSuperAdmin": "Hanya admin workspace dengan akses Iklan yang dapat menghubungkan, menghubungkan ulang, atau memutuskan akun iklan.",
       "status": {
         "connected": "Terhubung",
         "reconnectRequired": "Perlu dihubungkan ulang",
@@ -4386,7 +4398,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Membaca statistik akun iklan Anda dan mengelola iklan di seluruh workspace."
+          "description": "Membaca statistik dan mengelola iklan dari akun iklan Meta Anda."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -4394,16 +4406,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Memungkinkan ChatbotX melihat akun pengiklan TikTok Anda."
+          "description": "Membaca statistik dari akun TikTok Ads Anda."
         }
       },
       "tiktokAds": {
         "more": "+{count} lagi",
-        "disconnectDescription": "ChatbotX akan berhenti memakai otorisasi TikTok ini dan meminta TikTok mencabut token aksesnya. Akun iklan dan iklan TikTok Anda tidak berubah. Kanal TikTok (pesan, komentar, postingan) tidak terpengaruh."
+        "disconnectDescription": "ChatbotX akan berhenti memakai koneksi TikTok Ads ini dan mencabut aksesnya. Akun iklan dan iklan TikTok Anda tidak berubah. Kanal TikTok (pesan, komentar, postingan) tidak terpengaruh."
       }
     },
     "errors": {
-      "notYetAvailable": "Belum didukung: ChatbotX sedang menunggu persetujuan TikTok. Tidak ada yang berubah di akun Anda.",
+      "notYetAvailable": "Belum didukung: menunggu persetujuan TikTok. Tidak ada yang berubah di akun Anda.",
       "reconnectRequired": "Hubungkan ulang untuk memberikan satu izin tambahan."
     },
     "time": {
@@ -4442,30 +4454,29 @@
         "total": "Total",
         "helpLabel": "Tentang {column}",
         "help": {
-          "adConversations": "Pesan langsung pelanggan tanpa pesan langsung ke arah mana pun dalam 7 hari sebelumnya, dikreditkan ke klik iklan terbaru pada chat itu dalam 7 hari.",
+          "adConversations": "Percakapan baru dari pelanggan (tanpa pesan langsung dalam 7 hari sebelumnya), dikreditkan ke klik iklan terakhirnya dalam 7 hari.",
           "network": "Sama, hanya untuk iklan dari jaringan ini.",
-          "organic": "Pesan langsung pelanggan tanpa pesan langsung ke arah mana pun dalam 7 hari sebelumnya, dan tanpa klik iklan pada chat itu dalam 7 hari.",
-          "all": "Percakapan dari iklan dan percakapan organik digabung.",
-          "phones": "Nomor telepon yang dikirim pelanggan di chat dalam 7 hari setelah klik iklan pada chat itu, dihitung seperti dijelaskan catatan di bawah tabel.",
-          "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan pelanggan di chat mana pun, dikreditkan ke klik terbaru.",
-          "closed": "Pesanan baru yang diterima dalam 7 hari setelah klik itu, tidak dibatalkan dan tidak direfund.",
-          "unknown": "Pesanan yang diterima, dikirim, atau selesai tanpa waktu penerimaan yang diketahui, seperti pesanan Shopify atau WooCommerce. Tidak masuk rasio penutupan.",
-          "closeRate": "Pesanan ditutup dibagi pesanan baru dikurangi pesanan tidak diketahui.",
+          "organic": "Percakapan baru dari pelanggan (tanpa pesan langsung dalam 7 hari sebelumnya) tanpa klik iklan dalam 7 hari.",
+          "phones": "Nomor telepon yang dikirim pelanggan dalam 7 hari setelah klik iklan. Lihat catatan di bawah tabel untuk cara penghitungannya.",
+          "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan pelanggan, dikreditkan ke klik terakhir.",
+          "closed": "Pesanan baru yang dikonfirmasi dalam 7 hari setelah klik itu, tidak dibatalkan atau direfund.",
+          "unknown": "Pesanan yang dikonfirmasi, dikirim, atau selesai tanpa waktu konfirmasi yang diketahui (seperti pesanan Shopify atau WooCommerce). Tidak dihitung dalam rasio penutupan.",
+          "closeRate": "Pesanan ditutup dibagi (pesanan baru dikurangi pesanan tidak diketahui).",
           "revenue": "Total pesanan ditutup, satu baris per mata uang, tidak pernah dijumlahkan."
         },
         "phonesNote": {
           "perAdClick": "Pelanggan yang mengirim nomor beberapa kali setelah klik iklan yang sama dihitung satu kali dalam total.",
           "perContact": "Setiap pelanggan dihitung sekali dalam total, berapa pun nomor yang ditinggalkan.",
-          "perMessage": "Setiap pesan dengan nomor telepon dihitung."
+          "perMessage": "Setiap pesan dengan nomor telepon dihitung satu kali."
         }
       },
       "networkOther": "Jaringan lain",
       "provisional": "Sementara",
-      "provisionalHint": "Angka ini masih bisa berubah: klik bisa terdeteksi hingga 72 jam kemudian dan pesanan bisa dibatalkan atau dikembalikan dananya setelahnya.",
+      "provisionalHint": "Angka ini masih bisa berubah: klik bisa tercatat hingga 72 jam kemudian dan pesanan bisa dibatalkan atau direfund setelahnya.",
       "notCounted": "Belum dihitung: penghitungan dimulai {since}",
       "notCountedYet": "Belum dihitung",
-      "unavailableWithNetwork": "Tidak tersedia saat jaringan iklan dipilih",
-      "notStarted": "Penghitungan dimulai setelah fitur ini dirilis. Angka muncul untuk waktu setelahnya.",
+      "unavailableWithNetwork": "Tidak tersedia saat memfilter berdasarkan jaringan iklan",
+      "notStarted": "Penghitungan baru dimulai saat fitur ini diaktifkan; hari-hari sebelumnya tidak memiliki angka.",
       "empty": {
         "title": "Tidak ada aktivitas iklan pada periode ini",
         "body": "Tidak ada yang dihitung dengan filter ini. Coba rentang tanggal yang lebih luas.",
@@ -4516,45 +4527,44 @@
         "messagingConversationsStarted": "Percakapan pesan yang dimulai",
         "leads": "Prospek (Meta)",
         "purchases": "Pembelian",
-        "purchaseValue": "Nilai konversi pembelian",
+        "purchaseValue": "Nilai pembelian",
         "purchaseRoas": "ROAS",
         "comments": "Komentar postingan",
         "costPerClosedOrder": "Biaya per pesanan selesai",
         "revenuePerSpend": "Pendapatan / pengeluaran",
         "conversions": "Konversi (Google)",
         "conversionsValue": "Nilai konversi (Google)",
-        "allConversions": "Semua konversi (Google)"
+        "allConversions": "Semua konversi (Google)",
+        "tiktokDirectMessageConversations": "Percakapan DM TikTok",
+        "tiktokMessagingAppConversations": "Percakapan aplikasi pesan (TikTok)"
       },
       "help": {
-        "conversations": "Pesan langsung dari pelanggan tanpa pesan langsung ke kedua arah dalam 7 hari sebelumnya, dikaitkan dengan klik iklan terbaru di chat itu dalam 7 hari.",
-        "phones": "Nomor telepon yang dikirim pelanggan di chat dalam 7 hari setelah klik iklan di chat itu, dihitung seperti dijelaskan catatan di bawah tabel. Total menghitungnya ulang, tidak pernah menjumlahkan baris.",
-        "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan oleh pelanggan di chat mana pun, dikaitkan dengan klik terbaru.",
-        "closedOrders": "Pesanan baru yang diterima dalam 7 hari setelah klik itu, tidak dibatalkan dan tidak dikembalikan dananya.",
-        "unknownOrders": "Pesanan yang diterima, dikirim, atau selesai tanpa waktu penerimaan yang diketahui, seperti pesanan Shopify atau WooCommerce. Tidak termasuk dalam tingkat penutupan.",
-        "closeRate": "Pesanan selesai dibagi pesanan baru dikurangi pesanan tidak diketahui.",
+        "conversations": "Percakapan baru dari pelanggan (tanpa pesan langsung dalam 7 hari sebelumnya), dikaitkan dengan klik iklan terakhirnya dalam 7 hari.",
+        "phones": "Nomor telepon yang dikirim pelanggan dalam 7 hari setelah klik iklan, dihitung seperti dijelaskan catatan di bawah tabel. Total menghitungnya ulang dan tidak pernah menjumlahkan baris.",
+        "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan pelanggan, dikaitkan dengan klik terakhir.",
+        "closedOrders": "Pesanan baru yang dikonfirmasi dalam 7 hari setelah klik itu, tidak dibatalkan atau dikembalikan dananya.",
+        "unknownOrders": "Pesanan yang dikonfirmasi, dikirim, atau selesai tanpa waktu konfirmasi yang diketahui (seperti pesanan Shopify atau WooCommerce). Tidak dihitung dalam tingkat penutupan.",
+        "closeRate": "Pesanan selesai dibagi (pesanan baru dikurangi pesanan tidak diketahui).",
         "revenue": "Total pesanan selesai, satu baris per mata uang, tidak pernah dijumlahkan.",
-        "spend": "Biaya yang ditagih jaringan iklan untuk periode ini, dalam mata uang dan zona waktu akun iklan.",
-        "impressions": "Berapa kali jaringan iklan menayangkan iklan.",
-        "clicks": "Meta: klik tautan. Google: semua klik pada iklan. Dijumlahkan hanya jika satu jaringan dipilih.",
-        "ctr": "Klik dibagi tayangan (Meta: klik tautan). Dijumlahkan hanya jika satu jaringan dipilih.",
-        "cpc": "Pengeluaran dibagi klik (Meta: klik tautan). Dijumlahkan hanya jika satu jaringan dipilih.",
+        "spend": "Jumlah yang dibelanjakan pada periode ini, dalam mata uang dan zona waktu akun iklan.",
+        "clicks": "Meta: klik tautan. Google: semua klik pada iklan. Total hanya ada jika satu jaringan dipilih.",
+        "ctr": "Klik dibagi tayangan (Meta: klik tautan). Total hanya ada jika satu jaringan dipilih.",
+        "cpc": "Pengeluaran dibagi klik (Meta: klik tautan). Total hanya ada jika satu jaringan dipilih.",
         "cpm": "Biaya untuk setiap 1.000 tayangan.",
-        "budget": "Batas maksimal yang dibelanjakan, per hari atau sepanjang waktu. Set iklan atau iklan menampilkan anggaran yang dipakainya, diatur di kampanye atau set iklannya.",
+        "budget": "Jumlah maksimal yang dapat dibelanjakan, per hari atau seumur kampanye. Set iklan dan iklan menampilkan anggaran dari level tempat mereka berbelanja.",
         "budgetRemaining": "Anggaran total dikurangi yang sudah dibelanjakan.",
-        "reach": "Orang yang melihat iklan setidaknya sekali: angka jaringan sendiri untuk baris itu, tidak pernah dijumlahkan antarbaris.",
+        "reach": "Orang yang melihat iklan setidaknya sekali. Tidak pernah dijumlahkan antarbaris.",
         "frequency": "Tayangan per orang yang dijangkau. Tidak pernah dijumlahkan antarbaris.",
         "newMessagingConversations": "Orang yang mengirim pesan pertama kali, menurut hitungan Meta. Google dan TikTok tidak punya angka ini.",
-        "messagingConversationsStarted": "Percakapan yang dimulai dari iklan, menurut hitungan jaringan.",
-        "leads": "Setiap prospek yang dihitung Meta untuk iklan: angka Meta sendiri, bukan nomor telepon yang dihitung ChatbotX.",
-        "purchases": "Pembelian yang dicatat jaringan.",
-        "purchaseValue": "Uang dari pembelian yang dicatat jaringan.",
-        "purchaseRoas": "Nilai konversi pembelian dibagi pengeluaran, menurut angka jaringan.",
-        "comments": "Komentar yang dihitung jaringan.",
-        "costPerClosedOrder": "Pengeluaran dibagi pesanan selesai.",
+        "messagingConversationsStarted": "Percakapan yang dimulai dari iklan, menurut hitungan jaringan iklan.",
+        "leads": "Prospek yang dihitung Meta untuk iklan. Ini tidak sama dengan nomor telepon yang dihitung ChatbotX.",
+        "purchaseRoas": "Nilai pembelian dibagi pengeluaran, menurut angka jaringan.",
         "revenuePerSpend": "Pendapatan di ChatbotX dibagi pengeluaran, dalam mata uang yang sama.",
-        "conversions": "Konversi menurut hitungan Google: hanya tindakan yang dihitung dalam Konversi. Google dapat memberi kredit sebagian konversi. Totalnya hanya ada jika satu jaringan dipilih.",
-        "conversionsValue": "Nilai konversi tersebut menurut Google, dalam mata uang akun iklan. Totalnya hanya ada jika satu jaringan dipilih.",
-        "allConversions": "Setiap tindakan konversi yang dicatat Google untuk iklan, termasuk yang tidak dihitung dalam Konversi. Totalnya hanya ada jika satu jaringan dipilih."
+        "conversions": "Konversi menurut hitungan Google: hanya tindakan yang dihitung dalam Konversi. Google dapat memberi kredit sebagian konversi. Total hanya ada jika satu jaringan dipilih.",
+        "conversionsValue": "Nilai konversi tersebut menurut Google, dalam mata uang akun iklan. Total hanya ada jika satu jaringan dipilih.",
+        "allConversions": "Setiap tindakan konversi yang dicatat Google untuk iklan, termasuk yang tidak dihitung dalam Konversi. Total hanya ada jika satu jaringan dipilih.",
+        "tiktokDirectMessageConversations": "Percakapan di pesan langsung TikTok yang dikreditkan TikTok ke iklan. Tidak pernah dijumlahkan dengan angka aplikasi pesan atau percakapan ChatbotX.",
+        "tiktokMessagingAppConversations": "Percakapan yang dimulai di aplikasi pesan (Messenger, WhatsApp, Zalo, LINE...) yang dikreditkan TikTok ke iklan. Tidak pernah dijumlahkan dengan angka DM TikTok."
       },
       "row": {
         "unknownAd": "Iklan tidak diketahui",
@@ -4571,25 +4581,27 @@
       },
       "missing": {
         "noNetwork": "Klik tidak menyebutkan asal jaringan iklannya.",
-        "notConnected": "{network} tidak terhubung, jadi angkanya tidak ditampilkan.",
+        "notConnected": "{network} tidak terhubung, jadi tidak ada angka.",
         "unavailable": "Angka {network} tidak dapat dibaca saat ini.",
-        "notReturned": "{network} tidak mengembalikan baris ini untuk periode ini.",
+        "notReturned": "{network} tidak mengembalikan angka untuk baris ini pada rentang yang dipilih.",
         "acrossNetworks": "Tidak dijumlahkan antarjaringan. Pilih satu jaringan untuk melihat total.",
         "noNetworkData": "Tidak ada angka jaringan iklan untuk baris ini.",
         "unsupported": "{network} tidak punya angka ini.",
         "unsupportedHere": "{network} hanya punya angka ini untuk: {levels}.",
-        "notReadYet": "Kami belum membaca angka {network}.",
-        "narrowed": "{network} memberi angka untuk seluruh kampanye, jadi tidak ditampilkan dengan filter kanal atau kotak masuk.",
-        "summedAds": "Dengan filter kanal atau kotak masuk, baris ini adalah jumlah iklannya, dan orang yang dijangkau tidak bisa dijumlahkan.",
+        "notReadYet": "ChatbotX belum dapat membaca angka {network}.",
+        "narrowed": "{network} hanya memberi angka untuk seluruh kampanye, jadi tidak ditampilkan dengan filter kanal atau kotak masuk.",
+        "summedAds": "Dengan filter kanal atau kotak masuk, baris ini adalah jumlah iklannya, jadi orang yang dijangkau tidak tersedia.",
         "noBudget": "Tidak ada anggaran di level ini.",
-        "otherCurrency": "Pendapatan dan pengeluaran dalam mata uang berbeda.",
+        "otherCurrency": "Pendapatan dan pengeluaran dalam mata uang berbeda, sehingga tidak dapat dibagi.",
         "severalCurrencies": "Pengeluaran dalam beberapa mata uang, jadi tidak dibagi dengan pesanan.",
         "noTotal": "Anggaran tidak dijumlahkan.",
         "noTotalReach": "Tidak dijumlahkan: satu orang bisa melihat beberapa iklan.",
-        "reachRangeTooLong": "{network} memberi jangkauan hanya untuk periode hingga 92 hari."
+        "reachRangeTooLong": "{network} hanya memberi jangkauan untuk rentang hingga 92 hari.",
+        "reachReadInParts": "{network} membaca rentang lebih dari 365 hari dalam dua bagian, jadi orang yang dijangkau tidak bisa dijumlahkan."
       },
       "coverage": {
         "title": "Beberapa angka jaringan iklan tidak ada. Angka kami sendiri lengkap.",
+        "titleSelection": "Beberapa angka jaringan iklan tidak ada, jadi angka kami untuk akun iklan tersebut mungkin juga tidak lengkap.",
         "item": "{network}: {reason}",
         "notConnected": "tidak terhubung",
         "stale": "angka dari {time}",
@@ -4598,24 +4610,24 @@
         "reasons": {
           "reconnectRequired": "hubungkan ulang untuk melihat angka dari jaringan iklan",
           "adAccountNotFound": "akun iklan tidak ditemukan",
-          "accountThrottled": "jaringan sedang membatasi permintaan",
-          "appThrottled": "jaringan sedang membatasi permintaan",
-          "rateLimited": "jaringan sedang membatasi permintaan",
+          "accountThrottled": "jaringan sedang membatasi akses",
+          "appThrottled": "jaringan sedang membatasi akses",
+          "rateLimited": "jaringan sedang membatasi akses",
           "providerUnavailable": "jaringan tidak merespons",
           "tooManyAds": "terlalu banyak iklan untuk dibaca",
           "tooMuchData": "terlalu banyak data untuk dibaca",
-          "rangeTooOld": "jaringan tidak menyimpan data selama itu",
-          "notSupported": "kami belum membaca angkanya"
+          "rangeTooOld": "jaringan tidak memiliki data sejauh itu",
+          "notSupported": "kami belum dapat membaca angkanya"
         }
       },
       "wholeDays": "Dihitung dalam hari penuh: {from} – {to}.",
       "infoTip": {
         "title": "Cara halaman ini menghitung",
-        "body": "Setiap jaringan (Meta, Google, TikTok) mengikuti satu aturan: percakapan, nomor telepon, atau pesanan masuk ke klik iklan terbaru pelanggan dalam 7 hari. Pesanan juga dihitung. Hari sebelum penghitungan dimulai menampilkan \"-\". Laporan yang dibaca lewat API tetap seperti semula.",
+        "body": "Meta, Google, dan TikTok mengikuti satu aturan: percakapan, nomor telepon, atau pesanan masuk ke klik iklan terakhir pelanggan dalam 7 hari. Hari sebelum penghitungan dimulai menampilkan \"-\".",
         "dismiss": "Mengerti",
-        "linkClicks": "Kolom klik Meta kini memakai klik tautan (klik lebih sedikit, CTR lebih rendah, CPC lebih tinggi). API tetap menyimpan kolom semua klik."
+        "linkClicks": "Kolom klik Meta kini memakai klik tautan (klik lebih sedikit, CTR lebih rendah, CPC lebih tinggi)."
       },
-      "sortCurrency": "Urutkan jumlah dalam",
+      "sortCurrency": "Urutkan menurut mata uang",
       "noMatch": "Tidak ada yang cocok dengan filter",
       "notCountedTitle": "Tidak dihitung untuk periode ini",
       "tooLarge": {
@@ -4624,7 +4636,8 @@
         "rangeTooLong": "Rentang lebih dari 366 hari. Pilih rentang yang lebih pendek."
       },
       "rowActions": {
-        "seeContacts": "Lihat kontak yang mengklik iklan ini"
+        "seeContacts": "Lihat kontak yang mengklik iklan ini",
+        "seeContactsUnavailable": "Tidak dapat menampilkan kontak yang mengklik: iklan ini memiliki terlalu banyak materi kreatif"
       },
       "budget": {
         "daily": "Harian",
@@ -4633,20 +4646,19 @@
           "campaign": "Anggaran kampanye",
           "adSet": "Anggaran set iklan"
         },
-        "shared": "Anggaran bersama, kampanye yang memakainya: {count}"
+        "shared": "Anggaran bersama · {count, plural, one {# kampanye} other {# kampanye}}"
       },
       "status": {
         "delivery": "Penayangan: {status}",
-        "switchOn": "Sakelar: aktif",
-        "switchOff": "Sakelar: nonaktif",
         "review": "{count, plural, one {# catatan peninjauan} other {# catatan peninjauan}}"
       },
       "drill": {
-        "label": "Melihat di dalam",
-        "clear": "Tampilkan semua"
+        "label": "Difilter berdasarkan",
+        "clear": "Hapus"
       },
-      "summedAdsNote": "Dengan filter kanal atau kotak masuk, angka jaringan untuk kampanye atau set iklan adalah jumlah iklan yang cocok, jadi jangkauan dan frekuensi tidak ditampilkan.",
+      "summedAdsNote": "Dengan filter kanal atau kotak masuk, angka jaringan untuk kampanye atau set iklan adalah jumlah iklan yang cocok, jadi jangkauan dan frekuensi tidak tersedia.",
       "performanceMaxNote": "Kampanye Performa Maksimal Google ({count}) tidak punya grup iklan atau iklan, jadi total tab ini lebih kecil dari Kampanye.",
+      "tiktokNote": "TikTok: kampanye GMV Max tidak termasuk (TikTok melaporkannya terpisah), dan hanya pembelian di situs web yang dihitung.",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "Iklan penelusuran responsif",
         "EXPANDED_TEXT_AD": "Iklan teks yang diperluas",
@@ -4656,12 +4668,18 @@
         "RESPONSIVE_DISPLAY_AD": "Iklan display responsif",
         "SHOPPING_PRODUCT_AD": "Iklan Shopping",
         "APP_AD": "Iklan aplikasi"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {iklan} other {iklan}}",
+        "campaign": "{count, plural, one {kampanye} other {kampanye}}",
+        "adSet": "{count, plural, one {set iklan} other {set iklan}}",
+        "adGroup": "{count, plural, one {grup iklan} other {grup iklan}}"
       }
     },
     "columnsDrawer": {
       "open": "Sesuaikan kolom",
       "title": "Sesuaikan kolom",
-      "description": "Pilih kolom laporan Iklan. Setiap perubahan disimpan untuk Anda.",
+      "description": "Pilih kolom yang ditampilkan di tabel Iklan. Perubahan tersimpan otomatis.",
       "presets": "Preset",
       "preset": {
         "performance": "Performa",
@@ -4671,7 +4689,7 @@
         "delivery": "Penayangan"
       },
       "shown": "Ditampilkan ({count})",
-      "reorderHint": "Seret pegangan untuk mengurutkan, atau fokuskan lalu gunakan Spasi dan tombol panah.",
+      "reorderHint": "Seret untuk mengurutkan. Dengan keyboard: fokuskan pegangan, tekan Spasi, lalu gunakan tombol panah.",
       "move": "Pindahkan {column}",
       "search": "Cari kolom"
     },
@@ -4683,7 +4701,6 @@
     "overviewCards": {
       "label": "Kartu ringkasan",
       "edit": "Edit kartu",
-      "description": "Pilih angka yang ditampilkan di Ringkasan.",
       "networkLeftOut": "Belum termasuk data {networks}.",
       "networkNone": "Belum ada data dari jaringan iklan mana pun."
     },
@@ -4705,7 +4722,6 @@
     },
     "entity": {
       "statusColumn": "Aktif/Nonaktif",
-      "selectColumn": "Pilih baris",
       "select": "Pilih {name}",
       "turnOnRow": "Aktifkan {name}",
       "turnOffRow": "Nonaktifkan {name}",
@@ -4715,7 +4731,7 @@
       },
       "result": {
         "updated": "Diubah",
-        "unchanged": "Sudah sesuai",
+        "unchanged": "Sudah dalam status ini",
         "rejected": "Tidak diubah",
         "unverified": "Belum dikonfirmasi: periksa status sebelum mencoba lagi"
       },
@@ -4726,13 +4742,13 @@
         "notSupported": "jaringan ini belum bisa melakukan ini di sini",
         "inventoryUnavailable": "akun iklan tidak dapat dibaca saat ini",
         "tooSoon": "diubah kurang dari 30 detik lalu",
-        "throttled": "jaringan membatasi permintaan: coba lagi nanti",
+        "throttled": "jaringan membatasi akses: coba lagi nanti",
         "permissionMissing": "koneksi tidak memiliki izin",
         "reconnectRequired": "hubungkan ulang jaringan iklan",
         "providerRejected": "jaringan menolak perubahan",
         "providerUnavailable": "jaringan tidak merespons",
         "writeUnconfirmed": "jaringan tidak mengonfirmasi perubahan",
-        "readBackFailed": "status baru tidak dapat dibaca"
+        "readBackFailed": "status baru tidak dapat diperiksa"
       },
       "bulk": {
         "label": "Baris terpilih",
@@ -4743,22 +4759,22 @@
         "clear": "Hapus pilihan"
       },
       "confirm": {
-        "title": "{count, plural, one {Aktifkan # item?} other {Aktifkan # item?}}",
+        "title": "Aktifkan {count} {noun}?",
         "body": "Setelah aktif, iklan bisa langsung mulai memakai anggaran iklan Anda.",
-        "action": "{count, plural, one {Aktifkan} other {Aktifkan #}}"
+        "action": "Aktifkan"
       },
       "advice": {
         "label": "{count, plural, one {Perlu ditingkatkan} other {Perlu ditingkatkan (#)}}",
         "open": "Saran jaringan iklan untuk {name} ({count})",
         "title": "Perlu ditingkatkan",
         "openInNetwork": "Buka di jaringan iklan",
-        "source": "Saran dari jaringan iklan, bukan dari kami."
+        "source": "Saran dari jaringan iklan, bukan dari kami.",
+        "noText": "Jaringan iklan tidak mengirim deskripsi untuk saran ini."
       }
     },
     "trackingLinks": {
       "create": "Buat tautan",
       "note": "Untuk jaringan yang belum bisa kami hubungkan: Zalo Ads, LINE Ads, Telegram Ads.",
-      "docsNote": "Format tautan mengikuti dokumentasi tiap kanal dan belum diuji pada pesan sungguhan.",
       "empty": "Belum ada tautan pelacakan.",
       "deleted": "Tautan dihapus",
       "deleteTitle": "Hapus tautan ini?",
@@ -4767,33 +4783,35 @@
       "columns": {
         "ad": "Iklan",
         "network": "Jaringan",
-        "inbox": "Pelanggan mengirim pesan ke",
+        "inbox": "Kotak masuk penerima",
         "actions": "Aksi"
       },
       "actions": {
         "copy": "Salin tautan",
-        "enterCost": "Masukkan biaya",
         "costs": "Biaya",
         "viewReport": "Lihat di laporan Ads",
         "menuAria": "Tindakan untuk {name}"
       },
       "form": {
         "title": "Buat tautan pelacakan",
-        "description": "Beri nama iklan, pilih tempat pelanggan mengirim pesan, lalu tempel tautan ke iklan.",
+        "description": "Tempel tautan ke iklan Anda untuk melihat dari iklan mana setiap pelanggan mengirim pesan.",
         "name": "Nama iklan",
         "namePlaceholder": "Banner Zalo Januari",
         "campaign": "Nama kampanye",
         "network": "Jaringan iklan",
-        "inbox": "Pelanggan mengirim pesan ke",
+        "inbox": "Kotak masuk penerima",
         "inboxPlaceholder": "Pilih kotak masuk",
-        "noInbox": "Tidak ada kotak masuk yang bisa membawa tautan pelacakan. Hubungkan dulu kotak masuk Messenger, Instagram, WhatsApp, Telegram, atau LINE.",
-        "noTelegramInbox": "Telegram Ads hanya bisa menautkan ke bot Telegram. Hubungkan kotak masuk Telegram terlebih dahulu."
+        "noInbox": "Belum ada kotak masuk yang dapat membawa tautan pelacakan. Hubungkan dulu kotak masuk Messenger, Instagram, WhatsApp, Telegram, LINE, atau Zalo.",
+        "noTelegramInbox": "Telegram Ads hanya bisa menautkan ke bot Telegram. Hubungkan kotak masuk Telegram terlebih dahulu.",
+        "greeting": "Salam",
+        "greetingHint": "Diisi otomatis di kotak chat Zalo pelanggan saat mereka membuka tautan. Maksimal {max} karakter.",
+        "greetingPreview": "Pratinjau tautan"
       },
       "ready": {
         "title": "Tautan siap",
         "paste": "Tempel tautan ini ke iklan:",
         "counted": "Pelanggan yang mengetuk tautan lalu mengirim pesan dihitung untuk iklan ini.",
-        "visibleRef": "Pelanggan akan melihat \"/ref-…\" sudah diketik di kotak pesan dan harus mengirimnya tanpa diubah.",
+        "visibleRef": "Kotak pesan pelanggan akan menampilkan \"/ref-…\". Pelanggan harus mengirimnya tanpa diubah.",
         "telegramBot": "Telegram Ads harus mengarah ke bot Telegram.",
         "done": "Selesai"
       },
@@ -4803,7 +4821,7 @@
         "to": "Sampai tanggal",
         "amount": "Jumlah",
         "currency": "Mata uang",
-        "hint": "Biaya dibagi rata ke hari yang dipilih (sisanya di hari terakhir).",
+        "hint": "Jumlah dibagi rata ke hari yang dipilih, dengan sisanya di hari terakhir.",
         "saved": "Biaya disimpan"
       },
       "costs": {
@@ -4822,9 +4840,10 @@
         "invalidAmount": "Jumlah tidak valid.",
         "overlap": "Sebuah biaya sudah mencakup sebagian hari ini.",
         "currencyMismatch": "Biaya tautan ini dalam mata uang lain. Gunakan mata uang yang sama.",
-        "generic": "Terjadi kesalahan. Silakan coba lagi.",
+        "generic": "Terjadi kesalahan. Coba lagi.",
         "telegramNeedsBot": "Telegram Ads hanya bisa menautkan ke bot Telegram. Pilih kotak masuk Telegram.",
-        "invalidDate": "Masukkan tanggal yang valid."
+        "invalidDate": "Masukkan tanggal yang valid.",
+        "greetingNeedsZalo": "Hanya tautan ke kotak masuk Zalo yang memiliki salam."
       },
       "edit": {
         "title": "Edit tautan pelacakan",
@@ -10139,7 +10158,7 @@
   },
   "contactAdReferrals": {
     "title": "Riwayat iklan",
-    "empty": "Belum ada klik iklan yang tercatat untuk kontak ini."
+    "empty": "Kontak ini belum mengeklik iklan apa pun."
   },
   "contactTouchpoints": {
     "title": "Bergabung melalui",
@@ -10169,10 +10188,10 @@
   },
   "adsReferralStats": {
     "title": "Kontak per iklan",
-    "description": "Kontak yang dijangkau tiap iklan dan konversi yang dikaitkan dengan kliknya. Klik dihitung sejak pelacakan dimulai.",
+    "description": "Kontak dan konversi yang dikreditkan ke setiap iklan, sejak pelacakan dimulai.",
     "ad": "Iklan",
     "contacts": "Kontak",
-    "firstTouch": "Sentuhan pertama",
+    "firstTouch": "Klik pertama",
     "leads": "Prospek",
     "purchases": "Pembelian",
     "revenue": "Pendapatan",

@@ -17,36 +17,54 @@ import {
 import { realDatabaseUrl } from "./database-url"
 
 describe.skipIf(!realDatabaseUrl())("ads settings repository", () => {
-  test("no row is null, an upsert saves the mode and a second one replaces it", async () => {
+  test("no row is null; an upsert saves, a later one changes only the keys it names", async () => {
     await withRolledBackTransaction(db, async (tx) => {
       const { workspaceId } = await seedOwnerWorkspace(tx, {
         prefix: "ads-settings",
         suffix: String(Date.now()),
       })
-
       expect(
-        await adsSettingsRepository.findPhoneCountMode(workspaceId, tx),
+        await adsSettingsRepository.findSettings(workspaceId, tx),
       ).toBeNull()
 
-      await adsSettingsRepository.upsertPhoneCountMode(
-        { workspaceId, phoneCountMode: "perContact" },
+      // A selection saved first creates the row with the default mode.
+      await adsSettingsRepository.upsertSettings(
+        { workspaceId, change: { metaAdAccountIds: ["act_1", "act_2"] } },
         tx,
       )
-      expect(
-        await adsSettingsRepository.findPhoneCountMode(workspaceId, tx),
-      ).toBe("perContact")
+      expect(await adsSettingsRepository.findSettings(workspaceId, tx)).toEqual(
+        {
+          phoneCountMode: "perAdClick",
+          metaAdAccountIds: ["act_1", "act_2"],
+          tiktokAdvertiserIds: null,
+        },
+      )
 
-      await adsSettingsRepository.upsertPhoneCountMode(
-        { workspaceId, phoneCountMode: "perMessage" },
+      await adsSettingsRepository.upsertSettings(
+        { workspaceId, change: { phoneCountMode: "perMessage" } },
+        tx,
+      )
+      expect(await adsSettingsRepository.findSettings(workspaceId, tx)).toEqual(
+        {
+          phoneCountMode: "perMessage",
+          metaAdAccountIds: ["act_1", "act_2"],
+          tiktokAdvertiserIds: null,
+        },
+      )
+
+      // null returns a network to every account.
+      await adsSettingsRepository.upsertSettings(
+        { workspaceId, change: { metaAdAccountIds: null } },
         tx,
       )
       expect(
-        await adsSettingsRepository.findPhoneCountMode(workspaceId, tx),
-      ).toBe("perMessage")
+        (await adsSettingsRepository.findSettings(workspaceId, tx))
+          ?.metaAdAccountIds,
+      ).toBeNull()
     })
   })
 
-  test("a workspace does not see another workspace's mode", async () => {
+  test("a workspace does not see another workspace's settings", async () => {
     await withRolledBackTransaction(db, async (tx) => {
       const suffix = String(Date.now())
       const first = await seedOwnerWorkspace(tx, {
@@ -58,13 +76,16 @@ describe.skipIf(!realDatabaseUrl())("ads settings repository", () => {
         suffix,
       })
 
-      await adsSettingsRepository.upsertPhoneCountMode(
-        { workspaceId: first.workspaceId, phoneCountMode: "perMessage" },
+      await adsSettingsRepository.upsertSettings(
+        {
+          workspaceId: first.workspaceId,
+          change: { phoneCountMode: "perMessage" },
+        },
         tx,
       )
 
       expect(
-        await adsSettingsRepository.findPhoneCountMode(second.workspaceId, tx),
+        await adsSettingsRepository.findSettings(second.workspaceId, tx),
       ).toBeNull()
     })
   })

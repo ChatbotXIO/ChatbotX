@@ -125,7 +125,7 @@ export function AdRowMenu({
       >
         <EllipsisIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-max">
         {onRetarget ? (
           <DropdownMenuItem onClick={onRetarget}>
             {t("ads.analytics.retarget")}

@@ -6068,8 +6068,22 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
         inbox: zaloInbox,
         contactInbox: expect.objectContaining({ source: "ads" }),
         referral: lookedUpReferral,
+        trackingLinkRef: null,
       })
       expect(mockLookupAndPersistGoogleClick).not.toHaveBeenCalled()
+    })
+
+    test("a tracking-link ref read by the profile call is handed over after the commit and never stored on the contact", async () => {
+      const { contactRow, contactInboxRow } = await newZaloContactInserts({
+        firstName: "Zalo Contact",
+        trackingLinkRef: "at_15",
+      })
+
+      expect(contactRow).not.toHaveProperty("trackingLinkRef")
+      expect(contactInboxRow).not.toHaveProperty("trackingLinkRef")
+      expect(mockPersistNewContactGoogleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ trackingLinkRef: "at_15" }),
+      )
     })
 
     test("a new contact whose profile call succeeded closes the lookup session", async () => {
@@ -6079,6 +6093,7 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
         inbox: zaloInbox,
         contactInbox: expect.anything(),
         referral: null,
+        trackingLinkRef: null,
       })
     })
 

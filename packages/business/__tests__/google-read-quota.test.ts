@@ -21,12 +21,12 @@ vi.mock("@chatbotx.io/redis", () => ({
         ),
       )
     },
-    incrWithWindow: (key: string, ttl: number) => {
+    incrWithWindow: (key: string, ttl: number, by = 1) => {
       if (redis.down) {
         throw new Error("redis down")
       }
       redis.incr(key, ttl)
-      const next = (redis.counts.get(key) ?? 0) + 1
+      const next = (redis.counts.get(key) ?? 0) + by
       redis.counts.set(key, next)
       return Promise.resolve(next)
     },
@@ -68,6 +68,35 @@ beforeEach(() => {
 })
 
 describe("chargeGoogleReadQuota", () => {
+  test("a status mutate counts one operation per object, and is refused whole when it does not fit", async () => {
+    // Explorer: the workspace's share is 10% of 2,304 = 230 operations.
+    redis.counts.set(workspaceKey(hourOf(NOW), "ws-1"), 200)
+
+    await expect(
+      chargeGoogleReadQuota({
+        credentialId: "cred-1",
+        workspaceId: "ws-1",
+        accessLevel: "explorer",
+        now: NOW,
+        operations: 30,
+      }),
+    ).resolves.toEqual({ allowed: true })
+    expect(redis.counts.get(workspaceKey(hourOf(NOW), "ws-1"))).toBe(230)
+    expect(redis.counts.get(key(hourOf(NOW)))).toBe(30)
+
+    const refused = await chargeGoogleReadQuota({
+      credentialId: "cred-1",
+      workspaceId: "ws-1",
+      accessLevel: "explorer",
+      now: NOW,
+      operations: 2,
+    })
+    expect(refused.allowed).toBe(false)
+    // Taken back whole: nothing of the refused request stays counted.
+    expect(redis.counts.get(workspaceKey(hourOf(NOW), "ws-1"))).toBe(230)
+    expect(redis.counts.get(key(hourOf(NOW)))).toBe(30)
+  })
+
   test("an allowed read counts in the current hour, with a bucket TTL that outlives the window", async () => {
     await expect(charge()).resolves.toEqual({ allowed: true })
 

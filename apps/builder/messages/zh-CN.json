@@ -249,7 +249,7 @@
       "csv": {
         "adId": "广告 ID",
         "contactName": "联系人名称",
-        "occurredAt": "发生时间",
+        "occurredAt": "时间",
         "phone": "电话",
         "channel": "渠道"
       },
@@ -268,9 +268,9 @@
         "audiencePrefix": "广告",
         "confirm": "开始同步",
         "createAudience": "创建受众",
-        "error": "无法加入再营销受众同步队列。",
-        "success": "已加入再营销受众同步队列。",
-        "title": "再营销广告联系人",
+        "error": "无法开始同步再营销受众。",
+        "success": "正在同步再营销受众。",
+        "title": "再营销来自广告的客户",
         "useExistingAudience": "使用现有受众",
         "pickChannel": "选择渠道",
         "pickInbox": "选择收件箱"
@@ -279,7 +279,7 @@
       "inboxFilter": {
         "label": "收件箱",
         "chooseChannel": "请先选择渠道",
-        "dropped": "{count, plural, one {链接中的 # 个收件箱不可用，已被忽略。} other {链接中的 # 个收件箱不可用，已被忽略。}}",
+        "dropped": "{count, plural, one {链接中的 # 个收件箱无法使用，已跳过。} other {链接中的 # 个收件箱无法使用，已跳过。}}",
         "clear": "清除收件箱筛选",
         "more": "收件箱：{count}"
       }
@@ -287,7 +287,7 @@
     "connectAccounts": {
       "adAccountName": "广告账号名称",
       "adAccountsEmpty": "此 Facebook Ads 连接中未找到任何 Meta 广告账号。",
-      "adAccountsReconnectBanner": "您的 Meta 广告账号令牌已过期或权限已丢失。请重新连接 Facebook Ads 以继续使用广告报表功能。",
+      "adAccountsReconnectBanner": "Meta 广告账号的访问权限已过期或被撤销。请重新连接 Facebook Ads 以继续查看广告报表。",
       "connectWhatsapp": {
         "cta": "连接 WhatsApp 账号"
       },
@@ -324,16 +324,16 @@
       "trackingLinks": "跟踪链接"
     },
     "soon": {
-      "campaigns": "在一棵树中查看营销活动、广告组和广告，可开关各级并编辑预算和排期。",
+      "campaigns": "在一处查看营销活动、广告组和广告；可开关并编辑预算和排期。",
       "creatives": "图片、视频和广告素材库，可按展示位置预览。",
-      "audiences": "管理已创建的受众，并创建相似受众、网站受众和互动受众。",
+      "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
     },
     "conversionEvents": {
-      "dedupeNote": "每个会话每条规则每天最多 1 个事件。",
+      "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",
       "firstReplyOnly": "仅第一条消息",
       "keywordRules": "关键字规则",
-      "noKeywordRules": "未找到任何传入关键字规则。",
+      "noKeywordRules": "还没有针对收到消息的关键字规则。",
       "noTags": "未找到标签。",
       "noTemplates": "未找到已批准的模板。",
       "replyOptions": "回复选项",
@@ -355,8 +355,8 @@
       "conversationsOnly": "来自所有广告的会话，按您的收件箱统计。",
       "otherAds": "来自其他广告的对话",
       "groups": {
-        "facebook": "Facebook 数据",
-        "conversations": "对话数据"
+        "facebook": "来自 Facebook",
+        "conversations": "来自对话"
       },
       "chart": {
         "title": "随时间变化的表现",
@@ -364,22 +364,22 @@
         "spend": "花费（{currency}，左轴）",
         "conversations": "来自广告的对话（右轴）",
         "description": "按天统计的花费和来自广告的对话，{from} – {to}。",
-        "inboxSpendCaption": "花费为整个广告账户的数据；对话为所选收件箱的数据。"
+        "inboxSpendCaption": "花费涵盖整个广告账号；对话涵盖所选收件箱。"
       },
       "actions": {
         "connectMeta": "连接 Meta",
         "reconnect": "重新连接"
       },
       "warnings": {
-        "throttled": "Facebook 正在限制此广告账号的调用。当前显示 {time} 的数据，约 {minutes} 分钟后刷新。",
-        "providerUnavailable": "无法连接到 Facebook。正在显示 {time} 的数据;Facebook 恢复可用后将自动刷新。",
-        "rateLimited": "此工作区请求的报告过多。正在显示 {time} 的数据;约 {minutes} 分钟后刷新。",
-        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不包含在内。"
+        "throttled": "Facebook 正在限制对此广告账号的访问。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
+        "providerUnavailable": "无法连接到 Facebook。当前显示 {time} 的数据；Facebook 恢复后将更新。",
+        "rateLimited": "此工作区请求的报表过多。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
+        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不计入。"
       },
       "states": {
         "notConnected": {
           "title": "连接 Meta 以查看广告统计",
-          "body": "统计数据从你的广告账号读取，并与广告为 ChatbotX 带来的对话并排显示。"
+          "body": "在 ChatbotX 中查看广告花费和成效，并与广告带来的对话并排显示。"
         },
         "notConnectedMember": {
           "title": "Meta 未连接",
@@ -387,28 +387,28 @@
         },
         "reconnectRequired": {
           "title": "重新连接 Meta",
-          "body": "用于读取统计的所有连接均已过期或在 Facebook 上失去权限。请重新连接以继续。"
+          "body": "用于读取统计数据的所有连接均已过期或在 Facebook 上失去权限。请重新连接以继续。"
         },
         "adAccountNotFound": {
           "title": "未找到广告账号",
-          "body": "当前连接已无法访问所选广告账号。请选择其他账号。"
+          "body": "无法再访问所选广告账号。请选择其他账号。"
         },
         "tooLarge": {
           "title": "报表过大",
           "body": "请选择更短的日期范围。",
           "action": "查看最近 7 天",
-          "tooManyAdsAllAccounts": "广告数量过多，无法一并显示。请选择一个广告账号。",
+          "tooManyAdsAllAccounts": "广告数量过多，无法一次显示。请选择一个广告账号。",
           "tooManyAdsOneAccount": "此广告账号的广告数量过多，无法显示。"
         },
         "unavailable": {
           "title": "统计暂时不可用",
-          "body": "Facebook 正在限制此广告账号的调用。请在约 {minutes} 分钟后重试。",
+          "body": "Facebook 正在限制对此广告账号的访问。请在约 {minutes} 分钟后重试。",
           "providerUnavailable": "无法加载 Facebook 数据。请重试。",
-          "rateLimited": "过去一分钟内此工作区生成的报表过多。请稍后重试。"
+          "rateLimited": "此工作区生成的报表过多。请几分钟后重试。"
         },
         "rangeTooOld": {
           "title": "时间范围起点过早",
-          "body": "该时间范围早于已存储的历史记录。请选择更晚的开始日期。"
+          "body": "没有存储这么久远的数据。请选择更晚的开始日期。"
         },
         "failed": {
           "title": "无法加载统计",
@@ -416,7 +416,6 @@
         },
         "noAds": {
           "title": "此广告账号还没有广告",
-          "body": "账号有广告后，其统计数据将显示在这里。",
           "action": "创建点击发消息广告"
         },
         "noMatch": {
@@ -429,18 +428,18 @@
         },
         "inboxesUnavailable": {
           "title": "这些收件箱不可用",
-          "body": "此链接中的收件箱已不存在或属于其他渠道。请清除收件箱筛选以重新查看广告。"
+          "body": "此链接中的收件箱已被删除或属于其他渠道。请清除收件箱筛选以重新查看广告。"
         }
       },
       "reach": {
-        "accounts": "合并多个广告账户时不可用",
+        "accounts": "合并多个广告账号时不可用",
         "inbox": "按收件箱筛选时不可用"
       },
       "accounts": {
         "excluded": "以下广告账户未计入合计：",
-        "incomplete": "广告账户列表可能不完整，因此这些合计中可能缺少某个账户。",
+        "incomplete": "广告账号列表可能不完整，因此合计中可能缺少某个账号。",
         "reasons": {
-          "throttled": "Facebook 正在限制调用",
+          "throttled": "Facebook 正在限制访问",
           "providerUnavailable": "无法连接 Facebook",
           "reconnectRequired": "需要重新连接",
           "adAccountNotFound": "已无法访问"
@@ -479,20 +478,20 @@
         "placeholder": "搜索广告系列、广告组、广告或 ID"
       },
       "table": {
-        "title": "按广告 ID 统计",
-        "tooltip": "账号中的所有广告（不含已删除），包括尚未投放的广告。指标涵盖所选日期范围。",
+        "title": "按广告统计",
+        "tooltip": "所有未删除的广告，包括尚未投放的广告。数字涵盖所选日期。",
         "tooltipAria": "数据范围",
         "caption": "{count} 条广告 · {account}",
         "adId": "广告 ID",
         "name": "名称",
         "status": "状态",
         "actions": "操作",
-        "unattributed": "未归属到广告",
-        "unattributedHint": "Facebook 未发送广告 ID 的广告对话",
+        "unattributed": "未关联到广告",
+        "unattributedHint": "Facebook 未发送 Ad ID 的广告对话",
         "account": "广告账户"
       },
       "pager": {
-        "range": "第 {from}–{to} 条，共 {total} 条广告",
+        "range": "第 {from}–{to} 个，共 {total} 个{noun}",
         "perPage": "{count} 行 / 页",
         "perPageAria": "每页行数",
         "previous": "上一页",
@@ -507,7 +506,7 @@
       },
       "otherAds": {
         "title": "有对话的其他广告",
-        "hint": "这些广告属于其他广告账户，或已归档或删除。"
+        "hint": "这些广告属于其他广告账号，或已归档或删除。"
       }
     },
     "google": {
@@ -533,21 +532,34 @@
         },
         "adAccountNotFound": {
           "title": "未找到 Google Ads 账号",
-          "body": "已连接的 Google 用户无法再读取此 Google Ads 账号。"
+          "body": "已连接的 Google 账号无法再读取此 Google Ads 账号。"
         },
         "unavailable": {
           "title": "Google Ads 统计数据暂时不可用",
-          "body": "Google 限制了广告系列统计数据的读取频率。请在约 {minutes} 分钟后重试。"
+          "body": "Google 正在限制对广告系列统计数据的访问。请在约 {minutes} 分钟后重试。"
         }
       },
-      "stale": "无法刷新 Google Ads 统计数据。显示的是 {time} 的数据。"
+      "stale": "无法刷新 Google Ads 统计数据。当前显示 {time} 的数据。"
+    },
+    "accountSelection": {
+      "title": "Ads 使用的广告账户",
+      "description": "报表和操作仅涵盖所选账户。",
+      "pickOne": "请至少选择一个账户。",
+      "saveError": "保存失败，请重试。",
+      "count": "已选 {count}/{total}",
+      "search": "搜索账户",
+      "noMatch": "未找到账户。",
+      "laterNotIncluded": "之后添加的账户不会被包含。",
+      "saved": "已保存。",
+      "selectAll": "全选",
+      "clearAll": "取消全选"
     },
     "connections": {
       "disconnect": {
-        "description": "{connection} 将不再用于在 ChatbotX 中读取统计数据和管理广告。\nChatbotX 将移除此连接。仅当没有其他连接仍在使用时，才会为该 Facebook 账号撤销 Meta 的 ads_management 和 ads_read 权限；其他权限绝不会被撤销。\n已同步的统计数据会保留。Meta 上正在投放的广告不会停止。"
+        "description": "{connection} 将不再用于在 ChatbotX 中读取统计数据或管理广告。\n仅当没有其他连接在使用时，才会为该 Facebook 账号撤销 Meta 的 ads_management 和 ads_read 权限；其他权限绝不会被撤销。\n已同步的统计数据会保留。Meta 上正在投放的广告不会停止。"
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "请让拥有广告权限的工作区管理员连接、重新连接或断开广告账户。",
+      "askSuperAdmin": "只有拥有广告权限的工作区管理员才能连接、重新连接或断开广告账号。",
       "status": {
         "connected": "已连接",
         "reconnectRequired": "需要重新连接",
@@ -556,7 +568,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "读取广告账户的统计数据，并管理整个工作区的广告。"
+          "description": "读取你的 Meta 广告账号的统计数据并管理广告。"
         },
         "googleAds": {
           "title": "Google Ads",
@@ -564,16 +576,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "允许 ChatbotX 查看你的 TikTok 广告主账户。"
+          "description": "读取你的 TikTok Ads 账号的统计数据。"
         }
       },
       "tiktokAds": {
         "more": "另有 {count} 个",
-        "disconnectDescription": "ChatbotX 将停止使用此 TikTok 授权，并请求 TikTok 撤销其访问令牌。你的 TikTok 广告账户和广告不会改变。TikTok 渠道（消息、评论、帖子）不受影响。"
+        "disconnectDescription": "ChatbotX 将停止使用此 TikTok Ads 连接并撤销其访问权限。你的 TikTok 广告账号和广告不会改变。TikTok 渠道（消息、评论、帖子）不受影响。"
       }
     },
     "errors": {
-      "notYetAvailable": "暂不支持：ChatbotX 正在等待 TikTok 审核。你的账户没有任何变化。",
+      "notYetAvailable": "暂不支持：正在等待 TikTok 审核。你的账号没有任何变化。",
       "reconnectRequired": "请重新连接以授予一项额外权限。"
     },
     "time": {
@@ -612,30 +624,29 @@
         "total": "合计",
         "helpLabel": "关于{column}",
         "help": {
-          "adConversations": "客户的私信，且此前7天内双向均无私信，归因于7天内该聊天中最新的一次广告点击。",
-          "network": "同上,但只统计此广告网络的广告。",
-          "organic": "客户的私信，且此前7天内双向均无私信，并且7天内该聊天中没有广告点击。",
-          "all": "来自广告的会话与自然会话之和。",
-          "phones": "客户在该聊天中的广告点击后7天内发送的电话号码，按表格下方的说明统计。",
-          "newOrders": "客户在任意聊天中点击广告后7天内创建的订单,计入最新一次点击。",
-          "closed": "该点击后7天内被接受、未取消且未退款的新订单。",
-          "unknown": "已接受、已发货或已完成但接受时间未知的订单,例如Shopify或WooCommerce订单。不计入成交率。",
-          "closeRate": "已成交订单除以(新订单减去未知订单)。",
+          "adConversations": "客户的新会话（此前 7 天内没有私信），计入其 7 天内最近一次广告点击。",
+          "network": "同上，但只统计此广告网络的广告。",
+          "organic": "客户的新会话（此前 7 天内没有私信），且 7 天内没有广告点击。",
+          "phones": "客户在点击广告后 7 天内发送的电话号码。统计方式见表格下方的说明。",
+          "newOrders": "客户点击广告后 7 天内创建的订单，计入最近一次点击。",
+          "closed": "该点击后 7 天内已确认、未取消或退款的新订单。",
+          "unknown": "已确认、已发货或已完成但确认时间未知的订单（例如 Shopify 或 WooCommerce 订单）。不计入成交率。",
+          "closeRate": "已成交订单除以（新订单减去未知订单）。",
           "revenue": "已成交订单的合计,每种货币一行,不会相加。"
         },
         "phonesNote": {
           "perAdClick": "同一次广告点击后多次发送号码的客户，在总数中只计一次。",
           "perContact": "无论客户留下多少个号码,在合计中每位客户只算一次。",
-          "perMessage": "每条含电话号码的消息都会被统计。"
+          "perMessage": "每条含电话号码的消息只统计一次。"
         }
       },
       "networkOther": "其他网络",
       "provisional": "暂估",
-      "provisionalHint": "这些数字仍可能变化：点击最多可能延迟 72 小时才被识别，订单之后也可能被取消或退款。",
+      "provisionalHint": "这些数字仍可能变化：点击最多可能延迟 72 小时才被记录，订单之后也可能被取消或退款。",
       "notCounted": "未统计：从 {since} 开始统计",
       "notCountedYet": "尚未统计",
-      "unavailableWithNetwork": "选择广告网络时不可用",
-      "notStarted": "统计从此功能上线后开始，之后的时间才会显示数据。",
+      "unavailableWithNetwork": "按广告网络筛选时不可用",
+      "notStarted": "统计从此功能开启后才开始；之前的日期没有数据。",
       "empty": {
         "title": "此时段没有广告活动",
         "body": "这些筛选条件下没有统计到任何内容。请尝试更宽的日期范围。",
@@ -686,45 +697,44 @@
         "messagingConversationsStarted": "发起的消息对话",
         "leads": "潜在客户（Meta）",
         "purchases": "购买",
-        "purchaseValue": "购买转化价值",
+        "purchaseValue": "购买价值",
         "purchaseRoas": "ROAS",
         "comments": "帖子评论",
         "costPerClosedOrder": "每笔成交订单费用",
         "revenuePerSpend": "收入 / 花费",
         "conversions": "转化次数（Google）",
         "conversionsValue": "转化价值（Google）",
-        "allConversions": "所有转化次数（Google）"
+        "allConversions": "所有转化次数（Google）",
+        "tiktokDirectMessageConversations": "TikTok 私信会话",
+        "tiktokMessagingAppConversations": "即时通讯应用会话（TikTok）"
       },
       "help": {
-        "conversations": "客户发来的私信，且此前 7 天内双方都没有私信往来，计入该聊天中 7 天内最近一次广告点击。",
-        "phones": "客户在该聊天点击广告后 7 天内于聊天中发送的电话号码，按表格下方的说明统计。合计会重新统计，不会把各行相加。",
-        "newOrders": "客户在任意聊天点击广告后 7 天内创建的订单，计入最近一次点击。",
-        "closedOrders": "该次点击后 7 天内被接受、未取消且未退款的新订单。",
-        "unknownOrders": "已接受、已发货或已完成但没有已知接受时间的订单，例如 Shopify 或 WooCommerce 订单。不计入成交率。",
-        "closeRate": "已成交订单除以新订单减去未知订单。",
+        "conversations": "客户的新会话（此前 7 天内没有私信），计入其 7 天内最近一次广告点击。",
+        "phones": "客户在点击广告后 7 天内发送的电话号码，按表格下方的说明统计。合计会重新统计，不会把各行相加。",
+        "newOrders": "客户点击广告后 7 天内创建的订单，计入最近一次点击。",
+        "closedOrders": "该点击后 7 天内已确认、未取消或退款的新订单。",
+        "unknownOrders": "已确认、已发货或已完成但确认时间未知的订单（例如 Shopify 或 WooCommerce 订单）。不计入成交率。",
+        "closeRate": "已成交订单除以（新订单减去未知订单）。",
         "revenue": "已成交订单的合计，每种币种一行，不会相加。",
-        "spend": "广告网络在该时段收取的费用，按广告账户的币种和时区计算。",
-        "impressions": "广告网络展示该广告的次数。",
-        "clicks": "Meta：链接点击。Google：广告的所有点击。仅在选择一个网络时合计。",
-        "ctr": "点击数除以展示次数（Meta：链接点击）。仅在选择一个网络时合计。",
-        "cpc": "花费除以点击数（Meta：链接点击）。仅在选择一个网络时合计。",
+        "spend": "该时段的花费，按广告账号的币种和时区计算。",
+        "clicks": "Meta：链接点击。Google：广告的所有点击。仅在选择一个网络时显示合计。",
+        "ctr": "点击数除以展示次数（Meta：链接点击）。仅在选择一个网络时显示合计。",
+        "cpc": "花费除以点击数（Meta：链接点击）。仅在选择一个网络时显示合计。",
         "cpm": "每 1,000 次展示的花费。",
-        "budget": "每天或整个投放期内可花费的上限。广告组和广告显示其花费所用的预算，设置在其广告系列或广告组上。",
+        "budget": "每天或整个投放期内可花费的上限。广告组和广告显示其花费所用层级的预算。",
         "budgetRemaining": "总预算减去已花费金额。",
-        "reach": "至少看过一次广告的人数：网络自身对该行的数字，从不跨行相加。",
+        "reach": "至少看过一次广告的人数。不会跨行相加。",
         "frequency": "每位覆盖人数的展示次数。从不跨行相加。",
         "newMessagingConversations": "首次发消息的人数（按 Meta 统计）。Google 和 TikTok 没有这个数字。",
-        "messagingConversationsStarted": "从广告开始的对话数（按网络统计）。",
-        "leads": "Meta 为该广告统计的所有潜在客户：Meta 自己的数字，不是 ChatbotX 统计的电话号码。",
-        "purchases": "网络记录的购买次数。",
-        "purchaseValue": "网络记录的购买金额。",
-        "purchaseRoas": "购买转化价值除以花费，按网络的数字计算。",
-        "comments": "网络统计的评论数。",
-        "costPerClosedOrder": "花费除以成交订单数。",
+        "messagingConversationsStarted": "从广告开始的对话数（按广告网络统计）。",
+        "leads": "Meta 为该广告统计的潜在客户。与 ChatbotX 统计的电话号码不同。",
+        "purchaseRoas": "购买价值除以花费，按网络的数字计算。",
         "revenuePerSpend": "ChatbotX 中的收入除以同一货币的花费。",
         "conversions": "按 Google 统计的转化：只含计入“转化次数”的操作。Google 可能只归因部分转化。仅在选择一个广告网络时显示合计。",
-        "conversionsValue": "这些转化在 Google 记录的价值，以广告账号的币种计。仅在选择一个广告网络时显示合计。",
-        "allConversions": "Google 为该广告记录的每一项转化操作，包括未计入“转化次数”的操作。仅在选择一个广告网络时显示合计。"
+        "conversionsValue": "这些转化按 Google 的价值，以广告账号的币种计。仅在选择一个广告网络时显示合计。",
+        "allConversions": "Google 为该广告记录的每一项转化操作，包括未计入“转化次数”的操作。仅在选择一个广告网络时显示合计。",
+        "tiktokDirectMessageConversations": "TikTok 归因于该广告的 TikTok 私信会话。不会与即时通讯应用数或 ChatbotX 会话数相加。",
+        "tiktokMessagingAppConversations": "TikTok 归因于该广告、在即时通讯应用（Messenger、WhatsApp、Zalo、LINE 等）中开始的会话。从不与 TikTok 私信数相加。"
       },
       "row": {
         "unknownAd": "广告未知",
@@ -741,25 +751,27 @@
       },
       "missing": {
         "noNetwork": "该次点击没有说明来自哪个广告网络。",
-        "notConnected": "{network} 未连接，因此不显示其数据。",
+        "notConnected": "{network} 未连接，因此没有数据。",
         "unavailable": "暂时无法读取 {network} 的数据。",
-        "notReturned": "{network} 没有返回该时段的这一行。",
+        "notReturned": "{network} 没有返回所选范围内此行的数据。",
         "acrossNetworks": "不跨网络汇总。选择一个网络即可查看合计。",
-        "noNetworkData": "这些行没有广告网络数据。",
+        "noNetworkData": "此行没有广告网络数据。",
         "unsupported": "{network} 没有这个数字。",
         "unsupportedHere": "{network} 仅在以下级别有这个数字：{levels}。",
-        "notReadYet": "我们尚未读取 {network} 的数字。",
-        "narrowed": "{network} 提供整个广告系列的数字，因此按渠道或收件箱筛选时不显示。",
-        "summedAds": "按渠道或收件箱筛选时，此行是其广告的合计，覆盖人数无法相加。",
+        "notReadYet": "ChatbotX 暂时还不能读取 {network} 的数据。",
+        "narrowed": "{network} 只提供整个广告系列的数据，因此按渠道或收件箱筛选时不显示。",
+        "summedAds": "按渠道或收件箱筛选时，此行是其广告的合计，因此无法显示覆盖人数。",
         "noBudget": "此级别未设置预算。",
-        "otherCurrency": "收入和花费的货币不同。",
+        "otherCurrency": "收入和花费的币种不同，因此无法相除。",
         "severalCurrencies": "花费涉及多种货币，因此不按订单数相除。",
         "noTotal": "预算不合计。",
         "noTotalReach": "不合计：一个人可能看到多个广告。",
-        "reachRangeTooLong": "{network} 只在不超过 92 天的时间段内提供覆盖人数。"
+        "reachRangeTooLong": "{network} 只在不超过 92 天的范围内提供覆盖人数。",
+        "reachReadInParts": "{network} 将超过 365 天的范围分两次读取，因此覆盖人数无法相加。"
       },
       "coverage": {
         "title": "部分广告网络数据缺失。我们自己的数据是完整的。",
+        "titleSelection": "部分广告网络数据缺失，因此这些广告账户的我们自己的数据也可能不完整。",
         "item": "{network}：{reason}",
         "notConnected": "未连接",
         "stale": "{time} 的数据",
@@ -768,24 +780,24 @@
         "reasons": {
           "reconnectRequired": "重新连接以查看广告网络的数据",
           "adAccountNotFound": "找不到广告账户",
-          "accountThrottled": "该网络暂时限制请求",
-          "appThrottled": "该网络暂时限制请求",
-          "rateLimited": "该网络暂时限制请求",
+          "accountThrottled": "该网络暂时限制访问",
+          "appThrottled": "该网络暂时限制访问",
+          "rateLimited": "该网络暂时限制访问",
           "providerUnavailable": "该网络没有响应",
           "tooManyAds": "要读取的广告太多",
           "tooMuchData": "要读取的数据太多",
-          "rangeTooOld": "该网络不保留这么久远的数据",
-          "notSupported": "我们暂不读取其数据"
+          "rangeTooOld": "该网络没有这么久远的数据",
+          "notSupported": "我们暂时还不能读取其数据"
         }
       },
       "wholeDays": "按整天统计：{from} – {to}。",
       "infoTip": {
         "title": "本页如何统计",
-        "body": "每个网络（Meta、Google、TikTok）都遵循同一条规则：会话、电话或订单计入客户 7 天内最近一次广告点击。订单也会统计。开始统计之前的日期显示 \"-\"。通过 API 读取的报告保持不变。",
+        "body": "Meta、Google 和 TikTok 都遵循同一条规则：会话、电话或订单计入客户 7 天内最近一次广告点击。开始统计之前的日期显示 \"-\"。",
         "dismiss": "知道了",
-        "linkClicks": "Meta 的点击列现在使用链接点击（点击更少、CTR 更低、CPC 更高）。API 保留所有点击的字段。"
+        "linkClicks": "Meta 的点击列现在使用链接点击（点击更少、CTR 更低、CPC 更高）。"
       },
-      "sortCurrency": "金额排序币种",
+      "sortCurrency": "按币种排序",
       "noMatch": "没有符合筛选条件的内容",
       "notCountedTitle": "该时段未统计",
       "tooLarge": {
@@ -794,7 +806,8 @@
         "rangeTooLong": "范围超过 366 天。请选择更短的范围。"
       },
       "rowActions": {
-        "seeContacts": "查看点击过此广告的联系人"
+        "seeContacts": "查看点击过此广告的联系人",
+        "seeContactsUnavailable": "无法列出点击过的联系人：此广告的创意过多"
       },
       "budget": {
         "daily": "每日",
@@ -803,20 +816,19 @@
           "campaign": "广告系列预算",
           "adSet": "广告组预算"
         },
-        "shared": "共享预算，使用它的广告系列：{count}"
+        "shared": "共享预算 · {count, plural, one {# 个广告系列} other {# 个广告系列}}"
       },
       "status": {
         "delivery": "投放：{status}",
-        "switchOn": "开关：开",
-        "switchOff": "开关：关",
         "review": "{count, plural, one {# 条审核备注} other {# 条审核备注}}"
       },
       "drill": {
-        "label": "当前查看范围",
-        "clear": "显示全部"
+        "label": "筛选条件",
+        "clear": "清除"
       },
-      "summedAdsNote": "按渠道或收件箱筛选时，广告系列或广告组的网络数字是其匹配广告的合计，因此不显示覆盖人数和频次。",
+      "summedAdsNote": "按渠道或收件箱筛选时，广告系列或广告组的网络数字是其匹配广告的合计，因此无法显示覆盖人数和频次。",
       "performanceMaxNote": "Google 的效果最大化广告系列（{count}）没有广告组或广告，所以此标签页的合计小于“广告系列”。",
+      "tiktokNote": "TikTok：不包括 GMV Max 广告系列（TikTok 单独报告），购买只统计网站购买。",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "自适应搜索广告",
         "EXPANDED_TEXT_AD": "加大型文字广告",
@@ -826,12 +838,18 @@
         "RESPONSIVE_DISPLAY_AD": "自适应展示广告",
         "SHOPPING_PRODUCT_AD": "购物广告",
         "APP_AD": "应用广告"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {广告} other {广告}}",
+        "campaign": "{count, plural, one {广告系列} other {广告系列}}",
+        "adSet": "{count, plural, one {广告组} other {广告组}}",
+        "adGroup": "{count, plural, one {广告组} other {广告组}}"
       }
     },
     "columnsDrawer": {
       "open": "自定义列",
       "title": "自定义列",
-      "description": "选择广告报表的列。每次更改都会为你保存。",
+      "description": "选择广告表格中显示的列。更改会自动保存。",
       "presets": "预设",
       "preset": {
         "performance": "效果",
@@ -841,7 +859,7 @@
         "delivery": "投放"
       },
       "shown": "已显示（{count}）",
-      "reorderHint": "拖动手柄以重新排序，或聚焦后使用空格键和方向键。",
+      "reorderHint": "拖动以重新排序。使用键盘：聚焦手柄，按空格键，然后使用方向键。",
       "move": "移动{column}",
       "search": "搜索列"
     },
@@ -853,7 +871,6 @@
     "overviewCards": {
       "label": "概览卡片",
       "edit": "编辑卡片",
-      "description": "选择在概览中显示的数字。",
       "networkLeftOut": "不含 {networks} 的数据。",
       "networkNone": "暂无任何广告网络的数据。"
     },
@@ -875,7 +892,6 @@
     },
     "entity": {
       "statusColumn": "开/关",
-      "selectColumn": "选择行",
       "select": "选择 {name}",
       "turnOnRow": "开启 {name}",
       "turnOffRow": "关闭 {name}",
@@ -896,13 +912,13 @@
         "notSupported": "该网络暂不支持在此执行此操作",
         "inventoryUnavailable": "暂时无法读取广告账户",
         "tooSoon": "不到 30 秒前刚更改过",
-        "throttled": "网络正在限制请求：请稍后再试",
+        "throttled": "网络正在限制访问：请稍后再试",
         "permissionMissing": "连接缺少权限",
         "reconnectRequired": "请重新连接广告网络",
         "providerRejected": "网络拒绝了更改",
         "providerUnavailable": "网络无响应",
         "writeUnconfirmed": "网络未确认更改",
-        "readBackFailed": "无法读取新状态"
+        "readBackFailed": "无法检查新状态"
       },
       "bulk": {
         "label": "已选行",
@@ -913,22 +929,22 @@
         "clear": "清除选择"
       },
       "confirm": {
-        "title": "{count, plural, one {开启 # 项？} other {开启 # 项？}}",
+        "title": "开启 {count} 个{noun}？",
         "body": "开启后可能会立即开始消耗广告预算。",
-        "action": "{count, plural, one {开启} other {开启 # 项}}"
+        "action": "开启"
       },
       "advice": {
         "label": "{count, plural, one {需要改进} other {需要改进 (#)}}",
         "open": "广告网络对 {name} 的建议（{count}）",
         "title": "需要改进",
         "openInNetwork": "在广告网络中打开",
-        "source": "建议来自广告网络，而非我们。"
+        "source": "建议来自广告网络，而非我们。",
+        "noText": "广告网络没有为这条建议提供说明。"
       }
     },
     "trackingLinks": {
       "create": "创建链接",
       "note": "适用于我们暂时无法连接的网络：Zalo Ads、LINE Ads、Telegram Ads。",
-      "docsNote": "链接格式依据各渠道的文档，尚未在真实消息上测试。",
       "empty": "还没有跟踪链接。",
       "deleted": "链接已删除",
       "deleteTitle": "删除此链接？",
@@ -937,33 +953,35 @@
       "columns": {
         "ad": "广告",
         "network": "网络",
-        "inbox": "客户发消息到",
+        "inbox": "接收收件箱",
         "actions": "操作"
       },
       "actions": {
         "copy": "复制链接",
-        "enterCost": "录入费用",
         "costs": "费用",
         "viewReport": "在广告报表中查看",
         "menuAria": "{name} 的操作"
       },
       "form": {
         "title": "创建跟踪链接",
-        "description": "为广告命名，选择客户发消息的位置，然后把链接粘贴到广告中。",
+        "description": "把链接粘贴到广告中，即可看到每位客户是从哪个广告发来消息的。",
         "name": "广告名称",
         "namePlaceholder": "Zalo 一月横幅",
         "campaign": "活动名称",
         "network": "广告网络",
-        "inbox": "客户发消息到",
+        "inbox": "接收收件箱",
         "inboxPlaceholder": "选择收件箱",
-        "noInbox": "没有可承载跟踪链接的收件箱。请先连接 Messenger、Instagram、WhatsApp、Telegram 或 LINE 收件箱。",
-        "noTelegramInbox": "Telegram 广告只能链接到 Telegram 机器人。请先连接一个 Telegram 收件箱。"
+        "noInbox": "暂时没有可承载跟踪链接的收件箱。请先连接 Messenger、Instagram、WhatsApp、Telegram、LINE 或 Zalo 收件箱。",
+        "noTelegramInbox": "Telegram 广告只能链接到 Telegram 机器人。请先连接一个 Telegram 收件箱。",
+        "greeting": "问候语",
+        "greetingHint": "客户打开链接时，会自动填入其 Zalo 聊天输入框。最多 {max} 个字符。",
+        "greetingPreview": "链接预览"
       },
       "ready": {
         "title": "链接已就绪",
         "paste": "把此链接粘贴到广告中：",
         "counted": "点击链接后发送消息的客户会计入此广告。",
-        "visibleRef": "客户会看到消息框中已输入“/ref-…”，必须原样发送。",
+        "visibleRef": "客户的消息框中会显示“/ref-…”，必须原样发送。",
         "telegramBot": "Telegram 广告必须链接到 Telegram 机器人。",
         "done": "完成"
       },
@@ -973,7 +991,7 @@
         "to": "结束日期",
         "amount": "金额",
         "currency": "币种",
-        "hint": "费用将平均分配到所选日期（余数计入最后一天）。",
+        "hint": "金额将平均分配到所选日期，余数计入最后一天。",
         "saved": "费用已保存"
       },
       "costs": {
@@ -994,7 +1012,8 @@
         "currencyMismatch": "此链接的费用使用了另一种币种，请使用相同币种。",
         "generic": "出了点问题，请重试。",
         "telegramNeedsBot": "Telegram 广告只能链接到 Telegram 机器人。请选择一个 Telegram 收件箱。",
-        "invalidDate": "请输入有效日期。"
+        "invalidDate": "请输入有效日期。",
+        "greetingNeedsZalo": "只有指向 Zalo 收件箱的链接才有问候语。"
       },
       "edit": {
         "title": "编辑跟踪链接",
@@ -2289,7 +2308,7 @@
       "fromGoogleAd": "来自 Google Ads",
       "fromTiktokAd": "来自 TikTok 广告",
       "clickedAd": "点击过广告",
-      "clickedAdProvider": "点击过的广告平台",
+      "clickedAdProvider": "点击过的广告网络",
       "visitedWebPage": "访问过的网页",
       "visitedWebParam": "带广告系列参数访问",
       "privateReplyReceived": "收到来自帖子的私信回复",
@@ -2576,7 +2595,7 @@
   },
   "contactAdReferrals": {
     "title": "广告历史",
-    "empty": "尚未记录此联系人的广告点击。"
+    "empty": "此联系人还没有点击过任何广告。"
   },
   "contactTouchpoints": {
     "title": "通过以下方式加入",
@@ -2606,10 +2625,10 @@
   },
   "adsReferralStats": {
     "title": "按广告统计联系人",
-    "description": "每个广告触达的联系人，以及归因于其点击的转化。统计自开始追踪以来的点击。",
+    "description": "归因于每个广告的联系人和转化，统计自开始追踪以来。",
     "ad": "广告",
     "contacts": "联系人",
-    "firstTouch": "首次接触",
+    "firstTouch": "首次点击",
     "leads": "潜在客户",
     "purchases": "购买",
     "revenue": "收入",

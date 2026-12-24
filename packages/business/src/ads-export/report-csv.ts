@@ -381,6 +381,7 @@ function attributedNotes(
           entry.reason,
           entry.metricBasis,
           entry.reachNotRead ? `reachNotRead:${entry.reachNotRead}` : undefined,
+          entry.gmvMaxNotIncluded ? "gmvMaxNotIncluded" : undefined,
           entry.isStale ? "stale" : undefined,
           entry.dataAsOf ? `dataAsOf:${entry.dataAsOf}` : undefined,
         ]

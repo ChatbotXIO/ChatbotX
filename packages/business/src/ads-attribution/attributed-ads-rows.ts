@@ -1,4 +1,6 @@
+import { MAX_CLICKED_AD_KEYS } from "@chatbotx.io/database/partials"
 import type {
+  AdKeyAlias,
   AttributedConversationGroup,
   AttributedOrderGroup,
   AttributedPhoneRow,
@@ -15,8 +17,8 @@ import type {
   NetworkMetrics,
 } from "../ads-analytics/ad-performance-report-schema"
 import type { GoogleNetworkRow } from "../ads-analytics/google-network-adapter"
-import { NO_CONVERSION_METRICS } from "../ads-analytics/google-network-rows"
 import type { AdsNetworkRow } from "../ads-analytics/network-adapter"
+import type { TiktokNetworkRow } from "../ads-analytics/tiktok-network-rows"
 import type { NetworkData } from "./attributed-ads-network"
 import type {
   AttributedAdsLevel,
@@ -38,14 +40,92 @@ import {
 
 type NetworkDataValue = NonNullable<AttributedAdsRow["networkData"]>
 
-/** A network's row of the report's level: Meta's, or Google's with its notes. */
-type NetworkRow = AdsNetworkRow | GoogleNetworkRow
+/** A row with none of the networks' own extra columns (Meta, tracking links). */
+const NO_CONVERSION_METRICS: ConversionMetrics = {
+  conversions: null,
+  conversionsValue: null,
+  allConversions: null,
+  tiktokDirectMessageConversations: null,
+  tiktokMessagingAppConversations: null,
+}
+
+/** A network's row of the report's level: Meta's, or Google's or TikTok's with their notes. */
+type NetworkRow = AdsNetworkRow | GoogleNetworkRow | TiktokNetworkRow
 
 const networkRowsOf = (network: NetworkData): NetworkRow[] => [
   ...network.metaRows,
   ...network.googleRows,
+  ...network.tiktokRows,
   ...network.trackingLinkRows,
 ]
+
+/**
+ * The clicked ids that name another ad: an Upgraded Smart+ creative's
+ * `ad_id` names its ad (`ad_id_v2`), so all of an ad's creatives are one row
+ * (quang-cao-8). Facts keep the id the click carried; the report maps it.
+ */
+export const adKeyAliasesOf = (network: NetworkData): AdKeyAlias[] => {
+  // One mapping per clicked id, the first ad wins: the SQL join and
+  // `withAliasedAdKeys` then read the same one, and a click is never counted twice.
+  const byClickedId = new Map<string, AdKeyAlias>()
+  for (const ref of network.tiktokAdRefs) {
+    for (const id of ref.clickedIds) {
+      const key = adMapKey("tiktok", id)
+      if (id !== ref.id && !byClickedId.has(key)) {
+        byClickedId.set(key, {
+          network: "tiktok",
+          adKey: id,
+          canonical: ref.id,
+        })
+      }
+    }
+  }
+  return [...byClickedId.values()]
+}
+
+/** Our fact groups with each clicked id mapped to the ad it names (`adKeyAliasesOf`). */
+export function withAliasedAdKeys<T extends AttributedRowIdentity>(
+  groups: readonly T[],
+  aliases: readonly AdKeyAlias[],
+): T[] {
+  if (aliases.length === 0) {
+    return [...groups]
+  }
+  const canonical = new Map(
+    aliases.map((alias) => [
+      adMapKey(alias.network, alias.adKey),
+      alias.canonical,
+    ]),
+  )
+  return groups.map((group) => {
+    const mapped =
+      group.adKey === null
+        ? undefined
+        : canonical.get(adMapKey(group.network, group.adKey))
+    return mapped === undefined ? group : { ...group, adKey: mapped }
+  })
+}
+
+/**
+ * Per canonical ad (`adMapKey`), the stored click keys it was built from: its
+ * own key plus every aliased id, so the "contacts who clicked this ad"
+ * drill-down finds the clicks that carry the creative ids.
+ */
+export const clickedAdKeysByAd = (
+  aliases: readonly AdKeyAlias[],
+): Map<string, string[]> => {
+  const keys = new Map<string, string[]>()
+  for (const alias of aliases) {
+    const key = adMapKey(alias.network, alias.canonical)
+    const found = keys.get(key)
+    if (found) {
+      found.push(alias.adKey)
+    } else {
+      keys.set(key, [alias.canonical, alias.adKey])
+    }
+  }
+  return keys
+}
 
 /** A tracking link with no cost entered for the range: its spend is unknown, never 0. */
 const isCostlessTrackingRow = (row: NetworkRow): boolean =>
@@ -155,6 +235,16 @@ export function parentsOfAdsOf(
       })
     }
   }
+  for (const ref of network.tiktokAdRefs) {
+    if (ref.campaignId) {
+      parents.set(adMapKey("tiktok", ref.id), {
+        network: "tiktok",
+        adKey: ref.id,
+        campaignId: ref.campaignId,
+        adSetId: ref.adSetId,
+      })
+    }
+  }
   const current = new Set(parents.keys())
   for (const fact of facts) {
     if (fact.adKey === null) {
@@ -200,15 +290,23 @@ export const adFactsOfPhoneRows = (
 const isGoogleRow = (row: NetworkRow): row is GoogleNetworkRow =>
   "google" in row
 
-/** Google's conversion columns of a row; none for Meta. */
-const conversionsOfRow = (row: NetworkRow): ConversionMetrics =>
-  isGoogleRow(row)
-    ? {
-        conversions: row.google.conversions,
-        conversionsValue: row.google.conversionsValue,
-        allConversions: row.google.allConversions,
-      }
+const isTiktokRow = (row: NetworkRow): row is TiktokNetworkRow =>
+  "tiktok" in row
+
+/** A network's own extra columns of a row: Google's conversions, TikTok's two conversation numbers; none for Meta. */
+const conversionsOfRow = (row: NetworkRow): ConversionMetrics => {
+  if (isGoogleRow(row)) {
+    return {
+      ...NO_CONVERSION_METRICS,
+      conversions: row.google.conversions,
+      conversionsValue: row.google.conversionsValue,
+      allConversions: row.google.allConversions,
+    }
+  }
+  return isTiktokRow(row)
+    ? { ...NO_CONVERSION_METRICS, ...row.tiktok }
     : NO_CONVERSION_METRICS
+}
 
 /** A row's network data: its numbers at its level and its entity data. */
 const networkDataOfRow = (row: NetworkRow): NetworkDataValue => ({
@@ -228,8 +326,8 @@ const entityDataOf = (row: NetworkRow | undefined) => ({
             : null,
       }
     : null,
-  // Google's status is its switch (`configuredStatus`): its delivery is not read.
-  status: row && !isGoogleRow(row) ? row.status : null,
+  // Google's and TikTok's status is their switch (`configuredStatus`): their delivery is not read.
+  status: row && !isGoogleRow(row) && !isTiktokRow(row) ? row.status : null,
   configuredStatus: row?.configuredStatus ?? null,
   effectiveStatus: row?.effectiveStatus ?? null,
   reviewFeedback: row?.reviewFeedback ?? [],
@@ -268,7 +366,7 @@ type SummedAds = {
   conversions: ConversionMetrics[]
 }
 
-/** The network's ads a narrowed parent row sums: Meta's from its ad snapshots, Google's from its ad level read. */
+/** The network's ads a narrowed parent row sums: Meta's from its ad snapshots, Google's and TikTok's from their ad level read. */
 const summableAdsOf = (network: NetworkData) => [
   ...network.metaAds.map((ad) => ({
     network: "meta" as const,
@@ -284,16 +382,54 @@ const summableAdsOf = (network: NetworkData) => [
     metrics: row.metrics,
     conversions: conversionsOfRow(row),
   })),
+  ...network.tiktokAds.map((row) => ({
+    network: "tiktok" as const,
+    adKey: row.id,
+    currency: row.currency,
+    metrics: row.metrics,
+    conversions: conversionsOfRow(row),
+  })),
 ]
 
-/** Google's conversion columns summed over ads or rows; null where none reported one. */
+/** The networks' own extra columns summed over ads or rows; null where none reported one. */
 const sumConversions = (
   parts: readonly ConversionMetrics[],
 ): ConversionMetrics => ({
   conversions: sumReported(parts.map((part) => part.conversions)),
   conversionsValue: sumReported(parts.map((part) => part.conversionsValue)),
   allConversions: sumReported(parts.map((part) => part.allConversions)),
+  tiktokDirectMessageConversations: sumReported(
+    parts.map((part) => part.tiktokDirectMessageConversations),
+  ),
+  tiktokMessagingAppConversations: sumReported(
+    parts.map((part) => part.tiktokMessagingAppConversations),
+  ),
 })
+
+/**
+ * Whether a row is not in an ad account the workspace chose. `narrowed` are
+ * the networks that narrowed their accounts: a row of such a network whose
+ * account is not known (no `adAccountId`: its account was left out, or its
+ * read failed or was partial) is not counted, so the choice never silently
+ * widens; the network's coverage tells when that leaves the numbers
+ * incomplete. A row with no id at its level follows its ad set or campaign;
+ * only a row with no id at all stays.
+ */
+export const isOutsideAccountSelection = (
+  draft: Pick<
+    RowDraft,
+    "network" | "adAccountId" | "shownAdSetId" | "shownCampaignId"
+  > &
+    AttributedRowKey,
+  level: AttributedAdsLevel,
+  narrowed: ReadonlySet<string>,
+): boolean =>
+  draft.network !== null &&
+  narrowed.has(draft.network) &&
+  draft.adAccountId === null &&
+  (idAtLevel(draft, level) !== null ||
+    draft.shownAdSetId !== null ||
+    draft.shownCampaignId !== null)
 
 /**
  * The drafts of every row of `level`: the networks' rows of the level (their
@@ -446,18 +582,98 @@ export function buildRowDrafts(input: {
   return drafts
 }
 
+const parentAccountKey = (
+  network: string,
+  level: AttributedAdsLevel,
+  id: string | null,
+): string => `${network}:${level}:${id ?? ""}`
+
+/** A row's account: its own id's, else its ad set's, else its campaign's (a row follows its parents). */
+const accountOfParentsOf = (
+  accounts: ReadonlyMap<string, string>,
+  draft: RowDraft,
+  level: AttributedAdsLevel,
+): string | undefined => {
+  const network = draft.network ?? ""
+  const candidates: [AttributedAdsLevel, string | null][] = [
+    [level, idAtLevel(draft, level)],
+    ["adSet", draft.shownAdSetId],
+    ["campaign", draft.shownCampaignId],
+  ]
+  for (const [at, id] of candidates) {
+    const found =
+      id === null ? undefined : accounts.get(parentAccountKey(network, at, id))
+    if (found) {
+      return found
+    }
+  }
+  return
+}
+
+/**
+ * The ad account of each campaign and ad set the ads we know of belong to. A
+ * parent the network no longer lists as a row (an archived or deleted
+ * campaign, or one read without insights under an inbox or channel filter) is
+ * still in the account its ads are in: absence from the inventory never means
+ * another account.
+ */
+function parentAccountsOf(network: NetworkData): Map<string, string> {
+  const accounts = new Map<string, string>()
+  const add = (
+    networkName: string,
+    ad: {
+      adAccountId: string
+      campaignId: string | null
+      adSetId: string | null
+    },
+  ) => {
+    if (!ad.adAccountId) {
+      return
+    }
+    for (const level of ["campaign", "adSet"] as const) {
+      const id = level === "campaign" ? ad.campaignId : ad.adSetId
+      if (id !== null) {
+        accounts.set(parentAccountKey(networkName, level, id), ad.adAccountId)
+      }
+    }
+  }
+  for (const ad of network.metaAds) {
+    add("meta", ad)
+  }
+  for (const ref of network.tiktokAdRefs) {
+    add("tiktok", ref)
+  }
+  for (const row of network.tiktokAds) {
+    add("tiktok", row)
+  }
+  // Parents the networks list themselves (campaign or ad set rows).
+  for (const [name, rows] of [
+    ["meta", network.metaRows],
+    ["tiktok", network.tiktokRows],
+  ] as const) {
+    for (const row of rows) {
+      if (row.level !== "ad" && row.adAccountId) {
+        accounts.set(parentAccountKey(name, row.level, row.id), row.adAccountId)
+      }
+    }
+  }
+  return accounts
+}
+
 /** The names of campaigns and ad sets the networks gave, for rows whose own read did not name them. */
 function parentNamesOf(network: NetworkData) {
   const campaigns = new Map<string, string>()
   const adSets = new Map<string, string>()
   const parts = [
     ...network.metaAds,
-    ...network.googleRows.map((row) => ({
-      campaignId: row.campaignId,
-      campaignName: row.campaignName,
-      adSetId: row.adSetId,
-      adSetName: row.adSetName,
-    })),
+    ...[...network.googleRows, ...network.tiktokRows, ...network.tiktokAds].map(
+      (row) => ({
+        campaignId: row.campaignId,
+        campaignName: row.campaignName,
+        adSetId: row.adSetId,
+        adSetName: row.adSetName,
+      }),
+    ),
   ]
   for (const part of parts) {
     if (part.campaignId !== null && part.campaignName !== null) {
@@ -489,6 +705,7 @@ function fillNetworkData(input: {
     ]),
   )
   const names = parentNamesOf(network)
+  const accountOfParents = parentAccountsOf(network)
   for (const draft of drafts.values()) {
     if (draft.network === null) {
       continue
@@ -496,7 +713,10 @@ function fillNetworkData(input: {
     const native = nativeByKey.get(draft.key)
     draft.name = native?.name ?? null
     // A tracking link has no ad account.
-    draft.adAccountId = native?.adAccountId || null
+    draft.adAccountId =
+      native?.adAccountId ||
+      accountOfParentsOf(accountOfParents, draft, level) ||
+      null
     draft.unnamedAd = unnamedAdOf(native)
     draft.campaignName =
       native?.campaignName ??
@@ -536,7 +756,19 @@ function fillNetworkData(input: {
 export function toRow(
   draft: RowDraft,
   counted: { conversations: boolean; orders: boolean },
+  clickedAdKeys?: ReadonlyMap<string, string[]>,
 ): AttributedAdsRow {
+  const storedKeys =
+    draft.adKey === null
+      ? undefined
+      : clickedAdKeys?.get(adMapKey(draft.network, draft.adKey))
+  // Never truncate silently: a truncated list would drop clicks from the
+  // "contacts who clicked" list without saying so. The cap is the filter's
+  // (`MAX_CLICKED_AD_KEYS`); the TikTok docs saved for this work state no
+  // maximum of creatives per Upgraded Smart+ ad (only "up to 100" ids per
+  // `ad_ids` filter), so the cap is not a documented creative limit.
+  const isClickedKeysOverCap =
+    storedKeys !== undefined && storedKeys.length > MAX_CLICKED_AD_KEYS
   const orders = counted.orders
     ? orderCountMetricsOf(draft.orders, draft.revenue)
     : NOT_COUNTED_ORDER_COUNTS
@@ -544,6 +776,10 @@ export function toRow(
     key: draft.key,
     network: draft.network,
     adKey: draft.adKey,
+    ...(storedKeys && !isClickedKeysOverCap
+      ? { clickedAdKeys: storedKeys }
+      : {}),
+    ...(isClickedKeysOverCap ? { clickedContactsUnavailable: true } : {}),
     campaignId: draft.shownCampaignId,
     name: draft.name,
     campaignName: draft.campaignName,
@@ -645,6 +881,8 @@ const sortValueOf = (
     case "comments":
     case "conversions":
     case "allConversions":
+    case "tiktokDirectMessageConversations":
+    case "tiktokMessagingAppConversations":
       return row.networkData?.[key] ?? null
     default:
       return row[key]
@@ -716,6 +954,8 @@ const NO_CROSS_NETWORK_TOTAL = {
   conversions: null,
   conversionsValue: null,
   allConversions: null,
+  tiktokDirectMessageConversations: null,
+  tiktokMessagingAppConversations: null,
 } as const satisfies Partial<
   Record<keyof NetworkMetrics | keyof ConversionMetrics, null>
 >

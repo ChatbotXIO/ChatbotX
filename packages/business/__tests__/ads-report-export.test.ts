@@ -9,6 +9,8 @@ import type {
   AdsTimeReportMetrics,
 } from "../src/ads-attribution/time-report-schema"
 
+const ENDS_WITH_1000 = /"1000"$/
+
 const mocks = vi.hoisted(() => ({
   buildAdsAttributedAds: vi.fn(),
   getAdsTimeReport: vi.fn(),
@@ -297,7 +299,7 @@ describe("exportAdsReport — Ads tab", () => {
     )
   })
 
-  test("never adds currencies: revenue per currency, the network's totals one row per currency", async () => {
+  test("never adds currencies: revenue per currency, the network's money one row per currency, counts added up", async () => {
     mocks.buildAdsAttributedAds.mockResolvedValue(
       built({
         rows: [
@@ -335,10 +337,30 @@ describe("exportAdsReport — Ads tab", () => {
       '"rowType","network","adAccountId","campaignId","campaignName","adSetId","adSetName","adKey","name","currency","revenue.USD","revenue.VND","spend","impressions"',
     )
     expect(lines.slice(3)).toEqual([
-      '"total","","","","","","","","","","20","500000","",""',
-      '"currencyTotal","","","","","","","","","EUR","","","7","1000"',
-      '"currencyTotal","","","","","","","","","USD","","","12.5","1000"',
+      '"total","","","","","","","","","","20","500000","","2000"',
+      '"currencyTotal","","","","","","","","","EUR","","","7",""',
+      '"currencyTotal","","","","","","","","","USD","","","12.5",""',
     ])
+  })
+
+  test("a count adds up over the accounts that have it, whatever their currency", async () => {
+    mocks.buildAdsAttributedAds.mockResolvedValue(
+      built({
+        totals: {
+          ...built().totals,
+          networkByCurrency: [
+            { ...totalsEntry("EUR", 7), impressions: null },
+            totalsEntry("USD", 12.5),
+          ],
+        },
+      }),
+    )
+
+    const file = await ready({ ...ATTRIBUTED, columns: ["impr"] })
+
+    expect(
+      tableOf(file.csv).find((line) => line.startsWith('"total"')),
+    ).toMatch(ENDS_WITH_1000)
   })
 
   test("a total no row has a value for stays empty, never 0 (typed-in tracking-link cost only)", async () => {

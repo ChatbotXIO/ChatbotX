@@ -12,6 +12,24 @@ import type { ContactWhere, RawTable } from "./types"
 const matchesNobody: ContactWhere = { RAW: () => sql`FALSE` }
 
 /**
+ * `adKeys` (the stored keys of one ad) win over `adKey`; `= ANY(array)` on the
+ * index's own key expression keeps `ContactReferralEvent_clicked_ad_idx`.
+ */
+const adKeyPredicate = (
+  adKeySql: SQL,
+  adKey: string | null,
+  adKeys: readonly string[] | undefined,
+): SQL => {
+  if (adKeys) {
+    return sql`${adKeySql} = ANY(ARRAY[${sql.join(
+      [...new Set(adKeys)].map((key) => sql`${key}`),
+      sql`, `,
+    )}]::text[])`
+  }
+  return adKey === null ? sql`${adKeySql} IS NULL` : sql`${adKeySql} = ${adKey}`
+}
+
+/**
  * Contacts with ONE ad click (`ContactReferralEvent`, type `ad`) that meets
  * every constraint of the selector at once: network, ad key (or unknown ad),
  * the campaign the click carried, time range, channel and inboxes. An uncorrelated `IN`, so the matching
@@ -28,7 +46,7 @@ export const buildClickedAdSelectorWhere = (
   if (!(parsed.success && workspaceId)) {
     return matchesNobody
   }
-  const { network, adKey, campaignId, from, to, channel, inboxIds } =
+  const { network, adKey, adKeys, campaignId, from, to, channel, inboxIds } =
     parsed.data
   // Read here, not at import: tests that mock part of the schema still load this module.
   const event = contactReferralEventModel
@@ -37,7 +55,7 @@ export const buildClickedAdSelectorWhere = (
     sql`${event.workspaceId} = ${workspaceId}`,
     sql`${event.type} = 'ad'`,
     sql`${event.provider} = ${network}`,
-    adKey === null ? sql`${adKeySql} IS NULL` : sql`${adKeySql} = ${adKey}`,
+    adKeyPredicate(adKeySql, adKey, adKeys),
     sql`${event.occurredAt} >= ${from}::timestamptz`,
     sql`${event.occurredAt} < ${to}::timestamptz`,
   ]

@@ -53,6 +53,7 @@ import {
 import { NETWORK_LABELS } from "../lib/ads-time-report"
 import { AdsEntityBulkBar, AdsEntityConfirmDialog } from "./ads-entity-bulk-bar"
 import {
+  AdsEntitySelectAll,
   AdsEntitySelectCell,
   AdsEntityStatusCell,
 } from "./ads-entity-status-cell"
@@ -62,16 +63,23 @@ import {
   ReportValueLines,
   STICKY_FIRST,
   STICKY_FIRST_TOTAL,
+  STICKY_LAST,
+  STICKY_LAST_TOTAL,
 } from "./ads-report-table-parts"
 
 type Sort = { key: AttributedAdsSortKey; direction: "asc" | "desc" }
 
 /** The name column's width, on its header too: with no rows it must not collapse. */
+/** A pinned cell is opaque: it follows the row's hover. */
+const ROW_HOVER_BG = "group-hover/row:bg-muted"
+const SELECT_COLUMN = "w-10 min-w-10 max-w-10"
+/** The name pins beside the selection column, not under it. */
+const STICKY_AFTER_SELECT = "left-10"
 const NAME_COLUMN_WIDTH =
   "w-44 min-w-44 max-w-44 sm:w-64 sm:min-w-56 sm:max-w-64"
 
 /** Network cells sit on blue, ours on the page colour (the Beta and Pancake agree). */
-const NETWORK_CELL = "bg-blue-50 dark:bg-blue-950"
+const NETWORK_CELL = "bg-blue-50 dark:bg-blue-950/40"
 const NETWORK_ICONS = {
   meta: SiMeta,
   google: SiGoogleads,
@@ -82,13 +90,6 @@ const NETWORK_ICONS = {
 } as const satisfies Record<ContactActivityAdProvider, unknown>
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 const SORT_ICON = { asc: ArrowUpIcon, desc: ArrowDownIcon } as const
-/** Meta's own switch, apart from its delivery: other values are told by the delivery status. */
-/** The row's own switch: Meta `ACTIVE` / `PAUSED`, Google `ENABLED` / `PAUSED`. */
-const SWITCH_KEYS: Record<string, string> = {
-  ACTIVE: "ads.attributed.status.switchOn",
-  ENABLED: "ads.attributed.status.switchOn",
-  PAUSED: "ads.attributed.status.switchOff",
-}
 
 const isNetworkColumn = (id: AdsColumnId) => columnDef(id).group === "network"
 
@@ -139,11 +140,12 @@ function ColumnTitle({
   const sortable =
     sortKey !== null && (!MONEY_SORT_KEYS.has(sortKey) || currencies.length > 0)
   const Icon = active ? SORT_ICON[sort.direction] : ArrowUpDownIcon
+  const helpKey = columnHelpKey(column)
   return (
     <TableHead
       aria-sort={active ? ARIA_SORT[sort.direction] : undefined}
       className={cn(
-        "min-w-28 whitespace-normal text-right",
+        "min-w-28 whitespace-nowrap text-right",
         isNetworkColumn(column) && NETWORK_CELL,
       )}
       data-column={column}
@@ -152,7 +154,7 @@ function ColumnTitle({
       <span className="inline-flex items-center justify-end gap-1">
         {sortable ? (
           <button
-            className="inline-flex items-center gap-1 rounded-sm text-right hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm text-right hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             onClick={() => onSort(sortKey)}
             type="button"
           >
@@ -165,10 +167,12 @@ function ColumnTitle({
         ) : (
           label
         )}
-        <ColumnHelp
-          help={t(columnHelpKey(column))}
-          helpLabel={t("ads.time.table.helpLabel", { column: label })}
-        />
+        {helpKey ? (
+          <ColumnHelp
+            help={t(helpKey)}
+            helpLabel={t("ads.time.table.helpLabel", { column: label })}
+          />
+        ) : null}
       </span>
     </TableHead>
   )
@@ -198,14 +202,11 @@ function RowStatus({ data }: { data: AttributedAdsRow["networkData"] }) {
   if (!data) {
     return null
   }
-  const switchKey = data.configuredStatus
-    ? SWITCH_KEYS[data.configuredStatus]
-    : undefined
-  if (!(data.status || switchKey || data.reviewFeedback.length > 0)) {
+  if (!(data.status || data.reviewFeedback.length > 0)) {
     return null
   }
   return (
-    <span className="flex flex-wrap gap-x-2 text-muted-foreground text-xs">
+    <span className="flex gap-x-2 whitespace-nowrap text-muted-foreground text-xs">
       {data.status ? (
         <span>
           {t("ads.attributed.status.delivery", {
@@ -213,7 +214,6 @@ function RowStatus({ data }: { data: AttributedAdsRow["networkData"] }) {
           })}
         </span>
       ) : null}
-      {switchKey ? <span>{t(switchKey)}</span> : null}
       {data.reviewFeedback.length > 0 ? (
         <Tooltip>
           <TooltipTrigger
@@ -269,12 +269,14 @@ function NameCell({
   onDrill,
   report,
   row,
+  selectable,
 }: {
   /** The first column's label and value: on a phone it sits under the name. */
   first: { label: string; value: CellValue } | null
   onDrill: (target: AdsDrillTarget) => void
   report: ReadyAdsAttributedAds
   row: AttributedAdsRow
+  selectable: boolean
 }) {
   const t = useTranslations()
   const name = formatAttributedRowName(row, report.level, t)
@@ -283,9 +285,11 @@ function NameCell({
   return (
     <TableHead
       className={cn(
-        "whitespace-normal font-normal shadow-[1px_0_0_var(--color-border)]",
+        "overflow-hidden font-normal shadow-[1px_0_0_var(--color-border)]",
         NAME_COLUMN_WIDTH,
         STICKY_FIRST,
+        ROW_HOVER_BG,
+        selectable && STICKY_AFTER_SELECT,
       )}
       scope="row"
     >
@@ -315,14 +319,14 @@ function NameCell({
         </span>
       ) : null}
       {report.level === "campaign" && isPerformanceMaxRow(row, report) ? (
-        <span className="block text-muted-foreground text-xs">
+        <span className="block truncate text-muted-foreground text-xs">
           {t("ads.attributed.row.performanceMax")}
         </span>
       ) : null}
       <RowStatus data={row.networkData} />
       {first ? (
         // On a phone the first number sits under the name: no sideways scroll to see it.
-        <span className="flex gap-1 text-xs sm:hidden">
+        <span className="flex gap-1 whitespace-nowrap text-xs sm:hidden">
           {first.label}:
           <span className="font-medium tabular-nums">
             <Value value={first.value} />
@@ -423,30 +427,34 @@ export function AdsAttributedTable({
           <caption className="sr-only">{t("ads.attributed.caption")}</caption>
           <TableHeader className="sticky top-0 z-20 bg-background shadow-[0_1px_0_var(--color-border)]">
             <TableRow>
+              {selectable ? (
+                <TableHead
+                  className={cn(STICKY_FIRST, SELECT_COLUMN, "z-30")}
+                  rowSpan={2}
+                  scope="col"
+                >
+                  {entityControls ? (
+                    <AdsEntitySelectAll
+                      controls={entityControls}
+                      rows={report.rows}
+                    />
+                  ) : null}
+                </TableHead>
+              ) : null}
               <TableHead
                 className={cn(
                   STICKY_FIRST,
                   NAME_COLUMN_WIDTH,
-                  "z-30 align-bottom",
+                  "z-30",
+                  selectable && STICKY_AFTER_SELECT,
                 )}
                 rowSpan={2}
                 scope="col"
               >
                 {t("ads.attributed.columns.name")}
               </TableHead>
-              {selectable ? (
-                <TableHead
-                  className="w-10 align-bottom"
-                  rowSpan={2}
-                  scope="col"
-                >
-                  <span className="sr-only">
-                    {t("ads.entity.selectColumn")}
-                  </span>
-                </TableHead>
-              ) : null}
               {controls ? (
-                <TableHead className="align-bottom" rowSpan={2} scope="col">
+                <TableHead rowSpan={2} scope="col">
                   {t("ads.entity.statusColumn")}
                 </TableHead>
               ) : null}
@@ -469,7 +477,11 @@ export function AdsAttributedTable({
                 </TableHead>
               ) : null}
               {renderMenu ? (
-                <TableHead rowSpan={2} scope="col">
+                <TableHead
+                  className={cn(STICKY_LAST, "z-30")}
+                  rowSpan={2}
+                  scope="col"
+                >
                   <span className="sr-only">
                     {t("ads.attributed.columns.actions")}
                   </span>
@@ -496,13 +508,7 @@ export function AdsAttributedTable({
               </TableRow>
             ) : null}
             {report.rows.map((row) => (
-              <TableRow key={row.key}>
-                <NameCell
-                  first={firstOf((id) => rowCell(id, row, context))}
-                  onDrill={onDrill}
-                  report={report}
-                  row={row}
-                />
+              <TableRow className="group/row" key={row.key}>
                 {selectable && entityControls ? (
                   <AdsEntitySelectCell
                     controls={entityControls}
@@ -510,6 +516,13 @@ export function AdsAttributedTable({
                     row={row}
                   />
                 ) : null}
+                <NameCell
+                  first={firstOf((id) => rowCell(id, row, context))}
+                  onDrill={onDrill}
+                  report={report}
+                  row={row}
+                  selectable={selectable}
+                />
                 {controls ? (
                   <AdsEntityStatusCell
                     controls={controls}
@@ -530,7 +543,9 @@ export function AdsAttributedTable({
                   </TableCell>
                 ))}
                 {renderMenu ? (
-                  <TableCell className="w-10">{renderMenu(row)}</TableCell>
+                  <TableCell className={cn(STICKY_LAST, ROW_HOVER_BG)}>
+                    {renderMenu(row)}
+                  </TableCell>
                 ) : null}
               </TableRow>
             ))}
@@ -539,10 +554,16 @@ export function AdsAttributedTable({
           {report.rows.length === 0 ? null : (
             <tfoot className="sticky bottom-0 z-20 shadow-[0_-1px_0_var(--color-border)]">
               <TableRow className="bg-muted font-medium hover:bg-muted">
+                {selectable ? (
+                  <TableCell
+                    className={cn(STICKY_FIRST_TOTAL, SELECT_COLUMN)}
+                  />
+                ) : null}
                 <TableHead
                   className={cn(
                     "shadow-[1px_0_0_var(--color-border)]",
                     STICKY_FIRST_TOTAL,
+                    selectable && STICKY_AFTER_SELECT,
                   )}
                   scope="row"
                 >
@@ -556,7 +577,6 @@ export function AdsAttributedTable({
                     </span>
                   ) : null}
                 </TableHead>
-                {selectable ? <TableCell /> : null}
                 {controls ? <TableCell /> : null}
                 {ordered.map((column) => (
                   <TableCell
@@ -569,7 +589,9 @@ export function AdsAttributedTable({
                     <Value value={totalCell(column, context)} />
                   </TableCell>
                 ))}
-                {renderMenu ? <TableCell /> : null}
+                {renderMenu ? (
+                  <TableCell className={STICKY_LAST_TOTAL} />
+                ) : null}
               </TableRow>
             </tfoot>
           )}

@@ -2,6 +2,7 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
+import { AdsAccountSelection } from "@/features/ads/components/ads-account-selection"
 import { AdsConnectionsView } from "@/features/ads/components/ads-connections-view"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
 import { AdsConnectErrorAlert } from "@/features/ads-connect/components/ads-connect-error-alert"
@@ -28,6 +29,7 @@ export default async function AdsConnectionsPage(props: {
     <>
       <AdsConnectErrorAlert />
       <AdsConnectionsView canManage={canManage} workspaceId={workspaceId} />
+      <AdsAccountSelection canManage={canManage} workspaceId={workspaceId} />
     </>
   )
 }

@@ -6,6 +6,7 @@ import {
   codeOfReadFailure,
   resolveMetaEntities,
 } from "./meta-resolve"
+import { httpsUrlOnHosts } from "./network-url"
 import type {
   EntityRecommendation,
   EntityRecommendationsResult,
@@ -23,22 +24,8 @@ const ALLOWED_HOSTS: ReadonlySet<string> = new Set([
 ])
 
 /** The link when it is an https address on an allowed Facebook host, else null (never rendered). */
-export function safeNetworkUrl(raw: string | null): string | null {
-  if (!raw) {
-    return null
-  }
-  try {
-    const url = new URL(raw)
-    return url.protocol === "https:" &&
-      url.username === "" &&
-      url.password === "" &&
-      ALLOWED_HOSTS.has(url.hostname)
-      ? url.toString()
-      : null
-  } catch {
-    return null
-  }
-}
+export const safeNetworkUrl = (raw: string | null): string | null =>
+  httpsUrlOnHosts(raw, ALLOWED_HOSTS)
 
 const toAdvice = (item: MetaRecommendation): EntityRecommendation => ({
   type: item.type,

@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   findInbox: vi.fn(),
   listInboxes: vi.fn(),
   recordTouches: vi.fn(),
+  existsForInbox: vi.fn(),
   enqueueRecount: vi.fn(),
 }))
 
@@ -31,6 +32,7 @@ vi.mock("@chatbotx.io/database/repositories/ads-tracking-link", () => ({
     find: mocks.findLink,
     update: mocks.updateLink,
     delete: mocks.deleteLink,
+    existsForInbox: mocks.existsForInbox,
   },
   adsCostEntryRepository: {
     insert: mocks.insertCost,
@@ -45,7 +47,9 @@ vi.mock("../src/inbox/service", () => ({
   },
 }))
 vi.mock("../src/contact-referral-event/service", () => ({
-  contactReferralEventService: { recordTouches: mocks.recordTouches },
+  contactReferralEventService: {
+    recordTouches: mocks.recordTouches,
+  },
 }))
 vi.mock("../src/ads-attribution/recount-enqueue", () => ({
   enqueueAdsAttributionRecountForTouches: mocks.enqueueRecount,
@@ -57,10 +61,10 @@ vi.mock("../src/logger", () => ({
 const { adsTrackingLinkService } = await import(
   "../src/ads-tracking-link/service"
 )
+const { encodeRef } = await import("../src/referral/utils")
 const { costInRange } = await import("../src/ads-tracking-link/cost-split")
-const { createCostEntryInputSchema } = await import(
-  "../src/ads-tracking-link/schema"
-)
+const { createCostEntryInputSchema, createTrackingLinkInputSchema } =
+  await import("../src/ads-tracking-link/schema")
 
 const NOW = new Date("2026-12-01T00:00:00Z")
 const REF = /^at_/
@@ -72,6 +76,7 @@ const linkRow = (overrides: Record<string, unknown> = {}) => ({
   network: "zalo",
   name: "Banner Zalo",
   campaignName: null,
+  greeting: null,
   createdById: null,
   createdAt: NOW,
   updatedAt: NOW,
@@ -83,6 +88,13 @@ const messengerInbox = {
   workspaceId: "1",
   sourceId: "page-1",
   channel: "messenger",
+}
+const zaloInbox = {
+  id: "9",
+  name: "Zalo OA",
+  workspaceId: "1",
+  sourceId: "oa-1",
+  channel: "zalo",
 }
 const costRow = (overrides: Record<string, unknown> = {}) => ({
   id: "5",
@@ -177,7 +189,6 @@ describe("adsTrackingLinkService.create", () => {
 
   test("an inbox that cannot carry a ref is refused before anything is written (link-moi-2)", async () => {
     for (const inbox of [
-      { ...messengerInbox, channel: "zalo" },
       { ...messengerInbox, channel: "webchat" },
       // A Telegram inbox whose bot name is unknown cannot build a link.
       { ...messengerInbox, channel: "telegram" },
@@ -241,6 +252,111 @@ describe("adsTrackingLinkService.create", () => {
         { userId: "u1" },
       ),
     ).rejects.toMatchObject({ code: "trackingLinkNameTaken" })
+  })
+})
+
+describe("Zalo greeting", () => {
+  const input = {
+    workspaceId: "1",
+    name: "Banner Zalo",
+    network: "zalo" as const,
+    inboxId: "9",
+  }
+
+  test("a Zalo link stores the typed greeting, or the default when none is given", async () => {
+    mocks.findInbox.mockResolvedValue(zaloInbox)
+    mocks.insertLink.mockImplementation(async (values) => linkRow(values))
+
+    const typed = await adsTrackingLinkService.create(
+      { ...input, greeting: "Chào bạn" },
+      { userId: null },
+    )
+    expect(mocks.insertLink).toHaveBeenLastCalledWith(
+      expect.objectContaining({ greeting: "Chào bạn" }),
+      { marker: "tx" },
+    )
+    expect(typed.greeting).toBe("Chào bạn")
+    expect(new URL(typed.url ?? "").searchParams.get("prefill_text")).toBe(
+      "Chào bạn",
+    )
+
+    const fallback = await adsTrackingLinkService.create(input, {
+      userId: null,
+    })
+    expect(fallback.greeting).toBe("Xin chào")
+  })
+
+  test("a greeting on a link to any other channel is refused before anything is written; no greeting is stored for it", async () => {
+    await expect(
+      adsTrackingLinkService.create(
+        { ...input, greeting: "Hi" },
+        { userId: null },
+      ),
+    ).rejects.toMatchObject({
+      code: "trackingLinkGreetingNeedsZalo",
+      httpStatusCode: 422,
+    })
+    expect(mocks.insertLink).not.toHaveBeenCalled()
+
+    await adsTrackingLinkService.create(input, { userId: null })
+    expect(mocks.insertLink).toHaveBeenCalledWith(
+      expect.objectContaining({ greeting: null }),
+      { marker: "tx" },
+    )
+  })
+
+  test("update changes a Zalo link's greeting and rebuilds its URL; any other channel is refused", async () => {
+    mocks.findInbox.mockResolvedValue(zaloInbox)
+    mocks.findLink.mockResolvedValue(linkRow({ greeting: "Xin chào" }))
+    mocks.updateLink.mockResolvedValue(linkRow({ greeting: "Hello" }))
+    const updated = await adsTrackingLinkService.update({
+      workspaceId: "1",
+      id: "77",
+      greeting: "Hello",
+    })
+    expect(mocks.updateLink).toHaveBeenCalledWith({
+      workspaceId: "1",
+      id: "77",
+      set: { greeting: "Hello" },
+    })
+    expect(new URL(updated.url ?? "").searchParams.get("prefill_text")).toBe(
+      "Hello",
+    )
+
+    mocks.updateLink.mockClear()
+    mocks.findInbox.mockResolvedValue(messengerInbox)
+    await expect(
+      adsTrackingLinkService.update({
+        workspaceId: "1",
+        id: "77",
+        greeting: "Hello",
+      }),
+    ).rejects.toMatchObject({ code: "trackingLinkGreetingNeedsZalo" })
+    expect(mocks.updateLink).not.toHaveBeenCalled()
+  })
+
+  test("update of a link of another workspace is not found", async () => {
+    mocks.findLink.mockResolvedValue(null)
+    await expect(
+      adsTrackingLinkService.update({ workspaceId: "1", id: "77", name: "B" }),
+    ).rejects.toMatchObject({ code: "notFound" })
+  })
+})
+
+describe("trackingLink input schemas: greeting", () => {
+  test("one line of 1 to 100 characters, trimmed", () => {
+    const parse = (greeting: string) =>
+      createTrackingLinkInputSchema.safeParse({
+        name: "A",
+        network: "zalo",
+        inboxId: "9",
+        greeting,
+      })
+    expect(parse("  Chào  ").data?.greeting).toBe("Chào")
+    expect(parse("a".repeat(100)).success).toBe(true)
+    expect(parse("a".repeat(101)).success).toBe(false)
+    expect(parse("   ").success).toBe(false)
+    expect(parse("one\ntwo").success).toBe(false)
   })
 })
 
@@ -392,6 +508,7 @@ describe("adsTrackingLinkService.recordClick", () => {
   }
 
   test("logs an `ad` touch of the link's network with the ad key `at:<id>`, then recounts", async () => {
+    mocks.recordTouches.mockResolvedValue([{ activityType: "adClicked" }])
     await adsTrackingLinkService.recordClick(click)
 
     expect(mocks.findLink).toHaveBeenCalledWith({ workspaceId: "1", id: "77" })
@@ -473,5 +590,87 @@ describe("createCostEntryInputSchema", () => {
       createCostEntryInputSchema.safeParse({ ...valid, currency: "ABC" })
         .success,
     ).toBe(false)
+  })
+})
+
+describe("adsTrackingLinkService.recordLookedUpClick (Zalo dynamic_param)", () => {
+  const lookup = {
+    workspaceId: "1",
+    contactId: "c1",
+    contactInboxId: "ci1",
+    inboxId: "9",
+    channel: "zalo",
+    ref: encodeRef({ type: "tracking-link", trackingLinkId: "77" }),
+  }
+
+  test("counts the link once per contact inbox, keyed by the contact inbox", async () => {
+    await adsTrackingLinkService.recordLookedUpClick(lookup)
+
+    const [input] = mocks.recordTouches.mock.calls[0] ?? []
+    expect(input).toMatchObject({
+      contactInboxId: "ci1",
+      channel: "zalo",
+      touches: [{ adId: "at:77", dedupKey: "link:77:lookup:ci1" }],
+    })
+  })
+
+  test("a repeat (the dedup key already had the touch) enqueues no recount", async () => {
+    mocks.recordTouches.mockResolvedValue([])
+
+    await adsTrackingLinkService.recordLookedUpClick(lookup)
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
+  })
+
+  test("a first insert enqueues the recount with its own time", async () => {
+    mocks.recordTouches.mockResolvedValue([{ activityType: "adClicked" }])
+
+    await adsTrackingLinkService.recordLookedUpClick(lookup)
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledTimes(1)
+    expect(mocks.enqueueRecount.mock.calls[0]?.[0].touches).toEqual([
+      { occurredAt: expect.any(Date) },
+    ])
+  })
+
+  test("of two concurrent lookups only the inserting one enqueues", async () => {
+    mocks.recordTouches
+      .mockResolvedValueOnce([{ activityType: "adClicked" }])
+      .mockResolvedValueOnce([])
+
+    await Promise.all([
+      adsTrackingLinkService.recordLookedUpClick(lookup),
+      adsTrackingLinkService.recordLookedUpClick(lookup),
+    ])
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledTimes(1)
+  })
+
+  test("a value that is not a tracking-link ref is ignored", async () => {
+    await adsTrackingLinkService.recordLookedUpClick({
+      ...lookup,
+      ref: "gclid:abc",
+    })
+
+    expect(mocks.recordTouches).not.toHaveBeenCalled()
+  })
+
+  test("a link on another inbox logs nothing (own inbox only)", async () => {
+    await adsTrackingLinkService.recordLookedUpClick({
+      ...lookup,
+      inboxId: "10",
+    })
+
+    expect(mocks.recordTouches).not.toHaveBeenCalled()
+  })
+
+  test("hasLinkOnInbox asks the repository", async () => {
+    mocks.existsForInbox.mockResolvedValue(true)
+    await expect(
+      adsTrackingLinkService.hasLinkOnInbox({
+        workspaceId: "1",
+        inboxId: "9",
+      }),
+    ).resolves.toBe(true)
   })
 })

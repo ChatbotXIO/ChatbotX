@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   countPhones: vi.fn(),
   countOrders: vi.fn(),
   getCountedSince: vi.fn(),
-  findPhoneCountMode: vi.fn(),
+  findSettings: vi.fn(),
   listTimezones: vi.fn(),
   listInboxes: vi.fn(),
 }))
@@ -24,7 +24,7 @@ vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
   instanceSettingRepository: { get: mocks.getCountedSince },
 }))
 vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
-  adsSettingsRepository: { findPhoneCountMode: mocks.findPhoneCountMode },
+  adsSettingsRepository: { findSettings: mocks.findSettings },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   workspaceRepository: { listTimezones: mocks.listTimezones },
@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   mocks.listTimezones.mockResolvedValue([{ id: "1", timezone: "UTC" }])
   mocks.getCountedSince.mockResolvedValue(COUNTED_SINCE)
-  mocks.findPhoneCountMode.mockResolvedValue(null)
+  mocks.findSettings.mockResolvedValue(null)
   mocks.countConversations.mockResolvedValue([])
   mocks.countPhones.mockResolvedValue([])
   mocks.countOrders.mockResolvedValue([])
@@ -222,7 +222,11 @@ describe("getAdsTimeReport", () => {
     mocks.getCountedSince.mockResolvedValue("2026-11-01T00:00:00.000Z")
 
     const unset = await getAdsTimeReport(range)
-    mocks.findPhoneCountMode.mockResolvedValue("perMessage")
+    mocks.findSettings.mockResolvedValue({
+      phoneCountMode: "perMessage",
+      metaAdAccountIds: null,
+      tiktokAdvertiserIds: null,
+    })
     const saved = await getAdsTimeReport(range)
     const override = await getAdsTimeReport({
       ...range,

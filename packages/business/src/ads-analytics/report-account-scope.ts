@@ -90,6 +90,13 @@ export async function resolveReportAccountScope(
   { scope: ReportAccountScope } | { failure: AdPerformanceReportFailure }
 > {
   if (input.adAccountId) {
+    // An account outside the workspace's selection is not one of its accounts.
+    if (
+      sources.selectedAccountIds &&
+      !sources.selectedAccountIds.has(input.adAccountId)
+    ) {
+      return { failure: { state: "adAccountNotFound" } }
+    }
     return { scope: { kind: "account", adAccountId: input.adAccountId } }
   }
   // `sources.accounts` is already one entry per account id.

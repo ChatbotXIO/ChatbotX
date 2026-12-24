@@ -1296,7 +1296,7 @@
       "fromGoogleAd": "From Google Ads",
       "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
-      "clickedAdProvider": "Clicked ad platform",
+      "clickedAdProvider": "Clicked ad network",
       "visitedWebPage": "Visited web page",
       "visitedWebParam": "Visited with campaign parameter",
       "privateReplyReceived": "Received private reply from post",
@@ -5071,14 +5071,14 @@
       "trackingLinks": "Tracking links"
     },
     "soon": {
-      "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
-      "creatives": "A library of images, videos and ad creatives, with a preview for each placement.",
-      "audiences": "Manage the audiences you have created and build lookalike, website and engagement audiences.",
-      "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get warned when an ad is rejected or out of budget."
+      "campaigns": "See campaigns, ad sets and ads in one place; turn them on or off, edit budgets and schedules.",
+      "creatives": "A library of images, videos and creatives, with a preview for each placement.",
+      "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
+      "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",
-      "adAccountsReconnectBanner": "Your Meta ad account token has expired or lost permissions. Reconnect Facebook Ads to keep ads reporting available.",
+      "adAccountsReconnectBanner": "Access to your Meta ad account has expired or been revoked. Reconnect Facebook Ads to keep seeing ad reports.",
       "adAccountsEmpty": "No Meta ad accounts were found for this Facebook Ads connection.",
       "reconnect": "Reconnect",
       "reconnectSuccess": "WhatsApp account reconnected.",
@@ -5108,14 +5108,14 @@
       "retarget": "Retarget",
       "thoseWhoStartedConversation": "Those who started a conversation",
       "retargetDialog": {
-        "title": "Retarget ad contacts",
+        "title": "Retarget customers from ads",
         "createAudience": "Create audience",
         "useExistingAudience": "Use existing audience",
         "audienceName": "Audience name",
         "audiencePrefix": "Ads",
         "confirm": "Start sync",
-        "success": "Retarget audience sync queued.",
-        "error": "Failed to queue retarget audience sync.",
+        "success": "Syncing the retarget audience.",
+        "error": "Could not start syncing the retarget audience.",
         "pickChannel": "Select a channel",
         "pickInbox": "Select an inbox"
       },
@@ -5132,13 +5132,13 @@
         "contactName": "Contact name",
         "phone": "Phone",
         "adId": "Ad ID",
-        "occurredAt": "Occurred at",
+        "occurredAt": "Time",
         "channel": "Channel"
       },
       "inboxFilter": {
         "label": "Inbox",
         "chooseChannel": "Choose a channel first",
-        "dropped": "{count, plural, one {# inbox in the link is not available and was ignored.} other {# inboxes in the link are not available and were ignored.}}",
+        "dropped": "{count, plural, one {# inbox in the link can't be used and was skipped.} other {# inboxes in the link can't be used and were skipped.}}",
         "clear": "Clear inbox filter",
         "more": "Inboxes: {count}"
       }
@@ -5158,10 +5158,10 @@
       "noTags": "No tags found.",
       "keywordRules": "Keyword rules",
       "selectKeywordRules": "Select keyword rules",
-      "noKeywordRules": "No inbound keyword rules found.",
+      "noKeywordRules": "No keyword rules for incoming messages yet.",
       "replyOptions": "Reply options",
       "firstReplyOnly": "Only the first message",
-      "dedupeNote": "At most 1 event per day per conversation per rule."
+      "dedupeNote": "Each conversation sends at most 1 event per day for each rule."
     },
     "overview": {
       "lastUpdated": "Last updated {time}",
@@ -5169,8 +5169,8 @@
       "conversationsOnly": "Conversations from all ads, counted from your inboxes.",
       "otherAds": "Conversations from other ads",
       "groups": {
-        "facebook": "Facebook data",
-        "conversations": "Conversation data"
+        "facebook": "From Facebook",
+        "conversations": "From conversations"
       },
       "chart": {
         "title": "Performance over time",
@@ -5178,22 +5178,22 @@
         "spend": "Spend ({currency}, left axis)",
         "conversations": "Conversations from ads (right axis)",
         "description": "Spend and conversations from ads per day, {from} – {to}.",
-        "inboxSpendCaption": "Spend is for the whole ad account; conversations are for the selected inboxes."
+        "inboxSpendCaption": "Spend covers the whole ad account; conversations cover the selected inboxes."
       },
       "actions": {
         "connectMeta": "Connect Meta",
         "reconnect": "Reconnect"
       },
       "warnings": {
-        "throttled": "Facebook is limiting calls for this ad account. Showing data from {time}; it will refresh in about {minutes} minutes.",
-        "providerUnavailable": "Facebook could not be reached. Showing data from {time}; it will refresh when Facebook is available again.",
-        "rateLimited": "Too many reports were requested for this workspace. Showing data from {time}; it will refresh in about {minutes} minutes.",
-        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts that only this connection can read are not included."
+        "throttled": "Facebook is limiting access to this ad account. Showing data from {time}; it will update in about {minutes} minutes.",
+        "providerUnavailable": "Could not reach Facebook. Showing data from {time}; it will update when Facebook is back.",
+        "rateLimited": "This workspace requested too many reports. Showing data from {time}; it will update in about {minutes} minutes.",
+        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted."
       },
       "states": {
         "notConnected": {
           "title": "Connect Meta to see ad statistics",
-          "body": "Statistics are read from your ad account and shown next to the conversations your ads bring in ChatbotX."
+          "body": "See ad spend and results next to the conversations your ads bring in ChatbotX."
         },
         "notConnectedMember": {
           "title": "Meta is not connected",
@@ -5201,36 +5201,35 @@
         },
         "reconnectRequired": {
           "title": "Reconnect Meta",
-          "body": "Every connection used to read statistics has expired or lost its permissions on Facebook. Reconnect to continue."
+          "body": "Every connection used to read stats has expired or lost its permissions on Facebook. Reconnect to continue."
         },
         "adAccountNotFound": {
           "title": "Ad account not found",
-          "body": "The selected ad account can no longer be reached through the current connections. Choose another account."
+          "body": "The selected ad account can no longer be accessed. Choose another account."
         },
         "tooLarge": {
           "title": "Report too large",
           "body": "Choose a shorter date range.",
           "action": "View the last 7 days",
-          "tooManyAdsAllAccounts": "There are too many ads to show them all together. Choose one ad account.",
+          "tooManyAdsAllAccounts": "There are too many ads to show at once. Choose one ad account.",
           "tooManyAdsOneAccount": "This ad account has too many ads to show."
         },
         "unavailable": {
           "title": "Statistics are temporarily unavailable",
-          "body": "Facebook is limiting calls for this ad account. Try again in about {minutes} minutes.",
+          "body": "Facebook is limiting access to this ad account. Try again in about {minutes} minutes.",
           "providerUnavailable": "Facebook data could not be loaded. Try again.",
-          "rateLimited": "Too many reports were built in this workspace in the last minute. Try again in a moment."
+          "rateLimited": "This workspace has built too many reports. Try again in a few minutes."
         },
         "rangeTooOld": {
           "title": "This range starts too early",
-          "body": "This range starts before the stored history. Choose a later start date."
+          "body": "No stored data goes back that far. Choose a later start date."
         },
         "failed": {
           "title": "Couldn't load statistics",
-          "body": "Something went wrong while loading the report. Your filters are kept."
+          "body": "Something went wrong loading the report. Your filters are kept."
         },
         "noAds": {
           "title": "This ad account has no ads yet",
-          "body": "Once the account has ads, their statistics will appear here.",
           "action": "Create a Click-to-Message ad"
         },
         "noMatch": {
@@ -5243,18 +5242,18 @@
         },
         "inboxesUnavailable": {
           "title": "These inboxes are not available",
-          "body": "The inboxes in this link no longer exist or belong to another channel. Clear the inbox filter to see ads again."
+          "body": "The inboxes in this link were deleted or belong to another channel. Clear the inbox filter to see ads again."
         }
       },
       "reach": {
-        "accounts": "Not available when summing several ad accounts",
+        "accounts": "Not available when combining several ad accounts",
         "inbox": "Not available when filtering by inbox"
       },
       "accounts": {
         "excluded": "These ad accounts are not included in the totals:",
-        "incomplete": "The list of ad accounts may be incomplete, so an account may be missing from these totals.",
+        "incomplete": "The ad account list may be incomplete, so the totals may be missing an account.",
         "reasons": {
-          "throttled": "Facebook is limiting calls",
+          "throttled": "Facebook is limiting access",
           "providerUnavailable": "Facebook could not be reached",
           "reconnectRequired": "reconnect required",
           "adAccountNotFound": "no longer reachable"
@@ -5293,20 +5292,20 @@
         "placeholder": "Search campaigns, ad sets, ads or IDs"
       },
       "table": {
-        "title": "Statistics by ad ID",
-        "tooltip": "Every ad in the account (except deleted ads), including ads with no delivery yet. Metrics cover the selected date range.",
+        "title": "Stats by ad",
+        "tooltip": "Every ad that is not deleted, including ads that have not run yet. Numbers cover the selected dates.",
         "tooltipAria": "Scope of the data",
         "caption": "{count} ads · {account}",
         "adId": "Ad ID",
         "name": "Name",
         "status": "Status",
         "actions": "Actions",
-        "unattributed": "Not attributed to an ad",
-        "unattributedHint": "Conversations from ads where Facebook did not send an ad ID",
+        "unattributed": "Not linked to an ad",
+        "unattributedHint": "Conversations from ads where Facebook did not send an Ad ID",
         "account": "Ad account"
       },
       "pager": {
-        "range": "{from}–{to} of {total} ads",
+        "range": "{from}–{to} of {total} {noun}",
         "perPage": "{count} rows / page",
         "perPageAria": "Rows per page",
         "previous": "Previous",
@@ -5321,7 +5320,7 @@
       },
       "otherAds": {
         "title": "Other ads with conversations",
-        "hint": "These ads are in other ad accounts, or were archived or deleted."
+        "hint": "These ads belong to other ad accounts, or are archived or deleted."
       }
     },
     "google": {
@@ -5333,7 +5332,7 @@
       "campaigns": {
         "title": "Google Ads campaigns",
         "total": "Total",
-        "empty": "No campaigns in this Google Ads account for this range.",
+        "empty": "This Google Ads account has no campaigns in this range.",
         "search": "Search campaigns"
       },
       "states": {
@@ -5347,21 +5346,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads account not found",
-          "body": "The connected Google user can no longer read this Google Ads account."
+          "body": "The connected Google account can no longer read this Google Ads account."
         },
         "unavailable": {
           "title": "Google Ads statistics are temporarily unavailable",
-          "body": "Google limits how often campaign statistics can be read. Try again in about {minutes} minutes."
+          "body": "Google is limiting access to campaign stats. Try again in about {minutes} minutes."
         }
       },
-      "stale": "Google Ads statistics could not be refreshed. Showing data from {time}."
+      "stale": "Google Ads stats could not be refreshed. Showing data from {time}."
+    },
+    "accountSelection": {
+      "title": "Ad accounts in Ads",
+      "description": "Reports and actions cover only the chosen accounts.",
+      "pickOne": "Pick at least one account.",
+      "saveError": "Could not save. Try again.",
+      "count": "Selected {count}/{total}",
+      "search": "Search accounts",
+      "noMatch": "No account found.",
+      "laterNotIncluded": "Accounts added later are not included.",
+      "saved": "Saved.",
+      "selectAll": "Select all",
+      "clearAll": "Clear all"
     },
     "connections": {
       "disconnect": {
-        "description": "{connection} will no longer be used to read statistics and manage ads in ChatbotX.\nChatbotX will remove this connection. Meta's ads_management and ads_read permissions are revoked for that Facebook account only when no other connection still uses them; other permissions are never revoked.\nStatistics already synced are kept. Ads running on Meta are not stopped."
+        "description": "{connection} will no longer be used to read stats or manage ads in ChatbotX.\nMeta's ads_management and ads_read permissions are revoked for this Facebook account only when no other connection uses them; other permissions are never revoked.\nSynced stats are kept. Ads running on Meta are not stopped."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Ask a workspace admin with Ads access to connect, reconnect or disconnect ad accounts.",
+      "askSuperAdmin": "Only a workspace admin with Ads access can connect, reconnect or disconnect ad accounts.",
       "status": {
         "connected": "Connected",
         "reconnectRequired": "Reconnect required",
@@ -5370,7 +5382,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Reads statistics of your ad accounts and manages ads across the whole workspace."
+          "description": "Reads stats and manages ads from your Meta ad accounts."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -5378,16 +5390,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Lets ChatbotX see your TikTok advertiser accounts."
+          "description": "Reads stats from your TikTok Ads accounts."
         }
       },
       "tiktokAds": {
         "more": "+{count} more",
-        "disconnectDescription": "ChatbotX will stop using this TikTok authorization and ask TikTok to revoke its access token. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
+        "disconnectDescription": "ChatbotX will stop using this TikTok Ads connection and revoke its access. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
       }
     },
     "errors": {
-      "notYetAvailable": "Not supported yet: ChatbotX is waiting for TikTok's approval. Nothing has changed on your account.",
+      "notYetAvailable": "Not supported yet: waiting for TikTok's approval. Nothing has changed on your account.",
       "reconnectRequired": "Reconnect to grant one more permission."
     },
     "time": {
@@ -5426,30 +5438,29 @@
         "total": "Total",
         "helpLabel": "About {column}",
         "help": {
-          "adConversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
-          "network": "The same, only for ads from this network.",
-          "organic": "A customer's direct message with no direct message either way in the 7 days before, and no ad click on that chat within 7 days.",
-          "all": "Conversations from ads and organic conversations together.",
-          "phones": "Phone numbers customers sent in a chat within 7 days after an ad click on that chat, counted as the note below the table explains.",
-          "newOrders": "Orders created within 7 days after an ad click by the customer on any chat, credited to the newest click.",
-          "closed": "New orders accepted within 7 days after that click, not cancelled and not refunded.",
-          "unknown": "Orders accepted, shipped or completed with no known acceptance time, such as Shopify or WooCommerce orders. Left out of the close rate.",
-          "closeRate": "Closed orders divided by new orders minus unknown orders.",
+          "adConversations": "A customer's new conversation (no direct messages in the 7 days before), credited to their latest ad click within 7 days.",
+          "network": "Same, only for ads from this network.",
+          "organic": "A customer's new conversation (no direct messages in the 7 days before) with no ad click within 7 days.",
+          "phones": "Phone numbers customers send within 7 days after an ad click. See the note under the table for how they are counted.",
+          "newOrders": "Orders created within 7 days after the customer's ad click, credited to the latest click.",
+          "closed": "New orders confirmed within 7 days after that click, not cancelled or refunded.",
+          "unknown": "Orders confirmed, shipped or completed with no known confirmation time (such as Shopify or WooCommerce orders). Not counted in the close rate.",
+          "closeRate": "Closed orders divided by (new orders minus unknown orders).",
           "revenue": "Total of closed orders, one line per currency, never added together."
         },
         "phonesNote": {
           "perAdClick": "A customer who sends numbers several times after the same ad click is counted once in the total.",
           "perContact": "Each customer is counted once in the total, however many numbers they leave.",
-          "perMessage": "Every message with a phone number is counted."
+          "perMessage": "Every message with a phone number is counted once."
         }
       },
       "networkOther": "Other network",
       "provisional": "Provisional",
-      "provisionalHint": "These numbers can still change: a click can be detected up to 72 hours late, and an order can be cancelled or refunded later.",
+      "provisionalHint": "These numbers can still change: a click can be recorded up to 72 hours late, and an order can be cancelled or refunded later.",
       "notCounted": "Not counted: counting starts {since}",
       "notCountedYet": "Not counted yet",
-      "unavailableWithNetwork": "Not available when an ad network is selected",
-      "notStarted": "Counting starts after this feature is deployed. Numbers appear for the time after that.",
+      "unavailableWithNetwork": "Not available when filtering by ad network",
+      "notStarted": "Counting only started when this feature was turned on; earlier days have no numbers.",
       "empty": {
         "title": "No ad activity in this period",
         "body": "Nothing was counted for these filters. Try a wider date range.",
@@ -5500,45 +5511,44 @@
         "messagingConversationsStarted": "Messaging conversations started",
         "leads": "Leads (Meta)",
         "purchases": "Purchases",
-        "purchaseValue": "Purchase conversion value",
+        "purchaseValue": "Purchase value",
         "purchaseRoas": "ROAS",
         "comments": "Post comments",
         "costPerClosedOrder": "Cost per closed order",
         "revenuePerSpend": "Revenue / spend",
         "conversions": "Conversions (Google)",
         "conversionsValue": "Conversion value (Google)",
-        "allConversions": "All conversions (Google)"
+        "allConversions": "All conversions (Google)",
+        "tiktokDirectMessageConversations": "TikTok DM conversations",
+        "tiktokMessagingAppConversations": "Messaging app conversations (TikTok)"
       },
       "help": {
-        "conversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
-        "phones": "Phone numbers customers sent in a chat within 7 days after an ad click on that chat, counted as the note below the table explains. The total counts them again, it never adds up rows.",
-        "newOrders": "Orders created within 7 days after an ad click by the customer on any chat, credited to the newest click.",
-        "closedOrders": "New orders accepted within 7 days after that click, not cancelled and not refunded.",
-        "unknownOrders": "Orders accepted, shipped or completed with no known acceptance time, such as Shopify or WooCommerce orders. Left out of the close rate.",
-        "closeRate": "Closed orders divided by new orders minus unknown orders.",
+        "conversations": "A customer's new conversation (no direct messages in the 7 days before), credited to their latest ad click within 7 days.",
+        "phones": "Phone numbers customers send within 7 days after an ad click, counted as the note under the table explains. The total recounts them and never adds up rows.",
+        "newOrders": "Orders created within 7 days after the customer's ad click, credited to the latest click.",
+        "closedOrders": "New orders confirmed within 7 days after that click, not cancelled or refunded.",
+        "unknownOrders": "Orders confirmed, shipped or completed with no known confirmation time (such as Shopify or WooCommerce orders). Not counted in the close rate.",
+        "closeRate": "Closed orders divided by (new orders minus unknown orders).",
         "revenue": "Total of closed orders, one line per currency, never added together.",
-        "spend": "What the ad network charged for the period, in the ad account's currency and timezone.",
-        "impressions": "How many times the ad network showed the ad.",
-        "clicks": "Meta: link clicks. Google: every click on the ad. Totalled only when one network is picked.",
-        "ctr": "Clicks divided by impressions (Meta: link clicks). Totalled only when one network is picked.",
-        "cpc": "Spend divided by clicks (Meta: link clicks). Totalled only when one network is picked.",
+        "spend": "What was spent in the period, in the ad account's currency and timezone.",
+        "clicks": "Meta: link clicks. Google: every click on the ad. Total only when one network is picked.",
+        "ctr": "Clicks divided by impressions (Meta: link clicks). Total only when one network is picked.",
+        "cpc": "Spend divided by clicks (Meta: link clicks). Total only when one network is picked.",
         "cpm": "Spend for every 1,000 impressions.",
-        "budget": "The most set to spend, per day or for the whole time. An ad set or ad shows the budget it spends from, set on its campaign or ad set.",
+        "budget": "The most that can be spent, per day or lifetime. Ad sets and ads show the budget of the level they spend from.",
         "budgetRemaining": "Lifetime budget minus what was spent.",
-        "reach": "People who saw the ad at least once: the network's own number for the row, never added up across rows.",
+        "reach": "People who saw the ad at least once. Never added up across rows.",
         "frequency": "Impressions per person reached. Never added up across rows.",
         "newMessagingConversations": "People who messaged for the first time, as Meta counts them. Google and TikTok do not have this number.",
-        "messagingConversationsStarted": "Conversations started from the ad, as the network counts them.",
-        "leads": "Every lead Meta counts for the ad: Meta's own number, not the phone numbers counted in ChatbotX.",
-        "purchases": "Purchases the network recorded.",
-        "purchaseValue": "Money from purchases the network recorded.",
-        "purchaseRoas": "Purchase conversion value divided by spend, from the network's numbers.",
-        "comments": "Comments the network counted.",
-        "costPerClosedOrder": "Spend divided by closed orders.",
+        "messagingConversationsStarted": "Conversations started from the ad, as the ad network counts them.",
+        "leads": "Leads Meta counts for the ad. This is not the same as the phone numbers ChatbotX counts.",
+        "purchaseRoas": "Purchase value divided by spend, from the network's numbers.",
         "revenuePerSpend": "Revenue in ChatbotX divided by spend, in the same currency.",
-        "conversions": "Conversions as Google counts them: only the actions set to count in Conversions. Google can credit part of a conversion. Totalled only when one network is picked.",
-        "conversionsValue": "The value of those conversions as Google records it, in the ad account's currency. Totalled only when one network is picked.",
-        "allConversions": "Every conversion action Google records for the ad, also those not counted in Conversions. Totalled only when one network is picked."
+        "conversions": "Conversions as Google counts them: only actions set to count in Conversions. Google can credit part of a conversion. Total only when one network is picked.",
+        "conversionsValue": "The value of those conversions per Google, in the ad account's currency. Total only when one network is picked.",
+        "allConversions": "Every conversion action Google records for the ad, including those not counted in Conversions. Total only when one network is picked.",
+        "tiktokDirectMessageConversations": "Conversations in TikTok direct messages that TikTok credits to the ad. Never added to the messaging app number or to ChatbotX conversations.",
+        "tiktokMessagingAppConversations": "Conversations started in a messaging app (Messenger, WhatsApp, Zalo, LINE...) that TikTok credits to the ad. Never added to the TikTok DM number."
       },
       "row": {
         "unknownAd": "Ad unknown",
@@ -5555,25 +5565,27 @@
       },
       "missing": {
         "noNetwork": "The click did not say which ad network it came from.",
-        "notConnected": "{network} is not connected, so its numbers are not shown.",
+        "notConnected": "{network} is not connected, so there are no numbers.",
         "unavailable": "{network} numbers could not be read right now.",
-        "notReturned": "{network} did not return this row for the period.",
+        "notReturned": "{network} did not return numbers for this row in the selected range.",
         "acrossNetworks": "Not added up across networks. Pick one network to see the total.",
-        "noNetworkData": "No ad network numbers for these rows.",
+        "noNetworkData": "No ad network numbers for this row.",
         "unsupported": "{network} does not have this number.",
         "unsupportedHere": "{network} has this number only for: {levels}.",
-        "notReadYet": "We do not read {network} numbers yet.",
-        "narrowed": "{network} gives numbers for a whole campaign, so they are not shown with a channel or inbox filter.",
-        "summedAds": "With a channel or inbox filter this row is the sum of its ads, and people reached cannot be added up.",
+        "notReadYet": "ChatbotX cannot read {network} numbers yet.",
+        "narrowed": "{network} only gives numbers for a whole campaign, so they are not shown with a channel or inbox filter.",
+        "summedAds": "With a channel or inbox filter this row is the sum of its ads, so people reached is not available.",
         "noBudget": "No budget is set at this level.",
-        "otherCurrency": "Revenue and spend are in different currencies.",
+        "otherCurrency": "Revenue and spend are in different currencies, so they cannot be divided.",
         "severalCurrencies": "Spend is in several currencies, so it is not divided by orders.",
         "noTotal": "Budgets are not added up.",
         "noTotalReach": "Not added up: one person can see several ads.",
-        "reachRangeTooLong": "{network} gives people reached only for periods of up to 92 days."
+        "reachRangeTooLong": "{network} only gives people reached for ranges of up to 92 days.",
+        "reachReadInParts": "{network} reads ranges over 365 days in two parts, so people reached cannot be added up."
       },
       "coverage": {
         "title": "Some ad network numbers are missing. Our own numbers are complete.",
+        "titleSelection": "Some ad network numbers are missing, so ChatbotX numbers for those ad accounts may be incomplete too.",
         "item": "{network}: {reason}",
         "notConnected": "not connected",
         "stale": "numbers from {time}",
@@ -5582,24 +5594,24 @@
         "reasons": {
           "reconnectRequired": "reconnect to see the numbers from the ad network",
           "adAccountNotFound": "the ad account was not found",
-          "accountThrottled": "the network limits requests for now",
-          "appThrottled": "the network limits requests for now",
-          "rateLimited": "the network limits requests for now",
+          "accountThrottled": "the network is limiting access for now",
+          "appThrottled": "the network is limiting access for now",
+          "rateLimited": "the network is limiting access for now",
           "providerUnavailable": "the network is not responding",
           "tooManyAds": "too many ads to read",
           "tooMuchData": "too much data to read",
-          "rangeTooOld": "the network does not keep data this old",
-          "notSupported": "we do not read its numbers yet"
+          "rangeTooOld": "the network does not have data that far back",
+          "notSupported": "we cannot read its numbers yet"
         }
       },
       "wholeDays": "Counted in whole days: {from} – {to}.",
       "infoTip": {
         "title": "How this page counts",
-        "body": "Every network (Meta, Google, TikTok) follows one rule: a conversation, phone number or order goes to the customer's newest ad click within 7 days. Orders are counted too. Days before counting started show \"-\". Reports read through the API stay as they were.",
+        "body": "Meta, Google and TikTok follow one rule: a conversation, phone number or order goes to the customer's latest ad click within 7 days. Days before counting started show \"-\".",
         "dismiss": "Got it",
-        "linkClicks": "Meta click columns now use link clicks (fewer clicks, lower CTR, higher CPC). The API keeps the all-click fields."
+        "linkClicks": "Meta click columns now use link clicks (fewer clicks, lower CTR, higher CPC)."
       },
-      "sortCurrency": "Sort amounts in",
+      "sortCurrency": "Sort by currency",
       "noMatch": "Nothing matches the filters",
       "notCountedTitle": "Not counted for this period",
       "tooLarge": {
@@ -5608,7 +5620,8 @@
         "rangeTooLong": "The range is longer than 366 days. Pick a shorter range."
       },
       "rowActions": {
-        "seeContacts": "See contacts who clicked this ad"
+        "seeContacts": "See contacts who clicked this ad",
+        "seeContactsUnavailable": "Can't list contacts who clicked: this ad has too many creatives"
       },
       "budget": {
         "daily": "Daily",
@@ -5617,20 +5630,19 @@
           "campaign": "Campaign budget",
           "adSet": "Ad set budget"
         },
-        "shared": "Shared budget, campaigns using it: {count}"
+        "shared": "Shared budget · {count, plural, one {# campaign} other {# campaigns}}"
       },
       "status": {
         "delivery": "Delivery: {status}",
-        "switchOn": "Switch: on",
-        "switchOff": "Switch: off",
         "review": "{count, plural, one {# review note} other {# review notes}}"
       },
       "drill": {
-        "label": "Drilled into",
-        "clear": "Show all"
+        "label": "Filtered by",
+        "clear": "Clear"
       },
-      "summedAdsNote": "With a channel or inbox filter, a campaign's or ad set's network numbers are the sum of its matching ads, so reach and frequency are not shown.",
+      "summedAdsNote": "With a channel or inbox filter, a campaign's or ad set's network numbers are the sum of its matching ads, so reach and frequency are not available.",
       "performanceMaxNote": "Google Performance Max campaigns ({count}) have no ad groups or ads, so this tab adds up to less than Campaigns.",
+      "tiktokNote": "TikTok: GMV Max campaigns are not included (TikTok reports them separately), and purchases count website purchases only.",
       "adTypes": {
         "RESPONSIVE_SEARCH_AD": "Responsive search ad",
         "EXPANDED_TEXT_AD": "Expanded text ad",
@@ -5640,12 +5652,18 @@
         "RESPONSIVE_DISPLAY_AD": "Responsive display ad",
         "SHOPPING_PRODUCT_AD": "Shopping ad",
         "APP_AD": "App ad"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {ad} other {ads}}",
+        "campaign": "{count, plural, one {campaign} other {campaigns}}",
+        "adSet": "{count, plural, one {ad set} other {ad sets}}",
+        "adGroup": "{count, plural, one {ad group} other {ad groups}}"
       }
     },
     "columnsDrawer": {
       "open": "Customize columns",
       "title": "Customize columns",
-      "description": "Choose the columns of the Ads report. Every change is saved for you.",
+      "description": "Choose the columns shown in the Ads table. Changes save automatically.",
       "presets": "Presets",
       "preset": {
         "performance": "Performance",
@@ -5655,7 +5673,7 @@
         "delivery": "Delivery"
       },
       "shown": "Shown ({count})",
-      "reorderHint": "Drag a handle to reorder, or focus it and use Space and the arrow keys.",
+      "reorderHint": "Drag to reorder. With the keyboard: focus the handle, press Space, then use the arrow keys.",
       "move": "Move {column}",
       "search": "Search columns"
     },
@@ -5667,7 +5685,6 @@
     "overviewCards": {
       "label": "Overview cards",
       "edit": "Edit cards",
-      "description": "Choose the numbers shown on Overview.",
       "networkLeftOut": "Not included: {networks}.",
       "networkNone": "No ad network's numbers are included yet."
     },
@@ -5689,7 +5706,6 @@
     },
     "entity": {
       "statusColumn": "On/off",
-      "selectColumn": "Select rows",
       "select": "Select {name}",
       "turnOnRow": "Turn on {name}",
       "turnOffRow": "Turn off {name}",
@@ -5699,7 +5715,7 @@
       },
       "result": {
         "updated": "Changed",
-        "unchanged": "Already set",
+        "unchanged": "Already in this state",
         "rejected": "Not changed",
         "unverified": "Not confirmed: check the status before trying again"
       },
@@ -5710,13 +5726,13 @@
         "notSupported": "this network cannot do this here yet",
         "inventoryUnavailable": "the ad account could not be read now",
         "tooSoon": "changed less than 30 seconds ago",
-        "throttled": "the network is limiting requests: try again later",
+        "throttled": "the network is limiting access: try again later",
         "permissionMissing": "the connection lacks permission",
         "reconnectRequired": "reconnect the ad network",
         "providerRejected": "the network refused the change",
         "providerUnavailable": "the network is not answering",
         "writeUnconfirmed": "the network did not confirm the change",
-        "readBackFailed": "the new status could not be read back"
+        "readBackFailed": "the new status could not be checked"
       },
       "bulk": {
         "label": "Selected rows",
@@ -5727,22 +5743,22 @@
         "clear": "Clear selection"
       },
       "confirm": {
-        "title": "{count, plural, one {Turn on # item?} other {Turn on # items?}}",
+        "title": "Turn on {count} {noun}?",
         "body": "Once on, it may start spending your ad budget right away.",
-        "action": "{count, plural, one {Turn on} other {Turn on #}}"
+        "action": "Turn on"
       },
       "advice": {
         "label": "{count, plural, one {Needs improvement} other {Needs improvement (#)}}",
         "open": "Advice from the ad network for {name} ({count})",
         "title": "Needs improvement",
         "openInNetwork": "Open in the ad network",
-        "source": "Advice sent by the ad network, not by us."
+        "source": "Advice sent by the ad network, not by us.",
+        "noText": "The ad network sent no description with this advice."
       }
     },
     "trackingLinks": {
       "create": "Create link",
       "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
-      "docsNote": "Link formats follow each channel's documentation and have not been tested on a real message yet.",
       "empty": "No tracking links yet.",
       "deleted": "Link deleted",
       "deleteTitle": "Delete this link?",
@@ -5751,33 +5767,35 @@
       "columns": {
         "ad": "Ad",
         "network": "Network",
-        "inbox": "Customers message",
+        "inbox": "Receiving inbox",
         "actions": "Actions"
       },
       "actions": {
         "copy": "Copy link",
-        "enterCost": "Enter cost",
         "costs": "Costs",
         "viewReport": "View in Ads report",
         "menuAria": "Actions for {name}"
       },
       "form": {
         "title": "Create a tracking link",
-        "description": "Name the ad, choose where customers message you, then paste the link into the ad.",
+        "description": "Paste the link into your ad to see which ad each customer messages from.",
         "name": "Ad name",
         "namePlaceholder": "Banner Zalo January",
         "campaign": "Campaign name",
         "network": "Ad network",
-        "inbox": "Customers message",
+        "inbox": "Receiving inbox",
         "inboxPlaceholder": "Select an inbox",
-        "noInbox": "No inbox can carry a tracking link. Connect a Messenger, Instagram, WhatsApp, Telegram or LINE inbox first.",
-        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first."
+        "noInbox": "No inbox can carry a tracking link yet. Connect a Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo inbox first.",
+        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first.",
+        "greeting": "Greeting",
+        "greetingHint": "Filled in automatically in the customer's Zalo chat box when they open the link. At most {max} characters.",
+        "greetingPreview": "Link preview"
       },
       "ready": {
         "title": "Link ready",
         "paste": "Paste this link into the ad:",
         "counted": "Customers who tap the link and then send a message are counted for this ad.",
-        "visibleRef": "The customer will see \"/ref-…\" typed in the message box and must send it unchanged.",
+        "visibleRef": "The customer's message box will show \"/ref-…\". They must send it unchanged.",
         "telegramBot": "Telegram Ads must link to a Telegram bot.",
         "done": "Done"
       },
@@ -5787,7 +5805,7 @@
         "to": "To date",
         "amount": "Amount",
         "currency": "Currency",
-        "hint": "The cost is split evenly over the chosen days (the remainder on the last day).",
+        "hint": "The amount is split evenly over the chosen days, with the remainder on the last day.",
         "saved": "Cost saved"
       },
       "costs": {
@@ -5806,9 +5824,10 @@
         "invalidAmount": "The amount is not valid.",
         "overlap": "A cost entry already covers some of these days.",
         "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
-        "generic": "Something went wrong. Please try again.",
+        "generic": "Something went wrong. Try again.",
         "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
-        "invalidDate": "Enter a valid date."
+        "invalidDate": "Enter a valid date.",
+        "greetingNeedsZalo": "Only a link to a Zalo inbox has a greeting."
       },
       "edit": {
         "title": "Edit tracking link",
@@ -11190,7 +11209,7 @@
   },
   "contactAdReferrals": {
     "title": "Ads history",
-    "empty": "No ad clicks recorded for this contact yet."
+    "empty": "This contact has not clicked any ad yet."
   },
   "contactTouchpoints": {
     "title": "Opted In through",
@@ -11220,10 +11239,10 @@
   },
   "adsReferralStats": {
     "title": "Contacts by ad",
-    "description": "Contacts each ad reached and the conversions credited to its clicks. Counts clicks since tracking began.",
+    "description": "Contacts and conversions credited to each ad, since tracking began.",
     "ad": "Ad",
     "contacts": "Contacts",
-    "firstTouch": "First touch",
+    "firstTouch": "First click",
     "leads": "Leads",
     "purchases": "Purchases",
     "revenue": "Revenue",

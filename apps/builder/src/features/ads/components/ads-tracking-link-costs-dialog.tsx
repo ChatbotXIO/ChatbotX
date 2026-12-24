@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
@@ -26,11 +27,14 @@ import { AdsTrackingLinkDeleteDialog } from "./ads-tracking-link-delete-dialog"
 export function AdsTrackingLinkCostsDialog({
   canManage,
   link,
+  onEnterCost,
   onOpenChange,
   workspaceId,
 }: {
   canManage: boolean
   link: TrackingLink
+  /** Opens the add form; offered to members with `ads` only. */
+  onEnterCost: () => void
   onOpenChange: (open: boolean) => void
   workspaceId: string
 }) {
@@ -86,16 +90,16 @@ export function AdsTrackingLinkCostsDialog({
         <ul className="flex flex-col divide-y text-sm">
           {entries.data?.data.map((entry) => (
             <li
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
+              className="flex items-center justify-between gap-2 py-2"
               key={entry.id}
             >
-              <span className="min-w-0">
+              <span className="min-w-0 truncate">
                 {t("ads.trackingLinks.costs.range", {
                   from: entry.fromDate,
                   to: entry.toDate,
                 })}
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">
                 <span className="font-medium">
                   {formatMoney(locale, Number(entry.amount), entry.currency)}
                 </span>
@@ -113,6 +117,13 @@ export function AdsTrackingLinkCostsDialog({
             </li>
           ))}
         </ul>
+        {canManage ? (
+          <DialogFooter>
+            <Button onClick={onEnterCost} type="button">
+              {t("ads.trackingLinks.cost.title")}
+            </Button>
+          </DialogFooter>
+        ) : null}
       </DialogContent>
       <AdsTrackingLinkDeleteDialog
         body={t("ads.trackingLinks.costs.deleteBody")}

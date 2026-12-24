@@ -25,7 +25,12 @@ const readDismissed = (): boolean => {
  * this browser. Read after mount, so the server and first client render agree
  * (hidden until then: it never flashes for someone who closed it).
  */
-export function AdsAttributedInfoTip() {
+export function AdsAttributedInfoTip({
+  isMeta,
+}: {
+  /** The link-click note concerns Meta columns only. */
+  isMeta: boolean
+}) {
   const t = useTranslations()
   const [isShown, setIsShown] = useState(false)
   useEffect(() => {
@@ -51,7 +56,7 @@ export function AdsAttributedInfoTip() {
       tone="default"
     >
       <p>{t("ads.attributed.infoTip.body")}</p>
-      <p>{t("ads.attributed.infoTip.linkClicks")}</p>
+      {isMeta ? <p>{t("ads.attributed.infoTip.linkClicks")}</p> : null}
     </NoticeAlert>
   )
 }
@@ -93,6 +98,26 @@ export function AdsPerformanceMaxNotice({
   return (
     <p className="text-muted-foreground text-sm" role="status">
       {t("ads.attributed.performanceMaxNote", { count })}
+    </p>
+  )
+}
+
+/**
+ * TikTok read: its GMV Max campaigns are never in its ad reports, and its
+ * purchase columns are website purchases only (docs only, not checked on a
+ * real account).
+ */
+export function AdsTiktokNotice({ report }: { report: ReadyAdsAttributedAds }) {
+  const t = useTranslations()
+  const tiktok = report.networkCoverage.find(
+    (entry) => entry.network === "tiktok",
+  )
+  if (!tiktok?.gmvMaxNotIncluded) {
+    return null
+  }
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {t("ads.attributed.tiktokNote")}
     </p>
   )
 }
@@ -151,7 +176,9 @@ export function AdsNetworkCoverageNotice({
       role="status"
     >
       <p className="text-muted-foreground">
-        {t("ads.attributed.coverage.title")}
+        {missing.some((entry) => entry.accountSelectionNarrows)
+          ? t("ads.attributed.coverage.titleSelection")
+          : t("ads.attributed.coverage.title")}
       </p>
       <ul className="mt-1 flex flex-col gap-0.5">
         {missing.map((entry) => (

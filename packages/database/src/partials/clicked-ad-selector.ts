@@ -16,6 +16,9 @@ const MAX_CLICKED_AD_WINDOW_MS = (366 * 24 + 2) * 60 * 60 * 1000
 /** Longest ad key accepted (a Google key is `adGroupId~adId`). */
 const MAX_AD_KEY_LENGTH = 512
 
+/** Most stored ad keys one condition may match (`adKeys`). */
+export const MAX_CLICKED_AD_KEYS = 100
+
 /** Longest campaign id accepted. */
 const MAX_CAMPAIGN_ID_LENGTH = 256
 
@@ -47,6 +50,14 @@ export const clickedAdSelectorSchema = z
       .nullable()
       .describe(
         "Ad key as `ads.getAttributedAds` returns it: the ad id, or `adGroupId~adId` for Google. `null` = clicks whose ad is unknown.",
+      ),
+    adKeys: z
+      .array(z.string().min(1).max(MAX_AD_KEY_LENGTH))
+      .min(1)
+      .max(MAX_CLICKED_AD_KEYS)
+      .optional()
+      .describe(
+        `Instead of \`adKey\`: match clicks whose stored ad key is any of these (at most ${MAX_CLICKED_AD_KEYS}), as the row's \`clickedAdKeys\` of \`ads.getAttributedAds\` (a TikTok Upgraded Smart+ ad is clicked by its creative ids). Send \`adKey\` as the row's key too (it names the ad) and \`adKeys\` decides the match; omit for the exact \`adKey\`. Not for a Google key.`,
       ),
     campaignId: z
       .string()
@@ -91,6 +102,24 @@ export const clickedAdSelectorSchema = z
         code: "custom",
         message: "The click window is at most 366 days",
         path: ["to"],
+      })
+    }
+    if (selector.adKeys && selector.adKey === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "`adKeys` names the clicks of an ad: `adKey` must be its key",
+        path: ["adKeys"],
+      })
+    }
+    if (
+      selector.adKeys &&
+      selector.network === "google" &&
+      !selector.adKeys.every(isGoogleAdKey)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "A Google ad key is `adGroupId~adId`",
+        path: ["adKeys"],
       })
     }
     if (

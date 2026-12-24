@@ -22,8 +22,14 @@ export function entityIdOf(row: AttributedAdsRow, level: Level): string | null {
   }
 }
 
-/** The switch values a network reads as on and off (Meta `ACTIVE` / `PAUSED`). */
-const ON_OFF: Record<string, boolean> = { ACTIVE: true, PAUSED: false }
+/** The switch values a network reads as on and off (Meta `ACTIVE` / `PAUSED`, Google `ENABLED` / `PAUSED`, TikTok `ENABLE` / `DISABLE`). */
+const ON_OFF: Record<string, boolean> = {
+  ACTIVE: true,
+  ENABLED: true,
+  ENABLE: true,
+  PAUSED: false,
+  DISABLE: false,
+}
 
 /** The row's own switch as last read, or null when it is not a plain on/off (archived, deleted, unread). */
 export const switchStateOf = (

@@ -52,7 +52,7 @@ const Tile = ({
 }) => (
   <Card>
     <CardContent className="flex flex-col gap-2 p-4">
-      <div className="flex items-center gap-1.5 text-sm">
+      <div className="flex items-center gap-1.5 whitespace-nowrap text-sm">
         {heading}
         <HelpTip text={help} />
       </div>
@@ -76,7 +76,7 @@ export function StatsTiles({
   const { deliveryRate } = totals
 
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
       {STAT_BUCKET_ORDER.map((bucket) => (
         <li className="min-w-0" key={bucket}>
           <Tile

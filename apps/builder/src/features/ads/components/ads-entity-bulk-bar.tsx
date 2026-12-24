@@ -29,7 +29,7 @@ export function AdsEntityBulkBar({
   return (
     <section
       aria-label={t("ads.entity.bulk.label")}
-      className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm"
+      className="flex items-center gap-2 overflow-x-auto whitespace-nowrap rounded-md border bg-muted/50 px-3 py-2 text-sm"
     >
       <span className="font-medium">
         {t("ads.entity.bulk.selected", { count })}
@@ -39,7 +39,7 @@ export function AdsEntityBulkBar({
           {t("ads.entity.bulk.max", { max: MAX_ENTITY_IDS })}
         </span>
       )}
-      <span className="ms-auto flex gap-2">
+      <span className="ms-auto flex shrink-0 gap-2">
         <Button
           disabled={controls.isPending}
           onClick={() =>
@@ -83,6 +83,7 @@ export function AdsEntityConfirmDialog({
 }) {
   const t = useTranslations()
   const count = controls.confirming?.length ?? 0
+  const noun = t(controls.confirmNounKey, { count })
   return (
     <AlertDialog
       onOpenChange={(open) => (open ? undefined : controls.cancelTurnOn())}
@@ -91,7 +92,7 @@ export function AdsEntityConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {t("ads.entity.confirm.title", { count })}
+            {t("ads.entity.confirm.title", { count, noun })}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {t("ads.entity.confirm.body")}
@@ -105,7 +106,7 @@ export function AdsEntityConfirmDialog({
               controls.confirmTurnOn().catch(() => undefined)
             }}
           >
-            {t("ads.entity.confirm.action", { count })}
+            {t("ads.entity.confirm.action")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

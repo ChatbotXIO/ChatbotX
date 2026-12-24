@@ -140,10 +140,15 @@ function DeliveryCard({
         {delivery.isLoadingError ? (
           <DeliveryError error={delivery.error} />
         ) : (
-          <dl className="grid grid-cols-3 gap-2.5">
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2.5">
             {counts.map(([labelKey, count]) => (
-              <Card className="gap-1 px-4 py-3" key={labelKey}>
-                <dt className="text-muted-foreground text-sm">{t(labelKey)}</dt>
+              <Card className="min-w-0 gap-1 px-4 py-3" key={labelKey}>
+                <dt
+                  className="truncate text-muted-foreground text-sm"
+                  title={t(labelKey)}
+                >
+                  {t(labelKey)}
+                </dt>
                 <dd className="font-semibold text-xl tabular-nums">
                   {count === undefined ? (
                     <Skeleton className="h-7 w-12" />

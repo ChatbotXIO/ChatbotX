@@ -30,15 +30,20 @@ import {
  */
 export async function listReportingAdAccounts(input: {
   workspaceId: string
+  /** The settings screen lists every account, each flagged `selected`; reports list only the chosen ones. */
+  includeUnselected?: boolean
 }): Promise<ReportingAdAccounts> {
-  const { accounts, accountsComplete, sources } = await resolveReportingSources(
-    input.workspaceId,
-  )
+  const { accounts, accountsComplete, selectedAccountIds, sources } =
+    await resolveReportingSources(input.workspaceId, {
+      includeUnselected: input.includeUnselected ?? false,
+    })
   return {
     data: accounts.map(({ accountStatus, ...account }) => ({
       ...account,
       network: "meta",
       status: accountStatus,
+      selected:
+        selectedAccountIds === null || selectedAccountIds.has(account.id),
     })),
     complete: accountsComplete,
     sources,

@@ -95,6 +95,7 @@ function missingReason(
     case "narrowed":
     case "notReturned":
     case "reachRangeTooLong":
+    case "reachReadInParts":
       return t(`ads.attributed.missing.${missing.reason}`, {
         network: NETWORK_LABELS[missing.network],
       })

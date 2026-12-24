@@ -4,7 +4,11 @@ import {
   createTrackingLinkInputSchema,
   type TrackingLink,
 } from "@chatbotx.io/business/ads-tracking-link/schema"
-import { ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH } from "@chatbotx.io/database/partials"
+import { ZALO_DEFAULT_GREETING } from "@chatbotx.io/business/ads-tracking-link/zalo-link"
+import {
+  ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH,
+  ADS_TRACKING_LINK_GREETING_MAX_LENGTH,
+} from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
@@ -25,14 +29,16 @@ import { z } from "zod"
 import { orpc } from "@/lib/orpc/query"
 import { trackingLinkErrorKey } from "../lib/tracking-link-errors"
 import { TrackingLinkNameFields } from "./ads-tracking-link-create-dialog"
+import { TrackingLinkGreetingField } from "./ads-tracking-link-greeting-field"
 
-/** What `ads.updateTrackingLink` changes: the name and the campaign (typed text, "" for none). */
+/** What `ads.updateTrackingLink` changes: the name, the campaign (typed text, "" for none) and a Zalo link's greeting. */
 const formSchema = createTrackingLinkInputSchema.pick({ name: true }).extend({
   campaignName: z.string().max(ADS_TRACKING_LINK_CAMPAIGN_MAX_LENGTH),
+  greeting: z.string().max(ADS_TRACKING_LINK_GREETING_MAX_LENGTH),
 })
 type FormValues = z.infer<typeof formSchema>
 
-/** Renames a link's ad or campaign. Its network and inbox never change: its clicks would move. */
+/** Renames a link's ad or campaign, or changes a Zalo link's greeting. Its network and inbox never change: its clicks would move. */
 export function AdsTrackingLinkEditDialog({
   link,
   onOpenChange,
@@ -47,8 +53,17 @@ export function AdsTrackingLinkEditDialog({
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     mode: "onChange",
-    defaultValues: { name: link.name, campaignName: link.campaignName ?? "" },
+    defaultValues: {
+      name: link.name,
+      campaignName: link.campaignName ?? "",
+      greeting: link.greeting ?? "",
+    },
   })
+  const isZalo = link.channel === "zalo"
+  // The OA id is the first path segment of the link the service built.
+  const oaId = link.url
+    ? decodeURIComponent(new URL(link.url).pathname.slice(1))
+    : undefined
   const update = useMutation(
     orpc.adsAPI.updateTrackingLink.mutationOptions({
       onSuccess: () => {
@@ -65,6 +80,9 @@ export function AdsTrackingLinkEditDialog({
       id: link.id,
       name: values.name,
       campaignName: values.campaignName.trim() || null,
+      greeting: isZalo
+        ? values.greeting.trim() || ZALO_DEFAULT_GREETING
+        : undefined,
     }),
   )
   return (
@@ -77,6 +95,9 @@ export function AdsTrackingLinkEditDialog({
         <Form {...form}>
           <form className="space-y-4" onSubmit={submit}>
             <TrackingLinkNameFields />
+            {isZalo ? (
+              <TrackingLinkGreetingField linkRef={link.ref} oaId={oaId} />
+            ) : null}
             <DialogFooter>
               <Button
                 onClick={() => onOpenChange(false)}

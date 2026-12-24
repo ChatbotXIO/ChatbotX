@@ -21,7 +21,7 @@ import { contactReferralEventService } from "../contact-referral-event/service"
 import { inboxService } from "../inbox/service"
 import { buildInboxLink } from "../inbox/utils"
 import { logger } from "../logger"
-import { encodeRef } from "../referral/utils"
+import { decodeTrackingLinkRef, encodeRef } from "../referral/utils"
 import {
   costInRange,
   daysInclusive,
@@ -39,6 +39,7 @@ import {
   trackingLinkChannels,
   type UpdateTrackingLinkInput,
 } from "./schema"
+import { ZALO_DEFAULT_GREETING } from "./zalo-link"
 
 const NAME_CONSTRAINT = "AdsTrackingLink_workspaceId_name_key"
 
@@ -49,16 +50,19 @@ export type TrackingLinkEditor = { userId: string | null }
 function linkUrlOf(
   linkId: string,
   inbox: InboxWithIntegrations | undefined,
+  greeting: string | null,
 ): string | null {
   if (!(inbox && trackingLinkChannels.safeParse(inbox.channel).success)) {
     return null
   }
   // No channel of `trackingLinkChannels` uses the app URL (only webchat does).
   return (
-    buildInboxLink("", inbox, {
-      type: "tracking-link",
-      trackingLinkId: linkId,
-    }) ?? null
+    buildInboxLink(
+      "",
+      inbox,
+      { type: "tracking-link", trackingLinkId: linkId },
+      greeting,
+    ) ?? null
   )
 }
 
@@ -76,11 +80,15 @@ function toTrackingLink(
     channel: inbox?.channel ?? "",
     adKey: adsTrackingLinkAdKey(link.id),
     ref: encodeRef({ type: "tracking-link", trackingLinkId: link.id }),
-    url: linkUrlOf(link.id, inbox),
+    greeting: link.greeting,
+    url: linkUrlOf(link.id, inbox, link.greeting),
     createdAt: link.createdAt.toISOString(),
     updatedAt: link.updatedAt.toISOString(),
   }
 }
+
+const touchDedupKey = (trackingLinkId: string, eventKey: string): string =>
+  `link:${trackingLinkId}:${eventKey}`
 
 const toCostEntry = (entry: AdsCostEntryModel): CostEntry => ({
   id: entry.id,
@@ -131,8 +139,11 @@ class AdsTrackingLinkService {
       throw adsTrackingLinkException("telegramNeedsBot")
     }
     // A probe id: whether this inbox can build a link at all (link-moi-2).
-    if (!linkUrlOf("1", inbox)) {
+    if (!linkUrlOf("1", inbox, null)) {
       throw adsTrackingLinkException("channelUnsupported")
+    }
+    if (input.greeting !== undefined && inbox.channel !== "zalo") {
+      throw adsTrackingLinkException("greetingNeedsZalo")
     }
     const link = await db
       .transaction(async (tx) => {
@@ -151,6 +162,10 @@ class AdsTrackingLinkService {
             network: input.network,
             name: input.name,
             campaignName: input.campaignName ?? null,
+            greeting:
+              inbox.channel === "zalo"
+                ? (input.greeting ?? ZALO_DEFAULT_GREETING)
+                : null,
             createdById: editor.userId,
           },
           tx,
@@ -172,10 +187,26 @@ class AdsTrackingLinkService {
     return links.map((link) => toTrackingLink(link, inboxes.get(link.inboxId)))
   }
 
-  /** Renames the ad or its campaign. Its network and inbox never change: its clicks would move. */
+  /**
+   * Renames the ad or its campaign, or changes a Zalo link's greeting. Its
+   * network and inbox never change: its clicks would move.
+   */
   async update(
     input: UpdateTrackingLinkInput & { workspaceId: string },
   ): Promise<TrackingLink> {
+    const current = await adsTrackingLinkRepository.find({
+      workspaceId: input.workspaceId,
+      id: input.id,
+    })
+    if (!current) {
+      throw adsTrackingLinkException("trackingLinkNotFound")
+    }
+    const inbox = await inboxService.findWithIntegrations({
+      where: { id: current.inboxId, workspaceId: input.workspaceId },
+    })
+    if (input.greeting !== undefined && inbox?.channel !== "zalo") {
+      throw adsTrackingLinkException("greetingNeedsZalo")
+    }
     const link = await adsTrackingLinkRepository
       .update({
         workspaceId: input.workspaceId,
@@ -185,15 +216,13 @@ class AdsTrackingLinkService {
           ...(input.campaignName === undefined
             ? {}
             : { campaignName: input.campaignName }),
+          ...(input.greeting === undefined ? {} : { greeting: input.greeting }),
         },
       })
       .catch(rethrowNameTaken)
     if (!link) {
       throw adsTrackingLinkException("trackingLinkNotFound")
     }
-    const inbox = await inboxService.findWithIntegrations({
-      where: { id: link.inboxId, workspaceId: input.workspaceId },
-    })
     return toTrackingLink(link, inbox)
   }
 
@@ -399,7 +428,7 @@ class AdsTrackingLinkService {
       source: "trackingLink",
       sourceUrl: null,
       metadata: { adTitle: link.name },
-      dedupKey: `link:${link.id}:${input.eventKey}`,
+      dedupKey: touchDedupKey(link.id, input.eventKey),
     }
     const entries = await db.transaction((tx) =>
       contactReferralEventService.recordTouches(
@@ -413,13 +442,60 @@ class AdsTrackingLinkService {
         tx,
       ),
     )
-    await enqueueAdsAttributionRecountForTouches({
-      workspaceId: input.workspaceId,
-      contactId: input.contactId,
-      contactInboxId: input.contactInboxId,
-      touches: [touch],
-    })
+    // Recount only when the deduped insert really inserted the touch (a
+    // repeat read of the same click, e.g. every later Zalo lookup, inserts
+    // nothing and must not queue a useless historical recount). A recount lost
+    // to a crash between the commit and this enqueue is accepted.
+    if (entries.length > 0) {
+      await enqueueAdsAttributionRecountForTouches({
+        workspaceId: input.workspaceId,
+        contactId: input.contactId,
+        contactInboxId: input.contactInboxId,
+        touches: [{ occurredAt: touch.occurredAt }],
+      })
+    }
     return entries
+  }
+
+  /** Whether a lookup of the contact's carried ref could count for this inbox. */
+  hasLinkOnInbox(input: {
+    workspaceId: string
+    inboxId: string
+  }): Promise<boolean> {
+    return adsTrackingLinkRepository.existsForInbox(input)
+  }
+
+  /**
+   * The click of a ref a channel can only read through an API lookup (Zalo
+   * `dynamic_param`, the user's LAST value: the same ref comes back on every
+   * later lookup). The lookup has no event time and no carrying message, so
+   * the touch is keyed by the contact inbox: a link counts once per contact
+   * inbox, a repeat read of the old value logs nothing, and the same link
+   * clicked again by the same contact is not counted twice (as for Google's
+   * reader, only the value last seen is known). Anything that is not a
+   * tracking-link ref is ignored.
+   */
+  async recordLookedUpClick(input: {
+    workspaceId: string
+    contactId: string
+    contactInboxId: string
+    inboxId: string
+    channel: string
+    ref: string
+  }): Promise<void> {
+    const trackingLinkId = decodeTrackingLinkRef(input.ref)
+    if (trackingLinkId === null) {
+      return
+    }
+    // No pre-check: the deduped insert decides. A repeat (or a concurrent
+    // second lookup) inserts nothing, so `recordClick` logs no activity and
+    // enqueues no recount.
+    await this.recordClick({
+      ...input,
+      trackingLinkId,
+      occurredAt: new Date(),
+      eventKey: `lookup:${input.contactInboxId}`,
+    })
   }
 }
 

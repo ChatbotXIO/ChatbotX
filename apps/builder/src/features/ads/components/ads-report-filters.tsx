@@ -211,7 +211,7 @@ export function AdsReportFilters({
           />
         )}
         <FilterSelect
-          className="w-full sm:w-44"
+          className="w-full min-w-44 max-w-56 sm:w-auto"
           label={t("ads.analytics.channelFilter.label")}
           onChange={(value) =>
             // The inboxes belong to one channel: a new channel starts with none.

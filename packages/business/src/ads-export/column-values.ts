@@ -40,6 +40,7 @@ export type ColumnMissing =
         | "narrowed"
         | "notReturned"
         | "reachRangeTooLong"
+        | "reachReadInParts"
       network: Network
     }
   /** The network does not have the column (`levels` empty) or not at this level. */
@@ -321,6 +322,9 @@ export function rowColumnValue(
   if (def.field === "reach" && coverage?.reachNotRead === "rangeTooLong") {
     return missing({ reason: "reachRangeTooLong", network })
   }
+  if (def.field === "reach" && coverage?.reachNotRead === "readInParts") {
+    return missing({ reason: "reachReadInParts", network })
+  }
   return NONE
 }
 
@@ -433,6 +437,20 @@ export function totalColumnValue(
   const field = network ? fieldFor(def, network) : def.field
   if (field === "reach" || field === "frequency") {
     return missing({ reason: "noTotalReach" })
+  }
+  // A count has no currency: ad accounts in several currencies add up to one
+  // number, over the accounts the network gave it for (as Ads Manager sums).
+  if (def.format === "count" && totals.networkByCurrency.length > 1) {
+    const counts = totals.networkByCurrency
+      .map((entry) => entry[field])
+      .filter((value): value is number => typeof value === "number")
+    if (counts.length === 0) {
+      return missing({ reason: "noNetworkData" })
+    }
+    return {
+      kind: "count",
+      value: counts.reduce((sum, value) => sum + value, 0),
+    }
   }
   return perCurrency(
     totals.networkByCurrency,

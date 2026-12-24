@@ -1,33 +1,4 @@
-/**
- * Google Ads reporting adapter (stage 1 PR 4, `ads-stage-1-statistics-plan.md`
- * §4): campaigns, ad groups and ads of the workspace's one connected Google Ads
- * account, through the existing connection (scope `adwords`, no new
- * permission). Google calls our "ad set" an ad group: our level `adSet` is
- * Google's `adGroup` (`GOOGLE_LEVEL_OF`); the UI labels it "Nhóm quảng cáo".
- *
- * Every GAQL request is one operation of the platform project's daily quota
- * and is counted first (`google-reporting-access.ts`, R1 of
- * `ads-access-first-plan.md`): at the cap nothing is sent, the read is
- * `unavailable / appThrottled` and the last snapshot is served stale.
- * Conversion uploads never pass through here and are never stopped by it.
- *
- * `ads.getAttributedAds` reads every level through `readGoogleNetworkLevel`
- * (`ads-attribution/attributed-ads-network.ts`); a Google ad row's id is
- * `adGroupId~adId`, the fact `adKey` of `ads-attribution/fact-payload.ts`.
- * Notes the rows carry for the report (`GoogleRowNotes`): Performance Max
- * campaigns have no ad group or ad (chien-dich-4 / nhom-1), a shared budget's
- * campaign count (chien-dich-5), an unnamed ad's type and id (quang-cao-9),
- * reach only at campaign level within 92 days (cot-4). Budgets are the
- * campaign's on every row and "remaining" is not read (Google gives no
- * lifetime spend here). Status is the entity's own switch only (Google's
- * delivery status is not read). A level read costs 3–4 quota operations
- * (entities, numbers, purchases); the 60-minute snapshot keeps that to one
- * build per key. Release waits for Google Basic access (owner).
- */
-
-import type { IntegrationGoogleAdsModel } from "@chatbotx.io/database/types"
 import {
-  GOOGLE_ADS_LEVEL_ROW_LIMIT,
   type GoogleAdsEntity,
   type GoogleAdsLevelMetrics,
   type GoogleAdsLevelPurchases,
@@ -35,7 +6,8 @@ import {
   integration as integrationGoogleAds,
 } from "@chatbotx.io/integration-google-ads"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
-import { integrationGoogleAdsService } from "../integration-google-ads/service"
+import { readGoogleRecommendations } from "../ads-entity-management/google-recommendations"
+import { updateGoogleEntityStatus } from "../ads-entity-management/google-status"
 import {
   BUILD_RATE_LIMITED,
   isBuildAllowed,
@@ -70,13 +42,17 @@ import {
   sharedBudgetOf,
 } from "./google-network-rows"
 import {
+  boundedGoogleRows,
   chargedGoogleRead,
+  type GoogleCall,
   type GoogleReadOutcome,
-  type GoogleReadToken,
+  googleActionContextOf,
   googleReadTokenOf,
   googleReportingIntegrationOf,
+  readGoogleLevelEntities,
   workspaceTimezoneOf,
 } from "./google-reporting-access"
+import { mutationGenerationOf } from "./mutation-generation"
 import type {
   AdsCapabilities,
   AdsEntity,
@@ -106,7 +82,10 @@ const perRow = {
  * campaign's on every row, plus Google's own conversions, conversion value
  * and all conversions (plan §4 PR 4). No link clicks, frequency, leads,
  * comments, new conversations, budget remaining; delivery status and review
- * are not read. No row actions yet (PR 7).
+ * are not read. Row actions (§3, docs v25): the own status of every level
+ * (ENABLED / PAUSED), the name of a campaign and an ad group (an ad's name
+ * cannot change), the campaign's budget and dates, removal; no copy (§5).
+ * Of these only the status is performed here (`updateEntityStatus`).
  */
 const GOOGLE_CAPABILITIES: AdsCapabilities = {
   columns: {
@@ -130,7 +109,13 @@ const GOOGLE_CAPABILITIES: AdsCapabilities = {
     allConversions: { ...summed, totals: "singleNetwork" },
     budget: perRow,
   },
-  actions: {},
+  actions: {
+    status: ALL_LEVELS,
+    rename: ["campaign", "adSet"],
+    budget: ["campaign"],
+    schedule: ["campaign"],
+    delete: ALL_LEVELS,
+  },
 }
 
 /** Why a row's reach is or is not there. */
@@ -149,46 +134,6 @@ const reachStateOf = (
 }
 
 // ── One counted request per GAQL query ──────────────────────────────────────
-
-type GoogleCall = {
-  workspaceId: string
-  integration: IntegrationGoogleAdsModel
-  token: GoogleReadToken
-}
-
-const contextOf = (call: GoogleCall) =>
-  integrationGoogleAdsService.buildActionContext(
-    call.workspaceId,
-    call.integration,
-  )
-
-const TOO_MANY_ROWS: Failure = { state: "tooLarge", reason: "tooManyAds" }
-
-/** A read of more rows than the bound is `tooLarge` (the query asks for one more to see it). */
-const bounded = <T>(read: GoogleReadOutcome<T[]>): GoogleReadOutcome<T[]> =>
-  "value" in read && read.value.length > GOOGLE_ADS_LEVEL_ROW_LIMIT
-    ? { failure: TOO_MANY_ROWS }
-    : read
-
-async function readEntitiesOf(
-  call: GoogleCall,
-  level: GoogleAdsReportLevel,
-): Promise<GoogleReadOutcome<GoogleAdsEntity[]>> {
-  return bounded(
-    await chargedGoogleRead({
-      ...call,
-      read: async () =>
-        integrationGoogleAds.runAction("getLevelEntities", {
-          ctx: await contextOf(call),
-          props: {
-            developerToken: call.token.developerToken,
-            customerId: call.integration.customerId,
-            level,
-          },
-        }),
-    }),
-  )
-}
 
 type MetricsPart = {
   currencyCode: string | null
@@ -215,23 +160,23 @@ async function readMetricsOf(
     ...call,
     read: async () =>
       integrationGoogleAds.runAction("getLevelMetrics", {
-        ctx: await contextOf(call),
+        ctx: await googleActionContextOf(call),
         props: { ...props, withReach: reachStateOf(level, range) === "read" },
       }),
   })
   if ("failure" in metrics) {
     return metrics
   }
-  const rows = bounded({ value: metrics.value.rows })
+  const rows = boundedGoogleRows({ value: metrics.value.rows })
   if ("failure" in rows) {
     return rows
   }
-  const purchases = bounded(
+  const purchases = boundedGoogleRows(
     await chargedGoogleRead({
       ...call,
       read: async () =>
         integrationGoogleAds.runAction("getLevelPurchases", {
-          ctx: await contextOf(call),
+          ctx: await googleActionContextOf(call),
           props,
         }),
     }),
@@ -300,7 +245,7 @@ async function buildLevelSnapshot(
   }
   const entities: GoogleAdsEntity[] = []
   for (const level of ENTITY_LEVELS_READ[request.level]) {
-    const read = await readEntitiesOf(call, level)
+    const read = await readGoogleLevelEntities(call, level)
     if ("failure" in read) {
       return failed(read.failure)
     }
@@ -367,6 +312,7 @@ async function serveLevelSnapshot(
       request.from,
       request.to,
       FIELDS_VERSION,
+      await mutationGenerationOf("google", integration.customerId),
     ]),
   )
   return await serveCoalescedReport<GoogleLevelSnapshot>({
@@ -500,4 +446,6 @@ export const googleReportingAdapter = {
   network: "google",
   capabilities: GOOGLE_CAPABILITIES,
   readLevel: readGoogleNetworkLevel,
+  updateEntityStatus: updateGoogleEntityStatus,
+  readRecommendations: readGoogleRecommendations,
 } as const satisfies AdsReportingAdapter<typeof readGoogleNetworkLevel>
