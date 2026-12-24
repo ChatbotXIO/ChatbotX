@@ -10,6 +10,8 @@ import { memo } from "react"
 import { ScanQRCodeDialog } from "@/features/qr-codes/scan-qrcode"
 import { useTenantSettings } from "@/features/tenant"
 import type { BlockReason } from "@/lib/quota-metrics"
+import type { InboxContactCounts } from "../lib/contact-counts"
+import { InboxContactCount } from "./inbox-contact-count"
 import { InboxIcon } from "./inbox-icon"
 import InboxNewCard from "./inbox-new-card"
 
@@ -20,6 +22,7 @@ type InboxCardListProps = {
   /** Why creation is blocked; picks the create-card copy. Defaults to the plan/trial message. */
   reason?: BlockReason | null
   inboxes: ListInboxesResponse["data"]
+  contactCounts: InboxContactCounts
 }
 
 export function InboxCardList({
@@ -28,11 +31,16 @@ export function InboxCardList({
   blocked = false,
   reason,
   inboxes,
+  contactCounts,
 }: InboxCardListProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {inboxes.map((inbox) => (
-        <BaseInboxCard inbox={inbox} key={inbox.id} />
+        <BaseInboxCard
+          contactCount={contactCounts[inbox.id] ?? 0}
+          inbox={inbox}
+          key={inbox.id}
+        />
       ))}
 
       {allowAddNew && (
@@ -48,8 +56,10 @@ export function InboxCardList({
 
 const BaseInboxCard = memo(function BaseInboxCard({
   inbox,
+  contactCount,
 }: {
   inbox: ListInboxesResponse["data"][number]
+  contactCount: number
 }) {
   const t = useTranslations()
   const { appUrl } = useTenantSettings()
@@ -60,8 +70,11 @@ const BaseInboxCard = memo(function BaseInboxCard({
 
   return (
     <Card className="py-3">
-      <CardContent className="flex flex-wrap items-center justify-between gap-2 px-4">
+      {/* Fixed columns: the name takes the free space and truncates, so the
+          contact count always sits in the same spot whatever the name length. */}
+      <CardContent className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-4">
         <InboxIcon channel={inbox.channel as ChannelType} label={inbox.name} />
+        <InboxContactCount count={contactCount} />
 
         {link ? (
           <ScanQRCodeDialog

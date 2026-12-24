@@ -586,8 +586,10 @@ class WorkspaceService extends BaseService {
     actorId: string
     id: string
   }): Promise<void> {
-    await this.invalidateWorkspaceCache(props.id, db)
+    // The audit goes first and never throws: a failed invalidation must not
+    // lose the record of a deletion that is already committed.
     await this.writeScheduledDeletionAudit(props)
+    await this.invalidateWorkspaceCache(props.id, db)
   }
 
   private async writeScheduledDeletionAudit(props: {
@@ -631,9 +633,33 @@ class WorkspaceService extends BaseService {
       },
     })
     if (!props.tx) {
-      await this.audit("cancel_deletion", "canceled the workspace deletion")
+      await this.writeCancelledDeletionAudit({ id: props.id })
     }
     return workspace
+  }
+
+  async finalizeCancelledDeletion(props: {
+    actorId: string
+    id: string
+  }): Promise<void> {
+    await this.writeCancelledDeletionAudit(props)
+    await this.invalidateWorkspaceCache(props.id, db)
+  }
+
+  private async writeCancelledDeletionAudit(props: {
+    /** Left out, the audit row takes the actor of the audit context. */
+    actorId?: string
+    id: string
+  }): Promise<void> {
+    await dispatchAuditRecordSafely(
+      {
+        action: "cancel_deletion",
+        detail: "canceled the workspace deletion",
+        userId: props.actorId,
+        workspaceId: props.id,
+      },
+      "workspace-deletion: failed to dispatch cancel audit record",
+    )
   }
 
   /**

@@ -1452,6 +1452,7 @@ describe("receiveMessage — message repository branch", () => {
 
       expect(mockEnqueueAdsRecount).toHaveBeenCalledWith({
         workspaceId: "ws-1",
+        contactId: "contact-1",
         contactInboxId: "ci-1",
         touches: [{ occurredAt: clickedAt }],
       })

@@ -1181,3 +1181,17 @@ describe("pathAndMethodToCommandName — webhook deliveries and signing secret",
     expect(pathAndMethodToCommandName(path, method)).toBe(name)
   })
 })
+
+describe("pathAndMethodToCommandName — inbox channel health", () => {
+  test("health reads one snapshot, refresh-info is an action, contact counts read the collection", () => {
+    expect(pathAndMethodToCommandName("/v1/inboxes/{id}/health", "GET")).toBe(
+      "inboxes:health:get",
+    )
+    expect(
+      pathAndMethodToCommandName("/v1/inboxes/{id}/refresh-info", "POST"),
+    ).toBe("inboxes:refresh-info")
+    expect(
+      pathAndMethodToCommandName("/v1/inboxes/contact-counts", "GET"),
+    ).toBe("inboxes:contact-counts")
+  })
+})

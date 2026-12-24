@@ -17,7 +17,7 @@ import {
   carouselKindsFor,
 } from "@chatbotx.io/utils/post-studio-catalog"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import type { ComposerMedia } from "@/features/social-posts/lib/composer-state"
 import type { CarouselSuggestion } from "../../hooks/use-carousel-suggestion"
 import type { MediaCreation } from "../../hooks/use-media-creation"
@@ -88,6 +88,7 @@ export const StepCarousel = ({
   onCreate,
   onMakeVideo,
   otherBusy = false,
+  own,
   pictures,
   postText,
   suggestion,
@@ -112,6 +113,8 @@ export const StepCarousel = ({
   onMakeVideo: () => void
   /** Another paid image or video is being made: one at a time, so this waits. */
   otherBusy?: boolean
+  /** The seller's own pictures (the files and the upload), on the slides' title row. */
+  own?: ReactNode
   /** The post's own pictures, then a product's: the slides start with them. */
   pictures: readonly ComposerMedia[]
   postText: string
@@ -213,109 +216,125 @@ export const StepCarousel = ({
         />
       ) : null}
       {carousel || writing ? (
-        <fieldset
-          aria-label={t("socialPostsAi.carousel.kindsLabel")}
-          className="grid grid-cols-2 gap-2"
-        >
-          {available.map((kind) => (
-            <ChoiceCard
-              description={kindText(kind).hint}
-              key={kind}
-              onSelect={() => pickKind(kind)}
-              selected={kind === carousel?.kind}
-              title={kindText(kind).title}
-            />
-          ))}
-        </fieldset>
-      ) : null}
-      {writing ? (
-        <div aria-busy className="space-y-2">
-          <p className="font-semibold text-[13px]" role="status">
-            {t("socialPostsAi.carousel.writing")}
-          </p>
-          <Skeleton className="h-40 rounded-2xl" />
+        // Two columns on a wide screen, so the step fits without scrolling:
+        // the kinds, the notes and the button on the left, the slides (with the
+        // seller's own upload on their title row) on the right.
+        <div className="grid items-start gap-x-6 gap-y-3 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-3">
+            <fieldset
+              aria-label={t("socialPostsAi.carousel.kindsLabel")}
+              className="grid grid-cols-2 gap-2 lg:grid-cols-1"
+            >
+              {available.map((kind) => (
+                <ChoiceCard
+                  description={kindText(kind).hint}
+                  key={kind}
+                  onSelect={() => pickKind(kind)}
+                  selected={kind === carousel?.kind}
+                  title={kindText(kind).title}
+                />
+              ))}
+            </fieldset>
+            {carousel && !writing ? (
+              <>
+                {gaps.map((gap) => (
+                  <NeedsInputNote
+                    action={{
+                      label: t("socialPostsAi.carousel.fillGap"),
+                      onClick: () => setEditing(gap.slide),
+                    }}
+                    key={gap.name}
+                  >
+                    {t("socialPostsAi.carousel.gap", {
+                      name: gap.name,
+                      number: gap.slide + 1,
+                    })}
+                  </NeedsInputNote>
+                ))}
+                {outOfDate ? (
+                  <NeedsInputNote
+                    action={{
+                      label: t("socialPostsAi.carousel.rewriteConfirm"),
+                      onClick: rewrite,
+                    }}
+                  >
+                    {t("socialPostsAi.carousel.textChanged")}
+                  </NeedsInputNote>
+                ) : null}
+                {limits.videoOnly.length > 0 ? (
+                  <NeedsInputNote
+                    action={{
+                      label: t("socialPostsAi.guided.step3.makeVideo"),
+                      onClick: onMakeVideo,
+                    }}
+                  >
+                    {t("socialPostsAi.carousel.videoOnly", {
+                      names: limits.videoOnly.join(", "),
+                    })}
+                  </NeedsInputNote>
+                ) : null}
+                {limits.skipped.length > 0 ? (
+                  <NeedsInputNote>
+                    {t("socialPostsAi.carousel.skipped", {
+                      names: limits.skipped.join(", "),
+                    })}
+                  </NeedsInputNote>
+                ) : null}
+                {slides.length < limits.min || slides.length > limits.max ? (
+                  <NeedsInputNote>
+                    {t("socialPostsAi.carousel.range", {
+                      max: limits.max,
+                      min: limits.min,
+                    })}
+                  </NeedsInputNote>
+                ) : null}
+                <MediaJobProgress
+                  creation={creation}
+                  kind="carousel"
+                  onRetry={create}
+                  workspaceId={workspaceId}
+                />
+                <RenderFooter
+                  busy={busy}
+                  disabled={busy || otherBusy || !valid || needsImageAi}
+                  label={t("socialPostsAi.carousel.create")}
+                  note={drawsNote}
+                  onClick={create}
+                  otherBusy={otherBusy}
+                />
+              </>
+            ) : null}
+          </div>
+          <div className="min-w-0 space-y-3">
+            {writing ? (
+              <div aria-busy className="space-y-2">
+                <p className="font-semibold text-[13px]" role="status">
+                  {t("socialPostsAi.carousel.writing")}
+                </p>
+                <Skeleton className="h-40 rounded-2xl" />
+              </div>
+            ) : null}
+            {carousel && !writing ? (
+              <CarouselSlidesEditor
+                aside={own}
+                disabled={busy}
+                editing={editing}
+                limits={limits}
+                onChange={(next) =>
+                  onCarouselChange({ ...carousel, edited: true, slides: next })
+                }
+                onEditingChange={setEditing}
+                slides={slides}
+                workspaceId={workspaceId}
+              />
+            ) : (
+              own
+            )}
+          </div>
         </div>
-      ) : null}
-      {carousel && !writing ? (
-        <>
-          <CarouselSlidesEditor
-            disabled={busy}
-            editing={editing}
-            limits={limits}
-            onChange={(next) =>
-              onCarouselChange({ ...carousel, edited: true, slides: next })
-            }
-            onEditingChange={setEditing}
-            slides={slides}
-            workspaceId={workspaceId}
-          />
-          {gaps.map((gap) => (
-            <NeedsInputNote
-              action={{
-                label: t("socialPostsAi.carousel.fillGap"),
-                onClick: () => setEditing(gap.slide),
-              }}
-              key={gap.name}
-            >
-              {t("socialPostsAi.carousel.gap", {
-                name: gap.name,
-                number: gap.slide + 1,
-              })}
-            </NeedsInputNote>
-          ))}
-          {outOfDate ? (
-            <NeedsInputNote
-              action={{
-                label: t("socialPostsAi.carousel.rewriteConfirm"),
-                onClick: rewrite,
-              }}
-            >
-              {t("socialPostsAi.carousel.textChanged")}
-            </NeedsInputNote>
-          ) : null}
-          {limits.videoOnly.length > 0 ? (
-            <NeedsInputNote
-              action={{
-                label: t("socialPostsAi.guided.step3.makeVideo"),
-                onClick: onMakeVideo,
-              }}
-            >
-              {t("socialPostsAi.carousel.videoOnly", {
-                names: limits.videoOnly.join(", "),
-              })}
-            </NeedsInputNote>
-          ) : null}
-          {limits.skipped.length > 0 ? (
-            <NeedsInputNote>
-              {t("socialPostsAi.carousel.skipped", {
-                names: limits.skipped.join(", "),
-              })}
-            </NeedsInputNote>
-          ) : null}
-          {slides.length < limits.min || slides.length > limits.max ? (
-            <NeedsInputNote>
-              {t("socialPostsAi.carousel.range", {
-                max: limits.max,
-                min: limits.min,
-              })}
-            </NeedsInputNote>
-          ) : null}
-          <MediaJobProgress
-            creation={creation}
-            kind="carousel"
-            onRetry={create}
-            workspaceId={workspaceId}
-          />
-          <RenderFooter
-            busy={busy}
-            disabled={busy || otherBusy || !valid || needsImageAi}
-            label={t("socialPostsAi.carousel.create")}
-            note={drawsNote}
-            onClick={create}
-            otherBusy={otherBusy}
-          />
-        </>
-      ) : null}
+      ) : (
+        own
+      )}
       <AlertDialog
         onOpenChange={(open) => {
           if (!open) {

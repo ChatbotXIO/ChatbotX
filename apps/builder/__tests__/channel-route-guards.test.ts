@@ -133,6 +133,7 @@ vi.mock("@/features/inboxes/components/inbox-card-list", () => ({
 
 vi.mock("@/features/inboxes/queries", () => ({
   listInboxes: vi.fn(async () => ({ data: [] })),
+  listInboxContactCounts: vi.fn(async () => ({ data: [] })),
 }))
 
 vi.mock("@/features/inboxes/components/inbox-select-card", () => ({

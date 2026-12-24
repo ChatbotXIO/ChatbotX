@@ -515,6 +515,10 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // Step 1 of sending a file: an upload belongs to the workspace, not to a
   // `messages` collection, so the generic rule would name it `messages:attachment-uploads`.
   "POST /v1/messages/attachment-uploads": "messages:attachment-upload:create",
+  // One health snapshot per inbox, and a refresh action — not a sub-collection
+  // (`health:list`) nor a created resource (`refresh-info:add`).
+  "GET /v1/inboxes/{id}/health": "inboxes:health:get",
+  "POST /v1/inboxes/{id}/refresh-info": "inboxes:refresh-info",
 }
 
 export function pathAndMethodToCommandName(

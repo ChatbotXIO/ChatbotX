@@ -36,6 +36,11 @@ const mocks = vi.hoisted(() => ({
   emitProductOrdered: vi.fn(),
   settleForCancel: vi.fn(),
   assertDeletable: vi.fn(),
+  enqueueRecount: vi.fn(),
+}))
+
+vi.mock("../../ads-attribution/recount-enqueue", () => ({
+  enqueueOrderRecount: (...args: unknown[]) => mocks.enqueueRecount(...args),
 }))
 
 vi.mock("../../order-payment/settle", () => ({
@@ -1815,5 +1820,122 @@ describe("orderService — order scope", () => {
         scope: contactsScope(false),
       }),
     ).toBeNull()
+  })
+})
+
+describe("orderService — ad attribution recount", () => {
+  const recountOf = { workspaceId: "ws1", orderId: "o1" }
+
+  test("a placed order is queued for a recount once it is committed", async () => {
+    await orderService.place(placeInput())
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith(recountOf)
+    expect(mocks.transaction.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.enqueueRecount.mock.invocationCallOrder[0] ?? 0,
+    )
+  })
+
+  test("a status move is queued for a recount", async () => {
+    mocks.findOrder.mockResolvedValue({
+      id: "o1",
+      workspaceId: "ws1",
+      status: "pending",
+      paymentMethod: "cod",
+    })
+    mocks.transitionStatus.mockResolvedValue({
+      id: "o1",
+      workspaceId: "ws1",
+      status: "accepted",
+      paymentMethod: "cod",
+    })
+
+    await orderService.accept({
+      workspaceId: "ws1",
+      orderId: "o1",
+      actor: { type: "user", userId: "u1" },
+    })
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith(recountOf)
+  })
+
+  test("a refused move queues nothing", async () => {
+    mocks.findOrder.mockResolvedValue({
+      id: "o1",
+      workspaceId: "ws1",
+      status: "concluded",
+      paymentMethod: "cod",
+    })
+
+    await expect(
+      orderService.accept({
+        workspaceId: "ws1",
+        orderId: "o1",
+        actor: { type: "user", userId: "u1" },
+      }),
+    ).rejects.toBeDefined()
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
+  })
+
+  test("a payment that comes in online is queued before the order is announced", async () => {
+    mocks.findDetail.mockResolvedValue({ id: "o1", items: [] })
+
+    await orderService.afterPaid(
+      {
+        id: "o1",
+        workspaceId: "ws1",
+        source: "webshop",
+        status: "pending",
+        paymentMethod: "stripe",
+        paymentStatus: "paid",
+        contactId: "c1",
+        contactInboxId: "ci1",
+        conversationId: "conv1",
+      } as never,
+      [],
+    )
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith(recountOf)
+  })
+
+  test("a manual payment is queued, though the status stays", async () => {
+    const paid = {
+      id: "o1",
+      workspaceId: "ws1",
+      contactId: null,
+      source: "manual",
+      status: "accepted",
+      paymentMethod: "cod",
+      paymentStatus: "paid",
+    }
+    mocks.findOrder.mockResolvedValue({ ...paid, paymentStatus: "unpaid" })
+    mocks.markPaid.mockResolvedValue(paid)
+
+    await orderService.markPaid({ workspaceId: "ws1", orderId: "o1" })
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith(recountOf)
+  })
+
+  test("a deleted order is queued, so its fact is retracted", async () => {
+    mocks.findOrder.mockResolvedValue({
+      id: "o1",
+      workspaceId: "ws1",
+      status: "concluded",
+      source: "manual",
+    })
+
+    await orderService.delete({ workspaceId: "ws1", orderId: "o1" })
+
+    expect(mocks.enqueueRecount).toHaveBeenCalledExactlyOnceWith(recountOf)
+  })
+
+  test("an order that was not deleted queues nothing", async () => {
+    mocks.findOrder.mockResolvedValue(undefined)
+
+    await expect(
+      orderService.delete({ workspaceId: "ws1", orderId: "o1" }),
+    ).rejects.toBeDefined()
+
+    expect(mocks.enqueueRecount).not.toHaveBeenCalled()
   })
 })

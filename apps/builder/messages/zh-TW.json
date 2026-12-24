@@ -2660,6 +2660,7 @@
     "messagesSent": "已傳送訊息",
     "selectRange": "選擇範圍",
     "dateFilterPreset": "日期過濾器預設",
+    "refresh": "重新整理",
     "noResults": "無結果。",
     "noData": "無資料",
     "errorLogRetentionNotice": "僅保留最近 {days} 天的錯誤紀錄。",
@@ -4676,7 +4677,8 @@
       "automationRules": "自動化規則",
       "groupResources": "資源",
       "soon": "即將推出",
-      "backToMainMenu": "主選單"
+      "backToMainMenu": "主選單",
+      "time": "時間"
     },
     "soon": {
       "campaigns": "在一棵樹中檢視行銷活動、廣告組合和廣告，可開關各層級並編輯預算與排程。",
@@ -4997,6 +4999,76 @@
     "errors": {
       "notYetAvailable": "尚未支援：ChatbotX 正在等待 TikTok 審核。你的帳戶沒有任何變更。",
       "reconnectRequired": "請重新連線以授予一項額外權限。"
+    },
+    "time": {
+      "filters": {
+        "network": "廣告網路",
+        "allNetworks": "所有網路",
+        "more": "篩選（{count}）",
+        "fromHour": "開始時間",
+        "toHour": "結束時間"
+      },
+      "bucket": {
+        "label": "分組方式",
+        "day": "日",
+        "hour": "小時",
+        "hourDisabled": "依小時檢視需要不超過 31 天的範圍"
+      },
+      "chart": {
+        "description": "廣告帶來的電話、對話和新訂單隨時間變化",
+        "phones": "廣告電話",
+        "conversations": "廣告對話",
+        "orders": "新訂單"
+      },
+      "table": {
+        "caption": "廣告對話、電話和訂單（依時間）",
+        "time": "時間",
+        "adConversations": "來自廣告的對話",
+        "networkConversations": "{network} 對話",
+        "organic": "自然對話",
+        "allConversations": "全部對話",
+        "phones": "廣告電話",
+        "newOrders": "新訂單",
+        "closedOrders": "已成交訂單",
+        "unknownOrders": "未知訂單",
+        "closeRate": "成交率",
+        "revenue": "營收",
+        "total": "合計",
+        "helpLabel": "關於{column}",
+        "help": {
+          "adConversations": "客戶的私訊，且此前7天內雙向均無私訊，歸因於7天內該聊天中最新的一次廣告點擊。",
+          "network": "同上,但只統計此廣告網路的廣告。",
+          "organic": "客戶的私訊，且此前7天內雙向均無私訊，並且7天內該聊天中沒有廣告點擊。",
+          "all": "來自廣告的對話與自然對話的總和。",
+          "phones": "客戶在該聊天中的廣告點擊後7天內傳送的電話號碼，依表格下方的說明計算。",
+          "newOrders": "客戶在任一聊天中點擊廣告後7天內建立的訂單,計入最新一次點擊。",
+          "closed": "該點擊後7天內被接受、未取消且未退款的新訂單。",
+          "unknown": "已接受、已出貨或已完成但接受時間未知的訂單,例如Shopify或WooCommerce訂單。不計入成交率。",
+          "closeRate": "已成交訂單除以(新訂單減去未知訂單)。",
+          "revenue": "已成交訂單的合計,每種貨幣一行,不會相加。"
+        },
+        "phonesNote": {
+          "perAdClick": "同一次廣告點擊後多次傳送號碼的客戶，在總數中只計一次。",
+          "perContact": "無論客戶留下多少個號碼,在合計中每位客戶只算一次。",
+          "perMessage": "每則含電話號碼的訊息都會被統計。"
+        }
+      },
+      "networkOther": "其他網路",
+      "provisional": "暫估",
+      "provisionalHint": "這些數字仍可能變動：點擊最多可能延遲 72 小時才被辨識，訂單之後也可能被取消或退款。",
+      "notCounted": "未計算：從 {since} 開始計算",
+      "notCountedYet": "尚未計算",
+      "unavailableWithNetwork": "選擇廣告網路時無法使用",
+      "notStarted": "計算從此功能上線後開始，之後的時間才會顯示資料。",
+      "empty": {
+        "title": "此期間沒有廣告活動",
+        "body": "這些篩選條件下沒有計算到任何內容。請嘗試更寬的日期範圍。"
+      },
+      "error": {
+        "title": "無法載入報表",
+        "body": "發生錯誤，請再試一次。",
+        "retry": "重試"
+      }
     }
   },
   "googleSheets": {
@@ -8822,7 +8894,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "每位成員都會獲得下方所選的權限。新的電子郵件會收到以郵件寄送的臨時密碼。",
-      "createdSummary": "已為 {ownerEmail} 建立工作區 — 已新增 {memberCount} 位成員，已寄送臨時密碼給 {newAccountCount} 個新帳號。"
+      "createdSummary": "已為 {ownerEmail} 建立工作區 — 已新增 {memberCount} 位成員，已寄送臨時密碼給 {newAccountCount} 個新帳號。",
+      "deleteDescription": "此工作區的所有聯絡人、設定和資料將在您確認後約 24 小時永久刪除。在刪除開始之前，您可以撤銷。擁有者方案中的工作區名額要等刪除完成後（約 24 小時）才會恢復。",
+      "ownerDeletionPending": "此工作區的擁有者已申請刪除帳戶，因此無法單獨撤銷工作區的刪除。",
+      "deletionRequestFailed": "無法完成要求，請再試一次。",
+      "deleteConfirmHint": "輸入 <code>{name}</code> 以確認。"
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "新增相片或影片",
     "removeDestination": "移除發佈位置",
     "customise": "為此管道自訂",
+    "backToSharedTitle": "改回使用共用內容？",
+    "backToSharedBody": "此頻道自己的文字和檔案將被刪除，並發布共用內容。再次開啟自訂時會從共用內容開始。",
+    "backToSharedConfirm": "使用共用內容",
     "usesSharedContent": "使用共用內容",
     "channelText": "此管道的文字",
     "channelTextPlaceholder": "留空則使用共用文字",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {無法讀取此影片} other {無法讀取此圖片}}",
       "retry": "重試",
       "uploadAnother": "{kind, select, video {上傳其他影片} other {上傳其他圖片}}",
-      "publishWait": "{kind, select, video {請等待影片最佳化完成} other {請等待圖片最佳化完成}}",
-      "scheduleHint": "{kind, select, video {影片最佳化完成後將發佈貼文} other {圖片最佳化完成後將發佈貼文}}"
+      "originalHint": "{kind, select, video {仍在最佳化：發布時若未完成，將發布原始影片} other {仍在最佳化：發布時若未完成，將發布原始圖片}}"
     },
     "changedElsewhere": {
       "title": "這篇貼文已在別處被修改",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "機器人已無限期暫停",
     "pause": "暫停機器人",
     "invalidAmount": "請輸入不小於 1 的整數，總計不超過 365 天。"
+  },
+  "channelHealth": {
+    "tab": "整合資訊",
+    "open": "整合資訊",
+    "title": "整合資訊",
+    "description": "頻道回報的帳號、權杖和 Webhook 狀態。",
+    "refresh": "重新整理資訊",
+    "refreshing": "重新整理中…",
+    "refreshed": "頻道資訊已重新整理",
+    "refreshFailed": "無法重新整理頻道資訊",
+    "refreshHint": "從頻道重新讀取帳號並更新其名稱。存取權杖不會變更。",
+    "loadFailed": "無法載入頻道健康狀態",
+    "checkedAt": "更新於 {time}",
+    "source": {
+      "live": "來自頻道 API",
+      "database": "已儲存在系統中"
+    },
+    "databaseOnly": "此頻道沒有可讀取帳號的 API，因此顯示已儲存的資料。",
+    "error": {
+      "authorization": "頻道拒絕了已儲存的權杖。請重新連接此頻道。",
+      "api": "目前無法讀取該頻道。顯示的是已儲存的資料，請稍後再試。"
+    },
+    "status": {
+      "ok": "正常",
+      "warning": "需要注意",
+      "error": "異常",
+      "unknown": "未知"
+    },
+    "sections": {
+      "checks": "檢查項目",
+      "details": "詳細資料"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "開啟個人檔案"
+    },
+    "never": "永不過期",
+    "tokenValid": "有效",
+    "tokenInvalid": "無效",
+    "items": {
+      "connection": "連線狀態",
+      "totalContacts": "聯絡人總數",
+      "token": "存取權杖",
+      "tokenExpiresAt": "權杖到期時間",
+      "dataAccessExpiresAt": "資料存取到期時間",
+      "scopes": "已授予的權限",
+      "webhook": "Webhook 訂閱",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "最近的 Webhook 錯誤",
+      "pendingUpdates": "待處理的更新",
+      "followers": "粉絲",
+      "mediaCount": "貼文",
+      "category": "類別",
+      "verified": "已驗證",
+      "accountType": "帳號類型",
+      "phoneNumber": "電話號碼",
+      "qualityRating": "品質評等",
+      "messagingLimit": "訊息傳送上限",
+      "nameStatus": "顯示名稱狀態",
+      "chatMode": "聊天模式",
+      "provider": "提供者",
+      "accountStatus": "帳號狀態",
+      "lastPolledAt": "最近信箱檢查",
+      "lastPollError": "最近信箱錯誤",
+      "connectedAt": "連線時間"
+    }
   }
 }

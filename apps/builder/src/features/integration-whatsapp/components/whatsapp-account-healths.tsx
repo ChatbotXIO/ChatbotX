@@ -1,9 +1,10 @@
 "use client"
 
-import type {
-  WhatsappEntityCanSendMessage,
-  WhatsappHealthEntity,
-  WhatsappPhoneNumberDetail,
+import {
+  isWhatsappWebhookConfigured,
+  type WhatsappEntityCanSendMessage,
+  type WhatsappHealthEntity,
+  type WhatsappPhoneNumberDetail,
 } from "@chatbotx.io/integration-whatsapp/api/phone-number"
 import type { WhatsappWabaMMLite } from "@chatbotx.io/integration-whatsapp/api/waba"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
@@ -195,12 +196,10 @@ export const WhatsappAccountHealths = memo(
     const accountMode = phoneNumber.account_mode ?? ""
     const qualityRating = phoneNumber.quality_rating ?? "UNKNOWN"
 
-    const webhookConfig = phoneNumber.webhook_configuration
-
-    const isWebhookConfigured =
-      Boolean(webhookConfig?.application || webhookConfig?.waba_application) &&
-      (webhookConfig?.application === webhookUrl ||
-        webhookConfig?.waba_application === webhookUrl)
+    const isWebhookConfigured = isWhatsappWebhookConfigured(
+      phoneNumber.webhook_configuration,
+      webhookUrl,
+    )
 
     const nameStatusLabels: Record<string, string> = {
       APPROVED: t("displayNameStatus.APPROVED"),

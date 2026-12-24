@@ -138,6 +138,7 @@ const persistLookedUpReferral = async (
   // after it may now be credited to it.
   await enqueueAdsAttributionRecountForTouches({
     workspaceId: inbox.workspaceId,
+    contactId: contactInbox.contactId,
     contactInboxId: contactInbox.id,
     touches,
   })

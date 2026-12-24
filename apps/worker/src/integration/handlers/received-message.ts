@@ -1264,6 +1264,7 @@ export const receiveMessage = async (
     // The touches are committed: messages they can now be credited to are re-derived.
     await enqueueAdsAttributionRecountForTouches({
       workspaceId: inbox.workspaceId,
+      contactId: contactInbox.contactId,
       contactInboxId: contactInbox.id,
       touches: adActivity,
     })

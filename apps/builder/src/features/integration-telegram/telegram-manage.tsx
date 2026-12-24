@@ -13,6 +13,8 @@ import { PlusCircleIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { use } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { TelegramConnect } from "./components/telegram-connect"
@@ -66,17 +68,27 @@ export function TelegramManage({
           <TableBody>
             {integrationTelegrams.map((integrationTelegram) => (
               <TableRow key={integrationTelegram.id}>
-                <TableCell>@{integrationTelegram.name}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    @{integrationTelegram.name}
+                    <InboxContactCountCell
+                      inboxId={integrationTelegram.inboxId}
+                    />
+                  </div>
+                </TableCell>
                 <TableCell>
                   <InboxMarkReadOnOutboundSwitch
                     inboxId={integrationTelegram.inboxId}
                     workspaceId={workspaceId}
                   />
                 </TableCell>
-                <TableCell className="flex w-50 justify-end gap-2">
-                  <TelegramDisconnect
-                    integrationTelegram={integrationTelegram}
-                  />
+                <TableCell className="w-50">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet inboxId={integrationTelegram.inboxId} />
+                    <TelegramDisconnect
+                      integrationTelegram={integrationTelegram}
+                    />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

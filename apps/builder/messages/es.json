@@ -520,6 +520,7 @@
     "messagesSent": "Mensajes enviados",
     "selectRange": "Seleccionar intervalo",
     "dateFilterPreset": "Filtro de fecha predefinido",
+    "refresh": "Actualizar",
     "noResults": "Sin resultados.",
     "noData": "Sin datos",
     "errorLogRetentionNotice": "Solo se conservan los registros de errores de los últimos {days} días.",
@@ -4320,7 +4321,8 @@
       "automationRules": "Reglas de automatización",
       "groupResources": "Recursos",
       "soon": "Pronto",
-      "backToMainMenu": "Menú principal"
+      "backToMainMenu": "Menú principal",
+      "time": "Tiempo"
     },
     "soon": {
       "campaigns": "Consulta tus campañas, conjuntos de anuncios y anuncios en un árbol, actívalos o desactívalos y edita presupuestos y calendarios.",
@@ -4641,6 +4643,76 @@
     "errors": {
       "notYetAvailable": "Aún no es compatible: ChatbotX está esperando la aprobación de TikTok. No ha cambiado nada en tu cuenta.",
       "reconnectRequired": "Vuelve a conectar para conceder un permiso más."
+    },
+    "time": {
+      "filters": {
+        "network": "Red publicitaria",
+        "allNetworks": "Todas las redes",
+        "more": "Filtros ({count})",
+        "fromHour": "Desde la hora",
+        "toHour": "Hasta la hora"
+      },
+      "bucket": {
+        "label": "Agrupar por",
+        "day": "Día",
+        "hour": "Hora",
+        "hourDisabled": "La vista por hora requiere un rango de 31 días o menos"
+      },
+      "chart": {
+        "description": "Teléfonos, conversaciones y pedidos nuevos desde anuncios a lo largo del tiempo",
+        "phones": "Teléfonos de anuncios",
+        "conversations": "Conversaciones de anuncios",
+        "orders": "Pedidos nuevos"
+      },
+      "table": {
+        "caption": "Conversaciones, teléfonos y pedidos de anuncios por tiempo",
+        "time": "Tiempo",
+        "adConversations": "Conversaciones de anuncios",
+        "networkConversations": "Conversaciones de {network}",
+        "organic": "Conversaciones orgánicas",
+        "allConversations": "Todas las conversaciones",
+        "phones": "Teléfonos de anuncios",
+        "newOrders": "Pedidos nuevos",
+        "closedOrders": "Pedidos cerrados",
+        "unknownOrders": "Pedidos desconocidos",
+        "closeRate": "Tasa de cierre",
+        "revenue": "Ingresos",
+        "total": "Total",
+        "helpLabel": "Acerca de {column}",
+        "help": {
+          "adConversations": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores, atribuido al clic en un anuncio más reciente en ese chat dentro de 7 días.",
+          "network": "Lo mismo, solo para anuncios de esta red.",
+          "organic": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores y sin clic en un anuncio en ese chat dentro de 7 días.",
+          "all": "Conversaciones de anuncios y orgánicas juntas.",
+          "phones": "Números de teléfono que los clientes enviaron en un chat dentro de los 7 días posteriores a un clic en un anuncio en ese chat, contados como explica la nota bajo la tabla.",
+          "newOrders": "Pedidos creados en los 7 días posteriores a un clic en anuncio del cliente en cualquier chat, atribuidos al clic más reciente.",
+          "closed": "Pedidos nuevos aceptados en los 7 días posteriores a ese clic, sin cancelar ni reembolsar.",
+          "unknown": "Pedidos aceptados, enviados o completados sin hora de aceptación conocida, como los de Shopify o WooCommerce. Fuera de la tasa de cierre.",
+          "closeRate": "Pedidos cerrados divididos entre pedidos nuevos menos pedidos desconocidos.",
+          "revenue": "Total de pedidos cerrados, una línea por moneda, nunca sumadas."
+        },
+        "phonesNote": {
+          "perAdClick": "Un cliente que envía números varias veces tras el mismo clic en un anuncio se cuenta una sola vez en el total.",
+          "perContact": "Cada cliente se cuenta una vez en el total, sin importar cuántos números deje.",
+          "perMessage": "Se cuenta cada mensaje con un número de teléfono."
+        }
+      },
+      "networkOther": "Otra red",
+      "provisional": "Provisional",
+      "provisionalHint": "Estas cifras aún pueden cambiar: un clic puede detectarse hasta 72 horas tarde y un pedido puede cancelarse o reembolsarse después.",
+      "notCounted": "Sin contar: el recuento empieza {since}",
+      "notCountedYet": "Aún sin contar",
+      "unavailableWithNetwork": "No disponible cuando se elige una red publicitaria",
+      "notStarted": "El recuento empieza cuando se despliega esta función. Las cifras aparecen para el tiempo posterior.",
+      "empty": {
+        "title": "Sin actividad de anuncios en este periodo",
+        "body": "No se contó nada con estos filtros. Prueba un rango de fechas más amplio."
+      },
+      "error": {
+        "title": "No se pudo cargar el informe",
+        "body": "Algo salió mal. Inténtalo de nuevo.",
+        "retry": "Reintentar"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Cada miembro recibe los permisos seleccionados abajo. A los correos nuevos se les envía por email una contraseña temporal.",
-      "createdSummary": "Espacio de trabajo creado para {ownerEmail} — {memberCount} miembro(s) añadido(s), {newAccountCount} cuenta(s) nueva(s) con contraseña temporal enviada por email."
+      "createdSummary": "Espacio de trabajo creado para {ownerEmail} — {memberCount} miembro(s) añadido(s), {newAccountCount} cuenta(s) nueva(s) con contraseña temporal enviada por email.",
+      "deleteDescription": "Todos los contactos, ajustes y datos de este espacio de trabajo se eliminarán de forma permanente unas 24 horas después de que confirmes. Puedes deshacerlo hasta que comience la eliminación. La plaza de espacio de trabajo del plan del propietario solo se recupera cuando termina la eliminación, al cabo de unas 24 horas.",
+      "ownerDeletionPending": "El propietario de este espacio de trabajo ha solicitado eliminar su cuenta, por lo que no se puede deshacer la eliminación del espacio por separado.",
+      "deletionRequestFailed": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+      "deleteConfirmHint": "Escribe <code>{name}</code> para confirmar."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Añadir foto o vídeo",
     "removeDestination": "Quitar destino",
     "customise": "Personalizar para este canal",
+    "backToSharedTitle": "¿Volver a usar el contenido compartido?",
+    "backToSharedBody": "Se eliminan el texto y los archivos propios de este canal y publicará el contenido compartido. Si vuelves a personalizarlo, empezará desde el contenido compartido.",
+    "backToSharedConfirm": "Usar el contenido compartido",
     "usesSharedContent": "Usa el contenido compartido",
     "channelText": "Texto para este canal",
     "channelTextPlaceholder": "Déjalo vacío para usar el texto compartido",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {No se puede leer este vídeo} other {No se puede leer esta imagen}}",
       "retry": "Reintentar",
       "uploadAnother": "{kind, select, video {Subir otro vídeo} other {Subir otra imagen}}",
-      "publishWait": "{kind, select, video {Espera a que termine de optimizarse el vídeo} other {Espera a que termine de optimizarse la imagen}}",
-      "scheduleHint": "{kind, select, video {La publicación saldrá cuando el vídeo esté optimizado} other {La publicación saldrá cuando la imagen esté optimizada}}"
+      "originalHint": "{kind, select, video {Aún se está optimizando: si no está listo al publicar, se publica el vídeo original} other {Aún se está optimizando: si no está lista al publicar, se publica la imagen original}}"
     },
     "changedElsewhere": {
       "title": "Esta publicación cambió en otro lugar",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot en pausa indefinidamente",
     "pause": "Pausar el bot",
     "invalidAmount": "Introduce un número entero de al menos 1, hasta 365 días en total."
+  },
+  "channelHealth": {
+    "tab": "Información de la integración",
+    "open": "Información de la integración",
+    "title": "Información de la integración",
+    "description": "Estado de la cuenta, el token y el webhook tal como lo informa el canal.",
+    "refresh": "Actualizar información",
+    "refreshing": "Actualizando…",
+    "refreshed": "Información del canal actualizada",
+    "refreshFailed": "No se pudo actualizar la información del canal",
+    "refreshHint": "Vuelve a leer la cuenta desde el canal y actualiza su nombre. El token de acceso no cambia.",
+    "loadFailed": "No se pudo cargar el estado del canal",
+    "checkedAt": "Actualizado {time}",
+    "source": {
+      "live": "Desde la API del canal",
+      "database": "Guardado en el sistema"
+    },
+    "databaseOnly": "Este canal no tiene una API para leer su cuenta, por lo que se muestran los datos guardados.",
+    "error": {
+      "authorization": "El canal rechazó el token guardado. Vuelve a conectar este canal.",
+      "api": "No se pudo leer el canal en este momento. Se muestran los datos guardados; inténtalo de nuevo más tarde."
+    },
+    "status": {
+      "ok": "Correcto",
+      "warning": "Requiere atención",
+      "error": "Problema",
+      "unknown": "Desconocido"
+    },
+    "sections": {
+      "checks": "Comprobaciones",
+      "details": "Detalles"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Abrir perfil"
+    },
+    "never": "No caduca nunca",
+    "tokenValid": "Válido",
+    "tokenInvalid": "No válido",
+    "items": {
+      "connection": "Estado de la conexión",
+      "totalContacts": "Total de contactos",
+      "token": "Token de acceso",
+      "tokenExpiresAt": "El token caduca",
+      "dataAccessExpiresAt": "El acceso a los datos caduca",
+      "scopes": "Permisos concedidos",
+      "webhook": "Suscripción al webhook",
+      "webhookUrl": "URL del webhook",
+      "webhookError": "Último error del webhook",
+      "pendingUpdates": "Actualizaciones pendientes",
+      "followers": "Seguidores",
+      "mediaCount": "Publicaciones",
+      "category": "Categoría",
+      "verified": "Verificado",
+      "accountType": "Tipo de cuenta",
+      "phoneNumber": "Número de teléfono",
+      "qualityRating": "Calificación de calidad",
+      "messagingLimit": "Límite de mensajes",
+      "nameStatus": "Estado del nombre visible",
+      "chatMode": "Modo de chat",
+      "provider": "Proveedor",
+      "accountStatus": "Estado de la cuenta",
+      "lastPolledAt": "Última comprobación del buzón",
+      "lastPollError": "Último error del buzón",
+      "connectedAt": "Conectado el"
+    }
   }
 }

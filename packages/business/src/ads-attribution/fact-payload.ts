@@ -1,8 +1,13 @@
+import { isExternalStoreSource } from "@chatbotx.io/database/partials"
 import type { WinningAdTouch } from "@chatbotx.io/database/repositories"
-import type { AttributionFactPayload } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
+import {
+  type AttributionFactPayload,
+  NO_ORDER_COLUMNS,
+} from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import type {
   AdvertisingAttributionFactModel,
   ContactInboxModel,
+  OrderModel,
 } from "@chatbotx.io/database/types"
 
 type FactIdentity = Pick<
@@ -24,6 +29,21 @@ export const adKeyOf = (touch: WinningAdTouch): string | null => {
   return touch.adGroupId ? `${touch.adGroupId}~${touch.adId}` : null
 }
 
+/** The columns that say which touch a fact is credited to. */
+const touchColumns = (
+  touch: WinningAdTouch | null,
+): Pick<
+  AttributionFactPayload,
+  "state" | "network" | "adKey" | "campaignId" | "referralEventId" | "touchAt"
+> => ({
+  state: touch ? "attributed" : "organic",
+  network: touch?.provider ?? null,
+  adKey: touch ? adKeyOf(touch) : null,
+  campaignId: touch?.campaignId ?? null,
+  referralEventId: touch?.id ?? null,
+  touchAt: touch?.occurredAt ?? null,
+})
+
 /** A fact credited to the winning touch, or to no ad when there is none. */
 export const buildFactPayload = (input: {
   identity: FactIdentity
@@ -40,12 +60,57 @@ export const buildFactPayload = (input: {
     contactInboxId: contactInbox.id,
     inboxId: contactInbox.inboxId,
     channel: touch?.channel ?? contactInbox.channel,
-    state: touch ? "attributed" : "organic",
-    network: touch?.provider ?? null,
-    adKey: touch ? adKeyOf(touch) : null,
-    campaignId: touch?.campaignId ?? null,
-    referralEventId: touch?.id ?? null,
-    touchAt: touch?.occurredAt ?? null,
+    ...touchColumns(touch),
+    ...NO_ORDER_COLUMNS,
+  }
+}
+
+/**
+ * The fact of an order, credited to the winning touch (any inbox of the
+ * contact) or to no ad. Credited to the touch's inbox and channel, else to the
+ * order's own. The accepted time is kept only when a local transition stamped
+ * it: a store sync stamps its own time, which says nothing about acceptance.
+ */
+export const buildOrderFactPayload = (input: {
+  order: Pick<
+    OrderModel,
+    | "id"
+    | "workspaceId"
+    | "contactInboxId"
+    | "inboxId"
+    | "channel"
+    | "source"
+    | "status"
+    | "paymentStatus"
+    | "acceptedAt"
+    | "total"
+    | "currency"
+    | "createdAt"
+  >
+  contactId: string
+  touch: WinningAdTouch | null
+  /** The inbox of the winning touch. */
+  touchInboxId: string | null
+}): AttributionFactPayload => {
+  const { order, touch } = input
+  const hasAcceptanceEvidence =
+    order.acceptedAt !== null && !isExternalStoreSource(order.source)
+  return {
+    workspaceId: order.workspaceId,
+    outcomeType: "orderCreated",
+    outcomeKey: order.id,
+    outcomeOccurredAt: order.createdAt,
+    contactId: input.contactId,
+    contactInboxId: order.contactInboxId,
+    inboxId: touch ? input.touchInboxId : order.inboxId,
+    channel: touch?.channel ?? order.channel,
+    ...touchColumns(touch),
+    orderStatus: order.status,
+    paymentStatus: order.paymentStatus,
+    orderAcceptedAt: hasAcceptanceEvidence ? order.acceptedAt : null,
+    orderAcceptedAtSource: hasAcceptanceEvidence ? "orderEvent" : null,
+    value: String(order.total),
+    currency: order.currency,
   }
 }
 
@@ -67,4 +132,10 @@ export const retractedPayload = (
   campaignId: stored.campaignId,
   referralEventId: stored.referralEventId,
   touchAt: stored.touchAt,
+  orderStatus: stored.orderStatus,
+  paymentStatus: stored.paymentStatus,
+  orderAcceptedAt: stored.orderAcceptedAt,
+  orderAcceptedAtSource: stored.orderAcceptedAtSource,
+  value: stored.value,
+  currency: stored.currency,
 })

@@ -520,6 +520,7 @@
     "messagesSent": "送信済みメッセージ",
     "selectRange": "期間を選択",
     "dateFilterPreset": "日付フィルターのプリセット",
+    "refresh": "更新",
     "noResults": "結果がありません。",
     "noData": "データがありません",
     "errorLogRetentionNotice": "エラーログは直近{days}日間のみ保持されます。",
@@ -4074,7 +4075,8 @@
       "automationRules": "自動化ルール",
       "groupResources": "リソース",
       "soon": "近日",
-      "backToMainMenu": "メインメニュー"
+      "backToMainMenu": "メインメニュー",
+      "time": "時間"
     },
     "soon": {
       "campaigns": "キャンペーン、広告セット、広告を1つのツリーで確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "まだ対応していません。ChatbotX は TikTok の承認を待っています。アカウントには何も変更はありません。",
       "reconnectRequired": "もう1つの権限を付与するには、再接続してください。"
+    },
+    "time": {
+      "filters": {
+        "network": "広告ネットワーク",
+        "allNetworks": "すべてのネットワーク",
+        "more": "フィルター（{count}）",
+        "fromHour": "開始時刻",
+        "toHour": "終了時刻"
+      },
+      "bucket": {
+        "label": "グループ化",
+        "day": "日",
+        "hour": "時間",
+        "hourDisabled": "時間別表示は31日以内の期間で利用できます"
+      },
+      "chart": {
+        "description": "広告からの電話番号、会話、新規注文の推移",
+        "phones": "広告からの電話番号",
+        "conversations": "広告からの会話",
+        "orders": "新規注文"
+      },
+      "table": {
+        "caption": "広告からの会話・電話番号・注文（期間別）",
+        "time": "期間",
+        "adConversations": "広告からの会話",
+        "networkConversations": "{network}からの会話",
+        "organic": "自然流入の会話",
+        "allConversations": "すべての会話",
+        "phones": "広告からの電話番号",
+        "newOrders": "新規注文",
+        "closedOrders": "成約した注文",
+        "unknownOrders": "不明な注文",
+        "closeRate": "成約率",
+        "revenue": "売上",
+        "total": "合計",
+        "helpLabel": "{column}について",
+        "help": {
+          "adConversations": "直前の7日間にどちら向きのダイレクトメッセージもない顧客のダイレクトメッセージ。7日以内のそのチャットでの最新の広告クリックに帰属します。",
+          "network": "同じ内容で、このネットワークの広告のみ。",
+          "organic": "直前の7日間にどちら向きのダイレクトメッセージもなく、7日以内にそのチャットでの広告クリックもない顧客のダイレクトメッセージ。",
+          "all": "広告からの会話とオーガニックの会話の合計。",
+          "phones": "広告クリックの後7日以内に、そのチャットで顧客が送信した電話番号。表の下の注記のとおりに集計します。",
+          "newOrders": "お客様がどのチャットでも広告をクリックしてから7日以内に作成された注文。最新のクリックに計上します。",
+          "closed": "そのクリックから7日以内に承認された新規注文で、キャンセルも返金もされていないもの。",
+          "unknown": "承認・発送・完了済みで承認時刻が不明な注文(ShopifyやWooCommerceの注文など)。成約率には含めません。",
+          "closeRate": "成約した注文を、新規注文から不明な注文を引いた数で割った値。",
+          "revenue": "成約した注文の合計。通貨ごとに1行で、合算しません。"
+        },
+        "phonesNote": {
+          "perAdClick": "同じ広告クリックの後に複数回番号を送信した顧客は、合計では1人として数えます。",
+          "perContact": "残した番号の数にかかわらず、お客様は合計で1回だけ数えます。",
+          "perMessage": "電話番号を含むメッセージはすべて数えます。"
+        }
+      },
+      "networkOther": "その他のネットワーク",
+      "provisional": "暫定",
+      "provisionalHint": "この数値は変わる可能性があります。クリックは最大72時間遅れて検出されることがあり、注文は後からキャンセルや返金される場合があります。",
+      "notCounted": "未集計：集計は{since}から開始",
+      "notCountedYet": "まだ集計されていません",
+      "unavailableWithNetwork": "広告ネットワークを選択している間は利用できません",
+      "notStarted": "集計はこの機能の公開後に始まります。数値はそれ以降の期間に表示されます。",
+      "empty": {
+        "title": "この期間に広告の動きはありません",
+        "body": "これらの条件で集計された項目はありません。より広い期間をお試しください。"
+      },
+      "error": {
+        "title": "レポートを読み込めませんでした",
+        "body": "問題が発生しました。もう一度お試しください。",
+        "retry": "再試行"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "すべてのメンバーに、以下で選択した権限が付与されます。新しいメールアドレスには、一時パスワードがメールで送信されます。",
-      "createdSummary": "{ownerEmail}のワークスペースを作成しました — {memberCount}人のメンバーを追加し、{newAccountCount}件の新規アカウントに一時パスワードをメールで送信しました。"
+      "createdSummary": "{ownerEmail}のワークスペースを作成しました — {memberCount}人のメンバーを追加し、{newAccountCount}件の新規アカウントに一時パスワードをメールで送信しました。",
+      "deleteDescription": "このワークスペースのすべての連絡先、設定、データは、確認してから約24時間後に完全に削除されます。削除が始まるまでは取り消せます。オーナーのプランのワークスペース枠は、約24時間後に削除が完了してから戻ります。",
+      "ownerDeletionPending": "このワークスペースのオーナーがアカウントの削除をリクエストしているため、ワークスペースの削除だけを取り消すことはできません。",
+      "deletionRequestFailed": "リクエストを完了できませんでした。もう一度お試しください。",
+      "deleteConfirmHint": "確認するには <code>{name}</code> と入力してください。"
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "写真または動画を追加",
     "removeDestination": "公開先を削除",
     "customise": "このチャネル用にカスタマイズ",
+    "backToSharedTitle": "共通の内容に戻しますか？",
+    "backToSharedBody": "このチャネル独自のテキストとファイルは削除され、共通の内容が投稿されます。再びカスタマイズすると共通の内容から始まります。",
+    "backToSharedConfirm": "共通の内容を使う",
     "usesSharedContent": "共通コンテンツを使用",
     "channelText": "このチャネル用のテキスト",
     "channelTextPlaceholder": "空欄の場合は共通テキストを使用します",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {この動画を読み込めません} other {この画像を読み込めません}}",
       "retry": "もう一度試す",
       "uploadAnother": "{kind, select, video {別の動画をアップロード} other {別の画像をアップロード}}",
-      "publishWait": "{kind, select, video {動画の最適化が終わるまでお待ちください} other {画像の最適化が終わるまでお待ちください}}",
-      "scheduleHint": "{kind, select, video {動画の最適化が完了したら投稿されます} other {画像の最適化が完了したら投稿されます}}"
+      "originalHint": "{kind, select, video {最適化中：投稿時に終わっていなければ元の動画が投稿されます} other {最適化中：投稿時に終わっていなければ元の画像が投稿されます}}"
     },
     "changedElsewhere": {
       "title": "この投稿は別の場所で変更されました",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "ボットは無期限で一時停止中",
     "pause": "ボットを一時停止",
     "invalidAmount": "1以上の整数を入力してください（合計365日まで）。"
+  },
+  "channelHealth": {
+    "tab": "連携情報",
+    "open": "連携情報",
+    "title": "連携情報",
+    "description": "チャネルが報告するアカウント、トークン、Webhook の状態です。",
+    "refresh": "情報を更新",
+    "refreshing": "更新中…",
+    "refreshed": "チャネル情報を更新しました",
+    "refreshFailed": "チャネル情報を更新できませんでした",
+    "refreshHint": "チャネルからアカウントを再取得し、名前を更新します。アクセストークンは変更されません。",
+    "loadFailed": "チャネルのヘルスを読み込めませんでした",
+    "checkedAt": "{time}に更新",
+    "source": {
+      "live": "チャネルの API から取得",
+      "database": "システムに保存済み"
+    },
+    "databaseOnly": "このチャネルにはアカウントを取得する API がないため、保存済みデータを表示しています。",
+    "error": {
+      "authorization": "チャネルが保存済みのトークンを拒否しました。このチャネルを再接続してください。",
+      "api": "現在チャネルを読み取れません。保存済みデータを表示しています。しばらくしてからもう一度お試しください。"
+    },
+    "status": {
+      "ok": "正常",
+      "warning": "要確認",
+      "error": "問題あり",
+      "unknown": "不明"
+    },
+    "sections": {
+      "checks": "チェック",
+      "details": "詳細"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "プロフィールを開く"
+    },
+    "never": "期限なし",
+    "tokenValid": "有効",
+    "tokenInvalid": "無効",
+    "items": {
+      "connection": "接続状態",
+      "totalContacts": "連絡先の合計",
+      "token": "アクセストークン",
+      "tokenExpiresAt": "トークンの有効期限",
+      "dataAccessExpiresAt": "データアクセスの有効期限",
+      "scopes": "付与された権限",
+      "webhook": "Webhook サブスクリプション",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "最後の Webhook エラー",
+      "pendingUpdates": "保留中の更新",
+      "followers": "フォロワー",
+      "mediaCount": "投稿",
+      "category": "カテゴリ",
+      "verified": "認証済み",
+      "accountType": "アカウントタイプ",
+      "phoneNumber": "電話番号",
+      "qualityRating": "品質評価",
+      "messagingLimit": "メッセージ送信上限",
+      "nameStatus": "表示名のステータス",
+      "chatMode": "チャットモード",
+      "provider": "プロバイダー",
+      "accountStatus": "アカウントのステータス",
+      "lastPolledAt": "最後のメールボックス確認",
+      "lastPollError": "最後のメールボックスエラー",
+      "connectedAt": "接続日"
+    }
   }
 }

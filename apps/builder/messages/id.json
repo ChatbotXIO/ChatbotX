@@ -520,6 +520,7 @@
     "messagesSent": "Pesan Terkirim",
     "selectRange": "Pilih rentang",
     "dateFilterPreset": "Preset filter tanggal",
+    "refresh": "Muat ulang",
     "noResults": "Tidak ada hasil.",
     "noData": "Tidak ada data",
     "errorLogRetentionNotice": "Hanya log kesalahan {days} hari terakhir yang disimpan.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Aturan otomatisasi",
       "groupResources": "Sumber daya",
       "soon": "Segera",
-      "backToMainMenu": "Menu utama"
+      "backToMainMenu": "Menu utama",
+      "time": "Waktu"
     },
     "soon": {
       "campaigns": "Lihat kampanye, set iklan, dan iklan dalam satu pohon, nyalakan atau matikan, serta ubah anggaran dan jadwal.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Belum didukung: ChatbotX sedang menunggu persetujuan TikTok. Tidak ada yang berubah di akun Anda.",
       "reconnectRequired": "Hubungkan ulang untuk memberikan satu izin tambahan."
+    },
+    "time": {
+      "filters": {
+        "network": "Jaringan iklan",
+        "allNetworks": "Semua jaringan",
+        "more": "Filter ({count})",
+        "fromHour": "Dari jam",
+        "toHour": "Sampai jam"
+      },
+      "bucket": {
+        "label": "Kelompokkan menurut",
+        "day": "Hari",
+        "hour": "Jam",
+        "hourDisabled": "Tampilan per jam memerlukan rentang maksimal 31 hari"
+      },
+      "chart": {
+        "description": "Nomor telepon, percakapan, dan pesanan baru dari iklan menurut waktu",
+        "phones": "Telepon dari iklan",
+        "conversations": "Percakapan dari iklan",
+        "orders": "Pesanan baru"
+      },
+      "table": {
+        "caption": "Percakapan, telepon, dan pesanan dari iklan menurut waktu",
+        "time": "Waktu",
+        "adConversations": "Percakapan dari iklan",
+        "networkConversations": "Percakapan dari {network}",
+        "organic": "Percakapan organik",
+        "allConversations": "Semua percakapan",
+        "phones": "Telepon dari iklan",
+        "newOrders": "Pesanan baru",
+        "closedOrders": "Pesanan selesai",
+        "unknownOrders": "Pesanan tidak diketahui",
+        "closeRate": "Tingkat penutupan",
+        "revenue": "Pendapatan",
+        "total": "Total",
+        "helpLabel": "Tentang {column}",
+        "help": {
+          "adConversations": "Pesan langsung pelanggan tanpa pesan langsung ke arah mana pun dalam 7 hari sebelumnya, dikreditkan ke klik iklan terbaru pada chat itu dalam 7 hari.",
+          "network": "Sama, hanya untuk iklan dari jaringan ini.",
+          "organic": "Pesan langsung pelanggan tanpa pesan langsung ke arah mana pun dalam 7 hari sebelumnya, dan tanpa klik iklan pada chat itu dalam 7 hari.",
+          "all": "Percakapan dari iklan dan percakapan organik digabung.",
+          "phones": "Nomor telepon yang dikirim pelanggan di chat dalam 7 hari setelah klik iklan pada chat itu, dihitung seperti dijelaskan catatan di bawah tabel.",
+          "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan pelanggan di chat mana pun, dikreditkan ke klik terbaru.",
+          "closed": "Pesanan baru yang diterima dalam 7 hari setelah klik itu, tidak dibatalkan dan tidak direfund.",
+          "unknown": "Pesanan yang diterima, dikirim, atau selesai tanpa waktu penerimaan yang diketahui, seperti pesanan Shopify atau WooCommerce. Tidak masuk rasio penutupan.",
+          "closeRate": "Pesanan ditutup dibagi pesanan baru dikurangi pesanan tidak diketahui.",
+          "revenue": "Total pesanan ditutup, satu baris per mata uang, tidak pernah dijumlahkan."
+        },
+        "phonesNote": {
+          "perAdClick": "Pelanggan yang mengirim nomor beberapa kali setelah klik iklan yang sama dihitung satu kali dalam total.",
+          "perContact": "Setiap pelanggan dihitung sekali dalam total, berapa pun nomor yang ditinggalkan.",
+          "perMessage": "Setiap pesan dengan nomor telepon dihitung."
+        }
+      },
+      "networkOther": "Jaringan lain",
+      "provisional": "Sementara",
+      "provisionalHint": "Angka ini masih bisa berubah: klik bisa terdeteksi hingga 72 jam kemudian dan pesanan bisa dibatalkan atau dikembalikan dananya setelahnya.",
+      "notCounted": "Belum dihitung: penghitungan dimulai {since}",
+      "notCountedYet": "Belum dihitung",
+      "unavailableWithNetwork": "Tidak tersedia saat jaringan iklan dipilih",
+      "notStarted": "Penghitungan dimulai setelah fitur ini dirilis. Angka muncul untuk waktu setelahnya.",
+      "empty": {
+        "title": "Tidak ada aktivitas iklan pada periode ini",
+        "body": "Tidak ada yang dihitung dengan filter ini. Coba rentang tanggal yang lebih luas."
+      },
+      "error": {
+        "title": "Laporan tidak dapat dimuat",
+        "body": "Terjadi kesalahan. Coba lagi.",
+        "retry": "Coba lagi"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Setiap anggota mendapatkan izin yang dipilih di bawah. Email baru menerima kata sandi sementara melalui email.",
-      "createdSummary": "Workspace dibuat untuk {ownerEmail} — {memberCount} anggota ditambahkan, {newAccountCount} akun baru dikirimi kata sandi sementara melalui email."
+      "createdSummary": "Workspace dibuat untuk {ownerEmail} — {memberCount} anggota ditambahkan, {newAccountCount} akun baru dikirimi kata sandi sementara melalui email.",
+      "deleteDescription": "Semua kontak, pengaturan, dan data ruang kerja ini akan dihapus secara permanen sekitar 24 jam setelah Anda mengonfirmasi. Anda dapat membatalkannya hingga penghapusan dimulai. Slot ruang kerja pada paket pemilik baru kembali setelah penghapusan selesai, sekitar 24 jam kemudian.",
+      "ownerDeletionPending": "Pemilik ruang kerja ini telah meminta penghapusan akunnya, sehingga penghapusan ruang kerja tidak dapat dibatalkan secara terpisah.",
+      "deletionRequestFailed": "Permintaan tidak dapat diselesaikan. Silakan coba lagi.",
+      "deleteConfirmHint": "Ketik <code>{name}</code> untuk mengonfirmasi."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Tambah foto atau video",
     "removeDestination": "Hapus tujuan",
     "customise": "Sesuaikan untuk saluran ini",
+    "backToSharedTitle": "Gunakan lagi konten bersama?",
+    "backToSharedBody": "Teks dan file khusus saluran ini dihapus dan saluran akan memposting konten bersama. Jika kustomisasi diaktifkan lagi, dimulai dari konten bersama.",
+    "backToSharedConfirm": "Gunakan konten bersama",
     "usesSharedContent": "Memakai konten bersama",
     "channelText": "Teks untuk saluran ini",
     "channelTextPlaceholder": "Kosongkan untuk memakai teks bersama",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Video ini tidak dapat dibaca} other {Gambar ini tidak dapat dibaca}}",
       "retry": "Coba lagi",
       "uploadAnother": "{kind, select, video {Unggah video lain} other {Unggah gambar lain}}",
-      "publishWait": "{kind, select, video {Tunggu hingga video selesai dioptimalkan} other {Tunggu hingga gambar selesai dioptimalkan}}",
-      "scheduleHint": "{kind, select, video {Postingan akan terbit setelah video dioptimalkan} other {Postingan akan terbit setelah gambar dioptimalkan}}"
+      "originalHint": "{kind, select, video {Masih dioptimalkan: jika belum siap saat diposting, video asli yang diposting} other {Masih dioptimalkan: jika belum siap saat diposting, gambar asli yang diposting}}"
     },
     "changedElsewhere": {
       "title": "Postingan ini diubah di tempat lain",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot dijeda tanpa batas waktu",
     "pause": "Jeda bot",
     "invalidAmount": "Masukkan bilangan bulat minimal 1, total maksimal 365 hari."
+  },
+  "channelHealth": {
+    "tab": "Info integrasi",
+    "open": "Info integrasi",
+    "title": "Info integrasi",
+    "description": "Status akun, token, dan webhook sesuai laporan kanal.",
+    "refresh": "Segarkan info",
+    "refreshing": "Menyegarkan…",
+    "refreshed": "Info kanal disegarkan",
+    "refreshFailed": "Tidak dapat menyegarkan info kanal",
+    "refreshHint": "Membaca ulang akun dari kanal dan memperbarui namanya. Access token tidak diubah.",
+    "loadFailed": "Tidak dapat memuat kesehatan kanal",
+    "checkedAt": "Diperbarui {time}",
+    "source": {
+      "live": "Dari API saluran",
+      "database": "Tersimpan di sistem"
+    },
+    "databaseOnly": "Kanal ini tidak memiliki API untuk membaca akunnya, sehingga data tersimpan ditampilkan.",
+    "error": {
+      "authorization": "Kanal menolak token yang tersimpan. Hubungkan ulang kanal ini.",
+      "api": "Kanal tidak dapat dibaca saat ini. Data tersimpan ditampilkan; coba lagi nanti."
+    },
+    "status": {
+      "ok": "Sehat",
+      "warning": "Perlu perhatian",
+      "error": "Masalah",
+      "unknown": "Tidak diketahui"
+    },
+    "sections": {
+      "checks": "Pemeriksaan",
+      "details": "Detail"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Buka profil"
+    },
+    "never": "Tidak pernah kedaluwarsa",
+    "tokenValid": "Valid",
+    "tokenInvalid": "Tidak valid",
+    "items": {
+      "connection": "Status koneksi",
+      "totalContacts": "Total Kontak",
+      "token": "Access token",
+      "tokenExpiresAt": "Token kedaluwarsa",
+      "dataAccessExpiresAt": "Akses data kedaluwarsa",
+      "scopes": "Izin yang diberikan",
+      "webhook": "Langganan webhook",
+      "webhookUrl": "URL webhook",
+      "webhookError": "Error webhook terakhir",
+      "pendingUpdates": "Pembaruan tertunda",
+      "followers": "Pengikut",
+      "mediaCount": "Postingan",
+      "category": "Kategori",
+      "verified": "Terverifikasi",
+      "accountType": "Jenis akun",
+      "phoneNumber": "Nomor telepon",
+      "qualityRating": "Peringkat kualitas",
+      "messagingLimit": "Batas pesan",
+      "nameStatus": "Status nama tampilan",
+      "chatMode": "Mode obrolan",
+      "provider": "Penyedia",
+      "accountStatus": "Status akun",
+      "lastPolledAt": "Pengecekan kotak surat terakhir",
+      "lastPollError": "Error kotak surat terakhir",
+      "connectedAt": "Terhubung pada"
+    }
   }
 }

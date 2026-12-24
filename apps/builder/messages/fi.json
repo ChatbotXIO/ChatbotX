@@ -520,6 +520,7 @@
     "messagesSent": "Lähetetyt viestit",
     "selectRange": "Valitse aikaväli",
     "dateFilterPreset": "Päivämääräsuodattimen esiasetus",
+    "refresh": "Päivitä",
     "noResults": "Ei tuloksia.",
     "noData": "Ei tietoja",
     "errorLogRetentionNotice": "Vain viimeisten {days} päivän virhelokit säilytetään.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automaatiosäännöt",
       "groupResources": "Resurssit",
       "soon": "Pian",
-      "backToMainMenu": "Päävalikko"
+      "backToMainMenu": "Päävalikko",
+      "time": "Aika"
     },
     "soon": {
       "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Ei vielä tuettu: ChatbotX odottaa TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
       "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden."
+    },
+    "time": {
+      "filters": {
+        "network": "Mainosverkosto",
+        "allNetworks": "Kaikki verkostot",
+        "more": "Suodattimet ({count})",
+        "fromHour": "Alkaen tunnista",
+        "toHour": "Päättyen tuntiin"
+      },
+      "bucket": {
+        "label": "Ryhmittele",
+        "day": "Päivä",
+        "hour": "Tunti",
+        "hourDisabled": "Tuntinäkymä vaatii enintään 31 päivän jakson"
+      },
+      "chart": {
+        "description": "Mainoksista tulleet puhelinnumerot, keskustelut ja uudet tilaukset ajan mukaan",
+        "phones": "Puhelinnumerot mainoksista",
+        "conversations": "Keskustelut mainoksista",
+        "orders": "Uudet tilaukset"
+      },
+      "table": {
+        "caption": "Mainoksista tulleet keskustelut, puhelinnumerot ja tilaukset ajan mukaan",
+        "time": "Aika",
+        "adConversations": "Keskustelut mainoksista",
+        "networkConversations": "{network}-keskustelut",
+        "organic": "Orgaaniset keskustelut",
+        "allConversations": "Kaikki keskustelut",
+        "phones": "Puhelinnumerot mainoksista",
+        "newOrders": "Uudet tilaukset",
+        "closedOrders": "Päätetyt tilaukset",
+        "unknownOrders": "Tuntemattomat tilaukset",
+        "closeRate": "Päättymisprosentti",
+        "revenue": "Liikevaihto",
+        "total": "Yhteensä",
+        "helpLabel": "Tietoa: {column}",
+        "help": {
+          "adConversations": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, hyvitetään kyseisen keskustelun uusimmalle mainosklikille 7 päivän sisällä.",
+          "network": "Sama, vain tämän verkon mainoksille.",
+          "organic": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, eikä kyseisessä keskustelussa ole ollut mainosklikkiä 7 päivän sisällä.",
+          "all": "Mainoksista tulleet ja orgaaniset keskustelut yhteensä.",
+          "phones": "Puhelinnumerot, jotka asiakkaat lähettivät keskustelussa 7 päivän sisällä kyseisen keskustelun mainosklikin jälkeen, laskettuna taulukon alla olevan huomautuksen mukaan.",
+          "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta missä tahansa chatissa, hyvitetty uusimmalle klikkaukselle.",
+          "closed": "Uudet tilaukset, jotka hyväksyttiin 7 päivän sisällä tuosta klikkauksesta, ei peruttu eikä hyvitetty.",
+          "unknown": "Hyväksytyt, lähetetyt tai valmistuneet tilaukset ilman tiedossa olevaa hyväksymisaikaa, kuten Shopify- tai WooCommerce-tilaukset. Ei mukana päättymisprosentissa.",
+          "closeRate": "Suljetut tilaukset jaettuna uusilla tilauksilla miinus tuntemattomat tilaukset.",
+          "revenue": "Suljettujen tilausten summa, yksi rivi valuuttaa kohti, ei koskaan yhteenlaskettuna."
+        },
+        "phonesNote": {
+          "perAdClick": "Asiakas, joka lähettää numeroita useita kertoja saman mainosklikin jälkeen, lasketaan summaan kerran.",
+          "perContact": "Jokainen asiakas lasketaan summaan kerran riippumatta siitä, montako numeroa hän jättää.",
+          "perMessage": "Jokainen puhelinnumeron sisältävä viesti lasketaan."
+        }
+      },
+      "networkOther": "Muu verkosto",
+      "provisional": "Alustava",
+      "provisionalHint": "Nämä luvut voivat vielä muuttua: klikkaus voidaan tunnistaa jopa 72 tuntia myöhässä, ja tilaus voidaan perua tai hyvittää myöhemmin.",
+      "notCounted": "Ei laskettu: laskenta alkaa {since}",
+      "notCountedYet": "Ei vielä laskettu",
+      "unavailableWithNetwork": "Ei saatavilla, kun mainosverkosto on valittu",
+      "notStarted": "Laskenta alkaa, kun ominaisuus on otettu käyttöön. Luvut näkyvät sen jälkeiselle ajalle.",
+      "empty": {
+        "title": "Ei mainostoimintaa tällä jaksolla",
+        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä."
+      },
+      "error": {
+        "title": "Raporttia ei voitu ladata",
+        "body": "Jokin meni pieleen. Yritä uudelleen.",
+        "retry": "Yritä uudelleen"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Jokainen jäsen saa alla valitut oikeudet. Uudet sähköpostiosoitteet saavat väliaikaisen salasanan sähköpostitse.",
-      "createdSummary": "Työtila luotu käyttäjälle {ownerEmail} — {memberCount} jäsentä lisätty, {newAccountCount} uudelle tilille lähetettiin väliaikainen salasana sähköpostitse."
+      "createdSummary": "Työtila luotu käyttäjälle {ownerEmail} — {memberCount} jäsentä lisätty, {newAccountCount} uudelle tilille lähetettiin väliaikainen salasana sähköpostitse.",
+      "deleteDescription": "Kaikki tämän työtilan yhteystiedot, asetukset ja tiedot poistetaan pysyvästi noin 24 tunnin kuluttua vahvistuksesta. Voit kumota tämän, kunnes poistaminen alkaa. Omistajan paketin työtilapaikka vapautuu vasta, kun poisto on valmis, noin 24 tunnin kuluttua.",
+      "ownerDeletionPending": "Tämän työtilan omistaja on pyytänyt tilinsä poistamista, joten työtilan poistoa ei voi kumota erikseen.",
+      "deletionRequestFailed": "Pyyntöä ei voitu suorittaa. Yritä uudelleen.",
+      "deleteConfirmHint": "Kirjoita <code>{name}</code> vahvistaaksesi."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Lisää kuva tai video",
     "removeDestination": "Poista kohde",
     "customise": "Mukauta tälle kanavalle",
+    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
+    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
+    "backToSharedConfirm": "Käytä yhteistä sisältöä",
     "usesSharedContent": "Käyttää yhteistä sisältöä",
     "channelText": "Teksti tälle kanavalle",
     "channelTextPlaceholder": "Jätä tyhjäksi käyttääksesi yhteistä tekstiä",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Tätä videota ei voi lukea} other {Tätä kuvaa ei voi lukea}}",
       "retry": "Yritä uudelleen",
       "uploadAnother": "{kind, select, video {Lataa toinen video} other {Lataa toinen kuva}}",
-      "publishWait": "{kind, select, video {Odota, että video on optimoitu} other {Odota, että kuva on optimoitu}}",
-      "scheduleHint": "{kind, select, video {Julkaisu lähtee, kun video on optimoitu} other {Julkaisu lähtee, kun kuva on optimoitu}}"
+      "originalHint": "{kind, select, video {Optimoidaan vielä: jos se ei ole valmis julkaisuhetkellä, julkaistaan alkuperäinen video} other {Optimoidaan vielä: jos se ei ole valmis julkaisuhetkellä, julkaistaan alkuperäinen kuva}}"
     },
     "changedElsewhere": {
       "title": "Julkaisua on muokattu muualla",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Botti on keskeytetty toistaiseksi",
     "pause": "Keskeytä botti",
     "invalidAmount": "Anna kokonaisluku, vähintään 1, yhteensä enintään 365 päivää."
+  },
+  "channelHealth": {
+    "tab": "Integraation tiedot",
+    "open": "Integraation tiedot",
+    "title": "Integraation tiedot",
+    "description": "Tilin, tunnuksen ja webhookin tila kanavan ilmoittamana.",
+    "refresh": "Päivitä tiedot",
+    "refreshing": "Päivitetään…",
+    "refreshed": "Kanavan tiedot päivitetty",
+    "refreshFailed": "Kanavan tietojen päivitys epäonnistui",
+    "refreshHint": "Lukee tilin uudelleen kanavalta ja päivittää sen nimen. Käyttöoikeustunnus ei muutu.",
+    "loadFailed": "Kanavan tilan lataus epäonnistui",
+    "checkedAt": "Päivitetty {time}",
+    "source": {
+      "live": "Kanavan API:sta",
+      "database": "Tallennettu järjestelmään"
+    },
+    "databaseOnly": "Tällä kanavalla ei ole API:a tilin lukemiseen, joten näytetään tallennetut tiedot.",
+    "error": {
+      "authorization": "Kanava hylkäsi tallennetun tunnuksen. Yhdistä kanava uudelleen.",
+      "api": "Kanavaa ei voitu lukea juuri nyt. Näytetään tallennetut tiedot; yritä myöhemmin uudelleen."
+    },
+    "status": {
+      "ok": "Kunnossa",
+      "warning": "Vaatii huomiota",
+      "error": "Ongelma",
+      "unknown": "Tuntematon"
+    },
+    "sections": {
+      "checks": "Tarkistukset",
+      "details": "Tiedot"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Avaa profiili"
+    },
+    "never": "Ei vanhene koskaan",
+    "tokenValid": "Voimassa",
+    "tokenInvalid": "Ei voimassa",
+    "items": {
+      "connection": "Yhteyden tila",
+      "totalContacts": "Yhteystietoja yhteensä",
+      "token": "Käyttöoikeustunnus",
+      "tokenExpiresAt": "Tunnus vanhenee",
+      "dataAccessExpiresAt": "Tietojen käyttöoikeus vanhenee",
+      "scopes": "Myönnetyt oikeudet",
+      "webhook": "Webhook-tilaus",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Viimeisin webhook-virhe",
+      "pendingUpdates": "Odottavat päivitykset",
+      "followers": "Seuraajat",
+      "mediaCount": "Julkaisut",
+      "category": "Luokka",
+      "verified": "Vahvistettu",
+      "accountType": "Tilin tyyppi",
+      "phoneNumber": "Puhelinnumero",
+      "qualityRating": "Laatuluokitus",
+      "messagingLimit": "Viestirajoitus",
+      "nameStatus": "Näyttönimen tila",
+      "chatMode": "Chat-tila",
+      "provider": "Palveluntarjoaja",
+      "accountStatus": "Tilin tila",
+      "lastPolledAt": "Viimeisin postilaatikon tarkistus",
+      "lastPollError": "Viimeisin postilaatikon virhe",
+      "connectedAt": "Yhdistetty"
+    }
   }
 }

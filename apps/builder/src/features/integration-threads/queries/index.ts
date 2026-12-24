@@ -4,7 +4,7 @@ import type { IntegrationThreadsModel } from "@chatbotx.io/database/types"
 /** What the settings table renders. Rows carry `auth`, so never return them whole. */
 export type IntegrationThreadsListItem = Pick<
   IntegrationThreadsModel,
-  "id" | "name" | "tokenRefreshError"
+  "id" | "inboxId" | "name" | "tokenRefreshError"
 >
 
 export const listIntegrationThreads = async ({
@@ -19,6 +19,7 @@ export const listIntegrationThreads = async ({
   return {
     data: data.map((row) => ({
       id: row.id,
+      inboxId: row.inboxId,
       name: row.name,
       tokenRefreshError: row.tokenRefreshError,
     })),

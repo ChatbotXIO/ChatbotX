@@ -22,7 +22,7 @@ export const mediaLibraryFilePublicResource = mediaLibraryFileResource
     status: z
       .enum(["processing", "ready", "failed"])
       .describe(
-        "`processing`: the server is checking an image or video for the networks and may replace it with a converted copy (`url` and `size` then change); watch `status` until `ready`. `failed`: it cannot be used (see `statusReason`). Posts can use a `ready` file; one that is `processing` blocks publishing now (409 `mediaProcessing`).",
+        "`processing`: the server is checking an image or video for the networks and may replace it with a converted copy (`url` and `size` then change); watch `status` until `ready`. `failed`: it cannot be used (see `statusReason`). A post that carries a `processing` file is not held back: if the file is still `processing` when the post goes out, its original is published.",
       ),
     statusReason: z
       .string()

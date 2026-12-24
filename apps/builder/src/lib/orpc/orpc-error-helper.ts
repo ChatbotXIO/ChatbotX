@@ -180,8 +180,6 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "aiVideoDailyLimit",
   "aiVideoDisabled",
   "aiVideoNotConnected",
-  // A refused "publish now" lists the files still being optimized in `data.fileIds`.
-  "mediaProcessing",
   "pageProfileRebuildTooSoon",
   "mediaKindUnavailable",
   "aiNotConnected",
@@ -1029,18 +1027,6 @@ export const possibleErrorsOnChangingSocialPost = {
   socialPostNotPublishable: {
     message: "Only a draft or scheduled post can be published",
     status: 409,
-  },
-  mediaProcessing: {
-    message:
-      "A file of this post is still being optimized; publish when it is ready, or schedule the post",
-    status: 409,
-    data: z.object({
-      fileIds: z
-        .string()
-        .describe(
-          "Comma-separated ids of the Media Library files still `processing`, such as `12,34`: wait until `mediaLibrary.getFile` shows them `ready`.",
-        ),
-    }),
   },
   socialPostContentInvalid: {
     message: "A destination cannot publish the post as composed",

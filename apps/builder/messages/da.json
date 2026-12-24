@@ -520,6 +520,7 @@
     "messagesSent": "Sendte beskeder",
     "selectRange": "Vælg interval",
     "dateFilterPreset": "Forudindstillet datofilter",
+    "refresh": "Opdater",
     "noResults": "Ingen resultater.",
     "noData": "Ingen data",
     "errorLogRetentionNotice": "Kun fejllogs fra de seneste {days} dage gemmes.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatiseringsregler",
       "groupResources": "Ressourcer",
       "soon": "Snart",
-      "backToMainMenu": "Hovedmenu"
+      "backToMainMenu": "Hovedmenu",
+      "time": "Tid"
     },
     "soon": {
       "campaigns": "Se dine kampagner, annoncesæt og annoncer i ét træ, slå dem til eller fra, og redigér budgetter og tidsplaner.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Understøttes ikke endnu: ChatbotX venter på TikToks godkendelse. Intet er ændret på din konto.",
       "reconnectRequired": "Opret forbindelsen igen for at give én tilladelse mere."
+    },
+    "time": {
+      "filters": {
+        "network": "Annoncenetværk",
+        "allNetworks": "Alle netværk",
+        "more": "Filtre ({count})",
+        "fromHour": "Fra time",
+        "toHour": "Til time"
+      },
+      "bucket": {
+        "label": "Gruppér efter",
+        "day": "Dag",
+        "hour": "Time",
+        "hourDisabled": "Timevisning kræver en periode på højst 31 dage"
+      },
+      "chart": {
+        "description": "Telefonnumre, samtaler og nye ordrer fra annoncer over tid",
+        "phones": "Telefonnumre fra annoncer",
+        "conversations": "Samtaler fra annoncer",
+        "orders": "Nye ordrer"
+      },
+      "table": {
+        "caption": "Samtaler, telefonnumre og ordrer fra annoncer efter tid",
+        "time": "Tid",
+        "adConversations": "Samtaler fra annoncer",
+        "networkConversations": "Samtaler fra {network}",
+        "organic": "Organiske samtaler",
+        "allConversations": "Alle samtaler",
+        "phones": "Telefonnumre fra annoncer",
+        "newOrders": "Nye ordrer",
+        "closedOrders": "Afsluttede ordrer",
+        "unknownOrders": "Ukendte ordrer",
+        "closeRate": "Afslutningsrate",
+        "revenue": "Omsætning",
+        "total": "I alt",
+        "helpLabel": "Om {column}",
+        "help": {
+          "adConversations": "En kundes direkte besked uden nogen direkte besked i nogen af retningerne i de 7 dage før, tilskrevet det seneste annonceklik på den chat inden for 7 dage.",
+          "network": "Det samme, kun for annoncer fra dette netværk.",
+          "organic": "En kundes direkte besked uden nogen direkte besked i nogen af retningerne i de 7 dage før og uden annonceklik på den chat inden for 7 dage.",
+          "all": "Samtaler fra annoncer og organiske samtaler samlet.",
+          "phones": "Telefonnumre, som kunder sendte i en chat inden for 7 dage efter et annonceklik på den chat, talt som noten under tabellen forklarer.",
+          "newOrders": "Ordrer oprettet inden for 7 dage efter kundens annonceklik på en vilkårlig chat, tilskrevet det nyeste klik.",
+          "closed": "Nye ordrer accepteret inden for 7 dage efter det klik, ikke annulleret og ikke refunderet.",
+          "unknown": "Ordrer accepteret, sendt eller gennemført uden kendt accepttidspunkt, fx fra Shopify eller WooCommerce. Ikke med i afslutningsraten.",
+          "closeRate": "Lukkede ordrer divideret med nye ordrer minus ukendte ordrer.",
+          "revenue": "Sum af lukkede ordrer, en linje pr. valuta, aldrig lagt sammen."
+        },
+        "phonesNote": {
+          "perAdClick": "En kunde, der sender numre flere gange efter det samme annonceklik, tælles én gang i totalen.",
+          "perContact": "Hver kunde tælles én gang i totalen, uanset hvor mange numre kunden efterlader.",
+          "perMessage": "Hver besked med et telefonnummer tælles."
+        }
+      },
+      "networkOther": "Andet netværk",
+      "provisional": "Foreløbig",
+      "provisionalHint": "Disse tal kan stadig ændre sig: Et klik kan opdages op til 72 timer senere, og en ordre kan senere blive annulleret eller refunderet.",
+      "notCounted": "Ikke talt: Optællingen starter {since}",
+      "notCountedYet": "Endnu ikke talt",
+      "unavailableWithNetwork": "Ikke tilgængelig, når et annoncenetværk er valgt",
+      "notStarted": "Optællingen starter, efter at funktionen er udrullet. Tal vises for tiden efter.",
+      "empty": {
+        "title": "Ingen annonceaktivitet i denne periode",
+        "body": "Intet blev talt med disse filtre. Prøv en bredere periode."
+      },
+      "error": {
+        "title": "Rapporten kunne ikke indlæses",
+        "body": "Noget gik galt. Prøv igen.",
+        "retry": "Prøv igen"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Hvert medlem får de tilladelser, der er valgt nedenfor. Nye e-mails får tilsendt en midlertidig adgangskode.",
-      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode."
+      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode.",
+      "deleteDescription": "Alle kontakter, indstillinger og data i dette arbejdsområde slettes permanent cirka 24 timer efter, at du bekræfter. Du kan fortryde, indtil sletningen begynder. Pladsen til arbejdsområdet i ejerens abonnement frigives først, når sletningen er færdig, efter cirka 24 timer.",
+      "ownerDeletionPending": "Ejeren af dette arbejdsområde har bedt om at få slettet sin konto, så sletningen af arbejdsområdet kan ikke fortrydes separat.",
+      "deletionRequestFailed": "Anmodningen kunne ikke gennemføres. Prøv igen.",
+      "deleteConfirmHint": "Skriv <code>{name}</code> for at bekræfte."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Tilføj foto eller video",
     "removeDestination": "Fjern destination",
     "customise": "Tilpas til denne kanal",
+    "backToSharedTitle": "Brug det fælles indhold igen?",
+    "backToSharedBody": "Kanalens egen tekst og filer fjernes, og den udgiver det fælles indhold. Slår du tilpasning til igen, starter den fra det fælles indhold.",
+    "backToSharedConfirm": "Brug det fælles indhold",
     "usesSharedContent": "Bruger det delte indhold",
     "channelText": "Tekst til denne kanal",
     "channelTextPlaceholder": "Lad feltet stå tomt for at bruge den delte tekst",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Kan ikke læse denne video} other {Kan ikke læse dette billede}}",
       "retry": "Prøv igen",
       "uploadAnother": "{kind, select, video {Upload en anden video} other {Upload et andet billede}}",
-      "publishWait": "{kind, select, video {Vent, til videoen er optimeret} other {Vent, til billedet er optimeret}}",
-      "scheduleHint": "{kind, select, video {Opslaget udgives, når videoen er optimeret} other {Opslaget udgives, når billedet er optimeret}}"
+      "originalHint": "{kind, select, video {Optimeres stadig: er den ikke klar, når opslaget udgives, udgives den originale video} other {Optimeres stadig: er det ikke klar, når opslaget udgives, udgives det originale billede}}"
     },
     "changedElsewhere": {
       "title": "Opslaget er ændret et andet sted",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Botten er sat på pause på ubestemt tid",
     "pause": "Sæt botten på pause",
     "invalidAmount": "Indtast et helt tal på mindst 1, i alt højst 365 dage."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, token- og webhook-status som rapporteret af kanalen.",
+    "refresh": "Opdater info",
+    "refreshing": "Opdaterer…",
+    "refreshed": "Kanalinfo opdateret",
+    "refreshFailed": "Kanalinfo kunne ikke opdateres",
+    "refreshHint": "Læser kontoen igen fra kanalen og opdaterer navnet. Adgangstokenet ændres ikke.",
+    "loadFailed": "Kanalstatus kunne ikke indlæses",
+    "checkedAt": "Opdateret {time}",
+    "source": {
+      "live": "Fra kanalens API",
+      "database": "Gemt i systemet"
+    },
+    "databaseOnly": "Denne kanal har ingen API til at læse sin konto, så gemte data vises.",
+    "error": {
+      "authorization": "Kanalen afviste det gemte token. Forbind kanalen igen.",
+      "api": "Kanalen kunne ikke læses lige nu. Gemte data vises; prøv igen senere."
+    },
+    "status": {
+      "ok": "Sund",
+      "warning": "Kræver opmærksomhed",
+      "error": "Problem",
+      "unknown": "Ukendt"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Detaljer"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Åbn profil"
+    },
+    "never": "Udløber aldrig",
+    "tokenValid": "Gyldig",
+    "tokenInvalid": "Ugyldig",
+    "items": {
+      "connection": "Forbindelsesstatus",
+      "totalContacts": "Kontakter i alt",
+      "token": "Adgangstoken",
+      "tokenExpiresAt": "Token udløber",
+      "dataAccessExpiresAt": "Dataadgang udløber",
+      "scopes": "Tildelte tilladelser",
+      "webhook": "Webhook-abonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Seneste webhook-fejl",
+      "pendingUpdates": "Afventende opdateringer",
+      "followers": "Følgere",
+      "mediaCount": "Opslag",
+      "category": "Kategori",
+      "verified": "Verificeret",
+      "accountType": "Kontotype",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Kvalitetsvurdering",
+      "messagingLimit": "Beskedgrænse",
+      "nameStatus": "Status for visningsnavn",
+      "chatMode": "Chattilstand",
+      "provider": "Udbyder",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Seneste postkassetjek",
+      "lastPollError": "Seneste postkassefejl",
+      "connectedAt": "Forbundet den"
+    }
   }
 }

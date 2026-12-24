@@ -887,7 +887,8 @@
       "automationRules": "Reguli de automatizare",
       "groupResources": "Resurse",
       "soon": "În curând",
-      "backToMainMenu": "Meniu principal"
+      "backToMainMenu": "Meniu principal",
+      "time": "Timp"
     },
     "soon": {
       "campaigns": "Vezi campaniile, seturile de anunțuri și anunțurile într-un singur arbore, pornește-le sau oprește-le și editează bugetele și programările.",
@@ -1208,6 +1209,76 @@
     "errors": {
       "notYetAvailable": "Încă nesuportat: ChatbotX așteaptă aprobarea TikTok. Nimic nu s-a schimbat în contul tău.",
       "reconnectRequired": "Reconectează-te pentru a acorda încă o permisiune."
+    },
+    "time": {
+      "filters": {
+        "network": "Rețea de reclame",
+        "allNetworks": "Toate rețelele",
+        "more": "Filtre ({count})",
+        "fromHour": "De la ora",
+        "toHour": "Până la ora"
+      },
+      "bucket": {
+        "label": "Grupează după",
+        "day": "Zi",
+        "hour": "Oră",
+        "hourDisabled": "Vizualizarea pe ore necesită un interval de maximum 31 de zile"
+      },
+      "chart": {
+        "description": "Telefoane, conversații și comenzi noi din reclame în timp",
+        "phones": "Telefoane din reclame",
+        "conversations": "Conversații din reclame",
+        "orders": "Comenzi noi"
+      },
+      "table": {
+        "caption": "Conversații, telefoane și comenzi din reclame în timp",
+        "time": "Timp",
+        "adConversations": "Conversații din reclame",
+        "networkConversations": "Conversații din {network}",
+        "organic": "Conversații organice",
+        "allConversations": "Toate conversațiile",
+        "phones": "Telefoane din reclame",
+        "newOrders": "Comenzi noi",
+        "closedOrders": "Comenzi încheiate",
+        "unknownOrders": "Comenzi necunoscute",
+        "closeRate": "Rata de încheiere",
+        "revenue": "Venituri",
+        "total": "Total",
+        "helpLabel": "Despre {column}",
+        "help": {
+          "adConversations": "Mesajul direct al unui client fără niciun mesaj direct, în niciun sens, în ultimele 7 zile, atribuit celui mai recent clic pe o reclamă din acel chat în decurs de 7 zile.",
+          "network": "La fel, doar pentru reclamele acestei rețele.",
+          "organic": "Mesajul direct al unui client fără niciun mesaj direct, în niciun sens, în ultimele 7 zile și fără clic pe o reclamă din acel chat în decurs de 7 zile.",
+          "all": "Conversațiile din reclame și cele organice, împreună.",
+          "phones": "Numerele de telefon trimise de clienți într-un chat în decurs de 7 zile după un clic pe o reclamă din acel chat, numărate așa cum explică nota de sub tabel.",
+          "newOrders": "Comenzi create în 7 zile după un clic pe reclamă al clientului în orice chat, atribuite celui mai recent clic.",
+          "closed": "Comenzi noi acceptate în 7 zile după acel clic, neanulate și nerambursate.",
+          "unknown": "Comenzi acceptate, expediate sau finalizate fără oră de acceptare cunoscută, cum sunt cele din Shopify sau WooCommerce. Nu intră în rata de închidere.",
+          "closeRate": "Comenzi închise împărțite la comenzi noi minus comenzi necunoscute.",
+          "revenue": "Totalul comenzilor închise, o linie pe monedă, niciodată însumate."
+        },
+        "phonesNote": {
+          "perAdClick": "Un client care trimite numere de mai multe ori după același clic pe o reclamă este numărat o singură dată în total.",
+          "perContact": "Fiecare client este numărat o dată în total, indiferent câte numere lasă.",
+          "perMessage": "Fiecare mesaj cu un număr de telefon este numărat."
+        }
+      },
+      "networkOther": "Altă rețea",
+      "provisional": "Provizoriu",
+      "provisionalHint": "Aceste cifre se pot schimba încă: un clic poate fi detectat cu până la 72 de ore întârziere, iar o comandă poate fi anulată sau rambursată ulterior.",
+      "notCounted": "Nenumărat: numărarea începe {since}",
+      "notCountedYet": "Încă nenumărat",
+      "unavailableWithNetwork": "Indisponibil când este aleasă o rețea de reclame",
+      "notStarted": "Numărarea începe după lansarea acestei funcții. Cifrele apar pentru perioada de după.",
+      "empty": {
+        "title": "Nicio activitate de reclame în această perioadă",
+        "body": "Nu s-a numărat nimic cu aceste filtre. Încearcă un interval mai larg."
+      },
+      "error": {
+        "title": "Raportul nu a putut fi încărcat",
+        "body": "Ceva nu a mers. Încearcă din nou.",
+        "retry": "Încearcă din nou"
+      }
     }
   },
   "googleSheets": {
@@ -2148,6 +2219,7 @@
     "messagesSent": "Mesaje trimise",
     "selectRange": "Selectează intervalul",
     "dateFilterPreset": "Presetare filtru de dată",
+    "refresh": "Reîmprospătează",
     "noResults": "Niciun rezultat.",
     "noData": "Nu există date",
     "errorLogRetentionNotice": "Se păstrează doar jurnalele de erori din ultimele {days} zile.",
@@ -8918,7 +8990,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Fiecare membru primește permisiunile selectate mai jos. E-mailurile noi primesc prin e-mail o parolă temporară.",
-      "createdSummary": "Spațiu de lucru creat pentru {ownerEmail} — {memberCount} membri adăugați, {newAccountCount} conturi noi au primit prin e-mail o parolă temporară."
+      "createdSummary": "Spațiu de lucru creat pentru {ownerEmail} — {memberCount} membri adăugați, {newAccountCount} conturi noi au primit prin e-mail o parolă temporară.",
+      "deleteDescription": "Toate contactele, setările și datele acestui spațiu de lucru vor fi șterse definitiv la aproximativ 24 de ore după confirmare. Poți anula până când începe ștergerea. Locul pentru spațiu de lucru din planul proprietarului revine abia după finalizarea ștergerii, după aproximativ 24 de ore.",
+      "ownerDeletionPending": "Proprietarul acestui spațiu de lucru a cerut ștergerea contului său, așa că ștergerea spațiului nu poate fi anulată separat.",
+      "deletionRequestFailed": "Solicitarea nu a putut fi finalizată. Încercați din nou.",
+      "deleteConfirmHint": "Tastați <code>{name}</code> pentru confirmare."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Adaugă fotografie sau videoclip",
     "removeDestination": "Elimină destinația",
     "customise": "Personalizează pentru acest canal",
+    "backToSharedTitle": "Folosești din nou conținutul comun?",
+    "backToSharedBody": "Textul și fișierele proprii ale acestui canal sunt șterse și va publica conținutul comun. Dacă reactivezi personalizarea, pornește de la conținutul comun.",
+    "backToSharedConfirm": "Folosește conținutul comun",
     "usesSharedContent": "Folosește conținutul comun",
     "channelText": "Text pentru acest canal",
     "channelTextPlaceholder": "Lasă gol pentru a folosi textul comun",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Acest videoclip nu poate fi citit} other {Această imagine nu poate fi citită}}",
       "retry": "Încearcă din nou",
       "uploadAnother": "{kind, select, video {Încarcă alt videoclip} other {Încarcă altă imagine}}",
-      "publishWait": "{kind, select, video {Așteaptă finalizarea optimizării videoclipului} other {Așteaptă finalizarea optimizării imaginii}}",
-      "scheduleHint": "{kind, select, video {Postarea va fi publicată după optimizarea videoclipului} other {Postarea va fi publicată după optimizarea imaginii}}"
+      "originalHint": "{kind, select, video {Se optimizează încă: dacă nu e gata la publicare, se publică videoclipul original} other {Se optimizează încă: dacă nu e gata la publicare, se publică imaginea originală}}"
     },
     "changedElsewhere": {
       "title": "Postarea a fost modificată în altă parte",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Botul este în pauză pe termen nedefinit",
     "pause": "Pune botul pe pauză",
     "invalidAmount": "Introduceți un număr întreg de cel puțin 1, în total cel mult 365 de zile."
+  },
+  "channelHealth": {
+    "tab": "Informații integrare",
+    "open": "Informații integrare",
+    "title": "Informații integrare",
+    "description": "Starea contului, a tokenului și a webhook-ului, așa cum o raportează canalul.",
+    "refresh": "Actualizează informațiile",
+    "refreshing": "Se actualizează…",
+    "refreshed": "Informațiile canalului au fost actualizate",
+    "refreshFailed": "Informațiile canalului nu au putut fi actualizate",
+    "refreshHint": "Citește din nou contul din canal și îi actualizează numele. Tokenul de acces nu se modifică.",
+    "loadFailed": "Starea canalului nu a putut fi încărcată",
+    "checkedAt": "Actualizat {time}",
+    "source": {
+      "live": "Din API-ul canalului",
+      "database": "Salvat în sistem"
+    },
+    "databaseOnly": "Acest canal nu are API pentru citirea contului, așa că sunt afișate datele salvate.",
+    "error": {
+      "authorization": "Canalul a refuzat tokenul salvat. Reconectează acest canal.",
+      "api": "Canalul nu a putut fi citit acum. Sunt afișate datele salvate; încearcă din nou mai târziu."
+    },
+    "status": {
+      "ok": "Funcțional",
+      "warning": "Necesită atenție",
+      "error": "Problemă",
+      "unknown": "Necunoscut"
+    },
+    "sections": {
+      "checks": "Verificări",
+      "details": "Detalii"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Deschide profilul"
+    },
+    "never": "Nu expiră niciodată",
+    "tokenValid": "Valid",
+    "tokenInvalid": "Nevalid",
+    "items": {
+      "connection": "Starea conexiunii",
+      "totalContacts": "Total contacte",
+      "token": "Token de acces",
+      "tokenExpiresAt": "Tokenul expiră",
+      "dataAccessExpiresAt": "Accesul la date expiră",
+      "scopes": "Permisiuni acordate",
+      "webhook": "Abonare webhook",
+      "webhookUrl": "URL webhook",
+      "webhookError": "Ultima eroare webhook",
+      "pendingUpdates": "Actualizări în așteptare",
+      "followers": "Urmăritori",
+      "mediaCount": "Postări",
+      "category": "Categorie",
+      "verified": "Verificat",
+      "accountType": "Tip cont",
+      "phoneNumber": "Număr de telefon",
+      "qualityRating": "Evaluare calitate",
+      "messagingLimit": "Limită de mesaje",
+      "nameStatus": "Starea numelui afișat",
+      "chatMode": "Mod chat",
+      "provider": "Furnizor",
+      "accountStatus": "Starea contului",
+      "lastPolledAt": "Ultima verificare a căsuței",
+      "lastPollError": "Ultima eroare a căsuței",
+      "connectedAt": "Conectat la"
+    }
   }
 }

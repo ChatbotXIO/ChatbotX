@@ -562,6 +562,7 @@
     "messagesSent": "Göndərilmiş mesajlar",
     "selectRange": "Aralıq seç",
     "dateFilterPreset": "Hazır tarix süzgəci",
+    "refresh": "Yenilə",
     "noResults": "Nəticə tapılmadı.",
     "noData": "Məlumat yoxdur",
     "errorLogRetentionNotice": "Yalnız son {days} günün xəta qeydləri saxlanılır.",
@@ -5058,7 +5059,8 @@
       "automationRules": "Avtomatlaşdırma qaydaları",
       "groupResources": "Resurslar",
       "soon": "Tezliklə",
-      "backToMainMenu": "Əsas menyu"
+      "backToMainMenu": "Əsas menyu",
+      "time": "Vaxt"
     },
     "soon": {
       "campaigns": "Kampaniyalarınızı, reklam qruplarınızı və reklamlarınızı bir ağacda görün, onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
@@ -5379,6 +5381,76 @@
     "errors": {
       "notYetAvailable": "Hələ dəstəklənmir: ChatbotX TikTok-un təsdiqini gözləyir. Hesabınızda heç nə dəyişməyib.",
       "reconnectRequired": "Bir əlavə icazə vermək üçün yenidən qoşulun."
+    },
+    "time": {
+      "filters": {
+        "network": "Reklam şəbəkəsi",
+        "allNetworks": "Bütün şəbəkələr",
+        "more": "Filtrlər ({count})",
+        "fromHour": "Saatdan",
+        "toHour": "Saata"
+      },
+      "bucket": {
+        "label": "Qruplaşdır",
+        "day": "Gün",
+        "hour": "Saat",
+        "hourDisabled": "Saatlıq görünüş ən çox 31 günlük aralıq tələb edir"
+      },
+      "chart": {
+        "description": "Reklamlardan gələn telefonlar, söhbətlər və yeni sifarişlər zamana görə",
+        "phones": "Reklamlardan telefonlar",
+        "conversations": "Reklamlardan söhbətlər",
+        "orders": "Yeni sifarişlər"
+      },
+      "table": {
+        "caption": "Reklamlardan söhbətlər, telefonlar və sifarişlər zamana görə",
+        "time": "Vaxt",
+        "adConversations": "Reklamlardan gələn söhbətlər",
+        "networkConversations": "{network} söhbətləri",
+        "organic": "Üzvi söhbətlər",
+        "allConversations": "Bütün söhbətlər",
+        "phones": "Reklamlardan telefonlar",
+        "newOrders": "Yeni sifarişlər",
+        "closedOrders": "Bağlanmış sifarişlər",
+        "unknownOrders": "Naməlum sifarişlər",
+        "closeRate": "Bağlanma dərəcəsi",
+        "revenue": "Gəlir",
+        "total": "Cəmi",
+        "helpLabel": "{column} haqqında",
+        "help": {
+          "adConversations": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesaj olmadan göndərdiyi birbaşa mesaj, həmin çatda 7 gün ərzindəki ən son reklam klikinə aid edilir.",
+          "network": "Eynisi, yalnız bu şəbəkənin reklamları üçün.",
+          "organic": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesaj olmadan göndərdiyi birbaşa mesaj və həmin çatda 7 gün ərzində reklam klikinin olmaması.",
+          "all": "Reklamlardan gələn və üzvi söhbətlərin cəmi.",
+          "phones": "Müştərilərin çatda həmin çatdakı reklam klikindən sonrakı 7 gün ərzində göndərdiyi telefon nömrələri, cədvəlin altındakı qeydin izah etdiyi kimi sayılır.",
+          "newOrders": "Müştərinin istənilən çatda reklam klikindən sonra 7 gün ərzində yaradılan sifarişlər; ən yeni klikə aid edilir.",
+          "closed": "Həmin klikdən sonra 7 gün ərzində qəbul edilmiş, ləğv edilməmiş və geri ödənilməmiş yeni sifarişlər.",
+          "unknown": "Qəbul vaxtı məlum olmayan qəbul edilmiş, göndərilmiş və ya tamamlanmış sifarişlər, məsələn Shopify və ya WooCommerce sifarişləri. Bağlanma faizinə daxil edilmir.",
+          "closeRate": "Bağlanmış sifarişlərin yeni sifarişlərdən məlum olmayanlar çıxılmış sayına bölünməsi.",
+          "revenue": "Bağlanmış sifarişlərin cəmi, hər valyutaya bir sətir, heç vaxt toplanmır."
+        },
+        "phonesNote": {
+          "perAdClick": "Eyni reklam klikindən sonra bir neçə dəfə nömrə göndərən müştəri yekunda bir dəfə sayılır.",
+          "perContact": "Hər müştəri nə qədər nömrə qoyursa qoysun, cəmdə bir dəfə sayılır.",
+          "perMessage": "Telefon nömrəsi olan hər mesaj sayılır."
+        }
+      },
+      "networkOther": "Digər şəbəkə",
+      "provisional": "Müvəqqəti",
+      "provisionalHint": "Bu rəqəmlər hələ dəyişə bilər: klik 72 saata qədər gec aşkar oluna bilər, sifariş isə sonradan ləğv edilə və ya geri qaytarıla bilər.",
+      "notCounted": "Hesablanmayıb: hesablama {since} tarixində başlayır",
+      "notCountedYet": "Hələ hesablanmayıb",
+      "unavailableWithNetwork": "Reklam şəbəkəsi seçiləndə əlçatan deyil",
+      "notStarted": "Hesablama bu funksiya yayımlandıqdan sonra başlayır. Rəqəmlər ondan sonrakı vaxt üçün görünür.",
+      "empty": {
+        "title": "Bu dövrdə reklam fəaliyyəti yoxdur",
+        "body": "Bu filtrlərlə heç nə hesablanmayıb. Daha geniş tarix aralığını sınayın."
+      },
+      "error": {
+        "title": "Hesabat yüklənmədi",
+        "body": "Xəta baş verdi. Yenidən cəhd edin.",
+        "retry": "Yenidən cəhd et"
+      }
     }
   },
   "googleSheets": {
@@ -9710,7 +9782,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Hər üzv aşağıda seçilmiş icazələri alır. Yeni e-poçtlara e-poçtla müvəqqəti parol göndərilir.",
-      "createdSummary": "{ownerEmail} üçün iş sahəsi yaradıldı — {memberCount} üzv əlavə edildi, {newAccountCount} yeni hesaba müvəqqəti parol e-poçtla göndərildi."
+      "createdSummary": "{ownerEmail} üçün iş sahəsi yaradıldı — {memberCount} üzv əlavə edildi, {newAccountCount} yeni hesaba müvəqqəti parol e-poçtla göndərildi.",
+      "deleteDescription": "Bu iş sahəsinin bütün kontaktları, parametrləri və məlumatları təsdiqinizdən təxminən 24 saat sonra həmişəlik silinəcək. Silinmə başlayana qədər bunu geri ala bilərsiniz. Sahibin planındakı iş sahəsi yeri yalnız silinmə bitdikdə, təxminən 24 saatdan sonra boşalır.",
+      "ownerDeletionPending": "Bu iş sahəsinin sahibi hesabının silinməsini tələb edib, ona görə iş sahəsinin silinməsini ayrıca geri almaq mümkün deyil.",
+      "deletionRequestFailed": "Sorğu tamamlana bilmədi. Yenidən cəhd edin.",
+      "deleteConfirmHint": "Təsdiq etmək üçün <code>{name}</code> yazın."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Foto və ya video əlavə et",
     "removeDestination": "Təyinatı sil",
     "customise": "Bu kanal üçün fərdiləşdir",
+    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
+    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
+    "backToSharedConfirm": "Ümumi məzmundan istifadə et",
     "usesSharedContent": "Ortaq məzmundan istifadə edir",
     "channelText": "Bu kanal üçün mətn",
     "channelTextPlaceholder": "Ortaq mətndən istifadə üçün boş saxlayın",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Bu videonu oxumaq mümkün olmadı} other {Bu şəkli oxumaq mümkün olmadı}}",
       "retry": "Yenidən cəhd et",
       "uploadAnother": "{kind, select, video {Başqa video yüklə} other {Başqa şəkil yüklə}}",
-      "publishWait": "{kind, select, video {Videonun optimallaşdırılmasını gözləyin} other {Şəklin optimallaşdırılmasını gözləyin}}",
-      "scheduleHint": "{kind, select, video {Paylaşım video optimallaşdırıldıqdan sonra dərc olunacaq} other {Paylaşım şəkil optimallaşdırıldıqdan sonra dərc olunacaq}}"
+      "originalHint": "{kind, select, video {Optimallaşdırılır: paylaşım vaxtı hazır olmasa, orijinal video paylaşılır} other {Optimallaşdırılır: paylaşım vaxtı hazır olmasa, orijinal şəkil paylaşılır}}"
     },
     "changedElsewhere": {
       "title": "Bu paylaşım başqa yerdə dəyişdirilib",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot qeyri-müəyyən müddətə dayandırılıb",
     "pause": "Botu dayandır",
     "invalidAmount": "Ən azı 1 olan tam ədəd daxil edin, cəmi ən çox 365 gün."
+  },
+  "channelHealth": {
+    "tab": "İnteqrasiya məlumatı",
+    "open": "İnteqrasiya məlumatı",
+    "title": "İnteqrasiya məlumatı",
+    "description": "Kanalın bildirdiyi hesab, token və webhook vəziyyəti.",
+    "refresh": "Məlumatı yenilə",
+    "refreshing": "Yenilənir…",
+    "refreshed": "Kanal məlumatı yeniləndi",
+    "refreshFailed": "Kanal məlumatını yeniləmək mümkün olmadı",
+    "refreshHint": "Hesabı kanaldan yenidən oxuyur və adını yeniləyir. Giriş tokeni dəyişmir.",
+    "loadFailed": "Kanalın sağlamlığını yükləmək mümkün olmadı",
+    "checkedAt": "Yeniləndi {time}",
+    "source": {
+      "live": "Kanalın API-sindən",
+      "database": "Sistemdə saxlanılıb"
+    },
+    "databaseOnly": "Bu kanalın hesabı oxumaq üçün API-si yoxdur, buna görə saxlanmış məlumat göstərilir.",
+    "error": {
+      "authorization": "Kanal saxlanmış tokeni rədd etdi. Bu kanalı yenidən qoşun.",
+      "api": "Kanalı indi oxumaq mümkün olmadı. Saxlanmış məlumat göstərilir; sonra yenidən cəhd edin."
+    },
+    "status": {
+      "ok": "Sağlamdır",
+      "warning": "Diqqət tələb edir",
+      "error": "Problem",
+      "unknown": "Naməlum"
+    },
+    "sections": {
+      "checks": "Yoxlamalar",
+      "details": "Təfərrüatlar"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profili aç"
+    },
+    "never": "Heç vaxt bitmir",
+    "tokenValid": "Etibarlı",
+    "tokenInvalid": "Etibarsız",
+    "items": {
+      "connection": "Bağlantı vəziyyəti",
+      "totalContacts": "Kontaktların ümumi sayı",
+      "token": "Giriş tokeni",
+      "tokenExpiresAt": "Tokenin bitmə vaxtı",
+      "dataAccessExpiresAt": "Məlumat girişinin bitmə vaxtı",
+      "scopes": "Verilmiş icazələr",
+      "webhook": "Webhook abunəliyi",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "Son webhook xətası",
+      "pendingUpdates": "Gözləyən yeniləmələr",
+      "followers": "İzləyicilər",
+      "mediaCount": "Paylaşımlar",
+      "category": "Kateqoriya",
+      "verified": "Təsdiqlənib",
+      "accountType": "Hesab növü",
+      "phoneNumber": "Telefon nömrəsi",
+      "qualityRating": "Keyfiyyət reytinqi",
+      "messagingLimit": "Mesaj limiti",
+      "nameStatus": "Görünən adın statusu",
+      "chatMode": "Çat rejimi",
+      "provider": "Provayder",
+      "accountStatus": "Hesab statusu",
+      "lastPolledAt": "Son poçt qutusu yoxlaması",
+      "lastPollError": "Son poçt qutusu xətası",
+      "connectedAt": "Qoşulma tarixi"
+    }
   }
 }

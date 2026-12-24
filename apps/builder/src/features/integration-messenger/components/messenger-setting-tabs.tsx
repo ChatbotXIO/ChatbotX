@@ -27,6 +27,10 @@ const TAB_CONFIGS: readonly TabConfig[] = [
     value: "comment-helpers",
     translationKey: "messenger.tabs.commentHelpers",
   },
+  {
+    value: "health",
+    translationKey: "channelHealth.tab",
+  },
 ] as const
 
 export const MessengerSettingTabs = memo(

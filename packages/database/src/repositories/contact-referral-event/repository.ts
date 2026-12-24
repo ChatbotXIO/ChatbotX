@@ -69,6 +69,7 @@ export type ContactAdTouch = Pick<
 export type WinningAdTouch = Pick<
   ContactReferralEventModel,
   | "id"
+  | "contactInboxId"
   | "channel"
   | "provider"
   | "occurredAt"
@@ -244,6 +245,43 @@ export type LatestAdTouchPin = {
 export const latestAdTouchKey = (pin: LatestAdTouchPin): string =>
   JSON.stringify([pin.contactInboxId, pin.clickId || null, pin.adId || null])
 
+/** The newest ad touch within `scope` that wins an outcome at `at` (exact timestamptz text). */
+const selectWinningAdTouch = async (
+  workspaceId: string,
+  scope: SQL | undefined,
+  at: string,
+  tx: DatabaseClient,
+): Promise<WinningAdTouch | null> => {
+  const outcomeAt = sql`${at}::timestamptz`
+  const [row] = await tx
+    .select({
+      id: contactReferralEventModel.id,
+      contactInboxId: contactReferralEventModel.contactInboxId,
+      channel: contactReferralEventModel.channel,
+      provider: contactReferralEventModel.provider,
+      occurredAt: contactReferralEventModel.occurredAt,
+      adId: contactReferralEventModel.adId,
+      campaignId: contactReferralEventModel.campaignId,
+      adGroupId: contactReferralEventModel.adGroupId,
+    })
+    .from(contactReferralEventModel)
+    .where(
+      and(
+        adTouchScope(workspaceId),
+        scope,
+        sql`${contactReferralEventModel.occurredAt} >= ${outcomeAt} - ${AD_TOUCH_LOOKBACK_MS}::float8 * interval '1 millisecond'`,
+        sql`${contactReferralEventModel.occurredAt} <= ${outcomeAt}`,
+        sql`${contactReferralEventModel.createdAt} <= ${outcomeAt} + ${AD_TOUCH_LATE_DETECTION_MS}::float8 * interval '1 millisecond'`,
+      ),
+    )
+    .orderBy(
+      desc(contactReferralEventModel.occurredAt),
+      desc(contactReferralEventModel.id),
+    )
+    .limit(1)
+  return row ?? null
+}
+
 export const contactReferralEventRepository = {
   /**
    * The ad touch an outcome at `at` (exact timestamptz text) is credited to:
@@ -256,33 +294,29 @@ export const contactReferralEventRepository = {
     input: { workspaceId: string; contactInboxId: string; at: string },
     tx: DatabaseClient = db,
   ): Promise<WinningAdTouch | null> {
-    const at = sql`${input.at}::timestamptz`
-    const [row] = await tx
-      .select({
-        id: contactReferralEventModel.id,
-        channel: contactReferralEventModel.channel,
-        provider: contactReferralEventModel.provider,
-        occurredAt: contactReferralEventModel.occurredAt,
-        adId: contactReferralEventModel.adId,
-        campaignId: contactReferralEventModel.campaignId,
-        adGroupId: contactReferralEventModel.adGroupId,
-      })
-      .from(contactReferralEventModel)
-      .where(
-        and(
-          adTouchScope(input.workspaceId),
-          eq(contactReferralEventModel.contactInboxId, input.contactInboxId),
-          sql`${contactReferralEventModel.occurredAt} >= ${at} - ${AD_TOUCH_LOOKBACK_MS}::float8 * interval '1 millisecond'`,
-          sql`${contactReferralEventModel.occurredAt} <= ${at}`,
-          sql`${contactReferralEventModel.createdAt} <= ${at} + ${AD_TOUCH_LATE_DETECTION_MS}::float8 * interval '1 millisecond'`,
-        ),
-      )
-      .orderBy(
-        desc(contactReferralEventModel.occurredAt),
-        desc(contactReferralEventModel.id),
-      )
-      .limit(1)
-    return row ?? null
+    return await selectWinningAdTouch(
+      input.workspaceId,
+      eq(contactReferralEventModel.contactInboxId, input.contactInboxId),
+      input.at,
+      tx,
+    )
+  },
+
+  /**
+   * The same winner as {@link findWinningAdTouch}, over every contact inbox of
+   * the contact: an order is credited to the contact's newest ad touch on any
+   * inbox. Served by `ContactReferralEvent_workspaceId_contactId_occurredAt_idx`.
+   */
+  async findWinningAdTouchForContact(
+    input: { workspaceId: string; contactId: string; at: string },
+    tx: DatabaseClient = db,
+  ): Promise<WinningAdTouch | null> {
+    return await selectWinningAdTouch(
+      input.workspaceId,
+      eq(contactReferralEventModel.contactId, input.contactId),
+      input.at,
+      tx,
+    )
   },
 
   /** `null` when the touch was already recorded (webhook retry, repeat lookup). */

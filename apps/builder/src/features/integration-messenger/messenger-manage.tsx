@@ -15,6 +15,8 @@ import { useTranslations } from "next-intl"
 import { use } from "react"
 import { TokenRefreshErrorIcon } from "@/components/token-refresh-error-icon"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { useChannelReconnectResult } from "@/hooks/use-channel-reconnect-result"
 import { MessengerDisconnect } from "./components/messenger-disconnect"
@@ -72,28 +74,38 @@ export function MessengerManage({
               <TableRow key={integrationMessenger.id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {integrationMessenger.tokenRefreshError && (
-                      <TokenRefreshErrorIcon
-                        message={integrationMessenger.tokenRefreshError}
-                      />
-                    )}
-                    {integrationMessenger.name}
+                    <div className="flex items-center gap-2">
+                      {integrationMessenger.tokenRefreshError && (
+                        <TokenRefreshErrorIcon
+                          message={integrationMessenger.tokenRefreshError}
+                        />
+                      )}
+                      {integrationMessenger.name}
+                    </div>
+                    <InboxContactCountCell
+                      inboxId={integrationMessenger.inboxId}
+                    />
                   </div>
                 </TableCell>
-                <TableCell className="flex w-50 justify-end gap-2">
-                  <MessengerReconnect
-                    integrationMessenger={integrationMessenger}
-                  />
-                  <Button size="sm" variant="secondary">
-                    <Link
-                      href={`/space/${workspaceId}/messengers/${integrationMessenger.id}/edit`}
-                    >
-                      {t("actions.manage")}
-                    </Link>
-                  </Button>
-                  <MessengerDisconnect
-                    integrationMessenger={integrationMessenger}
-                  />
+                <TableCell className="w-50">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet
+                      inboxId={integrationMessenger.inboxId}
+                    />
+                    <MessengerReconnect
+                      integrationMessenger={integrationMessenger}
+                    />
+                    <Button size="sm" variant="secondary">
+                      <Link
+                        href={`/space/${workspaceId}/messengers/${integrationMessenger.id}/edit`}
+                      >
+                        {t("actions.manage")}
+                      </Link>
+                    </Button>
+                    <MessengerDisconnect
+                      integrationMessenger={integrationMessenger}
+                    />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

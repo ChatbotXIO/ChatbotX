@@ -1,6 +1,7 @@
 import type { HiddenFeature } from "@chatbotx.io/database/partials"
 import {
   ChartNoAxesColumnIcon,
+  ClockIcon,
   CrosshairIcon,
   type LucideIcon,
   MegaphoneIcon,
@@ -18,6 +19,7 @@ import { ADS_SOON_PAGES, type AdsSoonSlug } from "./ads-soon-pages"
 type AdsNavLabelKey =
   | "ads.nav.overview"
   | "ads.nav.adPerformance"
+  | "ads.nav.time"
   | "ads.nav.clickToMessage"
   | "ads.nav.leads"
   | "ads.nav.conversions"
@@ -78,8 +80,8 @@ const isMetaReportVisible = (context: AdsMenuContext) =>
 const isConversionsVisible = (context: AdsMenuContext) =>
   canReadAds(context) && !isHidden(context, "ads.google")
 
-/** Connections lists Meta Ads and Google Ads: with both hidden it would be an empty page. */
-const isConnectionsVisible = (context: AdsMenuContext) =>
+/** Connections lists Meta Ads and Google Ads, and Time counts every network: with both hidden neither has anything to show. */
+const isAnyNetworkVisible = (context: AdsMenuContext) =>
   canReadAds(context) &&
   (isMetaVisible(context) || !isHidden(context, "ads.google"))
 
@@ -106,6 +108,12 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         path: "ad-performance",
         icon: MegaphoneIcon,
         isVisible: isMetaReportVisible,
+      },
+      {
+        labelKey: "ads.nav.time",
+        path: "time",
+        icon: ClockIcon,
+        isVisible: isAnyNetworkVisible,
       },
       soonItem("campaigns"),
       {
@@ -146,7 +154,7 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         labelKey: "ads.nav.connections",
         path: "connections",
         icon: SettingsIcon,
-        isVisible: isConnectionsVisible,
+        isVisible: isAnyNetworkVisible,
       },
     ],
   },

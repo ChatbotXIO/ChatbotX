@@ -10,6 +10,8 @@ import { queueNames } from "../../lib/types"
 const AdsAttributionJobAction = {
   message: "message",
   recount: "recount",
+  order: "order",
+  contactOrders: "contactOrders",
 } as const
 
 /** An inbound message that may have started a conversation or carried a phone number. */
@@ -43,9 +45,32 @@ export type AdsAttributionRecountJobData = {
   }
 }
 
+/** Re-derives the fact of one order from its current state (created, changed or deleted). */
+export type AdsAttributionOrderJobData = {
+  type: typeof AdsAttributionJobAction.order
+  data: { workspaceId: string; orderId: string }
+}
+
+/** Where the next page of a contact's orders resumes: the last order id handled. */
+export type AdsAttributionContactOrdersCursor = { orderId: string }
+
+/** Re-derives the facts of a contact's orders created in a time range (ISO). */
+export type AdsAttributionContactOrdersJobData = {
+  type: typeof AdsAttributionJobAction.contactOrders
+  data: {
+    workspaceId: string
+    contactId: string
+    from: string
+    to: string
+    cursor?: AdsAttributionContactOrdersCursor
+  }
+}
+
 export type AdsAttributionJobData =
   | AdsAttributionMessageJobData
   | AdsAttributionRecountJobData
+  | AdsAttributionOrderJobData
+  | AdsAttributionContactOrdersJobData
 
 const ADS_ATTRIBUTION_ATTEMPTS = 5
 const ADS_ATTRIBUTION_BACKOFF_MS = 10_000
@@ -91,4 +116,26 @@ export const buildAdsAttributionRecountJob = (
 } => ({
   name: AdsAttributionJobAction.recount,
   data: { type: AdsAttributionJobAction.recount, data },
+})
+
+/** No custom id: a later change of the same order must queue its own recount. */
+export const buildAdsAttributionOrderJob = (
+  data: AdsAttributionOrderJobData["data"],
+): {
+  name: typeof AdsAttributionJobAction.order
+  data: AdsAttributionOrderJobData
+} => ({
+  name: AdsAttributionJobAction.order,
+  data: { type: AdsAttributionJobAction.order, data },
+})
+
+/** No custom id, like the message recount. */
+export const buildAdsAttributionContactOrdersJob = (
+  data: AdsAttributionContactOrdersJobData["data"],
+): {
+  name: typeof AdsAttributionJobAction.contactOrders
+  data: AdsAttributionContactOrdersJobData
+} => ({
+  name: AdsAttributionJobAction.contactOrders,
+  data: { type: AdsAttributionJobAction.contactOrders, data },
 })

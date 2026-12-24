@@ -467,6 +467,7 @@
     "conversationsMovedToHumanOrBot": "Konversationer flyttade till människa/bot",
     "date": "Datum",
     "dateFilterPreset": "Förinställt datumfilter",
+    "refresh": "Uppdatera",
     "fallback": "Reservsvar",
     "firstResponseTime": "Tid till första svar",
     "followUpConversations": "Konversationer för uppföljning",
@@ -2391,7 +2392,8 @@
       "automationRules": "Automatiseringsregler",
       "groupResources": "Resurser",
       "soon": "Snart",
-      "backToMainMenu": "Huvudmeny"
+      "backToMainMenu": "Huvudmeny",
+      "time": "Tid"
     },
     "soon": {
       "campaigns": "Se dina kampanjer, annonsuppsättningar och annonser i ett träd, slå på eller av dem och redigera budgetar och scheman.",
@@ -2712,6 +2714,76 @@
     "errors": {
       "notYetAvailable": "Stöds inte ännu: ChatbotX väntar på TikToks godkännande. Inget har ändrats på ditt konto.",
       "reconnectRequired": "Anslut igen för att ge ytterligare ett tillstånd."
+    },
+    "time": {
+      "filters": {
+        "network": "Annonsnätverk",
+        "allNetworks": "Alla nätverk",
+        "more": "Filter ({count})",
+        "fromHour": "Från timme",
+        "toHour": "Till timme"
+      },
+      "bucket": {
+        "label": "Gruppera efter",
+        "day": "Dag",
+        "hour": "Timme",
+        "hourDisabled": "Timvyn kräver ett intervall på högst 31 dagar"
+      },
+      "chart": {
+        "description": "Telefonnummer, konversationer och nya beställningar från annonser över tid",
+        "phones": "Telefonnummer från annonser",
+        "conversations": "Konversationer från annonser",
+        "orders": "Nya beställningar"
+      },
+      "table": {
+        "caption": "Konversationer, telefonnummer och beställningar från annonser per tid",
+        "time": "Tid",
+        "adConversations": "Konversationer från annonser",
+        "networkConversations": "Konversationer från {network}",
+        "organic": "Organiska konversationer",
+        "allConversations": "Alla konversationer",
+        "phones": "Telefonnummer från annonser",
+        "newOrders": "Nya beställningar",
+        "closedOrders": "Avslutade beställningar",
+        "unknownOrders": "Okända beställningar",
+        "closeRate": "Avslutsfrekvens",
+        "revenue": "Intäkter",
+        "total": "Totalt",
+        "helpLabel": "Om {column}",
+        "help": {
+          "adConversations": "En kunds direktmeddelande utan något direktmeddelande åt något håll under de 7 dagarna före, tillskrivet det senaste annonsklicket på den chatten inom 7 dagar.",
+          "network": "Samma sak, bara för annonser från det här nätverket.",
+          "organic": "En kunds direktmeddelande utan något direktmeddelande åt något håll under de 7 dagarna före och utan annonsklick på den chatten inom 7 dagar.",
+          "all": "Konversationer från annonser och organiska konversationer tillsammans.",
+          "phones": "Telefonnummer som kunder skickade i en chatt inom 7 dagar efter ett annonsklick på den chatten, räknade som anteckningen under tabellen förklarar.",
+          "newOrders": "Beställningar skapade inom 7 dagar efter kundens annonsklick i valfri chatt, tillskrivna det senaste klicket.",
+          "closed": "Nya beställningar som godkänts inom 7 dagar efter det klicket, inte avbrutna och inte återbetalda.",
+          "unknown": "Godkända, skickade eller slutförda beställningar utan känd godkännandetid, till exempel från Shopify eller WooCommerce. Ingår inte i avslutsandelen.",
+          "closeRate": "Avslutade beställningar delat med nya beställningar minus okända beställningar.",
+          "revenue": "Summan av avslutade beställningar, en rad per valuta, aldrig sammanlagda."
+        },
+        "phonesNote": {
+          "perAdClick": "En kund som skickar nummer flera gånger efter samma annonsklick räknas en gång i totalen.",
+          "perContact": "Varje kund räknas en gång i totalen, oavsett hur många nummer kunden lämnar.",
+          "perMessage": "Varje meddelande med ett telefonnummer räknas."
+        }
+      },
+      "networkOther": "Annat nätverk",
+      "provisional": "Preliminärt",
+      "provisionalHint": "Dessa siffror kan fortfarande ändras: ett klick kan upptäckas upp till 72 timmar senare och en beställning kan senare avbokas eller återbetalas.",
+      "notCounted": "Inte räknat: räkningen startar {since}",
+      "notCountedYet": "Inte räknat ännu",
+      "unavailableWithNetwork": "Inte tillgängligt när ett annonsnätverk är valt",
+      "notStarted": "Räkningen startar efter att funktionen har driftsatts. Siffror visas för tiden efter det.",
+      "empty": {
+        "title": "Ingen annonsaktivitet under perioden",
+        "body": "Inget räknades med dessa filter. Prova ett längre datumintervall."
+      },
+      "error": {
+        "title": "Rapporten kunde inte laddas",
+        "body": "Något gick fel. Försök igen.",
+        "retry": "Försök igen"
+      }
     }
   },
   "facebookCommentAutomation": {
@@ -7314,7 +7386,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Varje medlem får de behörigheter som väljs nedan. Nya e-postadresser får ett tillfälligt lösenord via e-post.",
-      "createdSummary": "Arbetsyta skapad för {ownerEmail} — {memberCount} medlem(mar) tillagda, {newAccountCount} nytt/nya konto/konton fick ett tillfälligt lösenord via e-post."
+      "createdSummary": "Arbetsyta skapad för {ownerEmail} — {memberCount} medlem(mar) tillagda, {newAccountCount} nytt/nya konto/konton fick ett tillfälligt lösenord via e-post.",
+      "deleteDescription": "Alla kontakter, inställningar och data i den här arbetsytan raderas permanent cirka 24 timmar efter att du har bekräftat. Du kan ångra tills borttagningen börjar. Arbetsyteplatsen i ägarens abonnemang frigörs först när borttagningen är klar, efter cirka 24 timmar.",
+      "ownerDeletionPending": "Ägaren till den här arbetsytan har begärt att få sitt konto raderat, så borttagningen av arbetsytan kan inte ångras separat.",
+      "deletionRequestFailed": "Begäran kunde inte slutföras. Försök igen.",
+      "deleteConfirmHint": "Skriv <code>{name}</code> för att bekräfta."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Lägg till foto eller video",
     "removeDestination": "Ta bort mål",
     "customise": "Anpassa för den här kanalen",
+    "backToSharedTitle": "Använda det gemensamma innehållet igen?",
+    "backToSharedBody": "Kanalens egen text och egna filer tas bort och den publicerar det gemensamma innehållet. Slår du på anpassning igen börjar den från det gemensamma innehållet.",
+    "backToSharedConfirm": "Använd det gemensamma innehållet",
     "usesSharedContent": "Använder det delade innehållet",
     "channelText": "Text för den här kanalen",
     "channelTextPlaceholder": "Lämna tomt för att använda den delade texten",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Det går inte att läsa den här videon} other {Det går inte att läsa den här bilden}}",
       "retry": "Försök igen",
       "uploadAnother": "{kind, select, video {Ladda upp en annan video} other {Ladda upp en annan bild}}",
-      "publishWait": "{kind, select, video {Vänta tills videon har optimerats} other {Vänta tills bilden har optimerats}}",
-      "scheduleHint": "{kind, select, video {Inlägget publiceras när videon är optimerad} other {Inlägget publiceras när bilden är optimerad}}"
+      "originalHint": "{kind, select, video {Optimeras fortfarande: är den inte klar när inlägget publiceras publiceras originalvideon} other {Optimeras fortfarande: är den inte klar när inlägget publiceras publiceras originalbilden}}"
     },
     "changedElsewhere": {
       "title": "Inlägget har ändrats någon annanstans",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Boten är pausad tills vidare",
     "pause": "Pausa boten",
     "invalidAmount": "Ange ett heltal på minst 1, totalt högst 365 dagar."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, token- och webhook-status som kanalen rapporterar.",
+    "refresh": "Uppdatera info",
+    "refreshing": "Uppdaterar…",
+    "refreshed": "Kanalinfo uppdaterad",
+    "refreshFailed": "Det gick inte att uppdatera kanalinfo",
+    "refreshHint": "Läser om kontot från kanalen och uppdaterar namnet. Åtkomsttoken ändras inte.",
+    "loadFailed": "Det gick inte att läsa in kanalstatus",
+    "checkedAt": "Uppdaterad {time}",
+    "source": {
+      "live": "Från kanalens API",
+      "database": "Sparat i systemet"
+    },
+    "databaseOnly": "Den här kanalen saknar API för att läsa kontot, så sparad data visas.",
+    "error": {
+      "authorization": "Kanalen nekade den sparade token. Anslut kanalen igen.",
+      "api": "Kanalen kunde inte läsas just nu. Sparad data visas; försök igen senare."
+    },
+    "status": {
+      "ok": "Fungerar",
+      "warning": "Kräver åtgärd",
+      "error": "Problem",
+      "unknown": "Okänd"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Detaljer"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Öppna profil"
+    },
+    "never": "Går aldrig ut",
+    "tokenValid": "Giltig",
+    "tokenInvalid": "Ogiltig",
+    "items": {
+      "connection": "Anslutningsstatus",
+      "totalContacts": "Totalt antal kontakter",
+      "token": "Åtkomsttoken",
+      "tokenExpiresAt": "Token går ut",
+      "dataAccessExpiresAt": "Dataåtkomst går ut",
+      "scopes": "Beviljade behörigheter",
+      "webhook": "Webhook-prenumeration",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Senaste webhook-fel",
+      "pendingUpdates": "Väntande uppdateringar",
+      "followers": "Följare",
+      "mediaCount": "Inlägg",
+      "category": "Kategori",
+      "verified": "Verifierad",
+      "accountType": "Kontotyp",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Kvalitetsbetyg",
+      "messagingLimit": "Meddelandegräns",
+      "nameStatus": "Status för visningsnamn",
+      "chatMode": "Chattläge",
+      "provider": "Leverantör",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Senaste brevlådekontroll",
+      "lastPollError": "Senaste brevlådefel",
+      "connectedAt": "Ansluten den"
+    }
   }
 }

@@ -520,6 +520,7 @@
     "messagesSent": "Gesendete Nachrichten",
     "selectRange": "Zeitraum auswählen",
     "dateFilterPreset": "Voreinstellung für Datumsfilter",
+    "refresh": "Aktualisieren",
     "noResults": "Keine Ergebnisse.",
     "noData": "Keine Daten",
     "errorLogRetentionNotice": "Es werden nur die Fehlerprotokolle der letzten {days} Tage gespeichert.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatisierungsregeln",
       "groupResources": "Ressourcen",
       "soon": "Bald",
-      "backToMainMenu": "Hauptmenü"
+      "backToMainMenu": "Hauptmenü",
+      "time": "Zeit"
     },
     "soon": {
       "campaigns": "Kampagnen, Anzeigengruppen und Anzeigen in einer Baumansicht, mit Ein-/Ausschalten sowie Bearbeitung von Budgets und Zeitplänen.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Noch nicht unterstützt: ChatbotX wartet auf die Freigabe durch TikTok. An Ihrem Konto wurde nichts geändert.",
       "reconnectRequired": "Verbinde erneut, um eine weitere Berechtigung zu erteilen."
+    },
+    "time": {
+      "filters": {
+        "network": "Werbenetzwerk",
+        "allNetworks": "Alle Netzwerke",
+        "more": "Filter ({count})",
+        "fromHour": "Ab Stunde",
+        "toHour": "Bis Stunde"
+      },
+      "bucket": {
+        "label": "Gruppieren nach",
+        "day": "Tag",
+        "hour": "Stunde",
+        "hourDisabled": "Die Stundenansicht benötigt einen Zeitraum von höchstens 31 Tagen"
+      },
+      "chart": {
+        "description": "Telefonnummern, Unterhaltungen und neue Bestellungen aus Anzeigen im Zeitverlauf",
+        "phones": "Telefonnummern aus Anzeigen",
+        "conversations": "Unterhaltungen aus Anzeigen",
+        "orders": "Neue Bestellungen"
+      },
+      "table": {
+        "caption": "Unterhaltungen, Telefonnummern und Bestellungen aus Anzeigen nach Zeit",
+        "time": "Zeit",
+        "adConversations": "Unterhaltungen aus Anzeigen",
+        "networkConversations": "Unterhaltungen von {network}",
+        "organic": "Organische Unterhaltungen",
+        "allConversations": "Alle Unterhaltungen",
+        "phones": "Telefonnummern aus Anzeigen",
+        "newOrders": "Neue Bestellungen",
+        "closedOrders": "Abgeschlossene Bestellungen",
+        "unknownOrders": "Unbekannte Bestellungen",
+        "closeRate": "Abschlussquote",
+        "revenue": "Umsatz",
+        "total": "Gesamt",
+        "helpLabel": "Info zu {column}",
+        "help": {
+          "adConversations": "Direktnachricht eines Kunden ohne Direktnachricht in eine der beiden Richtungen in den 7 Tagen davor, dem neuesten Anzeigenklick in diesem Chat innerhalb von 7 Tagen zugeordnet.",
+          "network": "Dasselbe, nur für Anzeigen dieses Netzwerks.",
+          "organic": "Direktnachricht eines Kunden ohne Direktnachricht in eine der beiden Richtungen in den 7 Tagen davor und ohne Anzeigenklick in diesem Chat innerhalb von 7 Tagen.",
+          "all": "Unterhaltungen aus Anzeigen und organische Unterhaltungen zusammen.",
+          "phones": "Telefonnummern, die Kunden innerhalb von 7 Tagen nach einem Anzeigenklick in diesem Chat gesendet haben, gezählt wie in der Notiz unter der Tabelle erklärt.",
+          "newOrders": "Bestellungen, die innerhalb von 7 Tagen nach einem Anzeigenklick des Kunden in irgendeinem Chat erstellt wurden, dem neuesten Klick zugeordnet.",
+          "closed": "Neue Bestellungen, die innerhalb von 7 Tagen nach diesem Klick angenommen, nicht storniert und nicht erstattet wurden.",
+          "unknown": "Angenommene, versandte oder abgeschlossene Bestellungen ohne bekannte Annahmezeit, etwa aus Shopify oder WooCommerce. Nicht in der Abschlussquote.",
+          "closeRate": "Abgeschlossene Bestellungen geteilt durch neue Bestellungen minus unbekannte Bestellungen.",
+          "revenue": "Summe der abgeschlossenen Bestellungen, eine Zeile pro Währung, nie addiert."
+        },
+        "phonesNote": {
+          "perAdClick": "Ein Kunde, der nach demselben Anzeigenklick mehrmals Nummern sendet, zählt in der Summe einmal.",
+          "perContact": "Jeder Kunde zählt in der Summe einmal, egal wie viele Nummern er hinterlässt.",
+          "perMessage": "Jede Nachricht mit einer Telefonnummer wird gezählt."
+        }
+      },
+      "networkOther": "Anderes Netzwerk",
+      "provisional": "Vorläufig",
+      "provisionalHint": "Diese Zahlen können sich noch ändern: Ein Klick kann bis zu 72 Stunden später erkannt werden, und eine Bestellung kann später storniert oder erstattet werden.",
+      "notCounted": "Nicht gezählt: Die Zählung beginnt {since}",
+      "notCountedYet": "Noch nicht gezählt",
+      "unavailableWithNetwork": "Nicht verfügbar, wenn ein Werbenetzwerk ausgewählt ist",
+      "notStarted": "Die Zählung beginnt, sobald diese Funktion bereitgestellt ist. Zahlen erscheinen für die Zeit danach.",
+      "empty": {
+        "title": "Keine Anzeigenaktivität in diesem Zeitraum",
+        "body": "Mit diesen Filtern wurde nichts gezählt. Versuche einen größeren Zeitraum."
+      },
+      "error": {
+        "title": "Bericht konnte nicht geladen werden",
+        "body": "Etwas ist schiefgelaufen. Versuche es erneut.",
+        "retry": "Erneut versuchen"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Jedes Mitglied erhält die unten ausgewählten Berechtigungen. Neue E-Mail-Adressen erhalten ein temporäres Passwort per E-Mail.",
-      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt."
+      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt.",
+      "deleteDescription": "Alle Kontakte, Einstellungen und Daten dieses Arbeitsbereichs werden etwa 24 Stunden nach Ihrer Bestätigung dauerhaft gelöscht. Sie können dies rückgängig machen, bis die Löschung beginnt. Der Arbeitsbereich-Platz im Tarif des Inhabers wird erst nach Abschluss der Löschung wieder frei, nach etwa 24 Stunden.",
+      "ownerDeletionPending": "Der Inhaber dieses Arbeitsbereichs hat die Löschung seines Kontos beantragt, daher kann die Löschung des Arbeitsbereichs nicht separat rückgängig gemacht werden.",
+      "deletionRequestFailed": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+      "deleteConfirmHint": "Geben Sie <code>{name}</code> zur Bestätigung ein."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Foto oder Video hinzufügen",
     "removeDestination": "Ziel entfernen",
     "customise": "Für diesen Kanal anpassen",
+    "backToSharedTitle": "Wieder den gemeinsamen Inhalt verwenden?",
+    "backToSharedBody": "Eigener Text und eigene Dateien dieses Kanals werden entfernt und er veröffentlicht den gemeinsamen Inhalt. Wenn du das Anpassen wieder einschaltest, beginnt es mit dem gemeinsamen Inhalt.",
+    "backToSharedConfirm": "Gemeinsamen Inhalt verwenden",
     "usesSharedContent": "Verwendet den gemeinsamen Inhalt",
     "channelText": "Text für diesen Kanal",
     "channelTextPlaceholder": "Leer lassen, um den gemeinsamen Text zu verwenden",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Dieses Video kann nicht gelesen werden} other {Dieses Bild kann nicht gelesen werden}}",
       "retry": "Erneut versuchen",
       "uploadAnother": "{kind, select, video {Anderes Video hochladen} other {Anderes Bild hochladen}}",
-      "publishWait": "{kind, select, video {Warte, bis das Video optimiert ist} other {Warte, bis das Bild optimiert ist}}",
-      "scheduleHint": "{kind, select, video {Der Beitrag wird veröffentlicht, sobald das Video optimiert ist} other {Der Beitrag wird veröffentlicht, sobald das Bild optimiert ist}}"
+      "originalHint": "{kind, select, video {Wird noch optimiert: Ist es beim Veröffentlichen nicht fertig, wird das Originalvideo gepostet} other {Wird noch optimiert: Ist es beim Veröffentlichen nicht fertig, wird das Originalbild gepostet}}"
     },
     "changedElsewhere": {
       "title": "Dieser Beitrag wurde anderswo geändert",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot unbefristet pausiert",
     "pause": "Bot pausieren",
     "invalidAmount": "Gib eine ganze Zahl ab 1 ein, insgesamt höchstens 365 Tage."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, Token- und Webhook-Status, wie ihn der Kanal meldet.",
+    "refresh": "Infos aktualisieren",
+    "refreshing": "Wird aktualisiert…",
+    "refreshed": "Kanalinfos aktualisiert",
+    "refreshFailed": "Kanalinfos konnten nicht aktualisiert werden",
+    "refreshHint": "Liest das Konto erneut vom Kanal und aktualisiert den Namen. Das Zugriffstoken bleibt unverändert.",
+    "loadFailed": "Kanalstatus konnte nicht geladen werden",
+    "checkedAt": "Aktualisiert {time}",
+    "source": {
+      "live": "Aus der API des Kanals",
+      "database": "Im System gespeichert"
+    },
+    "databaseOnly": "Dieser Kanal bietet keine API zum Auslesen des Kontos, daher werden gespeicherte Daten angezeigt.",
+    "error": {
+      "authorization": "Der Kanal hat das gespeicherte Token abgelehnt. Verbinde den Kanal erneut.",
+      "api": "Der Kanal konnte gerade nicht gelesen werden. Gespeicherte Daten werden angezeigt; versuche es später erneut."
+    },
+    "status": {
+      "ok": "In Ordnung",
+      "warning": "Aufmerksamkeit nötig",
+      "error": "Problem",
+      "unknown": "Unbekannt"
+    },
+    "sections": {
+      "checks": "Prüfungen",
+      "details": "Details"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profil öffnen"
+    },
+    "never": "Läuft nie ab",
+    "tokenValid": "Gültig",
+    "tokenInvalid": "Ungültig",
+    "items": {
+      "connection": "Verbindungsstatus",
+      "totalContacts": "Kontakte insgesamt",
+      "token": "Zugriffstoken",
+      "tokenExpiresAt": "Token läuft ab",
+      "dataAccessExpiresAt": "Datenzugriff läuft ab",
+      "scopes": "Erteilte Berechtigungen",
+      "webhook": "Webhook-Abonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Letzter Webhook-Fehler",
+      "pendingUpdates": "Ausstehende Updates",
+      "followers": "Follower",
+      "mediaCount": "Beiträge",
+      "category": "Kategorie",
+      "verified": "Verifiziert",
+      "accountType": "Kontotyp",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Qualitätsbewertung",
+      "messagingLimit": "Nachrichtenlimit",
+      "nameStatus": "Status des Anzeigenamens",
+      "chatMode": "Chat-Modus",
+      "provider": "Anbieter",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Letzte Postfachprüfung",
+      "lastPollError": "Letzter Postfachfehler",
+      "connectedAt": "Verbunden am"
+    }
   }
 }

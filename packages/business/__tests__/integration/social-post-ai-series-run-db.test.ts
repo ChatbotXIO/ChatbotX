@@ -93,7 +93,6 @@ const draft = {
   angle: "morning",
   missingFacts: [],
   opening: "Hello.",
-  productId: null,
   variants: [{ provider: "facebook" as const, text: "Hello. A post." }],
 }
 

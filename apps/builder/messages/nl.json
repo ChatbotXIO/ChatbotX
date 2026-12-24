@@ -520,6 +520,7 @@
     "messagesSent": "Verzonden berichten",
     "selectRange": "Bereik selecteren",
     "dateFilterPreset": "Voorinstelling voor datumfilter",
+    "refresh": "Vernieuwen",
     "noResults": "Geen resultaten.",
     "noData": "Geen gegevens",
     "errorLogRetentionNotice": "Alleen de foutlogboeken van de afgelopen {days} dagen worden bewaard.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatiseringsregels",
       "groupResources": "Bronnen",
       "soon": "Binnenkort",
-      "backToMainMenu": "Hoofdmenu"
+      "backToMainMenu": "Hoofdmenu",
+      "time": "Tijd"
     },
     "soon": {
       "campaigns": "Bekijk je campagnes, advertentiesets en advertenties in één boom, zet ze aan of uit en bewerk budgetten en schema's.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Nog niet ondersteund: ChatbotX wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
       "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven."
+    },
+    "time": {
+      "filters": {
+        "network": "Advertentienetwerk",
+        "allNetworks": "Alle netwerken",
+        "more": "Filters ({count})",
+        "fromHour": "Vanaf uur",
+        "toHour": "Tot uur"
+      },
+      "bucket": {
+        "label": "Groeperen op",
+        "day": "Dag",
+        "hour": "Uur",
+        "hourDisabled": "De uurweergave vraagt een periode van maximaal 31 dagen"
+      },
+      "chart": {
+        "description": "Telefoonnummers, gesprekken en nieuwe bestellingen uit advertenties in de tijd",
+        "phones": "Telefoonnummers uit advertenties",
+        "conversations": "Gesprekken uit advertenties",
+        "orders": "Nieuwe bestellingen"
+      },
+      "table": {
+        "caption": "Gesprekken, telefoonnummers en bestellingen uit advertenties per tijd",
+        "time": "Tijd",
+        "adConversations": "Gesprekken uit advertenties",
+        "networkConversations": "Gesprekken van {network}",
+        "organic": "Organische gesprekken",
+        "allConversations": "Alle gesprekken",
+        "phones": "Telefoonnummers uit advertenties",
+        "newOrders": "Nieuwe bestellingen",
+        "closedOrders": "Afgesloten bestellingen",
+        "unknownOrders": "Onbekende bestellingen",
+        "closeRate": "Sluitingspercentage",
+        "revenue": "Omzet",
+        "total": "Totaal",
+        "helpLabel": "Over {column}",
+        "help": {
+          "adConversations": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor, toegeschreven aan de nieuwste advertentieklik op die chat binnen 7 dagen.",
+          "network": "Hetzelfde, alleen voor advertenties van dit netwerk.",
+          "organic": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor en zonder advertentieklik op die chat binnen 7 dagen.",
+          "all": "Gesprekken uit advertenties en organische gesprekken samen.",
+          "phones": "Telefoonnummers die klanten in een chat stuurden binnen 7 dagen na een advertentieklik op die chat, geteld zoals de opmerking onder de tabel uitlegt.",
+          "newOrders": "Bestellingen gemaakt binnen 7 dagen na een advertentieklik van de klant op een willekeurige chat, toegerekend aan de nieuwste klik.",
+          "closed": "Nieuwe bestellingen geaccepteerd binnen 7 dagen na die klik, niet geannuleerd en niet terugbetaald.",
+          "unknown": "Geaccepteerde, verzonden of voltooide bestellingen zonder bekende acceptatietijd, zoals bestellingen uit Shopify of WooCommerce. Buiten het afsluitpercentage.",
+          "closeRate": "Gesloten bestellingen gedeeld door nieuwe bestellingen min onbekende bestellingen.",
+          "revenue": "Totaal van gesloten bestellingen, één regel per valuta, nooit opgeteld."
+        },
+        "phonesNote": {
+          "perAdClick": "Een klant die na dezelfde advertentieklik meerdere keren nummers stuurt, telt één keer mee in het totaal.",
+          "perContact": "Elke klant telt één keer mee in het totaal, hoeveel nummers hij ook achterlaat.",
+          "perMessage": "Elk bericht met een telefoonnummer wordt geteld."
+        }
+      },
+      "networkOther": "Ander netwerk",
+      "provisional": "Voorlopig",
+      "provisionalHint": "Deze cijfers kunnen nog veranderen: een klik kan tot 72 uur later worden herkend en een bestelling kan later worden geannuleerd of terugbetaald.",
+      "notCounted": "Niet geteld: tellen begint {since}",
+      "notCountedYet": "Nog niet geteld",
+      "unavailableWithNetwork": "Niet beschikbaar als een advertentienetwerk is gekozen",
+      "notStarted": "Het tellen begint nadat deze functie is uitgerold. Cijfers verschijnen voor de tijd daarna.",
+      "empty": {
+        "title": "Geen advertentieactiviteit in deze periode",
+        "body": "Met deze filters is niets geteld. Probeer een bredere periode."
+      },
+      "error": {
+        "title": "Rapport kon niet worden geladen",
+        "body": "Er ging iets mis. Probeer het opnieuw.",
+        "retry": "Opnieuw proberen"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Elk lid krijgt de hieronder geselecteerde machtigingen. Nieuwe e-mailadressen ontvangen een tijdelijk wachtwoord per e-mail.",
-      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen."
+      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen.",
+      "deleteDescription": "Alle contacten, instellingen en gegevens van deze werkruimte worden ongeveer 24 uur na je bevestiging permanent verwijderd. Je kunt dit ongedaan maken totdat de verwijdering begint. De werkruimteplek in het abonnement van de eigenaar komt pas vrij als de verwijdering klaar is, na ongeveer 24 uur.",
+      "ownerDeletionPending": "De eigenaar van deze werkruimte heeft gevraagd om het eigen account te verwijderen, dus de verwijdering van de werkruimte kan niet apart ongedaan worden gemaakt.",
+      "deletionRequestFailed": "Het verzoek kon niet worden voltooid. Probeer het opnieuw.",
+      "deleteConfirmHint": "Typ <code>{name}</code> om te bevestigen."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Foto of video toevoegen",
     "removeDestination": "Bestemming verwijderen",
     "customise": "Aanpassen voor dit kanaal",
+    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
+    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
+    "backToSharedConfirm": "Gedeelde inhoud gebruiken",
     "usesSharedContent": "Gebruikt de gedeelde inhoud",
     "channelText": "Tekst voor dit kanaal",
     "channelTextPlaceholder": "Laat leeg om de gedeelde tekst te gebruiken",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Deze video kan niet worden gelezen} other {Deze afbeelding kan niet worden gelezen}}",
       "retry": "Opnieuw proberen",
       "uploadAnother": "{kind, select, video {Andere video uploaden} other {Andere afbeelding uploaden}}",
-      "publishWait": "{kind, select, video {Wacht tot de video is geoptimaliseerd} other {Wacht tot de afbeelding is geoptimaliseerd}}",
-      "scheduleHint": "{kind, select, video {Het bericht wordt geplaatst zodra de video is geoptimaliseerd} other {Het bericht wordt geplaatst zodra de afbeelding is geoptimaliseerd}}"
+      "originalHint": "{kind, select, video {Wordt nog geoptimaliseerd: is het niet klaar bij het plaatsen, dan wordt de originele video geplaatst} other {Wordt nog geoptimaliseerd: is het niet klaar bij het plaatsen, dan wordt de originele afbeelding geplaatst}}"
     },
     "changedElsewhere": {
       "title": "Dit bericht is ergens anders gewijzigd",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot onbeperkt gepauzeerd",
     "pause": "Bot pauzeren",
     "invalidAmount": "Voer een geheel getal van minimaal 1 in, in totaal maximaal 365 dagen."
+  },
+  "channelHealth": {
+    "tab": "Integratie-info",
+    "open": "Integratie-info",
+    "title": "Integratie-info",
+    "description": "Account-, token- en webhookstatus zoals gemeld door het kanaal.",
+    "refresh": "Info vernieuwen",
+    "refreshing": "Vernieuwen…",
+    "refreshed": "Kanaalinfo vernieuwd",
+    "refreshFailed": "Kanaalinfo kon niet worden vernieuwd",
+    "refreshHint": "Leest het account opnieuw uit het kanaal en werkt de naam bij. Het toegangstoken blijft ongewijzigd.",
+    "loadFailed": "Kanaalstatus kon niet worden geladen",
+    "checkedAt": "Bijgewerkt {time}",
+    "source": {
+      "live": "Uit de API van het kanaal",
+      "database": "Opgeslagen in het systeem"
+    },
+    "databaseOnly": "Dit kanaal heeft geen API om het account uit te lezen, dus opgeslagen gegevens worden getoond.",
+    "error": {
+      "authorization": "Het kanaal weigerde het opgeslagen token. Verbind dit kanaal opnieuw.",
+      "api": "Het kanaal kon nu niet worden gelezen. Opgeslagen gegevens worden getoond; probeer het later opnieuw."
+    },
+    "status": {
+      "ok": "In orde",
+      "warning": "Aandacht nodig",
+      "error": "Probleem",
+      "unknown": "Onbekend"
+    },
+    "sections": {
+      "checks": "Controles",
+      "details": "Details"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profiel openen"
+    },
+    "never": "Verloopt nooit",
+    "tokenValid": "Geldig",
+    "tokenInvalid": "Ongeldig",
+    "items": {
+      "connection": "Verbindingsstatus",
+      "totalContacts": "Totaal aantal contacten",
+      "token": "Toegangstoken",
+      "tokenExpiresAt": "Token verloopt",
+      "dataAccessExpiresAt": "Gegevenstoegang verloopt",
+      "scopes": "Verleende machtigingen",
+      "webhook": "Webhookabonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Laatste webhookfout",
+      "pendingUpdates": "Openstaande updates",
+      "followers": "Volgers",
+      "mediaCount": "Berichten",
+      "category": "Categorie",
+      "verified": "Geverifieerd",
+      "accountType": "Accounttype",
+      "phoneNumber": "Telefoonnummer",
+      "qualityRating": "Kwaliteitsscore",
+      "messagingLimit": "Berichtenlimiet",
+      "nameStatus": "Status van weergavenaam",
+      "chatMode": "Chatmodus",
+      "provider": "Provider",
+      "accountStatus": "Accountstatus",
+      "lastPolledAt": "Laatste mailboxcontrole",
+      "lastPollError": "Laatste mailboxfout",
+      "connectedAt": "Verbonden op"
+    }
   }
 }

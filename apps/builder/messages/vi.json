@@ -562,6 +562,7 @@
     "messagesSent": "Tin nhắn đã gửi",
     "selectRange": "Chọn khoảng thời gian",
     "dateFilterPreset": "Bộ lọc ngày đặt sẵn",
+    "refresh": "Làm mới",
     "noResults": "Không có kết quả.",
     "noData": "Không có dữ liệu",
     "errorLogRetentionNotice": "Chỉ lưu nhật ký lỗi trong {days} ngày gần nhất.",
@@ -4362,7 +4363,8 @@
       "automationRules": "Quy tắc tự động",
       "groupResources": "Tài nguyên",
       "soon": "Sắp có",
-      "backToMainMenu": "Menu chính"
+      "backToMainMenu": "Menu chính",
+      "time": "Thời gian"
     },
     "soon": {
       "campaigns": "Xem chiến dịch, nhóm quảng cáo và quảng cáo trong một cây, bật/tắt từng cấp, sửa ngân sách và lịch chạy.",
@@ -4683,6 +4685,76 @@
     "errors": {
       "notYetAvailable": "Chưa hỗ trợ: ChatbotX đang chờ TikTok duyệt. Chưa có gì thay đổi trên tài khoản của bạn.",
       "reconnectRequired": "Cần kết nối lại để cấp thêm quyền"
+    },
+    "time": {
+      "filters": {
+        "network": "Mạng quảng cáo",
+        "allNetworks": "Tất cả mạng",
+        "more": "Bộ lọc ({count})",
+        "fromHour": "Từ giờ",
+        "toHour": "Đến giờ"
+      },
+      "bucket": {
+        "label": "Nhóm theo",
+        "day": "Ngày",
+        "hour": "Giờ",
+        "hourDisabled": "Chế độ theo giờ chỉ dùng cho khoảng tối đa 31 ngày"
+      },
+      "chart": {
+        "description": "Số điện thoại, hội thoại và đơn hàng mới từ quảng cáo theo thời gian",
+        "phones": "Số điện thoại từ quảng cáo",
+        "conversations": "Hội thoại từ quảng cáo",
+        "orders": "Đơn hàng mới"
+      },
+      "table": {
+        "caption": "Hội thoại, số điện thoại và đơn hàng từ quảng cáo theo thời gian",
+        "time": "Thời gian",
+        "adConversations": "Hội thoại từ quảng cáo",
+        "networkConversations": "Hội thoại từ {network}",
+        "organic": "Hội thoại tự nhiên",
+        "allConversations": "Tất cả hội thoại",
+        "phones": "Số điện thoại từ quảng cáo",
+        "newOrders": "Đơn hàng mới",
+        "closedOrders": "Đơn đã chốt",
+        "unknownOrders": "Đơn chưa rõ",
+        "closeRate": "Tỷ lệ chốt",
+        "revenue": "Doanh thu",
+        "total": "Tổng cộng",
+        "helpLabel": "Giải thích về {column}",
+        "help": {
+          "adConversations": "Tin nhắn trực tiếp của khách khi 7 ngày trước đó hai bên không có tin nhắn trực tiếp nào, tính cho lượt nhấp quảng cáo mới nhất trên chat đó trong 7 ngày.",
+          "network": "Tương tự, chỉ tính quảng cáo của mạng này.",
+          "organic": "Tin nhắn trực tiếp của khách khi 7 ngày trước đó hai bên không có tin nhắn trực tiếp nào, và chat đó không có lượt nhấp quảng cáo trong 7 ngày.",
+          "all": "Hội thoại từ quảng cáo và hội thoại tự nhiên cộng lại.",
+          "phones": "Số điện thoại khách gửi trong chat trong vòng 7 ngày sau lượt nhấp quảng cáo trên chat đó, đếm theo ghi chú dưới bảng.",
+          "newOrders": "Đơn tạo trong 7 ngày sau lượt nhấp quảng cáo của khách trên bất kỳ chat nào, tính cho lượt nhấp mới nhất.",
+          "closed": "Đơn mới được chấp nhận trong 7 ngày sau lượt nhấp đó, không bị hủy và không hoàn tiền.",
+          "unknown": "Đơn đã chấp nhận, đã gửi hoặc hoàn thành nhưng không rõ thời điểm chấp nhận, như đơn Shopify hoặc WooCommerce. Không tính vào tỷ lệ chốt.",
+          "closeRate": "Đơn đã chốt chia cho đơn mới trừ đơn chưa rõ.",
+          "revenue": "Tổng các đơn đã chốt, mỗi loại tiền một dòng, không cộng lẫn với nhau."
+        },
+        "phonesNote": {
+          "perAdClick": "Một khách gửi số nhiều lần sau cùng một lượt nhấp quảng cáo chỉ được đếm một lần trong tổng.",
+          "perContact": "Mỗi khách chỉ được đếm một lần trong tổng, dù để lại bao nhiêu số.",
+          "perMessage": "Mọi tin nhắn có số điện thoại đều được đếm."
+        }
+      },
+      "networkOther": "Mạng khác",
+      "provisional": "Tạm tính",
+      "provisionalHint": "Số liệu này có thể còn thay đổi: một lượt nhấp có thể được nhận diện chậm tới 72 giờ và đơn hàng có thể bị hủy hoặc hoàn tiền sau đó.",
+      "notCounted": "Chưa tính: số liệu bắt đầu từ {since}",
+      "notCountedYet": "Chưa đếm",
+      "unavailableWithNetwork": "Không có khi đã chọn một mạng quảng cáo",
+      "notStarted": "Hệ thống bắt đầu đếm sau khi tính năng này được triển khai. Số liệu sẽ xuất hiện cho khoảng thời gian sau đó.",
+      "empty": {
+        "title": "Không có hoạt động quảng cáo trong khoảng này",
+        "body": "Không có gì được đếm với các bộ lọc này. Hãy thử khoảng thời gian rộng hơn."
+      },
+      "error": {
+        "title": "Không tải được báo cáo",
+        "body": "Đã xảy ra lỗi. Hãy thử lại.",
+        "retry": "Thử lại"
+      }
     }
   },
   "googleSheets": {
@@ -9014,7 +9086,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Mọi thành viên đều nhận các quyền được chọn bên dưới. Email mới sẽ được gửi mật khẩu tạm thời qua thư.",
-      "createdSummary": "Đã tạo không gian làm việc cho {ownerEmail} — đã thêm {memberCount} thành viên, đã gửi mật khẩu tạm thời qua email cho {newAccountCount} tài khoản mới."
+      "createdSummary": "Đã tạo không gian làm việc cho {ownerEmail} — đã thêm {memberCount} thành viên, đã gửi mật khẩu tạm thời qua email cho {newAccountCount} tài khoản mới.",
+      "deleteDescription": "Toàn bộ danh bạ, cài đặt và dữ liệu của workspace này sẽ bị xóa vĩnh viễn sau khoảng 24 giờ kể từ khi bạn xác nhận. Bạn có thể hoàn tác cho đến khi quá trình xóa bắt đầu. Slot workspace trong gói của chủ sở hữu chỉ được trả lại khi xóa xong, sau khoảng 24 giờ.",
+      "ownerDeletionPending": "Chủ sở hữu workspace này đã yêu cầu xóa tài khoản nên không thể hoàn tác riêng việc xóa workspace.",
+      "deletionRequestFailed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
+      "deleteConfirmHint": "Nhập <code>{name}</code> để xác nhận."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Thêm ảnh hoặc video",
     "removeDestination": "Bỏ trang hoặc tài khoản này",
     "customise": "Tùy chỉnh cho kênh này",
+    "backToSharedTitle": "Dùng lại nội dung chung?",
+    "backToSharedBody": "Nội dung và tệp riêng của kênh này sẽ bị xóa và kênh sẽ đăng nội dung chung. Bật tùy chỉnh lại sẽ bắt đầu từ nội dung chung.",
+    "backToSharedConfirm": "Dùng nội dung chung",
     "usesSharedContent": "Dùng nội dung chung",
     "channelText": "Nội dung cho kênh này",
     "channelTextPlaceholder": "Để trống để dùng nội dung chung",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Không đọc được video này} other {Không đọc được ảnh này}}",
       "retry": "Thử lại",
       "uploadAnother": "{kind, select, video {Tải video khác} other {Tải ảnh khác}}",
-      "publishWait": "{kind, select, video {Đợi video tối ưu xong} other {Đợi ảnh tối ưu xong}}",
-      "scheduleHint": "{kind, select, video {Bài sẽ đăng khi video tối ưu xong} other {Bài sẽ đăng khi ảnh tối ưu xong}}"
+      "originalHint": "{kind, select, video {Video đang tối ưu: nếu tới lúc đăng chưa xong sẽ đăng video gốc} other {Ảnh đang tối ưu: nếu tới lúc đăng chưa xong sẽ đăng ảnh gốc}}"
     },
     "changedElsewhere": {
       "title": "Bài này vừa được sửa ở nơi khác",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot đang tạm dừng đến khi được bật lại",
     "pause": "Tạm dừng bot",
     "invalidAmount": "Nhập số nguyên từ 1 trở lên, tối đa 365 ngày."
+  },
+  "channelHealth": {
+    "tab": "Thông tin tích hợp",
+    "open": "Thông tin tích hợp",
+    "title": "Thông tin tích hợp",
+    "description": "Trạng thái tài khoản, token và webhook do kênh trả về.",
+    "refresh": "Cập nhật thông tin",
+    "refreshing": "Đang cập nhật…",
+    "refreshed": "Đã cập nhật thông tin kênh",
+    "refreshFailed": "Không cập nhật được thông tin kênh",
+    "refreshHint": "Đọc lại tài khoản từ kênh và cập nhật tên. Không thay đổi access token.",
+    "loadFailed": "Không tải được tình trạng kênh",
+    "checkedAt": "Cập nhật {time}",
+    "source": {
+      "live": "Lấy từ API của kênh",
+      "database": "Dữ liệu đã lưu trong hệ thống"
+    },
+    "databaseOnly": "Kênh này không có API để đọc tài khoản, nên hiển thị dữ liệu đã lưu.",
+    "error": {
+      "authorization": "Kênh từ chối token đã lưu. Hãy kết nối lại kênh này.",
+      "api": "Hiện không đọc được kênh. Đang hiển thị dữ liệu đã lưu, vui lòng thử lại sau."
+    },
+    "status": {
+      "ok": "Tốt",
+      "warning": "Cần chú ý",
+      "error": "Có lỗi",
+      "unknown": "Không rõ"
+    },
+    "sections": {
+      "checks": "Kiểm tra",
+      "details": "Chi tiết"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Mở trang"
+    },
+    "never": "Không hết hạn",
+    "tokenValid": "Hợp lệ",
+    "tokenInvalid": "Không hợp lệ",
+    "items": {
+      "connection": "Tình trạng kết nối",
+      "totalContacts": "Tổng số liên hệ",
+      "token": "Access token",
+      "tokenExpiresAt": "Token hết hạn",
+      "dataAccessExpiresAt": "Quyền truy cập dữ liệu hết hạn",
+      "scopes": "Quyền đã cấp",
+      "webhook": "Đăng ký webhook (sub)",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "Lỗi webhook gần nhất",
+      "pendingUpdates": "Cập nhật đang chờ",
+      "followers": "Người theo dõi",
+      "mediaCount": "Bài viết",
+      "category": "Danh mục",
+      "verified": "Đã xác minh",
+      "accountType": "Loại tài khoản",
+      "phoneNumber": "Số điện thoại",
+      "qualityRating": "Xếp hạng chất lượng",
+      "messagingLimit": "Giới hạn tin nhắn",
+      "nameStatus": "Trạng thái tên hiển thị",
+      "chatMode": "Chế độ chat",
+      "provider": "Nhà cung cấp",
+      "accountStatus": "Trạng thái tài khoản",
+      "lastPolledAt": "Lần kiểm tra hộp thư gần nhất",
+      "lastPollError": "Lỗi hộp thư gần nhất",
+      "connectedAt": "Kết nối từ"
+    }
   }
 }

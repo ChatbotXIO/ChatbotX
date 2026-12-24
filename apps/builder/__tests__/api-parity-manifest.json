@@ -1,5 +1,7 @@
 {
   "operations": {
+    "admin-workspaces/workspace-deletion.action:cancelAdminWorkspaceDeletionAction": "private:platform administration, exempt under invariant 23; only a signed-in platform administrator deletes another owner's workspace",
+    "admin-workspaces/workspace-deletion.action:scheduleAdminWorkspaceDeletionAction": "private:platform administration, exempt under invariant 23; only a signed-in platform administrator deletes another owner's workspace",
     "ads/retarget:retargetAdAction": "covered:ads",
     "ads-campaign/connect.action:connectMessagingAdsAction": "covered:ads-campaign",
     "ads-campaign/connect.action:connectPartnershipAdsAction": "private:OAuth redirect (exempt from invariant 23); the missing permission is reported by ads.createPartnershipAd as adsReconnectRequired",

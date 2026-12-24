@@ -14,6 +14,7 @@ const readProvider = (auth: unknown): string => {
 export type IntegrationSmtpResourceSource = Pick<
   IntegrationSmtpModel,
   | "id"
+  | "inboxId"
   | "name"
   | "fromAddress"
   | "imapEnabled"
@@ -34,6 +35,7 @@ export const toResource = (
   row: IntegrationSmtpResourceSource,
 ): IntegrationSmtpResource => ({
   id: row.id,
+  inboxId: row.inboxId,
   name: row.name,
   fromAddress: row.fromAddress,
   imapEnabled: row.imapEnabled,

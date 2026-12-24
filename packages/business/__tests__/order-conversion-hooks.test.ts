@@ -54,6 +54,10 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   NotificationJobAction: { notifyNewOrder: "notifyNewOrder" },
   notificationQueue: { add: mocks.notificationAdd },
 }))
+// Ads attribution is not what these tests are about.
+vi.mock("../src/ads-attribution/recount-enqueue", () => ({
+  enqueueOrderRecount: async () => undefined,
+}))
 vi.mock("../src/ads-conversion/service", () => ({
   adsConversionService: {
     recordOrderOccurrences: mocks.recordOrderOccurrences,

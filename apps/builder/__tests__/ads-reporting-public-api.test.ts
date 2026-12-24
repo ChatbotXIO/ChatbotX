@@ -113,12 +113,22 @@ const CAMPAIGN_INPUT = {
   to: "2026-12-07",
 }
 
+const NO_ORDER_NUMBERS = {
+  newOrders: null,
+  closedOrders: null,
+  unknownOrders: null,
+  closeRate: null,
+  revenueByCurrency: null,
+  ordersByNetwork: null,
+  orderCoverage: { countedSince: null, complete: false },
+}
 const NOT_COUNTED = {
   conversationsFromAds: null,
   organicConversations: null,
   allConversations: null,
   phonesFromAds: null,
   coverage: { countedSince: null, complete: false },
+  ...NO_ORDER_NUMBERS,
 }
 const TIME_REPORT = {
   timezone: "UTC",
@@ -451,6 +461,66 @@ describe("ads time report input", () => {
       invoke(adsReportingPublicRouter.getTimeReport, input),
     ).rejects.toMatchObject({ code: "invalidRequestData" })
     expect(mocks.getAdsTimeReport).not.toHaveBeenCalled()
+  })
+
+  test("order numbers of a counted bucket pass through the contract unchanged", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    const counted = {
+      ...NOT_COUNTED,
+      conversationsFromAds: [{ network: "meta", count: 3 }],
+      organicConversations: 5,
+      allConversations: 8,
+      phonesFromAds: 1,
+      coverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
+      newOrders: 10,
+      closedOrders: 6,
+      unknownOrders: 2,
+      closeRate: 0.75,
+      revenueByCurrency: [
+        { currency: "USD", amount: "120.5" },
+        { currency: "VND", amount: "300000" },
+      ],
+      ordersByNetwork: [
+        { network: "meta", newOrders: 10, closedOrders: 6, unknownOrders: 2 },
+      ],
+      orderCoverage: {
+        countedSince: "2026-12-01T00:00:00.000Z",
+        complete: true,
+      },
+    }
+    mocks.getAdsTimeReport.mockResolvedValue({
+      ...TIME_REPORT,
+      buckets: [
+        {
+          start: "2026-12-01T00:00:00.000Z",
+          end: "2026-12-02T00:00:00.000Z",
+          ...counted,
+        },
+      ],
+      totals: counted,
+    })
+
+    const report = await invoke(adsReportingPublicRouter.getTimeReport, {
+      ...range,
+      bucket: "day",
+    })
+
+    expect(report).toMatchObject({ totals: counted })
+  })
+
+  test("a report whose orders are missing a field is not served", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.getAdsTimeReport.mockResolvedValue({
+      ...TIME_REPORT,
+      totals: { ...NOT_COUNTED, orderCoverage: undefined },
+    })
+
+    await expect(
+      invoke(adsReportingPublicRouter.getTimeReport, {
+        ...range,
+        bucket: "day",
+      }),
+    ).rejects.toBeDefined()
   })
 
   test("inboxIds are deduplicated, and more than 50 are refused", async () => {

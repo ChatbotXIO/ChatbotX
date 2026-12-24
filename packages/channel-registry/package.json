@@ -8,6 +8,7 @@
     "./coexist/*": "./src/coexist/*.ts",
     "./http-retry": "./src/http-retry.ts",
     "./channel-post-refresh": "./src/channel-post-refresh.ts",
+    "./channel-health": "./src/channel-health/index.ts",
     "./errors": "./src/errors.ts",
     "./media-hydration": "./src/media-hydration.ts",
     "./post-author-avatar-ops": "./src/post-author-avatar-ops.ts",

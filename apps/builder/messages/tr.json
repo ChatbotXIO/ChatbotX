@@ -520,6 +520,7 @@
     "messagesSent": "Gönderilen Mesajlar",
     "selectRange": "Aralık seçin",
     "dateFilterPreset": "Tarih filtresi ön ayarı",
+    "refresh": "Yenile",
     "noResults": "Sonuç yok.",
     "noData": "Veri yok",
     "errorLogRetentionNotice": "Yalnızca son {days} güne ait hata kayıtları saklanır.",
@@ -4320,7 +4321,8 @@
       "automationRules": "Otomasyon kuralları",
       "groupResources": "Kaynaklar",
       "soon": "Yakında",
-      "backToMainMenu": "Ana menü"
+      "backToMainMenu": "Ana menü",
+      "time": "Zaman"
     },
     "soon": {
       "campaigns": "Kampanyalarınızı, reklam setlerinizi ve reklamlarınızı tek bir ağaçta görün, açıp kapatın, bütçeleri ve zamanlamaları düzenleyin.",
@@ -4641,6 +4643,76 @@
     "errors": {
       "notYetAvailable": "Henüz desteklenmiyor: ChatbotX, TikTok'un onayını bekliyor. Hesabınızda hiçbir şey değişmedi.",
       "reconnectRequired": "Bir izin daha vermek için yeniden bağlan."
+    },
+    "time": {
+      "filters": {
+        "network": "Reklam ağı",
+        "allNetworks": "Tüm ağlar",
+        "more": "Filtreler ({count})",
+        "fromHour": "Başlangıç saati",
+        "toHour": "Bitiş saati"
+      },
+      "bucket": {
+        "label": "Gruplandır",
+        "day": "Gün",
+        "hour": "Saat",
+        "hourDisabled": "Saatlik görünüm en fazla 31 günlük bir aralık gerektirir"
+      },
+      "chart": {
+        "description": "Reklamlardan gelen telefonlar, görüşmeler ve yeni siparişler zamana göre",
+        "phones": "Reklamlardan telefonlar",
+        "conversations": "Reklamlardan görüşmeler",
+        "orders": "Yeni siparişler"
+      },
+      "table": {
+        "caption": "Reklamlardan görüşmeler, telefonlar ve siparişler zamana göre",
+        "time": "Zaman",
+        "adConversations": "Reklamlardan gelen konuşmalar",
+        "networkConversations": "{network} görüşmeleri",
+        "organic": "Organik görüşmeler",
+        "allConversations": "Tüm görüşmeler",
+        "phones": "Reklamlardan telefonlar",
+        "newOrders": "Yeni siparişler",
+        "closedOrders": "Kapanan siparişler",
+        "unknownOrders": "Bilinmeyen siparişler",
+        "closeRate": "Kapanış oranı",
+        "revenue": "Gelir",
+        "total": "Toplam",
+        "helpLabel": "{column} hakkında",
+        "help": {
+          "adConversations": "Bir müşterinin, önceki 7 günde her iki yönde de doğrudan mesaj olmadan gönderdiği doğrudan mesaj; o sohbette 7 gün içindeki en yeni reklam tıklamasına atfedilir.",
+          "network": "Aynısı, yalnızca bu ağın reklamları için.",
+          "organic": "Bir müşterinin, önceki 7 günde her iki yönde de doğrudan mesaj olmadan gönderdiği doğrudan mesaj; o sohbette 7 gün içinde reklam tıklaması yoktur.",
+          "all": "Reklamlardan gelen ve organik konuşmaların toplamı.",
+          "phones": "Müşterilerin bir sohbette, o sohbetteki bir reklam tıklamasından sonraki 7 gün içinde gönderdiği telefon numaraları; tablonun altındaki notta açıklandığı gibi sayılır.",
+          "newOrders": "Müşterinin herhangi bir sohbette reklama tıklamasından sonraki 7 gün içinde oluşturulan siparişler; en yeni tıklamaya yazılır.",
+          "closed": "O tıklamadan sonraki 7 gün içinde kabul edilen, iptal edilmemiş ve iade edilmemiş yeni siparişler.",
+          "unknown": "Kabul zamanı bilinmeyen kabul edilmiş, gönderilmiş veya tamamlanmış siparişler, örneğin Shopify veya WooCommerce siparişleri. Kapanış oranına dahil edilmez.",
+          "closeRate": "Kapanan siparişlerin, yeni siparişlerden bilinmeyen siparişler çıkarılarak bulunan sayıya bölümü.",
+          "revenue": "Kapanan siparişlerin toplamı, para birimi başına bir satır, asla birbirine eklenmez."
+        },
+        "phonesNote": {
+          "perAdClick": "Aynı reklam tıklamasından sonra birkaç kez numara gönderen müşteri toplamda bir kez sayılır.",
+          "perContact": "Her müşteri, kaç numara bırakırsa bıraksın toplamda bir kez sayılır.",
+          "perMessage": "Telefon numarası içeren her mesaj sayılır."
+        }
+      },
+      "networkOther": "Diğer ağ",
+      "provisional": "Geçici",
+      "provisionalHint": "Bu sayılar hâlâ değişebilir: bir tıklama 72 saate kadar geç algılanabilir ve bir sipariş sonradan iptal edilebilir veya iade edilebilir.",
+      "notCounted": "Sayılmadı: sayım {since} tarihinde başlıyor",
+      "notCountedYet": "Henüz sayılmadı",
+      "unavailableWithNetwork": "Bir reklam ağı seçiliyken kullanılamaz",
+      "notStarted": "Sayım, bu özellik yayına alındıktan sonra başlar. Sayılar bundan sonraki zaman için görünür.",
+      "empty": {
+        "title": "Bu dönemde reklam etkinliği yok",
+        "body": "Bu filtrelerle hiçbir şey sayılmadı. Daha geniş bir tarih aralığı deneyin."
+      },
+      "error": {
+        "title": "Rapor yüklenemedi",
+        "body": "Bir şeyler ters gitti. Tekrar deneyin.",
+        "retry": "Tekrar dene"
+      }
     }
   },
   "googleSheets": {
@@ -8776,7 +8848,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Her üye aşağıda seçilen izinleri alır. Yeni e-postalara geçici parola e-posta ile gönderilir.",
-      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi."
+      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi.",
+      "deleteDescription": "Bu çalışma alanının tüm kişileri, ayarları ve verileri onayınızdan yaklaşık 24 saat sonra kalıcı olarak silinecektir. Silme başlayana kadar geri alabilirsiniz. Sahibin planındaki çalışma alanı hakkı ancak silme tamamlandığında, yaklaşık 24 saat sonra geri gelir.",
+      "ownerDeletionPending": "Bu çalışma alanının sahibi hesabının silinmesini istedi, bu nedenle çalışma alanının silinmesi ayrıca geri alınamaz.",
+      "deletionRequestFailed": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+      "deleteConfirmHint": "Onaylamak için <code>{name}</code> yazın."
     },
     "admins": {
       "title": "Platform administrators",
@@ -15785,6 +15861,9 @@
     "addMedia": "Fotoğraf veya video ekle",
     "removeDestination": "Hedefi kaldır",
     "customise": "Bu kanal için özelleştir",
+    "backToSharedTitle": "Ortak içerik yeniden kullanılsın mı?",
+    "backToSharedBody": "Bu kanalın kendi metni ve dosyaları silinir ve ortak içeriği paylaşır. Özelleştirmeyi yeniden açarsanız ortak içerikten başlar.",
+    "backToSharedConfirm": "Ortak içeriği kullan",
     "usesSharedContent": "Ortak içeriği kullanır",
     "channelText": "Bu kanal için metin",
     "channelTextPlaceholder": "Ortak metni kullanmak için boş bırakın",
@@ -16105,8 +16184,7 @@
       "failed": "{kind, select, video {Bu video okunamıyor} other {Bu görsel okunamıyor}}",
       "retry": "Tekrar dene",
       "uploadAnother": "{kind, select, video {Başka bir video yükle} other {Başka bir görsel yükle}}",
-      "publishWait": "{kind, select, video {Videonun optimize edilmesini bekleyin} other {Görselin optimize edilmesini bekleyin}}",
-      "scheduleHint": "{kind, select, video {Gönderi, video optimize edilince yayınlanacak} other {Gönderi, görsel optimize edilince yayınlanacak}}"
+      "originalHint": "{kind, select, video {Hâlâ optimize ediliyor: paylaşım anında hazır olmazsa orijinal video paylaşılır} other {Hâlâ optimize ediliyor: paylaşım anında hazır olmazsa orijinal görsel paylaşılır}}"
     },
     "changedElsewhere": {
       "title": "Bu gönderi başka bir yerde değiştirildi",
@@ -18161,5 +18239,71 @@
     "pausedIndefinitely": "Bot süresiz olarak duraklatıldı",
     "pause": "Botu duraklat",
     "invalidAmount": "En az 1 olan bir tam sayı girin, toplamda en fazla 365 gün."
+  },
+  "channelHealth": {
+    "tab": "Entegrasyon bilgisi",
+    "open": "Entegrasyon bilgisi",
+    "title": "Entegrasyon bilgisi",
+    "description": "Kanalın bildirdiği hesap, token ve webhook durumu.",
+    "refresh": "Bilgileri yenile",
+    "refreshing": "Yenileniyor…",
+    "refreshed": "Kanal bilgileri yenilendi",
+    "refreshFailed": "Kanal bilgileri yenilenemedi",
+    "refreshHint": "Hesabı kanaldan yeniden okur ve adını günceller. Erişim tokenı değiştirilmez.",
+    "loadFailed": "Kanal sağlığı yüklenemedi",
+    "checkedAt": "Güncellendi {time}",
+    "source": {
+      "live": "Kanalın API'sinden",
+      "database": "Sistemde kayıtlı"
+    },
+    "databaseOnly": "Bu kanalın hesabı okuyacak bir API'si yok, bu yüzden kayıtlı veriler gösteriliyor.",
+    "error": {
+      "authorization": "Kanal kayıtlı tokenı reddetti. Bu kanalı yeniden bağlayın.",
+      "api": "Kanal şu anda okunamadı. Kayıtlı veriler gösteriliyor; daha sonra tekrar deneyin."
+    },
+    "status": {
+      "ok": "Sağlıklı",
+      "warning": "Dikkat gerekiyor",
+      "error": "Sorun",
+      "unknown": "Bilinmiyor"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Ayrıntılar"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profili aç"
+    },
+    "never": "Süresi dolmaz",
+    "tokenValid": "Geçerli",
+    "tokenInvalid": "Geçersiz",
+    "items": {
+      "connection": "Bağlantı durumu",
+      "totalContacts": "Toplam Kişi",
+      "token": "Erişim tokenı",
+      "tokenExpiresAt": "Token bitiş tarihi",
+      "dataAccessExpiresAt": "Veri erişimi bitiş tarihi",
+      "scopes": "Verilen izinler",
+      "webhook": "Webhook aboneliği",
+      "webhookUrl": "Webhook URL'si",
+      "webhookError": "Son webhook hatası",
+      "pendingUpdates": "Bekleyen güncellemeler",
+      "followers": "Takipçiler",
+      "mediaCount": "Gönderiler",
+      "category": "Kategori",
+      "verified": "Doğrulandı",
+      "accountType": "Hesap türü",
+      "phoneNumber": "Telefon numarası",
+      "qualityRating": "Kalite derecelendirmesi",
+      "messagingLimit": "Mesaj sınırı",
+      "nameStatus": "Görünen ad durumu",
+      "chatMode": "Sohbet modu",
+      "provider": "Sağlayıcı",
+      "accountStatus": "Hesap durumu",
+      "lastPolledAt": "Son posta kutusu kontrolü",
+      "lastPollError": "Son posta kutusu hatası",
+      "connectedAt": "Bağlanma tarihi"
+    }
   }
 }

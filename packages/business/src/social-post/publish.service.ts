@@ -1,4 +1,5 @@
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
+import type { MediaLibraryFileStatus } from "@chatbotx.io/database/partials"
 import {
   type SocialTargetForPublish,
   type SocialTargetOutcome,
@@ -50,13 +51,6 @@ import { SOCIAL_POST_CONTENT_INVALID_CODE } from "./error-codes"
 import { destinationIssue } from "./evaluate"
 import { linkPublishedChannelPost } from "./link-channel-post"
 import { specsOfRows } from "./media"
-import {
-  MEDIA_WAIT_LIMIT_MS,
-  MEDIA_WAIT_RETRY_MS,
-  mediaProcessingException,
-  SOCIAL_POST_MEDIA_NOT_READY_CODE,
-  unreadyMedia,
-} from "./media-readiness"
 import { announceSettledTarget, emitSocialPostChanged } from "./notify"
 import { loadPostGraph } from "./post-graph"
 import { recomputePostInTx } from "./post-state"
@@ -157,6 +151,24 @@ type AttemptState = {
   releaseSlot: (() => Promise<void>) | null
 }
 
+/**
+ * Whether a media list holds a library file that could not be optimized: it
+ * cannot be used, so the post is refused. A file still `processing` is not one:
+ * its original is published (it is kept when the converted copy replaces it).
+ * The rows come from the repository's read, which joins `MediaLibraryFile`: the
+ * status is the file's own now, not a copy taken when the post was saved.
+ */
+function hasFailedMedia(
+  media: readonly {
+    fileStatus: MediaLibraryFileStatus
+    mediaLibraryFileId: string | null
+  }[],
+): boolean {
+  return media.some(
+    (row) => row.mediaLibraryFileId !== null && row.fileStatus === "failed",
+  )
+}
+
 class SocialPostPublishService extends BaseService {
   /**
    * Every issue of every target of a stored post, as `validate` would report
@@ -166,14 +178,6 @@ class SocialPostPublishService extends BaseService {
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,
   ): Promise<SocialPostIssue[]> {
-    return (await this.inspect(input, tx)).issues
-  }
-
-  /** The issues of a stored post and the library files of it that are still being optimized. */
-  private async inspect(
-    input: { id: string; workspaceId: string },
-    tx: DatabaseClient,
-  ): Promise<{ issues: SocialPostIssue[]; processingFileIds: string[] }> {
     const { id, workspaceId } = input
     const post = await socialPostRepository.findForWorkspace(
       {
@@ -198,15 +202,10 @@ class SocialPostPublishService extends BaseService {
     )
     const byDestination = new Map(destinations.map((row) => [row.id, row]))
     const issues: SocialPostIssue[] = []
-    const processingFileIds = new Set<string>()
     for (const [targetIndex, target] of targets.entries()) {
       const media = target.overridesMedia
         ? targetMedia.filter((row) => row.socialPostTargetId === target.id)
         : postMedia
-      const unready = unreadyMedia(media)
-      for (const fileId of unready.processing) {
-        processingFileIds.add(fileId)
-      }
       const normalised = normalisePublishTarget({
         contentType: target.contentType,
         linkUrl: post.linkUrl,
@@ -230,16 +229,15 @@ class SocialPostPublishService extends BaseService {
           .map((part) => ({ kind: part.kind, text: part.text })),
         { contentType: target.contentType },
       )
-      const failedMedia: PostIssue[] =
-        unready.failed.length > 0
-          ? [
-              {
-                code: "mediaProcessingFailed",
-                field: "media",
-                message: "A file could not be optimized for the networks",
-              },
-            ]
-          : []
+      const failedMedia: PostIssue[] = hasFailedMedia(media)
+        ? [
+            {
+              code: "mediaProcessingFailed",
+              field: "media",
+              message: "A file could not be optimized for the networks",
+            },
+          ]
+        : []
       for (const issue of [
         ...(blocker ? [blocker] : []),
         ...failedMedia,
@@ -254,7 +252,7 @@ class SocialPostPublishService extends BaseService {
         })
       }
     }
-    return { issues, processingFileIds: [...processingFileIds] }
+    return issues
   }
 
   /**
@@ -292,14 +290,11 @@ class SocialPostPublishService extends BaseService {
       )
       // Validated under the post lock: an edit that commits before the lock is
       // seen here, and none can commit between this check and the due-marking.
-      const { issues, processingFileIds } = await this.inspect(input, tx)
+      // A file still being optimized does not hold the post back: its
+      // original goes out (it is kept when the converted copy replaces it).
+      const issues = await this.storedIssues(input, tx)
       if (issues.length > 0) {
         throw socialPostIssuesException(issues)
-      }
-      // A file still being optimized: publishing now would send the original.
-      // Scheduling is allowed; the target waits for the file when it is due.
-      if (processingFileIds.length > 0) {
-        throw mediaProcessingException(processingFileIds)
       }
       const ids = await socialPostPublishRepository.requestPublishNow(
         { now, socialPostId: id, workspaceId },
@@ -690,9 +685,6 @@ class SocialPostPublishService extends BaseService {
       return "settled"
     }
     const built = await this.buildRequest(target, credentials)
-    if ("waitingForMedia" in built) {
-      return await this.waitForMedia(target, fence)
-    }
     if ("failed" in built) {
       await this.settle(target, fence, {
         error: built.failed,
@@ -758,47 +750,12 @@ class SocialPostPublishService extends BaseService {
       : "claimLost"
   }
 
-  /**
-   * A file of the target is still being optimized: look again in a minute,
-   * without spending an attempt, until 2 h after the target's time; then fail
-   * it (`mediaNotReady`) so it does not wait for ever.
-   */
-  private async waitForMedia(
-    target: SocialTargetForPublish,
-    fence: Date,
-  ): Promise<RunTargetResult> {
-    const now = Date.now()
-    const waitingSince = target.scheduledAt?.getTime() ?? now
-    if (now - waitingSince > MEDIA_WAIT_LIMIT_MS) {
-      const settled = await this.settle(target, fence, {
-        error: toTargetError(
-          failure(
-            "payloadInvalid",
-            SOCIAL_POST_MEDIA_NOT_READY_CODE,
-            "A file of the post was not ready within 2 hours of its time.",
-            true,
-          ),
-        ),
-        giveAttemptBack: true,
-        kind: "failed",
-      })
-      return settled ? "settled" : "claimLost"
-    }
-    await this.deferTarget(
-      target,
-      fence,
-      new Date(now + MEDIA_WAIT_RETRY_MS),
-      "mediaProcessing",
-    )
-    return "deferred"
-  }
-
   /** Gives the claim back, due again at `until`; the attempt is not counted. */
   private async deferTarget(
     target: Pick<SocialTargetForPublish, "id" | "socialPostId" | "workspaceId">,
     fence: Date,
     until: Date,
-    reason: PaceDeferReason | "mediaProcessing",
+    reason: PaceDeferReason,
   ): Promise<void> {
     const released = await socialPostPublishRepository.releaseClaim({
       fence,
@@ -819,7 +776,6 @@ class SocialPostPublishService extends BaseService {
   ): Promise<
     | { request: SocialPublishRequest }
     | { failed: ReturnType<typeof toTargetError> }
-    | { waitingForMedia: true }
   > {
     const { workspaceId } = target
     const media = target.overridesMedia
@@ -831,8 +787,7 @@ class SocialPostPublishService extends BaseService {
           postIds: [target.socialPostId],
           workspaceId,
         })
-    const unready = unreadyMedia(media)
-    if (unready.failed.length > 0) {
+    if (hasFailedMedia(media)) {
       return {
         failed: toTargetError(
           failure(
@@ -844,9 +799,8 @@ class SocialPostPublishService extends BaseService {
         ),
       }
     }
-    if (unready.processing.length > 0) {
-      return { waitingForMedia: true }
-    }
+    // A file still `processing` is sent as it is: the original, which stays
+    // in storage when the converted copy replaces it.
     const normalised = normalisePublishTarget({
       contentType: target.contentType,
       linkUrl: target.linkUrl,
