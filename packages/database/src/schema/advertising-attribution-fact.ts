@@ -92,6 +92,17 @@ export const advertisingAttributionFactModel = pgTable(
       table.outcomeType,
       table.outcomeOccurredAt,
     ),
+    // Covering index for the ads reports (Attributed ads and Time report):
+    // the migration adds INCLUDE (attributionVersion, state, network, adKey,
+    // campaignId, contactId, referralEventId, channel, inboxId, touchAt,
+    // orderStatus, paymentStatus, orderAcceptedAt, orderAcceptedAtSource,
+    // value, currency) so a whole-range report reads the index only; drizzle
+    // has no INCLUDE. Built per partition (CONCURRENTLY) and attached.
+    index("AdvertisingAttributionFact_report_idx").on(
+      table.workspaceId,
+      table.outcomeType,
+      table.outcomeOccurredAt,
+    ),
     index("AdvertisingAttributionFact_contact_idx").on(
       table.workspaceId,
       table.contactId,

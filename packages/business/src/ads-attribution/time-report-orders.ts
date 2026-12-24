@@ -9,7 +9,7 @@ const AMOUNT_SCALE = 6
 const TRAILING_ZEROS = /0+$/
 const AMOUNT_UNIT = 10n ** BigInt(AMOUNT_SCALE)
 
-const toUnits = (amount: string): bigint => {
+export const toUnits = (amount: string): bigint => {
   const [whole = "0", fraction = ""] = amount.split(".")
   return (
     BigInt(whole) * AMOUNT_UNIT +
@@ -18,7 +18,7 @@ const toUnits = (amount: string): bigint => {
 }
 
 /** A decimal string without trailing zeros: `12.500000` is `12.5`, `3.000000` is `3`. */
-const fromUnits = (units: bigint): string => {
+export const fromUnits = (units: bigint): string => {
   const whole = units / AMOUNT_UNIT
   const fraction = (units % AMOUNT_UNIT)
     .toString()
@@ -28,7 +28,7 @@ const fromUnits = (units: bigint): string => {
 }
 
 /** Closed orders over the orders whose acceptance time is known. */
-const closeRateOf = (input: {
+export const closeRateOf = (input: {
   newOrders: number
   closedOrders: number
   unknownOrders: number

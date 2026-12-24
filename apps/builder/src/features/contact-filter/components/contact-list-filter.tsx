@@ -12,7 +12,10 @@ import { getBrowserTimezone } from "../lib/timezone"
 import type { ContactFilterCondition, ContactFilterCriteria } from "../schema"
 import { ContactFilterConditionEditDialog } from "./contact-filter-condition-dialog"
 import { ContactFilterConditionForm } from "./contact-filter-condition-form"
-import { ContactFilterConditionRow } from "./contact-filter-condition-row"
+import {
+  ContactFilterConditionRow,
+  ReadOnlyConditionRow,
+} from "./contact-filter-condition-row"
 import { useContactFilterConfigs } from "./use-contact-filter-configs"
 
 type ContactListFilterButtonProps = {
@@ -52,6 +55,8 @@ type ContactListFilterPanelProps = {
   excludeFields?: ContactFilterField[]
   inboxChannel?: string
   hourCycle?: DateTimePickerProps["hourCycle"]
+  /** Set while a link's filter could not be read: shown as a removable chip that matches nobody. */
+  onRemoveInvalidFilter?: () => void
 }
 
 const EMPTY_EXCLUDE_FIELDS: ContactFilterField[] = []
@@ -63,6 +68,7 @@ export function ContactListFilterPanel({
   excludeFields = EMPTY_EXCLUDE_FIELDS,
   inboxChannel,
   hourCycle,
+  onRemoveInvalidFilter,
 }: ContactListFilterPanelProps) {
   const t = useTranslations()
   const { configs, conditionOptions, operatorLabelByValue } =
@@ -162,6 +168,12 @@ export function ContactListFilterPanel({
       </div>
 
       <div className="flex flex-col gap-2">
+        {onRemoveInvalidFilter ? (
+          <ReadOnlyConditionRow
+            label={t("fields.contactFilter.invalidFilter")}
+            onRemove={onRemoveInvalidFilter}
+          />
+        ) : null}
         {filter.conditions.map((condition, index) => (
           <ContactFilterConditionRow
             configs={configs}

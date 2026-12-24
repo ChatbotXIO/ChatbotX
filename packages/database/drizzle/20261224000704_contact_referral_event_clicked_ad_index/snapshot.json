@@ -1,0 +1,88 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3c56d4bd-12d2-4b65-a0cf-7716e0c6a6bd",
+  "prevIds": [
+    "69e299bc-b6a2-4785-99c7-76dbcf032b38",
+    "bb6bbb91-21e0-4a85-ad5c-26115cd3cdab"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ContactReferralEvent",
+        "ContactReferralEvent_clicked_ad_idx"
+      ],
+      "writes": [
+        "s|idx|public.ContactReferralEvent_clicked_ad_idx",
+        "n|idx|public.ContactReferralEvent_clicked_ad_idx",
+        "e|idx|public.ContactReferralEvent_clicked_ad_idx",
+        "n|rel|public.ContactReferralEvent_clicked_ad_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ContactReferralEvent",
+        "n|sch|public",
+        "n|col|public.ContactReferralEvent.workspaceId",
+        "n|col|public.ContactReferralEvent.provider",
+        "n|col|public.ContactReferralEvent.occurredAt",
+        "n|col|public.ContactReferralEvent.contactId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ContactReferralEvent",
+        "name": "ContactReferralEvent_clicked_ad_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "(CASE WHEN \"provider\" = 'google' THEN NULLIF(\"adGroupId\", '') || '~' || NULLIF(\"adId\", '') ELSE NULLIF(\"adId\", '') END)",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurredAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"type\" = 'ad'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -2,10 +2,11 @@
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { LockIcon, XIcon } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import type { ContactFilterCondition } from "../schema"
 import {
   type FieldConfig,
+  formatClickedAdSelectorLabel,
   formatCtwaRetargetChipLabel,
   formatFilterConditionValue,
 } from "./contact-filter-config"
@@ -24,6 +25,32 @@ type ContactFilterConditionRowProps = {
   locked?: boolean
 }
 
+/** A machine-generated condition: removable, never edited by hand. */
+export const ReadOnlyConditionRow = ({
+  label,
+  onRemove,
+}: {
+  label: string
+  onRemove: () => void
+}) => {
+  const t = useTranslations()
+  return (
+    <div className="flex min-h-11 items-center gap-2 rounded-md border bg-muted/40 px-3">
+      <span className="flex-1 text-sm">{label}</span>
+      <Button
+        aria-label={t("actions.remove")}
+        className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+        onClick={onRemove}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <XIcon size={16} />
+      </Button>
+    </div>
+  )
+}
+
 export const ContactFilterConditionRow = ({
   row,
   configs,
@@ -33,6 +60,7 @@ export const ContactFilterConditionRow = ({
   locked = false,
 }: ContactFilterConditionRowProps) => {
   const t = useTranslations()
+  const locale = useLocale()
 
   // Machine-generated, no-operator condition (deep-linked from Ads Analytics'
   // Retarget menu) — render before any `row.operator` access, which this
@@ -44,21 +72,21 @@ export const ContactFilterConditionRow = ({
   // — `field ===` alone wouldn't exclude that leaked, operator-bearing member.
   if ("segment" in row) {
     return (
-      <div className="flex min-h-11 items-center gap-2 rounded-md border bg-muted/40 px-3">
-        <span className="flex-1 text-sm">
-          {formatCtwaRetargetChipLabel(row, t)}
-        </span>
-        <Button
-          aria-label={t("actions.remove")}
-          className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
-          onClick={onRemove}
-          size="icon"
-          type="button"
-          variant="ghost"
-        >
-          <XIcon size={16} />
-        </Button>
-      </div>
+      <ReadOnlyConditionRow
+        label={formatCtwaRetargetChipLabel(row, t)}
+        onRemove={onRemove}
+      />
+    )
+  }
+
+  // An exact clicked-ad condition (`adClick`, from the Ads page link): its
+  // selector has no operator/value to edit, so it is shown read-only.
+  if ("adClick" in row && row.adClick) {
+    return (
+      <ReadOnlyConditionRow
+        label={formatClickedAdSelectorLabel(row.adClick, t, locale)}
+        onRemove={onRemove}
+      />
     )
   }
 

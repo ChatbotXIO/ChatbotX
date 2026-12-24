@@ -1,0 +1,72 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "61c8fb20-a9fd-44a2-b93f-b31b6a0463e9",
+  "prevIds": [
+    "3c56d4bd-12d2-4b65-a0cf-7716e0c6a6bd"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAttributionFact",
+        "AdvertisingAttributionFact_report_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAttributionFact_report_idx",
+        "n|idx|public.AdvertisingAttributionFact_report_idx",
+        "e|idx|public.AdvertisingAttributionFact_report_idx",
+        "n|rel|public.AdvertisingAttributionFact_report_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAttributionFact",
+        "n|sch|public",
+        "n|col|public.AdvertisingAttributionFact.workspaceId",
+        "n|col|public.AdvertisingAttributionFact.outcomeType",
+        "n|col|public.AdvertisingAttributionFact.outcomeOccurredAt"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAttributionFact",
+        "name": "AdvertisingAttributionFact_report_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "outcomeType",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "outcomeOccurredAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

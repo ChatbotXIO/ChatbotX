@@ -104,6 +104,8 @@ export function ContactsTable({
   const {
     filter: contactFilter,
     setFilter: setContactFilter,
+    invalidQueryFilter,
+    removeInvalidQueryFilter,
     isActive: isContactFilterActive,
   } = useContactFilterQueryState()
   // The URL page the user was on when the filter last changed. Until the
@@ -139,8 +141,9 @@ export function ContactsTable({
       ? { ...urlListInput, page: 1 }
       : urlListInput
   const keyword = listContactsInput.keyword
-  const contactsQuery = useContacts(listContactsInput)
-  const contactsResponse = contactsQuery.data
+  // A link filter that could not be read matches nobody: nothing is asked.
+  const contactsQuery = useContacts(listContactsInput, !invalidQueryFilter)
+  const contactsResponse = invalidQueryFilter ? undefined : contactsQuery.data
   const tableData = contactsResponse?.data ?? []
   const tablePageCount = contactsResponse?.pageCount ?? 0
   const tableTotalCount = contactsResponse?.totalCount ?? 0
@@ -361,7 +364,7 @@ export function ContactsTable({
     [setContactFilter, table, urlListInput.page],
   )
 
-  if (!contactsResponse && contactsQuery.isPending) {
+  if (!(contactsResponse || invalidQueryFilter) && contactsQuery.isPending) {
     return <DataTableSkeleton columnCount={6} filterCount={1} rowCount={10} />
   }
 
@@ -388,6 +391,9 @@ export function ContactsTable({
           excludeFields={excludedFilterFields}
           filter={contactFilter}
           onFilterChange={handleContactFilterChange}
+          onRemoveInvalidFilter={
+            invalidQueryFilter ? removeInvalidQueryFilter : undefined
+          }
         />
       )}
       {contactsQuery.isFetching ? (
@@ -406,7 +412,7 @@ export function ContactsTable({
           open={showContactFilterPanel}
         />
         <ContactListAction
-          disabled={contactsQuery.isPlaceholderData}
+          disabled={contactsQuery.isPlaceholderData || invalidQueryFilter}
           filter={exportFilter}
           showContactSync={showContactSync}
           table={table}

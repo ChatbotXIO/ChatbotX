@@ -8,11 +8,13 @@ import { orpc } from "@/lib/orpc/query"
 import type { ListContactsRequest } from "../schema/query"
 
 /** Contacts-table page; keeps the previous page on screen while the next
- * page/filter/sort loads. */
-export const useContacts = (input: ListContactsRequest) =>
+ * page/filter/sort loads. `enabled: false` asks nothing (a filter that
+ * matches nobody). */
+export const useContacts = (input: ListContactsRequest, enabled = true) =>
   useQuery(
     orpc.contactsAPIs.listContactsByPOSTAuthenticatedAPI.queryOptions({
       input,
+      enabled,
       placeholderData: keepPreviousData,
     }),
   )

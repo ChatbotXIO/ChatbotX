@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import {
   type ChannelType,
+  type ClickedAdSelector,
   CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   type ContactBotPauseKindFilterValue,
@@ -37,6 +38,7 @@ import {
   contactIdentifierFilterFields,
   getExactMatchField,
 } from "@chatbotx.io/utils/contact-identifier"
+import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { languageOptions } from "@/features/integration-whatsapp/message-templates/type"
 import type { PipelineOptionsResponse } from "@/features/pipelines/schema/resource"
 import {
@@ -959,6 +961,86 @@ export const formatCtwaRetargetChipLabel = (
     " · ",
   )
 }
+
+const SELECTOR_WALL_CLOCK_RE =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?/
+
+/**
+ * The clock time an ISO instant reads in its own offset (the workspace's, as
+ * the Ads page wrote it), as a UTC `Date`: formatting it in UTC shows exactly
+ * that clock time, whatever the viewer's timezone.
+ */
+const selectorWallClock = (instant: string): Date => {
+  const [, year, month, day, hour, minute, second = "0", ms = "0"] =
+    SELECTOR_WALL_CLOCK_RE.exec(instant) ?? []
+  return new Date(
+    Date.UTC(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+      Number(ms.padEnd(3, "0")),
+    ),
+  )
+}
+
+const isMidnight = (date: Date): boolean =>
+  date.getUTCHours() === 0 &&
+  date.getUTCMinutes() === 0 &&
+  date.getUTCSeconds() === 0 &&
+  date.getUTCMilliseconds() === 0
+
+/**
+ * The selector's range as the viewer reads it: `to` is exclusive, so the
+ * last instant shown is `to` minus 1 ms. Whole days show as dates, anything
+ * else as dates with times, in `locale`.
+ */
+export const formatClickedAdSelectorRange = (
+  adClick: Pick<ClickedAdSelector, "from" | "to">,
+  locale: string,
+): string => {
+  const start = selectorWallClock(adClick.from)
+  const endExclusive = selectorWallClock(adClick.to)
+  const wholeDays = isMidnight(start) && isMidnight(endExclusive)
+  const options: Intl.DateTimeFormatOptions = wholeDays
+    ? { dateStyle: "medium", timeZone: "UTC" }
+    : { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }
+  return new Intl.DateTimeFormat(locale, options).formatRange(
+    start,
+    new Date(endExclusive.getTime() - 1),
+  )
+}
+
+/**
+ * Read-only chip label for an exact `clickedAd` condition (`adClick`, built
+ * by the Ads page's "see contacts who clicked this ad" link): network, ad
+ * key or "Ad unknown" (the Ads report's wording), the click's campaign when
+ * set ("Campaign unknown" for none), the inclusive range, then channel and
+ * inboxes when narrowed.
+ */
+export const formatClickedAdSelectorLabel = (
+  adClick: ClickedAdSelector,
+  t: (key: string, values?: Record<string, number>) => string,
+  locale: string,
+): string =>
+  [
+    `${t("condition.fields.clickedAd")}: ${t(`condition.fields.adProviders.${adClick.network}`)}`,
+    adClick.adKey ?? t("ads.attributed.row.unknownAd"),
+    ...(adClick.campaignId === undefined
+      ? []
+      : [adClick.campaignId ?? t("ads.attributed.row.unknownCampaign")]),
+    formatClickedAdSelectorRange(adClick, locale),
+    ...(adClick.channel ? [channelLabel(adClick.channel)] : []),
+    ...(adClick.inboxIds
+      ? [
+          t("condition.clickedAdSelector.inboxCount", {
+            count: adClick.inboxIds.length,
+          }),
+        ]
+      : []),
+  ].join(" · ")
 
 // Depth-first so grouped sources (e.g. assignee agents/teams under `children`)
 // resolve the same as flat ones.

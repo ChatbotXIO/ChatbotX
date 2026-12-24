@@ -1,4 +1,8 @@
-import { adsAnalyticsService, getAdsTimeReport } from "@chatbotx.io/business"
+import {
+  adsAnalyticsService,
+  getAdsAttributedAds,
+  getAdsTimeReport,
+} from "@chatbotx.io/business"
 import {
   adPerformanceReportInputSchema,
   adPerformanceReportSchema,
@@ -15,6 +19,10 @@ import {
   dailyPerformanceReportSchema,
   reportingAdAccountsSchema,
 } from "@chatbotx.io/business/ads-analytics/reporting-schema"
+import {
+  adsAttributedAdsInputSchema,
+  adsAttributedAdsSchema,
+} from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import {
   adsTimeReportInputSchema,
   adsTimeReportSchema,
@@ -115,6 +123,20 @@ export const adsReportingAuthenticatedAPI = {
     .output(adsTimeReportSchema)
     .errors(possibleErrorsOnAdsConversationsReport)
     .handler(({ input }) => getAdsTimeReport(input)),
+
+  getAttributedAds: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/reports/attributed-ads",
+      summary: "Get our numbers per ad or campaign",
+      tags: ["Ads"],
+    })
+    .input(adsAttributedAdsInputSchema)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(adsAttributedAdsSchema)
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ input }) => getAdsAttributedAds(input)),
 
   listReportingAdAccounts: authorizedAPI
     .route({

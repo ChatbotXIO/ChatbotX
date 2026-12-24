@@ -1,0 +1,33 @@
+import {
+  attributedAdsLevels,
+  attributedAdsSortKeys,
+} from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
+import { parseAsBoolean, parseAsStringLiteral } from "nuqs"
+import { adsPageParsers } from "./ads-overview-search-params"
+import { adsTimeParsers } from "./ads-time-search-params"
+
+/**
+ * The Ads page's URL state: the range (its hours only come from a link: the
+ * report counts whole days), level, network, channel, inboxes, search, sort
+ * and paging. Defaults stay out of the URL.
+ */
+export const adsAttributedParsers = {
+  from: adsTimeParsers.from,
+  to: adsTimeParsers.to,
+  fromHour: adsTimeParsers.fromHour,
+  toHour: adsTimeParsers.toHour,
+  level: parseAsStringLiteral(attributedAdsLevels.options).withDefault("ad"),
+  network: adsTimeParsers.network,
+  channel: adsTimeParsers.channel,
+  inboxIds: adsTimeParsers.inboxIds,
+  q: adsPageParsers.q,
+  onlyConversations: parseAsBoolean.withDefault(false),
+  sort: parseAsStringLiteral(attributedAdsSortKeys.options).withDefault(
+    "closedOrders",
+  ),
+  dir: adsPageParsers.dir,
+  /** The currency an amount sort compares in (ISO 4217). */
+  sortCurrency: adsPageParsers.currency,
+  page: adsPageParsers.page,
+  perPage: adsPageParsers.perPage,
+}

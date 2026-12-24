@@ -33,9 +33,16 @@ const validFilter: ContactFilterCriteria = {
 }
 
 function FilterProbe({ onRender }: { onRender: (count: number) => void }) {
-  const { filter } = useContactFilterQueryState()
+  const { filter, invalidQueryFilter, isActive, removeInvalidQueryFilter } =
+    useContactFilterQueryState()
   onRender(filter.conditions.length)
-  return <output>{filter.conditions.length}</output>
+  return (
+    <>
+      <output>{filter.conditions.length}</output>
+      <span data-active={isActive} data-invalid={invalidQueryFilter} />
+      <button onClick={removeInvalidQueryFilter} type="button" />
+    </>
+  )
 }
 
 describe("useContactFilterQueryState", () => {
@@ -84,12 +91,28 @@ describe("useContactFilterQueryState", () => {
     expect(mockRouterReplace).not.toHaveBeenCalled()
   })
 
-  test("leaves an invalid URL filter untouched", async () => {
-    searchParams = new URLSearchParams({ contactFilter: "{invalid" })
+  test("keeps an unreadable URL filter as an invalid filter, never as no filter", async () => {
+    // A Google key without `~`: the server would match nobody, so the list must not show everyone.
+    const filterJson = JSON.stringify({
+      operator: "and",
+      conditions: [
+        {
+          field: "clickedAd",
+          operator: "in",
+          adClick: {
+            network: "google",
+            adKey: "700123",
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-08T00:00:00+07:00",
+          },
+        },
+      ],
+    })
+    searchParams = new URLSearchParams({ contactFilter: filterJson })
     window.history.replaceState(
       { existing: true },
       "",
-      "/space/workspace-1/contacts?contactFilter=%7Binvalid#contacts",
+      `/space/workspace-1/contacts?${searchParams.toString()}#contacts`,
     )
 
     await act(async () => {
@@ -97,8 +120,26 @@ describe("useContactFilterQueryState", () => {
       await Promise.resolve()
     })
 
-    expect(container.textContent).toBe("0")
-    expect(window.location.href).toContain("contactFilter=%7Binvalid#contacts")
+    const flags = container.querySelector("span")
+    expect(container.querySelector("output")?.textContent).toBe("0")
+    expect(flags?.dataset.invalid).toBe("true")
+    expect(flags?.dataset.active).toBe("true")
+    expect(window.location.href).not.toContain("contactFilter")
     expect(mockRouterReplace).not.toHaveBeenCalled()
+
+    await act(async () => container.querySelector("button")?.click())
+    expect(flags?.dataset.invalid).toBe("false")
+    expect(flags?.dataset.active).toBe("false")
+  })
+
+  test("treats a non-JSON URL filter the same way", async () => {
+    searchParams = new URLSearchParams({ contactFilter: "{invalid" })
+
+    await act(async () => {
+      root.render(<FilterProbe onRender={() => undefined} />)
+      await Promise.resolve()
+    })
+
+    expect(container.querySelector("span")?.dataset.invalid).toBe("true")
   })
 })

@@ -1355,6 +1355,9 @@
       "adPrefix": "iklan",
       "allAds": "semua iklan"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# kotak masuk} other {# kotak masuk}}"
+    },
     "noTopic": "Tanpa topik",
     "trackingSince": "Dilacak sejak {date}. Aktivitas sebelumnya tidak disertakan.",
     "channelOrderCreatedHint": "Pesanan toko online dihitung di \"Jumlah pesanan\".",
@@ -1514,6 +1517,7 @@
       "anyConditions": "Salah satu kondisi di bawah.",
       "label": "Filter kontak",
       "onlyContactsMatch": "Hanya kontak yang cocok dengan",
+      "invalidFilter": "Filter dari tautan tidak valid: tidak ada kontak yang cocok. Hapus untuk melihat kontak.",
       "moreOptions": "Opsi Lainnya"
     },
     "contactNote": {
@@ -4460,12 +4464,113 @@
       "notStarted": "Penghitungan dimulai setelah fitur ini dirilis. Angka muncul untuk waktu setelahnya.",
       "empty": {
         "title": "Tidak ada aktivitas iklan pada periode ini",
-        "body": "Tidak ada yang dihitung dengan filter ini. Coba rentang tanggal yang lebih luas."
+        "body": "Tidak ada yang dihitung dengan filter ini. Coba rentang tanggal yang lebih luas.",
+        "bodyNoFilters": "Tidak ada yang terhitung dalam periode ini. Coba rentang tanggal yang lebih luas."
       },
       "error": {
         "title": "Laporan tidak dapat dimuat",
         "body": "Terjadi kesalahan. Coba lagi.",
         "retry": "Coba lagi"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Tingkat laporan",
+        "ad": "Iklan",
+        "campaign": "Kampanye"
+      },
+      "search": "Cari berdasarkan nama atau ID",
+      "onlyConversations": "Hanya baris yang ada percakapan",
+      "caption": "Angka kami dan angka jaringan iklan per iklan atau kampanye",
+      "groups": {
+        "own": "Data dari ChatbotX",
+        "network": "Data dari jaringan iklan"
+      },
+      "columns": {
+        "name": "Nama",
+        "conversations": "Percakapan",
+        "phones": "Nomor telepon",
+        "newOrders": "Pesanan baru",
+        "closedOrders": "Pesanan selesai",
+        "unknownOrders": "Pesanan tidak diketahui",
+        "closeRate": "Tingkat penutupan",
+        "revenue": "Pendapatan",
+        "spend": "Biaya",
+        "impressions": "Tayangan",
+        "clicks": "Klik",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Aksi"
+      },
+      "help": {
+        "conversations": "Pesan langsung dari pelanggan tanpa pesan langsung ke kedua arah dalam 7 hari sebelumnya, dikaitkan dengan klik iklan terbaru di chat itu dalam 7 hari.",
+        "phones": "Nomor telepon yang dikirim pelanggan di chat dalam 7 hari setelah klik iklan di chat itu, dihitung seperti dijelaskan catatan di bawah tabel. Total menghitungnya ulang, tidak pernah menjumlahkan baris.",
+        "newOrders": "Pesanan yang dibuat dalam 7 hari setelah klik iklan oleh pelanggan di chat mana pun, dikaitkan dengan klik terbaru.",
+        "closedOrders": "Pesanan baru yang diterima dalam 7 hari setelah klik itu, tidak dibatalkan dan tidak dikembalikan dananya.",
+        "unknownOrders": "Pesanan yang diterima, dikirim, atau selesai tanpa waktu penerimaan yang diketahui, seperti pesanan Shopify atau WooCommerce. Tidak termasuk dalam tingkat penutupan.",
+        "closeRate": "Pesanan selesai dibagi pesanan baru dikurangi pesanan tidak diketahui.",
+        "revenue": "Total pesanan selesai, satu baris per mata uang, tidak pernah dijumlahkan.",
+        "spend": "Biaya yang ditagih jaringan iklan untuk periode ini, dalam mata uang dan zona waktu akun iklan.",
+        "impressions": "Berapa kali jaringan iklan menayangkan iklan.",
+        "clicks": "Klik yang dihitung jaringan iklan. Hanya dijumlahkan saat satu jaringan dipilih.",
+        "ctr": "Klik dibagi tayangan. Hanya dijumlahkan saat satu jaringan dipilih.",
+        "cpc": "Biaya dibagi klik. Hanya dijumlahkan saat satu jaringan dipilih.",
+        "cpm": "Biaya untuk setiap 1.000 tayangan."
+      },
+      "row": {
+        "unknownAd": "Iklan tidak diketahui",
+        "unknownCampaign": "Kampanye tidak diketahui",
+        "adWithId": "Iklan {network} {id}",
+        "googleAdWithId": "Iklan Google {adId} · grup iklan {adGroupId}",
+        "campaignWithId": "Kampanye {network} {id}",
+        "noNetwork": "Jaringan iklan tidak diketahui"
+      },
+      "missing": {
+        "noNetwork": "Klik tidak menyebutkan asal jaringan iklannya.",
+        "notConnected": "{network} tidak terhubung, jadi angkanya tidak ditampilkan.",
+        "unavailable": "Angka {network} tidak dapat dibaca saat ini.",
+        "campaignOnly": "{network} hanya memberi angka per kampanye. Lihat tingkat Kampanye.",
+        "notReturned": "{network} tidak mengembalikan baris ini untuk periode ini.",
+        "acrossNetworks": "Tidak dijumlahkan antarjaringan. Pilih satu jaringan untuk melihat total.",
+        "noNetworkData": "Tidak ada angka jaringan iklan untuk baris ini."
+      },
+      "coverage": {
+        "title": "Beberapa angka jaringan iklan tidak ada. Angka kami sendiri lengkap.",
+        "item": "{network}: {reason}",
+        "notConnected": "tidak terhubung",
+        "stale": "angka dari {time}",
+        "retryAfter": "Coba lagi dalam {minutes} mnt.",
+        "partial": "{count, plural, =0 {daftar akun iklan tidak lengkap} one {# akun iklan tidak dapat dibaca} other {# akun iklan tidak dapat dibaca}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "hubungkan ulang untuk melihat angka dari jaringan iklan",
+          "adAccountNotFound": "akun iklan tidak ditemukan",
+          "accountThrottled": "jaringan sedang membatasi permintaan",
+          "appThrottled": "jaringan sedang membatasi permintaan",
+          "rateLimited": "jaringan sedang membatasi permintaan",
+          "providerUnavailable": "jaringan tidak merespons",
+          "tooManyAds": "terlalu banyak iklan untuk dibaca",
+          "tooMuchData": "terlalu banyak data untuk dibaca",
+          "rangeTooOld": "jaringan tidak menyimpan data selama itu",
+          "notSupported": "kami belum membaca angkanya"
+        }
+      },
+      "wholeDays": "Dihitung dalam hari penuh: {from} – {to}.",
+      "infoTip": {
+        "title": "Cara halaman ini menghitung",
+        "body": "Setiap jaringan (Meta, Google, TikTok) mengikuti satu aturan: percakapan, nomor telepon, atau pesanan masuk ke klik iklan terbaru pelanggan dalam 7 hari. Pesanan juga dihitung. Hari sebelum penghitungan dimulai menampilkan \"-\". Laporan yang dibaca lewat API tetap seperti semula.",
+        "dismiss": "Mengerti"
+      },
+      "sortCurrency": "Urutkan jumlah dalam",
+      "noMatch": "Tidak ada yang cocok dengan filter",
+      "notCountedTitle": "Tidak dihitung untuk periode ini",
+      "tooLarge": {
+        "title": "Laporan ini terlalu besar",
+        "tooManyRows": "Laporan ini memiliki lebih dari 10.000 baris. Persempit rentang tanggal, jaringan, kanal, atau kotak masuk.",
+        "rangeTooLong": "Rentang lebih dari 366 hari. Pilih rentang yang lebih pendek."
+      },
+      "rowActions": {
+        "seeContacts": "Lihat kontak yang mengklik iklan ini"
       }
     }
   },

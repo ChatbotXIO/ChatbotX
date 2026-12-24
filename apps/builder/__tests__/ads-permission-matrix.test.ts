@@ -28,6 +28,7 @@ const { authorizedGate, procedures, mocks } = vi.hoisted(() => ({
     getDailyPerformanceReport: vi.fn(),
     getAdConversationsReport: vi.fn(),
     getAdsTimeReport: vi.fn(),
+    getAdsAttributedAds: vi.fn(),
     listReportingAdAccounts: vi.fn(),
     listConnectionStatuses: vi.fn(),
     getCapiDeliverySummary: vi.fn(),
@@ -78,6 +79,7 @@ vi.mock("@chatbotx.io/business", () => ({
     listConnectionStatuses: mocks.listConnectionStatuses,
   },
   getAdsTimeReport: mocks.getAdsTimeReport,
+  getAdsAttributedAds: mocks.getAdsAttributedAds,
   adsConversionService: {},
   getCapiDeliverySummary: mocks.getCapiDeliverySummary,
   contactReferralEventService: { getAdStats: mocks.getAdStats },
@@ -155,6 +157,7 @@ describe("Ads reporting private twins", () => {
     "/ads/reports/daily-performance",
     "/ads/reports/conversations",
     "/ads/reports/time",
+    "/ads/reports/attributed-ads",
     "/ads/ad-accounts",
     "/ads/connection-statuses",
     "/ads/referral-stats",
@@ -203,6 +206,23 @@ describe("twins call the same business functions as the public procedures", () =
     await handlerOf("/ads/reports/time", "GET")?.({ input })
 
     expect(mocks.getAdsTimeReport).toHaveBeenCalledWith(input)
+  })
+
+  test("the attributed ads twin calls the public function with the whole input", async () => {
+    const input = {
+      workspaceId: "ws-1",
+      from: "2026-12-01T00:00:00Z",
+      to: "2026-12-08T00:00:00Z",
+      level: "campaign",
+    }
+    mocks.getAdsAttributedAds.mockResolvedValue({
+      state: "tooLarge",
+      reason: "tooManyRows",
+    })
+
+    await handlerOf("/ads/reports/attributed-ads", "GET")?.({ input })
+
+    expect(mocks.getAdsAttributedAds).toHaveBeenCalledWith(input)
   })
 
   test("the delivery read calls the public service function with the whole input", async () => {

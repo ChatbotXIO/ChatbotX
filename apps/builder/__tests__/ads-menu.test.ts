@@ -113,7 +113,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ flows: true, conversions: true }))).toEqual(["leads"])
   })
 
-  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Time, Conversions and Connections", () => {
+  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Ads, Time, Conversions and Connections", () => {
     const menu = buildAdsMenu(
       "w1",
       only({ superAdmin: true }),
@@ -126,6 +126,7 @@ describe("buildAdsMenu", () => {
       "ads.nav.groupSettings",
     ])
     expect(paths(only({ superAdmin: true }), ["ads.meta"])).toEqual([
+      "ad-performance",
       "time",
       "conversions",
       "connections",

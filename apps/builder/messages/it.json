@@ -110,6 +110,7 @@
       "anyConditions": "Una qualsiasi delle condizioni seguenti.",
       "label": "Filtro contatti",
       "onlyContactsMatch": "Solo i contatti che corrispondono a",
+      "invalidFilter": "Filtro non valido da un link: nessun contatto corrisponde. Rimuovilo per vedere i contatti.",
       "moreOptions": "Altre opzioni"
     },
     "contactNote": {
@@ -3139,6 +3140,9 @@
       "adPrefix": "inserzione",
       "allAds": "tutte le inserzioni"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# casella} other {# caselle}}"
+    },
     "noTopic": "Nessun argomento",
     "trackingSince": "Monitorato dal {date}. L'attività precedente non è inclusa.",
     "channelOrderCreatedHint": "Gli ordini del negozio online sono conteggiati in \"Numero di ordini\".",
@@ -4460,12 +4464,113 @@
       "notStarted": "Il conteggio inizia dopo il rilascio di questa funzione. I numeri compaiono per il periodo successivo.",
       "empty": {
         "title": "Nessuna attività pubblicitaria in questo periodo",
-        "body": "Con questi filtri non è stato conteggiato nulla. Prova un intervallo di date più ampio."
+        "body": "Con questi filtri non è stato conteggiato nulla. Prova un intervallo di date più ampio.",
+        "bodyNoFilters": "Nulla è stato conteggiato in questo periodo. Prova un intervallo di date più ampio."
       },
       "error": {
         "title": "Impossibile caricare il report",
         "body": "Qualcosa è andato storto. Riprova.",
         "retry": "Riprova"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Livello del report",
+        "ad": "Annunci",
+        "campaign": "Campagne"
+      },
+      "search": "Cerca per nome o ID",
+      "onlyConversations": "Solo righe con conversazioni",
+      "caption": "I nostri numeri e quelli della rete pubblicitaria per annuncio o campagna",
+      "groups": {
+        "own": "Dati di ChatbotX",
+        "network": "Dati della rete pubblicitaria"
+      },
+      "columns": {
+        "name": "Nome",
+        "conversations": "Conversazioni",
+        "phones": "Telefoni",
+        "newOrders": "Nuovi ordini",
+        "closedOrders": "Ordini conclusi",
+        "unknownOrders": "Ordini sconosciuti",
+        "closeRate": "Tasso di chiusura",
+        "revenue": "Ricavi",
+        "spend": "Spesa",
+        "impressions": "Impressioni",
+        "clicks": "Clic",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Azioni"
+      },
+      "help": {
+        "conversations": "Un messaggio diretto di un cliente senza messaggi diretti in nessuna direzione nei 7 giorni precedenti, attribuito al clic più recente su un annuncio in quella chat entro 7 giorni.",
+        "phones": "Numeri di telefono inviati dai clienti in una chat entro 7 giorni dopo un clic su un annuncio in quella chat, contati come spiega la nota sotto la tabella. Il totale li ricalcola, non somma mai le righe.",
+        "newOrders": "Ordini creati entro 7 giorni dopo un clic del cliente su un annuncio, in qualsiasi chat, attribuiti al clic più recente.",
+        "closedOrders": "Nuovi ordini accettati entro 7 giorni dopo quel clic, non annullati e non rimborsati.",
+        "unknownOrders": "Ordini accettati, spediti o completati senza un orario di accettazione noto, come gli ordini Shopify o WooCommerce. Esclusi dal tasso di chiusura.",
+        "closeRate": "Ordini conclusi divisi per nuovi ordini meno ordini sconosciuti.",
+        "revenue": "Totale degli ordini conclusi, una riga per valuta, mai sommate tra loro.",
+        "spend": "Quanto ha addebitato la rete pubblicitaria nel periodo, nella valuta e nel fuso orario dell’account pubblicitario.",
+        "impressions": "Quante volte la rete pubblicitaria ha mostrato l’annuncio.",
+        "clicks": "Clic contati dalla rete pubblicitaria. Totalizzati solo quando è scelta una rete.",
+        "ctr": "Clic divisi per impressioni. Totalizzato solo quando è scelta una rete.",
+        "cpc": "Spesa divisa per clic. Totalizzato solo quando è scelta una rete.",
+        "cpm": "Spesa ogni 1.000 impressioni."
+      },
+      "row": {
+        "unknownAd": "Annuncio sconosciuto",
+        "unknownCampaign": "Campagna sconosciuta",
+        "adWithId": "Annuncio {network} {id}",
+        "googleAdWithId": "Annuncio Google {adId} · gruppo di annunci {adGroupId}",
+        "campaignWithId": "Campagna {network} {id}",
+        "noNetwork": "Rete pubblicitaria sconosciuta"
+      },
+      "missing": {
+        "noNetwork": "Il clic non indicava da quale rete pubblicitaria arrivasse.",
+        "notConnected": "{network} non è collegato, quindi i suoi numeri non vengono mostrati.",
+        "unavailable": "Al momento non è stato possibile leggere i numeri di {network}.",
+        "campaignOnly": "{network} fornisce i numeri solo per campagna. Vedi il livello Campagne.",
+        "notReturned": "{network} non ha restituito questa riga per il periodo.",
+        "acrossNetworks": "Non sommato tra le reti. Scegli una rete per vedere il totale.",
+        "noNetworkData": "Nessun numero della rete pubblicitaria per queste righe."
+      },
+      "coverage": {
+        "title": "Mancano alcuni numeri della rete pubblicitaria. I nostri numeri sono completi.",
+        "item": "{network}: {reason}",
+        "notConnected": "non collegato",
+        "stale": "numeri del {time}",
+        "retryAfter": "Riprova tra {minutes} min.",
+        "partial": "{count, plural, =0 {l’elenco degli account pubblicitari è incompleto} one {non è stato possibile leggere # account pubblicitario} other {non è stato possibile leggere # account pubblicitari}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "ricollega per vedere i numeri della rete pubblicitaria",
+          "adAccountNotFound": "l’account pubblicitario non è stato trovato",
+          "accountThrottled": "la rete limita le richieste per ora",
+          "appThrottled": "la rete limita le richieste per ora",
+          "rateLimited": "la rete limita le richieste per ora",
+          "providerUnavailable": "la rete non risponde",
+          "tooManyAds": "troppi annunci da leggere",
+          "tooMuchData": "troppi dati da leggere",
+          "rangeTooOld": "la rete non conserva dati così vecchi",
+          "notSupported": "non leggiamo ancora i suoi numeri"
+        }
+      },
+      "wholeDays": "Conteggio in giorni interi: {from} – {to}.",
+      "infoTip": {
+        "title": "Come conta questa pagina",
+        "body": "Ogni rete (Meta, Google, TikTok) segue una regola: una conversazione, un numero di telefono o un ordine va al clic più recente del cliente su un annuncio entro 7 giorni. Vengono contati anche gli ordini. I giorni prima dell’inizio del conteggio mostrano \"-\". I report letti tramite l’API restano com’erano.",
+        "dismiss": "Ho capito"
+      },
+      "sortCurrency": "Ordina gli importi in",
+      "noMatch": "Nessun risultato per i filtri",
+      "notCountedTitle": "Non conteggiato per questo periodo",
+      "tooLarge": {
+        "title": "Questo report è troppo grande",
+        "tooManyRows": "Ha più di 10.000 righe. Restringi l’intervallo di date, la rete, il canale o le inbox.",
+        "rangeTooLong": "L’intervallo supera i 366 giorni. Scegline uno più breve."
+      },
+      "rowActions": {
+        "seeContacts": "Vedi i contatti che hanno cliccato su questo annuncio"
       }
     }
   },

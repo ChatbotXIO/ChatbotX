@@ -1,7 +1,7 @@
 import type { ContactFilterField } from "@chatbotx.io/database/partials"
 import { contactFilterFields } from "@chatbotx.io/database/partials"
 import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
-import { staticFieldFilter } from "./static-field-filter"
+import { clickedAdFilter, staticFieldFilter } from "./static-field-filter"
 
 /**
  * Shape of value input + which Zod branch (`booleanFilter`, `textFilter`, …) applies.
@@ -87,7 +87,10 @@ export const isFieldOnSurface = (
 const conditionSchemaForDef = (
   def: ContactFilterFieldDefinition,
   surface: ContactFilterSurface,
-) => staticFieldFilter(def.field, { surface })
+) =>
+  def.field === contactFilterFields.enum.clickedAd
+    ? clickedAdFilter(surface)
+    : staticFieldFilter(def.field, { surface })
 
 /**
  * One row per supported filter field: drives Zod `contactFilter` conditions and UI `FieldConfig`.

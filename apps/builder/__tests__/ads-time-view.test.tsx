@@ -138,6 +138,17 @@ describe("AdsTimeView", () => {
     expect(container.querySelector("table")).toBeNull()
   })
 
+  test("a malformed range in the URL falls back to the default range instead of crashing", async () => {
+    mocks.getTimeReport.mockResolvedValue(timeReport())
+
+    render("from=2026-11-27T09:00&to=2026-12-23T17:00")
+    await vi.waitFor(() => expect(mocks.getTimeReport).toHaveBeenCalled())
+
+    const input = mocks.getTimeReport.mock.calls.at(-1)?.[0]
+    expect(Number.isNaN(new Date(input.from).getTime())).toBe(false)
+    expect(Number.isNaN(new Date(input.to).getTime())).toBe(false)
+  })
+
   test("shows an error with a retry that asks again", async () => {
     // The query retries once on its own before the error card shows.
     mocks.getTimeReport.mockRejectedValueOnce(new Error("boom"))
@@ -376,7 +387,32 @@ describe("AdsTimeView", () => {
     await vi.waitFor(() =>
       expect(container.textContent).toContain("ads.time.empty.title"),
     )
+    expect(container.textContent).toContain("ads.time.empty.bodyNoFilters")
     expect(container.querySelector("table")).toBeNull()
+    act(() => root.unmount())
+    root = createRoot(container)
+
+    // With a filter set, the wording points at the filters.
+    render("from=2026-12-10&to=2026-12-12&network=meta")
+    await vi.waitFor(() =>
+      expect(container.textContent).toContain("ads.time.empty.title"),
+    )
+    expect(container.textContent).not.toContain("bodyNoFilters")
+    expect(container.textContent).toContain("ads.time.empty.body")
+  })
+
+  test("no revenue shows a dash, like a close rate that does not apply", async () => {
+    const base = timeReport()
+    mocks.getTimeReport.mockResolvedValue(
+      timeReport({ totals: { ...base.totals, revenueByCurrency: [] } }),
+    )
+
+    render()
+    await vi.waitFor(() =>
+      expect(container.querySelector("table")).not.toBeNull(),
+    )
+
+    expect(rowTexts("tfoot")[0]?.at(-1)).toBe("-")
   })
 
   test("disables the hour toggle for a range longer than 31 days", async () => {

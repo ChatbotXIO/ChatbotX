@@ -1,8 +1,9 @@
+import { inboxService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
-import { AdsNetworkPerformanceView } from "@/features/ads/components/ads-network-performance-view"
+import { AdsAttributedView } from "@/features/ads/components/ads-attributed-view"
 import { loadAdsInboxOptions } from "@/features/ads/lib/load-ads-inbox-options"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
 import { AdsConnectErrorAlert } from "@/features/ads-connect/components/ads-connect-error-alert"
@@ -26,11 +27,17 @@ export default async function AdsPerformancePage(props: {
     workspaceCreatedAt,
     workspaceTimezone,
   } = await requireAdsPage(workspaceId, "ad-performance")
-  const inboxOptions = await loadAdsInboxOptions(workspaceId)
+  const [inboxOptions, adsInboxOptions] = await Promise.all([
+    // Every inbox of the workspace, not only the ad-eligible ones: the report counts any conversation.
+    inboxService.listAnalyticsFilterOptions(workspaceId),
+    // The ad-eligible ones with their integration: what Retarget, the WhatsApp broadcast and the export act on.
+    loadAdsInboxOptions(workspaceId),
+  ])
   return (
     <>
       <AdsConnectErrorAlert />
-      <AdsNetworkPerformanceView
+      <AdsAttributedView
+        adsInboxOptions={adsInboxOptions}
         canBroadcast={canBroadcast}
         canExport={canExport}
         canManage={canManage}

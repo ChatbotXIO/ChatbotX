@@ -28,6 +28,41 @@ const instantSchema = z.iso.datetime({ offset: true })
 
 const instantOf = (value: string): Date => new Date(value)
 
+/** The range rules every fact report shares. Resolves the span in milliseconds, or null when it is unusable for further checks. */
+export const checkReportRange = (
+  input: { from: string; to: string },
+  ctx: z.RefinementCtx,
+): number | null => {
+  const span = instantOf(input.to).getTime() - instantOf(input.from).getTime()
+  if (span <= 0) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["to"],
+      message: "to must be after from",
+    })
+    return null
+  }
+  if (
+    instantOf(input.from) < EARLIEST_TIME_REPORT_INSTANT ||
+    instantOf(input.to).getTime() > Date.now() + MAX_TIME_REPORT_DAYS * DAY_MS
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["from"],
+      message: `The range must start in ${EARLIEST_TIME_REPORT_INSTANT.getUTCFullYear()} or later and end at most ${MAX_TIME_REPORT_DAYS} days from now`,
+    })
+    return null
+  }
+  if (span > maxTimeReportSpanMs(MAX_TIME_REPORT_DAYS)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["to"],
+      message: `The range is at most ${MAX_TIME_REPORT_DAYS} days (up to two hours more across a clock change)`,
+    })
+  }
+  return span
+}
+
 export const adsTimeReportQuerySchema = z
   .object({
     from: instantSchema.describe(
@@ -69,34 +104,9 @@ export const adsTimeReportQuerySchema = z
       ),
   })
   .superRefine((input, ctx) => {
-    const span = instantOf(input.to).getTime() - instantOf(input.from).getTime()
-    if (span <= 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["to"],
-        message: "to must be after from",
-      })
-      return
-    }
+    const span = checkReportRange(input, ctx)
     if (
-      instantOf(input.from) < EARLIEST_TIME_REPORT_INSTANT ||
-      instantOf(input.to).getTime() > Date.now() + MAX_TIME_REPORT_DAYS * DAY_MS
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["from"],
-        message: `The range must start in ${EARLIEST_TIME_REPORT_INSTANT.getUTCFullYear()} or later and end at most ${MAX_TIME_REPORT_DAYS} days from now`,
-      })
-      return
-    }
-    if (span > maxTimeReportSpanMs(MAX_TIME_REPORT_DAYS)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["to"],
-        message: `The range is at most ${MAX_TIME_REPORT_DAYS} days (up to two hours more across a clock change)`,
-      })
-    }
-    if (
+      span !== null &&
       input.bucket === "hour" &&
       span > maxTimeReportSpanMs(MAX_HOURLY_TIME_REPORT_DAYS)
     ) {
@@ -120,7 +130,7 @@ const networkCountSchema = z.object({
   count: z.number().int(),
 })
 
-const coverageSchema = (what: string) =>
+export const coverageSchema = (what: string) =>
   z
     .object({
       countedSince: z.iso
@@ -181,7 +191,7 @@ const orderNetworkCountSchema = z.object({
   unknownOrders: z.number().int(),
 })
 
-const orderMetricsShape = {
+export const orderMetricsShape = {
   newOrders: z
     .number()
     .int()

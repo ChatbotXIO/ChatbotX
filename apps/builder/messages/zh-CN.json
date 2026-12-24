@@ -637,12 +637,113 @@
       "notStarted": "统计从此功能上线后开始，之后的时间才会显示数据。",
       "empty": {
         "title": "此时段没有广告活动",
-        "body": "这些筛选条件下没有统计到任何内容。请尝试更宽的日期范围。"
+        "body": "这些筛选条件下没有统计到任何内容。请尝试更宽的日期范围。",
+        "bodyNoFilters": "此期间没有任何统计。请尝试更宽的日期范围。"
       },
       "error": {
         "title": "无法加载报告",
         "body": "出了点问题，请重试。",
         "retry": "重试"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "报告层级",
+        "ad": "广告",
+        "campaign": "广告系列"
+      },
+      "search": "按名称或 ID 搜索",
+      "onlyConversations": "仅显示有会话的行",
+      "caption": "按广告或广告系列显示我们的数据和广告网络的数据",
+      "groups": {
+        "own": "来自 ChatbotX 的数据",
+        "network": "来自广告网络的数据"
+      },
+      "columns": {
+        "name": "名称",
+        "conversations": "会话",
+        "phones": "电话",
+        "newOrders": "新订单",
+        "closedOrders": "已成交订单",
+        "unknownOrders": "未知订单",
+        "closeRate": "成交率",
+        "revenue": "收入",
+        "spend": "花费",
+        "impressions": "展示次数",
+        "clicks": "点击次数",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "操作"
+      },
+      "help": {
+        "conversations": "客户发来的私信，且此前 7 天内双方都没有私信往来，计入该聊天中 7 天内最近一次广告点击。",
+        "phones": "客户在该聊天点击广告后 7 天内于聊天中发送的电话号码，按表格下方的说明统计。合计会重新统计，不会把各行相加。",
+        "newOrders": "客户在任意聊天点击广告后 7 天内创建的订单，计入最近一次点击。",
+        "closedOrders": "该次点击后 7 天内被接受、未取消且未退款的新订单。",
+        "unknownOrders": "已接受、已发货或已完成但没有已知接受时间的订单，例如 Shopify 或 WooCommerce 订单。不计入成交率。",
+        "closeRate": "已成交订单除以新订单减去未知订单。",
+        "revenue": "已成交订单的合计，每种币种一行，不会相加。",
+        "spend": "广告网络在该时段收取的费用，按广告账户的币种和时区计算。",
+        "impressions": "广告网络展示该广告的次数。",
+        "clicks": "广告网络统计的点击次数。仅在选定一个网络时汇总。",
+        "ctr": "点击次数除以展示次数。仅在选定一个网络时汇总。",
+        "cpc": "花费除以点击次数。仅在选定一个网络时汇总。",
+        "cpm": "每 1,000 次展示的花费。"
+      },
+      "row": {
+        "unknownAd": "广告未知",
+        "unknownCampaign": "广告系列未知",
+        "adWithId": "{network} 广告 {id}",
+        "googleAdWithId": "Google 广告 {adId} · 广告组 {adGroupId}",
+        "campaignWithId": "{network} 广告系列 {id}",
+        "noNetwork": "广告网络未知"
+      },
+      "missing": {
+        "noNetwork": "该次点击没有说明来自哪个广告网络。",
+        "notConnected": "{network} 未连接，因此不显示其数据。",
+        "unavailable": "暂时无法读取 {network} 的数据。",
+        "campaignOnly": "{network} 只按广告系列提供数据。请查看“广告系列”层级。",
+        "notReturned": "{network} 没有返回该时段的这一行。",
+        "acrossNetworks": "不跨网络汇总。选择一个网络即可查看合计。",
+        "noNetworkData": "这些行没有广告网络数据。"
+      },
+      "coverage": {
+        "title": "部分广告网络数据缺失。我们自己的数据是完整的。",
+        "item": "{network}：{reason}",
+        "notConnected": "未连接",
+        "stale": "{time} 的数据",
+        "retryAfter": "请在 {minutes} 分钟后重试。",
+        "partial": "{count, plural, =0 {广告账户列表不完整} one {有 # 个广告账户无法读取} other {有 # 个广告账户无法读取}}（{reason}）",
+        "reasons": {
+          "reconnectRequired": "重新连接以查看广告网络的数据",
+          "adAccountNotFound": "找不到广告账户",
+          "accountThrottled": "该网络暂时限制请求",
+          "appThrottled": "该网络暂时限制请求",
+          "rateLimited": "该网络暂时限制请求",
+          "providerUnavailable": "该网络没有响应",
+          "tooManyAds": "要读取的广告太多",
+          "tooMuchData": "要读取的数据太多",
+          "rangeTooOld": "该网络不保留这么久远的数据",
+          "notSupported": "我们暂不读取其数据"
+        }
+      },
+      "wholeDays": "按整天统计：{from} – {to}。",
+      "infoTip": {
+        "title": "本页如何统计",
+        "body": "每个网络（Meta、Google、TikTok）都遵循同一条规则：会话、电话或订单计入客户 7 天内最近一次广告点击。订单也会统计。开始统计之前的日期显示 \"-\"。通过 API 读取的报告保持不变。",
+        "dismiss": "知道了"
+      },
+      "sortCurrency": "金额排序币种",
+      "noMatch": "没有符合筛选条件的内容",
+      "notCountedTitle": "该时段未统计",
+      "tooLarge": {
+        "title": "此报告过大",
+        "tooManyRows": "超过 10,000 行。请缩小日期范围、网络、渠道或收件箱。",
+        "rangeTooLong": "范围超过 366 天。请选择更短的范围。"
+      },
+      "rowActions": {
+        "seeContacts": "查看点击过此广告的联系人"
       }
     }
   },
@@ -1854,6 +1955,9 @@
         "leads": "广告合格潜在客户",
         "purchases": "广告购买者"
       }
+    },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# 个收件箱} other {# 个收件箱}}"
     },
     "datePlaceholder": "年-月-日",
     "datetimeInvalid": "输入 YYYY-MM-DD HH:mm 格式的日期或变量",
@@ -3159,7 +3263,8 @@
       "anyConditions": "以下任何条件。",
       "label": "联系人过滤器",
       "moreOptions": "更多选项",
-      "onlyContactsMatch": "仅匹配的联系人"
+      "onlyContactsMatch": "仅匹配的联系人",
+      "invalidFilter": "来自链接的筛选条件无效：没有匹配的联系人。移除它即可查看联系人。"
     },
     "contactId": {
       "label": "联系人 ID"

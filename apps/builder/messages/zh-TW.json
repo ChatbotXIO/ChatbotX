@@ -137,6 +137,7 @@
       "anyConditions": "以下任何條件。",
       "label": "聯絡人過濾器",
       "onlyContactsMatch": "僅匹配的聯絡人",
+      "invalidFilter": "來自連結的篩選條件無效：沒有符合的聯絡人。移除它即可查看聯絡人。",
       "moreOptions": "更多選項"
     },
     "contactNote": {
@@ -3495,6 +3496,9 @@
       "adPrefix": "廣告",
       "allAds": "所有廣告"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# 個收件匣} other {# 個收件匣}}"
+    },
     "noTopic": "無主題",
     "trackingSince": "自 {date} 起記錄。先前的活動不包含在內。",
     "channelOrderCreatedHint": "網路商店訂單請使用「訂單數」。",
@@ -5062,12 +5066,113 @@
       "notStarted": "計算從此功能上線後開始，之後的時間才會顯示資料。",
       "empty": {
         "title": "此期間沒有廣告活動",
-        "body": "這些篩選條件下沒有計算到任何內容。請嘗試更寬的日期範圍。"
+        "body": "這些篩選條件下沒有計算到任何內容。請嘗試更寬的日期範圍。",
+        "bodyNoFilters": "此期間沒有任何統計。請嘗試更寬的日期範圍。"
       },
       "error": {
         "title": "無法載入報表",
         "body": "發生錯誤，請再試一次。",
         "retry": "重試"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "報表層級",
+        "ad": "廣告",
+        "campaign": "廣告活動"
+      },
+      "search": "依名稱或 ID 搜尋",
+      "onlyConversations": "僅顯示有對話的列",
+      "caption": "依廣告或廣告活動顯示我們的數據與廣告聯播網的數據",
+      "groups": {
+        "own": "來自 ChatbotX 的資料",
+        "network": "來自廣告聯播網的資料"
+      },
+      "columns": {
+        "name": "名稱",
+        "conversations": "對話",
+        "phones": "電話",
+        "newOrders": "新訂單",
+        "closedOrders": "已成交訂單",
+        "unknownOrders": "未知訂單",
+        "closeRate": "成交率",
+        "revenue": "營收",
+        "spend": "花費",
+        "impressions": "曝光次數",
+        "clicks": "點擊次數",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "操作"
+      },
+      "help": {
+        "conversations": "客戶傳來的私訊，且之前 7 天內雙方都沒有私訊往來，計入該聊天中 7 天內最近一次廣告點擊。",
+        "phones": "客戶在該聊天點擊廣告後 7 天內於聊天中傳送的電話號碼，依表格下方的說明統計。總計會重新統計，不會把各列相加。",
+        "newOrders": "客戶在任一聊天點擊廣告後 7 天內建立的訂單，計入最近一次點擊。",
+        "closedOrders": "該次點擊後 7 天內被接受、未取消且未退款的新訂單。",
+        "unknownOrders": "已接受、已出貨或已完成但沒有已知接受時間的訂單，例如 Shopify 或 WooCommerce 訂單。不計入成交率。",
+        "closeRate": "已成交訂單除以新訂單減去未知訂單。",
+        "revenue": "已成交訂單的總計，每種幣別一列，不會相加。",
+        "spend": "廣告聯播網在該期間收取的費用，依廣告帳號的幣別與時區計算。",
+        "impressions": "廣告聯播網顯示該廣告的次數。",
+        "clicks": "廣告聯播網統計的點擊次數。僅在選定一個聯播網時彙總。",
+        "ctr": "點擊次數除以曝光次數。僅在選定一個聯播網時彙總。",
+        "cpc": "花費除以點擊次數。僅在選定一個聯播網時彙總。",
+        "cpm": "每 1,000 次曝光的花費。"
+      },
+      "row": {
+        "unknownAd": "廣告未知",
+        "unknownCampaign": "廣告活動未知",
+        "adWithId": "{network} 廣告 {id}",
+        "googleAdWithId": "Google 廣告 {adId} · 廣告群組 {adGroupId}",
+        "campaignWithId": "{network} 廣告活動 {id}",
+        "noNetwork": "廣告聯播網未知"
+      },
+      "missing": {
+        "noNetwork": "該次點擊沒有說明來自哪個廣告聯播網。",
+        "notConnected": "{network} 未連結，因此不顯示其數據。",
+        "unavailable": "暫時無法讀取 {network} 的數據。",
+        "campaignOnly": "{network} 只依廣告活動提供數據。請查看「廣告活動」層級。",
+        "notReturned": "{network} 沒有回傳該期間的這一列。",
+        "acrossNetworks": "不跨聯播網彙總。選擇一個聯播網即可查看總計。",
+        "noNetworkData": "這些列沒有廣告聯播網數據。"
+      },
+      "coverage": {
+        "title": "部分廣告聯播網數據缺漏。我們自己的數據是完整的。",
+        "item": "{network}：{reason}",
+        "notConnected": "未連結",
+        "stale": "{time} 的數據",
+        "retryAfter": "請在 {minutes} 分鐘後重試。",
+        "partial": "{count, plural, =0 {廣告帳戶清單不完整} one {有 # 個廣告帳戶無法讀取} other {有 # 個廣告帳戶無法讀取}}（{reason}）",
+        "reasons": {
+          "reconnectRequired": "重新連結以查看廣告聯播網的數據",
+          "adAccountNotFound": "找不到廣告帳號",
+          "accountThrottled": "該聯播網暫時限制請求",
+          "appThrottled": "該聯播網暫時限制請求",
+          "rateLimited": "該聯播網暫時限制請求",
+          "providerUnavailable": "該聯播網沒有回應",
+          "tooManyAds": "要讀取的廣告太多",
+          "tooMuchData": "要讀取的資料太多",
+          "rangeTooOld": "該聯播網不保留這麼久以前的資料",
+          "notSupported": "我們尚未讀取其數據"
+        }
+      },
+      "wholeDays": "以整天統計：{from} – {to}。",
+      "infoTip": {
+        "title": "本頁如何統計",
+        "body": "每個聯播網（Meta、Google、TikTok）都遵循同一條規則：對話、電話或訂單計入客戶 7 天內最近一次廣告點擊。訂單也會統計。開始統計之前的日期顯示 \"-\"。透過 API 讀取的報表維持不變。",
+        "dismiss": "知道了"
+      },
+      "sortCurrency": "金額排序幣別",
+      "noMatch": "沒有符合篩選條件的內容",
+      "notCountedTitle": "該期間未統計",
+      "tooLarge": {
+        "title": "此報表過大",
+        "tooManyRows": "超過 10,000 列。請縮小日期範圍、聯播網、管道或收件匣。",
+        "rangeTooLong": "範圍超過 366 天。請選擇較短的範圍。"
+      },
+      "rowActions": {
+        "seeContacts": "查看點擊過此廣告的聯絡人"
       }
     }
   },

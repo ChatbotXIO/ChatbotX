@@ -3,6 +3,7 @@ import {
   allowsHourBuckets,
   bucketLabels,
   formatClockHour,
+  formatRevenue,
   rangeHours,
   timeReportInstants,
   usableInboxIds,
@@ -168,10 +169,35 @@ describe("rangeHours", () => {
   })
 })
 
+describe("rangeHours", () => {
+  test("returns only the hours, never the URL state it was handed", () => {
+    const urlState = {
+      from: "2026-11-27T09:00",
+      to: "bad",
+      fromHour: 1,
+      toHour: 2,
+    }
+    expect(
+      rangeHours({ from: "2026-12-10", to: "2026-12-11" }, urlState),
+    ).toEqual({ fromHour: 1, toHour: 2 })
+  })
+})
+
 describe("formatClockHour", () => {
   test("shows the start and the end of the day", () => {
     expect(formatClockHour("en", 0)).toBe("00:00")
     expect(formatClockHour("en", 13)).toBe("13:00")
     expect(formatClockHour("en", 24)).toBe("24:00")
+  })
+})
+
+describe("formatRevenue", () => {
+  test("keeps every digit of an exact decimal string", () => {
+    expect(
+      formatRevenue("en-US", [
+        { amount: "12345678901234567.12", currency: "USD" },
+        { amount: "12345678901234567.12", currency: "VND" },
+      ]),
+    ).toEqual(["$12,345,678,901,234,567.12", "₫12,345,678,901,234,567"])
   })
 })

@@ -107,7 +107,7 @@ const instantArray = (dates: Date[]): SQL =>
   sql`${`{${dates.map((date) => date.toISOString()).join(",")}}`}::timestamptz[]`
 
 /** The rows every report scan reads: one workspace, one outcome type, still counting, in range and filters. */
-const reportRowsWhere = (
+export const reportRowsWhere = (
   scope: TimeReportScope,
   outcomeType: AdsOutcomeType,
   extra: SQL,
@@ -130,6 +130,28 @@ const reportRowsWhere = (
         : sql``
     }`
 }
+
+/** The distinct key of a phone under `mode` (one per message has none). */
+export const phoneKeyOf = (
+  mode: Exclude<AdsPhoneCountMode, "perMessage">,
+): SQL =>
+  mode === "perAdClick"
+    ? sql`f."contactId", f."referralEventId"`
+    : sql`f."contactId"`
+
+/**
+ * Closed order: accepted (with evidence) within 7 days of the winning click,
+ * not cancelled, not refunded. Shared by every order report.
+ */
+export const closedOrderSql =
+  (): SQL => sql`(f."orderAcceptedAtSource" IS NOT NULL
+             AND f."orderAcceptedAt" <= f."touchAt" + make_interval(days => ${ORDER_CLOSE_WINDOW_DAYS})
+             AND f."orderStatus" IS DISTINCT FROM 'cancelled'
+             AND f."paymentStatus" IS DISTINCT FROM 'refunded')`
+
+/** Unknown order: past acceptance but with no evidence of when. */
+export const unknownOrderSql = (): SQL => sql`(f."orderAcceptedAtSource" IS NULL
+             AND f."orderStatus" IN ('accepted', 'shipped', 'concluded'))`
 
 /**
  * The conversation count of {@link advertisingAttributionFactRepository.countConversationsByBucket}:
@@ -175,10 +197,7 @@ export const phoneCountQuery = (
       GROUP BY s."bucket"
     `
   }
-  const key =
-    mode === "perAdClick"
-      ? sql`f."contactId", f."referralEventId"`
-      : sql`f."contactId"`
+  const key = phoneKeyOf(mode)
   const perBucket = sql`
     SELECT d."bucket"::int AS "bucket", count(*)::int AS "count"
     FROM (
@@ -218,12 +237,8 @@ export const orderCountQuery = (scope: TimeReportScope): SQL => sql`
   FROM (
     SELECT width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)}) AS "bucket",
            f."network", f."currency", f."value",
-           (f."orderAcceptedAtSource" IS NOT NULL
-             AND f."orderAcceptedAt" <= f."touchAt" + make_interval(days => ${ORDER_CLOSE_WINDOW_DAYS})
-             AND f."orderStatus" IS DISTINCT FROM 'cancelled'
-             AND f."paymentStatus" IS DISTINCT FROM 'refunded') AS "closed",
-           (f."orderAcceptedAtSource" IS NULL
-             AND f."orderStatus" IN ('accepted', 'shipped', 'concluded')) AS "unknown"
+           ${closedOrderSql()} AS "closed",
+           ${unknownOrderSql()} AS "unknown"
     FROM "AdvertisingAttributionFact" f
     WHERE ${reportRowsWhere(scope, "orderCreated", sql`f."state" = 'attributed'`)}
   ) s

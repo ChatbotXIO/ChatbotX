@@ -33,7 +33,7 @@ export const adStatusSchema = z.enum([
 export type AdStatus = z.infer<typeof adStatusSchema>
 
 /** A row's status; `unknown` is an ad with delivery whose status Meta did not return. */
-const rowStatusSchema = z.enum([...adStatusSchema.options, "unknown"])
+export const rowStatusSchema = z.enum([...adStatusSchema.options, "unknown"])
 
 export const adReportSortKeySchema = z.enum([
   "spend",

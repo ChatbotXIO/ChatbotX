@@ -87,7 +87,7 @@ const countedMetrics = (input: {
 }
 
 /** The ids must all be inboxes of the workspace, on any channel. */
-const assertWorkspaceInboxes = async (
+export const assertWorkspaceInboxes = async (
   workspaceId: string,
   inboxIds: string[],
 ): Promise<void> => {
