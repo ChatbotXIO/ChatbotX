@@ -14,9 +14,6 @@ export const adsTrackingLinkNetworks = contactActivityAdProviders.extract([
 ])
 export type AdsTrackingLinkNetwork = z.infer<typeof adsTrackingLinkNetworks>
 
-/** Ref prefix of a tracking link: `at_<base62 link id>` (see `encodeRef`). */
-export const ADS_TRACKING_LINK_REF_PREFIX = "at_"
-
 /**
  * The ad key a tracking-link click is logged with (`ContactReferralEvent.adId`):
  * `at:<link id>`. Never a network's ad id, so it cannot meet one.

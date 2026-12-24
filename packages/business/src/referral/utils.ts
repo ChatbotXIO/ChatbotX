@@ -1,7 +1,9 @@
-import { ADS_TRACKING_LINK_REF_PREFIX } from "@chatbotx.io/database/partials"
 import { decodeBase62, encodeBase62 } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { logger } from "../logger"
+
+/** Ref prefix of a tracking link: `at_<base62 link id>` (see `encodeRef`). */
+const ADS_TRACKING_LINK_REF_PREFIX = "at_"
 
 const configs = z.discriminatedUnion("type", [
   z.object({
