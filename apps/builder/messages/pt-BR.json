@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Todos os membros recebem as permissões selecionadas abaixo. Novos e-mails recebem uma senha temporária por e-mail.",
-      "createdSummary": "Espaço de trabalho criado para {ownerEmail} — {memberCount} membro(s) adicionado(s), {newAccountCount} nova(s) conta(s) receberam uma senha temporária por e-mail."
+      "createdSummary": "Espaço de trabalho criado para {ownerEmail} — {memberCount} membro(s) adicionado(s), {newAccountCount} nova(s) conta(s) receberam uma senha temporária por e-mail.",
+      "deleteDescription": "Todos os contatos, configurações e dados deste espaço de trabalho serão excluídos permanentemente cerca de 24 horas após a confirmação. Você pode desfazer até a exclusão começar. A vaga de espaço de trabalho no plano do proprietário só volta quando a exclusão termina, após cerca de 24 horas.",
+      "ownerDeletionPending": "O proprietário deste espaço de trabalho solicitou a exclusão da própria conta, portanto a exclusão do espaço não pode ser desfeita separadamente.",
+      "deletionRequestFailed": "Não foi possível concluir a solicitação. Tente novamente.",
+      "deleteConfirmHint": "Digite <code>{name}</code> para confirmar."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot pausado por tempo indeterminado",
     "pause": "Pausar o bot",
     "invalidAmount": "Informe um número inteiro de pelo menos 1, até 365 dias no total."
+  },
+  "channelHealth": {
+    "tab": "Informações da integração",
+    "open": "Informações da integração",
+    "title": "Informações da integração",
+    "description": "Status da conta, do token e do webhook conforme informado pelo canal.",
+    "refresh": "Atualizar informações",
+    "refreshing": "Atualizando…",
+    "refreshed": "Informações do canal atualizadas",
+    "refreshFailed": "Não foi possível atualizar as informações do canal",
+    "refreshHint": "Lê a conta novamente no canal e atualiza o nome. O token de acesso não é alterado.",
+    "loadFailed": "Não foi possível carregar a saúde do canal",
+    "checkedAt": "Atualizado {time}",
+    "source": {
+      "live": "Da API do canal",
+      "database": "Salvo no sistema"
+    },
+    "databaseOnly": "Este canal não tem API para ler a conta, por isso os dados salvos são exibidos.",
+    "error": {
+      "authorization": "O canal recusou o token salvo. Reconecte este canal.",
+      "api": "Não foi possível ler o canal agora. Os dados salvos são exibidos; tente novamente mais tarde."
+    },
+    "status": {
+      "ok": "Saudável",
+      "warning": "Requer atenção",
+      "error": "Problema",
+      "unknown": "Desconhecido"
+    },
+    "sections": {
+      "checks": "Verificações",
+      "details": "Detalhes"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Abrir perfil"
+    },
+    "never": "Nunca expira",
+    "tokenValid": "Válido",
+    "tokenInvalid": "Inválido",
+    "items": {
+      "connection": "Status da conexão",
+      "totalContacts": "Total de contatos",
+      "token": "Token de acesso",
+      "tokenExpiresAt": "Expiração do token",
+      "dataAccessExpiresAt": "Expiração do acesso a dados",
+      "scopes": "Permissões concedidas",
+      "webhook": "Assinatura do webhook",
+      "webhookUrl": "URL do webhook",
+      "webhookError": "Último erro do webhook",
+      "pendingUpdates": "Atualizações pendentes",
+      "followers": "Seguidores",
+      "mediaCount": "Publicações",
+      "category": "Categoria",
+      "verified": "Verificado",
+      "accountType": "Tipo de conta",
+      "phoneNumber": "Número de telefone",
+      "qualityRating": "Classificação de qualidade",
+      "messagingLimit": "Limite de mensagens",
+      "nameStatus": "Status do nome de exibição",
+      "chatMode": "Modo de chat",
+      "provider": "Provedor",
+      "accountStatus": "Status da conta",
+      "lastPolledAt": "Última verificação da caixa de entrada",
+      "lastPollError": "Último erro da caixa de entrada",
+      "connectedAt": "Conectado em"
+    }
   }
 }

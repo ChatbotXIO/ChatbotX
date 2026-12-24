@@ -6235,7 +6235,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "כל חבר מקבל את ההרשאות שנבחרו למטה. אימיילים חדשים יקבלו סיסמה זמנית בדואר.",
-      "createdSummary": "סביבת עבודה נוצרה עבור {ownerEmail} — נוספו {memberCount} חברים, ו-{newAccountCount} חשבונות חדשים קיבלו סיסמה זמנית באימייל."
+      "createdSummary": "סביבת עבודה נוצרה עבור {ownerEmail} — נוספו {memberCount} חברים, ו-{newAccountCount} חשבונות חדשים קיבלו סיסמה זמנית באימייל.",
+      "deleteDescription": "כל אנשי הקשר, ההגדרות והנתונים של סביבת עבודה זו יימחקו לצמיתות כ-24 שעות לאחר האישור. ניתן לבטל זאת עד לתחילת המחיקה. המקום לסביבת עבודה בתוכנית של הבעלים יתפנה רק בסיום המחיקה, לאחר כ-24 שעות.",
+      "ownerDeletionPending": "הבעלים של סביבת עבודה זו ביקש למחוק את חשבונו, ולכן לא ניתן לבטל את מחיקת הסביבה בנפרד.",
+      "deletionRequestFailed": "לא ניתן היה להשלים את הבקשה. נסו שוב.",
+      "deleteConfirmHint": "הקלד/י <code>{name}</code> כדי לאשר."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "הבוט מושהה ללא הגבלת זמן",
     "pause": "השהיית הבוט",
     "invalidAmount": "הזינו מספר שלם של 1 לפחות, עד 365 ימים בסך הכול."
+  },
+  "channelHealth": {
+    "tab": "פרטי האינטגרציה",
+    "open": "פרטי האינטגרציה",
+    "title": "פרטי האינטגרציה",
+    "description": "מצב החשבון, האסימון וה-Webhook כפי שהערוץ מדווח.",
+    "refresh": "רענון מידע",
+    "refreshing": "מרענן…",
+    "refreshed": "מידע הערוץ רוענן",
+    "refreshFailed": "לא ניתן היה לרענן את מידע הערוץ",
+    "refreshHint": "קורא מחדש את החשבון מהערוץ ומעדכן את שמו. אסימון הגישה אינו משתנה.",
+    "loadFailed": "לא ניתן היה לטעון את תקינות הערוץ",
+    "checkedAt": "עודכן {time}",
+    "source": {
+      "live": "מה-API של הערוץ",
+      "database": "שמור במערכת"
+    },
+    "databaseOnly": "לערוץ זה אין API לקריאת החשבון, ולכן מוצגים נתונים שמורים.",
+    "error": {
+      "authorization": "הערוץ דחה את האסימון השמור. חבר מחדש את הערוץ.",
+      "api": "לא ניתן היה לקרוא את הערוץ כרגע. מוצגים נתונים שמורים; נסה שוב מאוחר יותר."
+    },
+    "status": {
+      "ok": "תקין",
+      "warning": "דורש תשומת לב",
+      "error": "בעיה",
+      "unknown": "לא ידוע"
+    },
+    "sections": {
+      "checks": "בדיקות",
+      "details": "פרטים"
+    },
+    "account": {
+      "externalId": "מזהה",
+      "openProfile": "פתיחת פרופיל"
+    },
+    "never": "לא פג תוקף",
+    "tokenValid": "תקף",
+    "tokenInvalid": "לא תקף",
+    "items": {
+      "connection": "מצב החיבור",
+      "totalContacts": "סך כל אנשי הקשר",
+      "token": "אסימון גישה",
+      "tokenExpiresAt": "תפוגת האסימון",
+      "dataAccessExpiresAt": "תפוגת הגישה לנתונים",
+      "scopes": "הרשאות שהוענקו",
+      "webhook": "מנוי Webhook",
+      "webhookUrl": "כתובת Webhook",
+      "webhookError": "שגיאת Webhook אחרונה",
+      "pendingUpdates": "עדכונים ממתינים",
+      "followers": "עוקבים",
+      "mediaCount": "פוסטים",
+      "category": "קטגוריה",
+      "verified": "מאומת",
+      "accountType": "סוג חשבון",
+      "phoneNumber": "מספר טלפון",
+      "qualityRating": "דירוג איכות",
+      "messagingLimit": "מגבלת הודעות",
+      "nameStatus": "סטטוס שם תצוגה",
+      "chatMode": "מצב צ'אט",
+      "provider": "ספק",
+      "accountStatus": "סטטוס חשבון",
+      "lastPolledAt": "בדיקת תיבת דואר אחרונה",
+      "lastPollError": "שגיאת תיבת דואר אחרונה",
+      "connectedAt": "מחובר מתאריך"
+    }
   }
 }

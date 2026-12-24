@@ -2354,6 +2354,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "inboxes.getHealth",
+    "path": "/v1/inboxes/{id}/health",
+  },
+  {
+    "method": "GET",
     "operationId": "inboxes.list",
     "path": "/v1/inboxes",
   },
@@ -2366,6 +2371,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "inboxes.listChannels",
     "path": "/v1/channels",
+  },
+  {
+    "method": "GET",
+    "operationId": "inboxes.listContactCounts",
+    "path": "/v1/inboxes/contact-counts",
+  },
+  {
+    "method": "POST",
+    "operationId": "inboxes.refreshInfo",
+    "path": "/v1/inboxes/{id}/refresh-info",
   },
   {
     "method": "PATCH",

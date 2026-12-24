@@ -8455,7 +8455,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "يحصل كل عضو على الأذونات المحددة أدناه. تتلقى عناوين البريد الإلكتروني الجديدة كلمة مرور مؤقتة عبر البريد.",
-      "createdSummary": "تم إنشاء مساحة العمل لـ {ownerEmail} — تمت إضافة {memberCount} عضو، وأُرسلت كلمة مرور مؤقتة بالبريد إلى {newAccountCount} حساب جديد."
+      "createdSummary": "تم إنشاء مساحة العمل لـ {ownerEmail} — تمت إضافة {memberCount} عضو، وأُرسلت كلمة مرور مؤقتة بالبريد إلى {newAccountCount} حساب جديد.",
+      "deleteDescription": "سيتم حذف جميع جهات الاتصال والإعدادات والبيانات في مساحة العمل هذه نهائيًا بعد حوالي 24 ساعة من التأكيد. يمكنك التراجع حتى يبدأ الحذف. لن تعود خانة مساحة العمل إلى خطة المالك إلا عند اكتمال الحذف، بعد حوالي 24 ساعة.",
+      "ownerDeletionPending": "طلب مالك مساحة العمل هذه حذف حسابه، لذلك لا يمكن التراجع عن حذفها بشكل منفصل.",
+      "deletionRequestFailed": "تعذّر إكمال الطلب. يُرجى المحاولة مرة أخرى.",
+      "deleteConfirmHint": "اكتب <code>{name}</code> للتأكيد."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "البوت متوقف إلى أجل غير مسمى",
     "pause": "إيقاف البوت مؤقتًا",
     "invalidAmount": "أدخل عددًا صحيحًا لا يقل عن 1، وبحد أقصى 365 يومًا إجمالًا."
+  },
+  "channelHealth": {
+    "tab": "معلومات التكامل",
+    "open": "معلومات التكامل",
+    "title": "معلومات التكامل",
+    "description": "حالة الحساب والرمز والـ Webhook كما تُبلغ عنها القناة.",
+    "refresh": "تحديث المعلومات",
+    "refreshing": "جارٍ التحديث…",
+    "refreshed": "تم تحديث معلومات القناة",
+    "refreshFailed": "تعذّر تحديث معلومات القناة",
+    "refreshHint": "يعيد قراءة الحساب من القناة ويحدّث اسمه. لا يتغيّر رمز الوصول.",
+    "loadFailed": "تعذّر تحميل حالة القناة",
+    "checkedAt": "تم التحديث {time}",
+    "source": {
+      "live": "من واجهة برمجة القناة",
+      "database": "محفوظة في النظام"
+    },
+    "databaseOnly": "لا تتوفر لهذه القناة واجهة API لقراءة حسابها، لذلك تُعرض البيانات المحفوظة.",
+    "error": {
+      "authorization": "رفضت القناة الرمز المحفوظ. أعد ربط هذه القناة.",
+      "api": "تعذّرت قراءة القناة الآن. تُعرض البيانات المحفوظة؛ حاول لاحقًا."
+    },
+    "status": {
+      "ok": "سليم",
+      "warning": "يحتاج إلى انتباه",
+      "error": "مشكلة",
+      "unknown": "غير معروف"
+    },
+    "sections": {
+      "checks": "الفحوصات",
+      "details": "التفاصيل"
+    },
+    "account": {
+      "externalId": "المعرّف",
+      "openProfile": "فتح الملف الشخصي"
+    },
+    "never": "لا تنتهي صلاحيته",
+    "tokenValid": "صالح",
+    "tokenInvalid": "غير صالح",
+    "items": {
+      "connection": "حالة الاتصال",
+      "totalContacts": "إجمالي جهات الاتصال",
+      "token": "رمز الوصول",
+      "tokenExpiresAt": "انتهاء صلاحية الرمز",
+      "dataAccessExpiresAt": "انتهاء صلاحية الوصول إلى البيانات",
+      "scopes": "الأذونات الممنوحة",
+      "webhook": "اشتراك Webhook",
+      "webhookUrl": "رابط Webhook",
+      "webhookError": "آخر خطأ في Webhook",
+      "pendingUpdates": "التحديثات المعلّقة",
+      "followers": "المتابعون",
+      "mediaCount": "المنشورات",
+      "category": "الفئة",
+      "verified": "موثّق",
+      "accountType": "نوع الحساب",
+      "phoneNumber": "رقم الهاتف",
+      "qualityRating": "تقييم الجودة",
+      "messagingLimit": "حد الرسائل",
+      "nameStatus": "حالة اسم العرض",
+      "chatMode": "وضع الدردشة",
+      "provider": "المزوّد",
+      "accountStatus": "حالة الحساب",
+      "lastPolledAt": "آخر فحص لصندوق البريد",
+      "lastPollError": "آخر خطأ في صندوق البريد",
+      "connectedAt": "تاريخ الربط"
+    }
   }
 }

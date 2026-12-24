@@ -19,6 +19,10 @@ const TAB_CONFIGS: readonly TabConfig[] = [
     value: "ads",
     translationKey: "instagram.tabs.conversionsApi",
   },
+  {
+    value: "health",
+    translationKey: "channelHealth.tab",
+  },
 ] as const
 
 export const InstagramSettingTabs = memo(

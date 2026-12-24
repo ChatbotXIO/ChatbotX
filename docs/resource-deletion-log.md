@@ -67,6 +67,21 @@ unknown origin: the actor running now did not make that request, so its IP,
 user agent and source are never copied onto it
 (`resourceDeletionLogService.recordHistoricalRequest`).
 
+Who can request it, and who can undo it:
+
+- The workspace's own admin, in Settings > General.
+- A platform administrator (`super-admin` or `support`), for any workspace, in
+  `/admin/workspaces`.
+- A reseller, for the workspaces they own and those of their tenant.
+
+The last two go through `workspaceRemovalService`
+(`packages/business/src/workspace-removal/`), which authorizes the actor before
+it reads the workspace. Unlike a repeat submit in step 1, scheduling an already
+scheduled workspace there keeps the deadline and writes nothing. It also refuses
+an undo while the workspace's owner has a pending account deletion
+(`workspaceOwnerDeletionPending`): the account purge would schedule the
+workspace again.
+
 **User.** Account deletion is asynchronous. The request records one `user`
 row with a null `workspaceId`, then schedules each owned workspace. The user
 purge only completes the row after no owned workspace remains and the `User`

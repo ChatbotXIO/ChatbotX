@@ -144,6 +144,19 @@ export type WhatsappPhoneNumberWebhookConfiguration = {
   smb_app_data?: Record<string, unknown>
 }
 
+/**
+ * Whether the number (or its WABA) delivers its webhook to `webhookUrl`, our
+ * callback: a URL pointing anywhere else does not reach us, and an empty one
+ * is never configured.
+ */
+export const isWhatsappWebhookConfigured = (
+  config: WhatsappPhoneNumberWebhookConfiguration | undefined,
+  webhookUrl: string,
+): boolean =>
+  webhookUrl !== "" &&
+  (config?.application === webhookUrl ||
+    config?.waba_application === webhookUrl)
+
 export type WhatsappPhoneNumberThroughput = {
   level?: string
 }

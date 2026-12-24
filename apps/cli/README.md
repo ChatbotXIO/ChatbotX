@@ -1360,6 +1360,9 @@ chatbotx ig-stories instagram-stories --variant <instagram|facebook>  # List eli
 chatbotx inboxes list                                 # Connected inboxes; use `id` as `inboxId` elsewhere
 chatbotx inboxes update <id> --markReadOnOutbound <true|false>
 chatbotx inboxes avatars --inboxIds <id> [--inboxIds <id> ...]  # Page picture URL and page link (`profileUrl`) and network (`provider`) of each Facebook/Instagram/Threads inbox (max 50); other channels are left out
+chatbotx inboxes contact-counts                       # Contacts that messaged each inbox (page): `{ inboxId, totalContacts }`; inboxes with none are left out
+chatbotx inboxes health get <id>                      # Channel health: account (name, platform id, username, picture), token validity/expiry, scopes, webhook subscription, channel facts; `source` live|database; cached 10 min; `error.type` authorization = reconnect
+chatbotx inboxes refresh-info <id>                    # Re-read the channel now (no cache) and store the account name it reports; never refreshes the token
 ```
 
 ---

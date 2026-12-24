@@ -13,6 +13,8 @@ import {
 import { PencilIcon, PlusCircleIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { use } from "react"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { CreateSmtpDialog } from "./components/create-smtp-dialog"
 import { EditSmtpDialog } from "./components/edit-smtp-dialog"
 import { SmtpDisconnect } from "./components/smtp-disconnect"
@@ -70,7 +72,12 @@ export const SmtpManage = ({ workspaceId, promises }: SmtpManageProps) => {
           <TableBody>
             {integrationSmtps.map((integrationSmtp) => (
               <TableRow key={integrationSmtp.id}>
-                <TableCell>{integrationSmtp.name}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    {integrationSmtp.name}
+                    <InboxContactCountCell inboxId={integrationSmtp.inboxId} />
+                  </div>
+                </TableCell>
                 <TableCell>
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap gap-1">
@@ -107,17 +114,20 @@ export const SmtpManage = ({ workspaceId, promises }: SmtpManageProps) => {
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="flex w-50 justify-end gap-2">
-                  <EditSmtpDialog
-                    integrationSmtp={integrationSmtp}
-                    workspaceId={workspaceId}
-                  >
-                    <Button size="sm" variant="outline">
-                      <PencilIcon className="h-4 w-4" />
-                      {t("actions.edit")}
-                    </Button>
-                  </EditSmtpDialog>
-                  <SmtpDisconnect integrationSmtp={integrationSmtp} />
+                <TableCell className="w-50">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet inboxId={integrationSmtp.inboxId} />
+                    <EditSmtpDialog
+                      integrationSmtp={integrationSmtp}
+                      workspaceId={workspaceId}
+                    >
+                      <Button size="sm" variant="outline">
+                        <PencilIcon className="h-4 w-4" />
+                        {t("actions.edit")}
+                      </Button>
+                    </EditSmtpDialog>
+                    <SmtpDisconnect integrationSmtp={integrationSmtp} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

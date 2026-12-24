@@ -14,11 +14,26 @@ export type LineConfig = BaseConfig & {
   botUserId: string
 }
 
+/** Docs: https://developers.line.biz/en/reference/messaging-api/#get-bot-info */
 export type LineBotInfo = {
   userId: string
   basicId: string
+  premiumId?: string
   displayName: string
   pictureUrl?: string
+  chatMode?: "chat" | "bot"
+  markAsReadMode?: "auto" | "manual"
+}
+
+/** Docs: https://developers.line.biz/en/reference/messaging-api/#get-quota */
+export type LineMessageQuota = {
+  type: "none" | "limited"
+  value?: number
+}
+
+/** Docs: https://developers.line.biz/en/reference/messaging-api/#get-consumption */
+export type LineMessageQuotaConsumption = {
+  totalUsage: number
 }
 
 export type LineWebhookEndpoint = {

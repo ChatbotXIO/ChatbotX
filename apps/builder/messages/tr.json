@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Her üye aşağıda seçilen izinleri alır. Yeni e-postalara geçici parola e-posta ile gönderilir.",
-      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi."
+      "createdSummary": "{ownerEmail} için çalışma alanı oluşturuldu — {memberCount} üye eklendi, {newAccountCount} yeni hesaba geçici parola e-postayla gönderildi.",
+      "deleteDescription": "Bu çalışma alanının tüm kişileri, ayarları ve verileri onayınızdan yaklaşık 24 saat sonra kalıcı olarak silinecektir. Silme başlayana kadar geri alabilirsiniz. Sahibin planındaki çalışma alanı hakkı ancak silme tamamlandığında, yaklaşık 24 saat sonra geri gelir.",
+      "ownerDeletionPending": "Bu çalışma alanının sahibi hesabının silinmesini istedi, bu nedenle çalışma alanının silinmesi ayrıca geri alınamaz.",
+      "deletionRequestFailed": "İstek tamamlanamadı. Lütfen tekrar deneyin.",
+      "deleteConfirmHint": "Onaylamak için <code>{name}</code> yazın."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot süresiz olarak duraklatıldı",
     "pause": "Botu duraklat",
     "invalidAmount": "En az 1 olan bir tam sayı girin, toplamda en fazla 365 gün."
+  },
+  "channelHealth": {
+    "tab": "Entegrasyon bilgisi",
+    "open": "Entegrasyon bilgisi",
+    "title": "Entegrasyon bilgisi",
+    "description": "Kanalın bildirdiği hesap, token ve webhook durumu.",
+    "refresh": "Bilgileri yenile",
+    "refreshing": "Yenileniyor…",
+    "refreshed": "Kanal bilgileri yenilendi",
+    "refreshFailed": "Kanal bilgileri yenilenemedi",
+    "refreshHint": "Hesabı kanaldan yeniden okur ve adını günceller. Erişim tokenı değiştirilmez.",
+    "loadFailed": "Kanal sağlığı yüklenemedi",
+    "checkedAt": "Güncellendi {time}",
+    "source": {
+      "live": "Kanalın API'sinden",
+      "database": "Sistemde kayıtlı"
+    },
+    "databaseOnly": "Bu kanalın hesabı okuyacak bir API'si yok, bu yüzden kayıtlı veriler gösteriliyor.",
+    "error": {
+      "authorization": "Kanal kayıtlı tokenı reddetti. Bu kanalı yeniden bağlayın.",
+      "api": "Kanal şu anda okunamadı. Kayıtlı veriler gösteriliyor; daha sonra tekrar deneyin."
+    },
+    "status": {
+      "ok": "Sağlıklı",
+      "warning": "Dikkat gerekiyor",
+      "error": "Sorun",
+      "unknown": "Bilinmiyor"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Ayrıntılar"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profili aç"
+    },
+    "never": "Süresi dolmaz",
+    "tokenValid": "Geçerli",
+    "tokenInvalid": "Geçersiz",
+    "items": {
+      "connection": "Bağlantı durumu",
+      "totalContacts": "Toplam Kişi",
+      "token": "Erişim tokenı",
+      "tokenExpiresAt": "Token bitiş tarihi",
+      "dataAccessExpiresAt": "Veri erişimi bitiş tarihi",
+      "scopes": "Verilen izinler",
+      "webhook": "Webhook aboneliği",
+      "webhookUrl": "Webhook URL'si",
+      "webhookError": "Son webhook hatası",
+      "pendingUpdates": "Bekleyen güncellemeler",
+      "followers": "Takipçiler",
+      "mediaCount": "Gönderiler",
+      "category": "Kategori",
+      "verified": "Doğrulandı",
+      "accountType": "Hesap türü",
+      "phoneNumber": "Telefon numarası",
+      "qualityRating": "Kalite derecelendirmesi",
+      "messagingLimit": "Mesaj sınırı",
+      "nameStatus": "Görünen ad durumu",
+      "chatMode": "Sohbet modu",
+      "provider": "Sağlayıcı",
+      "accountStatus": "Hesap durumu",
+      "lastPolledAt": "Son posta kutusu kontrolü",
+      "lastPollError": "Son posta kutusu hatası",
+      "connectedAt": "Bağlanma tarihi"
+    }
   }
 }

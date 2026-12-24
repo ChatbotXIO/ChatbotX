@@ -13,6 +13,8 @@ import { PlusCircleIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { use } from "react"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { SmsConnect } from "./components/sms-connect"
 import { SmsDisconnect } from "./components/sms-disconnect"
 import type { listIntegrationSmsChannels } from "./queries"
@@ -60,10 +62,18 @@ export function SmsManage({
           <TableBody>
             {smsChannels.map((channel) => (
               <TableRow key={channel.id}>
-                <TableCell>{channel.name}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    {channel.name}
+                    <InboxContactCountCell inboxId={channel.inboxId} />
+                  </div>
+                </TableCell>
                 <TableCell>{channel.phoneNumber}</TableCell>
-                <TableCell className="flex w-40 justify-end gap-2">
-                  <SmsDisconnect integrationId={channel.id} />
+                <TableCell className="w-40">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet inboxId={channel.inboxId} />
+                    <SmsDisconnect integrationId={channel.id} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

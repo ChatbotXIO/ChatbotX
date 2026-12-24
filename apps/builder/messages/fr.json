@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Chaque membre reçoit les autorisations sélectionnées ci-dessous. Les nouvelles adresses e-mail reçoivent un mot de passe temporaire par e-mail.",
-      "createdSummary": "Espace de travail créé pour {ownerEmail} — {memberCount} membre(s) ajouté(s), {newAccountCount} nouveau(x) compte(s) ayant reçu un mot de passe temporaire par e-mail."
+      "createdSummary": "Espace de travail créé pour {ownerEmail} — {memberCount} membre(s) ajouté(s), {newAccountCount} nouveau(x) compte(s) ayant reçu un mot de passe temporaire par e-mail.",
+      "deleteDescription": "Tous les contacts, paramètres et données de cet espace de travail seront définitivement supprimés environ 24 heures après votre confirmation. Vous pouvez annuler jusqu’au début de la suppression. L’emplacement d’espace de travail du forfait du propriétaire n’est libéré qu’une fois la suppression terminée, au bout d’environ 24 heures.",
+      "ownerDeletionPending": "Le propriétaire de cet espace de travail a demandé la suppression de son compte ; la suppression de l’espace ne peut donc pas être annulée séparément.",
+      "deletionRequestFailed": "La demande n'a pas pu aboutir. Veuillez réessayer.",
+      "deleteConfirmHint": "Saisissez <code>{name}</code> pour confirmer."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot en pause indéfiniment",
     "pause": "Mettre le bot en pause",
     "invalidAmount": "Saisissez un nombre entier d’au moins 1, jusqu’à 365 jours au total."
+  },
+  "channelHealth": {
+    "tab": "Infos d'intégration",
+    "open": "Infos d'intégration",
+    "title": "Infos d'intégration",
+    "description": "État du compte, du jeton et du webhook tel que signalé par le canal.",
+    "refresh": "Actualiser les infos",
+    "refreshing": "Actualisation…",
+    "refreshed": "Infos du canal actualisées",
+    "refreshFailed": "Impossible d'actualiser les infos du canal",
+    "refreshHint": "Relit le compte depuis le canal et met à jour son nom. Le jeton d'accès n'est pas modifié.",
+    "loadFailed": "Impossible de charger la santé du canal",
+    "checkedAt": "Mis à jour {time}",
+    "source": {
+      "live": "Depuis l'API du canal",
+      "database": "Enregistré dans le système"
+    },
+    "databaseOnly": "Ce canal n'a pas d'API pour lire son compte ; les données enregistrées sont affichées.",
+    "error": {
+      "authorization": "Le canal a refusé le jeton enregistré. Reconnectez ce canal.",
+      "api": "Le canal n'a pas pu être lu pour le moment. Les données enregistrées sont affichées ; réessayez plus tard."
+    },
+    "status": {
+      "ok": "Sain",
+      "warning": "À surveiller",
+      "error": "Problème",
+      "unknown": "Inconnu"
+    },
+    "sections": {
+      "checks": "Vérifications",
+      "details": "Détails"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Ouvrir le profil"
+    },
+    "never": "N'expire jamais",
+    "tokenValid": "Valide",
+    "tokenInvalid": "Non valide",
+    "items": {
+      "connection": "État de la connexion",
+      "totalContacts": "Nombre total de contacts",
+      "token": "Jeton d'accès",
+      "tokenExpiresAt": "Expiration du jeton",
+      "dataAccessExpiresAt": "Expiration de l'accès aux données",
+      "scopes": "Autorisations accordées",
+      "webhook": "Abonnement au webhook",
+      "webhookUrl": "URL du webhook",
+      "webhookError": "Dernière erreur du webhook",
+      "pendingUpdates": "Mises à jour en attente",
+      "followers": "Abonnés",
+      "mediaCount": "Publications",
+      "category": "Catégorie",
+      "verified": "Vérifié",
+      "accountType": "Type de compte",
+      "phoneNumber": "Numéro de téléphone",
+      "qualityRating": "Évaluation de la qualité",
+      "messagingLimit": "Limite de messagerie",
+      "nameStatus": "Statut du nom d'affichage",
+      "chatMode": "Mode de chat",
+      "provider": "Fournisseur",
+      "accountStatus": "Statut du compte",
+      "lastPolledAt": "Dernière vérification de la boîte mail",
+      "lastPollError": "Dernière erreur de la boîte mail",
+      "connectedAt": "Connecté le"
+    }
   }
 }

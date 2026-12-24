@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Elk lid krijgt de hieronder geselecteerde machtigingen. Nieuwe e-mailadressen ontvangen een tijdelijk wachtwoord per e-mail.",
-      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen."
+      "createdSummary": "Werkruimte aangemaakt voor {ownerEmail} — {memberCount} lid/leden toegevoegd, {newAccountCount} nieuw(e) account(s) hebben een tijdelijk wachtwoord per e-mail ontvangen.",
+      "deleteDescription": "Alle contacten, instellingen en gegevens van deze werkruimte worden ongeveer 24 uur na je bevestiging permanent verwijderd. Je kunt dit ongedaan maken totdat de verwijdering begint. De werkruimteplek in het abonnement van de eigenaar komt pas vrij als de verwijdering klaar is, na ongeveer 24 uur.",
+      "ownerDeletionPending": "De eigenaar van deze werkruimte heeft gevraagd om het eigen account te verwijderen, dus de verwijdering van de werkruimte kan niet apart ongedaan worden gemaakt.",
+      "deletionRequestFailed": "Het verzoek kon niet worden voltooid. Probeer het opnieuw.",
+      "deleteConfirmHint": "Typ <code>{name}</code> om te bevestigen."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot onbeperkt gepauzeerd",
     "pause": "Bot pauzeren",
     "invalidAmount": "Voer een geheel getal van minimaal 1 in, in totaal maximaal 365 dagen."
+  },
+  "channelHealth": {
+    "tab": "Integratie-info",
+    "open": "Integratie-info",
+    "title": "Integratie-info",
+    "description": "Account-, token- en webhookstatus zoals gemeld door het kanaal.",
+    "refresh": "Info vernieuwen",
+    "refreshing": "Vernieuwen…",
+    "refreshed": "Kanaalinfo vernieuwd",
+    "refreshFailed": "Kanaalinfo kon niet worden vernieuwd",
+    "refreshHint": "Leest het account opnieuw uit het kanaal en werkt de naam bij. Het toegangstoken blijft ongewijzigd.",
+    "loadFailed": "Kanaalstatus kon niet worden geladen",
+    "checkedAt": "Bijgewerkt {time}",
+    "source": {
+      "live": "Uit de API van het kanaal",
+      "database": "Opgeslagen in het systeem"
+    },
+    "databaseOnly": "Dit kanaal heeft geen API om het account uit te lezen, dus opgeslagen gegevens worden getoond.",
+    "error": {
+      "authorization": "Het kanaal weigerde het opgeslagen token. Verbind dit kanaal opnieuw.",
+      "api": "Het kanaal kon nu niet worden gelezen. Opgeslagen gegevens worden getoond; probeer het later opnieuw."
+    },
+    "status": {
+      "ok": "In orde",
+      "warning": "Aandacht nodig",
+      "error": "Probleem",
+      "unknown": "Onbekend"
+    },
+    "sections": {
+      "checks": "Controles",
+      "details": "Details"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profiel openen"
+    },
+    "never": "Verloopt nooit",
+    "tokenValid": "Geldig",
+    "tokenInvalid": "Ongeldig",
+    "items": {
+      "connection": "Verbindingsstatus",
+      "totalContacts": "Totaal aantal contacten",
+      "token": "Toegangstoken",
+      "tokenExpiresAt": "Token verloopt",
+      "dataAccessExpiresAt": "Gegevenstoegang verloopt",
+      "scopes": "Verleende machtigingen",
+      "webhook": "Webhookabonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Laatste webhookfout",
+      "pendingUpdates": "Openstaande updates",
+      "followers": "Volgers",
+      "mediaCount": "Berichten",
+      "category": "Categorie",
+      "verified": "Geverifieerd",
+      "accountType": "Accounttype",
+      "phoneNumber": "Telefoonnummer",
+      "qualityRating": "Kwaliteitsscore",
+      "messagingLimit": "Berichtenlimiet",
+      "nameStatus": "Status van weergavenaam",
+      "chatMode": "Chatmodus",
+      "provider": "Provider",
+      "accountStatus": "Accountstatus",
+      "lastPolledAt": "Laatste mailboxcontrole",
+      "lastPollError": "Laatste mailboxfout",
+      "connectedAt": "Verbonden op"
+    }
   }
 }

@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Hvert medlem får de tilladelser, der er valgt nedenfor. Nye e-mails får tilsendt en midlertidig adgangskode.",
-      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode."
+      "createdSummary": "Workspace oprettet til {ownerEmail} — {memberCount} medlem(mer) tilføjet, {newAccountCount} ny(e) konto(er) har fået tilsendt en midlertidig adgangskode.",
+      "deleteDescription": "Alle kontakter, indstillinger og data i dette arbejdsområde slettes permanent cirka 24 timer efter, at du bekræfter. Du kan fortryde, indtil sletningen begynder. Pladsen til arbejdsområdet i ejerens abonnement frigives først, når sletningen er færdig, efter cirka 24 timer.",
+      "ownerDeletionPending": "Ejeren af dette arbejdsområde har bedt om at få slettet sin konto, så sletningen af arbejdsområdet kan ikke fortrydes separat.",
+      "deletionRequestFailed": "Anmodningen kunne ikke gennemføres. Prøv igen.",
+      "deleteConfirmHint": "Skriv <code>{name}</code> for at bekræfte."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Botten er sat på pause på ubestemt tid",
     "pause": "Sæt botten på pause",
     "invalidAmount": "Indtast et helt tal på mindst 1, i alt højst 365 dage."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, token- og webhook-status som rapporteret af kanalen.",
+    "refresh": "Opdater info",
+    "refreshing": "Opdaterer…",
+    "refreshed": "Kanalinfo opdateret",
+    "refreshFailed": "Kanalinfo kunne ikke opdateres",
+    "refreshHint": "Læser kontoen igen fra kanalen og opdaterer navnet. Adgangstokenet ændres ikke.",
+    "loadFailed": "Kanalstatus kunne ikke indlæses",
+    "checkedAt": "Opdateret {time}",
+    "source": {
+      "live": "Fra kanalens API",
+      "database": "Gemt i systemet"
+    },
+    "databaseOnly": "Denne kanal har ingen API til at læse sin konto, så gemte data vises.",
+    "error": {
+      "authorization": "Kanalen afviste det gemte token. Forbind kanalen igen.",
+      "api": "Kanalen kunne ikke læses lige nu. Gemte data vises; prøv igen senere."
+    },
+    "status": {
+      "ok": "Sund",
+      "warning": "Kræver opmærksomhed",
+      "error": "Problem",
+      "unknown": "Ukendt"
+    },
+    "sections": {
+      "checks": "Kontroller",
+      "details": "Detaljer"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Åbn profil"
+    },
+    "never": "Udløber aldrig",
+    "tokenValid": "Gyldig",
+    "tokenInvalid": "Ugyldig",
+    "items": {
+      "connection": "Forbindelsesstatus",
+      "totalContacts": "Kontakter i alt",
+      "token": "Adgangstoken",
+      "tokenExpiresAt": "Token udløber",
+      "dataAccessExpiresAt": "Dataadgang udløber",
+      "scopes": "Tildelte tilladelser",
+      "webhook": "Webhook-abonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Seneste webhook-fejl",
+      "pendingUpdates": "Afventende opdateringer",
+      "followers": "Følgere",
+      "mediaCount": "Opslag",
+      "category": "Kategori",
+      "verified": "Verificeret",
+      "accountType": "Kontotype",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Kvalitetsvurdering",
+      "messagingLimit": "Beskedgrænse",
+      "nameStatus": "Status for visningsnavn",
+      "chatMode": "Chattilstand",
+      "provider": "Udbyder",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Seneste postkassetjek",
+      "lastPollError": "Seneste postkassefejl",
+      "connectedAt": "Forbundet den"
+    }
   }
 }

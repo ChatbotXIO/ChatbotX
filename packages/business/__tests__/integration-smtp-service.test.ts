@@ -571,6 +571,7 @@ describe("toResource", () => {
         "imapMailbox",
         "imapPort",
         "inboundWebhookIssued",
+        "inboxId",
         "lastPollError",
         "lastPolledAt",
         "name",

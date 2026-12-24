@@ -8851,7 +8851,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Jedes Mitglied erhält die unten ausgewählten Berechtigungen. Neue E-Mail-Adressen erhalten ein temporäres Passwort per E-Mail.",
-      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt."
+      "createdSummary": "Arbeitsbereich für {ownerEmail} erstellt – {memberCount} Mitglied(er) hinzugefügt, {newAccountCount} neue(s) Konto/Konten mit temporärem Passwort per E-Mail benachrichtigt.",
+      "deleteDescription": "Alle Kontakte, Einstellungen und Daten dieses Arbeitsbereichs werden etwa 24 Stunden nach Ihrer Bestätigung dauerhaft gelöscht. Sie können dies rückgängig machen, bis die Löschung beginnt. Der Arbeitsbereich-Platz im Tarif des Inhabers wird erst nach Abschluss der Löschung wieder frei, nach etwa 24 Stunden.",
+      "ownerDeletionPending": "Der Inhaber dieses Arbeitsbereichs hat die Löschung seines Kontos beantragt, daher kann die Löschung des Arbeitsbereichs nicht separat rückgängig gemacht werden.",
+      "deletionRequestFailed": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+      "deleteConfirmHint": "Geben Sie <code>{name}</code> zur Bestätigung ein."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot unbefristet pausiert",
     "pause": "Bot pausieren",
     "invalidAmount": "Gib eine ganze Zahl ab 1 ein, insgesamt höchstens 365 Tage."
+  },
+  "channelHealth": {
+    "tab": "Integrationsinfo",
+    "open": "Integrationsinfo",
+    "title": "Integrationsinfo",
+    "description": "Konto-, Token- und Webhook-Status, wie ihn der Kanal meldet.",
+    "refresh": "Infos aktualisieren",
+    "refreshing": "Wird aktualisiert…",
+    "refreshed": "Kanalinfos aktualisiert",
+    "refreshFailed": "Kanalinfos konnten nicht aktualisiert werden",
+    "refreshHint": "Liest das Konto erneut vom Kanal und aktualisiert den Namen. Das Zugriffstoken bleibt unverändert.",
+    "loadFailed": "Kanalstatus konnte nicht geladen werden",
+    "checkedAt": "Aktualisiert {time}",
+    "source": {
+      "live": "Aus der API des Kanals",
+      "database": "Im System gespeichert"
+    },
+    "databaseOnly": "Dieser Kanal bietet keine API zum Auslesen des Kontos, daher werden gespeicherte Daten angezeigt.",
+    "error": {
+      "authorization": "Der Kanal hat das gespeicherte Token abgelehnt. Verbinde den Kanal erneut.",
+      "api": "Der Kanal konnte gerade nicht gelesen werden. Gespeicherte Daten werden angezeigt; versuche es später erneut."
+    },
+    "status": {
+      "ok": "In Ordnung",
+      "warning": "Aufmerksamkeit nötig",
+      "error": "Problem",
+      "unknown": "Unbekannt"
+    },
+    "sections": {
+      "checks": "Prüfungen",
+      "details": "Details"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Profil öffnen"
+    },
+    "never": "Läuft nie ab",
+    "tokenValid": "Gültig",
+    "tokenInvalid": "Ungültig",
+    "items": {
+      "connection": "Verbindungsstatus",
+      "totalContacts": "Kontakte insgesamt",
+      "token": "Zugriffstoken",
+      "tokenExpiresAt": "Token läuft ab",
+      "dataAccessExpiresAt": "Datenzugriff läuft ab",
+      "scopes": "Erteilte Berechtigungen",
+      "webhook": "Webhook-Abonnement",
+      "webhookUrl": "Webhook-URL",
+      "webhookError": "Letzter Webhook-Fehler",
+      "pendingUpdates": "Ausstehende Updates",
+      "followers": "Follower",
+      "mediaCount": "Beiträge",
+      "category": "Kategorie",
+      "verified": "Verifiziert",
+      "accountType": "Kontotyp",
+      "phoneNumber": "Telefonnummer",
+      "qualityRating": "Qualitätsbewertung",
+      "messagingLimit": "Nachrichtenlimit",
+      "nameStatus": "Status des Anzeigenamens",
+      "chatMode": "Chat-Modus",
+      "provider": "Anbieter",
+      "accountStatus": "Kontostatus",
+      "lastPolledAt": "Letzte Postfachprüfung",
+      "lastPollError": "Letzter Postfachfehler",
+      "connectedAt": "Verbunden am"
+    }
   }
 }

@@ -24,6 +24,10 @@ export const publicInboxResource = inboxResource.pick({
   markReadOnOutbound: true,
 })
 
+export const inboxHealthPublicRequest = z.object({
+  id: zodBigintAsString().describe("Inbox id. Get it from `inboxes.list`."),
+})
+
 export const updateInboxPublicRequest = z.object({
   id: zodBigintAsString().describe("Inbox id. Get it from `inboxes.list`."),
   markReadOnOutbound: z

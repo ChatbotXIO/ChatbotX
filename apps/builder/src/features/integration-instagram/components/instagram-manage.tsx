@@ -15,6 +15,8 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { use } from "react"
 import { TokenRefreshErrorIcon } from "@/components/token-refresh-error-icon"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { useChannelReconnectResult } from "@/hooks/use-channel-reconnect-result"
 import type { listIntegrationInstagrams } from "../queries"
@@ -77,28 +79,38 @@ export function InstagramManage({
               <TableRow key={integrationInstagram.id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {integrationInstagram.tokenRefreshError && (
-                      <TokenRefreshErrorIcon
-                        message={integrationInstagram.tokenRefreshError}
-                      />
-                    )}
-                    {integrationInstagram.name}
+                    <div className="flex items-center gap-2">
+                      {integrationInstagram.tokenRefreshError && (
+                        <TokenRefreshErrorIcon
+                          message={integrationInstagram.tokenRefreshError}
+                        />
+                      )}
+                      {integrationInstagram.name}
+                    </div>
+                    <InboxContactCountCell
+                      inboxId={integrationInstagram.inboxId}
+                    />
                   </div>
                 </TableCell>
-                <TableCell className="flex w-50 justify-end gap-2">
-                  <InstagramReconnect
-                    integrationInstagram={integrationInstagram}
-                  />
-                  <Button size="sm" variant="secondary">
-                    <Link
-                      href={`/space/${workspaceId}/instagrams/${integrationInstagram.id}/edit`}
-                    >
-                      {t("actions.manage")}
-                    </Link>
-                  </Button>
-                  <InstagramDisconnect
-                    integrationInstagram={integrationInstagram}
-                  />
+                <TableCell className="w-50">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet
+                      inboxId={integrationInstagram.inboxId}
+                    />
+                    <InstagramReconnect
+                      integrationInstagram={integrationInstagram}
+                    />
+                    <Button size="sm" variant="secondary">
+                      <Link
+                        href={`/space/${workspaceId}/instagrams/${integrationInstagram.id}/edit`}
+                      >
+                        {t("actions.manage")}
+                      </Link>
+                    </Button>
+                    <InstagramDisconnect
+                      integrationInstagram={integrationInstagram}
+                    />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

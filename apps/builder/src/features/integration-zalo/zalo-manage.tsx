@@ -12,6 +12,8 @@ import { useTranslations } from "next-intl"
 import { use } from "react"
 import { TokenRefreshErrorIcon } from "@/components/token-refresh-error-icon"
 import { AddChannelButton } from "@/features/inboxes/components/add-channel-button"
+import { ChannelHealthSheet } from "@/features/inboxes/components/channel-health/channel-health-sheet"
+import { InboxContactCountCell } from "@/features/inboxes/components/inbox-contact-count"
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
 import { useChannelReconnectResult } from "@/hooks/use-channel-reconnect-result"
@@ -72,12 +74,15 @@ export function ZaloManage({
               <TableRow key={integrationZalo.id}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    {integrationZalo.tokenRefreshError && (
-                      <TokenRefreshErrorIcon
-                        message={integrationZalo.tokenRefreshError}
-                      />
-                    )}
-                    {integrationZalo.name}
+                    <div className="flex items-center gap-2">
+                      {integrationZalo.tokenRefreshError && (
+                        <TokenRefreshErrorIcon
+                          message={integrationZalo.tokenRefreshError}
+                        />
+                      )}
+                      {integrationZalo.name}
+                    </div>
+                    <InboxContactCountCell inboxId={integrationZalo.inboxId} />
                   </div>
                 </TableCell>
                 <TableCell>
@@ -86,9 +91,12 @@ export function ZaloManage({
                     workspaceId={workspaceId}
                   />
                 </TableCell>
-                <TableCell className="flex w-50 justify-end gap-2">
-                  <ZaloReconnect integrationZalo={integrationZalo} />
-                  <ZaloDisconnect integrationZalo={integrationZalo} />
+                <TableCell className="w-50">
+                  <div className="flex justify-end gap-2">
+                    <ChannelHealthSheet inboxId={integrationZalo.inboxId} />
+                    <ZaloReconnect integrationZalo={integrationZalo} />
+                    <ZaloDisconnect integrationZalo={integrationZalo} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

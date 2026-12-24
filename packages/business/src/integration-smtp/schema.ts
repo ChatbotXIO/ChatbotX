@@ -22,6 +22,9 @@ export const integrationSmtpResource = createSelectSchema(
     lastPollError: true,
   })
   .extend({
+    inboxId: z
+      .string()
+      .describe("The inbox this mailbox delivers to (see `inboxes.list`)."),
     provider: z
       .string()
       .describe("Provider preset the credentials were created for."),

@@ -9089,7 +9089,11 @@
       "ownerEmail": "Owner email",
       "memberEmails": "Member emails",
       "membersHint": "Mọi thành viên đều nhận các quyền được chọn bên dưới. Email mới sẽ được gửi mật khẩu tạm thời qua thư.",
-      "createdSummary": "Đã tạo không gian làm việc cho {ownerEmail} — đã thêm {memberCount} thành viên, đã gửi mật khẩu tạm thời qua email cho {newAccountCount} tài khoản mới."
+      "createdSummary": "Đã tạo không gian làm việc cho {ownerEmail} — đã thêm {memberCount} thành viên, đã gửi mật khẩu tạm thời qua email cho {newAccountCount} tài khoản mới.",
+      "deleteDescription": "Toàn bộ danh bạ, cài đặt và dữ liệu của workspace này sẽ bị xóa vĩnh viễn sau khoảng 24 giờ kể từ khi bạn xác nhận. Bạn có thể hoàn tác cho đến khi quá trình xóa bắt đầu. Slot workspace trong gói của chủ sở hữu chỉ được trả lại khi xóa xong, sau khoảng 24 giờ.",
+      "ownerDeletionPending": "Chủ sở hữu workspace này đã yêu cầu xóa tài khoản nên không thể hoàn tác riêng việc xóa workspace.",
+      "deletionRequestFailed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
+      "deleteConfirmHint": "Nhập <code>{name}</code> để xác nhận."
     },
     "admins": {
       "title": "Platform administrators",
@@ -18238,5 +18242,71 @@
     "pausedIndefinitely": "Bot đang tạm dừng đến khi được bật lại",
     "pause": "Tạm dừng bot",
     "invalidAmount": "Nhập số nguyên từ 1 trở lên, tối đa 365 ngày."
+  },
+  "channelHealth": {
+    "tab": "Thông tin tích hợp",
+    "open": "Thông tin tích hợp",
+    "title": "Thông tin tích hợp",
+    "description": "Trạng thái tài khoản, token và webhook do kênh trả về.",
+    "refresh": "Cập nhật thông tin",
+    "refreshing": "Đang cập nhật…",
+    "refreshed": "Đã cập nhật thông tin kênh",
+    "refreshFailed": "Không cập nhật được thông tin kênh",
+    "refreshHint": "Đọc lại tài khoản từ kênh và cập nhật tên. Không thay đổi access token.",
+    "loadFailed": "Không tải được tình trạng kênh",
+    "checkedAt": "Cập nhật {time}",
+    "source": {
+      "live": "Lấy từ API của kênh",
+      "database": "Dữ liệu đã lưu trong hệ thống"
+    },
+    "databaseOnly": "Kênh này không có API để đọc tài khoản, nên hiển thị dữ liệu đã lưu.",
+    "error": {
+      "authorization": "Kênh từ chối token đã lưu. Hãy kết nối lại kênh này.",
+      "api": "Hiện không đọc được kênh. Đang hiển thị dữ liệu đã lưu, vui lòng thử lại sau."
+    },
+    "status": {
+      "ok": "Tốt",
+      "warning": "Cần chú ý",
+      "error": "Có lỗi",
+      "unknown": "Không rõ"
+    },
+    "sections": {
+      "checks": "Kiểm tra",
+      "details": "Chi tiết"
+    },
+    "account": {
+      "externalId": "ID",
+      "openProfile": "Mở trang"
+    },
+    "never": "Không hết hạn",
+    "tokenValid": "Hợp lệ",
+    "tokenInvalid": "Không hợp lệ",
+    "items": {
+      "connection": "Tình trạng kết nối",
+      "totalContacts": "Tổng số liên hệ",
+      "token": "Access token",
+      "tokenExpiresAt": "Token hết hạn",
+      "dataAccessExpiresAt": "Quyền truy cập dữ liệu hết hạn",
+      "scopes": "Quyền đã cấp",
+      "webhook": "Đăng ký webhook (sub)",
+      "webhookUrl": "Webhook URL",
+      "webhookError": "Lỗi webhook gần nhất",
+      "pendingUpdates": "Cập nhật đang chờ",
+      "followers": "Người theo dõi",
+      "mediaCount": "Bài viết",
+      "category": "Danh mục",
+      "verified": "Đã xác minh",
+      "accountType": "Loại tài khoản",
+      "phoneNumber": "Số điện thoại",
+      "qualityRating": "Xếp hạng chất lượng",
+      "messagingLimit": "Giới hạn tin nhắn",
+      "nameStatus": "Trạng thái tên hiển thị",
+      "chatMode": "Chế độ chat",
+      "provider": "Nhà cung cấp",
+      "accountStatus": "Trạng thái tài khoản",
+      "lastPolledAt": "Lần kiểm tra hộp thư gần nhất",
+      "lastPollError": "Lỗi hộp thư gần nhất",
+      "connectedAt": "Kết nối từ"
+    }
   }
 }
