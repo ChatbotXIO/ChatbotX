@@ -1,0 +1,2 @@
+ALTER TABLE "UserQuota" ADD COLUMN "monthlyAiCreditsLimit" numeric(23,6) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "UserQuota" ADD COLUMN "monthlyAICreditsUsed" numeric(23,6) DEFAULT '0' NOT NULL;

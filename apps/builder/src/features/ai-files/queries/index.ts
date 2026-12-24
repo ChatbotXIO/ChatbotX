@@ -9,11 +9,11 @@ export async function listAIFiles(
 ): Promise<ListAIFilesResponse> {
   await assertCurrentUserCanAccessChatbot(input.workspaceId)
 
-  return {
-    data: await aiFileService.listWithEmbeddingStatus({
-      workspaceId: input.workspaceId,
-    }),
-  }
+  const [data, embeddingTarget] = await Promise.all([
+    aiFileService.listWithEmbeddingStatus({ workspaceId: input.workspaceId }),
+    aiFileService.getEmbeddingTarget(input.workspaceId),
+  ])
+  return { data, embeddingTarget }
 }
 
 export async function getAIFile(input: { workspaceId: string; id: string }) {

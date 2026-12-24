@@ -1,0 +1,83 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e81c376e-8ca2-4247-b1a9-1aac23655e59",
+  "prevIds": [
+    "b4bb7f00-e57a-47b6-af35-fccc516e0be6",
+    "23f0ff96-b057-4c1f-a074-a27280c2ab42",
+    "92a08e09-c53d-4a8f-9576-291f54865762"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "monthlyAiCreditsLimit"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.monthlyAiCreditsLimit",
+        "n|col|public.UserQuota.monthlyAiCreditsLimit",
+        "e|col|public.UserQuota.monthlyAiCreditsLimit"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "monthlyAICreditsUsed"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.monthlyAICreditsUsed",
+        "n|col|public.UserQuota.monthlyAICreditsUsed",
+        "e|col|public.UserQuota.monthlyAICreditsUsed"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "monthlyAiCreditsLimit",
+        "type": "numeric(23,6)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "monthlyAICreditsUsed",
+        "type": "numeric(23,6)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

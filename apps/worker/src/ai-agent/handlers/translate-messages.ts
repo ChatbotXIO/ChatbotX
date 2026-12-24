@@ -23,7 +23,10 @@ import {
   translationService,
   workspaceService,
 } from "@chatbotx.io/business"
-import type { MessageTranslationFailureCode } from "@chatbotx.io/database/partials"
+import {
+  isAiPlatformModelConfig,
+  type MessageTranslationFailureCode,
+} from "@chatbotx.io/database/partials"
 import type { MessageForTranslation } from "@chatbotx.io/database/repositories"
 import type { MessageTranslationModel } from "@chatbotx.io/database/types"
 import { toLogSafeError } from "@chatbotx.io/logger"
@@ -35,7 +38,7 @@ import type {
   AIJobData,
   AIJobTranslateMessages,
 } from "@chatbotx.io/worker-config"
-import { type Job, UnrecoverableError } from "bullmq"
+import type { Job } from "bullmq"
 import { chunk } from "remeda"
 import { isFinalAttempt } from "../../lib/job-attempts"
 import { logger } from "../../lib/logger"
@@ -335,7 +338,7 @@ async function run(
         "[translate-messages] translation integration unavailable",
       )
       await recordFailure(prepared, "integrationUnavailable", null)
-      throw new UnrecoverableError(error.message)
+      return
     }
     throw error
   }
@@ -359,6 +362,11 @@ async function run(
   const deadline = AbortSignal.timeout(ATTEMPT_DEADLINE_MS)
   const batches = chunk(prepared, TRANSLATE_BATCH_MAX_ITEMS)
 
+  // Finish the preceding charge before the next Platform batch checks credit.
+  const concurrency =
+    settings.modelConfig && isAiPlatformModelConfig(settings.modelConfig)
+      ? 1
+      : BATCH_CONCURRENCY
   let nextBatch = 0
   const runBatch = async (batch: PreparedMessage[]): Promise<void> => {
     // Renew the claim before the provider call; drop what another request took.
@@ -399,13 +407,12 @@ async function run(
           ...logBase,
           action: "translateMessages",
           reason: code,
-          err: toLogSafeError(error),
         },
         "[translate-messages] provider call failed",
       )
       if (!retryable) {
         await recordFailure(pendingFromHere, code, resolved.modelId)
-        throw new UnrecoverableError(`translation-failed: ${code}`)
+        return
       }
       if (isFinalAttempt(job)) {
         await recordFailure(pendingFromHere, code, resolved.modelId)
@@ -488,19 +495,12 @@ async function run(
   // Wait for both workers even when one fails: a batch still on its way must
   // store its rows before the job is retried or ends.
   const outcomes = await Promise.allSettled(
-    Array.from({ length: Math.min(BATCH_CONCURRENCY, batches.length) }, () =>
+    Array.from({ length: Math.min(concurrency, batches.length) }, () =>
       runWorker(),
     ),
   )
-  const failures = outcomes.filter(
-    (outcome): outcome is PromiseRejectedResult =>
-      outcome.status === "rejected",
-  )
-  if (failures.length > 0) {
-    // A non-retryable failure wins, so the job is not retried for nothing.
-    const fatal = failures.find(
-      (failure) => failure.reason instanceof UnrecoverableError,
-    )
-    throw (fatal ?? failures[0])?.reason
+  const failure = outcomes.find((outcome) => outcome.status === "rejected")
+  if (failure) {
+    throw failure.reason
   }
 }

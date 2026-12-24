@@ -85,7 +85,7 @@ export const generatePostTextFields = z.strictObject({
     .max(MAX_AI_INPUT_CHARS)
     .optional()
     .describe(
-      "What the post is about (mode `write`). Sent to the AI provider, which is the workspace's own AI integration.",
+      "What the post is about (mode `write`). Sent to the AI provider, which is the selected AI integration or AI Platform credits.",
     ),
   instruction: z
     .string()
@@ -118,7 +118,7 @@ export const generatePostTextFields = z.strictObject({
     .max(MAX_KEY_LENGTH)
     .optional()
     .describe(
-      "The AI integration to write with: a connected provider name (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`) or the id of an OpenAI-compatible integration (a connected provider shows in `integrations.getAiProvider`). Send it together with `model`, or neither: without both the server chooses: the workspace's saved choice for `write` (`getAiChoices`), else the default (the model chosen for Inbox translation while its integration is still connected and enabled, else the first connected AI integration with its own model); 409 `aiNotConnected` (with a `fix`) when none is connected.",
+      "The AI integration to write with: a connected provider name (`openai`, `gemini`, `claude`, `deepseek`, `openrouter`, `muse`) or the id of an OpenAI-compatible integration (a connected provider shows in `integrations.getAiProvider`). Send it together with `model`, or neither: without both the server chooses: the workspace's saved choice for `write` (`getAiChoices`), else the first connected BYOK integration. To use AI credits explicitly, send `aiPlatform` with `@default` or a listed model ID; 409 `aiNotConnected` (with a `fix`) when none is connected.",
     ),
   language: postLanguageCode
     .optional()

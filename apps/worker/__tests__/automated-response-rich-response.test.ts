@@ -1,3 +1,7 @@
+import { processStreamingText } from "@chatbotx.io/ai"
+import { getAIToolset } from "@chatbotx.io/ai/server"
+import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
+import { recordPlatformBusinessOutcome } from "@chatbotx.io/business/ai-platform/runtime"
 import type {
   AIAgentModel,
   ContactInboxModel,
@@ -6,6 +10,8 @@ import type {
 import { type ModelMessage, streamText } from "ai"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 import { replyByAI } from "../src/integration/handlers/automated-response/replies"
+import type { RichActionExecutionResult } from "../src/integration/handlers/rich-response/action-executor"
+import { handoffExecutorService } from "../src/trigger/services/handoff-executor.service"
 
 // ---------------------------------------------------------------------------
 // Mutable per-test state
@@ -24,7 +30,12 @@ const sendRichMessagesMock = vi.hoisted(() =>
   vi.fn(async () => ({ enqueued: 1, skipped: 0 })),
 )
 const executeRichActionsMock = vi.hoisted(() =>
-  vi.fn(async () => ({ executed: 0, failed: [] })),
+  vi.fn(
+    async (): Promise<RichActionExecutionResult> => ({
+      executed: 0,
+      failed: [],
+    }),
+  ),
 )
 const appendHistoryMock = vi.hoisted(() => vi.fn(async () => undefined))
 const createAIProviderInstanceMock = vi.hoisted(() =>
@@ -62,8 +73,9 @@ const richResponseFormatMock = vi.hoisted(() =>
 // Module mocks
 // ---------------------------------------------------------------------------
 
-vi.mock("@chatbotx.io/ai", () => ({
-  aiProviders: { openai: "openai" },
+vi.mock("@chatbotx.io/ai", async (load) => ({
+  ...(await load<typeof import("@chatbotx.io/ai")>()),
+  aiProviders: { enum: { openai: "openai", gemini: "gemini" } },
   aiTimeouts: {
     aiTotal: 30_000,
     aiStep: 10_000,
@@ -79,8 +91,8 @@ vi.mock("@chatbotx.io/ai", () => ({
     messageCount: state.aiResponseText ? 1 : 0,
   })),
   systemFunctionNames: {
-    webSearch: "webSearch",
-    connectUserToHuman: "connectUserToHuman",
+    webSearch: "web_search",
+    connectUserToHuman: "connect_user_to_human",
     documentReader: "documentReader",
     imageReader: "imageReader",
     urlReader: "urlReader",
@@ -114,11 +126,28 @@ vi.mock("@chatbotx.io/ai/server", () => ({
     webSearchOmitReason: undefined,
   })),
   McpClient: vi.fn(),
-  normalizeAuthorizedWebSearchDomains: vi.fn(() => []),
+  normalizeAuthorizedWebSearchDomains: (domains: string[]) => domains,
   normalizeMcpContent: vi.fn((c: unknown) => c),
 }))
 
+const platform = vi.hoisted(() => ({
+  create: vi.fn(),
+  findWorkspace: vi.fn().mockResolvedValue({
+    aiPlatformEnabled: false,
+    aiPlatformAutoReply: false,
+  }),
+}))
+vi.mock("@chatbotx.io/ai/platform", () => ({
+  createPlatformLanguageModel: platform.create,
+}))
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  recordPlatformBusinessOutcome: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/error-log", () => ({
+  logProviderError: vi.fn(),
+}))
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: { findById: platform.findWorkspace },
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: findOpenaiCompatibleMock,
   },
@@ -128,7 +157,8 @@ async function* emptyAsyncIterable() {
   // intentionally empty — fake textStream for tests
 }
 
-vi.mock("ai", () => ({
+vi.mock("ai", async (load) => ({
+  ...(await load<typeof import("ai")>()),
   streamText: vi.fn(async () => ({
     textStream: emptyAsyncIterable(),
     usage: Promise.resolve({ totalTokens: 0 }),
@@ -279,6 +309,7 @@ const baseProps = {
   channel: "webchat",
   messages: [] as ModelMessage[],
   fileOnlyTrigger: false,
+  defaultReplyFrequency: "allTime" as const,
   triggerMessageId: "msg-trigger-1",
 }
 
@@ -315,6 +346,341 @@ describe("replyByAI — rich mode routing", () => {
     emitMock.mockClear()
     warnMock.mockClear()
     vi.mocked(streamText).mockClear()
+    vi.mocked(getAIToolset).mockClear()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("a direct tool send suppresses further output (rich=%s)", async (isRichResponse) => {
+    const aiAgent = makeAIAgent({ isRichResponse })
+    const onTerminalFailure = vi.fn()
+    vi.mocked(processStreamingText).mockImplementationOnce(async (_, send) => {
+      const options = vi.mocked(streamText).mock.calls[0]?.[0]
+      await options?.onToolExecutionStart?.({} as never)
+      const toolset = vi.mocked(getAIToolset).mock.calls[0]?.[0]
+      const context = await toolset?.systemFunctionContextGetter?.()
+      await context?.sendMessage?.("confirmed")
+      await send("late", ["late"])
+      return { fullText: "late", messageCount: 1 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).resolves.toMatchObject({
+      responded: true,
+      usedFallbackText: false,
+    })
+    expect(sendMessageAndWaitMock).toHaveBeenCalledOnce()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+    expect(appendHistoryMock).toHaveBeenCalledOnce()
+    expect(onTerminalFailure).not.toHaveBeenCalled()
+  })
+
+  test("a handoff followed by a failed tool step cannot start another agent", async () => {
+    const aiAgent = makeAIAgent({
+      isRichResponse: false,
+      tools: ["sys:connect_user_to_human", "sys:web_search", "file:kb"],
+    })
+    const onTerminalFailure = vi.fn()
+    vi.mocked(processStreamingText).mockImplementationOnce(async () => {
+      const options = vi.mocked(streamText).mock.calls[0]?.[0]
+      await options?.onToolExecutionStart?.({} as never)
+      const toolset = vi.mocked(getAIToolset).mock.calls[0]?.[0]
+      const context = await toolset?.systemFunctionContextGetter?.()
+      await toolset?.systemToolExecutors?.connect_user_to_human?.(
+        {
+          reason: "user_requested_human",
+          requestedBy: "user",
+          requiresConfirmation: false,
+        },
+        context ?? null,
+      )
+      await options?.onError?.({ error: "interrupted" })
+      return { fullText: "", messageCount: 0 }
+    })
+    await expect(
+      replyByAI({
+        ...baseProps,
+        aiAgent,
+        onTerminalFailure,
+        allowedSystemFunctionIds: ["connect_user_to_human"],
+      }),
+    ).rejects.toThrow("Agent stream interrupted after dispatch")
+    expect(handoffExecutorService.execute).toHaveBeenCalledOnce()
+    expect(streamText).toHaveBeenCalledOnce()
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("drops buffered text after an SDK replay (rich=%s)", async (isRichResponse) => {
+    const aiAgent = makeAIAgent({ isRichResponse })
+    const onTerminalFailure = vi.fn()
+    const replay = new AiPlatformError("callReplayed")
+    vi.mocked(processStreamingText).mockImplementationOnce(async (_, send) => {
+      await vi
+        .mocked(streamText)
+        .mock.calls[0]?.[0].onError?.({ error: replay })
+      await send("late", ["late"])
+      return { fullText: "late", messageCount: 1 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toBe(replay)
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(sendMessageAndWaitMock).not.toHaveBeenCalled()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("a stream failure before any dispatch still allows fallback (rich=%s)", async (isRichResponse) => {
+    const aiAgent = makeAIAgent({ isRichResponse })
+    const onTerminalFailure = vi.fn()
+    vi.mocked(processStreamingText).mockRejectedValueOnce(
+      new Error("connection lost"),
+    )
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).resolves.toBeNull()
+    expect(onTerminalFailure).not.toHaveBeenCalled()
+    expect(sendMessageAndWaitMock).not.toHaveBeenCalled()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+  })
+
+  test("a tool that starts during stream consumption prevents fallback on empty rich output", async () => {
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({
+      isRichResponse: true,
+      models: [
+        { provider: "openai", model: "first" },
+        { provider: "openai", model: "second" },
+      ],
+    })
+    vi.mocked(processStreamingText).mockImplementationOnce(async () => {
+      const start =
+        vi.mocked(streamText).mock.calls[0]?.[0].onToolExecutionStart
+      await start?.({} as never)
+      return { fullText: "", messageCount: 0 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toThrow("AI tool executed without a usable rich response")
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(streamText).toHaveBeenCalledOnce()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("replay reported by the SDK stops outer fallback (rich=%s)", async (isRichResponse) => {
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({ isRichResponse })
+    vi.mocked(processStreamingText).mockImplementationOnce(async () => {
+      const onError = vi.mocked(streamText).mock.calls[0]?.[0].onError
+      await onError?.({ error: new AiPlatformError("callReplayed") })
+      return { fullText: "", messageCount: 0 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toMatchObject({ reason: "callReplayed" })
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(sendMessageAndWaitMock).not.toHaveBeenCalled()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("a refused follow-up after a tool stops router fallback (rich=%s)", async (isRichResponse) => {
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({ isRichResponse })
+    vi.mocked(processStreamingText).mockImplementationOnce(async () => {
+      const options = vi.mocked(streamText).mock.calls[0]?.[0]
+      await options?.onToolExecutionStart?.({} as never)
+      await options?.onError?.({
+        error: new AiPlatformError("creditsExhausted"),
+      })
+      return { fullText: "", messageCount: 0 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toMatchObject({ reason: "creditsExhausted" })
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(sendMessageAndWaitMock).not.toHaveBeenCalled()
+    expect(sendRichMessagesMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    true,
+    false,
+  ])("a thrown replay reaches the router without switching models (rich=%s)", async (isRichResponse) => {
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({
+      isRichResponse,
+      models: [
+        { provider: "openai", model: "first" },
+        { provider: "gemini", model: "second" },
+      ],
+    })
+    const replay = new AiPlatformError("callReplayed")
+    vi.mocked(processStreamingText).mockRejectedValueOnce(replay)
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toBe(replay)
+    expect(streamText).toHaveBeenCalledOnce()
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+  })
+
+  test("a failed plain-text send stops outer fallback", async () => {
+    platform.findWorkspace.mockResolvedValueOnce({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: true,
+    })
+    platform.create.mockResolvedValueOnce({
+      model: { modelId: "default" },
+      provider: "openai",
+      modelId: "default",
+    })
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({ isRichResponse: false })
+    const error = new Error("delivery unconfirmed")
+    sendMessageAndWaitMock.mockRejectedValueOnce(error)
+    vi.mocked(processStreamingText).mockImplementationOnce(async (_, send) => {
+      await send("hello", ["hello"])
+      return { fullText: "hello", messageCount: 1 }
+    })
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).rejects.toBe(error)
+    expect(sendMessageAndWaitMock).toHaveBeenCalledOnce()
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(recordPlatformBusinessOutcome).toHaveBeenCalledExactlyOnceWith(
+      "sendFailed",
+    )
+    expect(getAIIntegrationInDBMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    { model: "gpt-4o", domains: [], available: true },
+    { model: "gpt-4o", domains: ["example.org"], available: true },
+    { model: "gpt-4o-mini", domains: ["example.org"], available: false },
+  ])("a pre-tool refusal lets BYOK apply its own search policy for $model with $domains", async ({
+    model,
+    domains,
+    available,
+  }) => {
+    platform.findWorkspace.mockResolvedValueOnce({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: true,
+    })
+    platform.create.mockResolvedValueOnce({
+      model: { modelId: "managed" },
+      provider: "openai",
+      modelId: "managed",
+    })
+    const webSearch = vi.fn(() => ({ type: "provider" }))
+    createAIProviderInstanceMock.mockReturnValueOnce(
+      Object.assign(() => ({ type: "byok" }), { tools: { webSearch } }),
+    )
+    const onTerminalFailure = vi.fn()
+    const aiAgent = makeAIAgent({
+      models: [{ provider: "openai", model }],
+      tools: ["sys:web_search"],
+      webSearchAuthorizedDomains: domains,
+      isRichResponse: false,
+    })
+    vi.mocked(processStreamingText).mockImplementationOnce(async () => {
+      await vi.mocked(streamText).mock.calls[0]?.[0].onError?.({
+        error: new AiPlatformError("creditsExhausted"),
+      })
+      return { fullText: "", messageCount: 0 }
+    })
+    state.aiResponseText = "BYOK"
+    await expect(
+      replyByAI({ ...baseProps, aiAgent, onTerminalFailure }),
+    ).resolves.toMatchObject({
+      provider: "openai",
+      modelId: model,
+      responded: true,
+    })
+    expect(streamText).toHaveBeenCalledTimes(2)
+    expect(vi.mocked(streamText).mock.calls[0]?.[0].toolChoice).toBe("none")
+    expect(vi.mocked(streamText).mock.calls[1]?.[0].toolChoice).toBe(
+      available ? "auto" : "none",
+    )
+    expect(webSearch).toHaveBeenCalledTimes(available ? 1 : 0)
+    expect(onTerminalFailure).not.toHaveBeenCalled()
+  })
+
+  test("an old agent follows the current chat default on each workspace reply", async () => {
+    const aiAgent = makeAIAgent({ isRichResponse: false })
+    state.aiResponseText = "Hello"
+    for (const modelId of ["first", "second"]) {
+      platform.findWorkspace.mockResolvedValueOnce({
+        aiPlatformEnabled: true,
+        aiPlatformAutoReply: true,
+      })
+      platform.create.mockResolvedValueOnce({
+        model: { modelId },
+        provider: "openai",
+        modelId,
+      })
+      await expect(replyByAI({ ...baseProps, aiAgent })).resolves.toMatchObject(
+        {
+          provider: "aiPlatform",
+          modelId,
+          responded: true,
+        },
+      )
+      expect(platform.create).toHaveBeenLastCalledWith(
+        expect.objectContaining({ workspaceId: "ws-1", modelId: "" }),
+      )
+    }
+    expect(getAIIntegrationInDBMock).not.toHaveBeenCalled()
+    expect(aiAgent.models).toEqual([{ provider: "openai", model: "gpt-4o" }])
+    await expect(replyByAI({ ...baseProps, aiAgent })).resolves.toMatchObject({
+      provider: "openai",
+      modelId: "gpt-4o",
+    })
+    expect(streamText).toHaveBeenCalledTimes(3)
+  })
+
+  test("two stale Platform aliases that resolve to the same model only call it once before BYOK", async () => {
+    platform.findWorkspace.mockResolvedValueOnce({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: true,
+    })
+    platform.create.mockResolvedValue({
+      model: { modelId: "default" },
+      provider: "openai",
+      modelId: "default",
+    })
+    const aiAgent = makeAIAgent({
+      isRichResponse: false,
+      models: [
+        { provider: "openai", model: "byok" },
+        { kind: "aiPlatform", model: "gone" },
+        { kind: "aiPlatform", model: "" },
+      ],
+    })
+    state.aiResponseText = "BYOK"
+    vi.mocked(streamText).mockRejectedValueOnce(
+      new Error("provider unavailable"),
+    )
+    await expect(replyByAI({ ...baseProps, aiAgent })).resolves.toMatchObject({
+      provider: "openai",
+      modelId: "byok",
+    })
+    expect(streamText).toHaveBeenCalledTimes(2)
+    expect(streamText).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ model: { modelId: "default" } }),
+    )
+    expect(getAIIntegrationInDBMock).toHaveBeenCalledOnce()
   })
 
   test("rich mode appends strict JSON contract with quick reply example", async () => {
@@ -349,7 +715,7 @@ describe("replyByAI — rich mode routing", () => {
     expect(systemPrompt).toContain(
       'keep "actions": [] unless the user explicitly selected an option',
     )
-    expect(systemPrompt?.trim()).toContain(
+    expect(systemPrompt).toContain(
       "Do NOT use WhatsApp-native interactive/list/catalog/location payloads",
     )
   })
@@ -380,6 +746,30 @@ describe("replyByAI — rich mode routing", () => {
     expect(executeRichActionsMock).toHaveBeenCalledOnce()
     expect(sendMessageAndWaitMock).not.toHaveBeenCalled()
     expect(appendHistoryMock).toHaveBeenCalledOnce()
+  })
+
+  test("a late failure after dispatch cannot replay the reply on a second provider", async () => {
+    const onTerminalFailure = vi.fn()
+    state.aiResponseText = JSON.stringify({
+      messages: [{ message: { text: "Hello!" } }],
+      actions: [],
+    })
+    appendHistoryMock.mockRejectedValueOnce(new Error("history unavailable"))
+    await expect(
+      replyByAI({
+        ...baseProps,
+        onTerminalFailure,
+        aiAgent: makeAIAgent({
+          models: [
+            { provider: "openai", model: "first" },
+            { provider: "gemini", model: "second" },
+          ],
+        }),
+      }),
+    ).rejects.toThrow("history unavailable")
+    expect(onTerminalFailure).toHaveBeenCalledOnce()
+    expect(sendRichMessagesMock).toHaveBeenCalledOnce()
+    expect(streamText).toHaveBeenCalledOnce()
   })
 
   test("plain_text AI response → sendMessageAndWait called, responded: true", async () => {

@@ -3,13 +3,26 @@ import {
   IMAGE_BASE64_ENCODING,
   IMAGE_DEFAULT_MIME_TYPE,
 } from "@chatbotx.io/flow-config"
-import { generateImage } from "ai"
+import { generateImage, type ImageModel } from "ai"
 import {
   type ChannelSafeImage,
   toChannelSafeImage,
 } from "../heavy/handlers/channel-safe-image"
 
 type ImageModelProps = Parameters<typeof createAIImageModelInstance>[0]
+
+/**
+ * Where the image model comes from: a workspace's own AI integration (built
+ * here), or a model the caller already built (the AI Platform's, wrapped with
+ * its credit middleware).
+ */
+type ImageModelSource =
+  | {
+      integration: ImageModelProps["model"]
+      modelId: string
+      provider: string
+    }
+  | { model: ImageModel }
 
 /** The provider answered, but with no picture. */
 class EmptyImagePayloadError extends Error {
@@ -28,21 +41,23 @@ class EmptyImagePayloadError extends Error {
  * decide (the flow step's heavy job tries once more after 30 s; a Posts AI job
  * never repeats paid work).
  */
-export async function generateAiImage(props: {
-  abortSignal: AbortSignal
-  aspectRatio?: `${number}:${number}`
-  integration: ImageModelProps["model"]
-  modelId: string
-  prompt: string
-  provider: string
-  providerOptions?: Parameters<typeof generateImage>[0]["providerOptions"]
-  size?: `${number}x${number}`
-}): Promise<ChannelSafeImage> {
-  const model = createAIImageModelInstance({
-    model: props.integration,
-    modelId: props.modelId,
-    provider: props.provider,
-  })
+export async function generateAiImage(
+  props: {
+    abortSignal: AbortSignal
+    aspectRatio?: `${number}:${number}`
+    prompt: string
+    providerOptions?: Parameters<typeof generateImage>[0]["providerOptions"]
+    size?: `${number}x${number}`
+  } & ImageModelSource,
+): Promise<ChannelSafeImage> {
+  const model =
+    "model" in props
+      ? props.model
+      : createAIImageModelInstance({
+          model: props.integration,
+          modelId: props.modelId,
+          provider: props.provider,
+        })
   const { image } = await generateImage({
     abortSignal: props.abortSignal,
     aspectRatio: props.aspectRatio,

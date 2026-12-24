@@ -20,6 +20,7 @@ import {
   aiFileChunkingConfig,
   aiFileProcessingRun,
   aiFileProcessingRunErrorCodes,
+  type PlatformAiEmbeddingProvider,
   type ResolvedAIFileChunkingConfig,
   resolveAIFileChunkingConfig,
 } from "@chatbotx.io/database/partials"
@@ -45,6 +46,8 @@ import {
 } from "@chatbotx.io/sdk"
 import { createId, isNumericId } from "@chatbotx.io/utils"
 import {
+  AIJobAction,
+  aiAgentQueue,
   buildAIFileReindexJobId,
   getHeavyJobOptions,
   HeavyJobAction,
@@ -52,14 +55,18 @@ import {
 } from "@chatbotx.io/worker-config"
 import { normalizeError } from "universal-error-normalizer"
 import { z } from "zod"
+import { aiPlatformCreditService } from "../ai-platform/credit-service"
+import { isAiPlatformError } from "../ai-platform/types"
+import {
+  aiPlatformWorkspaceService,
+  type EmbeddingAvailability,
+} from "../ai-platform/workspace-service"
 import { BaseService } from "../base.service"
 import {
   ChatbotXException,
   notFoundException,
   validationException,
 } from "../errors"
-import { integrationGeminiService } from "../integration-gemini/service"
-import { integrationOpenAIService } from "../integration-openai/service"
 import { logger } from "../logger"
 import { assertPublicUrl } from "../net/ssrf-guard"
 import {
@@ -153,8 +160,51 @@ export type AIFileWithProcessing = Omit<
   chunkingConfig: ResolvedAIFileChunkingConfig & { isDefault: boolean }
   /** Some chunks have no position yet (rows older than the position column). */
   indexOutdated: boolean
+  /**
+   * The file was embedded with another model than the one the workspace
+   * embeds with now, so search leaves it out until it is reprocessed. A file
+   * embedded before the key existed (NULL) is never outdated.
+   */
+  embeddingOutdated: boolean
+  /** What the workspace embeds with now (and a reprocess would use). */
+  embeddingTarget: AIFileEmbeddingTarget | null
   processingRun: (AIFileProcessingRun & { stale: boolean }) | null
 }
+
+/**
+ * The error code of an AI file call refused because the AI Platform would
+ * embed and the workspace owner has no AI credits left (HTTP 402).
+ */
+export const AI_PLATFORM_CREDITS_EXHAUSTED_CODE = "aiPlatformCreditsExhausted"
+
+/**
+ * The model a workspace embeds AI files with now. `aiPlatform` = through the
+ * AI Platform: (re)processing spends the owner's AI credits.
+ */
+export type AIFileEmbeddingTarget = {
+  provider: PlatformAiEmbeddingProvider
+  model: string
+  aiPlatform: boolean
+}
+
+type EmbeddingContext = {
+  target: AIFileEmbeddingTarget | null
+  modelKey: string | null
+}
+
+const toEmbeddingContext = (
+  availability: EmbeddingAvailability,
+): EmbeddingContext =>
+  availability.kind === "none"
+    ? { target: null, modelKey: null }
+    : {
+        target: {
+          provider: availability.provider,
+          model: availability.model,
+          aiPlatform: availability.kind === "aiPlatform",
+        },
+        modelKey: availability.modelKey,
+      }
 
 // Alias kept for the private query schema
 // (apps/builder/src/features/ai-files/schema/index.ts), which still imports
@@ -220,6 +270,49 @@ class AiFileService extends BaseService {
     return await db.query.aiFileModel.findFirst({ where: props.where })
   }
 
+  findEmbedding(id: string) {
+    return createAiFileEmbeddingRepository().findChunk(id)
+  }
+
+  async recoverMissingEmbeddings(input: {
+    workspaceId: string
+    fileIds: string[]
+    modelKey: string
+  }) {
+    const rows = await createAiFileEmbeddingRepository().claimMissing(input)
+    if (!rows.length) {
+      return
+    }
+    const recoveryId = createId()
+    await aiAgentQueue.addBulk(
+      rows.map((row) => ({
+        name: AIJobAction.processPendingEmbedding,
+        data: {
+          type: AIJobAction.processPendingEmbedding,
+          data: {
+            aiEmbeddingId: row.id,
+            runId: row.runId ?? undefined,
+            modelKey: input.modelKey,
+          },
+        },
+        opts: { jobId: `recover-file-${row.id}-${recoveryId}` },
+      })),
+    )
+  }
+
+  reconcilePendingChunks(
+    input: Parameters<
+      ReturnType<
+        typeof createAiFileEmbeddingRepository
+      >["reconcilePendingChunks"]
+    >[0],
+  ) {
+    return createAiFileEmbeddingRepository().reconcilePendingChunks({
+      ...input,
+      chunking: aiFileChunking.parse(input.chunking),
+    })
+  }
+
   async markChunked(input: {
     aiFileId: string
     workspaceId: string
@@ -233,8 +326,28 @@ class AiFileService extends BaseService {
     })
   }
 
+  /**
+   * The embedding model the workspace uses now (what a reprocess would use);
+   * `null` = no provider can embed.
+   */
+  async getEmbeddingTarget(
+    workspaceId: string,
+  ): Promise<AIFileEmbeddingTarget | null> {
+    return (await this.embeddingContext(workspaceId)).target
+  }
+
+  /** What the workspace embeds with now; read once per listing. */
+  private async embeddingContext(
+    workspaceId: string,
+  ): Promise<EmbeddingContext> {
+    return toEmbeddingContext(
+      await aiPlatformWorkspaceService.getEmbeddingAvailability(workspaceId),
+    )
+  }
+
   private async enrichFile(
     file: AIFileModel & { aiEmbeddings: AIFileEmbeddingRow[] },
+    embedding: EmbeddingContext,
   ): Promise<AIFileWithProcessing> {
     const hasEmbeddings = file.aiEmbeddings.length > 0
     let processingStatus: AIEmbeddingStatus = "pending"
@@ -280,6 +393,14 @@ class AiFileService extends BaseService {
       indexOutdated:
         file.aiEmbeddings.length > 0 &&
         orderedChunksCount < file.aiEmbeddings.length,
+      // With no provider nothing can be searched or reprocessed, so there is
+      // no "current" model to be behind.
+      embeddingOutdated:
+        (file.embeddingModelKey !== null ||
+          (hasEmbeddings && processingStatus !== "success")) &&
+        embedding.modelKey !== null &&
+        file.embeddingModelKey !== embedding.modelKey,
+      embeddingTarget: embedding.target,
       processingStatus,
       chunking,
       chunkingOutdated:
@@ -302,7 +423,8 @@ class AiFileService extends BaseService {
       }),
       with: AiFileService.withEmbeddings,
     })
-    return await Promise.all(rows.map((r) => this.enrichFile(r)))
+    const embedding = await this.embeddingContext(props.workspaceId)
+    return await Promise.all(rows.map((r) => this.enrichFile(r, embedding)))
   }
 
   async listAIFiles(input: {
@@ -316,13 +438,16 @@ class AiFileService extends BaseService {
     })
 
     if (input.page === undefined && input.perPage === undefined) {
-      const rows = await db.query.aiFileModel.findMany({
-        where,
-        orderBy,
-        with: AiFileService.withEmbeddings,
-      })
+      const [rows, embedding] = await Promise.all([
+        db.query.aiFileModel.findMany({
+          where,
+          orderBy,
+          with: AiFileService.withEmbeddings,
+        }),
+        this.embeddingContext(input.workspaceId),
+      ])
       return {
-        data: await Promise.all(rows.map((r) => this.enrichFile(r))),
+        data: await Promise.all(rows.map((r) => this.enrichFile(r, embedding))),
         pageCount: 1,
       }
     }
@@ -338,8 +463,9 @@ class AiFileService extends BaseService {
       }),
       db.$count(aiFileModel, relationsFilterToSQL(aiFileModel, where)),
     ])
+    const embedding = await this.embeddingContext(input.workspaceId)
     return {
-      data: await Promise.all(rows.map((r) => this.enrichFile(r))),
+      data: await Promise.all(rows.map((r) => this.enrichFile(r, embedding))),
       pageCount: Math.ceil(total / pagination.limit),
     }
   }
@@ -351,25 +477,70 @@ class AiFileService extends BaseService {
       where: props.where,
       with: AiFileService.withEmbeddings,
     })
-    return row ? await this.enrichFile(row) : undefined
+    if (!row) {
+      return
+    }
+    return await this.enrichFile(
+      row,
+      await this.embeddingContext(props.where.workspaceId),
+    )
   }
 
-  async assertEmbeddingProviderConfigured(workspaceId: string): Promise<void> {
-    const [hasOpenAI, hasGemini] = await Promise.all([
-      integrationOpenAIService.findByWorkspaceId(workspaceId),
-      integrationGeminiService.findByWorkspaceId(workspaceId),
-    ])
-    if (!(hasOpenAI || hasGemini)) {
+  /**
+   * The gate before anything that embeds (create, reindex, search, template
+   * install), on the same decision the worker uses
+   * (`aiPlatformWorkspaceService.getEmbeddingAvailability`):
+   * - no provider can embed → 400 `noEmbeddingProvider`;
+   * - the AI Platform would embed and the owner has no AI credits left →
+   *   402 `aiPlatformCreditsExhausted` (fails fast instead of queueing a run
+   *   that cannot be paid for).
+   * Returns what the workspace embeds with.
+   */
+  async assertEmbeddingProviderConfigured(
+    workspaceId: string,
+  ): Promise<Exclude<EmbeddingAvailability, { kind: "none" }>> {
+    const availability =
+      await aiPlatformWorkspaceService.getEmbeddingAvailability(workspaceId)
+    if (availability.kind === "none") {
       // Kept as its own "noEmbeddingProvider" code (rather than the generic
       // "businessError") so the private create action can catch it and
       // surface a translated message via next-intl — see
       // apps/builder/src/features/ai-files/actions/create-ai-file.action.ts.
       throw new ChatbotXException(
-        "No embedding provider configured. AI file embeddings require OpenAI or Gemini integration. DeepSeek, Claude and Muse do not support embedding models.",
+        "No embedding provider configured. AI file embeddings require an OpenAI or Gemini integration, or AI Platform with an OpenAI or Gemini provider. DeepSeek, Claude and Muse do not support embedding models.",
         "noEmbeddingProvider",
         400,
       )
     }
+    if (availability.kind === "aiPlatform") {
+      try {
+        await aiPlatformCreditService.assertCanStart(availability)
+      } catch (error) {
+        if (isAiPlatformError(error)) {
+          throw new ChatbotXException(
+            error.message,
+            AI_PLATFORM_CREDITS_EXHAUSTED_CODE,
+            402,
+          )
+        }
+        throw error
+      }
+    }
+    return availability
+  }
+
+  /**
+   * Stores a chunk's vector if its file is still pinned to `modelKey` (the
+   * model that produced it); `false` = not written.
+   */
+  async saveChunkEmbedding(props: {
+    runId?: string
+    embeddingId: string
+    workspaceId: string
+    embedding: number[]
+    modelKey: string
+  }): Promise<boolean> {
+    return await createAiFileEmbeddingRepository().saveChunkEmbedding(props)
   }
 
   async findManyByIds(props: {
@@ -543,6 +714,8 @@ class AiFileService extends BaseService {
 
   /** The embedding job of one chunk used its last attempt without success. */
   async markEmbeddingFailed(props: {
+    runId?: string
+    modelKey?: string
     embeddingId: string
     workspaceId: string
   }): Promise<boolean> {
@@ -730,7 +903,8 @@ class AiFileService extends BaseService {
     workspaceId: string,
     input: CreateAIFileInput,
   ): Promise<AIFileWithProcessing> {
-    await this.assertEmbeddingProviderConfigured(workspaceId)
+    const availability =
+      await this.assertEmbeddingProviderConfigured(workspaceId)
 
     let sourceKind = "upload"
     if ("file" in input) {
@@ -846,6 +1020,8 @@ class AiFileService extends BaseService {
         isDefault: created.chunkingConfig === null,
       },
       indexOutdated: false,
+      embeddingOutdated: false,
+      embeddingTarget: toEmbeddingContext(availability).target,
       processingRun: { ...returnedRun, stale: false },
     }
   }
@@ -878,6 +1054,9 @@ class AiFileService extends BaseService {
         size: input.size,
         chunkingConfig: input.chunkingConfig,
         processingRun: this.createProcessingRun(),
+        // Never copied from the template source: the copy is embedded again in
+        // this workspace, which stamps the model it used.
+        embeddingModelKey: null,
       })
       .returning()
     return created

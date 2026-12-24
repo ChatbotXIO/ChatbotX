@@ -112,6 +112,7 @@ export type StepMediaAi = {
   /** The voice the workspace saved for voice-overs. */
   savedVoice?: string | null
   savedVoiceName?: string | null
+  voiceCreditsPerCall?: number
   /** An AI that writes is connected (it can suggest the carousel's slides). */
   canWrite: boolean
 }
@@ -377,6 +378,7 @@ export const StepMedia = ({
             savedVoice={ai.savedVoice}
             savedVoiceName={ai.savedVoiceName}
             scenes={shownScenes}
+            voiceCreditsPerCall={ai.voiceCreditsPerCall}
             workspaceId={workspaceId}
           />
         </TabPanel>

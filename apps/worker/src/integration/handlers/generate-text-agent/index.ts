@@ -1,6 +1,7 @@
-import { aiTimeouts } from "@chatbotx.io/ai"
+import { providerErrorFacts } from "@chatbotx.io/ai"
 import { aiContextService } from "@chatbotx.io/ai/server"
 import { aiAgentService } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { isMessageStorageError } from "@chatbotx.io/database/errors"
 import {
   type AIAgentModelConfig,
@@ -9,7 +10,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import type { AIGenerateTextAgentSchema } from "@chatbotx.io/flow-config"
 import { resolveContactVariablesDeep } from "@chatbotx.io/variables"
-import { normalizeError } from "universal-error-normalizer"
+import { autoReplyModels } from "../../../lib/ai/auto-reply-models"
 import { logger } from "../../../lib/logger"
 import { saveResultToCustomField } from "../../utils/contact"
 import type { ExecuteStepProps } from "../flow"
@@ -19,18 +20,12 @@ import { aiErrorLogProvider } from "../shared/ai-error-log-provider"
 import type { ExecuteStepResult } from "../step"
 import { buildAIAgentMessages } from "./messages"
 
-const OPENAI_COMPATIBLE_INTEGRATION_MISSING_OR_DISABLED =
-  "OpenAI-compatible integration is missing or disabled"
-
 export async function handleAIGenerateTextAgent({
   conversation,
   contactInbox,
   step,
   sentByUserId,
 }: ExecuteStepProps<AIGenerateTextAgentSchema>): Promise<ExecuteStepResult> {
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), aiTimeouts.aiTotal)
-
   try {
     const aiAgent = await aiAgentService.findBy({
       where: {
@@ -51,12 +46,20 @@ export async function handleAIGenerateTextAgent({
       }
     }
 
+    const preferredModel = resolvePreferredModel(step)
     const aiAgentModels = aiAgentProviderModels.parse(aiAgent.models)
-    const aiContext = await aiContextService.getOrInitContext({
-      workspaceId: conversation.workspaceId,
-      conversationId: conversation.id,
-      preferredModels: aiAgentModels,
-    })
+    // Automatic context compression follows workspace opt-ins. The actual
+    // flow step still runs its explicitly selected provider below.
+    const aiContext = step.rememberConversation
+      ? await aiContextService.getOrInitContext({
+          workspaceId: conversation.workspaceId,
+          conversationId: conversation.id,
+          preferredModels: await autoReplyModels(
+            conversation.workspaceId,
+            aiAgentModels,
+          ),
+        })
+      : null
 
     // The message is authored with the variable picker; resolve `{{var}}`
     // before it reaches the model (a no-op without placeholders).
@@ -68,9 +71,9 @@ export async function handleAIGenerateTextAgent({
     const messages = await buildAIAgentMessages(conversation, contactInbox, {
       ...step,
       message,
+      summarizedMessageIds: aiContext?.summarizedMessageIds,
     })
     const summary = aiContext?.summary || ""
-    const preferredModel = resolvePreferredModel(step)
     const preferredProvider =
       step.provider === "openaiCompatible"
         ? null
@@ -105,15 +108,11 @@ export async function handleAIGenerateTextAgent({
         : { preferredProvider: preferredProvider?.data }),
     })
 
-    if (!result?.responded && step.provider === "openaiCompatible") {
-      return {
-        status: "error",
-        errorMessage: OPENAI_COMPATIBLE_INTEGRATION_MISSING_OR_DISABLED,
-        result: null,
-      }
+    if (!result?.responded) {
+      throw new Error("AI returned no usable response")
     }
 
-    if (result?.responded && result.fullText && step.outputFieldId) {
+    if (result.fullText && !result.usedFallbackText && step.outputFieldId) {
       await saveResultToCustomField({
         contactId: conversation.contactId,
         customFieldId: step.outputFieldId,
@@ -125,7 +124,11 @@ export async function handleAIGenerateTextAgent({
 
     return { status: "success", result: null }
   } catch (err) {
-    const error = normalizeError(err)
+    if (isMessageStorageError(err)) {
+      throw err
+    }
+    const { statusCode } = providerErrorFacts(err)
+    const error = safeStepError(err, statusCode)
     logger.error(
       {
         err: error,
@@ -135,23 +138,51 @@ export async function handleAIGenerateTextAgent({
       },
       "[ai-generate-text-agent] Step failed",
     )
-    if (isMessageStorageError(err)) {
-      throw err
-    }
+
     await logStepProviderError(
       aiErrorLogProvider(step.provider),
       { conversation, contactInbox },
-      err,
+      error,
+      statusCode?.toString(),
     )
     return { status: "error", errorMessage: error.message, result: null }
-  } finally {
-    clearTimeout(timeoutId)
   }
+}
+
+const stepFailures = new Set([
+  "No model configured for the selected provider",
+  "OpenAI-compatible integration is missing or disabled",
+  "AI integration is missing or disabled",
+  "AI tool execution failed",
+  "AI returned no usable response",
+])
+
+function safeStepError(error: unknown, statusCode?: number) {
+  if (isAiPlatformError(error)) {
+    return error
+  }
+  if (error instanceof Error) {
+    if (stepFailures.has(error.message)) {
+      return new Error(error.message)
+    }
+    if (error.name === "AbortError" || error.name === "TimeoutError") {
+      return new Error("AI request timed out or was cancelled")
+    }
+  }
+  return new Error(
+    Number.isInteger(statusCode)
+      ? `AI provider request failed (HTTP ${statusCode})`
+      : "AI request failed",
+  )
 }
 
 function resolvePreferredModel(
   step: AIGenerateTextAgentSchema,
 ): AIAgentModelConfig | null {
+  if (step.provider === "aiPlatform") {
+    // "" = the default chat model of the tenant's active provider.
+    return { kind: "aiPlatform", model: step.model?.trim() ?? "" }
+  }
   if (step.provider !== "openaiCompatible") {
     return null
   }

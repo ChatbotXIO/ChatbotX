@@ -31,6 +31,8 @@ const {
   mockLoggerError,
   mockCreateId,
   mockHeadObject,
+  mockGetEmbeddingAvailability,
+  mockAssertCanStart,
 } = vi.hoisted(() => {
   const mockInsertReturning = vi.fn()
   const mockInsertValues = vi.fn(() => ({ returning: mockInsertReturning }))
@@ -62,6 +64,8 @@ const {
     mockLoggerError: vi.fn(),
     mockCreateId: vi.fn(() => "file-1"),
     mockHeadObject: vi.fn(),
+    mockGetEmbeddingAvailability: vi.fn(),
+    mockAssertCanStart: vi.fn(async () => undefined),
   }
 })
 
@@ -191,9 +195,28 @@ vi.mock("../src/integration-gemini/service", () => ({
   integrationGeminiService: { findByWorkspaceId: mockFindByWorkspaceIdGemini },
 }))
 
+// The embedding decision has its own tests (ai-platform-embedding-availability);
+// here it follows the integration mocks, as the gate did before AI Platform.
+vi.mock("../src/ai-platform/workspace-service", () => ({
+  aiPlatformWorkspaceService: {
+    getEmbeddingAvailability: mockGetEmbeddingAvailability,
+  },
+}))
+
+vi.mock("../src/ai-platform/credit-service", () => ({
+  aiPlatformCreditService: { assertCanStart: mockAssertCanStart },
+}))
+
+const ownAvailability = (provider: "openai" | "gemini") => {
+  const model =
+    provider === "openai" ? "text-embedding-ada-002" : "gemini-embedding-001"
+  return { kind: "own", provider, model, modelKey: `${provider}:${model}` }
+}
+
 const { aiFileService, AI_FILE_MAX_UPLOAD_BYTES } = await import(
   "../src/ai-file/service"
 )
+const { AiPlatformError } = await import("../src/ai-platform/types")
 
 const workspaceId = "workspace-1"
 
@@ -205,6 +228,16 @@ beforeEach(() => {
   vi.clearAllMocks()
   mockFindByWorkspaceIdOpenAI.mockResolvedValue({ id: "openai-1" })
   mockFindByWorkspaceIdGemini.mockResolvedValue(undefined)
+  mockGetEmbeddingAvailability.mockImplementation(async (id: string) => {
+    if (await mockFindByWorkspaceIdOpenAI(id)) {
+      return ownAvailability("openai")
+    }
+    if (await mockFindByWorkspaceIdGemini(id)) {
+      return ownAvailability("gemini")
+    }
+    return { kind: "none" }
+  })
+  mockAssertCanStart.mockResolvedValue(undefined)
   mockInsertReturning.mockResolvedValue([
     {
       id: "file-1",
@@ -394,6 +427,73 @@ describe("aiFileService.create", () => {
     expect((error as ChatbotXException).httpStatusCode).toBe(502)
     expect((error as ChatbotXException).message).not.toContain("ECONNREFUSED")
     expect((error as ChatbotXException).message).not.toContain("10.0.4.12")
+  })
+
+  test("passes on AI Platform when the owner has credits, and reports it", async () => {
+    mockGetEmbeddingAvailability.mockResolvedValue({
+      kind: "aiPlatform",
+      provider: "gemini",
+      model: "gemini-embedding-001",
+      modelKey: "gemini:gemini-embedding-001",
+      free: false,
+      ownerId: "owner-1",
+    })
+
+    const file = await aiFileService.create(workspaceId, {
+      name: "manual.pdf",
+      path: "workspaces/workspace-1/ai-files/uploaded.pdf",
+      mimeType: "application/pdf",
+      size: 456,
+    })
+
+    expect(mockAssertCanStart).toHaveBeenCalledWith(
+      expect.objectContaining({ ownerId: "owner-1", free: false }),
+    )
+    expect(file.embeddingTarget).toEqual({
+      provider: "gemini",
+      model: "gemini-embedding-001",
+      aiPlatform: true,
+    })
+    expect(mockInsert).toHaveBeenCalled()
+  })
+
+  test("refuses with 402 aiPlatformCreditsExhausted when AI Platform has no credits left", async () => {
+    mockGetEmbeddingAvailability.mockResolvedValue({
+      kind: "aiPlatform",
+      provider: "openai",
+      model: "text-embedding-ada-002",
+      modelKey: "openai:text-embedding-ada-002",
+      free: false,
+      ownerId: "owner-1",
+    })
+    mockAssertCanStart.mockRejectedValueOnce(
+      new AiPlatformError("creditsExhausted"),
+    )
+
+    const error = await aiFileService
+      .create(workspaceId, {
+        name: "manual.pdf",
+        path: "workspaces/workspace-1/ai-files/uploaded.pdf",
+        mimeType: "application/pdf",
+        size: 456,
+      })
+      .catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ChatbotXException)
+    expect((error as ChatbotXException).code).toBe("aiPlatformCreditsExhausted")
+    expect((error as ChatbotXException).httpStatusCode).toBe(402)
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  test("a workspace's own key is never checked for AI credits", async () => {
+    await aiFileService.create(workspaceId, {
+      name: "manual.pdf",
+      path: "workspaces/workspace-1/ai-files/uploaded.pdf",
+      mimeType: "application/pdf",
+      size: 456,
+    })
+
+    expect(mockAssertCanStart).not.toHaveBeenCalled()
   })
 
   test("rejects when neither OpenAI nor Gemini is configured", async () => {
@@ -1294,6 +1394,46 @@ describe("aiFileService.findWithProcessing derived fields", () => {
     })
 
     expect(file?.chunkingOutdated).toBe(expected)
+  })
+
+  test.each([
+    ["embedded before the key existed", null, "own", false],
+    [
+      "embedded with the current model",
+      "openai:text-embedding-ada-002",
+      "own",
+      false,
+    ],
+    ["embedded with another model", "gemini:gemini-embedding-001", "own", true],
+    ["no provider can embed now", "gemini:gemini-embedding-001", "none", false],
+  ])("embeddingOutdated when %s", async (_label, key, kind, expected) => {
+    if (kind === "none") {
+      mockGetEmbeddingAvailability.mockResolvedValueOnce({ kind: "none" })
+    }
+    mockFindFirstAiFile.mockResolvedValueOnce({
+      id: "file-1",
+      path: "p",
+      workspaceId,
+      chunking: null,
+      processingRun: null,
+      embeddingModelKey: key,
+      aiEmbeddings: embedding,
+    })
+
+    const file = await aiFileService.findWithProcessing({
+      where: { id: "file-1", workspaceId },
+    })
+
+    expect(file?.embeddingOutdated).toBe(expected)
+    expect(file?.embeddingTarget).toEqual(
+      kind === "none"
+        ? null
+        : {
+            provider: "openai",
+            model: "text-embedding-ada-002",
+            aiPlatform: false,
+          },
+    )
   })
 
   describe("processingRun.stale", () => {

@@ -30,6 +30,7 @@ export const aiMediaJobStatusesWithUsableResult: readonly AiMediaJobStatus[] = [
 
 /** Why a speech provider could not read a scene (what ElevenLabs or OpenAI answered). */
 export const voiceFailureReasons = [
+  "voiceCreditsExhausted",
   "voiceKeyInvalid",
   "voiceQuotaExceeded",
   "voiceNotFound",

@@ -6,10 +6,9 @@ const mocks = vi.hoisted(() => ({
 }))
 
 /** An in-memory stand-in for the Redis calls the guard makes. */
-vi.mock("@chatbotx.io/redis", async () => ({
-  ...(await import("./helpers/post-ai-redis")).fakePostAiRedis(mocks.store),
-  invalidateCacheByTags: vi.fn(),
-}))
+vi.mock("@chatbotx.io/redis", async () =>
+  (await import("./helpers/post-ai-redis")).fakePostAiRedis(mocks.store),
+)
 vi.mock("@chatbotx.io/database/repositories", () => ({
   socialPostRepository: { findDestinations: mocks.findDestinations },
 }))
@@ -20,12 +19,14 @@ const { ChatbotXException } = await import("../src/errors")
 const {
   POST_AI_INFLIGHT_MARGIN_SECONDS,
   PostAiProviderFailure,
+  socialPostAiService,
+} = await import("../src/social-post-ai/service")
+const {
   clampToLimits,
   postTextLimitsFor,
   shortestLimit,
-  socialPostAiService,
   stripControlCharacters,
-} = await import("../src/social-post-ai")
+} = await import("../src/social-post-ai/text-limits")
 
 const run = (
   overrides: Partial<Parameters<typeof socialPostAiService.generate>[0]> = {},

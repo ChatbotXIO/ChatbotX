@@ -1,5 +1,9 @@
 import { z } from "zod"
 
+export const MAX_SUMMARY_LENGTH = 2000
+export const RECENT_CONVERSATION_HISTORY = 20
+export const SUMMARY_COOLDOWN_MS = 5 * 60_000
+
 export const helpTexts = {
   fileSearchNoResult: "No files matching the search query were found.",
   fileSearchFoundPrefix: (count: number) => `Found ${count} matching file(s):`,
@@ -75,13 +79,11 @@ export const helpTexts = {
     previousSummary: (summary: string) =>
       `This is the previous summary of the conversation: "${summary}"`,
     latestMessages: "Here are the latest messages:",
-    updateSummaryPrompt:
-      "Please update the previous summary by incorporating the new information. Keep the summary concise and succinct (under 1000 characters), focusing on key information such as: customer name, issues encountered, needs, order status, and agreed decisions. Return the new summary.",
+    updateSummaryPrompt: `Please update the previous summary by incorporating the new information. Keep the summary concise and succinct (under ${MAX_SUMMARY_LENGTH} characters), focusing on key information such as: customer name, issues encountered, needs, order status, and agreed decisions. Return the new summary.`,
     conversationHistory: "Below is the conversation history:",
-    newSummaryPrompt:
-      "Please summarize the above conversation concisely and succinctly (under 1000 characters). Focus on key information such as: customer name, issues encountered, needs, order status, and agreed decisions. Return the summary.",
+    newSummaryPrompt: `Please summarize the above conversation concisely and succinctly (under ${MAX_SUMMARY_LENGTH} characters). Focus on key information such as: customer name, issues encountered, needs, order status, and agreed decisions. Return the summary.`,
     shortenPrompt: (summary: string) =>
-      `The following summary is too long: "${summary}". Please shorten it to under 1000 characters while still retaining the most important key points.`,
+      `The following summary is too long: "${summary}". Please shorten it to under ${MAX_SUMMARY_LENGTH} characters while still retaining the most important key points.`,
   },
 } as const
 
@@ -168,5 +170,4 @@ export const MAX_CONVERSATION_HISTORY = 100
 // ever stuck/broken — 50% headroom above the trigger point so it never clips
 // history while a healthy summarize job is still catching up asynchronously.
 export const MAX_CONVERSATION_HISTORY_HARD_CAP = 150
-export const MAX_SUMMARY_LENGTH = 1000
 export const AI_MESSAGE_HISTORY_LOOKBACK_MS = 365 * 24 * 60 * 60 * 1000

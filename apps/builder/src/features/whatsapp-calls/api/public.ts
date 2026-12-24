@@ -214,18 +214,14 @@ export const whatsappCallsPublicRouter = {
       path: "/v1/whatsapp/calls/summary-providers",
       summary: "List call summary AI providers",
       description:
-        "Lists the AI providers connected to this workspace that can write a call summary. Pass one `provider` value to `whatsappCalls.generateSummary` (needed only when more than one is listed). The list is empty when no AI integration is connected; connect one in the builder first.",
+        "Lists connected providers and AI Platform when chat is available. Choose aiPlatform explicitly to use its default chat model and AI credits.",
       tags: ["WhatsApp Calls"],
     })
     .output(
       z.object({
         providers: z.array(
           z.object({
-            id: z
-              .string()
-              .describe(
-                "Id of the connected AI integration in this workspace.",
-              ),
+            id: z.string().describe("Connected integration id or aiPlatform."),
             provider: aiProviders.describe(
               "Provider key to send as `provider` to `whatsappCalls.generateSummary`.",
             ),
@@ -245,7 +241,7 @@ export const whatsappCallsPublicRouter = {
       path: "/v1/whatsapp/calls/{id}/summary/generate",
       summary: "Generate WhatsApp call AI summary",
       description:
-        "Writes an AI summary (`summary`, `keyPoints`, `actionItems`) from the call transcript with the chosen `provider` (omit it when only one is connected) and saves it, replacing any earlier summary. It calls the provider with the workspace's own AI connection, so it uses that account's AI quota. Find providers with `whatsappCalls.listSummaryProviders` and read the saved result with `whatsappCalls.getSummary`. Returns 422 when the call has no transcript, no AI provider is connected, the named provider is not connected, or `provider` is omitted while several are connected, and 409 while another summary is being generated for the same call.",
+        "Writes an AI summary (`summary`, `keyPoints`, `actionItems`) from the call transcript with the chosen `provider` (omit it for exactly one connected BYOK provider) and saves it, replacing any earlier summary. Pass aiPlatform explicitly to use the default chat model and AI credits (402 if exhausted). Find providers with `whatsappCalls.listSummaryProviders` and read the saved result with `whatsappCalls.getSummary`. Returns 422 when the call has no transcript, no AI provider is connected, the named provider is not connected, or `provider` is omitted without exactly one BYOK provider, and 409 while another summary is being generated for the same call.",
       successStatus: 200,
       tags: ["WhatsApp Calls"],
     })
@@ -254,7 +250,7 @@ export const whatsappCallsPublicRouter = {
         provider: aiProviders
           .optional()
           .describe(
-            "AI provider that writes the summary. Omit it when exactly one AI provider is connected to the workspace; with several, pass one from `whatsappCalls.listSummaryProviders`.",
+            "AI provider that writes the summary. Omit it when exactly one BYOK provider is connected to the workspace; otherwise, pass one from `whatsappCalls.listSummaryProviders`.",
           ),
       }),
     )

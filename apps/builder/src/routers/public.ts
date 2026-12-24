@@ -4,6 +4,7 @@ import { aiAgentsPublicRouter } from "@/features/ai-agents/api/public"
 import { aiFilesPublicRouter } from "@/features/ai-files/api/public"
 import { aiFunctionsPublicRouter } from "@/features/ai-functions/api/public"
 import { aiMcpServersPublicRouter } from "@/features/ai-mcp-servers/api/public"
+import { aiPlatformPublicRouter } from "@/features/ai-platform/api/public"
 import { analyticsPublicRouter } from "@/features/analytics/api/public"
 import { appointmentCalendarsPublicRouter } from "@/features/appointment-calendars/api/public"
 import { appointmentRemindersPublicRouter } from "@/features/appointment-management/api/public"
@@ -170,6 +171,7 @@ export const publicRouter = {
   translation: translationPublicRouter,
   aiFunctions: aiFunctionsPublicRouter,
   aiMcpServers: aiMcpServersPublicRouter,
+  aiPlatform: aiPlatformPublicRouter,
   analytics: analyticsPublicRouter,
   appointmentCalendars: appointmentCalendarsPublicRouter,
   appointmentExternalCalendars: appointmentExternalCalendarsPublicRouter,

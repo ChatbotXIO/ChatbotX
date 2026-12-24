@@ -55,6 +55,99 @@ describe("aiContextService.getOrInitContext", () => {
     mocks.update.mockResolvedValue(undefined)
   })
 
+  test.each([
+    20, 21, 100,
+  ])("initializes %i rows with only the older prefix summarized", async (count) => {
+    const rows = Array.from({ length: count }, (_, i) => ({
+      id: String(i + 1),
+      text: `text-${i + 1}`,
+      senderType: "contact",
+      createdAt: new Date(i),
+    }))
+    mocks.createMessageRepository.mockResolvedValue({
+      findAIContextMessages: async () => rows,
+    })
+    mocks.findConversationAIContextState.mockResolvedValue({
+      aiContextLastMessageId: null,
+      lastActivityAt: new Date(),
+    })
+    mocks.summarizeConversation.mockResolvedValue({
+      success: true,
+      summary: "a".repeat(2000),
+    })
+    const preferredModels = [{ kind: "aiPlatform" as const, model: "chat" }]
+    const context = await aiContextService.getOrInitContext({
+      workspaceId: "ws",
+      conversationId: "c",
+      preferredModels,
+    })
+    expect(context?.history.map((msg) => msg.messageId)).toEqual(
+      rows.slice(-20).map((row) => row.id),
+    )
+    expect(context?.summarizedMessageIds).toEqual(
+      rows.slice(0, -20).map((row) => row.id),
+    )
+    expect(context?.nextSeq).toBe(count)
+    if (count === 20) {
+      expect(mocks.summarizeConversation).not.toHaveBeenCalled()
+      expect(context?.summary).toBe("")
+      return
+    }
+    expect(mocks.summarizeConversation).toHaveBeenCalledOnce()
+    expect(
+      mocks.summarizeConversation.mock.calls[0][0].messages.map(
+        (msg: { messageId: string }) => msg.messageId,
+      ),
+    ).toEqual(context?.summarizedMessageIds)
+    expect(
+      mocks.summarizeConversation.mock.calls[0][0].preferredModels,
+    ).toEqual(preferredModels)
+    expect(context?.summary).toHaveLength(2000)
+    mocks.get.mockResolvedValue(context)
+    mocks.update.mockClear()
+    await aiContextService.appendHistory({
+      conversationId: "c",
+      newMessages: rows.map((row) => ({
+        messageId: row.id,
+        message: { role: "user", content: row.text },
+      })),
+    })
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  test("keeps all rows and defers retries when rebuilding without a provider", async () => {
+    const rows = Array.from({ length: 100 }, (_, i) => ({
+      id: String(i + 1),
+      text: "hi",
+      senderType: "contact",
+      createdAt: new Date(i),
+    }))
+    mocks.createMessageRepository.mockResolvedValue({
+      findAIContextMessages: async () => rows,
+    })
+    mocks.findConversationAIContextState.mockResolvedValue({
+      aiContextLastMessageId: null,
+      lastActivityAt: new Date(),
+    })
+    mocks.summarizeConversation.mockResolvedValue({
+      success: false,
+      reason: "unavailable",
+    })
+    const context = await aiContextService.getOrInitContext({
+      workspaceId: "ws",
+      conversationId: "c",
+    })
+    expect(context?.history).toHaveLength(100)
+    expect(context?.summary).toBe("")
+    expect(context?.summarizedMessageIds).toEqual([])
+    mocks.get.mockResolvedValue(context)
+    await aiContextService.appendHistory({
+      conversationId: "c",
+      newMessages: [{ message: { role: "user", content: "more" } }],
+    })
+    expect(mocks.aiAgentQueueAdd).not.toHaveBeenCalled()
+  })
+
   test("keeps history empty when the marker is the latest message", async () => {
     const marker = {
       id: "10",
@@ -119,7 +212,6 @@ describe("aiContextService.getOrInitContext", () => {
       aiContextLastMessageId: "9",
       lastActivityAt: createdAt,
     })
-    mocks.summarizeConversation.mockResolvedValue("summary")
 
     const result = await aiContextService.getOrInitContext({
       workspaceId: "ws-1",
@@ -149,7 +241,6 @@ describe("aiContextService.getOrInitContext", () => {
       aiContextLastMessageId: null,
       lastActivityAt: new Date("2026-06-01T00:00:12.000Z"),
     })
-    mocks.summarizeConversation.mockResolvedValue("summary")
 
     const result = await aiContextService.getOrInitContext({
       workspaceId: "ws-1",
@@ -158,11 +249,7 @@ describe("aiContextService.getOrInitContext", () => {
     })
 
     expect(result?.history.map((m) => m.messageId)).toEqual(["1"])
-    expect(mocks.summarizeConversation).toHaveBeenCalledWith(
-      expect.objectContaining({
-        messages: [{ role: "user", content: "how much?" }],
-      }),
-    )
+    expect(mocks.summarizeConversation).not.toHaveBeenCalled()
   })
 
   test("assigns a unique, monotonic seq to each initial history entry", async () => {
@@ -177,7 +264,6 @@ describe("aiContextService.getOrInitContext", () => {
       aiContextLastMessageId: null,
       lastActivityAt: createdAt,
     })
-    mocks.summarizeConversation.mockResolvedValue("summary")
 
     const result = await aiContextService.getOrInitContext({
       workspaceId: "ws-1",
@@ -289,6 +375,7 @@ describe("aiContextService.appendHistory", () => {
       .mockResolvedValueOnce(null)
 
     await aiContextService.appendHistory({
+      agentId: "agent-1",
       conversationId: "conv-1",
       newMessages: [
         { message: { role: "user", content: "new" }, messageId: "new-1" },
@@ -296,6 +383,13 @@ describe("aiContextService.appendHistory", () => {
     })
 
     expect(mocks.aiAgentQueueAdd).toHaveBeenCalledTimes(1)
+    expect(mocks.aiAgentQueueAdd).toHaveBeenCalledWith(
+      "summarizeConversation",
+      expect.objectContaining({
+        data: { conversationId: "conv-1", agentId: "agent-1" },
+      }),
+      expect.objectContaining({ jobId: "summarize-conv-1-legacy" }),
+    )
     expect(mocks.update).toHaveBeenCalledWith(
       "conv-1",
       expect.objectContaining({
@@ -335,6 +429,27 @@ describe("aiContextService.appendHistory", () => {
       expect.objectContaining({ conversationId: "conv-1" }),
       expect.stringContaining("summarize job is already marked in-flight"),
     )
+  })
+
+  test("restarts a stalled summary on a new message after five minutes", async () => {
+    mocks.get.mockResolvedValue({
+      history: Array.from({ length: 100 }, (_, seq) => ({
+        role: "user",
+        seq,
+        content: String(seq),
+      })),
+      summarizing: true,
+      summarizingStartedAt: Date.now() - 310_000,
+      nextSeq: 100,
+      updatedAt: Date.now(),
+      summaryRetryAfter: Date.now() - 100,
+    })
+    await aiContextService.appendHistory({
+      conversationId: "conv-1",
+      agentId: "agent-1",
+      newMessages: [{ message: { role: "user", content: "new" } }],
+    })
+    expect(mocks.aiAgentQueueAdd).toHaveBeenCalledOnce()
   })
 
   test("assigns increasing seq values to newly appended messages, starting from nextSeq", async () => {

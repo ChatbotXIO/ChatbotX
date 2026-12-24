@@ -441,6 +441,7 @@ describe("generatePostText", () => {
         workspaceId: "ws-1",
       })
       expect(h.resolveModel).toHaveBeenCalledWith({
+        feature: "postWriter",
         modelConfig: { model: "g-1", provider: "gemini" },
         workspaceId: "ws-1",
       })

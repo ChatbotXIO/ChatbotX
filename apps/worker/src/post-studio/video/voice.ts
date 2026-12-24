@@ -1,12 +1,15 @@
+import { createPlatformSpeechModel } from "@chatbotx.io/ai/platform"
 import {
   type SpeechModelInstance,
   speechProviders,
 } from "@chatbotx.io/ai/server"
 import { elevenLabsFailureOf } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import type {
   VoiceFailureReason,
   VoiceSkippedReason,
 } from "@chatbotx.io/database/partials"
+import { platformSpeechVoices } from "@chatbotx.io/flow-config"
 import {
   ELEVENLABS_MODELS,
   isElevenLabsModel,
@@ -26,7 +29,7 @@ const ELEVENLABS = "elevenlabs"
 export type Speaker = {
   /** The most text one request takes, when the model has a limit. */
   maxChars: number | null
-  model: SpeechModelInstance
+  model: SpeechModelInstance | (() => Promise<SpeechModelInstance>)
   provider: string
   /** An OpenAI voice name, or an ElevenLabs voice id. */
   voice: string
@@ -45,6 +48,7 @@ export class VoiceFailure extends Error {
 
 /** What the job fixed when it was made (`AiMediaJob.input.speech`). */
 type SpeechSnapshot = {
+  platform?: Parameters<typeof createPlatformSpeechModel>[0]["expected"]
   model: string
   provider: string
   voice?: string
@@ -64,6 +68,38 @@ export async function resolveSpeechModel(
 ): Promise<{ speaker: Speaker } | { reason: VoiceSkippedReason }> {
   if (choice === null) {
     return { reason: "voiceNotConnected" }
+  }
+  if (choice.provider === "aiPlatform") {
+    const expected = choice.platform
+    if (!expected) {
+      return { reason: "voiceNotConnected" }
+    }
+    if (
+      !(
+        choice.voice &&
+        platformSpeechVoices(expected.providerModelId).some(
+          (voice) => voice === choice.voice,
+        )
+      )
+    ) {
+      return { reason: "voiceNotFound" }
+    }
+    return {
+      speaker: {
+        provider: "aiPlatform",
+        voice: choice.voice,
+        maxChars: 4096,
+        // Resolve only for scenes without saved audio. Every scene gets a fresh credit check.
+        model: async () =>
+          (
+            await createPlatformSpeechModel({
+              workspaceId,
+              modelId: choice.model,
+              expected,
+            })
+          ).model,
+      },
+    }
   }
   const provider = speechProviders[choice.provider]
   if (!provider) {
@@ -126,7 +162,10 @@ export async function speak(props: {
       AbortSignal.timeout(SCENE_SPEECH_TIMEOUT_MS),
     ]),
     maxRetries: 0,
-    model: props.speaker.model,
+    model:
+      typeof props.speaker.model === "function"
+        ? await props.speaker.model()
+        : props.speaker.model,
     text: props.text,
     voice: props.speaker.voice,
     ...languageOf(props),
@@ -138,10 +177,14 @@ export async function speak(props: {
   return audio
 }
 
-const failureOf = (err: unknown, speaker: Speaker): VoiceFailureReason =>
-  speaker.provider === ELEVENLABS && APICallError.isInstance(err)
+const failureOf = (err: unknown, speaker: Speaker): VoiceFailureReason => {
+  if (isAiPlatformError(err) && err.reason === "creditsExhausted") {
+    return "voiceCreditsExhausted"
+  }
+  return speaker.provider === ELEVENLABS && APICallError.isInstance(err)
     ? elevenLabsFailureOf({ body: err.responseBody, status: err.statusCode })
     : "voiceFailed"
+}
 
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {

@@ -30,7 +30,10 @@ describe("buildAdminNavGroups", () => {
     })
     expect(g.licensingGroup).toEqual(["/admin/license"])
     expect(g.administrationGroup).toBeUndefined()
-    expect(g.configurationGroup).toEqual(["/admin/platform-credentials"])
+    expect(g.configurationGroup).toEqual([
+      "/admin/platform-credentials",
+      "/admin/ai-platform",
+    ])
   })
 
   it("entitled self-hosted with all features groups by function", () => {
@@ -52,6 +55,7 @@ describe("buildAdminNavGroups", () => {
       ],
       configurationGroup: [
         "/admin/platform-credentials",
+        "/admin/ai-platform",
         "/admin/smtp",
         "/admin/branding",
         "/admin/email-templates",

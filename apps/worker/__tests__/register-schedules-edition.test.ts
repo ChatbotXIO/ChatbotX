@@ -2,7 +2,15 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const { mockUpsertJobScheduler, mockRemoveJobScheduler, envState } = vi.hoisted(
   () => ({
-    mockUpsertJobScheduler: vi.fn(async () => undefined),
+    mockUpsertJobScheduler: vi
+      .fn<
+        (
+          name: string,
+          repeat: { pattern?: string; every?: number },
+          job: unknown,
+        ) => Promise<void>
+      >()
+      .mockResolvedValue(undefined),
     mockRemoveJobScheduler: vi.fn(async () => undefined),
     envState: {
       NEXT_PUBLIC_EDITION: "community",
@@ -37,6 +45,9 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     clearExpiredSupportAccess: "clearExpiredSupportAccess",
     purgeCommentAutomationEvents: "purgeCommentAutomationEvents",
     purgeErrorLogs: "purgeErrorLogs",
+    recoverPlatformAiCharges: "recoverPlatformAiCharges",
+    purgePlatformAiCharges: "purgePlatformAiCharges",
+    purgePlatformAiUsage: "purgePlatformAiUsage",
     purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
     purgeExpiredContactExports: "purgeExpiredContactExports",
     purgeInboundWebhookRequests: "purgeInboundWebhookRequests",
@@ -123,12 +134,10 @@ const HOURLY_CRON_PATTERN = /^\d{1,2} \* \* \* \*$/
 const EVERY_MINUTE_PATTERN = /^(?:(\d{1,2}) )?\* \* \* \* \*$/
 
 const upsertedNames = () =>
-  mockUpsertJobScheduler.mock.calls.map((call) => call[0] as string)
+  mockUpsertJobScheduler.mock.calls.map(([name]) => name)
 
 const upsertedRepeatOptionsFor = (name: string) =>
-  mockUpsertJobScheduler.mock.calls.find((call) => call[0] === name)?.[1] as
-    | { pattern?: string; every?: number }
-    | undefined
+  mockUpsertJobScheduler.mock.calls.find((call) => call[0] === name)?.[1]
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -216,6 +225,28 @@ describe("registerSchedules — edition gating", () => {
     expect(names).toContain("googleAdsHousekeeping")
     expect(names).toContain("googleAdsSyncSetups")
     expect(names).toContain("metaCapiHousekeeping")
+  })
+
+  test("the AI Platform usage purge runs daily in every edition", async () => {
+    for (const edition of ["community", "cloud", "enterprise"]) {
+      vi.clearAllMocks()
+      envState.NEXT_PUBLIC_EDITION = edition
+
+      await registerSchedules()
+
+      expect(
+        upsertedRepeatOptionsFor("recoverPlatformAiCharges")?.pattern,
+      ).toBe("*/2 * * * *")
+      expect(upsertedRepeatOptionsFor("purgePlatformAiCharges")?.pattern).toBe(
+        "17 * * * *",
+      )
+      expect(upsertedRepeatOptionsFor("purgePlatformAiUsage")?.pattern).toBe(
+        "45 3 * * *",
+      )
+      expect(mockRemoveJobScheduler).not.toHaveBeenCalledWith(
+        "purgePlatformAiUsage",
+      )
+    }
   })
 
   test("the meta capi sweep runs every 10 minutes", async () => {
@@ -312,10 +343,8 @@ describe("registerSchedules — every-minute cadence", () => {
   ]
 
   const everyMinuteJobNames = () =>
-    mockUpsertJobScheduler.mock.calls.flatMap((call) =>
-      EVERY_MINUTE_PATTERN.test((call[1] as { pattern?: string }).pattern ?? "")
-        ? [call[0] as string]
-        : [],
+    mockUpsertJobScheduler.mock.calls.flatMap(([name, repeat]) =>
+      EVERY_MINUTE_PATTERN.test(repeat.pattern ?? "") ? [name] : [],
     )
 
   test("keeps the minute-boundary jobs at second :00", async () => {

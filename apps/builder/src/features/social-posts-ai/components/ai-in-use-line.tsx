@@ -66,6 +66,11 @@ export const AiInUseLine = ({
           </Button>
         ) : null}
       </p>
+      {current?.integrationId === "aiPlatform" && (
+        <span className="text-muted-foreground text-xs">
+          {t("aiPlatform.callBilling")}
+        </span>
+      )}
       {replaced && current ? (
         <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-[13px] text-amber-700 leading-snug dark:text-amber-400">
           {t("socialPostsAi.aiInUse.replaced", { name: nameOf(current) })}

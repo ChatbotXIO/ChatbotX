@@ -1,6 +1,6 @@
 "use client"
 
-import type { AISpeechToTextProvider } from "@chatbotx.io/flow-config"
+import type { AISpeechToTextStepProvider } from "@chatbotx.io/flow-config"
 import { useTranslations } from "next-intl"
 import { useWatch } from "react-hook-form"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
@@ -15,7 +15,7 @@ type AISpeechToTextEditorProps = {
 const AISpeechToTextEditor = (props: AISpeechToTextEditorProps) => {
   const { parentName } = props
   const t = useTranslations()
-  const provider: AISpeechToTextProvider =
+  const provider: AISpeechToTextStepProvider =
     useWatch({ name: `${parentName}.provider` }) ?? "openai"
 
   return (

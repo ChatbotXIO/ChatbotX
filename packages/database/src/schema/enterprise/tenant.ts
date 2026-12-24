@@ -1,13 +1,20 @@
 import type { ChannelType } from "@chatbotx.io/utils/channel"
+import { sql } from "drizzle-orm"
 import {
   type AnyPgColumn,
   boolean,
+  check,
+  integer,
   jsonb,
   pgTable,
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
 import type { HiddenFeature } from "../../partials/hidden-feature"
+import {
+  AI_CREDIT_MARKUP_BPS_DEFAULT,
+  AI_CREDIT_MARKUP_BPS_MAX,
+} from "../../partials/platform-ai"
 import { bigintAsString, sharedColumns } from "../../partials/shared"
 import { userModel } from "../auth-user"
 
@@ -78,6 +85,18 @@ export const tenantModel = pgTable(
     // bypass; existing accounts still sign in. Ignored on the root tenant,
     // which stays controlled by `AUTH_DISABLE_SIGNUP`.
     signupDisabled: boolean().notNull().default(false),
+    // AI Platform markup on the provider cost price, in basis points (3000 =
+    // 30%). The root tenant's value applies to ChatbotX users, a reseller's to
+    // that reseller's users. 1 credit = $0.001 is fixed in code, not stored.
+    aiCreditMarkupBps: integer()
+      .notNull()
+      .default(AI_CREDIT_MARKUP_BPS_DEFAULT),
   },
-  (table) => [uniqueIndex("Tenant_ownerId_key").on(table.ownerId)],
+  (table) => [
+    uniqueIndex("Tenant_ownerId_key").on(table.ownerId),
+    check(
+      "Tenant_aiCreditMarkupBps_check",
+      sql`${table.aiCreditMarkupBps} BETWEEN 0 AND ${sql.raw(String(AI_CREDIT_MARKUP_BPS_MAX))}`,
+    ),
+  ],
 )

@@ -1,12 +1,12 @@
 "use client"
 
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { useQueryStates } from "nuqs"
 import { useState } from "react"
 import { toast } from "sonner"
 import type { z } from "zod"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import { searchAIFilesAction } from "../../actions/search-ai-files.action"
 import {
   buildSnapshotKey,

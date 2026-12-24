@@ -6,6 +6,7 @@ import {
   workspaceMemberService,
   workspaceService,
 } from "@chatbotx.io/business"
+import { aiPlatformWorkspaceService } from "@chatbotx.io/business/ai-platform"
 import { isWorkspaceAdminMember } from "@chatbotx.io/business/workspace-member/predicates"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
@@ -33,6 +34,7 @@ export default async function AIAgentsPage(props: AIAgentsPageProps) {
       ...listAIAgentsRequest.parse(searchParams),
     }),
     listIntegrationOpenaiCompatible({ workspaceId }),
+    aiPlatformWorkspaceService.getStatus({ workspaceId }),
     workspaceService
       .findById({ id: workspaceId })
       .then(({ smartResponseDelaySeconds }) => ({ smartResponseDelaySeconds })),

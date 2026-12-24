@@ -1,6 +1,5 @@
 "use client"
 
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Card,
@@ -14,6 +13,7 @@ import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import prettyBytes from "pretty-bytes"
 import { AIFileProcessingStatus } from "@/features/ai-files/ai-file-processing-status"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import { orpc } from "@/lib/orpc/query"
 import { AIFileChunkingCard } from "./ai-file-chunking-card"
 import { AIFileProcessingRun } from "./ai-file-processing-run"

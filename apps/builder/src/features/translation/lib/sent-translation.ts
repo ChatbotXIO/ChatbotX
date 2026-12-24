@@ -23,6 +23,7 @@ export type SentTranslation =
       /** Nothing was sent: the text could not be translated. */
       kind: "notSent"
       /** The AI provider failed, so translation is now off for the conversation. */
+      creditsExhausted?: boolean
       turnedOff: boolean
     }
 
@@ -32,6 +33,9 @@ export function readSentTranslation(data: unknown): SentTranslation | null {
   if (notSent.success) {
     return {
       kind: "notSent",
+      ...(notSent.data.translationNotSent.reason === "creditsExhausted"
+        ? { creditsExhausted: true }
+        : {}),
       turnedOff:
         notSent.data.translationNotSent.conversationTranslation === "off",
     }

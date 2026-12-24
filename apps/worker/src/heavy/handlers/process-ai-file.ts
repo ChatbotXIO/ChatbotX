@@ -1,4 +1,5 @@
 import { aiFileService } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import {
   AI_FILE_CHUNKER_VERSIONS,
   resolveAIFileChunkingConfig,
@@ -104,17 +105,39 @@ export async function processAIFile(
       // the same statement that claims the run, so this is the run's own.
       const config = resolveAIFileChunkingConfig(aiFile.chunkingConfig)
 
+      // The model this run embeds with: the file is pinned to its key when
+      // its chunks are reconciled, so it never mixes two models.
+      let modelKey: string
       try {
-        await resolveEmbeddingModel(aiFile.workspaceId)
+        ;({ modelKey } = await resolveEmbeddingModel(aiFile.workspaceId, {
+          requireCredits: true,
+        }))
       } catch (error) {
-        // Only a missing/unusable provider is permanent. A database or network
-        // error while resolving it is retried and keeps its own cause.
+        let code: "noEmbeddingProvider" | "creditsExhausted"
         if (error instanceof EmbeddingProviderNotConfiguredError) {
-          throw new AIFileProcessingError("noEmbeddingProvider", {
-            cause: error,
+          code = "noEmbeddingProvider"
+        } else if (
+          isAiPlatformError(error) &&
+          error.reason === "creditsExhausted"
+        ) {
+          code = error.reason
+        } else {
+          throw error
+        }
+        const workspaceId = aiFile.workspaceId
+        logger.warn(
+          { aiFileId, workspaceId, runId, code },
+          "AI file embedding unavailable",
+        )
+        if (runId) {
+          await aiFileService.markProcessingRunFailed({
+            aiFileId,
+            workspaceId,
+            runId,
+            code,
           })
         }
-        throw error
+        return
       }
 
       if (aiFile.size > env.HEAVY_MAX_FILE_BYTES) {
@@ -190,24 +213,8 @@ export async function processAIFile(
         return
       }
 
-      const pendingEmbeddings =
-        await aiFileEmbeddingRepository.reconcilePendingChunks({
-          aiFileId: aiFile.id,
-          chunks: chunks.map((chunk, chunkIndex) => ({
-            chunkIndex,
-            content: chunk.content,
-            id: createAIFileEmbeddingId({
-              aiFileId: aiFile.id,
-              chunkIndex,
-              content: chunk.content,
-            }),
-          })),
-          workspaceId: aiFile.workspaceId,
-        })
-
-      await aiFileService.markChunked({
-        aiFileId: aiFile.id,
-        workspaceId: aiFile.workspaceId,
+      const pendingEmbeddings = await aiFileService.reconcilePendingChunks({
+        runId,
         chunking: {
           strategy: result.strategy,
           chunkerVersion: AI_FILE_CHUNKER_VERSIONS[result.strategy],
@@ -217,6 +224,19 @@ export async function processAIFile(
           processedAt: new Date().toISOString(),
           extractedChars: measureExtractedChars(document),
         },
+
+        aiFileId: aiFile.id,
+        chunks: chunks.map((chunk, chunkIndex) => ({
+          chunkIndex,
+          content: chunk.content,
+          id: createAIFileEmbeddingId({
+            aiFileId: aiFile.id,
+            chunkIndex,
+            content: chunk.content,
+          }),
+        })),
+        workspaceId: aiFile.workspaceId,
+        targetModelKey: modelKey,
       })
 
       if (pendingEmbeddings.length === 0) {
@@ -239,7 +259,7 @@ export async function processAIFile(
           name: AIJobAction.processPendingEmbedding,
           data: {
             type: AIJobAction.processPendingEmbedding,
-            data: { aiEmbeddingId: embedding.id },
+            data: { aiEmbeddingId: embedding.id, runId, modelKey },
           },
           opts: {
             jobId: buildAIFileEmbeddingJobId({

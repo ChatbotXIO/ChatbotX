@@ -4,6 +4,7 @@ import {
   summarisePageProfile,
 } from "@chatbotx.io/ai/post-studio"
 import {
+  AI_DAILY_LIMIT_CODE,
   type PageFactsOps,
   publishDestinationProfileService,
   runGuardedAiCall,
@@ -27,24 +28,6 @@ import { isStalledJobError } from "../stalled"
 /** One model call over the page's sources; a longer wait is a hung provider. */
 const SUMMARISE_TIMEOUT_MS = 60_000
 
-/** A build that cannot succeed however often it runs. The code is only in the message: the profile row stores a status. */
-const PAGE_PROFILE_AI_NOT_CONNECTED = "aiNotConnected"
-const PAGE_PROFILE_DESTINATION_NOT_FOUND = "destinationNotFound"
-
-/**
- * A build that ended for a reason the system expects (no AI connected, the
- * page is gone). BullMQ does not retry it and it is logged at warn.
- */
-export class PageProfileBuildFailed extends UnrecoverableError {
-  readonly reason: string
-
-  constructor(reason: string, cause: unknown) {
-    super(`page profile build failed: ${reason}`)
-    this.cause = cause
-    this.reason = reason
-  }
-}
-
 export type BuildPageProfileDeps = {
   ops: PageFactsOps
   resolveModel: (workspaceId: string) => Promise<WriteModel>
@@ -53,10 +36,14 @@ export type BuildPageProfileDeps = {
 /** The reason retrying cannot help, or `null` for an error that may pass (rate limit, timeout, channel hiccup, lost write race). */
 const permanentReasonOf = (error: unknown): string | null => {
   if (isAiUnavailable(error)) {
-    return PAGE_PROFILE_AI_NOT_CONNECTED
+    return "aiNotConnected"
+  }
+  const code = codeOf(error)
+  if (code === "creditsExhausted" || code === AI_DAILY_LIMIT_CODE) {
+    return code
   }
   if (error instanceof ChatbotXException && error.httpStatusCode === 404) {
-    return PAGE_PROFILE_DESTINATION_NOT_FOUND
+    return "destinationNotFound"
   }
   return null
 }
@@ -71,7 +58,7 @@ export async function runBuildPageProfile(
   data: PostStudioJobData["data"],
   deps: BuildPageProfileDeps,
   attemptsMade: number,
-): Promise<void> {
+): Promise<"profileUnavailable" | undefined> {
   try {
     const model = await deps.resolveModel(data.workspaceId)
     await publishDestinationProfileService.build(
@@ -101,9 +88,19 @@ export async function runBuildPageProfile(
           }),
       },
     )
+    return
   } catch (error) {
     const reason = permanentReasonOf(error)
-    throw reason ? new PageProfileBuildFailed(reason, error) : error
+    if (!reason) {
+      throw error
+    }
+    const ref = {
+      publishDestinationId: data.jobId,
+      workspaceId: data.workspaceId,
+    }
+    await publishDestinationProfileService.markBuildFailed(ref)
+    logger.warn({ ...ref, reason }, "Page profile unavailable")
+    return "profileUnavailable"
   }
 }
 
@@ -118,9 +115,7 @@ export const buildPageProfileHandler: PostStudioHandler = (
   )
 
 const isExpected = (err: Error): boolean =>
-  err instanceof PageProfileBuildFailed ||
-  codeOf(err) !== null ||
-  isStalledJobError(err)
+  codeOf(err) !== null || isStalledJobError(err)
 
 /**
  * The `failed` listener for a profile build. Each failed try lands here; only

@@ -680,6 +680,45 @@ export const registerSchedules = async () => {
     },
   )
 
+  // Global ledger maintenance is independent of workspace availability.
+  // Each tick resumes unfinished work from the database.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.recoverPlatformAiCharges,
+    { pattern: "*/2 * * * *" },
+    {
+      name: ScheduleJobData.recoverPlatformAiCharges,
+      data: { type: ScheduleJobData.recoverPlatformAiCharges, data: {} },
+      opts: { attempts: 1, removeOnComplete: true, removeOnFail: true },
+    },
+  )
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.purgePlatformAiCharges,
+    { pattern: "17 * * * *" },
+    {
+      name: ScheduleJobData.purgePlatformAiCharges,
+      data: { type: ScheduleJobData.purgePlatformAiCharges, data: {} },
+      opts: { attempts: 1, removeOnComplete: true, removeOnFail: true },
+    },
+  )
+
+  // AI Platform usage rollup retention (400 days). Every edition: a
+  // self-hosted platform can run the AI Platform too. A job scheduler has
+  // one fixed id, so a re-registered schedule never runs twice; the purge
+  // deletes in bounded batches and is safe to re-run.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.purgePlatformAiUsage,
+    {
+      pattern: "45 3 * * *",
+    },
+    {
+      name: ScheduleJobData.purgePlatformAiUsage,
+      data: {
+        type: ScheduleJobData.purgePlatformAiUsage,
+        data: {},
+      },
+    },
+  )
+
   // The inbound-webhook outbox sweep and its retention apply to every edition.
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.redispatchInboundWebhookRequests,

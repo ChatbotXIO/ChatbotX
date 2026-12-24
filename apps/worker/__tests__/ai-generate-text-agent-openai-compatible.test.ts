@@ -6,6 +6,11 @@ import type {
 import type { AIGenerateTextAgentSchema } from "@chatbotx.io/flow-config"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+const errorLog = vi.hoisted(() => vi.fn())
+vi.mock("../src/integration/handlers/flow-utils", () => ({
+  logStepProviderError: errorLog,
+}))
+
 const findAgentMock = vi.hoisted(() => vi.fn())
 const getOrInitContextMock = vi.hoisted(() => vi.fn())
 const runAIAgentRunnerMock = vi.hoisted(() => vi.fn())
@@ -14,7 +19,13 @@ const buildAIAgentMessagesMock = vi.hoisted(() => vi.fn())
 const resolveContactVariablesDeepMock = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/ai", () => ({
-  aiTimeouts: { aiTotal: 30_000 },
+  providerErrorFacts: (error: { statusCode?: number }) => ({
+    statusCode: error.statusCode,
+  }),
+}))
+
+vi.mock("../src/lib/ai/auto-reply-models", () => ({
+  autoReplyModels: vi.fn(async (_workspaceId, models) => models),
 }))
 
 vi.mock("@chatbotx.io/ai/server", () => ({
@@ -146,6 +157,53 @@ describe("handleAIGenerateTextAgent OpenAI-compatible provider", () => {
     saveResultToCustomFieldMock.mockResolvedValue(undefined)
   })
 
+  const run = (provider: AIGenerateTextAgentSchema["provider"]) =>
+    handleAIGenerateTextAgent({
+      conversation: makeConversation(),
+      contactInbox: makeContactInbox(),
+      step: makeStep({ provider }),
+    } as Parameters<typeof handleAIGenerateTextAgent>[0])
+  test.each([
+    "openai",
+    "gemini",
+    "claude",
+    "deepseek",
+    "openrouter",
+    "muse",
+    "openaiCompatible",
+    "aiPlatform",
+  ] as const)("%s saves a complete reply only and fails empty streams", async (provider) => {
+    await expect(run(provider)).resolves.toMatchObject({ status: "success" })
+    runAIAgentRunnerMock.mockResolvedValueOnce(null)
+    await expect(run(provider)).resolves.toMatchObject({ status: "error" })
+    expect(saveResultToCustomFieldMock).toHaveBeenCalledOnce()
+    expect(errorLog).toHaveBeenCalledOnce()
+  })
+
+  test.each([
+    401, 429,
+  ])("redacts the SDK payload on HTTP %i", async (statusCode) => {
+    runAIAgentRunnerMock.mockRejectedValueOnce(
+      Object.assign(new Error("secret text"), { statusCode }),
+    )
+    await expect(run("openai")).resolves.toMatchObject({
+      status: "error",
+      errorMessage: `AI provider request failed (HTTP ${statusCode})`,
+    })
+    expect(errorLog).toHaveBeenCalledOnce()
+    expect(String(errorLog.mock.calls[0]?.[2])).not.toContain("secret text")
+    expect(saveResultToCustomFieldMock).not.toHaveBeenCalled()
+  })
+  test("tool-only replies succeed without writing fallback text", async () => {
+    runAIAgentRunnerMock.mockResolvedValueOnce({
+      responded: true,
+      usedFallbackText: true,
+      fullText: "fallback",
+    })
+    await expect(run("gemini")).resolves.toMatchObject({ status: "success" })
+    expect(saveResultToCustomFieldMock).not.toHaveBeenCalled()
+    expect(errorLog).not.toHaveBeenCalled()
+  })
   test("passes preferred OpenAI-compatible model to the AI agent runner", async () => {
     const result = await handleAIGenerateTextAgent({
       conversation: makeConversation(),
@@ -185,6 +243,18 @@ describe("handleAIGenerateTextAgent OpenAI-compatible provider", () => {
     )
   })
 
+  test("skips cached history and summary generation when memory is disabled", async () => {
+    await handleAIGenerateTextAgent({
+      conversation: makeConversation(),
+      contactInbox: makeContactInbox(),
+      step: makeStep({ rememberConversation: false }),
+    } as Parameters<typeof handleAIGenerateTextAgent>[0])
+    expect(getOrInitContextMock).not.toHaveBeenCalled()
+    expect(runAIAgentRunnerMock).toHaveBeenCalledWith(
+      expect.objectContaining({ summary: "" }),
+    )
+  })
+
   test("resolves contact variables in the step message", async () => {
     resolveContactVariablesDeepMock.mockResolvedValueOnce("Hi, I am Lan")
 
@@ -217,7 +287,7 @@ describe("handleAIGenerateTextAgent OpenAI-compatible provider", () => {
 
     expect(result).toEqual({
       status: "error",
-      errorMessage: "OpenAI-compatible integration is missing or disabled",
+      errorMessage: "AI returned no usable response",
       result: null,
     })
     expect(saveResultToCustomFieldMock).not.toHaveBeenCalled()

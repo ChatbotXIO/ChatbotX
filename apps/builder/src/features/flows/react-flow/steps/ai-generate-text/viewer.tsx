@@ -6,6 +6,7 @@ import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-labe
 import { useFlowTemplate } from "../../stores/flow-template-store-provider"
 import { StateHandle } from "../base/step-state-handles"
 import { AIIcon } from "./components/ai-icon"
+import { AiPlatformStepModel } from "./components/ai-platform-step-model"
 import { getOpenaiCompatibleStepProviderLabel } from "./components/openai-compatible-label"
 
 type AIGenerateTextViewerProps = {
@@ -37,6 +38,9 @@ export const AIGenerateTextViewer = (props: AIGenerateTextViewerProps) => {
         />
       </div>
 
+      {data.provider === "aiPlatform" && (
+        <AiPlatformStepModel capability="chat" model={data.model} />
+      )}
       <div className="flex flex-col items-end gap-2">
         {successState && (
           <StateHandle

@@ -282,6 +282,17 @@ describe("pathAndMethodToCommandName — response SLA singleton", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — AI Platform singleton", () => {
+  test("reads and updates the one workspace status, not a list", () => {
+    expect(pathAndMethodToCommandName("/v1/ai-platform", "get")).toBe(
+      "ai-platform:get",
+    )
+    expect(pathAndMethodToCommandName("/v1/ai-platform", "patch")).toBe(
+      "ai-platform:update",
+    )
+  })
+})
+
 describe("pathAndMethodToCommandName — workspace settings singleton", () => {
   test("GET and PATCH on the same path get distinct commands", () => {
     expect(pathAndMethodToCommandName("/v1/workspace/settings", "GET")).toBe(

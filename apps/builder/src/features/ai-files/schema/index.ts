@@ -9,11 +9,33 @@ import { aiFileModel, createSelectSchema } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 
+const embeddingTargetSchema = z
+  .object({
+    provider: z.enum(["openai", "gemini"]),
+    model: z.string(),
+    aiPlatform: z
+      .boolean()
+      .describe(
+        "true when embeddings run on AI Platform: processing and reindexing spend the workspace owner's AI credits.",
+      ),
+  })
+  .nullable()
+  .describe(
+    "The embedding model the workspace uses now, which processing and aiFiles.reindex use. null = no embedding provider: connect OpenAI or Gemini, or use AI Platform with an OpenAI or Gemini provider.",
+  )
+
 export const aiFileResource = createSelectSchema(aiFileModel, {
   id: zodBigintAsString(),
   workspaceId: zodBigintAsString(),
 })
-  .omit({ chunking: true, chunkingConfig: true, processingRun: true })
+  // embeddingModelKey is an internal index fingerprint (which embedding model
+  // produced the chunks), not part of the public AI file resource.
+  .omit({
+    chunking: true,
+    chunkingConfig: true,
+    embeddingModelKey: true,
+    processingRun: true,
+  })
   .extend({
     chunking: aiFileChunking
       .nullable()
@@ -42,6 +64,12 @@ export const aiFileResource = createSelectSchema(aiFileModel, {
       .describe(
         "true when the file was chunked by an older chunker; call aiFiles.reindex to apply the current one.",
       ),
+    embeddingOutdated: z
+      .boolean()
+      .describe(
+        "true when the file was embedded with another embedding model than the one in embeddingTarget (the workspace or its AI Platform changed provider): search and AI agents skip the file until aiFiles.reindex embeds it again. Files embedded before this was tracked are never outdated.",
+      ),
+    embeddingTarget: embeddingTargetSchema,
     // createSelectSchema types jsonb loosely; override so the spec carries the
     // exact run shape and enums.
     processingRun: aiFileProcessingRun
@@ -58,7 +86,11 @@ export const aiFileResource = createSelectSchema(aiFileModel, {
       ),
   })
 
-export type AIFileWithProcessing = AIFileWithEmbeddingStatus
+/** The UI reads the public resource shape, which hides embeddingModelKey. */
+export type AIFileWithProcessing = Omit<
+  AIFileWithEmbeddingStatus,
+  "embeddingModelKey"
+>
 
 export const listAIFilesRequest = z.object({
   workspaceId: zodBigintAsString(),
@@ -73,6 +105,7 @@ export const listAIFilesResponse = z.object({
       processingStatus: aiEmbeddingStatuses,
     }),
   ),
+  embeddingTarget: embeddingTargetSchema,
 })
 export type ListAIFilesResponse = z.infer<typeof listAIFilesResponse>
 

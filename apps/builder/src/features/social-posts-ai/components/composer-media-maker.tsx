@@ -238,6 +238,7 @@ export const useComposerMediaMaker = (props: {
             savedVoice={ai.aiInUse?.voice?.voice}
             savedVoiceName={ai.aiInUse?.voice?.voiceName}
             scenes={scenes}
+            voiceCreditsPerCall={ai.aiInUse?.voice?.creditsPerCall}
             workspaceId={workspaceId}
           />
         </DialogContent>

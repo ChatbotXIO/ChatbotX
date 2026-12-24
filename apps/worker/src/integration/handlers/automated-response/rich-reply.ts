@@ -1,8 +1,8 @@
 import { processStreamingText } from "@chatbotx.io/ai"
 import { aiContextService } from "@chatbotx.io/ai/server"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { emit } from "@chatbotx.io/event-bus"
 import { createId } from "@chatbotx.io/utils"
-import { normalizeError } from "universal-error-normalizer"
 import { logger } from "../../../lib/logger"
 import { sendMessageAndWait } from "../../utils/message"
 import { parseRichResponse } from "../rich-response"
@@ -27,6 +27,8 @@ type HandleRichAIReplyOptions = {
   props: ReplyByAIProps
   provider: ReplyAIProvider
   startTime: number
+  reportError: (event: { error: unknown }) => Promise<void>
+  onDispatch: () => void
   textStream: AsyncIterable<string>
 }
 
@@ -37,6 +39,8 @@ export async function handleRichAIReply({
   props,
   provider,
   startTime,
+  onDispatch,
+  reportError,
   textStream,
 }: HandleRichAIReplyOptions): Promise<null | ReplyByAIExecutionResult> {
   const { conversation } = props
@@ -47,16 +51,13 @@ export async function handleRichAIReply({
     },
     { sendParts: false },
   ).catch(async (streamError) => {
-    const normalizedError = normalizeError(streamError)
-    logger.error(
-      {
-        provider,
-        modelId,
-        conversationId: conversation.id,
-        err: normalizedError,
-      },
-      "[automated-response] processStreamingText threw error",
-    )
+    if (
+      isAiPlatformError(streamError) &&
+      streamError.reason === "callReplayed"
+    ) {
+      throw streamError
+    }
+    await reportError({ error: streamError })
     await emitStreamFailureAnalytics({
       channel: props.contactInbox.channel,
       inboxId: props.contactInbox.inboxId,
@@ -72,7 +73,7 @@ export async function handleRichAIReply({
 
   if (directSendTracker.sent) {
     if (directSendTracker.sentText) {
-      await appendAssistantHistory(conversation.id, directSendTracker.sentText)
+      await appendAssistantHistory(props, directSendTracker.sentText)
     }
     return buildSuccessResult({ buildToolStats, modelId, provider })
   }
@@ -101,8 +102,9 @@ export async function handleRichAIReply({
 
     if (parseResult.reason === "plain_text" && parseResult.text.trim()) {
       const trimmedText = parseResult.text.trim()
+      onDispatch()
       await sendMessageAndWait(conversation.id, trimmedText, trackingContext)
-      await appendAssistantHistory(conversation.id, trimmedText)
+      await appendAssistantHistory(props, trimmedText)
       return buildSuccessResult({ buildToolStats, modelId, provider })
     }
 
@@ -122,6 +124,8 @@ export async function handleRichAIReply({
     flowContextId,
   }
 
+  // A late failure may follow a successful enqueue or action.
+  onDispatch()
   const messageResult =
     richResponse.messages.length > 0
       ? await sendRichMessages(richResponse.messages, context, trackingContext)
@@ -172,17 +176,18 @@ export async function handleRichAIReply({
     })
   }
 
-  await appendAssistantHistory(conversation.id, fullText)
+  await appendAssistantHistory(props, fullText)
 
   return buildSuccessResult({ buildToolStats, modelId, provider })
 }
 
 async function appendAssistantHistory(
-  conversationId: string,
+  props: ReplyByAIProps,
   content: string,
 ): Promise<void> {
   await aiContextService.appendHistory({
-    conversationId,
+    conversationId: props.conversation.id,
+    agentId: props.aiAgent.id,
     newMessages: [
       {
         message: { role: "assistant", content },

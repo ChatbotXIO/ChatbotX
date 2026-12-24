@@ -5,7 +5,7 @@ import { aiErrorLogProvider } from "../../integration/handlers/shared/ai-error-l
 import { logger } from "../../lib/logger"
 
 export async function recordHeavyAIStepProviderError(input: {
-  contactId: string
+  contactId?: string
   /** The contact's channel-side id (`ContactInbox.sourceId`). */
   sourceId?: string | null
   error: unknown

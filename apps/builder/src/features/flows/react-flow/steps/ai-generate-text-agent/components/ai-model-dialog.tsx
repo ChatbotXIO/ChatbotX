@@ -21,6 +21,8 @@ import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { AIAgentSelect } from "@/features/ai-agents/components/ai-agent-select"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 import { OpenaiCompatibleModelFields } from "../../ai-generate-text/components/openai-compatible-model-fields"
 
@@ -76,6 +78,15 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
               {provider === "openaiCompatible" && (
                 <OpenaiCompatibleModelFields />
+              )}
+              {provider === "aiPlatform" && (
+                <>
+                  <AiPlatformWarningBadge
+                    capability="chat"
+                    model={form.watch("model")}
+                  />
+                  <AiPlatformModelSelect capability="chat" name="model" />
+                </>
               )}
 
               <AIAgentSelect name="aiAgentId" required />

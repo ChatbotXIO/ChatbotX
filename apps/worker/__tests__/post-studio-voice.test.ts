@@ -1,6 +1,8 @@
+import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const state = vi.hoisted(() => ({
+  platform: vi.fn(),
   elevenlabs: vi.fn(),
   generateSpeech: vi.fn(),
   openai: vi.fn(),
@@ -25,6 +27,9 @@ vi.mock("@chatbotx.io/business", async () => ({
   elevenLabsFailureOf: (
     await import("../../../packages/business/src/integration-elevenlabs/errors")
   ).elevenLabsFailureOf,
+}))
+vi.mock("@chatbotx.io/ai/platform", () => ({
+  createPlatformSpeechModel: state.platform,
 }))
 vi.mock("@chatbotx.io/ai/server", () => ({
   speechProviders: { elevenlabs: state.elevenlabs, openai: state.openai },
@@ -55,6 +60,46 @@ beforeEach(() => {
 })
 
 describe("resolveSpeechModel", () => {
+  test("Platform revalidates the saved payer and model for each new scene", async () => {
+    const platform = {
+      provider: "openai" as const,
+      ownerId: "owner",
+      tenantId: "tenant",
+      free: false,
+      providerModelId: "tts-1",
+    }
+    const resolved = await resolveSpeechModel("w1", {
+      provider: "aiPlatform",
+      model: "alias",
+      voice: "nova",
+      platform,
+    })
+    if (!("speaker" in resolved)) {
+      throw new Error(resolved.reason)
+    }
+    expect(state.platform).not.toHaveBeenCalled()
+    state.platform.mockResolvedValue({ model: { modelId: "tts-1" } })
+    state.generateSpeech
+      .mockResolvedValueOnce({ audio: { uint8Array: new Uint8Array([42]) } })
+      .mockRejectedValueOnce(new AiPlatformError("creditsExhausted"))
+    const scene = {
+      speaker: resolved.speaker,
+      signal: signal(),
+      text: "Welcome",
+    }
+    await expect(speakScene(scene)).resolves.toEqual(Buffer.from([42]))
+    await expect(speakScene(scene)).rejects.toMatchObject({
+      reason: "voiceCreditsExhausted",
+    })
+    expect(state.platform).toHaveBeenCalledTimes(2)
+    expect(state.platform).toHaveBeenCalledWith({
+      workspaceId: "w1",
+      modelId: "alias",
+      expected: platform,
+    })
+    expect(state.openai).not.toHaveBeenCalled()
+  })
+
   test("OpenAI: the model and the voice the job fixed", async () => {
     const resolved = await resolveSpeechModel("w1", {
       model: "tts-1-hd",

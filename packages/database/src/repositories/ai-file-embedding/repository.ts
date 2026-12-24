@@ -18,7 +18,10 @@ import type {
   AIFileProcessingRun,
   AIFileProcessingRunStatus,
 } from "../../partials"
-import { aiEmbeddingStatuses } from "../../partials"
+import {
+  AI_FILE_PROCESSING_RUN_STALE_MS,
+  aiEmbeddingStatuses,
+} from "../../partials"
 import { aiEmbeddingModel, aiFileModel } from "../../schema"
 
 export type AiFileEmbeddingChunk = {
@@ -51,6 +54,88 @@ export class AiFileEmbeddingRepository {
     this.client = client
   }
 
+  findChunk(id: string) {
+    return this.client.query.aiEmbeddingModel.findFirst({
+      where: { id },
+      columns: {
+        id: true,
+        aiFileId: true,
+        workspaceId: true,
+        status: true,
+        content: true,
+      },
+    })
+  }
+
+  // Touch only chunks that can be resumed. The timestamp doubles as a
+  // cooldown and a lease if a process stops between the DB commit and enqueue.
+  claimMissing(input: {
+    workspaceId: string
+    fileIds: string[]
+    modelKey: string
+  }) {
+    const file = aiFileModel
+    const chunk = aiEmbeddingModel
+    if (!input.fileIds.length) {
+      return []
+    }
+    return this.client.transaction(async (tx) => {
+      const staleBefore = new Date(
+        Date.now() - AI_FILE_PROCESSING_RUN_STALE_MS,
+      ).toISOString()
+      const candidates = await tx
+        .select({
+          id: chunk.id,
+          runId: sql<string | null>`${file.processingRun}->>'id'`,
+        })
+        .from(file)
+        .innerJoin(
+          chunk,
+          and(
+            eq(chunk.aiFileId, file.id),
+            eq(chunk.workspaceId, file.workspaceId),
+          ),
+        )
+        .where(
+          and(
+            eq(file.workspaceId, input.workspaceId),
+            inArray(file.id, input.fileIds),
+            eq(file.embeddingModelKey, input.modelKey),
+            // Recover a lost enqueue only after this run committed its chunks.
+            // Earlier crashes still need extraction by the heavy worker.
+            or(
+              sql`coalesce(${file.processingRun}->>'status','') not in ('queued','processing')`,
+              and(
+                sql`${file.processingRun}->>'status' = 'processing'`,
+                sql`${file.chunking}->>'processedAt' >= ${file.processingRun}->>'startedAt'`,
+                sql`coalesce(${file.processingRun}->>'heartbeatAt', ${file.processingRun}->>'queuedAt') < ${staleBefore}::text`,
+              ),
+            ),
+            inArray(chunk.status, ["error", "processing", "pending"]),
+            sql`${chunk.updatedAt} < now()-interval '5 minutes'`,
+          ),
+        )
+        .orderBy(asc(file.id), asc(chunk.id))
+        .limit(100)
+        .for("update", { skipLocked: true })
+      if (candidates.length) {
+        await tx
+          .update(chunk)
+          .set({ status: "pending", updatedAt: new Date() })
+          .where(
+            and(
+              eq(chunk.workspaceId, input.workspaceId),
+              inArray(
+                chunk.id,
+                candidates.map((c) => c.id),
+              ),
+            ),
+          )
+      }
+      return candidates
+    })
+  }
+
   async findFileOrFail(aiFileId: string) {
     const aiFile = await this.client.query.aiFileModel.findFirst({
       where: { id: aiFileId },
@@ -79,11 +164,43 @@ export class AiFileEmbeddingRepository {
       )
   }
 
+  /**
+   * How many of the workspace's `fileIds` were embedded with another model
+   * than `modelKey` (so `vectorSearch` skips them). A NULL key is not counted.
+   */
+  async countFilesWithOtherModel(input: {
+    workspaceId: string
+    fileIds: string[]
+    modelKey: string
+  }): Promise<number> {
+    if (input.fileIds.length === 0) {
+      return 0
+    }
+    const [row] = await this.client
+      .select({ count: sql<number>`count(*)::int` })
+      .from(aiFileModel)
+      .where(
+        and(
+          eq(aiFileModel.workspaceId, input.workspaceId),
+          inArray(aiFileModel.id, input.fileIds),
+          sql`${aiFileModel.embeddingModelKey} IS NOT NULL`,
+          sql`${aiFileModel.embeddingModelKey} <> ${input.modelKey}`,
+        ),
+      )
+    return row?.count ?? 0
+  }
+
+  /**
+   * Nearest chunks of `fileIds` to the query vector. Only files embedded with
+   * the query's model (`modelKey`) or before the key existed (NULL) are read:
+   * vectors of two models are not comparable.
+   */
   async vectorSearch(input: {
     workspaceId: string
     fileIds: string[]
     queryVector: number[]
     limit: number
+    modelKey: string
   }): Promise<AiFileVectorSearchRow[]> {
     if (input.fileIds.length === 0) {
       return []
@@ -95,12 +212,58 @@ export class AiFileEmbeddingRepository {
       FROM "AIEmbedding"
       WHERE "workspaceId" = ${input.workspaceId}
         AND ${inArray(aiEmbeddingModel.aiFileId, input.fileIds)}
+        AND "aiFileId" IN (
+          SELECT "id" FROM "AIFile"
+          WHERE "workspaceId" = ${input.workspaceId}
+            AND ${inArray(aiFileModel.id, input.fileIds)}
+            AND ("embeddingModelKey" = ${input.modelKey}
+              OR "embeddingModelKey" IS NULL)
+        )
         AND "status" = ${aiEmbeddingStatuses.enum.success}::"aiEmbeddingStatus"
         AND "embedding" IS NOT NULL
       ORDER BY "embedding" <=> ${vector}::vector
       LIMIT ${input.limit}
     `)
     return result.rows
+  }
+
+  /**
+   * Stores a chunk's vector, only while its file is still pinned to the model
+   * that produced it (`modelKey`). `false` = not written: the file moved to
+   * another model while the job ran (its chunks are re-embedded by the run
+   * that moved it), or the chunk no longer exists.
+   */
+  async saveChunkEmbedding(input: {
+    runId?: string
+    embeddingId: string
+    workspaceId: string
+    embedding: number[]
+    modelKey: string
+  }): Promise<boolean> {
+    const updated = await this.client
+      .update(aiEmbeddingModel)
+      .set({
+        embedding: input.embedding,
+        status: aiEmbeddingStatuses.enum.success,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(aiEmbeddingModel.id, input.embeddingId),
+          eq(aiEmbeddingModel.workspaceId, input.workspaceId),
+          inArray(aiEmbeddingModel.status, ["pending", "processing"]),
+          sql`EXISTS (
+            SELECT 1 FROM "AIFile"
+            WHERE "AIFile"."id" = ${aiEmbeddingModel.aiFileId}
+              AND "AIFile"."workspaceId" = ${input.workspaceId}
+              AND "AIFile"."embeddingModelKey" = ${input.modelKey}
+              AND ("AIFile"."processingRun"->>'id') IS NOT DISTINCT FROM ${input.runId ?? null}::text
+              FOR SHARE
+          )`,
+        ),
+      )
+      .returning({ id: aiEmbeddingModel.id })
+    return updated.length > 0
   }
 
   /**
@@ -326,6 +489,8 @@ export class AiFileEmbeddingRepository {
    * changes, so a chunk that succeeded in the meantime is never overwritten.
    */
   async markEmbeddingFailed(input: {
+    runId?: string
+    modelKey?: string
     embeddingId: string
     workspaceId: string
   }): Promise<boolean> {
@@ -336,17 +501,32 @@ export class AiFileEmbeddingRepository {
         and(
           eq(aiEmbeddingModel.id, input.embeddingId),
           eq(aiEmbeddingModel.workspaceId, input.workspaceId),
-          eq(aiEmbeddingModel.status, aiEmbeddingStatuses.enum.pending),
+          inArray(aiEmbeddingModel.status, ["pending", "processing"]),
+          sql`EXISTS(SELECT 1 FROM "AIFile"
+            WHERE "AIFile"."id"=${aiEmbeddingModel.aiFileId}
+            AND "AIFile"."workspaceId"=${input.workspaceId}
+            AND ("AIFile"."processingRun"->>'id') IS NOT DISTINCT FROM ${input.runId ?? null}::text
+            AND (${input.modelKey ?? null}::text IS NULL OR "AIFile"."embeddingModelKey"=${input.modelKey ?? null})
+            FOR SHARE)`,
         ),
       )
       .returning({ id: aiEmbeddingModel.id })
     return updated.length > 0
   }
 
+  /**
+   * Makes the file's chunks exactly `chunks` and pins the file to the model
+   * that will embed them (`targetModelKey`). On a model change (`IS DISTINCT
+   * FROM`, so a NULL key from before the column counts as a change) every
+   * kept chunk goes back to `pending` too: one file never mixes two models.
+   */
   reconcilePendingChunks(input: {
+    runId?: string
+    chunking?: AIFileChunking
     aiFileId: string
     chunks: AiFileEmbeddingChunk[]
     workspaceId: string
+    targetModelKey: string
   }): Promise<PendingAiFileEmbedding[]> {
     // The delete below keeps only the given ids, so an empty set would wipe
     // the file's whole index. Callers must reject empty extractions first.
@@ -357,6 +537,34 @@ export class AiFileEmbeddingRepository {
     }
 
     return this.client.transaction(async (tx) => {
+      const [current] = await tx
+        .select({ id: aiFileModel.id })
+        .from(aiFileModel)
+        .where(
+          and(
+            eq(aiFileModel.id, input.aiFileId),
+            eq(aiFileModel.workspaceId, input.workspaceId),
+            sql`(${aiFileModel.processingRun}->>'id') IS NOT DISTINCT FROM ${input.runId ?? null}::text`,
+            input.runId
+              ? sql`${aiFileModel.processingRun}->>'status'='processing'`
+              : undefined,
+          ),
+        )
+        .for("update")
+      if (!current) {
+        return []
+      }
+      if (input.chunking) {
+        await tx
+          .update(aiFileModel)
+          .set({ chunking: input.chunking })
+          .where(
+            and(
+              eq(aiFileModel.id, input.aiFileId),
+              eq(aiFileModel.workspaceId, input.workspaceId),
+            ),
+          )
+      }
       const chunkIds = input.chunks.map((chunk) => chunk.id)
 
       await tx
@@ -390,17 +598,35 @@ export class AiFileEmbeddingRepository {
           setWhere: isNull(aiEmbeddingModel.chunkIndex),
         })
 
+      const modelChanged = await tx
+        .update(aiFileModel)
+        .set({ embeddingModelKey: input.targetModelKey })
+        .where(
+          and(
+            eq(aiFileModel.id, input.aiFileId),
+            eq(aiFileModel.workspaceId, input.workspaceId),
+            sql`${aiFileModel.embeddingModelKey} IS DISTINCT FROM ${input.targetModelKey}`,
+          ),
+        )
+        .returning({ id: aiFileModel.id })
+
       // A kept chunk whose embedding job gave up is marked `error` by the
-      // embedding worker; reprocessing is the only way to retry it.
+      // embedding worker; reprocessing is the only way to retry it. After a
+      // model change every kept chunk is embedded again.
       await tx
         .update(aiEmbeddingModel)
-        .set({ status: aiEmbeddingStatuses.enum.pending })
+        .set({
+          status: aiEmbeddingStatuses.enum.pending,
+          updatedAt: new Date(),
+        })
         .where(
           and(
             eq(aiEmbeddingModel.aiFileId, input.aiFileId),
             eq(aiEmbeddingModel.workspaceId, input.workspaceId),
             inArray(aiEmbeddingModel.id, chunkIds),
-            eq(aiEmbeddingModel.status, aiEmbeddingStatuses.enum.error),
+            modelChanged.length > 0
+              ? undefined
+              : inArray(aiEmbeddingModel.status, ["error", "processing"]),
           ),
         )
 

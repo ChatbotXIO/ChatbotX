@@ -1,0 +1,1519 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6c16c27f-2d9f-44ba-af8a-0f6a7187d4fd",
+  "prevIds": [
+    "3d99f527-9b36-4896-ba92-e012d5db3f07",
+    "26733e83-9899-4ad8-b18f-1b1f4746d6f6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiModel"
+      ],
+      "writes": [
+        "s|tbl|public.PlatformAiModel",
+        "n|tbl|public.PlatformAiModel",
+        "e|tbl|public.PlatformAiModel",
+        "n|rel|public.PlatformAiModel",
+        "n|type|public.PlatformAiModel",
+        "n|rel|public.PlatformAiModel_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiProvider"
+      ],
+      "writes": [
+        "s|tbl|public.PlatformAiProvider",
+        "n|tbl|public.PlatformAiProvider",
+        "e|tbl|public.PlatformAiProvider",
+        "n|rel|public.PlatformAiProvider",
+        "n|type|public.PlatformAiProvider",
+        "n|rel|public.PlatformAiProvider_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiUsageDaily"
+      ],
+      "writes": [
+        "s|tbl|public.PlatformAiUsageDaily",
+        "n|tbl|public.PlatformAiUsageDaily",
+        "e|tbl|public.PlatformAiUsageDaily",
+        "n|rel|public.PlatformAiUsageDaily",
+        "n|type|public.PlatformAiUsageDaily",
+        "n|rel|public.PlatformAiUsageDaily_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AIConversationSource",
+        "embeddingModelKey"
+      ],
+      "writes": [
+        "s|col|public.AIConversationSource.embeddingModelKey",
+        "n|col|public.AIConversationSource.embeddingModelKey",
+        "e|col|public.AIConversationSource.embeddingModelKey"
+      ],
+      "reads": [
+        "n|tbl|public.AIConversationSource",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AIFile",
+        "embeddingModelKey"
+      ],
+      "writes": [
+        "s|col|public.AIFile.embeddingModelKey",
+        "n|col|public.AIFile.embeddingModelKey",
+        "e|col|public.AIFile.embeddingModelKey"
+      ],
+      "reads": [
+        "n|tbl|public.AIFile",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Tenant",
+        "aiCreditMarkupBps"
+      ],
+      "writes": [
+        "s|col|public.Tenant.aiCreditMarkupBps",
+        "n|col|public.Tenant.aiCreditMarkupBps",
+        "e|col|public.Tenant.aiCreditMarkupBps"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Workspace",
+        "aiPlatformEnabled"
+      ],
+      "writes": [
+        "s|col|public.Workspace.aiPlatformEnabled",
+        "n|col|public.Workspace.aiPlatformEnabled",
+        "e|col|public.Workspace.aiPlatformEnabled"
+      ],
+      "reads": [
+        "n|tbl|public.Workspace",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiModel",
+        "PlatformAiModel_platform_provider_modelKey_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiModel_platform_provider_modelKey_key",
+        "n|idx|public.PlatformAiModel_platform_provider_modelKey_key",
+        "e|idx|public.PlatformAiModel_platform_provider_modelKey_key",
+        "n|rel|public.PlatformAiModel_platform_provider_modelKey_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiModel",
+        "n|sch|public",
+        "n|col|public.PlatformAiModel.provider",
+        "n|col|public.PlatformAiModel.modelKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiModel",
+        "PlatformAiModel_user_provider_modelKey_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiModel_user_provider_modelKey_key",
+        "n|idx|public.PlatformAiModel_user_provider_modelKey_key",
+        "e|idx|public.PlatformAiModel_user_provider_modelKey_key",
+        "n|rel|public.PlatformAiModel_user_provider_modelKey_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiModel",
+        "n|sch|public",
+        "n|col|public.PlatformAiModel.userId",
+        "n|col|public.PlatformAiModel.provider",
+        "n|col|public.PlatformAiModel.modelKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiModel",
+        "PlatformAiModel_userId_provider_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiModel_userId_provider_position_idx",
+        "n|idx|public.PlatformAiModel_userId_provider_position_idx",
+        "e|idx|public.PlatformAiModel_userId_provider_position_idx",
+        "n|rel|public.PlatformAiModel_userId_provider_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiModel",
+        "n|sch|public",
+        "n|col|public.PlatformAiModel.userId",
+        "n|col|public.PlatformAiModel.provider",
+        "n|col|public.PlatformAiModel.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiProvider",
+        "PlatformAiProvider_platform_provider_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiProvider_platform_provider_key",
+        "n|idx|public.PlatformAiProvider_platform_provider_key",
+        "e|idx|public.PlatformAiProvider_platform_provider_key",
+        "n|rel|public.PlatformAiProvider_platform_provider_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.provider"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiProvider",
+        "PlatformAiProvider_user_provider_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiProvider_user_provider_key",
+        "n|idx|public.PlatformAiProvider_user_provider_key",
+        "e|idx|public.PlatformAiProvider_user_provider_key",
+        "n|rel|public.PlatformAiProvider_user_provider_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.userId",
+        "n|col|public.PlatformAiProvider.provider"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiProvider",
+        "PlatformAiProvider_platform_active_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiProvider_platform_active_key",
+        "n|idx|public.PlatformAiProvider_platform_active_key",
+        "e|idx|public.PlatformAiProvider_platform_active_key",
+        "n|rel|public.PlatformAiProvider_platform_active_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.isActive"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiProvider",
+        "PlatformAiProvider_user_active_key"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiProvider_user_active_key",
+        "n|idx|public.PlatformAiProvider_user_active_key",
+        "e|idx|public.PlatformAiProvider_user_active_key",
+        "n|rel|public.PlatformAiProvider_user_active_key"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiProvider",
+        "PlatformAiProvider_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiProvider_userId_idx",
+        "n|idx|public.PlatformAiProvider_userId_idx",
+        "e|idx|public.PlatformAiProvider_userId_idx",
+        "n|rel|public.PlatformAiProvider_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.userId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiUsageDaily",
+        "PlatformAiUsageDaily_tenantId_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiUsageDaily_tenantId_day_idx",
+        "n|idx|public.PlatformAiUsageDaily_tenantId_day_idx",
+        "e|idx|public.PlatformAiUsageDaily_tenantId_day_idx",
+        "n|rel|public.PlatformAiUsageDaily_tenantId_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiUsageDaily",
+        "n|sch|public",
+        "n|col|public.PlatformAiUsageDaily.tenantId",
+        "n|col|public.PlatformAiUsageDaily.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiUsageDaily",
+        "PlatformAiUsageDaily_ownerId_day_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "n|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "e|idx|public.PlatformAiUsageDaily_ownerId_day_idx",
+        "n|rel|public.PlatformAiUsageDaily_ownerId_day_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiUsageDaily",
+        "n|sch|public",
+        "n|col|public.PlatformAiUsageDaily.ownerId",
+        "n|col|public.PlatformAiUsageDaily.day"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiModel"
+      ],
+      "writes": [
+        "s|fk|public.PlatformAiModel.PlatformAiModel_userId_User_id_fkey",
+        "n|fk|public.PlatformAiModel.PlatformAiModel_userId_User_id_fkey",
+        "e|fk|public.PlatformAiModel.PlatformAiModel_userId_User_id_fkey",
+        "n|con|public.PlatformAiModel.PlatformAiModel_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiModel",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.PlatformAiModel.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "PlatformAiProvider"
+      ],
+      "writes": [
+        "s|fk|public.PlatformAiProvider.PlatformAiProvider_userId_User_id_fkey",
+        "n|fk|public.PlatformAiProvider.PlatformAiProvider_userId_User_id_fkey",
+        "e|fk|public.PlatformAiProvider.PlatformAiProvider_userId_User_id_fkey",
+        "n|con|public.PlatformAiProvider.PlatformAiProvider_userId_User_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiProvider",
+        "n|sch|public",
+        "n|tbl|public.User",
+        "n|sch|public",
+        "n|col|public.PlatformAiProvider.userId",
+        "n|col|public.User.id",
+        "e|uniqueness|public.User.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "Tenant"
+      ],
+      "writes": [
+        "s|ck|public.Tenant.Tenant_aiCreditMarkupBps_check",
+        "n|ck|public.Tenant.Tenant_aiCreditMarkupBps_check",
+        "e|ck|public.Tenant.Tenant_aiCreditMarkupBps_check",
+        "n|con|public.Tenant.Tenant_aiCreditMarkupBps_check"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public",
+        "n|col|public.Tenant.aiCreditMarkupBps"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiModel",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiProvider",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "PlatformAiUsageDaily",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AIConversationSource",
+        "name": "embeddingModelKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AIFile",
+        "name": "embeddingModelKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Tenant",
+        "name": "aiCreditMarkupBps",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "3000",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "userId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "modelKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "providerModelId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "capabilities",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "suggestedDefaultFor",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "isEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "pricing",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "retirementDate",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "deletedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "userId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "secret",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "isActive",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "defaultModels",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "tenantId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "ownerId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "provider",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "modelKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "calls",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "inputTokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "outputTokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "audioDurationMs",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "costMicroUsd",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "creditsCharged",
+        "type": "numeric(20,3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Workspace",
+        "name": "aiPlatformEnabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_platform_provider_modelKey_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "modelKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_user_provider_modelKey_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "modelKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_userId_provider_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_platform_provider_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_user_provider_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provider",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_platform_active_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "isActive",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NULL AND \"isActive\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_user_active_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"userId\" IS NOT NULL AND \"isActive\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_userId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "PlatformAiUsageDaily_tenantId_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenantId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "PlatformAiUsageDaily_ownerId_day_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ownerId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "day",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_userId_User_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "userId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "User",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiUsageDaily",
+        "name": "PlatformAiUsageDaily_pkey",
+        "columns": [
+          "day",
+          "tenantId",
+          "ownerId",
+          "workspaceId",
+          "provider",
+          "modelKey"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Tenant",
+        "name": "Tenant_aiCreditMarkupBps_check",
+        "value": "\"aiCreditMarkupBps\" BETWEEN 0 AND 100000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_enabled_pricing_check",
+        "value": "NOT \"isEnabled\" OR (\"pricing\" IS NOT NULL AND jsonb_typeof(\"pricing\") = 'object' AND \"deletedAt\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiModel",
+        "name": "PlatformAiModel_provider_check",
+        "value": "\"provider\" IN ('openai', 'gemini', 'claude', 'deepseek')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_active_secret_check",
+        "value": "NOT \"isActive\" OR \"secret\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiProvider",
+        "name": "PlatformAiProvider_provider_check",
+        "value": "\"provider\" IN ('openai', 'gemini', 'claude', 'deepseek')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

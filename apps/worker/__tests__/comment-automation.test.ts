@@ -281,6 +281,11 @@ vi.mock("../src/chat/handlers/send-message", () => ({
   recordDeliveredWhenNoReceipts: mockRecordDeliveredWhenNoReceipts,
 }))
 
+vi.mock("../src/lib/ai/reply-model", () => ({
+  createReplyModel: vi.fn(),
+  getProviderName: vi.fn(),
+}))
+
 vi.mock("../src/lib/is-bot-message-quota-reached", () => ({
   isBotMessageQuotaReached: mockIsBotMessageQuotaReached,
 }))

@@ -13,7 +13,7 @@ type OpenaiCompatibleAgentModel = Extract<
   { kind: "openaiCompatible" }
 >
 
-function isOpenaiCompatibleAgentModel(
+export function isOpenaiCompatibleAgentModel(
   model: AIAgentProviderModels[number],
 ): model is OpenaiCompatibleAgentModel {
   return "kind" in model && model.kind === "openaiCompatible"

@@ -1,20 +1,25 @@
-import type {
-  AIAgentModelConfig,
-  AIAgentOpenaiCompatibleProviderModel,
-  AIAgentProviderModels,
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
+import {
+  type AIAgentModelConfig,
+  type AIAgentOpenaiCompatibleProviderModel,
+  type AIAgentProviderModels,
+  isAiPlatformModelConfig,
 } from "@chatbotx.io/database/partials"
 import { defaultAIModels } from "@chatbotx.io/flow-config"
-import { generateText } from "ai"
-import { aiTimeouts, helpTexts, MAX_SUMMARY_LENGTH } from "../../constants"
+import type { LanguageModel } from "ai"
+import { aiTimeouts } from "../../constants"
 import { logger } from "../../logger"
-import { aiProviders } from "../../schemas/ai-model"
+import { byokAiProviders } from "../../schemas/ai-model"
 import { getCachedAIIntegration } from "../cache"
+import type { AIMessage } from "../cache/schema"
 import {
   createAIModelInstance,
   getOpenaiCompatibleAutoReplyIntegrationInDB,
   getOpenaiCompatibleIntegrationInDB,
 } from "../factory"
 import { createOpenaiCompatibleModelInstance } from "../openai-compatible"
+import { createPlatformLanguageModel } from "../platform/language-model"
+import { generateSummary } from "./summary-generation"
 
 type ProviderResult =
   | {
@@ -33,44 +38,144 @@ type ProviderResult =
       kind: "openaiCompatible"
       modelId: string
     }
+  | {
+      provider: "aiPlatform"
+      /** Checks and charges AI credits on each call. */
+      model: LanguageModel
+      kind: "aiPlatform"
+      attemptKey: string
+    }
 
 type LegacyProviderResult = Extract<ProviderResult, { kind: "legacy" }>
 
+export type SummaryResult =
+  | { success: true; summary: string }
+  | {
+      success: false
+      reason: "unavailable" | "providerError" | "invalidSummary"
+    }
+
 export async function summarizeConversation(props: {
   workspaceId: string
-  messages: Array<{ role: string; content: unknown }>
+  messages: Pick<AIMessage, "role" | "content">[]
   existingSummary?: string
   preferredModels?: AIAgentProviderModels
-}): Promise<string> {
-  const { workspaceId, messages, existingSummary, preferredModels } = props
+}): Promise<SummaryResult> {
+  const { workspaceId, preferredModels } = props
+  const attempted = new Set<string>()
+  let triedOwnKey = false
+  const deadline = AbortSignal.timeout(aiTimeouts.aiTotal)
+  // The retry budget is shared by the whole run, including fallbacks and splits.
+  const budget = { retries: 2, deadline }
+  let failure: SummaryResult = { success: false, reason: "unavailable" }
 
-  // 1. Find the best available AI integration, preferring the caller's AI Agent model.
-  const preferredProviderResult = await resolvePreferredProviderResult({
-    preferredModels,
-    workspaceId,
-  })
+  async function attempt(entry: ProviderResult): Promise<SummaryResult | null> {
+    const owner =
+      entry.kind === "openaiCompatible" ? entry.integration.id : entry.provider
+    const key =
+      entry.kind === "aiPlatform"
+        ? entry.attemptKey
+        : `${owner}:${entry.modelId}`
+    if (attempted.has(key) || deadline.aborted) {
+      return null
+    }
+    attempted.add(key)
+    if (entry.kind !== "aiPlatform") {
+      triedOwnKey = true
+    }
+    try {
+      const summary = await generateSummary(
+        modelOf(entry),
+        props.messages,
+        props.existingSummary,
+        budget,
+      )
+      return summary
+        ? { success: true, summary }
+        : { success: false, reason: "invalidSummary" }
+    } catch (error) {
+      const refusal = isAiPlatformError(error)
+      failure = {
+        success: false,
+        reason: refusal ? "unavailable" : "providerError",
+      }
+      logger.warn(
+        {
+          workspaceId,
+          provider: entry.provider,
+          reason: refusal ? error.reason : "providerError",
+        },
+        "[summarizer] Failed to generate summary",
+      )
+      return null
+    }
+  }
 
-  const legacyProviderResult = await Promise.any(
-    aiProviders.options.map(async (provider): Promise<LegacyProviderResult> => {
-      const integration = await getCachedAIIntegration({
-        workspaceId,
-        provider,
-        autoReply: true,
+  for (const model of preferredModels ?? []) {
+    const entry = await resolveChainEntry(model, workspaceId)
+    if (entry) {
+      const result = await attempt(entry)
+      if (result) {
+        return result
+      }
+    }
+  }
+
+  // Preserve the existing opt-in BYOK fallback for workspaces without a usable
+  // agent model. Do not try a different default after a BYOK request failed.
+  if (!(triedOwnKey || deadline.aborted)) {
+    const fallback = await resolveAnyProviderResult(workspaceId)
+    if (fallback) {
+      return (await attempt(fallback)) ?? failure
+    }
+  }
+  return failure
+}
+
+function modelOf(providerResult: ProviderResult): LanguageModel {
+  switch (providerResult.kind) {
+    case "aiPlatform":
+      return providerResult.model
+    case "openaiCompatible":
+      return createOpenaiCompatibleModelInstance({
+        integration: providerResult.integration,
+        modelId: providerResult.modelId,
       })
-      if (!integration) {
-        throw new Error(`no integration for ${provider}`)
-      }
-      return {
-        provider,
-        integration,
-        kind: "legacy",
-        modelId: defaultAIModels[provider as keyof typeof defaultAIModels],
-      }
-    }),
+    default:
+      return createAIModelInstance({
+        model: providerResult.integration,
+        provider: providerResult.provider,
+        modelId: providerResult.modelId,
+      })
+  }
+}
+
+/** Any connected auto-reply AI, when the agent's own models give none. */
+async function resolveAnyProviderResult(
+  workspaceId: string,
+): Promise<ProviderResult | null> {
+  const legacyProviderResult = await Promise.any(
+    byokAiProviders.options.map(
+      async (provider): Promise<LegacyProviderResult> => {
+        const integration = await getCachedAIIntegration({
+          workspaceId,
+          provider,
+          autoReply: true,
+        })
+        if (!integration) {
+          throw new Error(`no integration for ${provider}`)
+        }
+        return {
+          provider,
+          integration,
+          kind: "legacy",
+          modelId: defaultAIModels[provider as keyof typeof defaultAIModels],
+        }
+      },
+    ),
   ).catch(() => null)
 
-  const providerResult: ProviderResult | null =
-    preferredProviderResult ??
+  return (
     legacyProviderResult ??
     (await getOpenaiCompatibleAutoReplyIntegrationInDB({ workspaceId }).then(
       (integration) =>
@@ -83,131 +188,64 @@ export async function summarizeConversation(props: {
             }
           : null,
     ))
-
-  if (!providerResult) {
-    logger.warn(
-      { workspaceId },
-      "[summarizer] No active AI integration found for summarization",
-    )
-    return existingSummary || ""
-  }
-
-  const { provider: selectedProvider } = providerResult
-  const aiModel =
-    providerResult.kind === "openaiCompatible"
-      ? createOpenaiCompatibleModelInstance({
-          integration: providerResult.integration,
-          modelId: providerResult.modelId,
-        })
-      : createAIModelInstance({
-          model: providerResult.integration,
-          provider: providerResult.provider,
-          modelId: providerResult.modelId,
-        })
-
-  // 2. Build the prompt
-  const messagesToSummarize = messages
-    .map((m) => {
-      const content =
-        typeof m.content === "string" ? m.content : JSON.stringify(m.content)
-      return `${m.role}: ${content}`
-    })
-    .join("\n")
-
-  const prompt = existingSummary
-    ? [
-        helpTexts.summarizer.previousSummary(existingSummary),
-        helpTexts.summarizer.latestMessages,
-        messagesToSummarize,
-        helpTexts.summarizer.updateSummaryPrompt,
-      ].join("\n\n")
-    : [
-        helpTexts.summarizer.conversationHistory,
-        messagesToSummarize,
-        helpTexts.summarizer.newSummaryPrompt,
-      ].join("\n\n")
-
-  const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), aiTimeouts.aiStep)
-
-  try {
-    const { text } = await generateText({
-      model: aiModel,
-      prompt,
-      maxOutputTokens: 500,
-      temperature: 0.3,
-      abortSignal: controller.signal,
-    })
-
-    let finalSummary = text.trim()
-
-    // 3. Compression if too long
-    if (finalSummary.length > MAX_SUMMARY_LENGTH) {
-      const { text: compressedText } = await generateText({
-        model: aiModel,
-        prompt: helpTexts.summarizer.shortenPrompt(finalSummary),
-        maxOutputTokens: 400,
-        temperature: 0.2,
-        abortSignal: controller.signal,
-      })
-      finalSummary = compressedText.trim()
-    }
-
-    return finalSummary
-  } catch (error) {
-    logger.error(
-      { error, workspaceId, provider: selectedProvider },
-      "[summarizer] Failed to generate summary",
-    )
-    return existingSummary || ""
-  } finally {
-    clearTimeout(timeoutId)
-  }
+  )
 }
 
-async function resolvePreferredProviderResult(props: {
-  preferredModels?: AIAgentProviderModels
-  workspaceId: string
-}): Promise<ProviderResult | null> {
-  const { preferredModels, workspaceId } = props
-  if (!preferredModels?.length) {
-    return null
+async function resolveChainEntry(
+  preferredModel: AIAgentModelConfig,
+  workspaceId: string,
+): Promise<ProviderResult | null> {
+  if (isAiPlatformModelConfig(preferredModel)) {
+    try {
+      const platform = await createPlatformLanguageModel({
+        workspaceId,
+        step: { stepType: "aiGenerateText" },
+        modelId: preferredModel.model,
+      })
+      return {
+        provider: "aiPlatform",
+        model: platform.model,
+        kind: "aiPlatform",
+        // Aliases share a provider request, but a workspace key is a separate fallback.
+        attemptKey: `aiPlatform:${platform.provider}:${platform.providerModelId}`,
+      }
+    } catch (error) {
+      if (!isAiPlatformError(error)) {
+        throw error
+      }
+      return null
+    }
   }
 
-  for (const preferredModel of preferredModels) {
-    if (isOpenaiCompatibleProviderModel(preferredModel)) {
-      const integration = await getOpenaiCompatibleIntegrationInDB({
-        workspaceId,
-        id: preferredModel.integrationId,
-        autoReply: true,
-      })
-      if (integration?.enabled) {
-        return {
+  if (isOpenaiCompatibleProviderModel(preferredModel)) {
+    const integration = await getOpenaiCompatibleIntegrationInDB({
+      workspaceId,
+      id: preferredModel.integrationId,
+      autoReply: true,
+    })
+    return integration?.enabled
+      ? {
           provider: "openaiCompatible",
           integration,
           kind: "openaiCompatible",
           modelId: preferredModel.model,
         }
-      }
-      continue
-    }
+      : null
+  }
 
-    const integration = await getCachedAIIntegration({
-      workspaceId,
-      provider: preferredModel.provider,
-      autoReply: true,
-    })
-    if (integration) {
-      return {
+  const integration = await getCachedAIIntegration({
+    workspaceId,
+    provider: preferredModel.provider,
+    autoReply: true,
+  })
+  return integration
+    ? {
         provider: preferredModel.provider,
         integration,
         kind: "legacy",
         modelId: preferredModel.model,
       }
-    }
-  }
-
-  return null
+    : null
 }
 
 function isOpenaiCompatibleProviderModel(

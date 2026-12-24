@@ -25,7 +25,7 @@ import { runWritePlanDraftsStep } from "./handlers/write-plan-drafts"
 export type PostStudioHandler = (
   data: PostStudioJobData["data"],
   attemptsMade: number,
-) => Promise<void>
+) => Promise<void> | Promise<"profileUnavailable" | undefined>
 
 /**
  * Action to handler. A `Record` over every declared action: declaring an action

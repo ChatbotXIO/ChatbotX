@@ -1,5 +1,4 @@
 import type { Job } from "bullmq"
-import { UnrecoverableError } from "bullmq"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -512,7 +511,7 @@ describe("handleTranslateMessages", () => {
 
       await expect(
         run(undefined, { job: jobOnAttempt(0) }),
-      ).rejects.toBeInstanceOf(UnrecoverableError)
+      ).resolves.toBeUndefined()
 
       expect(appliedItems()).toEqual([])
     })
@@ -533,19 +532,19 @@ describe("handleTranslateMessages", () => {
         new TranslationIntegrationUnavailableError("gone"),
       )
 
-      await expect(run()).rejects.toBeInstanceOf(UnrecoverableError)
+      await expect(run()).resolves.toBeUndefined()
 
       expect(appliedItems()).toEqual([])
     })
 
-    test("an auth failure is unrecoverable: stored failed at once, no retry", async () => {
+    test("an auth failure is stored and the job completes", async () => {
       mocks.translateBatch.mockRejectedValue(
         new TranslationProviderError("integrationUnavailable", null),
       )
 
       await expect(
         run(undefined, { job: jobOnAttempt(0) }),
-      ).rejects.toBeInstanceOf(UnrecoverableError)
+      ).resolves.toBeUndefined()
 
       expect(appliedItems()[0]).toMatchObject({
         kind: "failed",
@@ -553,18 +552,47 @@ describe("handleTranslateMessages", () => {
       })
     })
 
-    test("an integration that cannot be resolved is stored failed and unrecoverable", async () => {
+    test("a missing integration is recorded and the job completes", async () => {
       mocks.resolveModel.mockRejectedValue(
         new TranslationIntegrationUnavailableError("gone"),
       )
 
-      await expect(run()).rejects.toBeInstanceOf(UnrecoverableError)
+      await expect(run()).resolves.toBeUndefined()
 
       expect(mocks.translateBatch).not.toHaveBeenCalled()
       expect(appliedItems()[0]).toMatchObject({
         kind: "failed",
         failureCode: "integrationUnavailable",
       })
+    })
+
+    test("Platform stops at exhaustion and preserves the first paid batch", async () => {
+      mocks.getSettings.mockResolvedValue({
+        enabled: true,
+        enabledAt: ENABLED_AT,
+        modelConfig: { kind: "aiPlatform", model: "" },
+      })
+      const ids = Array.from({ length: 22 }, (_, i) => ({
+        id: `m${i + 2}`,
+        createdAt: T2,
+      }))
+      mocks.translateBatch
+        .mockImplementationOnce(async (props: { items: { id: string }[] }) =>
+          props.items.map((item) => translated(item.id)),
+        )
+        .mockRejectedValueOnce(
+          new TranslationProviderError("creditsExhausted", null),
+        )
+
+      await expect(run(ids)).resolves.toBeUndefined()
+      expect(mocks.translateBatch).toHaveBeenCalledTimes(2)
+      const items = appliedItems()
+      expect(items.filter((item) => item.kind === "translated")).toHaveLength(
+        10,
+      )
+      expect(
+        items.filter((item) => item.failureCode === "creditsExhausted"),
+      ).toHaveLength(12)
     })
 
     test("a failing batch keeps what the other batch stored and fails only its own", async () => {
@@ -595,7 +623,7 @@ describe("handleTranslateMessages", () => {
       expect(items.filter((item) => item.kind === "failed")).toHaveLength(10)
     })
 
-    test("when both batches fail, a non-retryable failure is the one thrown", async () => {
+    test("a simultaneous auth failure does not hide a transient batch failure", async () => {
       const ids = Array.from({ length: 12 }, (_, i) => ({
         id: `m${i + 1}`,
         createdAt: T2,
@@ -616,9 +644,11 @@ describe("handleTranslateMessages", () => {
           ),
       )
 
-      await expect(run(ids, { job: jobOnAttempt(1) })).rejects.toBeInstanceOf(
-        UnrecoverableError,
-      )
+      await expect(run(ids, { job: jobOnAttempt(1) })).rejects.toMatchObject({
+        code: "providerError",
+      })
+      expect(appliedItems()).toHaveLength(2)
+      expect(appliedItems()[0]?.failureCode).toBe("integrationUnavailable")
     })
 
     test("each attempt has an overall deadline signal for all provider calls", async () => {

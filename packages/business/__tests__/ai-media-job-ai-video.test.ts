@@ -17,6 +17,12 @@ const state = vi.hoisted(() => ({
   findTimezone: vi.fn(),
 }))
 
+vi.mock("../src/ai-platform/workspace-service", () => ({
+  aiPlatformWorkspaceService: { getStatus: vi.fn() },
+}))
+vi.mock("../src/workspace/service", () => ({
+  workspaceService: { findById: vi.fn() },
+}))
 vi.mock("@chatbotx.io/redis", async () =>
   (await import("./helpers/post-ai-redis")).fakePostAiRedis(state.redisStore),
 )

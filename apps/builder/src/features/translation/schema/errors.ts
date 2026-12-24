@@ -9,6 +9,7 @@ import { z } from "zod"
 export const translationApiErrorCodes = z.enum([
   "disabled",
   "notConfigured",
+  "creditsExhausted",
   "integrationUnavailable",
   "unknownLanguage",
   "timeout",
@@ -31,6 +32,11 @@ export const TRANSLATION_API_ERRORS = {
     code: "translationNotConfigured",
     status: 422,
     message: "Choose an AI integration and model for translation first.",
+  },
+  creditsExhausted: {
+    code: "aiPlatformCreditsExhausted",
+    status: 402,
+    message: "No AI credits left.",
   },
   integrationUnavailable: {
     code: "translationIntegrationUnavailable",

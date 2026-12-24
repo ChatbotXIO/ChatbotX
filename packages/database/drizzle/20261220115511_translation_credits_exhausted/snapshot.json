@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e677ebec-1214-4bd3-846d-c929702835a6",
+  "prevIds": [
+    "9625d18e-8561-4691-8a2a-31fece8ce662",
+    "294471c3-76a6-4956-96d6-6ca5f4f788d8"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "messageTranslationFailureCode"
+      ],
+      "writes": [
+        "s|enum|public.messageTranslationFailureCode"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"messageTranslationFailureCode\"]",
+      "set": {
+        "values": [
+          "integrationUnavailable",
+          "timeout",
+          "providerError",
+          "rateLimited",
+          "unsafeOutput",
+          "creditsExhausted"
+        ]
+      }
+    }
+  ]
+}

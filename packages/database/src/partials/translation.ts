@@ -21,6 +21,7 @@ export const messageTranslationFailureCodes = z.enum([
   "providerError",
   "rateLimited",
   "unsafeOutput",
+  "creditsExhausted",
 ])
 export type MessageTranslationFailureCode = z.infer<
   typeof messageTranslationFailureCodes

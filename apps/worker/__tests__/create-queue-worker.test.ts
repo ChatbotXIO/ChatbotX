@@ -7,11 +7,18 @@ const state = vi.hoisted(() => ({
     options: Record<string, unknown>
   }[],
   listeners: new Map<string, (...args: never[]) => unknown>(),
+  withOperation: vi.fn((_context: unknown, run: () => Promise<unknown>) =>
+    run(),
+  ),
   close: vi.fn(async () => undefined),
   onShutdown: vi.fn(),
   requestShutdown: vi.fn(),
   loggerError: vi.fn(),
   isShutdownRequested: vi.fn(() => false),
+}))
+
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  withPlatformOperation: state.withOperation,
 }))
 
 vi.mock("bullmq", () => ({
@@ -68,6 +75,85 @@ describe("createQueueWorker", () => {
       concurrency: 30,
       removeOnComplete: { count: 1000 },
       removeOnFail: { count: 5000 },
+    })
+  })
+
+  test("correlates BullMQ redelivery and retries without storing chat content", async () => {
+    const process = vi.fn(async () => "done")
+    createQueueWorker("aiAgent", process)
+    const dispatch = state.captured[0]?.processor as (
+      job: unknown,
+      token: string,
+      signal: AbortSignal,
+    ) => Promise<string>
+    const signal = new AbortController().signal
+    const job = {
+      id: "7",
+      timestamp: 123,
+      attemptsMade: 0,
+      data: {
+        type: "processAutomatedResponse",
+        data: { conversationId: "33", message: "private" },
+      },
+    }
+    await expect(dispatch(job, "token", signal)).resolves.toBe("done")
+    expect(process).toHaveBeenCalledWith(job, "token", signal)
+    await dispatch({ ...job, attemptsStarted: 2 }, "token2", signal)
+    await dispatch({ ...job, attemptsMade: 1 }, "token3", signal)
+    await dispatch(
+      { ...job, timestamp: 456, data: { type: "processPendingEmbedding" } },
+      "token4",
+      signal,
+    )
+    const context = {
+      operationId: "bullmq:aiAgent:7:123",
+      feature: "processAutomatedResponse",
+      conversationId: "33",
+      jobId: "7",
+      background: false,
+      attempt: 1,
+    }
+    expect(state.withOperation.mock.calls.map(([op]) => op)).toEqual([
+      context,
+      context,
+      { ...context, attempt: 2 },
+      {
+        operationId: "bullmq:aiAgent:7:456",
+        feature: "processPendingEmbedding",
+        jobId: "7",
+        background: true,
+        attempt: 1,
+      },
+    ])
+  })
+
+  test("keeps unrelated queues on their original processor", () => {
+    const process = vi.fn()
+    createQueueWorker("notification", process)
+    expect(state.captured[0]?.processor).toBe(process)
+  })
+
+  test("uses only the internal id of a legacy conversation object", async () => {
+    createQueueWorker("integration", vi.fn())
+    const dispatch = state.captured[0]?.processor as (
+      job: unknown,
+    ) => Promise<unknown>
+    await dispatch({
+      id: "job1",
+      timestamp: 123,
+      attemptsMade: 0,
+      data: {
+        type: "sendFlow",
+        data: { conversationId: { id: "321", message: "private" } },
+      },
+    })
+    expect(state.withOperation.mock.calls[0]?.[0]).toEqual({
+      operationId: "bullmq:integration:job1:123",
+      jobId: "job1",
+      feature: "sendFlow",
+      conversationId: "321",
+      background: false,
+      attempt: 1,
     })
   })
 

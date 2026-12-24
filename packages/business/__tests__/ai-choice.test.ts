@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   openrouter: vi.fn(),
   savedChoices: vi.fn(),
   seedance: vi.fn(),
+  platform: vi.fn(),
   translation: vi.fn(),
 }))
 
@@ -53,6 +54,9 @@ vi.mock("../src/integration-muse/service", () => ({
 vi.mock("../src/integration-openai-compatible/service", () => ({
   integrationOpenaiCompatibleService: { listByWorkspaceId: mocks.compatible },
 }))
+vi.mock("../src/ai-platform/workspace-service", () => ({
+  aiPlatformWorkspaceService: { getStatus: mocks.platform },
+}))
 vi.mock("../src/translation/settings-service", () => ({
   inboxTranslationSettingsService: { get: mocks.translation },
 }))
@@ -79,6 +83,7 @@ beforeEach(() => {
   mocks.seedance.mockResolvedValue(undefined)
   mocks.elevenlabsVoices.mockResolvedValue([])
   mocks.translation.mockResolvedValue(null)
+  mocks.platform.mockResolvedValue({ enabled: false, available: false })
   mocks.savedChoices.mockResolvedValue({})
 })
 
@@ -137,7 +142,7 @@ describe("resolvePostAiModel", () => {
 
     expect(
       await resolvePostAiModel({ integrationId: "claude", workspaceId: W }),
-    ).toEqual({ model: "t", provider: "openai" })
+    ).toEqual({ model: "o", provider: "openai" })
   })
 
   test("an id that is neither a provider nor an integration id is no choice", async () => {
@@ -152,10 +157,10 @@ describe("resolvePostAiModel", () => {
         model: "m",
         workspaceId: W,
       }),
-    ).toEqual({ model: "t", provider: "openai" })
+    ).toEqual({ model: "o", provider: "openai" })
   })
 
-  test("the Inbox translation model is next, so existing users keep their behavior", async () => {
+  test("writing ignores the Inbox translation model", async () => {
     mocks.translation.mockResolvedValue({
       modelConfig: { model: "t", provider: "gemini" },
     })
@@ -163,7 +168,7 @@ describe("resolvePostAiModel", () => {
     mocks.claude.mockResolvedValue({ model: "c" })
 
     expect(await resolvePostAiModel({ workspaceId: W })).toEqual({
-      model: "t",
+      model: "g",
       provider: "gemini",
     })
   })
@@ -269,5 +274,37 @@ describe("resolvePostAiImageModel", () => {
       modelId: POST_AI_IMAGE_MODELS.gemini,
       provider: "gemini",
     })
+  })
+})
+
+test("Platform writing requires an explicit choice and never inherits translation billing", async () => {
+  mocks.platform.mockResolvedValue({
+    enabled: true,
+    available: true,
+    defaultModels: { chat: "writer" },
+    models: [{ model: "writer", capabilities: ["chat"] }],
+  })
+  mocks.translation.mockResolvedValue({
+    modelConfig: { kind: "aiPlatform", model: "" },
+  })
+  await expect(resolvePostAiModel({ workspaceId: W })).rejects.toMatchObject({
+    code: "aiNotConnected",
+  })
+  expect(mocks.translation).not.toHaveBeenCalled()
+  mocks.savedChoices.mockResolvedValue({
+    write: { integrationId: "aiPlatform", model: "@default" },
+  })
+  expect(await resolvePostAiModel({ workspaceId: W })).toEqual({
+    kind: "aiPlatform",
+    model: "",
+  })
+  mocks.openai.mockResolvedValue({ model: "own" })
+  mocks.platform.mockResolvedValue({
+    enabled: false,
+    defaultModels: {},
+    models: [],
+  })
+  await expect(resolvePostAiModel({ workspaceId: W })).rejects.toMatchObject({
+    code: "aiNotConnected",
   })
 })

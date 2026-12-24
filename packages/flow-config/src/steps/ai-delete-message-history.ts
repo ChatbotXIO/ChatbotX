@@ -17,6 +17,7 @@ export const aiDeleteMessageHistoryProvider = z.enum([
   "openrouter",
   "muse",
   "openaiCompatible",
+  "aiPlatform",
 ])
 export type AIDeleteMessageHistoryProvider = z.infer<
   typeof aiDeleteMessageHistoryProvider

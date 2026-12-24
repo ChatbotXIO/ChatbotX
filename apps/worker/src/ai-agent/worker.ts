@@ -1,3 +1,4 @@
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { runWithWebhookExecutionContext } from "@chatbotx.io/events/context"
 import {
   AIJobAction,
@@ -26,6 +27,7 @@ import { runWithOrphanedIntegrationCleanup } from "../integration/job-context"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import { isFinalAttempt } from "../lib/job-attempts"
+import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
@@ -73,10 +75,13 @@ function getRawJobType(data: unknown): string | undefined {
   return jobTypeSchema.safeParse(data).data?.type
 }
 
+const isPlatformBusy = (error: unknown): boolean =>
+  isAiPlatformError(error) && error.reason === "platformBusy"
+
 function startAIAgentWorker() {
   createQueueWorker(
     queueNames.enum.aiAgent,
-    async (job: Job<AIJobData>) => {
+    async (job: Job<AIJobData>, token) => {
       logger.debug(
         { jobId: job.id, type: getRawJobType(job.data) },
         "Worker received job",
@@ -106,7 +111,12 @@ function startAIAgentWorker() {
               )
               return
             case AIJobAction.processPendingEmbedding:
-              await processPendingEmbedding(jobData.data)
+              await deferOnLockContention(
+                job,
+                token,
+                () => processPendingEmbedding(jobData.data),
+                isPlatformBusy,
+              )
               return
             case AIJobAction.summarizeConversation:
               await handleSummarizeConversation(jobData.data)
@@ -115,7 +125,16 @@ function startAIAgentWorker() {
               await processConversationSource(jobData.data)
               return
             case AIJobAction.processConversationSourceEmbedding:
-              await processConversationSourceEmbedding(jobData.data)
+              await deferOnLockContention(
+                job,
+                token,
+                () =>
+                  processConversationSourceEmbedding(
+                    jobData.data,
+                    isFinalAttempt(job),
+                  ),
+                isPlatformBusy,
+              )
               return
             case AIJobAction.processAutomatedResponse:
               await processAutomatedResponseWithWebhookContext(jobData.data)

@@ -56,6 +56,7 @@ vi.mock("@chatbotx.io/ai/translation", () => ({
   TranslationIntegrationUnavailableError: state.IntegrationUnavailable,
 }))
 vi.mock("@chatbotx.io/business", () => ({
+  AI_DAILY_LIMIT_CODE: "aiDailyLimitReached",
   AI_NOT_CONNECTED_CODE: "aiNotConnected",
   AI_RATE_LIMITED_CODE: "aiRateLimited",
   AI_REQUEST_IN_PROGRESS_CODE: "aiRequestInProgress",
@@ -78,8 +79,9 @@ vi.mock("../src/lib/logger", () => ({
 }))
 
 const { failureHandlerOf } = await import("../src/post-studio/handlers")
-const { onPageProfileJobFailed, PageProfileBuildFailed, runBuildPageProfile } =
-  await import("../src/post-studio/handlers/build-page-profile")
+const { onPageProfileJobFailed, runBuildPageProfile } = await import(
+  "../src/post-studio/handlers/build-page-profile"
+)
 
 const PAGE_PROFILE_KEY = /^pageProfile:d1:0:[0-9a-f]{64}$/
 const PAGE_PROFILE_KEY_RETRY = /^pageProfile:d1:1:[0-9a-f]{64}$/
@@ -135,15 +137,34 @@ describe("runBuildPageProfile", () => {
       new state.HttpError(404),
       "destinationNotFound",
     ],
-  ])("%s is unrecoverable", async (_name, error, reason) => {
+    [
+      "an exhausted platform balance",
+      new state.ProviderFailure("creditsExhausted"),
+      "creditsExhausted",
+    ],
+    [
+      "a daily limit",
+      new state.HttpError(429, "aiDailyLimitReached"),
+      "aiDailyLimitReached",
+    ],
+  ])("%s settles the profile and requests a cooldown", async (_name, error, reason) => {
     state.build.mockRejectedValue(error)
-
-    const thrown = await runBuildPageProfile(DATA, deps as never, 0).catch(
-      (caught: unknown) => caught,
+    await expect(runBuildPageProfile(DATA, deps as never, 0)).resolves.toBe(
+      "profileUnavailable",
     )
+    expect(state.markBuildFailed).toHaveBeenCalledWith(REF)
+    expect(state.loggerWarn).toHaveBeenCalledWith(
+      { ...REF, reason },
+      "Page profile unavailable",
+    )
+  })
 
-    expect(thrown).toBeInstanceOf(UnrecoverableError)
-    expect(thrown).toMatchObject({ reason })
+  test("a failure to record the refusal can be retried", async () => {
+    state.build.mockRejectedValue(new state.IntegrationUnavailable())
+    state.markBuildFailed.mockRejectedValueOnce(new Error("write failed"))
+    await expect(runBuildPageProfile(DATA, deps as never, 0)).rejects.toThrow(
+      "write failed",
+    )
   })
 })
 
@@ -206,15 +227,6 @@ describe("runBuildPageProfile guard", () => {
     expect(keys[0]).toMatch(PAGE_PROFILE_KEY)
     expect(keys[1]).toMatch(PAGE_PROFILE_KEY_RETRY)
   })
-
-  test("a guard refusal for the day is a plain error: the job ends without the AI-not-connected reason", async () => {
-    const refused = new state.HttpError(429, "aiDailyLimitReached")
-    state.build.mockRejectedValue(refused)
-
-    await expect(runBuildPageProfile(DATA, deps as never, 0)).rejects.toBe(
-      refused,
-    )
-  })
 })
 
 describe("runBuildPageProfile order", () => {
@@ -224,7 +236,8 @@ describe("runBuildPageProfile order", () => {
 
     await expect(
       runBuildPageProfile(DATA, { ops: deps.ops, resolveModel } as never, 0),
-    ).rejects.toBeInstanceOf(UnrecoverableError)
+    ).resolves.toBe("profileUnavailable")
+    expect(state.markBuildFailed).toHaveBeenCalledWith(REF)
 
     expect(state.build).not.toHaveBeenCalled()
   })
@@ -245,30 +258,8 @@ describe("onPageProfileJobFailed", () => {
     expect(state.loggerError).not.toHaveBeenCalled()
   })
 
-  test("an unrecoverable error writes failed at once, even on the first try", async () => {
-    await onPageProfileJobFailed(
-      job(1),
-      new PageProfileBuildFailed("aiNotConnected", new Error("x")),
-    )
-
-    expect(state.markBuildFailed).toHaveBeenCalledWith(REF)
-  })
-
-  test.each([
-    [
-      "a destination that is gone",
-      new PageProfileBuildFailed("destinationNotFound", new Error("x")),
-      1,
-    ],
-    ["a failure that may pass", new state.ProviderError("rateLimited"), 2],
-    [
-      "no AI connected",
-      new PageProfileBuildFailed("aiNotConnected", new Error("x")),
-      1,
-    ],
-  ])("%s keeps the failed job as the dedupe marker: reads retry at most once per marker age", async (_name, error, attemptsMade) => {
-    await onPageProfileJobFailed(job(attemptsMade), error)
-
+  test("keeps a technical failure as the dedupe marker", async () => {
+    await onPageProfileJobFailed(job(2), new state.ProviderError("rateLimited"))
     expect(remove).not.toHaveBeenCalled()
   })
 

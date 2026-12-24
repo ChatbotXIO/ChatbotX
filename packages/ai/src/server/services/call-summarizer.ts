@@ -1,10 +1,16 @@
+import { aiPlatformWorkspaceService } from "@chatbotx.io/business/ai-platform"
 import { generateText, Output } from "ai"
 import { z } from "zod"
 import { aiTimeouts } from "../../constants"
 import { logger } from "../../logger"
 import { aiProviderLabels } from "../../models/post-ai-catalog"
-import { type AIProvider, aiProviders } from "../../schemas/ai-model"
+import {
+  type AIByokProvider,
+  type AIProvider,
+  byokAiProviders,
+} from "../../schemas/ai-model"
 import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
+import { createPlatformLanguageModel } from "../platform/language-model"
 
 /**
  * Excludes `openaiCompatible` (no fixed provider label for the picker); does
@@ -13,14 +19,14 @@ import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
  */
 
 export type CallSummaryProviderOption = {
-  /** The connected integration row's id — stable per workspace+provider. */
+  /** Integration row id or the stable aiPlatform identifier. */
   id: string
   provider: AIProvider
   label: string
 }
 
 /** Mirrors `defaultAIModels` (`packages/flow-config/src/steps/ai-generate-text.ts`) — kept as an independent copy since this feature has no flow-step context to read a model choice from. */
-const DEFAULT_SUMMARY_MODELS: Record<AIProvider, string> = {
+const DEFAULT_SUMMARY_MODELS: Record<AIByokProvider, string> = {
   openai: "gpt-5.4-mini",
   gemini: "gemini-3.5-flash",
   claude: "claude-sonnet-4-6",
@@ -33,16 +39,25 @@ export async function listConnectedCallSummaryProviders(
   workspaceId: string,
 ): Promise<CallSummaryProviderOption[]> {
   const results = await Promise.all(
-    aiProviders.options.map(async (provider) => {
+    byokAiProviders.options.map(async (provider) => {
       const integration = await getAIIntegrationInDB({ workspaceId, provider })
       return integration
         ? { id: integration.id, provider, label: aiProviderLabels[provider] }
         : null
     }),
   )
-  return results.filter(
-    (result): result is CallSummaryProviderOption => result !== null,
+  const options: CallSummaryProviderOption[] = results.filter(
+    (result) => result !== null,
   )
+  const status = await aiPlatformWorkspaceService.getStatus({ workspaceId })
+  if (status.enabled && status.available && status.defaultModels.chat) {
+    options.push({
+      id: "aiPlatform",
+      provider: "aiPlatform",
+      label: aiProviderLabels.aiPlatform,
+    })
+  }
+  return options
 }
 
 export type CallSummaryResult = {
@@ -73,22 +88,30 @@ export class CallSummaryProviderNotConnectedError extends Error {
   }
 }
 
+async function summaryModel(workspaceId: string, provider: AIProvider) {
+  if (provider === "aiPlatform") {
+    return (
+      await createPlatformLanguageModel({ workspaceId, capability: "chat" })
+    ).model
+  }
+  const integration = await getAIIntegrationInDB({ workspaceId, provider })
+  if (!integration) {
+    throw new CallSummaryProviderNotConnectedError(provider)
+  }
+  return createAIModelInstance({
+    model: integration,
+    provider,
+    modelId: DEFAULT_SUMMARY_MODELS[provider],
+  })
+}
+
 export async function generateCallSummary(props: {
   workspaceId: string
   provider: AIProvider
   transcriptText: string
 }): Promise<CallSummaryResult> {
   const { workspaceId, provider, transcriptText } = props
-  const integration = await getAIIntegrationInDB({ workspaceId, provider })
-  if (!integration) {
-    throw new CallSummaryProviderNotConnectedError(provider)
-  }
-
-  const aiModel = createAIModelInstance({
-    model: integration,
-    provider,
-    modelId: DEFAULT_SUMMARY_MODELS[provider],
-  })
+  const aiModel = await summaryModel(workspaceId, provider)
 
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), aiTimeouts.aiStep)
@@ -106,6 +129,9 @@ export async function generateCallSummary(props: {
       ].join("\n"),
       abortSignal: controller.signal,
     })
+    if (!summary.summary.trim()) {
+      throw new Error("Empty call summary")
+    }
     return {
       summary: summary.summary,
       ...(summary.keyPoints ? { keyPoints: summary.keyPoints } : {}),
@@ -113,7 +139,7 @@ export async function generateCallSummary(props: {
     }
   } catch (error) {
     logger.error(
-      { err: error, workspaceId, provider },
+      { workspaceId, provider },
       "[call-summarizer] Failed to generate call summary",
     )
     throw error

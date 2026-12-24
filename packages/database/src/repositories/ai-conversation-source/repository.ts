@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne } from "drizzle-orm"
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm"
 import type { DatabaseClient } from "../../client"
 import type {
   AIConversationSourceStatus,
@@ -111,11 +111,26 @@ export class ConversationSourceRepository {
   update(
     id: string,
     set: UpdateConversationSourceInput,
+    expected?: AiConversationSourceModel,
   ): Promise<AiConversationSourceModel | undefined> {
     return this.client
       .update(aiConversationSourceModel)
       .set({ ...set, updatedAt: set.updatedAt ?? new Date() })
-      .where(eq(aiConversationSourceModel.id, id))
+      .where(
+        and(
+          eq(aiConversationSourceModel.id, id),
+          expected &&
+            and(
+              eq(aiConversationSourceModel.workspaceId, expected.workspaceId),
+              eq(
+                aiConversationSourceModel.conversationId,
+                expected.conversationId,
+              ),
+              eq(aiConversationSourceModel.status, expected.status),
+              sql`date_trunc('milliseconds',${aiConversationSourceModel.updatedAt}) = ${expected.updatedAt.toISOString()}::timestamptz`,
+            ),
+        ),
+      )
       .returning()
       .then((rows) => rows[0])
   }

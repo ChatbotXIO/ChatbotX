@@ -46,6 +46,7 @@ import { useInboxListState } from "@/features/inboxes/provider/inbox-hook"
 import { useWorkspaceId } from "@/hooks/routing"
 import RecursiveDropdownMenu from "../components/recursive-dropdown-menu"
 import { resolveFlowValidationCodeKey } from "../flow-validation-message"
+import { useMenuAiPlatform } from "../hooks/use-menu-ai-platform"
 import { allSteps, DynamicStepEditor } from "../steps"
 import { ButtonStepEditor } from "../steps/button/editor"
 import { ErrorAlert } from "../steps/error-alert"
@@ -198,6 +199,7 @@ const NodeEditorMenu = memo(
     const whatsappFlows = useWhatsappFlow((s) => s.whatsappFlows)
     const messengerTemplates = useFlowTemplate((s) => s.messengerTemplates)
     const beforeStep = useWatch({ name: "beforeStep" })
+    const aiPlatform = useMenuAiPlatform()
 
     const [nodeMenus, setNodeMenus] = useState<MenuItem[]>([])
 
@@ -211,6 +213,7 @@ const NodeEditorMenu = memo(
             templates: { waTemplates: whatsappTemplates, messengerTemplates },
             flows: { waFlows: whatsappFlows },
             beforeStep,
+            aiPlatform,
           }),
         )
       } else {
@@ -225,6 +228,7 @@ const NodeEditorMenu = memo(
       whatsappFlows,
       messengerTemplates,
       beforeStep,
+      aiPlatform,
     ])
 
     return (

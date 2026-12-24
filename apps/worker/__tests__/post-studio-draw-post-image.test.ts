@@ -26,6 +26,7 @@ const state = vi.hoisted(() => {
     runGuardedAiCall: vi.fn(),
     findIntegration: vi.fn(),
     generateAiImage: vi.fn(),
+    platform: vi.fn(),
     resolveImageModel: vi.fn(),
     resolveModel: vi.fn(),
     resolveTranslationModel: vi.fn(),
@@ -40,6 +41,9 @@ vi.mock("@chatbotx.io/ai", () => ({
   contentRejectionOf: (error: { rejection?: object }) =>
     error.rejection ?? null,
   modelFailureFacts: (error: { facts?: object }) => error.facts ?? {},
+}))
+vi.mock("@chatbotx.io/ai/platform", () => ({
+  createPlatformImageModel: state.platform,
 }))
 vi.mock("@chatbotx.io/ai/server", () => ({
   aiIntegrationService: { findBy: state.findIntegration },
@@ -157,6 +161,29 @@ const sizeOf = async (bytes: Buffer) => {
 }
 
 describe("drawPostImage", () => {
+  test("a Platform image uses the billed model and its actual provider shape", async () => {
+    state.resolveImageModel.mockResolvedValue({
+      provider: "aiPlatform",
+      modelId: "poster",
+    })
+    state.platform.mockResolvedValue({
+      model: "billed",
+      modelId: "poster",
+      provider: "openai",
+    })
+    const result = await drawPostImage({ ...base, prompt: "Coffee" })
+    expect(result).toMatchObject({ mimeType: "image/jpeg" })
+    expect(state.generateAiImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: "billed",
+        prompt: "Coffee",
+        size: "1024x1536",
+      }),
+    )
+    expect(state.writeImagePrompt).not.toHaveBeenCalled()
+    expect(state.findIntegration).not.toHaveBeenCalled()
+  })
+
   test("no image AI resolves: imageModelUnavailable, nothing is called", async () => {
     state.resolveImageModel.mockResolvedValue(null)
 

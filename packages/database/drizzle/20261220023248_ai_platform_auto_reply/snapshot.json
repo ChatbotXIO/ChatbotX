@@ -1,0 +1,49 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9625d18e-8561-4691-8a2a-31fece8ce662",
+  "prevIds": [
+    "6c16c27f-2d9f-44ba-af8a-0f6a7187d4fd",
+    "fb8c7021-1f08-44ad-ac82-b4c4b748c789",
+    "f4792a3a-c0ef-413e-977c-a3fb0fec7de5"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Workspace",
+        "aiPlatformAutoReply"
+      ],
+      "writes": [
+        "s|col|public.Workspace.aiPlatformAutoReply",
+        "n|col|public.Workspace.aiPlatformAutoReply",
+        "e|col|public.Workspace.aiPlatformAutoReply"
+      ],
+      "reads": [
+        "n|tbl|public.Workspace",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Workspace",
+        "name": "aiPlatformAutoReply",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

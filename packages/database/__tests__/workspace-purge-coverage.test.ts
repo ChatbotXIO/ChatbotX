@@ -150,7 +150,7 @@ describe("workspace purge coverage", () => {
       }
     }
 
-    const registered = new Set([
+    const registered = new Set<string>([
       ...HEAVY_WORKSPACE_TABLES,
       ...PARTITIONED_WORKSPACE_TABLES.map(({ table }) => table),
       ...WORKSPACE_ANALYTICS_HYPERTABLES,
@@ -182,6 +182,8 @@ describe("workspace purge coverage", () => {
       "WorkspaceMac",
       "WorkspaceBotMessageUsage",
       "WorkspaceDeletionRecord",
+      "PlatformAiUsageDaily",
+      "PlatformAiCharge",
       "ResourceDeletionLog",
     ])
   })
@@ -194,7 +196,7 @@ describe("workspace purge coverage", () => {
     ]
     const uncovered = entriesByType("fks")
       .filter((foreignKey) => {
-        const columns = foreignKey.columns ?? []
+        const columns = indexColumns(foreignKey)
         return !support.some(
           (entry) =>
             entry.table === foreignKey.table &&
@@ -202,7 +204,7 @@ describe("workspace purge coverage", () => {
         )
       })
       .map((foreignKey) =>
-        key(foreignKey.table ?? "", foreignKey.columns ?? []),
+        key(foreignKey.table ?? "", indexColumns(foreignKey)),
       )
       .sort()
     const unexpected = uncovered.filter(

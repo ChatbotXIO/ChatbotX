@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   saveChoice: vi.fn(),
   savedChoices: vi.fn(),
   seedance: vi.fn(),
-  translation: vi.fn(),
+  platform: vi.fn(),
 }))
 
 vi.mock("../src/integration-gemini/service", () => ({
@@ -61,8 +61,8 @@ vi.mock("../src/integration-muse/service", () => ({
 vi.mock("../src/integration-openai-compatible/service", () => ({
   integrationOpenaiCompatibleService: { listByWorkspaceId: mocks.compatible },
 }))
-vi.mock("../src/translation/settings-service", () => ({
-  inboxTranslationSettingsService: { get: mocks.translation },
+vi.mock("../src/ai-platform/workspace-service", () => ({
+  aiPlatformWorkspaceService: { getStatus: mocks.platform },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   socialPostAiSettingsRepository: {
@@ -71,8 +71,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
-const { POST_AI_IMAGE_MODELS, postAiChoiceService, resolvePostAiSearchModel } =
-  await import("../src/social-post-ai/ai-choice.service")
+const {
+  assertVoiceName,
+  POST_AI_IMAGE_MODELS,
+  postAiChoiceService,
+  resolvePostAiSearchModel,
+} = await import("../src/social-post-ai/ai-choice.service")
 
 const W = "w1"
 const option = (value: string) => ({ label: value.toUpperCase(), value })
@@ -113,7 +117,7 @@ beforeEach(() => {
   mocks.elevenlabs.mockResolvedValue(undefined)
   mocks.seedance.mockResolvedValue(undefined)
   mocks.elevenlabsVoices.mockResolvedValue([])
-  mocks.translation.mockResolvedValue(null)
+  mocks.platform.mockResolvedValue({ enabled: false, available: false })
   mocks.savedChoices.mockResolvedValue({})
   mocks.saveChoice.mockResolvedValue(true)
 })
@@ -205,6 +209,17 @@ describe("options", () => {
 })
 
 describe("resolve", () => {
+  test("a Platform image choice does not load credits for writing or web search", async () => {
+    mocks.openai.mockResolvedValue({ model: "own" })
+    mocks.savedChoices.mockResolvedValue({
+      image: { integrationId: "aiPlatform", model: "@default" },
+    })
+
+    await postAiChoiceService.resolve({ task: "write", workspaceId: W })
+    await postAiChoiceService.resolveSearch(W)
+    expect(mocks.platform).not.toHaveBeenCalled()
+  })
+
   test("the order is override, then saved, then default", async () => {
     mocks.openai.mockResolvedValue({ model: "o-mini" })
     mocks.gemini.mockResolvedValue({ model: "g-fast" })
@@ -856,4 +871,61 @@ describe("the AI that searches the web", () => {
       }),
     ).toEqual({ model: "deepseek-m", provider: "deepseek" })
   })
+})
+
+test("Platform lists only usable tasks and tracks the real speech model on a stable alias", async () => {
+  mocks.platform.mockResolvedValue({
+    enabled: true,
+    available: true,
+    provider: "openai",
+    defaultModels: { textToSpeech: "voice-vn", imageGenerate: "art" },
+    models: [
+      {
+        model: "voice-vn",
+        providerModel: "tts-1",
+        capabilities: ["textToSpeech"],
+        creditPrice: { type: "perCall", perCall: 4 },
+      },
+      {
+        model: "art",
+        capabilities: ["imageGenerate"],
+        creditPrice: { type: "perCall", perCall: 10 },
+      },
+    ],
+  })
+  const choices = await postAiChoiceService.choices({ workspaceId: W, catalog })
+  expect(choices.voice.current).toBeNull()
+  expect(choices.voice.options[0]?.models[0]).toMatchObject({
+    value: "@default",
+    creditsPerCall: 4,
+  })
+  expect(choices.voice.options[0]?.models[0]?.voices).not.toContain("marin")
+  expect(choices.image.options[0]?.integrationId).toBe("aiPlatform")
+  expect(choices.write.options).toHaveLength(0)
+  await expect(
+    postAiChoiceService.update({
+      workspaceId: W,
+      catalog,
+      task: "voice",
+      choice: {
+        integrationId: "aiPlatform",
+        model: "voice-vn",
+        voice: "marin",
+      },
+    }),
+  ).rejects.toMatchObject({ field: "voice" })
+  mocks.savedChoices.mockResolvedValue({
+    image: { integrationId: "aiPlatform", model: "@default" },
+    voice: { integrationId: "aiPlatform", model: "voice-vn", voice: "alloy" },
+  })
+  const { image, voice } = await postAiChoiceService.inUse(W)
+  expect(image?.platformModel?.model).toBe("art")
+  if (!voice) {
+    throw new Error("Expected the saved Platform voice")
+  }
+  mocks.platform.mockClear()
+  await expect(
+    assertVoiceName({ workspaceId: W, resolved: voice, voiceName: "marin" }),
+  ).rejects.toMatchObject({ field: "voiceName" })
+  expect(mocks.platform).not.toHaveBeenCalled()
 })

@@ -17,7 +17,8 @@ import {
   AI_MESSAGE_HISTORY_LOOKBACK_MS,
   MAX_CONVERSATION_HISTORY,
   MAX_CONVERSATION_HISTORY_HARD_CAP,
-  MAX_SUMMARY_LENGTH,
+  RECENT_CONVERSATION_HISTORY,
+  SUMMARY_COOLDOWN_MS,
 } from "../../constants"
 import { logger } from "../../logger"
 import { aiContextStore } from "../cache/ai-context-store"
@@ -135,6 +136,20 @@ export function isSameContextMessage(
     existing.createdAt === incoming.createdAt &&
     serializeMessageContent(existing.content) ===
       serializeMessageContent(incoming.content)
+  )
+}
+
+/** The DB query replays up to 100 rows. Suppress just the consumed IDs so
+ * a delayed trigger between them can still enter the conversation. */
+export function rememberProcessedMessages(
+  previous: string[] | undefined,
+  messages: AIMessage[],
+): string[] {
+  const ids = messages.flatMap((message) =>
+    message.messageId ? [message.messageId] : [],
+  )
+  return [...new Set([...(previous ?? []), ...ids])].slice(
+    -MAX_CONVERSATION_HISTORY_HARD_CAP,
   )
 }
 
@@ -373,21 +388,34 @@ export const aiContextService = {
             ...msg,
             seq: index,
           }))
-          const modelMessages = this.mapContextToModelMessages(aiHistory)
-
-          const summary =
-            modelMessages.length > 0
-              ? await summarizeConversation({
-                  workspaceId,
-                  messages: modelMessages,
-                  preferredModels,
-                })
-              : ""
+          const older = aiHistory.slice(0, -RECENT_CONVERSATION_HISTORY)
+          const result = older.length
+            ? await summarizeConversation({
+                workspaceId,
+                messages: older,
+                preferredModels,
+              }).catch((err) => {
+                // A provider lookup can fail before generation starts. Keep
+                // the loaded rows available for this reply and the next one.
+                logger.error(
+                  { err, workspaceId, conversationId },
+                  "[ai-context-service] Initial summary unavailable",
+                )
+                return { success: false } as const
+              })
+            : null
 
           const nextContext = aiContextSchema.parse({
             markerMessageId: conversation.aiContextLastMessageId,
-            summary: summary.slice(0, MAX_SUMMARY_LENGTH),
-            history: aiHistory,
+            summary: result?.success ? result.summary : "",
+            history: result?.success
+              ? aiHistory.slice(older.length)
+              : aiHistory,
+            summarizedMessageIds: result?.success
+              ? rememberProcessedMessages([], older)
+              : [],
+            summaryRetryAfter:
+              result && !result.success ? Date.now() + SUMMARY_COOLDOWN_MS : 0,
             nextSeq: aiHistory.length,
             summarizing: false,
             needsResummarize: false,
@@ -424,6 +452,7 @@ export const aiContextService = {
    */
   async appendHistory(props: {
     conversationId: string
+    agentId?: string
     newMessages: ContextInputMessage[]
   }): Promise<AIContext | null> {
     const { conversationId, newMessages } = props
@@ -446,9 +475,13 @@ export const aiContextService = {
           )
           .filter((msg): msg is AIMessage => msg !== null)
 
-        let nextSeq = context.nextSeq
+        const processed = new Set(context.summarizedMessageIds)
+        let nextSeq = context.nextSeq ?? currentHistory.length
         let hasNewHistory = false
         for (const msg of normalizedNewMessages) {
+          if (msg.messageId && processed.has(msg.messageId)) {
+            continue
+          }
           const isDuplicate = currentHistory.some((h) =>
             isSameContextMessage(h, msg),
           )
@@ -487,8 +520,13 @@ export const aiContextService = {
           )
         }
 
-        const shouldSummarize = boundedHistory.length > MAX_CONVERSATION_HISTORY
-        const isSummarizing = context.summarizing === true
+        const shouldSummarize =
+          boundedHistory.length > MAX_CONVERSATION_HISTORY &&
+          (context.summaryRetryAfter ?? 0) <= Date.now()
+        const isSummarizing =
+          context.summarizing === true &&
+          Date.now() - (context.summarizingStartedAt ?? context.updatedAt) <
+            SUMMARY_COOLDOWN_MS
 
         if (shouldSummarize && isSummarizing) {
           logger.warn(
@@ -503,6 +541,15 @@ export const aiContextService = {
 
         await aiContextStore.update(conversationId, {
           history: boundedHistory,
+          ...(boundedHistory !== currentHistory && {
+            summarizedMessageIds: rememberProcessedMessages(
+              context.summarizedMessageIds,
+              currentHistory.slice(
+                0,
+                currentHistory.length - boundedHistory.length,
+              ),
+            ),
+          }),
           nextSeq,
           needsResummarize: shouldSummarize && isSummarizing,
         })
@@ -514,10 +561,11 @@ export const aiContextService = {
               type: AIJobAction.summarizeConversation,
               data: {
                 conversationId,
+                agentId: props.agentId,
               },
             },
             {
-              jobId: `summarize-${conversationId}`,
+              jobId: `summarize-${conversationId}-${boundedHistory[0]?.seq ?? "legacy"}`,
               removeOnComplete: true,
               removeOnFail: true,
             },

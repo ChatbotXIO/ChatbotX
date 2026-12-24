@@ -44,6 +44,15 @@ describe("userRepository", () => {
     })
   })
 
+  test("restricts the reseller email fallback by account and root tenant", async () => {
+    const filter = { tenantId: "1", id: "123", email: "owner@example.com" }
+    await userRepository.findIdByEmail(filter)
+    expect(mocks.findFirst).toHaveBeenCalledWith({
+      columns: { id: true },
+      where: filter,
+    })
+  })
+
   test("creates a verified credential account with a forced password change", async () => {
     const accountValues = vi.fn().mockResolvedValue(undefined)
     const returning = vi.fn().mockResolvedValue([{ id: "user-2" }])

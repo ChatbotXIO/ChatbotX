@@ -52,6 +52,9 @@ export const aiConversationSourceModel = pgTable(
     metadata: jsonb().$type<Record<string, unknown>>(),
     summary: text(),
     errorMessage: text(),
+    // Embedding model of this source's chunks, as `provider:model`; same rule
+    // as `AIFile.embeddingModelKey`. NULL = embedded before the column existed.
+    embeddingModelKey: text(),
   },
   (table) => [
     index("AIConversationSource_lookup_idx").using(

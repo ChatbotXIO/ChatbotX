@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./models": "./src/models/index.ts",
+    "./platform": "./src/server/platform/index.ts",
     "./feed-post-writer": "./src/server/feed-post-writer.ts",
     "./post-studio": "./src/server/post-studio.ts",
     "./post-writer": "./src/server/post-writer.ts",

@@ -1,0 +1,1 @@
+ALTER TYPE "messageTranslationFailureCode" ADD VALUE 'creditsExhausted';

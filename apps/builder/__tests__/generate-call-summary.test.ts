@@ -117,10 +117,11 @@ describe("generateCallSummaryForCall", () => {
     expect(mocks.generateCallSummary).not.toHaveBeenCalled()
   })
 
-  test("without a provider it uses the only connected one", async () => {
+  test("without a provider it uses the only BYOK even with Platform available", async () => {
     mocks.getTranscriptTextForCall.mockResolvedValueOnce("text")
     mocks.listConnectedCallSummaryProviders.mockResolvedValueOnce([
       { id: "1", provider: "gemini", label: "Gemini" },
+      { id: "aiPlatform", provider: "aiPlatform", label: "AI Platform" },
     ])
     mocks.generateCallSummary.mockResolvedValueOnce({ summary: "ok" })
 
@@ -145,6 +146,21 @@ describe("generateCallSummaryForCall", () => {
       generateCallSummaryForCall({ workspaceId: "ws-1", callId: "call-1" }),
     ).rejects.toMatchObject({
       code: "callSummaryProviderNotConnected",
+      httpStatusCode: 422,
+    })
+    expect(mocks.generateCallSummary).not.toHaveBeenCalled()
+  })
+
+  test("Platform-only calls require an explicit choice before spending credits", async () => {
+    mocks.getTranscriptTextForCall.mockResolvedValueOnce("text")
+    mocks.listConnectedCallSummaryProviders.mockResolvedValueOnce([
+      { id: "aiPlatform", provider: "aiPlatform", label: "AI Platform" },
+    ])
+
+    await expect(
+      generateCallSummaryForCall({ workspaceId: "ws-1", callId: "call-1" }),
+    ).rejects.toMatchObject({
+      code: "callSummaryProviderRequired",
       httpStatusCode: 422,
     })
     expect(mocks.generateCallSummary).not.toHaveBeenCalled()

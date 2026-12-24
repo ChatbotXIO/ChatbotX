@@ -61,11 +61,12 @@ export const deferOnLockContention = async <T>(
   job: DeferrableJob,
   token: string | undefined,
   process: () => Promise<T>,
+  isContention: (error: unknown) => boolean = isLockAcquisitionError,
 ): Promise<T> => {
   try {
     return await process()
   } catch (error) {
-    if (!isLockAcquisitionError(error) || token === undefined) {
+    if (!isContention(error) || token === undefined) {
       throw error
     }
     const deferral = deferralsSoFar(job)
@@ -75,7 +76,7 @@ export const deferOnLockContention = async <T>(
     const delayMs = lockContentionDelayMs(deferral)
     logger.warn(
       { err: error, jobId: job.id, jobName: job.name, deferral, delayMs },
-      "Distributed lock contention; deferring job instead of failing it",
+      "Contention for shared capacity, deferring job",
     )
     await job.moveToDelayed(Date.now() + delayMs, token)
     throw new DelayedError()

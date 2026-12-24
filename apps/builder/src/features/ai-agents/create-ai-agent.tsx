@@ -1,7 +1,10 @@
 "use client"
 
 import { aiChatProviders, openaiCompatiblePresetConfigs } from "@chatbotx.io/ai"
-import { aiMessageRoles } from "@chatbotx.io/database/partials"
+import {
+  aiMessageRoles,
+  isAiPlatformModelConfig,
+} from "@chatbotx.io/database/partials"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { SliderField } from "@chatbotx.io/ui/components/form/slider-field"
@@ -42,21 +45,28 @@ import {
   type CreateAIAgentRequest,
   createAIAgentRequest,
 } from "@/features/ai-agents/schema/action"
+import type { AiPlatformStatusResource } from "@/features/ai-platform/schema/public"
 import { AIToolMultiSelect } from "@/features/ai-tools/components/ai-tool-multi-select"
 import type { IntegrationOpenaiCompatibleResource } from "@/features/integration-openai-compatible/schema/resource"
 import {
   AIActionsField,
   type AIAgentActionOptions,
 } from "./components/ai-actions-field"
+import {
+  AiAgentPlatformModelField,
+  buildAgentPlatformModels,
+} from "./components/ai-platform-model-field"
 import { WebSearchAuthorizedDomainsField } from "./components/web-search-authorized-domains-field"
 import {
   buildOpenaiCompatibleAgentModels,
   getOpenaiCompatibleIntegrationLabel,
+  isOpenaiCompatibleAgentModel,
   shouldUseCustomOpenaiCompatibleModelInput,
 } from "./openai-compatible-models"
 
 type CreateAIAgentDialogProps = {
   workspaceId: string
+  aiPlatform: AiPlatformStatusResource
   openaiCompatibleIntegrations: IntegrationOpenaiCompatibleResource[]
   actionOptions: AIAgentActionOptions
   onSuccess?: () => void
@@ -64,6 +74,7 @@ type CreateAIAgentDialogProps = {
 
 export function CreateAIAgentDialog({
   workspaceId,
+  aiPlatform,
   openaiCompatibleIntegrations,
   actionOptions,
   onSuccess,
@@ -108,6 +119,7 @@ export function CreateAIAgentDialog({
           isRichResponse: false,
           messages: [],
           models: [
+            ...buildAgentPlatformModels(aiPlatform),
             ...aiChatProviders.map((provider) => ({
               provider: provider.provider,
               model: provider.defaultModel,
@@ -219,7 +231,16 @@ export function CreateAIAgentDialog({
                     }}
                   >
                     {modelFields.map((field, index) => {
-                      if ("kind" in field) {
+                      if (isAiPlatformModelConfig(field)) {
+                        return (
+                          <AiAgentPlatformModelField
+                            key={field.id}
+                            name={`models.${index}.model`}
+                            status={aiPlatform}
+                          />
+                        )
+                      }
+                      if (isOpenaiCompatibleAgentModel(field)) {
                         const integration = openaiCompatibleIntegrations.find(
                           (item) => item.id === field.integrationId,
                         )

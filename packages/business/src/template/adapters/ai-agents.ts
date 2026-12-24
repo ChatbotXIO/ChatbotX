@@ -82,6 +82,9 @@ const readContent = async (
 type AIAgentModelConfig =
   | { provider: string; model: string }
   | { kind: "openaiCompatible"; integrationId: string; model: string }
+  // No reference to remap: the installing workspace runs it on its own AI
+  // Platform settings (or skips it when AI Platform is off there).
+  | { kind: "aiPlatform"; model: string }
 
 /** The category an agent's `<prefix>:<id>` tool pulls in when the agent is exported. */
 const TOOL_PREFIX_CATEGORY = {

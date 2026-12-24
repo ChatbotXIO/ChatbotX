@@ -18,6 +18,7 @@ import { distributedLock } from "@chatbotx.io/redis"
 import type { AIJobProcessHandoffReentry } from "@chatbotx.io/worker-config"
 import { isStepCount, streamText } from "ai"
 import { normalizeError } from "universal-error-normalizer"
+import { orderAutoReplyModels } from "../../../lib/ai/auto-reply-models"
 import { createReplyModel, getProviderName } from "../../../lib/ai/reply-model"
 import { detectConversationAndContactInbox } from "../../../lib/db"
 import { logger } from "../../../lib/logger"
@@ -141,6 +142,7 @@ export async function processHandoffReentry(
   }
 
   const workspace = await workspaceService.findById({
+    fresh: true,
     id: conversation.workspaceId,
   })
   if (!workspaceService.isActiveNow(workspace)) {
@@ -252,11 +254,16 @@ export async function processHandoffReentry(
         return
       }
 
-      const providers = aiAgent.models as AIAgentProviderModels
+      const providers = orderAutoReplyModels(
+        aiAgent.models as AIAgentProviderModels,
+        workspace,
+      )
+      const attemptedModels = new Set<string>()
       for (const providerInfo of providers) {
         const provider = getProviderName(providerInfo)
         const modelId = providerInfo.model
         const modelConfig = await createReplyModel({
+          attemptedModels,
           workspaceId: conversation.workspaceId,
           providerInfo,
         })

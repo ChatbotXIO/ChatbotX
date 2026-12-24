@@ -675,6 +675,10 @@ an endpoint's scope.
   `read_only` tokens), and `getRequest` only returns
   the stored payload (which may hold personal data) with `includePayload=true`. A token scoped to `["integrations"]`
   is not authorized for channel configuration or operations.
+  `GET`/`PATCH /v1/ai-platform` (also scope `integrations`) read and switch the
+  workspace's AI Platform; prices and balances are in AI credits (1 credit =
+  $0.001), the cost price and the markup are never returned, and `remaining`
+  may be slightly negative.
 
 - **Conversation routing and AI hand-over** — `POST
   /v1/conversations/{id}/thread-control` (`action` take/release/pass/sync; scope `inbox`)

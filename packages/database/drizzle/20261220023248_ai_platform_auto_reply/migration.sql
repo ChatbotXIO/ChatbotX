@@ -1,0 +1,1 @@
+ALTER TABLE "Workspace" ADD COLUMN "aiPlatformAutoReply" boolean DEFAULT false NOT NULL;

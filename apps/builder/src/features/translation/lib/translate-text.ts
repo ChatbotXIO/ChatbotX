@@ -14,7 +14,7 @@ import {
   UnsafeTranslationOutputError,
 } from "@chatbotx.io/business"
 import type { AIAgentModelConfig } from "@chatbotx.io/database/partials"
-import { getChildLogger, toLogSafeError } from "@chatbotx.io/logger"
+import { getChildLogger } from "@chatbotx.io/logger"
 import type { TranslationApiErrorCode } from "../schema/errors"
 
 const logger = getChildLogger("translation")
@@ -108,7 +108,6 @@ export async function translateText(props: {
     const code = toTranslationFailureCode(error)
     logger.warn(
       {
-        err: toLogSafeError(error),
         workspaceId,
         action: "translateText",
         reason: code,

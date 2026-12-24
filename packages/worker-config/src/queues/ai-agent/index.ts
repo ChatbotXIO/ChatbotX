@@ -50,6 +50,8 @@ export const AIJobAction = {
 } as const
 
 export const aiJobSummarizeConversationDataSchema = z.object({
+  // Older jobs only have the conversation. Resolve the current model chain at execution.
+  agentId: z.string().min(1).optional(),
   conversationId: z.string().min(1),
 })
 
@@ -60,7 +62,12 @@ const aiJobProcessFileSchema = z.object({
 
 const aiJobProcessPendingEmbeddingSchema = z.object({
   type: z.literal(AIJobAction.processPendingEmbedding),
-  data: z.object({ aiEmbeddingId: z.string().min(1) }),
+  data: z.object({
+    aiEmbeddingId: z.string().min(1),
+    runId: z.string().min(1).optional(),
+    modelKey: z.string().min(1).optional(),
+    claimRetry: z.number().int().nonnegative().optional(),
+  }),
 })
 
 const aiJobSummarizeConversationSchema = z.object({
@@ -75,7 +82,10 @@ const aiJobProcessConversationSourceSchema = z.object({
 
 const aiJobProcessConversationSourceEmbeddingSchema = z.object({
   type: z.literal(AIJobAction.processConversationSourceEmbedding),
-  data: z.object({ conversationEmbeddingId: z.string().min(1) }),
+  data: z.object({
+    conversationEmbeddingId: z.string().min(1),
+    claimRetry: z.number().int().nonnegative().optional(),
+  }),
 })
 
 const aiJobProcessAutomatedResponseSchema = z.object({
