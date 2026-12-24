@@ -8,6 +8,7 @@ import {
   MAX_HOURLY_TIME_REPORT_DAYS,
   MAX_TIME_REPORT_INBOXES,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
+import { formatCurrencyValue } from "@/features/integration-google-ads/lib/stats-format"
 
 export type AdsTimeBucket = AdsTimeReport["buckets"][number]
 export type AdsTimeNetwork = NonNullable<
@@ -35,14 +36,18 @@ export const FROM_HOURS: readonly number[] = Array.from(
 export const TO_HOURS: readonly number[] = FROM_HOURS.map((hour) => hour + 1)
 export const WHOLE_DAY_HOURS: AdsTimeHours = { fromHour: 0, toHour: 24 }
 
-/** The URL's hours, or the whole days when a one-day range ends before it starts. */
+/**
+ * The URL's hours, or the whole days when a one-day range ends before it
+ * starts. Only the two hours are returned: callers pass the whole URL state,
+ * whose raw `from`/`to` must never be spread over the resolved range.
+ */
 export const rangeHours = (
   range: { from: string; to: string },
-  hours: AdsTimeHours,
+  { fromHour, toHour }: AdsTimeHours,
 ): AdsTimeHours =>
-  range.from === range.to && hours.toHour <= hours.fromHour
+  range.from === range.to && toHour <= fromHour
     ? WHOLE_DAY_HOURS
-    : hours
+    : { fromHour, toHour }
 
 /** The instants the Time report is asked for: the range's local days and hours in the workspace timezone. */
 export function timeReportInstants(
@@ -190,7 +195,5 @@ export const formatRevenue = (
   revenue === null
     ? null
     : revenue.map(({ amount, currency }) =>
-        new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-          Number(amount),
-        ),
+        formatCurrencyValue(locale, amount, currency),
       )
