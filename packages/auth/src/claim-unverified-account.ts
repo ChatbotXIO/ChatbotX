@@ -1,5 +1,5 @@
 import { isPlaceholderEmail } from "@chatbotx.io/utils/placeholder-email"
-import type { BetterAuthOptions } from "better-auth"
+import type { AuthContext, BetterAuthOptions } from "better-auth"
 import { env } from "./keys"
 import { logger } from "./logger"
 import { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
@@ -13,6 +13,98 @@ type AccountCreateBeforeHook = NonNullable<
 >
 
 const CREDENTIAL_PROVIDER = "credential"
+
+/** MCP/OAuth grants: deleting their session only nulls `sessionId`. */
+const OAUTH_GRANT_MODELS = [
+  "oauthRefreshToken",
+  "oauthAccessToken",
+  "oauthConsent",
+] as const
+
+/**
+ * The part of better-auth's context the cleanup needs. Narrow on purpose: the
+ * full `AuthContext` of a configured instance is not assignable to the default
+ * one (its options type differs).
+ */
+type AccessContext = {
+  adapter: Pick<AuthContext["adapter"], "deleteMany">
+  internalAdapter: Pick<
+    AuthContext["internalAdapter"],
+    "deleteAccount" | "findAccounts" | "findUserById" | "updateUser"
+  >
+}
+
+/**
+ * Removes the access gained before anyone proved the mailbox: every session and
+ * OAuth grant of the user, and the given account rows. Sessions and grants go
+ * first, so a later failure does not leave them alive, and again after the
+ * account rows, also when removing one fails, for a sign-in made while they
+ * were still there. Returns the number of revoked sessions.
+ *
+ * This repo configures no `secondaryStorage`, so database rows are the only
+ * session store. `internalAdapter.listSessions` is capped by the core adapter's
+ * default findMany limit, so delete by userId on the raw adapter.
+ */
+const removeUnprovenAccess = async (
+  { adapter, internalAdapter }: AccessContext,
+  userId: string,
+  accounts: { id: string }[],
+): Promise<number> => {
+  const where = [{ field: "userId", value: userId }]
+  const revokeSessions = () => adapter.deleteMany({ model: "session", where })
+  const revokeGrants = async () => {
+    for (const model of OAUTH_GRANT_MODELS) {
+      await adapter.deleteMany({ model, where })
+    }
+  }
+  let revokedSessions = await revokeSessions()
+  await revokeGrants()
+  try {
+    for (const row of accounts) {
+      await internalAdapter.deleteAccount(row.id)
+    }
+  } catch (error) {
+    // A failure in `finally` would replace this error.
+    logger.error({ err: error, userId }, "Removing an unproven account failed")
+    throw error
+  } finally {
+    revokedSessions += await revokeSessions()
+    await revokeGrants()
+  }
+  return revokedSessions
+}
+
+/**
+ * Runs after a password reset. The reset token was mailed, so using it proves
+ * the mailbox and verifies the user. For an unverified user that is the first
+ * proof of ownership, so (as for a social claim) earlier access is removed
+ * first, keeping only the `credential` account; a removal failure throws and
+ * leaves the user unverified. A verified user is left untouched.
+ */
+export const verifyEmailAfterPasswordReset = async (
+  context: AccessContext,
+  userId: string,
+): Promise<void> => {
+  // Read now: the endpoint's copy of the user predates the password hashing.
+  const user = await context.internalAdapter.findUserById(userId)
+  if (!user) {
+    throw new Error("Cannot verify an unknown user")
+  }
+  if (user.emailVerified) {
+    return
+  }
+  const accounts = await context.internalAdapter.findAccounts(userId)
+  const unproven = accounts.filter(
+    (account) => account.providerId !== CREDENTIAL_PROVIDER,
+  )
+  const revokedSessions = await removeUnprovenAccess(context, userId, unproven)
+  await context.internalAdapter.updateUser(userId, { emailVerified: true })
+
+  logger.info(
+    { userId, removedAccounts: unproven.length, revokedSessions },
+    "Unverified account verified by a password reset",
+  )
+}
 
 /**
  * `createOAuthUser` inserts the user and its first account in the same request,
@@ -128,7 +220,8 @@ const PROMOTES_TO_VERIFIED = new Set([
  * proof of ownership, so every earlier login method (password or social) and
  * every session on that placeholder is untrusted and removed before the link —
  * otherwise a pre-registered login would keep working once the real owner's
- * sign-in marks the user verified.
+ * sign-in marks the user verified. MCP/OAuth grants are removed with them, so
+ * connected clients have to be authorized again.
  *
  * After a Facebook claim the user still has `emailVerified: false` (only Google,
  * Apple and the generic OIDC provider promote a user to verified), so a later Google
@@ -195,17 +288,11 @@ export const claimUnverifiedAccountBeforeLink: AccountCreateBeforeHook = async (
     throw new Error("The provider did not attest the email address")
   }
 
-  for (const row of others) {
-    await internalAdapter.deleteAccount(row.id)
-  }
-
-  // This repo configures no `secondaryStorage`, so database rows are the only
-  // session store. `internalAdapter.listSessions` is capped by the core
-  // adapter's default findMany limit, so delete by userId on the raw adapter.
-  const revokedSessions = await context.context.adapter.deleteMany({
-    model: "session",
-    where: [{ field: "userId", value: userId }],
-  })
+  const revokedSessions = await removeUnprovenAccess(
+    context.context,
+    userId,
+    others,
+  )
   if (shouldPromote) {
     await internalAdapter.updateUser(userId, { emailVerified: true })
   }
