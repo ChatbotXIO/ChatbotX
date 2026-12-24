@@ -6772,7 +6772,7 @@
     "list": {
       "inboxes": "收件匣",
       "allInboxes": "所有收件匣（自動）",
-      "inboxCount": "{count, plural, other {# 個收件匣}}"
+      "inboxCount": "{count, plural, one {# 個收件匣} other {# 個收件匣}}"
     },
     "messages": {
       "title": "訊息",
@@ -6798,7 +6798,7 @@
       },
       "summary": {
         "all": "從所有收件匣傳送{events}，包含您之後連接的收件匣。",
-        "selected": "{count, plural, other {從所選的 # 個收件匣傳送{events}。}}"
+        "selected": "{count, plural, one {從所選的 1 個收件匣傳送{events}。} other {從所選的 # 個收件匣傳送{events}。}}"
       },
       "receipts": {
         "read": {
@@ -6846,7 +6846,7 @@
       "empty": "尚無投遞。",
       "emptyHint": "當訊息事件與此 webhook 相符時，投遞會顯示在這裡。",
       "error": "無法載入投遞。",
-      "attempts": "{count, plural, other {# 次嘗試}}",
+      "attempts": "{count, plural, one {# 次嘗試} other {# 次嘗試}}",
       "lastError": "最近一次錯誤",
       "responseStatus": "您的端點回傳了 HTTP {status}。",
       "payload": "已傳送的內容",

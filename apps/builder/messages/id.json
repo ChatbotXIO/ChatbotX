@@ -6726,7 +6726,7 @@
     "list": {
       "inboxes": "Kotak Masuk",
       "allInboxes": "Semua kotak masuk (otomatis)",
-      "inboxCount": "{count, plural, other {# kotak masuk}}"
+      "inboxCount": "{count, plural, one {# kotak masuk} other {# kotak masuk}}"
     },
     "messages": {
       "title": "Pesan",
@@ -6752,7 +6752,7 @@
       },
       "summary": {
         "all": "Mengirim {events} dari semua kotak masuk, termasuk yang Anda hubungkan nanti.",
-        "selected": "{count, plural, other {Mengirim {events} dari # kotak masuk yang dipilih.}}"
+        "selected": "{count, plural, one {Mengirim {events} dari 1 kotak masuk yang dipilih.} other {Mengirim {events} dari # kotak masuk yang dipilih.}}"
       },
       "receipts": {
         "read": {
@@ -6800,7 +6800,7 @@
       "empty": "Belum ada pengiriman.",
       "emptyHint": "Pengiriman muncul di sini setelah peristiwa pesan cocok dengan webhook ini.",
       "error": "Pengiriman tidak dapat dimuat.",
-      "attempts": "{count, plural, other {# percobaan}}",
+      "attempts": "{count, plural, one {# percobaan} other {# percobaan}}",
       "lastError": "Kesalahan terakhir",
       "responseStatus": "Endpoint Anda menjawab dengan HTTP {status}.",
       "payload": "Yang dikirim",

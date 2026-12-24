@@ -9786,7 +9786,7 @@
     "list": {
       "inboxes": "收件箱",
       "allInboxes": "所有收件箱（自动）",
-      "inboxCount": "{count, plural, other {# 个收件箱}}"
+      "inboxCount": "{count, plural, one {# 个收件箱} other {# 个收件箱}}"
     },
     "messages": {
       "title": "消息",
@@ -9812,7 +9812,7 @@
       },
       "summary": {
         "all": "从所有收件箱发送{events}，包括你之后连接的收件箱。",
-        "selected": "{count, plural, other {从所选的 # 个收件箱发送{events}。}}"
+        "selected": "{count, plural, one {从所选的 1 个收件箱发送{events}。} other {从所选的 # 个收件箱发送{events}。}}"
       },
       "receipts": {
         "read": {
@@ -9860,7 +9860,7 @@
       "empty": "暂无投递。",
       "emptyHint": "当消息事件与此 webhook 匹配时，投递会显示在这里。",
       "error": "无法加载投递。",
-      "attempts": "{count, plural, other {# 次尝试}}",
+      "attempts": "{count, plural, one {# 次尝试} other {# 次尝试}}",
       "lastError": "最近一次错误",
       "responseStatus": "你的端点返回了 HTTP {status}。",
       "payload": "已发送的内容",

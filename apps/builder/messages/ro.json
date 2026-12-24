@@ -6726,7 +6726,7 @@
     "list": {
       "inboxes": "Inbox-uri",
       "allInboxes": "Toate inbox-urile (automat)",
-      "inboxCount": "{count, plural, one {# inbox} few {# inbox-uri} other {# de inbox-uri}}"
+      "inboxCount": "{count, plural, one {# inbox} other {# de inbox-uri}}"
     },
     "messages": {
       "title": "Mesaje",
@@ -6752,7 +6752,7 @@
       },
       "summary": {
         "all": "Trimite {events} din toate inbox-urile, inclusiv din cele pe care le conectezi mai târziu.",
-        "selected": "{count, plural, one {Trimite {events} dintr-un inbox selectat.} few {Trimite {events} din # inbox-uri selectate.} other {Trimite {events} din # de inbox-uri selectate.}}"
+        "selected": "{count, plural, one {Trimite {events} dintr-un inbox selectat.} other {Trimite {events} din # de inbox-uri selectate.}}"
       },
       "receipts": {
         "read": {
@@ -6800,7 +6800,7 @@
       "empty": "Încă nu există livrări.",
       "emptyHint": "Livrările apar aici de îndată ce un eveniment de mesaj se potrivește cu acest webhook.",
       "error": "Livrările nu au putut fi încărcate.",
-      "attempts": "{count, plural, one {# încercare} few {# încercări} other {# de încercări}}",
+      "attempts": "{count, plural, one {# încercare} other {# de încercări}}",
       "lastError": "Ultima eroare",
       "responseStatus": "Endpointul tău a răspuns cu HTTP {status}.",
       "payload": "Ce a fost trimis",

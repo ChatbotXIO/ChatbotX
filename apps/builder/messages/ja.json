@@ -6703,7 +6703,7 @@
     "list": {
       "inboxes": "受信箱",
       "allInboxes": "すべての受信箱（自動）",
-      "inboxCount": "{count, plural, other {# 件の受信箱}}"
+      "inboxCount": "{count, plural, one {# 件の受信箱} other {# 件の受信箱}}"
     },
     "messages": {
       "title": "メッセージ",
@@ -6729,7 +6729,7 @@
       },
       "summary": {
         "all": "後から接続するものを含め、すべての受信箱から{events}を送信します。",
-        "selected": "{count, plural, other {選択した#件の受信箱から{events}を送信します。}}"
+        "selected": "{count, plural, one {選択した1件の受信箱から{events}を送信します。} other {選択した#件の受信箱から{events}を送信します。}}"
       },
       "receipts": {
         "read": {
@@ -6777,7 +6777,7 @@
       "empty": "まだ配信はありません。",
       "emptyHint": "メッセージイベントがこの webhook に一致すると、ここに配信が表示されます。",
       "error": "配信を読み込めませんでした。",
-      "attempts": "{count, plural, other {#回の試行}}",
+      "attempts": "{count, plural, one {#回の試行} other {#回の試行}}",
       "lastError": "最後のエラー",
       "responseStatus": "エンドポイントは HTTP {status} を返しました。",
       "payload": "送信内容",
