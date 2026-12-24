@@ -81,6 +81,7 @@ const renderCard = async (
           partsRule={null}
           preview={undefined}
           rules={rules}
+          shared={{ media: [], text: "" }}
           target={{
             contentType: "reel",
             customised: true,

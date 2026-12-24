@@ -41,13 +41,10 @@ export const userQuotaModel = pgTable(
     botMessagesUsed: integer().notNull().default(0),
     monthlyBotMessagesLimit: integer(),
     monthlyBotMessagesUsed: integer().notNull().default(0),
-    // Which billing period `monthlyBotMessagesUsed` belongs to. A real DB column
-    // rather than a Redis live-hash stamp (contrast `macPeriodStart`): MAC's
-    // Redis-only stamp is safe because `reconcileMac` re-grounds from the durable,
-    // period-scoped `ContactActiveMonthly` ledger on every sync, so a lost stamp
-    // self-heals. Bot messages have no ledger and no reconcile backstop at all, so
-    // losing this stamp (e.g. a Redis flush) must not silently mis-fire or skip a
-    // reset — durable storage is required. null = never reset yet (first run).
+    // Start of the usage month that `macUsed` AND `monthlyBotMessagesUsed`
+    // belong to (see `usageMonth` in analytics); `WorkspaceMac` rows are keyed
+    // on it too. A DB column, not only the Redis live-hash stamp: losing it must
+    // not skip or repeat a reset. null = never stamped yet.
     monthlyBotMessagesPeriodStart: timestamp(timestampConfig),
     // Enterprise-owned lifetime bot-message credit total, mirrored from the
     // platform-db `TopUpGrant` ledger by `publishEntitlements`. Exists ONLY so the

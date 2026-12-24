@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Bu video okunamıyor} other {Bu görsel okunamıyor}}",
       "retry": "Tekrar dene",
       "uploadAnother": "{kind, select, video {Başka bir video yükle} other {Başka bir görsel yükle}}",
-      "publishWait": "{kind, select, video {Videonun optimize edilmesini bekleyin} other {Görselin optimize edilmesini bekleyin}}",
-      "scheduleHint": "{kind, select, video {Gönderi, video optimize edilince yayınlanacak} other {Gönderi, görsel optimize edilince yayınlanacak}}"
+      "originalHint": "{kind, select, video {Hâlâ optimize ediliyor: paylaşım anında hazır olmazsa orijinal video paylaşılır} other {Hâlâ optimize ediliyor: paylaşım anında hazır olmazsa orijinal görsel paylaşılır}}"
     },
     "changedElsewhere": {
       "title": "Bu gönderi başka bir yerde değiştirildi",
@@ -16207,7 +16206,10 @@
     "removedOn": "Kaldırıldı {time}",
     "dueOn": "Planlandı {time}",
     "viewOnNetwork": "{network} üzerinde gör",
-    "settingsTitle": "Gönderi ayarları"
+    "settingsTitle": "Gönderi ayarları",
+    "backToSharedTitle": "Ortak içerik yeniden kullanılsın mı?",
+    "backToSharedBody": "Bu kanalın kendi metni ve dosyaları silinir ve ortak içeriği paylaşır. Özelleştirmeyi yeniden açarsanız ortak içerikten başlar.",
+    "backToSharedConfirm": "Ortak içeriği kullan"
   },
   "postCommentVariables": {
     "group": "Gönderi yorumu",

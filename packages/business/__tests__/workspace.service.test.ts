@@ -134,11 +134,7 @@ vi.mock("../src/workspace-member/service", () => ({
 const macRepository = {
   ensureWorkspaceMac: vi.fn(async () => new Map<string, string>()),
 }
-const anchoredPeriod = vi.fn(() => ({
-  start: new Date("2026-05-01T00:00:00.000Z"),
-  end: new Date("2026-06-01T00:00:00.000Z"),
-}))
-vi.mock("@chatbotx.io/analytics", () => ({ macRepository, anchoredPeriod }))
+vi.mock("@chatbotx.io/analytics", () => ({ macRepository }))
 
 const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 vi.mock("../src/logger", () => ({ logger }))
@@ -206,7 +202,6 @@ beforeEach(() => {
   macRepository.ensureWorkspaceMac
     .mockReset()
     .mockResolvedValue(new Map<string, string>())
-  anchoredPeriod.mockClear()
   stageTenantDefaultInstall.mockReset().mockResolvedValue(null)
   dispatchStagedInstalls.mockReset().mockResolvedValue(undefined)
   logger.error.mockClear()
@@ -235,7 +230,8 @@ beforeEach(() => {
 })
 
 describe("WorkspaceService.create — MAC pre-provisioning", () => {
-  test("creates WorkspaceMac when the user has a quota with periodStart", async () => {
+  test("creates WorkspaceMac under the usage month, not the raw period start", async () => {
+    vi.useFakeTimers({ now: new Date("2026-07-15T00:00:00.000Z") })
     userQuotaService.getForUser.mockResolvedValue({
       id: "q-1",
       userId: "user-1",
@@ -243,14 +239,38 @@ describe("WorkspaceService.create — MAC pre-provisioning", () => {
     })
 
     await workspaceService.create(createInput())
+    vi.useRealTimers()
 
-    expect(anchoredPeriod).toHaveBeenCalledTimes(1)
     expect(macRepository.ensureWorkspaceMac).toHaveBeenCalledWith(
       [
         {
           workspaceId: "ws-1",
-          periodStart: new Date("2026-05-01T00:00:00.000Z"),
-          periodEnd: new Date("2026-06-01T00:00:00.000Z"),
+          periodStart: new Date("2026-07-01T00:00:00.000Z"),
+          periodEnd: new Date("2026-08-01T00:00:00.000Z"),
+        },
+      ],
+      db,
+    )
+  })
+
+  test("creates WorkspaceMac under the stamped month while no reset is due", async () => {
+    vi.useFakeTimers({ now: new Date("2026-09-20T00:00:00.000Z") })
+    // Back on an older grant: the period alone would give 09-05.
+    userQuotaService.getForUser.mockResolvedValue({
+      periodStart: new Date("2026-07-05T00:00:00.000Z"),
+      periodEnd: new Date("2027-07-05T00:00:00.000Z"),
+      monthlyBotMessagesPeriodStart: new Date("2026-09-10T00:00:00.000Z"),
+    })
+
+    await workspaceService.create(createInput())
+    vi.useRealTimers()
+
+    expect(macRepository.ensureWorkspaceMac).toHaveBeenCalledWith(
+      [
+        {
+          workspaceId: "ws-1",
+          periodStart: new Date("2026-09-10T00:00:00.000Z"),
+          periodEnd: new Date("2026-10-10T00:00:00.000Z"),
         },
       ],
       db,

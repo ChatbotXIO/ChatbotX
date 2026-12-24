@@ -15,6 +15,7 @@ import {
   type PostAiFailureCode,
   PostAiProviderFailure,
   type PostAiResult,
+  pageWritingContextOf,
   resolvePostAiModel,
   shortestLimit,
   socialPostAiService,
@@ -139,7 +140,11 @@ export async function generatePostText(props: {
       : destinationLimits
   const limit = shortestLimit(limits)
   const defaults = defaultWritingToggles(providers)
-  const writerRequest: PostWriterRequest = {
+  // One page's voice and owner instructions: the first of the sorted ids, so
+  // the same destinations in another order are the same (replayable) call.
+  // Hashtags take no voice: their prompt leaves the page out.
+  const pageId = request.mode === "hashtags" ? undefined : destinationIds[0]
+  const writerRequest: Omit<PostWriterRequest, "ownerInstructions" | "page"> = {
     brief: request.brief ?? null,
     callToAction: request.callToAction ?? Boolean(request.callToActionText),
     callToActionText: request.callToActionText ?? null,
@@ -181,12 +186,24 @@ export async function generatePostText(props: {
         (request.instruction?.length ?? 0) +
         (request.callToActionText?.length ?? 0),
       limits,
-      prepare: () => resolveModel(request, workspace.id),
-      produce: (resolved) =>
+      // Read only for a call that is made: a replayed answer reads nothing.
+      prepare: async () => {
+        const [resolved, context] = await Promise.all([
+          resolveModel(request, workspace.id),
+          pageId
+            ? pageWritingContextOf({
+                publishDestinationId: pageId,
+                workspaceId: workspace.id,
+              })
+            : { ownerInstructions: null, page: null },
+        ])
+        return { context, model: resolved.model }
+      },
+      produce: ({ context, model }) =>
         asProviderFailure(() =>
           callWriter({
-            model: resolved.model,
-            request: writerRequest,
+            model,
+            request: { ...writerRequest, ...context },
             signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
           }),
         ),

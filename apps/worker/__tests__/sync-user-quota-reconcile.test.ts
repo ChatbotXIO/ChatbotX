@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 // ---------------------------------------------------------------------------
 // Regression: the Redis→DB reconcile must write the *current* authoritative
@@ -23,8 +23,8 @@ const state = {
   // Truthy once reconcileUserSelfUsage ran for a user (the self-count path).
   selfReconciledUsers: [] as string[],
   hsetCalls: [] as unknown[][],
-  hmgetResult: [null, null] as (string | null)[],
-  // Owner MAC count returned by the (mocked) ContactActiveMonthly ledger.
+  live: { mac: null as string | null, stamp: null as string | null },
+  // Owner MAC count returned by the (mocked) usage-month ledger.
   ledgerMac: 0,
   // Existence filter: `null` means every id in the batch exists; a Set restricts
   // which ids the User table "contains" (the rest are treated as deleted ghosts).
@@ -67,24 +67,30 @@ vi.mock("@chatbotx.io/business", () => ({
     }),
     clearLiveCounters: vi.fn(async () => undefined),
     // The authoritative self-count + direct-assignment upsert moved here from
-    // the handler; the handler now only consumes the four billing markers.
+    // the handler.
     reconcileUserSelfUsage: vi.fn((userId: string) => {
       if (state.insertRejectError) {
         return Promise.reject(state.insertRejectError)
       }
       state.selfReconciledUsers.push(userId)
-      return Promise.resolve({
-        macUsed: (state.stored?.macUsed as number | undefined) ?? 0,
-        periodStart:
-          (state.stored?.periodStart as Date | null | undefined) ?? null,
-        periodEnd: (state.stored?.periodEnd as Date | null | undefined) ?? null,
-        monthlyBotMessagesPeriodStart:
-          (state.stored?.monthlyBotMessagesPeriodStart as
-            | Date
-            | null
-            | undefined) ?? null,
-      })
+      return Promise.resolve()
     }),
+    getLiveMacState: vi.fn(async () => state.live),
+    sumUsageLedger: vi.fn(async () => state.ledgerMac),
+    adoptLiveUsage: vi.fn(async (): Promise<string | null> => state.live.mac),
+    getUsageMarkers: vi.fn(async () => ({
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      macUsed: 0,
+      monthlyBotMessagesUsed: 0,
+      periodStart: null,
+      periodEnd: null,
+      usageStart: null,
+      ...state.stored,
+    })),
+    stampUsageMonth: vi.fn(async () => undefined),
+    resetUsageMonth: vi.fn(async () => undefined),
+    replaceLiveUsage: vi.fn(async () => undefined),
+    listUsageResetDueUserIds: vi.fn(async () => [] as string[]),
     raiseMacUsed: vi.fn(({ value }: { value: number }) => {
       state.persistedMac.push(value)
       return Promise.resolve()
@@ -95,7 +101,15 @@ vi.mock("@chatbotx.io/business", () => ({
         return Promise.resolve()
       },
     ),
-    applyMonthlyBotMessagesReset: vi.fn(async () => undefined),
+  },
+  // Nothing to re-ground on the display-only workspace breakdown.
+  workspaceUsageService: {
+    loadReconcileCounts: vi.fn(async () => ({
+      workspaceIds: [] as string[],
+      contactsByWorkspace: new Map(),
+      channelsByWorkspace: new Map(),
+      membersByWorkspace: new Map(),
+    })),
   },
   // The ghost-id existence filter lives on the service, not a raw `db.select`
   // in the handler. `existingUserIds === null` means every id in the batch
@@ -127,7 +141,6 @@ const redisClient = {
     state.hsetCalls.push(args)
     return Promise.resolve()
   }),
-  hmget: vi.fn(async () => state.hmgetResult),
   // Default: no live keys in Redis (simulates cold start for syncUserQuota tests)
   scan: vi.fn(async () => ["0", [] as string[]]),
 }
@@ -138,14 +151,9 @@ vi.mock("@chatbotx.io/redis", () => ({
 }))
 
 vi.mock("@chatbotx.io/analytics", () => ({
-  anchoredPeriod: (_now: Date, periodStart: Date) => ({
-    start: periodStart,
-  }),
-}))
-
-const sumForOwner = vi.fn(async () => state.ledgerMac)
-vi.mock("@chatbotx.io/database/repositories/workspace-mac", () => ({
-  workspaceMacRepository: { sumForOwner },
+  macRepository: {
+    getActiveContactCountsByWorkspaceIds: vi.fn(async () => new Map()),
+  },
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -168,6 +176,10 @@ const { tenantService, userQuotaService } = (await import(
     reconcileOwnerPoolUsage: ReturnType<typeof vi.fn>
     reconcileUserSelfUsage: ReturnType<typeof vi.fn>
     raiseMacUsed: ReturnType<typeof vi.fn>
+    sumUsageLedger: ReturnType<typeof vi.fn>
+    adoptLiveUsage: ReturnType<typeof vi.fn>
+    resetUsageMonth: ReturnType<typeof vi.fn>
+    listUsageResetDueUserIds: ReturnType<typeof vi.fn>
     clearLiveCounters: ReturnType<typeof vi.fn>
   }
 }
@@ -185,7 +197,6 @@ describe("reconcileUser — the non-reseller path delegates the self-count", () 
     state.hmgetResult = [null, null]
     state.ledgerMac = 0
     redisClient.hset.mockClear()
-    sumForOwner.mockClear()
   })
 
   // The authoritative COUNT(*) reads, the direct-assignment (never GREATEST)
@@ -211,36 +222,44 @@ describe("reconcileUser — the non-reseller path delegates the self-count", () 
   })
 })
 
-describe("reconcileUser — macUsed is derived from the ContactActiveMonthly ledger", () => {
+describe("reconcileUser — macUsed is derived from the usage-month ledger", () => {
   const PERIOD = "2026-06-01T00:00:00.000Z"
+  const stored = {
+    macUsed: 5,
+    periodStart: new Date(PERIOD),
+    periodEnd: new Date("2026-07-01T00:00:00.000Z"),
+    usageStart: new Date(PERIOD),
+  }
 
   beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-06-15T00:00:00.000Z") })
     state.persistedMac = []
     state.liveMacRaises = []
     state.selfReconciledUsers = []
-    state.hsetCalls = []
-    redisClient.hset.mockClear()
-    sumForOwner.mockClear()
     state.ledgerMac = 0
+    state.stored = stored
+    userQuotaService.sumUsageLedger.mockClear()
+    userQuotaService.adoptLiveUsage.mockClear()
+    logger.error.mockClear()
   })
 
-  test("resetting plan in its current period re-grounds macUsed on the ledger count", async () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    state.live = { mac: null, stamp: null }
+    expect(logger.error).not.toHaveBeenCalled()
+  })
+
+  test("re-grounds macUsed on the ledger count of the usage month", async () => {
     // Live counter drifted low (a lost Redis increment); DB is also stale.
-    state.hmgetResult = ["3", PERIOD]
+    state.live = { mac: "3", stamp: PERIOD }
     state.ledgerMac = 7
-    state.stored = {
-      macUsed: 5,
-      periodStart: new Date(PERIOD),
-      periodEnd: new Date("2026-07-01T00:00:00.000Z"),
-      monthlyBotMessagesPeriodStart: null,
-    }
 
     await reconcileUser("user-1")
 
-    expect(sumForOwner).toHaveBeenCalledWith({
-      ownerId: "user-1",
+    expect(userQuotaService.sumUsageLedger).toHaveBeenCalledWith({
+      userId: "user-1",
+      tenantId: null,
       periodStart: new Date(PERIOD),
-      cumulative: false,
     })
     expect(state.liveMacRaises).toContainEqual({
       periodIso: PERIOD,
@@ -249,47 +268,27 @@ describe("reconcileUser — macUsed is derived from the ContactActiveMonthly led
     expect(state.persistedMac).toContain(7)
   })
 
-  test("adopts an unstamped live counter before attempting ledger repair", async () => {
-    state.hmgetResult = ["12", null]
-    state.ledgerMac = 7
-    state.stored = {
-      macUsed: 5,
-      periodStart: new Date(PERIOD),
-      periodEnd: new Date("2026-07-01T00:00:00.000Z"),
-      monthlyBotMessagesPeriodStart: null,
-    }
+  test("never seeds a missing live counter below the stored count", async () => {
+    state.live = { mac: null, stamp: PERIOD }
 
     await reconcileUser("user-1")
 
-    expect(sumForOwner).not.toHaveBeenCalled()
-    expect(state.hsetCalls).toContainEqual([
-      "user-quota-live:user-1",
-      "macPeriodStart",
-      PERIOD,
-    ])
-    expect(state.persistedMac).toContain(12)
+    expect(state.liveMacRaises).toEqual([{ periodIso: PERIOD, value: 5 }])
   })
 
-  test("lifetime plan (no periodEnd) keeps the accumulate path, not the ledger", async () => {
-    state.hmgetResult = ["10", PERIOD]
-    state.ledgerMac = 4
-    state.stored = {
-      macUsed: 10,
-      periodStart: new Date(PERIOD),
-      periodEnd: null,
-      monthlyBotMessagesPeriodStart: null,
-    }
+  test("adopts an unstamped live counter before attempting ledger repair", async () => {
+    state.live = { mac: "12", stamp: null }
+    state.ledgerMac = 7
 
     await reconcileUser("user-1")
 
-    expect(sumForOwner).toHaveBeenCalledWith({
-      ownerId: "user-1",
-      periodStart: null,
-      cumulative: true,
+    expect(userQuotaService.sumUsageLedger).not.toHaveBeenCalled()
+    expect(userQuotaService.adoptLiveUsage).toHaveBeenCalledWith({
+      userId: "user-1",
+      expectedStamp: null,
+      usageStart: new Date(PERIOD),
     })
-    // The service applies GREATEST, so this lower ledger observation cannot
-    // reduce the durable lifetime total.
-    expect(state.persistedMac).toEqual([4])
+    expect(state.persistedMac).toContain(12)
   })
 })
 
@@ -320,6 +319,36 @@ describe("reconcileUser — reseller owner reconciles the tenant pool", () => {
     // ...so the per-user self-count never runs for the owner.
     expect(userQuotaService.reconcileUserSelfUsage).not.toHaveBeenCalled()
     expect(state.selfReconciledUsers).toHaveLength(0)
+  })
+
+  test("the pool's monthly counters reset from the tenant ledger", async () => {
+    vi.useFakeTimers({ now: new Date("2026-07-02T00:00:00.000Z") })
+    tenantService.findByOwner.mockResolvedValueOnce({
+      id: "tenant-1",
+      ownerId: "owner-1",
+      status: "active",
+    })
+    state.live = { mac: "40", stamp: "2026-06-01T00:00:00.000Z" }
+    state.ledgerMac = 3
+    state.stored = {
+      periodStart: new Date("2026-07-01T00:00:00.000Z"),
+      periodEnd: new Date("2026-08-01T00:00:00.000Z"),
+      usageStart: new Date("2026-06-01T00:00:00.000Z"),
+    }
+
+    await reconcileUser("owner-1")
+    vi.useRealTimers()
+    state.live = { mac: null, stamp: null }
+
+    expect(userQuotaService.sumUsageLedger).toHaveBeenCalledWith({
+      userId: "owner-1",
+      tenantId: "tenant-1",
+      periodStart: new Date("2026-07-01T00:00:00.000Z"),
+    })
+    expect(logger.error).not.toHaveBeenCalled()
+    expect(userQuotaService.resetUsageMonth).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "owner-1", macUsed: 3 }),
+    )
   })
 
   test("a suspended tenant falls through to the per-user self-count", async () => {
@@ -355,6 +384,12 @@ describe("syncUserQuota — cold reseller owners are included via DB fallback", 
     tenantService.listActiveOwnerIds.mockReset()
     tenantService.listActiveOwnerIds.mockResolvedValue([])
     userQuotaService.reconcileOwnerPoolUsage.mockClear()
+    userQuotaService.listUsageResetDueUserIds.mockClear()
+    logger.error.mockClear()
+  })
+
+  afterEach(() => {
+    expect(logger.error).not.toHaveBeenCalled()
   })
 
   test("a cold reseller owner (no Redis live key) is reconciled via listActiveOwnerIds", async () => {
@@ -373,6 +408,44 @@ describe("syncUserQuota — cold reseller owners are included via DB fallback", 
       "owner-cold",
       "tenant-cold",
     )
+  })
+
+  test("a cold user due for a reset is walked from the DB", async () => {
+    userQuotaService.listUsageResetDueUserIds.mockResolvedValueOnce([
+      "user-blocked",
+    ])
+    state.selfReconciledUsers = []
+
+    await syncUserQuota()
+
+    expect(state.selfReconciledUsers).toEqual(["user-blocked"])
+  })
+
+  test("walks due users page by page until a short page", async () => {
+    const firstPage = Array.from({ length: 500 }, (_, i) => `u-${i}`)
+    userQuotaService.listUsageResetDueUserIds
+      .mockResolvedValueOnce(firstPage)
+      .mockResolvedValueOnce(["last"])
+    state.selfReconciledUsers = []
+
+    await syncUserQuota()
+
+    expect(userQuotaService.listUsageResetDueUserIds).toHaveBeenNthCalledWith(
+      2,
+      { afterUserId: "u-499", limit: 500 },
+    )
+    expect(state.selfReconciledUsers).toHaveLength(501)
+  })
+
+  test("stops at the per-run cap", async () => {
+    userQuotaService.listUsageResetDueUserIds.mockImplementation(async () =>
+      Array.from({ length: 500 }, () => "same"),
+    )
+
+    await syncUserQuota()
+
+    expect(userQuotaService.listUsageResetDueUserIds).toHaveBeenCalledTimes(10)
+    userQuotaService.listUsageResetDueUserIds.mockImplementation(async () => [])
   })
 
   test("an owner already in Redis is not reconciled twice when also returned by listActiveOwnerIds", async () => {

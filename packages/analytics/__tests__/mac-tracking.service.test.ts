@@ -85,6 +85,8 @@ vi.mock("@chatbotx.io/database/schema", () => ({
     userId: "userId",
     role: "role",
   },
+  userModel: { id: "id", tenantId: "tenantId", createdAt: "createdAt" },
+  tenantModel: { id: "id", ownerId: "ownerId", status: "status" },
   userQuotaModel: {
     userId: "userId",
     periodStart: "periodStart",
@@ -101,14 +103,25 @@ const { MacTrackingService } = await import(
 
 const WORKSPACE_ID = "ws-1"
 const PERIOD_START = "2026-01-10T09:00:00.000Z"
-const CTX_KEY = `mac:ctx:ws:${WORKSPACE_ID}`
+const CTX_KEY = `mac:ctx:v2:ws:${WORKSPACE_ID}`
 
-function seedQuotaContext(): void {
+const cachedAccount = (
+  periodStart: string,
+  periodEnd: string | null = null,
+  usageStart: string | null = null,
+) => ({
+  periodStart,
+  periodEnd,
+  createdAt: "2025-03-07T09:00:00.000Z",
+  usageStart,
+})
+
+function seedQuotaContext(
+  account = cachedAccount(PERIOD_START),
+  pool: ReturnType<typeof cachedAccount> | null = null,
+): void {
   distributedStore.getAll.mockResolvedValue({
-    [CTX_KEY]: {
-      userId: "user-1",
-      periodStart: PERIOD_START,
-    },
+    [CTX_KEY]: { userId: "user-1", account, pool },
   })
 }
 
@@ -598,6 +611,7 @@ describe("MacTrackingService — quota context", () => {
         workspaceId: WORKSPACE_ID,
         userId: "user-1",
         periodStart: new Date(PERIOD_START),
+        createdAt: new Date("2025-03-07T09:00:00.000Z"),
       },
     ]
 
@@ -702,7 +716,13 @@ describe("MacTrackingService.claimNewActiveContact", () => {
     contactId: "c-1",
     contactInboxId: "ci-1",
     inboxId: "ib-1",
-    periodStart: new Date(PERIOD_START),
+    months: {
+      owner: {
+        start: new Date("2026-04-10T09:00:00.000Z"),
+        end: new Date("2026-05-10T09:00:00.000Z"),
+      },
+      pool: null,
+    },
     occurredAt: new Date("2026-05-01T10:05:00.000Z"),
   }
 
@@ -864,5 +884,173 @@ describe("MacTrackingService user quota MAC live counter", () => {
       expect.objectContaining({ userId: "user-1", count: 2 }),
       "[MacTrackingService] quota mac increment failed",
     )
+  })
+})
+
+describe("MacTrackingService — usage-month ledger rows", () => {
+  const POOL_START = "2026-01-01T00:00:00.000Z"
+  const EVENT = "2026-05-01T10:05:00.000Z"
+
+  /** One row id per month, so pool and owner rows can be told apart. */
+  const useRowIdsPerMonth = () => {
+    macRepository.ensureWorkspaceMac.mockImplementation(
+      (
+        entries: {
+          workspaceId: string
+          periodStart: Date
+          periodEnd: Date
+        }[],
+      ) =>
+        new Map(
+          entries.map((e) => [
+            `${e.workspaceId}|${e.periodStart.toISOString()}|${e.periodEnd.toISOString()}`,
+            `wm-${e.periodStart.toISOString().slice(0, 10)}`,
+          ]),
+        ),
+    )
+    macRepository.upsertMonthlyPresence.mockImplementation((...args) => {
+      const [rows] = args as unknown as [PreparedRow[]]
+      return Promise.resolve(
+        rows.map((row) => ({ workspaceMacId: row.workspaceMacId, count: 1 })),
+      )
+    })
+  }
+
+  const writtenWindows = () =>
+    (
+      macRepository.upsertMonthlyPresence.mock.calls[0] as unknown as [
+        PreparedRow[],
+      ]
+    )[0].map((row) => [
+      row.periodStart.toISOString(),
+      row.periodEnd.toISOString(),
+    ])
+
+  test("a sub-account event is written under both months, counted once", async () => {
+    useRowIdsPerMonth()
+    seedQuotaContext(cachedAccount(PERIOD_START), cachedAccount(POOL_START))
+
+    const totals = await newService().trackMessageIn([
+      makeInPayload({ occurredAt: EVENT }),
+    ])
+
+    expect(writtenWindows()).toEqual([
+      ["2026-04-10T09:00:00.000Z", "2026-05-10T09:00:00.000Z"],
+      ["2026-05-01T00:00:00.000Z", "2026-05-01T00:00:00.000Z"],
+    ])
+    expect(macRepository.addWorkspaceMacCount).toHaveBeenCalledWith(
+      [
+        { id: "wm-2026-04-10", count: 1 },
+        { id: "wm-2026-05-01", count: 1 },
+      ],
+      expect.anything(),
+    )
+    expect(totals).toEqual(new Map([[WORKSPACE_ID, 1]]))
+    // The owner's live counter rises by one; the pool's waits for the sync.
+    expect(cacheClient.eval).toHaveBeenCalledTimes(1)
+    expect(distributedStore.incrementCounter).toHaveBeenCalledWith(
+      expect.any(String),
+      1,
+      expect.any(Number),
+    )
+  })
+
+  test("months that start together share one row", async () => {
+    useRowIdsPerMonth()
+    seedQuotaContext(
+      cachedAccount(PERIOD_START),
+      cachedAccount("2026-02-10T09:00:00.000Z"),
+    )
+
+    await newService().trackMessageIn([makeInPayload({ occurredAt: EVENT })])
+
+    expect(writtenWindows()).toEqual([
+      ["2026-04-10T09:00:00.000Z", "2026-05-10T09:00:00.000Z"],
+    ])
+  })
+
+  test("a switch without a new period keeps writing under the stamped month", async () => {
+    useRowIdsPerMonth()
+    // Free now: the anchor moved to the sign-up day, but the month is not over.
+    seedQuotaContext(
+      cachedAccount("2026-04-20T00:00:00.000Z", null, "2026-04-25T00:00:00Z"),
+    )
+
+    await newService().trackMessageIn([makeInPayload({ occurredAt: EVENT })])
+
+    expect(writtenWindows()[0]?.[0]).toBe("2026-04-25T00:00:00.000Z")
+  })
+
+  test("a cached context from before the reset still writes the new month", async () => {
+    useRowIdsPerMonth()
+    seedQuotaContext(
+      cachedAccount(
+        "2026-04-01T00:00:00.000Z",
+        "2026-05-01T00:00:00.000Z",
+        "2026-04-01T00:00:00.000Z",
+      ),
+    )
+
+    await newService().trackMessageIn([makeInPayload({ occurredAt: EVENT })])
+
+    expect(writtenWindows()[0]?.[0]).toBe("2026-05-01T00:00:00.000Z")
+  })
+
+  test("a claim writes both rows and reports the owner's only", async () => {
+    useRowIdsPerMonth()
+    macRepository.upsertMonthlyPresence.mockResolvedValue([
+      { workspaceMacId: "wm-2026-05-01", count: 1 },
+    ])
+
+    const result = await newService().claimNewActiveContact(
+      {
+        workspaceId: WORKSPACE_ID,
+        contactId: "c-1",
+        contactInboxId: "ci-1",
+        inboxId: "ib-1",
+        months: {
+          owner: {
+            start: new Date("2026-04-10T09:00:00.000Z"),
+            end: new Date("2026-05-10T09:00:00.000Z"),
+          },
+          pool: new Date("2026-05-01T00:00:00.000Z"),
+        },
+        occurredAt: new Date(EVENT),
+      },
+      {} as never,
+    )
+
+    expect(writtenWindows()).toHaveLength(2)
+    expect(result).toEqual({ counted: false })
+    expect(macRepository.upsertHourlyPresence).toHaveBeenCalledWith(
+      [expect.objectContaining({ contactInboxId: "ci-1" })],
+      expect.anything(),
+    )
+  })
+
+  test.each([
+    ["active", "reseller-1", true],
+    ["suspended", "reseller-1", false],
+    ["active", "user-1", false],
+  ])("loads the pool of a %s tenant owned by %s: %s", async (status, poolOwnerId, pooled) => {
+    selectRows.current = [
+      {
+        workspaceId: WORKSPACE_ID,
+        userId: "user-1",
+        periodStart: new Date(PERIOD_START),
+        periodEnd: null,
+        usageStart: null,
+        createdAt: new Date("2025-03-07T09:00:00.000Z"),
+        poolOwnerId,
+        tenantStatus: status,
+      },
+    ]
+
+    await newService().trackMessageIn([makeInPayload({ occurredAt: EVENT })])
+
+    const [[entry]] = distributedStore.putMany.mock.calls[0] as unknown as [
+      [{ value: { pool: unknown } }],
+    ]
+    expect(entry.value.pool !== null).toBe(pooled)
   })
 })

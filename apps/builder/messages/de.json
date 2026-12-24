@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Dieses Video kann nicht gelesen werden} other {Dieses Bild kann nicht gelesen werden}}",
       "retry": "Erneut versuchen",
       "uploadAnother": "{kind, select, video {Anderes Video hochladen} other {Anderes Bild hochladen}}",
-      "publishWait": "{kind, select, video {Warte, bis das Video optimiert ist} other {Warte, bis das Bild optimiert ist}}",
-      "scheduleHint": "{kind, select, video {Der Beitrag wird veröffentlicht, sobald das Video optimiert ist} other {Der Beitrag wird veröffentlicht, sobald das Bild optimiert ist}}"
+      "originalHint": "{kind, select, video {Wird noch optimiert: Ist es beim Veröffentlichen nicht fertig, wird das Originalvideo gepostet} other {Wird noch optimiert: Ist es beim Veröffentlichen nicht fertig, wird das Originalbild gepostet}}"
     },
     "changedElsewhere": {
       "title": "Dieser Beitrag wurde anderswo geändert",
@@ -16207,7 +16206,10 @@
     "removedOn": "Entfernt {time}",
     "dueOn": "Geplant {time}",
     "viewOnNetwork": "Auf {network} ansehen",
-    "settingsTitle": "Beitragseinstellungen"
+    "settingsTitle": "Beitragseinstellungen",
+    "backToSharedTitle": "Wieder den gemeinsamen Inhalt verwenden?",
+    "backToSharedBody": "Eigener Text und eigene Dateien dieses Kanals werden entfernt und er veröffentlicht den gemeinsamen Inhalt. Wenn du das Anpassen wieder einschaltest, beginnt es mit dem gemeinsamen Inhalt.",
+    "backToSharedConfirm": "Gemeinsamen Inhalt verwenden"
   },
   "postCommentVariables": {
     "group": "Beitragskommentar",

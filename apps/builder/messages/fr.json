@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Impossible de lire cette vidéo} other {Impossible de lire cette image}}",
       "retry": "Réessayer",
       "uploadAnother": "{kind, select, video {Importer une autre vidéo} other {Importer une autre image}}",
-      "publishWait": "{kind, select, video {Attendez la fin de l'optimisation de la vidéo} other {Attendez la fin de l'optimisation de l'image}}",
-      "scheduleHint": "{kind, select, video {La publication partira une fois la vidéo optimisée} other {La publication partira une fois l'image optimisée}}"
+      "originalHint": "{kind, select, video {Optimisation en cours : si elle n’est pas terminée à la publication, la vidéo d’origine est publiée} other {Optimisation en cours : si elle n’est pas terminée à la publication, l’image d’origine est publiée}}"
     },
     "changedElsewhere": {
       "title": "Cette publication a été modifiée ailleurs",
@@ -16207,7 +16206,10 @@
     "removedOn": "Retiré {time}",
     "dueOn": "Prévu {time}",
     "viewOnNetwork": "Voir sur {network}",
-    "settingsTitle": "Paramètres de la publication"
+    "settingsTitle": "Paramètres de la publication",
+    "backToSharedTitle": "Revenir au contenu partagé ?",
+    "backToSharedBody": "Le texte et les fichiers propres à ce canal sont supprimés et il publie le contenu partagé. Si vous personnalisez à nouveau, vous repartez du contenu partagé.",
+    "backToSharedConfirm": "Utiliser le contenu partagé"
   },
   "postCommentVariables": {
     "group": "Commentaire de publication",

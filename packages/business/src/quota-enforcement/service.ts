@@ -19,7 +19,6 @@ import { quotaEnforcementEnv } from "./keys"
 import {
   type ConsumeLevel,
   type CreateNewContactResult,
-  ledgerPeriodStart,
   type MacAdmissionArgs,
   type MacAdmissionResult,
   type MacAdmissionStrategy,
@@ -28,6 +27,7 @@ import {
   type NewContactTransactionResult,
   type QuotaContext,
   type QuotaLevel,
+  resolveLedgerMonths,
   resolveMacAdmissionPreference,
   runNewContactTransaction,
 } from "./mac-admission"
@@ -439,13 +439,17 @@ class QuotaEnforcementService {
         // record presence against (mirrors the async tracker, which skips
         // period-less owners), but a finite `remaining` still means a configured
         // MAC limit exists and must be consumed via the live quota counter.
-        const periodStart = ledgerPeriodStart(levels, args.ownerId)
+        const months = await resolveLedgerMonths(
+          levels,
+          args.ownerId,
+          args.occurredAt,
+        )
         const { value, counted } = await runNewContactTransaction({
           ...args,
-          periodStart,
+          months,
         })
 
-        const shouldConsumeMac = counted || (!periodStart && remaining !== null)
+        const shouldConsumeMac = counted || (!months && remaining !== null)
         if (shouldConsumeMac) {
           // The contact is already committed: a failed counter must not make
           // the caller retry. Reconcile is the backstop.
@@ -504,12 +508,16 @@ class QuotaEnforcementService {
       admitted.push(level)
     }
 
-    const periodStart = ledgerPeriodStart(args.levels, args.ownerId)
     let transactionResult: NewContactTransactionResult<T>
     try {
+      const months = await resolveLedgerMonths(
+        args.levels,
+        args.ownerId,
+        args.occurredAt,
+      )
       transactionResult = await runNewContactTransaction({
         ...args,
-        periodStart,
+        months,
       })
     } catch (err) {
       await this.revokeAdmissions(admitted, args)

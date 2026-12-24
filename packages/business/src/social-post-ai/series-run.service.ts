@@ -20,7 +20,6 @@ import { ChatbotXException, validationException } from "../errors"
 import { logger } from "../logger"
 import { aiSeriesService } from "../social-post/ai-series.service"
 import type { ClaimedPreparation } from "../social-post/ai-series-types"
-import { MediaImportSession } from "../social-post/media"
 import {
   announcePostAwaitingApproval,
   emitSocialPostChanged,
@@ -29,7 +28,6 @@ import { socialPostScheduleService } from "../social-post/schedule.service"
 import { socialPostService } from "../social-post/service"
 import { resolvePostAiImageModel } from "./ai-choice.service"
 import { defaultSigner } from "./default-signer"
-import { importProductImage } from "./product-image"
 import {
   AI_DAILY_LIMIT_CODE,
   givePostAiDailySlotsBack,
@@ -37,7 +35,6 @@ import {
   socialPostAiService,
   takePostAiDailySlots,
 } from "./service"
-import { findStudioProduct, type StudioProduct } from "./studio-product"
 import {
   deadlineFor,
   guardOf,
@@ -70,7 +67,6 @@ export type SeriesRunDraft = {
   angle: string
   missingFacts: string[]
   opening: string
-  productId: string | null
   /** Claims the post still makes that no data supports: kept on the post for the approver. */
   unsupportedClaims?: PostIdeaClaim[]
   variants: { provider: SocialProvider; text: string }[]
@@ -81,7 +77,6 @@ export type SeriesRunOps = {
   writeSeriesRun: (input: {
     language: PostLanguage | null
     memory: AiSeriesMemory
-    products: StudioProduct[]
     profile: StudioProfile
     providerLimits: { limit: number; provider: SocialProvider }[]
     providers: SocialProvider[]
@@ -107,17 +102,14 @@ const remember = (
 ): AiSeriesMemory => ({
   angles: recent([...memory.angles, draft.angle]),
   openings: recent([...memory.openings, draft.opening]),
-  productIds: recent(
-    draft.productId
-      ? [...memory.productIds, draft.productId]
-      : memory.productIds,
-  ),
+  // Runs no longer use products; the field stays for the stored memory's shape.
+  productIds: memory.productIds,
 })
 
 class SocialPostAiSeriesRunService {
   /**
    * Prepares one claimed run: the text (one guarded model call, outside any
-   * transaction), the product image when the run is about a product, then ONE
+   * transaction), then ONE
    * transaction that creates the draft post (key `ai-series:<id>:<slot>`,
    * planned at the slot, `pending` approval, never scheduled) and settles the
    * run as `prepared` under the series lock and the claim's fence. A claim
@@ -190,8 +182,6 @@ class SocialPostAiSeriesRunService {
         await ops.writeSeriesRun({
           language,
           memory: series.memory,
-          // The catalog is never a source: a series has no product the seller chose.
-          products: [],
           profile,
           providerLimits: targets.limits,
           providers: targets.providers,
@@ -214,11 +204,6 @@ class SocialPostAiSeriesRunService {
       throw new ChatbotXException("The AI wrote no text.", "emptyOutput", 502)
     }
     const sign = await defaultSigner(workspaceId)
-    const found = draft.productId
-      ? await findStudioProduct(workspaceId, draft.productId)
-      : null
-    const session = new MediaImportSession(workspaceId)
-    const media = await importProductImage(session, found?.imageUrl)
     const planned = await socialPostScheduleService.prepareDraftTime({
       plannedAt: claim.slot,
       timezone: series.timezone,
@@ -228,12 +213,10 @@ class SocialPostAiSeriesRunService {
     // transaction (the counter is in Redis, the job row in Postgres) and given
     // back on every path that makes no new job; with none left the post is
     // made without a picture (needsMedia), like a workspace with no image AI.
-    // A product with a picture that could not be imported is never replaced by an invented one.
+    // The catalog is never a source (a series has no product the seller
+    // chose), so the picture is the AI's.
     const drawsImage =
-      media.length === 0 &&
-      !found?.imageUrl &&
-      (await imageAiReady(workspaceId)) &&
-      (await takeImageSlot(workspaceId))
+      (await imageAiReady(workspaceId)) && (await takeImageSlot(workspaceId))
     let stored: { imageJobId: string | null; postId: string | null }
     try {
       stored = await db.transaction(async (tx) => {
@@ -268,8 +251,6 @@ class SocialPostAiSeriesRunService {
           createdById: null,
           createdVia: "aiSeries",
           idempotencyKey: seriesRunKey(claim.recurrenceId, claim.slot),
-          linkUrl: found?.linkUrl ?? null,
-          media,
           ...followSharedText({
             targets: targetsFromVariants({
               destinationIds,
@@ -300,13 +281,7 @@ class SocialPostAiSeriesRunService {
           : null
         const settled = await aiSeriesService.settleRunInTx(tx, {
           errorCode: null,
-          facts: found
-            ? {
-                name: found.product.name,
-                price: found.product.price,
-                productId: found.product.id,
-              }
-            : null,
+          facts: null,
           fence: claim.fence,
           memory: remember(series.memory, draft),
           outcome: "prepared",
@@ -318,9 +293,6 @@ class SocialPostAiSeriesRunService {
         if (!settled) {
           throw new ClaimLostError()
         }
-        if (!post.created) {
-          await session.cleanup()
-        }
         return {
           imageJobId: imageJob?.created ? imageJob.id : null,
           postId: post.id,
@@ -330,7 +302,6 @@ class SocialPostAiSeriesRunService {
       if (drawsImage) {
         await givePostAiDailySlotsBack(workspaceId, IMAGE_JOB_PICTURES)
       }
-      await session.cleanup()
       if (error instanceof ClaimLostError) {
         await aiSeriesService.releaseClaim(claim)
         return false
@@ -343,7 +314,6 @@ class SocialPostAiSeriesRunService {
       await givePostAiDailySlotsBack(workspaceId, IMAGE_JOB_PICTURES)
     }
     if (!stored.postId) {
-      await session.cleanup()
       return false
     }
     await emitSocialPostChanged({

@@ -15,7 +15,9 @@ import { CLAIMS_USED_RULE, unsupportedClaimsIn } from "./ideas"
 import { ideaBlock } from "./openings"
 import {
   askForJson,
+  BODY_RULE,
   block,
+  HOOK_RULE,
   LENGTH_RULES,
   languageLine,
   maxTokensForVersions,
@@ -81,7 +83,7 @@ const buildDraftPrompt = (props: DraftProps): string => {
     languageLine(props.language),
     props.opening
       ? "Start every version with the text in the OPENING block (you may fix its grammar) and do not repeat it later in the post."
-      : "Open every version with one short hook that fits the idea and uses only facts of the material.",
+      : HOOK_RULE,
     ...(props.format ? [LENGTH_RULES[props.format]] : []),
     ...networkLines({
       length: props.format,
@@ -92,6 +94,7 @@ const buildDraftPrompt = (props: DraftProps): string => {
       providers,
     }),
     WRITING_RULE,
+    BODY_RULE,
     "Where the post needs a fact you were not given (price, date, promotion, address, phone number, link), write [NAME OF THE MISSING FACT].",
     `Claims the data supports for this post: ${props.idea.claims.join(", ") || "none"}. Never make another claim (for example call a product a best seller or say customers often ask) in any language.`,
     CLAIMS_USED_RULE,

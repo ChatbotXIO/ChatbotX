@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Video ini tidak dapat dibaca} other {Gambar ini tidak dapat dibaca}}",
       "retry": "Coba lagi",
       "uploadAnother": "{kind, select, video {Unggah video lain} other {Unggah gambar lain}}",
-      "publishWait": "{kind, select, video {Tunggu hingga video selesai dioptimalkan} other {Tunggu hingga gambar selesai dioptimalkan}}",
-      "scheduleHint": "{kind, select, video {Postingan akan terbit setelah video dioptimalkan} other {Postingan akan terbit setelah gambar dioptimalkan}}"
+      "originalHint": "{kind, select, video {Masih dioptimalkan: jika belum siap saat diposting, video asli yang diposting} other {Masih dioptimalkan: jika belum siap saat diposting, gambar asli yang diposting}}"
     },
     "changedElsewhere": {
       "title": "Postingan ini diubah di tempat lain",
@@ -16207,7 +16206,10 @@
     "removedOn": "Dihapus {time}",
     "dueOn": "Dijadwalkan {time}",
     "viewOnNetwork": "Lihat di {network}",
-    "settingsTitle": "Pengaturan postingan"
+    "settingsTitle": "Pengaturan postingan",
+    "backToSharedTitle": "Gunakan lagi konten bersama?",
+    "backToSharedBody": "Teks dan file khusus saluran ini dihapus dan saluran akan memposting konten bersama. Jika kustomisasi diaktifkan lagi, dimulai dari konten bersama.",
+    "backToSharedConfirm": "Gunakan konten bersama"
   },
   "postCommentVariables": {
     "group": "Komentar postingan",

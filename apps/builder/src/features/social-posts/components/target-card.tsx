@@ -1,6 +1,15 @@
 "use client"
 
 import type { SocialProvider } from "@chatbotx.io/database/partials"
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@chatbotx.io/ui/components/ui/alert-dialog"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import {
@@ -28,6 +37,7 @@ import {
 import {
   type ComposerContentTypeRule,
   type ComposerIssue,
+  type ComposerMedia,
   type ComposerOptions,
   type ComposerPreviewItem,
   type ComposerTarget,
@@ -187,6 +197,7 @@ export const TargetCard = ({
   preview,
   renderFirstCommentHint,
   rules,
+  shared,
   target,
   timezone,
   workspaceId,
@@ -213,6 +224,8 @@ export const TargetCard = ({
   renderFirstCommentHint?: (isEmpty: boolean) => ReactNode
   /** The content types this destination's network offers. */
   rules: ComposerContentTypeRule[]
+  /** The post's shared content: customising starts from a copy of it. */
+  shared: { media: readonly ComposerMedia[]; text: string }
   target: ComposerTarget
   /** The workspace's time zone, which the destination's own time is read in. */
   timezone: string
@@ -220,6 +233,8 @@ export const TargetCard = ({
 }) => {
   const t = useTranslations()
   const [commentOpened, setCommentOpened] = useState(false)
+  // Going back to the shared content drops the channel's own words and files: asked first.
+  const [confirmingShared, setConfirmingShared] = useState(false)
   const issueMessages = useIssueMessages()
   const contentTypeLabels = useContentTypeLabels()
   const effectiveType = target.contentType ?? preview?.contentType ?? null
@@ -261,6 +276,22 @@ export const TargetCard = ({
     effectiveRule !== undefined &&
     !effectiveRule.supportsLink &&
     effectiveRule.text.maxLength !== 0
+
+  const returnToShared = () =>
+    onChange({
+      contentType: null,
+      customised: false,
+      // The channel's own files go with the customisation.
+      media: null,
+      // TikTok's settings are always shown; the other networks' are
+      // hidden with the customisation, so they are dropped with it.
+      options:
+        destination.provider === "tiktok"
+          ? target.options
+          : coverOptionsOf(target.options),
+      // Its own words go too: customising again starts from the shared text.
+      text: "",
+    })
 
   return (
     <li
@@ -326,20 +357,24 @@ export const TargetCard = ({
           disabled={disabled}
           hint={target.customised ? undefined : t("composer.usesSharedContent")}
           label={t("composer.customise")}
-          onCheckedChange={(customised) =>
-            onChange({
-              contentType: customised ? effectiveType : null,
-              customised,
-              // The channel's own files go with the customisation.
-              media: customised ? target.media : null,
-              // TikTok's settings are always shown; the other networks' are
-              // hidden with the customisation, so they are dropped with it.
-              options:
-                customised || destination.provider === "tiktok"
-                  ? target.options
-                  : coverOptionsOf(target.options),
-            })
-          }
+          onCheckedChange={(customised) => {
+            if (customised) {
+              onChange({
+                contentType: effectiveType,
+                customised: true,
+                // Starts from a copy of the shared text, never an empty box
+                // (a target that is not customised holds no words of its own).
+                text: shared.text,
+              })
+            } else if (
+              target.media !== null ||
+              (target.text.trim() !== "" && target.text !== shared.text)
+            ) {
+              setConfirmingShared(true)
+            } else {
+              returnToShared()
+            }
+          }}
         >
           {target.customised ? (
             <>
@@ -417,6 +452,7 @@ export const TargetCard = ({
               maxMedia={maxMediaOf(rules, target.contentType)}
               media={target.media}
               onChange={(media) => onChange({ media })}
+              sharedMedia={shared.media}
               workspaceId={workspaceId}
             >
               {ownAi?.media}
@@ -487,6 +523,30 @@ export const TargetCard = ({
         </ul>
       ) : null}
       {aiFix}
+      <AlertDialog onOpenChange={setConfirmingShared} open={confirmingShared}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("composer.backToSharedTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("composer.backToSharedBody")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("actions.cancel")}</AlertDialogCancel>
+            <Button
+              onClick={() => {
+                setConfirmingShared(false)
+                returnToShared()
+              }}
+              type="button"
+            >
+              {t("composer.backToSharedConfirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </li>
   )
 }

@@ -1255,52 +1255,30 @@ describe("runTarget", () => {
       width: 1280,
     })
 
-    test("waits a minute without spending an attempt and sends nothing", async () => {
+    test("is published as it is: the original goes out now and nothing waits", async () => {
       const fake = publisher()
       mocks.findForPublish.mockResolvedValue(
         target({
-          contentType: "image",
+          contentType: "video",
           scheduledAt: new Date(Date.now() - 60_000),
         }),
       )
       mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
-      mocks.releaseClaim.mockResolvedValue(true)
-      const before = Date.now()
 
-      const result = await socialPostPublishService.runTarget(
+      await socialPostPublishService.runTarget(
         { id: "t-1", workspaceId: WS },
         { facebook: fake },
       )
 
-      expect(result).toBe("deferred")
-      const release = mocks.releaseClaim.mock.calls[0]?.[0]
-      expect(release.nextAttemptAt.getTime()).toBeGreaterThanOrEqual(
-        before + 60_000,
-      )
-      expect(mocks.markAttemptStarted).not.toHaveBeenCalled()
-      expect(fake.publish).not.toHaveBeenCalled()
-      expect(mocks.settle).not.toHaveBeenCalled()
-    })
-
-    test("fails with mediaNotReady once it waited 2 hours from its time", async () => {
-      const fake = publisher()
-      mocks.findForPublish.mockResolvedValue(
-        target({ scheduledAt: new Date(Date.now() - 2 * 3_600_000 - 1000) }),
-      )
-      mocks.listPostMedia.mockResolvedValue([fileRow("processing")])
-      mocks.settle.mockResolvedValue("p-1")
-
-      const result = await socialPostPublishService.runTarget(
-        { id: "t-1", workspaceId: WS },
-        { facebook: fake },
-      )
-
-      expect(result).toBe("settled")
-      expect(outcomeOf()).toMatchObject({
-        error: { code: "mediaNotReady" },
-        kind: "failed",
-      })
-      expect(fake.publish).not.toHaveBeenCalled()
+      expect(mocks.releaseClaim).not.toHaveBeenCalled()
+      // The row's path is still the original's while the file is processing.
+      const sent = fake.publish.mock.calls[0]?.[0]
+      expect(sent?.media).toEqual([
+        expect.objectContaining({
+          mimeType: "video/mp4",
+          url: expect.stringContaining("public/space/ws-1/media-library/f-1"),
+        }),
+      ])
     })
 
     test("a failed file fails the target as mediaProcessingFailed", async () => {
@@ -2715,19 +2693,20 @@ describe("publishing and the scan", () => {
     textOverride: null,
   }
 
-  test("publish now is refused with 409 mediaProcessing while a file is optimized, and changes nothing", async () => {
+  test("publish now goes ahead while a file is optimized: its original is posted", async () => {
     mocks.listTargets.mockResolvedValue([imageTarget])
     mocks.listPostMedia.mockResolvedValue([libraryFileRow("processing")])
 
-    await expect(
-      socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS }),
-    ).rejects.toMatchObject({
-      code: "mediaProcessing",
-      data: { fileIds: "f-1" },
-      httpStatusCode: 409,
-    })
-    expect(mocks.requestPublishNow).not.toHaveBeenCalled()
-    expect(mocks.enqueue).not.toHaveBeenCalled()
+    await socialPostPublishService.publishNow({ id: "p-1", workspaceId: WS })
+
+    expect(mocks.requestPublishNow).toHaveBeenCalledTimes(1)
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      "publishTarget",
+      expect.objectContaining({
+        data: { socialPostTargetId: "t-1", workspaceId: WS },
+      }),
+      { jobId: "social-post-target-t-1" },
+    )
   })
 
   test("a failed file is an issue that blocks publishing", async () => {

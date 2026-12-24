@@ -108,6 +108,7 @@ vi.mock("../src/enterprise/license/deployment-quota.service", () => ({
   deploymentQuotaService,
 }))
 
+import { resolveLedgerMonths } from "../src/quota-enforcement/mac-admission"
 import { quotaEnforcementService } from "../src/quota-enforcement/service"
 import { mockUserLevelStore } from "./helpers/user-level-store"
 
@@ -319,10 +320,59 @@ describe("quotaEnforcementService.createNewContactWithMac atomic", () => {
       `commit:${CUSTOMER}`,
     ])
     expect(macTrackingService.claimNewActiveContact).toHaveBeenCalledWith(
-      expect.objectContaining({ periodStart: ownerPeriodStart }),
+      expect.objectContaining({
+        months: expect.objectContaining({
+          owner: expect.objectContaining({ start: expect.any(Date) }),
+        }),
+      }),
       fakeTx,
     )
     expect(distributedLock.runExclusive).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["atomic", "resetting"],
+    ["lock", "without a billing period"],
+  ] as const)("a sub-account claim writes its month and the pool's (%s path, pool %s)", async (strategy, reseller) => {
+    vi.useFakeTimers({ now: new Date("2026-09-20T00:00:00Z") })
+    quotaEnforcementSettings.QUOTA_MAC_ADMISSION = strategy
+    asCustomer()
+    const pooled = reseller === "resetting"
+    findFirstUser.mockResolvedValue({
+      tenantId: TENANT,
+      createdAt: new Date("2025-03-07T00:00:00Z"),
+    })
+    userQuotaService.getForUser.mockImplementation(async (userId: string) =>
+      userId === CUSTOMER
+        ? {
+            periodStart: new Date("2026-09-05T00:00:00Z"),
+            periodEnd: new Date("2026-10-05T00:00:00Z"),
+          }
+        : {
+            periodStart: pooled ? periodStart : null,
+            periodEnd: pooled ? resettingQuota.periodEnd : null,
+          },
+    )
+
+    await quotaEnforcementService.createNewContactWithMac({
+      ownerId: CUSTOMER,
+      workspaceId: "ws-1",
+      create: makeCreate(),
+    })
+    vi.useRealTimers()
+
+    expect(macTrackingService.claimNewActiveContact).toHaveBeenCalledWith(
+      expect.objectContaining({
+        months: {
+          owner: {
+            start: new Date("2026-09-05T00:00:00Z"),
+            end: new Date("2026-10-05T00:00:00Z"),
+          },
+          pool: pooled ? periodStart : new Date("2026-09-07T00:00:00Z"),
+        },
+      }),
+      fakeTx,
+    )
   })
 
   test("revokes the pool when the user level refuses", async () => {
@@ -581,7 +631,12 @@ describe("quotaEnforcementService.createNewContactWithMac lock", () => {
       }),
     )
     expect(macTrackingService.claimNewActiveContact).toHaveBeenCalledWith(
-      expect.objectContaining({ periodStart: lockedPeriodStart }),
+      expect.objectContaining({
+        months: {
+          owner: expect.objectContaining({ start: expect.any(Date) }),
+          pool: null,
+        },
+      }),
       fakeTx,
     )
   })
@@ -643,7 +698,9 @@ describe("createNewContactWithMac on an enterprise deployment", () => {
     )
     expect(deploymentQuotaService.commitAdmission).toHaveBeenCalledWith("mac")
     expect(macTrackingService.claimNewActiveContact).toHaveBeenCalledWith(
-      expect.objectContaining({ periodStart: deploymentPeriodStart }),
+      expect.objectContaining({
+        months: expect.objectContaining({ pool: null }),
+      }),
       fakeTx,
     )
     expect(distributedLock.runExclusive).not.toHaveBeenCalled()
@@ -717,5 +774,50 @@ describe("createNewContactWithMac on an enterprise deployment", () => {
     expect(deploymentQuotaService.revokeAdmission).toHaveBeenCalledWith("mac")
     expect(deploymentQuotaService.commitAdmission).not.toHaveBeenCalled()
     expect(create).not.toHaveBeenCalled()
+  })
+})
+
+describe("resolveLedgerMonths", () => {
+  const occurredAt = new Date("2026-09-20T00:00:00Z")
+  const level = (name: "user" | "pool", id: string, quota: unknown) =>
+    ({ level: name, store: { id }, quota }) as unknown as Parameters<
+      typeof resolveLedgerMonths
+    >[0][number]
+  // Back on an older grant: the period alone would give 09-05, but the month
+  // stamped 09-10 is not over yet.
+  const fallenBack = {
+    periodStart: new Date("2026-07-05T00:00:00Z"),
+    periodEnd: new Date("2027-07-05T00:00:00Z"),
+    monthlyBotMessagesPeriodStart: new Date("2026-09-10T00:00:00Z"),
+  }
+
+  test("keeps the owner in the stamped month until a reset is due", async () => {
+    await expect(
+      resolveLedgerMonths(
+        [level("user", ROOT_USER, fallenBack)],
+        ROOT_USER,
+        occurredAt,
+      ),
+    ).resolves.toEqual({
+      owner: {
+        start: new Date("2026-09-10T00:00:00Z"),
+        end: new Date("2026-10-10T00:00:00Z"),
+      },
+      pool: null,
+    })
+  })
+
+  test("anchors a reseller pool without a quota row on its sign-up date", async () => {
+    findFirstUser.mockResolvedValue({
+      createdAt: new Date("2025-03-07T00:00:00Z"),
+    })
+
+    await expect(
+      resolveLedgerMonths(
+        [level("pool", RESELLER, null), level("user", CUSTOMER, fallenBack)],
+        CUSTOMER,
+        occurredAt,
+      ),
+    ).resolves.toMatchObject({ pool: new Date("2026-09-07T00:00:00Z") })
   })
 })

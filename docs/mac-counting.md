@@ -55,6 +55,53 @@ export const contactActiveMonthlyModel = pgTable(
   ad-hoc "active contacts in a date range" analytics (`countDistinct(contactId)`),
   **not** used for billing.
 
+## Usage month, ledger key and reset
+
+`macUsed` and `monthlyBotMessagesUsed` count over one **usage month**, restarted
+for every plan type (monthly, yearly, lifetime, Free, reseller pool). The helpers
+are in `packages/analytics/src/lib/mac-period.ts`.
+
+| Owner | Usage month (`usageMonth`) |
+|---|---|
+| Billing period of 32 days or less, running | the billing period itself |
+| The same, ended and no renewal published yet | monthly from `periodEnd` |
+| Yearly or lifetime | monthly from `periodStart` |
+| No `periodStart` (Free, expired) | monthly from the account creation date |
+
+`UserQuota.monthlyBotMessagesPeriodStart` is the stamp of the month being
+counted, for both counters. A reset is due (`isUsageResetDue`) when the month
+starts later than the stamp and either `periodStart` is also later than the
+stamp (a new billing period) or the stamped month is over. A row without a stamp
+is stamped and keeps its counts.
+
+`eventUsageMonth` answers which month an event counts in (the stamp, or the new
+month once a reset is due). The event path, the new-contact claim and the reset
+job all use it, so no Redis "floor" is needed.
+
+**Ledger key.** `WorkspaceMac.periodStart` is the start of a usage month:
+
+| Event in | Rows written | `periodEnd` |
+|---|---|---|
+| Workspace of a root user or the reseller | the owner's month | end of the month |
+| Workspace of a sub-account with a billing period | the owner's month and the pool's month (one row when both start together) | the pool row ends where it starts |
+| Workspace of an owner without a billing period | none (self-host: the deployment's UTC month) | |
+
+- Each counter sums only the rows whose `periodStart` equals its own month: by
+  owner for a user, by tenant plus the reseller's root workspaces for a pool.
+- A pool row has `periodEnd = periodStart`, so no "current row" reader
+  (`periodEnd > now`) or deletion record counts it. It does not raise the pool's
+  live counter; the quota sync does.
+- `ensureWorkspaceMac` reuses the row with the same `(workspaceId, periodStart)`,
+  so a period ending on day 29-31 does not split into two rows.
+- A pool is exact from its first reset after this key shipped: earlier pool rows
+  do not exist and `GREATEST` keeps the old count. Returning contacts of
+  sub-accounts without a billing period are not counted in the pool.
+
+**Reset.** `userQuotaService.resetUsageMonth` sets `macUsed` (ledger sum of the
+new month), `monthlyBotMessagesUsed = 0` and the stamp in one `UPDATE` guarded by
+the old stamp, then writes Redis with a compare-and-set on the old stamp. If the
+live stamp differs from the DB later, the DB wins.
+
 ## Execution flow
 
 ### Path A — brand-new contact (synchronous gate)
@@ -85,8 +132,8 @@ Both call `quotaEnforcementService.createNewContactWithMac`
    conversation inserts) **and**, in the same transaction, calls
    `macTrackingService.claimNewActiveContact`
    (`packages/analytics/src/services/mac-tracking.service.ts:271`), which:
-   - Resolves/creates the `WorkspaceMac` row for the anchored period
-     (`ensureWorkspaceMac`, upsert on conflict of `(workspaceId, periodStart, periodEnd)`).
+   - Resolves/creates the `WorkspaceMac` rows of the usage months (owner, and
+     pool for a sub-account) with `ensureWorkspaceMac`.
    - Inserts into `ContactActiveMonthly` via `upsertMonthlyPresence` with
      `.onConflictDoNothing()` (`mac.repository.ts:134-147`).
    - Inserts a matching row into `ContactActiveHourly` (also `onConflictDoNothing`).
@@ -127,17 +174,16 @@ Both call `quotaEnforcementService.createNewContactWithMac`
      minute before they reach the DB (cheap pre-filter, probabilistic, not the source
      of truth).
    - Resolves each workspace's billing context (`getQuotaContextByWorkspaceId`) —
-     owner userId + `UserQuota.periodStart` — via Redis cache
-     (`mac:ctx:ws:<workspaceId>`), falling back to a DB join on
-     `workspaceMemberModel`/`userQuotaModel` (owner role only).
-   - Computes the anchored monthly period (`anchoredPeriod`,
-     `packages/analytics/src/lib/mac-period.ts:75`) — the billing month containing
-     `occurredAt`, clamped to the day/hour/minute of `UserQuota.periodStart`.
+     the owner's period and usage stamp, plus the reseller's for a sub-account —
+     via Redis cache (`mac:ctx:v2:ws:<workspaceId>`), falling back to a DB join
+     (owner role only).
+   - Computes the usage months containing `occurredAt` (`ledgerMonths`, see
+     "Usage month, ledger key and reset").
    - In-memory secondary dedup by
      `${workspaceId}|${contactInboxId}|${eventType}|${hourBucket}` (keeps only the
      earliest `occurredAt` per key within the batch).
    - `resolveMacIds` ensures/looks up the `WorkspaceMac` row id for each
-     `(workspaceId, periodStart, periodEnd)`.
+     `(workspaceId, periodStart)`.
    - `persistMonthlyRollup` runs in a `db.transaction`: `upsertMonthlyPresence` (the
      actual `ContactActiveMonthly` write, `.onConflictDoNothing()` on the
      `(workspaceId, periodStart, contactInboxId)` primary key) → if any rows were
@@ -233,11 +279,11 @@ contact-creation time (Path A) is what makes the subsequent `message:received` e
    as a safety net so an insert can never fail from a missing partition.
 
 2. **`syncUserQuota`** (`apps/worker/src/schedule/handlers/sync-user-quota.ts`) —
-   scheduled cron that reconciles `UserQuota.macUsed`/live Redis counters. For
-   non-pooled users on a resetting plan settled in-period, treats
-   `ContactActiveMonthly` (via `countActiveContactsForOwner`) as ground truth and
-   overwrites both the live counter and the DB `macUsed` column if they've drifted —
-   the self-healing mechanism against any lost Redis `HINCRBY`.
+   scheduled cron that restarts the monthly counters when due and otherwise
+   raises the live counter and `UserQuota.macUsed` to the `WorkspaceMac` sum of
+   the stamped month (never lowers them) — the self-healing mechanism against any
+   lost Redis `HINCRBY`. Besides users with a live key and active resellers, it
+   walks users due for a reset from the database, in pages with a per-run cap.
 
 3. Both are wired as BullMQ scheduled/cron jobs under
    `apps/worker/src/schedule/handlers/`.
@@ -301,9 +347,7 @@ contact-creation time (Path A) is what makes the subsequent `message:received` e
   with the outbound path acting as a supplementary trigger only for those specific
   outbound flows.
 - `UserQuota.macUsed` (the durable billing number) is not written synchronously on
-  every event — it's driven by a Redis `HINCRBY` live counter, cold-seeded from
-  `macUsed`, that the `sync-user-quota` cron job periodically reconciles against the
-  `ContactActiveMonthly` ledger (`countActiveContactsForOwner`) for resetting plans;
-  cumulative/lifetime plans behave differently (never reset, cumulative count across
-  all periods). The cold seed prevents under-counting when Redis is cold; the cron
-  reconcile remains the durable self-heal.
+  every async event — it's driven by a Redis `HINCRBY` live counter, cold-seeded
+  from `macUsed`, that the `sync-user-quota` cron job reconciles against the
+  `WorkspaceMac` rollup of the usage month. The cold seed prevents under-counting
+  when Redis is cold; the cron reconcile remains the durable self-heal.

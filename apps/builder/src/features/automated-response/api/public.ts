@@ -118,7 +118,7 @@ export const keywordsPublicRouter = {
       path: "/v1/keywords",
       summary: "Create keyword automation",
       description:
-        'Use this for "when a contact says <keyword/trigger phrase>, run flow X" automations. Adds a keyword automation that sends text or starts a flow. Inbound matches messages from contacts (send `keywords`, or `conditions` for richer matching: exact, similar, whole word, begins/ends with, does not contain, regex, phone, email, link, image, video, thumbs up); outbound matches messages sent by the Page/agent exactly. Use `keywords.list` first to inspect existing rules and `flows.list` to resolve a flow. This is not post/comment automation; use the channel\'s comment-automation tools for comments.',
+        'Use this for "when a contact says <keyword/trigger phrase>, run flow X" automations. Adds a keyword automation that sends text or starts a flow. Inbound matches messages from contacts (send `keywords`, or `conditions` for richer matching: exact, similar, whole word, begins/ends with, does not contain, regex, phone, email, link, image, video, thumbs up); outbound matches messages sent by the Page/agent exactly. One rule answers each message: the one whose keyword appears first in it, then the one with the longer keyword at that point, then the oldest. Use `keywords.list` first to inspect existing rules and `flows.list` to resolve a flow. This is not post/comment automation; use the channel\'s comment-automation tools for comments.',
       successStatus: 201,
       tags: ["Keywords"],
     })

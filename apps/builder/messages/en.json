@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Can't read this video} other {Can't read this image}}",
       "retry": "Try again",
       "uploadAnother": "{kind, select, video {Upload another video} other {Upload another image}}",
-      "publishWait": "{kind, select, video {Wait for the video to finish optimizing} other {Wait for the image to finish optimizing}}",
-      "scheduleHint": "{kind, select, video {The post will go out when the video is optimized} other {The post will go out when the image is optimized}}"
+      "originalHint": "{kind, select, video {Still optimizing: if it is not ready when the post goes out, the original video is posted} other {Still optimizing: if it is not ready when the post goes out, the original image is posted}}"
     },
     "changedElsewhere": {
       "title": "This post changed elsewhere",
@@ -16207,7 +16206,10 @@
     "removedOn": "Removed {time}",
     "dueOn": "Due {time}",
     "viewOnNetwork": "View on {network}",
-    "settingsTitle": "Post settings"
+    "settingsTitle": "Post settings",
+    "backToSharedTitle": "Use the shared content again?",
+    "backToSharedBody": "This channel's own text and files are removed and it posts the shared content. Turning customise on again starts from the shared content.",
+    "backToSharedConfirm": "Use the shared content"
   },
   "postCommentVariables": {
     "group": "Post comment",

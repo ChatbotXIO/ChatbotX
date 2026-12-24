@@ -1,10 +1,21 @@
 import {
+  nextUsageReset,
+  startOfMinuteUtc,
+  toUsageAccount,
+  type UsageAccount,
+  usageMonth,
+} from "@chatbotx.io/analytics/mac-period"
+import {
   and,
   count,
   countDistinct,
   db,
   eq,
+  gt,
   inArray,
+  isNotNull,
+  isNull,
+  or,
   type SQL,
   sql,
 } from "@chatbotx.io/database/client"
@@ -119,6 +130,64 @@ export interface AccessState {
   status: string | null
   trialEndsAt: Date | null
 }
+
+/** Live-hash field stamping which usage month the monthly counters belong to. */
+const MAC_PERIOD_FIELD = "macPeriodStart"
+
+/**
+ * Overwrites both live monthly counters only while the hash still carries the
+ * stamp the caller read, so a slow run cannot erase a newer month's increments.
+ * KEYS: live hash. ARGV: stamp field, expected stamp, new stamp, mac,
+ * monthlyBotMessages.
+ */
+const REPLACE_LIVE_USAGE_LUA = `
+if redis.call("HGET", KEYS[1], ARGV[1]) ~= ARGV[2] then return 0 end
+redis.call("HSET", KEYS[1], ARGV[1], ARGV[3], "mac", ARGV[4], "monthlyBotMessages", ARGV[5])
+return 1
+`
+
+/**
+ * Stamps the usage month and returns the live MAC count in one step, only while
+ * the hash still carries the stamp the caller read: a count read before another
+ * worker's reset must not be adopted into the new month.
+ * KEYS: live hash. ARGV: stamp field, expected stamp ("" if none), new stamp.
+ */
+const ADOPT_LIVE_USAGE_LUA = `
+if (redis.call("HGET", KEYS[1], ARGV[1]) or "") ~= ARGV[2] then return false end
+redis.call("HSET", KEYS[1], ARGV[1], ARGV[3])
+return redis.call("HGET", KEYS[1], "mac")
+`
+
+/**
+ * Overwrites the live MAC counter alone, unless the hash carries another month's
+ * stamp (the sync then restores it from the DB).
+ * KEYS: live hash. ARGV: stamp field, expected stamp, mac.
+ */
+const ASSIGN_LIVE_MAC_LUA = `
+local stamp = redis.call("HGET", KEYS[1], ARGV[1])
+if stamp and stamp ~= ARGV[2] then return 0 end
+redis.call("HSET", KEYS[1], "mac", ARGV[3])
+return 1
+`
+
+/** What the monthly usage reset is decided from. */
+type UsageMarkers = UsageAccount & {
+  macUsed: number
+  monthlyBotMessagesUsed: number
+}
+
+/** Matches the row only while its usage month is still the one the caller read. */
+const sameUsageStart = (usageStart: Date | null): SQL =>
+  usageStart
+    ? eq(userQuotaModel.monthlyBotMessagesPeriodStart, usageStart)
+    : isNull(userQuotaModel.monthlyBotMessagesPeriodStart)
+
+/** Rows whose `botMessagesUsed` no longer counts: a plan without a lifetime cap. */
+const uncappedBotMessages = (): (SQL | undefined)[] => [
+  isNotNull(userQuotaModel.planStatus),
+  isNull(userQuotaModel.botMessagesLimit),
+  gt(userQuotaModel.botMessagesUsed, 0),
+]
 
 /** Scopes a user or pool level counts; the deployment scope is the deployment level's. */
 type UserTeamMemberScope = Exclude<TeamMemberScope, { deployment: true }>
@@ -794,7 +863,17 @@ class UserQuotaService extends BaseService {
     metric: QuotaMetric,
     count: number,
   ): Promise<void> {
+    // Lifetime messages count only under a lifetime cap, so the unused part of
+    // a lifetime pack is the same after any plan change.
+    if (metric === "botMessages" && (await this.hasUncappedPlan(userId))) {
+      return
+    }
     await this.store.consume(userId, metric, count)
+  }
+
+  private async hasUncappedPlan(userId: string): Promise<boolean> {
+    const quota = await this.getForUser(userId)
+    return Boolean(quota?.planStatus) && quota?.botMessagesLimit === null
   }
 
   /** Configured limit for a metric (`null` = unlimited / no quota row). */
@@ -928,8 +1007,8 @@ class UserQuotaService extends BaseService {
    * assigned directly so freeing pooled resources frees pooled quota.
    * `teamMembers` is `COUNT(DISTINCT userId)`; all other metrics are `COUNT(*)`.
    *
-   * `mac` is summed from the `WorkspaceMac` rollup for the CURRENT period only,
-   * so it resets naturally at period rollover (mirroring the contacts recount).
+   * `mac` is summed from the `WorkspaceMac` rollup of the current usage month
+   * and only ever raised; `sync-user-quota` restarts it when the month ends.
    * Only the `*Used` columns are written — limits / plan identity are owned by
    * the billing layer. Not locked against a concurrent sign-up reserve/release:
    * a racing recount can drift the counter by one until the next tick (same
@@ -941,12 +1020,13 @@ class UserQuotaService extends BaseService {
   ): Promise<void> {
     const client = await cacheConnections.useExisting()
     // Read before calculating the ledger sum. The guarded upsert below then
-    // leaves a row the quota worker rolled over unchanged.
-    const ownerQuota = await db.query.userQuotaModel.findFirst({
-      where: { userId: ownerId },
-      columns: { periodStart: true },
-    })
-    const periodStart = ownerQuota?.periodStart ?? null
+    // leaves a row whose usage month was reset meanwhile unchanged.
+    const markers = await this.getUsageMarkers(ownerId)
+    if (!markers) {
+      return
+    }
+    const { usageStart } = markers
+    const periodStart = usageStart ?? usageMonth(new Date(), markers).start
 
     const [
       { contactsUsed, workspacesUsed, channelsUsed },
@@ -956,7 +1036,7 @@ class UserQuotaService extends BaseService {
     ] = await Promise.all([
       this.countWorkspaceScopedUsage(poolWorkspaceScope(ownerId, tenantId)),
       this.countDistinctTeamMembers({ pool: { ownerId, tenantId } }),
-      workspaceMacRepository.sumForTenant(tenantId, ownerId),
+      this.sumUsageLedger({ userId: ownerId, tenantId, periodStart }),
       // Self-heals leaked/released slots and seeds resellers that predate the
       // sub-accounts limit. The owner's own tenant is root-free here.
       tenantId === ROOT_TENANT_ID
@@ -974,7 +1054,6 @@ class UserQuotaService extends BaseService {
         workspacesUsed,
         channelsUsed,
         macUsed,
-        periodStart,
         syncedAt: new Date(),
       })
       .onConflictDoUpdate({
@@ -986,7 +1065,7 @@ class UserQuotaService extends BaseService {
           channelsUsed,
           subAccountsUsed,
           macUsed: sql`CASE
-            WHEN ${userQuotaModel.periodStart} IS NOT DISTINCT FROM ${periodStart}
+            WHEN ${sameUsageStart(usageStart)}
             THEN GREATEST(${userQuotaModel.macUsed}, ${macUsed})
             ELSE ${userQuotaModel.macUsed}
           END`,
@@ -1008,11 +1087,11 @@ class UserQuotaService extends BaseService {
       "subAccounts",
       String(subAccountsUsed),
     )
-    if (periodStart) {
+    if (usageStart) {
       await this.raiseLiveMac({
         userId: ownerId,
-        value: macUsed,
-        periodIso: periodStart.toISOString(),
+        value: Math.max(macUsed, markers.macUsed),
+        periodIso: usageStart.toISOString(),
       })
     }
 
@@ -1044,18 +1123,10 @@ class UserQuotaService extends BaseService {
    * plain user's own `UserQuota.*Used` from the source-of-truth DB counts —
    * modeled directly on `reconcileOwnerPoolUsage` above (same `Promise.all`
    * shape, same "assigned directly, NOT GREATEST" semantics so deletions
-   * free quota). Unlike the pool path, the live-counter `hset` here has NO
-   * `mac` field — mac is reconciled separately by the caller via
-   * `raiseMacUsed`/the ledger reconcile, using the markers this method
-   * returns from one round-trip (`macUsed`, `periodStart`, `periodEnd`,
-   * `monthlyBotMessagesPeriodStart`).
+   * free quota). Unlike the pool path, nothing here touches `mac` — the caller
+   * reconciles it with the usage month (see {@link getUsageMarkers}).
    */
-  async reconcileUserSelfUsage(userId: string): Promise<{
-    macUsed: number
-    periodStart: Date | null
-    periodEnd: Date | null
-    monthlyBotMessagesPeriodStart: Date | null
-  }> {
+  async reconcileUserSelfUsage(userId: string): Promise<void> {
     const client = await cacheConnections.useExisting()
 
     const [{ contactsUsed, workspacesUsed, channelsUsed }, teamMembersUsed] =
@@ -1103,46 +1174,119 @@ class UserQuotaService extends BaseService {
       "channels",
       String(channelsUsed),
     )
+  }
 
-    const stored = await db.query.userQuotaModel.findFirst({
-      where: { userId },
-      columns: {
-        macUsed: true,
-        periodStart: true,
-        periodEnd: true,
-        monthlyBotMessagesPeriodStart: true,
-      },
-    })
+  /** `null` when the user no longer exists. */
+  async getUsageMarkers(userId: string): Promise<UsageMarkers | null> {
+    const [quota, user] = await Promise.all([
+      db.query.userQuotaModel.findFirst({
+        where: { userId },
+        columns: {
+          macUsed: true,
+          monthlyBotMessagesUsed: true,
+          periodStart: true,
+          periodEnd: true,
+          monthlyBotMessagesPeriodStart: true,
+        },
+      }),
+      db.query.userModel.findFirst({
+        where: { id: userId },
+        columns: { createdAt: true },
+      }),
+    ])
+    if (!user) {
+      return null
+    }
 
     return {
-      macUsed: stored?.macUsed ?? 0,
-      periodStart: stored?.periodStart ?? null,
-      periodEnd: stored?.periodEnd ?? null,
-      monthlyBotMessagesPeriodStart:
-        stored?.monthlyBotMessagesPeriodStart ?? null,
+      ...toUsageAccount(
+        quota ?? { periodStart: null, periodEnd: null },
+        user.createdAt,
+      ),
+      macUsed: quota?.macUsed ?? 0,
+      monthlyBotMessagesUsed: quota?.monthlyBotMessagesUsed ?? 0,
     }
   }
 
   /**
-   * Raises `macUsed` without ever overwriting a concurrent billing rollover.
-   * The conflict predicate pins the update to the caller's billing period.
+   * MAC of the ledger rows of the usage month starting at `periodStart`: the
+   * tenant pool's when `tenantId` is set, else the user's own.
+   */
+  async sumUsageLedger(input: {
+    userId: string
+    tenantId: string | null
+    periodStart: Date
+  }): Promise<number> {
+    const { userId, tenantId } = input
+    // Stamps written before the monthly reset can carry seconds.
+    const periodStart = startOfMinuteUtc(input.periodStart)
+    return tenantId
+      ? await workspaceMacRepository.sumForTenant({
+          tenantId,
+          poolOwnerId: userId,
+          periodStart,
+        })
+      : await workspaceMacRepository.sumForOwner({
+          ownerId: userId,
+          periodStart,
+        })
+  }
+
+  /** The raw live MAC count and the usage month stamp on the live hash. */
+  async getLiveMacState(
+    userId: string,
+  ): Promise<{ mac: string | null; stamp: string | null }> {
+    const client = await cacheConnections.useExisting()
+    const [mac, stamp] = await client.hmget(
+      this.store.liveKey(userId),
+      "mac",
+      MAC_PERIOD_FIELD,
+    )
+    return { mac: mac ?? null, stamp: stamp ?? null }
+  }
+
+  /**
+   * Puts the usage month on a live hash, keeping its counts. Resolves the live
+   * MAC count, or `null` when there is none or the stamp is no longer
+   * `expectedStamp`.
+   */
+  async adoptLiveUsage(input: {
+    userId: string
+    expectedStamp: string | null
+    usageStart: Date
+  }): Promise<string | null> {
+    const client = await cacheConnections.useExisting()
+    const mac = await client.eval(
+      ADOPT_LIVE_USAGE_LUA,
+      1,
+      this.store.liveKey(input.userId),
+      MAC_PERIOD_FIELD,
+      input.expectedStamp ?? "",
+      input.usageStart.toISOString(),
+    )
+    return typeof mac === "string" ? mac : null
+  }
+
+  /**
+   * Raises `macUsed` without ever overwriting a concurrent usage reset.
+   * The conflict predicate pins the update to the caller's usage month.
    */
   async raiseMacUsed(input: {
     userId: string
     value: number
-    periodStart: Date
+    usageStart: Date
   }): Promise<void> {
     await db
       .insert(userQuotaModel)
       .values({
         userId: input.userId,
         macUsed: input.value,
-        periodStart: input.periodStart,
+        monthlyBotMessagesPeriodStart: input.usageStart,
         syncedAt: new Date(),
       })
       .onConflictDoUpdate({
         target: userQuotaModel.userId,
-        setWhere: sql`${userQuotaModel.periodStart} IS NOT DISTINCT FROM ${input.periodStart}`,
+        setWhere: sameUsageStart(input.usageStart),
         set: {
           macUsed: sql`GREATEST(${userQuotaModel.macUsed}, ${input.value})`,
           updatedAt: sql`CURRENT_TIMESTAMP`,
@@ -1162,63 +1306,296 @@ class UserQuotaService extends BaseService {
     await this.store.raise(input.userId, {
       field: "mac",
       value: input.value,
-      periodField: "macPeriodStart",
+      periodField: MAC_PERIOD_FIELD,
       periodIso: input.periodIso,
     })
   }
 
   /**
-   * `sync-user-quota.ts` reconcileMonthlyBotMessages: applies the resolved
-   * reset/stamp decision. The `reset` branch zeroes `monthlyBotMessagesUsed`
-   * and stamps the period; the else branch stamps only (adopt-into-current-
-   * period for an unstamped row, without touching the counter). Ordering is
-   * load-bearing: the DB counter is zeroed BEFORE the live Redis field, so a
-   * crash between the two writes fails closed (briefly over-blocks) rather
-   * than open — the caller must still write the live
-   * `monthlyBotMessages` hash field AFTER calling this, in that order.
+   * Stamps the first usage month of a row that never had one. The counters are
+   * kept: they hold usage from before the monthly reset covered this row.
    */
-  async applyMonthlyBotMessagesReset(input: {
-    userId: string
-    periodStart: Date | null
-    reset: boolean
-  }): Promise<void> {
-    const { userId, periodStart, reset } = input
+  async stampUsageMonth(userId: string, usageStart: Date): Promise<void> {
+    await db
+      .update(userQuotaModel)
+      .set({
+        monthlyBotMessagesPeriodStart: usageStart,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(and(eq(userQuotaModel.userId, userId), sameUsageStart(null)))
+  }
 
-    if (reset) {
-      await db
-        .insert(userQuotaModel)
-        .values({
-          userId,
-          monthlyBotMessagesUsed: 0,
-          monthlyBotMessagesPeriodStart: periodStart,
-          syncedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: userQuotaModel.userId,
-          set: {
-            monthlyBotMessagesUsed: 0,
-            monthlyBotMessagesPeriodStart: periodStart,
-            updatedAt: sql`CURRENT_TIMESTAMP`,
-          },
-        })
+  /**
+   * Restarts both monthly counters in one UPDATE guarded by the old stamp, so
+   * concurrent workers reset once. The live counters are written after it; the
+   * old stamp is put on the live hash first, so a crash in between leaves a
+   * stamp that differs from the DB and the next sync restores the DB values.
+   * Resolves `false` when another worker reset first.
+   */
+  async resetUsageMonth(input: {
+    userId: string
+    /** `null` for a row that was never stamped. */
+    previousStart: Date | null
+    usageStart: Date
+    macUsed: number
+  }): Promise<boolean> {
+    const { userId, previousStart, usageStart, macUsed } = input
+    const previousStamp = previousStart?.toISOString() ?? ""
+    const client = await cacheConnections.useExisting()
+    await client.hsetnx(
+      this.store.liveKey(userId),
+      MAC_PERIOD_FIELD,
+      previousStamp,
+    )
+
+    const reset = await db
+      .update(userQuotaModel)
+      .set({
+        macUsed,
+        monthlyBotMessagesUsed: 0,
+        monthlyBotMessagesPeriodStart: usageStart,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(
+        and(eq(userQuotaModel.userId, userId), sameUsageStart(previousStart)),
+      )
+      .returning({ userId: userQuotaModel.userId })
+
+    if (reset.length === 0) {
+      return false
+    }
+
+    await this.replaceLiveUsage({
+      userId,
+      expectedStamp: previousStamp,
+      usageStart,
+      macUsed,
+      monthlyBotMessagesUsed: 0,
+    })
+    return true
+  }
+
+  /**
+   * Overwrites both live monthly counters with the given usage month's values,
+   * unless the live hash no longer carries `expectedStamp`.
+   */
+  async replaceLiveUsage(input: {
+    userId: string
+    expectedStamp: string
+    usageStart: Date
+    macUsed: number
+    monthlyBotMessagesUsed: number
+  }): Promise<void> {
+    const client = await cacheConnections.useExisting()
+    await client.eval(
+      REPLACE_LIVE_USAGE_LUA,
+      1,
+      this.store.liveKey(input.userId),
+      MAC_PERIOD_FIELD,
+      input.expectedStamp,
+      input.usageStart.toISOString(),
+      String(input.macUsed),
+      String(input.monthlyBotMessagesUsed),
+    )
+    await this.store.invalidate(input.userId)
+  }
+
+  /**
+   * When the monthly counters next restart if no new billing period is
+   * published first. `null` when the user no longer exists.
+   */
+  async getNextUsageReset(userId: string): Promise<Date | null> {
+    const markers = await this.getUsageMarkers(userId)
+    return markers ? nextUsageReset(new Date(), markers) : null
+  }
+
+  /**
+   * Restarts both monthly counters on the owner's current usage month whenever
+   * the stamp is not that month's start, also when the start is earlier than the
+   * stamp. Resolves `false` when there was nothing to restart.
+   */
+  async restartMonthlyUsage(userId: string): Promise<boolean> {
+    const markers = await this.getUsageMarkers(userId)
+    if (!markers) {
+      return false
+    }
+    const { usageStart } = markers
+    const monthStart = usageMonth(new Date(), markers).start
+    if (
+      usageStart &&
+      startOfMinuteUtc(usageStart).getTime() === monthStart.getTime()
+    ) {
+      return false
+    }
+
+    const tenant = await tenantRepository.findByOwner(userId)
+    return await this.resetUsageMonth({
+      userId,
+      previousStart: usageStart,
+      usageStart: monthStart,
+      macUsed: await this.sumUsageLedger({
+        userId,
+        tenantId: tenant?.status === "active" ? tenant.id : null,
+        periodStart: monthStart,
+      }),
+    })
+  }
+
+  /**
+   * Assigns `macUsed` the ledger sum of the owner's own workspaces for the month
+   * being counted, for an owner who stopped being a reseller pool. Apart from
+   * the monthly reset this is the only write that lowers `macUsed`. An owner who
+   * has neither a billing period nor a tenant has no ledger and keeps the count,
+   * as does a tenant owner without a period whose ledger rows sum to 0.
+   */
+  async recountOwnMac(userId: string): Promise<void> {
+    const markers = await this.getUsageMarkers(userId)
+    if (!markers) {
+      return
+    }
+    const { usageStart, periodStart } = markers
+    // An ex-reseller on Free has no period, but their pool was counted.
+    const tenant = periodStart
+      ? null
+      : await tenantRepository.findByOwner(userId)
+    if (!(periodStart || tenant)) {
+      return
+    }
+    const month = usageStart ?? usageMonth(new Date(), markers).start
+    const macUsed = await this.sumUsageLedger({
+      userId,
+      tenantId: null,
+      periodStart: month,
+    })
+    // Without a period the owner's own workspaces write no rows, so 0 can mean
+    // there is no ledger at all. If the pool sums to 0 too, keep the count.
+    if (
+      macUsed === 0 &&
+      tenant &&
+      (await this.sumUsageLedger({
+        userId,
+        tenantId: tenant.id,
+        periodStart: month,
+      })) === 0
+    ) {
       return
     }
 
-    // Unstamped row: adopt into the current period without touching the counter.
-    await db
-      .insert(userQuotaModel)
-      .values({
-        userId,
-        monthlyBotMessagesPeriodStart: periodStart,
-        syncedAt: new Date(),
-      })
-      .onConflictDoUpdate({
-        target: userQuotaModel.userId,
-        set: {
-          monthlyBotMessagesPeriodStart: periodStart,
-          updatedAt: sql`CURRENT_TIMESTAMP`,
-        },
-      })
+    const updated = await db
+      .update(userQuotaModel)
+      .set({ macUsed, updatedAt: sql`CURRENT_TIMESTAMP` })
+      .where(and(eq(userQuotaModel.userId, userId), sameUsageStart(usageStart)))
+      .returning({ userId: userQuotaModel.userId })
+    // Reset meanwhile: the new month already counts from the ledger.
+    if (updated.length === 0) {
+      return
+    }
+
+    const client = await cacheConnections.useExisting()
+    await client.eval(
+      ASSIGN_LIVE_MAC_LUA,
+      1,
+      this.store.liveKey(userId),
+      MAC_PERIOD_FIELD,
+      usageStart?.toISOString() ?? "",
+      String(macUsed),
+    )
+    await this.store.invalidate(userId)
+  }
+
+  /**
+   * One page (ordered by id, after `afterUserId`) of the rows still holding a
+   * lifetime message count their plan does not cap.
+   */
+  async listUncappedBotMessageRows(input: {
+    afterUserId: string | null
+    limit: number
+  }): Promise<
+    {
+      userId: string
+      botMessagesUsed: number
+      botMessagesTopUpGranted: number
+    }[]
+  > {
+    const { userId, botMessagesUsed, botMessagesTopUpGranted } = userQuotaModel
+    return await db
+      .select({ userId, botMessagesUsed, botMessagesTopUpGranted })
+      .from(userQuotaModel)
+      .where(
+        and(
+          input.afterUserId ? gt(userId, input.afterUserId) : undefined,
+          ...uncappedBotMessages(),
+        ),
+      )
+      .orderBy(userId)
+      .limit(input.limit)
+  }
+
+  /**
+   * Zeroes `botMessagesUsed` on a row whose plan has no lifetime cap and that
+   * never received a message pack; how much of a pack was used before cannot be
+   * known. Resolves `false` when the row no longer qualifies.
+   */
+  async clearUncappedBotMessages(userId: string): Promise<boolean> {
+    // The live count is dropped, not set: the next read cold-seeds it from the
+    // row. Also dropped before the write, because a run that dies right after
+    // the write would not list this row again.
+    const client = await cacheConnections.useExisting()
+    const liveKey = this.store.liveKey(userId)
+    await client.hdel(liveKey, "botMessages")
+
+    const cleared = await db
+      .update(userQuotaModel)
+      .set({ botMessagesUsed: 0, updatedAt: sql`CURRENT_TIMESTAMP` })
+      .where(
+        and(
+          eq(userQuotaModel.userId, userId),
+          eq(userQuotaModel.botMessagesTopUpGranted, 0),
+          ...uncappedBotMessages(),
+        ),
+      )
+      .returning({ userId: userQuotaModel.userId })
+    if (cleared.length === 0) {
+      return false
+    }
+
+    await client.hdel(liveKey, "botMessages")
+    await this.store.invalidate(userId)
+    return true
+  }
+
+  /**
+   * One page (ordered by id, after `afterUserId`) of the users whose monthly
+   * counters may be due for a reset or were never stamped. Read from the DB
+   * because a blocked user may have no live key to walk. The conditions are a
+   * superset of the reset rule, which the caller still applies.
+   */
+  async listUsageResetDueUserIds(input: {
+    afterUserId: string | null
+    limit: number
+  }): Promise<string[]> {
+    const {
+      monthlyBotMessagesPeriodStart: stamp,
+      periodStart,
+      userId,
+    } = userQuotaModel
+    const rows = await db
+      .select({ userId })
+      .from(userQuotaModel)
+      .where(
+        and(
+          input.afterUserId ? gt(userId, input.afterUserId) : undefined,
+          or(
+            isNull(stamp),
+            sql`${stamp} + interval '1 month' <= now()`,
+            // A new billing period.
+            sql`date_trunc('minute', ${periodStart}) > ${stamp}`,
+          ),
+        ),
+      )
+      .orderBy(userId)
+      .limit(input.limit)
+    return rows.map((row) => row.userId)
   }
 }
 

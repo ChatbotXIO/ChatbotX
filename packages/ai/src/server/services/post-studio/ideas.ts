@@ -41,7 +41,7 @@ export const CLAIMS_USED_RULE =
 
 /** For a step that is given no sales, comment or popularity data: every such claim would be made up. */
 export const NO_SALES_DATA_RULE =
-  'No sales figures, customer questions or comment counts are given to you, so never call a product a best seller, popular, or something customers often ask about (in any language, for example "bán chạy", "khách hay hỏi", "popular"). Introduce a product neutrally, by what it is.'
+  'You are given no sales figures and no comment counts, and the questions in PAGE_PROFILE do not say how often they are asked: so never call a product a best seller or popular, and never say customers often ask about something (in any language, for example "bán chạy", "khách hay hỏi", "popular"). You may answer one of those questions in the post. Introduce a product neutrally, by what it is.'
 
 /** The words an idea may use only when the data behind it supports the claim. */
 const CLAIM_PHRASES: Record<PostIdeaClaim, readonly string[]> = {

@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Det går inte att läsa den här videon} other {Det går inte att läsa den här bilden}}",
       "retry": "Försök igen",
       "uploadAnother": "{kind, select, video {Ladda upp en annan video} other {Ladda upp en annan bild}}",
-      "publishWait": "{kind, select, video {Vänta tills videon har optimerats} other {Vänta tills bilden har optimerats}}",
-      "scheduleHint": "{kind, select, video {Inlägget publiceras när videon är optimerad} other {Inlägget publiceras när bilden är optimerad}}"
+      "originalHint": "{kind, select, video {Optimeras fortfarande: är den inte klar när inlägget publiceras publiceras originalvideon} other {Optimeras fortfarande: är den inte klar när inlägget publiceras publiceras originalbilden}}"
     },
     "changedElsewhere": {
       "title": "Inlägget har ändrats någon annanstans",
@@ -16207,7 +16206,10 @@
     "removedOn": "Borttaget {time}",
     "dueOn": "Planerat {time}",
     "viewOnNetwork": "Visa på {network}",
-    "settingsTitle": "Inläggets inställningar"
+    "settingsTitle": "Inläggets inställningar",
+    "backToSharedTitle": "Använda det gemensamma innehållet igen?",
+    "backToSharedBody": "Kanalens egen text och egna filer tas bort och den publicerar det gemensamma innehållet. Slår du på anpassning igen börjar den från det gemensamma innehållet.",
+    "backToSharedConfirm": "Använd det gemensamma innehållet"
   },
   "postCommentVariables": {
     "group": "Inläggskommentar",

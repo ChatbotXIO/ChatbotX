@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {この動画を読み込めません} other {この画像を読み込めません}}",
       "retry": "もう一度試す",
       "uploadAnother": "{kind, select, video {別の動画をアップロード} other {別の画像をアップロード}}",
-      "publishWait": "{kind, select, video {動画の最適化が終わるまでお待ちください} other {画像の最適化が終わるまでお待ちください}}",
-      "scheduleHint": "{kind, select, video {動画の最適化が完了したら投稿されます} other {画像の最適化が完了したら投稿されます}}"
+      "originalHint": "{kind, select, video {最適化中：投稿時に終わっていなければ元の動画が投稿されます} other {最適化中：投稿時に終わっていなければ元の画像が投稿されます}}"
     },
     "changedElsewhere": {
       "title": "この投稿は別の場所で変更されました",
@@ -16207,7 +16206,10 @@
     "removedOn": "削除 {time}",
     "dueOn": "予定 {time}",
     "viewOnNetwork": "{network} で見る",
-    "settingsTitle": "投稿の設定"
+    "settingsTitle": "投稿の設定",
+    "backToSharedTitle": "共通の内容に戻しますか？",
+    "backToSharedBody": "このチャネル独自のテキストとファイルは削除され、共通の内容が投稿されます。再びカスタマイズすると共通の内容から始まります。",
+    "backToSharedConfirm": "共通の内容を使う"
   },
   "postCommentVariables": {
     "group": "投稿へのコメント",

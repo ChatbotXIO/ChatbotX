@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Không đọc được video này} other {Không đọc được ảnh này}}",
       "retry": "Thử lại",
       "uploadAnother": "{kind, select, video {Tải video khác} other {Tải ảnh khác}}",
-      "publishWait": "{kind, select, video {Đợi video tối ưu xong} other {Đợi ảnh tối ưu xong}}",
-      "scheduleHint": "{kind, select, video {Bài sẽ đăng khi video tối ưu xong} other {Bài sẽ đăng khi ảnh tối ưu xong}}"
+      "originalHint": "{kind, select, video {Video đang tối ưu: nếu tới lúc đăng chưa xong sẽ đăng video gốc} other {Ảnh đang tối ưu: nếu tới lúc đăng chưa xong sẽ đăng ảnh gốc}}"
     },
     "changedElsewhere": {
       "title": "Bài này vừa được sửa ở nơi khác",
@@ -16207,7 +16206,10 @@
     "removedOn": "Gỡ {time}",
     "dueOn": "Hẹn đăng {time}",
     "viewOnNetwork": "Xem trên {network}",
-    "settingsTitle": "Thiết lập của bài"
+    "settingsTitle": "Thiết lập của bài",
+    "backToSharedTitle": "Dùng lại nội dung chung?",
+    "backToSharedBody": "Nội dung và tệp riêng của kênh này sẽ bị xóa và kênh sẽ đăng nội dung chung. Bật tùy chỉnh lại sẽ bắt đầu từ nội dung chung.",
+    "backToSharedConfirm": "Dùng nội dung chung"
   },
   "postCommentVariables": {
     "group": "Bình luận bài đăng",

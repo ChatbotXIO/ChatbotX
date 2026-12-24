@@ -62,7 +62,7 @@ export const socialPostMediaResource = z.object({
   status: z
     .enum(["processing", "ready", "failed"])
     .describe(
-      "The library file's state. `processing`: the server is checking or converting it for the networks (a post that carries it cannot be published now: 409 `mediaProcessing`; a scheduled one waits for it, up to 2 hours after its time). `failed`: it cannot be used, `statusReason` says why and the post is refused as `mediaProcessingFailed`. `ready`: usable.",
+      "The library file's state. `processing`: the server is checking or converting it for the networks; the post does not wait for it: if it is still `processing` when the post goes out, its original is published. `failed`: it cannot be used, `statusReason` says why and the post is refused as `mediaProcessingFailed`. `ready`: usable.",
     ),
   statusReason: z
     .string()

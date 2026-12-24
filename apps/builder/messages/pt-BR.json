@@ -16180,8 +16180,7 @@
       "failed": "{kind, select, video {Não foi possível ler este vídeo} other {Não foi possível ler esta imagem}}",
       "retry": "Tentar de novo",
       "uploadAnother": "{kind, select, video {Enviar outro vídeo} other {Enviar outra imagem}}",
-      "publishWait": "{kind, select, video {Aguarde o vídeo terminar de ser otimizado} other {Aguarde a imagem terminar de ser otimizada}}",
-      "scheduleHint": "{kind, select, video {A publicação sai quando o vídeo estiver otimizado} other {A publicação sai quando a imagem estiver otimizada}}"
+      "originalHint": "{kind, select, video {Ainda otimizando: se não estiver pronto na hora de publicar, o vídeo original é publicado} other {Ainda otimizando: se não estiver pronta na hora de publicar, a imagem original é publicada}}"
     },
     "changedElsewhere": {
       "title": "Este post foi alterado em outro lugar",
@@ -16207,7 +16206,10 @@
     "removedOn": "Removido {time}",
     "dueOn": "Agendado {time}",
     "viewOnNetwork": "Ver no {network}",
-    "settingsTitle": "Configurações do post"
+    "settingsTitle": "Configurações do post",
+    "backToSharedTitle": "Usar o conteúdo compartilhado de novo?",
+    "backToSharedBody": "O texto e os arquivos próprios deste canal são removidos e ele publica o conteúdo compartilhado. Ao personalizar de novo, começa pelo conteúdo compartilhado.",
+    "backToSharedConfirm": "Usar o conteúdo compartilhado"
   },
   "postCommentVariables": {
     "group": "Comentário da postagem",

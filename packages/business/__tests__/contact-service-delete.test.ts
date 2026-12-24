@@ -376,6 +376,36 @@ describe("contactService.delete — quota release", () => {
     })
   })
 
+  test("looks presence up under the owner's usage month", async () => {
+    vi.useFakeTimers({ now: new Date("2026-09-20T00:00:00Z") })
+    const contact = makeContact(0)
+    stubDelete([contact])
+    vi.spyOn(workspaceService, "find").mockResolvedValue({
+      id: "ws-1",
+      ownerId: "owner-1",
+    } as never)
+    // A yearly plan: the ledger month is not the billing period start.
+    vi.spyOn(userQuotaService, "getForUser").mockResolvedValue({
+      // Back on an older grant: the period alone would give 09-05.
+      periodStart: new Date("2026-07-05T00:00:00Z"),
+      periodEnd: new Date("2027-07-05T00:00:00Z"),
+      monthlyBotMessagesPeriodStart: new Date("2026-09-10T00:00:00Z"),
+    } as never)
+    const lookup = vi
+      .spyOn(macAnalyticsService, "getActiveContactInboxIds")
+      .mockResolvedValue(new Set())
+    vi.spyOn(quotaEnforcementService, "releaseBy").mockResolvedValue()
+
+    await contactService.delete({ workspaceId: "ws-1", ids: [contact.id] })
+    vi.useRealTimers()
+
+    expect(lookup).toHaveBeenCalledWith(
+      expect.objectContaining({
+        periodStart: new Date("2026-09-10T00:00:00Z"),
+      }),
+    )
+  })
+
   test("does not release mac when no deleted contact was active this period", async () => {
     const contacts = [makeContact(0)]
     stubDelete(contacts)

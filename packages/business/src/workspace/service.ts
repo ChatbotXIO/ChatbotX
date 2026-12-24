@@ -1,4 +1,8 @@
-import { anchoredPeriod, macRepository } from "@chatbotx.io/analytics"
+import { macRepository } from "@chatbotx.io/analytics"
+import {
+  eventUsageMonth,
+  toUsageAccount,
+} from "@chatbotx.io/analytics/mac-period"
 import {
   and,
   type DatabaseClient,
@@ -1414,7 +1418,10 @@ class WorkspaceService extends BaseService {
         return
       }
 
-      const { start, end } = anchoredPeriod(new Date(), quota.periodStart)
+      const { start, end } = eventUsageMonth(
+        new Date(),
+        toUsageAccount(quota, quota.periodStart),
+      )
 
       // Behind a SAVEPOINT (nested `tx.transaction`, as in
       // `template/adapters/naming.ts`): this write is optional and its error

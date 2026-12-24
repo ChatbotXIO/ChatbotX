@@ -24,6 +24,7 @@ export const TargetMediaOverride = ({
   maxMedia,
   media,
   onChange,
+  sharedMedia,
   workspaceId,
 }: {
   /** Other ways to fill the files (AI tools, the cover), under them. */
@@ -34,6 +35,8 @@ export const TargetMediaOverride = ({
   /** The destination's own files; `null` = it follows the shared files. */
   media: ComposerMedia[] | null
   onChange: (media: ComposerMedia[] | null) => void
+  /** The post's shared files: the channel's own start as a copy of them. */
+  sharedMedia: readonly ComposerMedia[]
   workspaceId: string
 }) => {
   const t = useTranslations("composer")
@@ -53,7 +56,9 @@ export const TargetMediaOverride = ({
       checked={media !== null}
       disabled={disabled}
       label={t("targetMediaOwn")}
-      onCheckedChange={(enabled) => onChange(enabled ? [] : null)}
+      onCheckedChange={(enabled) =>
+        onChange(enabled ? sharedMedia.slice(0, maxMedia) : null)
+      }
     >
       {media === null ? null : (
         <div className="space-y-2">

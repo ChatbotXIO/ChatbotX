@@ -596,6 +596,7 @@ describe("first comment through the target card", () => {
           : undefined
       }
       rules={[]}
+      shared={{ media: [], text: "" }}
       target={cardTarget(firstComment)}
       timezone={TZ}
       workspaceId="w1"

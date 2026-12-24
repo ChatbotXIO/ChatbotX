@@ -732,6 +732,19 @@ describe("guided step 4", () => {
     expect(stateOf().time).toBe("unscheduled")
   })
 
+  test("the chosen way to post is the pressed one, a time of the seller's own included", async () => {
+    h.times.mockResolvedValue({ suggestions: [suggestion(5)] })
+    await mount(timeStep({ at: future(40) }))
+    const isPressed = (text: string) =>
+      button(text)?.getAttribute("aria-pressed") === "true"
+    expect(isPressed("Pick a time")).toBe(true)
+    expect(isPressed("Post now")).toBe(false)
+
+    await press(button("Post now"))
+    expect(isPressed("Post now")).toBe(true)
+    expect(isPressed("Pick a time")).toBe(false)
+  })
+
   test("a suggestion that has already passed is never offered", async () => {
     h.times.mockResolvedValue({ suggestions: [suggestion(-2), suggestion(5)] })
     await mount(timeStep({ at: future(-1) }))

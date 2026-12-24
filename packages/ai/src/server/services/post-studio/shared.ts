@@ -29,7 +29,9 @@ import { block, ownerInstructionsBlock } from "./prompt-blocks"
 
 export { PostStudioOutputError } from "../post-writer"
 export {
+  BODY_RULE,
   block,
+  HOOK_RULE,
   PREVIOUS_RULE,
   previousBlock,
   repeatsPrevious,
@@ -98,7 +100,7 @@ const STUDIO_SYSTEM_PROMPT = [
   POST_WRITER_SYSTEM_PROMPT,
   "The language is decided by the language line of the task alone.",
   "The page name in PAGE_PROFILE is only a hint of what the page is about: the page's description, products, posts and the seller's own words win over it. Ignore a name that says nothing about the page (a person's name, a test name), and never state as a fact what only the name suggests.",
-  "Never state a price, date, promotion, address, phone number or link that is not in the material. Where the post needs one you were not given, write [NAME OF THE MISSING FACT] in the page's language (for example [GIÁ]) and never guess it.",
+  "Never state a price, date, promotion, address, phone number or link that is not in the material. Where the post cannot do without one you were not given, write [NAME OF THE MISSING FACT] in the page's language (for example [GIÁ]) and never guess it; a detail that is only nice to have is left out instead.",
 ].join("\n")
 
 /** Where a step with no known language takes it from: the page's material (ideas, drafts). */

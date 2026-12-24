@@ -248,13 +248,14 @@ export const StepIdeas = ({
             {t("socialPostsAi.guided.step1.myImage")}
           </SelfServeButton>
         </MediaLibraryTrigger>
-      </div>
-      <div className="max-w-md">
-        <ProductCombobox
-          onChange={pickProduct}
-          placeholder={t("socialPostsAi.guided.step1.oneProduct")}
-          value={null}
-        />
+        {/* On the same row as the seller's own idea and image, so the step fits without scrolling. */}
+        <div className="w-full max-w-md sm:w-auto sm:min-w-64 sm:flex-1">
+          <ProductCombobox
+            onChange={pickProduct}
+            placeholder={t("socialPostsAi.guided.step1.oneProduct")}
+            value={null}
+          />
+        </div>
       </div>
       <IdeaQuestionSheet
         allowSkip={question?.kind === "needsInput"}
