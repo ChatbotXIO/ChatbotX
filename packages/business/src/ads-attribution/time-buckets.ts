@@ -61,6 +61,39 @@ const dayStart = (key: string, timezone: string): Date => {
 
 const keyToUtc = (key: string): Date => new Date(`${key}T00:00:00.000Z`)
 
+const HOURS_PER_DAY = 24
+
+/**
+ * The first instant of hour `hour` (0-24) of the local day `key`: the first
+ * instant whose local date and hour reach it. A skipped hour starts at the
+ * next instant that exists, a repeated one at its first occurrence, and 24 is
+ * the first instant of the next day.
+ */
+const hourStart = (key: string, hour: number, timezone: string): Date => {
+  if (hour >= HOURS_PER_DAY) {
+    return dayStart(nextKey("day", key), timezone)
+  }
+  const target = `${key} ${String(hour).padStart(2, "0")}`
+  let at = dayStart(key, timezone)
+  while (formatInTimeZone(at, timezone, "yyyy-MM-dd HH") < target) {
+    at = new Date(at.getTime() + QUARTER_HOUR_MS)
+  }
+  return at
+}
+
+/**
+ * The instants local days `from` through `to` cover in `timezone`, from hour
+ * `fromHour` of `from` (inclusive) to hour `toHour` of `to` (exclusive; 24 is
+ * the first instant of the next day), whatever a clock change does to them.
+ */
+export const localHoursInstants = (
+  range: { from: string; to: string; fromHour: number; toHour: number },
+  timezone: string,
+): { from: Date; to: Date } => ({
+  from: hourStart(range.from, range.fromHour, timezone),
+  to: hourStart(range.to, range.toHour, timezone),
+})
+
 /** More than any valid report has: 31 days of hours, or 366 days, plus clock changes. */
 const MAX_BUCKETS = 800
 

@@ -520,6 +520,7 @@
     "messagesSent": "Mensajes enviados",
     "selectRange": "Seleccionar intervalo",
     "dateFilterPreset": "Filtro de fecha predefinido",
+    "refresh": "Actualizar",
     "noResults": "Sin resultados.",
     "noData": "Sin datos",
     "errorLogRetentionNotice": "Solo se conservan los registros de errores de los últimos {days} días.",
@@ -4320,7 +4321,8 @@
       "automationRules": "Reglas de automatización",
       "groupResources": "Recursos",
       "soon": "Pronto",
-      "backToMainMenu": "Menú principal"
+      "backToMainMenu": "Menú principal",
+      "time": "Tiempo"
     },
     "soon": {
       "campaigns": "Consulta tus campañas, conjuntos de anuncios y anuncios en un árbol, actívalos o desactívalos y edita presupuestos y calendarios.",
@@ -4641,6 +4643,76 @@
     "errors": {
       "notYetAvailable": "Aún no es compatible: ChatbotX está esperando la aprobación de TikTok. No ha cambiado nada en tu cuenta.",
       "reconnectRequired": "Vuelve a conectar para conceder un permiso más."
+    },
+    "time": {
+      "filters": {
+        "network": "Red publicitaria",
+        "allNetworks": "Todas las redes",
+        "more": "Filtros ({count})",
+        "fromHour": "Desde la hora",
+        "toHour": "Hasta la hora"
+      },
+      "bucket": {
+        "label": "Agrupar por",
+        "day": "Día",
+        "hour": "Hora",
+        "hourDisabled": "La vista por hora requiere un rango de 31 días o menos"
+      },
+      "chart": {
+        "description": "Teléfonos, conversaciones y pedidos nuevos desde anuncios a lo largo del tiempo",
+        "phones": "Teléfonos de anuncios",
+        "conversations": "Conversaciones de anuncios",
+        "orders": "Pedidos nuevos"
+      },
+      "table": {
+        "caption": "Conversaciones, teléfonos y pedidos de anuncios por tiempo",
+        "time": "Tiempo",
+        "adConversations": "Conversaciones de anuncios",
+        "networkConversations": "Conversaciones de {network}",
+        "organic": "Conversaciones orgánicas",
+        "allConversations": "Todas las conversaciones",
+        "phones": "Teléfonos de anuncios",
+        "newOrders": "Pedidos nuevos",
+        "closedOrders": "Pedidos cerrados",
+        "unknownOrders": "Pedidos desconocidos",
+        "closeRate": "Tasa de cierre",
+        "revenue": "Ingresos",
+        "total": "Total",
+        "helpLabel": "Acerca de {column}",
+        "help": {
+          "adConversations": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores, atribuido al clic en un anuncio más reciente en ese chat dentro de 7 días.",
+          "network": "Lo mismo, solo para anuncios de esta red.",
+          "organic": "Mensaje directo de un cliente sin ningún mensaje directo, en ninguno de los dos sentidos, en los 7 días anteriores y sin clic en un anuncio en ese chat dentro de 7 días.",
+          "all": "Conversaciones de anuncios y orgánicas juntas.",
+          "phones": "Números de teléfono que los clientes enviaron en un chat dentro de los 7 días posteriores a un clic en un anuncio en ese chat, contados como explica la nota bajo la tabla.",
+          "newOrders": "Pedidos creados en los 7 días posteriores a un clic en anuncio del cliente en cualquier chat, atribuidos al clic más reciente.",
+          "closed": "Pedidos nuevos aceptados en los 7 días posteriores a ese clic, sin cancelar ni reembolsar.",
+          "unknown": "Pedidos aceptados, enviados o completados sin hora de aceptación conocida, como los de Shopify o WooCommerce. Fuera de la tasa de cierre.",
+          "closeRate": "Pedidos cerrados divididos entre pedidos nuevos menos pedidos desconocidos.",
+          "revenue": "Total de pedidos cerrados, una línea por moneda, nunca sumadas."
+        },
+        "phonesNote": {
+          "perAdClick": "Un cliente que envía números varias veces tras el mismo clic en un anuncio se cuenta una sola vez en el total.",
+          "perContact": "Cada cliente se cuenta una vez en el total, sin importar cuántos números deje.",
+          "perMessage": "Se cuenta cada mensaje con un número de teléfono."
+        }
+      },
+      "networkOther": "Otra red",
+      "provisional": "Provisional",
+      "provisionalHint": "Estas cifras aún pueden cambiar: un clic puede detectarse hasta 72 horas tarde y un pedido puede cancelarse o reembolsarse después.",
+      "notCounted": "Sin contar: el recuento empieza {since}",
+      "notCountedYet": "Aún sin contar",
+      "unavailableWithNetwork": "No disponible cuando se elige una red publicitaria",
+      "notStarted": "El recuento empieza cuando se despliega esta función. Las cifras aparecen para el tiempo posterior.",
+      "empty": {
+        "title": "Sin actividad de anuncios en este periodo",
+        "body": "No se contó nada con estos filtros. Prueba un rango de fechas más amplio."
+      },
+      "error": {
+        "title": "No se pudo cargar el informe",
+        "body": "Algo salió mal. Inténtalo de nuevo.",
+        "retry": "Reintentar"
+      }
     }
   },
   "googleSheets": {

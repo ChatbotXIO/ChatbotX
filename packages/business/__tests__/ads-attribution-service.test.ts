@@ -56,6 +56,14 @@ vi.mock("@chatbotx.io/database/client", async () => {
 vi.mock(
   "@chatbotx.io/database/repositories/advertising-attribution-fact",
   () => ({
+    NO_ORDER_COLUMNS: {
+      orderStatus: null,
+      paymentStatus: null,
+      orderAcceptedAt: null,
+      orderAcceptedAtSource: null,
+      value: null,
+      currency: null,
+    },
     advertisingAttributionFactRepository: {
       findMany: (input: { outcomeType: string; outcomeKeys: string[] }) => {
         state.findManyCalls += 1

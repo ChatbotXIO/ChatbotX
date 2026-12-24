@@ -46,10 +46,16 @@ const parseSearch = createParser<string>({
   serialize: String,
 })
 
+/** A real "YYYY-MM-DD" calendar day; anything else (a time, a bad day) reads as absent, so the default range applies. */
+const parseDateKey = createParser<string>({
+  parse: (value) => (isValidDateKey(value) ? value : null),
+  serialize: String,
+})
+
 /** The status filter's "all but deleted" default is the absence of a status. */
 export const adsPageParsers = {
-  from: parseAsString,
-  to: parseAsString,
+  from: parseDateKey,
+  to: parseDateKey,
   /** Absent = All ad accounts (of one currency, see `currency`). */
   adAccountId: parseAsString,
   /** Only with All ad accounts: the currency to sum over. Absent = the server's default. */

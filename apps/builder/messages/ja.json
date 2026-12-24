@@ -520,6 +520,7 @@
     "messagesSent": "送信済みメッセージ",
     "selectRange": "期間を選択",
     "dateFilterPreset": "日付フィルターのプリセット",
+    "refresh": "更新",
     "noResults": "結果がありません。",
     "noData": "データがありません",
     "errorLogRetentionNotice": "エラーログは直近{days}日間のみ保持されます。",
@@ -4074,7 +4075,8 @@
       "automationRules": "自動化ルール",
       "groupResources": "リソース",
       "soon": "近日",
-      "backToMainMenu": "メインメニュー"
+      "backToMainMenu": "メインメニュー",
+      "time": "時間"
     },
     "soon": {
       "campaigns": "キャンペーン、広告セット、広告を1つのツリーで確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "まだ対応していません。ChatbotX は TikTok の承認を待っています。アカウントには何も変更はありません。",
       "reconnectRequired": "もう1つの権限を付与するには、再接続してください。"
+    },
+    "time": {
+      "filters": {
+        "network": "広告ネットワーク",
+        "allNetworks": "すべてのネットワーク",
+        "more": "フィルター（{count}）",
+        "fromHour": "開始時刻",
+        "toHour": "終了時刻"
+      },
+      "bucket": {
+        "label": "グループ化",
+        "day": "日",
+        "hour": "時間",
+        "hourDisabled": "時間別表示は31日以内の期間で利用できます"
+      },
+      "chart": {
+        "description": "広告からの電話番号、会話、新規注文の推移",
+        "phones": "広告からの電話番号",
+        "conversations": "広告からの会話",
+        "orders": "新規注文"
+      },
+      "table": {
+        "caption": "広告からの会話・電話番号・注文（期間別）",
+        "time": "期間",
+        "adConversations": "広告からの会話",
+        "networkConversations": "{network}からの会話",
+        "organic": "自然流入の会話",
+        "allConversations": "すべての会話",
+        "phones": "広告からの電話番号",
+        "newOrders": "新規注文",
+        "closedOrders": "成約した注文",
+        "unknownOrders": "不明な注文",
+        "closeRate": "成約率",
+        "revenue": "売上",
+        "total": "合計",
+        "helpLabel": "{column}について",
+        "help": {
+          "adConversations": "直前の7日間にどちら向きのダイレクトメッセージもない顧客のダイレクトメッセージ。7日以内のそのチャットでの最新の広告クリックに帰属します。",
+          "network": "同じ内容で、このネットワークの広告のみ。",
+          "organic": "直前の7日間にどちら向きのダイレクトメッセージもなく、7日以内にそのチャットでの広告クリックもない顧客のダイレクトメッセージ。",
+          "all": "広告からの会話とオーガニックの会話の合計。",
+          "phones": "広告クリックの後7日以内に、そのチャットで顧客が送信した電話番号。表の下の注記のとおりに集計します。",
+          "newOrders": "お客様がどのチャットでも広告をクリックしてから7日以内に作成された注文。最新のクリックに計上します。",
+          "closed": "そのクリックから7日以内に承認された新規注文で、キャンセルも返金もされていないもの。",
+          "unknown": "承認・発送・完了済みで承認時刻が不明な注文(ShopifyやWooCommerceの注文など)。成約率には含めません。",
+          "closeRate": "成約した注文を、新規注文から不明な注文を引いた数で割った値。",
+          "revenue": "成約した注文の合計。通貨ごとに1行で、合算しません。"
+        },
+        "phonesNote": {
+          "perAdClick": "同じ広告クリックの後に複数回番号を送信した顧客は、合計では1人として数えます。",
+          "perContact": "残した番号の数にかかわらず、お客様は合計で1回だけ数えます。",
+          "perMessage": "電話番号を含むメッセージはすべて数えます。"
+        }
+      },
+      "networkOther": "その他のネットワーク",
+      "provisional": "暫定",
+      "provisionalHint": "この数値は変わる可能性があります。クリックは最大72時間遅れて検出されることがあり、注文は後からキャンセルや返金される場合があります。",
+      "notCounted": "未集計：集計は{since}から開始",
+      "notCountedYet": "まだ集計されていません",
+      "unavailableWithNetwork": "広告ネットワークを選択している間は利用できません",
+      "notStarted": "集計はこの機能の公開後に始まります。数値はそれ以降の期間に表示されます。",
+      "empty": {
+        "title": "この期間に広告の動きはありません",
+        "body": "これらの条件で集計された項目はありません。より広い期間をお試しください。"
+      },
+      "error": {
+        "title": "レポートを読み込めませんでした",
+        "body": "問題が発生しました。もう一度お試しください。",
+        "retry": "再試行"
+      }
     }
   },
   "googleSheets": {

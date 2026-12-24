@@ -520,6 +520,7 @@
     "messagesSent": "Messages envoyés",
     "selectRange": "Sélectionner une période",
     "dateFilterPreset": "Période prédéfinie",
+    "refresh": "Actualiser",
     "noResults": "Aucun résultat.",
     "noData": "Aucune donnée",
     "errorLogRetentionNotice": "Seuls les journaux d'erreurs des {days} derniers jours sont conservés.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Règles d'automatisation",
       "groupResources": "Ressources",
       "soon": "Bientôt",
-      "backToMainMenu": "Menu principal"
+      "backToMainMenu": "Menu principal",
+      "time": "Temps"
     },
     "soon": {
       "campaigns": "Consultez vos campagnes, ensembles de publicités et publicités dans une arborescence, activez-les ou désactivez-les, et modifiez budgets et calendriers.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Pas encore pris en charge : ChatbotX attend l'approbation de TikTok. Rien n'a changé sur votre compte.",
       "reconnectRequired": "Reconnectez-vous pour accorder une autorisation de plus."
+    },
+    "time": {
+      "filters": {
+        "network": "Réseau publicitaire",
+        "allNetworks": "Tous les réseaux",
+        "more": "Filtres ({count})",
+        "fromHour": "De l'heure",
+        "toHour": "À l'heure"
+      },
+      "bucket": {
+        "label": "Regrouper par",
+        "day": "Jour",
+        "hour": "Heure",
+        "hourDisabled": "L’affichage par heure nécessite une période de 31 jours maximum"
+      },
+      "chart": {
+        "description": "Téléphones, conversations et nouvelles commandes issus des publicités au fil du temps",
+        "phones": "Téléphones issus des pubs",
+        "conversations": "Conversations issues des pubs",
+        "orders": "Nouvelles commandes"
+      },
+      "table": {
+        "caption": "Conversations, téléphones et commandes issus des publicités par période",
+        "time": "Période",
+        "adConversations": "Conversations issues des pubs",
+        "networkConversations": "Conversations {network}",
+        "organic": "Conversations organiques",
+        "allConversations": "Toutes les conversations",
+        "phones": "Téléphones issus des pubs",
+        "newOrders": "Nouvelles commandes",
+        "closedOrders": "Commandes conclues",
+        "unknownOrders": "Commandes inconnues",
+        "closeRate": "Taux de conclusion",
+        "revenue": "Chiffre d’affaires",
+        "total": "Total",
+        "helpLabel": "À propos de {column}",
+        "help": {
+          "adConversations": "Message direct d'un client sans aucun message direct, dans un sens comme dans l'autre, durant les 7 jours précédents, attribué au clic sur une publicité le plus récent sur ce chat dans les 7 jours.",
+          "network": "Idem, uniquement pour les pubs de ce réseau.",
+          "organic": "Message direct d'un client sans aucun message direct, dans un sens comme dans l'autre, durant les 7 jours précédents, et sans clic sur une publicité sur ce chat dans les 7 jours.",
+          "all": "Conversations issues des pubs et conversations organiques réunies.",
+          "phones": "Numéros de téléphone envoyés par les clients dans un chat dans les 7 jours suivant un clic sur une publicité sur ce chat, comptés comme l'explique la note sous le tableau.",
+          "newOrders": "Commandes créées dans les 7 jours après un clic sur pub du client sur n'importe quel chat, attribuées au clic le plus récent.",
+          "closed": "Nouvelles commandes acceptées dans les 7 jours après ce clic, ni annulées ni remboursées.",
+          "unknown": "Commandes acceptées, expédiées ou terminées sans heure d'acceptation connue, comme celles de Shopify ou WooCommerce. Exclues du taux de conclusion.",
+          "closeRate": "Commandes conclues divisées par les nouvelles commandes moins les commandes inconnues.",
+          "revenue": "Total des commandes conclues, une ligne par devise, jamais additionnées."
+        },
+        "phonesNote": {
+          "perAdClick": "Un client qui envoie des numéros plusieurs fois après le même clic sur une publicité n'est compté qu'une fois dans le total.",
+          "perContact": "Chaque client n'est compté qu'une fois dans le total, quel que soit le nombre de numéros laissés.",
+          "perMessage": "Chaque message contenant un numéro de téléphone est compté."
+        }
+      },
+      "networkOther": "Autre réseau",
+      "provisional": "Provisoire",
+      "provisionalHint": "Ces chiffres peuvent encore changer : un clic peut être détecté jusqu’à 72 heures plus tard et une commande peut être annulée ou remboursée ensuite.",
+      "notCounted": "Non compté : le comptage commence {since}",
+      "notCountedYet": "Pas encore compté",
+      "unavailableWithNetwork": "Indisponible lorsqu’un réseau publicitaire est sélectionné",
+      "notStarted": "Le comptage commence après le déploiement de cette fonctionnalité. Les chiffres apparaissent pour la période suivante.",
+      "empty": {
+        "title": "Aucune activité publicitaire sur cette période",
+        "body": "Rien n’a été compté avec ces filtres. Essayez une période plus large."
+      },
+      "error": {
+        "title": "Impossible de charger le rapport",
+        "body": "Une erreur s’est produite. Réessayez.",
+        "retry": "Réessayer"
+      }
     }
   },
   "googleSheets": {

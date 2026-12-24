@@ -520,6 +520,7 @@
     "messagesSent": "Sendte beskeder",
     "selectRange": "Vælg interval",
     "dateFilterPreset": "Forudindstillet datofilter",
+    "refresh": "Opdater",
     "noResults": "Ingen resultater.",
     "noData": "Ingen data",
     "errorLogRetentionNotice": "Kun fejllogs fra de seneste {days} dage gemmes.",
@@ -4074,7 +4075,8 @@
       "automationRules": "Automatiseringsregler",
       "groupResources": "Ressourcer",
       "soon": "Snart",
-      "backToMainMenu": "Hovedmenu"
+      "backToMainMenu": "Hovedmenu",
+      "time": "Tid"
     },
     "soon": {
       "campaigns": "Se dine kampagner, annoncesæt og annoncer i ét træ, slå dem til eller fra, og redigér budgetter og tidsplaner.",
@@ -4395,6 +4397,76 @@
     "errors": {
       "notYetAvailable": "Understøttes ikke endnu: ChatbotX venter på TikToks godkendelse. Intet er ændret på din konto.",
       "reconnectRequired": "Opret forbindelsen igen for at give én tilladelse mere."
+    },
+    "time": {
+      "filters": {
+        "network": "Annoncenetværk",
+        "allNetworks": "Alle netværk",
+        "more": "Filtre ({count})",
+        "fromHour": "Fra time",
+        "toHour": "Til time"
+      },
+      "bucket": {
+        "label": "Gruppér efter",
+        "day": "Dag",
+        "hour": "Time",
+        "hourDisabled": "Timevisning kræver en periode på højst 31 dage"
+      },
+      "chart": {
+        "description": "Telefonnumre, samtaler og nye ordrer fra annoncer over tid",
+        "phones": "Telefonnumre fra annoncer",
+        "conversations": "Samtaler fra annoncer",
+        "orders": "Nye ordrer"
+      },
+      "table": {
+        "caption": "Samtaler, telefonnumre og ordrer fra annoncer efter tid",
+        "time": "Tid",
+        "adConversations": "Samtaler fra annoncer",
+        "networkConversations": "Samtaler fra {network}",
+        "organic": "Organiske samtaler",
+        "allConversations": "Alle samtaler",
+        "phones": "Telefonnumre fra annoncer",
+        "newOrders": "Nye ordrer",
+        "closedOrders": "Afsluttede ordrer",
+        "unknownOrders": "Ukendte ordrer",
+        "closeRate": "Afslutningsrate",
+        "revenue": "Omsætning",
+        "total": "I alt",
+        "helpLabel": "Om {column}",
+        "help": {
+          "adConversations": "En kundes direkte besked uden nogen direkte besked i nogen af retningerne i de 7 dage før, tilskrevet det seneste annonceklik på den chat inden for 7 dage.",
+          "network": "Det samme, kun for annoncer fra dette netværk.",
+          "organic": "En kundes direkte besked uden nogen direkte besked i nogen af retningerne i de 7 dage før og uden annonceklik på den chat inden for 7 dage.",
+          "all": "Samtaler fra annoncer og organiske samtaler samlet.",
+          "phones": "Telefonnumre, som kunder sendte i en chat inden for 7 dage efter et annonceklik på den chat, talt som noten under tabellen forklarer.",
+          "newOrders": "Ordrer oprettet inden for 7 dage efter kundens annonceklik på en vilkårlig chat, tilskrevet det nyeste klik.",
+          "closed": "Nye ordrer accepteret inden for 7 dage efter det klik, ikke annulleret og ikke refunderet.",
+          "unknown": "Ordrer accepteret, sendt eller gennemført uden kendt accepttidspunkt, fx fra Shopify eller WooCommerce. Ikke med i afslutningsraten.",
+          "closeRate": "Lukkede ordrer divideret med nye ordrer minus ukendte ordrer.",
+          "revenue": "Sum af lukkede ordrer, en linje pr. valuta, aldrig lagt sammen."
+        },
+        "phonesNote": {
+          "perAdClick": "En kunde, der sender numre flere gange efter det samme annonceklik, tælles én gang i totalen.",
+          "perContact": "Hver kunde tælles én gang i totalen, uanset hvor mange numre kunden efterlader.",
+          "perMessage": "Hver besked med et telefonnummer tælles."
+        }
+      },
+      "networkOther": "Andet netværk",
+      "provisional": "Foreløbig",
+      "provisionalHint": "Disse tal kan stadig ændre sig: Et klik kan opdages op til 72 timer senere, og en ordre kan senere blive annulleret eller refunderet.",
+      "notCounted": "Ikke talt: Optællingen starter {since}",
+      "notCountedYet": "Endnu ikke talt",
+      "unavailableWithNetwork": "Ikke tilgængelig, når et annoncenetværk er valgt",
+      "notStarted": "Optællingen starter, efter at funktionen er udrullet. Tal vises for tiden efter.",
+      "empty": {
+        "title": "Ingen annonceaktivitet i denne periode",
+        "body": "Intet blev talt med disse filtre. Prøv en bredere periode."
+      },
+      "error": {
+        "title": "Rapporten kunne ikke indlæses",
+        "body": "Noget gik galt. Prøv igen.",
+        "retry": "Prøv igen"
+      }
     }
   },
   "googleSheets": {

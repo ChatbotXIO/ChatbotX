@@ -12,26 +12,20 @@ import { resolveTimezone } from "../ads-analytics/date-range"
 import { adsSettingsService } from "../ads-settings/service"
 import { ConversionsRequestError } from "../conversions/errors"
 import { factRetentionCutoff, PROVISIONAL_WINDOW_MS } from "./constants"
-import { findCountedSince } from "./counted-since"
+import { findCountedSince, findOrdersCountedSince } from "./counted-since"
+import { byNetwork } from "./network-order"
 import { buildTimeBuckets } from "./time-buckets"
+import { orderMetricsOf } from "./time-report-orders"
 import {
+  type AdsTimeConversationMetrics,
   type AdsTimeReport,
   type AdsTimeReportInput,
-  type AdsTimeReportMetrics,
   adsTimeReportInputSchema,
 } from "./time-report-schema"
 
-type Coverage = AdsTimeReportMetrics["coverage"]
+type Coverage = AdsTimeConversationMetrics["coverage"]
 
-/** Network of a conversation row, ordered so a click with no network comes last. */
-const byNetwork = (
-  a: { network: string | null },
-  b: { network: string | null },
-): number =>
-  Number(a.network === null) - Number(b.network === null) ||
-  (a.network ?? "").localeCompare(b.network ?? "")
-
-const notCounted = (coverage: Coverage): AdsTimeReportMetrics => ({
+const notCounted = (coverage: Coverage): AdsTimeConversationMetrics => ({
   conversationsFromAds: null,
   organicConversations: null,
   allConversations: null,
@@ -62,7 +56,7 @@ const countedMetrics = (input: {
   phoneCountMode: AdsPhoneCountMode
   hasNetworkFilter: boolean
   coverage: Coverage
-}): AdsTimeReportMetrics => {
+}): AdsTimeConversationMetrics => {
   // The whole range is the sum of its buckets (every bucket is counted then).
   const rows = input.conversations.filter(
     (row) => input.bucket === null || row.bucket === input.bucket,
@@ -107,9 +101,10 @@ const assertWorkspaceInboxes = async (
 }
 
 /**
- * Conversations started and phones captured from ads, per time bucket of the
- * workspace's timezone, from the attribution facts. A period that begins before
- * counting started has null numbers, never 0.
+ * Conversations started, phones captured and orders placed from ads, per time
+ * bucket of the workspace's timezone, from the attribution facts. A period that
+ * begins before counting started has null numbers, never 0; conversations and
+ * orders are counted from their own start.
  */
 export async function getAdsTimeReport(
   raw: AdsTimeReportInput,
@@ -120,10 +115,11 @@ export async function getAdsTimeReport(
     await assertWorkspaceInboxes(workspaceId, input.inboxIds)
   }
   const [timezoneRow] = await workspaceRepository.listTimezones([workspaceId])
-  const [phoneCountMode, countedSince] = await Promise.all([
+  const [phoneCountMode, countedSince, ordersCountedSince] = await Promise.all([
     input.phoneCountMode ??
       adsSettingsService.get(workspaceId).then((s) => s.phoneCountMode),
     findCountedSince(),
+    findOrdersCountedSince(),
   ])
   const timezone = resolveTimezone(timezoneRow?.timezone ?? "")
   const from = new Date(input.from)
@@ -136,21 +132,30 @@ export async function getAdsTimeReport(
   })
 
   const countedSinceText = countedSince?.toISOString() ?? null
+  const ordersCountedSinceText = ordersCountedSince?.toISOString() ?? null
   // Nothing older than the retention cutoff is kept, so it is not counted.
-  const countedFrom =
-    countedSince === null
-      ? null
-      : new Date(
-          Math.max(countedSince.getTime(), factRetentionCutoff().getTime()),
-        )
-  const coverageOf = (start: Date): Coverage => ({
-    countedSince: countedSinceText,
-    complete: countedFrom !== null && start >= countedFrom,
-  })
+  const retentionCutoff = factRetentionCutoff()
+  const coverageFor =
+    (since: Date | null, sinceText: string | null) =>
+    (start: Date): Coverage => ({
+      countedSince: sinceText,
+      complete:
+        since !== null &&
+        start >= new Date(Math.max(since.getTime(), retentionCutoff.getTime())),
+    })
+  const coverageOf = coverageFor(countedSince, countedSinceText)
+  const orderCoverageOf = coverageFor(
+    ordersCountedSince,
+    ordersCountedSinceText,
+  )
   // Counted buckets are the newest ones: a suffix of the list.
   const counted = buckets.filter((bucket) => coverageOf(bucket.start).complete)
   const firstCounted = buckets.length - counted.length
   const totalsCoverage = coverageOf(from)
+  const countedForOrders = buckets.filter(
+    (bucket) => orderCoverageOf(bucket.start).complete,
+  )
+  const firstCountedForOrders = buckets.length - countedForOrders.length
 
   const scope = {
     workspaceId,
@@ -161,31 +166,47 @@ export async function getAdsTimeReport(
     channel: input.channel,
     inboxIds: input.inboxIds,
   }
-  const [conversations, phones] =
+  const orderScope = {
+    ...scope,
+    starts: countedForOrders.map((bucket) => bucket.start),
+  }
+  const [conversations, phones, orders] = await Promise.all([
     counted.length === 0
-      ? [[], []]
-      : await Promise.all([
-          advertisingAttributionFactRepository.countConversationsByBucket(
-            scope,
-          ),
-          advertisingAttributionFactRepository.countPhonesByBucket(
-            scope,
-            phoneCountMode,
-          ),
-        ])
+      ? []
+      : advertisingAttributionFactRepository.countConversationsByBucket(scope),
+    counted.length === 0
+      ? []
+      : advertisingAttributionFactRepository.countPhonesByBucket(
+          scope,
+          phoneCountMode,
+        ),
+    countedForOrders.length === 0
+      ? []
+      : advertisingAttributionFactRepository.countOrdersByBucket(orderScope),
+  ])
 
   const hasNetworkFilter = input.network !== undefined
-  const metricsOf = (bucket: number | null, coverage: Coverage) =>
-    coverage.complete
-      ? countedMetrics({
-          conversations,
-          phones,
-          bucket,
-          phoneCountMode,
-          hasNetworkFilter,
-          coverage,
-        })
-      : notCounted(coverage)
+  const metricsOf = (index: number | null) => {
+    const start = index === null ? from : (buckets[index]?.start ?? from)
+    const coverage = coverageOf(start)
+    return {
+      ...(coverage.complete
+        ? countedMetrics({
+            conversations,
+            phones,
+            bucket: index === null ? null : index - firstCounted + 1,
+            phoneCountMode,
+            hasNetworkFilter,
+            coverage,
+          })
+        : notCounted(coverage)),
+      ...orderMetricsOf({
+        rows: orders,
+        bucket: index === null ? null : index - firstCountedForOrders + 1,
+        coverage: orderCoverageOf(start),
+      }),
+    }
+  }
 
   return {
     timezone,
@@ -197,8 +218,8 @@ export async function getAdsTimeReport(
     buckets: buckets.map((bucket, index) => ({
       start: bucket.start.toISOString(),
       end: bucket.end.toISOString(),
-      ...metricsOf(index - firstCounted + 1, coverageOf(bucket.start)),
+      ...metricsOf(index),
     })),
-    totals: metricsOf(null, totalsCoverage),
+    totals: metricsOf(null),
   }
 }

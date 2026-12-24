@@ -7,6 +7,7 @@
     "./admin-workspace/constants": "./src/admin-workspace/constants.ts",
     "./ads-connect": "./src/ads-connect/index.ts",
     "./ads-attribution/retention": "./src/ads-attribution/retention.ts",
+    "./ads-attribution/time-buckets": "./src/ads-attribution/time-buckets.ts",
     "./ads-attribution/time-report-schema": "./src/ads-attribution/time-report-schema.ts",
     "./ads-settings/schema": "./src/ads-settings/schema.ts",
     "./ads-analytics/ad-performance-report-schema": "./src/ads-analytics/ad-performance-report-schema.ts",

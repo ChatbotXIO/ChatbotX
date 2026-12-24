@@ -23,8 +23,9 @@ import type {
 } from "@chatbotx.io/worker-config"
 import { CONVERSATION_QUIET_MS, factRetentionCutoff } from "./constants"
 import { recordCountedSince } from "./counted-since"
-import { buildFactPayload, retractedPayload } from "./fact-payload"
+import { buildFactPayload } from "./fact-payload"
 import { isAdsAttributionEnabled } from "./keys"
+import { retractStoredFact } from "./retract"
 
 /** Messages one recount job handles; the rest goes to a continuation job. */
 export const RECOUNT_PAGE_SIZE = 100
@@ -169,20 +170,6 @@ const writeFact = async (
   )
 }
 
-const retractFact = async (
-  scope: Scope,
-  stored: AdvertisingAttributionFactModel | undefined,
-): Promise<void> => {
-  // Past retention the fact is deleted by the cleanup; a recount must not bring it back.
-  if (stored && stored.outcomeOccurredAt >= factRetentionCutoff()) {
-    await advertisingAttributionFactRepository.upsert(
-      retractedPayload(stored),
-      stored,
-      scope.tx,
-    )
-  }
-}
-
 /**
  * Whether each message has an eligible predecessor within the quiet period,
  * by message id. The first message's predecessor is one bounded lookup; the
@@ -254,7 +241,7 @@ const settleConversationFacts = async (
   )
   for (const message of messages) {
     if (flags.get(message.id)) {
-      await retractFact(scope, stored.get(message.id))
+      await retractStoredFact(scope.tx, stored.get(message.id))
     } else {
       await writeFact(
         scope,
@@ -359,7 +346,7 @@ class AdsAttributionService {
         const stored = await readFacts(scope, "conversationStarted", [
           job.messageId,
         ])
-        await retractFact(scope, stored.get(job.messageId))
+        await retractStoredFact(scope.tx, stored.get(job.messageId))
         return
       }
       if (job.conversationCandidate) {

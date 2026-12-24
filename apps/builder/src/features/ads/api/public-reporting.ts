@@ -41,6 +41,20 @@ const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 /** Connection and sync administration: its own scope, so a reporting token cannot disconnect. */
 const adminTokenAuthAPI = workspaceTokenAuthAPIForScope("adsAdmin")
 
+/** The order fields of a bucket that begins before orders were counted. */
+const notCountedOrdersExample = {
+  newOrders: null,
+  closedOrders: null,
+  unknownOrders: null,
+  closeRate: null,
+  revenueByCurrency: null,
+  ordersByNetwork: null,
+  orderCoverage: {
+    countedSince: "2026-12-01T17:00:00.000Z",
+    complete: false,
+  },
+}
+
 const REPORT_STATE_NOTE =
   "The reply is always 200 with a `state`: `ready` carries the data; `notConnected` and `reconnectRequired` need the connection fixed in the builder (see `ads.listConnectionStatuses`); `adAccountNotFound` means no connection can see the account (see `ads.listReportingAdAccounts`); `tooLarge` says why (`reason`): `rangeTooLong` and `tooMuchData` need a shorter range, `tooManyAds` for an all-accounts report: pass one `adAccountId` (a single account over 10,000 ads has no workaround today); `unavailable` is temporary: retry after `retryAfterSeconds` when given. A range that starts before today minus 37 calendar months (Meta Insights limit) is a 4xx `rangeTooOld`. While Meta is rate limiting, a stale copy is served as `ready` with `isStale: true` and a warning."
 
@@ -303,7 +317,7 @@ export const adsReportingPublicRouter = {
       path: "/v1/ads/reports/time",
       summary: "Get ads time report",
       description:
-        "Conversations started and phone numbers captured from ads over time, from our own data with no Meta call. Pick a range (`from` inclusive, `to` exclusive, at most 366 days) and a `bucket`: `hour` (range of at most 31 days), `day`, `week` (Monday first), `month` or `year`. Buckets are cut in the workspace timezone (`timezone`), oldest first; the first and last are cut to the range, and a day with a clock change is simply shorter or longer. Each bucket and `totals` carry `conversationsFromAds` (by `network`, including clicks whose ad is unknown), `organicConversations`, `allConversations` and `phonesFromAds`; `totals` is the sum of the buckets for conversations and per-message phones; distinct phones (`perAdClick`, `perContact`) are counted over the whole range on their own, so they are not the sum of the buckets. Phones follow `phoneCountMode` (`ads.getSettings`, or the `phoneCountMode` of the request). Counting starts at `countedSince`: a bucket that begins before it (or before the 25 months facts are kept) has `coverage.complete: false` and null numbers (unknown, never 0). Numbers after `provisionalSince` can still grow because a click can be detected up to 72 hours late. `network` limits conversations and phones to one network (organic and total conversations are then null); `channel` and `inboxIds` (ids from `inboxes.list`, any channel, at most 50; a bad id is a 400 `invalidInboxIds`) limit them to a channel or inboxes. Orders are not in this report yet.",
+        "Conversations started and phone numbers captured from ads over time, from our own data with no Meta call. Pick a range (`from` inclusive, `to` exclusive, at most 366 days, up to two hours more across a clock change) and a `bucket`: `hour` (range of at most 31 days, same allowance), `day`, `week` (Monday first), `month` or `year`. Buckets are cut in the workspace timezone (`timezone`), oldest first; the first and last are cut to the range, and a day with a clock change is simply shorter or longer. Each bucket and `totals` carry `conversationsFromAds` (by `network`, including clicks whose ad is unknown), `organicConversations`, `allConversations` and `phonesFromAds`; `totals` is the sum of the buckets for conversations and per-message phones; distinct phones (`perAdClick`, `perContact`) are counted over the whole range on their own, so they are not the sum of the buckets. Phones follow `phoneCountMode` (`ads.getSettings`, or the `phoneCountMode` of the request). Counting starts at `countedSince`: a bucket that begins before it (or before the 25 months facts are kept) has `coverage.complete: false` and null numbers (unknown, never 0). Numbers after `provisionalSince` can still grow because a click can be detected up to 72 hours late. Orders from ads are in the same buckets and `totals`: `newOrders` (orders created within 7 days after an ad click of their contact, on any inbox, credited to the newest click), `closedOrders` (accepted within 7 days after the click, not cancelled, not refunded; shipped and completed stay closed), `unknownOrders` (accepted, shipped or completed with no known acceptance time, which is every order mirrored from Shopify or WooCommerce; left out of the rate), `closeRate` (`closedOrders / (newOrders - unknownOrders)`, 0 to 1, null when that is 0), `revenueByCurrency` (the closed orders' totals, one entry per currency, never added together) and `ordersByNetwork`. Orders have their own start, `orderCoverage.countedSince`: a bucket that begins before it has `orderCoverage.complete: false` and null order numbers. Order numbers follow the order as it is now, so a later cancel, refund or acceptance changes the bucket of the day it was created. `network` limits conversations, phones and orders to one network (organic and total conversations are then null); `channel` and `inboxIds` (ids from `inboxes.list`, any channel, at most 50; a bad id is a 400 `invalidInboxIds`) limit conversations, phones and orders to a channel or inboxes. For an order they apply to the winning click's network, channel and inbox, so an order is credited to the inbox of the click even when the customer ordered on another inbox.",
       tags: ["Ads"],
     })
     .input(
@@ -344,6 +358,36 @@ export const adsReportingPublicRouter = {
                   countedSince: "2026-12-01T03:00:00.000Z",
                   complete: false,
                 },
+                ...notCountedOrdersExample,
+              },
+              {
+                start: "2026-12-01T17:00:00.000Z",
+                end: "2026-12-02T17:00:00.000Z",
+                conversationsFromAds: [{ network: "meta", count: 12 }],
+                organicConversations: 30,
+                allConversations: 42,
+                phonesFromAds: 5,
+                coverage: {
+                  countedSince: "2026-12-01T03:00:00.000Z",
+                  complete: true,
+                },
+                newOrders: 10,
+                closedOrders: 6,
+                unknownOrders: 2,
+                closeRate: 0.75,
+                revenueByCurrency: [{ currency: "VND", amount: "5400000" }],
+                ordersByNetwork: [
+                  {
+                    network: "meta",
+                    newOrders: 10,
+                    closedOrders: 6,
+                    unknownOrders: 2,
+                  },
+                ],
+                orderCoverage: {
+                  countedSince: "2026-12-01T17:00:00.000Z",
+                  complete: true,
+                },
               },
             ],
             totals: {
@@ -355,6 +399,7 @@ export const adsReportingPublicRouter = {
                 countedSince: "2026-12-01T03:00:00.000Z",
                 complete: false,
               },
+              ...notCountedOrdersExample,
             },
           },
         ],

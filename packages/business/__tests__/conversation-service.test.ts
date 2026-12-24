@@ -86,6 +86,14 @@ const {
   }
 })
 
+const { enqueueContactOrdersRecount } = vi.hoisted(() => ({
+  enqueueContactOrdersRecount: vi.fn().mockResolvedValue(undefined),
+}))
+
+vi.mock("../src/ads-attribution/recount-enqueue", () => ({
+  enqueueContactOrdersRecountForTouches: enqueueContactOrdersRecount,
+}))
+
 vi.mock("../src/contact-activity/service", () => ({
   contactActivityService: { clearActivityTypeForContacts: clearOrigins },
 }))
@@ -1037,6 +1045,47 @@ describe("conversationService.recordInboundActivity contactRepliedAt", () => {
       expect(originDecide.mock.invocationCallOrder[0]).toBeLessThan(
         update.mock.invocationCallOrder[0],
       )
+    })
+
+    test("a message that stored an ad touch queues the contact's orders recount after the commit", async () => {
+      updateTracking.mockImplementationOnce(
+        (props: { onAdActivity?: (entries: typeof adActivity) => void }) => {
+          props.onAdActivity?.(adActivity)
+          return Promise.resolve(null)
+        },
+      )
+
+      await conversationService.recordInboundActivity({ ...baseProps, at })
+
+      expect(enqueueContactOrdersRecount).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactId: "contact-1",
+        touches: adActivity,
+      })
+      expect(
+        enqueueContactOrdersRecount.mock.invocationCallOrder[0],
+      ).toBeGreaterThan(update.mock.invocationCallOrder[0])
+    })
+
+    test("a message without an ad touch queues no orders recount", async () => {
+      await conversationService.recordInboundActivity({ ...baseProps, at })
+
+      expect(enqueueContactOrdersRecount).not.toHaveBeenCalled()
+    })
+
+    test("a rolled back write queues no orders recount", async () => {
+      updateTracking.mockImplementationOnce(
+        (props: { onAdActivity?: (entries: typeof adActivity) => void }) => {
+          props.onAdActivity?.(adActivity)
+          return Promise.resolve(null)
+        },
+      )
+      returning.mockRejectedValueOnce(new Error("update failed"))
+
+      await expect(
+        conversationService.recordInboundActivity({ ...baseProps, at }),
+      ).rejects.toThrow("update failed")
+      expect(enqueueContactOrdersRecount).not.toHaveBeenCalled()
     })
 
     test("writes nothing when the message does not change the origin", async () => {

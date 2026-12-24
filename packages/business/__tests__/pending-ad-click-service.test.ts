@@ -230,6 +230,7 @@ describe("pendingAdClickService.repair", () => {
 
     expect(mocks.enqueueRecount).toHaveBeenCalledWith({
       workspaceId: "1",
+      contactId: "2",
       contactInboxId: "3",
       touches: [{ occurredAt: clickedAt }],
     })

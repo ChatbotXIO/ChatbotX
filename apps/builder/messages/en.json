@@ -562,6 +562,7 @@
     "messagesSent": "Messages Sent",
     "selectRange": "Select range",
     "dateFilterPreset": "Date filter preset",
+    "refresh": "Refresh",
     "noResults": "No results.",
     "noData": "No data",
     "errorLogRetentionNotice": "Only the last {days} days of error logs are kept.",
@@ -5058,7 +5059,8 @@
       "automationRules": "Automation rules",
       "groupResources": "Resources",
       "soon": "Soon",
-      "backToMainMenu": "Main menu"
+      "backToMainMenu": "Main menu",
+      "time": "Time"
     },
     "soon": {
       "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
@@ -5379,6 +5381,76 @@
     "errors": {
       "notYetAvailable": "Not supported yet: ChatbotX is waiting for TikTok's approval. Nothing has changed on your account.",
       "reconnectRequired": "Reconnect to grant one more permission."
+    },
+    "time": {
+      "filters": {
+        "network": "Ad network",
+        "allNetworks": "All networks",
+        "more": "Filters ({count})",
+        "fromHour": "From hour",
+        "toHour": "To hour"
+      },
+      "bucket": {
+        "label": "Group by",
+        "day": "Day",
+        "hour": "Hour",
+        "hourDisabled": "Hourly view needs a range of 31 days or less"
+      },
+      "chart": {
+        "description": "Phones, conversations and new orders from ads over time",
+        "phones": "Phones from ads",
+        "conversations": "Conversations from ads",
+        "orders": "New orders"
+      },
+      "table": {
+        "caption": "Ad conversations, phones and orders by time",
+        "time": "Time",
+        "adConversations": "Conversations from ads",
+        "networkConversations": "{network} conversations",
+        "organic": "Organic conversations",
+        "allConversations": "All conversations",
+        "phones": "Phones from ads",
+        "newOrders": "New orders",
+        "closedOrders": "Closed orders",
+        "unknownOrders": "Unknown orders",
+        "closeRate": "Close rate",
+        "revenue": "Revenue",
+        "total": "Total",
+        "helpLabel": "About {column}",
+        "help": {
+          "adConversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
+          "network": "The same, only for ads from this network.",
+          "organic": "A customer's direct message with no direct message either way in the 7 days before, and no ad click on that chat within 7 days.",
+          "all": "Conversations from ads and organic conversations together.",
+          "phones": "Phone numbers customers sent in a chat within 7 days after an ad click on that chat, counted as the note below the table explains.",
+          "newOrders": "Orders created within 7 days after an ad click by the customer on any chat, credited to the newest click.",
+          "closed": "New orders accepted within 7 days after that click, not cancelled and not refunded.",
+          "unknown": "Orders accepted, shipped or completed with no known acceptance time, such as Shopify or WooCommerce orders. Left out of the close rate.",
+          "closeRate": "Closed orders divided by new orders minus unknown orders.",
+          "revenue": "Total of closed orders, one line per currency, never added together."
+        },
+        "phonesNote": {
+          "perAdClick": "A customer who sends numbers several times after the same ad click is counted once in the total.",
+          "perContact": "Each customer is counted once in the total, however many numbers they leave.",
+          "perMessage": "Every message with a phone number is counted."
+        }
+      },
+      "networkOther": "Other network",
+      "provisional": "Provisional",
+      "provisionalHint": "These numbers can still change: a click can be detected up to 72 hours late, and an order can be cancelled or refunded later.",
+      "notCounted": "Not counted: counting starts {since}",
+      "notCountedYet": "Not counted yet",
+      "unavailableWithNetwork": "Not available when an ad network is selected",
+      "notStarted": "Counting starts after this feature is deployed. Numbers appear for the time after that.",
+      "empty": {
+        "title": "No ad activity in this period",
+        "body": "Nothing was counted for these filters. Try a wider date range."
+      },
+      "error": {
+        "title": "Couldn’t load the report",
+        "body": "Something went wrong. Try again.",
+        "retry": "Try again"
+      }
     }
   },
   "googleSheets": {

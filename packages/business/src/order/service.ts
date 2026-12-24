@@ -56,6 +56,8 @@ import {
   NotificationJobAction,
   notificationQueue,
 } from "@chatbotx.io/worker-config"
+import { factRetentionCutoff } from "../ads-attribution/constants"
+import { enqueueOrderRecount } from "../ads-attribution/recount-enqueue"
 import { adsConversionService } from "../ads-conversion/service"
 import { BaseService } from "../base.service"
 import { conversationService } from "../conversation/service"
@@ -982,6 +984,10 @@ class OrderService extends BaseService {
     })
 
     await adsConversionService.enqueuePendingConversionEvents(recorded)
+    await enqueueOrderRecount({
+      workspaceId: order.workspaceId,
+      orderId: order.id,
+    })
     await this.afterStatusChange({ order, from: null })
     if (input.markPaid && order.contactId) {
       await this.announceOrderEvents(order, "orderPaid")
@@ -1344,6 +1350,7 @@ class OrderService extends BaseService {
     })
 
     await adsConversionService.enqueuePendingConversionEvents(result.recorded)
+    await enqueueOrderRecount({ workspaceId, orderId })
     await this.afterStatusChange({ ...result, message, paymentExpired })
     return await this.getDetail({ workspaceId, orderId, scope: input.scope })
   }
@@ -1578,6 +1585,14 @@ class OrderService extends BaseService {
 
     const { order } = result
     await adsConversionService.enqueuePendingConversionEvents(result.recorded)
+    // Before the silent return: a history sync counts too, except orders
+    // past retention, which are never recorded.
+    if (order.createdAt >= factRetentionCutoff()) {
+      await enqueueOrderRecount({
+        workspaceId: order.workspaceId,
+        orderId: order.id,
+      })
+    }
     if (!input.announce) {
       await this.invalidateCacheTags(`orders:${order.workspaceId}`)
       return { order, created: result.created }
@@ -1675,6 +1690,7 @@ class OrderService extends BaseService {
     })
 
     await adsConversionService.enqueuePendingConversionEvents(result.recorded)
+    await enqueueOrderRecount({ workspaceId, orderId })
     await this.invalidateCacheTags(`orders:${workspaceId}`)
     if (result.order.contactId) {
       await this.announceOrderEvents(result.order, "orderPaid")
@@ -1755,6 +1771,8 @@ class OrderService extends BaseService {
       }
       await orderRepository.delete(ref, tx)
     })
+    // The order is gone: the recount finds none and retracts its fact.
+    await enqueueOrderRecount(ref)
     await this.invalidateCacheTags(`orders:${input.workspaceId}`)
   }
 
@@ -1921,6 +1939,10 @@ class OrderService extends BaseService {
    */
   async afterPaid(order: OrderModel, recorded: AdsConversionEventModel[]) {
     await adsConversionService.enqueuePendingConversionEvents(recorded)
+    await enqueueOrderRecount({
+      workspaceId: order.workspaceId,
+      orderId: order.id,
+    })
     await this.invalidateCacheTags(`orders:${order.workspaceId}`)
     if (order.contactId) {
       await this.announceOrderEvents(order, "orderPaid")

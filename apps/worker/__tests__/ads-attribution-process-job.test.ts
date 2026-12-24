@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   add: vi.fn().mockResolvedValue(undefined),
   processMessage: vi.fn().mockResolvedValue(undefined),
   recount: vi.fn(),
+  recountOrder: vi.fn().mockResolvedValue(undefined),
+  recountContactOrders: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -11,6 +13,8 @@ vi.mock("@chatbotx.io/business", () => ({
     processMessage: mocks.processMessage,
     recount: mocks.recount,
   },
+  recountOrder: mocks.recountOrder,
+  recountContactOrders: mocks.recountContactOrders,
 }))
 vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/worker-config")>()),
@@ -62,6 +66,48 @@ describe("processAdsAttributionJob", () => {
     mocks.recount.mockResolvedValue(null)
 
     await processAdsAttributionJob({ type: "recount", data: recount })
+
+    expect(mocks.add).not.toHaveBeenCalled()
+  })
+
+  test("an order job re-derives that order's fact", async () => {
+    const data = { workspaceId: "ws-1", orderId: "9" }
+
+    await processAdsAttributionJob({ type: "order", data })
+
+    expect(mocks.recountOrder).toHaveBeenCalledWith(data)
+    expect(mocks.add).not.toHaveBeenCalled()
+  })
+
+  test("a full page of a contact's orders queues the next page from its cursor", async () => {
+    const data = {
+      workspaceId: "ws-1",
+      contactId: "c-1",
+      from: "2026-12-01T00:00:00.000Z",
+      to: "2026-12-08T00:00:00.000Z",
+    }
+    mocks.recountContactOrders.mockResolvedValue({ orderId: "50" })
+
+    await processAdsAttributionJob({ type: "contactOrders", data })
+
+    expect(mocks.add).toHaveBeenCalledWith("contactOrders", {
+      type: "contactOrders",
+      data: { ...data, cursor: { orderId: "50" } },
+    })
+  })
+
+  test("the last page of a contact's orders queues nothing", async () => {
+    mocks.recountContactOrders.mockResolvedValue(null)
+
+    await processAdsAttributionJob({
+      type: "contactOrders",
+      data: {
+        workspaceId: "ws-1",
+        contactId: "c-1",
+        from: "2026-12-01T00:00:00.000Z",
+        to: "2026-12-08T00:00:00.000Z",
+      },
+    })
 
     expect(mocks.add).not.toHaveBeenCalled()
   })
