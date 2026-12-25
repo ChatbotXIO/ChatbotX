@@ -61,7 +61,9 @@ vi.mock("@/features/integration-webchat/lib", () => ({
 vi.mock("@chatbotx.io/business", () => ({
   workspaceService: { find: findWorkspaceMock },
   workspaceMemberService: { isMember: isMemberMock },
-  platformCredentialService: { resolveForOwner: platformCredentialResolveMock },
+  platformCredentialService: {
+    resolveForOwner: platformCredentialResolveMock,
+  },
   resolveTenantSettings: resolveTenantSettingsMock,
 }))
 
@@ -273,6 +275,53 @@ describe("resolveConnectSession", () => {
     // alone), so the tenant-settings lookup still fires even though its
     // result is discarded once the credential turns out to be missing.
     expect(resolveTenantSettingsMock).toHaveBeenCalled()
+  })
+
+  test("a channel's credentialFallback can accept a session that has no platform credential, and is given the session and the workspace owner", async () => {
+    platformCredentialResolveMock.mockResolvedValue(undefined)
+    const credentialFallback = vi.fn(async () => true)
+
+    await expect(
+      resolveConnectSession({
+        userId: "user-1",
+        sessionId: "session-1",
+        credentialType: "messenger",
+        credentialFallback,
+        expectedProvider: "messenger",
+        brandingChannel: "messenger",
+      }),
+    ).resolves.toMatchObject({ workspace: { id: "ws-1" } })
+    expect(credentialFallback).toHaveBeenCalledWith({
+      session: expect.objectContaining({ id: "session-1" }),
+      ownerId: "owner-1",
+    })
+  })
+
+  test("a refusing credentialFallback is credentialMissing, and a found credential never asks it", async () => {
+    platformCredentialResolveMock.mockResolvedValue(undefined)
+
+    await expect(
+      resolveConnectSession({
+        userId: "user-1",
+        sessionId: "session-1",
+        credentialType: "messenger",
+        credentialFallback: async () => false,
+        expectedProvider: "messenger",
+        brandingChannel: "messenger",
+      }),
+    ).rejects.toMatchObject({ code: "credentialMissing" })
+
+    platformCredentialResolveMock.mockResolvedValue({ config: {} })
+    const credentialFallback = vi.fn(async () => false)
+    await resolveConnectSession({
+      userId: "user-1",
+      sessionId: "session-1",
+      credentialType: "messenger",
+      credentialFallback,
+      expectedProvider: "messenger",
+      brandingChannel: "messenger",
+    })
+    expect(credentialFallback).not.toHaveBeenCalled()
   })
 
   test("happy path resolves session/workspace/branding, sourcing the branding channel from the caller (not a hard-coded literal) and discarding the credential value", async () => {

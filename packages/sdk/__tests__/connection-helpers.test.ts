@@ -260,6 +260,79 @@ describe("Meta helpers", () => {
       version: "v23.0",
     })
   })
+
+  describe("verifyGraphToken without an App Secret", () => {
+    const noSecretAuth = {
+      clientId: "client-1",
+      clientSecret: "",
+      noClientSecret: true as const,
+      tokens: { accessToken: "page-token" },
+      metadata: { version: "v23.0" },
+    }
+
+    test("probes with the token itself and never calls debug_token", async () => {
+      const debugToken = vi.fn()
+      const probeWithoutSecret = vi.fn(async () => ({ id: "me" }))
+      const verify = verifyGraphToken({
+        label: "Meta",
+        debugToken,
+        probeWithoutSecret,
+      })
+
+      await expect(verify({ auth: noSecretAuth })).resolves.toEqual({
+        ok: true,
+      })
+      expect(probeWithoutSecret).toHaveBeenCalledWith({
+        accessToken: "page-token",
+        version: "v23.0",
+      })
+      expect(debugToken).not.toHaveBeenCalled()
+    })
+
+    test("a revoked token on the probe needs reauthorization", async () => {
+      const revoked = new Error("revoked")
+      const verify = verifyGraphToken({
+        label: "Meta",
+        debugToken: vi.fn(),
+        isRevoked: (error) => error === revoked,
+        probeWithoutSecret: vi.fn().mockRejectedValue(revoked),
+      })
+
+      await expect(verify({ auth: noSecretAuth })).resolves.toMatchObject({
+        ok: false,
+        revoked: true,
+      })
+    })
+
+    test("a secret still goes through debug_token", async () => {
+      const debugToken = vi.fn(async () => ({ is_valid: true }))
+      const probeWithoutSecret = vi.fn()
+      const verify = verifyGraphToken({
+        label: "Meta",
+        debugToken,
+        probeWithoutSecret,
+      })
+
+      await verify({ auth: { ...noSecretAuth, clientSecret: "secret-1" } })
+
+      expect(debugToken).toHaveBeenCalledTimes(1)
+      expect(probeWithoutSecret).not.toHaveBeenCalled()
+    })
+    test("an empty secret without the marker still goes through debug_token", async () => {
+      const debugToken = vi.fn(async () => ({ is_valid: true }))
+      const probeWithoutSecret = vi.fn()
+      const verify = verifyGraphToken({
+        label: "Meta",
+        debugToken,
+        probeWithoutSecret,
+      })
+
+      await verify({ auth: { ...noSecretAuth, noClientSecret: undefined } })
+
+      expect(debugToken).toHaveBeenCalled()
+      expect(probeWithoutSecret).not.toHaveBeenCalled()
+    })
+  })
 })
 
 describe("selfServeConnection", () => {

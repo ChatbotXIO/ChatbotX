@@ -74,6 +74,14 @@ export type IntegrationWhatsappClientResource = Pick<
   } | null
 }
 
+export type ManualWhatsappWebhookSetup = {
+  id: string
+  webhookUrl: string | null
+  verifyToken: string | null
+  /** The owner's Meta app secret is stored, so incoming webhooks are signature-verified. */
+  hasAppSecret: boolean
+}
+
 type UpdateWhatsappRegistrationInput = WorkspaceIntegrationRef & {
   values: Pick<
     typeof integrationWhatsappModel.$inferInsert,
@@ -622,6 +630,35 @@ class IntegrationWhatsappRepository {
         },
       },
     })
+  }
+
+  /**
+   * The webhook values a manually connected number's owner enters in their own
+   * Meta app, for the settings sheet only (the verify token is a secret: never
+   * add it to a public or client-wide resource). Manual numbers only.
+   */
+  async listManualWebhookSetupsByWorkspaceId(
+    workspaceId: string,
+    tx: DatabaseClient = db,
+  ): Promise<ManualWhatsappWebhookSetup[]> {
+    return await tx
+      .select({
+        id: integrationWhatsappModel.id,
+        webhookUrl: sql<
+          string | null
+        >`${integrationWhatsappModel.auth} #>> '{metadata,webhookUrl}'`,
+        verifyToken: sql<
+          string | null
+        >`${integrationWhatsappModel.auth} ->> 'verifyToken'`,
+        hasAppSecret: sql<boolean>`COALESCE(${integrationWhatsappModel.auth} ->> 'clientSecret', '') <> ''`,
+      })
+      .from(integrationWhatsappModel)
+      .where(
+        and(
+          eq(integrationWhatsappModel.workspaceId, workspaceId),
+          isManualWhatsappAuth(integrationWhatsappModel.auth),
+        ),
+      )
   }
 
   async findVerificationCodeRequestedAt(

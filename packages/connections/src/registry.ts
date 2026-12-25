@@ -47,6 +47,7 @@ import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
 import { integration as integrationZaloPersonal } from "@chatbotx.io/integration-zalo-personal"
 import type { Integration, IntegrationDefinition } from "@chatbotx.io/sdk"
 import { facebookAdsConnectionTeardownHook } from "./facebook-ads-teardown"
+import { messengerAuthWriteGuard } from "./messenger-auth-write-guard"
 import { messengerConnectionTeardownHook } from "./messenger-teardown"
 
 type StoreBindingKey = keyof typeof CONNECTION_STORE_BINDINGS
@@ -190,6 +191,7 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
   messenger: {
     ...fromIntegration(integrationMessenger, "messenger", "messenger"),
     teardown: messengerConnectionTeardownHook,
+    authWriteGuard: messengerAuthWriteGuard,
   },
   metaCatalog: null,
   moosend: fromIntegration(integrationMoosend, "moosend"),

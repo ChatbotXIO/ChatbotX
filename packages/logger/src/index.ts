@@ -1,5 +1,10 @@
 import pino, { type Logger } from "pino"
-import { redactSecrets, scrubSecretsInString } from "./redact"
+import {
+  collectQueryParamTexts,
+  errorMessageForLog,
+  redactSecrets,
+  scrubSecretsInString,
+} from "./redact"
 
 // Re-export the reusable log-safety helpers so a single import from
 // `@chatbotx.io/logger` covers safe diagnostic logging end to end:
@@ -23,16 +28,19 @@ export {
  * `toLogSafeError`) is scrubbed as-is.
  */
 export const redactErrSerializer = (err: unknown): unknown =>
-  redactSecrets(err instanceof Error ? pino.stdSerializers.err(err) : err)
+  redactSecrets(
+    err instanceof Error ? pino.stdSerializers.err(err) : err,
+    collectQueryParamTexts(err),
+  )
 
 const deriveErrorMessage = (value: unknown): string | undefined => {
   if (value instanceof Error) {
-    return value.message
+    return errorMessageForLog(value)
   }
   if (value && typeof value === "object" && "err" in value) {
     const nested = (value as { err: unknown }).err
     if (nested instanceof Error) {
-      return nested.message
+      return errorMessageForLog(nested)
     }
   }
   return

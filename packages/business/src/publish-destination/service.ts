@@ -148,6 +148,14 @@ class PublishDestinationService extends BaseService {
     })
   }
 
+  /** The permissions last captured per inbox (`null`: unknown), for a before/after comparison. */
+  findGrantedScopesByInbox(input: {
+    inboxIds: readonly string[]
+    workspaceId: string
+  }): Promise<Map<string, string[] | null>> {
+    return publishDestinationRepository.findGrantedScopesByInbox(input)
+  }
+
   /**
    * Records the permissions a connect or reconnect learned for an inbox's
    * destination (`null`: the platform does not report them) and clears an

@@ -237,6 +237,8 @@ export const buildFacebookDialogUrl = (
 type MetaTokenAuth = {
   clientId: string
   clientSecret: string
+  /** Set by an auth that explicitly has no App Secret (the `noClientSecret` marker on `authValueSchema`). */
+  noClientSecret?: true
   tokens: { accessToken: string; expiresAt?: string }
   metadata: { version: string }
 }
@@ -249,6 +251,15 @@ type VerifyGraphTokenOptions = {
     version: string
   }) => Promise<{ is_valid?: boolean }>
   isRevoked?: (error: unknown) => boolean
+  /**
+   * How to check a token whose auth declares `noClientSecret` (`debug_token`
+   * needs the App Secret): a plain call with the token itself. Without it such a token is
+   * checked through `debugToken` like any other.
+   */
+  probeWithoutSecret?: (input: {
+    accessToken: string
+    version: string
+  }) => Promise<unknown>
 }
 
 export const verifyGraphToken =
@@ -259,6 +270,17 @@ export const verifyGraphToken =
     )
     return await probeVerify(
       async () => {
+        if (
+          auth.noClientSecret &&
+          !auth.clientSecret &&
+          options.probeWithoutSecret
+        ) {
+          await options.probeWithoutSecret({
+            accessToken: auth.tokens.accessToken,
+            version: auth.metadata.version,
+          })
+          return
+        }
         const token = await options.debugToken({
           inputToken: auth.tokens.accessToken,
           appAccessToken: `${auth.clientId}|${auth.clientSecret}`,

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Durchläufe anzeigen",
-    "editSchedule": "Zeitplan bearbeiten"
+    "editSchedule": "Zeitplan bearbeiten",
+    "copyNamed": "{name} kopieren",
+    "showNamed": "{name} anzeigen",
+    "hideNamed": "{name} ausblenden"
   },
   "errors": {
     "superAdminRequired": "Sie müssen Super-Administrator des Arbeitsbereichs sein, um dies zu tun.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Das autorisierte Facebook-Konto hat keinen Zugriff auf diese Seite. Melden Sie sich mit dem richtigen Konto an und erteilen Sie alle angeforderten Berechtigungen.",
         "accountNotFound": "Das autorisierte Konto stimmt nicht mit dem verbundenen Konto überein. Melden Sie sich mit dem richtigen Konto an.",
         "cancelled": "Die erneute Verbindung wurde abgebrochen. Versuchen Sie es erneut und erteilen Sie die angeforderten Berechtigungen.",
-        "failed": "Erneute Verbindung fehlgeschlagen. Versuchen Sie es erneut."
+        "failed": "Erneute Verbindung fehlgeschlagen. Versuchen Sie es erneut.",
+        "systemUserPage": "Diese Seite ist mit einem System-User-Token verbunden und kann daher nicht per Login neu verbunden werden. Nutze Update token auf der Messenger-Einstellungsseite."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Verbunden über",
+      "connectedWithFacebookLogin": "Facebook-Login",
+      "updateToken": "Token aktualisieren",
+      "switchToSystemUser": "Zu System User wechseln",
+      "connect": {
+        "manualOption": "Manuell verbinden mit System-User-Zugriffstoken",
+        "assignPages": "Accounts → Pages → deine Seite → Assign people. Wähle den System User aus und aktiviere Messages and calls und Community activity (plus Content, wenn du Beiträge aus {brand} veröffentlichst).",
+        "generateToken": "System users → Generate token. Wähle die App, setze Expiration auf Never und hake an:",
+        "pasteToken": "Kopiere das Token (Meta zeigt es nur einmal) und füge es unten ein.",
+        "selectPages": "Seiten auswählen",
+        "guideTitle": "In Meta Business Suite einrichten (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Erstelle einen System-User mit Admin-Rolle (oder wähle einen vorhandenen) und gehe dann zu Assign assets → Apps → deine Meta-App."
+      },
+      "permissions": {
+        "copy": "Berechtigungen kopieren",
+        "advancedTitle": "Erweitert: weitere Berechtigungen (optional)",
+        "advancedDescription": "Hake diese ebenfalls an, damit du später kein neues Token brauchst. Wenn du eine auslässt, wird nur die jeweilige Funktion deaktiviert.",
+        "recommended": "Empfohlen · wie beim Facebook-Login",
+        "addOns": "Zusatzfunktionen · nur wenn du sie nutzt",
+        "notListed": "Nicht in der Liste von Meta? Füge sie zuerst zum Anwendungsfall deiner App hinzu."
+      },
+      "features": {
+        "readComments": "Kommentare lesen",
+        "manageComments": "Kommentare beantworten, liken und ausblenden",
+        "publishPosts": "Beiträge veröffentlichen",
+        "pageAds": "Seitenanzeigen",
+        "utilityMessages": "Utility-Nachrichten",
+        "businessAssets": "Business-Assets",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta-Katalog"
+      },
+      "ownApp": {
+        "webhookHint": "Lege in developers.facebook.com → deine App → Use cases → Messenger → Webhooks diese zwei Werte fest. Das Senden funktioniert sofort; der Webhook holt die eingehenden Nachrichten.",
+        "callbackUrl": "Callback-URL",
+        "verifyToken": "Verifizierungstoken",
+        "subscribeFields": "Diese Felder abonnieren",
+        "webhookTitle": "Lege diesen Webhook in deiner Meta-App fest",
+        "unsignedWebhookNotice": "{brand} prüft die Signatur von Meta bei den Webhooks dieser App nicht, halte die Callback-URL daher privat."
+      },
+      "token": {
+        "label": "System-User-Zugriffstoken",
+        "placeholder": "Token einfügen",
+        "verify": "Token prüfen"
+      },
+      "preview": {
+        "app": "App",
+        "type": "Typ",
+        "expires": "Läuft ab",
+        "expiresNever": "Never",
+        "expiresUnknown": "Von Meta nicht angegeben",
+        "expiresWarning": "Dieses Token läuft ab. Danach funktionieren seine Seiten nicht mehr, und es lässt sich nicht verlängern. Erstelle eines mit Expiration auf Never.",
+        "required": "Erforderliche Berechtigungen",
+        "allGranted": "Alle erteilt",
+        "permissionsUnknown": "Meta hat die Berechtigungen nicht gemeldet",
+        "notGranted": "Optionale Berechtigungen nicht erteilt",
+        "notGrantedHint": "Nicht erforderlich: Die Seite wird verbunden und Nachrichten funktionieren normal. Nur die zusätzlichen Funktionen unten bleiben aus; um eine zu nutzen, erstelle ein neues Token mit ihrer Berechtigung und wähle Token aktualisieren."
+      },
+      "pages": {
+        "title": "Seiten, auf die dieser System User zugreifen kann",
+        "empty": "Diesem System User ist noch keine Seite zugewiesen. Weise die Seite zu (Schritt 2) und prüfe dann erneut.",
+        "hint": "Eine Seite, die hier fehlt, ist dem System User noch nicht zugewiesen (Schritt 2).",
+        "ready": "Bereit zum Verbinden",
+        "thisWorkspace": "Hier bereits verbunden",
+        "otherWorkspace": "In einem anderen Workspace verbunden",
+        "missingTask": "Weise die Seite mit Messages and calls zu",
+        "missingPageToken": "Meta hat kein Seiten-Token geliefert"
+      },
+      "update": {
+        "title": "System-User-Token aktualisieren",
+        "description": "{page}. Füge ein neues Token aus Business Suite → System users → Generate token ein. Die Seite bleibt verbunden; nur das Token ändert sich.",
+        "switchTitle": "Zu System User wechseln",
+        "switchDescription": "{page} ist per Facebook-Login verbunden. Füge ein System-User-Token für dieselbe Meta-App ein, um sie ohne Trennen umzustellen, damit ein eingeschränktes Profil sie nicht mehr lahmlegt.",
+        "moreFeaturesHint": "Mehr Funktionen nötig? Hake beim Erstellen zusätzliche Berechtigungen an.",
+        "sameApp": "Dieselbe App",
+        "appMatches": "{appId} · stimmt überein",
+        "pageAssigned": "Diese Seite ist weiterhin zugewiesen",
+        "yes": "Ja",
+        "no": "Nein",
+        "newlyGranted": "Neu erteilt",
+        "noLongerGranted": "Nicht mehr erteilt",
+        "stillMissing": "Fehlt weiterhin",
+        "permissions": "Berechtigungen",
+        "permissionsUnknown": "Meta hat die Berechtigungen dieses Tokens nicht gemeldet, daher lassen sie sich nicht vergleichen.",
+        "alsoOthers": "Dieses Token auch für {count, plural, one {# weitere Seite} other {# weitere Seiten}} verwenden, die mit demselben System User verbunden sind",
+        "save": "Token speichern",
+        "saved": "Token aktualisiert",
+        "close": "Schließen"
+      },
+      "outcomes": {
+        "quotaExceeded": "Nicht aktualisiert. Das Kanallimit deines Tarifs hat diese Seite gestoppt; die anderen Seiten wurden trotzdem aktualisiert.",
+        "failed": "Nicht aktualisiert. Bei dieser Seite ist ein unerwarteter Fehler aufgetreten; die anderen Seiten wurden trotzdem aktualisiert.",
+        "updated": "Aktualisiert",
+        "subscriptionFailed": "Token gespeichert, aber das Webhook-Abonnement bei Meta ist fehlgeschlagen, daher kommen Nachrichten eventuell nicht an. Speichere dasselbe Token erneut, um es noch einmal zu versuchen.",
+        "notListed": "Diese Seite steht nicht in der Seitenliste des Tokens. Weise sie dem System User zu.",
+        "missingTask": "Weise die Seite dem System User mit Messages and calls zu.",
+        "missingPageToken": "Meta hat für diese Seite kein Seiten-Token geliefert.",
+        "conflict": "Nicht aktualisiert. Die Seite hat sich beim Speichern geändert; versuche es erneut."
+      },
+      "conflicts": {
+        "gone": "Nicht aktualisiert. Die Seite wurde getrennt.",
+        "appChanged": "Nicht aktualisiert. Die Meta-App hat sich geändert; trenne die Seite und verbinde sie erneut.",
+        "systemUserChanged": "Nicht aktualisiert. Diese Seite nutzt einen anderen System User.",
+        "credentialChanged": "Nicht aktualisiert. Die Zugangsdaten der Meta-App haben sich beim Speichern geändert; versuche es erneut.",
+        "modified": "Nicht aktualisiert. Die Seite hat sich beim Speichern geändert; versuche es erneut."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Dieses Token gehört zu einer anderen Meta-App als der, die diese Seite oder dieses Konto nutzt. Erstelle es für die richtige App.",
+        "tokenInvalid": "Meta hat dieses Token abgelehnt. Es ist ungültig, abgelaufen oder widerrufen: Erstelle ein neues und füge es erneut ein.",
+        "tokenNotSystemUser": "Das ist kein System-User-Token. Erstelle das Token in Business Suite → System users für einen System User.",
+        "tokenMissingScopes": "Dem Token fehlen erforderliche Berechtigungen: {scopes}. Erstelle ein neues Token mit diesen Häkchen.",
+        "appCredentialsInvalid": "Die Meta-App, die {brand} für diesen Workspace verwendet, ist falsch konfiguriert. Wende dich an den Support.",
+        "providerUnavailable": "Meta antwortet gerade nicht. Es wurde nichts geändert; versuche es gleich noch einmal.",
+        "systemUserMismatch": "Diese Seite wurde mit einem anderen System User verbunden. Trenne sie und verbinde sie erneut mit diesem Token.",
+        "ownAppChanged": "Die Meta-App hat sich geändert, während diese Seite verbunden wurde. Versuche es erneut.",
+        "ownAppInUse": "Deine Meta-App wird von {count, plural, one {# Seite} other {# Seiten}} verwendet. Trenne sie, bevor du ein Token einer anderen Meta-App verbindest.",
+        "manualTokenUpdateRequired": "Diese Seite nutzt ein eingefügtes System-User-Token. Aktualisiere das Token, statt dich erneut anzumelden.",
+        "connectSessionLimitReached": "In diesem Workspace warten zu viele Verbindungen. Schließe zuerst eine ab oder brich sie ab.",
+        "tokenForAnotherAppNamed": "Dieses Token gehört zur Meta-App {appName} (ID {appId}), nicht zu der App, die dieses Konto oder diese Seite verwendet. Bitte den Workspace-Eigentümer, dieses Token einmal zu verifizieren, um die App hinzuzufügen."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Weitere Einstellungen",
       "goToInbox": "Zum Posteingang",
       "multipleTitle": "Ihre WhatsApp-Postfächer sind bereit!"
+    },
+    "manualWebhook": {
+      "title": "Diesen Webhook in deiner Meta-App eintragen",
+      "subscribeFields": "Diese Felder abonnieren",
+      "unsignedNotice": "Für diese Nummer ist kein Meta App Secret konfiguriert, daher prüft {brand} die Signatur eingehender Webhooks nicht. Halte die Callback-URL geheim."
     },
     "phoneVerification": {
       "title": "WhatsApp-Telefonnummer verifizieren",
@@ -18769,6 +18902,7 @@
     "never": "Läuft nie ab",
     "tokenValid": "Gültig",
     "tokenInvalid": "Ungültig",
+    "webhookUrlNotVerifiable": "Für deine eigene App nicht prüfbar. Kommen Nachrichten an, zeigt der Webhook hierher.",
     "items": {
       "connection": "Verbindungsstatus",
       "totalContacts": "Kontakte insgesamt",

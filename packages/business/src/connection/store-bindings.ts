@@ -44,6 +44,8 @@ export type ConnectionStoreBinding<TConfigColumn extends string = string> = {
     foreignKey: string,
     workspaceId: string,
     tx?: DatabaseClient,
+    /** `lockForUpdate`: the row is read `FOR UPDATE` (needs `tx`), so the auth cannot change before the caller's write commits. */
+    options?: { lockForUpdate?: boolean },
   ) => Promise<AuthValue>
   /**
    * Persists a refreshed auth value by the same FK as
@@ -219,12 +221,13 @@ export const makeChannelBinding = <TTable extends ChannelSatelliteTable>(opts: {
     ) as SQL
 
   return {
-    loadAuthByForeignKey: async (inboxId, workspaceId, tx = db) => {
-      const [row] = await tx
+    loadAuthByForeignKey: async (inboxId, workspaceId, tx, options) => {
+      const query = (tx ?? db)
         .select({ auth: table.auth })
         .from(rawTable)
         .where(withExtraWhere(eq(table.inboxId, inboxId), workspaceId))
         .limit(1)
+      const [row] = await (options?.lockForUpdate ? query.for("update") : query)
       if (!row) {
         throw new Error(
           `Unable to load auth for ${opts.tableName} inbox ${inboxId}`,
@@ -419,8 +422,9 @@ export const makeWorkspaceIntegrationBinding = <
     )
 
   return {
-    loadAuthByForeignKey: async (integrationId, workspaceId, tx = db) => {
-      const [row] = await tx
+    loadAuthByForeignKey: async (integrationId, workspaceId, tx, options) => {
+      const client = tx ?? db
+      const query = client
         .select(
           opts.baseUrlColumn
             ? { auth: authColumn, baseURL: opts.baseUrlColumn }
@@ -434,6 +438,7 @@ export const makeWorkspaceIntegrationBinding = <
           ),
         )
         .limit(1)
+      const [row] = await (options?.lockForUpdate ? query.for("update") : query)
       if (!row) {
         throw new Error(
           `Unable to load auth for ${opts.tableName} integration ${integrationId}`,

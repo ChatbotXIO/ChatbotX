@@ -709,6 +709,14 @@ export const connectionNotRefreshableException = (provider: string) =>
     400,
   )
 
+/** The stored credential was pasted by a person (a Meta System User token): refresh and OAuth reconnect cannot replace it, only a new token can. */
+export const connectionManualTokenUpdateRequiredException = () =>
+  new ChatbotXException(
+    "This connection uses a pasted token that cannot be refreshed or reconnected with a login. Paste a new token instead.",
+    "connectionManualTokenUpdateRequired",
+    409,
+  )
+
 /** This provider is already connected in this workspace — a fresh `connectFromCredentials`/OAuth-connect call would collide with the unique `(workspaceId, provider, sourceId)` key. */
 export const connectionAlreadyConnectedException = () =>
   new ChatbotXException(
@@ -1029,3 +1037,103 @@ export class SmsAttachmentsNotSupportedError extends ChatbotXException {
     )
   }
 }
+
+/** The owner's own Meta app is used by Pages connected with a System User token, so its app id cannot be replaced while they exist. */
+export const metaOwnAppInUseException = (connectedPageCount: number) => {
+  const exception = new ChatbotXException(
+    "This Meta app is used by connected Pages. Disconnect them first.",
+    "metaOwnAppInUse",
+    409,
+  )
+  exception.data = { connectedPageCount }
+  return exception
+}
+
+/**
+ * The pasted token was issued to a Meta app the account does not hold (or, for an
+ * update, to another app than the Page's). `app` names the app the token belongs
+ * to when Meta said (`data.appId`, `data.appName`), so the owner can add the app
+ * and the others see which app it was.
+ */
+export const metaTokenForAnotherAppException = (app?: {
+  appId: string
+  appName: string | null
+}) => {
+  const exception = new ChatbotXException(
+    app
+      ? `This token belongs to the Meta app ${app.appName ?? app.appId} (ID ${app.appId}), which is not available for this account or Page.`
+      : "This token belongs to a different Meta app than the one available for this account or Page.",
+    "metaTokenForAnotherApp",
+    400,
+  )
+  if (app) {
+    exception.data = { appId: app.appId, appName: app.appName ?? "" }
+  }
+  return exception
+}
+
+/** Meta reports the pasted token invalid or expired; `data` carries Meta's code and subcode when it gave them. */
+export const metaTokenInvalidException = (meta?: {
+  code?: number
+  subcode?: number
+}) => {
+  const exception = new ChatbotXException(
+    "Meta rejected this token: it is invalid or expired.",
+    "metaTokenInvalid",
+    400,
+  )
+  const data = {
+    ...(meta?.code === undefined ? {} : { metaCode: meta.code }),
+    ...(meta?.subcode === undefined ? {} : { metaSubcode: meta.subcode }),
+  }
+  if (Object.keys(data).length > 0) {
+    exception.data = data
+  }
+  return exception
+}
+
+/** The token is valid but is not a System User token (a personal or Page token was pasted). */
+export const metaTokenNotSystemUserException = () =>
+  new ChatbotXException(
+    "This is not a System User token.",
+    "metaTokenNotSystemUser",
+    400,
+  )
+
+/** The System User token lacks permissions the connection needs; `data.missingScopes` is a comma-separated list. */
+export const metaTokenMissingScopesException = (missingScopes: string[]) => {
+  const exception = new ChatbotXException(
+    "The token is missing required permissions.",
+    "metaTokenMissingScopes",
+    400,
+  )
+  exception.data = { missingScopes: missingScopes.join(",") }
+  return exception
+}
+
+/** A Page connected with one System User cannot take the token of another: connect it again instead. */
+export const messengerSystemUserMismatchException = () =>
+  new ChatbotXException(
+    "This Page was connected with a different System User.",
+    "messengerSystemUserMismatch",
+    409,
+  )
+
+/** Meta rejected the credentials of the platform's own Meta app (wrong secret, or an app id that no longer exists); `data.appId` names the app. */
+export const metaAppCredentialsInvalidException = (appId: string) => {
+  const exception = new ChatbotXException(
+    "The Meta app this workspace uses is misconfigured. Contact support.",
+    "metaAppCredentialsInvalid",
+    400,
+  )
+  exception.data = { appId }
+  return exception
+}
+
+/** The own Meta app's id or secret changed while a Page was being connected with it: start again. */
+export const metaOwnAppChangedException = () =>
+  new ChatbotXException(
+    "The Meta app changed while this Page was being connected. Try again.",
+    "metaOwnAppChanged",
+    409,
+  )

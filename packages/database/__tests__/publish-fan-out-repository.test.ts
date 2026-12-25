@@ -75,6 +75,18 @@ describe("publishFanOutRepository.findCandidates guards", () => {
     expect(wheres[1]?.params).toContain("facebook")
   })
 
+  test("only the Messenger table leaves out Pages connected with a pasted System User token", async () => {
+    const { tx, wheres } = recordingClient()
+
+    await publishFanOutRepository.findCandidates(query, tx)
+
+    const [messenger, instagram] = wheres
+    expect(messenger?.sql).toContain("->> 'loginType'")
+    expect(messenger?.sql).toContain("<> $")
+    expect(messenger?.params).toContain("systemUser")
+    expect(instagram?.sql).not.toContain("loginType")
+  })
+
   test("only the requested kinds are read and nothing is ever inserted", async () => {
     const { inserts, tx, wheres } = recordingClient()
 
@@ -98,5 +110,42 @@ describe("publishFanOutRepository.findCandidates guards", () => {
 
     expect(rows).toEqual([])
     expect(select).not.toHaveBeenCalled()
+  })
+})
+
+describe("publishFanOutRepository.lockUnchangedCandidate", () => {
+  const lockInput = (kind: "messenger" | "instagramFacebook") => ({
+    authorizedAt: new Date("2026-12-25T00:00:00Z"),
+    candidate: { id: "i1", inboxId: "b1", kind },
+    clientId: "app-1",
+    facebookUserId: "fb-1",
+    workspaceId: "w1",
+  })
+
+  const recordedLock = async (kind: "messenger" | "instagramFacebook") => {
+    const { tx, wheres } = recordingClient()
+    // `lockUnchangedCandidate` ends its chain with `.for("update")`.
+    const select = (tx as unknown as { select: () => Record<string, unknown> })
+      .select
+    ;(tx as unknown as { select: () => unknown }).select = () => {
+      const chain = select() as { limit: () => unknown }
+      chain.limit = () => ({ for: async () => [] })
+      return chain
+    }
+    await publishFanOutRepository.lockUnchangedCandidate(lockInput(kind), tx)
+    return wheres[0]
+  }
+
+  test("re-checks, under the row lock, that a Messenger row was not converted to a System User token since it was listed", async () => {
+    const where = await recordedLock("messenger")
+
+    expect(where?.sql).toContain("->> 'loginType'")
+    expect(where?.params).toContain("systemUser")
+  })
+
+  test("an Instagram row has no such login", async () => {
+    const where = await recordedLock("instagramFacebook")
+
+    expect(where?.sql).not.toContain("loginType")
   })
 })

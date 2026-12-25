@@ -2331,7 +2331,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Vezi rulările",
-    "editSchedule": "Editează programarea"
+    "editSchedule": "Editează programarea",
+    "copyNamed": "Copiază {name}",
+    "showNamed": "Afișează {name}",
+    "hideNamed": "Ascunde {name}"
   },
   "errors": {
     "superAdminRequired": "Trebuie să fii superadministrator al spațiului de lucru pentru a face acest lucru.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Contul Facebook autorizat nu are acces la această pagină. Autentifică-te cu contul corect și acordă toate permisiunile solicitate.",
         "accountNotFound": "Contul autorizat nu corespunde contului conectat. Autentifică-te cu contul corect.",
         "cancelled": "Reconectarea a fost anulată. Încearcă din nou și acordă permisiunile solicitate.",
-        "failed": "Reconectarea a eșuat. Te rugăm să încerci din nou."
+        "failed": "Reconectarea a eșuat. Te rugăm să încerci din nou.",
+        "systemUserPage": "Această pagină este conectată cu un token System User, deci nu poate fi reconectată prin autentificare. Folosește Actualizează tokenul în pagina de setări Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Conectată prin",
+      "connectedWithFacebookLogin": "autentificare Facebook",
+      "updateToken": "Actualizează tokenul",
+      "switchToSystemUser": "Treci la System User",
+      "connect": {
+        "manualOption": "Conectare manuală cu token de acces System User",
+        "assignPages": "Accounts → Pages → pagina ta → Assign people. Bifează system user și activează Messages and calls și Community activity (plus Content dacă publici postări din {brand}).",
+        "generateToken": "System users → Generate token. Alege aplicația, setează Expiration la Never și bifează:",
+        "pasteToken": "Copiază tokenul (Meta îl afișează o singură dată) și lipește-l mai jos.",
+        "selectPages": "Selectează paginile",
+        "guideTitle": "Configurează în Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Creează un system user cu rol Admin (sau alege unul existent), apoi Assign assets → Apps → aplicația ta Meta."
+      },
+      "permissions": {
+        "copy": "Copiază permisiunile",
+        "advancedTitle": "Avansat: mai multe permisiuni (opțional)",
+        "advancedDescription": "Bifează-le și pe acestea, ca să nu mai ai nevoie de un token nou mai târziu. Dacă sari peste una, doar funcția respectivă rămâne dezactivată.",
+        "recommended": "Recomandat · la fel ca autentificarea Facebook",
+        "addOns": "Suplimente · doar dacă le folosești",
+        "notListed": "Nu apare în lista Meta? Adaug-o mai întâi în cazul de utilizare al aplicației tale."
+      },
+      "features": {
+        "readComments": "Citire comentarii",
+        "manageComments": "Răspuns, apreciere și ascundere comentarii",
+        "publishPosts": "Publicare postări",
+        "pageAds": "Reclame pentru pagină",
+        "utilityMessages": "Mesaje utilitare",
+        "businessAssets": "Resurse de business",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Mesaje de marketing",
+        "catalog": "Catalog Meta"
+      },
+      "ownApp": {
+        "webhookHint": "În developers.facebook.com → aplicația ta → Use cases → Messenger → Webhooks, setează aceste două valori. Trimiterea funcționează imediat; webhookul este cel care aduce mesajele.",
+        "callbackUrl": "URL de callback",
+        "verifyToken": "Token de verificare",
+        "subscribeFields": "Abonează-te la aceste câmpuri",
+        "webhookTitle": "Setează acest webhook în aplicația ta Meta",
+        "unsignedWebhookNotice": "{brand} nu verifică semnătura Meta pe webhook-urile acestei aplicații, așa că păstrează URL-ul de callback privat."
+      },
+      "token": {
+        "label": "Token de acces System User",
+        "placeholder": "Lipește tokenul",
+        "verify": "Verifică tokenul"
+      },
+      "preview": {
+        "app": "Aplicație",
+        "type": "Tip",
+        "expires": "Expiră",
+        "expiresNever": "Never",
+        "expiresUnknown": "Nu a fost raportat de Meta",
+        "expiresWarning": "Acest token expiră. Paginile lui nu vor mai funcționa când expiră, iar tokenul nu poate fi reînnoit. Generează unul cu Expiration setat la Never.",
+        "required": "Permisiuni necesare",
+        "allGranted": "Toate acordate",
+        "permissionsUnknown": "Meta nu a raportat permisiunile",
+        "notGranted": "Permisiuni opționale neacordate",
+        "notGrantedHint": "Nu sunt obligatorii: Pagina se conectează și mesajele funcționează normal. Doar funcțiile suplimentare de mai jos rămân dezactivate; pentru a folosi una, generează un token nou care include permisiunea ei și alege Actualizează tokenul."
+      },
+      "pages": {
+        "title": "Paginile la care are acces acest System User",
+        "empty": "Nicio pagină nu este atribuită încă acestui System User. Atribuie pagina (pasul 2), apoi verifică din nou.",
+        "hint": "O pagină care lipsește aici nu este încă atribuită System User (pasul 2).",
+        "ready": "Gata de conectare",
+        "thisWorkspace": "Deja conectată aici",
+        "otherWorkspace": "Conectată în alt spațiu de lucru",
+        "missingTask": "Atribuie pagina cu Messages and calls",
+        "missingPageToken": "Meta nu a furnizat tokenul paginii"
+      },
+      "update": {
+        "title": "Actualizează tokenul System User",
+        "description": "{page}. Lipește un token nou din Business Suite → System users → Generate token. Pagina rămâne conectată; se schimbă doar tokenul.",
+        "switchTitle": "Treci la System User",
+        "switchDescription": "{page} este conectată cu autentificarea Facebook. Lipește un token System User pentru aceeași aplicație Meta ca să o muți fără deconectare, astfel încât un profil restricționat să nu o mai strice.",
+        "moreFeaturesHint": "Ai nevoie de mai multe funcții? Bifează permisiuni suplimentare când îl generezi.",
+        "sameApp": "Aceeași aplicație",
+        "appMatches": "{appId} · se potrivește",
+        "pageAssigned": "Această pagină este încă atribuită",
+        "yes": "Da",
+        "no": "Nu",
+        "newlyGranted": "Acordate recent",
+        "noLongerGranted": "Nu mai sunt acordate",
+        "stillMissing": "Încă lipsesc",
+        "permissions": "Permisiuni",
+        "permissionsUnknown": "Meta nu a raportat permisiunile acestui token, așa că nu pot fi comparate.",
+        "alsoOthers": "Folosește acest token și pentru {count, plural, one {# altă pagină conectată} other {# de alte pagini conectate}} cu același System User",
+        "save": "Salvează tokenul",
+        "saved": "Token actualizat",
+        "close": "Închide"
+      },
+      "outcomes": {
+        "quotaExceeded": "Neactualizată. Limita de canale a planului tău a oprit această pagină; celelalte pagini au fost actualizate.",
+        "failed": "Neactualizată. A apărut o eroare neașteptată la această pagină; celelalte pagini au fost actualizate.",
+        "updated": "Actualizată",
+        "subscriptionFailed": "Tokenul a fost salvat, dar abonarea la webhook la Meta a eșuat, așa că mesajele pot să nu ajungă. Salvează același token din nou pentru a reîncerca.",
+        "notListed": "Această pagină nu se află în lista de pagini a tokenului. Atribuie-o System User.",
+        "missingTask": "Atribuie pagina System User cu Messages and calls.",
+        "missingPageToken": "Meta nu a furnizat un token pentru această pagină.",
+        "conflict": "Neactualizată. Pagina s-a schimbat în timpul salvării; încearcă din nou."
+      },
+      "conflicts": {
+        "gone": "Neactualizată. Pagina a fost deconectată.",
+        "appChanged": "Neactualizată. Aplicația Meta s-a schimbat; deconectează pagina și conecteaz-o din nou.",
+        "systemUserChanged": "Neactualizată. Această pagină folosește alt System User.",
+        "credentialChanged": "Neactualizată. Datele de autentificare ale aplicației Meta s-au schimbat în timpul salvării; încearcă din nou.",
+        "modified": "Neactualizată. Pagina s-a schimbat în timpul salvării; încearcă din nou."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Acest token aparține altei aplicații Meta decât cea folosită de această pagină sau de acest cont. Generează-l pentru aplicația corectă.",
+        "tokenInvalid": "Meta a respins acest token. Este invalid, expirat sau revocat: generează unul nou și lipește-l din nou.",
+        "tokenNotSystemUser": "Acesta nu este un token System User. În Business Suite → System users, generează tokenul pentru un system user.",
+        "tokenMissingScopes": "Tokenului îi lipsesc permisiuni necesare: {scopes}. Generează un token nou cu ele bifate.",
+        "appCredentialsInvalid": "Aplicația Meta pe care {brand} o folosește pentru acest workspace este configurată greșit. Contactează asistența.",
+        "providerUnavailable": "Meta nu răspunde momentan. Nu s-a schimbat nimic; încearcă din nou într-un moment.",
+        "systemUserMismatch": "Această pagină a fost conectată cu alt System User. Deconecteaz-o și conecteaz-o din nou cu acest token.",
+        "ownAppChanged": "Aplicația Meta s-a schimbat în timp ce această pagină se conecta. Încearcă din nou.",
+        "ownAppInUse": "Aplicația ta Meta este folosită de {count, plural, one {# pagină} other {# pagini}}. Deconectează-le înainte de a conecta un token de la altă aplicație Meta.",
+        "manualTokenUpdateRequired": "Această pagină folosește un token System User lipit. Actualizează tokenul în loc să te autentifici din nou.",
+        "connectSessionLimitReached": "Prea multe conexiuni așteaptă în acest spațiu de lucru. Finalizează sau anulează una mai întâi.",
+        "tokenForAnotherAppNamed": "Acest token aparține aplicației Meta {appName} (ID {appId}), care nu este cea folosită de acest cont sau de această Pagină. Roagă proprietarul workspace-ului să verifice o dată acest token pentru a adăuga aplicația."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Mai multe setări",
       "goToInbox": "Du-mă acolo",
       "multipleTitle": "Căsuțele tale WhatsApp sunt pregătite!"
+    },
+    "manualWebhook": {
+      "title": "Setează acest webhook în aplicația ta Meta",
+      "subscribeFields": "Abonează-te la aceste câmpuri",
+      "unsignedNotice": "Pentru acest număr nu este configurat un Meta App Secret, deci {brand} nu verifică semnătura webhook-urilor primite. Păstrează Callback URL-ul privat."
     },
     "phoneVerification": {
       "title": "Verifică numărul de telefon WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "Nu expiră niciodată",
     "tokenValid": "Valid",
     "tokenInvalid": "Nevalid",
+    "webhookUrlNotVerifiable": "Nu poate fi verificat pentru aplicația ta. Dacă mesajele sosesc, webhook-ul indică aici.",
     "items": {
       "connection": "Starea conexiunii",
       "totalContacts": "Total contacte",

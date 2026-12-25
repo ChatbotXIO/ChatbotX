@@ -40,7 +40,11 @@ const STATUS_STYLES: Record<
   },
 }
 
-type SentinelLabelKey = "never" | "tokenValid" | "tokenInvalid"
+type SentinelLabelKey =
+  | "never"
+  | "tokenValid"
+  | "tokenInvalid"
+  | "webhookUrlNotVerifiable"
 
 /** Language-neutral values a row sends, per row, and the label each shows. */
 const SENTINEL_LABEL_KEYS: Partial<
@@ -48,6 +52,7 @@ const SENTINEL_LABEL_KEYS: Partial<
 > = {
   token: { valid: "tokenValid", invalid: "tokenInvalid" },
   tokenExpiresAt: { never: "never" },
+  webhookUrl: { notVerifiable: "webhookUrlNotVerifiable" },
 }
 
 /** Rows that hold a count, shown with digit grouping (never a phone number). */

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Se kørsler",
-    "editSchedule": "Rediger tidsplan"
+    "editSchedule": "Rediger tidsplan",
+    "copyNamed": "Kopiér {name}",
+    "showNamed": "Vis {name}",
+    "hideNamed": "Skjul {name}"
   },
   "errors": {
     "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Den authorized Facebook konto does ikke har access til denne Page. Log i med den correct konto og grant alle requested tilladelser.",
         "accountNotFound": "Den authorized konto does ikke match den forbundet konto. Log i med den correct konto.",
         "cancelled": "Forbind igen var annulleret. Prøv igen og grant den requested tilladelser.",
-        "failed": "Forbind igen mislykkedes. Prøv igen."
+        "failed": "Forbind igen mislykkedes. Prøv igen.",
+        "systemUserPage": "Denne side er forbundet med et System User-token, så den kan ikke genforbindes med et login. Brug Update token på Messenger-indstillingssiden."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Forbundet med",
+      "connectedWithFacebookLogin": "Facebook-login",
+      "updateToken": "Opdater token",
+      "switchToSystemUser": "Skift til System User",
+      "connect": {
+        "manualOption": "Manuel forbindelse med System User-adgangstoken",
+        "assignPages": "Accounts → Pages → din side → Assign people. Sæt flueben ved System User, og slå Messages and calls og Community activity til (plus Content, hvis du udgiver opslag fra {brand}).",
+        "generateToken": "System users → Generate token. Vælg appen, sæt Expiration til Never, og sæt flueben ved:",
+        "pasteToken": "Kopier tokenet (Meta viser det kun én gang), og indsæt det nedenfor.",
+        "selectPages": "Vælg sider",
+        "guideTitle": "Sæt op i Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Opret en system user med Admin-rolle (eller vælg en eksisterende), og vælg derefter Assign assets → Apps → din Meta-app."
+      },
+      "permissions": {
+        "copy": "Kopier tilladelser",
+        "advancedTitle": "Avanceret: flere tilladelser (valgfrit)",
+        "advancedDescription": "Sæt flueben ved disse også, så du aldrig får brug for et nyt token senere. Hvis du springer en over, slår du kun den funktion fra.",
+        "recommended": "Anbefalet · samme som Facebook-login",
+        "addOns": "Tilføjelser · kun hvis du bruger dem",
+        "notListed": "Står den ikke på Metas liste? Føj den først til din apps use case."
+      },
+      "features": {
+        "readComments": "Læs kommentarer",
+        "manageComments": "Svar på, synes godt om og skjul kommentarer",
+        "publishPosts": "Udgiv opslag",
+        "pageAds": "Sideannoncer",
+        "utilityMessages": "Utility-beskeder",
+        "businessAssets": "Business-aktiver",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta-katalog"
+      },
+      "ownApp": {
+        "webhookHint": "Indstil disse to værdier i developers.facebook.com → din app → Use cases → Messenger → Webhooks. Afsendelse virker med det samme; webhooken er det, der henter beskeder ind.",
+        "callbackUrl": "Callback-URL",
+        "verifyToken": "Verificeringstoken",
+        "subscribeFields": "Abonnér på disse felter",
+        "webhookTitle": "Indstil denne webhook i din Meta-app",
+        "unsignedWebhookNotice": "{brand} verificerer ikke Metas signatur på denne apps webhooks, så hold Callback URL'en privat."
+      },
+      "token": {
+        "label": "System User-adgangstoken",
+        "placeholder": "Indsæt tokenet",
+        "verify": "Bekræft token"
+      },
+      "preview": {
+        "app": "App",
+        "type": "Type",
+        "expires": "Udløber",
+        "expiresNever": "Never",
+        "expiresUnknown": "Ikke oplyst af Meta",
+        "expiresWarning": "Dette token udløber. Dets sider holder op med at virke, når det udløber, og det kan ikke fornyes. Generér et med Expiration sat til Never.",
+        "required": "Påkrævede tilladelser",
+        "allGranted": "Alle givet",
+        "permissionsUnknown": "Meta oplyste ikke tilladelserne",
+        "notGranted": "Valgfrie tilladelser ikke givet",
+        "notGrantedHint": "Ikke påkrævet: Siden forbindes, og beskeder virker normalt. Kun de ekstra funktioner nedenfor forbliver slået fra; for at bruge en af dem skal du generere et nyt token med dens tilladelse og vælge Opdater token."
+      },
+      "pages": {
+        "title": "Sider, denne System User har adgang til",
+        "empty": "Ingen side er tildelt denne System User endnu. Tildel siden (trin 2), og bekræft igen.",
+        "hint": "En side, der mangler her, er endnu ikke tildelt System User (trin 2).",
+        "ready": "Klar til at forbinde",
+        "thisWorkspace": "Allerede forbundet her",
+        "otherWorkspace": "Forbundet i et andet workspace",
+        "missingTask": "Tildel siden med Messages and calls",
+        "missingPageToken": "Meta gav intet sidetoken"
+      },
+      "update": {
+        "title": "Opdater System User-token",
+        "description": "{page}. Indsæt et nyt token fra Business Suite → System users → Generate token. Siden forbliver forbundet; kun tokenet ændres.",
+        "switchTitle": "Skift til System User",
+        "switchDescription": "{page} er forbundet med Facebook-login. Indsæt et System User-token til samme Meta-app for at flytte den over uden at afbryde forbindelsen, så en begrænset profil ikke længere ødelægger den.",
+        "moreFeaturesHint": "Brug for flere funktioner? Sæt flueben ved ekstra tilladelser, når du genererer det.",
+        "sameApp": "Samme app",
+        "appMatches": "{appId} · matcher",
+        "pageAssigned": "Denne side er stadig tildelt",
+        "yes": "Ja",
+        "no": "Nej",
+        "newlyGranted": "Nyligt givet",
+        "noLongerGranted": "Ikke længere givet",
+        "stillMissing": "Mangler stadig",
+        "permissions": "Tilladelser",
+        "permissionsUnknown": "Meta oplyste ikke dette tokens tilladelser, så de kan ikke sammenlignes.",
+        "alsoOthers": "Brug også dette token til {count, plural, one {# anden side} other {# andre sider}}, der er forbundet med samme System User",
+        "save": "Gem token",
+        "saved": "Token opdateret",
+        "close": "Luk"
+      },
+      "outcomes": {
+        "quotaExceeded": "Ikke opdateret. Din plans kanalgrænse stoppede denne side; de andre sider blev stadig opdateret.",
+        "failed": "Ikke opdateret. Der opstod en uventet fejl på denne side; de andre sider blev stadig opdateret.",
+        "updated": "Opdateret",
+        "subscriptionFailed": "Token gemt, men Metas webhook-abonnement mislykkedes, så beskeder kommer muligvis ikke frem. Gem det samme token igen for at prøve igen.",
+        "notListed": "Denne side står ikke på tokenets sideliste. Tildel den til System User.",
+        "missingTask": "Tildel siden til System User med Messages and calls.",
+        "missingPageToken": "Meta gav intet sidetoken til denne side.",
+        "conflict": "Ikke opdateret. Siden blev ændret under lagring; prøv igen."
+      },
+      "conflicts": {
+        "gone": "Ikke opdateret. Siden blev afbrudt.",
+        "appChanged": "Ikke opdateret. Meta-appen blev ændret; afbryd siden, og forbind den igen.",
+        "systemUserChanged": "Ikke opdateret. Denne side bruger en anden System User.",
+        "credentialChanged": "Ikke opdateret. Meta-appens legitimationsoplysninger blev ændret under lagring; prøv igen.",
+        "modified": "Ikke opdateret. Siden blev ændret under lagring; prøv igen."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Dette token tilhører en anden Meta-app end den, denne side eller konto bruger. Generér det til den rigtige app.",
+        "tokenInvalid": "Meta afviste dette token. Det er ugyldigt, udløbet eller tilbagekaldt: generér et nyt, og indsæt det igen.",
+        "tokenNotSystemUser": "Dette er ikke et System User-token. Generér tokenet til en System User under Business Suite → System users.",
+        "tokenMissingScopes": "Tokenet mangler påkrævede tilladelser: {scopes}. Generér et nyt token med dem afkrydset.",
+        "appCredentialsInvalid": "Den Meta-app, {brand} bruger til dette workspace, er forkert konfigureret. Kontakt support.",
+        "providerUnavailable": "Meta svarer ikke lige nu. Intet blev ændret; prøv igen om lidt.",
+        "systemUserMismatch": "Denne side blev forbundet med en anden System User. Afbryd den, og forbind den igen med dette token.",
+        "ownAppChanged": "Meta-appen blev ændret, mens denne side blev forbundet. Prøv igen.",
+        "ownAppInUse": "Din Meta-app bruges af {count, plural, one {# side} other {# sider}}. Afbryd forbindelsen til dem, før du forbinder et token fra en anden Meta-app.",
+        "manualTokenUpdateRequired": "Denne side bruger et indsat System User-token. Opdater tokenet i stedet for at logge ind igen.",
+        "connectSessionLimitReached": "For mange forbindelser venter i dette workspace. Afslut eller annullér en først.",
+        "tokenForAnotherAppNamed": "Dette token tilhører Meta-appen {appName} (ID {appId}), som ikke er den, denne konto eller side bruger. Bed workspace-ejeren om at bekræfte dette token én gang for at tilføje appen."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Flere indstillinger",
       "goToInbox": "Tag mig derhen",
       "multipleTitle": "Dine WhatsApp-indbakker er klar!"
+    },
+    "manualWebhook": {
+      "title": "Angiv denne webhook i din Meta-app",
+      "subscribeFields": "Abonnér på disse felter",
+      "unsignedNotice": "Dette nummer har ingen Meta App Secret konfigureret, så {brand} verificerer ikke signaturen på indgående webhooks. Hold Callback URL'en privat."
     },
     "phoneVerification": {
       "title": "Verify WhatsApp telefon nummer",
@@ -18769,6 +18902,7 @@
     "never": "Udløber aldrig",
     "tokenValid": "Gyldig",
     "tokenInvalid": "Ugyldig",
+    "webhookUrlNotVerifiable": "Kan ikke kontrolleres for din egen app. Hvis beskeder kommer frem, peger webhooken hertil.",
     "items": {
       "connection": "Forbindelsesstatus",
       "totalContacts": "Kontakter i alt",

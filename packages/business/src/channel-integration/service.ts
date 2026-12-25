@@ -1,4 +1,10 @@
 import { db } from "@chatbotx.io/database/client"
+import {
+  MESSENGER_CONNECTED_WITH_BY_LOGIN_TYPE,
+  type MessengerConnectedWith,
+  messengerLoginTypes,
+} from "@chatbotx.io/database/partials"
+import { messengerLoginTypeSql } from "@chatbotx.io/database/repositories"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { type AnyColumn, sql } from "drizzle-orm"
 import { BaseService } from "../base.service"
@@ -37,6 +43,8 @@ export type ChannelIntegrationSummary = {
   handoverResumeFlowId: string | null
   tokenRefreshError: string | null
   adsEligible: boolean
+  /** Messenger only (`null` elsewhere): Facebook Login, or a pasted System User token, which only a new token replaces. */
+  connectedWith: MessengerConnectedWith | null
 }
 
 type ListScope = { workspaceId: string; id?: string }
@@ -61,6 +69,7 @@ const SUMMARY_DEFAULTS = {
   syncTagEnabledAt: null,
   handoverResumeFlowId: null,
   tokenRefreshError: null,
+  connectedWith: null,
 } as const
 
 /** `true` when the encrypted CAPI token is set, without ever selecting it. */
@@ -147,6 +156,7 @@ const channelFetchers: Record<ChannelIntegrationChannel, ChannelFetcher> = {
         tokenRefreshError: true,
       },
       extras: {
+        loginType: (table) => sql<string>`${messengerLoginTypeSql(table.auth)}`,
         hasCapiAccessToken: (table) =>
           hasCapiAccessToken(table.capiAccessToken),
       },
@@ -166,6 +176,12 @@ const channelFetchers: Record<ChannelIntegrationChannel, ChannelFetcher> = {
         syncTagEnabledAt: row.syncTagEnabledAt,
         handoverResumeFlowId: row.handoverResumeFlowId,
         tokenRefreshError: row.tokenRefreshError,
+        connectedWith:
+          MESSENGER_CONNECTED_WITH_BY_LOGIN_TYPE[
+            // An odd stored value must not fail the whole list: Facebook login is the default.
+            messengerLoginTypes.safeParse(row.loginType).data ??
+              messengerLoginTypes.enum.facebookLogin
+          ],
       }),
     )
   },

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Lihat eksekusi",
-    "editSchedule": "Ubah jadwal"
+    "editSchedule": "Ubah jadwal",
+    "copyNamed": "Salin {name}",
+    "showNamed": "Tampilkan {name}",
+    "hideNamed": "Sembunyikan {name}"
   },
   "errors": {
     "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Akun Facebook yang diotorisasi tidak memiliki akses ke Halaman ini. Masuk dengan akun yang benar dan berikan semua izin yang diminta.",
         "accountNotFound": "Akun yang diotorisasi tidak cocok dengan akun yang terhubung. Masuk dengan akun yang benar.",
         "cancelled": "Penyambungan ulang dibatalkan. Coba lagi dan berikan izin yang diminta.",
-        "failed": "Gagal menghubungkan kembali. Silakan coba lagi."
+        "failed": "Gagal menghubungkan kembali. Silakan coba lagi.",
+        "systemUserPage": "Halaman ini terhubung dengan token System User, jadi tidak dapat dihubungkan ulang dengan login. Gunakan Perbarui token di halaman pengaturan Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Terhubung dengan",
+      "connectedWithFacebookLogin": "Login Facebook",
+      "updateToken": "Perbarui token",
+      "switchToSystemUser": "Beralih ke System User",
+      "connect": {
+        "manualOption": "Hubungkan manual menggunakan token akses System User",
+        "assignPages": "Accounts → Pages → Halaman Anda → Assign people. Centang system user dan aktifkan Messages and calls serta Community activity (ditambah Content jika Anda memublikasikan postingan dari {brand}).",
+        "generateToken": "System users → Generate token. Pilih aplikasi, atur Expiration ke Never, dan centang:",
+        "pasteToken": "Salin token (Meta hanya menampilkannya sekali) lalu tempel di bawah.",
+        "selectPages": "Pilih Halaman",
+        "guideTitle": "Siapkan di Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Buat system user dengan peran Admin (atau pilih yang sudah ada), lalu Assign assets → Apps → aplikasi Meta Anda."
+      },
+      "permissions": {
+        "copy": "Salin izin",
+        "advancedTitle": "Lanjutan: izin tambahan (opsional)",
+        "advancedDescription": "Centang juga ini agar Anda tidak perlu token baru nanti. Melewatkan salah satunya hanya menonaktifkan fitur tersebut.",
+        "recommended": "Disarankan · sama seperti login Facebook",
+        "addOns": "Tambahan · hanya jika Anda menggunakannya",
+        "notListed": "Tidak ada di daftar Meta? Tambahkan dulu ke use case aplikasi Anda."
+      },
+      "features": {
+        "readComments": "Baca komentar",
+        "manageComments": "Balas, sukai, dan sembunyikan komentar",
+        "publishPosts": "Publikasikan postingan",
+        "pageAds": "Iklan Halaman",
+        "utilityMessages": "Pesan utilitas",
+        "businessAssets": "Aset bisnis",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Pesan pemasaran",
+        "catalog": "Katalog Meta"
+      },
+      "ownApp": {
+        "webhookHint": "Di developers.facebook.com → aplikasi Anda → Use cases → Messenger → Webhooks, atur dua nilai ini. Pengiriman langsung berfungsi; webhook-lah yang memasukkan pesan.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Berlangganan field berikut",
+        "webhookTitle": "Atur webhook ini di app Meta Anda",
+        "unsignedWebhookNotice": "{brand} tidak memverifikasi tanda tangan Meta pada webhook aplikasi ini, jadi jaga kerahasiaan Callback URL."
+      },
+      "token": {
+        "label": "Token akses System User",
+        "placeholder": "Tempel token",
+        "verify": "Verifikasi token"
+      },
+      "preview": {
+        "app": "Aplikasi",
+        "type": "Tipe",
+        "expires": "Kedaluwarsa",
+        "expiresNever": "Tidak pernah",
+        "expiresUnknown": "Tidak dilaporkan oleh Meta",
+        "expiresWarning": "Token ini akan kedaluwarsa. Halaman-halamannya berhenti berfungsi saat token habis masa berlaku, dan token tidak dapat diperpanjang. Buat token dengan Expiration diatur ke Never.",
+        "required": "Izin yang diperlukan",
+        "allGranted": "Semua diberikan",
+        "permissionsUnknown": "Meta tidak melaporkan izinnya",
+        "notGranted": "Izin opsional belum diberikan",
+        "notGrantedHint": "Tidak wajib: Halaman tetap terhubung dan perpesanan berjalan normal. Hanya fitur tambahan di bawah yang tetap nonaktif; untuk memakainya, buat token baru yang menyertakan izinnya lalu pilih Perbarui token."
+      },
+      "pages": {
+        "title": "Halaman yang dapat diakses System User ini",
+        "empty": "Belum ada Halaman yang ditugaskan ke System User ini. Tugaskan Halaman (langkah 2), lalu verifikasi lagi.",
+        "hint": "Halaman yang tidak muncul di sini belum ditugaskan ke System User (langkah 2).",
+        "ready": "Siap dihubungkan",
+        "thisWorkspace": "Sudah terhubung di sini",
+        "otherWorkspace": "Terhubung di workspace lain",
+        "missingTask": "Tugaskan Halaman dengan Messages and calls",
+        "missingPageToken": "Meta tidak memberikan token Halaman"
+      },
+      "update": {
+        "title": "Perbarui token System User",
+        "description": "{page}. Tempel token baru dari Business Suite → System users → Generate token. Halaman tetap terhubung; hanya tokennya yang berubah.",
+        "switchTitle": "Beralih ke System User",
+        "switchDescription": "{page} terhubung dengan login Facebook. Tempel token System User untuk aplikasi Meta yang sama agar dipindahkan tanpa memutuskan koneksi, sehingga profil yang dibatasi tidak lagi mengganggunya.",
+        "moreFeaturesHint": "Butuh lebih banyak fitur? Centang izin tambahan saat membuat token.",
+        "sameApp": "Aplikasi yang sama",
+        "appMatches": "{appId} · cocok",
+        "pageAssigned": "Halaman ini masih ditugaskan",
+        "yes": "Ya",
+        "no": "Tidak",
+        "newlyGranted": "Baru diberikan",
+        "noLongerGranted": "Tidak lagi diberikan",
+        "stillMissing": "Masih kurang",
+        "permissions": "Izin",
+        "permissionsUnknown": "Meta tidak melaporkan izin token ini, sehingga tidak dapat dibandingkan.",
+        "alsoOthers": "Gunakan token ini juga untuk {count, plural, one {# Halaman lain} other {# Halaman lain}} yang terhubung dengan System User yang sama",
+        "save": "Simpan token",
+        "saved": "Token diperbarui",
+        "close": "Tutup"
+      },
+      "outcomes": {
+        "quotaExceeded": "Tidak diperbarui. Batas kanal paket Anda menghentikan Halaman ini; Halaman lain tetap diperbarui.",
+        "failed": "Tidak diperbarui. Terjadi kesalahan tak terduga pada Halaman ini; Halaman lain tetap diperbarui.",
+        "updated": "Diperbarui",
+        "subscriptionFailed": "Token disimpan, tetapi langganan webhook Meta gagal, sehingga pesan mungkin tidak masuk. Simpan token yang sama lagi untuk mencoba ulang.",
+        "notListed": "Halaman ini tidak ada di daftar Halaman token. Tugaskan ke System User.",
+        "missingTask": "Tugaskan Halaman ke System User dengan Messages and calls.",
+        "missingPageToken": "Meta tidak memberikan token Halaman untuk Halaman ini.",
+        "conflict": "Tidak diperbarui. Halaman berubah saat menyimpan; coba lagi."
+      },
+      "conflicts": {
+        "gone": "Tidak diperbarui. Halaman telah diputuskan.",
+        "appChanged": "Tidak diperbarui. Aplikasi Meta berubah; putuskan Halaman lalu hubungkan lagi.",
+        "systemUserChanged": "Tidak diperbarui. Halaman ini memakai System User yang berbeda.",
+        "credentialChanged": "Tidak diperbarui. Kredensial aplikasi Meta berubah saat menyimpan; coba lagi.",
+        "modified": "Tidak diperbarui. Halaman berubah saat menyimpan; coba lagi."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Token ini milik aplikasi Meta yang berbeda dari yang dipakai Halaman atau akun ini. Buat token untuk aplikasi yang benar.",
+        "tokenInvalid": "Meta menolak token ini. Token tidak valid, kedaluwarsa, atau dicabut: buat yang baru lalu tempel lagi.",
+        "tokenNotSystemUser": "Ini bukan token System User. Di Business Suite → System users, buat token untuk sebuah system user.",
+        "tokenMissingScopes": "Token tidak memiliki izin yang diperlukan: {scopes}. Buat token baru dengan izin tersebut dicentang.",
+        "appCredentialsInvalid": "Aplikasi Meta yang digunakan {brand} untuk workspace ini salah dikonfigurasi. Hubungi dukungan.",
+        "providerUnavailable": "Meta sedang tidak merespons. Tidak ada yang diubah; coba lagi sebentar lagi.",
+        "systemUserMismatch": "Halaman ini terhubung dengan System User yang berbeda. Putuskan lalu hubungkan lagi dengan token ini.",
+        "ownAppChanged": "Aplikasi Meta berubah saat Halaman ini dihubungkan. Coba lagi.",
+        "ownAppInUse": "Aplikasi Meta Anda digunakan oleh {count, plural, one {# Halaman} other {# Halaman}}. Putuskan koneksinya sebelum menghubungkan token dari aplikasi Meta lain.",
+        "manualTokenUpdateRequired": "Halaman ini memakai token System User yang ditempel. Perbarui token, jangan login ulang.",
+        "connectSessionLimitReached": "Terlalu banyak koneksi yang menunggu di workspace ini. Selesaikan atau batalkan salah satu dulu.",
+        "tokenForAnotherAppNamed": "Token ini milik aplikasi Meta {appName} (ID {appId}), bukan aplikasi yang digunakan akun atau Halaman ini. Minta pemilik workspace memverifikasi token ini sekali untuk menambahkan aplikasi."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Pengaturan lainnya",
       "goToInbox": "Bawa saya ke sana",
       "multipleTitle": "Kotak masuk WhatsApp Anda sudah siap!"
+    },
+    "manualWebhook": {
+      "title": "Atur webhook ini di aplikasi Meta Anda",
+      "subscribeFields": "Berlangganan bidang berikut",
+      "unsignedNotice": "Nomor ini belum memiliki Meta App Secret, sehingga {brand} tidak memverifikasi tanda tangan webhook masuknya. Jaga kerahasiaan Callback URL."
     },
     "phoneVerification": {
       "title": "Verifikasi nomor telepon WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "Tidak pernah kedaluwarsa",
     "tokenValid": "Valid",
     "tokenInvalid": "Tidak valid",
+    "webhookUrlNotVerifiable": "Tidak dapat diperiksa untuk aplikasi Anda sendiri. Jika pesan masuk, webhook sudah mengarah ke sini.",
     "items": {
       "connection": "Status koneksi",
       "totalContacts": "Total Kontak",

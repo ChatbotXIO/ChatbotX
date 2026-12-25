@@ -192,7 +192,7 @@ export const connectionsPublicRouter = {
       successStatus: 201,
       summary: "Re-authorize existing connection",
       description:
-        "Starts a new OAuth authorization for this exact connection (typically after it went `needs_reauth`). The re-granted account must match the one being reconnected, or the attempt fails once the browser round trip completes. Same envelope as `connections.create`; `connection` is always `null` here — a reconnect never resolves without the round trip.",
+        "Starts a new OAuth authorization for this exact connection (typically after it went `needs_reauth`). The re-granted account must match the one being reconnected, or the attempt fails once the browser round trip completes. Same envelope as `connections.create`; `connection` is always `null` here — a reconnect never resolves without the round trip. A Messenger Page connected with a System User token (`connectedWith: system_user` in `messengerChannels.list`) has no login to redo: this returns 409 `connectionManualTokenUpdateRequired`; paste a new token with `messengerChannels.updateSystemUserToken`.",
       tags: ["Connections"],
     })
     .input(reconnectConnectionRequest)
@@ -266,7 +266,7 @@ export const connectionsPublicRouter = {
       path: "/v1/connections/{id}/refresh",
       summary: "Force-refresh connection auth",
       description:
-        "Calls the provider's token refresh regardless of expiry. 409 if the connection is not active; 400 if the provider does not support refresh.",
+        "Calls the provider's token refresh regardless of expiry. 409 if the connection is not active; 400 if the provider does not support refresh. 409 `connectionManualTokenUpdateRequired` for a Messenger Page connected with a System User token (it has no refresh: its token is replaced by hand with `messengerChannels.updateSystemUserToken`).",
       tags: ["Connections"],
     })
     .input(getConnectionRequest)
@@ -365,7 +365,7 @@ export const connectSessionsPublicRouter = {
       path: "/v1/connect-sessions/{id}/targets",
       summary: "Connect selected targets of awaiting_selection session",
       description:
-        "Finishes a multi-account OAuth connect: claims and connects each requested target, one outcome per target (`connected`/`duplicated`/`limitReached`/`failed` — never throws for a single target's failure). A `connected` outcome whose matching `connections[]` entry has `status: \"degraded\"` means the connection was created but the provider's webhook subscription failed (see `detail`); retry via `connections.verify` or `connections.refresh`. 400 if the session is not `awaiting_selection`.",
+        "Finishes a multi-account OAuth connect: claims and connects each requested target, one outcome per target (`connected`/`duplicated`/`limitReached`/`failed` — never throws for a single target's failure). A `connected` outcome whose matching `connections[]` entry has `status: \"degraded\"` means the connection was created but the provider's webhook subscription failed (see `detail`); retry via `connections.verify` or `connections.refresh` (a Messenger Page connected with a System User token cannot be refreshed: call `messengerChannels.updateSystemUserToken` again with the same token and `applyTo: page`, which re-subscribes it). 400 if the session is not `awaiting_selection`.",
       tags: ["Connections"],
     })
     .input(connectSessionTargetsRequest)

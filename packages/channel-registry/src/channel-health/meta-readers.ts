@@ -20,7 +20,6 @@ import {
 import {
   type DebugTokenData,
   debugToken as debugMessengerToken,
-  toAppAccessToken,
 } from "@chatbotx.io/integration-messenger/apis/auth"
 import { getPageSubscribedFields } from "@chatbotx.io/integration-messenger/apis/page"
 import { getFacebookPageHealthInfo } from "@chatbotx.io/integration-messenger/apis/page-health"
@@ -38,6 +37,7 @@ import {
   isWhatsappWebhookConfigured,
   normalizeWhatsappDisplayPhoneNumber,
 } from "@chatbotx.io/integration-whatsapp/api/phone-number"
+import { toAppAccessToken } from "@chatbotx.io/sdk"
 import type { IntegrationRow } from "../registry"
 import {
   expiryItem,
@@ -49,6 +49,7 @@ import {
   str,
   unixToIso,
   validTokenItem,
+  WEBHOOK_URL_NOT_VERIFIABLE,
 } from "./items"
 import type { LiveReader } from "./types"
 
@@ -139,6 +140,11 @@ const messenger: LiveReader = {
         item("webhook", null, page.is_webhooks_subscribed ? "ok" : "error"),
       ]
     }
+    // An app saved without its secret cannot read back its own callback URL
+    // (that needs the app token), so whether it points here stays unknown.
+    const webhookUrl = auth.clientSecret
+      ? []
+      : [item("webhookUrl", WEBHOOK_URL_NOT_VERIFIABLE, "unknown")]
     return {
       account: {
         name: page.name,
@@ -149,6 +155,7 @@ const messenger: LiveReader = {
       },
       items: [
         ...webhook,
+        ...webhookUrl,
         ...debugTokenItems(debug),
         ...factIfPresent("followers", page.followers_count),
         ...factIfPresent("category", page.category),

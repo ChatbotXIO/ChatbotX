@@ -4,6 +4,7 @@ import { googleAdsUploadMethodSchema } from "./google-ads"
 export const credentialTypes = z.enum([
   "whatsapp",
   "messenger",
+  "metaOwnApp",
   "instagram",
   "instagramFacebook",
   "threads",
@@ -82,6 +83,29 @@ export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
 })
 export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
+>
+
+/**
+ * The Meta app a workspace owner brings for System User Messenger Pages: the
+ * Messenger credential shape, minus the Facebook Login for Business config it
+ * never uses. Owner-scoped and never delegated to the platform; the owner needs
+ * `verifyToken` back to configure the app's webhook, so it is public here — but
+ * no admin or reseller card ever lists this type.
+ */
+export const metaOwnAppCredentialSchema = messengerCredentialSchema.omit({
+  marketingMessagesConfigId: true,
+})
+export type MetaOwnAppCredential = z.infer<typeof metaOwnAppCredentialSchema>
+
+export const metaOwnAppCredentialPublicSchema = metaOwnAppCredentialSchema.pick(
+  {
+    clientId: true,
+    version: true,
+    verifyToken: true,
+  },
+)
+export type MetaOwnAppCredentialPublic = z.infer<
+  typeof metaOwnAppCredentialPublicSchema
 >
 
 const instagramCredentialBaseSchema = z.object({
@@ -494,6 +518,7 @@ export type ResellerApiCredentialPublic = z.infer<
 export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
+  metaOwnApp: metaOwnAppCredentialSchema,
   instagram: instagramCredentialSchema,
   instagramFacebook: instagramFacebookCredentialSchema,
   threads: threadsCredentialSchema,
@@ -518,6 +543,7 @@ export const credentialSchemas = {
 export const credentialPublicSchemas = {
   whatsapp: whatsappCredentialPublicSchema,
   messenger: messengerCredentialPublicSchema,
+  metaOwnApp: metaOwnAppCredentialPublicSchema,
   instagram: instagramCredentialPublicSchema,
   instagramFacebook: instagramFacebookCredentialPublicSchema,
   threads: threadsCredentialPublicSchema,
@@ -542,6 +568,7 @@ export const credentialPublicSchemas = {
 export type CredentialByType = {
   whatsapp: WhatsappCredential
   messenger: MessengerCredential
+  metaOwnApp: MetaOwnAppCredential
   instagram: InstagramCredential
   instagramFacebook: InstagramFacebookCredential
   threads: ThreadsCredential
@@ -566,6 +593,7 @@ export type CredentialByType = {
 export type CredentialPublicByType = {
   whatsapp: WhatsappCredentialPublic
   messenger: MessengerCredentialPublic
+  metaOwnApp: MetaOwnAppCredentialPublic
   instagram: InstagramCredentialPublic
   instagramFacebook: InstagramFacebookCredentialPublic
   threads: ThreadsCredentialPublic

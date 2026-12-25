@@ -5,8 +5,11 @@ const mocks = vi.hoisted(() => ({
   deleteRowByForeignKey: vi.fn(),
   ensureFreshAuth: vi.fn(),
   findById: vi.fn(),
+  findByIdForUpdateById: vi.fn(),
   findOrThrow: vi.fn(),
+  guardAuthWrite: vi.fn(),
   integrationDisconnect: vi.fn(),
+  isManualTokenAuth: vi.fn(),
   loadAuthByForeignKey: vi.fn(),
   recordAuthSaved: vi.fn(),
   resolveAdapter: vi.fn(),
@@ -47,6 +50,8 @@ vi.mock("@chatbotx.io/business/errors", async (importOriginal) => {
     await importOriginal<typeof import("@chatbotx.io/business/errors")>()
   return {
     connectionInactiveException: vi.fn(() => new Error("inactive")),
+    connectionManualTokenUpdateRequiredException:
+      actual.connectionManualTokenUpdateRequiredException,
     connectionNotConfiguredException: vi.fn(() => new Error("not configured")),
     connectionNotRefreshableException: vi.fn(
       () => new Error("not refreshable"),
@@ -65,7 +70,11 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
-  connectionRepository: { findById: mocks.findById, update: mocks.update },
+  connectionRepository: {
+    findById: mocks.findById,
+    findByIdForUpdateById: mocks.findByIdForUpdateById,
+    update: mocks.update,
+  },
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
@@ -74,11 +83,12 @@ vi.mock("@chatbotx.io/redis", () => ({
 
 vi.mock("../src/internal", () => ({
   findOrThrow: mocks.findOrThrow,
+  guardAuthWrite: mocks.guardAuthWrite,
   resolveAdapter: mocks.resolveAdapter,
 }))
 
 vi.mock("../src/logger", () => ({
-  logger: { error: vi.fn(), warn: vi.fn() },
+  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }))
 
 const connection = {
@@ -102,6 +112,7 @@ beforeEach(() => {
       ensureFreshAuth: mocks.ensureFreshAuth,
       refreshAuth: vi.fn(),
     },
+    provider: { isManualTokenAuth: mocks.isManualTokenAuth },
     store: {
       loadAuthByForeignKey: mocks.loadAuthByForeignKey,
       saveAuthByForeignKey: mocks.saveAuthByForeignKey,
@@ -125,6 +136,193 @@ test("manual refresh serializes with worker refreshes on the connection lock", a
       timeoutInSeconds: 10,
     }),
   )
+})
+
+test("refresh refuses a pasted token with the typed error and never calls ensureFreshAuth", async () => {
+  mocks.isManualTokenAuth.mockReturnValue(true)
+
+  await expect(
+    refresh({ connectionId: "conn-1", workspaceId: "ws-1" }),
+  ).rejects.toMatchObject({ code: "connectionManualTokenUpdateRequired" })
+
+  expect(mocks.isManualTokenAuth).toHaveBeenCalledWith({ authType: "none" })
+  expect(mocks.ensureFreshAuth).not.toHaveBeenCalled()
+})
+
+describe("refresh saves through the write guard", () => {
+  const refreshedAuth = { authType: "oauth2", tokens: { accessToken: "new" } }
+  beforeEach(() => {
+    mocks.isManualTokenAuth.mockReturnValue(false)
+    mocks.guardAuthWrite.mockResolvedValue(undefined)
+  })
+
+  const runSave = () =>
+    mocks.ensureFreshAuth.mockImplementation(
+      async (context: {
+        authStore: { save: (auth: unknown) => Promise<void> }
+      }) => await context.authStore.save(refreshedAuth),
+    )
+
+  test("the guard decides, in the write's own transaction, before the row is written", async () => {
+    runSave()
+    mocks.saveAuthByForeignKey.mockResolvedValue(true)
+    mocks.recordAuthSaved.mockResolvedValue(connection)
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.guardAuthWrite).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connection,
+        incoming: refreshedAuth,
+        tx: mocks.tx,
+        workspaceId: "ws-1",
+      }),
+    )
+    expect(mocks.saveAuthByForeignKey).toHaveBeenCalledWith(
+      "inbox-1",
+      "ws-1",
+      refreshedAuth,
+      undefined,
+      mocks.tx,
+    )
+    // The health projection runs in the same transaction as the write.
+    expect(mocks.recordAuthSaved).toHaveBeenCalledWith(
+      expect.objectContaining({ connectionId: "conn-1", tx: mocks.tx }),
+    )
+    expect(mocks.guardAuthWrite.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.saveAuthByForeignKey.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("a pasted token is never saved as a refresh result", async () => {
+    runSave()
+    mocks.isManualTokenAuth.mockImplementation(
+      (auth: { tokens?: { accessToken?: string } }) =>
+        auth.tokens?.accessToken === "new",
+    )
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+    expect(mocks.recordAuthSaved).not.toHaveBeenCalled()
+  })
+
+  test("a refresh that reloaded a just-converted token never overwrites a newer replacement written before the save", async () => {
+    const converted = { authType: "oauth2", tokens: { accessToken: "A" } }
+    const replacement = { authType: "oauth2", tokens: { accessToken: "B" } }
+    mocks.ensureFreshAuth.mockImplementation(
+      async (context: {
+        authStore: {
+          load: () => Promise<unknown>
+          save: (auth: unknown) => Promise<void>
+        }
+      }) => {
+        await context.authStore.load()
+        await context.authStore.save(converted)
+      },
+    )
+    // refresh() reads the login, the attempt's reload sees A, and the save's
+    // locked read sees B.
+    mocks.loadAuthByForeignKey
+      .mockResolvedValueOnce({
+        authType: "oauth2",
+        tokens: { accessToken: "L" },
+      })
+      .mockResolvedValueOnce(converted)
+      .mockResolvedValue(replacement)
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+    expect(mocks.recordAuthSaved).not.toHaveBeenCalled()
+  })
+
+  test("a refused write (the Page was converted to a pasted token while the refresh ran) is never saved", async () => {
+    runSave()
+    mocks.guardAuthWrite.mockRejectedValue(new Error("manual token"))
+
+    await expect(
+      refresh({ connectionId: "conn-1", workspaceId: "ws-1" }),
+    ).rejects.toThrow("manual token")
+
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+    expect(mocks.recordAuthSaved).not.toHaveBeenCalled()
+  })
+})
+
+describe("a terminal refresh failure is recorded only for the auth it started from", () => {
+  const started = { authType: "oauth2", tokens: { accessToken: "old" } }
+  const failTerminally = () =>
+    mocks.ensureFreshAuth.mockImplementation(
+      async (context: {
+        authStore: {
+          load: () => Promise<unknown>
+          markOffline: () => Promise<void>
+        }
+      }) => {
+        await context.authStore.load()
+        await context.authStore.markOffline()
+      },
+    )
+
+  beforeEach(() => {
+    mocks.isManualTokenAuth.mockReturnValue(false)
+    mocks.loadAuthByForeignKey.mockResolvedValue(started)
+    mocks.transition.mockResolvedValue(connection)
+  })
+
+  test("marks the connection unhealthy under the Connection lock while the stored auth is unchanged", async () => {
+    failTerminally()
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.findByIdForUpdateById).toHaveBeenCalledWith(
+      { id: "conn-1" },
+      mocks.tx,
+    )
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connectionId: "conn-1",
+        event: "auth.revoked",
+        tx: mocks.tx,
+      }),
+    )
+    expect(
+      mocks.findByIdForUpdateById.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.transition.mock.invocationCallOrder[0])
+  })
+
+  test("a failure that arrives after the Page was converted to a pasted token changes nothing", async () => {
+    failTerminally()
+    // The first load (the attempt's) sees the old login; the lock-time read sees the pasted token.
+    mocks.loadAuthByForeignKey
+      .mockResolvedValueOnce(started)
+      .mockResolvedValueOnce(started)
+      .mockResolvedValue({
+        authType: "oauth2",
+        tokens: { accessToken: "pasted" },
+      })
+    mocks.isManualTokenAuth.mockImplementation(
+      (auth: { tokens?: { accessToken?: string } }) =>
+        auth.tokens?.accessToken === "pasted",
+    )
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.transition).not.toHaveBeenCalled()
+  })
+
+  test("nor does one that arrives after a newer auth was written (a reconnect)", async () => {
+    failTerminally()
+    mocks.loadAuthByForeignKey
+      .mockResolvedValueOnce(started)
+      .mockResolvedValueOnce(started)
+      .mockResolvedValue({ authType: "oauth2", tokens: { accessToken: "new" } })
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    expect(mocks.transition).not.toHaveBeenCalled()
+  })
 })
 
 describe("disconnect", () => {

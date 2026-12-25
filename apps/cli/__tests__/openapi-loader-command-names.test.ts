@@ -1226,3 +1226,20 @@ describe("pathAndMethodToCommandName — inbox channel health", () => {
     ).toBe("inboxes:contact-counts")
   })
 })
+
+describe("pathAndMethodToCommandName — Messenger System User token", () => {
+  test("connect and token update derive distinct commands next to the other messenger-channels ones", () => {
+    expect(
+      pathAndMethodToCommandName(
+        "/v1/messenger-channels/system-user/connect",
+        "POST",
+      ),
+    ).toBe("messenger-channels:system-user-connect")
+    expect(
+      pathAndMethodToCommandName(
+        "/v1/messenger-channels/{id}/system-user-token",
+        "PUT",
+      ),
+    ).toBe("messenger-channels:system-user-token:update")
+  })
+})

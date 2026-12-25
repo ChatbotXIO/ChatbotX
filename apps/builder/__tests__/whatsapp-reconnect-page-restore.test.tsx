@@ -17,6 +17,10 @@ vi.mock("@/lib/workspace/resolve-channel-creatable", () => ({
 }))
 vi.mock("@/features/integration-whatsapp/queries", () => ({
   listIntegrationWhatsapps: vi.fn().mockResolvedValue({ data: [] }),
+  listManualWhatsappWebhookSetups: vi.fn().mockResolvedValue({}),
+}))
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: vi.fn().mockResolvedValue(null),
 }))
 vi.mock("@/features/integration-whatsapp/whatsapp-manage", () => ({
   WhatsappManage: () => null,

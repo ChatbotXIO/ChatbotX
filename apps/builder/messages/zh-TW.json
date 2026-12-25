@@ -2398,7 +2398,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "查看執行記錄",
-    "editSchedule": "編輯排程"
+    "editSchedule": "編輯排程",
+    "copyNamed": "複製{name}",
+    "showNamed": "顯示{name}",
+    "hideNamed": "隱藏{name}"
   },
   "errors": {
     "superAdminRequired": "您需要是工作區的超級管理員才能執行此操作。",
@@ -3577,7 +3580,8 @@
         "pageNotFound": "授權的Facebook帳戶無權存取此頁面。使用正確的帳戶登入並授予所有請求的權限。",
         "accountNotFound": "授權帳戶與連結的帳戶不符。使用正確的帳號登入。",
         "cancelled": "重新連線已取消。請重試並授予請求的權限。",
-        "failed": "重新連線失敗。請再試一次。"
+        "failed": "重新連線失敗。請再試一次。",
+        "systemUserPage": "此粉絲專頁是透過 System User 權杖連結的，因此無法用登入方式重新連結。請使用 Messenger 設定頁面上的「更新權杖」。"
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6087,6 +6091,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "連線方式",
+      "connectedWithFacebookLogin": "Facebook 登入",
+      "updateToken": "更新權杖",
+      "switchToSystemUser": "切換到 System User",
+      "connect": {
+        "manualOption": "使用 System User 存取權杖手動連結",
+        "assignPages": "Accounts → Pages → 你的粉絲專頁 → Assign people。勾選該系統使用者，並開啟 Messages and calls 和 Community activity（如果你從 {brand} 發佈貼文，還要開啟 Content）。",
+        "generateToken": "System users → Generate token。選擇應用程式，將 Expiration 設為 Never，並勾選：",
+        "pasteToken": "複製權杖（Meta 只會顯示一次）並貼到下方。",
+        "selectPages": "選擇粉絲專頁",
+        "guideTitle": "在 Meta Business Suite 中設定（business.facebook.com → Settings）",
+        "guideStep1": "Users → System users → Add。建立一個 Admin 權限的 system user（或選擇現有使用者），然後前往 Assign assets → Apps → 你的 Meta 應用程式。"
+      },
+      "permissions": {
+        "copy": "複製權限",
+        "advancedTitle": "進階：更多權限（選填）",
+        "advancedDescription": "一併勾選這些權限，之後就不用再產生新權杖。略過某項只會關閉對應功能。",
+        "recommended": "推薦 · 與 Facebook 登入相同",
+        "addOns": "附加功能 · 僅在使用時需要",
+        "notListed": "Meta 的清單裡沒有？請先將它新增到你應用程式的使用案例中。"
+      },
+      "features": {
+        "readComments": "讀取留言",
+        "manageComments": "回覆、按讚及隱藏留言",
+        "publishPosts": "發佈貼文",
+        "pageAds": "粉絲專頁廣告",
+        "utilityMessages": "Utility 訊息",
+        "businessAssets": "商業資產",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta 商品目錄"
+      },
+      "ownApp": {
+        "webhookHint": "在 developers.facebook.com → 你的應用程式 → Use cases → Messenger → Webhooks 中設定這兩個值。傳送訊息立即可用；接收訊息靠的是 Webhook。",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "訂閱這些欄位",
+        "webhookTitle": "在你的 Meta 應用程式中設定此 Webhook",
+        "unsignedWebhookNotice": "{brand} 不會驗證此應用程式 webhook 上的 Meta 簽章，請務必保密回呼網址。"
+      },
+      "token": {
+        "label": "System User 存取權杖",
+        "placeholder": "貼上權杖",
+        "verify": "驗證權杖"
+      },
+      "preview": {
+        "app": "應用程式",
+        "type": "類型",
+        "expires": "到期時間",
+        "expiresNever": "永不過期",
+        "expiresUnknown": "Meta 未提供",
+        "expiresWarning": "此權杖會到期。到期後它的粉絲專頁將停止運作，且無法更新。請產生一個 Expiration 設為 Never 的權杖。",
+        "required": "必要權限",
+        "allGranted": "已全部授予",
+        "permissionsUnknown": "Meta 未提供權限資訊",
+        "notGranted": "未授予的選用權限",
+        "notGrantedHint": "非必要：粉絲專頁可以連結，訊息功能正常。只有下方的附加功能維持關閉；如需使用，請產生包含該權限的新權杖，然後選擇「更新權杖」。"
+      },
+      "pages": {
+        "title": "此 System User 可存取的粉絲專頁",
+        "empty": "尚未有粉絲專頁指派給此 System User。請指派粉絲專頁（步驟 2），然後重新驗證。",
+        "hint": "這裡沒有的粉絲專頁，表示尚未指派給該 System User（步驟 2）。",
+        "ready": "可以連結",
+        "thisWorkspace": "已在此處連結",
+        "otherWorkspace": "已在其他工作區連結",
+        "missingTask": "請使用 Messages and calls 指派該粉絲專頁",
+        "missingPageToken": "Meta 未提供粉絲專頁權杖"
+      },
+      "update": {
+        "title": "更新 System User 權杖",
+        "description": "{page}。從 Business Suite → System users → Generate token 貼上新權杖。粉絲專頁維持連結，只更換權杖。",
+        "switchTitle": "切換到 System User",
+        "switchDescription": "{page} 目前透過 Facebook 登入連結。貼上同一個 Meta 應用程式的 System User 權杖即可無縫切換，無需中斷連結，這樣受限的個人帳號就不會再影響它。",
+        "moreFeaturesHint": "需要更多功能？產生權杖時請額外勾選權限。",
+        "sameApp": "同一應用程式",
+        "appMatches": "{appId} · 相符",
+        "pageAssigned": "此粉絲專頁仍已指派",
+        "yes": "是",
+        "no": "否",
+        "newlyGranted": "新授予",
+        "noLongerGranted": "不再授予",
+        "stillMissing": "仍然缺少",
+        "permissions": "權限",
+        "permissionsUnknown": "Meta 未提供此權杖的權限，因此無法比較。",
+        "alsoOthers": "同時將此權杖用於使用同一 System User 連結的其他 {count, plural, one {# 個粉絲專頁} other {# 個粉絲專頁}}",
+        "save": "儲存權杖",
+        "saved": "權杖已更新",
+        "close": "關閉"
+      },
+      "outcomes": {
+        "quotaExceeded": "未更新。方案的頻道上限阻止了此粉絲專頁；其他粉絲專頁已更新。",
+        "failed": "未更新。此粉絲專頁發生未預期的錯誤；其他粉絲專頁已更新。",
+        "updated": "已更新",
+        "subscriptionFailed": "權杖已儲存，但 Meta 的 Webhook 訂閱失敗，訊息可能無法送達。再次儲存同一權杖即可重試。",
+        "notListed": "此粉絲專頁不在權杖的粉絲專頁清單中。請將其指派給 System User。",
+        "missingTask": "請將粉絲專頁指派給 System User，並包含 Messages and calls。",
+        "missingPageToken": "Meta 未提供此粉絲專頁的權杖。",
+        "conflict": "未更新。儲存時粉絲專頁發生變動，請重試。"
+      },
+      "conflicts": {
+        "gone": "未更新。該粉絲專頁已中斷連結。",
+        "appChanged": "未更新。Meta 應用程式已變更，請中斷粉絲專頁連結後重新連結。",
+        "systemUserChanged": "未更新。此粉絲專頁使用的是另一個 System User。",
+        "credentialChanged": "未更新。儲存時 Meta 應用程式的憑證發生變動，請重試。",
+        "modified": "未更新。儲存時粉絲專頁發生變動，請重試。"
+      },
+      "errors": {
+        "tokenForAnotherApp": "此權杖所屬的 Meta 應用程式與該粉絲專頁或帳號使用的不同。請為正確的應用程式產生權杖。",
+        "tokenInvalid": "Meta 拒絕了此權杖。它無效、已過期或已被撤銷：請產生新權杖並重新貼上。",
+        "tokenNotSystemUser": "這不是 System User 權杖。請在 Business Suite → System users 中為系統使用者產生權杖。",
+        "tokenMissingScopes": "權杖缺少必要權限：{scopes}。請勾選這些權限後產生新權杖。",
+        "appCredentialsInvalid": "{brand} 為此工作區使用的 Meta 應用程式設定有誤。請聯絡支援團隊。",
+        "providerUnavailable": "Meta 目前沒有回應。未做任何變更，請稍後重試。",
+        "systemUserMismatch": "此粉絲專頁是用另一個 System User 連結的。請中斷連結，然後用此權杖重新連結。",
+        "ownAppChanged": "連結此粉絲專頁期間 Meta 應用程式發生變更。請重試。",
+        "ownAppInUse": "你的 Meta 應用程式正被 {count, plural, one {# 個粉絲專頁} other {# 個粉絲專頁}}使用。請先中斷這些粉絲專頁，再連結來自其他 Meta 應用程式的權杖。",
+        "manualTokenUpdateRequired": "此粉絲專頁使用的是貼上的 System User 權杖。請更新權杖，而不是重新登入。",
+        "connectSessionLimitReached": "此工作區中等待的連結過多。請先完成或取消一個。",
+        "tokenForAnotherAppNamed": "此權杖屬於 Meta 應用程式 {appName}（ID {appId}），並非此帳號或粉絲專頁所使用的應用程式。請讓工作區擁有者驗證一次此權杖，以新增該應用程式。"
+      }
     }
   },
   "omnichannel": {
@@ -6430,6 +6558,11 @@
       "moreSettings": "更多設定",
       "goToInbox": "帶我去那裡",
       "multipleTitle": "您的 WhatsApp 收件匣已就緒！"
+    },
+    "manualWebhook": {
+      "title": "在你的 Meta 應用程式中設定此 webhook",
+      "subscribeFields": "訂閱以下欄位",
+      "unsignedNotice": "此號碼未設定 Meta App Secret，因此 {brand} 不會驗證其傳入 webhook 的簽章。請妥善保密回呼 URL。"
     },
     "phoneVerification": {
       "title": "驗證WhatsApp電話號碼",
@@ -18769,6 +18902,7 @@
     "never": "永不過期",
     "tokenValid": "有效",
     "tokenInvalid": "無效",
+    "webhookUrlNotVerifiable": "無法檢查你自己的應用程式。如果能收到訊息，表示 Webhook 已指向這裡。",
     "items": {
       "connection": "連線狀態",
       "totalContacts": "聯絡人總數",

@@ -159,6 +159,7 @@ describe("channelIntegrationService", () => {
       capiTestEventCode: null,
       capiDisconnectedAt: null,
       tokenRefreshError: null,
+      loginType: "facebookLogin",
     }
 
     test("derives token presence in SQL instead of selecting the encrypted token", async () => {
@@ -303,6 +304,77 @@ describe("channelIntegrationService", () => {
       })
 
       expect(row.capiConnected).toBe(false)
+    })
+  })
+
+  describe("connectedWith", () => {
+    const messengerRow = {
+      id: "1",
+      inboxId: "9",
+      name: "Page",
+      pageId: "p",
+      coexistEnabled: false,
+      hasCapiScope: false,
+      datasetId: null,
+      capiTestEventCode: null,
+      capiDisconnectedAt: null,
+      syncTagEnabledAt: null,
+      handoverResumeFlowId: null,
+      tokenRefreshError: null,
+      hasCapiAccessToken: false,
+    }
+
+    test("a Messenger page reads how it was connected, from the stored login type", async () => {
+      queryModels.integrationMessengerModel.findMany.mockResolvedValue([
+        { ...messengerRow, id: "1", loginType: "facebookLogin" },
+        { ...messengerRow, id: "2", loginType: "systemUser" },
+      ])
+
+      const rows = await channelIntegrationService.list({
+        workspaceId: "ws-1",
+        channel: "messenger",
+      })
+
+      expect(rows.map((row) => [row.id, row.connectedWith])).toEqual([
+        ["1", "facebook_login"],
+        ["2", "system_user"],
+      ])
+    })
+
+    test("reads the login type in SQL and never selects the auth column", async () => {
+      await channelIntegrationService.list({
+        workspaceId: "ws-1",
+        channel: "messenger",
+      })
+
+      const [{ columns, extras }] = queryModels.integrationMessengerModel
+        .findMany.mock.calls[0] as unknown as [
+        {
+          columns: Record<string, boolean>
+          extras: Record<string, unknown>
+        },
+      ]
+      expect(columns.auth).toBeUndefined()
+      expect(extras.loginType).toEqual(expect.any(Function))
+    })
+
+    test("is null for a channel that has no such choice", async () => {
+      queryModels.integrationZaloModel.findMany.mockResolvedValue([
+        {
+          id: "z1",
+          inboxId: "9",
+          name: "OA",
+          oaId: "oa",
+          tokenRefreshError: null,
+        },
+      ])
+
+      const [row] = await channelIntegrationService.list({
+        workspaceId: "ws-1",
+        channel: "zalo",
+      })
+
+      expect(row.connectedWith).toBeNull()
     })
   })
 

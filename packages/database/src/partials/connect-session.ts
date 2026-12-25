@@ -1,5 +1,12 @@
 import { z } from "zod"
 
+/** Where an account the picker lists is already connected, seen from the workspace connecting. */
+export const connectedWhereScopes = z.enum([
+  "this_workspace",
+  "other_workspace",
+])
+export type ConnectedWhere = z.infer<typeof connectedWhereScopes>
+
 export {
   type ConnectionConfigField,
   type ConnectSessionNextAction,
@@ -19,7 +26,7 @@ export const connectSessionTargetSchema = z.object({
     .describe(
       'Why a non-selectable target cannot be connected, when it is not simply already connected. Known values: `insufficientPermissions` (the authorizing user lacks full admin access to the account), `missingAccessToken` (the provider returned no access token for it). Treat unknown values as a generic "unavailable".',
     ),
-  alreadyConnected: z.enum(["this_workspace", "other_workspace"]).optional(),
+  alreadyConnected: connectedWhereScopes.optional(),
 })
 export type ConnectSessionTarget = z.infer<typeof connectSessionTargetSchema>
 
@@ -59,3 +66,20 @@ export const connectSessionOutcomeSchema = z.object({
   detail: z.string().optional(),
 })
 export type ConnectSessionOutcome = z.infer<typeof connectSessionOutcomeSchema>
+
+/**
+ * `ConnectSession.requestContext` of a session started from a pasted Meta System
+ * User token (no OAuth round trip). The picker accepts an account whose only
+ * Meta app is its own only for such a session.
+ */
+export const SYSTEM_USER_SESSION_CONTEXT = {
+  kind: "messengerSystemUserToken",
+} as const
+
+export const isSystemUserSession = (session: {
+  requestContext?: unknown
+}): boolean =>
+  typeof session.requestContext === "object" &&
+  session.requestContext !== null &&
+  "kind" in session.requestContext &&
+  session.requestContext.kind === SYSTEM_USER_SESSION_CONTEXT.kind

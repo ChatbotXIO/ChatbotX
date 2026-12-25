@@ -6,7 +6,11 @@ import {
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
-import { generateAuthUrl } from "@chatbotx.io/integration-messenger"
+import {
+  generateAuthUrl,
+  isSystemUserAuth,
+  type MessengerAuthValue,
+} from "@chatbotx.io/integration-messenger"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { redirect } from "next/navigation"
 import {
@@ -18,6 +22,7 @@ import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
+import { workspaceSettingsChannelsPath } from "@/lib/workspace/settings-paths"
 
 /**
  * Start an OAuth reconnect for an existing Messenger integration: send the
@@ -50,6 +55,14 @@ export const reconnectMessengerAction = workspaceActionClient
         })
       if (!integrationMessenger) {
         throw new ChatbotXException("Integration Messenger not found")
+      }
+      // A pasted System User token is replaced by pasting a new one, not by a
+      // login: send the person to the Update token dialog of that Page. The
+      // public API answers the same case with `connectionManualTokenUpdateRequired`.
+      if (isSystemUserAuth(integrationMessenger.auth as MessengerAuthValue)) {
+        return redirect(
+          `${workspaceSettingsChannelsPath(workspaceId)}/messenger?updateToken=${integrationId}`,
+        )
       }
 
       const messengerCredential =

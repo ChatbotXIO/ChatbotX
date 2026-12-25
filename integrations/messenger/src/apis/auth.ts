@@ -1,5 +1,11 @@
-import type { ConnectionCandidateUnavailableReason } from "@chatbotx.io/sdk"
+import {
+  type ConnectionCandidate,
+  type ConnectionCandidateUnavailableReason,
+  type Oauth2AuthValue,
+  oauth2Auth,
+} from "@chatbotx.io/sdk"
 import { fetchAllCursorPages } from "@chatbotx.io/utils"
+import { z } from "zod"
 import { DEFAULT_API_VERSION } from "../constants"
 import { MessengerAPIException, rescue } from "../exception"
 import {
@@ -7,7 +13,12 @@ import {
   isDataTooLargeGraphError,
 } from "../lib/http-client"
 import { logger } from "../lib/logger"
-import type { ConnectableFacebookPage, FacebookPage } from "../schema"
+import type {
+  ConnectableFacebookPage,
+  FacebookPage,
+  MessengerAuthValue,
+} from "../schema"
+import { MESSENGER_SCOPES } from "../scopes"
 
 type FacebookBusiness = { id: string; name: string }
 type FacebookPageSource = "direct" | "business"
@@ -228,11 +239,17 @@ function resolveUnavailableReason(
   return
 }
 
-function classifyConnectable(
+/**
+ * Marks a page connectable or not by `resolveReason`, which owns the rule for
+ * how the page was listed (OAuth user token vs System User token).
+ */
+export function classifyConnectable(
   page: FacebookPage,
-  source: FacebookPageSource,
+  resolveReason: (
+    page: FacebookPage,
+  ) => ConnectionCandidateUnavailableReason | undefined,
 ): ConnectableFacebookPage {
-  const unavailableReason = resolveUnavailableReason(page, source)
+  const unavailableReason = resolveReason(page)
 
   return {
     ...page,
@@ -241,7 +258,48 @@ function classifyConnectable(
   }
 }
 
-function sortConnectableFirst(
+/**
+ * One listed page as a connect candidate carrying its own token. What differs
+ * between logins is passed as data: the token an unavailable page falls back to
+ * (held in memory only, never stored) and the metadata that marks the login.
+ */
+export function toPageCandidate({
+  page,
+  config,
+  redirectUrl,
+  version,
+  fallbackAccessToken,
+  extraMetadata,
+}: {
+  page: ConnectableFacebookPage
+  config: Pick<
+    Oauth2AuthValue,
+    "clientId" | "clientSecret" | "verifyToken" | "version"
+  >
+  redirectUrl: string
+  version: string
+  fallbackAccessToken: string
+  extraMetadata?: Pick<
+    MessengerAuthValue["metadata"],
+    "loginType" | "systemUserId"
+  >
+}): ConnectionCandidate<MessengerAuthValue> {
+  return {
+    sourceId: page.id,
+    displayName: page.name,
+    ...(page.unavailableReason
+      ? { unavailableReason: page.unavailableReason }
+      : {}),
+    auth: oauth2Auth(
+      config,
+      redirectUrl,
+      { accessToken: page.access_token ?? fallbackAccessToken },
+      { pageId: page.id, pageName: page.name, version, ...extraMetadata },
+    ) satisfies MessengerAuthValue,
+  }
+}
+
+export function sortConnectableFirst(
   pages: ConnectableFacebookPage[],
 ): ConnectableFacebookPage[] {
   return [...pages].sort((current, next) => {
@@ -254,32 +312,6 @@ function sortConnectableFirst(
 }
 
 export const FACEBOOK_OAUTH_BASE = "https://www.facebook.com"
-
-export const MESSENGER_SCOPES = [
-  "email",
-  "public_profile",
-  "pages_manage_ads",
-  "pages_manage_metadata",
-  "pages_read_engagement",
-  "pages_read_user_content",
-  "pages_manage_posts",
-  "pages_manage_engagement",
-  "pages_messaging",
-  "pages_show_list",
-  "business_management",
-  "pages_utility_messaging",
-]
-
-/**
- * `MESSENGER_SCOPES` minus the two identity-only scopes (`email`,
- * `public_profile` are not Graph permissions and are implicitly present on
- * every token). Used to decide whether a Facebook SSO token already carries
- * every permission the Messenger connect flow would otherwise request, so the
- * page-connect step can reuse it instead of re-running OAuth.
- */
-export const MESSENGER_REUSE_REQUIRED_SCOPES = MESSENGER_SCOPES.filter(
-  (scope) => scope !== "email" && scope !== "public_profile",
-)
 
 /**
  * Scopes requested by the Facebook Lead Ads "Add New" re-auth. Granting these
@@ -430,24 +462,33 @@ export function hasMarketingMessages(scopes?: string[]): boolean {
   return scopes?.includes(MARKETING_MESSAGES_SCOPE) ?? false
 }
 
-/** Docs: https://developers.facebook.com/docs/graph-api/reference/debug_token */
-export type DebugTokenData = {
-  scopes?: string[]
-  is_valid?: boolean
+/**
+ * Docs: https://developers.facebook.com/docs/graph-api/reference/debug_token
+ * Every field is optional because the shape is Meta's, not ours; callers that
+ * need a field to be present validate it (`inspectAccessToken`).
+ */
+export const debugTokenDataSchema = z.object({
+  scopes: z.array(z.string()).optional(),
+  is_valid: z.boolean().optional(),
+  /** The app the inspected token was issued to. */
+  app_id: z.string().optional(),
+  /** What kind of token it is (`USER`, `PAGE`, `SYSTEM_USER`, ...). */
+  type: z.string().optional(),
+  /** The user, or System User, the token acts as. */
+  user_id: z.string().optional(),
   /** Unix seconds; 0 when the token never expires. */
-  expires_at?: number
+  expires_at: z.number().optional(),
   /** Unix seconds after which the token can no longer read user data. */
-  data_access_expires_at?: number
-  error?: { code?: number; message?: string; subcode?: number }
-}
-
-/** App access token (`APP_ID|APP_SECRET`) for the app these credentials identify. */
-export function toAppAccessToken(credentials: {
-  clientId: string
-  clientSecret: string
-}): string {
-  return `${credentials.clientId}|${credentials.clientSecret}`
-}
+  data_access_expires_at: z.number().optional(),
+  error: z
+    .object({
+      code: z.number().optional(),
+      message: z.string().optional(),
+      subcode: z.number().optional(),
+    })
+    .optional(),
+})
+export type DebugTokenData = z.infer<typeof debugTokenDataSchema>
 
 /**
  * Inspect a token's granted scopes via `GET /debug_token`. Used to check
@@ -560,12 +601,12 @@ export function getFacebookUser(
 }
 
 /**
- * Every Page the person has a direct role on, with its page access token and
- * tasks, for the publishing connect. Unlike `getUserPages` it does not judge
- * whether the Page can be connected as a messaging inbox: the caller decides
- * from `tasks` whether the person may publish as the Page.
+ * Every Page the token's user has a direct role on (`/me/accounts`), with its
+ * page access token and tasks, unjudged: the caller decides what the tasks
+ * allow. Walks at most 2000 rows (`DIRECT_PAGES_MAX_ROWS`) whatever the page
+ * size; the rest are not returned.
  */
-export async function getUserPagesForPublishing(
+export async function getDirectPages(
   userAccessToken: string,
   version: string = DEFAULT_API_VERSION,
 ): Promise<FacebookPage[]> {
@@ -579,10 +620,7 @@ export async function getUserPages(
   userAccessToken: string,
   version: string = DEFAULT_API_VERSION,
 ): Promise<{ pages: ConnectableFacebookPage[]; bmLookupFailed: boolean }> {
-  const directPagesEndpoint = `${version}/me/accounts`
-  const directPages = await rescue(directPagesEndpoint, () =>
-    fetchDirectPages(directPagesEndpoint, userAccessToken),
-  )
+  const directPages = await getDirectPages(userAccessToken, version)
 
   // const businessPagesResult = await getBusinessManagedPages(
   //   userAccessToken,
@@ -601,7 +639,9 @@ export async function getUserPages(
 
   const pages = sortConnectableFirst(
     Array.from(merged.values()).map(({ page, source }) =>
-      classifyConnectable(page, source),
+      classifyConnectable(page, (candidate) =>
+        resolveUnavailableReason(candidate, source),
+      ),
     ),
   )
   const nonConnectable = pages.filter((page) => !page.isConnectable).length

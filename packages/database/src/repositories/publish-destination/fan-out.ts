@@ -15,6 +15,8 @@ import {
   integrationInstagramModel,
   integrationMessengerModel,
 } from "../../schema"
+import { authClientIdSql } from "../auth-sql"
+import { isNotSystemUserLoginSql } from "../integration-messenger/login-type"
 
 /** The most pages one fan-out query looks at; the caller chunks bigger lists. */
 export const MAX_FAN_OUT_PAGES_PER_QUERY = 500
@@ -47,8 +49,6 @@ export type FanOutQuery = {
   excludeIntegrationId?: string
   workspaceId: string
 }
-
-const authClientId = (auth: unknown) => sql`(${auth} ->> 'clientId')`
 
 /**
  * Inbox integrations eligible for a fan-out, in one query per table: same
@@ -96,7 +96,9 @@ export const publishFanOutRepository = {
               ? ne(integrationMessengerModel.id, input.excludeIntegrationId)
               : undefined,
             eq(inboxModel.status, inboxStatuses.enum.connected),
-            sql`${authClientId(integrationMessengerModel.auth)} = ${input.clientId}`,
+            // A pasted System User token is replaced by hand, never by a login.
+            isNotSystemUserLoginSql(integrationMessengerModel.auth),
+            sql`${authClientIdSql(integrationMessengerModel.auth)} = ${input.clientId}`,
             sql`${integrationMessengerModel.userInfo} ->> 'userId' = ${input.facebookUserId}`,
           ),
         )
@@ -131,7 +133,7 @@ export const publishFanOutRepository = {
               ? ne(integrationInstagramModel.id, input.excludeIntegrationId)
               : undefined,
             eq(inboxModel.status, inboxStatuses.enum.connected),
-            sql`${authClientId(integrationInstagramModel.auth)} = ${input.clientId}`,
+            sql`${authClientIdSql(integrationInstagramModel.auth)} = ${input.clientId}`,
             sql`${integrationInstagramModel.userInfo} ->> 'userId' = ${input.facebookUserId}`,
           ),
         )
@@ -190,7 +192,11 @@ export const publishFanOutRepository = {
           eq(model.inboxId, candidate.inboxId),
           lte(model.updatedAt, input.authorizedAt),
           eq(inboxModel.status, inboxStatuses.enum.connected),
-          sql`${authClientId(model.auth)} = ${input.clientId}`,
+          // Re-checked under the lock: the row may have been converted since it was listed.
+          candidate.kind === "messenger"
+            ? isNotSystemUserLoginSql(model.auth)
+            : undefined,
+          sql`${authClientIdSql(model.auth)} = ${input.clientId}`,
           sql`${model.userInfo} ->> 'userId' = ${input.facebookUserId}`,
         ),
       )

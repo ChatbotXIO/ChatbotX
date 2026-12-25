@@ -4,7 +4,6 @@ import { messengerIntegrationService } from "@chatbotx.io/business"
 import {
   debugToken,
   hasLeadsRetrieval,
-  toAppAccessToken,
 } from "@chatbotx.io/integration-messenger/apis/auth"
 import {
   getLeadgenForms,
@@ -15,6 +14,7 @@ import {
   subscribePageToAppWebhook,
 } from "@chatbotx.io/integration-messenger/apis/page"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger/schema"
+import { toAppAccessToken } from "@chatbotx.io/sdk"
 
 export type LeadAdsPage = {
   pageId: string

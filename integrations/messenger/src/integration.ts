@@ -4,14 +4,14 @@ import {
   Integration,
   type IntegrationDefinition,
   oauth2Auth,
+  toAppAccessToken,
   verifyGraphToken,
 } from "@chatbotx.io/sdk"
 import {
   debugToken,
   exchangeCodeForToken,
   getUserPages,
-  MESSENGER_SCOPES,
-  toAppAccessToken,
+  toPageCandidate,
 } from "./apis/auth"
 import {
   getCommentAttachment,
@@ -31,6 +31,7 @@ import {
   unsubscribePageFromAppWebhook,
 } from "./apis/page"
 import { getPostDetails } from "./apis/post"
+import { readTokenSubject } from "./apis/system-user"
 import { getUserInboxLink } from "./apis/user-inbox-link"
 import { DEFAULT_API_VERSION } from "./constants"
 import { MessengerAPIException } from "./exception"
@@ -49,6 +50,16 @@ import type {
   MessengerAuthValue,
   MessengerConfig,
 } from "./schema"
+import { isSystemUserAuth } from "./schema"
+import { MESSENGER_SCOPES } from "./scopes"
+
+/**
+ * The bearer for `DELETE /{page-id}/subscribed_apps`. An own Meta app saved
+ * without its App Secret has no app access token, so the Page's own token is
+ * used: Meta then removes the calling app, which is that app.
+ */
+const unsubscribeToken = (auth: MessengerAuthValue): string =>
+  auth.clientSecret ? toAppAccessToken(auth) : auth.tokens.accessToken
 
 const config: IntegrationDefinition<
   MessengerConfig,
@@ -99,21 +110,17 @@ const config: IntegrationDefinition<
       }
       const version = auth.version ?? DEFAULT_API_VERSION
       const { pages } = await getUserPages(auth.tokens.accessToken, version)
-      return pages.map((page) => ({
-        sourceId: page.id,
-        displayName: page.name,
-        ...(page.unavailableReason
-          ? { unavailableReason: page.unavailableReason }
-          : {}),
+      return pages.map((page) =>
         // An unavailable page may have no token of its own; its entry then
         // carries the user-level token in memory only (never stored).
-        auth: oauth2Auth(
-          auth,
-          auth.redirectUrl,
-          { accessToken: page.access_token ?? auth.tokens.accessToken },
-          { pageId: page.id, pageName: page.name, version },
-        ) satisfies MessengerAuthValue,
-      }))
+        toPageCandidate({
+          page,
+          config: auth,
+          redirectUrl: auth.redirectUrl,
+          version,
+          fallbackAccessToken: auth.tokens.accessToken,
+        }),
+      )
     },
     describe: (auth) => {
       if (!auth.metadata?.pageId) {
@@ -128,8 +135,11 @@ const config: IntegrationDefinition<
       label: "Messenger",
       debugToken,
       isRevoked: isRevokedTokenError,
+      probeWithoutSecret: ({ accessToken, version }) =>
+        readTokenSubject({ accessToken, version }),
     }),
     isRevokedTokenError,
+    isManualTokenAuth: isSystemUserAuth,
     webhook: {
       subscribe: async ({ auth }) => {
         await subscribePageToAppWebhook({
@@ -141,7 +151,7 @@ const config: IntegrationDefinition<
       unsubscribe: ({ auth }) =>
         unsubscribePageFromAppWebhook({
           pageId: auth.metadata.pageId,
-          appAccessToken: toAppAccessToken(auth),
+          appAccessToken: unsubscribeToken(auth),
           version: auth.metadata.version,
         }),
     },
@@ -202,11 +212,18 @@ const config: IntegrationDefinition<
 
     await unsubscribePageFromAppWebhook({
       pageId: auth.metadata.pageId,
-      appAccessToken: `${auth.clientId}|${auth.clientSecret}`,
+      appAccessToken: unsubscribeToken(auth),
       version: auth.metadata.version,
     })
   },
   refreshAuth: async ({ auth }) => {
+    // A System User page token is issued by Meta and replaced only by pasting a
+    // new one: there is nothing to exchange. Returned unchanged (and never given
+    // an `expiresAt`), so a forced refresh is a no-op, not a failure that would
+    // mark the connection offline.
+    if (isSystemUserAuth(auth)) {
+      return auth
+    }
     const accessToken = await exchangeLongLivedToken(
       {
         clientId: auth.clientId,

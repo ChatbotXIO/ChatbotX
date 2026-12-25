@@ -16,7 +16,10 @@ vi.mock("@chatbotx.io/database/client", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   aiHandoverBulkRunRepository: {},
   aiHandoverSettingsRepository: {},
-  connectionRepository: {},
+  connectionRepository: {
+    findByInboxId: vi.fn(async () => undefined),
+    findByIdForUpdateById: vi.fn(),
+  },
   inboxRepository: {},
 }))
 vi.mock("../src/logger", () => ({

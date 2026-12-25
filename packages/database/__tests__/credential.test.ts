@@ -368,3 +368,43 @@ describe("reseller_api credential", () => {
     ).toBe(false)
   })
 })
+
+describe("metaOwnApp credential", () => {
+  const value = {
+    clientId: "app-1",
+    clientSecret: "secret-1",
+    verifyToken: "verify-1",
+    version: "v23.0",
+  }
+
+  test("is a credential type holding the Messenger app fields, without the Facebook Login for Business config", () => {
+    expect(credentialTypes.parse("metaOwnApp")).toBe("metaOwnApp")
+    expect(credentialSchemas.metaOwnApp.parse(value)).toEqual(value)
+    expect(
+      credentialSchemas.metaOwnApp.parse({
+        ...value,
+        marketingMessagesConfigId: "cfg-1",
+      }),
+    ).toEqual(value)
+  })
+
+  test("exposes the app id, version and webhook verify token, never the secret", () => {
+    expect(credentialPublicSchemas.metaOwnApp.parse(value)).toEqual({
+      clientId: "app-1",
+      version: "v23.0",
+      verifyToken: "verify-1",
+    })
+  })
+
+  test.each([
+    "clientId",
+    "clientSecret",
+    "verifyToken",
+    "version",
+  ])("requires %s", (field) => {
+    expect(
+      credentialSchemas.metaOwnApp.safeParse({ ...value, [field]: undefined })
+        .success,
+    ).toBe(false)
+  })
+})

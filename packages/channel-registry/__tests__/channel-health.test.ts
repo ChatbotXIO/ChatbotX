@@ -284,6 +284,32 @@ describe("readChannelHealth", () => {
     })
   })
 
+  test("Messenger on an app saved without its secret: the callback URL is reported as not verifiable", async () => {
+    mocks.getIntegrationFromContactInbox.mockResolvedValue({
+      id: "5",
+      inboxId: "11",
+      pageId: "page-1",
+      auth: {
+        clientId: "own-app",
+        clientSecret: "",
+        tokens: { accessToken: "page-token" },
+        metadata: { pageId: "page-1", pageName: "Page", version: "v23.0" },
+      },
+    })
+    mocks.pageInfo.mockResolvedValue({ id: "page-1", name: "Page" })
+    mocks.subscribedFields.mockResolvedValue(["messages"])
+
+    const health = await readChannelHealth(inbox({ channel: "messenger" }))
+
+    const byKey = new Map(health.items.map((entry) => [entry.key, entry]))
+    expect(byKey.get("webhook")).toMatchObject({ status: "ok" })
+    expect(byKey.get("webhookUrl")).toMatchObject({
+      status: "unknown",
+      value: "notVerifiable",
+    })
+    expect(mocks.debugToken).not.toHaveBeenCalled()
+  })
+
   test("a provider error never carries the request URL or a bot token", async () => {
     mocks.getIntegrationFromContactInbox.mockResolvedValue({
       id: "5",

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "عرض عمليات التشغيل",
-    "editSchedule": "تعديل الجدول"
+    "editSchedule": "تعديل الجدول",
+    "copyNamed": "نسخ {name}",
+    "showNamed": "إظهار {name}",
+    "hideNamed": "إخفاء {name}"
   },
   "errors": {
     "superAdminRequired": "يجب أن تكون مسؤولًا فائقًا لمساحة العمل للقيام بذلك.",
@@ -1436,7 +1439,8 @@
         "pageNotFound": "لا يملك حساب فيسبوك المصرَّح له صلاحية الوصول إلى هذه الصفحة. سجّل الدخول بالحساب الصحيح وامنح جميع الأذونات المطلوبة.",
         "accountNotFound": "الحساب المصرَّح له لا يطابق الحساب المتصل. سجّل الدخول بالحساب الصحيح.",
         "cancelled": "تم إلغاء إعادة التوصيل. يرجى المحاولة مرة أخرى ومنح الأذونات المطلوبة.",
-        "failed": "فشلت إعادة التوصيل. يرجى المحاولة مرة أخرى."
+        "failed": "فشلت إعادة التوصيل. يرجى المحاولة مرة أخرى.",
+        "systemUserPage": "هذه الصفحة متصلة برمز System User، لذا لا يمكن إعادة ربطها بتسجيل الدخول. استخدم Update token في صفحة إعدادات Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "متصلة عبر",
+      "connectedWithFacebookLogin": "تسجيل الدخول بفيسبوك",
+      "updateToken": "تحديث الرمز",
+      "switchToSystemUser": "التحويل إلى System User",
+      "connect": {
+        "manualOption": "ربط يدوي برمز وصول System User",
+        "assignPages": "Accounts → Pages → صفحتك → Assign people. حدد الـ System User وفعّل Messages and calls وCommunity activity (وكذلك Content إذا كنت تنشر منشورات من {brand}).",
+        "generateToken": "System users → Generate token. اختر التطبيق، واضبط Expiration على Never، وحدد:",
+        "pasteToken": "انسخ الرمز (تعرضه Meta مرة واحدة فقط) والصقه أدناه.",
+        "selectPages": "اختيار الصفحات",
+        "guideTitle": "الإعداد في Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. أنشئ مستخدم نظام بصلاحية Admin (أو اختر مستخدمًا موجودًا)، ثم Assign assets → Apps → تطبيق Meta الخاص بك."
+      },
+      "permissions": {
+        "copy": "نسخ الأذونات",
+        "advancedTitle": "متقدم: أذونات إضافية (اختياري)",
+        "advancedDescription": "حدّدها أيضًا حتى لا تحتاج إلى رمز جديد لاحقًا. تخطي أي إذن يعطّل تلك الميزة فقط.",
+        "recommended": "موصى به · مثل تسجيل الدخول بفيسبوك",
+        "addOns": "إضافات · فقط إذا كنت تستخدمها",
+        "notListed": "غير موجود في قائمة Meta؟ أضفه أولًا إلى حالة استخدام تطبيقك."
+      },
+      "features": {
+        "readComments": "قراءة التعليقات",
+        "manageComments": "الرد على التعليقات والإعجاب بها وإخفاؤها",
+        "publishPosts": "نشر المنشورات",
+        "pageAds": "إعلانات الصفحة",
+        "utilityMessages": "رسائل Utility",
+        "businessAssets": "أصول النشاط التجاري",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "كتالوج Meta"
+      },
+      "ownApp": {
+        "webhookHint": "في developers.facebook.com → تطبيقك → Use cases → Messenger → Webhooks، اضبط هاتين القيمتين. يعمل الإرسال فورًا؛ أما الـ Webhook فهو ما يجلب الرسائل الواردة.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "اشترك في هذه الحقول",
+        "webhookTitle": "عيّن هذا الـ Webhook في تطبيق Meta الخاص بك",
+        "unsignedWebhookNotice": "لا يتحقق {brand} من توقيع Meta في webhooks هذا التطبيق، لذا أبقِ عنوان Callback URL خاصًا."
+      },
+      "token": {
+        "label": "رمز وصول System User",
+        "placeholder": "الصق الرمز",
+        "verify": "التحقق من الرمز"
+      },
+      "preview": {
+        "app": "التطبيق",
+        "type": "النوع",
+        "expires": "ينتهي",
+        "expiresNever": "Never",
+        "expiresUnknown": "لم تُبلغ عنه Meta",
+        "expiresWarning": "هذا الرمز سينتهي. ستتوقف صفحاته عن العمل عند انتهائه ولا يمكن تجديده. أنشئ رمزًا مع ضبط Expiration على Never.",
+        "required": "الأذونات المطلوبة",
+        "allGranted": "كلها ممنوحة",
+        "permissionsUnknown": "لم تُبلغ Meta عن الأذونات",
+        "notGranted": "أذونات اختيارية غير ممنوحة",
+        "notGrantedHint": "غير مطلوبة: تتصل الصفحة وتعمل الرسائل بشكل طبيعي. تبقى الميزات الإضافية أدناه فقط متوقفة؛ لاستخدام إحداها، أنشئ رمزًا جديدًا يتضمن إذنها ثم اختر تحديث الرمز."
+      },
+      "pages": {
+        "title": "الصفحات التي يمكن لهذا الـ System User الوصول إليها",
+        "empty": "لم يتم تعيين أي صفحة لهذا الـ System User بعد. عيّن الصفحة (الخطوة 2) ثم تحقق مرة أخرى.",
+        "hint": "الصفحة غير الظاهرة هنا لم تُعيّن بعد للـ System User (الخطوة 2).",
+        "ready": "جاهزة للربط",
+        "thisWorkspace": "مرتبطة هنا بالفعل",
+        "otherWorkspace": "مرتبطة في مساحة عمل أخرى",
+        "missingTask": "عيّن الصفحة مع Messages and calls",
+        "missingPageToken": "لم تُرجع Meta رمز الصفحة"
+      },
+      "update": {
+        "title": "تحديث رمز System User",
+        "description": "{page}. الصق رمزًا جديدًا من Business Suite → System users → Generate token. تبقى الصفحة متصلة؛ يتغير الرمز فقط.",
+        "switchTitle": "التحويل إلى System User",
+        "switchDescription": "{page} متصلة عبر تسجيل الدخول بفيسبوك. الصق رمز System User لنفس تطبيق Meta لنقلها دون فصلها، حتى لا يعطّلها تقييد أي حساب شخصي بعد الآن.",
+        "moreFeaturesHint": "تحتاج ميزات أكثر؟ حدّد أذونات إضافية عند إنشاء الرمز.",
+        "sameApp": "نفس التطبيق",
+        "appMatches": "{appId} · مطابق",
+        "pageAssigned": "هذه الصفحة لا تزال معيّنة",
+        "yes": "نعم",
+        "no": "لا",
+        "newlyGranted": "ممنوحة حديثًا",
+        "noLongerGranted": "لم تعد ممنوحة",
+        "stillMissing": "لا تزال ناقصة",
+        "permissions": "الأذونات",
+        "permissionsUnknown": "لم تُبلغ Meta عن أذونات هذا الرمز، لذا لا يمكن مقارنتها.",
+        "alsoOthers": "استخدم هذا الرمز أيضًا لـ {count, plural, one {# صفحة أخرى} other {# صفحة أخرى}} متصلة بنفس الـ System User",
+        "save": "حفظ الرمز",
+        "saved": "تم تحديث الرمز",
+        "close": "إغلاق"
+      },
+      "outcomes": {
+        "quotaExceeded": "لم يتم التحديث. حد القنوات في خطتك أوقف هذه الصفحة، وتم تحديث الصفحات الأخرى.",
+        "failed": "لم يتم التحديث. حدث خطأ غير متوقع في هذه الصفحة، وتم تحديث الصفحات الأخرى.",
+        "updated": "تم التحديث",
+        "subscriptionFailed": "تم حفظ الرمز، لكن اشتراك Webhook لدى Meta فشل، لذا قد لا تصل الرسائل. احفظ نفس الرمز مرة أخرى لإعادة المحاولة.",
+        "notListed": "هذه الصفحة ليست في قائمة صفحات الرمز. عيّنها للـ System User.",
+        "missingTask": "عيّن الصفحة للـ System User مع Messages and calls.",
+        "missingPageToken": "لم تُرجع Meta رمز صفحة لهذه الصفحة.",
+        "conflict": "لم يتم التحديث. تغيرت الصفحة أثناء الحفظ؛ حاول مرة أخرى."
+      },
+      "conflicts": {
+        "gone": "لم يتم التحديث. تم فصل الصفحة.",
+        "appChanged": "لم يتم التحديث. تغيّر تطبيق Meta؛ افصل الصفحة واربطها من جديد.",
+        "systemUserChanged": "لم يتم التحديث. تستخدم هذه الصفحة System User مختلفًا.",
+        "credentialChanged": "لم يتم التحديث. تغيّرت بيانات اعتماد تطبيق Meta أثناء الحفظ؛ حاول مرة أخرى.",
+        "modified": "لم يتم التحديث. تغيرت الصفحة أثناء الحفظ؛ حاول مرة أخرى."
+      },
+      "errors": {
+        "tokenForAnotherApp": "هذا الرمز يخص تطبيق Meta مختلفًا عن التطبيق الذي تستخدمه هذه الصفحة أو الحساب. أنشئه للتطبيق الصحيح.",
+        "tokenInvalid": "رفضت Meta هذا الرمز. إنه غير صالح أو منتهي أو ملغى: أنشئ رمزًا جديدًا والصقه مرة أخرى.",
+        "tokenNotSystemUser": "هذا ليس رمز System User. في Business Suite → System users، أنشئ الرمز لـ System User.",
+        "tokenMissingScopes": "ينقص الرمز أذونات مطلوبة: {scopes}. أنشئ رمزًا جديدًا مع تحديدها.",
+        "appCredentialsInvalid": "تطبيق Meta الذي يستخدمه {brand} لمساحة العمل هذه مُعدّ بشكل غير صحيح. تواصل مع الدعم.",
+        "providerUnavailable": "Meta لا تستجيب حاليًا. لم يتغير شيء؛ حاول مرة أخرى بعد قليل.",
+        "systemUserMismatch": "تم ربط هذه الصفحة بـ System User مختلف. افصلها واربطها من جديد بهذا الرمز.",
+        "ownAppChanged": "تغيّر تطبيق Meta أثناء ربط هذه الصفحة. حاول مرة أخرى.",
+        "ownAppInUse": "يستخدم تطبيق Meta الخاص بك {count, plural, one {# صفحة} other {# صفحات}}. افصل هذه الصفحات قبل ربط رمز من تطبيق Meta آخر.",
+        "manualTokenUpdateRequired": "تستخدم هذه الصفحة رمز System User تم لصقه. حدّث الرمز بدلًا من تسجيل الدخول مرة أخرى.",
+        "connectSessionLimitReached": "هناك عدد كبير من عمليات الربط المعلقة في مساحة العمل هذه. أكمل إحداها أو ألغها أولًا.",
+        "tokenForAnotherAppNamed": "هذا الرمز يخص تطبيق Meta ‏{appName} (المعرّف {appId})، وليس التطبيق الذي يستخدمه هذا الحساب أو هذه الصفحة. اطلب من مالك مساحة العمل التحقق من هذا الرمز مرة واحدة لإضافة التطبيق."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "إعدادات إضافية",
       "goToInbox": "الانتقال إلى صندوق الوارد",
       "multipleTitle": "صناديق واتساب الخاصة بك جاهزة الآن!"
+    },
+    "manualWebhook": {
+      "title": "اضبط هذا الـ webhook في تطبيق Meta الخاص بك",
+      "subscribeFields": "اشترك في هذه الحقول",
+      "unsignedNotice": "لم يتم إعداد Meta App Secret لهذا الرقم، لذا لا يتحقق {brand} من توقيع webhooks الواردة. أبقِ عنوان Callback URL سريًا."
     },
     "phoneVerification": {
       "title": "التحقق من رقم هاتف WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "لا تنتهي صلاحيته",
     "tokenValid": "صالح",
     "tokenInvalid": "غير صالح",
+    "webhookUrlNotVerifiable": "لا يمكن التحقق منه لتطبيقك الخاص. إذا وصلت الرسائل، فالـ webhook يشير إلى هنا.",
     "items": {
       "connection": "حالة الاتصال",
       "totalContacts": "إجمالي جهات الاتصال",

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Näytä ajot",
-    "editSchedule": "Muokkaa aikataulua"
+    "editSchedule": "Muokkaa aikataulua",
+    "copyNamed": "Kopioi {name}",
+    "showNamed": "Näytä {name}",
+    "hideNamed": "Piilota {name}"
   },
   "errors": {
     "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Valtuutetulla Facebook-tilillä ei ole tämän sivun käyttöoikeutta. Kirjaudu oikealla tilillä ja myönnä kaikki pyydetyt oikeudet.",
         "accountNotFound": "Valtuutettu tili ei vastaa yhdistettyä tiliä. Kirjaudu oikealla tilillä.",
         "cancelled": "Uudelleen yhdistäminen peruutettiin. Yritä uudelleen ja myönnä pyydetyt oikeudet.",
-        "failed": "Uudelleen yhdistäminen epäonnistui. Yritä uudelleen."
+        "failed": "Uudelleen yhdistäminen epäonnistui. Yritä uudelleen.",
+        "systemUserPage": "Tämä sivu on yhdistetty System User -tokenilla, joten sitä ei voi yhdistää uudelleen kirjautumisella. Käytä Messenger-asetussivun toimintoa Päivitä token."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Yhdistetty tavalla",
+      "connectedWithFacebookLogin": "Facebook-kirjautuminen",
+      "updateToken": "Päivitä token",
+      "switchToSystemUser": "Vaihda System Userin käyttöön",
+      "connect": {
+        "manualOption": "Yhdistä manuaalisesti System User -käyttöoikeustokenilla",
+        "assignPages": "Accounts → Pages → sivusi → Assign people. Valitse system user ja ota käyttöön Messages and calls ja Community activity (sekä Content, jos julkaiset postauksia {brand}:stä).",
+        "generateToken": "System users → Generate token. Valitse sovellus, aseta Expiration-arvoksi Never ja rastita:",
+        "pasteToken": "Kopioi token (Meta näyttää sen vain kerran) ja liitä se alle.",
+        "selectPages": "Valitse sivut",
+        "guideTitle": "Määritä Meta Business Suitessa (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Luo Admin-oikeuksilla varustettu system user (tai valitse olemassa oleva) ja valitse sitten Assign assets → Apps → Meta-sovelluksesi."
+      },
+      "permissions": {
+        "copy": "Kopioi oikeudet",
+        "advancedTitle": "Lisäasetukset: lisää oikeuksia (valinnainen)",
+        "advancedDescription": "Rastita nämä myös, niin et tarvitse myöhemmin uutta tokenia. Yhden jättäminen pois poistaa käytöstä vain kyseisen toiminnon.",
+        "recommended": "Suositeltu · sama kuin Facebook-kirjautumisessa",
+        "addOns": "Lisäosat · vain jos käytät niitä",
+        "notListed": "Eikö Metan listassa? Lisää se ensin sovelluksesi käyttötapaukseen."
+      },
+      "features": {
+        "readComments": "Kommenttien lukeminen",
+        "manageComments": "Kommentteihin vastaaminen, tykkääminen ja piilottaminen",
+        "publishPosts": "Postausten julkaiseminen",
+        "pageAds": "Sivun mainokset",
+        "utilityMessages": "Palveluviestit",
+        "businessAssets": "Yritysresurssit",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Markkinointiviestit",
+        "catalog": "Meta-katalogi"
+      },
+      "ownApp": {
+        "webhookHint": "Aseta nämä kaksi arvoa kohdassa developers.facebook.com → sovelluksesi → Use cases → Messenger → Webhooks. Lähettäminen toimii heti; webhook tuo viestit sisään.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Tilaa nämä kentät",
+        "webhookTitle": "Aseta tämä webhook Meta-sovelluksessasi",
+        "unsignedWebhookNotice": "{brand} ei tarkista Metan allekirjoitusta tämän sovelluksen webhookeissa, joten pidä Callback URL yksityisenä."
+      },
+      "token": {
+        "label": "System User -käyttöoikeustoken",
+        "placeholder": "Liitä token",
+        "verify": "Vahvista token"
+      },
+      "preview": {
+        "app": "Sovellus",
+        "type": "Tyyppi",
+        "expires": "Vanhenee",
+        "expiresNever": "Ei koskaan",
+        "expiresUnknown": "Meta ei ilmoittanut",
+        "expiresWarning": "Tämä token vanhenee. Sen sivut lakkaavat toimimasta vanhenemisen jälkeen, eikä sitä voi uusia. Luo token, jonka Expiration on Never.",
+        "required": "Vaaditut oikeudet",
+        "allGranted": "Kaikki myönnetty",
+        "permissionsUnknown": "Meta ei ilmoittanut oikeuksia",
+        "notGranted": "Valinnaisia oikeuksia ei myönnetty",
+        "notGrantedHint": "Ei pakollinen: Sivu yhdistyy ja viestit toimivat normaalisti. Vain alla olevat lisäominaisuudet pysyvät pois päältä; käyttääksesi jotakin luo uusi token, jossa on sen oikeus, ja valitse Päivitä token."
+      },
+      "pages": {
+        "title": "Sivut, joihin tällä System Userillä on pääsy",
+        "empty": "Tälle System Userille ei ole vielä määritetty yhtään sivua. Määritä sivu (vaihe 2) ja vahvista sitten uudelleen.",
+        "hint": "Jos sivu puuttuu täältä, sitä ei ole vielä määritetty System Userille (vaihe 2).",
+        "ready": "Valmis yhdistettäväksi",
+        "thisWorkspace": "Jo yhdistetty tänne",
+        "otherWorkspace": "Yhdistetty toisessa työtilassa",
+        "missingTask": "Määritä sivu oikeudella Messages and calls",
+        "missingPageToken": "Meta ei antanut sivutokenia"
+      },
+      "update": {
+        "title": "Päivitä System User -token",
+        "description": "{page}. Liitä uusi token kohdasta Business Suite → System users → Generate token. Sivu pysyy yhdistettynä; vain token vaihtuu.",
+        "switchTitle": "Vaihda System Userin käyttöön",
+        "switchDescription": "{page} on yhdistetty Facebook-kirjautumisella. Liitä saman Meta-sovelluksen System User -token siirtääksesi sen ilman yhteyden katkaisua, jolloin rajoitettu profiili ei enää riko sitä.",
+        "moreFeaturesHint": "Tarvitsetko lisää toimintoja? Rastita ylimääräiset oikeudet tokenia luodessasi.",
+        "sameApp": "Sama sovellus",
+        "appMatches": "{appId} · täsmää",
+        "pageAssigned": "Tämä sivu on edelleen määritetty",
+        "yes": "Kyllä",
+        "no": "Ei",
+        "newlyGranted": "Uusia oikeuksia",
+        "noLongerGranted": "Ei enää myönnetty",
+        "stillMissing": "Edelleen puuttuu",
+        "permissions": "Oikeudet",
+        "permissionsUnknown": "Meta ei ilmoittanut tämän tokenin oikeuksia, joten niitä ei voi verrata.",
+        "alsoOthers": "Käytä tätä tokenia myös {count, plural, one {# muulle sivulle} other {# muille sivuille}}, jotka on yhdistetty samalla System Userillä",
+        "save": "Tallenna token",
+        "saved": "Token päivitetty",
+        "close": "Sulje"
+      },
+      "outcomes": {
+        "quotaExceeded": "Ei päivitetty. Tilauksesi kanavaraja pysäytti tämän sivun; muut sivut päivitettiin silti.",
+        "failed": "Ei päivitetty. Tällä sivulla tapahtui odottamaton virhe; muut sivut päivitettiin silti.",
+        "updated": "Päivitetty",
+        "subscriptionFailed": "Token tallennettu, mutta Metan webhook-tilaus epäonnistui, joten viestit eivät välttämättä saavu. Yritä uudelleen tallentamalla sama token uudestaan.",
+        "notListed": "Tätä sivua ei ole tokenin sivulistassa. Määritä se System Userille.",
+        "missingTask": "Määritä sivu System Userille oikeudella Messages and calls.",
+        "missingPageToken": "Meta ei antanut tälle sivulle sivutokenia.",
+        "conflict": "Ei päivitetty. Sivu muuttui tallennuksen aikana; yritä uudelleen."
+      },
+      "conflicts": {
+        "gone": "Ei päivitetty. Sivun yhteys katkaistiin.",
+        "appChanged": "Ei päivitetty. Meta-sovellus muuttui; katkaise sivun yhteys ja yhdistä se uudelleen.",
+        "systemUserChanged": "Ei päivitetty. Tämä sivu käyttää eri System Useria.",
+        "credentialChanged": "Ei päivitetty. Meta-sovelluksen tunnukset muuttuivat tallennuksen aikana; yritä uudelleen.",
+        "modified": "Ei päivitetty. Sivu muuttui tallennuksen aikana; yritä uudelleen."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Tämä token kuuluu eri Meta-sovellukselle kuin se, jota tämä sivu tai tili käyttää. Luo se oikealle sovellukselle.",
+        "tokenInvalid": "Meta hylkäsi tämän tokenin. Se on virheellinen, vanhentunut tai peruutettu: luo uusi ja liitä se uudelleen.",
+        "tokenNotSystemUser": "Tämä ei ole System User -token. Luo token system userille kohdassa Business Suite → System users.",
+        "tokenMissingScopes": "Tokenista puuttuu vaadittuja oikeuksia: {scopes}. Luo uusi token, jossa ne on rastitettu.",
+        "appCredentialsInvalid": "Meta-sovellus, jota {brand} käyttää tässä työtilassa, on määritetty väärin. Ota yhteyttä tukeen.",
+        "providerUnavailable": "Meta ei vastaa juuri nyt. Mitään ei muutettu; yritä hetken kuluttua uudelleen.",
+        "systemUserMismatch": "Tämä sivu yhdistettiin eri System Userillä. Katkaise yhteys ja yhdistä uudelleen tällä tokenilla.",
+        "ownAppChanged": "Meta-sovellus muuttui sivun yhdistämisen aikana. Yritä uudelleen.",
+        "ownAppInUse": "Meta-sovellustasi käyttää {count, plural, one {# sivu} other {# sivua}}. Katkaise niiden yhteys ennen kuin yhdistät toisen Meta-sovelluksen tokenin.",
+        "manualTokenUpdateRequired": "Tämä sivu käyttää liitettyä System User -tokenia. Päivitä token kirjautumisen sijaan.",
+        "connectSessionLimitReached": "Tässä työtilassa odottaa liian monta yhteyttä. Viimeistele tai peruuta ensin yksi.",
+        "tokenForAnotherAppNamed": "Tämä token kuuluu Meta-sovellukselle {appName} (ID {appId}), eikä se ole sama, jota tämä tili tai sivu käyttää. Pyydä työtilan omistajaa vahvistamaan tämä token kerran, jotta sovellus lisätään."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Lisää asetuksia",
       "goToInbox": "Siirry sinne",
       "multipleTitle": "WhatsApp-postilaatikkosi ovat valmiit!"
+    },
+    "manualWebhook": {
+      "title": "Aseta tämä webhook Meta-sovelluksessasi",
+      "subscribeFields": "Tilaa nämä kentät",
+      "unsignedNotice": "Tälle numerolle ei ole määritetty Meta App Secretiä, joten {brand} ei vahvista saapuvien webhookien allekirjoitusta. Pidä Callback URL yksityisenä."
     },
     "phoneVerification": {
       "title": "Vahvista WhatsApp-puhelinnumero",
@@ -18769,6 +18902,7 @@
     "never": "Ei vanhene koskaan",
     "tokenValid": "Voimassa",
     "tokenInvalid": "Ei voimassa",
+    "webhookUrlNotVerifiable": "Ei voida tarkistaa omalle sovelluksellesi. Jos viestejä tulee, webhook osoittaa tänne.",
     "items": {
       "connection": "Yhteyden tila",
       "totalContacts": "Yhteystietoja yhteensä",

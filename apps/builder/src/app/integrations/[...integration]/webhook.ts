@@ -39,6 +39,16 @@ type CredentialType = Parameters<
   typeof platformCredentialService.resolveForOwner
 >[0]["type"]
 
+/**
+ * The credential types a credential-scoped route (`/c/<id>`) accepts for an
+ * integration; an integration absent here accepts exactly its own type. An
+ * owner's own Meta app also speaks for Messenger (Pages connected with a System
+ * User token).
+ */
+const CREDENTIAL_ROUTE_TYPES: Partial<
+  Record<string, readonly CredentialType[]>
+> = { messenger: ["messenger", "metaOwnApp"] }
+
 type CredentialScopedIntegrationRouting = {
   integrationIdentifier: string
   integrationType: string
@@ -66,6 +76,20 @@ const getCredentialScopedIntegrationRouting = (
     return {
       integrationIdentifier: payload.data.integrationIdentifier,
       integrationType: payload.data.integrationType,
+    }
+  }
+
+  // Messenger's marketing-message job names only the Page (`pageId`), the
+  // identifier its Page rows are looked up by.
+  if (
+    "type" in payload &&
+    payload.type === IntegrationJobAction.processMarketingMessageWebhook &&
+    "pageId" in payload.data &&
+    typeof payload.data.pageId === "string"
+  ) {
+    return {
+      integrationIdentifier: payload.data.pageId,
+      integrationType: "messenger",
     }
   }
 
@@ -134,6 +158,8 @@ const resolveRouteScope = (
 const createCredentialScopedQueue = (
   ownerId: string,
   routeScope: ProviderAccountRouteScope | undefined,
+  /** Set on an app-bound route: the app id the destination's stored auth must carry. */
+  requiredAppId?: string,
 ): ContextQueue => {
   const ownerChecks = new Map<string, Promise<boolean>>()
 
@@ -149,7 +175,7 @@ const createCredentialScopedQueue = (
 
     const check = (async () => {
       try {
-        const { inbox } =
+        const { inbox, integrationRow } =
           await integrationService.identifyInboxAndIntegrationAuthFromIdentifier(
             integrationType as IntegrationType,
             integrationIdentifier,
@@ -159,15 +185,24 @@ const createCredentialScopedQueue = (
             workspaceId: inbox.workspaceId,
           })
 
-        if (inboxOwnerId === ownerId) {
-          return true
+        if (inboxOwnerId !== ownerId) {
+          logger.warn(
+            { integrationIdentifier, integrationType, ownerId },
+            "Ignoring credential-scoped webhook for another owner's inbox",
+          )
+          return false
         }
-
-        logger.warn(
-          { integrationIdentifier, integrationType, ownerId },
-          "Ignoring credential-scoped webhook for another owner's inbox",
-        )
-        return false
+        if (
+          requiredAppId &&
+          readCredentialAppId(integrationRow.auth) !== requiredAppId
+        ) {
+          logger.warn(
+            { integrationIdentifier, integrationType, ownerId },
+            "Ignoring app-bound webhook for a destination connected through another app",
+          )
+          return false
+        }
+        return true
       } catch (err) {
         if (!(err instanceof IntegrationNotFoundError)) {
           throw err
@@ -186,6 +221,16 @@ const createCredentialScopedQueue = (
   return {
     add: async (name, payload, options) => {
       if (name === IntegrationJobAction.providerAccountEvent) {
+        if (requiredAppId) {
+          // An account-level event names no Page, so it cannot be matched to
+          // the app: an app-bound route has none to deliver (Messenger sends
+          // no such event) and fails closed.
+          logger.warn(
+            { name, ownerId },
+            "Ignoring provider account event on an app-bound webhook route",
+          )
+          return
+        }
         return await addRouteScopedJob(name, payload, options, routeScope)
       }
 
@@ -306,7 +351,7 @@ export const handleWebhook = async (
     }
     credential = await platformCredentialService.findDecryptedForWebhook({
       id: credentialId,
-      type,
+      types: CREDENTIAL_ROUTE_TYPES[integrationType] ?? [type],
     })
     credentialOwnerId = credential?.userId ?? undefined
     if (!credentialOwnerId) {
@@ -361,6 +406,18 @@ export const handleWebhook = async (
     return notConfigured()
   }
 
+  // An owner's own Meta app has its identity in the route: a delivery on its
+  // `/c/<id>` route only reaches a Page connected through that very app (the
+  // signature proves the sender holds the app secret, not that the Page
+  // belongs to the app), and it may have no App Secret saved.
+  const isOwnApp = credential.type === "metaOwnApp"
+  const requiredAppId = isOwnApp
+    ? readCredentialAppId(credential.config)
+    : undefined
+  if (isOwnApp && !requiredAppId) {
+    return notConfigured()
+  }
+
   const integration = integrations[integrationType as IntegrationKey]
 
   if (!integration?.handleRequest) {
@@ -384,6 +441,10 @@ export const handleWebhook = async (
     const result = await integration.handleRequest({
       config: {
         ...settings,
+        // An account's own Meta app may have no App Secret saved (see
+        // `resolveSignaturePolicy`). Set after the spread, so nothing in the
+        // stored settings can switch signature checks off for another type.
+        manualIntegration: isOwnApp,
         redirectUrl,
         stateParams: {
           workspaceId: req.nextUrl.searchParams.get("workspaceId") ?? "",
@@ -393,7 +454,11 @@ export const handleWebhook = async (
       } as any,
       req: normalizeCredentialScopedWebhookRequest(req, credentialId),
       queue: credentialOwnerId
-        ? createCredentialScopedQueue(credentialOwnerId, routeScope)
+        ? createCredentialScopedQueue(
+            credentialOwnerId,
+            routeScope,
+            requiredAppId,
+          )
         : createRouteScopedQueue(routeScope),
     })
 
@@ -600,7 +665,7 @@ const handleTiktokWebhook = async (req: NextRequest, credentialId?: string) => {
     }
     const credential = await platformCredentialService.findDecryptedForWebhook({
       id: credentialId,
-      type: "tiktok",
+      types: ["tiktok"],
     })
     credentialOwnerId = credential?.userId ?? undefined
     if (!credentialOwnerId) {

@@ -169,7 +169,10 @@
     "stop": "Dừng",
     "resume": "Tiếp tục",
     "viewRuns": "Xem các lần gửi",
-    "editSchedule": "Sửa lịch"
+    "editSchedule": "Sửa lịch",
+    "copyNamed": "Sao chép {name}",
+    "showNamed": "Hiện {name}",
+    "hideNamed": "Ẩn {name}"
   },
   "errors": {
     "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này.",
@@ -1478,7 +1481,8 @@
         "pageNotFound": "Tài khoản Facebook vừa uỷ quyền không có quyền truy cập Trang này. Hãy đăng nhập đúng tài khoản và cấp tất cả quyền được yêu cầu.",
         "accountNotFound": "Tài khoản vừa uỷ quyền không khớp với tài khoản đã kết nối. Hãy đăng nhập đúng tài khoản.",
         "cancelled": "Kết nối lại đã bị huỷ. Vui lòng thử lại và cấp các quyền được yêu cầu.",
-        "failed": "Kết nối lại thất bại. Vui lòng thử lại."
+        "failed": "Kết nối lại thất bại. Vui lòng thử lại.",
+        "systemUserPage": "Trang này đang kết nối bằng token System User nên không thể kết nối lại bằng đăng nhập. Hãy dùng Cập nhật token trong trang cài đặt Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6083,6 +6087,130 @@
         "cancelledDescription": "Bạn đã huỷ đăng nhập Facebook. Mở lại link để thử lại.",
         "failedTitle": "Không thêm được nick"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Kết nối bằng",
+      "connectedWithFacebookLogin": "Đăng nhập Facebook",
+      "updateToken": "Cập nhật token",
+      "switchToSystemUser": "Chuyển sang System User",
+      "connect": {
+        "manualOption": "Kết nối thủ công bằng access token System User",
+        "assignPages": "Accounts → Pages → Trang của bạn → Assign people. Chọn system user rồi bật Messages and calls và Community activity (thêm Content nếu bạn đăng bài từ {brand}).",
+        "generateToken": "System users → Generate token. Chọn ứng dụng, đặt Expiration thành Never và chọn:",
+        "pasteToken": "Sao chép token (Meta chỉ hiển thị một lần) rồi dán vào bên dưới.",
+        "selectPages": "Chọn Trang",
+        "guideTitle": "Thiết lập trong Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Tạo một system user quyền Admin (hoặc chọn người dùng có sẵn), sau đó Assign assets → Apps → ứng dụng Meta của bạn."
+      },
+      "permissions": {
+        "copy": "Sao chép quyền",
+        "advancedTitle": "Nâng cao: thêm quyền (tùy chọn)",
+        "advancedDescription": "Chọn luôn các quyền này để sau không phải tạo token mới. Bỏ qua quyền nào thì chỉ tắt tính năng đó.",
+        "recommended": "Khuyên dùng · giống đăng nhập Facebook",
+        "addOns": "Tiện ích thêm · chỉ khi bạn dùng",
+        "notListed": "Không thấy trong danh sách của Meta? Hãy thêm vào use case của ứng dụng trước."
+      },
+      "features": {
+        "readComments": "Đọc bình luận",
+        "manageComments": "Trả lời, thích và ẩn bình luận",
+        "publishPosts": "Đăng bài viết",
+        "pageAds": "Quảng cáo Trang",
+        "utilityMessages": "Tin nhắn Utility",
+        "businessAssets": "Tài sản doanh nghiệp",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Danh mục Meta"
+      },
+      "ownApp": {
+        "webhookHint": "Trong developers.facebook.com → ứng dụng của bạn → Use cases → Messenger → Webhooks, hãy đặt hai giá trị này. Gửi tin nhắn dùng được ngay; webhook là phần đưa tin nhắn đến.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Đăng ký các trường này",
+        "webhookTitle": "Cài webhook này trong app Meta của bạn",
+        "unsignedWebhookNotice": "{brand} không xác minh chữ ký của Meta trên webhook của ứng dụng này, vì vậy hãy giữ kín Callback URL."
+      },
+      "token": {
+        "label": "Access token System User",
+        "placeholder": "Dán token",
+        "verify": "Xác minh token"
+      },
+      "preview": {
+        "app": "Ứng dụng",
+        "type": "Loại",
+        "expires": "Hết hạn",
+        "expiresNever": "Không bao giờ",
+        "expiresUnknown": "Meta không cung cấp",
+        "expiresWarning": "Token này sẽ hết hạn. Các Trang của nó ngừng hoạt động khi hết hạn và không thể làm mới. Hãy tạo token với Expiration đặt là Never.",
+        "required": "Quyền bắt buộc",
+        "allGranted": "Đã cấp đủ",
+        "permissionsUnknown": "Meta không cung cấp thông tin quyền",
+        "notGranted": "Quyền tùy chọn chưa cấp",
+        "notGrantedHint": "Không bắt buộc: Trang vẫn kết nối và nhắn tin bình thường. Chỉ các tính năng thêm bên dưới tạm tắt; muốn dùng thì tạo token mới có quyền đó rồi bấm Cập nhật token."
+      },
+      "pages": {
+        "title": "Các Trang mà System User này truy cập được",
+        "empty": "Chưa có Trang nào được gán cho System User này. Hãy gán Trang (bước 2) rồi xác minh lại.",
+        "hint": "Trang không có ở đây nghĩa là chưa được gán cho System User (bước 2).",
+        "ready": "Sẵn sàng kết nối",
+        "thisWorkspace": "Đã kết nối ở đây",
+        "otherWorkspace": "Đã kết nối ở workspace khác",
+        "missingTask": "Hãy gán Trang với quyền Messages and calls",
+        "missingPageToken": "Meta không cấp token Trang"
+      },
+      "update": {
+        "title": "Cập nhật token System User",
+        "description": "{page}. Dán token mới từ Business Suite → System users → Generate token. Trang vẫn được kết nối; chỉ token thay đổi.",
+        "switchTitle": "Chuyển sang System User",
+        "switchDescription": "{page} đang kết nối bằng đăng nhập Facebook. Dán token System User của cùng ứng dụng Meta để chuyển sang mà không cần ngắt kết nối, nhờ đó hồ sơ bị hạn chế sẽ không làm hỏng kết nối nữa.",
+        "moreFeaturesHint": "Cần thêm tính năng? Hãy chọn thêm quyền khi tạo token.",
+        "sameApp": "Cùng ứng dụng",
+        "appMatches": "{appId} · khớp",
+        "pageAssigned": "Trang này vẫn được gán",
+        "yes": "Có",
+        "no": "Không",
+        "newlyGranted": "Mới được cấp",
+        "noLongerGranted": "Không còn được cấp",
+        "stillMissing": "Vẫn còn thiếu",
+        "permissions": "Quyền",
+        "permissionsUnknown": "Meta không cung cấp quyền của token này nên không thể so sánh.",
+        "alsoOthers": "Dùng token này cho cả {count, plural, one {# Trang khác} other {# Trang khác}} kết nối bằng cùng System User",
+        "save": "Lưu token",
+        "saved": "Đã cập nhật token",
+        "close": "Đóng"
+      },
+      "outcomes": {
+        "quotaExceeded": "Chưa cập nhật. Giới hạn kênh của gói đã chặn Trang này; các Trang khác vẫn được cập nhật.",
+        "failed": "Chưa cập nhật. Đã xảy ra lỗi không mong muốn ở Trang này; các Trang khác vẫn được cập nhật.",
+        "updated": "Đã cập nhật",
+        "subscriptionFailed": "Đã lưu token, nhưng đăng ký webhook với Meta thất bại nên tin nhắn có thể không đến. Hãy lưu lại cùng token để thử lại.",
+        "notListed": "Trang này không có trong danh sách Trang của token. Hãy gán Trang cho System User.",
+        "missingTask": "Hãy gán Trang cho System User với quyền Messages and calls.",
+        "missingPageToken": "Meta không cấp token cho Trang này.",
+        "conflict": "Chưa cập nhật. Trang đã thay đổi trong lúc lưu; hãy thử lại."
+      },
+      "conflicts": {
+        "gone": "Chưa cập nhật. Trang đã bị ngắt kết nối.",
+        "appChanged": "Chưa cập nhật. Ứng dụng Meta đã thay đổi; hãy ngắt kết nối Trang rồi kết nối lại.",
+        "systemUserChanged": "Chưa cập nhật. Trang này dùng System User khác.",
+        "credentialChanged": "Chưa cập nhật. Thông tin xác thực của ứng dụng Meta đã thay đổi trong lúc lưu; hãy thử lại.",
+        "modified": "Chưa cập nhật. Trang đã thay đổi trong lúc lưu; hãy thử lại."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Token này thuộc về ứng dụng Meta khác với ứng dụng mà Trang hoặc tài khoản này đang dùng. Hãy tạo token cho đúng ứng dụng.",
+        "tokenInvalid": "Meta đã từ chối token này. Token không hợp lệ, đã hết hạn hoặc bị thu hồi: hãy tạo token mới rồi dán lại.",
+        "tokenNotSystemUser": "Đây không phải token System User. Trong Business Suite → System users, hãy tạo token cho một system user.",
+        "tokenMissingScopes": "Token thiếu các quyền bắt buộc: {scopes}. Hãy tạo token mới với các quyền này được chọn.",
+        "appCredentialsInvalid": "Ứng dụng Meta mà {brand} dùng cho workspace này được cấu hình sai. Vui lòng liên hệ hỗ trợ.",
+        "providerUnavailable": "Meta hiện không phản hồi. Chưa có gì thay đổi; hãy thử lại sau ít phút.",
+        "systemUserMismatch": "Trang này đã được kết nối bằng System User khác. Hãy ngắt kết nối rồi kết nối lại bằng token này.",
+        "ownAppChanged": "Ứng dụng Meta đã thay đổi trong lúc kết nối Trang này. Hãy thử lại.",
+        "ownAppInUse": "Ứng dụng Meta của bạn đang được {count, plural, one {# Trang} other {# Trang}} sử dụng. Hãy ngắt kết nối các Trang đó trước khi kết nối token từ ứng dụng Meta khác.",
+        "manualTokenUpdateRequired": "Trang này dùng token System User đã dán. Hãy cập nhật token thay vì đăng nhập lại.",
+        "connectSessionLimitReached": "Có quá nhiều kết nối đang chờ trong workspace này. Hãy hoàn tất hoặc hủy một kết nối trước.",
+        "tokenForAnotherAppNamed": "Token này thuộc ứng dụng Meta {appName} (ID {appId}), không phải ứng dụng mà tài khoản hoặc Trang này đang dùng. Hãy nhờ chủ sở hữu workspace xác minh token này một lần để thêm ứng dụng."
+      }
     }
   },
   "omnichannel": {
@@ -6426,6 +6554,11 @@
       "moreSettings": "Cài đặt thêm",
       "goToInbox": "Đưa tôi đến đó",
       "multipleTitle": "Hộp thư WhatsApp của bạn đã sẵn sàng!"
+    },
+    "manualWebhook": {
+      "title": "Cài webhook này trong app Meta của bạn",
+      "subscribeFields": "Đăng ký các trường sau",
+      "unsignedNotice": "Số này chưa cấu hình Meta App Secret nên {brand} không xác minh chữ ký của webhook gửi đến. Hãy giữ kín Callback URL."
     },
     "phoneVerification": {
       "title": "Xác minh số điện thoại WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "Không hết hạn",
     "tokenValid": "Hợp lệ",
     "tokenInvalid": "Không hợp lệ",
+    "webhookUrlNotVerifiable": "Không kiểm tra được với ứng dụng riêng. Nhận được tin nhắn là webhook đã trỏ đúng.",
     "items": {
       "connection": "Tình trạng kết nối",
       "totalContacts": "Tổng số liên hệ",

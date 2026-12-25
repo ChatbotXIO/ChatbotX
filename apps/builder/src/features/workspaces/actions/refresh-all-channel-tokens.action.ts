@@ -21,6 +21,7 @@ import {
 import {
   integration as integrationMessenger,
   isRevokedTokenError as isMessengerRevokedTokenError,
+  isSystemUserAuth,
   logMessengerWelcomeProfile,
   type MessengerAuthValue,
 } from "@chatbotx.io/integration-messenger"
@@ -125,6 +126,8 @@ type RefreshGuardConfig<TIntegration, TAuth> = {
     workspaceId: string
     error: string
     isRevoked: boolean
+    /** The access token the failed attempt started from: a channel may record the failure only while the row still holds it. */
+    expectedAccessToken?: string
   }) => Promise<unknown>
   isRevokedTokenError: (error: unknown) => boolean
   /**
@@ -164,6 +167,7 @@ async function refreshGuarded<TIntegration, TAuth>(
         })
 
   return await lock(async () => {
+    let attemptedAccessToken: string | undefined
     try {
       const integration = await config.fetchIntegration(id, workspaceId)
       if (!integration) {
@@ -175,10 +179,11 @@ async function refreshGuarded<TIntegration, TAuth>(
         return { result: "skipped" as const }
       }
 
-      const newAuth = await config.refresh(auth)
       const expectedAccessToken = (
         auth as { tokens?: { accessToken?: string } }
       ).tokens?.accessToken
+      attemptedAccessToken = expectedAccessToken
+      const newAuth = await config.refresh(auth)
       const written = await config.updateAuth(
         id,
         workspaceId,
@@ -206,6 +211,7 @@ async function refreshGuarded<TIntegration, TAuth>(
           workspaceId,
           error: error instanceof Error ? error.message : String(error),
           isRevoked: config.isRevokedTokenError(error),
+          expectedAccessToken: attemptedAccessToken,
         })
       } catch (markError) {
         logger.error(
@@ -365,12 +371,19 @@ const refreshMessengerIntegrations = (workspaceIds: string[]) =>
     fetchIntegration: (id, workspaceId) =>
       messengerIntegrationService.findByIdForWorkspace({ id, workspaceId }),
     getAuth: (integration) => integration.auth as MessengerAuthValue,
+    // A pasted System User token is replaced by hand, never refreshed.
+    shouldSkip: (auth) => isSystemUserAuth(auth),
     refresh: async (auth) =>
       (await integrationMessenger.refreshAuth?.({
         auth,
       })) as MessengerAuthValue,
-    updateAuth: (id, workspaceId, auth) =>
-      messengerIntegrationService.updateAuth({ id, workspaceId, auth }),
+    updateAuth: (id, workspaceId, auth, expectedAccessToken) =>
+      messengerIntegrationService.saveRefreshedAuth({
+        id,
+        workspaceId,
+        auth,
+        expectedAccessToken,
+      }),
     markTokenRefreshError: (params) =>
       messengerIntegrationService.markTokenRefreshError(params),
     isRevokedTokenError: isMessengerRevokedTokenError,
