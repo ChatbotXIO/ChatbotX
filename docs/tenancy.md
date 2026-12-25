@@ -61,6 +61,10 @@ Tenant scoping lives in `packages/auth/src/tenant-context.ts` and `server.ts`.
 - **`withTenant(tenantId, fn)` / `getTenantId()`** — an `AsyncLocalStorage` binding.
   `getTenantId()` defaults to `ROOT_TENANT_ID` (never null), so the main site and
   any unbound context fail safe to the platform.
+  The optional `{ provisionedByOwner: true }` marks an account creation by the
+  authenticated tenant owner (read with `isProvisionedByOwner()`, see
+  [Self sign-up](#self-sign-up)). It is ignored on the root tenant, is never set
+  from a public auth route, and a nested `withTenant` does not inherit it.
 - **Tenant-scoped drizzle adapter** (`createTenantScopedAdapter`) — every better-auth
   `User` lookup *by email* and every `User` insert is constrained to the bound
   tenant. Lookups by id/token are untouched, so sessions stay tenant-neutral.
@@ -368,8 +372,13 @@ sign-up on their own domain, from the portal Branding page.
 - When on, nobody can create an account on that domain by any method (email,
   magic link, social, SSO). An invitation link is **not** a bypass.
 - The root tenant ignores the flag; it is governed only by `AUTH_DISABLE_SIGNUP`.
-- Sub-accounts created from the portal are unaffected:
-  `provisionResellerAccount` skips the better-auth hooks, so the gate never runs.
+- Sub-accounts created from the portal go through the better-auth
+  `user.create.before` hook. The portal (enterprise repo) passes
+  `withTenant(tenantId, fn, { provisionedByOwner: true })`, which skips both this
+  flag and `AUTH_DISABLE_SIGNUP`. The default plan, sub-account slot and reserved
+  owner email checks still apply.
+- `provisionResellerAccount` (builder flow) skips the better-auth hooks, so the
+  gate never runs there.
 - Existing users keep signing in.
 - A suspended tenant falls back to root behaviour: `isSignUpDisabled` returns
   `false` unless the tenant is `active`.

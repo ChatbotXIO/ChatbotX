@@ -7,7 +7,7 @@ import {
 import type { BetterAuthOptions } from "better-auth"
 import { APIError } from "better-auth/api"
 import { isSignUpDisabled } from "./keys"
-import { getTenantId } from "./tenant-context"
+import { getTenantId, isProvisionedByOwner } from "./tenant-context"
 
 type UserCreateBeforeHook = NonNullable<
   NonNullable<
@@ -52,13 +52,18 @@ export const consumeSubAccountSlot = async (): Promise<void> => {
 }
 
 /**
- * `true` when sign-up may proceed. A tenant that disabled sign-up blocks
- * everyone, invitations included; otherwise the env lockdown is off, or a live
+ * `true` when sign-up may proceed. An account created by the tenant owner is not
+ * a self sign-up and always passes. Otherwise a tenant that disabled sign-up
+ * blocks everyone, invitations included; else the env lockdown is off, or a live
  * invitation cookie is present.
  */
 export const isSignUpAllowed = async (
   context: SignUpGateContext | null,
 ): Promise<boolean> => {
+  if (isProvisionedByOwner()) {
+    return true
+  }
+
   if (await tenantService.isSignUpDisabled(getTenantId())) {
     return false
   }
