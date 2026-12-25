@@ -25,6 +25,7 @@ const render = (lookup: { adCodes: string[] } | null = null) =>
     root.render(
       <form onSubmit={onSubmit}>
         <PartnershipLookupField
+          inputId="lookup"
           lookup={lookup}
           onClear={onClear}
           onFind={onFind}

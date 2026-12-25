@@ -114,12 +114,14 @@ export function PartnershipContentList({
     if (isAdsReconnectRequired(posts.error)) {
       return (
         <Alert variant="warning">
-          <AlertTriangleIcon />
-          {/* One grid cell beside the icon: the text and the button share it, the button drops below the text when it does not fit. */}
+          {/* The icon sits with the text, not in the Alert's icon column: that column is top-aligned, so beside a row as tall as the button it rode above the text. The button drops below the text when it does not fit. */}
           <div className="col-start-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <AlertTitle className="col-auto line-clamp-none min-h-0 min-w-0 flex-1 basis-48">
-              {t("ads.errors.reconnectRequired")}
-            </AlertTitle>
+            <div className="flex min-w-0 flex-1 basis-48 items-start gap-3">
+              <AlertTriangleIcon className="size-4 shrink-0 translate-y-0.5" />
+              <AlertTitle className="col-auto line-clamp-none min-h-0 min-w-0">
+                {t("ads.errors.reconnectRequired")}
+              </AlertTitle>
+            </div>
             <Button
               className="shrink-0 whitespace-nowrap"
               disabled={isReconnecting}
