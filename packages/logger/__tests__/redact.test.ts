@@ -201,6 +201,16 @@ describe("scrubSecretsInString", () => {
     ).toBe("tunnel failed: http://[redacted]@vn.proxy.example:8080 refused")
   })
 
+  test("scrubs a long run of scheme-like text in linear time", () => {
+    // 64 KB of `a.a.a…`: a pattern that can start a match at every letter
+    // rescans the run each time (over a second); this must stay well below.
+    const startedAt = performance.now()
+    scrubSecretsInString("a.".repeat(32 * 1024))
+    scrubSecretsInString(`http://${"x".repeat(64 * 1024)}`)
+
+    expect(performance.now() - startedAt).toBeLessThan(200)
+  })
+
   test("redacts a login ticket or session id in a query string", () => {
     const result = scrubSecretsInString(
       "/passport/web/check?ticket=T1&sessionid=S2&aid=1459",
