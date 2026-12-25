@@ -9,7 +9,9 @@ const {
   isPlanReadyMock,
   assertOwnerEmailMock,
   tenantSignUpDisabledMock,
+  provisionedByOwnerMock,
 } = vi.hoisted(() => ({
+  provisionedByOwnerMock: vi.fn(),
   tenantSignUpDisabledMock: vi.fn(),
   isPlanReadyMock: vi.fn(),
   betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
@@ -92,6 +94,7 @@ vi.mock("../src/tenant-owner-email", () => ({
 
 vi.mock("../src/tenant-context", () => ({
   getTenantId: () => "tenant-a",
+  isProvisionedByOwner: provisionedByOwnerMock,
   resolveTenantOwnerId: vi.fn(),
 }))
 
@@ -146,6 +149,7 @@ describe("signup lockdown", () => {
     betterAuthMock.mockClear()
     findActiveByCodeMock.mockReset()
     tenantSignUpDisabledMock.mockReset().mockResolvedValue(false)
+    provisionedByOwnerMock.mockReset().mockReturnValue(false)
     tryConsumeMock.mockReset().mockResolvedValue({ ok: true })
     isPlanReadyMock.mockReset().mockResolvedValue(true)
     assertOwnerEmailMock.mockReset().mockResolvedValue(undefined)
@@ -243,6 +247,70 @@ describe("signup lockdown", () => {
     await expect(
       userCreateBefore({}, { getCookie: () => "valid-invite" }),
     ).rejects.toMatchObject({ message: "signup_disabled" })
+  })
+
+  test.each([
+    "false",
+    "true",
+  ])("the tenant owner can create an account on a closed tenant (AUTH_DISABLE_SIGNUP=%s)", async (envLockdown) => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", envLockdown)
+    tenantSignUpDisabledMock.mockResolvedValue(true)
+    provisionedByOwnerMock.mockReturnValue(true)
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).resolves.toBeUndefined()
+    expect(tryConsumeMock).toHaveBeenCalledTimes(1)
+  })
+
+  test("the env lockdown is lifted only for the tenant owner", async () => {
+    vi.stubEnv("AUTH_DISABLE_SIGNUP", "true")
+    const { userCreateBefore } = await getHooks()
+
+    await expect(userCreateBefore({}, null)).rejects.toMatchObject({
+      message: "signup_disabled",
+    })
+
+    provisionedByOwnerMock.mockReturnValue(true)
+    await expect(userCreateBefore({}, null)).resolves.toBeUndefined()
+  })
+
+  test("the tenant owner still needs a ready default plan", async () => {
+    provisionedByOwnerMock.mockReturnValue(true)
+    isPlanReadyMock.mockResolvedValue(false)
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "no_default_plan" } })
+    expect(tryConsumeMock).not.toHaveBeenCalled()
+  })
+
+  test("the tenant owner still needs a free sub-account slot", async () => {
+    provisionedByOwnerMock.mockReturnValue(true)
+    tryConsumeMock.mockResolvedValue({ ok: false, reason: "limitReached" })
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "new@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "sub_accounts_limit_reached" } })
+  })
+
+  test("the tenant owner cannot re-create the owner email", async () => {
+    provisionedByOwnerMock.mockReturnValue(true)
+    const { ChatbotXException } = await import("@chatbotx.io/business/errors")
+    assertOwnerEmailMock.mockRejectedValue(
+      Object.assign(Object.create(ChatbotXException.prototype), {
+        code: "tenantOwnerEmailReserved",
+      }),
+    )
+    const { userCreateBefore } = await getHooks()
+
+    await expect(
+      userCreateBefore({ email: "owner@example.com" }, null),
+    ).rejects.toMatchObject({ body: { message: "tenantOwnerEmailReserved" } })
+    expect(tryConsumeMock).not.toHaveBeenCalled()
   })
 
   test("an enabled tenant keeps the env lockdown behaviour", async () => {

@@ -75,7 +75,11 @@ vi.mock("@chatbotx.io/business/platform/settings", () => ({
   resolveTenantSettingsByDomain: vi.fn(),
 }))
 vi.mock("@chatbotx.io/business/tenant", () => ({
-  tenantService: { findById: tenantFindById },
+  tenantService: {
+    findById: tenantFindById,
+    // Every tenant here has sign-up switched off.
+    isSignUpDisabled: vi.fn().mockResolvedValue(true),
+  },
 }))
 vi.mock("@chatbotx.io/business/invitation", () => ({}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
@@ -86,8 +90,10 @@ vi.mock("@chatbotx.io/business/user", () => ({}))
 vi.mock("@chatbotx.io/business/workspace", () => ({}))
 
 import { createTenantScopedAdapter } from "../src/server"
+import { isSignUpAllowed } from "../src/signup-gate"
 import {
   getTenantId,
+  isProvisionedByOwner,
   resolveOAuthStateCallbackURL,
   resolveTenantByDomain,
   resolveTenantFromOAuthState,
@@ -116,6 +122,55 @@ describe("withTenant / getTenantId", () => {
     })
     expect(seen).toBe("42")
     expect(getTenantId()).toBe(ROOT)
+  })
+
+  test("the provisionedByOwner flag is off by default", () => {
+    expect(isProvisionedByOwner()).toBe(false)
+    withTenant("42", () => {
+      expect(isProvisionedByOwner()).toBe(false)
+    })
+  })
+
+  test("keeps the provisionedByOwner flag across awaits and drops it after", async () => {
+    await withTenant(
+      "42",
+      async () => {
+        await Promise.resolve()
+        expect(isProvisionedByOwner()).toBe(true)
+      },
+      { provisionedByOwner: true },
+    )
+    expect(isProvisionedByOwner()).toBe(false)
+  })
+
+  test("a nested withTenant does not inherit the provisionedByOwner flag", () => {
+    withTenant(
+      "42",
+      () => {
+        withTenant("43", () => {
+          expect(isProvisionedByOwner()).toBe(false)
+        })
+        expect(isProvisionedByOwner()).toBe(true)
+      },
+      { provisionedByOwner: true },
+    )
+  })
+
+  test("the sign-up gate reads the flag from the bound context", async () => {
+    await expect(withTenant("42", () => isSignUpAllowed(null))).resolves.toBe(
+      false,
+    )
+    await expect(
+      withTenant("42", () => isSignUpAllowed(null), {
+        provisionedByOwner: true,
+      }),
+    ).resolves.toBe(true)
+  })
+
+  test("the root tenant has no owner, so the flag is ignored there", () => {
+    withTenant(ROOT, () => expect(isProvisionedByOwner()).toBe(false), {
+      provisionedByOwner: true,
+    })
   })
 })
 
