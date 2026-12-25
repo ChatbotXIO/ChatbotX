@@ -12,10 +12,37 @@ export const partnershipDraftSchema = z.object({
   adAccountId: z.string(),
   name: z.string(),
   contentId: z.string(),
-  dailyBudgetMinorUnits: z.number(),
+  /** In the ad account's currency as the seller types it (50000 VND, 10.5 USD); empty until typed. The server converts it to Meta's minor units. */
+  dailyBudgetAmount: z.number().optional(),
+  /**
+   * A draft saved before the budget was typed as an amount held Meta minor
+   * units. They are kept here until the ad account's currency is known, then
+   * become `dailyBudgetAmount` (`useLegacyPartnershipBudget`).
+   */
+  legacyBudgetMinorUnits: z.number().optional(),
   countries: z.array(z.string()),
 })
 export type PartnershipDraft = z.infer<typeof partnershipDraftSchema>
+
+/** The shape saved before the budget became an amount: everything but the budget field. */
+const legacyDraftSchema = partnershipDraftSchema
+  .omit({ dailyBudgetAmount: true })
+  .extend({ dailyBudgetMinorUnits: z.number() })
+
+/**
+ * A saved draft in either shape, read as the current one; the post, name,
+ * countries and idempotency key are kept. The legacy shape is tried first,
+ * because the current schema would strip its budget.
+ */
+const savedDraftSchema = z.union([
+  legacyDraftSchema.transform(
+    ({ dailyBudgetMinorUnits, ...rest }): PartnershipDraft => ({
+      ...rest,
+      legacyBudgetMinorUnits: dailyBudgetMinorUnits,
+    }),
+  ),
+  partnershipDraftSchema,
+])
 
 export function newPartnershipDraft(): PartnershipDraft {
   return {
@@ -23,7 +50,6 @@ export function newPartnershipDraft(): PartnershipDraft {
     adAccountId: "",
     name: "",
     contentId: "",
-    dailyBudgetMinorUnits: 0,
     countries: [],
   }
 }
@@ -38,9 +64,7 @@ export function loadPartnershipDraft(input: {
 }): PartnershipDraft {
   try {
     const raw = window.sessionStorage.getItem(storageKey(input))
-    const parsed = raw
-      ? partnershipDraftSchema.safeParse(JSON.parse(raw))
-      : undefined
+    const parsed = raw ? savedDraftSchema.safeParse(JSON.parse(raw)) : undefined
     return parsed?.success ? parsed.data : newPartnershipDraft()
   } catch {
     return newPartnershipDraft()

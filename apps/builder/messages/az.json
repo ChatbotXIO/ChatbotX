@@ -12707,14 +12707,15 @@
       "description": "Brendinizi qeyd edən yaradıcının paylaşımını reklam kimi işə salmaq üçün seçin. Reklam söndürülmüş halda yaradılır və yalnız siz yandırdıqda işləyir.",
       "postsLabel": "Yaradıcı paylaşımları",
       "emptyTitle": "Hələ paylaşım yoxdur",
-      "emptyHint": "Yaradıcı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya sizi paylaşımda əməkdaşlığa dəvət etdikdə paylaşımlar burada görünür.",
+      "emptyHint": "Yaradıcı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya əməkdaşlığa dəvət etdikdə və paylaşımda reklama icazə verdikdə paylaşımlar burada görünür.",
       "viewPost": "Paylaşıma bax",
       "ready": "Reklam üçün hazırdır",
       "notReady": "Reklam üçün əlçatan deyil",
       "reasons": {
         "pending": "Yaradıcı bu paylaşım üçün reklamı hələ təsdiqləməyib.",
         "revoked": "Yaradıcı bu paylaşım üçün reklam icazəsini geri götürüb.",
-        "other": "Meta bu paylaşımla reklama hələ icazə vermir."
+        "other": "Meta bu paylaşımla reklama hələ icazə vermir.",
+        "copyrightedMusic": "Bu paylaşımda müəllif hüquqları ilə qorunan musiqi var, ona görə reklam kimi işləyə bilməz."
       },
       "loadMore": "Daha çox yüklə",
       "loadFailed": "Yaradıcı paylaşımları yüklənmədi.",
@@ -12725,10 +12726,18 @@
         "nameRequired": "Reklam üçün ad daxil edin.",
         "nameTooLong": "Ən çox 120 simvol istifadə edin.",
         "budgetRequired": "0-dan böyük büdcə daxil edin.",
-        "countriesRequired": "Ən azı bir ölkə seçin."
+        "countriesRequired": "Ən azı bir ölkə seçin.",
+        "budgetDecimals": "{currency} üçün çox onluq rəqəm var."
       },
       "createDraft": "Reklam yarat",
-      "created": "Tərəfdaşlıq reklamı yaradıldı. O söndürülüb və yalnız siz yandırdıqda işləyir."
+      "created": "Tərəfdaşlıq reklamı yaradıldı. O söndürülüb və yalnız siz yandırdıqda işləyir.",
+      "lookup": {
+        "placeholder": "Paylaşım linki və ya reklam kodu",
+        "find": "Tap",
+        "invalid": "Instagram paylaşım linkini və ya reklam kodunu daxil edin.",
+        "notFound": "Paylaşım tapılmadı. Linki və ya kodu yoxlayın və yaradıcının buna reklama icazə verdiyindən əmin olun."
+      },
+      "defaultName": "Tərəfdaşlıq @{creator} {date}"
     },
     "insights": {
       "title": "Performans",

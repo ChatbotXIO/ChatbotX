@@ -8,6 +8,10 @@ import {
   savePartnershipDraft,
 } from "../lib/partnership-draft-storage"
 
+/** The draft without its key: what the key names. */
+const requestOf = ({ idempotencyKey: _key, ...request }: PartnershipDraft) =>
+  JSON.stringify(request)
+
 /**
  * Keeps the partnership ad form in `sessionStorage` while the dialog is open
  * (restored when it opens, so a reconnect does not lose it). The draft's
@@ -31,10 +35,15 @@ export function usePartnershipDraft(input: {
     const draft = loadPartnershipDraft(identity)
     form.reset(draft)
     savePartnershipDraft(identity, draft)
+    let request = requestOf(draft)
     const subscription = form.watch((_values, { name }) => {
-      if (name && name !== "idempotencyKey") {
+      // An input that reports the value it already holds (a number field
+      // reformatting a restored amount) is not an edit.
+      const current = requestOf(form.getValues())
+      if (name && name !== "idempotencyKey" && current !== request) {
         form.setValue("idempotencyKey", crypto.randomUUID())
       }
+      request = current
       savePartnershipDraft(identity, form.getValues())
     })
     return () => subscription.unsubscribe()

@@ -12649,14 +12649,15 @@
       "description": "Choisissez une publication d'un créateur qui identifie votre marque pour la diffuser comme publicité. La publicité est créée désactivée et ne diffuse que lorsque vous l'activez.",
       "postsLabel": "Publications de créateurs",
       "emptyTitle": "Aucune publication pour le moment",
-      "emptyHint": "Les publications apparaissent ici lorsqu'un créateur identifie votre compte Instagram comme partenaire rémunéré ou vous invite à collaborer sur une publication.",
+      "emptyHint": "Les publications apparaissent ici lorsqu'un créateur identifie votre compte Instagram comme partenaire payant ou vous invite à collaborer, et autorise les publicités sur la publication.",
       "viewPost": "Voir la publication",
       "ready": "Prête pour la publicité",
       "notReady": "Non disponible pour la publicité",
       "reasons": {
         "pending": "Le créateur n'a pas encore approuvé les publicités pour ce post.",
         "revoked": "Le créateur a retiré l'autorisation de publicité pour ce post.",
-        "other": "Meta n'autorise pas encore les publicités avec ce post."
+        "other": "Meta n'autorise pas encore les publicités avec ce post.",
+        "copyrightedMusic": "Cette publication contient de la musique protégée par des droits d'auteur : elle ne peut pas servir de publicité."
       },
       "loadMore": "Charger plus",
       "loadFailed": "Impossible de charger les publications de créateurs.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Saisissez un nom pour l'annonce.",
         "nameTooLong": "Utilisez 120 caractères maximum.",
         "budgetRequired": "Saisissez un budget supérieur à 0.",
-        "countriesRequired": "Choisissez au moins un pays."
+        "countriesRequired": "Choisissez au moins un pays.",
+        "budgetDecimals": "Trop de décimales pour {currency}."
       },
       "createDraft": "Créer la publicité",
-      "created": "Publicité en partenariat créée. Elle est désactivée et ne diffuse que lorsque vous l'activez."
+      "created": "Publicité en partenariat créée. Elle est désactivée et ne diffuse que lorsque vous l'activez.",
+      "lookup": {
+        "placeholder": "Lien ou code d'annonce",
+        "find": "Rechercher",
+        "invalid": "Saisissez un lien de publication Instagram ou un code d'annonce.",
+        "notFound": "Aucune publication trouvée. Vérifiez le lien ou le code, et assurez-vous que le créateur autorise les publicités dessus."
+      },
+      "defaultName": "Partenariat @{creator} {date}"
     },
     "insights": {
       "title": "Performance",

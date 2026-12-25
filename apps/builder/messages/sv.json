@@ -12649,14 +12649,15 @@
       "description": "Välj ett inlägg från en skapare som taggar ditt varumärke för att köra det som annons. Annonsen skapas avstängd och körs först när du slår på den.",
       "postsLabel": "Skaparinlägg",
       "emptyTitle": "Inga inlägg ännu",
-      "emptyHint": "Inlägg visas här när en skapare taggar ditt Instagram-konto som betald partner eller bjuder in dig att samarbeta i ett inlägg.",
+      "emptyHint": "Inlägg visas här när en skapare taggar ditt Instagram-konto som betald partner eller bjuder in dig att samarbeta och tillåter annonser på inlägget.",
       "viewPost": "Visa inlägg",
       "ready": "Redo för annonser",
       "notReady": "Inte tillgängligt för annonser",
       "reasons": {
         "pending": "Skaparen har inte godkänt annonser för det här inlägget ännu.",
         "revoked": "Skaparen har återkallat tillståndet för annonser med det här inlägget.",
-        "other": "Meta tillåter inte annonser med det här inlägget ännu."
+        "other": "Meta tillåter inte annonser med det här inlägget ännu.",
+        "copyrightedMusic": "Inlägget har upphovsrättsskyddad musik och kan därför inte köras som annons."
       },
       "loadMore": "Ladda fler",
       "loadFailed": "Det gick inte att ladda skaparinlägg.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Ange ett namn för annonsen.",
         "nameTooLong": "Använd högst 120 tecken.",
         "budgetRequired": "Ange en budget över 0.",
-        "countriesRequired": "Välj minst ett land."
+        "countriesRequired": "Välj minst ett land.",
+        "budgetDecimals": "För många decimaler för {currency}."
       },
       "createDraft": "Skapa annons",
-      "created": "Partnerskapsannonsen har skapats. Den är avstängd och körs först när du slår på den."
+      "created": "Partnerskapsannonsen har skapats. Den är avstängd och körs först när du slår på den.",
+      "lookup": {
+        "placeholder": "Inläggslänk eller annonskod",
+        "find": "Sök",
+        "invalid": "Ange en Instagram-inläggslänk eller en annonskod.",
+        "notFound": "Inget inlägg hittades. Kontrollera länken eller koden och att skaparen tillåter annonser på det."
+      },
+      "defaultName": "Partnerskap @{creator} {date}"
     },
     "insights": {
       "title": "Prestanda",

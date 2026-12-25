@@ -448,7 +448,24 @@ unchanged (`docs/ads-conversion-tracking.md`).
   `/v1/ads/partnership-content`) and `ads.createPartnershipAd` (POST `/v1/ads/partnership-ads`), scope `ads`.
   Needs Advanced Access + App Review for `instagram_branded_content_ads_brand` before anyone outside the app's
   roles can use it. Unverified against a live account: the ad set has no `destination_type` / `promoted_object`
-  (the partnership guides show no ad set body), and the query encoding of `platform_types` / `content_ids`.
+  (the partnership guides show no ad set body), and the query encoding of `platform_types` / `content_ids` /
+  `permalinks` / `ad_codes`.
+  - **Find one post by link or code.** `ads.listPartnershipContent` also takes `permalinks` (Instagram post links,
+    max 50) or `adCodes` (partnership ad codes, max 50): Meta's "direct lookup" parameters, one kind per request
+    and never with `after` (the schema refuses both together); the integration sends only that one parameter,
+    without `platform_types`/`limit`/`after`. The dialog has one input above the list ("paste a post link or
+    partnership ad code", `parsePartnershipLookup` cuts a link to `https://www.instagram.com/<path>/`); the result
+    replaces the list until Clear.
+  - **Budget in the currency's own unit.** `createPartnershipAd.adSet` takes `dailyBudgetAmount` (a decimal string
+    in the ad account's currency: `"50000"` VND, `"10.5"` USD) or the older `dailyBudgetMinorUnits`; when both are
+    sent the amount wins; one of the two is required. `partnershipAdService.createDraft` converts once
+    (`resolveBudget`, using the cached ad account currency and `metaMajorToMinor`, which follows Meta's currency
+    offsets: 1 for `OFFSET_ONE_CURRENCIES`, else 100) and stores and compares the minor units, so the idempotency
+    check sees the same request. More decimals than the currency has answers `partnershipBudgetInvalid` (422),
+    never a rounded budget. The dialog types the amount (`dailyBudgetAmount` in its sessionStorage draft).
+  - **Not-ready reasons** are translated and never Meta's English text: an `eligibility_errors[].code` the Content
+    Discovery page names (today only `REEL_CAN_NOT_BE_BOOSTED_COPY_RIGHTED_MUSIC`) first, then the permission
+    status, then a generic reason. A picked post fills an empty Name with "Hợp tác @creator dd/mm".
 - `buildMessagingAdsToolPath` builds every link to the list or to one account, and the OAuth return for
   Click-to-Message goes back to that account.
 

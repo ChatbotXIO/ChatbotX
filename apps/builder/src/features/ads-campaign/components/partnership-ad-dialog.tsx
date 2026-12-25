@@ -1,5 +1,6 @@
 "use client"
 
+import { metaMajorToMinor } from "@chatbotx.io/integration-facebook-ads/messaging-ads/currency"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { InputNumberField } from "@chatbotx.io/ui/components/form/input-number-field"
 import { MultiSelectField } from "@chatbotx.io/ui/components/form/multi-select-field"
@@ -15,24 +16,33 @@ import {
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { ORPCError } from "@orpc/client"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import { adAccountItems } from "@/features/ads/lib/ad-account-items"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
+import { useLegacyPartnershipBudget } from "../hooks/use-legacy-partnership-budget"
 import { usePartnershipDraft } from "../hooks/use-partnership-draft"
 import { adsErrorMessage } from "../lib/ads-reconnect-required"
 import { messagingAdCountryOptions } from "../lib/country-options"
+import {
+  defaultPartnershipAdName,
+  MAX_PARTNERSHIP_AD_NAME_LENGTH,
+} from "../lib/partnership-ad-name"
 import {
   clearPartnershipDraft,
   newPartnershipDraft,
   type PartnershipDraft,
   partnershipDraftSchema,
 } from "../lib/partnership-draft-storage"
+import type { PartnershipLookup } from "../lib/partnership-lookup"
 import { PartnershipContentList } from "./partnership-content-list"
+import { PartnershipLookupField } from "./partnership-lookup-field"
 
 type Props = {
   workspaceId: string
@@ -56,14 +66,25 @@ const partnershipFormSchemaOf = (t: ReturnType<typeof useTranslations>) =>
       .min(1, t("adsCampaign.partnership.validation.nameRequired"))
       .max(120, t("adsCampaign.partnership.validation.nameTooLong")),
     contentId: z.string().min(1, t("adsCampaign.partnership.postRequired")),
-    dailyBudgetMinorUnits: z
-      .number({ error: t("adsCampaign.partnership.validation.budgetRequired") })
-      .int(t("adsCampaign.partnership.validation.budgetRequired"))
-      .positive(t("adsCampaign.partnership.validation.budgetRequired")),
+    // Optional in the type (an empty field is `undefined`), required here.
+    dailyBudgetAmount: z
+      .number()
+      .optional()
+      .refine(
+        (amount) => amount !== undefined && amount > 0,
+        t("adsCampaign.partnership.validation.budgetRequired"),
+      ),
     countries: z
       .array(z.string())
       .min(1, t("adsCampaign.partnership.validation.countriesRequired")),
   })
+
+/**
+ * More decimals than any Meta currency has, so a budget typed or pasted with
+ * too many (10.999 USD, 50000.5 VND) reaches the budgetDecimals check and is
+ * shown as an error instead of being cut silently by the input.
+ */
+const BUDGET_INPUT_DECIMALS = 6
 
 export function PartnershipAdDialog({
   workspaceId,
@@ -75,6 +96,7 @@ export function PartnershipAdDialog({
   isReconnecting,
 }: Props) {
   const t = useTranslations()
+  const [lookup, setLookup] = useState<PartnershipLookup | null>(null)
   const identity = { workspaceId, integrationId }
   const form = useForm<PartnershipDraft>({
     resolver: zodResolver(partnershipFormSchemaOf(t)),
@@ -102,9 +124,49 @@ export function PartnershipAdDialog({
       enabled: open && Boolean(adAccountId),
     }),
   )
+  const currency = accountDetails.data?.currency
+  useLegacyPartnershipBudget({ form, currency })
+  const isLegacyBudgetPending =
+    form.watch("legacyBudgetMinorUnits") !== undefined
+  // Typing waits for the currency (its precision) and for a saved minor-unit
+  // budget to be converted: neither can then overwrite or round what was typed.
+  const isBudgetLocked = !currency || isLegacyBudgetPending
   const close = () => onOpenChange(false)
 
+  const showBudgetDecimalsError = () =>
+    form.setError("dailyBudgetAmount", {
+      message: t("adsCampaign.partnership.validation.budgetDecimals", {
+        currency: currency ?? "",
+      }),
+    })
+
+  /** A picked post names an unnamed ad after its creator and today's date. */
+  const selectPost = (post: { contentId: string; creator?: string }) => {
+    form.setValue("contentId", post.contentId, { shouldValidate: true })
+    if (post.creator && !form.getValues("name").trim()) {
+      form.setValue(
+        "name",
+        defaultPartnershipAdName({
+          creator: post.creator,
+          translate: (values) =>
+            t("adsCampaign.partnership.defaultName", values),
+        }),
+        { shouldValidate: true },
+      )
+    }
+  }
+
   const onSubmit = form.handleSubmit(async (draft) => {
+    const amount = draft.dailyBudgetAmount
+    if (amount === undefined) {
+      // The form schema already shows "enter a budget"; this narrows the type.
+      return
+    }
+    // The server's rule (Meta's offsets), checked here so the seller sees it on the field.
+    if (currency && metaMajorToMinor(String(amount), currency) === null) {
+      showBudgetDecimalsError()
+      return
+    }
     try {
       await client.adsCampaignAPI.createPartnershipAd({
         workspaceId,
@@ -115,7 +177,7 @@ export function PartnershipAdDialog({
         contentId: draft.contentId,
         campaign: { specialAdCategories: ["NONE"] },
         adSet: {
-          dailyBudgetMinorUnits: draft.dailyBudgetMinorUnits,
+          dailyBudgetAmount: String(amount),
           targeting: { countries: draft.countries },
         },
       })
@@ -124,6 +186,13 @@ export function PartnershipAdDialog({
       toast.success(t("adsCampaign.partnership.created"))
       close()
     } catch (error) {
+      if (
+        error instanceof ORPCError &&
+        error.code === "partnershipBudgetInvalid"
+      ) {
+        showBudgetDecimalsError()
+        return
+      }
       // The draft may exist on Meta even though the call failed: show it.
       toast.error(
         adsErrorMessage(error, {
@@ -160,16 +229,18 @@ export function PartnershipAdDialog({
                 <span className="font-medium text-sm">
                   {t("adsCampaign.partnership.postsLabel")}
                 </span>
+                <PartnershipLookupField
+                  lookup={lookup}
+                  onClear={() => setLookup(null)}
+                  onFind={setLookup}
+                />
                 <PartnershipContentList
                   adAccountId={adAccountId}
                   integrationId={integrationId}
                   isReconnecting={isReconnecting}
+                  lookup={lookup}
                   onReconnect={onReconnect}
-                  onSelect={(contentId) =>
-                    form.setValue("contentId", contentId, {
-                      shouldValidate: true,
-                    })
-                  }
+                  onSelect={selectPost}
                   selectedContentId={contentId}
                   workspaceId={workspaceId}
                 />
@@ -182,17 +253,19 @@ export function PartnershipAdDialog({
             )}
             <InputField
               label={t("fields.name.label")}
-              maxLength={120}
+              maxLength={MAX_PARTNERSHIP_AD_NAME_LENGTH}
               name="name"
               required
             />
             <InputNumberField
-              description={t("adsCampaign.fields.dailyBudget.description")}
+              decimalScale={BUDGET_INPUT_DECIMALS}
+              disabled={isBudgetLocked}
+              inputMode="decimal"
               label={t("adsCampaign.fields.dailyBudget.label")}
-              min={accountDetails.data?.minDailyBudgetMinorUnits ?? 1}
-              name="dailyBudgetMinorUnits"
+              min={0}
+              name="dailyBudgetAmount"
               required
-              suffix={accountDetails.data?.currency}
+              suffix={currency}
             />
             <MultiSelectField
               label={t("adsCampaign.fields.countries.label")}

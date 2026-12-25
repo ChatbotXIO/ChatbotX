@@ -12649,14 +12649,15 @@
       "description": "Valitse tekijän julkaisu, jossa brändisi on merkitty, ja aja se mainoksena. Mainos luodaan pois päältä, ja se alkaa pyöriä vasta kun kytket sen päälle.",
       "postsLabel": "Tekijöiden julkaisut",
       "emptyTitle": "Ei vielä julkaisuja",
-      "emptyHint": "Julkaisut näkyvät täällä, kun tekijä merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sinut yhteistyöhön julkaisussa.",
+      "emptyHint": "Julkaisut näkyvät täällä, kun tekijä merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sinut yhteistyöhön ja sallii mainonnan julkaisussa.",
       "viewPost": "Näytä julkaisu",
       "ready": "Valmis mainontaan",
       "notReady": "Ei käytettävissä mainontaan",
       "reasons": {
         "pending": "Tekijä ei ole vielä hyväksynyt mainoksia tälle julkaisulle.",
         "revoked": "Tekijä on peruuttanut mainosluvan tälle julkaisulle.",
-        "other": "Meta ei vielä salli mainoksia tällä julkaisulla."
+        "other": "Meta ei vielä salli mainoksia tällä julkaisulla.",
+        "copyrightedMusic": "Julkaisussa on tekijänoikeuksin suojattua musiikkia, joten sitä ei voi käyttää mainoksena."
       },
       "loadMore": "Lataa lisää",
       "loadFailed": "Tekijöiden julkaisujen lataus epäonnistui.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Anna mainokselle nimi.",
         "nameTooLong": "Käytä enintään 120 merkkiä.",
         "budgetRequired": "Anna budjetti, joka on suurempi kuin 0.",
-        "countriesRequired": "Valitse vähintään yksi maa."
+        "countriesRequired": "Valitse vähintään yksi maa.",
+        "budgetDecimals": "Liian monta desimaalia valuutalle {currency}."
       },
       "createDraft": "Luo mainos",
-      "created": "Kumppanuusmainos luotu. Se on pois päältä ja alkaa pyöriä vasta kun kytket sen päälle."
+      "created": "Kumppanuusmainos luotu. Se on pois päältä ja alkaa pyöriä vasta kun kytket sen päälle.",
+      "lookup": {
+        "placeholder": "Julkaisun linkki tai mainoskoodi",
+        "find": "Hae",
+        "invalid": "Anna Instagram-julkaisun linkki tai mainoskoodi.",
+        "notFound": "Julkaisua ei löytynyt. Tarkista linkki tai koodi ja varmista, että tekijä sallii mainonnan siinä."
+      },
+      "defaultName": "Kumppanuus @{creator} {date}"
     },
     "insights": {
       "title": "Suorituskyky",

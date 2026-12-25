@@ -26,6 +26,15 @@ export interface NumberInputProps
   getInputRef?: ((el: HTMLInputElement | null) => void) | Ref<HTMLInputElement>
 }
 
+/** The digits after the decimal point of a number as written (`4.1` is 1). */
+const decimalsOf = (n: number): number => String(n).split(".")[1]?.length ?? 0
+
+/** `value + delta` without float noise (4.1 - 1 is 3.1, not 3.0999999999999996): never more decimals than either operand had. */
+const addExactly = (value: number, delta: number): number =>
+  Number(
+    (value + delta).toFixed(Math.max(decimalsOf(value), decimalsOf(delta))),
+  )
+
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
   (
     {
@@ -75,7 +84,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleIncrement = useCallback(() => {
       const nextValue = clampValue(
-        value === undefined ? (stepper ?? 1) : value + (stepper ?? 1),
+        addExactly(value ?? 0, stepper ?? 1),
       )
 
       setValue(nextValue)
@@ -84,7 +93,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleDecrement = useCallback(() => {
       const nextValue = clampValue(
-        value === undefined ? -(stepper ?? 1) : value - (stepper ?? 1),
+        addExactly(value ?? 0, -(stepper ?? 1)),
       )
 
       setValue(nextValue)
@@ -172,7 +181,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             variant="outline"
             type="button"
             onClick={handleIncrement}
-            disabled={value === max}
+            disabled={props.disabled || value === max}
           >
             <ChevronUp size={15} />
           </Button>
@@ -182,7 +191,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             variant="outline"
             type="button"
             onClick={handleDecrement}
-            disabled={value === min}
+            disabled={props.disabled || value === min}
           >
             <ChevronDown size={15} />
           </Button>

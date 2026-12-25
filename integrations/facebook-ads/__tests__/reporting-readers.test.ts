@@ -4,6 +4,8 @@ import { listReportingAdAccounts } from "../src/apis/ad-accounts"
 import {
   listAccountAdSets,
   listAccountCampaigns,
+  metaCurrencyDecimals,
+  metaMajorToMinor,
   metaMinorToMajor,
 } from "../src/apis/ad-entities"
 import { listAccountAds, listAdsByIds } from "../src/apis/ads"
@@ -309,6 +311,28 @@ describe("campaign and ad set inventory", () => {
     expect(metaMinorToMajor(5000, "USD")).toBe(50)
     expect(metaMinorToMajor(50_000, "VND")).toBe(50_000)
     expect(metaMinorToMajor(300, "twd")).toBe(300)
+  })
+
+  test("the allowed decimals are Meta's, not ISO's (TWD has two ISO decimals but offset 1)", () => {
+    expect(metaCurrencyDecimals("USD")).toBe(2)
+    expect(metaCurrencyDecimals("vnd")).toBe(0)
+    expect(metaCurrencyDecimals("TWD")).toBe(0)
+    expect(metaMajorToMinor("100.50", "TWD")).toBeNull()
+  })
+
+  test("a typed amount becomes minor units exactly, never rounded", () => {
+    expect(metaMajorToMinor("50000", "VND")).toBe(50_000)
+    expect(metaMajorToMinor("50000.0", "vnd")).toBe(50_000)
+    expect(metaMajorToMinor("10", "USD")).toBe(1000)
+    expect(metaMajorToMinor("10.5", "USD")).toBe(1050)
+    expect(metaMajorToMinor("0.07", "USD")).toBe(7)
+    expect(metaMajorToMinor("1.10", "USD")).toBe(110)
+    expect(metaMajorToMinor("500", "JPY")).toBe(500)
+    expect(metaMajorToMinor("50.5", "VND")).toBeNull()
+    expect(metaMajorToMinor("10.005", "USD")).toBeNull()
+    expect(metaMajorToMinor("ten", "USD")).toBeNull()
+    expect(metaMajorToMinor("-5", "USD")).toBeNull()
+    expect(metaMajorToMinor("99999999999999999999", "USD")).toBeNull()
   })
 })
 

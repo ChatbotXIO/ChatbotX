@@ -12649,14 +12649,15 @@
       "description": "Vælg en skabers opslag, der tagger dit brand, for at køre det som annonce. Annoncen oprettes slået fra og kører først, når du slår den til.",
       "postsLabel": "Skaberopslag",
       "emptyTitle": "Ingen opslag endnu",
-      "emptyHint": "Opslag vises her, når en skaber tagger din Instagram-konto som betalt partner eller inviterer dig til at samarbejde om et opslag.",
+      "emptyHint": "Opslag vises her, når en skaber tagger din Instagram-konto som betalt partner eller inviterer dig til at samarbejde og tillader annoncer på opslaget.",
       "viewPost": "Se opslag",
       "ready": "Klar til annoncer",
       "notReady": "Ikke tilgængelig til annoncer",
       "reasons": {
         "pending": "Skaberen har endnu ikke godkendt annoncer for dette opslag.",
         "revoked": "Skaberen har trukket tilladelsen til annoncer for dette opslag tilbage.",
-        "other": "Meta tillader endnu ikke annoncer med dette opslag."
+        "other": "Meta tillader endnu ikke annoncer med dette opslag.",
+        "copyrightedMusic": "Opslaget har ophavsretligt beskyttet musik og kan derfor ikke køre som annonce."
       },
       "loadMore": "Indlæs flere",
       "loadFailed": "Skaberopslag kunne ikke indlæses.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Indtast et navn til annoncen.",
         "nameTooLong": "Brug højst 120 tegn.",
         "budgetRequired": "Indtast et budget over 0.",
-        "countriesRequired": "Vælg mindst ét land."
+        "countriesRequired": "Vælg mindst ét land.",
+        "budgetDecimals": "For mange decimaler til {currency}."
       },
       "createDraft": "Opret annonce",
-      "created": "Partnerskabsannoncen er oprettet. Den er slået fra og kører først, når du slår den til."
+      "created": "Partnerskabsannoncen er oprettet. Den er slået fra og kører først, når du slår den til.",
+      "lookup": {
+        "placeholder": "Opslagslink eller annoncekode",
+        "find": "Find",
+        "invalid": "Indtast et Instagram-opslagslink eller en annoncekode.",
+        "notFound": "Intet opslag fundet. Tjek linket eller koden, og sørg for, at skaberen tillader annoncer på det."
+      },
+      "defaultName": "Partnerskab @{creator} {date}"
     },
     "insights": {
       "title": "Ydeevne",
