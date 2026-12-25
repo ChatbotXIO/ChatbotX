@@ -129,7 +129,7 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dc
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 +export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.js b/dist/index.js
-index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e6dba65e7 100644
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f371439353 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -475,6 +475,7 @@ var Listener = class extends import_node_events.EventEmitter {
@@ -185,16 +185,93 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1210,7 +1211,7 @@ function resolveChromePath(chromePath) {
+@@ -1210,7 +1211,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
 -async function launchChrome(chromePath, userAgent) {
++// A browser identity that agrees with itself: the real Chrome version and the host's own OS in the user agent,
++// the client hints and navigator.platform, Google Chrome's brands, and a usual GPU instead of SwiftShader.
++function chromeVersion(chromePath) {
++  try {
++    const out = (0, import_node_child_process.execFileSync)(chromePath, ["--version"], { encoding: "utf8", timeout: 1e4, stdio: ["ignore", "pipe", "ignore"] });
++    const m = /(\d+)\.\d+\.\d+\.\d+/.exec(String(out));
++    return m ? { major: m[1], full: m[0] } : null;
++  } catch {
++    return null;
++  }
++}
++function browserIdentity(chromePath) {
++  // The user agent carries the major version only (as Chrome's own does); the client hints the full one.
++  const version = chromeVersion(chromePath) ?? { major: "156", full: "156.0.0.0" };
++  const major = version.major;
++  const os = process.platform === "darwin" ? {
++    ua: "Macintosh; Intel Mac OS X 10_15_7",
++    hint: "macOS",
++    nav: "MacIntel",
++    version: "14.6.1",
++    gpu: { vendor: "Google Inc. (Apple)", renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)" }
++  } : process.platform === "win32" ? {
++    ua: "Windows NT 10.0; Win64; x64",
++    hint: "Windows",
++    nav: "Win32",
++    version: "10.0.0",
++    gpu: { vendor: "Google Inc. (Intel)", renderer: "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)" }
++  } : {
++    ua: "X11; Linux x86_64",
++    hint: "Linux",
++    nav: "Linux x86_64",
++    version: "6.8.0",
++    gpu: { vendor: "Google Inc. (Intel)", renderer: "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)" }
++  };
++  const brands = [
++    { brand: "Google Chrome", version: major },
++    { brand: "Chromium", version: major },
++    { brand: "Not_A Brand", version: "24" }
++  ];
++  return {
++    userAgent: `Mozilla/5.0 (${os.ua}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
++    platform: os.nav,
++    gpu: os.gpu,
++    metadata: {
++      brands,
++      fullVersionList: brands.map((b) => ({ brand: b.brand, version: b.version === major ? version.full : `${b.version}.0.0.0` })),
++      fullVersion: version.full,
++      platform: os.hint,
++      platformVersion: os.version,
++      architecture: process.arch === "arm64" ? "arm" : "x86",
++      model: "",
++      mobile: false,
++      bitness: "64",
++      wow64: false
++    }
++  };
++}
++// Runs in every page before its own scripts: WebGL names the identity's GPU, not the server's software renderer.
++function gpuOverrideJs(gpu) {
++  return `(() => {
++  const names = { 37445: ${JSON.stringify(gpu.vendor)}, 37446: ${JSON.stringify(gpu.renderer)} };
++  for (const ctx of [self.WebGLRenderingContext, self.WebGL2RenderingContext]) {
++    if (!ctx) continue;
++    const original = ctx.prototype.getParameter;
++    ctx.prototype.getParameter = new Proxy(original, {
++      apply: (target, self, args) => (args[0] in names ? names[args[0]] : Reflect.apply(target, self, args)),
++    });
++  }
++})()`;
++}
++// A desktop screen at least as large as the window (headless reports 800x600 under a 1280x900 window).
++var SCREEN = { width: 1920, height: 1080 };
 +async function launchChrome(chromePath, userAgent, proxyServer, hostResolverRules, timezone) {
    const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
    const proc = (0, import_node_child_process.spawn)(
      chromePath,
-@@ -1228,9 +1229,15 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1225,12 +1298,20 @@ async function launchChrome(chromePath, userAgent) {
+       // Containers run as root — Chromium requires disabling the sandbox.
+       "--no-sandbox",
+       "--window-size=1280,900",
++      // Without this navigator.webdriver is true: a browser driven by automation.
++      "--disable-blink-features=AutomationControlled",
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
@@ -211,18 +288,42 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1266,13 +1273,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1264,15 +1345,51 @@ async function launchChrome(chromePath, userAgent) {
+ 
+ // src/auth/qr-login.ts
  async function loginQR(opts) {
-   const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
+-  const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
++  const chromePath = resolveChromePath(opts.chromePath);
++  // A UA the caller sets is kept as it is; otherwise one identity that agrees with itself.
++  const identity = opts.userAgent ? null : browserIdentity(chromePath);
++  const userAgent = opts.userAgent || identity?.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
 -  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
-+  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules, opts.proxy?.timezone);
++  const { proc, ws, dir } = await launchChrome(chromePath, userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules, opts.proxy?.timezone);
    let cdp = null;
    try {
      cdp = await openTab(ws);
      const tab = cdp;
      await tab.send("Network.enable");
      await tab.send("Page.enable");
++    if (identity) {
++      await tab.send("Emulation.setUserAgentOverride", {
++        userAgent,
++        // navigator.languages lists this as it is: no q-values.
++        acceptLanguage: "en-US,en",
++        platform: identity.platform,
++        userAgentMetadata: identity.metadata
++      }).catch(() => void 0);
++      await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: gpuOverrideJs(identity.gpu) }).catch(() => void 0);
++    }
++    await tab.send("Emulation.setDeviceMetricsOverride", {
++      width: 0,
++      height: 0,
++      deviceScaleFactor: 0,
++      mobile: false,
++      screenWidth: SCREEN.width,
++      screenHeight: SCREEN.height
++    }).catch(() => void 0);
 +    if (opts.proxy && (opts.proxy.username || opts.proxy.password)) {
 +      // Chrome takes no credentials in --proxy-server: answer the proxy's challenge over CDP.
 +      const proxyAuth = opts.proxy;
@@ -241,7 +342,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1286,10 +1308,33 @@ async function loginQR(opts) {
+@@ -1286,10 +1403,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -276,7 +377,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1352,6 +1397,16 @@ async function loginQR(opts) {
+@@ -1352,6 +1492,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -293,7 +394,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1366,6 +1421,10 @@ async function loginQR(opts) {
+@@ -1366,6 +1516,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");
@@ -305,7 +406,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..ed2be678804137ceba0c77a051e4687e
                scanned = true;
                opts.onEvent?.({ type: "scanned" });
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707ee654d84 100644
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457faebf7006 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -432,6 +432,7 @@ var Listener = class extends EventEmitter {
@@ -361,16 +462,102 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1167,7 +1168,7 @@ function resolveChromePath(chromePath) {
+@@ -1114,7 +1115,7 @@ async function openTab(browserWs) {
+ }
+ 
+ // src/auth/chrome.ts
+-import { spawn } from "child_process";
++import { execFileSync, spawn } from "child_process";
+ import { existsSync } from "fs";
+ import { mkdtemp, rm } from "fs/promises";
+ import { tmpdir } from "os";
+@@ -1167,7 +1168,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
 -async function launchChrome(chromePath, userAgent) {
++// A browser identity that agrees with itself: the real Chrome version and the host's own OS in the user agent,
++// the client hints and navigator.platform, Google Chrome's brands, and a usual GPU instead of SwiftShader.
++function chromeVersion(chromePath) {
++  try {
++    const out = execFileSync(chromePath, ["--version"], { encoding: "utf8", timeout: 1e4, stdio: ["ignore", "pipe", "ignore"] });
++    const m = /(\d+)\.\d+\.\d+\.\d+/.exec(String(out));
++    return m ? { major: m[1], full: m[0] } : null;
++  } catch {
++    return null;
++  }
++}
++function browserIdentity(chromePath) {
++  // The user agent carries the major version only (as Chrome's own does); the client hints the full one.
++  const version = chromeVersion(chromePath) ?? { major: "156", full: "156.0.0.0" };
++  const major = version.major;
++  const os = process.platform === "darwin" ? {
++    ua: "Macintosh; Intel Mac OS X 10_15_7",
++    hint: "macOS",
++    nav: "MacIntel",
++    version: "14.6.1",
++    gpu: { vendor: "Google Inc. (Apple)", renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)" }
++  } : process.platform === "win32" ? {
++    ua: "Windows NT 10.0; Win64; x64",
++    hint: "Windows",
++    nav: "Win32",
++    version: "10.0.0",
++    gpu: { vendor: "Google Inc. (Intel)", renderer: "ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)" }
++  } : {
++    ua: "X11; Linux x86_64",
++    hint: "Linux",
++    nav: "Linux x86_64",
++    version: "6.8.0",
++    gpu: { vendor: "Google Inc. (Intel)", renderer: "ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (KBL GT2), OpenGL 4.6)" }
++  };
++  const brands = [
++    { brand: "Google Chrome", version: major },
++    { brand: "Chromium", version: major },
++    { brand: "Not_A Brand", version: "24" }
++  ];
++  return {
++    userAgent: `Mozilla/5.0 (${os.ua}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`,
++    platform: os.nav,
++    gpu: os.gpu,
++    metadata: {
++      brands,
++      fullVersionList: brands.map((b) => ({ brand: b.brand, version: b.version === major ? version.full : `${b.version}.0.0.0` })),
++      fullVersion: version.full,
++      platform: os.hint,
++      platformVersion: os.version,
++      architecture: process.arch === "arm64" ? "arm" : "x86",
++      model: "",
++      mobile: false,
++      bitness: "64",
++      wow64: false
++    }
++  };
++}
++// Runs in every page before its own scripts: WebGL names the identity's GPU, not the server's software renderer.
++function gpuOverrideJs(gpu) {
++  return `(() => {
++  const names = { 37445: ${JSON.stringify(gpu.vendor)}, 37446: ${JSON.stringify(gpu.renderer)} };
++  for (const ctx of [self.WebGLRenderingContext, self.WebGL2RenderingContext]) {
++    if (!ctx) continue;
++    const original = ctx.prototype.getParameter;
++    ctx.prototype.getParameter = new Proxy(original, {
++      apply: (target, self, args) => (args[0] in names ? names[args[0]] : Reflect.apply(target, self, args)),
++    });
++  }
++})()`;
++}
++// A desktop screen at least as large as the window (headless reports 800x600 under a 1280x900 window).
++var SCREEN = { width: 1920, height: 1080 };
 +async function launchChrome(chromePath, userAgent, proxyServer, hostResolverRules, timezone) {
    const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
    const proc = spawn(
      chromePath,
-@@ -1185,9 +1186,15 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1182,12 +1255,20 @@ async function launchChrome(chromePath, userAgent) {
+       // Containers run as root — Chromium requires disabling the sandbox.
+       "--no-sandbox",
+       "--window-size=1280,900",
++      // Without this navigator.webdriver is true: a browser driven by automation.
++      "--disable-blink-features=AutomationControlled",
        "--lang=vi-VN",
        // The default headless UA contains "HeadlessChrome" — replace it with a normal UA.
        `--user-agent=${userAgent}`,
@@ -387,18 +574,42 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1223,13 +1230,28 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1221,15 +1302,51 @@ async function launchChrome(chromePath, userAgent) {
+ 
+ // src/auth/qr-login.ts
  async function loginQR(opts) {
-   const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
+-  const userAgent = opts.userAgent || DEFAULT_USER_AGENT;
++  const chromePath = resolveChromePath(opts.chromePath);
++  // A UA the caller sets is kept as it is; otherwise one identity that agrees with itself.
++  const identity = opts.userAgent ? null : browserIdentity(chromePath);
++  const userAgent = opts.userAgent || identity?.userAgent || DEFAULT_USER_AGENT;
    const maxRefresh = opts.maxRefresh ?? 3;
 -  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent);
-+  const { proc, ws, dir } = await launchChrome(resolveChromePath(opts.chromePath), userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules, opts.proxy?.timezone);
++  const { proc, ws, dir } = await launchChrome(chromePath, userAgent, opts.proxy?.server, opts.proxy?.hostResolverRules, opts.proxy?.timezone);
    let cdp = null;
    try {
      cdp = await openTab(ws);
      const tab = cdp;
      await tab.send("Network.enable");
      await tab.send("Page.enable");
++    if (identity) {
++      await tab.send("Emulation.setUserAgentOverride", {
++        userAgent,
++        // navigator.languages lists this as it is: no q-values.
++        acceptLanguage: "en-US,en",
++        platform: identity.platform,
++        userAgentMetadata: identity.metadata
++      }).catch(() => void 0);
++      await tab.send("Page.addScriptToEvaluateOnNewDocument", { source: gpuOverrideJs(identity.gpu) }).catch(() => void 0);
++    }
++    await tab.send("Emulation.setDeviceMetricsOverride", {
++      width: 0,
++      height: 0,
++      deviceScaleFactor: 0,
++      mobile: false,
++      screenWidth: SCREEN.width,
++      screenHeight: SCREEN.height
++    }).catch(() => void 0);
 +    if (opts.proxy && (opts.proxy.username || opts.proxy.password)) {
 +      // Chrome takes no credentials in --proxy-server: answer the proxy's challenge over CDP.
 +      const proxyAuth = opts.proxy;
@@ -417,7 +628,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1243,10 +1265,33 @@ async function loginQR(opts) {
+@@ -1243,10 +1360,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -452,7 +663,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1309,6 +1354,16 @@ async function loginQR(opts) {
+@@ -1309,6 +1449,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -469,7 +680,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..c07e2945af80acff01be7b31ebd62707
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1323,6 +1378,10 @@ async function loginQR(opts) {
+@@ -1323,6 +1473,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");

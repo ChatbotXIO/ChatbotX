@@ -286,11 +286,16 @@ export class TiktokQrVerifier {
     return { answer, cancel: () => settle(null) }
   }
 
-  /** The methods TikTok offers, once its check shows (empty if it never does). */
-  async waitForMethods(): Promise<TiktokVerifyMethod[]> {
+  /**
+   * The methods TikTok offers, once its check shows (empty if it does not
+   * within `timeoutMs`, by default the screen timeout).
+   */
+  async waitForMethods(
+    timeoutMs = this.options.screenTimeoutMs,
+  ): Promise<TiktokVerifyMethod[]> {
     const state = await this.waitFor(
       (current) => current.screen === "home" && current.methods.length > 0,
-      this.options.screenTimeoutMs,
+      timeoutMs,
     )
     return (state?.methods ?? []).map((method, index) => ({
       index,
