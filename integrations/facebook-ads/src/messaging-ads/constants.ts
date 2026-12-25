@@ -318,6 +318,15 @@ export const PARTNERSHIP_PLATFORM_INSTAGRAM = "INSTAGRAM" as const
 /** Paired with `billing_event=IMPRESSIONS` on Meta's billing-events page. */
 export const PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL = "POST_ENGAGEMENT" as const
 
+/**
+ * The engagement happens on the boosted post ("On your ad" in Ads Manager).
+ * Without it Meta took the ad set as a website one and refused the ad with
+ * #100/2446383 "requires an external website URL" (live, 2026-12-25).
+ * `ON_POST` is the ENGAGEMENT value in Meta's outcome-objective changelog:
+ * https://developers.facebook.com/docs/graph-api/changelog/non-versioned-changes/jan-31-2022/
+ */
+export const PARTNERSHIP_AD_SET_DESTINATION_TYPE = "ON_POST" as const
+
 /** `branded_content.ad_format` 1: renders both identities (the documented default). */
 export const PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES = 1 as const
 

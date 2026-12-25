@@ -24,6 +24,7 @@ import { mapWithConcurrency } from "@chatbotx.io/utils"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertTriangleIcon,
+  HandshakeIcon,
   Loader2Icon,
   PlusIcon,
   UnplugIcon,
@@ -298,14 +299,17 @@ export function MessagingAdsBox({
                   type="button"
                   variant="outline"
                 >
+                  <HandshakeIcon className="size-4" />
                   {t("adsCampaign.partnership.cta")}
                 </Button>
               )}
+              {/* Outline, red text only: a solid red button out-shouted Create ad; the confirm dialog guards it. */}
               <Button
+                className="text-destructive hover:text-destructive"
                 onClick={() => setDisconnectOpen(true)}
                 size="sm"
                 type="button"
-                variant="destructive"
+                variant="outline"
               >
                 <UnplugIcon className="size-4" />
                 {t("actions.disconnect")}

@@ -12668,7 +12668,7 @@
   },
   "adsCampaign": {
     "title": "Ads",
-    "createCta": "Create Ad",
+    "createCta": "Create ad",
     "prereq": {
       "notConnected": "Connect Facebook Ads to create messaging ads for this channel.",
       "connectCta": "Connect Facebook Ads"

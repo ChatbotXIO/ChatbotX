@@ -369,9 +369,10 @@ describe("createPartnershipAdSet", () => {
       daily_budget: 2000,
       billing_event: "IMPRESSIONS",
       optimization_goal: "POST_ENGAGEMENT",
+      // Without it Meta refused the ad as needing a website URL.
+      destination_type: "ON_POST",
       status: "PAUSED",
     })
-    expect(body).not.toHaveProperty("destination_type")
     expect(body).not.toHaveProperty("promoted_object")
   })
 })

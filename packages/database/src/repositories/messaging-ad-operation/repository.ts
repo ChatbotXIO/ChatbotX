@@ -188,6 +188,8 @@ export const messagingAdOperationRepository = {
     return tx.query.messagingAdOperationModel.findMany({
       where: {
         workspaceId: input.workspaceId,
+        // A deleted ad is kept (history, idempotency key) but no longer listed.
+        publishState: { ne: "deleted" },
         ...(input.channel ? { channel: input.channel } : {}),
         ...(input.integrationWhatsappId
           ? { integrationWhatsappId: input.integrationWhatsappId }

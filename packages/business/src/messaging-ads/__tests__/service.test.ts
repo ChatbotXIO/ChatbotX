@@ -1116,6 +1116,29 @@ describe("deleteOperation — stored-image cleanup", () => {
     )
   })
 
+  test("keeps why the create failed: the delete writes only the publish state", async () => {
+    const record = storedImageRecord({
+      metaCampaignId: "camp_1",
+      lastError: "Meta: the ad account has no payment method.",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.deleteOperation({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    for (const [input] of mocks.updatePublishState.mock.calls) {
+      expect(input).toMatchObject({
+        lastError: "Meta: the ad account has no payment method.",
+      })
+    }
+  })
+
   test("never touches storage for a legacy imageHash record", async () => {
     const record = baseRecord({
       metaCampaignId: "camp_1",
