@@ -118,6 +118,9 @@ describe("PartnershipContentList", () => {
   test.each([
     ["PENDING", "pending"],
     ["REVOKED", "revoked"],
+    ["unauthorized", "pending"],
+    ["check_status", "pending"],
+    ["revoked", "revoked"],
     ["DECLINED", "other"],
     [undefined, "other"],
   ])("a %s post shows the translated reason, not Meta's text", (status, reason) => {

@@ -323,7 +323,7 @@ export const PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES = 1 as const
 
 /** Content Discovery fields; every one is listed in the field table of the API page. */
 export const PARTNERSHIP_CONTENT_FIELDS =
-  "content_id,permalink,caption,media_type,creation_time,author{display_name,ig_user_id},ad_usage,partnership_info{ad_eligibility,permission_status,eligibility_errors{code,message,severity}}"
+  "content_id,permalink,caption,media_type,creation_time,author{display_name,ig_user_id},ad_usage,partnership_info{tagged_partner{ig_user_id,fb_page_id},ad_eligibility,permission_status,eligibility_errors{code,message,severity}}"
 
-/** Ad eligibility value meaning Meta accepts the post in an ad. */
+/** Ad eligibility value meaning Meta accepts the post in an ad (compared without case: the API sends `ad_ready`). */
 export const PARTNERSHIP_AD_READY = "AD_READY" as const
