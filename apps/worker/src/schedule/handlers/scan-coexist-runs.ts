@@ -90,6 +90,14 @@ const coexistRunEnqueuers = {
     )
     return Promise.resolve()
   },
+  // Same: driven by the account's listener (`tiktok-personal/history-sync.ts`).
+  tiktokPersonal: (run) => {
+    log.warn(
+      { runId: run.id },
+      "scanCoexistRuns: TikTok personal runs are driven by the listener",
+    )
+    return Promise.resolve()
+  },
 } satisfies Record<CoexistChannel, CoexistRunEnqueuer>
 
 async function enqueueRun(

@@ -44,6 +44,15 @@ export type ConnectSessionRequest<T extends CredentialType> = {
   userId: string
   sessionId: string
   credentialType: T
+  /**
+   * Asked when the owner has no `credentialType` credential: `true` accepts the
+   * session anyway (the channel's own fallback, e.g. an account-owned app).
+   * The resolved credential itself is only an existence check here.
+   */
+  credentialFallback?: (input: {
+    session: ConnectSessionModel
+    ownerId: string
+  }) => Promise<boolean>
   /** The provider this caller expects the session to belong to — a mismatch is treated the same as a missing session, see below. */
   expectedProvider: IntegrationType
   brandingChannel: ChannelType
@@ -249,7 +258,15 @@ export async function resolveConnectSession<T extends CredentialType>(
     }),
     resolveTenantSettings({ workspaceId: workspace.id }),
   ])
-  if (!credential) {
+  if (
+    !(
+      credential ||
+      (await props.credentialFallback?.({
+        session,
+        ownerId: workspace.ownerId,
+      }))
+    )
+  ) {
     throw credentialMissingException(
       "App credentials are not configured for this workspace.",
     )

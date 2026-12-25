@@ -76,6 +76,12 @@ type ConnectionProviderCommon<IAuth extends AuthValue> = {
   candidateToConfig?: (auth: IAuth) => Record<string, unknown>
   verify: Handler<{ auth: IAuth }, ConnectionHealth>
   isRevokedTokenError?: (error: unknown) => boolean
+  /**
+   * The stored auth is a credential a person pasted and only a person can
+   * replace (a Meta System User page token): refresh and OAuth reconnect refuse
+   * it instead of exchanging or overwriting it.
+   */
+  isManualTokenAuth?: (auth: IAuth) => boolean
   webhook?: {
     subscribe: Handler<{ auth: IAuth }, void>
     unsubscribe: Handler<{ auth: IAuth }, void>

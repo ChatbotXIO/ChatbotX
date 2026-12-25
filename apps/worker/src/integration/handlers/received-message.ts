@@ -49,6 +49,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import { toContactInfoCaptureTypes } from "@chatbotx.io/business/detect-contact-info"
+import { decodeTrackingLinkRef } from "@chatbotx.io/business/referral"
 import {
   type ChannelType,
   type CommentAutomationType,
@@ -1282,7 +1283,13 @@ export const receiveMessage = async (
     contactInbox: { id: contactInbox.id, contactId: contactInbox.contactId },
   })
 
-  if (ref && canAutomate) {
+  // A tracking-link ref only logs the ad click (no flow runs), so it is not an
+  // automation: a standby copy or an SMS keyword still counts the click. The
+  // workspace must still be active, as for every other write of this job.
+  if (
+    ref &&
+    (canAutomate || (isWorkspaceActive && decodeTrackingLinkRef(ref) !== null))
+  ) {
     await integrationQueue.add(
       IntegrationJobAction.runRef,
       {
@@ -1293,6 +1300,11 @@ export const receiveMessage = async (
           ref,
           messageId: createdMessage?.id,
           isNewContact,
+          occurredAt: (
+            createdMessage?.createdAt ??
+            parsedMessage.occurredAt ??
+            new Date()
+          ).toISOString(),
         },
       },
       getAdRefJobOptions({
@@ -3825,6 +3837,7 @@ const createNewContactAndContactInbox = async (props: {
   // `referral` belongs on the ContactInbox, never on the Contact row.
   const {
     referral: _incomingReferral,
+    trackingLinkRef: _incomingTrackingLinkRef,
     profileSnapshot: incomingSnapshot,
     ...incomingContactFields
   } = incomingContact
@@ -3845,6 +3858,7 @@ const createNewContactAndContactInbox = async (props: {
   // Attribution the channel can only read through this profile call (Zalo
   // `dynamic_param`): stored on the ContactInbox, never on the Contact.
   let lookupReferral: MessageReferral | null = null
+  let lookupTrackingLinkRef: string | null = null
   let isProfileLookedUp = false
   if (hasOnDemandProfileApi(inbox.channel as ChannelType)) {
     const integrationType =
@@ -3877,11 +3891,13 @@ const createNewContactAndContactInbox = async (props: {
         const {
           profileSnapshot: resolvedProfileSnapshot,
           referral: resolvedReferral,
+          trackingLinkRef: resolvedTrackingLinkRef,
           ...profile
         } = userProfile
         profileSnapshot = resolvedProfileSnapshot
         snapshotObservedAt = lookupStartedAt
         lookupReferral = resolvedReferral ?? null
+        lookupTrackingLinkRef = resolvedTrackingLinkRef ?? null
         isProfileLookedUp = true
         // The independent profile lookup can fail while the snapshot (which also
         // carries the handle) succeeds, so fall back to it.
@@ -4068,6 +4084,7 @@ const createNewContactAndContactInbox = async (props: {
       inbox,
       contactInbox,
       referral: lookupReferral,
+      trackingLinkRef: lookupTrackingLinkRef,
     })
   }
 

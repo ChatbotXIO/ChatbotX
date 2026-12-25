@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import {
   type ChannelType,
+  type ClickedAdSelector,
   CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   type ContactBotPauseKindFilterValue,
@@ -37,6 +38,7 @@ import {
   contactIdentifierFilterFields,
   getExactMatchField,
 } from "@chatbotx.io/utils/contact-identifier"
+import { channelLabel } from "@/features/inboxes/lib/channel-label"
 import { languageOptions } from "@/features/integration-whatsapp/message-templates/type"
 import type { PipelineOptionsResponse } from "@/features/pipelines/schema/resource"
 import {
@@ -959,6 +961,73 @@ export const formatCtwaRetargetChipLabel = (
     " · ",
   )
 }
+
+const MIDNIGHT_CLOCK = "00:00:00"
+
+/** Whether `date` is a midnight (to the millisecond) on the clock of `timeZone`. */
+const isMidnightIn = (date: Date, timeZone: string): boolean =>
+  date.getUTCMilliseconds() === 0 &&
+  new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date) === MIDNIGHT_CLOCK
+
+/**
+ * The selector's range as the viewer reads it, in the workspace's `timeZone`
+ * (the one the Ads report took its days in): `to` is exclusive, so the last
+ * instant shown is `to` minus 1 ms. Whole days there show as dates, anything
+ * else as dates with times, in `locale`.
+ */
+export const formatClickedAdSelectorRange = (
+  adClick: Pick<ClickedAdSelector, "from" | "to">,
+  locale: string,
+  timeZone: string,
+): string => {
+  const start = new Date(adClick.from)
+  const endExclusive = new Date(adClick.to)
+  const wholeDays =
+    isMidnightIn(start, timeZone) && isMidnightIn(endExclusive, timeZone)
+  const options: Intl.DateTimeFormatOptions = wholeDays
+    ? { dateStyle: "medium", timeZone }
+    : { dateStyle: "medium", timeStyle: "short", timeZone }
+  return new Intl.DateTimeFormat(locale, options).formatRange(
+    start,
+    new Date(endExclusive.getTime() - 1),
+  )
+}
+
+/**
+ * Read-only chip label for an exact `clickedAd` condition (`adClick`, built
+ * by the Ads page's "see contacts who clicked this ad" link): network, ad
+ * key or "Ad unknown" (the Ads report's wording), the click's campaign when
+ * set ("Campaign unknown" for none), the inclusive range, then channel and
+ * inboxes when narrowed.
+ */
+export const formatClickedAdSelectorLabel = (
+  adClick: ClickedAdSelector,
+  t: (key: string, values?: Record<string, number>) => string,
+  locale: string,
+  timeZone: string,
+): string =>
+  [
+    `${t("condition.fields.clickedAd")}: ${t(`condition.fields.adProviders.${adClick.network}`)}`,
+    adClick.adKey ?? t("ads.attributed.row.unknownAd"),
+    ...(adClick.campaignId === undefined
+      ? []
+      : [adClick.campaignId ?? t("ads.attributed.row.unknownCampaign")]),
+    formatClickedAdSelectorRange(adClick, locale, timeZone),
+    ...(adClick.channel ? [channelLabel(adClick.channel)] : []),
+    ...(adClick.inboxIds
+      ? [
+          t("condition.clickedAdSelector.inboxCount", {
+            count: adClick.inboxIds.length,
+          }),
+        ]
+      : []),
+  ].join(" · ")
 
 // Depth-first so grouped sources (e.g. assignee agents/teams under `children`)
 // resolve the same as flat ones.

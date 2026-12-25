@@ -2,6 +2,7 @@ import { findOrFail } from "@chatbotx.io/database/client"
 import {
   type IntegrationWhatsappClientResource,
   integrationWhatsappRepository,
+  type ManualWhatsappWebhookSetup,
 } from "@chatbotx.io/database/repositories"
 import { integrationWhatsappModel } from "@chatbotx.io/database/schema"
 import type { IntegrationWhatsappModel } from "@chatbotx.io/database/types"
@@ -16,6 +17,22 @@ export const listIntegrationWhatsapps = async (
     )
 
   return { data, pageCount: 1 }
+}
+
+/**
+ * Webhook values of the manually connected numbers, keyed by integration id.
+ * Includes each verify token, so only the settings UI (superAdmin) may call it:
+ * never put it in a list shared with the public API.
+ */
+export const listManualWhatsappWebhookSetups = async (
+  props: Pick<IntegrationWhatsappModel, "workspaceId">,
+): Promise<Record<string, ManualWhatsappWebhookSetup>> => {
+  const rows =
+    await integrationWhatsappRepository.listManualWebhookSetupsByWorkspaceId(
+      props.workspaceId,
+    )
+
+  return Object.fromEntries(rows.map((row) => [row.id, row]))
 }
 
 // Returns the FULL row, including the encrypted `auth` and `capiAccessToken`

@@ -3,12 +3,14 @@ import { and, type DatabaseClient, eq } from "../../client"
 import {
   integrationInstagramModel,
   integrationMessengerModel,
+  integrationTiktokPersonalModel,
   integrationWhatsappModel,
   integrationZaloPersonalModel,
 } from "../../schema"
 import type {
   IntegrationInstagramModel,
   IntegrationMessengerModel,
+  IntegrationTiktokPersonalModel,
   IntegrationWhatsappModel,
   IntegrationZaloPersonalModel,
 } from "../../types"
@@ -26,6 +28,7 @@ export type CoexistIntegrationRow =
   | (IntegrationInstagramModel & { channel: "instagram" })
   | (IntegrationWhatsappModel & { channel: "whatsapp" })
   | (IntegrationZaloPersonalModel & { channel: "zaloPersonal" })
+  | (IntegrationTiktokPersonalModel & { channel: "tiktokPersonal" })
 
 type IntegrationAccessInput = {
   tx: DatabaseClient
@@ -82,6 +85,16 @@ export const integrationLookups = {
       where: { id: integrationId, workspaceId },
     })
     return row ? { ...row, channel: "zaloPersonal" } : null
+  },
+  tiktokPersonal: async ({
+    tx,
+    workspaceId,
+    integrationId,
+  }: IntegrationAccessInput): Promise<CoexistIntegrationRow | null> => {
+    const row = await tx.query.integrationTiktokPersonalModel.findFirst({
+      where: { id: integrationId, workspaceId },
+    })
+    return row ? { ...row, channel: "tiktokPersonal" } : null
   },
 } satisfies Record<
   CoexistChannel,
@@ -185,6 +198,30 @@ export const integrationUpdates = {
       .returning()
     return row ? { ...row, channel: "zaloPersonal" } : null
   },
+  tiktokPersonal: async ({
+    tx,
+    workspaceId,
+    integrationId,
+    enabled,
+    aiReadsSyncedHistory,
+  }: IntegrationUpdateInput): Promise<CoexistIntegrationRow | null> => {
+    const [row] = await tx
+      .update(integrationTiktokPersonalModel)
+      .set({
+        coexistEnabled: enabled,
+        ...(aiReadsSyncedHistory === undefined
+          ? {}
+          : { coexistAiReadsSyncedHistory: aiReadsSyncedHistory }),
+      })
+      .where(
+        and(
+          eq(integrationTiktokPersonalModel.id, integrationId),
+          eq(integrationTiktokPersonalModel.workspaceId, workspaceId),
+        ),
+      )
+      .returning()
+    return row ? { ...row, channel: "tiktokPersonal" } : null
+  },
 } satisfies Record<
   CoexistChannel,
   (input: IntegrationUpdateInput) => Promise<CoexistIntegrationRow | null>
@@ -266,6 +303,22 @@ export const integrationLocks = {
       )
       .for("update")
   },
+  tiktokPersonal: async ({
+    tx,
+    workspaceId,
+    integrationId,
+  }: IntegrationAccessInput): Promise<void> => {
+    await tx
+      .select({ id: integrationTiktokPersonalModel.id })
+      .from(integrationTiktokPersonalModel)
+      .where(
+        and(
+          eq(integrationTiktokPersonalModel.id, integrationId),
+          eq(integrationTiktokPersonalModel.workspaceId, workspaceId),
+        ),
+      )
+      .for("update")
+  },
 } satisfies Record<
   CoexistChannel,
   (input: IntegrationAccessInput) => Promise<void>
@@ -312,6 +365,17 @@ export const integrationIdsByInbox = {
     inboxId,
   }: IntegrationInboxInput): Promise<string | null> => {
     const row = await tx.query.integrationZaloPersonalModel.findFirst({
+      columns: { id: true },
+      where: { inboxId, workspaceId },
+    })
+    return row?.id ?? null
+  },
+  tiktokPersonal: async ({
+    tx,
+    workspaceId,
+    inboxId,
+  }: IntegrationInboxInput): Promise<string | null> => {
+    const row = await tx.query.integrationTiktokPersonalModel.findFirst({
       columns: { id: true },
       where: { inboxId, workspaceId },
     })

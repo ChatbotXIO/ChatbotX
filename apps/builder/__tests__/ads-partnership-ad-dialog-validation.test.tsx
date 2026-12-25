@@ -95,9 +95,9 @@ describe("PartnershipAdDialog validation", () => {
         />,
       )
     })
-    // The budget field starts at 0; it is the only input holding that value.
-    const budget = Array.from(document.body.querySelectorAll("input")).find(
-      (input) => input.value === "0",
+    // The budget field starts empty; it is the only input with a minimum.
+    const budget = document.body.querySelector(
+      'input[min="0"]',
     ) as HTMLInputElement
     expect(budget).toBeDefined()
     const setValue = Object.getOwnPropertyDescriptor(

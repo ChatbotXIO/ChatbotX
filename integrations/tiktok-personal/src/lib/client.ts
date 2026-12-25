@@ -1,6 +1,13 @@
 import { type API, TikTok } from "tca-js"
 import type { TiktokPersonalAuthValue } from "../schema"
 import { toTiktokPersonalChannelError } from "./error-mapper"
+import {
+  buildTiktokProxyOptions,
+  readTiktokProxyUrl,
+  type TiktokProxyVet,
+  type VettedTiktokProxy,
+  vetTiktokProxyUrl,
+} from "./proxy"
 import { readTiktokPersonalSession } from "./session"
 
 /**
@@ -17,19 +24,50 @@ type CachedApi = { fingerprint: string; api: Promise<API>; expiresAt: number }
 const apiCache = new Map<string, CachedApi>()
 
 /**
- * Identifies the stored session: a new QR login re-encrypts with a fresh IV,
- * so a cached login from the old cookies is never reused.
+ * Identifies the stored session and proxy: a new QR login re-encrypts with a
+ * fresh IV, and a new proxy list (or a switch to another proxy of it)
+ * changes the proxy part, so a cached login from the old cookies, or one
+ * going out through the old proxy, is never reused.
  */
 const sessionFingerprint = (auth: TiktokPersonalAuthValue): string =>
-  `${auth.session.iv}:${auth.session.tag}`
+  [
+    auth.session.iv,
+    auth.session.tag,
+    auth.proxy
+      ? `${auth.proxy.iv}:${auth.proxy.tag}:${auth.proxyActive ?? 0}`
+      : "direct",
+  ].join(":")
 
-/** Logs in with the stored session, without the per-process cache. */
+/**
+ * A tca-js client going out through `proxy` (every HTTP call and the
+ * message socket), connecting to the address it was vetted at, or through
+ * the server's own address without one.
+ */
+export const createTiktokClient = (proxy?: VettedTiktokProxy | null): TikTok =>
+  new TikTok({
+    timeoutMs: REQUEST_TIMEOUT_MS,
+    ...buildTiktokProxyOptions(proxy),
+  })
+
+/**
+ * Logs in with the stored session, through the account's own proxy when it
+ * has one, without the per-process cache. The stored proxy is vetted again
+ * for this client (its name may resolve elsewhere now): a private or
+ * unresolvable address fails the login as a network error.
+ */
 export const loginWithSession = async (
   auth: TiktokPersonalAuthValue,
+  options: { vet?: TiktokProxyVet } = {},
 ): Promise<API> => {
-  const session = await readTiktokPersonalSession(auth)
+  const [session, proxyUrl] = await Promise.all([
+    readTiktokPersonalSession(auth),
+    readTiktokProxyUrl(auth),
+  ])
   try {
-    return await new TikTok({ timeoutMs: REQUEST_TIMEOUT_MS }).login({
+    const proxy = proxyUrl
+      ? await vetTiktokProxyUrl(proxyUrl, options.vet)
+      : null
+    return await createTiktokClient(proxy).login({
       cookies: session.cookies,
       userAgent: session.userAgent,
       ticketGuard: session.ticketGuard,

@@ -3,8 +3,8 @@ import {
   debugToken,
   getFacebookUser,
   MESSENGER_REUSE_REQUIRED_SCOPES,
-  toAppAccessToken,
 } from "@chatbotx.io/integration-messenger"
+import { toAppAccessToken } from "@chatbotx.io/sdk"
 
 export type FacebookSsoReuse =
   | {

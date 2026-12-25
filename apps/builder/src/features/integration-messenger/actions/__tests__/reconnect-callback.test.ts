@@ -81,6 +81,7 @@ vi.mock("@chatbotx.io/integration-messenger/apis/page", () => ({
 
 vi.mock("@chatbotx.io/sdk", () => ({
   AuthType: { oauth2: "oauth2" },
+  toAppAccessToken,
 }))
 
 // ---------------------------------------------------------------------------
@@ -102,6 +103,9 @@ vi.mock("@/lib/integration-user-info", () => ({
 // must be loaded with `await import()` after they register, or it would pick
 // up the real, unmocked dependencies.
 // ---------------------------------------------------------------------------
+const { connectionManualTokenUpdateRequiredException } = await import(
+  "@chatbotx.io/business/errors"
+)
 const { reconnectMessengerHandler } = await import("../reconnect-callback")
 
 const WORKSPACE_ID = "100"
@@ -174,6 +178,28 @@ describe("reconnectMessengerHandler — Part 1: transaction atomicity", () => {
     expect(updateAuth).toHaveBeenCalledWith(
       expect.objectContaining({ tx: SENTINEL_TX }),
     )
+  })
+
+  test("writes with oauthOnly so a late login can never overwrite a pasted System User token", async () => {
+    await invoke()
+
+    expect(updateAuth).toHaveBeenCalledWith(
+      expect.objectContaining({ oauthOnly: true }),
+    )
+  })
+
+  test("a Page converted to a pasted token mid-flow fails the reconnect before branding or re-subscription", async () => {
+    updateAuth.mockRejectedValue(connectionManualTokenUpdateRequiredException())
+    commitReconnect.mockImplementation(async ({ writeAuth }) => {
+      await writeAuth(SENTINEL_TX)
+    })
+
+    const result = await invoke()
+
+    expect(result).toEqual({ status: "error", reason: "systemUserPage" })
+    expect(seedReconnectBranding).not.toHaveBeenCalled()
+    expect(subscribePageToAppWebhook).not.toHaveBeenCalled()
+    expect(runReconnectFanOut).not.toHaveBeenCalled()
   })
 
   test("propagates a commitReconnect failure (e.g. channelLimitReached from the inbox re-check) as a failed reconnect", async () => {

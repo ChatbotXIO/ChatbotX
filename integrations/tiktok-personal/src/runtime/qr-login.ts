@@ -1,9 +1,32 @@
-import { loginQR, TikTok, TikTokError } from "tca-js"
+import {
+  type API,
+  type Credentials,
+  loginQR,
+  type QrLoginPage,
+  TikTokError,
+} from "tca-js"
+import { createTiktokClient } from "../lib/client"
+import { logger } from "../lib/logger"
+import { toTiktokQrLoginProxy, type VettedTiktokProxy } from "../lib/proxy"
 import type { TiktokPersonalSession } from "../schema"
 import { tiktokTicketGuardSchema } from "../schema"
+import {
+  probeTiktokQrBrowser,
+  summarizeTiktokPassportResponse,
+} from "./qr-diagnostics"
+import { TiktokQrVerifier, type TiktokVerifyMethod } from "./qr-verify"
 
 /** Upper bound for one whole login: scan, confirm on the phone, log in. */
 export const TIKTOK_QR_LOGIN_DEADLINE_MS = 3 * 60 * 1000
+/**
+ * Once TikTok asks to verify the identity, the login gets this long from
+ * then: time to open the email or SMS, type the code, and try again.
+ */
+export const TIKTOK_QR_VERIFY_DEADLINE_MS = 10 * 60 * 1000
+
+/** TikTok's QR-check errors: verify the identity in the page / solve a captcha. */
+const IDV_REQUIRED = 2135
+const CAPTCHA_REQUIRED = 2022
 /** A TikTok QR lives about a minute; the page renews it this many times. */
 const QR_MAX_REFRESH = 2
 /** Assumed lifetime of a QR when TikTok does not say. */
@@ -21,6 +44,10 @@ export type TiktokQrLoginFailure =
   | "browserMissing"
   /** Logged in, but TikTok did not hand over the keys it signs sends with. */
   | "ticketGuardMissing"
+  /** TikTok wants a captcha solved after the scan: nobody can, headless. */
+  | "captchaRequired"
+  /** TikTok wants another check after the scan that this cannot drive. */
+  | "verifyUnsupported"
 
 export class TiktokQrLoginError extends Error {
   readonly reason: TiktokQrLoginFailure
@@ -44,6 +71,19 @@ export type TiktokQrLoginResult = {
 
 const nonEmpty = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null
+
+/** The names of the cookies a login handed over, never their values. */
+const cookieNamesOf = (cookies: Credentials["cookies"]): string[] => {
+  if (typeof cookies === "string") {
+    return cookies
+      .split(";")
+      .map((pair) => pair.split("=")[0]?.trim() ?? "")
+      .filter(Boolean)
+  }
+  return Array.isArray(cookies)
+    ? cookies.map((cookie) => cookie.name)
+    : Object.keys(cookies)
+}
 
 const toQrLoginError = (error: unknown): TiktokQrLoginError => {
   if (error instanceof TiktokQrLoginError) {
@@ -71,16 +111,42 @@ const toQrLoginError = (error: unknown): TiktokQrLoginError => {
 }
 
 /**
+ * Handles TikTok's identity check after the scan: given the methods TikTok
+ * offers and the verifier driving its page, it lets the person pick one and
+ * type the code or password, until the login ends (`signal`). The login
+ * then completes by itself once TikTok accepts the check.
+ */
+export type TiktokQrVerifyHandler = (input: {
+  verifier: TiktokQrVerifier
+  methods: TiktokVerifyMethod[]
+  deadline: Date
+  signal: AbortSignal
+}) => Promise<void>
+
+/**
  * Runs one QR login in a headless Chrome (TikTok's QR API needs the page's
  * own signatures). `onEvent` reports each QR image (a data URL) and the scan;
  * the promise settles with the new session or a `TiktokQrLoginError`. The
  * Chrome binary comes from `CHROME_PATH` or the usual install paths.
+ * `proxy`: Chrome, and the login right after the scan, go out through it
+ * (to the address it was vetted at), so TikTok sees the account sign in from
+ * the proxy's country, the same address every later call of the account uses.
  */
 export const runTiktokQrLogin = async (input: {
   onEvent: (event: TiktokQrLoginEvent) => void | Promise<void>
+  /** Without one, a login TikTok wants verified fails as `verifyUnsupported`. */
+  onVerify?: TiktokQrVerifyHandler
   signal?: AbortSignal
+  proxy?: VettedTiktokProxy | null
+  /** The proxy's time zone (`lookupTiktokProxyTimezone`): Chrome runs in it. */
+  timezone?: string | null
+  /** Fields every log line of this login carries (e.g. the login's id). */
+  logContext?: Record<string, unknown>
 }): Promise<TiktokQrLoginResult> => {
+  const log = input.logContext ? logger.child(input.logContext) : logger
   const controller = new AbortController()
+  // Ends the identity check's handler with the login, however it ends.
+  const verifyController = new AbortController()
   const onAbort = () => controller.abort()
   if (input.signal?.aborted) {
     throw new TiktokQrLoginError("cancelled", "QR login was cancelled")
@@ -97,21 +163,125 @@ export const runTiktokQrLogin = async (input: {
       })
   }
 
+  // Why the login was ended from here (TikTok asked for something it cannot get).
+  let failure: { reason: TiktokQrLoginFailure; message: string } | null = null
+  const fail = (reason: TiktokQrLoginFailure, message: string) => {
+    failure ??= { reason, message }
+    controller.abort()
+  }
+  let page: QrLoginPage | null = null
+  let verifying = false
+  const startVerify = (loginPage: QrLoginPage) => {
+    const deadline = new Date(Date.now() + TIKTOK_QR_VERIFY_DEADLINE_MS)
+    loginPage.extendTimeout(TIKTOK_QR_VERIFY_DEADLINE_MS)
+    const verifier = new TiktokQrVerifier(loginPage)
+    log.info("TikTok asks to verify the identity after the QR scan")
+    verifier
+      .waitForMethods()
+      .then(async (methods) => {
+        log.info(
+          {
+            methods: methods.map((method) => ({
+              kind: method.kind,
+              label: method.label,
+            })),
+          },
+          "TikTok identity check methods offered",
+        )
+        if (methods.length === 0 || !input.onVerify) {
+          fail("verifyUnsupported", "TikTok's identity check did not show")
+          return
+        }
+        await input.onVerify({
+          verifier,
+          methods,
+          deadline,
+          signal: verifyController.signal,
+        })
+      })
+      .catch((error: unknown) => {
+        log.warn({ err: error }, "TikTok identity check handler failed")
+        fail("verifyUnsupported", "TikTok's identity check could not be driven")
+      })
+  }
+  const onQrError = (errorCode: number) => {
+    if (verifying) {
+      return
+    }
+    verifying = true
+    if (errorCode === IDV_REQUIRED && page) {
+      startVerify(page)
+      return
+    }
+    if (errorCode === CAPTCHA_REQUIRED) {
+      fail("captchaRequired", "TikTok asks for a captcha after the QR scan")
+      return
+    }
+    fail(
+      "verifyUnsupported",
+      `TikTok answered the QR check with error ${errorCode}`,
+    )
+  }
+
+  // Once the page shows its first QR, what it tells a site about this
+  // browser is logged: the facts TikTok judges the login by.
+  let probed = false
+  let qrCount = 0
+  const probeBrowser = () => {
+    if (probed || !page) {
+      return
+    }
+    probed = true
+    probeTiktokQrBrowser(page)
+      .then((browser) => {
+        log.info({ browser }, "TikTok QR login browser as the page sees it")
+      })
+      .catch(() => undefined)
+  }
+
   let credentials: Awaited<ReturnType<typeof loginQR>>
   try {
     credentials = await loginQR({
       signal: controller.signal,
       timeoutMs: TIKTOK_QR_LOGIN_DEADLINE_MS,
       maxRefresh: QR_MAX_REFRESH,
+      ...(input.proxy
+        ? { proxy: toTiktokQrLoginProxy(input.proxy, input.timezone) }
+        : {}),
+      onPage: (loginPage) => {
+        page = loginPage
+        // Every TikTok sign-in answer but the QR polls (identity check,
+        // codes sent, login), as code and description only.
+        loginPage.onResponse((url, body) => {
+          log.info(
+            { tiktok: summarizeTiktokPassportResponse(url, body) },
+            "TikTok passport answer during the QR login",
+          )
+        })
+      },
       onEvent: (event) => {
-        if (event.type === "qr") {
+        if (event.type === "qrError") {
+          log.info(
+            { errorCode: event.errorCode, description: event.description },
+            "TikTok QR check answered with an error",
+          )
+          onQrError(event.errorCode)
+        } else if (event.type === "qr") {
+          qrCount += 1
+          log.info({ qrCount }, "TikTok QR code shown")
+          probeBrowser()
           report({
             type: "qr",
             image: event.image,
             expiresAt: event.expiresAt || Date.now() + TIKTOK_QR_LIFETIME_MS,
           })
         } else if (event.type === "scanned") {
+          log.info("TikTok QR code scanned on the phone")
           report({ type: "scanned" })
+        } else if (event.type === "confirmed") {
+          // Only logged: the cookies and signing keys are read next, and a
+          // login that never gets past here shows where it stopped.
+          log.info("TikTok QR login confirmed on the phone")
         }
       },
     })
@@ -119,11 +289,27 @@ export const runTiktokQrLogin = async (input: {
     if (reportFailed) {
       throw new TiktokQrLoginError("failed", "Could not publish the QR code")
     }
+    // A failure decided here wins over the abort it caused.
+    const decided = failure as {
+      reason: TiktokQrLoginFailure
+      message: string
+    } | null
+    if (decided && !input.signal?.aborted) {
+      throw new TiktokQrLoginError(decided.reason, decided.message, error)
+    }
     throw toQrLoginError(error)
   } finally {
+    verifyController.abort()
     input.signal?.removeEventListener("abort", onAbort)
   }
 
+  log.info(
+    {
+      cookieNames: cookieNamesOf(credentials.cookies),
+      hasTicketGuard: Boolean(credentials.ticketGuard),
+    },
+    "TikTok QR login handed over the session",
+  )
   const ticketGuard = tiktokTicketGuardSchema.safeParse(credentials.ticketGuard)
   if (!ticketGuard.success) {
     throw new TiktokQrLoginError(
@@ -131,9 +317,9 @@ export const runTiktokQrLogin = async (input: {
       "TikTok did not provide the request-signing keys; sends would be blocked",
     )
   }
-  let api: Awaited<ReturnType<TikTok["login"]>>
+  let api: API
   try {
-    api = await new TikTok().login(credentials)
+    api = await createTiktokClient(input.proxy).login(credentials)
   } catch (error) {
     throw toQrLoginError(error)
   }

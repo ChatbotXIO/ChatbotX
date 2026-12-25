@@ -1,10 +1,19 @@
 import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { describe, expect, test } from "vitest"
 import { listReportingAdAccounts } from "../src/apis/ad-accounts"
+import {
+  listAccountAdSets,
+  listAccountCampaigns,
+  metaCurrencyDecimals,
+  metaMajorToMinor,
+  metaMinorToMajor,
+} from "../src/apis/ad-entities"
 import { listAccountAds, listAdsByIds } from "../src/apis/ads"
 import {
   getAccountInsights,
   getAdInsights,
+  getAdSetInsights,
+  getCampaignInsights,
   getCompleteAdInsights,
 } from "../src/apis/insights"
 import { DEFAULT_API_VERSION } from "../src/constants"
@@ -83,6 +92,247 @@ describe("getCompleteAdInsights", () => {
     expect(truncated).toBe(true)
     expect(data).toHaveLength(3)
     expect(calls).toBe(2)
+  })
+})
+
+const METRIC_FIELDS =
+  "account_currency,spend,impressions,reach,frequency,clicks,ctr,cpc,cpm,inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,actions,action_values,purchase_roas"
+
+describe("level insights", () => {
+  const capture = () => {
+    const seen: URLSearchParams[] = []
+    server.use(
+      http.get(`${BASE}/act_9/insights`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams)
+        return HttpResponse.json({ data: [] })
+      }),
+    )
+    return seen
+  }
+
+  test.each([
+    ["campaign", getCampaignInsights, "campaign_id,campaign_name"],
+    [
+      "adset",
+      getAdSetInsights,
+      "campaign_id,campaign_name,adset_id,adset_name",
+    ],
+    [
+      "ad",
+      getCompleteAdInsights,
+      "campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name",
+    ],
+  ] as const)("level=%s asks for its identity and the full metric set over the whole range", async (level, read, identity) => {
+    const seen = capture()
+
+    await read(input)
+
+    expect(seen).toHaveLength(1)
+    const params = seen[0]
+    expect(params?.get("level")).toBe(level)
+    expect(params?.get("fields")).toBe(`${identity},${METRIC_FIELDS}`)
+    expect(params?.get("time_range")).toBe(JSON.stringify(range))
+    expect(params?.has("time_increment")).toBe(false)
+  })
+
+  test("reads each metric from its one action type; missing stays null, zero stays zero", async () => {
+    server.use(
+      http.get(`${BASE}/act_9/insights`, () =>
+        HttpResponse.json({
+          data: [
+            {
+              campaign_id: "c1",
+              spend: "20",
+              clicks: "9",
+              reach: "100",
+              frequency: "1.5",
+              inline_link_clicks: "4",
+              inline_link_click_ctr: "0.4",
+              cost_per_inline_link_click: "5",
+              actions: [
+                { action_type: "purchase", value: "7" },
+                { action_type: "omni_purchase", value: "3" },
+                {
+                  action_type: "offsite_conversion.fb_pixel_purchase",
+                  value: "3",
+                },
+                { action_type: "lead", value: "0" },
+                {
+                  action_type: "onsite_conversion.messaging_first_reply",
+                  value: "6",
+                },
+                {
+                  action_type: MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+                  value: "8",
+                },
+              ],
+              action_values: [
+                { action_type: "purchase", value: "700" },
+                { action_type: "omni_purchase", value: "300" },
+              ],
+              purchase_roas: [
+                { action_type: "omni_purchase", value: "15" },
+                { action_type: "purchase", value: "35" },
+              ],
+            },
+            { campaign_id: "c2", spend: "0" },
+          ],
+        }),
+      ),
+    )
+
+    const { data } = await getCampaignInsights(input)
+
+    expect(data[0]).toMatchObject({
+      clicks: 9,
+      reach: 100,
+      frequency: 1.5,
+      linkClicks: 4,
+      linkCtr: 0.4,
+      linkCpc: 5,
+      purchases: 3,
+      purchaseValue: 300,
+      purchaseRoas: 15,
+      leads: 0,
+      newMessagingConversations: 6,
+      conversationsStarted: 8,
+      comments: null,
+    })
+    expect(data[0]).not.toHaveProperty("actions")
+    expect(data[1]).toMatchObject({
+      spend: 0,
+      clicks: 0,
+      reach: null,
+      frequency: null,
+      linkClicks: null,
+      linkCtr: null,
+      linkCpc: null,
+      purchases: null,
+      purchaseValue: null,
+      purchaseRoas: null,
+      leads: null,
+      newMessagingConversations: null,
+      conversationsStarted: null,
+    })
+  })
+})
+
+describe("campaign and ad set inventory", () => {
+  test("campaigns: one paged read with the status, issues and budget fields, no status filter", async () => {
+    let params: URLSearchParams | undefined
+    server.use(
+      http.get(`${BASE}/act_9/campaigns`, ({ request }) => {
+        params = new URL(request.url).searchParams
+        return HttpResponse.json({
+          data: [
+            {
+              id: "c1",
+              name: "C",
+              status: "ACTIVE",
+              effective_status: "WITH_ISSUES",
+              issues_info: [{ error_code: 1, error_summary: "Payment" }],
+              daily_budget: "5000",
+              budget_remaining: "1200",
+            },
+            { id: "c2", daily_budget: "0", lifetime_budget: "90000" },
+            { id: "c3" },
+          ],
+        })
+      }),
+    )
+
+    const { data } = await listAccountCampaigns({
+      accessToken: "T",
+      adAccountId: "act_9",
+    })
+
+    expect(params?.get("fields")).toBe(
+      "id,name,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining",
+    )
+    expect(params?.has("effective_status")).toBe(false)
+    expect(data).toEqual([
+      {
+        id: "c1",
+        name: "C",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "WITH_ISSUES",
+        issues: [{ code: "1", summary: "Payment", message: null }],
+        budget: { period: "daily", amountMinor: 5000, remainingMinor: 1200 },
+      },
+      expect.objectContaining({
+        id: "c2",
+        budget: {
+          period: "lifetime",
+          amountMinor: 90_000,
+          remainingMinor: null,
+        },
+      }),
+      expect.objectContaining({ id: "c3", budget: null, issues: [] }),
+    ])
+  })
+
+  test("ad sets carry their campaign and schedule", async () => {
+    let fields: string | null = null
+    server.use(
+      http.get(`${BASE}/act_9/adsets`, ({ request }) => {
+        fields = new URL(request.url).searchParams.get("fields")
+        return HttpResponse.json({
+          data: [
+            {
+              id: "s1",
+              campaign_id: "c1",
+              start_time: "2026-08-01T00:00:00+0700",
+              issues_info: "unexpected",
+            },
+          ],
+        })
+      }),
+    )
+
+    const { data } = await listAccountAdSets({
+      accessToken: "T",
+      adAccountId: "act_9",
+    })
+
+    expect(fields).toBe(
+      "id,name,campaign_id,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,start_time,end_time",
+    )
+    expect(data[0]).toMatchObject({
+      id: "s1",
+      campaignId: "c1",
+      startTime: "2026-08-01T00:00:00+0700",
+      endTime: null,
+      issues: [],
+      budget: null,
+    })
+  })
+
+  test("budget minor units follow Meta's currency offsets", () => {
+    expect(metaMinorToMajor(5000, "USD")).toBe(50)
+    expect(metaMinorToMajor(50_000, "VND")).toBe(50_000)
+    expect(metaMinorToMajor(300, "twd")).toBe(300)
+  })
+
+  test("the allowed decimals are Meta's, not ISO's (TWD has two ISO decimals but offset 1)", () => {
+    expect(metaCurrencyDecimals("USD")).toBe(2)
+    expect(metaCurrencyDecimals("vnd")).toBe(0)
+    expect(metaCurrencyDecimals("TWD")).toBe(0)
+    expect(metaMajorToMinor("100.50", "TWD")).toBeNull()
+  })
+
+  test("a typed amount becomes minor units exactly, never rounded", () => {
+    expect(metaMajorToMinor("50000", "VND")).toBe(50_000)
+    expect(metaMajorToMinor("50000.0", "vnd")).toBe(50_000)
+    expect(metaMajorToMinor("10", "USD")).toBe(1000)
+    expect(metaMajorToMinor("10.5", "USD")).toBe(1050)
+    expect(metaMajorToMinor("0.07", "USD")).toBe(7)
+    expect(metaMajorToMinor("1.10", "USD")).toBe(110)
+    expect(metaMajorToMinor("500", "JPY")).toBe(500)
+    expect(metaMajorToMinor("50.5", "VND")).toBeNull()
+    expect(metaMajorToMinor("10.005", "USD")).toBeNull()
+    expect(metaMajorToMinor("ten", "USD")).toBeNull()
+    expect(metaMajorToMinor("-5", "USD")).toBeNull()
+    expect(metaMajorToMinor("99999999999999999999", "USD")).toBeNull()
   })
 })
 
@@ -181,19 +431,23 @@ describe("listReportingAdAccounts", () => {
 })
 
 describe("listAccountAds", () => {
-  test("filters out archived and deleted statuses and parses nested campaign/adset", async () => {
+  test("filters out archived and deleted statuses and parses nested campaign/adset, status and review", async () => {
     let statuses: string[] = []
+    let fields: string | null = null
     server.use(
       http.get(`${BASE}/act_9/ads`, ({ request }) => {
         statuses = JSON.parse(
           new URL(request.url).searchParams.get("effective_status") ?? "[]",
         )
+        fields = new URL(request.url).searchParams.get("fields")
         return HttpResponse.json({
           data: [
             {
               id: "ad1",
               name: "A",
-              effective_status: "ACTIVE",
+              status: "ACTIVE",
+              effective_status: "DISAPPROVED",
+              ad_review_feedback: { global: { Policy: "Why" } },
               campaign: { id: "c", name: "C" },
               adset: { id: "s" },
             },
@@ -212,7 +466,16 @@ describe("listAccountAds", () => {
         (status) => status !== "ARCHIVED" && status !== "DELETED",
       ),
     )
-    expect(data[0]).toMatchObject({ campaign: { id: "c" }, adset: { id: "s" } })
+    expect(fields).toBe(
+      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name}",
+    )
+    expect(data[0]).toMatchObject({
+      status: "ACTIVE",
+      campaign: { id: "c" },
+      adset: { id: "s" },
+      issues_info: [],
+      ad_review_feedback: [{ policy: "Policy", message: "Why" }],
+    })
     expect(truncated).toBe(false)
   })
 })

@@ -1,8 +1,5 @@
 import type { AdsPhoneCountMode } from "@chatbotx.io/database/partials"
-import {
-  inboxRepository,
-  workspaceRepository,
-} from "@chatbotx.io/database/repositories"
+import { workspaceRepository } from "@chatbotx.io/database/repositories"
 import {
   advertisingAttributionFactRepository,
   type ConversationCountRow,
@@ -10,10 +7,14 @@ import {
 } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { resolveTimezone } from "../ads-analytics/date-range"
 import { adsSettingsService } from "../ads-settings/service"
-import { ConversionsRequestError } from "../conversions/errors"
 import { factRetentionCutoff, PROVISIONAL_WINDOW_MS } from "./constants"
 import { findCountedSince, findOrdersCountedSince } from "./counted-since"
 import { byNetwork } from "./network-order"
+import {
+  assertWorkspaceInboxes,
+  type Coverage,
+  coverageOf,
+} from "./report-scope"
 import { buildTimeBuckets } from "./time-buckets"
 import { orderMetricsOf } from "./time-report-orders"
 import {
@@ -22,8 +23,6 @@ import {
   type AdsTimeReportInput,
   adsTimeReportInputSchema,
 } from "./time-report-schema"
-
-type Coverage = AdsTimeConversationMetrics["coverage"]
 
 const notCounted = (coverage: Coverage): AdsTimeConversationMetrics => ({
   conversationsFromAds: null,
@@ -86,20 +85,6 @@ const countedMetrics = (input: {
   }
 }
 
-/** The ids must all be inboxes of the workspace, on any channel. */
-const assertWorkspaceInboxes = async (
-  workspaceId: string,
-  inboxIds: string[],
-): Promise<void> => {
-  const found = await inboxRepository.listIdentitiesByIds({
-    workspaceId,
-    ids: inboxIds,
-  })
-  if (found.length !== inboxIds.length) {
-    throw new ConversionsRequestError("invalidInboxIds")
-  }
-}
-
 /**
  * Conversations started, phones captured and orders placed from ads, per time
  * bucket of the workspace's timezone, from the attribution facts. A period that
@@ -131,27 +116,17 @@ export async function getAdsTimeReport(
     timezone,
   })
 
-  const countedSinceText = countedSince?.toISOString() ?? null
-  const ordersCountedSinceText = ordersCountedSince?.toISOString() ?? null
-  // Nothing older than the retention cutoff is kept, so it is not counted.
   const retentionCutoff = factRetentionCutoff()
-  const coverageFor =
-    (since: Date | null, sinceText: string | null) =>
-    (start: Date): Coverage => ({
-      countedSince: sinceText,
-      complete:
-        since !== null &&
-        start >= new Date(Math.max(since.getTime(), retentionCutoff.getTime())),
-    })
-  const coverageOf = coverageFor(countedSince, countedSinceText)
-  const orderCoverageOf = coverageFor(
-    ordersCountedSince,
-    ordersCountedSinceText,
-  )
+  const conversationCoverageOf = (start: Date): Coverage =>
+    coverageOf(countedSince, start, retentionCutoff)
+  const orderCoverageOf = (start: Date): Coverage =>
+    coverageOf(ordersCountedSince, start, retentionCutoff)
   // Counted buckets are the newest ones: a suffix of the list.
-  const counted = buckets.filter((bucket) => coverageOf(bucket.start).complete)
+  const counted = buckets.filter(
+    (bucket) => conversationCoverageOf(bucket.start).complete,
+  )
   const firstCounted = buckets.length - counted.length
-  const totalsCoverage = coverageOf(from)
+  const totalsCoverage = conversationCoverageOf(from)
   const countedForOrders = buckets.filter(
     (bucket) => orderCoverageOf(bucket.start).complete,
   )
@@ -188,7 +163,7 @@ export async function getAdsTimeReport(
   const hasNetworkFilter = input.network !== undefined
   const metricsOf = (index: number | null) => {
     const start = index === null ? from : (buckets[index]?.start ?? from)
-    const coverage = coverageOf(start)
+    const coverage = conversationCoverageOf(start)
     return {
       ...(coverage.complete
         ? countedMetrics({
@@ -211,7 +186,7 @@ export async function getAdsTimeReport(
   return {
     timezone,
     phoneCountMode,
-    countedSince: countedSinceText,
+    countedSince: countedSince?.toISOString() ?? null,
     provisionalSince: new Date(
       Date.now() - PROVISIONAL_WINDOW_MS,
     ).toISOString(),

@@ -80,6 +80,7 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   platformCredentialService: {
     resolveForOwner: vi.fn(async () => null),
+    findOwnerApp: vi.fn(async () => undefined),
   },
   tenantService: {
     resolveVisibleChannels: vi.fn(async () => [

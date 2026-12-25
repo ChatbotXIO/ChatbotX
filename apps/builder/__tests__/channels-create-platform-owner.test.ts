@@ -26,7 +26,7 @@ const {
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
   requireWorkspacePermission: vi.fn(async () => ({
-    targetWorkspace: { tenantId: "workspace-tenant" },
+    targetWorkspace: { tenantId: "workspace-tenant", ownerId: "owner-1" },
   })),
 }))
 
@@ -64,6 +64,7 @@ vi.mock("@chatbotx.io/business", () => ({
   templateInstallIntentService: { clear: vi.fn(async () => undefined) },
   platformCredentialService: {
     resolveForOwner: mockResolveForOwner,
+    findOwnerApp: vi.fn(async () => undefined),
   },
   tenantService: {
     resolveVisibleChannels: mockResolveVisibleChannels,

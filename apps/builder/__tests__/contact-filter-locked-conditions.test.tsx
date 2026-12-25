@@ -17,6 +17,7 @@ const { mockUseContactFilterConfigs } = vi.hoisted(() => ({
 
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => "en",
 }))
 
 vi.mock(
@@ -119,5 +120,43 @@ describe("ContactFilter locked conditions", () => {
     act(() => root.render(<Harness lockedFields={[]} />))
 
     expect(form.getValues("contactFilter.conditions")).toEqual([nameCondition])
+  })
+})
+
+describe("ContactListFilterPanel invalid link filter", () => {
+  test("shows the invalid filter as a removable chip", async () => {
+    const { ContactListFilterPanel } = await import(
+      "@/features/contact-filter/components/contact-list-filter"
+    )
+    mockUseContactFilterConfigs.mockReturnValue({
+      configs: [],
+      conditionOptions: [],
+      operatorLabelByValue: new Map(),
+    })
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    const container = document.createElement("div")
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    const onRemove = vi.fn()
+
+    act(() =>
+      root.render(
+        <ContactListFilterPanel
+          filter={{ operator: "and", conditions: [] }}
+          onFilterChange={() => undefined}
+          onRemoveInvalidFilter={onRemove}
+        />,
+      ),
+    )
+    expect(container.textContent).toContain(
+      "fields.contactFilter.invalidFilter",
+    )
+    act(() =>
+      container.querySelector<HTMLButtonElement>("[aria-label]")?.click(),
+    )
+    expect(onRemove).toHaveBeenCalledOnce()
+
+    act(() => root.unmount())
+    container.remove()
   })
 })

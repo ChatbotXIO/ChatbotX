@@ -22,6 +22,11 @@ export type ContactFilterConditionInput = {
   attribute?: string
   /** Present for `field === "pipelineItem"` conditions; `null` = any pipeline. */
   pipelineId?: string | null
+  /**
+   * Present for an exact `field === "clickedAd"` condition (one ad of one
+   * network in a time range); validated by `clickedAdSelectorSchema`.
+   */
+  adClick?: unknown
   /** Present for `field === "ctwaRetarget"` conditions. */
   segment?: string
   /** Present for `field === "ctwaRetarget"` conditions. */

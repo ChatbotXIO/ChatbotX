@@ -204,6 +204,11 @@ const reportingAdAccountSchema = z.object({
   providerStatus: z
     .number()
     .describe("Meta's raw `account_status` code behind `status`."),
+  selected: z
+    .boolean()
+    .describe(
+      "Whether the Ads menu works with this account (`ads.getSettings` `adAccounts.meta`: null selects every account). Always true unless `includeUnselected` asked for the accounts left out too.",
+    ),
 })
 
 export const reportingAdAccountsSchema = z.object({

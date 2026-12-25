@@ -38,7 +38,7 @@ vi.mock("@chatbotx.io/business", () => ({
   messengerIntegrationService: {
     findAllForTokenRefresh: mocks.findMessengerAll,
     findByIdForWorkspace: mocks.findMessengerByIdForWorkspace,
-    updateAuth: mocks.updateMessengerAuth,
+    saveRefreshedAuth: mocks.updateMessengerAuth,
     markTokenRefreshError: mocks.markMessengerTokenRefreshError,
   },
   instagramIntegrationService: {
@@ -64,6 +64,8 @@ vi.mock("@chatbotx.io/business/error-log", () => ({
 vi.mock("@chatbotx.io/integration-messenger", () => ({
   integration: { refreshAuth: mocks.refreshMessengerAuth },
   isRevokedTokenError: mocks.isMessengerRevokedTokenError,
+  isSystemUserAuth: (auth: { metadata?: { loginType?: string } }) =>
+    auth.metadata?.loginType === "systemUser",
 }))
 vi.mock("@chatbotx.io/integration-instagram", () => ({
   integration: { refreshAuth: mocks.refreshInstagramAuth },
@@ -309,5 +311,46 @@ describe.each(providerCases)("$name token refresh", ({
     const call = updateAuthMock.mock.calls[0] ?? []
     expect(JSON.stringify(call)).toContain(expected)
     expect(mocks.auditRecord).not.toHaveBeenCalled()
+  })
+})
+
+describe("Messenger refresh failures carry the token the attempt started from", () => {
+  test("so a stale failure is not recorded on a Page re-connected or converted meanwhile", async () => {
+    mocks.findMessengerAll.mockResolvedValue([
+      { id: "messenger-1", workspaceId: "ws-1" },
+    ])
+    mocks.findMessengerByIdForWorkspace.mockResolvedValue({
+      auth: { tokens: { accessToken: "current-token" } },
+    })
+    mocks.refreshMessengerAuth.mockRejectedValue(new Error("graph down"))
+
+    await refreshMessengerTokens()
+
+    expect(mocks.markMessengerTokenRefreshError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "messenger-1",
+        expectedAccessToken: "current-token",
+      }),
+    )
+  })
+})
+
+describe("Messenger token refresh skips a pasted System User token", () => {
+  test("a row converted since the selector listed it is skipped after the lock reload", async () => {
+    mocks.findMessengerAll.mockResolvedValue([
+      { id: "messenger-1", workspaceId: "ws-1" },
+    ])
+    mocks.findMessengerByIdForWorkspace.mockResolvedValue({
+      auth: {
+        tokens: { accessToken: "page-token" },
+        metadata: { loginType: "systemUser", systemUserId: "su-1" },
+      },
+    })
+
+    await refreshMessengerTokens()
+
+    expect(mocks.refreshMessengerAuth).not.toHaveBeenCalled()
+    expect(mocks.updateMessengerAuth).not.toHaveBeenCalled()
+    expect(mocks.markMessengerTokenRefreshError).not.toHaveBeenCalled()
   })
 })

@@ -7,8 +7,8 @@ import {
 } from "../ads-conversion/channel-fields"
 import { isValidDateKey } from "./date-range"
 
-const AD_ACCOUNT_ID_MAX_LENGTH = 64
-const META_AD_ACCOUNT_ID_RE = /^act_\d+$/
+export const AD_ACCOUNT_ID_MAX_LENGTH = 64
+export const META_AD_ACCOUNT_ID_RE = /^act_\d+$/
 export const CURRENCY_RE = /^[A-Z]{3}$/
 export const MAX_SEARCH_LENGTH = 100
 export const MAX_PER_PAGE = 100
@@ -33,7 +33,7 @@ export const adStatusSchema = z.enum([
 export type AdStatus = z.infer<typeof adStatusSchema>
 
 /** A row's status; `unknown` is an ad with delivery whose status Meta did not return. */
-const rowStatusSchema = z.enum([...adStatusSchema.options, "unknown"])
+export const rowStatusSchema = z.enum([...adStatusSchema.options, "unknown"])
 
 export const adReportSortKeySchema = z.enum([
   "spend",
@@ -190,19 +190,142 @@ export type ParsedAdPerformanceReportInput = z.output<
   typeof adPerformanceReportInputSchema
 >
 
-/** Spend and ratios of one ad or of the whole account; a ratio is null when Meta omits it or its denominator is 0. */
-const metricsShape = {
+/**
+ * The network's own numbers of one ad, ad set, campaign or account. A ratio is
+ * null when Meta omits it or its denominator is 0; an action count is null
+ * when Meta sends no entry for it (0 only when Meta says 0). `clicks`, `ctr`
+ * and `cpc` are all clicks; the `link*` fields are link clicks. `reach` and
+ * `frequency` are never added up.
+ */
+export const networkMetricsShape = {
   spend: z.number(),
   impressions: z.number(),
   reach: z.number().nullable(),
-  clicks: z.number(),
-  ctr: z.number().nullable(),
-  cpc: z.number().nullable(),
+  frequency: z
+    .number()
+    .nullable()
+    .describe("Impressions per person reached; null when summed."),
+  clicks: z.number().describe("All clicks (Meta `clicks`)."),
+  ctr: z.number().nullable().describe("All-click CTR, in percent."),
+  cpc: z.number().nullable().describe("Cost per click, all clicks."),
   cpm: z.number().nullable(),
-  messagingConversationsStarted: z.number().nullable(),
+  linkClicks: z
+    .number()
+    .nullable()
+    .describe("Link clicks (Meta `inline_link_clicks`)."),
+  linkCtr: z
+    .number()
+    .nullable()
+    .describe("Link-click CTR, in percent (Meta `inline_link_click_ctr`)."),
+  linkCpc: z
+    .number()
+    .nullable()
+    .describe("Cost per link click (Meta `cost_per_inline_link_click`)."),
+  messagingConversationsStarted: z
+    .number()
+    .nullable()
+    .describe(
+      "Meta `onsite_conversion.messaging_conversation_started_7d` actions.",
+    ),
+  newMessagingConversations: z
+    .number()
+    .nullable()
+    .describe("Meta `onsite_conversion.messaging_first_reply` actions."),
+  leads: z
+    .number()
+    .nullable()
+    .describe(
+      "Every Meta `lead` action: Meta's number, not the contacts counted from conversations.",
+    ),
+  purchases: z.number().nullable().describe("Meta `omni_purchase` actions."),
+  purchaseValue: z
+    .number()
+    .nullable()
+    .describe("Meta `omni_purchase` action value, in the report currency."),
+  purchaseRoas: z
+    .number()
+    .nullable()
+    .describe(
+      "Meta purchase ROAS (`purchase_roas` of `omni_purchase`); recomputed as purchase value / spend when summed.",
+    ),
+  comments: z.number().nullable().describe("Meta `comment` actions."),
+}
+export type NetworkMetrics = z.infer<z.ZodObject<typeof networkMetricsShape>>
+
+/**
+ * A network's own extra columns: Google's conversion columns (stage 1 PR 4)
+ * and TikTok's two conversation numbers (PR 5), null for a network that has
+ * none. Only the attribution report has them; the older reports keep
+ * `networkMetricsShape`.
+ */
+export const conversionMetricsShape = {
+  conversions: z
+    .number()
+    .nullable()
+    .describe(
+      "Google `metrics.conversions`: the conversion actions counted in Google's Conversions column (may be fractional with data-driven attribution).",
+    ),
+  conversionsValue: z
+    .number()
+    .nullable()
+    .describe("Google `metrics.conversions_value`, in the row's `currency`."),
+  allConversions: z
+    .number()
+    .nullable()
+    .describe(
+      "Google `metrics.all_conversions`: every conversion action, also those not counted in Conversions.",
+    ),
+  tiktokDirectMessageConversations: z
+    .number()
+    .nullable()
+    .describe(
+      "TikTok `messaging_total_conversation_tiktok_direct_message`: conversations in TikTok direct messages TikTok attributes to the ad. Never added to `tiktokMessagingAppConversations` or to our `conversations`.",
+    ),
+  tiktokMessagingAppConversations: z
+    .number()
+    .nullable()
+    .describe(
+      "TikTok `messaging_total_conversation_instant_messaging_app`: conversations started in an instant messaging app (Messenger, WhatsApp, Zalo, LINE, ...) TikTok attributes to the ad.",
+    ),
+}
+export type ConversionMetrics = z.infer<
+  z.ZodObject<typeof conversionMetricsShape>
+>
+
+/** The network's numbers of one ad or of the whole account next to our conversations. */
+const metricsShape = {
+  ...networkMetricsShape,
   conversations: z.number(),
   costPerConversation: z.number().nullable(),
 }
+
+/** The levels a network reports at. */
+export const adsLevels = z.enum(["campaign", "adSet", "ad"])
+export type AdsLevel = z.infer<typeof adsLevels>
+
+/** A delivery issue Meta reports on an ad, ad set or campaign (`issues_info`). */
+export const adsEntityIssueSchema = z.object({
+  code: z.string().nullable(),
+  summary: z.string().nullable(),
+  message: z.string().nullable(),
+})
+
+/** A note of Meta's ad review (`ad_review_feedback`): the policy and Meta's message. */
+export const adsReviewFeedbackSchema = z.object({
+  policy: z.string(),
+  message: z.string().nullable(),
+})
+
+/** A budget where it is set: on the campaign or on the ad set, never both; the rows under it show it, never summed. */
+export const adsBudgetSchema = z.object({
+  ownerLevel: adsLevels.exclude(["ad"]),
+  ownerId: z.string(),
+  period: z.enum(["daily", "lifetime"]),
+  amount: z.number().describe("In major units of `currency`."),
+  remaining: z.number().nullable(),
+  currency: z.string(),
+})
+export type AdsBudget = z.infer<typeof adsBudgetSchema>
 
 const adPerformanceRowSchema = z.object({
   adId: z.string(),
@@ -215,6 +338,16 @@ const adPerformanceRowSchema = z.object({
     "`unknown` is an ad with delivery whose status Meta did not return: it shows by default and is not a value of the `statuses` filter.",
   ),
   providerStatus: z.string().nullable(),
+  configuredStatus: z
+    .string()
+    .nullable()
+    .describe("The ad's own switch (Meta `status`); null when not read."),
+  issues: z
+    .array(adsEntityIssueSchema)
+    .describe("Meta's delivery issues of the ad (`issues_info`)."),
+  reviewFeedback: z
+    .array(adsReviewFeedbackSchema)
+    .describe("Meta's review notes of the ad (`ad_review_feedback`)."),
   /** False when Meta returned no insights row for the ad in the range: the metrics above are 0 / null. */
   hadDelivery: z.boolean(),
   adAccountId: z

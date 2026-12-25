@@ -2,59 +2,28 @@
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
-import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { orpc } from "@/lib/orpc/query"
-import {
-  type AdsTimeInboxOption,
-  useAdsTimeScope,
-} from "../hooks/use-ads-time-scope"
-import { isEmptyReport } from "../lib/ads-time-report"
+import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
+import { useAdsTimeScope } from "../hooks/use-ads-time-scope"
+import { isEmptyReport, timeExportColumns } from "../lib/ads-time-report"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
+import {
+  ADS_PRINT_HIDE_CLASS,
+  ADS_PRINT_PAGE_CLASS,
+  AdsReportOutputActions,
+} from "./ads-report-output-actions"
+import { ReportMessage, ReportSkeleton } from "./ads-report-table-parts"
 import { AdsTimeChart } from "./ads-time-chart"
 import { AdsTimeFilters } from "./ads-time-filters"
 import { AdsTimeTable } from "./ads-time-table"
 
-const SKELETON_ROWS = ["a", "b", "c", "d", "e", "f"] as const
-
-function Message({
-  action,
-  body,
-  title,
-}: {
-  action?: React.ReactNode
-  body: string
-  title: string
-}) {
-  return (
-    <div className="flex flex-col items-center gap-2 py-10 text-center">
-      <p className="font-medium">{title}</p>
-      <p className="max-w-md text-muted-foreground text-sm">{body}</p>
-      {action}
-    </div>
-  )
-}
-
-function TimeSkeleton() {
-  return (
-    <div
-      aria-busy="true"
-      className="flex flex-col gap-3"
-      data-testid="ads-time-skeleton"
-    >
-      <Skeleton className="h-60 w-full" />
-      {SKELETON_ROWS.map((key) => (
-        <Skeleton className="h-10 w-full" key={key} />
-      ))}
-    </div>
-  )
-}
-
 /**
  * The Ads Time tab: phones, conversations and new orders from ads over time,
  * as a chart and a table of buckets, from the private twin of
- * `ads.getTimeReport`.
+ * `ads.getTimeReport`; Download saves the same table as CSV and Print prints it.
  */
 export function AdsTimeView({
   inboxOptions,
@@ -63,7 +32,7 @@ export function AdsTimeView({
   workspaceTimezone,
 }: {
   /** Every inbox of the workspace, on any channel. */
-  inboxOptions: readonly AdsTimeInboxOption[]
+  inboxOptions: readonly AdsFactReportInboxOption[]
   workspaceCreatedAt: Date
   workspaceId: string
   workspaceTimezone: string
@@ -83,7 +52,7 @@ export function AdsTimeView({
   const content = () => {
     if (query.isError) {
       return (
-        <Message
+        <ReportMessage
           action={
             <Button
               onClick={() => query.refetch()}
@@ -99,12 +68,15 @@ export function AdsTimeView({
       )
     }
     if (!report) {
-      return <TimeSkeleton />
+      return <ReportSkeleton testId="ads-time-skeleton" withChart />
     }
     if (isEmptyReport(report)) {
+      const filtered = scope.filterCount > 0 || scope.params.network !== null
       return (
-        <Message
-          body={t("ads.time.empty.body")}
+        <ReportMessage
+          body={t(
+            filtered ? "ads.time.empty.body" : "ads.time.empty.bodyNoFilters",
+          )}
           title={t("ads.time.empty.title")}
         />
       )
@@ -126,13 +98,38 @@ export function AdsTimeView({
   }
 
   return (
-    <>
-      <AdsPageHeader title={t("ads.nav.time")} />
-      <AdsTimeFilters
+    <div className={ADS_PRINT_PAGE_CLASS}>
+      <AdsPageHeader
+        actions={
+          <AdsReportOutputActions
+            input={
+              report
+                ? {
+                    workspaceId,
+                    tab: "time",
+                    ...scope.input,
+                    columns: timeExportColumns(report),
+                  }
+                : null
+            }
+          />
+        }
+        title={t("ads.nav.time")}
+      />
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsTimeFilters
+          inboxOptions={inboxOptions}
+          scope={scope}
+          workspaceCreatedAt={workspaceCreatedAt}
+          workspaceTimezone={workspaceTimezone}
+        />
+      </div>
+      <AdsPrintFilterSummary
+        channel={scope.params.channel}
+        inboxIds={scope.inboxIds}
         inboxOptions={inboxOptions}
-        scope={scope}
-        workspaceCreatedAt={workspaceCreatedAt}
-        workspaceTimezone={workspaceTimezone}
+        network={scope.params.network}
+        range={scope.range}
       />
       {scope.rangeClamped ? (
         <p className="text-muted-foreground text-sm" role="status">
@@ -147,6 +144,6 @@ export function AdsTimeView({
           {content()}
         </CardContent>
       </Card>
-    </>
+    </div>
   )
 }

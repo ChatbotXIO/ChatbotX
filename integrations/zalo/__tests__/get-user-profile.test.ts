@@ -229,3 +229,33 @@ describe("getUserProfile relationship snapshot", () => {
     expect(calls).toBe(1)
   })
 })
+
+describe("getUserProfile tracking-link ref", () => {
+  test("returns a tracking-link dynamic_param as the tracking ref, not as a Google click", async () => {
+    mockUserProfile({ dynamic_param: "at_15" })
+
+    const profile = await getUserProfile({ ctx, psid: "U123" })
+
+    expect(profile.trackingLinkRef).toBe("at_15")
+    expect(profile.referral).toBeUndefined()
+  })
+
+  test("a Google click is not a tracking ref, and a tracking ref is not a Google click", async () => {
+    mockUserProfile({
+      dynamic_param: "gclid:EAIaIQobChMI7P_9z568iAMV1234567890",
+    })
+
+    const profile = await getUserProfile({ ctx, psid: "U123" })
+
+    expect(profile.trackingLinkRef).toBeUndefined()
+    expect(profile.referral?.gclid).toBe("EAIaIQobChMI7P_9z568iAMV1234567890")
+  })
+
+  test("no dynamic_param, or another value, gives no tracking ref", async () => {
+    for (const dynamicParam of [undefined, "", "promo"]) {
+      mockUserProfile({ dynamic_param: dynamicParam })
+      const profile = await getUserProfile({ ctx, psid: "U123" })
+      expect(profile).not.toHaveProperty("trackingLinkRef")
+    }
+  })
+})

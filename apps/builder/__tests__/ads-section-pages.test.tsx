@@ -54,6 +54,30 @@ vi.mock("@/features/ads/components/ads-time-view", () => ({
     />
   ),
 }))
+vi.mock("@/features/ads/components/ads-attributed-view", () => ({
+  AdsAttributedView: ({
+    adsInboxOptions,
+    canBroadcast,
+    canManage,
+    inboxOptions,
+    workspaceTimezone,
+  }: {
+    adsInboxOptions: { id: string }[]
+    canBroadcast: boolean
+    canManage: boolean
+    inboxOptions: { id: string }[]
+    workspaceTimezone: string
+  }) => (
+    <span
+      data-ads-inboxes={adsInboxOptions.map((option) => option.id).join(",")}
+      data-ads-view
+      data-can-broadcast={String(canBroadcast)}
+      data-can-manage={String(canManage)}
+      data-inboxes={inboxOptions.map((option) => option.id).join(",")}
+      data-timezone={workspaceTimezone}
+    />
+  ),
+}))
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }))
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
@@ -87,6 +111,9 @@ vi.mock("@/features/ads/components/ads-overview-view", () => ({
       data-view
     />
   ),
+}))
+vi.mock("@/features/ads/components/ads-account-selection", () => ({
+  AdsAccountSelection: () => null,
 }))
 vi.mock("@/features/ads/components/ads-connections-view", () => ({
   AdsConnectionsView: ({ canManage }: { canManage: boolean }) => (
@@ -129,6 +156,9 @@ vi.mock(
 
 const { default: OverviewPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/overview/page"
+)
+const { default: AdsPage } = await import(
+  "../src/app/space/[workspaceId]/ads/(section)/ad-performance/page"
 )
 const { default: TimePage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/time/page"
@@ -197,6 +227,38 @@ describe("Overview page", () => {
 
     asMember({ superAdmin: true }, "+07:00")
     expect(await open()).toContain('data-timezone="UTC"')
+  })
+})
+
+describe("Ads page", () => {
+  const open = async () =>
+    html((await AdsPage({ params: Promise.resolve(params) })) as ReactElement)
+
+  test("the view gets every inbox for its filters and the ads-eligible ones for its actions", async () => {
+    asMember({ analytics: true }, "Asia/Tokyo")
+
+    const markup = await open()
+
+    expect(markup).toContain('data-inboxes="11,12"')
+    expect(markup).toContain('data-ads-inboxes="11"')
+    expect(markup).toContain('data-timezone="Asia/Tokyo"')
+    expect(markup).toContain('data-can-manage="false"')
+    expect(markup).toContain("data-error-alert")
+  })
+
+  test("opens with Meta hidden: the report counts every network", async () => {
+    asMember({ superAdmin: true })
+    mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
+
+    expect(await open()).toContain("data-ads-view")
+  })
+
+  test("a member without ads or analytics gets a 404 and no inbox query runs", async () => {
+    asMember({ contacts: true })
+
+    await expect(open()).rejects.toThrow("notFound")
+    expect(mocks.listAnalyticsFilterOptions).not.toHaveBeenCalled()
+    expect(mocks.loadAdsInboxOptions).not.toHaveBeenCalled()
   })
 })
 

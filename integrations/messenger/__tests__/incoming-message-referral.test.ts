@@ -43,6 +43,47 @@ describe("Messenger receiveMessage", () => {
     expect(result.occurredAt).toBeInstanceOf(Date)
   })
 
+  // A tracking link `m.me/<page>?ref=at_<code>` on a new thread arrives as the
+  // Get Started postback's referral (developers.facebook.com m-me-links):
+  // docs only, not checked on a real payload.
+  test("a tracking link's ref on the Get Started postback is the ref", async () => {
+    const result = await receiveMessage({
+      ctx: { auth: { metadata: { pageId: "page-1" } } } as never,
+      data: {
+        integrationType: "messenger",
+        integrationIdentifier: "inbox-1",
+        payload: {
+          object: "page",
+          entry: [
+            {
+              id: "page-1",
+              time: 1,
+              messaging: [
+                {
+                  sender: { id: "psid-1" },
+                  recipient: { id: "page-1" },
+                  timestamp: 1,
+                  postback: {
+                    mid: "mid-postback-1",
+                    title: "Get Started",
+                    payload: "GET_STARTED",
+                    referral: {
+                      ref: "at_2bX9",
+                      source: "SHORTLINK",
+                      type: "OPEN_THREAD",
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    })
+
+    expect(result.ref).toBe("at_2bX9")
+  })
+
   test("derives the ad platform from source_url when source_platform is absent", async () => {
     const result = await receiveMessage({
       ctx: {

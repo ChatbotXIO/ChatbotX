@@ -16,7 +16,9 @@ export const contactAdReferralResource = z.object({
   channel: z.string().describe("Channel the contact arrived on."),
   provider: contactReferralEventProviderSchema
     .nullable()
-    .describe("Ad network: `meta`, `google` or `tiktok`."),
+    .describe(
+      "Ad network: `meta`, `google`, `tiktok`, or `zalo`, `line`, `telegram` (tracking links).",
+    ),
   campaignId: z.string().nullable(),
   adGroupId: z.string().nullable(),
   source: z.string().nullable(),

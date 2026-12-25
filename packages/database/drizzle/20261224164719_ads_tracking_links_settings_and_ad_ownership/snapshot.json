@@ -1,0 +1,366 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "dddb2875-80cb-4aee-bc88-aa46b5b3141e",
+  "prevIds": [
+    "8bef0753-fd85-4264-a994-276665b707c4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsTrackingLink",
+        "greeting"
+      ],
+      "writes": [
+        "s|col|public.AdsTrackingLink.greeting",
+        "n|col|public.AdsTrackingLink.greeting",
+        "e|col|public.AdsTrackingLink.greeting"
+      ],
+      "reads": [
+        "n|tbl|public.AdsTrackingLink",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsSettings",
+        "metaAdAccountIds"
+      ],
+      "writes": [
+        "s|col|public.AdsSettings.metaAdAccountIds",
+        "n|col|public.AdsSettings.metaAdAccountIds",
+        "e|col|public.AdsSettings.metaAdAccountIds"
+      ],
+      "reads": [
+        "n|tbl|public.AdsSettings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsSettings",
+        "tiktokAdvertiserIds"
+      ],
+      "writes": [
+        "s|col|public.AdsSettings.tiktokAdvertiserIds",
+        "n|col|public.AdsSettings.tiktokAdvertiserIds",
+        "e|col|public.AdsSettings.tiktokAdvertiserIds"
+      ],
+      "reads": [
+        "n|tbl|public.AdsSettings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsAdOwnership"
+      ],
+      "writes": [
+        "s|tbl|public.AdsAdOwnership",
+        "n|tbl|public.AdsAdOwnership",
+        "e|tbl|public.AdsAdOwnership",
+        "n|rel|public.AdsAdOwnership",
+        "n|type|public.AdsAdOwnership",
+        "n|rel|public.AdsAdOwnership_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsAdOwnership",
+        "AdsAdOwnership_workspaceId_network_adAccountId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsAdOwnership_workspaceId_network_adAccountId_idx",
+        "n|idx|public.AdsAdOwnership_workspaceId_network_adAccountId_idx",
+        "e|idx|public.AdsAdOwnership_workspaceId_network_adAccountId_idx",
+        "n|rel|public.AdsAdOwnership_workspaceId_network_adAccountId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsAdOwnership",
+        "n|sch|public",
+        "n|col|public.AdsAdOwnership.workspaceId",
+        "n|col|public.AdsAdOwnership.network",
+        "n|col|public.AdsAdOwnership.adAccountId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsAdOwnership"
+      ],
+      "writes": [
+        "s|fk|public.AdsAdOwnership.AdsAdOwnership_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsAdOwnership.AdsAdOwnership_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsAdOwnership.AdsAdOwnership_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsAdOwnership.AdsAdOwnership_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsAdOwnership",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsAdOwnership.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsTrackingLink",
+        "name": "greeting",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsSettings",
+        "name": "metaAdAccountIds",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsSettings",
+        "name": "tiktokAdvertiserIds",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsAdOwnership",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "adKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "adAccountId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "campaignId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "AdsAdOwnership_workspaceId_network_adAccountId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "AdsAdOwnership_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "AdsAdOwnership_pkey",
+        "columns": [
+          "workspaceId",
+          "network",
+          "adKey"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsAdOwnership",
+        "name": "AdsAdOwnership_network_check",
+        "value": "\"network\" IN ('meta', 'tiktok')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

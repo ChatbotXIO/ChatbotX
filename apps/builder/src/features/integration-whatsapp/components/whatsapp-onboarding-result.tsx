@@ -1,14 +1,11 @@
 "use client"
 
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
-import { Input } from "@chatbotx.io/ui/components/ui/input"
-import { Label } from "@chatbotx.io/ui/components/ui/label"
-import { CopyIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import type { RefObject } from "react"
 import QRCode from "react-qr-code"
-import { useClipboard } from "@/hooks/use-clipboard"
+import { CopyableField } from "@/components/copyable-field"
 import type { ManualOnboardingResult } from "../schema"
 
 type WhatsappOnboardingResultProps = {
@@ -27,12 +24,6 @@ type WhatsappOnboardingResultProps = {
   isDone?: boolean
 }
 
-type CopyableFieldProps = {
-  label: string
-  value: string
-  onCopy: () => void
-}
-
 /**
  * Shows the webhook URL / verify token / QR code for every manually
  * connected WhatsApp number in one batch. Every number in a batch shares the
@@ -47,7 +38,6 @@ export function WhatsappOnboardingResult({
   isDone = false,
 }: WhatsappOnboardingResultProps) {
   const t = useTranslations()
-  const { handleCopy } = useClipboard()
   const [first] = results
 
   if (!first) {
@@ -79,13 +69,12 @@ export function WhatsappOnboardingResult({
           >
             <CopyableField
               label={t("whatsapp.manualOnboarding.webhookUrl")}
-              onCopy={() => handleCopy(result.webhookUrl)}
               value={result.webhookUrl}
             />
 
             <CopyableField
               label={t("whatsapp.manualOnboarding.verifyToken")}
-              onCopy={() => handleCopy(result.verifyToken)}
+              secret
               value={result.verifyToken}
             />
 
@@ -119,27 +108,6 @@ export function WhatsappOnboardingResult({
           variant="default"
         >
           {t("whatsapp.manualOnboarding.goToInbox")}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-function CopyableField({ label, value, onCopy }: CopyableFieldProps) {
-  const t = useTranslations()
-  return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
-      <div className="flex items-center gap-2">
-        <Input className="font-mono text-xs" readOnly value={value} />
-        <Button
-          aria-label={t("actions.copyUrl")}
-          onClick={onCopy}
-          size="icon"
-          type="button"
-          variant="secondary"
-        >
-          <CopyIcon className="size-4" />
         </Button>
       </div>
     </div>

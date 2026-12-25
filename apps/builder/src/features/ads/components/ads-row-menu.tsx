@@ -52,7 +52,7 @@ export const CHANNEL_ROW_ACTIONS: Partial<
  */
 function renderChannelAction(input: {
   action: ChannelRowAction
-  adId: string
+  adId?: string
   inboxes: readonly AdsInboxOption[]
   label: string
   range: { from: string; to: string }
@@ -86,7 +86,7 @@ function renderChannelAction(input: {
   )
 }
 
-/** The "..." menu of one ad row: Retarget, the channel action, then `children` (more items). */
+/** The "..." menu of one ad row: Retarget, the channel action, then `children` (more items). Only actions the row can do are passed: none is drawn disabled. */
 export function AdRowMenu({
   adId,
   broadcastAction,
@@ -97,7 +97,8 @@ export function AdRowMenu({
   range,
   workspaceId,
 }: {
-  adId: string
+  /** The ad the channel action targets; absent = no channel action (the network cannot do it). */
+  adId?: string
   /** The channel action to offer; absent when the member cannot use it or the channel has none. */
   broadcastAction?: ChannelRowAction
   children?: React.ReactNode
@@ -124,13 +125,13 @@ export function AdRowMenu({
       >
         <EllipsisIcon aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-max">
         {onRetarget ? (
           <DropdownMenuItem onClick={onRetarget}>
             {t("ads.analytics.retarget")}
           </DropdownMenuItem>
         ) : null}
-        {broadcastAction
+        {broadcastAction && adId
           ? renderChannelAction({
               action: broadcastAction,
               adId,

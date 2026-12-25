@@ -1,5 +1,9 @@
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import type { InboxWithIntegrations } from "@chatbotx.io/database/types"
+import {
+  ZALO_DEFAULT_GREETING,
+  zaloDynamicParamLink,
+} from "../ads-tracking-link/zalo-link"
 import { encodeRef, type RefConfig } from "../referral"
 
 type LinkConfig = {
@@ -27,6 +31,14 @@ type LinkConfig = {
  * (`tiktok.me` below is not a real host either.)
  * Implementing extraction at either site means adding the channel here and
  * nothing else.
+ *
+ * Zalo is not here either: it reads only an Ads tracking-link ref, from the
+ * user's `dynamic_param` (a user detail call, not the webhook), never a ref
+ * link, QR code, poll or minigame ref.
+ *
+ * LINE is not here: it reads only an Ads tracking-link ref, sent as visible
+ * text (`/ref-at_<id>`, `integrations/line/.../incoming-message.ts`), never a
+ * ref link, QR code, poll or minigame ref.
  */
 export const REF_CAPABLE_CHANNELS = [
   "messenger",
@@ -121,6 +133,37 @@ function zaloPersonalLink(
   }
 }
 
+/** Prefix of a ref sent as visible text (WhatsApp, LINE). */
+const VISIBLE_REF_PREFIX = "/ref-"
+
+/**
+ * `https://line.me/R/oaMessage/<LINE ID>/?<text>`: opens the account's chat
+ * with `/ref-<ref>` typed in (docs only, not checked on a real payload).
+ */
+const lineOaMessageLink = (basicId: string, ref: string): string =>
+  `https://line.me/R/oaMessage/${encodeURIComponent(basicId)}/?${encodeURIComponent(`${VISIBLE_REF_PREFIX}${ref}`)}`
+
+/**
+ * `wa.me/<number>` takes the full international number in digits only
+ * (faq.whatsapp.com/5913398998672934), so the display number ("+84 90 123
+ * 4567") loses its `+`, spaces and dashes. A number without digits (legacy
+ * rows default it to "") has no link: `wa.me/` alone opens no chat.
+ */
+function whatsappLinkConfig(
+  displayPhoneNumber: string | null | undefined,
+  refValue: string | undefined,
+): LinkConfig | undefined {
+  const digits = displayPhoneNumber?.replace(/\D/g, "") ?? ""
+  if (!digits) {
+    return
+  }
+  return {
+    url: `https://wa.me/${digits}`,
+    refKey: "text",
+    refValue: refValue ? `${VISIBLE_REF_PREFIX}${refValue}` : undefined,
+  }
+}
+
 function toProfileUrl(host: string, handle: string | null | undefined) {
   return handle ? `https://${host}/@${encodeURIComponent(handle)}` : undefined
 }
@@ -129,6 +172,8 @@ export function buildInboxLink(
   appUrl: string,
   inbox: InboxWithIntegrations,
   refConfig?: RefConfig,
+  /** The greeting of a Zalo tracking link; null or absent: the default. */
+  zaloGreeting?: string | null,
 ): string | undefined {
   const refValue = refConfig ? encodeRef(refConfig) : undefined
   const allLinkConfigs: Record<ChannelType, LinkConfig | undefined> = {
@@ -143,22 +188,29 @@ export function buildInboxLink(
       refValue,
     },
     threads: undefined,
-    whatsapp: {
-      url: `https://wa.me/${inbox.integrationWhatsapp?.displayPhoneNumber ?? ""}`,
-      refKey: "text",
-      refValue: refValue ? `/ref-${refValue}` : undefined,
-    },
-    telegram: {
-      url: `https://t.me/${inbox.name}`,
-      refKey: "start",
+    whatsapp: whatsappLinkConfig(
+      inbox.integrationWhatsapp?.displayPhoneNumber,
       refValue,
-    },
+    ),
+    // The bot's username (stored as the integration's name at connect), not
+    // the inbox name a member can rename. Telegram's `start` takes up to 64
+    // of `A-Za-z0-9_-` (core.telegram.org/bots/features#deep-linking).
+    telegram: inbox.integrationTelegram?.name
+      ? {
+          url: `https://t.me/${inbox.integrationTelegram.name}`,
+          refKey: "start",
+          refValue,
+        }
+      : undefined,
     zalo: {
       url: `https://zalo.me/${inbox.sourceId}`,
       refKey: "ref",
       refValue,
     },
-    // LINE has no deep-link ref parameter, so `refValue` stays unset.
+    // LINE has no hidden ref: only a tracking link gets the `oaMessage` link
+    // that pre-fills `/ref-<ref>` in the chat box (developers.line.biz "Using
+    // LINE URL scheme"), which the customer sees and sends; any other ref
+    // gets the add-friend link. Built below: the text is the whole query.
     line: inbox.integrationLine?.basicId
       ? {
           url: `https://line.me/R/ti/p/${inbox.integrationLine.basicId}`,
@@ -198,6 +250,27 @@ export function buildInboxLink(
 
   if (!config) {
     return
+  }
+  if (
+    inbox.channel === "line" &&
+    refConfig?.type === "tracking-link" &&
+    refValue &&
+    inbox.integrationLine?.basicId
+  ) {
+    return lineOaMessageLink(inbox.integrationLine.basicId, refValue)
+  }
+  // Zalo drops `?ref=`: only a tracking link gets the `dynamic_param` link.
+  if (
+    inbox.channel === "zalo" &&
+    refConfig?.type === "tracking-link" &&
+    refValue &&
+    inbox.sourceId
+  ) {
+    return zaloDynamicParamLink({
+      oaId: inbox.sourceId,
+      greeting: zaloGreeting ?? ZALO_DEFAULT_GREETING,
+      ref: refValue,
+    })
   }
 
   const url = new URL(config.url)

@@ -31,6 +31,8 @@ export type TiktokConversionEventModel =
   typeof schema.tiktokConversionEventModel.$inferSelect
 export type IntegrationGoogleAdsModel =
   typeof schema.integrationGoogleAdsModel.$inferSelect
+export type IntegrationTiktokAdsModel =
+  typeof schema.integrationTiktokAdsModel.$inferSelect
 export type MetaCapiEventModel = typeof schema.metaCapiEventModel.$inferSelect
 export type ConversionEventModel =
   typeof schema.conversionEventModel.$inferSelect
@@ -302,6 +304,11 @@ export type ContactKeywordMessageModel =
   typeof schema.contactKeywordMessageModel.$inferSelect
 export type ContactStateModel = typeof schema.contactStateModel.$inferSelect
 export type AdsSettingsModel = typeof schema.adsSettingsModel.$inferSelect
+export type AdsTrackingLinkModel =
+  typeof schema.adsTrackingLinkModel.$inferSelect
+export type AdsCostEntryModel = typeof schema.adsCostEntryModel.$inferSelect
+export type AdsViewPreferenceModel =
+  typeof schema.adsViewPreferenceModel.$inferSelect
 export type AdvertisingAttributionFactModel =
   typeof schema.advertisingAttributionFactModel.$inferSelect
 export type ContactInfoCaptureModel =

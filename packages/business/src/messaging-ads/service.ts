@@ -634,6 +634,8 @@ class MessagingAdCampaignService {
       id: record.id,
       workspaceId: record.workspaceId,
       publishState: "deleting",
+      // Keeps why the create or publish failed; delete errors go to cleanupError.
+      lastError: record.lastError,
     })
 
     const errors: string[] = []
@@ -683,6 +685,7 @@ class MessagingAdCampaignService {
       id: record.id,
       workspaceId: record.workspaceId,
       publishState: errors.length ? "deleting" : "deleted",
+      lastError: record.lastError,
     })
     await invalidateMessagingAdsCache(messagingAdsScope(identity))
     return updated ?? record

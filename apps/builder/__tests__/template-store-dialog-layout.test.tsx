@@ -42,6 +42,7 @@ vi.mock("@/features/template-store/template-store.action", () => ({
   searchTemplateStoreCandidatesAction: vi.fn(),
 }))
 
+import { MultiSelectLabelsBridge } from "@/components/multi-select-labels-bridge"
 import { ListingFormDialog } from "@/features/template-store/components/listing-form-dialog"
 import { TemplatePicker } from "@/features/template-store/components/template-picker"
 
@@ -98,21 +99,24 @@ describe("template store dialog layout", () => {
 
   test("the categories chip for the hidden selections is translated", () => {
     act(() => {
+      // The app wraps every page in this bridge (layout.tsx); it translates the chip.
       root.render(
-        <ListingFormDialog
-          categories={categories}
-          listing={{
-            listingId: "1",
-            templateId: "2",
-            name: "Starter",
-            categoryIds: categories.map((category) => category.id),
-            languages: [],
-            channels: [],
-          }}
-          onOpenChange={noop}
-          open
-          scope="platform"
-        />,
+        <MultiSelectLabelsBridge>
+          <ListingFormDialog
+            categories={categories}
+            listing={{
+              listingId: "1",
+              templateId: "2",
+              name: "Starter",
+              categoryIds: categories.map((category) => category.id),
+              languages: [],
+              channels: [],
+            }}
+            onOpenChange={noop}
+            open
+            scope="platform"
+          />
+        </MultiSelectLabelsBridge>,
       )
     })
 

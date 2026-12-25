@@ -1,4 +1,5 @@
 import { decodeRef, encodeRef, type RefConfig } from "@chatbotx.io/business"
+import { adsTrackingLinkService } from "@chatbotx.io/business/ads-tracking-link"
 import {
   leaderboardScoringService,
   leaderboardService,
@@ -40,7 +41,14 @@ import { runCommentAutomationTestRef } from "./comment-automation/test-link"
 import { sendPollCard } from "./poll"
 
 export async function runRef(data: IntegrationJobRunRef["data"]) {
-  const { conversationId, contactInboxId, ref, messageId, isNewContact } = data
+  const {
+    conversationId,
+    contactInboxId,
+    ref,
+    messageId,
+    isNewContact,
+    occurredAt,
+  } = data
   const { conversation, contactInbox } =
     await detectConversationAndContactInbox({
       conversationId,
@@ -115,6 +123,24 @@ export async function runRef(data: IntegrationJobRunRef["data"]) {
         token: refData.token,
         conversation,
         contactInbox,
+      })
+      return
+    }
+
+    if (refData.type === "tracking-link") {
+      // Attribution only: the arrival is a click of the link's ad, no flow
+      // runs, so no bot response is reported.
+      const at = occurredAt ? new Date(occurredAt) : new Date()
+      await adsTrackingLinkService.recordClick({
+        workspaceId: conversation.workspaceId,
+        contactId: contactInbox.contactId,
+        contactInboxId: contactInbox.id,
+        inboxId: contactInbox.inboxId,
+        channel: contactInbox.channel,
+        trackingLinkId: refData.trackingLinkId,
+        ref,
+        occurredAt: at,
+        eventKey: messageId ?? String(at.getTime()),
       })
       return
     }

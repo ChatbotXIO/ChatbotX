@@ -135,6 +135,7 @@ vi.mock("@chatbotx.io/integration-instagram-facebook", () => ({
 
 vi.mock("@chatbotx.io/sdk", () => ({
   AuthType: { oauth2: "oauth2" },
+  toAppAccessToken: mockToMessengerAppAccessToken,
 }))
 
 vi.mock("@/lib/log", () => ({
@@ -317,6 +318,8 @@ describe("reconnectMessengerHandler", () => {
         userAccessToken: "long-short-token",
         avatar: UPLOADED_AVATAR_PATH,
       },
+      // A login never overwrites a pasted System User token.
+      oauthOnly: true,
       tx: expect.anything(),
     })
     expect(

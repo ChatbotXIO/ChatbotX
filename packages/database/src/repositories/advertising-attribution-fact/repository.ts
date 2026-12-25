@@ -64,17 +64,22 @@ export const NO_ORDER_COLUMNS = {
   | "currency"
 >
 
-/** What a time report reads: a workspace's facts in `[starts[0], to)` cut into the buckets that begin at `starts`. */
-export type TimeReportScope = {
+/** The rows a report reads: a workspace's facts in `[from, to)` and the filters. */
+export type ReportRowsScope = {
   workspaceId: string
-  /** Ascending bucket starts; the first is also the lower bound of the read. */
-  starts: Date[]
+  from: Date
   to: Date
-  /** Also count distinct phones over the whole range, separately from the buckets. */
-  withTotals: boolean
   network?: ContactActivityAdProvider
   channel?: string
   inboxIds?: string[]
+}
+
+/** What a time report reads: a workspace's facts in `[starts[0], to)` cut into the buckets that begin at `starts`. */
+export type TimeReportScope = Omit<ReportRowsScope, "from"> & {
+  /** Ascending bucket starts; the first is also the lower bound of the read. */
+  starts: Date[]
+  /** Also count distinct phones over the whole range, separately from the buckets. */
+  withTotals: boolean
 }
 
 /** One group of conversation facts. `bucket` is the 1-based position in `starts`. */
@@ -107,19 +112,14 @@ const instantArray = (dates: Date[]): SQL =>
   sql`${`{${dates.map((date) => date.toISOString()).join(",")}}`}::timestamptz[]`
 
 /** The rows every report scan reads: one workspace, one outcome type, still counting, in range and filters. */
-const reportRowsWhere = (
-  scope: TimeReportScope,
+export const reportRowsWhere = (
+  scope: ReportRowsScope,
   outcomeType: AdsOutcomeType,
   extra: SQL,
-): SQL => {
-  const first = scope.starts[0]
-  if (!first) {
-    throw new Error("A time report needs at least one bucket")
-  }
-  return sql`f."workspaceId" = ${scope.workspaceId}::bigint
+): SQL => sql`f."workspaceId" = ${scope.workspaceId}::bigint
     AND f."attributionVersion" = ${LAST_TOUCH_7D_VERSION}
     AND f."outcomeType" = ${outcomeType}::"adsOutcomeType"
-    AND f."outcomeOccurredAt" >= ${first.toISOString()}::timestamptz
+    AND f."outcomeOccurredAt" >= ${scope.from.toISOString()}::timestamptz
     AND f."outcomeOccurredAt" < ${scope.to.toISOString()}::timestamptz
     AND ${extra}
     ${scope.network ? sql`AND f."network" = ${scope.network}` : sql``}
@@ -129,7 +129,27 @@ const reportRowsWhere = (
         ? sql`AND f."inboxId" = ANY(${`{${scope.inboxIds.join(",")}}`}::bigint[])`
         : sql``
     }`
+
+/** {@link reportRowsWhere} of a time report, read from its first bucket. */
+const timeReportRowsWhere = (
+  scope: TimeReportScope,
+  outcomeType: AdsOutcomeType,
+  extra: SQL,
+): SQL => {
+  const from = scope.starts[0]
+  if (!from) {
+    throw new Error("A time report needs at least one bucket")
+  }
+  return reportRowsWhere({ ...scope, from }, outcomeType, extra)
 }
+
+/** The distinct key of a phone under `mode` (one per message has none). */
+export const phoneKeyOf = (
+  mode: Exclude<AdsPhoneCountMode, "perMessage">,
+): SQL =>
+  mode === "perAdClick"
+    ? sql`f."contactId", f."referralEventId"`
+    : sql`f."contactId"`
 
 /**
  * The conversation count of {@link advertisingAttributionFactRepository.countConversationsByBucket}:
@@ -142,7 +162,7 @@ export const conversationCountQuery = (scope: TimeReportScope): SQL => sql`
     SELECT width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)}) AS "bucket",
            f."state", f."network"
     FROM "AdvertisingAttributionFact" f
-    WHERE ${reportRowsWhere(scope, "conversationStarted", sql`f."state" IN ('attributed', 'organic')`)}
+    WHERE ${timeReportRowsWhere(scope, "conversationStarted", sql`f."state" IN ('attributed', 'organic')`)}
   ) s
   GROUP BY s."bucket", s."state", s."network"
 `
@@ -159,7 +179,7 @@ export const phoneCountQuery = (
   mode: AdsPhoneCountMode,
 ): SQL => {
   const bucket = sql`width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)})`
-  const rows = reportRowsWhere(
+  const rows = timeReportRowsWhere(
     scope,
     "phoneCaptured",
     sql`f."state" = 'attributed'`,
@@ -175,10 +195,7 @@ export const phoneCountQuery = (
       GROUP BY s."bucket"
     `
   }
-  const key =
-    mode === "perAdClick"
-      ? sql`f."contactId", f."referralEventId"`
-      : sql`f."contactId"`
+  const key = phoneKeyOf(mode)
   const perBucket = sql`
     SELECT d."bucket"::int AS "bucket", count(*)::int AS "count"
     FROM (
@@ -204,20 +221,36 @@ export const phoneCountQuery = (
 }
 
 /**
- * The order count of {@link advertisingAttributionFactRepository.countOrdersByBucket}.
- * Closed: accepted (with evidence) within 7 days of the winning click, not
- * cancelled, not refunded. Unknown: past acceptance but with no evidence of
- * when. Revenue is the sum of closed orders, never mixed across currencies.
+ * Orders credited to an ad, grouped by `keys` (output alias → expression over
+ * `f`) and currency. Closed: accepted (with evidence) within 7 days of the
+ * winning click, not cancelled, not refunded. Unknown: past acceptance but
+ * with no evidence of when. Revenue is the sum of closed orders, never mixed
+ * across currencies. Shared by every order report.
  */
-export const orderCountQuery = (scope: TimeReportScope): SQL => sql`
-  SELECT s."bucket"::int AS "bucket", s."network", s."currency",
+export const orderGroupsQuery = (
+  keys: Record<string, SQL>,
+  where: SQL,
+): SQL => {
+  const entries: [string, SQL][] = [
+    ...Object.entries(keys),
+    ["currency", sql`f."currency"`],
+  ]
+  const inner = sql.join(
+    entries.map(([name, value]) => sql`${value} AS ${sql.identifier(name)}`),
+    sql`, `,
+  )
+  const outer = sql.join(
+    entries.map(([name]) => sql`s.${sql.identifier(name)}`),
+    sql`, `,
+  )
+  return sql`
+  SELECT ${outer},
          count(*)::int AS "newOrders",
          (count(*) FILTER (WHERE s."closed"))::int AS "closedOrders",
          (count(*) FILTER (WHERE s."unknown"))::int AS "unknownOrders",
          coalesce(sum(s."value") FILTER (WHERE s."closed"), 0)::text AS "revenue"
   FROM (
-    SELECT width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)}) AS "bucket",
-           f."network", f."currency", f."value",
+    SELECT ${inner}, f."value",
            (f."orderAcceptedAtSource" IS NOT NULL
              AND f."orderAcceptedAt" <= f."touchAt" + make_interval(days => ${ORDER_CLOSE_WINDOW_DAYS})
              AND f."orderStatus" IS DISTINCT FROM 'cancelled'
@@ -225,10 +258,21 @@ export const orderCountQuery = (scope: TimeReportScope): SQL => sql`
            (f."orderAcceptedAtSource" IS NULL
              AND f."orderStatus" IN ('accepted', 'shipped', 'concluded')) AS "unknown"
     FROM "AdvertisingAttributionFact" f
-    WHERE ${reportRowsWhere(scope, "orderCreated", sql`f."state" = 'attributed'`)}
+    WHERE ${where}
   ) s
-  GROUP BY s."bucket", s."network", s."currency"
+  GROUP BY ${outer}
 `
+}
+
+/** The order count of {@link advertisingAttributionFactRepository.countOrdersByBucket}. */
+export const orderCountQuery = (scope: TimeReportScope): SQL =>
+  orderGroupsQuery(
+    {
+      bucket: sql`width_bucket(f."outcomeOccurredAt", ${instantArray(scope.starts)})`,
+      network: sql`f."network"`,
+    },
+    timeReportRowsWhere(scope, "orderCreated", sql`f."state" = 'attributed'`),
+  )
 
 const sameInstant = (a: Date | null, b: Date | null): boolean =>
   (a?.getTime() ?? null) === (b?.getTime() ?? null)

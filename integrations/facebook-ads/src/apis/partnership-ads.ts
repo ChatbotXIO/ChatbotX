@@ -9,6 +9,7 @@ import {
   META_STATUS,
   PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES,
   PARTNERSHIP_AD_READY,
+  PARTNERSHIP_AD_SET_DESTINATION_TYPE,
   PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL,
   PARTNERSHIP_CONTENT_FIELDS,
   PARTNERSHIP_PLATFORM_INSTAGRAM,
@@ -49,6 +50,16 @@ export function getAdAccountBusinessId(
 const lenient = <T extends z.ZodType>(schema: T) =>
   schema.optional().catch(undefined)
 
+/** A Graph id sent as a string or a safe integer, kept as a string (a large id stays exact only as a string). */
+const graphId = z.union([
+  z.string().trim().min(1),
+  z
+    .number()
+    .int()
+    .refine(Number.isSafeInteger)
+    .transform((id) => String(id)),
+])
+
 const eligibilityErrorSchema = z.object({
   code: lenient(z.string()),
   message: lenient(z.string()),
@@ -56,9 +67,13 @@ const eligibilityErrorSchema = z.object({
 })
 
 // Shape per the response field table of the Content Discovery API page: every
-// field but `content_id` is opt-in and `partnership_info` is an array (one entry per
-// tagged partner; the brand's own entry is read as the first).
+// field but `content_id` is opt-in and `partnership_info` is an array with one
+// entry per tagged partner, each with its own eligibility. The brand's entry is
+// the one whose `tagged_partner` is the brand, never simply the first; Meta's
+// creator solution design says so and that the values come back lowercase
+// (`ad_ready`) although the docs print them uppercase.
 // https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads/content-discovery-api
+// https://github.com/facebookincubator/catalogue-of-api-solutions/blob/main/solutions/creators/SOLUTION-DESIGN.md
 const contentSchema = z.object({
   content_id: z.string().trim().min(1),
   permalink: lenient(z.string()),
@@ -75,6 +90,12 @@ const contentSchema = z.object({
   partnership_info: lenient(
     z.array(
       z.object({
+        tagged_partner: lenient(
+          z.object({
+            ig_user_id: lenient(graphId),
+            fb_page_id: lenient(graphId),
+          }),
+        ),
         ad_eligibility: lenient(z.string()),
         permission_status: lenient(z.string()),
         eligibility_errors: z.array(eligibilityErrorSchema).catch([]),
@@ -94,6 +115,24 @@ const contentPageSchema = z.object({
 })
 
 /**
+ * The "Direct lookup parameters" of the Content Discovery API: one of
+ * `content_ids`, `permalinks` or `ad_codes` (max 50 each), never combined with
+ * filters or paging. The encoding is the one `content_ids` already uses (a JSON
+ * array); that it is accepted for the other two is UNVERIFIED until a live call.
+ */
+function directLookupParams(
+  input: ListPartnershipContentInput,
+): Record<string, string> | null {
+  const lookups = {
+    content_ids: input.contentIds,
+    permalinks: input.permalinks,
+    ad_codes: input.adCodes,
+  }
+  const found = Object.entries(lookups).find(([, values]) => values?.length)
+  return found ? { [found[0]]: JSON.stringify(found[1]) } : null
+}
+
+/**
  * `GET /{business-id}/partnership-ads-advertisable-content` (Content Discovery
  * API): creator posts the brand's Instagram account can promote. Needs
  * `business_management`, `instagram_branded_content_ads_brand` and
@@ -104,15 +143,13 @@ export function listPartnershipContent(
   input: ListPartnershipContentInput,
 ): Promise<PartnershipContentPage> {
   const endpoint = `${DEFAULT_API_VERSION}/${input.businessId}/partnership-ads-advertisable-content`
-  const lookupParams: Record<string, string> = input.contentIds?.length
-    ? { content_ids: JSON.stringify(input.contentIds) }
-    : {
-        // UNVERIFIED encoding: the docs type `platform_types` as a vector of
-        // enums without a query-string example; a JSON array is Graph's usual form.
-        platform_types: JSON.stringify([PARTNERSHIP_PLATFORM_INSTAGRAM]),
-        limit: String(input.limit),
-        ...(input.after ? { after: input.after } : {}),
-      }
+  const lookupParams = directLookupParams(input) ?? {
+    // UNVERIFIED encoding: the docs type `platform_types` as a vector of
+    // enums without a query-string example; a JSON array is Graph's usual form.
+    platform_types: JSON.stringify([PARTNERSHIP_PLATFORM_INSTAGRAM]),
+    limit: String(input.limit),
+    ...(input.after ? { after: input.after } : {}),
+  }
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
@@ -135,7 +172,13 @@ export function listPartnershipContent(
         )
         return []
       }
-      const info = item.data.partnership_info?.[0]
+      const info = item.data.partnership_info?.find(
+        (entry) =>
+          (entry.tagged_partner?.ig_user_id !== undefined &&
+            entry.tagged_partner.ig_user_id === input.igUserId) ||
+          (entry.tagged_partner?.fb_page_id !== undefined &&
+            entry.tagged_partner.fb_page_id === input.pageId),
+      )
       return [
         {
           contentId: item.data.content_id,
@@ -148,7 +191,8 @@ export function listPartnershipContent(
             igUserId: item.data.author.ig_user_id,
           },
           adUsage: item.data.ad_usage,
-          isAdReady: info?.ad_eligibility === PARTNERSHIP_AD_READY,
+          isAdReady:
+            info?.ad_eligibility?.toUpperCase() === PARTNERSHIP_AD_READY,
           permissionStatus: info?.permission_status,
           eligibilityErrors: info?.eligibility_errors ?? [],
         },
@@ -168,8 +212,8 @@ export function listPartnershipContent(
  * `billing_event=IMPRESSIONS` with `optimization_goal=POST_ENGAGEMENT` is the
  * pair on Meta's billing-events page.
  * https://developers.facebook.com/documentation/ads-commerce/marketing-api/bidding/overview/billing-events
- * UNVERIFIED: the partnership guides show no ad set body, so `destination_type`
- * and `promoted_object` are deliberately omitted; the first live call decides.
+ * `destination_type=ON_POST`: see PARTNERSHIP_AD_SET_DESTINATION_TYPE. Not yet
+ * checked end to end on a real account; `promoted_object` is still omitted.
  */
 export function createPartnershipAdSet({
   accessToken,
@@ -192,6 +236,7 @@ export function createPartnershipAdSet({
         daily_budget: dailyBudgetMinorUnits,
         billing_event: MESSAGING_AD_SET_BILLING_EVENT,
         optimization_goal: PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL,
+        destination_type: PARTNERSHIP_AD_SET_DESTINATION_TYPE,
         bid_strategy: MESSAGING_AD_SET_BID_STRATEGY,
         targeting,
         status: META_STATUS.paused,

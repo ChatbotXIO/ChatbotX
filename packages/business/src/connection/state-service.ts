@@ -539,6 +539,12 @@ class ConnectionStateService extends BaseService {
     inboxId: string
     workspaceId: string
     auth: AuthValue
+    /**
+     * Takes locks that must precede the Connection row's (the one lock order
+     * is credential, then Connection, then the channel's own row), e.g. the
+     * credential a System User Page is bound to.
+     */
+    lockFirst?: (tx: DatabaseClient) => Promise<void>
     writeAuth: (tx: DatabaseClient) => Promise<void>
   }): Promise<void> {
     // Owned here, not inside `reconnectInbox`: a COMMIT failure happens after
@@ -555,6 +561,19 @@ class ConnectionStateService extends BaseService {
     }
     try {
       await db.transaction(async (tx) => {
+        await input.lockFirst?.(tx)
+        // Connection before the channel's own row, as a disconnect locks them:
+        // the reverse order deadlocks against one.
+        const connection = await connectionRepository.findByInboxId(
+          { inboxId: input.inboxId },
+          tx,
+        )
+        if (connection) {
+          await connectionRepository.findByIdForUpdateById(
+            { id: connection.id },
+            tx,
+          )
+        }
         await input.writeAuth(tx)
         // A post sync that failed on the old authorisation (or was parked as
         // not connected) is due again; same tx as the auth write.

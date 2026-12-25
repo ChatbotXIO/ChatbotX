@@ -9,8 +9,8 @@ import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import {
   debugToken,
   hasMarketingMessages,
-  toAppAccessToken,
 } from "@chatbotx.io/integration-messenger/apis/auth"
+import { toAppAccessToken } from "@chatbotx.io/sdk"
 import { getTranslations } from "next-intl/server"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 

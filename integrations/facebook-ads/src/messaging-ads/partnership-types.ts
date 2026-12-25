@@ -10,7 +10,7 @@ export type PartnershipContent = {
   createdAt?: string
   author?: { displayName?: string; igUserId?: string }
   adUsage?: string
-  /** Meta's `ad_eligibility` is `AD_READY` (first `partnership_info` entry, the brand's own tag). */
+  /** Meta's `ad_eligibility` is `AD_READY`, read from the `partnership_info` entry whose `tagged_partner` is the brand; false when there is none. */
   isAdReady: boolean
   permissionStatus?: string
   eligibilityErrors: { code?: string; message?: string; severity?: string }[]
@@ -29,8 +29,14 @@ export type ListPartnershipContentInput = {
   pageId: string
   limit: number
   after?: string
-  /** Direct lookup of specific posts (max 50); Meta does not allow it together with paging. */
+  /**
+   * Direct lookup (Meta: `content_ids`, `permalinks`, `ad_codes`, max 50
+   * each). Only one kind per request, and none with the search filters or
+   * paging; the first one set here is the one sent.
+   */
   contentIds?: string[]
+  permalinks?: string[]
+  adCodes?: string[]
 }
 
 export type CreatePartnershipAdSetInput = {

@@ -14,6 +14,11 @@ export type TiktokListenerEndReason = "expired" | "closed"
 export type TiktokListenerHandlers = {
   onMessage: (payload: TiktokPersonalMessagePayload) => void
   onConnected?: () => void
+  /**
+   * The socket closed (the library reconnects by itself). Fires once per
+   * close; `onConnected` is what ends a streak of them.
+   */
+  onConnectionFailure?: (code: number) => void
   onEnd: (reason: TiktokListenerEndReason, code: number) => void
 }
 
@@ -123,6 +128,11 @@ export const startTiktokListener = async (
       }
     } catch (error) {
       logger.error({ err: error }, "Could not read a TikTok personal message")
+    }
+  })
+  listener.on("closed", (code: number) => {
+    if (!stopped) {
+      handlers.onConnectionFailure?.(code)
     }
   })
   listener.on("error", (error: Error) => {

@@ -255,5 +255,7 @@ test("the scan actually reached the source tree", () => {
   // Events page key their labels by payment method, field, event and status.
   // 270: the channel integration info panel keys its rows, statuses, data
   // sources and error types by enum value.
-  expect(dynamicKeys).toBeLessThan(270)
+  // 280: the Ads report keys its column labels, column help, missing-value
+  // reasons and too-large reasons by enum value.
+  expect(dynamicKeys).toBeLessThan(280)
 })

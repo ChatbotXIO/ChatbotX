@@ -73,13 +73,19 @@ const withSmsServiceCredentials = (
   binding: ConnectionStoreBinding,
 ): ConnectionStoreBinding => ({
   ...binding,
-  loadAuthByForeignKey: async (inboxId, workspaceId, tx = db) => {
-    const pointer = await binding.loadAuthByForeignKey(inboxId, workspaceId, tx)
+  loadAuthByForeignKey: async (inboxId, workspaceId, tx, options) => {
+    const client = tx ?? db
+    const pointer = await binding.loadAuthByForeignKey(
+      inboxId,
+      workspaceId,
+      tx,
+      options,
+    )
     const serviceId = (pointer as { serviceId?: unknown }).serviceId
     if (typeof serviceId !== "string") {
       return pointer
     }
-    const [service] = await tx
+    const [service] = await client
       .select({ auth: integrationSmsServiceModel.auth })
       .from(integrationSmsServiceModel)
       .where(

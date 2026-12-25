@@ -5,6 +5,7 @@ import {
   type Handler,
 } from "@chatbotx.io/sdk"
 import { z } from "zod"
+import { META_REPORTING_ACTION_TYPES } from "./constants"
 import {
   MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
   type META_STATUS,
@@ -116,50 +117,117 @@ const reportingMetricsShape = {
   account_currency: z.string().optional(),
   spend: numericInsightField,
   impressions: numericInsightField,
+  /** All clicks (Meta `clicks`); the link clicks are `linkClicks`. */
   clicks: numericInsightField,
-  // Estimated unique reach: never summed; null when Meta omits it.
+  // Estimated unique reach and frequency: never summed; null when Meta omits them.
   reach: nullableNumericInsightField,
+  frequency: nullableNumericInsightField,
   ctr: nullableNumericInsightField,
   cpc: nullableNumericInsightField,
   cpm: nullableNumericInsightField,
+  inline_link_clicks: nullableNumericInsightField,
+  inline_link_click_ctr: nullableNumericInsightField,
+  cost_per_inline_link_click: nullableNumericInsightField,
+  actions: z.array(graphInsightActionSchema).optional(),
+  action_values: z.array(graphInsightActionSchema).optional(),
+  purchase_roas: z.array(graphInsightActionSchema).optional(),
   date_start: z.string().optional(),
 }
 
-function conversationsStarted(
-  actions: GraphInsightAction[] | undefined,
-): number | null {
-  return findActionValue(actions, MESSAGING_CONVERSATION_STARTED_ACTION_TYPE)
+type RawReportingMetrics = z.output<z.ZodObject<typeof reportingMetricsShape>>
+
+/**
+ * The reporting row with Meta's arrays read into one number each: one
+ * `action_type` per metric (never a sum of related types, so nothing is
+ * counted twice), `null` when Meta sends no such entry.
+ */
+function toReportingMetrics<Row extends RawReportingMetrics>({
+  actions,
+  action_values,
+  purchase_roas,
+  inline_link_clicks,
+  inline_link_click_ctr,
+  cost_per_inline_link_click,
+  ...row
+}: Row) {
+  return {
+    ...row,
+    linkClicks: inline_link_clicks,
+    linkCtr: inline_link_click_ctr,
+    linkCpc: cost_per_inline_link_click,
+    conversationsStarted: findActionValue(
+      actions,
+      MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+    ),
+    newMessagingConversations: findActionValue(
+      actions,
+      META_REPORTING_ACTION_TYPES.newMessagingConversations,
+    ),
+    leads: findActionValue(actions, META_REPORTING_ACTION_TYPES.leads),
+    purchases: findActionValue(actions, META_REPORTING_ACTION_TYPES.purchases),
+    purchaseValue: findActionValue(
+      action_values,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+    purchaseRoas: findActionValue(
+      purchase_roas,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+    comments: findActionValue(actions, META_REPORTING_ACTION_TYPES.comments),
+  }
 }
 
-/** Raw Graph row of ad-level reporting insights, parsed into the reporting shape (`reach` / `conversationsStarted` are null when absent). */
+const campaignIdentityShape = {
+  campaign_id: z.string().optional(),
+  campaign_name: z.string().optional(),
+}
+
+const adSetIdentityShape = {
+  ...campaignIdentityShape,
+  adset_id: z.string().optional(),
+  adset_name: z.string().optional(),
+}
+
+/** Raw Graph row of ad-level reporting insights, parsed into the reporting shape (a missing metric or action is null). */
 export const facebookReportingAdInsightSchema = z
   .object({
     ...reportingMetricsShape,
+    ...adSetIdentityShape,
     ad_id: z.string().trim().min(1),
     ad_name: z.string().optional(),
-    campaign_id: z.string().optional(),
-    campaign_name: z.string().optional(),
-    adset_id: z.string().optional(),
-    adset_name: z.string().optional(),
-    actions: z.array(graphInsightActionSchema).optional(),
   })
-  .transform(({ actions, ...row }) => ({
-    ...row,
-    conversationsStarted: conversationsStarted(actions),
-  }))
+  .transform(toReportingMetrics)
 export type FacebookReportingAdInsight = z.infer<
   typeof facebookReportingAdInsightSchema
 >
 
-export const facebookAccountInsightSchema = z
+/** Campaign-level reporting insights (`level=campaign`): the campaign's own reach and frequency, never a sum of its ads. */
+export const facebookReportingCampaignInsightSchema = z
   .object({
     ...reportingMetricsShape,
-    actions: z.array(graphInsightActionSchema).optional(),
+    ...campaignIdentityShape,
+    campaign_id: z.string().trim().min(1),
   })
-  .transform(({ actions, ...row }) => ({
-    ...row,
-    conversationsStarted: conversationsStarted(actions),
-  }))
+  .transform(toReportingMetrics)
+export type FacebookReportingCampaignInsight = z.infer<
+  typeof facebookReportingCampaignInsightSchema
+>
+
+/** Ad-set-level reporting insights (`level=adset`). */
+export const facebookReportingAdSetInsightSchema = z
+  .object({
+    ...reportingMetricsShape,
+    ...adSetIdentityShape,
+    adset_id: z.string().trim().min(1),
+  })
+  .transform(toReportingMetrics)
+export type FacebookReportingAdSetInsight = z.infer<
+  typeof facebookReportingAdSetInsightSchema
+>
+
+export const facebookAccountInsightSchema = z
+  .object(reportingMetricsShape)
+  .transform(toReportingMetrics)
 export type FacebookAccountInsight = z.infer<
   typeof facebookAccountInsightSchema
 >

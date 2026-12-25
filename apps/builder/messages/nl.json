@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Uitvoeringen bekijken",
-    "editSchedule": "Planning bewerken"
+    "editSchedule": "Planning bewerken",
+    "copyNamed": "Kopieer {name}",
+    "showNamed": "{name} tonen",
+    "hideNamed": "{name} verbergen"
   },
   "errors": {
     "superAdminRequired": "Je moet superbeheerder van de werkruimte zijn om dit te doen.",
@@ -1251,6 +1254,7 @@
       "anyConditions": "Een of meer van de onderstaande voorwaarden.",
       "label": "Contactfilter",
       "onlyContactsMatch": "Alleen contacten die voldoen aan",
+      "invalidFilter": "Ongeldig filter uit een link: er komen geen contacten mee overeen. Verwijder het om contacten te zien.",
       "moreOptions": "Meer opties"
     },
     "contactNote": {
@@ -3043,7 +3047,7 @@
       "fromGoogleAd": "Van Google Ads",
       "fromTiktokAd": "Via TikTok-advertentie",
       "clickedAd": "Op advertentie geklikt",
-      "clickedAdProvider": "Aangeklikt advertentieplatform",
+      "clickedAdProvider": "Aangeklikt advertentienetwerk",
       "visitedWebPage": "Bezochte webpagina",
       "visitedWebParam": "Bezocht met campagneparameter",
       "privateReplyReceived": "Privébericht ontvangen van een bericht",
@@ -3054,7 +3058,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Advertentieconversie",
       "lastUserInputTypes": {
@@ -3143,6 +3150,9 @@
       },
       "adPrefix": "advertentie",
       "allAds": "alle advertenties"
+    },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxen}}"
     },
     "noTopic": "Geen onderwerp",
     "trackingSince": "Bijgehouden sinds {date}. Eerdere activiteit is niet inbegrepen.",
@@ -4081,17 +4091,18 @@
       "groupResources": "Bronnen",
       "soon": "Binnenkort",
       "backToMainMenu": "Hoofdmenu",
-      "time": "Tijd"
+      "time": "Tijd",
+      "trackingLinks": "Trackinglinks"
     },
     "soon": {
-      "campaigns": "Bekijk je campagnes, advertentiesets en advertenties in één boom, zet ze aan of uit en bewerk budgetten en schema's.",
+      "campaigns": "Bekijk campagnes, advertentiesets en advertenties op één plek; zet ze aan of uit en bewerk budgetten en schema's.",
       "creatives": "Een bibliotheek met afbeeldingen, video's en advertentiemateriaal, met een voorbeeld voor elke plaatsing.",
-      "audiences": "Beheer de doelgroepen die je hebt gemaakt en bouw lookalike-, website- en betrokkenheidsdoelgroepen.",
+      "audiences": "Beheer doelgroepen en maak lookalike-, website- en betrokkenheidsdoelgroepen.",
       "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
     },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",
-      "adAccountsReconnectBanner": "Het token van je Meta-advertentieaccount is verlopen of heeft rechten verloren. Koppel Facebook Ads opnieuw om advertentierapportage beschikbaar te houden.",
+      "adAccountsReconnectBanner": "De toegang tot je Meta-advertentieaccount is verlopen of ingetrokken. Koppel Facebook Ads opnieuw om advertentierapporten te blijven zien.",
       "adAccountsEmpty": "Er zijn geen Meta-advertentieaccounts gevonden voor deze Facebook Ads-koppeling.",
       "reconnect": "Opnieuw verbinden",
       "reconnectSuccess": "WhatsApp-account opnieuw gekoppeld.",
@@ -4121,14 +4132,14 @@
       "retarget": "Retargeten",
       "thoseWhoStartedConversation": "Degenen die een gesprek zijn gestart",
       "retargetDialog": {
-        "title": "Advertentiecontacten retargeten",
+        "title": "Klanten uit advertenties retargeten",
         "createAudience": "Doelgroep aanmaken",
         "useExistingAudience": "Bestaande doelgroep gebruiken",
         "audienceName": "Naam doelgroep",
         "audiencePrefix": "Advertenties",
         "confirm": "Synchronisatie starten",
-        "success": "Synchronisatie van retargetingdoelgroep staat in de wachtrij.",
-        "error": "Synchronisatie van retargetingdoelgroep kon niet in de wachtrij worden geplaatst.",
+        "success": "Retargetingdoelgroep wordt gesynchroniseerd.",
+        "error": "Kon de synchronisatie van de retargetingdoelgroep niet starten.",
         "pickChannel": "Kies een kanaal",
         "pickInbox": "Kies een inbox"
       },
@@ -4145,13 +4156,13 @@
         "contactName": "Naam contact",
         "phone": "Telefoon",
         "adId": "Advertentie-ID",
-        "occurredAt": "Opgetreden op",
+        "occurredAt": "Tijd",
         "channel": "Kanaal"
       },
       "inboxFilter": {
         "label": "Inbox",
         "chooseChannel": "Kies eerst een kanaal",
-        "dropped": "{count, plural, one {# inbox in de link is niet beschikbaar en is genegeerd.} other {# inboxen in de link zijn niet beschikbaar en zijn genegeerd.}}",
+        "dropped": "{count, plural, one {# inbox in de link kan niet worden gebruikt en is overgeslagen.} other {# inboxen in de link kunnen niet worden gebruikt en zijn overgeslagen.}}",
         "clear": "Inboxfilter wissen",
         "more": "Inboxen: {count}"
       }
@@ -4171,10 +4182,10 @@
       "noTags": "Geen tags gevonden.",
       "keywordRules": "Keywordregels",
       "selectKeywordRules": "Keywordregels selecteren",
-      "noKeywordRules": "Geen inkomende keywordregels gevonden.",
+      "noKeywordRules": "Nog geen keywordregels voor inkomende berichten.",
       "replyOptions": "Antwoordopties",
       "firstReplyOnly": "Alleen het eerste bericht",
-      "dedupeNote": "Maximaal 1 event per dag per gesprek per regel."
+      "dedupeNote": "Elk gesprek stuurt per regel maximaal 1 event per dag."
     },
     "overview": {
       "lastUpdated": "Laatst bijgewerkt {time}",
@@ -4182,8 +4193,8 @@
       "conversationsOnly": "Gesprekken van alle advertenties, geteld vanuit je inboxen.",
       "otherAds": "Gesprekken van andere advertenties",
       "groups": {
-        "facebook": "Facebook-gegevens",
-        "conversations": "Gespreksgegevens"
+        "facebook": "Van Facebook",
+        "conversations": "Uit gesprekken"
       },
       "chart": {
         "title": "Prestaties in de tijd",
@@ -4198,15 +4209,15 @@
         "reconnect": "Opnieuw koppelen"
       },
       "warnings": {
-        "throttled": "Facebook beperkt de aanvragen voor dit advertentieaccount. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten vernieuwd.",
-        "providerUnavailable": "Facebook is niet bereikbaar. Gegevens van {time} worden getoond; ze worden vernieuwd zodra Facebook weer beschikbaar is.",
-        "rateLimited": "Er zijn te veel rapporten aangevraagd voor deze workspace. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten vernieuwd.",
-        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, zijn niet opgenomen."
+        "throttled": "Facebook beperkt de toegang tot dit advertentieaccount. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
+        "providerUnavailable": "Facebook is niet bereikbaar. Gegevens van {time} worden getoond; ze worden bijgewerkt zodra Facebook weer werkt.",
+        "rateLimited": "Deze workspace heeft te veel rapporten aangevraagd. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
+        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, worden niet meegeteld."
       },
       "states": {
         "notConnected": {
           "title": "Koppel Meta om advertentiestatistieken te zien",
-          "body": "De statistieken worden uit je advertentieaccount gelezen en getoond naast de gesprekken die je advertenties in ChatbotX opleveren."
+          "body": "Zie advertentie-uitgaven en resultaten naast de gesprekken die je advertenties in ChatbotX opleveren."
         },
         "notConnectedMember": {
           "title": "Meta is niet gekoppeld",
@@ -4218,24 +4229,24 @@
         },
         "adAccountNotFound": {
           "title": "Advertentieaccount niet gevonden",
-          "body": "Het geselecteerde advertentieaccount is niet meer bereikbaar via de huidige koppelingen. Kies een ander account."
+          "body": "Het geselecteerde advertentieaccount is niet meer toegankelijk. Kies een ander account."
         },
         "tooLarge": {
           "title": "Rapport te groot",
           "body": "Kies een kortere periode.",
           "action": "Laatste 7 dagen bekijken",
-          "tooManyAdsAllAccounts": "Er zijn te veel advertenties om ze allemaal samen te tonen. Kies één advertentieaccount.",
+          "tooManyAdsAllAccounts": "Er zijn te veel advertenties om ze in één keer te tonen. Kies één advertentieaccount.",
           "tooManyAdsOneAccount": "Dit advertentieaccount heeft te veel advertenties om te tonen."
         },
         "unavailable": {
           "title": "Statistieken tijdelijk niet beschikbaar",
-          "body": "Facebook beperkt de aanvragen voor dit advertentieaccount. Probeer het over ongeveer {minutes} minuten opnieuw.",
+          "body": "Facebook beperkt de toegang tot dit advertentieaccount. Probeer het over ongeveer {minutes} minuten opnieuw.",
           "providerUnavailable": "De Facebook-gegevens konden niet worden geladen. Probeer het opnieuw.",
-          "rateLimited": "In deze werkruimte zijn de laatste minuut te veel rapporten gemaakt. Probeer het zo meteen opnieuw."
+          "rateLimited": "Deze workspace heeft te veel rapporten gemaakt. Probeer het over een paar minuten opnieuw."
         },
         "rangeTooOld": {
           "title": "Het bereik begint te vroeg",
-          "body": "Het bereik begint vóór de bewaarde geschiedenis. Kies een latere startdatum."
+          "body": "Zo ver terug zijn geen gegevens opgeslagen. Kies een latere startdatum."
         },
         "failed": {
           "title": "Statistieken laden mislukt",
@@ -4243,7 +4254,6 @@
         },
         "noAds": {
           "title": "Dit advertentieaccount heeft nog geen advertenties",
-          "body": "Zodra het account advertenties heeft, verschijnen hun statistieken hier.",
           "action": "Een Click-to-Message-advertentie maken"
         },
         "noMatch": {
@@ -4256,18 +4266,18 @@
         },
         "inboxesUnavailable": {
           "title": "Deze inboxen zijn niet beschikbaar",
-          "body": "De inboxen in deze link bestaan niet meer of horen bij een ander kanaal. Wis het inboxfilter om advertenties weer te zien."
+          "body": "De inboxen in deze link zijn verwijderd of horen bij een ander kanaal. Wis het inboxfilter om advertenties weer te zien."
         }
       },
       "reach": {
-        "accounts": "Niet beschikbaar bij het optellen van meerdere advertentieaccounts",
+        "accounts": "Niet beschikbaar bij het combineren van meerdere advertentieaccounts",
         "inbox": "Niet beschikbaar bij filteren op inbox"
       },
       "accounts": {
         "excluded": "Deze advertentieaccounts zijn niet opgenomen in de totalen:",
-        "incomplete": "De lijst met advertentieaccounts is mogelijk onvolledig, dus een account kan in deze totalen ontbreken.",
+        "incomplete": "De lijst met advertentieaccounts is mogelijk onvolledig, dus in de totalen kan een account ontbreken.",
         "reasons": {
-          "throttled": "Facebook beperkt de aanroepen",
+          "throttled": "Facebook beperkt de toegang",
           "providerUnavailable": "Facebook was niet bereikbaar",
           "reconnectRequired": "opnieuw verbinden vereist",
           "adAccountNotFound": "niet langer bereikbaar"
@@ -4306,20 +4316,20 @@
         "placeholder": "Zoek campagnes, advertentiesets, advertenties of ID's"
       },
       "table": {
-        "title": "Statistieken per advertentie-ID",
-        "tooltip": "Alle advertenties in het account (behalve verwijderde), ook advertenties die nog niet zijn getoond. De cijfers gelden voor de geselecteerde periode.",
+        "title": "Statistieken per advertentie",
+        "tooltip": "Alle advertenties die niet zijn verwijderd, ook advertenties die nog niet zijn getoond. De cijfers gelden voor de geselecteerde periode.",
         "tooltipAria": "Bereik van de gegevens",
         "caption": "{count} advertenties · {account}",
         "adId": "Advertentie-ID",
         "name": "Naam",
         "status": "Status",
         "actions": "Acties",
-        "unattributed": "Niet toegewezen aan een advertentie",
+        "unattributed": "Niet gekoppeld aan een advertentie",
         "unattributedHint": "Gesprekken uit advertenties waarbij Facebook geen advertentie-ID heeft verzonden",
         "account": "Advertentieaccount"
       },
       "pager": {
-        "range": "{from}–{to} van {total} advertenties",
+        "range": "{from}–{to} van {total} {noun}",
         "perPage": "{count} rijen / pagina",
         "perPageAria": "Rijen per pagina",
         "previous": "Vorige",
@@ -4334,7 +4344,7 @@
       },
       "otherAds": {
         "title": "Andere advertenties met gesprekken",
-        "hint": "Deze advertenties staan in andere advertentieaccounts, of zijn gearchiveerd of verwijderd."
+        "hint": "Deze advertenties horen bij andere advertentieaccounts, of zijn gearchiveerd of verwijderd."
       }
     },
     "google": {
@@ -4346,7 +4356,7 @@
       "campaigns": {
         "title": "Google Ads-campagnes",
         "total": "Totaal",
-        "empty": "Geen campagnes in dit Google Ads-account voor dit bereik.",
+        "empty": "Dit Google Ads-account heeft geen campagnes in dit bereik.",
         "search": "Campagnes zoeken"
       },
       "states": {
@@ -4360,21 +4370,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads-account niet gevonden",
-          "body": "De verbonden Google-gebruiker kan dit Google Ads-account niet meer lezen."
+          "body": "Het verbonden Google-account kan dit Google Ads-account niet meer lezen."
         },
         "unavailable": {
           "title": "Google Ads-statistieken zijn tijdelijk niet beschikbaar",
-          "body": "Google beperkt hoe vaak campagnestatistieken kunnen worden gelezen. Probeer het over ongeveer {minutes} minuten opnieuw."
+          "body": "Google beperkt de toegang tot campagnestatistieken. Probeer het over ongeveer {minutes} minuten opnieuw."
         }
       },
       "stale": "De Google Ads-statistieken konden niet worden vernieuwd. Gegevens van {time} worden getoond."
     },
+    "accountSelection": {
+      "title": "Advertentieaccounts in Ads",
+      "description": "Rapporten en acties gelden alleen voor de gekozen accounts.",
+      "pickOne": "Kies minstens één account.",
+      "saveError": "Opslaan mislukt. Probeer het opnieuw.",
+      "count": "{count}/{total} geselecteerd",
+      "search": "Accounts zoeken",
+      "noMatch": "Geen account gevonden.",
+      "laterNotIncluded": "Later toegevoegde accounts worden niet meegenomen.",
+      "saved": "Opgeslagen.",
+      "selectAll": "Alles selecteren",
+      "clearAll": "Selectie wissen"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} wordt niet meer gebruikt om statistieken te lezen en advertenties te beheren in ChatbotX.\nChatbotX verwijdert deze koppeling. De Meta-rechten ads_management en ads_read worden voor dat Facebook-account alleen ingetrokken als geen enkele andere koppeling ze nog gebruikt; andere rechten worden nooit ingetrokken.\nAl gesynchroniseerde statistieken blijven bewaard. Advertenties die op Meta lopen, worden niet gestopt."
+        "description": "{connection} wordt niet meer gebruikt om statistieken te lezen of advertenties te beheren in ChatbotX.\nDe Meta-rechten ads_management en ads_read worden voor dit Facebook-account alleen ingetrokken als geen enkele andere koppeling ze gebruikt; andere rechten worden nooit ingetrokken.\nGesynchroniseerde statistieken blijven bewaard. Advertenties die op Meta lopen, worden niet gestopt."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Vraag een werkruimtebeheerder met toegang tot Advertenties om advertentieaccounts te koppelen, opnieuw te koppelen of los te koppelen.",
+      "askSuperAdmin": "Alleen een workspacebeheerder met toegang tot Advertenties kan advertentieaccounts koppelen, opnieuw koppelen of loskoppelen.",
       "status": {
         "connected": "Gekoppeld",
         "reconnectRequired": "Opnieuw koppelen vereist",
@@ -4383,7 +4406,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Leest statistieken van je advertentieaccounts en beheert advertenties in de hele werkruimte."
+          "description": "Leest statistieken en beheert advertenties uit je Meta-advertentieaccounts."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -4391,16 +4414,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Laat ChatbotX je TikTok-adverteerdersaccounts zien."
+          "description": "Leest statistieken uit je TikTok Ads-accounts."
         }
       },
       "tiktokAds": {
         "more": "+{count} meer",
-        "disconnectDescription": "ChatbotX stopt met het gebruik van deze TikTok-autorisatie en vraagt TikTok het toegangstoken in te trekken. Je TikTok-advertentieaccounts en advertenties veranderen niet. Het TikTok-kanaal (berichten, reacties, posts) wordt niet beïnvloed."
+        "disconnectDescription": "ChatbotX stopt met het gebruik van deze TikTok Ads-koppeling en trekt de toegang in. Je TikTok-advertentieaccounts en advertenties veranderen niet. Het TikTok-kanaal (berichten, reacties, posts) wordt niet beïnvloed."
       }
     },
     "errors": {
-      "notYetAvailable": "Nog niet ondersteund: ChatbotX wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
+      "notYetAvailable": "Nog niet ondersteund: wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
       "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven."
     },
     "time": {
@@ -4439,38 +4462,400 @@
         "total": "Totaal",
         "helpLabel": "Over {column}",
         "help": {
-          "adConversations": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor, toegeschreven aan de nieuwste advertentieklik op die chat binnen 7 dagen.",
+          "adConversations": "Een nieuw gesprek van een klant (geen directe berichten in de 7 dagen ervoor), toegeschreven aan de laatste advertentieklik binnen 7 dagen.",
           "network": "Hetzelfde, alleen voor advertenties van dit netwerk.",
-          "organic": "Directe berichten van een klant zonder directe berichten in beide richtingen in de 7 dagen ervoor en zonder advertentieklik op die chat binnen 7 dagen.",
-          "all": "Gesprekken uit advertenties en organische gesprekken samen.",
-          "phones": "Telefoonnummers die klanten in een chat stuurden binnen 7 dagen na een advertentieklik op die chat, geteld zoals de opmerking onder de tabel uitlegt.",
-          "newOrders": "Bestellingen gemaakt binnen 7 dagen na een advertentieklik van de klant op een willekeurige chat, toegerekend aan de nieuwste klik.",
-          "closed": "Nieuwe bestellingen geaccepteerd binnen 7 dagen na die klik, niet geannuleerd en niet terugbetaald.",
-          "unknown": "Geaccepteerde, verzonden of voltooide bestellingen zonder bekende acceptatietijd, zoals bestellingen uit Shopify of WooCommerce. Buiten het afsluitpercentage.",
-          "closeRate": "Gesloten bestellingen gedeeld door nieuwe bestellingen min onbekende bestellingen.",
+          "organic": "Een nieuw gesprek van een klant (geen directe berichten in de 7 dagen ervoor) zonder advertentieklik binnen 7 dagen.",
+          "phones": "Telefoonnummers die klanten binnen 7 dagen na een advertentieklik sturen. Zie de opmerking onder de tabel voor hoe ze worden geteld.",
+          "newOrders": "Bestellingen gemaakt binnen 7 dagen na de advertentieklik van de klant, toegerekend aan de laatste klik.",
+          "closed": "Nieuwe bestellingen bevestigd binnen 7 dagen na die klik, niet geannuleerd of terugbetaald.",
+          "unknown": "Bestellingen bevestigd, verzonden of voltooid zonder bekend bevestigingstijdstip (zoals bestellingen uit Shopify of WooCommerce). Niet meegeteld in het afsluitpercentage.",
+          "closeRate": "Gesloten bestellingen gedeeld door (nieuwe bestellingen min onbekende bestellingen).",
           "revenue": "Totaal van gesloten bestellingen, één regel per valuta, nooit opgeteld."
         },
         "phonesNote": {
           "perAdClick": "Een klant die na dezelfde advertentieklik meerdere keren nummers stuurt, telt één keer mee in het totaal.",
           "perContact": "Elke klant telt één keer mee in het totaal, hoeveel nummers hij ook achterlaat.",
-          "perMessage": "Elk bericht met een telefoonnummer wordt geteld."
+          "perMessage": "Elk bericht met een telefoonnummer wordt één keer geteld."
         }
       },
       "networkOther": "Ander netwerk",
       "provisional": "Voorlopig",
-      "provisionalHint": "Deze cijfers kunnen nog veranderen: een klik kan tot 72 uur later worden herkend en een bestelling kan later worden geannuleerd of terugbetaald.",
+      "provisionalHint": "Deze cijfers kunnen nog veranderen: een klik kan tot 72 uur later worden geregistreerd en een bestelling kan later worden geannuleerd of terugbetaald.",
       "notCounted": "Niet geteld: tellen begint {since}",
       "notCountedYet": "Nog niet geteld",
-      "unavailableWithNetwork": "Niet beschikbaar als een advertentienetwerk is gekozen",
-      "notStarted": "Het tellen begint nadat deze functie is uitgerold. Cijfers verschijnen voor de tijd daarna.",
+      "unavailableWithNetwork": "Niet beschikbaar bij filteren op advertentienetwerk",
+      "notStarted": "Het tellen begon pas toen deze functie werd ingeschakeld; eerdere dagen hebben geen cijfers.",
       "empty": {
         "title": "Geen advertentieactiviteit in deze periode",
-        "body": "Met deze filters is niets geteld. Probeer een bredere periode."
+        "body": "Met deze filters is niets geteld. Probeer een bredere periode.",
+        "bodyNoFilters": "In deze periode is niets geteld. Probeer een ruimer datumbereik."
       },
       "error": {
         "title": "Rapport kon niet worden geladen",
         "body": "Er ging iets mis. Probeer het opnieuw.",
         "retry": "Opnieuw proberen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Rapportniveau",
+        "ad": "Advertenties",
+        "campaign": "Campagnes",
+        "adSet": "Advertentiesets",
+        "adGroup": "Advertentiegroepen"
+      },
+      "search": "Zoek op naam of ID",
+      "onlyConversations": "Alleen rijen met gesprekken",
+      "caption": "Onze cijfers en die van het advertentienetwerk per advertentie of campagne",
+      "groups": {
+        "own": "Gegevens van ChatbotX",
+        "network": "Gegevens van het advertentienetwerk"
+      },
+      "columns": {
+        "name": "Naam",
+        "conversations": "Gesprekken",
+        "phones": "Telefoonnummers",
+        "newOrders": "Nieuwe bestellingen",
+        "closedOrders": "Afgesloten bestellingen",
+        "unknownOrders": "Onbekende bestellingen",
+        "closeRate": "Sluitingspercentage",
+        "revenue": "Omzet",
+        "spend": "Uitgaven",
+        "impressions": "Vertoningen",
+        "clicks": "Klikken",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Acties",
+        "budget": "Budget",
+        "budgetRemaining": "Resterend",
+        "reach": "Bereik",
+        "frequency": "Frequentie",
+        "newMessagingConversations": "Nieuwe berichtcontacten",
+        "messagingConversationsStarted": "Gestarte berichtgesprekken",
+        "leads": "Leads (Meta)",
+        "purchases": "Aankopen",
+        "purchaseValue": "Aankoopwaarde",
+        "purchaseRoas": "ROAS",
+        "comments": "Reacties op bericht",
+        "costPerClosedOrder": "Kosten per afgeronde bestelling",
+        "revenuePerSpend": "Omzet / uitgaven",
+        "conversions": "Conversies (Google)",
+        "conversionsValue": "Conversiewaarde (Google)",
+        "allConversions": "Alle conversies (Google)",
+        "tiktokDirectMessageConversations": "TikTok DM-gesprekken",
+        "tiktokMessagingAppConversations": "Gesprekken in berichtenapps (TikTok)"
+      },
+      "help": {
+        "conversations": "Een nieuw gesprek van een klant (geen directe berichten in de 7 dagen ervoor), toegeschreven aan de laatste advertentieklik binnen 7 dagen.",
+        "phones": "Telefoonnummers die klanten binnen 7 dagen na een advertentieklik sturen, geteld zoals de opmerking onder de tabel uitlegt. Het totaal telt ze opnieuw en telt nooit rijen op.",
+        "newOrders": "Bestellingen gemaakt binnen 7 dagen na de advertentieklik van de klant, toegerekend aan de laatste klik.",
+        "closedOrders": "Nieuwe bestellingen bevestigd binnen 7 dagen na die klik, niet geannuleerd of terugbetaald.",
+        "unknownOrders": "Bestellingen bevestigd, verzonden of voltooid zonder bekend bevestigingstijdstip (zoals bestellingen uit Shopify of WooCommerce). Niet meegeteld in het afsluitpercentage.",
+        "closeRate": "Gesloten bestellingen gedeeld door (nieuwe bestellingen min onbekende bestellingen).",
+        "revenue": "Totaal van afgesloten bestellingen, een regel per valuta, nooit bij elkaar opgeteld.",
+        "spend": "Wat er in de periode is uitgegeven, in de valuta en tijdzone van het advertentieaccount.",
+        "clicks": "Meta: linkklikken. Google: elke klik op de advertentie. Totaal alleen als één netwerk is gekozen.",
+        "ctr": "Klikken gedeeld door weergaven (Meta: linkklikken). Totaal alleen als één netwerk is gekozen.",
+        "cpc": "Uitgaven gedeeld door klikken (Meta: linkklikken). Totaal alleen als één netwerk is gekozen.",
+        "cpm": "Uitgaven per 1.000 vertoningen.",
+        "budget": "Het maximum dat kan worden uitgegeven, per dag of voor de hele looptijd. Advertentiesets en advertenties tonen het budget van het niveau waaruit ze uitgeven.",
+        "budgetRemaining": "Totaal budget min de uitgaven.",
+        "reach": "Mensen die de advertentie minstens één keer zagen. Nooit opgeteld over rijen.",
+        "frequency": "Weergaven per bereikte persoon. Nooit opgeteld over rijen.",
+        "newMessagingConversations": "Mensen die voor het eerst een bericht stuurden, zoals Meta ze telt. Google en TikTok hebben dit getal niet.",
+        "messagingConversationsStarted": "Gesprekken gestart vanuit de advertentie, zoals het advertentienetwerk ze telt.",
+        "leads": "Leads die Meta voor de advertentie telt. Dit is niet hetzelfde als de telefoonnummers die ChatbotX telt.",
+        "purchaseRoas": "Aankoopwaarde gedeeld door uitgaven, volgens de getallen van het netwerk.",
+        "revenuePerSpend": "Omzet in ChatbotX gedeeld door uitgaven, in dezelfde valuta.",
+        "conversions": "Conversies zoals Google ze telt: alleen acties die in Conversies meetellen. Google kan een deel van een conversie toekennen. Totaal alleen als één netwerk is gekozen.",
+        "conversionsValue": "De waarde van die conversies volgens Google, in de valuta van het advertentieaccount. Totaal alleen als één netwerk is gekozen.",
+        "allConversions": "Elke conversieactie die Google voor de advertentie registreert, ook die niet in Conversies meetellen. Totaal alleen als één netwerk is gekozen.",
+        "tiktokDirectMessageConversations": "Gesprekken in TikTok-directe berichten die TikTok aan de advertentie toeschrijft. Nooit opgeteld bij het aantal van berichtenapps of bij ChatbotX-gesprekken.",
+        "tiktokMessagingAppConversations": "Gesprekken gestart in een berichtenapp (Messenger, WhatsApp, Zalo, LINE...) die TikTok aan de advertentie toeschrijft. Nooit opgeteld bij het TikTok DM-aantal."
+      },
+      "row": {
+        "unknownAd": "Advertentie onbekend",
+        "unknownCampaign": "Campagne onbekend",
+        "adWithId": "{network}-advertentie {id}",
+        "googleAdWithId": "Google-advertentie {adId} · advertentiegroep {adGroupId}",
+        "campaignWithId": "{network}-campagne {id}",
+        "noNetwork": "Advertentienetwerk onbekend",
+        "adSetWithId": "{network}-advertentieset {id}",
+        "unknownAdSet": "Advertentieset onbekend",
+        "performanceMax": "Performance Max: Google heeft er geen advertentiegroepen of advertenties voor.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-advertentiegroep {id}"
+      },
+      "missing": {
+        "noNetwork": "De klik gaf niet aan van welk advertentienetwerk hij kwam.",
+        "notConnected": "{network} is niet gekoppeld, dus er zijn geen cijfers.",
+        "unavailable": "De cijfers van {network} konden nu niet worden gelezen.",
+        "notReturned": "{network} heeft voor deze rij geen cijfers teruggegeven in het gekozen bereik.",
+        "acrossNetworks": "Niet opgeteld over netwerken heen. Kies één netwerk om het totaal te zien.",
+        "noNetworkData": "Geen cijfers van het advertentienetwerk voor deze rij.",
+        "unsupported": "{network} heeft dit getal niet.",
+        "unsupportedHere": "{network} heeft dit getal alleen voor: {levels}.",
+        "notReadYet": "ChatbotX kan de cijfers van {network} nog niet lezen.",
+        "narrowed": "{network} geeft alleen cijfers voor de hele campagne, dus ze worden niet getoond met een kanaal- of inboxfilter.",
+        "summedAds": "Met een kanaal- of inboxfilter is deze rij de som van zijn advertenties, dus bereikte mensen zijn niet beschikbaar.",
+        "noBudget": "Op dit niveau is geen budget ingesteld.",
+        "otherCurrency": "Omzet en uitgaven zijn in verschillende valuta, dus ze kunnen niet worden gedeeld.",
+        "severalCurrencies": "De uitgaven zijn in meerdere valuta, dus ze worden niet gedeeld door bestellingen.",
+        "noTotal": "Budgetten worden niet opgeteld.",
+        "noTotalReach": "Niet opgeteld: één persoon kan meerdere advertenties zien.",
+        "reachRangeTooLong": "{network} geeft het bereik alleen voor periodes tot 92 dagen.",
+        "reachReadInParts": "{network} leest periodes langer dan 365 dagen in twee delen, dus bereikte personen kunnen niet worden opgeteld."
+      },
+      "coverage": {
+        "title": "Sommige cijfers van het advertentienetwerk ontbreken. Onze eigen cijfers zijn compleet.",
+        "titleSelection": "Sommige cijfers van het advertentienetwerk ontbreken, dus onze eigen cijfers voor die advertentieaccounts kunnen ook onvolledig zijn.",
+        "item": "{network}: {reason}",
+        "notConnected": "niet gekoppeld",
+        "stale": "cijfers van {time}",
+        "retryAfter": "Probeer het over {minutes} min. opnieuw.",
+        "partial": "{count, plural, =0 {de lijst met advertentieaccounts is onvolledig} one {# advertentieaccount kon niet worden gelezen} other {# advertentieaccounts konden niet worden gelezen}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "koppel opnieuw om de cijfers van het advertentienetwerk te zien",
+          "adAccountNotFound": "het advertentieaccount is niet gevonden",
+          "accountThrottled": "het netwerk beperkt voorlopig de toegang",
+          "appThrottled": "het netwerk beperkt voorlopig de toegang",
+          "rateLimited": "het netwerk beperkt voorlopig de toegang",
+          "providerUnavailable": "het netwerk reageert niet",
+          "tooManyAds": "te veel advertenties om te lezen",
+          "tooMuchData": "te veel gegevens om te lezen",
+          "rangeTooOld": "het netwerk heeft geen gegevens van zo ver terug",
+          "notSupported": "we kunnen de cijfers nog niet lezen"
+        }
+      },
+      "wholeDays": "Geteld in hele dagen: {from} – {to}.",
+      "infoTip": {
+        "title": "Hoe deze pagina telt",
+        "body": "Meta, Google en TikTok volgen één regel: een gesprek, telefoonnummer of bestelling gaat naar de laatste advertentieklik van de klant binnen 7 dagen. Dagen vóór het begin van het tellen tonen \"-\".",
+        "dismiss": "Begrepen",
+        "linkClicks": "De klikkolommen van Meta gebruiken nu linkklikken (minder klikken, lagere CTR, hogere CPC)."
+      },
+      "sortCurrency": "Sorteren op valuta",
+      "noMatch": "Niets komt overeen met de filters",
+      "notCountedTitle": "Niet geteld voor deze periode",
+      "tooLarge": {
+        "title": "Dit rapport is te groot",
+        "tooManyRows": "Het heeft meer dan 10.000 rijen. Beperk het datumbereik, het netwerk, het kanaal of de inboxen.",
+        "rangeTooLong": "Het bereik is langer dan 366 dagen. Kies een korter bereik."
+      },
+      "rowActions": {
+        "seeContacts": "Contacten bekijken die op deze advertentie hebben geklikt",
+        "seeContactsUnavailable": "Contacten die klikten kunnen niet worden getoond: deze advertentie heeft te veel creatives"
+      },
+      "budget": {
+        "daily": "Dagelijks",
+        "lifetime": "Hele looptijd",
+        "of": {
+          "campaign": "Campagnebudget",
+          "adSet": "Budget van de advertentieset"
+        },
+        "shared": "Gedeeld budget · {count, plural, one {# campagne} other {# campagnes}}"
+      },
+      "status": {
+        "delivery": "Levering: {status}",
+        "review": "{count, plural, one {# beoordelingsnotitie} other {# beoordelingsnotities}}"
+      },
+      "drill": {
+        "label": "Gefilterd op",
+        "clear": "Wissen"
+      },
+      "summedAdsNote": "Met een kanaal- of inboxfilter zijn de netwerkgetallen van een campagne of advertentieset de som van de passende advertenties, dus bereik en frequentie zijn niet beschikbaar.",
+      "performanceMaxNote": "Performance Max-campagnes van Google ({count}) hebben geen advertentiegroepen of advertenties, dus dit tabblad telt op tot minder dan Campagnes.",
+      "tiktokNote": "TikTok: GMV Max-campagnes zijn niet inbegrepen (TikTok rapporteert ze apart) en aankopen tellen alleen websiteaankopen.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsieve zoekadvertentie",
+        "EXPANDED_TEXT_AD": "Uitgebreide tekstadvertentie",
+        "TEXT_AD": "Tekstadvertentie",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamische zoekadvertentie",
+        "CALL_AD": "Oproepadvertentie",
+        "RESPONSIVE_DISPLAY_AD": "Responsieve displayadvertentie",
+        "SHOPPING_PRODUCT_AD": "Shopping-advertentie",
+        "APP_AD": "App-advertentie"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {advertentie} other {advertenties}}",
+        "campaign": "{count, plural, one {campagne} other {campagnes}}",
+        "adSet": "{count, plural, one {advertentieset} other {advertentiesets}}",
+        "adGroup": "{count, plural, one {advertentiegroep} other {advertentiegroepen}}"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Kolommen aanpassen",
+      "title": "Kolommen aanpassen",
+      "description": "Kies de kolommen in de advertentietabel. Wijzigingen worden automatisch opgeslagen.",
+      "presets": "Sjablonen",
+      "preset": {
+        "performance": "Prestaties",
+        "leads": "Leads",
+        "sales": "Verkoop",
+        "messages": "Berichten",
+        "delivery": "Levering"
+      },
+      "shown": "Getoond ({count})",
+      "reorderHint": "Sleep om de volgorde te wijzigen. Met het toetsenbord: focus de greep, druk op Spatie en gebruik de pijltjestoetsen.",
+      "move": "{column} verplaatsen",
+      "search": "Kolommen zoeken"
+    },
+    "viewPreferences": {
+      "reset": "Herstellen",
+      "done": "Klaar",
+      "saveError": "Je weergave kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "overviewCards": {
+      "label": "Overzichtskaarten",
+      "edit": "Kaarten bewerken",
+      "networkLeftOut": "Zonder cijfers van {networks}.",
+      "networkNone": "Nog geen cijfers van een advertentienetwerk."
+    },
+    "output": {
+      "download": "CSV downloaden",
+      "downloading": "Bezig met downloaden…",
+      "print": "Afdrukken",
+      "downloadFailed": "Het bestand kon niet worden gedownload. Probeer het opnieuw.",
+      "tooLarge": {
+        "tooManyRows": "Het rapport heeft meer dan 10.000 rijen. Beperk de periode, het netwerk, het kanaal of de inboxen om het te downloaden.",
+        "rangeTooLong": "De periode is langer dan 366 dagen. Kies een kortere om het te downloaden.",
+        "fileTooLarge": "Het bestand zou groter zijn dan 8 MB. Kies minder kolommen of een kortere periode."
+      },
+      "printSummary": {
+        "dates": "Datums",
+        "search": "Zoeken",
+        "allInboxes": "Alle inboxen"
+      }
+    },
+    "entity": {
+      "statusColumn": "Aan/Uit",
+      "select": "{name} selecteren",
+      "turnOnRow": "{name} inschakelen",
+      "turnOffRow": "{name} uitschakelen",
+      "wait": "Wacht {seconds} s voordat je het opnieuw wijzigt",
+      "status": {
+        "failed": "De wijziging kon niet worden verzonden. Probeer het opnieuw."
+      },
+      "result": {
+        "updated": "Gewijzigd",
+        "unchanged": "Staat al zo",
+        "rejected": "Niet gewijzigd",
+        "unverified": "Niet bevestigd: controleer de status voordat je het opnieuw probeert"
+      },
+      "code": {
+        "invalidId": "ongeldige ID",
+        "notFound": "niet gevonden in je gekoppelde advertentieaccounts",
+        "notConnected": "geen advertentienetwerk gekoppeld",
+        "notSupported": "dit netwerk kan dit hier nog niet",
+        "inventoryUnavailable": "het advertentieaccount kan nu niet worden gelezen",
+        "tooSoon": "minder dan 30 seconden geleden gewijzigd",
+        "throttled": "het netwerk beperkt de toegang: probeer het later",
+        "permissionMissing": "de koppeling mist toestemming",
+        "reconnectRequired": "koppel het advertentienetwerk opnieuw",
+        "providerRejected": "het netwerk weigerde de wijziging",
+        "providerUnavailable": "het netwerk reageert niet",
+        "writeUnconfirmed": "het netwerk bevestigde de wijziging niet",
+        "readBackFailed": "de nieuwe status kon niet worden gecontroleerd"
+      },
+      "bulk": {
+        "label": "Geselecteerde rijen",
+        "selected": "{count, plural, one {# rij geselecteerd} other {# rijen geselecteerd}}",
+        "max": "Maximaal {max} rijen tegelijk",
+        "turnOn": "Inschakelen",
+        "turnOff": "Uitschakelen",
+        "clear": "Selectie wissen"
+      },
+      "confirm": {
+        "title": "{count} {noun} inschakelen?",
+        "body": "Eenmaal aan kan het direct je advertentiebudget uitgeven.",
+        "action": "Inschakelen"
+      },
+      "advice": {
+        "label": "{count, plural, one {Kan beter} other {Kan beter (#)}}",
+        "open": "Advies van het advertentienetwerk voor {name} ({count})",
+        "title": "Kan beter",
+        "openInNetwork": "Openen in het advertentienetwerk",
+        "source": "Advies van het advertentienetwerk, niet van ons.",
+        "noText": "Het advertentienetwerk stuurde geen beschrijving mee met dit advies."
+      }
+    },
+    "trackingLinks": {
+      "create": "Link maken",
+      "note": "Voor netwerken die we nog niet kunnen koppelen: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Nog geen trackinglinks.",
+      "deleted": "Link verwijderd",
+      "deleteTitle": "Deze link verwijderen?",
+      "deleteBody": "De bijbehorende kosten worden ook verwijderd. Al getelde klanten blijven in het rapport, zonder advertentienaam.",
+      "linkUnavailable": "Deze inbox kan de link niet meer maken (losgekoppeld, of pagina, nummer of botnaam ontbreekt).",
+      "columns": {
+        "ad": "Advertentie",
+        "network": "Netwerk",
+        "inbox": "Ontvangende inbox",
+        "actions": "Acties"
+      },
+      "actions": {
+        "copy": "Link kopiëren",
+        "costs": "Kosten",
+        "viewReport": "Bekijken in Ads-rapport",
+        "menuAria": "Acties voor {name}"
+      },
+      "form": {
+        "title": "Trackinglink maken",
+        "description": "Plak de link in je advertentie om te zien via welke advertentie elke klant een bericht stuurt.",
+        "name": "Naam van de advertentie",
+        "namePlaceholder": "Banner Zalo januari",
+        "campaign": "Campagnenaam",
+        "network": "Advertentienetwerk",
+        "inbox": "Ontvangende inbox",
+        "inboxPlaceholder": "Kies een inbox",
+        "noInbox": "Er kan nog geen inbox een trackinglink dragen. Koppel eerst een Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- of Zalo-inbox.",
+        "noTelegramInbox": "Telegram Ads kan alleen naar een Telegram-bot linken. Koppel eerst een Telegram-inbox.",
+        "greeting": "Begroeting",
+        "greetingHint": "Wordt automatisch ingevuld in het Zalo-chatvak van de klant als die de link opent. Maximaal {max} tekens.",
+        "greetingPreview": "Voorbeeld van de link"
+      },
+      "ready": {
+        "title": "Link klaar",
+        "paste": "Plak deze link in de advertentie:",
+        "counted": "Klanten die op de link tikken en dan een bericht sturen, worden voor deze advertentie geteld.",
+        "visibleRef": "In het berichtvak van de klant staat \"/ref-…\". De klant moet dit ongewijzigd versturen.",
+        "telegramBot": "Telegram Ads moet naar een Telegram-bot linken.",
+        "done": "Klaar"
+      },
+      "cost": {
+        "title": "Kosten invoeren",
+        "from": "Vanaf datum",
+        "to": "Tot datum",
+        "amount": "Bedrag",
+        "currency": "Valuta",
+        "hint": "Het bedrag wordt gelijk verdeeld over de gekozen dagen, met de rest op de laatste dag.",
+        "saved": "Kosten opgeslagen"
+      },
+      "costs": {
+        "title": "Kosten",
+        "empty": "Nog geen kosten ingevoerd.",
+        "range": "{from} tot {to}",
+        "deleted": "Kostenpost verwijderd",
+        "deleteTitle": "Deze kostenpost verwijderen?",
+        "deleteBody": "De kosten van deze dagen worden uit het rapport gehaald."
+      },
+      "errors": {
+        "channelUnsupported": "Dit kanaal kan geen trackinglink dragen.",
+        "nameTaken": "Een andere link heeft al deze naam.",
+        "limit": "De limiet voor trackinglinks is bereikt.",
+        "invalidDates": "De datums zijn ongeldig: de einddatum mag niet voor de startdatum liggen.",
+        "invalidAmount": "Het bedrag is ongeldig.",
+        "overlap": "Een kostenpost dekt al enkele van deze dagen.",
+        "currencyMismatch": "De kosten van deze link staan in een andere valuta. Gebruik dezelfde valuta.",
+        "generic": "Er ging iets mis. Probeer het opnieuw.",
+        "telegramNeedsBot": "Telegram Ads kan alleen naar een Telegram-bot linken. Kies een Telegram-inbox.",
+        "invalidDate": "Voer een geldige datum in.",
+        "greetingNeedsZalo": "Alleen een link naar een Zalo-inbox heeft een begroeting."
+      },
+      "edit": {
+        "title": "Trackinglink bewerken",
+        "saved": "Link opgeslagen"
       }
     }
   },
@@ -4918,7 +5303,8 @@
         "pageNotFound": "Het geautoriseerde Facebook-account heeft geen toegang tot deze pagina. Log in met het juiste account en verleen alle gevraagde machtigingen.",
         "accountNotFound": "Het geautoriseerde account komt niet overeen met het gekoppelde account. Log in met het juiste account.",
         "cancelled": "Opnieuw koppelen is geannuleerd. Probeer het opnieuw en verleen de gevraagde machtigingen.",
-        "failed": "Opnieuw koppelen is mislukt. Probeer het opnieuw."
+        "failed": "Opnieuw koppelen is mislukt. Probeer het opnieuw.",
+        "systemUserPage": "Deze pagina is gekoppeld met een System User-token en kan daarom niet opnieuw worden gekoppeld via inloggen. Gebruik Token bijwerken op de Messenger-instellingenpagina."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -5664,6 +6050,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Verbonden via",
+      "connectedWithFacebookLogin": "Facebook-login",
+      "updateToken": "Token bijwerken",
+      "switchToSystemUser": "Overstappen naar System User",
+      "connect": {
+        "manualOption": "Handmatig koppelen met System User-toegangstoken",
+        "assignPages": "Accounts → Pages → jouw pagina → Assign people. Vink de system user aan en zet Messages and calls en Community activity aan (plus Content als je berichten vanuit {brand} publiceert).",
+        "generateToken": "System users → Generate token. Kies de app, zet Expiration op Never en vink aan:",
+        "pasteToken": "Kopieer het token (Meta toont het maar één keer) en plak het hieronder.",
+        "selectPages": "Pagina's selecteren",
+        "guideTitle": "Instellen in Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Maak een system user met de rol Admin (of kies een bestaande) en ga dan naar Assign assets → Apps → je Meta-app."
+      },
+      "permissions": {
+        "copy": "Rechten kopiëren",
+        "advancedTitle": "Geavanceerd: meer rechten (optioneel)",
+        "advancedDescription": "Vink deze ook aan, dan heb je later nooit een nieuw token nodig. Sla je er één over, dan wordt alleen die functie uitgeschakeld.",
+        "recommended": "Aanbevolen · hetzelfde als Facebook-login",
+        "addOns": "Add-ons · alleen als je ze gebruikt",
+        "notListed": "Niet in de lijst van Meta? Voeg het eerst toe aan de use case van je app."
+      },
+      "features": {
+        "readComments": "Reacties lezen",
+        "manageComments": "Reacties beantwoorden, liken en verbergen",
+        "publishPosts": "Berichten publiceren",
+        "pageAds": "Paginaadvertenties",
+        "utilityMessages": "Utility-berichten",
+        "businessAssets": "Bedrijfsassets",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketingberichten",
+        "catalog": "Meta-catalogus"
+      },
+      "ownApp": {
+        "webhookHint": "Stel in developers.facebook.com → jouw app → Use cases → Messenger → Webhooks deze twee waarden in. Verzenden werkt meteen; de webhook zorgt dat berichten binnenkomen.",
+        "callbackUrl": "Callback-URL",
+        "verifyToken": "Verificatietoken",
+        "subscribeFields": "Abonneer op deze velden",
+        "webhookTitle": "Stel deze webhook in in je Meta-app",
+        "unsignedWebhookNotice": "{brand} controleert de handtekening van Meta op de webhooks van deze app niet, dus houd de callback-URL privé."
+      },
+      "token": {
+        "label": "System User-toegangstoken",
+        "placeholder": "Plak het token",
+        "verify": "Token controleren"
+      },
+      "preview": {
+        "app": "App",
+        "type": "Type",
+        "expires": "Verloopt",
+        "expiresNever": "Never",
+        "expiresUnknown": "Niet gemeld door Meta",
+        "expiresWarning": "Dit token verloopt. De bijbehorende pagina's stoppen met werken zodra het verloopt, en het kan niet worden vernieuwd. Genereer er een met Expiration op Never.",
+        "required": "Vereiste rechten",
+        "allGranted": "Alles verleend",
+        "permissionsUnknown": "Meta heeft de rechten niet gemeld",
+        "notGranted": "Optionele machtigingen niet verleend",
+        "notGrantedHint": "Niet verplicht: de pagina wordt gekoppeld en berichten werken normaal. Alleen de extra functies hieronder blijven uit; om er een te gebruiken, genereer je een nieuw token met die machtiging en kies je Token bijwerken."
+      },
+      "pages": {
+        "title": "Pagina's waartoe deze System User toegang heeft",
+        "empty": "Er is nog geen pagina aan deze System User toegewezen. Wijs de pagina toe (stap 2) en controleer daarna opnieuw.",
+        "hint": "Een pagina die hier ontbreekt, is nog niet aan de System User toegewezen (stap 2).",
+        "ready": "Klaar om te koppelen",
+        "thisWorkspace": "Hier al gekoppeld",
+        "otherWorkspace": "Gekoppeld in een andere werkruimte",
+        "missingTask": "Wijs de pagina toe met Messages and calls",
+        "missingPageToken": "Meta gaf geen paginatoken"
+      },
+      "update": {
+        "title": "System User-token bijwerken",
+        "description": "{page}. Plak een nieuw token uit Business Suite → System users → Generate token. De pagina blijft gekoppeld; alleen het token verandert.",
+        "switchTitle": "Overstappen naar System User",
+        "switchDescription": "{page} is gekoppeld met Facebook-login. Plak een System User-token voor dezelfde Meta-app om over te stappen zonder te ontkoppelen, zodat een beperkt profiel de koppeling niet meer kan breken.",
+        "moreFeaturesHint": "Meer functies nodig? Vink extra rechten aan bij het genereren.",
+        "sameApp": "Dezelfde app",
+        "appMatches": "{appId} · komt overeen",
+        "pageAssigned": "Deze pagina is nog steeds toegewezen",
+        "yes": "Ja",
+        "no": "Nee",
+        "newlyGranted": "Nieuw verleend",
+        "noLongerGranted": "Niet meer verleend",
+        "stillMissing": "Nog steeds ontbrekend",
+        "permissions": "Rechten",
+        "permissionsUnknown": "Meta heeft de rechten van dit token niet gemeld, dus ze kunnen niet worden vergeleken.",
+        "alsoOthers": "Gebruik dit token ook voor {count, plural, one {# andere pagina die is gekoppeld} other {# andere pagina's die zijn gekoppeld}} met dezelfde System User",
+        "save": "Token opslaan",
+        "saved": "Token bijgewerkt",
+        "close": "Sluiten"
+      },
+      "outcomes": {
+        "quotaExceeded": "Niet bijgewerkt. De kanaallimiet van je abonnement stopte deze pagina; de andere pagina's zijn wel bijgewerkt.",
+        "failed": "Niet bijgewerkt. Er is een onverwachte fout opgetreden bij deze pagina; de andere pagina's zijn wel bijgewerkt.",
+        "updated": "Bijgewerkt",
+        "subscriptionFailed": "Token opgeslagen, maar het webhook-abonnement bij Meta is mislukt, dus berichten komen mogelijk niet binnen. Sla hetzelfde token opnieuw op om het nog eens te proberen.",
+        "notListed": "Deze pagina staat niet in de paginalijst van het token. Wijs haar toe aan de System User.",
+        "missingTask": "Wijs de pagina aan de System User toe met Messages and calls.",
+        "missingPageToken": "Meta gaf geen paginatoken voor deze pagina.",
+        "conflict": "Niet bijgewerkt. De pagina is tijdens het opslaan gewijzigd; probeer het opnieuw."
+      },
+      "conflicts": {
+        "gone": "Niet bijgewerkt. De pagina is ontkoppeld.",
+        "appChanged": "Niet bijgewerkt. De Meta-app is gewijzigd; ontkoppel de pagina en koppel haar opnieuw.",
+        "systemUserChanged": "Niet bijgewerkt. Deze pagina gebruikt een andere System User.",
+        "credentialChanged": "Niet bijgewerkt. De inloggegevens van de Meta-app zijn tijdens het opslaan gewijzigd; probeer het opnieuw.",
+        "modified": "Niet bijgewerkt. De pagina is tijdens het opslaan gewijzigd; probeer het opnieuw."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Dit token hoort bij een andere Meta-app dan die van deze pagina of dit account. Genereer het voor de juiste app.",
+        "tokenInvalid": "Meta heeft dit token geweigerd. Het is ongeldig, verlopen of ingetrokken: genereer een nieuw token en plak het opnieuw.",
+        "tokenNotSystemUser": "Dit is geen System User-token. Genereer het token voor een system user in Business Suite → System users.",
+        "tokenMissingScopes": "Het token mist vereiste rechten: {scopes}. Genereer een nieuw token met deze rechten aangevinkt.",
+        "appCredentialsInvalid": "De Meta-app die {brand} voor deze workspace gebruikt, is verkeerd geconfigureerd. Neem contact op met support.",
+        "providerUnavailable": "Meta reageert op dit moment niet. Er is niets gewijzigd; probeer het zo opnieuw.",
+        "systemUserMismatch": "Deze pagina is met een andere System User gekoppeld. Ontkoppel haar en koppel haar opnieuw met dit token.",
+        "ownAppChanged": "De Meta-app is gewijzigd terwijl deze pagina werd gekoppeld. Probeer het opnieuw.",
+        "ownAppInUse": "Je Meta-app wordt gebruikt door {count, plural, one {# pagina} other {# pagina's}}. Ontkoppel ze voordat je een token van een andere Meta-app koppelt.",
+        "manualTokenUpdateRequired": "Deze pagina gebruikt een geplakt System User-token. Werk het token bij in plaats van opnieuw in te loggen.",
+        "connectSessionLimitReached": "Er wachten te veel koppelingen in deze werkruimte. Rond er eerst één af of annuleer er één.",
+        "tokenForAnotherAppNamed": "Deze token hoort bij de Meta-app {appName} (ID {appId}), niet bij de app die dit account of deze Pagina gebruikt. Vraag de eigenaar van de workspace dit token eenmalig te verifiëren om de app toe te voegen."
+      }
     }
   },
   "omnichannel": {
@@ -6007,6 +6517,11 @@
       "moreSettings": "Meer instellingen",
       "goToInbox": "Breng me erheen",
       "multipleTitle": "Je WhatsApp-inboxen zijn klaar!"
+    },
+    "manualWebhook": {
+      "title": "Stel deze webhook in in je Meta-app",
+      "subscribeFields": "Abonneer op deze velden",
+      "unsignedNotice": "Voor dit nummer is geen Meta App Secret ingesteld, dus {brand} controleert de handtekening van inkomende webhooks niet. Houd de Callback-URL privé."
     },
     "phoneVerification": {
       "title": "WhatsApp-telefoonnummer verifiëren",
@@ -6741,7 +7256,8 @@
       "disconnected": "Ontkoppeld"
     },
     "lastError": {
-      "sessionExpired": "TikTok accepteert deze aanmelding niet meer (afgemeld of verlopen). Druk op Opnieuw verbinden en scan de QR-code met de TikTok-app."
+      "sessionExpired": "TikTok accepteert deze aanmelding niet meer (afgemeld of verlopen). Druk op Opnieuw verbinden en scan de QR-code met de TikTok-app.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Er ging iets mis. Probeer het opnieuw."
@@ -6769,7 +7285,106 @@
         "qrNotReady": "De QR-code kon niet worden voorbereid. Probeer het over een paar minuten opnieuw.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "Het TikTok-account kon niet worden gekoppeld. Probeer het opnieuw."
+        "unknown": "Het TikTok-account kon niet worden gekoppeld. Probeer het opnieuw.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Proxy voor dit TikTok-account",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Opgeslagen proxy's:",
+      "inUse": "In gebruik",
+      "listLabel": "Proxyadressen (één per regel)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Op volgorde van voorkeur: de eerste die werkt wordt gebruikt, de rest is reserve. Maximaal 10.",
+      "tooMany": "Maximaal {max} proxy's.",
+      "test": "Testen",
+      "lineOk": "Regel {line}: TikTok is bereikbaar ({ms} ms).",
+      "lineFailed": "Regel {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Geen geldig proxyadres. Gebruik http://gebruiker:wachtwoord@IP:poort.",
+        "blocked": "Dit adres is privé of intern en kan niet worden gebruikt.",
+        "unreachable": "Er antwoordt niets op dit adres. Controleer IP en poort.",
+        "authFailed": "Onjuiste gebruikersnaam of wachtwoord.",
+        "rejected": "De proxy weigerde verbinding met TikTok.",
+        "tiktokUnreachable": "De proxy kon TikTok niet bereiken.",
+        "timeout": "De proxy antwoordde niet op tijd."
+      },
+      "testFirst": "Test de proxy's voor het opslaan: er moet er minstens één werken.",
+      "save": "Opslaan",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok heeft dit account afgemeld nadat het adres veranderde. Scan de QR-code opnieuw.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Oude berichten",
+      "title": "Oude berichten synchroniseren",
+      "description": "Importeer de 1-op-1 TikTok-chats van dit account in de inbox, met de contacten en de oorspronkelijke tijden.",
+      "noteWindow": "Gaat tot 90 dagen terug, hooguit de 500 meest recente chats. Groepschats worden overgeslagen.",
+      "noteNoAutomation": "Oude berichten starten nooit flows, trefwoordregels, AI-antwoorden of meldingen, en berichten die al in de inbox staan worden niet dubbel opgeslagen.",
+      "noteListener": "Het start binnen een minuut zolang het account verbonden is en pauzeert tussen TikTok-aanroepen zodat het account niet opvalt, dus veel chats kunnen even duren. Je kunt dit venster sluiten.",
+      "aiReads": "Laat de AI de oude berichten lezen",
+      "start": "Synchronisatie starten",
+      "startAgain": "Opnieuw synchroniseren",
+      "stop": "Synchronisatie stoppen",
+      "close": "Sluiten",
+      "started": "Synchronisatie van oude berichten gestart",
+      "stopped": "Synchronisatie van oude berichten gestopt",
+      "progress": "{done} van {total} chats",
+      "counts": "{contacts} contacten en {messages} berichten geïmporteerd",
+      "sessionExpired": "TikTok accepteert de login van dit account niet meer. Scan de QR-code opnieuw en synchroniseer daarna opnieuw.",
+      "status": {
+        "waiting": "Wachten tot het account verbinding maakt",
+        "listing": "Chatlijst wordt gelezen",
+        "running": "Berichten worden geïmporteerd",
+        "succeeded": "Klaar",
+        "partial": "Klaar, sommige chats zijn mislukt",
+        "failed": "Mislukt"
       }
     }
   },
@@ -9682,7 +10297,7 @@
   },
   "contactAdReferrals": {
     "title": "Advertentiegeschiedenis",
-    "empty": "Voor dit contact zijn nog geen advertentieklikken geregistreerd."
+    "empty": "Dit contact heeft nog op geen enkele advertentie geklikt."
   },
   "contactTouchpoints": {
     "title": "Aangemeld via",
@@ -9712,10 +10327,10 @@
   },
   "adsReferralStats": {
     "title": "Contacten per advertentie",
-    "description": "Contacten die elke advertentie bereikte en de conversies die aan de klikken worden toegeschreven. Klikken worden geteld sinds het begin van de tracking.",
+    "description": "Contacten en conversies toegeschreven aan elke advertentie, sinds het begin van de tracking.",
     "ad": "Advertentie",
     "contacts": "Contacten",
-    "firstTouch": "Eerste aanraking",
+    "firstTouch": "Eerste klik",
     "leads": "Leads",
     "purchases": "Aankopen",
     "revenue": "Omzet",
@@ -12173,14 +12788,15 @@
       "description": "Kies een bericht van een creator waarin je merk is getagd om het als advertentie te tonen. De advertentie wordt uitgeschakeld aangemaakt en loopt pas als je hem inschakelt.",
       "postsLabel": "Creatorberichten",
       "emptyTitle": "Nog geen berichten",
-      "emptyHint": "Berichten verschijnen hier wanneer een creator je Instagram-account tagt als betaalde partner of je uitnodigt om samen te werken aan een bericht.",
+      "emptyHint": "Berichten verschijnen hier zodra een creator je Instagram-account tagt als betaalde partner of je uitnodigt om samen te werken, en advertenties op het bericht toestaat.",
       "viewPost": "Bericht bekijken",
       "ready": "Klaar voor advertenties",
       "notReady": "Niet beschikbaar voor advertenties",
       "reasons": {
         "pending": "De maker heeft advertenties voor dit bericht nog niet goedgekeurd.",
         "revoked": "De maker heeft de advertentietoestemming voor dit bericht ingetrokken.",
-        "other": "Meta staat nog geen advertenties met dit bericht toe."
+        "other": "Meta staat nog geen advertenties met dit bericht toe.",
+        "copyrightedMusic": "Dit bericht bevat muziek met auteursrecht en kan daarom niet als advertentie draaien."
       },
       "loadMore": "Meer laden",
       "loadFailed": "Creatorberichten konden niet worden geladen.",
@@ -12191,10 +12807,18 @@
         "nameRequired": "Vul een naam voor de advertentie in.",
         "nameTooLong": "Gebruik maximaal 120 tekens.",
         "budgetRequired": "Vul een budget hoger dan 0 in.",
-        "countriesRequired": "Kies minstens één land."
+        "countriesRequired": "Kies minstens één land.",
+        "budgetDecimals": "Te veel decimalen voor {currency}."
       },
       "createDraft": "Advertentie maken",
-      "created": "Partnerschapsadvertentie gemaakt. Hij is uitgeschakeld en loopt pas als je hem inschakelt."
+      "created": "Partnerschapsadvertentie gemaakt. Hij is uitgeschakeld en loopt pas als je hem inschakelt.",
+      "lookup": {
+        "placeholder": "Berichtlink of advertentiecode",
+        "find": "Zoeken",
+        "invalid": "Voer een Instagram-berichtlink of een advertentiecode in.",
+        "notFound": "Geen bericht gevonden. Controleer de link of code en of de creator advertenties op het bericht toestaat."
+      },
+      "defaultName": "Partnerschap @{creator} {date}"
     },
     "insights": {
       "title": "Prestaties",
@@ -15867,9 +16491,6 @@
     "addMedia": "Foto of video toevoegen",
     "removeDestination": "Bestemming verwijderen",
     "customise": "Aanpassen voor dit kanaal",
-    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
-    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
-    "backToSharedConfirm": "Gedeelde inhoud gebruiken",
     "usesSharedContent": "Gebruikt de gedeelde inhoud",
     "channelText": "Tekst voor dit kanaal",
     "channelTextPlaceholder": "Laat leeg om de gedeelde tekst te gebruiken",
@@ -16216,7 +16837,10 @@
     "removedOn": "Verwijderd {time}",
     "dueOn": "Gepland {time}",
     "viewOnNetwork": "Bekijken op {network}",
-    "settingsTitle": "Berichtinstellingen"
+    "settingsTitle": "Berichtinstellingen",
+    "backToSharedTitle": "Weer de gedeelde inhoud gebruiken?",
+    "backToSharedBody": "De eigen tekst en bestanden van dit kanaal worden verwijderd en het plaatst de gedeelde inhoud. Zet je aanpassen weer aan, dan begint het bij de gedeelde inhoud.",
+    "backToSharedConfirm": "Gedeelde inhoud gebruiken"
   },
   "postCommentVariables": {
     "group": "Berichtreactie",
@@ -18662,6 +19286,7 @@
     "never": "Verloopt nooit",
     "tokenValid": "Geldig",
     "tokenInvalid": "Ongeldig",
+    "webhookUrlNotVerifiable": "Niet te controleren voor je eigen app. Komen berichten binnen, dan wijst de webhook hierheen.",
     "items": {
       "connection": "Verbindingsstatus",
       "totalContacts": "Totaal aantal contacten",

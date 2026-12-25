@@ -1,6 +1,7 @@
 import {
   adsAnalyticsService,
   adsSettingsService,
+  getAdsAttributedAds,
   getAdsTimeReport,
   integrationFacebookAdsService,
   integrationTiktokAdsService,
@@ -22,10 +23,17 @@ import {
   reportingAdAccountsSchema,
 } from "@chatbotx.io/business/ads-analytics/reporting-schema"
 import {
+  adsAttributedAdsQuerySchema,
+  adsAttributedAdsSchema,
+} from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
+import {
   adsTimeReportQuerySchema,
   adsTimeReportSchema,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
-import { adsSettingsSchema } from "@chatbotx.io/business/ads-settings/schema"
+import {
+  adsSettingsSchema,
+  updateAdsSettingsSchema,
+} from "@chatbotx.io/business/ads-settings/schema"
 import { z } from "zod"
 import {
   possibleErrorsOnAdsConversationsReport,
@@ -188,6 +196,7 @@ const adAccountsResponse = reportingAdAccountsSchema.meta({
           timezone: "Asia/Ho_Chi_Minh",
           status: "active",
           providerStatus: 1,
+          selected: true,
         },
       ],
       complete: true,
@@ -221,8 +230,22 @@ const connectionStatusesResponse = connectionStatusesSchema.meta({
   ],
 })
 
+const listAdAccountsInput = z.object({
+  includeUnselected: z
+    .boolean()
+    .optional()
+    .describe(
+      "List the accounts left out of the workspace's choice too (each has `selected`). Default: only the chosen accounts.",
+    ),
+})
+
 const adsSettingsExample = adsSettingsSchema.meta({
-  examples: [{ phoneCountMode: "perAdClick" }],
+  examples: [
+    {
+      phoneCountMode: "perAdClick",
+      adAccounts: { meta: ["act_1234567890"], tiktok: null },
+    },
+  ],
 })
 
 export const adsReportingPublicRouter = {
@@ -410,13 +433,271 @@ export const adsReportingPublicRouter = {
       getAdsTimeReport({ ...input, workspaceId: context.workspace.id }),
     ),
 
+  getAttributedAds: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/reports/attributed-ads",
+      summary: "Get our numbers per ad, ad set or campaign",
+      description:
+        "Our own numbers per ad (`level: ad`), per ad set (`level: adSet`) or per campaign (`level: campaign`) for every ad network, from the attribution facts (a conversation, phone or order is credited to the newest ad click of its contact within 7 days, `attributionVersion`), next to what the network reports. The range (`from` inclusive, `to` exclusive, ISO instants) is widened to whole days of the workspace timezone: `from` down to the start of its day, `to` up to the start of the next; `effectiveRange` is what was counted and `expandedToWholeDays` says whether it was widened. Each row has `conversations`, `phones` (by `phoneCountMode`: the request's, else `ads.getSettings`), `newOrders`, `closedOrders`, `unknownOrders`, `closeRate` and `revenueByCurrency` (as in `ads.getTimeReport`), and `networkData` in the ad account's currency and timezone: spend, impressions, reach, frequency, CPM, all clicks (`clicks`, `ctr`, `cpc`, unchanged) and link clicks (`linkClicks`, `linkCtr`, `linkCpc`), Meta's leads (every Meta `lead` action, not our contacts), messaging conversations started and new, purchases, purchase value and ROAS, comments, Google's own `conversions`, `conversionsValue` and `allConversions`, the budget the row spends from (daily or lifetime, the campaign's or the ad set's, never added up) and the row's delivery status, own switch and review notes. Since 2026-12-24 a campaign or ad set row has Meta's own numbers at that level (a campaign's reach is the campaign's), no longer the sum of its ads; with `channel` or `inboxIds` an ad row keeps the whole ad's numbers and a campaign or ad set row is the sum of only its ads with our numbers there (ratios recomputed, `reach` and `frequency` null) for Meta. Google has its own numbers at every level (its ad group is the `adSet` level; reach only on campaign rows and only for ranges up to 92 days, `networkCoverage[].reachNotRead`; budgets are the campaign's, `sharedCampaignCount` when shared, no `remaining`); with `channel` or `inboxIds` a Google campaign or ad group row is, like Meta's, the sum of only its ads with our numbers there (ratios recomputed, `reach` null, Google's conversions summed; a whole campaign's spend is never shown as filtered spend) and an ad row keeps the whole ad's numbers. Performance Max campaigns have a campaign row only (`networkCoverage[].performanceMaxCampaignIds`), so Google's ad groups and ads add up to less than its campaigns. A Google ad without a name has `unnamedAd` (its type and id) and `name` `<type> <id>`. TikTok (every advertiser of the TikTok Ads connection, each row in its advertiser's currency, never mixed) has its own numbers at every level (its ad group is the `adSet` level): destination clicks as `clicks`, `ctr` and `cpc`, website purchases as `purchases`, `purchaseValue` and `purchaseRoas`, paid comments, and its two conversation numbers kept apart, `tiktokDirectMessageConversations` (TikTok direct messages) and `tiktokMessagingAppConversations` (Messenger, WhatsApp, Zalo, LINE and other messaging apps), never added to each other or to our `conversations`; the budget is the campaign's, else the ad group's, with no `remaining`; `configuredStatus` is its switch (`ENABLE`, `DISABLE`). One TikTok ad row per ad as the seller sees it (`ad_id_v2`): the creatives of an Upgraded Smart+ ad are added up into it (reach null then) and clicks on any of its creatives count on it. Deleted ads are included; over 365 days TikTok is read in two parts and reach is null (`networkCoverage[].reachNotRead: readInParts`); GMV Max campaigns are never in TikTok's reports (`networkCoverage[].gmvMaxNotIncluded`); an advertiser with more than 20,000 ads is read again per campaign, and one that still cannot be read whole is `tooManyAds`, never a cut total. TikTok numbers follow TikTok's v1.3 docs and were not checked on a real account yet. `networkCoverage[].dataLevel` and `metricBasis` say which applies, and `networkCapabilities` lists per network its levels, the columns it fills at each level with how they total, and the row actions it supports (provider support, never a permission). Rows are united from the network's list and our facts: an ad the network does not return still has its row with our numbers, a click without an ad id is the network's `Ad unknown` row (`adKey` null), an ad with no ad set Meta lists now is in its campaign's `Ad set unknown` row (`adSetId` null), and an ad with no known campaign is in the `Campaign unknown` row (`campaignId` null). An ad's campaign and ad set are the ones the network lists it under now (a Google ad's ad group is the one in its `adKey`); else its campaign is the one its click carried. `networkCoverage` says per network whether its numbers are in (`connected`), it is not connected, or it could not be read now (`unavailable` with a `reason`): our numbers never depend on it. Search, `campaignId`, `adSetId` and `withConversationsOnly` filter the rows; `totals` covers every matching row before paging (counts and revenue summed, distinct phones counted again so a contact in two rows is one, `closeRate` recomputed, network numbers summed per currency with no reach or frequency, and clicks, link clicks and actions only when one `network` is chosen). Sorting (`sortBy`, default `closedOrders` descending; amounts need `sortCurrency`) runs over all matching rows, rows without a value last, ties by `key`. Counting starts at `coverage.countedSince` (conversations and phones) and `orderCoverage.countedSince` (orders): a range that begins before it has null numbers (unknown, never 0). Every page is read live, so numbers can move between pages as new facts arrive (`dataAsOf`). More than 10,000 rows is `tooLarge` (`tooManyRows`), never a truncated list. `inboxIds` (ids from `inboxes.list`, any channel, at most 50; a bad id is a 400 `invalidInboxIds`) and `channel` limit our numbers to the credited click's inbox and channel, and then list only rows with numbers there.",
+      tags: ["Ads"],
+    })
+    .input(
+      adsAttributedAdsQuerySchema.meta({
+        examples: [
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-08T00:00:00+07:00",
+          },
+          {
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-31T00:00:00+07:00",
+            level: "adSet",
+            network: "meta",
+            campaignId: "120210000000001",
+            sortBy: "revenue",
+            sortCurrency: "VND",
+            perPage: 50,
+          },
+        ],
+      }),
+    )
+    .output(
+      adsAttributedAdsSchema.meta({
+        examples: [
+          {
+            state: "ready",
+            level: "ad",
+            timezone: "Asia/Ho_Chi_Minh",
+            requestedRange: {
+              from: "2026-11-30T17:00:00.000Z",
+              to: "2026-12-07T17:00:00.000Z",
+            },
+            effectiveRange: {
+              from: "2026-11-30T17:00:00.000Z",
+              to: "2026-12-07T17:00:00.000Z",
+            },
+            expandedToWholeDays: false,
+            attributionVersion: "last_touch_7d_v1",
+            phoneCountMode: "perAdClick",
+            dataAsOf: "2026-12-08T03:00:00.000Z",
+            provisionalSince: "2026-12-05T03:00:00.000Z",
+            coverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+            },
+            orderCoverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+            },
+            rows: [
+              {
+                key: "meta:120211234567890",
+                network: "meta",
+                adKey: "120211234567890",
+                campaignId: "120210000000001",
+                name: "Tet sale - video",
+                campaignName: "Tet sale",
+                adSetId: "120215555555555",
+                adSetName: "Tet sale - HCMC",
+                adAccountId: "act_1234567890",
+                conversations: 42,
+                phones: 18,
+                newOrders: 10,
+                closedOrders: 6,
+                unknownOrders: 2,
+                closeRate: 0.75,
+                revenueByCurrency: [{ currency: "VND", amount: "5400000" }],
+                networkData: {
+                  currency: "VND",
+                  spend: 1_500_000,
+                  impressions: 52_000,
+                  reach: 31_000,
+                  frequency: 1.68,
+                  clicks: 830,
+                  ctr: 1.596,
+                  cpc: 1807.23,
+                  cpm: 28_846.15,
+                  linkClicks: 610,
+                  linkCtr: 1.173,
+                  linkCpc: 2459.02,
+                  messagingConversationsStarted: 51,
+                  newMessagingConversations: 44,
+                  leads: null,
+                  purchases: null,
+                  purchaseValue: null,
+                  purchaseRoas: null,
+                  comments: 3,
+                  budget: {
+                    ownerLevel: "campaign",
+                    ownerId: "120210000000001",
+                    period: "daily",
+                    amount: 300_000,
+                    remaining: 120_000,
+                    currency: "VND",
+                  },
+                  status: "active",
+                  configuredStatus: "ACTIVE",
+                  effectiveStatus: "ACTIVE",
+                  reviewFeedback: [],
+                },
+              },
+              {
+                key: "google:",
+                network: "google",
+                adKey: null,
+                campaignId: null,
+                name: null,
+                campaignName: null,
+                adSetId: null,
+                adSetName: null,
+                adAccountId: null,
+                conversations: 3,
+                phones: 1,
+                newOrders: 0,
+                closedOrders: 0,
+                unknownOrders: 0,
+                closeRate: null,
+                revenueByCurrency: [],
+                networkData: null,
+              },
+            ],
+            totals: {
+              conversations: 45,
+              phones: 19,
+              newOrders: 10,
+              closedOrders: 6,
+              unknownOrders: 2,
+              closeRate: 0.75,
+              revenueByCurrency: [{ currency: "VND", amount: "5400000" }],
+              networkByCurrency: [
+                {
+                  currency: "VND",
+                  spend: 1_500_000,
+                  impressions: 52_000,
+                  clicks: null,
+                  ctr: null,
+                  cpc: null,
+                  cpm: 28_846.15,
+                  linkClicks: null,
+                  linkCtr: null,
+                  linkCpc: null,
+                  messagingConversationsStarted: null,
+                  newMessagingConversations: null,
+                  leads: null,
+                  purchases: null,
+                  purchaseValue: null,
+                  purchaseRoas: null,
+                  comments: null,
+                },
+              ],
+            },
+            page: 1,
+            perPage: 25,
+            totalCount: 2,
+            pageCount: 1,
+            networkCoverage: [
+              {
+                network: "meta",
+                state: "connected",
+                dataLevel: "ad",
+                metricBasis: "native",
+                timezone: "Asia/Ho_Chi_Minh",
+                dataAsOf: "2026-12-08T02:55:00.000Z",
+                isStale: false,
+              },
+              {
+                network: "google",
+                state: "notConnected",
+                dataLevel: null,
+                metricBasis: null,
+                timezone: null,
+                dataAsOf: null,
+                isStale: false,
+              },
+              {
+                network: "tiktok",
+                state: "connected",
+                dataLevel: "ad",
+                metricBasis: "native",
+                timezone: "Asia/Ho_Chi_Minh",
+                dataAsOf: "2026-12-08T02:55:00.000Z",
+                isStale: false,
+                gmvMaxNotIncluded: true,
+              },
+            ],
+            networkCapabilities: [
+              {
+                network: "meta",
+                levels: ["campaign", "adSet", "ad"],
+                columns: {
+                  spend: {
+                    levels: ["campaign", "adSet", "ad"],
+                    aggregation: "sum",
+                    totals: "sameCurrency",
+                  },
+                  reach: {
+                    levels: ["campaign", "adSet", "ad"],
+                    aggregation: "none",
+                    totals: "none",
+                  },
+                },
+                actions: { status: ["campaign", "adSet", "ad"] },
+                operations: ["updateEntityStatus", "getEntityRecommendations"],
+              },
+              {
+                network: "google",
+                levels: ["campaign", "ad"],
+                columns: {
+                  spend: {
+                    levels: ["campaign"],
+                    aggregation: "sum",
+                    totals: "sameCurrency",
+                  },
+                },
+                actions: {},
+                operations: [],
+              },
+              {
+                network: "tiktok",
+                levels: ["campaign", "adSet", "ad"],
+                columns: {
+                  spend: {
+                    levels: ["campaign", "adSet", "ad"],
+                    aggregation: "sum",
+                    totals: "sameCurrency",
+                  },
+                  tiktokDirectMessageConversations: {
+                    levels: ["campaign", "adSet", "ad"],
+                    aggregation: "sum",
+                    totals: "singleNetwork",
+                  },
+                  tiktokMessagingAppConversations: {
+                    levels: ["campaign", "adSet", "ad"],
+                    aggregation: "sum",
+                    totals: "singleNetwork",
+                  },
+                },
+                actions: {},
+                operations: [],
+              },
+            ],
+          },
+        ],
+      }),
+    )
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ context, input }) =>
+      getAdsAttributedAds({ ...input, workspaceId: context.workspace.id }),
+    ),
+
   getSettings: workspaceTokenAuthAPI
     .route({
       method: "GET",
       path: "/v1/ads/settings",
       summary: "Get ads settings",
       description:
-        "The workspace's Ads settings: `phoneCountMode`, how phone numbers from ads are counted in `ads.getTimeReport` (`perAdClick`, the default, `perContact` or `perMessage`). Change it with `ads.updateSettings`.",
+        "The workspace's Ads settings: `phoneCountMode`, how phone numbers from ads are counted in `ads.getTimeReport` (`perAdClick`, the default, `perContact` or `perMessage`), and `adAccounts`, the Meta ad accounts and TikTok advertisers the whole Ads menu works with (`null` for a network is every account, the default). Change them with `ads.updateSettings`.",
       tags: ["Ads"],
     })
     .output(adsSettingsExample)
@@ -429,10 +710,10 @@ export const adsReportingPublicRouter = {
       path: "/v1/ads/settings",
       summary: "Update ads settings",
       description:
-        "Sets how phone numbers from ads are counted in reports. It changes how the stored numbers are counted from now on, never the stored data. Needs a full-access token with the `adsAdmin` scope. Returns the settings as they are now.",
+        "Sets how phone numbers from ads are counted and which ad accounts the Ads menu works with (`adAccounts.meta` ids from `ads.listReportingAdAccounts` with `includeUnselected`, `adAccounts.tiktok` advertiser ids from `ads.listConnectionStatuses`; `null` returns a network to every account; a key left out is unchanged). The choice is for the whole workspace: reports, totals, export, the ad account filter and the on/off and advice actions cover only the chosen accounts (an id outside them is refused or `adAccountNotFound`), and rows with our numbers for an ad of an account left out are hidden. A list is explicit: accounts added later are not in it. It never stops data recording or attribution, so choosing again brings the numbers back. Needs a full-access token with the `adsAdmin` scope. Returns the settings as they are now.",
       tags: ["Ads"],
     })
-    .input(adsSettingsSchema)
+    .input(updateAdsSettingsSchema)
     .output(adsSettingsExample)
     .errors(possibleErrorsOnMutatingResource)
     .handler(({ context, input }) =>
@@ -445,15 +726,16 @@ export const adsReportingPublicRouter = {
       path: "/v1/ads/ad-accounts",
       summary: "List reporting ad accounts",
       description:
-        "Every Meta ad account reachable through any of the workspace's connections (the Ads-wide connection and each channel's Click-to-Message connection), de-duplicated. Use an `id` as `adAccountId` of `ads.getAdPerformanceReport` and `ads.getDailyPerformanceReport`. `complete: false` means a connection failed or a list was cut short, so an account may be missing; `sources` shows each connection's health. Reads only; `ads.listChannelAdAccounts` lists the accounts of one channel instead.",
+        "Every Meta ad account reachable through any of the workspace's connections (the Ads-wide connection and each channel's Click-to-Message connection), de-duplicated. Use an `id` as `adAccountId` of `ads.getAdPerformanceReport` and `ads.getDailyPerformanceReport`. `complete: false` means a connection failed or a list was cut short, so an account may be missing; `sources` shows each connection's health. Only the accounts the workspace chose (`ads.getSettings` `adAccounts.meta`) are listed; `includeUnselected: true` lists every account, each with `selected`. Reads only; `ads.listChannelAdAccounts` lists the accounts of one channel instead.",
       tags: ["Ads"],
     })
-    .input(z.object({}))
+    .input(listAdAccountsInput)
     .output(adAccountsResponse)
     .errors(possibleErrorsOnListingResource)
-    .handler(({ context }) =>
+    .handler(({ context, input }) =>
       adsAnalyticsService.listReportingAdAccounts({
         workspaceId: context.workspace.id,
+        includeUnselected: input.includeUnselected,
       }),
     ),
 

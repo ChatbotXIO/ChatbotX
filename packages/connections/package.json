@@ -52,7 +52,10 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./messenger-teardown": "./src/messenger-teardown.ts"
+    "./messenger-teardown": "./src/messenger-teardown.ts",
+    "./messenger-system-user": "./src/messenger-system-user.ts",
+    "./messenger-system-user-connect": "./src/messenger-system-user-connect.ts",
+    "./meta-token-match": "./src/meta-token-match.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

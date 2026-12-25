@@ -1,4 +1,13 @@
-import { and, type DatabaseClient, db, eq, ne, or, sql } from "../../client"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  inArray,
+  ne,
+  or,
+  sql,
+} from "../../client"
 import type {
   MessagingAdChannel,
   MessagingAdCreateState,
@@ -140,6 +149,29 @@ export const messagingAdOperationRepository = {
     return { operation: existing, isNew: false }
   },
 
+  /**
+   * Frees a deleted operation's idempotency key, so the same draft can create
+   * a new ad instead of resuming one whose Meta objects are deleted. Only a
+   * deleted or deleting row is touched.
+   */
+  async releaseDeletedIdempotencyKey(
+    input: WorkspaceOperationRef,
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(messagingAdOperationModel)
+      .set({ idempotencyKey: null })
+      .where(
+        and(
+          workspaceOperationFilter(input),
+          inArray(messagingAdOperationModel.publishState, [
+            "deleting",
+            "deleted",
+          ]),
+        ),
+      )
+  },
+
   /** The operation a workspace created with this idempotency key, if any. */
   async findByIdempotencyKey(
     input: { workspaceId: string; idempotencyKey: string },
@@ -188,6 +220,8 @@ export const messagingAdOperationRepository = {
     return tx.query.messagingAdOperationModel.findMany({
       where: {
         workspaceId: input.workspaceId,
+        // A deleted ad is kept (history, idempotency key) but no longer listed.
+        publishState: { ne: "deleted" },
         ...(input.channel ? { channel: input.channel } : {}),
         ...(input.integrationWhatsappId
           ? { integrationWhatsappId: input.integrationWhatsappId }

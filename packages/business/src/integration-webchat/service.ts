@@ -42,6 +42,7 @@ import {
 } from "../connection/state-service"
 import { webTouchService } from "../contact-activity/web-touch"
 import { finalizeContactProfile } from "../contact-locale"
+import { contactReferralEventService } from "../contact-referral-event/service"
 import { channelLimitReachedException, notFoundException } from "../errors"
 import { flowService } from "../flow/service"
 import { inboxService } from "../inbox/service"
@@ -545,6 +546,17 @@ class IntegrationWebchatService extends BaseService {
           tx,
           workspaceId: input.workspaceId,
         })
+        // The landing page's ad click id, if any ("Ad unknown" touch).
+        await contactReferralEventService.recordWebClick(
+          {
+            workspaceId: input.workspaceId,
+            contactId: contact.id,
+            contactInboxId: contactInbox.id,
+            pageUrl: input.parentUrl,
+            occurredAt: contact.createdAt,
+          },
+          tx,
+        )
 
         return {
           value: { contact, contactInbox, conversation },

@@ -1,4 +1,8 @@
 export * from "./api"
+export * from "./apis/entities"
+export * from "./apis/entity-management"
+export * from "./apis/reporting"
 export * from "./constants"
 export * from "./exception"
 export * from "./schemas"
+export { TIKTOK_ADS_THROTTLE_HEADER } from "./transport"

@@ -4,6 +4,7 @@ import {
   publishDestinationService,
   userService,
 } from "@chatbotx.io/business"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger"
 import {
   debugToken,
@@ -11,7 +12,6 @@ import {
   getFacebookUser,
   getUserPages,
   integration as messengerChannelIntegration,
-  toAppAccessToken,
 } from "@chatbotx.io/integration-messenger"
 import {
   ensureMessengerWhitelistedDomain,
@@ -19,7 +19,7 @@ import {
   scopesToPageSubscribeFields,
   subscribePageToAppWebhook,
 } from "@chatbotx.io/integration-messenger/apis/page"
-import { AuthType } from "@chatbotx.io/sdk"
+import { AuthType, toAppAccessToken } from "@chatbotx.io/sdk"
 import { normalizeError } from "universal-error-normalizer"
 import { seedReconnectBranding } from "@/features/channel-connect/lib/branding-follow-ups"
 import { buildFacebookUserAuth } from "@/features/channel-connect/lib/facebook-user-auth"
@@ -164,6 +164,9 @@ export async function reconnectMessengerHandler(props: {
           auth,
           name: page.name,
           ...(userInfo ? { userInfo } : {}),
+          // Checked in the write itself: a reconnect started before the Page
+          // was converted must not put a login's token over a pasted one.
+          oauthOnly: true,
           tx,
         })
         await publishDestinationService.captureInboxScopes(
@@ -249,6 +252,13 @@ export async function reconnectMessengerHandler(props: {
 
     return { status: "success" }
   } catch (error) {
+    // The Page was converted to a System User token while this login was open.
+    if (
+      error instanceof ChatbotXException &&
+      error.code === "connectionManualTokenUpdateRequired"
+    ) {
+      return { status: "error", reason: "systemUserPage" }
+    }
     logger.error({ err: error }, "Failed to reconnect Messenger integration")
     return { status: "error", reason: "failed" }
   }

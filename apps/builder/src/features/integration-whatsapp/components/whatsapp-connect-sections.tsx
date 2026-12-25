@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState, useTransition } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { ConnectSelectionHeader } from "@/features/channel-connect/components/connect-selection-header"
+import { SWITCH_FIELD_CLASS } from "@/features/channel-connect/components/manual-token-connect/manual-token-connect-section"
 import { useCoexistSelection } from "@/features/channel-connect/hooks/use-coexist-selection"
 import { CONNECT_CHANNEL_REGISTRY } from "@/features/channel-connect/lib/registry"
 import { selectAllState } from "@/features/channel-connect/lib/select-all"
@@ -23,9 +24,6 @@ import type {
   ConnectWhatsappSchema,
   WhatsappPhoneNumberOption,
 } from "../schema"
-
-export const SWITCH_FIELD_CLASS =
-  "flex items-center gap-2 flex-row-reverse justify-end"
 
 /**
  * The manual path's phone-number lookup: the numbers Meta returned for the

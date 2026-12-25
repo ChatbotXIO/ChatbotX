@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Näytä ajot",
-    "editSchedule": "Muokkaa aikataulua"
+    "editSchedule": "Muokkaa aikataulua",
+    "copyNamed": "Kopioi {name}",
+    "showNamed": "Näytä {name}",
+    "hideNamed": "Piilota {name}"
   },
   "errors": {
     "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän.",
@@ -1259,7 +1262,7 @@
       "fromGoogleAd": "Google Adsista",
       "fromTiktokAd": "TikTok-mainoksesta",
       "clickedAd": "Klikannut mainosta",
-      "clickedAdProvider": "Klikattu mainosalusta",
+      "clickedAdProvider": "Klikattu mainosverkosto",
       "visitedWebPage": "Käyty verkkosivu",
       "visitedWebParam": "Vieraili kampanjaparametrilla",
       "privateReplyReceived": "Vastaanotti yksityisvastauksen julkaisusta",
@@ -1270,7 +1273,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Mainoksen konversio",
       "lastUserInputTypes": {
@@ -1359,6 +1365,9 @@
       },
       "adPrefix": "mainos",
       "allAds": "kaikki mainokset"
+    },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# saapuneet-kansio} other {# saapuneet-kansiota}}"
     },
     "noTopic": "Ei aihetta",
     "trackingSince": "Seurattu {date} alkaen. Aiempi toiminta ei sisälly.",
@@ -1519,6 +1528,7 @@
       "anyConditions": "Mikä tahansa seuraavista ehdoista.",
       "label": "Yhteystietosuodatin",
       "onlyContactsMatch": "Vain yhteystiedot, jotka täsmäävät",
+      "invalidFilter": "Linkin suodatin on virheellinen: mikään yhteystieto ei vastaa sitä. Poista se nähdäksesi yhteystiedot.",
       "moreOptions": "Lisää vaihtoehtoja"
     },
     "contactNote": {
@@ -4081,17 +4091,18 @@
       "groupResources": "Resurssit",
       "soon": "Pian",
       "backToMainMenu": "Päävalikko",
-      "time": "Aika"
+      "time": "Aika",
+      "trackingLinks": "Seurantalinkit"
     },
     "soon": {
-      "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä puussa, kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
+      "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä paikassa; kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
       "creatives": "Kuvien, videoiden ja mainosmateriaalien kirjasto, jossa on esikatselu jokaiselle sijoittelulle.",
-      "audiences": "Hallinnoi luomiasi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
+      "audiences": "Hallinnoi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
       "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
     },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",
-      "adAccountsReconnectBanner": "Meta-mainostilisi tunnistetiedot ovat vanhentuneet tai menettäneet käyttöoikeuksia. Yhdistä Facebook Ads uudelleen, jotta mainosraportointi pysyy käytettävissä.",
+      "adAccountsReconnectBanner": "Pääsy Meta-mainostiliisi on vanhentunut tai peruutettu. Yhdistä Facebook Ads uudelleen, jotta mainosraportit pysyvät näkyvissä.",
       "adAccountsEmpty": "Tälle Facebook Ads -yhteydelle ei löytynyt Meta-mainostileja.",
       "reconnect": "Yhdistä uudelleen",
       "reconnectSuccess": "WhatsApp-tili yhdistetty uudelleen.",
@@ -4121,14 +4132,14 @@
       "retarget": "Kohdista uudelleen",
       "thoseWhoStartedConversation": "Keskustelun aloittaneet",
       "retargetDialog": {
-        "title": "Kohdista mainoskontaktit uudelleen",
+        "title": "Kohdista mainoksista tulleet asiakkaat uudelleen",
         "createAudience": "Luo kohdeyleisö",
         "useExistingAudience": "Käytä olemassa olevaa kohdeyleisöä",
         "audienceName": "Kohdeyleisön nimi",
         "audiencePrefix": "Mainokset",
         "confirm": "Aloita synkronointi",
-        "success": "Uudelleenkohdistuksen kohdeyleisön synkronointi lisätty jonoon.",
-        "error": "Uudelleenkohdistuksen kohdeyleisön synkronoinnin lisääminen jonoon epäonnistui.",
+        "success": "Uudelleenkohdistuksen kohdeyleisöä synkronoidaan.",
+        "error": "Uudelleenkohdistuksen kohdeyleisön synkronointia ei voitu käynnistää.",
         "pickChannel": "Valitse kanava",
         "pickInbox": "Valitse saapuneet-kansio"
       },
@@ -4145,13 +4156,13 @@
         "contactName": "Kontaktin nimi",
         "phone": "Puhelin",
         "adId": "Mainostunnus",
-        "occurredAt": "Tapahtumisajankohta",
+        "occurredAt": "Aika",
         "channel": "Kanava"
       },
       "inboxFilter": {
         "label": "Saapuneet",
         "chooseChannel": "Valitse ensin kanava",
-        "dropped": "{count, plural, one {# linkin postilaatikko ei ole käytettävissä, ja se ohitettiin.} other {# linkin postilaatikkoa ei ole käytettävissä, ja ne ohitettiin.}}",
+        "dropped": "{count, plural, one {# linkin postilaatikkoa ei voi käyttää, ja se ohitettiin.} other {# linkin postilaatikkoa ei voi käyttää, ja ne ohitettiin.}}",
         "clear": "Tyhjennä postilaatikkosuodatin",
         "more": "Postilaatikot: {count}"
       }
@@ -4171,10 +4182,10 @@
       "noTags": "Tägejä ei löytynyt.",
       "keywordRules": "Avainsanasäännöt",
       "selectKeywordRules": "Valitse avainsanasäännöt",
-      "noKeywordRules": "Saapuvia avainsanasääntöjä ei löytynyt.",
+      "noKeywordRules": "Saapuville viesteille ei ole vielä avainsanasääntöjä.",
       "replyOptions": "Vastausasetukset",
       "firstReplyOnly": "Vain ensimmäinen viesti",
-      "dedupeNote": "Enintään 1 tapahtuma päivässä keskustelua ja sääntöä kohti."
+      "dedupeNote": "Jokainen keskustelu lähettää enintään 1 tapahtuman päivässä kutakin sääntöä kohti."
     },
     "overview": {
       "lastUpdated": "Viimeksi päivitetty {time}",
@@ -4182,8 +4193,8 @@
       "conversationsOnly": "Keskustelut kaikista mainoksista, laskettuna postilaatikoistasi.",
       "otherAds": "Keskustelut muista mainoksista",
       "groups": {
-        "facebook": "Facebook-tiedot",
-        "conversations": "Keskustelutiedot"
+        "facebook": "Facebookista",
+        "conversations": "Keskusteluista"
       },
       "chart": {
         "title": "Suorituskyky ajan yli",
@@ -4198,7 +4209,7 @@
         "reconnect": "Yhdistä uudelleen"
       },
       "warnings": {
-        "throttled": "Facebook rajoittaa tämän mainostilin kutsuja. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
+        "throttled": "Facebook rajoittaa pääsyä tähän mainostiliin. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
         "providerUnavailable": "Facebookiin ei saatu yhteyttä. Näytetään tiedot ajalta {time}; ne päivittyvät, kun Facebook on taas käytettävissä.",
         "rateLimited": "Tälle työtilalle on pyydetty liian monta raporttia. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
         "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana."
@@ -4206,7 +4217,7 @@
       "states": {
         "notConnected": {
           "title": "Yhdistä Meta nähdäksesi mainostilastot",
-          "body": "Tilastot luetaan mainostililtäsi ja näytetään mainostesi ChatbotX:ään tuomien keskustelujen rinnalla."
+          "body": "Näe mainoskulut ja tulokset mainostesi ChatbotX:ään tuomien keskustelujen rinnalla."
         },
         "notConnectedMember": {
           "title": "Metaa ei ole yhdistetty",
@@ -4218,7 +4229,7 @@
         },
         "adAccountNotFound": {
           "title": "Mainostiliä ei löytynyt",
-          "body": "Valittuun mainostiliin ei enää pääse nykyisillä yhteyksillä. Valitse toinen tili."
+          "body": "Valittuun mainostiliin ei enää ole pääsyä. Valitse toinen tili."
         },
         "tooLarge": {
           "title": "Raportti on liian suuri",
@@ -4229,13 +4240,13 @@
         },
         "unavailable": {
           "title": "Tilastot ovat tilapäisesti poissa käytöstä",
-          "body": "Facebook rajoittaa tämän mainostilin kutsuja. Yritä uudelleen noin {minutes} minuutin kuluttua.",
+          "body": "Facebook rajoittaa pääsyä tähän mainostiliin. Yritä uudelleen noin {minutes} minuutin kuluttua.",
           "providerUnavailable": "Facebook-tietoja ei voitu ladata. Yritä uudelleen.",
-          "rateLimited": "Tässä työtilassa luotiin liian monta raporttia viimeisen minuutin aikana. Yritä hetken kuluttua uudelleen."
+          "rateLimited": "Tässä työtilassa on luotu liian monta raporttia. Yritä muutaman minuutin kuluttua uudelleen."
         },
         "rangeTooOld": {
           "title": "Aikaväli alkaa liian aikaisin",
-          "body": "Aikaväli alkaa ennen tallennettua historiaa. Valitse myöhäisempi aloituspäivä."
+          "body": "Tallennettua dataa ei ole näin kaukaa. Valitse myöhäisempi aloituspäivä."
         },
         "failed": {
           "title": "Tilastojen lataus epäonnistui",
@@ -4243,7 +4254,6 @@
         },
         "noAds": {
           "title": "Tällä mainostilillä ei ole vielä mainoksia",
-          "body": "Kun tilillä on mainoksia, niiden tilastot näkyvät tässä.",
           "action": "Luo Click-to-Message-mainos"
         },
         "noMatch": {
@@ -4256,18 +4266,18 @@
         },
         "inboxesUnavailable": {
           "title": "Nämä postilaatikot eivät ole käytettävissä",
-          "body": "Tämän linkin postilaatikoita ei enää ole tai ne kuuluvat toiseen kanavaan. Tyhjennä suodatin nähdäksesi mainokset uudelleen."
+          "body": "Tämän linkin postilaatikot on poistettu tai ne kuuluvat toiseen kanavaan. Tyhjennä suodatin nähdäksesi mainokset uudelleen."
         }
       },
       "reach": {
-        "accounts": "Ei saatavilla, kun useita mainostilejä lasketaan yhteen",
+        "accounts": "Ei saatavilla, kun useita mainostilejä yhdistetään",
         "inbox": "Ei saatavilla, kun suodatetaan postilaatikon mukaan"
       },
       "accounts": {
         "excluded": "Näitä mainostilejä ei ole mukana summissa:",
-        "incomplete": "Mainostilien luettelo voi olla vajaa, joten jokin tili voi puuttua näistä summista.",
+        "incomplete": "Mainostilien luettelo voi olla vajaa, joten summista voi puuttua jokin tili.",
         "reasons": {
-          "throttled": "Facebook rajoittaa kutsuja",
+          "throttled": "Facebook rajoittaa pääsyä",
           "providerUnavailable": "Facebookiin ei saatu yhteyttä",
           "reconnectRequired": "vaatii uudelleenyhdistämisen",
           "adAccountNotFound": "ei ole enää tavoitettavissa"
@@ -4306,8 +4316,8 @@
         "placeholder": "Hae kampanjoita, mainosryhmiä, mainoksia tai tunnuksia"
       },
       "table": {
-        "title": "Tilastot mainostunnuksen mukaan",
-        "tooltip": "Kaikki tilin mainokset (paitsi poistetut), myös mainokset, joita ei ole vielä näytetty. Mittarit kattavat valitun aikavälin.",
+        "title": "Tilastot mainoksittain",
+        "tooltip": "Kaikki poistamattomat mainokset, myös mainokset, jotka eivät ole vielä näkyneet. Luvut kattavat valitun aikavälin.",
         "tooltipAria": "Tietojen laajuus",
         "caption": "{count} mainosta · {account}",
         "adId": "Mainostunnus",
@@ -4319,7 +4329,7 @@
         "account": "Mainostili"
       },
       "pager": {
-        "range": "{from}–{to} / {total} mainosta",
+        "range": "{from}–{to} / {total} {noun}",
         "perPage": "{count} riviä / sivu",
         "perPageAria": "Rivejä sivulla",
         "previous": "Edellinen",
@@ -4360,21 +4370,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads -tiliä ei löytynyt",
-          "body": "Yhdistetty Google-käyttäjä ei enää voi lukea tätä Google Ads -tiliä."
+          "body": "Yhdistetty Google-tili ei enää voi lukea tätä Google Ads -tiliä."
         },
         "unavailable": {
           "title": "Google Ads -tilastot eivät ole tilapäisesti saatavilla",
-          "body": "Google rajoittaa, kuinka usein kampanjatilastoja voi lukea. Yritä uudelleen noin {minutes} minuutin kuluttua."
+          "body": "Google rajoittaa pääsyä kampanjatilastoihin. Yritä uudelleen noin {minutes} minuutin kuluttua."
         }
       },
       "stale": "Google Ads -tilastoja ei voitu päivittää. Näytetään tiedot ajalta {time}."
     },
+    "accountSelection": {
+      "title": "Mainostilit Adsissa",
+      "description": "Raportit ja toiminnot koskevat vain valittuja tilejä.",
+      "pickOne": "Valitse vähintään yksi tili.",
+      "saveError": "Tallennus epäonnistui. Yritä uudelleen.",
+      "count": "Valittu {count}/{total}",
+      "search": "Hae tilejä",
+      "noMatch": "Tiliä ei löytynyt.",
+      "laterNotIncluded": "Myöhemmin lisättyjä tilejä ei oteta mukaan.",
+      "saved": "Tallennettu.",
+      "selectAll": "Valitse kaikki",
+      "clearAll": "Poista valinnat"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} ei enää toimi tilastojen lukemiseen ja mainosten hallintaan ChatbotXissä.\nChatbotX poistaa tämän yhteyden. Metan ads_management- ja ads_read-oikeudet peruutetaan kyseiseltä Facebook-tililtä vain, jos mikään muu yhteys ei enää käytä niitä; muita oikeuksia ei koskaan peruuteta.\nJo synkronoidut tilastot säilyvät. Metassa pyörivät mainokset eivät pysähdy."
+        "description": "{connection} ei enää toimi tilastojen lukemiseen tai mainosten hallintaan ChatbotXissä.\nMetan ads_management- ja ads_read-oikeudet peruutetaan tältä Facebook-tililtä vain, jos mikään muu yhteys ei käytä niitä; muita oikeuksia ei koskaan peruuteta.\nSynkronoidut tilastot säilyvät. Metassa pyörivät mainokset eivät pysähdy."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Pyydä työtilan ylläpitäjää, jolla on Mainokset-oikeus, yhdistämään, yhdistämään uudelleen tai katkaisemaan mainostilit.",
+      "askSuperAdmin": "Vain työtilan ylläpitäjä, jolla on Mainokset-oikeus, voi yhdistää, yhdistää uudelleen tai katkaista mainostilejä.",
       "status": {
         "connected": "Yhdistetty",
         "reconnectRequired": "Vaatii uudelleenyhdistämisen",
@@ -4383,7 +4406,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Lukee mainostiliesi tilastot ja hallitsee mainoksia koko työtilassa."
+          "description": "Lukee tilastot ja hallitsee mainoksia Meta-mainostileiltäsi."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -4391,16 +4414,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Antaa ChatbotXin nähdä TikTok-mainostilisi."
+          "description": "Lukee tilastot TikTok Ads -tileiltäsi."
         }
       },
       "tiktokAds": {
         "more": "+{count} lisää",
-        "disconnectDescription": "ChatbotX lopettaa tämän TikTok-valtuutuksen käytön ja pyytää TikTokia peruuttamaan käyttöoikeustunnuksen. TikTok-mainostilisi ja mainoksesi eivät muutu. TikTok-kanava (viestit, kommentit, julkaisut) ei muutu."
+        "disconnectDescription": "ChatbotX lopettaa tämän TikTok Ads -yhteyden käytön ja peruuttaa sen käyttöoikeuden. TikTok-mainostilisi ja mainoksesi eivät muutu. TikTok-kanava (viestit, kommentit, julkaisut) ei muutu."
       }
     },
     "errors": {
-      "notYetAvailable": "Ei vielä tuettu: ChatbotX odottaa TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
+      "notYetAvailable": "Ei vielä tuettu: odotetaan TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
       "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden."
     },
     "time": {
@@ -4439,38 +4462,400 @@
         "total": "Yhteensä",
         "helpLabel": "Tietoa: {column}",
         "help": {
-          "adConversations": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, hyvitetään kyseisen keskustelun uusimmalle mainosklikille 7 päivän sisällä.",
+          "adConversations": "Asiakkaan uusi keskustelu (ei suoria viestejä edeltävien 7 päivän aikana), hyvitetään hänen viimeisimmälle mainosklikkaukselleen 7 päivän sisällä.",
           "network": "Sama, vain tämän verkon mainoksille.",
-          "organic": "Asiakkaan suora viesti, jota edeltävien 7 päivän aikana ei ole ollut suoraa viestiä kumpaankaan suuntaan, eikä kyseisessä keskustelussa ole ollut mainosklikkiä 7 päivän sisällä.",
-          "all": "Mainoksista tulleet ja orgaaniset keskustelut yhteensä.",
-          "phones": "Puhelinnumerot, jotka asiakkaat lähettivät keskustelussa 7 päivän sisällä kyseisen keskustelun mainosklikin jälkeen, laskettuna taulukon alla olevan huomautuksen mukaan.",
-          "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta missä tahansa chatissa, hyvitetty uusimmalle klikkaukselle.",
-          "closed": "Uudet tilaukset, jotka hyväksyttiin 7 päivän sisällä tuosta klikkauksesta, ei peruttu eikä hyvitetty.",
-          "unknown": "Hyväksytyt, lähetetyt tai valmistuneet tilaukset ilman tiedossa olevaa hyväksymisaikaa, kuten Shopify- tai WooCommerce-tilaukset. Ei mukana päättymisprosentissa.",
-          "closeRate": "Suljetut tilaukset jaettuna uusilla tilauksilla miinus tuntemattomat tilaukset.",
+          "organic": "Asiakkaan uusi keskustelu (ei suoria viestejä edeltävien 7 päivän aikana), jossa ei ole mainosklikkausta 7 päivän sisällä.",
+          "phones": "Puhelinnumerot, jotka asiakkaat lähettävät 7 päivän sisällä mainosklikkauksen jälkeen. Katso laskentatapa taulukon alla olevasta huomautuksesta.",
+          "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta, hyvitetään viimeisimmälle klikkaukselle.",
+          "closed": "Uudet tilaukset, jotka vahvistettiin 7 päivän sisällä tuosta klikkauksesta, ei peruttu eikä hyvitetty.",
+          "unknown": "Vahvistetut, lähetetyt tai valmistuneet tilaukset ilman tiedossa olevaa vahvistusaikaa (esim. Shopify- tai WooCommerce-tilaukset). Ei mukana päättymisprosentissa.",
+          "closeRate": "Päätetyt tilaukset jaettuna (uudet tilaukset miinus tuntemattomat tilaukset).",
           "revenue": "Suljettujen tilausten summa, yksi rivi valuuttaa kohti, ei koskaan yhteenlaskettuna."
         },
         "phonesNote": {
           "perAdClick": "Asiakas, joka lähettää numeroita useita kertoja saman mainosklikin jälkeen, lasketaan summaan kerran.",
           "perContact": "Jokainen asiakas lasketaan summaan kerran riippumatta siitä, montako numeroa hän jättää.",
-          "perMessage": "Jokainen puhelinnumeron sisältävä viesti lasketaan."
+          "perMessage": "Jokainen puhelinnumeron sisältävä viesti lasketaan kerran."
         }
       },
       "networkOther": "Muu verkosto",
       "provisional": "Alustava",
-      "provisionalHint": "Nämä luvut voivat vielä muuttua: klikkaus voidaan tunnistaa jopa 72 tuntia myöhässä, ja tilaus voidaan perua tai hyvittää myöhemmin.",
+      "provisionalHint": "Nämä luvut voivat vielä muuttua: klikkaus voidaan kirjata jopa 72 tuntia myöhässä, ja tilaus voidaan perua tai hyvittää myöhemmin.",
       "notCounted": "Ei laskettu: laskenta alkaa {since}",
       "notCountedYet": "Ei vielä laskettu",
-      "unavailableWithNetwork": "Ei saatavilla, kun mainosverkosto on valittu",
-      "notStarted": "Laskenta alkaa, kun ominaisuus on otettu käyttöön. Luvut näkyvät sen jälkeiselle ajalle.",
+      "unavailableWithNetwork": "Ei saatavilla, kun suodatetaan mainosverkoston mukaan",
+      "notStarted": "Laskenta alkoi vasta, kun ominaisuus otettiin käyttöön; aiemmilta päiviltä ei ole lukuja.",
       "empty": {
         "title": "Ei mainostoimintaa tällä jaksolla",
-        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä."
+        "body": "Näillä suodattimilla ei laskettu mitään. Kokeile laajempaa aikaväliä.",
+        "bodyNoFilters": "Tältä ajanjaksolta ei laskettu mitään. Kokeile laajempaa aikaväliä."
       },
       "error": {
         "title": "Raporttia ei voitu ladata",
         "body": "Jokin meni pieleen. Yritä uudelleen.",
         "retry": "Yritä uudelleen"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Raportin taso",
+        "ad": "Mainokset",
+        "campaign": "Kampanjat",
+        "adSet": "Mainossarjat",
+        "adGroup": "Mainosryhmät"
+      },
+      "search": "Hae nimellä tai ID:llä",
+      "onlyConversations": "Vain rivit, joilla on keskusteluja",
+      "caption": "Meidän lukumme ja mainosverkoston luvut mainosta tai kampanjaa kohden",
+      "groups": {
+        "own": "ChatbotX:n tiedot",
+        "network": "Mainosverkoston tiedot"
+      },
+      "columns": {
+        "name": "Nimi",
+        "conversations": "Keskustelut",
+        "phones": "Puhelinnumerot",
+        "newOrders": "Uudet tilaukset",
+        "closedOrders": "Päätetyt tilaukset",
+        "unknownOrders": "Tuntemattomat tilaukset",
+        "closeRate": "Päättymisprosentti",
+        "revenue": "Liikevaihto",
+        "spend": "Kulut",
+        "impressions": "Näyttökerrat",
+        "clicks": "Klikkaukset",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Toiminnot",
+        "budget": "Budjetti",
+        "budgetRemaining": "Jäljellä",
+        "reach": "Kattavuus",
+        "frequency": "Toistuvuus",
+        "newMessagingConversations": "Uudet viestikontaktit",
+        "messagingConversationsStarted": "Aloitetut viestikeskustelut",
+        "leads": "Liidit (Meta)",
+        "purchases": "Ostot",
+        "purchaseValue": "Ostojen arvo",
+        "purchaseRoas": "ROAS",
+        "comments": "Julkaisun kommentit",
+        "costPerClosedOrder": "Kustannus suljettua tilausta kohden",
+        "revenuePerSpend": "Tulot / kulut",
+        "conversions": "Konversiot (Google)",
+        "conversionsValue": "Konversioarvo (Google)",
+        "allConversions": "Kaikki konversiot (Google)",
+        "tiktokDirectMessageConversations": "TikTok-yksityisviestikeskustelut",
+        "tiktokMessagingAppConversations": "Viestisovelluskeskustelut (TikTok)"
+      },
+      "help": {
+        "conversations": "Asiakkaan uusi keskustelu (ei suoria viestejä edeltävien 7 päivän aikana), hyvitetään hänen viimeisimmälle mainosklikkaukselleen 7 päivän sisällä.",
+        "phones": "Puhelinnumerot, jotka asiakkaat lähettävät 7 päivän sisällä mainosklikkauksen jälkeen, laskettuna taulukon alla olevan huomautuksen mukaan. Kokonaissumma laskee ne uudelleen eikä koskaan summaa rivejä.",
+        "newOrders": "Tilaukset, jotka luotiin 7 päivän sisällä asiakkaan mainosklikkauksesta, hyvitetään viimeisimmälle klikkaukselle.",
+        "closedOrders": "Uudet tilaukset, jotka vahvistettiin 7 päivän sisällä tuosta klikkauksesta, ei peruttu eikä hyvitetty.",
+        "unknownOrders": "Vahvistetut, lähetetyt tai valmistuneet tilaukset ilman tiedossa olevaa vahvistusaikaa (esim. Shopify- tai WooCommerce-tilaukset). Ei mukana päättymisprosentissa.",
+        "closeRate": "Päätetyt tilaukset jaettuna (uudet tilaukset miinus tuntemattomat tilaukset).",
+        "revenue": "Päätettyjen tilausten summa, yksi rivi valuuttaa kohden, ei koskaan yhteenlaskettuna.",
+        "spend": "Jaksolla käytetty summa mainostilin valuutassa ja aikavyöhykkeessä.",
+        "clicks": "Meta: linkkiklikkaukset. Google: kaikki mainoksen klikkaukset. Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "ctr": "Klikkaukset jaettuna näyttökerroilla (Meta: linkkiklikkaukset). Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "cpc": "Kulut jaettuna klikkauksilla (Meta: linkkiklikkaukset). Lasketaan yhteen vain, kun yksi verkko on valittu.",
+        "cpm": "Kulut 1 000 näyttökertaa kohden.",
+        "budget": "Enimmäissumma, joka voidaan käyttää, päivässä tai koko ajalle. Mainossarjat ja mainokset näyttävät sen tason budjetin, josta ne kuluttavat.",
+        "budgetRemaining": "Kokonaisbudjetti miinus kulut.",
+        "reach": "Ihmiset, jotka näkivät mainoksen vähintään kerran. Ei koskaan summata rivien yli.",
+        "frequency": "Näyttökerrat tavoitettua henkilöä kohden. Ei koskaan laskettu yhteen rivien kesken.",
+        "newMessagingConversations": "Ihmiset, jotka kirjoittivat ensimmäistä kertaa, Metan laskemana. Googlella ja TikTokilla ei ole tätä lukua.",
+        "messagingConversationsStarted": "Mainoksesta aloitetut keskustelut verkon laskemana.",
+        "leads": "Liidit, jotka Meta laskee mainokselle. Tämä ei ole sama asia kuin ChatbotX:n laskemat puhelinnumerot.",
+        "purchaseRoas": "Ostojen arvo jaettuna kuluilla, verkon lukujen mukaan.",
+        "revenuePerSpend": "ChatbotX:n tulot jaettuna kuluilla samassa valuutassa.",
+        "conversions": "Konversiot Googlen laskemina: vain toiminnot, jotka lasketaan Konversioihin. Google voi kohdistaa osan konversiosta. Summa vain, kun yksi verkosto on valittu.",
+        "conversionsValue": "Näiden konversioiden arvo Googlen mukaan, mainostilin valuutassa. Summa vain, kun yksi verkosto on valittu.",
+        "allConversions": "Jokainen konversiotoiminto, jonka Google kirjaa mainokselle, myös ne, joita ei lasketa Konversioihin. Summa vain, kun yksi verkosto on valittu.",
+        "tiktokDirectMessageConversations": "TikTokin yksityisviestien keskustelut, jotka TikTok kohdistaa mainokselle. Ei koskaan lasketa yhteen viestisovellusten luvun tai ChatbotX-keskustelujen kanssa.",
+        "tiktokMessagingAppConversations": "Viestisovelluksessa (Messenger, WhatsApp, Zalo, LINE...) alkaneet keskustelut, jotka TikTok kohdistaa mainokselle. Ei koskaan lasketa yhteen TikTok-yksityisviestien luvun kanssa."
+      },
+      "row": {
+        "unknownAd": "Mainos tuntematon",
+        "unknownCampaign": "Kampanja tuntematon",
+        "adWithId": "{network}-mainos {id}",
+        "googleAdWithId": "Google-mainos {adId} · mainosryhmä {adGroupId}",
+        "campaignWithId": "{network}-kampanja {id}",
+        "noNetwork": "Mainosverkosto tuntematon",
+        "adSetWithId": "{network}-mainossarja {id}",
+        "unknownAdSet": "Tuntematon mainossarja",
+        "performanceMax": "Performance Max: Googlella ei ole sille mainosryhmiä eikä mainoksia.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google-mainosryhmä {id}"
+      },
+      "missing": {
+        "noNetwork": "Klikkaus ei kertonut, miltä mainosverkostolta se tuli.",
+        "notConnected": "{network} ei ole yhdistetty, joten lukuja ei ole.",
+        "unavailable": "{network}:n lukuja ei voitu lukea juuri nyt.",
+        "notReturned": "{network} ei palauttanut tämän rivin lukuja valitulla aikavälillä.",
+        "acrossNetworks": "Ei summata verkostojen yli. Valitse yksi verkosto nähdäksesi kokonaissumman.",
+        "noNetworkData": "Tälle riville ei ole mainosverkoston lukuja.",
+        "unsupported": "{network}: tätä lukua ei ole.",
+        "unsupportedHere": "{network}: luku on vain tasoilla {levels}.",
+        "notReadYet": "ChatbotX ei vielä voi lukea verkon {network} lukuja.",
+        "narrowed": "{network} antaa luvut vain koko kampanjalle, joten niitä ei näytetä kanava- tai saapuneet-suodattimen kanssa.",
+        "summedAds": "Kanava- tai saapuneet-suodattimen kanssa rivi on sen mainosten summa, joten tavoitettuja ihmisiä ei voi näyttää.",
+        "noBudget": "Tällä tasolla ei ole budjettia.",
+        "otherCurrency": "Tulot ja kulut ovat eri valuutoissa, joten niitä ei voi jakaa.",
+        "severalCurrencies": "Kulut ovat useassa valuutassa, joten niitä ei jaeta tilauksilla.",
+        "noTotal": "Budjetteja ei lasketa yhteen.",
+        "noTotalReach": "Ei laskettu yhteen: yksi ihminen voi nähdä useita mainoksia.",
+        "reachRangeTooLong": "{network} antaa kattavuuden vain enintään 92 päivän jaksoille.",
+        "reachReadInParts": "{network} lukee yli 365 päivän jaksot kahdessa osassa, joten tavoitettuja ihmisiä ei voi laskea yhteen."
+      },
+      "coverage": {
+        "title": "Joitakin mainosverkoston lukuja puuttuu. Omat lukumme ovat täydelliset.",
+        "titleSelection": "Joitakin mainosverkoston lukuja puuttuu, joten myös omat lukumme näille mainostileille voivat olla puutteellisia.",
+        "item": "{network}: {reason}",
+        "notConnected": "ei yhdistetty",
+        "stale": "luvut ajalta {time}",
+        "retryAfter": "Yritä uudelleen {minutes} min kuluttua.",
+        "partial": "{count, plural, =0 {mainostililuettelo on puutteellinen} one {# mainostiliä ei voitu lukea} other {# mainostiliä ei voitu lukea}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "yhdistä uudelleen nähdäksesi mainosverkoston luvut",
+          "adAccountNotFound": "mainostiliä ei löytynyt",
+          "accountThrottled": "verkosto rajoittaa pääsyä toistaiseksi",
+          "appThrottled": "verkosto rajoittaa pääsyä toistaiseksi",
+          "rateLimited": "verkosto rajoittaa pääsyä toistaiseksi",
+          "providerUnavailable": "verkosto ei vastaa",
+          "tooManyAds": "liikaa mainoksia luettavaksi",
+          "tooMuchData": "liikaa dataa luettavaksi",
+          "rangeTooOld": "verkostolla ei ole dataa näin kaukaa",
+          "notSupported": "emme vielä voi lukea sen lukuja"
+        }
+      },
+      "wholeDays": "Laskettu kokonaisina päivinä: {from} – {to}.",
+      "infoTip": {
+        "title": "Näin tämä sivu laskee",
+        "body": "Meta, Google ja TikTok noudattavat yhtä sääntöä: keskustelu, puhelinnumero tai tilaus kohdistetaan asiakkaan viimeisimpään mainosklikkaukseen 7 päivän sisällä. Päivät ennen laskennan alkua näyttävät \"-\".",
+        "dismiss": "Selvä",
+        "linkClicks": "Metan klikkaussarakkeet käyttävät nyt linkkiklikkauksia (vähemmän klikkauksia, pienempi CTR, suurempi CPC)."
+      },
+      "sortCurrency": "Lajittele valuutan mukaan",
+      "noMatch": "Mikään ei vastaa suodattimia",
+      "notCountedTitle": "Ei laskettu tälle jaksolle",
+      "tooLarge": {
+        "title": "Tämä raportti on liian suuri",
+        "tooManyRows": "Siinä on yli 10 000 riviä. Rajaa päivämääräväliä, verkostoa, kanavaa tai postilaatikoita.",
+        "rangeTooLong": "Väli on yli 366 päivää. Valitse lyhyempi väli."
+      },
+      "rowActions": {
+        "seeContacts": "Näytä kontaktit, jotka klikkasivat tätä mainosta",
+        "seeContactsUnavailable": "Klikanneita kontakteja ei voi näyttää: tässä mainoksessa on liian monta mainosmateriaalia"
+      },
+      "budget": {
+        "daily": "Päivittäinen",
+        "lifetime": "Koko aika",
+        "of": {
+          "campaign": "Kampanjan budjetti",
+          "adSet": "Mainossarjan budjetti"
+        },
+        "shared": "Jaettu budjetti · {count, plural, one {# kampanja} other {# kampanjaa}}"
+      },
+      "status": {
+        "delivery": "Toimitus: {status}",
+        "review": "{count, plural, one {# tarkistushuomautus} other {# tarkistushuomautusta}}"
+      },
+      "drill": {
+        "label": "Suodatus",
+        "clear": "Tyhjennä"
+      },
+      "summedAdsNote": "Kanava- tai saapuneet-suodattimen kanssa kampanjan tai mainossarjan verkon luvut ovat vastaavien mainosten summa, joten kattavuutta ja toistuvuutta ei näytetä.",
+      "performanceMaxNote": "Googlen Performance Max -kampanjoilla ({count}) ei ole mainosryhmiä eikä mainoksia, joten tämän välilehden summa on pienempi kuin Kampanjoiden.",
+      "tiktokNote": "TikTok: GMV Max -kampanjat eivät ole mukana (TikTok raportoi ne erikseen), ja ostot ovat vain verkkosivuston ostoja.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsiivinen hakumainos",
+        "EXPANDED_TEXT_AD": "Laajennettu tekstimainos",
+        "TEXT_AD": "Tekstimainos",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynaaminen hakumainos",
+        "CALL_AD": "Puhelumainos",
+        "RESPONSIVE_DISPLAY_AD": "Responsiivinen display-mainos",
+        "SHOPPING_PRODUCT_AD": "Shopping-mainos",
+        "APP_AD": "Sovellusmainos"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {mainos} other {mainosta}}",
+        "campaign": "{count, plural, one {kampanja} other {kampanjaa}}",
+        "adSet": "{count, plural, one {mainossarja} other {mainossarjaa}}",
+        "adGroup": "{count, plural, one {mainosryhmä} other {mainosryhmää}}"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Mukauta sarakkeita",
+      "title": "Mukauta sarakkeita",
+      "description": "Valitse mainostaulukossa näytettävät sarakkeet. Muutokset tallentuvat automaattisesti.",
+      "presets": "Mallit",
+      "preset": {
+        "performance": "Tehokkuus",
+        "leads": "Liidit",
+        "sales": "Myynti",
+        "messages": "Viestit",
+        "delivery": "Toimitus"
+      },
+      "shown": "Näkyvissä ({count})",
+      "reorderHint": "Vedä järjestääksesi. Näppäimistöllä: kohdista kahvaan, paina välilyöntiä ja käytä sitten nuolinäppäimiä.",
+      "move": "Siirrä {column}",
+      "search": "Hae sarakkeita"
+    },
+    "viewPreferences": {
+      "reset": "Palauta",
+      "done": "Valmis",
+      "saveError": "Näkymää ei voitu tallentaa. Yritä uudelleen."
+    },
+    "overviewCards": {
+      "label": "Yleiskatsauksen kortit",
+      "edit": "Muokkaa kortteja",
+      "networkLeftOut": "Ei sisällä lukuja: {networks}.",
+      "networkNone": "Mainosverkoista ei ole vielä lukuja."
+    },
+    "output": {
+      "download": "Lataa CSV",
+      "downloading": "Ladataan…",
+      "print": "Tulosta",
+      "downloadFailed": "Tiedostoa ei voitu ladata. Yritä uudelleen.",
+      "tooLarge": {
+        "tooManyRows": "Raportissa on yli 10 000 riviä. Rajaa aikaväliä, verkkoa, kanavaa tai saapuneet-kansioita ladataksesi sen.",
+        "rangeTooLong": "Aikaväli on yli 366 päivää. Valitse lyhyempi ladataksesi sen.",
+        "fileTooLarge": "Tiedosto olisi yli 8 Mt. Valitse vähemmän sarakkeita tai lyhyempi aikaväli."
+      },
+      "printSummary": {
+        "dates": "Päivämäärät",
+        "search": "Haku",
+        "allInboxes": "Kaikki saapuneet"
+      }
+    },
+    "entity": {
+      "statusColumn": "Päällä/Pois",
+      "select": "Valitse {name}",
+      "turnOnRow": "Laita {name} päälle",
+      "turnOffRow": "Laita {name} pois",
+      "wait": "Odota {seconds} s ennen kuin muutat uudelleen",
+      "status": {
+        "failed": "Muutosta ei voitu lähettää. Yritä uudelleen."
+      },
+      "result": {
+        "updated": "Muutettu",
+        "unchanged": "Jo tässä tilassa",
+        "rejected": "Ei muutettu",
+        "unverified": "Ei vahvistettu: tarkista tila ennen uutta yritystä"
+      },
+      "code": {
+        "invalidId": "virheellinen tunnus",
+        "notFound": "ei löydy yhdistetyistä mainostileistäsi",
+        "notConnected": "mainosverkostoa ei ole yhdistetty",
+        "notSupported": "tämä verkosto ei vielä tue tätä täällä",
+        "inventoryUnavailable": "mainostiliä ei voi lukea juuri nyt",
+        "tooSoon": "muutettu alle 30 sekuntia sitten",
+        "throttled": "verkosto rajoittaa pääsyä: yritä myöhemmin",
+        "permissionMissing": "yhteydeltä puuttuu oikeus",
+        "reconnectRequired": "yhdistä mainosverkosto uudelleen",
+        "providerRejected": "verkosto hylkäsi muutoksen",
+        "providerUnavailable": "verkosto ei vastaa",
+        "writeUnconfirmed": "verkosto ei vahvistanut muutosta",
+        "readBackFailed": "uutta tilaa ei voitu tarkistaa"
+      },
+      "bulk": {
+        "label": "Valitut rivit",
+        "selected": "{count, plural, one {# rivi valittu} other {# riviä valittu}}",
+        "max": "Enintään {max} riviä kerrallaan",
+        "turnOn": "Päälle",
+        "turnOff": "Pois",
+        "clear": "Tyhjennä valinta"
+      },
+      "confirm": {
+        "title": "Laitetaanko {count} {noun} päälle?",
+        "body": "Päällä ollessaan se voi heti alkaa käyttää mainosbudjettiasi.",
+        "action": "Päälle"
+      },
+      "advice": {
+        "label": "{count, plural, one {Parannettavaa} other {Parannettavaa (#)}}",
+        "open": "Mainosverkoston neuvot kohteelle {name} ({count})",
+        "title": "Parannettavaa",
+        "openInNetwork": "Avaa mainosverkostossa",
+        "source": "Neuvot tulevat mainosverkostolta, eivät meiltä.",
+        "noText": "Mainosverkosto ei lähettänyt tälle suositukselle kuvausta."
+      }
+    },
+    "trackingLinks": {
+      "create": "Luo linkki",
+      "note": "Verkoille, joita emme vielä voi yhdistää: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Ei vielä seurantalinkkejä.",
+      "deleted": "Linkki poistettu",
+      "deleteTitle": "Poistetaanko tämä linkki?",
+      "deleteBody": "Myös sen kustannustiedot poistetaan. Jo lasketut asiakkaat pysyvät raportissa ilman mainoksen nimeä.",
+      "linkUnavailable": "Tämä saapuneet-kansio ei enää voi muodostaa linkkiä (yhteys katkaistu tai sivu, numero tai botin nimi puuttuu).",
+      "columns": {
+        "ad": "Mainos",
+        "network": "Verkko",
+        "inbox": "Vastaanottava postilaatikko",
+        "actions": "Toiminnot"
+      },
+      "actions": {
+        "copy": "Kopioi linkki",
+        "costs": "Kustannukset",
+        "viewReport": "Näytä Ads-raportissa",
+        "menuAria": "Toiminnot: {name}"
+      },
+      "form": {
+        "title": "Luo seurantalinkki",
+        "description": "Liitä linkki mainokseesi nähdäksesi, mistä mainoksesta kukin asiakas kirjoittaa.",
+        "name": "Mainoksen nimi",
+        "namePlaceholder": "Zalo-banneri tammikuu",
+        "campaign": "Kampanjan nimi",
+        "network": "Mainosverkko",
+        "inbox": "Vastaanottava postilaatikko",
+        "inboxPlaceholder": "Valitse saapuneet-kansio",
+        "noInbox": "Mikään postilaatikko ei vielä voi kantaa seurantalinkkiä. Yhdistä ensin Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- tai Zalo-postilaatikko.",
+        "noTelegramInbox": "Telegram Ads voi linkittää vain Telegram-bottiin. Yhdistä ensin Telegram-saapuneet.",
+        "greeting": "Tervehdys",
+        "greetingHint": "Täytetään automaattisesti asiakkaan Zalo-chatkenttään, kun hän avaa linkin. Enintään {max} merkkiä.",
+        "greetingPreview": "Linkin esikatselu"
+      },
+      "ready": {
+        "title": "Linkki on valmis",
+        "paste": "Liitä tämä linkki mainokseen:",
+        "counted": "Asiakkaat, jotka napauttavat linkkiä ja lähettävät sitten viestin, lasketaan tälle mainokselle.",
+        "visibleRef": "Asiakkaan viestikentässä näkyy \"/ref-…\". Hänen on lähetettävä se muuttamattomana.",
+        "telegramBot": "Telegram Adsin on linkitettävä Telegram-bottiin.",
+        "done": "Valmis"
+      },
+      "cost": {
+        "title": "Syötä kustannus",
+        "from": "Alkupäivä",
+        "to": "Loppupäivä",
+        "amount": "Summa",
+        "currency": "Valuutta",
+        "hint": "Summa jaetaan tasan valituille päiville, ja jäännös menee viimeiselle päivälle.",
+        "saved": "Kustannus tallennettu"
+      },
+      "costs": {
+        "title": "Kustannukset",
+        "empty": "Kustannuksia ei ole vielä syötetty.",
+        "range": "{from} – {to}",
+        "deleted": "Kustannus poistettu",
+        "deleteTitle": "Poistetaanko tämä kustannus?",
+        "deleteBody": "Näiden päivien kustannus poistetaan raportista."
+      },
+      "errors": {
+        "channelUnsupported": "Tämä kanava ei voi kantaa seurantalinkkiä.",
+        "nameTaken": "Toisella linkillä on jo tämä nimi.",
+        "limit": "Seurantalinkkien raja on täynnä.",
+        "invalidDates": "Päivämäärät eivät kelpaa: loppupäivä ei voi olla ennen alkupäivää.",
+        "invalidAmount": "Summa ei kelpaa.",
+        "overlap": "Kustannus kattaa jo osan näistä päivistä.",
+        "currencyMismatch": "Tämän linkin kustannus on toisessa valuutassa. Käytä samaa valuuttaa.",
+        "generic": "Jokin meni pieleen. Yritä uudelleen.",
+        "telegramNeedsBot": "Telegram Ads voi linkittää vain Telegram-bottiin. Valitse Telegram-saapuneet.",
+        "invalidDate": "Anna kelvollinen päivämäärä.",
+        "greetingNeedsZalo": "Vain Zalo-postilaatikkoon johtavalla linkillä on tervehdys."
+      },
+      "edit": {
+        "title": "Muokkaa seurantalinkkiä",
+        "saved": "Linkki tallennettu"
       }
     }
   },
@@ -4918,7 +5303,8 @@
         "pageNotFound": "Valtuutetulla Facebook-tilillä ei ole tämän sivun käyttöoikeutta. Kirjaudu oikealla tilillä ja myönnä kaikki pyydetyt oikeudet.",
         "accountNotFound": "Valtuutettu tili ei vastaa yhdistettyä tiliä. Kirjaudu oikealla tilillä.",
         "cancelled": "Uudelleen yhdistäminen peruutettiin. Yritä uudelleen ja myönnä pyydetyt oikeudet.",
-        "failed": "Uudelleen yhdistäminen epäonnistui. Yritä uudelleen."
+        "failed": "Uudelleen yhdistäminen epäonnistui. Yritä uudelleen.",
+        "systemUserPage": "Tämä sivu on yhdistetty System User -tokenilla, joten sitä ei voi yhdistää uudelleen kirjautumisella. Käytä Messenger-asetussivun toimintoa Päivitä token."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -5664,6 +6050,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Yhdistetty tavalla",
+      "connectedWithFacebookLogin": "Facebook-kirjautuminen",
+      "updateToken": "Päivitä token",
+      "switchToSystemUser": "Vaihda System Userin käyttöön",
+      "connect": {
+        "manualOption": "Yhdistä manuaalisesti System User -käyttöoikeustokenilla",
+        "assignPages": "Accounts → Pages → sivusi → Assign people. Valitse system user ja ota käyttöön Messages and calls ja Community activity (sekä Content, jos julkaiset postauksia {brand}:stä).",
+        "generateToken": "System users → Generate token. Valitse sovellus, aseta Expiration-arvoksi Never ja rastita:",
+        "pasteToken": "Kopioi token (Meta näyttää sen vain kerran) ja liitä se alle.",
+        "selectPages": "Valitse sivut",
+        "guideTitle": "Määritä Meta Business Suitessa (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Luo Admin-oikeuksilla varustettu system user (tai valitse olemassa oleva) ja valitse sitten Assign assets → Apps → Meta-sovelluksesi."
+      },
+      "permissions": {
+        "copy": "Kopioi oikeudet",
+        "advancedTitle": "Lisäasetukset: lisää oikeuksia (valinnainen)",
+        "advancedDescription": "Rastita nämä myös, niin et tarvitse myöhemmin uutta tokenia. Yhden jättäminen pois poistaa käytöstä vain kyseisen toiminnon.",
+        "recommended": "Suositeltu · sama kuin Facebook-kirjautumisessa",
+        "addOns": "Lisäosat · vain jos käytät niitä",
+        "notListed": "Eikö Metan listassa? Lisää se ensin sovelluksesi käyttötapaukseen."
+      },
+      "features": {
+        "readComments": "Kommenttien lukeminen",
+        "manageComments": "Kommentteihin vastaaminen, tykkääminen ja piilottaminen",
+        "publishPosts": "Postausten julkaiseminen",
+        "pageAds": "Sivun mainokset",
+        "utilityMessages": "Palveluviestit",
+        "businessAssets": "Yritysresurssit",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Markkinointiviestit",
+        "catalog": "Meta-katalogi"
+      },
+      "ownApp": {
+        "webhookHint": "Aseta nämä kaksi arvoa kohdassa developers.facebook.com → sovelluksesi → Use cases → Messenger → Webhooks. Lähettäminen toimii heti; webhook tuo viestit sisään.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Tilaa nämä kentät",
+        "webhookTitle": "Aseta tämä webhook Meta-sovelluksessasi",
+        "unsignedWebhookNotice": "{brand} ei tarkista Metan allekirjoitusta tämän sovelluksen webhookeissa, joten pidä Callback URL yksityisenä."
+      },
+      "token": {
+        "label": "System User -käyttöoikeustoken",
+        "placeholder": "Liitä token",
+        "verify": "Vahvista token"
+      },
+      "preview": {
+        "app": "Sovellus",
+        "type": "Tyyppi",
+        "expires": "Vanhenee",
+        "expiresNever": "Ei koskaan",
+        "expiresUnknown": "Meta ei ilmoittanut",
+        "expiresWarning": "Tämä token vanhenee. Sen sivut lakkaavat toimimasta vanhenemisen jälkeen, eikä sitä voi uusia. Luo token, jonka Expiration on Never.",
+        "required": "Vaaditut oikeudet",
+        "allGranted": "Kaikki myönnetty",
+        "permissionsUnknown": "Meta ei ilmoittanut oikeuksia",
+        "notGranted": "Valinnaisia oikeuksia ei myönnetty",
+        "notGrantedHint": "Ei pakollinen: Sivu yhdistyy ja viestit toimivat normaalisti. Vain alla olevat lisäominaisuudet pysyvät pois päältä; käyttääksesi jotakin luo uusi token, jossa on sen oikeus, ja valitse Päivitä token."
+      },
+      "pages": {
+        "title": "Sivut, joihin tällä System Userillä on pääsy",
+        "empty": "Tälle System Userille ei ole vielä määritetty yhtään sivua. Määritä sivu (vaihe 2) ja vahvista sitten uudelleen.",
+        "hint": "Jos sivu puuttuu täältä, sitä ei ole vielä määritetty System Userille (vaihe 2).",
+        "ready": "Valmis yhdistettäväksi",
+        "thisWorkspace": "Jo yhdistetty tänne",
+        "otherWorkspace": "Yhdistetty toisessa työtilassa",
+        "missingTask": "Määritä sivu oikeudella Messages and calls",
+        "missingPageToken": "Meta ei antanut sivutokenia"
+      },
+      "update": {
+        "title": "Päivitä System User -token",
+        "description": "{page}. Liitä uusi token kohdasta Business Suite → System users → Generate token. Sivu pysyy yhdistettynä; vain token vaihtuu.",
+        "switchTitle": "Vaihda System Userin käyttöön",
+        "switchDescription": "{page} on yhdistetty Facebook-kirjautumisella. Liitä saman Meta-sovelluksen System User -token siirtääksesi sen ilman yhteyden katkaisua, jolloin rajoitettu profiili ei enää riko sitä.",
+        "moreFeaturesHint": "Tarvitsetko lisää toimintoja? Rastita ylimääräiset oikeudet tokenia luodessasi.",
+        "sameApp": "Sama sovellus",
+        "appMatches": "{appId} · täsmää",
+        "pageAssigned": "Tämä sivu on edelleen määritetty",
+        "yes": "Kyllä",
+        "no": "Ei",
+        "newlyGranted": "Uusia oikeuksia",
+        "noLongerGranted": "Ei enää myönnetty",
+        "stillMissing": "Edelleen puuttuu",
+        "permissions": "Oikeudet",
+        "permissionsUnknown": "Meta ei ilmoittanut tämän tokenin oikeuksia, joten niitä ei voi verrata.",
+        "alsoOthers": "Käytä tätä tokenia myös {count, plural, one {# muulle sivulle} other {# muille sivuille}}, jotka on yhdistetty samalla System Userillä",
+        "save": "Tallenna token",
+        "saved": "Token päivitetty",
+        "close": "Sulje"
+      },
+      "outcomes": {
+        "quotaExceeded": "Ei päivitetty. Tilauksesi kanavaraja pysäytti tämän sivun; muut sivut päivitettiin silti.",
+        "failed": "Ei päivitetty. Tällä sivulla tapahtui odottamaton virhe; muut sivut päivitettiin silti.",
+        "updated": "Päivitetty",
+        "subscriptionFailed": "Token tallennettu, mutta Metan webhook-tilaus epäonnistui, joten viestit eivät välttämättä saavu. Yritä uudelleen tallentamalla sama token uudestaan.",
+        "notListed": "Tätä sivua ei ole tokenin sivulistassa. Määritä se System Userille.",
+        "missingTask": "Määritä sivu System Userille oikeudella Messages and calls.",
+        "missingPageToken": "Meta ei antanut tälle sivulle sivutokenia.",
+        "conflict": "Ei päivitetty. Sivu muuttui tallennuksen aikana; yritä uudelleen."
+      },
+      "conflicts": {
+        "gone": "Ei päivitetty. Sivun yhteys katkaistiin.",
+        "appChanged": "Ei päivitetty. Meta-sovellus muuttui; katkaise sivun yhteys ja yhdistä se uudelleen.",
+        "systemUserChanged": "Ei päivitetty. Tämä sivu käyttää eri System Useria.",
+        "credentialChanged": "Ei päivitetty. Meta-sovelluksen tunnukset muuttuivat tallennuksen aikana; yritä uudelleen.",
+        "modified": "Ei päivitetty. Sivu muuttui tallennuksen aikana; yritä uudelleen."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Tämä token kuuluu eri Meta-sovellukselle kuin se, jota tämä sivu tai tili käyttää. Luo se oikealle sovellukselle.",
+        "tokenInvalid": "Meta hylkäsi tämän tokenin. Se on virheellinen, vanhentunut tai peruutettu: luo uusi ja liitä se uudelleen.",
+        "tokenNotSystemUser": "Tämä ei ole System User -token. Luo token system userille kohdassa Business Suite → System users.",
+        "tokenMissingScopes": "Tokenista puuttuu vaadittuja oikeuksia: {scopes}. Luo uusi token, jossa ne on rastitettu.",
+        "appCredentialsInvalid": "Meta-sovellus, jota {brand} käyttää tässä työtilassa, on määritetty väärin. Ota yhteyttä tukeen.",
+        "providerUnavailable": "Meta ei vastaa juuri nyt. Mitään ei muutettu; yritä hetken kuluttua uudelleen.",
+        "systemUserMismatch": "Tämä sivu yhdistettiin eri System Userillä. Katkaise yhteys ja yhdistä uudelleen tällä tokenilla.",
+        "ownAppChanged": "Meta-sovellus muuttui sivun yhdistämisen aikana. Yritä uudelleen.",
+        "ownAppInUse": "Meta-sovellustasi käyttää {count, plural, one {# sivu} other {# sivua}}. Katkaise niiden yhteys ennen kuin yhdistät toisen Meta-sovelluksen tokenin.",
+        "manualTokenUpdateRequired": "Tämä sivu käyttää liitettyä System User -tokenia. Päivitä token kirjautumisen sijaan.",
+        "connectSessionLimitReached": "Tässä työtilassa odottaa liian monta yhteyttä. Viimeistele tai peruuta ensin yksi.",
+        "tokenForAnotherAppNamed": "Tämä token kuuluu Meta-sovellukselle {appName} (ID {appId}), eikä se ole sama, jota tämä tili tai sivu käyttää. Pyydä työtilan omistajaa vahvistamaan tämä token kerran, jotta sovellus lisätään."
+      }
     }
   },
   "omnichannel": {
@@ -6007,6 +6517,11 @@
       "moreSettings": "Lisää asetuksia",
       "goToInbox": "Siirry sinne",
       "multipleTitle": "WhatsApp-postilaatikkosi ovat valmiit!"
+    },
+    "manualWebhook": {
+      "title": "Aseta tämä webhook Meta-sovelluksessasi",
+      "subscribeFields": "Tilaa nämä kentät",
+      "unsignedNotice": "Tälle numerolle ei ole määritetty Meta App Secretiä, joten {brand} ei vahvista saapuvien webhookien allekirjoitusta. Pidä Callback URL yksityisenä."
     },
     "phoneVerification": {
       "title": "Vahvista WhatsApp-puhelinnumero",
@@ -6741,7 +7256,8 @@
       "disconnected": "Katkaistu"
     },
     "lastError": {
-      "sessionExpired": "TikTok ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi TikTok-sovelluksella."
+      "sessionExpired": "TikTok ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Paina Yhdistä uudelleen ja skannaa QR-koodi TikTok-sovelluksella.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen."
@@ -6769,7 +7285,106 @@
         "qrNotReady": "QR-koodia ei voitu valmistella. Yritä uudelleen muutaman minuutin kuluttua.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTok-tiliä ei voitu yhdistää. Yritä uudelleen."
+        "unknown": "TikTok-tiliä ei voitu yhdistää. Yritä uudelleen.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Tämän TikTok-tilin välityspalvelin",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Välityspalvelin",
+      "edit": "Välityspalvelin",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Tallennetut välityspalvelimet:",
+      "inUse": "Käytössä",
+      "listLabel": "Välityspalvelinten osoitteet (yksi per rivi)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Tärkeysjärjestyksessä: ensimmäistä toimivaa käytetään, muut ovat varalla. Enintään 10.",
+      "tooMany": "Enintään {max} välityspalvelinta.",
+      "test": "Testaa",
+      "lineOk": "Rivi {line}: TikTok tavoitetaan ({ms} ms).",
+      "lineFailed": "Rivi {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Virheellinen välityspalvelimen osoite. Käytä muotoa http://käyttäjä:salasana@IP:portti.",
+        "blocked": "Osoite on yksityinen tai sisäinen, eikä sitä voi käyttää.",
+        "unreachable": "Tästä osoitteesta ei vastata. Tarkista IP ja portti.",
+        "authFailed": "Väärä käyttäjätunnus tai salasana.",
+        "rejected": "Välityspalvelin kieltäytyi yhdistämästä TikTokon.",
+        "tiktokUnreachable": "Välityspalvelin ei tavoittanut TikToka.",
+        "timeout": "Välityspalvelin ei vastannut ajoissa."
+      },
+      "testFirst": "Testaa välityspalvelimet ennen tallennusta: vähintään yhden on toimittava.",
+      "save": "Tallenna",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok kirjasi tilin ulos osoitteen vaihduttua. Skannaa QR-koodi uudelleen.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Vanhat viestit",
+      "title": "Synkronoi vanhat viestit",
+      "description": "Tuo tämän tilin TikTok-kahdenkeskiset keskustelut saapuneisiin yhteystietojen ja alkuperäisten aikojen kanssa.",
+      "noteWindow": "Enintään 90 päivää taaksepäin, enintään 500 uusinta keskustelua. Ryhmäkeskustelut ohitetaan.",
+      "noteNoAutomation": "Vanhat viestit eivät koskaan käynnistä kulkuja, avainsanasääntöjä, tekoälyvastauksia tai ilmoituksia, eikä saapuneissa jo olevia viestejä tallenneta kahteen kertaan.",
+      "noteListener": "Se alkaa minuutin sisällä, kun tili on yhdistetty, ja pitää taukoja TikTok-kutsujen välillä, jotta tiliä ei merkitä, joten monet keskustelut voivat viedä aikaa. Voit sulkea tämän ikkunan.",
+      "aiReads": "Anna tekoälyn lukea vanhat viestit",
+      "start": "Aloita synkronointi",
+      "startAgain": "Synkronoi uudelleen",
+      "stop": "Lopeta synkronointi",
+      "close": "Sulje",
+      "started": "Vanhojen viestien synkronointi aloitettu",
+      "stopped": "Vanhojen viestien synkronointi lopetettu",
+      "progress": "{done}/{total} keskustelua",
+      "counts": "{contacts} yhteystietoa ja {messages} viestiä tuotu",
+      "sessionExpired": "TikTok ei enää hyväksy tämän tilin kirjautumista. Skannaa QR-koodi uudelleen ja synkronoi sitten uudelleen.",
+      "status": {
+        "waiting": "Odotetaan tilin yhdistämistä",
+        "listing": "Luetaan keskusteluluetteloa",
+        "running": "Tuodaan viestejä",
+        "succeeded": "Valmis",
+        "partial": "Valmis, osa keskusteluista epäonnistui",
+        "failed": "Epäonnistui"
       }
     }
   },
@@ -9682,7 +10297,7 @@
   },
   "contactAdReferrals": {
     "title": "Mainoshistoria",
-    "empty": "Tälle yhteystiedolle ei ole vielä kirjattu mainosklikkauksia."
+    "empty": "Tämä yhteystieto ei ole vielä klikannut mitään mainosta."
   },
   "contactTouchpoints": {
     "title": "Liittynyt kautta",
@@ -9712,10 +10327,10 @@
   },
   "adsReferralStats": {
     "title": "Yhteystiedot mainoksittain",
-    "description": "Yhteystiedot, jotka kukin mainos tavoitti, ja sen klikkauksille hyvitetyt konversiot. Klikkaukset lasketaan seurannan alusta.",
+    "description": "Kunkin mainoksen yhteystiedot ja konversiot seurannan alusta lähtien.",
     "ad": "Mainos",
     "contacts": "Yhteystiedot",
-    "firstTouch": "Ensikosketus",
+    "firstTouch": "Ensimmäinen klikkaus",
     "leads": "Liidit",
     "purchases": "Ostot",
     "revenue": "Tulot",
@@ -12173,14 +12788,15 @@
       "description": "Valitse tekijän julkaisu, jossa brändisi on merkitty, ja aja se mainoksena. Mainos luodaan pois päältä, ja se alkaa pyöriä vasta kun kytket sen päälle.",
       "postsLabel": "Tekijöiden julkaisut",
       "emptyTitle": "Ei vielä julkaisuja",
-      "emptyHint": "Julkaisut näkyvät täällä, kun tekijä merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sinut yhteistyöhön julkaisussa.",
+      "emptyHint": "Julkaisut näkyvät täällä, kun tekijä merkitsee Instagram-tilisi maksetuksi kumppaniksi tai kutsuu sinut yhteistyöhön ja sallii mainonnan julkaisussa.",
       "viewPost": "Näytä julkaisu",
       "ready": "Valmis mainontaan",
       "notReady": "Ei käytettävissä mainontaan",
       "reasons": {
         "pending": "Tekijä ei ole vielä hyväksynyt mainoksia tälle julkaisulle.",
         "revoked": "Tekijä on peruuttanut mainosluvan tälle julkaisulle.",
-        "other": "Meta ei vielä salli mainoksia tällä julkaisulla."
+        "other": "Meta ei vielä salli mainoksia tällä julkaisulla.",
+        "copyrightedMusic": "Julkaisussa on tekijänoikeuksin suojattua musiikkia, joten sitä ei voi käyttää mainoksena."
       },
       "loadMore": "Lataa lisää",
       "loadFailed": "Tekijöiden julkaisujen lataus epäonnistui.",
@@ -12191,10 +12807,18 @@
         "nameRequired": "Anna mainokselle nimi.",
         "nameTooLong": "Käytä enintään 120 merkkiä.",
         "budgetRequired": "Anna budjetti, joka on suurempi kuin 0.",
-        "countriesRequired": "Valitse vähintään yksi maa."
+        "countriesRequired": "Valitse vähintään yksi maa.",
+        "budgetDecimals": "Liian monta desimaalia valuutalle {currency}."
       },
       "createDraft": "Luo mainos",
-      "created": "Kumppanuusmainos luotu. Se on pois päältä ja alkaa pyöriä vasta kun kytket sen päälle."
+      "created": "Kumppanuusmainos luotu. Se on pois päältä ja alkaa pyöriä vasta kun kytket sen päälle.",
+      "lookup": {
+        "placeholder": "Julkaisun linkki tai mainoskoodi",
+        "find": "Hae",
+        "invalid": "Anna Instagram-julkaisun linkki tai mainoskoodi.",
+        "notFound": "Julkaisua ei löytynyt. Tarkista linkki tai koodi ja varmista, että tekijä sallii mainonnan siinä."
+      },
+      "defaultName": "Kumppanuus @{creator} {date}"
     },
     "insights": {
       "title": "Suorituskyky",
@@ -15867,9 +16491,6 @@
     "addMedia": "Lisää kuva tai video",
     "removeDestination": "Poista kohde",
     "customise": "Mukauta tälle kanavalle",
-    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
-    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
-    "backToSharedConfirm": "Käytä yhteistä sisältöä",
     "usesSharedContent": "Käyttää yhteistä sisältöä",
     "channelText": "Teksti tälle kanavalle",
     "channelTextPlaceholder": "Jätä tyhjäksi käyttääksesi yhteistä tekstiä",
@@ -16216,7 +16837,10 @@
     "removedOn": "Poistettu {time}",
     "dueOn": "Ajastettu {time}",
     "viewOnNetwork": "Näytä palvelussa {network}",
-    "settingsTitle": "Julkaisun asetukset"
+    "settingsTitle": "Julkaisun asetukset",
+    "backToSharedTitle": "Käytetäänkö taas yhteistä sisältöä?",
+    "backToSharedBody": "Tämän kanavan oma teksti ja tiedostot poistetaan ja se julkaisee yhteisen sisällön. Kun mukautus otetaan taas käyttöön, se alkaa yhteisestä sisällöstä.",
+    "backToSharedConfirm": "Käytä yhteistä sisältöä"
   },
   "postCommentVariables": {
     "group": "Julkaisun kommentti",
@@ -18662,6 +19286,7 @@
     "never": "Ei vanhene koskaan",
     "tokenValid": "Voimassa",
     "tokenInvalid": "Ei voimassa",
+    "webhookUrlNotVerifiable": "Ei voida tarkistaa omalle sovelluksellesi. Jos viestejä tulee, webhook osoittaa tänne.",
     "items": {
       "connection": "Yhteyden tila",
       "totalContacts": "Yhteystietoja yhteensä",

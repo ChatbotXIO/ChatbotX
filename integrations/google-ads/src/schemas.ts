@@ -102,6 +102,74 @@ export type GoogleAdsCampaignReport = {
   campaigns: GoogleAdsCampaignRow[]
 }
 
+/** Google's own level names: an "ad set" is an ad group there. */
+export type GoogleAdsReportLevel = "campaign" | "adGroup" | "ad"
+
+/** A campaign budget as Google sets it (campaign only, maybe shared by several campaigns); amounts in micros. */
+export type GoogleAdsCampaignBudget = {
+  id: string | null
+  /** `BudgetPeriod`: DAILY uses `amountMicros`, CUSTOM_PERIOD `totalAmountMicros`. */
+  period: string
+  amountMicros: number | null
+  totalAmountMicros: number | null
+  explicitlyShared: boolean
+  /** Campaigns actively using the budget. */
+  referenceCount: number
+}
+
+/** Where a campaign, ad group or ad sits, as one report row names it. */
+export type GoogleAdsEntityRef = {
+  level: GoogleAdsReportLevel
+  /** Campaign or ad group id; an ad is `adGroupId~adId` (Google's ad id is unique only inside its ad group). */
+  id: string
+  name: string | null
+  /** Ads only: Google's own ad id. */
+  adId: string | null
+  /** Ads only: `AdType` (the name exists only for some types). */
+  adType: string | null
+  campaignId: string
+  campaignName: string | null
+  /** Campaigns only: `AdvertisingChannelType` (PERFORMANCE_MAX has no ad group and no ad). */
+  channelType: string | null
+  adGroupId: string | null
+  adGroupName: string | null
+}
+
+/** A listed campaign, ad group or ad: its own status and, for a campaign, its budget. */
+export type GoogleAdsEntity = GoogleAdsEntityRef & {
+  /** `CampaignStatus` / `AdGroupStatus` / `AdGroupAdStatus`. */
+  status: string
+  budget: GoogleAdsCampaignBudget | null
+}
+
+/** One entity's numbers over a range; cost in micros. A metric Google does not have at the level is null. */
+export type GoogleAdsLevelMetrics = GoogleAdsEntityRef & {
+  costMicros: number
+  impressions: number
+  clicks: number
+  conversions: number
+  conversionsValue: number
+  allConversions: number
+  /** Campaign and ad group only. */
+  messageChats: number | null
+  /** Campaign only, ranges of at most 92 days. */
+  uniqueUsers: number | null
+}
+
+/** One entity's conversions of the PURCHASE category over a range. */
+export type GoogleAdsLevelPurchases = {
+  id: string
+  conversions: number
+  conversionsValue: number
+}
+
+/** A level's numbers; `currencyCode`/`timeZone` are the customer's, null when Google returned no row. */
+export type GoogleAdsLevelMetricsRead = {
+  currencyCode: string | null
+  timeZone: string | null
+  rows: GoogleAdsLevelMetrics[]
+}
+
 /** One day of one conversion action as Google reports it (by conversion date, the basis ChatbotX counts by). */
 export type GoogleAdsConversionReportRow = {
   date: string
@@ -126,13 +194,55 @@ export const searchStreamResponseSchema = z.array(
               id: z.string(),
               name: z.string().optional(),
               status: z.string().optional(),
+              advertisingChannelType: z.string().optional(),
+            })
+            .optional(),
+          campaignBudget: z
+            .object({
+              id: z.string().optional(),
+              period: z.string().optional(),
+              amountMicros: int64Schema.optional(),
+              totalAmountMicros: int64Schema.optional(),
+              // Proto3 JSON leaves a `false` out.
+              explicitlyShared: z.boolean().optional(),
+              referenceCount: int64Schema.optional(),
+            })
+            .optional(),
+          adGroup: z
+            .object({
+              id: z.string(),
+              name: z.string().optional(),
+              status: z.string().optional(),
+            })
+            .optional(),
+          adGroupAd: z
+            .object({
+              status: z.string().optional(),
+              ad: z.object({
+                id: z.string(),
+                name: z.string().optional(),
+                type: z.string().optional(),
+              }),
+            })
+            .optional(),
+          recommendation: z
+            .object({
+              resourceName: z.string().optional(),
+              type: z.string().optional(),
+              // Proto3 JSON leaves a `false` out.
+              dismissed: z.boolean().optional(),
+              campaign: z.string().optional(),
+              campaigns: z.array(z.string()).optional(),
+              adGroup: z.string().optional(),
             })
             .optional(),
           segments: z
             .object({
+              recommendationType: z.string().optional(),
               date: z.string().optional(),
               conversionAction: z.string().optional(),
               conversionActionName: z.string().optional(),
+              conversionActionCategory: z.string().optional(),
             })
             .optional(),
           // Doubles arrive as JSON numbers; absent when zero is not guaranteed, so default at the reader.
@@ -140,10 +250,16 @@ export const searchStreamResponseSchema = z.array(
             .object({
               conversionsByConversionDate: z.number().optional(),
               conversionsValueByConversionDate: z.number().optional(),
+              conversions: z.number().optional(),
+              conversionsValue: z.number().optional(),
+              allConversions: z.number().optional(),
+              messageChats: int64Schema.optional(),
+              uniqueUsers: int64Schema.optional(),
               // int64 fields are JSON strings in proto3 JSON.
               costMicros: int64Schema.optional(),
               impressions: int64Schema.optional(),
               clicks: int64Schema.optional(),
+              optimizationScoreUrl: z.string().optional(),
             })
             .optional(),
         }),
@@ -295,6 +411,55 @@ export type GoogleAdsRequestStatus = {
   warningCounts: { reason: string; recordCount: number }[]
 }
 
+/** The own status a status write sets (`CampaignStatus`, `AdGroupStatus`, `AdGroupAdStatus`). */
+export type GoogleAdsEntityStatus = "ENABLED" | "PAUSED"
+
+/** One operation's error: the `errorCode` family and value (e.g. `databaseError` / `CONCURRENT_MODIFICATION`). */
+export type GoogleAdsOperationError = {
+  category: string | null
+  reason: string | null
+  message: string | null
+}
+
+/** One operation's answer: done (Google named the resource), refused with its error, or not said. */
+export type GoogleAdsStatusMutateResult =
+  | { id: string; kind: "done" }
+  | { id: string; kind: "failed"; error: GoogleAdsOperationError }
+  | { id: string; kind: "unknown" }
+
+/** One recommendation Google lists for the customer, not dismissed; its targets as our ids. */
+export type GoogleAdsRecommendation = {
+  resourceName: string
+  type: string | null
+  /** Campaign ids it targets (`recommendation.campaign`, `recommendation.campaigns`). */
+  campaignIds: string[]
+  /** The ad group id it targets (`recommendation.ad_group`), set only for a single ad group. */
+  adGroupId: string | null
+}
+
+/**
+ * What the recommendations are read for. GAQL combines `WHERE` conditions
+ * with AND only, so one query cannot be narrowed to "this campaign OR a
+ * campaign in this list": an ad group scope narrows on `recommendation.ad_group`
+ * (filterable, v25 field reference); a campaign scope reads the account's
+ * recommendations (campaign ones name `campaign` or the repeated `campaigns`).
+ */
+export type GoogleAdsRecommendationScope =
+  | { level: "campaign" }
+  | { level: "adGroup"; ids: readonly string[] }
+
+/** The recommendations read; `complete: false` when the row bound was hit and some may be missing. */
+export type GoogleAdsRecommendations = {
+  items: GoogleAdsRecommendation[]
+  complete: boolean
+}
+
+/** The Google Ads UI links by `campaignId:type`; `complete: false` when the row bound was hit. */
+export type GoogleAdsOptimizationScoreUrls = {
+  urls: Record<string, string>
+  complete: boolean
+}
+
 /** Sent as the `developer-token` header only when present. */
 type DeveloperToken = { developerToken?: string }
 
@@ -326,6 +491,84 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsCampaignReport
+  >
+  getLevelEntities: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+      }
+    },
+    GoogleAdsEntity[]
+  >
+  getLevelMetrics: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        from: string
+        to: string
+        /** Campaign only: adds `metrics.unique_users` (Google refuses ranges over 92 days). */
+        withReach: boolean
+      }
+    },
+    GoogleAdsLevelMetricsRead
+  >
+  getLevelPurchases: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        from: string
+        to: string
+      }
+    },
+    GoogleAdsLevelPurchases[]
+  >
+  /** The objects' own status now, by id (one SearchStream); absent ids are not the customer's. */
+  getEntityStatuses: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        ids: string[]
+      }
+    },
+    Record<string, string>
+  >
+  /** Sets the objects' own status in one partial-failure mutate (one quota operation per id). */
+  updateEntityStatus: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        ids: string[]
+        status: GoogleAdsEntityStatus
+      }
+    },
+    GoogleAdsStatusMutateResult[]
+  >
+  getRecommendations: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        scope: GoogleAdsRecommendationScope
+      }
+    },
+    GoogleAdsRecommendations
+  >
+  getOptimizationScoreUrls: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & { customerId: string; campaignIds: string[] }
+    },
+    GoogleAdsOptimizationScoreUrls
   >
   listConversionActions: Handler<
     {

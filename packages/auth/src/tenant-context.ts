@@ -19,7 +19,7 @@ import { env } from "./keys"
  * accounts across tenants. See `server.ts` for the adapter wrapper that reads
  * `getTenantId()`.
  */
-type TenantStore = { tenantId: string }
+type TenantStore = { tenantId: string; provisionedByOwner?: boolean }
 
 /**
  * The tenant ALS instance MUST be a process-wide singleton. `withTenant` (called
@@ -42,9 +42,22 @@ if (!globalForTenant.__chatbotxTenantStorage) {
 
 const tenantStorage = globalForTenant.__chatbotxTenantStorage
 
-/** Run `fn` with the given tenant bound for the duration of the async call. */
-export function withTenant<T>(tenantId: string, fn: () => T): T {
-  return tenantStorage.run({ tenantId }, fn)
+/**
+ * Run `fn` with the given tenant bound for the duration of the async call.
+ *
+ * `provisionedByOwner` lifts the self sign-up gates (see `signup-gate.ts`) for
+ * users created inside `fn`. Only pass it after authenticating the tenant owner,
+ * never from a public auth route. A nested call does not inherit it.
+ */
+export function withTenant<T>(
+  tenantId: string,
+  fn: () => T,
+  options?: Pick<TenantStore, "provisionedByOwner">,
+): T {
+  return tenantStorage.run(
+    { tenantId, provisionedByOwner: options?.provisionedByOwner },
+    fn,
+  )
 }
 
 /**
@@ -53,6 +66,15 @@ export function withTenant<T>(tenantId: string, fn: () => T): T {
  */
 export function getTenantId(): string {
   return tenantStorage.getStore()?.tenantId ?? ROOT_TENANT_ID
+}
+
+/**
+ * `true` when the tenant owner is creating the account (see `withTenant`).
+ * The root tenant has no owner, so it is never `true` there.
+ */
+export function isProvisionedByOwner(): boolean {
+  const store = tenantStorage.getStore()
+  return store?.provisionedByOwner === true && store.tenantId !== ROOT_TENANT_ID
 }
 
 const isBuilderHost = (domain: string): boolean => {

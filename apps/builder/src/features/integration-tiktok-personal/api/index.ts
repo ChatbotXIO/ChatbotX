@@ -5,17 +5,29 @@ import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import {
   cancelTiktokPersonalQrLogin,
+  getTiktokPersonalHistorySync,
   getTiktokPersonalQrLogin,
   listTiktokPersonalAccounts,
   reconnectTiktokPersonalAccount,
+  setTiktokPersonalHistorySync,
+  setTiktokPersonalProxy,
   startTiktokPersonalQrLogin,
+  testTiktokPersonalProxy,
+  verifyTiktokPersonalQrLogin,
 } from "../lib/manage-tiktok-personal"
 import {
   tiktokPersonalAccountIdRequest,
   tiktokPersonalQrLoginIdRequest,
+  tiktokPersonalSetHistorySyncRequest,
+  tiktokPersonalSetProxyRequest,
+  tiktokPersonalStartQrLoginRequest,
+  tiktokPersonalTestProxyRequest,
+  tiktokPersonalVerifyQrLoginRequest,
 } from "../schema/request"
 import {
   tiktokPersonalAccountResource,
+  tiktokPersonalHistorySyncResource,
+  tiktokPersonalProxyTestResource,
   tiktokPersonalQrLoginResource,
 } from "../schema/resource"
 
@@ -50,7 +62,7 @@ export const tiktokPersonalAPI = {
       summary: "Start TikTok personal QR login",
       tags: ["TikTok personal"],
     })
-    .input(workspaceRequest)
+    .input(workspaceRequest.merge(tiktokPersonalStartQrLoginRequest))
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .output(tiktokPersonalQrLoginResource)
     .handler(async ({ input, context }) => {
@@ -59,6 +71,46 @@ export const tiktokPersonalAPI = {
       return await startTiktokPersonalQrLogin({
         workspaceId: input.workspaceId,
         user: context.user,
+        proxyUrls: input.proxyUrls,
+        accountId: input.accountId,
+      })
+    }),
+
+  testProxy: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/tiktok-personal/proxy-tests",
+      summary: "Test TikTok personal proxy",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalTestProxyRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalProxyTestResource)
+    .handler(async ({ input }) => {
+      // Opens sockets from the server to a user's address: channel admins only.
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await testTiktokPersonalProxy({
+        workspaceId: input.workspaceId,
+        proxyUrls: input.proxyUrls,
+      })
+    }),
+
+  setProxy: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/tiktok-personal/{id}/proxy",
+      summary: "Set TikTok personal proxy",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalSetProxyRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalAccountResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await setTiktokPersonalProxy({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        proxyUrls: input.proxyUrls,
       })
     }),
 
@@ -77,6 +129,27 @@ export const tiktokPersonalAPI = {
       return await getTiktokPersonalQrLogin({
         workspaceId: input.workspaceId,
         id: input.id,
+      })
+    }),
+
+  verifyQrLogin: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/tiktok-personal/qr-logins/{id}/verify",
+      summary: "Verify TikTok personal QR login",
+      tags: ["TikTok personal"],
+    })
+    .input(z.intersection(workspaceRequest, tiktokPersonalVerifyQrLoginRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalQrLoginResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await verifyTiktokPersonalQrLogin({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        action: input.action,
+        method: input.method,
+        value: input.value,
       })
     }),
 
@@ -113,6 +186,43 @@ export const tiktokPersonalAPI = {
       return await reconnectTiktokPersonalAccount({
         workspaceId: input.workspaceId,
         id: input.id,
+      })
+    }),
+
+  getHistorySync: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/tiktok-personal/{id}/history-sync",
+      summary: "Get TikTok personal old message sync",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalAccountIdRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalHistorySyncResource)
+    .handler(({ input }) =>
+      getTiktokPersonalHistorySync({
+        workspaceId: input.workspaceId,
+        id: input.id,
+      }),
+    ),
+
+  setHistorySync: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/tiktok-personal/{id}/history-sync",
+      summary: "Set TikTok personal old message sync",
+      tags: ["TikTok personal"],
+    })
+    .input(workspaceRequest.merge(tiktokPersonalSetHistorySyncRequest))
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .output(tiktokPersonalHistorySyncResource)
+    .handler(async ({ input }) => {
+      await assertWorkspaceSuperAdmin(input.workspaceId)
+      return await setTiktokPersonalHistorySync({
+        workspaceId: input.workspaceId,
+        id: input.id,
+        enabled: input.enabled,
+        aiReadsSyncedHistory: input.aiReadsSyncedHistory,
       })
     }),
 }

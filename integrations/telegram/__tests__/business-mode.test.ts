@@ -185,6 +185,22 @@ describe("receiveMessage for business messages", () => {
     expect(result.ref).toBeNull()
   })
 
+  // A tracking link `t.me/<bot>?start=at_<code>` arrives as `/start at_<code>`
+  // (core.telegram.org/bots/features#deep-linking): docs only, not checked on
+  // a real payload.
+  test("a tracking link's /start parameter is the ref", async () => {
+    const result = await receive({
+      message: {
+        message_id: 9,
+        from: customer,
+        chat: customerChat,
+        date: 1_765_440_000,
+        text: "/start at_2bX9",
+      },
+    })
+    expect(result.ref).toBe("at_2bX9")
+  })
+
   test("a direct message to the bot moves replies back to the bot", async () => {
     const result = await receive({
       message: {

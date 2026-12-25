@@ -1,3 +1,4 @@
+import { decodeTrackingLinkRef } from "@chatbotx.io/business/referral"
 import {
   type Context,
   contentTypes,
@@ -109,14 +110,41 @@ export const receiveMessage = async ({
   }
 
   const message = await toIncomingMessage(ctx, event.message)
+  const ref = readTrackingLinkRef(message)
   return {
-    message,
+    // A tracking ref is the link's text, not the customer's words: kept out
+    // of the message, as WhatsApp does.
+    message: ref === null ? message : { ...message, text: undefined },
     contact: { sourceId: userId },
     postbackAction: null,
     quickReplyAction: null,
-    ref: null,
+    ref,
     occurredAt,
   }
+}
+
+/** Prefix of the text a tracking link pre-fills (`buildInboxLink`'s LINE `oaMessage` link). */
+const VISIBLE_REF_PREFIX = "/ref-"
+
+/**
+ * The Ads tracking-link ref of a text that is exactly `/ref-at_<base62 id>`:
+ * LINE webhooks carry no referral field (follow event: `isUnblocked` only), so
+ * a tracking link pre-fills the chat box instead
+ * (`line.me/R/oaMessage/<id>/?/ref-at_<id>`), visible to the customer. Docs
+ * only, not checked on a real payload. Null for any other text, including any
+ * other `/ref-…`: LINE reads no ref link, QR code or poll ref, and such a text
+ * stays the customer's message.
+ */
+const readTrackingLinkRef = (message: IncomingMessage): string | null => {
+  if (message.contentType !== contentTypes.enum.text || !message.text) {
+    return null
+  }
+  const text = message.text.trim()
+  if (!text.startsWith(VISIBLE_REF_PREFIX)) {
+    return null
+  }
+  const ref = text.slice(VISIBLE_REF_PREFIX.length)
+  return decodeTrackingLinkRef(ref) === null ? null : ref
 }
 
 const lineEventTime = (timestamp: number | undefined): Date | null =>

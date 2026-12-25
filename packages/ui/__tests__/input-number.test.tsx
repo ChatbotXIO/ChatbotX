@@ -111,13 +111,17 @@ describe("NumberInput", () => {
 
     act(() => {
       input?.focus()
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }))
+      input?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+      )
     })
 
     expect(onValueChange).toHaveBeenLastCalledWith(10)
 
     act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }))
+      input?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+      )
     })
 
     expect(onValueChange).toHaveBeenLastCalledWith(6)
@@ -171,5 +175,31 @@ describe("NumberInput", () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith(5)
     expect(onBlur).toHaveBeenCalledTimes(2)
+  })
+
+  test.each([
+    [4.1, "Decrease value", 1, 3.1],
+    [0.1, "Increase value", 0.2, 0.3],
+    [1.15, "Decrease value", 0.05, 1.1],
+  ])("steps %s with %s by %s without float noise", (start, label, stepper, expected) => {
+    const onValueChange = vi.fn()
+    act(() => {
+      root.render(
+        <NumberInput
+          decimalScale={2}
+          onValueChange={onValueChange}
+          stepper={stepper}
+          value={start}
+        />,
+      )
+    })
+
+    act(() => {
+      container
+        .querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    })
+
+    expect(onValueChange).toHaveBeenLastCalledWith(expected)
   })
 })

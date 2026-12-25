@@ -30,13 +30,17 @@ import {
   type ContactActivityEntry,
   contactActivityService,
 } from "../contact-activity"
+import { readWebClickIds } from "../contact-activity/web-source"
 import { isHistoryReady } from "../conversions/history-readiness"
 import { reportTimeoutException } from "../errors"
+import { logger } from "../logger"
 import type { IdLabel } from "../select-labels-by-ids"
 import {
+  type AdTouchValues,
   type ReferralOccurrence,
   toAdClickActivityEntries,
   toAdTouches,
+  toWebClickTouch,
 } from "./ad-touch"
 
 /** An ad report scans every touch in its range, so it is cut off at this. */
@@ -82,10 +86,91 @@ class ContactReferralEventService {
     },
     tx: DatabaseClient = db,
   ): Promise<ContactActivityEntry[]> {
-    const touches = toAdTouches(input.referral, input.occurrence)
+    return await this.recordTouches(
+      {
+        ...input,
+        touches: toAdTouches(input.referral, input.occurrence),
+        pendingSourceId: input.occurrence.eventKey,
+      },
+      tx,
+    )
+  }
 
+  /**
+   * Logs the ad click ids of a webchat visitor's landing page (`gclid`,
+   * `wbraid`, `gbraid`, `fbclid`, `ttclid`) as "Ad unknown" touches, in the
+   * caller's transaction. Only the page the widget loaded on is read: a
+   * visitor who browsed on first has no click id there. Docs only, not
+   * checked on a real payload. Never throws.
+   */
+  async recordWebClick(
+    input: {
+      workspaceId: string
+      contactId: string
+      contactInboxId: string
+      pageUrl: string | null | undefined
+      occurredAt: Date
+    },
+    tx: DatabaseClient = db,
+  ): Promise<ContactActivityEntry[]> {
+    const { pageUrl } = input
+    if (!pageUrl) {
+      return []
+    }
+    const clicks = readWebClickIds(pageUrl, (dropped) => {
+      logger.warn(
+        { workspaceId: input.workspaceId, ...dropped },
+        "Webchat click id not recorded: value too long or unsafe",
+      )
+    })
+    if (clicks.length === 0) {
+      return []
+    }
+    const touches = clicks.map((click) =>
+      toWebClickTouch(click, { pageUrl, occurredAt: input.occurredAt }),
+    )
+    // Secondary to the guest and its message (as `recordAdTouchesContained`):
+    // a savepoint, so a failed log never fails the caller's transaction. Only
+    // the error's name is logged: its text holds the click id.
+    try {
+      return await tx.transaction((savepoint) =>
+        this.recordTouches(
+          { ...input, channel: "webchat", touches },
+          savepoint,
+        ),
+      )
+    } catch (error) {
+      logger.error(
+        {
+          errName: error instanceof Error ? error.name : "NonError",
+          workspaceId: input.workspaceId,
+          contactInboxId: input.contactInboxId,
+        },
+        "Could not record the webchat ad click",
+      )
+      return []
+    }
+  }
+
+  /** Appends `touches` as `ad` rows and records their "Clicked ad" activity. */
+  async recordTouches(
+    input: {
+      workspaceId: string
+      contactId: string
+      contactInboxId: string
+      channel: string
+      touches: AdTouchValues[]
+      /** The carrying message's id: its pending copy of the click is done. */
+      pendingSourceId?: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<ContactActivityEntry[]> {
+    const { touches } = input
+    // Only a touch the dedup key did not already have is new: a retry or a
+    // concurrent duplicate logs no second activity.
+    const inserted: AdTouchValues[] = []
     for (const touch of touches) {
-      await contactReferralEventRepository.insertIgnoreDuplicate(
+      const row = await contactReferralEventRepository.insertIgnoreDuplicate(
         {
           ...touch,
           workspaceId: input.workspaceId,
@@ -96,9 +181,12 @@ class ContactReferralEventService {
         },
         tx,
       )
+      if (row) {
+        inserted.push(touch)
+      }
     }
 
-    const entries = toAdClickActivityEntries(touches, input.contactId)
+    const entries = toAdClickActivityEntries(inserted, input.contactId)
     await contactActivityService.record({
       entries,
       tx,
@@ -107,11 +195,11 @@ class ContactReferralEventService {
 
     // The click is logged: the pending copy of a message-carried click is done.
     // Same transaction, so the touch and the removal commit together.
-    if (touches.length > 0 && input.occurrence.eventKey) {
+    if (touches.length > 0 && input.pendingSourceId) {
       await pendingAdClickRepository.deleteBySource(
         {
           contactInboxId: input.contactInboxId,
-          sourceId: input.occurrence.eventKey,
+          sourceId: input.pendingSourceId,
         },
         tx,
       )

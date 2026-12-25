@@ -1,4 +1,5 @@
 import { channelIntegrationChannels } from "@chatbotx.io/business"
+import { messengerConnectedWith } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 
@@ -55,7 +56,14 @@ export const channelIntegrationResource = z.object({
   tokenRefreshError: z
     .string()
     .nullable()
-    .describe("Set when the stored token needs the user to reconnect."),
+    .describe(
+      "Set when the stored token needs the user to reconnect. For a Messenger channel with `connectedWith` `system_user` there is no login to reconnect: paste a new System User token with `messengerChannels.updateSystemUserToken`.",
+    ),
+  connectedWith: messengerConnectedWith
+    .nullable()
+    .describe(
+      "Messenger only (null for other channels): `facebook_login` for a Page connected by logging in with Facebook, `system_user` for a Page connected with a pasted Meta System User token. A `system_user` Page is not refreshed or reconnected with a login: its token is replaced by hand with `messengerChannels.updateSystemUserToken`, and it keeps working only while Meta accepts that token (an expiring or revoked token stops it).",
+    ),
   adsEligible: z
     .boolean()
     .describe(

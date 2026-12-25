@@ -186,6 +186,12 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "factsChanged",
   "approvalRequired",
   "aiSeriesLimitReached" satisfies typeof AI_SERIES_LIMIT_REACHED_CODE,
+  // A System User token the caller can fix: Meta's code, the missing permissions, the app id.
+  "metaTokenForAnotherApp",
+  "metaTokenInvalid",
+  "metaTokenMissingScopes",
+  "metaAppCredentialsInvalid",
+  "metaOwnAppInUse",
 ])
 
 /**
@@ -2093,6 +2099,13 @@ const connectionNotRefreshable = {
   status: 400,
 }
 
+/** The connection holds a pasted token (a Meta System User page token): refresh and OAuth reconnect refuse it; paste a new token instead — see `connectionManualTokenUpdateRequiredException`. */
+const connectionManualTokenUpdateRequired = {
+  message:
+    "This connection uses a pasted token that cannot be refreshed or reconnected with a login",
+  status: 409,
+}
+
 export const possibleErrorsOnDisconnectingConnection = {
   connectionProviderDedicatedOnly,
   notFound,
@@ -2106,6 +2119,7 @@ export const possibleErrorsOnRefreshingConnection = {
   connectionInactive,
   connectionNotConfigured,
   connectionNotRefreshable,
+  connectionManualTokenUpdateRequired,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2170,6 +2184,76 @@ export const possibleErrorsOnCreatingConnection = {
   instagramLoginUnavailable,
   connectionProviderUnavailable,
   channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** The pasted System User token cannot be used; each is fixed by another token or permission set, except a misconfigured platform app (contact support). */
+const metaSystemUserTokenErrors = {
+  metaTokenForAnotherApp: {
+    message:
+      "This token belongs to a different Meta app than the one available for this account or Page.",
+    status: 400,
+    data: z
+      .object({ appId: z.string(), appName: z.string().optional() })
+      .optional(),
+  },
+  metaTokenInvalid: {
+    message: "Meta rejected this token: it is invalid or expired.",
+    status: 400,
+    data: z
+      .object({
+        metaCode: z.number().optional(),
+        metaSubcode: z.number().optional(),
+      })
+      .optional(),
+  },
+  metaTokenNotSystemUser: {
+    message: "This is not a System User token.",
+    status: 400,
+  },
+  metaTokenMissingScopes: {
+    message: "The token is missing required permissions.",
+    status: 400,
+    data: z.object({ missingScopes: z.string() }).optional(),
+  },
+  metaAppCredentialsInvalid: {
+    message:
+      "The Meta app this workspace uses is misconfigured. Contact support.",
+    status: 400,
+    data: z.object({ appId: z.string() }).optional(),
+  },
+  connectionProviderUnavailable,
+} satisfies ErrorMap
+
+/** `messengerChannels.connectWithSystemUserToken`: the token checks, the channel gates and the session cap. */
+export const possibleErrorsOnConnectingWithSystemUserToken = {
+  businessError,
+  notFound,
+  channelHidden,
+  ...metaSystemUserTokenErrors,
+  /** The token's app was added as the owner's own app while another one is held by connected Pages. */
+  metaOwnAppInUse: {
+    message: "This Meta app is used by connected Pages. Disconnect them first.",
+    status: 409,
+    data: z.object({ connectedPageCount: z.number() }).optional(),
+  },
+  connectSessionLimitReached: {
+    message:
+      "Too many pending connect sessions for this workspace. Complete or cancel an existing one first.",
+    status: 429,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** `messengerChannels.updateSystemUserToken`: the token checks plus the Page's own System User and app. */
+export const possibleErrorsOnUpdatingSystemUserToken = {
+  businessError,
+  notFound,
+  ...metaSystemUserTokenErrors,
+  messengerSystemUserMismatch: {
+    message: "This Page was connected with a different System User.",
+    status: 409,
+  },
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2254,10 +2338,27 @@ const tiktokPersonalErrors = {
   },
 } satisfies ErrorMap
 
+const tiktokPersonalProxyErrors = {
+  tooManyRequests: {
+    message: "Too many proxy tests. Wait a minute.",
+    status: 429,
+  },
+  tiktokPersonalProxyFailed: {
+    message: "The proxy does not work. Check it with tiktokPersonal.testProxy.",
+    status: 400,
+  },
+  tiktokPersonalProxyRequired: {
+    message:
+      "A TikTok personal account connects through proxies: give proxyUrls.",
+    status: 400,
+  },
+} satisfies ErrorMap
+
 export const possibleErrorsOnStartingTiktokPersonalQrLogin = {
   notFound,
   businessError,
   channelHidden,
+  ...tiktokPersonalProxyErrors,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2266,6 +2367,36 @@ export const possibleErrorsOnTiktokPersonalRequest = {
   businessError,
   ...tiktokPersonalErrors,
   ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingTiktokPersonalProxy = {
+  businessError,
+  tooManyRequests: tiktokPersonalProxyErrors.tooManyRequests,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnVerifyingTiktokPersonalQrLogin = {
+  ...possibleErrorsOnMutatingResource,
+  tiktokPersonalQrVerifyUnavailable: {
+    message:
+      "The QR login is not waiting for this step: check its status and verify.step with tiktokPersonal.getQrLogin (or the previous step is still running).",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnSettingTiktokPersonalProxy = {
+  ...possibleErrorsOnTiktokPersonalRequest,
+  ...tiktokPersonalProxyErrors,
+} satisfies ErrorMap
+
+/** TikTok personal old message sync: a contact import still holds the inbox (409). */
+export const possibleErrorsOnSettingTiktokPersonalHistorySync = {
+  ...possibleErrorsOnMutatingResource,
+  coexistContactImportRunning: {
+    message:
+      "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
+  },
 } satisfies ErrorMap
 
 export const possibleErrorsOnStartingZaloPersonalQrLogin = {
@@ -2362,6 +2493,7 @@ export const possibleErrorsOnReconnectingConnection = {
   connectionNotOAuth,
   connectionNotConfigured,
   connectionProviderUnavailable,
+  connectionManualTokenUpdateRequired,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -2512,6 +2644,11 @@ export const possibleErrorsOnCreatingPartnershipAd = {
   ...partnershipAdsErrors,
   partnershipContentNotAdvertisable: {
     message: "Meta does not allow this creator post to be used in an ad.",
+    status: 422,
+  },
+  partnershipBudgetInvalid: {
+    message:
+      "`dailyBudgetAmount` is not a plain decimal, or has more decimals than the ad account's currency has.",
     status: 422,
   },
   partnershipIdempotencyKeyReused: {

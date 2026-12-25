@@ -213,3 +213,34 @@ export const buildTimeBuckets = (input: {
     end: starts[index + 1] ?? to,
   }))
 }
+
+/** `[from, to)` widened to whole local days, with the first and last day (inclusive) as date keys. */
+export type WholeLocalDays = {
+  from: Date
+  to: Date
+  firstDay: string
+  lastDay: string
+}
+
+/**
+ * `[from, to)` rounded out to whole days of `timezone`: `from` down to the
+ * start of its day, `to` up to the start of the next day (a `to` already at
+ * the start of a day stays).
+ */
+export const wholeLocalDays = (
+  range: { from: Date; to: Date },
+  timezone: string,
+): WholeLocalDays => {
+  const firstDay = formatInTimeZone(range.from, timezone, "yyyy-MM-dd")
+  const lastDay = formatInTimeZone(
+    new Date(range.to.getTime() - 1),
+    timezone,
+    "yyyy-MM-dd",
+  )
+  return {
+    from: dayStart(firstDay, timezone),
+    to: dayStart(nextKey("day", lastDay), timezone),
+    firstDay,
+    lastDay,
+  }
+}

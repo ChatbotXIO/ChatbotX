@@ -1,6 +1,7 @@
 import { platformCredentialService } from "@chatbotx.io/business"
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
+import { canConnectMessenger } from "@/features/integration-messenger/lib/can-connect"
 import { MessengerManage } from "@/features/integration-messenger/messenger-manage"
 import { listIntegrationMessengers } from "@/features/integration-messenger/queries"
 import { requireVisibleChannel } from "@/lib/workspace/require-visible-channel"
@@ -30,8 +31,8 @@ export default async function SettingChannelMessengerPage(props: {
   return (
     <MessengerManage
       canCreate={canCreate}
+      isEnabled={canConnectMessenger(credential)}
       promises={promises}
-      publicConfig={credential?.publicConfig ?? null}
       workspaceId={workspaceId}
     />
   )

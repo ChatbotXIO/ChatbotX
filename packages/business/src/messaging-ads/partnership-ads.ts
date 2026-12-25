@@ -7,6 +7,7 @@ import { messagingAdOperationRepository } from "@chatbotx.io/database/repositori
 import type { MessagingAdOperationModel } from "@chatbotx.io/database/types"
 import {
   integration as facebookAdsIntegration,
+  metaMajorToMinor,
   PARTNERSHIP_ADS_SCOPES,
   type PartnershipContent,
   type PartnershipContentPage,
@@ -28,6 +29,7 @@ import {
 import { logger } from "../logger"
 import {
   buildMessagingAdsContext,
+  getCachedMessagingAdAccountDetails,
   invalidateMessagingAdsCache,
 } from "../messaging-ads-connection"
 import { messagingAdsScope } from "../messaging-ads-connection/scope"
@@ -55,6 +57,20 @@ export type ListPartnershipContentRequest = {
   adAccountId: string
   limit: number
   after?: string
+  /** Direct lookup by post link (max 50); never with `after`. */
+  permalinks?: string[]
+  /** Direct lookup by partnership ad code (max 50); never with `after`. */
+  adCodes?: string[]
+}
+
+/** The ad set a caller sends: the budget is either Meta minor units or an amount in the ad account's currency. */
+export type PartnershipAdSetRequest = Omit<
+  MessagingAdOperationInput["adSet"],
+  "dailyBudgetMinorUnits"
+> & {
+  dailyBudgetMinorUnits?: number
+  /** Decimal string in the ad account's currency (`"50000"` VND, `"10.5"` USD). Wins over `dailyBudgetMinorUnits` when both are sent. */
+  dailyBudgetAmount?: string
 }
 
 export type CreatePartnershipAdDraftInput = {
@@ -67,9 +83,15 @@ export type CreatePartnershipAdDraftInput = {
   /** `contentId` of a post returned by `listContent`. */
   contentId: string
   campaign: MessagingAdCampaignInput
-  adSet: MessagingAdOperationInput["adSet"]
+  adSet: PartnershipAdSetRequest
   createdBy?: string
 }
+
+/** The request with its budget settled in Meta minor units, the form that is stored and compared. */
+type ResolvedPartnershipAdDraftInput = Omit<
+  CreatePartnershipAdDraftInput,
+  "adSet"
+> & { adSet: MessagingAdOperationInput["adSet"] }
 
 function partnershipInputOf(
   record: MessagingAdOperationModel,
@@ -118,6 +140,8 @@ async function readContent(
     limit: number
     after?: string
     contentIds?: string[]
+    permalinks?: string[]
+    adCodes?: string[]
   },
 ): Promise<PartnershipContentPage> {
   await assertPartnershipPermissions(ctx)
@@ -148,6 +172,8 @@ async function readContent(
         limit: input.limit,
         after: input.after,
         contentIds: input.contentIds,
+        permalinks: input.permalinks,
+        adCodes: input.adCodes,
       },
     },
   )
@@ -198,7 +224,8 @@ class PartnershipAdService {
     const identity = identityOf(input)
     const assets = await resolveInstagramAdAssets(input)
     const ctx = await buildMessagingAdsContext(identity)
-    const partnershipInput = toPartnershipInput(input)
+    const resolved = await resolveBudget(input)
+    const partnershipInput = toPartnershipInput(resolved)
 
     // The Meta failure is turned into a reconnect request only after
     // `withTokenInvalidation` has seen it, so an invalid token still marks the
@@ -211,8 +238,15 @@ class PartnershipAdService {
               idempotencyKey: input.idempotencyKey,
             })
           : null
-        if (previous) {
-          return await this.resumeExisting(previous, input, ctx, assets)
+        if (previous && isDeletedOperation(previous)) {
+          // The seller deleted that ad: its Meta objects are gone, so resuming
+          // it fails (#100/1487861 "Deleted ad sets may only contain deleted
+          // ads"). Free the key and create a new ad for the same draft.
+          await messagingAdOperationRepository.releaseDeletedIdempotencyKey(
+            previous,
+          )
+        } else if (previous) {
+          return await this.resumeExisting(previous, resolved, ctx, assets)
         }
         const page = await readContent(ctx, assets, identityKeyOf(input), {
           adAccountId: input.adAccountId,
@@ -234,7 +268,7 @@ class PartnershipAdService {
           })
         if (!isNew) {
           // Lost a race on the same key.
-          return await this.resumeExisting(operation, input, ctx, assets)
+          return await this.resumeExisting(operation, resolved, ctx, assets)
         }
         return await this.runClaimed(
           operation,
@@ -252,7 +286,7 @@ class PartnershipAdService {
   /** The operation a repeated create names: the same ad, resumed when its creation failed, never a second tree. */
   private async resumeExisting(
     existing: MessagingAdOperationModel,
-    input: CreatePartnershipAdDraftInput,
+    input: ResolvedPartnershipAdDraftInput,
     ctx: FacebookAdsContext,
     assets: InstagramAdChannelAssets,
   ): Promise<MessagingAdOperationModel> {
@@ -341,7 +375,7 @@ class PartnershipAdService {
 
 /** The stored snapshot of a request, as JSON (no `undefined`), so it compares with what Postgres returns. */
 const toPartnershipInput = (
-  input: CreatePartnershipAdDraftInput,
+  input: ResolvedPartnershipAdDraftInput,
 ): PartnershipAdInput =>
   JSON.parse(
     JSON.stringify({
@@ -351,6 +385,37 @@ const toPartnershipInput = (
       adSet: input.adSet,
     }),
   )
+
+/**
+ * The one place a budget becomes Meta minor units. An amount typed in the ad
+ * account's currency is scaled by that currency's Meta offset (VND 1, USD 100);
+ * with only `dailyBudgetMinorUnits` the request is as before.
+ */
+async function resolveBudget(
+  input: CreatePartnershipAdDraftInput,
+): Promise<ResolvedPartnershipAdDraftInput> {
+  const { dailyBudgetAmount, dailyBudgetMinorUnits, ...adSet } = input.adSet
+  if (dailyBudgetAmount === undefined) {
+    if (dailyBudgetMinorUnits === undefined) {
+      // The request schemas require one of the two.
+      throw new Error("A partnership ad needs a daily budget")
+    }
+    return { ...input, adSet: { ...adSet, dailyBudgetMinorUnits } }
+  }
+  const { currency } = await getCachedMessagingAdAccountDetails({
+    ...identityOf(input),
+    adAccountId: input.adAccountId,
+  })
+  const minor = metaMajorToMinor(dailyBudgetAmount, currency)
+  if (!minor) {
+    throw new ChatbotXException(
+      `${dailyBudgetAmount} is not a valid daily budget in ${currency}.`,
+      "partnershipBudgetInvalid",
+      422,
+    )
+  }
+  return { ...input, adSet: { ...adSet, dailyBudgetMinorUnits: minor } }
+}
 
 function assertAdvertisable(content: PartnershipContent | undefined): void {
   if (content?.isAdReady) {
@@ -363,6 +428,9 @@ function assertAdvertisable(content: PartnershipContent | undefined): void {
     422,
   )
 }
+
+const isDeletedOperation = (operation: MessagingAdOperationModel): boolean =>
+  operation.publishState === "deleting" || operation.publishState === "deleted"
 
 /** Resumes a partnership draft from its persisted Meta ids; marks it `failed` (retryable) on any error. */
 async function runPartnershipCreateSteps(

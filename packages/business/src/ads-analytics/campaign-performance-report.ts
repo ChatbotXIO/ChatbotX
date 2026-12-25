@@ -1,17 +1,10 @@
-import { workspaceRepository } from "@chatbotx.io/database/repositories"
 import type { IntegrationGoogleAdsModel } from "@chatbotx.io/database/types"
 import {
-  classifyGoogleAdsFailure,
   GOOGLE_ADS_CAMPAIGN_REPORT_LIMIT,
-  type GoogleAdsAuthValue,
   type GoogleAdsCampaignReport,
-  GoogleAdsException,
-  hasRequiredScopes,
 } from "@chatbotx.io/integration-google-ads"
-import { AuthRefreshException, isTerminalAuthFailure } from "@chatbotx.io/sdk"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import { integrationGoogleAdsService } from "../integration-google-ads/service"
-import { logger } from "../logger"
 import { compareBySortValue, pageOf } from "./ad-performance-report-query"
 import {
   BUILD_RATE_LIMITED,
@@ -40,14 +33,19 @@ import {
   rangeDays,
   resolveTimezone,
 } from "./date-range"
-import { chargeGoogleReadQuota } from "./google-read-quota"
+import { googleMicrosToUnits, googleStatusOf } from "./google-network-rows"
+import {
+  chargedGoogleRead,
+  googleReadTokenOf,
+  googleReportingIntegrationOf,
+  workspaceTimezoneOf,
+} from "./google-reporting-access"
+import { mutationGenerationOf } from "./mutation-generation"
 import { guardReport } from "./report-opening"
-import { serveCoalescedReport } from "./report-serve"
+import { type ServedReport, serveCoalescedReport } from "./report-serve"
 
 /** Bump when the snapshot's shape changes: old snapshots become unreachable. */
 const FIELDS_VERSION = 1
-const GOOGLE_THROTTLED_RETRY_SECONDS = 60 * 60
-const MICROS_PER_UNIT = 1_000_000
 const textEncoder = new TextEncoder()
 
 type Totals = Pick<
@@ -55,7 +53,7 @@ type Totals = Pick<
   "spend" | "impressions" | "clicks" | "ctr" | "cpc" | "cpm"
 >
 
-type CampaignSnapshot = SnapshotMeta & {
+export type CampaignSnapshot = SnapshotMeta & {
   adAccount: ReadyCampaignPerformanceReport["adAccount"]
   rows: CampaignRow[]
 }
@@ -78,9 +76,6 @@ function deliveryOf(sums: {
   }
 }
 
-const STATUS_BY_GOOGLE_STATUS: Readonly<Record<string, CampaignRow["status"]>> =
-  { ENABLED: "active", PAUSED: "paused", REMOVED: "deleted" }
-
 const totalsOfRows = (rows: readonly CampaignRow[]): Totals =>
   deliveryOf({
     spend: rows.reduce((sum, row) => sum + row.spend, 0),
@@ -96,101 +91,44 @@ function rowsOf(
     campaignId: campaign.id,
     campaignName: campaign.name,
     network: "google",
-    status: STATUS_BY_GOOGLE_STATUS[campaign.status] ?? "unknown",
+    status: googleStatusOf(campaign.status),
     providerStatus: campaign.status,
     currency,
     ...deliveryOf({
-      spend: campaign.costMicros / MICROS_PER_UNIT,
+      spend: googleMicrosToUnits(campaign.costMicros),
       impressions: campaign.impressions,
       clicks: campaign.clicks,
     }),
   }))
 }
 
-/**
- * What a failed Google read means for the report, or undefined for an error
- * nobody planned for (the coalescer turns it into `unavailable`). Causes only
- * the platform admin can fix (developer token, Cloud project) are temporary
- * from the customer's side: logged, never shown as a reconnect.
- */
-function failureOfGoogleRead(error: unknown): Failure | undefined {
-  if (isTerminalAuthFailure(error)) {
-    return { state: "reconnectRequired" }
-  }
-  // A refresh that ran out of transient retries: try again later, never a reconnect.
-  if (error instanceof AuthRefreshException) {
-    return { state: "unavailable", reason: "providerUnavailable" }
-  }
-  if (!(error instanceof GoogleAdsException)) {
-    return
-  }
-  if (
-    error.httpStatusCode === 429 ||
-    error.apiStatus === "RESOURCE_EXHAUSTED"
-  ) {
-    return {
-      state: "unavailable",
-      reason: "appThrottled",
-      retryAfterSeconds: GOOGLE_THROTTLED_RETRY_SECONDS,
-    }
-  }
-  const cause = classifyGoogleAdsFailure(error)
-  if (cause === "credentials_invalid" || cause === "scope_missing") {
-    return { state: "reconnectRequired" }
-  }
-  if (cause === "permission_denied" || cause === "no_ads_account") {
-    return { state: "adAccountNotFound" }
-  }
-  if (cause) {
-    logger.warn({ cause }, "Google Ads campaign report cannot be read")
-    return { state: "unavailable", reason: "providerUnavailable" }
-  }
-  return
-}
-
 async function buildSnapshot(
-  input: ParsedCampaignPerformanceReportInput,
+  input: CampaignSnapshotInput,
   integration: IntegrationGoogleAdsModel,
 ): Promise<Outcome> {
   if (!(await isBuildAllowed(input.workspaceId))) {
     return failed(BUILD_RATE_LIMITED)
   }
-  const token = await integrationGoogleAdsService.resolveDeveloperToken(
-    input.workspaceId,
-  )
-  if (token.kind === "credentialMissing") {
-    logger.warn(
-      { workspaceId: input.workspaceId },
-      "Google Ads credential is missing for a campaign report",
-    )
-    return failed({ state: "unavailable", reason: "providerUnavailable" })
+  const opened = await googleReadTokenOf(input.workspaceId)
+  if ("failure" in opened) {
+    return failed(opened.failure)
   }
-  const quota = await chargeGoogleReadQuota({
-    ...token,
+  const { token } = opened
+  const read = await chargedGoogleRead({
     workspaceId: input.workspaceId,
+    token,
+    read: () =>
+      integrationGoogleAdsService.readCampaignReport({
+        workspaceId: input.workspaceId,
+        integration,
+        developerToken: token.developerToken,
+        range: { from: input.from, to: input.to },
+      }),
   })
-  if (!quota.allowed) {
-    return failed({
-      state: "unavailable",
-      reason: "appThrottled",
-      retryAfterSeconds: quota.retryAfterSeconds,
-    })
+  if ("failure" in read) {
+    return failed(read.failure)
   }
-  let report: GoogleAdsCampaignReport
-  try {
-    report = await integrationGoogleAdsService.readCampaignReport({
-      workspaceId: input.workspaceId,
-      integration,
-      developerToken: token.developerToken,
-      range: { from: input.from, to: input.to },
-    })
-  } catch (err) {
-    const failure = failureOfGoogleRead(err)
-    if (!failure) {
-      throw err
-    }
-    return failed(failure)
-  }
+  const report = read.value
   if (report.campaigns.length > GOOGLE_ADS_CAMPAIGN_REPORT_LIMIT) {
     return failed({ state: "tooLarge", reason: "tooManyAds" })
   }
@@ -215,11 +153,6 @@ async function buildSnapshot(
       rows,
     },
   }
-}
-
-async function workspaceTimezoneOf(workspaceId: string): Promise<string> {
-  const [workspace] = await workspaceRepository.listTimezones([workspaceId])
-  return workspace?.timezone ?? ""
 }
 
 const sortValueOf = (
@@ -285,47 +218,59 @@ function toReady(
   }
 }
 
+/** What a campaign snapshot is keyed and built by. */
+export type CampaignSnapshotInput = Pick<
+  ParsedCampaignPerformanceReportInput,
+  "workspaceId" | "network" | "from" | "to" | "snapshotId"
+>
+
 /**
- * The campaign table of the workspace's connected ad account. One coalesced
- * snapshot per account and range (fresh 60 minutes); search, sort and paging
- * run on it. A temporary failure or the project's used-up daily read budget
- * serves the last snapshot as stale with the reason.
+ * The complete campaign snapshot of the workspace's connected account for the
+ * range: one coalesced snapshot per account and range (fresh 60 minutes). A
+ * temporary failure or the project's used-up daily read budget serves the last
+ * snapshot as stale with the reason.
+ */
+export async function serveCampaignSnapshot(
+  input: CampaignSnapshotInput,
+): Promise<ServedReport<CampaignSnapshot>> {
+  if (rangeDays(input.from, input.to) > MAX_ADS_ANALYTICS_RANGE_DAYS) {
+    return { failure: { state: "tooLarge", reason: "rangeTooLong" } }
+  }
+  const setup = await googleReportingIntegrationOf(input.workspaceId)
+  if ("failure" in setup) {
+    return setup
+  }
+  const keyHash = await sha256Hex(
+    JSON.stringify([
+      "campaign",
+      input.workspaceId,
+      input.network,
+      setup.integration.customerId,
+      input.from,
+      input.to,
+      FIELDS_VERSION,
+      // Our status writes replace it: no snapshot from before one is served.
+      await mutationGenerationOf("google", setup.integration.customerId),
+    ]),
+  )
+  return await serveCoalescedReport<CampaignSnapshot>({
+    workspaceId: input.workspaceId,
+    keyHash,
+    snapshotId: input.snapshotId,
+    build: () => buildSnapshot(input, setup.integration),
+  })
+}
+
+/**
+ * The campaign table of the workspace's connected ad account: search, sort and
+ * paging run on its snapshot ({@link serveCampaignSnapshot}).
  */
 export function getCampaignPerformanceReport(
   raw: CampaignPerformanceReportInput,
 ): Promise<CampaignPerformanceReport> {
   const input = campaignPerformanceReportInputSchema.parse(raw)
   return guardReport<CampaignPerformanceReport>(input.workspaceId, async () => {
-    if (rangeDays(input.from, input.to) > MAX_ADS_ANALYTICS_RANGE_DAYS) {
-      return { state: "tooLarge", reason: "rangeTooLong" }
-    }
-    const setup = await integrationGoogleAdsService.getSetup(input.workspaceId)
-    if (!setup) {
-      return { state: "notConnected" }
-    }
-    if (
-      setup.readiness === "needs_reauth" ||
-      !hasRequiredScopes(setup.integration.auth as GoogleAdsAuthValue)
-    ) {
-      return { state: "reconnectRequired" }
-    }
-    const keyHash = await sha256Hex(
-      JSON.stringify([
-        "campaign",
-        input.workspaceId,
-        input.network,
-        setup.integration.customerId,
-        input.from,
-        input.to,
-        FIELDS_VERSION,
-      ]),
-    )
-    const served = await serveCoalescedReport<CampaignSnapshot>({
-      workspaceId: input.workspaceId,
-      keyHash,
-      snapshotId: input.snapshotId,
-      build: () => buildSnapshot(input, setup.integration),
-    })
+    const served = await serveCampaignSnapshot(input)
     return "failure" in served
       ? served.failure
       : toReady(served.snapshot, input, served.staleFailure)

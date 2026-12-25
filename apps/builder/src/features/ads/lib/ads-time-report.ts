@@ -8,7 +8,16 @@ import {
   MAX_HOURLY_TIME_REPORT_DAYS,
   MAX_TIME_REPORT_INBOXES,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
+import type { TimeExportColumnId } from "@chatbotx.io/business/ads-export/export-schema"
+import { adConversationTotal } from "@chatbotx.io/business/ads-export/time-columns"
+import type { useTranslations } from "next-intl"
 import { formatCurrencyValue } from "@/features/integration-google-ads/lib/stats-format"
+
+// One rule for the table and the CSV export (`ads.exportReport`).
+export {
+  adConversationTotal,
+  networkCount,
+} from "@chatbotx.io/business/ads-export/time-columns"
 
 export type AdsTimeBucket = AdsTimeReport["buckets"][number]
 export type AdsTimeNetwork = NonNullable<
@@ -22,7 +31,16 @@ export const NETWORK_LABELS: Record<AdsTimeNetwork, string> = {
   meta: "Meta",
   google: "Google",
   tiktok: "TikTok",
+  zalo: "Zalo",
+  line: "LINE",
+  telegram: "Telegram",
 }
+
+/** A network's brand name; "Other" for clicks that did not say. */
+export const networkLabel = (
+  network: AdsTimeNetworkColumn,
+  t: ReturnType<typeof useTranslations>,
+): string => (network ? NETWORK_LABELS[network] : t("ads.time.networkOther"))
 
 /** The hours of the range in the workspace timezone: `fromHour` of the first day up to (not including) `toHour` of the last. */
 export type AdsTimeHours = { fromHour: number; toHour: number }
@@ -95,28 +113,6 @@ export function networkColumns(report: AdsTimeReport): AdsTimeNetworkColumn[] {
   )
   return seen.has(null) ? [...known, null] : known
 }
-
-/** Conversations of one network; null when the period is not counted. */
-export function networkCount(
-  metrics: AdsTimeReportMetrics,
-  network: AdsTimeNetworkColumn,
-): number | null {
-  if (metrics.conversationsFromAds === null) {
-    return null
-  }
-  return (
-    metrics.conversationsFromAds.find((entry) => entry.network === network)
-      ?.count ?? 0
-  )
-}
-
-/** Conversations from every network; null when the period is not counted. */
-export const adConversationTotal = (
-  metrics: AdsTimeReportMetrics,
-): number | null =>
-  metrics.conversationsFromAds === null
-    ? null
-    : metrics.conversationsFromAds.reduce((sum, entry) => sum + entry.count, 0)
 
 /** Whether a fully counted range has nothing to show: every count is 0. */
 export function isEmptyReport(report: AdsTimeReport): boolean {
@@ -197,3 +193,21 @@ export const formatRevenue = (
     : revenue.map(({ amount, currency }) =>
         formatCurrencyValue(locale, amount, currency),
       )
+
+/** The Time table's columns as `ads.exportReport` ids, in the table's order: one conversation column per network shown. */
+export const timeExportColumns = (
+  report: AdsTimeReport,
+): TimeExportColumnId[] => [
+  "adConversations",
+  ...networkColumns(report).map(
+    (network): TimeExportColumnId => `conversations.${network ?? "other"}`,
+  ),
+  "organicConversations",
+  "allConversations",
+  "phones",
+  "newOrders",
+  "closedOrders",
+  "unknownOrders",
+  "closeRate",
+  "revenue",
+]

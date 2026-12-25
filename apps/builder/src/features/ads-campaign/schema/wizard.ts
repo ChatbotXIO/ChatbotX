@@ -276,20 +276,30 @@ export const messagingAdCampaignSchema = z
     },
   )
 
+/** Ad set-level fields shared by every messaging-style ad create. */
+export const messagingAdSetFields = {
+  dailyBudgetMinorUnits: z.coerce.number().int().positive(),
+  targeting: messagingAdTargetingSchema,
+  startTime: z.string().trim().optional(),
+  endTime: z.string().trim().optional(),
+}
+
+type AdSetTimes = { startTime?: string; endTime?: string }
+
+/** `startTime` is before `endTime` when both are set; the `.refine` of every ad set schema. */
+export const hasOrderedAdSetTimes = (a: AdSetTimes): boolean =>
+  !(a.startTime && a.endTime) ||
+  new Date(a.startTime).getTime() < new Date(a.endTime).getTime()
+
+export const adSetTimesIssue = {
+  path: ["endTime"],
+  message: "endTime must be after startTime",
+}
+
 /** Ad set-level request settings shared by every messaging-style ad create. */
 export const messagingAdSetSchema = z
-  .object({
-    dailyBudgetMinorUnits: z.coerce.number().int().positive(),
-    targeting: messagingAdTargetingSchema,
-    startTime: z.string().trim().optional(),
-    endTime: z.string().trim().optional(),
-  })
-  .refine(
-    (a) =>
-      !(a.startTime && a.endTime) ||
-      new Date(a.startTime).getTime() < new Date(a.endTime).getTime(),
-    { path: ["endTime"], message: "endTime must be after startTime" },
-  )
+  .object(messagingAdSetFields)
+  .refine(hasOrderedAdSetTimes, adSetTimesIssue)
 
 export const createMessagingAdRequest = z
   .object({

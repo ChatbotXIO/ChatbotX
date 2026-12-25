@@ -29,6 +29,7 @@ import {
 } from "./ads-conversations-fallback"
 import { AdsDailyChart } from "./ads-daily-chart"
 import { CardGroup, MetricCard } from "./ads-metric-cards"
+import { AdsOverviewCards } from "./ads-overview-cards"
 import { AdsPageHeader } from "./ads-page-header"
 import { AdsReferralStats } from "./ads-referral-stats"
 import {
@@ -44,9 +45,9 @@ const FACEBOOK_CARDS = [
   "spend",
   "impressions",
   "reach",
-  "clicks",
-  "ctr",
-  "cpc",
+  "linkClicks",
+  "linkCtr",
+  "linkCpc",
   "cpm",
   "messagingConversationsStarted",
 ] as const satisfies readonly AdMetricKey[]
@@ -139,10 +140,15 @@ function DeliveryCard({
         {delivery.isLoadingError ? (
           <DeliveryError error={delivery.error} />
         ) : (
-          <dl className="grid grid-cols-3 gap-2.5">
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2.5">
             {counts.map(([labelKey, count]) => (
-              <Card className="gap-1 px-4 py-3" key={labelKey}>
-                <dt className="text-muted-foreground text-sm">{t(labelKey)}</dt>
+              <Card className="min-w-0 gap-1 px-4 py-3" key={labelKey}>
+                <dt
+                  className="truncate text-muted-foreground text-sm"
+                  title={t(labelKey)}
+                >
+                  {t(labelKey)}
+                </dt>
                 <dd className="font-semibold text-xl tabular-nums">
                   {count === undefined ? (
                     <Skeleton className="h-7 w-12" />
@@ -271,6 +277,16 @@ export function AdsOverviewView({
           />
         ) : null}
       </AdsReportPageTop>
+      {inboxSelectionEmpty ? null : (
+        <AdsOverviewCards
+          adAccountId={adAccountId}
+          channel={channel}
+          inboxIds={inboxIds}
+          range={range}
+          workspaceId={workspaceId}
+          workspaceTimezone={workspaceTimezone}
+        />
+      )}
       {outcome.kind === "loading" ? <OverviewSkeleton /> : null}
       {ready && totals ? (
         <>
@@ -374,7 +390,7 @@ export function AdsOverviewView({
         </>
       ) : null}
       {outcome.kind === "loading" ? null : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-2">
           {inboxSelectionEmpty ? null : (
             <DeliveryCard
               channel={channel}

@@ -15,7 +15,8 @@ export type AuditRecordInput = {
 }
 
 class AuditService {
-  async record(input: AuditRecordInput) {
+  /** Queues the entry; false when it was dropped (no actor) or could not be queued (already logged at warn). */
+  async record(input: AuditRecordInput): Promise<boolean> {
     const actor = getAuditActor()
     const userId = input.userId ?? actor?.userId
     const workspaceId = input.workspaceId ?? actor?.workspaceId
@@ -32,7 +33,7 @@ class AuditService {
         { action: input.action, source: input.source },
         "audit record dropped: missing userId or workspaceId",
       )
-      return
+      return false
     }
 
     const auditLogId = createId()
@@ -55,6 +56,7 @@ class AuditService {
         },
         { jobId: `audit-log-${auditLogId}` },
       )
+      return true
     } catch (err) {
       logger.warn(
         {
@@ -66,6 +68,7 @@ class AuditService {
         },
         "audit log enqueue failed",
       )
+      return false
     }
   }
 }

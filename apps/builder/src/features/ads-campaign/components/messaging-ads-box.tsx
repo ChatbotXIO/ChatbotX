@@ -24,6 +24,7 @@ import { mapWithConcurrency } from "@chatbotx.io/utils"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   AlertTriangleIcon,
+  HandshakeIcon,
   Loader2Icon,
   PlusIcon,
   UnplugIcon,
@@ -267,12 +268,13 @@ export function MessagingAdsBox({
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <CardTitle>{t(labelKeys.title)}</CardTitle>
             <CardDescription>{t(labelKeys.description)}</CardDescription>
           </div>
           {hasConnection && (
-            <div className="flex items-center gap-2">
+            // Wraps on phones: the three buttons are wider than a 375 px screen.
+            <div className="flex flex-wrap items-center gap-2">
               {isLoading && (
                 <Loader2Icon
                   aria-label={t("actions.loading")}
@@ -297,14 +299,17 @@ export function MessagingAdsBox({
                   type="button"
                   variant="outline"
                 >
+                  <HandshakeIcon className="size-4" />
                   {t("adsCampaign.partnership.cta")}
                 </Button>
               )}
+              {/* Outline, red text only: a solid red button out-shouted Create ad; the confirm dialog guards it. */}
               <Button
+                className="text-destructive hover:text-destructive"
                 onClick={() => setDisconnectOpen(true)}
                 size="sm"
                 type="button"
-                variant="destructive"
+                variant="outline"
               >
                 <UnplugIcon className="size-4" />
                 {t("actions.disconnect")}

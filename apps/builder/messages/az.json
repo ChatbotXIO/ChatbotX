@@ -169,7 +169,10 @@
     "stop": "Dayandır",
     "resume": "Davam et",
     "viewRuns": "İcraları göstər",
-    "editSchedule": "Cədvəli redaktə et"
+    "editSchedule": "Cədvəli redaktə et",
+    "copyNamed": "{name} kopyala",
+    "showNamed": "{name} göstər",
+    "hideNamed": "{name} gizlət"
   },
   "errors": {
     "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız.",
@@ -1301,7 +1304,7 @@
       "fromGoogleAd": "Google Ads-dən",
       "fromTiktokAd": "TikTok reklamından",
       "clickedAd": "Reklama klikləyib",
-      "clickedAdProvider": "Klik edilmiş reklam platforması",
+      "clickedAdProvider": "Klik edilmiş reklam şəbəkəsi",
       "visitedWebPage": "Ziyarət edilmiş veb səhifə",
       "visitedWebParam": "Kampaniya parametri ilə ziyarət edib",
       "privateReplyReceived": "Paylaşımdan şəxsi cavab alıb",
@@ -1312,7 +1315,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Reklam çevrilməsi",
       "lastUserInputTypes": {
@@ -1402,6 +1408,9 @@
       "adPrefix": "Reklam",
       "allAds": "Bütün reklamlar"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# gələnlər qutusu} other {# gələnlər qutusu}}"
+    },
     "noTopic": "Mövzusuz",
     "trackingSince": "{date} tarixindən izlənir. Əvvəlki fəaliyyət daxil deyil.",
     "channelOrderCreatedHint": "Onlayn mağaza sifarişləri \"Sifarişlərin sayı\" ilə sayılır.",
@@ -1477,7 +1486,8 @@
         "pageNotFound": "İcazə verilmiş Facebook hesabının bu səhifəyə girişi yoxdur. Düzgün hesabla daxil olun və tələb olunan bütün icazələri verin.",
         "accountNotFound": "İcazə verilmiş hesab qoşulmuş hesabla uyğun gəlmir. Düzgün hesabla daxil olun.",
         "cancelled": "Yenidən qoşulma ləğv edildi. Yenidən cəhd edin və tələb olunan icazələri verin.",
-        "failed": "Yenidən qoşulma uğursuz oldu. Yenidən cəhd edin."
+        "failed": "Yenidən qoşulma uğursuz oldu. Yenidən cəhd edin.",
+        "systemUserPage": "Bu Səhifə System User tokeni ilə qoşulub, ona görə giriş ilə yenidən qoşula bilməz. Messenger ayarları səhifəsində Update token istifadə edin."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -1807,6 +1817,7 @@
       "anyConditions": "Aşağıdakı şərtlərdən hər hansı biri.",
       "label": "Kontakt süzgəci",
       "onlyContactsMatch": "Yalnız uyğun gələn kontaktlar",
+      "invalidFilter": "Keçiddən gələn etibarsız filtr: heç bir kontakt uyğun gəlmir. Kontaktları görmək üçün onu silin.",
       "moreOptions": "Əlavə seçimlər"
     },
     "contactNote": {
@@ -5065,17 +5076,18 @@
       "groupResources": "Resurslar",
       "soon": "Tezliklə",
       "backToMainMenu": "Əsas menyu",
-      "time": "Vaxt"
+      "time": "Vaxt",
+      "trackingLinks": "İzləmə linkləri"
     },
     "soon": {
-      "campaigns": "Kampaniyalarınızı, reklam qruplarınızı və reklamlarınızı bir ağacda görün, onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
+      "campaigns": "Kampaniyaları, reklam qruplarını və reklamları bir yerdə görün; onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
       "creatives": "Şəkil, video və reklam kreativləri kitabxanası, hər yerləşdirmə üçün önbaxışla.",
-      "audiences": "Yaratdığınız auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları qurun.",
+      "audiences": "Auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları yaradın.",
       "automationRules": "Göstərici həddi keçəndə reklamları dayandırın və ya büdcəni dəyişin, reklam rədd edildikdə və ya büdcəsi bitdikdə xəbərdarlıq alın."
     },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",
-      "adAccountsReconnectBanner": "Meta reklam hesabınızın tokeninin vaxtı bitib və ya icazələri ləğv edilib. Reklam hesabatlarından istifadəni davam etdirmək üçün Facebook Ads-i yenidən qoşun.",
+      "adAccountsReconnectBanner": "Meta reklam hesabınıza giriş müddəti bitib və ya ləğv edilib. Reklam hesabatlarını görməyə davam etmək üçün Facebook Ads-i yenidən qoşun.",
       "adAccountsEmpty": "Bu Facebook Ads əlaqəsi üçün Meta reklam hesabı tapılmadı.",
       "reconnect": "Yenidən qoş",
       "reconnectSuccess": "WhatsApp hesabı yenidən qoşuldu.",
@@ -5105,14 +5117,14 @@
       "retarget": "Yenidən hədəflə",
       "thoseWhoStartedConversation": "Söhbət başladanlar",
       "retargetDialog": {
-        "title": "Reklam kontaktlarını yenidən hədəflə",
+        "title": "Reklamlardan gələn müştəriləri yenidən hədəflə",
         "createAudience": "Auditoriya yarat",
         "useExistingAudience": "Mövcud auditoriyadan istifadə et",
         "audienceName": "Auditoriya adı",
         "audiencePrefix": "Reklamlar",
         "confirm": "Sinxronlaşdırmanı başlat",
-        "success": "Yenidən hədəfləmə auditoriyasının sinxronlaşdırılması növbəyə əlavə edildi.",
-        "error": "Yenidən hədəfləmə auditoriyasının sinxronlaşdırılmasını növbəyə əlavə etmək mümkün olmadı.",
+        "success": "Yenidən hədəfləmə auditoriyası sinxronlaşdırılır.",
+        "error": "Yenidən hədəfləmə auditoriyasının sinxronlaşdırılmasını başlatmaq mümkün olmadı.",
         "pickChannel": "Kanal seçin",
         "pickInbox": "Gələnlər qutusu seçin"
       },
@@ -5129,13 +5141,13 @@
         "contactName": "Kontakt adı",
         "phone": "Telefon",
         "adId": "Reklam ID-si",
-        "occurredAt": "Başvermə vaxtı",
+        "occurredAt": "Vaxt",
         "channel": "Kanal"
       },
       "inboxFilter": {
         "label": "Gələnlər qutusu",
         "chooseChannel": "Əvvəlcə kanal seçin",
-        "dropped": "{count, plural, one {Keçiddəki # gələnlər qutusu əlçatan deyil və nəzərə alınmadı.} other {Keçiddəki # gələnlər qutusu əlçatan deyil və nəzərə alınmadı.}}",
+        "dropped": "{count, plural, one {Keçiddəki # gələnlər qutusu istifadə oluna bilmir və buraxıldı.} other {Keçiddəki # gələnlər qutusu istifadə oluna bilmir və buraxıldı.}}",
         "clear": "Gələnlər qutusu süzgəcini təmizlə",
         "more": "Gələn qutuları: {count}"
       }
@@ -5155,10 +5167,10 @@
       "noTags": "Etiket tapılmadı.",
       "keywordRules": "Açar söz qaydaları",
       "selectKeywordRules": "Açar söz qaydaları seçin",
-      "noKeywordRules": "Daxil olan mesajlar üçün açar söz qaydası tapılmadı.",
+      "noKeywordRules": "Daxil olan mesajlar üçün hələ açar söz qaydası yoxdur.",
       "replyOptions": "Cavab seçimləri",
       "firstReplyOnly": "Yalnız ilk mesaj",
-      "dedupeNote": "Hər qayda üzrə hər söhbət üçün gündə ən çox 1 hadisə."
+      "dedupeNote": "Hər söhbət hər qayda üzrə gündə ən çox 1 hadisə göndərir."
     },
     "overview": {
       "lastUpdated": "Son yenilənmə {time}",
@@ -5166,8 +5178,8 @@
       "conversationsOnly": "Bütün reklamlardan gələn söhbətlər, gələn qutularınızdan hesablanır.",
       "otherAds": "Digər reklamlardan söhbətlər",
       "groups": {
-        "facebook": "Facebook məlumatları",
-        "conversations": "Söhbət məlumatları"
+        "facebook": "Facebook-dan",
+        "conversations": "Söhbətlərdən"
       },
       "chart": {
         "title": "Zaman üzrə performans",
@@ -5182,7 +5194,7 @@
         "reconnect": "Yenidən qoş"
       },
       "warnings": {
-        "throttled": "Facebook bu reklam hesabı üçün sorğuları məhdudlaşdırır. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqəyə yenilənəcək.",
+        "throttled": "Facebook bu reklam hesabına girişi məhdudlaşdırır. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqəyə yenilənəcək.",
         "providerUnavailable": "Facebook-a qoşulmaq mümkün olmadı. {time} tarixli məlumatlar göstərilir; Facebook yenidən əlçatan olduqda yenilənəcək.",
         "rateLimited": "Bu iş sahəsi üçün həddindən artıq hesabat tələb olunub. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqə sonra yenilənəcək.",
         "someSourcesNeedReconnect": "{source} yenidən qoşulmalıdır. Yalnız bu bağlantının oxuya bildiyi reklam hesabları daxil edilmir."
@@ -5190,7 +5202,7 @@
       "states": {
         "notConnected": {
           "title": "Reklam statistikasını görmək üçün Meta-nı qoşun",
-          "body": "Statistika reklam hesabınızdan oxunur və reklamlarınızın ChatbotX-ə gətirdiyi söhbətlərin yanında göstərilir."
+          "body": "Reklam xərcini və nəticələri reklamlarınızın ChatbotX-ə gətirdiyi söhbətlərin yanında görün."
         },
         "notConnectedMember": {
           "title": "Meta qoşulmayıb",
@@ -5202,7 +5214,7 @@
         },
         "adAccountNotFound": {
           "title": "Reklam hesabı tapılmadı",
-          "body": "Seçilmiş reklam hesabına cari bağlantılarla artıq çatmaq mümkün deyil. Başqa hesab seçin."
+          "body": "Seçilmiş reklam hesabına artıq giriş mümkün deyil. Başqa hesab seçin."
         },
         "tooLarge": {
           "title": "Hesabat çox böyükdür",
@@ -5213,13 +5225,13 @@
         },
         "unavailable": {
           "title": "Statistika müvəqqəti əlçatan deyil",
-          "body": "Facebook bu reklam hesabı üçün sorğuları məhdudlaşdırır. Təxminən {minutes} dəqiqədən sonra yenidən cəhd edin.",
+          "body": "Facebook bu reklam hesabına girişi məhdudlaşdırır. Təxminən {minutes} dəqiqədən sonra yenidən cəhd edin.",
           "providerUnavailable": "Facebook məlumatları yüklənə bilmədi. Yenidən cəhd edin.",
-          "rateLimited": "Bu iş sahəsində son dəqiqə ərzində çox sayda hesabat yaradıldı. Bir azdan yenidən cəhd edin."
+          "rateLimited": "Bu iş sahəsində çox sayda hesabat yaradılıb. Bir neçə dəqiqədən sonra yenidən cəhd edin."
         },
         "rangeTooOld": {
           "title": "Bu aralıq çox tez başlayır",
-          "body": "Bu aralıq saxlanılan tarixçədən əvvəl başlayır. Daha gec başlanğıc tarixi seçin."
+          "body": "Saxlanılan məlumat bu qədər geriyə getmir. Daha gec başlanğıc tarixi seçin."
         },
         "failed": {
           "title": "Statistika yüklənmədi",
@@ -5227,7 +5239,6 @@
         },
         "noAds": {
           "title": "Bu reklam hesabında hələ reklam yoxdur",
-          "body": "Hesabda reklam olduqda onların statistikası burada görünəcək.",
           "action": "Mesaja klik reklamı yarat"
         },
         "noMatch": {
@@ -5240,18 +5251,18 @@
         },
         "inboxesUnavailable": {
           "title": "Bu gələnlər qutuları əlçatan deyil",
-          "body": "Bu keçiddəki gələnlər qutuları artıq mövcud deyil və ya başqa kanala aiddir. Reklamları yenidən görmək üçün süzgəci təmizləyin."
+          "body": "Bu keçiddəki gələnlər qutuları silinib və ya başqa kanala aiddir. Reklamları yenidən görmək üçün süzgəci təmizləyin."
         }
       },
       "reach": {
-        "accounts": "Bir neçə reklam hesabı toplananda mövcud deyil",
+        "accounts": "Bir neçə reklam hesabı birləşdirildikdə mövcud deyil",
         "inbox": "Gələnlər qutusuna görə süzgəcdən keçirəndə mövcud deyil"
       },
       "accounts": {
         "excluded": "Bu reklam hesabları yekunlara daxil deyil:",
-        "incomplete": "Reklam hesabları siyahısı natamam ola bilər, ona görə bu yekunlarda bir hesab çatışmaya bilər.",
+        "incomplete": "Reklam hesabları siyahısı natamam ola bilər, ona görə yekunlarda bir hesab çatışmaya bilər.",
         "reasons": {
-          "throttled": "Facebook sorğuları məhdudlaşdırır",
+          "throttled": "Facebook girişi məhdudlaşdırır",
           "providerUnavailable": "Facebook-a çatmaq mümkün olmadı",
           "reconnectRequired": "yenidən qoşulmaq lazımdır",
           "adAccountNotFound": "artıq əlçatan deyil"
@@ -5290,8 +5301,8 @@
         "placeholder": "Kampaniya, reklam dəsti, reklam və ya ID axtar"
       },
       "table": {
-        "title": "Reklam ID-sinə görə statistika",
-        "tooltip": "Hesabdakı bütün reklamlar (silinənlər istisna), hələ göstərilməyənlər də daxil. Göstəricilər seçilmiş tarix aralığını əhatə edir.",
+        "title": "Reklama görə statistika",
+        "tooltip": "Silinməyən bütün reklamlar, hələ göstərilməyənlər də daxil. Rəqəmlər seçilmiş tarixləri əhatə edir.",
         "tooltipAria": "Məlumatların əhatəsi",
         "caption": "{count} reklam · {account}",
         "adId": "Reklam ID-si",
@@ -5303,7 +5314,7 @@
         "account": "Reklam hesabı"
       },
       "pager": {
-        "range": "{total} reklamdan {from}–{to}",
+        "range": "{from}–{to} / {total} {noun}",
         "perPage": "{count} sətir / səhifə",
         "perPageAria": "Səhifədə sətir sayı",
         "previous": "Əvvəlki",
@@ -5330,7 +5341,7 @@
       "campaigns": {
         "title": "Google Ads kampaniyaları",
         "total": "Cəmi",
-        "empty": "Bu Google Ads hesabında bu aralıq üçün kampaniya yoxdur.",
+        "empty": "Bu Google Ads hesabında bu aralıqda kampaniya yoxdur.",
         "search": "Kampaniyaları axtar"
       },
       "states": {
@@ -5344,21 +5355,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads hesabı tapılmadı",
-          "body": "Qoşulmuş Google istifadəçisi bu Google Ads hesabını daha oxuya bilmir."
+          "body": "Qoşulmuş Google hesabı bu Google Ads hesabını daha oxuya bilmir."
         },
         "unavailable": {
           "title": "Google Ads statistikası müvəqqəti əlçatmazdır",
-          "body": "Google kampaniya statistikasının oxunma tezliyini məhdudlaşdırır. Təxminən {minutes} dəqiqə sonra yenidən cəhd edin."
+          "body": "Google kampaniya statistikasına girişi məhdudlaşdırır. Təxminən {minutes} dəqiqə sonra yenidən cəhd edin."
         }
       },
       "stale": "Google Ads statistikasını yeniləmək mümkün olmadı. {time} tarixli məlumatlar göstərilir."
     },
+    "accountSelection": {
+      "title": "Ads-də reklam hesabları",
+      "description": "Hesabatlar və əməliyyatlar yalnız seçilmiş hesabları əhatə edir.",
+      "pickOne": "Ən azı bir hesab seçin.",
+      "saveError": "Yadda saxlamaq alınmadı. Yenidən cəhd edin.",
+      "count": "Seçilib {count}/{total}",
+      "search": "Hesab axtar",
+      "noMatch": "Hesab tapılmadı.",
+      "laterNotIncluded": "Sonradan əlavə olunan hesablar daxil edilmir.",
+      "saved": "Yadda saxlandı.",
+      "selectAll": "Hamısını seç",
+      "clearAll": "Seçimi ləğv et"
+    },
     "connections": {
       "disconnect": {
-        "description": "{connection} artıq ChatbotX-də statistikanı oxumaq və reklamları idarə etmək üçün istifadə edilməyəcək.\nChatbotX bu bağlantını siləcək. Meta-nın ads_management və ads_read icazələri həmin Facebook hesabı üçün yalnız başqa heç bir bağlantı onlardan istifadə etmədikdə ləğv edilir; digər icazələr heç vaxt ləğv edilmir.\nSinxronlaşdırılmış statistika saxlanılır. Meta-da işləyən reklamlar dayandırılmır."
+        "description": "{connection} artıq ChatbotX-də statistikanı oxumaq və ya reklamları idarə etmək üçün istifadə edilməyəcək.\nMeta-nın ads_management və ads_read icazələri bu Facebook hesabı üçün yalnız heç bir başqa bağlantı onlardan istifadə etmədikdə ləğv edilir; digər icazələr heç vaxt ləğv edilmir.\nSinxronlaşdırılmış statistika saxlanılır. Meta-da işləyən reklamlar dayandırılmır."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Reklam hesablarını qoşmaq, yenidən qoşmaq və ya ayırmaq üçün Reklamlar icazəsi olan iş sahəsi administratorundan xahiş edin.",
+      "askSuperAdmin": "Reklam hesablarını yalnız Reklamlar icazəsi olan iş sahəsi administratoru qoşa, yenidən qoşa və ya ayıra bilər.",
       "status": {
         "connected": "Qoşulub",
         "reconnectRequired": "Yenidən qoşulmalıdır",
@@ -5367,7 +5391,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Reklam hesablarınızın statistikasını oxuyur və bütün iş sahəsindəki reklamları idarə edir."
+          "description": "Meta reklam hesablarınızdan statistikanı oxuyur və reklamları idarə edir."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -5375,16 +5399,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "ChatbotX-ə TikTok reklamçı hesablarınızı görməyə imkan verir."
+          "description": "TikTok Ads hesablarınızdan statistikanı oxuyur."
         }
       },
       "tiktokAds": {
         "more": "+{count} daha",
-        "disconnectDescription": "ChatbotX bu TikTok icazəsindən istifadəni dayandıracaq və TikTok-dan giriş tokenini ləğv etməsini xahiş edəcək. TikTok reklam hesablarınız və reklamlarınız dəyişmir. TikTok kanalına (mesajlar, şərhlər, paylaşımlar) təsir etmir."
+        "disconnectDescription": "ChatbotX bu TikTok Ads bağlantısından istifadəni dayandıracaq və onun girişini ləğv edəcək. TikTok reklam hesablarınız və reklamlarınız dəyişmir. TikTok kanalına (mesajlar, şərhlər, paylaşımlar) təsir etmir."
       }
     },
     "errors": {
-      "notYetAvailable": "Hələ dəstəklənmir: ChatbotX TikTok-un təsdiqini gözləyir. Hesabınızda heç nə dəyişməyib.",
+      "notYetAvailable": "Hələ dəstəklənmir: TikTok-un təsdiqi gözlənilir. Hesabınızda heç nə dəyişməyib.",
       "reconnectRequired": "Bir əlavə icazə vermək üçün yenidən qoşulun."
     },
     "time": {
@@ -5423,38 +5447,400 @@
         "total": "Cəmi",
         "helpLabel": "{column} haqqında",
         "help": {
-          "adConversations": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesaj olmadan göndərdiyi birbaşa mesaj, həmin çatda 7 gün ərzindəki ən son reklam klikinə aid edilir.",
+          "adConversations": "Müştərinin yeni söhbəti (əvvəlki 7 gündə birbaşa mesaj olmayıb), 7 gün ərzindəki ən son reklam klikinə aid edilir.",
           "network": "Eynisi, yalnız bu şəbəkənin reklamları üçün.",
-          "organic": "Müştərinin əvvəlki 7 gündə hər iki istiqamətdə birbaşa mesaj olmadan göndərdiyi birbaşa mesaj və həmin çatda 7 gün ərzində reklam klikinin olmaması.",
-          "all": "Reklamlardan gələn və üzvi söhbətlərin cəmi.",
-          "phones": "Müştərilərin çatda həmin çatdakı reklam klikindən sonrakı 7 gün ərzində göndərdiyi telefon nömrələri, cədvəlin altındakı qeydin izah etdiyi kimi sayılır.",
-          "newOrders": "Müştərinin istənilən çatda reklam klikindən sonra 7 gün ərzində yaradılan sifarişlər; ən yeni klikə aid edilir.",
-          "closed": "Həmin klikdən sonra 7 gün ərzində qəbul edilmiş, ləğv edilməmiş və geri ödənilməmiş yeni sifarişlər.",
-          "unknown": "Qəbul vaxtı məlum olmayan qəbul edilmiş, göndərilmiş və ya tamamlanmış sifarişlər, məsələn Shopify və ya WooCommerce sifarişləri. Bağlanma faizinə daxil edilmir.",
-          "closeRate": "Bağlanmış sifarişlərin yeni sifarişlərdən məlum olmayanlar çıxılmış sayına bölünməsi.",
+          "organic": "Müştərinin yeni söhbəti (əvvəlki 7 gündə birbaşa mesaj olmayıb), 7 gün ərzində reklam klikisiz.",
+          "phones": "Müştərilərin reklam klikindən sonra 7 gün ərzində göndərdiyi telefon nömrələri. Necə sayıldığını cədvəlin altındakı qeyddə görün.",
+          "newOrders": "Müştərinin reklam klikindən sonra 7 gün ərzində yaradılan sifarişlər, ən son klikə aid edilir.",
+          "closed": "Həmin klikdən sonra 7 gün ərzində təsdiqlənmiş, ləğv edilməmiş və geri ödənilməmiş yeni sifarişlər.",
+          "unknown": "Təsdiq vaxtı məlum olmayan təsdiqlənmiş, göndərilmiş və ya tamamlanmış sifarişlər (məsələn, Shopify və ya WooCommerce sifarişləri). Bağlanma dərəcəsinə daxil edilmir.",
+          "closeRate": "Bağlanmış sifarişlər (yeni sifarişlər minus naməlum sifarişlər) rəqəminə bölünür.",
           "revenue": "Bağlanmış sifarişlərin cəmi, hər valyutaya bir sətir, heç vaxt toplanmır."
         },
         "phonesNote": {
           "perAdClick": "Eyni reklam klikindən sonra bir neçə dəfə nömrə göndərən müştəri yekunda bir dəfə sayılır.",
           "perContact": "Hər müştəri nə qədər nömrə qoyursa qoysun, cəmdə bir dəfə sayılır.",
-          "perMessage": "Telefon nömrəsi olan hər mesaj sayılır."
+          "perMessage": "Telefon nömrəsi olan hər mesaj bir dəfə sayılır."
         }
       },
       "networkOther": "Digər şəbəkə",
       "provisional": "Müvəqqəti",
-      "provisionalHint": "Bu rəqəmlər hələ dəyişə bilər: klik 72 saata qədər gec aşkar oluna bilər, sifariş isə sonradan ləğv edilə və ya geri qaytarıla bilər.",
+      "provisionalHint": "Bu rəqəmlər hələ dəyişə bilər: klik 72 saata qədər gec qeydə alına bilər, sifariş isə sonradan ləğv edilə və ya geri qaytarıla bilər.",
       "notCounted": "Hesablanmayıb: hesablama {since} tarixində başlayır",
       "notCountedYet": "Hələ hesablanmayıb",
-      "unavailableWithNetwork": "Reklam şəbəkəsi seçiləndə əlçatan deyil",
-      "notStarted": "Hesablama bu funksiya yayımlandıqdan sonra başlayır. Rəqəmlər ondan sonrakı vaxt üçün görünür.",
+      "unavailableWithNetwork": "Reklam şəbəkəsi üzrə süzgəclənəndə mövcud deyil",
+      "notStarted": "Hesablama yalnız bu funksiya işə salınanda başlayıb; əvvəlki günlər üçün rəqəm yoxdur.",
       "empty": {
         "title": "Bu dövrdə reklam fəaliyyəti yoxdur",
-        "body": "Bu filtrlərlə heç nə hesablanmayıb. Daha geniş tarix aralığını sınayın."
+        "body": "Bu filtrlərlə heç nə hesablanmayıb. Daha geniş tarix aralığını sınayın.",
+        "bodyNoFilters": "Bu dövrdə heç nə sayılmadı. Daha geniş tarix aralığı sınayın."
       },
       "error": {
         "title": "Hesabat yüklənmədi",
         "body": "Xəta baş verdi. Yenidən cəhd edin.",
         "retry": "Yenidən cəhd et"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Hesabat səviyyəsi",
+        "ad": "Reklamlar",
+        "campaign": "Kampaniyalar",
+        "adSet": "Reklam dəstləri",
+        "adGroup": "Reklam qrupları"
+      },
+      "search": "Ad və ya ID ilə axtar",
+      "onlyConversations": "Yalnız söhbəti olan sətirlər",
+      "caption": "Reklam və ya kampaniya üzrə bizim rəqəmlərimiz və reklam şəbəkəsinin rəqəmləri",
+      "groups": {
+        "own": "ChatbotX məlumatları",
+        "network": "Reklam şəbəkəsinin məlumatları"
+      },
+      "columns": {
+        "name": "Ad",
+        "conversations": "Söhbətlər",
+        "phones": "Telefon nömrələri",
+        "newOrders": "Yeni sifarişlər",
+        "closedOrders": "Bağlanmış sifarişlər",
+        "unknownOrders": "Naməlum sifarişlər",
+        "closeRate": "Bağlanma dərəcəsi",
+        "revenue": "Gəlir",
+        "spend": "Xərc",
+        "impressions": "Göstərimlər",
+        "clicks": "Kliklər",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Əməliyyatlar",
+        "budget": "Büdcə",
+        "budgetRemaining": "Qalıq",
+        "reach": "Əhatə",
+        "frequency": "Tezlik",
+        "newMessagingConversations": "Yeni mesaj əlaqələri",
+        "messagingConversationsStarted": "Başladılmış mesaj söhbətləri",
+        "leads": "Potensial müştərilər (Meta)",
+        "purchases": "Alışlar",
+        "purchaseValue": "Alış dəyəri",
+        "purchaseRoas": "ROAS",
+        "comments": "Paylaşım şərhləri",
+        "costPerClosedOrder": "Bağlanmış sifariş başına xərc",
+        "revenuePerSpend": "Gəlir / xərc",
+        "conversions": "Konversiyalar (Google)",
+        "conversionsValue": "Konversiya dəyəri (Google)",
+        "allConversions": "Bütün konversiyalar (Google)",
+        "tiktokDirectMessageConversations": "TikTok birbaşa mesaj söhbətləri",
+        "tiktokMessagingAppConversations": "Mesajlaşma tətbiqi söhbətləri (TikTok)"
+      },
+      "help": {
+        "conversations": "Müştərinin yeni söhbəti (əvvəlki 7 gündə birbaşa mesaj olmayıb), 7 gün ərzindəki ən son reklam klikinə aid edilir.",
+        "phones": "Müştərilərin reklam klikindən sonra 7 gün ərzində göndərdiyi telefon nömrələri; cədvəlin altındakı qeyddə izah olunduğu kimi sayılır. Yekun onları yenidən sayır, sətirləri heç vaxt toplamır.",
+        "newOrders": "Müştərinin reklam klikindən sonra 7 gün ərzində yaradılan sifarişlər, ən son klikə aid edilir.",
+        "closedOrders": "Həmin klikdən sonra 7 gün ərzində təsdiqlənmiş, ləğv edilməmiş və geri ödənilməmiş yeni sifarişlər.",
+        "unknownOrders": "Təsdiq vaxtı məlum olmayan təsdiqlənmiş, göndərilmiş və ya tamamlanmış sifarişlər (məsələn, Shopify və ya WooCommerce sifarişləri). Bağlanma dərəcəsinə daxil edilmir.",
+        "closeRate": "Bağlanmış sifarişlər (yeni sifarişlər minus naməlum sifarişlər) rəqəminə bölünür.",
+        "revenue": "Bağlanmış sifarişlərin cəmi, hər valyuta üçün bir sətir, heç vaxt bir-birinə əlavə edilmir.",
+        "spend": "Dövr ərzində xərclənən məbləğ, reklam hesabının valyutası və saat qurşağı ilə.",
+        "clicks": "Meta: link klikləri. Google: reklama edilən bütün kliklər. Yalnız bir şəbəkə seçiləndə toplanır.",
+        "ctr": "Kliklər bölünsün göstərimlərə (Meta: link klikləri). Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpc": "Xərc bölünsün kliklərə (Meta: link klikləri). Yalnız bir şəbəkə seçiləndə toplanır.",
+        "cpm": "Hər 1.000 göstərim üçün xərc.",
+        "budget": "Xərclənə biləcək maksimum məbləğ, gündəlik və ya bütün müddət üçün. Reklam dəstləri və reklamlar xərclədikləri səviyyənin büdcəsini göstərir.",
+        "budgetRemaining": "Ümumi büdcədən xərclənən çıxılır.",
+        "reach": "Reklamı ən azı bir dəfə görən insanlar. Sətirlər arasında heç vaxt toplanmır.",
+        "frequency": "Əhatə olunan şəxs başına göstərim. Sətirlər arasında heç vaxt toplanmır.",
+        "newMessagingConversations": "Meta-nın saydığı kimi ilk dəfə yazan insanlar. Google və TikTok-da bu rəqəm yoxdur.",
+        "messagingConversationsStarted": "Şəbəkənin saydığı kimi reklamdan başlayan söhbətlər.",
+        "leads": "Meta-nın reklam üçün saydığı potensial müştərilər. Bu, ChatbotX-in saydığı telefon nömrələri ilə eyni deyil.",
+        "purchaseRoas": "Alış dəyəri xərcə bölünür, şəbəkənin rəqəmlərinə görə.",
+        "revenuePerSpend": "ChatbotX-dəki gəlir bölünsün xərcə, eyni valyutada.",
+        "conversions": "Google-un saydığı konversiyalar: yalnız Konversiyalar sütununa daxil olan əməliyyatlar. Google konversiyanın bir hissəsini aid edə bilər. Cəm yalnız bir şəbəkə seçiləndə göstərilir.",
+        "conversionsValue": "Bu konversiyaların Google-a görə dəyəri, reklam hesabının valyutasında. Cəm yalnız bir şəbəkə seçiləndə göstərilir.",
+        "allConversions": "Google-un reklam üçün qeydə aldığı hər konversiya əməliyyatı, Konversiyalara daxil olmayanlar da. Cəm yalnız bir şəbəkə seçiləndə göstərilir.",
+        "tiktokDirectMessageConversations": "TikTok-un reklama aid etdiyi TikTok birbaşa mesaj söhbətləri. Mesajlaşma tətbiqi rəqəminə və ya ChatbotX söhbətlərinə əlavə edilmir.",
+        "tiktokMessagingAppConversations": "TikTok-un reklama aid etdiyi, mesajlaşma tətbiqində (Messenger, WhatsApp, Zalo, LINE...) başlayan söhbətlər. TikTok birbaşa mesaj rəqəminə əlavə edilmir."
+      },
+      "row": {
+        "unknownAd": "Reklam naməlumdur",
+        "unknownCampaign": "Kampaniya naməlumdur",
+        "adWithId": "{network} reklamı {id}",
+        "googleAdWithId": "Google reklamı {adId} · reklam qrupu {adGroupId}",
+        "campaignWithId": "{network} kampaniyası {id}",
+        "noNetwork": "Reklam şəbəkəsi naməlumdur",
+        "adSetWithId": "{network} reklam dəsti {id}",
+        "unknownAdSet": "Naməlum reklam dəsti",
+        "performanceMax": "Performance Max: Google-da bunun üçün reklam qrupu və ya reklam yoxdur.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google reklam qrupu {id}"
+      },
+      "missing": {
+        "noNetwork": "Klik hansı reklam şəbəkəsindən gəldiyini bildirmədi.",
+        "notConnected": "{network} qoşulmayıb, ona görə rəqəm yoxdur.",
+        "unavailable": "{network} rəqəmlərini indi oxumaq mümkün olmadı.",
+        "notReturned": "{network} seçilmiş aralıqda bu sətir üçün rəqəm qaytarmadı.",
+        "acrossNetworks": "Şəbəkələr arasında toplanmır. Yekunu görmək üçün bir şəbəkə seçin.",
+        "noNetworkData": "Bu sətir üçün reklam şəbəkəsi rəqəmi yoxdur.",
+        "unsupported": "{network} bu rəqəmə malik deyil.",
+        "unsupportedHere": "{network} bu rəqəmə yalnız burada malikdir: {levels}.",
+        "notReadYet": "ChatbotX {network} rəqəmlərini hələ oxuya bilmir.",
+        "narrowed": "{network} yalnız bütün kampaniya üçün rəqəm verir, ona görə kanal və ya gələnlər qutusu filtri ilə göstərilmir.",
+        "summedAds": "Kanal və ya gələnlər qutusu filtri ilə bu sətir reklamlarının cəmidir, ona görə əhatə olunan insanların sayı mövcud deyil.",
+        "noBudget": "Bu səviyyədə büdcə təyin olunmayıb.",
+        "otherCurrency": "Gəlir və xərc fərqli valyutalardadır, ona görə bölünə bilməz.",
+        "severalCurrencies": "Xərc bir neçə valyutadadır, ona görə sifarişlərə bölünmür.",
+        "noTotal": "Büdcələr toplanmır.",
+        "noTotalReach": "Toplanmır: bir şəxs bir neçə reklam görə bilər.",
+        "reachRangeTooLong": "{network} əhatəni yalnız 92 günə qədər olan dövrlər üçün verir.",
+        "reachReadInParts": "{network} 365 gündən uzun dövrləri iki hissədə oxuyur, ona görə əhatə olunan insanlar toplana bilməz."
+      },
+      "coverage": {
+        "title": "Bəzi reklam şəbəkəsi rəqəmləri çatışmır. Bizim öz rəqəmlərimiz tamdır.",
+        "titleSelection": "Bəzi reklam şəbəkəsi rəqəmləri çatışmır, buna görə həmin reklam hesabları üçün bizim rəqəmlərimiz də natamam ola bilər.",
+        "item": "{network}: {reason}",
+        "notConnected": "qoşulmayıb",
+        "stale": "{time} tarixli rəqəmlər",
+        "retryAfter": "{minutes} dəq sonra yenidən cəhd edin.",
+        "partial": "{count, plural, =0 {reklam hesabları siyahısı natamamdır} one {# reklam hesabı oxuna bilmədi} other {# reklam hesabı oxuna bilmədi}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reklam şəbəkəsinin rəqəmlərini görmək üçün yenidən qoşun",
+          "adAccountNotFound": "reklam hesabı tapılmadı",
+          "accountThrottled": "şəbəkə hələlik girişi məhdudlaşdırır",
+          "appThrottled": "şəbəkə hələlik girişi məhdudlaşdırır",
+          "rateLimited": "şəbəkə hələlik girişi məhdudlaşdırır",
+          "providerUnavailable": "şəbəkə cavab vermir",
+          "tooManyAds": "oxumaq üçün çox reklam var",
+          "tooMuchData": "oxumaq üçün çox məlumat var",
+          "rangeTooOld": "şəbəkədə bu qədər geriyə məlumat yoxdur",
+          "notSupported": "onun rəqəmlərini hələ oxuya bilmirik"
+        }
+      },
+      "wholeDays": "Tam günlərlə sayılıb: {from} – {to}.",
+      "infoTip": {
+        "title": "Bu səhifə necə sayır",
+        "body": "Meta, Google və TikTok bir qaydaya əməl edir: söhbət, telefon nömrəsi və ya sifariş müştərinin 7 gün ərzindəki ən son reklam klikinə aid edilir. Sayımın başlamasından əvvəlki günlərdə \"-\" göstərilir.",
+        "dismiss": "Anladım",
+        "linkClicks": "Meta klik sütunları artıq link kliklərindən istifadə edir (daha az klik, daha aşağı CTR, daha yüksək CPC)."
+      },
+      "sortCurrency": "Valyuta üzrə sırala",
+      "noMatch": "Filtrlərə uyğun heç nə yoxdur",
+      "notCountedTitle": "Bu dövr üçün sayılmayıb",
+      "tooLarge": {
+        "title": "Bu hesabat çox böyükdür",
+        "tooManyRows": "10.000-dən çox sətri var. Tarix aralığını, şəbəkəni, kanalı və ya gələnlər qutularını daraltın.",
+        "rangeTooLong": "Aralıq 366 gündən uzundur. Daha qısa aralıq seçin."
+      },
+      "rowActions": {
+        "seeContacts": "Bu reklama klikləyən kontaktlara bax",
+        "seeContactsUnavailable": "Klik edən kontaktları göstərmək mümkün deyil: bu reklamın çox sayda kreativi var"
+      },
+      "budget": {
+        "daily": "Gündəlik",
+        "lifetime": "Bütün müddət",
+        "of": {
+          "campaign": "Kampaniya büdcəsi",
+          "adSet": "Reklam dəsti büdcəsi"
+        },
+        "shared": "Ortaq büdcə · {count, plural, one {# kampaniya} other {# kampaniya}}"
+      },
+      "status": {
+        "delivery": "Yayım: {status}",
+        "review": "{count, plural, one {# yoxlama qeydi} other {# yoxlama qeydi}}"
+      },
+      "drill": {
+        "label": "Süzgəc",
+        "clear": "Təmizlə"
+      },
+      "summedAdsNote": "Kanal və ya gələnlər qutusu filtri ilə kampaniyanın və ya reklam dəstinin şəbəkə rəqəmləri uyğun reklamlarının cəmidir, ona görə əhatə və tezlik göstərilmir.",
+      "performanceMaxNote": "Google Performance Max kampaniyalarının ({count}) reklam qrupu və ya reklamı yoxdur, ona görə bu tabın cəmi Kampaniyalardan azdır.",
+      "tiktokNote": "TikTok: GMV Max kampaniyaları daxil deyil (TikTok onları ayrıca hesabat verir), alışlar isə yalnız veb-sayt alışlarıdır.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Uyğunlaşan axtarış reklamı",
+        "EXPANDED_TEXT_AD": "Genişləndirilmiş mətn reklamı",
+        "TEXT_AD": "Mətn reklamı",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dinamik axtarış reklamı",
+        "CALL_AD": "Zəng reklamı",
+        "RESPONSIVE_DISPLAY_AD": "Uyğunlaşan displey reklamı",
+        "SHOPPING_PRODUCT_AD": "Alış-veriş reklamı",
+        "APP_AD": "Tətbiq reklamı"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {reklam} other {reklam}}",
+        "campaign": "{count, plural, one {kampaniya} other {kampaniya}}",
+        "adSet": "{count, plural, one {reklam dəsti} other {reklam dəsti}}",
+        "adGroup": "{count, plural, one {reklam qrupu} other {reklam qrupu}}"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Sütunları fərdiləşdir",
+      "title": "Sütunları fərdiləşdir",
+      "description": "Reklamlar cədvəlində göstərilən sütunları seçin. Dəyişikliklər avtomatik saxlanılır.",
+      "presets": "Hazır dəstlər",
+      "preset": {
+        "performance": "Performans",
+        "leads": "Potensial müştərilər",
+        "sales": "Satışlar",
+        "messages": "Mesajlar",
+        "delivery": "Yayım"
+      },
+      "shown": "Göstərilən ({count})",
+      "reorderHint": "Sıranı dəyişmək üçün sürüşdürün. Klaviaturada: tutacağı fokuslayın, Boşluq düyməsini basın, sonra ox düymələrindən istifadə edin.",
+      "move": "{column} köçür",
+      "search": "Sütun axtar"
+    },
+    "viewPreferences": {
+      "reset": "Sıfırla",
+      "done": "Hazır",
+      "saveError": "Görünüşünüz saxlanılmadı. Yenidən cəhd edin."
+    },
+    "overviewCards": {
+      "label": "İcmal kartları",
+      "edit": "Kartları redaktə et",
+      "networkLeftOut": "{networks} məlumatları daxil deyil.",
+      "networkNone": "Hələ heç bir reklam şəbəkəsindən məlumat yoxdur."
+    },
+    "output": {
+      "download": "CSV yüklə",
+      "downloading": "Yüklənir…",
+      "print": "Çap et",
+      "downloadFailed": "Fayl yüklənmədi. Yenidən cəhd edin.",
+      "tooLarge": {
+        "tooManyRows": "Hesabatda 10.000-dən çox sətir var. Yükləmək üçün aralığı, şəbəkəni, kanalı və ya gələnlər qutularını daraldın.",
+        "rangeTooLong": "Aralıq 366 gündən uzundur. Yükləmək üçün daha qısa aralıq seçin.",
+        "fileTooLarge": "Fayl 8 MB-dan böyük olacaq. Daha az sütun və ya daha qısa aralıq seçin."
+      },
+      "printSummary": {
+        "dates": "Tarixlər",
+        "search": "Axtarış",
+        "allInboxes": "Bütün gələnlər qutuları"
+      }
+    },
+    "entity": {
+      "statusColumn": "Aç/Bağla",
+      "select": "{name} seç",
+      "turnOnRow": "{name} aç",
+      "turnOffRow": "{name} bağla",
+      "wait": "Yenidən dəyişməzdən əvvəl {seconds} san gözləyin",
+      "status": {
+        "failed": "Dəyişiklik göndərilmədi. Yenidən cəhd edin."
+      },
+      "result": {
+        "updated": "Dəyişdirildi",
+        "unchanged": "Artıq bu vəziyyətdədir",
+        "rejected": "Dəyişdirilmədi",
+        "unverified": "Təsdiqlənmədi: yenidən cəhd etməzdən əvvəl statusu yoxlayın"
+      },
+      "code": {
+        "invalidId": "yanlış ID",
+        "notFound": "qoşulmuş reklam hesablarınızda tapılmadı",
+        "notConnected": "reklam şəbəkəsi qoşulmayıb",
+        "notSupported": "bu şəbəkə burada hələ bunu edə bilmir",
+        "inventoryUnavailable": "reklam hesabı indi oxunmur",
+        "tooSoon": "30 saniyədən az əvvəl dəyişdirilib",
+        "throttled": "şəbəkə girişi məhdudlaşdırır: sonra cəhd edin",
+        "permissionMissing": "bağlantının icazəsi yoxdur",
+        "reconnectRequired": "reklam şəbəkəsini yenidən qoşun",
+        "providerRejected": "şəbəkə dəyişikliyi rədd etdi",
+        "providerUnavailable": "şəbəkə cavab vermir",
+        "writeUnconfirmed": "şəbəkə dəyişikliyi təsdiqləmədi",
+        "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı"
+      },
+      "bulk": {
+        "label": "Seçilmiş sətirlər",
+        "selected": "{count, plural, one {# sətir seçildi} other {# sətir seçildi}}",
+        "max": "Bir dəfəyə ən çox {max} sətir",
+        "turnOn": "Aç",
+        "turnOff": "Bağla",
+        "clear": "Seçimi təmizlə"
+      },
+      "confirm": {
+        "title": "{count} {noun} açılsın?",
+        "body": "Açıldıqdan sonra reklam büdcənizi dərhal xərcləməyə başlaya bilər.",
+        "action": "Aç"
+      },
+      "advice": {
+        "label": "{count, plural, one {Təkmilləşdirmə lazımdır} other {Təkmilləşdirmə lazımdır (#)}}",
+        "open": "{name} üçün reklam şəbəkəsinin tövsiyələri ({count})",
+        "title": "Təkmilləşdirmə lazımdır",
+        "openInNetwork": "Reklam şəbəkəsində aç",
+        "source": "Tövsiyələri reklam şəbəkəsi göndərir, biz yox.",
+        "noText": "Reklam şəbəkəsi bu tövsiyə ilə təsvir göndərməyib."
+      }
+    },
+    "trackingLinks": {
+      "create": "Link yarat",
+      "note": "Hələ qoşa bilmədiyimiz şəbəkələr üçün: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Hələ izləmə linki yoxdur.",
+      "deleted": "Link silindi",
+      "deleteTitle": "Bu link silinsin?",
+      "deleteBody": "Onun xərc qeydləri də silinir. Artıq sayılmış müştərilər hesabatda reklam adı olmadan qalır.",
+      "linkUnavailable": "Bu gələn qutusu artıq linki yarada bilmir (bağlantı kəsilib və ya səhifə, nömrə ya da bot adı yoxdur).",
+      "columns": {
+        "ad": "Reklam",
+        "network": "Şəbəkə",
+        "inbox": "Qəbul edən gələnlər qutusu",
+        "actions": "Əməliyyatlar"
+      },
+      "actions": {
+        "copy": "Linki kopyala",
+        "costs": "Xərclər",
+        "viewReport": "Ads hesabatında bax",
+        "menuAria": "{name} üçün əməliyyatlar"
+      },
+      "form": {
+        "title": "İzləmə linki yarat",
+        "description": "Hər müştərinin hansı reklamdan yazdığını görmək üçün linki reklamınıza yapışdırın.",
+        "name": "Reklamın adı",
+        "namePlaceholder": "Zalo yanvar bannerı",
+        "campaign": "Kampaniya adı",
+        "network": "Reklam şəbəkəsi",
+        "inbox": "Qəbul edən gələnlər qutusu",
+        "inboxPlaceholder": "Gələn qutusu seçin",
+        "noInbox": "Hələ heç bir gələnlər qutusu izləmə linki daşıya bilmir. Əvvəlcə Messenger, Instagram, WhatsApp, Telegram, LINE və ya Zalo gələnlər qutusunu qoşun.",
+        "noTelegramInbox": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Əvvəlcə Telegram gələnlər qutusu qoşun.",
+        "greeting": "Salamlama",
+        "greetingHint": "Müştəri linki açanda Zalo çat qutusuna avtomatik yazılır. Maksimum {max} simvol.",
+        "greetingPreview": "Linkin önbaxışı"
+      },
+      "ready": {
+        "title": "Link hazırdır",
+        "paste": "Bu linki reklama yapışdırın:",
+        "counted": "Linkə toxunub sonra mesaj göndərən müştərilər bu reklam üçün sayılır.",
+        "visibleRef": "Müştərinin mesaj qutusunda \"/ref-…\" görünəcək. O, bunu dəyişmədən göndərməlidir.",
+        "telegramBot": "Telegram Ads Telegram botuna yönləndirməlidir.",
+        "done": "Hazırdır"
+      },
+      "cost": {
+        "title": "Xərci daxil et",
+        "from": "Başlanğıc tarix",
+        "to": "Son tarix",
+        "amount": "Məbləğ",
+        "currency": "Valyuta",
+        "hint": "Məbləğ seçilmiş günlərə bərabər bölünür, qalıq son günə əlavə olunur.",
+        "saved": "Xərc yadda saxlanıldı"
+      },
+      "costs": {
+        "title": "Xərclər",
+        "empty": "Hələ xərc daxil edilməyib.",
+        "range": "{from} - {to}",
+        "deleted": "Xərc qeydi silindi",
+        "deleteTitle": "Bu xərc qeydi silinsin?",
+        "deleteBody": "Bu günlərin xərci hesabatdan çıxarılır."
+      },
+      "errors": {
+        "channelUnsupported": "Bu kanal izləmə linki daşıya bilmir.",
+        "nameTaken": "Başqa link artıq bu adı daşıyır.",
+        "limit": "İzləmə linki limitinə çatıldı.",
+        "invalidDates": "Tarixlər yararsızdır: son tarix başlanğıc tarixindən əvvəl ola bilməz.",
+        "invalidAmount": "Məbləğ yararsızdır.",
+        "overlap": "Bir xərc qeydi bu günlərin bir hissəsini artıq əhatə edir.",
+        "currencyMismatch": "Bu linkin xərci başqa valyutadadır. Eyni valyutadan istifadə edin.",
+        "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+        "telegramNeedsBot": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Telegram gələnlər qutusu seçin.",
+        "invalidDate": "Düzgün tarix daxil edin.",
+        "greetingNeedsZalo": "Salamlama yalnız Zalo gələn qutusuna aparan linkdə olur."
+      },
+      "edit": {
+        "title": "İzləmə linkini redaktə et",
+        "saved": "Link yadda saxlanıldı"
       }
     }
   },
@@ -6402,6 +6788,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Qoşulma üsulu:",
+      "connectedWithFacebookLogin": "Facebook girişi",
+      "updateToken": "Tokeni yenilə",
+      "switchToSystemUser": "System User-ə keç",
+      "connect": {
+        "manualOption": "System User giriş tokeni ilə əl ilə qoşulma",
+        "assignPages": "Accounts → Pages → Səhifəniz → Assign people. System User-i seçin və Messages and calls ilə Community activity-ni aktiv edin ({brand}-dən post dərc edirsinizsə, Content də).",
+        "generateToken": "System users → Generate token. Tətbiqi seçin, Expiration-u Never edin və bunları seçin:",
+        "pasteToken": "Tokeni kopyalayın (Meta onu yalnız bir dəfə göstərir) və aşağıya yapışdırın.",
+        "selectPages": "Səhifələri seçin",
+        "guideTitle": "Meta Business Suite-də quraşdırın (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Admin səlahiyyətli system user yaradın (və ya mövcud birini seçin), sonra Assign assets → Apps → Meta tətbiqiniz."
+      },
+      "permissions": {
+        "copy": "İcazələri kopyala",
+        "advancedTitle": "Qabaqcıl: əlavə icazələr (könüllü)",
+        "advancedDescription": "Bunları da seçin ki, sonradan yeni token lazım olmasın. Birini buraxsanız, yalnız həmin funksiya söndürülür.",
+        "recommended": "Tövsiyə olunur · Facebook girişi ilə eyni",
+        "addOns": "Əlavələr · yalnız istifadə etsəniz",
+        "notListed": "Meta-nın siyahısında yoxdur? Əvvəlcə onu tətbiqinizin istifadə halına əlavə edin."
+      },
+      "features": {
+        "readComments": "Şərhləri oxu",
+        "manageComments": "Şərhlərə cavab ver, bəyən və gizlət",
+        "publishPosts": "Post dərc et",
+        "pageAds": "Səhifə reklamları",
+        "utilityMessages": "Utility mesajları",
+        "businessAssets": "Biznes aktivləri",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta kataloqu"
+      },
+      "ownApp": {
+        "webhookHint": "developers.facebook.com → tətbiqiniz → Use cases → Messenger → Webhooks bölməsində bu iki dəyəri təyin edin. Göndərmə dərhal işləyir; mesajları içəri gətirən webhook-dur.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Bu sahələrə abunə olun",
+        "webhookTitle": "Bu webhook-u Meta tətbiqinizdə təyin edin",
+        "unsignedWebhookNotice": "{brand} bu tətbiqin webhook-larında Meta imzasını yoxlamır, ona görə Callback URL-i gizli saxlayın."
+      },
+      "token": {
+        "label": "System User giriş tokeni",
+        "placeholder": "Tokeni yapışdırın",
+        "verify": "Tokeni yoxla"
+      },
+      "preview": {
+        "app": "Tətbiq",
+        "type": "Növ",
+        "expires": "Bitmə vaxtı",
+        "expiresNever": "Never",
+        "expiresUnknown": "Meta tərəfindən bildirilməyib",
+        "expiresWarning": "Bu tokenin müddəti bitir. Müddət bitəndə onun Səhifələri işləməyi dayandırır və yenilənə bilməz. Expiration-u Never etməklə yenisini yaradın.",
+        "required": "Tələb olunan icazələr",
+        "allGranted": "Hamısı verilib",
+        "permissionsUnknown": "Meta icazələri bildirmədi",
+        "notGranted": "Verilməmiş əlavə icazələr",
+        "notGrantedHint": "Məcburi deyil: Səhifə qoşulur və mesajlaşma normal işləyir. Yalnız aşağıdakı əlavə funksiyalar söndürülü qalır; birini istifadə etmək üçün onun icazəsini daxil edən yeni token yaradın və Tokeni yenilə seçin."
+      },
+      "pages": {
+        "title": "Bu System User-in çıxış əldə edə bildiyi Səhifələr",
+        "empty": "Bu System User-ə hələ heç bir Səhifə təyin edilməyib. Səhifəni təyin edin (addım 2), sonra yenidən yoxlayın.",
+        "hint": "Burada görünməyən Səhifə hələ System User-ə təyin edilməyib (addım 2).",
+        "ready": "Qoşulmağa hazırdır",
+        "thisWorkspace": "Artıq burada qoşulub",
+        "otherWorkspace": "Başqa iş sahəsində qoşulub",
+        "missingTask": "Səhifəni Messages and calls ilə təyin edin",
+        "missingPageToken": "Meta Səhifə tokeni vermədi"
+      },
+      "update": {
+        "title": "System User tokenini yenilə",
+        "description": "{page}. Business Suite → System users → Generate token bölməsindən yeni token yapışdırın. Səhifə qoşulu qalır; yalnız token dəyişir.",
+        "switchTitle": "System User-ə keç",
+        "switchDescription": "{page} Facebook girişi ilə qoşulub. Eyni Meta tətbiqi üçün System User tokeni yapışdırın ki, ayırmadan keçirilsin və məhdudlaşdırılmış profil onu artıq pozmasın.",
+        "moreFeaturesHint": "Daha çox funksiya lazımdır? Yaradarkən əlavə icazələri seçin.",
+        "sameApp": "Eyni tətbiq",
+        "appMatches": "{appId} · uyğundur",
+        "pageAssigned": "Bu Səhifə hələ də təyin edilib",
+        "yes": "Bəli",
+        "no": "Xeyr",
+        "newlyGranted": "Yeni verilib",
+        "noLongerGranted": "Artıq verilmir",
+        "stillMissing": "Hələ də çatışmır",
+        "permissions": "İcazələr",
+        "permissionsUnknown": "Meta bu tokenin icazələrini bildirmədi, buna görə müqayisə etmək olmur.",
+        "alsoOthers": "Eyni System User ilə qoşulmuş {count, plural, one {# digər Səhifə} other {# digər Səhifə}} üçün də bu tokendən istifadə et",
+        "save": "Tokeni saxla",
+        "saved": "Token yeniləndi",
+        "close": "Bağla"
+      },
+      "outcomes": {
+        "quotaExceeded": "Yenilənmədi. Planınızın kanal limiti bu Səhifəni dayandırdı; digər Səhifələr yenilənib.",
+        "failed": "Yenilənmədi. Bu Səhifədə gözlənilməz xəta baş verdi; digər Səhifələr yenilənib.",
+        "updated": "Yeniləndi",
+        "subscriptionFailed": "Token saxlanıldı, lakin Meta-nın webhook abunəliyi alınmadı, ona görə mesajlar çatmaya bilər. Yenidən cəhd etmək üçün eyni tokeni bir daha saxlayın.",
+        "notListed": "Bu Səhifə tokenin Səhifə siyahısında yoxdur. Onu System User-ə təyin edin.",
+        "missingTask": "Səhifəni System User-ə Messages and calls ilə təyin edin.",
+        "missingPageToken": "Meta bu Səhifə üçün Səhifə tokeni vermədi.",
+        "conflict": "Yenilənmədi. Saxlayarkən Səhifə dəyişdi; yenidən cəhd edin."
+      },
+      "conflicts": {
+        "gone": "Yenilənmədi. Səhifə ayrılıb.",
+        "appChanged": "Yenilənmədi. Meta tətbiqi dəyişib; Səhifəni ayırıb yenidən qoşun.",
+        "systemUserChanged": "Yenilənmədi. Bu Səhifə fərqli System User istifadə edir.",
+        "credentialChanged": "Yenilənmədi. Saxlayarkən Meta tətbiqinin məlumatları dəyişdi; yenidən cəhd edin.",
+        "modified": "Yenilənmədi. Saxlayarkən Səhifə dəyişdi; yenidən cəhd edin."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Bu token bu Səhifənin və ya hesabın istifadə etdiyi Meta tətbiqindən fərqli tətbiqə aiddir. Onu düzgün tətbiq üçün yaradın.",
+        "tokenInvalid": "Meta bu tokeni rədd etdi. O etibarsızdır, müddəti bitib və ya ləğv edilib: yenisini yaradıb yenidən yapışdırın.",
+        "tokenNotSystemUser": "Bu System User tokeni deyil. Business Suite → System users bölməsində System User üçün token yaradın.",
+        "tokenMissingScopes": "Tokendə tələb olunan icazələr çatışmır: {scopes}. Onları seçərək yeni token yaradın.",
+        "appCredentialsInvalid": "{brand}-in bu iş sahəsi üçün istifadə etdiyi Meta tətbiqi düzgün qurulmayıb. Dəstək ilə əlaqə saxlayın.",
+        "providerUnavailable": "Meta hazırda cavab vermir. Heç nə dəyişməyib; bir azdan yenidən cəhd edin.",
+        "systemUserMismatch": "Bu Səhifə fərqli System User ilə qoşulub. Onu ayırın və bu tokenlə yenidən qoşun.",
+        "ownAppChanged": "Bu Səhifə qoşularkən Meta tətbiqi dəyişdi. Yenidən cəhd edin.",
+        "ownAppInUse": "Meta tətbiqiniz {count, plural, one {# Səhifə} other {# Səhifə}} tərəfindən istifadə olunur. Başqa Meta tətbiqinin tokenini qoşmazdan əvvəl onların bağlantısını ayırın.",
+        "manualTokenUpdateRequired": "Bu Səhifə yapışdırılmış System User tokeni istifadə edir. Yenidən daxil olmaq əvəzinə tokeni yeniləyin.",
+        "connectSessionLimitReached": "Bu iş sahəsində çox sayda qoşulma gözləyir. Əvvəlcə birini tamamlayın və ya ləğv edin.",
+        "tokenForAnotherAppNamed": "Bu token {appName} Meta tətbiqinə (ID {appId}) məxsusdur, bu hesabın və ya Səhifənin istifadə etdiyi tətbiqə yox. Tətbiqi əlavə etmək üçün iş sahəsinin sahibindən bu tokeni bir dəfə yoxlamasını xahiş edin."
+      }
     }
   },
   "omnichannel": {
@@ -6745,6 +7255,11 @@
       "moreSettings": "Əlavə parametrlər",
       "goToInbox": "Ora keç",
       "multipleTitle": "WhatsApp gələnlər qutularınız hazırdır!"
+    },
+    "manualWebhook": {
+      "title": "Bu webhook-u Meta tətbiqinizdə təyin edin",
+      "subscribeFields": "Bu sahələrə abunə olun",
+      "unsignedNotice": "Bu nömrə üçün Meta App Secret konfiqurasiya edilməyib, ona görə də {brand} gələn webhook-ların imzasını yoxlamır. Callback URL-i məxfi saxlayın."
     },
     "phoneVerification": {
       "title": "WhatsApp telefon nömrəsini doğrula",
@@ -7479,7 +7994,8 @@
       "disconnected": "Ayrılıb"
     },
     "lastError": {
-      "sessionExpired": "TikTok artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu TikTok tətbiqi ilə skan edin."
+      "sessionExpired": "TikTok artıq bu girişi qəbul etmir (çıxış edilib və ya müddəti bitib). Yenidən qoşul düyməsini basın və QR kodu TikTok tətbiqi ilə skan edin.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin."
@@ -7507,7 +8023,106 @@
         "qrNotReady": "QR kod hazırlana bilmədi. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "TikTok hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin."
+        "unknown": "TikTok hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxies this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With proxies in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Bu TikTok hesabı üçün proksi",
+      "description": "Everything this channel does on TikTok goes through a proxy: receiving and sending messages, photos and login checks. Use proxies in your country. List spares too: when the proxy in use stops working, the channel moves to the next working one.",
+      "column": "Proksi",
+      "edit": "Proksi",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Saxlanmış proksilər:",
+      "inUse": "İstifadədə",
+      "listLabel": "Proksi ünvanları (hər sətirdə bir)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Üstünlük sırası: ilk işləyən istifadə olunur, qalanları ehtiyatdır. 10-a qədər.",
+      "tooMany": "{max}-a qədər proksi.",
+      "test": "Yoxla",
+      "lineOk": "Sətir {line}: TikTok-ya çatmaq olur ({ms} ms).",
+      "lineFailed": "Sətir {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Proksi ünvanı düzgün deyil. http://istifadəçi:parol@IP:port formasından istifadə edin.",
+        "blocked": "Bu ünvan şəxsi və ya daxilidir, istifadə edilə bilməz.",
+        "unreachable": "Bu ünvanda heç nə cavab vermir. IP və portu yoxlayın.",
+        "authFailed": "İstifadəçi adı və ya parol səhvdir.",
+        "rejected": "Proksi TikTok-ya qoşulmağı rədd etdi.",
+        "tiktokUnreachable": "Proksi TikTok-ya çata bilmədi.",
+        "timeout": "Proksi vaxtında cavab vermədi."
+      },
+      "testFirst": "Saxlamazdan əvvəl proksiləri yoxlayın: ən azı biri işləməlidir.",
+      "save": "Yadda saxla",
+      "saved": "Proxies saved",
+      "needsRescan": "Ünvan dəyişdikdən sonra TikTok bu hesabdan çıxış etdi. QR kodu yenidən skan edin.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Köhnə mesajlar",
+      "title": "Köhnə mesajları sinxronlaşdır",
+      "description": "Bu hesabın TikTok təkbətək söhbətlərini kontaktlar və orijinal vaxtlarla birlikdə gələnlər qutusuna idxal edin.",
+      "noteWindow": "90 günə qədər geriyə, ən çoxu son 500 söhbət. Qrup söhbətləri ötürülür.",
+      "noteNoAutomation": "Köhnə mesajlar heç vaxt axın, açar söz qaydası, AI cavabı və ya bildiriş başlatmır, gələnlər qutusunda olan mesajlar təkrarlanmır.",
+      "noteListener": "Hesab qoşulu olduqda bir dəqiqə ərzində başlayır və hesab işarələnməsin deyə TikTok sorğuları arasında fasilə verir, ona görə çox söhbət vaxt apara bilər. Bu pəncərəni bağlaya bilərsiniz.",
+      "aiReads": "AI köhnə mesajları oxusun",
+      "start": "Sinxronlaşdırmanı başlat",
+      "startAgain": "Yenidən sinxronlaşdır",
+      "stop": "Sinxronlaşdırmanı dayandır",
+      "close": "Bağla",
+      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
+      "progress": "{total} söhbətdən {done}",
+      "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
+      "sessionExpired": "TikTok artıq bu hesabın girişini qəbul etmir. QR kodu yenidən skan edin, sonra yenidən sinxronlaşdırın.",
+      "status": {
+        "waiting": "Hesabın qoşulması gözlənilir",
+        "listing": "Söhbət siyahısı oxunur",
+        "running": "Mesajlar idxal edilir",
+        "succeeded": "Hazırdır",
+        "partial": "Hazırdır, bəzi söhbətlər alınmadı",
+        "failed": "Uğursuz oldu"
       }
     }
   },
@@ -10733,7 +11348,7 @@
   },
   "contactAdReferrals": {
     "title": "Reklam tarixçəsi",
-    "empty": "Bu kontakt üçün hələ reklam klikləri qeydə alınmayıb."
+    "empty": "Bu kontakt hələ heç bir reklama klik etməyib."
   },
   "contactTouchpoints": {
     "title": "Bunun vasitəsilə qoşulub",
@@ -10763,10 +11378,10 @@
   },
   "adsReferralStats": {
     "title": "Reklam üzrə kontaktlar",
-    "description": "Hər reklamın çatdığı kontaktlar və kliklərinə aid edilən konversiyalar. İzləmə başlayandan bəri olan kliklər sayılır.",
+    "description": "İzləmə başlayandan bəri hər reklama aid edilən kontaktlar və konversiyalar.",
     "ad": "Reklam",
     "contacts": "Kontaktlar",
-    "firstTouch": "İlk təmas",
+    "firstTouch": "İlk klik",
     "leads": "Potensial müştərilər",
     "purchases": "Alışlar",
     "revenue": "Gəlir",
@@ -12231,14 +12846,15 @@
       "description": "Brendinizi qeyd edən yaradıcının paylaşımını reklam kimi işə salmaq üçün seçin. Reklam söndürülmüş halda yaradılır və yalnız siz yandırdıqda işləyir.",
       "postsLabel": "Yaradıcı paylaşımları",
       "emptyTitle": "Hələ paylaşım yoxdur",
-      "emptyHint": "Yaradıcı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya sizi paylaşımda əməkdaşlığa dəvət etdikdə paylaşımlar burada görünür.",
+      "emptyHint": "Yaradıcı Instagram hesabınızı ödənişli tərəfdaş kimi qeyd etdikdə və ya əməkdaşlığa dəvət etdikdə və paylaşımda reklama icazə verdikdə paylaşımlar burada görünür.",
       "viewPost": "Paylaşıma bax",
       "ready": "Reklam üçün hazırdır",
       "notReady": "Reklam üçün əlçatan deyil",
       "reasons": {
         "pending": "Yaradıcı bu paylaşım üçün reklamı hələ təsdiqləməyib.",
         "revoked": "Yaradıcı bu paylaşım üçün reklam icazəsini geri götürüb.",
-        "other": "Meta bu paylaşımla reklama hələ icazə vermir."
+        "other": "Meta bu paylaşımla reklama hələ icazə vermir.",
+        "copyrightedMusic": "Bu paylaşımda müəllif hüquqları ilə qorunan musiqi var, ona görə reklam kimi işləyə bilməz."
       },
       "loadMore": "Daha çox yüklə",
       "loadFailed": "Yaradıcı paylaşımları yüklənmədi.",
@@ -12249,10 +12865,18 @@
         "nameRequired": "Reklam üçün ad daxil edin.",
         "nameTooLong": "Ən çox 120 simvol istifadə edin.",
         "budgetRequired": "0-dan böyük büdcə daxil edin.",
-        "countriesRequired": "Ən azı bir ölkə seçin."
+        "countriesRequired": "Ən azı bir ölkə seçin.",
+        "budgetDecimals": "{currency} üçün çox onluq rəqəm var."
       },
       "createDraft": "Reklam yarat",
-      "created": "Tərəfdaşlıq reklamı yaradıldı. O söndürülüb və yalnız siz yandırdıqda işləyir."
+      "created": "Tərəfdaşlıq reklamı yaradıldı. O söndürülüb və yalnız siz yandırdıqda işləyir.",
+      "lookup": {
+        "placeholder": "Paylaşım linki və ya reklam kodu",
+        "find": "Tap",
+        "invalid": "Instagram paylaşım linkini və ya reklam kodunu daxil edin.",
+        "notFound": "Paylaşım tapılmadı. Linki və ya kodu yoxlayın və yaradıcının buna reklama icazə verdiyindən əmin olun."
+      },
+      "defaultName": "Tərəfdaşlıq @{creator} {date}"
     },
     "insights": {
       "title": "Performans",
@@ -15867,9 +16491,6 @@
     "addMedia": "Foto və ya video əlavə et",
     "removeDestination": "Təyinatı sil",
     "customise": "Bu kanal üçün fərdiləşdir",
-    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
-    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
-    "backToSharedConfirm": "Ümumi məzmundan istifadə et",
     "usesSharedContent": "Ortaq məzmundan istifadə edir",
     "channelText": "Bu kanal üçün mətn",
     "channelTextPlaceholder": "Ortaq mətndən istifadə üçün boş saxlayın",
@@ -16216,7 +16837,10 @@
     "removedOn": "Silinib {time}",
     "dueOn": "Vaxtı {time}",
     "viewOnNetwork": "{network} üzərində bax",
-    "settingsTitle": "Post parametrləri"
+    "settingsTitle": "Post parametrləri",
+    "backToSharedTitle": "Ümumi məzmundan yenidən istifadə edilsin?",
+    "backToSharedBody": "Bu kanalın öz mətni və faylları silinəcək və o, ümumi məzmunu paylaşacaq. Fərdiləşdirməni yenidən açdıqda ümumi məzmundan başlayır.",
+    "backToSharedConfirm": "Ümumi məzmundan istifadə et"
   },
   "postCommentVariables": {
     "group": "Post şərhi",
@@ -18662,6 +19286,7 @@
     "never": "Heç vaxt bitmir",
     "tokenValid": "Etibarlı",
     "tokenInvalid": "Etibarsız",
+    "webhookUrlNotVerifiable": "Öz tətbiqiniz üçün yoxlanıla bilmir. Mesajlar gəlirsə, webhook bura yönəlib.",
     "items": {
       "connection": "Bağlantı vəziyyəti",
       "totalContacts": "Kontaktların ümumi sayı",

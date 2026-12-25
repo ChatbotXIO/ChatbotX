@@ -28,10 +28,13 @@ const { authorizedGate, procedures, mocks } = vi.hoisted(() => ({
     getDailyPerformanceReport: vi.fn(),
     getAdConversationsReport: vi.fn(),
     getAdsTimeReport: vi.fn(),
+    getAdsAttributedAds: vi.fn(),
     listReportingAdAccounts: vi.fn(),
     listConnectionStatuses: vi.fn(),
     getCapiDeliverySummary: vi.fn(),
     getAdStats: vi.fn(),
+    getViewPreferences: vi.fn(),
+    updateViewPreferences: vi.fn(),
   },
 }))
 
@@ -47,7 +50,13 @@ vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},
   getCtwaFunnelPublicRequest: { and: () => ({}) },
 }))
+// The public tracking-link router is built on import; only its private twins are checked here.
+const noopChain: object = new Proxy(() => noopChain, {
+  get: () => noopChain,
+  apply: () => noopChain,
+})
 vi.mock("@/orpc", () => ({
+  workspaceTokenAuthAPIForScope: () => noopChain,
   authorizedAPI: {
     route: (config: { method: string; path: string }) => {
       const procedure: Procedure = { ...config, gates: [] }
@@ -78,11 +87,39 @@ vi.mock("@chatbotx.io/business", () => ({
     listConnectionStatuses: mocks.listConnectionStatuses,
   },
   getAdsTimeReport: mocks.getAdsTimeReport,
+  getAdsAttributedAds: mocks.getAdsAttributedAds,
   adsConversionService: {},
   getCapiDeliverySummary: mocks.getCapiDeliverySummary,
   contactReferralEventService: { getAdStats: mocks.getAdStats },
   resolveChannelAdAccountSources: vi.fn(),
   integrationFacebookAdsService: {},
+  adsViewPreferenceService: {
+    get: mocks.getViewPreferences,
+    update: mocks.updateViewPreferences,
+  },
+  adsTrackingLinkErrors: Object.fromEntries(
+    [
+      "inboxNotFound",
+      "channelUnsupported",
+      "nameTaken",
+      "tooManyLinks",
+      "trackingLinkNotFound",
+      "invalidDates",
+      "invalidAmount",
+      "overlap",
+      "currencyMismatch",
+    ].map((key) => [key, { code: key, status: 409, message: key }]),
+  ),
+  adsViewPreferencesSchema: {},
+  updateAdsViewPreferencesSchema: { and: () => ({}) },
+}))
+
+vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
+  adsTrackingLinkService: {},
+}))
+vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
+  getAdsEntityRecommendations: vi.fn(),
+  updateAdsEntityStatus: vi.fn(),
 }))
 
 await import("@/features/ads-campaign/api/private")
@@ -155,12 +192,32 @@ describe("Ads reporting private twins", () => {
     "/ads/reports/daily-performance",
     "/ads/reports/conversations",
     "/ads/reports/time",
+    "/ads/reports/attributed-ads",
     "/ads/ad-accounts",
     "/ads/connection-statuses",
     "/ads/referral-stats",
     "/ads/capi-delivery",
   ])("%s needs ads or analytics", (suffix) => {
     expect(gatesAfterMembership(suffix, "GET")).toEqual(ADS_READ)
+  })
+})
+
+describe("Tracking link private procedures", () => {
+  test.each([
+    ["POST", "/ads/tracking-links"],
+    ["PATCH", "/ads/tracking-links/{id}"],
+    ["DELETE", "/ads/tracking-links/{id}"],
+    ["POST", "/ads/tracking-links/{trackingLinkId}/cost-entries"],
+    ["DELETE", "/ads/cost-entries/{id}"],
+  ])("%s %s (a write) needs ads", (method, suffix) => {
+    expect(gatesAfterMembership(suffix, method)).toEqual(ADS)
+  })
+
+  test.each([
+    ["GET", "/ads/tracking-links"],
+    ["GET", "/ads/tracking-links/{trackingLinkId}/cost-entries"],
+  ])("%s %s (a read) needs ads or analytics", (method, suffix) => {
+    expect(gatesAfterMembership(suffix, method)).toEqual(ADS_READ)
   })
 })
 
@@ -205,6 +262,24 @@ describe("twins call the same business functions as the public procedures", () =
     expect(mocks.getAdsTimeReport).toHaveBeenCalledWith(input)
   })
 
+  test("the attributed ads twin calls the public function with the whole input", async () => {
+    const input = {
+      workspaceId: "ws-1",
+      from: "2026-12-01T00:00:00Z",
+      to: "2026-12-08T00:00:00Z",
+      level: "adSet",
+      campaignId: "c1",
+    }
+    mocks.getAdsAttributedAds.mockResolvedValue({
+      state: "tooLarge",
+      reason: "tooManyRows",
+    })
+
+    await handlerOf("/ads/reports/attributed-ads", "GET")?.({ input })
+
+    expect(mocks.getAdsAttributedAds).toHaveBeenCalledWith(input)
+  })
+
   test("the delivery read calls the public service function with the whole input", async () => {
     const input = {
       workspaceId: "ws-1",
@@ -217,5 +292,56 @@ describe("twins call the same business functions as the public procedures", () =
     await handlerOf("/ads/capi-delivery", "GET")?.({ input })
 
     expect(mocks.getCapiDeliverySummary).toHaveBeenCalledWith(input)
+  })
+})
+
+describe("Ads view preferences (personal, session-only)", () => {
+  const procedureOf = (method: string) =>
+    procedures.find(
+      (procedure) =>
+        procedure.path.endsWith("/ads/view-preferences") &&
+        procedure.method === method,
+    )
+  // A caller who smuggles another user's id into the input.
+  const call = (method: string, input: Record<string, unknown>) =>
+    (
+      procedureOf(method)?.handler as unknown as (args: {
+        input: Record<string, unknown>
+        context: unknown
+      }) => Promise<unknown>
+    )({
+      input: { workspaceId: "ws-1", userId: "someone-else", ...input },
+      context: { workspace: { id: "ws-1" }, user: { id: "me" } },
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  test.each([
+    "GET",
+    "PATCH",
+  ])("%s checks membership first, then ads or analytics", (method) => {
+    expect(procedureOf(method)?.gates).toEqual([authorizedGate, ...ADS_READ])
+  })
+
+  test("the read is keyed by the session user, never by input", async () => {
+    await call("GET", {})
+
+    expect(mocks.getViewPreferences).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      userId: "me",
+    })
+  })
+
+  test("the save is keyed by the session user and passes only the view parts", async () => {
+    const columns = { version: 1, visible: ["spend"] }
+
+    await call("PATCH", { columns })
+
+    expect(mocks.updateViewPreferences).toHaveBeenCalledWith(
+      { workspaceId: "ws-1", userId: "me" },
+      { columns, overviewCards: undefined },
+    )
   })
 })

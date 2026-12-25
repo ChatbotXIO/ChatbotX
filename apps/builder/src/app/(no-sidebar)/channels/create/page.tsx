@@ -11,6 +11,8 @@ import InboxSelectCard from "@/features/inboxes/components/inbox-select-card"
 import { CreateApiForm } from "@/features/integration-api/components/create-api-form"
 import { InstagramLoginSelect } from "@/features/integration-instagram/components/instagram-login-select"
 import { LineConnect } from "@/features/integration-line/components/line-connect"
+import { MessengerCreate } from "@/features/integration-messenger/components/messenger-create"
+import { canConnectMessenger } from "@/features/integration-messenger/lib/can-connect"
 import { SmsConnect } from "@/features/integration-sms/components/sms-connect"
 import { TelegramConnect } from "@/features/integration-telegram/components/telegram-connect"
 import { generateThreadsRedirectUri } from "@/features/integration-threads/libs/oauth"
@@ -220,13 +222,36 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     )
   }
 
-  if (selectedChannel === "messenger" && messenger && isVisible("messenger")) {
+  if (
+    selectedChannel === "messenger" &&
+    isVisible("messenger") &&
+    canConnectMessenger(messenger)
+  ) {
     // The Facebook SSO token reuse check needs to mint a `ConnectSession`
     // synchronously on a hit, which a Server Component's render can't do —
     // hand off to a Route Handler that re-checks reuse and either redirects
     // to the Page picker (session minted) or falls back to the full OAuth
-    // dialog. See that route's comment.
-    redirect(withWorkspaceQuery("/channels/create/messenger", workspaceId))
+    // dialog. See that route's comment. In a workspace the Messenger connect
+    // card comes first: Facebook login (that hand-off, only with an OAuth
+    // credential) or a pasted token (which needs no OAuth credential: an
+    // account may hold only its own Meta app).
+    const facebookLoginPath = withWorkspaceQuery(
+      "/channels/create/messenger",
+      workspaceId,
+    )
+    if (workspaceId) {
+      return (
+        <MessengerCreate
+          canLoginWithFacebook={Boolean(messenger)}
+          facebookLoginHref={facebookLoginPath}
+          workspaceId={workspaceId}
+        />
+      )
+    }
+    // Without a workspace there is nothing to connect a pasted token into yet.
+    if (messenger) {
+      redirect(facebookLoginPath)
+    }
   }
 
   if (selectedChannel === "instagram" && instagram && isVisible("instagram")) {
@@ -284,7 +309,11 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   const configuredChannels: ChannelType[] = (
     [
       ["whatsapp", whatsapp],
-      ["messenger", messenger],
+      // Inside a workspace a pasted token connects Messenger even without the platform's credential (cloud).
+      [
+        "messenger",
+        messenger || (workspaceId && canConnectMessenger(messenger)),
+      ],
       ["instagram", instagram],
       ["threads", threads],
       ["zalo", zalo],

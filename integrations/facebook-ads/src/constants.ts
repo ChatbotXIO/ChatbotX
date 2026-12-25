@@ -61,3 +61,17 @@ export const GRAPH_ERROR_CODE_INVALID_TOKEN = 190
 
 /** Row bound for reporting readers: they fetch at most this + 1 rows and flag `truncated`. */
 export const REPORTING_MAX_ROWS = 10_000
+
+/**
+ * The one `action_type` each reporting metric reads from Meta's insights arrays
+ * (`actions`, `action_values`, `purchase_roas`), named in `out/plan/ads-api-map.md`
+ * §1. `lead` is every Meta lead (labelled as Meta's number, not our contacts).
+ * The messaging conversations started metric keeps
+ * `MESSAGING_CONVERSATION_STARTED_ACTION_TYPE`.
+ */
+export const META_REPORTING_ACTION_TYPES = {
+  leads: "lead",
+  newMessagingConversations: "onsite_conversion.messaging_first_reply",
+  purchases: "omni_purchase",
+  comments: "comment",
+} as const

@@ -2,8 +2,8 @@ import { DEFAULT_API_VERSION } from "../constants"
 import {
   exchangeCodeForToken,
   FACEBOOK_OAUTH_BASE,
+  getDirectPages,
   getFacebookUser,
-  getUserPagesForPublishing,
 } from "./auth"
 import { exchangeLongLivedToken } from "./page"
 
@@ -104,7 +104,7 @@ export async function fetchCommentHelperPageToken(input: {
   )
   const [user, pages] = await Promise.all([
     getFacebookUser(userToken, version),
-    getUserPagesForPublishing(userToken, version),
+    getDirectPages(userToken, version),
   ])
   const page = pages.find((candidate) => candidate.id === input.pageId)
   if (!page?.access_token) {

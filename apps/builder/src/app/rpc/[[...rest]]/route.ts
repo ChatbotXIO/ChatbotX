@@ -6,6 +6,7 @@ import { router } from "@/routers"
 import "../../../polyfill"
 import "@/lib/feeds/register-feed-fetcher"
 import "@/lib/media/register-media-url-importer"
+import "@/features/integration-tiktok-personal/lib/register-tiktok-proxy-tester"
 import "@/features/integration-zalo-personal/lib/register-zalo-proxy-tester"
 
 const rpcHandler = new RPCHandler(router, {

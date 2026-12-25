@@ -1,5 +1,6 @@
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { TikTokError } from "tca-js"
+import { TiktokProxyBlockedError } from "./proxy"
 
 /** `ChannelError.code` of a TikTok Web session TikTok no longer accepts. */
 export const TIKTOK_SESSION_INVALID_CODE = "tiktok_personal_session_invalid"
@@ -85,6 +86,10 @@ export const toTiktokPersonalChannelError = (error: unknown): ChannelError => {
       ChannelErrorCategory.UNKNOWN,
       error.upstream,
     )
+  }
+  // The proxy's address failed the SSRF check: as unreachable as a dead one.
+  if (error instanceof TiktokProxyBlockedError) {
+    return wrap(error, error.message, ChannelErrorCategory.NETWORK_ERROR)
   }
   if (isNetworkError(error)) {
     return wrap(

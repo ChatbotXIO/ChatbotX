@@ -12,6 +12,10 @@ import { readGoogleClick } from "@chatbotx.io/utils/google-click"
 import { isTiktokAdReferral } from "@chatbotx.io/utils/referral"
 import { resolveAdReferral } from "../ads-conversion/channel-fields"
 import type { ContactActivityEntry } from "../contact-activity/service"
+import {
+  canonicalWebPage,
+  type WebClickId,
+} from "../contact-activity/web-source"
 
 /** When and through which event a referral reached us. */
 export type ReferralOccurrence = {
@@ -157,6 +161,31 @@ export const toAdTouches = (
     return touch ? [touch] : []
   })
 }
+
+/**
+ * The ad touch of a click id read from a webchat visitor's landing page
+ * (`readWebClickIds`): no ad, ad set or campaign id ("Ad unknown"), the
+ * canonical page as `sourceUrl`, and the click id as the key, so the same
+ * landing page read twice is one touch. Docs only, not checked on a real
+ * payload.
+ */
+export const toWebClickTouch = (
+  click: WebClickId,
+  input: { pageUrl: string; occurredAt: Date },
+): AdTouchValues => ({
+  provider: click.provider,
+  occurredAt: input.occurredAt,
+  adId: null,
+  campaignId: null,
+  adGroupId: null,
+  clickIdType: click.clickIdType,
+  clickId: click.clickId,
+  ref: null,
+  source: null,
+  sourceUrl: canonicalWebPage(input.pageUrl) ?? null,
+  metadata: null,
+  dedupKey: `${click.clickIdType}:${click.clickId}`,
+})
 
 // Typed by the provider enum, so a provider added to it without a line in the
 // registry's provider table fails to compile here instead of recording nothing.

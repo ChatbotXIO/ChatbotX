@@ -23,6 +23,7 @@ const BUILT = [
   "time",
   "click-to-message",
   "leads",
+  "tracking-links",
 ]
 const SOON = ["campaigns", "creatives", "audiences", "automation-rules"]
 
@@ -51,7 +52,7 @@ describe("buildAdsMenu", () => {
         "leads",
       ],
       ["creatives", "audiences"],
-      ["conversions", "automation-rules"],
+      ["conversions", "tracking-links", "automation-rules"],
       ["connections"],
     ])
   })
@@ -82,6 +83,7 @@ describe("buildAdsMenu", () => {
       "creatives",
       "audiences",
       "conversions",
+      "tracking-links",
       "automation-rules",
       "connections",
     ])
@@ -97,9 +99,16 @@ describe("buildAdsMenu", () => {
       "creatives",
       "audiences",
       "conversions",
+      "tracking-links",
       "automation-rules",
       "connections",
     ])
+  })
+
+  test("Tracking links are open to a member who may read Ads, and to nobody else", () => {
+    expect(paths(only({ analytics: true }))).toContain("tracking-links")
+    expect(paths(only({ ads: true }))).toContain("tracking-links")
+    expect(paths(NONE)).not.toContain("tracking-links")
   })
 
   test("an absent ads key is false: analytics never grants Click to Message", () => {
@@ -113,7 +122,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ flows: true, conversions: true }))).toEqual(["leads"])
   })
 
-  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Time, Conversions and Connections", () => {
+  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Ads, Time, Conversions and Connections", () => {
     const menu = buildAdsMenu(
       "w1",
       only({ superAdmin: true }),
@@ -126,8 +135,10 @@ describe("buildAdsMenu", () => {
       "ads.nav.groupSettings",
     ])
     expect(paths(only({ superAdmin: true }), ["ads.meta"])).toEqual([
+      "ad-performance",
       "time",
       "conversions",
+      "tracking-links",
       "connections",
     ])
   })
@@ -143,9 +154,10 @@ describe("buildAdsMenu", () => {
   test("Connections needs Meta or Google visible: with both hidden the page would be empty", () => {
     expect(paths(only({ ads: true }), ["ads.google"])).toContain("connections")
     expect(paths(only({ ads: true }), ["ads.meta"])).toContain("connections")
+    // Tracking links count Zalo, LINE and Telegram: they need neither Meta nor Google.
     expect(
       paths(only({ superAdmin: true }), ["ads.meta", "ads.google"]),
-    ).toEqual([])
+    ).toEqual(["tracking-links"])
   })
 
   test("hiding ads removes the whole menu", () => {

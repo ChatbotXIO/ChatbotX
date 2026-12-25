@@ -1,3 +1,4 @@
+import type { MessengerLoginType } from "@chatbotx.io/database/partials"
 import type {
   ChannelPostLiveState,
   ConnectionCandidateUnavailableReason,
@@ -35,6 +36,8 @@ export const MARKETING_MESSAGE_ECHOES_FIELD = "marketing_message_echoes"
 
 export type MessengerConfig = Oauth2Config & {
   verifyToken?: string
+  /** Set by the webhook route for an account's own Meta app (a credential the account saved itself, possibly without its App Secret). */
+  manualIntegration?: boolean
   version: string
   stateParams: {
     workspaceId: string
@@ -46,8 +49,30 @@ export type MessengerAuthValue = Oauth2AuthValue & {
     pageId: string
     pageName: string
     version: string
+    loginType?: MessengerLoginType
+    /** Required when `loginType` is `systemUser`: the System User that minted the token. */
+    systemUserId?: string
   }
 }
+
+/**
+ * Whether a Page's auth came from a pasted System User token (whose page token
+ * Meta never refreshes). Decided by `loginType` alone — the same rule as the
+ * SQL filters; the System User id is required when a System User auth is
+ * written (`buildSystemUserCandidates`).
+ */
+export const isSystemUserAuth = <
+  T extends { metadata?: Partial<MessengerAuthValue["metadata"]> },
+>(
+  auth: T,
+): auth is T & { metadata: { loginType: "systemUser" } } =>
+  auth.metadata?.loginType === "systemUser"
+
+/** How a Page was connected, from its auth alone (absent marker = Facebook Login). */
+export const loginTypeOf = (auth: {
+  metadata?: Partial<MessengerAuthValue["metadata"]>
+}): MessengerLoginType =>
+  isSystemUserAuth(auth) ? "systemUser" : "facebookLogin"
 
 export type MessengerIntegrationDetail = {
   /** Page default Facebook persona id (registered from the default persona). */

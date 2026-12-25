@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp } from "lucide-react"
-import type { FocusEvent, Ref } from "react"
+import type { FocusEvent, KeyboardEvent, Ref } from "react"
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react"
 import { NumericFormat, type NumericFormatProps } from "react-number-format"
 import { useComposedRefs } from "../../lib/compose-refs"
@@ -26,6 +26,15 @@ export interface NumberInputProps
   getInputRef?: ((el: HTMLInputElement | null) => void) | Ref<HTMLInputElement>
 }
 
+/** The digits after the decimal point of a number as written (`4.1` is 1). */
+const decimalsOf = (n: number): number => String(n).split(".")[1]?.length ?? 0
+
+/** `value + delta` without float noise (4.1 - 1 is 3.1, not 3.0999999999999996): never more decimals than either operand had. */
+const addExactly = (value: number, delta: number): number =>
+  Number(
+    (value + delta).toFixed(Math.max(decimalsOf(value), decimalsOf(delta))),
+  )
+
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
   (
     {
@@ -42,6 +51,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       prefix,
       value: controlledValue,
       onBlur,
+      onKeyDown,
       getInputRef,
       ...props
     },
@@ -75,7 +85,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleIncrement = useCallback(() => {
       const nextValue = clampValue(
-        value === undefined ? (stepper ?? 1) : value + (stepper ?? 1),
+        addExactly(value ?? 0, stepper ?? 1),
       )
 
       setValue(nextValue)
@@ -84,30 +94,28 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
 
     const handleDecrement = useCallback(() => {
       const nextValue = clampValue(
-        value === undefined ? -(stepper ?? 1) : value - (stepper ?? 1),
+        addExactly(value ?? 0, -(stepper ?? 1)),
       )
 
       setValue(nextValue)
       onValueChange?.(nextValue)
     }, [clampValue, onValueChange, stepper, value])
 
-    useEffect(() => {
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (document.activeElement === inputRef.current) {
-          if (e.key === "ArrowUp") {
-            handleIncrement()
-          } else if (e.key === "ArrowDown") {
-            handleDecrement()
-          }
-        }
+    // On the input itself, not on window: a dialog popup (Base UI) stops
+    // arrow keys from bubbling, so a window listener never saw them there.
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event)
+      if (event.defaultPrevented) {
+        return
       }
-
-      window.addEventListener("keydown", handleKeyDown)
-
-      return () => {
-        window.removeEventListener("keydown", handleKeyDown)
+      if (event.key === "ArrowUp") {
+        event.preventDefault()
+        handleIncrement()
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault()
+        handleDecrement()
       }
-    }, [handleIncrement, handleDecrement])
+    }
 
     useEffect(() => {
       if (controlledValue !== undefined) {
@@ -163,6 +171,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           getInputRef={composedRef}
           {...props}
           onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
         />
 
         <div className="flex flex-col">
@@ -172,7 +181,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             variant="outline"
             type="button"
             onClick={handleIncrement}
-            disabled={value === max}
+            disabled={props.disabled || value === max}
           >
             <ChevronUp size={15} />
           </Button>
@@ -182,7 +191,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
             variant="outline"
             type="button"
             onClick={handleDecrement}
-            disabled={value === min}
+            disabled={props.disabled || value === min}
           >
             <ChevronDown size={15} />
           </Button>

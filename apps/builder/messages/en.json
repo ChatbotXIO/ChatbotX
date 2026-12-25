@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "View runs",
-    "editSchedule": "Edit schedule"
+    "editSchedule": "Edit schedule",
+    "copyNamed": "Copy {name}",
+    "showNamed": "Show {name}",
+    "hideNamed": "Hide {name}"
   },
   "errors": {
     "superAdminRequired": "You need to be a workspace super admin to do this.",
@@ -1301,7 +1304,7 @@
       "fromGoogleAd": "From Google Ads",
       "fromTiktokAd": "From TikTok ad",
       "clickedAd": "Clicked ad",
-      "clickedAdProvider": "Clicked ad platform",
+      "clickedAdProvider": "Clicked ad network",
       "visitedWebPage": "Visited web page",
       "visitedWebParam": "Visited with campaign parameter",
       "privateReplyReceived": "Received private reply from post",
@@ -1312,7 +1315,10 @@
       "adProviders": {
         "meta": "Meta",
         "google": "Google",
-        "tiktok": "TikTok"
+        "tiktok": "TikTok",
+        "zalo": "Zalo",
+        "line": "LINE",
+        "telegram": "Telegram"
       },
       "ctwaConversion": "Ad conversion",
       "lastUserInputTypes": {
@@ -1402,6 +1408,9 @@
       "adPrefix": "ad",
       "allAds": "all ads"
     },
+    "clickedAdSelector": {
+      "inboxCount": "{count, plural, one {# inbox} other {# inboxes}}"
+    },
     "noTopic": "No Topic",
     "trackingSince": "Tracked since {date}. Earlier activity is not included.",
     "channelOrderCreatedHint": "Online store orders are counted by \"Number of orders\".",
@@ -1477,7 +1486,8 @@
         "pageNotFound": "The authorized Facebook account does not have access to this Page. Log in with the correct account and grant all requested permissions.",
         "accountNotFound": "The authorized account does not match the connected account. Log in with the correct account.",
         "cancelled": "Reconnect was cancelled. Please try again and grant the requested permissions.",
-        "failed": "Reconnect failed. Please try again."
+        "failed": "Reconnect failed. Please try again.",
+        "systemUserPage": "This Page is connected with a System User token, so it cannot be reconnected with a login. Use Update token on the Messenger settings page."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -1807,6 +1817,7 @@
       "anyConditions": "Any of the below conditions.",
       "label": "Contact filter",
       "onlyContactsMatch": "Only contacts, that match to",
+      "invalidFilter": "Invalid filter from a link: no contacts match it. Remove it to see contacts.",
       "moreOptions": "More Options"
     },
     "contactNote": {
@@ -5065,17 +5076,18 @@
       "groupResources": "Resources",
       "soon": "Soon",
       "backToMainMenu": "Main menu",
-      "time": "Time"
+      "time": "Time",
+      "trackingLinks": "Tracking links"
     },
     "soon": {
-      "campaigns": "See your campaigns, ad sets and ads in one tree, turn them on or off, and edit budgets and schedules.",
-      "creatives": "A library of images, videos and ad creatives, with a preview for each placement.",
-      "audiences": "Manage the audiences you have created and build lookalike, website and engagement audiences.",
-      "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get warned when an ad is rejected or out of budget."
+      "campaigns": "See campaigns, ad sets and ads in one place; turn them on or off, edit budgets and schedules.",
+      "creatives": "A library of images, videos and creatives, with a preview for each placement.",
+      "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
+      "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",
-      "adAccountsReconnectBanner": "Your Meta ad account token has expired or lost permissions. Reconnect Facebook Ads to keep ads reporting available.",
+      "adAccountsReconnectBanner": "Access to your Meta ad account has expired or been revoked. Reconnect Facebook Ads to keep seeing ad reports.",
       "adAccountsEmpty": "No Meta ad accounts were found for this Facebook Ads connection.",
       "reconnect": "Reconnect",
       "reconnectSuccess": "WhatsApp account reconnected.",
@@ -5105,14 +5117,14 @@
       "retarget": "Retarget",
       "thoseWhoStartedConversation": "Those who started a conversation",
       "retargetDialog": {
-        "title": "Retarget ad contacts",
+        "title": "Retarget customers from ads",
         "createAudience": "Create audience",
         "useExistingAudience": "Use existing audience",
         "audienceName": "Audience name",
         "audiencePrefix": "Ads",
         "confirm": "Start sync",
-        "success": "Retarget audience sync queued.",
-        "error": "Failed to queue retarget audience sync.",
+        "success": "Syncing the retarget audience.",
+        "error": "Could not start syncing the retarget audience.",
         "pickChannel": "Select a channel",
         "pickInbox": "Select an inbox"
       },
@@ -5129,13 +5141,13 @@
         "contactName": "Contact name",
         "phone": "Phone",
         "adId": "Ad ID",
-        "occurredAt": "Occurred at",
+        "occurredAt": "Time",
         "channel": "Channel"
       },
       "inboxFilter": {
         "label": "Inbox",
         "chooseChannel": "Choose a channel first",
-        "dropped": "{count, plural, one {# inbox in the link is not available and was ignored.} other {# inboxes in the link are not available and were ignored.}}",
+        "dropped": "{count, plural, one {# inbox in the link can't be used and was skipped.} other {# inboxes in the link can't be used and were skipped.}}",
         "clear": "Clear inbox filter",
         "more": "Inboxes: {count}"
       }
@@ -5155,10 +5167,10 @@
       "noTags": "No tags found.",
       "keywordRules": "Keyword rules",
       "selectKeywordRules": "Select keyword rules",
-      "noKeywordRules": "No inbound keyword rules found.",
+      "noKeywordRules": "No keyword rules for incoming messages yet.",
       "replyOptions": "Reply options",
       "firstReplyOnly": "Only the first message",
-      "dedupeNote": "At most 1 event per day per conversation per rule."
+      "dedupeNote": "Each conversation sends at most 1 event per day for each rule."
     },
     "overview": {
       "lastUpdated": "Last updated {time}",
@@ -5166,8 +5178,8 @@
       "conversationsOnly": "Conversations from all ads, counted from your inboxes.",
       "otherAds": "Conversations from other ads",
       "groups": {
-        "facebook": "Facebook data",
-        "conversations": "Conversation data"
+        "facebook": "From Facebook",
+        "conversations": "From conversations"
       },
       "chart": {
         "title": "Performance over time",
@@ -5175,22 +5187,22 @@
         "spend": "Spend ({currency}, left axis)",
         "conversations": "Conversations from ads (right axis)",
         "description": "Spend and conversations from ads per day, {from} – {to}.",
-        "inboxSpendCaption": "Spend is for the whole ad account; conversations are for the selected inboxes."
+        "inboxSpendCaption": "Spend covers the whole ad account; conversations cover the selected inboxes."
       },
       "actions": {
         "connectMeta": "Connect Meta",
         "reconnect": "Reconnect"
       },
       "warnings": {
-        "throttled": "Facebook is limiting calls for this ad account. Showing data from {time}; it will refresh in about {minutes} minutes.",
-        "providerUnavailable": "Facebook could not be reached. Showing data from {time}; it will refresh when Facebook is available again.",
-        "rateLimited": "Too many reports were requested for this workspace. Showing data from {time}; it will refresh in about {minutes} minutes.",
-        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts that only this connection can read are not included."
+        "throttled": "Facebook is limiting access to this ad account. Showing data from {time}; it will update in about {minutes} minutes.",
+        "providerUnavailable": "Could not reach Facebook. Showing data from {time}; it will update when Facebook is back.",
+        "rateLimited": "This workspace requested too many reports. Showing data from {time}; it will update in about {minutes} minutes.",
+        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted."
       },
       "states": {
         "notConnected": {
           "title": "Connect Meta to see ad statistics",
-          "body": "Statistics are read from your ad account and shown next to the conversations your ads bring in ChatbotX."
+          "body": "See ad spend and results next to the conversations your ads bring in ChatbotX."
         },
         "notConnectedMember": {
           "title": "Meta is not connected",
@@ -5198,36 +5210,35 @@
         },
         "reconnectRequired": {
           "title": "Reconnect Meta",
-          "body": "Every connection used to read statistics has expired or lost its permissions on Facebook. Reconnect to continue."
+          "body": "Every connection used to read stats has expired or lost its permissions on Facebook. Reconnect to continue."
         },
         "adAccountNotFound": {
           "title": "Ad account not found",
-          "body": "The selected ad account can no longer be reached through the current connections. Choose another account."
+          "body": "The selected ad account can no longer be accessed. Choose another account."
         },
         "tooLarge": {
           "title": "Report too large",
           "body": "Choose a shorter date range.",
           "action": "View the last 7 days",
-          "tooManyAdsAllAccounts": "There are too many ads to show them all together. Choose one ad account.",
+          "tooManyAdsAllAccounts": "There are too many ads to show at once. Choose one ad account.",
           "tooManyAdsOneAccount": "This ad account has too many ads to show."
         },
         "unavailable": {
           "title": "Statistics are temporarily unavailable",
-          "body": "Facebook is limiting calls for this ad account. Try again in about {minutes} minutes.",
+          "body": "Facebook is limiting access to this ad account. Try again in about {minutes} minutes.",
           "providerUnavailable": "Facebook data could not be loaded. Try again.",
-          "rateLimited": "Too many reports were built in this workspace in the last minute. Try again in a moment."
+          "rateLimited": "This workspace has built too many reports. Try again in a few minutes."
         },
         "rangeTooOld": {
           "title": "This range starts too early",
-          "body": "This range starts before the stored history. Choose a later start date."
+          "body": "No stored data goes back that far. Choose a later start date."
         },
         "failed": {
           "title": "Couldn't load statistics",
-          "body": "Something went wrong while loading the report. Your filters are kept."
+          "body": "Something went wrong loading the report. Your filters are kept."
         },
         "noAds": {
           "title": "This ad account has no ads yet",
-          "body": "Once the account has ads, their statistics will appear here.",
           "action": "Create a Click-to-Message ad"
         },
         "noMatch": {
@@ -5240,18 +5251,18 @@
         },
         "inboxesUnavailable": {
           "title": "These inboxes are not available",
-          "body": "The inboxes in this link no longer exist or belong to another channel. Clear the inbox filter to see ads again."
+          "body": "The inboxes in this link were deleted or belong to another channel. Clear the inbox filter to see ads again."
         }
       },
       "reach": {
-        "accounts": "Not available when summing several ad accounts",
+        "accounts": "Not available when combining several ad accounts",
         "inbox": "Not available when filtering by inbox"
       },
       "accounts": {
         "excluded": "These ad accounts are not included in the totals:",
-        "incomplete": "The list of ad accounts may be incomplete, so an account may be missing from these totals.",
+        "incomplete": "The ad account list may be incomplete, so the totals may be missing an account.",
         "reasons": {
-          "throttled": "Facebook is limiting calls",
+          "throttled": "Facebook is limiting access",
           "providerUnavailable": "Facebook could not be reached",
           "reconnectRequired": "reconnect required",
           "adAccountNotFound": "no longer reachable"
@@ -5290,20 +5301,20 @@
         "placeholder": "Search campaigns, ad sets, ads or IDs"
       },
       "table": {
-        "title": "Statistics by ad ID",
-        "tooltip": "Every ad in the account (except deleted ads), including ads with no delivery yet. Metrics cover the selected date range.",
+        "title": "Stats by ad",
+        "tooltip": "Every ad that is not deleted, including ads that have not run yet. Numbers cover the selected dates.",
         "tooltipAria": "Scope of the data",
         "caption": "{count} ads · {account}",
         "adId": "Ad ID",
         "name": "Name",
         "status": "Status",
         "actions": "Actions",
-        "unattributed": "Not attributed to an ad",
-        "unattributedHint": "Conversations from ads where Facebook did not send an ad ID",
+        "unattributed": "Not linked to an ad",
+        "unattributedHint": "Conversations from ads where Facebook did not send an Ad ID",
         "account": "Ad account"
       },
       "pager": {
-        "range": "{from}–{to} of {total} ads",
+        "range": "{from}–{to} of {total} {noun}",
         "perPage": "{count} rows / page",
         "perPageAria": "Rows per page",
         "previous": "Previous",
@@ -5318,7 +5329,7 @@
       },
       "otherAds": {
         "title": "Other ads with conversations",
-        "hint": "These ads are in other ad accounts, or were archived or deleted."
+        "hint": "These ads belong to other ad accounts, or are archived or deleted."
       }
     },
     "google": {
@@ -5330,7 +5341,7 @@
       "campaigns": {
         "title": "Google Ads campaigns",
         "total": "Total",
-        "empty": "No campaigns in this Google Ads account for this range.",
+        "empty": "This Google Ads account has no campaigns in this range.",
         "search": "Search campaigns"
       },
       "states": {
@@ -5344,21 +5355,34 @@
         },
         "adAccountNotFound": {
           "title": "Google Ads account not found",
-          "body": "The connected Google user can no longer read this Google Ads account."
+          "body": "The connected Google account can no longer read this Google Ads account."
         },
         "unavailable": {
           "title": "Google Ads statistics are temporarily unavailable",
-          "body": "Google limits how often campaign statistics can be read. Try again in about {minutes} minutes."
+          "body": "Google is limiting access to campaign stats. Try again in about {minutes} minutes."
         }
       },
-      "stale": "Google Ads statistics could not be refreshed. Showing data from {time}."
+      "stale": "Google Ads stats could not be refreshed. Showing data from {time}."
+    },
+    "accountSelection": {
+      "title": "Ad accounts in Ads",
+      "description": "Reports and actions cover only the chosen accounts.",
+      "pickOne": "Pick at least one account.",
+      "saveError": "Could not save. Try again.",
+      "count": "Selected {count}/{total}",
+      "search": "Search accounts",
+      "noMatch": "No account found.",
+      "laterNotIncluded": "Accounts added later are not included.",
+      "saved": "Saved.",
+      "selectAll": "Select all",
+      "clearAll": "Clear all"
     },
     "connections": {
       "disconnect": {
-        "description": "{connection} will no longer be used to read statistics and manage ads in ChatbotX.\nChatbotX will remove this connection. Meta's ads_management and ads_read permissions are revoked for that Facebook account only when no other connection still uses them; other permissions are never revoked.\nStatistics already synced are kept. Ads running on Meta are not stopped."
+        "description": "{connection} will no longer be used to read stats or manage ads in ChatbotX.\nMeta's ads_management and ads_read permissions are revoked for this Facebook account only when no other connection uses them; other permissions are never revoked.\nSynced stats are kept. Ads running on Meta are not stopped."
       },
       "joinedLabel": "{first} – {second}",
-      "askSuperAdmin": "Ask a workspace admin with Ads access to connect, reconnect or disconnect ad accounts.",
+      "askSuperAdmin": "Only a workspace admin with Ads access can connect, reconnect or disconnect ad accounts.",
       "status": {
         "connected": "Connected",
         "reconnectRequired": "Reconnect required",
@@ -5367,7 +5391,7 @@
       "kinds": {
         "adsWide": {
           "title": "Meta Ads",
-          "description": "Reads statistics of your ad accounts and manages ads across the whole workspace."
+          "description": "Reads stats and manages ads from your Meta ad accounts."
         },
         "googleAds": {
           "title": "Google Ads",
@@ -5375,16 +5399,16 @@
         },
         "tiktokAds": {
           "title": "TikTok Ads",
-          "description": "Lets ChatbotX see your TikTok advertiser accounts."
+          "description": "Reads stats from your TikTok Ads accounts."
         }
       },
       "tiktokAds": {
         "more": "+{count} more",
-        "disconnectDescription": "ChatbotX will stop using this TikTok authorization and ask TikTok to revoke its access token. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
+        "disconnectDescription": "ChatbotX will stop using this TikTok Ads connection and revoke its access. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
       }
     },
     "errors": {
-      "notYetAvailable": "Not supported yet: ChatbotX is waiting for TikTok's approval. Nothing has changed on your account.",
+      "notYetAvailable": "Not supported yet: waiting for TikTok's approval. Nothing has changed on your account.",
       "reconnectRequired": "Reconnect to grant one more permission."
     },
     "time": {
@@ -5423,38 +5447,400 @@
         "total": "Total",
         "helpLabel": "About {column}",
         "help": {
-          "adConversations": "A customer's direct message with no direct message either way in the 7 days before, credited to the newest ad click on that chat within 7 days.",
-          "network": "The same, only for ads from this network.",
-          "organic": "A customer's direct message with no direct message either way in the 7 days before, and no ad click on that chat within 7 days.",
-          "all": "Conversations from ads and organic conversations together.",
-          "phones": "Phone numbers customers sent in a chat within 7 days after an ad click on that chat, counted as the note below the table explains.",
-          "newOrders": "Orders created within 7 days after an ad click by the customer on any chat, credited to the newest click.",
-          "closed": "New orders accepted within 7 days after that click, not cancelled and not refunded.",
-          "unknown": "Orders accepted, shipped or completed with no known acceptance time, such as Shopify or WooCommerce orders. Left out of the close rate.",
-          "closeRate": "Closed orders divided by new orders minus unknown orders.",
+          "adConversations": "A customer's new conversation (no direct messages in the 7 days before), credited to their latest ad click within 7 days.",
+          "network": "Same, only for ads from this network.",
+          "organic": "A customer's new conversation (no direct messages in the 7 days before) with no ad click within 7 days.",
+          "phones": "Phone numbers customers send within 7 days after an ad click. See the note under the table for how they are counted.",
+          "newOrders": "Orders created within 7 days after the customer's ad click, credited to the latest click.",
+          "closed": "New orders confirmed within 7 days after that click, not cancelled or refunded.",
+          "unknown": "Orders confirmed, shipped or completed with no known confirmation time (such as Shopify or WooCommerce orders). Not counted in the close rate.",
+          "closeRate": "Closed orders divided by (new orders minus unknown orders).",
           "revenue": "Total of closed orders, one line per currency, never added together."
         },
         "phonesNote": {
           "perAdClick": "A customer who sends numbers several times after the same ad click is counted once in the total.",
           "perContact": "Each customer is counted once in the total, however many numbers they leave.",
-          "perMessage": "Every message with a phone number is counted."
+          "perMessage": "Every message with a phone number is counted once."
         }
       },
       "networkOther": "Other network",
       "provisional": "Provisional",
-      "provisionalHint": "These numbers can still change: a click can be detected up to 72 hours late, and an order can be cancelled or refunded later.",
+      "provisionalHint": "These numbers can still change: a click can be recorded up to 72 hours late, and an order can be cancelled or refunded later.",
       "notCounted": "Not counted: counting starts {since}",
       "notCountedYet": "Not counted yet",
-      "unavailableWithNetwork": "Not available when an ad network is selected",
-      "notStarted": "Counting starts after this feature is deployed. Numbers appear for the time after that.",
+      "unavailableWithNetwork": "Not available when filtering by ad network",
+      "notStarted": "Counting only started when this feature was turned on; earlier days have no numbers.",
       "empty": {
         "title": "No ad activity in this period",
-        "body": "Nothing was counted for these filters. Try a wider date range."
+        "body": "Nothing was counted for these filters. Try a wider date range.",
+        "bodyNoFilters": "Nothing was counted in this period. Try a wider date range."
       },
       "error": {
         "title": "Couldn’t load the report",
         "body": "Something went wrong. Try again.",
         "retry": "Try again"
+      }
+    },
+    "attributed": {
+      "levels": {
+        "label": "Report level",
+        "ad": "Ads",
+        "campaign": "Campaigns",
+        "adSet": "Ad sets",
+        "adGroup": "Ad groups"
+      },
+      "search": "Search by name or ID",
+      "onlyConversations": "Only rows with conversations",
+      "caption": "Our numbers and the ad network's numbers per ad or campaign",
+      "groups": {
+        "own": "Data from ChatbotX",
+        "network": "Data from the ad network"
+      },
+      "columns": {
+        "name": "Name",
+        "conversations": "Conversations",
+        "phones": "Phone numbers",
+        "newOrders": "New orders",
+        "closedOrders": "Closed orders",
+        "unknownOrders": "Unknown orders",
+        "closeRate": "Close rate",
+        "revenue": "Revenue",
+        "spend": "Spend",
+        "impressions": "Impressions",
+        "clicks": "Clicks",
+        "ctr": "CTR",
+        "cpc": "CPC",
+        "cpm": "CPM",
+        "actions": "Actions",
+        "budget": "Budget",
+        "budgetRemaining": "Remaining",
+        "reach": "Reach",
+        "frequency": "Frequency",
+        "newMessagingConversations": "New messaging contacts",
+        "messagingConversationsStarted": "Messaging conversations started",
+        "leads": "Leads (Meta)",
+        "purchases": "Purchases",
+        "purchaseValue": "Purchase value",
+        "purchaseRoas": "ROAS",
+        "comments": "Post comments",
+        "costPerClosedOrder": "Cost per closed order",
+        "revenuePerSpend": "Revenue / spend",
+        "conversions": "Conversions (Google)",
+        "conversionsValue": "Conversion value (Google)",
+        "allConversions": "All conversions (Google)",
+        "tiktokDirectMessageConversations": "TikTok DM conversations",
+        "tiktokMessagingAppConversations": "Messaging app conversations (TikTok)"
+      },
+      "help": {
+        "conversations": "A customer's new conversation (no direct messages in the 7 days before), credited to their latest ad click within 7 days.",
+        "phones": "Phone numbers customers send within 7 days after an ad click, counted as the note under the table explains. The total recounts them and never adds up rows.",
+        "newOrders": "Orders created within 7 days after the customer's ad click, credited to the latest click.",
+        "closedOrders": "New orders confirmed within 7 days after that click, not cancelled or refunded.",
+        "unknownOrders": "Orders confirmed, shipped or completed with no known confirmation time (such as Shopify or WooCommerce orders). Not counted in the close rate.",
+        "closeRate": "Closed orders divided by (new orders minus unknown orders).",
+        "revenue": "Total of closed orders, one line per currency, never added together.",
+        "spend": "What was spent in the period, in the ad account's currency and timezone.",
+        "clicks": "Meta: link clicks. Google: every click on the ad. Total only when one network is picked.",
+        "ctr": "Clicks divided by impressions (Meta: link clicks). Total only when one network is picked.",
+        "cpc": "Spend divided by clicks (Meta: link clicks). Total only when one network is picked.",
+        "cpm": "Spend for every 1,000 impressions.",
+        "budget": "The most that can be spent, per day or lifetime. Ad sets and ads show the budget of the level they spend from.",
+        "budgetRemaining": "Lifetime budget minus what was spent.",
+        "reach": "People who saw the ad at least once. Never added up across rows.",
+        "frequency": "Impressions per person reached. Never added up across rows.",
+        "newMessagingConversations": "People who messaged for the first time, as Meta counts them. Google and TikTok do not have this number.",
+        "messagingConversationsStarted": "Conversations started from the ad, as the ad network counts them.",
+        "leads": "Leads Meta counts for the ad. This is not the same as the phone numbers ChatbotX counts.",
+        "purchaseRoas": "Purchase value divided by spend, from the network's numbers.",
+        "revenuePerSpend": "Revenue in ChatbotX divided by spend, in the same currency.",
+        "conversions": "Conversions as Google counts them: only actions set to count in Conversions. Google can credit part of a conversion. Total only when one network is picked.",
+        "conversionsValue": "The value of those conversions per Google, in the ad account's currency. Total only when one network is picked.",
+        "allConversions": "Every conversion action Google records for the ad, including those not counted in Conversions. Total only when one network is picked.",
+        "tiktokDirectMessageConversations": "Conversations in TikTok direct messages that TikTok credits to the ad. Never added to the messaging app number or to ChatbotX conversations.",
+        "tiktokMessagingAppConversations": "Conversations started in a messaging app (Messenger, WhatsApp, Zalo, LINE...) that TikTok credits to the ad. Never added to the TikTok DM number."
+      },
+      "row": {
+        "unknownAd": "Ad unknown",
+        "unknownCampaign": "Campaign unknown",
+        "adWithId": "{network} ad {id}",
+        "googleAdWithId": "Google ad {adId} · ad group {adGroupId}",
+        "campaignWithId": "{network} campaign {id}",
+        "noNetwork": "Ad network unknown",
+        "adSetWithId": "{network} ad set {id}",
+        "unknownAdSet": "Ad set unknown",
+        "performanceMax": "Performance Max: Google has no ad groups or ads for it.",
+        "unnamedAd": "{type} {id}",
+        "adGroupWithId": "Google ad group {id}"
+      },
+      "missing": {
+        "noNetwork": "The click did not say which ad network it came from.",
+        "notConnected": "{network} is not connected, so there are no numbers.",
+        "unavailable": "{network} numbers could not be read right now.",
+        "notReturned": "{network} did not return numbers for this row in the selected range.",
+        "acrossNetworks": "Not added up across networks. Pick one network to see the total.",
+        "noNetworkData": "No ad network numbers for this row.",
+        "unsupported": "{network} does not have this number.",
+        "unsupportedHere": "{network} has this number only for: {levels}.",
+        "notReadYet": "ChatbotX cannot read {network} numbers yet.",
+        "narrowed": "{network} only gives numbers for a whole campaign, so they are not shown with a channel or inbox filter.",
+        "summedAds": "With a channel or inbox filter this row is the sum of its ads, so people reached is not available.",
+        "noBudget": "No budget is set at this level.",
+        "otherCurrency": "Revenue and spend are in different currencies, so they cannot be divided.",
+        "severalCurrencies": "Spend is in several currencies, so it is not divided by orders.",
+        "noTotal": "Budgets are not added up.",
+        "noTotalReach": "Not added up: one person can see several ads.",
+        "reachRangeTooLong": "{network} only gives people reached for ranges of up to 92 days.",
+        "reachReadInParts": "{network} reads ranges over 365 days in two parts, so people reached cannot be added up."
+      },
+      "coverage": {
+        "title": "Some ad network numbers are missing. Our own numbers are complete.",
+        "titleSelection": "Some ad network numbers are missing, so ChatbotX numbers for those ad accounts may be incomplete too.",
+        "item": "{network}: {reason}",
+        "notConnected": "not connected",
+        "stale": "numbers from {time}",
+        "retryAfter": "Try again in {minutes} min.",
+        "partial": "{count, plural, =0 {the ad account list is incomplete} one {# ad account could not be read} other {# ad accounts could not be read}} ({reason})",
+        "reasons": {
+          "reconnectRequired": "reconnect to see the numbers from the ad network",
+          "adAccountNotFound": "the ad account was not found",
+          "accountThrottled": "the network is limiting access for now",
+          "appThrottled": "the network is limiting access for now",
+          "rateLimited": "the network is limiting access for now",
+          "providerUnavailable": "the network is not responding",
+          "tooManyAds": "too many ads to read",
+          "tooMuchData": "too much data to read",
+          "rangeTooOld": "the network does not have data that far back",
+          "notSupported": "we cannot read its numbers yet"
+        }
+      },
+      "wholeDays": "Counted in whole days: {from} – {to}.",
+      "infoTip": {
+        "title": "How this page counts",
+        "body": "Meta, Google and TikTok follow one rule: a conversation, phone number or order goes to the customer's latest ad click within 7 days. Days before counting started show \"-\".",
+        "dismiss": "Got it",
+        "linkClicks": "Meta click columns now use link clicks (fewer clicks, lower CTR, higher CPC)."
+      },
+      "sortCurrency": "Sort by currency",
+      "noMatch": "Nothing matches the filters",
+      "notCountedTitle": "Not counted for this period",
+      "tooLarge": {
+        "title": "This report is too large",
+        "tooManyRows": "It has more than 10,000 rows. Narrow the date range, the network, the channel or the inboxes.",
+        "rangeTooLong": "The range is longer than 366 days. Pick a shorter range."
+      },
+      "rowActions": {
+        "seeContacts": "See contacts who clicked this ad",
+        "seeContactsUnavailable": "Can't list contacts who clicked: this ad has too many creatives"
+      },
+      "budget": {
+        "daily": "Daily",
+        "lifetime": "Lifetime",
+        "of": {
+          "campaign": "Campaign budget",
+          "adSet": "Ad set budget"
+        },
+        "shared": "Shared budget · {count, plural, one {# campaign} other {# campaigns}}"
+      },
+      "status": {
+        "delivery": "Delivery: {status}",
+        "review": "{count, plural, one {# review note} other {# review notes}}"
+      },
+      "drill": {
+        "label": "Filtered by",
+        "clear": "Clear"
+      },
+      "summedAdsNote": "With a channel or inbox filter, a campaign's or ad set's network numbers are the sum of its matching ads, so reach and frequency are not available.",
+      "performanceMaxNote": "Google Performance Max campaigns ({count}) have no ad groups or ads, so this tab adds up to less than Campaigns.",
+      "tiktokNote": "TikTok: GMV Max campaigns are not included (TikTok reports them separately), and purchases count website purchases only.",
+      "adTypes": {
+        "RESPONSIVE_SEARCH_AD": "Responsive search ad",
+        "EXPANDED_TEXT_AD": "Expanded text ad",
+        "TEXT_AD": "Text ad",
+        "EXPANDED_DYNAMIC_SEARCH_AD": "Dynamic search ad",
+        "CALL_AD": "Call ad",
+        "RESPONSIVE_DISPLAY_AD": "Responsive display ad",
+        "SHOPPING_PRODUCT_AD": "Shopping ad",
+        "APP_AD": "App ad"
+      },
+      "nouns": {
+        "ad": "{count, plural, one {ad} other {ads}}",
+        "campaign": "{count, plural, one {campaign} other {campaigns}}",
+        "adSet": "{count, plural, one {ad set} other {ad sets}}",
+        "adGroup": "{count, plural, one {ad group} other {ad groups}}"
+      }
+    },
+    "columnsDrawer": {
+      "open": "Customize columns",
+      "title": "Customize columns",
+      "description": "Choose the columns shown in the Ads table. Changes save automatically.",
+      "presets": "Presets",
+      "preset": {
+        "performance": "Performance",
+        "leads": "Leads",
+        "sales": "Sales",
+        "messages": "Messages",
+        "delivery": "Delivery"
+      },
+      "shown": "Shown ({count})",
+      "reorderHint": "Drag to reorder. With the keyboard: focus the handle, press Space, then use the arrow keys.",
+      "move": "Move {column}",
+      "search": "Search columns"
+    },
+    "viewPreferences": {
+      "reset": "Reset",
+      "done": "Done",
+      "saveError": "Could not save your view. Try again."
+    },
+    "overviewCards": {
+      "label": "Overview cards",
+      "edit": "Edit cards",
+      "networkLeftOut": "Not included: {networks}.",
+      "networkNone": "No ad network's numbers are included yet."
+    },
+    "output": {
+      "download": "Download CSV",
+      "downloading": "Downloading…",
+      "print": "Print",
+      "downloadFailed": "The file could not be downloaded. Try again.",
+      "tooLarge": {
+        "tooManyRows": "The report has more than 10,000 rows. Narrow the range, network, channel or inboxes to download it.",
+        "rangeTooLong": "The range is longer than 366 days. Choose a shorter one to download it.",
+        "fileTooLarge": "The file would be larger than 8 MB. Choose fewer columns or a shorter range."
+      },
+      "printSummary": {
+        "dates": "Dates",
+        "search": "Search",
+        "allInboxes": "All inboxes"
+      }
+    },
+    "entity": {
+      "statusColumn": "On/off",
+      "select": "Select {name}",
+      "turnOnRow": "Turn on {name}",
+      "turnOffRow": "Turn off {name}",
+      "wait": "Wait {seconds} s before changing it again",
+      "status": {
+        "failed": "The change could not be sent. Try again."
+      },
+      "result": {
+        "updated": "Changed",
+        "unchanged": "Already in this state",
+        "rejected": "Not changed",
+        "unverified": "Not confirmed: check the status before trying again"
+      },
+      "code": {
+        "invalidId": "invalid id",
+        "notFound": "not found in your connected ad accounts",
+        "notConnected": "no ad network connected",
+        "notSupported": "this network cannot do this here yet",
+        "inventoryUnavailable": "the ad account could not be read now",
+        "tooSoon": "changed less than 30 seconds ago",
+        "throttled": "the network is limiting access: try again later",
+        "permissionMissing": "the connection lacks permission",
+        "reconnectRequired": "reconnect the ad network",
+        "providerRejected": "the network refused the change",
+        "providerUnavailable": "the network is not answering",
+        "writeUnconfirmed": "the network did not confirm the change",
+        "readBackFailed": "the new status could not be checked"
+      },
+      "bulk": {
+        "label": "Selected rows",
+        "selected": "{count, plural, one {# row selected} other {# rows selected}}",
+        "max": "At most {max} rows at a time",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "clear": "Clear selection"
+      },
+      "confirm": {
+        "title": "Turn on {count} {noun}?",
+        "body": "Once on, it may start spending your ad budget right away.",
+        "action": "Turn on"
+      },
+      "advice": {
+        "label": "{count, plural, one {Needs improvement} other {Needs improvement (#)}}",
+        "open": "Advice from the ad network for {name} ({count})",
+        "title": "Needs improvement",
+        "openInNetwork": "Open in the ad network",
+        "source": "Advice sent by the ad network, not by us.",
+        "noText": "The ad network sent no description with this advice."
+      }
+    },
+    "trackingLinks": {
+      "create": "Create link",
+      "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "No tracking links yet.",
+      "deleted": "Link deleted",
+      "deleteTitle": "Delete this link?",
+      "deleteBody": "Its cost entries are deleted too. Customers already counted stay in the report, without an ad name.",
+      "linkUnavailable": "This inbox can no longer build the link (it is disconnected, or its page, number or bot name is missing).",
+      "columns": {
+        "ad": "Ad",
+        "network": "Network",
+        "inbox": "Receiving inbox",
+        "actions": "Actions"
+      },
+      "actions": {
+        "copy": "Copy link",
+        "costs": "Costs",
+        "viewReport": "View in Ads report",
+        "menuAria": "Actions for {name}"
+      },
+      "form": {
+        "title": "Create a tracking link",
+        "description": "Paste the link into your ad to see which ad each customer messages from.",
+        "name": "Ad name",
+        "namePlaceholder": "Banner Zalo January",
+        "campaign": "Campaign name",
+        "network": "Ad network",
+        "inbox": "Receiving inbox",
+        "inboxPlaceholder": "Select an inbox",
+        "noInbox": "No inbox can carry a tracking link yet. Connect a Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo inbox first.",
+        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first.",
+        "greeting": "Greeting",
+        "greetingHint": "Filled in automatically in the customer's Zalo chat box when they open the link. At most {max} characters.",
+        "greetingPreview": "Link preview"
+      },
+      "ready": {
+        "title": "Link ready",
+        "paste": "Paste this link into the ad:",
+        "counted": "Customers who tap the link and then send a message are counted for this ad.",
+        "visibleRef": "The customer's message box will show \"/ref-…\". They must send it unchanged.",
+        "telegramBot": "Telegram Ads must link to a Telegram bot.",
+        "done": "Done"
+      },
+      "cost": {
+        "title": "Enter cost",
+        "from": "From date",
+        "to": "To date",
+        "amount": "Amount",
+        "currency": "Currency",
+        "hint": "The amount is split evenly over the chosen days, with the remainder on the last day.",
+        "saved": "Cost saved"
+      },
+      "costs": {
+        "title": "Costs",
+        "empty": "No cost entered yet.",
+        "range": "{from} to {to}",
+        "deleted": "Cost entry deleted",
+        "deleteTitle": "Delete this cost entry?",
+        "deleteBody": "The cost of these days is removed from the report."
+      },
+      "errors": {
+        "channelUnsupported": "This channel cannot carry a tracking link.",
+        "nameTaken": "Another link already has this name.",
+        "limit": "You have reached the limit of tracking links.",
+        "invalidDates": "The dates are not valid: the end date must not be before the start date.",
+        "invalidAmount": "The amount is not valid.",
+        "overlap": "A cost entry already covers some of these days.",
+        "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
+        "generic": "Something went wrong. Try again.",
+        "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
+        "invalidDate": "Enter a valid date.",
+        "greetingNeedsZalo": "Only a link to a Zalo inbox has a greeting."
+      },
+      "edit": {
+        "title": "Edit tracking link",
+        "saved": "Link saved"
       }
     }
   },
@@ -6402,6 +6788,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Connected with",
+      "connectedWithFacebookLogin": "Facebook login",
+      "updateToken": "Update token",
+      "switchToSystemUser": "Switch to System User",
+      "connect": {
+        "manualOption": "Manual connect using System User access token",
+        "assignPages": "Accounts → Pages → your Page → Assign people. Tick the system user and turn on Messages and calls and Community activity (plus Content if you publish posts from {brand}).",
+        "generateToken": "System users → Generate token. Pick the app, set Expiration to Never and tick:",
+        "pasteToken": "Copy the token (Meta shows it once) and paste it below.",
+        "selectPages": "Select Pages",
+        "guideTitle": "Set up in Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Create an Admin system user (or pick an existing one), then Assign assets → Apps → your Meta app."
+      },
+      "permissions": {
+        "copy": "Copy permissions",
+        "advancedTitle": "Advanced: more permissions (optional)",
+        "advancedDescription": "Tick these too so you never need a new token later. Skipping one only turns that feature off.",
+        "recommended": "Recommended · same as Facebook login",
+        "addOns": "Add-ons · only if you use them",
+        "notListed": "Not in Meta's list? Add it to your app's use case first."
+      },
+      "features": {
+        "readComments": "Read comments",
+        "manageComments": "Reply to, like and hide comments",
+        "publishPosts": "Publish posts",
+        "pageAds": "Page ads",
+        "utilityMessages": "Utility messages",
+        "businessAssets": "Business assets",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta catalog"
+      },
+      "ownApp": {
+        "webhookHint": "In developers.facebook.com → your app → Use cases → Messenger → Webhooks, set these two values. Sending works right away; the webhook is what brings messages in.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Subscribe these fields",
+        "webhookTitle": "Set this webhook in your Meta app",
+        "unsignedWebhookNotice": "{brand} doesn't verify Meta's signature on this app's webhooks, so keep the Callback URL private."
+      },
+      "token": {
+        "label": "System User access token",
+        "placeholder": "Paste the token",
+        "verify": "Verify token"
+      },
+      "preview": {
+        "app": "App",
+        "type": "Type",
+        "expires": "Expires",
+        "expiresNever": "Never",
+        "expiresUnknown": "Not reported by Meta",
+        "expiresWarning": "This token expires. Its Pages stop working when it lapses, and it cannot be refreshed. Generate one with Expiration set to Never.",
+        "required": "Required permissions",
+        "allGranted": "All granted",
+        "permissionsUnknown": "Meta did not report the permissions",
+        "notGranted": "Optional permissions not granted",
+        "notGrantedHint": "Not required: the Page connects and messaging works normally. Only the extra features below stay off; to use one, generate a new token that includes its permission and choose Update token."
+      },
+      "pages": {
+        "title": "Pages this System User can access",
+        "empty": "No Page is assigned to this System User yet. Assign the Page (step 2), then verify again.",
+        "hint": "A Page missing here is not assigned to the System User yet (step 2).",
+        "ready": "Ready to connect",
+        "thisWorkspace": "Already connected here",
+        "otherWorkspace": "Connected in another workspace",
+        "missingTask": "Assign the Page with Messages and calls",
+        "missingPageToken": "Meta gave no Page token"
+      },
+      "update": {
+        "title": "Update System User token",
+        "description": "{page}. Paste a new token from Business Suite → System users → Generate token. The Page stays connected; only the token changes.",
+        "switchTitle": "Switch to System User",
+        "switchDescription": "{page} is connected with Facebook login. Paste a System User token for the same Meta app to move it over without disconnecting, so a restricted profile no longer breaks it.",
+        "moreFeaturesHint": "Need more features? Tick extra permissions when you generate it.",
+        "sameApp": "Same app",
+        "appMatches": "{appId} · matches",
+        "pageAssigned": "This Page is still assigned",
+        "yes": "Yes",
+        "no": "No",
+        "newlyGranted": "Newly granted",
+        "noLongerGranted": "No longer granted",
+        "stillMissing": "Still missing",
+        "permissions": "Permissions",
+        "permissionsUnknown": "Meta did not report this token's permissions, so they cannot be compared.",
+        "alsoOthers": "Also use this token for {count, plural, one {# other Page} other {# other Pages}} connected with the same System User",
+        "save": "Save token",
+        "saved": "Token updated",
+        "close": "Close"
+      },
+      "outcomes": {
+        "quotaExceeded": "Not updated. Your plan's channel limit stopped this Page; the other Pages were still updated.",
+        "failed": "Not updated. An unexpected error occurred on this Page; the other Pages were still updated.",
+        "updated": "Updated",
+        "subscriptionFailed": "Token saved, but Meta's webhook subscription failed, so messages may not arrive. Save the same token again to retry.",
+        "notListed": "This Page is not in the token's Page list. Assign it to the System User.",
+        "missingTask": "Assign the Page to the System User with Messages and calls.",
+        "missingPageToken": "Meta gave no Page token for this Page.",
+        "conflict": "Not updated. The Page changed while saving; try again."
+      },
+      "conflicts": {
+        "gone": "Not updated. The Page was disconnected.",
+        "appChanged": "Not updated. The Meta app changed; disconnect the Page and connect it again.",
+        "systemUserChanged": "Not updated. This Page uses a different System User.",
+        "credentialChanged": "Not updated. The Meta app credentials changed while saving; try again.",
+        "modified": "Not updated. The Page changed while saving; try again."
+      },
+      "errors": {
+        "tokenForAnotherApp": "This token belongs to a different Meta app than the one this Page or account uses. Generate it for the right app.",
+        "tokenInvalid": "Meta rejected this token. It is invalid, expired or revoked: generate a new one and paste it again.",
+        "tokenNotSystemUser": "This is not a System User token. In Business Suite → System users, generate the token for a system user.",
+        "tokenMissingScopes": "The token is missing required permissions: {scopes}. Generate a new token with them ticked.",
+        "appCredentialsInvalid": "The Meta app {brand} uses for this workspace is misconfigured. Contact support.",
+        "providerUnavailable": "Meta is not responding right now. Nothing was changed; try again in a moment.",
+        "systemUserMismatch": "This Page was connected with a different System User. Disconnect it and connect it again with this token.",
+        "ownAppChanged": "The Meta app changed while this Page was being connected. Try again.",
+        "ownAppInUse": "Your Meta app is used by {count, plural, one {# Page} other {# Pages}}. Disconnect them before connecting a token from another Meta app.",
+        "manualTokenUpdateRequired": "This Page uses a pasted System User token. Update the token instead of logging in again.",
+        "connectSessionLimitReached": "Too many connections are waiting in this workspace. Finish or cancel one first.",
+        "tokenForAnotherAppNamed": "This token belongs to the Meta app {appName} (ID {appId}), which is not the one this account or Page uses. Ask the workspace owner to verify this token once to add the app."
+      }
     }
   },
   "omnichannel": {
@@ -6745,6 +7255,11 @@
       "moreSettings": "More settings",
       "goToInbox": "Take me there",
       "multipleTitle": "Your WhatsApp inboxes are ready!"
+    },
+    "manualWebhook": {
+      "title": "Set this webhook in your Meta app",
+      "subscribeFields": "Subscribe these fields",
+      "unsignedNotice": "This number has no Meta App Secret configured, so {brand} doesn't verify the signature of its incoming webhooks. Keep the Callback URL private."
     },
     "phoneVerification": {
       "title": "Verify WhatsApp phone number",
@@ -7479,7 +7994,8 @@
       "disconnected": "Disconnected"
     },
     "lastError": {
-      "sessionExpired": "TikTok no longer accepts this login (logged out or expired). Press Reconnect and scan a new QR code with the TikTok app."
+      "sessionExpired": "TikTok no longer accepts this login (logged out or expired). Press Reconnect and scan a new QR code with the TikTok app.",
+      "proxyUnreachable": "None of this channel's proxies works, so messages stopped. The channel keeps retrying and resumes by itself when a proxy answers; or fix the proxies."
     },
     "errors": {
       "generic": "Something went wrong. Please try again."
@@ -7507,7 +8023,106 @@
         "qrNotReady": "The QR code could not be prepared. Please try again in a few minutes.",
         "browserMissing": "The server has no Chrome browser to show TikTok's QR code. Ask the administrator to install it.",
         "ticketGuardMissing": "TikTok did not finish the login. Please scan a new QR code.",
-        "unknown": "The TikTok account could not be connected. Please try again."
+        "unknown": "The TikTok account could not be connected. Please try again.",
+        "proxyFailed": "None of the proxies answered, so TikTok's QR page could not load. Check the proxies and try again.",
+        "captchaRequired": "TikTok asked for a captcha after the scan, which cannot be solved here. Wait a while, or try through other proxies.",
+        "verifyUnsupported": "TikTok asked for a check that cannot be done here. Wait a while, or try through other proxies."
+      },
+      "proxyStepDescription": "Step 1 of 2: add the proxy this account goes out through.",
+      "proxyWhy": "TikTok holds logins from foreign servers for review, and they never complete. With a proxy in your country (e.g. Vietnam), TikTok sees the login, and every message later, come from there.",
+      "continue": "Continue",
+      "changeProxies": "Change proxies",
+      "verify": {
+        "title": "TikTok wants to make sure it's you",
+        "description": "TikTok sees this login from a new device or address, so it asks for one more check before letting it in. Pick a method; what you type is passed to TikTok once and not stored.",
+        "timeLeft": "Time left: {time}",
+        "chooseMethod": "Choose how to verify:",
+        "unsupportedMethod": "Cannot be done here",
+        "codeSentTo": "TikTok sent a code to {target}. Enter it below.",
+        "codeNotSent": "TikTok has not sent a code yet. Tap Resend code.",
+        "codeLabel": "Verification code",
+        "totpLabel": "Code from your authenticator app",
+        "pinLabel": "PIN",
+        "passwordLabel": "TikTok password",
+        "passwordNote": "Used once to answer TikTok, then forgotten: it is not saved.",
+        "submit": "Verify",
+        "resend": "Resend code",
+        "back": "Other method",
+        "accepted": "Verified. Finishing the login…",
+        "tiktokSays": "TikTok says: {message}",
+        "errors": {
+          "tooManyAttempts": "TikTok refuses more tries for now. Wait a while (up to a few hours), then create a new QR code.",
+          "rejected": "TikTok did not accept it. Check and try again.",
+          "notSent": "TikTok could not send the code. Try Resend code, or another method.",
+          "timeout": "TikTok did not answer in time. Try again.",
+          "unsupported": "This method cannot be done here. Choose another one.",
+          "pageChanged": "TikTok's page did not respond as expected. Choose another method or create a new QR code."
+        }
+      },
+      "skipProxies": "Skip proxies (local testing only)",
+      "phoneProxyConfirm": "I connected this proxy on my phone and opened TikTok through it",
+      "phoneProxyHint": "Set the same proxy in the phone's Wi-Fi or proxy settings, then open the TikTok app and make sure you are logged in. TikTok then already knows this address, so the QR login is not held for an identity check.",
+      "phoneProxyFirst": "Confirm first that the phone uses this proxy and is logged in to TikTok."
+    },
+    "proxy": {
+      "title": "Proxies for this TikTok account",
+      "description": "Everything this channel does on TikTok goes through its proxy: receiving and sending messages, photos and login checks. Use a proxy in your country, and set the same one on the phone that uses this TikTok account.",
+      "column": "Proxy",
+      "edit": "Proxy",
+      "missing": "No proxy",
+      "spares": "+{count} spare",
+      "none": "No proxy saved: this channel goes out through the server's address. Add proxies below.",
+      "savedList": "Saved proxies:",
+      "inUse": "In use",
+      "listLabel": "Proxy addresses (one per line)",
+      "listPlaceholder": "http://user:password@IP:port\nhttp://user:password@IP:port",
+      "listHint": "Order of preference: the first working one is used, the others are spares. Up to 10.",
+      "tooMany": "Up to {max} proxies.",
+      "test": "Test",
+      "lineOk": "Line {line}: TikTok can be reached ({ms} ms).",
+      "lineFailed": "Line {line}: {reason}",
+      "reasons": {
+        "invalidUrl": "Not a valid proxy address. Use http://user:password@IP:port.",
+        "blocked": "This address is private or internal and cannot be used.",
+        "unreachable": "Nothing answers at this address. Check the IP and port.",
+        "authFailed": "Wrong user name or password.",
+        "rejected": "The proxy refused to connect to TikTok.",
+        "tiktokUnreachable": "The proxy could not reach TikTok.",
+        "timeout": "The proxy did not answer in time."
+      },
+      "testFirst": "Test the proxy first: it must work.",
+      "save": "Save",
+      "saved": "Proxies saved",
+      "needsRescan": "TikTok signed this account out after its address changed. Scan the QR code again.",
+      "singleLabel": "Proxy address",
+      "singlePlaceholder": "http://user:password@IP:port",
+      "singleHint": "One proxy in your country. Everything this account does on TikTok goes through it.",
+      "singleOk": "TikTok can be reached through this proxy ({ms} ms)."
+    },
+    "historySync": {
+      "open": "Old messages",
+      "title": "Sync old messages",
+      "description": "Import this account's 1:1 TikTok chats into the inbox, with the contacts and the original times.",
+      "noteWindow": "Goes back up to 90 days, at most the 500 most recent chats. Group chats are skipped.",
+      "noteNoAutomation": "Old messages never start flows, keyword rules, AI replies or notifications, and messages already in the inbox are not duplicated.",
+      "noteListener": "It starts within a minute while the account is connected and pauses between TikTok calls so the account is not flagged, so many chats can take a while. You can close this window.",
+      "aiReads": "Let the AI read the old messages",
+      "start": "Start sync",
+      "startAgain": "Sync again",
+      "stop": "Stop sync",
+      "close": "Close",
+      "started": "Old message sync started",
+      "stopped": "Old message sync stopped",
+      "progress": "{done} of {total} chats",
+      "counts": "{contacts} contacts and {messages} messages imported",
+      "sessionExpired": "TikTok no longer accepts this account's login. Scan the QR code again, then sync again.",
+      "status": {
+        "waiting": "Waiting for the account to connect",
+        "listing": "Reading the chat list",
+        "running": "Importing messages",
+        "succeeded": "Done",
+        "partial": "Done, some chats failed",
+        "failed": "Failed"
       }
     }
   },
@@ -10733,7 +11348,7 @@
   },
   "contactAdReferrals": {
     "title": "Ads history",
-    "empty": "No ad clicks recorded for this contact yet."
+    "empty": "This contact has not clicked any ad yet."
   },
   "contactTouchpoints": {
     "title": "Opted In through",
@@ -10763,10 +11378,10 @@
   },
   "adsReferralStats": {
     "title": "Contacts by ad",
-    "description": "Contacts each ad reached and the conversions credited to its clicks. Counts clicks since tracking began.",
+    "description": "Contacts and conversions credited to each ad, since tracking began.",
     "ad": "Ad",
     "contacts": "Contacts",
-    "firstTouch": "First touch",
+    "firstTouch": "First click",
     "leads": "Leads",
     "purchases": "Purchases",
     "revenue": "Revenue",
@@ -12059,7 +12674,7 @@
   },
   "adsCampaign": {
     "title": "Ads",
-    "createCta": "Create Ad",
+    "createCta": "Create ad",
     "prereq": {
       "notConnected": "Connect Facebook Ads to create messaging ads for this channel.",
       "connectCta": "Connect Facebook Ads"
@@ -12231,14 +12846,15 @@
       "description": "Pick a creator's post that tags your brand to run it as an ad. The ad is created turned off and only runs when you turn it on.",
       "postsLabel": "Creator posts",
       "emptyTitle": "No posts yet",
-      "emptyHint": "Posts show up here when a creator tags your Instagram account as a paid partner or invites you to collaborate on a post.",
+      "emptyHint": "Posts show up here once a creator tags your Instagram account as a paid partner or invites you to collaborate, and allows ads on the post.",
       "viewPost": "View post",
       "ready": "Ready for ads",
       "notReady": "Not available for ads",
       "reasons": {
         "pending": "The creator hasn't approved ads for this post yet.",
         "revoked": "The creator withdrew ad permission for this post.",
-        "other": "Meta doesn't allow ads with this post yet."
+        "other": "Meta doesn't allow ads with this post yet.",
+        "copyrightedMusic": "This post has copyrighted music, so it can't run as an ad."
       },
       "loadMore": "Load more",
       "loadFailed": "Couldn't load creator posts.",
@@ -12249,10 +12865,18 @@
         "nameRequired": "Enter a name for the ad.",
         "nameTooLong": "Use at most 120 characters.",
         "budgetRequired": "Enter a budget above 0.",
-        "countriesRequired": "Pick at least one country."
+        "countriesRequired": "Pick at least one country.",
+        "budgetDecimals": "Too many decimals for {currency}."
       },
       "createDraft": "Create ad",
-      "created": "Partnership ad created. It's turned off and only runs when you turn it on."
+      "created": "Partnership ad created. It's turned off and only runs when you turn it on.",
+      "lookup": {
+        "placeholder": "Post link or ad code",
+        "find": "Find",
+        "invalid": "Enter an Instagram post link or an ad code.",
+        "notFound": "No post found. Check the link or code, and make sure the creator allows ads on it."
+      },
+      "defaultName": "Partnership @{creator} {date}"
     },
     "insights": {
       "title": "Performance",
@@ -15884,9 +16508,6 @@
     "addMedia": "Add photo or video",
     "removeDestination": "Remove destination",
     "customise": "Customise for this channel",
-    "backToSharedTitle": "Use the shared content again?",
-    "backToSharedBody": "This channel's own text and files are removed and it posts the shared content. Turning customise on again starts from the shared content.",
-    "backToSharedConfirm": "Use the shared content",
     "usesSharedContent": "Uses the shared content",
     "channelText": "Text for this channel",
     "channelTextPlaceholder": "Leave empty to use the shared text",
@@ -16216,7 +16837,10 @@
     "removedOn": "Removed {time}",
     "dueOn": "Due {time}",
     "viewOnNetwork": "View on {network}",
-    "settingsTitle": "Post settings"
+    "settingsTitle": "Post settings",
+    "backToSharedTitle": "Use the shared content again?",
+    "backToSharedBody": "This channel's own text and files are removed and it posts the shared content. Turning customise on again starts from the shared content.",
+    "backToSharedConfirm": "Use the shared content"
   },
   "postCommentVariables": {
     "group": "Post comment",
@@ -18662,6 +19286,7 @@
     "never": "Never expires",
     "tokenValid": "Valid",
     "tokenInvalid": "Invalid",
+    "webhookUrlNotVerifiable": "Can't be checked for your own app. If messages arrive, the webhook points here.",
     "items": {
       "connection": "Connection status",
       "totalContacts": "Total Contacts",

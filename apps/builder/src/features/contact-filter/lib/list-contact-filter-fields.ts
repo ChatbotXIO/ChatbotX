@@ -9,9 +9,12 @@ import {
   CONTACT_ACTIVITY_TRACKED_FIELDS,
   CONTACT_ACTIVITY_TRACKING_STARTED_AT,
   type ContactActivityFilterConfig,
+  contactActivityAdProviders,
   contactActivityTextReferenceTypes,
+  contactFilterFields,
   getContactActivityTrackingStartedAt,
   isContactActivityFilterField,
+  MAX_CLICKED_AD_INBOX_IDS,
 } from "@chatbotx.io/database/partials"
 import { isContactActivityFiltersEnabled } from "@chatbotx.io/database/queries/contact-filter"
 import { MAX_EXACT_MATCH_LIST_VALUES } from "@chatbotx.io/utils/contact-filter-value-format"
@@ -146,6 +149,13 @@ export async function listContactFilterFieldsForAPI(props: {
     operators: enabledOperatorsForStaticField(def.field) as string[],
     valueSource: valueSourceForField(def.field),
     ...exactMatchMetadata(def.field),
+    ...(def.field === contactFilterFields.enum.clickedAd &&
+      surface === "contacts" && {
+        adClick: {
+          networks: contactActivityAdProviders.options,
+          maxInboxIds: MAX_CLICKED_AD_INBOX_IDS,
+        },
+      }),
   }))
 
   return {

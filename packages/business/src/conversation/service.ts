@@ -111,6 +111,7 @@ import type {
   ContactInboxTrackingInvalidation,
 } from "../contact-inbox/service"
 import { contactInboxService } from "../contact-inbox/service"
+import { contactReferralEventService } from "../contact-referral-event/service"
 import { inboxTeamService } from "../enterprise/inbox-team/service"
 import {
   ChatbotXException,
@@ -3497,6 +3498,12 @@ class ConversationService extends BaseService {
      */
     webTouches?: WebTouchReference[]
     /**
+     * A webchat visitor's new page address: its ad click ids are logged as
+     * "Ad unknown" touches at `at`, in this transaction (see
+     * `contactReferralEventService.recordWebClick`).
+     */
+    webClickUrl?: string
+    /**
      * Set for a contact-authored message that may become the contact's origin
      * (what its earliest direct message came through). Echoes, agent, bot and
      * system messages never pass it.
@@ -3512,6 +3519,7 @@ class ConversationService extends BaseService {
       contactLocation,
       referralEventKey,
       webTouches,
+      webClickUrl,
       origin,
       at,
       contactLastReadAt,
@@ -3588,6 +3596,20 @@ class ConversationService extends BaseService {
           tx,
           workspaceId,
         })
+      }
+
+      if (webClickUrl) {
+        const webClicks = await contactReferralEventService.recordWebClick(
+          {
+            workspaceId,
+            contactId,
+            contactInboxId,
+            pageUrl: webClickUrl,
+            occurredAt: at,
+          },
+          tx,
+        )
+        adActivity = [...adActivity, ...webClicks]
       }
 
       if (originCandidate && originMode) {

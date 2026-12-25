@@ -44,6 +44,17 @@ export const oauth2AuthSchema = z
   .passthrough()
 export type Oauth2AuthValue = z.infer<typeof oauth2AuthSchema>
 
+/**
+ * The OAuth2 member of `authValueSchema`: an empty `clientSecret` (an app added
+ * from one of its tokens) parses only together with the explicit
+ * `noClientSecret` marker, checked on `authValueSchema`. Without the marker an
+ * empty secret is still rejected, so no other OAuth2 channel is loosened.
+ */
+const oauth2StoredAuthSchema = oauth2AuthSchema.extend({
+  clientSecret: z.string().trim(),
+  noClientSecret: z.literal(true).optional(),
+})
+
 export const secretTextAuthSchema = z
   .object({
     authType: z.literal(AuthType.secretText),
@@ -59,10 +70,18 @@ export const customAuthSchema = z
   .passthrough()
 export type CustomAuthValue = z.infer<typeof customAuthSchema>
 
-export const authValueSchema = z.discriminatedUnion("authType", [
-  noneAuthSchema,
-  oauth2AuthSchema,
-  secretTextAuthSchema,
-  customAuthSchema,
-])
+export const authValueSchema = z
+  .discriminatedUnion("authType", [
+    noneAuthSchema,
+    oauth2StoredAuthSchema,
+    secretTextAuthSchema,
+    customAuthSchema,
+  ])
+  .refine(
+    (auth) =>
+      auth.authType !== AuthType.oauth2 ||
+      auth.clientSecret !== "" ||
+      auth.noClientSecret === true,
+    { path: ["clientSecret"], message: "clientSecret is required" },
+  )
 export type AuthValue = z.infer<typeof authValueSchema>

@@ -169,15 +169,7 @@ describe("rangeHours", () => {
   })
 })
 
-describe("formatClockHour", () => {
-  test("shows the start and the end of the day", () => {
-    expect(formatClockHour("en", 0)).toBe("00:00")
-    expect(formatClockHour("en", 13)).toBe("13:00")
-    expect(formatClockHour("en", 24)).toBe("24:00")
-  })
-})
-
-describe("rangeHours keeps the URL out", () => {
+describe("rangeHours", () => {
   test("returns only the hours, never the URL state it was handed", () => {
     const urlState = {
       from: "2026-11-27T09:00",
@@ -188,6 +180,14 @@ describe("rangeHours keeps the URL out", () => {
     expect(
       rangeHours({ from: "2026-12-10", to: "2026-12-11" }, urlState),
     ).toEqual({ fromHour: 1, toHour: 2 })
+  })
+})
+
+describe("formatClockHour", () => {
+  test("shows the start and the end of the day", () => {
+    expect(formatClockHour("en", 0)).toBe("00:00")
+    expect(formatClockHour("en", 13)).toBe("13:00")
+    expect(formatClockHour("en", 24)).toBe("24:00")
   })
 })
 

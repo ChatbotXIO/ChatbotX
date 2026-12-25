@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm"
+import { type AnyColumn, type SQL, sql } from "drizzle-orm"
 import {
   check,
   index,
@@ -24,9 +24,21 @@ export type ContactReferralEventProvider = z.infer<
   typeof contactReferralEventProviderSchema
 >
 
-// Only "ad" is written today; the other types are reserved by the CHECK below.
+// Only "ad" is written today (a tracking-link click is an "ad" touch too, so
+// every report reads it); the other types are reserved by the CHECK below.
 type ContactReferralEventType = "ad" | "refLink" | "shortLink" | "qr"
-type ContactReferralClickIdType = "ctwa" | "gclid" | "gbraid"
+/**
+ * `wbraid`, `fbclid`, `ttclid` (and `gclid`, `gbraid` on a website) come from
+ * the landing page address of a webchat visitor: docs only, not checked on a
+ * real payload.
+ */
+export type ContactReferralClickIdType =
+  | "ctwa"
+  | "gclid"
+  | "gbraid"
+  | "wbraid"
+  | "fbclid"
+  | "ttclid"
 
 /** Provider detail of the touch that has no column of its own. */
 type ContactReferralEventMetadata = {
@@ -36,6 +48,20 @@ type ContactReferralEventMetadata = {
   // TikTok: the ad account the clicked ad belongs to.
   advertiserId?: string | null
 }
+
+/**
+ * The ad key of a touch, in SQL: the ad id, or `adGroupId~adId` for Google;
+ * NULL when the ad is unknown. The same rule as `adKeyOf`
+ * (business `ads-attribution/fact-payload.ts`), empty strings included. The
+ * clicked-ad index is built on this expression, so a query must use it
+ * verbatim to reach the index.
+ */
+export const contactReferralEventAdKeySql = (columns: {
+  provider: AnyColumn
+  adId: AnyColumn
+  adGroupId: AnyColumn
+}): SQL =>
+  sql`(CASE WHEN ${columns.provider} = 'google' THEN NULLIF(${columns.adGroupId}, '') || '~' || NULLIF(${columns.adId}, '') ELSE NULLIF(${columns.adId}, '') END)`
 
 /**
  * Append-only log of every referral a contact arrived through. Unlike
@@ -122,17 +148,30 @@ export const contactReferralEventModel = pgTable(
         table.id.desc(),
       )
       .where(sql`${table.type} = 'ad'`),
+    // Contacts who clicked one ad of one network in a time range (the
+    // clicked-ad contact filter). The migration adds INCLUDE (channel,
+    // contactInboxId) so channel and inbox scopes are read from the index;
+    // drizzle has no INCLUDE.
+    index("ContactReferralEvent_clicked_ad_idx")
+      .on(
+        table.workspaceId,
+        table.provider,
+        contactReferralEventAdKeySql(table),
+        table.occurredAt,
+        table.contactId,
+      )
+      .where(sql`${table.type} = 'ad'`),
     check(
       "ContactReferralEvent_type_check",
       sql`"type" IN ('ad', 'refLink', 'shortLink', 'qr')`,
     ),
     check(
       "ContactReferralEvent_provider_check",
-      sql`"provider" IS NULL OR "provider" IN ('meta', 'google', 'tiktok')`,
+      sql`"provider" IS NULL OR "provider" IN ('meta', 'google', 'tiktok', 'zalo', 'line', 'telegram')`,
     ),
     check(
       "ContactReferralEvent_clickIdType_check",
-      sql`"clickIdType" IS NULL OR "clickIdType" IN ('ctwa', 'gclid', 'gbraid')`,
+      sql`"clickIdType" IS NULL OR "clickIdType" IN ('ctwa', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid')`,
     ),
     check(
       "ContactReferralEvent_clickId_check",

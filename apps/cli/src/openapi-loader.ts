@@ -251,7 +251,15 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/tiktok-personal/qr-logins/{id}": "tiktok-personal:qr-login:get",
   "POST /v1/tiktok-personal/qr-logins/{id}/cancel":
     "tiktok-personal:qr-login:cancel",
+  "POST /v1/tiktok-personal/qr-logins/{id}/verify":
+    "tiktok-personal:qr-login:verify",
   "POST /v1/tiktok-personal/{id}/reconnect": "tiktok-personal:reconnect",
+  "POST /v1/tiktok-personal/proxy-tests": "tiktok-personal:proxy:test",
+  "PUT /v1/tiktok-personal/{id}/proxy": "tiktok-personal:proxy:set",
+  "GET /v1/tiktok-personal/{id}/history-sync":
+    "tiktok-personal:history-sync:get",
+  "PUT /v1/tiktok-personal/{id}/history-sync":
+    "tiktok-personal:history-sync:set",
   // Verbs on the conversation's translation, not sub-resources to "add"
   // (they would derive the unhelpful `conversations:request:add` / `:preview:add`).
   "POST /v1/conversations/{conversationId}/translation/requests":
@@ -283,6 +291,17 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/ads/conversion-rules": "ads:create-conversion-rule",
   "PATCH /v1/ads/conversion-rules/{id}": "ads:update-conversion-rule",
   "DELETE /v1/ads/conversion-rules/{id}": "ads:delete-conversion-rule",
+  // Tracking links and their cost entries: the derived names collide in pairs
+  // (`ads:tracking-links` for both GET and POST, and so on).
+  "GET /v1/ads/tracking-links": "ads:list-tracking-links",
+  "POST /v1/ads/tracking-links": "ads:create-tracking-link",
+  "PATCH /v1/ads/tracking-links/{id}": "ads:update-tracking-link",
+  "DELETE /v1/ads/tracking-links/{id}": "ads:delete-tracking-link",
+  "GET /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
+    "ads:list-cost-entries",
+  "POST /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
+    "ads:create-cost-entry",
+  "DELETE /v1/ads/cost-entries/{id}": "ads:delete-cost-entry",
   "POST /v1/mini-apps/{id}/publish-whatsapp": "mini-apps:publish-whatsapp",
   "GET /v1/mini-apps/{id}/flow-json": "mini-apps:flow-json",
   "POST /v1/mini-apps/{id}/duplicate": "mini-apps:duplicate",

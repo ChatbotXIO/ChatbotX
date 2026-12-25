@@ -15,7 +15,7 @@ const draft = {
   adAccountId: "act_9",
   name: "Creator ad",
   contentId: "m_1",
-  dailyBudgetMinorUnits: 2000,
+  dailyBudgetAmount: 20,
   countries: ["US", "VN"],
 }
 
@@ -68,5 +68,19 @@ describe("partnership draft storage", () => {
 
     expect(first).toMatch(UUID)
     expect(second).not.toBe(first)
+  })
+})
+
+describe("a draft saved before the budget became an amount", () => {
+  test("is kept whole, with its budget held as minor units until the currency is known", () => {
+    const { dailyBudgetAmount: _amount, ...rest } = draft
+    window.sessionStorage.setItem(
+      "partnershipAdDraft:ws_1:ig_1",
+      JSON.stringify({ ...rest, dailyBudgetMinorUnits: 2000 }),
+    )
+
+    expect(
+      loadPartnershipDraft({ workspaceId: "ws_1", integrationId: "ig_1" }),
+    ).toEqual({ ...rest, legacyBudgetMinorUnits: 2000 })
   })
 })

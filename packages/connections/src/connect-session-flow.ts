@@ -8,7 +8,6 @@ import {
   authExpiresAtOf,
   type ConnectionQuotaConsumption,
   connectionStateService,
-  isActiveConnectionStatus,
   resolveForeignKey,
   resolveOwnerId,
   saveOrInsertSatellite,
@@ -35,6 +34,7 @@ import {
 import type { WorkspaceQuotaConsumption } from "@chatbotx.io/business/workspace"
 import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import type {
+  ConnectSessionErrorCode,
   ConnectSessionPurpose,
   IntegrationType,
 } from "@chatbotx.io/database/partials"
@@ -57,8 +57,10 @@ import type {
 import { createId } from "@chatbotx.io/utils"
 import { connectFailureCauseOf } from "@chatbotx.io/utils/connection"
 import { failSession } from "./connect-targets"
+import { activeConnectionScope } from "./connected-where"
 import {
   encryptedAuthorizationSchema,
+  guardAuthWrite,
   providerFailureStatus,
   resolveAdapter,
   subscribeWebhookBestEffort,
@@ -433,7 +435,21 @@ export const listAndAttachCandidates = async (
     connectSessionErrorCode: hasNoCandidates ? "no_candidates" : null,
   })
 
-  if (hasNoCandidates) {
+  return await attachCandidates(session, candidates)
+}
+
+/**
+ * Turns already-listed candidates into the session's `awaiting_selection`
+ * targets and stores the selectable ones encrypted. The single attach path:
+ * `listAndAttachCandidates` reaches it after calling the provider, and a
+ * caller that built the candidates itself (a pasted System User token) calls
+ * it directly.
+ */
+export const attachCandidates = async (
+  session: ConnectSessionModel,
+  candidates: ConnectionCandidate[],
+): Promise<ConnectSessionModel> => {
+  if (candidates.length === 0) {
     await failSession(session, "no_candidates")
     throw connectionNoCandidatesException()
   }
@@ -507,10 +523,9 @@ export const listAndAttachCandidates = async (
     const heldByOtherWorkspaceSatellite = heldByOtherWorkspaceSourceIds.has(
       candidate.sourceId,
     )
-    const activeExisting =
-      existing && isActiveConnectionStatus(existing.status)
-        ? existing
-        : undefined
+    const activeExisting = activeConnectionScope(existing, session.workspaceId)
+      ? existing
+      : undefined
     if (
       activeExisting ||
       heldByOtherWorkspaceSatellite ||
@@ -568,6 +583,23 @@ export const listAndAttachCandidates = async (
     encryptedAuth,
     targets,
   })
+}
+
+/**
+ * How a failed reconnect commit ends its session. A link revoked or rebound
+ * while the browser round trip ran is an expected end for a link, and a pasted
+ * token the login may not replace is a refusal; neither is an internal failure.
+ */
+const reconnectFailureCode = (err: unknown): ConnectSessionErrorCode => {
+  if (!(err instanceof ChatbotXException)) {
+    return "internal_error"
+  }
+  if (err.code === "connectLinkUnavailable") {
+    return "expired"
+  }
+  return err.code === "connectionManualTokenUpdateRequired"
+    ? "provider_denied"
+    : "internal_error"
 }
 
 /**
@@ -692,6 +724,16 @@ const completeReconnect = async (input: {
         },
         async () =>
           await db.transaction(async (tx) => {
+            // Checked here, with the satellite row locked, not only when the
+            // reconnect started: the session may have been opened before the
+            // Page was converted to a pasted token.
+            await guardAuthWrite({
+              adapter,
+              connection,
+              workspaceId: connection.workspaceId,
+              incoming: reconnectAuth,
+              tx,
+            })
             const integrationId = await saveOrInsertSatellite({
               tx,
               workspaceId: connection.workspaceId,
@@ -764,13 +806,7 @@ const completeReconnect = async (input: {
     })
     return updatedSession
   } catch (err) {
-    // Revoked, expired or rebound while the browser round trip ran: an
-    // expected end for a link, not an internal failure.
-    const linkGone =
-      err instanceof ChatbotXException && err.code === "connectLinkUnavailable"
-    await failSession(session, linkGone ? "expired" : "internal_error", [
-      "authorized",
-    ])
+    await failSession(session, reconnectFailureCode(err), ["authorized"])
     throw err
   }
 }

@@ -1,4 +1,5 @@
 import { decodeBase62, encodeBase62 } from "@chatbotx.io/utils"
+import { ADS_TRACKING_LINK_REF_PREFIX } from "@chatbotx.io/utils/referral"
 import { z } from "zod"
 import { logger } from "../logger"
 
@@ -33,6 +34,11 @@ const configs = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("reflink"),
     name: z.string(),
+  }),
+  z.object({
+    // An Ads tracking link: logs the arrival as a click of the link's ad. No flow.
+    type: z.literal("tracking-link"),
+    trackingLinkId: z.string(),
   }),
   z.object({
     // A comment automation's "Test on Messenger" link. `token` is a random
@@ -73,9 +79,33 @@ export function encodeRef(params: RefConfig): string {
     case "comment-automation-test": {
       return `cat_${params.token}`
     }
+    case "tracking-link": {
+      return `${ADS_TRACKING_LINK_REF_PREFIX}${encodeBase62(params.trackingLinkId)}`
+    }
     default:
       return ""
   }
+}
+
+/** `at_` + the base62 of a positive bigint id: at most 11 digits (62^11 > 2^63). */
+const TRACKING_LINK_REF_PATTERN = new RegExp(
+  `^${ADS_TRACKING_LINK_REF_PREFIX}[0-9A-Za-z]{1,11}$`,
+)
+const MAX_BIGINT_ID = 2n ** 63n - 1n
+
+/**
+ * The link id of a complete tracking-link ref (`at_<base62>`), or `null` when
+ * the text is anything else: wrong characters, too long, or outside a
+ * Postgres `bigint` id. Checked before decoding, so no decoder error runs.
+ */
+export function decodeTrackingLinkRef(ref: string): string | null {
+  if (!TRACKING_LINK_REF_PATTERN.test(ref)) {
+    return null
+  }
+  const id = BigInt(
+    decodeBase62(ref.slice(ADS_TRACKING_LINK_REF_PREFIX.length)),
+  )
+  return id > 0n && id <= MAX_BIGINT_ID ? id.toString() : null
 }
 
 export function decodeRef(ref: string): RefConfig | undefined {
@@ -138,13 +168,29 @@ export function decodeRef(ref: string): RefConfig | undefined {
       return { type: "comment-automation-test", token: ref.slice(4) }
     }
 
+    // `at_` + base62 only: a ref link name is alphanumeric, so it can never
+    // look like this. Anything else after `at_` is refused, never decoded.
+    if (ref.startsWith(ADS_TRACKING_LINK_REF_PREFIX)) {
+      const trackingLinkId = decodeTrackingLinkRef(ref)
+      if (trackingLinkId === null) {
+        logger.warn(
+          { reason: "malformed-tracking-link-ref" },
+          "Unable to decode ref",
+        )
+        return
+      }
+      return { type: "tracking-link", trackingLinkId }
+    }
+
     if (ref.startsWith("qr_")) {
       return { type: "qr-code", name: ref.slice(3) }
     }
 
     return { type: "reflink", name: ref }
-  } catch (error) {
-    logger.error(error, `Unable to decode ref: ${ref}`)
+  } catch {
+    // Neither the ref nor the decoder's error (which quotes it) is logged: a
+    // ref is customer-typed text on WhatsApp and LINE.
+    logger.error({ reason: "undecodable-ref" }, "Unable to decode ref")
     return
   }
 }

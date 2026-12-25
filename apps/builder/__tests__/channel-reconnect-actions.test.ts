@@ -85,10 +85,17 @@ vi.mock("@/lib/platform-credential-owner", () => ({
 
 vi.mock("@chatbotx.io/business/errors", () => ({
   ChatbotXException: class ChatbotXException extends Error {},
+  connectionManualTokenUpdateRequiredException: () =>
+    Object.assign(new Error("pasted token"), {
+      code: "connectionManualTokenUpdateRequired",
+    }),
 }))
 
 vi.mock("@chatbotx.io/integration-messenger", () => ({
   generateAuthUrl: mockGenerateMessengerAuthUrl,
+  // Older fixtures in this file carry no `auth`.
+  isSystemUserAuth: (auth?: { metadata?: { loginType?: string } }) =>
+    auth?.metadata?.loginType === "systemUser",
 }))
 
 vi.mock("@chatbotx.io/integration-instagram", async () => ({
@@ -208,6 +215,21 @@ describe("reconnectMessengerAction", () => {
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://facebook.example/auth")
+  })
+
+  test("sends a Page holding a pasted System User token to the Update token dialog instead of a login", async () => {
+    mockFindMessengerIntegration.mockResolvedValue({
+      id: "im-1",
+      pageId: "page-1",
+      auth: { metadata: { loginType: "systemUser", systemUserId: "su-1" } },
+    })
+
+    await executeMessengerReconnect()
+
+    expect(mockGenerateMessengerAuthUrl).not.toHaveBeenCalled()
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/space/ws-1/settings/channels/messenger?updateToken=im-1",
+    )
   })
 
   test("throws when the integration does not exist in the workspace", async () => {

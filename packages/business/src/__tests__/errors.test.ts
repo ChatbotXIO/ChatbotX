@@ -11,6 +11,7 @@ import {
   connectionIdentityMismatchException,
   connectionInactiveException,
   connectionInProgressException,
+  connectionManualTokenUpdateRequiredException,
   connectionNoCandidatesException,
   connectionNotConfiguredException,
   connectionNotOAuthException,
@@ -20,6 +21,12 @@ import {
   connectionWrongStrategyException,
   connectSessionExpiredException,
   credentialMissingException,
+  messengerSystemUserMismatchException,
+  metaOwnAppInUseException,
+  metaTokenForAnotherAppException,
+  metaTokenInvalidException,
+  metaTokenMissingScopesException,
+  metaTokenNotSystemUserException,
   notFoundException,
   notWorkspaceMemberException,
   summaryAlreadyGeneratingException,
@@ -160,6 +167,48 @@ const SIMPLE_FACTORIES: {
     code: "channelHidden",
     httpStatusCode: 403,
   },
+  {
+    name: "connectionManualTokenUpdateRequiredException",
+    factory: () => connectionManualTokenUpdateRequiredException(),
+    code: "connectionManualTokenUpdateRequired",
+    httpStatusCode: 409,
+  },
+  {
+    name: "metaOwnAppInUseException",
+    factory: () => metaOwnAppInUseException(2),
+    code: "metaOwnAppInUse",
+    httpStatusCode: 409,
+  },
+  {
+    name: "metaTokenForAnotherAppException",
+    factory: () => metaTokenForAnotherAppException(),
+    code: "metaTokenForAnotherApp",
+    httpStatusCode: 400,
+  },
+  {
+    name: "metaTokenInvalidException",
+    factory: () => metaTokenInvalidException(),
+    code: "metaTokenInvalid",
+    httpStatusCode: 400,
+  },
+  {
+    name: "metaTokenNotSystemUserException",
+    factory: () => metaTokenNotSystemUserException(),
+    code: "metaTokenNotSystemUser",
+    httpStatusCode: 400,
+  },
+  {
+    name: "metaTokenMissingScopesException",
+    factory: () => metaTokenMissingScopesException(["pages_messaging"]),
+    code: "metaTokenMissingScopes",
+    httpStatusCode: 400,
+  },
+  {
+    name: "messengerSystemUserMismatchException",
+    factory: () => messengerSystemUserMismatchException(),
+    code: "messengerSystemUserMismatch",
+    httpStatusCode: 409,
+  },
 ]
 
 test.each(
@@ -173,6 +222,29 @@ test.each(
   expect(error).toBeInstanceOf(ChatbotXException)
   expect(error).toMatchObject({ code, httpStatusCode })
   expect(error.message.length).toBeGreaterThan(0)
+})
+
+describe("meta token exceptions carry structured data", () => {
+  test("an in-use app reports how many Pages use it", () => {
+    expect(metaOwnAppInUseException(3).data).toEqual({ connectedPageCount: 3 })
+  })
+
+  test("missing scopes are listed, comma-separated", () => {
+    expect(
+      metaTokenMissingScopesException(["pages_messaging", "pages_show_list"])
+        .data,
+    ).toEqual({ missingScopes: "pages_messaging,pages_show_list" })
+  })
+
+  test("an invalid token carries Meta's code and subcode only when given", () => {
+    expect(metaTokenInvalidException().data).toBeUndefined()
+    expect(metaTokenInvalidException({ code: 190, subcode: 463 }).data).toEqual(
+      {
+        metaCode: 190,
+        metaSubcode: 463,
+      },
+    )
+  })
 })
 
 describe("connectionProviderUnavailableException", () => {
