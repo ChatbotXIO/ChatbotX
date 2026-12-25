@@ -56,6 +56,7 @@ vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
     workspaceId: "broadcast.workspaceId",
     status: "broadcast.status",
     handoffCompletedAt: "broadcast.handoffCompletedAt",
+    resumeCount: "broadcast.resumeCount",
   },
   contactsOnBroadcastsModel: {
     broadcastId: "cob.broadcastId",
@@ -136,6 +137,7 @@ describe("broadcastService.listAwaitingFinalization", () => {
         workspaceId: true,
         contactCount: true,
         handoffCompletedAt: true,
+        resumeCount: true,
       },
     })
     expect(rows).toHaveLength(1)
@@ -195,11 +197,12 @@ describe("broadcastService.countRecipientOutcomes", () => {
 })
 
 describe("broadcastService.completeSending", () => {
-  test("applies the terminal status only while still sending and after hand-off", async () => {
+  test("applies the terminal status only while still sending in the inspected epoch and after hand-off", async () => {
     updateReturning.mockResolvedValue([{ id: "b-1" }])
 
     const applied = await broadcastService.completeSending({
       broadcastId: "b-1",
+      resumeCount: 2,
       status: "failed",
     })
 
@@ -209,6 +212,7 @@ describe("broadcastService.completeSending", () => {
     expect(flatten(condition)).toEqual([
       { __eq: ["broadcast.id", "b-1"] },
       { __eq: ["broadcast.status", "sending"] },
+      { __eq: ["broadcast.resumeCount", 2] },
       { __isNotNull: "broadcast.handoffCompletedAt" },
     ])
   })
@@ -218,6 +222,7 @@ describe("broadcastService.completeSending", () => {
     expect(
       await broadcastService.completeSending({
         broadcastId: "b-1",
+        resumeCount: 0,
         status: "sent",
       }),
     ).toBe(false)

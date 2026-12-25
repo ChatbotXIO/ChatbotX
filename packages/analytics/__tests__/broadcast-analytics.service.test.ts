@@ -1,9 +1,13 @@
-import type { MessageSeenPayload } from "@chatbotx.io/flow-config"
+import type {
+  MessageFailedPayload,
+  MessageSeenPayload,
+} from "@chatbotx.io/flow-config"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const getUnreadBroadcastsWithWorkspace = vi.fn()
 const getUnreadBroadcastsForContactInboxes = vi.fn()
 const updateOccurredAtBulk = vi.fn()
+const updateFailedBulk = vi.fn()
 
 vi.mock("@chatbotx.io/database/partials", () => ({
   channelTypes: { enum: { whatsapp: "whatsapp" } },
@@ -18,7 +22,7 @@ vi.mock("../src/repositories/postgres", () => ({
     getUnreadBroadcastsForContactInboxes,
     getUnreadBroadcastsWithWorkspace,
     updateClickedBulk: vi.fn(),
-    updateFailedBulk: vi.fn(),
+    updateFailedBulk,
     updateOccurredAtBulk,
   },
 }))
@@ -32,11 +36,51 @@ const seenPayload = {
   occurredAt: new Date("2026-07-21T00:00:00.000Z"),
 } as unknown as MessageSeenPayload
 
+const { broadcastAnalyticsService } = await import(
+  "../src/services/broadcast-analytics.service"
+)
+
 beforeEach(() => {
-  vi.resetModules()
   getUnreadBroadcastsWithWorkspace.mockReset()
   getUnreadBroadcastsForContactInboxes.mockReset()
   updateOccurredAtBulk.mockReset().mockResolvedValue(undefined)
+  updateFailedBulk.mockReset().mockResolvedValue(undefined)
+})
+
+const failedPayload = (willRetry?: boolean) =>
+  ({
+    context: { workspaceId: "workspace-1", contactId: "contact-1" },
+    metadata: {
+      type: "broadcast",
+      broadcastId: "broadcast-1",
+      contactInboxId: "contact-inbox-1",
+    },
+    errorData: { message: "provider error" },
+    occurredAt: new Date("2026-07-21T00:00:00.000Z"),
+    willRetry,
+  }) as unknown as MessageFailedPayload
+
+describe("BroadcastAnalyticsService.onFailed", () => {
+  test("does not fail a recipient on an attempt that will be retried", async () => {
+    await broadcastAnalyticsService.onFailed([failedPayload(true)])
+
+    expect(updateFailedBulk).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["the final attempt", false],
+    ["an emitter without retries", undefined],
+  ])("fails the recipient on %s", async (_label, willRetry) => {
+    await broadcastAnalyticsService.onFailed([failedPayload(willRetry)])
+
+    expect(updateFailedBulk).toHaveBeenCalledWith([
+      expect.objectContaining({
+        broadcastId: "broadcast-1",
+        contactId: "contact-1",
+        contactInboxId: "contact-inbox-1",
+      }),
+    ])
+  })
 })
 
 describe("BroadcastAnalyticsService", () => {
@@ -55,9 +99,6 @@ describe("BroadcastAnalyticsService", () => {
         contactInboxId: "contact-inbox-1",
       },
     ])
-    const { broadcastAnalyticsService } = await import(
-      "../src/services/broadcast-analytics.service"
-    )
 
     await broadcastAnalyticsService.onSeen([seenPayload])
 

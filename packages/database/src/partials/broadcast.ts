@@ -97,6 +97,19 @@ export const BROADCAST_OUTCOME_GRACE_MS = 10 * 60 * 1000
 
 export type BroadcastTerminalStatus = "sent" | "failed"
 
+/**
+ * Statuses whose already-queued send work may still run. `sent`/`failed` are
+ * only finalization's report (written once outcomes are in or the grace
+ * window elapsed), not a stop: late jobs, retries and flow continuations of a
+ * finalized run still deliver. A user stop (`cancelled`), a move to draft and
+ * a delete (`deletedAt`) are the stops.
+ */
+export const broadcastSendableStatuses = broadcastStatuses.extract([
+  "sending",
+  "sent",
+  "failed",
+])
+
 export const resolveBroadcastTerminalStatus = (input: {
   contactCount: number | null
   failedCount: number

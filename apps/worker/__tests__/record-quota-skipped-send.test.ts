@@ -5,6 +5,13 @@ const mocks = vi.hoisted(() => ({
   logProviderErrorForChannel: vi.fn(),
   settleCommentAutomationFailure: vi.fn(),
   loggerError: vi.fn(),
+  releaseDroppedRecipient: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/business", () => ({
+  broadcastService: {
+    releaseDroppedRecipient: mocks.releaseDroppedRecipient,
+  },
 }))
 
 vi.mock("../src/chat/handlers/send-message", () => ({
@@ -174,6 +181,31 @@ describe("recordQuotaSkippedSend", () => {
 
     expect(mocks.settleFailedOutgoingMessage).not.toHaveBeenCalled()
     expect(mocks.settleCommentAutomationFailure).not.toHaveBeenCalled()
+    expect(mocks.releaseDroppedRecipient).not.toHaveBeenCalled()
+  })
+
+  describe.each([
+    "sendMessengerTemplateMessage",
+    "sendWhatsappTemplateMessage",
+  ])("a dropped broadcast %s", (type) => {
+    const job = {
+      type,
+      data: {
+        broadcastId: "broadcast-1",
+        conversation: { id: "conversation-1", contactId: "contact-1" },
+      },
+    } as unknown as JobData
+
+    test("fails the recipient with the quota reason", async () => {
+      await recordQuotaSkippedSend(job)
+
+      expect(mocks.releaseDroppedRecipient).toHaveBeenCalledWith({
+        broadcastId: "broadcast-1",
+        contactId: "contact-1",
+        reason: BOT_MESSAGE_QUOTA_REACHED_ERROR,
+      })
+      expect(mocks.settleFailedOutgoingMessage).not.toHaveBeenCalled()
+    })
   })
 
   test("swallows its own failures so the job is still dropped", async () => {

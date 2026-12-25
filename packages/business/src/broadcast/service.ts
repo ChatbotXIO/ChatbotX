@@ -28,6 +28,7 @@ import {
   type BroadcastSubaction,
   type BroadcastTerminalStatus,
   broadcastScheduleTypes,
+  broadcastSendableStatuses,
   broadcastSendsFlow,
   broadcastSendsTemplate,
   broadcastStatuses,
@@ -306,7 +307,7 @@ type BroadcastTargetRow = BroadcastTargetModel & {
 
 export type BroadcastAwaitingFinalization = Pick<
   BroadcastModel,
-  "id" | "workspaceId" | "contactCount"
+  "id" | "workspaceId" | "contactCount" | "resumeCount"
 > & { handoffCompletedAt: Date }
 
 /** Flow-button binding stored alongside a Messenger template's params. */
@@ -880,7 +881,7 @@ class BroadcastService extends BaseService {
     const row = await db.query.broadcastModel.findFirst({
       where: {
         id: broadcastId,
-        status: broadcastStatuses.enum.sending,
+        status: { in: [...broadcastSendableStatuses.options] },
         deletedAt: { isNull: true },
       },
       columns: { id: true },
@@ -900,6 +901,7 @@ class BroadcastService extends BaseService {
         workspaceId: true,
         contactCount: true,
         handoffCompletedAt: true,
+        resumeCount: true,
       },
     })
     return rows.filter(
@@ -943,9 +945,34 @@ class BroadcastService extends BaseService {
     return { completed: row?.completed ?? 0, failed: row?.failed ?? 0 }
   }
 
-  /** Terminal transition; a lost race (no longer `sending`) or a missing hand-off is a no-op. */
+  /**
+   * Up to `limit` recipients with neither a delivery nor a failure yet, in no
+   * particular order (unordered, so the scan stops at `limit` matches).
+   */
+  async listUnresolvedRecipientContactIds(input: {
+    broadcastId: string
+    limit: number
+  }): Promise<string[]> {
+    const rows = await db.query.contactsOnBroadcastsModel.findMany({
+      where: {
+        broadcastId: input.broadcastId,
+        deliveredAt: { isNull: true },
+        failedAt: { isNull: true },
+      },
+      columns: { contactId: true },
+      limit: input.limit,
+    })
+    return rows.map((row) => row.contactId)
+  }
+
+  /**
+   * Terminal transition for the dispatch epoch (`resumeCount`) the caller
+   * inspected; a lost race (no longer `sending`, resumed since, or a missing
+   * hand-off) is a no-op.
+   */
   async completeSending(input: {
     broadcastId: string
+    resumeCount: number
     status: BroadcastTerminalStatus
   }): Promise<boolean> {
     const rows = await db
@@ -955,6 +982,7 @@ class BroadcastService extends BaseService {
         and(
           eq(broadcastModel.id, input.broadcastId),
           eq(broadcastModel.status, broadcastStatuses.enum.sending),
+          eq(broadcastModel.resumeCount, input.resumeCount),
           isNotNull(broadcastModel.handoffCompletedAt),
         ),
       )
@@ -3997,6 +4025,53 @@ class BroadcastService extends BaseService {
       orderBy: { contactInboxId: "asc" },
       limit: input.limit,
     })) as BroadcastRecipientForSend[]
+  }
+
+  /**
+   * A send dropped before it reached the channel (e.g. by the bot-message
+   * quota), for a recipient that has no outcome yet: failed with `reason`
+   * while its broadcast may still send, re-armed for Resume while it is
+   * stopped. A recipient that already has an outcome is left as it is, so a
+   * replayed job can never re-target a delivered recipient. Each UPDATE is
+   * conditional on the broadcast's status, and the two statuses are disjoint.
+   */
+  async releaseDroppedRecipient(input: {
+    broadcastId: string
+    contactId: string
+    reason: string
+  }): Promise<void> {
+    const sendableStatuses = sql.join(
+      broadcastSendableStatuses.options.map((status) => sql`${status}`),
+      sql`, `,
+    )
+    const unresolvedRecipient = and(
+      eq(contactsOnBroadcastsModel.broadcastId, input.broadcastId),
+      eq(contactsOnBroadcastsModel.contactId, input.contactId),
+      isNull(contactsOnBroadcastsModel.deliveredAt),
+      isNull(contactsOnBroadcastsModel.failedAt),
+    )
+
+    await db
+      .update(contactsOnBroadcastsModel)
+      .set({
+        failedAt: sql`CURRENT_TIMESTAMP`,
+        errorContent: input.reason,
+      })
+      .where(
+        and(
+          unresolvedRecipient,
+          sql`EXISTS (SELECT 1 FROM "Broadcast" b WHERE b.id = ${input.broadcastId} AND b."deletedAt" IS NULL AND b.status IN (${sendableStatuses}))`,
+        ),
+      )
+    await db
+      .update(contactsOnBroadcastsModel)
+      .set({ sent: false })
+      .where(
+        and(
+          unresolvedRecipient,
+          sql`EXISTS (SELECT 1 FROM "Broadcast" b WHERE b.id = ${input.broadcastId} AND b."deletedAt" IS NULL AND b.status = ${broadcastStatuses.enum.cancelled})`,
+        ),
+      )
   }
 
   /** `process-broadcast-contacts.ts`: marks one recipient failed with a reason. */

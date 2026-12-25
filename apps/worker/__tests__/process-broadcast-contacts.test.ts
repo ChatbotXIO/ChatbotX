@@ -62,13 +62,19 @@ vi.mock("@chatbotx.io/database/partials", async () =>
   vi.importActual("@chatbotx.io/database/partials"),
 )
 
-vi.mock("@chatbotx.io/flow-config", () => ({
+vi.mock("@chatbotx.io/flow-config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/flow-config")>()),
   BUTTON_LABEL_MAX: 64,
   COMMON_BUTTON_LABEL_MAX: 20,
   BROADCAST_PAYLOAD_TYPE: "broadcast",
 }))
 
-vi.mock("@chatbotx.io/worker-config", () => ({
+vi.mock("@chatbotx.io/worker-config", async () => ({
+  broadcastContactSendJobId: (
+    await vi.importActual<typeof import("@chatbotx.io/worker-config")>(
+      "@chatbotx.io/worker-config",
+    )
+  ).broadcastContactSendJobId,
   BROADCAST_SEND_PRIORITY: 5,
   chatQueue: {
     add: (...args: unknown[]) => chatAddSpy(...args),
@@ -1103,7 +1109,7 @@ describe("processBroadcastContacts", () => {
     // resumeCount, so the resumed run's downstream jobIds use a new epoch
     // and never collide with a completed job from the pre-stop epoch that
     // may still be sitting in the queue's 1h removeOnComplete retention
-    // window (see broadcastContactSendJobId's comment in the source file).
+    // window (see broadcastContactSendJobId's comment in @chatbotx.io/worker-config).
     test("suffixes downstream jobIds with the broadcast row's resumeCount", async () => {
       listSendableById.mockResolvedValue([
         makeBroadcast({
