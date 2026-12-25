@@ -9,6 +9,7 @@ import {
   META_STATUS,
   PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES,
   PARTNERSHIP_AD_READY,
+  PARTNERSHIP_AD_SET_DESTINATION_TYPE,
   PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL,
   PARTNERSHIP_CONTENT_FIELDS,
   PARTNERSHIP_PLATFORM_INSTAGRAM,
@@ -211,8 +212,8 @@ export function listPartnershipContent(
  * `billing_event=IMPRESSIONS` with `optimization_goal=POST_ENGAGEMENT` is the
  * pair on Meta's billing-events page.
  * https://developers.facebook.com/documentation/ads-commerce/marketing-api/bidding/overview/billing-events
- * UNVERIFIED: the partnership guides show no ad set body, so `destination_type`
- * and `promoted_object` are deliberately omitted; the first live call decides.
+ * `destination_type=ON_POST`: see PARTNERSHIP_AD_SET_DESTINATION_TYPE. Not yet
+ * checked end to end on a real account; `promoted_object` is still omitted.
  */
 export function createPartnershipAdSet({
   accessToken,
@@ -235,6 +236,7 @@ export function createPartnershipAdSet({
         daily_budget: dailyBudgetMinorUnits,
         billing_event: MESSAGING_AD_SET_BILLING_EVENT,
         optimization_goal: PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL,
+        destination_type: PARTNERSHIP_AD_SET_DESTINATION_TYPE,
         bid_strategy: MESSAGING_AD_SET_BID_STRATEGY,
         targeting,
         status: META_STATUS.paused,
