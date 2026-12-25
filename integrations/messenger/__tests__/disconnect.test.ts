@@ -65,4 +65,43 @@ describe("Messenger disconnect", () => {
       expect.any(String),
     )
   })
+
+  test("unsubscribes with the Page token when the own app has no App Secret", async () => {
+    const noSecretAuth = { ...(auth as object), clientSecret: "" } as never
+
+    await integration.disconnect?.(noSecretAuth)
+
+    expect(mocks.unsubscribePageFromAppWebhook).toHaveBeenCalledWith({
+      pageId: "page-1",
+      appAccessToken: "page-token",
+      version: "v99.0",
+    })
+  })
+
+  test("webhook.unsubscribe uses the Page token without an App Secret and the app token with one", async () => {
+    const { unsubscribe } = (
+      integration as unknown as {
+        props: {
+          connection: {
+            webhook: {
+              unsubscribe: (input: { auth: unknown }) => Promise<void>
+            }
+          }
+        }
+      }
+    ).props.connection.webhook
+    await unsubscribe({ auth: { ...(auth as object), clientSecret: "" } })
+    await unsubscribe({ auth })
+
+    expect(mocks.unsubscribePageFromAppWebhook).toHaveBeenNthCalledWith(1, {
+      pageId: "page-1",
+      appAccessToken: "page-token",
+      version: "v99.0",
+    })
+    expect(mocks.unsubscribePageFromAppWebhook).toHaveBeenNthCalledWith(2, {
+      pageId: "page-1",
+      appAccessToken: "client-1|secret-1",
+      version: "v99.0",
+    })
+  })
 })

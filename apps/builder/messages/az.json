@@ -169,7 +169,10 @@
     "stop": "Dayandır",
     "resume": "Davam et",
     "viewRuns": "İcraları göstər",
-    "editSchedule": "Cədvəli redaktə et"
+    "editSchedule": "Cədvəli redaktə et",
+    "copyNamed": "{name} kopyala",
+    "showNamed": "{name} göstər",
+    "hideNamed": "{name} gizlət"
   },
   "errors": {
     "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız.",
@@ -1478,7 +1481,8 @@
         "pageNotFound": "İcazə verilmiş Facebook hesabının bu səhifəyə girişi yoxdur. Düzgün hesabla daxil olun və tələb olunan bütün icazələri verin.",
         "accountNotFound": "İcazə verilmiş hesab qoşulmuş hesabla uyğun gəlmir. Düzgün hesabla daxil olun.",
         "cancelled": "Yenidən qoşulma ləğv edildi. Yenidən cəhd edin və tələb olunan icazələri verin.",
-        "failed": "Yenidən qoşulma uğursuz oldu. Yenidən cəhd edin."
+        "failed": "Yenidən qoşulma uğursuz oldu. Yenidən cəhd edin.",
+        "systemUserPage": "Bu Səhifə System User tokeni ilə qoşulub, ona görə giriş ilə yenidən qoşula bilməz. Messenger ayarları səhifəsində Update token istifadə edin."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6779,6 +6783,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Qoşulma üsulu:",
+      "connectedWithFacebookLogin": "Facebook girişi",
+      "updateToken": "Tokeni yenilə",
+      "switchToSystemUser": "System User-ə keç",
+      "connect": {
+        "manualOption": "System User giriş tokeni ilə əl ilə qoşulma",
+        "assignPages": "Accounts → Pages → Səhifəniz → Assign people. System User-i seçin və Messages and calls ilə Community activity-ni aktiv edin ({brand}-dən post dərc edirsinizsə, Content də).",
+        "generateToken": "System users → Generate token. Tətbiqi seçin, Expiration-u Never edin və bunları seçin:",
+        "pasteToken": "Tokeni kopyalayın (Meta onu yalnız bir dəfə göstərir) və aşağıya yapışdırın.",
+        "selectPages": "Səhifələri seçin",
+        "guideTitle": "Meta Business Suite-də quraşdırın (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Admin səlahiyyətli system user yaradın (və ya mövcud birini seçin), sonra Assign assets → Apps → Meta tətbiqiniz."
+      },
+      "permissions": {
+        "copy": "İcazələri kopyala",
+        "advancedTitle": "Qabaqcıl: əlavə icazələr (könüllü)",
+        "advancedDescription": "Bunları da seçin ki, sonradan yeni token lazım olmasın. Birini buraxsanız, yalnız həmin funksiya söndürülür.",
+        "recommended": "Tövsiyə olunur · Facebook girişi ilə eyni",
+        "addOns": "Əlavələr · yalnız istifadə etsəniz",
+        "notListed": "Meta-nın siyahısında yoxdur? Əvvəlcə onu tətbiqinizin istifadə halına əlavə edin."
+      },
+      "features": {
+        "readComments": "Şərhləri oxu",
+        "manageComments": "Şərhlərə cavab ver, bəyən və gizlət",
+        "publishPosts": "Post dərc et",
+        "pageAds": "Səhifə reklamları",
+        "utilityMessages": "Utility mesajları",
+        "businessAssets": "Biznes aktivləri",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta kataloqu"
+      },
+      "ownApp": {
+        "webhookHint": "developers.facebook.com → tətbiqiniz → Use cases → Messenger → Webhooks bölməsində bu iki dəyəri təyin edin. Göndərmə dərhal işləyir; mesajları içəri gətirən webhook-dur.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Bu sahələrə abunə olun",
+        "webhookTitle": "Bu webhook-u Meta tətbiqinizdə təyin edin",
+        "unsignedWebhookNotice": "{brand} bu tətbiqin webhook-larında Meta imzasını yoxlamır, ona görə Callback URL-i gizli saxlayın."
+      },
+      "token": {
+        "label": "System User giriş tokeni",
+        "placeholder": "Tokeni yapışdırın",
+        "verify": "Tokeni yoxla"
+      },
+      "preview": {
+        "app": "Tətbiq",
+        "type": "Növ",
+        "expires": "Bitmə vaxtı",
+        "expiresNever": "Never",
+        "expiresUnknown": "Meta tərəfindən bildirilməyib",
+        "expiresWarning": "Bu tokenin müddəti bitir. Müddət bitəndə onun Səhifələri işləməyi dayandırır və yenilənə bilməz. Expiration-u Never etməklə yenisini yaradın.",
+        "required": "Tələb olunan icazələr",
+        "allGranted": "Hamısı verilib",
+        "permissionsUnknown": "Meta icazələri bildirmədi",
+        "notGranted": "Verilməmiş əlavə icazələr",
+        "notGrantedHint": "Məcburi deyil: Səhifə qoşulur və mesajlaşma normal işləyir. Yalnız aşağıdakı əlavə funksiyalar söndürülü qalır; birini istifadə etmək üçün onun icazəsini daxil edən yeni token yaradın və Tokeni yenilə seçin."
+      },
+      "pages": {
+        "title": "Bu System User-in çıxış əldə edə bildiyi Səhifələr",
+        "empty": "Bu System User-ə hələ heç bir Səhifə təyin edilməyib. Səhifəni təyin edin (addım 2), sonra yenidən yoxlayın.",
+        "hint": "Burada görünməyən Səhifə hələ System User-ə təyin edilməyib (addım 2).",
+        "ready": "Qoşulmağa hazırdır",
+        "thisWorkspace": "Artıq burada qoşulub",
+        "otherWorkspace": "Başqa iş sahəsində qoşulub",
+        "missingTask": "Səhifəni Messages and calls ilə təyin edin",
+        "missingPageToken": "Meta Səhifə tokeni vermədi"
+      },
+      "update": {
+        "title": "System User tokenini yenilə",
+        "description": "{page}. Business Suite → System users → Generate token bölməsindən yeni token yapışdırın. Səhifə qoşulu qalır; yalnız token dəyişir.",
+        "switchTitle": "System User-ə keç",
+        "switchDescription": "{page} Facebook girişi ilə qoşulub. Eyni Meta tətbiqi üçün System User tokeni yapışdırın ki, ayırmadan keçirilsin və məhdudlaşdırılmış profil onu artıq pozmasın.",
+        "moreFeaturesHint": "Daha çox funksiya lazımdır? Yaradarkən əlavə icazələri seçin.",
+        "sameApp": "Eyni tətbiq",
+        "appMatches": "{appId} · uyğundur",
+        "pageAssigned": "Bu Səhifə hələ də təyin edilib",
+        "yes": "Bəli",
+        "no": "Xeyr",
+        "newlyGranted": "Yeni verilib",
+        "noLongerGranted": "Artıq verilmir",
+        "stillMissing": "Hələ də çatışmır",
+        "permissions": "İcazələr",
+        "permissionsUnknown": "Meta bu tokenin icazələrini bildirmədi, buna görə müqayisə etmək olmur.",
+        "alsoOthers": "Eyni System User ilə qoşulmuş {count, plural, one {# digər Səhifə} other {# digər Səhifə}} üçün də bu tokendən istifadə et",
+        "save": "Tokeni saxla",
+        "saved": "Token yeniləndi",
+        "close": "Bağla"
+      },
+      "outcomes": {
+        "quotaExceeded": "Yenilənmədi. Planınızın kanal limiti bu Səhifəni dayandırdı; digər Səhifələr yenilənib.",
+        "failed": "Yenilənmədi. Bu Səhifədə gözlənilməz xəta baş verdi; digər Səhifələr yenilənib.",
+        "updated": "Yeniləndi",
+        "subscriptionFailed": "Token saxlanıldı, lakin Meta-nın webhook abunəliyi alınmadı, ona görə mesajlar çatmaya bilər. Yenidən cəhd etmək üçün eyni tokeni bir daha saxlayın.",
+        "notListed": "Bu Səhifə tokenin Səhifə siyahısında yoxdur. Onu System User-ə təyin edin.",
+        "missingTask": "Səhifəni System User-ə Messages and calls ilə təyin edin.",
+        "missingPageToken": "Meta bu Səhifə üçün Səhifə tokeni vermədi.",
+        "conflict": "Yenilənmədi. Saxlayarkən Səhifə dəyişdi; yenidən cəhd edin."
+      },
+      "conflicts": {
+        "gone": "Yenilənmədi. Səhifə ayrılıb.",
+        "appChanged": "Yenilənmədi. Meta tətbiqi dəyişib; Səhifəni ayırıb yenidən qoşun.",
+        "systemUserChanged": "Yenilənmədi. Bu Səhifə fərqli System User istifadə edir.",
+        "credentialChanged": "Yenilənmədi. Saxlayarkən Meta tətbiqinin məlumatları dəyişdi; yenidən cəhd edin.",
+        "modified": "Yenilənmədi. Saxlayarkən Səhifə dəyişdi; yenidən cəhd edin."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Bu token bu Səhifənin və ya hesabın istifadə etdiyi Meta tətbiqindən fərqli tətbiqə aiddir. Onu düzgün tətbiq üçün yaradın.",
+        "tokenInvalid": "Meta bu tokeni rədd etdi. O etibarsızdır, müddəti bitib və ya ləğv edilib: yenisini yaradıb yenidən yapışdırın.",
+        "tokenNotSystemUser": "Bu System User tokeni deyil. Business Suite → System users bölməsində System User üçün token yaradın.",
+        "tokenMissingScopes": "Tokendə tələb olunan icazələr çatışmır: {scopes}. Onları seçərək yeni token yaradın.",
+        "appCredentialsInvalid": "{brand}-in bu iş sahəsi üçün istifadə etdiyi Meta tətbiqi düzgün qurulmayıb. Dəstək ilə əlaqə saxlayın.",
+        "providerUnavailable": "Meta hazırda cavab vermir. Heç nə dəyişməyib; bir azdan yenidən cəhd edin.",
+        "systemUserMismatch": "Bu Səhifə fərqli System User ilə qoşulub. Onu ayırın və bu tokenlə yenidən qoşun.",
+        "ownAppChanged": "Bu Səhifə qoşularkən Meta tətbiqi dəyişdi. Yenidən cəhd edin.",
+        "ownAppInUse": "Meta tətbiqiniz {count, plural, one {# Səhifə} other {# Səhifə}} tərəfindən istifadə olunur. Başqa Meta tətbiqinin tokenini qoşmazdan əvvəl onların bağlantısını ayırın.",
+        "manualTokenUpdateRequired": "Bu Səhifə yapışdırılmış System User tokeni istifadə edir. Yenidən daxil olmaq əvəzinə tokeni yeniləyin.",
+        "connectSessionLimitReached": "Bu iş sahəsində çox sayda qoşulma gözləyir. Əvvəlcə birini tamamlayın və ya ləğv edin.",
+        "tokenForAnotherAppNamed": "Bu token {appName} Meta tətbiqinə (ID {appId}) məxsusdur, bu hesabın və ya Səhifənin istifadə etdiyi tətbiqə yox. Tətbiqi əlavə etmək üçün iş sahəsinin sahibindən bu tokeni bir dəfə yoxlamasını xahiş edin."
+      }
     }
   },
   "omnichannel": {
@@ -7122,6 +7250,11 @@
       "moreSettings": "Əlavə parametrlər",
       "goToInbox": "Ora keç",
       "multipleTitle": "WhatsApp gələnlər qutularınız hazırdır!"
+    },
+    "manualWebhook": {
+      "title": "Bu webhook-u Meta tətbiqinizdə təyin edin",
+      "subscribeFields": "Bu sahələrə abunə olun",
+      "unsignedNotice": "Bu nömrə üçün Meta App Secret konfiqurasiya edilməyib, ona görə də {brand} gələn webhook-ların imzasını yoxlamır. Callback URL-i məxfi saxlayın."
     },
     "phoneVerification": {
       "title": "WhatsApp telefon nömrəsini doğrula",
@@ -18769,6 +18902,7 @@
     "never": "Heç vaxt bitmir",
     "tokenValid": "Etibarlı",
     "tokenInvalid": "Etibarsız",
+    "webhookUrlNotVerifiable": "Öz tətbiqiniz üçün yoxlanıla bilmir. Mesajlar gəlirsə, webhook bura yönəlib.",
     "items": {
       "connection": "Bağlantı vəziyyəti",
       "totalContacts": "Kontaktların ümumi sayı",

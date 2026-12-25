@@ -3,10 +3,12 @@ import {
   generateAuthUrl,
   hasPageEventsScope,
   MESSENGER_CAPI_SCOPES,
-  MESSENGER_REUSE_REQUIRED_SCOPES,
-  MESSENGER_SCOPES,
   PAGE_EVENTS_SCOPE,
 } from "../src/apis/auth"
+import {
+  MESSENGER_REUSE_REQUIRED_SCOPES,
+  MESSENGER_SCOPES,
+} from "../src/scopes"
 
 describe("Messenger channel login scopes", () => {
   test("do not ask for the Conversions API permission: the Ads tab connects it separately", () => {

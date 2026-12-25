@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Voir les envois",
-    "editSchedule": "Modifier le planning"
+    "editSchedule": "Modifier le planning",
+    "copyNamed": "Copier {name}",
+    "showNamed": "Afficher {name}",
+    "hideNamed": "Masquer {name}"
   },
   "errors": {
     "superAdminRequired": "Vous devez être super-administrateur de l’espace de travail pour effectuer cette action.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Le compte Facebook autorisé n’a pas accès à cette Page. Connectez-vous avec le bon compte et accordez toutes les autorisations demandées.",
         "accountNotFound": "Le compte autorisé ne correspond pas au compte connecté. Connectez-vous avec le bon compte.",
         "cancelled": "La reconnexion a été annulée. Réessayez et accordez les autorisations demandées.",
-        "failed": "Échec de la reconnexion. Veuillez réessayer."
+        "failed": "Échec de la reconnexion. Veuillez réessayer.",
+        "systemUserPage": "Cette Page est connectée avec un jeton System User, elle ne peut donc pas être reconnectée via une connexion. Utilisez Mettre à jour le jeton dans les paramètres Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Connecté avec",
+      "connectedWithFacebookLogin": "Connexion Facebook",
+      "updateToken": "Mettre à jour le jeton",
+      "switchToSystemUser": "Passer à System User",
+      "connect": {
+        "manualOption": "Connexion manuelle avec un jeton d'accès System User",
+        "assignPages": "Accounts → Pages → votre Page → Assign people. Cochez l'utilisateur système et activez Messages and calls et Community activity (ainsi que Content si vous publiez des posts depuis {brand}).",
+        "generateToken": "System users → Generate token. Choisissez l'application, réglez Expiration sur Never et cochez :",
+        "pasteToken": "Copiez le jeton (Meta ne l'affiche qu'une fois) et collez-le ci-dessous.",
+        "selectPages": "Sélectionner des Pages",
+        "guideTitle": "À configurer dans Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Créez un system user avec le rôle Admin (ou choisissez-en un existant), puis Assign assets → Apps → votre app Meta."
+      },
+      "permissions": {
+        "copy": "Copier les autorisations",
+        "advancedTitle": "Avancé : autorisations supplémentaires (facultatif)",
+        "advancedDescription": "Cochez-les aussi pour ne jamais avoir besoin d'un nouveau jeton plus tard. En ignorer une désactive simplement la fonctionnalité correspondante.",
+        "recommended": "Recommandé · comme la connexion Facebook",
+        "addOns": "Extras · seulement si vous les utilisez",
+        "notListed": "Absente de la liste de Meta ? Ajoutez-la d'abord au cas d'usage de votre application."
+      },
+      "features": {
+        "readComments": "Lire les commentaires",
+        "manageComments": "Répondre aux commentaires, les aimer et les masquer",
+        "publishPosts": "Publier des posts",
+        "pageAds": "Publicités de la Page",
+        "utilityMessages": "Messages utilitaires",
+        "businessAssets": "Actifs professionnels",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Messages marketing",
+        "catalog": "Catalogue Meta"
+      },
+      "ownApp": {
+        "webhookHint": "Dans developers.facebook.com → votre application → Use cases → Messenger → Webhooks, définissez ces deux valeurs. L'envoi fonctionne tout de suite ; c'est le webhook qui fait arriver les messages.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "Abonnez-vous à ces champs",
+        "webhookTitle": "Configurez ce webhook dans votre app Meta",
+        "unsignedWebhookNotice": "{brand} ne vérifie pas la signature de Meta sur les webhooks de cette app : gardez l'URL de rappel privée."
+      },
+      "token": {
+        "label": "Jeton d'accès System User",
+        "placeholder": "Collez le jeton",
+        "verify": "Vérifier le jeton"
+      },
+      "preview": {
+        "app": "Application",
+        "type": "Type",
+        "expires": "Expire",
+        "expiresNever": "Jamais",
+        "expiresUnknown": "Non communiqué par Meta",
+        "expiresWarning": "Ce jeton expire. Ses Pages cesseront de fonctionner à son expiration et il ne peut pas être renouvelé. Générez-en un avec Expiration réglé sur Never.",
+        "required": "Autorisations requises",
+        "allGranted": "Toutes accordées",
+        "permissionsUnknown": "Meta n'a pas communiqué les autorisations",
+        "notGranted": "Autorisations facultatives non accordées",
+        "notGrantedHint": "Facultatif : la Page se connecte et la messagerie fonctionne normalement. Seules les fonctionnalités supplémentaires ci-dessous restent désactivées ; pour en utiliser une, générez un nouveau jeton incluant son autorisation, puis choisissez Mettre à jour le jeton."
+      },
+      "pages": {
+        "title": "Pages accessibles à ce System User",
+        "empty": "Aucune Page n'est encore attribuée à ce System User. Attribuez la Page (étape 2), puis vérifiez à nouveau.",
+        "hint": "Une Page absente ici n'est pas encore attribuée au System User (étape 2).",
+        "ready": "Prête à connecter",
+        "thisWorkspace": "Déjà connectée ici",
+        "otherWorkspace": "Connectée dans un autre espace de travail",
+        "missingTask": "Attribuez la Page avec Messages and calls",
+        "missingPageToken": "Meta n'a pas fourni de jeton de Page"
+      },
+      "update": {
+        "title": "Mettre à jour le jeton System User",
+        "description": "{page}. Collez un nouveau jeton depuis Business Suite → System users → Generate token. La Page reste connectée ; seul le jeton change.",
+        "switchTitle": "Passer à System User",
+        "switchDescription": "{page} est connectée avec la connexion Facebook. Collez un jeton System User de la même application Meta pour la basculer sans la déconnecter, afin qu'un profil restreint ne la casse plus.",
+        "moreFeaturesHint": "Besoin de plus de fonctionnalités ? Cochez des autorisations supplémentaires lors de la génération.",
+        "sameApp": "Même application",
+        "appMatches": "{appId} · correspond",
+        "pageAssigned": "Cette Page est toujours attribuée",
+        "yes": "Oui",
+        "no": "Non",
+        "newlyGranted": "Nouvellement accordées",
+        "noLongerGranted": "Plus accordées",
+        "stillMissing": "Toujours manquantes",
+        "permissions": "Autorisations",
+        "permissionsUnknown": "Meta n'a pas communiqué les autorisations de ce jeton, elles ne peuvent donc pas être comparées.",
+        "alsoOthers": "Utiliser aussi ce jeton pour {count, plural, one {# autre Page connectée} other {# autres Pages connectées}} avec le même System User",
+        "save": "Enregistrer le jeton",
+        "saved": "Jeton mis à jour",
+        "close": "Fermer"
+      },
+      "outcomes": {
+        "quotaExceeded": "Non mise à jour. La limite de canaux de votre forfait a arrêté cette Page ; les autres Pages ont bien été mises à jour.",
+        "failed": "Non mise à jour. Une erreur inattendue s'est produite sur cette Page ; les autres Pages ont bien été mises à jour.",
+        "updated": "Mis à jour",
+        "subscriptionFailed": "Jeton enregistré, mais l'abonnement webhook de Meta a échoué ; des messages peuvent ne pas arriver. Enregistrez à nouveau le même jeton pour réessayer.",
+        "notListed": "Cette Page ne figure pas dans la liste de Pages du jeton. Attribuez-la au System User.",
+        "missingTask": "Attribuez la Page au System User avec Messages and calls.",
+        "missingPageToken": "Meta n'a pas fourni de jeton pour cette Page.",
+        "conflict": "Non mis à jour. La Page a changé pendant l'enregistrement ; réessayez."
+      },
+      "conflicts": {
+        "gone": "Non mis à jour. La Page a été déconnectée.",
+        "appChanged": "Non mis à jour. L'application Meta a changé ; déconnectez la Page puis reconnectez-la.",
+        "systemUserChanged": "Non mis à jour. Cette Page utilise un autre System User.",
+        "credentialChanged": "Non mis à jour. Les identifiants de l'application Meta ont changé pendant l'enregistrement ; réessayez.",
+        "modified": "Non mis à jour. La Page a changé pendant l'enregistrement ; réessayez."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Ce jeton appartient à une autre application Meta que celle utilisée par cette Page ou ce compte. Générez-le pour la bonne application.",
+        "tokenInvalid": "Meta a rejeté ce jeton. Il est invalide, expiré ou révoqué : générez-en un nouveau et collez-le à nouveau.",
+        "tokenNotSystemUser": "Ce n'est pas un jeton System User. Dans Business Suite → System users, générez le jeton pour un utilisateur système.",
+        "tokenMissingScopes": "Il manque des autorisations requises au jeton : {scopes}. Générez un nouveau jeton en les cochant.",
+        "appCredentialsInvalid": "L'app Meta utilisée par {brand} pour cet espace de travail est mal configurée. Contactez le support.",
+        "providerUnavailable": "Meta ne répond pas pour le moment. Rien n'a été modifié ; réessayez dans un instant.",
+        "systemUserMismatch": "Cette Page a été connectée avec un autre System User. Déconnectez-la et reconnectez-la avec ce jeton.",
+        "ownAppChanged": "L'application Meta a changé pendant la connexion de cette Page. Réessayez.",
+        "ownAppInUse": "Votre app Meta est utilisée par {count, plural, one {# Page} other {# Pages}}. Déconnectez-les avant de connecter un jeton d'une autre app Meta.",
+        "manualTokenUpdateRequired": "Cette Page utilise un jeton System User collé. Mettez à jour le jeton au lieu de vous reconnecter.",
+        "connectSessionLimitReached": "Trop de connexions sont en attente dans cet espace de travail. Terminez ou annulez-en une d'abord.",
+        "tokenForAnotherAppNamed": "Ce jeton appartient à l'app Meta {appName} (ID {appId}), qui n'est pas celle utilisée par ce compte ou cette Page. Demandez au propriétaire de l'espace de travail de vérifier ce jeton une fois pour ajouter l'app."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Plus de paramètres",
       "goToInbox": "Accéder à la boîte de réception",
       "multipleTitle": "Vos boîtes de réception WhatsApp sont prêtes !"
+    },
+    "manualWebhook": {
+      "title": "Configurez ce webhook dans votre application Meta",
+      "subscribeFields": "Abonnez-vous à ces champs",
+      "unsignedNotice": "Aucun Meta App Secret n'est configuré pour ce numéro : {brand} ne vérifie donc pas la signature de ses webhooks entrants. Gardez l'URL de rappel privée."
     },
     "phoneVerification": {
       "title": "Vérifier le numéro de téléphone WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "N'expire jamais",
     "tokenValid": "Valide",
     "tokenInvalid": "Non valide",
+    "webhookUrlNotVerifiable": "Impossible à vérifier pour votre propre app. Si les messages arrivent, le webhook pointe ici.",
     "items": {
       "connection": "État de la connexion",
       "totalContacts": "Nombre total de contacts",

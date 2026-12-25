@@ -26,6 +26,24 @@ export type ConnectionTeardownHook = (input: {
   auth: AuthValue
 }) => Promise<ConnectionTeardownResult>
 
+/**
+ * Provider check run inside the transaction that writes a connection's auth,
+ * right before the write; it throws to refuse the write, which rolls the
+ * transaction back. `incoming` is the auth about to be written. `loadStored`
+ * reads the satellite row's current auth `FOR UPDATE` (`undefined` on a first
+ * connect) and is lazy on purpose: a guard that takes other locks (a
+ * credential) must take them BEFORE calling it, so every path locks in the
+ * same order — credential, then Connection, then Page row.
+ */
+export type AuthWriteGuard = (input: {
+  tx: DatabaseClient
+  workspaceId: string
+  /** Locks the connection's own row (a no-op on a first connect). Take it after the credential locks and before `loadStored`. */
+  lockConnection: () => Promise<void>
+  loadStored: () => Promise<AuthValue | undefined>
+  incoming: AuthValue
+}) => Promise<void>
+
 export type { SelfServeSecret } from "@chatbotx.io/utils/connection"
 
 export type SelfServeConnectActor =
@@ -89,6 +107,13 @@ export type ConnectionAdapter = {
    * `MetaCapiEvent`/tag rows the generic store binding doesn't know about.
    */
   teardown?: ConnectionTeardownHook
+  /**
+   * Provider-specific refusal of an auth write, evaluated in the write's own
+   * transaction (see {@link AuthWriteGuard}). Messenger uses it so a login can
+   * never overwrite a pasted System User token and a System User Page can only
+   * be bound to the app (and secret) it was connected through.
+   */
+  authWriteGuard?: AuthWriteGuard
   /**
    * Provisions the channel rows for a `self_serve` provider from its parsed
    * `config`, returning a one-time `secret` when the channel mints one.

@@ -78,6 +78,32 @@ describe("CONNECTION_STORE_BINDINGS", () => {
     ).resolves.toMatchObject(facebookAdsAuth)
   })
 
+  it("reads a channel row FOR UPDATE only when asked, so a guard's check cannot be undone before its write", async () => {
+    const binding = bindingOrThrow("messenger")
+    const fixture = makeTx()
+    const forUpdate = vi.fn().mockResolvedValue([{ auth }])
+    fixture.loadLimit.mockReturnValue(
+      Object.assign(Promise.resolve([{ auth }]), { for: forUpdate }),
+    )
+
+    await binding.loadAuthByForeignKey(
+      "inbox-1",
+      "workspace-1",
+      fixture.tx as never,
+    )
+    expect(forUpdate).not.toHaveBeenCalled()
+
+    await expect(
+      binding.loadAuthByForeignKey(
+        "inbox-1",
+        "workspace-1",
+        fixture.tx as never,
+        { lockForUpdate: true },
+      ),
+    ).resolves.toEqual(auth)
+    expect(forUpdate).toHaveBeenCalledWith("update")
+  })
+
   it("loads, updates, and deletes a channel row by inbox foreign key, scoped by workspaceId", async () => {
     const binding = bindingOrThrow("messenger")
     const fixture = makeTx()

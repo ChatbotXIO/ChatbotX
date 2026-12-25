@@ -382,6 +382,36 @@ export const publishDestinationRepository = {
   },
 
   /**
+   * The permissions last captured for each inbox's destination; an inbox maps
+   * to `null` when none were reported (or no binding exists yet).
+   */
+  async findGrantedScopesByInbox(
+    input: { inboxIds: readonly string[]; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<Map<string, string[] | null>> {
+    if (input.inboxIds.length === 0) {
+      return new Map()
+    }
+    const rows = await tx
+      .select({
+        inboxId: publishDestinationModel.inboxId,
+        grantedScopes: publishDestinationModel.grantedScopes,
+      })
+      .from(publishDestinationModel)
+      .where(
+        and(
+          eq(publishDestinationModel.workspaceId, input.workspaceId),
+          inArray(publishDestinationModel.inboxId, [...input.inboxIds]),
+        ),
+      )
+    return new Map(
+      rows.flatMap((row) =>
+        row.inboxId ? [[row.inboxId, row.grantedScopes] as const] : [],
+      ),
+    )
+  },
+
+  /**
    * Records what a connect or reconnect learned about the granted permissions
    * of an inbox's destination, creating the binding when it is missing, and
    * clears any earlier `permissionMissing` (the token changed).

@@ -1,11 +1,9 @@
 import { describe, expect, test } from "vitest"
-import { resolveSignaturePolicy } from "../src/lib/signature-policy"
-import type { WhatsappConfig } from "../src/schema"
+import { resolveSignaturePolicy } from "../src/lib/webhook-signature-policy"
 
-const config = (overrides: Partial<WhatsappConfig> = {}): WhatsappConfig => ({
-  verifyToken: "verify-token",
-  ...overrides,
-})
+const config = (
+  overrides: { clientSecret?: string; manualIntegration?: boolean } = {},
+) => overrides
 
 describe("resolveSignaturePolicy", () => {
   test("enforces when a platform-credential integration has a secret", () => {

@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "実行履歴を見る",
-    "editSchedule": "スケジュールを編集"
+    "editSchedule": "スケジュールを編集",
+    "copyNamed": "{name}をコピー",
+    "showNamed": "{name}を表示",
+    "hideNamed": "{name}を隠す"
   },
   "errors": {
     "superAdminRequired": "この操作を行うには、ワークスペースのスーパー管理者である必要があります。",
@@ -5272,7 +5275,8 @@
         "pageNotFound": "認証されたFacebookアカウントには、このページへのアクセス権がありません。正しいアカウントでログインし、要求されたすべての権限を許可してください。",
         "accountNotFound": "認証されたアカウントが接続済みのアカウントと一致しません。正しいアカウントでログインしてください。",
         "cancelled": "再接続がキャンセルされました。もう一度試し、要求された権限を許可してください。",
-        "failed": "再接続に失敗しました。もう一度お試しください。"
+        "failed": "再接続に失敗しました。もう一度お試しください。",
+        "systemUserPage": "このページはSystem Userトークンで接続されているため、ログインでの再接続はできません。Messenger設定ページの「トークンを更新」を使用してください。"
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6018,6 +6022,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "接続方法",
+      "connectedWithFacebookLogin": "Facebookログイン",
+      "updateToken": "トークンを更新",
+      "switchToSystemUser": "System Userに切り替え",
+      "connect": {
+        "manualOption": "System Userアクセストークンで手動接続",
+        "assignPages": "Accounts → Pages → 対象のページ → Assign people。system userにチェックを入れ、Messages and callsとCommunity activityをオンにします（{brand}から投稿を公開する場合はContentも）。",
+        "generateToken": "System users → Generate token。アプリを選び、ExpirationをNeverに設定して、次にチェックを入れます：",
+        "pasteToken": "トークンをコピーし（Metaに表示されるのは一度だけです）、下に貼り付けてください。",
+        "selectPages": "ページを選択",
+        "guideTitle": "Meta Business Suiteで設定（business.facebook.com → Settings）",
+        "guideStep1": "Users → System users → Add。Admin 権限の system user を作成（または既存のものを選択）し、Assign assets → Apps → お使いの Meta アプリ を選択します。"
+      },
+      "permissions": {
+        "copy": "権限をコピー",
+        "advancedTitle": "上級者向け：追加の権限（任意）",
+        "advancedDescription": "これらにもチェックを入れておけば、後から新しいトークンを作る必要がなくなります。チェックしなくても、その機能が無効になるだけです。",
+        "recommended": "おすすめ · Facebookログインと同じ",
+        "addOns": "アドオン · 使う場合のみ",
+        "notListed": "Metaの一覧にありませんか？先にアプリのユースケースに追加してください。"
+      },
+      "features": {
+        "readComments": "コメントの閲覧",
+        "manageComments": "コメントへの返信・いいね・非表示",
+        "publishPosts": "投稿の公開",
+        "pageAds": "ページ広告",
+        "utilityMessages": "ユーティリティメッセージ",
+        "businessAssets": "ビジネスアセット",
+        "leadAds": "リード広告",
+        "conversionsApi": "コンバージョンAPI",
+        "marketingMessages": "マーケティングメッセージ",
+        "catalog": "Metaカタログ"
+      },
+      "ownApp": {
+        "webhookHint": "developers.facebook.com → お使いのアプリ → Use cases → Messenger → Webhooks で、次の2つの値を設定してください。送信はすぐに使えます。メッセージを受信するにはWebhookが必要です。",
+        "callbackUrl": "コールバックURL",
+        "verifyToken": "確認トークン",
+        "subscribeFields": "次のフィールドを購読",
+        "webhookTitle": "この Webhook を Meta アプリに設定してください",
+        "unsignedWebhookNotice": "{brand}はこのアプリのWebhookでMetaの署名を検証しません。コールバックURLは非公開にしてください。"
+      },
+      "token": {
+        "label": "System Userアクセストークン",
+        "placeholder": "トークンを貼り付け",
+        "verify": "トークンを確認"
+      },
+      "preview": {
+        "app": "アプリ",
+        "type": "タイプ",
+        "expires": "有効期限",
+        "expiresNever": "Never",
+        "expiresUnknown": "Metaから報告なし",
+        "expiresWarning": "このトークンには有効期限があります。期限が切れるとページは動作しなくなり、更新もできません。ExpirationをNeverにして生成してください。",
+        "required": "必要な権限",
+        "allGranted": "すべて付与済み",
+        "permissionsUnknown": "Metaから権限が報告されませんでした",
+        "notGranted": "付与されていない任意の権限",
+        "notGrantedHint": "必須ではありません。ページは接続され、メッセージも通常どおり使えます。下の追加機能だけがオフのままです。使うには、その権限を含む新しいトークンを生成し、「トークンを更新」を選んでください。"
+      },
+      "pages": {
+        "title": "このSystem Userがアクセスできるページ",
+        "empty": "このSystem Userにはまだページが割り当てられていません。ページを割り当てて（ステップ2）、もう一度確認してください。",
+        "hint": "ここに表示されないページは、まだSystem Userに割り当てられていません（ステップ2）。",
+        "ready": "接続できます",
+        "thisWorkspace": "ここで接続済み",
+        "otherWorkspace": "別のワークスペースで接続済み",
+        "missingTask": "Messages and callsでページを割り当ててください",
+        "missingPageToken": "Metaからページトークンが提供されませんでした"
+      },
+      "update": {
+        "title": "System Userトークンを更新",
+        "description": "{page}。Business Suite → System users → Generate token で新しいトークンを取得して貼り付けてください。ページは接続されたままで、変更されるのはトークンだけです。",
+        "switchTitle": "System Userに切り替え",
+        "switchDescription": "{page}はFacebookログインで接続されています。同じMetaアプリのSystem Userトークンを貼り付けると、接続を解除せずに切り替えられ、プロフィールが制限されても影響を受けなくなります。",
+        "moreFeaturesHint": "他の機能も使いたい場合は、生成時に追加の権限にチェックを入れてください。",
+        "sameApp": "同じアプリ",
+        "appMatches": "{appId} · 一致",
+        "pageAssigned": "このページは引き続き割り当てられています",
+        "yes": "はい",
+        "no": "いいえ",
+        "newlyGranted": "新たに付与",
+        "noLongerGranted": "付与されなくなった",
+        "stillMissing": "まだ不足",
+        "permissions": "権限",
+        "permissionsUnknown": "Metaからこのトークンの権限が報告されなかったため、比較できません。",
+        "alsoOthers": "同じSystem Userで接続されている他の{count, plural, one {#件のページ} other {#件のページ}}にもこのトークンを使う",
+        "save": "トークンを保存",
+        "saved": "トークンを更新しました",
+        "close": "閉じる"
+      },
+      "outcomes": {
+        "quotaExceeded": "更新されませんでした。プランのチャンネル上限によりこのページは停止しましたが、他のページは更新されました。",
+        "failed": "更新されませんでした。このページで予期しないエラーが発生しましたが、他のページは更新されました。",
+        "updated": "更新しました",
+        "subscriptionFailed": "トークンは保存されましたが、MetaのWebhook購読に失敗したため、メッセージが届かない可能性があります。同じトークンをもう一度保存して再試行してください。",
+        "notListed": "このページはトークンのページ一覧にありません。System Userに割り当ててください。",
+        "missingTask": "Messages and callsでページをSystem Userに割り当ててください。",
+        "missingPageToken": "Metaからこのページのトークンが提供されませんでした。",
+        "conflict": "更新されませんでした。保存中にページが変更されました。もう一度お試しください。"
+      },
+      "conflicts": {
+        "gone": "更新されませんでした。ページの接続が解除されています。",
+        "appChanged": "更新されませんでした。Metaアプリが変更されています。ページの接続を解除して、もう一度接続してください。",
+        "systemUserChanged": "更新されませんでした。このページは別のSystem Userを使用しています。",
+        "credentialChanged": "更新されませんでした。保存中にMetaアプリの認証情報が変更されました。もう一度お試しください。",
+        "modified": "更新されませんでした。保存中にページが変更されました。もう一度お試しください。"
+      },
+      "errors": {
+        "tokenForAnotherApp": "このトークンは、このページまたはアカウントが使用しているMetaアプリとは別のアプリのものです。正しいアプリ用に生成してください。",
+        "tokenInvalid": "Metaがこのトークンを拒否しました。無効、期限切れ、または取り消されています。新しいトークンを生成して貼り付けてください。",
+        "tokenNotSystemUser": "これはSystem Userのトークンではありません。Business Suite → System users で、system user用のトークンを生成してください。",
+        "tokenMissingScopes": "トークンに必要な権限がありません：{scopes}。これらにチェックを入れて新しいトークンを生成してください。",
+        "appCredentialsInvalid": "{brand}がこのワークスペースで使用しているMetaアプリの設定が正しくありません。サポートにお問い合わせください。",
+        "providerUnavailable": "Metaが現在応答していません。何も変更されていません。しばらくしてからもう一度お試しください。",
+        "systemUserMismatch": "このページは別のSystem Userで接続されています。接続を解除し、このトークンでもう一度接続してください。",
+        "ownAppChanged": "ページの接続中にMetaアプリが変更されました。もう一度お試しください。",
+        "ownAppInUse": "あなたのMetaアプリは{count, plural, one {#件のページ} other {#件のページ}}で使用されています。別のMetaアプリのトークンを接続する前に、それらの接続を解除してください。",
+        "manualTokenUpdateRequired": "このページは貼り付けたSystem Userトークンを使用しています。再ログインではなく、トークンを更新してください。",
+        "connectSessionLimitReached": "このワークスペースで待機中の接続が多すぎます。先にどれかを完了するかキャンセルしてください。",
+        "tokenForAnotherAppNamed": "このトークンは Meta アプリ {appName}（ID {appId}）のもので、このアカウントまたはページが使用しているアプリではありません。アプリを追加するには、ワークスペースのオーナーにこのトークンを一度検証してもらってください。"
+      }
     }
   },
   "omnichannel": {
@@ -6361,6 +6489,11 @@
       "moreSettings": "その他の設定",
       "goToInbox": "受信トレイへ移動",
       "multipleTitle": "WhatsApp の受信トレイの準備ができました！"
+    },
+    "manualWebhook": {
+      "title": "このウェブフックを Meta アプリに設定してください",
+      "subscribeFields": "次のフィールドを購読してください",
+      "unsignedNotice": "この番号には Meta App Secret が設定されていないため、{brand} は受信ウェブフックの署名を検証しません。コールバック URL は公開しないでください。"
     },
     "phoneVerification": {
       "title": "WhatsApp電話番号を確認",
@@ -18769,6 +18902,7 @@
     "never": "期限なし",
     "tokenValid": "有効",
     "tokenInvalid": "無効",
+    "webhookUrlNotVerifiable": "独自アプリでは確認できません。メッセージが届いていれば、Webhook はここを指しています。",
     "items": {
       "connection": "接続状態",
       "totalContacts": "連絡先の合計",

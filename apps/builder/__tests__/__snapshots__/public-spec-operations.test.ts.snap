@@ -2939,6 +2939,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "messengerChannels.connectWithSystemUserToken",
+    "path": "/v1/messenger-channels/system-user/connect",
+  },
+  {
+    "method": "POST",
     "operationId": "messengerChannels.createCommentHelperInvite",
     "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
   },
@@ -3036,6 +3041,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "messengerChannels.updateSettings",
     "path": "/v1/messenger-channels/{id}/settings",
+  },
+  {
+    "method": "PUT",
+    "operationId": "messengerChannels.updateSystemUserToken",
+    "path": "/v1/messenger-channels/{id}/system-user-token",
   },
   {
     "method": "PATCH",

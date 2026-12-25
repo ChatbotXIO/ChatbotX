@@ -1,9 +1,12 @@
-// Type-only, so this stays a compile-time link with no runtime edge into the
-// channel's own module graph: the route's zod schema lives in a zod-only leaf
-// module, and a field added there is a type error at every caller.
+// Mostly types, which stay a compile-time link: the route's zod schema lives in
+// a zod-only leaf module, and a field added there is a type error at every
+// caller. The one runtime edge is each channel's manual-token connect config
+// (`MESSENGER_MANUAL_TOKEN_CONNECT`), imported from a leaf `lib` module.
+import { MESSENGER_MANUAL_TOKEN_CONNECT } from "@/features/integration-messenger/lib/manual-token-connect"
 import type { ConnectWhatsappViaSessionBody } from "@/features/integration-whatsapp/schema/connect-via-session"
 import { client } from "@/lib/orpc/orpc"
 import type { SetCoexistResponse } from "../schema/coexist"
+import type { ManualTokenConnectConfig } from "./manual-token-connect"
 import type { MessageKey } from "./message-key"
 
 /**
@@ -139,6 +142,12 @@ export type ConnectChannelConfig = {
    */
   emptyTitleKey?: MessageKey
   emptyDescriptionKey?: MessageKey
+  /**
+   * Connecting by pasting an access token instead of logging in (Messenger's
+   * System User token). Present only on channels that offer it; the shared
+   * components in `components/manual-token-connect` read everything from here.
+   */
+  manualTokenConnect?: ManualTokenConnectConfig
 }
 
 export const CONNECT_CHANNEL_REGISTRY = {
@@ -152,6 +161,7 @@ export const CONNECT_CHANNEL_REGISTRY = {
     tryAgainKey: "messenger.selectPage.tryAgain",
     emptyTitleKey: "messenger.selectPage.noPagesTitle",
     emptyDescriptionKey: "messenger.selectPage.noPagesDescription",
+    manualTokenConnect: MESSENGER_MANUAL_TOKEN_CONNECT,
   },
   instagram: {
     concurrency: CONNECT_CONCURRENCY,

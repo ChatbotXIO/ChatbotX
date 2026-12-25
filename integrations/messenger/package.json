@@ -30,6 +30,7 @@
     "./messenger-ads": "./src/messenger-ads-json.ts",
     "./channel-order": "./src/lib/channel-order.ts",
     "./schema": "./src/schema.ts",
+    "./scopes": "./src/scopes.ts",
     "./test-handlers": "./src/test-handlers.ts",
     "./exception": "./src/exception.ts"
   },

@@ -2,15 +2,15 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { mockGetCurrentUserId, mockRedirect, mockResolveForOwner } = vi.hoisted(
-  () => ({
+const { mockIsCloud, mockGetCurrentUserId, mockRedirect, mockResolveForOwner } =
+  vi.hoisted(() => ({
+    mockIsCloud: vi.fn(() => true),
     mockGetCurrentUserId: vi.fn(async () => "user-1"),
     mockRedirect: vi.fn((path: string) => {
       throw new Error(`redirect:${path}`)
     }),
     mockResolveForOwner: vi.fn(),
-  }),
-)
+  }))
 
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
@@ -19,9 +19,16 @@ vi.mock("next/navigation", () => ({
   redirect: mockRedirect,
 }))
 
+vi.mock("@/env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/env")>()),
+  isCloud: mockIsCloud,
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
   templateInstallIntentService: { clear: vi.fn(async () => undefined) },
-  platformCredentialService: { resolveForOwner: mockResolveForOwner },
+  platformCredentialService: {
+    resolveForOwner: mockResolveForOwner,
+  },
   tenantService: {
     resolveVisibleChannels: vi.fn(async () => [
       "instagram",
@@ -66,7 +73,7 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
   requireWorkspacePermission: vi.fn(async () => ({
-    targetWorkspace: { tenantId: "1" },
+    targetWorkspace: { tenantId: "1", ownerId: "owner-1" },
   })),
 }))
 
@@ -79,6 +86,9 @@ vi.mock(
   "@/features/integration-instagram/components/instagram-login-select",
   () => ({ InstagramLoginSelect: () => null }),
 )
+vi.mock("@/features/integration-messenger/components/messenger-create", () => ({
+  MessengerCreate: () => null,
+}))
 vi.mock("@/features/integration-telegram/components/telegram-connect", () => ({
   TelegramConnect: () => null,
 }))
@@ -102,6 +112,7 @@ const { default: CreateChannelPage } = await import(
 describe("channels/create — hands the messenger channel off to the reuse-check route", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockIsCloud.mockReturnValue(true)
     mockGetCurrentUserId.mockResolvedValue("user-1")
     mockResolveForOwner.mockImplementation(({ type }: { type: string }) =>
       Promise.resolve(
@@ -110,15 +121,58 @@ describe("channels/create — hands the messenger channel off to the reuse-check
     )
   })
 
-  test("redirects to the reuse-check route, carrying the workspaceId", async () => {
-    await expect(
-      CreateChannelPage({
-        searchParams: Promise.resolve({
-          channel: "messenger",
-          workspaceId: "ws-1",
-        }),
+  test("shows the Add Messenger dialog in a workspace, with the reuse-check route as its Facebook login", async () => {
+    const element = (await CreateChannelPage({
+      searchParams: Promise.resolve({
+        channel: "messenger",
+        workspaceId: "ws-1",
       }),
-    ).rejects.toThrow("redirect:/channels/create/messenger?workspaceId=ws-1")
+    })) as { props: { facebookLoginHref: string; workspaceId: string } }
+
+    expect(element.props).toMatchObject({
+      facebookLoginHref: "/channels/create/messenger?workspaceId=ws-1",
+      workspaceId: "ws-1",
+    })
+  })
+
+  test("an account holding no Messenger OAuth credential still gets the dialog, with Facebook login off", async () => {
+    mockResolveForOwner.mockResolvedValue(undefined)
+
+    const element = (await CreateChannelPage({
+      searchParams: Promise.resolve({
+        channel: "messenger",
+        workspaceId: "ws-1",
+      }),
+    })) as { props: { canLoginWithFacebook: boolean } }
+
+    expect(element.props).toMatchObject({
+      canLoginWithFacebook: false,
+    })
+  })
+
+  test("a self-hosted install with no Messenger credential does not offer the connect", async () => {
+    mockIsCloud.mockReturnValue(false)
+    mockResolveForOwner.mockResolvedValue(undefined)
+
+    const element = (await CreateChannelPage({
+      searchParams: Promise.resolve({
+        channel: "messenger",
+        workspaceId: "ws-1",
+      }),
+    })) as { props: { canLoginWithFacebook?: boolean } }
+
+    expect(element.props.canLoginWithFacebook).toBeUndefined()
+  })
+
+  test("with the OAuth credential, Facebook login is on", async () => {
+    const element = (await CreateChannelPage({
+      searchParams: Promise.resolve({
+        channel: "messenger",
+        workspaceId: "ws-1",
+      }),
+    })) as { props: { canLoginWithFacebook: boolean } }
+
+    expect(element.props.canLoginWithFacebook).toBe(true)
   })
 
   test("redirects without a query string when there is no workspace yet", async () => {

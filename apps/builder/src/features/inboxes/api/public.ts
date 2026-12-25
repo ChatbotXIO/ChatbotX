@@ -58,7 +58,7 @@ export const inboxesPublicRouter = {
       path: "/v1/inboxes/{id}/health",
       summary: "Get inbox channel health",
       description:
-        "Reads the inbox's channel account and connection health: name, platform id, token validity and expiry, granted scopes, webhook subscription and channel-specific facts (followers, quality rating, pending updates…). Channels with a readable API (Messenger, Instagram, Threads, WhatsApp, Telegram, LINE, Zalo OA, TikTok) are read live; others show stored data (`source: database`). Cached up to 10 minutes; call `inboxes.refreshInfo` for a fresh read. `error.type` `authorization` means the stored token was refused: reconnect the channel.",
+        "Reads the inbox's channel account and connection health: name, platform id, token validity and expiry, granted scopes, webhook subscription and channel-specific facts (followers, quality rating, pending updates…). Channels with a readable API (Messenger, Instagram, Threads, WhatsApp, Telegram, LINE, Zalo OA, TikTok) are read live; others show stored data (`source: database`). Cached up to 10 minutes; call `inboxes.refreshInfo` for a fresh read. `error.type` `authorization` means the stored token was refused: reconnect the channel (a Messenger Page connected with a System User token has no login: paste a new token with `messengerChannels.updateSystemUserToken`).",
       tags: ["Channels"],
     })
     .input(inboxHealthPublicRequest)

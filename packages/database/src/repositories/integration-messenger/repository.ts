@@ -1,14 +1,29 @@
 import type { EncryptedData } from "@chatbotx.io/encryption"
-import { and, type DatabaseClient, db, eq, gt, isNull, sql } from "../../client"
+import {
+  and,
+  type DatabaseClient,
+  db,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  sql,
+} from "../../client"
 import { inboxStatuses, type MetaCapiConnectionMethod } from "../../partials"
-import { inboxModel, integrationMessengerModel } from "../../schema"
+import {
+  inboxModel,
+  integrationMessengerModel,
+  workspaceModel,
+} from "../../schema"
 import type { IntegrationMessengerModel } from "../../types"
+import { authClientIdSql } from "../auth-sql"
 import { metaCapiDestinationRepository } from "../meta-capi-destination"
 import {
   capiConnectValues,
   capiDisconnectValues,
   capiReconnectedValues,
 } from "../meta-capi-destination/setup-values"
+import { isNotSystemUserLoginSql, isSystemUserLoginSql } from "./login-type"
 
 type WorkspaceIntegrationRef = {
   id: string
@@ -48,7 +63,120 @@ const capiScopeCasFilter = (
     sql`${integrationMessengerModel.capiScopeCheckedAt} IS NOT DISTINCT FROM ${input.expectedCapiScopeCheckedAt}`,
   )
 
+/**
+ * `WHERE` fragment: Pages connected with a System User token through `appId`,
+ * across every workspace `ownerId` owns. Rows still recoverable
+ * (`needs_reauth`, paused) match: they keep their token. Both sides of the
+ * owner lookup are indexed (`Workspace.ownerId`,
+ * `IntegrationMessenger.workspaceId`).
+ */
+const ownerAppSystemUserPagesWhere = (input: {
+  ownerId: string
+  appId: string
+}) =>
+  and(
+    sql`${integrationMessengerModel.workspaceId} in (select ${workspaceModel.id} from ${workspaceModel} where ${eq(workspaceModel.ownerId, input.ownerId)})`,
+    sql`${authClientIdSql(integrationMessengerModel.auth)} = ${input.appId}`,
+    isSystemUserLoginSql(integrationMessengerModel.auth),
+  )
+
 export const integrationMessengerRepository = {
+  /**
+   * `WHERE` fragment for the token refresh selectors: pages whose token a
+   * refresh can renew. A System User page token is pasted and replaced by hand,
+   * so those rows are left out.
+   */
+  autoRefreshableFilter() {
+    return isNotSystemUserLoginSql(integrationMessengerModel.auth)
+  },
+
+  /** How many Pages `ownerAppSystemUserPagesWhere` matches. */
+  async countSystemUserPagesForOwnerApp(
+    input: { ownerId: string; appId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const [row] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(integrationMessengerModel)
+      .where(ownerAppSystemUserPagesWhere(input))
+    return row?.count ?? 0
+  },
+
+  /** Whether the row exists in the workspace and holds a System User token. */
+  async isSystemUserRow(
+    input: WorkspaceIntegrationRef,
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: integrationMessengerModel.id })
+      .from(integrationMessengerModel)
+      .where(
+        and(
+          workspaceIntegrationFilter(input),
+          isSystemUserLoginSql(integrationMessengerModel.auth),
+        ),
+      )
+      .limit(1)
+    return row !== undefined
+  },
+
+  /**
+   * The row locked `FOR UPDATE` inside `tx`, scoped by workspace: a concurrent
+   * token replacement, OAuth reconnect or disconnect waits here, and the caller
+   * re-reads the row it is about to change.
+   */
+  async findByIdForUpdate(
+    input: WorkspaceIntegrationRef,
+    tx: DatabaseClient,
+  ): Promise<IntegrationMessengerModel | undefined> {
+    const [row] = await tx
+      .select()
+      .from(integrationMessengerModel)
+      .where(workspaceIntegrationFilter(input))
+      .for("update")
+    return row
+  },
+
+  /** Pages of one workspace connected with the given System User, within a transaction. */
+  listBySystemUserInWorkspace(
+    input: { workspaceId: string; appId: string; systemUserId: string },
+    tx: DatabaseClient = db,
+  ): Promise<IntegrationMessengerModel[]> {
+    return tx
+      .select()
+      .from(integrationMessengerModel)
+      .where(
+        and(
+          eq(integrationMessengerModel.workspaceId, input.workspaceId),
+          sql`${authClientIdSql(integrationMessengerModel.auth)} = ${input.appId}`,
+          isSystemUserLoginSql(integrationMessengerModel.auth),
+          sql`${integrationMessengerModel.auth} -> 'metadata' ->> 'systemUserId' = ${input.systemUserId}`,
+        ),
+      )
+  },
+
+  /** The channel ids of this workspace's Pages among `pageIds`, in one query (no row data, never `auth`). */
+  async listIdsByPageIds(
+    input: { workspaceId: string; pageIds: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<Pick<IntegrationMessengerModel, "id" | "pageId">[]> {
+    if (input.pageIds.length === 0) {
+      return []
+    }
+    return await tx
+      .select({
+        id: integrationMessengerModel.id,
+        pageId: integrationMessengerModel.pageId,
+      })
+      .from(integrationMessengerModel)
+      .where(
+        and(
+          eq(integrationMessengerModel.workspaceId, input.workspaceId),
+          inArray(integrationMessengerModel.pageId, input.pageIds),
+        ),
+      )
+  },
+
   /**
    * Lists the workspace's connected Messenger Pages — used by the messaging-
    * ads wizard's WhatsApp step to let the user pick which Page supplies

@@ -7,6 +7,7 @@ export const RECONNECT_ERROR_REASONS = [
   "pageNotFound",
   "accountNotFound",
   "cancelled",
+  "systemUserPage",
   "failed",
 ] as const
 

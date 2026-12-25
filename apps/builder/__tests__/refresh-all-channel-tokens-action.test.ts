@@ -60,7 +60,7 @@ vi.mock("@chatbotx.io/business", () => ({
   messengerIntegrationService: {
     findForTokenRefreshByWorkspaceIds: mocks.findMessengerForTokenRefresh,
     findByIdForWorkspace: mocks.findMessengerByIdForWorkspace,
-    updateAuth: mocks.updateMessengerAuth,
+    saveRefreshedAuth: mocks.updateMessengerAuth,
     markTokenRefreshError: mocks.markMessengerTokenRefreshError,
   },
   tiktokIntegrationService: {
@@ -97,6 +97,8 @@ vi.mock("@chatbotx.io/integration-messenger", () => ({
   integration: { refreshAuth: mocks.refreshMessengerAuth },
   logMessengerWelcomeProfile: mocks.logMessengerWelcomeProfile,
   isRevokedTokenError: mocks.isMessengerRevokedTokenError,
+  isSystemUserAuth: (auth: { metadata?: { loginType?: string } }) =>
+    auth.metadata?.loginType === "systemUser",
 }))
 
 vi.mock("@chatbotx.io/integration-tiktok", async () => ({
@@ -190,6 +192,12 @@ describe("refreshAllChannelTokensAction — Messenger", () => {
     const summary = await runRefresh()
 
     expect(summary).toEqual({ refreshed: 1, failed: 0 })
+    // Compare-and-set: the write carries the token the refresh started from.
+    expect(mocks.updateMessengerAuth).toHaveBeenCalledWith(
+      expect.objectContaining({
+        expectedAccessToken: oldAuth.tokens.accessToken,
+      }),
+    )
     expect(mocks.logMessengerWelcomeProfile).toHaveBeenCalledWith({
       ctx: { auth: newAuth },
       reason: "tokenRefreshed",
@@ -222,7 +230,26 @@ describe("refreshAllChannelTokensAction — Messenger", () => {
       workspaceId: "ws-1",
       error: "token expired",
       isRevoked: false,
+      // The token the failed attempt started from: a stale failure is not recorded.
+      expectedAccessToken: oldAuth.tokens.accessToken,
     })
+    expect(mocks.logMessengerWelcomeProfile).not.toHaveBeenCalled()
+  })
+
+  test("skips a Page holding a pasted System User token: nothing is refreshed, written or marked", async () => {
+    mocks.findMessengerByIdForWorkspace.mockResolvedValue({
+      auth: {
+        tokens: { accessToken: "page-token" },
+        metadata: { loginType: "systemUser", systemUserId: "su-1" },
+      },
+    })
+
+    const summary = await runRefresh()
+
+    expect(summary).toEqual({ refreshed: 0, failed: 0 })
+    expect(mocks.refreshMessengerAuth).not.toHaveBeenCalled()
+    expect(mocks.updateMessengerAuth).not.toHaveBeenCalled()
+    expect(mocks.markMessengerTokenRefreshError).not.toHaveBeenCalled()
     expect(mocks.logMessengerWelcomeProfile).not.toHaveBeenCalled()
   })
 

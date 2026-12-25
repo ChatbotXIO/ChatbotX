@@ -12,6 +12,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
   db: {},
   and: vi.fn(),
   eq: vi.fn(),
+  inArray: vi.fn(),
   isNotNull: vi.fn(),
   sql: vi.fn((_strings: TemplateStringsArray, ...values: unknown[]) => values),
 }))
@@ -35,6 +36,11 @@ vi.mock("@chatbotx.io/database/partials", () => ({
     type: string
   }) =>
     userId === null ? `platform:${type}:false` : `user:${userId}:${type}:false`,
+}))
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  integrationMessengerRepository: {
+    countSystemUserPagesForOwnerApp: vi.fn(),
+  },
 }))
 vi.mock("@chatbotx.io/database/schema", () => ({
   platformCredentialModel: {
@@ -345,7 +351,7 @@ describe("findDecryptedForWebhook", () => {
     await expect(
       platformCredentialService.findDecryptedForWebhook({
         id: "credential-1",
-        type: "messenger",
+        types: ["messenger"],
       }),
     ).resolves.toEqual({
       config: {
@@ -364,7 +370,7 @@ describe("findDecryptedForWebhook", () => {
     await expect(
       platformCredentialService.findDecryptedForWebhook({
         id: "missing-credential",
-        type: "messenger",
+        types: ["messenger"],
       }),
     ).resolves.toBeUndefined()
 

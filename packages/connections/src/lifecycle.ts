@@ -9,6 +9,7 @@ import {
 } from "@chatbotx.io/business/connection"
 import {
   connectionInactiveException,
+  connectionManualTokenUpdateRequiredException,
   connectionNotConfiguredException,
   connectionNotRefreshableException,
   notFoundException,
@@ -20,10 +21,14 @@ import type { ConnectionModel } from "@chatbotx.io/database/types"
 import { distributedLock } from "@chatbotx.io/redis"
 import type { AuthStore, AuthValue } from "@chatbotx.io/sdk"
 
-import { findOrThrow, resolveAdapter } from "./internal"
+import { findOrThrow, guardAuthWrite, resolveAdapter } from "./internal"
 import { logger } from "./logger"
 
 const REFRESH_LOCK_TIMEOUT_SECONDS = 10
+
+/** Whether two reads of a satellite row's auth are the same credential. */
+const isSameAuth = (a: AuthValue, b: AuthValue): boolean =>
+  JSON.stringify(a) === JSON.stringify(b)
 
 const loadActiveConnectionStore = async (input: {
   connectionId: string
@@ -243,34 +248,90 @@ export const refresh = async (input: {
     foreignKey,
     connection.workspaceId,
   )
+  // A pasted token has nothing to exchange: say so instead of "refreshing" it.
+  if (adapter.provider.isManualTokenAuth?.(auth)) {
+    throw connectionManualTokenUpdateRequiredException()
+  }
+  // The auth this refresh attempt started from (the last one `load` read).
+  let attemptedAuth: AuthValue = auth
+  // Locks the Connection row, then the satellite row (the order every writer
+  // uses), and says whether the stored auth is still the one this attempt
+  // started from and not a pasted token.
+  const lockIfAuthUnchanged = async (tx: DatabaseClient): Promise<boolean> => {
+    await connectionRepository.findByIdForUpdateById({ id: connection.id }, tx)
+    const stored = await store.loadAuthByForeignKey(
+      foreignKey,
+      connection.workspaceId,
+      tx,
+      { lockForUpdate: true },
+    )
+    return (
+      !adapter.provider.isManualTokenAuth?.(stored) &&
+      isSameAuth(stored, attemptedAuth)
+    )
+  }
   const authStore: AuthStore<AuthValue> = {
-    load: async () =>
-      await store.loadAuthByForeignKey(foreignKey, connection.workspaceId),
-    save: async (newAuth) => {
-      const saved = await store.saveAuthByForeignKey(
+    load: async () => {
+      attemptedAuth = await store.loadAuthByForeignKey(
         foreignKey,
         connection.workspaceId,
-        newAuth,
       )
-      if (!saved) {
-        throw new Error(
-          `Connection ${connection.id} auth persistence did not match a satellite row`,
-        )
-      }
-      try {
-        await connectionStateService.recordAuthSaved({
-          connectionId: connection.id,
-          authExpiresAt: authExpiresAtOf(newAuth),
+      return attemptedAuth
+    },
+    save: async (newAuth) => {
+      // One transaction, Connection first and then the satellite row (the
+      // order every writer uses). Under both locks the refresh lands only if
+      // the stored auth is still the one it started from, so a reconnect or a
+      // pasted token written meanwhile is never overwritten, and the health
+      // projection below can never restore a state a newer write changed.
+      const outcome = await db.transaction(async (tx) => {
+        const isUnchanged = await lockIfAuthUnchanged(tx)
+        // A pasted token is replaced by hand, never "refreshed".
+        if (adapter.provider.isManualTokenAuth?.(newAuth) || !isUnchanged) {
+          return "skipped" as const
+        }
+        // The provider's write guard still has the last word.
+        await guardAuthWrite({
+          adapter,
+          connection,
+          workspaceId: connection.workspaceId,
+          incoming: newAuth,
+          tx,
         })
-      } catch (err) {
-        if (err instanceof InvalidConnectionTransitionException) {
+        const saved = await store.saveAuthByForeignKey(
+          foreignKey,
+          connection.workspaceId,
+          newAuth,
+          undefined,
+          tx,
+        )
+        if (!saved) {
+          throw new Error(
+            `Connection ${connection.id} auth persistence did not match a satellite row`,
+          )
+        }
+        try {
+          await connectionStateService.recordAuthSaved({
+            connectionId: connection.id,
+            authExpiresAt: authExpiresAtOf(newAuth),
+            tx,
+          })
+        } catch (err) {
+          if (!(err instanceof InvalidConnectionTransitionException)) {
+            throw err
+          }
           logger.warn(
             { err, connectionId: connection.id },
             "connection refresh: auth was saved after an inactive transition",
           )
-          return
         }
-        throw err
+        return "saved" as const
+      })
+      if (outcome === "skipped") {
+        logger.info(
+          { connectionId: connection.id },
+          "connection refresh: result not saved, the stored auth changed or is a pasted token",
+        )
       }
     },
     withLock: (fn) =>
@@ -280,11 +341,35 @@ export const refresh = async (input: {
         fn,
       }),
     markOffline: async () => {
+      // A terminal failure of THIS attempt: it is recorded only while the
+      // stored auth is still the one the attempt started from and is not a
+      // pasted token, so a failure that lands after a reconnect or a
+      // conversion never flips the new auth's connection. Connection first,
+      // then the Page row, the order every writer uses.
       const ownerId = await resolveOwnerId(connection)
-      await connectionStateService.markUnhealthy({
-        connectionId: connection.id,
-        ownerId,
+      const pendingRelease = createPendingRelease()
+      const applied = await db.transaction(async (tx) => {
+        if (!(await lockIfAuthUnchanged(tx))) {
+          return false
+        }
+        await connectionStateService.transition({
+          connectionId: connection.id,
+          event: "auth.revoked",
+          reason: "token_revoked",
+          ownerId,
+          tx,
+          pendingRelease,
+        })
+        return true
       })
+      if (applied) {
+        await connectionStateService.releasePendingQuota(pendingRelease.current)
+      } else {
+        logger.info(
+          { connectionId: connection.id },
+          "connection refresh: terminal failure ignored, the auth changed while the refresh ran",
+        )
+      }
     },
   }
 

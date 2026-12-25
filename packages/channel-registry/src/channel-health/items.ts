@@ -16,6 +16,8 @@ export const NEVER_EXPIRES = "never"
 /** Sentinel values of the `token` row (the UI translates them). */
 export const TOKEN_VALID = "valid"
 export const TOKEN_INVALID = "invalid"
+/** Sentinel value of the `webhookUrl` row when the app's callback cannot be read back (the UI translates it). */
+export const WEBHOOK_URL_NOT_VERIFIABLE = "notVerifiable"
 
 type ItemValue = string | number | boolean | null | undefined
 

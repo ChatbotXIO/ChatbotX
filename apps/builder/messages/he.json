@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "הצג הרצות",
-    "editSchedule": "ערוך לוח זמנים"
+    "editSchedule": "ערוך לוח זמנים",
+    "copyNamed": "העתק {name}",
+    "showNamed": "הצג {name}",
+    "hideNamed": "הסתר {name}"
   },
   "errors": {
     "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו.",
@@ -2676,7 +2679,8 @@
         "pageNotFound": "לחשבון Facebook המורשה אין גישה לדף זה. היכנסו באמצעות החשבון הנכון והעניקו את כל ההרשאות המבוקשות.",
         "accountNotFound": "החשבון המורשה אינו תואם לחשבון המחובר. היכנסו באמצעות החשבון הנכון.",
         "cancelled": "החיבור מחדש בוטל. נסו שוב והעניקו את ההרשאות המבוקשות.",
-        "failed": "החיבור מחדש נכשל. נסו שוב."
+        "failed": "החיבור מחדש נכשל. נסו שוב.",
+        "systemUserPage": "הדף הזה מחובר עם טוקן System User, ולכן אי אפשר לחבר אותו מחדש באמצעות התחברות. השתמשו ב\"עדכון טוקן\" בדף ההגדרות של Messenger."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -3395,6 +3399,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "מחובר באמצעות",
+      "connectedWithFacebookLogin": "התחברות עם Facebook",
+      "updateToken": "עדכון טוקן",
+      "switchToSystemUser": "מעבר ל-System User",
+      "connect": {
+        "manualOption": "חיבור ידני באמצעות טוקן גישה של System User",
+        "assignPages": "Accounts → Pages → הדף שלכם → Assign people. סמנו את ה-System User והפעילו Messages and calls ו-Community activity (וכן Content אם אתם מפרסמים פוסטים מ-{brand}).",
+        "generateToken": "System users → Generate token. בחרו את האפליקציה, הגדירו Expiration ל-Never וסמנו:",
+        "pasteToken": "העתיקו את הטוקן (Meta מציגה אותו פעם אחת בלבד) והדביקו אותו למטה.",
+        "selectPages": "בחירת דפים",
+        "guideTitle": "הגדרה ב-Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. צרו system user עם הרשאת Admin (או בחרו קיים), ואז Assign assets → Apps → אפליקציית Meta שלכם."
+      },
+      "permissions": {
+        "copy": "העתקת הרשאות",
+        "advancedTitle": "מתקדם: הרשאות נוספות (אופציונלי)",
+        "advancedDescription": "סמנו גם אותן כדי שלא תצטרכו טוקן חדש בהמשך. דילוג על הרשאה מכבה רק את היכולת הזו.",
+        "recommended": "מומלץ · כמו התחברות עם Facebook",
+        "addOns": "תוספות · רק אם אתם משתמשים בהן",
+        "notListed": "לא ברשימה של Meta? הוסיפו אותה קודם ל-use case של האפליקציה."
+      },
+      "features": {
+        "readComments": "קריאת תגובות",
+        "manageComments": "מענה לתגובות, לייק והסתרה שלהן",
+        "publishPosts": "פרסום פוסטים",
+        "pageAds": "מודעות הדף",
+        "utilityMessages": "הודעות שירות",
+        "businessAssets": "נכסים עסקיים",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "הודעות שיווקיות",
+        "catalog": "קטלוג Meta"
+      },
+      "ownApp": {
+        "webhookHint": "ב-developers.facebook.com → האפליקציה שלכם → Use cases → Messenger → Webhooks, הגדירו את שני הערכים האלה. השליחה עובדת מיד; ה-Webhook הוא מה שמביא הודעות פנימה.",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "הירשמו לשדות האלה",
+        "webhookTitle": "הגדירו את ה-Webhook הזה באפליקציית Meta שלכם",
+        "unsignedWebhookNotice": "{brand} אינו מאמת את החתימה של Meta ב-webhooks של האפליקציה הזו, לכן שמרו על ה-Callback URL פרטי."
+      },
+      "token": {
+        "label": "טוקן גישה של System User",
+        "placeholder": "הדביקו את הטוקן",
+        "verify": "אימות טוקן"
+      },
+      "preview": {
+        "app": "אפליקציה",
+        "type": "סוג",
+        "expires": "תפוגה",
+        "expiresNever": "אף פעם",
+        "expiresUnknown": "Meta לא דיווחה",
+        "expiresWarning": "הטוקן הזה יפוג. הדפים שלו יפסיקו לעבוד כשיפוג, ואי אפשר לרענן אותו. צרו טוקן עם Expiration מוגדר ל-Never.",
+        "required": "הרשאות נדרשות",
+        "allGranted": "כולן ניתנו",
+        "permissionsUnknown": "Meta לא דיווחה על ההרשאות",
+        "notGranted": "הרשאות אופציונליות שלא ניתנו",
+        "notGrantedHint": "לא חובה: הדף מתחבר וההודעות פועלות כרגיל. רק התכונות הנוספות שלמטה נשארות כבויות; כדי להשתמש באחת מהן, צור טוקן חדש שכולל את ההרשאה שלה ובחר עדכון טוקן."
+      },
+      "pages": {
+        "title": "דפים שה-System User הזה יכול לגשת אליהם",
+        "empty": "עדיין לא שויך אף דף ל-System User הזה. שייכו את הדף (שלב 2) ואז אמתו שוב.",
+        "hint": "דף שחסר כאן עדיין לא שויך ל-System User (שלב 2).",
+        "ready": "מוכן לחיבור",
+        "thisWorkspace": "כבר מחובר כאן",
+        "otherWorkspace": "מחובר בסביבת עבודה אחרת",
+        "missingTask": "שייכו את הדף עם Messages and calls",
+        "missingPageToken": "Meta לא סיפקה טוקן לדף"
+      },
+      "update": {
+        "title": "עדכון טוקן System User",
+        "description": "{page}. הדביקו טוקן חדש מ-Business Suite → System users → Generate token. הדף נשאר מחובר; רק הטוקן מתחלף.",
+        "switchTitle": "מעבר ל-System User",
+        "switchDescription": "{page} מחובר עם התחברות Facebook. הדביקו טוקן System User של אותה אפליקציית Meta כדי להעביר אותו בלי לנתק, כך שפרופיל מוגבל כבר לא יפגע בו.",
+        "moreFeaturesHint": "צריכים עוד יכולות? סמנו הרשאות נוספות בעת יצירת הטוקן.",
+        "sameApp": "אותה אפליקציה",
+        "appMatches": "{appId} · תואם",
+        "pageAssigned": "הדף הזה עדיין משויך",
+        "yes": "כן",
+        "no": "לא",
+        "newlyGranted": "ניתנו עכשיו",
+        "noLongerGranted": "כבר לא ניתנו",
+        "stillMissing": "עדיין חסרות",
+        "permissions": "הרשאות",
+        "permissionsUnknown": "Meta לא דיווחה על ההרשאות של הטוקן הזה, ולכן אי אפשר להשוות אותן.",
+        "alsoOthers": "להשתמש בטוקן הזה גם עבור {count, plural, one {# דף נוסף} other {# דפים נוספים}} המחוברים עם אותו System User",
+        "save": "שמירת טוקן",
+        "saved": "הטוקן עודכן",
+        "close": "סגירה"
+      },
+      "outcomes": {
+        "quotaExceeded": "לא עודכן. מגבלת הערוצים של התוכנית שלך עצרה את הדף הזה; שאר הדפים עודכנו.",
+        "failed": "לא עודכן. אירעה שגיאה לא צפויה בדף הזה; שאר הדפים עודכנו.",
+        "updated": "עודכן",
+        "subscriptionFailed": "הטוקן נשמר, אבל ההרשמה ל-Webhook של Meta נכשלה, ולכן ייתכן שהודעות לא יגיעו. שמרו את אותו טוקן שוב כדי לנסות שוב.",
+        "notListed": "הדף הזה לא ברשימת הדפים של הטוקן. שייכו אותו ל-System User.",
+        "missingTask": "שייכו את הדף ל-System User עם Messages and calls.",
+        "missingPageToken": "Meta לא סיפקה טוקן לדף הזה.",
+        "conflict": "לא עודכן. הדף השתנה בזמן השמירה; נסו שוב."
+      },
+      "conflicts": {
+        "gone": "לא עודכן. הדף נותק.",
+        "appChanged": "לא עודכן. אפליקציית Meta השתנתה; נתקו את הדף וחברו אותו מחדש.",
+        "systemUserChanged": "לא עודכן. הדף הזה משתמש ב-System User אחר.",
+        "credentialChanged": "לא עודכן. פרטי הגישה של אפליקציית Meta השתנו בזמן השמירה; נסו שוב.",
+        "modified": "לא עודכן. הדף השתנה בזמן השמירה; נסו שוב."
+      },
+      "errors": {
+        "tokenForAnotherApp": "הטוקן הזה שייך לאפליקציית Meta אחרת מזו שהדף או החשבון הזה משתמשים בה. צרו אותו עבור האפליקציה הנכונה.",
+        "tokenInvalid": "Meta דחתה את הטוקן הזה. הוא לא תקין, פג תוקף או בוטל: צרו טוקן חדש והדביקו אותו שוב.",
+        "tokenNotSystemUser": "זה לא טוקן של System User. ב-Business Suite → System users, צרו את הטוקן עבור System User.",
+        "tokenMissingScopes": "בטוקן חסרות הרשאות נדרשות: {scopes}. צרו טוקן חדש עם הרשאות אלה מסומנות.",
+        "appCredentialsInvalid": "אפליקציית ה-Meta ש-{brand} משתמש בה עבור סביבת העבודה הזו מוגדרת בצורה שגויה. פנו לתמיכה.",
+        "providerUnavailable": "Meta לא מגיבה כרגע. שום דבר לא שונה; נסו שוב בעוד רגע.",
+        "systemUserMismatch": "הדף הזה חובר עם System User אחר. נתקו אותו וחברו אותו מחדש עם הטוקן הזה.",
+        "ownAppChanged": "אפליקציית Meta השתנתה בזמן חיבור הדף. נסו שוב.",
+        "ownAppInUse": "אפליקציית ה-Meta שלכם בשימוש של {count, plural, one {# דף} other {# דפים}}. נתקו אותם לפני שמחברים טוקן מאפליקציית Meta אחרת.",
+        "manualTokenUpdateRequired": "הדף הזה משתמש בטוקן System User שהודבק. עדכנו את הטוקן במקום להתחבר מחדש.",
+        "connectSessionLimitReached": "יותר מדי חיבורים ממתינים בסביבת העבודה הזו. סיימו או בטלו אחד קודם.",
+        "tokenForAnotherAppNamed": "הטוקן הזה שייך לאפליקציית Meta ‏{appName} (מזהה {appId}), ולא לאפליקציה שבה משתמשים החשבון או הדף הזה. בקשו מהבעלים של סביבת העבודה לאמת את הטוקן הזה פעם אחת כדי להוסיף את האפליקציה."
+      }
     }
   },
   "coexist": {
@@ -3765,6 +3893,11 @@
       "moreSettings": "הגדרות נוספות",
       "goToInbox": "מעבר לתיבת הדואר הנכנס",
       "multipleTitle": "תיבות ה-WhatsApp שלך מוכנות!"
+    },
+    "manualWebhook": {
+      "title": "הגדירו את ה-webhook הזה באפליקציית Meta שלכם",
+      "subscribeFields": "הירשמו לשדות האלה",
+      "unsignedNotice": "למספר זה לא הוגדר Meta App Secret, ולכן {brand} לא מאמת את החתימה של webhooks נכנסים. שמרו על Callback URL פרטי."
     },
     "phoneVerification": {
       "title": "אימות מספר טלפון WhatsApp",
@@ -18769,6 +18902,7 @@
     "never": "לא פג תוקף",
     "tokenValid": "תקף",
     "tokenInvalid": "לא תקף",
+    "webhookUrlNotVerifiable": "לא ניתן לבדוק עבור האפליקציה שלך. אם הודעות מגיעות, ה-webhook מכוון לכאן.",
     "items": {
       "connection": "מצב החיבור",
       "totalContacts": "סך כל אנשי הקשר",

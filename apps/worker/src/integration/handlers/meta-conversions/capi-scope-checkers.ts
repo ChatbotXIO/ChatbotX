@@ -15,10 +15,10 @@ import {
 import {
   debugToken as debugMessengerToken,
   hasPageEventsScope,
-  toAppAccessToken as toMessengerAppAccessToken,
 } from "@chatbotx.io/integration-messenger"
 import { debugTokenOrThrow } from "@chatbotx.io/integration-whatsapp/api/auth"
 import { grantedScopesForWaba } from "@chatbotx.io/integration-whatsapp/api/granted-scopes"
+import { toAppAccessToken as toMessengerAppAccessToken } from "@chatbotx.io/sdk"
 
 /**
  * Shared CAPI scope checkers, extracted out of `send-meta-capi-event.ts` (Phase 3) so

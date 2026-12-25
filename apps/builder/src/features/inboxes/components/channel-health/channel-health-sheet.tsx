@@ -12,16 +12,20 @@ import {
 import { ActivityIcon } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useTranslations } from "next-intl"
+import type { ReactNode } from "react"
 import { ChannelHealthPanel } from "./channel-health-panel"
 
 /**
  * The "Health" icon button of a channel settings row. The panel (and its channel
- * read) mounts only while the sheet is open.
+ * read) mounts only while the sheet is open. `children` adds a channel's own
+ * section under the checks (mounted with the panel).
  */
 export function ChannelHealthSheet({
   inboxId,
+  children,
 }: {
   inboxId: string | null | undefined
+  children?: ReactNode
 }) {
   const t = useTranslations("channelHealth")
   const { workspaceId } = useParams<{ workspaceId: string }>()
@@ -50,8 +54,9 @@ export function ChannelHealthSheet({
           <SheetTitle>{t("title")}</SheetTitle>
           <SheetDescription>{t("description")}</SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-6">
+        <div className="space-y-6 px-4 pb-6">
           <ChannelHealthPanel inboxId={inboxId} workspaceId={workspaceId} />
+          {children}
         </div>
       </SheetContent>
     </Sheet>

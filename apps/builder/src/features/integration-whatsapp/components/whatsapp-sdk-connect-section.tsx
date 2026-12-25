@@ -5,14 +5,12 @@ import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useFormContext, useWatch } from "react-hook-form"
+import { SWITCH_FIELD_CLASS } from "@/features/channel-connect/components/manual-token-connect/manual-token-connect-section"
 import { useStartNavigation } from "../hooks/use-start-navigation"
 import { FORM_FIELDS } from "../libs/form-fields"
 import { navigateWhatsappConnect } from "../libs/navigate-connect"
 import type { ConnectWhatsappSchema } from "../schema"
-import {
-  ManualConnectSection,
-  SWITCH_FIELD_CLASS,
-} from "./whatsapp-connect-sections"
+import { ManualConnectSection } from "./whatsapp-connect-sections"
 
 type SdkConnectSectionProps = {
   visibility: { manualConnect: boolean }

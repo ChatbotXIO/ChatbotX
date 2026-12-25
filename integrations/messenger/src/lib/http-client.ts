@@ -94,6 +94,23 @@ function sanitizeRequestUrl(url: string | undefined): string | undefined {
   }
 }
 
+/**
+ * ky's `HTTPError`/`TimeoutError` text embeds the full request URL, query
+ * included (`input_token`, `access_token`). The error is kept as the thrown
+ * exception's origin (callers read its status and body), so its `message` and
+ * `stack` are scrubbed in place. Defense in depth only: `request`/`options`
+ * still hold the raw URL and are covered by the logger's `redactErrSerializer`.
+ */
+function scrubErrorInPlace(error: unknown): void {
+  if (!(error instanceof Error)) {
+    return
+  }
+  error.message = scrubSecretsInString(error.message)
+  if (error.stack) {
+    error.stack = scrubSecretsInString(error.stack)
+  }
+}
+
 export function logChannelError(
   source: ChannelErrorSource,
   context: { url?: string; method?: string } & ExpectedErrorOptions,
@@ -183,6 +200,7 @@ class MessengerHttpClient {
     isExpectedError: ExpectedErrorOptions["isExpectedError"],
   ): MessengerAPIException {
     const sdkException = parseOriginError(error)
+    scrubErrorInPlace(error)
 
     logChannelError(sdkException, {
       url: isHTTPError(error) ? error.request.url : undefined,

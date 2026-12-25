@@ -101,6 +101,16 @@ vi.mock(
   }),
 )
 
+// The System User connect routes are covered by messenger-system-user-api.test.ts.
+vi.mock("@/features/integration-messenger/lib/system-user-connect", () => ({
+  connectSystemUserPages: vi.fn(),
+  previewSystemUserPages: vi.fn(),
+  buildMessengerCallbackUrl: vi.fn(),
+}))
+vi.mock("@chatbotx.io/connections/messenger-system-user", () => ({
+  replacePageToken: vi.fn(),
+}))
+
 await import("@/features/integration-messenger/api/public")
 await import("@/features/integration-instagram/api/public")
 await import("@/features/integration-tiktok/api/public")

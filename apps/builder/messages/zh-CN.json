@@ -173,7 +173,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "查看运行记录",
-    "editSchedule": "编辑计划"
+    "editSchedule": "编辑计划",
+    "copyNamed": "复制{name}",
+    "showNamed": "显示{name}",
+    "hideNamed": "隐藏{name}"
   },
   "activeCampaign": {
     "automations": {
@@ -2022,7 +2025,8 @@
         "cancelled": "重新连接已取消。请重试并授予请求的权限。",
         "failed": "重新连接失败。请再试一次。",
         "notFound": "找不到要重新连接的频道。",
-        "pageNotFound": "授权的Facebook帐户无权访问此页面。使用正确的帐户登录并授予所有请求的权限。"
+        "pageNotFound": "授权的Facebook帐户无权访问此页面。使用正确的帐户登录并授予所有请求的权限。",
+        "systemUserPage": "此主页是通过 System User 令牌连接的，因此无法用登录方式重新连接。请使用 Messenger 设置页面上的“更新令牌”。"
       },
       "success": "频道重新连接成功。"
     },
@@ -7207,6 +7211,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "连接方式",
+      "connectedWithFacebookLogin": "Facebook 登录",
+      "updateToken": "更新令牌",
+      "switchToSystemUser": "切换到 System User",
+      "connect": {
+        "manualOption": "使用 System User 访问令牌手动连接",
+        "assignPages": "Accounts → Pages → 你的主页 → Assign people。勾选该系统用户，并开启 Messages and calls 和 Community activity（如果你从 {brand} 发布帖子，还要开启 Content）。",
+        "generateToken": "System users → Generate token。选择应用，将 Expiration 设为 Never，并勾选：",
+        "pasteToken": "复制令牌（Meta 只显示一次）并粘贴到下方。",
+        "selectPages": "选择主页",
+        "guideTitle": "在 Meta Business Suite 中设置（business.facebook.com → Settings）",
+        "guideStep1": "Users → System users → Add。创建一个 Admin 权限的 system user（或选择现有用户），然后进入 Assign assets → Apps → 你的 Meta 应用。"
+      },
+      "permissions": {
+        "copy": "复制权限",
+        "advancedTitle": "高级：更多权限（可选）",
+        "advancedDescription": "一并勾选这些权限，以后就不用再生成新令牌。跳过某项只会关闭对应功能。",
+        "recommended": "推荐 · 与 Facebook 登录相同",
+        "addOns": "附加功能 · 仅在使用时需要",
+        "notListed": "Meta 的列表里没有？请先把它添加到你应用的用例中。"
+      },
+      "features": {
+        "readComments": "读取评论",
+        "manageComments": "回复、点赞和隐藏评论",
+        "publishPosts": "发布帖子",
+        "pageAds": "主页广告",
+        "utilityMessages": "Utility 消息",
+        "businessAssets": "商业资产",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketing Messages",
+        "catalog": "Meta 商品目录"
+      },
+      "ownApp": {
+        "webhookHint": "在 developers.facebook.com → 你的应用 → Use cases → Messenger → Webhooks 中设置这两个值。发送消息立即可用；接收消息靠的是 Webhook。",
+        "callbackUrl": "Callback URL",
+        "verifyToken": "Verify token",
+        "subscribeFields": "订阅这些字段",
+        "webhookTitle": "在你的 Meta 应用中设置此 Webhook",
+        "unsignedWebhookNotice": "{brand} 不会验证此应用 webhook 上的 Meta 签名，请务必保密回调 URL。"
+      },
+      "token": {
+        "label": "System User 访问令牌",
+        "placeholder": "粘贴令牌",
+        "verify": "验证令牌"
+      },
+      "preview": {
+        "app": "应用",
+        "type": "类型",
+        "expires": "过期时间",
+        "expiresNever": "永不过期",
+        "expiresUnknown": "Meta 未提供",
+        "expiresWarning": "此令牌会过期。过期后它的主页将停止工作，且无法刷新。请生成一个 Expiration 设为 Never 的令牌。",
+        "required": "所需权限",
+        "allGranted": "已全部授予",
+        "permissionsUnknown": "Meta 未提供权限信息",
+        "notGranted": "未授予的可选权限",
+        "notGrantedHint": "非必需：主页可以连接，消息功能正常。只有下面的附加功能保持关闭；如需使用，请生成包含相应权限的新令牌，然后选择“更新令牌”。"
+      },
+      "pages": {
+        "title": "此 System User 可访问的主页",
+        "empty": "还没有主页分配给此 System User。请分配主页（第 2 步），然后重新验证。",
+        "hint": "这里没有的主页，说明尚未分配给该 System User（第 2 步）。",
+        "ready": "可以连接",
+        "thisWorkspace": "已在此处连接",
+        "otherWorkspace": "已在其他工作区连接",
+        "missingTask": "请使用 Messages and calls 分配该主页",
+        "missingPageToken": "Meta 未提供主页令牌"
+      },
+      "update": {
+        "title": "更新 System User 令牌",
+        "description": "{page}。从 Business Suite → System users → Generate token 粘贴新令牌。主页保持连接，只更换令牌。",
+        "switchTitle": "切换到 System User",
+        "switchDescription": "{page} 目前通过 Facebook 登录连接。粘贴同一个 Meta 应用的 System User 令牌即可无缝切换，无需断开连接，这样受限的个人账号就不会再影响它。",
+        "moreFeaturesHint": "需要更多功能？生成令牌时请额外勾选权限。",
+        "sameApp": "同一应用",
+        "appMatches": "{appId} · 匹配",
+        "pageAssigned": "此主页仍已分配",
+        "yes": "是",
+        "no": "否",
+        "newlyGranted": "新授予",
+        "noLongerGranted": "不再授予",
+        "stillMissing": "仍然缺少",
+        "permissions": "权限",
+        "permissionsUnknown": "Meta 未提供此令牌的权限，因此无法比较。",
+        "alsoOthers": "同时将此令牌用于使用同一 System User 连接的其他 {count, plural, one {# 个主页} other {# 个主页}}",
+        "save": "保存令牌",
+        "saved": "令牌已更新",
+        "close": "关闭"
+      },
+      "outcomes": {
+        "quotaExceeded": "未更新。套餐的渠道上限阻止了此主页；其他主页已更新。",
+        "failed": "未更新。此主页发生意外错误；其他主页已更新。",
+        "updated": "已更新",
+        "subscriptionFailed": "令牌已保存，但 Meta 的 Webhook 订阅失败，消息可能无法送达。再次保存同一令牌即可重试。",
+        "notListed": "此主页不在令牌的主页列表中。请将其分配给 System User。",
+        "missingTask": "请将主页分配给 System User，并包含 Messages and calls。",
+        "missingPageToken": "Meta 未提供此主页的令牌。",
+        "conflict": "未更新。保存时主页发生了变化，请重试。"
+      },
+      "conflicts": {
+        "gone": "未更新。该主页已断开连接。",
+        "appChanged": "未更新。Meta 应用已更改，请断开主页后重新连接。",
+        "systemUserChanged": "未更新。此主页使用的是另一个 System User。",
+        "credentialChanged": "未更新。保存时 Meta 应用的凭据发生了变化，请重试。",
+        "modified": "未更新。保存时主页发生了变化，请重试。"
+      },
+      "errors": {
+        "tokenForAnotherApp": "此令牌所属的 Meta 应用与该主页或账号使用的不同。请为正确的应用生成令牌。",
+        "tokenInvalid": "Meta 拒绝了此令牌。它无效、已过期或已被撤销：请生成新令牌并重新粘贴。",
+        "tokenNotSystemUser": "这不是 System User 令牌。请在 Business Suite → System users 中为系统用户生成令牌。",
+        "tokenMissingScopes": "令牌缺少所需权限：{scopes}。请勾选这些权限后生成新令牌。",
+        "appCredentialsInvalid": "{brand} 为此工作区使用的 Meta 应用配置有误。请联系支持团队。",
+        "providerUnavailable": "Meta 暂时没有响应。未做任何更改，请稍后重试。",
+        "systemUserMismatch": "此主页是用另一个 System User 连接的。请断开连接，然后用此令牌重新连接。",
+        "ownAppChanged": "连接此主页期间 Meta 应用发生了变化。请重试。",
+        "ownAppInUse": "你的 Meta 应用正被 {count, plural, one {# 个主页} other {# 个主页}}使用。请先断开这些主页，再连接来自其他 Meta 应用的令牌。",
+        "manualTokenUpdateRequired": "此主页使用的是粘贴的 System User 令牌。请更新令牌，而不是重新登录。",
+        "connectSessionLimitReached": "此工作区中等待的连接过多。请先完成或取消一个。",
+        "tokenForAnotherAppNamed": "此令牌属于 Meta 应用 {appName}（ID {appId}），并非此账号或主页所使用的应用。请让工作区所有者验证一次此令牌，以添加该应用。"
+      }
     }
   },
   "metaCatalog": {
@@ -10508,6 +10636,11 @@
       "verifyToken": "Webhook 验证权杖",
       "webhookUrl": "Webhook URL",
       "multipleTitle": "您的 WhatsApp 收件箱已就绪！"
+    },
+    "manualWebhook": {
+      "title": "在你的 Meta 应用中设置此 webhook",
+      "subscribeFields": "订阅以下字段",
+      "unsignedNotice": "此号码未配置 Meta App Secret，因此 {brand} 不会验证其传入 webhook 的签名。请妥善保密回调 URL。"
     },
     "marketingMessageLite": "行销消息 Lite",
     "messageTemplate": {
@@ -18769,6 +18902,7 @@
     "never": "永不过期",
     "tokenValid": "有效",
     "tokenInvalid": "无效",
+    "webhookUrlNotVerifiable": "无法检查你自己的应用。如果能收到消息，说明 Webhook 已指向这里。",
     "items": {
       "connection": "连接状态",
       "totalContacts": "联系人总数",

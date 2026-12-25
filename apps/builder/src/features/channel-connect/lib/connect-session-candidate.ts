@@ -16,7 +16,10 @@ import {
   runConnectFollowUps,
   toConnectActionFailure,
 } from "./connect-action-outcomes"
-import type { ResolvedConnectSession } from "./resolve-connect-session"
+import type {
+  ConnectSessionRequest,
+  ResolvedConnectSession,
+} from "./resolve-connect-session"
 import { resolveConnectSession } from "./resolve-connect-session"
 
 /**
@@ -45,6 +48,8 @@ export async function connectSessionCandidate<
   targetId: string
   provider: IntegrationType
   credentialType: T
+  /** See `ConnectSessionRequest.credentialFallback`. */
+  credentialFallback?: ConnectSessionRequest<T>["credentialFallback"]
   brandingChannel: ChannelType
   findRow: (inboxId: string) => Promise<TRow>
   runFollowUps: (input: {
@@ -62,6 +67,7 @@ export async function connectSessionCandidate<
     targetId,
     provider,
     credentialType,
+    credentialFallback,
     brandingChannel,
     findRow,
     runFollowUps,
@@ -75,6 +81,7 @@ export async function connectSessionCandidate<
       userId,
       sessionId,
       credentialType,
+      credentialFallback,
       expectedProvider: provider,
       brandingChannel,
     })

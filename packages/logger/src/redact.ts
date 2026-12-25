@@ -14,6 +14,10 @@ const MAX_REDACT_DEPTH = 64
 // Redact by sensitive KEY NAME (exact, case-insensitive).
 const SENSITIVE_KEYS: ReadonlySet<string> = new Set([
   "access_token",
+  // The camelCase names of the same secrets in API request bodies.
+  "accesstoken",
+  "appsecret",
+  "clientsecret",
   "input_token",
   "appsecret_proof",
   "refresh_token",
@@ -62,10 +66,69 @@ const SENSITIVE_QUERY_RE = new RegExp(
 export const scrubSecretsInString = (value: string): string =>
   value.replace(SENSITIVE_QUERY_RE, "$1[redacted]")
 
+const QUERY_PARAMS_OMITTED = "[query params omitted]"
+
+/** A database driver error that carries the failed statement's bound values (`DrizzleQueryError`: `query` + `params`). */
+const isQueryErrorLike = (
+  value: unknown,
+): value is { query: string; params: unknown } =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as { query?: unknown }).query === "string" &&
+  "params" in value
+
+/**
+ * The bound values of every database query error in an error's `cause` chain,
+ * as the text such an error splices into its message (`Failed query: …\nparams:
+ * a,b`). A statement's parameters are the data itself (a rotated secret, a
+ * whole auth JSON); once flattened into a string no key-name redaction can
+ * recognize them, so they are cut out by value.
+ */
+export const collectQueryParamTexts = (err: unknown): string[] => {
+  const texts: string[] = []
+  let current: unknown = err
+  for (let depth = 0; depth < MAX_REDACT_DEPTH; depth++) {
+    if (typeof current !== "object" || current === null) {
+      break
+    }
+    if (isQueryErrorLike(current) && current.params != null) {
+      const text = Array.isArray(current.params)
+        ? current.params.join(",")
+        : String(current.params)
+      if (text) {
+        texts.push(text)
+      }
+    }
+    current = (current as { cause?: unknown }).cause
+  }
+  return texts
+}
+
+/** The exact text Drizzle splices after the statement: `\nparams: a,b`. Cutting only this suffix leaves `$1` and stack positions alone. */
+const cutOut = (text: string, queryParams: readonly string[]): string =>
+  queryParams.reduce(
+    (out, secret) =>
+      out
+        .split(`\nparams: ${secret}`)
+        .join(`\nparams: ${QUERY_PARAMS_OMITTED}`),
+    text,
+  )
+
+const TEXT_KEYS = new Set(["message", "stack"])
+
 // Primitives never recurse, so the depth guard applies only to arrays/objects.
-const redactAtDepth = (value: unknown, depth: number): unknown => {
+const redactAtDepth = (
+  value: unknown,
+  depth: number,
+  queryParams: readonly string[],
+  key?: string,
+): unknown => {
   if (typeof value === "string") {
-    return scrubSecretsInString(value)
+    return scrubSecretsInString(
+      key !== undefined && TEXT_KEYS.has(key)
+        ? cutOut(value, queryParams)
+        : value,
+    )
   }
   if (value === null || typeof value !== "object") {
     return value
@@ -74,14 +137,17 @@ const redactAtDepth = (value: unknown, depth: number): unknown => {
     return "[omitted: too deeply nested]"
   }
   if (Array.isArray(value)) {
-    return value.map((item) => redactAtDepth(item, depth + 1))
+    return value.map((item) => redactAtDepth(item, depth + 1, queryParams))
   }
+  const dropParams = queryParams.length > 0 && isQueryErrorLike(value)
   return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).map(([key, item]) =>
-      SENSITIVE_KEYS.has(key.toLowerCase())
-        ? [key, "[redacted]"]
-        : [key, redactAtDepth(item, depth + 1)],
-    ),
+    Object.entries(value as Record<string, unknown>)
+      .filter(([name]) => !(dropParams && name === "params"))
+      .map(([name, item]) =>
+        SENSITIVE_KEYS.has(name.toLowerCase())
+          ? [name, "[redacted]"]
+          : [name, redactAtDepth(item, depth + 1, queryParams, name)],
+      ),
   )
 }
 
@@ -90,9 +156,21 @@ const redactAtDepth = (value: unknown, depth: number): unknown => {
  * returning a NEW structure (never mutates the input). Works on any JSON-like
  * value; primitives pass through untouched; recursion is depth-bounded so a
  * deeply nested value cannot overflow the stack.
+ *
+ * `queryParams` (from `collectQueryParamTexts` on the source error) are the
+ * bound values of database query errors: the `params` field of such an error
+ * is dropped and their text is cut out of every `message`/`stack`, where pino
+ * folds a cause's message into the outer one. The statement keeps its `$1`
+ * placeholders, so it stays useful.
  */
-export const redactSecrets = (value: unknown): unknown =>
-  redactAtDepth(value, 0)
+export const redactSecrets = (
+  value: unknown,
+  queryParams: readonly string[] = [],
+): unknown => redactAtDepth(value, 0, queryParams)
+
+/** `err.message` safe to log: the bound values of a query error in its cause chain are cut out. */
+export const errorMessageForLog = (err: Error): string =>
+  cutOut(err.message, collectQueryParamTexts(err))
 
 /**
  * Turn any thrown value into a log-safe shape: `name` + a secret-scrubbed
@@ -108,10 +186,13 @@ export const toLogSafeError = (
   err: unknown,
 ): { message: string; name: string; stack?: string } => {
   if (err instanceof Error) {
+    const queryParams = collectQueryParamTexts(err)
     return {
       name: err.name,
-      message: scrubSecretsInString(err.message),
-      ...(err.stack ? { stack: scrubSecretsInString(err.stack) } : {}),
+      message: scrubSecretsInString(cutOut(err.message, queryParams)),
+      ...(err.stack
+        ? { stack: scrubSecretsInString(cutOut(err.stack, queryParams)) }
+        : {}),
     }
   }
   return { name: "NonError", message: scrubSecretsInString(String(err)) }

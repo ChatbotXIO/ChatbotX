@@ -27,8 +27,9 @@ vi.mock("@chatbotx.io/business", () => ({
   publishDestinationService: { captureInboxScopes: mocks.captureInboxScopes },
   tagSyncService: { enqueueChannelScan: mocks.tagSync },
 }))
-vi.mock("@chatbotx.io/integration-messenger", () => ({
-  integration: {},
+vi.mock("@chatbotx.io/integration-messenger", () => ({ integration: {} }))
+vi.mock("@chatbotx.io/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/sdk")>()),
   toAppAccessToken: () => "app-token",
 }))
 vi.mock("@chatbotx.io/integration-messenger/apis/token-scopes", () => ({

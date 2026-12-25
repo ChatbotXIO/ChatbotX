@@ -11,6 +11,22 @@ const TOKEN = "EAABsecret1234567890"
 const GRAPH_URL = `https://graph.facebook.com/v25.0/123?fields=name&access_token=${TOKEN}`
 
 describe("redactSecrets", () => {
+  test("redacts the camelCase secrets of an API request body", () => {
+    const result = redactSecrets({
+      accessToken: "system-user-token",
+      appSecret: "app-secret",
+      clientSecret: "client-secret",
+      pageIds: ["1"],
+    }) as Record<string, unknown>
+
+    expect(result).toEqual({
+      accessToken: "[redacted]",
+      appSecret: "[redacted]",
+      clientSecret: "[redacted]",
+      pageIds: ["1"],
+    })
+  })
+
   test("redacts top-level sensitive keys and keeps ordinary ones", () => {
     const result = redactSecrets({
       access_token: "abc",

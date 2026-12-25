@@ -169,7 +169,10 @@
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Uitvoeringen bekijken",
-    "editSchedule": "Planning bewerken"
+    "editSchedule": "Planning bewerken",
+    "copyNamed": "Kopieer {name}",
+    "showNamed": "{name} tonen",
+    "hideNamed": "{name} verbergen"
   },
   "errors": {
     "superAdminRequired": "Je moet superbeheerder van de werkruimte zijn om dit te doen.",
@@ -5295,7 +5298,8 @@
         "pageNotFound": "Het geautoriseerde Facebook-account heeft geen toegang tot deze pagina. Log in met het juiste account en verleen alle gevraagde machtigingen.",
         "accountNotFound": "Het geautoriseerde account komt niet overeen met het gekoppelde account. Log in met het juiste account.",
         "cancelled": "Opnieuw koppelen is geannuleerd. Probeer het opnieuw en verleen de gevraagde machtigingen.",
-        "failed": "Opnieuw koppelen is mislukt. Probeer het opnieuw."
+        "failed": "Opnieuw koppelen is mislukt. Probeer het opnieuw.",
+        "systemUserPage": "Deze pagina is gekoppeld met een System User-token en kan daarom niet opnieuw worden gekoppeld via inloggen. Gebruik Token bijwerken op de Messenger-instellingenpagina."
       }
     },
     "tokenRefreshErrorDialog": {
@@ -6041,6 +6045,130 @@
         "cancelledDescription": "The Facebook login was cancelled. Open the link again to retry.",
         "failedTitle": "Could not add the account"
       }
+    },
+    "systemUser": {
+      "badge": "System User",
+      "connectedWithLabel": "Verbonden via",
+      "connectedWithFacebookLogin": "Facebook-login",
+      "updateToken": "Token bijwerken",
+      "switchToSystemUser": "Overstappen naar System User",
+      "connect": {
+        "manualOption": "Handmatig koppelen met System User-toegangstoken",
+        "assignPages": "Accounts → Pages → jouw pagina → Assign people. Vink de system user aan en zet Messages and calls en Community activity aan (plus Content als je berichten vanuit {brand} publiceert).",
+        "generateToken": "System users → Generate token. Kies de app, zet Expiration op Never en vink aan:",
+        "pasteToken": "Kopieer het token (Meta toont het maar één keer) en plak het hieronder.",
+        "selectPages": "Pagina's selecteren",
+        "guideTitle": "Instellen in Meta Business Suite (business.facebook.com → Settings)",
+        "guideStep1": "Users → System users → Add. Maak een system user met de rol Admin (of kies een bestaande) en ga dan naar Assign assets → Apps → je Meta-app."
+      },
+      "permissions": {
+        "copy": "Rechten kopiëren",
+        "advancedTitle": "Geavanceerd: meer rechten (optioneel)",
+        "advancedDescription": "Vink deze ook aan, dan heb je later nooit een nieuw token nodig. Sla je er één over, dan wordt alleen die functie uitgeschakeld.",
+        "recommended": "Aanbevolen · hetzelfde als Facebook-login",
+        "addOns": "Add-ons · alleen als je ze gebruikt",
+        "notListed": "Niet in de lijst van Meta? Voeg het eerst toe aan de use case van je app."
+      },
+      "features": {
+        "readComments": "Reacties lezen",
+        "manageComments": "Reacties beantwoorden, liken en verbergen",
+        "publishPosts": "Berichten publiceren",
+        "pageAds": "Paginaadvertenties",
+        "utilityMessages": "Utility-berichten",
+        "businessAssets": "Bedrijfsassets",
+        "leadAds": "Lead Ads",
+        "conversionsApi": "Conversions API",
+        "marketingMessages": "Marketingberichten",
+        "catalog": "Meta-catalogus"
+      },
+      "ownApp": {
+        "webhookHint": "Stel in developers.facebook.com → jouw app → Use cases → Messenger → Webhooks deze twee waarden in. Verzenden werkt meteen; de webhook zorgt dat berichten binnenkomen.",
+        "callbackUrl": "Callback-URL",
+        "verifyToken": "Verificatietoken",
+        "subscribeFields": "Abonneer op deze velden",
+        "webhookTitle": "Stel deze webhook in in je Meta-app",
+        "unsignedWebhookNotice": "{brand} controleert de handtekening van Meta op de webhooks van deze app niet, dus houd de callback-URL privé."
+      },
+      "token": {
+        "label": "System User-toegangstoken",
+        "placeholder": "Plak het token",
+        "verify": "Token controleren"
+      },
+      "preview": {
+        "app": "App",
+        "type": "Type",
+        "expires": "Verloopt",
+        "expiresNever": "Never",
+        "expiresUnknown": "Niet gemeld door Meta",
+        "expiresWarning": "Dit token verloopt. De bijbehorende pagina's stoppen met werken zodra het verloopt, en het kan niet worden vernieuwd. Genereer er een met Expiration op Never.",
+        "required": "Vereiste rechten",
+        "allGranted": "Alles verleend",
+        "permissionsUnknown": "Meta heeft de rechten niet gemeld",
+        "notGranted": "Optionele machtigingen niet verleend",
+        "notGrantedHint": "Niet verplicht: de pagina wordt gekoppeld en berichten werken normaal. Alleen de extra functies hieronder blijven uit; om er een te gebruiken, genereer je een nieuw token met die machtiging en kies je Token bijwerken."
+      },
+      "pages": {
+        "title": "Pagina's waartoe deze System User toegang heeft",
+        "empty": "Er is nog geen pagina aan deze System User toegewezen. Wijs de pagina toe (stap 2) en controleer daarna opnieuw.",
+        "hint": "Een pagina die hier ontbreekt, is nog niet aan de System User toegewezen (stap 2).",
+        "ready": "Klaar om te koppelen",
+        "thisWorkspace": "Hier al gekoppeld",
+        "otherWorkspace": "Gekoppeld in een andere werkruimte",
+        "missingTask": "Wijs de pagina toe met Messages and calls",
+        "missingPageToken": "Meta gaf geen paginatoken"
+      },
+      "update": {
+        "title": "System User-token bijwerken",
+        "description": "{page}. Plak een nieuw token uit Business Suite → System users → Generate token. De pagina blijft gekoppeld; alleen het token verandert.",
+        "switchTitle": "Overstappen naar System User",
+        "switchDescription": "{page} is gekoppeld met Facebook-login. Plak een System User-token voor dezelfde Meta-app om over te stappen zonder te ontkoppelen, zodat een beperkt profiel de koppeling niet meer kan breken.",
+        "moreFeaturesHint": "Meer functies nodig? Vink extra rechten aan bij het genereren.",
+        "sameApp": "Dezelfde app",
+        "appMatches": "{appId} · komt overeen",
+        "pageAssigned": "Deze pagina is nog steeds toegewezen",
+        "yes": "Ja",
+        "no": "Nee",
+        "newlyGranted": "Nieuw verleend",
+        "noLongerGranted": "Niet meer verleend",
+        "stillMissing": "Nog steeds ontbrekend",
+        "permissions": "Rechten",
+        "permissionsUnknown": "Meta heeft de rechten van dit token niet gemeld, dus ze kunnen niet worden vergeleken.",
+        "alsoOthers": "Gebruik dit token ook voor {count, plural, one {# andere pagina die is gekoppeld} other {# andere pagina's die zijn gekoppeld}} met dezelfde System User",
+        "save": "Token opslaan",
+        "saved": "Token bijgewerkt",
+        "close": "Sluiten"
+      },
+      "outcomes": {
+        "quotaExceeded": "Niet bijgewerkt. De kanaallimiet van je abonnement stopte deze pagina; de andere pagina's zijn wel bijgewerkt.",
+        "failed": "Niet bijgewerkt. Er is een onverwachte fout opgetreden bij deze pagina; de andere pagina's zijn wel bijgewerkt.",
+        "updated": "Bijgewerkt",
+        "subscriptionFailed": "Token opgeslagen, maar het webhook-abonnement bij Meta is mislukt, dus berichten komen mogelijk niet binnen. Sla hetzelfde token opnieuw op om het nog eens te proberen.",
+        "notListed": "Deze pagina staat niet in de paginalijst van het token. Wijs haar toe aan de System User.",
+        "missingTask": "Wijs de pagina aan de System User toe met Messages and calls.",
+        "missingPageToken": "Meta gaf geen paginatoken voor deze pagina.",
+        "conflict": "Niet bijgewerkt. De pagina is tijdens het opslaan gewijzigd; probeer het opnieuw."
+      },
+      "conflicts": {
+        "gone": "Niet bijgewerkt. De pagina is ontkoppeld.",
+        "appChanged": "Niet bijgewerkt. De Meta-app is gewijzigd; ontkoppel de pagina en koppel haar opnieuw.",
+        "systemUserChanged": "Niet bijgewerkt. Deze pagina gebruikt een andere System User.",
+        "credentialChanged": "Niet bijgewerkt. De inloggegevens van de Meta-app zijn tijdens het opslaan gewijzigd; probeer het opnieuw.",
+        "modified": "Niet bijgewerkt. De pagina is tijdens het opslaan gewijzigd; probeer het opnieuw."
+      },
+      "errors": {
+        "tokenForAnotherApp": "Dit token hoort bij een andere Meta-app dan die van deze pagina of dit account. Genereer het voor de juiste app.",
+        "tokenInvalid": "Meta heeft dit token geweigerd. Het is ongeldig, verlopen of ingetrokken: genereer een nieuw token en plak het opnieuw.",
+        "tokenNotSystemUser": "Dit is geen System User-token. Genereer het token voor een system user in Business Suite → System users.",
+        "tokenMissingScopes": "Het token mist vereiste rechten: {scopes}. Genereer een nieuw token met deze rechten aangevinkt.",
+        "appCredentialsInvalid": "De Meta-app die {brand} voor deze workspace gebruikt, is verkeerd geconfigureerd. Neem contact op met support.",
+        "providerUnavailable": "Meta reageert op dit moment niet. Er is niets gewijzigd; probeer het zo opnieuw.",
+        "systemUserMismatch": "Deze pagina is met een andere System User gekoppeld. Ontkoppel haar en koppel haar opnieuw met dit token.",
+        "ownAppChanged": "De Meta-app is gewijzigd terwijl deze pagina werd gekoppeld. Probeer het opnieuw.",
+        "ownAppInUse": "Je Meta-app wordt gebruikt door {count, plural, one {# pagina} other {# pagina's}}. Ontkoppel ze voordat je een token van een andere Meta-app koppelt.",
+        "manualTokenUpdateRequired": "Deze pagina gebruikt een geplakt System User-token. Werk het token bij in plaats van opnieuw in te loggen.",
+        "connectSessionLimitReached": "Er wachten te veel koppelingen in deze werkruimte. Rond er eerst één af of annuleer er één.",
+        "tokenForAnotherAppNamed": "Deze token hoort bij de Meta-app {appName} (ID {appId}), niet bij de app die dit account of deze Pagina gebruikt. Vraag de eigenaar van de workspace dit token eenmalig te verifiëren om de app toe te voegen."
+      }
     }
   },
   "omnichannel": {
@@ -6384,6 +6512,11 @@
       "moreSettings": "Meer instellingen",
       "goToInbox": "Breng me erheen",
       "multipleTitle": "Je WhatsApp-inboxen zijn klaar!"
+    },
+    "manualWebhook": {
+      "title": "Stel deze webhook in in je Meta-app",
+      "subscribeFields": "Abonneer op deze velden",
+      "unsignedNotice": "Voor dit nummer is geen Meta App Secret ingesteld, dus {brand} controleert de handtekening van inkomende webhooks niet. Houd de Callback-URL privé."
     },
     "phoneVerification": {
       "title": "WhatsApp-telefoonnummer verifiëren",
@@ -18769,6 +18902,7 @@
     "never": "Verloopt nooit",
     "tokenValid": "Geldig",
     "tokenInvalid": "Ongeldig",
+    "webhookUrlNotVerifiable": "Niet te controleren voor je eigen app. Komen berichten binnen, dan wijst de webhook hierheen.",
     "items": {
       "connection": "Verbindingsstatus",
       "totalContacts": "Totaal aantal contacten",

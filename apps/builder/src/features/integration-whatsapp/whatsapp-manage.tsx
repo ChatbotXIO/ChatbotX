@@ -23,10 +23,14 @@ import { InboxContactCountCell } from "@/features/inboxes/components/inbox-conta
 import { InboxMarkReadOnOutboundSwitch } from "@/features/inboxes/components/inbox-mark-read-on-outbound-switch"
 import { useInvalidateInboxes } from "@/features/inboxes/provider/inbox-hook"
 import { useChannelConnectError } from "@/hooks/use-channel-connect-error"
+import { WhatsappManualWebhook } from "./components/whatsapp-manual-webhook"
 import { WhatsappReconnectButton } from "./components/whatsapp-reconnect-button"
 import { useWhatsappSessionToast } from "./hooks/use-whatsapp-session-toast"
 import type { WhatsappSessionResult } from "./libs/session-result"
-import type { listIntegrationWhatsapps } from "./queries"
+import type {
+  listIntegrationWhatsapps,
+  listManualWhatsappWebhookSetups,
+} from "./queries"
 import type { whatsappReconnectResultSchema } from "./schema"
 import { WhatsappDisconnectDialog } from "./whatsapp-disconnect-dialog"
 
@@ -39,6 +43,8 @@ type WhatsappManageProps = {
   workspaceId: string
   promises: Promise<[Awaited<ReturnType<typeof listIntegrationWhatsapps>>]>
   settings: WhatsappCredentialPublic | null
+  /** Manual numbers' webhook values, by integration id; empty unless the person is a superAdmin. */
+  manualWebhooks?: Awaited<ReturnType<typeof listManualWhatsappWebhookSetups>>
 }
 
 export function WhatsappManage({
@@ -48,6 +54,7 @@ export function WhatsappManage({
   workspaceId,
   promises,
   settings,
+  manualWebhooks = {},
 }: WhatsappManageProps) {
   const [{ data: integrationWhatsapps }] = use(promises)
   const t = useTranslations()
@@ -130,9 +137,11 @@ export function WhatsappManage({
                   </TableCell>
                   <TableCell className="w-[200px]">
                     <div className="flex justify-end gap-2">
-                      <ChannelHealthSheet
-                        inboxId={integrationWhatsapp.inboxId}
-                      />
+                      <ChannelHealthSheet inboxId={integrationWhatsapp.inboxId}>
+                        <WhatsappManualWebhook
+                          setup={manualWebhooks[integrationWhatsapp.id]}
+                        />
+                      </ChannelHealthSheet>
                       {notice?.canReconnect &&
                         !integrationWhatsapp.isManual && (
                           <WhatsappReconnectButton

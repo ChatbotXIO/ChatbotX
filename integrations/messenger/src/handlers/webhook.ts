@@ -1,4 +1,8 @@
-import type { ContextQueue, HandleRequestProps } from "@chatbotx.io/sdk"
+import {
+  type ContextQueue,
+  type HandleRequestProps,
+  resolveSignaturePolicy,
+} from "@chatbotx.io/sdk"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import z from "zod"
 import { MessengerWebhookException } from "../exception"
@@ -196,6 +200,32 @@ const verifyWebhookSignature = async (
   }
 }
 
+/** Checks the request is signed by the app, unless the own Meta app has no App Secret to sign with (the legacy unverified policy). */
+const verifyWebhookRequest = async (
+  req: Request,
+  body: string,
+  config: MessengerConfig,
+): Promise<void> => {
+  if (resolveSignaturePolicy(config) === "legacy-unverified") {
+    logger.warn(
+      { reason: "own-app-without-app-secret", clientId: config.clientId },
+      "Messenger webhook accepted unverified: the own Meta app has no App Secret saved",
+    )
+    return
+  }
+  // A signature made with an empty key proves nothing: such a credential is misconfigured.
+  if (!config.clientSecret) {
+    throw new MessengerWebhookException("Webhook secret is not configured")
+  }
+  const signature = req.headers.get("x-hub-signature-256") ?? ""
+  if (!signature) {
+    throw new MessengerWebhookException("Missing webhook signature")
+  }
+  if (!(await verifyWebhookSignature(body, signature, config.clientSecret))) {
+    throw new MessengerWebhookException("Invalid webhook signature")
+  }
+}
+
 const handleWebhookEvent = async (
   req: Request,
   config: MessengerConfig,
@@ -207,20 +237,7 @@ const handleWebhookEvent = async (
       throw new MessengerWebhookException("Empty webhook payload")
     }
 
-    const signature = req.headers.get("x-hub-signature-256") ?? ""
-    if (!signature) {
-      throw new MessengerWebhookException("Missing webhook signature")
-    }
-
-    const isValidSignature = await verifyWebhookSignature(
-      body,
-      signature,
-      config.clientSecret,
-    )
-
-    if (!isValidSignature) {
-      throw new MessengerWebhookException("Invalid webhook signature")
-    }
+    await verifyWebhookRequest(req, body, config)
 
     const parsedWebhook = incomingWebhookEventSchema.safeParse(
       JSON.parse(quoteUnsafeMessageIds(body)),

@@ -73,6 +73,30 @@ describe("oauth2AuthSchema", () => {
       }).success,
     ).toBe(false)
   })
+
+  it("rejects an empty clientSecret without the noClientSecret marker", () => {
+    const auth = {
+      authType: "oauth2",
+      clientId: "client-id",
+      clientSecret: "",
+      redirectUrl: "https://app.example.com/callback",
+      tokens: { accessToken: "access-token" },
+    }
+    expect(oauth2AuthSchema.safeParse(auth).success).toBe(false)
+    expect(authValueSchema.safeParse(auth).success).toBe(false)
+  })
+
+  it("accepts an empty clientSecret only with the noClientSecret marker", () => {
+    const auth = {
+      authType: "oauth2",
+      clientId: "client-id",
+      clientSecret: "",
+      noClientSecret: true,
+      redirectUrl: "https://app.example.com/callback",
+      tokens: { accessToken: "access-token" },
+    }
+    expect(authValueSchema.safeParse(auth).success).toBe(true)
+  })
 })
 
 describe("authValueSchema", () => {

@@ -2,6 +2,7 @@ import { whatsappVoipSignalingService } from "@chatbotx.io/business/whatsapp-cal
 import {
   type HandleRequestProps,
   type ReceivedMessageProps,
+  resolveSignaturePolicy,
   SdkException,
 } from "@chatbotx.io/sdk"
 import { sha256Hex, verifyHmacSha256Signature } from "@chatbotx.io/utils/crypto"
@@ -40,7 +41,6 @@ import {
   extractWhatsappUserIdentity,
 } from "../lib/raw-identity"
 import { readWhatsappReaction } from "../lib/reaction"
-import { resolveSignaturePolicy } from "../lib/signature-policy"
 import {
   readSmbEchoEdit,
   readSmbEchoKind,

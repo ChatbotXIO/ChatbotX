@@ -1,4 +1,6 @@
 import {
+  type AppInspectionFailure,
+  appInspectionFailures,
   ChannelError,
   ChannelErrorCategory,
   ChannelErrorReason,
@@ -318,6 +320,52 @@ export function isDisconnectSafeError(error: unknown): boolean {
   }
 
   return APP_NOT_INSTALLED_PATTERN.test(error.message)
+}
+
+// === App credential inspection failures ===
+// A failure of an app-token call (`debug_token` run with an app's own
+// `APP_ID|APP_SECRET`) means one of three things for the caller.
+
+// "(#190) Error validating client secret." — the secret stored for this app is
+// wrong; `isDisconnectSafeError` deliberately leaves it surfaced, here it is the
+// answer. The "Invalid application ID" wording is the one it already matches.
+const INVALID_CLIENT_SECRET_PATTERN = /validating client secret/i
+
+const HTTP_REQUEST_TIMEOUT = 408
+const HTTP_SERVER_ERROR = 500
+
+/**
+ * Classifies a failed app-token call. Only an error that carries a numeric
+ * Graph code is evidence about the app: a timeout, a failed fetch or an
+ * unexpected reply has none and is `transient`, as is a rate limit, a 5xx or a
+ * Graph "unknown error". Wrong app credentials are `appCredentialsInvalid`;
+ * every other numeric-code rejection is `rejected`.
+ */
+export function classifyAppInspectionFailure(
+  error: unknown,
+): AppInspectionFailure {
+  if (
+    !(error instanceof MessengerException) ||
+    typeof error.code !== "number"
+  ) {
+    return appInspectionFailures.enum.transient
+  }
+  if (
+    error.code === OAUTH_EXCEPTION_CODE &&
+    (INVALID_APPLICATION_ID_PATTERN.test(error.message) ||
+      INVALID_CLIENT_SECRET_PATTERN.test(error.message))
+  ) {
+    return appInspectionFailures.enum.appCredentialsInvalid
+  }
+  const { category } = mapToChannelError(error)
+  const isTransient =
+    category === ChannelErrorCategory.RATE_LIMITED ||
+    category === ChannelErrorCategory.NETWORK_ERROR ||
+    error.httpStatusCode >= HTTP_SERVER_ERROR ||
+    error.httpStatusCode === HTTP_REQUEST_TIMEOUT
+  return isTransient
+    ? appInspectionFailures.enum.transient
+    : appInspectionFailures.enum.rejected
 }
 
 export function mapToChannelError(rawError: unknown): ChannelError {

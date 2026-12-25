@@ -34,4 +34,5 @@ export const RECONNECT_ERROR_KEYS = {
   failed: "channels.reconnect.errors.failed",
   notFound: "channels.reconnect.errors.notFound",
   pageNotFound: "channels.reconnect.errors.pageNotFound",
+  systemUserPage: "channels.reconnect.errors.systemUserPage",
 } as const satisfies Record<ReconnectErrorReason, string>

@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => ({
     status: "connected",
   })),
   loadAuthByForeignKey: vi.fn(async () => ({ authType: "none" })),
+  isManualTokenAuth: vi.fn((_auth: unknown) => false),
+  authWriteGuard: vi.fn(async (_input: unknown) => undefined),
   saveAuthByForeignKey: vi.fn(async () => true),
   deleteRowByForeignKey: vi.fn(async () => undefined),
   insertRow: vi.fn(async () => ({ id: "sat-1", integrationId: "int-1" })),
@@ -96,6 +98,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
       mocks.findByProviderAndSourceIdAnyWorkspace,
     findByProviderAndSourceIdsAnyWorkspace:
       mocks.findByProviderAndSourceIdsAnyWorkspace,
+    findByIdForUpdateById: vi.fn(async () => undefined),
     insert: mocks.insert,
     update: mocks.update,
   },
@@ -453,6 +456,12 @@ vi.mock("@chatbotx.io/business/errors", () => {
         "connectionNotConfigured",
         400,
       ),
+    connectionManualTokenUpdateRequiredException: () =>
+      new TestChatbotXException(
+        "This connection uses a pasted token.",
+        "connectionManualTokenUpdateRequired",
+        409,
+      ),
     connectionNotRefreshableException: (provider: string) =>
       new TestChatbotXException(
         `Connection provider "${provider}" does not support refresh.`,
@@ -529,11 +538,13 @@ const mockAdapter = {
     verify: mocks.verify,
     fromCredentials: mocks.fromCredentials,
     describe: () => ({ sourceId: "workspace", displayName: "Test Provider" }),
+    isManualTokenAuth: mocks.isManualTokenAuth,
     authorizeUrl: mocks.authorizeUrl,
     exchangeCode: mocks.exchangeCode,
     listCandidates: mocks.listCandidates,
     multiAccount: true,
   },
+  authWriteGuard: mocks.authWriteGuard,
   integration: {
     disconnect: mocks.disconnect,
     ensureFreshAuth: mocks.ensureFreshAuth,
@@ -590,6 +601,10 @@ beforeEach(() => {
   mockAdapter.provider.kind = "channel"
   mocks.findOwnerUserIdByWorkspaceId.mockResolvedValue("owner-1")
   mocks.loadAuthByForeignKey.mockResolvedValue({ authType: "none" })
+  mocks.authWriteGuard.mockResolvedValue(undefined)
+  mocks.isManualTokenAuth.mockImplementation(
+    (auth) => (auth as { manual?: boolean }).manual === true,
+  )
   mocks.saveAuthByForeignKey.mockResolvedValue(true)
   mocks.verify.mockResolvedValue({ ok: true })
   mocks.fromCredentials.mockResolvedValue({
@@ -959,10 +974,19 @@ describe("ConnectionService.refresh", () => {
       "inbox-1",
       "ws-1",
       expect.objectContaining({ authType: "oauth2" }),
+      undefined,
+      expect.anything(),
+    )
+    // The provider's write guard saw the same auth in the write's transaction.
+    expect(mocks.authWriteGuard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        incoming: expect.objectContaining({ authType: "oauth2" }),
+      }),
     )
     expect(mocks.recordAuthSaved).toHaveBeenCalledWith({
       connectionId: "conn-1",
       authExpiresAt: new Date("2030-01-01T00:00:00.000Z"),
+      tx: expect.anything(),
     })
   })
 
@@ -993,6 +1017,8 @@ describe("ConnectionService.refresh", () => {
         authType: "oauth2",
         tokens: { accessToken: "rotated" },
       }),
+      undefined,
+      expect.anything(),
     )
   })
 
@@ -1023,10 +1049,15 @@ describe("ConnectionService.refresh", () => {
       connectionId: "conn-1",
       workspaceId: "ws-1",
     })
-    expect(mocks.markUnhealthy).toHaveBeenCalledWith({
-      connectionId: "conn-1",
-      ownerId: "owner-1",
-    })
+    // The authStore's load is not called here, so the attempted auth is the
+    // one `refresh` read first: the stored auth is unchanged and it applies.
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connectionId: "conn-1",
+        event: "auth.revoked",
+        ownerId: "owner-1",
+      }),
+    )
     expect(mocks.transition).not.toHaveBeenCalledWith(
       expect.objectContaining({ event: "refresh.transient_failure" }),
     )
@@ -3621,5 +3652,131 @@ describe("connection authorization capture", () => {
         unavailableCandidateCount: 0,
       }),
     )
+  })
+})
+
+describe("a pasted token is only replaced by pasting a new one", () => {
+  const manualStored = { authType: "oauth2", manual: true }
+  const loginAuth = {
+    authType: "oauth2",
+    clientId: "id",
+    clientSecret: "secret",
+    redirectUrl: "https://x",
+    tokens: { accessToken: "tok" },
+  }
+  const reconnectSession = {
+    id: "session-1",
+    workspaceId: "ws-1",
+    provider: "messenger",
+    purpose: "reconnect",
+    actorUserId: "user-1",
+    targetConnectionId: "conn-1",
+    status: "pending",
+  }
+
+  it("refuses to start an OAuth reconnect of a Page holding one, and opens no session", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(baseConnection())
+    mocks.loadAuthByForeignKey.mockResolvedValue(manualStored)
+
+    await expect(
+      connectionService.reconnect({
+        connectionId: "conn-1",
+        workspaceId: "ws-1",
+        credential: {},
+        callbackUrl: "https://app.example.test/callback",
+        actorUserId: "user-1",
+      }),
+    ).rejects.toMatchObject({ code: "connectionManualTokenUpdateRequired" })
+    expect(mocks.createSession).not.toHaveBeenCalled()
+  })
+
+  it("refuses a late OAuth callback of a reconnect opened before the Page was converted: the check runs under the row lock in the write's transaction and nothing is saved", async () => {
+    mocks.findByNonce.mockResolvedValue(reconnectSession)
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseConnection({ sourceId: "page-1" }),
+    )
+    mocks.exchangeCode.mockResolvedValue(loginAuth)
+    mocks.loadAuthByForeignKey.mockResolvedValue(manualStored)
+
+    await expect(
+      connectionService.completeAuthorization({
+        sessionId: "session-1",
+        nonce: "nonce-abc",
+        code: "auth-code",
+        callbackUrl: "https://app.example.test/callback",
+        credential: {},
+      }),
+    ).rejects.toMatchObject({ code: "connectionManualTokenUpdateRequired" })
+
+    expect(mocks.loadAuthByForeignKey).toHaveBeenCalledWith(
+      "inbox-1",
+      "ws-1",
+      "tx",
+      { lockForUpdate: true },
+    )
+    expect(mocks.authWriteGuard).not.toHaveBeenCalled()
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+    expect(mocks.transition).not.toHaveBeenCalled()
+  })
+
+  it("refuses an OAuth connect over a recoverable Page holding one, before the satellite write", async () => {
+    mocks.findByProviderSourceId.mockResolvedValue({
+      id: "conn-existing",
+      status: "needs_reauth",
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+    })
+    mocks.loadAuthByForeignKey.mockResolvedValue(manualStored)
+
+    await expect(
+      connectionService.connectFromCredentials({
+        workspaceId: "ws-1",
+        provider: "claude",
+        config: { apiKey: "sk-live" },
+      }),
+    ).rejects.toMatchObject({ code: "connectionManualTokenUpdateRequired" })
+
+    expect(mocks.authWriteGuard).not.toHaveBeenCalled()
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+  })
+
+  it("allows a pasted token over a pasted one", async () => {
+    mocks.findByProviderSourceId.mockResolvedValue({
+      id: "conn-existing",
+      status: "needs_reauth",
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+    })
+    mocks.loadAuthByForeignKey.mockResolvedValue(manualStored)
+    mocks.fromCredentials.mockResolvedValue({
+      authType: "oauth2",
+      manual: true,
+    })
+
+    await connectionService.connectFromCredentials({
+      workspaceId: "ws-1",
+      provider: "claude",
+      config: { apiKey: "sk-live" },
+    })
+
+    expect(mocks.saveAuthByForeignKey).toHaveBeenCalled()
+  })
+
+  it("guards a first connect too, with no stored auth to read", async () => {
+    mocks.findByProviderSourceId.mockResolvedValue(undefined)
+
+    await connectionService.connectFromCredentials({
+      workspaceId: "ws-1",
+      provider: "claude",
+      config: { apiKey: "sk-live" },
+    })
+
+    const guardInput = mocks.authWriteGuard.mock.calls[0]?.[0] as {
+      workspaceId: string
+      loadStored: () => Promise<unknown>
+    }
+    expect(guardInput.workspaceId).toBe("ws-1")
+    await expect(guardInput.loadStored()).resolves.toBeUndefined()
+    expect(mocks.loadAuthByForeignKey).not.toHaveBeenCalled()
   })
 })
