@@ -15,11 +15,12 @@ import {
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
+import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ORPCError } from "@orpc/client"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -97,6 +98,7 @@ export function PartnershipAdDialog({
 }: Props) {
   const t = useTranslations()
   const [lookup, setLookup] = useState<PartnershipLookup | null>(null)
+  const lookupInputId = useId()
   const identity = { workspaceId, integrationId }
   const form = useForm<PartnershipDraft>({
     resolver: zodResolver(partnershipFormSchemaOf(t)),
@@ -225,11 +227,13 @@ export function PartnershipAdDialog({
               required
             />
             {adAccountId && (
-              <div className="space-y-2">
-                <span className="font-medium text-sm">
+              // Same label and gap as the form fields (FormItem: grid gap-2).
+              <div className="grid gap-2">
+                <Label htmlFor={lookupInputId}>
                   {t("adsCampaign.partnership.postsLabel")}
-                </span>
+                </Label>
                 <PartnershipLookupField
+                  inputId={lookupInputId}
                   lookup={lookup}
                   onClear={() => setLookup(null)}
                   onFind={setLookup}
@@ -268,6 +272,8 @@ export function PartnershipAdDialog({
               suffix={currency}
             />
             <MultiSelectField
+              // Same height as the other fields here: the shared trigger grows to 48 px on phones.
+              className="min-h-9 text-sm"
               label={t("adsCampaign.fields.countries.label")}
               name="countries"
               options={messagingAdCountryOptions}
