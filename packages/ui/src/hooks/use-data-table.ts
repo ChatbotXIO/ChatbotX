@@ -199,38 +199,37 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
 
   const [filterValues, setFilterValues] = useQueryStates(filterParsers)
 
-  const debouncedSetFilterValues = useDebouncedCallback(
-    (values: typeof filterValues) => {
-      void setPage(1)
-      void setFilterValues(values)
-    },
-    debounceMs,
-  )
+  // The debounce keeps only its last call, so updates pile up here until it runs.
+  const pendingFilterValues = React.useRef<typeof filterValues>({})
+  const debouncedSetFilterValues = useDebouncedCallback(() => {
+    void setPage(1)
+    void setFilterValues(pendingFilterValues.current)
+    pendingFilterValues.current = {}
+  }, debounceMs)
 
   const initialColumnFilters: ColumnFiltersState = React.useMemo(() => {
     if (enableAdvancedFilter) return []
 
-    const columnIdsByFilterKey = new Map(
-      filterableColumns.map((column) => [
-        getColumnFilterKey(column),
-        column.id ?? "",
-      ]),
+    const columnsByFilterKey = new Map(
+      filterableColumns.map((column) => [getColumnFilterKey(column), column]),
     )
 
     return Object.entries(filterValues).reduce<ColumnFiltersState>(
       (filters, [key, value]) => {
         if (value !== null) {
-          const columnId = columnIdsByFilterKey.get(key)
-          if (!columnId) return filters
+          const column = columnsByFilterKey.get(key)
+          if (!column?.id) return filters
 
-          const processedValue = Array.isArray(value)
-            ? value
-            : typeof value === "string" && /[^a-zA-Z0-9]/.test(value)
-              ? value.split(/[^a-zA-Z0-9]+/).filter(Boolean)
-              : [value]
+          // Free text is one value; emails and names must not be split.
+          const processedValue =
+            Array.isArray(value) || column.meta?.variant === "text"
+              ? value
+              : typeof value === "string" && /[^a-zA-Z0-9]/.test(value)
+                ? value.split(/[^a-zA-Z0-9]+/).filter(Boolean)
+                : [value]
 
           filters.push({
-            id: columnId,
+            id: column.id,
             value: processedValue,
           })
         }
@@ -276,7 +275,8 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
           }
         }
 
-        debouncedSetFilterValues(filterUpdates)
+        Object.assign(pendingFilterValues.current, filterUpdates)
+        debouncedSetFilterValues()
         return next
       })
     },
