@@ -11,6 +11,8 @@ import {
 } from "../lib/partnership-lookup"
 
 type Props = {
+  /** Lets the section's label point at the input. */
+  inputId: string
   /** The lookup in effect: the field shows a clear action while there is one. */
   lookup: PartnershipLookup | null
   onFind: (lookup: PartnershipLookup) => void
@@ -18,7 +20,12 @@ type Props = {
 }
 
 /** One input above the creator posts: paste a post link or a partnership ad code to find that post. */
-export function PartnershipLookupField({ lookup, onFind, onClear }: Props) {
+export function PartnershipLookupField({
+  inputId,
+  lookup,
+  onFind,
+  onClear,
+}: Props) {
   const t = useTranslations()
   const [text, setText] = useState("")
   const [isInvalid, setIsInvalid] = useState(false)
@@ -44,6 +51,7 @@ export function PartnershipLookupField({ lookup, onFind, onClear }: Props) {
       <div className="flex items-center gap-2">
         <Input
           aria-invalid={isInvalid}
+          id={inputId}
           onChange={(event) => {
             setText(event.target.value)
             setIsInvalid(false)
@@ -66,7 +74,7 @@ export function PartnershipLookupField({ lookup, onFind, onClear }: Props) {
             disabled={!text.trim()}
             onClick={submit}
             type="button"
-            variant="secondary"
+            variant="outline"
           >
             <SearchIcon />
             {t("adsCampaign.partnership.lookup.find")}
