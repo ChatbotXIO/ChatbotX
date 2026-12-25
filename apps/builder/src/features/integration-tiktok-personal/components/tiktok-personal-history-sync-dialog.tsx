@@ -15,7 +15,7 @@ import { Label } from "@chatbotx.io/ui/components/ui/label"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
 import type { TiktokPersonalHistorySyncResource } from "../schema/resource"
@@ -44,6 +44,20 @@ const SESSION_EXPIRED_ERROR = "session_expired"
 
 const isLive = (data: TiktokPersonalHistorySyncResource | undefined) =>
   Boolean(data?.run && LIVE_STATUSES.has(data.run.status))
+
+const FINISHED_OK_STATUSES = new Set(["succeeded", "partial"])
+
+/**
+ * Whether a run just started has got going: `started` once messages are
+ * imported (or it already finished well between two polls), `failed` when it
+ * ended without that, `pending` while it still waits for the account.
+ */
+const syncStartOutcome = (run: Run): "pending" | "started" | "failed" => {
+  if (run.phase === "syncing" || FINISHED_OK_STATUSES.has(run.status)) {
+    return "started"
+  }
+  return LIVE_STATUSES.has(run.status) ? "pending" : "failed"
+}
 
 const statusKeyOf = (run: Run) => {
   if (LIVE_STATUSES.has(run.status) && run.phase !== "done") {
@@ -79,6 +93,9 @@ export function TiktokPersonalHistorySyncDialog({
   // `null` until the user ticks the box: it shows the stored choice, so
   // syncing again never turns that choice off by itself.
   const [aiChoice, setAiChoice] = useState<boolean | null>(null)
+  // Set after Start: the dialog stays open until messages start coming in,
+  // then closes by itself (a run that fails first stays open, with its error).
+  const [awaitingSyncStart, setAwaitingSyncStart] = useState(false)
 
   const queryOptions = orpc.tiktokPersonalAPI.getHistorySync.queryOptions({
     input: { workspaceId, id: accountId },
@@ -93,22 +110,38 @@ export function TiktokPersonalHistorySyncDialog({
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       setAiChoice(null)
+      setAwaitingSyncStart(false)
     }
     onOpenChange(next)
   }
+
+  useEffect(() => {
+    if (!(awaitingSyncStart && data?.run)) {
+      return
+    }
+    const outcome = syncStartOutcome(data.run)
+    if (outcome === "pending") {
+      return
+    }
+    setAwaitingSyncStart(false)
+    if (outcome === "started") {
+      toast.success(t("tiktokPersonal.historySync.started"))
+      onOpenChange(false)
+    }
+  }, [awaitingSyncStart, data?.run, onOpenChange, t])
 
   const setSync = useMutation(
     orpc.tiktokPersonalAPI.setHistorySync.mutationOptions({
       onSuccess: (next) => {
         queryClient.setQueryData(queryOptions.queryKey, next)
         setAiChoice(null)
-        toast.success(
-          t(
-            next.enabled
-              ? "tiktokPersonal.historySync.started"
-              : "tiktokPersonal.historySync.stopped",
-          ),
-        )
+        if (next.enabled) {
+          // Close only once messages start coming in.
+          setAwaitingSyncStart(true)
+          return
+        }
+        setAwaitingSyncStart(false)
+        toast.success(t("tiktokPersonal.historySync.stopped"))
       },
       onError: (error) =>
         toast.error(error.message || t("tiktokPersonal.errors.generic")),
