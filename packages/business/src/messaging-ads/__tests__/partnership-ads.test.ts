@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   findByIdempotencyKey: vi.fn(),
   findByIdForWorkspace: vi.fn(),
   claimForRetry: vi.fn(),
+  releaseDeletedIdempotencyKey: vi.fn(() => Promise.resolve()),
   updateCreateProgress: vi.fn(),
   runAction: vi.fn(),
   buildMessagingAdsContext: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     findByIdempotencyKey: mocks.findByIdempotencyKey,
     findByIdForWorkspace: mocks.findByIdForWorkspace,
     claimForRetry: mocks.claimForRetry,
+    releaseDeletedIdempotencyKey: mocks.releaseDeletedIdempotencyKey,
     updateCreateProgress: mocks.updateCreateProgress,
   },
 }))
@@ -313,6 +315,29 @@ describe("partnershipAdService.createDraft", () => {
       "createPartnershipAdCreative",
       "createMessagingAd",
     ])
+  })
+
+  test("a key whose ad was deleted creates a new ad, never one inside the deleted ad set", async () => {
+    answerGraph()
+    const deleted = record({
+      createState: "failed",
+      publishState: "deleted",
+      metaCampaignId: "camp_old",
+      metaAdSetId: "adset_old",
+    })
+    mocks.findByIdempotencyKey.mockResolvedValue(deleted)
+
+    await partnershipAdService.createDraft({
+      ...input,
+      idempotencyKey: "key-1",
+    })
+
+    expect(mocks.releaseDeletedIdempotencyKey).toHaveBeenCalledWith(deleted)
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(mocks.createPartnership).toHaveBeenCalledWith(
+      expect.objectContaining({ idempotencyKey: "key-1" }),
+    )
+    expect(calledActions()).toContain("createMessagingCampaign")
   })
 
   test("when another call wins the retry, the row as it is now is returned, not the stale failed one", async () => {
