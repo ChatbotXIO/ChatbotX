@@ -30,7 +30,6 @@ import {
   updateTemplateStoreListingAction,
 } from "../template-store.action"
 import { useChannelOptions } from "../use-channel-options"
-import { useMultiSelectLabels } from "../use-multi-select-labels"
 import { useTemplateStoreOutcome } from "../use-template-store-outcome"
 import { TemplatePicker } from "./template-picker"
 
@@ -61,9 +60,6 @@ export function ListingFormDialog({
   const t = useTranslations("templateStore")
   const tActions = useTranslations("actions")
   const handleOutcome = useTemplateStoreOutcome()
-  const categoryLabels = useMultiSelectLabels(t("categories"))
-  const languageLabels = useMultiSelectLabels(t("languages"))
-  const channelLabels = useMultiSelectLabels(t("channels"))
   const channelOptions = useChannelOptions()
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
@@ -161,7 +157,7 @@ export function ListingFormDialog({
             <Label>{t("categories")}</Label>
             <MultiSelect
               defaultValue={categoryIds}
-              labels={categoryLabels}
+              labels={{ optionsAriaLabel: t("categories") }}
               modalPopover
               onValueChange={setCategoryIds}
               options={categories.map((category) => ({
@@ -180,7 +176,7 @@ export function ListingFormDialog({
             <Label>{t("languages")}</Label>
             <MultiSelect
               defaultValue={languages}
-              labels={languageLabels}
+              labels={{ optionsAriaLabel: t("languages") }}
               modalPopover
               onValueChange={(values) => setLanguages(values.filter(isLocale))}
               options={locales.map((locale) => ({
@@ -197,7 +193,7 @@ export function ListingFormDialog({
             <Label>{t("channels")}</Label>
             <MultiSelect
               defaultValue={channels}
-              labels={channelLabels}
+              labels={{ optionsAriaLabel: t("channels") }}
               modalPopover
               onValueChange={(values) =>
                 setChannels(knownTemplateChannels(values))

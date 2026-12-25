@@ -165,6 +165,14 @@ const DEFAULT_LABELS: Required<MultiSelectLabels> = {
   moreSelected: (hiddenCount) => `+ ${hiddenCount} more`,
 }
 
+const MultiSelectLabelsContext = React.createContext<MultiSelectLabels>({})
+
+/**
+ * App-wide wording for every MultiSelect (packages/ui has no i18n of its own);
+ * a `labels` prop still overrides it per field.
+ */
+export const MultiSelectLabelsProvider = MultiSelectLabelsContext.Provider
+
 /**
  * Props for MultiSelect component
  */
@@ -431,7 +439,8 @@ export const MultiSelect = React.forwardRef<MultiSelectRef, MultiSelectProps>(
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false)
     const [isAnimating, setIsAnimating] = React.useState(false)
     const [searchValue, setSearchValue] = React.useState("")
-    const labels = { ...DEFAULT_LABELS, ...labelOverrides }
+    const appLabels = React.useContext(MultiSelectLabelsContext)
+    const labels = { ...DEFAULT_LABELS, ...appLabels, ...labelOverrides }
 
     const [politeMessage, setPoliteMessage] = React.useState("")
     const [assertiveMessage, setAssertiveMessage] = React.useState("")

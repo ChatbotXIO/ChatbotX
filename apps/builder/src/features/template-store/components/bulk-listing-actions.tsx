@@ -43,7 +43,6 @@ import {
   updateTemplateStoreListingsAction,
 } from "../template-store.action"
 import { useChannelOptions } from "../use-channel-options"
-import { useMultiSelectLabels } from "../use-multi-select-labels"
 import { useTemplateStoreOutcome } from "../use-template-store-outcome"
 
 /** A checked listing that no longer exists fails the whole action; the selection is cleared so the next one starts fresh. */
@@ -203,7 +202,6 @@ function BulkSetDialog({
   const tActions = useTranslations("actions")
   const handleOutcome = useTemplateStoreOutcome()
   const copy = BULK_FIELD_COPY[field]
-  const labels = useMultiSelectLabels(t(copy.labelKey))
   const [values, setValues] = useState<string[]>([])
   const channelOptions = useChannelOptions()
   const optionsByField = {
@@ -245,7 +243,7 @@ function BulkSetDialog({
           <Label>{t(copy.labelKey)}</Label>
           <MultiSelect
             defaultValue={values}
-            labels={labels}
+            labels={{ optionsAriaLabel: t(copy.labelKey) }}
             modalPopover
             onValueChange={setValues}
             options={options}
