@@ -77,20 +77,23 @@ export class TiktokProxyUrlError extends Error {
 }
 
 /**
- * Why a proxy's address was refused, for the logs: its name did not resolve
- * (`lookupFailed`), it is private or internal (`private`), or the check
- * itself failed (`checkFailed`).
+ * Why a proxy's address was refused, for the logs: an IP that is private or
+ * internal (`privateIp`), a name with no public address (`noPublicAddress`:
+ * it does not exist or resolves to a private one; the SSRF check does not
+ * tell them apart), DNS did not answer (`lookupFailed`), or the check itself
+ * failed (`checkFailed`).
  */
 export type TiktokProxyBlockedDetail =
+  | "privateIp"
+  | "noPublicAddress"
   | "lookupFailed"
-  | "private"
   | "checkFailed"
 
 /** A proxy whose address is private, internal or could not be resolved. */
 export class TiktokProxyBlockedError extends Error {
   readonly detail: TiktokProxyBlockedDetail
 
-  constructor(detail: TiktokProxyBlockedDetail = "private") {
+  constructor(detail: TiktokProxyBlockedDetail = "privateIp") {
     super(
       "The proxy's address is not on the public internet or could not be resolved",
     )
@@ -170,13 +173,16 @@ export const vetTiktokProxyUrl = async (
     throw new TiktokProxyBlockedError("checkFailed")
   }
   if (result.unsafe) {
+    if (result.reason === "lookupFailed") {
+      throw new TiktokProxyBlockedError("lookupFailed")
+    }
     throw new TiktokProxyBlockedError(
-      result.reason === "lookupFailed" ? "lookupFailed" : "private",
+      isIpHost(url.hostname) ? "privateIp" : "noPublicAddress",
     )
   }
   const address = result.resolvedIps[0]
   if (!address) {
-    throw new TiktokProxyBlockedError("lookupFailed")
+    throw new TiktokProxyBlockedError("noPublicAddress")
   }
   return { url: url.href, address }
 }

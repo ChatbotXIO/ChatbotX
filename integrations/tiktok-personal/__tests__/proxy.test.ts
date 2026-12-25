@@ -471,7 +471,7 @@ describe("SSRF pinning", () => {
     expect(await testTiktokProxy(proxy.url, { target })).toEqual({
       ok: false,
       reason: "blocked",
-      detail: "private",
+      detail: "privateIp",
     })
     expect(
       await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
@@ -479,6 +479,12 @@ describe("SSRF pinning", () => {
         vet: () => Promise.resolve({ unsafe: true, reason: "lookupFailed" }),
       }),
     ).toEqual({ ok: false, reason: "blocked", detail: "lookupFailed" })
+    expect(
+      await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
+        target,
+        vet: () => Promise.resolve({ unsafe: true }),
+      }),
+    ).toEqual({ ok: false, reason: "blocked", detail: "noPublicAddress" })
     expect(proxy.targets).toEqual([])
   })
 
@@ -522,7 +528,7 @@ describe("SSRF pinning", () => {
           proxy: `127.0.0.1:${proxyPort}`,
           ok: false,
           reason: "blocked",
-          detail: "private",
+          detail: "privateIp",
         },
       ],
     })
