@@ -385,6 +385,14 @@ export class TiktokPersonalListenerSupervisor {
             return
           }
           held.connected = true
+          this.deps.log.info(
+            {
+              integrationId: target.id,
+              workspaceId: target.workspaceId,
+              failuresBefore: this.failures.get(target.id)?.count ?? 0,
+            },
+            "TikTok personal listener socket connected",
+          )
           this.failures.delete(target.id)
           this.deps.markListening(target).catch((error: unknown) => {
             this.deps.log.warn(
@@ -401,6 +409,15 @@ export class TiktokPersonalListenerSupervisor {
           ) {
             return
           }
+          this.deps.log.warn(
+            {
+              integrationId: target.id,
+              workspaceId: target.workspaceId,
+              code,
+              everConnected: held.connected,
+            },
+            "TikTok personal listener socket could not connect",
+          )
           this.testingProxies.add(target.id)
           this.afterFailure(target)
             .catch((error: unknown) => {
@@ -442,6 +459,14 @@ export class TiktokPersonalListenerSupervisor {
         }
         await this.drop(target.id, "start failed")
         if (this.deps.isSessionError(error)) {
+          this.deps.log.warn(
+            {
+              err: error,
+              integrationId: target.id,
+              workspaceId: target.workspaceId,
+            },
+            "TikTok refused the personal account's session at listener start",
+          )
           await this.markStoppedSafely(target, "session_expired")
           return
         }

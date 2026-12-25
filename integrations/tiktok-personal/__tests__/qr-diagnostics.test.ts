@@ -30,9 +30,11 @@ describe("summarizeTiktokPassportResponse", () => {
 
   it("reads a top-level error code and says what an empty answer was", () => {
     expect(
-      summarizeTiktokPassportResponse("not a url", { error_code: 1105 }),
+      summarizeTiktokPassportResponse("/passport/x?ticket=secret#y", {
+        error_code: 1105,
+      }),
     ).toEqual({
-      path: "not a url",
+      path: "/passport/x",
       message: undefined,
       errorCode: 1105,
       description: undefined,

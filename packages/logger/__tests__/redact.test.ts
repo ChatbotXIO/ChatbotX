@@ -193,8 +193,29 @@ describe("scrubSecretsInString", () => {
     expect(result).toContain("key=[redacted]")
   })
 
+  test("redacts the credentials of a URL, keeping its scheme and host", () => {
+    expect(
+      scrubSecretsInString(
+        "tunnel failed: http://user:s3cret@vn.proxy.example:8080 refused",
+      ),
+    ).toBe("tunnel failed: http://[redacted]@vn.proxy.example:8080 refused")
+  })
+
+  test("redacts a login ticket or session id in a query string", () => {
+    const result = scrubSecretsInString(
+      "/passport/web/check?ticket=T1&sessionid=S2&aid=1459",
+    )
+
+    expect(result).toBe(
+      "/passport/web/check?ticket=[redacted]&sessionid=[redacted]&aid=1459",
+    )
+  })
+
   test("leaves a string without secrets untouched", () => {
     expect(scrubSecretsInString("just a message")).toBe("just a message")
+    expect(scrubSecretsInString("mail a@b.com at https://x.com")).toBe(
+      "mail a@b.com at https://x.com",
+    )
   })
 })
 

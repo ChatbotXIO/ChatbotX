@@ -24,6 +24,7 @@ export {
   type TiktokProxySummary,
   TiktokProxyUrlError,
   tiktokActiveProxyIndex,
+  tiktokProxyLabel,
 } from "./lib/proxy"
 export { buildTiktokPersonalAuth } from "./lib/session"
 export {

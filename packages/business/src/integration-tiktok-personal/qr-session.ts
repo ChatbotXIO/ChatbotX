@@ -1,6 +1,7 @@
 import { distributedStore } from "@chatbotx.io/redis"
 import { createId } from "@chatbotx.io/utils"
 import { z } from "zod"
+import { logger } from "../logger"
 
 /**
  * One QR login for a personal TikTok account. The builder starts it and polls
@@ -282,6 +283,15 @@ export const tiktokPersonalQrSessionStore = {
       return null
     }
     if (isStalePending(session)) {
+      logger.warn(
+        {
+          qrLoginId: session.id,
+          workspaceId: session.workspaceId,
+          ageMs: Date.now() - Date.parse(session.createdAt),
+          timeoutMs: PENDING_TIMEOUT_MS,
+        },
+        "TikTok personal QR login showed no QR in time; ending it as qrNotReady",
+      )
       await this.requestCancel(session.id)
       return (
         (await this.update(session.id, {
@@ -291,6 +301,16 @@ export const tiktokPersonalQrSessionStore = {
       )
     }
     if (isOrphaned(session)) {
+      logger.warn(
+        {
+          qrLoginId: session.id,
+          workspaceId: session.workspaceId,
+          status: session.status,
+          qrExpiresAt: session.qrExpiresAt,
+          updatedAt: session.updatedAt,
+        },
+        "TikTok personal QR login got no update past its deadline; ending it as expired",
+      )
       await this.requestCancel(session.id)
       return (await this.update(session.id, { status: "expired" })) ?? session
     }

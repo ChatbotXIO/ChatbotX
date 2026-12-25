@@ -25,6 +25,7 @@ import {
   type TiktokEncryptedProxies,
   type TiktokPersonalAuthValue,
   tiktokActiveProxyIndex,
+  tiktokProxyLabel,
 } from "@chatbotx.io/integration-tiktok-personal"
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { enqueueTiktokPersonalQrLogin } from "@chatbotx.io/worker-config"
@@ -231,15 +232,30 @@ const testProxyList = async (
 ): Promise<number> => {
   await assertProxyTestsNotRateLimited(workspaceId, urls.length, resHeaders)
   const results = await Promise.all(urls.map((url) => runTiktokProxyTest(url)))
+  // Each proxy as host:port with its result: the builder and the worker
+  // test from their own network, so one may pass what the other refuses.
+  const tested = results.map((result, index) => ({
+    index,
+    proxy: tiktokProxyLabel(urls[index] ?? ""),
+    ...result,
+  }))
   const refused = results.findIndex(
     (item) =>
       !item.ok && (item.reason === "invalidUrl" || item.reason === "blocked"),
   )
   const refusedResult = results[refused]
   if (refusedResult && !refusedResult.ok) {
+    logger.warn(
+      { workspaceId, proxies: tested },
+      "TikTok personal proxy list refused: a URL is invalid or not public",
+    )
     throw proxyFailedException(refusedResult.reason, refused + 1)
   }
   const working = results.findIndex((item) => item.ok)
+  logger.info(
+    { workspaceId, proxies: tested, working: working < 0 ? null : working },
+    "TikTok personal proxy list tested from the builder",
+  )
   if (working < 0) {
     const first = results[0]
     throw proxyFailedException(
@@ -336,20 +352,41 @@ export async function startTiktokPersonalQrLogin(props: {
     throw proxyRequiredException()
   }
   // The URLs hold passwords: only the blob encrypted for this login is kept.
-  const session = await tiktokPersonalQrSessionStore.create({
-    workspaceId: props.workspaceId,
-    userId: actorUserId,
-    ...(proxyUrls?.length
-      ? {
-          encryptProxy: (loginId: string) =>
-            encryptTiktokProxyUrls({ qrLoginId: loginId }, proxyUrls),
-        }
-      : { rescanAccountId: rescanned?.id ?? null }),
-  })
-  await enqueueTiktokPersonalQrLogin({
-    sessionId: session.id,
-    workspaceId: props.workspaceId,
-  })
+  let stage: "create" | "enqueue" = "create"
+  let session: TiktokPersonalQrSession
+  try {
+    session = await tiktokPersonalQrSessionStore.create({
+      workspaceId: props.workspaceId,
+      userId: actorUserId,
+      ...(proxyUrls?.length
+        ? {
+            encryptProxy: (loginId: string) =>
+              encryptTiktokProxyUrls({ qrLoginId: loginId }, proxyUrls),
+          }
+        : { rescanAccountId: rescanned?.id ?? null }),
+    })
+    stage = "enqueue"
+    await enqueueTiktokPersonalQrLogin({
+      sessionId: session.id,
+      workspaceId: props.workspaceId,
+    })
+  } catch (error) {
+    logger.error(
+      { err: error, workspaceId: props.workspaceId, stage },
+      "Could not start a TikTok personal QR login",
+    )
+    throw error
+  }
+  logger.info(
+    {
+      qrLoginId: session.id,
+      workspaceId: props.workspaceId,
+      proxyCount: proxyUrls?.length ?? 0,
+      rescanAccountId: rescanned?.id ?? null,
+      viaAccountProxies: !proxyUrls?.length && Boolean(rescanned),
+    },
+    "TikTok personal QR login queued",
+  )
   return toQrLoginResource(session)
 }
 

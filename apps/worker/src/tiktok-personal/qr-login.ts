@@ -84,6 +84,13 @@ type QrSession = NonNullable<
   Awaited<ReturnType<typeof tiktokPersonalQrSessionStore.getById>>
 >
 
+/** How long ago the builder created the login (the queue wait included). */
+const ageMs = (session: Pick<QrSession, "createdAt">): number =>
+  Date.now() - Date.parse(session.createdAt)
+
+/** Where a login was when it failed, for the logs. */
+type LoginStage = "proxy" | "chrome" | "store"
+
 /** The proxy as it may be logged: host and port, never the credentials. */
 const describeProxy = (url: string): string => {
   const { host, port, hasAuth } = describeTiktokProxy(url)
@@ -130,9 +137,27 @@ export const processTiktokPersonalQrLogin = async (
 ): Promise<void> => {
   const session = await tiktokPersonalQrSessionStore.getById(sessionId)
   if (!session || TERMINAL_TIKTOK_PERSONAL_QR_STATUSES.has(session.status)) {
+    logger.info(
+      {
+        qrLoginId: sessionId,
+        workspaceId: session?.workspaceId ?? null,
+        status: session?.status ?? null,
+        errorCode: session?.errorCode ?? null,
+        ageMs: session ? ageMs(session) : null,
+      },
+      "TikTok personal QR login already ended before the worker ran it",
+    )
     return
   }
   if (await tiktokPersonalQrSessionStore.isCancelRequested(sessionId)) {
+    logger.info(
+      {
+        qrLoginId: sessionId,
+        workspaceId: session.workspaceId,
+        ageMs: ageMs(session),
+      },
+      "TikTok personal QR login cancelled before the worker ran it",
+    )
     await tiktokPersonalQrSessionStore.update(sessionId, {
       status: "cancelled",
     })
@@ -149,10 +174,20 @@ export const processTiktokPersonalQrLogin = async (
           controller.abort()
         }
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        logger.warn(
+          {
+            err: error,
+            qrLoginId: sessionId,
+            workspaceId: session.workspaceId,
+          },
+          "Could not check whether the TikTok personal QR login was cancelled",
+        )
+      })
   }, CANCEL_POLL_MS)
 
   const logData = { qrLoginId: sessionId, workspaceId: session.workspaceId }
+  let stage: LoginStage = "proxy"
   try {
     // Chrome starts behind the first working proxy: TikTok then sees the
     // account sign in from the proxy's country (a login from the server's
@@ -160,12 +195,22 @@ export const processTiktokPersonalQrLogin = async (
     // address is vetted again here, and Chrome and the login after the scan
     // connect to the address that passed.
     const proxies = await loadLoginProxies(session)
+    const proxyCheckStartedAt = Date.now()
     const picked =
       proxies.urls.length > 0
         ? await findWorkingTiktokProxy(proxies.urls, proxies.active)
         : null
+    const proxyCheck = {
+      // A re-scan goes out through the account's stored list.
+      rescan: Boolean(session.rescanAccountId),
+      proxyAttempts: picked?.attempts ?? [],
+      proxyCheckMs: Date.now() - proxyCheckStartedAt,
+    }
     if (picked?.status === "allDead") {
-      logger.warn(logData, "No proxy of the TikTok personal QR login answers")
+      logger.warn(
+        { ...logData, ...proxyCheck, ageMs: ageMs(session) },
+        "No proxy of the TikTok personal QR login answers",
+      )
       await tiktokPersonalQrSessionStore.update(sessionId, {
         status: "failed",
         errorCode: "proxyFailed",
@@ -175,7 +220,9 @@ export const processTiktokPersonalQrLogin = async (
     const proxyIndex = picked ? picked.index : null
     const proxy = picked ? picked.proxy : null
     // Chrome runs in the proxy's time zone, not the server's.
-    const proxyGeo = proxy ? await lookupTiktokProxyGeo(proxy) : null
+    const proxyGeo = proxy
+      ? await lookupTiktokProxyGeo(proxy, { logContext: logData })
+      : null
     const timezone = proxyGeo?.timezone ?? null
 
     // The whole login ends here, so after the scan the dialog counts down to it.
@@ -183,7 +230,6 @@ export const processTiktokPersonalQrLogin = async (
     logger.info(
       {
         ...logData,
-        rescan: Boolean(session.rescanAccountId),
         viaProxy: proxy !== null,
         // host:port only: the URL carries the proxy's password.
         proxy: proxy ? describeProxy(proxy.url) : null,
@@ -192,9 +238,16 @@ export const processTiktokPersonalQrLogin = async (
         proxyCount: proxies.urls.length,
         proxyExit: proxyGeo,
         timezone,
+        ...proxyCheck,
+        // Since the builder created the login: the poll ends a login with
+        // no QR after 90 s as `qrNotReady`.
+        ageMs: ageMs(session),
+        // tca-js finds Chrome through it, or the usual install paths.
+        chromePath: process.env.CHROME_PATH ?? null,
       },
       "TikTok personal QR login started",
     )
+    stage = "chrome"
     const result = await runTiktokQrLogin({
       signal: controller.signal,
       proxy,
@@ -202,20 +255,45 @@ export const processTiktokPersonalQrLogin = async (
       logContext: logData,
       onVerify: createTiktokQrVerifyHandler(sessionId),
       onEvent: async (event) => {
-        if (event.type === "qr") {
-          await tiktokPersonalQrSessionStore.update(sessionId, {
-            status: "qr",
-            qrImage: event.image.replace(DATA_URL_PREFIX, ""),
-            qrExpiresAt: new Date(event.expiresAt).toISOString(),
-          })
+        const written =
+          event.type === "qr"
+            ? await tiktokPersonalQrSessionStore.update(sessionId, {
+                status: "qr",
+                qrImage: event.image.replace(DATA_URL_PREFIX, ""),
+                qrExpiresAt: new Date(event.expiresAt).toISOString(),
+              })
+            : await tiktokPersonalQrSessionStore.update(sessionId, {
+                status: "scanned",
+                qrImage: null,
+                qrExpiresAt: loginDeadline.toISOString(),
+              })
+        // The person does not see this step: the login is gone from Redis
+        // (its TTL), or the store kept the state another writer set (the
+        // poll ended it, or the person cancelled).
+        if (!written) {
+          logger.warn(
+            { ...logData, event: event.type, ageMs: ageMs(session) },
+            "TikTok personal QR login step not shown: the login is no longer in Redis",
+          )
           return
         }
-        logger.info(logData, "TikTok personal QR code scanned")
-        await tiktokPersonalQrSessionStore.update(sessionId, {
-          status: "scanned",
-          qrImage: null,
-          qrExpiresAt: loginDeadline.toISOString(),
-        })
+        if (written.status !== event.type) {
+          logger.warn(
+            {
+              ...logData,
+              event: event.type,
+              status: written.status,
+              errorCode: written.errorCode ?? null,
+              ageMs: ageMs(session),
+            },
+            "TikTok personal QR login step not shown: the login is in another state",
+          )
+          return
+        }
+        logger.info(
+          { ...logData, event: event.type, ageMs: ageMs(session) },
+          "TikTok personal QR login step published",
+        )
       },
     })
 
@@ -223,6 +301,7 @@ export const processTiktokPersonalQrLogin = async (
       { ...logData, tiktokUserId: result.tiktokUserId },
       "TikTok personal QR login confirmed; storing the account",
     )
+    stage = "store"
     const ownerId = await workspaceMemberService.findOwnerUserIdByWorkspaceId({
       workspaceId: session.workspaceId,
     })
@@ -269,11 +348,11 @@ export const processTiktokPersonalQrLogin = async (
       })
     } catch (error) {
       logger.warn(
-        { err: error, workspaceId: session.workspaceId },
+        { err: error, ...logData },
         "Could not back up the TikTok personal authorization",
       )
     }
-    await tiktokPersonalQrSessionStore.update(sessionId, {
+    const done = await tiktokPersonalQrSessionStore.update(sessionId, {
       status: "connected",
       inboxId: connected.inboxId,
       integrationId: connected.integrationId,
@@ -281,9 +360,15 @@ export const processTiktokPersonalQrLogin = async (
     })
     logger.info(
       {
-        workspaceId: session.workspaceId,
+        ...logData,
+        tiktokUserId: result.tiktokUserId,
         integrationId: connected.integrationId,
+        inboxId: connected.inboxId,
         reconnected: connected.reconnected,
+        // Not `connected`: the login expired in Redis, so the dialog never
+        // learns of the account it just made.
+        loginStatus: done?.status ?? null,
+        ageMs: ageMs(session),
       },
       "TikTok personal account connected by QR",
     )
@@ -291,25 +376,54 @@ export const processTiktokPersonalQrLogin = async (
     if (error instanceof TiktokQrLoginError) {
       const outcome = toLoginOutcome(error)
       logger.info(
-        { ...logData, outcome: outcome.status, reason: error.message },
+        {
+          ...logData,
+          stage,
+          outcome: outcome.status,
+          errorCode: outcome.errorCode ?? null,
+          reason: error.reason,
+          err: error,
+          ageMs: ageMs(session),
+        },
         "TikTok personal QR login ended",
       )
-      await tiktokPersonalQrSessionStore.update(sessionId, outcome)
+      const shown = await tiktokPersonalQrSessionStore.update(
+        sessionId,
+        outcome,
+      )
+      // A cancel is the person's, or the poll's: it ends a login with no QR
+      // after 90 s (`qrNotReady`) or one whose worker went quiet
+      // (`expired`). The store keeps whichever came first; that is what the
+      // person saw.
+      if (
+        shown?.status !== outcome.status ||
+        (shown.errorCode ?? null) !== (outcome.errorCode ?? null)
+      ) {
+        logger.warn(
+          {
+            ...logData,
+            outcome: outcome.status,
+            shownStatus: shown?.status ?? null,
+            shownErrorCode: shown?.errorCode ?? null,
+          },
+          "TikTok personal QR login had already ended otherwise; the person saw that outcome",
+        )
+      }
       if (outcome.status === "failed") {
         logger.warn(
-          { err: normalizeError(error), workspaceId: session.workspaceId },
+          { err: normalizeError(error), ...logData, stage },
           "TikTok personal QR login failed",
         )
       }
       return
     }
     const errorCode = toErrorCode(error)
-    if (errorCode === "unknown") {
-      logger.error(
-        { err: normalizeError(error), workspaceId: session.workspaceId },
-        "Storing a TikTok personal QR login failed",
-      )
-    }
+    logger[errorCode === "unknown" ? "error" : "warn"](
+      { err: normalizeError(error), ...logData, stage, errorCode },
+      stage === "store"
+        ? "Storing a TikTok personal QR login failed"
+        : "TikTok personal QR login failed unexpectedly",
+    )
     await tiktokPersonalQrSessionStore.update(sessionId, {
       status: "failed",
       errorCode,
@@ -338,6 +452,16 @@ export const runTiktokPersonalQrLoginJob = async (
   data: LowJobTiktokPersonalQrLogin["data"],
 ): Promise<void> => {
   if (runningLogins >= env.TIKTOK_PERSONAL_QR_CONCURRENCY && token) {
+    logger.info(
+      {
+        qrLoginId: data.sessionId,
+        workspaceId: data.workspaceId,
+        running: runningLogins,
+        limit: env.TIKTOK_PERSONAL_QR_CONCURRENCY,
+        deferMs: QR_LOGIN_DEFER_MS,
+      },
+      "TikTok personal QR login deferred: this worker runs its share",
+    )
     await job.moveToDelayed(Date.now() + QR_LOGIN_DEFER_MS, token)
     throw new DelayedError()
   }
@@ -347,11 +471,23 @@ export const runTiktokPersonalQrLoginJob = async (
     if (!session) {
       // Expired, or the builder writes to another Redis (REDIS_CACHE_URL).
       logger.warn(
-        { sessionId: data.sessionId },
+        { qrLoginId: data.sessionId, workspaceId: data.workspaceId },
         "TikTok personal QR login session not found",
       )
       return
     }
+    logger.info(
+      {
+        qrLoginId: data.sessionId,
+        workspaceId: data.workspaceId,
+        status: session.status,
+        ageMs: ageMs(session),
+        running: runningLogins,
+        limit: env.TIKTOK_PERSONAL_QR_CONCURRENCY,
+        pid: process.pid,
+      },
+      "TikTok personal QR login picked up",
+    )
     if (session.workspaceId !== data.workspaceId) {
       logger.warn(
         { sessionId: data.sessionId, workspaceId: data.workspaceId },

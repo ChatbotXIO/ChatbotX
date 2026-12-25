@@ -56,15 +56,26 @@ const SENSITIVE_QUERY_PARAMS = [
   "api_key",
   "apikey",
   "key",
+  // One-time login tickets and session ids handed over in URLs.
+  "ticket",
+  "verify_ticket",
+  "sessionid",
+  "session_id",
 ]
 const SENSITIVE_QUERY_RE = new RegExp(
   `([?&](?:${SENSITIVE_QUERY_PARAMS.join("|")})=)[^&#\\s"']+`,
   "gi",
 )
 
-/** Redact the value of any sensitive query param embedded in a string. */
+// The `user:password@` of a URL (a proxy URL, a database URL) embedded in a
+// string: the credentials, never the scheme or host.
+const URL_USERINFO_RE = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@"']+@/gi
+
+/** Redact the value of any sensitive query param, and URL credentials, embedded in a string. */
 export const scrubSecretsInString = (value: string): string =>
-  value.replace(SENSITIVE_QUERY_RE, "$1[redacted]")
+  value
+    .replace(SENSITIVE_QUERY_RE, "$1[redacted]")
+    .replace(URL_USERINFO_RE, "$1[redacted]@")
 
 const QUERY_PARAMS_OMITTED = "[query params omitted]"
 

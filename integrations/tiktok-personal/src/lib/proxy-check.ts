@@ -3,6 +3,7 @@ import { request as httpsRequest } from "node:https"
 import { isIP, type Socket } from "node:net"
 import { connect as tlsConnect } from "node:tls"
 import type { TiktokPersonalAuthValue } from "../schema"
+import { logger } from "./logger"
 import {
   buildTiktokProxyOptions,
   pickWorkingTiktokProxy,
@@ -10,6 +11,7 @@ import {
   TiktokProxyBlockedError,
   type TiktokProxyVet,
   tiktokActiveProxyIndex,
+  tiktokProxyLabel,
   tiktokProxyPort,
   tiktokProxyServername,
   type VettedTiktokProxy,
@@ -38,9 +40,16 @@ export type TiktokProxyTestFailure =
   | "tiktokUnreachable"
   | "timeout"
 
+/**
+ * `detail`: what exactly failed, for the logs only (never shown to a user):
+ * the socket's error code (`ECONNREFUSED`, `ETIMEDOUT`, `ECONNRESET`,
+ * `ERR_TLS_CERT_ALTNAME_INVALID`…), the proxy's HTTP status (`status 403`),
+ * or why the address was refused (`lookupFailed`, `private`). Never a URL or
+ * a credential.
+ */
 export type TiktokProxyTestResult =
   | { ok: true; latencyMs: number }
-  | { ok: false; reason: TiktokProxyTestFailure }
+  | { ok: false; reason: TiktokProxyTestFailure; detail?: string }
 
 const TIKTOK_TEST_HOST = "www.tiktok.com"
 const TIKTOK_TEST_PORT = 443
@@ -48,11 +57,35 @@ const DEFAULT_TEST_TIMEOUT_MS = 10_000
 
 class ProxyTestFailure extends Error {
   readonly reason: TiktokProxyTestFailure
-  constructor(reason: TiktokProxyTestFailure) {
+  readonly detail: string | undefined
+  constructor(reason: TiktokProxyTestFailure, detail?: string) {
     super(reason)
     this.reason = reason
+    this.detail = detail
   }
 }
+
+/** Node's error codes (`ECONNREFUSED`) and error names (`AbortError`): no free text. */
+const SAFE_ERROR_CODE = /^[A-Z][A-Z0-9_]{1,63}$/
+const SAFE_ERROR_NAME = /^[A-Za-z]{1,40}$/
+
+/** A socket error as it may be logged: its code (`ECONNREFUSED`), or its name. */
+const errorDetail = (error: unknown): string | undefined => {
+  const code = (error as { code?: unknown } | null)?.code
+  if (typeof code === "string" && SAFE_ERROR_CODE.test(code)) {
+    return code
+  }
+  return error instanceof Error && SAFE_ERROR_NAME.test(error.name)
+    ? error.name
+    : undefined
+}
+
+/** A failed test as a result, `detail` left out when there is none. */
+const failed = (
+  reason: TiktokProxyTestFailure,
+  detail: string | undefined,
+): TiktokProxyTestResult =>
+  detail ? { ok: false, reason, detail } : { ok: false, reason }
 
 const proxyAuthorizationHeader = (url: URL): Record<string, string> => {
   if (!(url.username || url.password)) {
@@ -99,6 +132,7 @@ const openTunnel = (
       reject(
         new ProxyTestFailure(
           response.statusCode === 407 ? "authFailed" : "rejected",
+          `status ${response.statusCode}`,
         ),
       )
     })
@@ -109,15 +143,17 @@ const openTunnel = (
       reject(
         new ProxyTestFailure(
           response.statusCode === 407 ? "authFailed" : "rejected",
+          `status ${response.statusCode} (no tunnel)`,
         ),
       )
     })
     request.once("error", (error) => {
       reject(
         signal.aborted
-          ? new ProxyTestFailure("timeout")
+          ? new ProxyTestFailure("timeout", "connecting to the proxy")
           : new ProxyTestFailure(
               error instanceof ProxyTestFailure ? error.reason : "unreachable",
+              errorDetail(error),
             ),
       )
     })
@@ -140,7 +176,7 @@ const handshake = (
     })
     const onAbort = () => {
       tls.destroy()
-      reject(new ProxyTestFailure("timeout"))
+      reject(new ProxyTestFailure("timeout", "TLS handshake with TikTok"))
     }
     signal.addEventListener("abort", onAbort, { once: true })
     tls.once("secureConnect", () => {
@@ -149,9 +185,9 @@ const handshake = (
       tls.destroy()
       resolve()
     })
-    tls.once("error", () => {
+    tls.once("error", (error) => {
       signal.removeEventListener("abort", onAbort)
-      reject(new ProxyTestFailure("tiktokUnreachable"))
+      reject(new ProxyTestFailure("tiktokUnreachable", errorDetail(error)))
     })
   })
 
@@ -189,12 +225,12 @@ const testVettedTiktokProxy = async (
     return { ok: true, latencyMs: Math.round(performance.now() - startedAt) }
   } catch (error) {
     if (error instanceof ProxyTestFailure) {
-      return { ok: false, reason: error.reason }
+      return failed(error.reason, error.detail)
     }
-    return {
-      ok: false,
-      reason: controller.signal.aborted ? "timeout" : "unreachable",
-    }
+    return failed(
+      controller.signal.aborted ? "timeout" : "unreachable",
+      errorDetail(error),
+    )
   } finally {
     clearTimeout(timer)
   }
@@ -206,16 +242,14 @@ const vetForTest = async (
   vet: TiktokProxyVet | undefined,
 ): Promise<
   | { ok: true; proxy: VettedTiktokProxy }
-  | { ok: false; reason: TiktokProxyTestFailure }
+  | { ok: false; reason: TiktokProxyTestFailure; detail?: string }
 > => {
   try {
     return { ok: true, proxy: await vetTiktokProxyUrl(value, vet) }
   } catch (error) {
-    return {
-      ok: false,
-      reason:
-        error instanceof TiktokProxyBlockedError ? "blocked" : "invalidUrl",
-    }
+    return error instanceof TiktokProxyBlockedError
+      ? { ok: false, reason: "blocked", detail: error.detail }
+      : { ok: false, reason: "invalidUrl" }
   }
 }
 
@@ -238,10 +272,27 @@ export const testTiktokProxy = async (
   return await testVettedTiktokProxy(vetted.proxy, options)
 }
 
-/** A working proxy of a list, vetted and pinned, ready to connect through. */
+/**
+ * One proxy of a list as it was tried, for the logs: its place in the list,
+ * `host:port` (never the credentials) and the test's result.
+ */
+export type TiktokProxyAttempt = {
+  index: number
+  proxy: string
+} & TiktokProxyTestResult
+
+/**
+ * A working proxy of a list, vetted and pinned, ready to connect through.
+ * `attempts`: every proxy tried on the way, in order, for the logs.
+ */
 export type TiktokWorkingProxy =
-  | { status: "ok" | "switched"; index: number; proxy: VettedTiktokProxy }
-  | { status: "allDead" }
+  | {
+      status: "ok" | "switched"
+      index: number
+      proxy: VettedTiktokProxy
+      attempts: TiktokProxyAttempt[]
+    }
+  | { status: "allDead"; attempts: TiktokProxyAttempt[] }
 
 /**
  * Finds a working proxy of `urls`, from `active` onwards (wrapping round),
@@ -256,21 +307,26 @@ export const findWorkingTiktokProxy = async (
 ): Promise<TiktokWorkingProxy> => {
   // Set by the test below; read once the walk ends.
   let working = null as VettedTiktokProxy | null
-  const found = await pickWorkingTiktokProxy(urls, active, async (url) => {
-    const vetted = await vetForTest(url, options.vet)
-    if (!vetted.ok) {
-      return vetted
-    }
-    const result = await testVettedTiktokProxy(vetted.proxy, options)
-    if (result.ok) {
-      working = vetted.proxy
-    }
-    return result
-  })
+  const attempts: TiktokProxyAttempt[] = []
+  const found = await pickWorkingTiktokProxy(
+    urls,
+    active,
+    async (url, index) => {
+      const vetted = await vetForTest(url, options.vet)
+      const result = vetted.ok
+        ? await testVettedTiktokProxy(vetted.proxy, options)
+        : failed(vetted.reason, vetted.detail)
+      attempts.push({ index, proxy: tiktokProxyLabel(url), ...result })
+      if (vetted.ok && result.ok) {
+        working = vetted.proxy
+      }
+      return result
+    },
+  )
   if (found.status === "allDead" || !working) {
-    return { status: "allDead" }
+    return { status: "allDead", attempts }
   }
-  return { ...found, proxy: working }
+  return { ...found, proxy: working, attempts }
 }
 
 /**
@@ -327,18 +383,17 @@ const geoText = (value: unknown): string | null =>
     ? value
     : null
 
-/**
- * Where the proxy's exit address is, asked through the proxy itself
- * (ipinfo.io sees only the proxy's address). `null` when the lookup fails;
- * never throws.
- */
-export const lookupTiktokProxyGeo = async (
+type TiktokProxyGeoLookup =
+  | { geo: TiktokProxyGeo }
+  | { geo: null; failure: string }
+
+const fetchTiktokProxyGeo = async (
   proxy: VettedTiktokProxy,
-  options: { fetch?: typeof fetch; timeoutMs?: number } = {},
-): Promise<TiktokProxyGeo | null> => {
+  options: { fetch?: typeof fetch; timeoutMs?: number },
+): Promise<TiktokProxyGeoLookup> => {
   const proxiedFetch = options.fetch ?? buildTiktokProxyOptions(proxy).fetch
   if (!proxiedFetch) {
-    return null
+    return { geo: null, failure: "no proxied fetch" }
   }
   try {
     const response = await proxiedFetch(PROXY_GEO_URL, {
@@ -346,20 +401,55 @@ export const lookupTiktokProxyGeo = async (
       signal: AbortSignal.timeout(options.timeoutMs ?? PROXY_GEO_TIMEOUT_MS),
     })
     if (!response.ok) {
-      return null
+      return { geo: null, failure: `status ${response.status}` }
     }
     const body = (await response.json()) as Record<string, unknown>
     return {
-      ip: geoText(body.ip),
-      country: geoText(body.country),
-      region: geoText(body.region),
-      city: geoText(body.city),
-      org: geoText(body.org),
-      timezone: isKnownTimezone(body.timezone) ? body.timezone : null,
+      geo: {
+        ip: geoText(body.ip),
+        country: geoText(body.country),
+        region: geoText(body.region),
+        city: geoText(body.city),
+        org: geoText(body.org),
+        timezone: isKnownTimezone(body.timezone) ? body.timezone : null,
+      },
     }
-  } catch {
-    return null
+  } catch (error) {
+    return { geo: null, failure: errorDetail(error) ?? "unknown" }
   }
+}
+
+/**
+ * Where the proxy's exit address is, asked through the proxy itself
+ * (ipinfo.io sees only the proxy's address). `null` when the lookup fails,
+ * which is logged with why (with `logContext`): the QR login's Chrome then
+ * runs in the server's time zone. Never throws.
+ */
+export const lookupTiktokProxyGeo = async (
+  proxy: VettedTiktokProxy,
+  options: {
+    fetch?: typeof fetch
+    timeoutMs?: number
+    logContext?: Record<string, unknown>
+  } = {},
+): Promise<TiktokProxyGeo | null> => {
+  const lookup = await fetchTiktokProxyGeo(proxy, options)
+  if (lookup.geo === null) {
+    logger.warn(
+      {
+        ...options.logContext,
+        proxy: tiktokProxyLabel(proxy.url),
+        failure: lookup.failure,
+      },
+      "Could not tell where the TikTok proxy exits; Chrome keeps the server's time zone",
+    )
+  } else if (!lookup.geo.timezone) {
+    logger.warn(
+      { ...options.logContext, proxy: tiktokProxyLabel(proxy.url) },
+      "The TikTok proxy's exit has no known time zone; Chrome keeps the server's",
+    )
+  }
+  return lookup.geo
 }
 
 /**
