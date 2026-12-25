@@ -45,7 +45,10 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   verificationModel: {},
 }))
 vi.mock("@chatbotx.io/business/custom-domain", () => ({
-  customDomainService: { listActiveDomains: vi.fn().mockResolvedValue([]) },
+  customDomainService: {
+    findActiveByDomain: vi.fn().mockResolvedValue({ tenantId: "2" }),
+    listActiveDomains: vi.fn().mockResolvedValue([]),
+  },
 }))
 vi.mock("@chatbotx.io/business/invitation", () => ({
   invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
@@ -122,12 +125,16 @@ describe("magicLink.sendMagicLink", () => {
     })
     mocks.resolvePlatformSmtpTransport.mockResolvedValue(null)
     mocks.findFirst.mockResolvedValue({ name: "Sub", email: "a@b.test" })
+    mocks.tenantFindById.mockResolvedValue({ status: "active" })
   })
 
   test("rewrites the link hostname to the request's public host", async () => {
     const send = await loadSendMagicLink()
+    const { withTenant } = await import("../src/tenant-context")
 
-    await send({ email: "a@b.test", url: link }, request())
+    await withTenant("2", () =>
+      send({ email: "a@b.test", url: link }, request()),
+    )
 
     expect(mocks.sendMagicLink).toHaveBeenCalledTimes(1)
     const props = mocks.sendMagicLink.mock.calls[0]?.[1] as { magicUrl: string }
