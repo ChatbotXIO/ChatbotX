@@ -10,7 +10,7 @@ export type PartnershipContent = {
   createdAt?: string
   author?: { displayName?: string; igUserId?: string }
   adUsage?: string
-  /** Meta's `ad_eligibility` is `AD_READY` (first `partnership_info` entry, the brand's own tag). */
+  /** Meta's `ad_eligibility` is `AD_READY`, read from the `partnership_info` entry whose `tagged_partner` is the brand; false when there is none. */
   isAdReady: boolean
   permissionStatus?: string
   eligibilityErrors: { code?: string; message?: string; severity?: string }[]

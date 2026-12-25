@@ -49,6 +49,16 @@ export function getAdAccountBusinessId(
 const lenient = <T extends z.ZodType>(schema: T) =>
   schema.optional().catch(undefined)
 
+/** A Graph id sent as a string or a safe integer, kept as a string (a large id stays exact only as a string). */
+const graphId = z.union([
+  z.string().trim().min(1),
+  z
+    .number()
+    .int()
+    .refine(Number.isSafeInteger)
+    .transform((id) => String(id)),
+])
+
 const eligibilityErrorSchema = z.object({
   code: lenient(z.string()),
   message: lenient(z.string()),
@@ -56,9 +66,13 @@ const eligibilityErrorSchema = z.object({
 })
 
 // Shape per the response field table of the Content Discovery API page: every
-// field but `content_id` is opt-in and `partnership_info` is an array (one entry per
-// tagged partner; the brand's own entry is read as the first).
+// field but `content_id` is opt-in and `partnership_info` is an array with one
+// entry per tagged partner, each with its own eligibility. The brand's entry is
+// the one whose `tagged_partner` is the brand, never simply the first; Meta's
+// creator solution design says so and that the values come back lowercase
+// (`ad_ready`) although the docs print them uppercase.
 // https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads/content-discovery-api
+// https://github.com/facebookincubator/catalogue-of-api-solutions/blob/main/solutions/creators/SOLUTION-DESIGN.md
 const contentSchema = z.object({
   content_id: z.string().trim().min(1),
   permalink: lenient(z.string()),
@@ -75,6 +89,12 @@ const contentSchema = z.object({
   partnership_info: lenient(
     z.array(
       z.object({
+        tagged_partner: lenient(
+          z.object({
+            ig_user_id: lenient(graphId),
+            fb_page_id: lenient(graphId),
+          }),
+        ),
         ad_eligibility: lenient(z.string()),
         permission_status: lenient(z.string()),
         eligibility_errors: z.array(eligibilityErrorSchema).catch([]),
@@ -135,7 +155,13 @@ export function listPartnershipContent(
         )
         return []
       }
-      const info = item.data.partnership_info?.[0]
+      const info = item.data.partnership_info?.find(
+        (entry) =>
+          (entry.tagged_partner?.ig_user_id !== undefined &&
+            entry.tagged_partner.ig_user_id === input.igUserId) ||
+          (entry.tagged_partner?.fb_page_id !== undefined &&
+            entry.tagged_partner.fb_page_id === input.pageId),
+      )
       return [
         {
           contentId: item.data.content_id,
@@ -148,7 +174,8 @@ export function listPartnershipContent(
             igUserId: item.data.author.ig_user_id,
           },
           adUsage: item.data.ad_usage,
-          isAdReady: info?.ad_eligibility === PARTNERSHIP_AD_READY,
+          isAdReady:
+            info?.ad_eligibility?.toUpperCase() === PARTNERSHIP_AD_READY,
           permissionStatus: info?.permission_status,
           eligibilityErrors: info?.eligibility_errors ?? [],
         },

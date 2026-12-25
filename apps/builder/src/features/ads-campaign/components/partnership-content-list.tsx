@@ -17,17 +17,27 @@ import { isAdsReconnectRequired } from "../lib/ads-reconnect-required"
 
 const PAGE_SIZE = 25
 
+// Meta sends `permission_status` lowercase (`authorized`, `unauthorized`,
+// `check_status`) although its docs print it uppercase; older answers used
+// `PENDING` / `REVOKED`. Compared without case.
 const NOT_READY_REASON_KEYS = {
   PENDING: "adsCampaign.partnership.reasons.pending",
+  UNAUTHORIZED: "adsCampaign.partnership.reasons.pending",
+  CHECK_STATUS: "adsCampaign.partnership.reasons.pending",
   REVOKED: "adsCampaign.partnership.reasons.revoked",
 } as const
 
-function notReadyReasonKey(permissionStatus: string | undefined) {
-  return (
-    NOT_READY_REASON_KEYS[
-      permissionStatus as keyof typeof NOT_READY_REASON_KEYS
-    ] ?? "adsCampaign.partnership.reasons.other"
-  )
+type NotReadyReasonKey =
+  | (typeof NOT_READY_REASON_KEYS)[keyof typeof NOT_READY_REASON_KEYS]
+  | "adsCampaign.partnership.reasons.other"
+
+function notReadyReasonKey(
+  permissionStatus: string | undefined,
+): NotReadyReasonKey {
+  const status = permissionStatus?.toUpperCase()
+  return status !== undefined && status in NOT_READY_REASON_KEYS
+    ? NOT_READY_REASON_KEYS[status as keyof typeof NOT_READY_REASON_KEYS]
+    : "adsCampaign.partnership.reasons.other"
 }
 
 type Props = {

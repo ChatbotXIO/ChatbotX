@@ -36,7 +36,7 @@ describe("getAdAccountBusinessId", () => {
 })
 
 describe("listPartnershipContent", () => {
-  test("pages Instagram content of the brand and maps the first partnership entry", async () => {
+  test("pages Instagram content of the brand and maps the brand's partnership entry", async () => {
     let query: URLSearchParams | undefined
     server.use(
       http.get(
@@ -50,13 +50,18 @@ describe("listPartnershipContent", () => {
                 permalink: "https://www.instagram.com/p/abc/",
                 author: { display_name: "creator", ig_user_id: "c_1" },
                 partnership_info: [
-                  { ad_eligibility: "AD_READY", permission_status: "APPROVED" },
+                  {
+                    tagged_partner: { ig_user_id: "ig_1" },
+                    ad_eligibility: "AD_READY",
+                    permission_status: "APPROVED",
+                  },
                 ],
               },
               {
                 content_id: "m_2",
                 partnership_info: [
                   {
+                    tagged_partner: { ig_user_id: "ig_1" },
                     ad_eligibility: "INELIGIBLE",
                     eligibility_errors: [
                       { code: "REEL", message: "No music", severity: "error" },
@@ -85,7 +90,9 @@ describe("listPartnershipContent", () => {
     expect(query?.get("platform_types")).toBe('["INSTAGRAM"]')
     expect(query?.get("limit")).toBe("25")
     expect(query?.get("after")).toBe("PREV")
-    expect(query?.get("fields")).toContain("partnership_info{ad_eligibility")
+    expect(query?.get("fields")).toContain(
+      "partnership_info{tagged_partner{ig_user_id,fb_page_id},ad_eligibility",
+    )
     expect(page.nextCursor).toBe("CUR")
     expect(page.items[0]).toMatchObject({
       contentId: "m_1",
@@ -98,6 +105,97 @@ describe("listPartnershipContent", () => {
       isAdReady: false,
       eligibilityErrors: [{ code: "REEL", message: "No music" }],
     })
+  })
+
+  test("reads the brand's own entry, whatever its place and case, and none other", async () => {
+    server.use(
+      http.get(`${BASE}/b_1/partnership-ads-advertisable-content`, () =>
+        HttpResponse.json({
+          data: [
+            {
+              // A collab post that also tags another brand: Meta sends lowercase values.
+              content_id: "m_collab",
+              partnership_info: [
+                {
+                  tagged_partner: { ig_user_id: "ig_other" },
+                  ad_eligibility: "needs_attention",
+                  permission_status: "unauthorized",
+                },
+                {
+                  tagged_partner: { ig_user_id: "ig_1" },
+                  ad_eligibility: "ad_ready",
+                  permission_status: "authorized",
+                },
+              ],
+            },
+            {
+              content_id: "m_by_page",
+              partnership_info: [
+                {
+                  tagged_partner: { fb_page_id: "pg_1" },
+                  ad_eligibility: "ad_ready",
+                },
+              ],
+            },
+            {
+              // Ready for another brand only: never read as this brand's.
+              content_id: "m_not_ours",
+              partnership_info: [
+                {
+                  tagged_partner: { ig_user_id: "ig_other" },
+                  ad_eligibility: "ad_ready",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    )
+
+    const page = await listPartnershipContent({
+      accessToken: ACCESS_TOKEN,
+      businessId: "b_1",
+      igUserId: "ig_1",
+      pageId: "pg_1",
+      limit: 25,
+    })
+
+    expect(page.items.map((item) => [item.contentId, item.isAdReady])).toEqual([
+      ["m_collab", true],
+      ["m_by_page", true],
+      ["m_not_ours", false],
+    ])
+    expect(page.items[0]?.permissionStatus).toBe("authorized")
+  })
+
+  test("matches a partner id Meta sends as a number", async () => {
+    server.use(
+      http.get(`${BASE}/b_1/partnership-ads-advertisable-content`, () =>
+        HttpResponse.json({
+          data: [
+            {
+              content_id: "m_numeric",
+              partnership_info: [
+                {
+                  tagged_partner: { ig_user_id: 1_784_140_000_000 },
+                  ad_eligibility: "ad_ready",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    )
+
+    const page = await listPartnershipContent({
+      accessToken: ACCESS_TOKEN,
+      businessId: "b_1",
+      igUserId: "1784140000000",
+      pageId: "pg_1",
+      limit: 25,
+    })
+
+    expect(page.items[0]?.isAdReady).toBe(true)
   })
 
   test("looks posts up by id without filters or paging and has no next cursor on the last page", async () => {
