@@ -588,6 +588,19 @@ served by a per-domain better-auth instance. Tokens carry the issuing tenant;
 tenant, and a disabled domain or suspended tenant rejects its tokens at once.
 Details: `docs/mcp-oauth.md#white-label-domains`.
 
+### First verification of an account
+
+Anyone can sign up with another person's address, so the first proof of the mailbox
+(`/verify-email`, magic link, password reset, social claim) removes earlier access
+before the account becomes verified, and fails closed: sessions, OAuth grants, mobile
+refresh tokens, pending mobile codes, push devices and linked social accounts.
+Account API tokens go only for root-tenant users, because a reseller mints them for a
+sub-account before it verifies. Workspace API tokens stay, as does the sign-up password
+on `/verify-email` and password reset. A mobile access JWT runs out by itself, and the
+session cookie cache can outlive a removed session by up to 5 minutes. A generic OIDC
+provider that does not attest the email cannot be linked again without
+`AUTH_OAUTH_TRUST_EMAIL`.
+
 ## Residual security considerations
 
 - **Magic-link / verification tokens are not tenant-scoped.** The `Verification`

@@ -81,6 +81,12 @@ vi.mock("@chatbotx.io/business/quota-enforcement", () => ({}))
 vi.mock("@chatbotx.io/business/tenant", () => ({
   tenantService: { isSignUpDisabled: tenantSignUpDisabledMock },
 }))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
+}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
 vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
 vi.mock("@chatbotx.io/business/user", () => ({}))

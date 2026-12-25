@@ -60,6 +60,8 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants"
 import { createAppleIdTokenVerifier } from "./apple-id-token"
 import {
   claimUnverifiedAccountBeforeLink,
+  removeAccessBeforeMagicLink,
+  removeAccessBeforeVerification,
   verifyEmailAfterPasswordReset,
 } from "./claim-unverified-account"
 import { resolveGenericOAuthConfig } from "./generic-oauth"
@@ -204,9 +206,30 @@ export function createTenantScopedAdapter(
               callback(wrapAdapter(trx as AuthAdapter)),
             )) as AuthAdapter["transaction"])
         : baseTransaction
-    return {
+    const wrapped: AuthAdapter = {
       ...adapter,
       transaction: wrappedTransaction,
+      // `/verify-email` writes by email, which would also verify the same
+      // address in every other tenant, with no cleanup. Write the one user the
+      // scoped lookup resolves.
+      update: async <T>(data: Parameters<AuthAdapter["update"]>[0]) => {
+        const byEmail =
+          data.model === "user" &&
+          data.where.some((clause) => clause.field === "email")
+        if (!byEmail) {
+          return adapter.update<T>(data)
+        }
+        const match = await wrapped.findOne<{ id: string }>({
+          model: data.model,
+          where: data.where,
+        })
+        return match
+          ? adapter.update<T>({
+              ...data,
+              where: [{ field: "id", value: match.id }],
+            })
+          : null
+      },
       findOne: async <T>(data: Parameters<AuthAdapter["findOne"]>[0]) => {
         const result = await adapter.findOne<T>({
           ...data,
@@ -290,6 +313,7 @@ export function createTenantScopedAdapter(
         })
       },
     }
+    return wrapped
   }
 
   return (options) => {
@@ -665,6 +689,12 @@ const createGuardAuthEntryPoints = (mcpResource: string) =>
         message: "Provider is not enabled",
       })
     }
+    if (ctx.path === "/magic-link/verify") {
+      const token: unknown = ctx.query?.token
+      if (typeof token === "string") {
+        await removeAccessBeforeMagicLink(ctx.context, token)
+      }
+    }
     if (ctx.path === "/sign-up/email" && isPlaceholderEmail(body?.email)) {
       throw new APIError("BAD_REQUEST", { message: "Invalid email" })
     }
@@ -868,6 +898,11 @@ export function createAuth(config: AuthConfig) {
       },
     },
     emailVerification: {
+      beforeEmailVerification: async ({ id }) => {
+        await removeAccessBeforeVerification(await auth.$context, id, {
+          keepPassword: true,
+        })
+      },
       sendVerificationEmail: async ({ user, url }, request) => {
         if (isPlaceholderEmail(user.email)) {
           return

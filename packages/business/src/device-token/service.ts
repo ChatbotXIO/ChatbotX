@@ -6,6 +6,7 @@ import {
   inArray,
 } from "@chatbotx.io/database/client"
 import type { DevicePlatformType } from "@chatbotx.io/database/partials"
+import { userDeviceTokenRepository } from "@chatbotx.io/database/repositories"
 import { userDeviceTokenModel } from "@chatbotx.io/database/schema"
 import type { UserDeviceTokenModel } from "@chatbotx.io/database/types"
 import { BaseService } from "../base.service"
@@ -45,6 +46,10 @@ class DeviceTokenService extends BaseService {
           eq(userDeviceTokenModel.userId, userId),
         ),
       )
+  }
+
+  async deleteAllForUser(props: { userId: string }): Promise<void> {
+    await userDeviceTokenRepository.deleteByUserId(props.userId)
   }
 
   /** Prunes tokens rejected by Expo (e.g. DeviceNotRegistered), plus invalid-format tokens. */
