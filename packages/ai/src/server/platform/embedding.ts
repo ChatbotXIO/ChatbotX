@@ -2,12 +2,16 @@ import {
   AiPlatformError,
   providerModelKey,
 } from "@chatbotx.io/business/ai-platform/runtime"
-import type { PlatformAiEmbeddingProvider } from "@chatbotx.io/database/partials"
+import {
+  embeddingModelOf,
+  type PlatformAiEmbeddingProvider,
+} from "@chatbotx.io/database/partials"
 import {
   type EmbeddingModel,
   type EmbeddingModelMiddleware,
   wrapEmbeddingModel,
 } from "ai"
+import { z } from "zod"
 import { logger } from "../../logger"
 import { normalizeAIModelId } from "../factory"
 import type { PlatformErrorContext } from "./error-mask"
@@ -28,10 +32,59 @@ import {
  */
 export const PLATFORM_EMBEDDING_DIMENSIONS = 1536
 
+const geminiUsage = z.object({
+  usageMetadata: z.object({ promptTokenCount: z.number().int().nonnegative() }),
+})
+
+// countTokens sees the entire input, even if embedContent truncated it.
+// Beyond the model's input limit we cannot verify the billable count.
+const geminiCount = z.object({ totalTokens: z.number().int().min(0).max(2048) })
+
+async function countGeminiInputs(
+  apiKey: string,
+  values: string[],
+  signal: AbortSignal,
+) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${embeddingModelOf.gemini}:countTokens`
+  const countSignal = AbortSignal.any([signal, AbortSignal.timeout(5000)])
+  // Each batch entry is embedded independently. Joining the texts can change
+  // token boundaries, so count the exact parts sent for each vector.
+  const count = async (text: string) => {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ contents: [{ parts: [{ text }] }] }),
+      redirect: "error",
+      cache: "no-store",
+      signal: countSignal,
+    })
+    if (!response.ok) {
+      throw new Error("Gemini token count unavailable")
+    }
+    return geminiCount.parse(await response.json()).totalTokens
+  }
+  try {
+    let total = 0
+    const concurrency = 4
+    for (let i = 0; i < values.length; i += concurrency) {
+      const counts = await Promise.all(
+        values.slice(i, i + concurrency).map(count),
+      )
+      total += counts.reduce((sum, tokens) => sum + tokens, 0)
+    }
+    return total
+  } catch {
+    // Settle as missingUsage. Never retry a successful embedding or bill a
+    // partial batch when a measurement fails.
+    return
+  }
+}
+
 /** Provider usage is settled before validating the vector for storage. */
 export const createPlatformEmbeddingMiddleware = (props: {
   billing: PlatformBilling
   context: PlatformErrorContext
+  geminiCountKey?: string
 }): EmbeddingModelMiddleware => {
   const guard = createPlatformCallGuard(props)
   return {
@@ -49,10 +102,27 @@ export const createPlatformEmbeddingMiddleware = (props: {
       })
     },
     wrapEmbed: async ({ doEmbed, params }) => {
+      const signal = params.abortSignal ?? boundedSignal()
       const result = await runPlatformCall(
         guard,
-        params.abortSignal ?? boundedSignal(),
-        doEmbed,
+        signal,
+        async () => {
+          const response = await doEmbed()
+          if (response.usage?.tokens !== undefined || !props.geminiCountKey) {
+            return response
+          }
+          const raw = geminiUsage.safeParse(response.response?.body)
+          const tokens = raw.success
+            ? raw.data.usageMetadata.promptTokenCount
+            : await countGeminiInputs(
+                props.geminiCountKey,
+                params.values,
+                signal,
+              )
+          return tokens === undefined
+            ? response
+            : { ...response, usage: { tokens } }
+        },
         (r) => ({
           usage: { inputTokens: r.usage?.tokens },
           providerOutcome: "completed",
@@ -118,17 +188,28 @@ export const createPlatformEmbeddingModel = async (props: {
   ) {
     throw new AiPlatformError("capabilityUnavailable")
   }
-  const baseModel = provider.embedding(
-    normalizeAIModelId(
-      grant.provider,
-      providerModelKey(grant.modelEntries, modelId),
-    ),
+  const providerModel = normalizeAIModelId(
+    grant.provider,
+    providerModelKey(grant.modelEntries, modelId),
   )
+  const pricing = grant.models.find((entry) => entry.model === modelId)?.pricing
+  const geminiCountKey =
+    grant.provider === "gemini" &&
+    providerModel === embeddingModelOf.gemini &&
+    !grant.free &&
+    pricing?.type === "embedding" &&
+    pricing.inputMicroUsdPer1M > 0
+      ? grant.apiKey
+      : undefined
 
   return {
     model: wrapEmbeddingModel({
-      model: baseModel,
-      middleware: createPlatformEmbeddingMiddleware({ billing, context }),
+      model: provider.embedding(providerModel),
+      middleware: createPlatformEmbeddingMiddleware({
+        billing,
+        context,
+        geminiCountKey,
+      }),
     }),
     modelId,
     provider: grant.provider,

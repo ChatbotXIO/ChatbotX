@@ -1,7 +1,8 @@
-import type {
-  PlatformAiCapability,
-  PlatformAiPricing,
-  PlatformAiProvider,
+import {
+  embeddingModelOf,
+  type PlatformAiCapability,
+  type PlatformAiPricing,
+  type PlatformAiProvider,
 } from "@chatbotx.io/database/partials"
 import { normalizeAIModelId } from "./provider-model-id"
 import type { PlatformAiCatalogEntry } from "./types"
@@ -74,7 +75,12 @@ export function pricingBlock(
     if (price.type !== "embedding") {
       return "wrongUnit"
     }
-    if (provider === "gemini" && !free && price.inputMicroUsdPer1M > 0) {
+    if (
+      provider === "gemini" &&
+      id !== embeddingModelOf.gemini &&
+      !free &&
+      price.inputMicroUsdPer1M > 0
+    ) {
       return "embeddingUsage"
     }
     return

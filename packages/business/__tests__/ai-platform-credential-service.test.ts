@@ -400,6 +400,27 @@ describe("saveModels", () => {
     ).rejects.toMatchObject({ reason: "noChatModel" })
   })
 
+  test("the platform admin can enable paid Gemini embeddings", async () => {
+    const model = "gemini-embedding-001"
+    entryRows.push(entryRow("gemini", model, ["embedding"], 1))
+    const models = [
+      { model: "flash", pricing: tokenPrice },
+      { model, pricing: { type: "embedding", inputMicroUsdPer1M: 150_000 } },
+    ] as const
+    repository.saveModels.mockResolvedValue(
+      row({ userId: null, provider: "gemini", models }),
+    )
+    await saveModels({
+      scope: PLATFORM,
+      provider: "gemini",
+      models: [...models],
+    })
+    expect(repository.saveModels).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: null, provider: "gemini", models }),
+      expect.anything(),
+    )
+  })
+
   test("saves for the scope's owner", async () => {
     repository.findByOwnerProvider.mockResolvedValue(row({ userId: null }))
     repository.saveModels.mockResolvedValue(row())

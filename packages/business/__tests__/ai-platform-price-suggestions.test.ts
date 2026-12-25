@@ -15,7 +15,7 @@ vi.mock("../src/ai-platform/model-service", () => ({
 const catalog: PlatformAiCatalog = {
   gemini: {
     chat: ["gemini-pro", "unknown"],
-    embedding: ["embed"],
+    embedding: ["embed", "gemini-embedding-001"],
     imageGenerate: ["image"],
     textToSpeech: ["voice"],
   },
@@ -44,6 +44,7 @@ describe("AI Platform reference prices", () => {
     const fetcher = source({
       "gemini-pro": { cost: { input: 1.75, output: 14 } },
       embed: { type: "embedding", cost: { input: 0.1 } },
+      "gemini-embedding-001": { type: "embedding", cost: { input: 0.15 } },
     })
     const result = await lookup()
     expect(result.models[0]).toMatchObject({
@@ -58,6 +59,11 @@ describe("AI Platform reference prices", () => {
     expect(
       result.models.find((entry) => entry.model === "embed"),
     ).toMatchObject({ pricing: null, blockedReason: "embeddingUsage" })
+    expect(
+      result.models.find((entry) => entry.model === "gemini-embedding-001"),
+    ).toMatchObject({
+      pricing: { type: "embedding", inputMicroUsdPer1M: 150_000 },
+    })
     expect(result.sourceUrl).toBe("https://models.dev/api.json?type=all")
     expect(result.providerPricingUrl).toBe(
       "https://ai.google.dev/gemini-api/docs/pricing",

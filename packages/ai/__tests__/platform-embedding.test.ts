@@ -1,7 +1,7 @@
 import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
-import { APICallError, embed, wrapEmbeddingModel } from "ai"
+import { APICallError, embed, embedMany, wrapEmbeddingModel } from "ai"
 import { MockEmbeddingModelV4 } from "ai/test"
-import { beforeEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import {
   billing,
   grantFor,
@@ -20,6 +20,9 @@ const {
   createPlatformEmbeddingModel,
   PLATFORM_EMBEDDING_DIMENSIONS,
 } = await import("../src/server/platform/embedding")
+const { aiPlatformChargeService } = await import(
+  "@chatbotx.io/business/ai-platform/runtime"
+)
 
 type Catalog =
   import("@chatbotx.io/business/ai-platform/client").PlatformAiCatalog
@@ -121,6 +124,185 @@ describe("createPlatformEmbeddingMiddleware", () => {
 
     expect(JSON.stringify(error)).not.toMatch(LEAKED_KEY)
     expect(String((error as Error).message)).not.toMatch(LEAKED_KEY)
+    expect(fake.charge).not.toHaveBeenCalled()
+  })
+})
+
+describe("Gemini platform embedding usage", () => {
+  const modelId = "gemini-embedding-001"
+  const response = { embedding: { values: vector(1536) } }
+  const setup = async (free = false, inputMicroUsdPer1M = 150_000) => {
+    const gemini = grantFor(catalog, { type: "embedding", inputMicroUsdPer1M })(
+      "gemini",
+      [modelId],
+    )
+    gemini.free = free
+    resolvePlatformGrant.mockResolvedValue({ ok: true, grant: gemini })
+    const fake = billing()
+    vi.spyOn(aiPlatformChargeService, "forModel").mockReturnValue(fake)
+    const fetcher = vi.fn()
+    vi.stubGlobal("fetch", fetcher)
+    const { model } = await createPlatformEmbeddingModel({
+      workspaceId: "ws-1",
+    })
+    return { fake, fetcher, model }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  test("prefers SDK usage over raw metadata and counting", async () => {
+    const fake = billing()
+    const fetcher = vi.fn()
+    vi.stubGlobal("fetch", fetcher)
+    const model = wrapEmbeddingModel({
+      model: new MockEmbeddingModelV4({
+        doEmbed: async () => ({
+          ...embedResult(),
+          response: { body: { usageMetadata: { promptTokenCount: 8 } } },
+        }),
+      }),
+      middleware: createPlatformEmbeddingMiddleware({
+        billing: fake,
+        context: { ...context, provider: "gemini", model: modelId },
+        geminiCountKey: "sk-test",
+      }),
+    })
+    await embed({ model, value: "hello" })
+    expect(fake.charge).toHaveBeenCalledExactlyOnceWith({ inputTokens: 42 })
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  test("uses the raw Google count when the SDK omits usage", async () => {
+    const { model, fetcher, fake } = await setup()
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        ...response,
+        usageMetadata: { promptTokenCount: 7 },
+      }),
+    )
+    await embed({ model, value: "hello" })
+    expect(fake.charge).toHaveBeenCalledExactlyOnceWith({ inputTokens: 7 })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  test("counts the same text with the platform key and model when usage is absent", async () => {
+    const { model, fetcher, fake } = await setup()
+    fetcher
+      .mockResolvedValueOnce(Response.json(response))
+      .mockResolvedValueOnce(Response.json({ totalTokens: 2 }))
+    const value = "Xin chào"
+    const result = await embed({
+      model,
+      value,
+      providerOptions: { google: { outputDimensionality: 1536 } },
+    })
+    expect(result.embedding).toHaveLength(1536)
+    expect(result.usage.tokens).toBe(2)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher).toHaveBeenNthCalledWith(
+      2,
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:countTokens",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "x-goog-api-key": "sk-test" }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: value }] }] }),
+        signal: expect.any(AbortSignal),
+        redirect: "error",
+      }),
+    )
+    expect(fake.charge).toHaveBeenCalledExactlyOnceWith({ inputTokens: 2 })
+  })
+
+  test.each([
+    { free: true, rate: 150_000 },
+    { free: false, rate: 0 },
+  ])("skips counting for free=$free and rate=$rate", async ({ free, rate }) => {
+    const { model, fetcher } = await setup(free, rate)
+    fetcher.mockResolvedValueOnce(Response.json(response))
+    await embed({ model, value: "hello" })
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  test.each([
+    { second: 3, total: 5 },
+    { second: 2048, total: 2050 },
+    { second: 2049, total: undefined },
+    { second: -1, total: undefined },
+    { second: 0.5, total: undefined },
+    { second: "3", total: undefined },
+  ])("settles a batch once with all valid counts or none ($second)", async ({
+    second,
+    total,
+  }) => {
+    const { model, fetcher, fake } = await setup()
+    fetcher
+      .mockResolvedValueOnce(
+        Response.json({ embeddings: [response.embedding, response.embedding] }),
+      )
+      .mockResolvedValueOnce(Response.json({ totalTokens: 2 }))
+      .mockResolvedValueOnce(Response.json({ totalTokens: second }))
+    const result = await embedMany({ model, values: ["first", "second"] })
+    expect(result.embeddings).toHaveLength(2)
+    expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(fake.complete).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        providerOutcome: "completed",
+        usage: { inputTokens: total },
+      }),
+    )
+  })
+
+  test.each([
+    "rate limit",
+    "timeout",
+    "invalid JSON",
+  ])("keeps the vector on count failure (%s) without retrying or leaking errors", async (reason) => {
+    const { model, fetcher, fake } = await setup()
+    fetcher.mockResolvedValueOnce(Response.json(response))
+    if (reason === "timeout") {
+      fetcher.mockRejectedValueOnce(
+        new DOMException("sk-live-secret", "TimeoutError"),
+      )
+    } else {
+      fetcher.mockResolvedValueOnce(
+        new Response("sk-live-secret", {
+          status: reason === "rate limit" ? 429 : 200,
+        }),
+      )
+    }
+    const result = await embed({ model, value: "hello" })
+    expect(result.embedding).toHaveLength(1536)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fake.complete).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        providerOutcome: "completed",
+        usage: { inputTokens: undefined },
+      }),
+    )
+    expect(
+      JSON.stringify([
+        result,
+        fake.complete.mock.calls,
+        logger.error.mock.calls,
+      ]),
+    ).not.toMatch(LEAKED_KEY)
+  })
+
+  test("a refused embedding never calls countTokens", async () => {
+    const { model, fetcher, fake } = await setup()
+    fetcher.mockResolvedValueOnce(
+      Response.json(
+        { error: { message: "denied", code: 403 } },
+        { status: 403 },
+      ),
+    )
+    await expect(
+      embed({ model, value: "hello", maxRetries: 0 }),
+    ).rejects.toThrow()
+    expect(fetcher).toHaveBeenCalledTimes(1)
     expect(fake.charge).not.toHaveBeenCalled()
   })
 })

@@ -539,6 +539,42 @@ describe("per-dispatch charge ledger", () => {
       }),
     )
   })
+  test("Gemini embeddings debit input tokens once and skip missing counts", async () => {
+    const model = "gemini-embedding-001"
+    const grant = billing({
+      provider: "gemini",
+      markupBps: 2000,
+      models: [
+        { model, pricing: { type: "embedding", inputMicroUsdPer1M: 150_000 } },
+      ],
+    })
+    const meter = aiPlatformChargeService.forModel(
+      grant,
+      model,
+      model,
+      "embedding",
+    )
+    const call = await meter.begin(new AbortController().signal)
+    await call.complete({
+      providerOutcome: "completed",
+      usage: { inputTokens: 1000 },
+    })
+    await call.complete({
+      providerOutcome: "completed",
+      usage: { inputTokens: 1000 },
+    })
+    const missing = await meter.begin(new AbortController().signal)
+    await missing.complete({ providerOutcome: "completed", usage: {} })
+    expect(chargeRepository.settle).toHaveBeenCalledExactlyOnceWith(
+      call.callId,
+      expect.objectContaining({ costMicroUsd: "150", creditsCharged: "0.180" }),
+    )
+    expect(chargeRepository.fail).toHaveBeenCalledWith(
+      missing.callId,
+      "missingUsage",
+      expect.objectContaining({ costMicroUsd: null }),
+    )
+  })
   test("missing mandatory counts fail closed without partial charge", async () => {
     const call = await metered().begin(new AbortController().signal)
     await call.complete({

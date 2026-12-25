@@ -139,19 +139,24 @@ describe("aiPlatformWorkspaceService.getEmbeddingAvailability", () => {
     })
   })
 
-  test("Gemini embedding is available to the free key owner only", async () => {
+  test.each([
+    ["1", "owner-1", false],
+    ["7", "owner-1", false],
+    ["7", "reseller-1", true],
+  ] as const)("Gemini embedding in tenant %s for %s has free=%s", async (tenantId, ownerId, free) => {
     credentialRepository.findActiveByOwner.mockResolvedValue(
       row("gemini", ["gemini-2.5-flash", "gemini-embedding-001"]),
     )
-
-    await expect(get()).resolves.toEqual({ kind: "none" })
     workspaceService.findById.mockResolvedValue(
-      workspace({ tenantId: "7", ownerId: "reseller-1" }),
+      workspace({ tenantId, ownerId }),
     )
-    await expect(get()).resolves.toMatchObject({
+    await expect(get()).resolves.toEqual({
       kind: "aiPlatform",
       provider: "gemini",
+      model: "gemini-embedding-001",
       modelKey: "gemini:gemini-embedding-001",
+      ownerId,
+      free,
     })
   })
 
