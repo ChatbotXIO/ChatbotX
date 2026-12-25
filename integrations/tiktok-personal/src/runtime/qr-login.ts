@@ -12,6 +12,7 @@ import type { TiktokPersonalSession } from "../schema"
 import { tiktokTicketGuardSchema } from "../schema"
 import {
   probeTiktokQrBrowser,
+  snapshotTiktokQrPage,
   summarizeTiktokPassportResponse,
 } from "./qr-diagnostics"
 import { TiktokQrVerifier, type TiktokVerifyMethod } from "./qr-verify"
@@ -23,6 +24,12 @@ export const TIKTOK_QR_LOGIN_DEADLINE_MS = 3 * 60 * 1000
  * then: time to open the email or SMS, type the code, and try again.
  */
 export const TIKTOK_QR_VERIFY_DEADLINE_MS = 10 * 60 * 1000
+
+/**
+ * How long TikTok's identity check may take to show after the scan: its
+ * script loads from another host, slower through a far proxy.
+ */
+const VERIFY_SHOW_TIMEOUT_MS = 30_000
 
 /** TikTok's QR-check errors: verify the identity in the page / solve a captcha. */
 const IDV_REQUIRED = 2135
@@ -177,7 +184,7 @@ export const runTiktokQrLogin = async (input: {
     const verifier = new TiktokQrVerifier(loginPage)
     log.info("TikTok asks to verify the identity after the QR scan")
     verifier
-      .waitForMethods()
+      .waitForMethods(VERIFY_SHOW_TIMEOUT_MS)
       .then(async (methods) => {
         log.info(
           {
@@ -188,6 +195,13 @@ export const runTiktokQrLogin = async (input: {
           },
           "TikTok identity check methods offered",
         )
+        if (methods.length === 0) {
+          // What the page shows instead: which check TikTok asks for.
+          log.warn(
+            { page: await snapshotTiktokQrPage(loginPage) },
+            "TikTok's identity check did not show; the page at that moment",
+          )
+        }
         if (methods.length === 0 || !input.onVerify) {
           fail("verifyUnsupported", "TikTok's identity check did not show")
           return

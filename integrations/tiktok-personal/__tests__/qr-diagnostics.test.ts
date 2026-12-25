@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   probeTiktokQrBrowser,
+  snapshotTiktokQrPage,
   summarizeTiktokPassportResponse,
 } from "../src/runtime/qr-diagnostics"
 
@@ -64,6 +65,21 @@ describe("probeTiktokQrBrowser", () => {
     ).resolves.toBeNull()
     await expect(
       probeTiktokQrBrowser({ evaluate: () => Promise.resolve(undefined) }),
+    ).resolves.toBeNull()
+  })
+})
+
+describe("snapshotTiktokQrPage", () => {
+  it("returns what the page shows, or null when it does not answer", async () => {
+    await expect(
+      snapshotTiktokQrPage({
+        evaluate: () => Promise.resolve({ title: "Log in | TikTok" }),
+      }),
+    ).resolves.toEqual({ title: "Log in | TikTok" })
+    await expect(
+      snapshotTiktokQrPage({
+        evaluate: () => Promise.reject(new Error("gone")),
+      }),
     ).resolves.toBeNull()
   })
 })

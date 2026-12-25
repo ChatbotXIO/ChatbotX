@@ -156,3 +156,51 @@ export const summarizeTiktokPassportResponse = (
     dataKeys: data ? Object.keys(data).slice(0, 30) : undefined,
   }
 }
+
+/** How much of the page's visible text a snapshot keeps. */
+const SNAPSHOT_TEXT = 2000
+
+/**
+ * Runs in the login page: what it shows (visible text, dialogs, frames),
+ * never the values typed into it.
+ */
+const SNAPSHOT_JS = `(() => {
+  const text = (node) => (node && node.innerText || "").replace(/\\s+/g, " ").trim()
+  const visible = (el) => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== "hidden"
+  }
+  const dialogs = [...document.querySelectorAll('[role="dialog"], [class*="modal" i], [id*="idv" i], [id*="captcha" i], [class*="captcha" i]')]
+    .filter(visible)
+    .slice(0, 8)
+    .map((el) => ({ tag: el.tagName.toLowerCase(), id: el.id || undefined, className: String(el.className).slice(0, 160), text: text(el).slice(0, 400) }))
+  return {
+    url: location.href,
+    title: document.title,
+    hasIdvRoot: Boolean(document.querySelector("#idv-web-root")),
+    idvRootText: text(document.querySelector("#idv-web-root")).slice(0, 400),
+    dialogs,
+    frames: [...document.querySelectorAll("iframe")].slice(0, 8).map((f) => (f.src || "").split("?")[0].slice(0, 200)),
+    text: text(document.body).slice(0, ${SNAPSHOT_TEXT}),
+  }
+})()`
+
+/**
+ * What the login page shows right now, for a login that stopped where the
+ * code did not expect it; `null` when the page did not answer. Never throws.
+ */
+export const snapshotTiktokQrPage = async (
+  page: Pick<QrLoginPage, "evaluate">,
+): Promise<Record<string, unknown> | null> => {
+  try {
+    const result = await Promise.race([
+      page.evaluate(SNAPSHOT_JS),
+      new Promise((resolve) => setTimeout(resolve, PROBE_TIMEOUT_MS, null)),
+    ])
+    return result && typeof result === "object"
+      ? (result as Record<string, unknown>)
+      : null
+  } catch {
+    return null
+  }
+}
