@@ -103,6 +103,19 @@ Tenant scoping lives in `packages/auth/src/tenant-context.ts` and `server.ts`.
 The auth route (`apps/builder/src/app/api/auth/[...all]/route.ts`) binds the tenant
 with `withTenant` around the whole better-auth pipeline.
 
+### Mailed auth links
+
+The reset-password, email-verification and magic-link mails carry a token, and the
+request's host comes from headers the client controls (`Forwarded`,
+`X-Forwarded-Host`, `Host`). `resolveMailLinkOrigin`
+(`packages/auth/src/mail-link-origin.ts`) therefore uses the request's host only
+when it is an active custom domain of the active tenant the request is bound to
+(`withTenant`), over `https` on the default port. A caller that sends such a mail
+for a tenant must therefore bind that tenant. Every other request gets the
+`NEXT_PUBLIC_BUILDER_URL` origin, and the mail is still sent. The link and the brand link use that same origin; only the
+path and query of better-auth's URL are kept. A new mail that carries a token
+must build its link the same way, not with `getPublicOriginFromRequest`.
+
 ### Per-tenant social OAuth (Google, Facebook)
 
 better-auth freezes social-provider config at init, so one auth instance can sign in
