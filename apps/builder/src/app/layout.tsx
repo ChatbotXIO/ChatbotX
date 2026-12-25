@@ -7,6 +7,7 @@ import type { ReactNode } from "react"
 import { BillingEnabledProvider } from "@/components/billing-enabled-provider"
 import { DataTableLabelsBridge } from "@/components/data-table-labels-bridge"
 import { FormOptionalLabelBridge } from "@/components/form-optional-label-bridge"
+import { MultiSelectLabelsBridge } from "@/components/multi-select-labels-bridge"
 import { PublicEnvScript } from "@/components/public-env-script"
 import { SupportChatScript } from "@/components/support-chat-script"
 import { TimezoneSync } from "@/components/timezone-sync"
@@ -92,13 +93,15 @@ export default async function RootLayout({ children }: Props) {
               <NextIntlClientProvider>
                 <FormOptionalLabelBridge>
                   <DataTableLabelsBridge>
-                    <QueryProvider>
-                      <TimezoneSync timezone={timezone} />
-                      <TemplateInstallIntentGuard />
-                      <BillingEnabledProvider enabled={billingEnabled}>
-                        {children}
-                      </BillingEnabledProvider>
-                    </QueryProvider>
+                    <MultiSelectLabelsBridge>
+                      <QueryProvider>
+                        <TimezoneSync timezone={timezone} />
+                        <TemplateInstallIntentGuard />
+                        <BillingEnabledProvider enabled={billingEnabled}>
+                          {children}
+                        </BillingEnabledProvider>
+                      </QueryProvider>
+                    </MultiSelectLabelsBridge>
                   </DataTableLabelsBridge>
                 </FormOptionalLabelBridge>
               </NextIntlClientProvider>

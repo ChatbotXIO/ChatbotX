@@ -267,12 +267,13 @@ export function MessagingAdsBox({
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <CardTitle>{t(labelKeys.title)}</CardTitle>
             <CardDescription>{t(labelKeys.description)}</CardDescription>
           </div>
           {hasConnection && (
-            <div className="flex items-center gap-2">
+            // Wraps on phones: the three buttons are wider than a 375 px screen.
+            <div className="flex flex-wrap items-center gap-2">
               {isLoading && (
                 <Loader2Icon
                   aria-label={t("actions.loading")}
