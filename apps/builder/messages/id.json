@@ -12649,14 +12649,15 @@
       "description": "Pilih postingan kreator yang menandai brand Anda untuk dijalankan sebagai iklan. Iklan dibuat dalam keadaan nonaktif dan baru berjalan saat Anda mengaktifkannya.",
       "postsLabel": "Postingan kreator",
       "emptyTitle": "Belum ada postingan",
-      "emptyHint": "Postingan muncul di sini saat kreator menandai akun Instagram Anda sebagai mitra berbayar atau mengundang Anda berkolaborasi di postingan.",
+      "emptyHint": "Postingan muncul di sini saat kreator menandai akun Instagram Anda sebagai mitra berbayar atau mengundang Anda berkolaborasi, dan mengizinkan iklan pada postingan.",
       "viewPost": "Lihat postingan",
       "ready": "Siap untuk iklan",
       "notReady": "Tidak tersedia untuk iklan",
       "reasons": {
         "pending": "Kreator belum menyetujui iklan untuk postingan ini.",
         "revoked": "Kreator mencabut izin iklan untuk postingan ini.",
-        "other": "Meta belum mengizinkan iklan dengan postingan ini."
+        "other": "Meta belum mengizinkan iklan dengan postingan ini.",
+        "copyrightedMusic": "Postingan ini memakai musik berhak cipta sehingga tidak bisa dijadikan iklan."
       },
       "loadMore": "Muat lainnya",
       "loadFailed": "Postingan kreator tidak dapat dimuat.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Masukkan nama untuk iklan.",
         "nameTooLong": "Gunakan maksimal 120 karakter.",
         "budgetRequired": "Masukkan anggaran di atas 0.",
-        "countriesRequired": "Pilih setidaknya satu negara."
+        "countriesRequired": "Pilih setidaknya satu negara.",
+        "budgetDecimals": "Terlalu banyak desimal untuk {currency}."
       },
       "createDraft": "Buat iklan",
-      "created": "Iklan kemitraan dibuat. Iklan nonaktif dan baru berjalan saat Anda mengaktifkannya."
+      "created": "Iklan kemitraan dibuat. Iklan nonaktif dan baru berjalan saat Anda mengaktifkannya.",
+      "lookup": {
+        "placeholder": "Tautan postingan atau kode iklan",
+        "find": "Cari",
+        "invalid": "Masukkan tautan postingan Instagram atau kode iklan.",
+        "notFound": "Postingan tidak ditemukan. Periksa tautan atau kode, dan pastikan kreator mengizinkan iklan pada postingan itu."
+      },
+      "defaultName": "Kemitraan @{creator} {date}"
     },
     "insights": {
       "title": "Performa",

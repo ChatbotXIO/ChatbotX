@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   runAction: vi.fn(),
   buildMessagingAdsContext: vi.fn(),
   invalidateMessagingAdsCache: vi.fn(() => Promise.resolve()),
+  getAdAccountDetails: vi.fn(),
   markInvalid: vi.fn(() => Promise.resolve(true)),
   resolveInstagramAdAssets: vi.fn(),
   createId: vi.fn(() => "op_1"),
@@ -42,6 +43,7 @@ vi.mock("@chatbotx.io/integration-facebook-ads", async (importOriginal) => ({
 }))
 vi.mock("../../messaging-ads-connection", () => ({
   buildMessagingAdsContext: mocks.buildMessagingAdsContext,
+  getCachedMessagingAdAccountDetails: mocks.getAdAccountDetails,
   invalidateMessagingAdsCache: mocks.invalidateMessagingAdsCache,
 }))
 vi.mock("../../integration-facebook-ads/service", () => ({
@@ -143,8 +145,12 @@ beforeEach(() => {
   // The repository keeps the row: each progress patch lands on the same record.
   let stored = record()
   mocks.findByIdempotencyKey.mockResolvedValue(null)
-  mocks.createPartnership.mockImplementation(() =>
-    Promise.resolve({ operation: stored, isNew: true }),
+  // Like the repository, the row stores the request it was given.
+  mocks.createPartnership.mockImplementation(
+    (row: Pick<ReturnType<typeof record>, "partnershipInput">) => {
+      stored = { ...stored, partnershipInput: row.partnershipInput }
+      return Promise.resolve({ operation: stored, isNew: true })
+    },
   )
   mocks.updateCreateProgress.mockImplementation(
     (patch: Record<string, unknown>) => {
@@ -470,7 +476,120 @@ describe("partnershipAdService.createDraft", () => {
   })
 })
 
+describe("partnershipAdService.createDraft — budget in the account currency", () => {
+  const withAmount = (dailyBudgetAmount: string) => ({
+    ...input,
+    adSet: { targeting: input.adSet.targeting, dailyBudgetAmount },
+  })
+  const budgetSentToMeta = () =>
+    mocks.runAction.mock.calls.find(
+      ([action]) => action === "createPartnershipAdSet",
+    )?.[1].props.dailyBudgetMinorUnits
+
+  test.each([
+    ["VND", "50000", 50_000],
+    ["USD", "10", 1000],
+    ["USD", "10.5", 1050],
+    ["JPY", "500", 500],
+  ])("%s %s is %i minor units, stored and sent to Meta", async (currency, amount, minor) => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({ currency })
+
+    await partnershipAdService.createDraft(withAmount(amount))
+
+    expect(budgetSentToMeta()).toBe(minor)
+    expect(mocks.createPartnership).toHaveBeenCalledWith(
+      expect.objectContaining({
+        partnershipInput: expect.objectContaining({
+          adSet: expect.objectContaining({ dailyBudgetMinorUnits: minor }),
+        }),
+      }),
+    )
+    expect(mocks.getAdAccountDetails).toHaveBeenCalledWith({
+      workspaceId: "ws_1",
+      channel: "instagram",
+      integrationId: "ig_row_1",
+      adAccountId: "act_9",
+    })
+  })
+
+  test("the amount wins over the minor units when both are sent", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({ currency: "USD" })
+
+    await partnershipAdService.createDraft({
+      ...input,
+      adSet: { ...input.adSet, dailyBudgetAmount: "5" },
+    })
+
+    expect(budgetSentToMeta()).toBe(500)
+  })
+
+  test("minor units alone are used as sent, without reading the currency", async () => {
+    answerGraph()
+
+    await partnershipAdService.createDraft(input)
+
+    expect(budgetSentToMeta()).toBe(2000)
+    expect(mocks.getAdAccountDetails).not.toHaveBeenCalled()
+  })
+
+  test("refuses decimals the currency does not have, before anything is created", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({ currency: "VND" })
+
+    await expect(
+      partnershipAdService.createDraft(withAmount("50000.5")),
+    ).rejects.toMatchObject({ code: "partnershipBudgetInvalid" })
+    expect(mocks.createPartnership).not.toHaveBeenCalled()
+  })
+
+  test("a repeat of the same amount matches the stored request", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({ currency: "USD" })
+    mocks.findByIdempotencyKey.mockResolvedValue(
+      record({
+        createState: "adCreated",
+        partnershipInput: {
+          adAccountId: "act_9",
+          contentId: "m_1",
+          campaign: input.campaign,
+          adSet: { ...input.adSet, dailyBudgetMinorUnits: 1050 },
+        },
+      }),
+    )
+
+    const result = await partnershipAdService.createDraft({
+      ...withAmount("10.5"),
+      idempotencyKey: "key_1",
+    })
+
+    expect(result.createState).toBe("adCreated")
+    expect(mocks.createPartnership).not.toHaveBeenCalled()
+  })
+})
+
 describe("partnershipAdService.listContent", () => {
+  test("looks posts up by link or ad code without paging", async () => {
+    answerGraph()
+
+    await partnershipAdService.listContent({
+      workspaceId: "ws_1",
+      integrationId: "ig_row_1",
+      adAccountId: "act_9",
+      limit: 25,
+      permalinks: ["https://www.instagram.com/p/a/"],
+    })
+
+    expect(mocks.runAction).toHaveBeenLastCalledWith("listPartnershipContent", {
+      ctx,
+      props: expect.objectContaining({
+        permalinks: ["https://www.instagram.com/p/a/"],
+        adCodes: undefined,
+      }),
+    })
+  })
+
   test("needs the Business Manager that owns the ad account", async () => {
     answerGraph({ getAdAccountBusinessId: null })
 

@@ -2539,6 +2539,11 @@ export const possibleErrorsOnCreatingPartnershipAd = {
     message: "Meta does not allow this creator post to be used in an ad.",
     status: 422,
   },
+  partnershipBudgetInvalid: {
+    message:
+      "`dailyBudgetAmount` is not a plain decimal, or has more decimals than the ad account's currency has.",
+    status: 422,
+  },
   partnershipIdempotencyKeyReused: {
     message: "This idempotency key was used for a different request.",
     status: 409,

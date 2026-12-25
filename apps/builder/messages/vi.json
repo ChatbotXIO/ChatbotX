@@ -12707,14 +12707,15 @@
       "description": "Chọn bài của nhà sáng tạo đã gắn thẻ thương hiệu bạn để chạy quảng cáo. Quảng cáo được tạo ở trạng thái tắt, chỉ chạy khi bạn bật.",
       "postsLabel": "Bài của nhà sáng tạo",
       "emptyTitle": "Chưa có bài nào",
-      "emptyHint": "Bài sẽ hiện ở đây khi nhà sáng tạo gắn thẻ tài khoản Instagram của bạn là đối tác trả phí, hoặc mời bạn cùng đăng bài.",
+      "emptyHint": "Bài hiện ở đây khi nhà sáng tạo gắn thẻ tài khoản Instagram của bạn là đối tác trả phí hoặc mời cộng tác, và cho phép chạy quảng cáo bài đó.",
       "viewPost": "Xem bài",
       "ready": "Chạy quảng cáo được",
       "notReady": "Chưa chạy quảng cáo được",
       "reasons": {
         "pending": "Nhà sáng tạo chưa duyệt cho chạy quảng cáo với bài này.",
         "revoked": "Nhà sáng tạo đã thu hồi quyền chạy quảng cáo với bài này.",
-        "other": "Meta chưa cho chạy quảng cáo với bài này."
+        "other": "Meta chưa cho chạy quảng cáo với bài này.",
+        "copyrightedMusic": "Bài có nhạc bản quyền nên không chạy quảng cáo được."
       },
       "loadMore": "Tải thêm",
       "loadFailed": "Không tải được bài của nhà sáng tạo.",
@@ -12725,10 +12726,18 @@
         "nameRequired": "Hãy nhập tên quảng cáo.",
         "nameTooLong": "Tên tối đa 120 ký tự.",
         "budgetRequired": "Hãy nhập ngân sách lớn hơn 0.",
-        "countriesRequired": "Hãy chọn ít nhất một quốc gia."
+        "countriesRequired": "Hãy chọn ít nhất một quốc gia.",
+        "budgetDecimals": "Quá nhiều chữ số thập phân cho {currency}."
       },
       "createDraft": "Tạo quảng cáo",
-      "created": "Đã tạo quảng cáo hợp tác. Quảng cáo đang tắt, chỉ chạy khi bạn bật."
+      "created": "Đã tạo quảng cáo hợp tác. Quảng cáo đang tắt, chỉ chạy khi bạn bật.",
+      "lookup": {
+        "placeholder": "Link bài hoặc mã quảng cáo",
+        "find": "Tìm",
+        "invalid": "Nhập link bài Instagram hoặc mã quảng cáo.",
+        "notFound": "Không tìm thấy bài. Kiểm tra lại link hoặc mã, và đảm bảo nhà sáng tạo cho phép chạy quảng cáo bài này."
+      },
+      "defaultName": "Hợp tác @{creator} {date}"
     },
     "insights": {
       "title": "Hiệu quả",

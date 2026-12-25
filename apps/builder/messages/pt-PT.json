@@ -12649,14 +12649,15 @@
       "description": "Escolha uma publicação de um criador que identifica a sua marca para a veicular como anúncio. O anúncio é criado desativado e só é apresentado quando o ativar.",
       "postsLabel": "Publicações de criadores",
       "emptyTitle": "Ainda não há publicações",
-      "emptyHint": "As publicações aparecem aqui quando um criador identifica a sua conta do Instagram como parceira paga ou o convida a colaborar numa publicação.",
+      "emptyHint": "As publicações aparecem aqui quando um criador identifica a sua conta do Instagram como parceira paga ou o convida a colaborar, e permite anúncios na publicação.",
       "viewPost": "Ver publicação",
       "ready": "Pronta para anúncios",
       "notReady": "Indisponível para anúncios",
       "reasons": {
         "pending": "O criador ainda não aprovou anúncios para esta publicação.",
         "revoked": "O criador retirou a permissão de anúncios para esta publicação.",
-        "other": "A Meta ainda não permite anúncios com esta publicação."
+        "other": "A Meta ainda não permite anúncios com esta publicação.",
+        "copyrightedMusic": "Esta publicação tem música protegida por direitos de autor e não pode ser usada como anúncio."
       },
       "loadMore": "Carregar mais",
       "loadFailed": "Não foi possível carregar as publicações de criadores.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Introduza um nome para o anúncio.",
         "nameTooLong": "Use no máximo 120 carateres.",
         "budgetRequired": "Introduza um orçamento superior a 0.",
-        "countriesRequired": "Escolha pelo menos um país."
+        "countriesRequired": "Escolha pelo menos um país.",
+        "budgetDecimals": "Demasiadas casas decimais para {currency}."
       },
       "createDraft": "Criar anúncio",
-      "created": "Anúncio de parceria criado. Está desativado e só é apresentado quando o ativar."
+      "created": "Anúncio de parceria criado. Está desativado e só é apresentado quando o ativar.",
+      "lookup": {
+        "placeholder": "Ligação ou código do anúncio",
+        "find": "Pesquisar",
+        "invalid": "Introduza a ligação de uma publicação do Instagram ou um código de anúncio.",
+        "notFound": "Nenhuma publicação encontrada. Verifique a ligação ou o código e se o criador permite anúncios nela."
+      },
+      "defaultName": "Parceria @{creator} {date}"
     },
     "insights": {
       "title": "Desempenho",

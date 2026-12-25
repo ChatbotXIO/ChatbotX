@@ -12649,14 +12649,15 @@
       "description": "Kies een bericht van een creator waarin je merk is getagd om het als advertentie te tonen. De advertentie wordt uitgeschakeld aangemaakt en loopt pas als je hem inschakelt.",
       "postsLabel": "Creatorberichten",
       "emptyTitle": "Nog geen berichten",
-      "emptyHint": "Berichten verschijnen hier wanneer een creator je Instagram-account tagt als betaalde partner of je uitnodigt om samen te werken aan een bericht.",
+      "emptyHint": "Berichten verschijnen hier zodra een creator je Instagram-account tagt als betaalde partner of je uitnodigt om samen te werken, en advertenties op het bericht toestaat.",
       "viewPost": "Bericht bekijken",
       "ready": "Klaar voor advertenties",
       "notReady": "Niet beschikbaar voor advertenties",
       "reasons": {
         "pending": "De maker heeft advertenties voor dit bericht nog niet goedgekeurd.",
         "revoked": "De maker heeft de advertentietoestemming voor dit bericht ingetrokken.",
-        "other": "Meta staat nog geen advertenties met dit bericht toe."
+        "other": "Meta staat nog geen advertenties met dit bericht toe.",
+        "copyrightedMusic": "Dit bericht bevat muziek met auteursrecht en kan daarom niet als advertentie draaien."
       },
       "loadMore": "Meer laden",
       "loadFailed": "Creatorberichten konden niet worden geladen.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Vul een naam voor de advertentie in.",
         "nameTooLong": "Gebruik maximaal 120 tekens.",
         "budgetRequired": "Vul een budget hoger dan 0 in.",
-        "countriesRequired": "Kies minstens één land."
+        "countriesRequired": "Kies minstens één land.",
+        "budgetDecimals": "Te veel decimalen voor {currency}."
       },
       "createDraft": "Advertentie maken",
-      "created": "Partnerschapsadvertentie gemaakt. Hij is uitgeschakeld en loopt pas als je hem inschakelt."
+      "created": "Partnerschapsadvertentie gemaakt. Hij is uitgeschakeld en loopt pas als je hem inschakelt.",
+      "lookup": {
+        "placeholder": "Berichtlink of advertentiecode",
+        "find": "Zoeken",
+        "invalid": "Voer een Instagram-berichtlink of een advertentiecode in.",
+        "notFound": "Geen bericht gevonden. Controleer de link of code en of de creator advertenties op het bericht toestaat."
+      },
+      "defaultName": "Partnerschap @{creator} {date}"
     },
     "insights": {
       "title": "Prestaties",

@@ -12707,14 +12707,15 @@
       "description": "Pick a creator's post that tags your brand to run it as an ad. The ad is created turned off and only runs when you turn it on.",
       "postsLabel": "Creator posts",
       "emptyTitle": "No posts yet",
-      "emptyHint": "Posts show up here when a creator tags your Instagram account as a paid partner or invites you to collaborate on a post.",
+      "emptyHint": "Posts show up here once a creator tags your Instagram account as a paid partner or invites you to collaborate, and allows ads on the post.",
       "viewPost": "View post",
       "ready": "Ready for ads",
       "notReady": "Not available for ads",
       "reasons": {
         "pending": "The creator hasn't approved ads for this post yet.",
         "revoked": "The creator withdrew ad permission for this post.",
-        "other": "Meta doesn't allow ads with this post yet."
+        "other": "Meta doesn't allow ads with this post yet.",
+        "copyrightedMusic": "This post has copyrighted music, so it can't run as an ad."
       },
       "loadMore": "Load more",
       "loadFailed": "Couldn't load creator posts.",
@@ -12725,10 +12726,18 @@
         "nameRequired": "Enter a name for the ad.",
         "nameTooLong": "Use at most 120 characters.",
         "budgetRequired": "Enter a budget above 0.",
-        "countriesRequired": "Pick at least one country."
+        "countriesRequired": "Pick at least one country.",
+        "budgetDecimals": "Too many decimals for {currency}."
       },
       "createDraft": "Create ad",
-      "created": "Partnership ad created. It's turned off and only runs when you turn it on."
+      "created": "Partnership ad created. It's turned off and only runs when you turn it on.",
+      "lookup": {
+        "placeholder": "Post link or ad code",
+        "find": "Find",
+        "invalid": "Enter an Instagram post link or an ad code.",
+        "notFound": "No post found. Check the link or code, and make sure the creator allows ads on it."
+      },
+      "defaultName": "Partnership @{creator} {date}"
     },
     "insights": {
       "title": "Performance",

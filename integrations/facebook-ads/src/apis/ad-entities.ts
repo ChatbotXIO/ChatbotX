@@ -197,26 +197,8 @@ export const listAccountAdSets = (
 ): Promise<BoundedPages<MetaAdSetEntity>> =>
   listEntities("adsets", AD_SET_FIELDS, adSetSchema, input)
 
-/**
- * Meta's ad-account currency offsets
- * (developers.facebook.com/documentation/ads-commerce/marketing-api/currencies):
- * 100 by default, 1 for these. Meta's list, not ISO 4217 (`TWD` has two ISO
- * decimals but offset 1).
- */
-const OFFSET_ONE_CURRENCIES: ReadonlySet<string> = new Set([
-  "CLP",
-  "COP",
-  "CRC",
-  "HUF",
-  "IDR",
-  "ISK",
-  "JPY",
-  "KRW",
-  "PYG",
-  "TWD",
-  "VND",
-])
-
-/** A Meta budget amount (minor units of the account currency) in major units. */
-export const metaMinorToMajor = (minor: number, currency: string): number =>
-  OFFSET_ONE_CURRENCIES.has(currency.toUpperCase()) ? minor : minor / 100
+export {
+  metaCurrencyDecimals,
+  metaMajorToMinor,
+  metaMinorToMajor,
+} from "../messaging-ads/currency"

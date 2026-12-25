@@ -12649,14 +12649,15 @@
       "description": "Elige una publicación de un creador que etiquete tu marca para publicarla como anuncio. El anuncio se crea desactivado y solo se publica cuando lo actives.",
       "postsLabel": "Publicaciones de creadores",
       "emptyTitle": "Aún no hay publicaciones",
-      "emptyHint": "Las publicaciones aparecen aquí cuando un creador etiqueta tu cuenta de Instagram como socio de pago o te invita a colaborar en una publicación.",
+      "emptyHint": "Las publicaciones aparecen aquí cuando un creador etiqueta tu cuenta de Instagram como socio de pago o te invita a colaborar, y permite anuncios en la publicación.",
       "viewPost": "Ver publicación",
       "ready": "Listo para anuncios",
       "notReady": "No disponible para anuncios",
       "reasons": {
         "pending": "El creador aún no ha aprobado anuncios para esta publicación.",
         "revoked": "El creador retiró el permiso de anuncios para esta publicación.",
-        "other": "Meta aún no permite anuncios con esta publicación."
+        "other": "Meta aún no permite anuncios con esta publicación.",
+        "copyrightedMusic": "Esta publicación tiene música con derechos de autor, por lo que no puede usarse como anuncio."
       },
       "loadMore": "Cargar más",
       "loadFailed": "No se pudieron cargar las publicaciones de creadores.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Escribe un nombre para el anuncio.",
         "nameTooLong": "Usa como máximo 120 caracteres.",
         "budgetRequired": "Introduce un presupuesto mayor que 0.",
-        "countriesRequired": "Elige al menos un país."
+        "countriesRequired": "Elige al menos un país.",
+        "budgetDecimals": "Demasiados decimales para {currency}."
       },
       "createDraft": "Crear anuncio",
-      "created": "Anuncio de colaboración creado. Está desactivado y solo se publica cuando lo actives."
+      "created": "Anuncio de colaboración creado. Está desactivado y solo se publica cuando lo actives.",
+      "lookup": {
+        "placeholder": "Enlace o código de anuncio",
+        "find": "Buscar",
+        "invalid": "Introduce el enlace de una publicación de Instagram o un código de anuncio.",
+        "notFound": "No se encontró la publicación. Revisa el enlace o el código y comprueba que el creador permita anuncios en ella."
+      },
+      "defaultName": "Colaboración @{creator} {date}"
     },
     "insights": {
       "title": "Rendimiento",

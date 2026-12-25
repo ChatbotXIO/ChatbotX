@@ -961,8 +961,8 @@ chatbotx ads retarget-audiences                      # Sync retarget audience
 chatbotx ads campaigns                               # List messaging ads
 chatbotx ads create-campaign                         # Create messaging ad
 chatbotx ads campaigns-retry <id>                    # Resume messaging ad creation
-chatbotx ads partnership-content                     # List the creator Instagram posts an Instagram channel can promote (integrationId, adAccountId; 409 adsReconnectRequired = reconnect in the builder)
-chatbotx ads partnership-ads                         # Create a PAUSED creator partnership ad from one post (publish/pause/delete it with the campaigns commands)
+chatbotx ads partnership-content                     # List the creator Instagram posts an Instagram channel can promote (integrationId, adAccountId; --permalinks <instagram post link> or --adCodes <code> finds specific posts, repeatable up to 50; 409 adsReconnectRequired = reconnect in the builder)
+chatbotx ads partnership-ads                         # Create a PAUSED creator partnership ad from one post (adSet: dailyBudgetAmount "10.5" in the ad account's currency, or dailyBudgetMinorUnits; publish/pause/delete it with the campaigns commands)
 chatbotx ads campaigns-publish <id>                  # Publish messaging ad
 chatbotx ads campaigns-pause <id>                    # Pause published messaging ad
 chatbotx ads find-by-campaigns <id>                  # Delete messaging ad campaign/ad set/ad

@@ -12649,14 +12649,15 @@
       "description": "Markanızı etiketleyen bir içerik üreticisinin gönderisini reklam olarak yayınlamak için seçin. Reklam kapalı olarak oluşturulur ve yalnızca siz açtığınızda yayınlanır.",
       "postsLabel": "İçerik üretici gönderileri",
       "emptyTitle": "Henüz gönderi yok",
-      "emptyHint": "Bir içerik üretici Instagram hesabınızı ücretli ortak olarak etiketlediğinde veya sizi bir gönderide iş birliğine davet ettiğinde gönderiler burada görünür.",
+      "emptyHint": "Bir içerik üretici Instagram hesabınızı ücretli ortak olarak etiketlediğinde veya sizi iş birliğine davet ettiğinde ve gönderide reklama izin verdiğinde gönderiler burada görünür.",
       "viewPost": "Gönderiyi görüntüle",
       "ready": "Reklam için hazır",
       "notReady": "Reklam için uygun değil",
       "reasons": {
         "pending": "İçerik üreticisi bu gönderi için reklamı henüz onaylamadı.",
         "revoked": "İçerik üreticisi bu gönderi için reklam iznini geri çekti.",
-        "other": "Meta bu gönderiyle reklama henüz izin vermiyor."
+        "other": "Meta bu gönderiyle reklama henüz izin vermiyor.",
+        "copyrightedMusic": "Bu gönderide telif hakkıyla korunan müzik var, bu yüzden reklam olarak kullanılamaz."
       },
       "loadMore": "Daha fazla yükle",
       "loadFailed": "İçerik üretici gönderileri yüklenemedi.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Reklam için bir ad girin.",
         "nameTooLong": "En fazla 120 karakter kullanın.",
         "budgetRequired": "0'dan büyük bir bütçe girin.",
-        "countriesRequired": "En az bir ülke seçin."
+        "countriesRequired": "En az bir ülke seçin.",
+        "budgetDecimals": "{currency} için çok fazla ondalık basamak var."
       },
       "createDraft": "Reklam oluştur",
-      "created": "Ortaklık reklamı oluşturuldu. Kapalıdır ve yalnızca siz açtığınızda yayınlanır."
+      "created": "Ortaklık reklamı oluşturuldu. Kapalıdır ve yalnızca siz açtığınızda yayınlanır.",
+      "lookup": {
+        "placeholder": "Gönderi linki veya reklam kodu",
+        "find": "Bul",
+        "invalid": "Bir Instagram gönderi bağlantısı veya reklam kodu girin.",
+        "notFound": "Gönderi bulunamadı. Bağlantıyı veya kodu kontrol edin ve içerik üreticisinin bu gönderide reklama izin verdiğinden emin olun."
+      },
+      "defaultName": "Ortaklık @{creator} {date}"
     },
     "insights": {
       "title": "Performans",

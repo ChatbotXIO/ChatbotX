@@ -12649,14 +12649,15 @@
       "description": "选择标记了你品牌的创作者帖子，将其作为广告投放。广告创建后为关闭状态，只有你开启后才会投放。",
       "postsLabel": "创作者帖子",
       "emptyTitle": "暂无帖子",
-      "emptyHint": "当创作者将你的 Instagram 账号标记为付费合作伙伴，或邀请你合作发帖时，帖子会显示在这里。",
+      "emptyHint": "当创作者将你的 Instagram 账号标记为付费合作伙伴或邀请你合作，并允许对帖子投放广告后，帖子会显示在这里。",
       "viewPost": "查看帖子",
       "ready": "可用于广告",
       "notReady": "不可用于广告",
       "reasons": {
         "pending": "创作者尚未批准此帖子用于投放广告。",
         "revoked": "创作者已撤销此帖子的广告投放权限。",
-        "other": "Meta 暂不允许使用此帖子投放广告。"
+        "other": "Meta 暂不允许使用此帖子投放广告。",
+        "copyrightedMusic": "该帖子含有受版权保护的音乐，无法用于广告。"
       },
       "loadMore": "加载更多",
       "loadFailed": "无法加载创作者帖子。",
@@ -12667,10 +12668,18 @@
         "nameRequired": "请输入广告名称。",
         "nameTooLong": "最多 120 个字符。",
         "budgetRequired": "请输入大于 0 的预算。",
-        "countriesRequired": "请至少选择一个国家或地区。"
+        "countriesRequired": "请至少选择一个国家或地区。",
+        "budgetDecimals": "{currency} 的小数位数过多。"
       },
       "createDraft": "创建广告",
-      "created": "已创建合作伙伴广告。广告为关闭状态，只有你开启后才会投放。"
+      "created": "已创建合作伙伴广告。广告为关闭状态，只有你开启后才会投放。",
+      "lookup": {
+        "placeholder": "帖子链接或广告码",
+        "find": "查找",
+        "invalid": "请输入 Instagram 帖子链接或广告码。",
+        "notFound": "未找到帖子。请检查链接或广告码，并确认创作者允许对该帖子投放广告。"
+      },
+      "defaultName": "合作 @{creator} {date}"
     },
     "insights": {
       "title": "效果",

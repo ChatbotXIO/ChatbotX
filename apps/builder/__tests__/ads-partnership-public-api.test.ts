@@ -122,6 +122,30 @@ describe("GET /v1/ads/partnership-content", () => {
       nextCursor: "CUR",
     })
   })
+
+  test("passes a lookup by link or code on to the same service", async () => {
+    partnershipAdService.listContent.mockResolvedValueOnce({
+      items: [],
+      nextCursor: null,
+    })
+
+    await procedure.handler?.({
+      context: { workspace: { id: "1001" } },
+      input: {
+        integrationId: "7",
+        adAccountId: "act_1",
+        limit: 25,
+        permalinks: ["https://www.instagram.com/p/a/"],
+      },
+    })
+
+    expect(partnershipAdService.listContent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "1001",
+        permalinks: ["https://www.instagram.com/p/a/"],
+      }),
+    )
+  })
 })
 
 describe("POST /v1/ads/partnership-ads", () => {

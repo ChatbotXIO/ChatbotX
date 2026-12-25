@@ -12649,14 +12649,15 @@
       "description": "Scegli un post di un creator che tagga il tuo brand per pubblicarlo come inserzione. L'inserzione viene creata disattivata e va in onda solo quando la attivi.",
       "postsLabel": "Post dei creator",
       "emptyTitle": "Ancora nessun post",
-      "emptyHint": "I post compaiono qui quando un creator tagga il tuo account Instagram come partner a pagamento o ti invita a collaborare a un post.",
+      "emptyHint": "I post compaiono qui quando un creator tagga il tuo account Instagram come partner a pagamento o ti invita a collaborare, e consente le inserzioni sul post.",
       "viewPost": "Visualizza post",
       "ready": "Pronto per le inserzioni",
       "notReady": "Non disponibile per le inserzioni",
       "reasons": {
         "pending": "Il creator non ha ancora approvato le inserzioni per questo post.",
         "revoked": "Il creator ha revocato l'autorizzazione alle inserzioni per questo post.",
-        "other": "Meta non consente ancora inserzioni con questo post."
+        "other": "Meta non consente ancora inserzioni con questo post.",
+        "copyrightedMusic": "Questo post contiene musica protetta da copyright, quindi non può essere usato come inserzione."
       },
       "loadMore": "Carica altri",
       "loadFailed": "Impossibile caricare i post dei creator.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Inserisci un nome per l'annuncio.",
         "nameTooLong": "Usa al massimo 120 caratteri.",
         "budgetRequired": "Inserisci un budget superiore a 0.",
-        "countriesRequired": "Scegli almeno un paese."
+        "countriesRequired": "Scegli almeno un paese.",
+        "budgetDecimals": "Troppi decimali per {currency}."
       },
       "createDraft": "Crea inserzione",
-      "created": "Inserzione in partnership creata. È disattivata e va in onda solo quando la attivi."
+      "created": "Inserzione in partnership creata. È disattivata e va in onda solo quando la attivi.",
+      "lookup": {
+        "placeholder": "Link del post o codice",
+        "find": "Cerca",
+        "invalid": "Inserisci il link di un post Instagram o un codice inserzione.",
+        "notFound": "Nessun post trovato. Controlla il link o il codice e verifica che il creator consenta le inserzioni sul post."
+      },
+      "defaultName": "Partnership @{creator} {date}"
     },
     "insights": {
       "title": "Rendimento",

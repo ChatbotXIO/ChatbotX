@@ -12649,14 +12649,15 @@
       "description": "選擇標註你品牌的創作者貼文，將其作為廣告投放。廣告建立後為關閉狀態，只有你開啟後才會投放。",
       "postsLabel": "創作者貼文",
       "emptyTitle": "尚無貼文",
-      "emptyHint": "當創作者將你的 Instagram 帳號標註為付費合作夥伴，或邀請你合作發文時，貼文會顯示在這裡。",
+      "emptyHint": "當創作者將你的 Instagram 帳號標註為付費合作夥伴或邀請你合作，並允許對貼文投放廣告後，貼文會顯示在這裡。",
       "viewPost": "查看貼文",
       "ready": "可用於廣告",
       "notReady": "無法用於廣告",
       "reasons": {
         "pending": "創作者尚未核准此貼文用於投放廣告。",
         "revoked": "創作者已撤銷此貼文的廣告投放權限。",
-        "other": "Meta 目前不允許使用此貼文投放廣告。"
+        "other": "Meta 目前不允許使用此貼文投放廣告。",
+        "copyrightedMusic": "此貼文含有受版權保護的音樂，無法用於廣告。"
       },
       "loadMore": "載入更多",
       "loadFailed": "無法載入創作者貼文。",
@@ -12667,10 +12668,18 @@
         "nameRequired": "請輸入廣告名稱。",
         "nameTooLong": "最多 120 個字元。",
         "budgetRequired": "請輸入大於 0 的預算。",
-        "countriesRequired": "請至少選擇一個國家或地區。"
+        "countriesRequired": "請至少選擇一個國家或地區。",
+        "budgetDecimals": "{currency} 的小數位數過多。"
       },
       "createDraft": "建立廣告",
-      "created": "已建立合作夥伴廣告。廣告為關閉狀態，只有你開啟後才會投放。"
+      "created": "已建立合作夥伴廣告。廣告為關閉狀態，只有你開啟後才會投放。",
+      "lookup": {
+        "placeholder": "貼文連結或廣告碼",
+        "find": "搜尋",
+        "invalid": "請輸入 Instagram 貼文連結或廣告碼。",
+        "notFound": "找不到貼文。請檢查連結或廣告碼，並確認創作者允許對該貼文投放廣告。"
+      },
+      "defaultName": "合作 @{creator} {date}"
     },
     "insights": {
       "title": "成效",

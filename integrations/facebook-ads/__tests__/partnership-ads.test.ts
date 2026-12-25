@@ -230,6 +230,62 @@ describe("listPartnershipContent", () => {
   })
 })
 
+describe("listPartnershipContent — direct lookup by link or code", () => {
+  const lookupRequest = {
+    accessToken: ACCESS_TOKEN,
+    businessId: "b_1",
+    igUserId: "ig_1",
+    pageId: "pg_1",
+    limit: 25,
+    after: "PREV",
+  }
+  const captureQuery = () => {
+    const seen: { query?: URLSearchParams } = {}
+    server.use(
+      http.get(
+        `${BASE}/b_1/partnership-ads-advertisable-content`,
+        ({ request }) => {
+          seen.query = new URL(request.url).searchParams
+          return HttpResponse.json({ data: [{ content_id: "m_1" }] })
+        },
+      ),
+    )
+    return seen
+  }
+
+  test.each([
+    ["permalinks", { permalinks: ["https://www.instagram.com/p/a/"] }],
+    ["ad_codes", { adCodes: ["CODE1"] }],
+  ])("sends only %s, without the search filters or paging", async (param, lookup) => {
+    const seen = captureQuery()
+
+    const page = await listPartnershipContent({ ...lookupRequest, ...lookup })
+
+    expect(seen.query?.get(param)).toBe(
+      JSON.stringify(Object.values(lookup)[0]),
+    )
+    for (const other of ["platform_types", "limit", "after"]) {
+      expect(seen.query?.has(other)).toBe(false)
+    }
+    expect(page.items.map((item) => item.contentId)).toEqual(["m_1"])
+  })
+
+  test("sends one lookup kind: content_ids first, never two together", async () => {
+    const seen = captureQuery()
+
+    await listPartnershipContent({
+      ...lookupRequest,
+      contentIds: ["m_1"],
+      permalinks: ["https://www.instagram.com/p/a/"],
+      adCodes: ["CODE1"],
+    })
+
+    expect(seen.query?.get("content_ids")).toBe('["m_1"]')
+    expect(seen.query?.has("permalinks")).toBe(false)
+    expect(seen.query?.has("ad_codes")).toBe(false)
+  })
+})
+
 describe("listPartnershipContent — defensive parsing", () => {
   const request = {
     accessToken: ACCESS_TOKEN,

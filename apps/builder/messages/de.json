@@ -12649,14 +12649,15 @@
       "description": "Wähle den Beitrag eines Creators, der deine Marke markiert, um ihn als Anzeige zu schalten. Die Anzeige wird deaktiviert erstellt und läuft erst, wenn du sie aktivierst.",
       "postsLabel": "Creator-Beiträge",
       "emptyTitle": "Noch keine Beiträge",
-      "emptyHint": "Beiträge erscheinen hier, wenn ein Creator dein Instagram-Konto als bezahlten Partner markiert oder dich zur Zusammenarbeit an einem Beitrag einlädt.",
+      "emptyHint": "Beiträge erscheinen hier, sobald ein Creator dein Instagram-Konto als bezahlten Partner markiert oder dich zur Zusammenarbeit einlädt und Werbung für den Beitrag erlaubt.",
       "viewPost": "Beitrag ansehen",
       "ready": "Bereit für Anzeigen",
       "notReady": "Für Anzeigen nicht verfügbar",
       "reasons": {
         "pending": "Der Creator hat Werbung für diesen Beitrag noch nicht genehmigt.",
         "revoked": "Der Creator hat die Werbeerlaubnis für diesen Beitrag zurückgezogen.",
-        "other": "Meta erlaubt für diesen Beitrag noch keine Werbung."
+        "other": "Meta erlaubt für diesen Beitrag noch keine Werbung.",
+        "copyrightedMusic": "Dieser Beitrag enthält urheberrechtlich geschützte Musik und kann nicht als Anzeige laufen."
       },
       "loadMore": "Mehr laden",
       "loadFailed": "Creator-Beiträge konnten nicht geladen werden.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Gib einen Namen für die Anzeige ein.",
         "nameTooLong": "Verwende höchstens 120 Zeichen.",
         "budgetRequired": "Gib ein Budget über 0 ein.",
-        "countriesRequired": "Wähle mindestens ein Land aus."
+        "countriesRequired": "Wähle mindestens ein Land aus.",
+        "budgetDecimals": "Zu viele Dezimalstellen für {currency}."
       },
       "createDraft": "Anzeige erstellen",
-      "created": "Partnerschaftsanzeige erstellt. Sie ist deaktiviert und läuft erst, wenn du sie aktivierst."
+      "created": "Partnerschaftsanzeige erstellt. Sie ist deaktiviert und läuft erst, wenn du sie aktivierst.",
+      "lookup": {
+        "placeholder": "Beitragslink oder Anzeigencode",
+        "find": "Suchen",
+        "invalid": "Gib einen Instagram-Beitragslink oder einen Anzeigencode ein.",
+        "notFound": "Kein Beitrag gefunden. Prüfe Link oder Code und ob der Creator Werbung für den Beitrag erlaubt."
+      },
+      "defaultName": "Partnerschaft @{creator} {date}"
     },
     "insights": {
       "title": "Leistung",

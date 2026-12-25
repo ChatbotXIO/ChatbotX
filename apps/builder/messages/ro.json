@@ -12649,14 +12649,15 @@
       "description": "Alege o postare a unui creator care îți etichetează brandul pentru a o difuza ca reclamă. Reclama este creată dezactivată și rulează doar când o activezi.",
       "postsLabel": "Postările creatorilor",
       "emptyTitle": "Nicio postare încă",
-      "emptyHint": "Postările apar aici când un creator îți etichetează contul de Instagram ca partener plătit sau te invită să colaborezi la o postare.",
+      "emptyHint": "Postările apar aici când un creator îți etichetează contul de Instagram ca partener plătit sau te invită să colaborezi și permite reclame pe postare.",
       "viewPost": "Vezi postarea",
       "ready": "Pregătită pentru reclame",
       "notReady": "Indisponibilă pentru reclame",
       "reasons": {
         "pending": "Creatorul nu a aprobat încă reclamele pentru această postare.",
         "revoked": "Creatorul a retras permisiunea pentru reclame la această postare.",
-        "other": "Meta nu permite încă reclame cu această postare."
+        "other": "Meta nu permite încă reclame cu această postare.",
+        "copyrightedMusic": "Această postare conține muzică protejată de drepturi de autor, deci nu poate fi folosită ca reclamă."
       },
       "loadMore": "Încarcă mai multe",
       "loadFailed": "Postările creatorilor nu au putut fi încărcate.",
@@ -12667,10 +12668,18 @@
         "nameRequired": "Introdu un nume pentru reclamă.",
         "nameTooLong": "Folosește cel mult 120 de caractere.",
         "budgetRequired": "Introdu un buget mai mare de 0.",
-        "countriesRequired": "Alege cel puțin o țară."
+        "countriesRequired": "Alege cel puțin o țară.",
+        "budgetDecimals": "Prea multe zecimale pentru {currency}."
       },
       "createDraft": "Creează reclama",
-      "created": "Reclama în parteneriat a fost creată. Este dezactivată și rulează doar când o activezi."
+      "created": "Reclama în parteneriat a fost creată. Este dezactivată și rulează doar când o activezi.",
+      "lookup": {
+        "placeholder": "Link postare sau cod reclamă",
+        "find": "Caută",
+        "invalid": "Introdu linkul unei postări Instagram sau un cod de reclamă.",
+        "notFound": "Nu am găsit postarea. Verifică linkul sau codul și dacă creatorul permite reclame pe ea."
+      },
+      "defaultName": "Parteneriat @{creator} {date}"
     },
     "insights": {
       "title": "Performanță",

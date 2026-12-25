@@ -114,6 +114,24 @@ const contentPageSchema = z.object({
 })
 
 /**
+ * The "Direct lookup parameters" of the Content Discovery API: one of
+ * `content_ids`, `permalinks` or `ad_codes` (max 50 each), never combined with
+ * filters or paging. The encoding is the one `content_ids` already uses (a JSON
+ * array); that it is accepted for the other two is UNVERIFIED until a live call.
+ */
+function directLookupParams(
+  input: ListPartnershipContentInput,
+): Record<string, string> | null {
+  const lookups = {
+    content_ids: input.contentIds,
+    permalinks: input.permalinks,
+    ad_codes: input.adCodes,
+  }
+  const found = Object.entries(lookups).find(([, values]) => values?.length)
+  return found ? { [found[0]]: JSON.stringify(found[1]) } : null
+}
+
+/**
  * `GET /{business-id}/partnership-ads-advertisable-content` (Content Discovery
  * API): creator posts the brand's Instagram account can promote. Needs
  * `business_management`, `instagram_branded_content_ads_brand` and
@@ -124,15 +142,13 @@ export function listPartnershipContent(
   input: ListPartnershipContentInput,
 ): Promise<PartnershipContentPage> {
   const endpoint = `${DEFAULT_API_VERSION}/${input.businessId}/partnership-ads-advertisable-content`
-  const lookupParams: Record<string, string> = input.contentIds?.length
-    ? { content_ids: JSON.stringify(input.contentIds) }
-    : {
-        // UNVERIFIED encoding: the docs type `platform_types` as a vector of
-        // enums without a query-string example; a JSON array is Graph's usual form.
-        platform_types: JSON.stringify([PARTNERSHIP_PLATFORM_INSTAGRAM]),
-        limit: String(input.limit),
-        ...(input.after ? { after: input.after } : {}),
-      }
+  const lookupParams = directLookupParams(input) ?? {
+    // UNVERIFIED encoding: the docs type `platform_types` as a vector of
+    // enums without a query-string example; a JSON array is Graph's usual form.
+    platform_types: JSON.stringify([PARTNERSHIP_PLATFORM_INSTAGRAM]),
+    limit: String(input.limit),
+    ...(input.after ? { after: input.after } : {}),
+  }
 
   return rescue(endpoint, async () => {
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
