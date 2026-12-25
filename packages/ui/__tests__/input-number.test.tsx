@@ -111,13 +111,17 @@ describe("NumberInput", () => {
 
     act(() => {
       input?.focus()
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }))
+      input?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+      )
     })
 
     expect(onValueChange).toHaveBeenLastCalledWith(10)
 
     act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }))
+      input?.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+      )
     })
 
     expect(onValueChange).toHaveBeenLastCalledWith(6)

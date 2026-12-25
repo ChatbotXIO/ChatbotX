@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp } from "lucide-react"
-import type { FocusEvent, Ref } from "react"
+import type { FocusEvent, KeyboardEvent, Ref } from "react"
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react"
 import { NumericFormat, type NumericFormatProps } from "react-number-format"
 import { useComposedRefs } from "../../lib/compose-refs"
@@ -51,6 +51,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       prefix,
       value: controlledValue,
       onBlur,
+      onKeyDown,
       getInputRef,
       ...props
     },
@@ -100,23 +101,21 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       onValueChange?.(nextValue)
     }, [clampValue, onValueChange, stepper, value])
 
-    useEffect(() => {
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (document.activeElement === inputRef.current) {
-          if (e.key === "ArrowUp") {
-            handleIncrement()
-          } else if (e.key === "ArrowDown") {
-            handleDecrement()
-          }
-        }
+    // On the input itself, not on window: a dialog popup (Base UI) stops
+    // arrow keys from bubbling, so a window listener never saw them there.
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event)
+      if (event.defaultPrevented) {
+        return
       }
-
-      window.addEventListener("keydown", handleKeyDown)
-
-      return () => {
-        window.removeEventListener("keydown", handleKeyDown)
+      if (event.key === "ArrowUp") {
+        event.preventDefault()
+        handleIncrement()
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault()
+        handleDecrement()
       }
-    }, [handleIncrement, handleDecrement])
+    }
 
     useEffect(() => {
       if (controlledValue !== undefined) {
@@ -172,6 +171,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
           getInputRef={composedRef}
           {...props}
           onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
         />
 
         <div className="flex flex-col">
