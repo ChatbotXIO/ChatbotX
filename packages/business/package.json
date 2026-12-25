@@ -59,6 +59,7 @@
     "./connect-session/first-workspace": "./src/connect-session/first-connect-workspace.ts",
     "./connection": "./src/connection/index.ts",
     "./coupon": "./src/coupon/index.ts",
+    "./device-token": "./src/device-token/index.ts",
     "./dynamic-image": "./src/dynamic-image/index.ts",
     "./dynamic-image/post-frames": "./src/dynamic-image/post-frames.ts",
     "./error-log": "./src/error-log/index.ts",

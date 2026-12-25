@@ -125,6 +125,26 @@ class AccountApiTokenService extends BaseService {
     return deleted
   }
 
+  /** Every token of the user, with the connect links they issued. */
+  async deleteAllForUser(props: { userId: string }): Promise<void> {
+    const deletedIds = await db.transaction(async (tx: DatabaseClient) => {
+      const ids = await accountApiTokenRepository.deleteAllForUser(
+        props.userId,
+        tx,
+      )
+      for (const id of ids) {
+        await connectLinkRepository.revokeByIssuerCredential(
+          { issuerCredentialId: accountCredentialId(id) },
+          tx,
+        )
+      }
+      return ids
+    })
+    if (deletedIds.length > 0) {
+      await this.invalidateForUser(props.userId)
+    }
+  }
+
   /** Best-effort: a Redis failure must not fail a committed revoke; the TTL bounds staleness. */
   async invalidateForUser(userId: string): Promise<void> {
     try {

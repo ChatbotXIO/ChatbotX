@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => {
       async (fn: (t: unknown) => Promise<unknown>) => await fn(tx),
     ),
     deleteByIdForUser: vi.fn(),
+    deleteAllForUser: vi.fn(),
     revokeByIssuerCredential: vi.fn(async () => 1),
     invalidateCacheTags: vi.fn(async () => undefined),
     audit: vi.fn(async () => undefined),
@@ -21,14 +22,17 @@ vi.mock("@chatbotx.io/database/partials", () => ({
   MAX_ACCOUNT_API_TOKENS: 10,
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
-  accountApiTokenRepository: { deleteByIdForUser: mocks.deleteByIdForUser },
+  accountApiTokenRepository: {
+    deleteByIdForUser: mocks.deleteByIdForUser,
+    deleteAllForUser: mocks.deleteAllForUser,
+  },
   connectLinkRepository: {
     revokeByIssuerCredential: mocks.revokeByIssuerCredential,
   },
 }))
 vi.mock("@chatbotx.io/redis", () => ({
   withCache: vi.fn(),
-  invalidateCacheTags: mocks.invalidateCacheTags,
+  invalidateCacheByTags: mocks.invalidateCacheTags,
 }))
 vi.mock("../src/audit/dispatcher", () => ({
   dispatchAuditRecord: mocks.audit,
@@ -82,5 +86,35 @@ describe("accountApiTokenService.deleteToken", () => {
       accountApiTokenService.deleteToken({ userId: "u1", id: "42" }),
     ).resolves.toBe(false)
     expect(mocks.revokeByIssuerCredential).not.toHaveBeenCalled()
+  })
+})
+
+describe("accountApiTokenService.deleteAllForUser", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.revokeByIssuerCredential.mockResolvedValue(1)
+  })
+
+  test("deletes every token and the links each one issued, in one transaction", async () => {
+    mocks.deleteAllForUser.mockResolvedValue(["41", "42"])
+
+    await accountApiTokenService.deleteAllForUser({ userId: "u1" })
+
+    expect(mocks.deleteAllForUser).toHaveBeenCalledWith("u1", mocks.tx)
+    for (const id of ["41", "42"]) {
+      expect(mocks.revokeByIssuerCredential).toHaveBeenCalledWith(
+        { issuerCredentialId: accountCredentialId(id) },
+        mocks.tx,
+      )
+    }
+    expect(mocks.invalidateCacheTags).toHaveBeenCalledOnce()
+  })
+
+  test("leaves the cache alone when the user had no token", async () => {
+    mocks.deleteAllForUser.mockResolvedValue([])
+
+    await accountApiTokenService.deleteAllForUser({ userId: "u1" })
+
+    expect(mocks.invalidateCacheTags).not.toHaveBeenCalled()
   })
 })

@@ -2,6 +2,15 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const authEnv = vi.hoisted(() => ({ AUTH_OAUTH_TRUST_EMAIL: false }))
 
+vi.mock("@chatbotx.io/business/mobile-auth", () => ({
+  mobileRefreshTokenService: { revokeAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
+}))
 vi.mock("../src/keys", () => ({ env: authEnv }))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
