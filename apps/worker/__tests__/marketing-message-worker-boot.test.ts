@@ -32,6 +32,9 @@ vi.mock("bullmq", () => ({
     }
   },
 }))
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  withPlatformOperation: vi.fn(),
+}))
 vi.mock("@chatbotx.io/worker-config", () => ({
   MarketingMessageJobAction: { processCampaign: "processCampaign" },
   queueNames: { enum: { marketingMessage: "marketingMessage" } },

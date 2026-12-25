@@ -34,6 +34,7 @@ export function MessageTranslation({
   onToggle,
 }: MessageTranslationProps) {
   const t = useTranslations("inboxTranslation.message")
+  const tPlatform = useTranslations("aiPlatform.errors")
   const tActions = useTranslations("actions")
   const locale = useLocale()
 
@@ -118,9 +119,13 @@ export function MessageTranslation({
   }
 
   const isFailed = view.kind === "failed"
+  const failure =
+    isFailed && view.creditsExhausted
+      ? tPlatform("creditsExhausted")
+      : t("failed")
   return (
     <p className="mt-1 flex flex-wrap items-center gap-1 text-xs opacity-80">
-      <span>{isFailed ? t("failed") : t("stillWaiting")}</span>
+      <span>{isFailed ? failure : t("stillWaiting")}</span>
       <Button
         className="h-5 px-1 text-xs"
         onClick={isFailed ? onRetry : onRequestAgain}

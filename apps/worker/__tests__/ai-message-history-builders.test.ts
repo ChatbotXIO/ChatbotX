@@ -57,6 +57,18 @@ describe("AI message history builders", () => {
     mocks.getSafeSinceTime.mockReturnValue(sinceTime)
   })
 
+  test("excludes rows already included in the agent summary", async () => {
+    const result = await buildAIAgentMessages(conversation, contactInbox, {
+      rememberConversation: true,
+      message: "instruction",
+      summarizedMessageIds: ["2"],
+    } as never)
+    expect(result).toEqual([
+      { role: "assistant", content: "new bot message" },
+      { role: "user", content: "instruction" },
+    ])
+  })
+
   test.each([
     {
       build: () =>

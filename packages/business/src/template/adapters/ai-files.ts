@@ -2,7 +2,10 @@ import { db } from "@chatbotx.io/database/client"
 import type { AIFileChunkingConfig } from "@chatbotx.io/database/partials"
 import { uploader } from "@chatbotx.io/filesystem"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
-import { aiFileService } from "../../ai-file/service"
+import {
+  AI_PLATFORM_CREDITS_EXHAUSTED_CODE,
+  aiFileService,
+} from "../../ai-file/service"
 import { ChatbotXException } from "../../errors"
 import { logger } from "../../logger"
 import { aiFileObjectPrefix } from "../template-object-keys"
@@ -63,9 +66,16 @@ const aiFileStageKey = (sourceId: string): string => `aiFiles:${sourceId}`
  * dispatched after commit (see `ai-file-dispatch`). On a rollback the install
  * service deletes every object `stage` recorded.
  *
- * Without an OpenAI or Gemini integration nothing could ever be embedded, so
- * the files are skipped (once, for the whole list) rather than installed as
- * rows stuck in `queued`.
+ * With no embedding provider (no OpenAI or Gemini integration, and no AI
+ * Platform that can embed) nothing could ever be embedded, so the files are
+ * skipped (once, for the whole list) rather than installed as rows stuck in
+ * `queued`. Out of AI credits they are installed: the run fails with
+ * `creditsExhausted` and can be reprocessed later.
+ *
+ * Columns: `name`, `path` (re-keyed), `mimeType`, `size`, `chunkingConfig` are
+ * copied; `chunking`, `processingRun` and `embeddingModelKey` are not (the copy
+ * is chunked and embedded again in the installing workspace, which stamps its
+ * own embedding model).
  */
 export const aiFilesAdapter: ResourceAdapter<TemplateAIFileEntry> = {
   category: "aiFiles",
@@ -95,15 +105,20 @@ export const aiFilesAdapter: ResourceAdapter<TemplateAIFileEntry> = {
     try {
       await aiFileService.assertEmbeddingProviderConfigured(ctx.workspaceId)
     } catch (error) {
+      // Out of AI credits is temporary: the files are still installed, their
+      // run fails with `creditsExhausted` and a reprocess embeds them once
+      // the owner has credits again.
       if (!(error instanceof ChatbotXException)) {
         throw error
       }
-      for (const entry of entries) {
-        staged.set(aiFileStageKey(entry.sourceId), {
-          skipped: "noEmbeddingProvider",
-        })
+      if (error.code !== AI_PLATFORM_CREDITS_EXHAUSTED_CODE) {
+        for (const entry of entries) {
+          staged.set(aiFileStageKey(entry.sourceId), {
+            skipped: "noEmbeddingProvider",
+          })
+        }
+        return staged
       }
-      return staged
     }
 
     let copiedBytes = 0

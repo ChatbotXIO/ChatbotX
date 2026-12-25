@@ -328,6 +328,23 @@ class UserQuotaService extends BaseService {
     return null
   }
 
+  /** Read the published entitlement directly so an open configuration page
+   * cannot keep using a cached grant after the reseller loses it. */
+  async canConfigureResellerAi(userId: string): Promise<boolean> {
+    const quota = await db.query.userQuotaModel.findFirst({
+      where: { userId },
+      columns: { aiResale: true, planStatus: true, periodEnd: true },
+    })
+    if (!quota?.aiResale) {
+      return false
+    }
+    return (
+      quota.planStatus === planStatuses.enum.active ||
+      (quota.planStatus === planStatuses.enum.trial &&
+        (quota.periodEnd === null || quota.periodEnd.getTime() > Date.now()))
+    )
+  }
+
   /** The billing-worker-published plan status, or `null` when never synced. */
   async getPlanStatus(userId: string): Promise<string | null> {
     const quota = await db.query.userQuotaModel.findFirst({
@@ -536,6 +553,8 @@ class UserQuotaService extends BaseService {
       botMessagesTopUpGranted: 0,
       aiCreditLimit: 0,
       aiCreditUsed: 0,
+      monthlyAiCreditsLimit: 0,
+      monthlyAiCreditsUsed: 0,
       whiteLabel: false,
       ssoSaml: false,
       saasMode: false,

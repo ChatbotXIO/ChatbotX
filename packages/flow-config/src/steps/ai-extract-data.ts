@@ -139,6 +139,7 @@ export type AIExtractDataNativeProvider = z.infer<
 export const aiExtractDataProviderSchema = z.enum([
   ...aiExtractDataNativeProviderSchema.options,
   "openaiCompatible",
+  "aiPlatform",
 ])
 
 const extractDataWithProviderBase = {
@@ -173,7 +174,8 @@ export const aiExtractDataSchema = z
     }),
   ])
   .superRefine((value, ctx) => {
-    if (!value.model.trim()) {
+    // AI Platform: an empty model means the tenant's default model.
+    if (value.provider !== "aiPlatform" && !value.model.trim()) {
       ctx.addIssue({
         code: "custom",
         path: ["model"],
@@ -197,7 +199,7 @@ export const aiExtractDataDefaultFn = (
   const provider = props.provider ?? "openai"
   const model =
     props.model ??
-    (provider === "openaiCompatible"
+    (provider === "openaiCompatible" || provider === "aiPlatform"
       ? ""
       : aiExtractDataModels[provider].default)
 

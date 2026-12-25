@@ -16,6 +16,7 @@ vi.mock("@chatbotx.io/filesystem", () => ({
   uploader: { copyObject: mocks.copyObject },
 }))
 vi.mock("../src/ai-file/service", () => ({
+  AI_PLATFORM_CREDITS_EXHAUSTED_CODE: "aiPlatformCreditsExhausted",
   aiFileService: {
     assertEmbeddingProviderConfigured: mocks.assertProvider,
     createFromCopiedObject: mocks.createFromCopiedObject,
@@ -128,6 +129,17 @@ describe("ai files adapter: install", () => {
     ])
   })
 
+  test("out of AI credits the files are still copied: the run fails and can be reprocessed", async () => {
+    mocks.assertProvider.mockRejectedValue(
+      new ChatbotXException("no credits", "aiPlatformCreditsExhausted", 402),
+    )
+
+    const { warnings } = await install([entry()])
+
+    expect(mocks.copyObject).toHaveBeenCalledTimes(1)
+    expect(warnings).toEqual([])
+  })
+
   test("insert never touches storage: an unstaged file is reported, not copied", async () => {
     const warnings: { entityKind: string }[] = []
     await aiFilesAdapter.insert(
@@ -213,7 +225,7 @@ describe("ai files adapter: install", () => {
 })
 
 describe("ai files adapter: collect", () => {
-  test("ships the stored object path and chunking parameters", async () => {
+  test("ships the stored object path and chunking parameters, not the embedding model", async () => {
     mocks.findMany.mockResolvedValue([
       {
         id: "f1",
@@ -222,6 +234,8 @@ describe("ai files adapter: collect", () => {
         mimeType: "text/plain",
         size: 5,
         chunkingConfig: { strategy: "fixed" },
+        // Not copied: the installed copy is embedded again in its workspace.
+        embeddingModelKey: "openai:text-embedding-ada-002",
       },
     ])
 

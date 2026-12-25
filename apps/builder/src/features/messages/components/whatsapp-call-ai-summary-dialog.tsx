@@ -38,17 +38,22 @@ type WhatsappCallAiSummaryDialogProps = {
   onGenerated: (result: CallSummaryResult) => void
 }
 
-const readLastProvider = (): string | null => {
+const readLastProvider = (workspaceId: string): string | null => {
   try {
-    return window.localStorage.getItem(LAST_PROVIDER_STORAGE_KEY)
+    return window.localStorage.getItem(
+      `${LAST_PROVIDER_STORAGE_KEY}:${workspaceId}`,
+    )
   } catch {
     return null
   }
 }
 
-const writeLastProvider = (provider: string): void => {
+const writeLastProvider = (workspaceId: string, provider: string): void => {
   try {
-    window.localStorage.setItem(LAST_PROVIDER_STORAGE_KEY, provider)
+    window.localStorage.setItem(
+      `${LAST_PROVIDER_STORAGE_KEY}:${workspaceId}`,
+      provider,
+    )
   } catch {
     // Best-effort only — a private/blocked storage context just loses the
     // "remember my last choice" convenience, never breaks generation.
@@ -69,6 +74,7 @@ export const WhatsappCallAiSummaryDialog = ({
   hasTranscript,
   onGenerated,
 }: WhatsappCallAiSummaryDialogProps) => {
+  const platformText = useTranslations("aiPlatform")
   const t = useTranslations("whatsapp.calls.summaryDialog")
   const workspaceId = useWorkspaceId()
   const [selectedProvider, setSelectedProvider] = useState<AIProvider | null>(
@@ -90,19 +96,19 @@ export const WhatsappCallAiSummaryDialog = ({
     if (!open || providers.length === 0) {
       return
     }
-    const lastProvider = readLastProvider()
+    const lastProvider = readLastProvider(workspaceId)
     const matchedLastProvider = providers.find(
       (option) => option.provider === lastProvider,
     )
     setSelectedProvider((matchedLastProvider ?? providers[0]).provider)
-  }, [open, providers])
+  }, [open, providers, workspaceId])
 
   const { execute, isPending, result } = useAction(
     generateCallAiSummaryAction.bind(null, workspaceId),
     {
       onSuccess: ({ data }) => {
         if (data?.aiSummary) {
-          writeLastProvider(selectedProvider ?? "")
+          writeLastProvider(workspaceId, selectedProvider ?? "")
           onGenerated(data.aiSummary)
           onOpenChange(false)
         }
@@ -178,8 +184,17 @@ export const WhatsappCallAiSummaryDialog = ({
           </fieldset>
         )}
 
+        {selectedProvider === "aiPlatform" && (
+          <p className="text-muted-foreground text-sm">
+            {platformText("callBilling")}
+          </p>
+        )}
         {result?.serverError && (
-          <p className="text-destructive text-sm">{t("generateFailed")}</p>
+          <p className="text-destructive text-sm">
+            {result.serverError === "No AI credits left."
+              ? platformText("errors.creditsExhausted")
+              : t("generateFailed")}
+          </p>
         )}
 
         <DialogFooter>

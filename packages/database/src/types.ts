@@ -1,3 +1,4 @@
+import type { PlatformAiModels } from "./partials/platform-ai"
 import type { webhookColumnsWithoutSecrets } from "./repositories/webhook/columns"
 import type * as schema from "./schema"
 
@@ -198,6 +199,18 @@ export type TenantDefaultTemplateEventModel =
   typeof schema.tenantDefaultTemplateEventModel.$inferSelect
 export type PlatformCredentialModel =
   typeof schema.platformCredentialModel.$inferSelect
+export type PlatformAiChargeModel =
+  typeof schema.platformAiChargeModel.$inferSelect
+export type PlatformAiModelRow = typeof schema.platformAiModel.$inferSelect
+export type PlatformAiProviderModel =
+  typeof schema.platformAiProviderModel.$inferSelect
+/** Provider configuration projected from its live, priced model rows. */
+export type PlatformAiCredentialModel = PlatformAiProviderModel & {
+  models: PlatformAiModels
+  disabledModels: PlatformAiModels
+}
+export type PlatformAiUsageDailyModel =
+  typeof schema.platformAiUsageDailyModel.$inferSelect
 export type ContactNoteModel = typeof schema.contactNoteModel.$inferSelect
 export type InboxTeamModel = typeof schema.inboxTeamModel.$inferSelect
 export type ResponseSlaPolicyModel =

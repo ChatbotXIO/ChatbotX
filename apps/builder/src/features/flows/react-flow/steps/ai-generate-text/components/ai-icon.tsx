@@ -8,7 +8,7 @@ import {
   SiMeta,
   SiMetaHex,
 } from "@icons-pack/react-simple-icons"
-import { BotIcon } from "lucide-react"
+import { BotIcon, SparklesIcon } from "lucide-react"
 import { OpenAIIcon, OpenAIIconHex } from "@/icons/openai"
 
 type AIIconProps = {
@@ -33,6 +33,8 @@ const AIIconInner = (props: AIIconProps) => {
       )
     case "muse":
       return <SiMeta className={fullClassName} fill={SiMetaHex} />
+    case "aiPlatform":
+      return <SparklesIcon className={fullClassName} />
     default:
       return <BotIcon className={fullClassName} />
   }

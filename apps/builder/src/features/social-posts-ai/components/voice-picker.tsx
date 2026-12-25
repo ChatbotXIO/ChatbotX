@@ -15,11 +15,13 @@ import { VoiceSelect } from "./voice-select"
  * it for the workspace and sends it with the video.
  */
 export const VoicePicker = ({
+  allowedVoices,
   disabled,
   onPick,
   value,
   withPreview = VOICE_PREVIEWS_COMMITTED,
 }: {
+  allowedVoices?: string[]
   disabled: boolean
   onPick: (voice: AITextToSpeechVoiceType) => void
   /** Whether the preview files are committed (a test passes its own). */
@@ -37,7 +39,9 @@ export const VoicePicker = ({
           onPick(picked)
         }
       }}
-      options={POST_STUDIO_VOICES.map((voice) => ({
+      options={POST_STUDIO_VOICES.filter(
+        (voice) => !allowedVoices || allowedVoices.includes(voice),
+      ).map((voice) => ({
         label: voice,
         previewSrc: withPreview ? voicePreviewPath(voice) : null,
         value: voice,

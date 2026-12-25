@@ -1,4 +1,3 @@
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import type { AIFileChunking } from "@chatbotx.io/database/partials"
 import {
   Card,
@@ -7,7 +6,9 @@ import {
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
 import { useFormatter, useTranslations } from "next-intl"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import { useIsLocked } from "@/features/templates/components/lock-context"
+import { EmbeddingModelChangedText } from "./embedding-model-changed-text"
 import { ReindexAIFileDialog } from "./reindex-ai-file-dialog"
 
 const strategyKey = {
@@ -98,6 +99,11 @@ export function AIFileChunkingCard({
         {file.chunkingOutdated ? (
           <p className="text-amber-700 text-sm dark:text-amber-400">
             {t("aiFiles.chunking.outdated")}
+          </p>
+        ) : null}
+        {file.embeddingOutdated ? (
+          <p className="text-amber-700 text-sm dark:text-amber-400">
+            <EmbeddingModelChangedText file={file} />
           </p>
         ) : null}
       </CardContent>

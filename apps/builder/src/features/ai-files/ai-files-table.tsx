@@ -46,6 +46,7 @@ import {
 import { useWorkspaceId } from "@/hooks/routing"
 import { AIFileProcessingStatus } from "./ai-file-processing-status"
 import { AIFilesCreate } from "./ai-files-create"
+import { EmbeddingModelChangedText } from "./components/embedding-model-changed-text"
 import { DeleteAIFileDialog } from "./delete-ai-file-dialog"
 import type { listAIFiles } from "./queries"
 import type { AIFileWithProcessing } from "./schema"
@@ -127,7 +128,7 @@ function RowActionCell({
 }
 
 export default function AIFilesTable({ promises }: AIFilesTableProps) {
-  const [{ data }] = use(promises)
+  const [{ data, embeddingTarget }] = use(promises)
 
   const router = useRouter()
   const t = useTranslations()
@@ -234,6 +235,20 @@ export default function AIFilesTable({ promises }: AIFilesTableProps) {
                 {t("aiFiles.processingRun.failedBadge")}
               </Badge>
             ) : null}
+            {row.original.embeddingOutdated ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Badge variant="outline">
+                      {t("aiFiles.testQuery.needsReindex")}
+                    </Badge>
+                  }
+                />
+                <TooltipContent className="max-w-xs">
+                  <EmbeddingModelChangedText file={row.original} />
+                </TooltipContent>
+              </Tooltip>
+            ) : null}
           </div>
         ),
         enableSorting: false,
@@ -291,7 +306,12 @@ export default function AIFilesTable({ promises }: AIFilesTableProps) {
         </CardTitle>
         <CardDescription>{t("aiFiles.description")}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
+        {embeddingTarget === null ? (
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-800 text-sm dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300">
+            {t("aiFiles.noEmbeddingProvider")}
+          </p>
+        ) : null}
         <TemplateLockedList
           resourceKind="aiFile"
           rows={data}

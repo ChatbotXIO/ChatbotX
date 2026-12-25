@@ -108,10 +108,28 @@ export const aiSpeechToTextMuseSchema = z
     "Muse Voice Transcribe. Accepts only WAV (RIFF, PCM 16-bit, mono, 16 or 24 kHz), at most 10 minutes and under 32 MiB. Any other audio (ogg/opus voice notes, mp3, stereo, 44.1/48 kHz) goes to the error state; nothing is converted.",
   )
 
+export const aiSpeechToTextAiPlatformSchema = z
+  .object({
+    ...baseShape,
+    provider: z.literal("aiPlatform"),
+    model: z
+      .string()
+      .trim()
+      .describe('Model id; "" means the AI Platform\'s default model.'),
+    languageBias: z.never().optional(),
+    keywords: z.never().optional(),
+  })
+  .describe(
+    "Runs on the workspace's AI Platform (paid with AI credits; enable it with aiPlatform.update). Needs a provider with speech-to-text (OpenAI); accepts flac, mp3, mp4, m4a, ogg, wav and webm audio.",
+  )
+
 export const aiSpeechToTextSchema = z.discriminatedUnion("provider", [
   aiSpeechToTextOpenAISchema,
   aiSpeechToTextMuseSchema,
+  aiSpeechToTextAiPlatformSchema,
 ])
+/** Every provider a Speech-to-Text step can name. */
+export type AISpeechToTextStepProvider = AISpeechToTextSchema["provider"]
 export type AISpeechToTextSchema = z.infer<typeof aiSpeechToTextSchema>
 
 export const AISpeechToTextDefaultFn = (
@@ -122,6 +140,18 @@ export const AISpeechToTextDefaultFn = (
     stepType: stepTypes.enum.aiSpeechToText,
     states: [successStateDefaultFn(), errorStateDefaultFn()],
   } satisfies Pick<AISpeechToTextSchema, "stepType" | "states">
+
+  if (props.provider === "aiPlatform") {
+    const { keywords: _k, languageBias: _l, ...platformRest } = props
+    return {
+      ...base,
+      ...platformRest,
+      provider: "aiPlatform",
+      // "" = the AI Platform's default speech-to-text model.
+      model: platformRest.model ?? "",
+      ...fixed,
+    }
+  }
 
   if (props.provider === "muse") {
     return {

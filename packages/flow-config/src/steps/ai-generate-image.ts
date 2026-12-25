@@ -39,22 +39,77 @@ export const defaultModels = {
 
 export const aiGenerateImageProvider = z.enum(["openai", "gemini", "muse"])
 export type AIGenerateImageProvider = z.infer<typeof aiGenerateImageProvider>
+export const aiGenerateImageProviderSchema = z.enum([
+  ...aiGenerateImageProvider.options,
+  "aiPlatform",
+])
+export type AIGenerateImageStepProvider = z.infer<
+  typeof aiGenerateImageProviderSchema
+>
 
-export const aiGenerateImageSchema = z.object({
-  id: zodBigintAsString().describe(
-    "Step id (numeric string), unique within the flow.",
-  ),
-  stepType: z
-    .literal(stepTypes.enum.aiGenerateImage)
-    .describe('Step type discriminator: "aiGenerateImage".'),
-  provider: aiGenerateImageProvider,
-  model: z.string().trim().min(1),
-  prompt: z.string().trim().min(1),
-  quality: aiGenerateImageQuality,
-  size: z.string().trim().min(1),
-  outputFieldId: zodFieldReference(),
-  states: z.tuple([successStateSchema, errorStateSchema]).optional(),
-})
+/**
+ * Sizes an AI Platform image step can ask for. The step runs on whichever
+ * provider the platform has active (OpenAI or Gemini, switchable by the
+ * admin), so it stores an aspect ratio both can honour; the worker maps it
+ * to the active provider (OpenAI `1024x1024` / `1536x1024` / `1024x1536`,
+ * Gemini the ratio itself).
+ */
+export const aiPlatformImageSize = z.enum(["auto", "1:1", "3:2", "2:3"])
+export type AIPlatformImageSize = z.infer<typeof aiPlatformImageSize>
+
+const AI_PLATFORM_PROVIDER_DESCRIPTION =
+  'AI provider. "aiPlatform" runs on the workspace\'s AI Platform (paid with AI credits; enable it with aiPlatform.update).'
+const AI_PLATFORM_MODEL_DESCRIPTION =
+  'Model id. Required, except with provider "aiPlatform", where "" means the default model.'
+const AI_PLATFORM_SIZE_DESCRIPTION =
+  'Image size. With provider "aiPlatform": one of auto, 1:1, 3:2, 2:3.'
+
+/**
+ * The AI Platform rules shared by the image steps: an empty model means the
+ * default model, and the size is one of `aiPlatformImageSize`.
+ */
+export const refineAIPlatformImageStep = (
+  value: { provider: string; model: string; size: string },
+  ctx: z.RefinementCtx,
+): void => {
+  if (value.provider !== "aiPlatform") {
+    if (!value.model.trim()) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["model"],
+        message: "Model is required",
+      })
+    }
+    return
+  }
+  if (!aiPlatformImageSize.safeParse(value.size).success) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["size"],
+      message: `AI Platform image size must be one of: ${aiPlatformImageSize.options.join(", ")}`,
+    })
+  }
+}
+
+export const aiGenerateImageSchema = z
+  .object({
+    id: zodBigintAsString().describe(
+      "Step id (numeric string), unique within the flow.",
+    ),
+    stepType: z
+      .literal(stepTypes.enum.aiGenerateImage)
+      .describe('Step type discriminator: "aiGenerateImage".'),
+    provider: aiGenerateImageProviderSchema.describe(
+      AI_PLATFORM_PROVIDER_DESCRIPTION,
+    ),
+    model: z.string().trim().describe(AI_PLATFORM_MODEL_DESCRIPTION),
+    prompt: z.string().trim().min(1),
+    quality: aiGenerateImageQuality,
+    size: z.string().trim().min(1).describe(AI_PLATFORM_SIZE_DESCRIPTION),
+    outputFieldId: zodFieldReference(),
+    states: z.tuple([successStateSchema, errorStateSchema]).optional(),
+  })
+  .superRefine(refineAIPlatformImageStep)
 
 export type AIGenerateImageSchema = z.infer<typeof aiGenerateImageSchema>
 
@@ -76,7 +131,7 @@ export const aiGenerateImageDefaultFn = (
 ): AIGenerateImageSchema => {
   const provider = props.provider ?? "openai"
   const model: string =
-    props.model ?? defaultModels[provider as keyof typeof defaultModels]
+    props.model ?? (provider === "aiPlatform" ? "" : defaultModels[provider])
 
   return {
     id: createId(),

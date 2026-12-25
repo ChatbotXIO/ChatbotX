@@ -63,7 +63,7 @@ const { POST_PUBLISHING_RULES } = await import(
 )
 const { ChatbotXException, notFoundException } = await import("../src/errors")
 const { PostAiProviderFailure, runGuardedAiCall } = await import(
-  "../src/social-post-ai"
+  "../src/social-post-ai/service"
 )
 const { socialPostStudioService } = await import(
   "../src/social-post-ai/studio.service"

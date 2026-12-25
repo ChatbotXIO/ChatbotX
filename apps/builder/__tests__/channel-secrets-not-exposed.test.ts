@@ -32,6 +32,11 @@ vi.mock("@chatbotx.io/business", () => ({
   workspaceService: { findById: mocks.findWorkspace },
   zaloIntegrationService: { listByWorkspace: mocks.list },
 }))
+vi.mock("@chatbotx.io/business/ai-platform", () => ({
+  aiPlatformWorkspaceService: {
+    getStatus: vi.fn(async () => ({ enabled: false, models: [] })),
+  },
+}))
 vi.mock("@chatbotx.io/business/workspace-member/predicates", () => ({
   isWorkspaceAdminMember: vi.fn(),
 }))

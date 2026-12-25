@@ -76,6 +76,11 @@ export const AiChoiceEditor = ({
   // The saved choice, when it belongs to the provider being looked at.
   const chosen =
     state.current?.integrationId === provider ? state.current : null
+  const speechOptions = (model?: string) =>
+    group?.models.find(
+      (option) => option.value === (model ?? group.models[0]?.value),
+    )?.voices
+  const allowedVoices = speechOptions(chosen?.model)
   const hasAccountVoices = task === "voice" && provider === ELEVENLABS
   const isVideo = task === "video" && provider === SEEDANCE
   const videoModel = chosen?.model ?? group?.models[0]?.value ?? ""
@@ -111,7 +116,12 @@ export const AiChoiceEditor = ({
       : onPick({
           integrationId: provider,
           model,
-          voice: task === "voice" ? (chosen?.voice ?? undefined) : undefined,
+          voice:
+            task === "voice" &&
+            chosen?.voice &&
+            (speechOptions(model)?.includes(chosen.voice) ?? true)
+              ? chosen.voice
+              : undefined,
         })
   const pickVoice = (voice: string) =>
     onPick({
@@ -144,6 +154,15 @@ export const AiChoiceEditor = ({
           ))}
         </div>
       </EditorRow>
+      {provider === "aiPlatform" && (
+        <p className="text-muted-foreground text-sm">
+          {t(
+            task === "write"
+              ? "aiPlatform.feedBilling"
+              : "aiPlatform.callBilling",
+          )}
+        </p>
+      )}
       {hasAccountVoices ? (
         <>
           <EditorRow label={t("socialPostsAi.aiInUse.speech.modelLabel")}>
@@ -179,7 +198,13 @@ export const AiChoiceEditor = ({
           <ChoiceSelect
             label={t("fields.model.label")}
             onPick={pickModel}
-            options={group?.models ?? []}
+            options={
+              group?.models.map((item) =>
+                item.value === "@default"
+                  ? { ...item, label: t("aiPlatform.flow.defaultModel") }
+                  : item,
+              ) ?? []
+            }
             value={chosen?.model ?? null}
           />
         </EditorRow>
@@ -222,10 +247,15 @@ export const AiChoiceEditor = ({
           <ChoiceSelect
             label={t("socialPostsAi.video.voice")}
             onPick={pickVoice}
-            options={group.voices.map((voice) => ({
-              label: voiceLabel(voice.label),
-              value: voice.value,
-            }))}
+            options={group.voices
+              .filter(
+                (voice) =>
+                  !allowedVoices || allowedVoices.includes(voice.value),
+              )
+              .map((voice) => ({
+                label: voiceLabel(voice.label),
+                value: voice.value,
+              }))}
             value={chosen?.voice ?? null}
           />
         </EditorRow>

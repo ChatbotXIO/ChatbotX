@@ -29,7 +29,8 @@ const capturedContext = vi.hoisted(() => ({
   current: null as null | { sendMessage: (text: string) => Promise<void> },
 }))
 
-vi.mock("@chatbotx.io/ai", () => ({
+vi.mock("@chatbotx.io/ai", async (load) => ({
+  ...(await load<typeof import("@chatbotx.io/ai")>()),
   aiProviders: { openai: "openai" },
   aiTimeouts: {
     aiTotal: 30_000,
@@ -88,6 +89,12 @@ vi.mock("@chatbotx.io/ai/server", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: {
+    findById: vi.fn().mockResolvedValue({
+      aiPlatformEnabled: false,
+      aiPlatformAutoReply: false,
+    }),
+  },
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: vi.fn(),
   },
@@ -97,7 +104,8 @@ async function* emptyAsyncIterable() {
   // intentionally empty — fake textStream for tests
 }
 
-vi.mock("ai", () => ({
+vi.mock("ai", async (load) => ({
+  ...(await load<typeof import("ai")>()),
   streamText: vi.fn(async () => ({
     textStream: emptyAsyncIterable(),
     usage: Promise.resolve({ totalTokens: 0 }),

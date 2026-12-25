@@ -1,5 +1,5 @@
 import { aiTimeouts } from "@chatbotx.io/ai"
-import type { AISpeechToTextProvider } from "@chatbotx.io/flow-config"
+import type { AISpeechToTextStepProvider } from "@chatbotx.io/flow-config"
 import { HeavyJobAction } from "@chatbotx.io/worker-config"
 import { env } from "../env"
 
@@ -14,10 +14,11 @@ type HeavyStepAction = Extract<
 
 /** Abort deadline for one Speech to Text provider attempt. */
 export function getSpeechToTextAttemptTimeoutMs(
-  provider: AISpeechToTextProvider,
+  provider: AISpeechToTextStepProvider,
 ): number {
   switch (provider) {
     case "openai":
+    case "aiPlatform":
       return aiTimeouts.aiTotal
     case "muse":
       return env.MUSE_TRANSCRIBE_TIMEOUT_MS

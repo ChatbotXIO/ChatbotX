@@ -177,6 +177,12 @@ const file = (overrides: Record<string, unknown> = {}) => ({
   },
   chunkingOutdated: true,
   indexOutdated: false,
+  embeddingOutdated: false,
+  embeddingTarget: {
+    provider: "openai",
+    model: "text-embedding-ada-002",
+    aiPlatform: false,
+  },
   processingRun: run(),
   createdAt: new Date("2026-10-24T00:00:00.000Z"),
   updatedAt: new Date("2026-10-24T00:00:00.000Z"),

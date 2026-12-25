@@ -188,7 +188,14 @@ export const searchAIFilesResponse = z.object({
       readyChunks: z
         .number()
         .int()
-        .describe("Chunks already embedded and therefore searchable."),
+        .describe(
+          "Chunks already embedded with the query's embedding model and therefore searchable (0 when embeddingOutdated).",
+        ),
+      embeddingOutdated: z
+        .boolean()
+        .describe(
+          "true when the file was embedded with another embedding model than this search used: it was skipped. Call aiFiles.reindex to embed it again.",
+        ),
     }),
   ),
   diagnosis: aiFileSearchDiagnoses.describe(

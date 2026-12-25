@@ -73,6 +73,7 @@ export const StepVideo = ({
   own,
   savedVoice,
   savedVoiceName,
+  voiceCreditsPerCall: price,
   scenes,
   workspaceId,
 }: {
@@ -101,6 +102,7 @@ export const StepVideo = ({
   savedVoice?: string | null
   /** The name to show for `savedVoice` when it is an ElevenLabs voice id. */
   savedVoiceName?: string | null
+  voiceCreditsPerCall?: number
   scenes: readonly VideoScene[]
   workspaceId: string
 }) => {
@@ -111,7 +113,8 @@ export const StepVideo = ({
     aiFilmed !== undefined && aiFilmed.creation.phase !== "idle",
   )
   const busy = creation.isRunning
-  const drawsMissing = scenes.some((scene) => scene.file === null)
+  const drawCount = scenes.filter((scene) => scene.file === null).length
+  const drawsMissing = drawCount > 0
   const needsImageAi = drawsMissing && !canDraw
   const { format, pickedVoice, setFormat, setPickedVoice, voice } = choices
   const [choosingVoice, setChoosingVoice] = useState(false)
@@ -167,6 +170,19 @@ export const StepVideo = ({
   return (
     <div className="space-y-3">
       {modes}
+      {drawsMissing && (
+        <p className="text-muted-foreground text-sm">
+          {t("aiPlatform.imageCount", { count: drawCount })}
+        </p>
+      )}
+      {canSpeak && voice && price !== undefined && (
+        <p className="text-muted-foreground text-sm">
+          {t("aiPlatform.speechEstimate", {
+            count: scenes.length,
+            price: Number((price * scenes.length).toFixed(6)),
+          })}
+        </p>
+      )}
       <VideoScenesEditor
         canSpeak={canSpeak}
         disabled={busy}

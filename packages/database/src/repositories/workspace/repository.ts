@@ -69,6 +69,21 @@ export const workspaceRepository = {
       .where(inArray(workspaceModel.id, workspaceIds))
   },
 
+  /** The name of each given workspace in one query; an unknown id is absent. */
+  async listNames(
+    workspaceIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<Pick<WorkspaceModel, "id" | "name">[]> {
+    if (workspaceIds.length === 0) {
+      return []
+    }
+
+    return await tx
+      .select({ id: workspaceModel.id, name: workspaceModel.name })
+      .from(workspaceModel)
+      .where(inArray(workspaceModel.id, workspaceIds))
+  },
+
   /**
    * Takes the shared lock that fences child-table writes against a workspace
    * purge, and reports whether writing is still allowed. A purge sets

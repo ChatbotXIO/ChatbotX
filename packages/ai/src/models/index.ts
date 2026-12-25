@@ -1,3 +1,7 @@
+export {
+  type PlatformAiSuggestedModel,
+  platformAiSuggestedModels,
+} from "@chatbotx.io/business/ai-platform/client"
 export * from "./claude"
 export * from "./deepseek"
 export * from "./gemini"

@@ -34,6 +34,7 @@ import {
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { distributedLock, withCache } from "@chatbotx.io/redis"
 import { formatInTimeZone } from "date-fns-tz"
+import { AiPlatformError } from "../ai-platform/types"
 import {
   dispatchAuditRecord,
   dispatchAuditRecordSafely,
@@ -163,9 +164,19 @@ class WorkspaceService extends BaseService {
   }
 
   async findById(props: {
+    fresh?: boolean
     id: string
     tx?: DatabaseClient
   }): Promise<WorkspaceModel> {
+    if (props.fresh) {
+      const workspace = await (props.tx ?? db).query.workspaceModel.findFirst({
+        where: { id: props.id },
+      })
+      if (!workspace) {
+        throw notFoundException("Workspace not found")
+      }
+      return workspace
+    }
     return await this.findOrFail({ where: { id: props.id }, tx: props.tx })
   }
 
@@ -414,6 +425,19 @@ class WorkspaceService extends BaseService {
     // The write and the stat re-marking are one transaction: a zone that changed
     // always leaves its days marked (the caller's own transaction when it has one).
     const write = async (client: DatabaseClient) => {
+      if (
+        data.aiPlatformAutoReply === true &&
+        data.aiPlatformEnabled !== true
+      ) {
+        const [current] = await client
+          .select({ enabled: workspaceModel.aiPlatformEnabled })
+          .from(workspaceModel)
+          .where(eq(workspaceModel.id, id))
+          .for("no key update")
+        if (!current?.enabled || data.aiPlatformEnabled === false) {
+          throw new AiPlatformError("notConfigured")
+        }
+      }
       if (data.timezone !== undefined) {
         // Waits for every terminal write and backfill batch that resolved the old zone
         // and blocks new ones until this commits, so each of them marks its day by one

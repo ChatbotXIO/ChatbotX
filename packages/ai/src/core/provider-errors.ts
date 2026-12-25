@@ -38,7 +38,7 @@ export function isInvalidApiKeyError(error: unknown): error is Error {
  * "Retrying billing, spend, or quota errors won't restore API access"). A
  * plain rate limit is `rate_limit_error` / `slow_down`.
  */
-const BILLING_CODES = new Set([
+export const BILLING_CODES = new Set([
   "api_key_spend_limit_exceeded",
   "credit_balance_exhausted",
   "insufficient_quota",
@@ -202,7 +202,7 @@ export const wrappedError = (error: unknown): unknown => {
 /** Wrappers (a retry, a writer or studio error) keep the provider error inside them. */
 const MAX_CAUSE_DEPTH = 4
 
-const findApiCallError = (error: unknown): APICallError | null =>
+export const findApiCallError = (error: unknown): APICallError | null =>
   causeChain(error).find((link): link is APICallError =>
     APICallError.isInstance(link),
   ) ?? null

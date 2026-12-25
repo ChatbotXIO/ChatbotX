@@ -76,7 +76,7 @@ async function bustTenantCaches(
 export const tenantService = {
   findById(tenantId: string) {
     return withCache(
-      idCacheTag(tenantId),
+      `${idCacheTag(tenantId)}:v2`,
       () =>
         db.query.tenantModel.findFirst({
           where: { id: tenantId },
@@ -151,7 +151,7 @@ export const tenantService = {
 
   findByOwner(ownerId: string) {
     return withCache(
-      ownerCacheTag(ownerId),
+      `${ownerCacheTag(ownerId)}:v2`,
       () =>
         db.query.tenantModel.findFirst({
           where: { ownerId },
@@ -264,6 +264,30 @@ export const tenantService = {
     if (updatedId) {
       await invalidateCacheByTags([idCacheTag(updatedId)])
     }
+  },
+
+  /**
+   * Sets the tenant's AI Platform markup (basis points, validated by the
+   * caller and the `Tenant` CHECK) and busts both tenant cache entries, since
+   * `findById` and `findByOwner` both return the row. `false` = no such tenant.
+   */
+  async setAiCreditMarkup(
+    tenantId: string,
+    aiCreditMarkupBps: number,
+  ): Promise<boolean> {
+    const updated = await tenantRepository.setTenantAiCreditMarkup({
+      tenantId,
+      aiCreditMarkupBps,
+    })
+    if (!updated) {
+      return false
+    }
+    await invalidateCacheByTags(
+      updated.ownerId
+        ? statusCacheTags(updated.id, updated.ownerId)
+        : [idCacheTag(updated.id)],
+    )
+    return true
   },
 
   /** Flip the lifecycle status of the tenant owned by `ownerId`, busting caches. */

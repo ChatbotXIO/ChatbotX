@@ -1,6 +1,5 @@
 "use client"
 
-import type { AIFileWithProcessing } from "@chatbotx.io/business"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
@@ -12,6 +11,7 @@ import {
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { AIFileProcessingStatus } from "@/features/ai-files/ai-file-processing-status"
+import type { AIFileWithProcessing } from "@/features/ai-files/schema"
 import {
   TEST_QUERY_MAX_EXPECTED,
   TEST_QUERY_MAX_FILES,

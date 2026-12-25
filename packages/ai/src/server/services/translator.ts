@@ -1,3 +1,4 @@
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import type { MessageTranslationFailureCode } from "@chatbotx.io/database/partials"
 import {
   generateText,
@@ -235,6 +236,9 @@ const answersEveryItem = (
 export function toTranslationFailureCode(
   error: unknown,
 ): MessageTranslationFailureCode {
+  if (isAiPlatformError(error) && error.reason === "creditsExhausted") {
+    return "creditsExhausted"
+  }
   if (error instanceof TranslationProviderError) {
     return error.code
   }

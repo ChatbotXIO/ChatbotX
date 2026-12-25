@@ -29,6 +29,12 @@ const findLatestMetaAdTouchMock = vi.hoisted(() =>
 const warnMock = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: {
+    findById: vi.fn().mockResolvedValue({
+      aiPlatformEnabled: false,
+      aiPlatformAutoReply: false,
+    }),
+  },
   flowService: { findBy: vi.fn() },
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: vi.fn(),

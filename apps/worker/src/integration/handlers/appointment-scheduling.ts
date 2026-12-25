@@ -8,6 +8,7 @@ import {
   normalizeLanguage,
   resolveTenantSettings,
   SlotUnavailableException,
+  workspaceService,
 } from "@chatbotx.io/business"
 import {
   type AppointmentSchedulingCopy,
@@ -103,32 +104,42 @@ async function buildAvailabilityResponseText(input: {
   }
   const userPrompt = `Availability data:\n${JSON.stringify(payload)}`
 
-  for (const candidate of availabilityAIModelCandidates) {
-    const resolvedModel = await resolveFlowAIModel({
-      workspaceId: input.workspaceId,
-      provider: candidate.provider,
-      modelId: candidate.modelId,
-      conversationId: input.conversationId,
-    })
-
-    if (!resolvedModel.ok) {
-      logger.warn(
-        {
-          ...input.logContext,
-          stepId: input.step.id,
-          provider: candidate.provider,
-          modelId: candidate.modelId,
-          reason: resolvedModel.reason,
-        },
-        "Failed to resolve AI model for appointment availability response",
-      )
-      continue
-    }
-
+  const workspace = await workspaceService.findById({
+    id: input.workspaceId,
+    fresh: true,
+  })
+  const candidates =
+    workspace.aiPlatformEnabled && workspace.aiPlatformAutoReply
+      ? [
+          { provider: "aiPlatform" as const, modelId: "" },
+          ...availabilityAIModelCandidates,
+        ]
+      : availabilityAIModelCandidates
+  for (const candidate of candidates) {
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 120_000)
-
     try {
+      const resolvedModel = await resolveFlowAIModel({
+        workspaceId: input.workspaceId,
+        provider: candidate.provider,
+        modelId: candidate.modelId,
+        conversationId: input.conversationId,
+      })
+
+      if (!resolvedModel.ok) {
+        logger.warn(
+          {
+            ...input.logContext,
+            stepId: input.step.id,
+            provider: candidate.provider,
+            modelId: candidate.modelId,
+            reason: resolvedModel.reason,
+          },
+          "Failed to resolve AI model for appointment availability response",
+        )
+        continue
+      }
+
       // `textStream` drops error parts, so keep the provider error and rethrow
       // it once the stream ends — otherwise a failed call skips the remaining
       // candidates and returns the raw availability text.
@@ -152,6 +163,7 @@ async function buildAvailabilityResponseText(input: {
         },
         { sendParts: false },
       )
+      controller.signal.throwIfAborted()
       if (streamError) {
         throw streamError
       }

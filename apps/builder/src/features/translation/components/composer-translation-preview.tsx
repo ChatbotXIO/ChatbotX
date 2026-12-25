@@ -30,6 +30,7 @@ export function ComposerTranslationPreview(props: {
 }) {
   const { preview, language, onEdit, onTranslate } = props
   const t = useTranslations("inboxTranslation.composer.preview")
+  const tPlatform = useTranslations("aiPlatform.errors")
   const tActions = useTranslations("actions")
   const locale = useLocale()
   const [editing, setEditing] = useState(false)
@@ -49,6 +50,10 @@ export function ComposerTranslationPreview(props: {
   const title = t("title", { language: languageLabel(language, locale) })
   const isStale = preview.status === "stale"
   const isFailed = preview.status === "failed"
+  const failure =
+    isFailed && preview.creditsExhausted
+      ? tPlatform("creditsExhausted")
+      : t("failed")
   const translated =
     preview.status === "ready" || preview.status === "stale"
       ? preview.translated
@@ -66,7 +71,7 @@ export function ComposerTranslationPreview(props: {
           labels={{
             ready: t("ready"),
             stale: t("needsRetranslate"),
-            failed: t("failed"),
+            failed: failure,
             loading: t("translating"),
           }}
           status={preview.status}
@@ -76,9 +81,7 @@ export function ComposerTranslationPreview(props: {
       {isLoading && (
         <p className="text-muted-foreground text-xs">{t("translating")}</p>
       )}
-      {isFailed && (
-        <p className="text-muted-foreground text-xs">{t("failed")}</p>
-      )}
+      {isFailed && <p className="text-muted-foreground text-xs">{failure}</p>}
       {isStale && (
         <p className="text-muted-foreground text-xs">{t("needsRetranslate")}</p>
       )}

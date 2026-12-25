@@ -50,6 +50,9 @@ export const usePostsAiErrorMessage = (): ((code: string) => string) => {
   const cannotWrite = t("socialPostsAi.errors.cannotWrite")
   const broken = t("socialPostsAi.errors.brokenAi")
   return (code) => {
+    if (code === "aiPlatformCreditsExhausted" || code === "creditsExhausted") {
+      return t("aiPlatform.errors.creditsExhausted")
+    }
     if (code === AI_BROKEN_CODE) {
       return broken
     }

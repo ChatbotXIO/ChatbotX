@@ -31,10 +31,7 @@ import { runWorker } from "../lib/shutdown"
 import { AIFileProcessingError } from "./handlers/ai-file-processing-error"
 import { analyzeImage } from "./handlers/analyze-image"
 import { editImageOutput } from "./handlers/edit-image"
-import {
-  isExpectedHeavyStepError,
-  isRetryableHeavyError,
-} from "./handlers/errors"
+import { isRetryableHeavyError } from "./handlers/errors"
 import { extractFallbackTextSnippets } from "./handlers/extract-text-from-file"
 import { generateImageOutput } from "./handlers/generate-image"
 import { processAIFile } from "./handlers/process-ai-file"
@@ -221,23 +218,22 @@ async function runHeavyStep(
       error: err,
     })
 
-    logger.error(
-      {
-        err: error,
-        conversationId: conversation.id,
-        contactInboxId: contactInbox.id,
-        jobId: job.id,
-        jobType: jobData.type,
-        workspaceId: conversation.workspaceId,
-        retryable: isRetryableHeavyError(err),
-      },
-      "Heavy step failed",
-    )
-
-    if (!isExpectedHeavyStepError(err) && isRetryableHeavyError(err)) {
+    const context = {
+      conversationId: conversation.id,
+      contactInboxId: contactInbox.id,
+      jobId: job.id,
+      jobType: jobData.type,
+      workspaceId: conversation.workspaceId,
+    }
+    if (isRetryableHeavyError(err)) {
+      logger.error(
+        { ...context, err: error, retryable: true },
+        "Heavy step failed",
+      )
       throw err
     }
 
+    logger.warn(context, "Heavy step reached the flow error branch")
     return { status: "error", errorMessage: error.message }
   }
 }

@@ -78,7 +78,7 @@ type ModelChoice = {
 /** The AI the calls are bound to, as the caller is told (`aiUsed`). */
 const usedOf = (config: AIAgentModelConfig): StudioPostOps["used"] => ({
   model: config.model,
-  provider: "kind" in config ? "openaiCompatible" : config.provider,
+  provider: "kind" in config ? config.kind : config.provider,
 })
 
 const opsFor = (
@@ -132,7 +132,11 @@ const prepareOps = async (
     workspaceId,
   })
   try {
-    const resolved = await resolveTranslationModel({ modelConfig, workspaceId })
+    const resolved = await resolveTranslationModel({
+      modelConfig,
+      workspaceId,
+      feature: "postStudio",
+    })
     return opsFor(reportingPaidCalls(resolved.model, paid), usedOf(modelConfig))
   } catch (error) {
     if (error instanceof TranslationIntegrationUnavailableError) {

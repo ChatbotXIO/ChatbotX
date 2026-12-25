@@ -157,7 +157,7 @@ const feedSettings = {
     .max(40)
     .nullable()
     .describe(
-      "The AI integration to write with (a provider name such as `openai`, or the id of an OpenAI-compatible integration). Give it with `aiModel`, or neither: the model chosen for Inbox translation is then used. Must belong to the workspace (422 `validation` on `aiIntegrationId` otherwise).",
+      "The AI integration to write with (a provider name such as `openai`, or the id of an OpenAI-compatible integration). Give it with `aiModel`, or neither: the saved Posts writing choice is then used, followed by the first connected BYOK integration. Use `aiPlatform` with `@default` or a chat model ID to spend AI credits per successful call, potentially once per network on every scheduled item. Must belong to the workspace (422 `validation` on `aiIntegrationId` otherwise).",
     ),
   aiModel: z
     .string()

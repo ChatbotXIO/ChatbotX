@@ -91,7 +91,7 @@ export async function toSettingsResource(
       ? {
           available,
           label:
-            "kind" in modelConfig ? "openaiCompatible" : modelConfig.provider,
+            "kind" in modelConfig ? modelConfig.kind : modelConfig.provider,
         }
       : null,
     enabledAt: settings?.enabledAt ?? null,

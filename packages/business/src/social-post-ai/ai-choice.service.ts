@@ -10,6 +10,7 @@ import { socialPostAiSettingsRepository } from "@chatbotx.io/database/repositori
 import {
   aiTextToSpeechModelTypes,
   aiTextToSpeechVoiceTypes,
+  platformSpeechVoices,
 } from "@chatbotx.io/flow-config"
 import {
   ELEVENLABS_DEFAULT_MODEL,
@@ -27,6 +28,10 @@ import {
   seedanceVendorOfModel,
 } from "@chatbotx.io/utils/video-models"
 import {
+  type AiPlatformWorkspaceStatus,
+  aiPlatformWorkspaceService,
+} from "../ai-platform/workspace-service"
+import {
   ChatbotXException,
   notFoundException,
   validationException,
@@ -40,11 +45,12 @@ import { integrationOpenAIService } from "../integration-openai/service"
 import { integrationOpenaiCompatibleService } from "../integration-openai-compatible/service"
 import { integrationOpenRouterService } from "../integration-openrouter/service"
 import { integrationSeedanceService } from "../integration-seedance/service"
-import { inboxTranslationSettingsService } from "../translation/settings-service"
+
 import {
   type AiModelChoice,
   isAiIntegrationId,
   modelConfigFromChoice,
+  PLATFORM_DEFAULT_MODEL,
   type PostAiCatalog,
   type PostAiOption,
   videoSettingsOf,
@@ -155,6 +161,7 @@ const CANNOT_DO_MESSAGE: Record<PostAiTask, string> = {
 }
 
 type Connected = {
+  platform?: AiPlatformWorkspaceStatus
   compatible: {
     defaultModel: string
     enabled: boolean
@@ -249,25 +256,64 @@ const assertUsableIntegration = (
   }
 }
 
-const choiceOfModelConfig = (config: AIAgentModelConfig): AiModelChoice =>
-  "kind" in config
-    ? { integrationId: config.integrationId, model: config.model }
-    : { integrationId: config.provider, model: config.model }
-
 type Context = {
   connected: Connected
   saved: PostAiChoices
-  /** The model chosen for Inbox translation, which Posts used before it had a choice of its own. */
-  translation: AIAgentModelConfig | null
 }
 
 const loadContext = async (workspaceId: string): Promise<Context> => {
-  const [connected, saved, translation] = await Promise.all([
+  const [connected, saved] = await Promise.all([
     loadConnected(workspaceId),
     socialPostAiSettingsRepository.findChoices(workspaceId),
-    inboxTranslationSettingsService.get(workspaceId),
   ])
-  return { connected, saved, translation: translation?.modelConfig ?? null }
+  return { connected, saved }
+}
+
+const taskCapability = {
+  write: "chat",
+  image: "imageGenerate",
+  voice: "textToSpeech",
+} as const
+
+const platformModels = (connected: Connected, task: PostAiTask) => {
+  const status = connected.platform
+  if (!(status?.enabled && status.available) || task === "video") {
+    return []
+  }
+  const capability = taskCapability[task]
+  return status.models.filter((entry) => {
+    if (!entry.capabilities.includes(capability)) {
+      return false
+    }
+    if (task === "voice") {
+      return (
+        status.provider === "openai" &&
+        entry.creditPrice.type === "perCall" &&
+        platformSpeechVoices(entry.providerModel || entry.model).length > 0
+      )
+    }
+    return (
+      task !== "image" ||
+      status.provider === "gemini" ||
+      status.provider === "openai"
+    )
+  })
+}
+
+const platformModelFor = (
+  connected: Connected,
+  task: PostAiTask,
+  model: string,
+  entries = platformModels(connected, task),
+) => {
+  if (task === "video") {
+    return
+  }
+  const id =
+    model === PLATFORM_DEFAULT_MODEL
+      ? connected.platform?.defaultModels[taskCapability[task]]
+      : model
+  return entries.find((entry) => entry.model === id)
 }
 
 /** What each task uses when nothing was chosen (or the choice is gone). */
@@ -308,11 +354,7 @@ const defaultChoice: Record<
       ? { integrationId: ELEVENLABS_PROVIDER, model: ELEVENLABS_DEFAULT_MODEL }
       : null
   },
-  write: ({ connected, translation }) => {
-    const translated = translation ? choiceOfModelConfig(translation) : null
-    if (translated && isConnected(connected, translated.integrationId)) {
-      return translated
-    }
+  write: ({ connected }) => {
     const provider = connectedProviderReaders
       .map((reader) => reader.provider)
       .find((candidate) => connected.providers[candidate])
@@ -332,6 +374,8 @@ const defaultChoice: Record<
 export type PostAiSource = "default" | "override" | "saved"
 
 export type PostAiResolved = {
+  platformFree?: boolean
+  platformModel?: AiPlatformWorkspaceStatus["models"][number]
   choice: PostAiChoice
   /** The saved choice that could not be used (its integration is gone), when the default replaced it. */
   replaced?: PostAiChoice
@@ -354,6 +398,26 @@ const pick = (props: {
   task: PostAiTask
 }): PostAiResolved | null => {
   const { context, override, task } = props
+  const selected = override ?? context.saved[task]
+  if (selected?.integrationId === "aiPlatform") {
+    const entry = platformModelFor(context.connected, task, selected.model)
+    if (!entry) {
+      if (override) {
+        throw validationException(
+          "model",
+          "AI Platform model is unavailable for this task.",
+        )
+      }
+      // A saved Platform choice never silently changes billing source.
+      return null
+    }
+    return {
+      choice: selected,
+      source: override ? "override" : "saved",
+      platformModel: entry,
+      platformFree: context.connected.platform?.free,
+    }
+  }
   if (override) {
     assertUsableIntegration(context.connected, override.integrationId, task)
     return {
@@ -423,19 +487,66 @@ const optionsFor = (
   const connectedProviders = connectedProviderReaders
     .map((reader) => reader.provider)
     .filter((provider) => connected.providers[provider])
+  const platformOptions = (task: PostAiTask): PostAiOptionGroup[] => {
+    const entries = platformModels(connected, task)
+    if (!entries.length) {
+      return []
+    }
+    const current = platformModelFor(
+      connected,
+      task,
+      PLATFORM_DEFAULT_MODEL,
+      entries,
+    )
+    const option = (
+      entry: AiPlatformWorkspaceStatus["models"][number],
+    ): PostAiOption => ({
+      value: entry.model,
+      label: entry.name || entry.model,
+      ...(task === "voice"
+        ? {
+            voices: [
+              ...platformSpeechVoices(entry.providerModel || entry.model),
+            ],
+          }
+        : {}),
+      ...(entry.creditPrice.type === "perCall"
+        ? { creditsPerCall: entry.creditPrice.perCall }
+        : {}),
+    })
+    const models = entries.map(option)
+    if (current) {
+      models.unshift({
+        ...option(current),
+        value: PLATFORM_DEFAULT_MODEL,
+        label: `Default (${current.name || current.model})`,
+      })
+    }
+    return [
+      {
+        integrationId: "aiPlatform",
+        label: "AI Platform",
+        models,
+        ...(task === "voice" ? { voices: VOICES } : {}),
+      },
+    ]
+  }
   return {
-    image: connectedProviders.flatMap((provider) => {
-      const models = catalog.image[provider]
-      return models
-        ? [
-            {
-              integrationId: provider,
-              label: catalog.chat[provider].label,
-              models,
-            },
-          ]
-        : []
-    }),
+    image: [
+      ...platformOptions("image"),
+      ...connectedProviders.flatMap((provider) => {
+        const models = catalog.image[provider]
+        return models
+          ? [
+              {
+                integrationId: provider,
+                label: catalog.chat[provider].label,
+                models,
+              },
+            ]
+          : []
+      }),
+    ],
     video: connected.seedance
       ? [
           {
@@ -449,6 +560,7 @@ const optionsFor = (
         ]
       : [],
     voice: [
+      ...platformOptions("voice"),
       ...(connectedProviders.includes(VOICE_PROVIDER)
         ? [
             {
@@ -475,6 +587,7 @@ const optionsFor = (
         : []),
     ],
     write: [
+      ...platformOptions("write"),
       ...connectedProviders.map((provider) => ({
         integrationId: provider,
         label: catalog.chat[provider].label,
@@ -568,13 +681,17 @@ class PostAiChoiceService {
     task: PostAiTask
     workspaceId: string
   }): Promise<PostAiResolved | null> {
-    const resolved = pick({
-      context: await loadContext(props.workspaceId),
-      override: props.override,
-      task: props.task,
-    })
-    return props.task === "voice"
-      ? await withElevenLabsVoice(resolved, props.workspaceId)
+    const { workspaceId, task, override } = props
+    const context = await loadContext(workspaceId)
+    const selected = override ?? context.saved[task]
+    if (selected?.integrationId === "aiPlatform") {
+      context.connected.platform = await aiPlatformWorkspaceService.getStatus({
+        workspaceId,
+      })
+    }
+    const resolved = pick({ context, override, task })
+    return task === "voice"
+      ? await withElevenLabsVoice(resolved, workspaceId)
       : resolved
   }
 
@@ -591,6 +708,15 @@ class PostAiChoiceService {
     }
   > {
     const context = await loadContext(workspaceId)
+    if (
+      Object.values(context.saved).some(
+        (choice) => choice?.integrationId === "aiPlatform",
+      )
+    ) {
+      context.connected.platform = await aiPlatformWorkspaceService.getStatus({
+        workspaceId,
+      })
+    }
     return {
       image: pick({ context, task: "image" }),
       search: pickSearch(context),
@@ -608,7 +734,11 @@ class PostAiChoiceService {
     catalog: PostAiCatalog
     workspaceId: string
   }): Promise<Record<PostAiTask, PostAiTaskState>> {
-    const context = await loadContext(props.workspaceId)
+    const [context, platform] = await Promise.all([
+      loadContext(props.workspaceId),
+      aiPlatformWorkspaceService.getStatus({ workspaceId: props.workspaceId }),
+    ])
+    context.connected.platform = platform
     const options = optionsFor(context.connected, props.catalog)
     const voice = await withElevenLabsVoice(
       pick({ context, task: "voice" }),
@@ -664,19 +794,28 @@ class PostAiChoiceService {
   }): Promise<boolean> {
     const { catalog, choice, task, workspaceId } = props
     const connected = await loadConnected(workspaceId)
-    assertUsableIntegration(connected, choice.integrationId, task)
+    if (choice.integrationId === "aiPlatform") {
+      connected.platform = await aiPlatformWorkspaceService.getStatus({
+        workspaceId,
+      })
+    } else {
+      assertUsableIntegration(connected, choice.integrationId, task)
+    }
     const group = optionsFor(connected, catalog)[task].find(
       (candidate) => candidate.integrationId === choice.integrationId,
     )
+    const model = group?.models.find((item) => item.value === choice.model)
+    if (choice.integrationId === "aiPlatform" && !model) {
+      throw validationException(
+        "model",
+        "AI Platform model is unavailable for this task.",
+      )
+    }
     const hasModelList =
       aiAgentProviders.safeParse(choice.integrationId).success ||
       choice.integrationId === ELEVENLABS_PROVIDER ||
       choice.integrationId === SEEDANCE_PROVIDER
-    if (
-      !(choice.model.trim() && group) ||
-      (hasModelList &&
-        !group.models.some((model) => model.value === choice.model))
-    ) {
+    if (!(choice.model.trim() && group) || (hasModelList && !model)) {
       throw validationException(
         "model",
         "This model does not belong to that AI integration.",
@@ -709,6 +848,7 @@ class PostAiChoiceService {
             voice: await parseVoice({
               integrationId: choice.integrationId,
               voice: choice.voice,
+              allowedVoices: model?.voices,
               workspaceId,
             }),
           }
@@ -726,6 +866,7 @@ class PostAiChoiceService {
 
 /** An OpenAI voice name from the list, or an id of a voice in the seller's ElevenLabs account. */
 const parseVoice = async (props: {
+  allowedVoices?: readonly string[]
   integrationId: string
   voice: string | undefined
   workspaceId: string
@@ -746,9 +887,14 @@ const parseVoice = async (props: {
     }
     return props.voice
   }
-  const parsed = aiTextToSpeechVoiceTypes.safeParse(
-    props.voice ?? DEFAULT_VOICE,
-  )
+  const voice = props.voice ?? DEFAULT_VOICE
+  if (props.allowedVoices && !props.allowedVoices.includes(voice)) {
+    throw validationException(
+      "voice",
+      "Voice unavailable for this speech model.",
+    )
+  }
+  const parsed = aiTextToSpeechVoiceTypes.safeParse(voice)
   if (!parsed.success) {
     throw validationException(
       "voice",
@@ -833,13 +979,20 @@ export async function resolvePostAiSearchModel(props: {
 export async function assertVoiceName(props: {
   voiceName: string
   workspaceId: string
+  resolved?: PostAiResolved
 }): Promise<void> {
-  const resolved = await postAiChoiceService.resolve({
-    task: "voice",
-    workspaceId: props.workspaceId,
-  })
+  const resolved =
+    props.resolved ??
+    (await postAiChoiceService.resolve({
+      task: "voice",
+      workspaceId: props.workspaceId,
+    }))
   if (resolved) {
+    const entry = resolved.platformModel
     await parseVoice({
+      allowedVoices: entry
+        ? platformSpeechVoices(entry.providerModel || entry.model)
+        : undefined,
       integrationId: resolved.choice.integrationId,
       voice: props.voiceName,
       workspaceId: props.workspaceId,
@@ -854,7 +1007,7 @@ export async function assertVoiceName(props: {
 export type PostAiImageModel = {
   modelId: string
   /** A connected provider that can draw (an OpenAI-compatible integration cannot). */
-  provider: AIAgentProvider
+  provider: AIAgentProvider | "aiPlatform"
 }
 
 /** The AI that draws images for a post, or `null` when none can (see `postAiChoiceService.resolve`). */
@@ -865,6 +1018,9 @@ export async function resolvePostAiImageModel(props: {
     task: "image",
     workspaceId: props.workspaceId,
   })
+  if (resolved?.platformModel) {
+    return { provider: "aiPlatform", modelId: resolved.platformModel.model }
+  }
   const provider = aiAgentProviders.safeParse(resolved?.choice.integrationId)
   return resolved && provider.success
     ? { modelId: resolved.choice.model, provider: provider.data }

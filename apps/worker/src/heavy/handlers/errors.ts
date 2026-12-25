@@ -1,3 +1,4 @@
+import { isBillingError, isInvalidApiKeyError } from "@chatbotx.io/ai"
 import { UnrecoverableError } from "bullmq"
 import { z } from "zod"
 
@@ -43,6 +44,11 @@ export function isRetryableHeavyError(error: unknown): boolean {
     return metadata.retryable
   }
 
+  // The SDK can wrap a billing 429 or a rejected key in a RetryError.
+  if (isBillingError(error) || isInvalidApiKeyError(error)) {
+    return false
+  }
+
   const status =
     metadata?.status ?? metadata?.statusCode ?? metadata?.httpStatusCode
   if (status !== undefined) {
@@ -50,10 +56,4 @@ export function isRetryableHeavyError(error: unknown): boolean {
   }
 
   return metadata?.code ? transientCodes.has(metadata.code.toUpperCase()) : true
-}
-
-export function isExpectedHeavyStepError(
-  error: unknown,
-): error is ExpectedHeavyStepError {
-  return error instanceof ExpectedHeavyStepError
 }

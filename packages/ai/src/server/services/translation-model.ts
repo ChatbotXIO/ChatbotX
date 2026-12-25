@@ -1,3 +1,4 @@
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { integrationOpenaiCompatibleService } from "@chatbotx.io/business/integration-openai-compatible/service"
 import {
   type AIAgentModelConfig,
@@ -6,6 +7,7 @@ import {
 import type { LanguageModel } from "ai"
 import { createAIModelInstance, getAIIntegrationInDB } from "../factory"
 import { createOpenaiCompatibleModelInstance } from "../openai-compatible"
+import { createPlatformLanguageModel } from "../platform/language-model"
 
 /**
  * The configured AI integration is missing, disabled, in another workspace, or
@@ -38,6 +40,7 @@ export type ResolvedTranslationModel = {
  * disabled integration surfaces here instead of at save time.
  */
 export async function resolveTranslationModel(props: {
+  feature?: "postStudio" | "postWriter" | "feedPostWriter"
   workspaceId: string
   modelConfig: AIAgentModelConfig | null | undefined
 }): Promise<ResolvedTranslationModel> {
@@ -47,6 +50,26 @@ export async function resolveTranslationModel(props: {
     throw new TranslationIntegrationUnavailableError("model not configured")
   }
   const config = parsed.data
+
+  if ("kind" in config && config.kind === "aiPlatform") {
+    try {
+      const platform = await createPlatformLanguageModel({
+        workspaceId,
+        capability: "chat",
+        feature: props.feature ?? "inboxTranslation",
+        modelId: config.model,
+      })
+      return {
+        model: platform.model,
+        modelId: `aiPlatform/${platform.modelId}`,
+      }
+    } catch (error) {
+      if (!isAiPlatformError(error)) {
+        throw error
+      }
+      throw new TranslationIntegrationUnavailableError(error.reason)
+    }
+  }
 
   // The integration reads stay outside `buildModel`: a database or network
   // error there is transient and must reach the caller as itself (the job

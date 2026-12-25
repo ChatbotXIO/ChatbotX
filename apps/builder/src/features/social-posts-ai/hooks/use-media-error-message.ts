@@ -21,6 +21,7 @@ export const useMediaErrorMessage = (
 ): ((code: string) => string) => {
   const t = useTranslations()
   const messages: Record<string, string> = {
+    creditsExhausted: t("aiPlatform.errors.creditsExhausted"),
     aiDailyLimitReached: t("composer.aiErrors.dailyLimit"),
     contentRejected: t("socialPostsAi.media.errors.contentRejected"),
     imageModelUnavailable: t(

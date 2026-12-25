@@ -17,19 +17,17 @@ export async function processPostStudioJob(
   job: PostStudioJobData,
   handlers: Readonly<Partial<Record<PostStudioJobAction, PostStudioHandler>>>,
   attemptsMade: number,
-): Promise<void> {
+) {
   const handler = handlers[job.type]
   if (!handler) {
     // BullMQ never retries (one attempt), so this fails the job and logs it.
     throw new UnrecoverableError(`Unknown post studio action: ${job.type}`)
   }
   const { workspaceId } = job.data
-  await withBlockedOwnerGuard(workspaceId, async () => {
-    await runJobWithAuditContext(
+  return await withBlockedOwnerGuard(workspaceId, () =>
+    runJobWithAuditContext(
       { source: `post-studio:${job.type}`, workspaceId },
-      async () => {
-        await handler(job.data, attemptsMade)
-      },
-    )
-  })
+      async () => await handler(job.data, attemptsMade),
+    ),
+  )
 }

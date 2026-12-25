@@ -3,7 +3,7 @@ import { createDeepSeek } from "@ai-sdk/deepseek"
 import { createGoogle } from "@ai-sdk/google"
 import { createOpenAI } from "@ai-sdk/openai"
 import { createOpenRouter } from "@openrouter/ai-sdk-provider"
-import { type AIProvider, aiProviders } from "../schemas"
+import { type AIByokProvider, aiProviders } from "../schemas"
 import { createMuse } from "./muse"
 
 /**
@@ -17,9 +17,9 @@ export const providerSdkFactories = {
   [aiProviders.enum.deepseek]: createDeepSeek,
   [aiProviders.enum.openrouter]: createOpenRouter,
   [aiProviders.enum.muse]: createMuse,
-} as const satisfies Record<AIProvider, unknown>
+} as const satisfies Record<AIByokProvider, unknown>
 
-const providerApiKeyEnvVar: Partial<Record<AIProvider, string>> = {
+const providerApiKeyEnvVar: Partial<Record<AIByokProvider, string>> = {
   [aiProviders.enum.openai]: "OPENAI_API_KEY",
   [aiProviders.enum.gemini]: "GOOGLE_GENERATIVE_AI_API_KEY",
   [aiProviders.enum.claude]: "ANTHROPIC_API_KEY",
@@ -28,7 +28,7 @@ const providerApiKeyEnvVar: Partial<Record<AIProvider, string>> = {
   [aiProviders.enum.muse]: "MODEL_API_KEY",
 }
 
-export const getAIProviderInstance = (provider: AIProvider) => {
+export const getAIProviderInstance = (provider: AIByokProvider) => {
   const createProvider = providerSdkFactories[provider]
   const envVar = providerApiKeyEnvVar[provider]
   if (!envVar) {

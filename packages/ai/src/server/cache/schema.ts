@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { MAX_SUMMARY_LENGTH } from "../../constants"
+
 export const aiMessageSchema = z.object({
   role: z.enum(["system", "user", "assistant", "tool"]),
   messageId: z.string().optional(),
@@ -34,7 +36,11 @@ export const aiMessageSchema = z.object({
 
 export const aiContextSchema = z.object({
   markerMessageId: z.string().nullable().default(null),
-  summary: z.string().max(1000).default(""),
+  summary: z.string().max(MAX_SUMMARY_LENGTH).default(""),
+  // Inbox reads replay a sliding DB window. Only suppress IDs actually consumed,
+  // since some earlier messages may still be waiting for a different reply job.
+  summarizedMessageIds: z.array(z.string()).default([]),
+  summaryRetryAfter: z.number().default(0),
   history: z.array(aiMessageSchema).default([]),
   // Next `seq` value to assign to a newly-appended history entry. Always
   // `>= history.length`; kept as an explicit counter (not re-derived from

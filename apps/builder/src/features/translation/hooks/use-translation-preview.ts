@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useWorkspaceId } from "@/hooks/routing"
 import { previewTranslationAction } from "../actions/preview-text.action"
+import { TRANSLATION_API_ERRORS } from "../schema/errors"
 
 export type TranslationPreview =
   | { status: "idle" }
@@ -21,7 +22,7 @@ export type TranslationPreview =
       sourceText: string
       language: string
     }
-  | { status: "failed" }
+  | { status: "failed"; creditsExhausted?: boolean }
 
 /**
  * The composer's translation preview. It never translates while the agent types:
@@ -71,7 +72,12 @@ export function useTranslationPreview(props: {
               sourceText,
               language,
             }
-          : { status: "failed" },
+          : {
+              status: "failed",
+              creditsExhausted:
+                result?.serverError ===
+                TRANSLATION_API_ERRORS.creditsExhausted.message,
+            },
       )
     } catch {
       if (request === latestRequest.current) {

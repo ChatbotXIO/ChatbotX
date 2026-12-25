@@ -36,7 +36,12 @@ export async function markEmbeddingChunkFailed(input: {
     return
   }
   try {
-    await aiFileService.markEmbeddingFailed({ embeddingId, workspaceId })
+    await aiFileService.markEmbeddingFailed({
+      embeddingId,
+      workspaceId,
+      runId: jobData.data.runId,
+      modelKey: jobData.data.modelKey,
+    })
   } catch (error) {
     logger.error(
       { err: normalizeError(error), embeddingId, workspaceId },

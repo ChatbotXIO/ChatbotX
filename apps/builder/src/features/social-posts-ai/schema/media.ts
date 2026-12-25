@@ -64,7 +64,7 @@ const createImageMedia = z.strictObject({
     .max(MAX_IMAGE_PROMPT_CHARS)
     .optional()
     .describe(
-      "The whole description of the image, written by you: the AI does not write a prompt from the post `text` and the page profile. Omit to let the AI decide. Sent to the AI provider, which is the workspace's own AI integration. A `style` is added to it. When `direction` is also sent, `prompt` wins and `direction` is ignored.",
+      "The whole description of the image, written by you: the AI does not write a prompt from the post `text` and the page profile. Omit to let the AI decide. Sent to the AI provider, which is the selected AI integration or AI Platform credits. A `style` is added to it. When `direction` is also sent, `prompt` wins and `direction` is ignored.",
     ),
   direction: z
     .string()
@@ -330,7 +330,7 @@ export const mediaJobResource = z.object({
         .enum(voiceSkippedReasons)
         .optional()
         .describe(
-          "Set when a video was asked to have a voice-over but was made without sound: `voiceNotConnected` (no OpenAI or ElevenLabs), `voiceTextTooLong` (a sentence is longer than the model reads), `voiceKeyInvalid` (the key was rejected: connect it again), `voiceQuotaExceeded` (the ElevenLabs credits or daily limit are used up), `voiceNotFound` (the voice is no longer in the account), `voiceRateLimited` (ElevenLabs was busy), `voiceFailed` (any other failure).",
+          "Set when a video was asked to have a voice-over but was made without sound: `voiceNotConnected` (no compatible speech provider), `voiceCreditsExhausted` (AI Platform ran out of credits), `voiceTextTooLong` (a sentence is longer than the model reads), `voiceKeyInvalid` (the key was rejected: connect it again), `voiceQuotaExceeded` (the ElevenLabs credits or daily limit are used up), `voiceNotFound` (the voice is no longer in the account), `voiceRateLimited` (ElevenLabs was busy), `voiceFailed` (any other failure).",
         ),
     })
     .describe("`done` of `total` scenes, slides or images finished."),

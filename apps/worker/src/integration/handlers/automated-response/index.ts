@@ -35,6 +35,7 @@ import type { AIJobProcessAutomatedResponse } from "@chatbotx.io/worker-config"
 import type { ModelMessage } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { sendTypingToChannel } from "../../../chat/handlers/send-message"
+import { orderAutoReplyModels } from "../../../lib/ai/auto-reply-models"
 import { detectConversationAndContactInbox } from "../../../lib/db"
 import { logger } from "../../../lib/logger"
 import { TRIGGER_MESSAGE_LOOKBACK_MS } from "../shared/trigger-message"
@@ -45,6 +46,7 @@ import {
   shouldStopAutomatedResponseAfterGlobalRouter,
 } from "./global-router"
 import { replyWithMatchingProducts } from "./product-search"
+import { RetryableReplyReadError, rethrowReplyReadError } from "./reply-read"
 import { runAgentReply } from "./run-agent-reply"
 
 const SUPPORTED_DOCUMENT_MIME_TYPES = new Set<string>([
@@ -76,6 +78,7 @@ export async function processAutomatedResponse(
     })
 
   const workspace = await workspaceService.findById({
+    fresh: true,
     id: conversation.workspaceId,
   })
   if (!workspaceService.isActiveNow(workspace)) {
@@ -197,10 +200,13 @@ export async function processAutomatedResponse(
   }
 
   try {
-    const aiAgent = await aiAgentService.findDefault(conversation.workspaceId)
+    const aiAgent = await aiAgentService
+      .findDefault(conversation.workspaceId)
+      .catch(rethrowReplyReadError)
 
     if (!aiAgent) {
       const defaultReplyResult = await triggerDefaultReplyFlow({
+        retryLookup: true,
         workspaceId: conversation.workspaceId,
         defaultReplyFlowId: workspace.defaultReply,
         defaultReplyFrequency,
@@ -248,7 +254,10 @@ export async function processAutomatedResponse(
       return
     }
 
-    const aiAgentModels = aiAgentProviderModels.parse(aiAgent.models)
+    const aiAgentModels = orderAutoReplyModels(
+      aiAgentProviderModels.parse(aiAgent.models),
+      workspace,
+    )
     const isAnsweredByAnotherJob = await claimMessagesForReply({
       conversation,
       contactInbox,
@@ -313,6 +322,7 @@ export async function processAutomatedResponse(
       const refreshedContext =
         newMessages.length > 0
           ? await aiContextService.appendHistory({
+              agentId: aiAgent.id,
               conversationId: conversation.id,
               newMessages,
             })
@@ -492,7 +502,11 @@ export async function processAutomatedResponse(
       },
       "[automated-response] triggerAutomatedResponse failed",
     )
-    if (isMessageStorageError(error) || error instanceof ReplyClaimError) {
+    if (
+      isMessageStorageError(error) ||
+      error instanceof ReplyClaimError ||
+      error instanceof RetryableReplyReadError
+    ) {
       throw error
     }
   }

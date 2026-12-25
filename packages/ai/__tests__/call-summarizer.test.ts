@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   createAIModelInstance: vi.fn(),
 }))
 
+const platformModel = vi.hoisted(() => vi.fn())
+vi.mock("../src/server/platform/language-model", () => ({
+  createPlatformLanguageModel: platformModel,
+}))
 vi.mock("ai", () => ({
   generateText: mocks.generateText,
   Output: { object: mocks.outputObject },
@@ -100,5 +104,23 @@ describe("generateCallSummary", () => {
     })
 
     await expect(summarize()).rejects.toBe(schemaError)
+  })
+})
+
+test("summarizes with the default tenant chat model and rejects blank summaries", async () => {
+  platformModel.mockResolvedValue({ model: "wrapped" })
+  mocks.generateText.mockResolvedValue({
+    output: { summary: " ", keyPoints: null, actionItems: null },
+  })
+  await expect(
+    generateCallSummary({
+      workspaceId: "w",
+      provider: "aiPlatform",
+      transcriptText: "Hello",
+    }),
+  ).rejects.toThrow("Empty call summary")
+  expect(platformModel).toHaveBeenCalledWith({
+    workspaceId: "w",
+    capability: "chat",
   })
 })

@@ -1,4 +1,5 @@
 import { getAuditActor } from "@chatbotx.io/business/audit"
+import { APICallError, RetryError } from "ai"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import { AIFileProcessingError } from "../src/heavy/handlers/ai-file-processing-error"
 
@@ -884,16 +885,41 @@ describe("heavy worker", () => {
       contactId: "contact-1",
       error,
     })
-    expect(mocks.loggerError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        conversationId: "conversation-1",
-        contactInboxId: "contact-inbox-1",
-        err: expect.objectContaining({ message: "AI integration not found" }),
-        jobId: "job-1",
-        jobType: "aiGenerateImage",
-        workspaceId: "workspace-1",
-      }),
-      "Heavy step failed",
+    expect(mocks.loggerError).not.toHaveBeenCalled()
+  })
+
+  const provider429 = (code: string) =>
+    new APICallError({
+      message: code,
+      url: "https://example.invalid",
+      requestBodyValues: {},
+      statusCode: 429,
+      responseBody: JSON.stringify({ error: { code } }),
+    })
+  const billing = provider429("credit_balance_exhausted")
+  test.each([
+    billing,
+    new RetryError({
+      reason: "maxRetriesExceeded",
+      message: "Failed after 3 attempts",
+      errors: [billing, billing, billing],
+    }),
+  ])("routes a billing refusal to the flow error branch ($name)", async (error) => {
+    mocks.generateImageOutput.mockRejectedValueOnce(error)
+    await expect(
+      mocks.processJob?.(buildGenerateImageJob()),
+    ).resolves.toMatchObject({ status: "error" })
+    expect(mocks.recordHeavyAIStepProviderError).toHaveBeenCalledWith(
+      expect.objectContaining({ error, workspaceId: "workspace-1" }),
+    )
+    expect(mocks.loggerError).not.toHaveBeenCalled()
+  })
+
+  test("a temporary 429 still retries", async () => {
+    const error = provider429("slow_down")
+    mocks.generateImageOutput.mockRejectedValueOnce(error)
+    await expect(mocks.processJob?.(buildGenerateImageJob())).rejects.toBe(
+      error,
     )
   })
 

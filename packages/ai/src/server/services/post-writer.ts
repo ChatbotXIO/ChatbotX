@@ -79,6 +79,7 @@ const DEFAULT_HASHTAG_COUNT = 3
 
 /** A provider failure, in the codes the post-writing service stores and replays. */
 export type PostWriterFailureCode =
+  | "creditsExhausted"
   | "integrationUnavailable"
   | "providerError"
   | "rateLimited"
@@ -1004,6 +1005,7 @@ export const toProviderFailure = (error: unknown): PostWriterFailureCode => {
   switch (code) {
     case "timeout":
     case "rateLimited":
+    case "creditsExhausted":
     case "integrationUnavailable":
       return code
     default:

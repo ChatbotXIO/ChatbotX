@@ -1,3 +1,4 @@
+import { workspaceService } from "@chatbotx.io/business"
 import type {
   AIAgentModel,
   ContactInboxModel,
@@ -41,6 +42,12 @@ const tryAcquireMock = vi.hoisted(() =>
 const releaseMock = vi.hoisted(() => vi.fn(async () => undefined))
 
 vi.mock("@chatbotx.io/business", () => ({
+  workspaceService: {
+    findById: vi.fn().mockResolvedValue({
+      aiPlatformEnabled: false,
+      aiPlatformAutoReply: false,
+    }),
+  },
   flowService: { findBy: findByFlowMock },
   integrationOpenaiCompatibleService: {
     findByWorkspaceIdAndId: vi.fn(),
@@ -550,6 +557,20 @@ describe("triggerDefaultReplyFlow", () => {
 // ---------------------------------------------------------------------------
 
 describe("replyByAI — default reply flow fallback", () => {
+  test("marks a failed workspace refresh for retry before the first provider call", async () => {
+    const cause = Object.assign(new Error("too many clients already"), {
+      code: "53300",
+    })
+    vi.mocked(workspaceService.findById).mockRejectedValueOnce(
+      new Error("Failed query", { cause }),
+    )
+    await expect(
+      replyByAI({ ...baseProps, aiAgent: makeAIAgent() }),
+    ).rejects.toThrow("Reply lookup failed (53300)")
+    expect(streamText).not.toHaveBeenCalled()
+    expect(integrationQueueAddMock).not.toHaveBeenCalled()
+  })
+
   test("resolves queued-message variables in the AI agent prompt", async () => {
     await replyByAI({
       ...baseProps,

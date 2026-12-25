@@ -141,6 +141,7 @@ export const aiFileProcessingRunErrorCodes = z.enum([
   "fileUnreadable",
   "noExtractableContent",
   "noEmbeddingProvider",
+  "creditsExhausted",
   "enqueueFailed",
   "unknown",
 ])
@@ -226,11 +227,42 @@ export type AIAgentOpenaiCompatibleProviderModel = z.infer<
   typeof aiAgentOpenaiCompatibleProviderModel
 >
 
-export const aiAgentModelConfig = z.union([
+/**
+ * A model of the platform's AI (paid with the owner's AI credits). The key,
+ * provider and price come from the AI Platform at run time, never from here.
+ * `model: ""` = the platform's default model for the use.
+ */
+export const aiAgentPlatformModel = z.object({
+  kind: z.literal("aiPlatform"),
+  model: z
+    .string()
+    .trim()
+    .max(255)
+    .describe(
+      "AI Platform model id. Empty = the platform's default model for this use.",
+    ),
+})
+export type AIAgentPlatformModel = z.infer<typeof aiAgentPlatformModel>
+
+/** A model on the workspace's own key: a built-in provider or OpenAI-compatible. */
+export const aiAgentByokModelConfig = z.union([
   aiAgentProviderModel,
   aiAgentOpenaiCompatibleProviderModel,
 ])
+export type AIAgentByokModelConfig = z.infer<typeof aiAgentByokModelConfig>
+
+export const aiAgentModelConfig = z.union([
+  aiAgentProviderModel,
+  aiAgentOpenaiCompatibleProviderModel,
+  aiAgentPlatformModel,
+])
 export type AIAgentModelConfig = z.infer<typeof aiAgentModelConfig>
+
+/** The one guard for the AI Platform element of a model chain. */
+export const isAiPlatformModelConfig = (
+  config: AIAgentModelConfig,
+): config is AIAgentPlatformModel =>
+  "kind" in config && config.kind === "aiPlatform"
 
 export const aiAgentProviderModels = z.array(aiAgentModelConfig).catch([])
 export type AIAgentProviderModels = z.infer<typeof aiAgentProviderModels>

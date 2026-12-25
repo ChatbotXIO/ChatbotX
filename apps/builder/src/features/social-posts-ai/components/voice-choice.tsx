@@ -56,6 +56,9 @@ export const VoiceChoice = ({
   const [picked, setProvider] = useState<string | null>(null)
   const provider = picked ?? active
   const group = groups.find((item) => item.integrationId === provider)
+  const selectedModel =
+    group?.models.find((option) => option.value === current?.model) ??
+    group?.models[0]
   const choose = (voice: PickedVoice) => {
     onPick(voice)
     // A voice is saved together with the AI that reads it: the choice service
@@ -106,6 +109,7 @@ export const VoiceChoice = ({
         />
       ) : (
         <VoicePicker
+          allowedVoices={selectedModel?.voices}
           disabled={disabled}
           onPick={(voice) => choose({ id: voice, name: voice })}
           value={value}

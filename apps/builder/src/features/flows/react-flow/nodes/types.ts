@@ -1,4 +1,5 @@
 import type { ListInboxesResponse } from "@chatbotx.io/business"
+import type { PlatformAiCapability } from "@chatbotx.io/business/ai-platform/client"
 import type {
   ChooseChannelStepSchema,
   StepType,
@@ -30,10 +31,21 @@ export type FlowMenuData = {
   waFlows?: WhatsappFlowResource[]
 }
 
+/**
+ * The AI Platform as the step menu needs it: set only when the workspace has
+ * turned it on and its tenant offers it (`provider` = the active provider,
+ * `capabilities` = what it can do with an enabled model).
+ */
+export type MenuAiPlatform = {
+  provider: string
+  capabilities: readonly PlatformAiCapability[]
+} | null
+
 export type MenuData = {
   inboxes: ListInboxesResponse["data"]
   inboxesStatus: QueryStatus
   templates: FlowTemplateMenuData
   flows: FlowMenuData
   beforeStep: ChooseChannelStepSchema
+  aiPlatform?: MenuAiPlatform
 }

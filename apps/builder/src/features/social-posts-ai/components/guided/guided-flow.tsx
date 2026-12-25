@@ -470,6 +470,7 @@ const GuidedFlowRun = ({
             maxScenes: ai.limits.maxScenes,
             savedVoice: ai.aiInUse?.voice?.voice,
             savedVoiceName: ai.aiInUse?.voice?.voiceName,
+            voiceCreditsPerCall: ai.aiInUse?.voice?.creditsPerCall,
           }}
           blockedNames={issues.flatMap((issue) =>
             issue.code === MEDIA_ISSUE && issue.destinationId !== null

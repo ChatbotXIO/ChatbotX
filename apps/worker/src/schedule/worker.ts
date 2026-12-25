@@ -52,6 +52,7 @@ import { maintainLeaderboardPartitions } from "./handlers/maintain-leaderboard-p
 import { maintainMacPartitions } from "./handlers/maintain-mac-partitions"
 import { materializeRecurringBroadcasts } from "./handlers/materialize-recurring-broadcasts"
 import { materializeSocialPostRecurrences } from "./handlers/materialize-social-post-recurrences"
+import { runPlatformAiChargeSweep } from "./handlers/platform-ai-charge-sweep"
 import { pollSmtpInboxes } from "./handlers/poll-smtp-inboxes"
 import { prepareBroadcast } from "./handlers/prepare-broadcast"
 import { processBroadcastContacts } from "./handlers/process-broadcast-contacts"
@@ -67,6 +68,7 @@ import { purgeExpiredConnectSessions } from "./handlers/purge-expired-connect-se
 import { purgeExpiredContactExports } from "./handlers/purge-expired-contact-exports"
 import { purgeExpiredOAuthTokens } from "./handlers/purge-expired-oauth-tokens"
 import { purgeInboundWebhookRequests } from "./handlers/purge-inbound-webhook-requests"
+import { purgePlatformAiUsage } from "./handlers/purge-platform-ai-usage"
 import { purgeWhatsappSignupSessions } from "./handlers/purge-whatsapp-signup-sessions"
 import { purgeWorkspaces } from "./handlers/purge-workspaces"
 import { reconcileBroadcasts } from "./handlers/reconcile-broadcasts"
@@ -363,6 +365,20 @@ async function startScheduleWorker() {
             // excludes schedule crons other than the two broadcast handlers).
             case ScheduleJobData.purgeErrorLogs:
               await purgeErrorLogs()
+              return
+
+            // Global retention (all tenants), not workspace-scoped: no
+            // `withBlockedOwnerGuard` / `isBlockedJob`.
+            case ScheduleJobData.recoverPlatformAiCharges:
+              await runPlatformAiChargeSweep("recover")
+              return
+
+            case ScheduleJobData.purgePlatformAiCharges:
+              await runPlatformAiChargeSweep("purge")
+              return
+
+            case ScheduleJobData.purgePlatformAiUsage:
+              await purgePlatformAiUsage()
               return
 
             // Not workspace-scoped (the jobs they enqueue are guarded in the

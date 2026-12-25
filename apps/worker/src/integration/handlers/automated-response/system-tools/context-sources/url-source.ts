@@ -1,3 +1,4 @@
+import { conversationEmbeddingService } from "@chatbotx.io/business"
 import {
   aiConversationSourceStatuses,
   aiConversationSourceTypes,
@@ -29,7 +30,7 @@ import type {
 
 const URL_SOURCE_TYPE = aiConversationSourceTypes.enum.url
 const DEFAULT_TOP_K = 5
-const STALE_PROCESSING_THRESHOLD_MS = 5 * 60 * 1000
+
 const PROCESS_SOURCE_JOB_ID_PREFIX = AIJobAction.processConversationSource
 const MAX_SOURCE_KEY_LENGTH = 500
 
@@ -38,8 +39,8 @@ export const urlMetadataSchema = z.object({ url: z.string() }).passthrough()
 const sourceRepo = createConversationSourceRepository()
 const embeddingRepo = createConversationEmbeddingRepository()
 
-function buildUrlSourceKey(url: string): string {
-  return `url:${url}`.slice(0, MAX_SOURCE_KEY_LENGTH)
+function buildUrlSourceKey(url: string, conversationId: string): string {
+  return `url:${conversationId}:${url}`.slice(0, MAX_SOURCE_KEY_LENGTH)
 }
 
 function getProcessSourceJobId(source: ResolvedConversationSource["source"]) {
@@ -58,6 +59,8 @@ async function enqueueConversationSource(
 
   await aiAgentQueue.add(AIJobAction.processConversationSource, payload, {
     jobId: getProcessSourceJobId(source),
+    removeOnComplete: true,
+    removeOnFail: true,
   })
 }
 
@@ -77,7 +80,7 @@ async function resolveUrlSource(
 
   if (input.sourceHint?.trim()) {
     const url = input.sourceHint.trim()
-    const sourceKey = buildUrlSourceKey(url)
+    const sourceKey = buildUrlSourceKey(url, input.conversationId)
 
     const existingSource = await sourceRepo.findByKey({
       workspaceId: input.workspaceId,
@@ -85,7 +88,14 @@ async function resolveUrlSource(
       sourceKey,
     })
 
-    if (!existingSource) {
+    const legacy =
+      existingSource ??
+      (await sourceRepo.findByKey({
+        workspaceId: input.workspaceId,
+        sourceType: URL_SOURCE_TYPE,
+        sourceKey: `url:${url}`.slice(0, MAX_SOURCE_KEY_LENGTH),
+      }))
+    if (legacy?.conversationId !== input.conversationId) {
       const newSource = await sourceRepo.createOrIgnore({
         id: createId(),
         workspaceId: input.workspaceId,
@@ -132,33 +142,22 @@ async function resolveUrlSource(
     return null
   }
 
-  if (source.status === aiConversationSourceStatuses.enum.error) {
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.pending,
-      errorMessage: null,
-    })
-  }
-
-  const latestSource = await sourceRepo.findLatestByConversation({
-    workspaceId: input.workspaceId,
-    conversationId: input.conversationId,
-    sourceType: URL_SOURCE_TYPE,
-  })
-
-  if (!latestSource) {
+  if (
+    source.conversationId !== input.conversationId ||
+    source.workspaceId !== input.workspaceId
+  ) {
     return null
   }
-
-  const isStaleProcessing =
-    latestSource.status === aiConversationSourceStatuses.enum.processing &&
-    Date.now() - latestSource.updatedAt.getTime() >
-      STALE_PROCESSING_THRESHOLD_MS
-
-  if (
-    latestSource.status === aiConversationSourceStatuses.enum.pending ||
-    latestSource.status === aiConversationSourceStatuses.enum.error ||
-    isStaleProcessing
-  ) {
+  const latestSource = await conversationEmbeddingService
+    .prepare(source)
+    .catch(() => {
+      logger.warn(
+        { sourceId: source.id },
+        "Could not resume conversation source",
+      )
+      return source
+    })
+  if (latestSource.status === "pending") {
     enqueueConversationSource(latestSource).catch((error: unknown) => {
       const normalizedError = normalizeError(error)
       logger.error(
@@ -186,7 +185,9 @@ async function retrieveUrlChunks(
   const topK = input.topK ?? DEFAULT_TOP_K
 
   if (
-    resolvedSource.source.status !== aiConversationSourceStatuses.enum.success
+    resolvedSource.source.status === "pending" ||
+    (!resolvedSource.source.embeddingModelKey &&
+      resolvedSource.source.status !== "success")
   ) {
     return []
   }
@@ -206,12 +207,12 @@ async function retrieveUrlChunks(
     }))
   }
 
-  const { model: embeddingModel } = await resolveEmbeddingModel(
+  const resolvedModel = await resolveEmbeddingModel(
     resolvedSource.source.workspaceId,
   )
 
   const { embedding } = await embed({
-    model: embeddingModel,
+    model: resolvedModel.model,
     value: input.query,
     providerOptions: {
       google: { outputDimensionality: 1536 },
@@ -225,6 +226,7 @@ async function retrieveUrlChunks(
     workspaceId: resolvedSource.source.workspaceId,
     queryVector: queryEmbeddingVector,
     topK,
+    modelKey: resolvedModel.modelKey,
   })
 
   return rows.map((row) => ({

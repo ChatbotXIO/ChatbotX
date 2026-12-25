@@ -38,6 +38,7 @@ export type PostAiPageProfileState = PageProfileStatus
 
 /** The AI one task uses right now (`null` when nothing connected can do it). */
 export type PostAiInUse = {
+  creditsPerCall?: number
   integrationId: string
   model: string
   /** True when the AI the seller chose is gone and the default replaced it. */
@@ -192,6 +193,9 @@ const aiVideoStatusOf = (props: {
 const inUseOf = (resolved: PostAiResolved | null): PostAiInUse =>
   resolved
     ? {
+        ...(resolved.platformModel?.creditPrice.type === "perCall"
+          ? { creditsPerCall: resolved.platformModel.creditPrice.perCall }
+          : {}),
         integrationId: resolved.choice.integrationId,
         model: resolved.choice.model,
         replaced: Boolean(resolved.replaced),

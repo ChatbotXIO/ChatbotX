@@ -12,6 +12,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { JobsOptions } from "bullmq"
 import { logger } from "../../../lib/logger"
+import { rethrowReplyReadError } from "./reply-read"
 
 /**
  * Result of {@link triggerDefaultReplyFlow}:
@@ -90,6 +91,8 @@ export async function enqueueDefaultReplyFlow(
 }
 
 export async function triggerDefaultReplyFlow(props: {
+  /** Only safe when no AI provider has been attempted. */
+  retryLookup?: boolean
   workspaceId: string
   defaultReplyFlowId: string | null | undefined
   defaultReplyFrequency: DefaultReplyFrequency
@@ -113,7 +116,7 @@ export async function triggerDefaultReplyFlow(props: {
   const flow = await findRunnableDefaultReplyFlow({
     workspaceId,
     defaultReplyFlowId,
-  })
+  }).catch(props.retryLookup ? rethrowReplyReadError : undefined)
   if (!flow) {
     return "skipped"
   }

@@ -27,6 +27,7 @@ import {
   postAiChoiceService,
 } from "../social-post-ai/ai-choice.service"
 import { videoSettingsOf } from "../social-post-ai/model-choice"
+import { workspaceService } from "../workspace/service"
 import { withFix } from "./fix-error"
 import type {
   CreateMediaJobProps,
@@ -48,7 +49,33 @@ export async function speechOf(props: {
   if (!resolved) {
     return null
   }
+  if (props.voiceName) {
+    await assertVoiceName({
+      voiceName: props.voiceName,
+      workspaceId: props.workspaceId,
+      resolved,
+    })
+  }
   const { integrationId, model, voice } = resolved.choice
+  if (resolved.platformModel) {
+    const { ownerId, tenantId } = await workspaceService.findById({
+      id: props.workspaceId,
+      fresh: true,
+    })
+    const entry = resolved.platformModel
+    return {
+      provider: integrationId,
+      model: entry.model,
+      voice: props.voiceName ?? voice,
+      platform: {
+        ownerId,
+        tenantId,
+        provider: "openai",
+        providerModelId: entry.providerModel || entry.model,
+        free: resolved.platformFree === true,
+      },
+    }
+  }
   return {
     model,
     provider: integrationId,
@@ -299,12 +326,6 @@ export async function preflightCreate(
         `A video has at most ${maxScenes} scenes on this server. Send fewer scenes.`,
         { max: maxScenes },
       )
-    }
-    if (props.voice && props.voiceName) {
-      await assertVoiceName({
-        voiceName: props.voiceName,
-        workspaceId: props.workspaceId,
-      })
     }
   }
   if (props.attachToSocialPostId) {

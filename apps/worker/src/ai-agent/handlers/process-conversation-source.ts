@@ -1,35 +1,30 @@
 import { createHash } from "node:crypto"
-import { assertPublicUrl } from "@chatbotx.io/business"
+import {
+  assertPublicUrl,
+  conversationEmbeddingService,
+} from "@chatbotx.io/business"
+
 import {
   ensureAttachmentStored,
   MediaNotReadyError,
 } from "@chatbotx.io/channel-registry/media-hydration"
 import { aiConversationSourceStatuses } from "@chatbotx.io/database/partials"
-import {
-  type AiConversationSourceWithAttachment,
-  createConversationEmbeddingRepository,
-  createConversationSourceRepository,
-} from "@chatbotx.io/database/repositories"
+import type { AiConversationSourceWithAttachment } from "@chatbotx.io/database/repositories"
 import { createId } from "@chatbotx.io/utils"
 import {
   AI_FILES_DEFAULT_CHUNK_SIZE,
   AI_FILES_DEFAULT_OVERLAP_SIZE,
-  AIJobAction,
   type AIJobProcessConversationSource,
-  aiAgentQueue,
 } from "@chatbotx.io/worker-config"
 import { Readability } from "@mozilla/readability"
 import { htmlToText } from "html-to-text"
 import { parseHTML } from "linkedom"
-import { normalizeError } from "universal-error-normalizer"
+
 import { z } from "zod"
 import { logger } from "../../lib/logger"
 import { withTimeout } from "../../lib/with-timeout"
 import { isSupportedDocumentMimeType } from "../lib/mime-utils"
 import { extractTextFromFile } from "../lib/text-extractor"
-
-const sourceRepo = createConversationSourceRepository()
-const embeddingRepo = createConversationEmbeddingRepository()
 
 const MAX_DOCUMENT_TEXT_CHARS = 200_000
 const MAX_DOCUMENT_CHUNKS = 120
@@ -95,72 +90,44 @@ function summarizeText(text: string): string {
   return text.slice(0, 500).trim()
 }
 
-function saveEmbeddingChunks(
-  sourceId: string,
-  workspaceId: string,
-  conversationId: string,
-  chunks: TextChunk[],
-): Promise<Array<{ id: string }>> {
-  return embeddingRepo.replaceForSource({
-    sourceId,
-    chunks: chunks.map((chunk) => ({
-      id: createId(),
-      sourceId,
-      workspaceId,
-      conversationId,
-      chunkIndex: chunk.chunkIndex,
-      content: chunk.content,
-    })),
+async function indexText(source: SourceRecord, text: string, url?: string) {
+  const chunks = splitTextIntoChunks(text).map((chunk) => ({
+    ...chunk,
+    id: createId(),
+  }))
+  await conversationEmbeddingService.index(source, {
+    chunks,
+    contentHash: createHash("sha256").update(text).digest("hex"),
+    summary: summarizeText(text),
+    metadata: {
+      ...(url ? { url } : {}),
+      chunkCount: chunks.length,
+      maxChunks: MAX_DOCUMENT_CHUNKS,
+      maxTextChars: MAX_DOCUMENT_TEXT_CHARS,
+    },
   })
-}
-
-async function enqueueEmbeddingJobs(
-  embeddingRows: Array<{ id: string }>,
-): Promise<void> {
-  if (embeddingRows.length === 0) {
-    return
-  }
-
-  await aiAgentQueue.addBulk(
-    embeddingRows.map((embedding) => ({
-      name: AIJobAction.processConversationSourceEmbedding,
-      data: {
-        type: AIJobAction.processConversationSourceEmbedding,
-        data: { conversationEmbeddingId: embedding.id },
-      },
-    })),
-  )
 }
 
 type SourceRecord = AiConversationSourceWithAttachment
 
 async function processDocumentSource(source: SourceRecord): Promise<void> {
-  if (source.status === aiConversationSourceStatuses.enum.success) {
-    return
-  }
-
   if (!(source.attachment && source.attachmentId)) {
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.error,
-      errorMessage: "Attachment not found for document source",
-    })
+    await conversationEmbeddingService.failExtraction(
+      source,
+      "Attachment not found for document source",
+    )
     return
   }
 
   const attachment = source.attachment
 
   if (!isSupportedDocumentMimeType(attachment.mimeType)) {
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.error,
-      errorMessage: "Unsupported document mime type",
-    })
+    await conversationEmbeddingService.failExtraction(
+      source,
+      "Unsupported document mime type",
+    )
     return
   }
-
-  await sourceRepo.update(source.id, {
-    status: aiConversationSourceStatuses.enum.processing,
-    errorMessage: null,
-  })
 
   try {
     // A lazily-ingested document is still a provider URL: store it now, the
@@ -172,10 +139,10 @@ async function processDocumentSource(source: SourceRecord): Promise<void> {
       originPath: attachment.originPath,
     })
     if (!stored) {
-      await sourceRepo.update(source.id, {
-        status: aiConversationSourceStatuses.enum.error,
-        errorMessage: "Attachment unavailable for document source",
-      })
+      await conversationEmbeddingService.failExtraction(
+        source,
+        "Attachment unavailable for document source",
+      )
       return
     }
 
@@ -186,45 +153,22 @@ async function processDocumentSource(source: SourceRecord): Promise<void> {
     const trimmedText = extractedText.slice(0, MAX_DOCUMENT_TEXT_CHARS).trim()
 
     if (!trimmedText) {
-      await sourceRepo.update(source.id, {
-        status: aiConversationSourceStatuses.enum.error,
-        errorMessage: "Unable to extract readable text from document",
-      })
+      await conversationEmbeddingService.failExtraction(
+        source,
+        "Unable to extract readable text from document",
+      )
       return
     }
 
-    const chunks = splitTextIntoChunks(trimmedText)
-    const contentHash = createHash("sha256").update(trimmedText).digest("hex")
-    const embeddingRows = await saveEmbeddingChunks(
-      source.id,
-      source.workspaceId,
-      source.conversationId,
-      chunks,
-    )
-
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.success,
-      contentHash,
-      summary: summarizeText(trimmedText),
-      metadata: {
-        chunkCount: embeddingRows.length,
-        maxChunks: MAX_DOCUMENT_CHUNKS,
-        maxTextChars: MAX_DOCUMENT_TEXT_CHARS,
-      },
-      errorMessage: null,
-    })
-
-    await enqueueEmbeddingJobs(embeddingRows)
+    await indexText(source, trimmedText)
   } catch (error) {
     // Transient: the attachment is not stored yet. Leave the source
     // `processing` and let the job retry rather than failing it for good.
     if (error instanceof MediaNotReadyError) {
       throw error
     }
-    const normalizedError = normalizeError(error)
     logger.error(
       {
-        error: normalizedError,
         sourceId: source.id,
         conversationId: source.conversationId,
         workspaceId: source.workspaceId,
@@ -232,11 +176,10 @@ async function processDocumentSource(source: SourceRecord): Promise<void> {
       "[ai-agent] processDocumentSource failed",
     )
 
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.error,
-      errorMessage:
-        normalizedError.message || "Failed to process conversation source",
-    })
+    await conversationEmbeddingService.failExtraction(
+      source,
+      "Failed to process conversation source",
+    )
   }
 }
 
@@ -325,90 +268,59 @@ async function fetchHtmlText(url: string): Promise<string> {
 }
 
 async function processUrlSource(source: SourceRecord): Promise<void> {
-  if (source.status === aiConversationSourceStatuses.enum.success) {
-    return
-  }
-
   const parsedMeta = urlSourceMetadataSchema.safeParse(source.metadata)
   if (!parsedMeta.success) {
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.error,
-      errorMessage: "URL missing in source metadata",
-    })
+    await conversationEmbeddingService.failExtraction(
+      source,
+      "URL missing in source metadata",
+    )
     return
   }
 
   const { url } = parsedMeta.data
-
-  await sourceRepo.update(source.id, {
-    status: aiConversationSourceStatuses.enum.processing,
-    errorMessage: null,
-  })
 
   try {
     const rawText = await withTimeout(fetchHtmlText(url), URL_FETCH_TIMEOUT_MS)
     const trimmedText = rawText.slice(0, MAX_DOCUMENT_TEXT_CHARS).trim()
 
     if (!trimmedText) {
-      await sourceRepo.update(source.id, {
-        status: aiConversationSourceStatuses.enum.error,
-        errorMessage: "Unable to extract readable text from URL",
-      })
+      await conversationEmbeddingService.failExtraction(
+        source,
+        "Unable to extract readable text from URL",
+      )
       return
     }
 
-    const chunks = splitTextIntoChunks(trimmedText)
-    const contentHash = createHash("sha256").update(trimmedText).digest("hex")
-    const embeddingRows = await saveEmbeddingChunks(
-      source.id,
-      source.workspaceId,
-      source.conversationId,
-      chunks,
-    )
-
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.success,
-      contentHash,
-      summary: summarizeText(trimmedText),
-      metadata: {
-        url,
-        chunkCount: embeddingRows.length,
-        maxChunks: MAX_DOCUMENT_CHUNKS,
-        maxTextChars: MAX_DOCUMENT_TEXT_CHARS,
-      },
-      errorMessage: null,
-    })
-
-    await enqueueEmbeddingJobs(embeddingRows)
-  } catch (error) {
-    const normalizedError = normalizeError(error)
+    await indexText(source, trimmedText, url)
+  } catch {
     logger.error(
       {
-        error: normalizedError,
         sourceId: source.id,
         conversationId: source.conversationId,
         workspaceId: source.workspaceId,
-        url,
       },
       "[ai-agent] processUrlSource failed",
     )
 
-    await sourceRepo.update(source.id, {
-      status: aiConversationSourceStatuses.enum.error,
-      errorMessage: normalizedError.message || "Failed to process URL source",
-    })
+    await conversationEmbeddingService.failExtraction(
+      source,
+      "Failed to process URL source",
+    )
   }
 }
 
 export async function processConversationSource(
   data: AIJobProcessConversationSource["data"],
 ) {
-  const source = await sourceRepo.findByIdWithAttachment(data.sourceId)
+  const source = await conversationEmbeddingService.findSource(data.sourceId)
 
   if (!source) {
-    throw new Error("AI conversation source not found")
+    return
   }
 
+  if (source.status !== aiConversationSourceStatuses.enum.pending) {
+    return
+  }
   if (source.sourceType === "document") {
     await processDocumentSource(source)
   } else if (source.sourceType === "url") {

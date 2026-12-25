@@ -1,5 +1,6 @@
 import { aiTimeouts } from "@chatbotx.io/ai"
 import { contactCustomFieldService } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import type { AIExtractDataSchema } from "@chatbotx.io/flow-config"
 import { contactVariableService } from "@chatbotx.io/variables"
 import { APICallError, generateText, Output } from "ai"
@@ -155,6 +156,18 @@ export async function handleAIExtractData({
         step.provider === "openaiCompatible" ? step.integrationId : undefined,
       modelId: step.model,
       conversationId: conversation.id,
+      platformStep: { stepType: "aiExtractData", inputType: step.inputType },
+    }).catch(async (error: unknown) => {
+      // An AI Platform refusal (no credits, turned off, not supported) is
+      // the step's provider failure: write it to the Error Log like one.
+      if (isAiPlatformError(error)) {
+        await logStepProviderError(
+          aiErrorLogProvider(step.provider),
+          { conversation, contactInbox },
+          error,
+        )
+      }
+      throw error
     })
 
     if (!resolvedModel.ok) {

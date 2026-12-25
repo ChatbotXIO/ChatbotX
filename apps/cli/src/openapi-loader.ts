@@ -121,6 +121,8 @@ const SINGLETON_RESOURCES = new Set([
   "response-sla",
   "shopify",
   "woocommerce",
+  // GET and PATCH /v1/ai-platform: one status per workspace, not a list.
+  "ai-platform",
 ])
 // Two-segment singleton resources that have a read AND a write route on the
 // same path (`GET`/`PATCH /v1/workspace/settings`): the method picks the verb,

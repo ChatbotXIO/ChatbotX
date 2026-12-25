@@ -13,6 +13,7 @@ import {
   CodeIcon,
   MailIcon,
   PlugIcon,
+  SparklesIcon,
   TableIcon,
   VideoIcon,
 } from "lucide-react"
@@ -38,6 +39,11 @@ export type IntegrationSettingsEntry = {
   /** `next-intl` message key for the row title (must already exist). */
   titleKey: string
   icon: ComponentType<{ size?: number | string }>
+  /**
+   * Shown only when the workspace's platform offers it; the layout resolves
+   * this on the server and passes the hidden slugs to the shell.
+   */
+  onlyWhen?: "aiPlatformAvailable"
 }
 
 export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] =
@@ -48,6 +54,12 @@ export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] 
       icon: CodeIcon,
     },
     { slug: "mcp", titleKey: "chatbotxMcp.title", icon: PlugIcon },
+    {
+      slug: "ai-platform",
+      titleKey: "aiPlatform.title",
+      icon: SparklesIcon,
+      onlyWhen: "aiPlatformAvailable",
+    },
     { slug: "openai", titleKey: "openai.title", icon: BotIcon },
     { slug: "muse", titleKey: "muse.title", icon: SiMeta },
     { slug: "elevenlabs", titleKey: "elevenlabs.title", icon: AudioLinesIcon },

@@ -66,7 +66,14 @@ const aiTaskState = z.object({
       z.object({
         integrationId: z.string(),
         label: z.string(),
-        models: aiOptionList,
+        models: z.array(
+          z.object({
+            label: z.string(),
+            value: z.string(),
+            voices: z.array(z.string()).optional(),
+            creditsPerCall: z.number().optional(),
+          }),
+        ),
         voices: aiOptionList
           .optional()
           .describe("The `voice` task only: the voices to choose from."),
@@ -84,7 +91,7 @@ const aiTaskState = z.object({
     .enum(["saved", "default", "override"])
     .nullable()
     .describe(
-      "`saved` is the workspace's choice; `default` is what the server picks until one is saved (the first connected AI, the Inbox translation model first for `write`).",
+      "`saved` is the workspace's choice; `default` is what the server picks until one is saved (the first connected BYOK provider for `write`).",
     ),
 })
 
@@ -112,7 +119,7 @@ export const updateAiChoicesFields = z.strictObject({
     .min(1)
     .max(MAX_KEY_LENGTH)
     .describe(
-      "One of that integration's `models[].value` (an OpenAI-compatible integration takes any model id it serves).",
+      "For aiPlatform choose @default or a listed model ID. Other providers take one of the integration's `models[].value` (an OpenAI-compatible integration takes any model id it serves).",
     ),
   onlyIfUnset: z
     .boolean()
@@ -154,6 +161,7 @@ export const updateAiChoicesResource = z.object({
 
 const aiInUse = z
   .object({
+    creditsPerCall: z.number().optional(),
     integrationId: z.string(),
     model: z.string(),
     replaced: z

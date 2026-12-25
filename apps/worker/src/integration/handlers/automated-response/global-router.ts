@@ -12,6 +12,7 @@ import {
   logProviderErrorForChannel,
   workspaceMemberService,
 } from "@chatbotx.io/business"
+import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import type { DefaultReplyFrequency } from "@chatbotx.io/database/partials"
 import type {
   ContactInboxModel,
@@ -139,6 +140,7 @@ async function dispatchDestination(input: {
   router: RouterInput
 }): Promise<DispatchResult> {
   const { destination, enabled, mode, router } = input
+  let terminal = false
   try {
     if (destination.type === "flow") {
       const flow = await flowService.findActiveById({
@@ -261,6 +263,9 @@ async function dispatchDestination(input: {
       defaultReplyFrequency: router.defaultReplyFrequency,
       fileOnlyTrigger: false,
       messages: [{ content: router.text?.trim() ?? "", role: "user" }],
+      onTerminalFailure: () => {
+        terminal = true
+      },
       trackingTriggerType:
         mode === "primary"
           ? "bot_response_global_router_route"
@@ -285,6 +290,13 @@ async function dispatchDestination(input: {
       },
       "Global Router destination dispatch failed",
     )
+    // A second destination could repeat a tool or send an extra response.
+    if (
+      terminal ||
+      (isAiPlatformError(error) && error.reason === "callReplayed")
+    ) {
+      return { status: "terminal" }
+    }
     return { status: "retryableFailure" }
   }
 }

@@ -1,7 +1,8 @@
 import { aiTimeouts } from "@chatbotx.io/ai"
+import { createPlatformSpeechModel } from "@chatbotx.io/ai/platform"
 import { aiIntegrationService, getAIModel } from "@chatbotx.io/ai/server"
 import type { AITextToSpeechSchema } from "@chatbotx.io/flow-config"
-import { generateSpeech, NoSpeechGeneratedError } from "ai"
+import { generateSpeech, NoSpeechGeneratedError, type SpeechModel } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import type { HeavyStepComputeProps } from "../../integration/handlers/flow-utils"
 import { textToSpeechStorageService } from "../../integration/handlers/text-to-speech/storage"
@@ -15,6 +16,48 @@ function getExecutionId(
   return metadataStepId ?? stepId
 }
 
+/**
+ * The text-to-speech model and the model id it runs. AI Platform: only the
+ * factory is called (no AI integration, no key read here); a refusal
+ * (`AiPlatformError`) is thrown as is, and the heavy worker writes it to the
+ * Error Log and never retries it.
+ */
+async function resolveSpeechModel(
+  step: AITextToSpeechSchema,
+  workspaceId: string,
+): Promise<{ model: SpeechModel; modelId: string }> {
+  if (step.provider === "aiPlatform") {
+    const platform = await createPlatformSpeechModel({
+      workspaceId,
+      modelId: step.model,
+    })
+    return { model: platform.model, modelId: platform.providerModelId }
+  }
+
+  const aiConfig = await aiIntegrationService.findBy({
+    workspaceId,
+    provider: step.provider,
+  })
+
+  if (!aiConfig) {
+    logger.warn(
+      { workspaceId, provider: step.provider },
+      "[ai-text-to-speech] AI configuration not found",
+    )
+    throw new ExpectedHeavyStepError("AI integration not found")
+  }
+
+  const openaiProvider = getAIModel(aiConfig, "openai")
+
+  if (!("speech" in openaiProvider)) {
+    throw new ExpectedHeavyStepError(
+      `Provider ${step.provider} does not support text-to-speech`,
+    )
+  }
+
+  return { model: openaiProvider.speech(step.model), modelId: step.model }
+}
+
 export async function textToSpeechOutput({
   conversation,
   metadata,
@@ -24,34 +67,16 @@ export async function textToSpeechOutput({
   const timeoutId = setTimeout(() => controller.abort(), aiTimeouts.aiTotal)
 
   try {
-    const aiConfig = await aiIntegrationService.findBy({
-      workspaceId: conversation.workspaceId,
-      provider: step.provider,
-    })
-
-    if (!aiConfig) {
-      logger.warn(
-        { workspaceId: conversation.workspaceId, provider: step.provider },
-        "[ai-text-to-speech] AI configuration not found",
-      )
-      throw new ExpectedHeavyStepError("AI integration not found")
-    }
-
-    const openaiProvider = getAIModel(aiConfig, "openai")
-
-    if (!("speech" in openaiProvider)) {
-      throw new ExpectedHeavyStepError(
-        `Provider ${step.provider} does not support text-to-speech`,
-      )
-    }
+    const speech = await resolveSpeechModel(step, conversation.workspaceId)
 
     const result = await generateSpeech({
-      model: openaiProvider.speech(step.model),
+      maxRetries: 0,
+      model: speech.model,
       text: step.message,
       voice: step.voiceType,
       abortSignal: controller.signal,
       instructions:
-        step.model === "gpt-4o-mini-tts"
+        speech.modelId === "gpt-4o-mini-tts"
           ? step.voiceTone || undefined
           : undefined,
     })

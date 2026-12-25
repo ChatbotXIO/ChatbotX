@@ -18,7 +18,7 @@ import type { ModelMessage } from "ai"
 export async function buildAIAgentMessages(
   conversation: ConversationModel,
   contactInbox: ContactInboxModel,
-  step: AIGenerateTextAgentSchema,
+  step: AIGenerateTextAgentSchema & { summarizedMessageIds?: string[] },
 ): Promise<ModelMessage[]> {
   const messages: ModelMessage[] = []
 
@@ -42,8 +42,10 @@ export async function buildAIAgentMessages(
       workspaceId: conversation.workspaceId,
     })
 
+    const processed = new Set(step.summarizedMessageIds)
     for (const message of lastMessages) {
       if (
+        processed.has(message.id) ||
         !message.text ||
         (message.messageType !== "incoming" &&
           message.messageType !== "outgoing")

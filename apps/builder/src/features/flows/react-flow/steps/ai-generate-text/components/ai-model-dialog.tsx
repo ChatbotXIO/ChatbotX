@@ -24,6 +24,8 @@ import { useState } from "react"
 import { useForm, useFormContext, useWatch } from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { getAiProviderLabelKey } from "@/features/ai-agents/lib/ai-provider-label"
+import { AiPlatformModelSelect } from "@/features/ai-platform/components/ai-platform-model-select"
+import { AiPlatformWarningBadge } from "@/features/ai-platform/components/ai-platform-warning-badge"
 import { AIToolMultiSelect } from "@/features/ai-tools/components/ai-tool-multi-select"
 import { CustomFieldSelect } from "@/features/custom-fields/custom-field-select"
 import { AIModelSelect } from "./ai-model-select"
@@ -79,9 +81,19 @@ export const AIModelDialog = ({ parentName }: AIModelDialogProps) => {
         <Form {...form}>
           <form className="flex flex-col space-y-6" onSubmit={handleSubmit}>
             <div className="flex max-h-[calc(100vh-200px)] flex-col space-y-6 overflow-y-auto">
-              {provider === "openaiCompatible" ? (
+              {provider === "aiPlatform" && (
+                <AiPlatformWarningBadge
+                  capability="chat"
+                  model={form.watch("model")}
+                />
+              )}
+              {provider === "openaiCompatible" && (
                 <OpenaiCompatibleModelFields />
-              ) : (
+              )}
+              {provider === "aiPlatform" && (
+                <AiPlatformModelSelect capability="chat" name="model" />
+              )}
+              {provider !== "openaiCompatible" && provider !== "aiPlatform" && (
                 <AIModelSelect name="model" provider={provider} required />
               )}
 

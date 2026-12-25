@@ -61,7 +61,7 @@ export const translationPublicRouter = {
       path: "/v1/translation/settings",
       summary: "Update Inbox translation settings",
       description:
-        "Turns Inbox translation on or off and chooses the AI integration and model that translate. Customer chat text is sent to that provider, and the workspace pays for the calls with its own AI key. Turning it on needs `modelConfig`, and the integration must already be connected and enabled. Customer messages are translated only when someone opens the conversation (or an agent calls `translation.requestMessages`), never in the background, including older ones when someone scrolls back to them. Test a model first with `translation.testSettings`.",
+        "Turns Inbox translation on or off and chooses the AI integration and model that translate. Customer chat text is sent to that provider, using its own key or AI Platform credits, including previews and tests. Turning it on needs `modelConfig`, and the integration must already be connected and enabled. Customer messages are translated only when someone opens the conversation (or an agent calls `translation.requestMessages`), never in the background, including older ones when someone scrolls back to them. Test a model first with `translation.testSettings`.",
       tags: ["Translation"],
     })
     .input(updateTranslationSettingsRequest)

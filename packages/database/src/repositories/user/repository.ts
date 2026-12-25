@@ -47,12 +47,30 @@ class UserRepository {
     })
   }
 
+  /** The emails of the given users in one read; a user that no longer exists is absent. */
+  async listEmails(
+    userIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<{ id: string; email: string }[]> {
+    if (userIds.length === 0) {
+      return []
+    }
+    return await tx.query.userModel.findMany({
+      where: { id: { in: userIds } },
+      columns: { id: true, email: true },
+    })
+  }
+
   async findIdByEmail(
-    props: { email: string; tenantId: string },
+    props: { email: string; tenantId: string; id?: string },
     tx: DatabaseClient = db,
   ): Promise<{ id: string } | undefined> {
     return await tx.query.userModel.findFirst({
-      where: { email: props.email, tenantId: props.tenantId },
+      where: {
+        email: props.email,
+        tenantId: props.tenantId,
+        ...(props.id === undefined ? {} : { id: props.id }),
+      },
       columns: { id: true },
     })
   }
