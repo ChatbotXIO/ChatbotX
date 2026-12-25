@@ -75,6 +75,12 @@ vi.mock("@chatbotx.io/business/custom-domain", () => ({
 vi.mock("@chatbotx.io/business/invitation", () => ({
   invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
 }))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
+}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({
   mobileRefreshTokenService: { revokeAllForUser },
 }))

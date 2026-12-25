@@ -37,6 +37,12 @@ vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
 vi.mock("@chatbotx.io/business/custom-domain", () => ({
   customDomainService: { listActiveDomains: vi.fn().mockResolvedValue([]) },
 }))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
+}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({
   mobileRefreshTokenService: { revokeAllForUser },
 }))
@@ -249,7 +255,10 @@ describe("password reset proves the mailbox", () => {
     const { internalAdapter } = await auth.$context
     const failure = new Error("cleanup unavailable")
     vi.spyOn(internalAdapter, "deleteAccount").mockRejectedValue(failure)
-    revokeAllForUser.mockRejectedValueOnce(new Error("mobile unavailable"))
+    // The cleanup's own revocation passes; the one after it fails.
+    revokeAllForUser
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("mobile unavailable"))
     const { logger } = await import("../src/logger")
     const logError = vi.spyOn(logger, "error")
 

@@ -54,6 +54,11 @@ vi.mock("@chatbotx.io/database/client", () => ({
   inArray: mockInArray,
 }))
 
+const mockDeleteByUserId = vi.hoisted(() => vi.fn())
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  userDeviceTokenRepository: { deleteByUserId: mockDeleteByUserId },
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({
   userDeviceTokenModel: {
     token: "userDeviceToken.token",
@@ -126,6 +131,12 @@ describe("deviceTokenService", () => {
         { field: "userDeviceToken.userId", value: "user-1" },
       )
     })
+  })
+
+  test("deleteAllForUser deletes every device of that user", async () => {
+    await deviceTokenService.deleteAllForUser({ userId: "user-1" })
+
+    expect(mockDeleteByUserId).toHaveBeenCalledWith("user-1")
   })
 
   describe("deleteByTokens", () => {

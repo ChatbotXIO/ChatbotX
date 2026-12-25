@@ -104,6 +104,8 @@ const createTestAuth = (store: ReturnType<typeof tables>) =>
     baseURL: ISSUER,
     secret: "a-very-long-test-secret-for-better-auth-0123456789",
     database: memoryAdapter(store),
+    // As in production: a session can be served from the cookie alone.
+    session: { cookieCache: { enabled: true, maxAge: 300 } },
     emailAndPassword: { enabled: true, requireEmailVerification: true },
     user: {
       additionalFields: {
@@ -407,6 +409,45 @@ describe("social flow — /mobile/callback and exchange_code", () => {
     expect(await second.json()).toMatchObject({ code: "INVALID_EXCHANGE_CODE" })
   })
 
+  test("a revoked session still in the cookie cache mints no code", async () => {
+    await seedUser(auth)
+    const cookie = await sessionCookie(auth)
+    store.session.length = 0
+
+    const response = await callback(
+      { redirect_uri: "chatbotxmobileapp://auth-callback" },
+      cookie,
+    )
+
+    expect(response.headers.get("location")).toContain("error=access_denied")
+    expect(store.verification).toHaveLength(0)
+  })
+
+  test("a code made before the account was verified is refused after it", async () => {
+    await seedUser(auth)
+    const cookie = await sessionCookie(auth)
+    const [user] = store.user
+    Object.assign(user ?? {}, { emailVerified: false })
+    const code = codeFrom(
+      await callback(
+        { redirect_uri: "chatbotxmobileapp://auth-callback" },
+        cookie,
+      ),
+    )
+    Object.assign(user ?? {}, { emailVerified: true })
+
+    const response = await tokenGrant(auth, {
+      grantType: "exchange_code",
+      code,
+    })
+
+    expect(response.status).toBe(401)
+    expect(await response.json()).toMatchObject({
+      code: "INVALID_EXCHANGE_CODE",
+    })
+    expect(refreshService.issue).not.toHaveBeenCalled()
+  })
+
   test("atomically consumes a concurrently exchanged code", async () => {
     await seedUser(auth)
     const code = codeFrom(
@@ -572,6 +613,30 @@ describe("web account handoff", () => {
 
     expect(response.headers.get("location")).toBe("/account/delete")
     expect(store.session).toHaveLength(1)
+  })
+
+  test("refuses a code made before the account was verified", async () => {
+    const user = await seedUser(auth)
+    userService.findById.mockResolvedValueOnce({
+      deletionRequestedAt: null,
+      emailVerified: false,
+      id: user.id,
+    } as never)
+    const { code } = await auth.api.mobileCreateWebHandoff({
+      body: { userId: user.id },
+    })
+    userService.findById.mockResolvedValueOnce({
+      deletionRequestedAt: null,
+      emailVerified: true,
+      id: user.id,
+    } as never)
+
+    const response = await followHandoff(code)
+
+    expect(response.headers.get("location")).toBe(
+      "/auth/sign-in?error=handoff_invalid",
+    )
+    expect(store.session).toHaveLength(0)
   })
 
   test("redirects reused or expired handoff codes to sign-in", async () => {

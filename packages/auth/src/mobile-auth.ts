@@ -105,6 +105,8 @@ type ExchangeCodeRecord = {
   userId: string
   deviceId: string | null
   codeChallenge: string
+  /** Whether the account was verified when the code was made. */
+  emailVerified: boolean
 }
 
 type MobileUser = {
@@ -404,6 +406,7 @@ const consumeExchangeCode = async (
       userId: parsed.userId,
       deviceId: typeof parsed.deviceId === "string" ? parsed.deviceId : null,
       codeChallenge: parsed.codeChallenge,
+      emailVerified: parsed.emailVerified === true,
     }
   } catch {
     return null
@@ -423,10 +426,21 @@ const storeExchangeCode = async (
   return code
 }
 
+type WebHandoffRecord = { userId: string; emailVerified: boolean }
+
+/**
+ * A code made before the account was verified belongs to whoever was in it
+ * then, not to the person who has since proven the mailbox.
+ */
+const predatesVerification = (
+  record: { emailVerified: boolean },
+  user: { emailVerified: boolean },
+): boolean => user.emailVerified && !record.emailVerified
+
 const consumeWebHandoffCode = async (
   ctx: AuthContext,
   code: string,
-): Promise<string | null> => {
+): Promise<WebHandoffRecord | null> => {
   const row = await ctx.context.internalAdapter.consumeVerificationValue(
     `${WEB_HANDOFF_IDENTIFIER_PREFIX}${await hashExchangeCode(code)}`,
   )
@@ -434,18 +448,28 @@ const consumeWebHandoffCode = async (
     return null
   }
   try {
-    const parsed = JSON.parse(row.value) as { userId?: unknown }
-    return typeof parsed.userId === "string" ? parsed.userId : null
+    const parsed = JSON.parse(row.value) as Partial<WebHandoffRecord>
+    return typeof parsed.userId === "string"
+      ? {
+          userId: parsed.userId,
+          emailVerified: parsed.emailVerified === true,
+        }
+      : null
   } catch {
     return null
   }
 }
 
 const storeWebHandoffCode = async (ctx: AuthContext, userId: string) => {
+  const user = await userService.findById(userId)
+  const record: WebHandoffRecord = {
+    userId,
+    emailVerified: user?.emailVerified === true,
+  }
   const code = createExchangeCode()
   await ctx.context.internalAdapter.createVerificationValue({
     identifier: `${WEB_HANDOFF_IDENTIFIER_PREFIX}${await hashExchangeCode(code)}`,
-    value: JSON.stringify({ userId }),
+    value: JSON.stringify(record),
     expiresAt: new Date(Date.now() + MOBILE_EXCHANGE_CODE_TTL_MS),
   })
   return code
@@ -576,7 +600,7 @@ export const mobileAuth = () =>
             const user = await ctx.context.internalAdapter.findUserById(
               record.userId,
             )
-            if (!user) {
+            if (!user || predatesVerification(record, user)) {
               throw unauthorized(
                 "INVALID_EXCHANGE_CODE",
                 "Invalid or expired code",
@@ -617,7 +641,10 @@ export const mobileAuth = () =>
               message: "redirect_uri is not an allowed app scheme",
             })
           }
-          const session = await getSessionFromCtx(ctx)
+          // A revoked session stays valid in the cookie cache for minutes.
+          const session = await getSessionFromCtx(ctx, {
+            disableCookieCache: true,
+          })
           if (!session) {
             throw ctx.redirect(
               redirectToApp(target, {
@@ -630,6 +657,7 @@ export const mobileAuth = () =>
             userId: session.user.id,
             deviceId: ctx.query.device_id ?? null,
             codeChallenge: ctx.query.code_challenge,
+            emailVerified: session.user.emailVerified,
           })
           // The social callback minted a browser session as a side effect; the
           // app only ever holds JWT + refresh token, so drop it again.
@@ -666,9 +694,9 @@ export const mobileAuth = () =>
           if (!ctx.query.code) {
             throw ctx.redirect("/auth/sign-in?error=handoff_invalid")
           }
-          const userId = await consumeWebHandoffCode(ctx, ctx.query.code)
-          const user = userId ? await userService.findById(userId) : null
-          if (!user) {
+          const record = await consumeWebHandoffCode(ctx, ctx.query.code)
+          const user = record ? await userService.findById(record.userId) : null
+          if (!(record && user) || predatesVerification(record, user)) {
             throw ctx.redirect("/auth/sign-in?error=handoff_invalid")
           }
           if (user.deletionRequestedAt) {
