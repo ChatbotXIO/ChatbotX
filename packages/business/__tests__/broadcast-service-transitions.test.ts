@@ -87,6 +87,7 @@ vi.mock("@chatbotx.io/database/partials", () => ({
   broadcastScheduleTypes: {
     enum: { now: "now", future: "future", recurring: "recurring" },
   },
+  broadcastSendableStatuses: { options: ["sending", "sent", "failed"] },
   isRecurringTemplate: (row: {
     schedulesType: string
     occurrenceAt?: Date | null
@@ -956,7 +957,7 @@ describe("broadcastService.resetContactForResume", () => {
 })
 
 describe("broadcastService.findSendableBroadcast", () => {
-  test("reads by id scoped to status='sending' and deletedAt IS NULL", async () => {
+  test("reads by id scoped to a status that may still send and deletedAt IS NULL", async () => {
     findFirstBroadcast.mockResolvedValue({ id: "b-1" })
 
     const result = await broadcastService.findSendableBroadcast("b-1")
@@ -965,14 +966,14 @@ describe("broadcastService.findSendableBroadcast", () => {
     expect(findFirstBroadcast).toHaveBeenCalledWith({
       where: {
         id: "b-1",
-        status: "sending",
+        status: { in: ["sending", "sent", "failed"] },
         deletedAt: { isNull: true },
       },
       columns: { id: true },
     })
   })
 
-  test("returns null when the broadcast is not sendable (stopped, deleted, or unknown)", async () => {
+  test("returns null when the broadcast is not sendable (stopped, drafted, deleted, or unknown)", async () => {
     findFirstBroadcast.mockResolvedValue(undefined)
 
     const result = await broadcastService.findSendableBroadcast("b-1")

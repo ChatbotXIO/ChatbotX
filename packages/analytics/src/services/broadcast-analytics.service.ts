@@ -141,8 +141,13 @@ export class BroadcastAnalyticsService {
   }
 
   async onFailed(payloads: MessageFailedPayload[]) {
+    // An attempt the emitter will retry is not the recipient's outcome yet: a
+    // `failedAt` written now would count it as finished, so finalization could
+    // close the broadcast before the retry runs. Only an explicit `willRetry`
+    // defers it — emitters with no retry of their own leave it unset.
     const broadcastPayloads = payloads.filter(
-      (p) => p.metadata?.type === BROADCAST_PAYLOAD_TYPE,
+      (p) =>
+        p.metadata?.type === BROADCAST_PAYLOAD_TYPE && p.willRetry !== true,
     )
     if (broadcastPayloads.length === 0) {
       return

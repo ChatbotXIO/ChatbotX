@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const listAwaitingFinalization = vi.fn()
 const countRecipientOutcomes = vi.fn()
 const completeSending = vi.fn()
+const listUnresolvedRecipientContactIds = vi.fn()
+const chatGetJob = vi.fn()
+const integrationGetJob = vi.fn()
 const recordAuditLog = vi.fn()
 const runExclusiveSpy = vi.fn()
 const loggerInfoSpy = vi.fn()
@@ -15,6 +18,20 @@ vi.mock("@chatbotx.io/business", () => ({
     countRecipientOutcomes: (...args: unknown[]) =>
       countRecipientOutcomes(...args),
     completeSending: (...args: unknown[]) => completeSending(...args),
+    listUnresolvedRecipientContactIds: (...args: unknown[]) =>
+      listUnresolvedRecipientContactIds(...args),
+  },
+}))
+
+vi.mock("@chatbotx.io/worker-config", async () => ({
+  ...(await vi.importActual<typeof import("@chatbotx.io/worker-config")>(
+    "@chatbotx.io/worker-config",
+  )),
+  chatQueue: {
+    getJob: (...args: unknown[]) => chatGetJob(...args),
+  },
+  integrationQueue: {
+    getJob: (...args: unknown[]) => integrationGetJob(...args),
   },
 }))
 
@@ -66,7 +83,13 @@ const makeBroadcast = (
   id: string,
   contactCount: number | null,
   handoffCompletedAt: Date,
-) => ({ id, workspaceId: "ws-1", contactCount, handoffCompletedAt })
+) => ({
+  id,
+  workspaceId: "ws-1",
+  contactCount,
+  handoffCompletedAt,
+  resumeCount: 0,
+})
 
 beforeEach(() => {
   listAwaitingFinalization.mockReset().mockResolvedValue([])
@@ -75,6 +98,9 @@ beforeEach(() => {
     .mockResolvedValue({ completed: 0, failed: 0 })
   completeSending.mockReset().mockResolvedValue(true)
   recordAuditLog.mockReset().mockResolvedValue(undefined)
+  listUnresolvedRecipientContactIds.mockReset().mockResolvedValue([])
+  chatGetJob.mockReset().mockResolvedValue(undefined)
+  integrationGetJob.mockReset().mockResolvedValue(undefined)
 })
 
 describe("finalizeBroadcasts", () => {
@@ -106,10 +132,12 @@ describe("finalizeBroadcasts", () => {
     expect(countRecipientOutcomes).not.toHaveBeenCalled()
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-1",
+      resumeCount: 0,
       status: "sent",
     })
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-2",
+      resumeCount: 0,
       status: "sent",
     })
     expect(result).toEqual({ skipped: false, finalized: 2, failed: 0 })
@@ -125,6 +153,7 @@ describe("finalizeBroadcasts", () => {
 
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-1",
+      resumeCount: 0,
       status: "sent",
     })
     expect(recordAuditLog).toHaveBeenCalledTimes(1)
@@ -147,6 +176,7 @@ describe("finalizeBroadcasts", () => {
 
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-1",
+      resumeCount: 0,
       status: "failed",
     })
     expect(recordAuditLog).toHaveBeenCalledTimes(1)
@@ -173,6 +203,7 @@ describe("finalizeBroadcasts", () => {
     await finalizeBroadcasts()
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-1",
+      resumeCount: 0,
       status: "sent",
     })
   })
@@ -199,6 +230,7 @@ describe("finalizeBroadcasts", () => {
 
     expect(completeSending).toHaveBeenCalledWith({
       broadcastId: "b-1",
+      resumeCount: 0,
       status: "sent",
     })
     expect(result).toEqual({ skipped: false, finalized: 1, failed: 0 })
@@ -238,5 +270,183 @@ describe("finalizeBroadcasts", () => {
 
     expect(result).toEqual({ skipped: false, finalized: 0, failed: 0 })
     expect(recordAuditLog).not.toHaveBeenCalled()
+  })
+
+  describe("send jobs still in the queue", () => {
+    const unfinishedJob = { finishedOn: undefined }
+    const finishedJob = { finishedOn: 1 }
+
+    test("does not resolve past the grace window while an unresolved recipient's send job is still waiting", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 1, pastGraceWindowAgo()),
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 0, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-1"])
+      chatGetJob.mockImplementation(async (jobId: string) =>
+        jobId === "broadcast-send-contact-b-1-c-1-template-r0"
+          ? unfinishedJob
+          : undefined,
+      )
+
+      const result = await finalizeBroadcasts()
+
+      expect(listUnresolvedRecipientContactIds).toHaveBeenCalledWith({
+        broadcastId: "b-1",
+        limit: 200,
+      })
+      expect(completeSending).not.toHaveBeenCalled()
+      expect(recordAuditLog).not.toHaveBeenCalled()
+      expect(result).toEqual({ skipped: false, finalized: 0, failed: 0 })
+    })
+
+    test("does not resolve within the missing tolerance while an unresolved recipient's flow job is still queued", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 1000, minutesAgo(1)),
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 995, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-1", "c-2"])
+      integrationGetJob.mockImplementation(async (jobId: string) =>
+        jobId === "broadcast-send-contact-b-1-c-2-flow-r0"
+          ? unfinishedJob
+          : undefined,
+      )
+
+      await finalizeBroadcasts()
+
+      expect(completeSending).not.toHaveBeenCalled()
+    })
+
+    test("waits for a job handed off before a stop/resume, under any earlier dispatch epoch", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        { ...makeBroadcast("b-1", 1, pastGraceWindowAgo()), resumeCount: 2 },
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 0, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-1"])
+      chatGetJob.mockImplementation(async (jobId: string) =>
+        jobId === "broadcast-send-contact-b-1-c-1-template-r0"
+          ? unfinishedJob
+          : undefined,
+      )
+
+      await finalizeBroadcasts()
+
+      expect(completeSending).not.toHaveBeenCalled()
+      expect(chatGetJob.mock.calls.map(([jobId]) => jobId).sort()).toEqual([
+        "broadcast-send-contact-b-1-c-1-template-r0",
+        "broadcast-send-contact-b-1-c-1-template-r1",
+        "broadcast-send-contact-b-1-c-1-template-r2",
+      ])
+    })
+
+    test("stops looking up after the first batch that has an unfinished job", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 1000, pastGraceWindowAgo()),
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 900, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(
+        Array.from({ length: 100 }, (_, index) => `c-${index}`),
+      )
+      chatGetJob.mockResolvedValue(unfinishedJob)
+
+      await finalizeBroadcasts()
+
+      // One round of 100 lookups: 50 recipients × (flow + template).
+      expect(chatGetJob).toHaveBeenCalledTimes(50)
+      expect(integrationGetJob).toHaveBeenCalledTimes(50)
+      expect(completeSending).not.toHaveBeenCalled()
+    })
+
+    test("bounds concurrent lookups for a broadcast resumed many times", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        { ...makeBroadcast("b-1", 1, pastGraceWindowAgo()), resumeCount: 99 },
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 0, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-1"])
+      let inFlight = 0
+      let maxInFlight = 0
+      const track = async () => {
+        inFlight++
+        maxInFlight = Math.max(maxInFlight, inFlight)
+        await Promise.resolve()
+        inFlight--
+        return
+      }
+      chatGetJob.mockImplementation(track)
+      integrationGetJob.mockImplementation(track)
+
+      await finalizeBroadcasts()
+
+      expect(chatGetJob).toHaveBeenCalledTimes(100)
+      expect(maxInFlight).toBeLessThanOrEqual(100)
+      expect(completeSending).toHaveBeenCalled()
+    })
+
+    test.each([
+      ["finished", finishedJob],
+      ["removed", undefined],
+    ])("resolves past the grace window once the unresolved recipients' jobs are %s", async (_label, job) => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 2, pastGraceWindowAgo()),
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 1, failed: 0 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-2"])
+      chatGetJob.mockResolvedValue(job)
+
+      await finalizeBroadcasts()
+
+      expect(completeSending).toHaveBeenCalledWith({
+        broadcastId: "b-1",
+        resumeCount: 0,
+        status: "sent",
+      })
+    })
+
+    test("does not look up send jobs when every recipient has an outcome", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 10, pastGraceWindowAgo()),
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 10, failed: 0 })
+
+      await finalizeBroadcasts()
+
+      expect(listUnresolvedRecipientContactIds).not.toHaveBeenCalled()
+      expect(chatGetJob).not.toHaveBeenCalled()
+      expect(completeSending).toHaveBeenCalled()
+    })
+
+    test("resolves from outcomes read after the lookup when a job finished meanwhile", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        makeBroadcast("b-1", 1, pastGraceWindowAgo()),
+      ])
+      countRecipientOutcomes
+        .mockResolvedValueOnce({ completed: 0, failed: 0 })
+        .mockResolvedValueOnce({ completed: 1, failed: 1 })
+      listUnresolvedRecipientContactIds.mockResolvedValue(["c-1"])
+      chatGetJob.mockResolvedValue(finishedJob)
+
+      await finalizeBroadcasts()
+
+      expect(countRecipientOutcomes).toHaveBeenCalledTimes(2)
+      expect(completeSending).toHaveBeenCalledWith({
+        broadcastId: "b-1",
+        resumeCount: 0,
+        status: "failed",
+      })
+    })
+
+    test("finalizes only the dispatch epoch it inspected", async () => {
+      listAwaitingFinalization.mockResolvedValue([
+        { ...makeBroadcast("b-1", 10, minutesAgo(1)), resumeCount: 3 },
+      ])
+      countRecipientOutcomes.mockResolvedValue({ completed: 10, failed: 0 })
+
+      await finalizeBroadcasts()
+
+      expect(completeSending).toHaveBeenCalledWith({
+        broadcastId: "b-1",
+        resumeCount: 3,
+        status: "sent",
+      })
+    })
   })
 })

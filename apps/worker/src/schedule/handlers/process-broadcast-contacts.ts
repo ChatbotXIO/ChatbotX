@@ -25,6 +25,7 @@ import {
 import { mapWithConcurrency } from "@chatbotx.io/utils"
 import {
   BROADCAST_SEND_PRIORITY,
+  broadcastContactSendJobId,
   ChatJobAction,
   chatQueue,
   IntegrationJobAction,
@@ -59,18 +60,6 @@ const downstreamJobOptions = (jobId: string) => ({
     count: 100_000,
   },
 })
-
-// Suffixed with the broadcast's dispatch epoch (`resumeCount`) so a resumed
-// run's jobIds never collide with a completed job from the pre-stop epoch
-// still sitting in the queue's 1-hour removeOnComplete retention window —
-// see `resumeSending` in broadcast/service.ts.
-const broadcastContactSendJobId = (
-  broadcastId: string,
-  contactId: string,
-  type: "flow" | "template",
-  resumeCount: number,
-) =>
-  `broadcast-send-contact-${broadcastId}-${contactId}-${type}-r${resumeCount}`
 
 /** One reason a recipient cannot be handed to its send job, checked in order. */
 type RecipientRule = {

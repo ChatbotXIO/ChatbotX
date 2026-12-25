@@ -23,7 +23,7 @@ import { format } from "date-fns"
 import { CopyIcon, Loader2Icon, MoreHorizontalIcon } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import React, { useCallback, useMemo, useState } from "react"
 import type { listBroadcasts } from "@/features/broadcasts/queries"
 import { useWorkspaceId } from "@/hooks/routing"
@@ -105,6 +105,7 @@ export function BroadcastsTable({ promises, filtered }: BroadcastsTableProps) {
   })
 
   const t = useTranslations()
+  const formatter = useFormatter()
   const router = useRouter()
 
   const [rowAction, setRowAction] = useState<BroadcastRowAction | null>(null)
@@ -253,20 +254,22 @@ export function BroadcastsTable({ promises, filtered }: BroadcastsTableProps) {
           if (isRecurringTemplate(row.original)) {
             return <span className="text-muted-foreground">-</span>
           }
+          const { contactCount, status } = row.original
           const displayState = getEstimatedContactsDisplayState({
-            contactCount: row.original.contactCount,
-            status: row.original.status,
+            contactCount,
+            status,
           })
 
           if (displayState === "loading") {
             return <Loader2Icon className="h-4 w-4 animate-spin" />
           }
 
-          if (displayState === "empty") {
+          // Past "loading", a null count is exactly the "empty" state.
+          if (contactCount === null) {
             return <span className="text-muted-foreground">-</span>
           }
 
-          return <div>{row.original.contactCount}</div>
+          return <div>{formatter.number(contactCount)}</div>
         },
         meta: {
           label: t("fields.estimatedContacts.label"),
@@ -463,7 +466,7 @@ export function BroadcastsTable({ promises, filtered }: BroadcastsTableProps) {
         enableHiding: false,
       },
     ],
-    [t, router, workspaceId, handleCopyId, renderStatsCell],
+    [t, formatter, router, workspaceId, handleCopyId, renderStatsCell],
   )
 
   const { table } = useDataTable({

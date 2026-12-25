@@ -1,3 +1,4 @@
+import { broadcastService } from "@chatbotx.io/business"
 import { logProviderErrorForChannel } from "@chatbotx.io/business/error-log"
 import {
   isBulkOutboundMetadata,
@@ -25,6 +26,10 @@ export const BOT_MESSAGE_QUOTA_REACHED_ERROR = "Bot message limit reached"
  * - `sendFlowMessage` carrying a comment-automation anchor: no message exists
  *   yet, so only the automation event is settled `failed`. A `spent` anchor
  *   means the comment's first DM already went out, so that event stays as is.
+ * - A broadcast template send: no message exists yet, so the broadcast
+ *   recipient is failed with the quota reason instead of left without an
+ *   outcome (which would otherwise count it as sent); a stopped broadcast's
+ *   recipient is re-armed for Resume instead.
  * - Every other bot send creates its message inside the handler, so there is
  *   nothing to mark.
  *
@@ -40,6 +45,17 @@ export async function recordQuotaSkippedSend(
     }
     if (jobData.type === ChatJobAction.sendFlowMessage) {
       await recordSkippedFlowMessage(jobData.data)
+      return
+    }
+    if (
+      jobData.type === ChatJobAction.sendMessengerTemplateMessage ||
+      jobData.type === ChatJobAction.sendWhatsappTemplateMessage
+    ) {
+      await broadcastService.releaseDroppedRecipient({
+        broadcastId: jobData.data.broadcastId,
+        contactId: jobData.data.conversation.contactId,
+        reason: BOT_MESSAGE_QUOTA_REACHED_ERROR,
+      })
     }
   } catch (err) {
     logger.error(
