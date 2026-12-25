@@ -238,7 +238,14 @@ class PartnershipAdService {
               idempotencyKey: input.idempotencyKey,
             })
           : null
-        if (previous) {
+        if (previous && isDeletedOperation(previous)) {
+          // The seller deleted that ad: its Meta objects are gone, so resuming
+          // it fails (#100/1487861 "Deleted ad sets may only contain deleted
+          // ads"). Free the key and create a new ad for the same draft.
+          await messagingAdOperationRepository.releaseDeletedIdempotencyKey(
+            previous,
+          )
+        } else if (previous) {
           return await this.resumeExisting(previous, resolved, ctx, assets)
         }
         const page = await readContent(ctx, assets, identityKeyOf(input), {
@@ -421,6 +428,9 @@ function assertAdvertisable(content: PartnershipContent | undefined): void {
     422,
   )
 }
+
+const isDeletedOperation = (operation: MessagingAdOperationModel): boolean =>
+  operation.publishState === "deleting" || operation.publishState === "deleted"
 
 /** Resumes a partnership draft from its persisted Meta ids; marks it `failed` (retryable) on any error. */
 async function runPartnershipCreateSteps(
