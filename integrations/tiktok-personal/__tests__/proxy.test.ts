@@ -24,6 +24,7 @@ import {
 } from "../src/lib/proxy"
 import {
   findWorkingTiktokProxy,
+  lookupTiktokProxyGeo,
   lookupTiktokProxyTimezone,
   testTiktokProxy,
 } from "../src/lib/proxy-check"
@@ -587,5 +588,40 @@ describe("the QR login's time zone", () => {
         fetch: () => Promise.reject(new Error("proxy down")),
       }),
     ).resolves.toBeNull()
+  })
+
+  it("reads where the proxy's exit address is, keeping only short text", async () => {
+    await expect(
+      lookupTiktokProxyGeo(proxy, {
+        fetch: answering({
+          ip: "203.0.113.7",
+          country: "VN",
+          region: "Ho Chi Minh",
+          city: "Ho Chi Minh City",
+          org: "AS45899 VNPT Corp",
+          timezone: "Asia/Ho_Chi_Minh",
+          readme: "x".repeat(500),
+        }),
+      }),
+    ).resolves.toEqual({
+      ip: "203.0.113.7",
+      country: "VN",
+      region: "Ho Chi Minh",
+      city: "Ho Chi Minh City",
+      org: "AS45899 VNPT Corp",
+      timezone: "Asia/Ho_Chi_Minh",
+    })
+    await expect(
+      lookupTiktokProxyGeo(proxy, {
+        fetch: answering({ ip: 42, org: "y".repeat(200) }),
+      }),
+    ).resolves.toEqual({
+      ip: null,
+      country: null,
+      region: null,
+      city: null,
+      org: null,
+      timezone: null,
+    })
   })
 })

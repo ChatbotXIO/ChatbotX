@@ -10,6 +10,7 @@ import { ChatbotXException } from "@chatbotx.io/business/errors"
 import {
   buildTiktokPersonalAuth,
   decryptTiktokProxyUrls,
+  describeTiktokProxy,
   encryptTiktokProxyUrls,
   readTiktokProxyUrls,
   type TiktokEncryptedProxies,
@@ -18,7 +19,7 @@ import {
 } from "@chatbotx.io/integration-tiktok-personal"
 import {
   findWorkingTiktokProxy,
-  lookupTiktokProxyTimezone,
+  lookupTiktokProxyGeo,
 } from "@chatbotx.io/integration-tiktok-personal/proxy-check"
 import {
   runTiktokQrLogin,
@@ -82,6 +83,12 @@ const toLoginOutcome = (
 type QrSession = NonNullable<
   Awaited<ReturnType<typeof tiktokPersonalQrSessionStore.getById>>
 >
+
+/** The proxy as it may be logged: host and port, never the credentials. */
+const describeProxy = (url: string): string => {
+  const { host, port, hasAuth } = describeTiktokProxy(url)
+  return `${host}:${port}${hasAuth ? " (with login)" : ""}`
+}
 
 /** The proxy list a login goes out through, and where to start in it. */
 type LoginProxies = { urls: string[]; active: number }
@@ -168,18 +175,31 @@ export const processTiktokPersonalQrLogin = async (
     const proxyIndex = picked ? picked.index : null
     const proxy = picked ? picked.proxy : null
     // Chrome runs in the proxy's time zone, not the server's.
-    const timezone = proxy ? await lookupTiktokProxyTimezone(proxy) : null
+    const proxyGeo = proxy ? await lookupTiktokProxyGeo(proxy) : null
+    const timezone = proxyGeo?.timezone ?? null
 
     // The whole login ends here, so after the scan the dialog counts down to it.
     const loginDeadline = new Date(Date.now() + TIKTOK_QR_LOGIN_DEADLINE_MS)
     logger.info(
-      { ...logData, viaProxy: proxy !== null, timezone },
+      {
+        ...logData,
+        rescan: Boolean(session.rescanAccountId),
+        viaProxy: proxy !== null,
+        // host:port only: the URL carries the proxy's password.
+        proxy: proxy ? describeProxy(proxy.url) : null,
+        proxyAddress: proxy?.address ?? null,
+        proxyIndex,
+        proxyCount: proxies.urls.length,
+        proxyExit: proxyGeo,
+        timezone,
+      },
       "TikTok personal QR login started",
     )
     const result = await runTiktokQrLogin({
       signal: controller.signal,
       proxy,
       timezone,
+      logContext: logData,
       onVerify: createTiktokQrVerifyHandler(sessionId),
       onEvent: async (event) => {
         if (event.type === "qr") {

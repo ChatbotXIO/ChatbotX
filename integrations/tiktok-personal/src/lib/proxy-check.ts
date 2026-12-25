@@ -310,17 +310,32 @@ const isKnownTimezone = (value: unknown): value is string => {
   }
 }
 
+/** Where the proxy's exit address is, as ipinfo.io places it. */
+export type TiktokProxyGeo = {
+  ip: string | null
+  country: string | null
+  region: string | null
+  city: string | null
+  /** The network that owns the address (`AS45899 VNPT Corp`). */
+  org: string | null
+  timezone: string | null
+}
+
+/** A short plain-text field of the geo answer, never free-form junk. */
+const geoText = (value: unknown): string | null =>
+  typeof value === "string" && value.length > 0 && value.length <= 128
+    ? value
+    : null
+
 /**
- * The time zone of the proxy's exit address, asked through the proxy itself
- * (ipinfo.io sees only the proxy's address). The QR login's Chrome runs in
- * it: a page whose clock says the server's country, behind a proxy in
- * another, is a login TikTok places in the server's country. `null` when the
- * lookup fails; never throws.
+ * Where the proxy's exit address is, asked through the proxy itself
+ * (ipinfo.io sees only the proxy's address). `null` when the lookup fails;
+ * never throws.
  */
-export const lookupTiktokProxyTimezone = async (
+export const lookupTiktokProxyGeo = async (
   proxy: VettedTiktokProxy,
   options: { fetch?: typeof fetch; timeoutMs?: number } = {},
-): Promise<string | null> => {
+): Promise<TiktokProxyGeo | null> => {
   const proxiedFetch = options.fetch ?? buildTiktokProxyOptions(proxy).fetch
   if (!proxiedFetch) {
     return null
@@ -333,9 +348,28 @@ export const lookupTiktokProxyTimezone = async (
     if (!response.ok) {
       return null
     }
-    const body = (await response.json()) as { timezone?: unknown }
-    return isKnownTimezone(body.timezone) ? body.timezone : null
+    const body = (await response.json()) as Record<string, unknown>
+    return {
+      ip: geoText(body.ip),
+      country: geoText(body.country),
+      region: geoText(body.region),
+      city: geoText(body.city),
+      org: geoText(body.org),
+      timezone: isKnownTimezone(body.timezone) ? body.timezone : null,
+    }
   } catch {
     return null
   }
 }
+
+/**
+ * The time zone of the proxy's exit address. The QR login's Chrome runs in
+ * it: a page whose clock says the server's country, behind a proxy in
+ * another, is a login TikTok places in the server's country. `null` when the
+ * lookup fails; never throws.
+ */
+export const lookupTiktokProxyTimezone = async (
+  proxy: VettedTiktokProxy,
+  options: { fetch?: typeof fetch; timeoutMs?: number } = {},
+): Promise<string | null> =>
+  (await lookupTiktokProxyGeo(proxy, options))?.timezone ?? null
