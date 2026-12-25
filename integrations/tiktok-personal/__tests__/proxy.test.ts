@@ -293,6 +293,19 @@ describe("pickWorkingTiktokProxy", () => {
     })
   })
 
+  it("hands the test each proxy's place in the list", async () => {
+    const seen: [string, number][] = []
+    await pickWorkingTiktokProxy(urls, 1, (url, index) => {
+      seen.push([url, index])
+      return Promise.resolve({ ok: false })
+    })
+    expect(seen).toEqual([
+      ["b", 1],
+      ["c", 2],
+      ["a", 0],
+    ])
+  })
+
   it("reports when none answers", async () => {
     expect(await pickWorkingTiktokProxy(urls, 0, working())).toEqual({
       status: "allDead",
@@ -355,7 +368,7 @@ describe("testTiktokProxy", () => {
         target,
         vet: allowLoopback,
       }),
-    ).toEqual({ ok: false, reason: "unreachable" })
+    ).toEqual({ ok: false, reason: "unreachable", detail: "ECONNREFUSED" })
   })
 
   it("tells a refused password apart from a refused tunnel", async () => {
@@ -366,12 +379,13 @@ describe("testTiktokProxy", () => {
         target,
         vet: allowLoopback,
       }),
-    ).toEqual({ ok: false, reason: "authFailed" })
+    ).toEqual({ ok: false, reason: "authFailed", detail: "status 407" })
     expect(
       await testTiktokProxy(forbidden.url, { target, vet: allowLoopback }),
     ).toEqual({
       ok: false,
       reason: "rejected",
+      detail: "status 403",
     })
   })
 
@@ -382,6 +396,8 @@ describe("testTiktokProxy", () => {
     ).toEqual({
       ok: false,
       reason: "tiktokUnreachable",
+      // The TLS error's code; its name depends on the OpenSSL build.
+      detail: expect.any(String),
     })
     expect(proxy.targets).toEqual([`127.0.0.1:${target.port}`])
   })
@@ -398,7 +414,11 @@ describe("testTiktokProxy", () => {
     })
     silent.closeAllConnections()
     silent.close()
-    expect(result).toEqual({ ok: false, reason: "timeout" })
+    expect(result).toEqual({
+      ok: false,
+      reason: "timeout",
+      detail: "connecting to the proxy",
+    })
   })
 })
 
@@ -437,7 +457,11 @@ describe("SSRF pinning", () => {
         target,
         vet: vetAs("127.0.0.1"),
       }),
-    ).toEqual({ ok: false, reason: "tiktokUnreachable" })
+    ).toEqual({
+      ok: false,
+      reason: "tiktokUnreachable",
+      detail: expect.any(String),
+    })
     expect(proxy.targets).toEqual([`127.0.0.1:${target.port}`])
   })
 
@@ -447,13 +471,20 @@ describe("SSRF pinning", () => {
     expect(await testTiktokProxy(proxy.url, { target })).toEqual({
       ok: false,
       reason: "blocked",
+      detail: "privateIp",
     })
     expect(
       await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
         target,
         vet: () => Promise.resolve({ unsafe: true, reason: "lookupFailed" }),
       }),
-    ).toEqual({ ok: false, reason: "blocked" })
+    ).toEqual({ ok: false, reason: "blocked", detail: "lookupFailed" })
+    expect(
+      await testTiktokProxy(`http://proxy.invalid:${proxyPort}`, {
+        target,
+        vet: () => Promise.resolve({ unsafe: true }),
+      }),
+    ).toEqual({ ok: false, reason: "blocked", detail: "noPublicAddress" })
     expect(proxy.targets).toEqual([])
   })
 
@@ -466,10 +497,65 @@ describe("SSRF pinning", () => {
         vet: vetAs("127.0.0.1"),
       },
     )
-    // Both fail the TLS step against the plain upstream: none works.
-    expect(found).toEqual({ status: "allDead" })
+    // Both fail the TLS step against the plain upstream: none works. Each
+    // try is reported as host:port, never with its password.
+    expect(found).toEqual({
+      status: "allDead",
+      attempts: [
+        {
+          index: 0,
+          proxy: `127.0.0.1:${proxyPort}`,
+          ok: false,
+          reason: "tiktokUnreachable",
+          detail: expect.any(String),
+        },
+        {
+          index: 1,
+          proxy: `proxy.invalid:${proxyPort}`,
+          ok: false,
+          reason: "tiktokUnreachable",
+          detail: expect.any(String),
+        },
+      ],
+    })
+    expect(JSON.stringify(found)).not.toMatch(PASSWORD)
     const blocked = await findWorkingTiktokProxy([proxy.url], 0, { target })
-    expect(blocked).toEqual({ status: "allDead" })
+    expect(blocked).toEqual({
+      status: "allDead",
+      attempts: [
+        {
+          index: 0,
+          proxy: `127.0.0.1:${proxyPort}`,
+          ok: false,
+          reason: "blocked",
+          detail: "privateIp",
+        },
+      ],
+    })
+  })
+
+  it("reports every proxy it tried, in list order from the one in use", async () => {
+    const found = await findWorkingTiktokProxy(
+      ["not a url", `http://proxy.invalid:${proxyPort}`],
+      1,
+      { target, vet: vetAs("127.0.0.1") },
+    )
+    expect(
+      found.attempts.map(({ index, proxy, ok, reason }) => ({
+        index,
+        proxy,
+        ok,
+        reason,
+      })),
+    ).toEqual([
+      {
+        index: 1,
+        proxy: `proxy.invalid:${proxyPort}`,
+        ok: false,
+        reason: "tiktokUnreachable",
+      },
+      { index: 0, proxy: "invalid", ok: false, reason: "invalidUrl" },
+    ])
   })
 
   it("sends tca-js calls to the vetted address, credentials kept", async () => {

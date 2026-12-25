@@ -76,13 +76,29 @@ export class TiktokProxyUrlError extends Error {
   }
 }
 
+/**
+ * Why a proxy's address was refused, for the logs: an IP that is private or
+ * internal (`privateIp`), a name with no public address (`noPublicAddress`:
+ * it does not exist or resolves to a private one; the SSRF check does not
+ * tell them apart), DNS did not answer (`lookupFailed`), or the check itself
+ * failed (`checkFailed`).
+ */
+export type TiktokProxyBlockedDetail =
+  | "privateIp"
+  | "noPublicAddress"
+  | "lookupFailed"
+  | "checkFailed"
+
 /** A proxy whose address is private, internal or could not be resolved. */
 export class TiktokProxyBlockedError extends Error {
-  constructor() {
+  readonly detail: TiktokProxyBlockedDetail
+
+  constructor(detail: TiktokProxyBlockedDetail = "privateIp") {
     super(
       "The proxy's address is not on the public internet or could not be resolved",
     )
     this.name = "TiktokProxyBlockedError"
+    this.detail = detail
   }
 }
 
@@ -128,6 +144,16 @@ export const describeTiktokProxy = (value: string): TiktokProxySummary => {
   }
 }
 
+/** A proxy as it may be logged: `host:port`, or `invalid` for a bad URL. */
+export const tiktokProxyLabel = (value: string): string => {
+  try {
+    const { host, port } = describeTiktokProxy(value)
+    return `${host}:${port}`
+  } catch {
+    return "invalid"
+  }
+}
+
 /**
  * Checks that the proxy's address is public and pins it: the URL with the
  * address it resolved to. Run it whenever a connection or client is built
@@ -144,11 +170,19 @@ export const vetTiktokProxyUrl = async (
   try {
     result = await vet(url.href)
   } catch {
-    throw new TiktokProxyBlockedError()
+    throw new TiktokProxyBlockedError("checkFailed")
   }
-  const address = result.unsafe ? undefined : result.resolvedIps[0]
+  if (result.unsafe) {
+    if (result.reason === "lookupFailed") {
+      throw new TiktokProxyBlockedError("lookupFailed")
+    }
+    throw new TiktokProxyBlockedError(
+      isIpHost(url.hostname) ? "privateIp" : "noPublicAddress",
+    )
+  }
+  const address = result.resolvedIps[0]
   if (!address) {
-    throw new TiktokProxyBlockedError()
+    throw new TiktokProxyBlockedError("noPublicAddress")
   }
   return { url: url.href, address }
 }
@@ -358,12 +392,12 @@ export type TiktokProxyFailover =
 export const pickWorkingTiktokProxy = async (
   urls: readonly string[],
   active: number,
-  test: (url: string) => Promise<{ ok: boolean }>,
+  test: (url: string, index: number) => Promise<{ ok: boolean }>,
 ): Promise<TiktokProxyFailover> => {
   for (let step = 0; step < urls.length; step += 1) {
     const index = (active + step) % urls.length
     const url = urls[index]
-    if (url && (await test(url)).ok) {
+    if (url && (await test(url, index)).ok) {
       return step === 0
         ? { status: "ok", index }
         : { status: "switched", index }

@@ -57,6 +57,15 @@ const failoverTiktokProxy = async (target: ProxyTarget) => {
   if (!found) {
     return null
   }
+  logger.info(
+    {
+      integrationId: target.id,
+      workspaceId: target.workspaceId,
+      status: found.status,
+      proxyAttempts: found.attempts,
+    },
+    "TikTok personal account's proxies tested after listener failures",
+  )
   if (found.status === "switched" && auth.proxy) {
     const switched = await integrationTiktokPersonalService.switchActiveProxy({
       id: target.id,

@@ -20,6 +20,8 @@ const REGION_COOKIES = [
   "tt_csrf_token_region",
 ]
 const MAX_TEXT = 300
+/** A URL's query and fragment, which may carry a ticket. */
+const QUERY_OR_FRAGMENT = /[?#]/
 
 /**
  * Runs in TikTok's login page. Reports what the page shows a site about the
@@ -76,7 +78,7 @@ const PROBE_JS = `(async () => {
     if (app) appContext = { region: app.region, language: app.language, appType: app.appType }
   } catch {}
   return {
-    url: location.href,
+    url: location.origin + location.pathname,
     userAgent: nav.userAgent,
     brands: nav.userAgentData ? nav.userAgentData.brands : null,
     mobile: nav.userAgentData ? nav.userAgentData.mobile : null,
@@ -137,11 +139,11 @@ export const summarizeTiktokPassportResponse = (
   url: string,
   body: unknown,
 ): Record<string, unknown> => {
-  let path = url
+  let path = url.split(QUERY_OR_FRAGMENT)[0] ?? ""
   try {
     path = new URL(url).pathname
   } catch {
-    // Keep the raw value when it is not a URL.
+    // Not a URL: the value up to its query, which may carry a ticket.
   }
   const root = asRecord(body)
   if (!root) {

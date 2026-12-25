@@ -193,8 +193,51 @@ describe("scrubSecretsInString", () => {
     expect(result).toContain("key=[redacted]")
   })
 
+  test("redacts the credentials of a URL, keeping its scheme and host", () => {
+    expect(
+      scrubSecretsInString(
+        "tunnel failed: http://user:s3cret@vn.proxy.example:8080 refused",
+      ),
+    ).toBe("tunnel failed: http://[redacted]@vn.proxy.example:8080 refused")
+  })
+
+  test("redacts URL credentials whatever precedes the scheme, however long", () => {
+    for (const prefix of ["-x", "...", "a".repeat(5000)]) {
+      expect(scrubSecretsInString(`${prefix}http://u:p@h`)).toBe(
+        `${prefix}http://[redacted]@h`,
+      )
+    }
+    expect(scrubSecretsInString(`http://${"u".repeat(600)}:p@h`)).toBe(
+      "http://[redacted]@h",
+    )
+  })
+
+  test("scrubs a long run of scheme-like text in linear time", () => {
+    // 64 KB of `a.a.a…`: a pattern that can start a match at every letter
+    // rescans the run each time (over a second); this must stay well below.
+    const startedAt = performance.now()
+    scrubSecretsInString("a.".repeat(32 * 1024))
+    scrubSecretsInString(`http://${"x".repeat(64 * 1024)}`)
+    scrubSecretsInString("://a".repeat(16 * 1024))
+
+    expect(performance.now() - startedAt).toBeLessThan(200)
+  })
+
+  test("redacts a login ticket or session id in a query string", () => {
+    const result = scrubSecretsInString(
+      "/passport/web/check?ticket=T1&sessionid=S2&aid=1459",
+    )
+
+    expect(result).toBe(
+      "/passport/web/check?ticket=[redacted]&sessionid=[redacted]&aid=1459",
+    )
+  })
+
   test("leaves a string without secrets untouched", () => {
     expect(scrubSecretsInString("just a message")).toBe("just a message")
+    expect(scrubSecretsInString("mail a@b.com at https://x.com")).toBe(
+      "mail a@b.com at https://x.com",
+    )
   })
 })
 
