@@ -68,11 +68,12 @@ const SENSITIVE_QUERY_RE = new RegExp(
 )
 
 // The `user:password@` of a URL (a proxy URL, a database URL) embedded in a
-// string: the credentials, never the scheme or host. Linear on any input: a
-// match starts only where a scheme starts (not inside a run like `a.a.a…`,
-// which every log line could carry), and scheme and credentials are bounded.
-const URL_USERINFO_RE =
-  /(?<![a-z0-9+.-])([a-z][a-z0-9+.-]{0,31}:\/\/)[^\s/?#@"']{1,512}@/gi
+// string: the credentials, never the scheme or host. Anchored on `://`, so
+// whatever is glued before the scheme cannot hide it, and no length cap lets
+// long credentials through. Linear on any input: a match starts only at
+// `://`, and the credentials exclude `/`, so one scan never runs past the
+// next `://`.
+const URL_USERINFO_RE = /(:\/\/)[^\s/?#@"']+@/g
 
 /** Redact the value of any sensitive query param, and URL credentials, embedded in a string. */
 export const scrubSecretsInString = (value: string): string =>
