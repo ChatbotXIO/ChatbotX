@@ -81,7 +81,22 @@ const adRow = (adId: string) => ({
   ...METRICS,
 })
 
+const LIVE_INSIGHTS = {
+  coverage: "none",
+  delivery: { source: "live", dataAsOf: null },
+  isDelayed: false,
+  reach: { source: "live" },
+}
+
+const STORED_INSIGHTS = {
+  coverage: "complete",
+  delivery: { source: "stored", dataAsOf: 9000 },
+  isDelayed: true,
+  reach: { source: "unavailable" },
+}
+
 type Part = {
+  insights?: typeof LIVE_INSIGHTS | typeof STORED_INSIGHTS
   builtAt?: number
   timezone?: string
   adAccounts?: { id: string; included: boolean; reason?: string }[]
@@ -111,6 +126,7 @@ const groupOf = (input: {
     }
   }
   const snapshot = (part: Part | undefined) => ({
+    insights: LIVE_INSIGHTS,
     builtAt: 0,
     timezone: "UTC",
     currency,
@@ -403,6 +419,47 @@ describe("readNetworkData", () => {
     expect(data.coverage[0]).toMatchObject({
       state: "connected",
       dataAsOf: new Date(0).toISOString(),
+    })
+  })
+
+  test("says where Meta's ad numbers came from: stored days, delayed, merged across currency groups; campaign and ad set rows are the network's own numbers", async () => {
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources: sourcesOf(),
+      groups: [
+        groupOf({
+          ads: { rows: [adRow("usd-ad")], insights: STORED_INSIGHTS },
+        }),
+        groupOf({ currency: "VND", ads: { rows: [adRow("vnd-ad")] } }),
+      ],
+    })
+
+    const ads = await read({ network: "meta", level: "ad" })
+    expect(ads.coverage[0]).toMatchObject({
+      insights: {
+        coverage: "partial",
+        delivery: { source: "mixed", dataAsOf: 9000 },
+        isDelayed: true,
+        reach: { source: "unavailable" },
+      },
+    })
+
+    const campaigns = await read({ network: "meta", level: "campaign" })
+    expect(campaigns.coverage[0]).toMatchObject({
+      insights: {
+        coverage: "none",
+        delivery: { source: "live", dataAsOf: null },
+        isDelayed: false,
+      },
+    })
+
+    // Narrowed, campaigns are summed from the ads: the ads' provenance applies.
+    const summed = await read({
+      network: "meta",
+      level: "campaign",
+      isNarrowed: true,
+    })
+    expect(summed.coverage[0]).toMatchObject({
+      insights: { coverage: "partial" },
     })
   })
 

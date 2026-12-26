@@ -7,6 +7,7 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import {
   AD_ACCOUNT_ID_MAX_LENGTH,
+  adInsightProvenanceSchema,
   adsBudgetSchema,
   adsLevels,
   adsReviewFeedbackSchema,
@@ -442,6 +443,11 @@ const networkCoverageSchema = z.object({
     .boolean()
     .describe(
       "True when an older read is served because the network failed now.",
+    ),
+  insights: adInsightProvenanceSchema
+    .optional()
+    .describe(
+      'Meta only: where the numbers of the rows came from (our stored daily numbers or the network read now), when they were read (`delivery.dataAsOf`, "updated at") and whether they are late (`isDelayed`). Rows of campaigns and ad sets read the network\'s own level numbers (`source: live`) unless the report is narrowed by a channel or inboxes, which sums the ads.',
     ),
 })
 export type AttributedAdsNetworkCoverage = z.infer<typeof networkCoverageSchema>

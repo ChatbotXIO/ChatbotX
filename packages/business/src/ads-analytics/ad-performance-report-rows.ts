@@ -5,6 +5,7 @@ import type {
 } from "@chatbotx.io/integration-facebook-ads"
 import { statusOfEffectiveStatus } from "./ad-performance-report-query"
 import type {
+  AdInsightProvenance,
   AdPerformanceRow,
   NetworkMetrics,
   ReadyAdPerformanceReport,
@@ -22,6 +23,8 @@ export type Totals = ReadyAdPerformanceReport["totals"]
 export type SnapshotRow = AdPerformanceRow & { adAccountId: string }
 
 export type Snapshot = SnapshotMeta & {
+  /** Where the report's numbers came from (stored days or the network) and how late they are. */
+  insights: AdInsightProvenance
   /** Null for a report over several ad accounts. */
   adAccount: ReadyAdPerformanceReport["adAccount"]
   currency: string
@@ -102,13 +105,21 @@ export const metricsOf = (
   conversations: number,
 ): Totals => withConversations(networkMetricsOf(insight), conversations)
 
+/** An ad looked up by id: not in the inventory (archived or deleted) but it has numbers in the range. */
+export type LookedAd = {
+  name?: string
+  status?: string
+  effective_status?: string
+  /** Only read when the numbers come from stored days (which do not carry them). */
+  campaign?: { id: string; name?: string }
+  adset?: { id: string; name?: string }
+}
+
 type RowSources = {
   adAccountId: string
   inventory: AccountAd | undefined
   insight: FacebookReportingAdInsight | undefined
-  looked:
-    | { name?: string; status?: string; effective_status?: string }
-    | undefined
+  looked: LookedAd | undefined
   conversations: number
 }
 
@@ -118,10 +129,23 @@ export function rowOf(adId: string, from: RowSources): SnapshotRow {
   return {
     adId,
     adName: inventory?.name ?? insight?.ad_name ?? looked?.name ?? null,
-    campaignId: inventory?.campaign?.id ?? insight?.campaign_id ?? null,
-    campaignName: inventory?.campaign?.name ?? insight?.campaign_name ?? null,
-    adSetId: inventory?.adset?.id ?? insight?.adset_id ?? null,
-    adSetName: inventory?.adset?.name ?? insight?.adset_name ?? null,
+    campaignId:
+      inventory?.campaign?.id ??
+      insight?.campaign_id ??
+      looked?.campaign?.id ??
+      null,
+    campaignName:
+      inventory?.campaign?.name ??
+      insight?.campaign_name ??
+      looked?.campaign?.name ??
+      null,
+    adSetId:
+      inventory?.adset?.id ?? insight?.adset_id ?? looked?.adset?.id ?? null,
+    adSetName:
+      inventory?.adset?.name ??
+      insight?.adset_name ??
+      looked?.adset?.name ??
+      null,
     status: statusOfEffectiveStatus(providerStatus),
     providerStatus: providerStatus ?? null,
     configuredStatus: inventory?.status ?? looked?.status ?? null,

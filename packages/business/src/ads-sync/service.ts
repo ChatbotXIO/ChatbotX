@@ -535,6 +535,7 @@ export const adsSyncService = {
     const {
       accounts,
       states,
+      insightStates,
       accountIdsWithOpenJobs,
       credentialIds,
       discoveries,
@@ -559,6 +560,9 @@ export const adsSyncService = {
     const stateByAccountId = new Map(
       states.map((state) => [state.advertisingAccountId, state]),
     )
+    const insightStateByAccountId = new Map(
+      insightStates.map((state) => [state.advertisingAccountId, state]),
+    )
     return {
       enabled: enabledNetworks.length > 0,
       networks: enabledNetworks,
@@ -572,6 +576,7 @@ export const adsSyncService = {
         toHealthAccount({
           account,
           state: stateByAccountId.get(account.id) ?? null,
+          insightState: insightStateByAccountId.get(account.id) ?? null,
           hasOpenJob: accountIdsWithOpenJobs.has(account.id),
           now,
         }),
@@ -604,21 +609,28 @@ export const adsSyncService = {
       },
     )
     const page = rows.slice(0, limit)
-    const [states, accountIdsWithOpenJobs] = await Promise.all([
+    const accountIds = page.map((account) => account.id)
+    const [states, insightStates, accountIdsWithOpenJobs] = await Promise.all([
+      advertisingSyncRepository.listStates({ workspaceId, accountIds }),
       advertisingSyncRepository.listStates({
         workspaceId,
-        accountIds: page.map((account) => account.id),
+        accountIds,
+        kind: "insightsDaily",
       }),
       advertisingSyncRepository.listAccountIdsWithOpenJobs({ workspaceId }),
     ])
     const stateByAccountId = new Map(
       states.map((state) => [state.advertisingAccountId, state]),
     )
+    const insightStateByAccountId = new Map(
+      insightStates.map((state) => [state.advertisingAccountId, state]),
+    )
     return {
       accounts: page.map((account) =>
         toHealthAccount({
           account,
           state: stateByAccountId.get(account.id) ?? null,
+          insightState: insightStateByAccountId.get(account.id) ?? null,
           hasOpenJob: accountIdsWithOpenJobs.has(account.id),
           now,
         }),
@@ -647,10 +659,12 @@ function toHealthAccount(input: {
     status: HealthAccount["status"]
   }
   state: SyncStateRow | null
+  /** The account's daily insights pass; null before it has a schedule row. */
+  insightState: SyncStateRow | null
   hasOpenJob: boolean
   now: Date
 }): HealthAccount {
-  const { account, state, hasOpenJob, now } = input
+  const { account, state, insightState, hasOpenJob, now } = input
   return {
     network: account.network,
     adAccountId: account.accountKey,
@@ -671,6 +685,15 @@ function toHealthAccount(input: {
     nextSyncAt: toIsoOrNull(state?.nextSyncAt ?? null),
     cadenceMinutes: state?.cadenceMinutes ?? null,
     lastErrorCategory: state?.lastErrorCategory ?? null,
+    insights: insightState
+      ? {
+          health: getSyncHealthState({ state: insightState, now }),
+          lastSyncedAt: toIsoOrNull(insightState.lastSuccessAt),
+          nextSyncAt: toIsoOrNull(insightState.nextSyncAt),
+          cadenceMinutes: insightState.cadenceMinutes,
+          lastErrorCategory: insightState.lastErrorCategory ?? null,
+        }
+      : null,
     lastObjectCount: state?.lastObjectCount ?? null,
     lastAttemptAt: toIsoOrNull(state?.lastAttemptAt ?? null),
     lastHeartbeatAt: toIsoOrNull(state?.lastHeartbeatAt ?? null),

@@ -40,6 +40,8 @@ const DETAILS_TTL_SECONDS = 60 * 60
 // One entry per account of up to 10k ads; a refresh may page for longer than the default lock wait.
 const INVENTORY_TTL_SECONDS = 10 * 60
 const INVENTORY_LOCK_WAIT_SECONDS = 60
+// Range reach of a stored report: one shared read per account and range for every report and page of the range.
+const REACH_TTL_SECONDS = 10 * 60
 
 export type ReadFailure =
   | Exclude<CandidateReadOutcome<unknown>, { status: "ok" }>
@@ -350,6 +352,60 @@ export const readAdInsights = (
         until: range.to,
         shouldStop,
       }),
+  })
+
+/** An entity's range-unique reach and frequency (never summable from days). */
+export type RangeReachRow = { reach: number | null; frequency: number | null }
+
+/**
+ * Every ad's reach and frequency over the range, for a report whose delivery
+ * numbers are stored: the one number stored days cannot give. Cached and read
+ * under the cache's lock, so every report and page of one range shares one
+ * Graph read; only the two numbers are kept (not the whole insights row).
+ */
+export const readAdReach = (scope: ReadScope, range: InsightsRange) =>
+  readCached(scope, {
+    name: `reach-ads:${range.from}:${range.to}`,
+    businessUseCase: "ads_insights",
+    ttlSeconds: REACH_TTL_SECONDS,
+    lockWaitSeconds: INVENTORY_LOCK_WAIT_SECONDS,
+    read: async (accessToken, shouldStop) => {
+      const insights = await getCompleteAdInsights({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        since: range.from,
+        until: range.to,
+        shouldStop,
+      })
+      return {
+        truncated: insights.truncated,
+        data: insights.data.map((row) => ({
+          adId: row.ad_id,
+          reach: row.reach,
+          frequency: row.frequency,
+        })),
+      }
+    },
+    reject: truncatedFailure,
+  })
+
+/** The account's reach and frequency over the range (null: no delivery), cached and shared like {@link readAdReach}. */
+export const readAccountReach = (scope: ReadScope, range: InsightsRange) =>
+  readCached<RangeReachRow | null>(scope, {
+    name: `reach-account:${range.from}:${range.to}`,
+    businessUseCase: "ads_insights",
+    ttlSeconds: REACH_TTL_SECONDS,
+    read: async (accessToken, shouldStop) => {
+      const insights = await getAccountInsights({
+        accessToken,
+        adAccountId: scope.adAccountId,
+        since: range.from,
+        until: range.to,
+        shouldStop,
+      })
+      const row = insights.data[0]
+      return row ? { reach: row.reach, frequency: row.frequency } : null
+    },
   })
 
 /**

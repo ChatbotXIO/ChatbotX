@@ -41,6 +41,7 @@ import { buildClickedAdContactsHref } from "../lib/build-clicked-ad-contacts-hre
 import { AdsAttributedFilters } from "./ads-attributed-filters"
 import {
   AdsAttributedInfoTip,
+  AdsMetaInsightsNotice,
   AdsNetworkCoverageNotice,
   AdsPerformanceMaxNotice,
   AdsTiktokNotice,
@@ -437,6 +438,7 @@ export function AdsAttributedView({
       ) : null}
       {ready ? <AdsWholeDaysNotice report={ready} /> : null}
       {ready ? <AdsNetworkCoverageNotice report={ready} /> : null}
+      {ready ? <AdsMetaInsightsNotice report={ready} /> : null}
       {ready ? <AdsPerformanceMaxNotice report={ready} /> : null}
       {ready ? <AdsTiktokNotice report={ready} /> : null}
       <Card>

@@ -46,6 +46,10 @@ export const mocks = {
   dailyEvents: vi.fn(),
   inboxes: vi.fn(),
   workspaceTimezones: vi.fn(),
+  /** The stored daily insights (`advertisingInsightReadRepository`): no account is known by default, so every report reads Meta. */
+  storedStates: vi.fn(),
+  storedSums: vi.fn(),
+  storedDailySpend: vi.fn(),
   failing: new Set<string>(),
   bodyReads: { count: 0 },
 }
@@ -269,6 +273,14 @@ export const metaReaders = {
   getAdSetInsights: mocks.adSetInsights,
 }
 
+export const insightReadsModule = {
+  advertisingInsightReadRepository: {
+    findDailyAdReadStates: mocks.storedStates,
+    sumDailyByEntity: mocks.storedSums,
+    sumDailySpendByDay: mocks.storedDailySpend,
+  },
+}
+
 export const conversationCountsModule = {
   countConversationsByAd: mocks.funnel,
   countConversationsByDayAndAd: mocks.dailyFunnel,
@@ -391,6 +403,9 @@ export function resetAdsReportMocks(): void {
   mocks.adSetInsights
     .mockReset()
     .mockResolvedValue({ data: [], truncated: false })
+  mocks.storedStates.mockReset().mockResolvedValue(new Map())
+  mocks.storedSums.mockReset().mockResolvedValue([])
+  mocks.storedDailySpend.mockReset().mockResolvedValue([])
   mocks.funnel.mockReset().mockResolvedValue([])
   mocks.dailyFunnel.mockReset().mockResolvedValue([])
   mocks.dailyEvents.mockReset().mockResolvedValue([])

@@ -4815,7 +4815,10 @@
         "throttled": "Facebook 正在限制對此廣告帳號的存取。目前顯示 {time} 的資料，約 {minutes} 分鐘後更新。",
         "providerUnavailable": "無法連線到 Facebook。目前顯示 {time} 的資料；Facebook 恢復後將更新。",
         "rateLimited": "此工作區請求的報表過多。目前顯示 {time} 的資料，約 {minutes} 分鐘後更新。",
-        "someSourcesNeedReconnect": "{source} 需要重新連線。僅此連線可讀取的廣告帳號不計入。"
+        "someSourcesNeedReconnect": "{source} 需要重新連線。僅此連線可讀取的廣告帳號不計入。",
+        "insightsDelayed": "這些數據最後更新於 {time}。同步有延遲，最近幾天的數據可能會變動。",
+        "insightsDelayedUnknown": "這些數據仍可能變動：最近幾週的數據尚未從廣告網路完整重新讀取。",
+        "reachUnavailable": "目前無法讀取觸及人數和頻率。其他數據不受影響。"
       },
       "states": {
         "notConnected": {

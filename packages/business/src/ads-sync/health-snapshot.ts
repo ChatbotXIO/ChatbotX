@@ -33,13 +33,19 @@ async function readHealthSnapshot(
       resolveCredentialIds(workspaceId),
       advertisingDiscoveryRepository.listForWorkspace({ workspaceId }),
     ])
-  const states = await advertisingSyncRepository.listStates({
-    workspaceId,
-    accountIds: accounts.map((account) => account.id),
-  })
+  const accountIds = accounts.map((account) => account.id)
+  const [states, insightStates] = await Promise.all([
+    advertisingSyncRepository.listStates({ workspaceId, accountIds }),
+    advertisingSyncRepository.listStates({
+      workspaceId,
+      accountIds,
+      kind: "insightsDaily",
+    }),
+  ])
   return {
     accounts,
     states,
+    insightStates,
     accountIdsWithOpenJobs,
     credentialIds,
     discoveries,

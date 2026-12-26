@@ -762,7 +762,12 @@ export const advertisingSyncRepository = {
 
   /** The inventory sync states of the workspace, or only of `accountIds` (the health read's bounded list). */
   async listStates(
-    input: { workspaceId: string; accountIds?: readonly string[] },
+    input: {
+      workspaceId: string
+      accountIds?: readonly string[]
+      /** The kind of pass: the account's inventory sync unless asked for another (the daily insights pass). */
+      kind?: AdvertisingSyncKind
+    },
     tx: DatabaseClient = db,
   ) {
     if (input.accountIds?.length === 0) {
@@ -774,7 +779,7 @@ export const advertisingSyncRepository = {
       .where(
         and(
           eq(advertisingSyncStateModel.workspaceId, input.workspaceId),
-          eq(advertisingSyncStateModel.kind, "inventory"),
+          eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
           input.accountIds
             ? inArray(advertisingSyncStateModel.advertisingAccountId, [
                 ...input.accountIds,

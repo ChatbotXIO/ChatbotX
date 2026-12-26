@@ -14,6 +14,7 @@ export const adsSyncEnv = () =>
       ADS_SYNC_ENABLED: z.stringbool().default(true),
       ADS_INSIGHTS_ENABLED: z.stringbool().default(true),
       ADS_HOURLY_INSIGHTS_ENABLED: z.stringbool().default(true),
+      ADS_INSIGHTS_READ_ENABLED: z.stringbool().default(true),
     },
     runtimeEnv: process.env,
     skipValidation: process.env.SKIP_ENV_CHECK === "true",
@@ -38,4 +39,10 @@ export const isAdsInsightsEnabled = (): boolean => {
 export const isAdsHourlyInsightsEnabled = (): boolean => {
   const value: unknown = adsSyncEnv().ADS_HOURLY_INSIGHTS_ENABLED
   return isAdsInsightsEnabled() && (value === undefined || parseEnvBool(value))
+}
+
+/** Emergency switch of the report cutover alone: false, every report reads the network as before while the stored rows keep syncing. On by default. */
+export const isAdsInsightsReadEnabled = (): boolean => {
+  const value: unknown = adsSyncEnv().ADS_INSIGHTS_READ_ENABLED
+  return value === undefined || parseEnvBool(value)
 }

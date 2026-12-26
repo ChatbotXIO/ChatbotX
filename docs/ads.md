@@ -1123,6 +1123,10 @@ reader of "which account owns this ad" (a parity check compares the two; see `do
 `ads.listReportingAdAccounts` keeps its Meta-only `data` and adds `lastSyncedAt` and `syncHealth` to each item,
 plus `otherNetworks` (the synced Google and TikTok accounts). Builder twins: `features/ads/api/sync.ts`.
 
+### Reports read the stored days (Stage 2, PR 3)
+
+Meta's ad performance report, the attributed ads at the ad level and the Overview chart read our stored daily copy of the network's numbers (`AdvertisingInsightDaily`, filled by the insights sync) when it covers every day of the range for the account, and read Meta as before otherwise (see `docs/ads-operations.md`). Spend, impressions, clicks, conversations started, leads, purchases and comments are the sums of the stored days; reach and frequency cannot be added up from days, so they are read from Meta for the whole range (one shared, cached read) and are null with a notice when that read fails, while the stored numbers stay. Every answer carries `insights`: `coverage` (`complete`, `partial`, `none`), `delivery.source` and `delivery.dataAsOf` ("Updated at"), `isDelayed` (the copy is late) and, for the ad report, `reach.source`. The page shows "Updated at HH:mm" and a notice when the numbers are late. Campaign and ad set rows (Meta's own level numbers), Google and TikTok, and the Time tab (our own conversation facts) are unchanged.
+
 ## Known limits (Beta)
 
 - **WhatsApp broadcast row action** is keyed on the page's channel filter: report rows carry no

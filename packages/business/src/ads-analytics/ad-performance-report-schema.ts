@@ -467,6 +467,44 @@ export const reportInboxSchema = z.object({
 })
 export type ReportInbox = z.infer<typeof reportInboxSchema>
 
+/** Where a report's numbers came from: our stored copy of the network's daily numbers, or the network read now. */
+export const insightProvenanceSchema = z.object({
+  coverage: z
+    .enum(["complete", "partial", "none"])
+    .describe(
+      "How much of the report our stored daily numbers answered: `complete` (every ad account in the report), `partial` (some accounts; the others were read from the network) or `none` (nothing stored covers the range, or the stored read is switched off: everything was read from the network). A stored range is used only when its whole range is covered; there is no half-stored account.",
+    ),
+  delivery: z
+    .object({
+      source: z.enum(["stored", "live", "mixed"]),
+      dataAsOf: z
+        .number()
+        .nullable()
+        .describe(
+          'Epoch ms the stored numbers were last read from the network: for the last three days, the newest sync; for the older days the network may still correct (30 days), the last completed correction pass; the oldest of these over the stored accounts. Null when nothing was stored (the report\'s own `dataAsOf` is the read time), when every day of the range is final (older than any correction, and a correction ran after they left it: no read time to claim, `isDelayed` false), or when how late the numbers are cannot be known (a correction never completed, or one stopped before the days became final: `isDelayed` true; show a notice with no time). Show it as "updated at".',
+        ),
+    })
+    .describe(
+      "Spend, impressions, clicks, link clicks, messaging conversations, leads, purchases, purchase value and comments, and the ratios computed from them.",
+    ),
+  isDelayed: z
+    .boolean()
+    .describe(
+      "True when the range holds days the network may still correct and the stored numbers are older than two scheduled syncs (the network or our sync is late). The numbers are still the last known; show a notice.",
+    ),
+})
+export type InsightProvenance = z.infer<typeof insightProvenanceSchema>
+
+/** The ad report also says where reach and frequency came from. */
+export const adInsightProvenanceSchema = insightProvenanceSchema.extend({
+  reach: z
+    .object({ source: z.enum(["live", "unavailable"]) })
+    .describe(
+      "Reach and frequency cannot be added up from days, so they are always read from the network for the whole range. `unavailable`: at least one of those reads failed or was refused (a temporary failure, or too many ads): the `reach` and `frequency` it would have given are null (all of them when every read failed; an account's reads are independent) while the stored numbers stay.",
+    ),
+})
+export type AdInsightProvenance = z.infer<typeof adInsightProvenanceSchema>
+
 const readyReportSchema = z.object({
   state: z.literal("ready"),
   snapshotId: z.string(),
@@ -523,6 +561,7 @@ const readyReportSchema = z.object({
       "Present when the request had `inboxIds`: the inboxes the conversations are narrowed to.",
     ),
   dataAsOf: z.number(),
+  insights: adInsightProvenanceSchema,
   isStale: z.boolean(),
   sources: z
     .array(reportingSourceSummarySchema)

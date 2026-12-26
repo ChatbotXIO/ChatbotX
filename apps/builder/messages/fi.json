@@ -4212,7 +4212,10 @@
         "throttled": "Facebook rajoittaa pääsyä tähän mainostiliin. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
         "providerUnavailable": "Facebookiin ei saatu yhteyttä. Näytetään tiedot ajalta {time}; ne päivittyvät, kun Facebook on taas käytettävissä.",
         "rateLimited": "Tälle työtilalle on pyydetty liian monta raporttia. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
-        "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana."
+        "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana.",
+        "insightsDelayed": "Nämä luvut päivitettiin viimeksi klo {time}. Synkronointi on myöhässä, joten viimeisimmät päivät voivat muuttua.",
+        "insightsDelayedUnknown": "Nämä luvut voivat vielä muuttua: viimeisiä viikkoja ei ole vielä luettu kokonaan uudelleen verkosta.",
+        "reachUnavailable": "Tavoittavuutta ja esiintymistiheyttä ei voitu lukea juuri nyt. Muut luvut eivät ole vaikutuksen alaisia."
       },
       "states": {
         "notConnected": {

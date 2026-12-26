@@ -5173,7 +5173,7 @@
       "dedupeNote": "Each conversation sends at most 1 event per day for each rule."
     },
     "overview": {
-      "lastUpdated": "Last updated {time}",
+      "lastUpdated": "Updated at {time}",
       "rangeClamped": "Showing the latest 366 days",
       "conversationsOnly": "Conversations from all ads, counted from your inboxes.",
       "otherAds": "Conversations from other ads",
@@ -5197,7 +5197,10 @@
         "throttled": "Facebook is limiting access to this ad account. Showing data from {time}; it will update in about {minutes} minutes.",
         "providerUnavailable": "Could not reach Facebook. Showing data from {time}; it will update when Facebook is back.",
         "rateLimited": "This workspace requested too many reports. Showing data from {time}; it will update in about {minutes} minutes.",
-        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted."
+        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted.",
+        "insightsDelayed": "These numbers were last updated at {time}. The sync is running late, so the latest days may change.",
+        "insightsDelayedUnknown": "These numbers may still change: the last weeks have not been fully re-read from the network yet.",
+        "reachUnavailable": "Reach and frequency could not be read right now. The other numbers are not affected."
       },
       "states": {
         "notConnected": {

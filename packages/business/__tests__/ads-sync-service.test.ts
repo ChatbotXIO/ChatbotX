@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({
   warn: vi.fn(),
   due: [] as unknown[],
   states: [] as unknown[],
+  /** The rows of the account's daily insights pass (`kind: "insightsDaily"`). */
+  insightStates: [] as unknown[],
   waiting: new Set<string>(),
   discoveries: [] as unknown[],
   hasMore: false,
@@ -104,7 +106,10 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   advertisingSyncRepository: {
     queueDue: () => Promise.resolve(state.due),
-    listStates: () => Promise.resolve(state.states),
+    listStates: (input: { kind?: string }) =>
+      Promise.resolve(
+        input.kind === "insightsDaily" ? state.insightStates : state.states,
+      ),
     listAccountIdsWithOpenJobs: () => Promise.resolve(state.waiting),
     requestPass: () => Promise.resolve(state.pass),
     cancelJob: () => Promise.resolve(state.cancel),
@@ -157,6 +162,7 @@ beforeEach(() => {
   state.warn.mockReset()
   state.due = []
   state.states = []
+  state.insightStates = []
   state.waiting = new Set()
   state.discoveries = []
   state.hasMore = false
@@ -432,7 +438,8 @@ describe("ads.getSyncHealth", () => {
       adsSyncService.getSyncHealth("w1", NOW),
     ])
     repositories.advertisingSyncRepository.listStates = original
-    expect(reads).toBe(1)
+    // One read of each kind of pass (the listing and the daily numbers) for both polls.
+    expect(reads).toBe(2)
     expect(first).toEqual(second)
     expect(
       first.networkStatuses.find((entry) => entry.network === "meta")
@@ -453,6 +460,33 @@ describe("ads.getSyncHealth", () => {
     lastAttemptAt: null,
     waitReason: null,
     ...over,
+  })
+
+  test("the account's stored daily numbers have their own health, beside the listing's", async () => {
+    state.states = [
+      healthState({ lastSuccessAt: new Date(NOW.getTime() - 60_000) }),
+    ]
+    state.insightStates = [
+      healthState({
+        cadenceMinutes: 30,
+        lastSuccessAt: new Date(NOW.getTime() - 3 * 60 * 60_000),
+        nextSyncAt: new Date(NOW.getTime() - 2 * 60 * 60_000),
+        lastErrorCategory: "transient",
+      }),
+    ]
+    const [account] = (await readHealth()).accounts
+    expect(account?.health).toBe("ok")
+    expect(account?.insights).toMatchObject({
+      health: "delayed",
+      cadenceMinutes: 30,
+      lastErrorCategory: "transient",
+      lastSyncedAt: new Date(NOW.getTime() - 3 * 60 * 60_000).toISOString(),
+    })
+  })
+
+  test("an account with no daily numbers schedule yet has no insights health", async () => {
+    state.states = [healthState({})]
+    expect((await readHealth()).accounts[0]?.insights).toBeNull()
   })
 
   test("a pass the budget postponed leaves the row idle, but its waiting jobs keep the account pending so the caller keeps polling", async () => {
