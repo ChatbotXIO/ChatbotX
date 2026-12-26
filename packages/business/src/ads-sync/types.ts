@@ -11,6 +11,7 @@ import type {
   InventoryAdRow,
   InventoryAdSetRow,
   InventoryCampaignRow,
+  InventoryUnreadFields,
 } from "@chatbotx.io/database/repositories"
 import type { AdPerformanceReportFailure } from "../ads-analytics/ad-performance-report-schema"
 import type { AdmissionRefusal } from "./admission"
@@ -82,6 +83,8 @@ export type InventoryRead =
       campaigns: InventoryCampaignRow[]
       adSets: InventoryAdSetRow[]
       ads: InventoryAdRow[]
+      /** What this network's reader does not read: the pass leaves those fields as stored. */
+      unreadFields: InventoryUnreadFields
     }
   | { outcome: "failed"; failure: ReadFailure }
 
@@ -114,6 +117,8 @@ export type AdsInventoryAdapter = {
     credentialId: string
     accountKey: string
     currency: string | null
+    /** The account's time zone (IANA): Google sends campaign dates in it. */
+    timezone: string | null
     jobClass: BulkJobClass
     /** The access paths we hold for the account (so a read needs no account-list call). */
     access: AccountAccess[]

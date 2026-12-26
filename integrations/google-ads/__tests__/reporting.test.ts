@@ -7,9 +7,12 @@ vi.mock("../src/lib/http-client", async (importOriginal) => {
   return { ...actual, googleAdsHttp: { post: mocks.post, get: mocks.get } }
 })
 
-const { getLevelEntities, getLevelMetrics, getLevelPurchases } = await import(
-  "../src/apis/reporting"
-)
+const {
+  getInventoryEntities,
+  getLevelEntities,
+  getLevelMetrics,
+  getLevelPurchases,
+} = await import("../src/apis/reporting")
 
 const credentials = { accessToken: "tok", developerToken: "dev" }
 const CUSTOMER = "1234567890"
@@ -330,5 +333,55 @@ describe("level purchases", () => {
 
     expect(sentQuery()).toBe(query)
     expect(rows).toEqual([{ id, conversions: 2, conversionsValue: 40 }])
+  })
+})
+
+describe("inventory entities: campaign dates", () => {
+  test("a campaign asks for its start and end date-time and returns them as Google sends them; an empty end is none", async () => {
+    stream([
+      {
+        campaign: {
+          id: "11",
+          name: "Brand",
+          status: "ENABLED",
+          advertisingChannelType: "SEARCH",
+          startDateTime: "2026-12-01 00:00:00",
+          endDateTime: "2026-12-31 23:59:59",
+        },
+        campaignBudget: { id: "900", amountMicros: "50000000" },
+      },
+      {
+        campaign: {
+          id: "12",
+          name: "Always on",
+          status: "ENABLED",
+          advertisingChannelType: "SEARCH",
+          startDateTime: "2026-11-01 00:00:00",
+          endDateTime: "",
+        },
+      },
+    ])
+
+    const entities = await getInventoryEntities(
+      credentials,
+      CUSTOMER,
+      "campaign",
+    )
+
+    expect(sentQuery()).toContain(
+      "campaign.start_date_time, campaign.end_date_time",
+    )
+    expect(
+      entities.map(({ startDateTime, endDateTime }) => ({
+        startDateTime,
+        endDateTime,
+      })),
+    ).toEqual([
+      {
+        startDateTime: "2026-12-01 00:00:00",
+        endDateTime: "2026-12-31 23:59:59",
+      },
+      { startDateTime: "2026-11-01 00:00:00", endDateTime: null },
+    ])
   })
 })

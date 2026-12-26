@@ -729,6 +729,8 @@ describe.skipIf(!realDatabaseUrl())(
             claimToken,
             generation: claimed?.generation as number,
             now: at(3),
+            observedAt: at(3),
+            unreadFields: { campaign: [], adSet: [] },
             isComplete: true,
             campaigns: [
               {

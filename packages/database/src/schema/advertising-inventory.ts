@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  boolean,
   foreignKey,
   index,
   integer,
@@ -269,6 +270,11 @@ const entityColumns = () => ({
   lastSeenGeneration: integer().notNull().default(0),
   firstMissedAt: timestampColumn(),
   tombstonedAt: timestampColumn(),
+  // When the stored values of the fields a mutation result may write (name, statuses, budget,
+  // spend cap, schedule, bid) were observed on the network: the start of the sync pass that
+  // read them, or the read-back of a write. `lastSeenAt` cannot do this, it is stamped when a
+  // pass is applied, after its read. Null = never fenced (older rows).
+  observedAt: timestampColumn(),
 })
 
 const budgetColumns = () => ({
@@ -291,6 +297,13 @@ export const advertisingCampaignModel = pgTable(
     ...budgetColumns(),
     startAt: timestampColumn(),
     endAt: timestampColumn(),
+    // Meta campaign bid strategy (with campaign budget optimization).
+    bidStrategy: text(),
+    // Google budget identity: the budget's id, whether it is explicitly shared and how
+    // many campaigns use it. Null = not read, never a made-up false or 0.
+    budgetKey: text(),
+    isBudgetShared: boolean(),
+    budgetReferenceCount: integer(),
   },
   (table) => [
     foreignKey({
@@ -338,6 +351,8 @@ export const advertisingAdSetModel = pgTable(
     // Kept as the network gave it, so a child can be matched before its parent row exists.
     campaignKey: text().notNull(),
     bidStrategy: text(),
+    // Meta bid cap or target cost, account currency, major units.
+    bidAmount: adsDecimal(),
     billingEvent: text(),
     optimizationGoal: text(),
     ...entityColumns(),

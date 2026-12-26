@@ -114,6 +114,22 @@ type MetaEntityFields = {
   issues: { code: string | null }[]
 }
 
+/** Account-currency minor units as a decimal string; null when the amount or the currency is unknown. */
+const toMajorAmount = (
+  amountMinor: number | null,
+  currency: string | null,
+): string | null =>
+  amountMinor === null || !currency
+    ? null
+    : toDecimalString(amountMinor, metaCurrencyDecimals(currency))
+
+/** The `effective_status` values that are a review verdict, kept as Meta words; any other status says nothing about review. */
+const META_REVIEW_STATUSES: ReadonlySet<string> = new Set([
+  "PENDING_REVIEW",
+  "DISAPPROVED",
+  "PREAPPROVED",
+])
+
 function toEntityRow(
   entity: MetaEntityFields,
   currency: string | null,
@@ -145,10 +161,18 @@ function toEntityRow(
 const toCampaignRow = (
   campaign: MetaCampaignEntity,
   currency: string | null,
-): InventoryCampaignRow => ({
-  ...toEntityRow(campaign, currency, campaign),
-  objective: null,
-})
+): InventoryCampaignRow => {
+  const entityRow = toEntityRow(campaign, currency, campaign)
+  return {
+    ...entityRow,
+    spendCap: toMajorAmount(campaign.spendCapMinor, currency),
+    objective: null,
+    bidStrategy: campaign.bidStrategy,
+    budgetKey: null,
+    isBudgetShared: null,
+    budgetReferenceCount: null,
+  }
+}
 
 const toAdSetRow = (
   adSet: MetaAdSetEntity,
@@ -158,10 +182,12 @@ const toAdSetRow = (
   campaignKey: adSet.campaignId ?? "",
   startAt: parseMetaTime(adSet.startTime),
   endAt: parseMetaTime(adSet.endTime),
+  bidStrategy: adSet.bidStrategy,
+  bidAmount: toMajorAmount(adSet.bidAmountMinor, currency),
 })
 
-const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => ({
-  ...toEntityRow(
+const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => {
+  const entityRow = toEntityRow(
     {
       id: ad.id,
       name: ad.name ?? null,
@@ -171,12 +197,24 @@ const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => ({
     },
     currency,
     null,
-  ),
-  campaignKey: ad.campaign?.id ?? "",
-  adSetKey: ad.adset?.id ?? "",
-  creativeKey: null,
-  aliasKeys: [],
-})
+  )
+  return {
+    ...entityRow,
+    // Review: Meta's own verdict words, and the reason keys of `ad_review_feedback.global`
+    // (keys only, never the customer-facing text).
+    reviewStatus: META_REVIEW_STATUSES.has(ad.effective_status ?? "")
+      ? (ad.effective_status ?? null)
+      : null,
+    statusReasons: [
+      ...entityRow.statusReasons,
+      ...ad.ad_review_feedback.map((feedback) => `adReview:${feedback.policy}`),
+    ],
+    campaignKey: ad.campaign?.id ?? "",
+    adSetKey: ad.adset?.id ?? "",
+    creativeKey: null,
+    aliasKeys: [],
+  }
+}
 
 type EdgeRead<T> = { data: T[]; truncated: boolean }
 type RefusedRead =
@@ -506,6 +544,8 @@ export const metaInventoryAdapter: AdsInventoryAdapter = {
       ),
       adSets: adSetRead.data.map((entity) => toAdSetRow(entity, currency)),
       ads: adRead.data.map((entity) => toAdRow(entity, currency)),
+      // A campaign's own start and stop are read-only merges of its ad sets' (Ad Campaign Group reference).
+      unreadFields: { campaign: ["startAt", "endAt"], adSet: [] },
     }
   },
 }

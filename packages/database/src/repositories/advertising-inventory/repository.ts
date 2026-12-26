@@ -49,13 +49,46 @@ export type InventoryEntityRow = {
 }
 export type InventoryCampaignRow = InventoryEntityRow & {
   objective: string | null
+  /** Meta: the campaign's bid strategy (set with campaign budget optimization). */
+  bidStrategy: string | null
+  /** Google: id of the campaign budget, shared by every campaign that names it. */
+  budgetKey: string | null
+  /** Google: the budget is explicitly shared. Null = the network did not say. */
+  isBudgetShared: boolean | null
+  /** Google: campaigns actively using the budget. */
+  budgetReferenceCount: number | null
 }
-export type InventoryAdSetRow = InventoryEntityRow & { campaignKey: string }
+export type InventoryAdSetRow = InventoryEntityRow & {
+  campaignKey: string
+  /** Meta: the ad set's bid strategy. */
+  bidStrategy: string | null
+  /** Meta: bid cap or target cost in the account currency (decimal, major units). */
+  bidAmount: string | null
+}
 export type InventoryAdRow = InventoryEntityRow & {
   campaignKey: string
   adSetKey: string
   creativeKey: string | null
   aliasKeys: string[]
+}
+
+/**
+ * The fields of a level a network's reader does not read at all (it cannot say
+ * "empty", it does not know). A pass leaves them as stored instead of writing
+ * the NULL its row builder fills in, so a value a mutation result stored stays.
+ * A mutation may write a field only once the network's reader reads it (the PR
+ * that adds the write adds the read): the row's single `observedAt` moves with
+ * every pass, so a result for a field no pass reads could be refused as older.
+ */
+export type InventoryUnreadFields = {
+  campaign: readonly ("spendCap" | "startAt" | "endAt" | "bidStrategy")[]
+  adSet: readonly (
+    | "spendCap"
+    | "startAt"
+    | "endAt"
+    | "bidStrategy"
+    | "bidAmount"
+  )[]
 }
 
 export type AccountUpsert = {

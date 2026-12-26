@@ -10,6 +10,7 @@ import {
   type GoogleAdsReportLevel,
   integration as integrationGoogleAds,
 } from "@chatbotx.io/integration-google-ads"
+import { fromZonedTime } from "date-fns-tz"
 import { failureOfGoogleRead } from "../../ads-analytics/google-read-failure"
 import {
   getGoogleDailyCap,
@@ -150,9 +151,32 @@ function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
   }
 }
 
+const GOOGLE_CUSTOMER_TIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+
+/**
+ * A campaign `start_date_time` / `end_date_time` ("yyyy-MM-dd HH:mm:ss" in the
+ * customer's time zone, Campaign reference v25) as an instant. An absent value, an
+ * unexpected format or an unknown time zone is null, never a guess.
+ */
+export function parseGoogleCustomerTime(
+  value: string | null,
+  timezone: string | null,
+): Date | null {
+  if (!(value && timezone && GOOGLE_CUSTOMER_TIME_PATTERN.test(value))) {
+    return null
+  }
+  try {
+    const instant = fromZonedTime(value.replace(" ", "T"), timezone)
+    return Number.isNaN(instant.getTime()) ? null : instant
+  } catch {
+    return null
+  }
+}
+
 function toCampaignRow(
   entity: GoogleAdsInventoryEntity,
   currency: string | null,
+  timezone: string | null,
 ): InventoryCampaignRow {
   const budget = entity.budget
   const period = budget?.period ?? "DAILY"
@@ -169,7 +193,13 @@ function toCampaignRow(
     dailyBudget,
     lifetimeBudget,
     budgetCurrency: currency,
+    startAt: parseGoogleCustomerTime(entity.startDateTime, timezone),
+    endAt: parseGoogleCustomerTime(entity.endDateTime, timezone),
     objective: entity.channelType,
+    bidStrategy: null,
+    budgetKey: budget?.id ?? null,
+    isBudgetShared: budget ? budget.explicitlyShared : null,
+    budgetReferenceCount: budget ? budget.referenceCount : null,
   }
 }
 
@@ -272,6 +302,7 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     credentialId,
     accountKey,
     currency,
+    timezone,
     jobClass,
     heartbeat,
   }) {
@@ -319,12 +350,14 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     return {
       outcome: isTruncated ? "partial" : "complete",
       campaigns: takeWithinRowLimit(campaigns.value).map((entity) =>
-        toCampaignRow(entity, currency),
+        toCampaignRow(entity, currency, timezone),
       ),
       adSets: takeWithinRowLimit(adGroups.value).map(
         (entity): InventoryAdSetRow => ({
           ...toEntityRow(entity),
           campaignKey: entity.campaignId,
+          bidStrategy: null,
+          bidAmount: null,
         }),
       ),
       ads: takeWithinRowLimit(ads.value).map(
@@ -336,6 +369,10 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
           aliasKeys: [],
         }),
       ),
+      unreadFields: {
+        campaign: ["spendCap", "bidStrategy"],
+        adSet: ["bidStrategy", "bidAmount"],
+      },
     }
   },
 }
