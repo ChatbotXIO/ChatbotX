@@ -4117,7 +4117,7 @@
         "perDay": "{amount} / hari",
         "total": "Total {amount}",
         "shared": "Anggaran bersama",
-        "sharedBy": "{count, plural, other {Dibagi dengan # kampanye}}",
+        "sharedBy": "{count, plural, one {Dibagi dengan # kampanye} other {Dibagi dengan # kampanye}}",
         "noEnd": "Tanpa tanggal berakhir",
         "until": "Sampai {date}",
         "other": "Lainnya"

@@ -4117,7 +4117,7 @@
         "perDay": "{amount} / 日",
         "total": "合計 {amount}",
         "shared": "共有予算",
-        "sharedBy": "{count, plural, other {#件のキャンペーンと共有}}",
+        "sharedBy": "{count, plural, one {#件のキャンペーンと共有} other {#件のキャンペーンと共有}}",
         "noEnd": "終了日なし",
         "until": "{date}まで",
         "other": "その他"

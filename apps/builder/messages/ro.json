@@ -914,7 +914,7 @@
         "perDay": "{amount} / zi",
         "total": "{amount} în total",
         "shared": "Buget comun",
-        "sharedBy": "{count, plural, one {Folosit împreună cu # campanie} few {Folosit împreună cu # campanii} other {Folosit împreună cu # de campanii}}",
+        "sharedBy": "{count, plural, one {Folosit împreună cu # campanie} other {Folosit împreună cu # de campanii}}",
         "noEnd": "Fără dată de încheiere",
         "until": "Până la {date}",
         "other": "Altul"

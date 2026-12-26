@@ -4406,7 +4406,7 @@
         "perDay": "{amount} / ngày",
         "total": "{amount} tổng",
         "shared": "Ngân sách dùng chung",
-        "sharedBy": "{count, plural, other {Dùng chung với # chiến dịch}}",
+        "sharedBy": "{count, plural, one {Dùng chung với # chiến dịch} other {Dùng chung với # chiến dịch}}",
         "noEnd": "Không có ngày kết thúc",
         "until": "Đến {date}",
         "other": "Khác"

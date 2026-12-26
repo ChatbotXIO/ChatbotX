@@ -1498,7 +1498,7 @@
         "perDay": "{amount} / יום",
         "total": "סה״כ {amount}",
         "shared": "תקציב משותף",
-        "sharedBy": "{count, plural, one {משותף עם # קמפיין} two {משותף עם # קמפיינים} other {משותף עם # קמפיינים}}",
+        "sharedBy": "{count, plural, one {משותף עם # קמפיין} other {משותף עם # קמפיינים}}",
         "noEnd": "ללא תאריך סיום",
         "until": "עד {date}",
         "other": "אחר"

@@ -349,7 +349,7 @@
         "perDay": "{amount} / 天",
         "total": "共 {amount}",
         "shared": "共享预算",
-        "sharedBy": "{count, plural, other {与 # 个广告系列共享}}",
+        "sharedBy": "{count, plural, one {与 # 个广告系列共享} other {与 # 个广告系列共享}}",
         "noEnd": "无结束日期",
         "until": "截至 {date}",
         "other": "其他"

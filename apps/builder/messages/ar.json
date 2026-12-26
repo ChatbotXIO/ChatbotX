@@ -4364,7 +4364,7 @@
         "perDay": "{amount} / يوم",
         "total": "{amount} إجمالًا",
         "shared": "ميزانية مشتركة",
-        "sharedBy": "{count, plural, zero {مشتركة مع # حملة} one {مشتركة مع # حملة} two {مشتركة مع # حملتين} few {مشتركة مع # حملات} many {مشتركة مع # حملة} other {مشتركة مع # حملة}}",
+        "sharedBy": "{count, plural, one {مشتركة مع # حملة} other {مشتركة مع # حملة}}",
         "noEnd": "بلا تاريخ انتهاء",
         "until": "حتى {date}",
         "other": "أخرى"

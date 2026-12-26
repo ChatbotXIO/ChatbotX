@@ -4720,7 +4720,7 @@
         "perDay": "{amount} / 天",
         "total": "共 {amount}",
         "shared": "共用預算",
-        "sharedBy": "{count, plural, other {與 # 個行銷活動共用}}",
+        "sharedBy": "{count, plural, one {與 # 個行銷活動共用} other {與 # 個行銷活動共用}}",
         "noEnd": "無結束日期",
         "until": "至 {date}",
         "other": "其他"
