@@ -4095,10 +4095,80 @@
       "trackingLinks": "Sporingslinks"
     },
     "soon": {
-      "campaigns": "Se kampagner, annoncesæt og annoncer samlet ét sted; slå dem til eller fra, og redigér budgetter og tidsplaner.",
       "creatives": "Et bibliotek med billeder, videoer og annoncematerialer med forhåndsvisning for hver placering.",
       "audiences": "Administrer målgrupper og opret lookalike-, website- og engagementmålgrupper.",
       "automationRules": "Sæt annoncer på pause eller ændr budgetter, når et nøgletal overskrider en grænse, og få besked, når en annonce afvises eller løber tør for budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Sektioner i Annoncer",
+      "search": "Søg efter navn eller ID",
+      "caption": "Kampagner, annoncesæt og annoncer",
+      "filters": {
+        "account": "Annoncekonto",
+        "allAccounts": "Alle annoncekonti",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Ikke længere på listen"
+      },
+      "unlistedHint": "Annoncenetværket viser den ikke længere siden vores seneste synkronisering. Den kan være arkiveret eller slettet der.",
+      "cell": {
+        "noneOrNotReported": "Ikke angivet, eller ikke rapporteret af annoncenetværket ved den seneste synkronisering.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} i alt",
+        "shared": "Delt budget",
+        "sharedBy": "{count, plural, one {Delt med # kampagne} other {Delt med # kampagner}}",
+        "noEnd": "Ingen slutdato",
+        "until": "Indtil {date}",
+        "other": "Andet"
+      },
+      "column": {
+        "name": "Navn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Forbrugsgrænse",
+        "schedule": "Tidsplan",
+        "bid": "Bud",
+        "review": "Gennemgang",
+        "lastSynced": "Sidst synkroniseret"
+      },
+      "row": {
+        "expand": "Vis indholdet af {name}",
+        "collapse": "Skjul indholdet af {name}",
+        "accessLost": "adgang mistet",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det kunne ikke indlæses.",
+        "showMore": "Vis flere ({shown} af {total} {noun})"
+      },
+      "error": {
+        "title": "Listen kunne ikke indlæses",
+        "body": "Tjek din forbindelse, og prøv igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierer dine annoncer",
+        "body": "Den første synkronisering af dine annoncekonti er ikke færdig. Kampagner, annoncesæt og annoncer vises her, når den er det."
+      },
+      "empty": {
+        "title": "Ingen kampagner endnu",
+        "body": "Forbind en annoncekonto, så vises dens kampagner, annoncesæt og annoncer her efter den første synkronisering.",
+        "action": "Åbn forbindelser"
+      },
+      "attention": "Nogle annoncekonti er ikke fuldt synkroniseret, så listen kan være gammel eller ufuldstændig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "Når du åbner en række, vises alt indeni, uanset filtrene ovenfor.",
+      "review": {
+        "approved": "Godkendt",
+        "inReview": "Under gennemgang",
+        "rejected": "Afvist",
+        "limited": "Godkendt med begrænsninger"
+      },
+      "bid": {
+        "lowestCost": "Laveste pris",
+        "bidCap": "Budgrænse",
+        "costCap": "Omkostningsgrænse",
+        "minRoas": "Minimum ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",

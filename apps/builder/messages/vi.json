@@ -4384,10 +4384,80 @@
       "trackingLinks": "Link theo dõi"
     },
     "soon": {
-      "campaigns": "Xem chiến dịch, nhóm quảng cáo và quảng cáo trong một màn hình; bật/tắt, sửa ngân sách và lịch chạy.",
       "creatives": "Thư viện ảnh, video và creative, xem trước theo từng vị trí hiển thị.",
       "audiences": "Quản lý tệp đối tượng, tạo tệp tương tự (lookalike), theo website và theo tương tác.",
       "automationRules": "Tự tạm dừng quảng cáo hoặc đổi ngân sách khi chỉ số vượt ngưỡng, và cảnh báo khi quảng cáo bị từ chối hoặc hết ngân sách."
+    },
+    "campaigns": {
+      "tabsLabel": "Các mục của Quảng cáo",
+      "search": "Tìm theo tên hoặc ID",
+      "caption": "Chiến dịch, nhóm quảng cáo và quảng cáo",
+      "filters": {
+        "account": "Tài khoản quảng cáo",
+        "allAccounts": "Tất cả tài khoản quảng cáo",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "unlisted": "Không còn trong danh sách"
+      },
+      "unlistedHint": "Mạng quảng cáo không còn liệt kê mục này ở lần đồng bộ gần nhất. Có thể nó đã bị lưu trữ hoặc xóa ở đó.",
+      "cell": {
+        "noneOrNotReported": "Chưa đặt, hoặc mạng quảng cáo chưa báo trong lần đồng bộ gần nhất.",
+        "perDay": "{amount} / ngày",
+        "total": "{amount} tổng",
+        "shared": "Ngân sách dùng chung",
+        "sharedBy": "{count, plural, other {Dùng chung với # chiến dịch}}",
+        "noEnd": "Không có ngày kết thúc",
+        "until": "Đến {date}",
+        "other": "Khác"
+      },
+      "column": {
+        "name": "Tên",
+        "status": "Trạng thái",
+        "budget": "Ngân sách",
+        "spendCap": "Giới hạn chi tiêu",
+        "schedule": "Lịch chạy",
+        "bid": "Giá thầu",
+        "review": "Duyệt",
+        "lastSynced": "Đồng bộ lần cuối"
+      },
+      "row": {
+        "expand": "Xem nội dung bên trong {name}",
+        "collapse": "Ẩn nội dung bên trong {name}",
+        "accessLost": "mất quyền truy cập",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Không tải được mục này.",
+        "showMore": "Xem thêm ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Không tải được danh sách",
+        "body": "Kiểm tra kết nối rồi thử lại."
+      },
+      "firstSync": {
+        "title": "Đang sao chép quảng cáo của bạn",
+        "body": "Lần đồng bộ đầu tiên của các tài khoản quảng cáo chưa xong. Chiến dịch, nhóm quảng cáo và quảng cáo sẽ hiện ở đây khi xong."
+      },
+      "empty": {
+        "title": "Chưa có chiến dịch",
+        "body": "Kết nối một tài khoản quảng cáo, chiến dịch, nhóm quảng cáo và quảng cáo sẽ hiện ở đây sau lần đồng bộ đầu tiên.",
+        "action": "Mở trang kết nối"
+      },
+      "attention": "Một số tài khoản quảng cáo chưa đồng bộ đầy đủ, nên danh sách này có thể cũ hoặc thiếu.",
+      "attentionLink": "Xem trạng thái đồng bộ",
+      "insideNote": "Mở một dòng sẽ liệt kê mọi thứ bên trong, bất kể bộ lọc phía trên.",
+      "review": {
+        "approved": "Đã duyệt",
+        "inReview": "Đang xét duyệt",
+        "rejected": "Bị từ chối",
+        "limited": "Duyệt có giới hạn"
+      },
+      "bid": {
+        "lowestCost": "Chi phí thấp nhất",
+        "bidCap": "Giới hạn giá thầu",
+        "costCap": "Giới hạn chi phí",
+        "minRoas": "ROAS tối thiểu"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Tên tài khoản quảng cáo",

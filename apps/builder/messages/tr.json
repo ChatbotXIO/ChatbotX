@@ -4342,10 +4342,80 @@
       "trackingLinks": "İzleme bağlantıları"
     },
     "soon": {
-      "campaigns": "Kampanyaları, reklam setlerini ve reklamları tek yerde görün; açıp kapatın, bütçeleri ve zamanlamaları düzenleyin.",
       "creatives": "Görsel, video ve kreatiflerden oluşan bir kitaplık; her yerleşim için önizleme ile.",
       "audiences": "Hedef kitleleri yönetin; lookalike, web sitesi ve etkileşim hedef kitleleri oluşturun.",
       "automationRules": "Bir metrik sınırı aştığında reklamları duraklatın veya bütçeleri değiştirin; bir reklam reddedildiğinde ya da bütçesi bittiğinde uyarı alın."
+    },
+    "campaigns": {
+      "tabsLabel": "Reklam bölümleri",
+      "search": "Ada veya kimliğe göre ara",
+      "caption": "Kampanyalar, reklam setleri ve reklamlar",
+      "filters": {
+        "account": "Reklam hesabı",
+        "allAccounts": "Tüm reklam hesapları",
+        "status": "Durum"
+      },
+      "status": {
+        "unlisted": "Artık listelenmiyor"
+      },
+      "unlistedHint": "Reklam ağı bunu son senkronizasyonumuzdan beri listelemiyor. Orada arşivlenmiş veya silinmiş olabilir.",
+      "cell": {
+        "noneOrNotReported": "Ayarlanmamış veya reklam ağı son senkronizasyonda bildirmedi.",
+        "perDay": "{amount} / gün",
+        "total": "Toplam {amount}",
+        "shared": "Ortak bütçe",
+        "sharedBy": "{count, plural, one {# kampanyayla paylaşılıyor} other {# kampanyayla paylaşılıyor}}",
+        "noEnd": "Bitiş tarihi yok",
+        "until": "{date} tarihine kadar",
+        "other": "Diğer"
+      },
+      "column": {
+        "name": "Ad",
+        "status": "Durum",
+        "budget": "Bütçe",
+        "spendCap": "Harcama sınırı",
+        "schedule": "Zamanlama",
+        "bid": "Teklif",
+        "review": "İnceleme",
+        "lastSynced": "Son senkronizasyon"
+      },
+      "row": {
+        "expand": "{name} içindekileri göster",
+        "collapse": "{name} içindekileri gizle",
+        "accessLost": "erişim kaybedildi",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Bu yüklenemedi.",
+        "showMore": "Daha fazla göster ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Liste yüklenemedi",
+        "body": "Bağlantını kontrol edip tekrar dene."
+      },
+      "firstSync": {
+        "title": "Reklamların kopyalanıyor",
+        "body": "Reklam hesaplarının ilk senkronizasyonu henüz bitmedi. Kampanyalar, reklam setleri ve reklamlar bitince burada görünür."
+      },
+      "empty": {
+        "title": "Henüz kampanya yok",
+        "body": "Bir reklam hesabı bağla; kampanyaları, reklam setleri ve reklamları ilk senkronizasyondan sonra burada görünür.",
+        "action": "Bağlantıları aç"
+      },
+      "attention": "Bazı reklam hesapları tam senkronize değil, bu yüzden bu liste eski veya eksik olabilir.",
+      "attentionLink": "Senkronizasyon durumuna bak",
+      "insideNote": "Bir satırı açmak, yukarıdaki filtrelerden bağımsız olarak içindeki her şeyi listeler.",
+      "review": {
+        "approved": "Onaylandı",
+        "inReview": "İncelemede",
+        "rejected": "Reddedildi",
+        "limited": "Sınırlamalarla onaylandı"
+      },
+      "bid": {
+        "lowestCost": "En düşük maliyet",
+        "bidCap": "Teklif sınırı",
+        "costCap": "Maliyet sınırı",
+        "minRoas": "Minimum ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Reklam Hesabı Adı",

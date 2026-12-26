@@ -4698,10 +4698,80 @@
       "trackingLinks": "追蹤連結"
     },
     "soon": {
-      "campaigns": "在同一處查看行銷活動、廣告組合和廣告；可開關並編輯預算和排程。",
       "creatives": "圖片、影片和廣告素材庫，可依版位預覽。",
       "audiences": "管理目標對象，並建立 lookalike 對象、網站對象和互動對象。",
       "automationRules": "當指標超過上限時暫停廣告或調整預算，並在廣告被拒或預算用盡時收到提醒。"
+    },
+    "campaigns": {
+      "tabsLabel": "廣告區段",
+      "search": "依名稱或 ID 搜尋",
+      "caption": "行銷活動、廣告組合與廣告",
+      "filters": {
+        "account": "廣告帳號",
+        "allAccounts": "所有廣告帳號",
+        "status": "狀態"
+      },
+      "status": {
+        "unlisted": "已不在清單中"
+      },
+      "unlistedHint": "自我們上次同步以來，廣告平台不再列出它。它可能已在該處被封存或刪除。",
+      "cell": {
+        "noneOrNotReported": "未設定，或廣告平台在上次同步時未回報。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共用預算",
+        "sharedBy": "{count, plural, other {與 # 個行銷活動共用}}",
+        "noEnd": "無結束日期",
+        "until": "至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名稱",
+        "status": "狀態",
+        "budget": "預算",
+        "spendCap": "支出上限",
+        "schedule": "排程",
+        "bid": "出價",
+        "review": "審核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "顯示 {name} 的內容",
+        "collapse": "隱藏 {name} 的內容",
+        "accessLost": "已失去存取權",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "無法載入。",
+        "showMore": "顯示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "無法載入清單",
+        "body": "請檢查連線後再試一次。"
+      },
+      "firstSync": {
+        "title": "正在複製你的廣告",
+        "body": "你的廣告帳號首次同步尚未完成。完成後，行銷活動、廣告組合與廣告會顯示在這裡。"
+      },
+      "empty": {
+        "title": "還沒有行銷活動",
+        "body": "連結一個廣告帳號，首次同步後它的行銷活動、廣告組合與廣告會顯示在這裡。",
+        "action": "開啟連結"
+      },
+      "attention": "部分廣告帳號尚未完全同步，因此此清單可能已過時或不完整。",
+      "attentionLink": "查看同步狀態",
+      "insideNote": "展開一列會列出其中的所有內容，不受上方篩選條件影響。",
+      "review": {
+        "approved": "已核准",
+        "inReview": "審核中",
+        "rejected": "已拒絕",
+        "limited": "有限制核准"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出價上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",

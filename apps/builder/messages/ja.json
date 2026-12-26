@@ -4095,10 +4095,80 @@
       "trackingLinks": "トラッキングリンク"
     },
     "soon": {
-      "campaigns": "キャンペーン、広告セット、広告を1か所で確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
       "creatives": "画像、動画、クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
       "audiences": "オーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
       "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりするとアラートを受け取れます。"
+    },
+    "campaigns": {
+      "tabsLabel": "広告のセクション",
+      "search": "名前またはIDで検索",
+      "caption": "キャンペーン、広告セット、広告",
+      "filters": {
+        "account": "広告アカウント",
+        "allAccounts": "すべての広告アカウント",
+        "status": "ステータス"
+      },
+      "status": {
+        "unlisted": "一覧から外れています"
+      },
+      "unlistedHint": "広告ネットワークは、前回の同期以降これを一覧に表示していません。そちらでアーカイブまたは削除された可能性があります。",
+      "cell": {
+        "noneOrNotReported": "未設定、または前回の同期で広告ネットワークから報告されていません。",
+        "perDay": "{amount} / 日",
+        "total": "合計 {amount}",
+        "shared": "共有予算",
+        "sharedBy": "{count, plural, other {#件のキャンペーンと共有}}",
+        "noEnd": "終了日なし",
+        "until": "{date}まで",
+        "other": "その他"
+      },
+      "column": {
+        "name": "名前",
+        "status": "ステータス",
+        "budget": "予算",
+        "spendCap": "支出上限",
+        "schedule": "スケジュール",
+        "bid": "入札",
+        "review": "審査",
+        "lastSynced": "最終同期"
+      },
+      "row": {
+        "expand": "{name}の中身を表示",
+        "collapse": "{name}の中身を隠す",
+        "accessLost": "アクセス権を失いました",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "読み込めませんでした。",
+        "showMore": "さらに表示（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "リストを読み込めませんでした",
+        "body": "接続を確認して、もう一度お試しください。"
+      },
+      "firstSync": {
+        "title": "広告をコピーしています",
+        "body": "広告アカウントの最初の同期がまだ終わっていません。終わると、キャンペーン、広告セット、広告がここに表示されます。"
+      },
+      "empty": {
+        "title": "キャンペーンはまだありません",
+        "body": "広告アカウントを接続すると、最初の同期後にそのキャンペーン、広告セット、広告がここに表示されます。",
+        "action": "接続を開く"
+      },
+      "attention": "一部の広告アカウントが完全に同期されていないため、このリストは古いか不完全な可能性があります。",
+      "attentionLink": "同期の状況を見る",
+      "insideNote": "行を開くと、上のフィルターに関係なく中のすべてが表示されます。",
+      "review": {
+        "approved": "承認済み",
+        "inReview": "審査中",
+        "rejected": "却下",
+        "limited": "制限付きで承認"
+      },
+      "bid": {
+        "lowestCost": "最低コスト",
+        "bidCap": "入札上限",
+        "costCap": "コスト上限",
+        "minRoas": "最低ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",

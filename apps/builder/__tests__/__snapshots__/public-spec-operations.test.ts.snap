@@ -204,6 +204,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listCampaignTree",
+    "path": "/v1/ads/campaign-tree",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listChannelAdAccounts",
     "path": "/v1/ads/{channel}/ad-accounts",
   },

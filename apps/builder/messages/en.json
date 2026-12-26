@@ -5080,10 +5080,80 @@
       "trackingLinks": "Tracking links"
     },
     "soon": {
-      "campaigns": "See campaigns, ad sets and ads in one place; turn them on or off, edit budgets and schedules.",
       "creatives": "A library of images, videos and creatives, with a preview for each placement.",
       "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
       "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Ads sections",
+      "search": "Search by name or ID",
+      "caption": "Campaigns, ad sets and ads",
+      "filters": {
+        "account": "Ad account",
+        "allAccounts": "All ad accounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "No longer listed"
+      },
+      "unlistedHint": "The ad network no longer lists this, as of our last sync. It may have been archived or deleted there.",
+      "cell": {
+        "noneOrNotReported": "None set, or the ad network did not report it in the last sync.",
+        "perDay": "{amount} / day",
+        "total": "{amount} total",
+        "shared": "Shared budget",
+        "sharedBy": "{count, plural, one {Shared by # campaign} other {Shared by # campaigns}}",
+        "noEnd": "No end date",
+        "until": "Until {date}",
+        "other": "Other"
+      },
+      "column": {
+        "name": "Name",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Spend cap",
+        "schedule": "Schedule",
+        "bid": "Bid",
+        "review": "Review",
+        "lastSynced": "Last synced"
+      },
+      "row": {
+        "expand": "Show what is inside {name}",
+        "collapse": "Hide what is inside {name}",
+        "accessLost": "access lost",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "This could not be loaded.",
+        "showMore": "Show more ({shown} of {total} {noun})"
+      },
+      "error": {
+        "title": "The list could not be loaded",
+        "body": "Check your connection and try again."
+      },
+      "firstSync": {
+        "title": "We are copying your ads",
+        "body": "The first sync of your ad accounts has not finished. Campaigns, ad sets and ads appear here when it does."
+      },
+      "empty": {
+        "title": "No campaigns yet",
+        "body": "Connect an ad account and its campaigns, ad sets and ads appear here after the first sync.",
+        "action": "Open connections"
+      },
+      "attention": "Some ad accounts are not fully synced, so this list may be old or incomplete.",
+      "attentionLink": "See sync status",
+      "insideNote": "Opening a row lists everything inside it, whatever the filters above.",
+      "review": {
+        "approved": "Approved",
+        "inReview": "In review",
+        "rejected": "Rejected",
+        "limited": "Approved with limits"
+      },
+      "bid": {
+        "lowestCost": "Lowest cost",
+        "bidCap": "Bid cap",
+        "costCap": "Cost cap",
+        "minRoas": "Minimum ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",

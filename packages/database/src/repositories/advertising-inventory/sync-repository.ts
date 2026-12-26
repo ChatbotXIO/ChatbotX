@@ -1693,7 +1693,7 @@ async function tombstoneUnseen(
     )
     const result = await client.execute<Record<string, unknown>>(sql`
       UPDATE ${table}
-      SET "tombstonedAt" = ${input.now}, "status" = 'unlisted', "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now}
+      SET "tombstonedAt" = ${input.now}, "status" = CASE WHEN "status" = 'deleted' THEN 'deleted'::"advertisingEntityStatus" ELSE 'unlisted'::"advertisingEntityStatus" END, "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now}
       WHERE ${unseenCondition} AND "firstMissedAt" <= ${missedBefore}
         AND NOT ${hasProtectedChildCondition(table, input.observedAt)}
     `)

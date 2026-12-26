@@ -4095,10 +4095,80 @@
       "trackingLinks": "Trackinglinks"
     },
     "soon": {
-      "campaigns": "Bekijk campagnes, advertentiesets en advertenties op één plek; zet ze aan of uit en bewerk budgetten en schema's.",
       "creatives": "Een bibliotheek met afbeeldingen, video's en advertentiemateriaal, met een voorbeeld voor elke plaatsing.",
       "audiences": "Beheer doelgroepen en maak lookalike-, website- en betrokkenheidsdoelgroepen.",
       "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
+    },
+    "campaigns": {
+      "tabsLabel": "Onderdelen van Advertenties",
+      "search": "Zoeken op naam of ID",
+      "caption": "Campagnes, advertentiegroepen en advertenties",
+      "filters": {
+        "account": "Advertentieaccount",
+        "allAccounts": "Alle advertentieaccounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Niet meer vermeld"
+      },
+      "unlistedHint": "Het advertentienetwerk vermeldt dit sinds onze laatste synchronisatie niet meer. Het kan daar zijn gearchiveerd of verwijderd.",
+      "cell": {
+        "noneOrNotReported": "Niet ingesteld, of niet doorgegeven door het advertentienetwerk bij de laatste synchronisatie.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totaal",
+        "shared": "Gedeeld budget",
+        "sharedBy": "{count, plural, one {Gedeeld met # campagne} other {Gedeeld met # campagnes}}",
+        "noEnd": "Geen einddatum",
+        "until": "Tot {date}",
+        "other": "Overig"
+      },
+      "column": {
+        "name": "Naam",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Bestedingslimiet",
+        "schedule": "Planning",
+        "bid": "Bod",
+        "review": "Beoordeling",
+        "lastSynced": "Laatst gesynchroniseerd"
+      },
+      "row": {
+        "expand": "Toon wat er in {name} zit",
+        "collapse": "Verberg wat er in {name} zit",
+        "accessLost": "toegang kwijt",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Dit kon niet worden geladen.",
+        "showMore": "Meer tonen ({shown} van {total} {noun})"
+      },
+      "error": {
+        "title": "De lijst kon niet worden geladen",
+        "body": "Controleer je verbinding en probeer het opnieuw."
+      },
+      "firstSync": {
+        "title": "We kopiëren je advertenties",
+        "body": "De eerste synchronisatie van je advertentieaccounts is nog niet klaar. Campagnes, advertentiegroepen en advertenties verschijnen hier zodra ze klaar is."
+      },
+      "empty": {
+        "title": "Nog geen campagnes",
+        "body": "Koppel een advertentieaccount en de campagnes, advertentiegroepen en advertenties verschijnen hier na de eerste synchronisatie.",
+        "action": "Koppelingen openen"
+      },
+      "attention": "Sommige advertentieaccounts zijn niet volledig gesynchroniseerd, dus deze lijst kan verouderd of onvolledig zijn.",
+      "attentionLink": "Synchronisatiestatus bekijken",
+      "insideNote": "Een rij openen toont alles wat erin zit, ongeacht de filters hierboven.",
+      "review": {
+        "approved": "Goedgekeurd",
+        "inReview": "In beoordeling",
+        "rejected": "Afgewezen",
+        "limited": "Goedgekeurd met beperkingen"
+      },
+      "bid": {
+        "lowestCost": "Laagste kosten",
+        "bidCap": "Biedlimiet",
+        "costCap": "Kostenlimiet",
+        "minRoas": "Minimale ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",

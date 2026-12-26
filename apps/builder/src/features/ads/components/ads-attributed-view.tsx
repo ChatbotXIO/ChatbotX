@@ -50,6 +50,7 @@ import { AdsAttributedTable } from "./ads-attributed-table"
 import { AdsColumnsDrawer } from "./ads-columns-drawer"
 import { InboxLinkAction } from "./ads-inbox-link-action"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPageTabs } from "./ads-page-tabs"
 import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
 import {
   ADS_PRINT_HIDE_CLASS,
@@ -406,6 +407,9 @@ export function AdsAttributedView({
         }
         title={t("ads.nav.adPerformance")}
       />
+      <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsPageTabs active="ad-performance" workspaceId={workspaceId} />
+      </div>
       <div className={ADS_PRINT_HIDE_CLASS}>
         <AdsAttributedFilters
           inboxOptions={inboxOptions}

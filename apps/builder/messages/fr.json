@@ -4095,10 +4095,80 @@
       "trackingLinks": "Liens de suivi"
     },
     "soon": {
-      "campaigns": "Consultez campagnes, ensembles de publicités et publicités au même endroit ; activez-les ou désactivez-les, et modifiez budgets et calendriers.",
       "creatives": "Une bibliothèque d'images, de vidéos et de créations, avec aperçu pour chaque emplacement.",
       "audiences": "Gérez vos audiences et créez des audiences similaires, de site web et d'engagement.",
       "automationRules": "Mettez des publicités en pause ou modifiez les budgets quand un indicateur dépasse un seuil, et recevez des alertes quand une publicité est refusée ou n'a plus de budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Sections des publicités",
+      "search": "Rechercher par nom ou ID",
+      "caption": "Campagnes, ensembles de publicités et publicités",
+      "filters": {
+        "account": "Compte publicitaire",
+        "allAccounts": "Tous les comptes publicitaires",
+        "status": "Statut"
+      },
+      "status": {
+        "unlisted": "N’est plus listé"
+      },
+      "unlistedHint": "Le réseau publicitaire ne le liste plus depuis notre dernière synchronisation. Il a pu y être archivé ou supprimé.",
+      "cell": {
+        "noneOrNotReported": "Non défini, ou non communiqué par le réseau publicitaire lors de la dernière synchronisation.",
+        "perDay": "{amount} / jour",
+        "total": "{amount} au total",
+        "shared": "Budget partagé",
+        "sharedBy": "{count, plural, one {Partagé avec # campagne} other {Partagé avec # campagnes}}",
+        "noEnd": "Sans date de fin",
+        "until": "Jusqu’au {date}",
+        "other": "Autre"
+      },
+      "column": {
+        "name": "Nom",
+        "status": "Statut",
+        "budget": "Budget",
+        "spendCap": "Plafond de dépenses",
+        "schedule": "Calendrier",
+        "bid": "Enchère",
+        "review": "Examen",
+        "lastSynced": "Dernière synchronisation"
+      },
+      "row": {
+        "expand": "Afficher le contenu de {name}",
+        "collapse": "Masquer le contenu de {name}",
+        "accessLost": "accès perdu",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Impossible de charger ceci.",
+        "showMore": "Afficher plus ({shown} sur {total} {noun})"
+      },
+      "error": {
+        "title": "Impossible de charger la liste",
+        "body": "Vérifiez votre connexion et réessayez."
+      },
+      "firstSync": {
+        "title": "Nous copions vos publicités",
+        "body": "La première synchronisation de vos comptes publicitaires n’est pas terminée. Les campagnes, ensembles de publicités et publicités apparaîtront ici à la fin."
+      },
+      "empty": {
+        "title": "Aucune campagne pour le moment",
+        "body": "Connectez un compte publicitaire : ses campagnes, ensembles de publicités et publicités apparaîtront ici après la première synchronisation.",
+        "action": "Ouvrir les connexions"
+      },
+      "attention": "Certains comptes publicitaires ne sont pas entièrement synchronisés : cette liste peut être ancienne ou incomplète.",
+      "attentionLink": "Voir l’état de synchronisation",
+      "insideNote": "Ouvrir une ligne affiche tout son contenu, quels que soient les filtres ci-dessus.",
+      "review": {
+        "approved": "Approuvée",
+        "inReview": "En cours d’examen",
+        "rejected": "Refusée",
+        "limited": "Approuvée avec limites"
+      },
+      "bid": {
+        "lowestCost": "Coût le plus bas",
+        "bidCap": "Plafond d’enchère",
+        "costCap": "Plafond de coût",
+        "minRoas": "ROAS minimum"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nom du compte publicitaire",

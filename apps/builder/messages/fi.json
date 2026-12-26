@@ -4095,10 +4095,80 @@
       "trackingLinks": "Seurantalinkit"
     },
     "soon": {
-      "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä paikassa; kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
       "creatives": "Kuvien, videoiden ja mainosmateriaalien kirjasto, jossa on esikatselu jokaiselle sijoittelulle.",
       "audiences": "Hallinnoi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
       "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
+    },
+    "campaigns": {
+      "tabsLabel": "Mainosten osiot",
+      "search": "Hae nimellä tai tunnuksella",
+      "caption": "Kampanjat, mainosjoukot ja mainokset",
+      "filters": {
+        "account": "Mainostili",
+        "allAccounts": "Kaikki mainostilit",
+        "status": "Tila"
+      },
+      "status": {
+        "unlisted": "Ei enää luettelossa"
+      },
+      "unlistedHint": "Mainosverkosto ei enää listaa tätä viimeisimmän synkronointimme jälkeen. Se on voitu arkistoida tai poistaa siellä.",
+      "cell": {
+        "noneOrNotReported": "Ei asetettu, tai mainosverkosto ei ilmoittanut sitä viimeisimmässä synkronoinnissa.",
+        "perDay": "{amount} / päivä",
+        "total": "{amount} yhteensä",
+        "shared": "Jaettu budjetti",
+        "sharedBy": "{count, plural, one {Jaettu # kampanjan kanssa} other {Jaettu # kampanjan kanssa}}",
+        "noEnd": "Ei päättymispäivää",
+        "until": "Asti {date}",
+        "other": "Muu"
+      },
+      "column": {
+        "name": "Nimi",
+        "status": "Tila",
+        "budget": "Budjetti",
+        "spendCap": "Kulutusraja",
+        "schedule": "Aikataulu",
+        "bid": "Tarjous",
+        "review": "Tarkistus",
+        "lastSynced": "Viimeksi synkronoitu"
+      },
+      "row": {
+        "expand": "Näytä kohteen {name} sisältö",
+        "collapse": "Piilota kohteen {name} sisältö",
+        "accessLost": "käyttöoikeus menetetty",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Tätä ei voitu ladata.",
+        "showMore": "Näytä lisää ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Luetteloa ei voitu ladata",
+        "body": "Tarkista yhteytesi ja yritä uudelleen."
+      },
+      "firstSync": {
+        "title": "Kopioimme mainoksiasi",
+        "body": "Mainostiliesi ensimmäinen synkronointi ei ole vielä valmis. Kampanjat, mainosjoukot ja mainokset näkyvät tässä, kun se on valmis."
+      },
+      "empty": {
+        "title": "Ei vielä kampanjoita",
+        "body": "Yhdistä mainostili, niin sen kampanjat, mainosjoukot ja mainokset näkyvät tässä ensimmäisen synkronoinnin jälkeen.",
+        "action": "Avaa yhteydet"
+      },
+      "attention": "Joitakin mainostilejä ei ole synkronoitu kokonaan, joten tämä luettelo voi olla vanhentunut tai puutteellinen.",
+      "attentionLink": "Katso synkronoinnin tila",
+      "insideNote": "Rivin avaaminen näyttää kaiken sen sisällä, ylläolevista suodattimista riippumatta.",
+      "review": {
+        "approved": "Hyväksytty",
+        "inReview": "Tarkistettavana",
+        "rejected": "Hylätty",
+        "limited": "Hyväksytty rajoituksin"
+      },
+      "bid": {
+        "lowestCost": "Alhaisin hinta",
+        "bidCap": "Tarjousraja",
+        "costCap": "Kustannusraja",
+        "minRoas": "Vähimmäis-ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",

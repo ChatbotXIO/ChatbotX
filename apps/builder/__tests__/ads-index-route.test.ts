@@ -149,13 +149,32 @@ describe("requireAdsPage", () => {
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValue(new Set(["ads.meta"]))
 
-    await expect(requireAdsPage("1", "campaigns")).rejects.toThrow("notFound")
+    await expect(requireAdsPage("1", "creatives")).rejects.toThrow("notFound")
+    // Campaigns is a tab: it stays while another network is visible.
+    await expect(requireAdsPage("1", "campaigns")).resolves.toMatchObject({
+      canManage: true,
+    })
     await expect(requireAdsPage("1", "overview")).resolves.toMatchObject({
       isMetaHidden: true,
     })
     await expect(requireAdsPage("1", "conversions")).resolves.toMatchObject({
       canManage: true,
     })
+  })
+
+  test("the Campaigns tab is a 404 for a member who cannot read Ads and when every network is hidden", async () => {
+    asMember({ contacts: true })
+    await expect(requireAdsPage("1", "campaigns")).rejects.toThrow("notFound")
+
+    asMember({ analytics: true })
+    await expect(requireAdsPage("1", "campaigns")).resolves.toMatchObject({
+      canManage: false,
+    })
+
+    mocks.hiddenFeatures.mockResolvedValue(
+      new Set(["ads.meta", "ads.google", "ads.tiktok"]),
+    )
+    await expect(requireAdsPage("1", "campaigns")).rejects.toThrow("notFound")
   })
 
   test("with all of Ads hidden, a workspace that still has a Meta connection keeps Connections and Click-to-Message", async () => {

@@ -2413,10 +2413,80 @@
       "trackingLinks": "Spårningslänkar"
     },
     "soon": {
-      "campaigns": "Se kampanjer, annonsuppsättningar och annonser på ett ställe; slå på eller av dem och redigera budgetar och scheman.",
       "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
       "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
       "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Delar av Annonser",
+      "search": "Sök på namn eller ID",
+      "caption": "Kampanjer, annonsgrupper och annonser",
+      "filters": {
+        "account": "Annonskonto",
+        "allAccounts": "Alla annonskonton",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Listas inte längre"
+      },
+      "unlistedHint": "Annonsnätverket listar den inte längre sedan vår senaste synkronisering. Den kan ha arkiverats eller tagits bort där.",
+      "cell": {
+        "noneOrNotReported": "Inte angivet, eller inte rapporterat av annonsnätverket vid senaste synkroniseringen.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totalt",
+        "shared": "Delad budget",
+        "sharedBy": "{count, plural, one {Delas med # kampanj} other {Delas med # kampanjer}}",
+        "noEnd": "Inget slutdatum",
+        "until": "Till {date}",
+        "other": "Annat"
+      },
+      "column": {
+        "name": "Namn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Utgiftsgräns",
+        "schedule": "Schema",
+        "bid": "Bud",
+        "review": "Granskning",
+        "lastSynced": "Senast synkroniserad"
+      },
+      "row": {
+        "expand": "Visa innehållet i {name}",
+        "collapse": "Dölj innehållet i {name}",
+        "accessLost": "åtkomst förlorad",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det gick inte att läsa in.",
+        "showMore": "Visa fler ({shown} av {total} {noun})"
+      },
+      "error": {
+        "title": "Listan kunde inte läsas in",
+        "body": "Kontrollera anslutningen och försök igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierar dina annonser",
+        "body": "Den första synkroniseringen av dina annonskonton är inte klar. Kampanjer, annonsgrupper och annonser visas här när den är det."
+      },
+      "empty": {
+        "title": "Inga kampanjer än",
+        "body": "Anslut ett annonskonto så visas dess kampanjer, annonsgrupper och annonser här efter den första synkroniseringen.",
+        "action": "Öppna anslutningar"
+      },
+      "attention": "Vissa annonskonton är inte helt synkroniserade, så listan kan vara gammal eller ofullständig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "När du öppnar en rad visas allt i den, oavsett filtren ovan.",
+      "review": {
+        "approved": "Godkänd",
+        "inReview": "Granskas",
+        "rejected": "Avvisad",
+        "limited": "Godkänd med begränsningar"
+      },
+      "bid": {
+        "lowestCost": "Lägsta kostnad",
+        "bidCap": "Budgräns",
+        "costCap": "Kostnadsgräns",
+        "minRoas": "Lägsta ROAS"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",

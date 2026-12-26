@@ -327,10 +327,80 @@
       "trackingLinks": "跟踪链接"
     },
     "soon": {
-      "campaigns": "在一处查看营销活动、广告组和广告；可开关并编辑预算和排期。",
       "creatives": "图片、视频和广告素材库，可按展示位置预览。",
       "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
+    },
+    "campaigns": {
+      "tabsLabel": "广告分区",
+      "search": "按名称或 ID 搜索",
+      "caption": "广告系列、广告组和广告",
+      "filters": {
+        "account": "广告账户",
+        "allAccounts": "所有广告账户",
+        "status": "状态"
+      },
+      "status": {
+        "unlisted": "已不在列表中"
+      },
+      "unlistedHint": "自我们上次同步以来，广告平台不再列出它。它可能已在那里被归档或删除。",
+      "cell": {
+        "noneOrNotReported": "未设置，或广告平台在上次同步时未报告。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共享预算",
+        "sharedBy": "{count, plural, other {与 # 个广告系列共享}}",
+        "noEnd": "无结束日期",
+        "until": "截至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名称",
+        "status": "状态",
+        "budget": "预算",
+        "spendCap": "支出上限",
+        "schedule": "排期",
+        "bid": "出价",
+        "review": "审核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "显示 {name} 的内容",
+        "collapse": "隐藏 {name} 的内容",
+        "accessLost": "访问权限已失去",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "无法加载。",
+        "showMore": "显示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "无法加载列表",
+        "body": "请检查网络连接后重试。"
+      },
+      "firstSync": {
+        "title": "正在复制你的广告",
+        "body": "你的广告账户首次同步尚未完成。完成后，广告系列、广告组和广告会显示在这里。"
+      },
+      "empty": {
+        "title": "还没有广告系列",
+        "body": "连接一个广告账户，首次同步后它的广告系列、广告组和广告会显示在这里。",
+        "action": "打开连接"
+      },
+      "attention": "部分广告账户尚未完全同步，因此此列表可能已过时或不完整。",
+      "attentionLink": "查看同步状态",
+      "insideNote": "展开一行会列出其中的全部内容，不受上方筛选条件影响。",
+      "review": {
+        "approved": "已通过",
+        "inReview": "审核中",
+        "rejected": "已拒绝",
+        "limited": "有限制通过"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出价上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      }
     },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",

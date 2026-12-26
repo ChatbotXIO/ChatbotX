@@ -4095,10 +4095,80 @@
       "trackingLinks": "Links de rastreamento"
     },
     "soon": {
-      "campaigns": "Veja campanhas, conjuntos de anúncios e anúncios em um só lugar; ative ou desative e edite orçamentos e agendas.",
       "creatives": "Uma biblioteca de imagens, vídeos e criativos, com pré-visualização para cada posicionamento.",
       "audiences": "Gerencie públicos e crie públicos semelhantes, do site e de engajamento.",
       "automationRules": "Pause anúncios ou altere orçamentos quando uma métrica passar de um limite, e receba alertas quando um anúncio for rejeitado ou ficar sem orçamento."
+    },
+    "campaigns": {
+      "tabsLabel": "Seções de Anúncios",
+      "search": "Buscar por nome ou ID",
+      "caption": "Campanhas, conjuntos de anúncios e anúncios",
+      "filters": {
+        "account": "Conta de anúncios",
+        "allAccounts": "Todas as contas de anúncios",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Não listado mais"
+      },
+      "unlistedHint": "A rede de anúncios não o lista mais desde a nossa última sincronização. Ele pode ter sido arquivado ou excluído lá.",
+      "cell": {
+        "noneOrNotReported": "Não definido, ou não informado pela rede de anúncios na última sincronização.",
+        "perDay": "{amount} / dia",
+        "total": "{amount} no total",
+        "shared": "Orçamento compartilhado",
+        "sharedBy": "{count, plural, one {Compartilhado com # campanha} other {Compartilhado com # campanhas}}",
+        "noEnd": "Sem data de término",
+        "until": "Até {date}",
+        "other": "Outro"
+      },
+      "column": {
+        "name": "Nome",
+        "status": "Status",
+        "budget": "Orçamento",
+        "spendCap": "Limite de gastos",
+        "schedule": "Programação",
+        "bid": "Lance",
+        "review": "Revisão",
+        "lastSynced": "Última sincronização"
+      },
+      "row": {
+        "expand": "Mostrar o que há em {name}",
+        "collapse": "Ocultar o que há em {name}",
+        "accessLost": "acesso perdido",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Não foi possível carregar.",
+        "showMore": "Mostrar mais ({shown} de {total} {noun})"
+      },
+      "error": {
+        "title": "Não foi possível carregar a lista",
+        "body": "Verifique sua conexão e tente novamente."
+      },
+      "firstSync": {
+        "title": "Estamos copiando seus anúncios",
+        "body": "A primeira sincronização das suas contas de anúncios ainda não terminou. Campanhas, conjuntos de anúncios e anúncios aparecem aqui quando terminar."
+      },
+      "empty": {
+        "title": "Nenhuma campanha ainda",
+        "body": "Conecte uma conta de anúncios e suas campanhas, conjuntos de anúncios e anúncios aparecem aqui após a primeira sincronização.",
+        "action": "Abrir conexões"
+      },
+      "attention": "Algumas contas de anúncios não estão totalmente sincronizadas, então esta lista pode estar antiga ou incompleta.",
+      "attentionLink": "Ver status da sincronização",
+      "insideNote": "Abrir uma linha lista tudo o que há nela, independentemente dos filtros acima.",
+      "review": {
+        "approved": "Aprovado",
+        "inReview": "Em análise",
+        "rejected": "Reprovado",
+        "limited": "Aprovado com limitações"
+      },
+      "bid": {
+        "lowestCost": "Menor custo",
+        "bidCap": "Limite de lance",
+        "costCap": "Limite de custo",
+        "minRoas": "ROAS mínimo"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",

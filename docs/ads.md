@@ -61,7 +61,8 @@ Tools cards share).
 | Leads | `/ads/leads`, `/ads/leads/create`, `/ads/leads/[id]` | every member, when `ads.meta` is visible | create, edit, delete: membership only |
 | Conversions | `/ads/conversions` | view and `ads.google` visible | the Google Ads statistics: view. The page has no Meta card: Conversions has its own section (`docs/conversions.md`) |
 | Connections | `/ads/connections`, `/ads/connections/google-ads` | view and at least one of `ads.meta` / `ads.google` visible (the page lists those two); the Google Ads management page is manage-only and stays reachable when `ads.google` is hidden | connect, reconnect, disconnect Ads-wide / Manage Google: manage |
-| Campaigns, Creatives, Audiences, Automation rules ("Soon") | `/ads/campaigns`, `/ads/creatives`, `/ads/audiences`, `/ads/automation-rules` | view and `ads.meta` visible | none: one shared page that says what is coming |
+| Campaigns (a tab of Ads) | `/ads/campaigns` | view and at least one ad network visible (the Time rule); not in the sidebar | none: read-only (see "Campaigns tab") |
+| Creatives, Audiences, Automation rules ("Soon") | `/ads/creatives`, `/ads/audiences`, `/ads/automation-rules` | view and `ads.meta` visible | none: one shared page that says what is coming |
 
 **Lead Ads are membership-only again**, exactly as before the Ads section: no `ads` / `flows` guard on
 the routes, actions, queries and private procedures of `facebook-lead-ad-automation`, nor on the
@@ -79,14 +80,42 @@ The `(section)/layout.tsx` 404s every Ads page when no Ads page is visible, and 
 **Navigation.** The sidebar swaps its content to the Ads menu on any `/ads/*` route (a generic
 section-menu capability, `components/sidebar-section-menu.tsx`, not Ads-specific). "Main menu" shows
 the main menu **without navigating**; the override resets on the next pathname change. Menu groups:
-Overview, Ads, Campaigns (soon), Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
+Overview, Ads, Time, Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
 (soon); **Tracking**: Conversions, Automation rules (soon); **Settings**: Connections. A "Soon" item
 carries a badge (the section menu items take an optional `badge`, rendered by `NavMain` like the Beta
 tag), follows the Overview rule (members who can read Ads, hidden with `ads.meta`), is never the first
-page `/ads` opens and, like any item, disappears with its group when hidden. The four open one dynamic
+page `/ads` opens and, like any item, disappears with its group when hidden. The three open one dynamic
 page, `ads/(section)/[slug]` (a slug not in `features/ads/lib/ads-soon-pages.ts` is a 404, the guard is
 `requireAdsPage`): a full-width card that says it is coming and what the feature will do, no dates. That map is the
 one place for their label, description and icon; the menu reads it.
+
+**Campaigns tab.** "Campaigns" is a tab of the Ads page, not a sidebar item: `AdsPageTabs` (two links, Ads and
+Campaigns) sits under the title of `/ads/ad-performance` and `/ads/campaigns`; the Campaigns page is
+`ADS_TAB_PAGES` in `ads-menu.ts` (same read rule as Time) and is guarded by `requireAdsPage(.., "campaigns")`
+through `buildAdsMenu(..).pageUrls` (a tab is allowed there without being listed). It reads **only our own copy**
+of the ad inventory (`AdvertisingAccount/Campaign/AdSet/Ad`, no network call, no numbers: spend and results are
+the Ads tab's): `ads.listCampaignTree` (`GET /v1/ads/campaign-tree`, scope `ads`, a read-only token works; the
+builder twin `/workspaces/{workspaceId}/ads/campaign-tree`, `workspaceAdsReadMiddleware`) calls
+`adsCampaignTreeService.list` (`packages/business/src/ads-campaign-tree`) with the repository
+`advertisingTreeRepository` (`packages/database/.../advertising-inventory/tree-repository.ts`).
+- One level per call (`campaign`, `adSet`, `ad`), filtered (`q` name or exact network id, `network`, `adAccountId`,
+  `status`, `presence`), sorted and paged on the server (`page`, `perPage` up to 100, `total`); an opened row asks
+  again with `parentId` = our id of the campaign or ad set (the page opens children 50 at a time, "Show more").
+- Scope: every query filters `workspaceId`; networks the tenant hides (`isAdsNetworkHidden`) are never read; Meta and
+  TikTok accounts outside the workspace's current account choice (`ads.getSettings` `adAccounts`) are left out of
+  rows, counts and the account filter (the stored lifecycle lags a change until the next discovery); a deleted or
+  tombstoned account is never listed. A child filter by `parentId` resolves the parent's account first, so a parent
+  of another workspace lists nothing.
+- Presence: `listed`; `unlisted` ("no longer listed": `tombstonedAt`, the network no longer lists it, it may be
+  archived or deleted there) and `deleted` (only the network's own word: tombstoning keeps `status = deleted`).
+  The default is "all but deleted"; asking for status `deleted` is not emptied by the default presence.
+- Budget kind is daily, total (`lifetime`), `shared` (Google, with how many campaigns use it) or `none`; spend cap,
+  schedule (in the account's time zone), bid and review are what the last sync read; `null` is "none or not
+  synced" (some networks and levels never store a schedule or a cap), so an empty cell is a dash that says "none
+  set, or not reported", never a made-up 0 and never a sync warning. An ad has no budget, schedule or bid of its own.
+- Honest about the copy: a one-line notice when an account's last sync failed, is late or was cut, and "we are
+  copying your ads" (never "no campaigns") while no listed account has been read yet; rows show `lastSyncedAt`.
+- Not built here (later PRs): on/off switch and bulk bar, edits, saved views, "why not running", insights columns.
 
 **White-label.** `Tenant.hiddenFeatures` (`ads`, `ads.meta`, `ads.google`), resolved by
 `tenantService.resolveHiddenFeatures({ tenantId })` and `lib/workspace/resolve-hidden-features.ts`:
@@ -94,7 +123,7 @@ one place for their label, description and icon; the menu reads it.
 | Hidden | Effect |
 |--------|--------|
 | `ads` | Main item and every `/ads/*` page 404, except the Google Ads connection page (`/ads/connections/google-ads`), so an existing connection stays manageable; `listConnectionStatuses` is empty |
-| `ads.meta` | Overview, Ads, Click-to-Message Ads, Leads, the "Soon" pages, their Tools cards (Lead Ads, Click to Message Ads) and the Meta items `adsWide` and `clickToMessage` of `listConnectionStatuses` are hidden |
+| `ads.meta` | Overview, Ads, Click-to-Message Ads, Leads, the "Soon" pages (Campaigns stays while another network is visible), their Tools cards (Lead Ads, Click to Message Ads) and the Meta items `adsWide` and `clickToMessage` of `listConnectionStatuses` are hidden |
 | `ads.google` | The Conversions page (Google Ads statistics) and `googleAds` in `listConnectionStatuses` are hidden |
 
 It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an already-connected

@@ -10,6 +10,8 @@
     "./ads-attribution/retention": "./src/ads-attribution/retention.ts",
     "./ads-attribution/time-buckets": "./src/ads-attribution/time-buckets.ts",
     "./ads-attribution/time-report-schema": "./src/ads-attribution/time-report-schema.ts",
+    "./ads-campaign-tree": "./src/ads-campaign-tree/index.ts",
+    "./ads-campaign-tree/schema": "./src/ads-campaign-tree/schema.ts",
     "./ads-entity-management": "./src/ads-entity-management/index.ts",
     "./ads-entity-management/schema": "./src/ads-entity-management/schema.ts",
     "./ads-export": "./src/ads-export/index.ts",

@@ -334,6 +334,36 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       expect(rows.get("a1")?.tombstonedAt).toBeNull()
     }))
 
+  test("an object the network reported deleted keeps that word when it is tombstoned", () =>
+    run(async ({ tx, claim, accountId }) => {
+      const first = await claim(T0)
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(first, {
+          ads: [
+            ad("a1", "c1", "s1"),
+            { ...ad("a2", "c1", "s1"), status: "deleted" as const },
+          ],
+        }),
+        tx,
+      )
+      await finish(tx, first)
+      const second = await claim(new Date(T0.getTime() + 3_600_000))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(second, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      await finish(tx, second)
+      const third = await claim(new Date(T0.getTime() + DAY + 3_600_000))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(third, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      const rows = await live(tx, accountId)
+      expect(rows.get("a2")?.tombstonedAt).not.toBeNull()
+      // Tombstoning must not turn the network's own "deleted" into "no longer listed".
+      expect(rows.get("a2")?.status).toBe("deleted")
+    }))
+
   test("a cut (incomplete) read never marks or tombstones, even long after the first miss", () =>
     run(async ({ tx, claim, accountId }) => {
       const first = await claim(T0)

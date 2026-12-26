@@ -4095,10 +4095,80 @@
       "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
-      "campaigns": "Lihat kampanye, set iklan, dan iklan di satu tempat; nyalakan atau matikan, serta ubah anggaran dan jadwal.",
       "creatives": "Pustaka gambar, video, dan materi kreatif, dengan pratinjau untuk setiap penempatan.",
       "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
+    },
+    "campaigns": {
+      "tabsLabel": "Bagian Iklan",
+      "search": "Cari menurut nama atau ID",
+      "caption": "Kampanye, set iklan, dan iklan",
+      "filters": {
+        "account": "Akun iklan",
+        "allAccounts": "Semua akun iklan",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Tidak lagi terdaftar"
+      },
+      "unlistedHint": "Jaringan iklan tidak lagi mencantumkannya sejak sinkronisasi terakhir kami. Mungkin sudah diarsipkan atau dihapus di sana.",
+      "cell": {
+        "noneOrNotReported": "Tidak diatur, atau tidak dilaporkan jaringan iklan pada sinkronisasi terakhir.",
+        "perDay": "{amount} / hari",
+        "total": "Total {amount}",
+        "shared": "Anggaran bersama",
+        "sharedBy": "{count, plural, other {Dibagi dengan # kampanye}}",
+        "noEnd": "Tanpa tanggal berakhir",
+        "until": "Sampai {date}",
+        "other": "Lainnya"
+      },
+      "column": {
+        "name": "Nama",
+        "status": "Status",
+        "budget": "Anggaran",
+        "spendCap": "Batas pengeluaran",
+        "schedule": "Jadwal",
+        "bid": "Tawaran",
+        "review": "Peninjauan",
+        "lastSynced": "Terakhir disinkronkan"
+      },
+      "row": {
+        "expand": "Tampilkan isi {name}",
+        "collapse": "Sembunyikan isi {name}",
+        "accessLost": "akses hilang",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Ini tidak dapat dimuat.",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total} {noun})"
+      },
+      "error": {
+        "title": "Daftar tidak dapat dimuat",
+        "body": "Periksa koneksi Anda dan coba lagi."
+      },
+      "firstSync": {
+        "title": "Kami sedang menyalin iklan Anda",
+        "body": "Sinkronisasi pertama akun iklan Anda belum selesai. Kampanye, set iklan, dan iklan akan muncul di sini setelah selesai."
+      },
+      "empty": {
+        "title": "Belum ada kampanye",
+        "body": "Hubungkan akun iklan, dan kampanye, set iklan, serta iklannya muncul di sini setelah sinkronisasi pertama.",
+        "action": "Buka koneksi"
+      },
+      "attention": "Beberapa akun iklan belum sepenuhnya tersinkron, sehingga daftar ini mungkin lama atau tidak lengkap.",
+      "attentionLink": "Lihat status sinkronisasi",
+      "insideNote": "Membuka satu baris menampilkan semua isinya, apa pun filter di atas.",
+      "review": {
+        "approved": "Disetujui",
+        "inReview": "Dalam peninjauan",
+        "rejected": "Ditolak",
+        "limited": "Disetujui dengan batasan"
+      },
+      "bid": {
+        "lowestCost": "Biaya terendah",
+        "bidCap": "Batas tawaran",
+        "costCap": "Batas biaya",
+        "minRoas": "ROAS minimum"
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
