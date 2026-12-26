@@ -5,6 +5,8 @@ const state = vi.hoisted(() => ({
   down: false,
   enabled: true,
   google: vi.fn(),
+  googleSlice: vi.fn(),
+  takeBack: vi.fn(),
   tiktok: vi.fn(),
   metaGate: vi.fn(),
 }))
@@ -15,6 +17,7 @@ vi.mock("../src/ads-sync/keys", () => ({
 }))
 vi.mock("../src/ads-analytics/google-read-quota", () => ({
   chargeGoogleReadQuota: state.google,
+  chargeGoogleAcceleratorQuota: state.googleSlice,
 }))
 vi.mock("../src/ads-analytics/tiktok-read-quota", () => ({
   chargeTiktokRequest: state.tiktok,
@@ -61,6 +64,10 @@ beforeEach(() => {
   state.down = false
   state.enabled = true
   state.google.mockReset().mockResolvedValue({ allowed: true })
+  state.takeBack.mockReset()
+  state.googleSlice
+    .mockReset()
+    .mockResolvedValue({ allowed: true, takeBack: state.takeBack })
   state.tiktok.mockReset().mockResolvedValue({ allowed: true })
   state.metaGate.mockReset().mockResolvedValue(null)
 })
@@ -115,6 +122,54 @@ describe("admitBulkRead", () => {
     expect(state.google).toHaveBeenCalledWith(
       expect.objectContaining({ ceilingShare: 0.25, operations: 2 }),
     )
+  })
+
+  describe("the accelerator class on Google", () => {
+    const admitAccelerated = () =>
+      admitBulkRead({
+        workspaceId: "w1",
+        jobClass: "accelerated",
+        target: { network: "google", credentialId: "c", accessLevel: "basic" },
+      })
+
+    test("is charged to its own slice AND to the shared counter at its ceiling", async () => {
+      expect(await admitAccelerated()).toEqual({ admitted: true })
+      expect(state.googleSlice).toHaveBeenCalledTimes(1)
+      expect(state.google).toHaveBeenCalledWith(
+        expect.objectContaining({ ceilingShare: 0.35 }),
+      )
+    })
+
+    test("a spent slice is 'later' and never touches the shared counter", async () => {
+      state.googleSlice.mockResolvedValue({
+        allowed: false,
+        retryAfterSeconds: 900,
+      })
+      expect(await admitAccelerated()).toEqual({
+        admitted: false,
+        reason: "budget",
+        retryAfterSeconds: 900,
+      })
+      expect(state.google).not.toHaveBeenCalled()
+    })
+
+    test("a refusal by the shared counter gives the slice's operation back", async () => {
+      state.google.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 })
+      expect(await admitAccelerated()).toMatchObject({
+        admitted: false,
+        reason: "budget",
+      })
+      expect(state.takeBack).toHaveBeenCalledTimes(1)
+    })
+
+    test("every other class never touches the slice", async () => {
+      await admitBulkRead({
+        workspaceId: "w1",
+        jobClass: "inventory",
+        target: { network: "google", credentialId: "c", accessLevel: "basic" },
+      })
+      expect(state.googleSlice).not.toHaveBeenCalled()
+    })
   })
 
   test("a workspace stops at its share of the class ceiling and others still get in", async () => {

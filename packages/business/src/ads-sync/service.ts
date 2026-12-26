@@ -1,5 +1,6 @@
 import { advertisingNetworks } from "@chatbotx.io/database/partials"
 import {
+  advertisingChangeFeedRepository,
   advertisingDiscoveryRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
@@ -7,10 +8,12 @@ import {
 import {
   adsSyncInventoryJobId,
   adsSyncQueue,
+  buildAdsSyncChangesJob,
   buildAdsSyncDiscoverJob,
   buildAdsSyncInventoryJob,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../logger"
+import { runChangePoll } from "./change-feed/change-poll"
 import { reconcileSyncCredentials } from "./credential-reassignment"
 import { discoverWorkspace } from "./discovery"
 import {
@@ -21,7 +24,7 @@ import { adsSyncException } from "./errors"
 import { getSyncHealthState } from "./health"
 import { forgetHealthSnapshots, loadHealthSnapshot } from "./health-snapshot"
 import { runInventory } from "./inventory-run"
-import { isAdsSyncEnabled } from "./keys"
+import { isAdsChangeFeedEnabled, isAdsSyncEnabled } from "./keys"
 import { refreshConsumerCounts } from "./planning"
 import {
   MANUAL_REDISCOVERY_COOLDOWN_MS,
@@ -116,12 +119,11 @@ const MAX_ENQUEUE_ATTEMPTS = 3
  * after it was read, it is read again (bounded); a Redis error on the read
  * propagates, and so does an action that keeps failing on an unchanged job.
  */
-async function enqueueInventoryJob(input: {
-  workspaceId: string
-  advertisingAccountId: string
-  queueToken: string
-}): Promise<void> {
-  const job = buildAdsSyncInventoryJob(input)
+async function enqueueQueuedJob(
+  job:
+    | ReturnType<typeof buildAdsSyncInventoryJob>
+    | ReturnType<typeof buildAdsSyncChangesJob>,
+): Promise<void> {
   let lastError: unknown = null
   for (let attempt = 0; attempt < MAX_ENQUEUE_ATTEMPTS; attempt += 1) {
     const queuedJob = await adsSyncQueue.getJob(job.opts.jobId)
@@ -164,7 +166,7 @@ async function tryEnqueueInventoryJob(input: {
   queueToken: string
 }): Promise<void> {
   try {
-    await enqueueInventoryJob(input)
+    await enqueueQueuedJob(buildAdsSyncInventoryJob(input))
   } catch (err) {
     logger.warn(
       {
@@ -227,10 +229,11 @@ export const adsSyncService = {
   async scan(now: Date = new Date()): Promise<{
     discoveries: number
     inventories: number
+    changePolls: number
   }> {
     const configuredNetworks = await listNetworksConfiguredAnywhere()
     if (configuredNetworks.length === 0) {
-      return { discoveries: 0, inventories: 0 }
+      return { discoveries: 0, inventories: 0, changePolls: 0 }
     }
     const queuedDiscoveries = await advertisingDiscoveryRepository.queueDue({
       limit: DISCOVERY_BATCH_SIZE,
@@ -249,16 +252,39 @@ export const adsSyncService = {
     for (const queuedPass of queuedPasses) {
       await tryEnqueueInventoryJob(queuedPass)
     }
+    const queuedPolls =
+      isAdsChangeFeedEnabled() && configuredNetworks.includes("google")
+        ? await advertisingChangeFeedRepository.queueDue({
+            batchSize: SCAN_BATCH_SIZE,
+            now,
+            queuedUntil: new Date(now.getTime() + QUEUED_PASS_EXPIRY_MS),
+            stalledBefore: new Date(now.getTime() - STALLED_AFTER_MS),
+            recheckAt: new Date(now.getTime() + HOUR_MS),
+          })
+        : []
+    for (const queuedPoll of queuedPolls) {
+      try {
+        await enqueueQueuedJob(buildAdsSyncChangesJob(queuedPoll))
+      } catch (err) {
+        // The row stays queued; the next scan after its expiry adds the job again.
+        logger.warn(
+          { err, advertisingAccountId: queuedPoll.advertisingAccountId },
+          "Ads change poll queue job could not be added",
+        )
+      }
+    }
     // The one fleet-wide count per network per minute the planners read.
     await refreshConsumerCounts(configuredNetworks)
     return {
       discoveries: queuedDiscoveries.length,
       inventories: queuedPasses.length,
+      changePolls: queuedPolls.length,
     }
   },
 
   discover: discoverWorkspace,
   runInventory,
+  runChangePoll,
 
   /**
    * Hourly: seeds the discovery rows of new connections and prunes those of
@@ -278,6 +304,16 @@ export const adsSyncService = {
       runStepUntilDrained(
         toCountedStep(() =>
           advertisingDiscoveryRepository.seedMissing({
+            limit: SEED_BATCH_SIZE,
+            now,
+          }),
+        ),
+        deadlineMs,
+      ),
+      // Google accounts whose first clean inventory pass is done start polling for changes.
+      runStepUntilDrained(
+        toCountedStep(() =>
+          advertisingChangeFeedRepository.seedMissing({
             limit: SEED_BATCH_SIZE,
             now,
           }),

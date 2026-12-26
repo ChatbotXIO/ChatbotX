@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   discover: vi.fn().mockResolvedValue(true),
   runInventory: vi.fn().mockResolvedValue(true),
+  runChangePoll: vi.fn().mockResolvedValue(true),
 }))
 
 vi.mock("@chatbotx.io/business/ads-sync", () => ({
   adsSyncService: {
     discover: mocks.discover,
     runInventory: mocks.runInventory,
+    runChangePoll: mocks.runChangePoll,
   },
 }))
 
@@ -17,6 +19,7 @@ const { processAdsSyncJob } = await import("../src/ads-sync/process-job")
 beforeEach(() => {
   mocks.discover.mockClear()
   mocks.runInventory.mockClear()
+  mocks.runChangePoll.mockClear()
 })
 
 describe("processAdsSyncJob", () => {
@@ -35,6 +38,24 @@ describe("processAdsSyncJob", () => {
       advertisingAccountId: "42",
       queueToken: "tok",
     })
+  })
+
+  test("a change poll job hands the queued poll token to the service, which only runs that poll", async () => {
+    await processAdsSyncJob({
+      type: "changes",
+      data: {
+        workspaceId: "w1",
+        advertisingAccountId: "42",
+        queueToken: "tok",
+      },
+    })
+
+    expect(mocks.runChangePoll).toHaveBeenCalledWith({
+      workspaceId: "w1",
+      advertisingAccountId: "42",
+      queueToken: "tok",
+    })
+    expect(mocks.runInventory).not.toHaveBeenCalled()
   })
 
   test("a discovery job hands the workspace's token over", async () => {

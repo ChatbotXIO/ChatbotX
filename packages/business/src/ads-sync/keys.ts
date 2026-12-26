@@ -12,6 +12,7 @@ export const adsSyncEnv = () =>
   createEnv({
     server: {
       ADS_SYNC_ENABLED: z.stringbool().default(true),
+      ADS_CHANGE_FEED_ENABLED: z.stringbool().default(true),
     },
     runtimeEnv: process.env,
     skipValidation: process.env.SKIP_ENV_CHECK === "true",
@@ -23,5 +24,15 @@ export const adsSyncEnv = () =>
  */
 export const isAdsSyncEnabled = (): boolean => {
   const value: unknown = adsSyncEnv().ADS_SYNC_ENABLED
+  return value === undefined || parseEnvBool(value)
+}
+
+/**
+ * Emergency off switch of the Google `change_status` accelerator, on by
+ * default. Off, the scanner queues no poll and a queued one does nothing; the
+ * scheduled inventory passes are unaffected.
+ */
+export const isAdsChangeFeedEnabled = (): boolean => {
+  const value: unknown = adsSyncEnv().ADS_CHANGE_FEED_ENABLED
   return value === undefined || parseEnvBool(value)
 }

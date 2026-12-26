@@ -44,6 +44,7 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdvertisingCampaign",
   "AdvertisingSyncJob",
   "AdvertisingSyncState",
+  "AdvertisingChangeFeed",
   "AdvertisingAccountAccess",
   "AdvertisingAccount",
   "AdvertisingAuthorizationDiscovery",

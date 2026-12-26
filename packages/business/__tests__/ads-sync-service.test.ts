@@ -17,6 +17,9 @@ const state = vi.hoisted(() => ({
   discoveries: [] as unknown[],
   hasMore: false,
   requestRediscovery: vi.fn(),
+  changeFeedEnabled: true,
+  duePolls: [] as unknown[],
+  queueDuePolls: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
@@ -39,6 +42,10 @@ vi.mock("../src/ads-sync/enabled-networks", () => ({
 }))
 vi.mock("../src/ads-sync/keys", () => ({
   isAdsSyncEnabled: () => state.enabled,
+  isAdsChangeFeedEnabled: () => state.changeFeedEnabled,
+}))
+vi.mock("../src/ads-sync/change-feed/change-poll", () => ({
+  runChangePoll: vi.fn(),
 }))
 vi.mock("../src/ads-sync/discovery", () => ({ discoverWorkspace: vi.fn() }))
 vi.mock("../src/ads-sync/inventory-run", () => ({ runInventory: vi.fn() }))
@@ -60,8 +67,24 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     },
   }),
   buildAdsSyncDiscoverJob: vi.fn(),
+  buildAdsSyncChangesJob: (data: {
+    advertisingAccountId: string
+    queueToken: string
+  }) => ({
+    name: "changes",
+    data: { type: "changes", data },
+    opts: {
+      jobId: `ads-sync-chg-${data.advertisingAccountId}-${data.queueToken}`,
+    },
+  }),
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingChangeFeedRepository: {
+    queueDue: (input: unknown) => {
+      state.queueDuePolls(input)
+      return Promise.resolve(state.duePolls)
+    },
+  },
   advertisingDiscoveryRepository: {
     queueDue: () => Promise.resolve([]),
     listForWorkspace: () => Promise.resolve(state.discoveries),
@@ -147,6 +170,9 @@ beforeEach(() => {
   state.waiting = new Set()
   state.discoveries = []
   state.hasMore = false
+  state.changeFeedEnabled = true
+  state.duePolls = []
+  state.queueDuePolls.mockReset()
   forgetHealthSnapshots("w1")
   state.requestRediscovery.mockReset().mockResolvedValue({ kind: "queued" })
 })
@@ -288,6 +314,7 @@ describe("queue job of a queued pass", () => {
     await expect(adsSyncService.scan(NOW)).resolves.toEqual({
       discoveries: 0,
       inventories: 2,
+      changePolls: 0,
     })
     expect(state.add).toHaveBeenCalledWith("inventory", expect.anything(), {
       jobId: "ads-sync-inv-acc-2-tok-1",
@@ -317,6 +344,57 @@ describe("queue job of a queued pass", () => {
     await adsSyncService.scan(NOW)
     expect(state.refreshConsumerCounts).toHaveBeenCalledTimes(1)
     expect(state.refreshConsumerCounts).toHaveBeenCalledWith(["meta"])
+  })
+
+  describe("change polls of the Google accelerator", () => {
+    const duePoll = {
+      id: "feed-1",
+      workspaceId: "w1",
+      advertisingAccountId: "acc-9",
+      queueToken: "tok-9",
+    }
+
+    test("a Google network switched on: due polls are queued under a job id made of their token", async () => {
+      state.networks = ["meta", "google"]
+      state.duePolls = [duePoll]
+      await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+        changePolls: 1,
+      })
+      expect(state.add).toHaveBeenCalledWith("changes", expect.anything(), {
+        jobId: "ads-sync-chg-acc-9-tok-9",
+      })
+    })
+
+    test("no Google network configured anywhere: the feed is not even asked", async () => {
+      state.duePolls = [duePoll]
+      await adsSyncService.scan(NOW)
+      expect(state.queueDuePolls).not.toHaveBeenCalled()
+    })
+
+    test("the emergency switch off: the feed is not asked, the scheduled passes still queue", async () => {
+      state.networks = ["meta", "google"]
+      state.changeFeedEnabled = false
+      state.duePolls = [duePoll]
+      await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+        changePolls: 0,
+      })
+      expect(state.queueDuePolls).not.toHaveBeenCalled()
+    })
+
+    test("a poll whose queue job cannot be added stays queued in the database (the next scan after its expiry adds it again) and does not stop the others", async () => {
+      state.networks = ["google"]
+      state.duePolls = [duePoll, { ...duePoll, advertisingAccountId: "acc-10" }]
+      state.getJob.mockImplementation((id: string) =>
+        id.includes("acc-9")
+          ? Promise.reject(new Error("Connection is closed"))
+          : Promise.resolve(undefined),
+      )
+      await adsSyncService.scan(NOW)
+      expect(state.add).toHaveBeenCalledWith("changes", expect.anything(), {
+        jobId: "ads-sync-chg-acc-10-tok-9",
+      })
+      expect(state.warn).toHaveBeenCalled()
+    })
   })
 
   test("joining a pass whose job is kept failed revives it too", async () => {

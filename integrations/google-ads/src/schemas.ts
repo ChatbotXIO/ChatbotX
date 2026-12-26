@@ -156,6 +156,28 @@ export type GoogleAdsInventoryEntity = GoogleAdsEntity & {
   reviewStatus: string | null
 }
 
+/** One `change_status` row: which resource changed and how (`ADDED`, `CHANGED`, `REMOVED`). Names only, never data. */
+export type GoogleAdsChangeStatusRow = {
+  /** `CAMPAIGN`, `AD_GROUP`, `AD_GROUP_AD` or `CAMPAIGN_BUDGET` (the types the query asks for). */
+  resourceType: string
+  resourceStatus: string
+  /** Resource names of the changed resource and of the parents Google filled in. */
+  campaign: string | null
+  adGroup: string | null
+  adGroupAd: string | null
+  campaignBudget: string | null
+}
+
+/**
+ * Which entities a targeted inventory read returns: the ones named by resource
+ * name, the ones under campaigns or ad groups (by id), or the campaigns that use
+ * the named budgets.
+ */
+export type GoogleAdsInventoryFilter = {
+  by: "resourceName" | "campaignId" | "adGroupId" | "campaignBudget"
+  values: string[]
+}
+
 /** The customer's own facts for the account row. */
 export type GoogleAdsCustomerSummary = {
   id: string
@@ -222,6 +244,18 @@ export const searchStreamResponseSchema = z.array(
               // Inventory sync only (docs only, not checked on a real account).
               primaryStatus: z.string().optional(),
               primaryStatusReasons: z.array(z.string()).optional(),
+            })
+            .optional(),
+          // `change_status`: names (not data) of what changed; the parent fields are resource names.
+          changeStatus: z
+            .object({
+              resourceType: z.string().optional(),
+              resourceStatus: z.string().optional(),
+              lastChangeDateTime: z.string().optional(),
+              campaign: z.string().optional(),
+              adGroup: z.string().optional(),
+              adGroupAd: z.string().optional(),
+              campaignBudget: z.string().optional(),
             })
             .optional(),
           campaignBudget: z
@@ -549,6 +583,32 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsInventoryEntity[]
+  >
+  /**
+   * `getInventoryEntities` limited by `filter` (one SearchStream per call).
+   */
+  getInventoryEntitiesWhere: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        filter: GoogleAdsInventoryFilter
+      }
+    },
+    GoogleAdsInventoryEntity[]
+  >
+  /**
+   * `change_status` rows whose last change is in `[from, to)` (account-local
+   * `yyyy-MM-dd HH:mm:ss`), oldest first, at most `GOOGLE_ADS_CHANGE_STATUS_LIMIT`
+   * (one SearchStream).
+   */
+  getChangeStatus: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & { customerId: string; from: string; to: string }
+    },
+    GoogleAdsChangeStatusRow[]
   >
   /** The customer's name, currency, timezone and status (one SearchStream). */
   getCustomerSummary: Handler<

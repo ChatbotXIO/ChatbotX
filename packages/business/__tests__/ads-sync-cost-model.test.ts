@@ -27,6 +27,16 @@ describe("ads sync cost model", () => {
     ).toBe(5)
   })
 
+  test("the accelerator's slice is taken out of what scheduled inventory is planned against, so polls never crowd it out", () => {
+    expect(
+      sharedCapInventoryBudgets({
+        dailyCap: 12_000,
+        workspaceShare: 0.1,
+        reservedShare: 0.1,
+      }),
+    ).toEqual({ workspaceBudget: 480, credentialBudget: 4800 })
+  })
+
   test("the Basic workspace budget holds the 20-account cap at the daily floor and upgrades the newest first", () => {
     const budgets = sharedCapInventoryBudgets({
       dailyCap: 12_000,

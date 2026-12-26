@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 import {
+  buildAdsSyncChangesJob,
   buildAdsSyncDiscoverJob,
   buildAdsSyncInventoryJob,
 } from "../src/queues/ads-sync"
@@ -39,5 +40,23 @@ describe("ads sync jobs", () => {
 
     expect(job.opts.jobId).toBe("ads-sync-discover-w1-tok")
     expect(job.data.data.token).toBe("tok")
+  })
+
+  test("a change poll job is keyed by its queued poll, apart from the inventory pass of the same account", () => {
+    const poll = buildAdsSyncChangesJob({
+      workspaceId: "w1",
+      advertisingAccountId: "42",
+      queueToken: "tok",
+    })
+
+    expect(poll.opts.jobId).toBe("ads-sync-chg-42-tok")
+    expect(poll.opts.jobId).not.toContain(":")
+    expect(poll.opts.jobId).not.toBe(
+      buildAdsSyncInventoryJob({
+        workspaceId: "w1",
+        advertisingAccountId: "42",
+        queueToken: "tok",
+      }).opts.jobId,
+    )
   })
 })

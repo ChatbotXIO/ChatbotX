@@ -23,10 +23,15 @@ import {
   advertisingAdModel,
   advertisingAdSetModel,
   advertisingCampaignModel,
+  advertisingChangeFeedModel,
   advertisingSyncJobModel,
   advertisingSyncStateModel,
 } from "../../schema"
 import { workspaceRepository } from "../workspace/repository"
+import {
+  type ClaimedChangePoll,
+  ownedChangePollCondition,
+} from "./change-feed-repository"
 import {
   INVENTORY_UPSERT_BATCH_SIZE,
   type InventoryAdRow,
@@ -40,6 +45,7 @@ import { splitIntoBatches } from "./split-into-batches"
 const ACCOUNT_LEAF_TABLES = [
   "AdvertisingSyncJob",
   "AdvertisingSyncState",
+  "AdvertisingChangeFeed",
   "AdvertisingAccountAccess",
 ] as const
 
@@ -118,6 +124,26 @@ export type InventoryPassInput = ClaimedRun & {
   adSets: readonly InventoryAdSetRow[]
   ads: readonly InventoryAdRow[]
 }
+
+/** What the upserts read of a pass: the clock, the generation they stamp, and the rows. */
+type UpsertRows = Pick<
+  InventoryPassInput,
+  "now" | "generation" | "campaigns" | "adSets" | "ads"
+>
+
+export type TargetedInventoryInput = ClaimedChangePoll & {
+  /** The inventory pass generation read BEFORE the first remote read: the write is refused when it moved. */
+  expectedGeneration: number
+  campaigns: readonly InventoryCampaignRow[]
+  adSets: readonly InventoryAdSetRow[]
+  ads: readonly InventoryAdRow[]
+  /** Resources Google reported REMOVED: only these rows are marked deleted (their children are re-read like any other). */
+  removed: { campaignKeys: string[]; adSetKeys: string[]; adKeys: string[] }
+}
+
+export type TargetedInventoryResult =
+  | { applied: true; unresolvedCount: number }
+  | { applied: false; reason: "notOwner" | "fullPassActive" | "purging" }
 
 export type InventoryPassResult =
   | { applied: true; tombstonedCount: number }
@@ -827,12 +853,101 @@ export const advertisingSyncRepository = {
         advertisingAccountId: input.advertisingAccountId,
       }
       const campaignIds = await upsertCampaigns(client, input, account)
-      const adSetIds = await upsertAdSets(client, input, account, campaignIds)
-      await upsertAds(client, input, account, campaignIds, adSetIds)
+      const { adSetIdsByKey } = await upsertAdSets(
+        client,
+        input,
+        account,
+        campaignIds,
+      )
+      await upsertAds(client, input, account, campaignIds, adSetIdsByKey)
       const tombstonedCount = input.isComplete
         ? await tombstoneUnseen(client, input)
         : 0
       return { applied: true, tombstonedCount } as const
+    })
+  },
+
+  /**
+   * Writes a poll's targeted re-read. Fenced like a full pass, and against it:
+   * the workspace is not purging, the feed row is still ours (claim token,
+   * running), and the account's inventory pass is NOT running and still on the
+   * generation read before the first remote read, so a full pass that ran in
+   * between (newer data) is never overwritten by this older read. Rows are
+   * stamped with that generation, so the next complete pass treats them like
+   * any other. Counts what could not be placed (a child whose parent is
+   * unknown): the caller asks for a reconcile instead of calling it applied.
+   */
+  async applyTargetedInventory(
+    input: TargetedInventoryInput,
+    tx: DatabaseClient = db,
+  ): Promise<TargetedInventoryResult> {
+    return await tx.transaction(async (client) => {
+      if (
+        !(await workspaceRepository.lockWorkspaceForChildWrite(
+          { workspaceId: input.workspaceId },
+          client,
+        ))
+      ) {
+        return { applied: false, reason: "purging" } as const
+      }
+      const [ownedFeed] = await client
+        .select({ id: advertisingChangeFeedModel.id })
+        .from(advertisingChangeFeedModel)
+        .where(ownedChangePollCondition(input))
+        .for("update")
+      if (!ownedFeed) {
+        return { applied: false, reason: "notOwner" } as const
+      }
+      const [inventoryState] = await client
+        .select({
+          status: advertisingSyncStateModel.status,
+          generation: advertisingSyncStateModel.currentGeneration,
+        })
+        .from(advertisingSyncStateModel)
+        .where(
+          and(
+            eq(
+              advertisingSyncStateModel.advertisingAccountId,
+              input.advertisingAccountId,
+            ),
+            eq(advertisingSyncStateModel.kind, "inventory"),
+          ),
+        )
+        .for("update")
+      if (
+        !inventoryState ||
+        inventoryState.status === "running" ||
+        inventoryState.generation !== input.expectedGeneration
+      ) {
+        return { applied: false, reason: "fullPassActive" } as const
+      }
+      const account = {
+        workspaceId: input.workspaceId,
+        advertisingAccountId: input.advertisingAccountId,
+      }
+      const rows = {
+        now: input.now,
+        generation: inventoryState.generation,
+        campaigns: input.campaigns,
+        adSets: input.adSets,
+        ads: input.ads,
+      }
+      const campaignIds = await upsertCampaigns(client, rows, account)
+      const { adSetIdsByKey, droppedCount: droppedAdSets } = await upsertAdSets(
+        client,
+        rows,
+        account,
+        campaignIds,
+      )
+      const droppedAds = await upsertAds(
+        client,
+        rows,
+        account,
+        campaignIds,
+        adSetIdsByKey,
+      )
+      await markRemoved(client, input)
+      return { applied: true, unresolvedCount: droppedAdSets + droppedAds }
     })
   },
 
@@ -1330,7 +1445,7 @@ type AccountScope = { workspaceId: string; advertisingAccountId: string }
 
 async function upsertCampaigns(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
 ): Promise<Map<string, string>> {
   const campaignIdsByKey = new Map<string, string>()
@@ -1407,10 +1522,10 @@ async function loadMissingCampaignIds(
 
 async function upsertAdSets(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
   campaignIds: Map<string, string>,
-): Promise<Map<string, string>> {
+): Promise<{ adSetIdsByKey: Map<string, string>; droppedCount: number }> {
   await loadMissingCampaignIds(
     client,
     account,
@@ -1459,16 +1574,19 @@ async function upsertAdSets(
       adSetIdsByKey.set(row.key, row.id)
     }
   }
-  return adSetIdsByKey
+  return {
+    adSetIdsByKey,
+    droppedCount: input.adSets.length - adSetsWithCampaign.length,
+  }
 }
 
 async function upsertAds(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
   campaignIds: Map<string, string>,
   adSetIds: Map<string, string>,
-) {
+): Promise<number> {
   await loadMissingCampaignIds(
     client,
     account,
@@ -1538,6 +1656,7 @@ async function upsertAds(
         },
       })
   }
+  return input.ads.length - adsWithParents.length
 }
 
 async function getAccountNetwork(
@@ -1583,4 +1702,47 @@ async function tombstoneUnseen(
     tombstoned += result.rowCount ?? 0
   }
   return tombstoned
+}
+
+/** Google said the resource is REMOVED: the row is deleted (its own state only; children are re-read, never cascaded). */
+async function markRemoved(
+  client: TransactionClient,
+  input: TargetedInventoryInput,
+): Promise<void> {
+  const removals = [
+    {
+      table: advertisingCampaignModel,
+      keyColumn: advertisingCampaignModel.campaignKey,
+      keys: input.removed.campaignKeys,
+    },
+    {
+      table: advertisingAdSetModel,
+      keyColumn: advertisingAdSetModel.adSetKey,
+      keys: input.removed.adSetKeys,
+    },
+    {
+      table: advertisingAdModel,
+      keyColumn: advertisingAdModel.adKey,
+      keys: input.removed.adKeys,
+    },
+  ] as const
+  for (const { table, keyColumn, keys } of removals) {
+    for (const keyBatch of splitIntoBatches(keys, 1000)) {
+      await client
+        .update(table)
+        .set({
+          status: "deleted",
+          providerStatus: "REMOVED",
+          tombstonedAt: input.now,
+          updatedAt: input.now,
+        })
+        .where(
+          and(
+            eq(table.advertisingAccountId, input.advertisingAccountId),
+            inArray(keyColumn, keyBatch),
+            isNull(table.tombstonedAt),
+          ),
+        )
+    }
+  }
 }

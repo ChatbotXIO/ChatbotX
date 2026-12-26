@@ -1110,6 +1110,7 @@ reader of "which account owns this ad" (a parity check compares the two; see `do
   and LIVE) and TopView ad groups are not returned by `campaign/get`, `ad/get` and `adgroup/get` with their default
   `campaign_system_origins` and `buying_types`; they are absent from the synced copy, which is `unlisted`, never `deleted`.
 - **Switch**: on by default: a workspace syncs every network it resolves a credential for (its tenant owner's own one, else the platform one, as connect and reports do); `ADS_SYNC_ENABLED=false` is the emergency kill switch. No account cap: the budget planner decides which accounts get a cadence.
+- **Google changes sooner**: for Google accounts a `change_status` poll (every 10 minutes while the account is active, rarer when idle) brings a changed campaign, ad group, ad or budget into the synced copy ahead of the scheduled pass; the scheduled pass stays the safety net. Meta and TikTok stay on scheduled reads (Meta has no ads webhook here, TikTok has no known change feed). `ADS_CHANGE_FEED_ENABLED=false` switches it off. Runbook: `docs/ads-operations.md`.
 
 | Procedure | Route | Token scope | Notes |
 |-----------|-------|-------------|-------|

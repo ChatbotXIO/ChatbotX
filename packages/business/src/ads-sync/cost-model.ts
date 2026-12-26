@@ -130,12 +130,15 @@ export function perWindowInventoryBudgets(budget: {
 export function sharedCapInventoryBudgets(input: {
   dailyCap: number | null
   workspaceShare: number
+  /** The part of the cap another class owns (the accelerator's slice): not planned for inventory. */
+  reservedShare?: number
 }): { workspaceBudget: number; credentialBudget: number } | null {
   if (input.dailyCap === null) {
     return null
   }
   const credentialBudget = Math.floor(
-    input.dailyCap * CEILING_SHARE_BY_CLASS.inventory,
+    input.dailyCap *
+      (CEILING_SHARE_BY_CLASS.inventory - (input.reservedShare ?? 0)),
   )
   return {
     workspaceBudget: Math.floor(credentialBudget * input.workspaceShare),
@@ -211,7 +214,7 @@ export function planCadences(input: {
 /** Deterministic jitter (0..25% of the cadence) so accounts of one cadence do not all start together. */
 export function getJitterMinutes(
   accountKey: string,
-  cadenceMinutes: CadenceMinutes,
+  cadenceMinutes: number,
 ): number {
   let hash = 0
   for (const character of accountKey) {

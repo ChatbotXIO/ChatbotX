@@ -10,6 +10,7 @@ import { queueNames } from "../../lib/types"
 const AdsSyncJobAction = {
   discover: "discover",
   inventory: "inventory",
+  changes: "changes",
 } as const
 
 /** Finds the workspace's ad accounts on every connected network and plans their cadence. */
@@ -33,7 +34,21 @@ export type AdsSyncInventoryJobData = {
   }
 }
 
-export type AdsSyncJobData = AdsSyncDiscoverJobData | AdsSyncInventoryJobData
+/** One `change_status` poll of one Google ad account (the accelerator: brings forward what changed between inventory passes). */
+export type AdsSyncChangesJobData = {
+  type: typeof AdsSyncJobAction.changes
+  data: {
+    workspaceId: string
+    advertisingAccountId: string
+    /** The queued poll of the account: only the job carrying it may take the run. */
+    queueToken: string
+  }
+}
+
+export type AdsSyncJobData =
+  | AdsSyncDiscoverJobData
+  | AdsSyncInventoryJobData
+  | AdsSyncChangesJobData
 
 const ADS_SYNC_ATTEMPTS = 3
 const ADS_SYNC_BACKOFF_MS = 30_000
@@ -61,6 +76,11 @@ export const adsSyncInventoryJobId = (
   advertisingAccountId: string,
   queueToken: string,
 ): string => `ads-sync-inv-${advertisingAccountId}-${queueToken}`
+
+export const adsSyncChangesJobId = (
+  advertisingAccountId: string,
+  queueToken: string,
+): string => `ads-sync-chg-${advertisingAccountId}-${queueToken}`
 
 export const adsSyncDiscoverJobId = (
   workspaceId: string,
@@ -91,4 +111,18 @@ export const buildAdsSyncDiscoverJob = (
   name: AdsSyncJobAction.discover,
   data: { type: AdsSyncJobAction.discover, data },
   opts: { jobId: adsSyncDiscoverJobId(data.workspaceId, data.token) },
+})
+
+export const buildAdsSyncChangesJob = (
+  data: AdsSyncChangesJobData["data"],
+): {
+  name: typeof AdsSyncJobAction.changes
+  data: AdsSyncChangesJobData
+  opts: { jobId: string }
+} => ({
+  name: AdsSyncJobAction.changes,
+  data: { type: AdsSyncJobAction.changes, data },
+  opts: {
+    jobId: adsSyncChangesJobId(data.advertisingAccountId, data.queueToken),
+  },
 })
