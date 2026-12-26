@@ -4920,6 +4920,45 @@
         "title": "Editar link de rastreio",
         "saved": "Link guardado"
       }
+    },
+    "attention": {
+      "title": "Requer atenção",
+      "loadFailed": "Não foi possível carregar o que requer atenção.",
+      "openedAt": "Detetado {time}",
+      "openAdsManager": "Abrir o Gestor de Anúncios",
+      "showAll": "Mostrar tudo",
+      "showLess": "Mostrar menos",
+      "levels": {
+        "account": "Conta de anúncios",
+        "campaign": "Campanha",
+        "adSet": "Conjunto de anúncios",
+        "adGroup": "Grupo de anúncios",
+        "ad": "Anúncio"
+      },
+      "reasons": {
+        "reconnect": "Já não conseguimos aceder a esta conta de anúncios. Volte a ligá-la para continuar a receber alertas e a sincronizar.",
+        "accountUnavailable": "Esta conta de anúncios não pode publicar anúncios agora.",
+        "paymentBlocker": "Esta conta de anúncios não tem método de pagamento, por isso os anúncios não podem ser publicados.",
+        "billingWarning": "Esta conta de anúncios tem um problema de faturação.",
+        "rejected": "Este anúncio foi rejeitado e não será publicado.",
+        "deliveryIssue": "Tem um problema de entrega e pode não ser publicado até ser corrigido.",
+        "syncFailing": "Não conseguimos sincronizar esta conta de anúncios recentemente. Continuamos a tentar.",
+        "metaDisabled": "A Meta desativou esta conta de anúncios.",
+        "metaRiskReview": "A Meta está a analisar esta conta de anúncios.",
+        "closing": "Esta conta de anúncios está a ser encerrada.",
+        "closed": "Esta conta de anúncios está encerrada.",
+        "googleSuspended": "A Google suspendeu esta conta de anúncios.",
+        "canceled": "Esta conta de anúncios foi cancelada.",
+        "unsettled": "Esta conta de anúncios tem um saldo por pagar.",
+        "pendingSettlement": "Há um pagamento pendente nesta conta de anúncios.",
+        "gracePeriod": "Esta conta de anúncios está no período de tolerância de pagamento.",
+        "adsPendingBilling": "Alguns anúncios aguardam informações de faturação."
+      },
+      "banner": {
+        "dismiss": "Ocultar este aviso",
+        "showMore": "{count, plural, one {Mostrar mais # conta de anúncios} other {Mostrar mais # contas de anúncios}}",
+        "loadFailed": "Não foi possível verificar problemas nas suas contas de anúncios."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Esta entrega já não está disponível. As entregas são conservadas durante 3 dias."
       }
     },
-    "editorDescription": "Escolha que eventos são enviados e para onde. Cada entrega é assinada."
+    "editorDescription": "Escolha que eventos são enviados e para onde. Cada entrega é assinada.",
+    "adsAttention": {
+      "title": "Anúncios que precisam de atenção",
+      "readOnly": "Esta condição é gerida através da API (webhooks.update). Guardar esta página mantém-na inalterada.",
+      "invalid": "Não foi possível ler esta condição. Corrija-a através da API (webhooks.update) ou remova-a.",
+      "events": {
+        "label": "Eventos",
+        "opened": "Aberto",
+        "resolved": "Resolvido"
+      },
+      "networks": {
+        "label": "Redes de anúncios",
+        "all": "Todas as redes de anúncios",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Contas de anúncios",
+        "all": "Todas as contas de anúncios"
+      },
+      "kinds": {
+        "label": "Problemas",
+        "all": "Todos os problemas",
+        "accountUnavailable": "Conta indisponível",
+        "billingWarning": "Aviso de faturação",
+        "paymentBlocker": "Sem método de pagamento",
+        "rejected": "Anúncio rejeitado",
+        "deliveryIssue": "Problema de entrega",
+        "reconnect": "Reconexão necessária",
+        "syncFailing": "Falha na sincronização"
+      },
+      "history": {
+        "opened": "Alerta de anúncios aberto",
+        "resolved": "Alerta de anúncios resolvido",
+        "summary": "Resumo de alertas de anúncios"
+      }
+    }
   },
   "reflinks": {
     "title": "Ligações de ponto de entrada",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Eliminar “{name}”?",
       "description": "O ChatbotX vai pedir à Meta que elimine esta campanha, conjunto de anúncios e anúncio. Não é possível anular.\nO registo no ChatbotX é mantido: mostra “A eliminar” ou o motivo, caso a Meta recuse a eliminação."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Esta conta de anúncios não tem método de pagamento, pelo que os anúncios não podem ser veiculados. Adicione um no Meta billing e verifique novamente.",
+      "noAdvertiseAccess": "Só pode ver relatórios nesta conta de anúncios, não criar anúncios. Peça a um administrador da conta de anúncios que lhe dê a permissão Anunciar e verifique novamente.",
+      "unsettled": "Esta conta de anúncios tem um saldo por pagar. Pague-o no Meta billing e verifique novamente.",
+      "disabled": "A Meta desativou esta conta de anúncios. Reveja-a no Ads Manager.",
+      "inReview": "A Meta está a analisar esta conta de anúncios. Tente novamente quando a análise terminar.",
+      "closed": "Esta conta de anúncios está encerrada ou em encerramento, pelo que não pode veicular anúncios. Escolha outra conta de anúncios.",
+      "unavailable": "Esta conta de anúncios não pode veicular anúncios neste momento. Consulte o estado no Ads Manager.",
+      "openBilling": "Abrir Meta billing",
+      "recheck": "Verificar novamente",
+      "recheckFailed": "Não foi possível verificar a conta de anúncios. Tente novamente."
     }
   },
   "accountFields": {

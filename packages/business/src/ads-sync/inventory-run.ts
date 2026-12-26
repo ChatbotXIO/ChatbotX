@@ -1,13 +1,20 @@
+import { db } from "@chatbotx.io/database/client"
 import type {
   AdvertisingNetwork,
   AdvertisingSyncErrorCategory,
 } from "@chatbotx.io/database/partials"
 import {
+  adsAttentionGateRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
+  type InventoryPassInput,
+  type InventoryPassResult,
   type RunOutcome,
   type SyncJobSettlement,
 } from "@chatbotx.io/database/repositories"
+import { withLocalStatementTimeout } from "@chatbotx.io/database/statement-timeout"
+import { recordInventoryPassAttention } from "../ads-attention/inventory-pass"
+import { drainPendingChanges } from "../ads-attention/writer"
 import { logger } from "../logger"
 import { ADS_INVENTORY_ADAPTERS } from "./adapters"
 import { forgetConsumerCounts } from "./credential-scope"
@@ -78,6 +85,72 @@ async function replanCadenceOrKeepStored(input: {
       "Ads sync cadence could not be replanned; the stored cadence is kept",
     )
     return storedCadenceMinutes
+  }
+}
+
+/** Waiting attention changes the run applies itself after its pass; the rest is the health scanner's. */
+const ATTENTION_DRAIN_BUDGET_MS = 30_000
+
+/**
+ * Writes the pass and, in the SAME transaction under the account's gate
+ * (fenced by the claim like the write), records what it means for the
+ * account's attention items: object changes waiting to be applied in bounded
+ * transactions, and the inventory's billing contribution.
+ */
+async function applyPassWithAttention(
+  pass: InventoryPassInput,
+): Promise<InventoryPassResult> {
+  return await db.transaction(async (tx) => {
+    await adsAttentionGateRepository.lockAccountGateById(
+      pass.advertisingAccountId,
+      tx,
+    )
+    const applyResult = await advertisingSyncRepository.applyInventoryPass(
+      pass,
+      tx,
+    )
+    if (applyResult.applied) {
+      // The attention part of the pass is bounded on its own: its statements are index probes and lookups by key.
+      await withLocalStatementTimeout(tx, "10s", () =>
+        recordInventoryPassAttention(tx, {
+          accountKey: applyResult.accountKey,
+          advertisingAccountId: pass.advertisingAccountId,
+          isComplete: pass.isComplete,
+          rowsByLevel: {
+            campaign: pass.campaigns,
+            adSet: pass.adSets,
+            ad: pass.ads,
+          },
+          storedKeys: applyResult.storedKeys,
+          unstoredKeys: applyResult.unstoredKeys,
+          tombstonedKeys: applyResult.tombstonedKeys,
+          now: pass.now,
+        }),
+      )
+    }
+    return applyResult
+  })
+}
+
+/** Applies the pass's waiting attention changes for a bounded time; a failure only logs (the health scanner applies the rest). */
+async function drainAttentionChanges(
+  applyResult: Extract<InventoryPassResult, { applied: true }>,
+  advertisingAccountId: string,
+): Promise<void> {
+  try {
+    await drainPendingChanges(
+      applyResult.accountKey,
+      Date.now() + ATTENTION_DRAIN_BUDGET_MS,
+    )
+  } catch (err) {
+    logger.warn(
+      {
+        err,
+        workspaceId: applyResult.accountKey.workspaceId,
+        advertisingAccountId,
+      },
+      "Ads attention changes were not applied; the health scanner applies them",
+    )
   }
 }
 
@@ -235,7 +308,7 @@ export async function runInventory(input: {
       )
       return true
     }
-    const applyResult = await advertisingSyncRepository.applyInventoryPass({
+    const applyResult = await applyPassWithAttention({
       ...claimedPass,
       now,
       isComplete: inventoryRead.outcome === "complete",
@@ -270,13 +343,14 @@ export async function runInventory(input: {
         { kind: "partial", objectCount, nextSyncAt, cadenceMinutes },
         { status: "failed", errorCategory: "tooLarge", objectCount },
       )
-      return true
+    } else {
+      await settleClaimedRun(
+        now,
+        { kind: "success", objectCount, nextSyncAt, cadenceMinutes },
+        { status: "succeeded", objectCount },
+      )
     }
-    await settleClaimedRun(
-      now,
-      { kind: "success", objectCount, nextSyncAt, cadenceMinutes },
-      { status: "succeeded", objectCount },
-    )
+    await drainAttentionChanges(applyResult, advertisingAccountId)
     return true
   } catch (err) {
     if (err instanceof RunSupersededError) {

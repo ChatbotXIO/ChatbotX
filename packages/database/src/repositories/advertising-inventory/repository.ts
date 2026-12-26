@@ -6,6 +6,7 @@ import {
   eq,
   gt,
   inArray,
+  isLockTimeoutError,
   notInArray,
   sql,
 } from "../../client"
@@ -24,10 +25,16 @@ import {
   advertisingAuthorizationDiscoveryModel,
   advertisingSyncStateModel,
 } from "../../schema"
+import { setLocalLockTimeout } from "../../statement-timeout"
+import { adsAttentionGateRepository } from "../ads-attention/gate"
 import { splitIntoBatches } from "./split-into-batches"
 
 /** Rows per statement; the widest table binds about 30 values a row, far under the 65,535 parameter limit. */
 export const INVENTORY_UPSERT_BATCH_SIZE = 300
+/** Accounts one report-usage stamp touches at most (a hint for the planner, not a full sweep). */
+const REPORT_STAMP_BATCH_SIZE = 200
+/** How long a stamp waits for an account a writer holds before skipping it. */
+const REPORT_STAMP_LOCK_TIMEOUT = "2s"
 /** The tombstone rule: a second complete pass that misses an object must come this long after the first. */
 export const TOMBSTONE_MIN_GAP_MS = 24 * 60 * 60 * 1000
 
@@ -140,19 +147,13 @@ export const advertisingInventoryRepository = {
     return upsertedAccounts
   },
 
-  /** Access paths seen by a pass are `active`; the rest of that authorization's paths are `lost` (the account may still exist). */
+  /** Access paths seen by a pass are `active`, stamped with its generation (`markUnseenAccessLost` ends the rest afterwards). */
   async syncAccessPaths(
     input: {
       workspaceId: string
       generation: number
       now: Date
       accessByAccountId: ReadonlyMap<string, readonly AccountAccessUpsert[]>
-      /** Authorizations that were read successfully this pass: their unseen paths are lost. */
-      verifiedAuthorizations: readonly {
-        kind: AdvertisingAuthorizationKind
-        id: string
-      }[]
-      network: AdvertisingNetwork
     },
     tx: DatabaseClient = db,
   ) {
@@ -193,6 +194,31 @@ export const advertisingInventoryRepository = {
           },
         })
     }
+  },
+
+  /**
+   * After every seen path was stamped: the paths of these accounts that an
+   * authorization read successfully this pass did NOT list are `lost` (the
+   * account may still exist). One slice of accounts per call, so a discovery
+   * holds a bounded number of account gates per transaction.
+   */
+  async markUnseenAccessLost(
+    input: {
+      workspaceId: string
+      generation: number
+      now: Date
+      advertisingAccountIds: readonly string[]
+      /** Authorizations that were read successfully this pass. */
+      verifiedAuthorizations: readonly {
+        kind: AdvertisingAuthorizationKind
+        id: string
+      }[]
+    },
+    tx: DatabaseClient = db,
+  ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     for (const authorization of input.verifiedAuthorizations) {
       await tx
         .update(advertisingAccountAccessModel)
@@ -200,6 +226,9 @@ export const advertisingInventoryRepository = {
         .where(
           and(
             eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+            inArray(advertisingAccountAccessModel.advertisingAccountId, [
+              ...input.advertisingAccountIds,
+            ]),
             eq(
               advertisingAccountAccessModel.authorizationKind,
               authorization.kind,
@@ -207,13 +236,12 @@ export const advertisingInventoryRepository = {
             eq(advertisingAccountAccessModel.authorizationId, authorization.id),
             sql`${advertisingAccountAccessModel.lastSeenGeneration} < ${input.generation}`,
             eq(advertisingAccountAccessModel.status, "active"),
-            sql`${advertisingAccountAccessModel.advertisingAccountId} IN (SELECT "id" FROM ${advertisingAccountModel} WHERE ${advertisingAccountModel.workspaceId} = ${input.workspaceId} AND ${advertisingAccountModel.network} = ${input.network})`,
           ),
         )
     }
   },
 
-  /** Every access path of an authorization is `lost` (its token is dead): never a deletion of the accounts. */
+  /** Every access path of an authorization to these accounts is `lost` (its token is dead): never a deletion of the accounts. One slice of accounts per call. */
   async markAuthorizationLost(
     input: {
       workspaceId: string
@@ -221,9 +249,13 @@ export const advertisingInventoryRepository = {
       id: string
       errorCategory: AdvertisingSyncErrorCategory
       now: Date
+      advertisingAccountIds: readonly string[]
     },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     await tx
       .update(advertisingAccountAccessModel)
       .set({
@@ -234,21 +266,33 @@ export const advertisingInventoryRepository = {
       .where(
         and(
           eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+          inArray(advertisingAccountAccessModel.advertisingAccountId, [
+            ...input.advertisingAccountIds,
+          ]),
           eq(advertisingAccountAccessModel.authorizationKind, input.kind),
           eq(advertisingAccountAccessModel.authorizationId, input.id),
         ),
       )
   },
 
-  /** Accounts with no active access path (and not deleted) are `accessLost`; ones with a path again return to `active`. */
+  /** Of these accounts, ones with no active access path (and not deleted) are `accessLost`; ones with a path again return to `active`. One slice per call. */
   async reconcileAccessLifecycle(
-    input: { workspaceId: string; network: AdvertisingNetwork; now: Date },
+    input: {
+      workspaceId: string
+      network: AdvertisingNetwork
+      now: Date
+      advertisingAccountIds: readonly string[]
+    },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     const hasActiveAccessCondition = sql`EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} a WHERE a."advertisingAccountId" = ${advertisingAccountModel.id} AND a."status" = 'active')`
     const networkAccountsCondition = and(
       eq(advertisingAccountModel.workspaceId, input.workspaceId),
       eq(advertisingAccountModel.network, input.network),
+      inArray(advertisingAccountModel.id, [...input.advertisingAccountIds]),
     )
     await tx
       .update(advertisingAccountModel)
@@ -429,6 +473,93 @@ export const advertisingInventoryRepository = {
       )
   },
 
+  /**
+   * What the stored access paths of one authorization say: whether any is
+   * active, and whether any was lost because the authorization must be
+   * reconnected. Read through the workspace's access index (a workspace has
+   * few paths per authorization kind).
+   */
+  async findAuthorizationAccessEvidence(
+    input: {
+      workspaceId: string
+      authorizationKind: AdvertisingAuthorizationKind
+      authorizationId: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<{ hasActivePath: boolean; hasReconnectRequiredPath: boolean }> {
+    const pathCondition = sql`${advertisingAccountAccessModel.workspaceId} = ${input.workspaceId} AND ${advertisingAccountAccessModel.authorizationKind} = ${input.authorizationKind} AND ${advertisingAccountAccessModel.authorizationId} = ${input.authorizationId}`
+    const result = await tx.execute<{
+      hasActivePath: boolean
+      hasReconnectRequiredPath: boolean
+    }>(sql`
+      SELECT
+        EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} WHERE ${pathCondition} AND ${advertisingAccountAccessModel.status} = 'active') AS "hasActivePath",
+        EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} WHERE ${pathCondition} AND ${advertisingAccountAccessModel.status} = 'lost' AND ${advertisingAccountAccessModel.lastErrorCategory} = 'reconnectRequired') AS "hasReconnectRequiredPath"
+    `)
+    const [row] = result.rows
+    return {
+      hasActivePath: row?.hasActivePath === true,
+      hasReconnectRequiredPath: row?.hasReconnectRequiredPath === true,
+    }
+  },
+
+  /**
+   * The ad accounts reached through one authorization (any status of their
+   * path), or through every authorization of one kind when no id is given,
+   * a page at a time by account id (keyset over the workspace's access index).
+   */
+  async listAuthorizationAccountKeys(
+    input: {
+      workspaceId: string
+      authorizationKind: AdvertisingAuthorizationKind
+      authorizationId: string | null
+      afterAccountId: string | null
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<
+    {
+      accountId: string
+      network: AdvertisingNetwork
+      accountKey: string
+    }[]
+  > {
+    return await tx
+      .selectDistinct({
+        accountId: advertisingAccountModel.id,
+        network: advertisingAccountModel.network,
+        accountKey: advertisingAccountModel.accountKey,
+      })
+      .from(advertisingAccountAccessModel)
+      .innerJoin(
+        advertisingAccountModel,
+        eq(
+          advertisingAccountModel.id,
+          advertisingAccountAccessModel.advertisingAccountId,
+        ),
+      )
+      .where(
+        and(
+          eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+          eq(
+            advertisingAccountAccessModel.authorizationKind,
+            input.authorizationKind,
+          ),
+          input.authorizationId === null
+            ? undefined
+            : eq(
+                advertisingAccountAccessModel.authorizationId,
+                input.authorizationId,
+              ),
+          input.afterAccountId === null
+            ? undefined
+            : gt(advertisingAccountModel.id, input.afterAccountId),
+        ),
+      )
+      .orderBy(asc(advertisingAccountModel.id))
+      .limit(input.limit)
+  },
+
   /** The highest discovery generation of a network (the next pass uses it + 1). */
   async getNextDiscoveryGeneration(
     input: { workspaceId: string; network: AdvertisingNetwork },
@@ -451,11 +582,18 @@ export const advertisingInventoryRepository = {
     return (row?.maxGeneration ?? 0) + 1
   },
 
-  /** Waiting rows of accounts that no longer sync (over the cap, left out, access lost) stop being due; a running pass is left to end. */
+  /** Of these accounts, the waiting rows of ones that no longer sync (left out, access lost) stop being due; a running pass is left to end. One slice per call. */
   async parkSyncStatesExcept(
-    input: { workspaceId: string; keepAccountIds: readonly string[] },
+    input: {
+      workspaceId: string
+      advertisingAccountIds: readonly string[]
+      keepAccountIds: readonly string[]
+    },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     await tx
       .update(advertisingSyncStateModel)
       .set({ cadenceMinutes: null, nextSyncAt: null })
@@ -464,6 +602,9 @@ export const advertisingInventoryRepository = {
           eq(advertisingSyncStateModel.workspaceId, input.workspaceId),
           eq(advertisingSyncStateModel.kind, "inventory"),
           inArray(advertisingSyncStateModel.status, ["idle", "queued"]),
+          inArray(advertisingSyncStateModel.advertisingAccountId, [
+            ...input.advertisingAccountIds,
+          ]),
           input.keepAccountIds.length === 0
             ? undefined
             : notInArray(
@@ -516,9 +657,15 @@ export const advertisingInventoryRepository = {
   },
 
   /**
-   * Stamps `lastReportRequestedAt` on the workspace's accounts of a network (all
-   * of them, or one `accountKey`) when the stamp is older than `debounceMs`.
-   * The caller debounces further in memory/Redis: this is the bounded write.
+   * Stamps `lastReportRequestedAt` on one batch of the workspace's accounts of
+   * a network (all of them, or one `accountKey`) whose stamp is older than
+   * `debounceMs`: at most `REPORT_STAMP_BATCH_SIZE`, the oldest stamp first
+   * (never stamped first), so repeated calls reach every account. Each account
+   * is stamped in its own short transaction under its gate (gate before row,
+   * like every account writer; no gate held while waiting for another): a
+   * busy account is waited for up to `REPORT_STAMP_LOCK_TIMEOUT`, then
+   * skipped and returned, for the caller to exclude from its next batch.
+   * `hasMore` = the batch was full, more stale accounts may remain.
    */
   async stampReportRequestedAt(
     input: {
@@ -527,12 +674,19 @@ export const advertisingInventoryRepository = {
       accountKey?: string
       now: Date
       debounceMs: number
+      excludedAccountIds?: readonly string[]
     },
     tx: DatabaseClient = db,
-  ) {
-    await tx
-      .update(advertisingAccountModel)
-      .set({ lastReportRequestedAt: input.now })
+  ): Promise<{ skippedAccountIds: string[]; hasMore: boolean }> {
+    const excludedAccountIds = input.excludedAccountIds ?? []
+    const staleBefore = new Date(input.now.getTime() - input.debounceMs)
+    const isStaleCondition = sql`(${advertisingAccountModel.lastReportRequestedAt} IS NULL OR ${advertisingAccountModel.lastReportRequestedAt} < ${staleBefore})`
+    const staleAccounts = await tx
+      .select({
+        id: advertisingAccountModel.id,
+        accountKey: advertisingAccountModel.accountKey,
+      })
+      .from(advertisingAccountModel)
       .where(
         and(
           eq(advertisingAccountModel.workspaceId, input.workspaceId),
@@ -540,9 +694,54 @@ export const advertisingInventoryRepository = {
           input.accountKey
             ? eq(advertisingAccountModel.accountKey, input.accountKey)
             : undefined,
-          sql`(${advertisingAccountModel.lastReportRequestedAt} IS NULL OR ${advertisingAccountModel.lastReportRequestedAt} < ${new Date(input.now.getTime() - input.debounceMs)})`,
+          excludedAccountIds.length === 0
+            ? undefined
+            : notInArray(advertisingAccountModel.id, [...excludedAccountIds]),
+          isStaleCondition,
         ),
       )
+      .orderBy(
+        sql`${advertisingAccountModel.lastReportRequestedAt} ASC NULLS FIRST`,
+        asc(advertisingAccountModel.accountKey),
+      )
+      .limit(REPORT_STAMP_BATCH_SIZE)
+    const skippedAccountIds: string[] = []
+    for (const account of staleAccounts) {
+      try {
+        await tx.transaction(async (client) => {
+          await setLocalLockTimeout(client, REPORT_STAMP_LOCK_TIMEOUT)
+          await adsAttentionGateRepository.lockAccountGates(
+            [
+              {
+                workspaceId: input.workspaceId,
+                network: input.network,
+                adAccountKey: account.accountKey,
+              },
+            ],
+            client,
+          )
+          await client
+            .update(advertisingAccountModel)
+            .set({ lastReportRequestedAt: input.now })
+            .where(
+              and(
+                eq(advertisingAccountModel.workspaceId, input.workspaceId),
+                eq(advertisingAccountModel.id, account.id),
+                isStaleCondition,
+              ),
+            )
+        })
+      } catch (error) {
+        if (!isLockTimeoutError(error)) {
+          throw error
+        }
+        skippedAccountIds.push(account.id)
+      }
+    }
+    return {
+      skippedAccountIds,
+      hasMore: staleAccounts.length === REPORT_STAMP_BATCH_SIZE,
+    }
   },
 
   /** Accounts the network proved gone (lifecycle `deleted`) and whose tombstone is older than `before`. */

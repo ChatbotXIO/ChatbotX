@@ -59,3 +59,54 @@ Every insert path of the inventory and discovery tables holds the workspace purg
 - **Stuck queue** (`passStatus: queued` with `health: delayed`): check that the `low` worker runs and the `adsSync` queue has workers; the scanner re-adds a lost queue job after 10 minutes and takes over a silent running pass after 15. With the schedule worker stopped nothing is queued at all: every due account reads `delayed` after 10 minutes.
 - **Large account** (`health: incomplete`, `lastErrorCategory: tooLarge`): the listing was cut at the read bounds; what was read is kept, `lastSyncedAt` does not move and nothing is tombstoned. Nothing to repair on our side today; reports keep reading the network directly.
 - **Rediscovery requests**: a person's request has a 5 minute cooldown per workspace (`adsRediscoveryCooldown` with `retryAfterSeconds`); a request that lands while a listing runs makes it run once more right after (`AdvertisingAuthorizationDiscovery.lastRequestedAt`).
+
+## Needs attention (`adsAttentionScan`, every 2 minutes)
+
+- Emergency off: `ADS_ATTENTION_ENABLED=false` stops the writers and the health scanner (no item opens or resolves), the
+  change drains (inventory run, scanner) and the attention part of account deletion (a deleted account's row waits);
+  on by default.
+- Log lines: "Ads attention health scan finished" (`checked`, `deferred`, `failed`), "Ads attention maintenance
+  finished" (`deletedItems`, `deletedEvents`); "Ads attention health check failed; retried later" and "Ads attention
+  changes were not applied; the health scanner applies them" carry only ids.
+- Metrics: the hourly "Ads sync fleet metrics" line carries `attention` (`openItems`, `pendingChanges`,
+  `oldestPendingChangeAgeSeconds`, `dueHealthChecks`, `undispatchedEvents`; null with a warning when they could not be
+  read). Due health work and waiting changes should drain within a few runs; a growing `oldestPendingChangeAgeSeconds`
+  means the scanner does not run or its gates stay busy.
+- Support: an item's history is its outbox rows (`AdsAttentionEvent`), each with `reasonCode` and `source` (which writer
+  saw it). Scanner log lines carry `workspaceId`, `network` and `adAccountKey`; "skipped" counts accounts of workspaces
+  being purged.
+- Upgrade from PR 1 (tables already populated): the `ads_attention` migration only creates the new tables and adds
+  three nullable columns to `AdvertisingSyncState` (catalog change, no rewrite or scan); the two billing indexes on
+  `AdvertisingAd` are built `CONCURRENTLY` in their own re-runnable migration (`ads_attention_billing_indexes`; an
+  invalid index left by a failed build is dropped and rebuilt). There is no backfill: existing accounts get their
+  attention rows and failure evidence from their next sync or discovery write (at most about 6 hours).
+- Rules and timing: `docs/ads.md`, "Needs attention".
+
+## Needs attention webhooks (`adsAttentionWebhookDispatch`, every 15 seconds)
+
+- Emergency pause: `ADS_ATTENTION_WEBHOOKS_ENABLED=false` (on by default, read with `parseEnvBool`, independent of
+  `ADS_ATTENTION_ENABLED`). Paused, nothing is handed off or sealed: the outbox, open storm windows and their members
+  wait; deliveries already recorded keep their normal delivery and 6-hour expiry. Set it back (or remove it) to drain
+  the backlog under the normal limits (20 openings alone per webhook, account and window).
+- One run (lock `ads-attention-webhook-dispatch`, 10 s budget): seals ended windows (3 s), then visits workspaces with
+  due outbox rows in id order from a Redis cursor (fairness only; lost = restart from the first), up to 20 rows per
+  visit, one transaction per row (statement 5 s, lock 2 s, transaction 10 s). A frozen workspace (blocked owner,
+  scheduled deletion) has its due rows pushed back 5 minutes (no attempt spent) and its windows left unsealed; a purging
+  one is skipped (the purge drains everything).
+- Failures: a row that fails keeps `lastErrorCode` (`statementTimeout`, `lockTimeout`, `handOffFailed`) and retries
+  after 5 s doubling to 1 hour; it is never dropped. "Handing an attention transition to webhooks failed; it is
+  retried" carries `workspaceId` and `eventId` only.
+- Log line per run that did anything: "Ads attention webhook dispatch finished" (`recorded`, `deliveries`,
+  `summarized`, `noSubscribers`, `waiting`, `failed`, `frozenWorkspaces`, `sealed`, `emptyWindows`).
+- Metrics (hourly fleet line, `attention`): `undispatchedEvents`, `oldestUndispatchedEventAgeSeconds`,
+  `overdueSummaryWindows` (unsealed 2 minutes past their end). Alert when the oldest undispatched row is older than
+  10 minutes or overdue windows stay above 0 for 2 runs, unless the pause switch is set.
+- Support: an outbox row's `dispatchOutcome` (`recorded` / `noSubscribers`) and `dispatchedAt` say what happened; the
+  webhook's delivery history shows the deliveries (`event` filter `attention_*`); a summary's members are
+  `AdsAttentionWebhookSummaryMember` (`webhooks.listAttentionSummaryEvents`). Retention: summaries and members 30 days
+  after they were sealed (unsealed ones never, however long the pause), dispatched outbox rows 7 days.
+- Upgrade: two migrations, in order: `ads_attention_webhook_event_types` (three `ALTER TYPE ... ADD VALUE`, must commit
+  before any writer uses them) and `ads_attention_webhook_dispatch` (two tables, three nullable columns and one partial
+  index on `AdsAttentionEvent`, which is unreleased). Rows already in the outbox before the upgrade have no recipients
+  (`recipientWebhookIds` defaults to empty) and end as `noSubscribers`.
+

@@ -18,6 +18,11 @@ const mocks = vi.hoisted(() => ({
   createId: vi.fn(() => "conn_generated"),
   invalidateMessagingAdsCache: vi.fn(),
   isDatabaseError: vi.fn(() => false),
+  markAccountsDue: vi.fn(),
+}))
+
+vi.mock("../../ads-attention/health-due", () => ({
+  markAuthorizationAccountsDue: mocks.markAccountsDue,
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -216,6 +221,12 @@ describe("markInvalidIfUnchanged", () => {
     expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
       "ws_1:messenger:im_1",
     )
+    // Its ad accounts are checked at the next health scan (reconnect, with no sync running).
+    expect(mocks.markAccountsDue).toHaveBeenCalledWith({
+      workspaceId: "ws_1",
+      authorizationKind: "messagingAdsConnection",
+      authorizationId: "conn_1",
+    })
   })
 
   test("leaves the cache alone when the auth changed in the meantime (reconnect won)", async () => {
@@ -224,5 +235,6 @@ describe("markInvalidIfUnchanged", () => {
     await messagingAdsConnectionService.markInvalidIfUnchanged(input)
 
     expect(mocks.invalidateMessagingAdsCache).not.toHaveBeenCalled()
+    expect(mocks.markAccountsDue).not.toHaveBeenCalled()
   })
 })

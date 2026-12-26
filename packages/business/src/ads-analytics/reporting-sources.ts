@@ -32,6 +32,7 @@ import {
 } from "../messaging-ads-connection/context"
 import { messagingAdsConnectionService } from "../messaging-ads-connection/service"
 import { getOrRevalidate, SwrBlockedError } from "../swr-cache"
+import { ACCOUNT_STATUS_BY_PROVIDER_CODE } from "./account-status"
 import type {
   ReportingSourceHealth,
   ReportingSourceSummary,
@@ -99,20 +100,6 @@ export type ReportingSources = {
    * `isBlocked` when a throttle gate held it (Meta was not called), else the call failed.
    */
   unreadSources: { ref: ReportingSourceRef; isBlocked: boolean }[]
-}
-
-// https://developers.facebook.com/docs/marketing-api/reference/ad-account/ (201/202 are filter values only); anything else is "other".
-const ACCOUNT_STATUS_BY_PROVIDER_CODE: Readonly<
-  Record<number, ReportingAccountStatus>
-> = {
-  1: "active",
-  2: "disabled",
-  3: "unsettled",
-  7: "pendingReview",
-  8: "pendingSettlement",
-  9: "inGracePeriod",
-  100: "pendingClosure",
-  101: "closed",
 }
 
 type LabelFields = {
@@ -237,8 +224,23 @@ export async function storedHealth(
   source: StoredSource,
   now: number,
 ): Promise<"connected" | "reconnectRequired"> {
+  return (await storedAuthorizationState(source, now)).status
+}
+
+/**
+ * A stored source's state from what we hold, no Graph call: reconnect
+ * required when the row is not active, its authorization cannot be decoded or
+ * has expired; else connected, with when it expires (null = no expiry).
+ */
+export async function storedAuthorizationState(
+  source: StoredSource,
+  now: number,
+): Promise<{
+  status: "connected" | "reconnectRequired"
+  expiresAt: Date | null
+}> {
   if (source.status !== "active") {
-    return "reconnectRequired"
+    return { status: "reconnectRequired", expiresAt: null }
   }
   let auth: FacebookAdsAuthValue
   try {
@@ -248,10 +250,16 @@ export async function storedHealth(
       { err, sourceId: source.ref.id },
       "Ads reporting source auth could not be decoded",
     )
-    return "reconnectRequired"
+    return { status: "reconnectRequired", expiresAt: null }
   }
   const expiresAt = auth.expiresAt ? Date.parse(auth.expiresAt) : Number.NaN
-  return expiresAt <= now ? "reconnectRequired" : "connected"
+  if (expiresAt <= now) {
+    return { status: "reconnectRequired", expiresAt: null }
+  }
+  return {
+    status: "connected",
+    expiresAt: Number.isNaN(expiresAt) ? null : new Date(expiresAt),
+  }
 }
 
 async function buildSourceContext(

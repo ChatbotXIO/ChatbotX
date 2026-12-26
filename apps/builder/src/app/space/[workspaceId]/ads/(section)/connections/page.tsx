@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { AdsAccountSelection } from "@/features/ads/components/ads-account-selection"
+import { AdsAttentionBanners } from "@/features/ads/components/ads-attention-banners"
 import { AdsConnectionsView } from "@/features/ads/components/ads-connections-view"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
 import { AdsConnectErrorAlert } from "@/features/ads-connect/components/ads-connect-error-alert"
@@ -28,6 +29,8 @@ export default async function AdsConnectionsPage(props: {
   return (
     <>
       <AdsConnectErrorAlert />
+      {/* The network cards below hold the reconnect flows: no link to this page. */}
+      <AdsAttentionBanners reconnectHref={null} workspaceId={workspaceId} />
       <AdsConnectionsView canManage={canManage} workspaceId={workspaceId} />
       <AdsAccountSelection canManage={canManage} workspaceId={workspaceId} />
     </>

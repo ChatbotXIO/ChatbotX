@@ -61,6 +61,7 @@ vi.mock("@chatbotx.io/database/partials", async () => {
   const { z } = await import("zod")
   return {
     broadcastPlanLimitDataSchema: z.object({}),
+    adAccountNotReadyDataSchema: z.object({}),
     PRODUCT_MESSAGE_UNRESOLVABLE_CODE: "productMessageUnresolvable",
     productMessageUnresolvableDataSchema: z.object({}),
     CHANNEL_POST_SHARE_REFUSED_CODE: "channelPostShareRefused",

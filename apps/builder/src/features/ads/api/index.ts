@@ -23,6 +23,7 @@ import {
   referralStatsRequest,
   referralStatsResponse,
 } from "../schema/referral-stats"
+import { adsAttentionAPI } from "./attention"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
 import { adsReportingAuthenticatedAPI } from "./reporting"
@@ -37,6 +38,7 @@ export const adsAPI = {
   ...adsEntityManagementAPI,
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
+  ...adsAttentionAPI,
 
   listRules: authorizedAPI
     .route({

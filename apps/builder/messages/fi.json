@@ -4920,6 +4920,45 @@
         "title": "Muokkaa seurantalinkkiä",
         "saved": "Linkki tallennettu"
       }
+    },
+    "attention": {
+      "title": "Vaatii toimia",
+      "loadFailed": "Toimia vaativia kohteita ei voitu ladata.",
+      "openedAt": "Havaittu {time}",
+      "openAdsManager": "Avaa Ads Manager",
+      "showAll": "Näytä kaikki",
+      "showLess": "Näytä vähemmän",
+      "levels": {
+        "account": "Mainostili",
+        "campaign": "Kampanja",
+        "adSet": "Mainosjoukko",
+        "adGroup": "Mainosryhmä",
+        "ad": "Mainos"
+      },
+      "reasons": {
+        "reconnect": "Emme enää tavoita tätä mainostiliä. Yhdistä se uudelleen, jotta hälytykset ja synkronointi jatkuvat.",
+        "accountUnavailable": "Tämä mainostili ei voi juuri nyt näyttää mainoksia.",
+        "paymentBlocker": "Tällä mainostilillä ei ole maksutapaa, joten sen mainoksia ei voida näyttää.",
+        "billingWarning": "Tällä mainostilillä on laskutusongelma.",
+        "rejected": "Tämä mainos hylättiin, eikä sitä näytetä.",
+        "deliveryIssue": "Toimituksessa on ongelma, joten sitä ei ehkä näytetä ennen korjausta.",
+        "syncFailing": "Tätä mainostiliä ei ole viime aikoina voitu synkronoida. Yritämme edelleen.",
+        "metaDisabled": "Meta poisti tämän mainostilin käytöstä.",
+        "metaRiskReview": "Meta tarkistaa tätä mainostiliä.",
+        "closing": "Tätä mainostiliä ollaan sulkemassa.",
+        "closed": "Tämä mainostili on suljettu.",
+        "googleSuspended": "Google keskeytti tämän mainostilin.",
+        "canceled": "Tämä mainostili on peruutettu.",
+        "unsettled": "Tällä mainostilillä on maksamaton saldo.",
+        "pendingSettlement": "Tämän mainostilin maksu odottaa.",
+        "gracePeriod": "Tämä mainostili on maksun lisäajalla.",
+        "adsPendingBilling": "Jotkin mainokset odottavat laskutustietoja."
+      },
+      "banner": {
+        "dismiss": "Piilota tämä ilmoitus",
+        "showMore": "{count, plural, one {Näytä # mainostili lisää} other {Näytä # mainostiliä lisää}}",
+        "loadFailed": "Mainostiliesi ongelmia ei voitu tarkistaa."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Tämä toimitus ei ole enää saatavilla. Toimitukset säilytetään 3 päivää."
       }
     },
-    "editorDescription": "Valitse, mitkä tapahtumat lähetetään ja minne. Jokainen toimitus on allekirjoitettu."
+    "editorDescription": "Valitse, mitkä tapahtumat lähetetään ja minne. Jokainen toimitus on allekirjoitettu.",
+    "adsAttention": {
+      "title": "Mainokset vaativat huomiota",
+      "readOnly": "Tätä ehtoa hallitaan API:n kautta (webhooks.update). Sivun tallentaminen säilyttää sen ennallaan.",
+      "invalid": "Tätä ehtoa ei voitu lukea. Korjaa se API:n kautta (webhooks.update) tai poista se.",
+      "events": {
+        "label": "Tapahtumat",
+        "opened": "Avattu",
+        "resolved": "Ratkaistu"
+      },
+      "networks": {
+        "label": "Mainosverkot",
+        "all": "Kaikki mainosverkot",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Mainostilit",
+        "all": "Kaikki mainostilit"
+      },
+      "kinds": {
+        "label": "Ongelmat",
+        "all": "Kaikki ongelmat",
+        "accountUnavailable": "Tili ei käytettävissä",
+        "billingWarning": "Laskutusvaroitus",
+        "paymentBlocker": "Ei maksutapaa",
+        "rejected": "Mainos hylätty",
+        "deliveryIssue": "Näyttöongelma",
+        "reconnect": "Yhdistä uudelleen",
+        "syncFailing": "Synkronointi epäonnistuu"
+      },
+      "history": {
+        "opened": "Mainosongelma avattu",
+        "resolved": "Mainosongelma ratkaistu",
+        "summary": "Yhteenveto mainosongelmista"
+      }
+    }
   },
   "reflinks": {
     "title": "Aloituspisteiden linkit",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Poistetaanko “{name}”?",
       "description": "ChatbotX pyytää Metaa poistamaan tämän kampanjan, mainosjoukon ja mainoksen. Tätä ei voi perua.\nChatbotXin tietue säilyy: se näyttää “Poistetaan” tai syyn, jos Meta kieltäytyy poistamasta."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Tällä mainostilillä ei ole maksutapaa, joten sen mainokset eivät voi pyöriä. Lisää maksutapa Meta billingissä ja tarkista uudelleen.",
+      "noAdvertiseAccess": "Voit vain katsoa raportteja tällä mainostilillä, et luoda mainoksia. Pyydä mainostilin järjestelmänvalvojaa antamaan sinulle Mainosta-käyttöoikeus ja tarkista sitten uudelleen.",
+      "unsettled": "Tällä mainostilillä on maksamaton saldo. Maksa se Meta billingissä ja tarkista uudelleen.",
+      "disabled": "Meta on poistanut tämän mainostilin käytöstä. Tarkista se Ads Managerissa.",
+      "inReview": "Meta tarkistaa tätä mainostiliä. Yritä uudelleen, kun tarkistus on päättynyt.",
+      "closed": "Tämä mainostili on suljettu tai sulkeutumassa, joten sillä ei voi näyttää mainoksia. Valitse toinen mainostili.",
+      "unavailable": "Tämä mainostili ei voi nyt näyttää mainoksia. Tarkista sen tila Ads Managerissa.",
+      "openBilling": "Avaa Meta billing",
+      "recheck": "Tarkista uudelleen",
+      "recheckFailed": "Mainostiliä ei voitu tarkistaa. Yritä uudelleen."
     }
   },
   "accountFields": {

@@ -1085,6 +1085,45 @@
         "title": "编辑跟踪链接",
         "saved": "链接已保存"
       }
+    },
+    "attention": {
+      "title": "需要处理",
+      "loadFailed": "无法加载需要处理的事项。",
+      "openedAt": "发现于{time}",
+      "openAdsManager": "打开广告管理工具",
+      "showAll": "显示全部",
+      "showLess": "收起",
+      "levels": {
+        "account": "广告账户",
+        "campaign": "广告系列",
+        "adSet": "广告组",
+        "adGroup": "广告组",
+        "ad": "广告"
+      },
+      "reasons": {
+        "reconnect": "我们已无法访问此广告账户。请重新连接，以继续接收提醒和同步。",
+        "accountUnavailable": "此广告账户目前无法投放广告。",
+        "paymentBlocker": "此广告账户没有付款方式，因此广告无法投放。",
+        "billingWarning": "此广告账户存在账单问题。",
+        "rejected": "此广告已被拒登，不会投放。",
+        "deliveryIssue": "存在投放问题，修复前可能无法投放。",
+        "syncFailing": "最近无法同步此广告账户。我们会继续自动重试。",
+        "metaDisabled": "Meta 已停用此广告账户。",
+        "metaRiskReview": "Meta 正在审核此广告账户。",
+        "closing": "此广告账户即将关闭。",
+        "closed": "此广告账户已关闭。",
+        "googleSuspended": "Google 已暂停此广告账户。",
+        "canceled": "此广告账户已被取消。",
+        "unsettled": "此广告账户有未付余额。",
+        "pendingSettlement": "此广告账户有一笔待处理付款。",
+        "gracePeriod": "此广告账户处于付款宽限期。",
+        "adsPendingBilling": "部分广告正在等待账单信息。"
+      },
+      "banner": {
+        "dismiss": "隐藏此通知",
+        "showMore": "{count, plural, one {再显示 # 个广告账户} other {再显示 # 个广告账户}}",
+        "loadFailed": "无法检查广告账户的问题。"
+      }
     }
   },
   "aiAgent": {
@@ -10540,7 +10579,44 @@
         "notFound": "此投递已不可用。投递记录保留 3 天。"
       }
     },
-    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。"
+    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。",
+    "adsAttention": {
+      "title": "需要关注的广告",
+      "readOnly": "此条件通过 API（webhooks.update）管理。保存此页面不会更改它。",
+      "invalid": "无法读取此条件。请通过 API（webhooks.update）修复或将其删除。",
+      "events": {
+        "label": "事件",
+        "opened": "已出现",
+        "resolved": "已解决"
+      },
+      "networks": {
+        "label": "广告网络",
+        "all": "所有广告网络",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "广告账户",
+        "all": "所有广告账户"
+      },
+      "kinds": {
+        "label": "问题",
+        "all": "所有问题",
+        "accountUnavailable": "账户不可用",
+        "billingWarning": "账单警告",
+        "paymentBlocker": "无付款方式",
+        "rejected": "广告被拒",
+        "deliveryIssue": "投放问题",
+        "reconnect": "需要重新连接",
+        "syncFailing": "同步失败"
+      },
+      "history": {
+        "opened": "广告问题已出现",
+        "resolved": "广告问题已解决",
+        "summary": "广告问题汇总"
+      }
+    }
   },
   "whatsapp": {
     "accountHealths": {
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "删除“{name}”？",
       "description": "ChatbotX 将请求 Meta 删除此广告系列、广告组和广告。此操作无法撤销。\nChatbotX 中的记录会保留：显示“正在删除”，如果 Meta 拒绝删除则显示原因。"
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "此广告账户没有付款方式，广告无法投放。请在 Meta billing 中添加，然后重新检查。",
+      "noAdvertiseAccess": "你在这个广告账户中只能查看报告，不能创建广告。请让广告账户的管理员为你授予“投放广告”权限，然后再检查一次。",
+      "unsettled": "此广告账户有未结清的余额。请在 Meta billing 中结清，然后重新检查。",
+      "disabled": "Meta 已停用此广告账户。请在 Ads Manager 中查看。",
+      "inReview": "Meta 正在审核此广告账户。请在审核结束后重试。",
+      "closed": "此广告账户已关闭或即将关闭，无法投放广告。请选择其他广告账户。",
+      "unavailable": "此广告账户目前无法投放广告。请在 Ads Manager 中查看其状态。",
+      "openBilling": "打开 Meta billing",
+      "recheck": "重新检查",
+      "recheckFailed": "无法检查广告账户，请重试。"
     }
   },
   "accountFields": {

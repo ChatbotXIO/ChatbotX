@@ -5167,6 +5167,45 @@
         "title": "Editar enlace de seguimiento",
         "saved": "Enlace guardado"
       }
+    },
+    "attention": {
+      "title": "Requiere atención",
+      "loadFailed": "No se pudo cargar lo que requiere atención.",
+      "openedAt": "Detectado {time}",
+      "openAdsManager": "Abrir el Administrador de anuncios",
+      "showAll": "Ver todo",
+      "showLess": "Ver menos",
+      "levels": {
+        "account": "Cuenta publicitaria",
+        "campaign": "Campaña",
+        "adSet": "Conjunto de anuncios",
+        "adGroup": "Grupo de anuncios",
+        "ad": "Anuncio"
+      },
+      "reasons": {
+        "reconnect": "Ya no podemos acceder a esta cuenta publicitaria. Vuelve a conectarla para seguir recibiendo alertas y sincronizando.",
+        "accountUnavailable": "Esta cuenta publicitaria no puede publicar anuncios ahora.",
+        "paymentBlocker": "Esta cuenta publicitaria no tiene método de pago, así que sus anuncios no pueden publicarse.",
+        "billingWarning": "Esta cuenta publicitaria tiene un problema de facturación.",
+        "rejected": "Este anuncio fue rechazado, así que no se publicará.",
+        "deliveryIssue": "Tiene un problema de entrega y puede no publicarse hasta que se corrija.",
+        "syncFailing": "No pudimos sincronizar esta cuenta publicitaria últimamente. Seguimos intentándolo.",
+        "metaDisabled": "Meta desactivó esta cuenta publicitaria.",
+        "metaRiskReview": "Meta está revisando esta cuenta publicitaria.",
+        "closing": "Esta cuenta publicitaria se está cerrando.",
+        "closed": "Esta cuenta publicitaria está cerrada.",
+        "googleSuspended": "Google suspendió esta cuenta publicitaria.",
+        "canceled": "Esta cuenta publicitaria fue cancelada.",
+        "unsettled": "Esta cuenta publicitaria tiene un saldo pendiente.",
+        "pendingSettlement": "Hay un pago pendiente en esta cuenta publicitaria.",
+        "gracePeriod": "Esta cuenta publicitaria está en su período de gracia de pago.",
+        "adsPendingBilling": "Algunos anuncios esperan información de facturación."
+      },
+      "banner": {
+        "dismiss": "Ocultar este aviso",
+        "showMore": "{count, plural, one {Ver # cuenta publicitaria más} other {Ver # cuentas publicitarias más}}",
+        "loadFailed": "No se pudieron revisar los problemas de tus cuentas publicitarias."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Esta entrega ya no está disponible. Las entregas se conservan durante 3 días."
       }
     },
-    "editorDescription": "Elige qué eventos se envían y adónde. Cada entrega está firmada."
+    "editorDescription": "Elige qué eventos se envían y adónde. Cada entrega está firmada.",
+    "adsAttention": {
+      "title": "Anuncios que requieren atención",
+      "readOnly": "Esta condición se gestiona mediante la API (webhooks.update). Guardar esta página la mantiene sin cambios.",
+      "invalid": "No se pudo leer esta condición. Corrígela mediante la API (webhooks.update) o elimínala.",
+      "events": {
+        "label": "Eventos",
+        "opened": "Abierto",
+        "resolved": "Resuelto"
+      },
+      "networks": {
+        "label": "Redes publicitarias",
+        "all": "Todas las redes publicitarias",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Cuentas publicitarias",
+        "all": "Todas las cuentas publicitarias"
+      },
+      "kinds": {
+        "label": "Problemas",
+        "all": "Todos los problemas",
+        "accountUnavailable": "Cuenta no disponible",
+        "billingWarning": "Aviso de facturación",
+        "paymentBlocker": "Sin método de pago",
+        "rejected": "Anuncio rechazado",
+        "deliveryIssue": "Problema de entrega",
+        "reconnect": "Requiere reconexión",
+        "syncFailing": "Error de sincronización"
+      },
+      "history": {
+        "opened": "Alerta de anuncios abierta",
+        "resolved": "Alerta de anuncios resuelta",
+        "summary": "Resumen de alertas de anuncios"
+      }
+    }
   },
   "reflinks": {
     "title": "Entry Point Enlaces",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "¿Eliminar «{name}»?",
       "description": "ChatbotX pedirá a Meta que elimine esta campaña, conjunto de anuncios y anuncio. No se puede deshacer.\nEl registro en ChatbotX se conserva: muestra «Eliminando» o el motivo si Meta rechaza la eliminación."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Esta cuenta publicitaria no tiene método de pago, así que sus anuncios no se pueden publicar. Añade uno en Meta billing y vuelve a comprobar.",
+      "noAdvertiseAccess": "Solo puedes ver informes en esta cuenta publicitaria, no crear anuncios. Pide a un administrador de la cuenta publicitaria que te dé el permiso Anunciar y vuelve a comprobarlo.",
+      "unsettled": "Esta cuenta publicitaria tiene un saldo pendiente. Págalo en Meta billing y vuelve a comprobar.",
+      "disabled": "Meta ha desactivado esta cuenta publicitaria. Revísala en Ads Manager.",
+      "inReview": "Meta está revisando esta cuenta publicitaria. Inténtalo de nuevo cuando termine la revisión.",
+      "closed": "Esta cuenta publicitaria está cerrada o en proceso de cierre, así que no puede publicar anuncios. Elige otra cuenta publicitaria.",
+      "unavailable": "Esta cuenta publicitaria no puede publicar anuncios ahora mismo. Comprueba su estado en Ads Manager.",
+      "openBilling": "Abrir Meta billing",
+      "recheck": "Volver a comprobar",
+      "recheckFailed": "No se pudo comprobar la cuenta publicitaria. Inténtalo de nuevo."
     }
   },
   "accountFields": {

@@ -36,6 +36,16 @@ export const HEAVY_WORKSPACE_TABLES = [
   // deletes neither.
   "AdsCostEntry",
   "AdsTrackingLink",
+  // Attention items, their outbox, pending changes and per-account state
+  // (Stage 2 PR 2): one row per account or object problem, per transition,
+  // per pending verdict and per account; no table points at them. The
+  // webhook storm summaries first: members before their summary (CASCADE).
+  "AdsAttentionWebhookSummaryMember",
+  "AdsAttentionWebhookSummary",
+  "AdsAttentionEvent",
+  "AdsAttentionChange",
+  "AdsAttentionItem",
+  "AdsAttentionAccount",
   // The ad inventory (Stage 2): ads, ad sets, campaigns, then the per-account
   // rows and the accounts; each leads with `workspaceId` and drains child
   // before parent so the final cascade deletes nothing large.

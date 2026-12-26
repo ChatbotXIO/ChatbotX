@@ -1,4 +1,7 @@
-import { messagingAdKindValues } from "@chatbotx.io/database/partials"
+import {
+  adAccountBlockerValues,
+  messagingAdKindValues,
+} from "@chatbotx.io/database/partials"
 import { z } from "zod"
 
 export const messagingAdOperationResource = z.object({
@@ -32,6 +35,12 @@ export const adAccountDetailsResource = z.object({
   timezoneName: z.string(),
   accountStatus: z.number(),
   minDailyBudgetMinorUnits: z.number().optional(),
+  blocker: z
+    .enum(adAccountBlockerValues)
+    .nullable()
+    .describe(
+      "Why this ad account cannot run a new ad, or null when it can. `disabled`, `unsettled`, `inReview` and `closed` follow Meta's account status; `unavailable` is any other status; `noAdvertiseAccess` means the connected user may only view reports on the account (no ADVERTISE or MANAGE task); `noPaymentMethod` means the account has no payment method (only reported when the user may advertise). While it is set, creating or retrying an ad is refused with `adAccountNotReady` before anything is created on Meta; the fix is in Meta (billing or Ads Manager).",
+    ),
 })
 
 /** One ad's Ads Insights (performance) row — the box's separate "Ads Insights" read, never merged into `messagingAdOperationResource`. */

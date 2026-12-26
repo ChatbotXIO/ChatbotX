@@ -6,7 +6,9 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
+import { AdsAttentionBanners } from "@/features/ads/components/ads-attention-banners"
 import { AdsPageHeader } from "@/features/ads/components/ads-page-header"
+import { adsConnectionsPath } from "@/features/ads/lib/attention-copy"
 import { requireAdsPage } from "@/features/ads/lib/require-ads-page"
 import { MessagingAdsDetail } from "@/features/ads-campaign/components/messaging-ads-detail"
 import { MessagingAdsEmptyState } from "@/features/ads-campaign/components/messaging-ads-empty-state"
@@ -91,6 +93,11 @@ export default async function ClickToMessagePage(props: {
     <>
       <AdsPageHeader title={t("ads.nav.clickToMessage")} />
       <AdsConnectErrorAlert />
+      {/* A manage-only page: every member here may reconnect. */}
+      <AdsAttentionBanners
+        reconnectHref={adsConnectionsPath(workspaceId)}
+        workspaceId={workspaceId}
+      />
       {body}
     </>
   )

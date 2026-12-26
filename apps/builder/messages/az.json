@@ -5905,6 +5905,45 @@
         "title": "İzləmə linkini redaktə et",
         "saved": "Link yadda saxlanıldı"
       }
+    },
+    "attention": {
+      "title": "Diqqət tələb edir",
+      "loadFailed": "Diqqət tələb edənlər yüklənmədi.",
+      "openedAt": "{time} aşkarlandı",
+      "openAdsManager": "Ads Manager-i aç",
+      "showAll": "Hamısını göstər",
+      "showLess": "Daha az göstər",
+      "levels": {
+        "account": "Reklam hesabı",
+        "campaign": "Kampaniya",
+        "adSet": "Reklam dəsti",
+        "adGroup": "Reklam qrupu",
+        "ad": "Reklam"
+      },
+      "reasons": {
+        "reconnect": "Bu reklam hesabına artıq çata bilmirik. Xəbərdarlıqlar və sinxronizasiya davam etsin deyə yenidən qoşun.",
+        "accountUnavailable": "Bu reklam hesabı hazırda reklam yayımlaya bilmir.",
+        "paymentBlocker": "Bu reklam hesabının ödəniş üsulu yoxdur, ona görə reklamları yayımlana bilmir.",
+        "billingWarning": "Bu reklam hesabında ödəniş problemi var.",
+        "rejected": "Bu reklam rədd edildi və yayımlanmayacaq.",
+        "deliveryIssue": "Yayım problemi var; düzələnə qədər yayımlanmaya bilər.",
+        "syncFailing": "Son vaxtlar bu reklam hesabını sinxronlaşdıra bilmədik. Cəhd etməyə davam edirik.",
+        "metaDisabled": "Meta bu reklam hesabını deaktiv edib.",
+        "metaRiskReview": "Meta bu reklam hesabını yoxlayır.",
+        "closing": "Bu reklam hesabı bağlanır.",
+        "closed": "Bu reklam hesabı bağlıdır.",
+        "googleSuspended": "Google bu reklam hesabını dayandırıb.",
+        "canceled": "Bu reklam hesabı ləğv edilib.",
+        "unsettled": "Bu reklam hesabının ödənilməmiş balansı var.",
+        "pendingSettlement": "Bu reklam hesabının ödənişi gözləyir.",
+        "gracePeriod": "Bu reklam hesabı ödəniş üçün güzəşt müddətindədir.",
+        "adsPendingBilling": "Bəzi reklamlar ödəniş məlumatını gözləyir."
+      },
+      "banner": {
+        "dismiss": "Bu bildirişi gizlət",
+        "showMore": "{count, plural, one {Daha # reklam hesabı göstər} other {Daha # reklam hesabı göstər}}",
+        "loadFailed": "Reklam hesablarınızın problemləri yoxlanılmadı."
+      }
     }
   },
   "googleSheets": {
@@ -8317,7 +8356,44 @@
         "notFound": "Bu çatdırılma artıq əlçatan deyil. Çatdırılmalar 3 gün saxlanılır."
       }
     },
-    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır."
+    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır.",
+    "adsAttention": {
+      "title": "Diqqət tələb edən reklamlar",
+      "readOnly": "Bu şərt API vasitəsilə idarə olunur (webhooks.update). Bu səhifəni yadda saxlamaq onu dəyişmir.",
+      "invalid": "Bu şərti oxumaq mümkün olmadı. Onu API vasitəsilə (webhooks.update) düzəldin və ya silin.",
+      "events": {
+        "label": "Hadisələr",
+        "opened": "Açıldı",
+        "resolved": "Həll edildi"
+      },
+      "networks": {
+        "label": "Reklam şəbəkələri",
+        "all": "Bütün reklam şəbəkələri",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Reklam hesabları",
+        "all": "Bütün reklam hesabları"
+      },
+      "kinds": {
+        "label": "Problemlər",
+        "all": "Bütün problemlər",
+        "accountUnavailable": "Hesab əlçatan deyil",
+        "billingWarning": "Ödəniş xəbərdarlığı",
+        "paymentBlocker": "Ödəniş üsulu yoxdur",
+        "rejected": "Reklam rədd edildi",
+        "deliveryIssue": "Yayım problemi",
+        "reconnect": "Yenidən qoşulma lazımdır",
+        "syncFailing": "Sinxronizasiya uğursuzdur"
+      },
+      "history": {
+        "opened": "Reklam xəbərdarlığı açıldı",
+        "resolved": "Reklam xəbərdarlığı həll edildi",
+        "summary": "Reklam xəbərdarlıqlarının xülasəsi"
+      }
+    }
   },
   "reflinks": {
     "title": "Giriş nöqtəsi keçidləri",
@@ -12963,6 +13039,18 @@
     "deleteConfirm": {
       "title": "“{name}” silinsin?",
       "description": "ChatbotX Meta-dan bu kampaniyanı, reklam qrupunu və reklamı silməyi xahiş edəcək. Bunu geri qaytarmaq olmaz.\nChatbotX-dakı qeyd saxlanılır: “Silinir” göstərilir, Meta silməkdən imtina edərsə səbəb göstərilir."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Bu reklam hesabında ödəniş üsulu yoxdur, ona görə reklamlar işləməz. Meta billing-də əlavə edin, sonra yenidən yoxlayın.",
+      "noAdvertiseAccess": "Bu reklam hesabında yalnız hesabatlara baxa bilərsiniz, reklam yarada bilməzsiniz. Reklam hesabının adminindən sizə Reklam icazəsi verməsini xahiş edin, sonra yenidən yoxlayın.",
+      "unsettled": "Bu reklam hesabında ödənilməmiş borc var. Meta billing-də ödəyin, sonra yenidən yoxlayın.",
+      "disabled": "Meta bu reklam hesabını deaktiv edib. Ads Manager-də nəzərdən keçirin.",
+      "inReview": "Meta bu reklam hesabını nəzərdən keçirir. Yoxlama bitəndə yenidən cəhd edin.",
+      "closed": "Bu reklam hesabı bağlıdır və ya bağlanmaq üzrədir, reklam göstərə bilməz. Başqa reklam hesabı seçin.",
+      "unavailable": "Bu reklam hesabı hazırda reklam göstərə bilmir. Statusunu Ads Manager-də yoxlayın.",
+      "openBilling": "Meta billing-i aç",
+      "recheck": "Yenidən yoxla",
+      "recheckFailed": "Reklam hesabını yoxlamaq mümkün olmadı. Yenidən cəhd edin."
     }
   },
   "accountFields": {

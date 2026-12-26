@@ -1,13 +1,19 @@
 import { db } from "@chatbotx.io/database/client"
 import type {
+  AdvertisingAuthorizationKind,
   AdvertisingNetwork,
   AdvertisingSyncErrorCategory,
 } from "@chatbotx.io/database/partials"
 import {
+  type AdsAttentionAccountKey,
+  adsAttentionGateRepository,
+  adsAttentionRepository,
   advertisingDiscoveryRepository,
   advertisingInventoryRepository,
   DISCOVERY_PERIOD_MS,
+  splitIntoBatches,
 } from "@chatbotx.io/database/repositories"
+import { recordDiscoveredAccountsAttention } from "../ads-attention/discovery-pass"
 import { logger } from "../logger"
 import { ADS_INVENTORY_ADAPTERS } from "./adapters"
 import { getJitterMinutes } from "./cost-model"
@@ -40,6 +46,8 @@ type AccessPath =
 
 type DiscoveryClaim = { workspaceId: string; token: string }
 
+type DiscoveryTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
 /** A listing that crashed is recorded as failed (`unknown`), so health never reads it as fine; a superseded claim writes nothing. */
 async function recordCrashedDiscovery(
   claim: DiscoveryClaim,
@@ -47,7 +55,7 @@ async function recordCrashedDiscovery(
   now: Date,
 ): Promise<void> {
   try {
-    await writeWhileClaimed(claim, (tx) =>
+    await writeWhileClaimed(claim, [], now, (tx) =>
       advertisingDiscoveryRepository.recordNetworkOutcome(
         {
           workspaceId: claim.workspaceId,
@@ -69,19 +77,85 @@ async function recordCrashedDiscovery(
   }
 }
 
-/** Runs `write` in one transaction that holds the workspace's discovery rows and stops when the claim was taken over. */
+/** A stored account of the workspace: its row id and natural key. */
+type StoredAccount = { id: string; key: AdsAttentionAccountKey }
+
+/**
+ * Accounts one discovery transaction writes at most: it holds one advisory
+ * gate per account until it commits, so a large agency is written in
+ * several bounded transactions, each fenced by the claim.
+ */
+export const DISCOVERY_ACCOUNT_BATCH_SIZE = 200
+
+/**
+ * Runs `write` in one transaction that holds the workspace's discovery rows
+ * (stopping when the claim was taken over), then the gates of the accounts
+ * the write touches (at most `DISCOVERY_ACCOUNT_BATCH_SIZE`, sorted, before
+ * any account row lock), and marks those accounts' health due in the same
+ * transaction: an access, lifecycle or sync-state change can change their
+ * sync health.
+ */
 async function writeWhileClaimed(
   claim: DiscoveryClaim,
-  write: (
-    tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  ) => Promise<void>,
+  accountKeys: readonly AdsAttentionAccountKey[],
+  now: Date,
+  write: (tx: DiscoveryTransaction) => Promise<void>,
 ): Promise<void> {
   await db.transaction(async (tx) => {
     if (!(await advertisingDiscoveryRepository.lockClaimedRows(claim, tx))) {
       throw new RunSupersededError()
     }
+    // The claim's lock already fenced a purge (it reads as a lost claim); the gates say it again.
+    const isWorkspaceWritable =
+      await adsAttentionGateRepository.lockAccountGates(accountKeys, tx)
     await write(tx)
+    if (isWorkspaceWritable) {
+      await adsAttentionRepository.markHealthCheckDue(accountKeys, now, tx)
+    }
   })
+}
+
+/** `writeWhileClaimed` once per batch of accounts: each batch commits on its own, a superseded claim stops the next one. */
+async function writeAccountBatchesWhileClaimed<TAccount>(
+  claim: DiscoveryClaim,
+  accounts: readonly TAccount[],
+  keyOf: (account: TAccount) => AdsAttentionAccountKey,
+  now: Date,
+  write: (
+    tx: DiscoveryTransaction,
+    accountBatch: readonly TAccount[],
+  ) => Promise<void>,
+): Promise<void> {
+  for (const accountBatch of splitIntoBatches(
+    accounts,
+    DISCOVERY_ACCOUNT_BATCH_SIZE,
+  )) {
+    await writeWhileClaimed(claim, accountBatch.map(keyOf), now, (tx) =>
+      write(tx, accountBatch),
+    )
+  }
+}
+
+/** The workspace's stored accounts (of one network, or all), deleted ones included. */
+async function listStoredAccounts(
+  workspaceId: string,
+  network?: AdvertisingNetwork,
+): Promise<StoredAccount[]> {
+  return (
+    await advertisingInventoryRepository.listAccounts({
+      workspaceId,
+      includeDeleted: true,
+    })
+  )
+    .filter((account) => network === undefined || account.network === network)
+    .map((account) => ({
+      id: account.id,
+      key: {
+        workspaceId,
+        network: account.network,
+        adAccountKey: account.accountKey,
+      },
+    }))
 }
 
 async function listNetworkAuthorizations(
@@ -112,6 +186,99 @@ async function listNetworkAuthorizations(
 }
 
 /**
+ * Ends the access the pass proved lost, batch by batch over the network's
+ * stored accounts: paths of lost authorizations, paths a verified
+ * authorization did not list (only after every seen path was stamped), then
+ * each account's lifecycle from what is left.
+ */
+async function reconcileStoredAccounts(
+  claim: DiscoveryClaim,
+  network: AdvertisingNetwork,
+  now: Date,
+  outcome: {
+    lostAuthorizations: readonly {
+      kind: AdvertisingAuthorizationKind
+      id: string
+    }[]
+    lostErrorCategory: AdvertisingSyncErrorCategory
+    /** Set for a successful read: its generation and the authorizations it read. */
+    seenPass: {
+      generation: number
+      verifiedAuthorizations: readonly {
+        kind: AdvertisingAuthorizationKind
+        id: string
+      }[]
+    } | null
+  },
+): Promise<void> {
+  const { workspaceId } = claim
+  const storedAccounts = await listStoredAccounts(workspaceId, network)
+  await writeAccountBatchesWhileClaimed(
+    claim,
+    storedAccounts,
+    (account) => account.key,
+    now,
+    async (tx, accountBatch) => {
+      const advertisingAccountIds = accountBatch.map((account) => account.id)
+      for (const authorization of outcome.lostAuthorizations) {
+        await advertisingInventoryRepository.markAuthorizationLost(
+          {
+            workspaceId,
+            kind: authorization.kind,
+            id: authorization.id,
+            errorCategory: outcome.lostErrorCategory,
+            now,
+            advertisingAccountIds,
+          },
+          tx,
+        )
+      }
+      if (outcome.seenPass) {
+        await advertisingInventoryRepository.markUnseenAccessLost(
+          {
+            workspaceId,
+            generation: outcome.seenPass.generation,
+            now,
+            advertisingAccountIds,
+            verifiedAuthorizations: outcome.seenPass.verifiedAuthorizations,
+          },
+          tx,
+        )
+      }
+      await advertisingInventoryRepository.reconcileAccessLifecycle(
+        { workspaceId, network, now, advertisingAccountIds },
+        tx,
+      )
+    },
+  )
+}
+
+/**
+ * Discovery's bookkeeping, written last, once every account batch committed:
+ * the network's outcome (a failure and why, or cleared) and the result per
+ * authorization.
+ */
+async function recordDiscoveryResults(
+  claim: DiscoveryClaim,
+  networkOutcome: Parameters<
+    typeof advertisingDiscoveryRepository.recordNetworkOutcome
+  >[0],
+  results: readonly Parameters<
+    typeof advertisingDiscoveryRepository.recordResult
+  >[0][],
+): Promise<void> {
+  await writeWhileClaimed(claim, [], networkOutcome.now, async (tx) => {
+    await advertisingDiscoveryRepository.recordNetworkOutcome(
+      networkOutcome,
+      tx,
+    )
+    for (const result of results) {
+      await advertisingDiscoveryRepository.recordResult(result, tx)
+    }
+  })
+}
+
+/**
  * What a failed discovery does to what we already know: nothing is deleted,
  * access paths that failed are `lost`, and the network's discovery rows say
  * the listing failed and why (a closed gate keeps whose gate it was), even
@@ -129,47 +296,31 @@ async function recordFailedDiscovery(
     failure.category === "notConnected"
       ? await listNetworkAuthorizations(claim.workspaceId, network)
       : lostAuthorizationsRead
-  await writeWhileClaimed(claim, async (tx) => {
-    await advertisingDiscoveryRepository.recordNetworkOutcome(
-      {
-        workspaceId: claim.workspaceId,
-        network,
-        now,
-        errorCategory,
-        waitReason: failure.waitReason ?? null,
-      },
-      tx,
-    )
-    for (const authorization of lostAuthorizations) {
-      await advertisingInventoryRepository.markAuthorizationLost(
-        {
-          workspaceId: claim.workspaceId,
-          kind: authorization.kind,
-          id: authorization.id,
-          errorCategory,
-          now,
-        },
-        tx,
-      )
-      await advertisingDiscoveryRepository.recordResult(
-        {
-          workspaceId: claim.workspaceId,
-          network,
-          authorizationKind: authorization.kind,
-          authorizationId: authorization.id,
-          generation: 0,
-          now,
-          errorCategory,
-          isCompleted: false,
-        },
-        tx,
-      )
-    }
-    await advertisingInventoryRepository.reconcileAccessLifecycle(
-      { workspaceId: claim.workspaceId, network, now },
-      tx,
-    )
+  await reconcileStoredAccounts(claim, network, now, {
+    lostAuthorizations,
+    lostErrorCategory: errorCategory,
+    seenPass: null,
   })
+  await recordDiscoveryResults(
+    claim,
+    {
+      workspaceId: claim.workspaceId,
+      network,
+      now,
+      errorCategory,
+      waitReason: failure.waitReason ?? null,
+    },
+    lostAuthorizations.map((authorization) => ({
+      workspaceId: claim.workspaceId,
+      network,
+      authorizationKind: authorization.kind,
+      authorizationId: authorization.id,
+      generation: 0,
+      now,
+      errorCategory,
+      isCompleted: false,
+    })),
+  )
 }
 
 /**
@@ -177,6 +328,13 @@ async function recordFailedDiscovery(
  * nothing about the accounts we hold, and even a COMPLETE read never deletes
  * one: an account a listing no longer shows only loses its access path
  * (`accessLost`), because losing sight of an account is not proof it is gone.
+ *
+ * Written in bounded, claim-fenced transactions: the listed accounts batch by
+ * batch (accounts, seen paths, their attention kinds), then the stored
+ * accounts batch by batch (lost paths, lifecycle), then the completion
+ * bookkeeping. A run cut midway records no completion; the next run (a new
+ * generation) redoes it, and nothing is marked lost before every seen path of
+ * the generation was stamped.
  */
 async function discoverNetwork(
   claim: DiscoveryClaim,
@@ -239,7 +397,12 @@ class StaleAuthorizationError extends Error {
 /** Nothing of a stale listing is written; the network is tried again like after a temporary failure. */
 const STALE_AUTHORIZATION_FAILURE: ReadFailure = { category: "transient" }
 
-/** Writes a listing that went through (completely or partly) under the claim. */
+/**
+ * Writes a listing that went through (completely or partly) under the claim,
+ * in bounded transactions (see `discoverNetwork`). Every transaction that
+ * writes the listing first checks, through `writeConnection`, that the grant
+ * it was read with is still the workspace's; a stale grant stops the write.
+ */
 async function writeAccountsRead(
   claim: DiscoveryClaim,
   network: AdvertisingNetwork,
@@ -249,121 +412,123 @@ async function writeAccountsRead(
 ): Promise<void> {
   const { workspaceId } = claim
   const partialFailure = accountsRead.partialFailure ?? null
-  await writeWhileClaimed(claim, async (tx) => {
+  const assertGrantCurrent = async (tx: DiscoveryTransaction) => {
     if (
       accountsRead.writeConnection &&
       !(await accountsRead.writeConnection(tx))
     ) {
       throw new StaleAuthorizationError()
     }
-    // A complete listing clears the network's last failure; a partial one keeps why it was partial. Lost authorizations are named below.
-    await advertisingDiscoveryRepository.recordNetworkOutcome(
-      {
-        workspaceId,
-        network,
-        now,
-        errorCategory: partialFailure?.category ?? null,
-        waitReason: partialFailure?.waitReason ?? null,
-      },
-      tx,
-    )
-    const generation =
+  }
+  let generation = 0
+  await writeWhileClaimed(claim, [], now, async (tx) => {
+    await assertGrantCurrent(tx)
+    generation =
       await advertisingInventoryRepository.getNextDiscoveryGeneration(
         { workspaceId, network },
         tx,
       )
-    const upsertedAccounts =
-      await advertisingInventoryRepository.upsertSeenAccounts(
-        {
-          workspaceId,
-          network,
-          generation,
-          now,
-          credentialId,
-          accounts: accountsRead.accounts.map((account) => ({
-            accountKey: account.accountKey,
-            name: account.name,
-            currency: account.currency,
-            timezone: account.timezone,
-            status: account.status,
-            providerStatus: account.providerStatus,
-            lifecycle: account.selected ? "active" : "notSelected",
-          })),
-        },
+  })
+  await writeAccountBatchesWhileClaimed(
+    claim,
+    accountsRead.accounts,
+    (account) => ({ workspaceId, network, adAccountKey: account.accountKey }),
+    now,
+    async (tx, accountBatch) => {
+      await assertGrantCurrent(tx)
+      const upsertedAccounts =
+        await advertisingInventoryRepository.upsertSeenAccounts(
+          {
+            workspaceId,
+            network,
+            generation,
+            now,
+            credentialId,
+            accounts: accountBatch.map((account) => ({
+              accountKey: account.accountKey,
+              name: account.name,
+              currency: account.currency,
+              timezone: account.timezone,
+              status: account.status,
+              providerStatus: account.providerStatus,
+              lifecycle: account.selected ? "active" : "notSelected",
+            })),
+          },
+          tx,
+        )
+      const accountIdByKey = new Map(
+        upsertedAccounts.map((row) => [row.accountKey, row.id]),
+      )
+      const accessByAccountId = new Map<string, AccessPath[]>()
+      for (const account of accountBatch) {
+        const advertisingAccountId = accountIdByKey.get(account.accountKey)
+        if (advertisingAccountId) {
+          accessByAccountId.set(
+            advertisingAccountId,
+            account.access.map((path) => ({
+              ...path,
+              accountKey: account.accountKey,
+            })),
+          )
+        }
+      }
+      await advertisingInventoryRepository.syncAccessPaths(
+        { workspaceId, generation, now, accessByAccountId },
         tx,
       )
-    const accountIdByKey = new Map(
-      upsertedAccounts.map((row) => [row.accountKey, row.id]),
-    )
-    const accessByAccountId = new Map<string, AccessPath[]>()
-    for (const account of accountsRead.accounts) {
-      const advertisingAccountId = accountIdByKey.get(account.accountKey)
-      if (advertisingAccountId) {
-        accessByAccountId.set(
-          advertisingAccountId,
-          account.access.map((path) => ({
-            ...path,
-            accountKey: account.accountKey,
-          })),
-        )
-      }
-    }
-    await advertisingInventoryRepository.syncAccessPaths(
-      {
+      // In the write that changed the accounts (not discovery's later finish): their account kinds.
+      await recordDiscoveredAccountsAttention(tx, {
         workspaceId,
         network,
+        accounts: accountBatch.map((account) => ({
+          accountKey: account.accountKey,
+          providerStatus: account.providerStatus,
+        })),
+        now,
+      })
+    },
+  )
+  await reconcileStoredAccounts(claim, network, now, {
+    lostAuthorizations: accountsRead.lostAuthorizations,
+    lostErrorCategory: "reconnectRequired",
+    seenPass: {
+      generation,
+      verifiedAuthorizations: accountsRead.verifiedAuthorizations,
+    },
+  })
+  // A complete listing clears the network's last failure; a partial one keeps why it was partial.
+  await recordDiscoveryResults(
+    claim,
+    {
+      workspaceId,
+      network,
+      now,
+      errorCategory: partialFailure?.category ?? null,
+      waitReason: partialFailure?.waitReason ?? null,
+    },
+    [
+      ...accountsRead.verifiedAuthorizations.map((authorization) => ({
+        workspaceId,
+        network,
+        authorizationKind: authorization.kind,
+        authorizationId: authorization.id,
         generation,
         now,
-        accessByAccountId,
-        verifiedAuthorizations: accountsRead.verifiedAuthorizations,
-      },
-      tx,
-    )
-    for (const authorization of accountsRead.verifiedAuthorizations) {
-      await advertisingDiscoveryRepository.recordResult(
-        {
-          workspaceId,
-          network,
-          authorizationKind: authorization.kind,
-          authorizationId: authorization.id,
-          generation,
-          now,
-          errorCategory: null,
-          isCompleted: accountsRead.isComplete,
-        },
-        tx,
-      )
-    }
-    for (const authorization of accountsRead.lostAuthorizations) {
-      await advertisingInventoryRepository.markAuthorizationLost(
-        {
-          workspaceId,
-          kind: authorization.kind,
-          id: authorization.id,
-          errorCategory: "reconnectRequired",
-          now,
-        },
-        tx,
-      )
-      await advertisingDiscoveryRepository.recordResult(
-        {
-          workspaceId,
-          network,
-          authorizationKind: authorization.kind,
-          authorizationId: authorization.id,
-          generation: 0,
-          now,
-          errorCategory: "reconnectRequired",
-          isCompleted: false,
-        },
-        tx,
-      )
-    }
-    await advertisingInventoryRepository.reconcileAccessLifecycle(
-      { workspaceId, network, now },
-      tx,
-    )
-  })
+        errorCategory: null,
+        isCompleted: accountsRead.isComplete,
+      })),
+      ...accountsRead.lostAuthorizations.map((authorization) => ({
+        workspaceId,
+        network,
+        authorizationKind: authorization.kind,
+        authorizationId: authorization.id,
+        generation: 0,
+        now,
+        errorCategory: "reconnectRequired" as const,
+        isCompleted: false,
+      })),
+    ],
+  )
 }
 
 /**
@@ -392,38 +557,52 @@ async function planSyncStates(
       credentialId,
       accounts: networkAccounts,
     })
-    await writeWhileClaimed(claim, async (tx) => {
-      await advertisingInventoryRepository.ensureSyncStates(
+    await writeAccountBatchesWhileClaimed(
+      claim,
+      networkAccounts,
+      (account) => ({ workspaceId, network, adAccountKey: account.accountKey }),
+      now,
+      async (tx, accountBatch) => {
+        await advertisingInventoryRepository.ensureSyncStates(
+          {
+            workspaceId,
+            states: accountBatch.map((account) => {
+              const cadenceMinutes = cadenceByAccountId.get(account.id) ?? null
+              return {
+                advertisingAccountId: account.id,
+                cadenceMinutes,
+                nextSyncAt:
+                  cadenceMinutes === null
+                    ? now
+                    : new Date(
+                        now.getTime() +
+                          getJitterMinutes(account.id, cadenceMinutes) * 60_000,
+                      ),
+              }
+            }),
+          },
+          tx,
+        )
+      },
+    )
+  }
+  const keepAccountIds = eligibleAccounts.map((account) => account.id)
+  await writeAccountBatchesWhileClaimed(
+    claim,
+    await listStoredAccounts(workspaceId),
+    (account) => account.key,
+    now,
+    async (tx, accountBatch) => {
+      await advertisingInventoryRepository.parkSyncStatesExcept(
         {
           workspaceId,
-          states: networkAccounts.map((account) => {
-            const cadenceMinutes = cadenceByAccountId.get(account.id) ?? null
-            return {
-              advertisingAccountId: account.id,
-              cadenceMinutes,
-              nextSyncAt:
-                cadenceMinutes === null
-                  ? now
-                  : new Date(
-                      now.getTime() +
-                        getJitterMinutes(account.id, cadenceMinutes) * 60_000,
-                    ),
-            }
-          }),
+          advertisingAccountIds: accountBatch.map((account) => account.id),
+          keepAccountIds,
         },
         tx,
       )
-    })
-  }
-  await writeWhileClaimed(claim, async (tx) => {
-    await advertisingInventoryRepository.parkSyncStatesExcept(
-      {
-        workspaceId,
-        keepAccountIds: eligibleAccounts.map((account) => account.id),
-      },
-      tx,
-    )
-  })
+    },
+  )
 }
 
 /** A postponed listing (a closed gate) is tried again when the gate says, at least a minute and at most an hour later. */

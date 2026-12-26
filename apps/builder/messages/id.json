@@ -4920,6 +4920,45 @@
         "title": "Edit tautan pelacakan",
         "saved": "Tautan disimpan"
       }
+    },
+    "attention": {
+      "title": "Perlu ditangani",
+      "loadFailed": "Tidak dapat memuat yang perlu ditangani.",
+      "openedAt": "Ditemukan {time}",
+      "openAdsManager": "Buka Pengelola Iklan",
+      "showAll": "Tampilkan semua",
+      "showLess": "Tampilkan lebih sedikit",
+      "levels": {
+        "account": "Akun iklan",
+        "campaign": "Kampanye",
+        "adSet": "Set iklan",
+        "adGroup": "Grup iklan",
+        "ad": "Iklan"
+      },
+      "reasons": {
+        "reconnect": "Kami tidak bisa lagi menjangkau akun iklan ini. Hubungkan ulang agar peringatan dan sinkronisasi tetap berjalan.",
+        "accountUnavailable": "Akun iklan ini tidak dapat menayangkan iklan saat ini.",
+        "paymentBlocker": "Akun iklan ini tidak memiliki metode pembayaran, jadi iklannya tidak dapat tayang.",
+        "billingWarning": "Akun iklan ini memiliki masalah penagihan.",
+        "rejected": "Iklan ini ditolak sehingga tidak akan tayang.",
+        "deliveryIssue": "Ada masalah penayangan sehingga mungkin tidak tayang sampai diperbaiki.",
+        "syncFailing": "Akun iklan ini belum bisa disinkronkan akhir-akhir ini. Kami terus mencoba.",
+        "metaDisabled": "Meta menonaktifkan akun iklan ini.",
+        "metaRiskReview": "Meta sedang meninjau akun iklan ini.",
+        "closing": "Akun iklan ini akan ditutup.",
+        "closed": "Akun iklan ini sudah ditutup.",
+        "googleSuspended": "Google menangguhkan akun iklan ini.",
+        "canceled": "Akun iklan ini dibatalkan.",
+        "unsettled": "Akun iklan ini memiliki saldo yang belum dibayar.",
+        "pendingSettlement": "Ada pembayaran tertunda di akun iklan ini.",
+        "gracePeriod": "Akun iklan ini dalam masa tenggang pembayaran.",
+        "adsPendingBilling": "Beberapa iklan menunggu informasi penagihan."
+      },
+      "banner": {
+        "dismiss": "Sembunyikan pemberitahuan ini",
+        "showMore": "{count, plural, one {Tampilkan # akun iklan lagi} other {Tampilkan # akun iklan lagi}}",
+        "loadFailed": "Tidak dapat memeriksa masalah akun iklan Anda."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Pengiriman ini tidak tersedia lagi. Pengiriman disimpan selama 3 hari."
       }
     },
-    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani."
+    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani.",
+    "adsAttention": {
+      "title": "Iklan perlu perhatian",
+      "readOnly": "Kondisi ini dikelola melalui API (webhooks.update). Menyimpan halaman ini tidak mengubahnya.",
+      "invalid": "Kondisi ini tidak dapat dibaca. Perbaiki melalui API (webhooks.update) atau hapus.",
+      "events": {
+        "label": "Peristiwa",
+        "opened": "Dibuka",
+        "resolved": "Diselesaikan"
+      },
+      "networks": {
+        "label": "Jaringan iklan",
+        "all": "Semua jaringan iklan",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Akun iklan",
+        "all": "Semua akun iklan"
+      },
+      "kinds": {
+        "label": "Masalah",
+        "all": "Semua masalah",
+        "accountUnavailable": "Akun tidak tersedia",
+        "billingWarning": "Peringatan penagihan",
+        "paymentBlocker": "Tidak ada metode pembayaran",
+        "rejected": "Iklan ditolak",
+        "deliveryIssue": "Masalah penayangan",
+        "reconnect": "Perlu sambungkan ulang",
+        "syncFailing": "Sinkronisasi gagal"
+      },
+      "history": {
+        "opened": "Peringatan iklan dibuka",
+        "resolved": "Peringatan iklan diselesaikan",
+        "summary": "Ringkasan peringatan iklan"
+      }
+    }
   },
   "reflinks": {
     "title": "Tautan Titik Masuk",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Hapus “{name}”?",
       "description": "ChatbotX akan meminta Meta menghapus kampanye, set iklan, dan iklan ini. Tindakan ini tidak dapat dibatalkan.\nCatatan di ChatbotX tetap disimpan: menampilkan “Menghapus”, atau alasannya jika Meta menolak penghapusan."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Akun iklan ini tidak punya metode pembayaran, sehingga iklannya tidak bisa tayang. Tambahkan di Meta billing, lalu periksa lagi.",
+      "noAdvertiseAccess": "Anda hanya bisa melihat laporan di akun iklan ini, tidak bisa membuat iklan. Minta admin akun iklan memberi Anda izin Beriklan, lalu periksa lagi.",
+      "unsettled": "Akun iklan ini punya saldo yang belum dibayar. Lunasi di Meta billing, lalu periksa lagi.",
+      "disabled": "Meta menonaktifkan akun iklan ini. Tinjau di Ads Manager.",
+      "inReview": "Meta sedang meninjau akun iklan ini. Coba lagi setelah peninjauan selesai.",
+      "closed": "Akun iklan ini ditutup atau sedang ditutup sehingga tidak bisa menayangkan iklan. Pilih akun iklan lain.",
+      "unavailable": "Akun iklan ini tidak bisa menayangkan iklan saat ini. Periksa statusnya di Ads Manager.",
+      "openBilling": "Buka Meta billing",
+      "recheck": "Periksa lagi",
+      "recheckFailed": "Tidak dapat memeriksa akun iklan. Coba lagi."
     }
   },
   "accountFields": {

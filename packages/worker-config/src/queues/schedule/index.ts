@@ -72,6 +72,8 @@ export const ScheduleJobData = {
   adsAttributionFactRetention: "adsAttributionFactRetention",
   adsSyncScan: "adsSyncScan",
   adsSyncMaintenance: "adsSyncMaintenance",
+  adsAttentionScan: "adsAttentionScan",
+  adsAttentionWebhookDispatch: "adsAttentionWebhookDispatch",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -509,6 +511,16 @@ export type ScheduleJobAdsSyncMaintenance = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsAttentionScan = {
+  type: typeof ScheduleJobData.adsAttentionScan
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsAttentionWebhookDispatch = {
+  type: typeof ScheduleJobData.adsAttentionWebhookDispatch
+  data: Record<string, never>
+}
+
 export type ScheduleJobGoogleAdsSyncSetups = {
   type: typeof ScheduleJobData.googleAdsSyncSetups
   data: Record<string, never>
@@ -724,6 +736,8 @@ export type ScheduleJobData =
   | ScheduleJobAdsAttributionFactRetention
   | ScheduleJobAdsSyncScan
   | ScheduleJobAdsSyncMaintenance
+  | ScheduleJobAdsAttentionScan
+  | ScheduleJobAdsAttentionWebhookDispatch
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

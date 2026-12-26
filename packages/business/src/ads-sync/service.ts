@@ -1,5 +1,6 @@
 import { advertisingNetworks } from "@chatbotx.io/database/partials"
 import {
+  adsAttentionRepository,
   advertisingDiscoveryRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
@@ -10,6 +11,7 @@ import {
   buildAdsSyncDiscoverJob,
   buildAdsSyncInventoryJob,
 } from "@chatbotx.io/worker-config"
+import { isAdsAttentionEnabled } from "../ads-attention/keys"
 import { logger } from "../logger"
 import { reconcileSyncCredentials } from "./credential-reassignment"
 import { discoverWorkspace } from "./discovery"
@@ -18,7 +20,7 @@ import {
   listNetworksConfiguredAnywhere,
 } from "./enabled-networks"
 import { adsSyncException } from "./errors"
-import { getSyncHealthState } from "./health"
+import { getSyncHealthState, STALLED_AFTER_MS } from "./health"
 import { forgetHealthSnapshots, loadHealthSnapshot } from "./health-snapshot"
 import { runInventory } from "./inventory-run"
 import { isAdsSyncEnabled } from "./keys"
@@ -41,8 +43,6 @@ const DAY_MS = 24 * HOUR_MS
 export const DEFAULT_HEALTH_ACCOUNTS_PER_NETWORK = 100
 /** A person pressing "Sync now" waits this long between two presses on one account. */
 export const MANUAL_SYNC_COOLDOWN_MS = 5 * MINUTE_MS
-/** A run that stopped heartbeating this long is taken over (health shows it `delayed` earlier, `DELAYED_AFTER_MS`). */
-const STALLED_AFTER_MS = 15 * MINUTE_MS
 /** A queued pass whose job never claimed it is queued again (same token, its job added or retried) after this. */
 const QUEUED_PASS_EXPIRY_MS = 10 * MINUTE_MS
 const SCAN_BATCH_SIZE = 200
@@ -740,8 +740,9 @@ function summarizeDiscovery(
  * account of the batch is not gone yet.
  */
 async function purgeDeletedAccounts(now: Date): Promise<MaintenanceStepResult> {
+  const tombstonedBefore = new Date(now.getTime() - TOMBSTONE_RETENTION_MS)
   const accounts = await advertisingInventoryRepository.listDeletedAccounts({
-    before: new Date(now.getTime() - TOMBSTONE_RETENTION_MS),
+    before: tombstonedBefore,
     limit: 20,
   })
   let deletedRowCount = 0
@@ -751,21 +752,41 @@ async function purgeDeletedAccounts(now: Date): Promise<MaintenanceStepResult> {
       workspaceId: account.workspaceId,
       advertisingAccountId: account.id,
       limit: CLEANUP_BATCH_SIZE,
+      now,
+      tombstonedBefore,
+      isAttentionEnabled: isAdsAttentionEnabled(),
     })
     deletedRowCount += sliceResult.deleted
-    hasRemainingWork ||= !sliceResult.gone
+    hasRemainingWork ||= sliceResult.isEligible && !sliceResult.gone
   }
   return { progress: deletedRowCount, hasRemainingWork }
 }
 
 /** The hourly numbers an operator watches (jobs by state, due lag, failing, stale) and the parity of a sample of workspaces. */
+/** "Needs attention" numbers for the fleet log, or null when they could not be read (the log still goes out). */
+async function readAttentionMetrics(now: Date) {
+  try {
+    return await adsAttentionRepository.getMetrics(now)
+  } catch (err) {
+    logger.warn({ err }, "Ads attention metrics could not be read")
+    return null
+  }
+}
+
 async function logFleetMetrics(now: Date, hasBacklog: boolean): Promise<void> {
   try {
     const metrics = await advertisingSyncRepository.getFleetMetrics({
       now,
       staleBefore: new Date(now.getTime() - STALE_AFTER_MS),
     })
-    logger.info({ ...metrics, backlog: hasBacklog }, "Ads sync fleet metrics")
+    logger.info(
+      {
+        ...metrics,
+        backlog: hasBacklog,
+        attention: await readAttentionMetrics(now),
+      },
+      "Ads sync fleet metrics",
+    )
     if (metrics && metrics.stale + metrics.neverSynced > 0) {
       logger.warn(
         { stale: metrics.stale, neverSynced: metrics.neverSynced },

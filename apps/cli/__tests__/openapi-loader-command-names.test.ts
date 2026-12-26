@@ -1192,6 +1192,22 @@ describe("pathAndMethodToCommandName — ads sync", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads attention", () => {
+  test("the attention list and the account check are two commands beside the ad account list", () => {
+    const names = [
+      ["/v1/ads/attention", "GET"],
+      ["/v1/ads/ad-accounts/check", "GET"],
+      ["/v1/ads/{channel}/ad-accounts", "GET"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+
+    expect(names).toEqual([
+      "ads:attention",
+      "ads:check-ad-account",
+      "ads:ad-accounts:list",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
   test("reading and changing the ad signals are two commands", () => {
     expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(
@@ -1238,6 +1254,11 @@ describe("pathAndMethodToCommandName — webhook deliveries and signing secret",
       "POST",
       "/v1/webhooks/{id}/signing-secret/rotate",
       "webhooks:signing-secret:rotate",
+    ],
+    [
+      "GET",
+      "/v1/webhooks/{id}/attention-summaries/{summaryId}/events",
+      "webhooks:attention-summary:events",
     ],
   ])("%s %s is %s", (method, path, name) => {
     expect(pathAndMethodToCommandName(path, method)).toBe(name)

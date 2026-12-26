@@ -4920,6 +4920,45 @@
         "title": "Tracking-Link bearbeiten",
         "saved": "Link gespeichert"
       }
+    },
+    "attention": {
+      "title": "Handlungsbedarf",
+      "loadFailed": "Konnte nicht laden, was Aufmerksamkeit braucht.",
+      "openedAt": "Gefunden {time}",
+      "openAdsManager": "Werbeanzeigenmanager öffnen",
+      "showAll": "Alle anzeigen",
+      "showLess": "Weniger anzeigen",
+      "levels": {
+        "account": "Werbekonto",
+        "campaign": "Kampagne",
+        "adSet": "Anzeigengruppe",
+        "adGroup": "Anzeigengruppe",
+        "ad": "Anzeige"
+      },
+      "reasons": {
+        "reconnect": "Wir erreichen dieses Werbekonto nicht mehr. Verbinde es erneut, damit Warnungen und Synchronisierung weiterlaufen.",
+        "accountUnavailable": "Dieses Werbekonto kann gerade keine Anzeigen schalten.",
+        "paymentBlocker": "Dieses Werbekonto hat keine Zahlungsmethode, daher laufen seine Anzeigen nicht.",
+        "billingWarning": "Dieses Werbekonto hat ein Abrechnungsproblem.",
+        "rejected": "Diese Anzeige wurde abgelehnt und läuft nicht.",
+        "deliveryIssue": "Es gibt ein Auslieferungsproblem; bis es behoben ist, läuft es eventuell nicht.",
+        "syncFailing": "Dieses Werbekonto konnte zuletzt nicht synchronisiert werden. Wir versuchen es weiter.",
+        "metaDisabled": "Meta hat dieses Werbekonto deaktiviert.",
+        "metaRiskReview": "Meta prüft dieses Werbekonto.",
+        "closing": "Dieses Werbekonto wird geschlossen.",
+        "closed": "Dieses Werbekonto ist geschlossen.",
+        "googleSuspended": "Google hat dieses Werbekonto gesperrt.",
+        "canceled": "Dieses Werbekonto wurde gekündigt.",
+        "unsettled": "Dieses Werbekonto hat einen offenen Saldo.",
+        "pendingSettlement": "Eine Zahlung für dieses Werbekonto steht aus.",
+        "gracePeriod": "Dieses Werbekonto ist in der Zahlungsfrist.",
+        "adsPendingBilling": "Einige Anzeigen warten auf Rechnungsinformationen."
+      },
+      "banner": {
+        "dismiss": "Hinweis ausblenden",
+        "showMore": "{count, plural, one {# weiteres Werbekonto anzeigen} other {# weitere Werbekonten anzeigen}}",
+        "loadFailed": "Werbekonten konnten nicht auf Probleme geprüft werden."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Diese Zustellung ist nicht mehr verfügbar. Zustellungen werden 3 Tage lang aufbewahrt."
       }
     },
-    "editorDescription": "Wähle aus, welche Ereignisse wohin gesendet werden. Jede Zustellung wird signiert."
+    "editorDescription": "Wähle aus, welche Ereignisse wohin gesendet werden. Jede Zustellung wird signiert.",
+    "adsAttention": {
+      "title": "Anzeigen brauchen Aufmerksamkeit",
+      "readOnly": "Diese Bedingung wird über die API verwaltet (webhooks.update). Beim Speichern dieser Seite bleibt sie unverändert.",
+      "invalid": "Diese Bedingung konnte nicht gelesen werden. Korrigiere sie über die API (webhooks.update) oder entferne sie.",
+      "events": {
+        "label": "Ereignisse",
+        "opened": "Geöffnet",
+        "resolved": "Behoben"
+      },
+      "networks": {
+        "label": "Werbenetzwerke",
+        "all": "Alle Werbenetzwerke",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Werbekonten",
+        "all": "Alle Werbekonten"
+      },
+      "kinds": {
+        "label": "Probleme",
+        "all": "Alle Probleme",
+        "accountUnavailable": "Konto nicht verfügbar",
+        "billingWarning": "Abrechnungswarnung",
+        "paymentBlocker": "Keine Zahlungsmethode",
+        "rejected": "Anzeige abgelehnt",
+        "deliveryIssue": "Auslieferungsproblem",
+        "reconnect": "Erneut verbinden nötig",
+        "syncFailing": "Synchronisierung schlägt fehl"
+      },
+      "history": {
+        "opened": "Anzeigenproblem geöffnet",
+        "resolved": "Anzeigenproblem behoben",
+        "summary": "Zusammenfassung der Anzeigenprobleme"
+      }
+    }
   },
   "reflinks": {
     "title": "Einstiegspunkt-Links",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "„{name}“ löschen?",
       "description": "ChatbotX bittet Meta, diese Kampagne, Anzeigengruppe und Anzeige zu löschen. Das lässt sich nicht rückgängig machen.\nDer Datensatz in ChatbotX bleibt erhalten: Er zeigt „Wird gelöscht“ oder den Grund, falls Meta das Löschen ablehnt."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Dieses Werbekonto hat keine Zahlungsmethode, daher können seine Anzeigen nicht ausgespielt werden. Fügen Sie in Meta billing eine hinzu und prüfen Sie erneut.",
+      "noAdvertiseAccess": "Du kannst in diesem Werbekonto nur Berichte ansehen, aber keine Anzeigen erstellen. Bitte einen Admin des Werbekontos, dir die Berechtigung „Werben“ zu geben, und prüfe dann erneut.",
+      "unsettled": "Dieses Werbekonto hat einen offenen Betrag. Begleichen Sie ihn in Meta billing und prüfen Sie erneut.",
+      "disabled": "Meta hat dieses Werbekonto deaktiviert. Prüfen Sie es im Ads Manager.",
+      "inReview": "Meta prüft dieses Werbekonto. Versuchen Sie es nach Abschluss der Prüfung erneut.",
+      "closed": "Dieses Werbekonto ist geschlossen oder wird geschlossen und kann keine Anzeigen ausspielen. Wählen Sie ein anderes Werbekonto.",
+      "unavailable": "Dieses Werbekonto kann derzeit keine Anzeigen ausspielen. Prüfen Sie seinen Status im Ads Manager.",
+      "openBilling": "Meta billing öffnen",
+      "recheck": "Erneut prüfen",
+      "recheckFailed": "Das Werbekonto konnte nicht geprüft werden. Versuche es erneut."
     }
   },
   "accountFields": {

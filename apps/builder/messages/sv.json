@@ -3238,6 +3238,45 @@
         "title": "Redigera spårningslänk",
         "saved": "Länken sparades"
       }
+    },
+    "attention": {
+      "title": "Behöver åtgärdas",
+      "loadFailed": "Det gick inte att läsa in det som behöver åtgärdas.",
+      "openedAt": "Upptäckt {time}",
+      "openAdsManager": "Öppna Ads Manager",
+      "showAll": "Visa alla",
+      "showLess": "Visa färre",
+      "levels": {
+        "account": "Annonskonto",
+        "campaign": "Kampanj",
+        "adSet": "Annonsuppsättning",
+        "adGroup": "Annonsgrupp",
+        "ad": "Annons"
+      },
+      "reasons": {
+        "reconnect": "Vi når inte längre det här annonskontot. Anslut det igen för att behålla aviseringar och synkronisering.",
+        "accountUnavailable": "Det här annonskontot kan inte visa annonser just nu.",
+        "paymentBlocker": "Det här annonskontot saknar betalningsmetod, så dess annonser kan inte visas.",
+        "billingWarning": "Det här annonskontot har ett faktureringsproblem.",
+        "rejected": "Den här annonsen avvisades och visas inte.",
+        "deliveryIssue": "Det finns ett leveransproblem, så den kanske inte visas förrän det är åtgärdat.",
+        "syncFailing": "Vi har inte kunnat synkronisera det här annonskontot på sistone. Vi fortsätter försöka.",
+        "metaDisabled": "Meta har inaktiverat det här annonskontot.",
+        "metaRiskReview": "Meta granskar det här annonskontot.",
+        "closing": "Det här annonskontot håller på att stängas.",
+        "closed": "Det här annonskontot är stängt.",
+        "googleSuspended": "Google har stängt av det här annonskontot.",
+        "canceled": "Det här annonskontot har avslutats.",
+        "unsettled": "Det här annonskontot har ett obetalt saldo.",
+        "pendingSettlement": "En betalning för det här annonskontot väntar.",
+        "gracePeriod": "Det här annonskontot är i sin betalningsfrist.",
+        "adsPendingBilling": "Vissa annonser väntar på faktureringsuppgifter."
+      },
+      "banner": {
+        "dismiss": "Dölj det här meddelandet",
+        "showMore": "{count, plural, one {Visa # annonskonto till} other {Visa # annonskonton till}}",
+        "loadFailed": "Det gick inte att kontrollera dina annonskonton efter problem."
+      }
     }
   },
   "facebookCommentAutomation": {
@@ -10540,7 +10579,44 @@
         "notFound": "Den här leveransen är inte längre tillgänglig. Leveranser sparas i 3 dagar."
       }
     },
-    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras."
+    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras.",
+    "adsAttention": {
+      "title": "Annonser kräver uppmärksamhet",
+      "readOnly": "Det här villkoret hanteras via API:t (webhooks.update). När du sparar sidan förblir det oförändrat.",
+      "invalid": "Det här villkoret kunde inte läsas. Rätta det via API:t (webhooks.update) eller ta bort det.",
+      "events": {
+        "label": "Händelser",
+        "opened": "Öppnad",
+        "resolved": "Löst"
+      },
+      "networks": {
+        "label": "Annonsnätverk",
+        "all": "Alla annonsnätverk",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Annonskonton",
+        "all": "Alla annonskonton"
+      },
+      "kinds": {
+        "label": "Problem",
+        "all": "Alla problem",
+        "accountUnavailable": "Kontot otillgängligt",
+        "billingWarning": "Faktureringsvarning",
+        "paymentBlocker": "Ingen betalningsmetod",
+        "rejected": "Annons avvisad",
+        "deliveryIssue": "Leveransproblem",
+        "reconnect": "Återanslutning krävs",
+        "syncFailing": "Synkronisering misslyckas"
+      },
+      "history": {
+        "opened": "Annonsproblem öppnat",
+        "resolved": "Annonsproblem löst",
+        "summary": "Sammanfattning av annonsproblem"
+      }
+    }
   },
   "whatsapp": {
     "accountHealths": {
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Ta bort “{name}”?",
       "description": "ChatbotX ber Meta ta bort den här kampanjen, annonsgruppen och annonsen. Det går inte att ångra.\nPosten i ChatbotX behålls: den visar “Tar bort”, eller orsaken om Meta vägrar ta bort."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Det här annonskontot har ingen betalningsmetod, så dess annonser kan inte visas. Lägg till en i Meta billing och kontrollera igen.",
+      "noAdvertiseAccess": "Du kan bara se rapporter i det här annonskontot, inte skapa annonser. Be en administratör för annonskontot att ge dig behörigheten Annonsera och kontrollera sedan igen.",
+      "unsettled": "Det här annonskontot har ett obetalt saldo. Betala det i Meta billing och kontrollera igen.",
+      "disabled": "Meta har inaktiverat det här annonskontot. Granska det i Ads Manager.",
+      "inReview": "Meta granskar det här annonskontot. Försök igen när granskningen är klar.",
+      "closed": "Det här annonskontot är stängt eller håller på att stängas, så det kan inte visa annonser. Välj ett annat annonskonto.",
+      "unavailable": "Det här annonskontot kan inte visa annonser just nu. Kontrollera dess status i Ads Manager.",
+      "openBilling": "Öppna Meta billing",
+      "recheck": "Kontrollera igen",
+      "recheckFailed": "Det gick inte att kontrollera annonskontot. Försök igen."
     }
   },
   "accountFields": {

@@ -6,6 +6,7 @@ import type {
 import { messagingAdOperationRepository } from "@chatbotx.io/database/repositories"
 import type { MessagingAdOperationModel } from "@chatbotx.io/database/types"
 import {
+  type AdAccountDetails,
   integration as facebookAdsIntegration,
   metaMajorToMinor,
   PARTNERSHIP_ADS_SCOPES,
@@ -34,10 +35,12 @@ import {
 } from "../messaging-ads-connection"
 import { messagingAdsScope } from "../messaging-ads-connection/scope"
 import {
+  assertAdAccountReady,
   claimForRetryOrThrow,
   ensureAd,
   ensureCampaign,
   persistedRecord,
+  readFreshAdAccountDetails,
 } from "./create-steps"
 import { mapTargeting } from "./mappers"
 import {
@@ -224,6 +227,13 @@ class PartnershipAdService {
     const identity = identityOf(input)
     const assets = await resolveInstagramAdAssets(input)
     const ctx = await buildMessagingAdsContext(identity)
+    // The budget's currency comes from the cached details (a replay of a done
+    // ad must not need Meta); readiness reads fresh, once, shared with resume.
+    let freshDetails: Promise<AdAccountDetails> | undefined
+    const readFreshDetails = () => {
+      freshDetails ??= readFreshAdAccountDetails(identity, input.adAccountId)
+      return freshDetails
+    }
     const resolved = await resolveBudget(input)
     const partnershipInput = toPartnershipInput(resolved)
 
@@ -246,7 +256,13 @@ class PartnershipAdService {
             previous,
           )
         } else if (previous) {
-          return await this.resumeExisting(previous, resolved, ctx, assets)
+          return await this.resumeExisting(
+            previous,
+            resolved,
+            ctx,
+            assets,
+            readFreshDetails,
+          )
         }
         const page = await readContent(ctx, assets, identityKeyOf(input), {
           adAccountId: input.adAccountId,
@@ -254,6 +270,7 @@ class PartnershipAdService {
           contentIds: [input.contentId],
         })
         assertAdvertisable(page.items[0])
+        assertAdAccountReady(await readFreshDetails())
 
         const { operation, isNew } =
           await messagingAdOperationRepository.createPartnership({
@@ -268,7 +285,13 @@ class PartnershipAdService {
           })
         if (!isNew) {
           // Lost a race on the same key.
-          return await this.resumeExisting(operation, resolved, ctx, assets)
+          return await this.resumeExisting(
+            operation,
+            resolved,
+            ctx,
+            assets,
+            readFreshDetails,
+          )
         }
         return await this.runClaimed(
           operation,
@@ -289,6 +312,7 @@ class PartnershipAdService {
     input: ResolvedPartnershipAdDraftInput,
     ctx: FacebookAdsContext,
     assets: InstagramAdChannelAssets,
+    readFreshDetails: () => Promise<AdAccountDetails>,
   ): Promise<MessagingAdOperationModel> {
     if (
       existing.integrationInstagramId !== input.integrationId ||
@@ -306,6 +330,7 @@ class PartnershipAdService {
     }
     // Claims a `failed` row, or an unfinished one whose process died (no write for the lease); a create still progressing is not claimable.
     await assertPartnershipPermissions(ctx)
+    assertAdAccountReady(await readFreshDetails())
     const identity = { id: existing.id, workspaceId: existing.workspaceId }
     const claimed = await messagingAdOperationRepository.claimForRetry(identity)
     if (!claimed) {
@@ -341,6 +366,9 @@ class PartnershipAdService {
     const assets = await resolveInstagramAdAssets(identity)
     const ctx = await buildMessagingAdsContext(identity)
     await assertPartnershipPermissions(ctx)
+    assertAdAccountReady(
+      await readFreshAdAccountDetails(identity, record.adAccountId),
+    )
     const claimed = await claimForRetryOrThrow({
       id: record.id,
       workspaceId: record.workspaceId,

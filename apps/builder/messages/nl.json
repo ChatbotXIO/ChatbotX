@@ -4920,6 +4920,45 @@
         "title": "Trackinglink bewerken",
         "saved": "Link opgeslagen"
       }
+    },
+    "attention": {
+      "title": "Actie nodig",
+      "loadFailed": "Kon niet laden wat aandacht nodig heeft.",
+      "openedAt": "Gevonden {time}",
+      "openAdsManager": "Advertentiebeheer openen",
+      "showAll": "Alles tonen",
+      "showLess": "Minder tonen",
+      "levels": {
+        "account": "Advertentieaccount",
+        "campaign": "Campagne",
+        "adSet": "Advertentieset",
+        "adGroup": "Advertentiegroep",
+        "ad": "Advertentie"
+      },
+      "reasons": {
+        "reconnect": "We kunnen dit advertentieaccount niet meer bereiken. Maak opnieuw verbinding om meldingen en synchronisatie te behouden.",
+        "accountUnavailable": "Dit advertentieaccount kan nu geen advertenties weergeven.",
+        "paymentBlocker": "Dit advertentieaccount heeft geen betaalmethode, dus de advertenties kunnen niet worden weergegeven.",
+        "billingWarning": "Dit advertentieaccount heeft een factureringsprobleem.",
+        "rejected": "Deze advertentie is afgekeurd en wordt niet weergegeven.",
+        "deliveryIssue": "Er is een weergaveprobleem; tot het is opgelost wordt het mogelijk niet weergegeven.",
+        "syncFailing": "We konden dit advertentieaccount de laatste tijd niet synchroniseren. We blijven het zelf proberen.",
+        "metaDisabled": "Meta heeft dit advertentieaccount uitgeschakeld.",
+        "metaRiskReview": "Meta beoordeelt dit advertentieaccount.",
+        "closing": "Dit advertentieaccount wordt gesloten.",
+        "closed": "Dit advertentieaccount is gesloten.",
+        "googleSuspended": "Google heeft dit advertentieaccount opgeschort.",
+        "canceled": "Dit advertentieaccount is opgezegd.",
+        "unsettled": "Dit advertentieaccount heeft een openstaand saldo.",
+        "pendingSettlement": "Een betaling van dit advertentieaccount is in behandeling.",
+        "gracePeriod": "Dit advertentieaccount zit in de betalingstermijn.",
+        "adsPendingBilling": "Sommige advertenties wachten op factuurgegevens."
+      },
+      "banner": {
+        "dismiss": "Deze melding verbergen",
+        "showMore": "{count, plural, one {Nog # advertentieaccount tonen} other {Nog # advertentieaccounts tonen}}",
+        "loadFailed": "Kon je advertentieaccounts niet op problemen controleren."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Deze aflevering is niet meer beschikbaar. Afleveringen worden 3 dagen bewaard."
       }
     },
-    "editorDescription": "Kies welke gebeurtenissen worden verzonden en waarheen. Elke aflevering is ondertekend."
+    "editorDescription": "Kies welke gebeurtenissen worden verzonden en waarheen. Elke aflevering is ondertekend.",
+    "adsAttention": {
+      "title": "Advertenties vragen aandacht",
+      "readOnly": "Deze voorwaarde wordt beheerd via de API (webhooks.update). Als je deze pagina opslaat, blijft ze ongewijzigd.",
+      "invalid": "Deze voorwaarde kon niet worden gelezen. Herstel haar via de API (webhooks.update) of verwijder haar.",
+      "events": {
+        "label": "Gebeurtenissen",
+        "opened": "Geopend",
+        "resolved": "Opgelost"
+      },
+      "networks": {
+        "label": "Advertentienetwerken",
+        "all": "Alle advertentienetwerken",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Advertentieaccounts",
+        "all": "Alle advertentieaccounts"
+      },
+      "kinds": {
+        "label": "Problemen",
+        "all": "Alle problemen",
+        "accountUnavailable": "Account niet beschikbaar",
+        "billingWarning": "Factureringswaarschuwing",
+        "paymentBlocker": "Geen betaalmethode",
+        "rejected": "Advertentie afgekeurd",
+        "deliveryIssue": "Weergaveprobleem",
+        "reconnect": "Opnieuw verbinden nodig",
+        "syncFailing": "Synchronisatie mislukt"
+      },
+      "history": {
+        "opened": "Advertentieprobleem geopend",
+        "resolved": "Advertentieprobleem opgelost",
+        "summary": "Samenvatting advertentieproblemen"
+      }
+    }
   },
   "reflinks": {
     "title": "Toegangspuntlinks",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "“{name}” verwijderen?",
       "description": "ChatbotX vraagt Meta om deze campagne, advertentieset en advertentie te verwijderen. Dit kan niet ongedaan worden gemaakt.\nHet record in ChatbotX blijft bewaard: het toont “Verwijderen”, of de reden als Meta het verwijderen weigert."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Dit advertentieaccount heeft geen betaalmethode, dus de advertenties kunnen niet draaien. Voeg er een toe in Meta billing en controleer opnieuw.",
+      "noAdvertiseAccess": "Je kunt in dit advertentieaccount alleen rapporten bekijken, geen advertenties maken. Vraag een beheerder van het advertentieaccount om je de machtiging Adverteren te geven en controleer het daarna opnieuw.",
+      "unsettled": "Dit advertentieaccount heeft een openstaand saldo. Betaal dit in Meta billing en controleer opnieuw.",
+      "disabled": "Meta heeft dit advertentieaccount uitgeschakeld. Bekijk het in Ads Manager.",
+      "inReview": "Meta beoordeelt dit advertentieaccount. Probeer het opnieuw als de beoordeling klaar is.",
+      "closed": "Dit advertentieaccount is gesloten of wordt gesloten, dus het kan geen advertenties tonen. Kies een ander advertentieaccount.",
+      "unavailable": "Dit advertentieaccount kan nu geen advertenties tonen. Controleer de status in Ads Manager.",
+      "openBilling": "Meta billing openen",
+      "recheck": "Opnieuw controleren",
+      "recheckFailed": "Het advertentieaccount kon niet worden gecontroleerd. Probeer het opnieuw."
     }
   },
   "accountFields": {

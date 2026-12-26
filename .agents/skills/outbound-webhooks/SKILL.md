@@ -34,3 +34,7 @@ Contract and operator behaviour: `docs/outbound-webhooks.md` (read it first). In
 - History, resend and the UI card.
 
 If something here is missing for your event, extend the shared piece; do not fork it.
+
+## Ads attention events (not message events)
+
+`attention_opened` / `attention_resolved` / `attention_summary` come from the `adsAttention` condition (`WEBHOOK_ADS_ATTENTION_CONDITION_TYPE`, validated once in `webhook/ads-attention-condition.ts` for builder and API). They are produced by the attention outbox, not a message producer: `ads-attention/webhook-dispatch.ts` hands each `AdsAttentionEvent` row off in one transaction with `recordWebhookDeliveries(tx)` (no second HTTP stack, no per-recipient ledger), and storm windows/members live in `AdsAttentionWebhookSummary*`. A new attention event type: extend `WEBHOOK_DELIVERY_EVENT_TYPE_BY_ATTENTION_TRANSITION` (own `ALTER TYPE ... ADD VALUE` migration, committed before any writer uses it), the history labels and `docs/outbound-webhooks.md`.

@@ -4920,6 +4920,45 @@
         "title": "Rediger sporingslink",
         "saved": "Link gemt"
       }
+    },
+    "attention": {
+      "title": "Kræver handling",
+      "loadFailed": "Kunne ikke indlæse det, der kræver handling.",
+      "openedAt": "Fundet {time}",
+      "openAdsManager": "Åbn Ads Manager",
+      "showAll": "Vis alle",
+      "showLess": "Vis færre",
+      "levels": {
+        "account": "Annoncekonto",
+        "campaign": "Kampagne",
+        "adSet": "Annoncesæt",
+        "adGroup": "Annoncegruppe",
+        "ad": "Annonce"
+      },
+      "reasons": {
+        "reconnect": "Vi kan ikke længere nå denne annoncekonto. Forbind den igen for at beholde advarsler og synkronisering.",
+        "accountUnavailable": "Denne annoncekonto kan ikke vise annoncer lige nu.",
+        "paymentBlocker": "Denne annoncekonto har ingen betalingsmetode, så dens annoncer kan ikke vises.",
+        "billingWarning": "Denne annoncekonto har et faktureringsproblem.",
+        "rejected": "Denne annonce blev afvist og vises ikke.",
+        "deliveryIssue": "Der er et leveringsproblem, så den vises måske ikke, før det er løst.",
+        "syncFailing": "Vi har ikke kunnet synkronisere denne annoncekonto for nylig. Vi bliver ved med at prøve.",
+        "metaDisabled": "Meta har deaktiveret denne annoncekonto.",
+        "metaRiskReview": "Meta gennemgår denne annoncekonto.",
+        "closing": "Denne annoncekonto er ved at blive lukket.",
+        "closed": "Denne annoncekonto er lukket.",
+        "googleSuspended": "Google har suspenderet denne annoncekonto.",
+        "canceled": "Denne annoncekonto er annulleret.",
+        "unsettled": "Denne annoncekonto har en ubetalt saldo.",
+        "pendingSettlement": "En betaling på denne annoncekonto afventer.",
+        "gracePeriod": "Denne annoncekonto er i sin betalingsfrist.",
+        "adsPendingBilling": "Nogle annoncer venter på faktureringsoplysninger."
+      },
+      "banner": {
+        "dismiss": "Skjul denne meddelelse",
+        "showMore": "{count, plural, one {Vis # annoncekonto mere} other {Vis # annoncekonti mere}}",
+        "loadFailed": "Kunne ikke tjekke dine annoncekonti for problemer."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Denne levering er ikke længere tilgængelig. Leveringer gemmes i 3 dage."
       }
     },
-    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret."
+    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret.",
+    "adsAttention": {
+      "title": "Annoncer kræver opmærksomhed",
+      "readOnly": "Denne betingelse administreres via API'et (webhooks.update). Når du gemmer siden, forbliver den uændret.",
+      "invalid": "Denne betingelse kunne ikke læses. Ret den via API'et (webhooks.update), eller fjern den.",
+      "events": {
+        "label": "Hændelser",
+        "opened": "Åbnet",
+        "resolved": "Løst"
+      },
+      "networks": {
+        "label": "Annoncenetværk",
+        "all": "Alle annoncenetværk",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Annoncekonti",
+        "all": "Alle annoncekonti"
+      },
+      "kinds": {
+        "label": "Problemer",
+        "all": "Alle problemer",
+        "accountUnavailable": "Konto utilgængelig",
+        "billingWarning": "Faktureringsadvarsel",
+        "paymentBlocker": "Ingen betalingsmetode",
+        "rejected": "Annonce afvist",
+        "deliveryIssue": "Leveringsproblem",
+        "reconnect": "Genforbindelse påkrævet",
+        "syncFailing": "Synkronisering mislykkes"
+      },
+      "history": {
+        "opened": "Annonceproblem åbnet",
+        "resolved": "Annonceproblem løst",
+        "summary": "Oversigt over annonceproblemer"
+      }
+    }
   },
   "reflinks": {
     "title": "Indgangslinks",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Slet “{name}”?",
       "description": "ChatbotX beder Meta om at slette denne kampagne, annoncesæt og annonce. Det kan ikke fortrydes.\nPosten i ChatbotX bevares: den viser “Sletter”, eller årsagen, hvis Meta afviser sletningen."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Denne annoncekonto har ingen betalingsmetode, så dens annoncer kan ikke køre. Tilføj en i Meta billing, og tjek igen.",
+      "noAdvertiseAccess": "Du kan kun se rapporter på denne annoncekonto, ikke oprette annoncer. Bed en administrator af annoncekontoen om at give dig tilladelsen Annoncér, og tjek derefter igen.",
+      "unsettled": "Denne annoncekonto har en ubetalt saldo. Betal den i Meta billing, og tjek igen.",
+      "disabled": "Meta har deaktiveret denne annoncekonto. Gennemgå den i Ads Manager.",
+      "inReview": "Meta gennemgår denne annoncekonto. Prøv igen, når gennemgangen er slut.",
+      "closed": "Denne annoncekonto er lukket eller ved at blive lukket, så den kan ikke køre annoncer. Vælg en anden annoncekonto.",
+      "unavailable": "Denne annoncekonto kan ikke køre annoncer lige nu. Tjek dens status i Ads Manager.",
+      "openBilling": "Åbn Meta billing",
+      "recheck": "Tjek igen",
+      "recheckFailed": "Kunne ikke tjekke annoncekontoen. Prøv igen."
     }
   },
   "accountFields": {

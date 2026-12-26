@@ -5,6 +5,7 @@ import {
   type MessagingAdInsight,
   type MetaAd,
 } from "@chatbotx.io/integration-facebook-ads"
+import { recordLivePaymentObservation } from "../ads-attention/payment-observation"
 import {
   type FacebookAdsContext,
   withTokenInvalidation,
@@ -37,6 +38,8 @@ async function readWithTokenInvalidation<T>(
 // lean on the stale-while-revalidate refresh for freshness.
 const AD_ACCOUNTS_TTL_SECONDS = 24 * 60 * 60
 const AD_ACCOUNTS_STALE_AFTER_SECONDS = 60
+/** v3: entries cached before `userTasks` existed (v2, kept up to a day) are never read. Bump it when the cached shape changes. */
+const AD_ACCOUNT_DETAILS_CACHE_PREFIX = "msgads:ad-account-details:v3"
 const AD_ACCOUNT_DETAILS_TTL_SECONDS = 24 * 60 * 60
 const AD_ACCOUNT_DETAILS_STALE_AFTER_SECONDS = 5 * 60
 // effective_status can change quickly (Meta review, delivery pausing) — kept
@@ -91,17 +94,26 @@ export function getCachedMessagingAdAccountDetails(
 ): Promise<AdAccountDetails> {
   const scope = messagingAdsScope(input)
   return readCached(scope, {
-    key: `msgads:ad-account-details:${scope}:${input.adAccountId}`,
+    key: `${AD_ACCOUNT_DETAILS_CACHE_PREFIX}:${scope}:${input.adAccountId}`,
     ttlSeconds: AD_ACCOUNT_DETAILS_TTL_SECONDS,
     staleAfterSeconds: AD_ACCOUNT_DETAILS_STALE_AFTER_SECONDS,
     forceRefresh: input.forceRefresh,
-    fetch: () =>
-      readWithTokenInvalidation(input, async (ctx) =>
+    fetch: async () => {
+      const details = await readWithTokenInvalidation(input, async (ctx) =>
         facebookAdsIntegration.runAction("getAdAccountDetails", {
           ctx,
           props: { adAccountId: input.adAccountId },
         }),
-      ),
+      )
+      // Only a live read is an observation (a cached one was recorded when it was read).
+      await recordLivePaymentObservation({
+        workspaceId: input.workspaceId,
+        adAccountId: input.adAccountId,
+        details,
+        now: new Date(),
+      })
+      return details
+    },
   })
 }
 

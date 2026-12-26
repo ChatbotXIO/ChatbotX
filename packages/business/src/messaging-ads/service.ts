@@ -41,10 +41,12 @@ import {
 } from "../messaging-ads-connection"
 import { messagingAdsScope } from "../messaging-ads-connection/scope"
 import {
+  assertAdAccountReady,
   claimForRetryOrThrow,
   ensureAd,
   ensureCampaign,
   messagingInputOf,
+  readFreshAdAccountDetails,
 } from "./create-steps"
 import { mapCreativeMedia, mapTargeting, mapWelcomeMessage } from "./mappers"
 import {
@@ -138,6 +140,17 @@ class MessagingAdCampaignService {
       whatsappPageIntegrationId: input.whatsappPageIntegrationId,
     })
 
+    assertAdAccountReady(
+      await readFreshAdAccountDetails(
+        {
+          workspaceId: input.workspaceId,
+          channel: input.channel,
+          integrationId: input.integrationId,
+        },
+        input.adAccountId,
+      ),
+    )
+
     const operationId = createId()
     const record = await messagingAdOperationRepository.create({
       id: operationId,
@@ -196,6 +209,12 @@ class MessagingAdCampaignService {
       integrationId,
     })
 
+    assertAdAccountReady(
+      await readFreshAdAccountDetails(
+        { workspaceId: record.workspaceId, channel, integrationId },
+        record.adAccountId,
+      ),
+    )
     const claimed = await claimForRetryOrThrow({
       id: input.operationId,
       workspaceId: input.workspaceId,

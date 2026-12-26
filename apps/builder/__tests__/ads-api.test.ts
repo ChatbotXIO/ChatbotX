@@ -89,6 +89,9 @@ vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
 }))
 vi.mock("@chatbotx.io/business/ads-export", () => ({}))
 vi.mock("@chatbotx.io/business/ads-sync", () => ({ adsSyncService: {} }))
+vi.mock("@chatbotx.io/business/ads-attention", () => ({
+  adsAttentionService: {},
+}))
 
 vi.mock("@/features/ads/schema/public", () => ({
   capiDeliverySummaryPublicResponse: {},

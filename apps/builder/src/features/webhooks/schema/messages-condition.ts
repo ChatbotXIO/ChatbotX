@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import z from "zod"
 import { allConditions } from "../../conditions/schema"
+import { adsAttentionCondition } from "./ads-attention-condition"
 
 /**
  * The webhook-only condition for message events. It is not part of
@@ -39,4 +40,5 @@ export const defaultMessagesCondition = (): MessagesCondition => ({
 export const webhookConditionSchema = z.union([
   ...Object.values(allConditions),
   messagesCondition,
+  adsAttentionCondition,
 ])

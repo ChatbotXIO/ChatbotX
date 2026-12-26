@@ -1717,6 +1717,45 @@
         "title": "Editați linkul de urmărire",
         "saved": "Link salvat"
       }
+    },
+    "attention": {
+      "title": "Necesită atenție",
+      "loadFailed": "Nu s-a putut încărca ce necesită atenție.",
+      "openedAt": "Detectat {time}",
+      "openAdsManager": "Deschide Ads Manager",
+      "showAll": "Arată tot",
+      "showLess": "Arată mai puține",
+      "levels": {
+        "account": "Cont publicitar",
+        "campaign": "Campanie",
+        "adSet": "Set de reclame",
+        "adGroup": "Grup de anunțuri",
+        "ad": "Reclamă"
+      },
+      "reasons": {
+        "reconnect": "Nu mai putem accesa acest cont publicitar. Reconectează-l ca să primești în continuare alerte și sincronizare.",
+        "accountUnavailable": "Acest cont publicitar nu poate difuza reclame acum.",
+        "paymentBlocker": "Acest cont publicitar nu are o metodă de plată, deci reclamele lui nu pot rula.",
+        "billingWarning": "Acest cont publicitar are o problemă de facturare.",
+        "rejected": "Această reclamă a fost respinsă și nu va rula.",
+        "deliveryIssue": "Are o problemă de difuzare și s-ar putea să nu ruleze până când este rezolvată.",
+        "syncFailing": "Nu am putut sincroniza recent acest cont publicitar. Continuăm să încercăm.",
+        "metaDisabled": "Meta a dezactivat acest cont publicitar.",
+        "metaRiskReview": "Meta analizează acest cont publicitar.",
+        "closing": "Acest cont publicitar se închide.",
+        "closed": "Acest cont publicitar este închis.",
+        "googleSuspended": "Google a suspendat acest cont publicitar.",
+        "canceled": "Acest cont publicitar a fost anulat.",
+        "unsettled": "Acest cont publicitar are un sold neplătit.",
+        "pendingSettlement": "O plată a acestui cont publicitar este în așteptare.",
+        "gracePeriod": "Acest cont publicitar este în perioada de grație pentru plată.",
+        "adsPendingBilling": "Unele reclame așteaptă informații de facturare."
+      },
+      "banner": {
+        "dismiss": "Ascunde această notificare",
+        "showMore": "{count, plural, one {Arată încă # cont publicitar} other {Arată încă # conturi publicitare}}",
+        "loadFailed": "Nu am putut verifica problemele conturilor tale publicitare."
+      }
     }
   },
   "googleSheets": {
@@ -7579,7 +7618,44 @@
         "notFound": "Această livrare nu mai este disponibilă. Livrările sunt păstrate 3 zile."
       }
     },
-    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată."
+    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată.",
+    "adsAttention": {
+      "title": "Reclame care necesită atenție",
+      "readOnly": "Această condiție este gestionată prin API (webhooks.update). Salvarea acestei pagini o păstrează neschimbată.",
+      "invalid": "Această condiție nu a putut fi citită. Corecteaz-o prin API (webhooks.update) sau elimin-o.",
+      "events": {
+        "label": "Evenimente",
+        "opened": "Deschis",
+        "resolved": "Rezolvat"
+      },
+      "networks": {
+        "label": "Rețele de publicitate",
+        "all": "Toate rețelele de publicitate",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Conturi de publicitate",
+        "all": "Toate conturile de publicitate"
+      },
+      "kinds": {
+        "label": "Probleme",
+        "all": "Toate problemele",
+        "accountUnavailable": "Cont indisponibil",
+        "billingWarning": "Avertisment de facturare",
+        "paymentBlocker": "Nicio metodă de plată",
+        "rejected": "Reclamă respinsă",
+        "deliveryIssue": "Problemă de livrare",
+        "reconnect": "Reconectare necesară",
+        "syncFailing": "Sincronizarea eșuează"
+      },
+      "history": {
+        "opened": "Alertă reclame deschisă",
+        "resolved": "Alertă reclame rezolvată",
+        "summary": "Rezumat alerte reclame"
+      }
+    }
   },
   "reflinks": {
     "title": "Linkuri de intrare",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "Ștergi „{name}”?",
       "description": "ChatbotX va cere Meta să șteargă această campanie, acest set de reclame și această reclamă. Acțiunea nu poate fi anulată.\nÎnregistrarea din ChatbotX este păstrată: afișează „Se șterge” sau motivul, dacă Meta refuză ștergerea."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Acest cont publicitar nu are o metodă de plată, deci reclamele lui nu pot rula. Adaugă una în Meta billing, apoi verifică din nou.",
+      "noAdvertiseAccess": "Poți doar să vezi rapoarte în acest cont publicitar, nu să creezi reclame. Cere unui administrator al contului publicitar să îți dea permisiunea Publicitate, apoi verifică din nou.",
+      "unsettled": "Acest cont publicitar are un sold neachitat. Achită-l în Meta billing, apoi verifică din nou.",
+      "disabled": "Meta a dezactivat acest cont publicitar. Verifică-l în Ads Manager.",
+      "inReview": "Meta analizează acest cont publicitar. Încearcă din nou după ce se încheie analiza.",
+      "closed": "Acest cont publicitar este închis sau în curs de închidere, deci nu poate rula reclame. Alege alt cont publicitar.",
+      "unavailable": "Acest cont publicitar nu poate rula reclame acum. Verifică starea lui în Ads Manager.",
+      "openBilling": "Deschide Meta billing",
+      "recheck": "Verifică din nou",
+      "recheckFailed": "Nu s-a putut verifica contul de publicitate. Încearcă din nou."
     }
   },
   "accountFields": {

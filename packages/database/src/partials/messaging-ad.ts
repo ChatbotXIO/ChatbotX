@@ -24,6 +24,27 @@ export type MessagingAdChannel = z.infer<typeof messagingAdChannelTypes>
 export const messagingAdKindValues = ["messaging", "partnership"] as const
 
 /**
+ * Why a Meta ad account cannot run a new ad right now (the answer of
+ * `adAccountBlockerOf`), so the seller fixes it in Meta instead of reading
+ * Meta's raw error after a half-created campaign.
+ */
+export const adAccountBlockerValues = [
+  "disabled",
+  "unsettled",
+  "inReview",
+  "closed",
+  "unavailable",
+  "noPaymentMethod",
+  "noAdvertiseAccess",
+] as const
+export type AdAccountBlocker = (typeof adAccountBlockerValues)[number]
+
+/** `data` of the `adAccountNotReady` error. */
+export const adAccountNotReadyDataSchema = z.object({
+  reason: z.enum(adAccountBlockerValues),
+})
+
+/**
  * Furthest completed step of the durable create-with-reconcile flow
  * (campaign -> ad set -> ad creative -> ad, out/plan/ctm-ctid-ads-manager.md
  * "Durable operation model"). Monotonic — never regresses except to

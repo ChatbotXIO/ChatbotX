@@ -3,6 +3,7 @@ import {
   type TriggerEventType,
   triggerActions,
   triggerEventTypes,
+  WEBHOOK_ADS_ATTENTION_CONDITION_TYPE,
   WEBHOOK_MESSAGES_CONDITION_TYPE,
 } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
@@ -23,7 +24,10 @@ export const BaseEditor = ({
   onRemove,
   children,
 }: {
-  conditionType?: TriggerEventType | typeof WEBHOOK_MESSAGES_CONDITION_TYPE
+  conditionType?:
+    | TriggerEventType
+    | typeof WEBHOOK_MESSAGES_CONDITION_TYPE
+    | typeof WEBHOOK_ADS_ATTENTION_CONDITION_TYPE
   actionType?: TriggerAction
   children: ReactNode
   onRemove: () => void
@@ -38,6 +42,8 @@ export const BaseEditor = ({
     switch (conditionType) {
       case WEBHOOK_MESSAGES_CONDITION_TYPE:
         return t("webhooks.messages.title")
+      case WEBHOOK_ADS_ATTENTION_CONDITION_TYPE:
+        return t("webhooks.adsAttention.title")
       case triggerEventTypes.enum.tagApplied:
         return t("trigger.conditions.tagApplied")
       case triggerEventTypes.enum.tagRemoved:

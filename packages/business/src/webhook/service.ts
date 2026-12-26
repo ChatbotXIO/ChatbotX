@@ -39,6 +39,7 @@ import {
   type ConditionInput,
   toConditionColumnsShared as toConditionColumns,
 } from "../trigger/condition-columns"
+import { assertValidAdsAttentionConditions } from "./ads-attention-condition"
 import { messageSubscriptionCache } from "./message-subscriptions"
 
 /** Rows made due (and woken with one `addBulk`) per statement after a resume. */
@@ -166,6 +167,7 @@ class WebhookService extends BaseService {
 
     await this.assertDeliverableUrl(url)
     await this.assertValidMessagesConditions({ workspaceId, conditions })
+    await assertValidAdsAttentionConditions({ workspaceId, conditions })
 
     const created = await distributedLock.runExclusive({
       key: `webhook:${workspaceId}`,
@@ -475,6 +477,7 @@ class WebhookService extends BaseService {
 
     await this.assertDeliverableUrl(url)
     await this.assertValidMessagesConditions({ workspaceId, conditions })
+    await assertValidAdsAttentionConditions({ workspaceId, conditions })
 
     const result = await db.transaction(async (tx) => {
       // Conditions are keyed by `webhookId` alone, so the workspace check has

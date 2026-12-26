@@ -5523,6 +5523,45 @@
         "title": "編輯追蹤連結",
         "saved": "連結已儲存"
       }
+    },
+    "attention": {
+      "title": "需要處理",
+      "loadFailed": "無法載入需要處理的項目。",
+      "openedAt": "發現於{time}",
+      "openAdsManager": "開啟廣告管理員",
+      "showAll": "顯示全部",
+      "showLess": "收合",
+      "levels": {
+        "account": "廣告帳號",
+        "campaign": "行銷活動",
+        "adSet": "廣告組合",
+        "adGroup": "廣告群組",
+        "ad": "廣告"
+      },
+      "reasons": {
+        "reconnect": "我們已無法存取此廣告帳號。請重新連結，以繼續接收提醒和同步。",
+        "accountUnavailable": "此廣告帳號目前無法刊登廣告。",
+        "paymentBlocker": "此廣告帳號沒有付款方式，因此廣告無法刊登。",
+        "billingWarning": "此廣告帳號有帳單問題。",
+        "rejected": "此廣告已遭拒登，不會刊登。",
+        "deliveryIssue": "有刊登問題，修正前可能無法刊登。",
+        "syncFailing": "最近無法同步此廣告帳號。我們會持續自動重試。",
+        "metaDisabled": "Meta 已停用此廣告帳號。",
+        "metaRiskReview": "Meta 正在審查此廣告帳號。",
+        "closing": "此廣告帳號即將關閉。",
+        "closed": "此廣告帳號已關閉。",
+        "googleSuspended": "Google 已暫停此廣告帳號。",
+        "canceled": "此廣告帳號已取消。",
+        "unsettled": "此廣告帳號有未付餘額。",
+        "pendingSettlement": "此廣告帳號有一筆待處理付款。",
+        "gracePeriod": "此廣告帳號處於付款寬限期。",
+        "adsPendingBilling": "部分廣告正在等待帳單資訊。"
+      },
+      "banner": {
+        "dismiss": "隱藏此通知",
+        "showMore": "{count, plural, one {再顯示 # 個廣告帳號} other {再顯示 # 個廣告帳號}}",
+        "loadFailed": "無法檢查廣告帳號的問題。"
+      }
     }
   },
   "googleSheets": {
@@ -7625,7 +7664,44 @@
         "notFound": "此投遞已不可用。投遞記錄保留 3 天。"
       }
     },
-    "editorDescription": "選擇要傳送哪些事件以及傳送到哪裡。每次投遞都會簽章。"
+    "editorDescription": "選擇要傳送哪些事件以及傳送到哪裡。每次投遞都會簽章。",
+    "adsAttention": {
+      "title": "需要關注的廣告",
+      "readOnly": "此條件透過 API（webhooks.update）管理。儲存此頁面不會變更它。",
+      "invalid": "無法讀取此條件。請透過 API（webhooks.update）修正或將其移除。",
+      "events": {
+        "label": "事件",
+        "opened": "已出現",
+        "resolved": "已解決"
+      },
+      "networks": {
+        "label": "廣告聯播網",
+        "all": "所有廣告聯播網",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "廣告帳戶",
+        "all": "所有廣告帳戶"
+      },
+      "kinds": {
+        "label": "問題",
+        "all": "所有問題",
+        "accountUnavailable": "帳戶無法使用",
+        "billingWarning": "帳單警告",
+        "paymentBlocker": "無付款方式",
+        "rejected": "廣告遭拒",
+        "deliveryIssue": "投放問題",
+        "reconnect": "需要重新連線",
+        "syncFailing": "同步失敗"
+      },
+      "history": {
+        "opened": "廣告問題已出現",
+        "resolved": "廣告問題已解決",
+        "summary": "廣告問題摘要"
+      }
+    }
   },
   "reflinks": {
     "title": "入口點連結",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "刪除「{name}」？",
       "description": "ChatbotX 將請求 Meta 刪除此廣告活動、廣告組合和廣告。此操作無法復原。\nChatbotX 中的紀錄會保留：顯示「刪除中」，若 Meta 拒絕刪除則顯示原因。"
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "此廣告帳號沒有付款方式，廣告無法投放。請在 Meta billing 中新增，然後重新檢查。",
+      "noAdvertiseAccess": "你在這個廣告帳號中只能查看報告，無法建立廣告。請廣告帳號的管理員授予你「刊登廣告」權限，然後再檢查一次。",
+      "unsettled": "此廣告帳號有未結清的餘額。請在 Meta billing 中結清，然後重新檢查。",
+      "disabled": "Meta 已停用此廣告帳號。請在 Ads Manager 中查看。",
+      "inReview": "Meta 正在審核此廣告帳號。請在審核結束後重試。",
+      "closed": "此廣告帳號已關閉或即將關閉，無法投放廣告。請選擇其他廣告帳號。",
+      "unavailable": "此廣告帳號目前無法投放廣告。請在 Ads Manager 中查看其狀態。",
+      "openBilling": "開啟 Meta billing",
+      "recheck": "重新檢查",
+      "recheckFailed": "無法檢查廣告帳戶，請再試一次。"
     }
   },
   "accountFields": {

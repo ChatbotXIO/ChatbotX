@@ -52,6 +52,30 @@ export const setLocalLockTimeout = async (
   await tx.execute(sql`SET LOCAL lock_timeout = ${sql.raw(`'${timeout}'`)}`)
 }
 
+/**
+ * Cap how long the current transaction may last as a whole (PostgreSQL 17+:
+ * "Terminate any session that spans longer than the specified amount of time
+ * in a transaction"; production runs 18). The hard stop of a transaction
+ * whose work is bounded by its own elapsed-time budget: statement and lock
+ * timeouts bound each wait, this bounds their sum. Exceeding it terminates
+ * the session (its transaction rolls back and the pool drops the
+ * connection); the caller sees a failed transaction. Same `SET LOCAL` and transaction rules as
+ * {@link setLocalStatementTimeout}.
+ */
+export const setLocalTransactionTimeout = async (
+  tx: StatementExecutor,
+  timeout: StatementTimeout,
+): Promise<void> => {
+  if (!STATEMENT_TIMEOUT_LITERAL.test(timeout)) {
+    throw new RangeError(
+      `transaction_timeout must be a whole number of ms or s, got ${JSON.stringify(timeout)}`,
+    )
+  }
+  await tx.execute(
+    sql`SET LOCAL transaction_timeout = ${sql.raw(`'${timeout}'`)}`,
+  )
+}
+
 /** Puts `lock_timeout` back to the server default for the rest of the transaction. */
 export const resetLocalLockTimeout = async (
   tx: StatementExecutor,

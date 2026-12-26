@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, test, vi } from "vitest"
 import {
   type StatementTimeout,
   setLocalStatementTimeout,
+  setLocalTransactionTimeout,
   withLocalStatementTimeout,
 } from "../src/statement-timeout"
 
@@ -50,6 +51,30 @@ describe("setLocalStatementTimeout", () => {
     expectTypeOf<"250ms">().toExtend<StatementTimeout>()
     expectTypeOf<"10s; DROP TABLE x">().not.toExtend<StatementTimeout>()
     expectTypeOf<10>().not.toExtend<StatementTimeout>()
+  })
+})
+
+describe("setLocalTransactionTimeout", () => {
+  test("issues SET LOCAL transaction_timeout with the literal inline and no parameter", async () => {
+    const execute = vi.fn().mockResolvedValue(undefined)
+
+    await setLocalTransactionTimeout({ execute }, "10s")
+
+    const { sql, params } = render(execute)
+    expect(sql).toBe("SET LOCAL transaction_timeout = '10s'")
+    expect(params).toEqual([])
+  })
+
+  test("refuses a value that is not a whole duration before any SQL is built", async () => {
+    const execute = vi.fn().mockResolvedValue(undefined)
+
+    await expect(
+      setLocalTransactionTimeout(
+        { execute },
+        "10s; DROP TABLE x" as StatementTimeout,
+      ),
+    ).rejects.toBeInstanceOf(RangeError)
+    expect(execute).not.toHaveBeenCalled()
   })
 })
 

@@ -14,12 +14,16 @@ const state = vi.hoisted(() => ({
   reconcile: vi.fn(),
   upsertSeenAccounts: vi.fn(),
   syncAccessPaths: vi.fn(),
+  markUnseenAccessLost: vi.fn(),
   ensureSyncStates: vi.fn(),
   parkSyncStatesExcept: vi.fn(),
   accounts: [] as unknown[],
   syncingWorkspaces: vi.fn(),
   metaDailyBudget: vi.fn(),
   claimKey: vi.fn(),
+  lockAccountGates: vi.fn(),
+  markHealthCheckDue: vi.fn(),
+  recordDiscoveredAccountsAttention: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
@@ -35,6 +39,9 @@ vi.mock("@chatbotx.io/redis", () => ({
 }))
 vi.mock("@chatbotx.io/database/client", () => ({
   db: { transaction: (fn: (tx: unknown) => Promise<unknown>) => fn({}) },
+}))
+vi.mock("../src/ads-attention/discovery-pass", () => ({
+  recordDiscoveredAccountsAttention: state.recordDiscoveredAccountsAttention,
 }))
 vi.mock("../src/ads-sync/enabled-networks", () => ({
   resolveSyncCredentials: () =>
@@ -58,6 +65,12 @@ vi.mock("../src/ads-sync/adapters", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   DISCOVERY_PERIOD_MS: 6 * 60 * 60 * 1000,
+  splitIntoBatches: <T>(items: readonly T[], size: number): T[][] =>
+    Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+      items.slice(index * size, (index + 1) * size),
+    ),
+  adsAttentionGateRepository: { lockAccountGates: state.lockAccountGates },
+  adsAttentionRepository: { markHealthCheckDue: state.markHealthCheckDue },
   advertisingDiscoveryRepository: {
     claim: state.claim,
     lockClaimedRows: state.lockClaimedRows,
@@ -72,6 +85,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     getNextDiscoveryGeneration: () => Promise.resolve(7),
     upsertSeenAccounts: state.upsertSeenAccounts,
     syncAccessPaths: state.syncAccessPaths,
+    markUnseenAccessLost: state.markUnseenAccessLost,
     markAuthorizationLost: state.markAuthorizationLost,
     reconcileAccessLifecycle: state.reconcile,
     ensureSyncStates: state.ensureSyncStates,
@@ -80,7 +94,9 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
-const { discoverWorkspace } = await import("../src/ads-sync/discovery")
+const { DISCOVERY_ACCOUNT_BATCH_SIZE, discoverWorkspace } = await import(
+  "../src/ads-sync/discovery"
+)
 
 const claim = { workspaceId: "w1", token: "t1" }
 const listing = (over: object = {}) => ({
@@ -124,6 +140,10 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue([{ id: "acc-1", accountKey: "act_1" }])
   state.syncAccessPaths.mockReset()
+  state.markUnseenAccessLost.mockReset()
+  state.lockAccountGates.mockReset().mockResolvedValue(true)
+  state.markHealthCheckDue.mockReset()
+  state.recordDiscoveredAccountsAttention.mockReset()
   state.ensureSyncStates.mockReset()
   state.parkSyncStatesExcept.mockReset()
   state.syncingWorkspaces.mockReset().mockResolvedValue(3)
@@ -139,18 +159,90 @@ describe("discoverWorkspace", () => {
   })
 
   test("a complete listing never deletes an account: one it stopped showing only loses its access path", async () => {
+    state.accounts = [{ id: "acc-9", network: "meta", accountKey: "act_9" }]
     await discoverWorkspace(claim)
-    expect(state.syncAccessPaths).toHaveBeenCalledWith(
+    expect(state.markUnseenAccessLost).toHaveBeenCalledWith(
       expect.objectContaining({
+        generation: 7,
+        advertisingAccountIds: ["acc-9"],
         verifiedAuthorizations: [{ kind: "facebookAdsWorkspace", id: "src-1" }],
       }),
       expect.anything(),
+    )
+    // Only after every seen path was stamped.
+    expect(state.syncAccessPaths.mock.invocationCallOrder[0]).toBeLessThan(
+      state.markUnseenAccessLost.mock.invocationCallOrder[0] ?? 0,
     )
     // The path-lost accounts become lostAccessCategory through the lifecycle reconcile; no delete step exists.
     expect(state.reconcile).toHaveBeenCalled()
   })
 
+  test("each account write takes the gates of exactly the accounts it writes first, records their account kinds and marks their health due, in that transaction", async () => {
+    state.accounts = [
+      { id: "acc-9", network: "meta", accountKey: "act_9" },
+      { id: "acc-g", network: "google", accountKey: "123" },
+    ]
+    await discoverWorkspace(claim)
+    const gateCalls = state.lockAccountGates.mock.calls.map(([keys]) => keys)
+    const listedWriteIndex = gateCalls.findIndex(
+      (keys) => keys.length === 1 && keys[0].adAccountKey === "act_1",
+    )
+    expect(gateCalls[listedWriteIndex]).toEqual([
+      { workspaceId: "w1", network: "meta", adAccountKey: "act_1" },
+    ])
+    expect(gateCalls).toContainEqual([
+      { workspaceId: "w1", network: "meta", adAccountKey: "act_9" },
+    ])
+    expect(state.recordDiscoveredAccountsAttention).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        workspaceId: "w1",
+        network: "meta",
+        accounts: [{ accountKey: "act_1", providerStatus: "1" }],
+      }),
+    )
+    expect(state.markHealthCheckDue.mock.calls[listedWriteIndex]?.[0]).toEqual(
+      gateCalls[listedWriteIndex],
+    )
+    expect(
+      state.lockAccountGates.mock.invocationCallOrder[listedWriteIndex],
+    ).toBeLessThan(state.upsertSeenAccounts.mock.invocationCallOrder[0] ?? 0)
+  })
+
+  test("a large agency is written in bounded transactions: at most DISCOVERY_ACCOUNT_BATCH_SIZE accounts (and gates) each", async () => {
+    const accounts = Array.from({ length: 450 }, (_, index) => ({
+      ...listing().accounts[0],
+      accountKey: `act_${index}`,
+    }))
+    state.read.mockResolvedValue(listing({ accounts }))
+    state.upsertSeenAccounts.mockImplementation(
+      (input: { accounts: { accountKey: string }[] }) =>
+        Promise.resolve(
+          input.accounts.map((account) => ({
+            id: `id-${account.accountKey}`,
+            accountKey: account.accountKey,
+          })),
+        ),
+    )
+    await discoverWorkspace(claim)
+    expect(
+      state.upsertSeenAccounts.mock.calls.map(
+        ([input]) => input.accounts.length,
+      ),
+    ).toEqual([DISCOVERY_ACCOUNT_BATCH_SIZE, DISCOVERY_ACCOUNT_BATCH_SIZE, 50])
+    expect(
+      Math.max(
+        ...state.lockAccountGates.mock.calls.map(([keys]) => keys.length),
+      ),
+    ).toBeLessThanOrEqual(DISCOVERY_ACCOUNT_BATCH_SIZE)
+    expect(state.recordResult).toHaveBeenCalledTimes(1)
+    expect(state.recordResult.mock.invocationCallOrder[0]).toBeGreaterThan(
+      Math.max(...state.upsertSeenAccounts.mock.invocationCallOrder),
+    )
+  })
+
   test("a failed discovery records which authorization was lost (by its own id) and deletes nothing", async () => {
+    state.accounts = [{ id: "acc-9", network: "meta", accountKey: "act_9" }]
     state.read.mockResolvedValue(
       listing({
         accounts: [],
@@ -160,7 +252,11 @@ describe("discoverWorkspace", () => {
     )
     await discoverWorkspace(claim)
     expect(state.markAuthorizationLost).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: "googleAds", id: "int-9" }),
+      expect.objectContaining({
+        kind: "googleAds",
+        id: "int-9",
+        advertisingAccountIds: ["acc-9"],
+      }),
       expect.anything(),
     )
     expect(state.upsertSeenAccounts).not.toHaveBeenCalled()
@@ -174,6 +270,7 @@ describe("discoverWorkspace", () => {
   })
 
   test("only the networks the workspace resolves a credential for are discovered; with none, its rows are parked and nothing is read", async () => {
+    state.accounts = [{ id: "acc-9", network: "meta", accountKey: "act_9" }]
     await discoverWorkspace(claim)
     expect(state.read).toHaveBeenCalledTimes(1)
     state.read.mockClear()
@@ -182,7 +279,11 @@ describe("discoverWorkspace", () => {
     await discoverWorkspace(claim)
     expect(state.read).not.toHaveBeenCalled()
     expect(state.parkSyncStatesExcept).toHaveBeenCalledWith(
-      { workspaceId: "w1", keepAccountIds: [] },
+      {
+        workspaceId: "w1",
+        advertisingAccountIds: ["acc-9"],
+        keepAccountIds: [],
+      },
       expect.anything(),
     )
   })
@@ -369,7 +470,7 @@ describe("discoverWorkspace", () => {
     )
   })
 
-  test("the connection write runs under the claim, before anything else of the listing", async () => {
+  test("the connection write runs under the claim in every transaction of the listing, before anything else of it", async () => {
     const order: string[] = []
     state.lockClaimedRows.mockImplementation(() => {
       order.push("lock")
@@ -385,7 +486,14 @@ describe("discoverWorkspace", () => {
     })
     state.read.mockResolvedValue(listing({ writeConnection }))
     await discoverWorkspace(claim)
-    expect(order.slice(0, 3)).toEqual(["lock", "connection", "accounts"])
+    // The generation transaction, then the first account batch: each checks the grant first.
+    expect(order.slice(0, 5)).toEqual([
+      "lock",
+      "connection",
+      "lock",
+      "connection",
+      "accounts",
+    ])
   })
 
   test("a listing of a grant replaced while it ran writes nothing (not even the outcome) and is tried again", async () => {

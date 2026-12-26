@@ -14,7 +14,9 @@ import { useFormContext, useWatch } from "react-hook-form"
 import { adAccountItems } from "@/features/ads/lib/ad-account-items"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
+import { useAdAccountBlocker } from "../../hooks/use-ad-account-blocker"
 import { messagingAdCountryOptions } from "../../lib/country-options"
+import { AdAccountBlockerAlert } from "../ad-account-blocker-alert"
 import {
   AGE_OPTIONS,
   genderOptions,
@@ -40,17 +42,17 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
   const adAccounts = useQuery(
     orpc.adsCampaignAPI.listAdAccounts.queryOptions({ input: adAccountsInput }),
   )
-  const accountDetails = useQuery(
-    orpc.adsCampaignAPI.getAdAccountDetails.queryOptions({
-      input: {
-        workspaceId,
-        channel,
-        integrationId,
-        adAccountId: adAccountId ?? "",
-      },
-      enabled: Boolean(adAccountId),
-    }),
-  )
+  const {
+    details: accountDetails,
+    blocker,
+    recheck,
+    isRechecking,
+  } = useAdAccountBlocker({
+    workspaceId,
+    channel,
+    integrationId,
+    adAccountId: adAccountId ?? "",
+  })
   const messengerPages = useQuery(
     orpc.adsCampaignAPI.listMessengerPages.queryOptions({
       input: { workspaceId, channel, integrationId },
@@ -125,6 +127,14 @@ export function AdSetStep({ workspaceId, channel, integrationId }: Props) {
           />
         </Button>
       </div>
+
+      {blocker && (
+        <AdAccountBlockerAlert
+          blocker={blocker}
+          isRechecking={isRechecking}
+          onRecheck={recheck}
+        />
+      )}
 
       {channel === "whatsapp" && (
         <SelectField

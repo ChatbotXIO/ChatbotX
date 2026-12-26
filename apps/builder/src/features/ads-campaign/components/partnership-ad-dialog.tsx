@@ -27,8 +27,13 @@ import { z } from "zod"
 import { adAccountItems } from "@/features/ads/lib/ad-account-items"
 import { client } from "@/lib/orpc/orpc"
 import { orpc } from "@/lib/orpc/query"
+import { useAdAccountBlocker } from "../hooks/use-ad-account-blocker"
 import { useLegacyPartnershipBudget } from "../hooks/use-legacy-partnership-budget"
 import { usePartnershipDraft } from "../hooks/use-partnership-draft"
+import {
+  ADS_BLOCKER_MESSAGE_KEYS,
+  adAccountNotReadyReason,
+} from "../lib/ad-account-blocker"
 import { adsErrorMessage } from "../lib/ads-reconnect-required"
 import { messagingAdCountryOptions } from "../lib/country-options"
 import {
@@ -42,6 +47,7 @@ import {
   partnershipDraftSchema,
 } from "../lib/partnership-draft-storage"
 import type { PartnershipLookup } from "../lib/partnership-lookup"
+import { AdAccountBlockerAlert } from "./ad-account-blocker-alert"
 import { PartnershipContentList } from "./partnership-content-list"
 import { PartnershipLookupField } from "./partnership-lookup-field"
 
@@ -115,17 +121,19 @@ export function PartnershipAdDialog({
     }),
   )
   const adAccountId = form.watch("adAccountId")
-  const accountDetails = useQuery(
-    orpc.adsCampaignAPI.getAdAccountDetails.queryOptions({
-      input: {
-        workspaceId,
-        channel: "instagram",
-        integrationId,
-        adAccountId,
-      },
-      enabled: open && Boolean(adAccountId),
-    }),
-  )
+  const accountInput = {
+    workspaceId,
+    channel: "instagram",
+    integrationId,
+    adAccountId,
+  } as const
+  const {
+    details: accountDetails,
+    blocker,
+    recheck,
+    reportBlocker,
+    isRechecking,
+  } = useAdAccountBlocker(accountInput, open)
   const currency = accountDetails.data?.currency
   useLegacyPartnershipBudget({ form, currency })
   const isLegacyBudgetPending =
@@ -195,6 +203,13 @@ export function PartnershipAdDialog({
         showBudgetDecimalsError()
         return
       }
+      const notReady = adAccountNotReadyReason(error)
+      if (notReady) {
+        // Nothing was created on Meta; the alert shows now and stays until a re-read clears it.
+        toast.error(t(ADS_BLOCKER_MESSAGE_KEYS[notReady]))
+        reportBlocker(notReady)
+        return
+      }
       // The draft may exist on Meta even though the call failed: show it.
       toast.error(
         adsErrorMessage(error, {
@@ -226,6 +241,13 @@ export function PartnershipAdDialog({
               placeholder={t("adsCampaign.fields.adAccount.label")}
               required
             />
+            {blocker && (
+              <AdAccountBlockerAlert
+                blocker={blocker}
+                isRechecking={isRechecking}
+                onRecheck={recheck}
+              />
+            )}
             {adAccountId && (
               // Same label and gap as the form fields (FormItem: grid gap-2).
               <div className="grid gap-2">
@@ -285,7 +307,10 @@ export function PartnershipAdDialog({
               <Button onClick={close} type="button" variant="outline">
                 {t("actions.cancel")}
               </Button>
-              <Button disabled={form.formState.isSubmitting} type="submit">
+              <Button
+                disabled={form.formState.isSubmitting || Boolean(blocker)}
+                type="submit"
+              >
                 {t("adsCampaign.partnership.createDraft")}
               </Button>
             </DialogFooter>
