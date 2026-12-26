@@ -113,6 +113,10 @@ describe("classifyAdsProviderError", () => {
     [2, 1_504_038, "dataTooLarge"],
     [100, 33, "permissionMissing"],
     [100, 1, "invalidRequest"],
+    // Graph codes 1 and 2 are Meta's own "temporary issue" answers (HTTP 400 included); an Insights timeout keeps its own subcode.
+    [1, undefined, "providerUnavailable"],
+    [2, undefined, "providerUnavailable"],
+    [2, 1_504_038, "dataTooLarge"],
   ])("code %s / subcode %s is %s", (code, subCode, category) => {
     expect(classifyAdsProviderError(graphError(code, subCode)).category).toBe(
       category,

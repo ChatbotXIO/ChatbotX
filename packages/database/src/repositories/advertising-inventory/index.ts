@@ -1,3 +1,5 @@
 export * from "./discovery-repository"
+export * from "./insight-repository"
+export type { ClaimedRun } from "./owned-run"
 export * from "./repository"
 export * from "./sync-repository"

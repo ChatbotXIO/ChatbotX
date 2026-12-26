@@ -10,6 +10,7 @@ import { queueNames } from "../../lib/types"
 const AdsSyncJobAction = {
   discover: "discover",
   inventory: "inventory",
+  insights: "insights",
 } as const
 
 /** Finds the workspace's ad accounts on every connected network and plans their cadence. */
@@ -33,7 +34,23 @@ export type AdsSyncInventoryJobData = {
   }
 }
 
-export type AdsSyncJobData = AdsSyncDiscoverJobData | AdsSyncInventoryJobData
+/** One daily or hourly insights pass of one ad account. */
+export type AdsSyncInsightsJobData = {
+  type: typeof AdsSyncJobAction.insights
+  data: {
+    workspaceId: string
+    advertisingAccountId: string
+    /** `insightsDaily` or `insightsHourly`. */
+    kind: string
+    /** The queued pass of the account and kind: only the job carrying it may take the run. */
+    queueToken: string
+  }
+}
+
+export type AdsSyncJobData =
+  | AdsSyncDiscoverJobData
+  | AdsSyncInventoryJobData
+  | AdsSyncInsightsJobData
 
 const ADS_SYNC_ATTEMPTS = 3
 const ADS_SYNC_BACKOFF_MS = 30_000
@@ -62,6 +79,12 @@ export const adsSyncInventoryJobId = (
   queueToken: string,
 ): string => `ads-sync-inv-${advertisingAccountId}-${queueToken}`
 
+export const adsSyncInsightsJobId = (
+  advertisingAccountId: string,
+  kind: string,
+  queueToken: string,
+): string => `ads-sync-ins-${kind}-${advertisingAccountId}-${queueToken}`
+
 export const adsSyncDiscoverJobId = (
   workspaceId: string,
   token: string,
@@ -78,6 +101,24 @@ export const buildAdsSyncInventoryJob = (
   data: { type: AdsSyncJobAction.inventory, data },
   opts: {
     jobId: adsSyncInventoryJobId(data.advertisingAccountId, data.queueToken),
+  },
+})
+
+export const buildAdsSyncInsightsJob = (
+  data: AdsSyncInsightsJobData["data"],
+): {
+  name: typeof AdsSyncJobAction.insights
+  data: AdsSyncInsightsJobData
+  opts: { jobId: string }
+} => ({
+  name: AdsSyncJobAction.insights,
+  data: { type: AdsSyncJobAction.insights, data },
+  opts: {
+    jobId: adsSyncInsightsJobId(
+      data.advertisingAccountId,
+      data.kind,
+      data.queueToken,
+    ),
   },
 })
 

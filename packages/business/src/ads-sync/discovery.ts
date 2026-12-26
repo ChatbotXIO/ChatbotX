@@ -15,6 +15,8 @@ import {
   resolveSyncCredentials,
   type SyncCredentialByNetwork,
 } from "./enabled-networks"
+import { ADS_INSIGHTS_ADAPTERS } from "./insights/adapters"
+import { insightLineIdOf, planInsightCadences } from "./insights/planning"
 import { isAdsSyncEnabled } from "./keys"
 import {
   ConsumerCountPendingError,
@@ -396,6 +398,7 @@ async function planSyncStates(
       await advertisingInventoryRepository.ensureSyncStates(
         {
           workspaceId,
+          kind: "inventory",
           states: networkAccounts.map((account) => {
             const cadenceMinutes = cadenceByAccountId.get(account.id) ?? null
             return {
@@ -415,6 +418,7 @@ async function planSyncStates(
       )
     })
   }
+  await planInsightSyncStates(claim, syncCredentials, eligibleAccounts, now)
   await writeWhileClaimed(claim, async (tx) => {
     await advertisingInventoryRepository.parkSyncStatesExcept(
       {
@@ -424,6 +428,60 @@ async function planSyncStates(
       tx,
     )
   })
+}
+
+/** The insight lines (daily and hourly numbers) of every eligible account, planned against what is left of the budget after the inventory. */
+async function planInsightSyncStates(
+  claim: DiscoveryClaim,
+  syncCredentials: SyncCredentialByNetwork,
+  eligibleAccounts: Awaited<ReturnType<typeof listEligibleAccounts>>,
+  now: Date,
+): Promise<void> {
+  const { workspaceId } = claim
+  for (const [network, credentialId] of syncCredentials) {
+    const networkAccounts = eligibleAccounts.filter(
+      (account) => account.network === network,
+    )
+    if (networkAccounts.length === 0) {
+      continue
+    }
+    const cadenceByLineId = await planInsightCadences({
+      workspaceId,
+      network,
+      credentialId,
+      accounts: networkAccounts,
+    })
+    for (const kind of ["insightsDaily", "insightsHourly"] as const) {
+      const hasHourlyLevel = ADS_INSIGHTS_ADAPTERS[network].hourlyLevel !== null
+      if (kind === "insightsHourly" && !hasHourlyLevel) {
+        continue
+      }
+      await writeWhileClaimed(claim, async (tx) => {
+        await advertisingInventoryRepository.ensureSyncStates(
+          {
+            workspaceId,
+            kind,
+            states: networkAccounts.map((account) => {
+              const cadenceMinutes =
+                cadenceByLineId.get(insightLineIdOf(account.id, kind)) ?? null
+              return {
+                advertisingAccountId: account.id,
+                cadenceMinutes,
+                nextSyncAt:
+                  cadenceMinutes === null
+                    ? now
+                    : new Date(
+                        now.getTime() +
+                          getJitterMinutes(account.id, cadenceMinutes) * 60_000,
+                      ),
+              }
+            }),
+          },
+          tx,
+        )
+      })
+    }
+  }
 }
 
 /** A postponed listing (a closed gate) is tried again when the gate says, at least a minute and at most an hour later. */

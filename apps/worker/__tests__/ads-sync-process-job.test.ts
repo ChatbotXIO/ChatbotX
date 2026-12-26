@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   discover: vi.fn().mockResolvedValue(true),
   runInventory: vi.fn().mockResolvedValue(true),
+  runInsights: vi.fn().mockResolvedValue(true),
 }))
 
 vi.mock("@chatbotx.io/business/ads-sync", () => ({
   adsSyncService: {
     discover: mocks.discover,
     runInventory: mocks.runInventory,
+    runInsights: mocks.runInsights,
   },
 }))
 
@@ -33,6 +35,25 @@ describe("processAdsSyncJob", () => {
     expect(mocks.runInventory).toHaveBeenCalledWith({
       workspaceId: "w1",
       advertisingAccountId: "42",
+      queueToken: "tok",
+    })
+  })
+
+  test("an insights job hands its kind and the queued pass token to the service", async () => {
+    await processAdsSyncJob({
+      type: "insights",
+      data: {
+        workspaceId: "w1",
+        advertisingAccountId: "42",
+        kind: "insightsHourly",
+        queueToken: "tok",
+      },
+    })
+
+    expect(mocks.runInsights).toHaveBeenCalledWith({
+      workspaceId: "w1",
+      advertisingAccountId: "42",
+      kind: "insightsHourly",
       queueToken: "tok",
     })
   })

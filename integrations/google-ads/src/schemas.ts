@@ -194,6 +194,25 @@ export type GoogleAdsLevelMetricsRead = {
   rows: GoogleAdsLevelMetrics[]
 }
 
+/** Which numbers an insights read returns: a day per ad, or an hour per ad group (Google has no `segments.hour` on ads). */
+export type GoogleAdsInsightGrain = "daily" | "hourly"
+
+/** One entity in one account-local day (or hour); cost in micros, conversions fractional. */
+export type GoogleAdsInsightRow = {
+  /** Ad group id (hourly) or `adGroupId~adId` (daily), as the inventory keys them. */
+  entityKey: string
+  /** `YYYY-MM-DD` in the account's time zone. */
+  date: string
+  /** 0-23 for hourly, null for daily. */
+  hour: number | null
+  costMicros: number
+  impressions: number
+  clicks: number
+  conversions: number
+  conversionsValue: number
+  allConversions: number
+}
+
 /** One day of one conversion action as Google reports it (by conversion date, the basis ChatbotX counts by). */
 export type GoogleAdsConversionReportRow = {
   date: string
@@ -277,6 +296,8 @@ export const searchStreamResponseSchema = z.array(
             .object({
               recommendationType: z.string().optional(),
               date: z.string().optional(),
+              // 0-23, set when the query selects `segments.hour` (proto3 JSON leaves hour 0 out).
+              hour: z.number().optional(),
               conversionAction: z.string().optional(),
               conversionActionName: z.string().optional(),
               conversionActionCategory: z.string().optional(),
@@ -571,6 +592,23 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsLevelMetricsRead
+  >
+  /**
+   * Daily numbers per ad, or hourly numbers per ad group, over a range (one
+   * SearchStream). Up to `GOOGLE_ADS_LEVEL_ROW_LIMIT + 1` rows: one more than
+   * the limit means the read was cut.
+   */
+  getInsightRows: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        grain: GoogleAdsInsightGrain
+        from: string
+        to: string
+      }
+    },
+    GoogleAdsInsightRow[]
   >
   getLevelPurchases: Handler<
     {

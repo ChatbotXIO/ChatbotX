@@ -106,3 +106,21 @@ export const advertisingSyncJobStatuses = z.enum([
 export type AdvertisingSyncJobStatus = z.infer<
   typeof advertisingSyncJobStatuses
 >
+
+/**
+ * The level a stored insight row describes. Ad level for every network that
+ * offers it; Google's hourly numbers stop at the ad group (`adSet`), the
+ * finest level its API gives them (`segments.hour` is not selectable on ads).
+ */
+export const advertisingInsightLevels = z.enum(["ad", "adSet"])
+export type AdvertisingInsightLevel = z.infer<typeof advertisingInsightLevels>
+
+export const advertisingInsightGrains = z.enum(["daily", "hourly"])
+export type AdvertisingInsightGrain = z.infer<typeof advertisingInsightGrains>
+
+/**
+ * Version of the stored metric set. A coverage row belongs to one version; a
+ * reader trusts only the rows and the manifest of the version it knows, so a
+ * change of what a column means never mixes with older rows.
+ */
+export const ADVERTISING_INSIGHT_METRIC_SET_VERSION = 1

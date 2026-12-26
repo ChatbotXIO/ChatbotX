@@ -1,6 +1,7 @@
 import { advertisingNetworks } from "@chatbotx.io/database/partials"
 import {
   advertisingDiscoveryRepository,
+  advertisingInsightRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
 } from "@chatbotx.io/database/repositories"
@@ -8,6 +9,7 @@ import {
   adsSyncInventoryJobId,
   adsSyncQueue,
   buildAdsSyncDiscoverJob,
+  buildAdsSyncInsightsJob,
   buildAdsSyncInventoryJob,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../logger"
@@ -20,6 +22,8 @@ import {
 import { adsSyncException } from "./errors"
 import { getSyncHealthState } from "./health"
 import { forgetHealthSnapshots, loadHealthSnapshot } from "./health-snapshot"
+import { runInsights } from "./insights/run"
+import { subtractUtcMonths } from "./insights/time"
 import { runInventory } from "./inventory-run"
 import { isAdsSyncEnabled } from "./keys"
 import { refreshConsumerCounts } from "./planning"
@@ -59,6 +63,17 @@ const STALE_AFTER_MS = 2 * DAY_MS
 /** Jobs waiting for a pass nobody runs (their network is switched off) are cancelled after this long. */
 const STRANDED_JOB_AFTER_MS = HOUR_MS
 const ALL_NETWORKS = advertisingNetworks.options
+/** The oldest instant each grain of stored insights is kept to (the policies of the migration: 25 calendar months, 90 days). */
+const INSIGHT_RETENTION_FLOORS = [
+  {
+    grain: "daily",
+    floorAt: (now: Date) => subtractUtcMonths(now, 25),
+  },
+  {
+    grain: "hourly",
+    floorAt: (now: Date) => new Date(now.getTime() - 90 * DAY_MS),
+  },
+] as const
 
 const toIsoOrNull = (date: Date | null): string | null =>
   date?.toISOString() ?? null
@@ -116,12 +131,17 @@ const MAX_ENQUEUE_ATTEMPTS = 3
  * after it was read, it is read again (bounded); a Redis error on the read
  * propagates, and so does an action that keeps failing on an unchanged job.
  */
-async function enqueueInventoryJob(input: {
+async function enqueueSyncJob(input: {
   workspaceId: string
   advertisingAccountId: string
+  kind: string
   queueToken: string
 }): Promise<void> {
-  const job = buildAdsSyncInventoryJob(input)
+  const { kind, ...pass } = input
+  const job =
+    kind === "inventory"
+      ? buildAdsSyncInventoryJob(pass)
+      : buildAdsSyncInsightsJob({ ...pass, kind })
   let lastError: unknown = null
   for (let attempt = 0; attempt < MAX_ENQUEUE_ATTEMPTS; attempt += 1) {
     const queuedJob = await adsSyncQueue.getJob(job.opts.jobId)
@@ -158,13 +178,14 @@ async function enqueueInventoryJob(input: {
  * scanner queues it again when it expires (one account never stops a batch,
  * and a "Sync now" never fails after its job was created).
  */
-async function tryEnqueueInventoryJob(input: {
+async function tryEnqueueSyncJob(input: {
   workspaceId: string
   advertisingAccountId: string
+  kind: string
   queueToken: string
 }): Promise<void> {
   try {
-    await enqueueInventoryJob(input)
+    await enqueueSyncJob(input)
   } catch (err) {
     logger.warn(
       {
@@ -227,10 +248,11 @@ export const adsSyncService = {
   async scan(now: Date = new Date()): Promise<{
     discoveries: number
     inventories: number
+    insights: number
   }> {
     const configuredNetworks = await listNetworksConfiguredAnywhere()
     if (configuredNetworks.length === 0) {
-      return { discoveries: 0, inventories: 0 }
+      return { discoveries: 0, inventories: 0, insights: 0 }
     }
     const queuedDiscoveries = await advertisingDiscoveryRepository.queueDue({
       limit: DISCOVERY_BATCH_SIZE,
@@ -247,18 +269,21 @@ export const adsSyncService = {
       stalledBefore: new Date(now.getTime() - STALLED_AFTER_MS),
     })
     for (const queuedPass of queuedPasses) {
-      await tryEnqueueInventoryJob(queuedPass)
+      await tryEnqueueSyncJob(queuedPass)
     }
     // The one fleet-wide count per network per minute the planners read.
     await refreshConsumerCounts(configuredNetworks)
     return {
       discoveries: queuedDiscoveries.length,
-      inventories: queuedPasses.length,
+      inventories: queuedPasses.filter((pass) => pass.kind === "inventory")
+        .length,
+      insights: queuedPasses.filter((pass) => pass.kind !== "inventory").length,
     }
   },
 
   discover: discoverWorkspace,
   runInventory,
+  runInsights,
 
   /**
    * Hourly: seeds the discovery rows of new connections and prunes those of
@@ -311,6 +336,19 @@ export const adsSyncService = {
         deadlineMs,
       ),
       runStepUntilDrained(() => purgeDeletedAccounts(now), deadlineMs),
+      // The stored insights' claim follows the retention policies (they drop whole chunks on their own).
+      ...INSIGHT_RETENTION_FLOORS.map(({ grain, floorAt }) =>
+        runStepUntilDrained(
+          toCountedStep(() =>
+            advertisingInsightRepository.clipCoverage({
+              grain,
+              floor: floorAt(now),
+              limit: CLEANUP_BATCH_SIZE,
+            }),
+          ),
+          deadlineMs,
+        ),
+      ),
       // Accounts whose stored credential is not the one their workspace resolves now (a credential
       // change's batch skipped a locked row or stopped at its cap, or a listing wrote an older credential).
       ...ALL_NETWORKS.map((network) =>
@@ -405,9 +443,10 @@ export const adsSyncService = {
       case "queued":
       case "joined": {
         // The same job id for the same pass: a scan and this request never make two.
-        await tryEnqueueInventoryJob({
+        await tryEnqueueSyncJob({
           workspaceId: input.workspaceId,
           advertisingAccountId: account.id,
+          kind: "inventory",
           queueToken: requestResult.queueToken,
         })
         const job = await advertisingSyncRepository.findJob({

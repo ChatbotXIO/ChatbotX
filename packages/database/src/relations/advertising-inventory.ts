@@ -30,6 +30,17 @@ export const advertisingInventoryRelations = defineRelationsPart(
         from: r.advertisingAccountModel.id,
         to: r.advertisingSyncStateModel.advertisingAccountId,
       }),
+      insightCoverages: r.many.advertisingInsightCoverageModel({
+        from: r.advertisingAccountModel.id,
+        to: r.advertisingInsightCoverageModel.advertisingAccountId,
+      }),
+    },
+    advertisingInsightCoverageModel: {
+      account: r.one.advertisingAccountModel({
+        from: r.advertisingInsightCoverageModel.advertisingAccountId,
+        to: r.advertisingAccountModel.id,
+        optional: false,
+      }),
     },
     advertisingAccountAccessModel: {
       account: r.one.advertisingAccountModel({

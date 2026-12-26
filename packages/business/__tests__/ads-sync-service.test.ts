@@ -42,6 +42,7 @@ vi.mock("../src/ads-sync/keys", () => ({
 }))
 vi.mock("../src/ads-sync/discovery", () => ({ discoverWorkspace: vi.fn() }))
 vi.mock("../src/ads-sync/inventory-run", () => ({ runInventory: vi.fn() }))
+vi.mock("../src/ads-sync/insights/run", () => ({ runInsights: vi.fn() }))
 vi.mock("../src/ads-sync/planning", () => ({
   refreshConsumerCounts: state.refreshConsumerCounts,
 }))
@@ -59,9 +60,21 @@ vi.mock("@chatbotx.io/worker-config", () => ({
       jobId: `ads-sync-inv-${data.advertisingAccountId}-${data.queueToken}`,
     },
   }),
+  buildAdsSyncInsightsJob: (data: {
+    advertisingAccountId: string
+    kind: string
+    queueToken: string
+  }) => ({
+    name: "insights",
+    data: { type: "insights", data },
+    opts: {
+      jobId: `ads-sync-ins-${data.kind}-${data.advertisingAccountId}-${data.queueToken}`,
+    },
+  }),
   buildAdsSyncDiscoverJob: vi.fn(),
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingInsightRepository: { clipCoverage: vi.fn() },
   advertisingDiscoveryRepository: {
     queueDue: () => Promise.resolve([]),
     listForWorkspace: () => Promise.resolve(state.discoveries),
@@ -212,8 +225,21 @@ describe("queue job of a queued pass", () => {
     id: "s1",
     workspaceId: "w1",
     advertisingAccountId: "acc-1",
+    kind: "inventory",
     queueToken: "tok-1",
   }
+
+  test("a due insights pass gets an insights queue job of its own kind, never an inventory one", async () => {
+    state.getJob.mockResolvedValue(undefined)
+    state.due = [{ ...expiredQueuedPass, kind: "insightsHourly" }]
+    await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+      inventories: 0,
+      insights: 1,
+    })
+    expect(state.add).toHaveBeenCalledWith("insights", expect.anything(), {
+      jobId: "ads-sync-ins-insightsHourly-acc-1-tok-1",
+    })
+  })
 
   test("a pass whose job failed every attempt before it could claim (database down) runs again once the scanner re-queues it: the kept job is retried with its attempts reset, not re-added under its taken id", async () => {
     const failedQueueJob = queueJobInState("failed")
@@ -288,6 +314,7 @@ describe("queue job of a queued pass", () => {
     await expect(adsSyncService.scan(NOW)).resolves.toEqual({
       discoveries: 0,
       inventories: 2,
+      insights: 0,
     })
     expect(state.add).toHaveBeenCalledWith("inventory", expect.anything(), {
       jobId: "ads-sync-inv-acc-2-tok-1",

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import {
   buildAdsSyncDiscoverJob,
+  buildAdsSyncInsightsJob,
   buildAdsSyncInventoryJob,
 } from "../src/queues/ads-sync"
 
@@ -39,5 +40,19 @@ describe("ads sync jobs", () => {
 
     expect(job.opts.jobId).toBe("ads-sync-discover-w1-tok")
     expect(job.data.data.token).toBe("tok")
+  })
+
+  test("the daily and the hourly pass of one account are two jobs, and neither is the inventory pass", () => {
+    const data = {
+      workspaceId: "w1",
+      advertisingAccountId: "42",
+      queueToken: "tok",
+    }
+    const daily = buildAdsSyncInsightsJob({ ...data, kind: "insightsDaily" })
+    const hourly = buildAdsSyncInsightsJob({ ...data, kind: "insightsHourly" })
+
+    expect(daily.opts.jobId).not.toBe(hourly.opts.jobId)
+    expect(daily.opts.jobId).not.toBe(buildAdsSyncInventoryJob(data).opts.jobId)
+    expect(daily.opts.jobId).not.toContain(":")
   })
 })

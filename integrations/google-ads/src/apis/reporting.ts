@@ -5,6 +5,8 @@ import type {
   GoogleAdsCustomerSummary,
   GoogleAdsEntity,
   GoogleAdsEntityRef,
+  GoogleAdsInsightGrain,
+  GoogleAdsInsightRow,
   GoogleAdsInventoryEntity,
   GoogleAdsLevelMetrics,
   GoogleAdsLevelMetricsRead,
@@ -165,6 +167,28 @@ function levelPurchasesQuery(
     "metrics.conversions_value",
   ]
   return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${dateRange(range)} AND segments.conversion_action_category = 'PURCHASE' ${LIMIT}`
+}
+
+/**
+ * Stored insights (docs only, not checked on a real account): one row per ad
+ * and day, or per ad group and hour (`segments.hour` is not available on
+ * ads). `segments.date` is in the customer's time zone. Google leaves out the
+ * rows whose metrics are all zero once a date is selected, so an entity
+ * absent from the answer had no delivery that day. Purchase-category
+ * conversions need a second query (a conversion segment cannot sit next to
+ * cost) and are not part of this read.
+ */
+function insightsQuery(
+  grain: GoogleAdsInsightGrain,
+  range: { from: string; to: string },
+): string {
+  requireReportRange(range)
+  const fields =
+    grain === "daily"
+      ? ["ad_group.id", "ad_group_ad.ad.id", "segments.date"]
+      : ["ad_group.id", "segments.date", "segments.hour"]
+  const from = grain === "daily" ? FROM.ad : FROM.adGroup
+  return `SELECT ${[...fields, "customer.currency_code", "customer.time_zone", ...DELIVERY_METRICS].join(", ")} FROM ${from} WHERE ${dateRange(range)} ${LIMIT}`
 }
 
 const adKeyOf = (adGroupId: string, adId: string) => `${adGroupId}~${adId}`
@@ -421,5 +445,44 @@ export const getLevelPurchases = async (
           },
         ]
       : []
+  })
+}
+
+export const getInsightRows = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+  input: { grain: GoogleAdsInsightGrain; range: { from: string; to: string } },
+): Promise<GoogleAdsInsightRow[]> => {
+  const results = await searchStream(
+    credentials,
+    customerId,
+    insightsQuery(input.grain, input.range),
+  )
+  return results.flatMap((row): GoogleAdsInsightRow[] => {
+    const date = row.segments?.date
+    const adGroupId = row.adGroup?.id
+    if (!(date && adGroupId)) {
+      return []
+    }
+    if (input.grain === "daily" && !row.adGroupAd) {
+      return []
+    }
+    const metrics = row.metrics
+    return [
+      {
+        entityKey: row.adGroupAd
+          ? adKeyOf(adGroupId, row.adGroupAd.ad.id)
+          : adGroupId,
+        date,
+        // Proto3 JSON leaves hour 0 out.
+        hour: input.grain === "hourly" ? (row.segments?.hour ?? 0) : null,
+        costMicros: numberOr(metrics?.costMicros, 0),
+        impressions: numberOr(metrics?.impressions, 0),
+        clicks: numberOr(metrics?.clicks, 0),
+        conversions: metrics?.conversions ?? 0,
+        conversionsValue: metrics?.conversionsValue ?? 0,
+        allConversions: metrics?.allConversions ?? 0,
+      },
+    ]
   })
 }

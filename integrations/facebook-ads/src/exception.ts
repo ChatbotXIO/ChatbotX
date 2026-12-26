@@ -316,6 +316,10 @@ const ERROR_CATEGORY_BY_KEY: Readonly<
   // Meta: "Permission not granted or removed" (Graph API error handling): the grant is gone, so it is never retried by itself.
   "10": "permissionMissing",
   "100/1487534": "dataTooLarge",
+  // Meta's error reference: 1 "API Unknown" and 2 "API Service" are temporary issues; the exact keys above
+  // (`2/1504038`, an Insights timeout) win for their own subcode.
+  "1": "providerUnavailable",
+  "2": "providerUnavailable",
   // Insights timeouts: "Your request timed out. Try a smaller date range, fetch less data" (Meta's Insights error codes).
   "100/1504018": "dataTooLarge",
   "2/1504038": "dataTooLarge",

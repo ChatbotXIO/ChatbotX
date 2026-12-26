@@ -46,11 +46,11 @@ import {
 const MICROS_SCALE = 6
 
 /** A customer id with or without dashes (`123-456-7890`). */
-const stripNonDigits = (customerId: string): string =>
+export const stripNonDigits = (customerId: string): string =>
   customerId.replaceAll(/\D/g, "")
 
 /** A call plus the effective credential its admission is charged to. */
-type AdmittedGoogleCall = GoogleCall & { credentialId: string }
+export type AdmittedGoogleCall = GoogleCall & { credentialId: string }
 
 type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
 
@@ -59,7 +59,7 @@ type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
  * budget at the caller's class ceiling); the read itself is NOT charged again
  * by `chargedGoogleRead`. A counted request Google refuses stays counted.
  */
-async function sendAdmittedRequest<T>(
+export async function sendAdmittedRequest<T>(
   call: AdmittedGoogleCall,
   jobClass: BulkJobClass,
   heartbeat: () => Promise<void>,
@@ -89,7 +89,7 @@ async function sendAdmittedRequest<T>(
   }
 }
 
-async function loadGoogleCall(
+export async function loadGoogleCall(
   workspaceId: string,
 ): Promise<{ call: GoogleCall } | { failure: ReadFailure }> {
   const integration = await googleReportingIntegrationOf(workspaceId)

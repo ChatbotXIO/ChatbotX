@@ -14,6 +14,7 @@ import {
 import type {
   AdvertisingNetwork,
   AdvertisingSyncErrorCategory,
+  AdvertisingSyncKind,
   AdvertisingSyncWaitReason,
 } from "../../partials"
 import {
@@ -27,6 +28,8 @@ import {
   advertisingSyncStateModel,
 } from "../../schema"
 import { workspaceRepository } from "../workspace/repository"
+import { advertisingInsightRepository } from "./insight-repository"
+import { type ClaimedRun, ownedRunCondition } from "./owned-run"
 import {
   INVENTORY_UPSERT_BATCH_SIZE,
   type InventoryAdRow,
@@ -35,6 +38,9 @@ import {
   TOMBSTONE_MIN_GAP_MS,
 } from "./repository"
 import { splitIntoBatches } from "./split-into-batches"
+
+/** Days of stored buckets one account-deletion slice removes per table (bounded; the next call continues). */
+const ACCOUNT_INSIGHT_SLICE_DAYS = 14
 
 /** Everything that points at an account, children before parents (the order the cascade would take). */
 const ACCOUNT_LEAF_TABLES = [
@@ -103,14 +109,6 @@ const budgetConflictUpdate = () => ({
   endAt: sql`excluded."endAt"`,
 })
 
-type ClaimedRun = {
-  workspaceId: string
-  advertisingAccountId: string
-  claimToken: string
-  generation: number
-  now: Date
-}
-
 export type InventoryPassInput = ClaimedRun & {
   /** True only when every edge was read to its end by a source that still had access. */
   isComplete: boolean
@@ -122,19 +120,6 @@ export type InventoryPassInput = ClaimedRun & {
 export type InventoryPassResult =
   | { applied: true; tombstonedCount: number }
   | { applied: false }
-
-/** A sync-state row the worker owns: token on the row, running, same generation. */
-const ownedRunCondition = (pass: ClaimedRun) =>
-  and(
-    eq(
-      advertisingSyncStateModel.advertisingAccountId,
-      pass.advertisingAccountId,
-    ),
-    eq(advertisingSyncStateModel.kind, "inventory"),
-    eq(advertisingSyncStateModel.claimToken, pass.claimToken),
-    eq(advertisingSyncStateModel.status, "running"),
-    eq(advertisingSyncStateModel.currentGeneration, pass.generation),
-  )
 
 export type CreateSyncJobInput = {
   workspaceId: string
@@ -195,6 +180,7 @@ export type QueuedPass = {
   id: string
   workspaceId: string
   advertisingAccountId: string
+  kind: AdvertisingSyncKind
   queueToken: string
 }
 
@@ -261,12 +247,11 @@ export const advertisingSyncRepository = {
             workspaceId: advertisingSyncStateModel.workspaceId,
             advertisingAccountId:
               advertisingSyncStateModel.advertisingAccountId,
+            kind: advertisingSyncStateModel.kind,
             queueToken: advertisingSyncStateModel.queueToken,
           })
           .from(advertisingSyncStateModel)
-          .where(
-            and(eq(advertisingSyncStateModel.kind, "inventory"), condition),
-          )
+          .where(condition)
           .orderBy(orderColumn, advertisingSyncStateModel.id)
           .limit(input.batchSize)
           .for("update", { skipLocked: true })
@@ -310,7 +295,10 @@ export const advertisingSyncRepository = {
             updatedAt: input.now,
           })
           .where(eq(advertisingSyncStateModel.id, row.id))
-        await adoptWaitingJobs(client, row, queueToken)
+        // Async jobs ask for an inventory pass only: another kind's pass never takes them over.
+        if (row.kind === "inventory") {
+          await adoptWaitingJobs(client, row, queueToken)
+        }
         queuedPasses.push({ ...row, queueToken })
       }
       for (const row of expiredQueuedStates) {
@@ -334,6 +322,8 @@ export const advertisingSyncRepository = {
   async claimRun(
     input: {
       advertisingAccountId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       queueToken: string
       claimToken: string
       now: Date
@@ -359,7 +349,7 @@ export const advertisingSyncRepository = {
             advertisingSyncStateModel.advertisingAccountId,
             input.advertisingAccountId,
           ),
-          eq(advertisingSyncStateModel.kind, "inventory"),
+          eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
           eq(advertisingSyncStateModel.status, "queued"),
           eq(advertisingSyncStateModel.queueToken, input.queueToken),
         ),
@@ -476,7 +466,10 @@ export const advertisingSyncRepository = {
             ),
           )
       }
-      if (input.jobSettlement?.status === "requeued") {
+      // Only the inventory pass serves the async jobs a person or agent asked for.
+      const jobSettlement =
+        (input.kind ?? "inventory") === "inventory" ? input.jobSettlement : null
+      if (jobSettlement?.status === "requeued") {
         await client
           .update(advertisingSyncJobModel)
           // The pass these jobs waited for is over: they wait for the next one (it will adopt them).
@@ -496,20 +489,20 @@ export const advertisingSyncRepository = {
               eq(advertisingSyncJobModel.status, "running"),
             ),
           )
-      } else if (input.jobSettlement) {
+      } else if (jobSettlement) {
         await client
           .update(advertisingSyncJobModel)
           .set({
-            status: input.jobSettlement.status,
+            status: jobSettlement.status,
             finishedAt: input.now,
             updatedAt: input.now,
             errorCategory:
-              input.jobSettlement.status === "failed"
-                ? input.jobSettlement.errorCategory
+              jobSettlement.status === "failed"
+                ? jobSettlement.errorCategory
                 : null,
-            ...(input.jobSettlement.objectCount === undefined
+            ...(jobSettlement.objectCount === undefined
               ? {}
-              : { objectCount: input.jobSettlement.objectCount }),
+              : { objectCount: jobSettlement.objectCount }),
           })
           .where(
             and(
@@ -912,6 +905,8 @@ export const advertisingSyncRepository = {
     input: {
       workspaceId: string
       advertisingAccountId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       queueToken: string
       now: Date
     },
@@ -934,13 +929,16 @@ export const advertisingSyncRepository = {
               advertisingSyncStateModel.advertisingAccountId,
               input.advertisingAccountId,
             ),
-            eq(advertisingSyncStateModel.kind, "inventory"),
+            eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
             eq(advertisingSyncStateModel.status, "queued"),
             eq(advertisingSyncStateModel.queueToken, input.queueToken),
           ),
         )
         .returning({ id: advertisingSyncStateModel.id })
-      if (retiredStates.length === 0) {
+      if (
+        retiredStates.length === 0 ||
+        (input.kind ?? "inventory") !== "inventory"
+      ) {
         return
       }
       // A queued pass's demand is the queued jobs carrying its token (adopted when it was queued).
@@ -1137,6 +1135,26 @@ export const advertisingSyncRepository = {
           )
         `)
         deleted += result.rowCount ?? 0
+      }
+      // The bucket hypertables have no foreign key to cascade: drained here, oldest slice first.
+      deleted += await advertisingInsightRepository.deleteAccountSlice(
+        {
+          workspaceId: input.workspaceId,
+          advertisingAccountId: input.advertisingAccountId,
+          sliceDays: ACCOUNT_INSIGHT_SLICE_DAYS,
+        },
+        client,
+      )
+      if (
+        await advertisingInsightRepository.hasAccountRows(
+          {
+            workspaceId: input.workspaceId,
+            advertisingAccountId: input.advertisingAccountId,
+          },
+          client,
+        )
+      ) {
+        return { gone: false, deleted }
       }
       for (const table of ACCOUNT_DEPENDENT_TABLES) {
         const remainingRows = await client.execute<Record<string, unknown>>(sql`

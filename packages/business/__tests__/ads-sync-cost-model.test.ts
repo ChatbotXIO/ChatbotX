@@ -1,12 +1,17 @@
 import { describe, expect, test } from "vitest"
 import {
   CADENCE_MINUTES,
+  countDailyHourlyInsightOperations,
+  countDailyInsightOperations,
   countDailyOperations,
   countInventoryRunOperations,
+  DAILY_INSIGHT_CADENCE_TIERS,
   fairInventoryDailyBudget,
   getJitterMinutes,
+  HOURLY_INSIGHT_CADENCE_TIERS,
   PER_WINDOW_BUDGETS,
   perWindowInventoryBudgets,
+  planCadenceLines,
   planCadences,
   sharedCapInventoryBudgets,
 } from "../src/ads-sync/cost-model"
@@ -118,5 +123,72 @@ describe("ads sync cost model", () => {
 
   test("jitter stays under a quarter of the cadence", () => {
     expect(getJitterMinutes("acc-1", 60)).toBeLessThan(15)
+  })
+})
+
+describe("insight cadence lines", () => {
+  const dailyLine = (accountKey: string, lastUsedAt: number) => ({
+    id: `${accountKey}:daily`,
+    lastUsedAt,
+    tiers: DAILY_INSIGHT_CADENCE_TIERS,
+    costPerDay: (cadenceMinutes: number) =>
+      countDailyInsightOperations("meta", cadenceMinutes),
+  })
+  const hourlyLine = (accountKey: string, lastUsedAt: number) => ({
+    id: `${accountKey}:hourly`,
+    lastUsedAt,
+    tiers: HOURLY_INSIGHT_CADENCE_TIERS,
+    isOptional: true,
+    costPerDay: (cadenceMinutes: number) =>
+      countDailyHourlyInsightOperations("meta", cadenceMinutes),
+  })
+
+  test("from a daily cadence on, every run reads the whole correction window; faster, one correction a day is added", () => {
+    // Meta: a recent read is 4 operations, a correction-sized read 32.
+    expect(countDailyInsightOperations("meta", 1440)).toBe(36)
+    expect(countDailyInsightOperations("meta", 60)).toBe(
+      Math.ceil((24 * 4 + 32) * 1.1),
+    )
+    expect(countDailyInsightOperations("meta", 10_080)).toBe(6)
+  })
+
+  test("every daily line gets its floor before any hourly line gets anything, whoever was used last", () => {
+    const dailyFloor = countDailyInsightOperations("meta", 10_080)
+    const cadences = planCadenceLines({
+      dailyBudget: dailyFloor * 3 + 5,
+      lines: [
+        hourlyLine("a", 3),
+        dailyLine("a", 3),
+        dailyLine("b", 2),
+        dailyLine("c", 1),
+      ],
+    })
+    expect(cadences.get("a:hourly")).toBeNull()
+    for (const account of ["a", "b", "c"]) {
+      expect(cadences.get(`${account}:daily`)).not.toBeNull()
+    }
+  })
+
+  test("the most recently used account gets the faster cadence with what is left", () => {
+    const cadences = planCadenceLines({
+      dailyBudget: 200,
+      lines: [dailyLine("old", 1), dailyLine("new", 9)],
+    })
+    expect(cadences.get("new:daily")).toBeLessThan(
+      cadences.get("old:daily") ?? 0,
+    )
+  })
+
+  test("a line that does not fit even at its slowest tier waits, and an unlimited budget gives everyone the fastest", () => {
+    expect(
+      planCadenceLines({ dailyBudget: 1, lines: [dailyLine("a", 1)] }).get(
+        "a:daily",
+      ),
+    ).toBeNull()
+    expect(
+      planCadenceLines({ dailyBudget: null, lines: [dailyLine("a", 1)] }).get(
+        "a:daily",
+      ),
+    ).toBe(60)
   })
 })

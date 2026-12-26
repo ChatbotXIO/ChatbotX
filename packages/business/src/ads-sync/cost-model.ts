@@ -80,7 +80,7 @@ const MINUTES_PER_DAY = 1440
 /** Operations per day of an account run every `cadence` minutes. */
 export const countDailyOperations = (
   runOperations: number,
-  cadenceMinutes: CadenceMinutes,
+  cadenceMinutes: number,
 ): number =>
   Math.ceil(
     (MINUTES_PER_DAY / cadenceMinutes) * runOperations * (1 + RETRY_ALLOWANCE),
@@ -107,15 +107,18 @@ export function fairInventoryDailyBudget(input: {
 }
 
 /** What a windowed network (our own counter per window) lets the `inventory` class use per day: `[workspace share, whole credential]`. */
-export function perWindowInventoryBudgets(budget: {
-  windowSeconds: number
-  credentialOperations: number
-}): { workspaceBudget: number; credentialBudget: number } {
+export function perWindowInventoryBudgets(
+  budget: {
+    windowSeconds: number
+    credentialOperations: number
+  },
+  jobClass: BulkJobClass = "inventory",
+): { workspaceBudget: number; credentialBudget: number } {
   const windowsPerDay = 86_400 / budget.windowSeconds
   const credentialBudget = Math.floor(
     budget.credentialOperations *
       windowsPerDay *
-      CEILING_SHARE_BY_CLASS.inventory,
+      CEILING_SHARE_BY_CLASS[jobClass],
   )
   return {
     workspaceBudget: Math.floor(credentialBudget * WORKSPACE_BUDGET_SHARE),
@@ -130,12 +133,13 @@ export function perWindowInventoryBudgets(budget: {
 export function sharedCapInventoryBudgets(input: {
   dailyCap: number | null
   workspaceShare: number
+  jobClass?: BulkJobClass
 }): { workspaceBudget: number; credentialBudget: number } | null {
   if (input.dailyCap === null) {
     return null
   }
   const credentialBudget = Math.floor(
-    input.dailyCap * CEILING_SHARE_BY_CLASS.inventory,
+    input.dailyCap * CEILING_SHARE_BY_CLASS[input.jobClass ?? "inventory"],
   )
   return {
     workspaceBudget: Math.floor(credentialBudget * input.workspaceShare),
@@ -150,68 +154,159 @@ export type CadenceCandidate = {
 }
 
 /**
- * Cadence per account, chosen from the budget that can be afforded: every
- * account first gets the slowest cadence (daily, the floor that is always
- * affordable when the budget holds the account cap), then the most recently
- * used accounts are upgraded one step at a time while the budget allows.
- * Accounts that do not fit even daily get `null` (waiting, never failing).
- * `null` budget (unlimited) gives everyone the fastest cadence.
+ * One thing to schedule at a cadence: an account's inventory, or one of its
+ * insight products. `tiers` run fastest to slowest; the slowest is the floor.
+ * A line the budget cannot fit even at its floor waits (`null`).
+ */
+export type CadenceLine = {
+  id: string
+  /** Last time the account was used, epoch ms. */
+  lastUsedAt: number
+  tiers: readonly number[]
+  /** Operations a day at this cadence, retries included. */
+  costPerDay(cadenceMinutes: number): number
+  /** An optional line is funded only after every required line has its floor (e.g. hourly numbers after the daily ones). */
+  isOptional?: boolean
+}
+
+/**
+ * Cadence per line, chosen from the budget that can be afforded: every
+ * required line first gets its slowest tier, then the optional ones, in
+ * order of recency of use; then lines are upgraded one tier at a time, most
+ * recently used first, while the budget allows. `null` budget (unlimited)
+ * gives everyone the fastest tier. A line that does not fit gets `null`.
+ */
+export function planCadenceLines(input: {
+  lines: readonly CadenceLine[]
+  dailyBudget: number | null
+}): Map<string, number | null> {
+  const cadenceByLineId = new Map<string, number | null>()
+  const linesByRecency = [...input.lines].sort(
+    (a, b) => b.lastUsedAt - a.lastUsedAt || a.id.localeCompare(b.id),
+  )
+  if (input.dailyBudget === null) {
+    for (const line of linesByRecency) {
+      cadenceByLineId.set(line.id, line.tiers[0] ?? null)
+    }
+    return cadenceByLineId
+  }
+  let remainingBudget = input.dailyBudget
+  const floorOrder = [
+    ...linesByRecency.filter((line) => !line.isOptional),
+    ...linesByRecency.filter((line) => line.isOptional),
+  ]
+  for (const line of floorOrder) {
+    const floorTier = line.tiers.at(-1)
+    const floorCost =
+      floorTier === undefined ? null : line.costPerDay(floorTier)
+    if (
+      floorTier !== undefined &&
+      floorCost !== null &&
+      remainingBudget >= floorCost
+    ) {
+      cadenceByLineId.set(line.id, floorTier)
+      remainingBudget -= floorCost
+    } else {
+      cadenceByLineId.set(line.id, null)
+    }
+  }
+  for (const line of linesByRecency) {
+    let currentTier = cadenceByLineId.get(line.id) ?? null
+    while (currentTier !== null) {
+      const fasterTier = line.tiers[line.tiers.indexOf(currentTier) - 1]
+      if (fasterTier === undefined) {
+        break
+      }
+      const upgradeCost =
+        line.costPerDay(fasterTier) - line.costPerDay(currentTier)
+      if (upgradeCost > remainingBudget) {
+        break
+      }
+      remainingBudget -= upgradeCost
+      currentTier = fasterTier
+      cadenceByLineId.set(line.id, currentTier)
+    }
+  }
+  return cadenceByLineId
+}
+
+/**
+ * Inventory cadence per account: one line per account, tiers hourly to daily
+ * (the daily floor is always affordable when the budget holds the accounts).
  */
 export function planCadences(input: {
   accounts: readonly CadenceCandidate[]
   runOperations: number
   dailyBudget: number | null
-}): Map<string, CadenceMinutes | null> {
-  const { accounts, runOperations, dailyBudget } = input
-  const fastestCadence = CADENCE_MINUTES[0]
-  const slowestCadence: CadenceMinutes = 1440
-  const cadenceByAccountKey = new Map<string, CadenceMinutes | null>()
-  const accountsByRecency = [...accounts].sort(
-    (a, b) =>
-      b.lastUsedAt - a.lastUsedAt || a.accountKey.localeCompare(b.accountKey),
-  )
-  if (dailyBudget === null) {
-    for (const account of accountsByRecency) {
-      cadenceByAccountKey.set(account.accountKey, fastestCadence)
-    }
-    return cadenceByAccountKey
-  }
-  let remainingBudget = dailyBudget
-  const slowestCadenceCost = countDailyOperations(runOperations, slowestCadence)
-  for (const account of accountsByRecency) {
-    if (remainingBudget >= slowestCadenceCost) {
-      cadenceByAccountKey.set(account.accountKey, slowestCadence)
-      remainingBudget -= slowestCadenceCost
-    } else {
-      cadenceByAccountKey.set(account.accountKey, null)
-    }
-  }
-  for (const account of accountsByRecency) {
-    let currentCadence = cadenceByAccountKey.get(account.accountKey) ?? null
-    while (currentCadence !== null) {
-      const fasterCadence =
-        CADENCE_MINUTES[CADENCE_MINUTES.indexOf(currentCadence) - 1]
-      if (fasterCadence === undefined) {
-        break
-      }
-      const upgradeCost =
-        countDailyOperations(runOperations, fasterCadence) -
-        countDailyOperations(runOperations, currentCadence)
-      if (upgradeCost > remainingBudget) {
-        break
-      }
-      remainingBudget -= upgradeCost
-      currentCadence = fasterCadence
-      cadenceByAccountKey.set(account.accountKey, currentCadence)
-    }
-  }
-  return cadenceByAccountKey
+}): Map<string, number | null> {
+  return planCadenceLines({
+    dailyBudget: input.dailyBudget,
+    lines: input.accounts.map((account) => ({
+      id: account.accountKey,
+      lastUsedAt: account.lastUsedAt,
+      tiers: CADENCE_MINUTES,
+      costPerDay: (cadenceMinutes) =>
+        countDailyOperations(input.runOperations, cadenceMinutes),
+    })),
+  })
 }
+
+// ── Insights (plan §5 PR 3) ────────────────────────────────────────────────
+
+/** Daily numbers: the floor is a weekly run (each run then re-reads the whole correction window). Hourly numbers: hourly to daily. */
+export const DAILY_INSIGHT_CADENCE_TIERS = [
+  60, 180, 360, 1440, 4320, 10_080,
+] as const
+export const HOURLY_INSIGHT_CADENCE_TIERS = [60, 180, 360, 1440] as const
+
+/**
+ * Operations of ONE read of the average account (561 ads, 13,464 hourly rows
+ * a day), every page charged:
+ * - `recent`: the last 3 days of daily rows (Meta 1,683 rows / 499 a page,
+ *   Google one SearchStream, TikTok 1,000 rows a page);
+ * - `correction`: the whole correction window of daily rows (Meta 28 days,
+ *   Google 30, TikTok 28);
+ * - `hourly`: yesterday and today of hourly rows (Meta 26,928 rows / 499,
+ *   Google one SearchStream per 3 days at ad group level, TikTok one report
+ *   per day, 1,000 rows a page).
+ */
+export const INSIGHT_RUN_OPERATIONS = {
+  recent: { meta: 4, google: 1, tiktok: 2 },
+  correction: { meta: 32, google: 3, tiktok: 17 },
+  hourly: { meta: 54, google: 1, tiktok: 28 },
+} as const satisfies Record<
+  "recent" | "correction" | "hourly",
+  Record<"meta" | "google" | "tiktok", number>
+>
+
+/** Operations a day of a daily-numbers line. From a daily cadence on, every run is a correction-sized read; faster, a run is a recent read and one correction a day is added. */
+export function countDailyInsightOperations(
+  network: "meta" | "google" | "tiktok",
+  cadenceMinutes: number,
+): number {
+  const { recent, correction } = INSIGHT_RUN_OPERATIONS
+  const runsPerDay = MINUTES_PER_DAY / cadenceMinutes
+  const operations =
+    cadenceMinutes >= MINUTES_PER_DAY
+      ? runsPerDay * correction[network]
+      : runsPerDay * recent[network] + correction[network]
+  return Math.ceil(operations * (1 + RETRY_ALLOWANCE))
+}
+
+export const countDailyHourlyInsightOperations = (
+  network: "meta" | "google" | "tiktok",
+  cadenceMinutes: number,
+): number =>
+  Math.ceil(
+    (MINUTES_PER_DAY / cadenceMinutes) *
+      INSIGHT_RUN_OPERATIONS.hourly[network] *
+      (1 + RETRY_ALLOWANCE),
+  )
 
 /** Deterministic jitter (0..25% of the cadence) so accounts of one cadence do not all start together. */
 export function getJitterMinutes(
   accountKey: string,
-  cadenceMinutes: CadenceMinutes,
+  cadenceMinutes: number,
 ): number {
   let hash = 0
   for (const character of accountKey) {
