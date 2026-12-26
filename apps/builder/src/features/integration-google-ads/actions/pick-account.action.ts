@@ -1,8 +1,10 @@
 "use server"
 
 import { integrationGoogleAdsService } from "@chatbotx.io/business"
+import { assertAdsConnectionAllowed } from "@chatbotx.io/business/ads-analytics/network-visibility"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { connectionService } from "@chatbotx.io/connections"
+import { withTranslatedNetworkHidden } from "@/features/ads-connect/lib/translate-network-hidden"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { googleAdsActionClient } from "../lib/action-clients"
 import { requireGoogleAdsSession } from "../lib/connect-session"
@@ -52,6 +54,14 @@ export const pickGoogleAdsAccountAction = googleAdsActionClient
       ctx,
     }) => {
       await requireGoogleAdsSession({ sessionId, workspaceId })
+      // The connection is made here: a Google Ads network hidden since the consent started gets
+      // none (a pick that renews the existing connection stays allowed).
+      await withTranslatedNetworkHidden(() =>
+        assertAdsConnectionAllowed({
+          workspaceId,
+          target: { kind: "googleAds" },
+        }),
+      )
 
       const { outcomes } = await connectionService.connectTargets({
         sessionId,

@@ -46,6 +46,7 @@ import {
 } from "@/lib/auth/utils"
 import { buildWorkspaceQuotaMetrics } from "@/lib/quota-metrics"
 import { enforceWorkspaceNotScheduledForDeletionFromRequest } from "@/lib/workspace/require-not-scheduled-for-deletion"
+import { resolveAdsNetworksWithConnection } from "@/lib/workspace/resolve-ads-networks-with-connection"
 import { resolveHiddenFeatures } from "@/lib/workspace/resolve-hidden-features"
 import { resolveWorkspaceRealtimeGates } from "@/lib/workspace/resolve-workspace-realtime-gates"
 import { getWorkspaceBlockStateForRender } from "@/lib/workspace-quota"
@@ -92,12 +93,14 @@ export default async function WorkspaceLayout({
     superAdmin,
     consentRequired,
     hiddenFeatures,
+    adsNetworksWithConnection,
   ] = await Promise.all([
     getTenantSettings(),
     cloud ? canUseOwnCredentials(user.id) : false,
     isSuperAdmin(user),
     isSupportConsentRequired(),
     resolveHiddenFeatures(workspaceId),
+    resolveAdsNetworksWithConnection(workspaceId),
   ])
 
   const [
@@ -181,6 +184,7 @@ export default async function WorkspaceLayout({
         defaultOpen={defaultOpen}
       >
         <AppSidebar
+          adsNetworksWithConnection={adsNetworksWithConnection}
           allWorkspaces={allWorkspaces}
           callHistoryNavVisible={realtimeGates.callHistoryNavVisible}
           canAccessManage={canAccessManage}

@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} weitere",
         "disconnectDescription": "ChatbotX verwendet diese TikTok-Ads-Verbindung nicht mehr und widerruft ihren Zugriff. Ihre TikTok-Werbekonten und Anzeigen werden nicht verändert. Der TikTok-Kanal (Nachrichten, Kommentare, Beiträge) ist nicht betroffen."
-      }
+      },
+      "sync": {
+        "lastSynced": "Zuletzt synchronisiert {time}",
+        "neverSynced": "Noch nicht synchronisiert",
+        "syncNow": "Jetzt synchronisieren",
+        "failed": "Die Synchronisierung konnte nicht eingereiht werden. Versuche es später erneut.",
+        "cooldown": "Gerade erst synchronisiert. Versuche es in {minutes} Min. erneut.",
+        "loadFailed": "Der Synchronisierungsstatus konnte nicht geladen werden. Versuche es später erneut.",
+        "inProgress": "Dieses Konto wird bereits synchronisiert.",
+        "error": {
+          "reconnectRequired": "Verbinde diese Verbindung neu, um wieder zu synchronisieren.",
+          "throttled": "Das Netzwerk begrenzt Anfragen. Wir versuchen es bald erneut.",
+          "incomplete": "Dieses Konto ist zu groß: Nur ein Teil konnte synchronisiert werden.",
+          "other": "Synchronisierung fehlgeschlagen. Wir versuchen es später erneut."
+        },
+        "queued": "Synchronisierung eingereiht. Sie startet in wenigen Minuten.",
+        "availableIn": "Jetzt synchronisieren ist {time} wieder verfügbar.",
+        "pass": {
+          "running": "Synchronisierung läuft…",
+          "queued": "Eingereiht: Sie startet gleich.",
+          "postponed": "Verschoben auf {time}."
+        },
+        "wait": {
+          "budget": "Wartet auf freien Platz im Anfragebudget des Netzwerks. Sobald Platz ist, wird automatisch synchronisiert.",
+          "providerThrottled": "Das Netzwerk hat uns gebeten, langsamer zu machen. Wir versuchen es automatisch erneut.",
+          "storeUnavailable": "Die Synchronisierung ist bei uns kurz pausiert. Sie läuft automatisch weiter."
+        },
+        "delayed": "Verzögert. Es holt von selbst auf; wenn das länger als eine Stunde dauert, wende dich an den Support.",
+        "accessLost": "Wir haben den Zugriff auf dieses Werbekonto verloren. Verbinde es neu, damit es synchron bleibt.",
+        "refusal": {
+          "disabled": "Für dieses Netzwerk ist die Synchronisierung derzeit nicht verfügbar.",
+          "notSyncable": "Dieses Werbekonto kann jetzt nicht synchronisiert werden: Es ist nicht ausgewählt, der Zugriff ging verloren oder es wartet auf Budget.",
+          "planExpired": "Dein Tarif ist abgelaufen. Verlängere ihn, um wieder zu synchronisieren."
+        },
+        "network": {
+          "switchedOff": "Die Werbesynchronisierung ist auf dieser Plattform pausiert. Berichte lesen weiterhin live aus dem Netzwerk.",
+          "noCredential": "Für dieses Netzwerk ist auf dieser Plattform keine Hintergrundsynchronisierung eingerichtet. Berichte lesen weiterhin live aus dem Netzwerk.",
+          "discovering": "Deine Werbekonten werden gesucht…",
+          "notDiscovered": "Deine Werbekonten erscheinen hier nach der ersten Prüfung.",
+          "noAccounts": "Keine Werbekonten bei dieser Verbindung gefunden.",
+          "nextTry": "Nächster Versuch {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Wir konnten deine Werbekonten nicht auflisten: Verbinde diese Verbindung neu.",
+            "permission": "Wir konnten deine Werbekonten nicht auflisten: Dieser Verbindung fehlt eine Berechtigung. Verbinde sie neu und erlaube alle angeforderten Berechtigungen.",
+            "throttled": "Wir konnten deine Werbekonten noch nicht auflisten: Das Netzwerk begrenzt Anfragen.",
+            "other": "Wir konnten deine Werbekonten wegen eines vorübergehenden Fehlers nicht auflisten."
+          }
+        },
+        "rediscover": {
+          "action": "Nach Werbekonten suchen",
+          "queued": "Es wird nach Werbekonten gesucht. Neue erscheinen in wenigen Minuten.",
+          "cooldown": "Gerade erst geprüft. Versuche es in {minutes} Minuten erneut.",
+          "failed": "Die Prüfung konnte nicht gestartet werden. Versuche es später erneut.",
+          "noConnection": "Verbinde zuerst ein Werbekonto."
+        },
+        "showAll": "Alle {count} Werbekonten anzeigen",
+        "showAllAccounts": "Alle Werbekonten anzeigen",
+        "showLess": "Weniger anzeigen",
+        "networkCard": {
+          "description": "Werbekonten, die deine Click-to-Message-Verbindungen erreichen, werden hier synchronisiert."
+        }
+      },
+      "unavailable": "Der Status von {connection} konnte gerade nicht geladen werden."
     },
     "errors": {
       "notYetAvailable": "Noch nicht unterstützt: Die Freigabe durch TikTok steht noch aus. An Ihrem Konto wurde nichts geändert.",
-      "reconnectRequired": "Verbinde erneut, um eine weitere Berechtigung zu erteilen."
+      "reconnectRequired": "Verbinde erneut, um eine weitere Berechtigung zu erteilen.",
+      "networkHidden": "Dieses Werbenetzwerk ist auf dieser Plattform nicht verfügbar."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Wähle eine Funktion aus, um sie für Workspaces dieses Mandanten auszublenden.",
     "hint": "Lass alle Funktionen abgewählt, um alle anzuzeigen.",
     "hiddenByPlatform": "Vom Plattform-Admin ausgeblendet – du kannst diese Funktion nicht wieder aktivieren.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standardvorlage",

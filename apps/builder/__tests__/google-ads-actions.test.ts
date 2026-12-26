@@ -9,6 +9,7 @@ const CONSENT_URL = "https://accounts.google.com/o/oauth2/v2/auth?state=abc"
 const SETTINGS_URL = `https://app.test/space/${WORKSPACE_ID}/ads/connections/google-ads`
 
 const mocks = vi.hoisted(() => ({
+  assertAdsConnectionAllowed: vi.fn(),
   isSupportSession: { value: false },
   isTrialExpired: { value: false },
   permissions: { value: { ads: true } as Record<string, boolean> },
@@ -97,6 +98,9 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   googleAdsConversionService: { retry: mocks.retry },
   googleAdsSettingsService: { updateConsent: mocks.updateConsent },
+}))
+vi.mock("@chatbotx.io/business/ads-analytics/network-visibility", () => ({
+  assertAdsConnectionAllowed: mocks.assertAdsConnectionAllowed,
 }))
 vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: {
@@ -326,6 +330,21 @@ describe("authorization (every mutation)", () => {
 })
 
 describe("startGoogleAdsConnectAction", () => {
+  test("a tenant that hides Google Ads is refused on the server before anything starts", async () => {
+    mocks.assertAdsConnectionAllowed.mockRejectedValueOnce(
+      Object.assign(new Error("hidden"), { code: "adsNetworkHidden" }),
+    )
+
+    const result = await startGoogleAdsConnectAction(WORKSPACE_ID)
+
+    expect(result.serverError).toBeDefined()
+    expect(mocks.assertAdsConnectionAllowed).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      target: { kind: "googleAds" },
+    })
+    expect(mocks.startConnect).not.toHaveBeenCalled()
+  })
+
   test("refuses with a typed error when the developer token is missing", async () => {
     mocks.isConfigured.mockResolvedValue(false)
 
@@ -515,6 +534,21 @@ describe("pickGoogleAdsAccountAction", () => {
       workspaceId: WORKSPACE_ID,
     })
     expect(result.serverError).toBe("googleAds.errors.sessionNotFound")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+  })
+
+  test("a Google Ads network hidden since the consent started gets no connection at the pick", async () => {
+    mocks.assertAdsConnectionAllowed.mockRejectedValueOnce(
+      Object.assign(new Error("hidden"), { code: "adsNetworkHidden" }),
+    )
+
+    const result = await pickGoogleAdsAccountAction(WORKSPACE_ID, input)
+
+    expect(result.serverError).toBeDefined()
+    expect(mocks.assertAdsConnectionAllowed).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE_ID,
+      target: { kind: "googleAds" },
+    })
     expect(mocks.connectTargets).not.toHaveBeenCalled()
   })
 

@@ -62,6 +62,7 @@ import {
   encryptedAuthorizationSchema,
   guardAuthWrite,
   providerFailureStatus,
+  requestAdSyncDiscoveryAfterConnect,
   resolveAdapter,
   subscribeWebhookBestEffort,
   toConnectionProviderError,
@@ -804,6 +805,7 @@ const completeReconnect = async (input: {
       connection: updatedConnection,
       ownerId,
     })
+    await requestAdSyncDiscoveryAfterConnect(updatedConnection)
     return updatedSession
   } catch (err) {
     await failSession(session, reconnectFailureCode(err), ["authorized"])

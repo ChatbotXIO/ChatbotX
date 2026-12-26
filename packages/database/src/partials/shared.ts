@@ -48,6 +48,14 @@ export const sharedColumns = {
  * column uses this one helper. `Product.price` predates it and is still a
  * `double precision`.
  */
+/**
+ * An exact ad amount (spend, budget, spend cap) as a decimal string: holds
+ * Google micros and Meta decimal strings without a float; rounded only when shown.
+ * `money()` stays for orders.
+ */
+export const adsDecimal = () =>
+  numeric({ precision: 38, scale: 9, mode: "string" })
+
 /** Fraction digits a money column keeps. */
 export const MONEY_SCALE = 4
 

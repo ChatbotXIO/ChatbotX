@@ -148,6 +148,7 @@ describe("getRedisConnection queue-group routing", () => {
       template: "bulk",
       contactInfoCapture: "bulk",
       adsAttribution: "bulk",
+      adsSync: "bulk",
       postPublish: "bulk",
       channelPostExport: "bulk",
       temporaryFileDelivery: "bulk",

@@ -1,4 +1,7 @@
-import { isDatabaseError } from "@chatbotx.io/database/client"
+import {
+  type DatabaseClient,
+  isDatabaseError,
+} from "@chatbotx.io/database/client"
 import { integrationTiktokAdsRepository } from "@chatbotx.io/database/repositories"
 import type { TiktokAdsAdvertiser } from "@chatbotx.io/database/schema"
 import type { IntegrationTiktokAdsModel } from "@chatbotx.io/database/types"
@@ -8,6 +11,7 @@ import {
   type TiktokAdsAuthValue,
   tiktokAdsAuthSchema,
 } from "@chatbotx.io/integration-tiktok-ads"
+import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import { BaseService } from "../base.service"
 import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { logger } from "../logger"
@@ -39,12 +43,21 @@ class IntegrationTiktokAdsService extends BaseService {
    * the caller (never logged, never returned to a client). `unreadable`: the
    * stored token cannot be decrypted, so only a reconnect helps.
    */
+  /** The connection's own id (the authorization id the inventory stores), even when its token is unreadable; null when not connected. */
+  async findConnectionId(workspaceId: string): Promise<string | null> {
+    const row =
+      await integrationTiktokAdsRepository.findByWorkspaceId(workspaceId)
+    return row?.id ?? null
+  }
+
   async readReportingAccess(workspaceId: string): Promise<
     | {
         kind: "connected"
         row: IntegrationTiktokAdsModel
         accessToken: string
         appId: string
+        /** The app secret: TikTok's advertiser listing needs it (never logged, never returned to a client). */
+        secret: string
       }
     | { kind: "notConnected" | "unreadable" | "credentialMissing" }
   > {
@@ -76,7 +89,25 @@ class IntegrationTiktokAdsService extends BaseService {
       row,
       accessToken,
       appId: credential.config.appId,
+      secret: credential.config.secret,
     }
+  }
+
+  /**
+   * Stores the advertisers a fresh listing of one grant's token found (a
+   * rediscovery), so reports and the connection card use the same list; false
+   * when that grant was replaced or removed meanwhile (nothing is written).
+   */
+  async replaceAdvertisersOfGrant(
+    input: Parameters<
+      typeof integrationTiktokAdsRepository.updateAdvertisersOfGrant
+    >[0],
+    tx?: DatabaseClient,
+  ): Promise<boolean> {
+    return await integrationTiktokAdsRepository.updateAdvertisersOfGrant(
+      input,
+      tx,
+    )
   }
 
   /**
@@ -113,6 +144,7 @@ class IntegrationTiktokAdsService extends BaseService {
     }
 
     if (await updateExisting()) {
+      await requestRediscoveryAfterChange(props.workspaceId)
       return
     }
 
@@ -128,6 +160,7 @@ class IntegrationTiktokAdsService extends BaseService {
         throw error
       }
     }
+    await requestRediscoveryAfterChange(props.workspaceId)
   }
 
   /**

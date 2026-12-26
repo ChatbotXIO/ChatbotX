@@ -5405,11 +5405,74 @@
       "tiktokAds": {
         "more": "+{count} more",
         "disconnectDescription": "ChatbotX will stop using this TikTok Ads connection and revoke its access. Your TikTok ad accounts and ads are not changed. The TikTok channel (messages, comments, posts) is not affected."
-      }
+      },
+      "sync": {
+        "lastSynced": "Last synced {time}",
+        "neverSynced": "Not synced yet",
+        "syncNow": "Sync now",
+        "failed": "Could not queue the sync. Try again later.",
+        "cooldown": "Synced a moment ago. Try again in {minutes} min.",
+        "loadFailed": "Could not load the sync status. Try again later.",
+        "inProgress": "A sync of this account is already running.",
+        "error": {
+          "reconnectRequired": "Reconnect this connection to sync again.",
+          "throttled": "The network is limiting requests. We will try again soon.",
+          "incomplete": "This account is too large: only part of it could be synced.",
+          "other": "Sync failed. We will try again later."
+        },
+        "queued": "Sync queued. It starts within a few minutes.",
+        "availableIn": "Sync now is available again {time}.",
+        "pass": {
+          "running": "Syncing now…",
+          "queued": "Queued: it starts shortly.",
+          "postponed": "Postponed until {time}."
+        },
+        "wait": {
+          "budget": "Waiting for room in the network's request budget. It syncs on its own as soon as there is room.",
+          "providerThrottled": "The network asked us to slow down. We try again on our own.",
+          "storeUnavailable": "Sync is paused for a moment on our side. It resumes on its own."
+        },
+        "delayed": "Running late. It catches up on its own; if this lasts more than an hour, contact support.",
+        "accessLost": "We lost access to this ad account. Reconnect to keep it in sync.",
+        "refusal": {
+          "disabled": "Sync is not available for this network right now.",
+          "notSyncable": "This ad account can't be synced now: it is not selected, access to it was lost, or it is waiting for budget.",
+          "planExpired": "Your plan has expired. Renew it to sync again."
+        },
+        "network": {
+          "switchedOff": "Ad sync is paused on this platform. Reports still read the network live.",
+          "noCredential": "Background sync isn't set up for this network on this platform. Reports still read the network live.",
+          "discovering": "Looking for your ad accounts…",
+          "notDiscovered": "Your ad accounts appear here after the first check.",
+          "noAccounts": "No ad accounts found on this connection.",
+          "nextTry": "Next try {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "We couldn't list your ad accounts: reconnect this connection.",
+            "permission": "We couldn't list your ad accounts: this connection is missing a permission. Reconnect and allow every requested permission.",
+            "throttled": "We couldn't list your ad accounts yet: the network is limiting requests.",
+            "other": "We couldn't list your ad accounts because of a temporary error."
+          }
+        },
+        "rediscover": {
+          "action": "Check for ad accounts",
+          "queued": "Checking for ad accounts. New ones appear within a few minutes.",
+          "cooldown": "Checked a moment ago. Try again in {minutes} min.",
+          "failed": "Could not start the check. Try again later.",
+          "noConnection": "Connect an ad account first."
+        },
+        "showAll": "Show all {count} ad accounts",
+        "showAllAccounts": "Show all ad accounts",
+        "showLess": "Show fewer",
+        "networkCard": {
+          "description": "The ad accounts your Click-to-Message connections reach sync here."
+        }
+      },
+      "unavailable": "Couldn't load the state of {connection} right now."
     },
     "errors": {
       "notYetAvailable": "Not supported yet: waiting for TikTok's approval. Nothing has changed on your account.",
-      "reconnectRequired": "Reconnect to grant one more permission."
+      "reconnectRequired": "Reconnect to grant one more permission.",
+      "networkHidden": "This ad network is not available on this platform."
     },
     "time": {
       "filters": {
@@ -10636,7 +10699,8 @@
     "description": "Check a feature to hide it from workspaces in this tenant.",
     "hint": "Leave every feature unchecked to show them all.",
     "hiddenByPlatform": "Hidden by the platform admin — you can't re-enable this feature.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Default Template",

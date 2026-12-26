@@ -1217,11 +1217,74 @@
       "tiktokAds": {
         "more": "+{count} în plus",
         "disconnectDescription": "ChatbotX nu va mai folosi această conexiune TikTok Ads și va revoca accesul. Conturile tale de reclame și reclamele TikTok nu se schimbă. Canalul TikTok (mesaje, comentarii, postări) nu este afectat."
-      }
+      },
+      "sync": {
+        "lastSynced": "Ultima sincronizare {time}",
+        "neverSynced": "Încă nesincronizat",
+        "syncNow": "Sincronizează acum",
+        "failed": "Sincronizarea nu a putut fi pusă în coadă. Încearcă din nou mai târziu.",
+        "cooldown": "Sincronizat chiar acum. Încearcă din nou peste {minutes} min.",
+        "loadFailed": "Starea sincronizării nu a putut fi încărcată. Încearcă din nou mai târziu.",
+        "inProgress": "O sincronizare a acestui cont este deja în desfășurare.",
+        "error": {
+          "reconnectRequired": "Reconectează această conexiune pentru a sincroniza din nou.",
+          "throttled": "Rețeaua limitează cererile. Vom încerca din nou în curând.",
+          "incomplete": "Acest cont este prea mare: doar o parte a putut fi sincronizată.",
+          "other": "Sincronizarea a eșuat. Vom încerca din nou mai târziu."
+        },
+        "queued": "Sincronizare pusă în coadă. Pornește în câteva minute.",
+        "availableIn": "Sincronizează acum va fi din nou disponibilă {time}.",
+        "pass": {
+          "running": "Se sincronizează acum…",
+          "queued": "În coadă: pornește în curând.",
+          "postponed": "Amânată până la {time}."
+        },
+        "wait": {
+          "budget": "Se așteaptă loc în bugetul de cereri al rețelei. Se sincronizează singură imediat ce apare loc.",
+          "providerThrottled": "Rețeaua ne-a cerut să încetinim. Încercăm din nou automat.",
+          "storeUnavailable": "Sincronizarea este oprită o clipă din partea noastră. Se reia singură."
+        },
+        "delayed": "Întârzie. Se recuperează singură; dacă durează mai mult de o oră, contactează asistența.",
+        "accessLost": "Am pierdut accesul la acest cont de anunțuri. Reconectează-l ca să rămână sincronizat.",
+        "refusal": {
+          "disabled": "Sincronizarea nu este disponibilă acum pentru această rețea.",
+          "notSyncable": "Acest cont de anunțuri nu poate fi sincronizat acum: nu este selectat, accesul la el a fost pierdut sau așteaptă buget.",
+          "planExpired": "Planul tău a expirat. Reînnoiește-l pentru a sincroniza din nou."
+        },
+        "network": {
+          "switchedOff": "Sincronizarea anunțurilor este oprită pe această platformă. Rapoartele continuă să citească rețeaua în direct.",
+          "noCredential": "Sincronizarea în fundal nu este configurată pentru această rețea pe această platformă. Rapoartele continuă să citească rețeaua în direct.",
+          "discovering": "Căutăm conturile tale de anunțuri…",
+          "notDiscovered": "Conturile tale de anunțuri apar aici după prima verificare.",
+          "noAccounts": "Nu s-a găsit niciun cont de anunțuri pe această conexiune.",
+          "nextTry": "Următoarea încercare {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Nu am putut lista conturile tale de anunțuri: reconectează această conexiune.",
+            "permission": "Nu am putut lista conturile tale de anunțuri: acestei conexiuni îi lipsește o permisiune. Reconectează și permite toate permisiunile cerute.",
+            "throttled": "Încă nu am putut lista conturile tale de anunțuri: rețeaua limitează cererile.",
+            "other": "Nu am putut lista conturile tale de anunțuri din cauza unei erori temporare."
+          }
+        },
+        "rediscover": {
+          "action": "Caută conturi de anunțuri",
+          "queued": "Se caută conturi de anunțuri. Cele noi apar în câteva minute.",
+          "cooldown": "Verificat chiar acum. Încearcă din nou peste {minutes} minute.",
+          "failed": "Verificarea nu a putut porni. Încearcă din nou mai târziu.",
+          "noConnection": "Conectează mai întâi un cont de anunțuri."
+        },
+        "showAll": "Arată toate cele {count} conturi de anunțuri",
+        "showAllAccounts": "Afișează toate conturile de publicitate",
+        "showLess": "Arată mai puține",
+        "networkCard": {
+          "description": "Conturile de publicitate la care ajung conexiunile tale Click-to-Message se sincronizează aici."
+        }
+      },
+      "unavailable": "Starea pentru {connection} nu a putut fi încărcată acum."
     },
     "errors": {
       "notYetAvailable": "Încă nesuportat: se așteaptă aprobarea TikTok. Nimic nu s-a schimbat în contul tău.",
-      "reconnectRequired": "Reconectează-te pentru a acorda încă o permisiune."
+      "reconnectRequired": "Reconectează-te pentru a acorda încă o permisiune.",
+      "networkHidden": "Această rețea de anunțuri nu este disponibilă pe această platformă."
     },
     "time": {
       "filters": {
@@ -9837,7 +9900,8 @@
     "description": "Bifează o funcție pentru a o ascunde din spațiile de lucru ale acestui tenant.",
     "hint": "Lasă toate funcțiile nebifate pentru a le afișa pe toate.",
     "hiddenByPlatform": "Ascunsă de administratorul platformei — nu poți reactiva această funcție.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Șablon implicit",

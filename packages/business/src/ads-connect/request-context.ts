@@ -4,6 +4,7 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import type { ConnectSessionPurpose } from "@chatbotx.io/utils/connection"
 import { z } from "zod"
+import type { AdsConnectionTarget } from "../ads-analytics/network-visibility"
 
 /**
  * `ConnectSession.requestContext` per Ads purpose: the target a connect is
@@ -38,6 +39,35 @@ export const ADS_SESSION_PROVIDERS: Record<AdsConnectPurpose, IntegrationType> =
     messaging_ads: "messenger",
     tiktok_ads: "tiktokAds",
   }
+
+/**
+ * The exact connection an Ads connect creates or renews (the white-label check
+ * of a new connection), from its purpose and bound context.
+ */
+export function adsConnectionTargetOf(
+  purpose: AdsConnectPurpose,
+  requestContext: unknown,
+): AdsConnectionTarget | null {
+  switch (purpose) {
+    case "facebook_ads":
+      return { kind: "adsWide" }
+    case "tiktok_ads":
+      return { kind: "tiktokAds" }
+    case "messaging_ads": {
+      const context =
+        adsConnectRequestContextSchemas.messaging_ads.safeParse(requestContext)
+      return context.success
+        ? {
+            kind: "clickToMessage",
+            channel: context.data.channel,
+            integrationId: context.data.integrationId,
+          }
+        : null
+    }
+    default:
+      return purpose satisfies never
+  }
+}
 
 /** A `ConnectSession` whose purpose is one of the Ads purposes. */
 export type AdsConnectSession = ConnectSessionModel & {

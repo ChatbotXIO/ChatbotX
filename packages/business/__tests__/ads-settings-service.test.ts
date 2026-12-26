@@ -3,10 +3,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   findSettings: vi.fn(),
   upsertSettings: vi.fn(),
+  rediscover: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
   adsSettingsRepository: mocks,
+}))
+vi.mock("../src/ads-sync/rediscovery", () => ({
+  requestRediscoveryAfterChange: mocks.rediscover,
 }))
 
 const { adsSettingsService, adsSettingsSchema, updateAdsSettingsSchema } =
@@ -23,6 +27,16 @@ beforeEach(() => {
 })
 
 describe("adsSettingsService", () => {
+  test("a new ad account choice lists and plans the sync again at once; another setting does not", async () => {
+    mocks.findSettings.mockResolvedValue(SAVED)
+
+    await adsSettingsService.update("7", { phoneCountMode: "perMessage" })
+    expect(mocks.rediscover).not.toHaveBeenCalled()
+
+    await adsSettingsService.update("7", { adAccounts: { tiktok: ["adv-1"] } })
+    expect(mocks.rediscover).toHaveBeenCalledWith("7")
+  })
+
   test("a workspace that never saved anything counts phones per ad click and works with every account", async () => {
     mocks.findSettings.mockResolvedValue(null)
 

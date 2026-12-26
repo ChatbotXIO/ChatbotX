@@ -1,6 +1,6 @@
 import { createId } from "@chatbotx.io/utils"
 import type { DatabaseClient } from "../../client"
-import { and, db, eq } from "../../client"
+import { and, db, eq, sql } from "../../client"
 import { integrationModel, integrationTiktokAdsModel } from "../../schema"
 
 type IntegrationTiktokAdsModel = typeof integrationTiktokAdsModel.$inferSelect
@@ -37,6 +37,36 @@ export const integrationTiktokAdsRepository = {
         ...values,
       })
     })
+  },
+
+  /**
+   * The advertisers a fresh listing of one grant's token found, stored only
+   * while that grant is still the workspace's (the same connection row and the
+   * same stored authorization): a reconnect, or a disconnect and connect, made
+   * during the listing makes it false and writes nothing.
+   */
+  async updateAdvertisersOfGrant(
+    input: {
+      workspaceId: string
+      connectionId: string
+      /** The `auth` value the listing's token was read from. */
+      expectedAuth: unknown
+      advertisers: (typeof integrationTiktokAdsModel.$inferInsert)["advertisers"]
+    },
+    client: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await client
+      .update(integrationTiktokAdsModel)
+      .set({ advertisers: input.advertisers })
+      .where(
+        and(
+          eq(integrationTiktokAdsModel.workspaceId, input.workspaceId),
+          eq(integrationTiktokAdsModel.id, input.connectionId),
+          sql`${integrationTiktokAdsModel.auth} = ${JSON.stringify(input.expectedAuth)}::jsonb`,
+        ),
+      )
+      .returning({ id: integrationTiktokAdsModel.id })
+    return rows.length > 0
   },
 
   /**

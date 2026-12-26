@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} lagi",
         "disconnectDescription": "ChatbotX akan berhenti memakai koneksi TikTok Ads ini dan mencabut aksesnya. Akun iklan dan iklan TikTok Anda tidak berubah. Kanal TikTok (pesan, komentar, postingan) tidak terpengaruh."
-      }
+      },
+      "sync": {
+        "lastSynced": "Terakhir disinkronkan {time}",
+        "neverSynced": "Belum disinkronkan",
+        "syncNow": "Sinkronkan sekarang",
+        "failed": "Sinkronisasi tidak dapat diantrekan. Coba lagi nanti.",
+        "cooldown": "Baru saja disinkronkan. Coba lagi dalam {minutes} menit.",
+        "loadFailed": "Status sinkronisasi tidak dapat dimuat. Coba lagi nanti.",
+        "inProgress": "Sinkronisasi akun ini sedang berjalan.",
+        "error": {
+          "reconnectRequired": "Hubungkan ulang koneksi ini untuk menyinkronkan lagi.",
+          "throttled": "Jaringan membatasi permintaan. Kami akan mencoba lagi segera.",
+          "incomplete": "Akun ini terlalu besar: hanya sebagian yang dapat disinkronkan.",
+          "other": "Sinkronisasi gagal. Kami akan mencoba lagi nanti."
+        },
+        "queued": "Sinkronisasi diantrekan. Akan dimulai dalam beberapa menit.",
+        "availableIn": "Sinkronkan sekarang tersedia lagi {time}.",
+        "pass": {
+          "running": "Sedang menyinkronkan…",
+          "queued": "Dalam antrean: akan segera dimulai.",
+          "postponed": "Ditunda hingga {time}."
+        },
+        "wait": {
+          "budget": "Menunggu ruang di anggaran permintaan jaringan. Sinkronisasi berjalan sendiri begitu ada ruang.",
+          "providerThrottled": "Jaringan meminta kami memperlambat. Kami akan mencoba lagi secara otomatis.",
+          "storeUnavailable": "Sinkronisasi dijeda sebentar dari sisi kami. Akan berlanjut sendiri."
+        },
+        "delayed": "Terlambat. Akan menyusul sendiri; jika berlangsung lebih dari satu jam, hubungi dukungan.",
+        "accessLost": "Kami kehilangan akses ke akun iklan ini. Hubungkan ulang agar tetap tersinkron.",
+        "refusal": {
+          "disabled": "Sinkronisasi tidak tersedia untuk jaringan ini saat ini.",
+          "notSyncable": "Akun iklan ini tidak dapat disinkronkan sekarang: belum dipilih, akses ke akun ini hilang, atau sedang menunggu anggaran.",
+          "planExpired": "Paket Anda telah berakhir. Perpanjang untuk menyinkronkan lagi."
+        },
+        "network": {
+          "switchedOff": "Sinkronisasi iklan dijeda di platform ini. Laporan tetap membaca langsung dari jaringan.",
+          "noCredential": "Sinkronisasi latar belakang belum disiapkan untuk jaringan ini di platform ini. Laporan tetap membaca langsung dari jaringan.",
+          "discovering": "Mencari akun iklan Anda…",
+          "notDiscovered": "Akun iklan Anda akan muncul di sini setelah pemeriksaan pertama.",
+          "noAccounts": "Tidak ada akun iklan yang ditemukan pada koneksi ini.",
+          "nextTry": "Percobaan berikutnya {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Kami tidak dapat menampilkan daftar akun iklan Anda: hubungkan ulang koneksi ini.",
+            "permission": "Kami tidak dapat menampilkan daftar akun iklan Anda: koneksi ini kekurangan satu izin. Hubungkan ulang dan izinkan semua izin yang diminta.",
+            "throttled": "Kami belum dapat menampilkan daftar akun iklan Anda: jaringan sedang membatasi permintaan.",
+            "other": "Kami tidak dapat menampilkan daftar akun iklan Anda karena kesalahan sementara."
+          }
+        },
+        "rediscover": {
+          "action": "Periksa akun iklan",
+          "queued": "Memeriksa akun iklan. Akun baru akan muncul dalam beberapa menit.",
+          "cooldown": "Baru saja diperiksa. Coba lagi dalam {minutes} menit.",
+          "failed": "Pemeriksaan tidak dapat dimulai. Coba lagi nanti.",
+          "noConnection": "Hubungkan akun iklan terlebih dahulu."
+        },
+        "showAll": "Tampilkan semua {count} akun iklan",
+        "showAllAccounts": "Tampilkan semua akun iklan",
+        "showLess": "Tampilkan lebih sedikit",
+        "networkCard": {
+          "description": "Akun iklan yang dijangkau koneksi Click-to-Message Anda disinkronkan di sini."
+        }
+      },
+      "unavailable": "Status {connection} tidak dapat dimuat saat ini."
     },
     "errors": {
       "notYetAvailable": "Belum didukung: menunggu persetujuan TikTok. Tidak ada yang berubah di akun Anda.",
-      "reconnectRequired": "Hubungkan ulang untuk memberikan satu izin tambahan."
+      "reconnectRequired": "Hubungkan ulang untuk memberikan satu izin tambahan.",
+      "networkHidden": "Jaringan iklan ini tidak tersedia di platform ini."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Centang fitur untuk menyembunyikannya dari workspace di tenant ini.",
     "hint": "Biarkan semua fitur tidak dicentang untuk menampilkan semuanya.",
     "hiddenByPlatform": "Disembunyikan oleh admin platform — Anda tidak dapat mengaktifkan kembali fitur ini.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Template default",

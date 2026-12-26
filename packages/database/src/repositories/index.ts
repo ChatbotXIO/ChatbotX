@@ -1,6 +1,7 @@
 export * from "./account-api-token"
 export * from "./ads-conversion-event"
 export * from "./ads-conversion-rule"
+export * from "./advertising-inventory"
 export * from "./ai-conversation-embedding"
 export * from "./ai-conversation-source"
 export * from "./ai-file-embedding"

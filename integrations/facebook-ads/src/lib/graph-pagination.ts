@@ -1,7 +1,7 @@
 import { ADS_PAGE_LIMIT, MAX_GRAPH_PAGES } from "../constants"
 import { GraphReadStoppedError } from "../exception"
 import { facebookAdsLogger } from "../logger"
-import { facebookAdsGraphClient } from "./http-client"
+import { facebookAdsGraphClient, type GraphAttemptControl } from "./http-client"
 
 type GraphPage<T> = {
   data?: T[]
@@ -19,6 +19,8 @@ export type GraphPagesBounds = {
    * not retry a 429 here: the gate decides when to ask Meta again.
    */
   shouldStop?: () => Promise<boolean>
+  /** Bulk sync: announce and, if wanted, forbid the client's own retries per physical attempt. */
+  attempts?: GraphAttemptControl
 }
 
 /**
@@ -30,7 +32,7 @@ export type GraphPagesBounds = {
 export async function fetchGraphPages<T>(
   endpoint: string,
   searchParams: Record<string, string>,
-  { maxRows, shouldStop }: GraphPagesBounds = {},
+  { maxRows, shouldStop, attempts }: GraphPagesBounds = {},
 ): Promise<BoundedPages<T>> {
   // Reporting bounds exceed the legacy page cap, so the cap grows to hold `maxRows + 1` rows.
   const maxPages =
@@ -47,6 +49,7 @@ export async function fetchGraphPages<T>(
     const res = await facebookAdsGraphClient.get<GraphPage<T>>(endpoint, {
       searchParams: after ? { ...searchParams, after } : searchParams,
       retryRateLimited: shouldStop === undefined,
+      ...(attempts ? { attempts } : {}),
     })
     results.push(...(res.data ?? []))
     after = res.paging?.next ? res.paging.cursors?.after : undefined

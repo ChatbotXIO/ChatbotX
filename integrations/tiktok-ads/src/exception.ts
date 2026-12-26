@@ -77,6 +77,8 @@ export const isTiktokAdsTransportError = (error: unknown): boolean =>
  *   limit of the endpoint).
  * - `advertiserThrottled`: 40133 (the advertiser's limit of the path).
  * - `tokenInvalid`: 40102 (expired), 40104 (empty), 40105 (invalid): a reconnect.
+ * - `requestInvalid`: 40002 ("Parameter error", an unsupported field or value):
+ *   our request is wrong, so trying again never helps.
  * - `advertiserDenied`: 40001 (no permission), 40106 / 40119 (the token is not
  *   for this advertiser), 40300 / 40301 (no such advertiser).
  */
@@ -85,6 +87,7 @@ export type TiktokAdsFailureKind =
   | "advertiserThrottled"
   | "tokenInvalid"
   | "advertiserDenied"
+  | "requestInvalid"
 
 const FAILURE_KIND_BY_CODE: Readonly<Record<number, TiktokAdsFailureKind>> = {
   40100: "appThrottled",
@@ -93,6 +96,7 @@ const FAILURE_KIND_BY_CODE: Readonly<Record<number, TiktokAdsFailureKind>> = {
   40102: "tokenInvalid",
   40104: "tokenInvalid",
   40105: "tokenInvalid",
+  40002: "requestInvalid",
   40001: "advertiserDenied",
   40106: "advertiserDenied",
   40119: "advertiserDenied",

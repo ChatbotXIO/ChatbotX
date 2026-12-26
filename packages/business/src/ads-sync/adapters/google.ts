@@ -1,0 +1,341 @@
+import type {
+  InventoryAdRow,
+  InventoryAdSetRow,
+  InventoryCampaignRow,
+  InventoryEntityRow,
+} from "@chatbotx.io/database/repositories"
+import {
+  GOOGLE_ADS_LEVEL_ROW_LIMIT,
+  type GoogleAdsInventoryEntity,
+  type GoogleAdsReportLevel,
+  integration as integrationGoogleAds,
+} from "@chatbotx.io/integration-google-ads"
+import { failureOfGoogleRead } from "../../ads-analytics/google-read-failure"
+import {
+  getGoogleDailyCap,
+  WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
+} from "../../ads-analytics/google-read-quota"
+import {
+  type GoogleCall,
+  googleActionContextOf,
+  googleReadTokenOf,
+  googleReportingIntegrationOf,
+} from "../../ads-analytics/google-reporting-access"
+import { integrationGoogleAdsService } from "../../integration-google-ads/service"
+import { admitBulkRead } from "../admission"
+import {
+  type BulkJobClass,
+  countInventoryRunOperations,
+  fairInventoryDailyBudget,
+  sharedCapInventoryBudgets,
+} from "../cost-model"
+import { SYNC_CREDENTIAL_TYPE_BY_NETWORK } from "../credential-scope"
+import {
+  toDecimalString,
+  toGoogleAccountStatus,
+  toGoogleEntityStatus,
+} from "../status-map"
+import {
+  type AdsInventoryAdapter,
+  NOT_CONNECTED_READ,
+  type ReadFailure,
+  toReadFailure,
+  toRefusedReadFailure,
+} from "../types"
+
+const MICROS_SCALE = 6
+
+/** A customer id with or without dashes (`123-456-7890`). */
+const stripNonDigits = (customerId: string): string =>
+  customerId.replaceAll(/\D/g, "")
+
+/** A call plus the effective credential its admission is charged to. */
+type AdmittedGoogleCall = GoogleCall & { credentialId: string }
+
+type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
+
+/**
+ * ONE SearchStream, admitted first (one operation of the credential's daily
+ * budget at the caller's class ceiling); the read itself is NOT charged again
+ * by `chargedGoogleRead`. A counted request Google refuses stays counted.
+ */
+async function sendAdmittedRequest<T>(
+  call: AdmittedGoogleCall,
+  jobClass: BulkJobClass,
+  heartbeat: () => Promise<void>,
+  read: () => Promise<T>,
+): Promise<GoogleCallResult<T>> {
+  await heartbeat()
+  const admission = await admitBulkRead({
+    workspaceId: call.workspaceId,
+    jobClass,
+    target: {
+      network: "google",
+      credentialId: call.credentialId,
+      accessLevel: call.token.accessLevel,
+    },
+  })
+  if (!admission.admitted) {
+    return { failure: toRefusedReadFailure(admission) }
+  }
+  try {
+    return { value: await read() }
+  } catch (err) {
+    const failure = failureOfGoogleRead(err)
+    if (!failure) {
+      throw err
+    }
+    return { failure: toReadFailure(failure) }
+  }
+}
+
+async function loadGoogleCall(
+  workspaceId: string,
+): Promise<{ call: GoogleCall } | { failure: ReadFailure }> {
+  const integration = await googleReportingIntegrationOf(workspaceId)
+  if ("failure" in integration) {
+    return { failure: toReadFailure(integration.failure) }
+  }
+  const token = await googleReadTokenOf(workspaceId)
+  if ("failure" in token) {
+    return { failure: toReadFailure(token.failure) }
+  }
+  return {
+    call: {
+      workspaceId,
+      integration: integration.integration,
+      token: token.token,
+    },
+  }
+}
+
+const readInventoryLevel = (
+  call: AdmittedGoogleCall,
+  jobClass: BulkJobClass,
+  heartbeat: () => Promise<void>,
+  level: GoogleAdsReportLevel,
+) =>
+  sendAdmittedRequest(call, jobClass, heartbeat, async () =>
+    integrationGoogleAds.runAction("getInventoryEntities", {
+      ctx: await googleActionContextOf(call),
+      props: {
+        developerToken: call.token.developerToken,
+        customerId: call.integration.customerId,
+        level,
+      },
+    }),
+  )
+
+function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
+  return {
+    key: entity.id,
+    name: entity.name,
+    configuredStatus: entity.status,
+    effectiveStatus: entity.primaryStatus,
+    status: toGoogleEntityStatus({
+      status: entity.status,
+      primaryStatus: entity.primaryStatus,
+      approvalStatus: entity.approvalStatus,
+      reviewStatus: entity.reviewStatus,
+    }),
+    providerStatus: entity.primaryStatus ?? entity.status,
+    statusReasons: entity.primaryStatusReasons,
+    reviewStatus: entity.approvalStatus,
+    dailyBudget: null,
+    lifetimeBudget: null,
+    spendCap: null,
+    budgetCurrency: null,
+    startAt: null,
+    endAt: null,
+  }
+}
+
+function toCampaignRow(
+  entity: GoogleAdsInventoryEntity,
+  currency: string | null,
+): InventoryCampaignRow {
+  const budget = entity.budget
+  const period = budget?.period ?? "DAILY"
+  const dailyBudget =
+    budget?.amountMicros != null && period === "DAILY"
+      ? toDecimalString(budget.amountMicros, MICROS_SCALE)
+      : null
+  const lifetimeBudget =
+    budget?.totalAmountMicros != null && period !== "DAILY"
+      ? toDecimalString(budget.totalAmountMicros, MICROS_SCALE)
+      : null
+  return {
+    ...toEntityRow(entity),
+    dailyBudget,
+    lifetimeBudget,
+    budgetCurrency: currency,
+    objective: entity.channelType,
+  }
+}
+
+export const googleInventoryAdapter: AdsInventoryAdapter = {
+  network: "google",
+  credentialType: SYNC_CREDENTIAL_TYPE_BY_NETWORK.google,
+  runOperations: countInventoryRunOperations("google"),
+  async inventoryDailyBudget(workspaceId, activeWorkspaceCount) {
+    const token = await googleReadTokenOf(workspaceId)
+    if ("failure" in token) {
+      return 0
+    }
+    const budgets = sharedCapInventoryBudgets({
+      dailyCap: getGoogleDailyCap(token.token.accessLevel),
+      workspaceShare: WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
+    })
+    return budgets
+      ? fairInventoryDailyBudget({ ...budgets, activeWorkspaceCount })
+      : null
+  },
+
+  async readAccounts({ workspaceId, credentialId, jobClass, heartbeat }) {
+    const callResult = await loadGoogleCall(workspaceId)
+    if ("failure" in callResult) {
+      // The authorization id is the connection's own id (what the access paths store), never the workspace's.
+      const connectionId =
+        callResult.failure.category === "reconnectRequired"
+          ? ((await integrationGoogleAdsService.getSetup(workspaceId))
+              ?.integration.id ?? null)
+          : null
+      return {
+        ...NOT_CONNECTED_READ,
+        failure: callResult.failure,
+        lostAuthorizations: connectionId
+          ? [{ kind: "googleAds", id: connectionId }]
+          : [],
+      }
+    }
+    const call = { ...callResult.call, credentialId }
+    const customerRead = await sendAdmittedRequest(
+      call,
+      jobClass,
+      heartbeat,
+      async () =>
+        integrationGoogleAds.runAction("getCustomerSummary", {
+          ctx: await googleActionContextOf(call),
+          props: {
+            developerToken: call.token.developerToken,
+            customerId: call.integration.customerId,
+          },
+        }),
+    )
+    if ("failure" in customerRead) {
+      return {
+        ...NOT_CONNECTED_READ,
+        failure: customerRead.failure,
+        lostAuthorizations:
+          customerRead.failure.category === "reconnectRequired"
+            ? [{ kind: "googleAds", id: call.integration.id }]
+            : [],
+      }
+    }
+    const summary = customerRead.value
+    if (!summary) {
+      return { ...NOT_CONNECTED_READ, failure: { category: "permission" } }
+    }
+    const authorization = {
+      kind: "googleAds" as const,
+      id: call.integration.id,
+    }
+    return {
+      // One connected customer: a complete read of it is a complete discovery.
+      accounts: [
+        {
+          accountKey: summary.id,
+          name: summary.name,
+          currency: summary.currencyCode,
+          timezone: summary.timeZone,
+          status: toGoogleAccountStatus(summary.status),
+          providerStatus: summary.status,
+          selected: true,
+          access: [
+            {
+              authorizationKind: authorization.kind,
+              authorizationId: authorization.id,
+              loginCustomerId: call.integration.loginCustomerId,
+            },
+          ],
+        },
+      ],
+      isComplete: true,
+      verifiedAuthorizations: [authorization],
+      lostAuthorizations: [],
+      failure: null,
+    }
+  },
+
+  async readInventory({
+    workspaceId,
+    credentialId,
+    accountKey,
+    currency,
+    jobClass,
+    heartbeat,
+  }) {
+    const callResult = await loadGoogleCall(workspaceId)
+    if ("failure" in callResult) {
+      return { outcome: "failed", failure: callResult.failure }
+    }
+    const call = { ...callResult.call, credentialId }
+    // The connection reads ONE customer. A job queued for another one (the
+    // connection was switched since) must not store this customer's inventory
+    // under that account: it fails, and the next discovery fixes the plan.
+    if (
+      stripNonDigits(call.integration.customerId) !== stripNonDigits(accountKey)
+    ) {
+      return { outcome: "failed", failure: { category: "permission" } }
+    }
+    const campaigns = await readInventoryLevel(
+      call,
+      jobClass,
+      heartbeat,
+      "campaign",
+    )
+    if ("failure" in campaigns) {
+      return { outcome: "failed", failure: campaigns.failure }
+    }
+    const adGroups = await readInventoryLevel(
+      call,
+      jobClass,
+      heartbeat,
+      "adGroup",
+    )
+    if ("failure" in adGroups) {
+      return { outcome: "failed", failure: adGroups.failure }
+    }
+    const ads = await readInventoryLevel(call, jobClass, heartbeat, "ad")
+    if ("failure" in ads) {
+      return { outcome: "failed", failure: ads.failure }
+    }
+    // The query asks for one row more than the bound: more is a cut list, never a complete one.
+    const isTruncated = [campaigns.value, adGroups.value, ads.value].some(
+      (rows) => rows.length > GOOGLE_ADS_LEVEL_ROW_LIMIT,
+    )
+    const takeWithinRowLimit = <T>(rows: T[]) =>
+      rows.slice(0, GOOGLE_ADS_LEVEL_ROW_LIMIT)
+    return {
+      outcome: isTruncated ? "partial" : "complete",
+      campaigns: takeWithinRowLimit(campaigns.value).map((entity) =>
+        toCampaignRow(entity, currency),
+      ),
+      adSets: takeWithinRowLimit(adGroups.value).map(
+        (entity): InventoryAdSetRow => ({
+          ...toEntityRow(entity),
+          campaignKey: entity.campaignId,
+        }),
+      ),
+      ads: takeWithinRowLimit(ads.value).map(
+        (entity): InventoryAdRow => ({
+          ...toEntityRow(entity),
+          campaignKey: entity.campaignId,
+          adSetKey: entity.adGroupId ?? "",
+          creativeKey: entity.adId,
+          aliasKeys: [],
+        }),
+      ),
+    }
+  },
+}

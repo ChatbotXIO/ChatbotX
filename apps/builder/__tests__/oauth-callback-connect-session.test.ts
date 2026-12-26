@@ -51,6 +51,12 @@ const {
   mockIsCloud: vi.fn(() => false),
 }))
 
+const policy = vi.hoisted(() => ({ isAdsConnectionAllowed: vi.fn() }))
+vi.mock("@chatbotx.io/business/ads-analytics/network-visibility", () => ({
+  assertAdsConnectionAllowed: () => Promise.resolve(),
+  ADS_CONNECTION_TARGET_BY_PROVIDER: { googleAds: { kind: "googleAds" } },
+  isAdsConnectionAllowed: policy.isAdsConnectionAllowed,
+}))
 vi.mock("@chatbotx.io/business", () => ({
   platformCredentialService: { resolveForOwner: mockResolveForOwner },
   hasWorkspaceAccess: vi.fn(),
@@ -222,6 +228,7 @@ vi.mock("@/integration", () => ({
     zalo: {},
     googleCalendar: {},
     googleSheets: {},
+    googleAds: {},
     unconfigured: {},
   },
 }))
@@ -264,6 +271,7 @@ const buildRequest = (state: string, extraParams = "") =>
   }) as unknown as NextRequest
 
 beforeEach(() => {
+  policy.isAdsConnectionAllowed.mockReset().mockResolvedValue(true)
   vi.clearAllMocks()
   mockResolveForOwner.mockResolvedValue({
     config: { clientId: "id", clientSecret: "secret" },
@@ -402,6 +410,35 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       "https://app.example.com/done",
     )
     expect(mockRedirect).toHaveBeenCalledWith("https://app.example.com/done")
+  })
+
+  test("a Google Ads network the tenant hid while the person was at Google gets no new connection: the session fails, no code is exchanged", async () => {
+    policy.isAdsConnectionAllowed.mockResolvedValueOnce(false)
+    mockFindByNonce.mockResolvedValueOnce({
+      id: "123",
+      provider: "googleAds",
+      workspaceId: "ws-1",
+      returnUrl: null,
+      platformOwnerId: "owner-1",
+    })
+
+    await handleCallback("googleAds", buildRequest("123.abc-nonce"))
+
+    expect(policy.isAdsConnectionAllowed).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      target: { kind: "googleAds" },
+    })
+    expect(mockFailSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "123",
+        errorCode: "state_mismatch",
+        statuses: ["pending"],
+      }),
+    )
+    expect(mockCompleteAuthorization).not.toHaveBeenCalled()
+    expect(mockRedirect.mock.calls.at(-1)?.[0]).toContain(
+      "connect_error=permission_denied",
+    )
   })
 
   test("404s when the session's provider has no registered credentialType, and fails the session instead of leaving it stuck (regression)", async () => {

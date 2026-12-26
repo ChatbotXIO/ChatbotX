@@ -3,8 +3,9 @@ import { resolveTimezone } from "@chatbotx.io/business/ads-analytics/date-range"
 import { notFound } from "next/navigation"
 import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
 import { requireWorkspaceMembership } from "@/lib/auth/require-workspace-permission"
+import { resolveAdsNetworksWithConnection } from "@/lib/workspace/resolve-ads-networks-with-connection"
 import { resolveHiddenFeatures } from "@/lib/workspace/resolve-hidden-features"
-import { buildAdsMenu } from "./ads-menu"
+import { buildAdsMenu, isAdsFeatureHidden } from "./ads-menu"
 
 /**
  * Server guard of the whole Ads section: 404s unless the member sees at least
@@ -15,15 +16,20 @@ import { buildAdsMenu } from "./ads-menu"
  * {@link requireAdsPage}.
  */
 export async function loadAdsMenu(workspaceId: string) {
-  const [{ targetWorkspace, targetWorkspaceMember }, hiddenFeatures] =
-    await Promise.all([
-      requireWorkspaceMembership(workspaceId),
-      resolveHiddenFeatures(workspaceId),
-    ])
+  const [
+    { targetWorkspace, targetWorkspaceMember },
+    hiddenFeatures,
+    networksWithConnection,
+  ] = await Promise.all([
+    requireWorkspaceMembership(workspaceId),
+    resolveHiddenFeatures(workspaceId),
+    resolveAdsNetworksWithConnection(workspaceId),
+  ])
   const menu = buildAdsMenu(
     workspaceId,
     targetWorkspaceMember.permissions,
     hiddenFeatures,
+    networksWithConnection,
   )
   if (menu.firstUrl === undefined) {
     notFound()
@@ -61,8 +67,13 @@ export async function resolveAdsPageOrFirst(
 
 /** 404s unless `page` (a path segment of the Ads menu) is visible to the member; reports whether they may also change things (`ads`, the one manage rule every Ads page passes down). */
 export async function requireAdsPage(workspaceId: string, page: string) {
-  const { menu, member, workspaceCreatedAt, workspaceTimezone } =
-    await loadAdsMenu(workspaceId)
+  const {
+    menu,
+    member,
+    hiddenFeatures,
+    workspaceCreatedAt,
+    workspaceTimezone,
+  } = await loadAdsMenu(workspaceId)
   if (!isAdsPageVisible(menu, page)) {
     notFound()
   }
@@ -76,6 +87,8 @@ export async function requireAdsPage(workspaceId: string, page: string) {
     canBroadcast: hasWorkspacePermission(permissions, "broadcast"),
     // Channel settings (connecting a channel, its Conversions API tab) stay super-admin pages.
     isSuperAdmin: hasWorkspacePermission(permissions, "superAdmin"),
+    /** The tenant hides Meta Ads: pages leave out their Meta-only parts. */
+    isMetaHidden: isAdsFeatureHidden(hiddenFeatures, "ads.meta"),
     /** Floors the "Lifetime" date preset at workspace birth. */
     workspaceCreatedAt,
     /** The last timezone fallback of the pages' reads, as the server resolves it. */

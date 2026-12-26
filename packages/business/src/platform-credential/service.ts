@@ -24,6 +24,7 @@ import type { PlatformCredentialModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
 import type { z } from "zod"
+import { reassignSyncCredentials } from "../ads-sync/credential-reassignment"
 import { BaseService } from "../base.service"
 import { metaOwnAppInUseException } from "../errors"
 import { logger } from "../logger"
@@ -50,6 +51,18 @@ export type MetaAppCredentialType = Extract<
   CredentialType,
   "messenger" | "instagram" | "instagramFacebook" | "threads"
 >
+
+/** An owner's own row applies unless it delegates to the platform credential. */
+const isOwnCredentialInEffect = (
+  row: Pick<PlatformCredentialModel, "usePlatformCredential"> | undefined,
+): row is Pick<PlatformCredentialModel, "usePlatformCredential"> =>
+  row !== undefined && !row.usePlatformCredential
+
+/** Presence answers are cached; a missing credential only briefly, so a new one is picked up even if an invalidation is lost. */
+const PRESENT_CREDENTIAL_TTL_SECONDS = 60 * 60
+const MISSING_CREDENTIAL_TTL_SECONDS = 60
+const presenceTtl = (isPresent: boolean): number =>
+  isPresent ? PRESENT_CREDENTIAL_TTL_SECONDS : MISSING_CREDENTIAL_TTL_SECONDS
 
 const OWNER_APP_VERIFY_TOKEN_BYTES = 24
 
@@ -193,7 +206,12 @@ class PlatformCredentialService extends BaseService {
       throw new Error("Failed to upsert platform credential")
     }
 
-    await this.invalidateCacheTags(`cred:u:${userId}`)
+    await this.invalidateCacheTags([`cred:u:${userId}`, `cred:type:${type}`])
+    // The ad sync follows: the owner's workspaces' accounts move to the credential they resolve now.
+    await reassignSyncCredentials({
+      credentialType: type,
+      credentialOwnerId: userId,
+    })
     return credential
   }
 
@@ -211,7 +229,12 @@ class PlatformCredentialService extends BaseService {
           eq(platformCredentialModel.type, type),
         ),
       )
-    await this.invalidateCacheTags(`cred:u:${userId}`)
+    await this.invalidateCacheTags([`cred:u:${userId}`, `cred:type:${type}`])
+    // The ad sync follows: the owner's workspaces' accounts move to the credential they resolve now.
+    await reassignSyncCredentials({
+      credentialType: type,
+      credentialOwnerId: userId,
+    })
   }
 
   // ─── Platform-scoped (system / super-admin registers these) ─────────────────
@@ -340,7 +363,11 @@ class PlatformCredentialService extends BaseService {
       throw new Error("Failed to upsert platform credential")
     }
 
-    await this.invalidateCacheTags(`cred:p:${type}`)
+    await this.invalidateCacheTags([`cred:p:${type}`, `cred:type:${type}`])
+    await reassignSyncCredentials({
+      credentialType: type,
+      credentialOwnerId: null,
+    })
     return credential
   }
 
@@ -357,7 +384,11 @@ class PlatformCredentialService extends BaseService {
           eq(platformCredentialModel.type, type),
         ),
       )
-    await this.invalidateCacheTags(`cred:p:${type}`)
+    await this.invalidateCacheTags([`cred:p:${type}`, `cred:type:${type}`])
+    await reassignSyncCredentials({
+      credentialType: type,
+      credentialOwnerId: null,
+    })
   }
 
   // ─── Owner's own Meta app (`metaOwnApp`) ────────────────────────────────────
@@ -588,7 +619,7 @@ class PlatformCredentialService extends BaseService {
         type: props.type,
         tx: props.tx,
       })
-      if (ownRow && !ownRow.usePlatformCredential) {
+      if (isOwnCredentialInEffect(ownRow)) {
         return await this._decrypt(ownRow)
       }
     } catch (err) {
@@ -606,6 +637,50 @@ class PlatformCredentialService extends BaseService {
       tx: props.tx,
       strict: props.strict,
     })
+  }
+
+  /**
+   * The id of the row `resolveForOwner` would use (the owner's own one, else
+   * the platform one), without decrypting it; null when there is none. Cached,
+   * a missing one included; every credential write of the owner or the
+   * platform clears it.
+   */
+  async resolveEffectiveCredentialId(props: {
+    ownerId: string
+    type: CredentialType
+  }): Promise<string | null> {
+    const { ownerId, type } = props
+    const { credentialId } = await withCache(
+      `cred:eff:${ownerId}:${type}`,
+      async () => {
+        const ownRow = await this.findForUser({ userId: ownerId, type })
+        if (ownRow && isOwnCredentialInEffect(ownRow)) {
+          return { credentialId: ownRow.id }
+        }
+        return { credentialId: (await this.findPlatform({ type }))?.id ?? null }
+      },
+      {
+        ttlFor: (value) => presenceTtl(value.credentialId !== null),
+        tags: [`cred:u:${ownerId}`, `cred:p:${type}`],
+      },
+    )
+    return credentialId
+  }
+
+  /** Whether any owner or the platform holds a credential of `type` (a cheap fleet-wide pre-check). Cached like `resolveEffectiveCredentialId`. */
+  async hasAnyCredential(type: CredentialType): Promise<boolean> {
+    return await withCache(
+      `cred:any:${type}`,
+      async () => {
+        const [row] = await db
+          .select({ id: platformCredentialModel.id })
+          .from(platformCredentialModel)
+          .where(eq(platformCredentialModel.type, type))
+          .limit(1)
+        return row !== undefined
+      },
+      { ttlFor: presenceTtl, tags: [`cred:type:${type}`] },
+    )
   }
 
   /**

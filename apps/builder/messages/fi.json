@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} lisää",
         "disconnectDescription": "ChatbotX lopettaa tämän TikTok Ads -yhteyden käytön ja peruuttaa sen käyttöoikeuden. TikTok-mainostilisi ja mainoksesi eivät muutu. TikTok-kanava (viestit, kommentit, julkaisut) ei muutu."
-      }
+      },
+      "sync": {
+        "lastSynced": "Viimeksi synkronoitu {time}",
+        "neverSynced": "Ei vielä synkronoitu",
+        "syncNow": "Synkronoi nyt",
+        "failed": "Synkronointia ei voitu asettaa jonoon. Yritä myöhemmin uudelleen.",
+        "cooldown": "Synkronoitu juuri. Yritä uudelleen {minutes} min kuluttua.",
+        "loadFailed": "Synkronoinnin tilaa ei voitu ladata. Yritä myöhemmin uudelleen.",
+        "inProgress": "Tämän tilin synkronointi on jo käynnissä.",
+        "error": {
+          "reconnectRequired": "Yhdistä tämä yhteys uudelleen synkronoidaksesi.",
+          "throttled": "Verkko rajoittaa pyyntöjä. Yritämme pian uudelleen.",
+          "incomplete": "Tämä tili on liian suuri: vain osa siitä voitiin synkronoida.",
+          "other": "Synkronointi epäonnistui. Yritämme myöhemmin uudelleen."
+        },
+        "queued": "Synkronointi on jonossa. Se alkaa muutaman minuutin kuluessa.",
+        "availableIn": "Synkronoi nyt on taas käytettävissä {time}.",
+        "pass": {
+          "running": "Synkronoidaan nyt…",
+          "queued": "Jonossa: alkaa pian.",
+          "postponed": "Lykätty ajankohtaan {time}."
+        },
+        "wait": {
+          "budget": "Odotetaan tilaa verkon pyyntöbudjetissa. Synkronointi tapahtuu itsestään heti, kun tilaa on.",
+          "providerThrottled": "Verkko pyysi meitä hidastamaan. Yritämme uudelleen itse.",
+          "storeUnavailable": "Synkronointi on hetken tauolla meidän päässämme. Se jatkuu itsestään."
+        },
+        "delayed": "Myöhässä. Se kuroo eron kiinni itse; jos tämä kestää yli tunnin, ota yhteyttä tukeen.",
+        "accessLost": "Menetimme pääsyn tähän mainostiliin. Yhdistä uudelleen, jotta se pysyy synkronoituna.",
+        "refusal": {
+          "disabled": "Synkronointi ei ole tällä hetkellä käytettävissä tälle verkolle.",
+          "notSyncable": "Tätä mainostiliä ei voi synkronoida nyt: sitä ei ole valittu, pääsy siihen menetettiin tai se odottaa budjettia.",
+          "planExpired": "Tilauksesi on vanhentunut. Uusi se synkronoidaksesi uudelleen."
+        },
+        "network": {
+          "switchedOff": "Mainosten synkronointi on tauolla tällä alustalla. Raportit lukevat silti verkkoa suoraan.",
+          "noCredential": "Taustasynkronointia ei ole otettu käyttöön tälle verkolle tällä alustalla. Raportit lukevat silti verkkoa suoraan.",
+          "discovering": "Etsitään mainostilejäsi…",
+          "notDiscovered": "Mainostilisi näkyvät tässä ensimmäisen tarkistuksen jälkeen.",
+          "noAccounts": "Tästä yhteydestä ei löytynyt mainostilejä.",
+          "nextTry": "Seuraava yritys {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Mainostilejäsi ei voitu listata: yhdistä tämä yhteys uudelleen.",
+            "permission": "Mainostilejäsi ei voitu listata: tästä yhteydestä puuttuu oikeus. Yhdistä uudelleen ja salli kaikki pyydetyt oikeudet.",
+            "throttled": "Mainostilejäsi ei voitu vielä listata: verkko rajoittaa pyyntöjä.",
+            "other": "Mainostilejäsi ei voitu listata tilapäisen virheen vuoksi."
+          }
+        },
+        "rediscover": {
+          "action": "Etsi mainostilejä",
+          "queued": "Etsitään mainostilejä. Uudet näkyvät muutaman minuutin kuluessa.",
+          "cooldown": "Tarkistettu juuri. Yritä uudelleen {minutes} minuutin kuluttua.",
+          "failed": "Tarkistusta ei voitu aloittaa. Yritä myöhemmin uudelleen.",
+          "noConnection": "Yhdistä ensin mainostili."
+        },
+        "showAll": "Näytä kaikki {count} mainostiliä",
+        "showAllAccounts": "Näytä kaikki mainostilit",
+        "showLess": "Näytä vähemmän",
+        "networkCard": {
+          "description": "Click-to-Message-yhteyksiesi tavoittamat mainostilit synkronoidaan täällä."
+        }
+      },
+      "unavailable": "Yhteyden {connection} tilaa ei voitu ladata juuri nyt."
     },
     "errors": {
       "notYetAvailable": "Ei vielä tuettu: odotetaan TikTokin hyväksyntää. Tilillesi ei ole tehty muutoksia.",
-      "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden."
+      "reconnectRequired": "Yhdistä uudelleen antaaksesi yhden lisäoikeuden.",
+      "networkHidden": "Tämä mainosverkko ei ole käytettävissä tällä alustalla."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Valitse ominaisuus piilottaaksesi sen tämän tenantin työtiloista.",
     "hint": "Jätä kaikki ominaisuudet valitsematta näyttääksesi ne kaikki.",
     "hiddenByPlatform": "Alustan ylläpitäjä on piilottanut tämän – et voi ottaa ominaisuutta takaisin käyttöön.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Oletusmalli",

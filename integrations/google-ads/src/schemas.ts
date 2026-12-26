@@ -142,6 +142,30 @@ export type GoogleAdsEntity = GoogleAdsEntityRef & {
   budget: GoogleAdsCampaignBudget | null
 }
 
+/**
+ * A listed entity for the inventory sync: the entity's own status plus
+ * `primary_status` and its reasons (campaign and ad group) or the ad's policy
+ * approval. Docs only, not checked on a real account.
+ */
+export type GoogleAdsInventoryEntity = GoogleAdsEntity & {
+  primaryStatus: string | null
+  primaryStatusReasons: string[]
+  /** `PolicyApprovalStatus` of an ad (`APPROVED`, `APPROVED_LIMITED`, `AREA_OF_INTEREST_ONLY`, `DISAPPROVED`). */
+  approvalStatus: string | null
+  /** `PolicyReviewStatus` of an ad (`REVIEW_IN_PROGRESS`, `REVIEWED`, `UNDER_APPEAL`, `ELIGIBLE_MAY_SERVE`). */
+  reviewStatus: string | null
+}
+
+/** The customer's own facts for the account row. */
+export type GoogleAdsCustomerSummary = {
+  id: string
+  name: string | null
+  currencyCode: string | null
+  timeZone: string | null
+  /** `CustomerStatus`: `ENABLED`, `CANCELED`, `SUSPENDED`, `CLOSED`. */
+  status: string | null
+}
+
 /** One entity's numbers over a range; cost in micros. A metric Google does not have at the level is null. */
 export type GoogleAdsLevelMetrics = GoogleAdsEntityRef & {
   costMicros: number
@@ -195,6 +219,9 @@ export const searchStreamResponseSchema = z.array(
               name: z.string().optional(),
               status: z.string().optional(),
               advertisingChannelType: z.string().optional(),
+              // Inventory sync only (docs only, not checked on a real account).
+              primaryStatus: z.string().optional(),
+              primaryStatusReasons: z.array(z.string()).optional(),
             })
             .optional(),
           campaignBudget: z
@@ -213,11 +240,21 @@ export const searchStreamResponseSchema = z.array(
               id: z.string(),
               name: z.string().optional(),
               status: z.string().optional(),
+              primaryStatus: z.string().optional(),
+              primaryStatusReasons: z.array(z.string()).optional(),
             })
             .optional(),
           adGroupAd: z
             .object({
               status: z.string().optional(),
+              primaryStatus: z.string().optional(),
+              primaryStatusReasons: z.array(z.string()).optional(),
+              policySummary: z
+                .object({
+                  approvalStatus: z.string().optional(),
+                  reviewStatus: z.string().optional(),
+                })
+                .optional(),
               ad: z.object({
                 id: z.string(),
                 name: z.string().optional(),
@@ -501,6 +538,25 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsEntity[]
+  >
+  /** `getLevelEntities` with the status fields the inventory sync stores (one SearchStream). */
+  getInventoryEntities: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+      }
+    },
+    GoogleAdsInventoryEntity[]
+  >
+  /** The customer's name, currency, timezone and status (one SearchStream). */
+  getCustomerSummary: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & { customerId: string }
+    },
+    GoogleAdsCustomerSummary | null
   >
   getLevelMetrics: Handler<
     {

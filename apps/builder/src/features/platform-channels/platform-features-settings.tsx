@@ -21,6 +21,7 @@ const FEATURE_LABEL_KEYS = {
   ads: "ads.title",
   "ads.meta": "platformFeatures.metaAds",
   "ads.google": "googleAds.title",
+  "ads.tiktok": "platformFeatures.tiktokAds",
 } as const satisfies Record<HiddenFeature, string>
 
 interface PlatformFeaturesSettingsProps {

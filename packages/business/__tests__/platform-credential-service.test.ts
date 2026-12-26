@@ -2,6 +2,9 @@ import { db, eq, isNotNull } from "@chatbotx.io/database/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 const tenantService = { findByOwner: vi.fn() }
+vi.mock("../src/ads-sync/credential-reassignment", () => ({
+  reassignSyncCredentials: () => Promise.resolve(),
+}))
 vi.mock("../src/enterprise/tenant/service", () => ({ tenantService }))
 
 const userQuotaService = { getForUser: vi.fn() }

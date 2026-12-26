@@ -194,7 +194,6 @@ async function outcomeOfSendError(
       }
     case "providerUnavailable":
       return { kind: "ambiguous" }
-    case "accessTierLimited":
     case "permissionMissing":
       return { kind: "refused", code: "permissionMissing", releasable: true }
     case "tokenInvalid":

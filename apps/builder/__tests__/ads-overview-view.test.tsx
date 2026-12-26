@@ -11,7 +11,10 @@ import {
 import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { AdsOverviewView } from "@/features/ads/components/ads-overview-view"
+import {
+  AdsOverviewView,
+  AdsOwnNumbersOverview,
+} from "@/features/ads/components/ads-overview-view"
 import type { AdsInboxOption } from "@/features/ads/hooks/use-ads-report-scope"
 import { formatAdMetric } from "@/features/ads/lib/format-ads-metric"
 import { lastDaysRange } from "@/features/ads/schema/ads-overview-search-params"
@@ -187,6 +190,8 @@ describe("AdsOverviewView", () => {
   let onUrlUpdate: ReturnType<typeof vi.fn<OnUrlUpdateFunction>>
 
   beforeEach(() => {
+    // jsdom has no scrollIntoView; the inbox combobox calls it on a later animation frame.
+    Element.prototype.scrollIntoView ??= vi.fn()
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     for (const mock of Object.values(mocks)) {
       mock.mockReset()
@@ -902,6 +907,8 @@ describe("AdsOverviewView", () => {
       status: "active",
       providerStatus: 1,
       selected: true,
+      lastSyncedAt: null,
+      syncHealth: "notSynced",
     })
     const twoAccounts = accounts({
       data: [account("act_1", "USD"), account("act_2", "USD")],
@@ -1633,6 +1640,33 @@ describe("AdsOverviewView", () => {
       await render(true, `?${RANGE}`)
       await settled("ads.overview.groups.facebook")
       expect(button("ads.analytics.retarget")).toBeUndefined()
+    })
+  })
+
+  test("without Meta (the tenant hides it) Overview shows our own numbers of every network and never asks Meta", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, retryDelay: 0 } },
+    })
+    act(() => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <NuqsTestingAdapter searchParams="adAccountId=act_1">
+            <AdsOwnNumbersOverview
+              inboxOptions={[]}
+              workspaceCreatedAt={WORKSPACE_CREATED_AT}
+              workspaceId="ws-1"
+              workspaceTimezone={WORKSPACE_TIMEZONE}
+            />
+          </NuqsTestingAdapter>
+        </QueryClientProvider>,
+      )
+    })
+    await vi.waitFor(() => expect(mocks.getAttributedAds).toHaveBeenCalled())
+    expect(mocks.listReportingAdAccounts).not.toHaveBeenCalled()
+    expect(mocks.getAdPerformanceReport).not.toHaveBeenCalled()
+    // A Meta account in the URL never narrows the cards to Meta.
+    expect(mocks.getAttributedAds.mock.calls[0]?.[0]).not.toMatchObject({
+      network: "meta",
     })
   })
 })

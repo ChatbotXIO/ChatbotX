@@ -83,7 +83,7 @@ export async function tiktokReportingAccessOf(
  * gate first. An answer we do not plan for (a parameter error, a TikTok
  * system error) is logged with its code and request id and is temporary.
  */
-async function failureOfTiktokRead(
+export async function failureOfTiktokRead(
   target: TiktokRequestTarget,
   error: unknown,
 ): Promise<Failure> {

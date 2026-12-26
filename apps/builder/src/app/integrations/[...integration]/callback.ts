@@ -9,6 +9,10 @@ import {
   userService,
   workspaceService,
 } from "@chatbotx.io/business"
+import {
+  ADS_CONNECTION_TARGET_BY_PROVIDER,
+  isAdsConnectionAllowed,
+} from "@chatbotx.io/business/ads-analytics/network-visibility"
 import { isAdsConnectSession } from "@chatbotx.io/business/ads-connect"
 import { auditService, withAuditContext } from "@chatbotx.io/business/audit"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
@@ -426,6 +430,21 @@ const runConnectSessionCallback = async ({
     return redirectTo(
       await completeAdsConnectCallback({ session, returnUrl, code, headers }),
     )
+  }
+
+  // Checked again at the callback: an ad network the tenant hid while the person was at the
+  // provider gets no new connection (a reconnect of the existing one stays allowed).
+  const adsConnectionTarget =
+    ADS_CONNECTION_TARGET_BY_PROVIDER[session.provider]
+  if (
+    adsConnectionTarget &&
+    !(await isAdsConnectionAllowed({
+      workspaceId: session.workspaceId,
+      target: adsConnectionTarget,
+    }))
+  ) {
+    await failSession(session, "state_mismatch", ["pending"])
+    return redirectTo(appendConnectError(returnUrl, "permission_denied"))
   }
 
   const adapter = CONNECTION_REGISTRY[session.provider]

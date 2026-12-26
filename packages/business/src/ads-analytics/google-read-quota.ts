@@ -23,7 +23,11 @@ const BUCKET_TTL_SECONDS = 26 * 60 * 60
 const MIN_RETRY_SECONDS = 60
 
 /** One workspace's share of its credential's cap, so one tenant cannot use up the budget every tenant shares. */
-const WORKSPACE_SHARE_OF_CREDENTIAL_CAP = 0.1
+export const WORKSPACE_SHARE_OF_CREDENTIAL_CAP = 0.1
+
+/** The daily read cap of an access level; null when unlimited. */
+export const getGoogleDailyCap = (level: GoogleAdsAccessLevel): number | null =>
+  GOOGLE_READ_CAP_BY_ACCESS_LEVEL[level]
 
 const credentialBucketKey = (credentialId: string, hour: number): string =>
   `ads:google:read-quota:${credentialId}:${hour}`
@@ -120,12 +124,19 @@ export async function chargeGoogleReadQuota(input: {
   accessLevel: GoogleAdsAccessLevel
   /** API operations the request costs (default 1). */
   operations?: number
+  /**
+   * The share of the cap this request's job class may fill (default 1: an
+   * interactive read). A background class passes less, so it is refused while
+   * the rest stays reserved for interactive reads (`ads-sync/cost-model.ts`).
+   */
+  ceilingShare?: number
   now?: number
 }): Promise<GoogleReadQuota> {
-  const cap = GOOGLE_READ_CAP_BY_ACCESS_LEVEL[input.accessLevel]
-  if (cap === null) {
+  const fullCap = GOOGLE_READ_CAP_BY_ACCESS_LEVEL[input.accessLevel]
+  if (fullCap === null) {
     return { allowed: true }
   }
+  const cap = Math.floor(fullCap * (input.ceilingShare ?? 1))
   const now = input.now ?? Date.now()
   const operations = input.operations ?? 1
   try {

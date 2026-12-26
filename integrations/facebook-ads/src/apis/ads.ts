@@ -10,7 +10,10 @@ import {
   fetchAllPages,
   fetchGraphPages,
 } from "../lib/graph-pagination"
-import { facebookAdsGraphClient } from "../lib/http-client"
+import {
+  facebookAdsGraphClient,
+  type GraphAttemptControl,
+} from "../lib/http-client"
 import {
   ALL_ADS_EFFECTIVE_STATUSES,
   META_STATUS,
@@ -144,11 +147,13 @@ export function listAccountAds({
   adAccountId,
   maxRows = REPORTING_MAX_ROWS,
   shouldStop,
+  attempts,
 }: {
   accessToken: string
   adAccountId: string
   maxRows?: number
   shouldStop?: () => Promise<boolean>
+  attempts?: GraphAttemptControl
 }): Promise<BoundedPages<AccountAd>> {
   const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/ads`
 
@@ -161,7 +166,7 @@ export function listAccountAds({
         limit: String(ADS_PAGE_LIMIT),
         access_token: accessToken,
       },
-      { maxRows, shouldStop },
+      { maxRows, shouldStop, ...(attempts ? { attempts } : {}) },
     )
     return { data: z.array(accountAdSchema).parse(data), truncated }
   })

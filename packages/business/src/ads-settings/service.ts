@@ -7,6 +7,7 @@ import {
   adsSettingsRepository,
 } from "@chatbotx.io/database/repositories/ads-settings"
 import type { z } from "zod"
+import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import type { adsSettingsSchema, updateAdsSettingsSchema } from "./schema"
 
 /** What a workspace that never saved a setting gets. */
@@ -56,6 +57,13 @@ class AdsSettingsService {
     }
     if (Object.keys(change).length > 0) {
       await adsSettingsRepository.upsertSettings({ workspaceId, change })
+    }
+    // A new account choice changes which accounts sync: list and plan again now, not in six hours.
+    if (
+      change.metaAdAccountIds !== undefined ||
+      change.tiktokAdvertiserIds !== undefined
+    ) {
+      await requestRediscoveryAfterChange(workspaceId)
     }
     return await this.get(workspaceId)
   }

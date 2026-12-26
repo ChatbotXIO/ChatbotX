@@ -206,6 +206,38 @@ describe("per-workspace share", () => {
   })
 })
 
+describe("a class ceiling", () => {
+  beforeEach(() => {
+    redis.counts.clear()
+    redis.down = false
+  })
+
+  test("a background class stops at its share of the cap while an interactive read still fits (capacity stays reserved)", async () => {
+    // Explorer cap 2,304 for the credential, 230 for the workspace (10%): spread over workspaces.
+    let allowedBulk = 0
+    for (let workspace = 0; workspace < 20; workspace += 1) {
+      for (let i = 0; i < 100; i += 1) {
+        const bulk = await chargeGoogleReadQuota({
+          credentialId: "cred-1",
+          workspaceId: `bulk-${workspace}`,
+          accessLevel: "explorer",
+          ceilingShare: 0.5,
+          now: NOW,
+        })
+        allowedBulk += bulk.allowed ? 1 : 0
+      }
+    }
+    expect(allowedBulk).toBe(1152)
+    const interactive = await chargeGoogleReadQuota({
+      credentialId: "cred-1",
+      workspaceId: "someone",
+      accessLevel: "explorer",
+      now: NOW,
+    })
+    expect(interactive.allowed).toBe(true)
+  })
+})
+
 describe("retryAfterSecondsOf", () => {
   /** 25 buckets, oldest first, the last one the current hour. */
   const buckets = (counts: Record<number, number>) =>

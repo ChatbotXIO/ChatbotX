@@ -5023,11 +5023,74 @@
       "tiktokAds": {
         "more": "另有 {count} 個",
         "disconnectDescription": "ChatbotX 將停止使用此 TikTok Ads 連線並撤銷其存取權限。你的 TikTok 廣告帳號和廣告不會改變。TikTok 管道（訊息、留言、貼文）不受影響。"
-      }
+      },
+      "sync": {
+        "lastSynced": "上次同步 {time}",
+        "neverSynced": "尚未同步",
+        "syncNow": "立即同步",
+        "failed": "無法將同步加入佇列，請稍後再試。",
+        "cooldown": "剛剛同步過，請 {minutes} 分鐘後再試。",
+        "loadFailed": "無法載入同步狀態，請稍後再試。",
+        "inProgress": "此帳戶的同步已在進行中。",
+        "error": {
+          "reconnectRequired": "請重新連接此連線以再次同步。",
+          "throttled": "網路正在限制請求，我們稍後會重試。",
+          "incomplete": "此帳戶過大：只能同步其中一部分。",
+          "other": "同步失敗，我們稍後會重試。"
+        },
+        "queued": "同步已加入佇列，將在幾分鐘內開始。",
+        "availableIn": "「立即同步」將在 {time} 再次可用。",
+        "pass": {
+          "running": "正在同步…",
+          "queued": "排隊中：即將開始。",
+          "postponed": "已延後到 {time}。"
+        },
+        "wait": {
+          "budget": "正在等待網路的請求額度空出。有空餘後會自動同步。",
+          "providerThrottled": "網路要求我們放慢速度，我們會自動重試。",
+          "storeUnavailable": "同步在我們這邊暫停了片刻，會自動恢復。"
+        },
+        "delayed": "同步有延遲，會自動追上；如果持續超過一小時，請聯絡支援。",
+        "accessLost": "我們失去了此廣告帳戶的存取權限。請重新連接以保持同步。",
+        "refusal": {
+          "disabled": "此網路目前無法同步。",
+          "notSyncable": "此廣告帳戶現在無法同步：未被選取、已失去存取權限，或正在等待預算。",
+          "planExpired": "您的方案已過期。請續訂以再次同步。"
+        },
+        "network": {
+          "switchedOff": "此平台已暫停廣告同步，報告仍會即時讀取該網路。",
+          "noCredential": "此平台尚未為該網路設定背景同步，報告仍會即時讀取該網路。",
+          "discovering": "正在尋找您的廣告帳戶…",
+          "notDiscovered": "首次檢查後，您的廣告帳戶會顯示在這裡。",
+          "noAccounts": "此連線下找不到廣告帳戶。",
+          "nextTry": "下次重試時間：{time}。",
+          "discoveryFailed": {
+            "reconnectRequired": "無法列出您的廣告帳戶：請重新連接此連線。",
+            "permission": "無法列出您的廣告帳戶：此連線缺少一項權限。請重新連接並允許所有要求的權限。",
+            "throttled": "暫時無法列出您的廣告帳戶：網路正在限制請求。",
+            "other": "由於暫時性錯誤，無法列出您的廣告帳戶。"
+          }
+        },
+        "rediscover": {
+          "action": "檢查廣告帳戶",
+          "queued": "正在檢查廣告帳戶，新帳戶會在幾分鐘內顯示。",
+          "cooldown": "剛剛檢查過，請 {minutes} 分鐘後再試。",
+          "failed": "無法開始檢查，請稍後再試。",
+          "noConnection": "請先連接一個廣告帳戶。"
+        },
+        "showAll": "顯示全部 {count} 個廣告帳戶",
+        "showAllAccounts": "顯示所有廣告帳戶",
+        "showLess": "收合",
+        "networkCard": {
+          "description": "您的 Click-to-Message 連線可存取的廣告帳戶會在此同步。"
+        }
+      },
+      "unavailable": "暫時無法載入 {connection} 的狀態。"
     },
     "errors": {
       "notYetAvailable": "暫不支援：正在等待 TikTok 審核。你的帳號沒有任何變化。",
-      "reconnectRequired": "請重新連線以授予一項額外權限。"
+      "reconnectRequired": "請重新連線以授予一項額外權限。",
+      "networkHidden": "此平台不提供該廣告網路。"
     },
     "time": {
       "filters": {
@@ -9748,7 +9811,8 @@
     "description": "勾選某項功能，即可對此租戶下的工作區隱藏它。",
     "hint": "不勾選任何功能則顯示全部功能。",
     "hiddenByPlatform": "已被平台管理員隱藏——你無法重新啟用此功能。",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "預設範本",

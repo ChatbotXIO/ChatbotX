@@ -1,0 +1,5864 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b397f2d3-b0da-45a3-bb29-b7232f8fffd6",
+  "prevIds": [
+    "1c12cdac-2d88-44bd-a0b5-69ef0fe16552",
+    "dddb2875-80cb-4aee-bc88-aa46b5b3141e",
+    "6ee03687-6698-45ba-962c-ade7289aa01e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingAccessStatus"
+      ],
+      "writes": [
+        "s|enum|public.advertisingAccessStatus",
+        "n|enum|public.advertisingAccessStatus",
+        "e|enum|public.advertisingAccessStatus",
+        "n|type|public.advertisingAccessStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingAccountLifecycle"
+      ],
+      "writes": [
+        "s|enum|public.advertisingAccountLifecycle",
+        "n|enum|public.advertisingAccountLifecycle",
+        "e|enum|public.advertisingAccountLifecycle",
+        "n|type|public.advertisingAccountLifecycle"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingAuthorizationKind"
+      ],
+      "writes": [
+        "s|enum|public.advertisingAuthorizationKind",
+        "n|enum|public.advertisingAuthorizationKind",
+        "e|enum|public.advertisingAuthorizationKind",
+        "n|type|public.advertisingAuthorizationKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingEntityStatus"
+      ],
+      "writes": [
+        "s|enum|public.advertisingEntityStatus",
+        "n|enum|public.advertisingEntityStatus",
+        "e|enum|public.advertisingEntityStatus",
+        "n|type|public.advertisingEntityStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingNetwork"
+      ],
+      "writes": [
+        "s|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingNetwork",
+        "e|enum|public.advertisingNetwork",
+        "n|type|public.advertisingNetwork"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingSyncJobStatus"
+      ],
+      "writes": [
+        "s|enum|public.advertisingSyncJobStatus",
+        "n|enum|public.advertisingSyncJobStatus",
+        "e|enum|public.advertisingSyncJobStatus",
+        "n|type|public.advertisingSyncJobStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingSyncKind"
+      ],
+      "writes": [
+        "s|enum|public.advertisingSyncKind",
+        "n|enum|public.advertisingSyncKind",
+        "e|enum|public.advertisingSyncKind",
+        "n|type|public.advertisingSyncKind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingSyncStatus"
+      ],
+      "writes": [
+        "s|enum|public.advertisingSyncStatus",
+        "n|enum|public.advertisingSyncStatus",
+        "e|enum|public.advertisingSyncStatus",
+        "n|type|public.advertisingSyncStatus"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAccountAccess"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingAccountAccess",
+        "n|tbl|public.AdvertisingAccountAccess",
+        "e|tbl|public.AdvertisingAccountAccess",
+        "n|rel|public.AdvertisingAccountAccess",
+        "n|type|public.AdvertisingAccountAccess",
+        "n|rel|public.AdvertisingAccountAccess_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingAuthorizationKind",
+        "n|enum|public.advertisingAccessStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAccount"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingAccount",
+        "n|tbl|public.AdvertisingAccount",
+        "e|tbl|public.AdvertisingAccount",
+        "n|rel|public.AdvertisingAccount",
+        "n|type|public.AdvertisingAccount",
+        "n|rel|public.AdvertisingAccount_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingAccountLifecycle",
+        "n|enum|public.advertisingEntityStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAd"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingAd",
+        "n|tbl|public.AdvertisingAd",
+        "e|tbl|public.AdvertisingAd",
+        "n|rel|public.AdvertisingAd",
+        "n|type|public.AdvertisingAd",
+        "n|rel|public.AdvertisingAd_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingEntityStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAdSet"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingAdSet",
+        "n|tbl|public.AdvertisingAdSet",
+        "e|tbl|public.AdvertisingAdSet",
+        "n|rel|public.AdvertisingAdSet",
+        "n|type|public.AdvertisingAdSet",
+        "n|rel|public.AdvertisingAdSet_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingEntityStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAuthorizationDiscovery"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "e|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|rel|public.AdvertisingAuthorizationDiscovery",
+        "n|type|public.AdvertisingAuthorizationDiscovery",
+        "n|rel|public.AdvertisingAuthorizationDiscovery_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingAuthorizationKind",
+        "n|enum|public.advertisingSyncStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingCampaign"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingCampaign",
+        "n|tbl|public.AdvertisingCampaign",
+        "e|tbl|public.AdvertisingCampaign",
+        "n|rel|public.AdvertisingCampaign",
+        "n|type|public.AdvertisingCampaign",
+        "n|rel|public.AdvertisingCampaign_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingEntityStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncJob"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingSyncJob",
+        "n|tbl|public.AdvertisingSyncJob",
+        "e|tbl|public.AdvertisingSyncJob",
+        "n|rel|public.AdvertisingSyncJob",
+        "n|type|public.AdvertisingSyncJob",
+        "n|rel|public.AdvertisingSyncJob_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingSyncKind",
+        "n|enum|public.advertisingSyncJobStatus"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncState"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingSyncState",
+        "n|tbl|public.AdvertisingSyncState",
+        "e|tbl|public.AdvertisingSyncState",
+        "n|rel|public.AdvertisingSyncState",
+        "n|type|public.AdvertisingSyncState",
+        "n|rel|public.AdvertisingSyncState_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingSyncKind",
+        "n|enum|public.advertisingSyncStatus"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAccountAccess",
+        "AdvertisingAccountAccess_path_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAccountAccess_path_key",
+        "n|idx|public.AdvertisingAccountAccess_path_key",
+        "e|idx|public.AdvertisingAccountAccess_path_key",
+        "n|rel|public.AdvertisingAccountAccess_path_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccountAccess",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccountAccess.advertisingAccountId",
+        "n|col|public.AdvertisingAccountAccess.authorizationKind",
+        "n|col|public.AdvertisingAccountAccess.authorizationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAccountAccess",
+        "AdvertisingAccountAccess_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAccountAccess_workspaceId_account_idx",
+        "n|idx|public.AdvertisingAccountAccess_workspaceId_account_idx",
+        "e|idx|public.AdvertisingAccountAccess_workspaceId_account_idx",
+        "n|rel|public.AdvertisingAccountAccess_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccountAccess",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccountAccess.workspaceId",
+        "n|col|public.AdvertisingAccountAccess.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAccount",
+        "AdvertisingAccount_credential_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAccount_credential_idx",
+        "n|idx|public.AdvertisingAccount_credential_idx",
+        "e|idx|public.AdvertisingAccount_credential_idx",
+        "n|rel|public.AdvertisingAccount_credential_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccount.network",
+        "n|col|public.AdvertisingAccount.credentialId",
+        "n|col|public.AdvertisingAccount.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAccount",
+        "AdvertisingAccount_account_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAccount_account_key",
+        "n|idx|public.AdvertisingAccount_account_key",
+        "e|idx|public.AdvertisingAccount_account_key",
+        "n|rel|public.AdvertisingAccount_account_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.network",
+        "n|col|public.AdvertisingAccount.accountKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAccount",
+        "AdvertisingAccount_workspaceId_id_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAccount_workspaceId_id_key",
+        "n|idx|public.AdvertisingAccount_workspaceId_id_key",
+        "e|idx|public.AdvertisingAccount_workspaceId_id_key",
+        "n|rel|public.AdvertisingAccount_workspaceId_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_ad_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_ad_key",
+        "n|idx|public.AdvertisingAd_ad_key",
+        "e|idx|public.AdvertisingAd_ad_key",
+        "n|rel|public.AdvertisingAd_ad_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.workspaceId",
+        "n|col|public.AdvertisingAd.network",
+        "n|col|public.AdvertisingAd.adKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_workspaceId_account_idx",
+        "n|idx|public.AdvertisingAd_workspaceId_account_idx",
+        "e|idx|public.AdvertisingAd_workspaceId_account_idx",
+        "n|rel|public.AdvertisingAd_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.workspaceId",
+        "n|col|public.AdvertisingAd.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_campaign_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_campaign_idx",
+        "n|idx|public.AdvertisingAd_campaign_idx",
+        "e|idx|public.AdvertisingAd_campaign_idx",
+        "n|rel|public.AdvertisingAd_campaign_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAd.advertisingCampaignId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_adSet_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_adSet_idx",
+        "n|idx|public.AdvertisingAd_adSet_idx",
+        "e|idx|public.AdvertisingAd_adSet_idx",
+        "n|rel|public.AdvertisingAd_adSet_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAd.advertisingAdSetId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_tombstoned_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_tombstoned_idx",
+        "n|idx|public.AdvertisingAd_tombstoned_idx",
+        "e|idx|public.AdvertisingAd_tombstoned_idx",
+        "n|rel|public.AdvertisingAd_tombstoned_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.tombstonedAt",
+        "n|col|public.AdvertisingAd.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_problem_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_problem_idx",
+        "n|idx|public.AdvertisingAd_problem_idx",
+        "e|idx|public.AdvertisingAd_problem_idx",
+        "n|rel|public.AdvertisingAd_problem_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAd.adKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_adSet_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_adSet_key",
+        "n|idx|public.AdvertisingAdSet_adSet_key",
+        "e|idx|public.AdvertisingAdSet_adSet_key",
+        "n|rel|public.AdvertisingAdSet_adSet_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.adSetKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_account_id_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_account_id_key",
+        "n|idx|public.AdvertisingAdSet_account_id_key",
+        "e|idx|public.AdvertisingAdSet_account_id_key",
+        "n|rel|public.AdvertisingAdSet_account_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_workspaceId_account_idx",
+        "n|idx|public.AdvertisingAdSet_workspaceId_account_idx",
+        "e|idx|public.AdvertisingAdSet_workspaceId_account_idx",
+        "n|rel|public.AdvertisingAdSet_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.workspaceId",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_campaign_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_campaign_idx",
+        "n|idx|public.AdvertisingAdSet_campaign_idx",
+        "e|idx|public.AdvertisingAdSet_campaign_idx",
+        "n|rel|public.AdvertisingAdSet_campaign_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.advertisingCampaignId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_tombstoned_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_tombstoned_idx",
+        "n|idx|public.AdvertisingAdSet_tombstoned_idx",
+        "e|idx|public.AdvertisingAdSet_tombstoned_idx",
+        "n|rel|public.AdvertisingAdSet_tombstoned_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.tombstonedAt",
+        "n|col|public.AdvertisingAdSet.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAdSet",
+        "AdvertisingAdSet_problem_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAdSet_problem_idx",
+        "n|idx|public.AdvertisingAdSet_problem_idx",
+        "e|idx|public.AdvertisingAdSet_problem_idx",
+        "n|rel|public.AdvertisingAdSet_problem_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.adSetKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAuthorizationDiscovery",
+        "AdvertisingAuthorizationDiscovery_authorization_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAuthorizationDiscovery_authorization_key",
+        "n|idx|public.AdvertisingAuthorizationDiscovery_authorization_key",
+        "e|idx|public.AdvertisingAuthorizationDiscovery_authorization_key",
+        "n|rel|public.AdvertisingAuthorizationDiscovery_authorization_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|sch|public",
+        "n|col|public.AdvertisingAuthorizationDiscovery.workspaceId",
+        "n|col|public.AdvertisingAuthorizationDiscovery.authorizationKind",
+        "n|col|public.AdvertisingAuthorizationDiscovery.authorizationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAuthorizationDiscovery",
+        "AdvertisingAuthorizationDiscovery_due_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAuthorizationDiscovery_due_idx",
+        "n|idx|public.AdvertisingAuthorizationDiscovery_due_idx",
+        "e|idx|public.AdvertisingAuthorizationDiscovery_due_idx",
+        "n|rel|public.AdvertisingAuthorizationDiscovery_due_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|sch|public",
+        "n|col|public.AdvertisingAuthorizationDiscovery.nextDiscoveryAt",
+        "n|col|public.AdvertisingAuthorizationDiscovery.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAuthorizationDiscovery",
+        "AdvertisingAuthorizationDiscovery_queued_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAuthorizationDiscovery_queued_idx",
+        "n|idx|public.AdvertisingAuthorizationDiscovery_queued_idx",
+        "e|idx|public.AdvertisingAuthorizationDiscovery_queued_idx",
+        "n|rel|public.AdvertisingAuthorizationDiscovery_queued_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|sch|public",
+        "n|col|public.AdvertisingAuthorizationDiscovery.updatedAt",
+        "n|col|public.AdvertisingAuthorizationDiscovery.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAuthorizationDiscovery",
+        "AdvertisingAuthorizationDiscovery_stalled_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAuthorizationDiscovery_stalled_idx",
+        "n|idx|public.AdvertisingAuthorizationDiscovery_stalled_idx",
+        "e|idx|public.AdvertisingAuthorizationDiscovery_stalled_idx",
+        "n|rel|public.AdvertisingAuthorizationDiscovery_stalled_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|sch|public",
+        "n|col|public.AdvertisingAuthorizationDiscovery.lastHeartbeatAt",
+        "n|col|public.AdvertisingAuthorizationDiscovery.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingCampaign",
+        "AdvertisingCampaign_campaign_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingCampaign_campaign_key",
+        "n|idx|public.AdvertisingCampaign_campaign_key",
+        "e|idx|public.AdvertisingCampaign_campaign_key",
+        "n|rel|public.AdvertisingCampaign_campaign_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingCampaign.campaignKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingCampaign",
+        "AdvertisingCampaign_account_id_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingCampaign_account_id_key",
+        "n|idx|public.AdvertisingCampaign_account_id_key",
+        "e|idx|public.AdvertisingCampaign_account_id_key",
+        "n|rel|public.AdvertisingCampaign_account_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingCampaign.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingCampaign",
+        "AdvertisingCampaign_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingCampaign_workspaceId_account_idx",
+        "n|idx|public.AdvertisingCampaign_workspaceId_account_idx",
+        "e|idx|public.AdvertisingCampaign_workspaceId_account_idx",
+        "n|rel|public.AdvertisingCampaign_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.workspaceId",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingCampaign",
+        "AdvertisingCampaign_tombstoned_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingCampaign_tombstoned_idx",
+        "n|idx|public.AdvertisingCampaign_tombstoned_idx",
+        "e|idx|public.AdvertisingCampaign_tombstoned_idx",
+        "n|rel|public.AdvertisingCampaign_tombstoned_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.tombstonedAt",
+        "n|col|public.AdvertisingCampaign.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingCampaign",
+        "AdvertisingCampaign_problem_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingCampaign_problem_idx",
+        "n|idx|public.AdvertisingCampaign_problem_idx",
+        "e|idx|public.AdvertisingCampaign_problem_idx",
+        "n|rel|public.AdvertisingCampaign_problem_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingCampaign.campaignKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncJob",
+        "AdvertisingSyncJob_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncJob_workspaceId_account_idx",
+        "n|idx|public.AdvertisingSyncJob_workspaceId_account_idx",
+        "e|idx|public.AdvertisingSyncJob_workspaceId_account_idx",
+        "n|rel|public.AdvertisingSyncJob_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncJob",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncJob.workspaceId",
+        "n|col|public.AdvertisingSyncJob.advertisingAccountId",
+        "n|col|public.AdvertisingSyncJob.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncJob",
+        "AdvertisingSyncJob_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncJob_createdAt_idx",
+        "n|idx|public.AdvertisingSyncJob_createdAt_idx",
+        "e|idx|public.AdvertisingSyncJob_createdAt_idx",
+        "n|rel|public.AdvertisingSyncJob_createdAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncJob",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncJob.createdAt",
+        "n|col|public.AdvertisingSyncJob.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncJob",
+        "AdvertisingSyncJob_open_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncJob_open_idx",
+        "n|idx|public.AdvertisingSyncJob_open_idx",
+        "e|idx|public.AdvertisingSyncJob_open_idx",
+        "n|rel|public.AdvertisingSyncJob_open_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncJob",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncJob.workspaceId",
+        "n|col|public.AdvertisingSyncJob.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncState",
+        "AdvertisingSyncState_account_kind_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncState_account_kind_key",
+        "n|idx|public.AdvertisingSyncState_account_kind_key",
+        "e|idx|public.AdvertisingSyncState_account_kind_key",
+        "n|rel|public.AdvertisingSyncState_account_kind_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.advertisingAccountId",
+        "n|col|public.AdvertisingSyncState.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncState",
+        "AdvertisingSyncState_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncState_workspaceId_account_idx",
+        "n|idx|public.AdvertisingSyncState_workspaceId_account_idx",
+        "e|idx|public.AdvertisingSyncState_workspaceId_account_idx",
+        "n|rel|public.AdvertisingSyncState_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.workspaceId",
+        "n|col|public.AdvertisingSyncState.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncState",
+        "AdvertisingSyncState_due_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncState_due_idx",
+        "n|idx|public.AdvertisingSyncState_due_idx",
+        "e|idx|public.AdvertisingSyncState_due_idx",
+        "n|rel|public.AdvertisingSyncState_due_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.nextSyncAt",
+        "n|col|public.AdvertisingSyncState.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncState",
+        "AdvertisingSyncState_queued_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncState_queued_idx",
+        "n|idx|public.AdvertisingSyncState_queued_idx",
+        "e|idx|public.AdvertisingSyncState_queued_idx",
+        "n|rel|public.AdvertisingSyncState_queued_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.queueExpiresAt",
+        "n|col|public.AdvertisingSyncState.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingSyncState",
+        "AdvertisingSyncState_stalled_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingSyncState_stalled_idx",
+        "n|idx|public.AdvertisingSyncState_stalled_idx",
+        "e|idx|public.AdvertisingSyncState_stalled_idx",
+        "n|rel|public.AdvertisingSyncState_stalled_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.lastHeartbeatAt",
+        "n|col|public.AdvertisingSyncState.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAccountAccess"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingAccountAccess.AdvertisingAccountAccess_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccountAccess",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccountAccess.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAccountAccess"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_account_fkey",
+        "n|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_account_fkey",
+        "e|fk|public.AdvertisingAccountAccess.AdvertisingAccountAccess_account_fkey",
+        "n|con|public.AdvertisingAccountAccess.AdvertisingAccountAccess_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccountAccess",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccountAccess.workspaceId",
+        "n|col|public.AdvertisingAccountAccess.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAccount"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAccount.AdvertisingAccount_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingAccount.AdvertisingAccount_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingAccount.AdvertisingAccount_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingAccount.AdvertisingAccount_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAd"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAd.AdvertisingAd_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingAd.AdvertisingAd_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingAd.AdvertisingAd_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingAd.AdvertisingAd_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAd"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAd.AdvertisingAd_account_fkey",
+        "n|fk|public.AdvertisingAd.AdvertisingAd_account_fkey",
+        "e|fk|public.AdvertisingAd.AdvertisingAd_account_fkey",
+        "n|con|public.AdvertisingAd.AdvertisingAd_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.workspaceId",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAd"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAd.AdvertisingAd_campaign_fkey",
+        "n|fk|public.AdvertisingAd.AdvertisingAd_campaign_fkey",
+        "e|fk|public.AdvertisingAd.AdvertisingAd_campaign_fkey",
+        "n|con|public.AdvertisingAd.AdvertisingAd_campaign_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAd.advertisingCampaignId",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingCampaign.id",
+        "e|uniqueness|public.AdvertisingCampaign.advertisingAccountId.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAd"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAd.AdvertisingAd_adSet_fkey",
+        "n|fk|public.AdvertisingAd.AdvertisingAd_adSet_fkey",
+        "e|fk|public.AdvertisingAd.AdvertisingAd_adSet_fkey",
+        "n|con|public.AdvertisingAd.AdvertisingAd_adSet_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId",
+        "n|col|public.AdvertisingAd.advertisingAdSetId",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.id",
+        "e|uniqueness|public.AdvertisingAdSet.advertisingAccountId.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAdSet"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAdSet.AdvertisingAdSet_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingAdSet.AdvertisingAdSet_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingAdSet.AdvertisingAdSet_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingAdSet.AdvertisingAdSet_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAdSet"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAdSet.AdvertisingAdSet_account_fkey",
+        "n|fk|public.AdvertisingAdSet.AdvertisingAdSet_account_fkey",
+        "e|fk|public.AdvertisingAdSet.AdvertisingAdSet_account_fkey",
+        "n|con|public.AdvertisingAdSet.AdvertisingAdSet_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.workspaceId",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAdSet"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAdSet.AdvertisingAdSet_campaign_fkey",
+        "n|fk|public.AdvertisingAdSet.AdvertisingAdSet_campaign_fkey",
+        "e|fk|public.AdvertisingAdSet.AdvertisingAdSet_campaign_fkey",
+        "n|con|public.AdvertisingAdSet.AdvertisingAdSet_campaign_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|col|public.AdvertisingAdSet.advertisingAccountId",
+        "n|col|public.AdvertisingAdSet.advertisingCampaignId",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingCampaign.id",
+        "e|uniqueness|public.AdvertisingCampaign.advertisingAccountId.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingAuthorizationDiscovery"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingAuthorizationDiscovery.AdvertisingAuthorizationDiscovery_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingAuthorizationDiscovery.AdvertisingAuthorizationDiscovery_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingAuthorizationDiscovery.AdvertisingAuthorizationDiscovery_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingAuthorizationDiscovery.AdvertisingAuthorizationDiscovery_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAuthorizationDiscovery",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingAuthorizationDiscovery.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingCampaign"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingCampaign.AdvertisingCampaign_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingCampaign.AdvertisingCampaign_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingCampaign.AdvertisingCampaign_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingCampaign.AdvertisingCampaign_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingCampaign"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingCampaign.AdvertisingCampaign_account_fkey",
+        "n|fk|public.AdvertisingCampaign.AdvertisingCampaign_account_fkey",
+        "e|fk|public.AdvertisingCampaign.AdvertisingCampaign_account_fkey",
+        "n|con|public.AdvertisingCampaign.AdvertisingCampaign_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingCampaign.workspaceId",
+        "n|col|public.AdvertisingCampaign.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncJob"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingSyncJob.AdvertisingSyncJob_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncJob",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncJob.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncJob"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_account_fkey",
+        "n|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_account_fkey",
+        "e|fk|public.AdvertisingSyncJob.AdvertisingSyncJob_account_fkey",
+        "n|con|public.AdvertisingSyncJob.AdvertisingSyncJob_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncJob",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncJob.workspaceId",
+        "n|col|public.AdvertisingSyncJob.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncState"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingSyncState.AdvertisingSyncState_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingSyncState.AdvertisingSyncState_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingSyncState.AdvertisingSyncState_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingSyncState.AdvertisingSyncState_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingSyncState"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingSyncState.AdvertisingSyncState_account_fkey",
+        "n|fk|public.AdvertisingSyncState.AdvertisingSyncState_account_fkey",
+        "e|fk|public.AdvertisingSyncState.AdvertisingSyncState_account_fkey",
+        "n|con|public.AdvertisingSyncState.AdvertisingSyncState_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingSyncState",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingSyncState.workspaceId",
+        "n|col|public.AdvertisingSyncState.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingAccountAccess",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingAccount",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingAd",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingAdSet",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingAuthorizationDiscovery",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingCampaign",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingSyncJob",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingSyncState",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingAccessStatus",
+        "values": [
+          "active",
+          "lost"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingAccountLifecycle",
+        "values": [
+          "active",
+          "accessLost",
+          "notSelected",
+          "deleted"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingAuthorizationKind",
+        "values": [
+          "facebookAdsWorkspace",
+          "messagingAdsConnection",
+          "googleAds",
+          "tiktokAds"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingEntityStatus",
+        "values": [
+          "active",
+          "paused",
+          "inReview",
+          "rejected",
+          "withIssues",
+          "archived",
+          "deleted",
+          "disabled",
+          "closed",
+          "unlisted",
+          "other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingNetwork",
+        "values": [
+          "meta",
+          "google",
+          "tiktok"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingSyncJobStatus",
+        "values": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingSyncKind",
+        "values": [
+          "inventory",
+          "insightsDaily",
+          "insightsHourly",
+          "backfill"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingSyncStatus",
+        "values": [
+          "idle",
+          "queued",
+          "running"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "authorizationKind",
+        "type": "advertisingAuthorizationKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "authorizationId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "loginCustomerId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "status",
+        "type": "advertisingAccessStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "lastVerifiedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "lastSeenGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "lastErrorCategory",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "network",
+        "type": "advertisingNetwork",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "accountKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "timezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "lifecycle",
+        "type": "advertisingAccountLifecycle",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "status",
+        "type": "advertisingEntityStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'other'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "providerStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "capabilities",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "lastReportRequestedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "firstSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "lastSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "lastSeenGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "tombstonedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "credentialId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "network",
+        "type": "advertisingNetwork",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "adKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "advertisingCampaignId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "advertisingAdSetId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "campaignKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "adSetKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "creativeKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "aliasKeys",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "configuredStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "effectiveStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "status",
+        "type": "advertisingEntityStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'other'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "providerStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "statusReasons",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "reviewStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "providerCreatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "providerUpdatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "firstSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "lastSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "lastSeenGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "firstMissedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "tombstonedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "advertisingCampaignId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "adSetKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "campaignKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "bidStrategy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "billingEvent",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "optimizationGoal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "configuredStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "effectiveStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "status",
+        "type": "advertisingEntityStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'other'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "providerStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "statusReasons",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "reviewStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "providerCreatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "providerUpdatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "firstSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "lastSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "lastSeenGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "firstMissedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "tombstonedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "dailyBudget",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "lifetimeBudget",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "spendCap",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "budgetCurrency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "startAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "endAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "network",
+        "type": "advertisingNetwork",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "authorizationKind",
+        "type": "advertisingAuthorizationKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "authorizationId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "status",
+        "type": "advertisingSyncStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'idle'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "claimToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastHeartbeatAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "nextDiscoveryAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastAttemptAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastTraversalGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastCompletedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastErrorCategory",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "waitReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "lastRequestedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "campaignKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "objective",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "buyingType",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "configuredStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "effectiveStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "status",
+        "type": "advertisingEntityStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'other'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "providerStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "statusReasons",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "reviewStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "providerCreatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "providerUpdatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "firstSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "lastSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "lastSeenGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "firstMissedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "tombstonedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "dailyBudget",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "lifetimeBudget",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "spendCap",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "budgetCurrency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "startAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "endAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "kind",
+        "type": "advertisingSyncKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "status",
+        "type": "advertisingSyncJobStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'queued'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "requestedBy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "queueToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "startedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "finishedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "errorCategory",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "objectCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "kind",
+        "type": "advertisingSyncKind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "status",
+        "type": "advertisingSyncStatus",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'idle'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "queueToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "queueExpiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "claimToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastHeartbeatAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "cadenceMinutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "nextSyncAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastRequestedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastAttemptAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastSuccessAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastErrorCategory",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "waitReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "currentGeneration",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "lastObjectCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "AdvertisingAccountAccess_path_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "authorizationKind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "authorizationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "AdvertisingAccountAccess_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "AdvertisingAccount_credential_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "credentialId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"lifecycle\" = 'active' AND \"tombstonedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "AdvertisingAccount_account_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "accountKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "AdvertisingAccount_workspaceId_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_ad_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_campaign_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingCampaignId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_adSet_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAdSetId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_tombstoned_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tombstonedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"tombstonedAt\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_problem_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" IN ('rejected', 'withIssues') AND \"tombstonedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_adSet_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adSetKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_account_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_campaign_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingCampaignId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_tombstoned_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tombstonedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"tombstonedAt\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_problem_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adSetKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" IN ('rejected', 'withIssues') AND \"tombstonedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_authorization_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "authorizationKind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "authorizationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_due_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "nextDiscoveryAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'idle'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_queued_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "updatedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'queued'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_stalled_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lastHeartbeatAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'running'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_campaign_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "campaignKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_account_id_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_tombstoned_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tombstonedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"tombstonedAt\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_problem_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "campaignKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" IN ('rejected', 'withIssues') AND \"tombstonedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_createdAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" IN ('queued', 'running')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_account_kind_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_due_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "nextSyncAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'idle'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_queued_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "queueExpiresAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'queued'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_stalled_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lastHeartbeatAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"status\" = 'running'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "AdvertisingAccountAccess_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "AdvertisingAccountAccess_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "AdvertisingAccount_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_campaign_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "advertisingAccountId",
+          "advertisingCampaignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingCampaign",
+        "columnsTo": [
+          "advertisingAccountId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_adSet_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "advertisingAccountId",
+          "advertisingAdSetId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAdSet",
+        "columnsTo": [
+          "advertisingAccountId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_campaign_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "advertisingAccountId",
+          "advertisingCampaignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingCampaign",
+        "columnsTo": [
+          "advertisingAccountId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccountAccess",
+        "name": "AdvertisingAccountAccess_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAccount",
+        "name": "AdvertisingAccount_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "AdvertisingAdSet_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAuthorizationDiscovery",
+        "name": "AdvertisingAuthorizationDiscovery_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "AdvertisingCampaign_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncJob",
+        "name": "AdvertisingSyncJob_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingSyncState",
+        "name": "AdvertisingSyncState_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

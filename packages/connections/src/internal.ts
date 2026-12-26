@@ -1,3 +1,4 @@
+import { requestRediscoveryAfterChange } from "@chatbotx.io/business/ads-sync/rediscovery"
 import { dispatchAuditRecordSafely } from "@chatbotx.io/business/audit"
 import {
   type ConnectionAdapter,
@@ -256,6 +257,26 @@ export const findOrThrow = async (input: {
 }
 
 /**
+ * Providers whose connection is an ad network authorization the ad sync lists
+ * accounts through. Meta and TikTok connect through the Ads connect flow,
+ * which asks for the rediscovery itself.
+ */
+const AD_SYNC_PROVIDERS: ReadonlySet<IntegrationType> = new Set(["googleAds"])
+
+/**
+ * After a connect or reconnect committed: an ad network connection is listed
+ * and planned again at once (a restored grant brings its accounts back within
+ * minutes, not at the next six-hourly listing). Never throws.
+ */
+export const requestAdSyncDiscoveryAfterConnect = async (
+  connection: Pick<ConnectionModel, "provider" | "workspaceId">,
+): Promise<void> => {
+  if (AD_SYNC_PROVIDERS.has(connection.provider)) {
+    await requestRediscoveryAfterChange(connection.workspaceId)
+  }
+}
+
+/**
  * Best-effort `provider.webhook.subscribe` right after a fresh
  * `connect.completed`. Runs AFTER `connectAndPersist`'s own transaction has
  * already committed, so a subscribe failure can never fail the connect
@@ -411,6 +432,7 @@ export const connectAndPersist = async (input: {
     connection,
     ownerId,
   })
+  await requestAdSyncDiscoveryAfterConnect(final)
 
   // Restores the "connected a new channel" audit record for every provider
   // the engine connects. Also fires when reviving an inactive satellite row

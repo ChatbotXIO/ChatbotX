@@ -80,6 +80,7 @@
     "./has-link": "./src/has-link.ts",
     "./has-phone-number": "./src/has-phone-number.ts",
     "./bigint-id": "./src/bigint-id.ts",
+    "./env": "./src/env.ts",
     "./id": "./src/id.ts",
     "./image-optimize": "./src/image-optimize.ts",
     "./image-renditions": "./src/image-renditions.ts",

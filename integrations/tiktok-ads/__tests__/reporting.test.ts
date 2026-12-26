@@ -253,12 +253,13 @@ describe("classifyTiktokAdsFailure", () => {
   test.each([
     [40_100, "appThrottled"],
     [40_016, "appThrottled"],
+    [40_002, "requestInvalid"],
     [40_133, "advertiserThrottled"],
     [40_105, "tokenInvalid"],
     [40_102, "tokenInvalid"],
     [40_001, "advertiserDenied"],
     [40_300, "advertiserDenied"],
-    [40_002, undefined],
+    [40_999, undefined],
   ])("code %i is %s", (code, kind) => {
     expect(classifyTiktokAdsFailure(new TiktokAdsException("x", code))).toBe(
       kind,
@@ -287,6 +288,7 @@ describe("advertiser and entity reads", () => {
       "name",
       "currency",
       "timezone",
+      "status",
     ])
     expect(info).toEqual([
       {
@@ -294,6 +296,7 @@ describe("advertiser and entity reads", () => {
         name: "Shop",
         currency: "VND",
         timezone: "Asia/Ho_Chi_Minh",
+        status: null,
       },
     ])
   })
@@ -396,6 +399,7 @@ describe("advertiser and entity reads", () => {
         operationStatus: "ENABLE",
         secondaryStatus: "CAMPAIGN_STATUS_DELETE",
         automationType: "UPGRADED_SMART_PLUS",
+        objectiveType: null,
         budget: { mode: "BUDGET_MODE_TOTAL", amount: 500 },
       },
     ])

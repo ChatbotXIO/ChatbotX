@@ -57,8 +57,9 @@ describe("hiddenFeatures schema", () => {
 
   test("rejects an unknown feature", () => {
     expect(
-      updatePlatformFeaturesSchema.safeParse({ hiddenFeatures: ["ads.tiktok"] })
-        .success,
+      updatePlatformFeaturesSchema.safeParse({
+        hiddenFeatures: ["ads.snapchat"],
+      }).success,
     ).toBe(false)
   })
 })

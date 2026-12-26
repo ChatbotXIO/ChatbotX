@@ -105,7 +105,7 @@ describe("classifyAdsProviderError", () => {
     [4, undefined, "appThrottled"],
     [4, 1_504_022, "appThrottled"],
     [4, 1_504_039, "appThrottled"],
-    [10, undefined, "accessTierLimited"],
+    [10, undefined, "permissionMissing"],
     [200, undefined, "permissionMissing"],
     [299, undefined, "permissionMissing"],
     [100, 1_487_534, "dataTooLarge"],

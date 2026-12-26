@@ -9,6 +9,7 @@ import { getTranslations } from "next-intl/server"
 import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { adsConnectReturnUrls } from "./return-target"
+import { withTranslatedNetworkHidden } from "./translate-network-hidden"
 
 /**
  * Creates the `ConnectSession` a TikTok Ads authorization is bound to and
@@ -35,17 +36,20 @@ export async function startTiktokAdsConnectRedirect(input: {
     return { notYetAvailableMessage: t("ads.errors.notYetAvailable") }
   }
 
-  const { session, nonce } = await adsConnectService.startSession({
-    purpose: "tiktok_ads",
-    requestContext: {},
-    workspaceId: workspace.id,
-    actorUserId: input.actorUserId,
-    platformOwnerId,
-    originHost: new URL(await getOriginUrlFromHeader()).host,
-    returnUrl: adsConnectReturnUrls.adsConnections({
+  const originHost = new URL(await getOriginUrlFromHeader()).host
+  const { session, nonce } = await withTranslatedNetworkHidden(() =>
+    adsConnectService.startSession({
+      purpose: "tiktok_ads",
+      requestContext: {},
       workspaceId: workspace.id,
+      actorUserId: input.actorUserId,
+      platformOwnerId,
+      originHost,
+      returnUrl: adsConnectReturnUrls.adsConnections({
+        workspaceId: workspace.id,
+      }),
     }),
-  })
+  )
 
   return redirect(
     buildAuthorizationUrl(

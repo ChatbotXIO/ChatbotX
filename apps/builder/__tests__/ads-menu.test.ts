@@ -1,4 +1,5 @@
 import type {
+  AdvertisingNetwork,
   HiddenFeature,
   WorkspaceMemberPermissions,
 } from "@chatbotx.io/database/partials"
@@ -122,7 +123,7 @@ describe("buildAdsMenu", () => {
     expect(paths(only({ flows: true, conversions: true }))).toEqual(["leads"])
   })
 
-  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Ads, Time, Conversions and Connections", () => {
+  test("hiding ads.meta drops the Meta pages and every announced page, and their groups, but keeps Overview, Ads, Time, Conversions and Connections", () => {
     const menu = buildAdsMenu(
       "w1",
       only({ superAdmin: true }),
@@ -135,6 +136,7 @@ describe("buildAdsMenu", () => {
       "ads.nav.groupSettings",
     ])
     expect(paths(only({ superAdmin: true }), ["ads.meta"])).toEqual([
+      "overview",
       "ad-performance",
       "time",
       "conversions",
@@ -151,13 +153,46 @@ describe("buildAdsMenu", () => {
     expect(visible).toEqual(expect.arrayContaining(BUILT))
   })
 
-  test("Connections needs Meta or Google visible: with both hidden the page would be empty", () => {
+  test("Connections and Overview need one ad network visible: with every network hidden they would be empty", () => {
     expect(paths(only({ ads: true }), ["ads.google"])).toContain("connections")
     expect(paths(only({ ads: true }), ["ads.meta"])).toContain("connections")
-    // Tracking links count Zalo, LINE and Telegram: they need neither Meta nor Google.
+    // A TikTok-only tenant still reaches Overview and Connections.
     expect(
       paths(only({ superAdmin: true }), ["ads.meta", "ads.google"]),
+    ).toEqual(
+      expect.arrayContaining(["overview", "connections", "tracking-links"]),
+    )
+    // Tracking links count Zalo, LINE and Telegram: they need no ad network.
+    expect(
+      paths(only({ superAdmin: true }), [
+        "ads.meta",
+        "ads.google",
+        "ads.tiktok",
+      ]),
     ).toEqual(["tracking-links"])
+  })
+
+  test("a hidden network the workspace still has a connection of keeps its management pages, nothing else", () => {
+    const menuPaths = (
+      hidden: HiddenFeature[],
+      connected: AdvertisingNetwork[],
+    ) =>
+      buildAdsMenu(
+        "w1",
+        only({ superAdmin: true }),
+        new Set(hidden),
+        new Set(connected),
+      )
+        .groups.flatMap((group) => group.items)
+        .map((item) => item.url.replace("/space/w1/ads/", ""))
+    expect(menuPaths(["ads"], ["meta"])).toEqual([
+      "click-to-message",
+      "connections",
+    ])
+    expect(menuPaths(["ads"], [])).toEqual([])
+    expect(
+      menuPaths(["ads.meta", "ads.google", "ads.tiktok"], ["google"]),
+    ).toEqual(["tracking-links", "connections"])
   })
 
   test("hiding ads removes the whole menu", () => {

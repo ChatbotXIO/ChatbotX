@@ -5,6 +5,7 @@ import {
   type AdsProviderErrorCategory,
   classifyAdsProviderError,
   type FacebookAdsAuthValue,
+  type GraphAttemptControl,
   GraphReadStoppedError,
   listReportingAdAccounts,
   type ReportingAdAccount,
@@ -87,6 +88,17 @@ export type ReportingSources = {
    * failed list never hides an account that is explicitly requested).
    */
   candidatesFor: (adAccountId: string) => ReportingSourceRef[]
+  /** Only the sources whose own list named `adAccountId` (the access paths the inventory stores). */
+  listedSourcesFor: (adAccountId: string) => ReportingSourceRef[]
+  /** Sources whose account list was read to its end: an account they no longer list is gone from them. */
+  verifiedSources: ReportingSourceRef[]
+  /** Sources that need a reconnect: accounts only they could see are unreachable, never deleted. */
+  unusableSources: ReportingSourceRef[]
+  /**
+   * Healthy sources whose list could not be read now (`temporarilyUnavailable`):
+   * `isBlocked` when a throttle gate held it (Meta was not called), else the call failed.
+   */
+  unreadSources: { ref: ReportingSourceRef; isBlocked: boolean }[]
 }
 
 // https://developers.facebook.com/docs/marketing-api/reference/ad-account/ (201/202 are filter values only); anything else is "other".
@@ -266,48 +278,68 @@ type SourceAccountList = { data: ReportingAdAccount[]; truncated: boolean }
 /** One source's ad accounts, through the SWR cache keyed by (source, auth hash): a reconnect changes the hash, so a new token never reads the old token's list. */
 async function listSourceAccounts(
   source: ResolvedSource,
+  options: { attempts?: GraphAttemptControl; fresh?: boolean } = {},
 ): Promise<SourceAccountList> {
   const target = { kind: "source", sourceId: source.ref.id } as const
   const throttle = { target }
-  const value = await getOrRevalidate<SourceAccountList>({
+  const fetchAccountList = async (): Promise<SourceAccountList> => {
+    const ctx = await buildSourceContext(source.ref)
+    try {
+      return await withTokenInvalidation(ctx, () =>
+        listReportingAdAccounts(ctx.auth.accessToken, {
+          shouldStop: async () =>
+            (await findAdsThrottleGate(throttle)) !== null,
+          ...(options.attempts ? { attempts: options.attempts } : {}),
+        }),
+      )
+    } catch (error) {
+      // A gate opened mid-read (by another source or the app): the same
+      // outcome as a gate found before the call, and nothing is cached.
+      if (error instanceof GraphReadStoppedError) {
+        throw new SwrBlockedError(source.ref.id)
+      }
+      await openAdsThrottleGate({ ...throttle, error })
+      throw error
+    }
+  }
+  if (options.fresh) {
+    // Sync decides on what Meta says now: a cached or stale list never stands in for it.
+    if ((await findAdsThrottleGate(throttle)) !== null) {
+      throw new SwrBlockedError(source.ref.id)
+    }
+    return await fetchAccountList()
+  }
+  return await getOrRevalidate<SourceAccountList>({
     key: `ads:source-accounts:${source.ref.workspaceId}:${source.ref.kind}:${source.ref.id}:${source.authHash}`,
     ttlSeconds: SOURCE_ACCOUNTS_TTL_SECONDS,
     staleAfterSeconds: SOURCE_ACCOUNTS_STALE_AFTER_SECONDS,
     isBlocked: async () => (await findAdsThrottleGate(throttle)) !== null,
-    fetch: async () => {
-      const ctx = await buildSourceContext(source.ref)
-      try {
-        return await withTokenInvalidation(ctx, () =>
-          listReportingAdAccounts(ctx.auth.accessToken, {
-            shouldStop: async () =>
-              (await findAdsThrottleGate(throttle)) !== null,
-          }),
-        )
-      } catch (error) {
-        // A gate opened mid-read (by another source or the app): the same
-        // outcome as a gate found before the call, and nothing is cached.
-        if (error instanceof GraphReadStoppedError) {
-          throw new SwrBlockedError(source.ref.id)
-        }
-        await openAdsThrottleGate({ ...throttle, error })
-        throw error
-      }
-    },
+    fetch: fetchAccountList,
   })
-  return value
 }
 
 type ListOutcome =
   | { health: "connected"; list: SourceAccountList }
-  | { health: Exclude<ReportingSourceHealth, "connected">; list: null }
+  | {
+      health: Exclude<ReportingSourceHealth, "connected">
+      list: null
+      /** A throttle gate held the list (`temporarilyUnavailable` only). */
+      isBlocked?: true
+    }
 
 /** A source that is not connected is never called: its stored health is its outcome. */
-async function listOutcome(source: ResolvedSource): Promise<ListOutcome> {
+async function listOutcome(
+  source: ResolvedSource,
+  options: { attempts?: GraphAttemptControl; fresh?: boolean },
+): Promise<ListOutcome> {
   if (source.health !== "connected") {
     return { health: source.health, list: null }
   }
   try {
-    return { health: "connected", list: await listSourceAccounts(source) }
+    return {
+      health: "connected",
+      list: await listSourceAccounts(source, options),
+    }
   } catch (err) {
     logger.warn(
       { err, sourceId: source.ref.id, workspaceId: source.ref.workspaceId },
@@ -316,9 +348,13 @@ async function listOutcome(source: ResolvedSource): Promise<ListOutcome> {
     const needsReconnect =
       err instanceof MessagingAdsReconnectRequiredException ||
       classifyAdsProviderError(err).category === "tokenInvalid"
+    if (needsReconnect) {
+      return { health: "reconnectRequired", list: null }
+    }
     return {
-      health: needsReconnect ? "reconnectRequired" : "temporarilyUnavailable",
+      health: "temporarilyUnavailable",
       list: null,
+      ...(err instanceof SwrBlockedError ? { isBlocked: true as const } : {}),
     }
   }
 }
@@ -365,7 +401,14 @@ const fingerprintOf = (sources: ResolvedSource[]): Promise<string> =>
  */
 export async function resolveReportingSources(
   workspaceId: string,
-  options: { now?: number; includeUnselected?: boolean } = {},
+  options: {
+    now?: number
+    includeUnselected?: boolean
+    /** Bulk sync: every physical Graph attempt of the account lists is announced (and may be refused) first. */
+    attempts?: GraphAttemptControl
+    /** Read every list from Meta now (no cache, no stale copy): what the inventory sync decides on. */
+    fresh?: boolean
+  } = {},
 ): Promise<ReportingSources> {
   const now = options.now ?? Date.now()
   const [stored, selection] = await Promise.all([
@@ -384,13 +427,15 @@ export async function resolveReportingSources(
   const settled = await mapWithConcurrency(
     resolved,
     SOURCE_ACCOUNTS_FETCH_CONCURRENCY,
-    listOutcome,
+    (source) => listOutcome(source, options),
   )
 
   const sources: ResolvedSource[] = []
   const accountsById = new Map<string, ReportingAccount>()
   const listedBy = new Map<string, ReportingSourceRef[]>()
   let accountsComplete = true
+  const verifiedSources: ReportingSourceRef[] = []
+  const unreadSources: ReportingSources["unreadSources"] = []
   resolved.forEach((source, index) => {
     const result = settled[index]
     const outcome: ListOutcome =
@@ -400,9 +445,18 @@ export async function resolveReportingSources(
     sources.push({ ...source, health: outcome.health })
     if (!outcome.list) {
       accountsComplete &&= outcome.health === "reconnectRequired"
+      if (outcome.health === "temporarilyUnavailable") {
+        unreadSources.push({
+          ref: source.ref,
+          isBlocked: outcome.isBlocked === true,
+        })
+      }
       return
     }
     accountsComplete &&= !outcome.list.truncated
+    if (!outcome.list.truncated) {
+      verifiedSources.push(source.ref)
+    }
     for (const account of outcome.list.data) {
       if (!accountsById.has(account.id)) {
         accountsById.set(account.id, toAccount(account))
@@ -418,6 +472,9 @@ export async function resolveReportingSources(
     .filter((source) => source.health !== "reconnectRequired")
     .map((source) => source.ref)
 
+  const unusableSources = sources
+    .filter((source) => source.health === "reconnectRequired")
+    .map((source) => source.ref)
   const listed = [...accountsById.values()]
   return {
     accounts:
@@ -428,6 +485,10 @@ export async function resolveReportingSources(
     accountsComplete,
     sources: sources.map(toSummary),
     sourcesFingerprint: await fingerprintOf(sources),
+    listedSourcesFor: (adAccountId) => listedBy.get(adAccountId) ?? [],
+    verifiedSources,
+    unusableSources,
+    unreadSources,
     candidatesFor: (adAccountId) => {
       const first = listedBy.get(adAccountId) ?? []
       const firstIds = new Set(first.map((ref) => ref.id))

@@ -39,6 +39,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   pollSmtpInboxes: 52,
   sweepConnectLinks: 54,
   adsConversionPendingRedrive: 56,
+  adsSyncScan: 30,
   reconcileStaleAiMediaJobs: 58,
   scanAiSeriesRuns: 6,
   expireAiSeriesApprovals: 10,

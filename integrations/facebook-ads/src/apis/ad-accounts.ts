@@ -10,6 +10,7 @@ import {
   fetchAllPages,
   fetchGraphPages,
 } from "../lib/graph-pagination"
+import type { GraphAttemptControl } from "../lib/http-client"
 import { facebookAdsGraphClient } from "../lib/http-client"
 import type { AdAccountDetails } from "../messaging-ads/types"
 import type { FacebookAdAccount, FacebookCustomAudience } from "../schemas"
@@ -156,12 +157,17 @@ type ReportingAdAccountsOptions = {
   maxRows?: number
   /** Asked before every page request; true aborts the read with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
+  attempts?: GraphAttemptControl
 }
 
 /** One paginated `me/adaccounts` call carrying everything the reporting UI needs (no per-account detail reads). */
 export function listReportingAdAccounts(
   accessToken: string,
-  { maxRows = REPORTING_MAX_ROWS, shouldStop }: ReportingAdAccountsOptions = {},
+  {
+    maxRows = REPORTING_MAX_ROWS,
+    shouldStop,
+    attempts,
+  }: ReportingAdAccountsOptions = {},
 ): Promise<BoundedPages<ReportingAdAccount>> {
   const endpoint = `${DEFAULT_API_VERSION}/me/adaccounts`
 
@@ -173,7 +179,7 @@ export function listReportingAdAccounts(
         limit: String(ADS_PAGE_LIMIT),
         access_token: accessToken,
       },
-      { maxRows, shouldStop },
+      { maxRows, shouldStop, ...(attempts ? { attempts } : {}) },
     )
     return { data: z.array(reportingAdAccountSchema).parse(data), truncated }
   })

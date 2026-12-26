@@ -266,6 +266,13 @@ vi.mock("@chatbotx.io/connections", () => ({
   CONNECTION_REGISTRY: {},
 }))
 
+// The hidden-network check only matters for new Ads connections, covered in
+// oauth-callback-connect-session.test.ts; reconnects are always allowed here.
+vi.mock("@chatbotx.io/business/ads-analytics/network-visibility", () => ({
+  ADS_CONNECTION_TARGET_BY_PROVIDER: { googleAds: { kind: "googleAds" } },
+  isAdsConnectionAllowed: () => Promise.resolve(true),
+}))
+
 vi.mock("@chatbotx.io/database/schema", () => ({
   integrationGoogleSheetsModel: {},
   integrationModel: {},

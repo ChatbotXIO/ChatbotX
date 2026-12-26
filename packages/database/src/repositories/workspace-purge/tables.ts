@@ -36,6 +36,17 @@ export const HEAVY_WORKSPACE_TABLES = [
   // deletes neither.
   "AdsCostEntry",
   "AdsTrackingLink",
+  // The ad inventory (Stage 2): ads, ad sets, campaigns, then the per-account
+  // rows and the accounts; each leads with `workspaceId` and drains child
+  // before parent so the final cascade deletes nothing large.
+  "AdvertisingAd",
+  "AdvertisingAdSet",
+  "AdvertisingCampaign",
+  "AdvertisingSyncJob",
+  "AdvertisingSyncState",
+  "AdvertisingAccountAccess",
+  "AdvertisingAccount",
+  "AdvertisingAuthorizationDiscovery",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
   // One short link per (tool, contact inbox | contact) a flow ever sent.

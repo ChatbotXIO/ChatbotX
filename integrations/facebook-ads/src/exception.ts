@@ -285,7 +285,6 @@ export type AdsProviderErrorCategory =
   | "tokenInvalid"
   | "accountThrottled"
   | "appThrottled"
-  | "accessTierLimited"
   | "permissionMissing"
   | "dataTooLarge"
   | "invalidRequest"
@@ -296,10 +295,8 @@ const PERMISSION_CODE_LAST = 299
 
 // Keys are `code/subcode` (exact) or `code` (any subcode); the exact key wins.
 // Meta's error reference lists 10 ("API Permission Denied") and 200-299 ("API
-// Permission (Multiple)") without telling an access-tier limit from a missing
-// user grant, so the split is a heuristic: 10 is app-level (the app lacks the
-// feature or access level), 200-299 are per-permission grants. Neither is a
-// token problem. Code 4 maps to appThrottled for every subcode (1504022 and
+// Permission (Multiple)"): both are a permission that was not granted or was
+// removed, so both are `permissionMissing` (never retried on their own). Code 4 maps to appThrottled for every subcode (1504022 and
 // 1504039 included).
 const ERROR_CATEGORY_BY_KEY: Readonly<
   Record<string, AdsProviderErrorCategory>
@@ -312,9 +309,12 @@ const ERROR_CATEGORY_BY_KEY: Readonly<
   "80014": "accountThrottled",
   "17": "accountThrottled",
   "613": "accountThrottled",
+  // The `100/33`, `100/1487534` keys below are NOT in the error reference (docs only, not checked on a real
+  // account); `100/1504018` and `2/1504038` are Insights errors.
   "100/33": "permissionMissing",
   "4": "appThrottled",
-  "10": "accessTierLimited",
+  // Meta: "Permission not granted or removed" (Graph API error handling): the grant is gone, so it is never retried by itself.
+  "10": "permissionMissing",
   "100/1487534": "dataTooLarge",
   // Insights timeouts: "Your request timed out. Try a smaller date range, fetch less data" (Meta's Insights error codes).
   "100/1504018": "dataTooLarge",

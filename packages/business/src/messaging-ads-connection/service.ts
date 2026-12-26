@@ -9,6 +9,7 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import type { FacebookAdsAuthValue } from "@chatbotx.io/integration-facebook-ads"
 import { createId } from "@chatbotx.io/utils"
 import { perChannelIntegrationIdsOrNull } from "../ads-conversion/channel-fields"
+import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import { logger } from "../logger"
 import { metaAdsGrantService } from "../meta-ads-grant"
 import { invalidateMessagingAdsCache } from "./graph-cache"
@@ -104,6 +105,7 @@ class MessagingAdsConnectionService {
     // A reconnect may attach a token with different ad-account access —
     // never serve the previous grant's cached Graph reads after this.
     await this.invalidateGraphReads(input)
+    await requestRediscoveryAfterChange(input.workspaceId)
     return connection
   }
 
