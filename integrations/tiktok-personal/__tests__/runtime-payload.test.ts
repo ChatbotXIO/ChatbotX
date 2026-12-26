@@ -124,3 +124,37 @@ describe("describeTiktokMessage", () => {
     expect(JSON.stringify(described)).not.toContain("You opened")
   })
 })
+
+describe("hidden notices", () => {
+  it("skips TikTok's notices that show nothing", () => {
+    const reference = {
+      conversation_id: `0:1:${OWN}:${PEER}`,
+      conversation_type: 1,
+      server_message_id: 7_723_523_842_824_047_000,
+    }
+    for (const overrides of [
+      { type: 15, kind: "other" as const, content: "placeholder" },
+      { type: 999, kind: "other" as const, content: {} },
+      { type: 999, kind: "other" as const, content: null },
+      { type: 999, kind: "other" as const, content: reference },
+      { type: 50_015, kind: "other" as const, content: { tips: "x" } },
+    ]) {
+      expect(readTiktokPersonalMessage(message(overrides), OWN)).toEqual({
+        dropped: "hidden",
+      })
+    }
+  })
+
+  it("keeps an unknown message that has something to show", () => {
+    expect(
+      readTiktokPersonalMessage(
+        message({
+          type: 999,
+          kind: "other",
+          content: { aweType: 3, tips: "hi" },
+        }),
+        OWN,
+      ),
+    ).toMatchObject({ payload: { messageKind: "other" } })
+  })
+})
