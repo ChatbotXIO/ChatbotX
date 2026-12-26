@@ -12,6 +12,7 @@ import {
 } from "@chatbotx.io/integration-google-ads"
 import { failureOfGoogleRead } from "../../ads-analytics/google-read-failure"
 import {
+  GOOGLE_ACCELERATOR_SHARE_OF_CAP,
   getGoogleDailyCap,
   WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
 } from "../../ads-analytics/google-read-quota"
@@ -30,6 +31,7 @@ import {
   sharedCapInventoryBudgets,
 } from "../cost-model"
 import { SYNC_CREDENTIAL_TYPE_BY_NETWORK } from "../credential-scope"
+import { isAdsChangeFeedEnabled } from "../keys"
 import {
   toDecimalString,
   toGoogleAccountStatus,
@@ -46,20 +48,20 @@ import {
 const MICROS_SCALE = 6
 
 /** A customer id with or without dashes (`123-456-7890`). */
-const stripNonDigits = (customerId: string): string =>
+export const stripNonDigits = (customerId: string): string =>
   customerId.replaceAll(/\D/g, "")
 
 /** A call plus the effective credential its admission is charged to. */
-type AdmittedGoogleCall = GoogleCall & { credentialId: string }
+export type AdmittedGoogleCall = GoogleCall & { credentialId: string }
 
-type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
+export type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
 
 /**
  * ONE SearchStream, admitted first (one operation of the credential's daily
  * budget at the caller's class ceiling); the read itself is NOT charged again
  * by `chargedGoogleRead`. A counted request Google refuses stays counted.
  */
-async function sendAdmittedRequest<T>(
+export async function sendAdmittedRequest<T>(
   call: AdmittedGoogleCall,
   jobClass: BulkJobClass,
   heartbeat: () => Promise<void>,
@@ -89,7 +91,7 @@ async function sendAdmittedRequest<T>(
   }
 }
 
-async function loadGoogleCall(
+export async function loadGoogleCall(
   workspaceId: string,
 ): Promise<{ call: GoogleCall } | { failure: ReadFailure }> {
   const integration = await googleReportingIntegrationOf(workspaceId)
@@ -126,7 +128,9 @@ const readInventoryLevel = (
     }),
   )
 
-function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
+export function toEntityRow(
+  entity: GoogleAdsInventoryEntity,
+): InventoryEntityRow {
   return {
     key: entity.id,
     name: entity.name,
@@ -150,7 +154,7 @@ function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
   }
 }
 
-function toCampaignRow(
+export function toCampaignRow(
   entity: GoogleAdsInventoryEntity,
   currency: string | null,
 ): InventoryCampaignRow {
@@ -173,6 +177,13 @@ function toCampaignRow(
   }
 }
 
+/**
+ * The accelerator's slice of the cap is spent on change polls, never planned
+ * for scheduled inventory or insights (released while the accelerator is off).
+ */
+export const googleAcceleratorReservedShare = (): number =>
+  isAdsChangeFeedEnabled() ? GOOGLE_ACCELERATOR_SHARE_OF_CAP : 0
+
 export const googleInventoryAdapter: AdsInventoryAdapter = {
   network: "google",
   credentialType: SYNC_CREDENTIAL_TYPE_BY_NETWORK.google,
@@ -185,6 +196,7 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     const budgets = sharedCapInventoryBudgets({
       dailyCap: getGoogleDailyCap(token.token.accessLevel),
       workspaceShare: WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
+      reservedShare: googleAcceleratorReservedShare(),
     })
     return budgets
       ? fairInventoryDailyBudget({ ...budgets, activeWorkspaceCount })

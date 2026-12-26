@@ -25,6 +25,13 @@ const MIN_RETRY_SECONDS = 60
 /** One workspace's share of its credential's cap, so one tenant cannot use up the budget every tenant shares. */
 export const WORKSPACE_SHARE_OF_CREDENTIAL_CAP = 0.1
 
+/**
+ * The share of the cap the `change_status` accelerator may spend (its own counter next to the
+ * shared one): scheduled inventory is planned against the rest, so polls never
+ * crowd out the passes that are the safety net.
+ */
+export const GOOGLE_ACCELERATOR_SHARE_OF_CAP = 0.1
+
 /** The daily read cap of an access level; null when unlimited. */
 export const getGoogleDailyCap = (level: GoogleAdsAccessLevel): number | null =>
   GOOGLE_READ_CAP_BY_ACCESS_LEVEL[level]
@@ -163,6 +170,80 @@ export async function chargeGoogleReadQuota(input: {
     return { allowed: true }
   } catch (err) {
     logger.warn({ err }, "Google Ads read quota unavailable")
+    return { allowed: false, retryAfterSeconds: MIN_RETRY_SECONDS }
+  }
+}
+
+const acceleratorCredentialKey = (credentialId: string, hour: number): string =>
+  `ads:google:accelerator-quota:${credentialId}:${hour}`
+
+const acceleratorWorkspaceKey = (
+  credentialId: string,
+  workspaceId: string,
+  hour: number,
+): string =>
+  `ads:google:accelerator-quota:${credentialId}:ws:${workspaceId}:${hour}`
+
+export type GoogleAcceleratorQuota =
+  | { allowed: true; takeBack: () => Promise<void> }
+  | { allowed: false; retryAfterSeconds: number }
+
+/**
+ * Counts one accelerator request against the accelerator's own slice
+ * (`GOOGLE_ACCELERATOR_SHARE_OF_CAP` of the cap, a workspace `WORKSPACE_SHARE_OF_CREDENTIAL_CAP`
+ * of that). The caller still charges the shared counter (`chargeGoogleReadQuota`) and
+ * calls `takeBack` when that refuses. Standard has no cap, no counter. Redis down: refused.
+ */
+export async function chargeGoogleAcceleratorQuota(input: {
+  credentialId: string
+  workspaceId: string
+  accessLevel: GoogleAdsAccessLevel
+  operations?: number
+  now?: number
+}): Promise<GoogleAcceleratorQuota> {
+  const fullCap = GOOGLE_READ_CAP_BY_ACCESS_LEVEL[input.accessLevel]
+  if (fullCap === null) {
+    return { allowed: true, takeBack: async () => undefined }
+  }
+  const cap = Math.floor(fullCap * GOOGLE_ACCELERATOR_SHARE_OF_CAP)
+  const now = input.now ?? Date.now()
+  const operations = input.operations ?? 1
+  try {
+    const workspace = await chargeCounter({
+      keyOf: (hour) =>
+        acceleratorWorkspaceKey(input.credentialId, input.workspaceId, hour),
+      cap: Math.floor(cap * WORKSPACE_SHARE_OF_CREDENTIAL_CAP),
+      now,
+      operations,
+    })
+    if (!workspace.allowed) {
+      return workspace
+    }
+    const credential = await chargeCounter({
+      keyOf: (hour) => acceleratorCredentialKey(input.credentialId, hour),
+      cap,
+      now,
+      operations,
+    })
+    if (!credential.allowed) {
+      await distributedStore.incrementCounter(workspace.currentKey, -operations)
+      return credential
+    }
+    return {
+      allowed: true,
+      takeBack: async () => {
+        await distributedStore.incrementCounter(
+          workspace.currentKey,
+          -operations,
+        )
+        await distributedStore.incrementCounter(
+          credential.currentKey,
+          -operations,
+        )
+      },
+    }
+  } catch (err) {
+    logger.warn({ err }, "Google Ads accelerator quota unavailable")
     return { allowed: false, retryAfterSeconds: MIN_RETRY_SECONDS }
   }
 }

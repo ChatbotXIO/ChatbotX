@@ -55,6 +55,12 @@ export const readyReport = (
   ...base,
   otherAds: { conversations: 0, ads: [] },
   dataAsOf: Date.UTC(2026, 11, 14, 3, 0),
+  insights: {
+    coverage: "none",
+    delivery: { source: "live", dataAsOf: null },
+    isDelayed: false,
+    reach: { source: "live" },
+  },
   isStale: false,
   sources: [{ kind: "workspace", label: "Meta", health: "connected" }],
   warnings: [],

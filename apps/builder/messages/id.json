@@ -4212,7 +4212,10 @@
         "throttled": "Facebook membatasi akses ke akun iklan ini. Menampilkan data dari {time}; akan diperbarui sekitar {minutes} menit lagi.",
         "providerUnavailable": "Facebook tidak dapat dijangkau. Menampilkan data dari {time}; data akan diperbarui saat Facebook kembali normal.",
         "rateLimited": "Workspace ini meminta terlalu banyak laporan. Menampilkan data dari {time}; data akan diperbarui dalam sekitar {minutes} menit.",
-        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca koneksi ini tidak dihitung."
+        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca koneksi ini tidak dihitung.",
+        "insightsDelayed": "Angka ini terakhir diperbarui pukul {time}. Sinkronisasi sedang terlambat, jadi angka hari-hari terakhir bisa berubah.",
+        "insightsDelayedUnknown": "Angka ini masih bisa berubah: beberapa minggu terakhir belum dibaca ulang sepenuhnya dari jaringan.",
+        "reachUnavailable": "Jangkauan dan frekuensi tidak dapat dibaca saat ini. Angka lainnya tidak terpengaruh."
       },
       "states": {
         "notConnected": {

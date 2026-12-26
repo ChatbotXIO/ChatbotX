@@ -2,10 +2,14 @@ import type { z } from "zod"
 import type { GoogleAdsCredentials } from "../lib/http-client"
 import type {
   GoogleAdsCampaignBudget,
+  GoogleAdsChangeStatusRow,
   GoogleAdsCustomerSummary,
   GoogleAdsEntity,
   GoogleAdsEntityRef,
+  GoogleAdsInsightGrain,
+  GoogleAdsInsightRow,
   GoogleAdsInventoryEntity,
+  GoogleAdsInventoryFilter,
   GoogleAdsLevelMetrics,
   GoogleAdsLevelMetricsRead,
   GoogleAdsLevelPurchases,
@@ -20,6 +24,13 @@ import { requireReportRange, searchStream } from "./google-ads"
 
 /** More rows than this in one read is refused by the caller (`LIMIT` is one more so the overflow is detectable). */
 export const GOOGLE_ADS_LEVEL_ROW_LIMIT = 10_000
+
+/**
+ * `change_status` accepts `LIMIT` of at most 10,000 (https://developers.google.com/google-ads/api/docs/change-status):
+ * unlike the level reads there is no "one more row" probe, so exactly this many
+ * rows means the window may be cut.
+ */
+export const GOOGLE_ADS_CHANGE_STATUS_LIMIT = 10_000
 
 type SearchRow = z.infer<
   typeof searchStreamResponseSchema
@@ -106,7 +117,10 @@ function levelEntitiesQuery(level: GoogleAdsReportLevel): string {
  * policy approval. Fields: https://developers.google.com/google-ads/api/fields/v25/{campaign,ad_group,ad_group_ad}
  * (docs only, not checked on a real account).
  */
-function inventoryEntitiesQuery(level: GoogleAdsReportLevel): string {
+function inventoryEntitiesQuery(
+  level: GoogleAdsReportLevel,
+  filter?: GoogleAdsInventoryFilter,
+): string {
   const statusFieldsByLevel: Record<GoogleAdsReportLevel, readonly string[]> = {
     campaign: ["campaign.primary_status", "campaign.primary_status_reasons"],
     adGroup: ["ad_group.primary_status", "ad_group.primary_status_reasons"],
@@ -123,7 +137,44 @@ function inventoryEntitiesQuery(level: GoogleAdsReportLevel): string {
     ...statusFieldsByLevel[level],
     ...(level === "campaign" ? BUDGET_FIELDS : []),
   ]
-  return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${STATUS_FIELD[level]} != 'REMOVED' ${LIMIT}`
+  return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${STATUS_FIELD[level]} != 'REMOVED'${filterCondition(level, filter)} ${LIMIT}`
+}
+
+/** What a filter value may be: a resource name Google sends back (`customers/1/adGroupAds/2~3`) or an id, digits and `~` only, so it can sit in a query. */
+const FILTER_VALUE_PATTERN_BY_KIND: Record<
+  GoogleAdsInventoryFilter["by"],
+  RegExp
+> = {
+  resourceName:
+    /^customers\/\d+\/(campaigns|adGroups|adGroupAds|campaignBudgets)\/[\d~]+$/,
+  campaignBudget: /^customers\/\d+\/campaignBudgets\/\d+$/,
+  campaignId: /^\d+$/,
+  adGroupId: /^\d+$/,
+}
+
+const FILTER_FIELD_BY_KIND = (
+  level: GoogleAdsReportLevel,
+): Record<GoogleAdsInventoryFilter["by"], string> => ({
+  resourceName: `${FROM[level]}.resource_name`,
+  campaignBudget: "campaign.campaign_budget",
+  campaignId: "campaign.id",
+  adGroupId: "ad_group.id",
+})
+
+function filterCondition(
+  level: GoogleAdsReportLevel,
+  filter: GoogleAdsInventoryFilter | undefined,
+): string {
+  if (!filter) {
+    return ""
+  }
+  const pattern = FILTER_VALUE_PATTERN_BY_KIND[filter.by]
+  if (!filter.values.every((value) => pattern.test(value))) {
+    throw new Error("Google Ads inventory filter value is not valid")
+  }
+  const quoted = filter.values.map((value) => `'${value}'`).join(", ")
+  const isNumeric = filter.by === "campaignId" || filter.by === "adGroupId"
+  return ` AND ${FILTER_FIELD_BY_KIND(level)[filter.by]} IN (${isNumeric ? filter.values.join(", ") : quoted})`
 }
 
 /**
@@ -165,6 +216,28 @@ function levelPurchasesQuery(
     "metrics.conversions_value",
   ]
   return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${dateRange(range)} AND segments.conversion_action_category = 'PURCHASE' ${LIMIT}`
+}
+
+/**
+ * Stored insights (docs only, not checked on a real account): one row per ad
+ * and day, or per ad group and hour (`segments.hour` is not available on
+ * ads). `segments.date` is in the customer's time zone. Google leaves out the
+ * rows whose metrics are all zero once a date is selected, so an entity
+ * absent from the answer had no delivery that day. Purchase-category
+ * conversions need a second query (a conversion segment cannot sit next to
+ * cost) and are not part of this read.
+ */
+function insightsQuery(
+  grain: GoogleAdsInsightGrain,
+  range: { from: string; to: string },
+): string {
+  requireReportRange(range)
+  const fields =
+    grain === "daily"
+      ? ["ad_group.id", "ad_group_ad.ad.id", "segments.date"]
+      : ["ad_group.id", "segments.date", "segments.hour"]
+  const from = grain === "daily" ? FROM.ad : FROM.adGroup
+  return `SELECT ${[...fields, "customer.currency_code", "customer.time_zone", ...DELIVERY_METRICS].join(", ")} FROM ${from} WHERE ${dateRange(range)} ${LIMIT}`
 }
 
 const adKeyOf = (adGroupId: string, adId: string) => `${adGroupId}~${adId}`
@@ -305,11 +378,12 @@ export const getInventoryEntities = async (
   credentials: GoogleAdsCredentials,
   customerId: string,
   level: GoogleAdsReportLevel,
+  filter?: GoogleAdsInventoryFilter,
 ): Promise<GoogleAdsInventoryEntity[]> => {
   const results = await searchStream(
     credentials,
     customerId,
-    inventoryEntitiesQuery(level),
+    inventoryEntitiesQuery(level, filter),
   )
   return results.flatMap((row) => {
     const ref = refOf(level, row)
@@ -332,6 +406,56 @@ export const getInventoryEntities = async (
         reviewStatus: row.adGroupAd?.policySummary?.reviewStatus ?? null,
       },
     ]
+  })
+}
+
+/** The resource types whose change the inventory mirrors. */
+const CHANGE_STATUS_TYPES = [
+  "CAMPAIGN",
+  "AD_GROUP",
+  "AD_GROUP_AD",
+  "CAMPAIGN_BUDGET",
+] as const
+
+const CHANGE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+
+/**
+ * What changed in `[from, to)` (account-local `yyyy-MM-dd HH:mm:ss`), oldest
+ * first. Google keeps only the latest change per resource and shows it up to 3
+ * minutes late; exactly `GOOGLE_ADS_CHANGE_STATUS_LIMIT` rows may be a cut list.
+ */
+export const getChangeStatus = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+  window: { from: string; to: string },
+): Promise<GoogleAdsChangeStatusRow[]> => {
+  if (
+    !(
+      CHANGE_TIME_PATTERN.test(window.from) &&
+      CHANGE_TIME_PATTERN.test(window.to)
+    )
+  ) {
+    throw new Error("Google Ads change window is not valid")
+  }
+  const results = await searchStream(
+    credentials,
+    customerId,
+    `SELECT change_status.resource_type, change_status.resource_status, change_status.campaign, change_status.ad_group, change_status.ad_group_ad, change_status.campaign_budget FROM change_status WHERE change_status.last_change_date_time >= '${window.from}' AND change_status.last_change_date_time < '${window.to}' AND change_status.resource_type IN (${CHANGE_STATUS_TYPES.map((type) => `'${type}'`).join(", ")}) ORDER BY change_status.last_change_date_time LIMIT ${GOOGLE_ADS_CHANGE_STATUS_LIMIT}`,
+  )
+  return results.flatMap((row) => {
+    const change = row.changeStatus
+    return change?.resourceType && change.resourceStatus
+      ? [
+          {
+            resourceType: change.resourceType,
+            resourceStatus: change.resourceStatus,
+            campaign: change.campaign ?? null,
+            adGroup: change.adGroup ?? null,
+            adGroupAd: change.adGroupAd ?? null,
+            campaignBudget: change.campaignBudget ?? null,
+          },
+        ]
+      : []
   })
 }
 
@@ -421,5 +545,44 @@ export const getLevelPurchases = async (
           },
         ]
       : []
+  })
+}
+
+export const getInsightRows = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+  input: { grain: GoogleAdsInsightGrain; range: { from: string; to: string } },
+): Promise<GoogleAdsInsightRow[]> => {
+  const results = await searchStream(
+    credentials,
+    customerId,
+    insightsQuery(input.grain, input.range),
+  )
+  return results.flatMap((row): GoogleAdsInsightRow[] => {
+    const date = row.segments?.date
+    const adGroupId = row.adGroup?.id
+    if (!(date && adGroupId)) {
+      return []
+    }
+    if (input.grain === "daily" && !row.adGroupAd) {
+      return []
+    }
+    const metrics = row.metrics
+    return [
+      {
+        entityKey: row.adGroupAd
+          ? adKeyOf(adGroupId, row.adGroupAd.ad.id)
+          : adGroupId,
+        date,
+        // Proto3 JSON leaves hour 0 out.
+        hour: input.grain === "hourly" ? (row.segments?.hour ?? 0) : null,
+        costMicros: numberOr(metrics?.costMicros, 0),
+        impressions: numberOr(metrics?.impressions, 0),
+        clicks: numberOr(metrics?.clicks, 0),
+        conversions: metrics?.conversions ?? 0,
+        conversionsValue: metrics?.conversionsValue ?? 0,
+        allConversions: metrics?.allConversions ?? 0,
+      },
+    ]
   })
 }

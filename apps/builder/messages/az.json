@@ -5197,7 +5197,10 @@
         "throttled": "Facebook bu reklam hesabına girişi məhdudlaşdırır. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqəyə yenilənəcək.",
         "providerUnavailable": "Facebook-a qoşulmaq mümkün olmadı. {time} tarixli məlumatlar göstərilir; Facebook yenidən əlçatan olduqda yenilənəcək.",
         "rateLimited": "Bu iş sahəsi üçün həddindən artıq hesabat tələb olunub. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqə sonra yenilənəcək.",
-        "someSourcesNeedReconnect": "{source} yenidən qoşulmalıdır. Yalnız bu bağlantının oxuya bildiyi reklam hesabları daxil edilmir."
+        "someSourcesNeedReconnect": "{source} yenidən qoşulmalıdır. Yalnız bu bağlantının oxuya bildiyi reklam hesabları daxil edilmir.",
+        "insightsDelayed": "Bu rəqəmlər sonuncu dəfə {time} tarixində yenilənib. Sinxronizasiya gecikir, ona görə son günlərin rəqəmləri dəyişə bilər.",
+        "insightsDelayedUnknown": "Bu rəqəmlər hələ dəyişə bilər: son həftələr şəbəkədən hələ tam təkrar oxunmayıb.",
+        "reachUnavailable": "Əhatə və tezlik hazırda oxuna bilmədi. Digər rəqəmlərə təsir etmir."
       },
       "states": {
         "notConnected": {

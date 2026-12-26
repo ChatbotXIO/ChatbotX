@@ -2530,7 +2530,10 @@
         "throttled": "Facebook begränsar åtkomsten till det här annonskontot. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
         "providerUnavailable": "Det gick inte att nå Facebook. Visar data från {time}; den uppdateras när Facebook är tillbaka.",
         "rateLimited": "Den här arbetsytan har begärt för många rapporter. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
-        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa räknas inte med."
+        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa räknas inte med.",
+        "insightsDelayed": "Dessa siffror uppdaterades senast kl. {time}. Synkroniseringen ligger efter, så de senaste dagarna kan ändras.",
+        "insightsDelayedUnknown": "Dessa siffror kan fortfarande ändras: de senaste veckorna har ännu inte lästs om helt från nätverket.",
+        "reachUnavailable": "Räckvidd och frekvens kunde inte läsas just nu. De övriga siffrorna påverkas inte."
       },
       "states": {
         "notConnected": {

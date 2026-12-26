@@ -1009,7 +1009,10 @@
         "throttled": "Facebook limitează accesul la acest cont de anunțuri. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
         "providerUnavailable": "Facebook nu poate fi contactat. Se afișează datele de la {time}; se vor actualiza când Facebook va fi din nou disponibil.",
         "rateLimited": "Acest workspace a solicitat prea multe rapoarte. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
-        "someSourcesNeedReconnect": "{source} trebuie reconectat. Conturile de anunțuri pe care le poate citi doar această conexiune nu sunt numărate."
+        "someSourcesNeedReconnect": "{source} trebuie reconectat. Conturile de anunțuri pe care le poate citi doar această conexiune nu sunt numărate.",
+        "insightsDelayed": "Aceste cifre au fost actualizate ultima dată la {time}. Sincronizarea întârzie, așa că ultimele zile se pot schimba.",
+        "insightsDelayedUnknown": "Aceste cifre se pot încă schimba: ultimele săptămâni nu au fost încă recitite complet din rețea.",
+        "reachUnavailable": "Acoperirea și frecvența nu au putut fi citite acum. Celelalte cifre nu sunt afectate."
       },
       "states": {
         "notConnected": {

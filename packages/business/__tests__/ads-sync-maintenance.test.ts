@@ -7,6 +7,8 @@ const state = vi.hoisted(() => ({
   deleted: [{ id: "a1", workspaceId: "w1" }] as unknown[],
   strandedCalls: [] as unknown[],
   tombstoneCalls: 0,
+  clipCalls: [] as unknown[],
+  seedCalls: 0,
   reconcileBatches: {} as Record<string, number[]>,
   reconcileCalls: [] as { network: string; credentialOwnerId: unknown }[],
 }))
@@ -27,14 +29,32 @@ vi.mock("@chatbotx.io/redis", () => ({
 }))
 vi.mock("../src/ads-sync/discovery", () => ({ discoverWorkspace: vi.fn() }))
 vi.mock("../src/ads-sync/inventory-run", () => ({ runInventory: vi.fn() }))
+vi.mock("../src/ads-sync/insights/run", () => ({ runInsights: vi.fn() }))
+vi.mock("../src/ads-sync/change-feed/change-poll", () => ({
+  runChangePoll: vi.fn(),
+}))
 vi.mock("../src/ads-sync/planning", () => ({ refreshConsumerCounts: vi.fn() }))
 vi.mock("@chatbotx.io/worker-config", () => ({
   adsSyncQueue: { add: vi.fn(), remove: vi.fn() },
   adsSyncInventoryJobId: vi.fn(),
   buildAdsSyncInventoryJob: vi.fn(),
+  buildAdsSyncInsightsJob: vi.fn(),
   buildAdsSyncDiscoverJob: vi.fn(),
+  buildAdsSyncChangesJob: vi.fn(),
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingInsightRepository: {
+    clipCoverage: (input: unknown) => {
+      state.clipCalls.push(input)
+      return Promise.resolve(0)
+    },
+  },
+  advertisingChangeFeedRepository: {
+    seedMissing: () => {
+      state.seedCalls += 1
+      return Promise.resolve(0)
+    },
+  },
   advertisingDiscoveryRepository: {
     seedMissing: () => Promise.resolve(0),
     pruneOrphans: () => Promise.resolve(0),
@@ -85,11 +105,18 @@ beforeEach(() => {
   state.slices = []
   state.strandedCalls = []
   state.tombstoneCalls = 0
+  state.clipCalls = []
+  state.seedCalls = 0
   state.reconcileBatches = {}
   state.reconcileCalls = []
 })
 
 describe("maintenance", () => {
+  test("Google accounts whose first clean inventory pass is done are seeded into the change feed", async () => {
+    await adsSyncService.maintain()
+    expect(state.seedCalls).toBeGreaterThan(0)
+  })
+
   test("an account that needs another slice is progress, not 'nothing done': the loop continues until it is gone", async () => {
     state.slices = [
       { gone: false, deleted: 500 },

@@ -594,3 +594,69 @@ export const advertisingSyncJobModel = pgTable(
       .where(sql`${table.status} IN ('queued', 'running')`),
   ],
 )
+
+/**
+ * Google `change_status` accelerator, one row per Google ad account. It polls
+ * which campaigns, ad groups, ads and budgets changed and hands them to a
+ * targeted inventory re-read; the scheduled inventory pass stays the safety
+ * net. Same claim shape as `AdvertisingSyncState`; derived data, never copied
+ * by templates.
+ */
+export const advertisingChangeFeedModel = pgTable(
+  "AdvertisingChangeFeed",
+  {
+    ...sharedColumns,
+    workspaceId: workspaceColumn(),
+    advertisingAccountId: bigintAsString().notNull(),
+    status: advertisingSyncStatus().notNull().default("idle"),
+    queueToken: text(),
+    queueExpiresAt: timestampColumn(),
+    claimToken: text(),
+    lastHeartbeatAt: timestampColumn(),
+    attempts: integer().notNull().default(0),
+    nextPollAt: timestampColumn(),
+    // End (UTC, exclusive) of the last window whose changes are all applied or covered by a reconcile request.
+    completedThrough: timestampColumn().notNull(),
+    lastPolledAt: timestampColumn(),
+    // The last poll that found a change.
+    lastChangeAt: timestampColumn(),
+    // Minutes between polls; doubles after an empty poll, resets after a change.
+    pollIntervalMinutes: integer().notNull().default(10),
+    lastErrorCategory: text().$type<AdvertisingSyncErrorCategory>(),
+    waitReason: text().$type<AdvertisingSyncWaitReason>(),
+    // A window could not be applied exactly (cut list, unresolved parent): a COMPLETE
+    // inventory pass whose generation is above this value covers it. Null = nothing outstanding.
+    reconcileAfterGeneration: integer(),
+  },
+  (table) => [
+    foreignKey({
+      name: "AdvertisingChangeFeed_account_fkey",
+      columns: [table.workspaceId, table.advertisingAccountId],
+      foreignColumns: [
+        advertisingAccountModel.workspaceId,
+        advertisingAccountModel.id,
+      ],
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
+    uniqueIndex("AdvertisingChangeFeed_account_key").on(
+      table.advertisingAccountId,
+    ),
+    index("AdvertisingChangeFeed_workspaceId_account_idx").on(
+      table.workspaceId,
+      table.advertisingAccountId,
+    ),
+    // The scanner's due predicate: a waiting row past its time.
+    index("AdvertisingChangeFeed_due_idx")
+      .on(table.nextPollAt, table.id)
+      .where(sql`${table.status} = 'idle'`),
+    // A queued poll whose job was lost.
+    index("AdvertisingChangeFeed_queued_idx")
+      .on(table.queueExpiresAt, table.id)
+      .where(sql`${table.status} = 'queued'`),
+    // A running poll whose worker stopped heartbeating.
+    index("AdvertisingChangeFeed_stalled_idx")
+      .on(table.lastHeartbeatAt, table.id)
+      .where(sql`${table.status} = 'running'`),
+  ],
+)

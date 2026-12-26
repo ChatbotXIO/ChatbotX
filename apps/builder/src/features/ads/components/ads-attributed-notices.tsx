@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { NoticeAlert } from "@/components/notice-alert"
 import { missingNetworks, wholeDayLabels } from "../lib/ads-attributed-report"
 import { NETWORK_LABELS } from "../lib/ads-time-report"
+import { formatUpdatedAt } from "../lib/updated-at"
 
 // v2: the tip gained the link-click change, so it shows again once.
 const INFO_TIP_STORAGE_KEY = "chatbotx:ads-attributed-info-tip-dismissed-v2"
@@ -191,5 +192,29 @@ export function AdsNetworkCoverageNotice({
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Meta's numbers of an ad-level report come from our stored copy: when they are late, say from when they are. */
+export function AdsMetaInsightsNotice({
+  report,
+}: {
+  report: ReadyAdsAttributedAds
+}) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const meta = report.networkCoverage.find((entry) => entry.network === "meta")
+  if (!meta?.insights?.isDelayed) {
+    return null
+  }
+  const updatedAt = meta.insights.delivery.dataAsOf
+  return (
+    <p className="text-muted-foreground text-sm" role="status">
+      {updatedAt === null
+        ? t("ads.overview.warnings.insightsDelayedUnknown")
+        : t("ads.overview.warnings.insightsDelayed", {
+            time: formatUpdatedAt(locale, updatedAt),
+          })}
+    </p>
   )
 }

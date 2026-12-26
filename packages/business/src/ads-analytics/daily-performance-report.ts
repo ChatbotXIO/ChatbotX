@@ -35,6 +35,7 @@ import type { AccountGroup } from "./report-account-scope"
 import { funnelRangeOf } from "./report-inbox-scope"
 import { guardReport, openReport, type ReportOpening } from "./report-opening"
 import {
+  accountIdsOf,
   readyReportTail,
   reportKeyHash,
   serveCoalescedReport,
@@ -50,12 +51,28 @@ import {
   createReportRequestScope,
   type ReportingSources,
 } from "./reporting-sources"
+import {
+  LIVE_PROVENANCE,
+  type PartProvenance,
+  provenanceOfParts,
+  withoutReach,
+} from "./stored-insights/provenance"
+import {
+  readStoredDailySpend,
+  type StoredReadPlan,
+  storedReadPlanOf,
+} from "./stored-insights/stored-ad-insights"
 
 /** What a chart stores: no `availableCurrencies` (read from the sources on every request). */
 type DailySnapshot = SnapshotMeta &
   Pick<
     ReadyDailyPerformanceReport,
-    "timezone" | "currency" | "points" | "adAccounts" | "accountsComplete"
+    | "timezone"
+    | "currency"
+    | "points"
+    | "adAccounts"
+    | "accountsComplete"
+    | "insights"
   >
 
 type Outcome = BuildOutcome<DailySnapshot, AdPerformanceReportFailure>
@@ -129,22 +146,56 @@ async function countsByDate(input: {
 }
 
 type DailySpend = {
-  /** One map per account in the sums. */
-  spendByDate: Map<string, number>[]
+  /** One entry per account in the sums. */
+  spendByDate: { spend: Map<string, number>; provenance: PartProvenance }[]
   adAccounts?: ReportAdAccount[]
 }
 
-/** The daily spend of one ad account: a failed read is the chart's answer. */
+type AccountSpend = DailySpend["spendByDate"][number]
+
+/**
+ * The daily spend of one ad account: our stored days when they cover the whole
+ * range (no network call), else the network's read; a failed read is the
+ * chart's answer.
+ */
 async function readAccountSpend(
   request: ParsedReportRangeInput,
   scope: ReadScope,
-): Promise<ReadResult<Map<string, number>>> {
+  readPlan: StoredReadPlan,
+): Promise<ReadResult<AccountSpend>> {
+  const stored = readPlan.storedAccountKeys.has(scope.adAccountId)
+    ? await readStoredDailySpend({
+        workspaceId: request.workspaceId,
+        accountKey: scope.adAccountId,
+        range: request,
+      })
+    : null
+  if (stored) {
+    return {
+      status: "ok",
+      value: {
+        spend: stored.spendByDate,
+        provenance: {
+          delivery: "stored",
+          dataAsOf: stored.dataAsOf,
+          isDelayed: stored.isDelayed,
+          reach: "live",
+        },
+      },
+    }
+  }
   const read = await readAccountInsights(scope, {
     ...request,
     timeIncrement: 1,
   })
   return read.status === "ok"
-    ? { status: "ok", value: spendByDateOf(read.value) }
+    ? {
+        status: "ok",
+        value: {
+          spend: spendByDateOf(read.value),
+          provenance: LIVE_PROVENANCE,
+        },
+      }
     : read
 }
 
@@ -158,9 +209,10 @@ async function readGroupSpend(input: {
   sources: ReportingSources
   group: AccountGroup
   adAccounts: ReportAdAccount[]
+  readPlan: StoredReadPlan
   hasStale: boolean
 }): Promise<ReadResult<DailySpend>> {
-  const { request, sources, group, adAccounts, hasStale } = input
+  const { request, sources, group, adAccounts, readPlan, hasStale } = input
   const included = new Set(
     adAccounts.flatMap((account) => (account.included ? [account.id] : [])),
   )
@@ -171,7 +223,7 @@ async function readGroupSpend(input: {
       accounts: group.accounts.filter((account) => included.has(account.id)),
     },
     sources,
-    readPart: ({ scope }) => readAccountSpend(request, scope),
+    readPart: ({ scope }) => readAccountSpend(request, scope, readPlan),
   })
   if ("failure" in reads) {
     return reads.failure
@@ -214,10 +266,12 @@ const isOneOfSeveralAccounts = (
     accounts[0]?.id === adAccountId
   )
 
-const sumByDate = (parts: Map<string, number>[]): Map<string, number> => {
+const sumByDate = (
+  parts: { spend: Map<string, number> }[],
+): Map<string, number> => {
   const total = new Map<string, number>()
   for (const part of parts) {
-    for (const [date, spend] of part) {
+    for (const [date, spend] of part.spend) {
       total.set(date, (total.get(date) ?? 0) + spend)
     }
   }
@@ -244,9 +298,10 @@ async function buildDailySnapshot(input: {
   opening: ReportOpening
   report: Snapshot
   staleFailure: UnavailableFailure | undefined
+  readPlan: StoredReadPlan
   hasStale: boolean
 }): Promise<Outcome> {
-  const { request, opening, report, staleFailure, hasStale } = input
+  const { request, opening, report, staleFailure, readPlan, hasStale } = input
   const { accountScope, sources } = opening
 
   if (hasStale && staleFailure) {
@@ -269,6 +324,7 @@ async function buildDailySnapshot(input: {
         sources,
         createReportRequestScope(),
       ),
+      readPlan,
     )
     spend =
       read.status === "ok"
@@ -280,6 +336,7 @@ async function buildDailySnapshot(input: {
       sources,
       group: accountScope,
       adAccounts: report.adAccounts ?? [],
+      readPlan,
       hasStale,
     })
   }
@@ -333,6 +390,11 @@ async function buildDailySnapshot(input: {
       ...(staleFailure || isPartialReport(coverage)
         ? { freshForMs: PARTIAL_FRESH_MS }
         : {}),
+      insights: withoutReach(
+        provenanceOfParts(
+          spend.value.spendByDate.map(({ provenance }) => provenance),
+        ),
+      ),
       timezone: report.timezone,
       currency: report.currency,
       points,
@@ -342,7 +404,7 @@ async function buildDailySnapshot(input: {
 }
 
 /** Bump when the stored shape changes: old charts become unreachable. */
-const DAILY_FIELDS_VERSION = 6
+const DAILY_FIELDS_VERSION = 7
 
 /**
  * Spend, conversations, leads, purchases and the conversations of other ads per day of one ad account or one currency's accounts
@@ -360,11 +422,17 @@ export function getDailyPerformanceReport(
     if ("failure" in opening) {
       return opening.failure
     }
+    const readPlan = await storedReadPlanOf({
+      workspaceId: input.workspaceId,
+      accountKeys: accountIdsOf(opening),
+      range: input,
+    })
     const keyHash = await reportKeyHash(
       "daily",
       input,
       opening,
       DAILY_FIELDS_VERSION,
+      readPlan.key,
     )
     const served = await serveCoalescedReport<DailySnapshot>({
       workspaceId: input.workspaceId,
@@ -379,6 +447,7 @@ export function getDailyPerformanceReport(
           opening,
           report: report.snapshot,
           staleFailure: report.staleFailure,
+          readPlan,
           hasStale,
         })
       },
@@ -392,6 +461,7 @@ export function getDailyPerformanceReport(
       timezone: snapshot.timezone,
       currency: snapshot.currency,
       points: snapshot.points,
+      insights: snapshot.insights,
       ...readyReportTail(snapshot, opening, served.staleFailure),
     }
   })

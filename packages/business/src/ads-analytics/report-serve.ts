@@ -42,7 +42,7 @@ export type ServedReport<S> =
   | { failure: Failure }
 
 /** The accounts a scope reads: the one account, or every account of the currency group. */
-const accountIdsOf = (opening: ReportOpening): string[] =>
+export const accountIdsOf = (opening: ReportOpening): string[] =>
   opening.accountScope.kind === "account"
     ? [opening.accountScope.adAccountId]
     : opening.accountScope.accounts.map((account) => account.id)
@@ -53,13 +53,17 @@ const accountIdsOf = (opening: ReportOpening): string[] =>
  * unreachable, and the mutation generation of every account in the scope
  * (`mutation-generation.ts`) makes a snapshot built before one of our status
  * writes unreachable: its pointer, an explicit `snapshotId` of it and the
- * stale fallback all live under the old key.
+ * stale fallback all live under the old key. `readPlan` (the reports that may
+ * read stored numbers) says which accounts the store answers: a snapshot built
+ * from stored days is never served once the switch is off or the coverage is
+ * gone, and the other way round.
  */
 export const reportKeyHash = async (
   kind: "ad" | "daily" | `level:${AdsLevel}` | `level:${AdsLevel}:entities`,
   input: ParsedReportRangeInput,
   opening: ReportOpening,
   fieldsVersion: number,
+  readPlan?: string,
 ): Promise<string> =>
   sha256Hex(
     JSON.stringify([
@@ -72,6 +76,7 @@ export const reportKeyHash = async (
       input.conversationChannel ?? null,
       opening.inboxScope?.integrationIds ?? null,
       fieldsVersion,
+      readPlan ?? null,
       opening.sources.sourcesFingerprint,
       await mutationGenerationsOf(input.network, accountIdsOf(opening)),
     ]),

@@ -4212,7 +4212,10 @@
         "throttled": "Facebook begrænser adgangen til denne annoncekonto. Viser data fra {time}; de opdateres om ca. {minutes} minutter.",
         "providerUnavailable": "Facebook kunne ikke nås. Viser data fra {time}; de opdateres, når Facebook er tilgængelig igen.",
         "rateLimited": "Der er bedt om for mange rapporter for dette workspace. Viser data fra {time}; de opdateres om cirka {minutes} minutter.",
-        "someSourcesNeedReconnect": "{source} skal forbindes igen. Annoncekonti, som kun denne forbindelse kan læse, er ikke med."
+        "someSourcesNeedReconnect": "{source} skal forbindes igen. Annoncekonti, som kun denne forbindelse kan læse, er ikke med.",
+        "insightsDelayed": "Disse tal blev sidst opdateret kl. {time}. Synkroniseringen er forsinket, så de seneste dage kan ændre sig.",
+        "insightsDelayedUnknown": "Disse tal kan stadig ændre sig: de seneste uger er endnu ikke læst helt igen fra netværket.",
+        "reachUnavailable": "Rækkevidde og frekvens kunne ikke læses lige nu. De øvrige tal er upåvirkede."
       },
       "states": {
         "notConnected": {

@@ -4,6 +4,7 @@ import { z } from "zod"
 import { networkCapabilities } from "../ads-capability/capability"
 import { syncHealthStates } from "../ads-sync/schema"
 import {
+  insightProvenanceSchema,
   MAX_LISTED_ADS,
   reportAccountsCompleteSchema,
   reportAdAccountSchema,
@@ -84,6 +85,7 @@ const readyDailyReportSchema = z.object({
       "Present when the request had `inboxIds`: the inboxes `conversations` is narrowed to (`spend` is not).",
     ),
   dataAsOf: z.number(),
+  insights: insightProvenanceSchema,
   isStale: z.boolean(),
   warnings: z.array(reportWarningSchema),
 })

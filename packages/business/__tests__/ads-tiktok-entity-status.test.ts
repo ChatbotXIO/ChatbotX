@@ -67,6 +67,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => {
       typeof import("@chatbotx.io/database/repositories")
     >()),
     conversionEventRepository: { findIntegrationsByInboxIds: fakes.inboxes },
+    ...(await import("./helpers/ads-report-harness")).insightReadsModule,
     workspaceRepository: { listTimezones: fakes.workspaceTimezones },
   }
 })

@@ -5,6 +5,7 @@ import {
   listAdsByIds,
 } from "@chatbotx.io/integration-facebook-ads"
 import { countConversationsByAd } from "../ads-conversion"
+import { logger } from "../logger"
 import {
   type AdIdBudget,
   adAccountsOf,
@@ -20,13 +21,16 @@ import {
   type ReadResult,
   type ReadScope,
   readAccountInsights,
+  readAccountReach,
   readAdInsights,
+  readAdReach,
   readInventory,
   readThroughCandidates,
   TOO_MANY_ADS,
 } from "./ad-performance-report-reads"
 import {
   conversationsOf,
+  type LookedAd,
   MAX_SNAPSHOT_BYTES,
   rowOf,
   type Snapshot,
@@ -44,49 +48,184 @@ import { type BuildOutcome, failed } from "./ad-performance-snapshot-store"
 import type { AccountGroup } from "./report-account-scope"
 import { funnelRangeOf, type ReportInboxScope } from "./report-inbox-scope"
 import type { ReportingSources } from "./reporting-sources"
+import {
+  LIVE_PROVENANCE,
+  type PartProvenance,
+  provenanceOfParts,
+} from "./stored-insights/provenance"
+import {
+  NO_STORED_SUMS,
+  readStoredAdRange,
+  type StoredAdRead,
+  type StoredReadPlan,
+  toAccountInsight,
+  toAdInsight,
+} from "./stored-insights/stored-ad-insights"
 
 /** What one ad account contributes: its ads and its account-level totals. */
 export type AdAccountPart = {
   inventoryById: Map<string, AccountAd>
   insightById: Map<string, FacebookReportingAdInsight>
-  lookedById: Map<
-    string,
-    { name?: string; status?: string; effective_status?: string }
-  >
+  lookedById: Map<string, LookedAd>
   /** The account's own totals row; none when its totals are not read (inbox mode) or it had no delivery. */
   accountInsight: FacebookAccountInsight | undefined
+  provenance: PartProvenance
 }
 
 export type AdReadContext = {
   input: ParsedReportRangeInput
   inboxScope: ReportInboxScope | undefined
+  /** The accounts the store answers, as the cache key was made: the build reads no other account from it. */
+  readPlan: StoredReadPlan
 }
 
-/** One ad account's reads: inventory, ad insights and (not in inbox mode) account insights, then one batched status lookup. */
-export async function readAdAccountPart(
-  { input, inboxScope }: AdReadContext,
-  { scope, budget }: { scope: ReadScope; budget: AdIdBudget },
-): Promise<ReadResult<AdAccountPart>> {
-  const [inventory, adInsights, accountInsights] = await Promise.all([
-    readInventory(scope),
+/** The ads' numbers of one account: read from the network now, or stored, with where each came from. */
+type AdInsightReads =
+  | {
+      status: "ok"
+      value: Pick<
+        AdAccountPart,
+        "insightById" | "accountInsight" | "provenance"
+      >
+    }
+  | Exclude<ReadResult<unknown>, { status: "ok" }>
+
+/** The ads' numbers and the account totals read from the network, as the report always did. */
+async function readLiveInsights(
+  { input, inboxScope }: Pick<AdReadContext, "input" | "inboxScope">,
+  scope: ReadScope,
+): Promise<AdInsightReads> {
+  const [adInsights, accountInsights] = await Promise.all([
     readAdInsights(scope, input),
     // The account totals cover ads outside the selected inboxes: not read then.
     inboxScope ? Promise.resolve(null) : readAccountInsights(scope, input),
   ])
-  if (inventory.status !== "ok") {
-    return inventory
-  }
   if (adInsights.status !== "ok") {
     return adInsights
   }
   if (accountInsights && accountInsights.status !== "ok") {
     return accountInsights
   }
+  return {
+    status: "ok",
+    value: {
+      insightById: new Map(
+        adInsights.value.data.map((row) => [row.ad_id, row]),
+      ),
+      accountInsight: accountInsights?.value.data[0],
+      provenance: LIVE_PROVENANCE,
+    },
+  }
+}
+
+/**
+ * The ads' numbers from our stored days: the delivery group is the sum of the
+ * stored days, reach and frequency (the range's unique people, not addable)
+ * are the one number still read from the network, shared across reports. A
+ * failed reach read leaves reach null and keeps the stored numbers.
+ */
+async function readStoredInsights(
+  { inboxScope }: Pick<AdReadContext, "inboxScope">,
+  scope: ReadScope,
+  range: { from: string; to: string },
+  stored: StoredAdRead,
+): Promise<AdInsightReads> {
+  const [adReach, accountReach] = await Promise.all([
+    settled(() => readAdReach(scope, range)),
+    inboxScope
+      ? Promise.resolve(null)
+      : settled(() => readAccountReach(scope, range)),
+  ])
+  // A temporary failure or a too large read only costs the reach; a lost
+  // permission is the report's answer, as it is for the inventory read.
+  for (const read of [adReach, accountReach]) {
+    if (read?.status === "noCandidates" || read?.status === "exhausted") {
+      return read
+    }
+  }
+  const reachByAdId =
+    adReach?.status === "ok"
+      ? new Map(adReach.value.data.map((row) => [row.adId, row]))
+      : null
+  const accountReachRow =
+    accountReach?.status === "ok"
+      ? (accountReach.value ?? undefined)
+      : undefined
+  const isReachRead =
+    reachByAdId !== null &&
+    (accountReach === null || accountReach.status === "ok")
+  // An ad that began delivering after the last sync has no stored day yet, only
+  // its reach: it is still in the report, with the stored numbers it lacks unknown.
+  const adIds = new Set([
+    ...stored.sumsByAdId.keys(),
+    ...(reachByAdId?.keys() ?? []),
+  ])
+  return {
+    status: "ok",
+    value: {
+      insightById: new Map(
+        [...adIds].map((adId) => [
+          adId,
+          toAdInsight(
+            adId,
+            stored.sumsByAdId.get(adId) ?? NO_STORED_SUMS,
+            reachByAdId?.get(adId),
+          ),
+        ]),
+      ),
+      accountInsight:
+        inboxScope || (stored.totals === null && accountReachRow === undefined)
+          ? undefined
+          : toAccountInsight(stored.totals ?? NO_STORED_SUMS, accountReachRow),
+      provenance: {
+        delivery: "stored",
+        dataAsOf: stored.dataAsOf,
+        isDelayed: stored.isDelayed,
+        reach: isReachRead ? "live" : "unavailable",
+      },
+    },
+  }
+}
+
+/** A reach read that the cache itself failed (a lock timeout, the store): the reach is unavailable, the stored numbers stand. */
+async function settled<T>(
+  read: () => Promise<ReadResult<T>>,
+): Promise<ReadResult<T> | null> {
+  try {
+    return await read()
+  } catch (err) {
+    logger.warn({ err }, "Ad report reach read failed")
+    return null
+  }
+}
+
+/** One ad account's reads: inventory, the ads' numbers (stored when the range is covered, else read) and (not in inbox mode) the account totals, then one batched status lookup. */
+export async function readAdAccountPart(
+  { input, inboxScope, readPlan }: AdReadContext,
+  { scope, budget }: { scope: ReadScope; budget: AdIdBudget },
+): Promise<ReadResult<AdAccountPart>> {
+  const stored = readPlan.storedAccountKeys.has(scope.adAccountId)
+    ? await readStoredAdRange({
+        workspaceId: input.workspaceId,
+        accountKey: scope.adAccountId,
+        range: input,
+      })
+    : null
+  const [inventory, insights] = await Promise.all([
+    readInventory(scope),
+    stored
+      ? readStoredInsights({ inboxScope }, scope, input, stored)
+      : readLiveInsights({ input, inboxScope }, scope),
+  ])
+  if (inventory.status !== "ok") {
+    return inventory
+  }
+  if (insights.status !== "ok") {
+    return insights
+  }
+  const { insightById, accountInsight, provenance } = insights.value
 
   const inventoryById = new Map(inventory.value.data.map((ad) => [ad.id, ad]))
-  const insightById = new Map(
-    adInsights.value.data.map((row) => [row.ad_id, row]),
-  )
   const toLookUp = [...insightById.keys()].filter(
     (id) => !inventoryById.has(id),
   )
@@ -106,6 +245,8 @@ export async function readAdAccountPart(
               accessToken,
               adAccountId: scope.adAccountId,
               adIds: toLookUp,
+              // Stored days carry no campaign or ad set: a deleted ad is still listed under its own.
+              withParents: provenance.delivery === "stored",
               shouldStop,
             }),
         })
@@ -122,7 +263,8 @@ export async function readAdAccountPart(
       inventoryById,
       insightById,
       lookedById: new Map(lookup.value.map((ad) => [ad.id, ad])),
-      accountInsight: accountInsights?.value.data[0],
+      accountInsight,
+      provenance,
     },
   }
 }
@@ -140,7 +282,7 @@ export async function buildReportRows({
   inboxScope,
   timezone,
   parts,
-}: AdReadContext & {
+}: Pick<AdReadContext, "input" | "inboxScope"> & {
   timezone: string
   parts: (AdAccountPart & { account: { id: string } })[]
 }): Promise<
@@ -224,6 +366,7 @@ type AggregateBuild = {
   sources: ReportingSources
   group: AccountGroup
   inboxScope: ReportInboxScope | undefined
+  readPlan: StoredReadPlan
   /** An older aggregate exists: a temporary failure of one account then serves it as stale instead of leaving the account out. */
   hasStale: boolean
 }
@@ -241,6 +384,7 @@ export async function buildAggregateSnapshot({
   sources,
   group,
   inboxScope,
+  readPlan,
   hasStale,
 }: AggregateBuild): Promise<
   BuildOutcome<Snapshot, AdPerformanceReportFailure>
@@ -250,7 +394,7 @@ export async function buildAggregateSnapshot({
     workspaceId,
     group,
     sources,
-    readPart: (ctx) => readAdAccountPart({ input, inboxScope }, ctx),
+    readPart: (ctx) => readAdAccountPart({ input, inboxScope, readPlan }, ctx),
   })
   if ("failure" in reads) {
     return failed(failureOf(reads.failure))
@@ -282,6 +426,7 @@ export async function buildAggregateSnapshot({
     return failed(built.failure)
   }
   const { rows, bytes, unattributed, otherAds, quietAdIds } = built
+  const insights = provenanceOfParts(parts.map((part) => part.provenance))
 
   return {
     kind: "snapshot",
@@ -289,7 +434,10 @@ export async function buildAggregateSnapshot({
       id: crypto.randomUUID(),
       builtAt: Date.now(),
       bytes,
-      ...(excluded.length > 0 || !group.accountsComplete
+      insights,
+      ...(excluded.length > 0 ||
+      !group.accountsComplete ||
+      insights.reach.source === "unavailable"
         ? { freshForMs: PARTIAL_FRESH_MS }
         : {}),
       ...(group.accountsComplete ? {} : { accountsComplete: false as const }),

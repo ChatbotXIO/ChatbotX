@@ -4477,7 +4477,7 @@
       "dedupeNote": "Mỗi hội thoại chỉ gửi tối đa 1 sự kiện mỗi ngày cho mỗi quy tắc."
     },
     "overview": {
-      "lastUpdated": "Cập nhật lần cuối {time}",
+      "lastUpdated": "Cập nhật lúc {time}",
       "rangeClamped": "Đang hiện 366 ngày gần nhất",
       "conversationsOnly": "Hội thoại từ tất cả quảng cáo, đếm từ hộp thư của bạn.",
       "otherAds": "Hội thoại từ quảng cáo khác",
@@ -4501,7 +4501,10 @@
         "throttled": "Facebook đang giới hạn truy cập tài khoản quảng cáo này. Đang hiện số liệu lúc {time}, sẽ tự cập nhật sau khoảng {minutes} phút.",
         "providerUnavailable": "Không kết nối được Facebook. Đang hiện số liệu lúc {time}, sẽ tự cập nhật khi kết nối lại được.",
         "rateLimited": "Workspace này yêu cầu quá nhiều báo cáo. Đang hiện số liệu lúc {time}, sẽ cập nhật sau khoảng {minutes} phút.",
-        "someSourcesNeedReconnect": "{source} cần kết nối lại. Tài khoản quảng cáo chỉ kết nối này đọc được sẽ chưa được tính."
+        "someSourcesNeedReconnect": "{source} cần kết nối lại. Tài khoản quảng cáo chỉ kết nối này đọc được sẽ chưa được tính.",
+        "insightsDelayed": "Số liệu này được cập nhật lúc {time}. Việc đồng bộ đang chậm nên các ngày gần nhất có thể thay đổi.",
+        "insightsDelayedUnknown": "Các số liệu này có thể còn thay đổi: những tuần gần đây chưa được đọc lại đầy đủ từ mạng quảng cáo.",
+        "reachUnavailable": "Hiện chưa đọc được lượt tiếp cận và tần suất. Các số liệu khác không bị ảnh hưởng."
       },
       "states": {
         "notConnected": {
