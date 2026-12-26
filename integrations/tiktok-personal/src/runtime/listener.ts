@@ -6,13 +6,23 @@ import type {
   TiktokPersonalAuthValue,
   TiktokPersonalMessagePayload,
 } from "../schema"
+import {
+  createTiktokMessageRequestPoller,
+  TIKTOK_MESSAGE_REQUEST_POLL_MS,
+} from "./message-requests"
 import { describeTiktokMessage, readTiktokPersonalMessage } from "./payload"
 
 /** Why a listener ended for good: `expired` needs a new QR scan. */
 export type TiktokListenerEndReason = "expired" | "closed"
 
 export type TiktokListenerHandlers = {
-  onMessage: (payload: TiktokPersonalMessagePayload) => void
+  /**
+   * Queues one message. Resolves `false` (or rejects) when it could not be
+   * queued, so a message request read by polling is tried again later.
+   */
+  onMessage: (
+    payload: TiktokPersonalMessagePayload,
+  ) => Promise<boolean> | boolean | undefined
   onConnected?: () => void
   /**
    * The socket closed (the library reconnects by itself). Fires once per
@@ -79,6 +89,7 @@ export const startTiktokListener = async (
     }
     stopped = true
     clearInterval(sessionCheck)
+    clearInterval(requestPoll)
     try {
       listener.stop()
     } catch (error) {
@@ -116,11 +127,18 @@ export const startTiktokListener = async (
       return
     }
     handlers.onConnected?.()
+    pollRequests()
   })
-  listener.on("message", (message: TikTokMessage) => {
+  /**
+   * Reads and queues one message. `false` only when it could not be queued
+   * (or the listener stopped): a skipped or unreadable message counts as
+   * handled, since reading it again would not change it. Never rejects.
+   */
+  const handleMessage = async (message: TikTokMessage): Promise<boolean> => {
     if (stopped) {
-      return
+      return false
     }
+    let payload: TiktokPersonalMessagePayload
     try {
       const read = readTiktokPersonalMessage(message, ownUserId)
       if ("dropped" in read) {
@@ -133,7 +151,7 @@ export const startTiktokListener = async (
           },
           "TikTok personal listener skipped a message",
         )
-        return
+        return true
       }
       if (read.payload.messageKind === "other") {
         logger.info(
@@ -141,11 +159,51 @@ export const startTiktokListener = async (
           "TikTok personal listener got a message type it does not show",
         )
       }
-      handlers.onMessage(read.payload)
+      payload = read.payload
     } catch (error) {
       logger.error({ err: error }, "Could not read a TikTok personal message")
+      return true
     }
+    try {
+      return (await handlers.onMessage(payload)) !== false
+    } catch {
+      return false
+    }
+  }
+  listener.on("message", (message: TikTokMessage) => {
+    handleMessage(message).catch(() => undefined)
   })
+
+  // Message requests (from people the account does not talk to yet) stay out
+  // of the socket's normal push until the account replies: read them here.
+  const requests = createTiktokMessageRequestPoller({
+    api,
+    deliver: handleMessage,
+    onError: (error) => {
+      logger.warn(
+        { err: error, tiktokUserId: ownUserId },
+        "Reading the TikTok personal message requests failed",
+      )
+    },
+  })
+  const pollRequests = () => {
+    if (stopped) {
+      return
+    }
+    requests
+      .poll()
+      .then(({ conversations, messages }) => {
+        if (messages > 0) {
+          logger.info(
+            { tiktokUserId: ownUserId, conversations, messages },
+            "TikTok personal message requests handed to the inbox",
+          )
+        }
+      })
+      .catch(() => undefined)
+  }
+  const requestPoll = setInterval(pollRequests, TIKTOK_MESSAGE_REQUEST_POLL_MS)
+  requestPoll.unref?.()
   // Pushes that are not new messages (e.g. a message request from someone
   // the account does not talk to yet), logged once per command and socket.
   const seenFrameCommands = new Set<number>()

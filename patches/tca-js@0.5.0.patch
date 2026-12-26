@@ -1,5 +1,5 @@
 diff --git a/dist/index.d.mts b/dist/index.d.mts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9dd30c77d9 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..c52876bbfc1078cf773703d3f549ead01a39ca57 100644
 --- a/dist/index.d.mts
 +++ b/dist/index.d.mts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -13,7 +13,28 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -201,6 +205,11 @@ interface ListenerEvents {
+@@ -118,6 +122,20 @@ interface TikTokMessage extends ConversationRef {
+     createdAt: number;
+     clientMessageId: string;
+     ext: Record<string, string>;
++    /** From a message request (someone the account does not talk to yet): replying accepts it. */
++    stranger?: boolean;
++}
++/** A message request: a conversation from someone the account does not talk to yet. */
++interface TikTokStrangerConversation extends ConversationRef {
++    unread: number;
++    participants: string[];
++    lastMessage: TikTokMessage | null;
++}
++interface StrangerConversationPage {
++    conversations: TikTokStrangerConversation[];
++    cursor: string;
++    hasMore: boolean;
++    totalUnread: number;
+ }
+ interface TikTokConversation extends ConversationRef {
+     participants: string[];
+@@ -201,6 +219,11 @@ interface ListenerEvents {
      /** Close code + reason. Unless `MANUAL_CLOSE`, the listener reconnects automatically (if enabled). */
      closed: [number, string];
      error: [Error];
@@ -25,7 +46,20 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
  }
  /**
   * Listen for new messages via the `im-ws-sg` websocket (aid 1459) — cookies only.
-@@ -364,14 +373,43 @@ type QrLoginEvent =
+@@ -264,6 +287,12 @@ declare class API {
+         limit?: number;
+         before?: string;
+     }): Promise<MessagePage>;
++    /** Message requests (conversations from people the account does not talk to yet), paginated with `cursor`. */
++    getStrangerConversations(cursor?: string, count?: number): Promise<StrangerConversationPage>;
++    /** Messages of one message request. `resetUnread` marks it read on TikTok's side too. */
++    getStrangerMessages(conversationShortId: string, opts?: {
++        resetUnread?: boolean;
++    }): Promise<TikTokMessage[]>;
+     /** User profiles by uid (display name, @username, avatar). */
+     getUsers(uids: string[]): Promise<TikTokUser[]>;
+     /**
+@@ -364,14 +393,43 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -69,14 +103,14 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +430,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +450,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
-+export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
++export type { StrangerConversationPage, TikTokStrangerConversation, ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9dd30c77d9 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..c52876bbfc1078cf773703d3f549ead01a39ca57 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -90,7 +124,28 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -201,6 +205,11 @@ interface ListenerEvents {
+@@ -118,6 +122,20 @@ interface TikTokMessage extends ConversationRef {
+     createdAt: number;
+     clientMessageId: string;
+     ext: Record<string, string>;
++    /** From a message request (someone the account does not talk to yet): replying accepts it. */
++    stranger?: boolean;
++}
++/** A message request: a conversation from someone the account does not talk to yet. */
++interface TikTokStrangerConversation extends ConversationRef {
++    unread: number;
++    participants: string[];
++    lastMessage: TikTokMessage | null;
++}
++interface StrangerConversationPage {
++    conversations: TikTokStrangerConversation[];
++    cursor: string;
++    hasMore: boolean;
++    totalUnread: number;
+ }
+ interface TikTokConversation extends ConversationRef {
+     participants: string[];
+@@ -201,6 +219,11 @@ interface ListenerEvents {
      /** Close code + reason. Unless `MANUAL_CLOSE`, the listener reconnects automatically (if enabled). */
      closed: [number, string];
      error: [Error];
@@ -102,7 +157,20 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
  }
  /**
   * Listen for new messages via the `im-ws-sg` websocket (aid 1459) — cookies only.
-@@ -364,14 +373,43 @@ type QrLoginEvent =
+@@ -264,6 +287,12 @@ declare class API {
+         limit?: number;
+         before?: string;
+     }): Promise<MessagePage>;
++    /** Message requests (conversations from people the account does not talk to yet), paginated with `cursor`. */
++    getStrangerConversations(cursor?: string, count?: number): Promise<StrangerConversationPage>;
++    /** Messages of one message request. `resetUnread` marks it read on TikTok's side too. */
++    getStrangerMessages(conversationShortId: string, opts?: {
++        resetUnread?: boolean;
++    }): Promise<TikTokMessage[]>;
+     /** User profiles by uid (display name, @username, avatar). */
+     getUsers(uids: string[]): Promise<TikTokUser[]>;
+     /**
+@@ -364,14 +393,43 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -146,17 +214,49 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9d
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +430,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +450,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
-+export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
++export type { StrangerConversationPage, TikTokStrangerConversation, ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.js b/dist/index.js
-index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935fed5b78c 100644
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cc54bfbb95e29e3711b4c8a575d365e88278456b 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -415,6 +415,17 @@ function newMessageBody(frame) {
+@@ -66,8 +66,15 @@ var Cmd = {
+   SetMessageProperty: 705,
+   GetConversationInfo: 610,
+   MarkRead: 2002,
+-  UploadConfig: 2059
++  UploadConfig: 2059,
++  /** Message requests (conversations from people the account does not talk to yet): `/v1/stranger/*`. */
++  GetStrangerConversations: 1001,
++  GetStrangerMessages: 1002,
++  /** Websocket push of a new message request message. */
++  StrangerNewMessage: 1099
+ };
++// Message request bodies sit one slot below their command (proto: get_stranger_conversation_body = 1000…).
++var StrangerBody = { conversations: 1e3, messages: 1001, newMessage: 503 };
+ var MARK_READ_BODY_FIELD = 604;
+ var MessageType = {
+   System: 1,
+@@ -408,6 +415,14 @@ function parseFrame(data) {
+     payload: m.bytes(8)
+   };
+ }
++function strangerMessageBody(frame) {
++  if (frame.payload.length === 0) return null;
++  const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
++  const resp = Msg.tryParse(payload);
++  if (!resp || resp.num(Resp.cmd) !== Cmd.StrangerNewMessage) return null;
++  const body = resp.msg(Resp.body);
++  return body?.msg(StrangerBody.newMessage)?.msg(2) ?? body?.msg(Cmd.StrangerNewMessage)?.msg(2) ?? null;
++}
+ function newMessageBody(frame) {
+   if (frame.payload.length === 0) return null;
+   const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
+@@ -415,6 +430,17 @@ function newMessageBody(frame) {
    if (!resp || resp.num(Resp.cmd) !== Cmd.NewMessage) return null;
    return resp.msg(Resp.body)?.msg(Cmd.NewMessage)?.msg(5) ?? null;
  }
@@ -174,7 +274,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
  function buildAck(f, now = Date.now()) {
    const ackId = `${now.toString(36)}:${f.headers.x_frontier_traceid ?? ""}`;
    return new Writer().int(1, f.seq).int(2, f.logId).int(3, 5).int(4, 1).map(5, { is_ack: "1", ack_id: ackId, ack_code: "0" }).bytes(9, ackId).finish();
-@@ -475,6 +486,7 @@ var Listener = class extends import_node_events.EventEmitter {
+@@ -475,6 +501,7 @@ var Listener = class extends import_node_events.EventEmitter {
    }
    connect() {
      const ws = new import_ws.default(this.url(), {
@@ -182,20 +282,25 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
        headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
      });
      this.ws = ws;
-@@ -525,7 +537,11 @@ var Listener = class extends import_node_events.EventEmitter {
+@@ -524,9 +551,15 @@ var Listener = class extends import_node_events.EventEmitter {
+   onFrame(ws, data) {
      const frame = parseFrame(data);
      if (frame.headers.need_ack === "1" && ws.readyState === import_ws.default.OPEN) ws.send(buildAck(frame));
-     const body = newMessageBody(frame);
+-    const body = newMessageBody(frame);
 -    if (!body) return;
++    const strangerBody = newMessageBody(frame) ? null : strangerMessageBody(frame);
++    const body = newMessageBody(frame) ?? strangerBody;
 +    if (!body) {
 +      const cmd = frameCommand(frame);
 +      if (cmd != null && this.listenerCount("otherFrame") > 0) this.emit("otherFrame", { cmd, bytes: frame.payload.length });
 +      return;
 +    }
      const msg = parseMessage(body, this.ctx.ownId);
++    if (strangerBody) msg.stranger = true;
      if (!msg.serverMessageId || this.seen.has(msg.serverMessageId)) return;
      this.seen.add(msg.serverMessageId);
-@@ -618,7 +634,7 @@ var MediaClient = class {
+     if (this.seen.size > DEDUPE_KEEP) this.seen.delete(this.seen.values().next().value);
+@@ -618,7 +651,7 @@ var MediaClient = class {
      k = hmac(k, IMAGEX_SERVICE);
      k = hmac(k, "aws4_request");
      const signature = (0, import_node_crypto2.createHmac)("sha256", k).update(toSign).digest("hex");
@@ -204,7 +309,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
        method,
        headers: {
          ...headers,
-@@ -658,7 +674,7 @@ var MediaClient = class {
+@@ -658,7 +691,7 @@ var MediaClient = class {
      const store = addr.StoreInfos[0];
      const host = addr.UploadHosts[0];
      if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
@@ -213,7 +318,53 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
        method: "POST",
        headers: {
          Authorization: store.Auth,
-@@ -854,7 +870,7 @@ var API = class {
+@@ -828,6 +861,45 @@ var API = class {
+     const messages = body.msgs(1).map((m) => parseMessage(m, this.ctx.ownId));
+     return { messages, hasMore: messages.length >= limit };
+   }
++  /**
++   * Message requests: conversations from people the account does not talk to yet (they stay out of
++   * `getConversations` until the account replies, which accepts them). Paginated with `cursor`.
++   */
++  async getStrangerConversations(cursor = "0", count = 20) {
++    const body = await this.ctx.im(
++      "/v1/stranger/get_conversation_list",
++      Cmd.GetStrangerConversations,
++      new Writer().int(1, BigInt(cursor)).int(2, Math.min(Math.max(count, 1), 50)).int(3, 1).finish(),
++      StrangerBody.conversations
++    );
++    return {
++      conversations: body.msgs(4).map((c) => {
++        const last = c.msg(3);
++        const participants = c.msgs(5).map((p) => p.id(1));
++        const conversationId = c.str(4);
++        return {
++          conversationId,
++          conversationShortId: c.id(1),
++          unread: c.num(2) ?? 0,
++          participants,
++          lastMessage: last ? { ...parseMessage(last, this.ctx.ownId), stranger: true } : null
++        };
++      }),
++      cursor: body.id(1),
++      hasMore: body.num(2) === 1,
++      totalUnread: body.num(3) ?? 0
++    };
++  }
++  /** Messages of one message request. `resetUnread` marks it read on TikTok's side too. */
++  async getStrangerMessages(conversationShortId, opts = {}) {
++    const body = await this.ctx.im(
++      "/v1/stranger/get_messages",
++      Cmd.GetStrangerMessages,
++      new Writer().int(1, BigInt(conversationShortId)).int(2, opts.resetUnread ? 1 : 0).finish(),
++      StrangerBody.messages
++    );
++    return body.msgs(3).map((m) => ({ ...parseMessage(m, this.ctx.ownId), stranger: true }));
++  }
+   /** User profiles by uid (display name, @username, avatar). */
+   async getUsers(uids) {
+     if (uids.length === 0) return [];
+@@ -854,7 +926,7 @@ var API = class {
     */
    async downloadAvatar(user) {
      for (const url of user.avatars) {
@@ -222,7 +373,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
          headers: { "User-Agent": this.ctx.userAgent },
          referrerPolicy: "no-referrer",
          signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -899,7 +915,7 @@ var API = class {
+@@ -899,7 +971,7 @@ var API = class {
    // ─── Media ─────────────────────────────────────────────────────────────────
    /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
    async downloadSticker(sticker) {
@@ -231,7 +382,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
        headers: { "User-Agent": this.ctx.userAgent },
        referrerPolicy: "no-referrer",
        signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -1019,7 +1035,7 @@ var Context = class {
+@@ -1019,7 +1091,7 @@ var Context = class {
    /** `fetch` with cookies + UA + timeout. */
    async fetch(url, init = {}) {
      try {
@@ -240,7 +391,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1210,7 +1226,79 @@ function resolveChromePath(chromePath) {
+@@ -1210,7 +1282,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
@@ -321,7 +472,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
    const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
    const proc = (0, import_node_child_process.spawn)(
      chromePath,
-@@ -1225,12 +1313,20 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1225,12 +1369,20 @@ async function launchChrome(chromePath, userAgent) {
        // Containers run as root — Chromium requires disabling the sandbox.
        "--no-sandbox",
        "--window-size=1280,900",
@@ -343,7 +494,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1264,15 +1360,51 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1264,15 +1416,51 @@ async function launchChrome(chromePath, userAgent) {
  
  // src/auth/qr-login.ts
  async function loginQR(opts) {
@@ -397,7 +548,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1286,10 +1418,33 @@ async function loginQR(opts) {
+@@ -1286,10 +1474,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -432,7 +583,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1352,6 +1507,16 @@ async function loginQR(opts) {
+@@ -1352,6 +1563,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -449,7 +600,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1366,6 +1531,10 @@ async function loginQR(opts) {
+@@ -1366,6 +1587,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");
@@ -461,10 +612,42 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935
                scanned = true;
                opts.onEvent?.({ type: "scanned" });
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3fa5146e9f 100644
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..bbd34a33904e055ef5e382d002de634c82d8f0b9 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -372,6 +372,17 @@ function newMessageBody(frame) {
+@@ -23,8 +23,15 @@ var Cmd = {
+   SetMessageProperty: 705,
+   GetConversationInfo: 610,
+   MarkRead: 2002,
+-  UploadConfig: 2059
++  UploadConfig: 2059,
++  /** Message requests (conversations from people the account does not talk to yet): `/v1/stranger/*`. */
++  GetStrangerConversations: 1001,
++  GetStrangerMessages: 1002,
++  /** Websocket push of a new message request message. */
++  StrangerNewMessage: 1099
+ };
++// Message request bodies sit one slot below their command (proto: get_stranger_conversation_body = 1000…).
++var StrangerBody = { conversations: 1e3, messages: 1001, newMessage: 503 };
+ var MARK_READ_BODY_FIELD = 604;
+ var MessageType = {
+   System: 1,
+@@ -365,6 +372,14 @@ function parseFrame(data) {
+     payload: m.bytes(8)
+   };
+ }
++function strangerMessageBody(frame) {
++  if (frame.payload.length === 0) return null;
++  const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
++  const resp = Msg.tryParse(payload);
++  if (!resp || resp.num(Resp.cmd) !== Cmd.StrangerNewMessage) return null;
++  const body = resp.msg(Resp.body);
++  return body?.msg(StrangerBody.newMessage)?.msg(2) ?? body?.msg(Cmd.StrangerNewMessage)?.msg(2) ?? null;
++}
+ function newMessageBody(frame) {
+   if (frame.payload.length === 0) return null;
+   const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
+@@ -372,6 +387,17 @@ function newMessageBody(frame) {
    if (!resp || resp.num(Resp.cmd) !== Cmd.NewMessage) return null;
    return resp.msg(Resp.body)?.msg(Cmd.NewMessage)?.msg(5) ?? null;
  }
@@ -482,7 +665,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
  function buildAck(f, now = Date.now()) {
    const ackId = `${now.toString(36)}:${f.headers.x_frontier_traceid ?? ""}`;
    return new Writer().int(1, f.seq).int(2, f.logId).int(3, 5).int(4, 1).map(5, { is_ack: "1", ack_id: ackId, ack_code: "0" }).bytes(9, ackId).finish();
-@@ -432,6 +443,7 @@ var Listener = class extends EventEmitter {
+@@ -432,6 +458,7 @@ var Listener = class extends EventEmitter {
    }
    connect() {
      const ws = new WebSocket(this.url(), {
@@ -490,20 +673,25 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
        headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
      });
      this.ws = ws;
-@@ -482,7 +494,11 @@ var Listener = class extends EventEmitter {
+@@ -481,9 +508,15 @@ var Listener = class extends EventEmitter {
+   onFrame(ws, data) {
      const frame = parseFrame(data);
      if (frame.headers.need_ack === "1" && ws.readyState === WebSocket.OPEN) ws.send(buildAck(frame));
-     const body = newMessageBody(frame);
+-    const body = newMessageBody(frame);
 -    if (!body) return;
++    const strangerBody = newMessageBody(frame) ? null : strangerMessageBody(frame);
++    const body = newMessageBody(frame) ?? strangerBody;
 +    if (!body) {
 +      const cmd = frameCommand(frame);
 +      if (cmd != null && this.listenerCount("otherFrame") > 0) this.emit("otherFrame", { cmd, bytes: frame.payload.length });
 +      return;
 +    }
      const msg = parseMessage(body, this.ctx.ownId);
++    if (strangerBody) msg.stranger = true;
      if (!msg.serverMessageId || this.seen.has(msg.serverMessageId)) return;
      this.seen.add(msg.serverMessageId);
-@@ -575,7 +591,7 @@ var MediaClient = class {
+     if (this.seen.size > DEDUPE_KEEP) this.seen.delete(this.seen.values().next().value);
+@@ -575,7 +608,7 @@ var MediaClient = class {
      k = hmac(k, IMAGEX_SERVICE);
      k = hmac(k, "aws4_request");
      const signature = createHmac("sha256", k).update(toSign).digest("hex");
@@ -512,7 +700,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
        method,
        headers: {
          ...headers,
-@@ -615,7 +631,7 @@ var MediaClient = class {
+@@ -615,7 +648,7 @@ var MediaClient = class {
      const store = addr.StoreInfos[0];
      const host = addr.UploadHosts[0];
      if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
@@ -521,7 +709,53 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
        method: "POST",
        headers: {
          Authorization: store.Auth,
-@@ -811,7 +827,7 @@ var API = class {
+@@ -785,6 +818,45 @@ var API = class {
+     const messages = body.msgs(1).map((m) => parseMessage(m, this.ctx.ownId));
+     return { messages, hasMore: messages.length >= limit };
+   }
++  /**
++   * Message requests: conversations from people the account does not talk to yet (they stay out of
++   * `getConversations` until the account replies, which accepts them). Paginated with `cursor`.
++   */
++  async getStrangerConversations(cursor = "0", count = 20) {
++    const body = await this.ctx.im(
++      "/v1/stranger/get_conversation_list",
++      Cmd.GetStrangerConversations,
++      new Writer().int(1, BigInt(cursor)).int(2, Math.min(Math.max(count, 1), 50)).int(3, 1).finish(),
++      StrangerBody.conversations
++    );
++    return {
++      conversations: body.msgs(4).map((c) => {
++        const last = c.msg(3);
++        const participants = c.msgs(5).map((p) => p.id(1));
++        const conversationId = c.str(4);
++        return {
++          conversationId,
++          conversationShortId: c.id(1),
++          unread: c.num(2) ?? 0,
++          participants,
++          lastMessage: last ? { ...parseMessage(last, this.ctx.ownId), stranger: true } : null
++        };
++      }),
++      cursor: body.id(1),
++      hasMore: body.num(2) === 1,
++      totalUnread: body.num(3) ?? 0
++    };
++  }
++  /** Messages of one message request. `resetUnread` marks it read on TikTok's side too. */
++  async getStrangerMessages(conversationShortId, opts = {}) {
++    const body = await this.ctx.im(
++      "/v1/stranger/get_messages",
++      Cmd.GetStrangerMessages,
++      new Writer().int(1, BigInt(conversationShortId)).int(2, opts.resetUnread ? 1 : 0).finish(),
++      StrangerBody.messages
++    );
++    return body.msgs(3).map((m) => ({ ...parseMessage(m, this.ctx.ownId), stranger: true }));
++  }
+   /** User profiles by uid (display name, @username, avatar). */
+   async getUsers(uids) {
+     if (uids.length === 0) return [];
+@@ -811,7 +883,7 @@ var API = class {
     */
    async downloadAvatar(user) {
      for (const url of user.avatars) {
@@ -530,7 +764,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
          headers: { "User-Agent": this.ctx.userAgent },
          referrerPolicy: "no-referrer",
          signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -856,7 +872,7 @@ var API = class {
+@@ -856,7 +928,7 @@ var API = class {
    // ─── Media ─────────────────────────────────────────────────────────────────
    /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
    async downloadSticker(sticker) {
@@ -539,7 +773,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
        headers: { "User-Agent": this.ctx.userAgent },
        referrerPolicy: "no-referrer",
        signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -976,7 +992,7 @@ var Context = class {
+@@ -976,7 +1048,7 @@ var Context = class {
    /** `fetch` with cookies + UA + timeout. */
    async fetch(url, init = {}) {
      try {
@@ -548,7 +782,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1114,7 +1130,7 @@ async function openTab(browserWs) {
+@@ -1114,7 +1186,7 @@ async function openTab(browserWs) {
  }
  
  // src/auth/chrome.ts
@@ -557,7 +791,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
  import { existsSync } from "fs";
  import { mkdtemp, rm } from "fs/promises";
  import { tmpdir } from "os";
-@@ -1167,7 +1183,79 @@ function resolveChromePath(chromePath) {
+@@ -1167,7 +1239,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
@@ -638,7 +872,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
    const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
    const proc = spawn(
      chromePath,
-@@ -1182,12 +1270,20 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1182,12 +1326,20 @@ async function launchChrome(chromePath, userAgent) {
        // Containers run as root — Chromium requires disabling the sandbox.
        "--no-sandbox",
        "--window-size=1280,900",
@@ -660,7 +894,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1221,15 +1317,51 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1221,15 +1373,51 @@ async function launchChrome(chromePath, userAgent) {
  
  // src/auth/qr-login.ts
  async function loginQR(opts) {
@@ -714,7 +948,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1243,10 +1375,33 @@ async function loginQR(opts) {
+@@ -1243,10 +1431,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -749,7 +983,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1309,6 +1464,16 @@ async function loginQR(opts) {
+@@ -1309,6 +1520,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -766,7 +1000,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3f
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1323,6 +1488,10 @@ async function loginQR(opts) {
+@@ -1323,6 +1544,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");
