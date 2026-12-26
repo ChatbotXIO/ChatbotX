@@ -1,10 +1,13 @@
 import {
   getAdsEntityRecommendations,
+  listAdsChanges,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
 import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
+  listChangesInputSchema,
+  listChangesOutputSchema,
   updateEntityStatusInputSchema,
   updateEntityStatusOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/schema"
@@ -48,6 +51,20 @@ export const adsEntityManagementAPI = {
         userId: context.user.id,
       }),
     ),
+
+  listChanges: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/changes",
+      summary: "List ad changes",
+      tags: ["Ads"],
+    })
+    .input(listChangesInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(listChangesOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ input }) => listAdsChanges(input)),
 
   getEntityRecommendations: authorizedAPI
     .route({

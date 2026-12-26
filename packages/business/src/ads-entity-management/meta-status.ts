@@ -19,10 +19,14 @@ import {
 import type { AdsLevel } from "../ads-analytics/ad-performance-report-schema"
 import { bumpMutationGeneration } from "../ads-analytics/mutation-generation"
 import type {
+  AdsStatusReadback,
+  AdsStatusReader,
+  AdsStatusWriteHooks,
   AdsStatusWriteRow,
   AdsStatusWriter,
 } from "../ads-analytics/network-adapter"
 import { openAdsThrottleGate } from "../ads-analytics/throttle-gate"
+import { toMetaEntityStatus } from "../ads-sync/status-map"
 import { logger } from "../logger"
 import {
   byAccount,
@@ -35,6 +39,11 @@ import {
   reserveObjectChange,
 } from "./reservation"
 import type { EntityStatusCode, UpdateEntityStatusInput } from "./schema"
+import {
+  chargeMetaPoints,
+  META_READ_POINTS,
+  META_WRITE_POINTS,
+} from "./write-admission"
 
 /** Writes of one account sent at once (Meta: 100 changes a second, 9,000 points per 5 minutes). */
 const WRITES_AT_ONCE = 5
@@ -64,6 +73,11 @@ async function readStatuses(
   ids: readonly string[],
 ): Promise<ReadResult<{ observed: Map<string, Observed>; complete: boolean }>> {
   const wanted = new Set(ids)
+  await chargeMetaPoints({
+    adAccountId: scope.adAccountId,
+    points: META_READ_POINTS,
+    enforce: false,
+  })
   const read = await readThroughCandidates(scope, {
     businessUseCase: "ads_management",
     read: async (accessToken, shouldStop) => {
@@ -276,6 +290,19 @@ async function reserveAndSend(
   id: string,
   status: MetaStatus,
 ): Promise<SendOutcome> {
+  const points = await chargeMetaPoints({
+    adAccountId: scope.adAccountId,
+    points: META_WRITE_POINTS,
+    enforce: true,
+  })
+  if (!points.allowed) {
+    return {
+      kind: "refused",
+      code: "throttled",
+      retryAfterSeconds: points.retryAfterSeconds,
+      releasable: true,
+    }
+  }
   let reservation: Reservation
   try {
     reservation = await reserveObjectChange("meta", id)
@@ -324,8 +351,10 @@ async function updateAccount(input: {
   ids: string[]
   status: MetaStatus
   rows: Map<string, AdsStatusWriteRow>
+  prepared: AdsStatusWriteHooks["prepared"]
 }): Promise<void> {
-  const { scope, adAccountId, level, ids, status, rows } = input
+  const { scope, adAccountId, level, ids, status, rows, prepared } = input
+  const beforeReadAt = new Date()
   const before = await readStatuses(scope, level, ids)
   if (before.status !== "ok") {
     const { code, retryAfterSeconds } = codeOfReadFailure(before)
@@ -346,6 +375,7 @@ async function updateAccount(input: {
         adAccountId,
         ...observed,
         before: observed,
+        observedAt: beforeReadAt,
       })
     } else {
       toSend.push(id)
@@ -361,6 +391,19 @@ async function updateAccount(input: {
       { err, adAccountId },
       "Ads status write: generation unavailable",
     )
+    for (const id of toSend) {
+      rows.set(id, rejected(id, adAccountId, "providerUnavailable"))
+    }
+    return
+  }
+  const isPrepared = await prepared(
+    toSend.map((id) => ({
+      id,
+      adAccountId,
+      before: before.value.observed.get(id)?.configuredStatus ?? null,
+    })),
+  )
+  if (!isPrepared) {
     for (const id of toSend) {
       rows.set(id, rejected(id, adAccountId, "providerUnavailable"))
     }
@@ -414,6 +457,7 @@ async function sendAndReadBack(input: {
   if (attempted.length === 0) {
     return
   }
+  const afterReadAt = new Date()
   const after = await readStatuses(scope, level, attempted)
   for (const id of attempted) {
     const wasSent = outcomes.get(id)?.kind === "sent"
@@ -425,6 +469,7 @@ async function sendAndReadBack(input: {
       before: before.get(id) ?? null,
       retryAfterSeconds: OBJECT_CHANGE_INTERVAL_SECONDS,
     }
+    const observedAt = observed ? { observedAt: afterReadAt } : {}
     if (!observed) {
       rows.set(id, {
         ...shared,
@@ -433,12 +478,19 @@ async function sendAndReadBack(input: {
         code: wasSent ? "readBackFailed" : "writeUnconfirmed",
       })
     } else if (wasSent && observed.configuredStatus === status) {
-      rows.set(id, { ...shared, outcome: "updated", ...observed })
+      rows.set(id, {
+        ...shared,
+        outcome: "updated",
+        ...observed,
+        ...observedAt,
+      })
     } else {
       rows.set(id, {
         ...shared,
         outcome: "unverified",
         ...observed,
+        ...observedAt,
+        atTarget: observed.configuredStatus === status,
         code: "writeUnconfirmed",
       })
     }
@@ -458,7 +510,7 @@ async function sendAndReadBack(input: {
  */
 export const updateMetaEntityStatus: AdsStatusWriter = async (
   input,
-  settled,
+  { settled, prepared },
 ) => {
   const resolution = await resolveMetaEntities(input)
   const rows = new Map<string, AdsStatusWriteRow>()
@@ -479,6 +531,7 @@ export const updateMetaEntityStatus: AdsStatusWriter = async (
         ids: group.ids,
         status: TARGET_STATUS[input.status],
         rows,
+        prepared,
       })
     } catch (err) {
       logger.error(
@@ -506,3 +559,61 @@ export const updateMetaEntityStatus: AdsStatusWriter = async (
     (id) => rows.get(id) ?? rejected(id, null, "providerUnavailable"),
   )
 }
+
+/**
+ * The recovery job's read of Meta objects: the same resolution as the writer,
+ * one read per account, nothing sent. An id the account list cannot place, or
+ * whose account could not be read, is `failed`; an id the complete read does
+ * not list is `missing`.
+ */
+export const readMetaEntityStatuses: AdsStatusReader = async (input) => {
+  const resolution = await resolveMetaEntities(input)
+  const target = TARGET_STATUS[input.status]
+  const answers = new Map<string, AdsStatusReadback>()
+  for (const id of resolution.refused.keys()) {
+    answers.set(id, { id, state: "failed", adAccountId: null })
+  }
+  for (const group of byAccount(resolution)) {
+    const read = await readStatuses(group.scope, input.level, group.ids)
+    for (const id of group.ids) {
+      const observed =
+        read.status === "ok" ? read.value.observed.get(id) : undefined
+      if (read.status !== "ok") {
+        answers.set(id, { id, state: "failed", adAccountId: group.account.id })
+      } else if (observed) {
+        answers.set(id, {
+          id,
+          state: "found",
+          adAccountId: group.account.id,
+          configuredStatus: observed.configuredStatus,
+          atTarget: observed.configuredStatus === target,
+        })
+      } else {
+        answers.set(id, {
+          id,
+          state: read.value.complete ? "missing" : "failed",
+          adAccountId: group.account.id,
+        })
+      }
+    }
+  }
+  return input.ids.map(
+    (id) => answers.get(id) ?? { id, state: "failed", adAccountId: null },
+  )
+}
+
+/** What a Meta status read-back sets in the inventory: the columns its inventory reader reads from the same fields. */
+export const metaInventoryStatusFields = (observed: Observed) =>
+  // A read-back without the delivery status (the recovery job reads the own
+  // switch only) never writes an empty delivery status or a status derived from the switch alone.
+  observed.effectiveStatus === null
+    ? { configuredStatus: observed.configuredStatus }
+    : {
+        configuredStatus: observed.configuredStatus,
+        effectiveStatus: observed.effectiveStatus,
+        providerStatus: observed.effectiveStatus,
+        status: toMetaEntityStatus(
+          observed.effectiveStatus,
+          observed.configuredStatus,
+        ),
+      }

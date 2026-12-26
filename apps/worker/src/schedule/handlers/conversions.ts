@@ -1,4 +1,8 @@
 import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
+import {
+  purgeExpiredAdsChanges,
+  recoverAdsChangeRequests,
+} from "@chatbotx.io/business/ads-entity-management"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -37,6 +41,8 @@ const runByJob = {
   [ScheduleJobData.adsAttributionFactRetention]: adsAttributionFactRetention,
   [ScheduleJobData.adsSyncScan]: () => adsSyncService.scan(),
   [ScheduleJobData.adsSyncMaintenance]: () => adsSyncService.maintain(),
+  [ScheduleJobData.adsChangeRecovery]: () => recoverAdsChangeRequests(),
+  [ScheduleJobData.adsChangeRetention]: () => purgeExpiredAdsChanges(),
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (

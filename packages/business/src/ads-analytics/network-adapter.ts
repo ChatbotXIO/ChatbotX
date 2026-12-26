@@ -20,7 +20,10 @@
  *
  * Sum filtered children with `sumNetworkMetrics` (reach and frequency null).
  */
-import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
+import type {
+  AdvertisingEntityStatus,
+  ContactActivityAdProvider,
+} from "@chatbotx.io/database/partials"
 import type { z } from "zod"
 import type {
   EntityRecommendationsResult,
@@ -116,7 +119,49 @@ export type AdsStatusWriteRow = EntityStatusResult & {
     configuredStatus: string | null
     effectiveStatus: string | null
   } | null
+  /** When the read behind `configuredStatus` / `effectiveStatus` began (never later than the read): the fence of the inventory write. Absent when nothing was read. */
+  observedAt?: Date
+  /** On an `unverified` row: the read-back shows the target, but the send's own answer was lost, so we cannot say our send did it. */
+  atTarget?: boolean
 }
+
+/** The inventory columns a status write may store (see `advertisingMutationRepository`). */
+export type InventoryStatusFields = {
+  configuredStatus?: string | null
+  effectiveStatus?: string | null
+  status?: AdvertisingEntityStatus
+  providerStatus?: string | null
+}
+
+/** An object about to be sent, resolved to its ad account, with the status read just before. */
+export type AdsStatusPreparedRow = {
+  id: string
+  adAccountId: string
+  before: string | null
+}
+
+/** What a status writer reports as it goes (see `AdsStatusWriter`). */
+export type AdsStatusWriteHooks = {
+  /**
+   * Called once per account, after the live read decided what to send and
+   * before the first send. False: the intent could not be stored, nothing may
+   * be sent for these objects.
+   */
+  prepared: (rows: AdsStatusPreparedRow[]) => Promise<boolean>
+  settled: (rows: AdsStatusWriteRow[]) => Promise<void>
+}
+
+/** What a status read-back finds for one object (recovery, never a send). */
+export type AdsStatusReadback =
+  | {
+      id: string
+      adAccountId: string
+      state: "found"
+      configuredStatus: string | null
+      atTarget: boolean
+    }
+  | { id: string; state: "missing"; adAccountId: string | null }
+  | { id: string; state: "failed"; adAccountId: string | null }
 
 type WorkspaceScoped<T> = Omit<T, "network"> & { workspaceId: string }
 
@@ -128,8 +173,17 @@ type WorkspaceScoped<T> = Omit<T, "network"> & { workspaceId: string }
  */
 export type AdsStatusWriter = (
   input: WorkspaceScoped<UpdateEntityStatusInput>,
-  settled: (rows: AdsStatusWriteRow[]) => Promise<void>,
+  hooks: AdsStatusWriteHooks,
 ) => Promise<AdsStatusWriteRow[]>
+
+/**
+ * Reads the objects' own switch now, for the recovery job: the same
+ * resolution as the writer, one read per account, no send and no slot. An id
+ * the network or our access cannot answer for is `failed`.
+ */
+export type AdsStatusReader = (
+  input: WorkspaceScoped<UpdateEntityStatusInput>,
+) => Promise<AdsStatusReadback[]>
 
 /** The network's own advice for the objects, after the same resolution. */
 export type AdsRecommendationReader = (
@@ -141,6 +195,12 @@ export type AdsReportingAdapter<ReadLevel> = {
   capabilities: AdsCapabilities
   readLevel: ReadLevel
   updateEntityStatus?: AdsStatusWriter
+  readEntityStatuses?: AdsStatusReader
+  /** The inventory columns a status read-back may set for this network (only what its inventory reader reads); default: the own switch only. */
+  inventoryStatusFields?: (observed: {
+    configuredStatus: string | null
+    effectiveStatus: string | null
+  }) => InventoryStatusFields
   readRecommendations?: AdsRecommendationReader
 }
 

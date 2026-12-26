@@ -57,7 +57,10 @@ import {
 } from "@chatbotx.io/integration-tiktok-ads"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import { readTiktokRecommendations } from "../ads-entity-management/tiktok-recommendations"
-import { writeTiktokEntityStatus } from "../ads-entity-management/tiktok-status"
+import {
+  readTiktokEntityStatuses,
+  writeTiktokEntityStatus,
+} from "../ads-entity-management/tiktok-status"
 import { PARTIAL_FRESH_MS } from "./ad-performance-report-accounts"
 import {
   BUILD_RATE_LIMITED,
@@ -565,5 +568,6 @@ export const tiktokReportingAdapter = {
   capabilities: TIKTOK_CAPABILITIES,
   readLevel: readTiktokNetworkLevel,
   updateEntityStatus: writeTiktokEntityStatus,
+  readEntityStatuses: readTiktokEntityStatuses,
   readRecommendations: readTiktokRecommendations,
 } as const satisfies AdsReportingAdapter<typeof readTiktokNetworkLevel>

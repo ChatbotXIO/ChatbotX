@@ -170,6 +170,15 @@ describe("pathAndMethodToCommandName — ads saved views", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads changes", () => {
+  test("the change history has its own command, apart from the status switch", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/changes", "GET"),
+      pathAndMethodToCommandName("/v1/ads/entities/status", "PATCH"),
+    ]).toEqual(["ads:changes", "ads:entities-status"])
+  })
+})
+
 describe("pathAndMethodToCommandName — ads tracking links", () => {
   test("each tracking-link and cost-entry operation gets its own command", () => {
     const names = [

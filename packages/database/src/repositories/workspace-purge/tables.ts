@@ -39,6 +39,9 @@ export const HEAVY_WORKSPACE_TABLES = [
   // Saved Campaigns views have no count cap (shared ones come from the API),
   // so they drain here in bounded keyset slices instead of the final cascade.
   "AdsSavedView",
+  // Write history (Stage 3): changes before the requests they belong to.
+  "AdsChange",
+  "AdsChangeRequest",
   // The ad inventory (Stage 2): ads, ad sets, campaigns, then the per-account
   // rows and the accounts; each leads with `workspaceId` and drains child
   // before parent so the final cascade deletes nothing large.

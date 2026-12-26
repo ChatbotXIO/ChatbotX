@@ -29,6 +29,7 @@ const { procedures, mocks } = vi.hoisted(() => ({
   mocks: {
     updateAdsEntityStatus: vi.fn(),
     getAdsEntityRecommendations: vi.fn(),
+    listAdsChanges: vi.fn(),
   },
 }))
 
@@ -68,6 +69,7 @@ vi.mock("@/orpc", () => ({
 vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
   updateAdsEntityStatus: mocks.updateAdsEntityStatus,
   getAdsEntityRecommendations: mocks.getAdsEntityRecommendations,
+  listAdsChanges: mocks.listAdsChanges,
 }))
 
 import {
@@ -93,6 +95,9 @@ beforeEach(() => {
   mocks.getAdsEntityRecommendations
     .mockReset()
     .mockResolvedValue({ results: [] })
+  mocks.listAdsChanges
+    .mockReset()
+    .mockResolvedValue({ changes: [], nextCursor: null })
 })
 
 const statusInput = {
@@ -126,6 +131,38 @@ describe("permissions", () => {
   })
 })
 
+describe("ads.listChanges", () => {
+  test("a report read in the builder; the ads scope on the public API, a GET so a read-only token works", () => {
+    expect(find("private", "/ads/changes").gates).toEqual([
+      { kind: "authorized" },
+      { kind: "adsRead" },
+    ])
+    expect(find("public", "/v1/ads/changes")).toMatchObject({
+      method: "GET",
+      scope: "ads",
+    })
+  })
+
+  test("both paths read the history of the caller's own workspace only", async () => {
+    await find("private", "/ads/changes").handler?.({
+      input: { workspaceId: "7", limit: 5 },
+      context: {},
+    })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
+      workspaceId: "7",
+      limit: 5,
+    })
+    await find("public", "/v1/ads/changes").handler?.({
+      input: { workspaceId: "999", limit: 5 },
+      context: { workspace: { id: "7" } },
+    })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
+      workspaceId: "7",
+      limit: 5,
+    })
+  })
+})
+
 describe("one service for both paths", () => {
   test("the builder passes the member for the audit; the token path takes the workspace from the token", async () => {
     await find("private", "/ads/entities/status").handler?.({
@@ -139,12 +176,17 @@ describe("one service for both paths", () => {
 
     await find("public", "/v1/ads/entities/status").handler?.({
       input: { ...statusInput, workspaceId: "999" },
-      context: { workspace: { id: "7" } },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "api-token:5",
+        headers: new Headers({ "Idempotency-Key": " retry-1 " }),
+      },
     })
-    // A workspace in the body never wins over the token's.
+    // A workspace in the body never wins over the token's; the token and the key reach the durable claim.
     expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
       { ...statusInput, workspaceId: "7" },
-      { via: "token" },
+      { via: "token", credentialId: "api-token:5" },
+      { idempotencyKey: "retry-1" },
     )
 
     await find("public", "/v1/ads/entities/recommendations").handler?.({
@@ -214,6 +256,27 @@ describe("Google and TikTok", () => {
     expect(result).toBe(answer)
   })
 
+  test("an MCP client's retry is scoped to the person it acts for, not to the client everyone shares", async () => {
+    for (const subject of ["person-1", "person-2"]) {
+      await find("public", "/v1/ads/entities/status").handler?.({
+        input: statusInput,
+        context: {
+          workspace: { id: "7" },
+          apiCredentialId: "mcp-oauth:client-9",
+          oauthPrincipal: { subject },
+          headers: new Headers({ "Idempotency-Key": "same-key" }),
+        },
+      })
+    }
+    const actors = mocks.updateAdsEntityStatus.mock.calls
+      .slice(-2)
+      .map(([, actor]) => actor)
+    expect(actors).toEqual([
+      { via: "token", credentialId: "mcp-oauth:client-9:person-1" },
+      { via: "token", credentialId: "mcp-oauth:client-9:person-2" },
+    ])
+  })
+
   test("the token path sends a Google status change to the service with the token's workspace", async () => {
     const input = {
       network: "google",
@@ -223,11 +286,16 @@ describe("Google and TikTok", () => {
     }
     await find("public", "/v1/ads/entities/status").handler?.({
       input,
-      context: { workspace: { id: "7" } },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "api-token:5",
+        headers: new Headers(),
+      },
     })
     expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
       { ...input, workspaceId: "7" },
-      { via: "token" },
+      { via: "token", credentialId: "api-token:5" },
+      { idempotencyKey: null },
     )
   })
 })

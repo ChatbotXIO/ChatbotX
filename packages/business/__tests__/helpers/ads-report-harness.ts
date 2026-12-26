@@ -84,6 +84,11 @@ export const redisModule = {
       const entry = live(key)
       return Promise.resolve(entry ? JSON.parse(entry.value) : null)
     },
+    take: (key: string) => {
+      const entry = live(key)
+      mocks.kv.delete(key)
+      return Promise.resolve(entry ? JSON.parse(entry.value) : null)
+    },
     getAll: (keys: string[]) =>
       Promise.resolve(
         Object.fromEntries(

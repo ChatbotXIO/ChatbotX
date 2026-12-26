@@ -1,2 +1,5 @@
+export { recoverAdsChangeRequests } from "./change-recovery"
+export { purgeExpiredAdsChanges } from "./change-retention"
+export { listAdsChanges } from "./list-changes"
 export * from "./schema"
 export { getAdsEntityRecommendations, updateAdsEntityStatus } from "./service"

@@ -46,6 +46,19 @@ export const conversionSchedules = [
     lockTtlSeconds: 50,
   },
   {
+    jobType: ScheduleJobData.adsChangeRecovery,
+    // Reads back ad changes whose answer was lost (never sends); a run is bounded and the rest waits for the next.
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsChangeRecovery),
+    lockName: "ads-change-recovery",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsChangeRetention,
+    pattern: "20 5 * * *",
+    lockName: "ads-change-retention",
+    lockTtlSeconds: 20 * SECONDS_PER_MINUTE,
+  },
+  {
     jobType: ScheduleJobData.adsSyncMaintenance,
     // Hourly: it drains its backlog within a 20 minute budget and leaves the rest to the next run.
     pattern: "40 * * * *",
