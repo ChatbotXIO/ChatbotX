@@ -1,7 +1,9 @@
+import type { TriggerEventType } from "@chatbotx.io/database/partials"
 import z from "zod"
 import { contactInfoUpdated } from "./contact-info-updated"
 import { customFieldValueChanged } from "./custom-field-value-changed"
 import { dateTimeBasedTrigger } from "./date-time-based-trigger"
+import { triggerConditionDocs, withConditionDocs } from "./docs"
 import {
   pipelineItemCreated,
   pipelineItemMovedToStage,
@@ -52,7 +54,7 @@ import {
 import { tagApplied } from "./tag-applied"
 import { tagRemoved } from "./tag-removed"
 
-export const allConditions = {
+const undocumentedConditions = {
   tagApplied,
   tagRemoved,
   customFieldValueChanged,
@@ -99,7 +101,27 @@ export const allConditions = {
   pipelineItemValueChanged,
   pipelineItemStatusChanged,
   pipelineItemPriorityChanged,
-}
+} satisfies Record<TriggerEventType, z.ZodType>
 
-export const conditionSchema = z.union(Object.values(allConditions))
+const documentConditions = <T extends Record<TriggerEventType, z.ZodType>>(
+  conditions: T,
+): T =>
+  Object.fromEntries(
+    // In the docs table's (grouped) order: the docs page lists them that way.
+    (Object.keys(triggerConditionDocs) as TriggerEventType[]).map((type) => [
+      type,
+      withConditionDocs(conditions[type], type, triggerConditionDocs[type]),
+    ]),
+  ) as T
+
+/** Every trigger condition, each named in the API docs by its `title`. */
+export const allConditions = documentConditions(undocumentedConditions)
+
+const [firstCondition, ...otherConditions] = Object.values(allConditions)
+
+/** Picks the condition by its `type`, so an error names the fields of that type only. */
+export const conditionSchema = z.discriminatedUnion("type", [
+  firstCondition,
+  ...otherConditions,
+])
 export type ConditionInput = z.infer<typeof conditionSchema>

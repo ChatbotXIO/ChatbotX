@@ -4,6 +4,8 @@ import { folderTypes } from "@chatbotx.io/database/partials"
 import type { TriggerModel } from "@chatbotx.io/database/types"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
+import { documentConditionDiscriminator } from "@/features/conditions/lib/openapi"
+import { conditionSchema } from "@/features/conditions/schema"
 import {
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
@@ -17,6 +19,8 @@ import { createTriggerSchema, updateTriggerSchema } from "../schema/mutation"
 import { triggerResource } from "../schema/resource"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("automation")
+
+documentConditionDiscriminator(conditionSchema)
 
 type ConditionRow = {
   id: string

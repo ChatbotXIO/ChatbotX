@@ -8,6 +8,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
 import z from "zod"
+import { CONDITION_ID_DESCRIPTION } from "./docs"
 
 const NO_POSTS: string[] = []
 
@@ -43,11 +44,7 @@ const postCommentValue = z
 
 const createPostCommentCondition = <T extends PostCommentEventType>(type: T) =>
   z.object({
-    id: zodBigintAsString()
-      .optional()
-      .describe(
-        "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-      ),
+    id: zodBigintAsString().optional().describe(CONDITION_ID_DESCRIPTION),
     type: z
       .literal(type)
       .describe(
