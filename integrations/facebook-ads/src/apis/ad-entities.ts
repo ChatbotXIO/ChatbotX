@@ -133,27 +133,56 @@ const toEntity = <Raw extends z.output<z.ZodObject<typeof entityShape>>>({
 })
 
 const CAMPAIGN_FIELDS =
-  "id,name,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining"
+  "id,name,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,spend_cap,bid_strategy"
 
-const campaignSchema = z.object(entityShape).transform(toEntity)
+// `spend_cap` is the campaign's cap in the account currency's minor units (Ad Campaign
+// Group reference). A cap of 0 cannot be set (the minimum is about USD 100), so 0 is read
+// as "no cap". `bid_strategy` is set on the campaign only with campaign budget
+// optimization, else on its ad sets. Docs only, not checked on a real account.
+const campaignSchema = z
+  .object({
+    ...entityShape,
+    spend_cap: minorUnitsField,
+    bid_strategy: z.string().optional(),
+  })
+  .transform(({ spend_cap, bid_strategy, ...raw }) => ({
+    ...toEntity(raw),
+    spendCapMinor: spend_cap !== null && spend_cap > 0 ? spend_cap : null,
+    bidStrategy: bid_strategy ?? null,
+  }))
 export type MetaCampaignEntity = z.output<typeof campaignSchema>
 
 const AD_SET_FIELDS =
-  "id,name,campaign_id,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,start_time,end_time"
+  "id,name,campaign_id,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,start_time,end_time,bid_amount,bid_strategy"
 
+// `bid_amount` (Ad Set reference): the bid cap or target cost, "cents for currencies like
+// USD, EUR, and the basic unit for currencies like JPY, KRW", the same minor units as the budgets.
 const adSetSchema = z
   .object({
     ...entityShape,
     campaign_id: z.string().optional(),
     start_time: z.string().optional(),
     end_time: z.string().optional(),
+    bid_amount: minorUnitsField,
+    bid_strategy: z.string().optional(),
   })
-  .transform(({ campaign_id, start_time, end_time, ...raw }) => ({
-    ...toEntity(raw),
-    campaignId: campaign_id ?? null,
-    startTime: start_time ?? null,
-    endTime: end_time ?? null,
-  }))
+  .transform(
+    ({
+      campaign_id,
+      start_time,
+      end_time,
+      bid_amount,
+      bid_strategy,
+      ...raw
+    }) => ({
+      ...toEntity(raw),
+      campaignId: campaign_id ?? null,
+      startTime: start_time ?? null,
+      endTime: end_time ?? null,
+      bidAmountMinor: bid_amount,
+      bidStrategy: bid_strategy ?? null,
+    }),
+  )
 export type MetaAdSetEntity = z.output<typeof adSetSchema>
 
 type EntityListInput = {

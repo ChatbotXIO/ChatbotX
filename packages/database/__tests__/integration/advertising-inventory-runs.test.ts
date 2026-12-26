@@ -253,6 +253,8 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
             {
               ...oldPass,
               generation: oldClaim?.generation ?? 0,
+              observedAt: oldPass.now,
+              unreadFields: { campaign: [], adSet: [] },
               isComplete: true,
               campaigns: [],
               adSets: [],

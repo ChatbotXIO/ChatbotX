@@ -48,11 +48,18 @@ const entity = (key: string) => ({
 const campaign = (key: string): InventoryCampaignRow => ({
   ...entity(key),
   objective: null,
+  bidStrategy: null,
+  budgetKey: null,
+  isBudgetShared: null,
+  budgetReferenceCount: null,
 })
 const adSet = (key: string, campaignKey: string): InventoryAdSetRow => ({
   ...entity(key),
   campaignKey,
+  bidStrategy: null,
+  bidAmount: null,
 })
+const NOTHING_UNREAD = { campaign: [], adSet: [] } as const
 const ad = (
   key: string,
   campaignKey: string,
@@ -221,6 +228,8 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
     >,
   ) => ({
     ...p,
+    observedAt: p.now,
+    unreadFields: NOTHING_UNREAD,
     isComplete: true,
     campaigns: [campaign("c1")],
     adSets: [adSet("s1", "c1")],
@@ -824,6 +833,8 @@ describe.skipIf(!realDatabaseUrl())(
             claimToken,
             generation: claimed?.generation ?? 0,
             now: T0,
+            observedAt: T0,
+            unreadFields: NOTHING_UNREAD,
             isComplete: true,
             campaigns: [campaign("c1")],
             adSets: [adSet("s1", "c1")],

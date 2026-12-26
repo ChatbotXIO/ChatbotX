@@ -1,3 +1,4 @@
+import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import {
   and,
   type DatabaseClient,
@@ -32,6 +33,7 @@ import {
   type InventoryAdRow,
   type InventoryAdSetRow,
   type InventoryCampaignRow,
+  type InventoryUnreadFields,
   TOMBSTONE_MIN_GAP_MS,
 } from "./repository"
 import { splitIntoBatches } from "./split-into-batches"
@@ -78,15 +80,26 @@ const buildEntityCleanupSteps = () => [
   },
 ]
 
-/** What is common to the three entity tables' conflict update. */
-const entityConflictUpdate = (now: Date, generation: number) => ({
-  name: sql`excluded."name"`,
-  configuredStatus: sql`excluded."configuredStatus"`,
-  effectiveStatus: sql`excluded."effectiveStatus"`,
-  status: sql`excluded."status"`,
-  providerStatus: sql`excluded."providerStatus"`,
-  statusReasons: sql`excluded."statusReasons"`,
-  reviewStatus: sql`excluded."reviewStatus"`,
+/**
+ * What is common to the three entity tables' conflict update. The fields a
+ * mutation result may write (`name`, the statuses) keep the stored value when a
+ * write observed after this pass began is already there (see `fencedUpdate`).
+ */
+const entityConflictUpdate = (
+  table: EntityTable,
+  now: Date,
+  generation: number,
+  observedAt: Date,
+) => ({
+  name: fencedUpdate(table, table.name, observedAt),
+  configuredStatus: fencedUpdate(table, table.configuredStatus, observedAt),
+  effectiveStatus: fencedUpdate(table, table.effectiveStatus, observedAt),
+  status: fencedUpdate(table, table.status, observedAt),
+  providerStatus: fencedUpdate(table, table.providerStatus, observedAt),
+  // The review evidence goes with the status it explains.
+  statusReasons: fencedUpdate(table, table.statusReasons, observedAt),
+  reviewStatus: fencedUpdate(table, table.reviewStatus, observedAt),
+  observedAt: sql`GREATEST(${table.observedAt}, ${observedAt})`,
   lastSeenAt: now,
   lastSeenGeneration: generation,
   firstMissedAt: null,
@@ -94,14 +107,45 @@ const entityConflictUpdate = (now: Date, generation: number) => ({
   updatedAt: now,
 })
 
-const budgetConflictUpdate = () => ({
-  dailyBudget: sql`excluded."dailyBudget"`,
-  lifetimeBudget: sql`excluded."lifetimeBudget"`,
-  spendCap: sql`excluded."spendCap"`,
+const budgetConflictUpdate = (table: BudgetTable, observedAt: Date) => ({
+  dailyBudget: fencedUpdate(table, table.dailyBudget, observedAt),
+  lifetimeBudget: fencedUpdate(table, table.lifetimeBudget, observedAt),
+  spendCap: fencedUpdate(table, table.spendCap, observedAt),
   budgetCurrency: sql`excluded."budgetCurrency"`,
-  startAt: sql`excluded."startAt"`,
-  endAt: sql`excluded."endAt"`,
+  startAt: fencedUpdate(table, table.startAt, observedAt),
+  endAt: fencedUpdate(table, table.endAt, observedAt),
 })
+
+/** The conflict-update set without the columns a reader does not read. */
+const withoutUnread = <Set extends Record<string, unknown>>(
+  set: Set,
+  unreadFields: readonly string[],
+): Partial<Set> =>
+  Object.fromEntries(
+    Object.entries(set).filter(([column]) => !unreadFields.includes(column)),
+  ) as Partial<Set>
+
+type EntityTable =
+  | typeof advertisingCampaignModel
+  | typeof advertisingAdSetModel
+  | typeof advertisingAdModel
+type BudgetTable =
+  | typeof advertisingCampaignModel
+  | typeof advertisingAdSetModel
+
+/**
+ * The sync side of the fence between a pass and a targeted mutation result
+ * (`advertisingMutationRepository.applyMutationResult`): a pass takes the value
+ * it read only when the row's `observedAt` is not newer than the moment the pass
+ * began reading. A write observed after that moment is newer than what the pass
+ * read, so the stored value stays; the next pass reads it again.
+ */
+const fencedUpdate = (
+  table: EntityTable,
+  column: AnyPgColumn,
+  observedAt: Date,
+) =>
+  sql`CASE WHEN ${table.observedAt} IS NULL OR ${table.observedAt} <= ${observedAt} THEN excluded.${sql.identifier(column.name)} ELSE ${column} END`
 
 type ClaimedRun = {
   workspaceId: string
@@ -112,6 +156,10 @@ type ClaimedRun = {
 }
 
 export type InventoryPassInput = ClaimedRun & {
+  /** When the pass began reading the network (before its first request): what a newer mutation result is compared with. */
+  observedAt: Date
+  /** What the network's reader does not read: those fields stay as stored. */
+  unreadFields: InventoryUnreadFields
   /** True only when every edge was read to its end by a source that still had access. */
   isComplete: boolean
   campaigns: readonly InventoryCampaignRow[]
@@ -1348,6 +1396,7 @@ async function upsertCampaigns(
           objective,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1355,11 +1404,27 @@ async function upsertCampaigns(
           advertisingCampaignModel.advertisingAccountId,
           advertisingCampaignModel.campaignKey,
         ],
-        set: {
-          ...entityConflictUpdate(input.now, input.generation),
-          ...budgetConflictUpdate(),
-          objective: sql`excluded."objective"`,
-        },
+        set: withoutUnread(
+          {
+            ...entityConflictUpdate(
+              advertisingCampaignModel,
+              input.now,
+              input.generation,
+              input.observedAt,
+            ),
+            ...budgetConflictUpdate(advertisingCampaignModel, input.observedAt),
+            objective: sql`excluded."objective"`,
+            bidStrategy: fencedUpdate(
+              advertisingCampaignModel,
+              advertisingCampaignModel.bidStrategy,
+              input.observedAt,
+            ),
+            budgetKey: sql`excluded."budgetKey"`,
+            isBudgetShared: sql`excluded."isBudgetShared"`,
+            budgetReferenceCount: sql`excluded."budgetReferenceCount"`,
+          },
+          input.unreadFields.campaign,
+        ),
       })
       .returning({
         id: advertisingCampaignModel.id,
@@ -1437,6 +1502,7 @@ async function upsertAdSets(
           advertisingCampaignId: campaignIds.get(campaignKey) as string,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1444,12 +1510,30 @@ async function upsertAdSets(
           advertisingAdSetModel.advertisingAccountId,
           advertisingAdSetModel.adSetKey,
         ],
-        set: {
-          ...entityConflictUpdate(input.now, input.generation),
-          ...budgetConflictUpdate(),
-          campaignKey: sql`excluded."campaignKey"`,
-          advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
-        },
+        set: withoutUnread(
+          {
+            ...entityConflictUpdate(
+              advertisingAdSetModel,
+              input.now,
+              input.generation,
+              input.observedAt,
+            ),
+            ...budgetConflictUpdate(advertisingAdSetModel, input.observedAt),
+            bidStrategy: fencedUpdate(
+              advertisingAdSetModel,
+              advertisingAdSetModel.bidStrategy,
+              input.observedAt,
+            ),
+            bidAmount: fencedUpdate(
+              advertisingAdSetModel,
+              advertisingAdSetModel.bidAmount,
+              input.observedAt,
+            ),
+            campaignKey: sql`excluded."campaignKey"`,
+            advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
+          },
+          input.unreadFields.adSet,
+        ),
       })
       .returning({
         id: advertisingAdSetModel.id,
@@ -1518,6 +1602,7 @@ async function upsertAds(
           advertisingAdSetId: adSetIds.get(fields.adSetKey) as string,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1527,7 +1612,12 @@ async function upsertAds(
           advertisingAdModel.adKey,
         ],
         set: {
-          ...entityConflictUpdate(input.now, input.generation),
+          ...entityConflictUpdate(
+            advertisingAdModel,
+            input.now,
+            input.generation,
+            input.observedAt,
+          ),
           advertisingAccountId: sql`excluded."advertisingAccountId"`,
           advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
           advertisingAdSetId: sql`excluded."advertisingAdSetId"`,
@@ -1559,7 +1649,33 @@ async function getAccountNetwork(
   return row.network
 }
 
-/** First complete miss marks `firstMissedAt`; a second, 24 h later, tombstones. Children first so a tombstoned parent never keeps a live child. */
+/**
+ * A live child a newer mutation result protects from this pass's tombstoning
+ * (it was observed after the pass began reading): its ad set and campaign are
+ * not tombstoned either, a tombstoned parent never keeps a live child.
+ */
+const hasProtectedChildCondition = (
+  table: EntityTable,
+  observedAt: Date,
+): ReturnType<typeof sql> => {
+  const protectedAds = (parentColumn: string) =>
+    sql`EXISTS (SELECT 1 FROM "AdvertisingAd" c WHERE c.${sql.identifier(parentColumn)} = ${table}."id" AND c."tombstonedAt" IS NULL AND c."observedAt" > ${observedAt})`
+  if (table === advertisingAdSetModel) {
+    return protectedAds("advertisingAdSetId")
+  }
+  if (table === advertisingCampaignModel) {
+    return sql`(${protectedAds("advertisingCampaignId")} OR EXISTS (SELECT 1 FROM "AdvertisingAdSet" c WHERE c."advertisingCampaignId" = ${table}."id" AND c."tombstonedAt" IS NULL AND c."observedAt" > ${observedAt}))`
+  }
+  return sql`FALSE`
+}
+
+/**
+ * First complete miss marks `firstMissedAt`; a second, 24 h later, tombstones.
+ * Children first so a tombstoned parent never keeps a live child. A row a
+ * mutation result observed after this pass began reading is not "missed" by it,
+ * and a miss is itself an observation: it advances `observedAt`, so a result
+ * read before the pass cannot bring the row back.
+ */
 async function tombstoneUnseen(
   client: TransactionClient,
   input: InventoryPassInput,
@@ -1571,14 +1687,15 @@ async function tombstoneUnseen(
     advertisingAdSetModel,
     advertisingCampaignModel,
   ]) {
-    const unseenCondition = sql`"advertisingAccountId" = ${input.advertisingAccountId} AND "lastSeenGeneration" < ${input.generation} AND "tombstonedAt" IS NULL`
+    const unseenCondition = sql`"advertisingAccountId" = ${input.advertisingAccountId} AND "lastSeenGeneration" < ${input.generation} AND "tombstonedAt" IS NULL AND ("observedAt" IS NULL OR "observedAt" <= ${input.observedAt})`
     await client.execute(
-      sql`UPDATE ${table} SET "firstMissedAt" = ${input.now}, "updatedAt" = ${input.now} WHERE ${unseenCondition} AND "firstMissedAt" IS NULL`,
+      sql`UPDATE ${table} SET "firstMissedAt" = ${input.now}, "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now} WHERE ${unseenCondition} AND "firstMissedAt" IS NULL`,
     )
     const result = await client.execute<Record<string, unknown>>(sql`
       UPDATE ${table}
-      SET "tombstonedAt" = ${input.now}, "status" = 'unlisted', "updatedAt" = ${input.now}
+      SET "tombstonedAt" = ${input.now}, "status" = 'unlisted', "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now}
       WHERE ${unseenCondition} AND "firstMissedAt" <= ${missedBefore}
+        AND NOT ${hasProtectedChildCondition(table, input.observedAt)}
     `)
     tombstoned += result.rowCount ?? 0
   }
