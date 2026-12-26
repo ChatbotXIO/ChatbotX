@@ -5155,6 +5155,80 @@
         "minRoas": "Minimum ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Niyə işləmir?",
+      "triggerAria": "{name} niyə işləmir?",
+      "title": "Bu niyə işləmir?",
+      "loading": "Səbəblər yüklənir",
+      "listLabel": "Səbəblər, ən vacibi əvvəl",
+      "error": {
+        "title": "Səbəblər yüklənə bilmədi",
+        "body": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "verdict": {
+        "notDelivering": "Göstərilmir. Tapdıqlarımız:",
+        "noReasonFound": "Saxladığımız heç nə onu dayandırmır, ona görə işləyə bilər. İşləmirsə, reklam menecerində yoxlayın."
+      },
+      "asOf": "Reklam hesabınızın son sinxronizasiyasına əsasən, {date}. İndi şəbəkədən heç nə tələb olunmur.",
+      "neverSynced": "Hələ sinxronlaşdırılmayıb.",
+      "severity": {
+        "blocking": "Göstərilməni dayandırır",
+        "warning": "Göstərilməyə təsir edə bilər",
+        "info": "Qeyd"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampaniya: {name}} other {Kampaniya}}",
+        "adSet": "{hasName, select, yes {Reklam dəsti: {name}} other {Reklam dəsti}}",
+        "adGroup": "{hasName, select, yes {Reklam qrupu: {name}} other {Reklam qrupu}}",
+        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
+        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
+      },
+      "detail": {
+        "notStarted": "Başlayır {date}",
+        "ended": "Bitdi {date}"
+      },
+      "reason": {
+        "deleted": "Silinib",
+        "archived": "Arxivləşdirilib",
+        "unlisted": "Şəbəkə artıq siyahıya salmır",
+        "switchedOff": "Söndürülüb",
+        "pausedAbove": "Üstündəki kampaniya və ya reklam dəsti tərəfindən söndürülüb",
+        "childrenOff": "İçindəki hər şey söndürülüb",
+        "rejected": "Yoxlamada rədd edildi",
+        "inReview": "Yoxlamadadır",
+        "partlyApproved": "Yalnız qismən təsdiqlənib",
+        "hasIssues": "Şəbəkə problem bildirir",
+        "billingInfoMissing": "Ödəniş məlumatları çatışmır",
+        "accountDisabled": "Reklam hesabı deaktiv edilib",
+        "accountClosed": "Reklam hesabı bağlanıb",
+        "accessLost": "Reklam hesabına girişi itirdik",
+        "balanceTooLow": "Reklam hesabının balansı çox azdır",
+        "notStarted": "Hələ başlamayıb",
+        "ended": "Bitib",
+        "budgetUsedUp": "Büdcə tükənib",
+        "learning": "Öyrənmə mərhələsindədir",
+        "budgetLimited": "Büdcə göstərilmə tezliyini məhdudlaşdırır",
+        "syncStale": "Surətimiz köhnə ola bilər",
+        "noStoredDetail": "Şəbəkə burada izah edə bilmədiyimiz vəziyyət bildirir"
+      },
+      "action": {
+        "switchOn": "İşləməsini istəyəndə yenidən aktivləşdirin.",
+        "fixReview": "Reklam menecerində açın, yoxlama səbəbini oxuyun, dəyişin və yenidən yoxlamaya göndərin.",
+        "waitReview": "Şəbəkənin yoxlamanı bitirməsini gözləyin.",
+        "details": "Şəbəkənin nə bildirdiyini görmək üçün reklam menecerində açın.",
+        "billing": "Reklam menecerində ödəniş üsulu əlavə edin.",
+        "account": "Şəbəkənin dəstəyi ilə əlaqə saxlayın və ya başqa reklam hesabı istifadə edin.",
+        "balance": "Reklam hesabına vəsait əlavə edin.",
+        "reconnect": "Reklam hesabını Əlaqələr bölməsində yenidən qoşun.",
+        "schedule": "İndi işləməlidirsə, reklam menecerində cədvəli dəyişin.",
+        "budget": "Büdcəni artırın və ya növbəti dövrü gözləyin.",
+        "deleted": "Daha işləyə bilməz. Hələ lazımdırsa, yenisini yaradın.",
+        "archived": "Yenidən işləməsi üçün reklam menecerində bərpa edin.",
+        "unlisted": "Reklam menecerində yoxlayın: arxivləşdirilmiş və ya silinmiş ola bilər.",
+        "learning": "Öyrənərkən böyük dəyişikliklərdən çəkinin.",
+        "sync": "Reklam hesabını yenidən sinxronlaşdırın, sonra yenidən baxın."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",
       "adAccountsReconnectBanner": "Meta reklam hesabınıza giriş müddəti bitib və ya ləğv edilib. Reklam hesabatlarını görməyə davam etmək üçün Facebook Ads-i yenidən qoşun.",

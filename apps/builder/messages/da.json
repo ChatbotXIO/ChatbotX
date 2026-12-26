@@ -4170,6 +4170,80 @@
         "minRoas": "Minimum ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Hvorfor kører den ikke?",
+      "triggerAria": "Hvorfor kører {name} ikke?",
+      "title": "Hvorfor kører dette ikke?",
+      "loading": "Indlæser årsager",
+      "listLabel": "Årsager, de vigtigste først",
+      "error": {
+        "title": "Årsagerne kunne ikke indlæses",
+        "body": "Noget gik galt. Prøv igen."
+      },
+      "verdict": {
+        "notDelivering": "Den vises ikke. Det har vi fundet:",
+        "noReasonFound": "Intet, vi har gemt, stopper den, så den kører muligvis. Hvis ikke, så tjek i annoncehåndtering."
+      },
+      "asOf": "Baseret på den seneste synkronisering af din annoncekonto, {date}. Der bliver ikke spurgt netværket om noget nu.",
+      "neverSynced": "Ikke synkroniseret endnu.",
+      "severity": {
+        "blocking": "Stopper visningen",
+        "warning": "Kan påvirke visningen",
+        "info": "Bemærkning"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampagne: {name}} other {Kampagne}}",
+        "adSet": "{hasName, select, yes {Annoncesæt: {name}} other {Annoncesæt}}",
+        "adGroup": "{hasName, select, yes {Annoncegruppe: {name}} other {Annoncegruppe}}",
+        "ad": "{hasName, select, yes {Annonce: {name}} other {Annonce}}",
+        "account": "{hasName, select, yes {Annoncekonto: {name}} other {Annoncekonto}}"
+      },
+      "detail": {
+        "notStarted": "Starter {date}",
+        "ended": "Sluttede {date}"
+      },
+      "reason": {
+        "deleted": "Slettet",
+        "archived": "Arkiveret",
+        "unlisted": "Vises ikke længere af netværket",
+        "switchedOff": "Slået fra",
+        "pausedAbove": "Slået fra af en kampagne eller et annoncesæt over den",
+        "childrenOff": "Alt indeni er slået fra",
+        "rejected": "Afvist i gennemgangen",
+        "inReview": "Under gennemgang",
+        "partlyApproved": "Kun delvist godkendt",
+        "hasIssues": "Netværket rapporterer et problem",
+        "billingInfoMissing": "Faktureringsoplysninger mangler",
+        "accountDisabled": "Annoncekontoen er deaktiveret",
+        "accountClosed": "Annoncekontoen er lukket",
+        "accessLost": "Vi har mistet adgangen til annoncekontoen",
+        "balanceTooLow": "Saldoen på annoncekontoen er for lav",
+        "notStarted": "Ikke startet endnu",
+        "ended": "Sluttet",
+        "budgetUsedUp": "Budgettet er brugt op",
+        "learning": "I indlæringsfasen",
+        "budgetLimited": "Budgettet begrænser, hvor ofte den vises",
+        "syncStale": "Vores kopi er muligvis forældet",
+        "noStoredDetail": "Netværket rapporterer en tilstand, vi ikke kan forklare her"
+      },
+      "action": {
+        "switchOn": "Slå den til igen, når du vil have den til at køre.",
+        "fixReview": "Åbn den i annoncehåndtering, læs årsagen til gennemgangen, ret den og send den til gennemgang igen.",
+        "waitReview": "Vent på, at netværket er færdigt med gennemgangen.",
+        "details": "Åbn den i annoncehåndtering for at se, hvad netværket rapporterer.",
+        "billing": "Tilføj en betalingsmetode i annoncehåndtering.",
+        "account": "Kontakt netværkets support, eller brug en anden annoncekonto.",
+        "balance": "Indsæt penge på annoncekontoen.",
+        "reconnect": "Tilslut annoncekontoen igen under Forbindelser.",
+        "schedule": "Ret tidsplanen i annoncehåndtering, hvis den skal køre nu.",
+        "budget": "Hæv budgettet, eller vent til næste periode.",
+        "deleted": "Den kan ikke køre igen. Opret en ny, hvis du stadig har brug for den.",
+        "archived": "Gendan den i annoncehåndtering for at køre den igen.",
+        "unlisted": "Tjek i annoncehåndtering: den kan være arkiveret eller slettet.",
+        "learning": "Undgå store ændringer, mens den lærer.",
+        "sync": "Synkroniser annoncekontoen igen, og se så efter igen."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",
       "adAccountsReconnectBanner": "Adgangen til din Meta-annoncekonto er udløbet eller tilbagekaldt. Forbind Facebook Ads igen for at se annonceapporter.",

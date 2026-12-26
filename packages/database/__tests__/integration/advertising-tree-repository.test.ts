@@ -544,4 +544,85 @@ describe.skipIf(!realDatabaseUrl())("advertising tree repository", () => {
 
       expect(keysOf(rows)).toEqual(["m"])
     }))
+
+  test("one object by id carries the ids of the campaign and ad set above it and its account status", () =>
+    withRolledBackTransaction(db, async (tx) => {
+      const mine = await seedWorkspace(tx, `e${Date.now()}`)
+      const other = await seedWorkspace(tx, `f${Date.now()}`)
+      const accountId = await seedAccount(tx, mine.workspaceId, {
+        accountKey: "act_1",
+      })
+      const campaignId = await seedCampaign(tx, {
+        workspaceId: mine.workspaceId,
+        accountId,
+        key: "c1",
+        name: "Camp",
+        status: "paused",
+      })
+      const adSetId = await seedAdSet(tx, {
+        workspaceId: mine.workspaceId,
+        accountId,
+        campaignId,
+        campaignKey: "c1",
+        key: "s1",
+      })
+      await seedAd(tx, {
+        workspaceId: mine.workspaceId,
+        accountId,
+        campaignId,
+        campaignKey: "c1",
+        adSetId,
+        adSetKey: "s1",
+        key: "a1",
+      })
+      const ads = await advertisingTreeRepository.listLevel(
+        query(mine.workspaceId, { level: "ad" }),
+        tx,
+      )
+      const adId = ads.rows[0]?.id as string
+
+      const found = await advertisingTreeRepository.listLevel(
+        query(mine.workspaceId, {
+          level: "ad",
+          entityId: adId,
+          status: "any",
+          presence: "all",
+          limit: 1,
+        }),
+        tx,
+      )
+      expect(found.rows).toHaveLength(1)
+      expect(found.rows[0]).toMatchObject({
+        key: "a1",
+        campaignId,
+        adSetId,
+        account: { status: "other", lifecycle: "active" },
+      })
+      const adSet = await advertisingTreeRepository.listLevel(
+        query(mine.workspaceId, { level: "adSet", entityId: adSetId }),
+        tx,
+      )
+      expect(adSet.rows[0]).toMatchObject({ campaignId, adSetId: null })
+      const campaign = await advertisingTreeRepository.listLevel(
+        query(mine.workspaceId, { level: "campaign", entityId: campaignId }),
+        tx,
+      )
+      expect(campaign.rows[0]).toMatchObject({
+        campaignId: null,
+        adSetId: null,
+        status: "paused",
+      })
+
+      // An id of another workspace, or of another level, finds nothing.
+      const crossWorkspace = await advertisingTreeRepository.listLevel(
+        query(other.workspaceId, { level: "ad", entityId: adId }),
+        tx,
+      )
+      expect(crossWorkspace.rows).toEqual([])
+      const wrongLevel = await advertisingTreeRepository.listLevel(
+        query(mine.workspaceId, { level: "campaign", entityId: adId }),
+        tx,
+      )
+      expect(wrongLevel.rows.map((row) => row.key)).not.toContain("a1")
+    }))
 })

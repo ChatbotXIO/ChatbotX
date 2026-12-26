@@ -26,6 +26,7 @@ import {
 import { adsCampaignTreeAPI } from "./campaign-tree"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
+import { adsNotRunningAPI } from "./not-running"
 import { adsReportingAuthenticatedAPI } from "./reporting"
 import { adsSyncAPI } from "./sync"
 import { adsTrackingLinksAPI } from "./tracking-links"
@@ -39,6 +40,7 @@ export const adsAPI = {
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
   ...adsCampaignTreeAPI,
+  ...adsNotRunningAPI,
 
   listRules: authorizedAPI
     .route({

@@ -4417,6 +4417,80 @@
         "minRoas": "Minimum ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Neden yayında değil?",
+      "triggerAria": "{name} neden yayında değil?",
+      "title": "Bu neden yayında değil?",
+      "loading": "Nedenler yükleniyor",
+      "listLabel": "Nedenler, en önemlisi önce",
+      "error": {
+        "title": "Nedenler yüklenemedi",
+        "body": "Bir şeyler ters gitti. Tekrar deneyin."
+      },
+      "verdict": {
+        "notDelivering": "Yayınlanmıyor. Bulduklarımız:",
+        "noReasonFound": "Kayıtlı verilerimizde onu durduran bir şey yok, bu yüzden yayında olabilir. Değilse reklam yöneticisinden kontrol edin."
+      },
+      "asOf": "Reklam hesabınızın son eşitlemesine göre, {date}. Şu an ağdan hiçbir şey istenmiyor.",
+      "neverSynced": "Henüz eşitlenmedi.",
+      "severity": {
+        "blocking": "Yayını durdurur",
+        "warning": "Yayını etkileyebilir",
+        "info": "Not"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanya: {name}} other {Kampanya}}",
+        "adSet": "{hasName, select, yes {Reklam seti: {name}} other {Reklam seti}}",
+        "adGroup": "{hasName, select, yes {Reklam grubu: {name}} other {Reklam grubu}}",
+        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
+        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
+      },
+      "detail": {
+        "notStarted": "Başlangıç {date}",
+        "ended": "Bitiş {date}"
+      },
+      "reason": {
+        "deleted": "Silindi",
+        "archived": "Arşivlendi",
+        "unlisted": "Ağ artık listelemiyor",
+        "switchedOff": "Kapalı",
+        "pausedAbove": "Üstündeki bir kampanya veya reklam seti tarafından kapatıldı",
+        "childrenOff": "İçindeki her şey kapalı",
+        "rejected": "İncelemede reddedildi",
+        "inReview": "İncelemede",
+        "partlyApproved": "Yalnızca kısmen onaylandı",
+        "hasIssues": "Ağ bir sorun bildiriyor",
+        "billingInfoMissing": "Fatura bilgileri eksik",
+        "accountDisabled": "Reklam hesabı devre dışı",
+        "accountClosed": "Reklam hesabı kapalı",
+        "accessLost": "Reklam hesabına erişimi kaybettik",
+        "balanceTooLow": "Reklam hesabı bakiyesi çok düşük",
+        "notStarted": "Henüz başlamadı",
+        "ended": "Sona erdi",
+        "budgetUsedUp": "Bütçe tükendi",
+        "learning": "Öğrenme aşamasında",
+        "budgetLimited": "Bütçe gösterilme sıklığını sınırlıyor",
+        "syncStale": "Kopyamız güncel olmayabilir",
+        "noStoredDetail": "Ağ burada açıklayamadığımız bir durum bildiriyor"
+      },
+      "action": {
+        "switchOn": "Yayınlanmasını istediğinizde tekrar açın.",
+        "fixReview": "Reklam yöneticisinde açın, inceleme nedenini okuyun, değiştirin ve yeniden incelemeye gönderin.",
+        "waitReview": "Ağın incelemeyi bitirmesini bekleyin.",
+        "details": "Ağın ne bildirdiğini görmek için reklam yöneticisinde açın.",
+        "billing": "Reklam yöneticisinde bir ödeme yöntemi ekleyin.",
+        "account": "Ağın desteğiyle iletişime geçin veya başka bir reklam hesabı kullanın.",
+        "balance": "Reklam hesabına bakiye ekleyin.",
+        "reconnect": "Reklam hesabını Bağlantılar'dan yeniden bağlayın.",
+        "schedule": "Şimdi yayınlanması gerekiyorsa reklam yöneticisinde takvimi değiştirin.",
+        "budget": "Bütçeyi artırın veya sonraki dönemi bekleyin.",
+        "deleted": "Tekrar yayınlanamaz. Hâlâ gerekiyorsa yenisini oluşturun.",
+        "archived": "Tekrar yayınlamak için reklam yöneticisinde geri yükleyin.",
+        "unlisted": "Reklam yöneticisinde kontrol edin: arşivlenmiş veya silinmiş olabilir.",
+        "learning": "Öğrenirken büyük değişikliklerden kaçının.",
+        "sync": "Reklam hesabını yeniden eşitleyin, sonra tekrar bakın."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Reklam Hesabı Adı",
       "adAccountsReconnectBanner": "Meta reklam hesabınıza erişim süresi doldu veya iptal edildi. Reklam raporlarını görmeye devam etmek için Facebook Ads'i yeniden bağlayın.",

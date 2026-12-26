@@ -4170,6 +4170,80 @@
         "minRoas": "ROAS minimum"
       }
     },
+    "notRunning": {
+      "trigger": "Mengapa tidak berjalan?",
+      "triggerAria": "Mengapa {name} tidak berjalan?",
+      "title": "Mengapa ini tidak berjalan?",
+      "loading": "Memuat alasan",
+      "listLabel": "Alasan, yang terpenting lebih dulu",
+      "error": {
+        "title": "Alasan tidak dapat dimuat",
+        "body": "Terjadi kesalahan. Coba lagi."
+      },
+      "verdict": {
+        "notDelivering": "Tidak ditayangkan. Ini yang kami temukan:",
+        "noReasonFound": "Tidak ada data tersimpan yang menghentikannya, jadi mungkin sedang berjalan. Jika tidak, periksa di pengelola iklan."
+      },
+      "asOf": "Berdasarkan sinkronisasi terakhir akun iklan Anda, {date}. Saat ini tidak ada permintaan ke jaringan.",
+      "neverSynced": "Belum disinkronkan.",
+      "severity": {
+        "blocking": "Menghentikan penayangan",
+        "warning": "Dapat memengaruhi penayangan",
+        "info": "Catatan"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanye: {name}} other {Kampanye}}",
+        "adSet": "{hasName, select, yes {Set iklan: {name}} other {Set iklan}}",
+        "adGroup": "{hasName, select, yes {Grup iklan: {name}} other {Grup iklan}}",
+        "ad": "{hasName, select, yes {Iklan: {name}} other {Iklan}}",
+        "account": "{hasName, select, yes {Akun iklan: {name}} other {Akun iklan}}"
+      },
+      "detail": {
+        "notStarted": "Mulai {date}",
+        "ended": "Berakhir {date}"
+      },
+      "reason": {
+        "deleted": "Dihapus",
+        "archived": "Diarsipkan",
+        "unlisted": "Tidak lagi didaftarkan oleh jaringan",
+        "switchedOff": "Dimatikan",
+        "pausedAbove": "Dimatikan oleh kampanye atau set iklan di atasnya",
+        "childrenOff": "Semua isinya dimatikan",
+        "rejected": "Ditolak saat peninjauan",
+        "inReview": "Sedang ditinjau",
+        "partlyApproved": "Hanya disetujui sebagian",
+        "hasIssues": "Jaringan melaporkan masalah",
+        "billingInfoMissing": "Informasi penagihan belum ada",
+        "accountDisabled": "Akun iklan dinonaktifkan",
+        "accountClosed": "Akun iklan ditutup",
+        "accessLost": "Kami kehilangan akses ke akun iklan",
+        "balanceTooLow": "Saldo akun iklan terlalu rendah",
+        "notStarted": "Belum dimulai",
+        "ended": "Berakhir",
+        "budgetUsedUp": "Anggaran habis",
+        "learning": "Dalam fase pembelajaran",
+        "budgetLimited": "Anggaran membatasi seberapa sering tayang",
+        "syncStale": "Salinan kami mungkin sudah usang",
+        "noStoredDetail": "Jaringan melaporkan status yang tidak dapat kami jelaskan di sini"
+      },
+      "action": {
+        "switchOn": "Nyalakan lagi saat Anda ingin iklan berjalan.",
+        "fixReview": "Buka di pengelola iklan, baca alasan peninjauan, ubah, lalu kirim untuk ditinjau lagi.",
+        "waitReview": "Tunggu jaringan menyelesaikan peninjauan.",
+        "details": "Buka di pengelola iklan untuk melihat laporan jaringan.",
+        "billing": "Tambahkan metode pembayaran di pengelola iklan.",
+        "account": "Hubungi dukungan jaringan, atau gunakan akun iklan lain.",
+        "balance": "Tambahkan dana ke akun iklan.",
+        "reconnect": "Hubungkan ulang akun iklan di Koneksi.",
+        "schedule": "Ubah jadwal di pengelola iklan jika harus berjalan sekarang.",
+        "budget": "Naikkan anggaran, atau tunggu periode berikutnya.",
+        "deleted": "Tidak dapat berjalan lagi. Buat yang baru jika masih diperlukan.",
+        "archived": "Pulihkan di pengelola iklan agar berjalan lagi.",
+        "unlisted": "Periksa di pengelola iklan: mungkin diarsipkan atau dihapus.",
+        "learning": "Hindari perubahan besar saat sedang belajar.",
+        "sync": "Sinkronkan lagi akun iklan, lalu periksa kembali."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
       "adAccountsReconnectBanner": "Akses ke akun iklan Meta Anda telah berakhir atau dicabut. Hubungkan kembali Iklan Facebook agar laporan iklan tetap tampil.",

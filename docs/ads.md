@@ -109,10 +109,43 @@ builder twin `/workspaces/{workspaceId}/ads/campaign-tree`, `workspaceAdsReadMid
 - Presence: `listed`; `unlisted` ("no longer listed": `tombstonedAt`, the network no longer lists it, it may be
   archived or deleted there) and `deleted` (only the network's own word: tombstoning keeps `status = deleted`).
   The default is "all but deleted"; asking for status `deleted` is not emptied by the default presence.
+- The account carries its own `status` (disabled, closed, with issues...): a campaign of an account that cannot deliver
+  is not running whatever its own status says; the page offers "Why not running?" for such rows.
 - Budget kind is daily, total (`lifetime`), `shared` (Google, with how many campaigns use it) or `none`; spend cap,
   schedule (in the account's time zone), bid and review are what the last sync read; `null` is "none or not
   synced" (some networks and levels never store a schedule or a cap), so an empty cell is a dash that says "none
   set, or not reported", never a made-up 0 and never a sync warning. An ad has no budget, schedule or bid of its own.
+
+**Why is it not running.** A row that is not active (or whose schedule has not started or has ended, or whose
+account we lost) has a "Why not running?" entry that opens the reasons: `ads.explainNotRunning`
+(`GET /v1/ads/campaign-tree/explain`, scope `ads`, a read-only token works; the builder twin
+`/workspaces/{workspaceId}/ads/campaign-tree/explain`) calls `adsNotRunningService.explain`
+(`packages/business/src/ads-not-running`). It reads only our copy (the object, the campaign and ad set above it, the
+account and the account's inventory sync state) and makes no network call. The answer is `verdict`
+(`notDelivering` when a reason is `blocking`, else `noReasonFound`, which does not prove it is running), the
+ordered `reasons` and `evaluatedAt` / `lastSyncedAt`. Codes are ours; no network word reaches the screen.
+- Order: gone or archived, the object's own switch and the switches above it, review, the account, schedule, budget,
+  notes (learning, limited by budget), the state of our copy. A removal an ancestor shows is the ancestor's.
+- Only documented words become reasons. Own switch: `configuredStatus` PAUSED (Meta, Google) or DISABLE (TikTok).
+  A switch above: the parent row's own switch, or `pausedAbove` when only the object's word says so (Meta
+  `CAMPAIGN_PAUSED`/`ADSET_PAUSED`, Google `CAMPAIGN_PAUSED`/`AD_GROUP_PAUSED`, TikTok `*_CAMPAIGN_DISABLE`/
+  `*_ADGROUP_DISABLE`); a paused object with neither is `noStoredDetail`, never blamed on a parent.
+- Budget used up: TikTok only (`*_BUDGET_EXCEED`, an ad's word is its ad group's; `*_CAMPAIGN_EXCEED` is the
+  campaign's; `*_BALANCE_EXCEED` is `balanceTooLow` on the account). Meta and Google store no such signal (spend is
+  not in the inventory), so no reason is shown rather than a guess; Google `BUDGET_CONSTRAINED` is the note
+  `budgetLimited`.
+- Learning phase: Google only (`LEARNING` / `BIDDING_STRATEGY_LEARNING`). Meta has `learning_stage_info` on the ad
+  set and TikTok shows a learning stage, but the sync does not store either, so there is no label.
+- Schedule: stored start and end dates of the object and its ancestors against the request time (`evaluatedAt`);
+  Google falls back to `CAMPAIGN_PENDING` / `ENDED` on campaigns only (an ad group or ad is `PENDING` while its ads
+  are in review, which is not a schedule).
+- Review: Meta `inReview` blocks; Google `inReview` is a warning (the approval verdict is stored, not the
+  review-process word, and an ad under appeal may still serve); TikTok blocks only on the first review
+  (`*_STATUS_AUDIT`), a re-audit of a change delivers and is a warning. `NOT_ELIGIBLE` (Google) and TikTok
+  `*_PARTIAL_AUDIT_NO_DELIVERY` block whatever else the status says; `LIMITED`, `MISCONFIGURED` and other issue
+  words are a `hasIssues` warning.
+- Not in this change (draft attention-alerts PR): reasons from open account alerts and the alert's own state; they
+  would be added to the same list once those tables are in.
 - Honest about the copy: a one-line notice when an account's last sync failed, is late or was cut, and "we are
   copying your ads" (never "no campaigns") while no listed account has been read yet; rows show `lastSyncedAt`.
 - Not built here (later PRs): on/off switch and bulk bar, edits, saved views, "why not running", insights columns.

@@ -5155,6 +5155,80 @@
         "minRoas": "Minimum ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Why not running?",
+      "triggerAria": "Why is {name} not running?",
+      "title": "Why isn't this running?",
+      "loading": "Loading the reasons",
+      "listLabel": "Reasons, most important first",
+      "error": {
+        "title": "The reasons could not be loaded",
+        "body": "Something went wrong. Try again."
+      },
+      "verdict": {
+        "notDelivering": "It is not delivering. Here is what we found:",
+        "noReasonFound": "Nothing we have stored stops it, so it may be running. If it is not, check it in the ads manager."
+      },
+      "asOf": "Based on the last sync of your ad account, {date}. Nothing is requested from the network now.",
+      "neverSynced": "This has not been synced yet.",
+      "severity": {
+        "blocking": "Stops delivery",
+        "warning": "May affect delivery",
+        "info": "Note"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaign: {name}} other {Campaign}}",
+        "adSet": "{hasName, select, yes {Ad set: {name}} other {Ad set}}",
+        "adGroup": "{hasName, select, yes {Ad group: {name}} other {Ad group}}",
+        "ad": "{hasName, select, yes {Ad: {name}} other {Ad}}",
+        "account": "{hasName, select, yes {Ad account: {name}} other {Ad account}}"
+      },
+      "detail": {
+        "notStarted": "Starts {date}",
+        "ended": "Ended {date}"
+      },
+      "reason": {
+        "deleted": "Deleted",
+        "archived": "Archived",
+        "unlisted": "No longer listed by the network",
+        "switchedOff": "Switched off",
+        "pausedAbove": "Switched off by a campaign or ad set above it",
+        "childrenOff": "Everything inside it is switched off",
+        "rejected": "Rejected in review",
+        "inReview": "In review",
+        "partlyApproved": "Only partly approved",
+        "hasIssues": "The network reports a problem",
+        "billingInfoMissing": "Billing information is missing",
+        "accountDisabled": "The ad account is disabled",
+        "accountClosed": "The ad account is closed",
+        "accessLost": "We lost access to the ad account",
+        "balanceTooLow": "The ad account balance is too low",
+        "notStarted": "Not started yet",
+        "ended": "Ended",
+        "budgetUsedUp": "The budget is used up",
+        "learning": "In its learning phase",
+        "budgetLimited": "The budget limits how often it shows",
+        "syncStale": "Our copy may be out of date",
+        "noStoredDetail": "The network reports a state we cannot explain here"
+      },
+      "action": {
+        "switchOn": "Switch it back on when you want it to run.",
+        "fixReview": "Open it in the ads manager, read the review reason, change it and send it for review again.",
+        "waitReview": "Wait for the network to finish the review.",
+        "details": "Open it in the ads manager to see what the network reports.",
+        "billing": "Add a payment method in the ads manager.",
+        "account": "Contact the network's support, or use another ad account.",
+        "balance": "Add funds to the ad account.",
+        "reconnect": "Reconnect the ad account in Connections.",
+        "schedule": "Change the schedule in the ads manager if it should run now.",
+        "budget": "Raise the budget, or wait for the next period.",
+        "deleted": "It cannot run again. Create a new one if you still need it.",
+        "archived": "Restore it in the ads manager to run it again.",
+        "unlisted": "Check it in the ads manager: it may be archived or deleted.",
+        "learning": "Avoid big changes while it learns.",
+        "sync": "Sync the ad account again, then look again."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",
       "adAccountsReconnectBanner": "Access to your Meta ad account has expired or been revoked. Reconnect Facebook Ads to keep seeing ad reports.",

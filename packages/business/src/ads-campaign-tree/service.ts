@@ -1,24 +1,15 @@
 import {
-  type AdvertisingNetwork,
-  advertisingNetworks,
-} from "@chatbotx.io/database/partials"
-import {
   advertisingTreeRepository,
-  type TreeAccountScope,
   type TreeChildCounts,
   type TreeEntityRow,
   type TreePresenceFilter,
 } from "@chatbotx.io/database/repositories"
-import {
-  isAdsNetworkHidden,
-  resolveWorkspaceHiddenFeatures,
-} from "../ads-analytics/network-visibility"
-import { adsSettingsService } from "../ads-settings/service"
 import type {
   CampaignTreeRow,
   ListCampaignTreeInput,
   ListCampaignTreeOutput,
 } from "./schema"
+import { accountScopeOf, visibleNetworksOf } from "./scope"
 
 const toIso = (date: Date | null): string | null =>
   date ? date.toISOString() : null
@@ -70,6 +61,7 @@ const toTreeRow = (
     currency: row.account.currency,
     timezone: row.account.timezone,
     lifecycle: row.account.lifecycle,
+    status: row.account.status,
   },
   campaignKey: row.campaignKey,
   adSetKey: row.adSetKey,
@@ -88,28 +80,6 @@ const toTreeRow = (
   },
   childCounts: row.level === "ad" ? null : (counts ?? { adSets: 0, ads: 0 }),
 })
-
-/** The networks the tenant shows (never a hidden one), narrowed to `network` when asked. */
-async function visibleNetworksOf(
-  workspaceId: string,
-  network: AdvertisingNetwork | undefined,
-): Promise<AdvertisingNetwork[]> {
-  const hiddenFeatures = await resolveWorkspaceHiddenFeatures(workspaceId)
-  return advertisingNetworks.options.filter(
-    (candidate) =>
-      !isAdsNetworkHidden(hiddenFeatures, candidate) &&
-      (network === undefined || network === candidate),
-  )
-}
-
-/** The accounts the workspace chose (Meta, TikTok); every account of a network with no choice. */
-async function accountScopeOf(workspaceId: string): Promise<TreeAccountScope> {
-  const selection = await adsSettingsService.getAdAccountSelection(workspaceId)
-  return {
-    ...(selection.meta ? { meta: selection.meta } : {}),
-    ...(selection.tiktok ? { tiktok: selection.tiktok } : {}),
-  }
-}
 
 /**
  * `deleted` is asked for by status as well as by presence: it must not be
@@ -181,6 +151,7 @@ class AdsCampaignTreeService {
             currency: account.currency,
             timezone: account.timezone,
             lifecycle: account.lifecycle,
+            status: account.status,
           }))
         : null
     return {

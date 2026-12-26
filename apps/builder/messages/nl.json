@@ -4170,6 +4170,80 @@
         "minRoas": "Minimale ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Waarom loopt het niet?",
+      "triggerAria": "Waarom loopt {name} niet?",
+      "title": "Waarom loopt dit niet?",
+      "loading": "Redenen laden",
+      "listLabel": "Redenen, de belangrijkste eerst",
+      "error": {
+        "title": "De redenen konden niet worden geladen",
+        "body": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "verdict": {
+        "notDelivering": "Het wordt niet getoond. Dit hebben we gevonden:",
+        "noReasonFound": "Niets wat we hebben opgeslagen houdt het tegen, dus het loopt misschien. Zo niet, controleer het dan in Advertentiebeheer."
+      },
+      "asOf": "Gebaseerd op de laatste synchronisatie van je advertentieaccount, {date}. Er wordt nu niets bij het netwerk opgevraagd.",
+      "neverSynced": "Nog niet gesynchroniseerd.",
+      "severity": {
+        "blocking": "Stopt de weergave",
+        "warning": "Kan de weergave beïnvloeden",
+        "info": "Opmerking"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campagne: {name}} other {Campagne}}",
+        "adSet": "{hasName, select, yes {Advertentieset: {name}} other {Advertentieset}}",
+        "adGroup": "{hasName, select, yes {Advertentiegroep: {name}} other {Advertentiegroep}}",
+        "ad": "{hasName, select, yes {Advertentie: {name}} other {Advertentie}}",
+        "account": "{hasName, select, yes {Advertentieaccount: {name}} other {Advertentieaccount}}"
+      },
+      "detail": {
+        "notStarted": "Begint {date}",
+        "ended": "Beëindigd {date}"
+      },
+      "reason": {
+        "deleted": "Verwijderd",
+        "archived": "Gearchiveerd",
+        "unlisted": "Niet meer vermeld door het netwerk",
+        "switchedOff": "Uitgeschakeld",
+        "pausedAbove": "Uitgeschakeld door een campagne of advertentieset erboven",
+        "childrenOff": "Alles erin is uitgeschakeld",
+        "rejected": "Afgewezen bij de beoordeling",
+        "inReview": "In beoordeling",
+        "partlyApproved": "Slechts gedeeltelijk goedgekeurd",
+        "hasIssues": "Het netwerk meldt een probleem",
+        "billingInfoMissing": "Factureringsgegevens ontbreken",
+        "accountDisabled": "Het advertentieaccount is uitgeschakeld",
+        "accountClosed": "Het advertentieaccount is gesloten",
+        "accessLost": "We hebben de toegang tot het advertentieaccount verloren",
+        "balanceTooLow": "Het saldo van het advertentieaccount is te laag",
+        "notStarted": "Nog niet begonnen",
+        "ended": "Beëindigd",
+        "budgetUsedUp": "Het budget is op",
+        "learning": "In de leerfase",
+        "budgetLimited": "Het budget beperkt hoe vaak het wordt getoond",
+        "syncStale": "Onze kopie is mogelijk verouderd",
+        "noStoredDetail": "Het netwerk meldt een status die we hier niet kunnen verklaren"
+      },
+      "action": {
+        "switchOn": "Zet het weer aan wanneer je wilt dat het loopt.",
+        "fixReview": "Open het in Advertentiebeheer, lees de reden van de beoordeling, pas het aan en stuur het opnieuw ter beoordeling.",
+        "waitReview": "Wacht tot het netwerk de beoordeling heeft afgerond.",
+        "details": "Open het in Advertentiebeheer om te zien wat het netwerk meldt.",
+        "billing": "Voeg een betaalmethode toe in Advertentiebeheer.",
+        "account": "Neem contact op met de support van het netwerk of gebruik een ander advertentieaccount.",
+        "balance": "Voeg saldo toe aan het advertentieaccount.",
+        "reconnect": "Verbind het advertentieaccount opnieuw onder Verbindingen.",
+        "schedule": "Wijzig het schema in Advertentiebeheer als het nu moet lopen.",
+        "budget": "Verhoog het budget of wacht op de volgende periode.",
+        "deleted": "Het kan niet meer lopen. Maak een nieuwe aan als je het nog nodig hebt.",
+        "archived": "Herstel het in Advertentiebeheer om het weer te laten lopen.",
+        "unlisted": "Controleer het in Advertentiebeheer: het is misschien gearchiveerd of verwijderd.",
+        "learning": "Vermijd grote wijzigingen terwijl het leert.",
+        "sync": "Synchroniseer het advertentieaccount opnieuw en kijk nog eens."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",
       "adAccountsReconnectBanner": "De toegang tot je Meta-advertentieaccount is verlopen of ingetrokken. Koppel Facebook Ads opnieuw om advertentierapporten te blijven zien.",

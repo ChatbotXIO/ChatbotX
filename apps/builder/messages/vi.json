@@ -4459,6 +4459,80 @@
         "minRoas": "ROAS tối thiểu"
       }
     },
+    "notRunning": {
+      "trigger": "Vì sao không chạy?",
+      "triggerAria": "Vì sao {name} không chạy?",
+      "title": "Vì sao mục này không chạy?",
+      "loading": "Đang tải các lý do",
+      "listLabel": "Các lý do, quan trọng nhất trước",
+      "error": {
+        "title": "Không tải được các lý do",
+        "body": "Đã xảy ra lỗi. Hãy thử lại."
+      },
+      "verdict": {
+        "notDelivering": "Mục này không được phân phối. Đây là những gì chúng tôi thấy:",
+        "noReasonFound": "Dữ liệu đã lưu không có gì chặn nó, nên nó có thể đang chạy. Nếu không, hãy kiểm tra trong trình quản lý quảng cáo."
+      },
+      "asOf": "Dựa trên lần đồng bộ gần nhất của tài khoản quảng cáo, {date}. Hiện không có yêu cầu nào gửi tới mạng quảng cáo.",
+      "neverSynced": "Mục này chưa được đồng bộ.",
+      "severity": {
+        "blocking": "Chặn phân phối",
+        "warning": "Có thể ảnh hưởng đến phân phối",
+        "info": "Ghi chú"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Chiến dịch: {name}} other {Chiến dịch}}",
+        "adSet": "{hasName, select, yes {Nhóm quảng cáo: {name}} other {Nhóm quảng cáo}}",
+        "adGroup": "{hasName, select, yes {Nhóm quảng cáo: {name}} other {Nhóm quảng cáo}}",
+        "ad": "{hasName, select, yes {Quảng cáo: {name}} other {Quảng cáo}}",
+        "account": "{hasName, select, yes {Tài khoản quảng cáo: {name}} other {Tài khoản quảng cáo}}"
+      },
+      "detail": {
+        "notStarted": "Bắt đầu {date}",
+        "ended": "Đã kết thúc {date}"
+      },
+      "reason": {
+        "deleted": "Đã xóa",
+        "archived": "Đã lưu trữ",
+        "unlisted": "Mạng quảng cáo không còn liệt kê",
+        "switchedOff": "Đã tắt",
+        "pausedAbove": "Bị tắt bởi chiến dịch hoặc nhóm quảng cáo cấp trên",
+        "childrenOff": "Mọi thứ bên trong đều đã tắt",
+        "rejected": "Bị từ chối khi xét duyệt",
+        "inReview": "Đang xét duyệt",
+        "partlyApproved": "Chỉ được duyệt một phần",
+        "hasIssues": "Mạng quảng cáo báo có vấn đề",
+        "billingInfoMissing": "Thiếu thông tin thanh toán",
+        "accountDisabled": "Tài khoản quảng cáo bị vô hiệu hóa",
+        "accountClosed": "Tài khoản quảng cáo đã đóng",
+        "accessLost": "Chúng tôi mất quyền truy cập tài khoản quảng cáo",
+        "balanceTooLow": "Số dư tài khoản quảng cáo quá thấp",
+        "notStarted": "Chưa bắt đầu",
+        "ended": "Đã kết thúc",
+        "budgetUsedUp": "Ngân sách đã dùng hết",
+        "learning": "Đang trong giai đoạn học",
+        "budgetLimited": "Ngân sách giới hạn mức hiển thị",
+        "syncStale": "Bản sao của chúng tôi có thể đã cũ",
+        "noStoredDetail": "Mạng quảng cáo báo một trạng thái mà chúng tôi chưa giải thích được"
+      },
+      "action": {
+        "switchOn": "Bật lại khi bạn muốn nó chạy.",
+        "fixReview": "Mở trong trình quản lý quảng cáo, đọc lý do xét duyệt, chỉnh sửa rồi gửi duyệt lại.",
+        "waitReview": "Chờ mạng quảng cáo xét duyệt xong.",
+        "details": "Mở trong trình quản lý quảng cáo để xem mạng báo gì.",
+        "billing": "Thêm phương thức thanh toán trong trình quản lý quảng cáo.",
+        "account": "Liên hệ hỗ trợ của mạng quảng cáo hoặc dùng tài khoản quảng cáo khác.",
+        "balance": "Nạp thêm tiền vào tài khoản quảng cáo.",
+        "reconnect": "Kết nối lại tài khoản quảng cáo trong Kết nối.",
+        "schedule": "Đổi lịch chạy trong trình quản lý quảng cáo nếu muốn nó chạy ngay.",
+        "budget": "Tăng ngân sách hoặc chờ kỳ tiếp theo.",
+        "deleted": "Không thể chạy lại. Hãy tạo mục mới nếu vẫn cần.",
+        "archived": "Khôi phục trong trình quản lý quảng cáo để chạy lại.",
+        "unlisted": "Kiểm tra trong trình quản lý quảng cáo: có thể nó đã được lưu trữ hoặc xóa.",
+        "learning": "Tránh thay đổi lớn khi nó đang học.",
+        "sync": "Đồng bộ lại tài khoản quảng cáo rồi xem lại."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Tên tài khoản quảng cáo",
       "adAccountsReconnectBanner": "Quyền truy cập tài khoản quảng cáo Meta đã hết hạn hoặc bị thu hồi. Hãy kết nối lại Facebook Ads để tiếp tục xem báo cáo.",

@@ -4170,6 +4170,80 @@
         "minRoas": "Vähimmäis-ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Miksi se ei ole käynnissä?",
+      "triggerAria": "Miksi {name} ei ole käynnissä?",
+      "title": "Miksi tämä ei ole käynnissä?",
+      "loading": "Ladataan syitä",
+      "listLabel": "Syyt, tärkeimmät ensin",
+      "error": {
+        "title": "Syitä ei voitu ladata",
+        "body": "Jokin meni pieleen. Yritä uudelleen."
+      },
+      "verdict": {
+        "notDelivering": "Sitä ei näytetä. Tämän löysimme:",
+        "noReasonFound": "Mikään tallentamamme ei estä sitä, joten se voi olla käynnissä. Jos ei, tarkista mainoshallinnasta."
+      },
+      "asOf": "Perustuu mainostilisi viimeisimpään synkronointiin, {date}. Verkolta ei pyydetä nyt mitään.",
+      "neverSynced": "Ei vielä synkronoitu.",
+      "severity": {
+        "blocking": "Estää näyttämisen",
+        "warning": "Voi vaikuttaa näyttämiseen",
+        "info": "Huomautus"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanja: {name}} other {Kampanja}}",
+        "adSet": "{hasName, select, yes {Mainosjoukko: {name}} other {Mainosjoukko}}",
+        "adGroup": "{hasName, select, yes {Mainosryhmä: {name}} other {Mainosryhmä}}",
+        "ad": "{hasName, select, yes {Mainos: {name}} other {Mainos}}",
+        "account": "{hasName, select, yes {Mainostili: {name}} other {Mainostili}}"
+      },
+      "detail": {
+        "notStarted": "Alkaa {date}",
+        "ended": "Päättyi {date}"
+      },
+      "reason": {
+        "deleted": "Poistettu",
+        "archived": "Arkistoitu",
+        "unlisted": "Verkko ei enää listaa sitä",
+        "switchedOff": "Poissa päältä",
+        "pausedAbove": "Sen yläpuolinen kampanja tai mainosjoukko on kytketty pois",
+        "childrenOff": "Kaikki sen sisällä on pois päältä",
+        "rejected": "Hylätty tarkistuksessa",
+        "inReview": "Tarkistettavana",
+        "partlyApproved": "Hyväksytty vain osittain",
+        "hasIssues": "Verkko ilmoittaa ongelmasta",
+        "billingInfoMissing": "Laskutustiedot puuttuvat",
+        "accountDisabled": "Mainostili on poistettu käytöstä",
+        "accountClosed": "Mainostili on suljettu",
+        "accessLost": "Menetimme pääsyn mainostiliin",
+        "balanceTooLow": "Mainostilin saldo on liian pieni",
+        "notStarted": "Ei ole vielä alkanut",
+        "ended": "Päättynyt",
+        "budgetUsedUp": "Budjetti on käytetty loppuun",
+        "learning": "Oppimisvaiheessa",
+        "budgetLimited": "Budjetti rajoittaa näyttökertoja",
+        "syncStale": "Kopiomme voi olla vanhentunut",
+        "noStoredDetail": "Verkko ilmoittaa tilan, jota emme voi selittää tässä"
+      },
+      "action": {
+        "switchOn": "Kytke se takaisin päälle, kun haluat sen olevan käynnissä.",
+        "fixReview": "Avaa se mainoshallinnassa, lue tarkistuksen syy, muokkaa sitä ja lähetä se uudelleen tarkistettavaksi.",
+        "waitReview": "Odota, että verkko saa tarkistuksen valmiiksi.",
+        "details": "Avaa se mainoshallinnassa nähdäksesi, mitä verkko ilmoittaa.",
+        "billing": "Lisää maksutapa mainoshallinnassa.",
+        "account": "Ota yhteys verkon tukeen tai käytä toista mainostiliä.",
+        "balance": "Lisää varoja mainostilille.",
+        "reconnect": "Yhdistä mainostili uudelleen kohdassa Yhteydet.",
+        "schedule": "Muuta aikataulua mainoshallinnassa, jos sen pitää olla käynnissä nyt.",
+        "budget": "Nosta budjettia tai odota seuraavaa jaksoa.",
+        "deleted": "Se ei voi enää olla käynnissä. Luo uusi, jos tarvitset sitä yhä.",
+        "archived": "Palauta se mainoshallinnassa, jotta se on taas käynnissä.",
+        "unlisted": "Tarkista mainoshallinnasta: se voi olla arkistoitu tai poistettu.",
+        "learning": "Vältä isoja muutoksia sen oppiessa.",
+        "sync": "Synkronoi mainostili uudelleen ja katso sitten uudelleen."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",
       "adAccountsReconnectBanner": "Pääsy Meta-mainostiliisi on vanhentunut tai peruutettu. Yhdistä Facebook Ads uudelleen, jotta mainosraportit pysyvät näkyvissä.",

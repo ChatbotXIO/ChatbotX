@@ -12,6 +12,7 @@ import { useState } from "react"
 import { orpc } from "@/lib/orpc/query"
 import { childLevelOf, childTotalOf } from "../lib/ads-campaigns-cells"
 import { levelNounKey } from "../lib/ads-level-noun"
+import { isWorthExplaining } from "../lib/ads-not-running-view"
 import {
   CampaignBidCell,
   CampaignBudgetCell,
@@ -22,6 +23,7 @@ import {
   CampaignSyncedCell,
 } from "./ads-campaigns-cells"
 import { NetworkBadge } from "./ads-network-badge"
+import { AdsNotRunningDialog } from "./ads-not-running-dialog"
 import { STICKY_FIRST } from "./ads-report-table-parts"
 
 /** Rows an opened row loads at a time. */
@@ -119,6 +121,45 @@ function NameCell({
   )
 }
 
+/** The entry under the status of a row that is not delivering: it opens the reasons, read from our copy. */
+function WhyNotRunning({
+  row,
+  workspaceId,
+}: {
+  row: CampaignTreeRow
+  workspaceId: string
+}) {
+  const t = useTranslations()
+  const [isOpen, setOpen] = useState(false)
+  if (!isWorthExplaining(row, new Date())) {
+    return null
+  }
+  return (
+    <>
+      <Button
+        aria-label={t("ads.notRunning.triggerAria", {
+          name: row.name ?? row.key,
+        })}
+        className="h-6 px-1 text-xs"
+        data-testid="why-not-running"
+        onClick={() => setOpen(true)}
+        size="sm"
+        type="button"
+        variant="link"
+      >
+        {t("ads.notRunning.trigger")}
+      </Button>
+      {isOpen ? (
+        <AdsNotRunningDialog
+          onOpenChange={setOpen}
+          row={row}
+          workspaceId={workspaceId}
+        />
+      ) : null}
+    </>
+  )
+}
+
 /** One row of the tree and, once opened, the rows inside it. */
 export function CampaignTreeRows({
   depth,
@@ -146,6 +187,7 @@ export function CampaignTreeRows({
         />
         <TableCell>
           <CampaignStatusCell row={row} />
+          <WhyNotRunning row={row} workspaceId={workspaceId} />
         </TableCell>
         <TableCell className="whitespace-nowrap">
           <CampaignBudgetCell row={row} />

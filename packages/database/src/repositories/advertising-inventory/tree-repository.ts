@@ -95,6 +95,8 @@ export type TreeListInput = {
   accountScope: TreeAccountScope
   /** The network's own account id (`accountKey`). */
   adAccountKey: string | null
+  /** Our id of the one object wanted (the explanation of a single row); the parent and paging filters still apply. */
+  entityId?: string
   status: TreeStatusFilter
   presence: TreePresenceFilter
   sort: TreeSortKey
@@ -126,9 +128,14 @@ export type TreeEntityRow = {
     currency: string | null
     timezone: string | null
     lifecycle: AdvertisingAccountLifecycle
+    /** The network-neutral state of the account itself (disabled, closed, with issues). */
+    status: AdvertisingEntityStatus
   }
   campaignKey: string | null
   adSetKey: string | null
+  /** Our ids of the campaign and ad set above this object (null where there is none). */
+  campaignId: string | null
+  adSetId: string | null
   /** Campaign and ad set only: an ad has no budget, schedule or bid of its own. */
   settings: {
     dailyBudget: string | null
@@ -156,6 +163,7 @@ const accountColumns = {
   accountCurrency: advertisingAccountModel.currency,
   accountTimezone: advertisingAccountModel.timezone,
   accountLifecycle: advertisingAccountModel.lifecycle,
+  accountStatus: advertisingAccountModel.status,
 }
 
 const tableOf = (level: TreeLevel) => {
@@ -193,6 +201,7 @@ const whereOf = (input: TreeListInput): SQL | undefined => {
   const needle = input.search?.trim() ?? ""
   return and(
     eq(table.workspaceId, input.workspaceId),
+    input.entityId === undefined ? undefined : eq(table.id, input.entityId),
     sql`${advertisingAccountModel.lifecycle} <> ${HIDDEN_ACCOUNT_LIFECYCLE}`,
     sql`${advertisingAccountModel.tombstonedAt} IS NULL`,
     inArray(advertisingAccountModel.network, [...input.networks]),
@@ -335,6 +344,7 @@ const accountOf = (row: {
   accountCurrency: string | null
   accountTimezone: string | null
   accountLifecycle: AdvertisingAccountLifecycle
+  accountStatus: AdvertisingEntityStatus
 }) => ({
   id: row.accountId,
   accountKey: row.accountKey,
@@ -342,6 +352,7 @@ const accountOf = (row: {
   currency: row.accountCurrency,
   timezone: row.accountTimezone,
   lifecycle: row.accountLifecycle,
+  status: row.accountStatus,
 })
 
 const joinAccount = (table: ReturnType<typeof tableOf>) =>
@@ -387,6 +398,8 @@ async function selectCampaigns(
     account: accountOf(row),
     campaignKey: null,
     adSetKey: null,
+    campaignId: null,
+    adSetId: null,
     settings: settingsOf(row),
   }))
 }
@@ -402,6 +415,7 @@ async function selectAdSets(
       ...entityColumnsOf(table),
       ...accountColumns,
       key: table.adSetKey,
+      campaignId: table.advertisingCampaignId,
       campaignKey: table.campaignKey,
       dailyBudget: table.dailyBudget,
       lifetimeBudget: table.lifetimeBudget,
@@ -426,6 +440,7 @@ async function selectAdSets(
     level: "adSet" as const,
     account: accountOf(row),
     adSetKey: null,
+    adSetId: null,
     settings: settingsOf(row),
   }))
 }
@@ -441,6 +456,8 @@ async function selectAds(
       ...entityColumnsOf(table),
       ...accountColumns,
       key: table.adKey,
+      campaignId: table.advertisingCampaignId,
+      adSetId: table.advertisingAdSetId,
       campaignKey: table.campaignKey,
       adSetKey: table.adSetKey,
     })
@@ -599,6 +616,7 @@ export const advertisingTreeRepository = {
         currency: advertisingAccountModel.currency,
         timezone: advertisingAccountModel.timezone,
         lifecycle: advertisingAccountModel.lifecycle,
+        status: advertisingAccountModel.status,
       })
       .from(advertisingAccountModel)
       .where(

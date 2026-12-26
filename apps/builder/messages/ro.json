@@ -967,6 +967,80 @@
         "minRoas": "ROAS minim"
       }
     },
+    "notRunning": {
+      "trigger": "De ce nu rulează?",
+      "triggerAria": "De ce nu rulează {name}?",
+      "title": "De ce nu rulează aceasta?",
+      "loading": "Se încarcă motivele",
+      "listLabel": "Motive, cele mai importante primele",
+      "error": {
+        "title": "Motivele nu au putut fi încărcate",
+        "body": "Ceva nu a mers bine. Încearcă din nou."
+      },
+      "verdict": {
+        "notDelivering": "Nu se difuzează. Iată ce am găsit:",
+        "noReasonFound": "Nimic din ce am salvat nu o oprește, deci poate rula. Dacă nu rulează, verifică în managerul de reclame."
+      },
+      "asOf": "Pe baza ultimei sincronizări a contului tău publicitar, {date}. Acum nu se cere nimic rețelei.",
+      "neverSynced": "Încă nesincronizat.",
+      "severity": {
+        "blocking": "Oprește difuzarea",
+        "warning": "Poate afecta difuzarea",
+        "info": "Notă"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanie: {name}} other {Campanie}}",
+        "adSet": "{hasName, select, yes {Set de reclame: {name}} other {Set de reclame}}",
+        "adGroup": "{hasName, select, yes {Grup de reclame: {name}} other {Grup de reclame}}",
+        "ad": "{hasName, select, yes {Reclamă: {name}} other {Reclamă}}",
+        "account": "{hasName, select, yes {Cont publicitar: {name}} other {Cont publicitar}}"
+      },
+      "detail": {
+        "notStarted": "Începe {date}",
+        "ended": "S-a încheiat {date}"
+      },
+      "reason": {
+        "deleted": "Șters",
+        "archived": "Arhivat",
+        "unlisted": "Nu mai este listat de rețea",
+        "switchedOff": "Dezactivat",
+        "pausedAbove": "Dezactivat de o campanie sau un set de reclame de deasupra",
+        "childrenOff": "Tot ce conține este dezactivat",
+        "rejected": "Respins la verificare",
+        "inReview": "În verificare",
+        "partlyApproved": "Aprobat doar parțial",
+        "hasIssues": "Rețeaua raportează o problemă",
+        "billingInfoMissing": "Lipsesc informațiile de facturare",
+        "accountDisabled": "Contul publicitar este dezactivat",
+        "accountClosed": "Contul publicitar este închis",
+        "accessLost": "Am pierdut accesul la contul publicitar",
+        "balanceTooLow": "Soldul contului publicitar este prea mic",
+        "notStarted": "Nu a început încă",
+        "ended": "S-a încheiat",
+        "budgetUsedUp": "Bugetul a fost epuizat",
+        "learning": "În faza de învățare",
+        "budgetLimited": "Bugetul limitează cât de des apare",
+        "syncStale": "Copia noastră poate fi depășită",
+        "noStoredDetail": "Rețeaua raportează o stare pe care nu o putem explica aici"
+      },
+      "action": {
+        "switchOn": "Reactivează-l când vrei să ruleze.",
+        "fixReview": "Deschide-l în managerul de reclame, citește motivul verificării, modifică-l și retrimite-l la verificare.",
+        "waitReview": "Așteaptă ca rețeaua să termine verificarea.",
+        "details": "Deschide-l în managerul de reclame pentru a vedea ce raportează rețeaua.",
+        "billing": "Adaugă o metodă de plată în managerul de reclame.",
+        "account": "Contactează asistența rețelei sau folosește alt cont publicitar.",
+        "balance": "Adaugă fonduri în contul publicitar.",
+        "reconnect": "Reconectează contul publicitar în Conexiuni.",
+        "schedule": "Schimbă programul în managerul de reclame dacă trebuie să ruleze acum.",
+        "budget": "Mărește bugetul sau așteaptă perioada următoare.",
+        "deleted": "Nu mai poate rula. Creează unul nou dacă mai ai nevoie.",
+        "archived": "Restaurează-l în managerul de reclame ca să ruleze din nou.",
+        "unlisted": "Verifică în managerul de reclame: poate fi arhivat sau șters.",
+        "learning": "Evită schimbările mari cât timp învață.",
+        "sync": "Sincronizează din nou contul publicitar, apoi verifică iar."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Numele contului de anunțuri",
       "adAccountsReconnectBanner": "Accesul la contul tău de anunțuri Meta a expirat sau a fost revocat. Reconectează Facebook Ads pentru a vedea în continuare rapoartele de anunțuri.",

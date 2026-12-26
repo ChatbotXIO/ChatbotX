@@ -4417,6 +4417,80 @@
         "minRoas": "ROAS mínimo"
       }
     },
+    "notRunning": {
+      "trigger": "¿Por qué no se muestra?",
+      "triggerAria": "¿Por qué {name} no se muestra?",
+      "title": "¿Por qué no se está mostrando?",
+      "loading": "Cargando los motivos",
+      "listLabel": "Motivos, los más importantes primero",
+      "error": {
+        "title": "No se pudieron cargar los motivos",
+        "body": "Algo salió mal. Inténtalo de nuevo."
+      },
+      "verdict": {
+        "notDelivering": "No se está entregando. Esto es lo que encontramos:",
+        "noReasonFound": "Nada de lo que tenemos guardado lo detiene, así que puede estar mostrándose. Si no, revísalo en el administrador de anuncios."
+      },
+      "asOf": "Según la última sincronización de tu cuenta publicitaria, {date}. Ahora no se pide nada a la red.",
+      "neverSynced": "Aún no se ha sincronizado.",
+      "severity": {
+        "blocking": "Detiene la entrega",
+        "warning": "Puede afectar la entrega",
+        "info": "Nota"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaña: {name}} other {Campaña}}",
+        "adSet": "{hasName, select, yes {Conjunto de anuncios: {name}} other {Conjunto de anuncios}}",
+        "adGroup": "{hasName, select, yes {Grupo de anuncios: {name}} other {Grupo de anuncios}}",
+        "ad": "{hasName, select, yes {Anuncio: {name}} other {Anuncio}}",
+        "account": "{hasName, select, yes {Cuenta publicitaria: {name}} other {Cuenta publicitaria}}"
+      },
+      "detail": {
+        "notStarted": "Empieza {date}",
+        "ended": "Terminó {date}"
+      },
+      "reason": {
+        "deleted": "Eliminado",
+        "archived": "Archivado",
+        "unlisted": "La red ya no lo lista",
+        "switchedOff": "Desactivado",
+        "pausedAbove": "Desactivado por una campaña o conjunto de anuncios superior",
+        "childrenOff": "Todo lo que contiene está desactivado",
+        "rejected": "Rechazado en la revisión",
+        "inReview": "En revisión",
+        "partlyApproved": "Aprobado solo en parte",
+        "hasIssues": "La red informa de un problema",
+        "billingInfoMissing": "Faltan los datos de facturación",
+        "accountDisabled": "La cuenta publicitaria está desactivada",
+        "accountClosed": "La cuenta publicitaria está cerrada",
+        "accessLost": "Perdimos el acceso a la cuenta publicitaria",
+        "balanceTooLow": "El saldo de la cuenta publicitaria es demasiado bajo",
+        "notStarted": "Aún no ha empezado",
+        "ended": "Terminado",
+        "budgetUsedUp": "El presupuesto se agotó",
+        "learning": "En fase de aprendizaje",
+        "budgetLimited": "El presupuesto limita cuánto se muestra",
+        "syncStale": "Nuestra copia puede estar desactualizada",
+        "noStoredDetail": "La red informa de un estado que no podemos explicar aquí"
+      },
+      "action": {
+        "switchOn": "Vuelve a activarlo cuando quieras que se muestre.",
+        "fixReview": "Ábrelo en el administrador de anuncios, lee el motivo de la revisión, cámbialo y envíalo a revisión de nuevo.",
+        "waitReview": "Espera a que la red termine la revisión.",
+        "details": "Ábrelo en el administrador de anuncios para ver qué informa la red.",
+        "billing": "Añade un método de pago en el administrador de anuncios.",
+        "account": "Contacta con el soporte de la red o usa otra cuenta publicitaria.",
+        "balance": "Añade fondos a la cuenta publicitaria.",
+        "reconnect": "Vuelve a conectar la cuenta publicitaria en Conexiones.",
+        "schedule": "Cambia el calendario en el administrador de anuncios si debe mostrarse ahora.",
+        "budget": "Sube el presupuesto o espera al siguiente periodo.",
+        "deleted": "No puede volver a mostrarse. Crea uno nuevo si aún lo necesitas.",
+        "archived": "Restáuralo en el administrador de anuncios para que vuelva a mostrarse.",
+        "unlisted": "Revísalo en el administrador de anuncios: puede estar archivado o eliminado.",
+        "learning": "Evita cambios grandes mientras aprende.",
+        "sync": "Sincroniza de nuevo la cuenta publicitaria y vuelve a mirar."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Nombre de la cuenta publicitaria",
       "adAccountsReconnectBanner": "El acceso a tu cuenta publicitaria de Meta ha caducado o se ha revocado. Vuelve a conectar Facebook Ads para seguir viendo los informes de anuncios.",

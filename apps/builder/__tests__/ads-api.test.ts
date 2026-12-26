@@ -25,51 +25,56 @@ type EndpointState = {
 // earlier one's captured state. `route()` here opens a fresh chain/state per
 // call, keyed by path, so every endpoint's captured config survives the
 // whole module evaluating `adsAPI`.
-const { authorizedAPI, mocks, workspaceAuthorizedMidddleware } = vi.hoisted(
-  () => {
-    const endpoints = new Map<string, EndpointState>()
+const {
+  authorizedAPI,
+  mocks,
+  workspaceAdsReadMiddleware,
+  workspaceAuthorizedMidddleware,
+} = vi.hoisted(() => {
+  const endpoints = new Map<string, EndpointState>()
 
-    function makeProcedure(state: EndpointState) {
-      const procedure = {
-        input: vi.fn(() => procedure),
-        use: vi.fn((middleware: unknown, mapper: WorkspaceMapper) => {
-          state.middlewares.push({ middleware, workspaceMapper: mapper })
-          return procedure
-        }),
-        output: vi.fn(() => procedure),
-        errors: vi.fn(() => procedure),
-        handler: vi.fn((handler: ProcedureHandler) => {
-          state.handler = handler
-          return { handler }
-        }),
-      }
-      return procedure
-    }
-
-    const authorizedAPIMock = {
-      route: vi.fn((config: RouteConfig) => {
-        const state: EndpointState = { middlewares: [], routeConfig: config }
-        endpoints.set(config.path, state)
-        return makeProcedure(state)
+  function makeProcedure(state: EndpointState) {
+    const procedure = {
+      input: vi.fn(() => procedure),
+      use: vi.fn((middleware: unknown, mapper: WorkspaceMapper) => {
+        state.middlewares.push({ middleware, workspaceMapper: mapper })
+        return procedure
+      }),
+      output: vi.fn(() => procedure),
+      errors: vi.fn(() => procedure),
+      handler: vi.fn((handler: ProcedureHandler) => {
+        state.handler = handler
+        return { handler }
       }),
     }
+    return procedure
+  }
 
-    return {
-      authorizedAPI: authorizedAPIMock,
-      mocks: {
-        listRules: vi.fn(),
-        endpoints,
-      },
-      workspaceAuthorizedMidddleware: vi.fn(),
-    }
-  },
-)
+  const authorizedAPIMock = {
+    route: vi.fn((config: RouteConfig) => {
+      const state: EndpointState = { middlewares: [], routeConfig: config }
+      endpoints.set(config.path, state)
+      return makeProcedure(state)
+    }),
+  }
+
+  return {
+    authorizedAPI: authorizedAPIMock,
+    mocks: {
+      listRules: vi.fn(),
+      explainNotRunning: vi.fn(),
+      endpoints,
+    },
+    workspaceAdsReadMiddleware: vi.fn(),
+    workspaceAuthorizedMidddleware: vi.fn(),
+  }
+})
 
 vi.mock("@/orpc", () => ({ authorizedAPI }))
 
 vi.mock("@/middlewares/auth", () => ({
   workspaceAuthorizedMidddleware,
-  workspaceAdsReadMiddleware: vi.fn(),
+  workspaceAdsReadMiddleware,
   workspacePermissionMiddleware: (permission: string) => ({ permission }),
 }))
 
@@ -89,6 +94,9 @@ vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
 }))
 vi.mock("@chatbotx.io/business/ads-export", () => ({}))
 vi.mock("@chatbotx.io/business/ads-sync", () => ({ adsSyncService: {} }))
+vi.mock("@chatbotx.io/business/ads-not-running", () => ({
+  adsNotRunningService: { explain: mocks.explainNotRunning },
+}))
 vi.mock("@chatbotx.io/business/ads-campaign-tree", () => ({
   adsCampaignTreeService: {},
 }))
@@ -139,5 +147,32 @@ describe("adsAPI.listRules", () => {
       data: [{ id: "rule-1" }],
     })
     expect(mocks.listRules).toHaveBeenCalledWith(input)
+  })
+})
+
+describe("adsAPI.explainNotRunning", () => {
+  const explainPath = "/workspaces/{workspaceId}/ads/campaign-tree/explain"
+
+  test("needs a member who may read ads, scoped to the workspace of the input", () => {
+    const state = mocks.endpoints.get(explainPath)
+    expect(state?.middlewares.map(({ middleware }) => middleware)).toEqual([
+      workspaceAuthorizedMidddleware,
+      workspaceAdsReadMiddleware,
+    ])
+    for (const { workspaceMapper } of state?.middlewares ?? []) {
+      expect(workspaceMapper({ workspaceId: "ws-1" })).toBe("ws-1")
+    }
+  })
+
+  test("explains through the same service as the public procedure, with the workspace of the input", async () => {
+    mocks.explainNotRunning.mockResolvedValueOnce({ verdict: "noReasonFound" })
+    const input = { workspaceId: "ws-1", level: "ad", id: "30" }
+
+    const state = mocks.endpoints.get(explainPath)
+
+    await expect(state?.handler?.({ input })).resolves.toEqual({
+      verdict: "noReasonFound",
+    })
+    expect(mocks.explainNotRunning).toHaveBeenCalledWith(input)
   })
 })

@@ -4170,6 +4170,80 @@
         "minRoas": "最低ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "なぜ配信されていないのか",
+      "triggerAria": "{name} が配信されていない理由",
+      "title": "なぜ配信されていないのか",
+      "loading": "理由を読み込み中",
+      "listLabel": "理由（重要なものから順に）",
+      "error": {
+        "title": "理由を読み込めませんでした",
+        "body": "問題が発生しました。もう一度お試しください。"
+      },
+      "verdict": {
+        "notDelivering": "配信されていません。確認できた内容は次のとおりです。",
+        "noReasonFound": "保存済みのデータには配信を止めるものがないため、配信されている可能性があります。そうでない場合は広告マネージャで確認してください。"
+      },
+      "asOf": "広告アカウントの最後の同期（{date}）に基づく情報です。現在、ネットワークには何も問い合わせていません。",
+      "neverSynced": "まだ同期されていません。",
+      "severity": {
+        "blocking": "配信を止める",
+        "warning": "配信に影響する可能性あり",
+        "info": "メモ"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {キャンペーン：{name}} other {キャンペーン}}",
+        "adSet": "{hasName, select, yes {広告セット：{name}} other {広告セット}}",
+        "adGroup": "{hasName, select, yes {広告グループ：{name}} other {広告グループ}}",
+        "ad": "{hasName, select, yes {広告：{name}} other {広告}}",
+        "account": "{hasName, select, yes {広告アカウント：{name}} other {広告アカウント}}"
+      },
+      "detail": {
+        "notStarted": "開始 {date}",
+        "ended": "終了 {date}"
+      },
+      "reason": {
+        "deleted": "削除済み",
+        "archived": "アーカイブ済み",
+        "unlisted": "ネットワークの一覧に表示されなくなりました",
+        "switchedOff": "オフ",
+        "pausedAbove": "上位のキャンペーンまたは広告セットがオフです",
+        "childrenOff": "中のすべてがオフです",
+        "rejected": "審査で却下",
+        "inReview": "審査中",
+        "partlyApproved": "一部のみ承認",
+        "hasIssues": "ネットワークが問題を報告しています",
+        "billingInfoMissing": "請求情報がありません",
+        "accountDisabled": "広告アカウントが無効です",
+        "accountClosed": "広告アカウントが閉鎖されています",
+        "accessLost": "広告アカウントへのアクセスを失いました",
+        "balanceTooLow": "広告アカウントの残高が不足しています",
+        "notStarted": "まだ開始していません",
+        "ended": "終了しました",
+        "budgetUsedUp": "予算を使い切りました",
+        "learning": "学習期間中",
+        "budgetLimited": "予算により表示頻度が制限されています",
+        "syncStale": "こちらのコピーが古い可能性があります",
+        "noStoredDetail": "ネットワークが、ここでは説明できない状態を報告しています"
+      },
+      "action": {
+        "switchOn": "配信したいときにオンに戻してください。",
+        "fixReview": "広告マネージャで開き、審査の理由を確認して修正し、もう一度審査に送ってください。",
+        "waitReview": "ネットワークの審査が終わるまでお待ちください。",
+        "details": "広告マネージャで開き、ネットワークの報告内容を確認してください。",
+        "billing": "広告マネージャで支払い方法を追加してください。",
+        "account": "ネットワークのサポートに連絡するか、別の広告アカウントを使用してください。",
+        "balance": "広告アカウントに残高を追加してください。",
+        "reconnect": "接続から広告アカウントを再接続してください。",
+        "schedule": "今すぐ配信する場合は、広告マネージャでスケジュールを変更してください。",
+        "budget": "予算を増やすか、次の期間をお待ちください。",
+        "deleted": "再び配信することはできません。まだ必要な場合は新しく作成してください。",
+        "archived": "再び配信するには、広告マネージャで復元してください。",
+        "unlisted": "広告マネージャで確認してください。アーカイブまたは削除されている可能性があります。",
+        "learning": "学習中は大きな変更を避けてください。",
+        "sync": "広告アカウントをもう一度同期してから、再度確認してください。"
+      }
+    },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",
       "adAccountsReconnectBanner": "Meta広告アカウントへのアクセスが期限切れ、または取り消されました。広告レポートを引き続き確認するには、Facebook広告を再接続してください。",

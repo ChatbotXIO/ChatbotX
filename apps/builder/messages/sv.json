@@ -2488,6 +2488,80 @@
         "minRoas": "Lägsta ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "Varför körs den inte?",
+      "triggerAria": "Varför körs {name} inte?",
+      "title": "Varför körs detta inte?",
+      "loading": "Läser in orsaker",
+      "listLabel": "Orsaker, de viktigaste först",
+      "error": {
+        "title": "Orsakerna kunde inte läsas in",
+        "body": "Något gick fel. Försök igen."
+      },
+      "verdict": {
+        "notDelivering": "Den visas inte. Det här har vi hittat:",
+        "noReasonFound": "Inget vi har sparat stoppar den, så den kan köras. Om den inte gör det, kontrollera i annonshanteraren."
+      },
+      "asOf": "Baserat på den senaste synkroniseringen av ditt annonskonto, {date}. Inget begärs från nätverket nu.",
+      "neverSynced": "Inte synkroniserad än.",
+      "severity": {
+        "blocking": "Stoppar visningen",
+        "warning": "Kan påverka visningen",
+        "info": "Notering"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanj: {name}} other {Kampanj}}",
+        "adSet": "{hasName, select, yes {Annonsuppsättning: {name}} other {Annonsuppsättning}}",
+        "adGroup": "{hasName, select, yes {Annonsgrupp: {name}} other {Annonsgrupp}}",
+        "ad": "{hasName, select, yes {Annons: {name}} other {Annons}}",
+        "account": "{hasName, select, yes {Annonskonto: {name}} other {Annonskonto}}"
+      },
+      "detail": {
+        "notStarted": "Startar {date}",
+        "ended": "Slutade {date}"
+      },
+      "reason": {
+        "deleted": "Borttagen",
+        "archived": "Arkiverad",
+        "unlisted": "Listas inte längre av nätverket",
+        "switchedOff": "Avstängd",
+        "pausedAbove": "Avstängd av en kampanj eller annonsuppsättning ovanför",
+        "childrenOff": "Allt i den är avstängt",
+        "rejected": "Avvisad i granskningen",
+        "inReview": "Under granskning",
+        "partlyApproved": "Endast delvis godkänd",
+        "hasIssues": "Nätverket rapporterar ett problem",
+        "billingInfoMissing": "Faktureringsuppgifter saknas",
+        "accountDisabled": "Annonskontot är inaktiverat",
+        "accountClosed": "Annonskontot är stängt",
+        "accessLost": "Vi har förlorat åtkomsten till annonskontot",
+        "balanceTooLow": "Saldot på annonskontot är för lågt",
+        "notStarted": "Har inte startat än",
+        "ended": "Avslutad",
+        "budgetUsedUp": "Budgeten är slut",
+        "learning": "I inlärningsfasen",
+        "budgetLimited": "Budgeten begränsar hur ofta den visas",
+        "syncStale": "Vår kopia kan vara föråldrad",
+        "noStoredDetail": "Nätverket rapporterar ett tillstånd vi inte kan förklara här"
+      },
+      "action": {
+        "switchOn": "Slå på den igen när du vill att den ska köras.",
+        "fixReview": "Öppna den i annonshanteraren, läs granskningsorsaken, ändra den och skicka den till granskning igen.",
+        "waitReview": "Vänta tills nätverket har slutfört granskningen.",
+        "details": "Öppna den i annonshanteraren för att se vad nätverket rapporterar.",
+        "billing": "Lägg till en betalningsmetod i annonshanteraren.",
+        "account": "Kontakta nätverkets support eller använd ett annat annonskonto.",
+        "balance": "Lägg till pengar på annonskontot.",
+        "reconnect": "Anslut annonskontot igen under Anslutningar.",
+        "schedule": "Ändra schemat i annonshanteraren om den ska köras nu.",
+        "budget": "Höj budgeten eller vänta till nästa period.",
+        "deleted": "Den kan inte köras igen. Skapa en ny om du fortfarande behöver den.",
+        "archived": "Återställ den i annonshanteraren för att köra den igen.",
+        "unlisted": "Kontrollera i annonshanteraren: den kan vara arkiverad eller borttagen.",
+        "learning": "Undvik stora ändringar medan den lär sig.",
+        "sync": "Synkronisera annonskontot igen och titta sedan igen."
+      }
+    },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",
       "adAccountsReconnectBanner": "Åtkomsten till ditt Meta-annonskonto har gått ut eller återkallats. Anslut Facebook Ads igen för att fortsätta se annonsrapporter.",

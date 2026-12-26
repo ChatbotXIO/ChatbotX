@@ -132,6 +132,7 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
       pathAndMethodToCommandName("/v1/ads/campaigns", "GET"),
       pathAndMethodToCommandName("/v1/ads/campaigns", "POST"),
       pathAndMethodToCommandName("/v1/ads/campaign-tree", "GET"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree/explain", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "POST"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules/{id}", "GET"),
@@ -147,6 +148,7 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
     expect(new Set(names).size).toBe(names.length)
     expect(names).toContain("ads:create-campaign")
     expect(names).toContain("ads:campaign-tree")
+    expect(names).toContain("ads:campaign-tree-explain")
     expect(names).toContain("ads:create-conversion-rule")
     expect(names).toContain("ads:update-conversion-rule")
     expect(names).toContain("ads:delete-conversion-rule")

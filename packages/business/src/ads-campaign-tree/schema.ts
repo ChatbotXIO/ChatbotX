@@ -122,6 +122,11 @@ const treeAccountSchema = z.object({
     .describe(
       "`accessLost`: we cannot read the account now; what is shown is the last copy.",
     ),
+  status: z
+    .enum(advertisingEntityStatuses.options)
+    .describe(
+      "The state of the ad account itself (`disabled`, `closed`, `withIssues`, `inReview`, `rejected`, `active`, `other` when the network word is not one we read); a campaign of an account that cannot deliver is not running whatever its own status says.",
+    ),
 })
 
 const budgetKinds = z.enum(["daily", "lifetime", "shared", "none"])

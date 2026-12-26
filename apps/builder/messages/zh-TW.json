@@ -4773,6 +4773,80 @@
         "minRoas": "最低 ROAS"
       }
     },
+    "notRunning": {
+      "trigger": "為什麼沒有刊登？",
+      "triggerAria": "為什麼 {name} 沒有刊登？",
+      "title": "為什麼沒有刊登？",
+      "loading": "正在載入原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "無法載入原因",
+        "body": "發生錯誤。請再試一次。"
+      },
+      "verdict": {
+        "notDelivering": "它沒有在刊登。我們發現：",
+        "noReasonFound": "我們儲存的資料中沒有任何內容阻止它，所以它可能正在刊登。如果沒有，請到廣告管理員檢查。"
+      },
+      "asOf": "依據廣告帳號最近一次同步（{date}）。現在不會向廣告平台發出任何要求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止刊登",
+        "warning": "可能影響刊登",
+        "info": "備註"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {廣告活動：{name}} other {廣告活動}}",
+        "adSet": "{hasName, select, yes {廣告組合：{name}} other {廣告組合}}",
+        "adGroup": "{hasName, select, yes {廣告群組：{name}} other {廣告群組}}",
+        "ad": "{hasName, select, yes {廣告：{name}} other {廣告}}",
+        "account": "{hasName, select, yes {廣告帳號：{name}} other {廣告帳號}}"
+      },
+      "detail": {
+        "notStarted": "開始於 {date}",
+        "ended": "結束於 {date}"
+      },
+      "reason": {
+        "deleted": "已刪除",
+        "archived": "已封存",
+        "unlisted": "廣告平台不再列出",
+        "switchedOff": "已關閉",
+        "pausedAbove": "被上層廣告活動或廣告組合關閉",
+        "childrenOff": "其中所有內容都已關閉",
+        "rejected": "審核遭拒",
+        "inReview": "審核中",
+        "partlyApproved": "僅部分通過審核",
+        "hasIssues": "廣告平台回報了問題",
+        "billingInfoMissing": "缺少帳單資訊",
+        "accountDisabled": "廣告帳號已停用",
+        "accountClosed": "廣告帳號已關閉",
+        "accessLost": "我們失去了廣告帳號的存取權",
+        "balanceTooLow": "廣告帳號餘額過低",
+        "notStarted": "尚未開始",
+        "ended": "已結束",
+        "budgetUsedUp": "預算已用完",
+        "learning": "處於學習階段",
+        "budgetLimited": "預算限制了顯示頻率",
+        "syncStale": "我們的副本可能已過時",
+        "noStoredDetail": "廣告平台回報了我們在此無法解釋的狀態"
+      },
+      "action": {
+        "switchOn": "想讓它刊登時，請重新開啟。",
+        "fixReview": "在廣告管理員中開啟，閱讀審核原因，修改後重新送審。",
+        "waitReview": "請等待廣告平台完成審核。",
+        "details": "在廣告管理員中開啟，查看廣告平台的回報。",
+        "billing": "在廣告管理員中新增付款方式。",
+        "account": "聯絡廣告平台支援，或使用其他廣告帳號。",
+        "balance": "為廣告帳號儲值。",
+        "reconnect": "在「連結」中重新連結廣告帳號。",
+        "schedule": "如果現在就要刊登，請在廣告管理員中修改排程。",
+        "budget": "提高預算，或等待下一個週期。",
+        "deleted": "無法再次刊登。如果仍需要，請新建一個。",
+        "archived": "在廣告管理員中還原，即可再次刊登。",
+        "unlisted": "請在廣告管理員中檢查：它可能已被封存或刪除。",
+        "learning": "學習期間避免大幅更動。",
+        "sync": "再次同步廣告帳號，然後重新查看。"
+      }
+    },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",
       "adAccountsReconnectBanner": "Meta 廣告帳號的存取權限已過期或被撤銷。請重新連線 Facebook Ads 以繼續查看廣告報表。",

@@ -61,9 +61,12 @@ const row = (over: Partial<TreeEntityRow> = {}): TreeEntityRow => ({
     currency: "USD",
     timezone: "UTC",
     lifecycle: "active",
+    status: "active",
   },
   campaignKey: null,
   adSetKey: null,
+  campaignId: null,
+  adSetId: null,
   settings: {
     dailyBudget: "25.000000000",
     lifetimeBudget: null,
@@ -240,6 +243,7 @@ describe("adsCampaignTreeService.list", () => {
         currency: "USD",
         timezone: "UTC",
         lifecycle: "active",
+        status: "active",
       },
     ])
 
