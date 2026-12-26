@@ -127,6 +127,9 @@ const setup = async (
     account: seed.account?.map((row) => ({ ...row })) ?? [],
     session: seed.session?.map((row) => ({ ...row })) ?? [],
     verification: [] as Row[],
+    oauthRefreshToken: [] as Row[],
+    oauthAccessToken: [] as Row[],
+    oauthConsent: [] as Row[],
   }
   const adapter = memoryAdapter(store)(config as never)
   const realBefore = config.databaseHooks?.account?.create
@@ -198,7 +201,6 @@ describe("claimUnverifiedAccountBeforeLink through the real internal adapter", (
     vi.stubEnv("NEXT_PUBLIC_BUILDER_URL", "https://app.example.com")
     vi.stubEnv("NEXT_PUBLIC_BROKER_URL", "https://broker.example.com")
     vi.stubEnv("BETTER_AUTH_SECRET", "test-secret")
-    vi.stubEnv("NEXT_PHASE", "phase-production-build")
   })
 
   test("linking Google into an unverified user removes its credential row and inserts the Google row", async () => {
