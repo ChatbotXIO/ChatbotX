@@ -91,6 +91,8 @@ vi.mock("@/lib/orpc/orpc", () => ({
       getAttributedAds: mocks.getAttributedAds,
       getViewPreferences: mocks.getViewPreferences,
       updateViewPreferences: mocks.updateViewPreferences,
+      // No open attention item: the Needs attention card renders nothing.
+      listAttention: vi.fn().mockResolvedValue({ data: [], nextCursor: null }),
     },
     integrationFacebookAdsAPI: {
       listAdAccounts: vi.fn().mockResolvedValue({ data: [] }),
@@ -1652,6 +1654,7 @@ describe("AdsOverviewView", () => {
         <QueryClientProvider client={queryClient}>
           <NuqsTestingAdapter searchParams="adAccountId=act_1">
             <AdsOwnNumbersOverview
+              canManage
               inboxOptions={[]}
               workspaceCreatedAt={WORKSPACE_CREATED_AT}
               workspaceId="ws-1"

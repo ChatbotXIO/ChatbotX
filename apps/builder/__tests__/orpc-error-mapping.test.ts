@@ -270,3 +270,28 @@ describe("mapKnownOrpcErrors — Conversions errors", () => {
     )
   })
 })
+
+describe("adAccountNotReady through the real interceptor", () => {
+  test("keeps data.reason, which the dialogs read to show the translated text", async () => {
+    const { adAccountNotReadyException } = await import(
+      "@chatbotx.io/business/errors"
+    )
+    const { adAccountNotReadyReason } = await import(
+      "@/features/ads-campaign/lib/ad-account-blocker"
+    )
+
+    let mapped: unknown
+    try {
+      mapKnownOrpcErrors(adAccountNotReadyException("noPaymentMethod"))
+    } catch (caught) {
+      mapped = caught
+    }
+
+    expect(mapped).toMatchObject({
+      code: "adAccountNotReady",
+      status: 422,
+      data: { reason: "noPaymentMethod" },
+    })
+    expect(adAccountNotReadyReason(mapped)).toBe("noPaymentMethod")
+  })
+})

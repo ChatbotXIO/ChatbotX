@@ -11,6 +11,11 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core"
 import {
+  buildAdBillingHoldCondition,
+  buildAdBillingUnknownCondition,
+  META_AD_BILLING_STATUSES,
+} from "../partials/ads-attention"
+import {
   type AdvertisingAccessStatus,
   type AdvertisingAccountLifecycle,
   type AdvertisingAuthorizationKind,
@@ -473,6 +478,21 @@ export const advertisingAdModel = pgTable(
       .where(
         sql`${table.status} IN ('rejected', 'withIssues') AND ${table.tombstonedAt} IS NULL`,
       ),
+    // The inventory's billing coverage (Stage 2 PR 2): a live Meta ad waiting for billing, and one of a status the
+    // rules do not know. Usually empty, so the check after each pass is an index probe, not a scan of the account.
+    // A network that gains an ad billing signal in `AD_BILLING_STATUSES` adds its own pair.
+    index("AdvertisingAd_meta_billing_hold_idx")
+      .on(table.advertisingAccountId)
+      .where(
+        sql.raw(buildAdBillingHoldCondition("meta", META_AD_BILLING_STATUSES)),
+      ),
+    index("AdvertisingAd_meta_billing_unknown_idx")
+      .on(table.advertisingAccountId)
+      .where(
+        sql.raw(
+          buildAdBillingUnknownCondition("meta", META_AD_BILLING_STATUSES),
+        ),
+      ),
   ],
 )
 
@@ -494,6 +514,9 @@ export const advertisingSyncStateModel = pgTable(
     queueToken: text(),
     // When a queued pass is taken as lost (its job vanished) and queued again with the same token.
     queueExpiresAt: timestampColumn(),
+    // When the row became queued; kept across redrives of a lost job (unlike `queueExpiresAt`),
+    // cleared by a claim: a pass queued for long is stranded work (no worker takes it).
+    queuedSince: timestampColumn(),
     claimToken: text(),
     lastHeartbeatAt: timestampColumn(),
     attempts: integer().notNull().default(0),
@@ -507,6 +530,12 @@ export const advertisingSyncStateModel = pgTable(
     // Why the last pass was postponed (`lastErrorCategory` = throttled): our budget, the
     // network's throttle or our unreachable budget store. Null otherwise.
     waitReason: text().$type<AdvertisingSyncWaitReason>(),
+    // Failure evidence kept until a pass reads the account again (genuine recovery, recorded as
+    // `AdsAttentionAccount.lastReadRevision`): a failed pass or a stalled worker sets it BEFORE the
+    // scheduler queues the account again, so a requeue or a later throttle never erases it.
+    // `failureReasonCode` is the category, or `stalled`.
+    failingSince: timestampColumn(),
+    failureReasonCode: text(),
     currentGeneration: integer().notNull().default(0),
     // Objects the last complete pass saw (campaigns + ad sets + ads).
     lastObjectCount: integer(),

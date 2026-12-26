@@ -5905,6 +5905,45 @@
         "title": "Edit tracking link",
         "saved": "Link saved"
       }
+    },
+    "attention": {
+      "title": "Needs attention",
+      "loadFailed": "Couldn't load what needs attention.",
+      "openedAt": "Found {time}",
+      "openAdsManager": "Open Ads Manager",
+      "showAll": "Show all",
+      "showLess": "Show fewer",
+      "levels": {
+        "account": "Ad account",
+        "campaign": "Campaign",
+        "adSet": "Ad set",
+        "adGroup": "Ad group",
+        "ad": "Ad"
+      },
+      "reasons": {
+        "reconnect": "We can't reach this ad account anymore. Reconnect it to keep alerts and sync working.",
+        "accountUnavailable": "This ad account can't run ads right now.",
+        "paymentBlocker": "This ad account has no payment method, so its ads can't run.",
+        "billingWarning": "This ad account has a billing problem.",
+        "rejected": "This ad was rejected, so it won't run.",
+        "deliveryIssue": "This has a delivery issue, so it may not run until the issue is fixed.",
+        "syncFailing": "We couldn't sync this ad account lately. We keep trying on our own.",
+        "metaDisabled": "Meta disabled this ad account.",
+        "metaRiskReview": "Meta is reviewing this ad account.",
+        "closing": "This ad account is closing.",
+        "closed": "This ad account is closed.",
+        "googleSuspended": "Google suspended this ad account.",
+        "canceled": "This ad account was canceled.",
+        "unsettled": "This ad account has an unpaid balance.",
+        "pendingSettlement": "A payment on this ad account is pending.",
+        "gracePeriod": "This ad account is in its payment grace period.",
+        "adsPendingBilling": "Some ads are waiting for billing information."
+      },
+      "banner": {
+        "dismiss": "Hide this notice",
+        "showMore": "{count, plural, one {Show # more ad account} other {Show # more ad accounts}}",
+        "loadFailed": "Couldn't check your ad accounts for problems."
+      }
     }
   },
   "googleSheets": {
@@ -8317,7 +8356,44 @@
         "notFound": "This delivery is no longer available. Deliveries are kept for 3 days."
       }
     },
-    "editorDescription": "Choose which events are sent and where. Every delivery is signed."
+    "editorDescription": "Choose which events are sent and where. Every delivery is signed.",
+    "adsAttention": {
+      "title": "Ads need attention",
+      "readOnly": "This condition is managed through the API (webhooks.update). Saving this page keeps it unchanged.",
+      "invalid": "This condition could not be read. Fix it through the API (webhooks.update) or remove it.",
+      "events": {
+        "label": "Events",
+        "opened": "Opened",
+        "resolved": "Resolved"
+      },
+      "networks": {
+        "label": "Ad networks",
+        "all": "All ad networks",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Ad accounts",
+        "all": "All ad accounts"
+      },
+      "kinds": {
+        "label": "Issues",
+        "all": "All issues",
+        "accountUnavailable": "Account unavailable",
+        "billingWarning": "Billing warning",
+        "paymentBlocker": "No payment method",
+        "rejected": "Ad rejected",
+        "deliveryIssue": "Delivery issue",
+        "reconnect": "Reconnect needed",
+        "syncFailing": "Sync failing"
+      },
+      "history": {
+        "opened": "Ads attention opened",
+        "resolved": "Ads attention resolved",
+        "summary": "Ads attention summary"
+      }
+    }
   },
   "reflinks": {
     "title": "Entry Point Links",
@@ -12963,6 +13039,18 @@
     "deleteConfirm": {
       "title": "Delete “{name}”?",
       "description": "ChatbotX will ask Meta to delete this campaign, ad set and ad. This cannot be undone.\nThe record in ChatbotX is kept: it shows “Deleting”, or the reason if Meta refuses to delete."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "This ad account has no payment method, so its ads can't run. Add one in Meta billing, then check again.",
+      "noAdvertiseAccess": "You can only view reports on this ad account, not create ads. Ask an admin of the ad account to give you the Advertise permission, then check again.",
+      "unsettled": "This ad account has an unpaid balance. Settle it in Meta billing, then check again.",
+      "disabled": "Meta disabled this ad account. Review it in Ads Manager.",
+      "inReview": "Meta is reviewing this ad account. Try again when the review ends.",
+      "closed": "This ad account is closed or closing, so it can't run ads. Pick another ad account.",
+      "unavailable": "This ad account can't run ads right now. Check its status in Ads Manager.",
+      "openBilling": "Open Meta billing",
+      "recheck": "Check again",
+      "recheckFailed": "Couldn't check the ad account. Try again."
     }
   },
   "accountFields": {

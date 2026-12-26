@@ -222,6 +222,10 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/webhooks/{id}/signing-secret": "webhooks:signing-secret:get",
   "POST /v1/webhooks/{id}/signing-secret/rotate":
     "webhooks:signing-secret:rotate",
+  // The transitions of one attention summary (it would derive `webhooks:events:list`,
+  // which reads as every event of the webhook).
+  "GET /v1/webhooks/{id}/attention-summaries/{summaryId}/events":
+    "webhooks:attention-summary:events",
   // Ads reporting: `ads ad-accounts` is already the group of
   // `GET /v1/ads/{channel}/ad-accounts` (`ads ad-accounts list <channel>`),
   // which would swallow the all-accounts read; the DELETE is a verb on the
@@ -231,6 +235,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "ads:disconnect-reporting-connection",
   // A verb on the workspace's TikTok authorization, not a read of a sub-resource.
   "DELETE /v1/ads/tiktok-connection": "ads:disconnect-tiktok-ads",
+  // A check of one ad account, named like its sibling `ads:sync-ad-account`
+  // (it would derive `ads:ad-accounts-check`).
+  "GET /v1/ads/ad-accounts/check": "ads:check-ad-account",
   // Zalo personal: verbs on an account / a QR login, not sub-resources (they
   // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
   "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",

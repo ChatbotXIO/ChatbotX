@@ -463,6 +463,30 @@ unchanged (`docs/ads-conversion-tracking.md`).
     offsets: 1 for `OFFSET_ONE_CURRENCIES`, else 100) and stores and compares the minor units, so the idempotency
     check sees the same request. More decimals than the currency has answers `partnershipBudgetInvalid` (422),
     never a rounded budget. The dialog types the amount (`dailyBudgetAmount` in its sessionStorage draft).
+  - **Ad account readiness (both create paths).** Before the first Meta write, `assertAdAccountReady`
+    (`messaging-ads/create-steps.ts`) reads the ad account fresh (`forceRefresh`, so a seller who just added a
+    payment method is not blocked by the cache) and `adAccountBlockerOf` (`messaging-ads/account-blocker.ts`)
+    answers why it cannot run a new ad, or null. It runs on every create and retry of a Click-to-Message and a
+    partnership ad (an idempotent replay of an ad that already exists is not checked), before the operation row
+    is written, so nothing is left half-created on Meta. A blocked account throws `adAccountNotReady` (422,
+    `data.reason`). Reasons: `disabled` (2), `unsettled` (3), `inReview` (7), `closed` (100, 101), `unavailable`
+    (any other code), all from `account_status` through `ACCOUNT_STATUS_BY_PROVIDER_CODE`
+    (`ads-analytics/account-status.ts`, shared with the reporting list); then `noAdvertiseAccess` and
+    `noPaymentMethod`. Meta's Ad Account reference: ads "can be running or in review only if the ad account status
+    is in 1 - active, 8 - pending settlement, 9 - in grace period", so 1, 8 and 9 pass. `noAdvertiseAccess` is
+    `user_tasks` without `ADVERTISE` or `MANAGE` (Meta's "Ad Account, Assigned Users": ADVERTISE is "create ads
+    using the funding source", ANALYZE alone only runs reports); Meta does not send `funding_source` to such a
+    user (seen live 2026-12-25), so its absence is never read as a missing payment method. `noPaymentMethod` is
+    `funding_source` absent while `user_tasks` has `ADVERTISE` or `MANAGE`; without `user_tasks` the payment
+    method is unknown and never blocks. Both fields come in the same `getAdAccountDetails` call, no extra request
+    (`funding_source_details` is not used: it needs the MANAGE task). Seen live, Meta's docs say creation is allowed: the reference says that without a payment method
+    "it will still be possible to create ads but these ads will get no delivery", yet creating a partnership ad
+    on such an account failed with a payment-method error (2026-12-25; third-party code reports #100 subcode
+    1359188 on POST /ads, which Meta does not document). The check follows what we saw live. `ads.getCampaignAdAccountDetails`
+    (and the builder's `getAdAccountDetails`) return `blocker`; the dialog and the wizard show a translated alert
+    (with a link to `https://business.facebook.com/billing_hub` for `noPaymentMethod` and `unsettled`; the
+    per-account billing URL is not documented, so it is not guessed, and a "Check again" button re-reads the
+    account), disable create, and map a late `adAccountNotReady` to the same text.
   - **Not-ready reasons** are translated and never Meta's English text: an `eligibility_errors[].code` the Content
     Discovery page names (today only `REEL_CAN_NOT_BE_BOOSTED_COPY_RIGHTED_MUSIC`) first, then the permission
     status, then a generic reason. A picked post fills an empty Name with "Hợp tác @creator dd/mm".
@@ -1122,6 +1146,185 @@ reader of "which account owns this ad" (a parity check compares the two; see `do
 
 `ads.listReportingAdAccounts` keeps its Meta-only `data` and adds `lastSyncedAt` and `syncHealth` to each item,
 plus `otherNetworks` (the synced Google and TikTok accounts). Builder twins: `features/ads/api/sync.ts`.
+
+## Needs attention (Stage 2, alerts)
+
+Code: `packages/business/src/ads-attention/` (rules, writers, health scanner, maintenance), repositories
+`packages/database/src/repositories/ads-attention/` (gate, items), tables `AdsAttentionItem`, its outbox
+`AdsAttentionEvent`, waiting changes `AdsAttentionChange` and per-account state `AdsAttentionAccount`.
+
+- **Who writes what.** Each kind has one writer, which computes it for what it just wrote: discovery
+  (`accountUnavailable` and its billing share, in the transaction that writes the accounts), the inventory run
+  (`rejected`, `deliveryIssue` and its billing share, in the transaction that writes the pass, fenced by the run's
+  claim) and the health scanner (`syncFailing`, `reconnect`). Nothing reads the inventory back to rebuild a picture.
+- **One gate per ad account.** A transaction-scoped advisory lock on `(workspace, network, account key)` is taken
+  before any row lock by every writer of the account: inventory claim, write and settle, the sync scheduler (without
+  waiting: a busy account is picked next scan), manual requests and cancels, discovery (in claim-fenced transactions
+  of at most 200 accounts, sorted gates; the completion bookkeeping is written last), account deletion (without
+  waiting; every slice rechecks under the gate and the row lock that the account is still deleted past its
+  retention), report-usage stamps (oldest stamp first, 200 per batch, without waiting: a busy account is skipped and
+  the Redis debounce window is released so the next read stamps it), the health scanner (without waiting) and the
+  live payment observation (without waiting). It works when the account row
+  does not exist yet or any more. Lock order: discovery rows, the workspace purge fence, gates, account rows,
+  `AdsAttentionAccount`, `AdsAttentionChange`, `AdsAttentionItem`, `AdsAttentionEvent`.
+- **Workspace purge.** Every gate is taken after the workspace's purge fence
+  (`workspaceRepository.lockWorkspaceForChildWrite`) and reports whether the purge started; a writer then writes no
+  attention row (an insert after the purge drained these tables would refill them; updates and deletes of existing rows
+  need no fence): the sync paths keep writing their sync state but mark nothing due, the change drain applies nothing,
+  the health check of such an account is `skipped` (and the due scan does not pick it), the live payment observation
+  writes nothing, and an account's deletion leaves it to the purge.
+- **Order is a revision, never a clock.** Every item write takes a revision from the account's counter
+  (`AdsAttentionAccount.revision`) under the gate; events carry it (`itemRevision`). `lastObservedAt` is metadata.
+- **Item.** One row per `(workspace, network, ad account, subject, kind)`; `subjectKey` is `account` or
+  `<level>:<key>` (`campaign`, `adSet`, `ad`). `episodeId` changes when a resolved item opens again; every real
+  transition writes one outbox row in the same transaction (a retry adds none). The outbox row keeps the support
+  evidence of the transition: `reasonCode` (the opening's reason; a resolution keeps the reason it ends) and `source`
+  (`discovery`, `inventory`, `healthScanner`, `liveCheck`, `deletion`).
+- **Verdicts are tri-state** (`failing`, `healthy`, `unknown`). Only `healthy` resolves; a value the rules do not know (a
+  new Meta status, Google `UNKNOWN`/`UNSPECIFIED`, a missing value) is `unknown` and leaves the item as it is.
+- **Inventory pass.** A stored object is judged by the rules; an object the pass tombstoned (two complete misses 24 h
+  apart) is confirmed absent, so healthy; an object the pass read but could not store (unknown parent) or did not see
+  gives no verdict. An object the pass listed but could not store is never marked missed or tombstoned and loses an
+  earlier miss mark (it was observed; a storage gap is no evidence of absence). A cut pass may open problems but never resolves one by absence. The pass writes only changes to
+  `AdsAttentionChange` (a new or different failure; a healthy verdict for an open item or one with a change waiting);
+  the run applies them after its settlement in transactions of 200, oldest revision first; what a dead run leaves is
+  applied by the health scanner (the pass marks the account due 2 minutes later).
+- **Billing** has two shares on `AdsAttentionAccount`, each written only by its writer: the item is failing when either
+  fails, healthy only when both are healthy, else unchanged. Discovery's share is the account status; the inventory's
+  is read from the stored live ads after the pass is written: failing while one waits for billing (also one the pass
+  no longer listed but that is not tombstoned yet: it keeps its evidence until confirmed absent or seen clear), healthy
+  only from a complete pass with every listed ad stored and every live ad of a known clear status, else unknown. The
+  two checks are probes of partial indexes (`AdvertisingAd_meta_billing_hold_idx`, `_unknown_idx`, defined from
+  `AD_BILLING_STATUSES` with the same condition text as the query), so the healthy answer reads no ad row; the
+  attention part of the pass runs under a 10 s statement timeout.
+- **Health scanner** (`adsAttentionScan`, every 2 minutes, 90 s budget): no cursor. Every sync-state change that can
+  alter sync health (a pass queued or claimed, a stalled run requeued, a settlement, a cancel, a retire) and every discovery write
+  (access, lifecycle, plan) marks the account due (`AdsAttentionAccount.healthCheckDueAt`) in its own transaction; the
+  scanner takes due accounts oldest first, rechecks the due time under the gate, and stores the next deadline it found
+  (a heartbeat, a queue, a schedule; a minute when changes still wait, rechecked under that gate). A busy gate or a
+  failed check is retried a minute later, through a deferral that skips a locked row; every scanner, deferral and
+  drain transaction runs under a 5 s statement, 2 s lock and 5-10 s `transaction_timeout` (the hard stop); a drain
+  transaction also stops taking changes after 2 s and commits the prefix it applied (the normal end). No backfill: an
+  existing account gets its row and due mark from its next sync or discovery write (discovery touches every account
+  at least every 6 hours), a failing one its evidence from its next failed pass, a queued one its `queuedSince` when
+  its lost job is redriven (10 minutes).
+  - `syncFailing`: a run without heartbeat for 15 minutes, work queued more than 30 minutes (`queuedSince`, kept across
+    redrives of a lost job), failure evidence (`failingSince` / `failureReasonCode`: a failed pass `transient`,
+    `permission`, `invalidRequest`, `unknown`, or `stalled`, written by the scheduler before it requeues the run, so the
+    requeue or a later throttle never erases it), or an idle account past its schedule by max(1 h, 2 cadences). It
+    resolves only on genuine recovery: no evidence left and a pass read the account after the item's last write, by
+    revision (`AdsAttentionAccount.lastReadRevision`, taken under the gate when the pass settles), never by clocks; a
+    queue or a claim alone keeps it. Unknown without a sync state or while the network's sync is off; an
+    account that is not active (not selected, access lost) is not failing.
+  - `reconnect`: no active access path left and one was lost needing a reconnect (discovery records it on the path) or
+    the last pass said so; or every active path's connection is stored as needing a reconnect, read under the gate
+    with no network call (`authorization-state.ts`, one reader per authorization kind: Meta's Ads-wide and
+    Click-to-Message connections by their row status and stored token, the same rule Connections shows; Google
+    `needs_reauth`; TikTok unknown, its token never expires and has no state). An unknown state, or an account with more
+    than 20 active paths, never opens it. Resolved once no rule says so. Needs no sync state. A connection that expires
+    later makes its expiry the next check. A connection that turns unusable or usable again marks the accounts it
+    reaches due right after its own write (`health-due.ts`: Meta `markInvalidIfUnchanged` and reconnects of the Ads-wide
+    and Click-to-Message connections; a Google Ads `Connection` changing between active and not active through the
+    connection engine), in pages of 200 under the purge fence, so `reconnect` opens or resolves at the next scan
+    (about 2 minutes) with no sync or discovery running. TikTok has no stored invalid state (only the sync's evidence).
+    TikTok's Connections status reads `reconnectRequired` from the same access evidence, so the two never disagree.
+- **Deletion.** An account's bounded deletion (`deleteAccountSlice`) drains its waiting changes first, then resolves
+  its open items (with outbox rows, `source: deletion`), under its gate, before the account row goes; the counter row
+  stays, so the same key created again starts clean with increasing revisions. While the switch is off the attention
+  state is not drained: the account's inventory rows still go, its row waits (not counted as maintenance backlog).
+- **`paymentBlocker`** (account) comes only from a live read of a Meta ad account (the one the ad wizard, the ad create
+  path and `ads.checkAdAccount` make, on a cache miss or a forced refresh; `getCachedMessagingAdAccountDetails`):
+  opened when the payment method is confirmed missing (the user may advertise, `user_tasks` ADVERTISE or MANAGE, and
+  Meta sent no `funding_source`: owner decision 12, the `noPaymentMethod` rule), resolved when it is confirmed present,
+  never touched when unknown (no `user_tasks`, or a report-only user Meta hides the field from). Written best effort
+  in one short transaction under the fence and the gate (a busy gate skips it until the next live read), only for an
+  account the inventory holds.
+- **Rules** (`classification.ts`, one entry per network):
+
+| Kind | Meta | Google | TikTok |
+|---|---|---|---|
+| `accountUnavailable` | `account_status` 2, 7, 100, 101 (healthy: 1, 3, 8, 9) | customer `SUSPENDED`, `CANCELED`, `CLOSED` (healthy: `ENABLED`) | off |
+| `billingWarning` (account only) | discovery: `account_status` 3, 8, 9 (healthy: 1); inventory: an ad `PENDING_BILLING_INFO` (healthy: a complete pass where every ad was stored with a known status and none waits) | none (no documented signal: always unknown) | off |
+| `rejected` (ad) | `DISAPPROVED` | `approval_status` `DISAPPROVED` (healthy: `APPROVED`, `APPROVED_LIMITED`, `AREA_OF_INTEREST_ONLY`) | off |
+| `deliveryIssue` | any object `WITH_ISSUES` (reason: first `issues_info` code) | campaign `primary_status` `NOT_ELIGIBLE`, `MISCONFIGURED` (reason: first `primary_status_reasons`; `LIMITED` serves) | off |
+
+  TikTok rules are written down but off until seen on a real payload. Google rules are docs only, not checked on a real
+  account.
+- **Not checked / not built** (the inventory does not read them): Meta `disable_reason`, `spend_cap`, `funding_source`
+  in the sync (`paymentBlocker` comes only from live account reads); Google payment signal; TikTok advertiser status,
+  balance and review fields in live payloads.
+- **Maintenance** (inside the hourly `adsSyncMaintenance`, own step), each step with its own budget: deletes resolved
+  items 30 days after `resolvedAt` and dispatched outbox rows 7 days after `dispatchedAt` (an undispatched row is never
+  deleted). No gate: a writer that finds a resolved row gone opens a new episode, the same as reopening it.
+- **Switch**: `ADS_ATTENTION_ENABLED` (default **on**, nothing to configure; read with `parseEnvBool`, so it also reads
+  right when env validation is skipped) is an emergency off switch: the writers, the live payment observation and the
+  health scanner stop opening and resolving items, the inventory run and the scanner apply no waiting change (they
+  wait as they are), and account deletion keeps the attention state (and the account row); retention keeps running.
+  Changes an inventory pass saw while it was off are not recorded; the next pass after it is on again records them.
+
+### Needs attention webhooks (`adsAttention` condition)
+
+A webhook with an `adsAttention` condition receives `attention_opened`, `attention_resolved` and storm
+`attention_summary` events (contract, payloads and storm rules: `docs/outbound-webhooks.md`, "Ads attention events";
+runbook: `docs/ads-operations.md`, "Needs attention webhooks"). Code: `packages/business/src/ads-attention/
+{webhook-dispatch.ts,webhook-payload.ts}`, `packages/business/src/webhook/{ads-attention-condition.ts,
+ads-attention-summary.ts}`, repository `repositories/ads-attention/webhook-repository.ts`, tables
+`AdsAttentionWebhookSummary` / `AdsAttentionWebhookSummaryMember` (purged before the outbox).
+
+- **Hand-off.** The outbox row is the unit: one transaction locks it (`FOR UPDATE SKIP LOCKED`, the lock is the lease),
+  routes it to each subscribed webhook, records the deliveries with the shared `recordWebhookDeliveries`, and sets
+  `dispatchedAt`/`dispatchOutcome`; a crash commits none of it. No per-recipient ledger is needed, and the recorder's
+  1-day dedupe window is never relied on. Lock order: Workspace purge fence (KEY SHARE) -> outbox row -> window rows (by
+  webhook id) -> member insert -> `WebhookDelivery`. The dispatcher never takes the account gate: it reads no item or
+  account row; the parent snapshot (`suppressedByEpisodeId`) is written by the producer under the gate.
+- **Recipients.** Frozen on the outbox row in the producer's transaction (`recipientWebhookIds`): the webhooks whose
+  active, not disabled `adsAttention` condition selects the transition then, matched in one SQL statement (the one
+  matching rule). The dispatcher hands off to that set only, skipping webhooks since deleted, turned off or disabled;
+  condition edits never change who receives a written transition.
+- **Parents.** A child (`<level>:<key>`) `rejected`/`deliveryIssue` opening written while the account has an open
+  `accountUnavailable` or `reconnect` item stores that item's episode; webhooks get it in the summary (`reason`
+  `parent`), matching what `ads.listAttention` hides. A parent's own resolution is sent as itself; children are never
+  resolved or reopened for it.
+- **Windows.** Per webhook and ad account, 5-minute windows aligned on the database clock at hand-off: 20 openings go
+  alone, the rest join the window's summary; a resolution follows its opening (summarized opening -> summary). A
+  resolution waits until its opening is handed off. A window is sealed after its end in one transaction (payload kept,
+  one `attention_summary` delivery); a hand-off that finds its window sealed retries in the next one.
+
+### Needs attention API (`ads.listAttention`, `ads.checkAdAccount`)
+
+| Procedure | Route | Token scope | Notes |
+|-----------|-------|-------------|-------|
+| `ads.listAttention` | `GET /v1/ads/attention` | `ads` | Open items, newest first (`openedAt`, then id), keyset `cursor` (versioned, opaque; a forged one is 400 `invalidCursor`), `limit` 1-200 (default 50). Filters `network`, `adAccountId`, `kind`. Each item: `id`, `kind`, `network`, `adAccountId`, `adAccountName`, `subject {level: account\|campaign\|adSet\|ad, key, name}` (names from the synced copy, null when not stored), `reasonCode` (a code, never a message), `openedAt`, `episodeId`, `fixUrl` (null, see below). No network call. |
+| `ads.checkAdAccount` | `GET /v1/ads/ad-accounts/check` | `ads` | `{network, adAccountId, ready: true\|false\|null, checkedBy: liveRead\|storedState, accountStatus, connection, blockers: [{reason, fixUrl}]}`. Errors: 404 `adAccountNotSynced` (Google, TikTok: not in the synced copy), 409 `adAccountNoConnection` (Meta: every channel connection's list was read in full and none lists the account), 503 `adAccountListUnavailable` (Meta: a channel list failed or was cut short now; retry), 400 `adAccountConnectionIncomplete` (`channel` without `integrationId` or the reverse), 400 `invalidAdAccountId` (Meta `act_<digits>`, Google/TikTok digits), plus the Meta read's `messagingAdsReconnectRequired` / `invalidRequest`. |
+
+Builder twins: `features/ads/api/attention.ts` (same `adsAttentionService` calls; members with Ads read access). Code:
+`packages/business/src/ads-attention/{list.ts,account-check.ts,schema.ts,errors.ts}`, query
+`repositories/ads-attention/read-repository.ts`.
+
+- **Who sees what** (decided in `list.ts`, applied in SQL so pages keep their size): an `active` account shows every
+  kind; an `accessLost` account shows only `reconnect` (reconnecting is the fix; its other items describe a state we no
+  longer read); `notSelected` and `deleted` accounts, and items whose account row is missing or tombstoned, show nothing.
+  An open account-level `accountUnavailable` or `reconnect` hides every campaign, ad set and ad item of the same account
+  (stored, shown again once it resolves). Account-level items are never hidden by each other.
+- **Bounded.** The page is chosen from `AdsAttentionItem` alone in the order of `AdsAttentionItem_workspaceId_open_idx`
+  (the ORDER BY is `DESC NULLS LAST` like the index); visibility and suppression are hashed subplans built once per query
+  from the workspace's accounts (`AdvertisingAccount_account_key`) and its open account-level items
+  (`AdsAttentionItem_subject_kind_key`), so the scan stops at the page limit; names are joined to the page rows only, on
+  unique keys. EXPLAIN ANALYZE (100k open items, 2 workspaces × 20 accounts, 2,500 suppressed): first page and a cursor
+  page each read 51 index rows, 0.6-2 ms. Hidden rows in front of a page are walked through (bounded by the workspace's
+  open items).
+- **Account check, per network.** Meta is read live through a channel connection (the one passed, else the first whose
+  own account list names the account; the workspace-wide Ads connection is never used, ads are created through a channel
+  connection) with the ad creation wizard's account-details cache (5 minutes stale, `refresh` reads now; a read-only
+  token's `refresh` is ignored) and judged by `adAccountBlockerOf` with that user's `user_tasks`, the same functions the
+  wizard (`adsCampaignAPI.getAdAccountDetails`, `ads.getCampaignAdAccountDetails`) and the create path
+  (`assertAdAccountReady`) use. Google and TikTok are judged from the synced copy only: `accessLost` blocks; Google
+  `SUSPENDED`, `CANCELED`, `CLOSED` is `unavailable` (the attention rules' account availability); TikTok's rules are off;
+  anything else is `ready: null`, because we read no payment or permission signal for them.
+- **Fix links: not checked.** `fixUrl` is null everywhere: no network documents a deep-link address for these fixes
+  (searched the Meta developer docs 2026-12-26: Ads Manager and the billing hub per account have no documented URL shape;
+  Google Ads and TikTok Ads Manager UI links are not documented either). The builder's existing billing button keeps its
+  generic `business.facebook.com/billing_hub` link (not a per-account link).
 
 ## Known limits (Beta)
 

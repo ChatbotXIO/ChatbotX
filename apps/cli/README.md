@@ -838,6 +838,7 @@ chatbotx webhooks list
 chatbotx webhooks get <id>                             # URL, active state and conditions
 chatbotx webhooks create --name <name> --url <url> --conditions <conditions>
                                                      # conditions: JSON array of event conditions, at least one required; a `messages` condition (`value`: `events`, `inboxScope` all|selected, `inboxIds`) sends message events
+                                                     # an `adsAttention` condition (`value`: `events` opened|resolved, `networkScope`/`networks`, `accountScope`/`accounts` [{network, adAccountId}], `kindScope`/`kinds`; each scope all|selected) sends attention_opened / attention_resolved / attention_summary
 chatbotx webhooks update <id> --url <url> --conditions <conditions>  # Full replace; keep a condition's `id` to update it
 chatbotx webhooks settings update <id>                 # [--name] [--active]
 chatbotx webhooks delete <id>
@@ -848,6 +849,7 @@ chatbotx webhooks deliveries get <id> <deliveryId>     # Includes the exact payl
 chatbotx webhooks deliveries resend <id> <deliveryId>  # Send a finished delivery again (same event id)
 chatbotx webhooks signing-secret get <id>              # Full-access token; the secret that signs deliveries
 chatbotx webhooks signing-secret rotate <id>           # New secret; the old one signs for 24 more hours
+chatbotx webhooks attention-summary events <id> <summaryId>  # Transitions an attention_summary carried; [--cursor] [--limit]
 ```
 
 ---
@@ -957,6 +959,8 @@ chatbotx ads cancel-sync-job <jobId>               # DELETE: cancel a sync job t
 chatbotx ads sync-health [--accountsPerNetwork <1-500, default 100>]   # Per ad account: `lastSyncedAt`, `nextSyncAt`, `cadenceMinutes`, `health` (ok | syncing | delayed | failing | incomplete | waiting | notSynced), `passStatus` (idle | queued | running | postponed), `waitReason` (budget | providerThrottled | storeUnavailable), `nextAllowedSyncAt`, `lastErrorCategory`, `lastObjectCount`, `pending`; per network `networkStatuses` (`syncStatus` on | switchedOff | noCredential, account listing `discovery`); `enabled: false` when no network syncs
 chatbotx ads sync-health-accounts --network <meta|google|tiktok> [--cursor <nextCursor>] [--limit <1-500, default 100>]   # Every ad account of one network with the same health fields as sync-health, a page at a time in a stable order; pass `nextCursor` as `--cursor` until it is null (for a network sync-health truncates: `networkStatuses[].accountsTruncated`)
 chatbotx ads rediscover-ad-accounts                   # List the workspace's ad accounts again on every connected network and replan the sync (queued; `adsAdmin`; 5 minute cooldown per workspace: 429 `adsRediscoveryCooldown` with `retryAfterSeconds`; 409 `adsNoConnection`); follow it in sync-health `networkStatuses[].discovery`
+chatbotx ads attention                                # What needs fixing now, newest first: accountUnavailable | billingWarning | paymentBlocker | rejected | deliveryIssue | reconnect | syncFailing, with the account, the campaign/ad set/ad (`subject`), `reasonCode`, `openedAt`, `episodeId` [--network --adAccountId --kind --limit --cursor]; from the synced copy, no network call
+chatbotx ads check-ad-account --network meta|google|tiktok --adAccountId <id>   # Can a new ad run on this account? `ready` true | false | null (unknown) with `blockers` (disabled | unsettled | inReview | closed | unavailable | noAdvertiseAccess | noPaymentMethod | accessLost); Meta reads the account live through a channel connection [--channel --integrationId --refresh], Google and TikTok use the synced copy
 chatbotx ads disconnect-reporting-connection         # Revoke and delete the workspace's Meta Ads connection (needs the `adsAdmin` scope; idempotent, 204)
 chatbotx ads disconnect-tiktok-ads                   # Delete the workspace's TikTok Ads authorization and revoke its token at TikTok, best effort (needs the `adsAdmin` scope; idempotent, 204). Connecting is done in the builder.
 chatbotx ads analytics-overview                      # Get ad analytics overview
@@ -967,16 +971,16 @@ chatbotx ads retarget-audiences                      # Sync retarget audience
 
 # Messaging ad campaigns
 chatbotx ads campaigns                               # List messaging ads
-chatbotx ads create-campaign                         # Create messaging ad
-chatbotx ads campaigns-retry <id>                    # Resume messaging ad creation
+chatbotx ads create-campaign                         # Create messaging ad (422 adAccountNotReady = the ad account has a `blocker`, nothing was created: fix it in Meta)
+chatbotx ads campaigns-retry <id>                    # Resume messaging ad creation (same adAccountNotReady check)
 chatbotx ads partnership-content                     # List the creator Instagram posts an Instagram channel can promote (integrationId, adAccountId; --permalinks <instagram post link> or --adCodes <code> finds specific posts, repeatable up to 50; 409 adsReconnectRequired = reconnect in the builder)
-chatbotx ads partnership-ads                         # Create a PAUSED creator partnership ad from one post (adSet: dailyBudgetAmount "10.5" in the ad account's currency, or dailyBudgetMinorUnits; publish/pause/delete it with the campaigns commands)
+chatbotx ads partnership-ads                         # Create a PAUSED creator partnership ad from one post (422 adAccountNotReady while the ad account has a `blocker`; adSet: dailyBudgetAmount "10.5" in the ad account's currency, or dailyBudgetMinorUnits; publish/pause/delete it with the campaigns commands)
 chatbotx ads campaigns-publish <id>                  # Publish messaging ad
 chatbotx ads campaigns-pause <id>                    # Pause published messaging ad
 chatbotx ads find-by-campaigns <id>                  # Delete messaging ad campaign/ad set/ad
 chatbotx ads campaigns-insights                      # Get messaging ad insights (POST, adIds up to 500)
 chatbotx ads campaigns-ad-accounts <channel> <integrationId>  # List integration ad accounts
-chatbotx ads find-by-campaigns-ad-accounts <adAccountId>      # Get ad account details
+chatbotx ads find-by-campaigns-ad-accounts <adAccountId>      # Get ad account details; `blocker` is why it cannot run a new ad (disabled, unsettled, inReview, closed, unavailable, noAdvertiseAccess, noPaymentMethod) or null
 chatbotx ads campaigns-upload-video                  # Upload campaign video
 chatbotx ads campaigns-videos-status <videoId>       # Get campaign video status
 chatbotx ads campaigns-messenger-pages               # List Messenger pages (whatsapp channel only)

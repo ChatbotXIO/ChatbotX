@@ -10,8 +10,9 @@
  */
 
 import { eq } from "drizzle-orm"
+
 import { describe, expect, test } from "vitest"
-import { db } from "../../src/client"
+import { type DatabaseClient, db } from "../../src/client"
 import { adsAdOwnershipRepository } from "../../src/repositories/ads-ad-ownership"
 import {
   advertisingInventoryRepository,
@@ -67,6 +68,19 @@ const ad = (
 })
 
 const T0 = new Date("2026-12-01T10:00:00Z")
+/** What the deletion slices are given: the account was tombstoned at T0, the retention cutoff is just after it. */
+const deletionCutoff = {
+  now: T0,
+  tombstonedBefore: new Date(T0.getTime() + 1),
+  isAttentionEnabled: true,
+}
+
+/** The network proved the account gone at T0 (the state the deletion job selects). */
+const markAccountDeleted = (tx: DatabaseClient, accountId: string) =>
+  tx
+    .update(schema.advertisingAccountModel)
+    .set({ lifecycle: "deleted", tombstonedAt: T0 })
+    .where(eq(schema.advertisingAccountModel.id, accountId))
 const DAY = TOMBSTONE_MIN_GAP_MS
 
 type Tx = Parameters<Parameters<typeof withRolledBackTransaction>[1]>[0]
@@ -228,6 +242,66 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
     ...over,
   })
 
+  test("an ad set the pass lists but cannot write is unstored even when one of its ads looks it up as a parent", () =>
+    run(async ({ tx, claim, accountId }) => {
+      const first = await claim(T0)
+      await advertisingSyncRepository.applyInventoryPass(pass(first, {}), tx)
+      await finish(tx, first)
+      const second = await claim(new Date(T0.getTime() + DAY + 1))
+      const result = await advertisingSyncRepository.applyInventoryPass(
+        pass(second, {
+          // The listed ad set names a campaign the pass does not know: it cannot be written.
+          adSets: [adSet("s1", "c-unknown")],
+          ads: [ad("a1", "c1", "s1"), ad("a2", "c1", "s1")],
+        }),
+        tx,
+      )
+      expect(result.applied && result.unstoredKeys.adSet).toEqual(["s1"])
+      expect(result.applied && result.storedKeys.adSet).toEqual([])
+      const [storedAdSet] = await tx
+        .select({ firstMissedAt: schema.advertisingAdSetModel.firstMissedAt })
+        .from(schema.advertisingAdSetModel)
+        .where(eq(schema.advertisingAdSetModel.advertisingAccountId, accountId))
+      expect(storedAdSet?.firstMissedAt).toBeNull()
+    }))
+
+  test("an object listed but not stored loses its miss mark (observed), so a later miss starts the 24 h count again", () =>
+    run(async ({ tx, claim, accountId }) => {
+      const at = (hours: number) => new Date(T0.getTime() + hours * 3_600_000)
+      const first = await claim(at(0))
+      await advertisingSyncRepository.applyInventoryPass(pass(first, {}), tx)
+      await finish(tx, first)
+      // Hour 1: a2 missing (first miss).
+      const missing = await claim(at(1))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(missing, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      await finish(tx, missing)
+      expect((await live(tx, accountId)).get("a2")?.firstMissedAt).toEqual(
+        at(1),
+      )
+      // Hour 25: a2 listed, but under an ad set the pass cannot store.
+      const unstored = await claim(at(25))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(unstored, {
+          ads: [ad("a1", "c1", "s1"), ad("a2", "c1", "s-unknown")],
+        }),
+        tx,
+      )
+      await finish(tx, unstored)
+      expect((await live(tx, accountId)).get("a2")?.firstMissedAt).toBeNull()
+      // Hour 26: a2 missing again: a new first miss, no tombstone.
+      const missingAgain = await claim(at(26))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(missingAgain, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      const a2 = (await live(tx, accountId)).get("a2")
+      expect(a2?.tombstonedAt).toBeNull()
+      expect(a2?.firstMissedAt).toEqual(at(26))
+    }))
+
   test("a write with a stale claim token or generation writes nothing (fencing)", () =>
     run(async ({ tx, claim, accountId }) => {
       const owned = await claim(T0)
@@ -364,7 +438,6 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       await advertisingInventoryRepository.syncAccessPaths(
         {
           workspaceId,
-          network: "meta",
           generation: 1,
           now: T0,
           accessByAccountId: new Map([
@@ -380,7 +453,6 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
               ],
             ],
           ]),
-          verifiedAuthorizations: [],
         },
         tx,
       )
@@ -391,11 +463,17 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
           id: "99",
           errorCategory: "reconnectRequired",
           now: T0,
+          advertisingAccountIds: [accountId],
         },
         tx,
       )
       await advertisingInventoryRepository.reconcileAccessLifecycle(
-        { workspaceId, network: "meta", now: T0 },
+        {
+          workspaceId,
+          network: "meta",
+          now: T0,
+          advertisingAccountIds: [accountId],
+        },
         tx,
       )
       const account = await advertisingInventoryRepository.findAccount(
@@ -412,7 +490,6 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       await advertisingInventoryRepository.syncAccessPaths(
         {
           workspaceId,
-          network: "meta",
           generation: 1,
           now: T0,
           accessByAccountId: new Map([
@@ -428,19 +505,17 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
               ],
             ],
           ]),
-          verifiedAuthorizations: [],
         },
         tx,
       )
       for (const day of [1, 2, 30]) {
         // The authorization is read to its end and the account is not in it.
-        await advertisingInventoryRepository.syncAccessPaths(
+        await advertisingInventoryRepository.markUnseenAccessLost(
           {
             workspaceId,
-            network: "meta",
             generation: 1 + day,
             now: new Date(T0.getTime() + day * DAY),
-            accessByAccountId: new Map(),
+            advertisingAccountIds: [accountId],
             verifiedAuthorizations: [
               { kind: "facebookAdsWorkspace", id: "99" },
             ],
@@ -452,6 +527,7 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
             workspaceId,
             network: "meta",
             now: new Date(T0.getTime() + day * DAY),
+            advertisingAccountIds: [accountId],
           },
           tx,
         )
@@ -534,12 +610,18 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
     run(async ({ tx, claim, workspaceId, accountId }) => {
       const first = await claim(T0)
       await advertisingSyncRepository.applyInventoryPass(pass(first, {}), tx)
+      await markAccountDeleted(tx, accountId)
       let calls = 0
       let gone = false
       while (!gone) {
         gone = (
           await advertisingSyncRepository.deleteAccountSlice(
-            { workspaceId, advertisingAccountId: accountId, limit: 1 },
+            {
+              workspaceId,
+              advertisingAccountId: accountId,
+              limit: 1,
+              ...deletionCutoff,
+            },
             tx,
           )
         ).gone
@@ -705,6 +787,7 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
   test("account deletion drains jobs, sync states and access paths too, then removes the account", () =>
     run(async ({ tx, claim, workspaceId, accountId }) => {
       await seedTombstoned(tx, { workspaceId, accountId, claim, count: 5 })
+      await markAccountDeleted(tx, accountId)
       await advertisingSyncRepository.requestPass(
         {
           workspaceId,
@@ -721,7 +804,12 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       while (!gone) {
         gone = (
           await advertisingSyncRepository.deleteAccountSlice(
-            { workspaceId, advertisingAccountId: accountId, limit: 2 },
+            {
+              workspaceId,
+              advertisingAccountId: accountId,
+              limit: 2,
+              ...deletionCutoff,
+            },
             tx,
           )
         ).gone
@@ -831,6 +919,7 @@ describe.skipIf(!realDatabaseUrl())(
           },
           db,
         )
+        await markAccountDeleted(db, accountId)
         await db.transaction(async (holder) => {
           await holder
             .select({ id: schema.advertisingAdModel.id })
@@ -843,6 +932,7 @@ describe.skipIf(!realDatabaseUrl())(
             workspaceId,
             advertisingAccountId: accountId,
             limit: 10,
+            ...deletionCutoff,
           }
           // Every ad is locked: the batch deletes nothing, yet the account must stay.
           expect(
@@ -861,7 +951,12 @@ describe.skipIf(!realDatabaseUrl())(
         while (!gone) {
           gone = (
             await advertisingSyncRepository.deleteAccountSlice(
-              { workspaceId, advertisingAccountId: accountId, limit: 10 },
+              {
+                workspaceId,
+                advertisingAccountId: accountId,
+                limit: 10,
+                ...deletionCutoff,
+              },
               db,
             )
           ).gone

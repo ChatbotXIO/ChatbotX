@@ -39,6 +39,9 @@ const eventLabelKeys = {
   message_sent: "webhooks.messages.events.sent",
   message_read: "webhooks.messages.events.read",
   message_failed: "webhooks.messages.events.failed",
+  attention_opened: "webhooks.adsAttention.history.opened",
+  attention_resolved: "webhooks.adsAttention.history.resolved",
+  attention_summary: "webhooks.adsAttention.history.summary",
 } as const satisfies Record<WebhookDeliveryEventType, string>
 
 const statusLabelKeys = {

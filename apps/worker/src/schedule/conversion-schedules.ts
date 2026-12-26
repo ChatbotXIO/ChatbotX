@@ -52,6 +52,20 @@ export const conversionSchedules = [
     lockName: "ads-sync-maintenance",
     lockTtlSeconds: 40 * SECONDS_PER_MINUTE,
   },
+  {
+    jobType: ScheduleJobData.adsAttentionScan,
+    // Every 2 minutes: the health scanner takes due accounts for 90 s; the due index carries the rest.
+    pattern: "*/2 * * * *",
+    lockName: "ads-attention-scan",
+    lockTtlSeconds: 2 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsAttentionWebhookDispatch,
+    // Every 15 seconds (a seconds field): hands attention transitions to webhooks within a 10 s budget.
+    pattern: "*/15 * * * * *",
+    lockName: "ads-attention-webhook-dispatch",
+    lockTtlSeconds: 14,
+  },
 ] as const
 
 export type ConversionScheduleJobType =

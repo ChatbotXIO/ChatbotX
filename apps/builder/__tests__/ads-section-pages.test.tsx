@@ -33,6 +33,9 @@ const mocks = vi.hoisted(() => ({
   ]),
 }))
 
+vi.mock("@/features/ads/components/ads-attention-banners", () => ({
+  AdsAttentionBanners: () => null,
+}))
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
   inboxService: {

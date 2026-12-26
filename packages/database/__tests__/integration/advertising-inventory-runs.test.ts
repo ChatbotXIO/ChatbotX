@@ -12,7 +12,7 @@
 
 import { eq } from "drizzle-orm"
 import { describe, expect, test } from "vitest"
-import { db } from "../../src/client"
+import { type DatabaseClient, db } from "../../src/client"
 import {
   advertisingDiscoveryRepository,
   advertisingInventoryRepository,
@@ -29,6 +29,20 @@ import { realDatabaseUrl } from "./database-url"
 type Tx = Parameters<Parameters<typeof withRolledBackTransaction>[1]>[0]
 
 const T0 = new Date("2026-12-01T10:00:00Z")
+
+/** What the deletion slices are given: the account was tombstoned at T0, the retention cutoff is just after it. */
+const deletionCutoff = {
+  now: T0,
+  tombstonedBefore: new Date(T0.getTime() + 1),
+  isAttentionEnabled: true,
+}
+
+/** The network proved the account gone at T0 (the state the deletion job selects). */
+const markAccountDeleted = (tx: DatabaseClient, accountId: string) =>
+  tx
+    .update(schema.advertisingAccountModel)
+    .set({ lifecycle: "deleted", tombstonedAt: T0 })
+    .where(eq(schema.advertisingAccountModel.id, accountId))
 const MINUTE_MS = 60_000
 const at = (minutes: number) => new Date(T0.getTime() + minutes * MINUTE_MS)
 const queuedUntil = (now: Date) => new Date(now.getTime() + 10 * MINUTE_MS)
@@ -116,7 +130,6 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
       await advertisingInventoryRepository.syncAccessPaths(
         {
           workspaceId,
-          network: "meta",
           generation: 1,
           now: T0,
           accessByAccountId: new Map([
@@ -132,7 +145,6 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
               ],
             ],
           ]),
-          verifiedAuthorizations: [],
         },
         tx,
       )
@@ -932,6 +944,7 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
 
   test("account deletion reports its progress apart from being done: a slice that removed rows is progress even when the account is not gone", () =>
     run(async ({ tx, workspaceId, accountId }) => {
+      await markAccountDeleted(tx, accountId)
       const [campaign] = await tx
         .insert(schema.advertisingCampaignModel)
         .values({
@@ -963,7 +976,12 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
         })),
       )
       const first = await advertisingSyncRepository.deleteAccountSlice(
-        { workspaceId, advertisingAccountId: accountId, limit: 2 },
+        {
+          workspaceId,
+          advertisingAccountId: accountId,
+          limit: 2,
+          ...deletionCutoff,
+        },
         tx,
       )
       expect(first.gone).toBe(false)
@@ -971,7 +989,12 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory runs", () => {
       let last = first
       for (let i = 0; i < 10 && !last.gone; i += 1) {
         last = await advertisingSyncRepository.deleteAccountSlice(
-          { workspaceId, advertisingAccountId: accountId, limit: 2 },
+          {
+            workspaceId,
+            advertisingAccountId: accountId,
+            limit: 2,
+            ...deletionCutoff,
+          },
           tx,
         )
       }
@@ -1302,6 +1325,7 @@ describe.skipIf(!realDatabaseUrl())(
             db,
           )
         const accountId = stored?.id as string
+        await markAccountDeleted(db, accountId)
         const [campaign] = await db
           .insert(schema.advertisingCampaignModel)
           .values({
@@ -1345,7 +1369,12 @@ describe.skipIf(!realDatabaseUrl())(
           expect(
             (
               await advertisingSyncRepository.deleteAccountSlice(
-                { workspaceId, advertisingAccountId: accountId, limit: 100 },
+                {
+                  workspaceId,
+                  advertisingAccountId: accountId,
+                  limit: 100,
+                  ...deletionCutoff,
+                },
                 db,
               )
             ).gone,
@@ -1370,7 +1399,12 @@ describe.skipIf(!realDatabaseUrl())(
         for (let call = 0; call < 10 && !gone; call += 1) {
           gone = (
             await advertisingSyncRepository.deleteAccountSlice(
-              { workspaceId, advertisingAccountId: accountId, limit: 100 },
+              {
+                workspaceId,
+                advertisingAccountId: accountId,
+                limit: 100,
+                ...deletionCutoff,
+              },
               db,
             )
           ).gone

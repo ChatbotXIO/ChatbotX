@@ -4920,6 +4920,45 @@
         "title": "トラッキングリンクを編集",
         "saved": "リンクを保存しました"
       }
+    },
+    "attention": {
+      "title": "要対応",
+      "loadFailed": "要対応の項目を読み込めませんでした。",
+      "openedAt": "{time}に検出",
+      "openAdsManager": "広告マネージャを開く",
+      "showAll": "すべて表示",
+      "showLess": "表示を減らす",
+      "levels": {
+        "account": "広告アカウント",
+        "campaign": "キャンペーン",
+        "adSet": "広告セット",
+        "adGroup": "広告グループ",
+        "ad": "広告"
+      },
+      "reasons": {
+        "reconnect": "この広告アカウントにアクセスできなくなりました。アラートと同期を続けるには再接続してください。",
+        "accountUnavailable": "この広告アカウントは現在広告を配信できません。",
+        "paymentBlocker": "この広告アカウントには支払い方法がないため、広告を配信できません。",
+        "billingWarning": "この広告アカウントに請求の問題があります。",
+        "rejected": "この広告は不承認になったため配信されません。",
+        "deliveryIssue": "配信の問題があるため、解決するまで配信されない可能性があります。",
+        "syncFailing": "最近この広告アカウントを同期できていません。自動で再試行を続けます。",
+        "metaDisabled": "Metaがこの広告アカウントを停止しました。",
+        "metaRiskReview": "Metaがこの広告アカウントを審査しています。",
+        "closing": "この広告アカウントは閉鎖手続き中です。",
+        "closed": "この広告アカウントは閉鎖されています。",
+        "googleSuspended": "Googleがこの広告アカウントを停止しました。",
+        "canceled": "この広告アカウントは解約されました。",
+        "unsettled": "この広告アカウントには未払いの残高があります。",
+        "pendingSettlement": "この広告アカウントの支払いが保留中です。",
+        "gracePeriod": "この広告アカウントは支払いの猶予期間中です。",
+        "adsPendingBilling": "一部の広告が請求情報を待っています。"
+      },
+      "banner": {
+        "dismiss": "このお知らせを非表示",
+        "showMore": "{count, plural, one {広告アカウントをあと#件表示} other {広告アカウントをあと#件表示}}",
+        "loadFailed": "広告アカウントの問題を確認できませんでした。"
+      }
     }
   },
   "googleSheets": {
@@ -7556,7 +7595,44 @@
         "notFound": "この配信は利用できなくなりました。配信は3日間保持されます。"
       }
     },
-    "editorDescription": "送信するイベントと送信先を選択します。すべての配信には署名が付与されます。"
+    "editorDescription": "送信するイベントと送信先を選択します。すべての配信には署名が付与されます。",
+    "adsAttention": {
+      "title": "要対応の広告",
+      "readOnly": "この条件は API（webhooks.update）で管理されています。このページを保存しても変更されません。",
+      "invalid": "この条件を読み取れませんでした。API（webhooks.update）で修正するか、削除してください。",
+      "events": {
+        "label": "イベント",
+        "opened": "発生",
+        "resolved": "解決"
+      },
+      "networks": {
+        "label": "広告ネットワーク",
+        "all": "すべての広告ネットワーク",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "広告アカウント",
+        "all": "すべての広告アカウント"
+      },
+      "kinds": {
+        "label": "問題",
+        "all": "すべての問題",
+        "accountUnavailable": "アカウント利用不可",
+        "billingWarning": "請求の警告",
+        "paymentBlocker": "支払い方法なし",
+        "rejected": "広告の不承認",
+        "deliveryIssue": "配信の問題",
+        "reconnect": "再接続が必要",
+        "syncFailing": "同期の失敗"
+      },
+      "history": {
+        "opened": "広告の問題が発生",
+        "resolved": "広告の問題が解決",
+        "summary": "広告の問題のまとめ"
+      }
+    }
   },
   "reflinks": {
     "title": "エントリーポイントリンク",
@@ -12905,6 +12981,18 @@
     "deleteConfirm": {
       "title": "「{name}」を削除しますか？",
       "description": "ChatbotX は Meta にこのキャンペーン、広告セット、広告の削除を依頼します。この操作は元に戻せません。\nChatbotX 内の記録は残り、「削除中」と表示されます。Meta が削除を拒否した場合はその理由が表示されます。"
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "この広告アカウントには支払い方法がないため、広告を配信できません。Meta billingで追加してから、もう一度確認してください。",
+      "noAdvertiseAccess": "この広告アカウントではレポートの閲覧のみ可能で、広告は作成できません。広告アカウントの管理者に「広告」権限の付与を依頼してから、もう一度確認してください。",
+      "unsettled": "この広告アカウントには未払いの残高があります。Meta billingで支払ってから、もう一度確認してください。",
+      "disabled": "Metaがこの広告アカウントを無効にしました。Ads Managerで確認してください。",
+      "inReview": "Metaがこの広告アカウントを審査中です。審査が終わってからもう一度お試しください。",
+      "closed": "この広告アカウントは閉鎖済みまたは閉鎖予定のため、広告を配信できません。別の広告アカウントを選んでください。",
+      "unavailable": "この広告アカウントは現在広告を配信できません。Ads Managerでステータスを確認してください。",
+      "openBilling": "Meta billingを開く",
+      "recheck": "もう一度確認",
+      "recheckFailed": "広告アカウントを確認できませんでした。もう一度お試しください。"
     }
   },
   "accountFields": {

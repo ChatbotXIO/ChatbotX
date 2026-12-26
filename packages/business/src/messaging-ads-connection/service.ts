@@ -8,6 +8,7 @@ import type { MessagingAdsConnectionModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import type { FacebookAdsAuthValue } from "@chatbotx.io/integration-facebook-ads"
 import { createId } from "@chatbotx.io/utils"
+import { markAuthorizationAccountsDue } from "../ads-attention/health-due"
 import { perChannelIntegrationIdsOrNull } from "../ads-conversion/channel-fields"
 import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import { logger } from "../logger"
@@ -106,6 +107,12 @@ class MessagingAdsConnectionService {
     // never serve the previous grant's cached Graph reads after this.
     await this.invalidateGraphReads(input)
     await requestRediscoveryAfterChange(input.workspaceId)
+    // A reconnect: the accounts reached through it resolve `reconnect` at the next health scan.
+    await markAuthorizationAccountsDue({
+      workspaceId: input.workspaceId,
+      authorizationKind: "messagingAdsConnection",
+      authorizationId: connection.id,
+    })
     return connection
   }
 
@@ -163,6 +170,12 @@ class MessagingAdsConnectionService {
     )
     if (updated) {
       await this.invalidateGraphReads(input)
+      // Its ad accounts' `reconnect` opens at the next health scan, with no sync running.
+      await markAuthorizationAccountsDue({
+        workspaceId: input.workspaceId,
+        authorizationKind: "messagingAdsConnection",
+        authorizationId: input.id,
+      })
     }
   }
 

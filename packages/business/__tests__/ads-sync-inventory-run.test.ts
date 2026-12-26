@@ -24,10 +24,37 @@ const state = vi.hoisted(() => ({
   startJobs: vi.fn(),
   heartbeat: vi.fn(),
   getCurrentCadence: vi.fn(),
+  lockAccountGateById: vi.fn(),
+  recordInventoryPassAttention: vi.fn(),
+  drainPendingChanges: vi.fn(),
+  calls: [] as string[],
 }))
 
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
+}))
+vi.mock("@chatbotx.io/database/client", () => ({
+  db: {
+    transaction: async (fn: (tx: unknown) => Promise<unknown>) => {
+      state.calls.push("begin")
+      const result = await fn({ name: "tx" })
+      state.calls.push("commit")
+      return result
+    },
+  },
+}))
+vi.mock("@chatbotx.io/database/statement-timeout", () => ({
+  withLocalStatementTimeout: (
+    _tx: unknown,
+    _timeout: string,
+    work: () => Promise<unknown>,
+  ) => work(),
+}))
+vi.mock("../src/ads-attention/inventory-pass", () => ({
+  recordInventoryPassAttention: state.recordInventoryPassAttention,
+}))
+vi.mock("../src/ads-attention/writer", () => ({
+  drainPendingChanges: state.drainPendingChanges,
 }))
 vi.mock("../src/ads-sync/enabled-networks", () => ({
   resolveSyncCredentials: () =>
@@ -43,6 +70,9 @@ vi.mock("../src/ads-sync/adapters", () => ({
   ADS_INVENTORY_ADAPTERS: { meta: { readInventory: state.read } },
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  adsAttentionGateRepository: {
+    lockAccountGateById: state.lockAccountGateById,
+  },
   advertisingInventoryRepository: {
     findAccount: () => Promise.resolve(state.account),
     setAccountCredential: state.setAccountCredential,
@@ -98,7 +128,30 @@ beforeEach(() => {
   state.claim = { generation: 3, cadenceMinutes: 60, attempts: 1 }
   state.read.mockReset().mockResolvedValue(complete)
   state.settleRun.mockReset().mockResolvedValue(true)
-  state.applyInventoryPass.mockReset().mockResolvedValue({ applied: true })
+  state.calls = []
+  state.applyInventoryPass.mockReset().mockImplementation(() => {
+    state.calls.push("apply")
+    return Promise.resolve({
+      applied: true,
+      tombstonedCount: 0,
+      accountKey: { workspaceId: "w1", network: "meta", adAccountKey: "act_1" },
+      storedKeys: { campaign: [], adSet: [], ad: [] },
+      unstoredKeys: { campaign: [], adSet: [], ad: [] },
+      tombstonedKeys: { campaign: [], adSet: [], ad: [] },
+    })
+  })
+  state.lockAccountGateById.mockReset().mockImplementation(() => {
+    state.calls.push("gate")
+    return Promise.resolve({})
+  })
+  state.recordInventoryPassAttention.mockReset().mockImplementation(() => {
+    state.calls.push("attention")
+    return Promise.resolve(0)
+  })
+  state.drainPendingChanges.mockReset().mockImplementation(() => {
+    state.calls.push("drain")
+    return Promise.resolve(true)
+  })
   state.claimRun
     .mockReset()
     .mockImplementation(() => Promise.resolve(state.claim))
@@ -120,11 +173,48 @@ describe("runInventory", () => {
     expect(await runInventory(input)).toBe(true)
     expect(state.applyInventoryPass).toHaveBeenCalledWith(
       expect.objectContaining({ isComplete: true }),
+      { name: "tx" },
     )
     expect(lastSettleRunInput()).toMatchObject({
       outcome: { kind: "success", objectCount: 4 },
       jobSettlement: { status: "succeeded", objectCount: 4 },
       lostAccessCategory: null,
+    })
+  })
+
+  test("the pass and its attention changes are written in one transaction under the account's gate; the changes are applied after the settlement", async () => {
+    state.settleRun.mockImplementation(() => {
+      state.calls.push("settle")
+      return Promise.resolve(true)
+    })
+    await runInventory(input)
+    expect(state.calls).toEqual([
+      "begin",
+      "gate",
+      "apply",
+      "attention",
+      "commit",
+      "settle",
+      "drain",
+    ])
+    expect(state.recordInventoryPassAttention).toHaveBeenCalledWith(
+      { name: "tx" },
+      expect.objectContaining({
+        accountKey: {
+          workspaceId: "w1",
+          network: "meta",
+          adAccountKey: "act_1",
+        },
+        isComplete: true,
+      }),
+    )
+  })
+
+  test("a failed drain of the attention changes only logs: the pass stays settled (the health scanner applies them)", async () => {
+    state.drainPendingChanges.mockRejectedValue(new Error("lock timeout"))
+    expect(await runInventory(input)).toBe(true)
+    expect(lastSettleRunInput()).toMatchObject({
+      outcome: { kind: "success" },
     })
   })
 
@@ -150,6 +240,7 @@ describe("runInventory", () => {
     expect(await runInventory(input)).toBe(true)
     expect(state.applyInventoryPass).toHaveBeenCalledWith(
       expect.objectContaining({ isComplete: true }),
+      { name: "tx" },
     )
     const { outcome, jobSettlement } = lastSettleRunInput()
     expect(outcome).toMatchObject({
@@ -176,6 +267,7 @@ describe("runInventory", () => {
     await runInventory(input)
     expect(state.applyInventoryPass).toHaveBeenCalledWith(
       expect.objectContaining({ isComplete: false }),
+      { name: "tx" },
     )
     expect(lastSettleRunInput()).toMatchObject({
       outcome: { kind: "partial", objectCount: 4 },

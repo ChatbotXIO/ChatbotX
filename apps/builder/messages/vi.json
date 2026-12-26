@@ -5209,6 +5209,45 @@
         "title": "Sửa link theo dõi",
         "saved": "Đã lưu link"
       }
+    },
+    "attention": {
+      "title": "Cần xử lý",
+      "loadFailed": "Không tải được danh sách cần xử lý.",
+      "openedAt": "Phát hiện {time}",
+      "openAdsManager": "Mở Ads Manager",
+      "showAll": "Xem tất cả",
+      "showLess": "Thu gọn",
+      "levels": {
+        "account": "Tài khoản quảng cáo",
+        "campaign": "Chiến dịch",
+        "adSet": "Nhóm quảng cáo",
+        "adGroup": "Nhóm quảng cáo",
+        "ad": "Quảng cáo"
+      },
+      "reasons": {
+        "reconnect": "Không còn truy cập được tài khoản quảng cáo này. Hãy kết nối lại để tiếp tục nhận cảnh báo và đồng bộ.",
+        "accountUnavailable": "Tài khoản quảng cáo này hiện không chạy được quảng cáo.",
+        "paymentBlocker": "Tài khoản quảng cáo này chưa có phương thức thanh toán nên quảng cáo không chạy được.",
+        "billingWarning": "Tài khoản quảng cáo này đang có vấn đề thanh toán.",
+        "rejected": "Quảng cáo này bị từ chối nên sẽ không chạy.",
+        "deliveryIssue": "Đang có vấn đề phân phối nên có thể không chạy cho đến khi được khắc phục.",
+        "syncFailing": "Gần đây không đồng bộ được tài khoản quảng cáo này. Hệ thống vẫn tự thử lại.",
+        "metaDisabled": "Meta đã vô hiệu hóa tài khoản quảng cáo này.",
+        "metaRiskReview": "Meta đang xem xét tài khoản quảng cáo này.",
+        "closing": "Tài khoản quảng cáo này đang chờ đóng.",
+        "closed": "Tài khoản quảng cáo này đã đóng.",
+        "googleSuspended": "Google đã tạm ngưng tài khoản quảng cáo này.",
+        "canceled": "Tài khoản quảng cáo này đã bị hủy.",
+        "unsettled": "Tài khoản quảng cáo này có số dư chưa thanh toán.",
+        "pendingSettlement": "Tài khoản quảng cáo này đang chờ thanh toán.",
+        "gracePeriod": "Tài khoản quảng cáo này đang trong thời gian gia hạn thanh toán.",
+        "adsPendingBilling": "Một số quảng cáo đang chờ thông tin thanh toán."
+      },
+      "banner": {
+        "dismiss": "Ẩn thông báo này",
+        "showMore": "{count, plural, one {Xem thêm # tài khoản quảng cáo} other {Xem thêm # tài khoản quảng cáo}}",
+        "loadFailed": "Không kiểm tra được vấn đề của tài khoản quảng cáo."
+      }
     }
   },
   "googleSheets": {
@@ -7944,7 +7983,44 @@
         "notFound": "Lần gửi này không còn nữa. Lịch sử chỉ được giữ 3 ngày."
       }
     },
-    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký."
+    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký.",
+    "adsAttention": {
+      "title": "Quảng cáo cần chú ý",
+      "readOnly": "Điều kiện này được quản lý qua API (webhooks.update). Lưu trang này sẽ giữ nguyên điều kiện.",
+      "invalid": "Không đọc được điều kiện này. Hãy sửa qua API (webhooks.update) hoặc xóa nó.",
+      "events": {
+        "label": "Sự kiện",
+        "opened": "Mở",
+        "resolved": "Đã xử lý"
+      },
+      "networks": {
+        "label": "Mạng quảng cáo",
+        "all": "Tất cả mạng quảng cáo",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Tài khoản quảng cáo",
+        "all": "Tất cả tài khoản quảng cáo"
+      },
+      "kinds": {
+        "label": "Vấn đề",
+        "all": "Tất cả vấn đề",
+        "accountUnavailable": "Tài khoản không khả dụng",
+        "billingWarning": "Cảnh báo thanh toán",
+        "paymentBlocker": "Chưa có phương thức thanh toán",
+        "rejected": "Quảng cáo bị từ chối",
+        "deliveryIssue": "Vấn đề phân phối",
+        "reconnect": "Cần kết nối lại",
+        "syncFailing": "Đồng bộ thất bại"
+      },
+      "history": {
+        "opened": "Mở cảnh báo quảng cáo",
+        "resolved": "Đã xử lý cảnh báo quảng cáo",
+        "summary": "Tóm tắt cảnh báo quảng cáo"
+      }
+    }
   },
   "reflinks": {
     "title": "Liên kết giới thiệu",
@@ -12963,6 +13039,18 @@
     "deleteConfirm": {
       "title": "Xoá “{name}”?",
       "description": "ChatbotX sẽ yêu cầu Meta xoá chiến dịch, nhóm quảng cáo và quảng cáo này. Không thể hoàn tác.\nBản ghi trong ChatbotX vẫn được giữ, hiện “Đang xoá”, hoặc lý do nếu Meta từ chối xoá."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Tài khoản quảng cáo này chưa có phương thức thanh toán nên quảng cáo không chạy được. Hãy thêm trong Meta billing, rồi kiểm tra lại.",
+      "noAdvertiseAccess": "Bạn chỉ được xem báo cáo của tài khoản quảng cáo này, không được tạo quảng cáo. Hãy nhờ quản trị viên tài khoản quảng cáo cấp cho bạn quyền Quảng cáo, rồi kiểm tra lại.",
+      "unsettled": "Tài khoản quảng cáo này còn dư nợ chưa thanh toán. Hãy thanh toán trong Meta billing, rồi kiểm tra lại.",
+      "disabled": "Meta đã vô hiệu hóa tài khoản quảng cáo này. Hãy xem lại trong Ads Manager.",
+      "inReview": "Meta đang xem xét tài khoản quảng cáo này. Hãy thử lại khi việc xem xét kết thúc.",
+      "closed": "Tài khoản quảng cáo này đã đóng hoặc sắp đóng nên không chạy được quảng cáo. Hãy chọn tài khoản quảng cáo khác.",
+      "unavailable": "Tài khoản quảng cáo này hiện không chạy được quảng cáo. Hãy kiểm tra trạng thái trong Ads Manager.",
+      "openBilling": "Mở Meta billing",
+      "recheck": "Kiểm tra lại",
+      "recheckFailed": "Không kiểm tra được tài khoản quảng cáo. Hãy thử lại."
     }
   },
   "accountFields": {

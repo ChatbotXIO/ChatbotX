@@ -26,6 +26,7 @@ import {
   hasNoAds,
   retryReportQuery,
 } from "../lib/report-outcome"
+import { AdsAttentionCard } from "./ads-attention-card"
 import {
   ConversationsFallbackOverview,
   ConversationsOnlyChart,
@@ -296,6 +297,7 @@ export function AdsOverviewView({
         }
         title={t("ads.nav.overview")}
       />
+      <AdsAttentionCard canManage={canManage} workspaceId={workspaceId} />
       <AdsReportPageTop
         page={page}
         returnTo="adsOverview"
@@ -426,11 +428,13 @@ export function AdsOverviewView({
  * the cards count Google, TikTok and tracking-link ads too.
  */
 export function AdsOwnNumbersOverview({
+  canManage,
   inboxOptions,
   workspaceCreatedAt,
   workspaceId,
   workspaceTimezone,
 }: {
+  canManage: boolean
   inboxOptions: readonly AdsInboxOption[]
   workspaceCreatedAt: Date
   workspaceId: string
@@ -445,6 +449,7 @@ export function AdsOwnNumbersOverview({
   return (
     <>
       <AdsPageHeader title={t("ads.nav.overview")} />
+      <AdsAttentionCard canManage={canManage} workspaceId={workspaceId} />
       <AdsReportFilters
         dataAsOf={null}
         reportCurrency={null}
