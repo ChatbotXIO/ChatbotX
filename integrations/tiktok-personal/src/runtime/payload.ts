@@ -125,6 +125,7 @@ export const describeTiktokMessage = (
     type: message.type,
     kind: message.kind,
     isSelf: message.isSelf,
+    stranger: message.stranger === true,
     conversationParts: message.conversationId
       ? message.conversationId.split(":").length
       : 0,

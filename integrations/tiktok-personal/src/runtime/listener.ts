@@ -6,6 +6,10 @@ import type {
   TiktokPersonalAuthValue,
   TiktokPersonalMessagePayload,
 } from "../schema"
+import {
+  createTiktokMessageRequestPoller,
+  TIKTOK_MESSAGE_REQUEST_POLL_MS,
+} from "./message-requests"
 import { describeTiktokMessage, readTiktokPersonalMessage } from "./payload"
 
 /** Why a listener ended for good: `expired` needs a new QR scan. */
@@ -79,6 +83,7 @@ export const startTiktokListener = async (
     }
     stopped = true
     clearInterval(sessionCheck)
+    clearInterval(requestPoll)
     try {
       listener.stop()
     } catch (error) {
@@ -116,8 +121,9 @@ export const startTiktokListener = async (
       return
     }
     handlers.onConnected?.()
+    pollRequests()
   })
-  listener.on("message", (message: TikTokMessage) => {
+  const handleMessage = (message: TikTokMessage) => {
     if (stopped) {
       return
     }
@@ -145,7 +151,39 @@ export const startTiktokListener = async (
     } catch (error) {
       logger.error({ err: error }, "Could not read a TikTok personal message")
     }
+  }
+  listener.on("message", handleMessage)
+
+  // Message requests (from people the account does not talk to yet) stay out
+  // of the socket's normal push until the account replies: read them here.
+  const requests = createTiktokMessageRequestPoller({
+    api,
+    deliver: handleMessage,
+    onError: (error) => {
+      logger.warn(
+        { err: error, tiktokUserId: ownUserId },
+        "Reading the TikTok personal message requests failed",
+      )
+    },
   })
+  const pollRequests = () => {
+    if (stopped) {
+      return
+    }
+    requests
+      .poll()
+      .then(({ conversations, messages }) => {
+        if (messages > 0) {
+          logger.info(
+            { tiktokUserId: ownUserId, conversations, messages },
+            "TikTok personal message requests handed to the inbox",
+          )
+        }
+      })
+      .catch(() => undefined)
+  }
+  const requestPoll = setInterval(pollRequests, TIKTOK_MESSAGE_REQUEST_POLL_MS)
+  requestPoll.unref?.()
   // Pushes that are not new messages (e.g. a message request from someone
   // the account does not talk to yet), logged once per command and socket.
   const seenFrameCommands = new Set<number>()

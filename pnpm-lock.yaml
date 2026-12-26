@@ -173,7 +173,7 @@ overrides:
 
 patchedDependencies:
   tca-js@0.5.0:
-    hash: cfe489be8e7d79347755239318968b0c62381add6c47870ca57eeda9d41722ea
+    hash: 94b32b6716119812a3cc82bbe588be80bedad188cafd7411e3bcbf68c774d97b
     path: patches/tca-js@0.5.0.patch
   zca-js@2.2.0:
     hash: c6369af2a6bd0d96fc540770574dda877021819f4a31fc020346e21345f60cab
@@ -2321,7 +2321,7 @@ importers:
         version: 7.0.6
       tca-js:
         specifier: 'catalog:'
-        version: 0.5.0(patch_hash=cfe489be8e7d79347755239318968b0c62381add6c47870ca57eeda9d41722ea)
+        version: 0.5.0(patch_hash=94b32b6716119812a3cc82bbe588be80bedad188cafd7411e3bcbf68c774d97b)
       undici:
         specifier: 'catalog:'
         version: 8.12.3
@@ -19684,7 +19684,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
-  tca-js@0.5.0(patch_hash=cfe489be8e7d79347755239318968b0c62381add6c47870ca57eeda9d41722ea):
+  tca-js@0.5.0(patch_hash=94b32b6716119812a3cc82bbe588be80bedad188cafd7411e3bcbf68c774d97b):
     dependencies:
       ws: 8.23.2
     transitivePeerDependencies:

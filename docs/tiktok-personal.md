@@ -50,6 +50,10 @@ TikTok holds a login from a foreign data centre for review ("unusual device or l
 - A send needs `conversationId` **and** `conversationShortId`; both are stored in the conversation's `channelConversationId` as `<shortId>|<conversationId>`.
 - Supported: text (split at 1000 chars) and images (one per message, JPEG/PNG up to 25 MB). Private images and stickers are downloaded, decrypted and stored. No buttons or quick replies.
 
+### Message requests
+
+A message from someone the account does not talk to yet is a *message request*: TikTok keeps it out of the normal inbox and its socket push (command 500) until the account replies, and the reply accepts it. The tca-js patch reads them over the `/v1/stranger/*` IM commands (`getStrangerConversations` = 1001, `getStrangerMessages` = 1002; their bodies sit one slot below the command, 1000 and 1001) and the socket's stranger push (command 1099, message in body slot 503). `runtime/message-requests.ts` reads the request list on connect and every 2 minutes and hands on messages from the last 24 hours (an old request the account left alone must not get an automatic reply, which would accept it). The inbox deduplicates by message id, so a restart reading them again is safe. A message TikTok's filter held back ("may violate Community Guidelines") never arrives.
+
 ## Old message sync
 
 Imports the account's 1:1 chats with a message in the last **90 days** (the **500** most recent at most) into its inbox: a contact per person (name, `@username`, avatar from `getUsers`) and their messages at the original times. Group chats are skipped. It reuses the coexist history machinery like Zalo personal (`CoexistSyncRun`, channel `tiktokPersonal`, columns `coexistEnabled` / `coexistAiReadsSyncedHistory` on `IntegrationTiktokPersonal`) and writes through `bulkImportMessages`, so imported messages start no flow, keyword rule, AI reply, notification or realtime event, and a message already stored (same source id, `clientMessageId || serverMessageId` as live) is skipped. By default the AI ignores the synced history (`aiMarkerMessageId`).

@@ -111,6 +111,7 @@ describe("describeTiktokMessage", () => {
       type: 1302,
       kind: "other",
       isSelf: true,
+      stranger: false,
       conversationParts: 4,
       conversationKind: "0",
       hasIndex: true,
