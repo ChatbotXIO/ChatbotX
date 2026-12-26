@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest"
 
 const WHATSAPP_FLOW_SOURCE_KEY_PATTERN = /^flow:s1:c1:\d{8}$/
 const MESSENGER_TRIGGER_SOURCE_KEY_PATTERN = /^trigger:t1:c1:.+$/
@@ -1843,8 +1851,11 @@ describe("MetaConversionsService", () => {
       expect(send).not.toHaveBeenCalled()
     })
 
-    test("sendTestEvent sends one sample Purchase to the entered page-scoped user id", async () => {
+    test("sendTestEvent sends one valueless ViewContent sample to the entered page-scoped user id and logs it", async () => {
       const send = vi.fn().mockResolvedValue(undefined)
+      const { logger } = await import("../src/logger")
+      const info = vi.spyOn(logger, "info").mockImplementation(() => undefined)
+      onTestFinished(() => info.mockRestore())
 
       await metaConversionsService.sendTestEvent({
         channel: "messenger",
@@ -1861,16 +1872,22 @@ describe("MetaConversionsService", () => {
         accessToken: "messenger-token",
         testEventCode: "TEST1",
         event: {
-          eventName: "Purchase",
+          eventName: "ViewContent",
           occurredAt: expect.any(Date),
           eventId: expect.stringMatching(TEST_EVENT_ID_PATTERN),
           messagingChannel: "messenger",
           pageId: "page-1",
           pageScopedUserId: "1001",
-          value: "100",
-          currency: "USD",
         },
       })
+      expect(info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          datasetId: "ds-1",
+          eventId: input.event.eventId,
+          eventName: "ViewContent",
+        }),
+        "Meta CAPI test event sent",
+      )
     })
 
     test("sendTestEvent never stores a row, queues a job, or attaches a contact", async () => {

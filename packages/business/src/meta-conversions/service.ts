@@ -80,13 +80,14 @@ export {
 } from "./test-event-error"
 
 import { CapiTestEventError } from "./test-event-error"
+import { withCapiTestSendLog } from "./test-send-log"
 
-/** Fixed sample event for "Send test event": what Meta's own Test Events sample uses. */
-const capiTestEventSample = {
-  eventName: "Purchase",
-  value: "100",
-  currency: "USD",
-} as const satisfies CapiTestEventSample
+/**
+ * Fixed sample event for "Send test event". Meta keeps test events in the
+ * dataset's reports and ad measurement, so the sample is a ViewContent with no
+ * value (valid in every event catalog), never a Purchase that would add revenue.
+ */
+const capiTestEventSample: CapiTestEventSample = { eventName: "ViewContent" }
 
 export async function resolveCapiAccessTokenForChannel<
   TChannel extends MetaConversionsChannel,
@@ -558,7 +559,7 @@ class MetaConversionsService extends BaseService {
   }
 
   /**
-   * "Send test event": one sample Purchase posted synchronously through `send`
+   * "Send test event": one sample ViewContent (no value) posted synchronously through `send`
    * so Meta's own error reaches the caller. No `MetaCapiEvent` row is written and
    * no hashed customer info is sent.
    *
@@ -613,18 +614,22 @@ class MetaConversionsService extends BaseService {
       workspaceId: input.integration.workspaceId,
       integrationId: input.integration.id,
     }
+    const sample = input.sample ?? capiTestEventSample
+    const eventId = `test:${createId()}`
     try {
-      await input.send({
-        datasetId,
-        accessToken: auth.accessToken,
-        testEventCode,
-        event: {
-          ...identity,
-          occurredAt: new Date(),
-          eventId: `test:${createId()}`,
-          ...(input.sample ?? capiTestEventSample),
-        },
-      })
+      await withCapiTestSendLog({ ...ref, datasetId, eventId, ...sample }, () =>
+        input.send({
+          datasetId,
+          accessToken: auth.accessToken,
+          testEventCode,
+          event: {
+            ...identity,
+            occurredAt: new Date(),
+            eventId,
+            ...sample,
+          },
+        }),
+      )
     } catch (error) {
       // Meta refused the customer's id, not the code: the destination setup is
       // fine, so record nothing (like a pre-request refusal) and say so (no raw text).

@@ -25,7 +25,7 @@ const inputSchema = z.object({
 type Input = z.infer<typeof inputSchema>
 
 /**
- * Posts one sample Purchase straight to Meta, identified only by the
+ * Posts one sample ViewContent (no value) straight to Meta, identified only by the
  * messaging id the admin typed in (never a stored contact), so the full
  * payload — and any Meta rejection — shows up immediately under Events
  * Manager → Test events. Requires a saved test_event_code (enforced by the

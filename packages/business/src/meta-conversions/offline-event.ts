@@ -67,6 +67,10 @@ import {
   resolveCapiAccessTokenForChannel,
 } from "./service"
 import { externalEventSourceKey } from "./source-key"
+import {
+  type CapiTestSendLogFields,
+  withCapiTestSendLog,
+} from "./test-send-log"
 
 /** Each test event is its own request to Meta, so a test call is kept small and its requests few at a time. */
 export const MAX_TEST_EVENTS_PER_CALL = 10
@@ -527,32 +531,46 @@ export async function createTestPoster(input: {
     })
   return async (event) => {
     const { customer } = event
-    await sendConversionEvent({
-      testEventCode: input.testEventCode,
-      ...buildEventPayload({
-        channel: destination.channel,
-        accessToken: auth.accessToken,
-        datasetId,
-        eventName: event.eventName,
-        actionSource: event.actionSource,
-        occurredAt: event.occurredAt,
-        eventId: `test:${event.eventId}`,
-        contactInboxSourceId:
-          customer.matchedAs === "chat"
-            ? customer.messagingSourceId
-            : undefined,
-        ctwaClid: customer.matchedAs === "chat" ? customer.ctwaClid : undefined,
-        value: event.value,
-        currency: event.currency,
-        orderId: event.orderId,
-        contentType: event.contentIds ? "product" : null,
-        contentIds: event.contentIds,
-        contents: event.contents,
-        userData: customer.userData ?? {},
-        limitedDataUse: input.capiLimitedDataUse,
-        integration,
+    const eventId = `test:${event.eventId}`
+    const logFields: CapiTestSendLogFields = {
+      workspaceId: input.workspaceId,
+      integrationId: destination.integrationId,
+      channel: destination.channel,
+      datasetId,
+      eventId,
+      eventName: event.eventName,
+      value: event.value ?? undefined,
+      currency: event.currency ?? undefined,
+    }
+    await withCapiTestSendLog(logFields, () =>
+      sendConversionEvent({
+        testEventCode: input.testEventCode,
+        ...buildEventPayload({
+          channel: destination.channel,
+          accessToken: auth.accessToken,
+          datasetId,
+          eventName: event.eventName,
+          actionSource: event.actionSource,
+          occurredAt: event.occurredAt,
+          eventId,
+          contactInboxSourceId:
+            customer.matchedAs === "chat"
+              ? customer.messagingSourceId
+              : undefined,
+          ctwaClid:
+            customer.matchedAs === "chat" ? customer.ctwaClid : undefined,
+          value: event.value,
+          currency: event.currency,
+          orderId: event.orderId,
+          contentType: event.contentIds ? "product" : null,
+          contentIds: event.contentIds,
+          contents: event.contents,
+          userData: customer.userData ?? {},
+          limitedDataUse: input.capiLimitedDataUse,
+          integration,
+        }),
       }),
-    })
+    )
   }
 }
 

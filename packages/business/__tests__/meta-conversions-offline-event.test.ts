@@ -26,6 +26,8 @@ const mocks = vi.hoisted(() => ({
   ensureDatasetId: vi.fn(),
   resolveToken: vi.fn(),
   logError: vi.fn(),
+  logInfo: vi.fn(),
+  logWarn: vi.fn(),
   findLedgerKeys: vi.fn(),
 }))
 
@@ -85,7 +87,7 @@ vi.mock("@chatbotx.io/integration-meta-conversions", () => ({
   buildDatasetName: vi.fn(),
 }))
 vi.mock("../src/logger", () => ({
-  logger: { error: mocks.logError, warn: vi.fn(), info: vi.fn() },
+  logger: { error: mocks.logError, warn: mocks.logWarn, info: mocks.logInfo },
 }))
 
 const { sendOfflineEvents } = await import(
@@ -1462,6 +1464,14 @@ describe("sendOfflineEvents: a per-request test code", () => {
     )
     expect(mocks.insertIgnoreDuplicate).not.toHaveBeenCalled()
     expect(mocks.enqueueSend).not.toHaveBeenCalled()
+    expect(mocks.logInfo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        datasetId: "ds-1",
+        eventId: "test:sale-1",
+        eventName: "Purchase",
+      }),
+      "Meta CAPI test event sent",
+    )
   })
 
   test("Meta's refusal is that event's result, with Meta's message", async () => {
@@ -1477,6 +1487,15 @@ describe("sendOfflineEvents: a per-request test code", () => {
       status: "rejected",
       error: { code: "testEventFailed", message: "Invalid test code" },
     })
+    expect(mocks.logWarn).toHaveBeenCalledWith(
+      expect.objectContaining({ eventId: "test:sale-1" }),
+      "Meta CAPI test event failed",
+    )
+    expect(mocks.logWarn.mock.calls[0]?.[0]).not.toHaveProperty("err")
+    expect(mocks.logInfo).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "Meta CAPI test event sent",
+    )
   })
 
   test("a test call takes at most 10 events and asks Meta for none of them", async () => {

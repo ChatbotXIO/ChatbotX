@@ -258,7 +258,7 @@ export const sendConversionContactEventAction = conversionsActionClient
   )
 
 /**
- * Posts one sample Purchase to Meta Test Events for a destination, the browser
+ * Posts one sample ViewContent (no value) to Meta Test Events for a destination, the browser
  * twin of `{channel}Channels.sendCapiTestEvent`: a member holding `conversions`
  * may test, naming a contact inside their scope (a customer must always be chosen:
  * omitted is `sampleCustomerRequired`). The code applies to this send only. A raw
