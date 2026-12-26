@@ -1,5 +1,5 @@
 diff --git a/dist/index.d.mts b/dist/index.d.mts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dcffb6ff04 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9dd30c77d9 100644
 --- a/dist/index.d.mts
 +++ b/dist/index.d.mts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -13,7 +13,19 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dc
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -364,14 +368,43 @@ type QrLoginEvent =
+@@ -201,6 +205,11 @@ interface ListenerEvents {
+     /** Close code + reason. Unless `MANUAL_CLOSE`, the listener reconnects automatically (if enabled). */
+     closed: [number, string];
+     error: [Error];
++    /** A pushed frame that is not a new message: its command and size (for debugging). */
++    otherFrame: [{
++        cmd: number;
++        bytes: number;
++    }];
+ }
+ /**
+  * Listen for new messages via the `im-ws-sg` websocket (aid 1459) — cookies only.
+@@ -364,14 +373,43 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -57,14 +69,14 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dc
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +425,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +430,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 +export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dcffb6ff04 100644
+index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..d5bbbf33799412a958e20b5f39d78f9dd30c77d9 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
 @@ -66,6 +66,10 @@ interface TikTokOptions {
@@ -78,7 +90,19 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dc
  }
  /** Enough to target a conversation: send, read, mark as read. Every `TikTokMessage` satisfies it. */
  interface ConversationRef {
-@@ -364,14 +368,43 @@ type QrLoginEvent =
+@@ -201,6 +205,11 @@ interface ListenerEvents {
+     /** Close code + reason. Unless `MANUAL_CLOSE`, the listener reconnects automatically (if enabled). */
+     closed: [number, string];
+     error: [Error];
++    /** A pushed frame that is not a new message: its command and size (for debugging). */
++    otherFrame: [{
++        cmd: number;
++        bytes: number;
++    }];
+ }
+ /**
+  * Listen for new messages via the `im-ws-sg` websocket (aid 1459) — cookies only.
+@@ -364,14 +373,43 @@ type QrLoginEvent =
  /** Confirmed — fetching cookies. */
   | {
      type: 'confirmed';
@@ -122,17 +146,35 @@ index 3005e494b9e9b51f2a41a4fdc91bc5ec42f0ee70..6b1e4e2e906e90c1b4ff0a811f37f5dc
      signal?: AbortSignal;
      /** Total time to wait for a scan (ms) — default 5 minutes. */
      timeoutMs?: number;
-@@ -392,4 +425,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
+@@ -392,4 +430,4 @@ declare function loginQR(opts: QrLoginOptions): Promise<Credentials>;
  declare function findChrome(env?: NodeJS.ProcessEnv, platform?: NodeJS.Platform, exists?: (path: string) => boolean): string | null;
  
  export { API, Listener, MANUAL_CLOSE, MessageType, TikTok, TikTokError, findChrome, loginQR };
 -export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 +export type { ConversationPage, ConversationRef, CookieInput, Credentials, ImageInput, ListenerEvents, MessagePage, QrLoginEvent, QrLoginOptions, QrLoginPage, SendResult, TicketGuard, TikTokAccount, TikTokConversation, TikTokErrorCode, TikTokImage, TikTokMessage, TikTokOptions, TikTokReaction, TikTokSticker, TikTokUser };
 diff --git a/dist/index.js b/dist/index.js
-index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f371439353 100644
+index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..cb2cb8f7e1393dab69382e1fdd211935fed5b78c 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -475,6 +475,7 @@ var Listener = class extends import_node_events.EventEmitter {
+@@ -415,6 +415,17 @@ function newMessageBody(frame) {
+   if (!resp || resp.num(Resp.cmd) !== Cmd.NewMessage) return null;
+   return resp.msg(Resp.body)?.msg(Cmd.NewMessage)?.msg(5) ?? null;
+ }
++// The command of a pushed frame that is not a new message (for debugging what the listener skips); null if unreadable.
++function frameCommand(frame) {
++  if (frame.payload.length === 0) return null;
++  try {
++    const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
++    const resp = Msg.tryParse(payload);
++    return resp ? resp.num(Resp.cmd) ?? null : null;
++  } catch {
++    return null;
++  }
++}
+ function buildAck(f, now = Date.now()) {
+   const ackId = `${now.toString(36)}:${f.headers.x_frontier_traceid ?? ""}`;
+   return new Writer().int(1, f.seq).int(2, f.logId).int(3, 5).int(4, 1).map(5, { is_ack: "1", ack_id: ackId, ack_code: "0" }).bytes(9, ackId).finish();
+@@ -475,6 +486,7 @@ var Listener = class extends import_node_events.EventEmitter {
    }
    connect() {
      const ws = new import_ws.default(this.url(), {
@@ -140,7 +182,20 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
        headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
      });
      this.ws = ws;
-@@ -618,7 +619,7 @@ var MediaClient = class {
+@@ -525,7 +537,11 @@ var Listener = class extends import_node_events.EventEmitter {
+     const frame = parseFrame(data);
+     if (frame.headers.need_ack === "1" && ws.readyState === import_ws.default.OPEN) ws.send(buildAck(frame));
+     const body = newMessageBody(frame);
+-    if (!body) return;
++    if (!body) {
++      const cmd = frameCommand(frame);
++      if (cmd != null && this.listenerCount("otherFrame") > 0) this.emit("otherFrame", { cmd, bytes: frame.payload.length });
++      return;
++    }
+     const msg = parseMessage(body, this.ctx.ownId);
+     if (!msg.serverMessageId || this.seen.has(msg.serverMessageId)) return;
+     this.seen.add(msg.serverMessageId);
+@@ -618,7 +634,7 @@ var MediaClient = class {
      k = hmac(k, IMAGEX_SERVICE);
      k = hmac(k, "aws4_request");
      const signature = (0, import_node_crypto2.createHmac)("sha256", k).update(toSign).digest("hex");
@@ -149,7 +204,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
        method,
        headers: {
          ...headers,
-@@ -658,7 +659,7 @@ var MediaClient = class {
+@@ -658,7 +674,7 @@ var MediaClient = class {
      const store = addr.StoreInfos[0];
      const host = addr.UploadHosts[0];
      if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
@@ -158,7 +213,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
        method: "POST",
        headers: {
          Authorization: store.Auth,
-@@ -854,7 +855,7 @@ var API = class {
+@@ -854,7 +870,7 @@ var API = class {
     */
    async downloadAvatar(user) {
      for (const url of user.avatars) {
@@ -167,7 +222,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
          headers: { "User-Agent": this.ctx.userAgent },
          referrerPolicy: "no-referrer",
          signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -899,7 +900,7 @@ var API = class {
+@@ -899,7 +915,7 @@ var API = class {
    // ─── Media ─────────────────────────────────────────────────────────────────
    /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
    async downloadSticker(sticker) {
@@ -176,7 +231,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
        headers: { "User-Agent": this.ctx.userAgent },
        referrerPolicy: "no-referrer",
        signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -1019,7 +1020,7 @@ var Context = class {
+@@ -1019,7 +1035,7 @@ var Context = class {
    /** `fetch` with cookies + UA + timeout. */
    async fetch(url, init = {}) {
      try {
@@ -185,7 +240,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1210,7 +1211,79 @@ function resolveChromePath(chromePath) {
+@@ -1210,7 +1226,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
@@ -266,7 +321,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
    const dir = await (0, import_promises.mkdtemp)((0, import_node_path.join)((0, import_node_os.tmpdir)(), "tca-chrome-"));
    const proc = (0, import_node_child_process.spawn)(
      chromePath,
-@@ -1225,12 +1298,20 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1225,12 +1313,20 @@ async function launchChrome(chromePath, userAgent) {
        // Containers run as root — Chromium requires disabling the sandbox.
        "--no-sandbox",
        "--window-size=1280,900",
@@ -288,7 +343,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1264,15 +1345,51 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1264,15 +1360,51 @@ async function launchChrome(chromePath, userAgent) {
  
  // src/auth/qr-login.ts
  async function loginQR(opts) {
@@ -342,7 +397,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1286,10 +1403,33 @@ async function loginQR(opts) {
+@@ -1286,10 +1418,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -377,7 +432,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1352,6 +1492,16 @@ async function loginQR(opts) {
+@@ -1352,6 +1507,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -394,7 +449,7 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1366,6 +1516,10 @@ async function loginQR(opts) {
+@@ -1366,6 +1531,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");
@@ -406,10 +461,28 @@ index 8487a3f20e8af4a00061c011cec7e7b24b7915f0..7dec0a109e096f29762f82cfd033e5f3
                scanned = true;
                opts.onEvent?.({ type: "scanned" });
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457faebf7006 100644
+index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..2b8bb0ad9d755276cc8ee5b56cacea3fa5146e9f 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
-@@ -432,6 +432,7 @@ var Listener = class extends EventEmitter {
+@@ -372,6 +372,17 @@ function newMessageBody(frame) {
+   if (!resp || resp.num(Resp.cmd) !== Cmd.NewMessage) return null;
+   return resp.msg(Resp.body)?.msg(Cmd.NewMessage)?.msg(5) ?? null;
+ }
++// The command of a pushed frame that is not a new message (for debugging what the listener skips); null if unreadable.
++function frameCommand(frame) {
++  if (frame.payload.length === 0) return null;
++  try {
++    const payload = frame.encoding === "__lz4" ? lz4Decompress(frame.payload) : frame.payload;
++    const resp = Msg.tryParse(payload);
++    return resp ? resp.num(Resp.cmd) ?? null : null;
++  } catch {
++    return null;
++  }
++}
+ function buildAck(f, now = Date.now()) {
+   const ackId = `${now.toString(36)}:${f.headers.x_frontier_traceid ?? ""}`;
+   return new Writer().int(1, f.seq).int(2, f.logId).int(3, 5).int(4, 1).map(5, { is_ack: "1", ack_id: ackId, ack_code: "0" }).bytes(9, ackId).finish();
+@@ -432,6 +443,7 @@ var Listener = class extends EventEmitter {
    }
    connect() {
      const ws = new WebSocket(this.url(), {
@@ -417,7 +490,20 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
        headers: { Cookie: this.ctx.cookieHeader(), "User-Agent": this.ctx.userAgent, Origin: WEB }
      });
      this.ws = ws;
-@@ -575,7 +576,7 @@ var MediaClient = class {
+@@ -482,7 +494,11 @@ var Listener = class extends EventEmitter {
+     const frame = parseFrame(data);
+     if (frame.headers.need_ack === "1" && ws.readyState === WebSocket.OPEN) ws.send(buildAck(frame));
+     const body = newMessageBody(frame);
+-    if (!body) return;
++    if (!body) {
++      const cmd = frameCommand(frame);
++      if (cmd != null && this.listenerCount("otherFrame") > 0) this.emit("otherFrame", { cmd, bytes: frame.payload.length });
++      return;
++    }
+     const msg = parseMessage(body, this.ctx.ownId);
+     if (!msg.serverMessageId || this.seen.has(msg.serverMessageId)) return;
+     this.seen.add(msg.serverMessageId);
+@@ -575,7 +591,7 @@ var MediaClient = class {
      k = hmac(k, IMAGEX_SERVICE);
      k = hmac(k, "aws4_request");
      const signature = createHmac("sha256", k).update(toSign).digest("hex");
@@ -426,7 +512,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
        method,
        headers: {
          ...headers,
-@@ -615,7 +616,7 @@ var MediaClient = class {
+@@ -615,7 +631,7 @@ var MediaClient = class {
      const store = addr.StoreInfos[0];
      const host = addr.UploadHosts[0];
      if (!store || !host) throw new TikTokError("UPLOAD_FAILED", "ApplyImageUpload returned no upload target");
@@ -435,7 +521,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
        method: "POST",
        headers: {
          Authorization: store.Auth,
-@@ -811,7 +812,7 @@ var API = class {
+@@ -811,7 +827,7 @@ var API = class {
     */
    async downloadAvatar(user) {
      for (const url of user.avatars) {
@@ -444,7 +530,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
          headers: { "User-Agent": this.ctx.userAgent },
          referrerPolicy: "no-referrer",
          signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -856,7 +857,7 @@ var API = class {
+@@ -856,7 +872,7 @@ var API = class {
    // ─── Media ─────────────────────────────────────────────────────────────────
    /** Download a sticker image (public CDN, unencrypted, no cookie needed). */
    async downloadSticker(sticker) {
@@ -453,7 +539,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
        headers: { "User-Agent": this.ctx.userAgent },
        referrerPolicy: "no-referrer",
        signal: AbortSignal.timeout(this.ctx.options.timeoutMs ?? 2e4)
-@@ -976,7 +977,7 @@ var Context = class {
+@@ -976,7 +992,7 @@ var Context = class {
    /** `fetch` with cookies + UA + timeout. */
    async fetch(url, init = {}) {
      try {
@@ -462,7 +548,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
          ...init,
          headers: {
            "User-Agent": this.userAgent,
-@@ -1114,7 +1115,7 @@ async function openTab(browserWs) {
+@@ -1114,7 +1130,7 @@ async function openTab(browserWs) {
  }
  
  // src/auth/chrome.ts
@@ -471,7 +557,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
  import { existsSync } from "fs";
  import { mkdtemp, rm } from "fs/promises";
  import { tmpdir } from "os";
-@@ -1167,7 +1168,79 @@ function resolveChromePath(chromePath) {
+@@ -1167,7 +1183,79 @@ function resolveChromePath(chromePath) {
    }
    return found;
  }
@@ -552,7 +638,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
    const dir = await mkdtemp(join(tmpdir(), "tca-chrome-"));
    const proc = spawn(
      chromePath,
-@@ -1182,12 +1255,20 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1182,12 +1270,20 @@ async function launchChrome(chromePath, userAgent) {
        // Containers run as root — Chromium requires disabling the sandbox.
        "--no-sandbox",
        "--window-size=1280,900",
@@ -574,7 +660,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
    );
    const ws = await new Promise((resolve, reject) => {
      let buf = "";
-@@ -1221,15 +1302,51 @@ async function launchChrome(chromePath, userAgent) {
+@@ -1221,15 +1317,51 @@ async function launchChrome(chromePath, userAgent) {
  
  // src/auth/qr-login.ts
  async function loginQR(opts) {
@@ -628,7 +714,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
      const result = new Promise((resolve, reject) => {
        const urlById = /* @__PURE__ */ new Map();
        let refreshes = 0;
-@@ -1243,10 +1360,33 @@ async function loginQR(opts) {
+@@ -1243,10 +1375,33 @@ async function loginQR(opts) {
          if (err) reject(err);
          else resolve(creds);
        };
@@ -663,7 +749,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
        const onAbort = () => finish(new TikTokError("LOGIN_ABORTED", "QR login aborted"));
        opts.signal?.addEventListener("abort", onAbort);
        const body = async (requestId) => {
-@@ -1309,6 +1449,16 @@ async function loginQR(opts) {
+@@ -1309,6 +1464,16 @@ async function loginQR(opts) {
          }
          if (method !== "Network.loadingFinished") return;
          const url = urlById.get(p.requestId) ?? "";
@@ -680,7 +766,7 @@ index d30373b5f6513cf2e5c6d46b3256c8953a2d33cd..8e6507c7173a75b5156e943d56bb457f
          if (url.includes("/passport/web/get_qrcode/")) {
            void body(p.requestId).then((j) => {
              const qr = j?.data?.qrcode;
-@@ -1323,6 +1473,10 @@ async function loginQR(opts) {
+@@ -1323,6 +1488,10 @@ async function loginQR(opts) {
          } else if (url.includes("/passport/web/check_qrconnect/")) {
            void body(p.requestId).then((j) => {
              const status = String(j?.data?.status ?? "");

@@ -10,17 +10,29 @@ const HANDLED_KINDS = new Set<TiktokPersonalMessagePayload["messageKind"]>([
   "other",
 ])
 
+/** Why a listener message is not turned into a payload. */
+export type TiktokMessageDropReason =
+  | "system"
+  | "command"
+  | "missingIds"
+  | "notOneToOne"
+  | "senderNotPeer"
+
+export type TiktokPersonalMessageRead =
+  | { payload: TiktokPersonalMessagePayload }
+  | { dropped: TiktokMessageDropReason }
+
 /**
- * Turns a listener message into the job payload, or `null` for what the
- * channel does not handle: system notices, hidden commands, and anything it
+ * Reads a listener message into the job payload, or says why the channel
+ * does not handle it: system notices, hidden commands, and anything it
  * cannot place in a 1:1 conversation (group chats).
  */
-export const toTiktokPersonalPayload = (
+export const readTiktokPersonalMessage = (
   message: TikTokMessage,
   ownUserId: string,
-): TiktokPersonalMessagePayload | null => {
+): TiktokPersonalMessageRead => {
   if (message.kind === "system" || message.kind === "command") {
-    return null
+    return { dropped: message.kind }
   }
   const kind = HANDLED_KINDS.has(message.kind) ? message.kind : "other"
   if (
@@ -31,18 +43,35 @@ export const toTiktokPersonalPayload = (
       message.index
     )
   ) {
-    return null
+    return { dropped: "missingIds" }
   }
   // Both directions must sit in a 1:1 conversation between the owner and one
   // peer; an incoming message must also come from that peer. Anything else
   // (a group chat) would merge into the peer's DM and repoint its replies.
   const peerId = peerFromConversationId(message.conversationId, ownUserId)
   if (!peerId || peerId === ownUserId) {
-    return null
+    return { dropped: "notOneToOne" }
   }
   if (!message.isSelf && String(message.senderId) !== peerId) {
-    return null
+    return { dropped: "senderNotPeer" }
   }
+  return { payload: toPayload(message, kind, peerId) }
+}
+
+/** The job payload of a listener message, or `null` when it is not handled. */
+export const toTiktokPersonalPayload = (
+  message: TikTokMessage,
+  ownUserId: string,
+): TiktokPersonalMessagePayload | null => {
+  const read = readTiktokPersonalMessage(message, ownUserId)
+  return "payload" in read ? read.payload : null
+}
+
+const toPayload = (
+  message: TikTokMessage,
+  kind: TiktokPersonalMessagePayload["messageKind"],
+  peerId: string,
+): TiktokPersonalMessagePayload => {
   return {
     kind: "message",
     serverMessageId: message.serverMessageId,
@@ -68,5 +97,46 @@ export const toTiktokPersonalPayload = (
       kind === "video" || kind === "other"
         ? JSON.parse(JSON.stringify(message.content ?? null))
         : undefined,
+  }
+}
+
+/** A short scalar of a content field, as it may be logged. */
+const logScalar = (value: unknown): string | number | boolean | undefined => {
+  if (typeof value === "number" || typeof value === "boolean") {
+    return value
+  }
+  return typeof value === "string" && value.length <= 40 ? value : undefined
+}
+
+/**
+ * A listener message as it may be logged, to learn what TikTok sends that
+ * the channel does not show: its type, who sent it, the conversation's shape
+ * and the content's field names, never the text or other values (but
+ * TikTok's own type markers like `aweType`).
+ */
+export const describeTiktokMessage = (
+  message: TikTokMessage,
+): Record<string, unknown> => {
+  const content =
+    message.content && typeof message.content === "object"
+      ? (message.content as Record<string, unknown>)
+      : null
+  return {
+    type: message.type,
+    kind: message.kind,
+    isSelf: message.isSelf,
+    conversationParts: message.conversationId
+      ? message.conversationId.split(":").length
+      : 0,
+    conversationKind: message.conversationId?.split(":")[0],
+    hasIndex: Boolean(message.index),
+    contentKeys: content
+      ? Object.keys(content).slice(0, 30)
+      : typeof message.content,
+    aweType: content
+      ? logScalar(content.aweType ?? content.awe_type)
+      : undefined,
+    contentType: content ? logScalar(content.type) : undefined,
+    extKeys: Object.keys(message.ext ?? {}).slice(0, 30),
   }
 }

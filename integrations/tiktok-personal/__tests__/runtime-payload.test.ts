@@ -1,6 +1,10 @@
 import type { TikTokMessage } from "tca-js"
 import { describe, expect, it } from "vitest"
-import { toTiktokPersonalPayload } from "../src/runtime/payload"
+import {
+  describeTiktokMessage,
+  readTiktokPersonalMessage,
+  toTiktokPersonalPayload,
+} from "../src/runtime/payload"
 
 const OWN = "111"
 const PEER = "222"
@@ -62,5 +66,60 @@ describe("toTiktokPersonalPayload", () => {
         OWN,
       ),
     ).toBeNull()
+  })
+})
+
+describe("readTiktokPersonalMessage", () => {
+  it("says why a message is skipped", () => {
+    expect(
+      readTiktokPersonalMessage(message({ type: 1, kind: "system" }), OWN),
+    ).toEqual({ dropped: "system" })
+    expect(
+      readTiktokPersonalMessage(message({ conversationShortId: "" }), OWN),
+    ).toEqual({ dropped: "missingIds" })
+    expect(
+      readTiktokPersonalMessage(
+        message({ conversationId: `0:2:${OWN}:${PEER}:333` }),
+        OWN,
+      ),
+    ).toEqual({ dropped: "notOneToOne" })
+    expect(
+      readTiktokPersonalMessage(message({ senderId: "333" }), OWN),
+    ).toEqual({ dropped: "senderNotPeer" })
+  })
+
+  it("hands over the payload of a message it keeps", () => {
+    expect(readTiktokPersonalMessage(message({}), OWN)).toMatchObject({
+      payload: { peerId: PEER, messageKind: "text" },
+    })
+  })
+})
+
+describe("describeTiktokMessage", () => {
+  it("keeps the type, sender side and field names, never the text", () => {
+    const described = describeTiktokMessage(
+      message({
+        type: 1302,
+        kind: "other",
+        isSelf: true,
+        text: "secret",
+        content: { aweType: 2701, tips: "You opened this chat", type: "biz" },
+        ext: { "s:client_message_id": "abc" },
+      }),
+    )
+    expect(described).toEqual({
+      type: 1302,
+      kind: "other",
+      isSelf: true,
+      conversationParts: 4,
+      conversationKind: "0",
+      hasIndex: true,
+      contentKeys: ["aweType", "tips", "type"],
+      aweType: 2701,
+      contentType: "biz",
+      extKeys: ["s:client_message_id"],
+    })
+    expect(JSON.stringify(described)).not.toContain("secret")
+    expect(JSON.stringify(described)).not.toContain("You opened")
   })
 })
