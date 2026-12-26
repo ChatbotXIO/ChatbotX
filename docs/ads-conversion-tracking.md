@@ -427,9 +427,15 @@ can supply.
   dialog asking for the person's messaging id for that channel
   (`page_scoped_user_id`, `ig_sid`, or `ctwa_clid` — Meta's Test events tab
   hands out sample values via *Messaging → channel → Graph API Explorer*) and
-  `metaConversionsService.sendTestEvent` posts one sample `Purchase` (100 USD)
-  synchronously with that id. It never reads a stored contact, never sends
-  hashed customer data, and never writes a `MetaCapiEvent` row, but Meta still receives a real event and may use it for ad measurement;
+  `metaConversionsService.sendTestEvent` posts one sample `ViewContent` (no
+  value) synchronously with that id. It never reads a stored contact, never sends
+  hashed customer data, and never writes a `MetaCapiEvent` row, but Meta still
+  receives a real event and counts it in the dataset's reports (a test code does
+  not exclude it), which is why the sample is never a `Purchase`. Every test send
+  (this one, an Auto send rule test, an offline or import test) logs
+  `Meta CAPI test event sent` or `Meta CAPI test event failed` with the dataset,
+  event id, name and value (`withCapiTestSendLog`), so support can match Meta's
+  totals;
   the business layer refuses to send without a test code. (Rows with
   `source = "manualTest"` predate this and are only historical.) Meta's Test
   events view lists only `_eventName` and `_valueToSum`; `content_*`

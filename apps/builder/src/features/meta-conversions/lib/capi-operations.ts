@@ -92,7 +92,7 @@ export async function saveCapiTestEventCodeFor(
 }
 
 /**
- * Sends one sample Purchase to Meta's Test Events; the caller maps
+ * Sends one sample ViewContent (no value) to Meta's Test Events; the caller maps
  * `CapiTestEventError`. The customer is `messagingId`, else `contact`; neither is
  * refused (`sampleCustomerRequired`). Returns the contact the sample was
  * about (null for an explicit `messagingId`), never a messaging id.

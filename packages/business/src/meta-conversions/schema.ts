@@ -200,7 +200,7 @@ export type CapiTestEventSendInput<
   } & ChannelIdentity<TChannel>
 }
 
-/** The event a test posts: a sample Purchase unless the caller (an Auto send rule test) names its own. */
+/** The event a test posts: a sample ViewContent (no value) unless the caller (an Auto send rule test) names its own. */
 export type CapiTestEventSample = {
   eventName: string
   value?: string
@@ -226,7 +226,7 @@ export type SendTestEventInput<
   assertContactAccess?: (contactId: string) => Promise<void>
   /** False for a caller that may not see email and phone: `phone:`/`email:` in `contact` answers as `contactNotFound`. Default true. */
   canMatchByEmailOrPhone?: boolean
-  /** What to post; a sample Purchase when omitted. */
+  /** What to post; a sample ViewContent (no value) when omitted. */
   sample?: CapiTestEventSample
   provisionDataset: EnsureDatasetIdInput<TChannel>["provisionDataset"]
   send: (input: CapiTestEventSendInput<TChannel>) => Promise<unknown>
