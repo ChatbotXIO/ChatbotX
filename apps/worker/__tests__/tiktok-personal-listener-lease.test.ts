@@ -42,6 +42,7 @@ const setup = () => {
   const supervisor = new TiktokPersonalListenerSupervisor(deps)
   return {
     supervisor,
+    deps,
     listTargets,
     renew,
     stopListener,
@@ -87,5 +88,24 @@ describe("TikTok personal listener leases", () => {
     supervisor.renewLeases().catch(() => undefined)
     expect(stopListener).toHaveBeenCalledTimes(1)
     expect(supervisor.heldIds()).toEqual([])
+  })
+
+  it("tells the listener when a message could not be queued, so it is retried", async () => {
+    const { supervisor, deps } = setup()
+    await supervisor.sweep()
+    await flush()
+    const startListener = deps.startListener as ReturnType<typeof vi.fn>
+    const handlers = startListener.mock.calls[0]?.[1] as Parameters<
+      SupervisorDeps["startListener"]
+    >[1]
+    const payload = { serverMessageId: "m-1" } as Parameters<
+      SupervisorDeps["enqueueMessage"]
+    >[1]
+
+    await expect(handlers.onMessage(payload)).resolves.toBe(true)
+
+    const enqueue = deps.enqueueMessage as ReturnType<typeof vi.fn>
+    enqueue.mockRejectedValueOnce(new Error("redis down"))
+    await expect(handlers.onMessage(payload)).resolves.toBe(false)
   })
 })

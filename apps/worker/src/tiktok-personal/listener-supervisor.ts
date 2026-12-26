@@ -368,18 +368,23 @@ export class TiktokPersonalListenerSupervisor {
 
     this.deps
       .startListener(target.auth, {
-        onMessage: (payload) => {
-          this.deps.enqueueMessage(target, payload).catch((error: unknown) => {
-            this.deps.log.error(
-              {
-                err: error,
-                integrationId: target.id,
-                serverMessageId: payload.serverMessageId,
-              },
-              "Queueing a TikTok personal message failed",
-            )
-          })
-        },
+        // Resolves whether the message was queued: a message request read
+        // by polling is tried again on the next poll when it was not.
+        onMessage: (payload) =>
+          this.deps.enqueueMessage(target, payload).then(
+            () => true,
+            (error: unknown) => {
+              this.deps.log.error(
+                {
+                  err: error,
+                  integrationId: target.id,
+                  serverMessageId: payload.serverMessageId,
+                },
+                "Queueing a TikTok personal message failed",
+              )
+              return false
+            },
+          ),
         onConnected: () => {
           if (!isCurrent()) {
             return

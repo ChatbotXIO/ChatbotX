@@ -16,7 +16,13 @@ import { describeTiktokMessage, readTiktokPersonalMessage } from "./payload"
 export type TiktokListenerEndReason = "expired" | "closed"
 
 export type TiktokListenerHandlers = {
-  onMessage: (payload: TiktokPersonalMessagePayload) => void
+  /**
+   * Queues one message. Resolves `false` (or rejects) when it could not be
+   * queued, so a message request read by polling is tried again later.
+   */
+  onMessage: (
+    payload: TiktokPersonalMessagePayload,
+  ) => Promise<boolean> | boolean | undefined
   onConnected?: () => void
   /**
    * The socket closed (the library reconnects by itself). Fires once per
@@ -123,10 +129,16 @@ export const startTiktokListener = async (
     handlers.onConnected?.()
     pollRequests()
   })
-  const handleMessage = (message: TikTokMessage) => {
+  /**
+   * Reads and queues one message. `false` only when it could not be queued
+   * (or the listener stopped): a skipped or unreadable message counts as
+   * handled, since reading it again would not change it. Never rejects.
+   */
+  const handleMessage = async (message: TikTokMessage): Promise<boolean> => {
     if (stopped) {
-      return
+      return false
     }
+    let payload: TiktokPersonalMessagePayload
     try {
       const read = readTiktokPersonalMessage(message, ownUserId)
       if ("dropped" in read) {
@@ -139,7 +151,7 @@ export const startTiktokListener = async (
           },
           "TikTok personal listener skipped a message",
         )
-        return
+        return true
       }
       if (read.payload.messageKind === "other") {
         logger.info(
@@ -147,12 +159,20 @@ export const startTiktokListener = async (
           "TikTok personal listener got a message type it does not show",
         )
       }
-      handlers.onMessage(read.payload)
+      payload = read.payload
     } catch (error) {
       logger.error({ err: error }, "Could not read a TikTok personal message")
+      return true
+    }
+    try {
+      return (await handlers.onMessage(payload)) !== false
+    } catch {
+      return false
     }
   }
-  listener.on("message", handleMessage)
+  listener.on("message", (message: TikTokMessage) => {
+    handleMessage(message).catch(() => undefined)
+  })
 
   // Message requests (from people the account does not talk to yet) stay out
   // of the socket's normal push until the account replies: read them here.
