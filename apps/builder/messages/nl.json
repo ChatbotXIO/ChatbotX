@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} meer",
         "disconnectDescription": "ChatbotX stopt met het gebruik van deze TikTok Ads-koppeling en trekt de toegang in. Je TikTok-advertentieaccounts en advertenties veranderen niet. Het TikTok-kanaal (berichten, reacties, posts) wordt niet beïnvloed."
-      }
+      },
+      "sync": {
+        "lastSynced": "Laatst gesynchroniseerd {time}",
+        "neverSynced": "Nog niet gesynchroniseerd",
+        "syncNow": "Nu synchroniseren",
+        "failed": "De synchronisatie kon niet in de wachtrij worden gezet. Probeer het later opnieuw.",
+        "cooldown": "Zojuist gesynchroniseerd. Probeer het over {minutes} min opnieuw.",
+        "loadFailed": "De synchronisatiestatus kon niet worden geladen. Probeer het later opnieuw.",
+        "inProgress": "Er loopt al een synchronisatie van dit account.",
+        "error": {
+          "reconnectRequired": "Verbind deze koppeling opnieuw om weer te synchroniseren.",
+          "throttled": "Het netwerk beperkt verzoeken. We proberen het binnenkort opnieuw.",
+          "incomplete": "Dit account is te groot: slechts een deel kon worden gesynchroniseerd.",
+          "other": "Synchronisatie mislukt. We proberen het later opnieuw."
+        },
+        "queued": "Synchronisatie in de wachtrij gezet. Ze start binnen een paar minuten.",
+        "availableIn": "Nu synchroniseren is {time} weer beschikbaar.",
+        "pass": {
+          "running": "Bezig met synchroniseren…",
+          "queued": "In de wachtrij: start zo.",
+          "postponed": "Uitgesteld tot {time}."
+        },
+        "wait": {
+          "budget": "Wacht op ruimte in het verzoekbudget van het netwerk. Zodra er ruimte is, synchroniseert het vanzelf.",
+          "providerThrottled": "Het netwerk vroeg ons te vertragen. We proberen het vanzelf opnieuw.",
+          "storeUnavailable": "De synchronisatie staat bij ons even stil. Ze hervat vanzelf."
+        },
+        "delayed": "Loopt achter. Het haalt vanzelf in; als dit langer dan een uur duurt, neem dan contact op met support.",
+        "accessLost": "We hebben de toegang tot dit advertentieaccount verloren. Verbind opnieuw om het gesynchroniseerd te houden.",
+        "refusal": {
+          "disabled": "Synchronisatie is op dit moment niet beschikbaar voor dit netwerk.",
+          "notSyncable": "Dit advertentieaccount kan nu niet worden gesynchroniseerd: het is niet geselecteerd, de toegang is verloren of het wacht op budget.",
+          "planExpired": "Je abonnement is verlopen. Verleng het om weer te synchroniseren."
+        },
+        "network": {
+          "switchedOff": "Advertentiesynchronisatie is op dit platform gepauzeerd. Rapporten lezen het netwerk nog steeds live.",
+          "noCredential": "Achtergrondsynchronisatie is voor dit netwerk op dit platform niet ingesteld. Rapporten lezen het netwerk nog steeds live.",
+          "discovering": "Je advertentieaccounts worden gezocht…",
+          "notDiscovered": "Je advertentieaccounts verschijnen hier na de eerste controle.",
+          "noAccounts": "Geen advertentieaccounts gevonden bij deze koppeling.",
+          "nextTry": "Volgende poging {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "We konden je advertentieaccounts niet ophalen: verbind deze koppeling opnieuw.",
+            "permission": "We konden je advertentieaccounts niet ophalen: deze koppeling mist een recht. Verbind opnieuw en sta alle gevraagde rechten toe.",
+            "throttled": "We konden je advertentieaccounts nog niet ophalen: het netwerk beperkt verzoeken.",
+            "other": "We konden je advertentieaccounts niet ophalen door een tijdelijke fout."
+          }
+        },
+        "rediscover": {
+          "action": "Zoeken naar advertentieaccounts",
+          "queued": "Zoeken naar advertentieaccounts. Nieuwe verschijnen binnen een paar minuten.",
+          "cooldown": "Zojuist gecontroleerd. Probeer het over {minutes} minuten opnieuw.",
+          "failed": "De controle kon niet worden gestart. Probeer het later opnieuw.",
+          "noConnection": "Verbind eerst een advertentieaccount."
+        },
+        "showAll": "Alle {count} advertentieaccounts tonen",
+        "showAllAccounts": "Alle advertentieaccounts tonen",
+        "showLess": "Minder tonen",
+        "networkCard": {
+          "description": "Advertentieaccounts die je Click-to-Message-verbindingen bereiken, worden hier gesynchroniseerd."
+        }
+      },
+      "unavailable": "De status van {connection} kon nu niet worden geladen."
     },
     "errors": {
       "notYetAvailable": "Nog niet ondersteund: wacht op goedkeuring van TikTok. Er is niets gewijzigd aan je account.",
-      "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven."
+      "reconnectRequired": "Maak opnieuw verbinding om nog één toestemming te geven.",
+      "networkHidden": "Dit advertentienetwerk is op dit platform niet beschikbaar."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Vink een functie aan om die te verbergen voor werkruimtes in deze tenant.",
     "hint": "Laat alle functies uitgevinkt om ze allemaal te tonen.",
     "hiddenByPlatform": "Verborgen door de platformbeheerder — je kunt deze functie niet opnieuw inschakelen.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standaardsjabloon",

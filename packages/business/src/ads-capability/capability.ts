@@ -44,9 +44,6 @@ export const metaAdsCapability = (error: unknown): AdsCapability => {
     case "tokenInvalid":
     case "permissionMissing":
       return "reconnect"
-    // Code 10 cannot be told from a user-level denial, so this is a best guess: only reported, never acted on.
-    case "accessTierLimited":
-      return "pending"
     default:
       return "available"
   }

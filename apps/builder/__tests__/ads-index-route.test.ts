@@ -4,6 +4,8 @@ import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  /** Hidden networks the workspace still has a connection of. */
+  connected: new Set<string>(),
   redirect: vi.fn((url: string) => {
     throw new Error(`redirect:${url}`)
   }),
@@ -20,6 +22,9 @@ vi.mock("next/navigation", () => ({
 }))
 vi.mock("@/lib/workspace/resolve-hidden-features", () => ({
   resolveHiddenFeatures: mocks.hiddenFeatures,
+}))
+vi.mock("@/lib/workspace/resolve-ads-networks-with-connection", () => ({
+  resolveAdsNetworksWithConnection: () => Promise.resolve(mocks.connected),
 }))
 vi.mock("@/lib/auth/require-workspace-permission", () => ({
   requireWorkspaceMembership: mocks.requireWorkspaceMembership,
@@ -64,7 +69,8 @@ describe("/ads", () => {
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
 
-    await expect(open()).rejects.toThrow("redirect:/space/1/ads/ad-performance")
+    // Overview shows our own numbers for every network: it stays the first page without Meta.
+    await expect(open()).rejects.toThrow("redirect:/space/1/ads/overview")
   })
 
   test("is a 404 when the tenant hides ads", async () => {
@@ -93,6 +99,7 @@ describe("requireAdsPage", () => {
       canExport: false,
       canBroadcast: false,
       isSuperAdmin: false,
+      isMetaHidden: false,
       workspaceCreatedAt: new Date(2026, 10, 20),
       workspaceTimezone: "UTC",
     })
@@ -132,6 +139,7 @@ describe("requireAdsPage", () => {
       canExport: true,
       canBroadcast: true,
       isSuperAdmin: true,
+      isMetaHidden: false,
       workspaceCreatedAt: new Date(2026, 10, 20),
       workspaceTimezone: "UTC",
     })
@@ -141,9 +149,26 @@ describe("requireAdsPage", () => {
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValue(new Set(["ads.meta"]))
 
-    await expect(requireAdsPage("1", "overview")).rejects.toThrow("notFound")
+    await expect(requireAdsPage("1", "campaigns")).rejects.toThrow("notFound")
+    await expect(requireAdsPage("1", "overview")).resolves.toMatchObject({
+      isMetaHidden: true,
+    })
     await expect(requireAdsPage("1", "conversions")).resolves.toMatchObject({
       canManage: true,
     })
+  })
+
+  test("with all of Ads hidden, a workspace that still has a Meta connection keeps Connections and Click-to-Message", async () => {
+    asMember({ superAdmin: true })
+    mocks.hiddenFeatures.mockResolvedValue(new Set(["ads"]))
+    mocks.connected = new Set(["meta"])
+    try {
+      await expect(requireAdsPage("1", "connections")).resolves.toMatchObject({
+        canManage: true,
+      })
+      await expect(requireAdsPage("1", "overview")).rejects.toThrow("notFound")
+    } finally {
+      mocks.connected = new Set()
+    }
   })
 })

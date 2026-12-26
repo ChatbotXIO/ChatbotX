@@ -27,8 +27,14 @@ const ctx = vi.hoisted(() => ({
   claimCompletion: vi.fn(),
   completeAuthorization: vi.fn(),
   releaseAuthorization: vi.fn(),
+  /** The white-label answer of the callback's recheck. */
+  isConnectionAllowed: true,
 }))
 
+vi.mock("../../ads-analytics/network-visibility", () => ({
+  assertAdsConnectionAllowed: () => Promise.resolve(),
+  isAdsConnectionAllowed: () => Promise.resolve(ctx.isConnectionAllowed),
+}))
 vi.mock("../../connect-session", () => ({
   connectSessionService: {
     create: ctx.create,
@@ -162,6 +168,7 @@ describe.each(
 )("adsConnectService.completeAdsAuthorization ($purpose)", (purposeCase) => {
   beforeEach(() => {
     vi.resetAllMocks()
+    ctx.isConnectionAllowed = true
     ctx.findIntegration.mockResolvedValue({ id: "9", workspaceId: "ws-1" })
     ctx.findMembership.mockResolvedValue({ userId: ACTOR.id })
     ctx.resolveAccess.mockResolvedValue({
@@ -206,6 +213,17 @@ describe.each(
       expect(ctx.recordAuthorization).not.toHaveBeenCalled()
       expect(ctx.upsertFacebookAds).not.toHaveBeenCalled()
     }
+  })
+
+  it("a network the tenant hid while the person was at Meta gets no new connection: the session fails, nothing is stored", async () => {
+    const session = buildSession(purposeCase)
+    installSessionStateMachine(session)
+    ctx.isConnectionAllowed = false
+
+    const failure = await complete(session)
+
+    expect(failure).toBe("permission_denied")
+    expectNothingStored()
   })
 
   it("tells the user an expired session expired, without exchanging the code", async () => {

@@ -8,6 +8,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules/batch",
   },
   {
+    "method": "DELETE",
+    "operationId": "ads.cancelSyncJob",
+    "path": "/v1/ads/sync-jobs/{jobId}",
+  },
+  {
     "method": "GET",
     "operationId": "ads.checkCampaignPrerequisites",
     "path": "/v1/ads/campaigns/prerequisites",
@@ -169,6 +174,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getSyncHealth",
+    "path": "/v1/ads/sync-health",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getSyncJob",
+    "path": "/v1/ads/sync-jobs/{jobId}",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getTimeReport",
     "path": "/v1/ads/reports/time",
   },
@@ -244,6 +259,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listSyncHealthAccounts",
+    "path": "/v1/ads/sync-health/accounts",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listTrackingLinks",
     "path": "/v1/ads/tracking-links",
   },
@@ -256,6 +276,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.publishCampaign",
     "path": "/v1/ads/campaigns/{id}/publish",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.rediscoverAdAccounts",
+    "path": "/v1/ads/ad-accounts/rediscover",
   },
   {
     "method": "GET",
@@ -276,6 +301,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.suggestRules",
     "path": "/v1/ads/conversion-rules/suggestions",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.syncAdAccount",
+    "path": "/v1/ads/ad-accounts/sync",
   },
   {
     "method": "POST",

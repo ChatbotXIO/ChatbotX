@@ -2,6 +2,7 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { z } from "zod"
 import { networkCapabilities } from "../ads-capability/capability"
+import { syncHealthStates } from "../ads-sync/schema"
 import {
   MAX_LISTED_ADS,
   reportAccountsCompleteSchema,
@@ -194,6 +195,18 @@ export type ReportingAccountStatus = z.infer<
   typeof reportingAdAccountStatusSchema
 >
 
+const syncOverlayFields = {
+  lastSyncedAt: z
+    .string()
+    .nullable()
+    .describe(
+      "When our own copy of the account's campaigns, ad sets and ads was last synced; null when it never was (sync is off, or the account is not synced yet).",
+    ),
+  syncHealth: syncHealthStates.describe(
+    "`ads.getSyncHealth` has the detail: `ok`, `syncing`, `delayed`, `failing`, `waiting` or `notSynced`.",
+  ),
+}
+
 const reportingAdAccountSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
@@ -209,10 +222,27 @@ const reportingAdAccountSchema = z.object({
     .describe(
       "Whether the Ads menu works with this account (`ads.getSettings` `adAccounts.meta`: null selects every account). Always true unless `includeUnselected` asked for the accounts left out too.",
     ),
+  ...syncOverlayFields,
+})
+
+const otherNetworkAdAccountSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
+  network: z.enum(["google", "tiktok"]),
+  currency: z.string().nullable(),
+  timezone: z.string().nullable(),
+  providerStatus: z.string().nullable(),
+  selected: z.boolean(),
+  ...syncOverlayFields,
 })
 
 export const reportingAdAccountsSchema = z.object({
   data: z.array(reportingAdAccountSchema),
+  otherNetworks: z
+    .array(otherNetworkAdAccountSchema)
+    .describe(
+      "The Google and TikTok accounts of the workspace as our synced copy knows them (empty until ad sync has run). `data` stays Meta only.",
+    ),
   complete: z
     .boolean()
     .describe(
@@ -298,6 +328,11 @@ export type ConnectionKind = ConnectionStatusItem["kind"]
 
 export const connectionStatusesSchema = z.object({
   items: z.array(connectionStatusItemSchema),
+  unavailableKinds: z
+    .array(z.enum(["adsWide", "clickToMessage", "googleAds", "tiktokAds"]))
+    .describe(
+      "Connection kinds whose state could not be read right now (a temporary error): ask again. The other kinds are listed as usual.",
+    ),
 })
 export type ConnectionStatuses = z.infer<typeof connectionStatusesSchema>
 

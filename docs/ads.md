@@ -1061,6 +1061,68 @@ Plan: `out/plan/ads-stage-1-pr8-plan.md`. The owner ran no test ads ("tự đọ
 - **Rules.** An entry overlapping a day of another entry of the same link is refused (`costEntryOverlap`); one currency per link (`costEntryCurrencyMismatch`): two currencies are never added. The link row is locked while checking, so two concurrent entries cannot both pass.
 - **Report.** `ads.getAttributedAds` lists each link of the wanted networks as an ad row (`<network>:at:<id>`) whose only network number is `spend`: the entries split evenly over their days with the remainder on the last day, summed over the report's days (700.000 đ over 7 days, one day shown: 100.000 đ). A link with no entry in the range has no `networkData` (unknown, never 0). `networkCapabilities` of these networks lists `spend` at the ad level only; `networkCoverage` is `connected` when the workspace has a link of the network. In the totals the typed spend adds to the currency's spend but not to impressions, clicks or the CPM/CTR/CPC of the networks' own rows; a currency with typed spend only has `impressions` and `clicks` null (no row has them), never 0. Above the ad level a link has no row: its customers are in the network's `Campaign unknown` row.
 
+## Ad sync (Stage 2, inventory)
+
+One durable copy of every ad account, campaign, ad set and ad of a workspace for Meta, Google and TikTok
+(`Advertising*` tables; `packages/business/src/ads-sync`). It is derived data (never copied by templates)
+and **reports do not read it yet**: they keep the snapshot and live path, and `AdsAdOwnership` stays the
+reader of "which account owns this ad" (a parity check compares the two; see `docs/ads-operations.md`).
+
+- **What is synced**: accounts (name, currency, timezone, status), then each account's campaigns, ad sets and ads
+  with neutral status plus the provider's own status text. Google also reads `primary_status`, its reasons and an
+  ad's policy approval; TikTok reads every status (`STATUS_ALL`) and keeps the creative ids of an Upgraded Smart+
+  ad as aliases of the ad. The Google and TikTok status mapping comes from the official docs and is **docs only,
+  not checked on a real account**.
+- **Last synced and cadence**: Connections shows, per account, "Last synced ...", what its next pass is doing (queued,
+  running, postponed until a time), why it waits (the network's request budget, the network's throttle, our budget
+  store), "running late" (`delayed`), a lost access ("reconnect"), and a "Sync now" button whose cooldown comes from the
+  server (it survives a reload). Per network it says when the sync does not run (switched off, no credential) and how the
+  account listing went (looking, failed with why and the next try, no account found) with a "Check for ad accounts"
+  button (`ads.rediscoverAdAccounts`). The list shows 5 accounts, then "Show all"; a name cut to one line has its full
+  name in a tooltip. The health is read again every 5 seconds while a pass runs and every minute otherwise; a
+  connection that needs a reconnect keeps its sync lines.
+  How often an account syncs is chosen from each network's request budget (busy accounts hourly, others every
+  3 h, 6 h or daily), never a fixed period; there is no account cap: an account the budget cannot fit waits (`waiting`). Every pass replans its account's
+  cadence against the workspace's CURRENT share of the credential budget (an even split among the workspaces syncing
+  through the same effective credential, counted once a minute by the scanner), so allocations shrink within one cycle as a rollout grows. Every page and retry is
+  charged to the budget, a closed gate means "later" and never a failure. A refusal whose window reopens within a
+  minute (TikTok's per-minute workspace allowance, its per-second gate) is waited out inside the pass, up to 10 minutes
+  per pass, so an account larger than one window's allowance finishes instead of being postponed at the same request.
+- **Absent is not deleted**: an object is marked `unlisted` (tombstoned) only after two complete passes at least 24 h
+  apart miss it; a cut, throttled or lost-access read never tombstones. `unlisted` says "not in the latest listing":
+  Meta's lists leave out archived and deleted ads, so an archived ad is never reported as `deleted`. Only a status the
+  network itself sends (TikTok `*_DELETE`, Google `REMOVED`, Meta `DELETED`) reads as `deleted`.
+- **Statuses** come from the networks' documented words only. TikTok: the exact `secondary_status` table (the
+  `operation_status` switch alone never means active; a word we do not know is `other`). Google: `primary_status`
+  (`LEARNING` serves, `PENDING` and `ENDED` are `other`), an ad's policy approval and review status
+  (`AREA_OF_INTEREST_ONLY` is `withIssues`). Ad accounts: Meta `account_status` (2 and 100 `disabled`, 101 `closed`),
+  Google `SUSPENDED` (`disabled`) and `CANCELED`/`CLOSED` (`closed`), TikTok advertiser `status`.
+- **Not in the networks' documentation** (docs only, not checked on a real account; kept conservative): Meta's page-size cap (`limit=499`) and which field
+  combinations an edge accepts with `issues_info`/`ad_review_feedback`/`campaign{}`/`adset{}`; whether Meta's default
+  campaign and ad set lists leave out completed ones; the wire format of ad set `start_time`/`end_time` (a UNIX
+  timestamp per the reference, ISO in its examples; both are read); Meta error keys `100/33` and `100/1487534`;
+  Meta's per-hour budget (our 3,000 an hour is a product number; the documentation names 300 an hour per ad account
+  for the Development tier); TikTok's default `primary_status` of `ad/get`, the descending `ad_id` paging stability,
+  the quota contract of v1.3 and `advertiser/info` batch size (we send 20 ids at most); Google's quota identity (the
+  Cloud project) against our per-credential counter. The cost constants (4, 4 and 5 requests per run, +10%) are
+  planning numbers, not vendor costs.
+- **TikTok default filters** leave some objects out of every list we read: Promote campaigns, GMV Max ads (Product
+  and LIVE) and TopView ad groups are not returned by `campaign/get`, `ad/get` and `adgroup/get` with their default
+  `campaign_system_origins` and `buying_types`; they are absent from the synced copy, which is `unlisted`, never `deleted`.
+- **Switch**: on by default: a workspace syncs every network it resolves a credential for (its tenant owner's own one, else the platform one, as connect and reports do); `ADS_SYNC_ENABLED=false` is the emergency kill switch. No account cap: the budget planner decides which accounts get a cadence.
+
+| Procedure | Route | Token scope | Notes |
+|-----------|-------|-------------|-------|
+| `ads.syncAdAccount` | `POST /v1/ads/ad-accounts/sync` (`202`) | **`adsAdmin`** | Async: returns a job. 5 minute cooldown per account (`adsSyncCooldown`, `retryAfterSeconds`; `nextAllowedSyncAt` in the health). A pass already queued is joined (its job is returned); a running one answers 409 `adsSyncInProgress` with `retryAfterSeconds`. Accepted means queued, not started. `Idempotency-Key` is handled by the shared API middleware (same key and body: same reply; another body: 422 `idempotencyKeyReused`). Refused on an expired plan (a write). |
+| `ads.getSyncJob` | `GET /v1/ads/sync-jobs/{jobId}` | `ads` | `queued`, `running`, `succeeded`, `failed` (`errorCategory`), `cancelled`; kept 7 days. |
+| `ads.cancelSyncJob` | `DELETE /v1/ads/sync-jobs/{jobId}` | **`adsAdmin`** | Cancels an unfinished job (a pass already reading finishes its own write). Allowed on an expired plan; 409 when finished. |
+| `ads.getSyncHealth` | `GET /v1/ads/sync-health` | `ads` | Per account `lastSyncedAt`, `nextSyncAt`, `cadenceMinutes`, `health` (`ok`, `syncing`, `delayed`, `failing`, `incomplete`, `waiting`, `notSynced`), `lastErrorCategory`, `lastObjectCount` (objects the last pass that read the account saw), `pending` (a pass queued or running, or a requested job still waiting for one after a budget postponement), `passStatus`, `waitReason`, `nextAllowedSyncAt`, `lastAttemptAt`, `lastHeartbeatAt`; per network `networkStatuses` (`syncStatus` `on` / `switchedOff` / `noCredential`, and the account listing `discovery`); `nextAllowedRediscoveryAt`; `networks` (the networks that sync) and `enabled: false` when none does. At most `accountsPerNetwork` accounts per network (default 100; `accountsTruncated` per network; `ads.listSyncHealthAccounts` pages through the rest). `delayed` wins over the previous pass's failure (kept in `lastErrorCategory`): a due or requested pass has not started for 10 minutes, a running one gave no sign of life for 10 minutes, or the last success is more than two periods old. No network call, no count query (cheap to poll). |
+| `ads.listSyncHealthAccounts` | `GET /v1/ads/sync-health/accounts` | `ads` | Every ad account of one `network` with the same fields as `ads.getSyncHealth`'s `accounts`, a page at a time (`limit` default 100, at most 500) in a stable order (by our id); pass `nextCursor` as `cursor` until it is null. For networks `getSyncHealth` truncates; Connections' "Show all" uses it. No network call. |
+| `ads.rediscoverAdAccounts` | `POST /v1/ads/ad-accounts/rediscover` (`202`) | **`adsAdmin`** | Lists the workspace's ad accounts on every connected network again and replans the sync, queued (a worker starts it within a minute or two). 5 minute cooldown per workspace (`adsRediscoveryCooldown`, `retryAfterSeconds`); a listing already running runs once more after it ends; `adsNoConnection` (409) without an ads connection. A reconnect and a change of the chosen accounts ask for it by themselves, without cooldown. |
+
+`ads.listReportingAdAccounts` keeps its Meta-only `data` and adds `lastSyncedAt` and `syncHealth` to each item,
+plus `otherNetworks` (the synced Google and TikTok accounts). Builder twins: `features/ads/api/sync.ts`.
+
 ## Known limits (Beta)
 
 - **WhatsApp broadcast row action** is keyed on the page's channel filter: report rows carry no

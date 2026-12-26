@@ -5,6 +5,7 @@ import { adsConversionRuleRelations } from "./ads-conversion-rule"
 import { adsSettingsRelations } from "./ads-settings"
 import { adsTrackingLinkRelations } from "./ads-tracking-link"
 import { adsViewPreferenceRelations } from "./ads-view-preference"
+import { advertisingInventoryRelations } from "./advertising-inventory"
 import { aiAgentRelations } from "./ai-agent"
 import { aiConversationSourceRelations } from "./ai-conversation-source"
 import { aiEmbeddingRelations } from "./ai-embedding"
@@ -397,6 +398,7 @@ export const relations = {
   ...googleAdsConversionEventRelations,
   ...adsAdOwnershipRelations,
   ...adsSettingsRelations,
+  ...advertisingInventoryRelations,
   ...adsTrackingLinkRelations,
   ...adsViewPreferenceRelations,
   ...googleAdsSettingsRelations,

@@ -26,6 +26,8 @@ import {
 } from "./apis/google-ads"
 import { legacyUploadClickConversion } from "./apis/legacy-upload"
 import {
+  getCustomerSummary,
+  getInventoryEntities,
   getLevelEntities,
   getLevelMetrics,
   getLevelPurchases,
@@ -228,6 +230,17 @@ const config: IntegrationDefinition<
         credentialsOf(ctx.auth, props.developerToken),
         props.customerId,
         props.level,
+      ),
+    getInventoryEntities: async ({ ctx, props }) =>
+      await getInventoryEntities(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        props.level,
+      ),
+    getCustomerSummary: async ({ ctx, props }) =>
+      await getCustomerSummary(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
       ),
     getLevelMetrics: async ({ ctx, props }) =>
       await getLevelMetrics(

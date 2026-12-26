@@ -50,7 +50,11 @@ export const FACEBOOK_ADS_REVOCABLE_PERMISSIONS = [
 export type FacebookAdsRevocablePermission =
   (typeof FACEBOOK_ADS_REVOCABLE_PERMISSIONS)[number]
 
-/** Facebook caps `limit` at 500 for these edges; 499 mirrors the legacy product. */
+/**
+ * Page size of the account edges. The "cap of 500" is NOT in Meta's documentation (docs only, not
+ * checked on a real account): a page that Meta answers with less data than asked is still followed
+ * by its cursor, so a lower real cap only costs more pages.
+ */
 export const ADS_PAGE_LIMIT = 499
 
 /** Cursor-pagination safety cap: 20 × 499 ≈ 10k items per listing. */

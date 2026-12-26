@@ -4667,11 +4667,74 @@
       "tiktokAds": {
         "more": "+{count} más",
         "disconnectDescription": "ChatbotX dejará de usar esta conexión de TikTok Ads y revocará su acceso. Tus cuentas publicitarias y anuncios de TikTok no cambian. El canal de TikTok (mensajes, comentarios, publicaciones) no se ve afectado."
-      }
+      },
+      "sync": {
+        "lastSynced": "Última sincronización {time}",
+        "neverSynced": "Aún sin sincronizar",
+        "syncNow": "Sincronizar ahora",
+        "failed": "No se pudo poner la sincronización en cola. Inténtalo más tarde.",
+        "cooldown": "Sincronizado hace un momento. Inténtalo de nuevo en {minutes} min.",
+        "loadFailed": "No se pudo cargar el estado de la sincronización. Inténtalo de nuevo más tarde.",
+        "inProgress": "Ya hay una sincronización de esta cuenta en curso.",
+        "error": {
+          "reconnectRequired": "Vuelve a conectar esta conexión para sincronizar de nuevo.",
+          "throttled": "La red está limitando las solicitudes. Lo intentaremos pronto.",
+          "incomplete": "Esta cuenta es demasiado grande: solo se pudo sincronizar una parte.",
+          "other": "La sincronización falló. Lo intentaremos más tarde."
+        },
+        "queued": "Sincronización en cola. Empezará en unos minutos.",
+        "availableIn": "Sincronizar ahora volverá a estar disponible {time}.",
+        "pass": {
+          "running": "Sincronizando ahora…",
+          "queued": "En cola: empezará enseguida.",
+          "postponed": "Aplazada hasta {time}."
+        },
+        "wait": {
+          "budget": "Esperando hueco en el presupuesto de solicitudes de la red. Se sincronizará sola en cuanto lo haya.",
+          "providerThrottled": "La red nos pidió ir más despacio. Lo intentaremos de nuevo por nuestra cuenta.",
+          "storeUnavailable": "La sincronización está en pausa un momento por nuestra parte. Se reanudará sola."
+        },
+        "delayed": "Va con retraso. Se pondrá al día sola; si dura más de una hora, contacta con soporte.",
+        "accessLost": "Perdimos el acceso a esta cuenta publicitaria. Vuelve a conectarla para mantenerla sincronizada.",
+        "refusal": {
+          "disabled": "La sincronización no está disponible para esta red en este momento.",
+          "notSyncable": "Esta cuenta publicitaria no se puede sincronizar ahora: no está seleccionada, se perdió el acceso o está esperando presupuesto.",
+          "planExpired": "Tu plan ha caducado. Renuévalo para volver a sincronizar."
+        },
+        "network": {
+          "switchedOff": "La sincronización de anuncios está en pausa en esta plataforma. Los informes siguen leyendo la red en directo.",
+          "noCredential": "La sincronización en segundo plano no está configurada para esta red en esta plataforma. Los informes siguen leyendo la red en directo.",
+          "discovering": "Buscando tus cuentas publicitarias…",
+          "notDiscovered": "Tus cuentas publicitarias aparecerán aquí tras la primera comprobación.",
+          "noAccounts": "No se encontraron cuentas publicitarias en esta conexión.",
+          "nextTry": "Próximo intento {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "No pudimos listar tus cuentas publicitarias: vuelve a conectar esta conexión.",
+            "permission": "No pudimos listar tus cuentas publicitarias: a esta conexión le falta un permiso. Vuelve a conectar y permite todos los permisos solicitados.",
+            "throttled": "Aún no pudimos listar tus cuentas publicitarias: la red está limitando las solicitudes.",
+            "other": "No pudimos listar tus cuentas publicitarias por un error temporal."
+          }
+        },
+        "rediscover": {
+          "action": "Buscar cuentas publicitarias",
+          "queued": "Buscando cuentas publicitarias. Las nuevas aparecerán en unos minutos.",
+          "cooldown": "Comprobado hace un momento. Inténtalo de nuevo en {minutes} minutos.",
+          "failed": "No se pudo iniciar la comprobación. Inténtalo más tarde.",
+          "noConnection": "Conecta primero una cuenta publicitaria."
+        },
+        "showAll": "Mostrar las {count} cuentas publicitarias",
+        "showAllAccounts": "Mostrar todas las cuentas publicitarias",
+        "showLess": "Mostrar menos",
+        "networkCard": {
+          "description": "Las cuentas publicitarias a las que llegan tus conexiones de Click-to-Message se sincronizan aquí."
+        }
+      },
+      "unavailable": "No se pudo cargar ahora el estado de {connection}."
     },
     "errors": {
       "notYetAvailable": "Aún no es compatible: a la espera de la aprobación de TikTok. No ha cambiado nada en tu cuenta.",
-      "reconnectRequired": "Vuelve a conectar para conceder un permiso más."
+      "reconnectRequired": "Vuelve a conectar para conceder un permiso más.",
+      "networkHidden": "Esta red publicitaria no está disponible en esta plataforma."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Marca una función para ocultarla a los espacios de trabajo de este tenant.",
     "hint": "Deja todas las funciones sin marcar para mostrarlas todas.",
     "hiddenByPlatform": "Oculta por el administrador de la plataforma: no puedes volver a activar esta función.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Plantilla predeterminada",

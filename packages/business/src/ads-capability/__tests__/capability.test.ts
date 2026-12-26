@@ -20,7 +20,7 @@ describe("metaAdsCapability", () => {
   test.each<[string, number, AdsCapability]>([
     ["expired token", 190, "reconnect"],
     ["missing permission", 200, "reconnect"],
-    ["app access tier (ambiguous)", 10, "pending"],
+    ["permission not granted or removed (10)", 10, "reconnect"],
     ["throttle", 17, "available"],
     ["unknown code", 999, "available"],
   ])("%s (%i) answers %s", (_name, code, expected) => {

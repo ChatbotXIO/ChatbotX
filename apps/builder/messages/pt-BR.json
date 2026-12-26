@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} mais",
         "disconnectDescription": "O ChatbotX deixará de usar esta conexão do TikTok Ads e revogará o acesso. Suas contas de anúncios e anúncios do TikTok não mudam. O canal do TikTok (mensagens, comentários, publicações) não é afetado."
-      }
+      },
+      "sync": {
+        "lastSynced": "Última sincronização {time}",
+        "neverSynced": "Ainda não sincronizado",
+        "syncNow": "Sincronizar agora",
+        "failed": "Não foi possível colocar a sincronização na fila. Tente novamente mais tarde.",
+        "cooldown": "Sincronizado agora há pouco. Tente de novo em {minutes} min.",
+        "loadFailed": "Não foi possível carregar o status da sincronização. Tente novamente mais tarde.",
+        "inProgress": "Já há uma sincronização desta conta em andamento.",
+        "error": {
+          "reconnectRequired": "Reconecte esta conexão para sincronizar de novo.",
+          "throttled": "A rede está limitando as solicitações. Tentaremos novamente em breve.",
+          "incomplete": "Esta conta é grande demais: só foi possível sincronizar uma parte.",
+          "other": "A sincronização falhou. Tentaremos novamente mais tarde."
+        },
+        "queued": "Sincronização na fila. Ela começa em alguns minutos.",
+        "availableIn": "Sincronizar agora estará disponível de novo {time}.",
+        "pass": {
+          "running": "Sincronizando agora…",
+          "queued": "Na fila: começa em breve.",
+          "postponed": "Adiada para {time}."
+        },
+        "wait": {
+          "budget": "Aguardando espaço no orçamento de solicitações da rede. Ela sincroniza sozinha assim que houver espaço.",
+          "providerThrottled": "A rede pediu que diminuíssemos o ritmo. Tentaremos de novo automaticamente.",
+          "storeUnavailable": "A sincronização está pausada por um instante do nosso lado. Ela retoma sozinha."
+        },
+        "delayed": "Está atrasada. Ela se atualiza sozinha; se durar mais de uma hora, fale com o suporte.",
+        "accessLost": "Perdemos o acesso a esta conta de anúncios. Reconecte para mantê-la sincronizada.",
+        "refusal": {
+          "disabled": "A sincronização não está disponível para esta rede no momento.",
+          "notSyncable": "Esta conta de anúncios não pode ser sincronizada agora: ela não está selecionada, o acesso a ela foi perdido ou ela está aguardando orçamento.",
+          "planExpired": "Seu plano expirou. Renove-o para sincronizar de novo."
+        },
+        "network": {
+          "switchedOff": "A sincronização de anúncios está pausada nesta plataforma. Os relatórios continuam lendo a rede em tempo real.",
+          "noCredential": "A sincronização em segundo plano não está configurada para esta rede nesta plataforma. Os relatórios continuam lendo a rede em tempo real.",
+          "discovering": "Procurando suas contas de anúncios…",
+          "notDiscovered": "Suas contas de anúncios aparecem aqui após a primeira verificação.",
+          "noAccounts": "Nenhuma conta de anúncios encontrada nesta conexão.",
+          "nextTry": "Próxima tentativa {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Não conseguimos listar suas contas de anúncios: reconecte esta conexão.",
+            "permission": "Não conseguimos listar suas contas de anúncios: falta uma permissão a esta conexão. Reconecte e permita todas as permissões solicitadas.",
+            "throttled": "Ainda não conseguimos listar suas contas de anúncios: a rede está limitando as solicitações.",
+            "other": "Não conseguimos listar suas contas de anúncios por causa de um erro temporário."
+          }
+        },
+        "rediscover": {
+          "action": "Procurar contas de anúncios",
+          "queued": "Procurando contas de anúncios. As novas aparecem em alguns minutos.",
+          "cooldown": "Verificado agora há pouco. Tente de novo em {minutes} minutos.",
+          "failed": "Não foi possível iniciar a verificação. Tente novamente mais tarde.",
+          "noConnection": "Conecte uma conta de anúncios primeiro."
+        },
+        "showAll": "Mostrar todas as {count} contas de anúncios",
+        "showAllAccounts": "Mostrar todas as contas de anúncios",
+        "showLess": "Mostrar menos",
+        "networkCard": {
+          "description": "As contas de anúncios que suas conexões de Click-to-Message alcançam são sincronizadas aqui."
+        }
+      },
+      "unavailable": "Não foi possível carregar agora o estado de {connection}."
     },
     "errors": {
       "notYetAvailable": "Ainda não suportado: aguardando a aprovação do TikTok. Nada mudou na sua conta.",
-      "reconnectRequired": "Reconecte para conceder mais uma permissão."
+      "reconnectRequired": "Reconecte para conceder mais uma permissão.",
+      "networkHidden": "Esta rede de anúncios não está disponível nesta plataforma."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Marque um recurso para ocultá-lo dos workspaces deste tenant.",
     "hint": "Deixe todos os recursos desmarcados para exibir todos.",
     "hiddenByPlatform": "Oculto pelo administrador da plataforma — você não pode reativar este recurso.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Modelo padrão",

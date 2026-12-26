@@ -585,11 +585,74 @@
       "tiktokAds": {
         "more": "另有 {count} 个",
         "disconnectDescription": "ChatbotX 将停止使用此 TikTok Ads 连接并撤销其访问权限。你的 TikTok 广告账号和广告不会改变。TikTok 渠道（消息、评论、帖子）不受影响。"
-      }
+      },
+      "sync": {
+        "lastSynced": "上次同步 {time}",
+        "neverSynced": "尚未同步",
+        "syncNow": "立即同步",
+        "failed": "无法将同步加入队列，请稍后再试。",
+        "cooldown": "刚刚同步过，请 {minutes} 分钟后再试。",
+        "loadFailed": "无法加载同步状态，请稍后再试。",
+        "inProgress": "此账户的同步已在进行中。",
+        "error": {
+          "reconnectRequired": "请重新连接此连接以再次同步。",
+          "throttled": "网络正在限制请求，我们稍后会重试。",
+          "incomplete": "此账户过大：只能同步其中一部分。",
+          "other": "同步失败，我们稍后会重试。"
+        },
+        "queued": "同步已加入队列，将在几分钟内开始。",
+        "availableIn": "“立即同步”将在 {time} 再次可用。",
+        "pass": {
+          "running": "正在同步…",
+          "queued": "排队中：即将开始。",
+          "postponed": "已推迟到 {time}。"
+        },
+        "wait": {
+          "budget": "正在等待网络的请求额度空出。有空余后会自动同步。",
+          "providerThrottled": "网络要求我们放慢速度，我们会自动重试。",
+          "storeUnavailable": "同步在我们这边暂停了片刻，会自动恢复。"
+        },
+        "delayed": "同步有延迟，会自动追上；如果持续超过一小时，请联系支持。",
+        "accessLost": "我们失去了此广告账户的访问权限。请重新连接以保持同步。",
+        "refusal": {
+          "disabled": "此网络目前无法同步。",
+          "notSyncable": "此广告账户现在无法同步：未被选中、已失去访问权限，或正在等待预算。",
+          "planExpired": "您的套餐已过期。请续订以再次同步。"
+        },
+        "network": {
+          "switchedOff": "此平台已暂停广告同步，报告仍会实时读取该网络。",
+          "noCredential": "此平台尚未为该网络设置后台同步，报告仍会实时读取该网络。",
+          "discovering": "正在查找您的广告账户…",
+          "notDiscovered": "首次检查后，您的广告账户会显示在这里。",
+          "noAccounts": "此连接下未找到广告账户。",
+          "nextTry": "下次重试时间：{time}。",
+          "discoveryFailed": {
+            "reconnectRequired": "无法列出您的广告账户：请重新连接此连接。",
+            "permission": "无法列出您的广告账户：此连接缺少一项权限。请重新连接并允许所有请求的权限。",
+            "throttled": "暂时无法列出您的广告账户：网络正在限制请求。",
+            "other": "由于临时错误，无法列出您的广告账户。"
+          }
+        },
+        "rediscover": {
+          "action": "检查广告账户",
+          "queued": "正在检查广告账户，新账户会在几分钟内显示。",
+          "cooldown": "刚刚检查过，请 {minutes} 分钟后再试。",
+          "failed": "无法开始检查，请稍后再试。",
+          "noConnection": "请先连接一个广告账户。"
+        },
+        "showAll": "显示全部 {count} 个广告账户",
+        "showAllAccounts": "显示所有广告账户",
+        "showLess": "收起",
+        "networkCard": {
+          "description": "您的 Click-to-Message 连接可访问的广告账户在此同步。"
+        }
+      },
+      "unavailable": "暂时无法加载 {connection} 的状态。"
     },
     "errors": {
       "notYetAvailable": "暂不支持：正在等待 TikTok 审核。你的账号没有任何变化。",
-      "reconnectRequired": "请重新连接以授予一项额外权限。"
+      "reconnectRequired": "请重新连接以授予一项额外权限。",
+      "networkHidden": "此平台不提供该广告网络。"
     },
     "time": {
       "filters": {
@@ -8128,7 +8191,8 @@
     "description": "勾选某项功能，即可对该租户下的工作区隐藏它。",
     "hint": "不勾选任何功能则显示全部功能。",
     "hiddenByPlatform": "已被平台管理员隐藏——你无法重新启用此功能。",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "默认模板",

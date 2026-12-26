@@ -8,12 +8,25 @@ type RequestOptions = {
   json?: unknown
 }
 
+/**
+ * Control of the physical attempts of one GET, for bulk sync reads: every
+ * attempt is announced to `onAttempt` BEFORE it is sent (the first one and each
+ * retry), and it may refuse by throwing; `retryTransient: false` turns off the
+ * client's own 5xx/timeout retries so the caller's scheduler decides when to ask
+ * again (and charges that attempt itself).
+ */
+export type GraphAttemptControl = {
+  onAttempt?: () => Promise<void>
+  retryTransient?: boolean
+}
+
 type GetOptions = RequestOptions & {
   /**
    * Default true: a GET answered 429 is retried. Bulk reporting reads pass false
    * so a throttled account is not hit again; the caller's throttle gate decides.
    */
   retryRateLimited?: boolean
+  attempts?: GraphAttemptControl
 }
 
 const RETRY_STATUS_CODES = [408, 429, 500, 502, 503, 504]
@@ -92,6 +105,22 @@ function nextSafeFetch(
   } as RequestInit)
 }
 
+function buildRetryOptions(input: {
+  retryRateLimited: boolean
+  retryTransient: boolean
+}) {
+  if (!input.retryTransient) {
+    return { retry: { limit: 0 } }
+  }
+  if (input.retryRateLimited) {
+    return {}
+  }
+  // ky deep-merges arrays, so the instance list is replaced rather than extended.
+  return {
+    retry: { statusCodes: replaceOption(RETRY_STATUS_CODES_WITHOUT_429) },
+  }
+}
+
 class FacebookAdsHttpClient {
   private readonly client: KyInstance
 
@@ -111,21 +140,22 @@ class FacebookAdsHttpClient {
 
   get<T>(
     url: string,
-    { retryRateLimited = true, ...options }: GetOptions = {},
+    { retryRateLimited = true, attempts, ...options }: GetOptions = {},
   ): Promise<T> {
+    const onAttempt = attempts?.onAttempt
+    const hooks = onAttempt
+      ? {
+          beforeRequest: [async () => await onAttempt()],
+          beforeRetry: [async () => await onAttempt()],
+        }
+      : undefined
     // ky deep-merges arrays, so the instance list is replaced rather than extended.
+    const retry = buildRetryOptions({
+      retryRateLimited,
+      retryTransient: attempts?.retryTransient ?? true,
+    })
     return this.client
-      .get(
-        url,
-        retryRateLimited
-          ? options
-          : {
-              ...options,
-              retry: {
-                statusCodes: replaceOption(RETRY_STATUS_CODES_WITHOUT_429),
-              },
-            },
-      )
+      .get(url, { ...options, ...retry, ...(hooks ? { hooks } : {}) })
       .json<T>()
   }
 

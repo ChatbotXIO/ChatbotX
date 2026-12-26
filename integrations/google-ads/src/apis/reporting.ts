@@ -2,8 +2,10 @@ import type { z } from "zod"
 import type { GoogleAdsCredentials } from "../lib/http-client"
 import type {
   GoogleAdsCampaignBudget,
+  GoogleAdsCustomerSummary,
   GoogleAdsEntity,
   GoogleAdsEntityRef,
+  GoogleAdsInventoryEntity,
   GoogleAdsLevelMetrics,
   GoogleAdsLevelMetricsRead,
   GoogleAdsLevelPurchases,
@@ -93,6 +95,32 @@ function levelEntitiesQuery(level: GoogleAdsReportLevel): string {
   const fields = [
     ...REF_FIELDS[level],
     STATUS_FIELD[level],
+    ...(level === "campaign" ? BUDGET_FIELDS : []),
+  ]
+  return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${STATUS_FIELD[level]} != 'REMOVED' ${LIMIT}`
+}
+
+/**
+ * The inventory sync's read of a level: `levelEntitiesQuery` plus the serving
+ * status (`primary_status` and its reasons, campaign and ad group) or the ad's
+ * policy approval. Fields: https://developers.google.com/google-ads/api/fields/v25/{campaign,ad_group,ad_group_ad}
+ * (docs only, not checked on a real account).
+ */
+function inventoryEntitiesQuery(level: GoogleAdsReportLevel): string {
+  const statusFieldsByLevel: Record<GoogleAdsReportLevel, readonly string[]> = {
+    campaign: ["campaign.primary_status", "campaign.primary_status_reasons"],
+    adGroup: ["ad_group.primary_status", "ad_group.primary_status_reasons"],
+    ad: [
+      "ad_group_ad.primary_status",
+      "ad_group_ad.primary_status_reasons",
+      "ad_group_ad.policy_summary.approval_status",
+      "ad_group_ad.policy_summary.review_status",
+    ],
+  }
+  const fields = [
+    ...REF_FIELDS[level],
+    STATUS_FIELD[level],
+    ...statusFieldsByLevel[level],
     ...(level === "campaign" ? BUDGET_FIELDS : []),
   ]
   return `SELECT ${fields.join(", ")} FROM ${FROM[level]} WHERE ${STATUS_FIELD[level]} != 'REMOVED' ${LIMIT}`
@@ -271,6 +299,61 @@ export const getLevelEntities = async (
         ]
       : []
   })
+}
+
+export const getInventoryEntities = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+  level: GoogleAdsReportLevel,
+): Promise<GoogleAdsInventoryEntity[]> => {
+  const results = await searchStream(
+    credentials,
+    customerId,
+    inventoryEntitiesQuery(level),
+  )
+  return results.flatMap((row) => {
+    const ref = refOf(level, row)
+    if (!ref) {
+      return []
+    }
+    const source = {
+      campaign: row.campaign,
+      adGroup: row.adGroup,
+      ad: row.adGroupAd,
+    }[level]
+    return [
+      {
+        ...ref,
+        status: statusOf(level, row),
+        budget: level === "campaign" ? budgetOf(row) : null,
+        primaryStatus: source?.primaryStatus ?? null,
+        primaryStatusReasons: source?.primaryStatusReasons ?? [],
+        approvalStatus: row.adGroupAd?.policySummary?.approvalStatus ?? null,
+        reviewStatus: row.adGroupAd?.policySummary?.reviewStatus ?? null,
+      },
+    ]
+  })
+}
+
+export const getCustomerSummary = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+): Promise<GoogleAdsCustomerSummary | null> => {
+  const results = await searchStream(
+    credentials,
+    customerId,
+    "SELECT customer.id, customer.descriptive_name, customer.status, customer.currency_code, customer.time_zone FROM customer LIMIT 1",
+  )
+  const customer = results[0]?.customer
+  return customer?.id
+    ? {
+        id: customer.id,
+        name: customer.descriptiveName ?? null,
+        currencyCode: customer.currencyCode ?? null,
+        timeZone: customer.timeZone ?? null,
+        status: customer.status ?? null,
+      }
+    : null
 }
 
 export const getLevelMetrics = async (

@@ -276,6 +276,7 @@ const advertiserInfoSchema = z.object({
       name: z.string().nullish(),
       currency: z.string().nullish(),
       timezone: z.string().nullish(),
+      status: z.string().nullish(),
     }),
   ),
 })
@@ -287,6 +288,11 @@ export type TiktokAdvertiserInfo = {
   currency: string | null
   /** A TZ database name or a GMT offset name (`timezone`, e.g. `Europe/London`, `Etc/GMT`). */
   timezone: string | null
+  /**
+   * `status` (Enumeration - Advertiser Status: `STATUS_ENABLE`, `STATUS_DISABLE`,
+   * `STATUS_LIMIT`, ...). The ad account's own state, unlike the delivery of its ads.
+   */
+  status: string | null
 }
 
 /** `GET /advertiser/info/`: name, currency and timezone of the advertisers (report days are in this timezone). */
@@ -299,7 +305,7 @@ export async function getAdvertiserInfo(
     accessToken,
     query: {
       advertiser_ids: advertiserIds,
-      fields: ["advertiser_id", "name", "currency", "timezone"],
+      fields: ["advertiser_id", "name", "currency", "timezone", "status"],
     },
     dataSchema: advertiserInfoSchema,
   })
@@ -308,5 +314,6 @@ export async function getAdvertiserInfo(
     name: entry.name ?? null,
     currency: entry.currency ?? null,
     timezone: entry.timezone ?? null,
+    status: entry.status ?? null,
   }))
 }

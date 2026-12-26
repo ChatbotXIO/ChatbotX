@@ -1,12 +1,16 @@
-import type { HiddenFeature } from "@chatbotx.io/database/partials"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
+import { getSyncOverlays, type SyncOverlay } from "../ads-sync/summaries"
 import { channelIntegrationService } from "../channel-integration/service"
-import { tenantService } from "../enterprise/tenant/service"
 import { resolveCredentialOwnerIdForWorkspace } from "../google-ads/owner"
 import { integrationGoogleAdsService } from "../integration-google-ads/service"
 import { integrationTiktokAdsService } from "../integration-tiktok-ads/service"
+import { logger } from "../logger"
 import { platformCredentialService } from "../platform-credential/service"
-import { workspaceService } from "../workspace/service"
+import {
+  isAdsNetworkHidden,
+  NETWORK_BY_CONNECTION_KIND,
+  resolveWorkspaceHiddenFeatures,
+} from "./network-visibility"
 import type {
   ClickToMessageConnection,
   ConnectionKind,
@@ -37,6 +41,12 @@ export async function listReportingAdAccounts(input: {
     await resolveReportingSources(input.workspaceId, {
       includeUnselected: input.includeUnselected ?? false,
     })
+  const { overlayByAccountKey, accounts: inventoryAccounts } =
+    await getSyncOverlays(input.workspaceId)
+  const notSyncedOverlay: SyncOverlay = {
+    lastSyncedAt: null,
+    syncHealth: "notSynced",
+  }
   return {
     data: accounts.map(({ accountStatus, ...account }) => ({
       ...account,
@@ -44,7 +54,26 @@ export async function listReportingAdAccounts(input: {
       status: accountStatus,
       selected:
         selectedAccountIds === null || selectedAccountIds.has(account.id),
+      ...(overlayByAccountKey.get(`meta:${account.id}`) ?? notSyncedOverlay),
     })),
+    otherNetworks: inventoryAccounts.flatMap((account) =>
+      account.network === "meta" || account.tombstonedAt
+        ? []
+        : [
+            {
+              id: account.accountKey,
+              name: account.name,
+              network: account.network,
+              currency: account.currency,
+              timezone: account.timezone,
+              providerStatus: account.providerStatus,
+              selected: account.lifecycle !== "notSelected",
+              ...(overlayByAccountKey.get(
+                `${account.network}:${account.accountKey}`,
+              ) ?? notSyncedOverlay),
+            },
+          ],
+    ),
     complete: accountsComplete,
     sources,
   }
@@ -179,39 +208,63 @@ async function tiktokAdsItems(
   ]
 }
 
-/** The connection kinds each hidden feature removes (white-label). */
-const KINDS_HIDDEN_BY_FEATURE: Record<
-  HiddenFeature,
-  readonly ConnectionKind[]
-> = {
-  ads: ["adsWide", "clickToMessage", "googleAds", "tiktokAds"],
-  "ads.meta": ["adsWide", "clickToMessage"],
-  "ads.google": ["googleAds"],
-}
+/** Each connection kind's one read. */
+const CONNECTION_KIND_READERS: readonly {
+  kind: ConnectionKind
+  read: (workspaceId: string) => Promise<ConnectionStatusItem[]>
+}[] = [
+  { kind: "adsWide", read: adsWideItems },
+  {
+    kind: "clickToMessage",
+    read: (workspaceId) => listMessagingAdsIntegrations({ workspaceId }),
+  },
+  { kind: "googleAds", read: googleAdsItems },
+  { kind: "tiktokAds", read: tiktokAdsItems },
+]
+
+/** A connection of a hidden network stays listed while it exists (to reconnect or disconnect it); an absent one is not offered. */
+const isExistingConnection = (item: ConnectionStatusItem): boolean =>
+  item.status === "connected" || item.status === "reconnectRequired"
 
 /**
  * The state of every ads connection of the workspace, invalid and expired ones
  * included: one query per kind (Google: its integration and connection), no
- * per-item calls and no Graph call. Kinds hidden by the tenant's white-label
- * policy (`Tenant.hiddenFeatures`) are neither read nor returned.
+ * per-item calls and no Graph call. Each kind is read on its own: one that
+ * fails is named in `unavailableKinds` and never hides the others. A network
+ * the tenant's white-label policy hides (`Tenant.hiddenFeatures`) lists only
+ * the connections the workspace already has, never a new one to make.
  */
 export async function listConnectionStatuses(input: {
   workspaceId: string
 }): Promise<ConnectionStatuses> {
   const { workspaceId } = input
-  const { tenantId } = await workspaceService.findById({ id: workspaceId })
-  const hiddenFeatures = await tenantService.resolveHiddenFeatures({ tenantId })
-  const hiddenKinds = new Set<ConnectionKind>(
-    [...hiddenFeatures].flatMap((feature) => KINDS_HIDDEN_BY_FEATURE[feature]),
+  const hiddenFeatures = await resolveWorkspaceHiddenFeatures(workspaceId)
+  const results = await Promise.allSettled(
+    CONNECTION_KIND_READERS.map((reader) => reader.read(workspaceId)),
   )
-  const isShown = (kind: ConnectionKind) => !hiddenKinds.has(kind)
-  const [adsWide, clickToMessage, googleAds, tiktokAds] = await Promise.all([
-    isShown("adsWide") ? adsWideItems(workspaceId) : [],
-    isShown("clickToMessage")
-      ? listMessagingAdsIntegrations({ workspaceId })
-      : [],
-    isShown("googleAds") ? googleAdsItems(workspaceId) : [],
-    isShown("tiktokAds") ? tiktokAdsItems(workspaceId) : [],
-  ])
-  return { items: [...adsWide, ...clickToMessage, ...googleAds, ...tiktokAds] }
+  const items: ConnectionStatusItem[] = []
+  const unavailableKinds: ConnectionKind[] = []
+  results.forEach((result, index) => {
+    const reader = CONNECTION_KIND_READERS[index]
+    if (!reader) {
+      return
+    }
+    const isHidden = isAdsNetworkHidden(
+      hiddenFeatures,
+      NETWORK_BY_CONNECTION_KIND[reader.kind],
+    )
+    if (result.status === "rejected") {
+      logger.warn(
+        { err: result.reason, workspaceId, kind: reader.kind },
+        "Ads connection state could not be read",
+      )
+      // Hidden or not: an existing connection must not silently vanish because one read failed.
+      unavailableKinds.push(reader.kind)
+      return
+    }
+    items.push(
+      ...(isHidden ? result.value.filter(isExistingConnection) : result.value),
+    )
+  })
+  return { items, unavailableKinds }
 }

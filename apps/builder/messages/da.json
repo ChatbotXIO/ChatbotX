@@ -4420,11 +4420,74 @@
       "tiktokAds": {
         "more": "+{count} mere",
         "disconnectDescription": "ChatbotX holder op med at bruge denne TikTok Ads-forbindelse og tilbagekalder dens adgang. Dine TikTok-annoncekonti og annoncer ændres ikke. TikTok-kanalen (beskeder, kommentarer, opslag) påvirkes ikke."
-      }
+      },
+      "sync": {
+        "lastSynced": "Sidst synkroniseret {time}",
+        "neverSynced": "Ikke synkroniseret endnu",
+        "syncNow": "Synkroniser nu",
+        "failed": "Synkroniseringen kunne ikke sættes i kø. Prøv igen senere.",
+        "cooldown": "Netop synkroniseret. Prøv igen om {minutes} min.",
+        "loadFailed": "Synkroniseringsstatus kunne ikke indlæses. Prøv igen senere.",
+        "inProgress": "Der kører allerede en synkronisering af denne konto.",
+        "error": {
+          "reconnectRequired": "Tilslut denne forbindelse igen for at synkronisere.",
+          "throttled": "Netværket begrænser anmodninger. Vi prøver igen snart.",
+          "incomplete": "Denne konto er for stor: kun en del af den kunne synkroniseres.",
+          "other": "Synkroniseringen mislykkedes. Vi prøver igen senere."
+        },
+        "queued": "Synkroniseringen er sat i kø. Den starter inden for få minutter.",
+        "availableIn": "Synkroniser nu er tilgængelig igen {time}.",
+        "pass": {
+          "running": "Synkroniserer nu…",
+          "queued": "I kø: starter om lidt.",
+          "postponed": "Udskudt til {time}."
+        },
+        "wait": {
+          "budget": "Venter på ledig plads i netværkets anmodningsbudget. Det synkroniseres af sig selv, så snart der er plads.",
+          "providerThrottled": "Netværket bad os sætte farten ned. Vi prøver igen af os selv.",
+          "storeUnavailable": "Synkroniseringen er sat på pause et øjeblik hos os. Den genoptages af sig selv."
+        },
+        "delayed": "Det er forsinket. Det indhenter selv forsinkelsen; hvis det varer mere end en time, så kontakt support.",
+        "accessLost": "Vi har mistet adgangen til denne annoncekonto. Tilslut igen for at holde den synkroniseret.",
+        "refusal": {
+          "disabled": "Synkronisering er ikke tilgængelig for dette netværk lige nu.",
+          "notSyncable": "Denne annoncekonto kan ikke synkroniseres nu: den er ikke valgt, adgangen er mistet, eller den venter på budget.",
+          "planExpired": "Dit abonnement er udløbet. Forny det for at synkronisere igen."
+        },
+        "network": {
+          "switchedOff": "Annoncesynkronisering er sat på pause på denne platform. Rapporter læser stadig netværket direkte.",
+          "noCredential": "Baggrundssynkronisering er ikke sat op for dette netværk på denne platform. Rapporter læser stadig netværket direkte.",
+          "discovering": "Leder efter dine annoncekonti…",
+          "notDiscovered": "Dine annoncekonti vises her efter den første kontrol.",
+          "noAccounts": "Ingen annoncekonti fundet på denne forbindelse.",
+          "nextTry": "Næste forsøg {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Vi kunne ikke vise dine annoncekonti: tilslut denne forbindelse igen.",
+            "permission": "Vi kunne ikke vise dine annoncekonti: denne forbindelse mangler en tilladelse. Tilslut igen, og tillad alle de ønskede tilladelser.",
+            "throttled": "Vi kunne ikke vise dine annoncekonti endnu: netværket begrænser anmodninger.",
+            "other": "Vi kunne ikke vise dine annoncekonti på grund af en midlertidig fejl."
+          }
+        },
+        "rediscover": {
+          "action": "Søg efter annoncekonti",
+          "queued": "Søger efter annoncekonti. Nye vises inden for få minutter.",
+          "cooldown": "Netop kontrolleret. Prøv igen om {minutes} minutter.",
+          "failed": "Kontrollen kunne ikke startes. Prøv igen senere.",
+          "noConnection": "Tilslut først en annoncekonto."
+        },
+        "showAll": "Vis alle {count} annoncekonti",
+        "showAllAccounts": "Vis alle annoncekonti",
+        "showLess": "Vis færre",
+        "networkCard": {
+          "description": "Annoncekonti, som dine Click-to-Message-forbindelser når, synkroniseres her."
+        }
+      },
+      "unavailable": "Status for {connection} kunne ikke indlæses lige nu."
     },
     "errors": {
       "notYetAvailable": "Understøttes ikke endnu: venter på TikToks godkendelse. Intet er ændret på din konto.",
-      "reconnectRequired": "Opret forbindelsen igen for at give én tilladelse mere."
+      "reconnectRequired": "Opret forbindelsen igen for at give én tilladelse mere.",
+      "networkHidden": "Dette annoncenetværk er ikke tilgængeligt på denne platform."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Markér en funktion for at skjule den for arbejdsområder i denne tenant.",
     "hint": "Lad alle funktioner være umarkerede for at vise dem alle.",
     "hiddenByPlatform": "Skjult af platformsadministratoren — du kan ikke genaktivere denne funktion.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Standardskabelon",

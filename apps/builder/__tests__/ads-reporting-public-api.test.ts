@@ -225,8 +225,8 @@ const ATTRIBUTED_ADS = {
 }
 
 const NOT_CONNECTED = { state: "notConnected" }
-const NO_ACCOUNTS = { data: [], complete: true, sources: [] }
-const NO_CONNECTIONS = { items: [] }
+const NO_ACCOUNTS = { data: [], otherNetworks: [], complete: true, sources: [] }
+const NO_CONNECTIONS = { items: [], unavailableKinds: [] }
 
 const reads = [
   [

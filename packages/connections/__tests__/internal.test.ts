@@ -21,6 +21,11 @@ const mocks = vi.hoisted(() => ({
   dispatchAuditRecordSafely: vi.fn(),
   transition: vi.fn(),
   upsertConnectionRow: vi.fn(),
+  requestRediscoveryAfterChange: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/business/ads-sync/rediscovery", () => ({
+  requestRediscoveryAfterChange: mocks.requestRediscoveryAfterChange,
 }))
 
 vi.mock("@chatbotx.io/business/inbox/service", () => ({
@@ -70,9 +75,11 @@ vi.mock("../src/logger", () => ({
 // must be registered before `internal.ts` (and its `@chatbotx.io/business`/
 // `@chatbotx.io/database` dependencies) are evaluated, which only a
 // post-`vi.mock` dynamic import guarantees.
-const { connectAndPersist, subscribeWebhookBestEffort } = await import(
-  "../src/internal"
-)
+const {
+  connectAndPersist,
+  requestAdSyncDiscoveryAfterConnect,
+  subscribeWebhookBestEffort,
+} = await import("../src/internal")
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -206,5 +213,21 @@ describe("connectAndPersist — onPersisted (connect link consume)", () => {
 
     expect(onPersisted).toHaveBeenCalledWith({}, { id: "conn-1" }, undefined)
     expect(mocks.dispatchAuditRecordSafely).not.toHaveBeenCalled()
+  })
+})
+
+describe("requestAdSyncDiscoveryAfterConnect", () => {
+  it("a Google Ads connect or reconnect lists the workspace's ad accounts again at once; a channel does not", async () => {
+    mocks.requestRediscoveryAfterChange.mockReset()
+    await requestAdSyncDiscoveryAfterConnect({
+      provider: "googleAds",
+      workspaceId: "w1",
+    })
+    await requestAdSyncDiscoveryAfterConnect({
+      provider: "messenger",
+      workspaceId: "w1",
+    })
+    expect(mocks.requestRediscoveryAfterChange).toHaveBeenCalledTimes(1)
+    expect(mocks.requestRediscoveryAfterChange).toHaveBeenCalledWith("w1")
   })
 })

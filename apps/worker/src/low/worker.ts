@@ -4,6 +4,7 @@ import {
 } from "@chatbotx.io/business"
 import {
   type AdsAttributionJobData,
+  type AdsSyncJobData,
   type ContactInfoCaptureJobData,
   type LeaderboardJobData,
   LowJobAction,
@@ -16,6 +17,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { processAdsAttributionJob } from "../ads-attribution/process-job"
+import { processAdsSyncJob } from "../ads-sync/process-job"
 import { backfillFirstCustomerMessageAt } from "../backfill/first-customer-message-at"
 import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
@@ -376,6 +378,25 @@ function startLowWorker() {
       concurrency: env.ADS_ATTRIBUTION_CONCURRENCY,
       limiter: { max: env.ADS_ATTRIBUTION_JOBS_PER_SECOND, duration: 1000 },
     },
+  )
+
+  // Ad inventory sync (discovery and one pass per account): its own queue so a
+  // slow provider never holds an `adsAttribution` or `low` slot; every request
+  // is admitted by the cost model first, so concurrency is small on purpose.
+  createQueueWorker(
+    queueNames.enum.adsSync,
+    async (job: Job<AdsSyncJobData>) => {
+      const workspaceId = job.data.data.workspaceId
+      await withBlockedOwnerGuard(workspaceId, async () => {
+        await runJobWithAuditContext(
+          { workspaceId, source: `ads-sync:${job.data.type}` },
+          async () => {
+            await processAdsSyncJob(job.data)
+          },
+        )
+      })
+    },
+    { concurrency: env.ADS_SYNC_CONCURRENCY },
   )
 
   // Outbound message webhooks: its own queue and concurrency. A delivery to a

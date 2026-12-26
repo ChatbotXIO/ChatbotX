@@ -6,6 +6,7 @@ import {
 } from "../constants"
 import { rescue } from "../exception"
 import { type BoundedPages, fetchGraphPages } from "../lib/graph-pagination"
+import type { GraphAttemptControl } from "../lib/http-client"
 
 // ---------------------------------------------------------------------------
 // Reporting inventory of campaigns and ad sets (`out/plan/ads-api-map.md` §1):
@@ -160,6 +161,7 @@ type EntityListInput = {
   adAccountId: string
   maxRows?: number
   shouldStop?: () => Promise<boolean>
+  attempts?: GraphAttemptControl
 }
 
 function listEntities<Entity>(
@@ -171,6 +173,7 @@ function listEntities<Entity>(
     adAccountId,
     maxRows = REPORTING_MAX_ROWS,
     shouldStop,
+    attempts,
   }: EntityListInput,
 ): Promise<BoundedPages<Entity>> {
   const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/${edge}`
@@ -179,7 +182,7 @@ function listEntities<Entity>(
     const { data, truncated } = await fetchGraphPages<unknown>(
       endpoint,
       { fields, limit: String(ADS_PAGE_LIMIT), access_token: accessToken },
-      { maxRows, shouldStop },
+      { maxRows, shouldStop, ...(attempts ? { attempts } : {}) },
     )
     return { data: z.array(schema).parse(data), truncated }
   })

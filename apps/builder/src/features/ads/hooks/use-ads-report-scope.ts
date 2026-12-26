@@ -65,6 +65,8 @@ function resolveInboxScope(
 export function useAdsReportScope(
   workspaceId: string,
   inboxOptions: readonly AdsInboxOption[],
+  /** False on a page without Meta (the tenant hides it): no Meta account list, no account filter. */
+  { withMetaAccounts = true }: { withMetaAccounts?: boolean } = {},
 ) {
   const [params, setParams] = useQueryStates(adsPageParsers, {
     clearOnDefault: true,
@@ -72,6 +74,7 @@ export function useAdsReportScope(
   const accounts = useQuery(
     orpc.adsAPI.listReportingAdAccounts.queryOptions({
       input: { workspaceId },
+      enabled: withMetaAccounts,
     }),
   )
   const { clamped: rangeClamped, ...range } = resolveAdsRange(params)
@@ -86,7 +89,9 @@ export function useAdsReportScope(
     (params.currency === null || params.currency === accountList[0]?.currency)
       ? accountList[0]
       : undefined
-  const adAccountId = params.adAccountId ?? onlyAccount?.id
+  const adAccountId = withMetaAccounts
+    ? (params.adAccountId ?? onlyAccount?.id)
+    : undefined
   const inboxScope = resolveInboxScope(
     inboxOptions,
     params.channel,
@@ -97,6 +102,8 @@ export function useAdsReportScope(
     params,
     setParams,
     accounts,
+    /** False on a page without Meta: the Meta account list and filter are left out. */
+    withMetaAccounts,
     /** Undefined = All ad accounts. */
     adAccountId,
     /** Sent only with All ad accounts; undefined lets the server pick its default currency. */
@@ -104,9 +111,10 @@ export function useAdsReportScope(
     /** True when the workspace has exactly one ad account and its list is complete: no "All" choice then. */
     hasOnlyAccount: onlyAccount !== undefined,
     /** The URL names the ad account: the server reads it directly, so its report does not wait for the account list. */
-    explicitAdAccount: params.adAccountId !== null,
+    explicitAdAccount: withMetaAccounts && params.adAccountId !== null,
     /** All ad accounts waits for the account list; neither runs for an inbox selection that matches nothing. */
     reportEnabled:
+      withMetaAccounts &&
       (params.adAccountId !== null || accountList.length > 0) &&
       !inboxScope.selectionEmpty,
     /** The inboxes in the URL are all unusable: show the reset state, request nothing. */

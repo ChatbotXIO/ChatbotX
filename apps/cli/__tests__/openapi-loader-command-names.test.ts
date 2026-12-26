@@ -1172,6 +1172,26 @@ describe("pathAndMethodToCommandName — ads reporting", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads sync", () => {
+  test("starting, polling and cancelling a sync and reading its health are five commands named as the actions they are, GET and DELETE of one job never collide", () => {
+    const names = [
+      ["/v1/ads/ad-accounts/sync", "POST"],
+      ["/v1/ads/sync-jobs/{jobId}", "GET"],
+      ["/v1/ads/sync-jobs/{jobId}", "DELETE"],
+      ["/v1/ads/sync-health", "GET"],
+      ["/v1/ads/sync-health/accounts", "GET"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+
+    expect(names).toEqual([
+      "ads:sync-ad-account",
+      "ads:get-sync-job",
+      "ads:cancel-sync-job",
+      "ads:sync-health",
+      "ads:sync-health-accounts",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
   test("reading and changing the ad signals are two commands", () => {
     expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(

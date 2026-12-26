@@ -4709,11 +4709,74 @@
       "tiktokAds": {
         "more": "+{count} nữa",
         "disconnectDescription": "ChatbotX sẽ ngừng dùng kết nối TikTok Ads này và thu hồi quyền truy cập. Tài khoản và quảng cáo TikTok của bạn không bị thay đổi. Kênh TikTok (tin nhắn, bình luận, bài đăng) không bị ảnh hưởng."
-      }
+      },
+      "sync": {
+        "lastSynced": "Đồng bộ lần cuối {time}",
+        "neverSynced": "Chưa đồng bộ",
+        "syncNow": "Đồng bộ ngay",
+        "failed": "Không xếp lịch đồng bộ được. Vui lòng thử lại sau.",
+        "cooldown": "Vừa đồng bộ xong. Thử lại sau {minutes} phút.",
+        "loadFailed": "Không tải được trạng thái đồng bộ. Hãy thử lại sau.",
+        "inProgress": "Tài khoản này đang được đồng bộ.",
+        "error": {
+          "reconnectRequired": "Hãy kết nối lại để tiếp tục đồng bộ.",
+          "throttled": "Mạng quảng cáo đang giới hạn yêu cầu. Chúng tôi sẽ thử lại sớm.",
+          "incomplete": "Tài khoản này quá lớn: chỉ đồng bộ được một phần.",
+          "other": "Đồng bộ không thành công. Chúng tôi sẽ thử lại sau."
+        },
+        "queued": "Đã xếp lịch đồng bộ. Việc đồng bộ sẽ bắt đầu trong vài phút.",
+        "availableIn": "Có thể bấm Đồng bộ ngay lại {time}.",
+        "pass": {
+          "running": "Đang đồng bộ…",
+          "queued": "Đang chờ: sẽ bắt đầu ngay.",
+          "postponed": "Đã dời đến {time}."
+        },
+        "wait": {
+          "budget": "Đang chờ hạn mức yêu cầu của mạng quảng cáo. Hệ thống tự đồng bộ ngay khi có hạn mức.",
+          "providerThrottled": "Mạng quảng cáo yêu cầu giảm tốc độ. Hệ thống sẽ tự thử lại.",
+          "storeUnavailable": "Đồng bộ tạm dừng một chút do hệ thống của chúng tôi. Việc đồng bộ sẽ tự tiếp tục."
+        },
+        "delayed": "Đang bị trễ. Hệ thống sẽ tự bắt kịp; nếu kéo dài quá một giờ, hãy liên hệ hỗ trợ.",
+        "accessLost": "Đã mất quyền truy cập tài khoản quảng cáo này. Hãy kết nối lại để tiếp tục đồng bộ.",
+        "refusal": {
+          "disabled": "Hiện chưa thể đồng bộ mạng quảng cáo này.",
+          "notSyncable": "Chưa thể đồng bộ tài khoản quảng cáo này: tài khoản chưa được chọn, đã mất quyền truy cập, hoặc đang chờ hạn mức.",
+          "planExpired": "Gói của bạn đã hết hạn. Hãy gia hạn để tiếp tục đồng bộ."
+        },
+        "network": {
+          "switchedOff": "Đồng bộ quảng cáo đang tạm dừng trên nền tảng này. Báo cáo vẫn đọc trực tiếp từ mạng quảng cáo.",
+          "noCredential": "Nền tảng này chưa cài đặt đồng bộ nền cho mạng quảng cáo này. Báo cáo vẫn đọc trực tiếp từ mạng quảng cáo.",
+          "discovering": "Đang tìm tài khoản quảng cáo của bạn…",
+          "notDiscovered": "Tài khoản quảng cáo sẽ hiện ở đây sau lần kiểm tra đầu tiên.",
+          "noAccounts": "Không tìm thấy tài khoản quảng cáo nào trong kết nối này.",
+          "nextTry": "Thử lại {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Không lấy được danh sách tài khoản quảng cáo: hãy kết nối lại.",
+            "permission": "Không lấy được danh sách tài khoản quảng cáo: kết nối đang thiếu quyền. Hãy kết nối lại và cấp đủ các quyền được yêu cầu.",
+            "throttled": "Chưa lấy được danh sách tài khoản quảng cáo: mạng quảng cáo đang giới hạn yêu cầu.",
+            "other": "Không lấy được danh sách tài khoản quảng cáo do lỗi tạm thời."
+          }
+        },
+        "rediscover": {
+          "action": "Kiểm tra tài khoản quảng cáo",
+          "queued": "Đang kiểm tra tài khoản quảng cáo. Tài khoản mới sẽ hiện trong vài phút.",
+          "cooldown": "Vừa kiểm tra xong. Thử lại sau {minutes} phút.",
+          "failed": "Không bắt đầu kiểm tra được. Vui lòng thử lại sau.",
+          "noConnection": "Hãy kết nối tài khoản quảng cáo trước."
+        },
+        "showAll": "Xem tất cả {count} tài khoản quảng cáo",
+        "showAllAccounts": "Hiện tất cả tài khoản quảng cáo",
+        "showLess": "Thu gọn",
+        "networkCard": {
+          "description": "Các tài khoản quảng cáo mà kết nối Click-to-Message của bạn truy cập được sẽ đồng bộ tại đây."
+        }
+      },
+      "unavailable": "Hiện chưa tải được trạng thái của {connection}."
     },
     "errors": {
       "notYetAvailable": "Chưa hỗ trợ: đang chờ TikTok duyệt. Tài khoản của bạn chưa bị thay đổi.",
-      "reconnectRequired": "Hãy kết nối lại để cấp thêm một quyền."
+      "reconnectRequired": "Hãy kết nối lại để cấp thêm một quyền.",
+      "networkHidden": "Mạng quảng cáo này không khả dụng trên nền tảng."
     },
     "time": {
       "filters": {
@@ -9940,7 +10003,8 @@
     "description": "Chọn tính năng để ẩn khỏi các workspace trong tenant này.",
     "hint": "Bỏ chọn tất cả tính năng để hiển thị mọi tính năng.",
     "hiddenByPlatform": "Đã bị platform admin ẩn — bạn không thể tự bật lại tính năng này.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Mẫu mặc định",

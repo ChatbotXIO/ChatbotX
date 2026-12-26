@@ -540,6 +540,13 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // (`health:list`) nor a created resource (`refresh-info:add`).
   "GET /v1/inboxes/{id}/health": "inboxes:health:get",
   "POST /v1/inboxes/{id}/refresh-info": "inboxes:refresh-info",
+  // Ad sync: three verbs on one job resource, named as the actions they are
+  // (the generic rule would give `ads:ad-accounts-sync`, `ads:find-by-sync-jobs`
+  // and a second `find-by-...` for the cancel).
+  "POST /v1/ads/ad-accounts/sync": "ads:sync-ad-account",
+  "GET /v1/ads/sync-jobs/{jobId}": "ads:get-sync-job",
+  "DELETE /v1/ads/sync-jobs/{jobId}": "ads:cancel-sync-job",
+  "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
 }
 
 export function pathAndMethodToCommandName(

@@ -29,6 +29,10 @@ const ctx = vi.hoisted(() => ({
   discard: vi.fn(),
 }))
 
+vi.mock("../../ads-analytics/network-visibility", () => ({
+  assertAdsConnectionAllowed: () => Promise.resolve(),
+  isAdsConnectionAllowed: () => Promise.resolve(true),
+}))
 vi.mock("../../connect-session", () => ({
   connectSessionService: {
     create: ctx.create,

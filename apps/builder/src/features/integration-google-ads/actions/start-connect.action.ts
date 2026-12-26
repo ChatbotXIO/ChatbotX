@@ -1,8 +1,10 @@
 "use server"
 
 import { integrationGoogleAdsService } from "@chatbotx.io/business"
+import { assertAdsConnectionAllowed } from "@chatbotx.io/business/ads-analytics/network-visibility"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { redirect } from "next/navigation"
+import { withTranslatedNetworkHidden } from "@/features/ads-connect/lib/translate-network-hidden"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { startConnect } from "@/features/connections/lib/connect-flow"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
@@ -19,6 +21,13 @@ import { googleAdsException } from "../lib/google-ads-exception"
 export const startGoogleAdsConnectAction = googleAdsActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .action(async ({ bindArgsParsedInputs: [workspaceId], ctx }) => {
+    // A tenant that hides Google Ads refuses a new connection here, not only in the UI.
+    await withTranslatedNetworkHidden(() =>
+      assertAdsConnectionAllowed({
+        workspaceId,
+        target: { kind: "googleAds" },
+      }),
+    )
     if (!(await integrationGoogleAdsService.isConfigured(workspaceId))) {
       throw await googleAdsException("developerTokenMissing", 409)
     }

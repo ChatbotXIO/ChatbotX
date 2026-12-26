@@ -14,6 +14,7 @@ import { getTranslations } from "next-intl/server"
 import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+import { withTranslatedNetworkHidden } from "./translate-network-hidden"
 
 interface StartAdsConnectRedirectInput<P extends MetaAdsConnectPurpose> {
   /** The signed-in member with `ads` starting the connect (asserted by the caller). */
@@ -52,15 +53,18 @@ export async function startAdsConnectRedirect<P extends MetaAdsConnectPurpose>(
     messengerCredential,
     "/integrations/messenger/callback",
   )
-  const { session, nonce } = await adsConnectService.startSession({
-    purpose: input.purpose,
-    requestContext: input.requestContext,
-    workspaceId: workspace.id,
-    actorUserId: input.actorUserId,
-    platformOwnerId,
-    originHost: new URL(await getOriginUrlFromHeader()).host,
-    returnUrl: input.returnUrl,
-  })
+  const originHost = new URL(await getOriginUrlFromHeader()).host
+  const { session, nonce } = await withTranslatedNetworkHidden(() =>
+    adsConnectService.startSession({
+      purpose: input.purpose,
+      requestContext: input.requestContext,
+      workspaceId: workspace.id,
+      actorUserId: input.actorUserId,
+      platformOwnerId,
+      originHost,
+      returnUrl: input.returnUrl,
+    }),
+  )
 
   return redirect(
     generateAdsAuthUrl({

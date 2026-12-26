@@ -1,6 +1,7 @@
 "use client"
 
 import type {
+  AdvertisingNetwork,
   HiddenFeature,
   WorkspaceMemberPermissions,
 } from "@chatbotx.io/database/partials"
@@ -74,6 +75,7 @@ type SidebarNavItem = {
 const SETTINGS_GENERAL_URL_SEGMENT = "/settings/general"
 
 export function AppSidebar({
+  adsNetworksWithConnection,
   workspaceId,
   allWorkspaces,
   callHistoryNavVisible,
@@ -85,6 +87,8 @@ export function AppSidebar({
   scheduledForDeletion = false,
   ...props
 }: ComponentProps<typeof Sidebar> & {
+  /** Hidden ad networks the workspace still holds a connection of: their management pages stay in the Ads menu. */
+  adsNetworksWithConnection: ReadonlySet<AdvertisingNetwork>
   workspaceId: string
   allWorkspaces: WorkspaceResource[]
   /** Gates the Calls nav item: call-history permission AND a connected
@@ -104,7 +108,12 @@ export function AppSidebar({
   const { data: session } = authClient.useSession()
   const pathname = usePathname()
 
-  const adsMenu = buildAdsMenu(workspaceId, permissions, hiddenFeatures)
+  const adsMenu = buildAdsMenu(
+    workspaceId,
+    permissions,
+    hiddenFeatures,
+    adsNetworksWithConnection,
+  )
   const sectionMenus = [
     {
       routePrefix: adsMenu.routePrefix,

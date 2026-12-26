@@ -4667,11 +4667,74 @@
       "tiktokAds": {
         "more": "+{count} daha",
         "disconnectDescription": "ChatbotX bu TikTok Ads bağlantısını kullanmayı bırakır ve erişimini iptal eder. TikTok reklam hesaplarınız ve reklamlarınız değişmez. TikTok kanalı (mesajlar, yorumlar, gönderiler) etkilenmez."
-      }
+      },
+      "sync": {
+        "lastSynced": "Son senkronizasyon {time}",
+        "neverSynced": "Henüz senkronize edilmedi",
+        "syncNow": "Şimdi senkronize et",
+        "failed": "Senkronizasyon sıraya alınamadı. Daha sonra tekrar deneyin.",
+        "cooldown": "Az önce senkronize edildi. {minutes} dk sonra tekrar deneyin.",
+        "loadFailed": "Senkronizasyon durumu yüklenemedi. Daha sonra tekrar deneyin.",
+        "inProgress": "Bu hesabın senkronizasyonu zaten sürüyor.",
+        "error": {
+          "reconnectRequired": "Tekrar senkronize etmek için bu bağlantıyı yeniden kurun.",
+          "throttled": "Ağ istekleri sınırlıyor. Yakında tekrar deneyeceğiz.",
+          "incomplete": "Bu hesap çok büyük: yalnızca bir kısmı senkronize edilebildi.",
+          "other": "Senkronizasyon başarısız oldu. Daha sonra tekrar deneyeceğiz."
+        },
+        "queued": "Senkronizasyon sıraya alındı. Birkaç dakika içinde başlayacak.",
+        "availableIn": "Şimdi senkronize et {time} yeniden kullanılabilir olacak.",
+        "pass": {
+          "running": "Şimdi senkronize ediliyor…",
+          "queued": "Sırada: kısa süre içinde başlayacak.",
+          "postponed": "{time} tarihine ertelendi."
+        },
+        "wait": {
+          "budget": "Ağın istek bütçesinde yer açılması bekleniyor. Yer açılır açılmaz kendiliğinden senkronize olur.",
+          "providerThrottled": "Ağ bizden yavaşlamamızı istedi. Kendiliğimizden yeniden deneyeceğiz.",
+          "storeUnavailable": "Senkronizasyon bizim tarafımızda kısa süreliğine duraklatıldı. Kendiliğinden devam edecek."
+        },
+        "delayed": "Gecikiyor. Kendiliğinden yetişecek; bu bir saatten uzun sürerse destek ekibiyle iletişime geçin.",
+        "accessLost": "Bu reklam hesabına erişimi kaybettik. Senkronize kalması için yeniden bağlayın.",
+        "refusal": {
+          "disabled": "Bu ağ için senkronizasyon şu anda kullanılamıyor.",
+          "notSyncable": "Bu reklam hesabı şu anda senkronize edilemiyor: seçilmemiş, erişim kaybedilmiş ya da bütçe bekliyor.",
+          "planExpired": "Planınızın süresi doldu. Yeniden senkronize etmek için yenileyin."
+        },
+        "network": {
+          "switchedOff": "Reklam senkronizasyonu bu platformda duraklatıldı. Raporlar ağdan yine de canlı okur.",
+          "noCredential": "Bu platformda bu ağ için arka plan senkronizasyonu kurulmamış. Raporlar ağdan yine de canlı okur.",
+          "discovering": "Reklam hesaplarınız aranıyor…",
+          "notDiscovered": "Reklam hesaplarınız ilk kontrolden sonra burada görünür.",
+          "noAccounts": "Bu bağlantıda reklam hesabı bulunamadı.",
+          "nextTry": "Sonraki deneme {time}.",
+          "discoveryFailed": {
+            "reconnectRequired": "Reklam hesaplarınızı listeleyemedik: bu bağlantıyı yeniden kurun.",
+            "permission": "Reklam hesaplarınızı listeleyemedik: bu bağlantıda bir izin eksik. Yeniden kurun ve istenen tüm izinleri verin.",
+            "throttled": "Reklam hesaplarınızı henüz listeleyemedik: ağ istekleri sınırlıyor.",
+            "other": "Geçici bir hata nedeniyle reklam hesaplarınızı listeleyemedik."
+          }
+        },
+        "rediscover": {
+          "action": "Reklam hesaplarını kontrol et",
+          "queued": "Reklam hesapları kontrol ediliyor. Yenileri birkaç dakika içinde görünür.",
+          "cooldown": "Az önce kontrol edildi. {minutes} dakika sonra tekrar deneyin.",
+          "failed": "Kontrol başlatılamadı. Daha sonra tekrar deneyin.",
+          "noConnection": "Önce bir reklam hesabı bağlayın."
+        },
+        "showAll": "{count} reklam hesabının tümünü göster",
+        "showAllAccounts": "Tüm reklam hesaplarını göster",
+        "showLess": "Daha az göster",
+        "networkCard": {
+          "description": "Click-to-Message bağlantılarınızın eriştiği reklam hesapları burada senkronize edilir."
+        }
+      },
+      "unavailable": "{connection} durumu şu anda yüklenemedi."
     },
     "errors": {
       "notYetAvailable": "Henüz desteklenmiyor: TikTok'un onayı bekleniyor. Hesabınızda hiçbir şey değişmedi.",
-      "reconnectRequired": "Bir izin daha vermek için yeniden bağlan."
+      "reconnectRequired": "Bir izin daha vermek için yeniden bağlan.",
+      "networkHidden": "Bu reklam ağı bu platformda kullanılamıyor."
     },
     "time": {
       "filters": {
@@ -9702,7 +9765,8 @@
     "description": "Bu kiracıdaki çalışma alanlarından gizlemek için bir özelliği işaretleyin.",
     "hint": "Hepsini göstermek için hiçbir özelliği işaretlemeyin.",
     "hiddenByPlatform": "Platform yöneticisi tarafından gizlendi — bu özelliği yeniden etkinleştiremezsiniz.",
-    "metaAds": "Meta Ads"
+    "metaAds": "Meta Ads",
+    "tiktokAds": "TikTok Ads"
   },
   "platformDefaultTemplate": {
     "title": "Varsayılan şablon",

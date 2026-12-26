@@ -30,6 +30,7 @@ import { useConnectTiktokAds } from "@/features/integration-tiktok-ads/hooks/use
 import { orpc } from "@/lib/orpc/query"
 import { CONNECTION_STATUS_BADGE } from "../lib/connection-status-badge"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsSyncStatus } from "./ads-sync-status"
 
 /** The Click-to-Message accounts are listed on their own page, not here. */
 type ConnectionCardItem = Exclude<
@@ -244,10 +245,13 @@ function ConnectionActions({
 
 function ConnectionCard({
   canManage,
+  hasNetworkSource,
   item,
   workspaceId,
 }: {
   canManage: boolean
+  /** Some connection of this card's network exists (a Click-to-Message one counts for Meta): its sync shows here. */
+  hasNetworkSource: boolean
   item: ConnectionCardItem
   workspaceId: string
 }) {
@@ -278,6 +282,51 @@ function ConnectionCard({
           workspaceId={workspaceId}
         />
       </CardContent>
+      {/* A connection that needs a reconnect keeps its sync state: that is when it matters most. */}
+      {hasNetworkSource ? (
+        <CardContent>
+          <AdsSyncStatus
+            canManage={canManage}
+            network={item.network}
+            workspaceId={workspaceId}
+          />
+        </CardContent>
+      ) : null}
+    </Card>
+  )
+}
+
+/**
+ * A network that syncs only through connections listed elsewhere (Meta
+ * through Click-to-Message while Meta Ads is hidden and not connected): its
+ * sync state and controls get a card of their own.
+ */
+function NetworkSyncCard({
+  canManage,
+  network,
+  workspaceId,
+}: {
+  canManage: boolean
+  network: ConnectionCardItem["network"]
+  workspaceId: string
+}) {
+  const t = useTranslations()
+  return (
+    <Card>
+      <CardHeader>
+        {/* Named after the connections it syncs through, never the hidden network's brand. */}
+        <CardTitle>{t("ads.nav.clickToMessage")}</CardTitle>
+        <CardDescription>
+          {t("ads.connections.sync.networkCard.description")}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <AdsSyncStatus
+          canManage={canManage}
+          network={network}
+          workspaceId={workspaceId}
+        />
+      </CardContent>
     </Card>
   )
 }
@@ -297,6 +346,26 @@ export function AdsConnectionsView({
     }),
   )
 
+  // A network syncs through any of its connections: a workspace with only Click-to-Message
+  // connections still sees Meta's sync on the Meta Ads card.
+  const items = statuses.data?.items ?? []
+  const networksWithSource = new Set(
+    items
+      .filter(
+        (item) =>
+          item.status === "connected" || item.status === "reconnectRequired",
+      )
+      .map((item) => item.network),
+  )
+  const cardItems = items.filter(
+    (item): item is ConnectionCardItem => item.kind !== "clickToMessage",
+  )
+  // A network whose own card is not listed (hidden and not connected) still shows its sync.
+  const networksWithCard = new Set(cardItems.map((item) => item.network))
+  const networksWithoutCard = [...networksWithSource].filter(
+    (network) => !networksWithCard.has(network),
+  )
+
   return (
     <>
       <AdsPageHeader title={t("ads.nav.connections")} />
@@ -306,7 +375,7 @@ export function AdsConnectionsView({
         </p>
       )}
       {statuses.isPending ? (
-        <div aria-busy="true" className="grid gap-4 md:grid-cols-2">
+        <div aria-busy="true" className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {SKELETON_KEYS.map((key) => (
             <Skeleton className="h-36" key={key} />
           ))}
@@ -331,18 +400,50 @@ export function AdsConnectionsView({
           </Button>
         </div>
       ) : null}
+      {statuses.data?.unavailableKinds.map((kind) => (
+        <div className="flex flex-wrap items-center gap-3" key={kind}>
+          <p className="text-destructive text-sm" role="alert">
+            {t("ads.connections.unavailable", {
+              connection: t(
+                kind === "clickToMessage"
+                  ? "ads.nav.clickToMessage"
+                  : kindKeyOf(kind, "title"),
+              ),
+            })}
+          </p>
+          <Button
+            disabled={statuses.isFetching}
+            onClick={() => statuses.refetch()}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {statuses.isFetching ? (
+              <Loader2Icon className="animate-spin" />
+            ) : null}
+            {t("actions.retry")}
+          </Button>
+        </div>
+      ))}
       {statuses.data ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {statuses.data.items.map((item) =>
-            item.kind === "clickToMessage" ? null : (
-              <ConnectionCard
-                canManage={canManage}
-                item={item}
-                key={item.kind}
-                workspaceId={workspaceId}
-              />
-            ),
-          )}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {cardItems.map((item) => (
+            <ConnectionCard
+              canManage={canManage}
+              hasNetworkSource={networksWithSource.has(item.network)}
+              item={item}
+              key={item.kind}
+              workspaceId={workspaceId}
+            />
+          ))}
+          {networksWithoutCard.map((network) => (
+            <NetworkSyncCard
+              canManage={canManage}
+              key={network}
+              network={network}
+              workspaceId={workspaceId}
+            />
+          ))}
         </div>
       ) : null}
     </>

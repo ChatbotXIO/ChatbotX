@@ -10,6 +10,7 @@ import {
 import { encryptUtils } from "@chatbotx.io/encryption"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import { BaseService } from "../base.service"
 import { logger } from "../logger"
 import { metaAdsGrantService } from "../meta-ads-grant"
@@ -93,6 +94,7 @@ class IntegrationFacebookAdsService extends BaseService {
         "update",
         "updated the Facebook Ads integration configuration",
       )
+      await requestRediscoveryAfterChange(props.workspaceId)
       return existingId
     }
 
@@ -114,6 +116,7 @@ class IntegrationFacebookAdsService extends BaseService {
       })
       await this.invalidateGraphReads(props.workspaceId)
       await this.audit("connect", "connected a new Facebook Ads integration")
+      await requestRediscoveryAfterChange(props.workspaceId)
       return facebookAdsId
     } catch (error) {
       if (!isWorkspaceUniqueViolation(error)) {

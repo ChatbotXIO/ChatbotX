@@ -1,4 +1,7 @@
-import type { HiddenFeature } from "@chatbotx.io/database/partials"
+import type {
+  AdvertisingNetwork,
+  HiddenFeature,
+} from "@chatbotx.io/database/partials"
 import {
   ChartNoAxesColumnIcon,
   ClockIcon,
@@ -35,6 +38,8 @@ type AdsNavGroupKey =
 
 interface AdsMenuContext {
   hiddenFeatures: ReadonlySet<HiddenFeature>
+  /** Hidden networks the workspace still holds a connection of: their management pages stay reachable. */
+  networksWithConnection: ReadonlySet<AdvertisingNetwork>
   permissions: PermissionsInput
 }
 
@@ -43,6 +48,8 @@ interface AdsMenuItemRule {
   /** Page visibility from the Ads permission matrix; menu visibility is not authorization. */
   isVisible: (context: AdsMenuContext) => boolean
   labelKey: AdsNavLabelKey
+  /** Manages existing connections: stays even when the tenant hides all of Ads, while a connection exists. */
+  managesConnections?: true
   path: string
   /** Announced, not built yet: shown with a "Soon" badge and never the first page. */
   soon?: true
@@ -82,10 +89,22 @@ const isMetaReportVisible = (context: AdsMenuContext) =>
 const isConversionsVisible = (context: AdsMenuContext) =>
   canReadAds(context) && !isHidden(context, "ads.google")
 
-/** Connections lists Meta Ads and Google Ads, and Ads and Time count every network: with both hidden neither has anything to show. */
+/** Overview, Ads and Time count every network: with all of them hidden none has anything to show. */
 const isAnyNetworkVisible = (context: AdsMenuContext) =>
   canReadAds(context) &&
-  (isMetaVisible(context) || !isHidden(context, "ads.google"))
+  (isMetaVisible(context) ||
+    !isHidden(context, "ads.google") ||
+    !isHidden(context, "ads.tiktok"))
+
+/** Connections lists every network a connection can be made or still managed for (an existing connection of a hidden one included). */
+const isConnectionsVisible = (context: AdsMenuContext) =>
+  isAnyNetworkVisible(context) ||
+  (canReadAds(context) && context.networksWithConnection.size > 0)
+
+/** Click-to-Message connections are Meta's: managed while Meta is visible or one still exists. */
+const isClickToMessageVisible = (context: AdsMenuContext) =>
+  canManageAds(context) &&
+  (isMetaVisible(context) || context.networksWithConnection.has("meta"))
 
 /** A "Soon" page follows the Meta report pages. */
 const soonItem = (slug: AdsSoonSlug): AdsMenuItemRule => ({
@@ -103,7 +122,8 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         labelKey: "ads.nav.overview",
         path: "overview",
         icon: ChartNoAxesColumnIcon,
-        isVisible: isMetaReportVisible,
+        // Our own numbers for every network; the Meta report parts show only with Meta.
+        isVisible: isAnyNetworkVisible,
       },
       {
         labelKey: "ads.nav.adPerformance",
@@ -123,7 +143,8 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         labelKey: "ads.nav.clickToMessage",
         path: "click-to-message",
         icon: SendIcon,
-        isVisible: (context) => canManageAds(context) && isMetaVisible(context),
+        isVisible: isClickToMessageVisible,
+        managesConnections: true,
       },
       {
         labelKey: "ads.nav.leads",
@@ -164,7 +185,8 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         labelKey: "ads.nav.connections",
         path: "connections",
         icon: SettingsIcon,
-        isVisible: isAnyNetworkVisible,
+        isVisible: isConnectionsVisible,
+        managesConnections: true,
       },
     ],
   },
@@ -187,18 +209,26 @@ export function buildAdsMenu(
   workspaceId: string,
   permissions: PermissionsInput,
   hiddenFeatures: ReadonlySet<HiddenFeature> = new Set(),
+  networksWithConnection: ReadonlySet<AdvertisingNetwork> = new Set(),
 ): {
   firstUrl: string | undefined
   routePrefix: string
   groups: AdsMenuGroup[]
 } {
   const routePrefix = `/space/${workspaceId}/ads/`
-  const context: AdsMenuContext = { permissions, hiddenFeatures }
-  const sectionVisible = !isHidden(context, "ads")
+  const context: AdsMenuContext = {
+    permissions,
+    hiddenFeatures,
+    networksWithConnection,
+  }
+  // Hiding all of Ads keeps only the pages that manage connections the workspace still holds.
+  const isItemAllowed = (item: AdsMenuItemRule) =>
+    !isHidden(context, "ads") ||
+    (item.managesConnections === true && networksWithConnection.size > 0)
   const groups = ADS_MENU_GROUPS.map((group) => ({
     labelKey: group.labelKey,
     items: group.items
-      .filter((item) => sectionVisible && item.isVisible(context))
+      .filter((item) => isItemAllowed(item) && item.isVisible(context))
       .map((item) => ({
         labelKey: item.labelKey,
         url: `${routePrefix}${item.path}`,

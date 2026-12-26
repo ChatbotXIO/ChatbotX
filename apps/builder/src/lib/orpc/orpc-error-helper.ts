@@ -9,6 +9,7 @@ import type {
   PLAN_START_INVALID_CODE,
   PLAN_START_PAST_CODE,
 } from "@chatbotx.io/business"
+import type { adsSyncErrors } from "@chatbotx.io/business/ads-sync/errors"
 import { conversionsErrors } from "@chatbotx.io/business/conversions/error-table"
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
@@ -192,6 +193,10 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "metaTokenMissingScopes",
   "metaAppCredentialsInvalid",
   "metaOwnAppInUse",
+  // An ad sync or rediscovery asked too soon, or a sync while one runs: `data.retryAfterSeconds`.
+  "adsSyncCooldown" satisfies typeof adsSyncErrors.syncCooldown.code,
+  "adsSyncInProgress" satisfies typeof adsSyncErrors.syncInProgress.code,
+  "adsRediscoveryCooldown" satisfies typeof adsSyncErrors.rediscoveryCooldown.code,
 ])
 
 /**

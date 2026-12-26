@@ -39,12 +39,16 @@ export type TiktokCampaign = {
    * only, not checked on a real account.
    */
   secondaryStatus: string | null
-  /** `campaign_automation_type`: `MANUAL`, `SMART_PLUS` (legacy) or `UPGRADED_SMART_PLUS`. */
+  /** `campaign_automation_type`: `MANUAL`, `SMART_PLUS` (legacy) or `UPGRADED_SMART_PLUS`. Not the objective. */
   automationType: string | null
+  /** `objective_type` (Get campaigns v1.3: Enumeration - Advertising Objectives). Campaigns only. */
+  objectiveType: string | null
   budget: TiktokBudget | null
 }
 
-export type TiktokAdGroup = TiktokCampaign & { campaignId: string | null }
+export type TiktokAdGroup = Omit<TiktokCampaign, "objectiveType"> & {
+  campaignId: string | null
+}
 
 /**
  * An ad as `/ad/get/` lists it without the `ad_ids_v2` filter: a Manual or
@@ -89,6 +93,7 @@ const campaignSchema = z.object({
   operation_status: z.string().nullish(),
   secondary_status: z.string().nullish(),
   campaign_automation_type: z.string().nullish(),
+  objective_type: z.string().nullish(),
   budget_mode: z.string().nullish(),
   budget: z.number().nullish(),
 })
@@ -116,6 +121,7 @@ export async function listCampaignsPage(
         "operation_status",
         "secondary_status",
         "campaign_automation_type",
+        "objective_type",
         "budget_mode",
         "budget",
       ],
@@ -132,6 +138,7 @@ export async function listCampaignsPage(
       operationStatus: textOf(entry.operation_status),
       secondaryStatus: textOf(entry.secondary_status),
       automationType: textOf(entry.campaign_automation_type),
+      objectiveType: textOf(entry.objective_type),
       budget: budgetOf(entry.budget_mode, entry.budget),
     })),
     totalPage: data.page_info.total_page,

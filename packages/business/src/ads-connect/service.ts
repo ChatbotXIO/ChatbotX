@@ -15,6 +15,10 @@ import type {
   ConnectErrorQueryCode,
   ConnectSessionErrorCode,
 } from "@chatbotx.io/utils/connection"
+import {
+  assertAdsConnectionAllowed,
+  isAdsConnectionAllowed,
+} from "../ads-analytics/network-visibility"
 import { withAuditContext } from "../audit/context"
 import { connectSessionService } from "../connect-session"
 import { ChatbotXException, notFoundException } from "../errors"
@@ -33,6 +37,7 @@ import {
   type AdsConnectPurpose,
   type AdsConnectRequestContext,
   type AdsConnectSession,
+  adsConnectionTargetOf,
   adsConnectRequestContextSchemas,
 } from "./request-context"
 import { ADS_CONNECT_STRATEGIES } from "./strategies"
@@ -136,6 +141,13 @@ class AdsConnectService {
     const requestContext = adsConnectRequestContextSchemas[input.purpose].parse(
       input.requestContext,
     )
+    const target = adsConnectionTargetOf(input.purpose, requestContext)
+    if (target) {
+      await assertAdsConnectionAllowed({
+        workspaceId: input.workspaceId,
+        target,
+      })
+    }
     const strategy = ADS_CONNECT_STRATEGIES[input.purpose]
     // TikTok binds nothing beyond the workspace: the parsed context is the check.
     if (strategy && !(await strategy(requestContext, input.workspaceId))) {
@@ -245,6 +257,13 @@ class AdsConnectService {
       await this.failPending(key, actor.failure)
       return actor.failure.queryCode
     }
+    // Checked again at the callback: a network hidden while the person was at the provider
+    // must not get a new connection from a session started before.
+    const policyRefusal = await this.refusalByPolicy(session)
+    if (policyRefusal) {
+      await this.failPending(key, policyRefusal)
+      return policyRefusal.queryCode
+    }
     const flow = await createFlow()
     if (!flow) {
       logger.info(
@@ -280,6 +299,25 @@ class AdsConnectService {
     }
 
     return await this.exchangeAndStore(input, flow, actor.userId)
+  }
+
+  /** The white-label refusal of a callback: a session without a valid target, or a new connection the tenant now hides. */
+  private async refusalByPolicy(
+    session: AdsCompletionContext["session"],
+  ): Promise<AdsConnectFailure | null> {
+    const target = adsConnectionTargetOf(
+      session.purpose,
+      session.requestContext,
+    )
+    if (!target) {
+      return STATE_MISMATCH
+    }
+    return (await isAdsConnectionAllowed({
+      workspaceId: session.workspaceId,
+      target,
+    }))
+      ? null
+      : PERMISSION_DENIED
   }
 
   private async resolveActor(

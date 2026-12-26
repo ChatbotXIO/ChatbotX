@@ -402,6 +402,39 @@ describe("resolveReportingSources health", () => {
     expect(result.accountsComplete).toBe(false)
   })
 
+  test("a fresh read names the healthy sources it could not read now, and whether a gate held them (what the sync retries)", async () => {
+    mocks.listConnectionRows.mockResolvedValue([
+      connectionRow("1", "messenger"),
+      connectionRow("2", "messenger"),
+      connectionRow("3", "messenger"),
+    ])
+    await openAdsThrottleGate({
+      ...sourceCall("3"),
+      error: graphError(80_004),
+    })
+    mocks.listReportingAdAccounts.mockImplementation((token: string) =>
+      token === "tok-im_1"
+        ? Promise.resolve({ data: [account("act_1")], truncated: false })
+        : Promise.reject(
+            new FacebookAdsException("down", 503, "facebookAdsError"),
+          ),
+    )
+
+    const result = await resolveReportingSources(WORKSPACE, { fresh: true })
+
+    expect(result.accountsComplete).toBe(false)
+    expect(result.verifiedSources.map((ref) => ref.id)).toEqual([
+      sourceCall("1").target.sourceId,
+    ])
+    expect(
+      result.unreadSources.map(({ ref, isBlocked }) => [ref.id, isBlocked]),
+    ).toEqual([
+      [sourceCall("2").target.sourceId, false],
+      [sourceCall("3").target.sourceId, true],
+    ])
+    expect(result.accounts.map((a) => a.id)).toEqual(["act_1"])
+  })
+
   test("a throttle answer opens the gate; the next resolution makes no Graph call (cold: unavailable, warm: stale list)", async () => {
     mocks.listConnectionRows.mockResolvedValue([
       connectionRow("1", "messenger"),

@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   invalidateCacheTags: vi.fn(),
 }))
 
+vi.mock("../src/ads-sync/rediscovery", () => ({
+  requestRediscoveryAfterChange: () => Promise.resolve(),
+}))
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: { integrationFacebookAdsModel: { findFirst: mocks.findFirst } },
