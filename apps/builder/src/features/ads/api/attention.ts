@@ -9,6 +9,7 @@ import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 import {
   workspaceAdsReadMiddleware,
   workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware,
 } from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import {
@@ -44,7 +45,10 @@ export const adsAttentionAPI = {
     })
     .input(checkAdAccountInputSchema.extend(withWorkspaceIdSchema.shape))
     .use(workspaceAuthorizedMidddleware, workspaceIdOf)
-    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    // A pre-creation check that reads Meta live through a chosen connection
+    // and may record a payment observation: the `ads` permission, like
+    // `getAdAccountDetails` of the ad creation wizard.
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
     .output(adAccountCheckSchema)
     .errors(checkAdAccountErrors)
     .handler(({ input: { refresh, ...input } }) =>
