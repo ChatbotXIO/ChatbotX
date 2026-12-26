@@ -6948,6 +6948,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "באמצעות {method}",
       "noPacks": "אין כרגע חבילות קיבולת זמינות.",
       "buyFailed": "לא ניתן היה להתחיל את התשלום ({reason}).",
       "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise.",

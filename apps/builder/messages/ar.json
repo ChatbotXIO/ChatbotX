@@ -9171,6 +9171,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "عبر {method}",
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
       "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات.",

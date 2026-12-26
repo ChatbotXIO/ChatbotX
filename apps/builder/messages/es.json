@@ -9567,6 +9567,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "mediante {method}",
       "noPacks": "No hay paquetes de capacidad disponibles en este momento.",
       "buyFailed": "No se pudo iniciar el pago ({reason}).",
       "superseded": "Esta licencia fue reemplazada. Pega la nueva clave de licencia para conservar tus funciones enterprise.",

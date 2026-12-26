@@ -10501,6 +10501,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "{method} vasitəsilə",
       "noPacks": "Hazırda əlçatan tutum paketi yoxdur.",
       "buyFailed": "Ödənişi başlatmaq mümkün olmadı ({reason}).",
       "superseded": "Bu lisenziya əvəz edilib. Müəssisə funksiyalarını saxlamaq üçün yeni lisenziya açarını yapışdırın.",

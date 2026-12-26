@@ -9567,6 +9567,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "支払い方法: {method}",
       "noPacks": "現在、利用できるキャパシティパックはありません。",
       "buyFailed": "チェックアウトを開始できませんでした({reason})。",
       "superseded": "このライセンスは置き換えられました。エンタープライズ機能を維持するには、新しいライセンスキーを貼り付けてください。",

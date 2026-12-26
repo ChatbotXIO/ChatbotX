@@ -207,6 +207,8 @@ const licensePackSchema = z.object({
   id: z.string(),
   limitKey: z.string(),
   name: z.string(),
+  /** Ready-made label; absent on older vendor servers. */
+  paymentMethod: z.string().nullable().optional(),
   quantity: z.number().int(),
   unitAmountCents: z.number().int().nullable(),
 })
