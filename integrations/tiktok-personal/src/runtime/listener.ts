@@ -6,7 +6,7 @@ import type {
   TiktokPersonalAuthValue,
   TiktokPersonalMessagePayload,
 } from "../schema"
-import { toTiktokPersonalPayload } from "./payload"
+import { describeTiktokMessage, readTiktokPersonalMessage } from "./payload"
 
 /** Why a listener ended for good: `expired` needs a new QR scan. */
 export type TiktokListenerEndReason = "expired" | "closed"
@@ -122,14 +122,46 @@ export const startTiktokListener = async (
       return
     }
     try {
-      const payload = toTiktokPersonalPayload(message, ownUserId)
-      if (payload) {
-        handlers.onMessage(payload)
+      const read = readTiktokPersonalMessage(message, ownUserId)
+      if ("dropped" in read) {
+        // What TikTok sends that the inbox never shows (debugging).
+        logger.info(
+          {
+            tiktokUserId: ownUserId,
+            reason: read.dropped,
+            message: describeTiktokMessage(message),
+          },
+          "TikTok personal listener skipped a message",
+        )
+        return
       }
+      if (read.payload.messageKind === "other") {
+        logger.info(
+          { tiktokUserId: ownUserId, message: describeTiktokMessage(message) },
+          "TikTok personal listener got a message type it does not show",
+        )
+      }
+      handlers.onMessage(read.payload)
     } catch (error) {
       logger.error({ err: error }, "Could not read a TikTok personal message")
     }
   })
+  // Pushes that are not new messages (e.g. a message request from someone
+  // the account does not talk to yet), logged once per command and socket.
+  const seenFrameCommands = new Set<number>()
+  listener.on(
+    "otherFrame",
+    ({ cmd, bytes }: { cmd: number; bytes: number }) => {
+      if (stopped || seenFrameCommands.has(cmd)) {
+        return
+      }
+      seenFrameCommands.add(cmd)
+      logger.info(
+        { tiktokUserId: ownUserId, cmd, bytes },
+        "TikTok personal listener skipped a push that is not a new message",
+      )
+    },
+  )
   listener.on("closed", (code: number) => {
     if (!stopped) {
       handlers.onConnectionFailure?.(code)
