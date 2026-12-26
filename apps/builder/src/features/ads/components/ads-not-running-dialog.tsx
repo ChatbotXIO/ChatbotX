@@ -27,7 +27,7 @@ const SEVERITY_ICON = {
   blocking: { Icon: CircleXIcon, className: "text-red-600 dark:text-red-400" },
   warning: {
     Icon: TriangleAlertIcon,
-    className: "text-amber-600 dark:text-amber-400",
+    className: "text-amber-700 dark:text-amber-400",
   },
   info: { Icon: InfoIcon, className: "text-muted-foreground" },
 } as const
