@@ -377,7 +377,10 @@
         "throttled": "Facebook 正在限制对此广告账号的访问。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
         "providerUnavailable": "无法连接到 Facebook。当前显示 {time} 的数据；Facebook 恢复后将更新。",
         "rateLimited": "此工作区请求的报表过多。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
-        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不计入。"
+        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不计入。",
+        "insightsDelayed": "这些数据最后更新于 {time}。同步有延迟，最近几天的数据可能会变化。",
+        "insightsDelayedUnknown": "这些数据仍可能变化：最近几周的数据尚未从广告网络完整重新读取。",
+        "reachUnavailable": "暂时无法读取覆盖人数和频次。其他数据不受影响。"
       },
       "states": {
         "notConnected": {

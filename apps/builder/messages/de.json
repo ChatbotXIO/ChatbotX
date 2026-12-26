@@ -4212,7 +4212,10 @@
         "throttled": "Facebook schränkt den Zugriff auf dieses Werbekonto ein. Angezeigt werden Daten von {time}; sie werden in etwa {minutes} Minuten aktualisiert.",
         "providerUnavailable": "Facebook ist nicht erreichbar. Angezeigt werden Daten von {time}; sie werden aktualisiert, sobald Facebook wieder verfügbar ist.",
         "rateLimited": "Für diesen Workspace wurden zu viele Berichte angefordert. Angezeigt werden Daten von {time}; sie werden in etwa {minutes} Minuten aktualisiert.",
-        "someSourcesNeedReconnect": "{source} muss erneut verbunden werden. Werbekonten, die nur diese Verbindung lesen kann, sind nicht enthalten."
+        "someSourcesNeedReconnect": "{source} muss erneut verbunden werden. Werbekonten, die nur diese Verbindung lesen kann, sind nicht enthalten.",
+        "insightsDelayed": "Diese Zahlen wurden zuletzt um {time} aktualisiert. Die Synchronisierung hinkt hinterher, daher können sich die letzten Tage noch ändern.",
+        "insightsDelayedUnknown": "Diese Zahlen können sich noch ändern: Die letzten Wochen wurden noch nicht vollständig neu vom Netzwerk gelesen.",
+        "reachUnavailable": "Reichweite und Häufigkeit konnten gerade nicht gelesen werden. Die übrigen Zahlen sind nicht betroffen."
       },
       "states": {
         "notConnected": {

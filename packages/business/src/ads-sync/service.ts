@@ -1,16 +1,21 @@
 import { advertisingNetworks } from "@chatbotx.io/database/partials"
 import {
+  advertisingChangeFeedRepository,
   advertisingDiscoveryRepository,
+  advertisingInsightRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
 } from "@chatbotx.io/database/repositories"
 import {
   adsSyncInventoryJobId,
   adsSyncQueue,
+  buildAdsSyncChangesJob,
   buildAdsSyncDiscoverJob,
+  buildAdsSyncInsightsJob,
   buildAdsSyncInventoryJob,
 } from "@chatbotx.io/worker-config"
 import { logger } from "../logger"
+import { runChangePoll } from "./change-feed/change-poll"
 import { reconcileSyncCredentials } from "./credential-reassignment"
 import { discoverWorkspace } from "./discovery"
 import {
@@ -20,8 +25,10 @@ import {
 import { adsSyncException } from "./errors"
 import { getSyncHealthState } from "./health"
 import { forgetHealthSnapshots, loadHealthSnapshot } from "./health-snapshot"
+import { runInsights } from "./insights/run"
+import { subtractUtcMonths } from "./insights/time"
 import { runInventory } from "./inventory-run"
-import { isAdsSyncEnabled } from "./keys"
+import { isAdsChangeFeedEnabled, isAdsSyncEnabled } from "./keys"
 import { refreshConsumerCounts } from "./planning"
 import {
   MANUAL_REDISCOVERY_COOLDOWN_MS,
@@ -59,6 +66,17 @@ const STALE_AFTER_MS = 2 * DAY_MS
 /** Jobs waiting for a pass nobody runs (their network is switched off) are cancelled after this long. */
 const STRANDED_JOB_AFTER_MS = HOUR_MS
 const ALL_NETWORKS = advertisingNetworks.options
+/** The oldest instant each grain of stored insights is kept to (the policies of the migration: 25 calendar months, 90 days). */
+const INSIGHT_RETENTION_FLOORS = [
+  {
+    grain: "daily",
+    floorAt: (now: Date) => subtractUtcMonths(now, 25),
+  },
+  {
+    grain: "hourly",
+    floorAt: (now: Date) => new Date(now.getTime() - 90 * DAY_MS),
+  },
+] as const
 
 const toIsoOrNull = (date: Date | null): string | null =>
   date?.toISOString() ?? null
@@ -116,12 +134,12 @@ const MAX_ENQUEUE_ATTEMPTS = 3
  * after it was read, it is read again (bounded); a Redis error on the read
  * propagates, and so does an action that keeps failing on an unchanged job.
  */
-async function enqueueInventoryJob(input: {
-  workspaceId: string
-  advertisingAccountId: string
-  queueToken: string
-}): Promise<void> {
-  const job = buildAdsSyncInventoryJob(input)
+async function enqueueQueuedJob(
+  job:
+    | ReturnType<typeof buildAdsSyncInventoryJob>
+    | ReturnType<typeof buildAdsSyncInsightsJob>
+    | ReturnType<typeof buildAdsSyncChangesJob>,
+): Promise<void> {
   let lastError: unknown = null
   for (let attempt = 0; attempt < MAX_ENQUEUE_ATTEMPTS; attempt += 1) {
     const queuedJob = await adsSyncQueue.getJob(job.opts.jobId)
@@ -158,13 +176,19 @@ async function enqueueInventoryJob(input: {
  * scanner queues it again when it expires (one account never stops a batch,
  * and a "Sync now" never fails after its job was created).
  */
-async function tryEnqueueInventoryJob(input: {
+async function tryEnqueueSyncJob(input: {
   workspaceId: string
   advertisingAccountId: string
+  kind: string
   queueToken: string
 }): Promise<void> {
   try {
-    await enqueueInventoryJob(input)
+    const { kind, ...pass } = input
+    await enqueueQueuedJob(
+      kind === "inventory"
+        ? buildAdsSyncInventoryJob(pass)
+        : buildAdsSyncInsightsJob({ ...pass, kind }),
+    )
   } catch (err) {
     logger.warn(
       {
@@ -227,10 +251,12 @@ export const adsSyncService = {
   async scan(now: Date = new Date()): Promise<{
     discoveries: number
     inventories: number
+    insights: number
+    changePolls: number
   }> {
     const configuredNetworks = await listNetworksConfiguredAnywhere()
     if (configuredNetworks.length === 0) {
-      return { discoveries: 0, inventories: 0 }
+      return { discoveries: 0, inventories: 0, insights: 0, changePolls: 0 }
     }
     const queuedDiscoveries = await advertisingDiscoveryRepository.queueDue({
       limit: DISCOVERY_BATCH_SIZE,
@@ -247,18 +273,44 @@ export const adsSyncService = {
       stalledBefore: new Date(now.getTime() - STALLED_AFTER_MS),
     })
     for (const queuedPass of queuedPasses) {
-      await tryEnqueueInventoryJob(queuedPass)
+      await tryEnqueueSyncJob(queuedPass)
+    }
+    const queuedPolls =
+      isAdsChangeFeedEnabled() && configuredNetworks.includes("google")
+        ? await advertisingChangeFeedRepository.queueDue({
+            batchSize: SCAN_BATCH_SIZE,
+            now,
+            queuedUntil: new Date(now.getTime() + QUEUED_PASS_EXPIRY_MS),
+            stalledBefore: new Date(now.getTime() - STALLED_AFTER_MS),
+            recheckAt: new Date(now.getTime() + HOUR_MS),
+          })
+        : []
+    for (const queuedPoll of queuedPolls) {
+      try {
+        await enqueueQueuedJob(buildAdsSyncChangesJob(queuedPoll))
+      } catch (err) {
+        // The row stays queued; the next scan after its expiry adds the job again.
+        logger.warn(
+          { err, advertisingAccountId: queuedPoll.advertisingAccountId },
+          "Ads change poll queue job could not be added",
+        )
+      }
     }
     // The one fleet-wide count per network per minute the planners read.
     await refreshConsumerCounts(configuredNetworks)
     return {
       discoveries: queuedDiscoveries.length,
-      inventories: queuedPasses.length,
+      inventories: queuedPasses.filter((pass) => pass.kind === "inventory")
+        .length,
+      insights: queuedPasses.filter((pass) => pass.kind !== "inventory").length,
+      changePolls: queuedPolls.length,
     }
   },
 
   discover: discoverWorkspace,
   runInventory,
+  runInsights,
+  runChangePoll,
 
   /**
    * Hourly: seeds the discovery rows of new connections and prunes those of
@@ -278,6 +330,16 @@ export const adsSyncService = {
       runStepUntilDrained(
         toCountedStep(() =>
           advertisingDiscoveryRepository.seedMissing({
+            limit: SEED_BATCH_SIZE,
+            now,
+          }),
+        ),
+        deadlineMs,
+      ),
+      // Google accounts whose first clean inventory pass is done start polling for changes.
+      runStepUntilDrained(
+        toCountedStep(() =>
+          advertisingChangeFeedRepository.seedMissing({
             limit: SEED_BATCH_SIZE,
             now,
           }),
@@ -311,6 +373,19 @@ export const adsSyncService = {
         deadlineMs,
       ),
       runStepUntilDrained(() => purgeDeletedAccounts(now), deadlineMs),
+      // The stored insights' claim follows the retention policies (they drop whole chunks on their own).
+      ...INSIGHT_RETENTION_FLOORS.map(({ grain, floorAt }) =>
+        runStepUntilDrained(
+          toCountedStep(() =>
+            advertisingInsightRepository.clipCoverage({
+              grain,
+              floor: floorAt(now),
+              limit: CLEANUP_BATCH_SIZE,
+            }),
+          ),
+          deadlineMs,
+        ),
+      ),
       // Accounts whose stored credential is not the one their workspace resolves now (a credential
       // change's batch skipped a locked row or stopped at its cap, or a listing wrote an older credential).
       ...ALL_NETWORKS.map((network) =>
@@ -405,9 +480,10 @@ export const adsSyncService = {
       case "queued":
       case "joined": {
         // The same job id for the same pass: a scan and this request never make two.
-        await tryEnqueueInventoryJob({
+        await tryEnqueueSyncJob({
           workspaceId: input.workspaceId,
           advertisingAccountId: account.id,
+          kind: "inventory",
           queueToken: requestResult.queueToken,
         })
         const job = await advertisingSyncRepository.findJob({
@@ -496,6 +572,7 @@ export const adsSyncService = {
     const {
       accounts,
       states,
+      insightStates,
       accountIdsWithOpenJobs,
       credentialIds,
       discoveries,
@@ -520,6 +597,9 @@ export const adsSyncService = {
     const stateByAccountId = new Map(
       states.map((state) => [state.advertisingAccountId, state]),
     )
+    const insightStateByAccountId = new Map(
+      insightStates.map((state) => [state.advertisingAccountId, state]),
+    )
     return {
       enabled: enabledNetworks.length > 0,
       networks: enabledNetworks,
@@ -533,6 +613,7 @@ export const adsSyncService = {
         toHealthAccount({
           account,
           state: stateByAccountId.get(account.id) ?? null,
+          insightState: insightStateByAccountId.get(account.id) ?? null,
           hasOpenJob: accountIdsWithOpenJobs.has(account.id),
           now,
         }),
@@ -565,21 +646,28 @@ export const adsSyncService = {
       },
     )
     const page = rows.slice(0, limit)
-    const [states, accountIdsWithOpenJobs] = await Promise.all([
+    const accountIds = page.map((account) => account.id)
+    const [states, insightStates, accountIdsWithOpenJobs] = await Promise.all([
+      advertisingSyncRepository.listStates({ workspaceId, accountIds }),
       advertisingSyncRepository.listStates({
         workspaceId,
-        accountIds: page.map((account) => account.id),
+        accountIds,
+        kind: "insightsDaily",
       }),
       advertisingSyncRepository.listAccountIdsWithOpenJobs({ workspaceId }),
     ])
     const stateByAccountId = new Map(
       states.map((state) => [state.advertisingAccountId, state]),
     )
+    const insightStateByAccountId = new Map(
+      insightStates.map((state) => [state.advertisingAccountId, state]),
+    )
     return {
       accounts: page.map((account) =>
         toHealthAccount({
           account,
           state: stateByAccountId.get(account.id) ?? null,
+          insightState: insightStateByAccountId.get(account.id) ?? null,
           hasOpenJob: accountIdsWithOpenJobs.has(account.id),
           now,
         }),
@@ -608,10 +696,12 @@ function toHealthAccount(input: {
     status: HealthAccount["status"]
   }
   state: SyncStateRow | null
+  /** The account's daily insights pass; null before it has a schedule row. */
+  insightState: SyncStateRow | null
   hasOpenJob: boolean
   now: Date
 }): HealthAccount {
-  const { account, state, hasOpenJob, now } = input
+  const { account, state, insightState, hasOpenJob, now } = input
   return {
     network: account.network,
     adAccountId: account.accountKey,
@@ -632,6 +722,15 @@ function toHealthAccount(input: {
     nextSyncAt: toIsoOrNull(state?.nextSyncAt ?? null),
     cadenceMinutes: state?.cadenceMinutes ?? null,
     lastErrorCategory: state?.lastErrorCategory ?? null,
+    insights: insightState
+      ? {
+          health: getSyncHealthState({ state: insightState, now }),
+          lastSyncedAt: toIsoOrNull(insightState.lastSuccessAt),
+          nextSyncAt: toIsoOrNull(insightState.nextSyncAt),
+          cadenceMinutes: insightState.cadenceMinutes,
+          lastErrorCategory: insightState.lastErrorCategory ?? null,
+        }
+      : null,
     lastObjectCount: state?.lastObjectCount ?? null,
     lastAttemptAt: toIsoOrNull(state?.lastAttemptAt ?? null),
     lastHeartbeatAt: toIsoOrNull(state?.lastHeartbeatAt ?? null),

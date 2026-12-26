@@ -4212,7 +4212,10 @@
         "throttled": "Facebook beperkt de toegang tot dit advertentieaccount. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
         "providerUnavailable": "Facebook is niet bereikbaar. Gegevens van {time} worden getoond; ze worden bijgewerkt zodra Facebook weer werkt.",
         "rateLimited": "Deze workspace heeft te veel rapporten aangevraagd. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
-        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, worden niet meegeteld."
+        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, worden niet meegeteld.",
+        "insightsDelayed": "Deze cijfers zijn voor het laatst bijgewerkt om {time}. De synchronisatie loopt achter, dus de laatste dagen kunnen nog veranderen.",
+        "insightsDelayedUnknown": "Deze cijfers kunnen nog veranderen: de afgelopen weken zijn nog niet volledig opnieuw uit het netwerk gelezen.",
+        "reachUnavailable": "Bereik en frequentie konden nu niet worden gelezen. De overige cijfers worden niet beïnvloed."
       },
       "states": {
         "notConnected": {

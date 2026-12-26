@@ -78,7 +78,7 @@ type AdmitRequest = (request: AdmissionRequest) => Promise<AdmissionResult>
  * per-minute gate of `chargeTiktokRequest`, which `admitBulkRead` calls), then
  * sent; a failed answer opens the same throttle gates the report path opens.
  */
-async function sendAdmittedRequest<T>(input: {
+export async function sendAdmittedRequest<T>(input: {
   heartbeat: () => Promise<void>
   admit: AdmitRequest
   access: TiktokAccess
@@ -138,7 +138,7 @@ async function listLostConnections(
   return connectionId ? [{ kind: "tiktokAds", id: connectionId }] : []
 }
 
-async function loadTiktokAccess(
+export async function loadTiktokAccess(
   workspaceId: string,
   credentialId: string,
 ): Promise<

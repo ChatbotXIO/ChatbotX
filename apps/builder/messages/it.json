@@ -4212,7 +4212,10 @@
         "throttled": "Facebook sta limitando l'accesso a questo account pubblicitario. Dati mostrati: {time}; si aggiorneranno tra circa {minutes} minuti.",
         "providerUnavailable": "Facebook non è raggiungibile. Dati mostrati: {time}; si aggiorneranno quando Facebook tornerà disponibile.",
         "rateLimited": "Questo workspace ha richiesto troppi report. Dati mostrati: {time}; si aggiorneranno tra circa {minutes} minuti.",
-        "someSourcesNeedReconnect": "{source} deve essere ricollegato. Gli account pubblicitari che solo questa connessione può leggere non vengono contati."
+        "someSourcesNeedReconnect": "{source} deve essere ricollegato. Gli account pubblicitari che solo questa connessione può leggere non vengono contati.",
+        "insightsDelayed": "Questi numeri sono stati aggiornati l'ultima volta alle {time}. La sincronizzazione è in ritardo, quindi gli ultimi giorni potrebbero cambiare.",
+        "insightsDelayedUnknown": "Questi numeri possono ancora cambiare: le ultime settimane non sono ancora state rilette per intero dalla rete.",
+        "reachUnavailable": "Al momento non è stato possibile leggere copertura e frequenza. Gli altri numeri non sono interessati."
       },
       "states": {
         "notConnected": {

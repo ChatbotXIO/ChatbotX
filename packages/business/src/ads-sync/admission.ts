@@ -1,6 +1,9 @@
 import type { GoogleAdsAccessLevel } from "@chatbotx.io/database/partials"
 import { distributedStore } from "@chatbotx.io/redis"
-import { chargeGoogleReadQuota } from "../ads-analytics/google-read-quota"
+import {
+  chargeGoogleAcceleratorQuota,
+  chargeGoogleReadQuota,
+} from "../ads-analytics/google-read-quota"
 import { findAdsThrottleGate } from "../ads-analytics/throttle-gate"
 import { chargeTiktokRequest } from "../ads-analytics/tiktok-read-quota"
 import { logger } from "../logger"
@@ -151,21 +154,37 @@ type AdmitForNetwork<N extends AdmissionTarget["network"]> = (
   request: AdmissionRequest & { target: NetworkTarget<N> },
 ) => Promise<AdmissionResult>
 
-/** Google: its own rolling daily counter is the whole budget, at the class ceiling. */
+/**
+ * Google: its own rolling daily counter is the whole budget, at the class
+ * ceiling. The accelerator class is also held to its own slice of the cap, so
+ * polls never use the room scheduled inventory is planned against.
+ */
 const admitGoogle: AdmitForNetwork<"google"> = async (request) => {
-  const quota = await chargeGoogleReadQuota({
+  const baseCharge = {
     credentialId: request.target.credentialId,
     workspaceId: request.workspaceId,
     accessLevel: request.target.accessLevel,
-    ceilingShare: CEILING_SHARE_BY_CLASS[request.jobClass],
     ...(request.operations === undefined
       ? {}
       : { operations: request.operations }),
     ...(request.now === undefined ? {} : { now: request.now }),
+  }
+  const acceleratorSlice =
+    request.jobClass === "accelerated"
+      ? await chargeGoogleAcceleratorQuota(baseCharge)
+      : null
+  if (acceleratorSlice && !acceleratorSlice.allowed) {
+    return refuseAdmission("budget", acceleratorSlice.retryAfterSeconds)
+  }
+  const quota = await chargeGoogleReadQuota({
+    ...baseCharge,
+    ceilingShare: CEILING_SHARE_BY_CLASS[request.jobClass],
   })
-  return quota.allowed
-    ? { admitted: true }
-    : refuseAdmission("budget", quota.retryAfterSeconds)
+  if (quota.allowed) {
+    return { admitted: true }
+  }
+  await acceleratorSlice?.takeBack()
+  return refuseAdmission("budget", quota.retryAfterSeconds)
 }
 
 /**

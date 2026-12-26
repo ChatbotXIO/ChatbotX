@@ -156,6 +156,28 @@ export type GoogleAdsInventoryEntity = GoogleAdsEntity & {
   reviewStatus: string | null
 }
 
+/** One `change_status` row: which resource changed and how (`ADDED`, `CHANGED`, `REMOVED`). Names only, never data. */
+export type GoogleAdsChangeStatusRow = {
+  /** `CAMPAIGN`, `AD_GROUP`, `AD_GROUP_AD` or `CAMPAIGN_BUDGET` (the types the query asks for). */
+  resourceType: string
+  resourceStatus: string
+  /** Resource names of the changed resource and of the parents Google filled in. */
+  campaign: string | null
+  adGroup: string | null
+  adGroupAd: string | null
+  campaignBudget: string | null
+}
+
+/**
+ * Which entities a targeted inventory read returns: the ones named by resource
+ * name, the ones under campaigns or ad groups (by id), or the campaigns that use
+ * the named budgets.
+ */
+export type GoogleAdsInventoryFilter = {
+  by: "resourceName" | "campaignId" | "adGroupId" | "campaignBudget"
+  values: string[]
+}
+
 /** The customer's own facts for the account row. */
 export type GoogleAdsCustomerSummary = {
   id: string
@@ -194,6 +216,25 @@ export type GoogleAdsLevelMetricsRead = {
   rows: GoogleAdsLevelMetrics[]
 }
 
+/** Which numbers an insights read returns: a day per ad, or an hour per ad group (Google has no `segments.hour` on ads). */
+export type GoogleAdsInsightGrain = "daily" | "hourly"
+
+/** One entity in one account-local day (or hour); cost in micros, conversions fractional. */
+export type GoogleAdsInsightRow = {
+  /** Ad group id (hourly) or `adGroupId~adId` (daily), as the inventory keys them. */
+  entityKey: string
+  /** `YYYY-MM-DD` in the account's time zone. */
+  date: string
+  /** 0-23 for hourly, null for daily. */
+  hour: number | null
+  costMicros: number
+  impressions: number
+  clicks: number
+  conversions: number
+  conversionsValue: number
+  allConversions: number
+}
+
 /** One day of one conversion action as Google reports it (by conversion date, the basis ChatbotX counts by). */
 export type GoogleAdsConversionReportRow = {
   date: string
@@ -222,6 +263,18 @@ export const searchStreamResponseSchema = z.array(
               // Inventory sync only (docs only, not checked on a real account).
               primaryStatus: z.string().optional(),
               primaryStatusReasons: z.array(z.string()).optional(),
+            })
+            .optional(),
+          // `change_status`: names (not data) of what changed; the parent fields are resource names.
+          changeStatus: z
+            .object({
+              resourceType: z.string().optional(),
+              resourceStatus: z.string().optional(),
+              lastChangeDateTime: z.string().optional(),
+              campaign: z.string().optional(),
+              adGroup: z.string().optional(),
+              adGroupAd: z.string().optional(),
+              campaignBudget: z.string().optional(),
             })
             .optional(),
           campaignBudget: z
@@ -277,6 +330,8 @@ export const searchStreamResponseSchema = z.array(
             .object({
               recommendationType: z.string().optional(),
               date: z.string().optional(),
+              // 0-23, set when the query selects `segments.hour` (proto3 JSON leaves hour 0 out).
+              hour: z.number().optional(),
               conversionAction: z.string().optional(),
               conversionActionName: z.string().optional(),
               conversionActionCategory: z.string().optional(),
@@ -550,6 +605,32 @@ export type GoogleAdsActions = {
     },
     GoogleAdsInventoryEntity[]
   >
+  /**
+   * `getInventoryEntities` limited by `filter` (one SearchStream per call).
+   */
+  getInventoryEntitiesWhere: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        level: GoogleAdsReportLevel
+        filter: GoogleAdsInventoryFilter
+      }
+    },
+    GoogleAdsInventoryEntity[]
+  >
+  /**
+   * `change_status` rows whose last change is in `[from, to)` (account-local
+   * `yyyy-MM-dd HH:mm:ss`), oldest first, at most `GOOGLE_ADS_CHANGE_STATUS_LIMIT`
+   * (one SearchStream).
+   */
+  getChangeStatus: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & { customerId: string; from: string; to: string }
+    },
+    GoogleAdsChangeStatusRow[]
+  >
   /** The customer's name, currency, timezone and status (one SearchStream). */
   getCustomerSummary: Handler<
     {
@@ -571,6 +652,23 @@ export type GoogleAdsActions = {
       }
     },
     GoogleAdsLevelMetricsRead
+  >
+  /**
+   * Daily numbers per ad, or hourly numbers per ad group, over a range (one
+   * SearchStream). Up to `GOOGLE_ADS_LEVEL_ROW_LIMIT + 1` rows: one more than
+   * the limit means the read was cut.
+   */
+  getInsightRows: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        grain: GoogleAdsInsightGrain
+        from: string
+        to: string
+      }
+    },
+    GoogleAdsInsightRow[]
   >
   getLevelPurchases: Handler<
     {

@@ -15,12 +15,14 @@ import {
   type AdvertisingEntityStatus,
   type AdvertisingNetwork,
   type AdvertisingSyncErrorCategory,
+  type AdvertisingSyncKind,
   type CredentialType,
   ROOT_TENANT_ID,
 } from "../../partials"
 import {
   advertisingAccountAccessModel,
   advertisingAccountModel,
+  advertisingAdModel,
   advertisingAuthorizationDiscoveryModel,
   advertisingSyncStateModel,
 } from "../../schema"
@@ -462,7 +464,6 @@ export const advertisingInventoryRepository = {
       .where(
         and(
           eq(advertisingSyncStateModel.workspaceId, input.workspaceId),
-          eq(advertisingSyncStateModel.kind, "inventory"),
           inArray(advertisingSyncStateModel.status, ["idle", "queued"]),
           input.keepAccountIds.length === 0
             ? undefined
@@ -474,9 +475,61 @@ export const advertisingInventoryRepository = {
       )
   },
 
+  /**
+   * Every ad of an account that has other ids a fact can carry (TikTok creative
+   * ids of an Upgraded Smart+ ad), tombstoned ads included (history keeps its
+   * mapping): the insight read folds those ids into the ad's own key.
+   */
+  async listAdAliases(
+    input: { workspaceId: string; advertisingAccountId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{ adKey: string; aliasKeys: string[] }[]> {
+    return await tx
+      .select({
+        adKey: advertisingAdModel.adKey,
+        aliasKeys: advertisingAdModel.aliasKeys,
+      })
+      .from(advertisingAdModel)
+      .where(
+        and(
+          eq(advertisingAdModel.workspaceId, input.workspaceId),
+          eq(
+            advertisingAdModel.advertisingAccountId,
+            input.advertisingAccountId,
+          ),
+          sql`cardinality(${advertisingAdModel.aliasKeys}) > 0`,
+        ),
+      )
+  },
+
+  /** Stores what a probe learned about an account (e.g. `hourlyInsights`: `available` / `unavailable`), keeping the other keys. */
+  async setAccountCapability(
+    input: {
+      workspaceId: string
+      id: string
+      capability: string
+      value: string
+    },
+    tx: DatabaseClient = db,
+  ) {
+    await tx
+      .update(advertisingAccountModel)
+      .set({
+        capabilities: sql`${advertisingAccountModel.capabilities} || jsonb_build_object(${input.capability}::text, ${input.value}::text)`,
+      })
+      .where(
+        and(
+          eq(advertisingAccountModel.workspaceId, input.workspaceId),
+          eq(advertisingAccountModel.id, input.id),
+        ),
+      )
+  },
+
   async ensureSyncStates(
     input: {
       workspaceId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       states: readonly {
         advertisingAccountId: string
         cadenceMinutes: number | null
@@ -495,7 +548,7 @@ export const advertisingInventoryRepository = {
           batch.map((state) => ({
             workspaceId: input.workspaceId,
             advertisingAccountId: state.advertisingAccountId,
-            kind: "inventory" as const,
+            kind: input.kind ?? "inventory",
             cadenceMinutes: state.cadenceMinutes,
             nextSyncAt: state.cadenceMinutes === null ? null : state.nextSyncAt,
           })),

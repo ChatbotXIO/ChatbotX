@@ -20,6 +20,23 @@ export const processAdsSyncJob = async (job: AdsSyncJobData): Promise<void> => {
       })
       return
     }
+    case "insights": {
+      await adsSyncService.runInsights({
+        workspaceId: job.data.workspaceId,
+        advertisingAccountId: job.data.advertisingAccountId,
+        kind: job.data.kind,
+        queueToken: job.data.queueToken,
+      })
+      return
+    }
+    case "changes": {
+      await adsSyncService.runChangePoll({
+        workspaceId: job.data.workspaceId,
+        advertisingAccountId: job.data.advertisingAccountId,
+        queueToken: job.data.queueToken,
+      })
+      return
+    }
     default: {
       const unknownJob: never = job
       // A job type this build does not know never succeeds on a retry.

@@ -4459,7 +4459,10 @@
         "throttled": "Facebook está limitando el acceso a esta cuenta publicitaria. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
         "providerUnavailable": "No se pudo conectar con Facebook. Se muestran datos de {time}; se actualizarán cuando Facebook vuelva a funcionar.",
         "rateLimited": "Este espacio de trabajo solicitó demasiados informes. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
-        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo puede leer esta conexión no se cuentan."
+        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo puede leer esta conexión no se cuentan.",
+        "insightsDelayed": "Estas cifras se actualizaron por última vez a las {time}. La sincronización va con retraso, así que los últimos días pueden cambiar.",
+        "insightsDelayedUnknown": "Estas cifras aún pueden cambiar: las últimas semanas todavía no se han vuelto a leer por completo desde la red.",
+        "reachUnavailable": "No se pudieron leer el alcance y la frecuencia en este momento. Las demás cifras no se ven afectadas."
       },
       "states": {
         "notConnected": {

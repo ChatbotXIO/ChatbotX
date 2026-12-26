@@ -1,0 +1,1793 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5a20b2be-b253-43b4-9470-61077bd968a8",
+  "prevIds": [
+    "b397f2d3-b0da-45a3-bb29-b7232f8fffd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingInsightGrain"
+      ],
+      "writes": [
+        "s|enum|public.advertisingInsightGrain",
+        "n|enum|public.advertisingInsightGrain",
+        "e|enum|public.advertisingInsightGrain",
+        "n|type|public.advertisingInsightGrain"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "advertisingInsightLevel"
+      ],
+      "writes": [
+        "s|enum|public.advertisingInsightLevel",
+        "n|enum|public.advertisingInsightLevel",
+        "e|enum|public.advertisingInsightLevel",
+        "n|type|public.advertisingInsightLevel"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingInsightCoverage"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingInsightCoverage",
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "e|tbl|public.AdvertisingInsightCoverage",
+        "n|rel|public.AdvertisingInsightCoverage",
+        "n|type|public.AdvertisingInsightCoverage",
+        "n|rel|public.AdvertisingInsightCoverage_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingInsightGrain",
+        "n|enum|public.advertisingInsightLevel"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingInsightDaily"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingInsightDaily",
+        "n|tbl|public.AdvertisingInsightDaily",
+        "e|tbl|public.AdvertisingInsightDaily",
+        "n|rel|public.AdvertisingInsightDaily",
+        "n|type|public.AdvertisingInsightDaily",
+        "n|rel|public.AdvertisingInsightDaily_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingInsightLevel"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingInsightHourly"
+      ],
+      "writes": [
+        "s|tbl|public.AdvertisingInsightHourly",
+        "n|tbl|public.AdvertisingInsightHourly",
+        "e|tbl|public.AdvertisingInsightHourly",
+        "n|rel|public.AdvertisingInsightHourly",
+        "n|type|public.AdvertisingInsightHourly",
+        "n|rel|public.AdvertisingInsightHourly_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.advertisingNetwork",
+        "n|enum|public.advertisingInsightLevel"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingInsightCoverage",
+        "AdvertisingInsightCoverage_scope_key"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingInsightCoverage_scope_key",
+        "n|idx|public.AdvertisingInsightCoverage_scope_key",
+        "e|idx|public.AdvertisingInsightCoverage_scope_key",
+        "n|rel|public.AdvertisingInsightCoverage_scope_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightCoverage.advertisingAccountId",
+        "n|col|public.AdvertisingInsightCoverage.grain",
+        "n|col|public.AdvertisingInsightCoverage.entityLevel",
+        "n|col|public.AdvertisingInsightCoverage.metricSetVersion"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingInsightCoverage",
+        "AdvertisingInsightCoverage_workspaceId_account_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingInsightCoverage_workspaceId_account_idx",
+        "n|idx|public.AdvertisingInsightCoverage_workspaceId_account_idx",
+        "e|idx|public.AdvertisingInsightCoverage_workspaceId_account_idx",
+        "n|rel|public.AdvertisingInsightCoverage_workspaceId_account_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightCoverage.workspaceId",
+        "n|col|public.AdvertisingInsightCoverage.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingInsightCoverage",
+        "AdvertisingInsightCoverage_grain_from_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingInsightCoverage_grain_from_idx",
+        "n|idx|public.AdvertisingInsightCoverage_grain_from_idx",
+        "e|idx|public.AdvertisingInsightCoverage_grain_from_idx",
+        "n|rel|public.AdvertisingInsightCoverage_grain_from_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightCoverage.grain",
+        "n|col|public.AdvertisingInsightCoverage.coveredFromAt",
+        "n|col|public.AdvertisingInsightCoverage.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingInsightDaily",
+        "AdvertisingInsightDaily_account_bucket_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingInsightDaily_account_bucket_idx",
+        "n|idx|public.AdvertisingInsightDaily_account_bucket_idx",
+        "e|idx|public.AdvertisingInsightDaily_account_bucket_idx",
+        "n|rel|public.AdvertisingInsightDaily_account_bucket_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightDaily",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightDaily.workspaceId",
+        "n|col|public.AdvertisingInsightDaily.advertisingAccountId",
+        "n|col|public.AdvertisingInsightDaily.bucketStart"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingInsightHourly",
+        "AdvertisingInsightHourly_account_bucket_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingInsightHourly_account_bucket_idx",
+        "n|idx|public.AdvertisingInsightHourly_account_bucket_idx",
+        "e|idx|public.AdvertisingInsightHourly_account_bucket_idx",
+        "n|rel|public.AdvertisingInsightHourly_account_bucket_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightHourly",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightHourly.workspaceId",
+        "n|col|public.AdvertisingInsightHourly.advertisingAccountId",
+        "n|col|public.AdvertisingInsightHourly.bucketStart"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingInsightCoverage"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightCoverage.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdvertisingInsightCoverage"
+      ],
+      "writes": [
+        "s|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_account_fkey",
+        "n|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_account_fkey",
+        "e|fk|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_account_fkey",
+        "n|con|public.AdvertisingInsightCoverage.AdvertisingInsightCoverage_account_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingInsightCoverage",
+        "n|sch|public",
+        "n|tbl|public.AdvertisingAccount",
+        "n|sch|public",
+        "n|col|public.AdvertisingInsightCoverage.workspaceId",
+        "n|col|public.AdvertisingInsightCoverage.advertisingAccountId",
+        "n|col|public.AdvertisingAccount.workspaceId",
+        "n|col|public.AdvertisingAccount.id",
+        "e|uniqueness|public.AdvertisingAccount.id.workspaceId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingInsightCoverage",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingInsightDaily",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdvertisingInsightHourly",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingInsightGrain",
+        "values": [
+          "daily",
+          "hourly"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "advertisingInsightLevel",
+        "values": [
+          "ad",
+          "adSet"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "grain",
+        "type": "advertisingInsightGrain",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "entityLevel",
+        "type": "advertisingInsightLevel",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "metricSetVersion",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "accountTimezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "coveredFromAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "coveredToAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "dataAsOf",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "lastCorrectionAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "correctionCursorAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "correctionStartedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "lastChunkRowCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "network",
+        "type": "advertisingNetwork",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "entityLevel",
+        "type": "advertisingInsightLevel",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "entityKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "bucketStart",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "providerLocalDate",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "accountTimezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "metricSetVersion",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "dataAsOf",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "syncedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "spend",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "impressions",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "clicksAll",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "linkClicks",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "messagingConversationsStarted",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "newMessagingConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "leads",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "purchases",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "purchaseValue",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "comments",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "conversions",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "conversionsValue",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "allConversions",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "tiktokDirectMessageConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "tiktokMessagingAppConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "reach",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "frequency",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "network",
+        "type": "advertisingNetwork",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "advertisingAccountId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "entityLevel",
+        "type": "advertisingInsightLevel",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "entityKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "bucketStart",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "providerLocalDate",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "accountTimezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "metricSetVersion",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "dataAsOf",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "syncedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "spend",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "impressions",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "clicksAll",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "linkClicks",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "messagingConversationsStarted",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "newMessagingConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "leads",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "purchases",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "purchaseValue",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "comments",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "conversions",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "conversionsValue",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "allConversions",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "tiktokDirectMessageConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "tiktokMessagingAppConversations",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "reach",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "frequency",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "providerLocalHour",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_scope_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "grain",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "entityLevel",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "metricSetVersion",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_workspaceId_account_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_grain_from_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "grain",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coveredFromAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "AdvertisingInsightDaily_account_bucket_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "bucketStart",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "AdvertisingInsightHourly_account_bucket_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "bucketStart",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_account_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "AdvertisingAccount",
+        "columnsTo": [
+          "workspaceId",
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightDaily",
+        "name": "AdvertisingInsightDaily_pkey",
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId",
+          "entityLevel",
+          "entityKey",
+          "bucketStart"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightHourly",
+        "name": "AdvertisingInsightHourly_pkey",
+        "columns": [
+          "workspaceId",
+          "advertisingAccountId",
+          "entityLevel",
+          "entityKey",
+          "bucketStart"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingInsightCoverage",
+        "name": "AdvertisingInsightCoverage_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

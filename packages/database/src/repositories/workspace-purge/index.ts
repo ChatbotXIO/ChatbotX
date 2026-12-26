@@ -179,7 +179,11 @@ const hasPartitionedWorkspaceRows = async (
 // The time column the slices are cut on: `occurredAt` unless the hypertable partitions on another.
 const SLICE_TIME_COLUMN_OVERRIDES: Partial<
   Record<WorkspaceAnalyticsHypertable, string>
-> = { WebhookDelivery: "createdAt" }
+> = {
+  WebhookDelivery: "createdAt",
+  AdvertisingInsightDaily: "bucketStart",
+  AdvertisingInsightHourly: "bucketStart",
+}
 
 const sliceTimeColumn = (table: WorkspaceAnalyticsHypertable) =>
   sql.raw(`"${SLICE_TIME_COLUMN_OVERRIDES[table] ?? "occurredAt"}"`)

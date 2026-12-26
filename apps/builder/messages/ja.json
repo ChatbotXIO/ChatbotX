@@ -4212,7 +4212,10 @@
         "throttled": "Facebookがこの広告アカウントへのアクセスを制限しています。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
         "providerUnavailable": "Facebookに接続できませんでした。{time}時点のデータを表示中で、Facebookが復旧すると更新されます。",
         "rateLimited": "このワークスペースのレポート要求が多すぎます。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
-        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントはカウントされません。"
+        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントはカウントされません。",
+        "insightsDelayed": "これらの数値の最終更新は {time} です。同期が遅れているため、直近の日の数値は変わる可能性があります。",
+        "insightsDelayedUnknown": "これらの数値はまだ変わる可能性があります。直近数週間分はネットワークから完全に再取得されていません。",
+        "reachUnavailable": "現在、リーチと頻度を読み取れません。他の数値には影響しません。"
       },
       "states": {
         "notConnected": {

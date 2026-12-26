@@ -7,6 +7,7 @@ import type {
 } from "@chatbotx.io/database/repositories"
 import {
   type AccountAd,
+  type AdsBusinessUseCase,
   type AdsProviderErrorCategory,
   type GraphAttemptControl,
   listAccountAdSets,
@@ -191,7 +192,7 @@ type AdmittedEdgeRead<T> = RefusedRead | { read: EdgeRead<T> }
  * scheduler, not a hidden loop, decides when to ask again. `refusal()` says
  * why a read stopped.
  */
-function createAttemptControl(input: {
+export function createAttemptControl(input: {
   workspaceId: string
   /** Meta's own limits are per ad account and token we do not see here: our budget is the effective Meta app credential's. */
   credentialId: string
@@ -235,7 +236,7 @@ function createAttemptControl(input: {
 }
 
 /** The Graph sources of an account from the access paths we store: no account-list call is needed. */
-async function listSourceCandidates(
+export async function listSourceCandidates(
   workspaceId: string,
   access: readonly AccountAccess[],
 ): Promise<ReportingSourceRef[]> {
@@ -255,7 +256,8 @@ async function listSourceCandidates(
  * (`shouldStop`), and every physical attempt is admitted by the bulk budget
  * first. A refusal is "later", never a failure.
  */
-async function readEdge<T>(input: {
+export async function readEdge<T>(input: {
+  businessUseCase: AdsBusinessUseCase
   heartbeat: () => Promise<void>
   workspaceId: string
   credentialId: string
@@ -278,7 +280,7 @@ async function readEdge<T>(input: {
     requestScope: input.scope,
   }
   return await readThroughCandidates(readScope, {
-    businessUseCase: "ads_management",
+    businessUseCase: input.businessUseCase,
     read: async (accessToken, shouldStop) => {
       const attemptControl = createAttemptControl(input)
       try {
@@ -315,7 +317,7 @@ const SYNC_CATEGORY_BY_PROVIDER_ERROR: Record<
   providerUnavailable: "transient",
 }
 
-function toReadFailure(
+export function toReadFailure(
   outcome: Exclude<CandidateReadOutcome<unknown>, { status: "ok" }>,
 ): ReadFailure {
   switch (outcome.status) {
@@ -451,6 +453,7 @@ export const metaInventoryAdapter: AdsInventoryAdapter = {
     const candidates = await listSourceCandidates(workspaceId, access)
     const scope = createReportRequestScope()
     const edgeReadInput = {
+      businessUseCase: "ads_management" as const,
       heartbeat,
       workspaceId,
       credentialId,

@@ -183,6 +183,14 @@ beforeEach(() => {
 })
 
 describe("Google inventory adapter", () => {
+  test("scheduled inventory is planned against the cap minus the accelerator's slice, and gets the slice back while the accelerator is off", async () => {
+    vi.stubEnv("ADS_CHANGE_FEED_ENABLED", "true")
+    expect(await googleInventoryAdapter.inventoryDailyBudget("w1", 1)).toBe(480)
+    vi.stubEnv("ADS_CHANGE_FEED_ENABLED", "false")
+    expect(await googleInventoryAdapter.inventoryDailyBudget("w1", 1)).toBe(600)
+    vi.unstubAllEnvs()
+  })
+
   test("keeps the serving status, its reasons and the ad's policy and review status", async () => {
     state.runAction.mockImplementation(
       (_name: string, call: { props: { level: string } }) =>

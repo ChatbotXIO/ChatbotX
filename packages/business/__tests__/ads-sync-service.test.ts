@@ -13,10 +13,15 @@ const state = vi.hoisted(() => ({
   warn: vi.fn(),
   due: [] as unknown[],
   states: [] as unknown[],
+  /** The rows of the account's daily insights pass (`kind: "insightsDaily"`). */
+  insightStates: [] as unknown[],
   waiting: new Set<string>(),
   discoveries: [] as unknown[],
   hasMore: false,
   requestRediscovery: vi.fn(),
+  changeFeedEnabled: true,
+  duePolls: [] as unknown[],
+  queueDuePolls: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
@@ -39,9 +44,14 @@ vi.mock("../src/ads-sync/enabled-networks", () => ({
 }))
 vi.mock("../src/ads-sync/keys", () => ({
   isAdsSyncEnabled: () => state.enabled,
+  isAdsChangeFeedEnabled: () => state.changeFeedEnabled,
+}))
+vi.mock("../src/ads-sync/change-feed/change-poll", () => ({
+  runChangePoll: vi.fn(),
 }))
 vi.mock("../src/ads-sync/discovery", () => ({ discoverWorkspace: vi.fn() }))
 vi.mock("../src/ads-sync/inventory-run", () => ({ runInventory: vi.fn() }))
+vi.mock("../src/ads-sync/insights/run", () => ({ runInsights: vi.fn() }))
 vi.mock("../src/ads-sync/planning", () => ({
   refreshConsumerCounts: state.refreshConsumerCounts,
 }))
@@ -59,9 +69,37 @@ vi.mock("@chatbotx.io/worker-config", () => ({
       jobId: `ads-sync-inv-${data.advertisingAccountId}-${data.queueToken}`,
     },
   }),
+  buildAdsSyncInsightsJob: (data: {
+    advertisingAccountId: string
+    kind: string
+    queueToken: string
+  }) => ({
+    name: "insights",
+    data: { type: "insights", data },
+    opts: {
+      jobId: `ads-sync-ins-${data.kind}-${data.advertisingAccountId}-${data.queueToken}`,
+    },
+  }),
   buildAdsSyncDiscoverJob: vi.fn(),
+  buildAdsSyncChangesJob: (data: {
+    advertisingAccountId: string
+    queueToken: string
+  }) => ({
+    name: "changes",
+    data: { type: "changes", data },
+    opts: {
+      jobId: `ads-sync-chg-${data.advertisingAccountId}-${data.queueToken}`,
+    },
+  }),
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingInsightRepository: { clipCoverage: vi.fn() },
+  advertisingChangeFeedRepository: {
+    queueDue: (input: unknown) => {
+      state.queueDuePolls(input)
+      return Promise.resolve(state.duePolls)
+    },
+  },
   advertisingDiscoveryRepository: {
     queueDue: () => Promise.resolve([]),
     listForWorkspace: () => Promise.resolve(state.discoveries),
@@ -91,7 +129,10 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
   advertisingSyncRepository: {
     queueDue: () => Promise.resolve(state.due),
-    listStates: () => Promise.resolve(state.states),
+    listStates: (input: { kind?: string }) =>
+      Promise.resolve(
+        input.kind === "insightsDaily" ? state.insightStates : state.states,
+      ),
     listAccountIdsWithOpenJobs: () => Promise.resolve(state.waiting),
     requestPass: () => Promise.resolve(state.pass),
     cancelJob: () => Promise.resolve(state.cancel),
@@ -144,9 +185,13 @@ beforeEach(() => {
   state.warn.mockReset()
   state.due = []
   state.states = []
+  state.insightStates = []
   state.waiting = new Set()
   state.discoveries = []
   state.hasMore = false
+  state.changeFeedEnabled = true
+  state.duePolls = []
+  state.queueDuePolls.mockReset()
   forgetHealthSnapshots("w1")
   state.requestRediscovery.mockReset().mockResolvedValue({ kind: "queued" })
 })
@@ -212,8 +257,21 @@ describe("queue job of a queued pass", () => {
     id: "s1",
     workspaceId: "w1",
     advertisingAccountId: "acc-1",
+    kind: "inventory",
     queueToken: "tok-1",
   }
+
+  test("a due insights pass gets an insights queue job of its own kind, never an inventory one", async () => {
+    state.getJob.mockResolvedValue(undefined)
+    state.due = [{ ...expiredQueuedPass, kind: "insightsHourly" }]
+    await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+      inventories: 0,
+      insights: 1,
+    })
+    expect(state.add).toHaveBeenCalledWith("insights", expect.anything(), {
+      jobId: "ads-sync-ins-insightsHourly-acc-1-tok-1",
+    })
+  })
 
   test("a pass whose job failed every attempt before it could claim (database down) runs again once the scanner re-queues it: the kept job is retried with its attempts reset, not re-added under its taken id", async () => {
     const failedQueueJob = queueJobInState("failed")
@@ -288,6 +346,8 @@ describe("queue job of a queued pass", () => {
     await expect(adsSyncService.scan(NOW)).resolves.toEqual({
       discoveries: 0,
       inventories: 2,
+      insights: 0,
+      changePolls: 0,
     })
     expect(state.add).toHaveBeenCalledWith("inventory", expect.anything(), {
       jobId: "ads-sync-inv-acc-2-tok-1",
@@ -317,6 +377,57 @@ describe("queue job of a queued pass", () => {
     await adsSyncService.scan(NOW)
     expect(state.refreshConsumerCounts).toHaveBeenCalledTimes(1)
     expect(state.refreshConsumerCounts).toHaveBeenCalledWith(["meta"])
+  })
+
+  describe("change polls of the Google accelerator", () => {
+    const duePoll = {
+      id: "feed-1",
+      workspaceId: "w1",
+      advertisingAccountId: "acc-9",
+      queueToken: "tok-9",
+    }
+
+    test("a Google network switched on: due polls are queued under a job id made of their token", async () => {
+      state.networks = ["meta", "google"]
+      state.duePolls = [duePoll]
+      await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+        changePolls: 1,
+      })
+      expect(state.add).toHaveBeenCalledWith("changes", expect.anything(), {
+        jobId: "ads-sync-chg-acc-9-tok-9",
+      })
+    })
+
+    test("no Google network configured anywhere: the feed is not even asked", async () => {
+      state.duePolls = [duePoll]
+      await adsSyncService.scan(NOW)
+      expect(state.queueDuePolls).not.toHaveBeenCalled()
+    })
+
+    test("the emergency switch off: the feed is not asked, the scheduled passes still queue", async () => {
+      state.networks = ["meta", "google"]
+      state.changeFeedEnabled = false
+      state.duePolls = [duePoll]
+      await expect(adsSyncService.scan(NOW)).resolves.toMatchObject({
+        changePolls: 0,
+      })
+      expect(state.queueDuePolls).not.toHaveBeenCalled()
+    })
+
+    test("a poll whose queue job cannot be added stays queued in the database (the next scan after its expiry adds it again) and does not stop the others", async () => {
+      state.networks = ["google"]
+      state.duePolls = [duePoll, { ...duePoll, advertisingAccountId: "acc-10" }]
+      state.getJob.mockImplementation((id: string) =>
+        id.includes("acc-9")
+          ? Promise.reject(new Error("Connection is closed"))
+          : Promise.resolve(undefined),
+      )
+      await adsSyncService.scan(NOW)
+      expect(state.add).toHaveBeenCalledWith("changes", expect.anything(), {
+        jobId: "ads-sync-chg-acc-10-tok-9",
+      })
+      expect(state.warn).toHaveBeenCalled()
+    })
   })
 
   test("joining a pass whose job is kept failed revives it too", async () => {
@@ -405,7 +516,8 @@ describe("ads.getSyncHealth", () => {
       adsSyncService.getSyncHealth("w1", NOW),
     ])
     repositories.advertisingSyncRepository.listStates = original
-    expect(reads).toBe(1)
+    // One read of each kind of pass (the listing and the daily numbers) for both polls.
+    expect(reads).toBe(2)
     expect(first).toEqual(second)
     expect(
       first.networkStatuses.find((entry) => entry.network === "meta")
@@ -426,6 +538,33 @@ describe("ads.getSyncHealth", () => {
     lastAttemptAt: null,
     waitReason: null,
     ...over,
+  })
+
+  test("the account's stored daily numbers have their own health, beside the listing's", async () => {
+    state.states = [
+      healthState({ lastSuccessAt: new Date(NOW.getTime() - 60_000) }),
+    ]
+    state.insightStates = [
+      healthState({
+        cadenceMinutes: 30,
+        lastSuccessAt: new Date(NOW.getTime() - 3 * 60 * 60_000),
+        nextSyncAt: new Date(NOW.getTime() - 2 * 60 * 60_000),
+        lastErrorCategory: "transient",
+      }),
+    ]
+    const [account] = (await readHealth()).accounts
+    expect(account?.health).toBe("ok")
+    expect(account?.insights).toMatchObject({
+      health: "delayed",
+      cadenceMinutes: 30,
+      lastErrorCategory: "transient",
+      lastSyncedAt: new Date(NOW.getTime() - 3 * 60 * 60_000).toISOString(),
+    })
+  })
+
+  test("an account with no daily numbers schedule yet has no insights health", async () => {
+    state.states = [healthState({})]
+    expect((await readHealth()).accounts[0]?.insights).toBeNull()
   })
 
   test("a pass the budget postponed leaves the row idle, but its waiting jobs keep the account pending so the caller keeps polling", async () => {

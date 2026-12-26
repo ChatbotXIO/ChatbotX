@@ -43,7 +43,10 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdvertisingAdSet",
   "AdvertisingCampaign",
   "AdvertisingSyncJob",
+  // Which days of the stored insights can be trusted: per account, before the account.
+  "AdvertisingInsightCoverage",
   "AdvertisingSyncState",
+  "AdvertisingChangeFeed",
   "AdvertisingAccountAccess",
   "AdvertisingAccount",
   "AdvertisingAuthorizationDiscovery",
@@ -205,6 +208,9 @@ export const WORKSPACE_ANALYTICS_HYPERTABLES = [
   "ConversionEvent",
   // Outbound webhook deliveries (3 days, no FKs, `createdAt` partition key).
   "WebhookDelivery",
+  // Provider insights (daily 25 months, hourly 90 days, no FKs, `bucketStart` partition key).
+  "AdvertisingInsightDaily",
+  "AdvertisingInsightHourly",
 ] as const
 export const NO_FK_WORKSPACE_TABLES = [
   {

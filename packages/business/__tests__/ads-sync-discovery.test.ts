@@ -42,6 +42,16 @@ vi.mock("../src/ads-sync/enabled-networks", () => ({
       new Map(state.networks.map((network) => [network, `cred-${network}`])),
     ),
 }))
+vi.mock("../src/ads-sync/insights/adapters", () => ({
+  ADS_INSIGHTS_ADAPTERS: {
+    meta: { hourlyLevel: "ad" },
+    google: { hourlyLevel: "adSet" },
+  },
+}))
+vi.mock("../src/ads-sync/insights/planning", () => ({
+  insightLineIdOf: (accountId: string, kind: string) => `${accountId}:${kind}`,
+  planInsightCadences: () => Promise.resolve(new Map()),
+}))
 vi.mock("../src/ads-sync/adapters", () => ({
   ADS_INVENTORY_ADAPTERS: {
     meta: {
