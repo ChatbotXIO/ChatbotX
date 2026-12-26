@@ -4,15 +4,11 @@ import {
   triggerEventTypes,
 } from "@chatbotx.io/database/partials"
 import z from "zod"
+import { CONDITION_ID_DESCRIPTION } from "./docs"
 
 export const dateTimeBasedTrigger = z
   .object({
-    id: z
-      .string()
-      .optional()
-      .describe(
-        "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-      ),
+    id: z.string().optional().describe(CONDITION_ID_DESCRIPTION),
     type: z
       .literal(triggerEventTypes.enum.dateTimeBasedTrigger)
       .describe('Condition type "dateTimeBasedTrigger".'),

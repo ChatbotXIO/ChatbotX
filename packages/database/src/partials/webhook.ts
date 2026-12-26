@@ -72,6 +72,9 @@ const messagesEventsField = z
   .array(webhookMessageEvents)
   .min(1)
   .refine(hasUniqueValues, { message: "Events must be unique" })
+  .describe(
+    "One or more, no repeats: `received` (a contact sent a message → `message_received`), `sent` (the channel accepted a message to a contact → `message_sent`), `read` (the contact read an outgoing message → `message_read`), `failed` (an outgoing message failed for good → `message_failed`).",
+  )
 
 /**
  * `value` of a `messages` condition. `inboxScope` is explicit, never inferred
@@ -81,20 +84,38 @@ const messagesEventsField = z
  * included even when every current inbox is listed.
  */
 export const messagesConditionValueSchema = z.discriminatedUnion("inboxScope", [
-  z.object({
-    events: messagesEventsField,
-    inboxScope: z.literal(messagesConditionInboxScopes.enum.all),
-    inboxIds: z.array(zodBigintIdAsString()).max(0),
-  }),
-  z.object({
-    events: messagesEventsField,
-    inboxScope: z.literal(messagesConditionInboxScopes.enum.selected),
-    inboxIds: z
-      .array(zodBigintIdAsString())
-      .min(1)
-      .max(MAX_INBOXES_PER_MESSAGES_CONDITION)
-      .refine(hasUniqueValues, { message: "Inboxes must be unique" }),
-  }),
+  z
+    .object({
+      events: messagesEventsField,
+      inboxScope: z
+        .literal(messagesConditionInboxScopes.enum.all)
+        .describe(
+          '"all": every inbox of the workspace, including inboxes connected later.',
+        ),
+      inboxIds: z
+        .array(zodBigintIdAsString())
+        .max(0)
+        .describe("Must be empty (`[]`) for `all`."),
+    })
+    .meta({ title: "All inboxes (inboxScope: all)" }),
+  z
+    .object({
+      events: messagesEventsField,
+      inboxScope: z
+        .literal(messagesConditionInboxScopes.enum.selected)
+        .describe(
+          '"selected": only the inboxes in `inboxIds`; inboxes connected later are not included.',
+        ),
+      inboxIds: z
+        .array(zodBigintIdAsString())
+        .min(1)
+        .max(MAX_INBOXES_PER_MESSAGES_CONDITION)
+        .refine(hasUniqueValues, { message: "Inboxes must be unique" })
+        .describe(
+          `Inbox ids (numeric strings, from \`inboxes.list\`): 1 to ${MAX_INBOXES_PER_MESSAGES_CONDITION}, no repeats.`,
+        ),
+    })
+    .meta({ title: "Only selected inboxes (inboxScope: selected)" }),
 ])
 export type MessagesConditionValue = z.infer<
   typeof messagesConditionValueSchema
