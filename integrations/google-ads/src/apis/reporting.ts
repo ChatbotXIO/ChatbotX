@@ -108,7 +108,12 @@ function levelEntitiesQuery(level: GoogleAdsReportLevel): string {
  */
 function inventoryEntitiesQuery(level: GoogleAdsReportLevel): string {
   const statusFieldsByLevel: Record<GoogleAdsReportLevel, readonly string[]> = {
-    campaign: ["campaign.primary_status", "campaign.primary_status_reasons"],
+    campaign: [
+      "campaign.primary_status",
+      "campaign.primary_status_reasons",
+      "campaign.start_date_time",
+      "campaign.end_date_time",
+    ],
     adGroup: ["ad_group.primary_status", "ad_group.primary_status_reasons"],
     ad: [
       "ad_group_ad.primary_status",
@@ -328,6 +333,8 @@ export const getInventoryEntities = async (
         budget: level === "campaign" ? budgetOf(row) : null,
         primaryStatus: source?.primaryStatus ?? null,
         primaryStatusReasons: source?.primaryStatusReasons ?? [],
+        startDateTime: row.campaign?.startDateTime || null,
+        endDateTime: row.campaign?.endDateTime || null,
         approvalStatus: row.adGroupAd?.policySummary?.approvalStatus ?? null,
         reviewStatus: row.adGroupAd?.policySummary?.reviewStatus ?? null,
       },

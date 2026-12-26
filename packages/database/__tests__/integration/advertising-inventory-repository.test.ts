@@ -48,11 +48,18 @@ const entity = (key: string) => ({
 const campaign = (key: string): InventoryCampaignRow => ({
   ...entity(key),
   objective: null,
+  bidStrategy: null,
+  budgetKey: null,
+  isBudgetShared: null,
+  budgetReferenceCount: null,
 })
 const adSet = (key: string, campaignKey: string): InventoryAdSetRow => ({
   ...entity(key),
   campaignKey,
+  bidStrategy: null,
+  bidAmount: null,
 })
+const NOTHING_UNREAD = { campaign: [], adSet: [] } as const
 const ad = (
   key: string,
   campaignKey: string,
@@ -221,6 +228,8 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
     >,
   ) => ({
     ...p,
+    observedAt: p.now,
+    unreadFields: NOTHING_UNREAD,
     isComplete: true,
     campaigns: [campaign("c1")],
     adSets: [adSet("s1", "c1")],
@@ -323,6 +332,36 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       // Absence alone never says the network deleted it (an archived Meta ad is absent too).
       expect(rows.get("a2")?.status).toBe("unlisted")
       expect(rows.get("a1")?.tombstonedAt).toBeNull()
+    }))
+
+  test("an object the network reported deleted keeps that word when it is tombstoned", () =>
+    run(async ({ tx, claim, accountId }) => {
+      const first = await claim(T0)
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(first, {
+          ads: [
+            ad("a1", "c1", "s1"),
+            { ...ad("a2", "c1", "s1"), status: "deleted" as const },
+          ],
+        }),
+        tx,
+      )
+      await finish(tx, first)
+      const second = await claim(new Date(T0.getTime() + 3_600_000))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(second, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      await finish(tx, second)
+      const third = await claim(new Date(T0.getTime() + DAY + 3_600_000))
+      await advertisingSyncRepository.applyInventoryPass(
+        pass(third, { ads: [ad("a1", "c1", "s1")] }),
+        tx,
+      )
+      const rows = await live(tx, accountId)
+      expect(rows.get("a2")?.tombstonedAt).not.toBeNull()
+      // Tombstoning must not turn the network's own "deleted" into "no longer listed".
+      expect(rows.get("a2")?.status).toBe("deleted")
     }))
 
   test("a cut (incomplete) read never marks or tombstones, even long after the first miss", () =>
@@ -824,6 +863,8 @@ describe.skipIf(!realDatabaseUrl())(
             claimToken,
             generation: claimed?.generation ?? 0,
             now: T0,
+            observedAt: T0,
+            unreadFields: NOTHING_UNREAD,
             isComplete: true,
             campaigns: [campaign("c1")],
             adSets: [adSet("s1", "c1")],

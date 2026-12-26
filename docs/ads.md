@@ -61,7 +61,8 @@ Tools cards share).
 | Leads | `/ads/leads`, `/ads/leads/create`, `/ads/leads/[id]` | every member, when `ads.meta` is visible | create, edit, delete: membership only |
 | Conversions | `/ads/conversions` | view and `ads.google` visible | the Google Ads statistics: view. The page has no Meta card: Conversions has its own section (`docs/conversions.md`) |
 | Connections | `/ads/connections`, `/ads/connections/google-ads` | view and at least one of `ads.meta` / `ads.google` visible (the page lists those two); the Google Ads management page is manage-only and stays reachable when `ads.google` is hidden | connect, reconnect, disconnect Ads-wide / Manage Google: manage |
-| Campaigns, Creatives, Audiences, Automation rules ("Soon") | `/ads/campaigns`, `/ads/creatives`, `/ads/audiences`, `/ads/automation-rules` | view and `ads.meta` visible | none: one shared page that says what is coming |
+| Campaigns (a tab of Ads) | `/ads/campaigns` | view and at least one ad network visible (the Time rule); not in the sidebar | none: read-only (see "Campaigns tab") |
+| Creatives, Audiences, Automation rules ("Soon") | `/ads/creatives`, `/ads/audiences`, `/ads/automation-rules` | view and `ads.meta` visible | none: one shared page that says what is coming |
 
 **Lead Ads are membership-only again**, exactly as before the Ads section: no `ads` / `flows` guard on
 the routes, actions, queries and private procedures of `facebook-lead-ad-automation`, nor on the
@@ -79,14 +80,100 @@ The `(section)/layout.tsx` 404s every Ads page when no Ads page is visible, and 
 **Navigation.** The sidebar swaps its content to the Ads menu on any `/ads/*` route (a generic
 section-menu capability, `components/sidebar-section-menu.tsx`, not Ads-specific). "Main menu" shows
 the main menu **without navigating**; the override resets on the next pathname change. Menu groups:
-Overview, Ads, Campaigns (soon), Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
+Overview, Ads, Time, Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
 (soon); **Tracking**: Conversions, Automation rules (soon); **Settings**: Connections. A "Soon" item
 carries a badge (the section menu items take an optional `badge`, rendered by `NavMain` like the Beta
 tag), follows the Overview rule (members who can read Ads, hidden with `ads.meta`), is never the first
-page `/ads` opens and, like any item, disappears with its group when hidden. The four open one dynamic
+page `/ads` opens and, like any item, disappears with its group when hidden. The three open one dynamic
 page, `ads/(section)/[slug]` (a slug not in `features/ads/lib/ads-soon-pages.ts` is a 404, the guard is
 `requireAdsPage`): a full-width card that says it is coming and what the feature will do, no dates. That map is the
 one place for their label, description and icon; the menu reads it.
+
+**Campaigns tab.** "Campaigns" is a tab of the Ads page, not a sidebar item: `AdsPageTabs` (two links, Ads and
+Campaigns) sits under the title of `/ads/ad-performance` and `/ads/campaigns`; the Campaigns page is
+`ADS_TAB_PAGES` in `ads-menu.ts` (same read rule as Time) and is guarded by `requireAdsPage(.., "campaigns")`
+through `buildAdsMenu(..).pageUrls` (a tab is allowed there without being listed). It reads **only our own copy**
+of the ad inventory (`AdvertisingAccount/Campaign/AdSet/Ad`, no network call, no numbers: spend and results are
+the Ads tab's): `ads.listCampaignTree` (`GET /v1/ads/campaign-tree`, scope `ads`, a read-only token works; the
+builder twin `/workspaces/{workspaceId}/ads/campaign-tree`, `workspaceAdsReadMiddleware`) calls
+`adsCampaignTreeService.list` (`packages/business/src/ads-campaign-tree`) with the repository
+`advertisingTreeRepository` (`packages/database/.../advertising-inventory/tree-repository.ts`).
+- One level per call (`campaign`, `adSet`, `ad`), filtered (`q` name or exact network id, `network`, `adAccountId`,
+  `status`, `presence`), sorted and paged on the server (`page`, `perPage` up to 100, `total`); an opened row asks
+  again with `parentId` = our id of the campaign or ad set (the page opens children 50 at a time, "Show more").
+- Scope: every query filters `workspaceId`; networks the tenant hides (`isAdsNetworkHidden`) are never read; Meta and
+  TikTok accounts outside the workspace's current account choice (`ads.getSettings` `adAccounts`) are left out of
+  rows, counts and the account filter (the stored lifecycle lags a change until the next discovery); a deleted or
+  tombstoned account is never listed. A child filter by `parentId` resolves the parent's account first, so a parent
+  of another workspace lists nothing.
+- Presence: `listed`; `unlisted` ("no longer listed": `tombstonedAt`, the network no longer lists it, it may be
+  archived or deleted there) and `deleted` (only the network's own word: tombstoning keeps `status = deleted`).
+  The default is "all but deleted"; asking for status `deleted` is not emptied by the default presence.
+- The account carries its own `status` (disabled, closed, with issues...): a campaign of an account that cannot deliver
+  is not running whatever its own status says; the page offers "Why not running?" for such rows.
+- Budget kind is daily, total (`lifetime`), `shared` (Google, with how many campaigns use it) or `none`; spend cap,
+  schedule (in the account's time zone), bid and review are what the last sync read; `null` is "none or not
+  synced" (some networks and levels never store a schedule or a cap), so an empty cell is a dash that says "none
+  set, or not reported", never a made-up 0 and never a sync warning. An ad has no budget, schedule or bid of its own.
+
+**Why is it not running.** A row that is not active (or whose schedule has not started or has ended, or whose
+account we lost) has a "Why not running?" entry that opens the reasons: `ads.explainNotRunning`
+(`GET /v1/ads/campaign-tree/explain`, scope `ads`, a read-only token works; the builder twin
+`/workspaces/{workspaceId}/ads/campaign-tree/explain`) calls `adsNotRunningService.explain`
+(`packages/business/src/ads-not-running`). It reads only our copy (the object, the campaign and ad set above it, the
+account and the account's inventory sync state) and makes no network call. The answer is `verdict`
+(`notDelivering` when a reason is `blocking`, else `noReasonFound`, which does not prove it is running), the
+ordered `reasons` and `evaluatedAt` / `lastSyncedAt`. Codes are ours; no network word reaches the screen.
+- Order: gone or archived, the object's own switch and the switches above it, review, the account, schedule, budget,
+  notes (learning, limited by budget), the state of our copy. A removal an ancestor shows is the ancestor's.
+- Only documented words become reasons. Own switch: `configuredStatus` PAUSED (Meta, Google) or DISABLE (TikTok).
+  A switch above: the parent row's own switch, or `pausedAbove` when only the object's word says so (Meta
+  `CAMPAIGN_PAUSED`/`ADSET_PAUSED`, Google `CAMPAIGN_PAUSED`/`AD_GROUP_PAUSED`, TikTok `*_CAMPAIGN_DISABLE`/
+  `*_ADGROUP_DISABLE`); a paused object with neither is `noStoredDetail`, never blamed on a parent.
+- Budget used up: TikTok only (`*_BUDGET_EXCEED`, an ad's word is its ad group's; `*_CAMPAIGN_EXCEED` is the
+  campaign's; `*_BALANCE_EXCEED` is `balanceTooLow` on the account). Meta and Google store no such signal (spend is
+  not in the inventory), so no reason is shown rather than a guess; Google `BUDGET_CONSTRAINED` is the note
+  `budgetLimited`.
+- Learning phase: Google only (`LEARNING` / `BIDDING_STRATEGY_LEARNING`). Meta has `learning_stage_info` on the ad
+  set and TikTok shows a learning stage, but the sync does not store either, so there is no label.
+- Schedule: stored start and end dates of the object and its ancestors against the request time (`evaluatedAt`);
+  Google falls back to `CAMPAIGN_PENDING` / `ENDED` on campaigns only (an ad group or ad is `PENDING` while its ads
+  are in review, which is not a schedule).
+- Review: Meta `inReview` blocks; Google `inReview` is a warning (the approval verdict is stored, not the
+  review-process word, and an ad under appeal may still serve); TikTok blocks only on the first review
+  (`*_STATUS_AUDIT`), a re-audit of a change delivers and is a warning. `NOT_ELIGIBLE` (Google) and TikTok
+  `*_PARTIAL_AUDIT_NO_DELIVERY` block whatever else the status says; `LIMITED`, `MISCONFIGURED` and other issue
+  words are a `hasIssues` warning.
+- Not in this change (draft attention-alerts PR): reasons from open account alerts and the alert's own state; they
+  would be added to the same list once those tables are in.
+- Honest about the copy: a one-line notice when an account's last sync failed, is late or was cut, and "we are
+  copying your ads" (never "no campaigns") while no listed account has been read yet; rows show `lastSyncedAt`.
+- Not built here (later PRs): on/off switch and bulk bar, edits, "why not running", insights columns.
+
+**Saved views (Campaigns tab).** `AdsSavedView` (workspace-scoped) keeps a name and the tab's state: `config` =
+`level`, `network`, `adAccountId`, `status` (the tab's choice, see `statusFilterOfChoice` for what it asks the list for),
+`q`, `sort`, `direction`, `columns` (none stored = every column; the name column is always shown). Paging and open rows are
+not part of a view. Public `ads.listSavedViews` / `ads.saveView` / `ads.deleteSavedView` (`/v1/ads/saved-views`, scope
+`ads`; writes need a full token) and builder twins call `adsSavedViewService` (`packages/business/src/ads-saved-view`).
+- Visibility is derived from `ownerUserId`: NULL = shared (every member who reads Ads sees it), set = personal (only that
+  member). Who may do what: a personal view is its owner's only (anyone who may read Ads, `ads` or `analytics`, keeps
+  their own, like the report columns); a shared view is created, changed, moved and deleted by members with the `ads`
+  key (`superAdmin` included) or a full API token, any of them, not only the author. A token is no member, so it keeps
+  shared views only (personal: 422). Another member's personal view is "not found", never "forbidden". A member removed
+  from the workspace keeps their personal views (keyed to the user, invisible, back on re-invitation); deleting the
+  user or the workspace deletes them.
+- Names are trimmed, 1 to 80 characters, unique whatever the case per list (the shared list, and each member's own);
+  the unique index decides concurrent creates (409 `savedViewNameTaken`). No fixed cap on the number of views: the list
+  is paged (`perPage` up to 100) and the table is drained in bounded batches on workspace purge (`HEAVY_WORKSPACE_TABLES`).
+- A change only writes the parts given (a rename never rewrites the config) in the scope the caller read (a view moved or
+  deleted in between updates nothing); `expectedUpdatedAt` refuses a change over a newer one (409 `savedViewChanged`).
+- Old views still open: each part of a stored config is read on its own; a part that no longer parses (a status or sort
+  key we dropped) falls back to its default and is named in `ignored` (the UI says so); known columns are kept. A filter on
+  an ad account or network that is not listed any more is kept and applies (it lists nothing), with a notice, because
+  dropping it would widen the view to unrelated accounts. Applying a view sets the whole URL state (what it leaves out is
+  cleared) on page 1.
+- Templates: not copied. A view points at ad accounts and members of one workspace; it is not a tool a seller builds to
+  share (AGENTS.md invariant 27: excluded, no adapter entry, no Tools card).
 
 **White-label.** `Tenant.hiddenFeatures` (`ads`, `ads.meta`, `ads.google`), resolved by
 `tenantService.resolveHiddenFeatures({ tenantId })` and `lib/workspace/resolve-hidden-features.ts`:
@@ -94,7 +181,7 @@ one place for their label, description and icon; the menu reads it.
 | Hidden | Effect |
 |--------|--------|
 | `ads` | Main item and every `/ads/*` page 404, except the Google Ads connection page (`/ads/connections/google-ads`), so an existing connection stays manageable; `listConnectionStatuses` is empty |
-| `ads.meta` | Overview, Ads, Click-to-Message Ads, Leads, the "Soon" pages, their Tools cards (Lead Ads, Click to Message Ads) and the Meta items `adsWide` and `clickToMessage` of `listConnectionStatuses` are hidden |
+| `ads.meta` | Overview, Ads, Click-to-Message Ads, Leads, the "Soon" pages (Campaigns stays while another network is visible), their Tools cards (Lead Ads, Click to Message Ads) and the Meta items `adsWide` and `clickToMessage` of `listConnectionStatuses` are hidden |
 | `ads.google` | The Conversions page (Google Ads statistics) and `googleAds` in `listConnectionStatuses` are hidden |
 
 It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an already-connected

@@ -150,6 +150,9 @@ export type GoogleAdsEntity = GoogleAdsEntityRef & {
 export type GoogleAdsInventoryEntity = GoogleAdsEntity & {
   primaryStatus: string | null
   primaryStatusReasons: string[]
+  /** Campaigns: `start_date_time` / `end_date_time` as Google sends them ("yyyy-MM-dd HH:mm:ss" in the customer's time zone); null when absent (no end = runs indefinitely). */
+  startDateTime: string | null
+  endDateTime: string | null
   /** `PolicyApprovalStatus` of an ad (`APPROVED`, `APPROVED_LIMITED`, `AREA_OF_INTEREST_ONLY`, `DISAPPROVED`). */
   approvalStatus: string | null
   /** `PolicyReviewStatus` of an ad (`REVIEW_IN_PROGRESS`, `REVIEWED`, `UNDER_APPEAL`, `ELIGIBLE_MAY_SERVE`). */
@@ -222,6 +225,9 @@ export const searchStreamResponseSchema = z.array(
               // Inventory sync only (docs only, not checked on a real account).
               primaryStatus: z.string().optional(),
               primaryStatusReasons: z.array(z.string()).optional(),
+              // Customer time zone, "yyyy-MM-dd HH:mm:ss" (Campaign reference, v25).
+              startDateTime: z.string().optional(),
+              endDateTime: z.string().optional(),
             })
             .optional(),
           campaignBudget: z

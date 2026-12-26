@@ -5080,10 +5080,212 @@
       "trackingLinks": "Tracking links"
     },
     "soon": {
-      "campaigns": "See campaigns, ad sets and ads in one place; turn them on or off, edit budgets and schedules.",
       "creatives": "A library of images, videos and creatives, with a preview for each placement.",
       "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
       "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Ads sections",
+      "search": "Search by name or ID",
+      "caption": "Campaigns, ad sets and ads",
+      "filters": {
+        "account": "Ad account",
+        "allAccounts": "All ad accounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "No longer listed"
+      },
+      "unlistedHint": "The ad network no longer lists this, as of our last sync. It may have been archived or deleted there.",
+      "cell": {
+        "noneOrNotReported": "None set, or the ad network did not report it in the last sync.",
+        "perDay": "{amount} / day",
+        "total": "{amount} total",
+        "shared": "Shared budget",
+        "sharedBy": "{count, plural, one {Shared by # campaign} other {Shared by # campaigns}}",
+        "noEnd": "No end date",
+        "until": "Until {date}",
+        "other": "Other"
+      },
+      "column": {
+        "name": "Name",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Spend cap",
+        "schedule": "Schedule",
+        "bid": "Bid",
+        "review": "Review",
+        "lastSynced": "Last synced"
+      },
+      "row": {
+        "expand": "Show what is inside {name}",
+        "collapse": "Hide what is inside {name}",
+        "accessLost": "access lost",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "This could not be loaded.",
+        "showMore": "Show more ({shown} of {total} {noun})"
+      },
+      "error": {
+        "title": "The list could not be loaded",
+        "body": "Check your connection and try again."
+      },
+      "firstSync": {
+        "title": "We are copying your ads",
+        "body": "The first sync of your ad accounts has not finished. Campaigns, ad sets and ads appear here when it does."
+      },
+      "empty": {
+        "title": "No campaigns yet",
+        "body": "Connect an ad account and its campaigns, ad sets and ads appear here after the first sync.",
+        "action": "Open connections"
+      },
+      "attention": "Some ad accounts are not fully synced, so this list may be old or incomplete.",
+      "attentionLink": "See sync status",
+      "insideNote": "Opening a row lists everything inside it, whatever the filters above.",
+      "review": {
+        "approved": "Approved",
+        "inReview": "In review",
+        "rejected": "Rejected",
+        "limited": "Approved with limits"
+      },
+      "bid": {
+        "lowestCost": "Lowest cost",
+        "bidCap": "Bid cap",
+        "costCap": "Cost cap",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Views",
+        "save": "Save current view…",
+        "shared": "Shared views",
+        "personal": "My views",
+        "showMore": "Show more ({shown} of {total})",
+        "loadError": "Could not load the views. Try again.",
+        "saved": "View saved",
+        "renamed": "View renamed",
+        "updated": "View updated with the current settings",
+        "deleted": "View deleted",
+        "ignored": "“{name}” opened, but part of it no longer applies and was adjusted: {parts}.",
+        "accountGone": "The ad account {account} is not listed any more (disconnected, not selected or hidden). Nothing matches it until you change the filter.",
+        "part": {
+          "level": "level",
+          "network": "network",
+          "adAccountId": "ad account",
+          "status": "status",
+          "q": "search",
+          "sort": "sort",
+          "direction": "sort direction",
+          "columns": "columns"
+        },
+        "columns": {
+          "trigger": "Columns",
+          "label": "Columns shown"
+        },
+        "dialog": {
+          "saveTitle": "Save current view",
+          "editTitle": "Edit view",
+          "description": "A view remembers the level, filters, sort and columns you have now.",
+          "shared": "Share with everyone who can see Ads",
+          "sharedHint": "Members who manage ads can then rename, update or delete it.",
+          "personalHint": "Only you will see this view."
+        },
+        "manage": {
+          "open": "Manage views…",
+          "title": "Manage views",
+          "description": "Rename, update or delete your views and the shared ones you may change.",
+          "rename": "Edit",
+          "update": "Use current settings",
+          "readOnly": "Only members who manage ads can change this view.",
+          "sharedBadge": "Shared",
+          "personalBadge": "Personal"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "bodyShared": "It will disappear for everyone who can see Ads.",
+          "bodyPersonal": "The view will be deleted. The list on screen stays as it is."
+        },
+        "errors": {
+          "nameTaken": "A view with this name already exists in that list.",
+          "manageRequired": "Only members who manage ads can change a shared view.",
+          "changed": "Someone changed this view in the meantime. The list was reloaded: check it and try again.",
+          "notFound": "This view no longer exists.",
+          "generic": "The view could not be saved. Try again."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Why not running?",
+      "triggerAria": "Why is {name} not running?",
+      "title": "Why isn't this running?",
+      "loading": "Loading the reasons",
+      "listLabel": "Reasons, most important first",
+      "error": {
+        "title": "The reasons could not be loaded",
+        "body": "Something went wrong. Try again."
+      },
+      "verdict": {
+        "notDelivering": "It is not delivering. Here is what we found:",
+        "noReasonFound": "Nothing we have stored stops it, so it may be running. If it is not, check it in the ads manager."
+      },
+      "asOf": "Based on the last sync of your ad account, {date}. Nothing is requested from the network now.",
+      "neverSynced": "This has not been synced yet.",
+      "severity": {
+        "blocking": "Stops delivery",
+        "warning": "May affect delivery",
+        "info": "Note"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaign: {name}} other {Campaign}}",
+        "adSet": "{hasName, select, yes {Ad set: {name}} other {Ad set}}",
+        "adGroup": "{hasName, select, yes {Ad group: {name}} other {Ad group}}",
+        "ad": "{hasName, select, yes {Ad: {name}} other {Ad}}",
+        "account": "{hasName, select, yes {Ad account: {name}} other {Ad account}}"
+      },
+      "detail": {
+        "notStarted": "Starts {date}",
+        "ended": "Ended {date}"
+      },
+      "reason": {
+        "deleted": "Deleted",
+        "archived": "Archived",
+        "unlisted": "No longer listed by the network",
+        "switchedOff": "Switched off",
+        "pausedAbove": "Switched off by a campaign or ad set above it",
+        "childrenOff": "Everything inside it is switched off",
+        "rejected": "Rejected in review",
+        "inReview": "In review",
+        "partlyApproved": "Only partly approved",
+        "hasIssues": "The network reports a problem",
+        "billingInfoMissing": "Billing information is missing",
+        "accountDisabled": "The ad account is disabled",
+        "accountClosed": "The ad account is closed",
+        "accessLost": "We lost access to the ad account",
+        "balanceTooLow": "The ad account balance is too low",
+        "notStarted": "Not started yet",
+        "ended": "Ended",
+        "budgetUsedUp": "The budget is used up",
+        "learning": "In its learning phase",
+        "budgetLimited": "The budget limits how often it shows",
+        "syncStale": "Our copy may be out of date",
+        "noStoredDetail": "The network reports a state we cannot explain here"
+      },
+      "action": {
+        "switchOn": "Switch it back on when you want it to run.",
+        "fixReview": "Open it in the ads manager, read the review reason, change it and send it for review again.",
+        "waitReview": "Wait for the network to finish the review.",
+        "details": "Open it in the ads manager to see what the network reports.",
+        "billing": "Add a payment method in the ads manager.",
+        "account": "Contact the network's support, or use another ad account.",
+        "balance": "Add funds to the ad account.",
+        "reconnect": "Reconnect the ad account in Connections.",
+        "schedule": "Change the schedule in the ads manager if it should run now.",
+        "budget": "Raise the budget, or wait for the next period.",
+        "deleted": "It cannot run again. Create a new one if you still need it.",
+        "archived": "Restore it in the ads manager to run it again.",
+        "unlisted": "Check it in the ads manager: it may be archived or deleted.",
+        "learning": "Avoid big changes while it learns.",
+        "sync": "Sync the ad account again, then look again."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",

@@ -2413,10 +2413,212 @@
       "trackingLinks": "Spårningslänkar"
     },
     "soon": {
-      "campaigns": "Se kampanjer, annonsuppsättningar och annonser på ett ställe; slå på eller av dem och redigera budgetar och scheman.",
       "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
       "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
       "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Delar av Annonser",
+      "search": "Sök på namn eller ID",
+      "caption": "Kampanjer, annonsgrupper och annonser",
+      "filters": {
+        "account": "Annonskonto",
+        "allAccounts": "Alla annonskonton",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Listas inte längre"
+      },
+      "unlistedHint": "Annonsnätverket listar den inte längre sedan vår senaste synkronisering. Den kan ha arkiverats eller tagits bort där.",
+      "cell": {
+        "noneOrNotReported": "Inte angivet, eller inte rapporterat av annonsnätverket vid senaste synkroniseringen.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totalt",
+        "shared": "Delad budget",
+        "sharedBy": "{count, plural, one {Delas med # kampanj} other {Delas med # kampanjer}}",
+        "noEnd": "Inget slutdatum",
+        "until": "Till {date}",
+        "other": "Annat"
+      },
+      "column": {
+        "name": "Namn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Utgiftsgräns",
+        "schedule": "Schema",
+        "bid": "Bud",
+        "review": "Granskning",
+        "lastSynced": "Senast synkroniserad"
+      },
+      "row": {
+        "expand": "Visa innehållet i {name}",
+        "collapse": "Dölj innehållet i {name}",
+        "accessLost": "åtkomst förlorad",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det gick inte att läsa in.",
+        "showMore": "Visa fler ({shown} av {total} {noun})"
+      },
+      "error": {
+        "title": "Listan kunde inte läsas in",
+        "body": "Kontrollera anslutningen och försök igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierar dina annonser",
+        "body": "Den första synkroniseringen av dina annonskonton är inte klar. Kampanjer, annonsgrupper och annonser visas här när den är det."
+      },
+      "empty": {
+        "title": "Inga kampanjer än",
+        "body": "Anslut ett annonskonto så visas dess kampanjer, annonsgrupper och annonser här efter den första synkroniseringen.",
+        "action": "Öppna anslutningar"
+      },
+      "attention": "Vissa annonskonton är inte helt synkroniserade, så listan kan vara gammal eller ofullständig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "När du öppnar en rad visas allt i den, oavsett filtren ovan.",
+      "review": {
+        "approved": "Godkänd",
+        "inReview": "Granskas",
+        "rejected": "Avvisad",
+        "limited": "Godkänd med begränsningar"
+      },
+      "bid": {
+        "lowestCost": "Lägsta kostnad",
+        "bidCap": "Budgräns",
+        "costCap": "Kostnadsgräns",
+        "minRoas": "Lägsta ROAS"
+      },
+      "views": {
+        "trigger": "Vyer",
+        "save": "Spara aktuell vy…",
+        "shared": "Delade vyer",
+        "personal": "Mina vyer",
+        "showMore": "Visa fler ({shown} av {total})",
+        "loadError": "Vyerna kunde inte laddas. Försök igen.",
+        "saved": "Vyn har sparats",
+        "renamed": "Vyn har bytt namn",
+        "updated": "Vyn har uppdaterats med de aktuella inställningarna",
+        "deleted": "Vyn har tagits bort",
+        "ignored": "“{name}” öppnades, men en del gäller inte längre och har justerats: {parts}.",
+        "accountGone": "Annonskontot {account} finns inte längre i listan (frånkopplat, inte valt eller dolt). Inget matchar förrän du ändrar filtret.",
+        "part": {
+          "level": "nivå",
+          "network": "nätverk",
+          "adAccountId": "annonskonto",
+          "status": "status",
+          "q": "sökning",
+          "sort": "sortering",
+          "direction": "sorteringsriktning",
+          "columns": "kolumner"
+        },
+        "columns": {
+          "trigger": "Kolumner",
+          "label": "Visade kolumner"
+        },
+        "dialog": {
+          "saveTitle": "Spara aktuell vy",
+          "editTitle": "Redigera vy",
+          "description": "En vy minns nivån, filtren, sorteringen och kolumnerna du har nu.",
+          "shared": "Dela med alla som kan se Annonser",
+          "sharedHint": "Medlemmar som hanterar annonser kan sedan byta namn på, uppdatera eller ta bort den.",
+          "personalHint": "Bara du ser den här vyn."
+        },
+        "manage": {
+          "open": "Hantera vyer…",
+          "title": "Hantera vyer",
+          "description": "Byt namn på, uppdatera eller ta bort dina vyer och de delade som du får ändra.",
+          "rename": "Redigera",
+          "update": "Använd aktuella inställningar",
+          "readOnly": "Bara medlemmar som hanterar annonser kan ändra den här vyn.",
+          "sharedBadge": "Delad",
+          "personalBadge": "Personlig"
+        },
+        "delete": {
+          "title": "Ta bort “{name}”?",
+          "bodyShared": "Den försvinner för alla som kan se Annonser.",
+          "bodyPersonal": "Vyn tas bort. Listan på skärmen ändras inte."
+        },
+        "errors": {
+          "nameTaken": "Det finns redan en vy med det här namnet i listan.",
+          "manageRequired": "Bara medlemmar som hanterar annonser kan ändra en delad vy.",
+          "changed": "Någon ändrade den här vyn under tiden. Listan har laddats om: kontrollera och försök igen.",
+          "notFound": "Den här vyn finns inte längre.",
+          "generic": "Vyn kunde inte sparas. Försök igen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Varför körs den inte?",
+      "triggerAria": "Varför körs {name} inte?",
+      "title": "Varför körs detta inte?",
+      "loading": "Läser in orsaker",
+      "listLabel": "Orsaker, de viktigaste först",
+      "error": {
+        "title": "Orsakerna kunde inte läsas in",
+        "body": "Något gick fel. Försök igen."
+      },
+      "verdict": {
+        "notDelivering": "Den visas inte. Det här har vi hittat:",
+        "noReasonFound": "Inget vi har sparat stoppar den, så den kan köras. Om den inte gör det, kontrollera i annonshanteraren."
+      },
+      "asOf": "Baserat på den senaste synkroniseringen av ditt annonskonto, {date}. Inget begärs från nätverket nu.",
+      "neverSynced": "Inte synkroniserad än.",
+      "severity": {
+        "blocking": "Stoppar visningen",
+        "warning": "Kan påverka visningen",
+        "info": "Notering"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanj: {name}} other {Kampanj}}",
+        "adSet": "{hasName, select, yes {Annonsuppsättning: {name}} other {Annonsuppsättning}}",
+        "adGroup": "{hasName, select, yes {Annonsgrupp: {name}} other {Annonsgrupp}}",
+        "ad": "{hasName, select, yes {Annons: {name}} other {Annons}}",
+        "account": "{hasName, select, yes {Annonskonto: {name}} other {Annonskonto}}"
+      },
+      "detail": {
+        "notStarted": "Startar {date}",
+        "ended": "Slutade {date}"
+      },
+      "reason": {
+        "deleted": "Borttagen",
+        "archived": "Arkiverad",
+        "unlisted": "Listas inte längre av nätverket",
+        "switchedOff": "Avstängd",
+        "pausedAbove": "Avstängd av en kampanj eller annonsuppsättning ovanför",
+        "childrenOff": "Allt i den är avstängt",
+        "rejected": "Avvisad i granskningen",
+        "inReview": "Under granskning",
+        "partlyApproved": "Endast delvis godkänd",
+        "hasIssues": "Nätverket rapporterar ett problem",
+        "billingInfoMissing": "Faktureringsuppgifter saknas",
+        "accountDisabled": "Annonskontot är inaktiverat",
+        "accountClosed": "Annonskontot är stängt",
+        "accessLost": "Vi har förlorat åtkomsten till annonskontot",
+        "balanceTooLow": "Saldot på annonskontot är för lågt",
+        "notStarted": "Har inte startat än",
+        "ended": "Avslutad",
+        "budgetUsedUp": "Budgeten är slut",
+        "learning": "I inlärningsfasen",
+        "budgetLimited": "Budgeten begränsar hur ofta den visas",
+        "syncStale": "Vår kopia kan vara föråldrad",
+        "noStoredDetail": "Nätverket rapporterar ett tillstånd vi inte kan förklara här"
+      },
+      "action": {
+        "switchOn": "Slå på den igen när du vill att den ska köras.",
+        "fixReview": "Öppna den i annonshanteraren, läs granskningsorsaken, ändra den och skicka den till granskning igen.",
+        "waitReview": "Vänta tills nätverket har slutfört granskningen.",
+        "details": "Öppna den i annonshanteraren för att se vad nätverket rapporterar.",
+        "billing": "Lägg till en betalningsmetod i annonshanteraren.",
+        "account": "Kontakta nätverkets support eller använd ett annat annonskonto.",
+        "balance": "Lägg till pengar på annonskontot.",
+        "reconnect": "Anslut annonskontot igen under Anslutningar.",
+        "schedule": "Ändra schemat i annonshanteraren om den ska köras nu.",
+        "budget": "Höj budgeten eller vänta till nästa period.",
+        "deleted": "Den kan inte köras igen. Skapa en ny om du fortfarande behöver den.",
+        "archived": "Återställ den i annonshanteraren för att köra den igen.",
+        "unlisted": "Kontrollera i annonshanteraren: den kan vara arkiverad eller borttagen.",
+        "learning": "Undvik stora ändringar medan den lär sig.",
+        "sync": "Synkronisera annonskontot igen och titta sedan igen."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",

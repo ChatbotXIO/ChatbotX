@@ -131,6 +131,8 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
     const names = [
       pathAndMethodToCommandName("/v1/ads/campaigns", "GET"),
       pathAndMethodToCommandName("/v1/ads/campaigns", "POST"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree", "GET"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree/explain", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "POST"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules/{id}", "GET"),
@@ -145,10 +147,26 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
 
     expect(new Set(names).size).toBe(names.length)
     expect(names).toContain("ads:create-campaign")
+    expect(names).toContain("ads:campaign-tree")
+    expect(names).toContain("ads:campaign-tree-explain")
     expect(names).toContain("ads:create-conversion-rule")
     expect(names).toContain("ads:update-conversion-rule")
     expect(names).toContain("ads:delete-conversion-rule")
     expect(names).toContain("analytics:reset-flow-stats")
+  })
+})
+
+describe("pathAndMethodToCommandName — ads saved views", () => {
+  test("listing, saving and deleting a saved view each get their own command", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/saved-views", "GET"),
+      pathAndMethodToCommandName("/v1/ads/saved-views", "POST"),
+      pathAndMethodToCommandName("/v1/ads/saved-views/{id}", "DELETE"),
+    ]).toEqual([
+      "ads:list-saved-views",
+      "ads:save-view",
+      "ads:delete-saved-view",
+    ])
   })
 })
 

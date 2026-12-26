@@ -26,7 +26,7 @@ const BUILT = [
   "leads",
   "tracking-links",
 ]
-const SOON = ["campaigns", "creatives", "audiences", "automation-rules"]
+const SOON = ["creatives", "audiences", "automation-rules"]
 
 describe("buildAdsMenu", () => {
   test("a super admin sees every page and the announced ones in their groups", () => {
@@ -44,14 +44,7 @@ describe("buildAdsMenu", () => {
         group.items.map((item) => item.url.replace("/space/w1/ads/", "")),
       ),
     ).toEqual([
-      [
-        "overview",
-        "ad-performance",
-        "time",
-        "campaigns",
-        "click-to-message",
-        "leads",
-      ],
+      ["overview", "ad-performance", "time", "click-to-message", "leads"],
       ["creatives", "audiences"],
       ["conversions", "tracking-links", "automation-rules"],
       ["connections"],
@@ -66,7 +59,6 @@ describe("buildAdsMenu", () => {
     expect(
       items.filter((item) => item.soon).map((item) => item.labelKey),
     ).toEqual([
-      "ads.nav.campaigns",
       "ads.nav.creatives",
       "ads.nav.audiences",
       "ads.nav.automationRules",
@@ -78,7 +70,6 @@ describe("buildAdsMenu", () => {
       "overview",
       "ad-performance",
       "time",
-      "campaigns",
       "click-to-message",
       "leads",
       "creatives",
@@ -95,7 +86,6 @@ describe("buildAdsMenu", () => {
       "overview",
       "ad-performance",
       "time",
-      "campaigns",
       "leads",
       "creatives",
       "audiences",
@@ -104,6 +94,27 @@ describe("buildAdsMenu", () => {
       "automation-rules",
       "connections",
     ])
+  })
+
+  test("Campaigns is a tab of Ads: never in the sidebar, reachable by the members who read Ads on a visible network", () => {
+    const pages = (
+      permissions: WorkspaceMemberPermissions,
+      hidden: readonly HiddenFeature[] = [],
+    ) => [...buildAdsMenu("w1", permissions, new Set(hidden)).pageUrls]
+    const campaigns = "/space/w1/ads/campaigns"
+
+    expect(paths(only({ superAdmin: true }))).not.toContain("campaigns")
+    expect(pages(only({ ads: true }))).toContain(campaigns)
+    expect(pages(only({ analytics: true }))).toContain(campaigns)
+    expect(pages(NONE)).not.toContain(campaigns)
+    // One network left is enough; with every network hidden there is nothing to list.
+    expect(pages(only({ ads: true }), ["ads.meta", "ads.google"])).toContain(
+      campaigns,
+    )
+    expect(
+      pages(only({ ads: true }), ["ads.meta", "ads.google", "ads.tiktok"]),
+    ).not.toContain(campaigns)
+    expect(pages(only({ ads: true }), ["ads"])).not.toContain(campaigns)
   })
 
   test("Tracking links are open to a member who may read Ads, and to nobody else", () => {

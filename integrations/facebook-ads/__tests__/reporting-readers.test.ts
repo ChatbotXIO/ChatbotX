@@ -233,8 +233,15 @@ describe("campaign and ad set inventory", () => {
               issues_info: [{ error_code: 1, error_summary: "Payment" }],
               daily_budget: "5000",
               budget_remaining: "1200",
+              spend_cap: "250000",
+              bid_strategy: "COST_CAP",
             },
-            { id: "c2", daily_budget: "0", lifetime_budget: "90000" },
+            {
+              id: "c2",
+              daily_budget: "0",
+              lifetime_budget: "90000",
+              spend_cap: "0",
+            },
             { id: "c3" },
           ],
         })
@@ -247,7 +254,7 @@ describe("campaign and ad set inventory", () => {
     })
 
     expect(params?.get("fields")).toBe(
-      "id,name,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining",
+      "id,name,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,spend_cap,bid_strategy",
     )
     expect(params?.has("effective_status")).toBe(false)
     expect(data).toEqual([
@@ -258,6 +265,8 @@ describe("campaign and ad set inventory", () => {
         effectiveStatus: "WITH_ISSUES",
         issues: [{ code: "1", summary: "Payment", message: null }],
         budget: { period: "daily", amountMinor: 5000, remainingMinor: 1200 },
+        spendCapMinor: 250_000,
+        bidStrategy: "COST_CAP",
       },
       expect.objectContaining({
         id: "c2",
@@ -266,8 +275,16 @@ describe("campaign and ad set inventory", () => {
           amountMinor: 90_000,
           remainingMinor: null,
         },
+        // A zero cap is "no cap", never a cap of zero.
+        spendCapMinor: null,
       }),
-      expect.objectContaining({ id: "c3", budget: null, issues: [] }),
+      expect.objectContaining({
+        id: "c3",
+        budget: null,
+        issues: [],
+        spendCapMinor: null,
+        bidStrategy: null,
+      }),
     ])
   })
 
@@ -282,6 +299,8 @@ describe("campaign and ad set inventory", () => {
               id: "s1",
               campaign_id: "c1",
               start_time: "2026-08-01T00:00:00+0700",
+              bid_amount: "450",
+              bid_strategy: "LOWEST_COST_WITH_BID_CAP",
               issues_info: "unexpected",
             },
           ],
@@ -295,13 +314,15 @@ describe("campaign and ad set inventory", () => {
     })
 
     expect(fields).toBe(
-      "id,name,campaign_id,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,start_time,end_time",
+      "id,name,campaign_id,status,effective_status,issues_info,daily_budget,lifetime_budget,budget_remaining,start_time,end_time,bid_amount,bid_strategy",
     )
     expect(data[0]).toMatchObject({
       id: "s1",
       campaignId: "c1",
       startTime: "2026-08-01T00:00:00+0700",
       endTime: null,
+      bidAmountMinor: 450,
+      bidStrategy: "LOWEST_COST_WITH_BID_CAP",
       issues: [],
       budget: null,
     })

@@ -4095,10 +4095,212 @@
       "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
-      "campaigns": "Lihat kampanye, set iklan, dan iklan di satu tempat; nyalakan atau matikan, serta ubah anggaran dan jadwal.",
       "creatives": "Pustaka gambar, video, dan materi kreatif, dengan pratinjau untuk setiap penempatan.",
       "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
+    },
+    "campaigns": {
+      "tabsLabel": "Bagian Iklan",
+      "search": "Cari menurut nama atau ID",
+      "caption": "Kampanye, set iklan, dan iklan",
+      "filters": {
+        "account": "Akun iklan",
+        "allAccounts": "Semua akun iklan",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Tidak lagi terdaftar"
+      },
+      "unlistedHint": "Jaringan iklan tidak lagi mencantumkannya sejak sinkronisasi terakhir kami. Mungkin sudah diarsipkan atau dihapus di sana.",
+      "cell": {
+        "noneOrNotReported": "Tidak diatur, atau tidak dilaporkan jaringan iklan pada sinkronisasi terakhir.",
+        "perDay": "{amount} / hari",
+        "total": "Total {amount}",
+        "shared": "Anggaran bersama",
+        "sharedBy": "{count, plural, other {Dibagi dengan # kampanye}}",
+        "noEnd": "Tanpa tanggal berakhir",
+        "until": "Sampai {date}",
+        "other": "Lainnya"
+      },
+      "column": {
+        "name": "Nama",
+        "status": "Status",
+        "budget": "Anggaran",
+        "spendCap": "Batas pengeluaran",
+        "schedule": "Jadwal",
+        "bid": "Tawaran",
+        "review": "Peninjauan",
+        "lastSynced": "Terakhir disinkronkan"
+      },
+      "row": {
+        "expand": "Tampilkan isi {name}",
+        "collapse": "Sembunyikan isi {name}",
+        "accessLost": "akses hilang",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Ini tidak dapat dimuat.",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total} {noun})"
+      },
+      "error": {
+        "title": "Daftar tidak dapat dimuat",
+        "body": "Periksa koneksi Anda dan coba lagi."
+      },
+      "firstSync": {
+        "title": "Kami sedang menyalin iklan Anda",
+        "body": "Sinkronisasi pertama akun iklan Anda belum selesai. Kampanye, set iklan, dan iklan akan muncul di sini setelah selesai."
+      },
+      "empty": {
+        "title": "Belum ada kampanye",
+        "body": "Hubungkan akun iklan, dan kampanye, set iklan, serta iklannya muncul di sini setelah sinkronisasi pertama.",
+        "action": "Buka koneksi"
+      },
+      "attention": "Beberapa akun iklan belum sepenuhnya tersinkron, sehingga daftar ini mungkin lama atau tidak lengkap.",
+      "attentionLink": "Lihat status sinkronisasi",
+      "insideNote": "Membuka satu baris menampilkan semua isinya, apa pun filter di atas.",
+      "review": {
+        "approved": "Disetujui",
+        "inReview": "Dalam peninjauan",
+        "rejected": "Ditolak",
+        "limited": "Disetujui dengan batasan"
+      },
+      "bid": {
+        "lowestCost": "Biaya terendah",
+        "bidCap": "Batas tawaran",
+        "costCap": "Batas biaya",
+        "minRoas": "ROAS minimum"
+      },
+      "views": {
+        "trigger": "Tampilan",
+        "save": "Simpan tampilan saat ini…",
+        "shared": "Tampilan bersama",
+        "personal": "Tampilan saya",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total})",
+        "loadError": "Tampilan tidak dapat dimuat. Coba lagi.",
+        "saved": "Tampilan disimpan",
+        "renamed": "Nama tampilan diubah",
+        "updated": "Tampilan diperbarui dengan pengaturan saat ini",
+        "deleted": "Tampilan dihapus",
+        "ignored": "“{name}” dibuka, tetapi sebagian tidak berlaku lagi dan telah disesuaikan: {parts}.",
+        "accountGone": "Akun iklan {account} tidak lagi terdaftar (terputus, tidak dipilih, atau disembunyikan). Tidak ada yang cocok sampai Anda mengubah filter.",
+        "part": {
+          "level": "tingkat",
+          "network": "jaringan",
+          "adAccountId": "akun iklan",
+          "status": "status",
+          "q": "pencarian",
+          "sort": "urutan",
+          "direction": "arah urutan",
+          "columns": "kolom"
+        },
+        "columns": {
+          "trigger": "Kolom",
+          "label": "Kolom yang ditampilkan"
+        },
+        "dialog": {
+          "saveTitle": "Simpan tampilan saat ini",
+          "editTitle": "Edit tampilan",
+          "description": "Tampilan mengingat tingkat, filter, urutan, dan kolom yang Anda gunakan sekarang.",
+          "shared": "Bagikan ke semua orang yang dapat melihat Iklan",
+          "sharedHint": "Anggota yang mengelola iklan kemudian dapat mengubah nama, memperbarui, atau menghapusnya.",
+          "personalHint": "Hanya Anda yang melihat tampilan ini."
+        },
+        "manage": {
+          "open": "Kelola tampilan…",
+          "title": "Kelola tampilan",
+          "description": "Ubah nama, perbarui, atau hapus tampilan Anda dan tampilan bersama yang boleh Anda ubah.",
+          "rename": "Edit",
+          "update": "Gunakan pengaturan saat ini",
+          "readOnly": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan ini.",
+          "sharedBadge": "Bersama",
+          "personalBadge": "Pribadi"
+        },
+        "delete": {
+          "title": "Hapus “{name}”?",
+          "bodyShared": "Tampilan akan hilang bagi semua orang yang dapat melihat Iklan.",
+          "bodyPersonal": "Tampilan akan dihapus. Daftar di layar tetap seperti sekarang."
+        },
+        "errors": {
+          "nameTaken": "Tampilan dengan nama ini sudah ada di daftar tersebut.",
+          "manageRequired": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan bersama.",
+          "changed": "Seseorang mengubah tampilan ini sementara itu. Daftar dimuat ulang: periksa lalu coba lagi.",
+          "notFound": "Tampilan ini sudah tidak ada.",
+          "generic": "Tampilan tidak dapat disimpan. Coba lagi."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Mengapa tidak berjalan?",
+      "triggerAria": "Mengapa {name} tidak berjalan?",
+      "title": "Mengapa ini tidak berjalan?",
+      "loading": "Memuat alasan",
+      "listLabel": "Alasan, yang terpenting lebih dulu",
+      "error": {
+        "title": "Alasan tidak dapat dimuat",
+        "body": "Terjadi kesalahan. Coba lagi."
+      },
+      "verdict": {
+        "notDelivering": "Tidak ditayangkan. Ini yang kami temukan:",
+        "noReasonFound": "Tidak ada data tersimpan yang menghentikannya, jadi mungkin sedang berjalan. Jika tidak, periksa di pengelola iklan."
+      },
+      "asOf": "Berdasarkan sinkronisasi terakhir akun iklan Anda, {date}. Saat ini tidak ada permintaan ke jaringan.",
+      "neverSynced": "Belum disinkronkan.",
+      "severity": {
+        "blocking": "Menghentikan penayangan",
+        "warning": "Dapat memengaruhi penayangan",
+        "info": "Catatan"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanye: {name}} other {Kampanye}}",
+        "adSet": "{hasName, select, yes {Set iklan: {name}} other {Set iklan}}",
+        "adGroup": "{hasName, select, yes {Grup iklan: {name}} other {Grup iklan}}",
+        "ad": "{hasName, select, yes {Iklan: {name}} other {Iklan}}",
+        "account": "{hasName, select, yes {Akun iklan: {name}} other {Akun iklan}}"
+      },
+      "detail": {
+        "notStarted": "Mulai {date}",
+        "ended": "Berakhir {date}"
+      },
+      "reason": {
+        "deleted": "Dihapus",
+        "archived": "Diarsipkan",
+        "unlisted": "Tidak lagi didaftarkan oleh jaringan",
+        "switchedOff": "Dimatikan",
+        "pausedAbove": "Dimatikan oleh kampanye atau set iklan di atasnya",
+        "childrenOff": "Semua isinya dimatikan",
+        "rejected": "Ditolak saat peninjauan",
+        "inReview": "Sedang ditinjau",
+        "partlyApproved": "Hanya disetujui sebagian",
+        "hasIssues": "Jaringan melaporkan masalah",
+        "billingInfoMissing": "Informasi penagihan belum ada",
+        "accountDisabled": "Akun iklan dinonaktifkan",
+        "accountClosed": "Akun iklan ditutup",
+        "accessLost": "Kami kehilangan akses ke akun iklan",
+        "balanceTooLow": "Saldo akun iklan terlalu rendah",
+        "notStarted": "Belum dimulai",
+        "ended": "Berakhir",
+        "budgetUsedUp": "Anggaran habis",
+        "learning": "Dalam fase pembelajaran",
+        "budgetLimited": "Anggaran membatasi seberapa sering tayang",
+        "syncStale": "Salinan kami mungkin sudah usang",
+        "noStoredDetail": "Jaringan melaporkan status yang tidak dapat kami jelaskan di sini"
+      },
+      "action": {
+        "switchOn": "Nyalakan lagi saat Anda ingin iklan berjalan.",
+        "fixReview": "Buka di pengelola iklan, baca alasan peninjauan, ubah, lalu kirim untuk ditinjau lagi.",
+        "waitReview": "Tunggu jaringan menyelesaikan peninjauan.",
+        "details": "Buka di pengelola iklan untuk melihat laporan jaringan.",
+        "billing": "Tambahkan metode pembayaran di pengelola iklan.",
+        "account": "Hubungi dukungan jaringan, atau gunakan akun iklan lain.",
+        "balance": "Tambahkan dana ke akun iklan.",
+        "reconnect": "Hubungkan ulang akun iklan di Koneksi.",
+        "schedule": "Ubah jadwal di pengelola iklan jika harus berjalan sekarang.",
+        "budget": "Naikkan anggaran, atau tunggu periode berikutnya.",
+        "deleted": "Tidak dapat berjalan lagi. Buat yang baru jika masih diperlukan.",
+        "archived": "Pulihkan di pengelola iklan agar berjalan lagi.",
+        "unlisted": "Periksa di pengelola iklan: mungkin diarsipkan atau dihapus.",
+        "learning": "Hindari perubahan besar saat sedang belajar.",
+        "sync": "Sinkronkan lagi akun iklan, lalu periksa kembali."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",

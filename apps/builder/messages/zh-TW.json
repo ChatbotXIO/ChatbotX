@@ -4698,10 +4698,212 @@
       "trackingLinks": "追蹤連結"
     },
     "soon": {
-      "campaigns": "在同一處查看行銷活動、廣告組合和廣告；可開關並編輯預算和排程。",
       "creatives": "圖片、影片和廣告素材庫，可依版位預覽。",
       "audiences": "管理目標對象，並建立 lookalike 對象、網站對象和互動對象。",
       "automationRules": "當指標超過上限時暫停廣告或調整預算，並在廣告被拒或預算用盡時收到提醒。"
+    },
+    "campaigns": {
+      "tabsLabel": "廣告區段",
+      "search": "依名稱或 ID 搜尋",
+      "caption": "行銷活動、廣告組合與廣告",
+      "filters": {
+        "account": "廣告帳號",
+        "allAccounts": "所有廣告帳號",
+        "status": "狀態"
+      },
+      "status": {
+        "unlisted": "已不在清單中"
+      },
+      "unlistedHint": "自我們上次同步以來，廣告平台不再列出它。它可能已在該處被封存或刪除。",
+      "cell": {
+        "noneOrNotReported": "未設定，或廣告平台在上次同步時未回報。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共用預算",
+        "sharedBy": "{count, plural, other {與 # 個行銷活動共用}}",
+        "noEnd": "無結束日期",
+        "until": "至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名稱",
+        "status": "狀態",
+        "budget": "預算",
+        "spendCap": "支出上限",
+        "schedule": "排程",
+        "bid": "出價",
+        "review": "審核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "顯示 {name} 的內容",
+        "collapse": "隱藏 {name} 的內容",
+        "accessLost": "已失去存取權",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "無法載入。",
+        "showMore": "顯示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "無法載入清單",
+        "body": "請檢查連線後再試一次。"
+      },
+      "firstSync": {
+        "title": "正在複製你的廣告",
+        "body": "你的廣告帳號首次同步尚未完成。完成後，行銷活動、廣告組合與廣告會顯示在這裡。"
+      },
+      "empty": {
+        "title": "還沒有行銷活動",
+        "body": "連結一個廣告帳號，首次同步後它的行銷活動、廣告組合與廣告會顯示在這裡。",
+        "action": "開啟連結"
+      },
+      "attention": "部分廣告帳號尚未完全同步，因此此清單可能已過時或不完整。",
+      "attentionLink": "查看同步狀態",
+      "insideNote": "展開一列會列出其中的所有內容，不受上方篩選條件影響。",
+      "review": {
+        "approved": "已核准",
+        "inReview": "審核中",
+        "rejected": "已拒絕",
+        "limited": "有限制核准"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出價上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      },
+      "views": {
+        "trigger": "檢視",
+        "save": "儲存目前的檢視…",
+        "shared": "共用檢視",
+        "personal": "我的檢視",
+        "showMore": "顯示更多（共 {total} 個，已顯示 {shown} 個）",
+        "loadError": "無法載入檢視。請再試一次。",
+        "saved": "檢視已儲存",
+        "renamed": "檢視已重新命名",
+        "updated": "檢視已依目前設定更新",
+        "deleted": "檢視已刪除",
+        "ignored": "已開啟「{name}」，但其中一部分已不再適用並已調整：{parts}。",
+        "accountGone": "廣告帳號 {account} 已不在清單中（已中斷連線、未選取或已隱藏）。在你變更篩選條件之前不會有任何相符項目。",
+        "part": {
+          "level": "層級",
+          "network": "網路",
+          "adAccountId": "廣告帳號",
+          "status": "狀態",
+          "q": "搜尋",
+          "sort": "排序",
+          "direction": "排序方向",
+          "columns": "欄位"
+        },
+        "columns": {
+          "trigger": "欄位",
+          "label": "顯示的欄位"
+        },
+        "dialog": {
+          "saveTitle": "儲存目前的檢視",
+          "editTitle": "編輯檢視",
+          "description": "檢視會記住你目前的層級、篩選條件、排序和欄位。",
+          "shared": "與所有能查看廣告的人共用",
+          "sharedHint": "管理廣告的成員之後可以重新命名、更新或刪除它。",
+          "personalHint": "只有你看得到此檢視。"
+        },
+        "manage": {
+          "open": "管理檢視…",
+          "title": "管理檢視",
+          "description": "重新命名、更新或刪除你的檢視，以及你有權變更的共用檢視。",
+          "rename": "編輯",
+          "update": "使用目前設定",
+          "readOnly": "只有管理廣告的成員才能變更此檢視。",
+          "sharedBadge": "共用",
+          "personalBadge": "個人"
+        },
+        "delete": {
+          "title": "刪除「{name}」？",
+          "bodyShared": "所有能查看廣告的人都將看不到它。",
+          "bodyPersonal": "此檢視將被刪除。畫面上的清單維持不變。"
+        },
+        "errors": {
+          "nameTaken": "該清單中已有同名檢視。",
+          "manageRequired": "只有管理廣告的成員才能變更共用檢視。",
+          "changed": "在此期間有人變更了此檢視。清單已重新載入：請檢查後再試一次。",
+          "notFound": "此檢視已不存在。",
+          "generic": "無法儲存檢視。請再試一次。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "為什麼沒有刊登？",
+      "triggerAria": "為什麼 {name} 沒有刊登？",
+      "title": "為什麼沒有刊登？",
+      "loading": "正在載入原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "無法載入原因",
+        "body": "發生錯誤。請再試一次。"
+      },
+      "verdict": {
+        "notDelivering": "它沒有在刊登。我們發現：",
+        "noReasonFound": "我們儲存的資料中沒有任何內容阻止它，所以它可能正在刊登。如果沒有，請到廣告管理員檢查。"
+      },
+      "asOf": "依據廣告帳號最近一次同步（{date}）。現在不會向廣告平台發出任何要求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止刊登",
+        "warning": "可能影響刊登",
+        "info": "備註"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {廣告活動：{name}} other {廣告活動}}",
+        "adSet": "{hasName, select, yes {廣告組合：{name}} other {廣告組合}}",
+        "adGroup": "{hasName, select, yes {廣告群組：{name}} other {廣告群組}}",
+        "ad": "{hasName, select, yes {廣告：{name}} other {廣告}}",
+        "account": "{hasName, select, yes {廣告帳號：{name}} other {廣告帳號}}"
+      },
+      "detail": {
+        "notStarted": "開始於 {date}",
+        "ended": "結束於 {date}"
+      },
+      "reason": {
+        "deleted": "已刪除",
+        "archived": "已封存",
+        "unlisted": "廣告平台不再列出",
+        "switchedOff": "已關閉",
+        "pausedAbove": "被上層廣告活動或廣告組合關閉",
+        "childrenOff": "其中所有內容都已關閉",
+        "rejected": "審核遭拒",
+        "inReview": "審核中",
+        "partlyApproved": "僅部分通過審核",
+        "hasIssues": "廣告平台回報了問題",
+        "billingInfoMissing": "缺少帳單資訊",
+        "accountDisabled": "廣告帳號已停用",
+        "accountClosed": "廣告帳號已關閉",
+        "accessLost": "我們失去了廣告帳號的存取權",
+        "balanceTooLow": "廣告帳號餘額過低",
+        "notStarted": "尚未開始",
+        "ended": "已結束",
+        "budgetUsedUp": "預算已用完",
+        "learning": "處於學習階段",
+        "budgetLimited": "預算限制了顯示頻率",
+        "syncStale": "我們的副本可能已過時",
+        "noStoredDetail": "廣告平台回報了我們在此無法解釋的狀態"
+      },
+      "action": {
+        "switchOn": "想讓它刊登時，請重新開啟。",
+        "fixReview": "在廣告管理員中開啟，閱讀審核原因，修改後重新送審。",
+        "waitReview": "請等待廣告平台完成審核。",
+        "details": "在廣告管理員中開啟，查看廣告平台的回報。",
+        "billing": "在廣告管理員中新增付款方式。",
+        "account": "聯絡廣告平台支援，或使用其他廣告帳號。",
+        "balance": "為廣告帳號儲值。",
+        "reconnect": "在「連結」中重新連結廣告帳號。",
+        "schedule": "如果現在就要刊登，請在廣告管理員中修改排程。",
+        "budget": "提高預算，或等待下一個週期。",
+        "deleted": "無法再次刊登。如果仍需要，請新建一個。",
+        "archived": "在廣告管理員中還原，即可再次刊登。",
+        "unlisted": "請在廣告管理員中檢查：它可能已被封存或刪除。",
+        "learning": "學習期間避免大幅更動。",
+        "sync": "再次同步廣告帳號，然後重新查看。"
+      }
     },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",

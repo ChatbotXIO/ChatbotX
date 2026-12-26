@@ -142,6 +142,7 @@ const inventoryReadInput = {
   credentialId: "cred-own",
   accountKey: "123",
   currency: "USD",
+  timezone: "America/New_York",
   jobClass: "inventory",
   access: [],
   heartbeat: () => Promise.resolve(),
@@ -162,6 +163,8 @@ const googleEntity = (over: Record<string, unknown>) => ({
   budget: null,
   primaryStatus: "ELIGIBLE",
   primaryStatusReasons: [],
+  startDateTime: null,
+  endDateTime: null,
   approvalStatus: null,
   reviewStatus: null,
   ...over,
@@ -247,6 +250,100 @@ describe("Google inventory adapter", () => {
       status: "paused",
       statusReasons: ["AD_GROUP_PAUSED"],
     })
+  })
+
+  test("keeps the campaign's dates in the account's time zone and the budget's identity; no dates stays unknown", async () => {
+    state.runAction.mockImplementation(
+      (_name: string, call: { props: { level: string } }) =>
+        Promise.resolve(
+          {
+            campaign: [
+              googleEntity({
+                id: "1",
+                startDateTime: "2026-12-01 00:00:00",
+                endDateTime: "2026-12-31 23:59:59",
+                budget: {
+                  id: "555",
+                  period: "DAILY",
+                  amountMicros: 12_500_000,
+                  totalAmountMicros: null,
+                  explicitlyShared: true,
+                  referenceCount: 3,
+                },
+              }),
+              googleEntity({
+                id: "2",
+                startDateTime: "not a date",
+                budget: {
+                  id: "556",
+                  period: "DAILY",
+                  amountMicros: 1_000_000,
+                  totalAmountMicros: null,
+                  explicitlyShared: false,
+                  referenceCount: 1,
+                },
+              }),
+              googleEntity({ id: "3" }),
+            ],
+            adGroup: [],
+            ad: [],
+          }[call.props.level],
+        ),
+    )
+    const read = await googleInventoryAdapter.readInventory(inventoryReadInput)
+    if (read.outcome === "failed") {
+      throw new Error("expected a read")
+    }
+    // New York is UTC-5 in December.
+    expect(read.campaigns[0]).toMatchObject({
+      startAt: new Date("2026-12-01T05:00:00Z"),
+      endAt: new Date("2027-01-01T04:59:59Z"),
+      budgetKey: "555",
+      isBudgetShared: true,
+      budgetReferenceCount: 3,
+    })
+    expect(read.campaigns[1]).toMatchObject({
+      startAt: null,
+      endAt: null,
+      isBudgetShared: false,
+    })
+    expect(read.campaigns[2]).toMatchObject({
+      startAt: null,
+      endAt: null,
+      budgetKey: null,
+      isBudgetShared: null,
+      budgetReferenceCount: null,
+    })
+    expect(read.unreadFields.campaign).toEqual(["spendCap", "bidStrategy"])
+  })
+
+  test("without a known time zone the dates are unknown, not guessed in UTC", async () => {
+    state.runAction.mockImplementation(
+      (_name: string, call: { props: { level: string } }) =>
+        Promise.resolve(
+          {
+            campaign: [googleEntity({ startDateTime: "2026-12-01 00:00:00" })],
+            adGroup: [],
+            ad: [],
+          }[call.props.level],
+        ),
+    )
+    const read = await googleInventoryAdapter.readInventory({
+      ...inventoryReadInput,
+      timezone: null,
+    })
+    if (read.outcome === "failed") {
+      throw new Error("expected a read")
+    }
+    expect(read.campaigns[0]?.startAt).toBeNull()
+    const invalid = await googleInventoryAdapter.readInventory({
+      ...inventoryReadInput,
+      timezone: "Not/AZone",
+    })
+    if (invalid.outcome === "failed") {
+      throw new Error("expected a read")
+    }
+    expect(invalid.campaigns[0]?.startAt).toBeNull()
   })
 
   test("a job for another customer than the connection's fails and reads nothing (stale job)", async () => {

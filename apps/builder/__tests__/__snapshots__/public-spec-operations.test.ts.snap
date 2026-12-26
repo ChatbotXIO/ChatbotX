@@ -64,6 +64,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "DELETE",
+    "operationId": "ads.deleteSavedView",
+    "path": "/v1/ads/saved-views/{id}",
+  },
+  {
+    "method": "DELETE",
     "operationId": "ads.deleteTrackingLink",
     "path": "/v1/ads/tracking-links/{id}",
   },
@@ -81,6 +86,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectTikTokAds",
     "path": "/v1/ads/tiktok-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.explainNotRunning",
+    "path": "/v1/ads/campaign-tree/explain",
   },
   {
     "method": "GET",
@@ -204,6 +214,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listCampaignTree",
+    "path": "/v1/ads/campaign-tree",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listChannelAdAccounts",
     "path": "/v1/ads/{channel}/ad-accounts",
   },
@@ -259,6 +274,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listSavedViews",
+    "path": "/v1/ads/saved-views",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listSyncHealthAccounts",
     "path": "/v1/ads/sync-health/accounts",
   },
@@ -291,6 +311,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.retryCampaign",
     "path": "/v1/ads/campaigns/{id}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.saveView",
+    "path": "/v1/ads/saved-views",
   },
   {
     "method": "POST",

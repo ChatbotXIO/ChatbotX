@@ -4095,10 +4095,212 @@
       "trackingLinks": "Links de rastreio"
     },
     "soon": {
-      "campaigns": "Veja campanhas, conjuntos de anúncios e anúncios num só lugar; ative ou desative e edite orçamentos e agendamentos.",
       "creatives": "Uma biblioteca de imagens, vídeos e criativos, com pré-visualização para cada posicionamento.",
       "audiences": "Giria públicos e crie públicos semelhantes, do site e de interação.",
       "automationRules": "Pause anúncios ou altere orçamentos quando uma métrica ultrapassar um limite, e receba alertas quando um anúncio for rejeitado ou ficar sem orçamento."
+    },
+    "campaigns": {
+      "tabsLabel": "Secções de Anúncios",
+      "search": "Pesquisar por nome ou ID",
+      "caption": "Campanhas, conjuntos de anúncios e anúncios",
+      "filters": {
+        "account": "Conta de anúncios",
+        "allAccounts": "Todas as contas de anúncios",
+        "status": "Estado"
+      },
+      "status": {
+        "unlisted": "Já não listado"
+      },
+      "unlistedHint": "A rede de anúncios já não o lista desde a nossa última sincronização. Pode ter sido arquivado ou eliminado lá.",
+      "cell": {
+        "noneOrNotReported": "Não definido, ou não comunicado pela rede de anúncios na última sincronização.",
+        "perDay": "{amount} / dia",
+        "total": "{amount} no total",
+        "shared": "Orçamento partilhado",
+        "sharedBy": "{count, plural, one {Partilhado com # campanha} other {Partilhado com # campanhas}}",
+        "noEnd": "Sem data de fim",
+        "until": "Até {date}",
+        "other": "Outro"
+      },
+      "column": {
+        "name": "Nome",
+        "status": "Estado",
+        "budget": "Orçamento",
+        "spendCap": "Limite de gastos",
+        "schedule": "Agendamento",
+        "bid": "Licitação",
+        "review": "Revisão",
+        "lastSynced": "Última sincronização"
+      },
+      "row": {
+        "expand": "Mostrar o conteúdo de {name}",
+        "collapse": "Ocultar o conteúdo de {name}",
+        "accessLost": "acesso perdido",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Não foi possível carregar.",
+        "showMore": "Mostrar mais ({shown} de {total} {noun})"
+      },
+      "error": {
+        "title": "Não foi possível carregar a lista",
+        "body": "Verifique a ligação e tente novamente."
+      },
+      "firstSync": {
+        "title": "Estamos a copiar os seus anúncios",
+        "body": "A primeira sincronização das suas contas de anúncios ainda não terminou. As campanhas, conjuntos de anúncios e anúncios aparecem aqui quando terminar."
+      },
+      "empty": {
+        "title": "Ainda sem campanhas",
+        "body": "Ligue uma conta de anúncios e as suas campanhas, conjuntos de anúncios e anúncios aparecem aqui após a primeira sincronização.",
+        "action": "Abrir ligações"
+      },
+      "attention": "Algumas contas de anúncios não estão totalmente sincronizadas, por isso esta lista pode estar desatualizada ou incompleta.",
+      "attentionLink": "Ver estado da sincronização",
+      "insideNote": "Abrir uma linha lista tudo o que contém, independentemente dos filtros acima.",
+      "review": {
+        "approved": "Aprovado",
+        "inReview": "Em análise",
+        "rejected": "Rejeitado",
+        "limited": "Aprovado com limitações"
+      },
+      "bid": {
+        "lowestCost": "Custo mais baixo",
+        "bidCap": "Limite de licitação",
+        "costCap": "Limite de custo",
+        "minRoas": "ROAS mínimo"
+      },
+      "views": {
+        "trigger": "Vistas",
+        "save": "Guardar a vista atual…",
+        "shared": "Vistas partilhadas",
+        "personal": "As minhas vistas",
+        "showMore": "Mostrar mais ({shown} de {total})",
+        "loadError": "Não foi possível carregar as vistas. Tente novamente.",
+        "saved": "Vista guardada",
+        "renamed": "Vista renomeada",
+        "updated": "Vista atualizada com as definições atuais",
+        "deleted": "Vista eliminada",
+        "ignored": "“{name}” foi aberta, mas uma parte já não se aplica e foi ajustada: {parts}.",
+        "accountGone": "A conta de anúncios {account} já não consta da lista (desligada, não selecionada ou oculta). Nada corresponde até alterar o filtro.",
+        "part": {
+          "level": "nível",
+          "network": "rede",
+          "adAccountId": "conta de anúncios",
+          "status": "estado",
+          "q": "pesquisa",
+          "sort": "ordenação",
+          "direction": "sentido da ordenação",
+          "columns": "colunas"
+        },
+        "columns": {
+          "trigger": "Colunas",
+          "label": "Colunas apresentadas"
+        },
+        "dialog": {
+          "saveTitle": "Guardar a vista atual",
+          "editTitle": "Editar vista",
+          "description": "Uma vista memoriza o nível, os filtros, a ordenação e as colunas que tem agora.",
+          "shared": "Partilhar com todos os que podem ver Anúncios",
+          "sharedHint": "Os membros que gerem anúncios poderão renomeá-la, atualizá-la ou eliminá-la.",
+          "personalHint": "Só você verá esta vista."
+        },
+        "manage": {
+          "open": "Gerir vistas…",
+          "title": "Gerir vistas",
+          "description": "Renomeie, atualize ou elimine as suas vistas e as partilhadas que pode alterar.",
+          "rename": "Editar",
+          "update": "Usar as definições atuais",
+          "readOnly": "Só os membros que gerem anúncios podem alterar esta vista.",
+          "sharedBadge": "Partilhada",
+          "personalBadge": "Pessoal"
+        },
+        "delete": {
+          "title": "Eliminar “{name}”?",
+          "bodyShared": "Vai desaparecer para todos os que podem ver Anúncios.",
+          "bodyPersonal": "A vista será eliminada. A lista no ecrã mantém-se."
+        },
+        "errors": {
+          "nameTaken": "Já existe uma vista com este nome nessa lista.",
+          "manageRequired": "Só os membros que gerem anúncios podem alterar uma vista partilhada.",
+          "changed": "Alguém alterou esta vista entretanto. A lista foi recarregada: verifique e tente novamente.",
+          "notFound": "Esta vista já não existe.",
+          "generic": "Não foi possível guardar a vista. Tente novamente."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Porque não está a ser publicado?",
+      "triggerAria": "Porque é que {name} não está a ser publicado?",
+      "title": "Porque é que isto não está a ser publicado?",
+      "loading": "A carregar os motivos",
+      "listLabel": "Motivos, os mais importantes primeiro",
+      "error": {
+        "title": "Não foi possível carregar os motivos",
+        "body": "Algo correu mal. Tente novamente."
+      },
+      "verdict": {
+        "notDelivering": "Não está a ser entregue. Eis o que encontrámos:",
+        "noReasonFound": "Nada do que guardámos o impede, por isso pode estar a ser publicado. Se não estiver, verifique no gestor de anúncios."
+      },
+      "asOf": "Com base na última sincronização da sua conta de anúncios, {date}. Neste momento não é pedido nada à rede.",
+      "neverSynced": "Ainda não foi sincronizado.",
+      "severity": {
+        "blocking": "Impede a entrega",
+        "warning": "Pode afetar a entrega",
+        "info": "Nota"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanha: {name}} other {Campanha}}",
+        "adSet": "{hasName, select, yes {Conjunto de anúncios: {name}} other {Conjunto de anúncios}}",
+        "adGroup": "{hasName, select, yes {Grupo de anúncios: {name}} other {Grupo de anúncios}}",
+        "ad": "{hasName, select, yes {Anúncio: {name}} other {Anúncio}}",
+        "account": "{hasName, select, yes {Conta de anúncios: {name}} other {Conta de anúncios}}"
+      },
+      "detail": {
+        "notStarted": "Começa {date}",
+        "ended": "Terminou {date}"
+      },
+      "reason": {
+        "deleted": "Eliminado",
+        "archived": "Arquivado",
+        "unlisted": "A rede já não o lista",
+        "switchedOff": "Desativado",
+        "pausedAbove": "Desativado por uma campanha ou conjunto acima",
+        "childrenOff": "Tudo o que contém está desativado",
+        "rejected": "Rejeitado na revisão",
+        "inReview": "Em revisão",
+        "partlyApproved": "Aprovado apenas em parte",
+        "hasIssues": "A rede indica um problema",
+        "billingInfoMissing": "Faltam os dados de faturação",
+        "accountDisabled": "A conta de anúncios está desativada",
+        "accountClosed": "A conta de anúncios está fechada",
+        "accessLost": "Perdemos o acesso à conta de anúncios",
+        "balanceTooLow": "O saldo da conta de anúncios é demasiado baixo",
+        "notStarted": "Ainda não começou",
+        "ended": "Terminou",
+        "budgetUsedUp": "O orçamento esgotou-se",
+        "learning": "Na fase de aprendizagem",
+        "budgetLimited": "O orçamento limita a frequência de apresentação",
+        "syncStale": "A nossa cópia pode estar desatualizada",
+        "noStoredDetail": "A rede indica um estado que não conseguimos explicar aqui"
+      },
+      "action": {
+        "switchOn": "Volte a ativá-lo quando quiser que seja publicado.",
+        "fixReview": "Abra-o no gestor de anúncios, leia o motivo da revisão, altere-o e envie-o novamente para revisão.",
+        "waitReview": "Aguarde que a rede termine a revisão.",
+        "details": "Abra-o no gestor de anúncios para ver o que a rede indica.",
+        "billing": "Adicione um método de pagamento no gestor de anúncios.",
+        "account": "Contacte o suporte da rede ou utilize outra conta de anúncios.",
+        "balance": "Adicione fundos à conta de anúncios.",
+        "reconnect": "Volte a ligar a conta de anúncios em Ligações.",
+        "schedule": "Altere o calendário no gestor de anúncios se deve ser publicado agora.",
+        "budget": "Aumente o orçamento ou aguarde o próximo período.",
+        "deleted": "Já não pode ser publicado. Crie um novo se ainda precisar.",
+        "archived": "Restaure-o no gestor de anúncios para voltar a ser publicado.",
+        "unlisted": "Verifique no gestor de anúncios: pode estar arquivado ou eliminado.",
+        "learning": "Evite grandes alterações enquanto aprende.",
+        "sync": "Sincronize de novo a conta de anúncios e volte a verificar."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",

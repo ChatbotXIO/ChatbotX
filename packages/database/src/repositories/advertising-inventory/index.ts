@@ -1,3 +1,5 @@
 export * from "./discovery-repository"
+export * from "./mutation-repository"
 export * from "./repository"
 export * from "./sync-repository"
+export * from "./tree-repository"

@@ -302,6 +302,11 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
     "ads:create-cost-entry",
   "DELETE /v1/ads/cost-entries/{id}": "ads:delete-cost-entry",
+  // Saved views of the Campaigns tab: the derived names collide (GET and POST
+  // are both `ads:saved-views`, DELETE is `ads:find-by-saved-views`).
+  "GET /v1/ads/saved-views": "ads:list-saved-views",
+  "POST /v1/ads/saved-views": "ads:save-view",
+  "DELETE /v1/ads/saved-views/{id}": "ads:delete-saved-view",
   "POST /v1/mini-apps/{id}/publish-whatsapp": "mini-apps:publish-whatsapp",
   "GET /v1/mini-apps/{id}/flow-json": "mini-apps:flow-json",
   "POST /v1/mini-apps/{id}/duplicate": "mini-apps:duplicate",

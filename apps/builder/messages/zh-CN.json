@@ -327,10 +327,212 @@
       "trackingLinks": "跟踪链接"
     },
     "soon": {
-      "campaigns": "在一处查看营销活动、广告组和广告；可开关并编辑预算和排期。",
       "creatives": "图片、视频和广告素材库，可按展示位置预览。",
       "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
+    },
+    "campaigns": {
+      "tabsLabel": "广告分区",
+      "search": "按名称或 ID 搜索",
+      "caption": "广告系列、广告组和广告",
+      "filters": {
+        "account": "广告账户",
+        "allAccounts": "所有广告账户",
+        "status": "状态"
+      },
+      "status": {
+        "unlisted": "已不在列表中"
+      },
+      "unlistedHint": "自我们上次同步以来，广告平台不再列出它。它可能已在那里被归档或删除。",
+      "cell": {
+        "noneOrNotReported": "未设置，或广告平台在上次同步时未报告。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共享预算",
+        "sharedBy": "{count, plural, other {与 # 个广告系列共享}}",
+        "noEnd": "无结束日期",
+        "until": "截至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名称",
+        "status": "状态",
+        "budget": "预算",
+        "spendCap": "支出上限",
+        "schedule": "排期",
+        "bid": "出价",
+        "review": "审核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "显示 {name} 的内容",
+        "collapse": "隐藏 {name} 的内容",
+        "accessLost": "访问权限已失去",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "无法加载。",
+        "showMore": "显示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "无法加载列表",
+        "body": "请检查网络连接后重试。"
+      },
+      "firstSync": {
+        "title": "正在复制你的广告",
+        "body": "你的广告账户首次同步尚未完成。完成后，广告系列、广告组和广告会显示在这里。"
+      },
+      "empty": {
+        "title": "还没有广告系列",
+        "body": "连接一个广告账户，首次同步后它的广告系列、广告组和广告会显示在这里。",
+        "action": "打开连接"
+      },
+      "attention": "部分广告账户尚未完全同步，因此此列表可能已过时或不完整。",
+      "attentionLink": "查看同步状态",
+      "insideNote": "展开一行会列出其中的全部内容，不受上方筛选条件影响。",
+      "review": {
+        "approved": "已通过",
+        "inReview": "审核中",
+        "rejected": "已拒绝",
+        "limited": "有限制通过"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出价上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      },
+      "views": {
+        "trigger": "视图",
+        "save": "保存当前视图…",
+        "shared": "共享视图",
+        "personal": "我的视图",
+        "showMore": "显示更多（共 {total} 个，已显示 {shown} 个）",
+        "loadError": "无法加载视图。请重试。",
+        "saved": "视图已保存",
+        "renamed": "视图已重命名",
+        "updated": "视图已按当前设置更新",
+        "deleted": "视图已删除",
+        "ignored": "已打开“{name}”，但其中一部分已不再适用并已调整：{parts}。",
+        "accountGone": "广告账户 {account} 已不在列表中（已断开、未选择或已隐藏）。在你更改筛选条件之前不会有任何匹配项。",
+        "part": {
+          "level": "层级",
+          "network": "网络",
+          "adAccountId": "广告账户",
+          "status": "状态",
+          "q": "搜索",
+          "sort": "排序",
+          "direction": "排序方向",
+          "columns": "列"
+        },
+        "columns": {
+          "trigger": "列",
+          "label": "显示的列"
+        },
+        "dialog": {
+          "saveTitle": "保存当前视图",
+          "editTitle": "编辑视图",
+          "description": "视图会记住你当前的层级、筛选条件、排序和列。",
+          "shared": "与所有能查看广告的人共享",
+          "sharedHint": "管理广告的成员随后可以重命名、更新或删除它。",
+          "personalHint": "只有你能看到此视图。"
+        },
+        "manage": {
+          "open": "管理视图…",
+          "title": "管理视图",
+          "description": "重命名、更新或删除你的视图，以及你有权更改的共享视图。",
+          "rename": "编辑",
+          "update": "使用当前设置",
+          "readOnly": "只有管理广告的成员才能更改此视图。",
+          "sharedBadge": "共享",
+          "personalBadge": "个人"
+        },
+        "delete": {
+          "title": "删除“{name}”？",
+          "bodyShared": "所有能查看广告的人都将看不到它。",
+          "bodyPersonal": "该视图将被删除。屏幕上的列表保持不变。"
+        },
+        "errors": {
+          "nameTaken": "该列表中已有同名视图。",
+          "manageRequired": "只有管理广告的成员才能更改共享视图。",
+          "changed": "在此期间有人更改了此视图。列表已重新加载：请检查后重试。",
+          "notFound": "此视图已不存在。",
+          "generic": "无法保存视图。请重试。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "为什么没有投放？",
+      "triggerAria": "为什么 {name} 没有投放？",
+      "title": "为什么没有投放？",
+      "loading": "正在加载原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "无法加载原因",
+        "body": "出了点问题。请重试。"
+      },
+      "verdict": {
+        "notDelivering": "它没有在投放。我们发现：",
+        "noReasonFound": "我们保存的数据里没有任何内容阻止它，所以它可能正在投放。如果没有，请到广告管理工具中检查。"
+      },
+      "asOf": "依据广告账户最近一次同步（{date}）。现在不会向广告平台发出任何请求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止投放",
+        "warning": "可能影响投放",
+        "info": "备注"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {广告系列：{name}} other {广告系列}}",
+        "adSet": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "adGroup": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "ad": "{hasName, select, yes {广告：{name}} other {广告}}",
+        "account": "{hasName, select, yes {广告账户：{name}} other {广告账户}}"
+      },
+      "detail": {
+        "notStarted": "开始于 {date}",
+        "ended": "结束于 {date}"
+      },
+      "reason": {
+        "deleted": "已删除",
+        "archived": "已归档",
+        "unlisted": "广告平台不再列出",
+        "switchedOff": "已关闭",
+        "pausedAbove": "被上级广告系列或广告组关闭",
+        "childrenOff": "其中的所有内容都已关闭",
+        "rejected": "审核被拒绝",
+        "inReview": "审核中",
+        "partlyApproved": "仅部分通过审核",
+        "hasIssues": "广告平台报告了问题",
+        "billingInfoMissing": "缺少结算信息",
+        "accountDisabled": "广告账户已停用",
+        "accountClosed": "广告账户已关闭",
+        "accessLost": "我们失去了对广告账户的访问权限",
+        "balanceTooLow": "广告账户余额过低",
+        "notStarted": "尚未开始",
+        "ended": "已结束",
+        "budgetUsedUp": "预算已用完",
+        "learning": "处于学习阶段",
+        "budgetLimited": "预算限制了展示频率",
+        "syncStale": "我们的副本可能已过时",
+        "noStoredDetail": "广告平台报告了我们在此无法解释的状态"
+      },
+      "action": {
+        "switchOn": "想让它投放时，请重新打开。",
+        "fixReview": "在广告管理工具中打开，阅读审核原因，修改后重新提交审核。",
+        "waitReview": "请等待广告平台完成审核。",
+        "details": "在广告管理工具中打开，查看广告平台的报告。",
+        "billing": "在广告管理工具中添加付款方式。",
+        "account": "联系广告平台支持，或使用其他广告账户。",
+        "balance": "为广告账户充值。",
+        "reconnect": "在“连接”中重新连接广告账户。",
+        "schedule": "如果现在就要投放，请在广告管理工具中修改排期。",
+        "budget": "提高预算，或等待下一个周期。",
+        "deleted": "无法再次投放。如果仍需要，请新建一个。",
+        "archived": "在广告管理工具中恢复，即可再次投放。",
+        "unlisted": "请在广告管理工具中检查：它可能已被归档或删除。",
+        "learning": "学习期间避免大的改动。",
+        "sync": "再次同步广告账户，然后重新查看。"
+      }
     },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",

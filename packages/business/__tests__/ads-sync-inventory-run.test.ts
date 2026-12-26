@@ -78,6 +78,7 @@ const complete = {
   campaigns: [{}],
   adSets: [{}],
   ads: [{}, {}],
+  unreadFields: { campaign: ["startAt"], adSet: [] },
 }
 
 const lastSettleRunInput = () => state.settleRun.mock.calls[0]?.[0]
@@ -114,6 +115,22 @@ describe("runInventory", () => {
     expect(await runInventory(input)).toBe(false)
     expect(state.read).not.toHaveBeenCalled()
     expect(state.settleRun).not.toHaveBeenCalled()
+  })
+
+  test("a pass hands the fence the moment it began reading and what its reader does not read, and the reader the account's time zone", async () => {
+    state.account = { ...state.account, timezone: "Asia/Bangkok" }
+    const before = Date.now()
+    expect(await runInventory(input)).toBe(true)
+    const passInput = state.applyInventoryPass.mock.calls[0]?.[0]
+    // Taken before the read, so before the pass is applied (`now`).
+    expect(passInput.observedAt.getTime()).toBeGreaterThanOrEqual(before)
+    expect(passInput.observedAt.getTime()).toBeLessThanOrEqual(
+      passInput.now.getTime(),
+    )
+    expect(passInput.unreadFields).toEqual(complete.unreadFields)
+    expect(state.read).toHaveBeenCalledWith(
+      expect.objectContaining({ timezone: "Asia/Bangkok" }),
+    )
   })
 
   test("a complete pass is written and settles success with its jobs", async () => {

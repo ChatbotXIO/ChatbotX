@@ -499,15 +499,26 @@ export const tiktokInventoryAdapter: AdsInventoryAdapter = {
           ...toEntityRow({ ...campaign, currency }),
           // The objective, never the automation type (`campaign_automation_type`).
           objective: campaign.objectiveType,
+          bidStrategy: null,
+          budgetKey: null,
+          isBudgetShared: null,
+          budgetReferenceCount: null,
         }),
       ),
       adSets: adGroups.value.entities.map(
         (adGroup): InventoryAdSetRow => ({
           ...toEntityRow({ ...adGroup, currency }),
           campaignKey: adGroup.campaignId ?? "",
+          bidStrategy: null,
+          bidAmount: null,
         }),
       ),
       ads: toTiktokAdRows(ads.value.entities, smartPlusAdById, currency),
+      // Schedule and bid fields are not read yet: the official Get ad groups page could not be read to confirm their time zone and format.
+      unreadFields: {
+        campaign: ["spendCap", "startAt", "endAt", "bidStrategy"],
+        adSet: ["spendCap", "startAt", "endAt", "bidStrategy", "bidAmount"],
+      },
     }
   },
 }

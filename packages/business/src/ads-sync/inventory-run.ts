@@ -200,6 +200,8 @@ export async function runInventory(input: {
       workspaceId,
       accountIds: [advertisingAccountId],
     })
+    // The pass observes the network from here on: the sync fence compares writes against this time.
+    const observedAt = new Date()
     const inventoryRead = await ADS_INVENTORY_ADAPTERS[
       account.network
     ].readInventory({
@@ -214,6 +216,7 @@ export async function runInventory(input: {
       credentialId,
       accountKey: account.accountKey,
       currency: account.currency,
+      timezone: account.timezone,
       jobClass: "inventory",
       heartbeat,
     })
@@ -238,10 +241,12 @@ export async function runInventory(input: {
     const applyResult = await advertisingSyncRepository.applyInventoryPass({
       ...claimedPass,
       now,
+      observedAt,
       isComplete: inventoryRead.outcome === "complete",
       campaigns: inventoryRead.campaigns,
       adSets: inventoryRead.adSets,
       ads: inventoryRead.ads,
+      unreadFields: inventoryRead.unreadFields,
     })
     if (!applyResult.applied) {
       // The claim was taken over: the successor owns the row and its jobs.

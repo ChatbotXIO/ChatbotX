@@ -47,10 +47,7 @@ export async function loadAdsMenu(workspaceId: string) {
 const isAdsPageVisible = (
   menu: Awaited<ReturnType<typeof loadAdsMenu>>["menu"],
   page: string,
-) =>
-  menu.groups.some((group) =>
-    group.items.some((item) => item.url === `${menu.routePrefix}${page}`),
-  )
+) => menu.pageUrls.has(`${menu.routePrefix}${page}`)
 
 /**
  * Same access as `/ads`: 404s for a non-member or when no Ads page is visible;

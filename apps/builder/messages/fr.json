@@ -4095,10 +4095,212 @@
       "trackingLinks": "Liens de suivi"
     },
     "soon": {
-      "campaigns": "Consultez campagnes, ensembles de publicités et publicités au même endroit ; activez-les ou désactivez-les, et modifiez budgets et calendriers.",
       "creatives": "Une bibliothèque d'images, de vidéos et de créations, avec aperçu pour chaque emplacement.",
       "audiences": "Gérez vos audiences et créez des audiences similaires, de site web et d'engagement.",
       "automationRules": "Mettez des publicités en pause ou modifiez les budgets quand un indicateur dépasse un seuil, et recevez des alertes quand une publicité est refusée ou n'a plus de budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Sections des publicités",
+      "search": "Rechercher par nom ou ID",
+      "caption": "Campagnes, ensembles de publicités et publicités",
+      "filters": {
+        "account": "Compte publicitaire",
+        "allAccounts": "Tous les comptes publicitaires",
+        "status": "Statut"
+      },
+      "status": {
+        "unlisted": "N’est plus listé"
+      },
+      "unlistedHint": "Le réseau publicitaire ne le liste plus depuis notre dernière synchronisation. Il a pu y être archivé ou supprimé.",
+      "cell": {
+        "noneOrNotReported": "Non défini, ou non communiqué par le réseau publicitaire lors de la dernière synchronisation.",
+        "perDay": "{amount} / jour",
+        "total": "{amount} au total",
+        "shared": "Budget partagé",
+        "sharedBy": "{count, plural, one {Partagé avec # campagne} other {Partagé avec # campagnes}}",
+        "noEnd": "Sans date de fin",
+        "until": "Jusqu’au {date}",
+        "other": "Autre"
+      },
+      "column": {
+        "name": "Nom",
+        "status": "Statut",
+        "budget": "Budget",
+        "spendCap": "Plafond de dépenses",
+        "schedule": "Calendrier",
+        "bid": "Enchère",
+        "review": "Examen",
+        "lastSynced": "Dernière synchronisation"
+      },
+      "row": {
+        "expand": "Afficher le contenu de {name}",
+        "collapse": "Masquer le contenu de {name}",
+        "accessLost": "accès perdu",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Impossible de charger ceci.",
+        "showMore": "Afficher plus ({shown} sur {total} {noun})"
+      },
+      "error": {
+        "title": "Impossible de charger la liste",
+        "body": "Vérifiez votre connexion et réessayez."
+      },
+      "firstSync": {
+        "title": "Nous copions vos publicités",
+        "body": "La première synchronisation de vos comptes publicitaires n’est pas terminée. Les campagnes, ensembles de publicités et publicités apparaîtront ici à la fin."
+      },
+      "empty": {
+        "title": "Aucune campagne pour le moment",
+        "body": "Connectez un compte publicitaire : ses campagnes, ensembles de publicités et publicités apparaîtront ici après la première synchronisation.",
+        "action": "Ouvrir les connexions"
+      },
+      "attention": "Certains comptes publicitaires ne sont pas entièrement synchronisés : cette liste peut être ancienne ou incomplète.",
+      "attentionLink": "Voir l’état de synchronisation",
+      "insideNote": "Ouvrir une ligne affiche tout son contenu, quels que soient les filtres ci-dessus.",
+      "review": {
+        "approved": "Approuvée",
+        "inReview": "En cours d’examen",
+        "rejected": "Refusée",
+        "limited": "Approuvée avec limites"
+      },
+      "bid": {
+        "lowestCost": "Coût le plus bas",
+        "bidCap": "Plafond d’enchère",
+        "costCap": "Plafond de coût",
+        "minRoas": "ROAS minimum"
+      },
+      "views": {
+        "trigger": "Vues",
+        "save": "Enregistrer la vue actuelle…",
+        "shared": "Vues partagées",
+        "personal": "Mes vues",
+        "showMore": "Afficher plus ({shown} sur {total})",
+        "loadError": "Impossible de charger les vues. Réessayez.",
+        "saved": "Vue enregistrée",
+        "renamed": "Vue renommée",
+        "updated": "Vue mise à jour avec les réglages actuels",
+        "deleted": "Vue supprimée",
+        "ignored": "« {name} » est ouverte, mais une partie ne s’applique plus et a été ajustée : {parts}.",
+        "accountGone": "Le compte publicitaire {account} n’est plus listé (déconnecté, non sélectionné ou masqué). Rien ne correspond tant que vous ne changez pas le filtre.",
+        "part": {
+          "level": "niveau",
+          "network": "réseau",
+          "adAccountId": "compte publicitaire",
+          "status": "statut",
+          "q": "recherche",
+          "sort": "tri",
+          "direction": "sens du tri",
+          "columns": "colonnes"
+        },
+        "columns": {
+          "trigger": "Colonnes",
+          "label": "Colonnes affichées"
+        },
+        "dialog": {
+          "saveTitle": "Enregistrer la vue actuelle",
+          "editTitle": "Modifier la vue",
+          "description": "Une vue mémorise le niveau, les filtres, le tri et les colonnes actuels.",
+          "shared": "Partager avec toutes les personnes qui voient Publicités",
+          "sharedHint": "Les membres qui gèrent les publicités pourront la renommer, la mettre à jour ou la supprimer.",
+          "personalHint": "Vous seul verrez cette vue."
+        },
+        "manage": {
+          "open": "Gérer les vues…",
+          "title": "Gérer les vues",
+          "description": "Renommez, mettez à jour ou supprimez vos vues et les vues partagées que vous pouvez modifier.",
+          "rename": "Modifier",
+          "update": "Utiliser les réglages actuels",
+          "readOnly": "Seuls les membres qui gèrent les publicités peuvent modifier cette vue.",
+          "sharedBadge": "Partagée",
+          "personalBadge": "Personnelle"
+        },
+        "delete": {
+          "title": "Supprimer « {name} » ?",
+          "bodyShared": "Elle disparaîtra pour toutes les personnes qui voient Publicités.",
+          "bodyPersonal": "La vue sera supprimée. La liste affichée reste inchangée."
+        },
+        "errors": {
+          "nameTaken": "Une vue portant ce nom existe déjà dans cette liste.",
+          "manageRequired": "Seuls les membres qui gèrent les publicités peuvent modifier une vue partagée.",
+          "changed": "Quelqu’un a modifié cette vue entre-temps. La liste a été rechargée : vérifiez puis réessayez.",
+          "notFound": "Cette vue n’existe plus.",
+          "generic": "Impossible d’enregistrer la vue. Réessayez."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Pourquoi ne diffuse-t-elle pas ?",
+      "triggerAria": "Pourquoi {name} ne diffuse-t-il pas ?",
+      "title": "Pourquoi cet élément ne diffuse-t-il pas ?",
+      "loading": "Chargement des raisons",
+      "listLabel": "Raisons, les plus importantes d'abord",
+      "error": {
+        "title": "Impossible de charger les raisons",
+        "body": "Un problème est survenu. Réessayez."
+      },
+      "verdict": {
+        "notDelivering": "Il ne diffuse pas. Voici ce que nous avons trouvé :",
+        "noReasonFound": "Rien de ce que nous avons enregistré ne l'arrête, il est peut-être en diffusion. Sinon, vérifiez dans le gestionnaire de publicités."
+      },
+      "asOf": "D'après la dernière synchronisation de votre compte publicitaire, {date}. Rien n'est demandé au réseau maintenant.",
+      "neverSynced": "Pas encore synchronisé.",
+      "severity": {
+        "blocking": "Bloque la diffusion",
+        "warning": "Peut affecter la diffusion",
+        "info": "Remarque"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campagne : {name}} other {Campagne}}",
+        "adSet": "{hasName, select, yes {Ensemble de publicités : {name}} other {Ensemble de publicités}}",
+        "adGroup": "{hasName, select, yes {Groupe d'annonces : {name}} other {Groupe d'annonces}}",
+        "ad": "{hasName, select, yes {Publicité : {name}} other {Publicité}}",
+        "account": "{hasName, select, yes {Compte publicitaire : {name}} other {Compte publicitaire}}"
+      },
+      "detail": {
+        "notStarted": "Commence {date}",
+        "ended": "Terminé {date}"
+      },
+      "reason": {
+        "deleted": "Supprimé",
+        "archived": "Archivé",
+        "unlisted": "Le réseau ne le liste plus",
+        "switchedOff": "Désactivé",
+        "pausedAbove": "Désactivé par une campagne ou un ensemble au-dessus",
+        "childrenOff": "Tout ce qu'il contient est désactivé",
+        "rejected": "Refusé à la vérification",
+        "inReview": "En cours de vérification",
+        "partlyApproved": "Approuvé en partie seulement",
+        "hasIssues": "Le réseau signale un problème",
+        "billingInfoMissing": "Informations de facturation manquantes",
+        "accountDisabled": "Le compte publicitaire est désactivé",
+        "accountClosed": "Le compte publicitaire est fermé",
+        "accessLost": "Nous avons perdu l'accès au compte publicitaire",
+        "balanceTooLow": "Le solde du compte publicitaire est trop bas",
+        "notStarted": "Pas encore commencé",
+        "ended": "Terminé",
+        "budgetUsedUp": "Le budget est épuisé",
+        "learning": "En phase d'apprentissage",
+        "budgetLimited": "Le budget limite la fréquence de diffusion",
+        "syncStale": "Notre copie est peut-être périmée",
+        "noStoredDetail": "Le réseau signale un état que nous ne pouvons pas expliquer ici"
+      },
+      "action": {
+        "switchOn": "Réactivez-le quand vous voulez qu'il diffuse.",
+        "fixReview": "Ouvrez-le dans le gestionnaire de publicités, lisez le motif de la vérification, modifiez-le et renvoyez-le en vérification.",
+        "waitReview": "Attendez que le réseau termine la vérification.",
+        "details": "Ouvrez-le dans le gestionnaire de publicités pour voir ce que signale le réseau.",
+        "billing": "Ajoutez un moyen de paiement dans le gestionnaire de publicités.",
+        "account": "Contactez l'assistance du réseau ou utilisez un autre compte publicitaire.",
+        "balance": "Ajoutez des fonds au compte publicitaire.",
+        "reconnect": "Reconnectez le compte publicitaire dans Connexions.",
+        "schedule": "Modifiez le calendrier dans le gestionnaire de publicités s'il doit diffuser maintenant.",
+        "budget": "Augmentez le budget ou attendez la période suivante.",
+        "deleted": "Il ne peut plus diffuser. Créez-en un nouveau si besoin.",
+        "archived": "Restaurez-le dans le gestionnaire de publicités pour qu'il rediffuse.",
+        "unlisted": "Vérifiez-le dans le gestionnaire de publicités : il est peut-être archivé ou supprimé.",
+        "learning": "Évitez les gros changements pendant l'apprentissage.",
+        "sync": "Synchronisez de nouveau le compte publicitaire, puis regardez encore."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nom du compte publicitaire",

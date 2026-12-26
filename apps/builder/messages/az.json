@@ -5080,10 +5080,212 @@
       "trackingLinks": "İzləmə linkləri"
     },
     "soon": {
-      "campaigns": "Kampaniyaları, reklam qruplarını və reklamları bir yerdə görün; onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
       "creatives": "Şəkil, video və reklam kreativləri kitabxanası, hər yerləşdirmə üçün önbaxışla.",
       "audiences": "Auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları yaradın.",
       "automationRules": "Göstərici həddi keçəndə reklamları dayandırın və ya büdcəni dəyişin, reklam rədd edildikdə və ya büdcəsi bitdikdə xəbərdarlıq alın."
+    },
+    "campaigns": {
+      "tabsLabel": "Reklam bölmələri",
+      "search": "Ad və ya ID ilə axtar",
+      "caption": "Kampaniyalar, reklam dəstləri və reklamlar",
+      "filters": {
+        "account": "Reklam hesabı",
+        "allAccounts": "Bütün reklam hesabları",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Artıq siyahıda yoxdur"
+      },
+      "unlistedHint": "Reklam şəbəkəsi son sinxronizasiyamızdan bəri bunu artıq siyahıya salmır. Orada arxivlənmiş və ya silinmiş ola bilər.",
+      "cell": {
+        "noneOrNotReported": "Təyin edilməyib və ya reklam şəbəkəsi son sinxronizasiyada bildirməyib.",
+        "perDay": "{amount} / gün",
+        "total": "Cəmi {amount}",
+        "shared": "Ümumi büdcə",
+        "sharedBy": "{count, plural, one {# kampaniya ilə paylaşılır} other {# kampaniya ilə paylaşılır}}",
+        "noEnd": "Bitmə tarixi yoxdur",
+        "until": "{date} tarixinədək",
+        "other": "Digər"
+      },
+      "column": {
+        "name": "Ad",
+        "status": "Status",
+        "budget": "Büdcə",
+        "spendCap": "Xərc limiti",
+        "schedule": "Cədvəl",
+        "bid": "Təklif",
+        "review": "Yoxlama",
+        "lastSynced": "Son sinxronizasiya"
+      },
+      "row": {
+        "expand": "{name} daxilindəkiləri göstər",
+        "collapse": "{name} daxilindəkiləri gizlət",
+        "accessLost": "giriş itirilib",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Bu yüklənə bilmədi.",
+        "showMore": "Daha çox göstər ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Siyahı yüklənə bilmədi",
+        "body": "Bağlantını yoxla və yenidən cəhd et."
+      },
+      "firstSync": {
+        "title": "Reklamların kopyalanır",
+        "body": "Reklam hesablarının ilk sinxronizasiyası hələ bitməyib. Bitəndə kampaniyalar, reklam dəstləri və reklamlar burada görünəcək."
+      },
+      "empty": {
+        "title": "Hələ kampaniya yoxdur",
+        "body": "Reklam hesabı qoş; ilk sinxronizasiyadan sonra onun kampaniyaları, reklam dəstləri və reklamları burada görünəcək.",
+        "action": "Bağlantıları aç"
+      },
+      "attention": "Bəzi reklam hesabları tam sinxronlaşdırılmayıb, ona görə bu siyahı köhnə və ya natamam ola bilər.",
+      "attentionLink": "Sinxronizasiya statusuna bax",
+      "insideNote": "Sətri açmaq, yuxarıdakı filtrlərdən asılı olmayaraq, içindəki hər şeyi göstərir.",
+      "review": {
+        "approved": "Təsdiqləndi",
+        "inReview": "Yoxlanılır",
+        "rejected": "Rədd edildi",
+        "limited": "Məhdudiyyətlərlə təsdiqləndi"
+      },
+      "bid": {
+        "lowestCost": "Ən aşağı xərc",
+        "bidCap": "Təklif limiti",
+        "costCap": "Xərc limiti",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Görünüşlər",
+        "save": "Cari görünüşü saxla…",
+        "shared": "Paylaşılan görünüşlər",
+        "personal": "Mənim görünüşlərim",
+        "showMore": "Daha çox göstər ({total} içindən {shown})",
+        "loadError": "Görünüşlər yüklənmədi. Yenidən cəhd edin.",
+        "saved": "Görünüş saxlanıldı",
+        "renamed": "Görünüşün adı dəyişdirildi",
+        "updated": "Görünüş cari ayarlarla yeniləndi",
+        "deleted": "Görünüş silindi",
+        "ignored": "“{name}” açıldı, lakin bir hissəsi artıq keçərli deyil və tənzimləndi: {parts}.",
+        "accountGone": "{account} reklam hesabı artıq siyahıda yoxdur (əlaqə kəsilib, seçilməyib və ya gizlədilib). Filtri dəyişənə qədər heç nə uyğun gəlmir.",
+        "part": {
+          "level": "səviyyə",
+          "network": "şəbəkə",
+          "adAccountId": "reklam hesabı",
+          "status": "status",
+          "q": "axtarış",
+          "sort": "çeşidləmə",
+          "direction": "çeşidləmə istiqaməti",
+          "columns": "sütunlar"
+        },
+        "columns": {
+          "trigger": "Sütunlar",
+          "label": "Göstərilən sütunlar"
+        },
+        "dialog": {
+          "saveTitle": "Cari görünüşü saxla",
+          "editTitle": "Görünüşü redaktə et",
+          "description": "Görünüş hazırda istifadə etdiyiniz səviyyəni, filtrləri, çeşidləməni və sütunları yadda saxlayır.",
+          "shared": "Reklamları görə bilən hər kəslə paylaş",
+          "sharedHint": "Reklamları idarə edən üzvlər onun adını dəyişə, onu yeniləyə və ya silə bilər.",
+          "personalHint": "Bu görünüşü yalnız siz görürsünüz."
+        },
+        "manage": {
+          "open": "Görünüşləri idarə et…",
+          "title": "Görünüşləri idarə et",
+          "description": "Görünüşlərinizin və dəyişməyə icazəniz olan paylaşılan görünüşlərin adını dəyişin, yeniləyin və ya silin.",
+          "rename": "Redaktə et",
+          "update": "Cari ayarlardan istifadə et",
+          "readOnly": "Bu görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "sharedBadge": "Paylaşılan",
+          "personalBadge": "Şəxsi"
+        },
+        "delete": {
+          "title": "“{name}” silinsin?",
+          "bodyShared": "Reklamları görə bilən hər kəs üçün yox olacaq.",
+          "bodyPersonal": "Görünüş silinəcək. Ekrandakı siyahı olduğu kimi qalır."
+        },
+        "errors": {
+          "nameTaken": "Bu siyahıda eyni adlı görünüş artıq var.",
+          "manageRequired": "Paylaşılan görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "changed": "Kimsə bu arada bu görünüşü dəyişdi. Siyahı yenidən yükləndi: yoxlayıb yenidən cəhd edin.",
+          "notFound": "Bu görünüş artıq mövcud deyil.",
+          "generic": "Görünüş saxlanıla bilmədi. Yenidən cəhd edin."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Niyə işləmir?",
+      "triggerAria": "{name} niyə işləmir?",
+      "title": "Bu niyə işləmir?",
+      "loading": "Səbəblər yüklənir",
+      "listLabel": "Səbəblər, ən vacibi əvvəl",
+      "error": {
+        "title": "Səbəblər yüklənə bilmədi",
+        "body": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "verdict": {
+        "notDelivering": "Göstərilmir. Tapdıqlarımız:",
+        "noReasonFound": "Saxladığımız heç nə onu dayandırmır, ona görə işləyə bilər. İşləmirsə, reklam menecerində yoxlayın."
+      },
+      "asOf": "Reklam hesabınızın son sinxronizasiyasına əsasən, {date}. İndi şəbəkədən heç nə tələb olunmur.",
+      "neverSynced": "Hələ sinxronlaşdırılmayıb.",
+      "severity": {
+        "blocking": "Göstərilməni dayandırır",
+        "warning": "Göstərilməyə təsir edə bilər",
+        "info": "Qeyd"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampaniya: {name}} other {Kampaniya}}",
+        "adSet": "{hasName, select, yes {Reklam dəsti: {name}} other {Reklam dəsti}}",
+        "adGroup": "{hasName, select, yes {Reklam qrupu: {name}} other {Reklam qrupu}}",
+        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
+        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
+      },
+      "detail": {
+        "notStarted": "Başlayır {date}",
+        "ended": "Bitdi {date}"
+      },
+      "reason": {
+        "deleted": "Silinib",
+        "archived": "Arxivləşdirilib",
+        "unlisted": "Şəbəkə artıq siyahıya salmır",
+        "switchedOff": "Söndürülüb",
+        "pausedAbove": "Üstündəki kampaniya və ya reklam dəsti tərəfindən söndürülüb",
+        "childrenOff": "İçindəki hər şey söndürülüb",
+        "rejected": "Yoxlamada rədd edildi",
+        "inReview": "Yoxlamadadır",
+        "partlyApproved": "Yalnız qismən təsdiqlənib",
+        "hasIssues": "Şəbəkə problem bildirir",
+        "billingInfoMissing": "Ödəniş məlumatları çatışmır",
+        "accountDisabled": "Reklam hesabı deaktiv edilib",
+        "accountClosed": "Reklam hesabı bağlanıb",
+        "accessLost": "Reklam hesabına girişi itirdik",
+        "balanceTooLow": "Reklam hesabının balansı çox azdır",
+        "notStarted": "Hələ başlamayıb",
+        "ended": "Bitib",
+        "budgetUsedUp": "Büdcə tükənib",
+        "learning": "Öyrənmə mərhələsindədir",
+        "budgetLimited": "Büdcə göstərilmə tezliyini məhdudlaşdırır",
+        "syncStale": "Surətimiz köhnə ola bilər",
+        "noStoredDetail": "Şəbəkə burada izah edə bilmədiyimiz vəziyyət bildirir"
+      },
+      "action": {
+        "switchOn": "İşləməsini istəyəndə yenidən aktivləşdirin.",
+        "fixReview": "Reklam menecerində açın, yoxlama səbəbini oxuyun, dəyişin və yenidən yoxlamaya göndərin.",
+        "waitReview": "Şəbəkənin yoxlamanı bitirməsini gözləyin.",
+        "details": "Şəbəkənin nə bildirdiyini görmək üçün reklam menecerində açın.",
+        "billing": "Reklam menecerində ödəniş üsulu əlavə edin.",
+        "account": "Şəbəkənin dəstəyi ilə əlaqə saxlayın və ya başqa reklam hesabı istifadə edin.",
+        "balance": "Reklam hesabına vəsait əlavə edin.",
+        "reconnect": "Reklam hesabını Əlaqələr bölməsində yenidən qoşun.",
+        "schedule": "İndi işləməlidirsə, reklam menecerində cədvəli dəyişin.",
+        "budget": "Büdcəni artırın və ya növbəti dövrü gözləyin.",
+        "deleted": "Daha işləyə bilməz. Hələ lazımdırsa, yenisini yaradın.",
+        "archived": "Yenidən işləməsi üçün reklam menecerində bərpa edin.",
+        "unlisted": "Reklam menecerində yoxlayın: arxivləşdirilmiş və ya silinmiş ola bilər.",
+        "learning": "Öyrənərkən böyük dəyişikliklərdən çəkinin.",
+        "sync": "Reklam hesabını yenidən sinxronlaşdırın, sonra yenidən baxın."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",

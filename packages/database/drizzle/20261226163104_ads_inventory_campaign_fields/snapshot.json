@@ -1,0 +1,285 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "339551e9-b519-4c81-acfd-28881d49a4de",
+  "prevIds": [
+    "b397f2d3-b0da-45a3-bb29-b7232f8fffd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingAd",
+        "observedAt"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingAd.observedAt",
+        "n|col|public.AdvertisingAd.observedAt",
+        "e|col|public.AdvertisingAd.observedAt"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingAdSet",
+        "bidAmount"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingAdSet.bidAmount",
+        "n|col|public.AdvertisingAdSet.bidAmount",
+        "e|col|public.AdvertisingAdSet.bidAmount"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingAdSet",
+        "observedAt"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingAdSet.observedAt",
+        "n|col|public.AdvertisingAdSet.observedAt",
+        "e|col|public.AdvertisingAdSet.observedAt"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAdSet",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingCampaign",
+        "observedAt"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingCampaign.observedAt",
+        "n|col|public.AdvertisingCampaign.observedAt",
+        "e|col|public.AdvertisingCampaign.observedAt"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingCampaign",
+        "bidStrategy"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingCampaign.bidStrategy",
+        "n|col|public.AdvertisingCampaign.bidStrategy",
+        "e|col|public.AdvertisingCampaign.bidStrategy"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingCampaign",
+        "budgetKey"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingCampaign.budgetKey",
+        "n|col|public.AdvertisingCampaign.budgetKey",
+        "e|col|public.AdvertisingCampaign.budgetKey"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingCampaign",
+        "isBudgetShared"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingCampaign.isBudgetShared",
+        "n|col|public.AdvertisingCampaign.isBudgetShared",
+        "e|col|public.AdvertisingCampaign.isBudgetShared"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdvertisingCampaign",
+        "budgetReferenceCount"
+      ],
+      "writes": [
+        "s|col|public.AdvertisingCampaign.budgetReferenceCount",
+        "n|col|public.AdvertisingCampaign.budgetReferenceCount",
+        "e|col|public.AdvertisingCampaign.budgetReferenceCount"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingCampaign",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "observedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "bidAmount",
+        "type": "numeric(38,9)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAdSet",
+        "name": "observedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "observedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "bidStrategy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "budgetKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "isBudgetShared",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingCampaign",
+        "name": "budgetReferenceCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
