@@ -13,6 +13,7 @@ import {
   type ActivationGuard,
   checkRaise,
   countRaise,
+  releaseActivation,
   settleActivation,
 } from "./activation"
 import { type ChangeContext, decideChange } from "./entity-change-decision"
@@ -110,6 +111,14 @@ export async function sendEntityRow(
   let countedRaise: Extract<ActivationGuard, { kind: "proceed" }> | null = null
   const hooks: AdsEntityChangeHooks = {
     decide: async (live) => {
+      // The writer decides twice (on the first read, then again under the
+      // object's slot). A raise counted by the first decision is taken back
+      // before the second one judges and counts it, so the ledger holds only
+      // the final decision and a later refusal can still release it.
+      if (countedRaise) {
+        await releaseActivation({ workspaceId, guard: countedRaise })
+        countedRaise = null
+      }
       const { decision, raise } = await decideChange(
         { ...context, confirmSpend: request.confirmSpend },
         live,

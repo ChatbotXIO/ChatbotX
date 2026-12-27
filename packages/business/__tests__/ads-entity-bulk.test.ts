@@ -33,6 +33,7 @@ vi.mock("../src/ads-entity-management/activation", () => ({
     guard: { kind: "proceed", counted: [] },
   }),
   settleActivation: async () => undefined,
+  releaseActivation: async () => undefined,
 }))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },

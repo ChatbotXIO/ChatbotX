@@ -23,16 +23,19 @@ const meta = vi.hoisted(() => ({
   audit: vi.fn(),
   rails: { current: null as null | Record<string, unknown> },
   saveRails: vi.fn(),
+  countRaise: vi.fn(async (..._args: unknown[]) => ({
+    kind: "counted",
+    guard: { kind: "proceed", counted: [] },
+  })),
+  releaseActivation: vi.fn(async (..._args: unknown[]) => undefined),
 }))
 
 // The 24-hour ledger of a raise is covered on a real database in integration/ads-activation-guard-db.test.ts.
 vi.mock("../src/ads-entity-management/activation", () => ({
   checkRaise: async () => null,
-  countRaise: async () => ({
-    kind: "counted",
-    guard: { kind: "proceed", counted: [] },
-  }),
+  countRaise: (...args: unknown[]) => meta.countRaise(...args),
   settleActivation: async () => undefined,
+  releaseActivation: (...args: unknown[]) => meta.releaseActivation(...args),
 }))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
@@ -265,6 +268,8 @@ beforeEach(() => {
   recordFieldsInInventory.mockClear()
   meta.audit.mockReset().mockResolvedValue(true)
   meta.rails.current = null
+  meta.countRaise.mockClear()
+  meta.releaseActivation.mockClear()
   mocks.sources.current = sourcesOf({ accounts: [account("act_1")] })
   campaigns.clear()
   adSets.clear()
@@ -393,6 +398,35 @@ describe("budget", () => {
     expect(changeFake.requests[0]?.rows.get(0)).toMatchObject({
       field: "dailyBudget",
     })
+  })
+
+  test("a raise is counted once: the count of the first decision is taken back before the decision under the slot counts it again", async () => {
+    const first = {
+      kind: "proceed",
+      counted: [{ resourceKey: "first", contributors: [AD_SET.id] }],
+    }
+    const second = {
+      kind: "proceed",
+      counted: [{ resourceKey: "second", contributors: [AD_SET.id] }],
+    }
+    meta.countRaise
+      .mockResolvedValueOnce({ kind: "counted", guard: first })
+      .mockResolvedValueOnce({ kind: "counted", guard: second })
+
+    const { result } = await previewAndApply(
+      AD_SET,
+      change({ kind: "budget", amount: "60" }),
+    )
+
+    expect(result).toMatchObject({ outcome: "updated" })
+    expect(meta.countRaise).toHaveBeenCalledTimes(2)
+    expect(meta.releaseActivation).toHaveBeenCalledTimes(1)
+    expect(meta.releaseActivation.mock.calls[0]?.[0]).toMatchObject({
+      guard: first,
+    })
+    expect(meta.releaseActivation.mock.invocationCallOrder[0]).toBeLessThan(
+      meta.countRaise.mock.invocationCallOrder[1] ?? 0,
+    )
   })
 
   test("a whole-unit currency takes whole numbers and sends them as they are; decimals are refused, never rounded", async () => {
