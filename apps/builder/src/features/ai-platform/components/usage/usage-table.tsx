@@ -14,8 +14,9 @@ import {
 } from "@chatbotx.io/ui/components/ui/table"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import { Loader2Icon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { grossMargin } from "../../lib/margin"
+import { formatCredits } from "../../lib/transaction-format"
 import { microToUsd } from "../../lib/usd"
 
 const COLUMN_COUNT = 11
@@ -44,6 +45,7 @@ export function UsageTable({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
 
   return (
     <div className="flex flex-col gap-3">
@@ -144,7 +146,7 @@ export function UsageTable({
                     ${microToUsd(row.costMicroUsd)}
                   </TableCell>
                   <TableCell className="text-end font-mono">
-                    {row.creditsCharged}
+                    {formatCredits(locale, row.creditsCharged)}
                   </TableCell>
                   <TableCell
                     className={cn(

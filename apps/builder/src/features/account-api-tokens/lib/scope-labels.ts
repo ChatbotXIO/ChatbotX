@@ -7,6 +7,7 @@ export const ACCOUNT_TOKEN_SCOPE_ORDER: AccountApiTokenScope[] = [
   "workspaces:rename",
   "workspaces:delete",
   "workspace_data",
+  "ai_credit_usage",
 ]
 
 type Translate = (key: string) => string
@@ -25,6 +26,8 @@ export const accountScopeLabel = (
       return t("scopes.rename")
     case "workspaces:delete":
       return t("scopes.delete")
+    case "ai_credit_usage":
+      return t("scopes.aiCreditUsage")
     default:
       return t("scopes.workspaceData")
   }

@@ -144,6 +144,11 @@ describe("Generate Text on the AI Platform", () => {
       status: "success",
       result: null,
     })
+    expect(mocks.createPlatformLanguageModel).toHaveBeenCalledWith({
+      workspaceId: "workspace-1",
+      modelId: "",
+      step: { stepType: "aiGenerateText" },
+    })
     expect(mocks.streamText).toHaveBeenCalledWith(
       expect.objectContaining({ model: "platform-model" }),
     )

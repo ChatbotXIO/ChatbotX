@@ -170,6 +170,19 @@ const lacksChatModel = (
  * configuration it edits.
  */
 class AiPlatformCredentialService {
+  /** Account UI availability for a server-resolved tenant; no reseller fallback. */
+  async hasActiveProvider(tenantId: string): Promise<boolean> {
+    const owner = await resolveAiPlatformKeyOwner(tenantId)
+    if (!owner.ok) {
+      return false
+    }
+    const provider =
+      await platformAiCredentialRepository.findActiveProviderByOwner(
+        owner.userId,
+      )
+    return platformAiProviders.safeParse(provider).success
+  }
+
   /** Read keys, pricing and model aliases from one committed snapshot. */
   activeConfiguration(userId: PlatformAiCredentialOwner) {
     return db.transaction(
@@ -357,6 +370,40 @@ class AiPlatformCredentialService {
         tx,
       )
       if (!removed) {
+        throw new AiPlatformError("configurationChanged")
+      }
+    })
+  }
+
+  /** Deactivate the confirmed configuration without deleting its key or models. */
+  async deactivateProvider(props: {
+    scope: AiPlatformScope
+    provider: PlatformAiProvider
+    expectedVersion: string
+  }): Promise<void> {
+    const userId = credentialOwnerOf(props.scope)
+    const provider = platformAiProviders.parse(props.provider)
+    await db.transaction(async (tx) => {
+      await platformAiCatalogEntryRepository.lockOwner(userId, tx)
+      const row = await platformAiCredentialRepository.findByOwnerProvider(
+        { userId, provider },
+        tx,
+      )
+      if (!row?.secret) {
+        throw new AiPlatformError("keyNotFound")
+      }
+      if (
+        !row.isActive ||
+        (await keyVersionOf(row)) !== props.expectedVersion
+      ) {
+        throw new AiPlatformError("configurationChanged")
+      }
+      if (
+        !(await platformAiCredentialRepository.deactivate(
+          { userId, provider },
+          tx,
+        ))
+      ) {
         throw new AiPlatformError("configurationChanged")
       }
     })

@@ -5,6 +5,7 @@ import { type HomeTab, homeTabs } from "../schema/home-search-params"
 const HOME_TAB_HREFS = {
   workspaces: "/",
   templates: "/?tab=templates",
+  "ai-credit": "/?tab=ai-credit",
 } as const satisfies Record<HomeTab, string>
 
 /** The id of a tab's link, which the tab's content region points back to. */
@@ -16,7 +17,8 @@ type HomeTabsProps = {
   navLabel: string
   labels: Record<HomeTab, string>
   /** The number shown next to each tab label. */
-  counts: Record<HomeTab, number>
+  counts: Partial<Record<HomeTab, number>>
+  visibleTabs?: readonly HomeTab[]
 }
 
 /**
@@ -29,10 +31,14 @@ export function HomeTabs({
   navLabel,
   labels,
   counts,
+  visibleTabs = homeTabs,
 }: HomeTabsProps) {
   return (
-    <nav aria-label={navLabel} className="flex items-baseline gap-5">
-      {homeTabs.map((tab) => {
+    <nav
+      aria-label={navLabel}
+      className="flex flex-wrap items-baseline gap-x-5 gap-y-3"
+    >
+      {visibleTabs.map((tab) => {
         const isActive = tab === activeTab
         return (
           <Link
@@ -49,9 +55,11 @@ export function HomeTabs({
             scroll={false}
           >
             {labels[tab]}
-            <span className="ms-2 font-medium text-muted-foreground text-sm tabular-nums">
-              {counts[tab]}
-            </span>
+            {counts[tab] !== undefined && (
+              <span className="ms-2 font-medium text-muted-foreground text-sm tabular-nums">
+                {counts[tab]}
+              </span>
+            )}
           </Link>
         )
       })}

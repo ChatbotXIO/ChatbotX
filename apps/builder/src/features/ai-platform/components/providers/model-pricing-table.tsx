@@ -68,10 +68,11 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { Fragment, useEffect, useId, useMemo, useState } from "react"
 import { toast } from "sonner"
+import { formatAiCredit } from "@/lib/ai-credit-format"
 import { saveAiPlatformModelsAction } from "../../actions/save-models.action"
 import {
   capabilityKeys,
@@ -846,10 +847,17 @@ function ModelRow({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
   const pricing = row.removed ? undefined : pricingOf(row)
   const retiring = retiringModelDate(row.retiresAt)
   const blocked = pricing && pricingBlock(row, pricing)
   const invalid = row.enabled && !pricing
+  const hasBillingUnitSelector = row.group === "speech" || row.group === "image"
+  const priceCellLayout = cn(
+    "grid gap-1",
+    hasBillingUnitSelector &&
+      "grid-rows-[1.25rem_2rem] [&>:last-child]:row-start-2",
+  )
   const fixedUnit = !row.embedding && row.type !== "token"
   const inputKey = fixedUnit ? "perCall" : "input"
   const usd = (value: number) =>
@@ -948,58 +956,62 @@ function ModelRow({
         </div>
       </TableCell>
       <TableCell>
-        {(row.group === "speech" || row.group === "image") && (
-          <select
-            aria-label={`${row.label} · ${t("aiPlatform.models.billingUnit")}`}
-            className="bg-transparent text-xs"
-            disabled={row.removed}
-            onChange={(event) =>
-              onChange({
-                type: event.target.value as ChargeType,
-                input: "",
-                output: "",
-                perCall: "",
-              })
-            }
-            value={row.type}
-          >
-            <option value="token">{t("aiPlatform.models.unitPer1M")}</option>
-            <option value="perCall">
-              {t("aiPlatform.models.unitPerCall")}
-            </option>
-            {(row.type === "perMinute" ||
-              (row.provider === "openai" &&
-                row.providerModel === "gpt-transcribe" &&
-                row.capabilities.includes("speechToText"))) && (
-              <option value="perMinute">
-                {t("aiPlatform.models.unitPerMinute")}
+        <div className={priceCellLayout}>
+          {hasBillingUnitSelector && (
+            <select
+              aria-label={`${row.label} · ${t("aiPlatform.models.billingUnit")}`}
+              className="ms-auto h-5 max-w-full bg-transparent text-muted-foreground text-xs"
+              disabled={row.removed}
+              onChange={(event) =>
+                onChange({
+                  type: event.target.value as ChargeType,
+                  input: "",
+                  output: "",
+                  perCall: "",
+                })
+              }
+              value={row.type}
+            >
+              <option value="token">{t("aiPlatform.models.unitPer1M")}</option>
+              <option value="perCall">
+                {t("aiPlatform.models.unitPerCall")}
               </option>
-            )}
-          </select>
-        )}
-        <PriceInput
-          label={inputLabels[row.type]}
-          onChange={(value) => onChange({ [inputKey]: value })}
-          row={row}
-          value={row[inputKey]}
-        />
+              {(row.type === "perMinute" ||
+                (row.provider === "openai" &&
+                  row.providerModel === "gpt-transcribe" &&
+                  row.capabilities.includes("speechToText"))) && (
+                <option value="perMinute">
+                  {t("aiPlatform.models.unitPerMinute")}
+                </option>
+              )}
+            </select>
+          )}
+          <PriceInput
+            label={inputLabels[row.type]}
+            onChange={(value) => onChange({ [inputKey]: value })}
+            row={row}
+            value={row[inputKey]}
+          />
+        </div>
       </TableCell>
       <TableCell>
-        {fixedUnit || row.embedding ? (
-          <span
-            aria-hidden="true"
-            className="ms-auto flex h-8 w-24 items-center justify-end rounded-md border border-dashed px-3 text-muted-foreground"
-          >
-            —
-          </span>
-        ) : (
-          <PriceInput
-            label={t("aiPlatform.models.outputPer1M")}
-            onChange={(value) => onChange({ output: value })}
-            row={row}
-            value={row.output}
-          />
-        )}
+        <div className={priceCellLayout}>
+          {fixedUnit || row.embedding ? (
+            <span
+              aria-hidden="true"
+              className="ms-auto flex h-8 w-24 items-center justify-end rounded-md border border-dashed px-3 text-muted-foreground"
+            >
+              —
+            </span>
+          ) : (
+            <PriceInput
+              label={t("aiPlatform.models.outputPer1M")}
+              onChange={(value) => onChange({ output: value })}
+              row={row}
+              value={row.output}
+            />
+          )}
+        </div>
       </TableCell>
       <TableCell className="text-end font-semibold text-primary tabular-nums">
         {sellInput === undefined ? "—" : usd(sellInput)}
@@ -1034,9 +1046,10 @@ function ModelRow({
               {" → "}
               <strong className="text-primary">
                 {t("aiPlatform.models.exampleCredits", {
-                  credits: format.number(Number(exampleCredits), {
-                    maximumFractionDigits: 3,
-                  }),
+                  credits:
+                    exampleCredits === undefined
+                      ? "—"
+                      : formatAiCredit(exampleCredits, locale),
                 })}
               </strong>
             </p>

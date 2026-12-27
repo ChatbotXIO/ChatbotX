@@ -42,7 +42,6 @@ const status: AiPlatformStatusResource = {
       creditPrice: { type: "perCall", perCall: 50 },
     },
   ],
-  credits: { limit: 100, used: 0, remaining: 100 },
 }
 
 test("adds a chat default automatically and preserves a saved model even when disabled", () => {

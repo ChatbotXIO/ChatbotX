@@ -84,6 +84,25 @@ const liveModelsOf = ({ userId, provider }: OwnerProvider) =>
   )
 
 class PlatformAiCredentialRepository {
+  /** Availability probe: never load secrets or join the model/pricing catalog. */
+  async findActiveProviderByOwner(
+    userId: PlatformAiCredentialOwner,
+    tx: DatabaseClient = db,
+  ): Promise<string | undefined> {
+    const [row] = await tx
+      .select({ provider: platformAiProviderModel.provider })
+      .from(platformAiProviderModel)
+      .where(
+        and(
+          ownerIs(userId),
+          eq(platformAiProviderModel.isActive, true),
+          isNotNull(platformAiProviderModel.secret),
+        ),
+      )
+      .limit(1)
+    return row?.provider
+  }
+
   /** The owner's active provider row, if any. */
   async findActiveByOwner(
     userId: PlatformAiCredentialOwner,
@@ -193,6 +212,21 @@ class PlatformAiCredentialRepository {
         .returning()
       return row
     })
+  }
+
+  /** Turn off only this provider; retain its key, models and prices. */
+  async deactivate(
+    props: OwnerProvider,
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await tx
+      .update(platformAiProviderModel)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(
+        and(ownerProviderIs(props), eq(platformAiProviderModel.isActive, true)),
+      )
+      .returning({ id: platformAiProviderModel.id })
+    return rows.length > 0
   }
 
   /**

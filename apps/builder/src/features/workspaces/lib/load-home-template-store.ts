@@ -92,6 +92,12 @@ const STORE_READERS: Record<
     catalog: null,
     openedTemplate: null,
   }),
+  "ai-credit": async ({ tenantId }) => ({
+    status: "ready",
+    templateCount: await templateStoreService.countPublished({ tenantId }),
+    catalog: null,
+    openedTemplate: null,
+  }),
   templates: ({ tenantId, templateKey }) =>
     templateKey
       ? readOpenedTemplate(tenantId, templateKey)

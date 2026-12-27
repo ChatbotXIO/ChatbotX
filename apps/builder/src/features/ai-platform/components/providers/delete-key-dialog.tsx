@@ -21,6 +21,7 @@ import { toast } from "sonner"
 import { DeleteCredentialDialog } from "@/features/platform-credentials/delete-credential-dialog"
 import { removeAiPlatformCredentialAction } from "../../actions/remove-credential.action"
 import type { AiPlatformScopeKind } from "../../schema/action"
+import { providerActionButtonProps } from "./provider-action-button"
 
 export function DeleteKeyDialog({
   scopeKind,
@@ -63,6 +64,7 @@ export function DeleteKeyDialog({
           })
         }
         triggerLabel={t("aiPlatform.provider.removeKey")}
+        triggerProps={providerActionButtonProps}
       />
     )
   }
@@ -71,7 +73,11 @@ export function DeleteKeyDialog({
     <AlertDialog>
       <AlertDialogTrigger
         render={
-          <Button size="sm" type="button" variant="outline">
+          <Button
+            {...providerActionButtonProps}
+            type="button"
+            variant="destructive"
+          >
             {t("aiPlatform.provider.removeKey")}
           </Button>
         }
