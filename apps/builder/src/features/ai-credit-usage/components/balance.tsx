@@ -27,7 +27,7 @@ export function AiCreditBalance({ compact = false }: { compact?: boolean }) {
       <div className="text-xs" role="alert">
         <p>{t("aiCreditUsage.balanceError")}</p>
         <Button onClick={() => balance.refetch()} size="sm" variant="ghost">
-          {t("actions.refresh")}
+          {t("aiCreditUsage.refresh")}
         </Button>
       </div>
     )

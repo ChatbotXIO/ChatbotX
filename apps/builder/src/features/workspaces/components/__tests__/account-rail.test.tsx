@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { NextIntlClientProvider } from "next-intl"
 import type React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -12,6 +14,7 @@ import {
   type Mock,
   vi,
 } from "vitest"
+import messages from "../../../../../messages/en.json"
 
 const translations: Record<string, string> = {
   "fields.language.label": "Language",
@@ -51,6 +54,20 @@ vi.mock("next/link", () => ({
 
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => translate,
+}))
+
+vi.mock("@/lib/orpc/query", () => ({
+  orpc: {
+    aiCreditUsageAPI: {
+      getBalance: {
+        queryOptions: () => ({
+          queryKey: ["ai-credit-balance"],
+          queryFn: async () => ({ limit: "100", used: "25", remaining: "75" }),
+          initialData: { limit: "100", used: "25", remaining: "75" },
+        }),
+      },
+    },
+  },
 }))
 
 vi.mock("@/features/tenant/utils", () => ({
@@ -100,6 +117,7 @@ const BASE_USER = { name: "Jane Doe", email: "jane@example.test", image: null }
 describe("account rail", () => {
   let container: HTMLDivElement
   let root: Root
+  let queryClient: QueryClient
 
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -108,10 +126,14 @@ describe("account rail", () => {
     container = document.createElement("div")
     document.body.append(container)
     root = createRoot(container)
+    queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
   })
 
   afterEach(() => {
     act(() => root.unmount())
+    queryClient.clear()
     container.remove()
   })
 
@@ -135,8 +157,18 @@ describe("account rail", () => {
       planName: props.planName,
       planStatus: props.planStatus,
     })
-    act(() => {
-      root.render(element)
+    await act(() => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <NextIntlClientProvider
+            locale="en"
+            messages={messages}
+            timeZone="UTC"
+          >
+            {element}
+          </NextIntlClientProvider>
+        </QueryClientProvider>,
+      )
     })
   }
 
@@ -158,6 +190,18 @@ describe("account rail", () => {
   it("renders the billing link on cloud edition", async () => {
     await render({ cloud: true })
     expect(findLink("/portal/billing")?.textContent).toContain("Billing")
+  })
+
+  it("links the compact credit balance to the personal report when billing is enabled", async () => {
+    await render({ cloud: true })
+    const link = findLink("/?tab=ai-credit")
+    expect(link?.textContent).toContain("AI Credit")
+    expect(link?.textContent).toContain("25 / 100")
+  })
+
+  it("hides the credit report shortcut when billing is disabled", async () => {
+    await render({ cloud: false })
+    expect(findLink("/?tab=ai-credit")).toBeUndefined()
   })
 
   it("puts a payment link next to the past-due message", async () => {

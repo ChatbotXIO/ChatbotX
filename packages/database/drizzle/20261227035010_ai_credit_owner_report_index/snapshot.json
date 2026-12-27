@@ -1,0 +1,82 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f9df30a8-5a7f-47ea-8213-c0126948f540",
+  "prevIds": [
+    "1c12cdac-2d88-44bd-a0b5-69ef0fe16552",
+    "dddb2875-80cb-4aee-bc88-aa46b5b3141e",
+    "6ee03687-6698-45ba-962c-ade7289aa01e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "PlatformAiCharge",
+        "PlatformAiCharge_owner_page_idx"
+      ],
+      "writes": [
+        "s|idx|public.PlatformAiCharge_owner_page_idx",
+        "n|idx|public.PlatformAiCharge_owner_page_idx",
+        "e|idx|public.PlatformAiCharge_owner_page_idx",
+        "n|rel|public.PlatformAiCharge_owner_page_idx"
+      ],
+      "reads": [
+        "n|tbl|public.PlatformAiCharge",
+        "n|sch|public",
+        "n|col|public.PlatformAiCharge.tenantId",
+        "n|col|public.PlatformAiCharge.ownerId",
+        "n|col|public.PlatformAiCharge.createdAt",
+        "n|col|public.PlatformAiCharge.callId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "PlatformAiCharge",
+        "name": "PlatformAiCharge_owner_page_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tenantId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "ownerId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "callId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

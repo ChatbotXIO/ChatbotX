@@ -91,9 +91,9 @@ test("media filters submit recorded keys; billing mode is absent and fee status 
     const feature =
       container.querySelectorAll<HTMLButtonElement>('[role="combobox"]')[1]
     await act(async () => feature?.click())
-    const options = [
-      ...document.querySelectorAll<HTMLElement>('[role="option"]'),
-    ]
+    const options = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="option"]'),
+    )
     expect(options.map((option) => option.textContent)).toEqual(
       expect.arrayContaining([
         "Image generation",
@@ -122,9 +122,9 @@ test("media filters submit recorded keys; billing mode is absent and fee status 
       to: "2026-12-27",
       feature: "aiGenerateImage",
     })
-    const advanced = [
-      ...container.querySelectorAll<HTMLButtonElement>("button"),
-    ].find((button) => button.textContent === "Advanced filters")
+    const advanced = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button"),
+    ).find((button) => button.textContent === "Advanced filters")
     await act(async () => advanced?.click())
     expect(container.textContent).toContain("Charge status")
     expect(container.textContent).toContain(
@@ -221,9 +221,9 @@ test("workspace choices remain available after applying a report filter and supp
       </QueryClientProvider>,
     )
   const clickButton = async (text: string) => {
-    const button = [
-      ...document.querySelectorAll<HTMLButtonElement>("button"),
-    ].find((node) => node.textContent === text)
+    const button = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("button"),
+    ).find((node) => node.textContent === text)
     expect(button).toBeDefined()
     await act(async () => button?.click())
   }
@@ -247,9 +247,9 @@ test("workspace choices remain available after applying a report filter and supp
       cursor: "21",
     })
     const select = async (text: string) => {
-      const option = [
-        ...document.querySelectorAll<HTMLElement>('[role="option"]'),
-      ].find((node) => node.textContent === text)
+      const option = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="option"]'),
+      ).find((node) => node.textContent === text)
       expect(option).toBeDefined()
       await act(async () => option?.click())
     }

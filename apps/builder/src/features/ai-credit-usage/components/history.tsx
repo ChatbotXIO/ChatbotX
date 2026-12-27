@@ -134,7 +134,7 @@ export function AiCreditDetail({
             <div role="alert">
               <p>{t("aiCreditUsage.loadError")}</p>
               <Button onClick={() => detail.refetch()} variant="outline">
-                {t("actions.refresh")}
+                {t("aiCreditUsage.refresh")}
               </Button>
             </div>
           )}

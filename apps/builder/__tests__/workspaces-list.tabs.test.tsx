@@ -61,6 +61,7 @@ async function renderList(options: RenderOptions = {}): Promise<HTMLElement> {
     templateCount: options.templateCount,
     isAtLimit: options.isAtLimit,
     templatesPanel: <div data-testid="templates-panel">catalog</div>,
+    aiCreditPanel: <div data-testid="ai-credit-panel">credit report</div>,
   })
   container = document.createElement("div")
   document.body.appendChild(container)
@@ -110,10 +111,43 @@ describe("WorkspacesList — Templates tab hidden", () => {
       isAtLimit: true,
     })
 
-    expect(el.querySelector("h2")?.textContent).toBe("billing.usage.workspaces")
+    expect(tabLink(el, "workspaces")?.getAttribute("aria-current")).toBe("page")
+    expect(tabLink(el, "templates")).toBeNull()
+    expect(tabLink(el, "ai-credit")?.getAttribute("href")).toBe(
+      "/?tab=ai-credit",
+    )
     expect(el.querySelector('a[href="/space/ws-1"]')).not.toBeNull()
     expect(el.querySelector('[data-testid="templates-panel"]')).toBeNull()
     expect(el.querySelector('[data-testid="upgrade-plan"]')).not.toBeNull()
+  })
+})
+
+describe("WorkspacesList — AI credit tab", () => {
+  test("billing enables the report independently of the templates store", async () => {
+    mockIsCloud.mockReturnValue(true)
+    const el = await renderList({
+      showTemplatesTab: false,
+      activeTab: "ai-credit",
+      isAtLimit: true,
+    })
+
+    expect(tabLink(el, "ai-credit")?.getAttribute("aria-current")).toBe("page")
+    expect(tabLink(el, "ai-credit")?.textContent).toBe("aiCreditUsage.title")
+    expect(tabLink(el, "templates")).toBeNull()
+    expect(el.querySelector("section")?.getAttribute("aria-labelledby")).toBe(
+      "home-tab-ai-credit",
+    )
+    expect(el.querySelector('[data-testid="ai-credit-panel"]')).not.toBeNull()
+    expect(el.querySelector('a[href="/space/ws-1"]')).toBeNull()
+    expect(el.querySelector('[data-testid="upgrade-plan"]')).toBeNull()
+  })
+
+  test("a stale credit tab falls back to workspaces when billing is disabled", async () => {
+    const el = await renderList({ activeTab: "ai-credit" })
+
+    expect(tabLink(el, "ai-credit")).toBeNull()
+    expect(el.querySelector('[data-testid="ai-credit-panel"]')).toBeNull()
+    expect(el.querySelector('a[href="/space/ws-1"]')).not.toBeNull()
   })
 })
 
