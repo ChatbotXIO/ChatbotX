@@ -12,7 +12,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/card"
 import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
 import {
@@ -20,11 +20,13 @@ import {
   describeStagedChange,
   isCleanResult,
   STATE_KEYS,
+  type StagedChangeDisplay,
   stagedChangeIds,
   stagedChangeParts,
 } from "../lib/ads-approvals"
 import { ENTITY_CHANGE_CODE_KEYS } from "../lib/ads-entity-change"
 import { levelNounKey } from "../lib/ads-level-noun"
+import { formatMoney } from "../lib/format-ads-metric"
 
 const OPEN_LIMIT = 100
 const CLOSED_LIMIT = 10
@@ -43,6 +45,7 @@ function StagedChangeRow({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
   const queryClient = useQueryClient()
   const decide = useMutation(
     orpc.adsAPI.decideStagedChange.mutationOptions({
@@ -104,15 +107,30 @@ function StagedChangeRow({
       )
     }
   }
-  const description = describeStagedChange(item)
+  // The approver reads names and money, not network ids and bare numbers: an object we hold shows its name with its id, an amount its account's currency.
+  const objectOf = new Map(item.objects.map((object) => [object.id, object]))
+  const display: StagedChangeDisplay = {
+    object: (id) => {
+      const name = objectOf.get(id)?.name
+      return name ? t("ads.approvals.objectLabel", { name, id }) : id
+    },
+    amount: (amount, id) =>
+      formatMoney(locale, Number(amount), objectOf.get(id)?.currency ?? null),
+    time: (at) =>
+      format.dateTime(new Date(at), {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+  }
+  const description = describeStagedChange(item, display)
   const level = item.level as "campaign" | "adSet" | "ad"
   const text = t(description.key, {
     ...description.values,
     level: t(levelNounKey(level, null), { count: 1 }),
   })
   const isOpen = item.state === "pending"
-  const parts = stagedChangeParts(item)
-  const ids = stagedChangeIds(item)
+  const parts = stagedChangeParts(item, display)
+  const ids = stagedChangeIds(item, display)
   return (
     <li
       className="flex flex-wrap items-center justify-between gap-3 py-3"

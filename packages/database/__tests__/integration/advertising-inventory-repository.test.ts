@@ -469,6 +469,31 @@ describe.skipIf(!realDatabaseUrl())("advertising inventory", () => {
       expect((await live(tx, accountId)).get("a2")?.firstMissedAt).toBeNull()
     }))
 
+  test("object labels give each stored object's name and its account's currency, keyed by network, level and key", () =>
+    run(async ({ tx, claim, workspaceId }) => {
+      const first = await claim(T0)
+      await advertisingSyncRepository.applyInventoryPass(pass(first, {}), tx)
+
+      const labels = await advertisingInventoryRepository.findObjectLabels(
+        {
+          workspaceId,
+          objects: [
+            { network: "meta", level: "campaign", key: "c1" },
+            { network: "meta", level: "adSet", key: "s1" },
+            { network: "meta", level: "ad", key: "a2" },
+            { network: "meta", level: "ad", key: "not-stored" },
+          ],
+        },
+        tx,
+      )
+
+      expect(Object.fromEntries(labels)).toEqual({
+        "meta:campaign:c1": { name: "name c1", currency: "USD" },
+        "meta:adSet:s1": { name: "name s1", currency: "USD" },
+        "meta:ad:a2": { name: "name a2", currency: "USD" },
+      })
+    }))
+
   test("lost access turns the account accessLost and deletes nothing", () =>
     run(async ({ tx, claim, workspaceId, accountId }) => {
       const first = await claim(T0)

@@ -6505,7 +6505,8 @@
         "bulk": "{count, plural, one {# obyekti toplu dəyiş} other {# obyekti toplu dəyiş}}",
         "turnOn": "{count, plural, one {# obyekti aç} other {# obyekti aç}}",
         "delete": "{level} {id} sil"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Təsdiq",

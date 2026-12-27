@@ -3838,7 +3838,8 @@
         "bulk": "{count, plural, one {Ändra # objekt i grupp} other {Ändra # objekt i grupp}}",
         "turnOn": "{count, plural, one {Slå på # objekt} other {Slå på # objekt}}",
         "delete": "Ta bort {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Godkännande",

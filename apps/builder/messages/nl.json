@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {# object in bulk wijzigen} other {# objecten in bulk wijzigen}}",
         "turnOn": "{count, plural, one {# object inschakelen} other {# objecten inschakelen}}",
         "delete": "{level} {id} verwijderen"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Goedkeuring",

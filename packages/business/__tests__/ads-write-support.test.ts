@@ -73,7 +73,7 @@ vi.mock("@chatbotx.io/database/repositories/ads-change", () => ({
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   advertisingInventoryRepository: {
-    findObjectNames: store.names,
+    findObjectLabels: store.names,
     listAccounts: store.accounts,
   },
   userRepository: { listNames: store.userNames },
@@ -239,7 +239,9 @@ describe("ads.listChanges", () => {
   beforeEach(() => {
     store.names
       .mockReset()
-      .mockResolvedValue(new Map([["meta:ad:11", "Spring sale"]]))
+      .mockResolvedValue(
+        new Map([["meta:ad:11", { name: "Spring sale", currency: "USD" }]]),
+      )
     store.accounts
       .mockReset()
       .mockResolvedValue([

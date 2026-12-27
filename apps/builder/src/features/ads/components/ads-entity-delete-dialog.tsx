@@ -17,6 +17,7 @@ import {
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
+import { Skeleton } from "@chatbotx.io/ui/components/ui/skeleton"
 import { Loader2Icon, TriangleAlertIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useState } from "react"
@@ -146,9 +147,13 @@ export function AdsEntityDeleteDialog({
   const body = () => {
     if (step.name === "loading") {
       return message ? null : (
-        <p className="text-muted-foreground text-sm" role="status">
-          {t("ads.entityStructure.delete.loading")}
-        </p>
+        <div aria-busy="true" className="flex flex-col gap-2" role="status">
+          <span className="sr-only">
+            {t("ads.entityStructure.delete.loading")}
+          </span>
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-9 w-full" />
+        </div>
       )
     }
     if (step.name === "done") {

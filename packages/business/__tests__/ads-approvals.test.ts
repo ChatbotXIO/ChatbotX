@@ -39,6 +39,7 @@ const meta = vi.hoisted(() => ({
     guard: { kind: "proceed", counted: [] },
   })),
   releaseActivation: vi.fn(async (..._args: unknown[]) => undefined),
+  labels: vi.fn(),
 }))
 
 // The 24-hour ledger of a raise is covered on a real database in integration/ads-activation-guard-db.test.ts.
@@ -122,6 +123,14 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => {
         }
       ).advertisingTreeRepository,
       countChildrenOfObject: meta.children,
+    },
+    advertisingInventoryRepository: {
+      ...(
+        original as {
+          advertisingInventoryRepository: Record<string, unknown>
+        }
+      ).advertisingInventoryRepository,
+      findObjectLabels: meta.labels,
     },
   }
 })
@@ -296,6 +305,7 @@ beforeEach(() => {
   resetAdsChangeFake()
   resetStagedFake()
   recordFieldsInInventory.mockClear()
+  meta.labels.mockReset().mockResolvedValue(new Map())
   meta.audit.mockReset().mockResolvedValue(true)
   meta.rails.current = null
   meta.upsertSettings.mockReset()
@@ -1098,8 +1108,13 @@ describe("rejecting and expiring", () => {
 })
 
 describe("reading", () => {
-  test("the list says whose it is and who may decide it now", async () => {
+  test("the list says whose it is, who may decide it now, and names its objects", async () => {
     const id = await stagedRaise()
+    meta.labels.mockResolvedValue(
+      new Map([
+        [`meta:adSet:${AD_SET.id}`, { name: "Spring sale", currency: "USD" }],
+      ]),
+    )
 
     const mine = await listAdsStagedChanges(
       { workspaceId: WORKSPACE, limit: 50 },
@@ -1115,6 +1130,13 @@ describe("reading", () => {
       { actor: APPROVER, caller: READ_ONLY },
     )
 
+    expect(meta.labels).toHaveBeenCalledWith({
+      workspaceId: WORKSPACE,
+      objects: [{ network: "meta", level: "adSet", key: AD_SET.id }],
+    })
+    expect(theirs.items[0]?.objects).toEqual([
+      { id: AD_SET.id, name: "Spring sale", currency: "USD" },
+    ])
     expect(readOnly.items[0]?.canDecide).toBe(false)
     expect(mine.items[0]).toMatchObject({
       proposedByYou: true,

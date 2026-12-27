@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {# 件のオブジェクトを一括変更} other {# 件のオブジェクトを一括変更}}",
         "turnOn": "{count, plural, one {# 件のオブジェクトをオン} other {# 件のオブジェクトをオン}}",
         "delete": "{level} {id} を削除"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "承認",

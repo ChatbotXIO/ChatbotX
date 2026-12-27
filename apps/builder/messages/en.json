@@ -6505,7 +6505,8 @@
         "bulk": "{count, plural, one {Change # object in bulk} other {Change # objects in bulk}}",
         "turnOn": "{count, plural, one {Turn on # object} other {Turn on # objects}}",
         "delete": "Delete {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Approval",

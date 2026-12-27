@@ -23,6 +23,7 @@ vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) =>
     values ? `${key} ${JSON.stringify(values)}` : key,
   useFormatter: () => ({ dateTime: (date: Date) => date.toISOString() }),
+  useLocale: () => "en",
 }))
 vi.mock("sonner", () => ({
   toast: {
@@ -82,6 +83,7 @@ const staged = (patch: Record<string, unknown> = {}) => ({
   network: "meta",
   level: "adSet",
   input: { id: "200", change: { kind: "budget", amount: "60" } },
+  objects: [{ id: "200", name: null, currency: null }],
   state: "pending",
   proposedByYou: false,
   canDecide: true,
@@ -201,6 +203,40 @@ describe("approvals UI", () => {
     expect(text).toContain("ads.approvals.change.budget")
     expect(text).toContain("ads.approvals.change.rename")
     expect(text).toContain("300, 301")
+  })
+
+  test("a change names the objects we hold and shows amounts in their account's currency", async () => {
+    state.list = {
+      data: {
+        items: [
+          staged({
+            objects: [{ id: "200", name: "Spring sale", currency: "USD" }],
+          }),
+          staged({
+            id: "2",
+            operation: "updateEntityStatus",
+            input: { ids: ["300", "301"], status: "active" },
+            objects: [
+              { id: "300", name: "Launch", currency: "VND" },
+              { id: "301", name: null, currency: null },
+            ],
+          }),
+        ],
+      },
+      isError: false,
+    }
+
+    await renderList()
+
+    const text = container.textContent ?? ""
+    expect(text).toContain('"amount":"$60.00"')
+    // The budget line carries the label as its `id` value (escaped inside that line's values).
+    expect(text).toContain(
+      String.raw`"id":"ads.approvals.objectLabel {\"name\":\"Spring sale\",\"id\":\"200\"}"`,
+    )
+    expect(text).toContain(
+      'ads.approvals.objectLabel {"name":"Launch","id":"300"}, 301',
+    )
   })
 
   test("a change the spend guard held for confirmation says why, and its next approve confirms the spend", async () => {

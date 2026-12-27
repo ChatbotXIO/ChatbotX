@@ -6123,7 +6123,8 @@
         "bulk": "{count, plural, one {批次變更 # 個物件} other {批次變更 # 個物件}}",
         "turnOn": "{count, plural, one {開啟 # 個物件} other {開啟 # 個物件}}",
         "delete": "刪除{level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "核准",

@@ -5809,7 +5809,8 @@
         "bulk": "{count, plural, one {Thay đổi # đối tượng hàng loạt} other {Thay đổi # đối tượng hàng loạt}}",
         "turnOn": "{count, plural, one {Bật # đối tượng} other {Bật # đối tượng}}",
         "delete": "Xóa {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Phê duyệt",

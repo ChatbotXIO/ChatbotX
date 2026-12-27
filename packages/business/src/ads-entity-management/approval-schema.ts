@@ -176,6 +176,27 @@ export const stagedChangeSchema = z.object({
     .describe(
       "What will be done: the input of the direct call (without its preview token).",
     ),
+  objects: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z
+          .string()
+          .nullable()
+          .describe(
+            "The object's name in our synced copy now; null when we do not hold it.",
+          ),
+        currency: z
+          .string()
+          .nullable()
+          .describe(
+            "Its ad account's currency, for the amounts in `input`; null when we do not hold it.",
+          ),
+      }),
+    )
+    .describe(
+      "The objects the change touches (the ids in `input`), with their names and currencies for a reader.",
+    ),
   state: adsStagedChangeStateSchema,
   proposedByYou: z.boolean(),
   canDecide: z

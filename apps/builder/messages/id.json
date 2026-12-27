@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {Ubah # objek sekaligus} other {Ubah # objek sekaligus}}",
         "turnOn": "{count, plural, one {Aktifkan # objek} other {Aktifkan # objek}}",
         "delete": "Hapus {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Persetujuan",

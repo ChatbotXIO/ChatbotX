@@ -2317,7 +2317,8 @@
         "bulk": "{count, plural, one {Modifică # obiect în masă} other {Modifică # obiecte în masă}}",
         "turnOn": "{count, plural, one {Pornește # obiect} other {Pornește # obiecte}}",
         "delete": "Șterge {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Aprobare",

@@ -5767,7 +5767,8 @@
         "bulk": "{count, plural, one {# nesneyi toplu değiştir} other {# nesneyi toplu değiştir}}",
         "turnOn": "{count, plural, one {# nesneyi aç} other {# nesneyi aç}}",
         "delete": "{level} {id} sil"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Onay",

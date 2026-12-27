@@ -60,6 +60,13 @@ type ChangeDescription = {
 type Input = Record<string, unknown>
 const text = (value: unknown): string => String(value ?? "")
 
+/** How a reader sees an object, an amount and a time: the object's name with its id, the amount in its account's currency, the time in their locale. */
+export type StagedChangeDisplay = {
+  object: (id: string) => string
+  amount: (amount: string, id: string) => string
+  time: (at: string) => string
+}
+
 /**
  * What a staged change will do, as a message key and its values: the stored
  * input of the direct call, read for its operation. `level` is the noun's key
@@ -67,9 +74,11 @@ const text = (value: unknown): string => String(value ?? "")
  */
 export function describeStagedChange(
   item: Pick<StagedChange, "operation" | "input" | "level">,
+  display: StagedChangeDisplay,
 ): ChangeDescription {
   const input: Input = item.input
-  const base = { id: text(input.id) }
+  const id = text(input.id)
+  const base = { id: display.object(id) }
   switch (item.operation) {
     case "updateEntity": {
       const change = (input.change ?? {}) as Input
@@ -82,12 +91,18 @@ export function describeStagedChange(
         case "budget":
           return {
             key: "ads.approvals.change.budget",
-            values: { ...base, amount: text(change.amount) },
+            values: {
+              ...base,
+              amount: display.amount(text(change.amount), id),
+            },
           }
         case "spendCap":
           return {
             key: "ads.approvals.change.spendCap",
-            values: { ...base, amount: text(change.amount) },
+            values: {
+              ...base,
+              amount: display.amount(text(change.amount), id),
+            },
           }
         case "removeSpendCap":
           return { key: "ads.approvals.change.removeSpendCap", values: base }
@@ -97,12 +112,15 @@ export function describeStagedChange(
               change.edge === "start"
                 ? "ads.approvals.change.scheduleStart"
                 : "ads.approvals.change.scheduleEnd",
-            values: { ...base, at: text(change.at) },
+            values: { ...base, at: display.time(text(change.at)) },
           }
         default:
           return {
             key: "ads.approvals.change.bid",
-            values: { ...base, amount: text(change.amount) },
+            values: {
+              ...base,
+              amount: display.amount(text(change.amount), id),
+            },
           }
       }
     }
@@ -128,27 +146,32 @@ export function describeStagedChange(
 /** The changes inside a bulk change, one per row, so the approver reads what each object gets. */
 export function stagedChangeParts(
   item: Pick<StagedChange, "operation" | "input" | "level">,
+  display: StagedChangeDisplay,
 ): ChangeDescription[] {
   const rows = item.input.rows
   if (item.operation !== "bulkUpdateEntities" || !Array.isArray(rows)) {
     return []
   }
   return rows.map((row: Input) =>
-    describeStagedChange({
-      operation: "updateEntity",
-      level: item.level,
-      input: row,
-    }),
+    describeStagedChange(
+      {
+        operation: "updateEntity",
+        level: item.level,
+        input: row,
+      },
+      display,
+    ),
   )
 }
 
-/** The ids a turn-on switches on, for the approver to read. */
+/** The objects a turn-on switches on, for the approver to read. */
 export function stagedChangeIds(
   item: Pick<StagedChange, "operation" | "input">,
+  display: StagedChangeDisplay,
 ): string[] {
   const ids = item.input.ids
   return item.operation === "updateEntityStatus" && Array.isArray(ids)
-    ? ids.map(String)
+    ? ids.map((id) => display.object(String(id)))
     : []
 }
 

@@ -456,11 +456,12 @@ export const advertisingInventoryRepository = {
   },
 
   /**
-   * The names our synced copy holds now for objects named by their network,
-   * level and key (one query per level, at most the keys given). Keyed
-   * `network:level:key`; an object we do not hold is absent.
+   * The name our synced copy holds now for objects named by their network,
+   * level and key, with their ad account's currency (one query per level, at
+   * most the keys given). Keyed `network:level:key`; an object we do not hold
+   * is absent.
    */
-  async findObjectNames(
+  async findObjectLabels(
     input: {
       workspaceId: string
       objects: readonly {
@@ -470,8 +471,11 @@ export const advertisingInventoryRepository = {
       }[]
     },
     tx: DatabaseClient = db,
-  ): Promise<Map<string, string>> {
-    const names = new Map<string, string>()
+  ): Promise<Map<string, { name: string | null; currency: string | null }>> {
+    const labels = new Map<
+      string,
+      { name: string | null; currency: string | null }
+    >()
     const targets = {
       campaign: {
         table: advertisingCampaignModel,
@@ -500,6 +504,7 @@ export const advertisingInventoryRepository = {
           network: advertisingAccountModel.network,
           key: keyColumn,
           name: table.name,
+          currency: advertisingAccountModel.currency,
         })
         .from(table)
         .innerJoin(
@@ -513,12 +518,13 @@ export const advertisingInventoryRepository = {
           ),
         )
       for (const row of rows) {
-        if (row.name !== null) {
-          names.set(`${row.network}:${level}:${row.key}`, row.name)
-        }
+        labels.set(`${row.network}:${level}:${row.key}`, {
+          name: row.name,
+          currency: row.currency,
+        })
       }
     }
-    return names
+    return labels
   },
 
   async findAccount(

@@ -1685,7 +1685,8 @@
         "bulk": "{count, plural, one {批量更改 # 个对象} other {批量更改 # 个对象}}",
         "turnOn": "{count, plural, one {开启 # 个对象} other {开启 # 个对象}}",
         "delete": "删除{level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "审批",

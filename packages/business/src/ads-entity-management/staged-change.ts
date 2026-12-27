@@ -1,9 +1,12 @@
 import {
   ADS_STAGED_CHANGE_TTL_DAYS,
   type AdsApprovalCategory,
+  advertisingNetworks,
 } from "@chatbotx.io/database/partials"
+import { advertisingInventoryRepository } from "@chatbotx.io/database/repositories"
 import { adsStagedChangeRepository } from "@chatbotx.io/database/repositories/ads-staged-change"
 import type { AdsStagedChangeModel } from "@chatbotx.io/database/types"
+import { adsLevels } from "../ads-analytics/ad-performance-report-schema"
 import { auditService } from "../audit/service"
 import { logger } from "../logger"
 import {
@@ -301,10 +304,30 @@ export const holdsPermissionFor = (
   caller: ApprovalCaller,
 ): boolean => (category === "delete" ? caller.canAdmin : caller.canWriteAds)
 
+/** The ids a staged change touches, as its stored input names them: `id` (one object), `ids` (a turn-on) or the bulk `rows`. */
+function stagedObjectKeys(payload: Record<string, unknown>): string[] {
+  const { id, ids, rows } = payload
+  if (Array.isArray(rows)) {
+    return rows.map((row: { id?: unknown }) => String(row.id))
+  }
+  if (Array.isArray(ids)) {
+    return ids.map(String)
+  }
+  return id === undefined ? [] : [String(id)]
+}
+
+type ObjectLabels = Awaited<
+  ReturnType<typeof advertisingInventoryRepository.findObjectLabels>
+>
+
+const labelKey = (row: AdsStagedChangeModel, key: string) =>
+  `${row.network}:${row.level}:${key}`
+
 function stagedChangeOf(
   row: AdsStagedChangeModel,
   viewer: { actor: AdsWriteActor; caller: ApprovalCaller },
   now: Date,
+  labels: ObjectLabels,
 ): StagedChange {
   const proposedByYou = isProposer(row, viewer.actor)
   return {
@@ -314,6 +337,14 @@ function stagedChangeOf(
     network: row.network,
     level: row.level,
     input: row.payload,
+    objects: stagedObjectKeys(row.payload).map((key) => {
+      const label = labels.get(labelKey(row, key))
+      return {
+        id: key,
+        name: label?.name ?? null,
+        currency: label?.currency ?? null,
+      }
+    }),
     state: row.state,
     proposedByYou,
     canDecide:
@@ -346,8 +377,22 @@ export async function listAdsStagedChanges(
   })
   const page = rows.slice(0, limit)
   const now = new Date()
+  const labels = await advertisingInventoryRepository.findObjectLabels({
+    workspaceId,
+    objects: page.flatMap((row) => {
+      const network = advertisingNetworks.safeParse(row.network)
+      const level = adsLevels.safeParse(row.level)
+      return network.success && level.success
+        ? stagedObjectKeys(row.payload).map((key) => ({
+            network: network.data,
+            level: level.data,
+            key,
+          }))
+        : []
+    }),
+  })
   return {
-    items: page.map((row) => stagedChangeOf(row, viewer, now)),
+    items: page.map((row) => stagedChangeOf(row, viewer, now, labels)),
     nextCursor: rows.length > limit ? (page.at(-1)?.id ?? null) : null,
   }
 }

@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {Muuta # kohdetta kerralla} other {Muuta # kohdetta kerralla}}",
         "turnOn": "{count, plural, one {Ota käyttöön # kohde} other {Ota käyttöön # kohdetta}}",
         "delete": "Poista {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Hyväksyntä",

@@ -97,7 +97,7 @@ export async function listAdsChanges(
   })
   const page = rows.slice(0, input.limit)
   const last = page.at(-1)
-  const names = await advertisingInventoryRepository.findObjectNames({
+  const labels = await advertisingInventoryRepository.findObjectLabels({
     workspaceId,
     objects: page.flatMap((row) => {
       const network = adsNetworkOf(row.network)
@@ -156,7 +156,8 @@ export async function listAdsChanges(
       level: adsLevels.parse(row.level),
       objectId: row.objectKey,
       objectName:
-        names.get(`${row.network}:${row.level}:${row.objectKey}`) ?? null,
+        labels.get(`${row.network}:${row.level}:${row.objectKey}`)?.name ??
+        null,
       field: row.field,
       expected: row.expected,
       target: row.target,

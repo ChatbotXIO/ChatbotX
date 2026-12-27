@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {# Objekt gesammelt ändern} other {# Objekte gesammelt ändern}}",
         "turnOn": "{count, plural, one {# Objekt einschalten} other {# Objekte einschalten}}",
         "delete": "{level} {id} löschen"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Freigabe",

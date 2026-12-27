@@ -5767,7 +5767,8 @@
         "bulk": "{count, plural, one {تغيير # عنصر دفعة واحدة} other {تغيير # عناصر دفعة واحدة}}",
         "turnOn": "{count, plural, one {تشغيل # عنصر} other {تشغيل # عناصر}}",
         "delete": "حذف {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "الموافقة",

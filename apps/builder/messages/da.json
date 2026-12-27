@@ -5520,7 +5520,8 @@
         "bulk": "{count, plural, one {Ændr # objekt samlet} other {Ændr # objekter samlet}}",
         "turnOn": "{count, plural, one {Slå # objekt til} other {Slå # objekter til}}",
         "delete": "Slet {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "Godkendelse",

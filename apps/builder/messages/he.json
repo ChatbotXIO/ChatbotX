@@ -2901,7 +2901,8 @@
         "bulk": "{count, plural, one {שינוי אובייקט # בבת אחת} other {שינוי # אובייקטים בבת אחת}}",
         "turnOn": "{count, plural, one {הפעלת אובייקט #} other {הפעלת # אובייקטים}}",
         "delete": "מחיקת {level} {id}"
-      }
+      },
+      "objectLabel": "“{name}” ({id})"
     },
     "approvalPolicy": {
       "title": "אישור",
