@@ -1,0 +1,56 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "362639dc-dc63-4452-bf09-3d03f0943e83",
+  "prevIds": [
+    "b75b1026-77d3-4870-a7d9-0d2faa56b490"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsChange",
+        "AdsChange_accepted_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsChange_accepted_idx",
+        "n|idx|public.AdsChange_accepted_idx",
+        "e|idx|public.AdsChange_accepted_idx",
+        "n|rel|public.AdsChange_accepted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsChange",
+        "n|sch|public",
+        "n|col|public.AdsChange.updatedAt"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsChange",
+        "name": "AdsChange_accepted_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "updatedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'accepted'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

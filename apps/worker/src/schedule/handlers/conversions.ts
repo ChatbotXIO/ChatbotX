@@ -3,6 +3,7 @@ import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ad
 import { dispatchDueCreateRequests } from "@chatbotx.io/business/ads-create"
 import {
   purgeExpiredAdsChanges,
+  reconcileAcceptedChanges,
   recoverAdsChangeRequests,
   runStagedChangeHousekeeping,
 } from "@chatbotx.io/business/ads-entity-management"
@@ -40,6 +41,12 @@ const adsMaintenanceSteps = [
   { name: "adsAttention", run: () => adsAttentionService.maintain() },
 ] as const
 
+/** The every-minute ads change look-back: requests whose answer was lost, then changes the network accepted and applies later (a failing step does not skip the other). */
+const adsChangeRecoverySteps = [
+  { name: "recoverRequests", run: () => recoverAdsChangeRequests() },
+  { name: "reconcileAccepted", run: () => reconcileAcceptedChanges() },
+] as const
+
 /** What each scheduled Conversions job runs; its timing and lock are in `conversion-schedules`. */
 const runByJob = {
   [ScheduleJobData.conversionStatsRollup]: rollupDirtyConversionDays,
@@ -51,7 +58,8 @@ const runByJob = {
   [ScheduleJobData.adsSyncScan]: () => adsSyncService.scan(),
   [ScheduleJobData.adsSyncMaintenance]: () =>
     runIndependentSteps(log, "ads sync maintenance", adsMaintenanceSteps),
-  [ScheduleJobData.adsChangeRecovery]: () => recoverAdsChangeRequests(),
+  [ScheduleJobData.adsChangeRecovery]: () =>
+    runIndependentSteps(log, "ads change recovery", adsChangeRecoverySteps),
   [ScheduleJobData.adsChangeRetention]: () => purgeExpiredAdsChanges(),
   [ScheduleJobData.adsStagedChangeHousekeeping]: () =>
     runStagedChangeHousekeeping(),

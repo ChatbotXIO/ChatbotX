@@ -118,7 +118,7 @@ export const NO_SPEND_CAP = "none"
 
 export const entityChangeTarget = z.object({
   network: contactActivityAdProviders.describe(
-    "The ad network. Only `meta` changes names, budgets, spend caps, schedules and bids today; any other network answers `notSupported`.",
+    "The ad network. `meta` changes names, budgets, spend caps, schedules and bids; `tiktok` changes the budget of a campaign or an ad group; any other change or network answers `notSupported`.",
   ),
   level: adsLevels.describe(
     "The object's level. Rename: campaign, ad set or ad. Budget: a campaign or an ad set (where the budget is set). Spend cap: a campaign. Schedule and bid: an ad set.",
@@ -193,9 +193,9 @@ export type EntityChangeCode = z.infer<typeof entityChangeCodes>
 export const entityChangeResultSchema = z.object({
   id: z.string(),
   outcome: z
-    .enum(["updated", "unchanged", "rejected", "unverified"])
+    .enum(["updated", "unchanged", "accepted", "rejected", "unverified"])
     .describe(
-      "`updated`: changed and the network's read-back shows it; `unchanged`: the object already held it (nothing was sent); `rejected`: nothing was changed (`code`); `unverified`: the change may or may not have been made, look at the object before trying again.",
+      "`updated`: changed and the network's read-back shows it; `unchanged`: the object already held it (nothing was sent); `accepted`: the network took the change and applies it later (`effectiveAt`; a TikTok daily ad group budget is scheduled for 00:00 the next day in the ad account's time zone), it is checked again then and shown in the change history; `rejected`: nothing was changed (`code`); `unverified`: the change may or may not have been made, look at the object before trying again.",
     ),
   field: z.enum(publicChangeFields),
   period: z
@@ -217,6 +217,10 @@ export const entityChangeResultSchema = z.object({
     ),
   code: entityChangeCodes.optional(),
   retryAfterSeconds: z.number().int().nonnegative().optional(),
+  effectiveAt: z.iso
+    .datetime()
+    .optional()
+    .describe("Only on `accepted`: when the network applies the change (UTC)."),
 })
 export type EntityChangeResult = z.infer<typeof entityChangeResultSchema>
 

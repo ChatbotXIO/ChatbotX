@@ -163,7 +163,9 @@ async function finishEntityRequest(input: {
   }
   if (
     row.adAccountId !== null &&
-    (row.outcome === "updated" || row.outcome === "unverified")
+    (row.outcome === "updated" ||
+      row.outcome === "accepted" ||
+      row.outcome === "unverified")
   ) {
     await refreshAccountAfterWrite({
       workspaceId,

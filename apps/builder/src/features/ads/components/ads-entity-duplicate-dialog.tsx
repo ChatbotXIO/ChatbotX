@@ -58,12 +58,14 @@ export function AdsEntityDuplicateDialog({
   const [message, setMessage] = useState<string | null>(null)
   const name = row.name ?? row.key
   const ads = row.childCounts?.ads ?? 0
-  const canDeepCopy = row.level !== "ad" && ads > 0
+  // TikTok's copy task always carries what is inside the campaign.
+  const isMeta = row.network === "meta"
+  const canDeepCopy = isMeta && row.level !== "ad" && ads > 0
   const isTooLarge = ads > META_SYNC_DEEP_COPY_MAX_ADS
 
   const apply = async () => {
     setMessage(null)
-    const deepCopy = canDeepCopy && isDeep
+    const deepCopy = isMeta ? canDeepCopy && isDeep : true
     // The key outlives this dialog until an answer comes: asking again after a lost answer replays the first call, it never makes a second copy.
     const operation = `duplicate:${workspaceId}:${row.network}:${row.level}:${row.key}:${deepCopy}`
     try {
@@ -84,6 +86,8 @@ export function AdsEntityDuplicateDialog({
     switch (answer.outcome) {
       case "created":
         return t("ads.entityStructure.duplicate.created")
+      case "accepted":
+        return t("ads.entityStructure.duplicate.accepted")
       case "unverified":
         return t("ads.entityStructure.duplicate.unverified")
       case "rejected":
@@ -117,7 +121,11 @@ export function AdsEntityDuplicateDialog({
         ) : (
           <div className="flex flex-col gap-3">
             <p className="text-sm">
-              {t("ads.entityStructure.duplicate.paused")}
+              {t(
+                isMeta
+                  ? "ads.entityStructure.duplicate.paused"
+                  : "ads.entityStructure.duplicate.pausedTask",
+              )}
             </p>
             {canDeepCopy ? (
               <div className="flex flex-col gap-1">

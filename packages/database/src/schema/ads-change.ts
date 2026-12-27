@@ -129,5 +129,9 @@ export const adsChangeModel = pgTable(
     ),
     // The workspace's history, newest first.
     index("AdsChange_workspaceId_id_idx").on(table.workspaceId, table.id),
+    // The reconciliation's scan: only changes the network accepted and has not finished.
+    index("AdsChange_accepted_idx")
+      .on(table.updatedAt)
+      .where(sql`${table.state} = 'accepted'`),
   ],
 )

@@ -20,6 +20,7 @@ import type {
   AdsStatusWriteHooks,
   AdsStatusWriteRow,
   AdsStatusWriter,
+  CountedBudgetBasis,
 } from "../ads-analytics/network-adapter"
 import {
   ownStatusOf,
@@ -37,7 +38,9 @@ import { logger } from "../logger"
 import { bumpAfter, releaseAll, reserveAll } from "./change-slots"
 import { codeOfReportFailure, type RefusedCode } from "./refusal"
 import { NOT_READ, observedOf, rejectedRow } from "./status-rows"
+import { readTiktokLive } from "./tiktok-live"
 import { resolveTiktokEntities, type TiktokOwned } from "./tiktok-resolve"
+import { pendingTiktokBudgetOf } from "./tiktok-scheduled-budget"
 
 // `ads.updateEntityStatus` for TikTok, from the official v1.3 docs (cited in
 // `integrations/tiktok-ads/src/apis/entity-management.ts`); docs only, not
@@ -74,10 +77,10 @@ type SendOutcome =
  *   body, a timeout, a 5xx or a dropped connection: unknown, the change may
  *   have been made.
  */
-async function outcomeOfSendError(
+export async function outcomeOfSendError(
   error: unknown,
   gate: { appId: string; advertiserId: string; endpoint: string },
-): Promise<SendOutcome> {
+): Promise<Exclude<SendOutcome, { kind: "answered" }>> {
   const kind = classifyTiktokAdsFailure(error)
   switch (kind) {
     case "appThrottled":
@@ -205,6 +208,9 @@ async function readStatuses(
 
 /** One advertiser's objects of one endpoint family at the level. */
 type GroupWrite = {
+  workspaceId: string
+  countedBudgets?: readonly CountedBudgetBasis[]
+  watchedBudgetObjects?: readonly string[]
   access: TiktokReportingAccess
   advertiserId: string
   target: TiktokStatusTarget
@@ -339,6 +345,46 @@ async function updateGroup(input: GroupWrite): Promise<void> {
   }
 }
 
+/** Why a switch-on may not be sent now (budget changes in flight, a counted budget that moved, a read that failed), or null. Fail closed. */
+async function switchOnRefusal(
+  input: GroupWrite,
+  ids: string[],
+): Promise<RefusedCode | null> {
+  const pending = await pendingTiktokBudgetOf({
+    workspaceId: input.workspaceId,
+    ids: [...new Set([...ids, ...(input.watchedBudgetObjects ?? [])])],
+  })
+  if (pending !== "none") {
+    return {
+      code: pending === "pending" ? "tooSoon" : "providerUnavailable",
+    }
+  }
+  const { access, advertiserId } = input
+  for (const counted of input.countedBudgets ?? []) {
+    if (counted.adAccountKey !== advertiserId) {
+      continue
+    }
+    const read = await readTiktokLive(
+      { access, advertiserId },
+      counted.level,
+      counted.key,
+    )
+    if (read.state !== "ok") {
+      return { code: "providerUnavailable" }
+    }
+    const live = read.live.budget
+    const isSame =
+      live !== null &&
+      live.period === counted.period &&
+      Number(live.amount) === Number(counted.amount)
+    if (!isSame) {
+      // The money the guard counted is not what the object holds now.
+      return { code: "tooSoon" }
+    }
+  }
+  return null
+}
+
 async function sendAndReadBack(
   input: GroupWrite,
   before: Map<string, string | null>,
@@ -350,6 +396,26 @@ async function sendAndReadBack(
   )
   for (const [id, refusal] of refused) {
     rows.set(id, rejectedRow(id, advertiserId, refusal))
+  }
+  // A switch-on is judged by the activation guard on the budgets it counted. With the slot held, look again: a budget change that took the slot before us left its marker, and the live budgets must still be the counted ones.
+  if (input.status === "ENABLE" && target.level !== "ad" && held.size > 0) {
+    // Nothing was sent: a look that throws refuses, it is never "unverified".
+    const refusal = await switchOnRefusal(input, [...held.keys()]).catch(
+      (err: unknown): RefusedCode => {
+        logger.warn(
+          { err, advertiserId },
+          "Ads status write: switch-on look failed",
+        )
+        return { code: "providerUnavailable" }
+      },
+    )
+    if (refusal) {
+      for (const [id, reservation] of held) {
+        rows.set(id, rejectedRow(id, advertiserId, refusal))
+        await reservation.release().catch(() => undefined)
+      }
+      held.clear()
+    }
   }
   const ids = [...held.keys()]
   if (ids.length === 0) {
@@ -470,7 +536,7 @@ function groupsOf(
  */
 export const writeTiktokEntityStatus: AdsStatusWriter = async (
   input,
-  { settled, prepared },
+  { settled, prepared, countedBudgets, watchedBudgetObjects },
 ) => {
   const resolution = await resolveTiktokEntities(input)
   const rows = new Map<string, AdsStatusWriteRow>()
@@ -487,6 +553,9 @@ export const writeTiktokEntityStatus: AdsStatusWriter = async (
       try {
         await updateGroup({
           ...group,
+          workspaceId: input.workspaceId,
+          countedBudgets,
+          watchedBudgetObjects,
           access,
           status: TARGET_STATUS[input.status],
           rows,

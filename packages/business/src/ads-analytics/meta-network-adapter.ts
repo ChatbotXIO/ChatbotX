@@ -625,6 +625,7 @@ export const metaReportingAdapter = {
   updateEntityStatus: updateMetaEntityStatus,
   updateEntity: updateMetaEntity,
   readEntityLive: readMetaEntityLive,
+  isLiveReadComplete: true,
   deleteEntity: deleteMetaEntity,
   duplicateEntity: duplicateMetaEntity,
   readEntityStatuses: readMetaEntityStatuses,

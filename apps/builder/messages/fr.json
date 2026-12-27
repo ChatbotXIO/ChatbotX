@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Enregistré.",
-        "unchanged": "Rien n'a changé : cette valeur est déjà en place."
+        "unchanged": "Rien n'a changé : cette valeur est déjà en place.",
+        "accepted": "Le réseau publicitaire a accepté la modification. Elle prend effet le {when}."
       },
       "code": {
         "invalidId": "Cet ID d'objet n'est pas valide.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Il y a trop de publicités pour toutes les copier en un appel. Copiez-le sans son contenu.",
         "conflictingTargets": "Une autre ligne de cette modification change la même valeur de cet objet.",
         "invalidTarget": "Cette modification ne donne aucune valeur valide pour cet objet (nom vide ou trop long, ou rien dont partir).",
-        "approvalRequired": "Envoyée pour approbation. Elle est appliquée dès qu’une autre personne l’approuve (voir En attente d’approbation)."
+        "approvalRequired": "Envoyée pour approbation. Elle est appliquée dès qu’une autre personne l’approuve (voir En attente d’approbation).",
+        "copyNotAvailable": "Le réseau publicitaire ne copie pas cette campagne d'ici : son type n'est pas pris en charge, ou la copie n'est pas activée pour cette application.",
+        "deepCopyRequired": "Ce réseau publicitaire copie une campagne avec tout son contenu. Envoyez la copie en incluant le contenu."
       },
       "schedule": {
         "startTitle": "Modifier l’heure de début",
@@ -5518,7 +5521,9 @@
         "confirm": "Dupliquer",
         "created": "Copie créée (en pause).",
         "unverified": "Nous n’avons pas pu le confirmer. Cherchez la copie dans le Gestionnaire de publicités avant de réessayer ; nous ne la copierons pas deux fois.",
-        "noAnswer": "Nous n’avons pas reçu de réponse. Une copie a peut-être été créée : cherchez-la dans le Gestionnaire de publicités avant de réessayer."
+        "noAnswer": "Nous n’avons pas reçu de réponse. Une copie a peut-être été créée : cherchez-la dans le Gestionnaire de publicités avant de réessayer.",
+        "accepted": "Le réseau publicitaire crée la copie (en pause). Cela peut prendre quelques minutes : la nouvelle campagne apparaîtra dans l'historique des modifications une fois terminée.",
+        "pausedTask": "La copie est créée en pause, avec tout le contenu de la campagne. Activez-la vous-même quand elle est prête."
       }
     },
     "approvals": {

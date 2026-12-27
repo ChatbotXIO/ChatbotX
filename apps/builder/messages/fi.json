@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Tallennettu.",
-        "unchanged": "Mikään ei muuttunut: arvo on jo tämä."
+        "unchanged": "Mikään ei muuttunut: arvo on jo tämä.",
+        "accepted": "Mainosverkosto hyväksyi muutoksen. Se tulee voimaan {when}."
       },
       "code": {
         "invalidId": "Tämä kohteen tunnus ei kelpaa.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Sisällä on liikaa mainoksia kopioitavaksi kaikki kerralla. Kopioi ilman sisältöä.",
         "conflictingTargets": "Toinen tämän muokkauksen rivi muuttaa saman kohteen samaa arvoa.",
         "invalidTarget": "Tämä muokkaus ei anna kohteelle kelvollista uutta arvoa (tyhjä tai liian pitkä nimi, tai ei mitään mistä lähteä).",
-        "approvalRequired": "Lähetetty hyväksyttäväksi. Se otetaan käyttöön, kun joku muu hyväksyy sen (katso Odottaa hyväksyntää)."
+        "approvalRequired": "Lähetetty hyväksyttäväksi. Se otetaan käyttöön, kun joku muu hyväksyy sen (katso Odottaa hyväksyntää).",
+        "copyNotAvailable": "Mainosverkosto ei kopioi tätä kampanjaa täältä: tyyppiä ei tueta tai kopiointia ei ole otettu käyttöön tälle sovellukselle.",
+        "deepCopyRequired": "Tämä mainosverkosto kopioi kampanjan kaikkine sisältöineen. Lähetä kopiointi sisältö mukaan lukien."
       },
       "schedule": {
         "startTitle": "Muuta aloitusaikaa",
@@ -5518,7 +5521,9 @@
         "confirm": "Monista",
         "created": "Kopio luotu (keskeytetty).",
         "unverified": "Emme voineet vahvistaa sitä. Etsi kopiota Ads Managerista ennen kuin yrität uudelleen; emme kopioi sitä kahdesti.",
-        "noAnswer": "Emme saaneet vastausta. Kopio on voitu tehdä: etsi sitä Ads Managerista ennen kuin yrität uudelleen."
+        "noAnswer": "Emme saaneet vastausta. Kopio on voitu tehdä: etsi sitä Ads Managerista ennen kuin yrität uudelleen.",
+        "accepted": "Mainosverkosto tekee kopiota (keskeytettynä). Se voi kestää muutaman minuutin: uusi kampanja näkyy muutoshistoriassa, kun se on valmis.",
+        "pausedTask": "Kopio luodaan keskeytettynä kaikkine kampanjan sisältöineen. Ota se itse käyttöön, kun se on valmis."
       }
     },
     "approvals": {

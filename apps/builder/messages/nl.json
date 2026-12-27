@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Opgeslagen.",
-        "unchanged": "Niets gewijzigd: dit is al de huidige waarde."
+        "unchanged": "Niets gewijzigd: dit is al de huidige waarde.",
+        "accepted": "Het advertentienetwerk heeft de wijziging geaccepteerd. Ze gaat in op {when}."
       },
       "code": {
         "invalidId": "Deze object-ID is ongeldig.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Er zitten te veel advertenties in om ze allemaal in één keer te kopiëren. Kopieer zonder de inhoud.",
         "conflictingTargets": "Een andere rij van deze bewerking wijzigt dezelfde waarde van dit object.",
         "invalidTarget": "Deze bewerking geeft geen geldige nieuwe waarde voor dit object (een lege of te lange naam, of niets om van uit te gaan).",
-        "approvalRequired": "Ter goedkeuring verstuurd. Het wordt toegepast zodra iemand anders het goedkeurt (zie Wacht op goedkeuring)."
+        "approvalRequired": "Ter goedkeuring verstuurd. Het wordt toegepast zodra iemand anders het goedkeurt (zie Wacht op goedkeuring).",
+        "copyNotAvailable": "Het advertentienetwerk kopieert deze campagne niet vanaf hier: het type wordt niet ondersteund of kopiëren is niet ingeschakeld voor deze app.",
+        "deepCopyRequired": "Dit advertentienetwerk kopieert een campagne samen met alles wat erin zit. Stuur de kopie inclusief de inhoud."
       },
       "schedule": {
         "startTitle": "Starttijd wijzigen",
@@ -5518,7 +5521,9 @@
         "confirm": "Dupliceren",
         "created": "Kopie gemaakt (gepauzeerd).",
         "unverified": "We konden het niet bevestigen. Zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert; we kopiëren niet twee keer.",
-        "noAnswer": "We kregen geen antwoord. Er is mogelijk een kopie gemaakt: zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert."
+        "noAnswer": "We kregen geen antwoord. Er is mogelijk een kopie gemaakt: zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert.",
+        "accepted": "Het advertentienetwerk maakt de kopie (gepauzeerd). Dat kan een paar minuten duren: de nieuwe campagne verschijnt in de wijzigingsgeschiedenis zodra ze klaar is.",
+        "pausedTask": "De kopie wordt gepauzeerd gemaakt, met alles wat in de campagne zit. Zet hem zelf aan als hij klaar is."
       }
     },
     "approvals": {

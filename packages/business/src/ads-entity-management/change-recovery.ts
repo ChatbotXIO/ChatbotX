@@ -86,6 +86,9 @@ const entityUnknownRow = (
   observed,
   state: "unknown" satisfies AdsChangeState,
   code,
+  // The ids of the network's own call outlive a lost answer (a copy's request id).
+  vendorTaskId: change.vendorTaskId,
+  vendorRequestId: change.vendorRequestId,
 })
 
 const unreadableResult = {

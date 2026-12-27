@@ -24,6 +24,7 @@ describe("entityEditsOf", () => {
     expect(entityEditsOf(metaCampaign as never, true)).toEqual({
       rename: true,
       duplicate: true,
+      delete: true,
       budget: true,
       spendCap: true,
       startTime: false,
@@ -36,6 +37,7 @@ describe("entityEditsOf", () => {
     expect(entityEditsOf(metaCampaign as never, false)).toEqual({
       rename: false,
       duplicate: false,
+      delete: false,
       budget: false,
       spendCap: false,
       startTime: false,
@@ -44,20 +46,36 @@ describe("entityEditsOf", () => {
     })
   })
 
-  test("no control at all for Google or TikTok", () => {
-    for (const network of ["google", "tiktok"] as const) {
-      expect(
-        entityEditsOf({ ...metaCampaign, network } as never, true),
-      ).toEqual({
-        rename: false,
-        duplicate: false,
-        budget: false,
-        spendCap: false,
-        startTime: false,
-        endTime: false,
-        bid: false,
-      })
-    }
+  test("no control at all for Google", () => {
+    expect(
+      entityEditsOf({ ...metaCampaign, network: "google" } as never, true),
+    ).toEqual({
+      rename: false,
+      duplicate: false,
+      delete: false,
+      budget: false,
+      spendCap: false,
+      startTime: false,
+      endTime: false,
+      bid: false,
+    })
+  })
+
+  test("TikTok: the budget of a campaign or an ad group and the copy of a campaign, no delete, rename or spend cap", () => {
+    const tiktok = { ...metaCampaign, network: "tiktok" } as const
+    expect(entityEditsOf(tiktok as never, true)).toEqual({
+      rename: false,
+      duplicate: true,
+      delete: false,
+      budget: true,
+      spendCap: false,
+      startTime: false,
+      endTime: false,
+      bid: false,
+    })
+    expect(
+      entityEditsOf({ ...tiktok, level: "adSet" } as never, true),
+    ).toMatchObject({ duplicate: false, budget: true })
   })
 
   test("a campaign whose budget sits on its ad sets has no budget to edit", () => {

@@ -254,7 +254,9 @@ export async function updateAdsBulkEntities(
       )
       if (
         sent.adAccountId !== null &&
-        (sent.outcome === "updated" || sent.outcome === "unverified")
+        (sent.outcome === "updated" ||
+          sent.outcome === "accepted" ||
+          sent.outcome === "unverified")
       ) {
         touched.set(sent.adAccountId, { adAccountKey: sent.adAccountId })
       }

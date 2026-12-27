@@ -139,6 +139,7 @@ function NameCell({
           <AdsEntityRowActions
             bid={edits.bid}
             budget={edits.budget}
+            canDelete={edits.delete}
             duplicate={edits.duplicate}
             endTime={edits.endTime}
             row={row}

@@ -6134,7 +6134,8 @@
       },
       "result": {
         "updated": "Saxlanıldı.",
-        "unchanged": "Dəyişiklik yoxdur: artıq bu dəyərdədir."
+        "unchanged": "Dəyişiklik yoxdur: artıq bu dəyərdədir.",
+        "accepted": "Reklam şəbəkəsi dəyişikliyi qəbul etdi. {when} tarixində qüvvəyə minir."
       },
       "code": {
         "invalidId": "Bu obyekt ID-si yanlışdır.",
@@ -6166,7 +6167,9 @@
         "deepCopyTooLarge": "Daxilində bir çağırışda kopyalamaq üçün həddindən çox reklam var. Daxilindəkilər olmadan kopyalayın.",
         "conflictingTargets": "Bu redaktənin başqa bir sətri bu obyektin eyni dəyərini dəyişir.",
         "invalidTarget": "Bu redaktə bu obyekt üçün etibarlı yeni dəyər vermir (boş və ya çox uzun ad, ya da başlanğıc üçün heç nə yoxdur).",
-        "approvalRequired": "Təsdiqə göndərildi. Başqa biri təsdiqlədikdə tətbiq olunur (bax: Təsdiq gözləyir)."
+        "approvalRequired": "Təsdiqə göndərildi. Başqa biri təsdiqlədikdə tətbiq olunur (bax: Təsdiq gözləyir).",
+        "copyNotAvailable": "Reklam şəbəkəsi bu kampaniyanı buradan kopyalamır: növü dəstəklənmir və ya bu tətbiq üçün kopyalama aktiv deyil.",
+        "deepCopyRequired": "Bu reklam şəbəkəsi kampaniyanı içindəki hər şeylə birlikdə kopyalayır. Kopyalamanı daxilindəkilərlə birlikdə göndərin."
       },
       "schedule": {
         "startTitle": "Başlama vaxtını dəyiş",
@@ -6503,7 +6506,9 @@
         "confirm": "Dublikat et",
         "created": "Surət yaradıldı (dayandırılıb).",
         "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl Reklam Menecerində surətə baxın; iki dəfə kopyalamayacağıq.",
-        "noAnswer": "Cavab almadıq. Surət yaradılmış ola bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində baxın."
+        "noAnswer": "Cavab almadıq. Surət yaradılmış ola bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində baxın.",
+        "accepted": "Reklam şəbəkəsi surəti hazırlayır (dayandırılmış). Bir neçə dəqiqə çəkə bilər: yeni kampaniya hazır olanda dəyişikliklər tarixçəsində görünəcək.",
+        "pausedTask": "Surət dayandırılmış halda, kampaniyanın içindəki hər şeylə birlikdə yaradılır. Hazır olanda özünüz aktivləşdirin."
       }
     },
     "approvals": {

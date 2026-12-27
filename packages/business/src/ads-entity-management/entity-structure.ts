@@ -17,6 +17,10 @@ import { approvalGate, type WriteOptions } from "./approval-gate"
 import { hasUnresolvedIntent } from "./change-rows"
 import { admissionCode } from "./entity-change"
 import {
+  type EntityChangeCode,
+  entityChangeCodes,
+} from "./entity-change-schema"
+import {
   DELETE_FIELD,
   DUPLICATE_FIELD,
   deleteOutputOf,
@@ -177,24 +181,31 @@ async function runStructureOperation<
   if (claim.kind === "replay") {
     return operation.parseOutput(claim.result)
   }
-  const row = await operation.write(async ({ adAccountId }) => {
-    try {
-      return await adsChangeRepository.settleChanges({
-        workspaceId,
-        requestId: claim.requestId,
-        rows: [
-          structureIntentRowOf(operation.payload, operation.field, adAccountId),
-        ],
-        requireOpenRequest: true,
-      })
-    } catch (err) {
-      logger.error(
-        { err, workspaceId, requestId: claim.requestId },
-        "Ads entity structure change: intent row not stored; nothing is sent",
-      )
-      return false
-    }
-  })
+  const row = await operation.write(
+    async ({ adAccountId, vendorRequestId }) => {
+      try {
+        return await adsChangeRepository.settleChanges({
+          workspaceId,
+          requestId: claim.requestId,
+          rows: [
+            structureIntentRowOf(
+              operation.payload,
+              operation.field,
+              adAccountId,
+              vendorRequestId,
+            ),
+          ],
+          requireOpenRequest: true,
+        })
+      } catch (err) {
+        logger.error(
+          { err, workspaceId, requestId: claim.requestId },
+          "Ads entity structure change: intent row not stored; nothing is sent",
+        )
+        return false
+      }
+    },
+  )
   try {
     await adsChangeRepository.settleChanges({
       workspaceId,
@@ -258,6 +269,11 @@ async function childCountsOf(input: {
   })
 }
 
+const deleteCodeOf = (code: DuplicateEntityCode): EntityChangeCode => {
+  const parsed = entityChangeCodes.safeParse(code)
+  return parsed.success ? parsed.data : "providerRejected"
+}
+
 const deleteRefusal = (
   id: string,
   code: DuplicateEntityCode,
@@ -267,8 +283,8 @@ const deleteRefusal = (
     id,
     outcome: "rejected",
     adAccountId: null,
-    // A delete never answers with the deep-copy code.
-    code: code === "deepCopyTooLarge" ? "providerRejected" : code,
+    // A delete never answers with a code only a copy has.
+    code: deleteCodeOf(code),
     ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
   },
 })
@@ -526,7 +542,9 @@ export async function duplicateAdsEntity(
     }),
     parseOutput: (stored) => duplicateEntityOutputSchema.parse(stored),
     outputOfRows: (changes) => duplicateOutputOf(payload, changes),
-    toOutput: (row) => ({ result: row }),
+    toOutput: ({ vendorRequestId: _vendorRequestId, ...result }) => ({
+      result,
+    }),
     write: (() => {
       const duplicator = adsAdapterOf(input.network)?.duplicateEntity
       return duplicator

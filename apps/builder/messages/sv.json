@@ -3467,7 +3467,8 @@
       },
       "result": {
         "updated": "Sparad.",
-        "unchanged": "Inget ändrades: det har redan det här värdet."
+        "unchanged": "Inget ändrades: det har redan det här värdet.",
+        "accepted": "Annonsnätverket har godkänt ändringen. Den träder i kraft {when}."
       },
       "code": {
         "invalidId": "Det här objekt-ID:t är ogiltigt.",
@@ -3499,7 +3500,9 @@
         "deepCopyTooLarge": "Det finns för många annonser inuti för att kopiera alla i ett anrop. Kopiera utan innehållet.",
         "conflictingTargets": "En annan rad i den här redigeringen ändrar samma värde för det här objektet.",
         "invalidTarget": "Den här redigeringen ger inget giltigt nytt värde för objektet (ett tomt eller för långt namn, eller inget att utgå från).",
-        "approvalRequired": "Skickad för godkännande. Den tillämpas så snart någon annan godkänner den (se Väntar på godkännande)."
+        "approvalRequired": "Skickad för godkännande. Den tillämpas så snart någon annan godkänner den (se Väntar på godkännande).",
+        "copyNotAvailable": "Annonsnätverket kopierar inte den här kampanjen härifrån: typen stöds inte, eller så är kopiering inte aktiverad för den här appen.",
+        "deepCopyRequired": "Det här annonsnätverket kopierar en kampanj tillsammans med allt i den. Skicka kopian med innehållet inkluderat."
       },
       "schedule": {
         "startTitle": "Ändra starttid",
@@ -3836,7 +3839,9 @@
         "confirm": "Duplicera",
         "created": "Kopia skapad (pausad).",
         "unverified": "Vi kunde inte bekräfta det. Leta efter en kopia i Annonshanteraren innan du försöker igen; vi kopierar inte två gånger.",
-        "noAnswer": "Vi fick inget svar. En kopia kan ha skapats: leta i Annonshanteraren innan du försöker igen."
+        "noAnswer": "Vi fick inget svar. En kopia kan ha skapats: leta i Annonshanteraren innan du försöker igen.",
+        "accepted": "Annonsnätverket skapar kopian (pausad). Det kan ta några minuter: den nya kampanjen visas i ändringshistoriken när den är klar.",
+        "pausedTask": "Kopian skapas pausad, med allt som finns i kampanjen. Slå på den själv när den är klar."
       }
     },
     "approvals": {

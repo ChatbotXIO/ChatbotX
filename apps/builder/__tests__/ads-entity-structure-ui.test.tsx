@@ -483,6 +483,70 @@ describe("structure dialogs", () => {
     })
   })
 
+  describe("TikTok copy task", () => {
+    test("a campaign copy is sent with what is inside and its accepted answer says the copy is being made", async () => {
+      mocks.duplicate.mockResolvedValue({
+        result: {
+          id: "100",
+          outcome: "accepted",
+          adAccountId: "700",
+          copyId: null,
+          taskId: "task-9",
+        },
+      })
+      await render(
+        <AdsEntityDuplicateDialog
+          onOpenChange={() => undefined}
+          row={rowOf({ network: "tiktok", level: "campaign" })}
+          workspaceId="ws-1"
+        />,
+      )
+
+      // The task always carries the campaign's content: no checkbox, a note says so.
+      expect(document.body.querySelector('[role="checkbox"]')).toBeNull()
+      expect(document.body.textContent).toContain(
+        "ads.entityStructure.duplicate.pausedTask",
+      )
+      await act(async () =>
+        button("ads.entityStructure.duplicate.confirm")?.click(),
+      )
+
+      expect(mocks.duplicate.mock.calls[0]?.[0]).toMatchObject({
+        network: "tiktok",
+        deepCopy: true,
+      })
+      expect(document.body.textContent).toContain(
+        "ads.entityStructure.duplicate.accepted",
+      )
+    })
+
+    test("a campaign type TikTok does not copy says so", async () => {
+      mocks.duplicate.mockResolvedValue({
+        result: {
+          id: "100",
+          outcome: "rejected",
+          adAccountId: "700",
+          copyId: null,
+          code: "copyNotAvailable",
+        },
+      })
+      await render(
+        <AdsEntityDuplicateDialog
+          onOpenChange={() => undefined}
+          row={rowOf({ network: "tiktok", level: "campaign" })}
+          workspaceId="ws-1"
+        />,
+      )
+      await act(async () =>
+        button("ads.entityStructure.duplicate.confirm")?.click(),
+      )
+
+      expect(document.body.textContent).toContain(
+        "ads.entityChange.code.copyNotAvailable",
+      )
+    })
+  })
+
   describe("the row menu", () => {
     const openMenu = async (canSeeActors: boolean) => {
       await render(
@@ -490,6 +554,7 @@ describe("structure dialogs", () => {
           <AdsEntityRowActions
             bid={false}
             budget={false}
+            canDelete
             duplicate
             endTime={false}
             row={rowOf()}

@@ -1,0 +1,1 @@
+CREATE INDEX "AdsChange_accepted_idx" ON "AdsChange" ("updatedAt") WHERE "state" = 'accepted';

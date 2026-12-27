@@ -60,6 +60,7 @@ export const structureIntentRowOf = (
   payload: Payload,
   field: string,
   adAccountId: string,
+  vendorRequestId?: string,
 ): AdsChangeRowInput => ({
   ...baseOf(
     payload,
@@ -71,6 +72,7 @@ export const structureIntentRowOf = (
   observed: null,
   state: "unknown",
   code: SEND_ATTEMPTED_CODE,
+  vendorRequestId: vendorRequestId ?? null,
 })
 
 /** The history row of a delete's answer. */
@@ -107,6 +109,8 @@ export const deleteSettledRowOf = (
 
 const DUPLICATE_STATE = {
   created: "applied",
+  // The network took the copy as a task: the reconciliation polls it.
+  accepted: "accepted",
   rejected: "rejected",
   // A copy that may exist: no read can attribute it to our send.
   unverified: "unknown",
@@ -124,6 +128,8 @@ export const duplicateSettledRowOf = (
   retryAfterSeconds: row.retryAfterSeconds ?? null,
   state: DUPLICATE_STATE[row.outcome],
   code: row.code ?? null,
+  vendorTaskId: row.taskId ?? null,
+  vendorRequestId: row.vendorRequestId ?? null,
 })
 
 const isCode = (code: string | null): code is DuplicateEntityCode =>
@@ -219,6 +225,16 @@ export function duplicateOutputOf(
   if (change.state === "applied" && change.observed !== null) {
     return {
       result: { ...shared, outcome: "created", copyId: change.observed },
+    }
+  }
+  if (change.state === "accepted") {
+    return {
+      result: {
+        ...shared,
+        outcome: "accepted",
+        copyId: null,
+        taskId: change.vendorTaskId,
+      },
     }
   }
   return {

@@ -24,6 +24,7 @@ import type {
   AdvertisingEntityStatus,
   ContactActivityAdProvider,
 } from "@chatbotx.io/database/partials"
+import type { AdsChangeModel } from "@chatbotx.io/database/types"
 import type { z } from "zod"
 import type {
   EntityChange,
@@ -151,8 +152,21 @@ export type AdsStatusPreparedRow = {
   before: string | null
 }
 
+/** A budget the activation guard judged for a switch-on: the writer reads it live again with the object's slot held and refuses when it moved. */
+export type CountedBudgetBasis = {
+  adAccountKey: string
+  level: "campaign" | "adSet"
+  key: string
+  period: "daily" | "lifetime"
+  amount: string
+}
+
 /** What a status writer reports as it goes (see `AdsStatusWriter`). */
 export type AdsStatusWriteHooks = {
+  /** The budgets the activation guard judged (empty for a turn-off): compared with the live ones right before a switch-on is sent. */
+  countedBudgets?: readonly CountedBudgetBasis[]
+  /** Every object whose budget the activation verdict depends on: checked for budget changes in flight right before a switch-on is sent. */
+  watchedBudgetObjects?: readonly string[]
   /**
    * Called once per account, after the live read decided what to send and
    * before the first send. False: the intent could not be stored, nothing may
@@ -298,8 +312,11 @@ export type AdsEntityStructureHooks = {
   decide?: (account: {
     adAccountId: string
   }) => Promise<DuplicateEntityCode | null>
-  /** Called once after the decision to send and before the send. False: the intent could not be stored, nothing is sent. */
-  prepared: (row: { adAccountId: string }) => Promise<boolean>
+  /** Called once after the decision to send and before the send. False: the intent could not be stored, nothing is sent. `vendorRequestId` is the id of OUR request a network asks for (TikTok's copy): stored with the intent so it survives a lost answer. */
+  prepared: (row: {
+    adAccountId: string
+    vendorRequestId?: string
+  }) => Promise<boolean>
 }
 
 /** The row of a delete: `deleted` only from the network's own confirmation; `atTarget` on an `unverified` row whose read-back finds the object gone. */
@@ -313,7 +330,40 @@ export type AdsEntityDeleteRow = DeleteEntityResult & {
 }
 
 /** The row of a duplicate (a create-type call: no read can tell a copy of ours from another). */
-export type AdsEntityDuplicateRow = DuplicateEntityResult
+export type AdsEntityDuplicateRow = DuplicateEntityResult & {
+  /** The request id of ours that was sent with the call (history only, never returned). */
+  vendorRequestId?: string
+}
+
+/** What the reconciliation needs of a change the network accepted and applies later. */
+export type AdsAcceptedChange = Pick<
+  AdsChangeModel,
+  | "workspaceId"
+  | "network"
+  | "level"
+  | "objectKey"
+  | "adAccountKey"
+  | "field"
+  | "target"
+  | "effectiveAt"
+  | "vendorTaskId"
+  | "createdAt"
+>
+
+/**
+ * Where an accepted change stands now (a read or a task poll, never a send):
+ * still waiting, done (`observed`: the value read, or the copy's id), refused
+ * for good by the network, or unproven (kept `unknown`, never retried).
+ */
+export type AdsAcceptedSettlement =
+  | { kind: "pending" }
+  | { kind: "applied"; observed: string | null }
+  | { kind: "rejected"; code: DuplicateEntityCode }
+  | { kind: "unknown"; code: DuplicateEntityCode; observed?: string | null }
+
+export type AdsAcceptedReconciler = (
+  change: AdsAcceptedChange,
+) => Promise<AdsAcceptedSettlement>
 
 /** Deletes one object: resolved through the workspace's own accounts, read live, intent stored, ONE send under the object's slot, never retried; an unknown answer is read back, not sent again. */
 export type AdsEntityDeleter = (
@@ -350,8 +400,17 @@ export type AdsReportingAdapter<ReadLevel> = {
   readEntityStatuses?: AdsStatusReader
   updateEntity?: AdsEntityChangeWriter
   readEntityLive?: AdsEntityLiveReader
+  /** True when `readEntityLive` carries everything the activation guard judges (days left of a lifetime budget, spend): only then is a switch-on judged on a live read instead of the inventory. */
+  isLiveReadComplete?: boolean
   deleteEntity?: AdsEntityDeleter
   duplicateEntity?: AdsEntityDuplicator
+  /** Whether any of these ad sets has a budget change this network accepted and applies later: the activation guard refuses a switch-on while one is pending (it would judge the old budget). */
+  pendingBudgetOf?: (input: {
+    workspaceId: string
+    ids: readonly string[]
+  }) => Promise<"none" | "pending" | "unreadable">
+  /** Checks a change this network accepted and applies later (a scheduled budget, a copy task). */
+  reconcileAccepted?: AdsAcceptedReconciler
   /** The inventory columns a status read-back may set for this network (only what its inventory reader reads); default: the own switch only. */
   inventoryStatusFields?: (observed: {
     configuredStatus: string | null

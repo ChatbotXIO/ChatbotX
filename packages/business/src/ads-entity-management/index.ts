@@ -1,3 +1,4 @@
+export { reconcileAcceptedChanges } from "./accepted-reconcile"
 export { getApprovalPolicy, setApprovalPolicy } from "./approval-policy"
 export { recoverAdsChangeRequests } from "./change-recovery"
 export { purgeExpiredAdsChanges } from "./change-retention"

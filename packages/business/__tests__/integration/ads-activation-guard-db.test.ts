@@ -38,6 +38,7 @@ import {
   guardPublish,
   settleActivation,
 } from "../../src/ads-entity-management/activation"
+import { approvedExecutionOf } from "../../src/ads-entity-management/approval-gate"
 import {
   previewAdsEntityChange,
   updateAdsEntity,
@@ -53,6 +54,9 @@ const fakes = vi.hoisted(() => ({
   >,
   entityOutcome: "updated" as "updated" | "rejected",
   sentChanges: [] as string[],
+  countedBudgets: undefined as unknown,
+  watched: undefined as unknown,
+  pending: "none" as "none" | "pending" | "unreadable",
   liveReader: undefined as
     | undefined
     | ((input: { id: string; level: string }) => Promise<AdsEntityLiveRead>),
@@ -65,8 +69,16 @@ vi.mock("../../src/ads-analytics/network-adapter", async (importOriginal) => ({
   adsAdapterOf: (network: string) =>
     fakes.writers[network]
       ? {
-          updateEntityStatus: (input: { ids: string[] }) =>
-            fakes.writers[network]?.(input),
+          updateEntityStatus: (
+            input: { ids: string[] },
+            hooks: { countedBudgets?: unknown },
+          ) => {
+            fakes.countedBudgets = hooks?.countedBudgets
+            fakes.watched = (
+              hooks as { watchedBudgetObjects?: unknown }
+            )?.watchedBudgetObjects
+            return fakes.writers[network]?.(input)
+          },
           // The change writer: asks the service's decision on the live read, stores the intent, "sends".
           updateEntity: async (
             input: { id: string },
@@ -119,8 +131,12 @@ vi.mock("../../src/ads-analytics/network-adapter", async (importOriginal) => ({
                 : {}),
             }
           },
+          // TikTok: a daily ad group budget that is scheduled and not applied yet.
+          ...(network === "tiktok"
+            ? { pendingBudgetOf: async () => fakes.pending }
+            : {}),
           ...(network === "meta" && fakes.liveReader
-            ? { readEntityLive: fakes.liveReader }
+            ? { readEntityLive: fakes.liveReader, isLiveReadComplete: true }
             : {}),
         }
       : undefined,
@@ -188,6 +204,7 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
       tiktok: writerOf("ENABLE"),
     }
     fakes.liveReader = undefined
+    fakes.pending = "none"
     fakes.entityOutcome = "updated"
     fakes.sentChanges = []
     const tokens = new Map<string, unknown>()
@@ -219,7 +236,7 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
   })
 
   const seed = async (
-    network: "meta" | "google" = "meta",
+    network: "meta" | "google" | "tiktok" = "meta",
     currency: string | null = "USD",
   ) => {
     const [user] = await db
@@ -289,9 +306,10 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
     ids: string[],
     options: {
       level?: "campaign" | "adSet" | "ad"
-      network?: "meta" | "google"
+      network?: "meta" | "google" | "tiktok"
       confirmSpend?: boolean
       status?: "active" | "paused"
+      approved?: ReturnType<typeof approvedExecutionOf>
     } = {},
   ) =>
     await updateAdsEntityStatus(
@@ -304,6 +322,7 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
         confirmSpend: options.confirmSpend,
       },
       { via: "builder", userId: seeded.userId },
+      options.approved ? { approved: options.approved } : {},
     )
 
   const codes = (answer: Awaited<ReturnType<typeof turnOn>>) =>
@@ -1306,6 +1325,132 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
       expect((await rise(seeded, "LEDGER", null)).preview.refused).toBe(
         "aboveMaximum",
       )
+    })
+  })
+
+  describe("a TikTok budget scheduled for midnight is not judged on the old one", () => {
+    const tiktokTree = async () => {
+      const seeded = await seed("tiktok")
+      const campaignId = await campaign(seeded, "C", {
+        configuredStatus: "DISABLE",
+      })
+      await adSet(seeded, campaignId, "C", "A1", { configuredStatus: "ENABLE" })
+      await adSet(seeded, campaignId, "C", "A2", {
+        configuredStatus: "DISABLE",
+        dailyBudget: "10.00",
+      })
+      return seeded
+    }
+
+    test("switching the ad group on directly is refused while its budget change is pending, and sent when none is", async () => {
+      const seeded = await tiktokTree()
+      fakes.pending = "pending"
+      const refused = await turnOn(seeded, ["A2"], {
+        network: "tiktok",
+        level: "adSet",
+      })
+      expect(codes(refused)).toEqual(["tooSoon"])
+      expect(sent).toEqual([])
+
+      fakes.pending = "none"
+      expect(
+        codes(
+          await turnOn(seeded, ["A2"], { network: "tiktok", level: "adSet" }),
+        ),
+      ).toEqual(["updated"])
+    })
+
+    test("switching its campaign on is refused while an ad group that turns on with it has one pending", async () => {
+      const seeded = await tiktokTree()
+      fakes.pending = "pending"
+      const refused = await turnOn(seeded, ["C"], { network: "tiktok" })
+      expect(codes(refused)).toEqual(["tooSoon"])
+      expect(sent).toEqual([])
+    })
+
+    test("the writer is handed the budgets the guard judged, for its last look under the slot", async () => {
+      const seeded = await tiktokTree()
+      expect(
+        codes(
+          await turnOn(seeded, ["A2"], { network: "tiktok", level: "adSet" }),
+        ),
+      ).toEqual(["updated"])
+      const [counted] = fakes.countedBudgets as {
+        amount: string
+      }[]
+      expect(fakes.countedBudgets).toEqual([
+        {
+          adAccountKey: "act_1",
+          level: "adSet",
+          key: "A2",
+          period: "daily",
+          amount: expect.any(String),
+        },
+      ])
+      // The stored decimal text may carry more zeros; the writer compares numbers.
+      expect(Number(counted?.amount)).toBe(10)
+    })
+
+    test("the writer is also told which objects the verdict depends on: the parent that holds the budget, the ad groups that turn on with a campaign", async () => {
+      const seeded = await seed("tiktok")
+      const parent = await campaign(seeded, "P", {
+        configuredStatus: "ENABLE",
+        dailyBudget: "50.00",
+      })
+      await adSet(seeded, parent, "P", "P1", { configuredStatus: "DISABLE" })
+      await turnOn(seeded, ["P1"], { network: "tiktok", level: "adSet" })
+      expect(new Set(fakes.watched as string[])).toEqual(new Set(["P1", "P"]))
+
+      const other = await tiktokTree()
+      await turnOn(other, ["C"], { network: "tiktok" })
+      expect(new Set(fakes.watched as string[])).toEqual(new Set(["C", "A1"]))
+    })
+
+    test("a campaign that holds a budget of its own is refused too while an ad group that turns on with it has one pending", async () => {
+      const seeded = await seed("tiktok")
+      const campaignId = await campaign(seeded, "D", {
+        configuredStatus: "DISABLE",
+        dailyBudget: "50.00",
+      })
+      await adSet(seeded, campaignId, "D", "D1", { configuredStatus: "ENABLE" })
+      fakes.pending = "pending"
+      const refused = await turnOn(seeded, ["D"], { network: "tiktok" })
+      expect(codes(refused)).toEqual(["tooSoon"])
+      expect(sent).toEqual([])
+    })
+
+    test("a bulk status call is refused as a whole", async () => {
+      const seeded = await tiktokTree()
+      fakes.pending = "pending"
+      const refused = await turnOn(seeded, ["A1", "A2"], {
+        network: "tiktok",
+        level: "adSet",
+      })
+      expect(codes(refused)).toEqual(["tooSoon", "tooSoon"])
+      expect(sent).toEqual([])
+    })
+
+    test("a pending state that cannot be read refuses, fail closed", async () => {
+      const seeded = await tiktokTree()
+      fakes.pending = "unreadable"
+      const refused = await turnOn(seeded, ["A2"], {
+        network: "tiktok",
+        level: "adSet",
+      })
+      expect(codes(refused)).toEqual(["providerUnavailable"])
+      expect(sent).toEqual([])
+    })
+
+    test("the execution of an approved staged change is judged the same way", async () => {
+      const seeded = await tiktokTree()
+      fakes.pending = "pending"
+      const refused = await turnOn(seeded, ["A2"], {
+        network: "tiktok",
+        level: "adSet",
+        approved: approvedExecutionOf(null),
+      })
+      expect(codes(refused)).toEqual(["tooSoon"])
+      expect(sent).toEqual([])
     })
   })
 })

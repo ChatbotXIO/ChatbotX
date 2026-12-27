@@ -55,15 +55,19 @@ export type ObservedFields = {
   fields: Record<string, unknown>
 }
 
-/** The fenced inventory write of `recordStatusInInventory`, for fields the caller already chose. */
+/**
+ * The fenced inventory write of `recordStatusInInventory`, for fields the caller
+ * already chose. False when the write failed (logged; the next sync pass heals
+ * it): a caller that lifts a fence on the stored value must wait then.
+ */
 export async function recordFieldsInInventory(input: {
   workspaceId: string
   network: AdsNetwork
   level: AdsLevel
   objects: readonly ObservedFields[]
-}): Promise<void> {
+}): Promise<boolean> {
   if (input.objects.length === 0) {
-    return
+    return true
   }
   try {
     const accounts = await advertisingInventoryRepository.listAccounts({
@@ -79,19 +83,27 @@ export async function recordFieldsInInventory(input: {
       if (advertisingAccountId === undefined) {
         continue
       }
-      await advertisingMutationRepository.applyMutationResult({
-        workspaceId: input.workspaceId,
-        advertisingAccountId,
-        level: input.level,
-        key: object.objectKey,
-        observedAt: object.observedAt,
-        fields: object.fields as MutationFields,
-      })
+      const isApplied = await advertisingMutationRepository.applyMutationResult(
+        {
+          workspaceId: input.workspaceId,
+          advertisingAccountId,
+          level: input.level,
+          key: object.objectKey,
+          observedAt: object.observedAt,
+          fields: object.fields as MutationFields,
+        },
+      )
+      // A write the fence held back is not stored evidence.
+      if (!isApplied) {
+        return false
+      }
     }
+    return true
   } catch (err) {
     logger.warn(
       { err, workspaceId: input.workspaceId },
       "Ads write: the read-back was not stored in the inventory; the next sync pass will",
     )
+    return false
   }
 }

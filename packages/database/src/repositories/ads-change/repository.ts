@@ -8,6 +8,7 @@ import {
   gte,
   inArray,
   lt,
+  or,
   sql,
 } from "../../client"
 import type {
@@ -413,6 +414,119 @@ export const adsChangeRepository = {
       .select()
       .from(adsChangeRequestModel)
       .where(inArray(adsChangeRequestModel.id, ids))
+  },
+
+  /**
+   * Takes the changes the network accepted and applies later, whose time has
+   * come (`effectiveAt` passed, or none: a task to poll) and that nobody looked
+   * at for `minPollMs`: stamps them (`updatedAt` is the time of the last look,
+   * so one change is looked at once per interval, never by two runs at once).
+   * Never touches a change that already has a final state.
+   */
+  async takeAcceptedDue(
+    input: { now: Date; minPollMs: number; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<AdsChangeModel[]> {
+    const now = input.now.toISOString()
+    const taken = await tx.execute<{ id: string }>(sql`
+      UPDATE ${adsChangeModel}
+      SET "updatedAt" = ${now}::timestamptz
+      WHERE "id" IN (
+        SELECT "id" FROM ${adsChangeModel}
+        WHERE "state" = 'accepted'
+          AND ("effectiveAt" IS NULL OR "effectiveAt" <= ${now}::timestamptz)
+          AND "updatedAt" <= ${now}::timestamptz - (${input.minPollMs} * interval '1 millisecond')
+        ORDER BY "updatedAt"
+        LIMIT ${input.limit}
+        FOR UPDATE SKIP LOCKED
+      )
+      RETURNING "id"
+    `)
+    const ids = taken.rows.map((row) => row.id)
+    if (ids.length === 0) {
+      return []
+    }
+    return await tx
+      .select()
+      .from(adsChangeModel)
+      .where(inArray(adsChangeModel.id, ids))
+  },
+
+  /** The change on this object's field that the network accepted, or whose send was attempted and not answered yet (null when none): a second change must wait for it. */
+  async findPendingScheduled(
+    input: {
+      workspaceId: string
+      network: string
+      objectKey: string
+      field: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<AdsChangeModel | null> {
+    const [row] = await tx
+      .select()
+      .from(adsChangeModel)
+      .where(
+        and(
+          eq(adsChangeModel.workspaceId, input.workspaceId),
+          eq(adsChangeModel.network, input.network),
+          eq(adsChangeModel.objectKey, input.objectKey),
+          eq(adsChangeModel.field, input.field),
+          or(
+            eq(adsChangeModel.state, "accepted"),
+            and(
+              eq(adsChangeModel.state, "unknown"),
+              eq(adsChangeModel.code, SEND_ATTEMPTED_CODE),
+            ),
+          ),
+        ),
+      )
+      .orderBy(desc(adsChangeModel.id))
+      .limit(1)
+    return row ?? null
+  },
+
+  /**
+   * Moves an `accepted` change to its final state (`applied`, `rejected` or
+   * `unknown`). Only an `accepted` row that nobody took again since
+   * `claimedAt` moves, so a late or stale answer never undoes a newer one; a
+   * workspace being purged takes no write. True when it moved.
+   */
+  async settleAcceptedChange(
+    input: {
+      workspaceId: string
+      id: string
+      state: Extract<AdsChangeState, "applied" | "rejected" | "unknown">
+      code: string | null
+      observed: string | null
+      /** The `updatedAt` the change had when it was taken: a later look took it again, so this answer is stale and is dropped. */
+      claimedAt: Date
+    },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    return await withWritableWorkspace(
+      input.workspaceId,
+      tx,
+      async (client) => {
+        const moved = await client
+          .update(adsChangeModel)
+          .set({
+            state: input.state,
+            code: input.code,
+            observed: input.observed,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+          })
+          .where(
+            and(
+              eq(adsChangeModel.workspaceId, input.workspaceId),
+              eq(adsChangeModel.id, input.id),
+              eq(adsChangeModel.state, "accepted"),
+              eq(adsChangeModel.updatedAt, input.claimedAt),
+            ),
+          )
+          .returning({ id: adsChangeModel.id })
+        return moved.length > 0
+      },
+    )
   },
 
   /** Puts a taken request back to `sending` (a read failed: try again after the stale window), keeping its attempts. */

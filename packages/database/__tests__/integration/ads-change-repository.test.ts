@@ -760,4 +760,104 @@ describe.skipIf(!realDatabaseUrl())("ads change repository", () => {
       ).toBeNull()
     })
   })
+
+  test("changes the network accepted are taken once per look, settle only for the look that took them, and never move twice", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { workspaceId } = await seedWorkspace(tx)
+      const claimed = await claim(tx, workspaceId, null)
+      if (claimed.kind !== "claimed") {
+        throw new Error("expected a claim")
+      }
+      const requestId = claimed.request.id
+      const past = new Date(Date.now() - 60_000)
+      const future = new Date(Date.now() + 3_600_000)
+      const accepted = (rowIndex: number, effectiveAt: Date | null) =>
+        row(rowIndex, {
+          network: "tiktok",
+          field: rowIndex === 2 ? "duplicate" : "dailyBudget",
+          state: "accepted",
+          code: null,
+          effectiveAt,
+          vendorTaskId: rowIndex === 2 ? "task-1" : null,
+        })
+      await adsChangeRepository.settleChanges(
+        {
+          workspaceId,
+          requestId,
+          rows: [accepted(0, past), accepted(1, future), accepted(2, null)],
+        },
+        tx,
+      )
+      const open = await adsChangeRepository.findPendingScheduled(
+        {
+          workspaceId,
+          network: "tiktok",
+          objectKey: "1",
+          field: "dailyBudget",
+        },
+        tx,
+      )
+      expect(open?.state).toBe("accepted")
+
+      // Due now: the one whose time has come and the task with no time; not the future one.
+      const first = await adsChangeRepository.takeAcceptedDue(
+        { now: new Date(Date.now() + 10_000), minPollMs: 0, limit: 10 },
+        tx,
+      )
+      expect(first.map((change) => change.rowIndex).sort()).toEqual([0, 2])
+      // A look right after is too soon for the poll interval.
+      expect(
+        await adsChangeRepository.takeAcceptedDue(
+          { now: new Date(Date.now() + 10_000), minPollMs: 60_000, limit: 10 },
+          tx,
+        ),
+      ).toEqual([])
+
+      // A later look took the same change again: the first look's answer is stale.
+      const stale = first.find((change) => change.rowIndex === 0)
+      const later = await adsChangeRepository.takeAcceptedDue(
+        { now: new Date(Date.now() + 20_000), minPollMs: 0, limit: 10 },
+        tx,
+      )
+      const current = later.find((change) => change.rowIndex === 0)
+      if (!(stale && current)) {
+        throw new Error("expected both looks to have taken the change")
+      }
+      const settle = (claimedAt: Date, state: "applied" | "unknown") =>
+        adsChangeRepository.settleAcceptedChange(
+          {
+            workspaceId,
+            id: stale.id,
+            state,
+            code: state === "applied" ? "reconciled" : "writeUnconfirmed",
+            observed: "150.00",
+            claimedAt,
+          },
+          tx,
+        )
+      expect(await settle(stale.updatedAt, "unknown")).toBe(false)
+      expect(await settle(current.updatedAt, "applied")).toBe(true)
+      // A final row never moves again, and it is no longer open.
+      expect(await settle(current.updatedAt, "unknown")).toBe(false)
+      const rows = await adsChangeRepository.listChangesOfRequest(
+        { workspaceId, requestId },
+        tx,
+      )
+      expect(rows.find((change) => change.rowIndex === 0)).toMatchObject({
+        state: "applied",
+        observed: "150.00",
+      })
+      expect(
+        await adsChangeRepository.findPendingScheduled(
+          {
+            workspaceId,
+            network: "tiktok",
+            objectKey: "1",
+            field: "dailyBudget",
+          },
+          tx,
+        ),
+      ).toBeNull()
+    })
+  })
 })

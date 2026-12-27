@@ -5438,7 +5438,8 @@
       },
       "result": {
         "updated": "Đã lưu.",
-        "unchanged": "Không có gì thay đổi: giá trị này đã được đặt sẵn."
+        "unchanged": "Không có gì thay đổi: giá trị này đã được đặt sẵn.",
+        "accepted": "Mạng quảng cáo đã nhận thay đổi. Có hiệu lực vào {when}."
       },
       "code": {
         "invalidId": "ID đối tượng này không hợp lệ.",
@@ -5470,7 +5471,9 @@
         "deepCopyTooLarge": "Bên trong có quá nhiều quảng cáo để sao chép hết trong một lần. Hãy sao chép mà không kèm nội dung bên trong.",
         "conflictingTargets": "Một dòng khác của lần sửa này đổi cùng một giá trị của đối tượng này.",
         "invalidTarget": "Lần sửa này không cho ra giá trị mới hợp lệ cho đối tượng này (tên trống hoặc quá dài, hoặc không có gì để bắt đầu).",
-        "approvalRequired": "Đã gửi để phê duyệt. Thay đổi được áp dụng khi người khác phê duyệt (xem Chờ phê duyệt)."
+        "approvalRequired": "Đã gửi để phê duyệt. Thay đổi được áp dụng khi người khác phê duyệt (xem Chờ phê duyệt).",
+        "copyNotAvailable": "Mạng quảng cáo không sao chép chiến dịch này từ đây: loại chiến dịch chưa được hỗ trợ hoặc ứng dụng chưa được bật tính năng sao chép.",
+        "deepCopyRequired": "Mạng quảng cáo này chỉ sao chép chiến dịch cùng toàn bộ nội dung bên trong. Hãy gửi yêu cầu sao chép kèm nội dung bên trong."
       },
       "schedule": {
         "startTitle": "Đổi thời gian bắt đầu",
@@ -5807,7 +5810,9 @@
         "confirm": "Nhân bản",
         "created": "Đã tạo bản sao (đang tạm dừng).",
         "unverified": "Chúng tôi chưa xác nhận được. Hãy kiểm tra Trình quản lý quảng cáo xem đã có bản sao chưa trước khi thử lại; chúng tôi sẽ không sao chép lần thứ hai.",
-        "noAnswer": "Chúng tôi không nhận được phản hồi. Có thể đã có bản sao: hãy kiểm tra Trình quản lý quảng cáo trước khi thử lại."
+        "noAnswer": "Chúng tôi không nhận được phản hồi. Có thể đã có bản sao: hãy kiểm tra Trình quản lý quảng cáo trước khi thử lại.",
+        "accepted": "Mạng quảng cáo đang tạo bản sao (ở trạng thái tạm dừng). Có thể mất vài phút: chiến dịch mới sẽ hiện trong lịch sử thay đổi khi xong.",
+        "pausedTask": "Bản sao được tạo ở trạng thái tạm dừng, kèm mọi thứ bên trong chiến dịch. Bạn tự bật khi đã sẵn sàng."
       }
     },
     "approvals": {

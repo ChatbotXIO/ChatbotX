@@ -6134,7 +6134,8 @@
       },
       "result": {
         "updated": "Saved.",
-        "unchanged": "Nothing changed: it already holds this value."
+        "unchanged": "Nothing changed: it already holds this value.",
+        "accepted": "Accepted by the ad network. It takes effect on {when}."
       },
       "code": {
         "invalidId": "This object id is not valid.",
@@ -6166,7 +6167,9 @@
         "deepCopyTooLarge": "Too many ads inside to copy them all in one call. Copy it without what is inside.",
         "conflictingTargets": "Another row of this edit changes the same value of this object.",
         "invalidTarget": "This edit gives no valid new value for this object (an empty or too long name, or nothing to start from).",
-        "approvalRequired": "Sent for approval. It is applied once another person approves it (see Waiting for approval)."
+        "approvalRequired": "Sent for approval. It is applied once another person approves it (see Waiting for approval).",
+        "copyNotAvailable": "The ad network does not copy this campaign from here: its type is not supported, or copies are not enabled for this app.",
+        "deepCopyRequired": "This ad network copies a campaign together with everything inside it. Send the copy with what is inside included."
       },
       "schedule": {
         "startTitle": "Change start time",
@@ -6503,7 +6506,9 @@
         "confirm": "Duplicate",
         "created": "Copy created (paused).",
         "unverified": "We could not confirm it. Check Ads Manager for a copy before trying again; we will not copy it twice.",
-        "noAnswer": "We did not get an answer. A copy may have been made: check Ads Manager for a copy before trying again."
+        "noAnswer": "We did not get an answer. A copy may have been made: check Ads Manager for a copy before trying again.",
+        "accepted": "The ad network is making the copy (paused). It can take a few minutes: the new campaign appears in the change history when it is done.",
+        "pausedTask": "The copy is created paused, with everything inside the campaign. Turn it on yourself when it is ready."
       }
     },
     "approvals": {

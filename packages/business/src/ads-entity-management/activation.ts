@@ -10,8 +10,8 @@ import { metaCurrencyDecimals } from "@chatbotx.io/integration-facebook-ads"
 import type { AdsLevel } from "../ads-analytics/ad-performance-report-schema"
 import {
   type AdsEntityLive,
-  type AdsStatusWriteRow,
   adsAdapterOf,
+  type CountedBudgetBasis,
 } from "../ads-analytics/network-adapter"
 import { logger } from "../logger"
 import {
@@ -59,6 +59,7 @@ type GuardRefusalCode = Extract<
   | "maximumUnverifiable"
   | "inventoryUnavailable"
   | "providerUnavailable"
+  | "tooSoon"
   | "throttled"
   | "permissionMissing"
   | "reconnectRequired"
@@ -70,7 +71,14 @@ type CountedResource = ActivationCount & {
 }
 
 export type ActivationGuard =
-  | { kind: "proceed"; counted: CountedResource[] }
+  | {
+      kind: "proceed"
+      counted: CountedResource[]
+      /** The budgets the verdict was judged on, for the writer's last look. */
+      budgets?: CountedBudgetBasis[]
+      /** Every object whose budget the verdict depends on (the targets, their parents, the ad sets that turn on with them), for the writer's last look at pending changes. */
+      watched?: string[]
+    }
   | { kind: "refused"; code: GuardRefusalCode; retryAfterSeconds?: number }
 
 export type BudgetResource = {
@@ -82,6 +90,8 @@ export type BudgetResource = {
   /** Null: the budget could not be brought to daily terms. */
   dailyMinor: bigint | null
   contributors: string[]
+  /** The object and budget this resource was judged on. */
+  basis?: CountedBudgetBasis
 }
 
 const identityOf = (resource: {
@@ -130,6 +140,17 @@ function resourceKeyOf(object: AdsBudgetObject): string {
     : `budget:${object.budgetKey}`
 }
 
+const basisOf = (
+  object: AdsBudgetObject,
+  budget: { period: "daily" | "lifetime"; amount: string },
+): CountedBudgetBasis => ({
+  adAccountKey: object.adAccountKey,
+  level: object.level,
+  key: object.key,
+  period: budget.period,
+  amount: budget.amount,
+})
+
 /** The budget resource an object holds, or null when it holds none. */
 function budgetResourceOf(
   object: AdsBudgetObject,
@@ -150,6 +171,7 @@ function budgetResourceOf(
       currency: UNKNOWN_CURRENCY,
       decimals: 0,
       dailyMinor: null,
+      basis: basisOf(object, budget),
     }
   }
   const decimals = live?.decimals ?? metaCurrencyDecimals(currency)
@@ -170,6 +192,7 @@ function budgetResourceOf(
     currency: currency.toUpperCase(),
     decimals,
     dailyMinor: daily.kind === "ok" ? daily.minor : null,
+    basis: basisOf(object, budget),
   }
 }
 
@@ -210,6 +233,7 @@ type TargetsRead =
   | {
       kind: "ok"
       resources: BudgetResource[]
+      watched: string[]
     }
   | {
       kind: "refused"
@@ -241,7 +265,11 @@ async function liveBudgetsOf(input: {
   | { kind: "refused"; code: GuardRefusalCode; retryAfterSeconds?: number }
 > {
   const live = new Map<string, AdsEntityLive>()
-  const reader = adsAdapterOf(input.network)?.readEntityLive
+  // Only a network whose live read carries everything the guard judges (days left, spend) is read live; the others are judged on the inventory.
+  const adapter = adsAdapterOf(input.network)
+  const reader = adapter?.isLiveReadComplete
+    ? adapter.readEntityLive
+    : undefined
   if (!reader) {
     return { kind: "ok", live }
   }
@@ -263,6 +291,34 @@ async function liveBudgetsOf(input: {
     live.set(target.key, read.live)
   }
   return { kind: "ok", live }
+}
+
+/**
+ * A network that applies a budget change later (a TikTok daily ad group budget)
+ * keeps the old budget in the inventory until then: switching the object on
+ * meanwhile would be judged on the old, smaller budget. While one is pending
+ * (or the pending state cannot be read) the switch-on is refused, fail closed.
+ */
+async function pendingBudgetRefusal(input: {
+  workspaceId: string
+  network: ContactActivityAdProvider
+  adSetKeys: readonly string[]
+}): Promise<Extract<TargetsRead, { kind: "refused" }> | null> {
+  const pendingBudgetOf = adsAdapterOf(input.network)?.pendingBudgetOf
+  if (!pendingBudgetOf || input.adSetKeys.length === 0) {
+    return null
+  }
+  const state = await pendingBudgetOf({
+    workspaceId: input.workspaceId,
+    ids: input.adSetKeys,
+  }).catch((): "unreadable" => "unreadable")
+  if (state === "none") {
+    return null
+  }
+  return {
+    kind: "refused",
+    code: state === "pending" ? "tooSoon" : "providerUnavailable",
+  }
 }
 
 /** The budget resources the call switches on, each with the ids that stand behind it. */
@@ -337,12 +393,18 @@ async function newlyOnResourcesOf(input: {
         holdsNoBudget.push(campaign)
       }
     }
-    // A campaign without a budget of its own turns its switched-on ad sets on with it.
-    const adSets = await adsExposureRepository.listAdSetsOfCampaigns({
+    // The ad sets of EVERY target campaign: one that holds a budget of its own still turns its switched-on ad sets on, and a budget change pending on one of them is refused (the campaign's budget does not make that safe to judge).
+    const allAdSets = await adsExposureRepository.listAdSetsOfCampaigns({
       workspaceId: input.workspaceId,
       network: input.network,
-      campaignKeys: holdsNoBudget.map((campaign) => campaign.key),
+      campaignKeys: targets.map((campaign) => campaign.key),
     })
+    const budgetlessKeys = new Set(
+      holdsNoBudget.map((campaign) => campaign.key),
+    )
+    const adSets = allAdSets.filter((adSet) =>
+      budgetlessKeys.has(adSet.campaignKey),
+    )
     if (adSets.some((adSet) => !isRecentlySeen(adSet, evidenceSince))) {
       return {
         kind: "refused",
@@ -352,6 +414,19 @@ async function newlyOnResourcesOf(input: {
     }
     // The ad sets that turn on with it are read as they are NOW (Meta), like the campaign itself.
     const onAdSets = adSets.filter((adSet) => isOn(input.network, adSet))
+    const pendingOfAdSets = await pendingBudgetRefusal({
+      workspaceId: input.workspaceId,
+      network: input.network,
+      adSetKeys: [
+        ...targets.map((campaign) => campaign.key),
+        ...allAdSets
+          .filter((adSet) => isOn(input.network, adSet))
+          .map((adSet) => adSet.key),
+      ],
+    })
+    if (pendingOfAdSets) {
+      return pendingOfAdSets
+    }
     const adSetLive = await liveBudgetsOf({
       workspaceId: input.workspaceId,
       network: input.network,
@@ -367,7 +442,24 @@ async function newlyOnResourcesOf(input: {
         adSet.campaignKey,
       )
     }
-    return { kind: "ok", resources }
+    return {
+      kind: "ok",
+      resources,
+      watched: [
+        ...targets.map((campaign) => campaign.key),
+        ...allAdSets
+          .filter((adSet) => isOn(input.network, adSet))
+          .map((adSet) => adSet.key),
+      ],
+    }
+  }
+  const pendingOfTargets = await pendingBudgetRefusal({
+    workspaceId: input.workspaceId,
+    network: input.network,
+    adSetKeys: targets.map((target) => target.key),
+  })
+  if (pendingOfTargets) {
+    return pendingOfTargets
   }
   // An ad set counts its own budget whatever its campaign shows now (a lost answer
   // must not hide that the campaign is on), unless the campaign holds the budget.
@@ -397,7 +489,14 @@ async function newlyOnResourcesOf(input: {
       )
     }
   }
-  return { kind: "ok", resources }
+  return {
+    kind: "ok",
+    resources,
+    watched: [
+      ...targets.map((adSet) => adSet.key),
+      ...parents.map((parent) => parent.key),
+    ],
+  }
 }
 
 /**
@@ -430,12 +529,15 @@ export async function guardActivation(input: {
   if (newlyOn.kind === "refused") {
     return newlyOn
   }
-  return await judgeAndCount({
+  const verdict = await judgeAndCount({
     workspaceId,
     resources: newlyOn.resources,
     confirmSpend: input.confirmSpend,
     now,
   })
+  return verdict.kind === "proceed"
+    ? { ...verdict, watched: newlyOn.watched }
+    : verdict
 }
 
 /**
@@ -758,6 +860,9 @@ async function judgeAndCount(input: {
       )
       return {
         kind: "proceed",
+        budgets: input.resources.flatMap((resource) =>
+          resource.basis ? [resource.basis] : [],
+        ),
         counted: counted.map((change) => ({
           ...change,
           contributors:
@@ -796,7 +901,7 @@ function averageDailyMinor(total: string, decimals: number): bigint {
 export async function settleActivation(input: {
   workspaceId: string
   guard: Extract<ActivationGuard, { kind: "proceed" }>
-  rows: readonly Pick<AdsStatusWriteRow, "id" | "outcome">[]
+  rows: readonly { id: string; outcome: string }[]
 }): Promise<void> {
   const rejected = new Set(
     input.rows.flatMap((row) => (row.outcome === "rejected" ? [row.id] : [])),

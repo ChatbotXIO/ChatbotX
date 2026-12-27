@@ -167,7 +167,9 @@ export function AdsEntityBulkEditDialog({
       return (
         <div className="flex min-w-0 flex-col gap-3" role="status">
           <p className="text-sm">
-            {t("ads.entity.bulkEdit.saved", { count: countOf("updated") })}{" "}
+            {t("ads.entity.bulkEdit.saved", {
+              count: countOf("updated", "accepted"),
+            })}{" "}
             {notSaved > 0
               ? `${t("ads.entity.bulkEdit.notSaved", { count: notSaved })} `
               : ""}

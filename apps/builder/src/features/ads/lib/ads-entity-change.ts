@@ -15,10 +15,11 @@ const BID_AMOUNT_STRATEGIES: readonly string[] = [
 ]
 
 /**
- * What the Campaigns tab offers on a row. Only Meta changes names, budgets and
- * spend caps (the adapter's `actions`: rename at every level, budget on a
- * campaign or an ad set, spend cap on a campaign); the other networks get no
- * control at all. A budget is edited where the object holds it (`daily` or
+ * What the Campaigns tab offers on a row. Meta changes names, budgets, spend
+ * caps, schedules and bids (the adapter's `actions`) and duplicates and deletes
+ * at every level; TikTok only changes the budget of a campaign or an ad group
+ * and copies a campaign (its ordinary ad group update is a full replacement and
+ * is never sent); Google gets no control at all. A budget is edited where the object holds it (`daily` or
  * `lifetime`): a campaign whose budget sits on its ad sets, an ad set whose
  * budget sits on the campaign, and an ad have none to edit here.
  */
@@ -29,14 +30,16 @@ export function entityEditsOf(
 ): {
   rename: boolean
   duplicate: boolean
+  delete: boolean
   budget: boolean
   spendCap: boolean
   startTime: boolean
   endTime: boolean
   bid: boolean
 } {
-  const isEditable =
-    canManage && row.network === "meta" && row.presence !== "deleted"
+  const isLive = canManage && row.presence !== "deleted"
+  const isEditable = isLive && row.network === "meta"
+  const isTiktok = isLive && row.network === "tiktok"
   const holdsBudget =
     row.settings?.budgetKind === "daily" ||
     row.settings?.budgetKind === "lifetime"
@@ -45,9 +48,11 @@ export function entityEditsOf(
   const endAt = row.settings?.endAt ?? null
   return {
     rename: isEditable,
-    // A paused copy and (for a superAdmin) the delete: any level of a Meta object that is still there.
-    duplicate: isEditable,
-    budget: isEditable && row.level !== "ad" && holdsBudget,
+    // A paused copy: any level of a Meta object that is still there, a TikTok campaign.
+    duplicate: isEditable || (isTiktok && row.level === "campaign"),
+    // The delete (for a superAdmin): Meta only, TikTok has none yet.
+    delete: isEditable,
+    budget: (isEditable || isTiktok) && row.level !== "ad" && holdsBudget,
     spendCap: isEditable && row.level === "campaign" && row.settings !== null,
     // The start moves only before it has begun; an end only while it is still ahead (or not set).
     startTime: isAdSet && startAt !== null && new Date(startAt) > now,
@@ -94,6 +99,8 @@ export const ENTITY_CHANGE_CODE_KEYS = {
   invalidTarget: "ads.entityChange.code.invalidTarget",
   approvalRequired: "ads.entityChange.code.approvalRequired",
   deepCopyTooLarge: "ads.entityChange.code.deepCopyTooLarge",
+  copyNotAvailable: "ads.entityChange.code.copyNotAvailable",
+  deepCopyRequired: "ads.entityChange.code.deepCopyRequired",
 } as const satisfies Record<DuplicateEntityCode, string>
 
 export const WARNING_KEYS = {

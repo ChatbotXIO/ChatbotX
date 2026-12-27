@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Guardado.",
-        "unchanged": "Nada mudou: já tem este valor."
+        "unchanged": "Nada mudou: já tem este valor.",
+        "accepted": "A rede de anúncios aceitou a alteração. Entra em vigor em {when}."
       },
       "code": {
         "invalidId": "Este ID de objeto não é válido.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Há anúncios a mais para copiar todos de uma vez. Copie sem o que está lá dentro.",
         "conflictingTargets": "Outra linha desta edição altera o mesmo valor deste objeto.",
         "invalidTarget": "Esta edição não dá um valor novo válido para este objeto (nome vazio ou demasiado longo, ou nada de onde partir).",
-        "approvalRequired": "Enviado para aprovação. É aplicado assim que outra pessoa o aprovar (veja A aguardar aprovação)."
+        "approvalRequired": "Enviado para aprovação. É aplicado assim que outra pessoa o aprovar (veja A aguardar aprovação).",
+        "copyNotAvailable": "A rede de anúncios não copia esta campanha a partir daqui: o tipo não é suportado ou a cópia não está ativada para esta aplicação.",
+        "deepCopyRequired": "Esta rede de anúncios copia uma campanha com tudo o que ela contém. Envie a cópia incluindo o conteúdo."
       },
       "schedule": {
         "startTitle": "Alterar horário de início",
@@ -5518,7 +5521,9 @@
         "confirm": "Duplicar",
         "created": "Cópia criada (em pausa).",
         "unverified": "Não conseguimos confirmar. Procure a cópia no Gestor de Anúncios antes de tentar novamente; não a vamos copiar duas vezes.",
-        "noAnswer": "Não recebemos resposta. Pode ter sido feita uma cópia: procure no Gestor de Anúncios antes de tentar novamente."
+        "noAnswer": "Não recebemos resposta. Pode ter sido feita uma cópia: procure no Gestor de Anúncios antes de tentar novamente.",
+        "accepted": "A rede de anúncios está a criar a cópia (em pausa). Pode demorar alguns minutos: a nova campanha aparece no histórico de alterações quando terminar.",
+        "pausedTask": "A cópia é criada em pausa, com tudo o que está na campanha. Ative-a você mesmo quando estiver pronta."
       }
     },
     "approvals": {

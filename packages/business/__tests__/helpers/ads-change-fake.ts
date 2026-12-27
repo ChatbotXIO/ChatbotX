@@ -86,6 +86,11 @@ const rowModel = (request: Request, row: Row) => ({
   ...row,
 })
 
+const acceptedRows = () =>
+  changeFake.requests.flatMap((request) =>
+    [...request.rows.values()].map((row) => rowModel(request, row)),
+  )
+
 export const adsChangeFake = {
   claimRequest: vi.fn((input: Record<string, unknown>) => {
     guard("claimRequest")
@@ -147,6 +152,7 @@ export const adsChangeFake = {
         if (replaceable) {
           request?.rows.set(row.rowIndex, {
             ...row,
+            createdAt: stored?.createdAt ?? new Date(),
             expected: row.expected ?? stored?.expected ?? null,
             adAccountKey: row.adAccountKey ?? stored?.adAccountKey ?? null,
           })
@@ -206,6 +212,53 @@ export const adsChangeFake = {
     }
     return Promise.resolve()
   }),
+  /** The change on an object's field the network accepted and has not finished (the second change of a scheduled budget waits for it). */
+  findPendingScheduled: vi.fn(
+    (input: { objectKey: string; field: string; network: string }) =>
+      Promise.resolve(
+        acceptedRows().find(
+          (model) =>
+            model.state === "accepted" &&
+            model.objectKey === input.objectKey &&
+            model.field === input.field &&
+            model.network === input.network,
+        ) ?? null,
+      ),
+  ),
+  /** Accepted changes whose time has come (the reconciliation's batch). */
+  takeAcceptedDue: vi.fn((input: { now: Date }) =>
+    Promise.resolve(
+      acceptedRows().filter(
+        (model) =>
+          model.state === "accepted" &&
+          (model.effectiveAt === null ||
+            (model.effectiveAt as Date) <= input.now),
+      ),
+    ),
+  ),
+  settleAcceptedChange: vi.fn(
+    (input: {
+      id: string
+      state: string
+      code: string | null
+      observed: string | null
+    }) => {
+      for (const request of changeFake.requests) {
+        for (const row of request.rows.values()) {
+          if (
+            `${request.id}-${row.rowIndex}` === input.id &&
+            row.state === "accepted"
+          ) {
+            row.state = input.state
+            row.code = input.code
+            row.observed = input.observed
+            return Promise.resolve(true)
+          }
+        }
+      }
+      return Promise.resolve(false)
+    },
+  ),
   /** The oldest sent change of an object's field in the window; a test fills `changeFake.firstSent`. */
   findFirstSentSince: vi.fn(() => Promise.resolve(changeFake.firstSent)),
   listChanges: vi.fn(() => Promise.resolve([])),
@@ -223,4 +276,4 @@ export const adsSyncServiceModule = {
 /** `recordStatusInInventory`: what a write stored in the inventory. */
 export const recordInInventory = vi.fn(() => Promise.resolve())
 /** `recordFieldsInInventory`: what a field change stored in the inventory. */
-export const recordFieldsInInventory = vi.fn(() => Promise.resolve())
+export const recordFieldsInInventory = vi.fn(() => Promise.resolve(true))

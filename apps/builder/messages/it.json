@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Salvato.",
-        "unchanged": "Nessuna modifica: ha già questo valore."
+        "unchanged": "Nessuna modifica: ha già questo valore.",
+        "accepted": "La rete pubblicitaria ha accettato la modifica. Ha effetto il {when}."
       },
       "code": {
         "invalidId": "Questo ID oggetto non è valido.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Contiene troppi annunci per copiarli tutti in una chiamata. Copialo senza il contenuto.",
         "conflictingTargets": "Un’altra riga di questa modifica cambia lo stesso valore di questo oggetto.",
         "invalidTarget": "Questa modifica non dà un nuovo valore valido per questo oggetto (nome vuoto o troppo lungo, o niente da cui partire).",
-        "approvalRequired": "Inviata per approvazione. Viene applicata non appena un’altra persona la approva (vedi In attesa di approvazione)."
+        "approvalRequired": "Inviata per approvazione. Viene applicata non appena un’altra persona la approva (vedi In attesa di approvazione).",
+        "copyNotAvailable": "La rete pubblicitaria non copia questa campagna da qui: il tipo non è supportato oppure la copia non è abilitata per questa app.",
+        "deepCopyRequired": "Questa rete pubblicitaria copia una campagna insieme a tutto il suo contenuto. Invia la copia includendo il contenuto."
       },
       "schedule": {
         "startTitle": "Modifica ora di inizio",
@@ -5518,7 +5521,9 @@
         "confirm": "Duplica",
         "created": "Copia creata (in pausa).",
         "unverified": "Non siamo riusciti a confermarlo. Cerca la copia in Gestione inserzioni prima di riprovare; non la copieremo due volte.",
-        "noAnswer": "Non abbiamo ricevuto risposta. Potrebbe essere stata creata una copia: cercala in Gestione inserzioni prima di riprovare."
+        "noAnswer": "Non abbiamo ricevuto risposta. Potrebbe essere stata creata una copia: cercala in Gestione inserzioni prima di riprovare.",
+        "accepted": "La rete pubblicitaria sta creando la copia (in pausa). Può richiedere qualche minuto: la nuova campagna comparirà nella cronologia delle modifiche al termine.",
+        "pausedTask": "La copia viene creata in pausa, con tutto il contenuto della campagna. Attivala tu quando è pronta."
       }
     },
     "approvals": {

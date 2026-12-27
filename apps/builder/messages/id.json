@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Tersimpan.",
-        "unchanged": "Tidak ada perubahan: sudah bernilai ini."
+        "unchanged": "Tidak ada perubahan: sudah bernilai ini.",
+        "accepted": "Jaringan iklan menerima perubahan. Berlaku pada {when}."
       },
       "code": {
         "invalidId": "ID objek ini tidak valid.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Terlalu banyak iklan di dalamnya untuk disalin semuanya dalam satu panggilan. Salin tanpa isinya.",
         "conflictingTargets": "Baris lain dari pengeditan ini mengubah nilai yang sama pada objek ini.",
         "invalidTarget": "Pengeditan ini tidak menghasilkan nilai baru yang valid untuk objek ini (nama kosong atau terlalu panjang, atau tidak ada titik awal).",
-        "approvalRequired": "Dikirim untuk persetujuan. Diterapkan begitu orang lain menyetujuinya (lihat Menunggu persetujuan)."
+        "approvalRequired": "Dikirim untuk persetujuan. Diterapkan begitu orang lain menyetujuinya (lihat Menunggu persetujuan).",
+        "copyNotAvailable": "Jaringan iklan tidak menyalin kampanye ini dari sini: jenisnya tidak didukung, atau penyalinan belum diaktifkan untuk aplikasi ini.",
+        "deepCopyRequired": "Jaringan iklan ini menyalin kampanye beserta seluruh isinya. Kirim salinan dengan isinya disertakan."
       },
       "schedule": {
         "startTitle": "Ubah waktu mulai",
@@ -5518,7 +5521,9 @@
         "confirm": "Duplikat",
         "created": "Salinan dibuat (dijeda).",
         "unverified": "Kami tidak dapat mengonfirmasinya. Cari salinannya di Pengelola Iklan sebelum mencoba lagi; kami tidak akan menyalinnya dua kali.",
-        "noAnswer": "Kami tidak menerima jawaban. Mungkin salinan sudah dibuat: cari di Pengelola Iklan sebelum mencoba lagi."
+        "noAnswer": "Kami tidak menerima jawaban. Mungkin salinan sudah dibuat: cari di Pengelola Iklan sebelum mencoba lagi.",
+        "accepted": "Jaringan iklan sedang membuat salinan (dijeda). Bisa memakan beberapa menit: kampanye baru muncul di riwayat perubahan setelah selesai.",
+        "pausedTask": "Salinan dibuat dalam keadaan dijeda, beserta semua isi kampanye. Aktifkan sendiri saat sudah siap."
       }
     },
     "approvals": {

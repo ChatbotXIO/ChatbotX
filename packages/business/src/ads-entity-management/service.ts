@@ -345,10 +345,11 @@ export async function updateAdsEntityStatus(
   if (claim.kind === "replay") {
     return updateEntityStatusOutputSchema.parse(claim.result)
   }
-  const rows = await writer(
-    input,
-    historyHooks({ request: input, actor, requestId: claim.requestId }),
-  )
+  const rows = await writer(input, {
+    ...historyHooks({ request: input, actor, requestId: claim.requestId }),
+    countedBudgets: guard.budgets ?? [],
+    watchedBudgetObjects: guard.watched ?? [],
+  })
   await settleActivation({ workspaceId, guard, rows })
   await finishStatusRequest({
     request: input,

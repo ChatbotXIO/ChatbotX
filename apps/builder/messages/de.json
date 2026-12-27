@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Gespeichert.",
-        "unchanged": "Nichts geändert: Es hat bereits diesen Wert."
+        "unchanged": "Nichts geändert: Es hat bereits diesen Wert.",
+        "accepted": "Das Werbenetzwerk hat die Änderung angenommen. Sie wird am {when} wirksam."
       },
       "code": {
         "invalidId": "Diese Objekt-ID ist nicht gültig.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Zu viele Anzeigen, um alle in einem Aufruf zu kopieren. Kopiere es ohne den Inhalt.",
         "conflictingTargets": "Eine andere Zeile dieser Bearbeitung ändert denselben Wert dieses Objekts.",
         "invalidTarget": "Diese Bearbeitung ergibt keinen gültigen neuen Wert für dieses Objekt (ein leerer oder zu langer Name, oder nichts, wovon ausgegangen werden kann).",
-        "approvalRequired": "Zur Freigabe gesendet. Sie wird angewendet, sobald eine andere Person sie freigibt (siehe Wartet auf Freigabe)."
+        "approvalRequired": "Zur Freigabe gesendet. Sie wird angewendet, sobald eine andere Person sie freigibt (siehe Wartet auf Freigabe).",
+        "copyNotAvailable": "Das Werbenetzwerk kopiert diese Kampagne von hier aus nicht: Der Typ wird nicht unterstützt oder das Kopieren ist für diese App nicht aktiviert.",
+        "deepCopyRequired": "Dieses Werbenetzwerk kopiert eine Kampagne samt allem, was darin ist. Senden Sie die Kopie mit dem Inhalt."
       },
       "schedule": {
         "startTitle": "Startzeit ändern",
@@ -5518,7 +5521,9 @@
         "confirm": "Duplizieren",
         "created": "Kopie erstellt (pausiert).",
         "unverified": "Wir konnten es nicht bestätigen. Suche im Werbeanzeigenmanager nach einer Kopie, bevor du es erneut versuchst; wir kopieren nicht zweimal.",
-        "noAnswer": "Wir haben keine Antwort erhalten. Möglicherweise wurde eine Kopie erstellt: Suche im Werbeanzeigenmanager danach, bevor du es erneut versuchst."
+        "noAnswer": "Wir haben keine Antwort erhalten. Möglicherweise wurde eine Kopie erstellt: Suche im Werbeanzeigenmanager danach, bevor du es erneut versuchst.",
+        "accepted": "Das Werbenetzwerk erstellt die Kopie (pausiert). Das kann einige Minuten dauern: Die neue Kampagne erscheint im Änderungsverlauf, sobald sie fertig ist.",
+        "pausedTask": "Die Kopie wird pausiert erstellt, samt allem in der Kampagne. Schalten Sie sie selbst ein, wenn sie bereit ist."
       }
     },
     "approvals": {

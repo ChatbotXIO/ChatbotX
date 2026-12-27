@@ -89,10 +89,16 @@ const stateOf = (row: AdsEntityChangeRow): AdsChangeState => {
     case "updated":
     case "unchanged":
       return "applied"
+    case "accepted":
+      return "accepted"
     case "rejected":
       return "rejected"
     case "unverified":
-      return row.atTarget ? "applied" : "unknown"
+      // A send that may have scheduled its change stays pending (read again after its time) instead of final.
+      if (row.atTarget) {
+        return "applied"
+      }
+      return row.effectiveAt ? "accepted" : "unknown"
     default:
       return row.outcome satisfies never
   }
@@ -121,6 +127,7 @@ export const entitySettledRowOf = (
   retryAfterSeconds: row.retryAfterSeconds ?? null,
   state: stateOf(row),
   code: codeOfRow(row),
+  effectiveAt: row.effectiveAt ? new Date(row.effectiveAt) : null,
 })
 
 const isCode = (code: string | null): code is EntityChangeCode =>
@@ -155,6 +162,25 @@ export function resultOfChange(change: AdsChangeModel): EntityChangeResult {
       ...shared,
       outcome: "rejected",
       code: isCode(change.code) ? change.code : "providerUnavailable",
+    }
+  }
+  if (change.state === "accepted" && change.code === "writeUnconfirmed") {
+    return {
+      ...shared,
+      outcome: "unverified",
+      code: "writeUnconfirmed",
+      ...(change.effectiveAt
+        ? { effectiveAt: change.effectiveAt.toISOString() }
+        : {}),
+    }
+  }
+  if (change.state === "accepted") {
+    return {
+      ...shared,
+      outcome: "accepted",
+      ...(change.effectiveAt
+        ? { effectiveAt: change.effectiveAt.toISOString() }
+        : {}),
     }
   }
   if (change.state === "applied" && change.code === ALREADY_AT_TARGET_CODE) {

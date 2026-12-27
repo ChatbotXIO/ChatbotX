@@ -38,9 +38,13 @@ export function useEntityCodeText() {
 /** What an answer of `ads.updateEntity` says to the person. */
 export function useEntityResultText() {
   const t = useTranslations()
+  const locale = useLocale()
   const codeText = useEntityCodeText()
   return (
-    result: Pick<EntityChangeResult, "outcome" | "code" | "retryAfterSeconds">,
+    result: Pick<
+      EntityChangeResult,
+      "outcome" | "code" | "retryAfterSeconds" | "effectiveAt"
+    >,
     details: Omit<EntityCodeDetails, "seconds">,
   ): string => {
     switch (result.outcome) {
@@ -48,6 +52,15 @@ export function useEntityResultText() {
         return t("ads.entityChange.result.updated")
       case "unchanged":
         return t("ads.entityChange.result.unchanged")
+      case "accepted":
+        return t("ads.entityChange.result.accepted", {
+          when: result.effectiveAt
+            ? new Intl.DateTimeFormat(locale, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }).format(new Date(result.effectiveAt))
+            : "",
+        })
       case "unverified":
         // A settled row is final: nothing will check it later, so the person is sent to the network.
         return t("ads.history.state.unconfirmed")

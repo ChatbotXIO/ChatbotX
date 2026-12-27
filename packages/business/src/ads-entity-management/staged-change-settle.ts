@@ -18,6 +18,8 @@ const RETRYABLE_CODES: ReadonlySet<string> = new Set([
 /** Outcomes that mean the network was sent the change (or may have been). */
 const SENT_OUTCOMES: ReadonlySet<string> = new Set([
   "updated",
+  "accepted",
+  "created",
   "deleted",
   "unverified",
 ])

@@ -66,7 +66,7 @@ export function AdsEntityRename({
         decimals: currencyDecimals(null),
         minimumBudget: null,
       })
-      if (result.outcome === "updated") {
+      if (result.outcome === "updated" || result.outcome === "accepted") {
         toast.success(text)
         close()
       } else if (result.outcome === "unchanged") {

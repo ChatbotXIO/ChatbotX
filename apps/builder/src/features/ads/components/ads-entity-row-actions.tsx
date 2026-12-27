@@ -40,6 +40,7 @@ type Open =
 export function AdsEntityRowActions({
   bid,
   budget,
+  canDelete,
   duplicate,
   endTime,
   row,
@@ -49,6 +50,7 @@ export function AdsEntityRowActions({
 }: {
   bid: boolean
   budget: boolean
+  canDelete: boolean
   duplicate: boolean
   endTime: boolean
   row: CampaignTreeRow
@@ -116,7 +118,7 @@ export function AdsEntityRowActions({
           <DropdownMenuItem onClick={() => setOpen({ kind: "history" })}>
             {t("ads.entityChange.menu.history")}
           </DropdownMenuItem>
-          {duplicate && canSeeActors ? (
+          {canDelete && canSeeActors ? (
             <DropdownMenuItem
               onClick={() => setOpen({ kind: "delete" })}
               variant="destructive"

@@ -5149,7 +5149,8 @@
       },
       "result": {
         "updated": "Gemt.",
-        "unchanged": "Intet ændret: Den har allerede denne værdi."
+        "unchanged": "Intet ændret: Den har allerede denne værdi.",
+        "accepted": "Annoncenetværket har accepteret ændringen. Den træder i kraft {when}."
       },
       "code": {
         "invalidId": "Dette objekt-ID er ikke gyldigt.",
@@ -5181,7 +5182,9 @@
         "deepCopyTooLarge": "Der er for mange annoncer indeni til at kopiere dem alle i ét kald. Kopiér uden det indeni.",
         "conflictingTargets": "En anden række i denne redigering ændrer den samme værdi på dette objekt.",
         "invalidTarget": "Denne redigering giver ingen gyldig ny værdi for dette objekt (et tomt eller for langt navn, eller intet at tage udgangspunkt i).",
-        "approvalRequired": "Sendt til godkendelse. Den anvendes, så snart en anden godkender den (se Afventer godkendelse)."
+        "approvalRequired": "Sendt til godkendelse. Den anvendes, så snart en anden godkender den (se Afventer godkendelse).",
+        "copyNotAvailable": "Annoncenetværket kopierer ikke denne kampagne herfra: typen understøttes ikke, eller kopiering er ikke aktiveret for denne app.",
+        "deepCopyRequired": "Dette annoncenetværk kopierer en kampagne sammen med alt, der er i den. Send kopieringen med det indeholdte."
       },
       "schedule": {
         "startTitle": "Skift starttidspunkt",
@@ -5518,7 +5521,9 @@
         "confirm": "Dupliker",
         "created": "Kopi oprettet (på pause).",
         "unverified": "Vi kunne ikke bekræfte det. Se efter en kopi i Ads Manager, før du prøver igen; vi kopierer den ikke to gange.",
-        "noAnswer": "Vi fik intet svar. Der kan være lavet en kopi: se efter i Ads Manager, før du prøver igen."
+        "noAnswer": "Vi fik intet svar. Der kan være lavet en kopi: se efter i Ads Manager, før du prøver igen.",
+        "accepted": "Annoncenetværket laver kopien (sat på pause). Det kan tage et par minutter: den nye kampagne vises i ændringshistorikken, når den er klar.",
+        "pausedTask": "Kopien oprettes på pause med alt, hvad der er i kampagnen. Tænd den selv, når den er klar."
       }
     },
     "approvals": {

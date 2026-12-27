@@ -5396,7 +5396,8 @@
       },
       "result": {
         "updated": "Guardado.",
-        "unchanged": "No hubo cambios: ya tiene este valor."
+        "unchanged": "No hubo cambios: ya tiene este valor.",
+        "accepted": "La red publicitaria aceptó el cambio. Entra en vigor el {when}."
       },
       "code": {
         "invalidId": "Este ID de objeto no es válido.",
@@ -5428,7 +5429,9 @@
         "deepCopyTooLarge": "Contiene demasiados anuncios para copiarlos todos de una vez. Cópialo sin lo que contiene.",
         "conflictingTargets": "Otra fila de esta edición cambia el mismo valor de este objeto.",
         "invalidTarget": "Esta edición no da un valor nuevo válido para este objeto (un nombre vacío o demasiado largo, o nada de lo que partir).",
-        "approvalRequired": "Enviado para aprobación. Se aplica cuando otra persona lo apruebe (vea Pendiente de aprobación)."
+        "approvalRequired": "Enviado para aprobación. Se aplica cuando otra persona lo apruebe (vea Pendiente de aprobación).",
+        "copyNotAvailable": "La red publicitaria no copia esta campaña desde aquí: su tipo no es compatible o la copia no está habilitada para esta aplicación.",
+        "deepCopyRequired": "Esta red publicitaria copia una campaña junto con todo lo que contiene. Envía la copia incluyendo su contenido."
       },
       "schedule": {
         "startTitle": "Cambiar hora de inicio",
@@ -5765,7 +5768,9 @@
         "confirm": "Duplicar",
         "created": "Copia creada (en pausa).",
         "unverified": "No pudimos confirmarlo. Busca la copia en el Administrador de anuncios antes de volver a intentarlo; no la copiaremos dos veces.",
-        "noAnswer": "No recibimos respuesta. Puede que se haya hecho una copia: busca la copia en el Administrador de anuncios antes de volver a intentarlo."
+        "noAnswer": "No recibimos respuesta. Puede que se haya hecho una copia: busca la copia en el Administrador de anuncios antes de volver a intentarlo.",
+        "accepted": "La red publicitaria está creando la copia (en pausa). Puede tardar unos minutos: la nueva campaña aparecerá en el historial de cambios cuando termine.",
+        "pausedTask": "La copia se crea en pausa, con todo lo que contiene la campaña. Actívala tú cuando esté lista."
       }
     },
     "approvals": {

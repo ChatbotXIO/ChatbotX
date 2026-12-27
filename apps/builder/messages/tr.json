@@ -5396,7 +5396,8 @@
       },
       "result": {
         "updated": "Kaydedildi.",
-        "unchanged": "Hiçbir şey değişmedi: zaten bu değere sahip."
+        "unchanged": "Hiçbir şey değişmedi: zaten bu değere sahip.",
+        "accepted": "Reklam ağı değişikliği kabul etti. {when} tarihinde yürürlüğe girer."
       },
       "code": {
         "invalidId": "Bu nesne kimliği geçerli değil.",
@@ -5428,7 +5429,9 @@
         "deepCopyTooLarge": "İçinde tek çağrıda kopyalanamayacak kadar çok reklam var. İçindekiler olmadan kopyalayın.",
         "conflictingTargets": "Bu düzenlemenin başka bir satırı bu nesnenin aynı değerini değiştiriyor.",
         "invalidTarget": "Bu düzenleme bu nesne için geçerli bir yeni değer vermiyor (boş veya çok uzun bir ad, ya da yola çıkılacak bir şey yok).",
-        "approvalRequired": "Onaya gönderildi. Başka biri onayladığında uygulanır (Onay bekliyor bölümüne bakın)."
+        "approvalRequired": "Onaya gönderildi. Başka biri onayladığında uygulanır (Onay bekliyor bölümüne bakın).",
+        "copyNotAvailable": "Reklam ağı bu kampanyayı buradan kopyalamıyor: türü desteklenmiyor ya da kopyalama bu uygulama için etkin değil.",
+        "deepCopyRequired": "Bu reklam ağı bir kampanyayı içindeki her şeyle birlikte kopyalar. Kopyayı içindekilerle birlikte gönderin."
       },
       "schedule": {
         "startTitle": "Başlangıç saatini değiştir",
@@ -5765,7 +5768,9 @@
         "confirm": "Çoğalt",
         "created": "Kopya oluşturuldu (duraklatılmış).",
         "unverified": "Doğrulayamadık. Tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın; iki kez kopyalamayacağız.",
-        "noAnswer": "Yanıt alamadık. Bir kopya oluşturulmuş olabilir: tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın."
+        "noAnswer": "Yanıt alamadık. Bir kopya oluşturulmuş olabilir: tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın.",
+        "accepted": "Reklam ağı kopyayı oluşturuyor (duraklatılmış). Birkaç dakika sürebilir: yeni kampanya hazır olduğunda değişiklik geçmişinde görünür.",
+        "pausedTask": "Kopya, kampanyanın içindeki her şeyle birlikte duraklatılmış olarak oluşturulur. Hazır olduğunda kendiniz açın."
       }
     },
     "approvals": {

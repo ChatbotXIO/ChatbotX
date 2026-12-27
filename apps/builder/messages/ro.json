@@ -1946,7 +1946,8 @@
       },
       "result": {
         "updated": "Salvat.",
-        "unchanged": "Nimic nu s-a schimbat: are deja această valoare."
+        "unchanged": "Nimic nu s-a schimbat: are deja această valoare.",
+        "accepted": "Rețeaua de reclame a acceptat modificarea. Intră în vigoare pe {when}."
       },
       "code": {
         "invalidId": "Acest ID de obiect nu este valid.",
@@ -1978,7 +1979,9 @@
         "deepCopyTooLarge": "Conține prea multe anunțuri pentru a le copia pe toate într-un apel. Copiază fără conținut.",
         "conflictingTargets": "Un alt rând al acestei editări schimbă aceeași valoare a acestui obiect.",
         "invalidTarget": "Această editare nu dă o valoare nouă validă pentru acest obiect (un nume gol sau prea lung, sau nimic de la care să se plece).",
-        "approvalRequired": "Trimisă spre aprobare. Se aplică imediat ce altcineva o aprobă (vezi În așteptarea aprobării)."
+        "approvalRequired": "Trimisă spre aprobare. Se aplică imediat ce altcineva o aprobă (vezi În așteptarea aprobării).",
+        "copyNotAvailable": "Rețeaua de reclame nu copiază această campanie de aici: tipul nu este acceptat sau copierea nu este activată pentru această aplicație.",
+        "deepCopyRequired": "Această rețea de reclame copiază o campanie împreună cu tot ce conține. Trimite copierea cu tot conținutul inclus."
       },
       "schedule": {
         "startTitle": "Schimbă ora de început",
@@ -2315,7 +2318,9 @@
         "confirm": "Duplică",
         "created": "Copie creată (în pauză).",
         "unverified": "Nu am putut confirma. Caută copia în Ads Manager înainte să încerci din nou; nu o vom copia de două ori.",
-        "noAnswer": "Nu am primit niciun răspuns. Este posibil să se fi făcut o copie: caut-o în Ads Manager înainte să încerci din nou."
+        "noAnswer": "Nu am primit niciun răspuns. Este posibil să se fi făcut o copie: caut-o în Ads Manager înainte să încerci din nou.",
+        "accepted": "Rețeaua de reclame creează copia (în pauză). Poate dura câteva minute: noua campanie apare în istoricul modificărilor când este gata.",
+        "pausedTask": "Copia este creată în pauză, cu tot ce se află în campanie. Pornește-o singur când este gata."
       }
     },
     "approvals": {
