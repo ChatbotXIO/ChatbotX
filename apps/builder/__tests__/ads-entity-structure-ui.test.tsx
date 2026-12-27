@@ -29,6 +29,13 @@ vi.mock("@/lib/orpc/query", () => ({
     adsAPI: {
       listCampaignTree: { key: () => ["adsAPI", "listCampaignTree"] },
       listChanges: { key: () => ["adsAPI", "listChanges"] },
+      listStagedChanges: { key: () => ["adsAPI", "listStagedChanges"] },
+      stageChange: {
+        mutationOptions: (options: object = {}) => ({
+          ...options,
+          mutationFn: vi.fn(),
+        }),
+      },
       previewDeleteEntity: {
         mutationOptions: () => ({ mutationFn: mocks.previewDelete }),
       },

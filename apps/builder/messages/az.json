@@ -6012,7 +6012,8 @@
         "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı",
         "confirmSpendRequired": "Bu, adi haldan xeyli çox gündəlik xərc yandıracağı üçün işə salınmadı. Əvvəlcə xərci təsdiqləyin.",
         "aboveMaximum": "Bunu işə salmaq iş sahəsinin icazə verdiyi gündəlik limiti aşacağı üçün işə salınmadı.",
-        "maximumUnverifiable": "Bunun iş sahəsinin gündəlik limitində qalıb-qalmadığını müəyyən edə bilmirik, ona görə işə salınmadı."
+        "maximumUnverifiable": "Bunun iş sahəsinin gündəlik limitində qalıb-qalmadığını müəyyən edə bilmirik, ona görə işə salınmadı.",
+        "approvalRequired": "ikinci şəxsin təsdiqini tələb edir"
       },
       "bulk": {
         "label": "Seçilmiş sətirlər",
@@ -6164,7 +6165,8 @@
         "bidNotApplicable": "Bu reklam dəstində burada dəyişdirilə bilən təklif limiti və ya xərc limiti yoxdur.",
         "deepCopyTooLarge": "Daxilində bir çağırışda kopyalamaq üçün həddindən çox reklam var. Daxilindəkilər olmadan kopyalayın.",
         "conflictingTargets": "Bu redaktənin başqa bir sətri bu obyektin eyni dəyərini dəyişir.",
-        "invalidTarget": "Bu redaktə bu obyekt üçün etibarlı yeni dəyər vermir (boş və ya çox uzun ad, ya da başlanğıc üçün heç nə yoxdur)."
+        "invalidTarget": "Bu redaktə bu obyekt üçün etibarlı yeni dəyər vermir (boş və ya çox uzun ad, ya da başlanğıc üçün heç nə yoxdur).",
+        "approvalRequired": "Təsdiqə göndərildi. Başqa biri təsdiqlədikdə tətbiq olunur (bax: Təsdiq gözləyir)."
       },
       "schedule": {
         "startTitle": "Başlama vaxtını dəyiş",
@@ -6456,6 +6458,65 @@
         "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl Reklam Menecerində surətə baxın; iki dəfə kopyalamayacağıq.",
         "noAnswer": "Cavab almadıq. Surət yaradılmış ola bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində baxın."
       }
+    },
+    "approvals": {
+      "title": "Təsdiq gözləyir",
+      "description": "İş sahənizin ikinci şəxsin təsdiqləməsini tələb etdiyi dəyişikliklər. Təklif edən şəxsdən başqa kimsə təsdiqləməyənə qədər reklam şəbəkəsinə heç nə göndərilmir.",
+      "loadFailed": "Siyahı yüklənə bilmədi.",
+      "yours": "Sizin təklifiniz",
+      "expires": "Bitmə tarixi: {date}",
+      "approve": "Təsdiqlə",
+      "approveConfirm": "Təsdiqlə və xərci təsdiq et",
+      "reject": "Rədd et",
+      "withdraw": "Geri çək",
+      "applied": "Təsdiqləndi və tətbiq edildi",
+      "appliedPartly": "Təsdiqləndi. Bəzi sətirlər dəyişdirilmədi və ya təsdiqlənə bilmədi: dəyişiklik tarixçəsinə baxın.",
+      "failed": "Təsdiqləndi, lakin dəyişiklik tətbiq edilmədi: {reason}",
+      "notYet": "Hələ tətbiq edilməyib: {reason}. Yenidən cəhd edin.",
+      "rejectedDone": "Dəyişiklik rədd edildi",
+      "decideFailed": "Qərar yadda saxlanıla bilmədi. Yenidən cəhd edin.",
+      "state": {
+        "pending": "Gözləyir",
+        "approving": "Tətbiq olunur",
+        "applied": "Tətbiq edildi",
+        "failed": "Tətbiq edilmədi",
+        "rejected": "Rədd edildi",
+        "expired": "Müddəti bitdi"
+      },
+      "refused": {
+        "permissionMissing": "Bu dəyişikliyin tələb etdiyi icazəniz yoxdur.",
+        "approvalNotRequired": "Bu dəyişiklik artıq təsdiq tələb etmir. Yenidən cəhd edin.",
+        "previewRequired": "Önizləmənin müddəti bitdi. Dəyişikliyi yenidən açın.",
+        "providerUnavailable": "Təsdiq parametrləri yoxlanıla bilmədi. Yenidən cəhd edin.",
+        "notFound": "Bu dəyişiklik artıq mövcud deyil.",
+        "selfApproval": "Bu dəyişikliyi siz təklif etdiniz, ona görə başqa biri təsdiqləməlidir.",
+        "alreadyDecided": "Kimsə bu dəyişiklik barədə artıq qərar verib.",
+        "expired": "Bu dəyişikliyin müddəti bitib."
+      },
+      "change": {
+        "rename": "{level} {id} adını “{name}” et",
+        "budget": "{level} {id} büdcəsini {amount} təyin et",
+        "spendCap": "{level} {id} xərc limitini {amount} təyin et",
+        "removeSpendCap": "{level} {id} xərc limitini sil",
+        "scheduleStart": "{level} {id} başlanğıcını {at} tarixinə köçür",
+        "scheduleEnd": "{level} {id} bitişini {at} tarixinə köçür",
+        "bid": "{level} {id} təklifini {amount} təyin et",
+        "bulk": "{count, plural, one {# obyekti toplu dəyiş} other {# obyekti toplu dəyiş}}",
+        "turnOn": "{count, plural, one {# obyekti aç} other {# obyekti aç}}",
+        "delete": "{level} {id} sil"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Təsdiq",
+      "description": "Hansı reklam dəyişikliklərinin ikinci şəxs tərəfindən təsdiqlənməli olduğunu seçin. Dəyişikliyi təklif edən şəxs onu heç vaxt özü təsdiqləyə bilməz. Defolt olaraq söndürülüb.",
+      "money": "Daha çox xərcləyə bilən dəyişikliklər",
+      "moneyHint": "Büdcəni, xərc limitini və ya təklifi artırmaq, xərc limitini silmək, cədvəli dəyişmək və reklamları açmaq.",
+      "delete": "Kampaniyaları, reklam dəstlərini və reklamları silmək",
+      "deleteHint": "Silməni yalnız super admin təklif edə və ya təsdiqləyə bilər.",
+      "save": "Təsdiq parametrlərini yadda saxla",
+      "saved": "Təsdiq parametrləri yadda saxlanıldı",
+      "saveFailed": "Təsdiq parametrləri yadda saxlanıla bilmədi. Yenidən cəhd edin.",
+      "loadFailed": "Təsdiq parametrləri yüklənə bilmədi."
     }
   },
   "googleSheets": {

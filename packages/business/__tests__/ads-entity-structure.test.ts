@@ -27,6 +27,10 @@ const meta = vi.hoisted(() => ({
   children: vi.fn(),
 }))
 
+// The approval policy is read by every delete: none is set here.
+vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
+  adsSettingsRepository: { findSettings: vi.fn(() => Promise.resolve(null)) },
+}))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))

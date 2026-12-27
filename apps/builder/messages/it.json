@@ -5027,7 +5027,8 @@
         "readBackFailed": "impossibile verificare il nuovo stato",
         "confirmSpendRequired": "Questo attiverebbe una spesa giornaliera molto superiore al solito, quindi non è stato attivato. Conferma prima la spesa.",
         "aboveMaximum": "Attivarlo supererebbe il limite giornaliero consentito dal tuo workspace, quindi non è stato attivato.",
-        "maximumUnverifiable": "Non possiamo sapere se rientra nel limite giornaliero del tuo workspace, quindi non è stato attivato."
+        "maximumUnverifiable": "Non possiamo sapere se rientra nel limite giornaliero del tuo workspace, quindi non è stato attivato.",
+        "approvalRequired": "richiede l’approvazione di una seconda persona"
       },
       "bulk": {
         "label": "Righe selezionate",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Questo gruppo di inserzioni non ha un limite di offerta o di costo modificabile qui.",
         "deepCopyTooLarge": "Contiene troppi annunci per copiarli tutti in una chiamata. Copialo senza il contenuto.",
         "conflictingTargets": "Un’altra riga di questa modifica cambia lo stesso valore di questo oggetto.",
-        "invalidTarget": "Questa modifica non dà un nuovo valore valido per questo oggetto (nome vuoto o troppo lungo, o niente da cui partire)."
+        "invalidTarget": "Questa modifica non dà un nuovo valore valido per questo oggetto (nome vuoto o troppo lungo, o niente da cui partire).",
+        "approvalRequired": "Inviata per approvazione. Viene applicata non appena un’altra persona la approva (vedi In attesa di approvazione)."
       },
       "schedule": {
         "startTitle": "Modifica ora di inizio",
@@ -5471,6 +5473,65 @@
         "unverified": "Non siamo riusciti a confermarlo. Cerca la copia in Gestione inserzioni prima di riprovare; non la copieremo due volte.",
         "noAnswer": "Non abbiamo ricevuto risposta. Potrebbe essere stata creata una copia: cercala in Gestione inserzioni prima di riprovare."
       }
+    },
+    "approvals": {
+      "title": "In attesa di approvazione",
+      "description": "Modifiche che il tuo spazio di lavoro fa confermare a una seconda persona. Non viene inviato nulla alla rete pubblicitaria finché qualcuno diverso da chi l’ha proposta non la approva.",
+      "loadFailed": "Impossibile caricare l’elenco.",
+      "yours": "Proposta da te",
+      "expires": "Scade il {date}",
+      "approve": "Approva",
+      "approveConfirm": "Approva e conferma la spesa",
+      "reject": "Rifiuta",
+      "withdraw": "Ritira",
+      "applied": "Approvata e applicata",
+      "appliedPartly": "Approvata. Alcune righe non sono state modificate o non è stato possibile confermarle: controlla la cronologia delle modifiche.",
+      "failed": "Approvata, ma la modifica non è stata applicata: {reason}",
+      "notYet": "Non ancora applicata: {reason}. Riprova.",
+      "rejectedDone": "Modifica rifiutata",
+      "decideFailed": "Impossibile salvare la decisione. Riprova.",
+      "state": {
+        "pending": "In attesa",
+        "approving": "In applicazione",
+        "applied": "Applicata",
+        "failed": "Non applicata",
+        "rejected": "Rifiutata",
+        "expired": "Scaduta"
+      },
+      "refused": {
+        "permissionMissing": "Non hai l’autorizzazione richiesta da questa modifica.",
+        "approvalNotRequired": "Questa modifica non richiede più approvazione. Riprova.",
+        "previewRequired": "L’anteprima è scaduta. Riapri la modifica.",
+        "providerUnavailable": "Impossibile verificare le impostazioni di approvazione. Riprova.",
+        "notFound": "Questa modifica non esiste più.",
+        "selfApproval": "Hai proposto tu questa modifica, quindi deve approvarla un’altra persona.",
+        "alreadyDecided": "Qualcuno ha già deciso su questa modifica.",
+        "expired": "Questa modifica è scaduta."
+      },
+      "change": {
+        "rename": "Rinomina {level} {id} in “{name}”",
+        "budget": "Imposta il budget di {level} {id} a {amount}",
+        "spendCap": "Imposta il limite di spesa di {level} {id} a {amount}",
+        "removeSpendCap": "Rimuovi il limite di spesa di {level} {id}",
+        "scheduleStart": "Sposta l’inizio di {level} {id} a {at}",
+        "scheduleEnd": "Sposta la fine di {level} {id} a {at}",
+        "bid": "Imposta l’offerta di {level} {id} a {amount}",
+        "bulk": "{count, plural, one {Modifica # oggetto in blocco} other {Modifica # oggetti in blocco}}",
+        "turnOn": "{count, plural, one {Attiva # oggetto} other {Attiva # oggetti}}",
+        "delete": "Elimina {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Approvazione",
+      "description": "Scegli quali modifiche alle inserzioni richiedono l’approvazione di una seconda persona. Chi propone una modifica non può mai approvarla. Disattivato per impostazione predefinita.",
+      "money": "Modifiche che possono far spendere di più",
+      "moneyHint": "Aumentare un budget, un limite di spesa o un’offerta, rimuovere un limite di spesa, cambiare una pianificazione e attivare le inserzioni.",
+      "delete": "Eliminare campagne, gruppi di inserzioni e inserzioni",
+      "deleteHint": "Solo un super amministratore può proporre o approvare un’eliminazione.",
+      "save": "Salva impostazioni di approvazione",
+      "saved": "Impostazioni di approvazione salvate",
+      "saveFailed": "Impossibile salvare le impostazioni di approvazione. Riprova.",
+      "loadFailed": "Impossibile caricare le impostazioni di approvazione."
     }
   },
   "googleSheets": {

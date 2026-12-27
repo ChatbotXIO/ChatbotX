@@ -5027,7 +5027,8 @@
         "readBackFailed": "den nye status kunne ikke kontrolleres",
         "confirmSpendRequired": "Det ville slå langt mere dagligt forbrug til end normalt, så det blev ikke slået til. Bekræft forbruget først.",
         "aboveMaximum": "Hvis du slår det til, overskrider du den daglige grænse, som dit workspace tillader, så det blev ikke slået til.",
-        "maximumUnverifiable": "Vi kan ikke afgøre, om det holder sig inden for den daglige grænse, som dit workspace tillader, så det blev ikke slået til."
+        "maximumUnverifiable": "Vi kan ikke afgøre, om det holder sig inden for den daglige grænse, som dit workspace tillader, så det blev ikke slået til.",
+        "approvalRequired": "kræver en anden persons godkendelse"
       },
       "bulk": {
         "label": "Valgte rækker",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Dette annoncesæt har ingen budgrænse eller omkostningsgrænse, der kan ændres her.",
         "deepCopyTooLarge": "Der er for mange annoncer indeni til at kopiere dem alle i ét kald. Kopiér uden det indeni.",
         "conflictingTargets": "En anden række i denne redigering ændrer den samme værdi på dette objekt.",
-        "invalidTarget": "Denne redigering giver ingen gyldig ny værdi for dette objekt (et tomt eller for langt navn, eller intet at tage udgangspunkt i)."
+        "invalidTarget": "Denne redigering giver ingen gyldig ny værdi for dette objekt (et tomt eller for langt navn, eller intet at tage udgangspunkt i).",
+        "approvalRequired": "Sendt til godkendelse. Den anvendes, så snart en anden godkender den (se Afventer godkendelse)."
       },
       "schedule": {
         "startTitle": "Skift starttidspunkt",
@@ -5471,6 +5473,65 @@
         "unverified": "Vi kunne ikke bekræfte det. Se efter en kopi i Ads Manager, før du prøver igen; vi kopierer den ikke to gange.",
         "noAnswer": "Vi fik intet svar. Der kan være lavet en kopi: se efter i Ads Manager, før du prøver igen."
       }
+    },
+    "approvals": {
+      "title": "Afventer godkendelse",
+      "description": "Ændringer, som dit workspace kræver, at en anden person bekræfter. Intet sendes til annoncenetværket, før en anden end den, der foreslog det, godkender.",
+      "loadFailed": "Listen kunne ikke indlæses.",
+      "yours": "Foreslået af dig",
+      "expires": "Udløber {date}",
+      "approve": "Godkend",
+      "approveConfirm": "Godkend og bekræft forbruget",
+      "reject": "Afvis",
+      "withdraw": "Træk tilbage",
+      "applied": "Godkendt og anvendt",
+      "appliedPartly": "Godkendt. Nogle rækker blev ikke ændret eller kunne ikke bekræftes: se ændringshistorikken.",
+      "failed": "Godkendt, men ændringen blev ikke anvendt: {reason}",
+      "notYet": "Ikke anvendt endnu: {reason}. Prøv igen.",
+      "rejectedDone": "Ændring afvist",
+      "decideFailed": "Beslutningen kunne ikke gemmes. Prøv igen.",
+      "state": {
+        "pending": "Afventer",
+        "approving": "Anvendes",
+        "applied": "Anvendt",
+        "failed": "Ikke anvendt",
+        "rejected": "Afvist",
+        "expired": "Udløbet"
+      },
+      "refused": {
+        "permissionMissing": "Du har ikke den tilladelse, som denne ændring kræver.",
+        "approvalNotRequired": "Denne ændring kræver ikke længere godkendelse. Prøv igen.",
+        "previewRequired": "Forhåndsvisningen er udløbet. Åbn ændringen igen.",
+        "providerUnavailable": "Godkendelsesindstillingerne kunne ikke kontrolleres. Prøv igen.",
+        "notFound": "Denne ændring findes ikke længere.",
+        "selfApproval": "Du foreslog denne ændring, så en anden skal godkende den.",
+        "alreadyDecided": "Nogen har allerede besluttet om denne ændring.",
+        "expired": "Denne ændring er udløbet."
+      },
+      "change": {
+        "rename": "Omdøb {level} {id} til “{name}”",
+        "budget": "Sæt budgettet for {level} {id} til {amount}",
+        "spendCap": "Sæt forbrugsgrænsen for {level} {id} til {amount}",
+        "removeSpendCap": "Fjern forbrugsgrænsen for {level} {id}",
+        "scheduleStart": "Flyt starten af {level} {id} til {at}",
+        "scheduleEnd": "Flyt slutningen af {level} {id} til {at}",
+        "bid": "Sæt buddet for {level} {id} til {amount}",
+        "bulk": "{count, plural, one {Ændr # objekt samlet} other {Ændr # objekter samlet}}",
+        "turnOn": "{count, plural, one {Slå # objekt til} other {Slå # objekter til}}",
+        "delete": "Slet {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Godkendelse",
+      "description": "Vælg, hvilke annonceændringer der kræver godkendelse fra en anden person. Den, der foreslår en ændring, kan aldrig selv godkende den. Slået fra som standard.",
+      "money": "Ændringer, der kan bruge mere",
+      "moneyHint": "Forhøje et budget, en forbrugsgrænse eller et bud, fjerne en forbrugsgrænse, ændre en tidsplan og slå annoncer til.",
+      "delete": "Slette kampagner, annoncesæt og annoncer",
+      "deleteHint": "Kun en superadministrator kan foreslå eller godkende en sletning.",
+      "save": "Gem godkendelsesindstillinger",
+      "saved": "Godkendelsesindstillinger gemt",
+      "saveFailed": "Godkendelsesindstillingerne kunne ikke gemmes. Prøv igen.",
+      "loadFailed": "Godkendelsesindstillingerne kunne ikke indlæses."
     }
   },
   "googleSheets": {

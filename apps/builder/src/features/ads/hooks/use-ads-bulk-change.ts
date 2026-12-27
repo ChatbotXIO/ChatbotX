@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { orpc } from "@/lib/orpc/query"
+import { useAdsStageChange } from "./use-ads-stage-change"
 
 /**
  * The preview and the apply of a bulk change. Whatever the answer (changed,
@@ -9,6 +10,7 @@ import { orpc } from "@/lib/orpc/query"
  */
 export function useAdsBulkChange() {
   const queryClient = useQueryClient()
+  const { stageCode } = useAdsStageChange()
   const preview = useMutation(orpc.adsAPI.previewBulkChange.mutationOptions())
   const apply = useMutation(
     orpc.adsAPI.bulkUpdateEntities.mutationOptions({
@@ -28,7 +30,21 @@ export function useAdsBulkChange() {
   )
   return {
     preview: preview.mutateAsync,
-    apply: apply.mutateAsync,
+    // A bulk change the workspace requires approval for is refused whole: it is sent for approval with the same rows.
+    apply: async (input: Parameters<typeof apply.mutateAsync>[0]) => {
+      const answer = await apply.mutateAsync(input)
+      if (!answer.results.some((row) => row.code === "approvalRequired")) {
+        return answer
+      }
+      const { workspaceId, idempotencyKey: _key, ...rest } = input
+      const code = await stageCode(workspaceId, {
+        operation: "bulkUpdateEntities",
+        input: rest,
+      })
+      return {
+        results: answer.results.map((row) => ({ ...row, code })),
+      }
+    },
     isPreviewing: preview.isPending,
     isApplying: apply.isPending,
   }

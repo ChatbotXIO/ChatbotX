@@ -89,6 +89,7 @@ import { adsNetworkHistoryPublicRouter } from "./public-network-history"
 import { adsNotRunningPublicRouter } from "./public-not-running"
 import { adsReportingPublicRouter } from "./public-reporting"
 import { adsSavedViewsPublicRouter } from "./public-saved-views"
+import { adsStagedChangesPublicRouter } from "./public-staged-changes"
 import { adsSyncPublicRouter } from "./public-sync"
 import { adsTrackingLinksPublicRouter } from "./public-tracking-links"
 
@@ -621,6 +622,7 @@ export const adsPublicRouter = {
   ...adsAnalyticsPublicRouter,
   ...adsCampaignPublicRouter,
   ...adsEntityManagementPublicRouter,
+  ...adsStagedChangesPublicRouter,
   ...adsNetworkHistoryPublicRouter,
   ...adsCreateRequestsPublicRouter,
   ...adsTrackingLinksPublicRouter,

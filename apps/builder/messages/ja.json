@@ -5027,7 +5027,8 @@
         "readBackFailed": "新しいステータスを確認できませんでした",
         "confirmSpendRequired": "通常よりはるかに多い日次支出がオンになるため、オンにしませんでした。先に支出を確認してください。",
         "aboveMaximum": "オンにするとワークスペースで許可されている1日の上限を超えるため、オンにしませんでした。",
-        "maximumUnverifiable": "ワークスペースの1日の上限内に収まるか判断できないため、オンにしませんでした。"
+        "maximumUnverifiable": "ワークスペースの1日の上限内に収まるか判断できないため、オンにしませんでした。",
+        "approvalRequired": "第二の担当者の承認が必要"
       },
       "bulk": {
         "label": "選択した行",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "この広告セットには、ここで変更できる入札上限やコスト上限がありません。",
         "deepCopyTooLarge": "中の広告が多すぎて1回ではすべてコピーできません。中身なしでコピーしてください。",
         "conflictingTargets": "この編集の別の行が、このオブジェクトの同じ値を変更します。",
-        "invalidTarget": "この編集ではこのオブジェクトに有効な新しい値が得られません（名前が空または長すぎる、または基準となる値がない）。"
+        "invalidTarget": "この編集ではこのオブジェクトに有効な新しい値が得られません（名前が空または長すぎる、または基準となる値がない）。",
+        "approvalRequired": "承認待ちとして送信しました。別の人が承認すると適用されます（「承認待ち」を参照）。"
       },
       "schedule": {
         "startTitle": "開始日時を変更",
@@ -5471,6 +5473,65 @@
         "unverified": "確認できませんでした。もう一度試す前に広告マネージャでコピーがないか確認してください。二重にはコピーしません。",
         "noAnswer": "応答がありませんでした。コピーが作成された可能性があります。もう一度試す前に広告マネージャで確認してください。"
       }
+    },
+    "approvals": {
+      "title": "承認待ち",
+      "description": "ワークスペースが第二の担当者による確認を必須としている変更です。提案した本人以外が承認するまで、広告ネットワークには何も送信されません。",
+      "loadFailed": "一覧を読み込めませんでした。",
+      "yours": "あなたが提案",
+      "expires": "{date} に期限切れ",
+      "approve": "承認",
+      "approveConfirm": "承認して支出を確認",
+      "reject": "却下",
+      "withdraw": "取り下げ",
+      "applied": "承認して適用しました",
+      "appliedPartly": "承認しました。一部の行は変更されなかったか、確認できませんでした。変更履歴を確認してください。",
+      "failed": "承認しましたが、変更は適用されませんでした: {reason}",
+      "notYet": "まだ適用されていません: {reason}。もう一度お試しください。",
+      "rejectedDone": "変更を却下しました",
+      "decideFailed": "判断を保存できませんでした。もう一度お試しください。",
+      "state": {
+        "pending": "待機中",
+        "approving": "適用中",
+        "applied": "適用済み",
+        "failed": "未適用",
+        "rejected": "却下",
+        "expired": "期限切れ"
+      },
+      "refused": {
+        "permissionMissing": "この変更に必要な権限がありません。",
+        "approvalNotRequired": "この変更は承認が不要になりました。もう一度お試しください。",
+        "previewRequired": "プレビューの有効期限が切れました。変更を開き直してください。",
+        "providerUnavailable": "承認設定を確認できませんでした。もう一度お試しください。",
+        "notFound": "この変更はもう存在しません。",
+        "selfApproval": "この変更はあなたが提案したため、別の人が承認する必要があります。",
+        "alreadyDecided": "この変更はすでに誰かが判断しました。",
+        "expired": "この変更は期限切れです。"
+      },
+      "change": {
+        "rename": "{level} {id} の名前を「{name}」に変更",
+        "budget": "{level} {id} の予算を {amount} に設定",
+        "spendCap": "{level} {id} の支出上限を {amount} に設定",
+        "removeSpendCap": "{level} {id} の支出上限を解除",
+        "scheduleStart": "{level} {id} の開始を {at} に移動",
+        "scheduleEnd": "{level} {id} の終了を {at} に移動",
+        "bid": "{level} {id} の入札を {amount} に設定",
+        "bulk": "{count, plural, one {# 件のオブジェクトを一括変更} other {# 件のオブジェクトを一括変更}}",
+        "turnOn": "{count, plural, one {# 件のオブジェクトをオン} other {# 件のオブジェクトをオン}}",
+        "delete": "{level} {id} を削除"
+      }
+    },
+    "approvalPolicy": {
+      "title": "承認",
+      "description": "第二の担当者の承認が必要な広告の変更を選びます。変更を提案した人が自分で承認することはできません。初期状態ではオフです。",
+      "money": "支出が増える可能性のある変更",
+      "moneyHint": "予算・支出上限・入札の引き上げ、支出上限の解除、スケジュールの変更、広告のオン。",
+      "delete": "キャンペーン、広告セット、広告の削除",
+      "deleteHint": "削除を提案・承認できるのはスーパー管理者だけです。",
+      "save": "承認設定を保存",
+      "saved": "承認設定を保存しました",
+      "saveFailed": "承認設定を保存できませんでした。もう一度お試しください。",
+      "loadFailed": "承認設定を読み込めませんでした。"
     }
   },
   "googleSheets": {

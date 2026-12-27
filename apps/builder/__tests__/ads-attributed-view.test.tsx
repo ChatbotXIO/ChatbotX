@@ -106,6 +106,8 @@ vi.mock("@/lib/orpc/orpc", () => ({
       getViewPreferences: mocks.getViewPreferences,
       updateViewPreferences: mocks.updateViewPreferences,
       updateEntityStatus: mocks.updateEntityStatus,
+      stageChange: vi.fn(),
+      listStagedChanges: vi.fn(),
       getEntityRecommendations: mocks.getEntityRecommendations,
       listDismissedAdvice: mocks.listDismissedAdvice,
       dismissAdvice: mocks.dismissAdvice,

@@ -29,6 +29,13 @@ vi.mock("@/lib/orpc/query", () => ({
       getAttributedAds: { key: () => ["adsAPI", "getAttributedAds"] },
       listCampaignTree: { key: () => ["adsAPI", "listCampaignTree"] },
       listChanges: { key: () => ["adsAPI", "listChanges"] },
+      listStagedChanges: { key: () => ["adsAPI", "listStagedChanges"] },
+      stageChange: {
+        mutationOptions: (options: object = {}) => ({
+          ...options,
+          mutationFn: vi.fn(),
+        }),
+      },
       previewBulkChange: {
         mutationOptions: () => ({ mutationFn: mocks.preview }),
       },

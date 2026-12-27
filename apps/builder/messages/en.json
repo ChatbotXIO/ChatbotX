@@ -6012,7 +6012,8 @@
         "readBackFailed": "the new status could not be checked",
         "confirmSpendRequired": "This would turn on much more daily spend than usual, so it was not turned on. Confirm the spend first.",
         "aboveMaximum": "Turning this on would go above the daily limit your workspace allows, so it was not turned on.",
-        "maximumUnverifiable": "We cannot tell whether this stays within the daily limit your workspace allows, so it was not turned on."
+        "maximumUnverifiable": "We cannot tell whether this stays within the daily limit your workspace allows, so it was not turned on.",
+        "approvalRequired": "needs a second person's approval"
       },
       "bulk": {
         "label": "Selected rows",
@@ -6164,7 +6165,8 @@
         "bidNotApplicable": "This ad set has no bid cap or cost cap that can be changed here.",
         "deepCopyTooLarge": "Too many ads inside to copy them all in one call. Copy it without what is inside.",
         "conflictingTargets": "Another row of this edit changes the same value of this object.",
-        "invalidTarget": "This edit gives no valid new value for this object (an empty or too long name, or nothing to start from)."
+        "invalidTarget": "This edit gives no valid new value for this object (an empty or too long name, or nothing to start from).",
+        "approvalRequired": "Sent for approval. It is applied once another person approves it (see Waiting for approval)."
       },
       "schedule": {
         "startTitle": "Change start time",
@@ -6456,6 +6458,65 @@
         "unverified": "We could not confirm it. Check Ads Manager for a copy before trying again; we will not copy it twice.",
         "noAnswer": "We did not get an answer. A copy may have been made: check Ads Manager for a copy before trying again."
       }
+    },
+    "approvals": {
+      "title": "Waiting for approval",
+      "description": "Changes your workspace requires a second person to confirm. Nothing is sent to the ad network until someone other than the person who proposed it approves.",
+      "loadFailed": "The list could not be loaded.",
+      "yours": "Proposed by you",
+      "expires": "Expires {date}",
+      "approve": "Approve",
+      "approveConfirm": "Approve and confirm the spend",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "applied": "Approved and applied",
+      "appliedPartly": "Approved. Some rows were not changed or could not be confirmed: check the change history.",
+      "failed": "Approved, but the change was not applied: {reason}",
+      "notYet": "Not applied yet: {reason}. Try again.",
+      "rejectedDone": "Change rejected",
+      "decideFailed": "The decision could not be saved. Try again.",
+      "state": {
+        "pending": "Waiting",
+        "approving": "Being applied",
+        "applied": "Applied",
+        "failed": "Not applied",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      },
+      "refused": {
+        "permissionMissing": "You do not have the permission this change needs.",
+        "approvalNotRequired": "This change no longer needs approval. Try it again.",
+        "previewRequired": "The preview expired. Open the change again.",
+        "providerUnavailable": "The approval settings could not be checked. Try again.",
+        "notFound": "This change no longer exists.",
+        "selfApproval": "You proposed this change, so someone else has to approve it.",
+        "alreadyDecided": "Someone already decided this change.",
+        "expired": "This change expired."
+      },
+      "change": {
+        "rename": "Rename {level} {id} to “{name}”",
+        "budget": "Set the budget of {level} {id} to {amount}",
+        "spendCap": "Set the spend cap of {level} {id} to {amount}",
+        "removeSpendCap": "Remove the spend cap of {level} {id}",
+        "scheduleStart": "Move the start of {level} {id} to {at}",
+        "scheduleEnd": "Move the end of {level} {id} to {at}",
+        "bid": "Set the bid of {level} {id} to {amount}",
+        "bulk": "{count, plural, one {Change # object in bulk} other {Change # objects in bulk}}",
+        "turnOn": "{count, plural, one {Turn on # object} other {Turn on # objects}}",
+        "delete": "Delete {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Approval",
+      "description": "Choose which ad changes need a second person to approve them. The person who proposes a change can never approve it. Off by default.",
+      "money": "Changes that can spend more",
+      "moneyHint": "Raising a budget, spend cap or bid, removing a spend cap, changing a schedule, and turning ads on.",
+      "delete": "Deleting campaigns, ad sets and ads",
+      "deleteHint": "Only a super admin can propose or approve a delete.",
+      "save": "Save approval settings",
+      "saved": "Approval settings saved",
+      "saveFailed": "The approval settings could not be saved. Try again.",
+      "loadFailed": "The approval settings could not be loaded."
     }
   },
   "googleSheets": {

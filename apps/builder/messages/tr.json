@@ -5274,7 +5274,8 @@
         "readBackFailed": "yeni durum kontrol edilemedi",
         "confirmSpendRequired": "Bu, her zamankinden çok daha fazla günlük harcamayı açacağı için açılmadı. Önce harcamayı onaylayın.",
         "aboveMaximum": "Bunu açmak çalışma alanınızın izin verdiği günlük sınırı aşacağı için açılmadı.",
-        "maximumUnverifiable": "Bunun çalışma alanınızın günlük sınırı içinde kalıp kalmadığını belirleyemiyoruz, bu yüzden açılmadı."
+        "maximumUnverifiable": "Bunun çalışma alanınızın günlük sınırı içinde kalıp kalmadığını belirleyemiyoruz, bu yüzden açılmadı.",
+        "approvalRequired": "ikinci bir kişinin onayını gerektirir"
       },
       "bulk": {
         "label": "Seçili satırlar",
@@ -5426,7 +5427,8 @@
         "bidNotApplicable": "Bu reklam setinde burada değiştirilebilecek bir teklif sınırı veya maliyet sınırı yok.",
         "deepCopyTooLarge": "İçinde tek çağrıda kopyalanamayacak kadar çok reklam var. İçindekiler olmadan kopyalayın.",
         "conflictingTargets": "Bu düzenlemenin başka bir satırı bu nesnenin aynı değerini değiştiriyor.",
-        "invalidTarget": "Bu düzenleme bu nesne için geçerli bir yeni değer vermiyor (boş veya çok uzun bir ad, ya da yola çıkılacak bir şey yok)."
+        "invalidTarget": "Bu düzenleme bu nesne için geçerli bir yeni değer vermiyor (boş veya çok uzun bir ad, ya da yola çıkılacak bir şey yok).",
+        "approvalRequired": "Onaya gönderildi. Başka biri onayladığında uygulanır (Onay bekliyor bölümüne bakın)."
       },
       "schedule": {
         "startTitle": "Başlangıç saatini değiştir",
@@ -5718,6 +5720,65 @@
         "unverified": "Doğrulayamadık. Tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın; iki kez kopyalamayacağız.",
         "noAnswer": "Yanıt alamadık. Bir kopya oluşturulmuş olabilir: tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın."
       }
+    },
+    "approvals": {
+      "title": "Onay bekliyor",
+      "description": "Çalışma alanınızın ikinci bir kişinin onaylamasını istediği değişiklikler. Öneren kişi dışında biri onaylayana kadar reklam ağına hiçbir şey gönderilmez.",
+      "loadFailed": "Liste yüklenemedi.",
+      "yours": "Sizin önerdiğiniz",
+      "expires": "Son geçerlilik: {date}",
+      "approve": "Onayla",
+      "approveConfirm": "Onayla ve harcamayı doğrula",
+      "reject": "Reddet",
+      "withdraw": "Geri çek",
+      "applied": "Onaylandı ve uygulandı",
+      "appliedPartly": "Onaylandı. Bazı satırlar değiştirilmedi veya doğrulanamadı: değişiklik geçmişine bakın.",
+      "failed": "Onaylandı, ancak değişiklik uygulanmadı: {reason}",
+      "notYet": "Henüz uygulanmadı: {reason}. Tekrar deneyin.",
+      "rejectedDone": "Değişiklik reddedildi",
+      "decideFailed": "Karar kaydedilemedi. Tekrar deneyin.",
+      "state": {
+        "pending": "Bekliyor",
+        "approving": "Uygulanıyor",
+        "applied": "Uygulandı",
+        "failed": "Uygulanmadı",
+        "rejected": "Reddedildi",
+        "expired": "Süresi doldu"
+      },
+      "refused": {
+        "permissionMissing": "Bu değişikliğin gerektirdiği izne sahip değilsiniz.",
+        "approvalNotRequired": "Bu değişiklik artık onay gerektirmiyor. Tekrar deneyin.",
+        "previewRequired": "Önizlemenin süresi doldu. Değişikliği yeniden açın.",
+        "providerUnavailable": "Onay ayarları kontrol edilemedi. Tekrar deneyin.",
+        "notFound": "Bu değişiklik artık mevcut değil.",
+        "selfApproval": "Bu değişikliği siz önerdiniz, bu yüzden başka birinin onaylaması gerekir.",
+        "alreadyDecided": "Bu değişiklik hakkında biri zaten karar verdi.",
+        "expired": "Bu değişikliğin süresi doldu."
+      },
+      "change": {
+        "rename": "{level} {id} adını “{name}” yap",
+        "budget": "{level} {id} bütçesini {amount} yap",
+        "spendCap": "{level} {id} harcama sınırını {amount} yap",
+        "removeSpendCap": "{level} {id} harcama sınırını kaldır",
+        "scheduleStart": "{level} {id} başlangıcını {at} tarihine taşı",
+        "scheduleEnd": "{level} {id} bitişini {at} tarihine taşı",
+        "bid": "{level} {id} teklifini {amount} yap",
+        "bulk": "{count, plural, one {# nesneyi toplu değiştir} other {# nesneyi toplu değiştir}}",
+        "turnOn": "{count, plural, one {# nesneyi aç} other {# nesneyi aç}}",
+        "delete": "{level} {id} sil"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Onay",
+      "description": "Hangi reklam değişikliklerinin ikinci bir kişi tarafından onaylanması gerektiğini seçin. Bir değişikliği öneren kişi onu asla kendisi onaylayamaz. Varsayılan olarak kapalı.",
+      "money": "Daha fazla harcayabilecek değişiklikler",
+      "moneyHint": "Bütçe, harcama sınırı veya teklifi artırmak, harcama sınırını kaldırmak, programı değiştirmek ve reklamları açmak.",
+      "delete": "Kampanyaları, reklam setlerini ve reklamları silmek",
+      "deleteHint": "Silmeyi yalnızca bir süper yönetici önerebilir veya onaylayabilir.",
+      "save": "Onay ayarlarını kaydet",
+      "saved": "Onay ayarları kaydedildi",
+      "saveFailed": "Onay ayarları kaydedilemedi. Tekrar deneyin.",
+      "loadFailed": "Onay ayarları yüklenemedi."
     }
   },
   "googleSheets": {

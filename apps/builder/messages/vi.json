@@ -5316,7 +5316,8 @@
         "readBackFailed": "không kiểm tra lại được trạng thái mới",
         "confirmSpendRequired": "Việc bật này sẽ tăng chi tiêu mỗi ngày nhiều hơn bình thường nên chưa được bật. Hãy xác nhận khoản chi trước.",
         "aboveMaximum": "Bật mục này sẽ vượt giới hạn chi tiêu mỗi ngày mà workspace cho phép nên chưa được bật.",
-        "maximumUnverifiable": "Không xác định được mục này có nằm trong giới hạn chi tiêu mỗi ngày của workspace hay không nên chưa được bật."
+        "maximumUnverifiable": "Không xác định được mục này có nằm trong giới hạn chi tiêu mỗi ngày của workspace hay không nên chưa được bật.",
+        "approvalRequired": "cần người thứ hai phê duyệt"
       },
       "bulk": {
         "label": "Các dòng đã chọn",
@@ -5468,7 +5469,8 @@
         "bidNotApplicable": "Nhóm quảng cáo này không có giới hạn giá thầu hay giới hạn chi phí nào có thể đổi tại đây.",
         "deepCopyTooLarge": "Bên trong có quá nhiều quảng cáo để sao chép hết trong một lần. Hãy sao chép mà không kèm nội dung bên trong.",
         "conflictingTargets": "Một dòng khác của lần sửa này đổi cùng một giá trị của đối tượng này.",
-        "invalidTarget": "Lần sửa này không cho ra giá trị mới hợp lệ cho đối tượng này (tên trống hoặc quá dài, hoặc không có gì để bắt đầu)."
+        "invalidTarget": "Lần sửa này không cho ra giá trị mới hợp lệ cho đối tượng này (tên trống hoặc quá dài, hoặc không có gì để bắt đầu).",
+        "approvalRequired": "Đã gửi để phê duyệt. Thay đổi được áp dụng khi người khác phê duyệt (xem Chờ phê duyệt)."
       },
       "schedule": {
         "startTitle": "Đổi thời gian bắt đầu",
@@ -5760,6 +5762,65 @@
         "unverified": "Chúng tôi chưa xác nhận được. Hãy kiểm tra Trình quản lý quảng cáo xem đã có bản sao chưa trước khi thử lại; chúng tôi sẽ không sao chép lần thứ hai.",
         "noAnswer": "Chúng tôi không nhận được phản hồi. Có thể đã có bản sao: hãy kiểm tra Trình quản lý quảng cáo trước khi thử lại."
       }
+    },
+    "approvals": {
+      "title": "Chờ phê duyệt",
+      "description": "Các thay đổi mà không gian làm việc của bạn yêu cầu người thứ hai xác nhận. Không có gì được gửi tới mạng quảng cáo cho đến khi một người khác với người đề xuất phê duyệt.",
+      "loadFailed": "Không tải được danh sách.",
+      "yours": "Do bạn đề xuất",
+      "expires": "Hết hạn {date}",
+      "approve": "Phê duyệt",
+      "approveConfirm": "Phê duyệt và xác nhận chi tiêu",
+      "reject": "Từ chối",
+      "withdraw": "Rút lại",
+      "applied": "Đã phê duyệt và áp dụng",
+      "appliedPartly": "Đã phê duyệt. Một số dòng chưa được thay đổi hoặc chưa xác nhận được: hãy xem lịch sử thay đổi.",
+      "failed": "Đã phê duyệt nhưng thay đổi chưa được áp dụng: {reason}",
+      "notYet": "Chưa áp dụng: {reason}. Hãy thử lại.",
+      "rejectedDone": "Đã từ chối thay đổi",
+      "decideFailed": "Không lưu được quyết định. Hãy thử lại.",
+      "state": {
+        "pending": "Đang chờ",
+        "approving": "Đang áp dụng",
+        "applied": "Đã áp dụng",
+        "failed": "Chưa áp dụng",
+        "rejected": "Đã từ chối",
+        "expired": "Đã hết hạn"
+      },
+      "refused": {
+        "permissionMissing": "Bạn không có quyền mà thay đổi này cần.",
+        "approvalNotRequired": "Thay đổi này không còn cần phê duyệt. Hãy thử lại.",
+        "previewRequired": "Bản xem trước đã hết hạn. Hãy mở lại thay đổi.",
+        "providerUnavailable": "Không kiểm tra được cài đặt phê duyệt. Hãy thử lại.",
+        "notFound": "Thay đổi này không còn tồn tại.",
+        "selfApproval": "Bạn đã đề xuất thay đổi này, nên người khác phải phê duyệt.",
+        "alreadyDecided": "Đã có người quyết định thay đổi này.",
+        "expired": "Thay đổi này đã hết hạn."
+      },
+      "change": {
+        "rename": "Đổi tên {level} {id} thành “{name}”",
+        "budget": "Đặt ngân sách của {level} {id} thành {amount}",
+        "spendCap": "Đặt hạn mức chi tiêu của {level} {id} thành {amount}",
+        "removeSpendCap": "Bỏ hạn mức chi tiêu của {level} {id}",
+        "scheduleStart": "Dời thời điểm bắt đầu của {level} {id} sang {at}",
+        "scheduleEnd": "Dời thời điểm kết thúc của {level} {id} sang {at}",
+        "bid": "Đặt giá thầu của {level} {id} thành {amount}",
+        "bulk": "{count, plural, one {Thay đổi # đối tượng hàng loạt} other {Thay đổi # đối tượng hàng loạt}}",
+        "turnOn": "{count, plural, one {Bật # đối tượng} other {Bật # đối tượng}}",
+        "delete": "Xóa {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Phê duyệt",
+      "description": "Chọn những thay đổi quảng cáo cần người thứ hai phê duyệt. Người đề xuất thay đổi không bao giờ tự phê duyệt được. Mặc định tắt.",
+      "money": "Thay đổi có thể chi nhiều hơn",
+      "moneyHint": "Tăng ngân sách, hạn mức chi tiêu hoặc giá thầu, bỏ hạn mức chi tiêu, đổi lịch chạy và bật quảng cáo.",
+      "delete": "Xóa chiến dịch, nhóm quảng cáo và quảng cáo",
+      "deleteHint": "Chỉ siêu quản trị viên mới đề xuất hoặc phê duyệt việc xóa.",
+      "save": "Lưu cài đặt phê duyệt",
+      "saved": "Đã lưu cài đặt phê duyệt",
+      "saveFailed": "Không lưu được cài đặt phê duyệt. Hãy thử lại.",
+      "loadFailed": "Không tải được cài đặt phê duyệt."
     }
   },
   "googleSheets": {

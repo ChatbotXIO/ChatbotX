@@ -74,6 +74,7 @@ export const ScheduleJobData = {
   adsSyncMaintenance: "adsSyncMaintenance",
   adsChangeRecovery: "adsChangeRecovery",
   adsChangeRetention: "adsChangeRetention",
+  adsStagedChangeHousekeeping: "adsStagedChangeHousekeeping",
   adsCreateDispatch: "adsCreateDispatch",
   adsAttentionScan: "adsAttentionScan",
   adsAttentionWebhookDispatch: "adsAttentionWebhookDispatch",
@@ -524,6 +525,11 @@ export type ScheduleJobAdsChangeRetention = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsStagedChangeHousekeeping = {
+  type: typeof ScheduleJobData.adsStagedChangeHousekeeping
+  data: Record<string, never>
+}
+
 export type ScheduleJobAdsCreateDispatch = {
   type: typeof ScheduleJobData.adsCreateDispatch
   data: Record<string, never>
@@ -756,6 +762,7 @@ export type ScheduleJobData =
   | ScheduleJobAdsSyncMaintenance
   | ScheduleJobAdsChangeRecovery
   | ScheduleJobAdsChangeRetention
+  | ScheduleJobAdsStagedChangeHousekeeping
   | ScheduleJobAdsCreateDispatch
   | ScheduleJobAdsAttentionScan
   | ScheduleJobAdsAttentionWebhookDispatch

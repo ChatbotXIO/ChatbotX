@@ -41,6 +41,8 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdsSavedView",
   // Hidden network advice has no count cap either: drained in bounded slices.
   "AdsDismissedAdvice",
+  // Staged changes waiting for a second person have no count cap either: drained in bounded slices.
+  "AdsStagedChange",
   // Write history (Stage 3): changes before the requests they belong to.
   "AdsChange",
   "AdsChangeRequest",

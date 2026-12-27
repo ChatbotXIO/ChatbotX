@@ -8,6 +8,7 @@ import { adsCreateRelations } from "./ads-create"
 import { adsDismissedAdviceRelations } from "./ads-dismissed-advice"
 import { adsSavedViewRelations } from "./ads-saved-view"
 import { adsSettingsRelations } from "./ads-settings"
+import { adsStagedChangeRelations } from "./ads-staged-change"
 import { adsTrackingLinkRelations } from "./ads-tracking-link"
 import { adsViewPreferenceRelations } from "./ads-view-preference"
 import { advertisingInventoryRelations } from "./advertising-inventory"
@@ -407,6 +408,7 @@ export const relations = {
   ...adsAttentionRelations,
   ...adsTrackingLinkRelations,
   ...adsChangeRelations,
+  ...adsStagedChangeRelations,
   ...adsDismissedAdviceRelations,
   ...adsCreateRelations,
   ...adsSavedViewRelations,

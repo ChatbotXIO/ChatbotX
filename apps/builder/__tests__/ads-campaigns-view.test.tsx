@@ -95,6 +95,14 @@ vi.mock("@/lib/orpc/query", () => ({
       },
       previewChange: { mutationOptions: () => ({ mutationFn: vi.fn() }) },
       updateEntity: { mutationOptions: () => ({ mutationFn: vi.fn() }) },
+      stageChange: { mutationOptions: () => ({ mutationFn: vi.fn() }) },
+      listStagedChanges: {
+        key: () => ["adsAPI", "listStagedChanges"],
+        queryOptions: () => ({
+          queryKey: ["adsAPI", "listStagedChanges"],
+          queryFn: () => Promise.resolve({ items: [], nextCursor: null }),
+        }),
+      },
       getSyncHealth: {
         key: () => ["adsAPI", "getSyncHealth"],
         queryOptions: () => ({

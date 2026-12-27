@@ -5027,7 +5027,8 @@
         "readBackFailed": "der neue Status konnte nicht geprüft werden",
         "confirmSpendRequired": "Das würde deutlich mehr Tagesausgaben als üblich einschalten und wurde deshalb nicht eingeschaltet. Bestätige zuerst die Ausgaben.",
         "aboveMaximum": "Das Einschalten würde das tägliche Limit überschreiten, das dein Workspace erlaubt, und wurde deshalb nicht eingeschaltet.",
-        "maximumUnverifiable": "Wir können nicht prüfen, ob das im täglichen Limit deines Workspace bleibt, und haben es deshalb nicht eingeschaltet."
+        "maximumUnverifiable": "Wir können nicht prüfen, ob das im täglichen Limit deines Workspace bleibt, und haben es deshalb nicht eingeschaltet.",
+        "approvalRequired": "braucht die Freigabe einer zweiten Person"
       },
       "bulk": {
         "label": "Ausgewählte Zeilen",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Diese Anzeigengruppe hat kein Gebotslimit und kein Kostenlimit, das hier geändert werden kann.",
         "deepCopyTooLarge": "Zu viele Anzeigen, um alle in einem Aufruf zu kopieren. Kopiere es ohne den Inhalt.",
         "conflictingTargets": "Eine andere Zeile dieser Bearbeitung ändert denselben Wert dieses Objekts.",
-        "invalidTarget": "Diese Bearbeitung ergibt keinen gültigen neuen Wert für dieses Objekt (ein leerer oder zu langer Name, oder nichts, wovon ausgegangen werden kann)."
+        "invalidTarget": "Diese Bearbeitung ergibt keinen gültigen neuen Wert für dieses Objekt (ein leerer oder zu langer Name, oder nichts, wovon ausgegangen werden kann).",
+        "approvalRequired": "Zur Freigabe gesendet. Sie wird angewendet, sobald eine andere Person sie freigibt (siehe Wartet auf Freigabe)."
       },
       "schedule": {
         "startTitle": "Startzeit ändern",
@@ -5471,6 +5473,65 @@
         "unverified": "Wir konnten es nicht bestätigen. Suche im Werbeanzeigenmanager nach einer Kopie, bevor du es erneut versuchst; wir kopieren nicht zweimal.",
         "noAnswer": "Wir haben keine Antwort erhalten. Möglicherweise wurde eine Kopie erstellt: Suche im Werbeanzeigenmanager danach, bevor du es erneut versuchst."
       }
+    },
+    "approvals": {
+      "title": "Wartet auf Freigabe",
+      "description": "Änderungen, die Ihr Workspace von einer zweiten Person bestätigen lässt. Nichts wird an das Werbenetzwerk gesendet, bis jemand anderes als die vorschlagende Person sie freigibt.",
+      "loadFailed": "Die Liste konnte nicht geladen werden.",
+      "yours": "Von Ihnen vorgeschlagen",
+      "expires": "Läuft ab am {date}",
+      "approve": "Freigeben",
+      "approveConfirm": "Freigeben und Ausgaben bestätigen",
+      "reject": "Ablehnen",
+      "withdraw": "Zurückziehen",
+      "applied": "Freigegeben und angewendet",
+      "appliedPartly": "Freigegeben. Einige Zeilen wurden nicht geändert oder konnten nicht bestätigt werden: Prüfen Sie den Änderungsverlauf.",
+      "failed": "Freigegeben, aber die Änderung wurde nicht angewendet: {reason}",
+      "notYet": "Noch nicht angewendet: {reason}. Versuchen Sie es erneut.",
+      "rejectedDone": "Änderung abgelehnt",
+      "decideFailed": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "state": {
+        "pending": "Wartet",
+        "approving": "Wird angewendet",
+        "applied": "Angewendet",
+        "failed": "Nicht angewendet",
+        "rejected": "Abgelehnt",
+        "expired": "Abgelaufen"
+      },
+      "refused": {
+        "permissionMissing": "Ihnen fehlt die Berechtigung, die diese Änderung erfordert.",
+        "approvalNotRequired": "Diese Änderung braucht keine Freigabe mehr. Versuchen Sie es erneut.",
+        "previewRequired": "Die Vorschau ist abgelaufen. Öffnen Sie die Änderung erneut.",
+        "providerUnavailable": "Die Freigabeeinstellungen konnten nicht geprüft werden. Versuchen Sie es erneut.",
+        "notFound": "Diese Änderung existiert nicht mehr.",
+        "selfApproval": "Sie haben diese Änderung vorgeschlagen, daher muss jemand anderes sie freigeben.",
+        "alreadyDecided": "Jemand hat über diese Änderung bereits entschieden.",
+        "expired": "Diese Änderung ist abgelaufen."
+      },
+      "change": {
+        "rename": "{level} {id} in „{name}“ umbenennen",
+        "budget": "Budget von {level} {id} auf {amount} setzen",
+        "spendCap": "Ausgabenlimit von {level} {id} auf {amount} setzen",
+        "removeSpendCap": "Ausgabenlimit von {level} {id} entfernen",
+        "scheduleStart": "Start von {level} {id} auf {at} verschieben",
+        "scheduleEnd": "Ende von {level} {id} auf {at} verschieben",
+        "bid": "Gebot von {level} {id} auf {amount} setzen",
+        "bulk": "{count, plural, one {# Objekt gesammelt ändern} other {# Objekte gesammelt ändern}}",
+        "turnOn": "{count, plural, one {# Objekt einschalten} other {# Objekte einschalten}}",
+        "delete": "{level} {id} löschen"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Freigabe",
+      "description": "Legen Sie fest, welche Werbeänderungen eine zweite Person freigeben muss. Wer eine Änderung vorschlägt, kann sie nie selbst freigeben. Standardmäßig aus.",
+      "money": "Änderungen, die mehr kosten können",
+      "moneyHint": "Budget, Ausgabenlimit oder Gebot erhöhen, ein Ausgabenlimit entfernen, einen Zeitplan ändern und Anzeigen einschalten.",
+      "delete": "Kampagnen, Anzeigengruppen und Anzeigen löschen",
+      "deleteHint": "Nur ein Super-Admin kann ein Löschen vorschlagen oder freigeben.",
+      "save": "Freigabeeinstellungen speichern",
+      "saved": "Freigabeeinstellungen gespeichert",
+      "saveFailed": "Die Freigabeeinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+      "loadFailed": "Die Freigabeeinstellungen konnten nicht geladen werden."
     }
   },
   "googleSheets": {

@@ -12,6 +12,8 @@ import {
   releaseActivation,
   settleActivation,
 } from "./activation"
+import { categoryOfStatus } from "./approval-classify"
+import { approvalGate, type WriteOptions } from "./approval-gate"
 import {
   hasUnresolvedIntent,
   intentRowOf,
@@ -260,7 +262,7 @@ async function finishStatusRequest(input: {
 export async function updateAdsEntityStatus(
   raw: WorkspaceInput<UpdateEntityStatusInput>,
   actor: AdsEntityActor,
-  options: { idempotencyKey?: string | null } = {},
+  options: WriteOptions = {},
 ): Promise<UpdateEntityStatusOutput> {
   const { workspaceId, ...rest } = raw
   const input = { ...updateEntityStatusInputSchema.parse(rest), workspaceId }
@@ -281,6 +283,14 @@ export async function updateAdsEntityStatus(
   })
   if (stored) {
     return updateEntityStatusOutputSchema.parse(stored.result)
+  }
+  const approvalRefusal = await approvalGate({
+    workspaceId,
+    category: categoryOfStatus(input.status),
+    approved: options.approved,
+  })
+  if (approvalRefusal) {
+    return toResults(input.ids.map((id) => refusedRow(id, approvalRefusal)))
   }
   const admission = await admitWriteCall({ workspaceId })
   if (!admission.admitted) {

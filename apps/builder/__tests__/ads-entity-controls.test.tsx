@@ -37,6 +37,8 @@ vi.mock("@/lib/orpc/orpc", () => ({
   client: {
     adsAPI: {
       updateEntityStatus: mocks.updateEntityStatus,
+      stageChange: vi.fn(),
+      listStagedChanges: vi.fn(),
       getEntityRecommendations: mocks.getEntityRecommendations,
       getAttributedAds: mocks.getAttributedAds,
       listDismissedAdvice: mocks.listDismissedAdvice,

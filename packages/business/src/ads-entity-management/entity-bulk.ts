@@ -2,6 +2,8 @@ import { adsChangeRepository } from "@chatbotx.io/database/repositories/ads-chan
 import type { AdsEntityChangeRow } from "../ads-analytics/network-adapter"
 import { adsAdapterOf } from "../ads-analytics/network-adapter"
 import { logger } from "../logger"
+import { categoryOfBulk } from "./approval-classify"
+import { approvalGate, type WriteOptions } from "./approval-gate"
 import { hasUnresolvedIntent } from "./change-rows"
 import { conflictingRows } from "./entity-bulk-derive"
 import { bulkInputPartsOf, decodeBoundFields } from "./entity-bulk-preview"
@@ -135,7 +137,7 @@ async function settleThrownRow(input: {
 export async function updateAdsBulkEntities(
   raw: WorkspaceInput<BulkUpdateEntitiesInput>,
   actor: AdsWriteActor,
-  options: { idempotencyKey?: string | null } = {},
+  options: WriteOptions = {},
 ): Promise<BulkUpdateEntitiesOutput> {
   const { workspaceId, ...rest } = raw
   const input = bulkUpdateEntitiesInputSchema.parse(rest)
@@ -154,6 +156,14 @@ export async function updateAdsBulkEntities(
   })
   if (stored) {
     return bulkUpdateEntitiesOutputSchema.parse(stored.result)
+  }
+  const approvalRefusal = await approvalGate({
+    workspaceId,
+    category: categoryOfBulk(rows),
+    approved: options.approved,
+  })
+  if (approvalRefusal) {
+    return refusedResults(rows, approvalRefusal)
   }
   const admission = await admitWriteCall({ workspaceId })
   if (!admission.admitted) {
@@ -187,7 +197,15 @@ export async function updateAdsBulkEntities(
     return bulkUpdateEntitiesOutputSchema.parse(claim.result)
   }
   const { requestId } = claim
-  const whole = await checkToken(input, workspaceId, actor)
+  const whole = options.approved
+    ? {
+        refused: null,
+        fields: decodeBoundFields(
+          options.approved.previewBound ?? undefined,
+          rows.length,
+        ),
+      }
+    : await checkToken(input, workspaceId, actor)
   const conflicts = conflictingRows(rows)
   // What each row came to as far as this process knows, for an answer when the stored rows cannot be read.
   const known: EntityChangeResult[] = rows.map((row) =>
@@ -323,7 +341,7 @@ async function recordRowEffects(input: {
 }
 
 /** Spends the preview token for exactly these rows: the verdict for the whole call, and each row's field the preview settled. */
-async function checkToken(
+export async function checkToken(
   input: BulkUpdateEntitiesInput,
   workspaceId: string,
   actor: AdsWriteActor,

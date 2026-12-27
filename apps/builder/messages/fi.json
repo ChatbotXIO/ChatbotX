@@ -5027,7 +5027,8 @@
         "readBackFailed": "uutta tilaa ei voitu tarkistaa",
         "confirmSpendRequired": "Tämä käynnistäisi tavallista paljon enemmän päivittäistä kulutusta, joten sitä ei käynnistetty. Vahvista ensin kulutus.",
         "aboveMaximum": "Käynnistäminen ylittäisi työtilasi salliman päiväkohtaisen rajan, joten sitä ei käynnistetty.",
-        "maximumUnverifiable": "Emme voi tietää, pysyykö tämä työtilasi päiväkohtaisen rajan sisällä, joten sitä ei käynnistetty."
+        "maximumUnverifiable": "Emme voi tietää, pysyykö tämä työtilasi päiväkohtaisen rajan sisällä, joten sitä ei käynnistetty.",
+        "approvalRequired": "tarvitsee toisen henkilön hyväksynnän"
       },
       "bulk": {
         "label": "Valitut rivit",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Tällä mainosjoukolla ei ole tarjousrajaa tai kustannusrajaa, jota voisi muuttaa täällä.",
         "deepCopyTooLarge": "Sisällä on liikaa mainoksia kopioitavaksi kaikki kerralla. Kopioi ilman sisältöä.",
         "conflictingTargets": "Toinen tämän muokkauksen rivi muuttaa saman kohteen samaa arvoa.",
-        "invalidTarget": "Tämä muokkaus ei anna kohteelle kelvollista uutta arvoa (tyhjä tai liian pitkä nimi, tai ei mitään mistä lähteä)."
+        "invalidTarget": "Tämä muokkaus ei anna kohteelle kelvollista uutta arvoa (tyhjä tai liian pitkä nimi, tai ei mitään mistä lähteä).",
+        "approvalRequired": "Lähetetty hyväksyttäväksi. Se otetaan käyttöön, kun joku muu hyväksyy sen (katso Odottaa hyväksyntää)."
       },
       "schedule": {
         "startTitle": "Muuta aloitusaikaa",
@@ -5471,6 +5473,65 @@
         "unverified": "Emme voineet vahvistaa sitä. Etsi kopiota Ads Managerista ennen kuin yrität uudelleen; emme kopioi sitä kahdesti.",
         "noAnswer": "Emme saaneet vastausta. Kopio on voitu tehdä: etsi sitä Ads Managerista ennen kuin yrität uudelleen."
       }
+    },
+    "approvals": {
+      "title": "Odottaa hyväksyntää",
+      "description": "Muutokset, jotka työtilasi vaatii toisen henkilön vahvistamaan. Mainosverkostoon ei lähetetä mitään, ennen kuin joku muu kuin ehdottaja hyväksyy muutoksen.",
+      "loadFailed": "Luetteloa ei voitu ladata.",
+      "yours": "Sinun ehdottamasi",
+      "expires": "Vanhenee {date}",
+      "approve": "Hyväksy",
+      "approveConfirm": "Hyväksy ja vahvista kulutus",
+      "reject": "Hylkää",
+      "withdraw": "Peruuta ehdotus",
+      "applied": "Hyväksytty ja otettu käyttöön",
+      "appliedPartly": "Hyväksytty. Joitakin rivejä ei muutettu tai niitä ei voitu vahvistaa: tarkista muutoshistoria.",
+      "failed": "Hyväksytty, mutta muutosta ei otettu käyttöön: {reason}",
+      "notYet": "Ei vielä otettu käyttöön: {reason}. Yritä uudelleen.",
+      "rejectedDone": "Muutos hylätty",
+      "decideFailed": "Päätöstä ei voitu tallentaa. Yritä uudelleen.",
+      "state": {
+        "pending": "Odottaa",
+        "approving": "Otetaan käyttöön",
+        "applied": "Otettu käyttöön",
+        "failed": "Ei otettu käyttöön",
+        "rejected": "Hylätty",
+        "expired": "Vanhentunut"
+      },
+      "refused": {
+        "permissionMissing": "Sinulla ei ole tämän muutoksen vaatimaa oikeutta.",
+        "approvalNotRequired": "Tämä muutos ei enää tarvitse hyväksyntää. Yritä uudelleen.",
+        "previewRequired": "Esikatselu on vanhentunut. Avaa muutos uudelleen.",
+        "providerUnavailable": "Hyväksyntäasetuksia ei voitu tarkistaa. Yritä uudelleen.",
+        "notFound": "Tätä muutosta ei enää ole.",
+        "selfApproval": "Ehdotit tätä muutosta, joten jonkun muun on hyväksyttävä se.",
+        "alreadyDecided": "Joku on jo päättänyt tästä muutoksesta.",
+        "expired": "Tämä muutos on vanhentunut."
+      },
+      "change": {
+        "rename": "Nimeä {level} {id} uudelleen: “{name}”",
+        "budget": "Aseta kohteen {level} {id} budjetiksi {amount}",
+        "spendCap": "Aseta kohteen {level} {id} kulutusrajaksi {amount}",
+        "removeSpendCap": "Poista kohteen {level} {id} kulutusraja",
+        "scheduleStart": "Siirrä kohteen {level} {id} alku ajankohtaan {at}",
+        "scheduleEnd": "Siirrä kohteen {level} {id} loppu ajankohtaan {at}",
+        "bid": "Aseta kohteen {level} {id} tarjoukseksi {amount}",
+        "bulk": "{count, plural, one {Muuta # kohdetta kerralla} other {Muuta # kohdetta kerralla}}",
+        "turnOn": "{count, plural, one {Ota käyttöön # kohde} other {Ota käyttöön # kohdetta}}",
+        "delete": "Poista {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Hyväksyntä",
+      "description": "Valitse, mitkä mainosmuutokset tarvitsevat toisen henkilön hyväksynnän. Muutoksen ehdottaja ei voi koskaan hyväksyä sitä itse. Oletuksena pois päältä.",
+      "money": "Muutokset, jotka voivat lisätä kulutusta",
+      "moneyHint": "Budjetin, kulutusrajan tai tarjouksen nostaminen, kulutusrajan poistaminen, aikataulun muuttaminen ja mainosten käynnistäminen.",
+      "delete": "Kampanjoiden, mainosryhmien ja mainosten poistaminen",
+      "deleteHint": "Vain pääkäyttäjä voi ehdottaa tai hyväksyä poiston.",
+      "save": "Tallenna hyväksyntäasetukset",
+      "saved": "Hyväksyntäasetukset tallennettu",
+      "saveFailed": "Hyväksyntäasetuksia ei voitu tallentaa. Yritä uudelleen.",
+      "loadFailed": "Hyväksyntäasetuksia ei voitu ladata."
     }
   },
   "googleSheets": {

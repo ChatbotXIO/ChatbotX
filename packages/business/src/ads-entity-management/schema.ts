@@ -65,6 +65,8 @@ export const entityStatusCodes = z.enum([
   "confirmSpendRequired",
   "aboveMaximum",
   "maximumUnverifiable",
+  // The workspace requires a second person to approve this kind of change: stage it (`ads.stageChange`) instead.
+  "approvalRequired",
 ])
 export type EntityStatusCode = z.infer<typeof entityStatusCodes>
 

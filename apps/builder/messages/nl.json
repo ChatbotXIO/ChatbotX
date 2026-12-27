@@ -5027,7 +5027,8 @@
         "readBackFailed": "de nieuwe status kon niet worden gecontroleerd",
         "confirmSpendRequired": "Dit zou veel meer dagelijkse uitgaven inschakelen dan gebruikelijk, dus het is niet ingeschakeld. Bevestig eerst de uitgaven.",
         "aboveMaximum": "Inschakelen zou de dagelijkse limiet van je workspace overschrijden, dus het is niet ingeschakeld.",
-        "maximumUnverifiable": "We kunnen niet nagaan of dit binnen de dagelijkse limiet van je workspace blijft, dus het is niet ingeschakeld."
+        "maximumUnverifiable": "We kunnen niet nagaan of dit binnen de dagelijkse limiet van je workspace blijft, dus het is niet ingeschakeld.",
+        "approvalRequired": "heeft goedkeuring van een tweede persoon nodig"
       },
       "bulk": {
         "label": "Geselecteerde rijen",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Deze advertentiegroep heeft geen biedlimiet of kostenlimiet die hier kan worden gewijzigd.",
         "deepCopyTooLarge": "Er zitten te veel advertenties in om ze allemaal in één keer te kopiëren. Kopieer zonder de inhoud.",
         "conflictingTargets": "Een andere rij van deze bewerking wijzigt dezelfde waarde van dit object.",
-        "invalidTarget": "Deze bewerking geeft geen geldige nieuwe waarde voor dit object (een lege of te lange naam, of niets om van uit te gaan)."
+        "invalidTarget": "Deze bewerking geeft geen geldige nieuwe waarde voor dit object (een lege of te lange naam, of niets om van uit te gaan).",
+        "approvalRequired": "Ter goedkeuring verstuurd. Het wordt toegepast zodra iemand anders het goedkeurt (zie Wacht op goedkeuring)."
       },
       "schedule": {
         "startTitle": "Starttijd wijzigen",
@@ -5471,6 +5473,65 @@
         "unverified": "We konden het niet bevestigen. Zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert; we kopiëren niet twee keer.",
         "noAnswer": "We kregen geen antwoord. Er is mogelijk een kopie gemaakt: zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert."
       }
+    },
+    "approvals": {
+      "title": "Wacht op goedkeuring",
+      "description": "Wijzigingen waarvoor je werkruimte een tweede persoon laat bevestigen. Er wordt niets naar het advertentienetwerk gestuurd tot iemand anders dan de voorsteller goedkeurt.",
+      "loadFailed": "De lijst kon niet worden geladen.",
+      "yours": "Door jou voorgesteld",
+      "expires": "Verloopt op {date}",
+      "approve": "Goedkeuren",
+      "approveConfirm": "Goedkeuren en de uitgaven bevestigen",
+      "reject": "Afwijzen",
+      "withdraw": "Intrekken",
+      "applied": "Goedgekeurd en toegepast",
+      "appliedPartly": "Goedgekeurd. Sommige rijen zijn niet gewijzigd of konden niet worden bevestigd: bekijk de wijzigingsgeschiedenis.",
+      "failed": "Goedgekeurd, maar de wijziging is niet toegepast: {reason}",
+      "notYet": "Nog niet toegepast: {reason}. Probeer het opnieuw.",
+      "rejectedDone": "Wijziging afgewezen",
+      "decideFailed": "De beslissing kon niet worden opgeslagen. Probeer het opnieuw.",
+      "state": {
+        "pending": "Wacht",
+        "approving": "Wordt toegepast",
+        "applied": "Toegepast",
+        "failed": "Niet toegepast",
+        "rejected": "Afgewezen",
+        "expired": "Verlopen"
+      },
+      "refused": {
+        "permissionMissing": "Je hebt niet de machtiging die deze wijziging vereist.",
+        "approvalNotRequired": "Deze wijziging heeft geen goedkeuring meer nodig. Probeer het opnieuw.",
+        "previewRequired": "Het voorbeeld is verlopen. Open de wijziging opnieuw.",
+        "providerUnavailable": "De goedkeuringsinstellingen konden niet worden gecontroleerd. Probeer het opnieuw.",
+        "notFound": "Deze wijziging bestaat niet meer.",
+        "selfApproval": "Je hebt deze wijziging voorgesteld, dus iemand anders moet haar goedkeuren.",
+        "alreadyDecided": "Iemand heeft al over deze wijziging beslist.",
+        "expired": "Deze wijziging is verlopen."
+      },
+      "change": {
+        "rename": "{level} {id} hernoemen naar “{name}”",
+        "budget": "Het budget van {level} {id} instellen op {amount}",
+        "spendCap": "De bestedingslimiet van {level} {id} instellen op {amount}",
+        "removeSpendCap": "De bestedingslimiet van {level} {id} verwijderen",
+        "scheduleStart": "De start van {level} {id} verplaatsen naar {at}",
+        "scheduleEnd": "Het einde van {level} {id} verplaatsen naar {at}",
+        "bid": "Het bod van {level} {id} instellen op {amount}",
+        "bulk": "{count, plural, one {# object in bulk wijzigen} other {# objecten in bulk wijzigen}}",
+        "turnOn": "{count, plural, one {# object inschakelen} other {# objecten inschakelen}}",
+        "delete": "{level} {id} verwijderen"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Goedkeuring",
+      "description": "Kies welke advertentiewijzigingen door een tweede persoon moeten worden goedgekeurd. Wie een wijziging voorstelt, kan haar nooit zelf goedkeuren. Standaard uit.",
+      "money": "Wijzigingen die meer kunnen uitgeven",
+      "moneyHint": "Een budget, bestedingslimiet of bod verhogen, een bestedingslimiet verwijderen, een planning wijzigen en advertenties inschakelen.",
+      "delete": "Campagnes, advertentiesets en advertenties verwijderen",
+      "deleteHint": "Alleen een superbeheerder kan een verwijdering voorstellen of goedkeuren.",
+      "save": "Goedkeuringsinstellingen opslaan",
+      "saved": "Goedkeuringsinstellingen opgeslagen",
+      "saveFailed": "De goedkeuringsinstellingen konden niet worden opgeslagen. Probeer het opnieuw.",
+      "loadFailed": "De goedkeuringsinstellingen konden niet worden geladen."
     }
   },
   "googleSheets": {

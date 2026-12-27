@@ -83,6 +83,7 @@
     "./repositories/ads-dismissed-advice": "./src/repositories/ads-dismissed-advice/index.ts",
     "./repositories/ads-create": "./src/repositories/ads-create/index.ts",
     "./repositories/ads-saved-view": "./src/repositories/ads-saved-view/index.ts",
+    "./repositories/ads-staged-change": "./src/repositories/ads-staged-change/index.ts",
     "./repositories/ads-settings": "./src/repositories/ads-settings/index.ts",
     "./repositories/ads-tracking-link": "./src/repositories/ads-tracking-link/index.ts",
     "./repositories/ads-view-preference": "./src/repositories/ads-view-preference/index.ts",

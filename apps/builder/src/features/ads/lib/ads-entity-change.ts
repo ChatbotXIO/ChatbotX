@@ -92,6 +92,7 @@ export const ENTITY_CHANGE_CODE_KEYS = {
   bidNotApplicable: "ads.entityChange.code.bidNotApplicable",
   conflictingTargets: "ads.entityChange.code.conflictingTargets",
   invalidTarget: "ads.entityChange.code.invalidTarget",
+  approvalRequired: "ads.entityChange.code.approvalRequired",
   deepCopyTooLarge: "ads.entityChange.code.deepCopyTooLarge",
 } as const satisfies Record<DuplicateEntityCode, string>
 

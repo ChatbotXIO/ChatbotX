@@ -3345,7 +3345,8 @@
         "readBackFailed": "den nya statusen kunde inte kontrolleras",
         "confirmSpendRequired": "Det här skulle slå på mycket mer daglig kostnad än vanligt, så det slogs inte på. Bekräfta kostnaden först.",
         "aboveMaximum": "Att slå på det skulle överskrida den dagliga gräns som din arbetsyta tillåter, så det slogs inte på.",
-        "maximumUnverifiable": "Vi kan inte avgöra om det håller sig inom den dagliga gränsen för din arbetsyta, så det slogs inte på."
+        "maximumUnverifiable": "Vi kan inte avgöra om det håller sig inom den dagliga gränsen för din arbetsyta, så det slogs inte på.",
+        "approvalRequired": "kräver godkännande av en andra person"
       },
       "bulk": {
         "label": "Valda rader",
@@ -3497,7 +3498,8 @@
         "bidNotApplicable": "Den här annonsgruppen har ingen budgräns eller kostnadsgräns som kan ändras här.",
         "deepCopyTooLarge": "Det finns för många annonser inuti för att kopiera alla i ett anrop. Kopiera utan innehållet.",
         "conflictingTargets": "En annan rad i den här redigeringen ändrar samma värde för det här objektet.",
-        "invalidTarget": "Den här redigeringen ger inget giltigt nytt värde för objektet (ett tomt eller för långt namn, eller inget att utgå från)."
+        "invalidTarget": "Den här redigeringen ger inget giltigt nytt värde för objektet (ett tomt eller för långt namn, eller inget att utgå från).",
+        "approvalRequired": "Skickad för godkännande. Den tillämpas så snart någon annan godkänner den (se Väntar på godkännande)."
       },
       "schedule": {
         "startTitle": "Ändra starttid",
@@ -3789,6 +3791,65 @@
         "unverified": "Vi kunde inte bekräfta det. Leta efter en kopia i Annonshanteraren innan du försöker igen; vi kopierar inte två gånger.",
         "noAnswer": "Vi fick inget svar. En kopia kan ha skapats: leta i Annonshanteraren innan du försöker igen."
       }
+    },
+    "approvals": {
+      "title": "Väntar på godkännande",
+      "description": "Ändringar som din arbetsyta kräver att en andra person bekräftar. Inget skickas till annonsnätverket förrän någon annan än den som föreslog det godkänner.",
+      "loadFailed": "Listan kunde inte laddas.",
+      "yours": "Föreslagen av dig",
+      "expires": "Går ut {date}",
+      "approve": "Godkänn",
+      "approveConfirm": "Godkänn och bekräfta utgiften",
+      "reject": "Avslå",
+      "withdraw": "Dra tillbaka",
+      "applied": "Godkänd och tillämpad",
+      "appliedPartly": "Godkänd. Vissa rader ändrades inte eller kunde inte bekräftas: se ändringshistoriken.",
+      "failed": "Godkänd, men ändringen tillämpades inte: {reason}",
+      "notYet": "Inte tillämpad ännu: {reason}. Försök igen.",
+      "rejectedDone": "Ändringen avslogs",
+      "decideFailed": "Beslutet kunde inte sparas. Försök igen.",
+      "state": {
+        "pending": "Väntar",
+        "approving": "Tillämpas",
+        "applied": "Tillämpad",
+        "failed": "Inte tillämpad",
+        "rejected": "Avslagen",
+        "expired": "Utgången"
+      },
+      "refused": {
+        "permissionMissing": "Du har inte den behörighet som ändringen kräver.",
+        "approvalNotRequired": "Den här ändringen behöver inte längre godkännas. Försök igen.",
+        "previewRequired": "Förhandsgranskningen har gått ut. Öppna ändringen igen.",
+        "providerUnavailable": "Godkännandeinställningarna kunde inte kontrolleras. Försök igen.",
+        "notFound": "Den här ändringen finns inte längre.",
+        "selfApproval": "Du föreslog den här ändringen, så någon annan måste godkänna den.",
+        "alreadyDecided": "Någon har redan beslutat om den här ändringen.",
+        "expired": "Den här ändringen har gått ut."
+      },
+      "change": {
+        "rename": "Byt namn på {level} {id} till ”{name}”",
+        "budget": "Ställ in budgeten för {level} {id} på {amount}",
+        "spendCap": "Ställ in utgiftsgränsen för {level} {id} på {amount}",
+        "removeSpendCap": "Ta bort utgiftsgränsen för {level} {id}",
+        "scheduleStart": "Flytta starten för {level} {id} till {at}",
+        "scheduleEnd": "Flytta slutet för {level} {id} till {at}",
+        "bid": "Ställ in budet för {level} {id} på {amount}",
+        "bulk": "{count, plural, one {Ändra # objekt i grupp} other {Ändra # objekt i grupp}}",
+        "turnOn": "{count, plural, one {Slå på # objekt} other {Slå på # objekt}}",
+        "delete": "Ta bort {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Godkännande",
+      "description": "Välj vilka annonsändringar som måste godkännas av en andra person. Den som föreslår en ändring kan aldrig godkänna den själv. Av som standard.",
+      "money": "Ändringar som kan öka utgifterna",
+      "moneyHint": "Höja en budget, utgiftsgräns eller bud, ta bort en utgiftsgräns, ändra ett schema och slå på annonser.",
+      "delete": "Ta bort kampanjer, annonsuppsättningar och annonser",
+      "deleteHint": "Bara en superadministratör kan föreslå eller godkänna en borttagning.",
+      "save": "Spara godkännandeinställningar",
+      "saved": "Godkännandeinställningar sparade",
+      "saveFailed": "Godkännandeinställningarna kunde inte sparas. Försök igen.",
+      "loadFailed": "Godkännandeinställningarna kunde inte laddas."
     }
   },
   "facebookCommentAutomation": {

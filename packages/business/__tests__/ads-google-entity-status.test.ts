@@ -21,6 +21,10 @@ const google = vi.hoisted(() => ({
 }))
 
 // Turning on is judged by the activation guard (tested on a real database in integration/ads-activation-guard-db.test.ts); these tests are about the status handlers.
+// The approval policy is read by every turn-on: none is set here.
+vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
+  adsSettingsRepository: { findSettings: vi.fn(() => Promise.resolve(null)) },
+}))
 vi.mock("../src/ads-entity-management/activation", () => ({
   guardActivation: async () => ({ kind: "proceed", counted: [] }),
   settleActivation: async () => undefined,

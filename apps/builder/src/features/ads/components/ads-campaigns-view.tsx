@@ -27,6 +27,7 @@ import { AdsPageHeader } from "./ads-page-header"
 import { AdsPageTabs } from "./ads-page-tabs"
 import { AdsReportPager } from "./ads-report-pager"
 import { ReportMessage, ReportSkeleton } from "./ads-report-table-parts"
+import { AdsStagedChangesCard } from "./ads-staged-changes-card"
 
 /** While a sync or a listing runs the health is read every few seconds; idle, slowly (as the sync card does). */
 const ACTIVE_POLL_MS = 5000
@@ -234,6 +235,7 @@ export function AdsCampaignsView({
     <AdsHistoryViewerProvider value={{ canSeeActors, me: userId }}>
       <AdsPageHeader title={t("ads.nav.adPerformance")} />
       <AdsPageTabs active="campaigns" workspaceId={workspaceId} />
+      <AdsStagedChangesCard workspaceId={workspaceId} />
       <AdsCampaignsFilters accounts={accounts} scope={scope} />
       {notice === "attention" ? (
         <p className="text-sm" role="status">

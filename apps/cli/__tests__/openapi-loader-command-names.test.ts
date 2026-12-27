@@ -1393,3 +1393,26 @@ describe("pathAndMethodToCommandName — ads delete, duplicate and hidden advice
     expect(new Set(names).size).toBe(names.length)
   })
 })
+
+describe("pathAndMethodToCommandName — ads staged changes and approval policy", () => {
+  test("a resource's read and write share a name (told apart by method, as the spend guard rails are); the decision has its own", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/staged-changes", "POST"),
+      pathAndMethodToCommandName("/v1/ads/staged-changes", "GET"),
+      pathAndMethodToCommandName(
+        "/v1/ads/staged-changes/{id}/decision",
+        "POST",
+      ),
+      pathAndMethodToCommandName("/v1/ads/approval-policy", "GET"),
+      pathAndMethodToCommandName("/v1/ads/approval-policy", "PUT"),
+    ]
+
+    expect(names).toEqual([
+      "ads:staged-changes",
+      "ads:staged-changes",
+      "ads:staged-changes-decision",
+      "ads:approval-policy",
+      "ads:approval-policy",
+    ])
+  })
+})

@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { AdsAccountSelection } from "@/features/ads/components/ads-account-selection"
+import { AdsApprovalPolicyCard } from "@/features/ads/components/ads-approval-policy-card"
 import { AdsAttentionBanners } from "@/features/ads/components/ads-attention-banners"
 import { AdsConnectionsView } from "@/features/ads/components/ads-connections-view"
 import { AdsSpendLimitsCard } from "@/features/ads/components/ads-spend-limits-card"
@@ -38,6 +39,9 @@ export default async function AdsConnectionsPage(props: {
       <AdsConnectionsView canManage={canManage} workspaceId={workspaceId} />
       <AdsAccountSelection canManage={canManage} workspaceId={workspaceId} />
       {isSuperAdmin ? <AdsSpendLimitsCard workspaceId={workspaceId} /> : null}
+      {isSuperAdmin ? (
+        <AdsApprovalPolicyCard workspaceId={workspaceId} />
+      ) : null}
     </>
   )
 }

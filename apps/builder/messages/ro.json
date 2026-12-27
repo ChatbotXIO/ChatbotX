@@ -1824,7 +1824,8 @@
         "readBackFailed": "noua stare nu a putut fi verificată",
         "confirmSpendRequired": "Aceasta ar porni cheltuieli zilnice mult mai mari decât de obicei, așa că nu a fost pornit. Confirmă mai întâi cheltuiala.",
         "aboveMaximum": "Pornirea ar depăși limita zilnică permisă de workspace-ul tău, așa că nu a fost pornit.",
-        "maximumUnverifiable": "Nu putem ști dacă aceasta rămâne în limita zilnică a workspace-ului tău, așa că nu a fost pornit."
+        "maximumUnverifiable": "Nu putem ști dacă aceasta rămâne în limita zilnică a workspace-ului tău, așa că nu a fost pornit.",
+        "approvalRequired": "necesită aprobarea unei a doua persoane"
       },
       "bulk": {
         "label": "Rânduri selectate",
@@ -1976,7 +1977,8 @@
         "bidNotApplicable": "Acest set de reclame nu are o limită de ofertă sau de cost care poate fi schimbată aici.",
         "deepCopyTooLarge": "Conține prea multe anunțuri pentru a le copia pe toate într-un apel. Copiază fără conținut.",
         "conflictingTargets": "Un alt rând al acestei editări schimbă aceeași valoare a acestui obiect.",
-        "invalidTarget": "Această editare nu dă o valoare nouă validă pentru acest obiect (un nume gol sau prea lung, sau nimic de la care să se plece)."
+        "invalidTarget": "Această editare nu dă o valoare nouă validă pentru acest obiect (un nume gol sau prea lung, sau nimic de la care să se plece).",
+        "approvalRequired": "Trimisă spre aprobare. Se aplică imediat ce altcineva o aprobă (vezi În așteptarea aprobării)."
       },
       "schedule": {
         "startTitle": "Schimbă ora de început",
@@ -2268,6 +2270,65 @@
         "unverified": "Nu am putut confirma. Caută copia în Ads Manager înainte să încerci din nou; nu o vom copia de două ori.",
         "noAnswer": "Nu am primit niciun răspuns. Este posibil să se fi făcut o copie: caut-o în Ads Manager înainte să încerci din nou."
       }
+    },
+    "approvals": {
+      "title": "În așteptarea aprobării",
+      "description": "Modificări pe care spațiul tău de lucru le cere confirmate de o a doua persoană. Nu se trimite nimic către rețeaua de reclame până când altcineva decât cel care a propus-o nu o aprobă.",
+      "loadFailed": "Lista nu a putut fi încărcată.",
+      "yours": "Propusă de tine",
+      "expires": "Expiră pe {date}",
+      "approve": "Aprobă",
+      "approveConfirm": "Aprobă și confirmă cheltuiala",
+      "reject": "Respinge",
+      "withdraw": "Retrage",
+      "applied": "Aprobată și aplicată",
+      "appliedPartly": "Aprobată. Unele rânduri nu au fost modificate sau nu au putut fi confirmate: verifică istoricul modificărilor.",
+      "failed": "Aprobată, dar modificarea nu a fost aplicată: {reason}",
+      "notYet": "Încă neaplicată: {reason}. Încearcă din nou.",
+      "rejectedDone": "Modificare respinsă",
+      "decideFailed": "Decizia nu a putut fi salvată. Încearcă din nou.",
+      "state": {
+        "pending": "În așteptare",
+        "approving": "Se aplică",
+        "applied": "Aplicată",
+        "failed": "Neaplicată",
+        "rejected": "Respinsă",
+        "expired": "Expirată"
+      },
+      "refused": {
+        "permissionMissing": "Nu ai permisiunea de care are nevoie această modificare.",
+        "approvalNotRequired": "Această modificare nu mai necesită aprobare. Încearcă din nou.",
+        "previewRequired": "Previzualizarea a expirat. Deschide din nou modificarea.",
+        "providerUnavailable": "Setările de aprobare nu au putut fi verificate. Încearcă din nou.",
+        "notFound": "Această modificare nu mai există.",
+        "selfApproval": "Ai propus tu această modificare, deci trebuie să o aprobe altcineva.",
+        "alreadyDecided": "Cineva a decis deja asupra acestei modificări.",
+        "expired": "Această modificare a expirat."
+      },
+      "change": {
+        "rename": "Redenumește {level} {id} în „{name}”",
+        "budget": "Setează bugetul pentru {level} {id} la {amount}",
+        "spendCap": "Setează plafonul de cheltuieli pentru {level} {id} la {amount}",
+        "removeSpendCap": "Elimină plafonul de cheltuieli pentru {level} {id}",
+        "scheduleStart": "Mută începutul pentru {level} {id} la {at}",
+        "scheduleEnd": "Mută sfârșitul pentru {level} {id} la {at}",
+        "bid": "Setează oferta pentru {level} {id} la {amount}",
+        "bulk": "{count, plural, one {Modifică # obiect în masă} other {Modifică # obiecte în masă}}",
+        "turnOn": "{count, plural, one {Pornește # obiect} other {Pornește # obiecte}}",
+        "delete": "Șterge {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Aprobare",
+      "description": "Alege ce modificări ale reclamelor trebuie aprobate de o a doua persoană. Cine propune o modificare nu o poate aproba niciodată. Dezactivat implicit.",
+      "money": "Modificări care pot cheltui mai mult",
+      "moneyHint": "Creșterea unui buget, plafon de cheltuieli sau oferte, eliminarea unui plafon de cheltuieli, schimbarea unui program și pornirea reclamelor.",
+      "delete": "Ștergerea campaniilor, a seturilor de reclame și a reclamelor",
+      "deleteHint": "Doar un super administrator poate propune sau aproba o ștergere.",
+      "save": "Salvează setările de aprobare",
+      "saved": "Setările de aprobare au fost salvate",
+      "saveFailed": "Setările de aprobare nu au putut fi salvate. Încearcă din nou.",
+      "loadFailed": "Setările de aprobare nu au putut fi încărcate."
     }
   },
   "googleSheets": {

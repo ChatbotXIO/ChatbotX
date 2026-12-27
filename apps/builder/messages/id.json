@@ -5027,7 +5027,8 @@
         "readBackFailed": "status baru tidak dapat diperiksa",
         "confirmSpendRequired": "Ini akan menyalakan pengeluaran harian jauh lebih besar dari biasanya, jadi tidak dinyalakan. Konfirmasi pengeluaran terlebih dahulu.",
         "aboveMaximum": "Menyalakannya akan melebihi batas harian yang diizinkan workspace Anda, jadi tidak dinyalakan.",
-        "maximumUnverifiable": "Kami tidak dapat memastikan ini masih dalam batas harian workspace Anda, jadi tidak dinyalakan."
+        "maximumUnverifiable": "Kami tidak dapat memastikan ini masih dalam batas harian workspace Anda, jadi tidak dinyalakan.",
+        "approvalRequired": "memerlukan persetujuan orang kedua"
       },
       "bulk": {
         "label": "Baris terpilih",
@@ -5179,7 +5180,8 @@
         "bidNotApplicable": "Set iklan ini tidak memiliki batas tawaran atau batas biaya yang dapat diubah di sini.",
         "deepCopyTooLarge": "Terlalu banyak iklan di dalamnya untuk disalin semuanya dalam satu panggilan. Salin tanpa isinya.",
         "conflictingTargets": "Baris lain dari pengeditan ini mengubah nilai yang sama pada objek ini.",
-        "invalidTarget": "Pengeditan ini tidak menghasilkan nilai baru yang valid untuk objek ini (nama kosong atau terlalu panjang, atau tidak ada titik awal)."
+        "invalidTarget": "Pengeditan ini tidak menghasilkan nilai baru yang valid untuk objek ini (nama kosong atau terlalu panjang, atau tidak ada titik awal).",
+        "approvalRequired": "Dikirim untuk persetujuan. Diterapkan begitu orang lain menyetujuinya (lihat Menunggu persetujuan)."
       },
       "schedule": {
         "startTitle": "Ubah waktu mulai",
@@ -5471,6 +5473,65 @@
         "unverified": "Kami tidak dapat mengonfirmasinya. Cari salinannya di Pengelola Iklan sebelum mencoba lagi; kami tidak akan menyalinnya dua kali.",
         "noAnswer": "Kami tidak menerima jawaban. Mungkin salinan sudah dibuat: cari di Pengelola Iklan sebelum mencoba lagi."
       }
+    },
+    "approvals": {
+      "title": "Menunggu persetujuan",
+      "description": "Perubahan yang diminta ruang kerja Anda untuk dikonfirmasi orang kedua. Tidak ada yang dikirim ke jaringan iklan sampai orang lain selain pengusulnya menyetujui.",
+      "loadFailed": "Daftar tidak dapat dimuat.",
+      "yours": "Diusulkan oleh Anda",
+      "expires": "Kedaluwarsa {date}",
+      "approve": "Setujui",
+      "approveConfirm": "Setujui dan konfirmasi pengeluaran",
+      "reject": "Tolak",
+      "withdraw": "Tarik kembali",
+      "applied": "Disetujui dan diterapkan",
+      "appliedPartly": "Disetujui. Beberapa baris tidak diubah atau tidak dapat dikonfirmasi: periksa riwayat perubahan.",
+      "failed": "Disetujui, tetapi perubahan tidak diterapkan: {reason}",
+      "notYet": "Belum diterapkan: {reason}. Coba lagi.",
+      "rejectedDone": "Perubahan ditolak",
+      "decideFailed": "Keputusan tidak dapat disimpan. Coba lagi.",
+      "state": {
+        "pending": "Menunggu",
+        "approving": "Sedang diterapkan",
+        "applied": "Diterapkan",
+        "failed": "Tidak diterapkan",
+        "rejected": "Ditolak",
+        "expired": "Kedaluwarsa"
+      },
+      "refused": {
+        "permissionMissing": "Anda tidak memiliki izin yang dibutuhkan perubahan ini.",
+        "approvalNotRequired": "Perubahan ini tidak lagi memerlukan persetujuan. Coba lagi.",
+        "previewRequired": "Pratinjau sudah kedaluwarsa. Buka perubahan itu lagi.",
+        "providerUnavailable": "Pengaturan persetujuan tidak dapat diperiksa. Coba lagi.",
+        "notFound": "Perubahan ini sudah tidak ada.",
+        "selfApproval": "Anda yang mengusulkan perubahan ini, jadi orang lain harus menyetujuinya.",
+        "alreadyDecided": "Seseorang sudah memutuskan perubahan ini.",
+        "expired": "Perubahan ini sudah kedaluwarsa."
+      },
+      "change": {
+        "rename": "Ganti nama {level} {id} menjadi “{name}”",
+        "budget": "Atur anggaran {level} {id} menjadi {amount}",
+        "spendCap": "Atur batas pengeluaran {level} {id} menjadi {amount}",
+        "removeSpendCap": "Hapus batas pengeluaran {level} {id}",
+        "scheduleStart": "Pindahkan awal {level} {id} ke {at}",
+        "scheduleEnd": "Pindahkan akhir {level} {id} ke {at}",
+        "bid": "Atur tawaran {level} {id} menjadi {amount}",
+        "bulk": "{count, plural, one {Ubah # objek sekaligus} other {Ubah # objek sekaligus}}",
+        "turnOn": "{count, plural, one {Aktifkan # objek} other {Aktifkan # objek}}",
+        "delete": "Hapus {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Persetujuan",
+      "description": "Pilih perubahan iklan mana yang perlu disetujui orang kedua. Pengusul perubahan tidak pernah bisa menyetujuinya sendiri. Nonaktif secara default.",
+      "money": "Perubahan yang bisa menambah pengeluaran",
+      "moneyHint": "Menaikkan anggaran, batas pengeluaran atau tawaran, menghapus batas pengeluaran, mengubah jadwal, dan mengaktifkan iklan.",
+      "delete": "Menghapus kampanye, set iklan, dan iklan",
+      "deleteHint": "Hanya super admin yang dapat mengusulkan atau menyetujui penghapusan.",
+      "save": "Simpan pengaturan persetujuan",
+      "saved": "Pengaturan persetujuan disimpan",
+      "saveFailed": "Pengaturan persetujuan tidak dapat disimpan. Coba lagi.",
+      "loadFailed": "Pengaturan persetujuan tidak dapat dimuat."
     }
   },
   "googleSheets": {

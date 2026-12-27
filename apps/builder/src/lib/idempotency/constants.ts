@@ -1,8 +1,10 @@
 import {
   ADS_BULK_UPDATE_ENTITIES_PATH,
+  ADS_DECIDE_STAGED_CHANGE_PATH,
   ADS_DELETE_ENTITY_PATH,
   ADS_DUPLICATE_ENTITY_PATH,
   ADS_PREVIEW_BULK_CHANGE_PATH,
+  ADS_STAGED_CHANGES_PATH,
 } from "@/features/ads/lib/api-paths"
 import { AI_FILES_SEARCH_TOKEN_PATH } from "@/features/ai-files/lib/api-paths"
 import { CONTACTS_SEARCH_TOKEN_PATH } from "@/features/contacts/lib/api-paths"
@@ -69,6 +71,10 @@ export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   ADS_BULK_UPDATE_ENTITIES_PATH,
   ADS_DELETE_ENTITY_PATH,
   ADS_DUPLICATE_ENTITY_PATH,
+  // Staging spends a one-use preview token and the decision is a state change under a row lock: both answer a
+  // repeat from the staged record itself, and an answer such as `confirmSpendRequired` must never be replayed for 24 hours.
+  ADS_STAGED_CHANGES_PATH,
+  ADS_DECIDE_STAGED_CHANGE_PATH,
   // The bulk preview's one-use token must never come out of the outer cache (it is keyed by credential only).
   ADS_PREVIEW_BULK_CHANGE_PATH,
   // Rotation answers with the new signing secret: never stored for 24 hours.

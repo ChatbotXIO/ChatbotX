@@ -32,6 +32,7 @@ import { adsNetworkHistoryAPI } from "./network-history"
 import { adsNotRunningAPI } from "./not-running"
 import { adsReportingAuthenticatedAPI } from "./reporting"
 import { adsSavedViewsAPI } from "./saved-views"
+import { adsStagedChangesAPI } from "./staged-changes"
 import { adsSyncAPI } from "./sync"
 import { adsTrackingLinksAPI } from "./tracking-links"
 import { adsViewPreferencesAPI } from "./view-preferences"
@@ -41,6 +42,7 @@ export const adsAPI = {
   ...adsExportAuthenticatedAPI,
   ...adsViewPreferencesAPI,
   ...adsEntityManagementAPI,
+  ...adsStagedChangesAPI,
   ...adsNetworkHistoryAPI,
   ...adsCreateRequestsAPI,
   ...adsTrackingLinksAPI,

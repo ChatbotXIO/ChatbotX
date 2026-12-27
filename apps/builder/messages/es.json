@@ -5274,7 +5274,8 @@
         "readBackFailed": "no se pudo comprobar el nuevo estado",
         "confirmSpendRequired": "Esto activaría mucho más gasto diario de lo habitual, así que no se activó. Confirma primero el gasto.",
         "aboveMaximum": "Activarlo superaría el límite diario que permite tu espacio de trabajo, así que no se activó.",
-        "maximumUnverifiable": "No podemos saber si esto queda dentro del límite diario que permite tu espacio de trabajo, así que no se activó."
+        "maximumUnverifiable": "No podemos saber si esto queda dentro del límite diario que permite tu espacio de trabajo, así que no se activó.",
+        "approvalRequired": "necesita la aprobación de una segunda persona"
       },
       "bulk": {
         "label": "Filas seleccionadas",
@@ -5426,7 +5427,8 @@
         "bidNotApplicable": "Este conjunto de anuncios no tiene un límite de puja ni de costo que se pueda cambiar aquí.",
         "deepCopyTooLarge": "Contiene demasiados anuncios para copiarlos todos de una vez. Cópialo sin lo que contiene.",
         "conflictingTargets": "Otra fila de esta edición cambia el mismo valor de este objeto.",
-        "invalidTarget": "Esta edición no da un valor nuevo válido para este objeto (un nombre vacío o demasiado largo, o nada de lo que partir)."
+        "invalidTarget": "Esta edición no da un valor nuevo válido para este objeto (un nombre vacío o demasiado largo, o nada de lo que partir).",
+        "approvalRequired": "Enviado para aprobación. Se aplica cuando otra persona lo apruebe (vea Pendiente de aprobación)."
       },
       "schedule": {
         "startTitle": "Cambiar hora de inicio",
@@ -5718,6 +5720,65 @@
         "unverified": "No pudimos confirmarlo. Busca la copia en el Administrador de anuncios antes de volver a intentarlo; no la copiaremos dos veces.",
         "noAnswer": "No recibimos respuesta. Puede que se haya hecho una copia: busca la copia en el Administrador de anuncios antes de volver a intentarlo."
       }
+    },
+    "approvals": {
+      "title": "Pendiente de aprobación",
+      "description": "Cambios que su espacio de trabajo hace confirmar a una segunda persona. No se envía nada a la red publicitaria hasta que alguien distinto de quien lo propuso lo apruebe.",
+      "loadFailed": "No se pudo cargar la lista.",
+      "yours": "Propuesto por usted",
+      "expires": "Caduca el {date}",
+      "approve": "Aprobar",
+      "approveConfirm": "Aprobar y confirmar el gasto",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "applied": "Aprobado y aplicado",
+      "appliedPartly": "Aprobado. Algunas filas no se cambiaron o no se pudieron confirmar: revise el historial de cambios.",
+      "failed": "Aprobado, pero el cambio no se aplicó: {reason}",
+      "notYet": "Aún no aplicado: {reason}. Inténtelo de nuevo.",
+      "rejectedDone": "Cambio rechazado",
+      "decideFailed": "No se pudo guardar la decisión. Inténtelo de nuevo.",
+      "state": {
+        "pending": "Pendiente",
+        "approving": "Aplicándose",
+        "applied": "Aplicado",
+        "failed": "No aplicado",
+        "rejected": "Rechazado",
+        "expired": "Caducado"
+      },
+      "refused": {
+        "permissionMissing": "No tiene el permiso que requiere este cambio.",
+        "approvalNotRequired": "Este cambio ya no necesita aprobación. Inténtelo de nuevo.",
+        "previewRequired": "La vista previa caducó. Abra el cambio de nuevo.",
+        "providerUnavailable": "No se pudo comprobar la configuración de aprobación. Inténtelo de nuevo.",
+        "notFound": "Este cambio ya no existe.",
+        "selfApproval": "Usted propuso este cambio, así que otra persona debe aprobarlo.",
+        "alreadyDecided": "Alguien ya decidió sobre este cambio.",
+        "expired": "Este cambio caducó."
+      },
+      "change": {
+        "rename": "Renombrar {level} {id} a «{name}»",
+        "budget": "Fijar el presupuesto de {level} {id} en {amount}",
+        "spendCap": "Fijar el límite de gasto de {level} {id} en {amount}",
+        "removeSpendCap": "Quitar el límite de gasto de {level} {id}",
+        "scheduleStart": "Mover el inicio de {level} {id} a {at}",
+        "scheduleEnd": "Mover el fin de {level} {id} a {at}",
+        "bid": "Fijar la puja de {level} {id} en {amount}",
+        "bulk": "{count, plural, one {Cambiar # objeto en bloque} other {Cambiar # objetos en bloque}}",
+        "turnOn": "{count, plural, one {Activar # objeto} other {Activar # objetos}}",
+        "delete": "Eliminar {level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "Aprobación",
+      "description": "Elija qué cambios de anuncios necesitan que una segunda persona los apruebe. Quien propone un cambio nunca puede aprobarlo. Desactivado por defecto.",
+      "money": "Cambios que pueden gastar más",
+      "moneyHint": "Subir un presupuesto, un límite de gasto o una puja, quitar un límite de gasto, cambiar un calendario y activar anuncios.",
+      "delete": "Eliminar campañas, conjuntos de anuncios y anuncios",
+      "deleteHint": "Solo un superadministrador puede proponer o aprobar una eliminación.",
+      "save": "Guardar la configuración de aprobación",
+      "saved": "Configuración de aprobación guardada",
+      "saveFailed": "No se pudo guardar la configuración de aprobación. Inténtelo de nuevo.",
+      "loadFailed": "No se pudo cargar la configuración de aprobación."
     }
   },
   "googleSheets": {

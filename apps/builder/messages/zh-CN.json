@@ -1192,7 +1192,8 @@
         "readBackFailed": "无法检查新状态",
         "confirmSpendRequired": "开启后每日支出会远高于平时，因此没有开启。请先确认支出。",
         "aboveMaximum": "开启后会超过工作区允许的每日上限，因此没有开启。",
-        "maximumUnverifiable": "无法确定是否在工作区的每日上限之内，因此没有开启。"
+        "maximumUnverifiable": "无法确定是否在工作区的每日上限之内，因此没有开启。",
+        "approvalRequired": "需要第二个人批准"
       },
       "bulk": {
         "label": "已选行",
@@ -1344,7 +1345,8 @@
         "bidNotApplicable": "此广告组没有可在此处更改的出价上限或成本上限。",
         "deepCopyTooLarge": "其中的广告太多，无法一次全部复制。请不带内容复制。",
         "conflictingTargets": "本次编辑的另一行更改了此对象的同一个值。",
-        "invalidTarget": "本次编辑无法为此对象得出有效的新值（名称为空或过长，或没有可作为起点的值）。"
+        "invalidTarget": "本次编辑无法为此对象得出有效的新值（名称为空或过长，或没有可作为起点的值）。",
+        "approvalRequired": "已提交审批。其他人批准后即会应用（见“等待审批”）。"
       },
       "schedule": {
         "startTitle": "更改开始时间",
@@ -1636,6 +1638,65 @@
         "unverified": "我们无法确认结果。请先在广告管理工具中查看是否已有副本再重试；我们不会重复复制。",
         "noAnswer": "我们没有收到响应。可能已创建副本：请先在广告管理工具中查看再重试。"
       }
+    },
+    "approvals": {
+      "title": "等待审批",
+      "description": "您的工作区要求由第二个人确认的更改。在提出者之外的人批准之前，不会向广告网络发送任何内容。",
+      "loadFailed": "无法加载列表。",
+      "yours": "由您提出",
+      "expires": "{date} 到期",
+      "approve": "批准",
+      "approveConfirm": "批准并确认花费",
+      "reject": "拒绝",
+      "withdraw": "撤回",
+      "applied": "已批准并应用",
+      "appliedPartly": "已批准。部分行未更改或无法确认：请查看更改记录。",
+      "failed": "已批准，但更改未能应用：{reason}",
+      "notYet": "尚未应用：{reason}。请重试。",
+      "rejectedDone": "更改已被拒绝",
+      "decideFailed": "无法保存该决定。请重试。",
+      "state": {
+        "pending": "等待中",
+        "approving": "正在应用",
+        "applied": "已应用",
+        "failed": "未应用",
+        "rejected": "已拒绝",
+        "expired": "已过期"
+      },
+      "refused": {
+        "permissionMissing": "您没有此更改所需的权限。",
+        "approvalNotRequired": "此更改已不再需要审批。请重试。",
+        "previewRequired": "预览已过期。请重新打开该更改。",
+        "providerUnavailable": "无法检查审批设置。请重试。",
+        "notFound": "此更改已不存在。",
+        "selfApproval": "此更改由您提出，因此需要其他人批准。",
+        "alreadyDecided": "此更改已有人做出决定。",
+        "expired": "此更改已过期。"
+      },
+      "change": {
+        "rename": "将{level} {id} 重命名为“{name}”",
+        "budget": "将{level} {id} 的预算设为 {amount}",
+        "spendCap": "将{level} {id} 的支出上限设为 {amount}",
+        "removeSpendCap": "移除{level} {id} 的支出上限",
+        "scheduleStart": "将{level} {id} 的开始时间改为 {at}",
+        "scheduleEnd": "将{level} {id} 的结束时间改为 {at}",
+        "bid": "将{level} {id} 的出价设为 {amount}",
+        "bulk": "{count, plural, one {批量更改 # 个对象} other {批量更改 # 个对象}}",
+        "turnOn": "{count, plural, one {开启 # 个对象} other {开启 # 个对象}}",
+        "delete": "删除{level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "审批",
+      "description": "选择哪些广告更改需要第二个人批准。提出更改的人永远不能自己批准。默认关闭。",
+      "money": "可能增加花费的更改",
+      "moneyHint": "提高预算、支出上限或出价，移除支出上限，更改排期，以及开启广告。",
+      "delete": "删除广告系列、广告组和广告",
+      "deleteHint": "只有超级管理员可以提出或批准删除。",
+      "save": "保存审批设置",
+      "saved": "审批设置已保存",
+      "saveFailed": "无法保存审批设置。请重试。",
+      "loadFailed": "无法加载审批设置。"
     }
   },
   "aiAgent": {

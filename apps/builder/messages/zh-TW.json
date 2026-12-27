@@ -5630,7 +5630,8 @@
         "readBackFailed": "無法檢查新狀態",
         "confirmSpendRequired": "開啟後每日支出會遠高於平常，因此沒有開啟。請先確認支出。",
         "aboveMaximum": "開啟後會超過工作區允許的每日上限，因此沒有開啟。",
-        "maximumUnverifiable": "無法確定是否在工作區的每日上限之內，因此沒有開啟。"
+        "maximumUnverifiable": "無法確定是否在工作區的每日上限之內，因此沒有開啟。",
+        "approvalRequired": "需要第二個人核准"
       },
       "bulk": {
         "label": "已選取的列",
@@ -5782,7 +5783,8 @@
         "bidNotApplicable": "此廣告組合沒有可在此處變更的出價上限或成本上限。",
         "deepCopyTooLarge": "其中的廣告太多，無法一次全部複製。請不帶內容複製。",
         "conflictingTargets": "本次編輯的另一列變更了此物件的同一個值。",
-        "invalidTarget": "本次編輯無法為此物件得出有效的新值（名稱為空或過長，或沒有可作為起點的值）。"
+        "invalidTarget": "本次編輯無法為此物件得出有效的新值（名稱為空或過長，或沒有可作為起點的值）。",
+        "approvalRequired": "已送出核准。其他人核准後即會套用（請見「等待核准」）。"
       },
       "schedule": {
         "startTitle": "變更開始時間",
@@ -6074,6 +6076,65 @@
         "unverified": "我們無法確認結果。請先在廣告管理員中查看是否已有副本再重試；我們不會重複複製。",
         "noAnswer": "我們沒有收到回應。可能已建立副本：請先在廣告管理員中查看再重試。"
       }
+    },
+    "approvals": {
+      "title": "等待核准",
+      "description": "您的工作區要求由第二個人確認的變更。在提出者以外的人核准之前，不會向廣告網路傳送任何內容。",
+      "loadFailed": "無法載入清單。",
+      "yours": "由您提出",
+      "expires": "{date} 到期",
+      "approve": "核准",
+      "approveConfirm": "核准並確認花費",
+      "reject": "拒絕",
+      "withdraw": "撤回",
+      "applied": "已核准並套用",
+      "appliedPartly": "已核准。部分列未變更或無法確認：請查看變更記錄。",
+      "failed": "已核准，但變更未能套用：{reason}",
+      "notYet": "尚未套用：{reason}。請再試一次。",
+      "rejectedDone": "變更已被拒絕",
+      "decideFailed": "無法儲存該決定。請再試一次。",
+      "state": {
+        "pending": "等待中",
+        "approving": "正在套用",
+        "applied": "已套用",
+        "failed": "未套用",
+        "rejected": "已拒絕",
+        "expired": "已過期"
+      },
+      "refused": {
+        "permissionMissing": "您沒有此變更所需的權限。",
+        "approvalNotRequired": "此變更已不再需要核准。請再試一次。",
+        "previewRequired": "預覽已過期。請重新開啟該變更。",
+        "providerUnavailable": "無法檢查核准設定。請再試一次。",
+        "notFound": "此變更已不存在。",
+        "selfApproval": "此變更由您提出，因此需要其他人核准。",
+        "alreadyDecided": "此變更已有人做出決定。",
+        "expired": "此變更已過期。"
+      },
+      "change": {
+        "rename": "將{level} {id} 重新命名為「{name}」",
+        "budget": "將{level} {id} 的預算設為 {amount}",
+        "spendCap": "將{level} {id} 的支出上限設為 {amount}",
+        "removeSpendCap": "移除{level} {id} 的支出上限",
+        "scheduleStart": "將{level} {id} 的開始時間改為 {at}",
+        "scheduleEnd": "將{level} {id} 的結束時間改為 {at}",
+        "bid": "將{level} {id} 的出價設為 {amount}",
+        "bulk": "{count, plural, one {批次變更 # 個物件} other {批次變更 # 個物件}}",
+        "turnOn": "{count, plural, one {開啟 # 個物件} other {開啟 # 個物件}}",
+        "delete": "刪除{level} {id}"
+      }
+    },
+    "approvalPolicy": {
+      "title": "核准",
+      "description": "選擇哪些廣告變更需要第二個人核准。提出變更的人永遠不能自己核准。預設為關閉。",
+      "money": "可能增加花費的變更",
+      "moneyHint": "提高預算、支出上限或出價，移除支出上限，變更排程，以及開啟廣告。",
+      "delete": "刪除廣告活動、廣告組合和廣告",
+      "deleteHint": "只有超級管理員可以提出或核准刪除。",
+      "save": "儲存核准設定",
+      "saved": "核准設定已儲存",
+      "saveFailed": "無法儲存核准設定。請再試一次。",
+      "loadFailed": "無法載入核准設定。"
     }
   },
   "googleSheets": {

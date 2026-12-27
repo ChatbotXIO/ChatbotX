@@ -3,6 +3,12 @@ import type { AdsEntityChangeRow } from "../ads-analytics/network-adapter"
 import { adsAdapterOf } from "../ads-analytics/network-adapter"
 import { logger } from "../logger"
 import { checkRaise } from "./activation"
+import { categoryOfChange } from "./approval-classify"
+import {
+  type ApprovedExecution,
+  approvalGate,
+  type WriteOptions,
+} from "./approval-gate"
 import { hasUnresolvedIntent } from "./change-rows"
 import { evaluateChange } from "./entity-change-decision"
 import {
@@ -66,7 +72,7 @@ export const admissionCode = (
   refusal.reason === "workspaceLimit" ? "throttled" : "providerUnavailable"
 
 /** The token and the replay key bind the same parts of the input: what is changed, never how it was confirmed. */
-const inputPartsOf = (input: PreviewChangeInput) => [
+export const inputPartsOf = (input: PreviewChangeInput) => [
   input.network,
   input.level,
   input.id,
@@ -89,7 +95,7 @@ export const toResult = (row: AdsEntityChangeRow): EntityChangeResult => {
 }
 
 /** What the apply call does with a preview token: a budget or spend cap change needs one that fits; a rename needs none. */
-async function spendTokenFor(
+export async function spendTokenFor(
   input: WorkspaceInput<UpdateEntityInput>,
   actor: AdsWriteActor,
 ): Promise<
@@ -121,6 +127,15 @@ async function spendTokenFor(
     return { status: "unavailable" }
   }
 }
+
+/** The token step of an approved execution: the preview token was spent when the change was staged; what it decided comes back from there. */
+const approvedTokenOf = (approved: ApprovedExecution) =>
+  ({
+    status: "ok",
+    previewedField: (approved.previewBound ?? undefined) as
+      | EntityChangeField
+      | undefined,
+  }) as const
 
 /** Stores the read-back in the inventory, asks for a refresh of the account, closes the request from its row. Nothing here changes the answer. */
 async function finishEntityRequest(input: {
@@ -180,12 +195,14 @@ async function finishEntityRequest(input: {
  * on a live read taken with the object's slot held), the outcome after.
  * A budget or spend cap needs the `previewToken` of `ads.previewChange` for the
  * exact input; the spend guard rails are judged again on the live read, so a
- * token never stands for a verdict.
+ * token never stands for a verdict. Where the workspace's approval policy covers
+ * the change it is refused `approvalRequired` here (before admission and the
+ * token), unless this is the execution of an approved staged change.
  */
 export async function updateAdsEntity(
   raw: WorkspaceInput<UpdateEntityInput>,
   actor: AdsWriteActor,
-  options: { idempotencyKey?: string | null } = {},
+  options: WriteOptions = {},
 ): Promise<UpdateEntityOutput> {
   const { workspaceId, ...rest } = raw
   const input = { ...updateEntityInputSchema.parse(rest), workspaceId }
@@ -211,6 +228,14 @@ export async function updateAdsEntity(
   if (stored) {
     return updateEntityOutputSchema.parse(stored.result)
   }
+  const approvalRefusal = await approvalGate({
+    workspaceId,
+    category: categoryOfChange(input.change, input.expected),
+    approved: options.approved,
+  })
+  if (approvalRefusal) {
+    return { result: refusalResult(input, approvalRefusal) }
+  }
   const admission = await admitWriteCall({ workspaceId })
   if (!admission.admitted) {
     return {
@@ -225,7 +250,9 @@ export async function updateAdsEntity(
   if (!writer) {
     return { result: refusalResult(input, "notSupported") }
   }
-  const token = await spendTokenFor(input, actor)
+  const token = options.approved
+    ? approvedTokenOf(options.approved)
+    : await spendTokenFor(input, actor)
   if (token.status !== "ok") {
     return {
       result: refusalResult(

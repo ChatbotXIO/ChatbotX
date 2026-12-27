@@ -22,6 +22,10 @@ const tiktok = vi.hoisted(() => ({
   audit: vi.fn(),
 }))
 
+// The approval policy is read by every turn-on: none is set here.
+vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
+  adsSettingsRepository: { findSettings: vi.fn(() => Promise.resolve(null)) },
+}))
 vi.mock("../src/ads-settings/service", () => ({
   adsSettingsService: {
     getAdAccountSelection: async () => ({ meta: null, tiktok: null }),

@@ -22,6 +22,7 @@ import { toast } from "sonner"
 import { orpc } from "@/lib/orpc/query"
 import { entityIdOf, rowSupports, switchStateOf } from "../lib/ads-entity-rows"
 import { levelNounKey } from "../lib/ads-level-noun"
+import { useAdsStageChange } from "./use-ads-stage-change"
 
 type TargetStatus = "active" | "paused"
 
@@ -120,13 +121,35 @@ export function useAdsEntityControls(input: {
     }),
   )
 
+  const { stageCode } = useAdsStageChange()
+  /** The refused answer with the code staging ended with: `approvalRequired` when the change is now waiting for approval, else why it is not. */
+  const stagedAnswer = async (
+    request: Parameters<typeof mutation.mutateAsync>[0],
+    refused: Awaited<ReturnType<typeof mutation.mutateAsync>>,
+  ) => {
+    const {
+      workspaceId: stagedWorkspaceId,
+      confirmSpend: _confirm,
+      ...input
+    } = request
+    const staged = await stageCode(stagedWorkspaceId, {
+      operation: "updateEntityStatus",
+      input,
+    })
+    // Turning on needs no preview token, so staging never answers `previewRequired` for it.
+    const code = staged === "previewRequired" ? "providerUnavailable" : staged
+    return {
+      results: refused.results.map((result) => ({ ...result, code })),
+    }
+  }
+
   const send = async (rows: AttributedAdsRow[], status: TargetStatus) => {
     const keyOf = new Map(
       rows.map((row) => [`${row.network}:${entityIdOf(row, level)}`, row.key]),
     )
     try {
       for (const chunk of chunksOf(rows, level)) {
-        const answer = await mutation.mutateAsync({
+        const request = {
           workspaceId,
           network: chunk.network,
           level,
@@ -134,7 +157,14 @@ export function useAdsEntityControls(input: {
           status,
           // Turning on is asked first (the confirmation dialog): that is the person's confirmation of the spend warning.
           ...(status === "active" ? { confirmSpend: true } : {}),
-        })
+        }
+        const refused = await mutation.mutateAsync(request)
+        // Turning on that the workspace requires approval for is refused whole: it is sent for approval with the same input.
+        const answer = refused.results.some(
+          (result) => result.code === "approvalRequired",
+        )
+          ? await stagedAnswer(request, refused)
+          : refused
         const at = Date.now()
         setNow(at)
         setResults((current) => {

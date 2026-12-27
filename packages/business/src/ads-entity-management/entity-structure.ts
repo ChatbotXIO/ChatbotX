@@ -13,6 +13,7 @@ import {
 } from "../ads-analytics/network-adapter"
 import { auditService } from "../audit/service"
 import { logger } from "../logger"
+import { approvalGate, type WriteOptions } from "./approval-gate"
 import { hasUnresolvedIntent } from "./change-rows"
 import { admissionCode } from "./entity-change"
 import {
@@ -117,6 +118,8 @@ type StructureOperation<Row, Output extends Record<string, unknown>> = {
   auditOf: (row: Row) => Record<string, unknown>
   /** A check after write admission and before the claim (the delete's preview token); a code refuses the call. */
   beforeClaim?: () => Promise<DuplicateEntityCode | null>
+  /** A check before write admission (the approval gate); a code refuses the call. */
+  beforeAdmission?: () => Promise<DuplicateEntityCode | null>
 }
 
 /**
@@ -141,6 +144,10 @@ async function runStructureOperation<
   })
   if (stored) {
     return operation.parseOutput(stored.result)
+  }
+  const gateRefusal = await operation.beforeAdmission?.()
+  if (gateRefusal) {
+    return operation.refusal(gateRefusal)
   }
   const admission = await admitWriteCall({ workspaceId })
   if (!admission.admitted) {
@@ -346,6 +353,29 @@ export async function previewDeleteAdsEntity(
   }
 }
 
+/** Spends the preview token of a delete (`ads.previewDeleteEntity`): the code that refuses the call, or null when the token fits this object. */
+export async function spendDeleteToken(
+  input: WorkspaceInput<DeleteEntityInput>,
+  actor: AdsWriteActor,
+): Promise<"previewRequired" | "providerUnavailable" | null> {
+  if (!input.previewToken) {
+    return "previewRequired"
+  }
+  try {
+    const checked = await spendPreviewToken({
+      token: input.previewToken,
+      workspaceId: input.workspaceId,
+      actor,
+      procedure: DELETE_ENTITY_PROCEDURE,
+      inputParts: targetPartsOf(input),
+    })
+    return checked.valid ? null : "previewRequired"
+  } catch (err) {
+    logger.warn({ err }, "Ads entity delete: preview token store unavailable")
+    return "providerUnavailable"
+  }
+}
+
 /**
  * `ads.deleteEntity`: deletes one Meta campaign, ad set or ad (final: there is
  * no restore). It needs the `previewToken` of `ads.previewDeleteEntity` for
@@ -358,7 +388,7 @@ export async function previewDeleteAdsEntity(
 export async function deleteAdsEntity(
   raw: WorkspaceInput<DeleteEntityInput>,
   actor: AdsWriteActor,
-  options: { idempotencyKey?: string | null } = {},
+  options: WriteOptions = {},
 ): Promise<DeleteEntityOutput> {
   const { workspaceId, ...rest } = raw
   const input = { ...deleteEntityInputSchema.parse(rest), workspaceId }
@@ -435,27 +465,15 @@ export async function deleteAdsEntity(
       outcome: row.outcome,
       code: row.code ?? null,
     }),
-    beforeClaim: async () => {
-      if (!input.previewToken) {
-        return "previewRequired"
-      }
-      try {
-        const checked = await spendPreviewToken({
-          token: input.previewToken,
-          workspaceId,
-          actor,
-          procedure: DELETE_ENTITY_PROCEDURE,
-          inputParts: targetPartsOf(input),
-        })
-        return checked.valid ? null : "previewRequired"
-      } catch (err) {
-        logger.warn(
-          { err },
-          "Ads entity delete: preview token store unavailable",
-        )
-        return "providerUnavailable"
-      }
-    },
+    beforeAdmission: async () =>
+      await approvalGate({
+        workspaceId,
+        category: "delete",
+        approved: options.approved,
+      }),
+    // An approved execution spent its preview token when it was staged.
+    beforeClaim: async () =>
+      options.approved ? null : await spendDeleteToken(input, actor),
   })
 }
 

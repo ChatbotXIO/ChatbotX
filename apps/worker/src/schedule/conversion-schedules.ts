@@ -60,6 +60,13 @@ export const conversionSchedules = [
     lockTtlSeconds: 50,
   },
   {
+    jobType: ScheduleJobData.adsStagedChangeHousekeeping,
+    // Marks staged changes nobody decided in 7 days as expired and settles approvals left half way; bounded per run. An expired change cannot be approved before this runs either.
+    pattern: "*/10 * * * *",
+    lockName: "ads-staged-change-housekeeping",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
     jobType: ScheduleJobData.adsChangeRetention,
     pattern: "20 5 * * *",
     lockName: "ads-change-retention",

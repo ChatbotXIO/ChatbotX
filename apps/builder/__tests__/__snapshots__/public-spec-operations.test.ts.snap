@@ -58,6 +58,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/tracking-links",
   },
   {
+    "method": "POST",
+    "operationId": "ads.decideStagedChange",
+    "path": "/v1/ads/staged-changes/{id}/decision",
+  },
+  {
     "method": "DELETE",
     "operationId": "ads.deleteCampaign",
     "path": "/v1/ads/campaigns/{id}",
@@ -141,6 +146,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getAnalyticsTimeseries",
     "path": "/v1/ads/analytics/timeseries",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getApprovalPolicy",
+    "path": "/v1/ads/approval-policy",
   },
   {
     "method": "GET",
@@ -334,6 +344,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listStagedChanges",
+    "path": "/v1/ads/staged-changes",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listSyncHealthAccounts",
     "path": "/v1/ads/sync-health/accounts",
   },
@@ -404,8 +419,18 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "PUT",
+    "operationId": "ads.setApprovalPolicy",
+    "path": "/v1/ads/approval-policy",
+  },
+  {
+    "method": "PUT",
     "operationId": "ads.setSpendGuardRails",
     "path": "/v1/ads/spend-guard-rails",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.stageChange",
+    "path": "/v1/ads/staged-changes",
   },
   {
     "method": "POST",

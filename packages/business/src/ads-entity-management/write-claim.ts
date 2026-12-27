@@ -6,7 +6,12 @@ import { adsWriteException } from "./write-errors"
 /** Who makes a write: a member (builder) or an API token (public API, CLI, MCP). */
 export type AdsWriteActor =
   | { via: "builder"; userId: string }
-  | { via: "token"; credentialId: string }
+  | {
+      via: "token"
+      credentialId: string
+      /** The person behind the token when the credential is one person's (an MCP client acts for its user): two identities of one person are one person to the approval rule. */
+      personId?: string
+    }
 
 export const actorScopeOf = (actor: AdsWriteActor) =>
   actor.via === "builder"

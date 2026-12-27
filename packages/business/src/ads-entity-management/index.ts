@@ -1,3 +1,4 @@
+export { getApprovalPolicy, setApprovalPolicy } from "./approval-policy"
 export { recoverAdsChangeRequests } from "./change-recovery"
 export { purgeExpiredAdsChanges } from "./change-retention"
 export {
@@ -18,3 +19,6 @@ export * from "./schema"
 export { getAdsEntityRecommendations, updateAdsEntityStatus } from "./service"
 export { getSpendGuardRails } from "./spend-guard-rails-read"
 export { setSpendGuardRails } from "./spend-guard-settings"
+export { listAdsStagedChanges, stageAdsChange } from "./staged-change"
+export { decideAdsStagedChange } from "./staged-change-decide"
+export { runStagedChangeHousekeeping } from "./staged-change-expiry"

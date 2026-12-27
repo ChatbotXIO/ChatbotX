@@ -1,5 +1,6 @@
 import { type DatabaseClient, db, eq, sql } from "../../client"
 import {
+  type AdsApprovalCategory,
   type AdsPhoneCountMode,
   DEFAULT_ADS_PHONE_COUNT_MODE,
 } from "../../partials"
@@ -15,6 +16,8 @@ export type AdsSettingsRow = {
   spendWarningRatio: string | null
   /** Currency code -> largest daily budget (decimal text); null: no enforced maximum. */
   spendMaximums: Record<string, string> | null
+  /** The kinds of change that need a second person's approval; null or empty: none (the default). */
+  approvalRequiredFor: AdsApprovalCategory[] | null
 }
 
 /** Only the keys that are present change; `null` clears a selection back to "all". */
@@ -33,6 +36,7 @@ export const adsSettingsRepository = {
         tiktokAdvertiserIds: adsSettingsModel.tiktokAdvertiserIds,
         spendWarningRatio: adsSettingsModel.spendWarningRatio,
         spendMaximums: adsSettingsModel.spendMaximums,
+        approvalRequiredFor: adsSettingsModel.approvalRequiredFor,
       })
       .from(adsSettingsModel)
       .where(eq(adsSettingsModel.workspaceId, workspaceId))

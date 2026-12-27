@@ -3,6 +3,7 @@ import {
   type AdsPhoneCountMode,
   adsPhoneCountModes,
 } from "../partials/ads-attribution"
+import type { AdsApprovalCategory } from "../partials/ads-staged-change"
 import { bigintAsString, sharedColumns } from "../partials/shared"
 import { workspaceModel } from "./workspace"
 
@@ -40,6 +41,8 @@ export const adsSettingsModel = pgTable(
     // daily budget as an exact decimal string; a currency left out has none.
     spendWarningRatio: text(),
     spendMaximums: jsonb().$type<Record<string, string>>(),
+    // Which kinds of change need a second person to approve them (`money`, `delete`). NULL (and no row) = none: the policy is off by default.
+    approvalRequiredFor: text().$type<AdsApprovalCategory>().array(),
   },
   (table) => [uniqueIndex("AdsSettings_workspaceId_key").on(table.workspaceId)],
 )
