@@ -19152,6 +19152,10 @@
       "runningProvider": "稼働中: {provider}",
       "noRunningProvider": "有効なプロバイダーがありません"
     },
+    "deactivateDialog": {
+      "title": "{provider} を無効にしますか？",
+      "description": "プロバイダーを再度有効にするまで、新しい AI Platform リクエストは利用できません。保存済みのキー、モデル、価格は保持されます。"
+    },
     "switchDialog": {
       "title": "{provider} に切り替えますか？",
       "description": "AI Platform を使うワークスペースは、すぐに {from} から {to} に切り替わります。",

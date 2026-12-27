@@ -45,6 +45,7 @@ let container: HTMLDivElement | null = null
 let root: Root | null = null
 
 type RenderOptions = {
+  showAiCredit?: boolean
   activeTab?: HomeTab
   showTemplatesTab?: boolean
   templateCount?: number
@@ -56,6 +57,7 @@ async function renderList(options: RenderOptions = {}): Promise<HTMLElement> {
     user: { name: "Test User", email: "test@example.com", image: null },
     workspaces: [workspace],
     billing: mockIsCloud(),
+    showAiCredit: options.showAiCredit,
     activeTab: options.activeTab,
     showTemplatesTab: options.showTemplatesTab,
     templateCount: options.templateCount,
@@ -107,6 +109,7 @@ describe("WorkspacesList — Templates tab hidden", () => {
     mockIsCloud.mockReturnValue(true)
     const el = await renderList({
       showTemplatesTab: false,
+      showAiCredit: true,
       activeTab: "templates",
       isAtLimit: true,
     })
@@ -123,10 +126,25 @@ describe("WorkspacesList — Templates tab hidden", () => {
 })
 
 describe("WorkspacesList — AI credit tab", () => {
-  test("billing enables the report independently of the templates store", async () => {
+  test("billing without an active provider hides the tab and falls back to workspaces", async () => {
+    mockIsCloud.mockReturnValue(true)
+    const el = await renderList({
+      activeTab: "ai-credit",
+      showAiCredit: false,
+      showTemplatesTab: true,
+    })
+    expect(tabLink(el, "ai-credit")).toBeNull()
+    expect(tabLink(el, "templates")).not.toBeNull()
+    expect(tabLink(el, "workspaces")?.getAttribute("aria-current")).toBe("page")
+    expect(el.querySelector('[data-testid="ai-credit-panel"]')).toBeNull()
+    expect(el.querySelector('a[href="/space/ws-1"]')).not.toBeNull()
+  })
+
+  test("billing and an active provider enable the report independently of the templates store", async () => {
     mockIsCloud.mockReturnValue(true)
     const el = await renderList({
       showTemplatesTab: false,
+      showAiCredit: true,
       activeTab: "ai-credit",
       isAtLimit: true,
     })
@@ -143,7 +161,7 @@ describe("WorkspacesList — AI credit tab", () => {
   })
 
   test("a stale credit tab falls back to workspaces when billing is disabled", async () => {
-    const el = await renderList({ activeTab: "ai-credit" })
+    const el = await renderList({ activeTab: "ai-credit", showAiCredit: true })
 
     expect(tabLink(el, "ai-credit")).toBeNull()
     expect(el.querySelector('[data-testid="ai-credit-panel"]')).toBeNull()

@@ -19152,6 +19152,10 @@
       "runningProvider": "Kører: {provider}",
       "noRunningProvider": "Ingen aktiv udbyder"
     },
+    "deactivateDialog": {
+      "title": "Deaktiver {provider}?",
+      "description": "Nye AI Platform-anmodninger vil ikke være tilgængelige, før en udbyder aktiveres igen. Den gemte nøgle, modellerne og priserne bevares."
+    },
     "switchDialog": {
       "title": "Skift til {provider}?",
       "description": "Arbejdsområder på AI Platform skifter straks fra {from} til {to}.",

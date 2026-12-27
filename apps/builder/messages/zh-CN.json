@@ -19152,6 +19152,10 @@
       "runningProvider": "运行中：{provider}",
       "noRunningProvider": "没有启用的提供商"
     },
+    "deactivateDialog": {
+      "title": "停用 {provider}？",
+      "description": "在重新启用提供商之前，新的 AI Platform 请求将不可用。已保存的密钥、模型和价格将被保留。"
+    },
     "switchDialog": {
       "title": "切换到 {provider}？",
       "description": "使用 AI Platform 的工作区将立即从 {from} 切换到 {to}。",

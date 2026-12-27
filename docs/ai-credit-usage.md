@@ -1,5 +1,7 @@
 # AI credit usage
 
+The home AI Credit tab and account-rail usage require billing and an active, supported AI Platform provider with a configured key for the serving tenant. ChatbotX checks the platform admin's provider; white-label hosts check their tenant owner's provider, never falling back to ChatbotX. The server resolves this flag once per page request. Without availability, `/?tab=ai-credit` displays Workspaces and no balance query is mounted. This is a UI visibility rule; existing tenant/payer authorization and historical report APIs remain unchanged.
+
 Builder account home offers `/?tab=ai-credit`, with a used/limit progress row in the existing account rail. Reporting is personal only: balance, totals, workspace allocation/filter, chart, history/detail and CSV. There is no workspace report page, AI Agents usage tab, workspace-token API or workspace report CLI/MCP group. The earlier prototype plan's workspace-report scope was withdrawn by the user on 2026-12-27.
 
 ## Data and privacy
@@ -144,3 +146,37 @@ Translations: all 21 locale catalogs contain the new keys. English, Vietnamese, 
 - Turbo's fail-fast also interrupted Builder, so its full suite was completed separately: **1,837 files and 22,868 tests passed**, 28 skipped, exit 0, 5,453 MiB peak. Across 75 workspace summaries, including Turbo cache and this completed Builder run without double-counting partial Builder output: **66,373 passed, 1 failed, 4,747 skipped, 1 todo**. Full monorepo tests are therefore not green in the current local workspace. Logs: `/tmp/pr2076-full-tests-resume.log`, `/tmp/pr2076-builder-full-tests.log`, `/tmp/pr2076-full-types.log`; aggregate: `/tmp/pr2076-verification-summary.json`.
 - Compared with the existing GHL research/prototype, the personal report has the main reporting structure, functional filters, summary, bar/line chart, history/detail and CSV. Remaining UX gaps are the credit/call-count chart metric, time-series grouped by feature (current `By feature` shows categorical totals), weekly buckets, expanded feature breakdown, one-day preset, interactive history sorting and the prototype's compact mobile account rail. A day-by-feature aggregate is needed for the time-series grouping; separate day and feature totals cannot supply it. The personal-only scope, UTC, payer privacy and omission of GHL wallet/rebilling/model diagnostics are deliberate adaptations, not missing features. Detailed comparison and screenshots: `/tmp/pr2076-ghl-review.md`.
 - Full local lint retains the previously documented 282 unrelated errors and three locale-size warnings. Full coverage and production build were not run. No new migration, provider call, commit, push or deployment was performed for this follow-up.
+
+
+Provider visibility follow-up on 2026-12-27:
+
+- 177 focused tests passed: 83 Builder, 91 business and 3 repository tests. Coverage includes ChatbotX/white-label activation, tenant-owner selection with no root fallback, disabled-provider deep links, no balance query when hidden, and existing report API behavior. The page regression failed before the fix. These are mocked service/page/component and SQL-predicate tests, not a new browser or database integration run.
+- Database and business package typechecks passed. Full Builder typecheck did not complete: the first run exceeded the 8,000 MiB RSS guard; a second run with a 6 GiB heap exhausted that heap. No Builder typecheck pass is claimed for this change.
+- Changed-source lint, invariants, translations and schema checks passed. Full lint still reports 282 errors in the existing prototype files and user-owned Worker package, plus three oversized locale warnings. No migration is required.
+
+
+Provider visibility build fix on 2026-12-27:
+
+- The home page imported `aiPlatformCredentialService` from the business root, which does not export it. It now uses the existing `@chatbotx.io/business/ai-platform` subpath, matching the AI Platform administration features. The page test mock now follows that actual export boundary; five tests reproduced the missing-export error before the import fix.
+- 60 focused Builder tests passed after the fix. An authenticated Chrome smoke test against the existing local Builder returned HTTP 200 for `/?tab=ai-credit`, rendered the home and AI Credit tab, and reported no module/export errors. This uses the existing synthetic local fixture and does not change provider settings. Screenshot/result: `/tmp/ai-credit-export-smoke`.
+- Changed-file lint passed. Full lint reached the same 282 unrelated errors and three locale-size warnings. The earlier full Builder typecheck memory limitation remains; the browser result verifies the actual Turbopack page compilation and rendering, not a full-project typecheck.
+
+
+Provider deactivation:
+
+- AI Platform administration now offers **Deactivate** for the active provider, for both ChatbotX and reseller scopes. A confirmation explains that new AI Platform requests will be unavailable until reactivation. Saved keys, model settings, prices and defaults are retained; the existing **Make active** flow enables the provider again. Previously admitted requests may still finish.
+- The action derives scope from the authenticated administrator and uses the existing owner configuration lock plus the displayed configuration version. Stale confirmations are rejected, and the update targets only that owner's selected active provider. This is platform administration, exempt from a workspace public API under invariant 23.
+- With no active provider, the account tab and usage follow the visibility gate above on the next page load. Confirmation copy is translated in all 21 locales.
+
+
+Deactivation verification on 2026-12-27: 139 focused tests passed (57 Builder,
+75 business, 6 repository and 1 real PostgreSQL integration test). The database
+test creates isolated owners inside a transaction and rolls back; it verifies
+active-provider visibility, deactivate/reactivate, preservation of the key,
+models, prices and defaults, and isolation from another owner's active provider.
+Database and business typechecks passed. The full Builder typecheck, including
+tests, also passed with an 8,603 MiB RSS peak under a 9,000 MiB process-tree cap.
+This supersedes the earlier memory-blocked Builder checks recorded above.
+Changed-file lint and all locale-key/translation, invariant and schema checks
+passed; full lint still reports the same 282 unrelated errors and three locale
+size warnings. No migration or live-provider configuration change was needed.

@@ -19152,6 +19152,10 @@
       "runningProvider": "Çalışıyor: {provider}",
       "noRunningProvider": "Etkin sağlayıcı yok"
     },
+    "deactivateDialog": {
+      "title": "{provider} devre dışı bırakılsın mı?",
+      "description": "Bir sağlayıcı yeniden etkinleştirilene kadar yeni AI Platform istekleri kullanılamaz. Kaydedilen anahtar, modeller ve fiyatlar korunur."
+    },
     "switchDialog": {
       "title": "{provider} sağlayıcısına geçilsin mi?",
       "description": "AI Platform'daki çalışma alanları hemen {from} sağlayıcısından {to} sağlayıcısına geçer.",

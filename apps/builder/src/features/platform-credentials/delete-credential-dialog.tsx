@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@chatbotx.io/ui/components/ui/alert-dialog"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
+import { Button, type ButtonProps } from "@chatbotx.io/ui/components/ui/button"
 import { Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
@@ -22,6 +22,7 @@ type DeleteCredentialDialogProps = {
   disabled?: boolean
   onConfirm: () => void
   triggerLabel?: string
+  triggerProps?: Pick<ButtonProps, "size" | "variant" | "className">
 }
 
 export function DeleteCredentialDialog({
@@ -30,6 +31,7 @@ export function DeleteCredentialDialog({
   disabled,
   onConfirm,
   triggerLabel,
+  triggerProps,
 }: DeleteCredentialDialogProps) {
   const t = useTranslations()
   const [open, setOpen] = useState(false)
@@ -50,6 +52,7 @@ export function DeleteCredentialDialog({
             disabled={isDeleting || disabled}
             type="button"
             variant="destructive"
+            {...triggerProps}
           >
             {triggerLabel ?? t("actions.delete")}
           </Button>

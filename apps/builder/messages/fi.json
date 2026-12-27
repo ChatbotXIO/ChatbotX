@@ -19152,6 +19152,10 @@
       "runningProvider": "Käytössä: {provider}",
       "noRunningProvider": "Ei aktiivista palveluntarjoajaa"
     },
+    "deactivateDialog": {
+      "title": "Poistetaanko {provider} käytöstä?",
+      "description": "Uudet AI Platform -pyynnöt eivät ole käytettävissä ennen kuin palveluntarjoaja aktivoidaan uudelleen. Tallennettu avain, mallit ja hinnat säilytetään."
+    },
     "switchDialog": {
       "title": "Vaihdetaanko {provider}?",
       "description": "AI Platformin työtilat siirtyvät heti palvelusta {from} palveluun {to}.",

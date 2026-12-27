@@ -31,6 +31,11 @@ export type SaveAiPlatformCredentialInput = z.infer<
   typeof saveAiPlatformCredentialSchema
 >
 
+export const deactivateAiPlatformProviderSchema =
+  aiPlatformProviderInputSchema.extend({
+    expectedVersion: z.string().length(64),
+  })
+
 export const removeAiPlatformKeySchema = aiPlatformProviderInputSchema.extend({
   expectedActive: z.boolean(),
   expectedVersion: z.string().length(64),

@@ -19152,6 +19152,10 @@
       "runningProvider": "Berjalan: {provider}",
       "noRunningProvider": "Tidak ada penyedia aktif"
     },
+    "deactivateDialog": {
+      "title": "Nonaktifkan {provider}?",
+      "description": "Permintaan AI Platform baru tidak akan tersedia hingga penyedia diaktifkan kembali. Kunci, model, dan harga yang tersimpan akan dipertahankan."
+    },
     "switchDialog": {
       "title": "Beralih ke {provider}?",
       "description": "Workspace di AI Platform langsung beralih dari {from} ke {to}.",

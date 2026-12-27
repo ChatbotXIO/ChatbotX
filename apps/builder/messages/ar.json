@@ -19152,6 +19152,10 @@
       "runningProvider": "قيد التشغيل: {provider}",
       "noRunningProvider": "لا يوجد مزوّد نشط"
     },
+    "deactivateDialog": {
+      "title": "إلغاء تفعيل {provider}؟",
+      "description": "لن تتوفر طلبات AI Platform الجديدة حتى يتم تفعيل مزود مرة أخرى. سيتم الاحتفاظ بالمفتاح والنماذج والأسعار المحفوظة."
+    },
     "switchDialog": {
       "title": "الانتقال إلى {provider}؟",
       "description": "تنتقل مساحات العمل على AI Platform من {from} إلى {to} فورًا.",

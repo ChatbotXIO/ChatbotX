@@ -19152,6 +19152,10 @@
       "runningProvider": "En uso: {provider}",
       "noRunningProvider": "Ningún proveedor activo"
     },
+    "deactivateDialog": {
+      "title": "¿Desactivar {provider}?",
+      "description": "Las nuevas solicitudes de AI Platform no estarán disponibles hasta que se vuelva a activar un proveedor. Se conservarán la clave, los modelos y los precios guardados."
+    },
     "switchDialog": {
       "title": "¿Cambiar a {provider}?",
       "description": "Los espacios de trabajo en AI Platform pasan de inmediato de {from} a {to}.",

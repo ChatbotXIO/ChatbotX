@@ -19152,6 +19152,10 @@
       "runningProvider": "פעיל: {provider}",
       "noRunningProvider": "אין ספק פעיל"
     },
+    "deactivateDialog": {
+      "title": "להשבית את {provider}?",
+      "description": "בקשות חדשות של AI Platform לא יהיו זמינות עד להפעלה מחדש של ספק. המפתח, המודלים והמחירים השמורים יישמרו."
+    },
     "switchDialog": {
       "title": "לעבור ל-{provider}?",
       "description": "סביבות העבודה ב-AI Platform יעברו מיד מ-{from} ל-{to}.",

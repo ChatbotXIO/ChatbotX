@@ -19152,6 +19152,10 @@
       "runningProvider": "Activ: {provider}",
       "noRunningProvider": "Niciun furnizor activ"
     },
+    "deactivateDialog": {
+      "title": "Dezactivați {provider}?",
+      "description": "Cererile AI Platform noi nu vor fi disponibile până când un furnizor va fi activat din nou. Cheia, modelele și prețurile salvate vor fi păstrate."
+    },
     "switchDialog": {
       "title": "Treceți la {provider}?",
       "description": "Spațiile de lucru de pe AI Platform trec imediat de la {from} la {to}.",

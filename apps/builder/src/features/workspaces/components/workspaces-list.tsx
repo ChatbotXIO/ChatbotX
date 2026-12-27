@@ -27,6 +27,8 @@ import { WorkspaceStatusSwitch } from "./workspace-status-switch"
 type WorkspacesListProps = {
   /** `isBillingEnabled()`, resolved once by the page. */
   billing: boolean
+  /** Billing and the serving tenant's active AI Platform provider, resolved by the page. */
+  showAiCredit?: boolean
   user: {
     name: string | null
     email: string
@@ -203,6 +205,7 @@ const WorkspaceCard = ({
 
 const WorkspacesList = async ({
   billing,
+  showAiCredit = false,
   user,
   workspaces,
   isAtLimit = false,
@@ -274,14 +277,15 @@ const WorkspacesList = async ({
 
   // The Templates tab exists only while it is offered, so a stale `activeTab`
   // can never leave the workspaces heading over an empty body.
+  const aiCreditVisible = billing && showAiCredit
   let openTab: HomeTab = "workspaces"
-  if (activeTab === "ai-credit" && billing) {
+  if (activeTab === "ai-credit" && aiCreditVisible) {
     openTab = "ai-credit"
   }
   if (activeTab === "templates" && showTemplatesTab) {
     openTab = "templates"
   }
-  const showTabs = showTemplatesTab || billing
+  const showTabs = showTemplatesTab || aiCreditVisible
 
   const tabContent: Record<HomeTab, ReactNode> = {
     workspaces: workspacesContent,
@@ -314,7 +318,7 @@ const WorkspacesList = async ({
             visibleTabs={[
               "workspaces",
               ...(showTemplatesTab ? ["templates" as const] : []),
-              ...(billing ? ["ai-credit" as const] : []),
+              ...(aiCreditVisible ? ["ai-credit" as const] : []),
             ]}
           />
         ) : (

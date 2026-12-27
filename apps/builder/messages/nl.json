@@ -19152,6 +19152,10 @@
       "runningProvider": "Actief: {provider}",
       "noRunningProvider": "Geen actieve provider"
     },
+    "deactivateDialog": {
+      "title": "{provider} deactiveren?",
+      "description": "Nieuwe AI Platform-verzoeken zijn niet beschikbaar totdat een provider opnieuw wordt geactiveerd. De opgeslagen sleutel, modellen en prijzen blijven behouden."
+    },
     "switchDialog": {
       "title": "Overschakelen naar {provider}?",
       "description": "Workspaces op AI Platform gaan direct over van {from} naar {to}.",

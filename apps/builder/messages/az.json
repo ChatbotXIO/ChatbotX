@@ -19152,6 +19152,10 @@
       "runningProvider": "İşləyir: {provider}",
       "noRunningProvider": "Aktiv provayder yoxdur"
     },
+    "deactivateDialog": {
+      "title": "{provider} deaktiv edilsin?",
+      "description": "Provayder yenidən aktivləşdirilənə qədər yeni AI Platform sorğuları əlçatan olmayacaq. Saxlanmış açar, modellər və qiymətlər qorunacaq."
+    },
     "switchDialog": {
       "title": "{provider} provayderinə keçilsin?",
       "description": "AI Platform-dakı iş sahələri dərhal {from}-dan {to}-a keçəcək.",

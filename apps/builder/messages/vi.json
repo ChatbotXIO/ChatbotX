@@ -19152,6 +19152,10 @@
       "runningProvider": "Đang chạy: {provider}",
       "noRunningProvider": "Chưa có provider đang chạy"
     },
+    "deactivateDialog": {
+      "title": "Tắt {provider}?",
+      "description": "Các yêu cầu AI Platform mới sẽ không khả dụng cho đến khi một nhà cung cấp được kích hoạt lại. Key, model và giá đã lưu vẫn được giữ nguyên."
+    },
     "switchDialog": {
       "title": "Chuyển sang {provider}?",
       "description": "Các workspace dùng AI Platform sẽ chuyển ngay từ {from} sang {to}.",

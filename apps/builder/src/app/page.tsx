@@ -7,6 +7,7 @@ import {
   tenantService,
   userQuotaService,
 } from "@chatbotx.io/business"
+import { aiPlatformCredentialService } from "@chatbotx.io/business/ai-platform"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -91,6 +92,7 @@ export default async function MainPage({
     tenantId,
     superAdmin,
     templateStore,
+    showAiCredit,
   ] = await Promise.all([
     billing ? quotaEnforcementService.getUsageSummary(user.id) : null,
     billing ? quotaEnforcementService.getAtLimitMap(user.id) : null,
@@ -99,9 +101,17 @@ export default async function MainPage({
     tenantIdPromise,
     isSuperAdmin(user),
     loadHomeTemplateStore({ tab, templateKey, tenantId: tenantIdPromise }),
+    billing
+      ? tenantIdPromise.then((id) =>
+          aiPlatformCredentialService.hasActiveProvider(id),
+        )
+      : false,
   ])
   const templatesView = resolveHomeTemplatesView(
-    { tab: tab === "ai-credit" && !billing ? "workspaces" : tab, templateKey },
+    {
+      tab: tab === "ai-credit" && !showAiCredit ? "workspaces" : tab,
+      templateKey,
+    },
     templateStore,
   )
   if (templatesView.redirectToHome) {
@@ -147,6 +157,7 @@ export default async function MainPage({
           metrics={buildQuotaMetrics(usageSummary)}
           planName={quota?.planName ?? null}
           planStatus={quota?.planStatus ?? null}
+          showAiCredit={showAiCredit}
           trialEndsAt={trialEndsAt}
           user={userInfo}
         />
@@ -164,6 +175,7 @@ export default async function MainPage({
             isAtLimit={atLimit?.workspaces ?? false}
             ownerWorkspaceIds={ownerWorkspaceIds}
             reason={blockReason}
+            showAiCredit={showAiCredit}
             showTemplatesTab={templatesView.showTemplatesTab}
             superAdminWorkspaceIds={superAdminWorkspaceIds}
             templateCount={templateStore.templateCount}

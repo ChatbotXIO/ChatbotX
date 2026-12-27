@@ -143,6 +143,7 @@ describe("account rail", () => {
       canAccessManage: boolean
       isPlatformContext: boolean
       cloud: boolean
+      showAiCredit: boolean
       planName: string | null
       planStatus: string | null
     }> = {},
@@ -150,6 +151,7 @@ describe("account rail", () => {
     isCloud.mockReturnValue(props.cloud ?? false)
     const element = await AccountRail({
       billing: props.cloud ?? false,
+      showAiCredit: props.showAiCredit,
       user: BASE_USER,
       isSuperAdmin: props.isSuperAdmin,
       canAccessManage: props.canAccessManage,
@@ -192,16 +194,23 @@ describe("account rail", () => {
     expect(findLink("/portal/billing")?.textContent).toContain("Billing")
   })
 
-  it("links the compact credit balance to the personal report when billing is enabled", async () => {
-    await render({ cloud: true })
+  it("links the compact credit balance when billing and the tenant provider are enabled", async () => {
+    await render({ cloud: true, showAiCredit: true })
     const link = findLink("/?tab=ai-credit")
     expect(link?.textContent).toContain("AI Credit")
     expect(link?.textContent).toContain("25 / 100")
   })
 
   it("hides the credit report shortcut when billing is disabled", async () => {
-    await render({ cloud: false })
+    await render({ cloud: false, showAiCredit: true })
     expect(findLink("/?tab=ai-credit")).toBeUndefined()
+  })
+
+  it("hides credit usage without mounting its query when the provider is inactive", async () => {
+    await render({ cloud: true, showAiCredit: false })
+    expect(findLink("/?tab=ai-credit")).toBeUndefined()
+    expect(queryClient.getQueryCache().findAll()).toHaveLength(0)
+    expect(findLink("/portal/billing")).toBeDefined()
   })
 
   it("puts a payment link next to the past-due message", async () => {
