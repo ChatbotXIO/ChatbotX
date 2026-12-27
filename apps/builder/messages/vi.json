@@ -5337,7 +5337,13 @@
         "title": "Cần cải thiện",
         "openInNetwork": "Mở bên mạng quảng cáo",
         "source": "Gợi ý do mạng quảng cáo gửi, không phải của ChatbotX.",
-        "noText": "Mạng quảng cáo không kèm mô tả cho gợi ý này."
+        "noText": "Mạng quảng cáo không kèm mô tả cho gợi ý này.",
+        "hide": "Ẩn",
+        "restore": "Hiện lại",
+        "hideFailed": "Không lưu được. Hãy thử lại.",
+        "hiddenTitle": "{count, plural, one {Gợi ý đã ẩn (#)} other {Gợi ý đã ẩn (#)}}",
+        "labelHidden": "{count, plural, one {Gợi ý đã ẩn} other {Gợi ý đã ẩn (#)}}",
+        "openHidden": "Gợi ý đã ẩn cho {name} ({count})"
       }
     },
     "entityChange": {
@@ -5421,7 +5427,8 @@
         "scheduleInPast": "Hãy chọn một thời điểm trong tương lai.",
         "scheduleOrder": "Thời gian kết thúc phải sau thời gian bắt đầu.",
         "alreadyStarted": "Nhóm quảng cáo này đã bắt đầu, nên không thể đổi thời gian bắt đầu nữa.",
-        "bidNotApplicable": "Nhóm quảng cáo này không có giới hạn giá thầu hay giới hạn chi phí nào có thể đổi tại đây."
+        "bidNotApplicable": "Nhóm quảng cáo này không có giới hạn giá thầu hay giới hạn chi phí nào có thể đổi tại đây.",
+        "deepCopyTooLarge": "Bên trong có quá nhiều quảng cáo để sao chép hết trong một lần. Hãy sao chép mà không kèm nội dung bên trong."
       },
       "schedule": {
         "startTitle": "Đổi thời gian bắt đầu",
@@ -5598,7 +5605,9 @@
         "startTime": "Thời gian bắt đầu",
         "endTime": "Thời gian kết thúc",
         "bidAmount": "Giá thầu",
-        "other": "Thay đổi khác"
+        "other": "Thay đổi khác",
+        "delete": "Xóa",
+        "duplicate": "Nhân bản"
       },
       "filter": {
         "label": "Kết quả",
@@ -5679,6 +5688,38 @@
         "providerUnavailable": "Không kết nối được tới mạng quảng cáo. Hãy thử lại."
       },
       "description": "Các thay đổi thực hiện qua ChatbotX, cùng những gì mạng quảng cáo báo cáo trong {days} ngày qua (một thay đổi có thể xuất hiện hai lần)."
+    },
+    "entityStructure": {
+      "cancel": "Hủy",
+      "menu": {
+        "duplicate": "Nhân bản",
+        "delete": "Xóa"
+      },
+      "delete": {
+        "title": "Xóa vĩnh viễn",
+        "description": "{name} · {account}",
+        "loading": "Đang kiểm tra những gì sẽ bị xóa…",
+        "warning": "Không thể hoàn tác. Mạng quảng cáo không có cách nào khôi phục lại.",
+        "typeToConfirm": "Nhập tên để xác nhận: {name}",
+        "confirm": "Xóa",
+        "deleted": "Đã xóa.",
+        "unverified": "Chúng tôi chưa xác nhận được. Hãy xem trong mạng quảng cáo trước khi thử lại; chúng tôi sẽ không xóa lần thứ hai.",
+        "insideCampaign": "Lần đồng bộ gần nhất thấy {adSets} {adSetNoun} và {ads} {adNoun} bên trong.",
+        "insideAdSet": "Lần đồng bộ gần nhất thấy {ads} {adNoun} bên trong.",
+        "insideAll": "Mọi thứ bên trong cũng bị xóa, kể cả những gì mới thêm từ lần đồng bộ gần nhất.",
+        "noAnswer": "Chúng tôi không nhận được phản hồi. Có thể nó đã bị xóa: hãy xem trong mạng quảng cáo trước khi thử lại."
+      },
+      "duplicate": {
+        "title": "Nhân bản",
+        "description": "{name} · {account}",
+        "paused": "Bản sao được tạo ở trạng thái tạm dừng và tên kết thúc bằng “- Copy”. Hãy tự bật khi đã sẵn sàng.",
+        "deepCopy": "Sao chép cả nội dung bên trong",
+        "deepCopyTooLarge": "Bên trong quá nhiều để sao chép một lần: mạng quảng cáo chỉ sao chép tối đa {max} quảng cáo mỗi lần.",
+        "confirm": "Nhân bản",
+        "created": "Đã tạo bản sao (đang tạm dừng).",
+        "unverified": "Chúng tôi chưa xác nhận được. Hãy kiểm tra Trình quản lý quảng cáo xem đã có bản sao chưa trước khi thử lại; chúng tôi sẽ không sao chép lần thứ hai.",
+        "noAnswer": "Chúng tôi không nhận được phản hồi. Có thể đã có bản sao: hãy kiểm tra Trình quản lý quảng cáo trước khi thử lại."
+      }
     }
   },
   "googleSheets": {

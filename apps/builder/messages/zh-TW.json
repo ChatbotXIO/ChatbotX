@@ -5651,7 +5651,13 @@
         "title": "需要改善",
         "openInNetwork": "在廣告網路中開啟",
         "source": "建議來自廣告網路，而非我們。",
-        "noText": "廣告聯播網沒有為這則建議提供說明。"
+        "noText": "廣告聯播網沒有為這則建議提供說明。",
+        "hide": "隱藏",
+        "restore": "重新顯示",
+        "hideFailed": "無法儲存，請重試。",
+        "hiddenTitle": "{count, plural, one {已隱藏的建議（#）} other {已隱藏的建議（#）}}",
+        "labelHidden": "{count, plural, one {已隱藏的建議} other {已隱藏的建議（#）}}",
+        "openHidden": "{name} 的已隱藏建議（{count}）"
       }
     },
     "entityChange": {
@@ -5735,7 +5741,8 @@
         "scheduleInPast": "請選擇未來的時間。",
         "scheduleOrder": "結束時間必須晚於開始時間。",
         "alreadyStarted": "此廣告組合已經開始，因此無法再變更開始時間。",
-        "bidNotApplicable": "此廣告組合沒有可在此處變更的出價上限或成本上限。"
+        "bidNotApplicable": "此廣告組合沒有可在此處變更的出價上限或成本上限。",
+        "deepCopyTooLarge": "其中的廣告太多，無法一次全部複製。請不帶內容複製。"
       },
       "schedule": {
         "startTitle": "變更開始時間",
@@ -5912,7 +5919,9 @@
         "startTime": "開始時間",
         "endTime": "結束時間",
         "bidAmount": "出價",
-        "other": "其他變更"
+        "other": "其他變更",
+        "delete": "刪除",
+        "duplicate": "複製"
       },
       "filter": {
         "label": "結果",
@@ -5993,6 +6002,38 @@
         "providerUnavailable": "無法連線到網路，請重試。"
       },
       "description": "透過 ChatbotX 所做的變更，以及廣告網路回報的最近 {days} 天的情況（同一變更可能出現兩次）。"
+    },
+    "entityStructure": {
+      "cancel": "取消",
+      "menu": {
+        "duplicate": "複製",
+        "delete": "刪除"
+      },
+      "delete": {
+        "title": "永久刪除",
+        "description": "{name} · {account}",
+        "loading": "正在檢查將被刪除的內容…",
+        "warning": "此操作無法復原，廣告網路也無法還原。",
+        "typeToConfirm": "輸入名稱以確認：{name}",
+        "confirm": "刪除",
+        "deleted": "已刪除。",
+        "unverified": "我們無法確認結果。請先在廣告網路中查看再重試；我們不會重複刪除。",
+        "insideCampaign": "上次同步時看到其中有 {adSets} 個{adSetNoun}和 {ads} 個{adNoun}。",
+        "insideAdSet": "上次同步時看到其中有 {ads} 個{adNoun}。",
+        "insideAll": "其中的所有內容也會被刪除，包括上次同步之後新增的內容。",
+        "noAnswer": "我們沒有收到回應。它可能已被刪除：請先在廣告網路中查看再重試。"
+      },
+      "duplicate": {
+        "title": "複製",
+        "description": "{name} · {account}",
+        "paused": "副本會以暫停狀態建立，名稱以「- Copy」結尾。準備好後請自行開啟。",
+        "deepCopy": "同時複製其中的內容",
+        "deepCopyTooLarge": "內容過多，無法一次複製：廣告網路每次呼叫最多複製 {max} 則廣告。",
+        "confirm": "複製",
+        "created": "已建立副本（已暫停）。",
+        "unverified": "我們無法確認結果。請先在廣告管理員中查看是否已有副本再重試；我們不會重複複製。",
+        "noAnswer": "我們沒有收到回應。可能已建立副本：請先在廣告管理員中查看再重試。"
+      }
     }
   },
   "googleSheets": {

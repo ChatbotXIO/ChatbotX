@@ -5048,7 +5048,13 @@
         "title": "Perlu ditingkatkan",
         "openInNetwork": "Buka di jaringan iklan",
         "source": "Saran dari jaringan iklan, bukan dari kami.",
-        "noText": "Jaringan iklan tidak mengirim deskripsi untuk saran ini."
+        "noText": "Jaringan iklan tidak mengirim deskripsi untuk saran ini.",
+        "hide": "Sembunyikan",
+        "restore": "Tampilkan lagi",
+        "hideFailed": "Tidak dapat menyimpan. Coba lagi.",
+        "hiddenTitle": "{count, plural, one {Saran tersembunyi (#)} other {Saran tersembunyi (#)}}",
+        "labelHidden": "{count, plural, one {Saran tersembunyi} other {Saran tersembunyi (#)}}",
+        "openHidden": "Saran tersembunyi untuk {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Pilih waktu di masa depan.",
         "scheduleOrder": "Waktu berakhir harus setelah waktu mulai.",
         "alreadyStarted": "Set iklan ini sudah dimulai, jadi waktu mulainya tidak dapat diubah lagi.",
-        "bidNotApplicable": "Set iklan ini tidak memiliki batas tawaran atau batas biaya yang dapat diubah di sini."
+        "bidNotApplicable": "Set iklan ini tidak memiliki batas tawaran atau batas biaya yang dapat diubah di sini.",
+        "deepCopyTooLarge": "Terlalu banyak iklan di dalamnya untuk disalin semuanya dalam satu panggilan. Salin tanpa isinya."
       },
       "schedule": {
         "startTitle": "Ubah waktu mulai",
@@ -5309,7 +5316,9 @@
         "startTime": "Waktu mulai",
         "endTime": "Waktu berakhir",
         "bidAmount": "Tawaran",
-        "other": "Perubahan lain"
+        "other": "Perubahan lain",
+        "delete": "Hapus",
+        "duplicate": "Duplikat"
       },
       "filter": {
         "label": "Hasil",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Jaringan tidak dapat dijangkau. Coba lagi."
       },
       "description": "Perubahan yang dibuat lewat ChatbotX, ditambah laporan jaringan iklan untuk {days} hari terakhir (perubahan yang sama bisa muncul dua kali)."
+    },
+    "entityStructure": {
+      "cancel": "Batal",
+      "menu": {
+        "duplicate": "Duplikat",
+        "delete": "Hapus"
+      },
+      "delete": {
+        "title": "Hapus permanen",
+        "description": "{name} · {account}",
+        "loading": "Memeriksa apa yang akan dihapus…",
+        "warning": "Tidak bisa dibatalkan. Jaringan iklan tidak bisa memulihkannya.",
+        "typeToConfirm": "Ketik nama untuk konfirmasi: {name}",
+        "confirm": "Hapus",
+        "deleted": "Terhapus.",
+        "unverified": "Kami tidak dapat mengonfirmasinya. Periksa di jaringan iklan sebelum mencoba lagi; kami tidak akan menghapusnya dua kali.",
+        "insideCampaign": "Sinkronisasi terakhir kami melihat {adSets} {adSetNoun} dan {ads} {adNoun} di dalamnya.",
+        "insideAdSet": "Sinkronisasi terakhir kami melihat {ads} {adNoun} di dalamnya.",
+        "insideAll": "Semua yang ada di dalamnya ikut terhapus, termasuk yang ditambahkan sejak sinkronisasi terakhir kami.",
+        "noAnswer": "Kami tidak menerima jawaban. Mungkin sudah terhapus: periksa di jaringan iklan sebelum mencoba lagi."
+      },
+      "duplicate": {
+        "title": "Duplikat",
+        "description": "{name} · {account}",
+        "paused": "Salinan dibuat dalam keadaan dijeda dan namanya diakhiri “- Copy”. Aktifkan sendiri saat sudah siap.",
+        "deepCopy": "Salin juga isinya",
+        "deepCopyTooLarge": "Isinya terlalu banyak untuk disalin sekaligus: jaringan iklan menyalin paling banyak {max} iklan per panggilan.",
+        "confirm": "Duplikat",
+        "created": "Salinan dibuat (dijeda).",
+        "unverified": "Kami tidak dapat mengonfirmasinya. Cari salinannya di Pengelola Iklan sebelum mencoba lagi; kami tidak akan menyalinnya dua kali.",
+        "noAnswer": "Kami tidak menerima jawaban. Mungkin salinan sudah dibuat: cari di Pengelola Iklan sebelum mencoba lagi."
+      }
     }
   },
   "googleSheets": {

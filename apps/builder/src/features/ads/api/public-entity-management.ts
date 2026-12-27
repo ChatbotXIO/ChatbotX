@@ -1,12 +1,26 @@
 import {
+  deleteAdsEntity,
+  dismissAdsAdvice,
+  duplicateAdsEntity,
   getAdsEntityRecommendations,
   getSpendGuardRails,
   listAdsChanges,
+  listDismissedAdvice,
   previewAdsEntityChange,
+  previewDeleteAdsEntity,
+  restoreAdsAdvice,
   setSpendGuardRails,
   updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
+import {
+  dismissAdviceInputSchema,
+  dismissAdviceOutputSchema,
+  listDismissedAdviceInputSchema,
+  listDismissedAdviceOutputSchema,
+  restoreAdviceInputSchema,
+  restoreAdviceOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/dismissed-advice-schema"
 import {
   previewChangeInputSchema,
   previewChangeOutputSchema,
@@ -15,6 +29,14 @@ import {
   updateEntityInputSchema,
   updateEntityOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import {
+  deleteEntityInputSchema,
+  deleteEntityOutputSchema,
+  duplicateEntityInputSchema,
+  duplicateEntityOutputSchema,
+  previewDeleteInputSchema,
+  previewDeleteOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-structure-schema"
 import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
@@ -25,12 +47,17 @@ import {
 } from "@chatbotx.io/business/ads-entity-management/schema"
 import { IDEMPOTENCY_KEY_HEADER } from "@/lib/idempotency/constants"
 import {
+  possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
 import { tokenHasAnyScope } from "@/lib/public-api/token-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import {
+  ADS_DELETE_ENTITY_PATH,
+  ADS_DUPLICATE_ENTITY_PATH,
+} from "../lib/api-paths"
 
 // Owner decision (2026-12-24): turning ads on or off needs the `ads` scope,
 // not `adsAdmin`; a read-only token is refused (not a GET). Turning on is
@@ -246,4 +273,141 @@ export const adsEntityManagementPublicRouter = {
     .handler(({ context, input }) =>
       setSpendGuardRails(context.workspace.id, input),
     ),
+
+  previewDeleteEntity: adminTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/entities/delete-preview",
+      summary: "Preview deleting campaign, ad set or ad",
+      description:
+        "What `ads.deleteEntity` would delete, without sending anything: reads the Meta object live (other networks answer `notSupported`) and returns its `name` (what a person types to confirm), `childCounts` (the ad sets and ads our synced copy holds under it: Meta deletes them with a campaign or an ad set), and a `previewToken` (10 minutes, one use, bound to this workspace, this caller and this exact object). A delete without a valid token is refused with `previewRequired` and nothing is sent. The live read counts as a write call against the workspace's 20 a minute. It is a GET so it also works on a workspace whose plan has expired. Needs a full-access token with the `adsAdmin` scope (in the builder: a workspace superAdmin).",
+      tags: ["Ads"],
+    })
+    .input(previewDeleteInputSchema)
+    .output(previewDeleteOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context, input }) =>
+      previewDeleteAdsEntity(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+      ),
+    ),
+
+  deleteEntity: adminTokenAuthAPI
+    .route({
+      method: "DELETE",
+      // Its own path (the object's id; `network` and `level` are in the body, which an id alone cannot say), apart from `ads.updateEntity`: the outer idempotency cache is switched off for it by path.
+      path: ADS_DELETE_ENTITY_PATH,
+      summary: "Delete campaign, ad set or ad",
+      description:
+        "Deletes ONE Meta campaign, ad set or ad for good (`DELETE /<id>`: Meta has no restore, and deleting a campaign or an ad set deletes the ad sets and ads under it; other networks answer `notSupported`). Call `ads.previewDeleteEntity` first and pass its `previewToken` (10 minutes, works once, only for that object): a missing, used, expired or another object's token is `previewRequired` and nothing is sent. The object must belong to an ad account the workspace's own connections reach. `outcome` is `deleted` (Meta confirmed it), `rejected` (`code`: nothing was deleted) or `unverified` (the delete may or may not have happened: look at the object in Ads Manager before trying again; we never send a delete twice). Meta allows one change per object every 30 seconds (`tooSoon`). A workspace may make 20 write calls a minute. Still allowed on a workspace whose plan has expired. Needs a full-access token with the `adsAdmin` scope (in the builder: a workspace superAdmin). Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`). Each delete is recorded in `ads.listChanges` as the field `delete`.",
+      tags: ["Ads"],
+    })
+    .input(
+      deleteEntityInputSchema.meta({
+        examples: [
+          {
+            network: "meta",
+            level: "adSet",
+            id: "120212345678900001",
+            previewToken: "00000000-0000-4000-8000-000000000000",
+          },
+        ],
+      }),
+    )
+    .output(deleteEntityOutputSchema)
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(({ context, input }) =>
+      deleteAdsEntity(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+        {
+          idempotencyKey:
+            context.headers.get(IDEMPOTENCY_KEY_HEADER)?.trim() || null,
+        },
+      ),
+    ),
+
+  duplicateEntity: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: ADS_DUPLICATE_ENTITY_PATH,
+      summary: "Duplicate campaign, ad set or ad",
+      description:
+        "Copies ONE Meta campaign, ad set or ad (`POST /<id>/copies`; other networks answer `notSupported`; Google has no copy call). The copy is ALWAYS created PAUSED (it never starts spending; turning it on is `ads.updateEntityStatus`) and its own name gets the suffix ` - Copy`. `deepCopy` also copies the children of a campaign or an ad set, only while it has at most 3 ads in all (Meta's limit for a synchronous copy: more is `deepCopyTooLarge` and nothing is sent). The copy is a create-type call: it is sent once and NEVER retried. `outcome` is `created` (`copyId`), `rejected` (`code`) or `unverified` (a copy may or may not have been made: check Ads Manager for a copy before trying again). Meta allows one change per object every 30 seconds (`tooSoon`). A workspace may make 20 write calls a minute. Needs the `ads` scope and a full-access token. Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result instead of copying again (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`). Each copy is recorded in `ads.listChanges` as the field `duplicate`.",
+      tags: ["Ads"],
+    })
+    .input(
+      duplicateEntityInputSchema.meta({
+        examples: [
+          {
+            network: "meta",
+            level: "adSet",
+            id: "120212345678900001",
+            deepCopy: true,
+          },
+        ],
+      }),
+    )
+    .output(duplicateEntityOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      duplicateAdsEntity(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+        {
+          idempotencyKey:
+            context.headers.get(IDEMPOTENCY_KEY_HEADER)?.trim() || null,
+        },
+      ),
+    ),
+
+  dismissAdvice: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/advice/dismiss",
+      summary: "Hide ad network advice",
+      description:
+        "Hides one piece of the network's advice (`ads.getEntityRecommendations`, by its `type`) for one object. Our own hide: nothing is sent to the network, and the advice still shows in the network's own tool. Hiding it again changes nothing. Undo it with `ads.restoreAdvice`; `ads.listDismissedAdvice` lists what is hidden. Needs the `ads` scope and a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(dismissAdviceInputSchema)
+    .output(dismissAdviceOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      dismissAdsAdvice(
+        { ...input, workspaceId: context.workspace.id },
+        { userId: null },
+      ),
+    ),
+
+  restoreAdvice: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/advice/restore",
+      summary: "Show hidden ad network advice again",
+      description:
+        "Undoes `ads.dismissAdvice` for one object and advice `type`. Restoring advice that is not hidden changes nothing. Nothing is sent to the network. Needs the `ads` scope and a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(restoreAdviceInputSchema)
+    .output(restoreAdviceOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      restoreAdsAdvice({ ...input, workspaceId: context.workspace.id }),
+    ),
+
+  listDismissedAdvice: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/advice/dismissed",
+      summary: "List hidden ad network advice",
+      description:
+        "Every piece of network advice the workspace hid with `ads.dismissAdvice`: the object (`network`, `level`, `id`), the advice `adviceKey` (its `type`) and when it was hidden. Read from our own records; no call to the network. Needs the `ads` scope; a read-only token works.",
+      tags: ["Ads"],
+    })
+    .input(listDismissedAdviceInputSchema)
+    .output(listDismissedAdviceOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context }) => listDismissedAdvice(context.workspace.id)),
 }

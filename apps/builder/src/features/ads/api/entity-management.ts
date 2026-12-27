@@ -1,12 +1,25 @@
 import {
+  deleteAdsEntity,
+  dismissAdsAdvice,
+  duplicateAdsEntity,
   getAdsEntityRecommendations,
   getSpendGuardRails,
   listAdsChanges,
+  listDismissedAdvice,
   previewAdsEntityChange,
+  previewDeleteAdsEntity,
+  restoreAdsAdvice,
   setSpendGuardRails,
   updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
+import {
+  dismissAdviceInputSchema,
+  dismissAdviceOutputSchema,
+  listDismissedAdviceOutputSchema,
+  restoreAdviceInputSchema,
+  restoreAdviceOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/dismissed-advice-schema"
 import {
   previewChangeInputSchema,
   previewChangeOutputSchema,
@@ -15,6 +28,14 @@ import {
   updateEntityInputSchema,
   updateEntityOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import {
+  deleteEntityInputSchema,
+  deleteEntityOutputSchema,
+  duplicateEntityInputSchema,
+  duplicateEntityOutputSchema,
+  previewDeleteInputSchema,
+  previewDeleteOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-structure-schema"
 import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
@@ -26,6 +47,7 @@ import {
 import { hasWorkspacePermission } from "@chatbotx.io/business/workspace-member/permissions"
 import { z } from "zod"
 import {
+  possibleErrorsOnDeletingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
@@ -37,6 +59,10 @@ import {
 import { authorizedAPI } from "@/orpc"
 
 const withWorkspace = z.object({ workspaceId: z.string() })
+/** What a dialog adds to a call that sends something: the key it made when it opened, so a retry after a lost answer is a replay, never a second delete or copy (the public twins read the `Idempotency-Key` header). */
+const withIdempotencyKey = z.object({
+  idempotencyKey: z.string().trim().min(1).max(128).optional(),
+})
 type WorkspaceInput = z.infer<typeof withWorkspace>
 const workspaceIdOf = (input: WorkspaceInput) => input.workspaceId
 
@@ -168,4 +194,121 @@ export const adsEntityManagementAPI = {
         userId: context.user.id,
       })
     }),
+
+  // Deleting is a superAdmin's (the member flag), like the spend guard rails; the
+  // DELETE method keeps it open on a workspace whose plan has expired (invariant 14).
+  previewDeleteEntity: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/entities/delete-preview",
+      summary: "Preview deleting an ad object",
+      tags: ["Ads"],
+    })
+    .input(previewDeleteInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("superAdmin"), workspaceIdOf)
+    .output(previewDeleteOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context, input }) =>
+      previewDeleteAdsEntity(input, {
+        via: "builder",
+        userId: context.user.id,
+      }),
+    ),
+
+  deleteEntity: authorizedAPI
+    .route({
+      method: "DELETE",
+      path: "/workspaces/{workspaceId}/ads/entities",
+      summary: "Delete a campaign, ad set or ad",
+      tags: ["Ads"],
+    })
+    .input(
+      deleteEntityInputSchema.extend({
+        ...withWorkspace.shape,
+        ...withIdempotencyKey.shape,
+      }),
+    )
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("superAdmin"), workspaceIdOf)
+    .output(deleteEntityOutputSchema)
+    .errors(possibleErrorsOnDeletingResource)
+    .handler(({ context, input }) => {
+      const { idempotencyKey, ...change } = input
+      return deleteAdsEntity(
+        change,
+        { via: "builder", userId: context.user.id },
+        { idempotencyKey },
+      )
+    }),
+
+  duplicateEntity: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/entities/duplicate",
+      summary: "Duplicate a campaign, ad set or ad",
+      tags: ["Ads"],
+    })
+    .input(
+      duplicateEntityInputSchema.safeExtend({
+        ...withWorkspace.shape,
+        ...withIdempotencyKey.shape,
+      }),
+    )
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(duplicateEntityOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) => {
+      const { idempotencyKey, ...change } = input
+      return duplicateAdsEntity(
+        change,
+        { via: "builder", userId: context.user.id },
+        { idempotencyKey },
+      )
+    }),
+
+  dismissAdvice: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/advice/dismiss",
+      summary: "Hide an ad network advice item",
+      tags: ["Ads"],
+    })
+    .input(dismissAdviceInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(dismissAdviceOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      dismissAdsAdvice(input, { userId: context.user.id }),
+    ),
+
+  restoreAdvice: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/advice/restore",
+      summary: "Show a hidden ad network advice item again",
+      tags: ["Ads"],
+    })
+    .input(restoreAdviceInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(restoreAdviceOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ input }) => restoreAdsAdvice(input)),
+
+  listDismissedAdvice: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/advice/dismissed",
+      summary: "List hidden ad network advice",
+      tags: ["Ads"],
+    })
+    .input(withWorkspace)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(listDismissedAdviceOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ input }) => listDismissedAdvice(input.workspaceId)),
 }

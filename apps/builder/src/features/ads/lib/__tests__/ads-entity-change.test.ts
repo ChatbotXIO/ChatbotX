@@ -1,4 +1,4 @@
-import { entityChangeCodes } from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import { duplicateEntityCodes } from "@chatbotx.io/business/ads-entity-management/entity-structure-schema"
 import { describe, expect, test } from "vitest"
 import {
   currencyDecimals,
@@ -23,6 +23,7 @@ describe("entityEditsOf", () => {
   test("a member who manages ads edits a Meta campaign with its own budget", () => {
     expect(entityEditsOf(metaCampaign as never, true)).toEqual({
       rename: true,
+      duplicate: true,
       budget: true,
       spendCap: true,
       startTime: false,
@@ -34,6 +35,7 @@ describe("entityEditsOf", () => {
   test("no control for a member without the ads permission", () => {
     expect(entityEditsOf(metaCampaign as never, false)).toEqual({
       rename: false,
+      duplicate: false,
       budget: false,
       spendCap: false,
       startTime: false,
@@ -48,6 +50,7 @@ describe("entityEditsOf", () => {
         entityEditsOf({ ...metaCampaign, network } as never, true),
       ).toEqual({
         rename: false,
+        duplicate: false,
         budget: false,
         spendCap: false,
         startTime: false,
@@ -61,6 +64,7 @@ describe("entityEditsOf", () => {
     const row = { ...metaCampaign, settings: { budgetKind: "none" } }
     expect(entityEditsOf(row as never, true)).toMatchObject({
       rename: true,
+      duplicate: true,
       budget: false,
       spendCap: true,
     })
@@ -80,9 +84,9 @@ describe("entityEditsOf", () => {
 })
 
 describe("ENTITY_CHANGE_CODE_KEYS", () => {
-  test("every code the API can answer has a message key", () => {
+  test("every code the API can answer (a delete or a copy included) has a message key", () => {
     expect(Object.keys(ENTITY_CHANGE_CODE_KEYS).sort()).toEqual(
-      [...entityChangeCodes.options].sort(),
+      [...duplicateEntityCodes.options].sort(),
     )
   })
 })

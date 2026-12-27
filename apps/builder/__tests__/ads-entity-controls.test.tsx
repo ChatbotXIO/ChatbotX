@@ -21,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   updateEntityStatus: vi.fn(),
   getEntityRecommendations: vi.fn(),
   getAttributedAds: vi.fn(),
+  listDismissedAdvice: vi.fn(),
+  dismissAdvice: vi.fn(),
+  restoreAdvice: vi.fn(),
   toastError: vi.fn(),
 }))
 
@@ -36,6 +39,9 @@ vi.mock("@/lib/orpc/orpc", () => ({
       updateEntityStatus: mocks.updateEntityStatus,
       getEntityRecommendations: mocks.getEntityRecommendations,
       getAttributedAds: mocks.getAttributedAds,
+      listDismissedAdvice: mocks.listDismissedAdvice,
+      dismissAdvice: mocks.dismissAdvice,
+      restoreAdvice: mocks.restoreAdvice,
     },
   },
 }))
@@ -111,6 +117,9 @@ describe("Ads entity controls", () => {
       mock.mockReset()
     }
     mocks.getEntityRecommendations.mockResolvedValue({ results: [] })
+    mocks.listDismissedAdvice.mockResolvedValue({ dismissed: [] })
+    mocks.dismissAdvice.mockResolvedValue({ dismissed: true })
+    mocks.restoreAdvice.mockResolvedValue({ restored: true })
     mocks.updateEntityStatus.mockImplementation(
       (input: { ids: string[]; status: string }) =>
         Promise.resolve({
@@ -554,6 +563,103 @@ describe("Ads entity controls", () => {
       },
       expect.anything(),
     )
+  })
+
+  describe("hiding advice", () => {
+    const FRAGMENTATION = {
+      id: "111",
+      adAccountId: "act_9",
+      state: "ready",
+      recommendations: [
+        {
+          type: "FRAGMENTATION",
+          body: "Merge similar ad sets",
+          liftEstimate: null,
+          url: null,
+          objectIds: ["111"],
+        },
+      ],
+    }
+
+    test("a hidden item leaves the list and stays reachable under a hidden entry", async () => {
+      mocks.getEntityRecommendations.mockResolvedValue({
+        results: [FRAGMENTATION],
+      })
+      mocks.listDismissedAdvice.mockResolvedValue({
+        dismissed: [
+          {
+            network: "meta",
+            level: "ad",
+            id: "111",
+            adviceKey: "FRAGMENTATION",
+            dismissedAt: "2026-12-27T00:00:00.000Z",
+          },
+        ],
+      })
+      render(true)
+
+      await vi.waitFor(() =>
+        expect(container.textContent).toContain(
+          'ads.entity.advice.labelHidden {"count":1}',
+        ),
+      )
+      expect(container.textContent).not.toContain(
+        'ads.entity.advice.label {"count"',
+      )
+    })
+
+    test("a member who manages ads hides an item (workspace, network, level, object and the network's own type); a read-only member is not offered it", async () => {
+      mocks.getEntityRecommendations.mockResolvedValue({
+        results: [FRAGMENTATION],
+      })
+      render(true)
+      await vi.waitFor(() =>
+        expect(container.textContent).toContain(
+          'ads.entity.advice.label {"count":1}',
+        ),
+      )
+      await act(async () =>
+        container
+          .querySelector<HTMLElement>('[aria-label^="ads.entity.advice.open"]')
+          ?.click(),
+      )
+      const hide = Array.from(document.body.querySelectorAll("button")).find(
+        (button) => button.textContent === "ads.entity.advice.hide",
+      )
+      await act(async () => hide?.click())
+
+      await vi.waitFor(() =>
+        expect(mocks.dismissAdvice).toHaveBeenCalledWith(
+          {
+            workspaceId: "ws-1",
+            network: "meta",
+            level: "ad",
+            id: "111",
+            adviceKey: "FRAGMENTATION",
+          },
+          expect.anything(),
+        ),
+      )
+    })
+
+    test("a member who cannot change ads is not offered the hide", async () => {
+      mocks.getEntityRecommendations.mockResolvedValue({
+        results: [FRAGMENTATION],
+      })
+      render(false)
+      await vi.waitFor(() =>
+        expect(container.textContent).toContain(
+          'ads.entity.advice.label {"count":1}',
+        ),
+      )
+      await act(async () =>
+        container
+          .querySelector<HTMLElement>('[aria-label^="ads.entity.advice.open"]')
+          ?.click(),
+      )
+
+      expect(document.body.textContent).not.toContain("ads.entity.advice.hide")
+    })
   })
 
   test("the same id on two networks keeps each network's own advice; an empty answer erases nothing", async () => {

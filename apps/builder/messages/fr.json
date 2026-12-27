@@ -5048,7 +5048,13 @@
         "title": "À améliorer",
         "openInNetwork": "Ouvrir dans le réseau publicitaire",
         "source": "Conseils envoyés par le réseau publicitaire, pas par nous.",
-        "noText": "Le réseau publicitaire n'a envoyé aucune description avec ce conseil."
+        "noText": "Le réseau publicitaire n'a envoyé aucune description avec ce conseil.",
+        "hide": "Masquer",
+        "restore": "Afficher à nouveau",
+        "hideFailed": "Enregistrement impossible. Réessayez.",
+        "hiddenTitle": "{count, plural, one {Conseil masqué (#)} other {Conseils masqués (#)}}",
+        "labelHidden": "{count, plural, one {Conseil masqué} other {Conseils masqués (#)}}",
+        "openHidden": "Conseils masqués pour {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Choisissez une heure dans le futur.",
         "scheduleOrder": "La fin doit être après le début.",
         "alreadyStarted": "Cet ensemble de publicités a déjà commencé, son heure de début ne peut donc plus être modifiée.",
-        "bidNotApplicable": "Cet ensemble de publicités n’a ni plafond d’enchère ni plafond de coût modifiable ici."
+        "bidNotApplicable": "Cet ensemble de publicités n’a ni plafond d’enchère ni plafond de coût modifiable ici.",
+        "deepCopyTooLarge": "Il y a trop de publicités pour toutes les copier en un appel. Copiez-le sans son contenu."
       },
       "schedule": {
         "startTitle": "Modifier l’heure de début",
@@ -5309,7 +5316,9 @@
         "startTime": "Heure de début",
         "endTime": "Heure de fin",
         "bidAmount": "Enchère",
-        "other": "Autre modification"
+        "other": "Autre modification",
+        "delete": "Supprimer",
+        "duplicate": "Dupliquer"
       },
       "filter": {
         "label": "Résultat",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Le réseau est injoignable. Réessayez."
       },
       "description": "Modifications faites via ChatbotX, plus ce que le réseau publicitaire signale ces {days} derniers jours (une même modification peut apparaître deux fois)."
+    },
+    "entityStructure": {
+      "cancel": "Annuler",
+      "menu": {
+        "duplicate": "Dupliquer",
+        "delete": "Supprimer"
+      },
+      "delete": {
+        "title": "Supprimer définitivement",
+        "description": "{name} · {account}",
+        "loading": "Vérification de ce qui serait supprimé…",
+        "warning": "Cette action est irréversible. Le réseau publicitaire ne permet pas de le récupérer.",
+        "typeToConfirm": "Saisissez le nom pour confirmer : {name}",
+        "confirm": "Supprimer",
+        "deleted": "Supprimé.",
+        "unverified": "Nous n’avons pas pu le confirmer. Vérifiez dans le réseau publicitaire avant de réessayer ; nous ne le supprimerons pas deux fois.",
+        "insideCampaign": "Notre dernière synchronisation y a vu {adSets} {adSetNoun} et {ads} {adNoun}.",
+        "insideAdSet": "Notre dernière synchronisation y a vu {ads} {adNoun}.",
+        "insideAll": "Tout ce qu’il contient est aussi supprimé, y compris ce qui a été ajouté depuis notre dernière synchronisation.",
+        "noAnswer": "Nous n’avons pas reçu de réponse. Il a peut-être été supprimé : vérifiez dans le réseau publicitaire avant de réessayer."
+      },
+      "duplicate": {
+        "title": "Dupliquer",
+        "description": "{name} · {account}",
+        "paused": "La copie est créée en pause et son nom se termine par « - Copy ». Activez-la vous-même quand elle est prête.",
+        "deepCopy": "Copier aussi son contenu",
+        "deepCopyTooLarge": "Il y a trop de contenu pour une seule copie : le réseau publicitaire copie au plus {max} publicités par appel.",
+        "confirm": "Dupliquer",
+        "created": "Copie créée (en pause).",
+        "unverified": "Nous n’avons pas pu le confirmer. Cherchez la copie dans le Gestionnaire de publicités avant de réessayer ; nous ne la copierons pas deux fois.",
+        "noAnswer": "Nous n’avons pas reçu de réponse. Une copie a peut-être été créée : cherchez-la dans le Gestionnaire de publicités avant de réessayer."
+      }
     }
   },
   "googleSheets": {

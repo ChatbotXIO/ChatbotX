@@ -295,6 +295,7 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/whatsapp-channels/{id}/routing-roles/sync":
     "whatsapp-channels:routing-roles:sync",
   "POST /v1/ads/campaigns": "ads:create-campaign",
+  "DELETE /v1/ads/entities/{id}": "ads:delete-entity",
   "POST /v1/ads/conversion-rules": "ads:create-conversion-rule",
   "PATCH /v1/ads/conversion-rules/{id}": "ads:update-conversion-rule",
   "DELETE /v1/ads/conversion-rules/{id}": "ads:delete-conversion-rule",

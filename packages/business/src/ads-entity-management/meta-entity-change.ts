@@ -260,7 +260,7 @@ function liveOf(input: {
   }
 }
 
-async function readLive(
+export async function readLive(
   resolved: {
     scope: ReadScope
     account: { id: string; currency: string }
@@ -565,6 +565,7 @@ export const readMetaEntityLive: AdsEntityLiveReader = async (input) => {
     workspaceId: input.workspaceId,
     level: input.level,
     ids: [input.id],
+    adAccountId: input.adAccountId,
   })
   const resolved = resolution.resolved.get(input.id)
   return resolved

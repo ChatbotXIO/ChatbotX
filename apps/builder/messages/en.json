@@ -6033,7 +6033,13 @@
         "title": "Needs improvement",
         "openInNetwork": "Open in the ad network",
         "source": "Advice sent by the ad network, not by us.",
-        "noText": "The ad network sent no description with this advice."
+        "noText": "The ad network sent no description with this advice.",
+        "hide": "Hide",
+        "restore": "Show again",
+        "hideFailed": "Could not save that. Try again.",
+        "hiddenTitle": "{count, plural, one {Hidden advice (#)} other {Hidden advice (#)}}",
+        "labelHidden": "{count, plural, one {Hidden advice} other {Hidden advice (#)}}",
+        "openHidden": "Hidden advice for {name} ({count})"
       }
     },
     "entityChange": {
@@ -6117,7 +6123,8 @@
         "scheduleInPast": "Pick a time in the future.",
         "scheduleOrder": "The end must be after the start.",
         "alreadyStarted": "This ad set has already started, so its start time can no longer be changed.",
-        "bidNotApplicable": "This ad set has no bid cap or cost cap that can be changed here."
+        "bidNotApplicable": "This ad set has no bid cap or cost cap that can be changed here.",
+        "deepCopyTooLarge": "Too many ads inside to copy them all in one call. Copy it without what is inside."
       },
       "schedule": {
         "startTitle": "Change start time",
@@ -6294,7 +6301,9 @@
         "startTime": "Start time",
         "endTime": "End time",
         "bidAmount": "Bid",
-        "other": "Other change"
+        "other": "Other change",
+        "delete": "Delete",
+        "duplicate": "Duplicate"
       },
       "filter": {
         "label": "Result",
@@ -6375,6 +6384,38 @@
         "providerUnavailable": "The network could not be reached. Try again."
       },
       "description": "Changes made through ChatbotX, plus what the ad network reports for the last {days} days (it may include the same change twice)."
+    },
+    "entityStructure": {
+      "cancel": "Cancel",
+      "menu": {
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete for good",
+        "description": "{name} · {account}",
+        "loading": "Checking what would be deleted…",
+        "warning": "This cannot be undone. The ad network has no way to bring it back.",
+        "typeToConfirm": "Type the name to confirm: {name}",
+        "confirm": "Delete",
+        "deleted": "Deleted.",
+        "unverified": "We could not confirm it. Look at it in the ad network before trying again; we will not delete it twice.",
+        "insideCampaign": "Our last sync saw {adSets} {adSetNoun} and {ads} {adNoun} inside it.",
+        "insideAdSet": "Our last sync saw {ads} {adNoun} inside it.",
+        "insideAll": "Everything inside it is deleted too, including anything added since our last sync.",
+        "noAnswer": "We did not get an answer. It may have been deleted: look at it in the ad network before trying again."
+      },
+      "duplicate": {
+        "title": "Duplicate",
+        "description": "{name} · {account}",
+        "paused": "The copy is created paused and its name ends with “- Copy”. Turn it on yourself when it is ready.",
+        "deepCopy": "Also copy what is inside",
+        "deepCopyTooLarge": "Too much inside to copy at once: the ad network copies at most {max} ads in one call.",
+        "confirm": "Duplicate",
+        "created": "Copy created (paused).",
+        "unverified": "We could not confirm it. Check Ads Manager for a copy before trying again; we will not copy it twice.",
+        "noAnswer": "We did not get an answer. A copy may have been made: check Ads Manager for a copy before trying again."
+      }
     }
   },
   "googleSheets": {

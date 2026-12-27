@@ -9,6 +9,7 @@ import {
   historyNoteKeyOf,
   historyOutcomeOf,
   historyValueKindOf,
+  isValuelessField,
   statusWordOf,
 } from "../lib/ads-change-history"
 import { formatMoney } from "../lib/format-ads-metric"
@@ -112,7 +113,7 @@ export function AdsChangeHistoryItem({
     }
   })()
   const valueLine = () => {
-    if (change.state === "rejected") {
+    if (change.state === "rejected" || isValuelessField(change.field)) {
       return null
     }
     // Nothing was sent when the object already held the value: show that value, not an arrow to nothing.

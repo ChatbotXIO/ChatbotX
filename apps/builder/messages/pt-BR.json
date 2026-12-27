@@ -5048,7 +5048,13 @@
         "title": "Precisa de melhorias",
         "openInNetwork": "Abrir na rede de anúncios",
         "source": "Sugestões enviadas pela rede de anúncios, não por nós.",
-        "noText": "A rede de anúncios não enviou descrição com esta sugestão."
+        "noText": "A rede de anúncios não enviou descrição com esta sugestão.",
+        "hide": "Ocultar",
+        "restore": "Mostrar de novo",
+        "hideFailed": "Não foi possível salvar. Tente de novo.",
+        "hiddenTitle": "{count, plural, one {Dica oculta (#)} other {Dicas ocultas (#)}}",
+        "labelHidden": "{count, plural, one {Dica oculta} other {Dicas ocultas (#)}}",
+        "openHidden": "Dicas ocultas de {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Escolha um horário no futuro.",
         "scheduleOrder": "O término deve ser depois do início.",
         "alreadyStarted": "Este conjunto de anúncios já começou, então o horário de início não pode mais ser alterado.",
-        "bidNotApplicable": "Este conjunto de anúncios não tem limite de lance nem limite de custo que possa ser alterado aqui."
+        "bidNotApplicable": "Este conjunto de anúncios não tem limite de lance nem limite de custo que possa ser alterado aqui.",
+        "deepCopyTooLarge": "Há anúncios demais dentro para copiar todos de uma vez. Copie sem o que está dentro."
       },
       "schedule": {
         "startTitle": "Alterar horário de início",
@@ -5309,7 +5316,9 @@
         "startTime": "Horário de início",
         "endTime": "Horário de término",
         "bidAmount": "Lance",
-        "other": "Outra alteração"
+        "other": "Outra alteração",
+        "delete": "Excluir",
+        "duplicate": "Duplicar"
       },
       "filter": {
         "label": "Resultado",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Não foi possível acessar a rede. Tente novamente."
       },
       "description": "Alterações feitas pelo ChatbotX, mais o que a rede de anúncios informa dos últimos {days} dias (a mesma alteração pode aparecer duas vezes)."
+    },
+    "entityStructure": {
+      "cancel": "Cancelar",
+      "menu": {
+        "duplicate": "Duplicar",
+        "delete": "Excluir"
+      },
+      "delete": {
+        "title": "Excluir definitivamente",
+        "description": "{name} · {account}",
+        "loading": "Verificando o que seria excluído…",
+        "warning": "Não dá para desfazer. A rede de anúncios não tem como recuperar.",
+        "typeToConfirm": "Digite o nome para confirmar: {name}",
+        "confirm": "Excluir",
+        "deleted": "Excluído.",
+        "unverified": "Não conseguimos confirmar. Veja na rede de anúncios antes de tentar de novo; não vamos excluir duas vezes.",
+        "insideCampaign": "Na nossa última sincronização vimos {adSets} {adSetNoun} e {ads} {adNoun} dentro dele.",
+        "insideAdSet": "Na nossa última sincronização vimos {ads} {adNoun} dentro dele.",
+        "insideAll": "Tudo o que está dentro também é excluído, inclusive o que foi adicionado depois da nossa última sincronização.",
+        "noAnswer": "Não recebemos resposta. Ele pode ter sido excluído: veja na rede de anúncios antes de tentar de novo."
+      },
+      "duplicate": {
+        "title": "Duplicar",
+        "description": "{name} · {account}",
+        "paused": "A cópia é criada pausada e o nome termina com “- Copy”. Ative você mesmo quando estiver pronta.",
+        "deepCopy": "Copiar também o que está dentro",
+        "deepCopyTooLarge": "Tem coisa demais dentro para copiar de uma vez: a rede de anúncios copia no máximo {max} anúncios por chamada.",
+        "confirm": "Duplicar",
+        "created": "Cópia criada (pausada).",
+        "unverified": "Não conseguimos confirmar. Procure a cópia no Gerenciador de Anúncios antes de tentar de novo; não vamos copiar duas vezes.",
+        "noAnswer": "Não recebemos resposta. Uma cópia pode ter sido feita: procure no Gerenciador de Anúncios antes de tentar de novo."
+      }
     }
   },
   "googleSheets": {

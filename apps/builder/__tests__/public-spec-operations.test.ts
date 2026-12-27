@@ -908,6 +908,10 @@ describe("public API spec — error response coverage", () => {
   // to remove; a push token has no path id and the value is opaque.
   // `channelPostManagement.deleteComment` (`createdAt`) locates the comment in
   // sharded message storage, the same reason as `messages.delete`.
+  // `ads.deleteEntity` (`network`, `level`, `previewToken`): an ad network's id
+  // alone does not say which network or level it is (ids repeat across
+  // networks), and the delete is final, so the object is named in full and the
+  // one-use token of `ads.previewDeleteEntity` travels with it.
   test("DELETE operations with a request body are exactly the reviewed set", () => {
     const deletesWithBody = operations
       .filter((op) => op.method === "DELETE" && op.bodySchema)
@@ -915,6 +919,7 @@ describe("public API spec — error response coverage", () => {
       .sort()
 
     expect(deletesWithBody).toEqual([
+      "ads.deleteEntity",
       "channelPostManagement.deleteComment",
       "contacts.removeTags",
       "contacts.removeTagsByName",

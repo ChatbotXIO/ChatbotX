@@ -27,6 +27,11 @@ export function historyFieldKeyOf(field: string): string {
       return "ads.history.field.lifetimeBudget"
     case "budget":
       return HISTORY_FIELD_KEYS.budget
+    // Not filters (the history filter lists the fields a value changes): a delete or a copy has no value to show.
+    case "delete":
+      return "ads.history.field.delete"
+    case "duplicate":
+      return "ads.history.field.duplicate"
     default:
       return (
         (HISTORY_FIELD_KEYS as Record<string, string>)[field] ??
@@ -56,6 +61,10 @@ const NOTE_KEYS = {
   recovered: "ads.history.note.found",
   unattributed: "ads.history.note.found",
 } as const satisfies Record<string, string>
+
+/** The stored fields of an operation that has no value to show (a delete, a copy). */
+export const isValuelessField = (field: string): boolean =>
+  field === "delete" || field === "duplicate"
 
 /** The state of a row in customer words. `unknown` with a pending send is still being checked; any other `unknown` is final and says so. */
 export function historyOutcomeOf(

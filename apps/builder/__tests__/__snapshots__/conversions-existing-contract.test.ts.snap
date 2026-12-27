@@ -546,6 +546,35 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       "204": [],
     },
   },
+  "ads.deleteEntity DELETE /v1/ads/entities/{id}": {
+    "cli": "ads:delete-entity",
+    "errors": [
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [
+      "path:id*",
+    ],
+    "request": [
+      "level = ad|adSet|campaign",
+      "level*",
+      "network = google|line|meta|telegram|tiktok|zalo",
+      "network*",
+      "previewToken",
+    ],
+    "responses": {
+      "200": [
+        "result*",
+        "result.adAccountId*",
+        "result.code",
+        "result.code = aboveMaximum|alreadyStarted|belowSpendFloor|bidNotApplicable|budgetOnAdSets|budgetOnCampaign|confirmSpendRequired|invalidAmount|invalidId|inventoryUnavailable|maximumUnverifiable|notConnected|notFound|notSupported|permissionMissing|previewRequired|providerRejected|providerUnavailable|readBackFailed|reconnectRequired|scheduleInPast|scheduleOrder|stale|throttled|tooSoon|writeUnconfirmed",
+        "result.id*",
+        "result.outcome = deleted|rejected|unverified",
+        "result.outcome*",
+        "result.retryAfterSeconds",
+      ],
+    },
+  },
   "ads.deleteRule DELETE /v1/ads/conversion-rules/{id}": {
     "cli": "ads:delete-conversion-rule",
     "errors": [
@@ -626,6 +655,56 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
     "request": [],
     "responses": {
       "204": [],
+    },
+  },
+  "ads.dismissAdvice POST /v1/ads/advice/dismiss": {
+    "cli": "ads:advice-dismiss",
+    "errors": [
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [],
+    "request": [
+      "adviceKey*",
+      "id*",
+      "level = ad|adSet|campaign",
+      "level*",
+      "network = google|line|meta|telegram|tiktok|zalo",
+      "network*",
+    ],
+    "responses": {
+      "200": [
+        "dismissed*",
+      ],
+    },
+  },
+  "ads.duplicateEntity POST /v1/ads/entities/duplicate": {
+    "cli": "ads:entities-duplicate",
+    "errors": [
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [],
+    "request": [
+      "deepCopy",
+      "id*",
+      "level = ad|adSet|campaign",
+      "level*",
+      "network = google|line|meta|telegram|tiktok|zalo",
+      "network*",
+    ],
+    "responses": {
+      "200": [
+        "result*",
+        "result.adAccountId*",
+        "result.code",
+        "result.code = aboveMaximum|alreadyStarted|belowSpendFloor|bidNotApplicable|budgetOnAdSets|budgetOnCampaign|confirmSpendRequired|deepCopyTooLarge|invalidAmount|invalidId|inventoryUnavailable|maximumUnverifiable|notConnected|notFound|notSupported|permissionMissing|previewRequired|providerRejected|providerUnavailable|readBackFailed|reconnectRequired|scheduleInPast|scheduleOrder|stale|throttled|tooSoon|writeUnconfirmed",
+        "result.copyId*",
+        "result.id*",
+        "result.outcome = created|rejected|unverified",
+        "result.outcome*",
+        "result.retryAfterSeconds",
+      ],
     },
   },
   "ads.explainNotRunning GET /v1/ads/campaign-tree/explain": {
@@ -2344,6 +2423,25 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       ],
     },
   },
+  "ads.listDismissedAdvice GET /v1/ads/advice/dismissed": {
+    "cli": "ads:advice-dismissed",
+    "errors": [
+      "businessError:400",
+    ],
+    "parameters": [],
+    "request": [],
+    "responses": {
+      "200": [
+        "dismissed*",
+        "dismissed[].adviceKey*",
+        "dismissed[].dismissedAt*",
+        "dismissed[].id*",
+        "dismissed[].level = ad|adSet|campaign",
+        "dismissed[].level*",
+        "dismissed[].network*",
+      ],
+    },
+  },
   "ads.listNetworkChanges GET /v1/ads/network-changes": {
     "cli": "ads:network-changes",
     "errors": [
@@ -2822,6 +2920,33 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
       ],
     },
   },
+  "ads.previewDeleteEntity GET /v1/ads/entities/delete-preview": {
+    "cli": "ads:entities-delete-preview",
+    "errors": [
+      "businessError:400",
+    ],
+    "parameters": [
+      "query:id*",
+      "query:level*",
+      "query:network*",
+    ],
+    "request": [],
+    "responses": {
+      "200": [
+        "adAccountId*",
+        "childCounts*",
+        "childCounts<anyOf#0>.adSets*",
+        "childCounts<anyOf#0>.ads*",
+        "expiresInSeconds*",
+        "id*",
+        "name*",
+        "previewToken*",
+        "refused*",
+        "refused<anyOf#0> = aboveMaximum|alreadyStarted|belowSpendFloor|bidNotApplicable|budgetOnAdSets|budgetOnCampaign|confirmSpendRequired|invalidAmount|invalidId|inventoryUnavailable|maximumUnverifiable|notConnected|notFound|notSupported|permissionMissing|previewRequired|providerRejected|providerUnavailable|readBackFailed|reconnectRequired|scheduleInPast|scheduleOrder|stale|throttled|tooSoon|writeUnconfirmed",
+        "retryAfterSeconds",
+      ],
+    },
+  },
   "ads.publishCampaign POST /v1/ads/campaigns/{id}/publish": {
     "cli": "ads:campaigns-publish",
     "errors": [
@@ -2953,6 +3078,28 @@ exports[`routes the Conversions work must not break > the contact send, the Ads,
         "steps[].state*",
         "steps[].stepIndex*",
         "steps[].vendorObjectId*",
+      ],
+    },
+  },
+  "ads.restoreAdvice POST /v1/ads/advice/restore": {
+    "cli": "ads:advice-restore",
+    "errors": [
+      "businessError:400",
+      "notFound:404",
+    ],
+    "parameters": [],
+    "request": [
+      "adviceKey*",
+      "id*",
+      "level = ad|adSet|campaign",
+      "level*",
+      "network = google|line|meta|telegram|tiktok|zalo",
+      "network*",
+    ],
+    "responses": {
+      "200": [
+        "restored = true",
+        "restored*",
       ],
     },
   },

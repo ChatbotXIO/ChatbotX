@@ -14,6 +14,8 @@ import { useState } from "react"
 import type { AmountKind } from "../lib/ads-entity-change"
 import { AdsChangeHistorySheet } from "./ads-change-history-sheet"
 import { AdsEntityAmountDialog } from "./ads-entity-amount-dialog"
+import { AdsEntityDeleteDialog } from "./ads-entity-delete-dialog"
+import { AdsEntityDuplicateDialog } from "./ads-entity-duplicate-dialog"
 import {
   AdsEntityScheduleDialog,
   type ScheduleEdge,
@@ -24,6 +26,8 @@ type Open =
   | { kind: AmountKind }
   | { kind: "schedule"; edge: ScheduleEdge }
   | { kind: "history" }
+  | { kind: "duplicate" }
+  | { kind: "delete" }
 
 /**
  * The "..." menu of a campaign tree row: the changes its object allows
@@ -34,6 +38,7 @@ type Open =
 export function AdsEntityRowActions({
   bid,
   budget,
+  duplicate,
   endTime,
   row,
   spendCap,
@@ -42,6 +47,7 @@ export function AdsEntityRowActions({
 }: {
   bid: boolean
   budget: boolean
+  duplicate: boolean
   endTime: boolean
   row: CampaignTreeRow
   spendCap: boolean
@@ -51,6 +57,7 @@ export function AdsEntityRowActions({
   const t = useTranslations()
   const [open, setOpen] = useState<Open | null>(null)
   const name = row.name ?? row.key
+  // `canSeeActors` is the workspace superAdmin flag, the member level that may delete.
   const { canSeeActors, me } = useAdsHistoryViewer()
   return (
     <>
@@ -96,9 +103,22 @@ export function AdsEntityRowActions({
               {t("ads.entityChange.menu.endTime")}
             </DropdownMenuItem>
           ) : null}
+          {duplicate ? (
+            <DropdownMenuItem onClick={() => setOpen({ kind: "duplicate" })}>
+              {t("ads.entityStructure.menu.duplicate")}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onClick={() => setOpen({ kind: "history" })}>
             {t("ads.entityChange.menu.history")}
           </DropdownMenuItem>
+          {duplicate && canSeeActors ? (
+            <DropdownMenuItem
+              onClick={() => setOpen({ kind: "delete" })}
+              variant="destructive"
+            >
+              {t("ads.entityStructure.menu.delete")}
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       {open?.kind === "schedule" ? (
@@ -124,7 +144,25 @@ export function AdsEntityRowActions({
           workspaceId={workspaceId}
         />
       ) : null}
-      {open && open.kind !== "schedule" && open.kind !== "history" ? (
+      {open?.kind === "duplicate" ? (
+        <AdsEntityDuplicateDialog
+          onOpenChange={(next) => setOpen(next ? open : null)}
+          row={row}
+          workspaceId={workspaceId}
+        />
+      ) : null}
+      {open?.kind === "delete" ? (
+        <AdsEntityDeleteDialog
+          onOpenChange={(next) => setOpen(next ? open : null)}
+          row={row}
+          workspaceId={workspaceId}
+        />
+      ) : null}
+      {open &&
+      open.kind !== "schedule" &&
+      open.kind !== "history" &&
+      open.kind !== "duplicate" &&
+      open.kind !== "delete" ? (
         <AdsEntityAmountDialog
           kind={open.kind}
           onOpenChange={(next) => setOpen(next ? open : null)}

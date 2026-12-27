@@ -6033,7 +6033,13 @@
         "title": "Təkmilləşdirmə lazımdır",
         "openInNetwork": "Reklam şəbəkəsində aç",
         "source": "Tövsiyələri reklam şəbəkəsi göndərir, biz yox.",
-        "noText": "Reklam şəbəkəsi bu tövsiyə ilə təsvir göndərməyib."
+        "noText": "Reklam şəbəkəsi bu tövsiyə ilə təsvir göndərməyib.",
+        "hide": "Gizlət",
+        "restore": "Yenidən göstər",
+        "hideFailed": "Yadda saxlamaq alınmadı. Yenidən cəhd edin.",
+        "hiddenTitle": "{count, plural, one {Gizlədilmiş tövsiyə (#)} other {Gizlədilmiş tövsiyələr (#)}}",
+        "labelHidden": "{count, plural, one {Gizlədilmiş tövsiyə} other {Gizlədilmiş tövsiyələr (#)}}",
+        "openHidden": "{name} üçün gizlədilmiş tövsiyələr ({count})"
       }
     },
     "entityChange": {
@@ -6117,7 +6123,8 @@
         "scheduleInPast": "Gələcəkdə bir vaxt seç.",
         "scheduleOrder": "Bitmə vaxtı başlama vaxtından sonra olmalıdır.",
         "alreadyStarted": "Bu reklam dəsti artıq başlayıb, ona görə başlama vaxtı artıq dəyişdirilə bilməz.",
-        "bidNotApplicable": "Bu reklam dəstində burada dəyişdirilə bilən təklif limiti və ya xərc limiti yoxdur."
+        "bidNotApplicable": "Bu reklam dəstində burada dəyişdirilə bilən təklif limiti və ya xərc limiti yoxdur.",
+        "deepCopyTooLarge": "Daxilində bir çağırışda kopyalamaq üçün həddindən çox reklam var. Daxilindəkilər olmadan kopyalayın."
       },
       "schedule": {
         "startTitle": "Başlama vaxtını dəyiş",
@@ -6294,7 +6301,9 @@
         "startTime": "Başlama vaxtı",
         "endTime": "Bitmə vaxtı",
         "bidAmount": "Təklif",
-        "other": "Digər dəyişiklik"
+        "other": "Digər dəyişiklik",
+        "delete": "Sil",
+        "duplicate": "Dublikat et"
       },
       "filter": {
         "label": "Nəticə",
@@ -6375,6 +6384,38 @@
         "providerUnavailable": "Şəbəkəyə çatmaq mümkün olmadı. Yenidən cəhd edin."
       },
       "description": "ChatbotX vasitəsilə edilən dəyişikliklər və reklam şəbəkəsinin son {days} gün üçün bildirdikləri (eyni dəyişiklik iki dəfə görünə bilər)."
+    },
+    "entityStructure": {
+      "cancel": "Ləğv et",
+      "menu": {
+        "duplicate": "Dublikat et",
+        "delete": "Sil"
+      },
+      "delete": {
+        "title": "Həmişəlik sil",
+        "description": "{name} · {account}",
+        "loading": "Nəyin silinəcəyi yoxlanılır…",
+        "warning": "Bunu geri qaytarmaq olmaz. Reklam şəbəkəsi onu bərpa edə bilməz.",
+        "typeToConfirm": "Təsdiq üçün adı yazın: {name}",
+        "confirm": "Sil",
+        "deleted": "Silindi.",
+        "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl reklam şəbəkəsində baxın; iki dəfə silməyəcəyik.",
+        "insideCampaign": "Son sinxronlaşmamız içində {adSets} {adSetNoun} və {ads} {adNoun} gördü.",
+        "insideAdSet": "Son sinxronlaşmamız içində {ads} {adNoun} gördü.",
+        "insideAll": "İçindəki hər şey də silinir, son sinxronlaşmamızdan sonra əlavə edilənlər də daxil.",
+        "noAnswer": "Cavab almadıq. Silinmiş ola bilər: yenidən cəhd etməzdən əvvəl reklam şəbəkəsində baxın."
+      },
+      "duplicate": {
+        "title": "Dublikat et",
+        "description": "{name} · {account}",
+        "paused": "Surət dayandırılmış halda yaradılır və adı “- Copy” ilə bitir. Hazır olanda özünüz işə salın.",
+        "deepCopy": "Daxilindəkiləri də kopyala",
+        "deepCopyTooLarge": "Daxilində bir dəfəyə kopyalanmaq üçün çox şey var: reklam şəbəkəsi hər çağırışda ən çox {max} reklam kopyalayır.",
+        "confirm": "Dublikat et",
+        "created": "Surət yaradıldı (dayandırılıb).",
+        "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl Reklam Menecerində surətə baxın; iki dəfə kopyalamayacağıq.",
+        "noAnswer": "Cavab almadıq. Surət yaradılmış ola bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində baxın."
+      }
     }
   },
   "googleSheets": {

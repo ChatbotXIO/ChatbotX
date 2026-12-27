@@ -1845,7 +1845,13 @@
         "title": "Necesită îmbunătățiri",
         "openInNetwork": "Deschide în rețeaua de publicitate",
         "source": "Sfaturi trimise de rețeaua de publicitate, nu de noi.",
-        "noText": "Rețeaua de reclame nu a trimis o descriere cu această recomandare."
+        "noText": "Rețeaua de reclame nu a trimis o descriere cu această recomandare.",
+        "hide": "Ascunde",
+        "restore": "Arată din nou",
+        "hideFailed": "Nu s-a putut salva. Încearcă din nou.",
+        "hiddenTitle": "{count, plural, one {Sfat ascuns (#)} other {Sfaturi ascunse (#)}}",
+        "labelHidden": "{count, plural, one {Sfat ascuns} other {Sfaturi ascunse (#)}}",
+        "openHidden": "Sfaturi ascunse pentru {name} ({count})"
       }
     },
     "entityChange": {
@@ -1929,7 +1935,8 @@
         "scheduleInPast": "Alege o oră din viitor.",
         "scheduleOrder": "Sfârșitul trebuie să fie după început.",
         "alreadyStarted": "Acest set de reclame a început deja, așa că ora de început nu mai poate fi schimbată.",
-        "bidNotApplicable": "Acest set de reclame nu are o limită de ofertă sau de cost care poate fi schimbată aici."
+        "bidNotApplicable": "Acest set de reclame nu are o limită de ofertă sau de cost care poate fi schimbată aici.",
+        "deepCopyTooLarge": "Conține prea multe anunțuri pentru a le copia pe toate într-un apel. Copiază fără conținut."
       },
       "schedule": {
         "startTitle": "Schimbă ora de început",
@@ -2106,7 +2113,9 @@
         "startTime": "Ora de început",
         "endTime": "Ora de sfârșit",
         "bidAmount": "Ofertă",
-        "other": "Altă modificare"
+        "other": "Altă modificare",
+        "delete": "Șterge",
+        "duplicate": "Duplică"
       },
       "filter": {
         "label": "Rezultat",
@@ -2187,6 +2196,38 @@
         "providerUnavailable": "Rețeaua nu a putut fi contactată. Încearcă din nou."
       },
       "description": "Modificări făcute prin ChatbotX, plus ce raportează rețeaua de reclame pentru ultimele {days} zile (aceeași modificare poate apărea de două ori)."
+    },
+    "entityStructure": {
+      "cancel": "Anulează",
+      "menu": {
+        "duplicate": "Duplică",
+        "delete": "Șterge"
+      },
+      "delete": {
+        "title": "Șterge definitiv",
+        "description": "{name} · {account}",
+        "loading": "Se verifică ce ar fi șters…",
+        "warning": "Nu se poate anula. Rețeaua de publicitate nu îl poate recupera.",
+        "typeToConfirm": "Scrie numele pentru confirmare: {name}",
+        "confirm": "Șterge",
+        "deleted": "Șters.",
+        "unverified": "Nu am putut confirma. Verifică în rețeaua de publicitate înainte să încerci din nou; nu îl vom șterge de două ori.",
+        "insideCampaign": "Ultima noastră sincronizare a văzut în interior {adSets} {adSetNoun} și {ads} {adNoun}.",
+        "insideAdSet": "Ultima noastră sincronizare a văzut în interior {ads} {adNoun}.",
+        "insideAll": "Tot ce e în interior se șterge și el, inclusiv ce a fost adăugat după ultima noastră sincronizare.",
+        "noAnswer": "Nu am primit niciun răspuns. Este posibil să fi fost șters: verifică în rețeaua de publicitate înainte să încerci din nou."
+      },
+      "duplicate": {
+        "title": "Duplică",
+        "description": "{name} · {account}",
+        "paused": "Copia este creată în pauză, iar numele ei se termină cu „- Copy”. Pornește-o tu când e gata.",
+        "deepCopy": "Copiază și conținutul",
+        "deepCopyTooLarge": "Conține prea mult pentru o singură copiere: rețeaua de publicitate copiază cel mult {max} anunțuri per apel.",
+        "confirm": "Duplică",
+        "created": "Copie creată (în pauză).",
+        "unverified": "Nu am putut confirma. Caută copia în Ads Manager înainte să încerci din nou; nu o vom copia de două ori.",
+        "noAnswer": "Nu am primit niciun răspuns. Este posibil să se fi făcut o copie: caut-o în Ads Manager înainte să încerci din nou."
+      }
     }
   },
   "googleSheets": {

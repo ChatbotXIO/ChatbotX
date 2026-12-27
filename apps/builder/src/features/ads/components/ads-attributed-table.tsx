@@ -379,6 +379,7 @@ export function AdsAttributedTable({
       (row) =>
         entityControls.canSwitch(row) ||
         entityControls.adviceOf(row).length > 0 ||
+        entityControls.hiddenAdviceOf(row).length > 0 ||
         entityControls.resultOf(row) !== undefined,
     )
       ? entityControls

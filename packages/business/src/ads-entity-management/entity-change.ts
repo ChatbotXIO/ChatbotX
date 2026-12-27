@@ -75,7 +75,7 @@ const refusalResult = (
   ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
 })
 
-const admissionCode = (
+export const admissionCode = (
   refusal: Extract<WriteAdmission, { admitted: false }>,
 ): EntityChangeCode =>
   refusal.reason === "workspaceLimit" ? "throttled" : "providerUnavailable"

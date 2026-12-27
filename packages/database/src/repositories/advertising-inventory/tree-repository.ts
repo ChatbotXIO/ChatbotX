@@ -595,6 +595,74 @@ export const advertisingTreeRepository = {
     return counts
   },
 
+  /**
+   * What one object has under it in our copy, by the network's own keys (the
+   * counts `countChildren` gives a list row, without needing our ids): a
+   * campaign counts its ad sets and ads, an ad set its ads, an ad has none.
+   * Objects the network reported deleted are left out. Zero when the object or
+   * its account is not in the copy.
+   */
+  async countChildrenOfObject(
+    input: {
+      workspaceId: string
+      network: AdvertisingNetwork
+      accountKey: string
+      level: TreeLevel
+      key: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<TreeChildCounts> {
+    if (input.level === "ad") {
+      return { adSets: 0, ads: 0 }
+    }
+    const [account] = await tx
+      .select({ id: advertisingAccountModel.id })
+      .from(advertisingAccountModel)
+      .where(
+        and(
+          eq(advertisingAccountModel.workspaceId, input.workspaceId),
+          eq(advertisingAccountModel.network, input.network),
+          eq(advertisingAccountModel.accountKey, input.accountKey),
+        ),
+      )
+      .limit(1)
+    if (!account) {
+      return { adSets: 0, ads: 0 }
+    }
+    const parentTable =
+      input.level === "campaign"
+        ? advertisingCampaignModel
+        : advertisingAdSetModel
+    const parentKey =
+      input.level === "campaign"
+        ? advertisingCampaignModel.campaignKey
+        : advertisingAdSetModel.adSetKey
+    // The parent's id first (unique on account + key), so the child counts use the child indexes.
+    const [parent] = await tx
+      .select({ id: parentTable.id })
+      .from(parentTable)
+      .where(
+        and(
+          eq(parentTable.workspaceId, input.workspaceId),
+          eq(parentTable.advertisingAccountId, account.id),
+          eq(parentKey, input.key),
+        ),
+      )
+      .limit(1)
+    if (!parent) {
+      return { adSets: 0, ads: 0 }
+    }
+    const counts = await advertisingTreeRepository.countChildren(
+      {
+        workspaceId: input.workspaceId,
+        level: input.level,
+        parents: [{ id: parent.id, accountId: account.id }],
+      },
+      tx,
+    )
+    return counts.get(parent.id) ?? { adSets: 0, ads: 0 }
+  },
+
   /** The accounts the tree lists (same rules as its rows): the account filter. */
   async listTreeAccounts(
     input: {

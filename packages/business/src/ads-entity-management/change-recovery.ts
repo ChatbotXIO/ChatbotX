@@ -30,10 +30,22 @@ import {
 } from "./entity-change-rows"
 import { entityChangeSchema } from "./entity-change-schema"
 import {
+  DELETED_VALUE,
+  deleteOutputOf,
+  duplicateOutputOf,
+  isDeletedLive,
+  PRESENT_VALUE,
+} from "./entity-structure-rows"
+import {
+  DELETE_ENTITY_PROCEDURE,
+  DUPLICATE_ENTITY_PROCEDURE,
+} from "./entity-structure-schema"
+import {
   type ObservedObject,
   recordFieldsInInventory,
   recordStatusInInventory,
 } from "./inventory-record"
+import { refreshAccountAfterWrite } from "./refresh-after-write"
 import { updateEntityStatusInputSchema } from "./schema"
 
 /** A request nobody answered for this long is taken by the recovery job (a live call answers within its own timeouts, a few minutes at most). */
@@ -320,6 +332,134 @@ async function recoverEntityChangeRequest(
   return "closed"
 }
 
+const structurePayloadSchema = z.object({
+  network: contactActivityAdProviders,
+  level: adsLevels,
+  id: z.string(),
+  deepCopy: z.boolean().optional(),
+})
+
+/**
+ * Reads back the object of a delete whose answer was lost, and closes it. It
+ * NEVER sends: the object gone from the network's complete list is `applied`
+ * (`recovered`: we cannot say our send did it, so the answer says
+ * `unverified`); still there, or another account, is `unknown`; a failed read
+ * is tried again on a later run until the attempt limit.
+ */
+async function recoverDeleteRequest(
+  request: AdsChangeRequestModel,
+): Promise<"closed" | "retry"> {
+  const { workspaceId } = request
+  const parsed = structurePayloadSchema.safeParse(request.payload)
+  const payload = parsed.success ? parsed.data : null
+  const changes = await adsChangeRepository.listChangesOfRequest({
+    workspaceId,
+    requestId: request.id,
+  })
+  const pending = changes.find(isPending)
+  let retry = false
+  if (payload && pending) {
+    const reader = adsAdapterOf(payload.network)?.readEntityLive
+    const read = reader
+      ? await reader({
+          workspaceId,
+          level: payload.level,
+          id: payload.id,
+          // Gone only means gone from the account the delete was sent to.
+          adAccountId: pending.adAccountKey ?? undefined,
+        }).catch((err: unknown) => {
+          logger.warn(
+            { err, requestId: request.id },
+            "Ads delete recovery: read failed",
+          )
+          return null
+        })
+      : null
+    const settle = (row: AdsChangeRowInput) =>
+      adsChangeRepository.settleChanges({
+        workspaceId,
+        requestId: request.id,
+        rows: [row],
+      })
+    const isGone =
+      (read?.state === "refused" && read.code === "notFound") ||
+      (read?.state === "ok" && isDeletedLive(read.live))
+    if (isGone) {
+      await settle({
+        ...entityUnknownRow(pending, RECOVERED_CODE, DELETED_VALUE),
+        state: "applied",
+      })
+      if (pending.adAccountKey !== null) {
+        await refreshAccountAfterWrite({
+          workspaceId,
+          network: payload.network,
+          adAccountKey: pending.adAccountKey,
+        })
+      }
+    } else if (read?.state === "ok") {
+      await settle(
+        read.live.adAccountId === pending.adAccountKey
+          ? entityUnknownRow(pending, "writeUnconfirmed", PRESENT_VALUE)
+          : entityUnknownRow(pending, "writeUnconfirmed"),
+      )
+    } else if (request.attempts >= RECOVERY_MAX_ATTEMPTS) {
+      await settle(entityUnknownRow(pending, "readBackFailed"))
+    } else {
+      retry = true
+    }
+  }
+  if (retry) {
+    await adsChangeRepository.releaseForRetry({ workspaceId, id: request.id })
+    return "retry"
+  }
+  await adsChangeRepository.finishRequestFromRows({
+    workspaceId,
+    id: request.id,
+    build: (rows) =>
+      deleteOutputOf(
+        payload ?? { network: "meta", level: "campaign", id: "" },
+        rows,
+      ),
+  })
+  return "closed"
+}
+
+/**
+ * Closes a duplicate whose answer was lost. A copy is a create-type call: no
+ * read can tell a copy made by our send from one made by someone else, so
+ * nothing is read or sent and the row stays `unknown`: the answer says
+ * `unverified` ("check Ads Manager for a copy").
+ */
+async function recoverDuplicateRequest(
+  request: AdsChangeRequestModel,
+): Promise<"closed" | "retry"> {
+  const { workspaceId } = request
+  const parsed = structurePayloadSchema.safeParse(request.payload)
+  const payload = parsed.success ? parsed.data : null
+  const changes = await adsChangeRepository.listChangesOfRequest({
+    workspaceId,
+    requestId: request.id,
+  })
+  const pending = changes.find(isPending)
+  if (pending) {
+    await adsChangeRepository.settleChanges({
+      workspaceId,
+      requestId: request.id,
+      rows: [entityUnknownRow(pending, "writeUnconfirmed")],
+    })
+  }
+  await adsChangeRepository.finishRequestFromRows({
+    workspaceId,
+    id: request.id,
+    build: (rows) =>
+      duplicateOutputOf(
+        payload ?? { network: "meta", level: "campaign", id: "" },
+        rows,
+      ),
+  })
+  return "closed"
+}
+
 /** The recovery of each write procedure. */
 const RECOVERIES: Record<
   string,
@@ -327,6 +467,8 @@ const RECOVERIES: Record<
 > = {
   [STATUS_PROCEDURE]: recoverStatusRequest,
   [UPDATE_ENTITY_PROCEDURE]: recoverEntityChangeRequest,
+  [DELETE_ENTITY_PROCEDURE]: recoverDeleteRequest,
+  [DUPLICATE_ENTITY_PROCEDURE]: recoverDuplicateRequest,
 }
 
 /**

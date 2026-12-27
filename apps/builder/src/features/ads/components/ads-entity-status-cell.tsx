@@ -134,7 +134,21 @@ export function AdsEntityStatusCell({
           />
         ) : null}
         <RowResult controls={controls} row={row} />
-        <AdsEntityAdvice advice={controls.adviceOf(row)} name={name} />
+        <AdsEntityAdvice
+          advice={controls.adviceOf(row)}
+          hidden={controls.hiddenAdviceOf(row)}
+          name={name}
+          onHide={
+            controls.canHideAdvice
+              ? (adviceKey) => controls.hideAdvice(row, adviceKey)
+              : undefined
+          }
+          onRestore={
+            controls.canHideAdvice
+              ? (adviceKey) => controls.restoreAdvice(row, adviceKey)
+              : undefined
+          }
+        />
       </span>
     </TableCell>
   )

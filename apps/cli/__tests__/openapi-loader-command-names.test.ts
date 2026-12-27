@@ -1349,3 +1349,28 @@ describe("pathAndMethodToCommandName — ads rename, budget and spend cap", () =
     ])
   })
 })
+
+describe("pathAndMethodToCommandName — ads delete, duplicate and hidden advice", () => {
+  test("the delete has its own command (it was derived `ads:entities:delete`-like otherwise); the rest derive their own", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/{id}", "DELETE"),
+      pathAndMethodToCommandName("/v1/ads/entities/delete-preview", "GET"),
+      pathAndMethodToCommandName("/v1/ads/entities/duplicate", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/dismiss", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/restore", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/dismissed", "GET"),
+    ]
+
+    expect(names).toEqual([
+      "ads:entities",
+      "ads:delete-entity",
+      "ads:entities-delete-preview",
+      "ads:entities-duplicate",
+      "ads:advice-dismiss",
+      "ads:advice-restore",
+      "ads:advice-dismissed",
+    ])
+    expect(new Set(names).size).toBe(names.length)
+  })
+})

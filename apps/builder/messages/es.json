@@ -5295,7 +5295,13 @@
         "title": "Necesita mejoras",
         "openInNetwork": "Abrir en la red publicitaria",
         "source": "Consejos enviados por la red publicitaria, no por nosotros.",
-        "noText": "La red publicitaria no envió ninguna descripción con este consejo."
+        "noText": "La red publicitaria no envió ninguna descripción con este consejo.",
+        "hide": "Ocultar",
+        "restore": "Mostrar de nuevo",
+        "hideFailed": "No se pudo guardar. Inténtalo de nuevo.",
+        "hiddenTitle": "{count, plural, one {Consejo oculto (#)} other {Consejos ocultos (#)}}",
+        "labelHidden": "{count, plural, one {Consejo oculto} other {Consejos ocultos (#)}}",
+        "openHidden": "Consejos ocultos de {name} ({count})"
       }
     },
     "entityChange": {
@@ -5379,7 +5385,8 @@
         "scheduleInPast": "Elige una hora en el futuro.",
         "scheduleOrder": "El fin debe ser posterior al inicio.",
         "alreadyStarted": "Este conjunto de anuncios ya empezó, así que su hora de inicio ya no se puede cambiar.",
-        "bidNotApplicable": "Este conjunto de anuncios no tiene un límite de puja ni de costo que se pueda cambiar aquí."
+        "bidNotApplicable": "Este conjunto de anuncios no tiene un límite de puja ni de costo que se pueda cambiar aquí.",
+        "deepCopyTooLarge": "Contiene demasiados anuncios para copiarlos todos de una vez. Cópialo sin lo que contiene."
       },
       "schedule": {
         "startTitle": "Cambiar hora de inicio",
@@ -5556,7 +5563,9 @@
         "startTime": "Hora de inicio",
         "endTime": "Hora de fin",
         "bidAmount": "Puja",
-        "other": "Otro cambio"
+        "other": "Otro cambio",
+        "delete": "Eliminar",
+        "duplicate": "Duplicar"
       },
       "filter": {
         "label": "Resultado",
@@ -5637,6 +5646,38 @@
         "providerUnavailable": "No se pudo contactar con la red. Inténtalo de nuevo."
       },
       "description": "Cambios hechos desde ChatbotX, más lo que la red publicitaria informa de los últimos {days} días (un mismo cambio puede aparecer dos veces)."
+    },
+    "entityStructure": {
+      "cancel": "Cancelar",
+      "menu": {
+        "duplicate": "Duplicar",
+        "delete": "Eliminar"
+      },
+      "delete": {
+        "title": "Eliminar para siempre",
+        "description": "{name} · {account}",
+        "loading": "Comprobando qué se eliminaría…",
+        "warning": "No se puede deshacer. La red publicitaria no tiene forma de recuperarlo.",
+        "typeToConfirm": "Escribe el nombre para confirmar: {name}",
+        "confirm": "Eliminar",
+        "deleted": "Eliminado.",
+        "unverified": "No pudimos confirmarlo. Revísalo en la red publicitaria antes de volver a intentarlo; no lo eliminaremos dos veces.",
+        "insideCampaign": "Nuestra última sincronización vio {adSets} {adSetNoun} y {ads} {adNoun} dentro.",
+        "insideAdSet": "Nuestra última sincronización vio {ads} {adNoun} dentro.",
+        "insideAll": "Todo lo que contiene también se elimina, incluido lo añadido desde nuestra última sincronización.",
+        "noAnswer": "No recibimos respuesta. Puede que se haya eliminado: revísalo en la red publicitaria antes de volver a intentarlo."
+      },
+      "duplicate": {
+        "title": "Duplicar",
+        "description": "{name} · {account}",
+        "paused": "La copia se crea en pausa y su nombre termina en “- Copy”. Actívala tú cuando esté lista.",
+        "deepCopy": "Copiar también lo que contiene",
+        "deepCopyTooLarge": "Contiene demasiado para copiarlo de una vez: la red publicitaria copia como máximo {max} anuncios por llamada.",
+        "confirm": "Duplicar",
+        "created": "Copia creada (en pausa).",
+        "unverified": "No pudimos confirmarlo. Busca la copia en el Administrador de anuncios antes de volver a intentarlo; no la copiaremos dos veces.",
+        "noAnswer": "No recibimos respuesta. Puede que se haya hecho una copia: busca la copia en el Administrador de anuncios antes de volver a intentarlo."
+      }
     }
   },
   "googleSheets": {

@@ -454,6 +454,81 @@ describe.skipIf(!realDatabaseUrl())("advertising tree repository", () => {
       expect(adSetCounts.get(adSetId)).toEqual({ adSets: 0, ads: 2 })
     }))
 
+  test("the children of one object are counted by the network's own keys, in its account and workspace only", () =>
+    withRolledBackTransaction(db, async (tx) => {
+      const suffix = `k${Date.now()}`
+      const mine = await seedWorkspace(tx, suffix)
+      const other = await seedWorkspace(tx, `${suffix}o`)
+      const accountId = await seedAccount(tx, mine.workspaceId, {
+        accountKey: "act_1",
+      })
+      const otherAccountId = await seedAccount(tx, other.workspaceId, {
+        accountKey: "act_1",
+      })
+      for (const [workspaceId, account] of [
+        [mine.workspaceId, accountId],
+        [other.workspaceId, otherAccountId],
+      ] as const) {
+        const campaignId = await seedCampaign(tx, {
+          workspaceId,
+          accountId: account,
+          key: "c1",
+          name: "C1",
+        })
+        const adSetId = await seedAdSet(tx, {
+          workspaceId,
+          accountId: account,
+          campaignId,
+          campaignKey: "c1",
+          key: "s1",
+        })
+        for (const [key, status] of [
+          ["a1", "active"],
+          ["a2", "deleted"],
+        ] as const) {
+          await seedAd(tx, {
+            workspaceId,
+            accountId: account,
+            campaignId,
+            campaignKey: "c1",
+            adSetId,
+            adSetKey: "s1",
+            key: `${workspaceId}-${key}`,
+            status,
+          })
+        }
+      }
+      const count = (level: "campaign" | "adSet" | "ad", key: string) =>
+        advertisingTreeRepository.countChildrenOfObject(
+          {
+            workspaceId: mine.workspaceId,
+            network: "meta",
+            accountKey: "act_1",
+            level,
+            key,
+          },
+          tx,
+        )
+
+      // Another workspace's rows under the same keys never count; a deleted ad does not.
+      expect(await count("campaign", "c1")).toEqual({ adSets: 1, ads: 1 })
+      expect(await count("adSet", "s1")).toEqual({ adSets: 0, ads: 1 })
+      expect(await count("ad", "a1")).toEqual({ adSets: 0, ads: 0 })
+      expect(await count("campaign", "unknown")).toEqual({ adSets: 0, ads: 0 })
+      expect(
+        await advertisingTreeRepository.countChildrenOfObject(
+          {
+            workspaceId: mine.workspaceId,
+            network: "meta",
+            accountKey: "act_other",
+            level: "campaign",
+            key: "c1",
+          },
+          tx,
+        ),
+      ).toEqual({ adSets: 0, ads: 0 })
+    }))
+
   test("the workspace's account choice narrows a network and a deleted or tombstoned account is never listed", () =>
     withRolledBackTransaction(db, async (tx) => {
       const { workspaceId } = await seedWorkspace(tx, `c${Date.now()}`)

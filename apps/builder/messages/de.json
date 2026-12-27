@@ -5048,7 +5048,13 @@
         "title": "Verbesserung nötig",
         "openInNetwork": "Im Werbenetzwerk öffnen",
         "source": "Hinweise des Werbenetzwerks, nicht von uns.",
-        "noText": "Das Werbenetzwerk hat zu diesem Hinweis keine Beschreibung gesendet."
+        "noText": "Das Werbenetzwerk hat zu diesem Hinweis keine Beschreibung gesendet.",
+        "hide": "Ausblenden",
+        "restore": "Wieder anzeigen",
+        "hideFailed": "Das konnte nicht gespeichert werden. Versuche es erneut.",
+        "hiddenTitle": "{count, plural, one {Ausgeblendeter Tipp (#)} other {Ausgeblendete Tipps (#)}}",
+        "labelHidden": "{count, plural, one {Ausgeblendeter Tipp} other {Ausgeblendete Tipps (#)}}",
+        "openHidden": "Ausgeblendete Tipps für {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Wähle eine Zeit in der Zukunft.",
         "scheduleOrder": "Das Ende muss nach dem Start liegen.",
         "alreadyStarted": "Diese Anzeigengruppe hat bereits begonnen, daher kann ihre Startzeit nicht mehr geändert werden.",
-        "bidNotApplicable": "Diese Anzeigengruppe hat kein Gebotslimit und kein Kostenlimit, das hier geändert werden kann."
+        "bidNotApplicable": "Diese Anzeigengruppe hat kein Gebotslimit und kein Kostenlimit, das hier geändert werden kann.",
+        "deepCopyTooLarge": "Zu viele Anzeigen, um alle in einem Aufruf zu kopieren. Kopiere es ohne den Inhalt."
       },
       "schedule": {
         "startTitle": "Startzeit ändern",
@@ -5309,7 +5316,9 @@
         "startTime": "Startzeit",
         "endTime": "Endzeit",
         "bidAmount": "Gebot",
-        "other": "Andere Änderung"
+        "other": "Andere Änderung",
+        "delete": "Löschen",
+        "duplicate": "Duplizieren"
       },
       "filter": {
         "label": "Ergebnis",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Das Netzwerk war nicht erreichbar. Versuche es erneut."
       },
       "description": "Änderungen über ChatbotX sowie das, was das Werbenetzwerk für die letzten {days} Tage meldet (dieselbe Änderung kann doppelt erscheinen)."
+    },
+    "entityStructure": {
+      "cancel": "Abbrechen",
+      "menu": {
+        "duplicate": "Duplizieren",
+        "delete": "Löschen"
+      },
+      "delete": {
+        "title": "Endgültig löschen",
+        "description": "{name} · {account}",
+        "loading": "Es wird geprüft, was gelöscht würde …",
+        "warning": "Das lässt sich nicht rückgängig machen. Das Werbenetzwerk kann es nicht wiederherstellen.",
+        "typeToConfirm": "Zur Bestätigung den Namen eingeben: {name}",
+        "confirm": "Löschen",
+        "deleted": "Gelöscht.",
+        "unverified": "Wir konnten es nicht bestätigen. Prüfe es im Werbenetzwerk, bevor du es erneut versuchst; wir löschen nicht zweimal.",
+        "insideCampaign": "Unsere letzte Synchronisierung hat darin {adSets} {adSetNoun} und {ads} {adNoun} gesehen.",
+        "insideAdSet": "Unsere letzte Synchronisierung hat darin {ads} {adNoun} gesehen.",
+        "insideAll": "Alles darin wird ebenfalls gelöscht, auch was seit unserer letzten Synchronisierung hinzugekommen ist.",
+        "noAnswer": "Wir haben keine Antwort erhalten. Es wurde möglicherweise gelöscht: Prüfe es im Werbenetzwerk, bevor du es erneut versuchst."
+      },
+      "duplicate": {
+        "title": "Duplizieren",
+        "description": "{name} · {account}",
+        "paused": "Die Kopie wird pausiert angelegt und ihr Name endet auf „- Copy“. Schalte sie selbst ein, wenn sie bereit ist.",
+        "deepCopy": "Auch den Inhalt kopieren",
+        "deepCopyTooLarge": "Zu viel Inhalt für einen Durchgang: Das Werbenetzwerk kopiert höchstens {max} Anzeigen pro Aufruf.",
+        "confirm": "Duplizieren",
+        "created": "Kopie erstellt (pausiert).",
+        "unverified": "Wir konnten es nicht bestätigen. Suche im Werbeanzeigenmanager nach einer Kopie, bevor du es erneut versuchst; wir kopieren nicht zweimal.",
+        "noAnswer": "Wir haben keine Antwort erhalten. Möglicherweise wurde eine Kopie erstellt: Suche im Werbeanzeigenmanager danach, bevor du es erneut versuchst."
+      }
     }
   },
   "googleSheets": {

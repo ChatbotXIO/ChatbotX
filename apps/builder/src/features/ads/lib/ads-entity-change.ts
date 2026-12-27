@@ -1,9 +1,9 @@
 import type { CampaignTreeRow } from "@chatbotx.io/business/ads-campaign-tree/schema"
 import type {
-  EntityChangeCode,
   PreviewChangeOutput,
   SpendGuardRails,
 } from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import type { DuplicateEntityCode } from "@chatbotx.io/business/ads-entity-management/entity-structure-schema"
 
 /** Where a change lands: the amount editors of the dialog. */
 export type AmountKind = "budget" | "spendCap" | "bid"
@@ -28,6 +28,7 @@ export function entityEditsOf(
   now: Date = new Date(),
 ): {
   rename: boolean
+  duplicate: boolean
   budget: boolean
   spendCap: boolean
   startTime: boolean
@@ -44,6 +45,8 @@ export function entityEditsOf(
   const endAt = row.settings?.endAt ?? null
   return {
     rename: isEditable,
+    // A paused copy and (for a superAdmin) the delete: any level of a Meta object that is still there.
+    duplicate: isEditable,
     budget: isEditable && row.level !== "ad" && holdsBudget,
     spendCap: isEditable && row.level === "campaign" && row.settings !== null,
     // The start moves only before it has begun; an end only while it is still ahead (or not set).
@@ -87,7 +90,8 @@ export const ENTITY_CHANGE_CODE_KEYS = {
   scheduleOrder: "ads.entityChange.code.scheduleOrder",
   alreadyStarted: "ads.entityChange.code.alreadyStarted",
   bidNotApplicable: "ads.entityChange.code.bidNotApplicable",
-} as const satisfies Record<EntityChangeCode, string>
+  deepCopyTooLarge: "ads.entityChange.code.deepCopyTooLarge",
+} as const satisfies Record<DuplicateEntityCode, string>
 
 export const WARNING_KEYS = {
   overRatio: "ads.entityChange.warning.overRatio",

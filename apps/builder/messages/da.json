@@ -5048,7 +5048,13 @@
         "title": "Kan forbedres",
         "openInNetwork": "Åbn i annoncenetværket",
         "source": "Råd fra annoncenetværket, ikke fra os.",
-        "noText": "Annoncenetværket sendte ingen beskrivelse med dette råd."
+        "noText": "Annoncenetværket sendte ingen beskrivelse med dette råd.",
+        "hide": "Skjul",
+        "restore": "Vis igen",
+        "hideFailed": "Kunne ikke gemmes. Prøv igen.",
+        "hiddenTitle": "{count, plural, one {Skjult råd (#)} other {Skjulte råd (#)}}",
+        "labelHidden": "{count, plural, one {Skjult råd} other {Skjulte råd (#)}}",
+        "openHidden": "Skjulte råd for {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Vælg et tidspunkt i fremtiden.",
         "scheduleOrder": "Slutningen skal være efter starten.",
         "alreadyStarted": "Dette annoncesæt er allerede startet, så starttidspunktet kan ikke længere ændres.",
-        "bidNotApplicable": "Dette annoncesæt har ingen budgrænse eller omkostningsgrænse, der kan ændres her."
+        "bidNotApplicable": "Dette annoncesæt har ingen budgrænse eller omkostningsgrænse, der kan ændres her.",
+        "deepCopyTooLarge": "Der er for mange annoncer indeni til at kopiere dem alle i ét kald. Kopiér uden det indeni."
       },
       "schedule": {
         "startTitle": "Skift starttidspunkt",
@@ -5309,7 +5316,9 @@
         "startTime": "Starttidspunkt",
         "endTime": "Sluttidspunkt",
         "bidAmount": "Bud",
-        "other": "Anden ændring"
+        "other": "Anden ændring",
+        "delete": "Slet",
+        "duplicate": "Dupliker"
       },
       "filter": {
         "label": "Resultat",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Netværket kunne ikke nås. Prøv igen."
       },
       "description": "Ændringer lavet via ChatbotX plus det, annoncenetværket rapporterer for de seneste {days} dage (samme ændring kan optræde to gange)."
+    },
+    "entityStructure": {
+      "cancel": "Annuller",
+      "menu": {
+        "duplicate": "Dupliker",
+        "delete": "Slet"
+      },
+      "delete": {
+        "title": "Slet permanent",
+        "description": "{name} · {account}",
+        "loading": "Tjekker, hvad der ville blive slettet …",
+        "warning": "Det kan ikke fortrydes. Annoncenetværket kan ikke gendanne det.",
+        "typeToConfirm": "Skriv navnet for at bekræfte: {name}",
+        "confirm": "Slet",
+        "deleted": "Slettet.",
+        "unverified": "Vi kunne ikke bekræfte det. Se efter i annoncenetværket, før du prøver igen; vi sletter det ikke to gange.",
+        "insideCampaign": "Vores seneste synkronisering så {adSets} {adSetNoun} og {ads} {adNoun} indeni.",
+        "insideAdSet": "Vores seneste synkronisering så {ads} {adNoun} indeni.",
+        "insideAll": "Alt indeni slettes også, også det der er tilføjet siden vores seneste synkronisering.",
+        "noAnswer": "Vi fik intet svar. Det kan være slettet: se efter i annoncenetværket, før du prøver igen."
+      },
+      "duplicate": {
+        "title": "Dupliker",
+        "description": "{name} · {account}",
+        "paused": "Kopien oprettes sat på pause, og navnet ender med “- Copy”. Slå den selv til, når den er klar.",
+        "deepCopy": "Kopiér også det indeni",
+        "deepCopyTooLarge": "Der er for meget indeni til at kopiere på én gang: annoncenetværket kopierer højst {max} annoncer pr. kald.",
+        "confirm": "Dupliker",
+        "created": "Kopi oprettet (på pause).",
+        "unverified": "Vi kunne ikke bekræfte det. Se efter en kopi i Ads Manager, før du prøver igen; vi kopierer den ikke to gange.",
+        "noAnswer": "Vi fik intet svar. Der kan være lavet en kopi: se efter i Ads Manager, før du prøver igen."
+      }
     }
   },
   "googleSheets": {

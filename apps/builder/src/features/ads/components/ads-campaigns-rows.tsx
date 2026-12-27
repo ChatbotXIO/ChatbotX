@@ -139,6 +139,7 @@ function NameCell({
           <AdsEntityRowActions
             bid={edits.bid}
             budget={edits.budget}
+            duplicate={edits.duplicate}
             endTime={edits.endTime}
             row={row}
             spendCap={edits.spendCap}

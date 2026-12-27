@@ -7,6 +7,10 @@ import {
   readMetaEntityLive,
   updateMetaEntity,
 } from "../ads-entity-management/meta-entity-change"
+import {
+  deleteMetaEntity,
+  duplicateMetaEntity,
+} from "../ads-entity-management/meta-entity-structure"
 import { readMetaRecommendations } from "../ads-entity-management/meta-recommendations"
 import {
   metaInventoryStatusFields,
@@ -621,6 +625,8 @@ export const metaReportingAdapter = {
   updateEntityStatus: updateMetaEntityStatus,
   updateEntity: updateMetaEntity,
   readEntityLive: readMetaEntityLive,
+  deleteEntity: deleteMetaEntity,
+  duplicateEntity: duplicateMetaEntity,
   readEntityStatuses: readMetaEntityStatuses,
   inventoryStatusFields: metaInventoryStatusFields,
   readRecommendations: readMetaRecommendations,

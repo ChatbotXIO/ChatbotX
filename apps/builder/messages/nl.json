@@ -5048,7 +5048,13 @@
         "title": "Kan beter",
         "openInNetwork": "Openen in het advertentienetwerk",
         "source": "Advies van het advertentienetwerk, niet van ons.",
-        "noText": "Het advertentienetwerk stuurde geen beschrijving mee met dit advies."
+        "noText": "Het advertentienetwerk stuurde geen beschrijving mee met dit advies.",
+        "hide": "Verbergen",
+        "restore": "Weer tonen",
+        "hideFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+        "hiddenTitle": "{count, plural, one {Verborgen advies (#)} other {Verborgen adviezen (#)}}",
+        "labelHidden": "{count, plural, one {Verborgen advies} other {Verborgen adviezen (#)}}",
+        "openHidden": "Verborgen adviezen voor {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Kies een tijdstip in de toekomst.",
         "scheduleOrder": "Het einde moet na de start liggen.",
         "alreadyStarted": "Deze advertentiegroep is al gestart, dus de starttijd kan niet meer worden gewijzigd.",
-        "bidNotApplicable": "Deze advertentiegroep heeft geen biedlimiet of kostenlimiet die hier kan worden gewijzigd."
+        "bidNotApplicable": "Deze advertentiegroep heeft geen biedlimiet of kostenlimiet die hier kan worden gewijzigd.",
+        "deepCopyTooLarge": "Er zitten te veel advertenties in om ze allemaal in één keer te kopiëren. Kopieer zonder de inhoud."
       },
       "schedule": {
         "startTitle": "Starttijd wijzigen",
@@ -5309,7 +5316,9 @@
         "startTime": "Starttijd",
         "endTime": "Eindtijd",
         "bidAmount": "Bod",
-        "other": "Andere wijziging"
+        "other": "Andere wijziging",
+        "delete": "Verwijderen",
+        "duplicate": "Dupliceren"
       },
       "filter": {
         "label": "Resultaat",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Het netwerk was niet bereikbaar. Probeer het opnieuw."
       },
       "description": "Wijzigingen via ChatbotX, plus wat het advertentienetwerk meldt over de afgelopen {days} dagen (dezelfde wijziging kan twee keer voorkomen)."
+    },
+    "entityStructure": {
+      "cancel": "Annuleren",
+      "menu": {
+        "duplicate": "Dupliceren",
+        "delete": "Verwijderen"
+      },
+      "delete": {
+        "title": "Definitief verwijderen",
+        "description": "{name} · {account}",
+        "loading": "Controleren wat er verwijderd wordt…",
+        "warning": "Dit kan niet ongedaan worden gemaakt. Het advertentienetwerk kan het niet terugzetten.",
+        "typeToConfirm": "Typ de naam om te bevestigen: {name}",
+        "confirm": "Verwijderen",
+        "deleted": "Verwijderd.",
+        "unverified": "We konden het niet bevestigen. Kijk in het advertentienetwerk voordat je het opnieuw probeert; we verwijderen het niet twee keer.",
+        "insideCampaign": "Onze laatste synchronisatie zag {adSets} {adSetNoun} en {ads} {adNoun} erin.",
+        "insideAdSet": "Onze laatste synchronisatie zag {ads} {adNoun} erin.",
+        "insideAll": "Alles erin wordt ook verwijderd, ook wat is toegevoegd sinds onze laatste synchronisatie.",
+        "noAnswer": "We kregen geen antwoord. Het is mogelijk verwijderd: kijk in het advertentienetwerk voordat je het opnieuw probeert."
+      },
+      "duplicate": {
+        "title": "Dupliceren",
+        "description": "{name} · {account}",
+        "paused": "De kopie wordt gepauzeerd aangemaakt en de naam eindigt op “- Copy”. Zet hem zelf aan als hij klaar is.",
+        "deepCopy": "Ook de inhoud kopiëren",
+        "deepCopyTooLarge": "Er zit te veel in om in één keer te kopiëren: het advertentienetwerk kopieert maximaal {max} advertenties per aanroep.",
+        "confirm": "Dupliceren",
+        "created": "Kopie gemaakt (gepauzeerd).",
+        "unverified": "We konden het niet bevestigen. Zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert; we kopiëren niet twee keer.",
+        "noAnswer": "We kregen geen antwoord. Er is mogelijk een kopie gemaakt: zoek in Advertentiebeheer naar een kopie voordat je het opnieuw probeert."
+      }
     }
   },
   "googleSheets": {

@@ -308,6 +308,8 @@ export type AdsTrackingLinkModel =
   typeof schema.adsTrackingLinkModel.$inferSelect
 export type AdsCostEntryModel = typeof schema.adsCostEntryModel.$inferSelect
 export type AdsSavedViewModel = typeof schema.adsSavedViewModel.$inferSelect
+export type AdsDismissedAdviceModel =
+  typeof schema.adsDismissedAdviceModel.$inferSelect
 export type AdsChangeRequestModel =
   typeof schema.adsChangeRequestModel.$inferSelect
 export type AdsChangeModel = typeof schema.adsChangeModel.$inferSelect

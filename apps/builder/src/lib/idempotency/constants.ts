@@ -1,3 +1,7 @@
+import {
+  ADS_DELETE_ENTITY_PATH,
+  ADS_DUPLICATE_ENTITY_PATH,
+} from "@/features/ads/lib/api-paths"
 import { AI_FILES_SEARCH_TOKEN_PATH } from "@/features/ai-files/lib/api-paths"
 import { CONTACTS_SEARCH_TOKEN_PATH } from "@/features/contacts/lib/api-paths"
 import {
@@ -56,6 +60,12 @@ export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   // which skip or do not need replay protection.)
   META_BUSINESS_AGENT_TOOLS_PATH,
   META_BUSINESS_AGENT_TOOL_PATH,
+  // The ads delete and duplicate keep their own durable ledger (`AdsChangeRequest`,
+  // scoped to workspace, caller and, for an OAuth client, the person it acts for): the
+  // outer cache is keyed by credential only, so it could replay one workspace's or
+  // person's answer to another.
+  ADS_DELETE_ENTITY_PATH,
+  ADS_DUPLICATE_ENTITY_PATH,
   // Rotation answers with the new signing secret: never stored for 24 hours.
   WEBHOOK_SIGNING_SECRET_ROTATE_PATH,
   // Pasting a Meta dataset ID and access token: the request carries a credential

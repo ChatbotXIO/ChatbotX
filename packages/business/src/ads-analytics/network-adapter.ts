@@ -32,6 +32,11 @@ import type {
   EntityChangeResult,
 } from "../ads-entity-management/entity-change-schema"
 import type {
+  DeleteEntityResult,
+  DuplicateEntityCode,
+  DuplicateEntityResult,
+} from "../ads-entity-management/entity-structure-schema"
+import type {
   EntityRecommendationsResult,
   EntityStatusResult,
   GetEntityRecommendationsInput,
@@ -287,9 +292,49 @@ export type AdsEntityChangeWriter = (
   hooks: AdsEntityChangeHooks,
 ) => Promise<AdsEntityChangeRow>
 
-/** Reads one object live (the preview, and the recovery job: never a send). */
-export type AdsEntityLiveReader = (
+/** What a delete or a duplicate reports as it goes. */
+export type AdsEntityStructureHooks = {
+  /** Called once after the object is resolved to its ad account and before the intent is stored: a refusal sends nothing. */
+  decide?: (account: {
+    adAccountId: string
+  }) => Promise<DuplicateEntityCode | null>
+  /** Called once after the decision to send and before the send. False: the intent could not be stored, nothing is sent. */
+  prepared: (row: { adAccountId: string }) => Promise<boolean>
+}
+
+/** The row of a delete: `deleted` only from the network's own confirmation; `atTarget` on an `unverified` row whose read-back finds the object gone. */
+export type AdsEntityDeleteRow = DeleteEntityResult & {
+  /** The object's name as read just before the send (the audit, never returned). */
+  name: string | null
+  observedAt?: Date
+  atTarget?: boolean
+  /** What the confirmed delete stores in the inventory. */
+  inventory?: Record<string, unknown>
+}
+
+/** The row of a duplicate (a create-type call: no read can tell a copy of ours from another). */
+export type AdsEntityDuplicateRow = DuplicateEntityResult
+
+/** Deletes one object: resolved through the workspace's own accounts, read live, intent stored, ONE send under the object's slot, never retried; an unknown answer is read back, not sent again. */
+export type AdsEntityDeleter = (
   input: EntityChangeScope,
+  hooks: AdsEntityStructureHooks,
+) => Promise<AdsEntityDeleteRow>
+
+/** Copies one object PAUSED. Create-type: sent once and never retried; an unknown answer stays unknown. */
+export type AdsEntityDuplicator = (
+  input: EntityChangeScope & { deepCopy: boolean },
+  hooks: AdsEntityStructureHooks,
+) => Promise<AdsEntityDuplicateRow>
+
+/**
+ * Reads one object live (the preview, and the recovery job: never a send).
+ * `adAccountId` narrows the read to that one account: an object "not found"
+ * then means gone from THAT account, and an account the workspace no longer
+ * reaches is `inventoryUnavailable`, never `notFound`.
+ */
+export type AdsEntityLiveReader = (
+  input: EntityChangeScope & { adAccountId?: string },
 ) => Promise<AdsEntityLiveRead>
 
 /** The network's own advice for the objects, after the same resolution. */
@@ -305,6 +350,8 @@ export type AdsReportingAdapter<ReadLevel> = {
   readEntityStatuses?: AdsStatusReader
   updateEntity?: AdsEntityChangeWriter
   readEntityLive?: AdsEntityLiveReader
+  deleteEntity?: AdsEntityDeleter
+  duplicateEntity?: AdsEntityDuplicator
   /** The inventory columns a status read-back may set for this network (only what its inventory reader reads); default: the own switch only. */
   inventoryStatusFields?: (observed: {
     configuredStatus: string | null

@@ -1213,7 +1213,13 @@
         "title": "需要改进",
         "openInNetwork": "在广告网络中打开",
         "source": "建议来自广告网络，而非我们。",
-        "noText": "广告网络没有为这条建议提供说明。"
+        "noText": "广告网络没有为这条建议提供说明。",
+        "hide": "隐藏",
+        "restore": "重新显示",
+        "hideFailed": "无法保存，请重试。",
+        "hiddenTitle": "{count, plural, one {已隐藏的建议（#）} other {已隐藏的建议（#）}}",
+        "labelHidden": "{count, plural, one {已隐藏的建议} other {已隐藏的建议（#）}}",
+        "openHidden": "{name} 的已隐藏建议（{count}）"
       }
     },
     "entityChange": {
@@ -1297,7 +1303,8 @@
         "scheduleInPast": "请选择一个未来的时间。",
         "scheduleOrder": "结束时间必须晚于开始时间。",
         "alreadyStarted": "此广告组已经开始，因此无法再更改开始时间。",
-        "bidNotApplicable": "此广告组没有可在此处更改的出价上限或成本上限。"
+        "bidNotApplicable": "此广告组没有可在此处更改的出价上限或成本上限。",
+        "deepCopyTooLarge": "其中的广告太多，无法一次全部复制。请不带内容复制。"
       },
       "schedule": {
         "startTitle": "更改开始时间",
@@ -1474,7 +1481,9 @@
         "startTime": "开始时间",
         "endTime": "结束时间",
         "bidAmount": "出价",
-        "other": "其他更改"
+        "other": "其他更改",
+        "delete": "删除",
+        "duplicate": "复制"
       },
       "filter": {
         "label": "结果",
@@ -1555,6 +1564,38 @@
         "providerUnavailable": "无法连接到网络，请重试。"
       },
       "description": "通过 ChatbotX 所做的更改，以及广告网络报告的最近 {days} 天的情况（同一更改可能出现两次）。"
+    },
+    "entityStructure": {
+      "cancel": "取消",
+      "menu": {
+        "duplicate": "复制",
+        "delete": "删除"
+      },
+      "delete": {
+        "title": "永久删除",
+        "description": "{name} · {account}",
+        "loading": "正在检查将被删除的内容…",
+        "warning": "此操作无法撤销，广告网络也无法恢复。",
+        "typeToConfirm": "输入名称以确认：{name}",
+        "confirm": "删除",
+        "deleted": "已删除。",
+        "unverified": "我们无法确认结果。请先在广告网络中查看再重试；我们不会重复删除。",
+        "insideCampaign": "上次同步时看到其中有 {adSets} 个{adSetNoun}和 {ads} 个{adNoun}。",
+        "insideAdSet": "上次同步时看到其中有 {ads} 个{adNoun}。",
+        "insideAll": "其中的所有内容也会被删除，包括上次同步之后新增的内容。",
+        "noAnswer": "我们没有收到响应。它可能已被删除：请先在广告网络中查看再重试。"
+      },
+      "duplicate": {
+        "title": "复制",
+        "description": "{name} · {account}",
+        "paused": "副本将以暂停状态创建，名称以“- Copy”结尾。准备好后请自行开启。",
+        "deepCopy": "同时复制其中的内容",
+        "deepCopyTooLarge": "内容过多，无法一次复制：广告网络每次调用最多复制 {max} 条广告。",
+        "confirm": "复制",
+        "created": "已创建副本（已暂停）。",
+        "unverified": "我们无法确认结果。请先在广告管理工具中查看是否已有副本再重试；我们不会重复复制。",
+        "noAnswer": "我们没有收到响应。可能已创建副本：请先在广告管理工具中查看再重试。"
+      }
     }
   },
   "aiAgent": {

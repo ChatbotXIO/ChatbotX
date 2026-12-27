@@ -5295,7 +5295,13 @@
         "title": "İyileştirme gerekli",
         "openInNetwork": "Reklam ağında aç",
         "source": "Öneriler reklam ağından gelir, bizden değil.",
-        "noText": "Reklam ağı bu öneriyle birlikte açıklama göndermedi."
+        "noText": "Reklam ağı bu öneriyle birlikte açıklama göndermedi.",
+        "hide": "Gizle",
+        "restore": "Tekrar göster",
+        "hideFailed": "Kaydedilemedi. Tekrar deneyin.",
+        "hiddenTitle": "{count, plural, one {Gizli öneri (#)} other {Gizli öneriler (#)}}",
+        "labelHidden": "{count, plural, one {Gizli öneri} other {Gizli öneriler (#)}}",
+        "openHidden": "{name} için gizli öneriler ({count})"
       }
     },
     "entityChange": {
@@ -5379,7 +5385,8 @@
         "scheduleInPast": "Gelecekte bir zaman seçin.",
         "scheduleOrder": "Bitiş, başlangıçtan sonra olmalı.",
         "alreadyStarted": "Bu reklam seti zaten başladı, bu yüzden başlangıç saati artık değiştirilemez.",
-        "bidNotApplicable": "Bu reklam setinde burada değiştirilebilecek bir teklif sınırı veya maliyet sınırı yok."
+        "bidNotApplicable": "Bu reklam setinde burada değiştirilebilecek bir teklif sınırı veya maliyet sınırı yok.",
+        "deepCopyTooLarge": "İçinde tek çağrıda kopyalanamayacak kadar çok reklam var. İçindekiler olmadan kopyalayın."
       },
       "schedule": {
         "startTitle": "Başlangıç saatini değiştir",
@@ -5556,7 +5563,9 @@
         "startTime": "Başlangıç saati",
         "endTime": "Bitiş saati",
         "bidAmount": "Teklif",
-        "other": "Diğer değişiklik"
+        "other": "Diğer değişiklik",
+        "delete": "Sil",
+        "duplicate": "Çoğalt"
       },
       "filter": {
         "label": "Sonuç",
@@ -5637,6 +5646,38 @@
         "providerUnavailable": "Ağa ulaşılamadı. Tekrar deneyin."
       },
       "description": "ChatbotX üzerinden yapılan değişiklikler ve reklam ağının son {days} gün için bildirdikleri (aynı değişiklik iki kez görünebilir)."
+    },
+    "entityStructure": {
+      "cancel": "İptal",
+      "menu": {
+        "duplicate": "Çoğalt",
+        "delete": "Sil"
+      },
+      "delete": {
+        "title": "Kalıcı olarak sil",
+        "description": "{name} · {account}",
+        "loading": "Nelerin silineceği kontrol ediliyor…",
+        "warning": "Bu geri alınamaz. Reklam ağı bunu geri getiremez.",
+        "typeToConfirm": "Onaylamak için adı yazın: {name}",
+        "confirm": "Sil",
+        "deleted": "Silindi.",
+        "unverified": "Doğrulayamadık. Tekrar denemeden önce reklam ağında bakın; iki kez silmeyeceğiz.",
+        "insideCampaign": "Son eşitlememiz içinde {adSets} {adSetNoun} ve {ads} {adNoun} gördü.",
+        "insideAdSet": "Son eşitlememiz içinde {ads} {adNoun} gördü.",
+        "insideAll": "İçindeki her şey de silinir; son eşitlememizden sonra eklenenler dahil.",
+        "noAnswer": "Yanıt alamadık. Silinmiş olabilir: tekrar denemeden önce reklam ağında bakın."
+      },
+      "duplicate": {
+        "title": "Çoğalt",
+        "description": "{name} · {account}",
+        "paused": "Kopya duraklatılmış olarak oluşturulur ve adı “- Copy” ile biter. Hazır olduğunda kendiniz açın.",
+        "deepCopy": "İçindekileri de kopyala",
+        "deepCopyTooLarge": "İçinde tek seferde kopyalanamayacak kadar çok şey var: reklam ağı çağrı başına en fazla {max} reklam kopyalar.",
+        "confirm": "Çoğalt",
+        "created": "Kopya oluşturuldu (duraklatılmış).",
+        "unverified": "Doğrulayamadık. Tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın; iki kez kopyalamayacağız.",
+        "noAnswer": "Yanıt alamadık. Bir kopya oluşturulmuş olabilir: tekrar denemeden önce Reklam Yöneticisi’nde kopyaya bakın."
+      }
     }
   },
   "googleSheets": {

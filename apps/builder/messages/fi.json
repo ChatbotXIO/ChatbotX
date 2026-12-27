@@ -5048,7 +5048,13 @@
         "title": "Parannettavaa",
         "openInNetwork": "Avaa mainosverkostossa",
         "source": "Neuvot tulevat mainosverkostolta, eivät meiltä.",
-        "noText": "Mainosverkosto ei lähettänyt tälle suositukselle kuvausta."
+        "noText": "Mainosverkosto ei lähettänyt tälle suositukselle kuvausta.",
+        "hide": "Piilota",
+        "restore": "Näytä uudelleen",
+        "hideFailed": "Tallennus epäonnistui. Yritä uudelleen.",
+        "hiddenTitle": "{count, plural, one {Piilotettu vinkki (#)} other {Piilotetut vinkit (#)}}",
+        "labelHidden": "{count, plural, one {Piilotettu vinkki} other {Piilotetut vinkit (#)}}",
+        "openHidden": "Piilotetut vinkit: {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Valitse ajankohta tulevaisuudesta.",
         "scheduleOrder": "Lopetuksen on oltava aloituksen jälkeen.",
         "alreadyStarted": "Tämä mainosjoukko on jo alkanut, joten sen aloitusaikaa ei voi enää muuttaa.",
-        "bidNotApplicable": "Tällä mainosjoukolla ei ole tarjousrajaa tai kustannusrajaa, jota voisi muuttaa täällä."
+        "bidNotApplicable": "Tällä mainosjoukolla ei ole tarjousrajaa tai kustannusrajaa, jota voisi muuttaa täällä.",
+        "deepCopyTooLarge": "Sisällä on liikaa mainoksia kopioitavaksi kaikki kerralla. Kopioi ilman sisältöä."
       },
       "schedule": {
         "startTitle": "Muuta aloitusaikaa",
@@ -5309,7 +5316,9 @@
         "startTime": "Aloitusaika",
         "endTime": "Lopetusaika",
         "bidAmount": "Tarjous",
-        "other": "Muu muutos"
+        "other": "Muu muutos",
+        "delete": "Poista",
+        "duplicate": "Monista"
       },
       "filter": {
         "label": "Tulos",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Verkostoon ei saatu yhteyttä. Yritä uudelleen."
       },
       "description": "ChatbotXin kautta tehdyt muutokset sekä mainosverkoston raportoima viimeisten {days} päivän ajalta (sama muutos voi näkyä kahdesti)."
+    },
+    "entityStructure": {
+      "cancel": "Peruuta",
+      "menu": {
+        "duplicate": "Monista",
+        "delete": "Poista"
+      },
+      "delete": {
+        "title": "Poista pysyvästi",
+        "description": "{name} · {account}",
+        "loading": "Tarkistetaan, mitä poistettaisiin…",
+        "warning": "Tätä ei voi perua. Mainosverkosto ei voi palauttaa sitä.",
+        "typeToConfirm": "Vahvista kirjoittamalla nimi: {name}",
+        "confirm": "Poista",
+        "deleted": "Poistettu.",
+        "unverified": "Emme voineet vahvistaa sitä. Tarkista mainosverkostosta ennen kuin yrität uudelleen; emme poista sitä kahdesti.",
+        "insideCampaign": "Viimeisin synkronointimme näki sen sisällä {adSets} {adSetNoun} ja {ads} {adNoun}.",
+        "insideAdSet": "Viimeisin synkronointimme näki sen sisällä {ads} {adNoun}.",
+        "insideAll": "Kaikki sen sisällä oleva poistetaan myös, myös viimeisimmän synkronoinnin jälkeen lisätty.",
+        "noAnswer": "Emme saaneet vastausta. Se on voitu poistaa: tarkista mainosverkostosta ennen kuin yrität uudelleen."
+      },
+      "duplicate": {
+        "title": "Monista",
+        "description": "{name} · {account}",
+        "paused": "Kopio luodaan keskeytettynä ja sen nimi päättyy “- Copy”. Ota se itse käyttöön, kun se on valmis.",
+        "deepCopy": "Kopioi myös sisältö",
+        "deepCopyTooLarge": "Sisältöä on liikaa kopioitavaksi kerralla: mainosverkosto kopioi enintään {max} mainosta kutsua kohden.",
+        "confirm": "Monista",
+        "created": "Kopio luotu (keskeytetty).",
+        "unverified": "Emme voineet vahvistaa sitä. Etsi kopiota Ads Managerista ennen kuin yrität uudelleen; emme kopioi sitä kahdesti.",
+        "noAnswer": "Emme saaneet vastausta. Kopio on voitu tehdä: etsi sitä Ads Managerista ennen kuin yrität uudelleen."
+      }
     }
   },
   "googleSheets": {

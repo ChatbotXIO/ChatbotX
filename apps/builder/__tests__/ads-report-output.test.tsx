@@ -21,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   updateViewPreferences: vi.fn(),
   updateEntityStatus: vi.fn(),
   getEntityRecommendations: vi.fn(),
+  listDismissedAdvice: vi.fn(),
+  dismissAdvice: vi.fn(),
+  restoreAdvice: vi.fn(),
   saveBlob: vi.fn(),
   toastError: vi.fn(),
 }))
@@ -58,6 +61,9 @@ vi.mock("@/lib/orpc/orpc", () => ({
       updateViewPreferences: mocks.updateViewPreferences,
       updateEntityStatus: mocks.updateEntityStatus,
       getEntityRecommendations: mocks.getEntityRecommendations,
+      listDismissedAdvice: mocks.listDismissedAdvice,
+      dismissAdvice: mocks.dismissAdvice,
+      restoreAdvice: mocks.restoreAdvice,
     },
   },
 }))
@@ -87,6 +93,7 @@ beforeEach(() => {
   vi.stubGlobal("PointerEvent", MouseEvent)
   vi.resetAllMocks()
   mocks.getEntityRecommendations.mockResolvedValue({ results: [] })
+  mocks.listDismissedAdvice.mockResolvedValue({ dismissed: [] })
   mocks.getViewPreferences.mockResolvedValue({
     columns: null,
     overviewCards: null,

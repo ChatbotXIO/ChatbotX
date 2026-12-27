@@ -39,6 +39,8 @@ export const HEAVY_WORKSPACE_TABLES = [
   // Saved Campaigns views have no count cap (shared ones come from the API),
   // so they drain here in bounded keyset slices instead of the final cascade.
   "AdsSavedView",
+  // Hidden network advice has no count cap either: drained in bounded slices.
+  "AdsDismissedAdvice",
   // Write history (Stage 3): changes before the requests they belong to.
   "AdsChange",
   "AdsChangeRequest",

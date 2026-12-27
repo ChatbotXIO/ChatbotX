@@ -64,6 +64,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "DELETE",
+    "operationId": "ads.deleteEntity",
+    "path": "/v1/ads/entities/{id}",
+  },
+  {
+    "method": "DELETE",
     "operationId": "ads.deleteRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -91,6 +96,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectTikTokAds",
     "path": "/v1/ads/tiktok-connection",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.dismissAdvice",
+    "path": "/v1/ads/advice/dismiss",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.duplicateEntity",
+    "path": "/v1/ads/entities/duplicate",
   },
   {
     "method": "GET",
@@ -274,6 +289,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listDismissedAdvice",
+    "path": "/v1/ads/advice/dismissed",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listNetworkChanges",
     "path": "/v1/ads/network-changes",
   },
@@ -328,6 +348,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/entities/preview",
   },
   {
+    "method": "GET",
+    "operationId": "ads.previewDeleteEntity",
+    "path": "/v1/ads/entities/delete-preview",
+  },
+  {
     "method": "POST",
     "operationId": "ads.publishCampaign",
     "path": "/v1/ads/campaigns/{id}/publish",
@@ -346,6 +371,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.removeCreatedParts",
     "path": "/v1/ads/create-requests/{requestId}/remove-parts",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.restoreAdvice",
+    "path": "/v1/ads/advice/restore",
   },
   {
     "method": "POST",

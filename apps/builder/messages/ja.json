@@ -5048,7 +5048,13 @@
         "title": "改善が必要",
         "openInNetwork": "広告ネットワークで開く",
         "source": "提案は広告ネットワークによるもので、当社のものではありません。",
-        "noText": "広告ネットワークはこの提案に説明を付けていません。"
+        "noText": "広告ネットワークはこの提案に説明を付けていません。",
+        "hide": "非表示",
+        "restore": "再表示",
+        "hideFailed": "保存できませんでした。もう一度お試しください。",
+        "hiddenTitle": "{count, plural, one {非表示のアドバイス（#）} other {非表示のアドバイス（#）}}",
+        "labelHidden": "{count, plural, one {非表示のアドバイス} other {非表示のアドバイス（#）}}",
+        "openHidden": "{name}の非表示のアドバイス（{count}）"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "未来の日時を選んでください。",
         "scheduleOrder": "終了は開始より後にしてください。",
         "alreadyStarted": "この広告セットはすでに開始しているため、開始日時は変更できません。",
-        "bidNotApplicable": "この広告セットには、ここで変更できる入札上限やコスト上限がありません。"
+        "bidNotApplicable": "この広告セットには、ここで変更できる入札上限やコスト上限がありません。",
+        "deepCopyTooLarge": "中の広告が多すぎて1回ではすべてコピーできません。中身なしでコピーしてください。"
       },
       "schedule": {
         "startTitle": "開始日時を変更",
@@ -5309,7 +5316,9 @@
         "startTime": "開始日時",
         "endTime": "終了日時",
         "bidAmount": "入札",
-        "other": "その他の変更"
+        "other": "その他の変更",
+        "delete": "削除",
+        "duplicate": "複製"
       },
       "filter": {
         "label": "結果",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "ネットワークに接続できませんでした。もう一度お試しください。"
       },
       "description": "ChatbotX から行った変更と、広告ネットワークが報告する過去{days}日間の内容です（同じ変更が2回表示されることがあります）。"
+    },
+    "entityStructure": {
+      "cancel": "キャンセル",
+      "menu": {
+        "duplicate": "複製",
+        "delete": "削除"
+      },
+      "delete": {
+        "title": "完全に削除",
+        "description": "{name} · {account}",
+        "loading": "削除される内容を確認しています…",
+        "warning": "元に戻せません。広告ネットワークでも復元できません。",
+        "typeToConfirm": "確認のため名前を入力してください：{name}",
+        "confirm": "削除",
+        "deleted": "削除しました。",
+        "unverified": "確認できませんでした。もう一度試す前に広告ネットワークで確認してください。二重には削除しません。",
+        "insideCampaign": "前回の同期では、中に{adSets}{adSetNoun}と{ads}{adNoun}が見えていました。",
+        "insideAdSet": "前回の同期では、中に{ads}{adNoun}が見えていました。",
+        "insideAll": "中身もすべて削除されます。前回の同期以降に追加されたものも含みます。",
+        "noAnswer": "応答がありませんでした。削除された可能性があります。もう一度試す前に広告ネットワークで確認してください。"
+      },
+      "duplicate": {
+        "title": "複製",
+        "description": "{name} · {account}",
+        "paused": "コピーは一時停止の状態で作成され、名前の末尾に「- Copy」が付きます。準備ができたら自分でオンにしてください。",
+        "deepCopy": "中身もコピーする",
+        "deepCopyTooLarge": "中身が多すぎて一度にコピーできません。広告ネットワークは1回につき最大{max}件の広告までコピーします。",
+        "confirm": "複製",
+        "created": "コピーを作成しました（一時停止中）。",
+        "unverified": "確認できませんでした。もう一度試す前に広告マネージャでコピーがないか確認してください。二重にはコピーしません。",
+        "noAnswer": "応答がありませんでした。コピーが作成された可能性があります。もう一度試す前に広告マネージャで確認してください。"
+      }
     }
   },
   "googleSheets": {

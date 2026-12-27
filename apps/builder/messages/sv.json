@@ -3366,7 +3366,13 @@
         "title": "Behöver förbättras",
         "openInNetwork": "Öppna i annonsnätverket",
         "source": "Råd från annonsnätverket, inte från oss.",
-        "noText": "Annonsnätverket skickade ingen beskrivning med det här rådet."
+        "noText": "Annonsnätverket skickade ingen beskrivning med det här rådet.",
+        "hide": "Dölj",
+        "restore": "Visa igen",
+        "hideFailed": "Det gick inte att spara. Försök igen.",
+        "hiddenTitle": "{count, plural, one {Dold rekommendation (#)} other {Dolda rekommendationer (#)}}",
+        "labelHidden": "{count, plural, one {Dold rekommendation} other {Dolda rekommendationer (#)}}",
+        "openHidden": "Dolda rekommendationer för {name} ({count})"
       }
     },
     "entityChange": {
@@ -3450,7 +3456,8 @@
         "scheduleInPast": "Välj en tid i framtiden.",
         "scheduleOrder": "Slutet måste vara efter starten.",
         "alreadyStarted": "Den här annonsgruppen har redan startat, så starttiden kan inte längre ändras.",
-        "bidNotApplicable": "Den här annonsgruppen har ingen budgräns eller kostnadsgräns som kan ändras här."
+        "bidNotApplicable": "Den här annonsgruppen har ingen budgräns eller kostnadsgräns som kan ändras här.",
+        "deepCopyTooLarge": "Det finns för många annonser inuti för att kopiera alla i ett anrop. Kopiera utan innehållet."
       },
       "schedule": {
         "startTitle": "Ändra starttid",
@@ -3627,7 +3634,9 @@
         "startTime": "Starttid",
         "endTime": "Sluttid",
         "bidAmount": "Bud",
-        "other": "Annan ändring"
+        "other": "Annan ändring",
+        "delete": "Ta bort",
+        "duplicate": "Duplicera"
       },
       "filter": {
         "label": "Resultat",
@@ -3708,6 +3717,38 @@
         "providerUnavailable": "Nätverket kunde inte nås. Försök igen."
       },
       "description": "Ändringar gjorda via ChatbotX plus vad annonsnätverket rapporterar för de senaste {days} dagarna (samma ändring kan visas två gånger)."
+    },
+    "entityStructure": {
+      "cancel": "Avbryt",
+      "menu": {
+        "duplicate": "Duplicera",
+        "delete": "Ta bort"
+      },
+      "delete": {
+        "title": "Ta bort permanent",
+        "description": "{name} · {account}",
+        "loading": "Kontrollerar vad som skulle tas bort …",
+        "warning": "Det går inte att ångra. Annonsnätverket kan inte återställa det.",
+        "typeToConfirm": "Skriv namnet för att bekräfta: {name}",
+        "confirm": "Ta bort",
+        "deleted": "Borttaget.",
+        "unverified": "Vi kunde inte bekräfta det. Titta i annonsnätverket innan du försöker igen; vi tar inte bort det två gånger.",
+        "insideCampaign": "Vår senaste synkronisering såg {adSets} {adSetNoun} och {ads} {adNoun} inuti.",
+        "insideAdSet": "Vår senaste synkronisering såg {ads} {adNoun} inuti.",
+        "insideAll": "Allt inuti tas också bort, även det som lagts till sedan vår senaste synkronisering.",
+        "noAnswer": "Vi fick inget svar. Det kan ha tagits bort: titta i annonsnätverket innan du försöker igen."
+      },
+      "duplicate": {
+        "title": "Duplicera",
+        "description": "{name} · {account}",
+        "paused": "Kopian skapas pausad och namnet slutar på ”- Copy”. Slå på den själv när den är klar.",
+        "deepCopy": "Kopiera även innehållet",
+        "deepCopyTooLarge": "Det är för mycket innehåll för en gång: annonsnätverket kopierar högst {max} annonser per anrop.",
+        "confirm": "Duplicera",
+        "created": "Kopia skapad (pausad).",
+        "unverified": "Vi kunde inte bekräfta det. Leta efter en kopia i Annonshanteraren innan du försöker igen; vi kopierar inte två gånger.",
+        "noAnswer": "Vi fick inget svar. En kopia kan ha skapats: leta i Annonshanteraren innan du försöker igen."
+      }
     }
   },
   "facebookCommentAutomation": {

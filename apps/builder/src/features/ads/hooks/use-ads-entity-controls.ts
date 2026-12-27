@@ -10,7 +10,12 @@ import {
   MAX_ENTITY_IDS,
 } from "@chatbotx.io/business/ads-entity-management/schema"
 import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
-import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
@@ -48,6 +53,14 @@ function chunksOf(
     })),
   )
 }
+
+/** One hidden advice item of one object, as a lookup key (ids of different networks can be equal). */
+const dismissedKeyOf = (
+  network: string,
+  level: string,
+  id: string,
+  adviceKey: string,
+) => `${network}:${level}:${id}:${adviceKey}`
 
 /** Seconds left until `until`, or 0. */
 const secondsLeft = (until: number | null, now: number): number =>
@@ -197,6 +210,50 @@ export function useAdsEntityControls(input: {
     }
   }
 
+  // Advice the workspace hid (our own hide, nothing is sent to the network).
+  const dismissedQuery = useQuery(
+    orpc.adsAPI.listDismissedAdvice.queryOptions({
+      input: { workspaceId },
+      enabled: adviceRows.length > 0,
+    }),
+  )
+  const dismissedKeys = new Set(
+    dismissedQuery.data?.dismissed.map((entry) =>
+      dismissedKeyOf(entry.network, entry.level, entry.id, entry.adviceKey),
+    ),
+  )
+  const refreshDismissed = () =>
+    queryClient.invalidateQueries({
+      queryKey: orpc.adsAPI.listDismissedAdvice.key(),
+    })
+  const hideMutation = useMutation(
+    orpc.adsAPI.dismissAdvice.mutationOptions({
+      onSettled: refreshDismissed,
+      onError: () => toast.error(t("ads.entity.advice.hideFailed")),
+    }),
+  )
+  const restoreMutation = useMutation(
+    orpc.adsAPI.restoreAdvice.mutationOptions({
+      onSettled: refreshDismissed,
+      onError: () => toast.error(t("ads.entity.advice.hideFailed")),
+    }),
+  )
+  const isHidden = (row: AttributedAdsRow, item: EntityRecommendation) => {
+    const id = entityIdOf(row, level)
+    return (
+      row.network !== null &&
+      id !== null &&
+      item.type !== null &&
+      dismissedKeys.has(dismissedKeyOf(row.network, level, id, item.type))
+    )
+  }
+  const adviceTarget = (row: AttributedAdsRow, adviceKey: string) => {
+    const id = entityIdOf(row, level)
+    return row.network && id
+      ? { workspaceId, network: row.network, level, id, adviceKey }
+      : null
+  }
+
   // When each network's statuses in the report were read (epoch ms).
   const networkReadAt = new Map(
     report?.networkCoverage.flatMap((entry) =>
@@ -232,9 +289,31 @@ export function useAdsEntityControls(input: {
     resultOf: (row: AttributedAdsRow) => results.get(row.key),
     secondsToWait: (row: AttributedAdsRow): number =>
       secondsLeft(results.get(row.key)?.waitUntil ?? null, now),
+    /** The advice the workspace has not hidden. */
     adviceOf: (row: AttributedAdsRow): EntityRecommendation[] => {
       const id = entityIdOf(row, level)
-      return id === null ? [] : (advice.get(`${row.network}:${id}`) ?? [])
+      const all = id === null ? [] : (advice.get(`${row.network}:${id}`) ?? [])
+      return all.filter((item) => !isHidden(row, item))
+    },
+    /** The advice the workspace hid, kept to be shown again. */
+    hiddenAdviceOf: (row: AttributedAdsRow): EntityRecommendation[] => {
+      const id = entityIdOf(row, level)
+      const all = id === null ? [] : (advice.get(`${row.network}:${id}`) ?? [])
+      return all.filter((item) => isHidden(row, item))
+    },
+    /** Hiding and showing advice again is for a member allowed to change ads. */
+    canHideAdvice: canManage,
+    hideAdvice: (row: AttributedAdsRow, adviceKey: string) => {
+      const target = adviceTarget(row, adviceKey)
+      if (target) {
+        hideMutation.mutate(target)
+      }
+    },
+    restoreAdvice: (row: AttributedAdsRow, adviceKey: string) => {
+      const target = adviceTarget(row, adviceKey)
+      if (target) {
+        restoreMutation.mutate(target)
+      }
     },
     isSelected: (row: AttributedAdsRow) => selected.has(row.key),
     /** False when 50 rows are chosen already: no 51st. */

@@ -5048,7 +5048,13 @@
         "title": "Da migliorare",
         "openInNetwork": "Apri nella rete pubblicitaria",
         "source": "Consigli inviati dalla rete pubblicitaria, non da noi.",
-        "noText": "La rete pubblicitaria non ha inviato alcuna descrizione con questo consiglio."
+        "noText": "La rete pubblicitaria non ha inviato alcuna descrizione con questo consiglio.",
+        "hide": "Nascondi",
+        "restore": "Mostra di nuovo",
+        "hideFailed": "Impossibile salvare. Riprova.",
+        "hiddenTitle": "{count, plural, one {Suggerimento nascosto (#)} other {Suggerimenti nascosti (#)}}",
+        "labelHidden": "{count, plural, one {Suggerimento nascosto} other {Suggerimenti nascosti (#)}}",
+        "openHidden": "Suggerimenti nascosti per {name} ({count})"
       }
     },
     "entityChange": {
@@ -5132,7 +5138,8 @@
         "scheduleInPast": "Scegli un orario nel futuro.",
         "scheduleOrder": "La fine deve essere dopo l’inizio.",
         "alreadyStarted": "Questo gruppo di inserzioni è già iniziato, quindi l’ora di inizio non può più essere modificata.",
-        "bidNotApplicable": "Questo gruppo di inserzioni non ha un limite di offerta o di costo modificabile qui."
+        "bidNotApplicable": "Questo gruppo di inserzioni non ha un limite di offerta o di costo modificabile qui.",
+        "deepCopyTooLarge": "Contiene troppi annunci per copiarli tutti in una chiamata. Copialo senza il contenuto."
       },
       "schedule": {
         "startTitle": "Modifica ora di inizio",
@@ -5309,7 +5316,9 @@
         "startTime": "Ora di inizio",
         "endTime": "Ora di fine",
         "bidAmount": "Offerta",
-        "other": "Altra modifica"
+        "other": "Altra modifica",
+        "delete": "Elimina",
+        "duplicate": "Duplica"
       },
       "filter": {
         "label": "Risultato",
@@ -5390,6 +5399,38 @@
         "providerUnavailable": "Impossibile raggiungere la rete. Riprova."
       },
       "description": "Modifiche fatte da ChatbotX, più ciò che la rete pubblicitaria segnala negli ultimi {days} giorni (la stessa modifica può comparire due volte)."
+    },
+    "entityStructure": {
+      "cancel": "Annulla",
+      "menu": {
+        "duplicate": "Duplica",
+        "delete": "Elimina"
+      },
+      "delete": {
+        "title": "Elimina definitivamente",
+        "description": "{name} · {account}",
+        "loading": "Controllo di cosa verrebbe eliminato…",
+        "warning": "Non si può annullare. La rete pubblicitaria non può ripristinarlo.",
+        "typeToConfirm": "Digita il nome per confermare: {name}",
+        "confirm": "Elimina",
+        "deleted": "Eliminato.",
+        "unverified": "Non siamo riusciti a confermarlo. Controlla nella rete pubblicitaria prima di riprovare; non lo elimineremo due volte.",
+        "insideCampaign": "La nostra ultima sincronizzazione ha visto al suo interno {adSets} {adSetNoun} e {ads} {adNoun}.",
+        "insideAdSet": "La nostra ultima sincronizzazione ha visto al suo interno {ads} {adNoun}.",
+        "insideAll": "Viene eliminato anche tutto ciò che contiene, compreso ciò che è stato aggiunto dopo la nostra ultima sincronizzazione.",
+        "noAnswer": "Non abbiamo ricevuto risposta. Potrebbe essere stato eliminato: controlla nella rete pubblicitaria prima di riprovare."
+      },
+      "duplicate": {
+        "title": "Duplica",
+        "description": "{name} · {account}",
+        "paused": "La copia viene creata in pausa e il nome termina con “- Copy”. Attivala tu quando è pronta.",
+        "deepCopy": "Copia anche il contenuto",
+        "deepCopyTooLarge": "Contiene troppo per una sola copia: la rete pubblicitaria copia al massimo {max} annunci per chiamata.",
+        "confirm": "Duplica",
+        "created": "Copia creata (in pausa).",
+        "unverified": "Non siamo riusciti a confermarlo. Cerca la copia in Gestione inserzioni prima di riprovare; non la copieremo due volte.",
+        "noAnswer": "Non abbiamo ricevuto risposta. Potrebbe essere stata creata una copia: cercala in Gestione inserzioni prima di riprovare."
+      }
     }
   },
   "googleSheets": {
