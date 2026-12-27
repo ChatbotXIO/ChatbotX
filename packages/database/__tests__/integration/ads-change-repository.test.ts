@@ -272,6 +272,47 @@ describe.skipIf(!realDatabaseUrl())("ads change repository", () => {
     })
   })
 
+  test("the history filters by stored field and by who made the change", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { workspaceId } = await seedWorkspace(tx)
+      const claimed = await claim(tx, workspaceId, null)
+      if (claimed.kind !== "claimed") {
+        throw new Error("expected a claim")
+      }
+      await adsChangeRepository.settleChanges(
+        {
+          workspaceId,
+          requestId: claimed.request.id,
+          rows: [
+            row(0, { state: "applied", code: null, field: "dailyBudget" }),
+            row(1, { state: "applied", code: null, field: "lifetimeBudget" }),
+            row(2, { state: "applied", code: null, field: "endTime" }),
+          ],
+        },
+        tx,
+      )
+      const budgets = await adsChangeRepository.listChanges(
+        { workspaceId, limit: 10, fields: ["dailyBudget", "lifetimeBudget"] },
+        tx,
+      )
+      const byToken = await adsChangeRepository.listChanges(
+        { workspaceId, limit: 10, actorKind: "token", actorId: "api-token:1" },
+        tx,
+      )
+      const byOther = await adsChangeRepository.listChanges(
+        { workspaceId, limit: 10, actorKind: "member", actorId: "999" },
+        tx,
+      )
+
+      expect(budgets.map((change) => change.field).sort()).toEqual([
+        "dailyBudget",
+        "lifetimeBudget",
+      ])
+      expect(byToken).toHaveLength(3)
+      expect(byOther).toHaveLength(0)
+    })
+  })
+
   test("a page of the history is newest first, filtered, and the cursor neither repeats nor skips rows", async () => {
     await withRolledBackTransaction(db, async (tx) => {
       const { workspaceId } = await seedWorkspace(tx)

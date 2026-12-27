@@ -175,7 +175,12 @@ const render = async () => {
   act(() => {
     root.render(
       <QueryClientProvider client={queryClient}>
-        <AdsCampaignsView canManage workspaceId="w1" />
+        <AdsCampaignsView
+          canManage
+          canSeeActors={false}
+          userId="u1"
+          workspaceId="w1"
+        />
       </QueryClientProvider>,
     )
   })
@@ -283,7 +288,12 @@ describe("AdsCampaignsView states", () => {
     act(() => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <AdsCampaignsView canManage workspaceId="w1" />
+          <AdsCampaignsView
+            canManage
+            canSeeActors={false}
+            userId="u1"
+            workspaceId="w1"
+          />
         </QueryClientProvider>,
       )
     })

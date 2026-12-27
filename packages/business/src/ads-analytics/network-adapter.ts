@@ -204,8 +204,17 @@ export type AdsEntityLive = {
     amount: string
     remaining: string | null
   } | null
+  /** An ad set that holds no budget itself (campaign budget optimization): the campaign's budget, `null` when the campaign holds none either, `unknown` when the campaign could not be read. Always null for other levels and for an object with its own budget. */
+  inheritedBudget:
+    | { period: "daily" | "lifetime"; amount: string; remaining: string | null }
+    | "unknown"
+    | null
   /** Campaign only: the cap, null when none. */
   spendCap: string | null
+  /** Ad set only: when it starts and ends, as UTC text to the second (`2026-12-30T03:00:00Z`); null when the network did not say or it has no end. */
+  schedule: { startAt: string | null; endAt: string | null }
+  /** Ad set only: its bid cap or target cost in major units (null when it has none) and the network's strategy word for it (null when the ad set carries none). */
+  bid: { amount: string | null; strategy: string | null }
   /** The least a lowered lifetime budget may be (the network's own floor over what is spent); null when not known or not applicable. */
   minimumBudget: string | null
   /** Whole active days left of a lifetime budget (at least 1, from today or its start to its end); null when it is not one or its end is unknown. */

@@ -121,7 +121,10 @@ type Raw = {
   lifetime?: number
   remaining?: number
   spendCap?: number
+  startTime?: string
   endTime?: string
+  bidMinor?: number
+  bidStrategy?: string
 }
 /** Meta's objects as they stand now, in minor units; `update` mutates them like Meta would. */
 const campaigns = new Map<string, Raw>()
@@ -150,10 +153,10 @@ const listOf = (objects: Map<string, Raw>) => ({
     budget: budgetOf(raw),
     spendCapMinor: raw.spendCap ?? null,
     campaignId: "100",
-    startTime: null,
+    startTime: raw.startTime ?? null,
     endTime: raw.endTime ?? null,
-    bidStrategy: null,
-    bidAmountMinor: null,
+    bidStrategy: raw.bidStrategy ?? null,
+    bidAmountMinor: raw.bidMinor ?? null,
   })),
   truncated: false,
 })
@@ -164,7 +167,24 @@ const applyUpdate = (input: {
 }) => {
   const raw = campaigns.get(input.objectId) ?? adSets.get(input.objectId)
   if (raw) {
-    const { name, daily_budget, lifetime_budget, spend_cap } = input.update
+    const {
+      name,
+      daily_budget,
+      lifetime_budget,
+      spend_cap,
+      start_time,
+      end_time,
+      bid_amount,
+    } = input.update
+    if (start_time !== undefined) {
+      raw.startTime = new Date(start_time).toISOString()
+    }
+    if (end_time !== undefined) {
+      raw.endTime = new Date(end_time).toISOString()
+    }
+    if (bid_amount !== undefined) {
+      raw.bidMinor = Number(bid_amount)
+    }
     if (name !== undefined) {
       raw.name = name
     }
@@ -895,5 +915,352 @@ describe("hardening", () => {
       warningRatio: "3",
       maximums: { VND: "2000000", USD: null },
     })
+  })
+})
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const inDays = (days: number) =>
+  `${new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 19)}Z`
+
+describe("schedule", () => {
+  test("moves the end of an ad set: one send in Meta's ISO spelling, read back, history and inventory", async () => {
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      startTime: inDays(-3),
+      endTime: inDays(10),
+    })
+    const at = inDays(20)
+
+    const { seen, result } = await previewAndApply(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at }),
+    )
+
+    expect(seen).toMatchObject({ field: "endTime", target: at })
+    expect(result).toMatchObject({
+      outcome: "updated",
+      field: "endTime",
+      before: inDays(10),
+      after: at,
+    })
+    expect(meta.update).toHaveBeenCalledTimes(1)
+    expect(meta.update.mock.calls[0]?.[0]).toMatchObject({
+      objectId: "200",
+      update: { end_time: at.replace("Z", "+0000") },
+    })
+    expect(changeFake.requests[0]?.rows.get(0)).toMatchObject({
+      field: "endTime",
+      target: at,
+      observed: at,
+      state: "applied",
+    })
+    expect(recordFieldsInInventory).toHaveBeenCalledTimes(1)
+  })
+
+  test("moves the start of an ad set that has not started yet", async () => {
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      startTime: inDays(2),
+      endTime: inDays(30),
+    })
+    const at = inDays(5)
+
+    const { result } = await previewAndApply(
+      AD_SET,
+      change({ kind: "schedule", edge: "start", at }),
+    )
+
+    expect(result).toMatchObject({ outcome: "updated", field: "startTime" })
+    expect(meta.update.mock.calls[0]?.[0].update).toEqual({
+      start_time: at.replace("Z", "+0000"),
+    })
+  })
+
+  test("the start of an ad set that already started is refused before anything is sent", async () => {
+    adSets.set("200", { name: "Hanoi", daily: 5000, startTime: inDays(-1) })
+
+    const seen = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "start", at: inDays(3) }),
+    )
+
+    expect(seen).toMatchObject({
+      refused: "alreadyStarted",
+      previewToken: null,
+    })
+    expect(meta.update).not.toHaveBeenCalled()
+  })
+
+  test("a time in the past and an end before the start are refused", async () => {
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      startTime: inDays(2),
+      endTime: inDays(30),
+    })
+
+    const past = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at: inDays(-1) }),
+    )
+    const order = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at: inDays(1) }),
+    )
+    const startAfterEnd = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "start", at: inDays(40) }),
+    )
+
+    expect(past.refused).toBe("scheduleInPast")
+    expect(order.refused).toBe("scheduleOrder")
+    expect(startAfterEnd.refused).toBe("scheduleOrder")
+  })
+
+  test("the same instant in another spelling is unchanged and sends nothing", async () => {
+    const end = inDays(10)
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      startTime: inDays(-3),
+      endTime: end,
+    })
+
+    const { result } = await previewAndApply(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at: end.replace("Z", "+00:00") }),
+    )
+
+    expect(result).toMatchObject({ outcome: "unchanged" })
+    expect(meta.update).not.toHaveBeenCalled()
+  })
+
+  test("a lifetime budget over a shorter run is judged against the enforced maximum again", async () => {
+    adSets.set("200", {
+      name: "Hanoi",
+      lifetime: 100_000,
+      remaining: 100_000,
+      startTime: inDays(-1),
+      endTime: inDays(10),
+    })
+    meta.rails.current = {
+      workspaceId: WORKSPACE,
+      spendWarningRatio: null,
+      spendMaximums: { USD: "150" },
+    }
+
+    const longer = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at: inDays(20) }),
+    )
+    const shorter = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "end", at: inDays(2) }),
+    )
+
+    expect(longer.refused).toBeNull()
+    expect(shorter.refused).toBe("aboveMaximum")
+  })
+
+  describe("an ad set under a campaign budget", () => {
+    const withMaximum = () => {
+      meta.rails.current = {
+        workspaceId: WORKSPACE,
+        spendWarningRatio: null,
+        spendMaximums: { USD: "150" },
+      }
+    }
+    const adSetRun = {
+      name: "Hanoi",
+      startTime: inDays(-1),
+      endTime: inDays(10),
+    }
+
+    test("a shorter run under a campaign lifetime budget is judged against the maximum", async () => {
+      campaigns.set("100", {
+        name: "Spring sale",
+        lifetime: 100_000,
+        remaining: 100_000,
+      })
+      adSets.set("200", adSetRun)
+      withMaximum()
+
+      const longer = await preview(
+        AD_SET,
+        change({ kind: "schedule", edge: "end", at: inDays(20) }),
+      )
+      const shorter = await preview(
+        AD_SET,
+        change({ kind: "schedule", edge: "end", at: inDays(2) }),
+      )
+
+      expect(longer.refused).toBeNull()
+      expect(shorter.refused).toBe("aboveMaximum")
+    })
+
+    test("a campaign daily budget does not depend on the run", async () => {
+      campaigns.set("100", { name: "Spring sale", daily: 5000 })
+      adSets.set("200", adSetRun)
+      withMaximum()
+
+      const shorter = await preview(
+        AD_SET,
+        change({ kind: "schedule", edge: "end", at: inDays(2) }),
+      )
+
+      expect(shorter.refused).toBeNull()
+    })
+
+    test("a campaign that cannot be found is unverifiable while a maximum is set, and not otherwise", async () => {
+      campaigns.delete("100")
+      adSets.set("200", adSetRun)
+      const value = change({ kind: "schedule", edge: "end", at: inDays(2) })
+
+      const without = await preview(AD_SET, value)
+      withMaximum()
+      const withIt = await preview(AD_SET, value)
+
+      expect(without.refused).toBeNull()
+      expect(withIt.refused).toBe("maximumUnverifiable")
+    })
+  })
+
+  test("a lifetime budget with no known end cannot have its start moved while a maximum is set", async () => {
+    adSets.set("200", {
+      name: "Hanoi",
+      lifetime: 1_000_000,
+      remaining: 1_000_000,
+      startTime: inDays(2),
+    })
+    meta.rails.current = {
+      workspaceId: WORKSPACE,
+      spendWarningRatio: null,
+      spendMaximums: { USD: "100" },
+    }
+
+    const seen = await preview(
+      AD_SET,
+      change({ kind: "schedule", edge: "start", at: inDays(5) }),
+    )
+
+    expect(seen.refused).toBe("maximumUnverifiable")
+  })
+
+  test("a schedule change needs a preview token and only fits an ad set", async () => {
+    adSets.set("200", { name: "Hanoi", daily: 5000, startTime: inDays(-3) })
+    const value = change({
+      kind: "schedule",
+      edge: "end",
+      at: inDays(9),
+    })
+
+    const noToken = await apply(AD_SET, value, { expected: "none" })
+    const onCampaign = await preview(CAMPAIGN, value)
+
+    expect(noToken.result).toMatchObject({ code: "previewRequired" })
+    expect(onCampaign.refused).toBe("notSupported")
+    expect(meta.update).not.toHaveBeenCalled()
+  })
+})
+
+describe("bid", () => {
+  beforeEach(() => {
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      bidMinor: 200,
+      bidStrategy: "LOWEST_COST_WITH_BID_CAP",
+    })
+  })
+
+  test("changes the bid cap of an ad set: one send in minor units, read back", async () => {
+    const { seen, result } = await previewAndApply(
+      AD_SET,
+      change({ kind: "bid", amount: "2.50" }),
+    )
+
+    expect(seen).toMatchObject({
+      field: "bidAmount",
+      current: "2.00",
+      target: "2.50",
+    })
+    expect(result).toMatchObject({
+      outcome: "updated",
+      field: "bidAmount",
+      before: "2.00",
+      after: "2.50",
+    })
+    expect(meta.update.mock.calls[0]?.[0].update).toEqual({
+      bid_amount: "250",
+    })
+  })
+
+  test("a raise far above the bid now needs the person's confirmation", async () => {
+    const value = change({ kind: "bid", amount: "9.00" })
+
+    const seen = await preview(AD_SET, value)
+    const unconfirmed = await apply(AD_SET, value, {
+      expected: seen.current ?? undefined,
+      previewToken: seen.previewToken ?? undefined,
+    })
+    const again = await previewAndApply(AD_SET, value, { confirmSpend: true })
+
+    expect(seen.warnings).toEqual(["overRatio"])
+    expect(unconfirmed.result).toMatchObject({ code: "confirmSpendRequired" })
+    expect(again.result).toMatchObject({ outcome: "updated", after: "9.00" })
+  })
+
+  test("only a bid cap or cost cap that exists can change", async () => {
+    adSets.set("200", { name: "Hanoi", daily: 5000 })
+    const none = await preview(AD_SET, change({ kind: "bid", amount: "2" }))
+    adSets.set("200", {
+      name: "Hanoi",
+      daily: 5000,
+      bidMinor: 200,
+      bidStrategy: "LOWEST_COST_WITHOUT_CAP",
+    })
+    const uncapped = await preview(AD_SET, change({ kind: "bid", amount: "2" }))
+    const onCampaign = await preview(
+      CAMPAIGN,
+      change({ kind: "bid", amount: "2" }),
+    )
+
+    expect(none.refused).toBe("bidNotApplicable")
+    expect(uncapped.refused).toBe("bidNotApplicable")
+    expect(onCampaign.refused).toBe("notSupported")
+  })
+
+  test("with campaign budget optimization the campaign's strategy decides", async () => {
+    adSets.set("200", { name: "Hanoi", bidMinor: 200 })
+    campaigns.set("100", { name: "Spring sale", daily: 9000 })
+    const withoutCap = await preview(
+      AD_SET,
+      change({ kind: "bid", amount: "2.20" }),
+    )
+    mocks.campaigns.mockImplementation(() =>
+      Promise.resolve({
+        ...listOf(campaigns),
+        data: listOf(campaigns).data.map((row) => ({
+          ...row,
+          bidStrategy: "COST_CAP",
+        })),
+      }),
+    )
+    const capped = await preview(
+      AD_SET,
+      change({ kind: "bid", amount: "2.20" }),
+    )
+
+    expect(withoutCap.refused).toBe("bidNotApplicable")
+    expect(capped.refused).toBeNull()
+  })
+
+  test("more decimals than the currency carries is refused, never rounded", async () => {
+    const seen = await preview(AD_SET, change({ kind: "bid", amount: "2.505" }))
+
+    expect(seen.refused).toBe("invalidAmount")
+    expect(meta.update).not.toHaveBeenCalled()
   })
 })

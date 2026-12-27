@@ -5052,7 +5052,11 @@
       "failed": "リクエストに失敗しました。接続を確認して、もう一度お試しください。",
       "menu": {
         "budget": "予算を変更",
-        "spendCap": "支出上限"
+        "spendCap": "支出上限",
+        "history": "履歴",
+        "bid": "入札を変更",
+        "startTime": "開始日時を変更",
+        "endTime": "終了日時を変更"
       },
       "rename": {
         "aria": "{name}の名前を変更",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "予算（{period}）：{current} → {target}",
         "summaryCap": "支出上限：{current} → {target}",
         "summaryRemove": "支出上限：{current} → 上限なし",
-        "typeToConfirm": "確認のため {amount} と入力してください"
+        "typeToConfirm": "確認のため {amount} と入力してください",
+        "bidTitle": "入札を変更",
+        "currentBid": "現在の入札：{amount}",
+        "summaryBid": "入札：{current} → {target}"
       },
       "warning": {
         "overRatio": "現在の予算を大幅に上回っています。",
         "overRatioOfDayAgo": "24時間前の予算を大幅に上回っています。",
-        "capRemoved": "上限がない場合、キャンペーンは合計の制限なく支出できます。"
+        "capRemoved": "上限がない場合、キャンペーンは合計の制限なく支出できます。",
+        "bidOverRatio": "現在の入札額を大幅に上回っています。",
+        "bidOverRatioOfDayAgo": "24時間前の入札額を大幅に上回っています。"
       },
       "result": {
         "updated": "保存しました。",
-        "unchanged": "変更はありません。すでにこの値です。",
-        "unverified": "変更を確認できませんでした。こちらで確認し、結果は一覧に表示されます。"
+        "unchanged": "変更はありません。すでにこの値です。"
       },
       "code": {
         "invalidId": "このオブジェクトIDは無効です。",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "予算は {minimum} を下回れません。ネットワークでは、すでに消化した額の110%以上が必要です。",
         "invalidAmount": "この金額は通貨に対して無効です。小数点以下 {decimals} 桁までの数字のみを使用してください。",
         "budgetOnCampaign": "予算はキャンペーンで設定されています。キャンペーンで変更してください。",
-        "budgetOnAdSets": "予算は広告セットで設定されています。広告セットで変更してください。"
+        "budgetOnAdSets": "予算は広告セットで設定されています。広告セットで変更してください。",
+        "scheduleInPast": "未来の日時を選んでください。",
+        "scheduleOrder": "終了は開始より後にしてください。",
+        "alreadyStarted": "この広告セットはすでに開始しているため、開始日時は変更できません。",
+        "bidNotApplicable": "この広告セットには、ここで変更できる入札上限やコスト上限がありません。"
+      },
+      "schedule": {
+        "startTitle": "開始日時を変更",
+        "endTitle": "終了日時を変更",
+        "current": "現在：{time}",
+        "newTime": "新しい日時",
+        "zoneHint": "日時はあなたのタイムゾーン（{zone}）で表示されます。",
+        "zoneHintAccount": "日時はあなたのタイムゾーン（{zone}）で表示されます。広告アカウントのタイムゾーンは {accountZone} です。",
+        "invalid": "日付と時刻を選んでください。",
+        "summaryStart": "開始日時：{current} → {target}",
+        "summaryEnd": "終了日時：{current} → {target}",
+        "waitHint": "広告ネットワークでは、広告セットごとに30秒に1回しか変更できません。もう一方の日時を変更するには、少し待ってからもう一度確認してください。"
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "このお知らせを非表示",
         "showMore": "{count, plural, one {広告アカウントをあと#件表示} other {広告アカウントをあと#件表示}}",
         "loadFailed": "広告アカウントの問題を確認できませんでした。"
+      }
+    },
+    "history": {
+      "title": "変更履歴",
+      "open": "変更履歴",
+      "objectTitle": "{name}の履歴",
+      "description": "ChatbotX（ビルダー、API、CLI、エージェント）から行った変更です。広告ネットワーク自体のツールで行った変更は表示されません。",
+      "who": {
+        "label": "変更した人",
+        "everyone": "全員",
+        "me": "自分のみ",
+        "tokens": "API、CLI、エージェント"
+      },
+      "field": {
+        "label": "変更内容",
+        "all": "すべて",
+        "status": "ステータス",
+        "name": "名前",
+        "budget": "予算",
+        "dailyBudget": "1日の予算",
+        "lifetimeBudget": "通算予算",
+        "spendCap": "支出上限",
+        "startTime": "開始日時",
+        "endTime": "終了日時",
+        "bidAmount": "入札",
+        "other": "その他の変更"
+      },
+      "filter": {
+        "label": "結果",
+        "all": "すべての結果",
+        "applied": "完了",
+        "accepted": "後で反映",
+        "unknown": "未確認",
+        "rejected": "変更なし"
+      },
+      "from": "開始",
+      "to": "終了",
+      "state": {
+        "applied": "完了",
+        "accepted": "後で反映",
+        "acceptedAt": "{when}に反映",
+        "checking": "確認予定",
+        "unconfirmed": "確認できませんでした。広告ネットワークで確認してください。",
+        "rejected": "変更なし：{reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "すでにこの値でした。",
+        "found": "新しい値になっていました。この変更によるものかは確認できませんでした。"
+      },
+      "actor": {
+        "you": "あなた",
+        "member": "チームメンバー",
+        "token": "API、CLI、またはエージェント"
+      },
+      "none": "なし",
+      "valueUnknown": "不明",
+      "empty": "まだ変更はありません。",
+      "error": "履歴を読み込めませんでした。",
+      "more": "さらに表示",
+      "refresh": "更新",
+      "reason": {
+        "limit": "そのとき上限に達していました。たとえば、短時間に変更が多すぎた場合や、広告ネットワークが認めていない金額だった場合です。"
       }
     }
   },

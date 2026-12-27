@@ -3370,7 +3370,11 @@
       "failed": "Begäran misslyckades. Kontrollera anslutningen och försök igen.",
       "menu": {
         "budget": "Ändra budget",
-        "spendCap": "Utgiftsgräns"
+        "spendCap": "Utgiftsgräns",
+        "history": "Historik",
+        "bid": "Ändra bud",
+        "startTime": "Ändra starttid",
+        "endTime": "Ändra sluttid"
       },
       "rename": {
         "aria": "Byt namn på {name}",
@@ -3401,17 +3405,21 @@
         "summaryBudget": "Budget ({period}): {current} → {target}",
         "summaryCap": "Utgiftsgräns: {current} → {target}",
         "summaryRemove": "Utgiftsgräns: {current} → ingen gräns",
-        "typeToConfirm": "Skriv {amount} för att bekräfta"
+        "typeToConfirm": "Skriv {amount} för att bekräfta",
+        "bidTitle": "Ändra bud",
+        "currentBid": "Nuvarande bud: {amount}",
+        "summaryBid": "Bud: {current} → {target}"
       },
       "warning": {
         "overRatio": "Detta är långt över den nuvarande budgeten.",
         "overRatioOfDayAgo": "Detta är långt över budgeten för 24 timmar sedan.",
-        "capRemoved": "Utan gräns kan kampanjen spendera utan någon total begränsning."
+        "capRemoved": "Utan gräns kan kampanjen spendera utan någon total begränsning.",
+        "bidOverRatio": "Detta är långt över det nuvarande budet.",
+        "bidOverRatioOfDayAgo": "Detta är långt över budet för 24 timmar sedan."
       },
       "result": {
         "updated": "Sparad.",
-        "unchanged": "Inget ändrades: det har redan det här värdet.",
-        "unverified": "Vi kunde inte bekräfta ändringen. Vi kontrollerar, och listan visar resultatet."
+        "unchanged": "Inget ändrades: det har redan det här värdet."
       },
       "code": {
         "invalidId": "Det här objekt-ID:t är ogiltigt.",
@@ -3435,7 +3443,23 @@
         "belowSpendFloor": "Budgeten kan inte gå under {minimum}: nätverket kräver minst 110 % av det som redan spenderats.",
         "invalidAmount": "Beloppet är inte giltigt för valutan: använd ett vanligt tal med högst {decimals} decimaler.",
         "budgetOnCampaign": "Budgeten anges på kampanjen: ändra den där.",
-        "budgetOnAdSets": "Budgeten anges på annonsgrupperna: ändra den där."
+        "budgetOnAdSets": "Budgeten anges på annonsgrupperna: ändra den där.",
+        "scheduleInPast": "Välj en tid i framtiden.",
+        "scheduleOrder": "Slutet måste vara efter starten.",
+        "alreadyStarted": "Den här annonsgruppen har redan startat, så starttiden kan inte längre ändras.",
+        "bidNotApplicable": "Den här annonsgruppen har ingen budgräns eller kostnadsgräns som kan ändras här."
+      },
+      "schedule": {
+        "startTitle": "Ändra starttid",
+        "endTitle": "Ändra sluttid",
+        "current": "Nuvarande: {time}",
+        "newTime": "Ny tid",
+        "zoneHint": "Tiderna anges i din tidszon ({zone}).",
+        "zoneHintAccount": "Tiderna anges i din tidszon ({zone}). Annonskontots tidszon är {accountZone}.",
+        "invalid": "Välj ett datum och en tid.",
+        "summaryStart": "Starttid: {current} → {target}",
+        "summaryEnd": "Sluttid: {current} → {target}",
+        "waitHint": "Annonsnätverket tar emot en ändring per annonsgrupp var 30:e sekund. Vill du ändra den andra tiden, vänta en stund och kontrollera igen."
       }
     },
     "spendLimits": {
@@ -3575,6 +3599,68 @@
         "dismiss": "Dölj det här meddelandet",
         "showMore": "{count, plural, one {Visa # annonskonto till} other {Visa # annonskonton till}}",
         "loadFailed": "Det gick inte att kontrollera dina annonskonton efter problem."
+      }
+    },
+    "history": {
+      "title": "Ändringshistorik",
+      "open": "Ändringshistorik",
+      "objectTitle": "Historik för {name}",
+      "description": "Ändringar som gjorts via ChatbotX: byggaren, API:et, CLI och agenter. Ändringar som gjorts i annonsnätverkets egna verktyg visas inte.",
+      "who": {
+        "label": "Vem",
+        "everyone": "Alla",
+        "me": "Bara jag",
+        "tokens": "API, CLI och agenter"
+      },
+      "field": {
+        "label": "Vad",
+        "all": "Allt",
+        "status": "Status",
+        "name": "Namn",
+        "budget": "Budget",
+        "dailyBudget": "Dagsbudget",
+        "lifetimeBudget": "Totalbudget",
+        "spendCap": "Utgiftsgräns",
+        "startTime": "Starttid",
+        "endTime": "Sluttid",
+        "bidAmount": "Bud",
+        "other": "Annan ändring"
+      },
+      "filter": {
+        "label": "Resultat",
+        "all": "Alla resultat",
+        "applied": "Klart",
+        "accepted": "Gäller senare",
+        "unknown": "Inte bekräftat",
+        "rejected": "Inte ändrat"
+      },
+      "from": "Från",
+      "to": "Till",
+      "state": {
+        "applied": "Klart",
+        "accepted": "Gäller senare",
+        "acceptedAt": "Gäller från {when}",
+        "checking": "Vi kontrollerar",
+        "unconfirmed": "Kunde inte bekräftas. Titta efter i annonsnätverket.",
+        "rejected": "Inte ändrat: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Det hade redan det här värdet.",
+        "found": "Hittades med det nya värdet. Vi kunde inte bekräfta att den här ändringen gav det."
+      },
+      "actor": {
+        "you": "Du",
+        "member": "En teammedlem",
+        "token": "API, CLI eller agent"
+      },
+      "none": "Ingen",
+      "valueUnknown": "Okänt",
+      "empty": "Inga ändringar ännu.",
+      "error": "Historiken kunde inte laddas.",
+      "more": "Visa fler",
+      "refresh": "Uppdatera",
+      "reason": {
+        "limit": "Den nådde en gräns just då, till exempel för många ändringar på kort tid eller ett belopp som annonsnätverket inte tillåter."
       }
     }
   },

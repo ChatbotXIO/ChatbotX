@@ -5,8 +5,14 @@ import type {
   SpendGuardRails,
 } from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
 
-/** Where a change lands: the two amount editors of the dialog. */
-export type AmountKind = "budget" | "spendCap"
+/** Where a change lands: the amount editors of the dialog. */
+export type AmountKind = "budget" | "spendCap" | "bid"
+
+/** The bid strategies whose amount is a cap or a target cost: the only bids this app changes (Ad Set reference). */
+const BID_AMOUNT_STRATEGIES: readonly string[] = [
+  "LOWEST_COST_WITH_BID_CAP",
+  "COST_CAP",
+]
 
 /**
  * What the Campaigns tab offers on a row. Only Meta changes names, budgets and
@@ -19,16 +25,37 @@ export type AmountKind = "budget" | "spendCap"
 export function entityEditsOf(
   row: Pick<CampaignTreeRow, "network" | "level" | "presence" | "settings">,
   canManage: boolean,
-): { rename: boolean; budget: boolean; spendCap: boolean } {
+  now: Date = new Date(),
+): {
+  rename: boolean
+  budget: boolean
+  spendCap: boolean
+  startTime: boolean
+  endTime: boolean
+  bid: boolean
+} {
   const isEditable =
     canManage && row.network === "meta" && row.presence !== "deleted"
   const holdsBudget =
     row.settings?.budgetKind === "daily" ||
     row.settings?.budgetKind === "lifetime"
+  const isAdSet = isEditable && row.level === "adSet" && row.settings !== null
+  const startAt = row.settings?.startAt ?? null
+  const endAt = row.settings?.endAt ?? null
   return {
     rename: isEditable,
     budget: isEditable && row.level !== "ad" && holdsBudget,
     spendCap: isEditable && row.level === "campaign" && row.settings !== null,
+    // The start moves only before it has begun; an end only while it is still ahead (or not set).
+    startTime: isAdSet && startAt !== null && new Date(startAt) > now,
+    endTime:
+      isAdSet && startAt !== null && (endAt === null || new Date(endAt) > now),
+    bid:
+      isAdSet &&
+      (row.settings?.bidAmount ?? null) !== null &&
+      // An ad set under campaign budget optimization carries no strategy of its own: the preview reads the campaign's and decides.
+      (row.settings?.bidStrategy == null ||
+        BID_AMOUNT_STRATEGIES.includes(row.settings.bidStrategy)),
   }
 }
 
@@ -56,12 +83,23 @@ export const ENTITY_CHANGE_CODE_KEYS = {
   invalidAmount: "ads.entityChange.code.invalidAmount",
   budgetOnCampaign: "ads.entityChange.code.budgetOnCampaign",
   budgetOnAdSets: "ads.entityChange.code.budgetOnAdSets",
+  scheduleInPast: "ads.entityChange.code.scheduleInPast",
+  scheduleOrder: "ads.entityChange.code.scheduleOrder",
+  alreadyStarted: "ads.entityChange.code.alreadyStarted",
+  bidNotApplicable: "ads.entityChange.code.bidNotApplicable",
 } as const satisfies Record<EntityChangeCode, string>
 
 export const WARNING_KEYS = {
   overRatio: "ads.entityChange.warning.overRatio",
   overRatioOfDayAgo: "ads.entityChange.warning.overRatioOfDayAgo",
   capRemoved: "ads.entityChange.warning.capRemoved",
+} as const satisfies Record<PreviewChangeOutput["warnings"][number], string>
+
+/** The same warnings worded for a bid (a raise above the bid now or 24 hours ago). */
+export const BID_WARNING_KEYS = {
+  ...WARNING_KEYS,
+  overRatio: "ads.entityChange.warning.bidOverRatio",
+  overRatioOfDayAgo: "ads.entityChange.warning.bidOverRatioOfDayAgo",
 } as const satisfies Record<PreviewChangeOutput["warnings"][number], string>
 
 /** The decimals a currency carries (VND and JPY 0, USD 2): the API refuses more, never rounds. */
@@ -176,4 +214,39 @@ export function spendGuardInputOf(
     ok: true,
     value: { warningRatio: ratio === "" ? null : ratio, maximums },
   }
+}
+
+const LOCAL_TIME_TEXT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+
+/** The ISO-8601 time (UTC to the second) of what a `datetime-local` input holds in the browser's time zone, or null when it holds no date. */
+export function toScheduleTime(local: string): string | null {
+  if (!LOCAL_TIME_TEXT.test(local)) {
+    return null
+  }
+  const time = new Date(local).getTime()
+  return Number.isNaN(time)
+    ? null
+    : `${new Date(time).toISOString().slice(0, 19)}Z`
+}
+
+/** The inclusive end of a date filter as the API's exclusive `to`: the start of the next day in the browser's time zone. */
+export function startOfNextDay(date: string): string | null {
+  const parts = date.split("-").map(Number)
+  const [year, month, day] = parts
+  if (year === undefined || month === undefined || day === undefined) {
+    return null
+  }
+  const next = new Date(year, month - 1, day + 1)
+  return Number.isNaN(next.getTime()) ? null : next.toISOString()
+}
+
+/** The start of a date filter as the API's `from`: midnight of that day in the browser's time zone. */
+export function startOfDay(date: string): string | null {
+  const parts = date.split("-").map(Number)
+  const [year, month, day] = parts
+  if (year === undefined || month === undefined || day === undefined) {
+    return null
+  }
+  const start = new Date(year, month - 1, day)
+  return Number.isNaN(start.getTime()) ? null : start.toISOString()
 }

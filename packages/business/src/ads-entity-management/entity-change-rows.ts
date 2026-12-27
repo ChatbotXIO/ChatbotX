@@ -37,6 +37,9 @@ const FIELDS: readonly EntityChangeField[] = [
   "dailyBudget",
   "lifetimeBudget",
   "spendCap",
+  "startTime",
+  "endTime",
+  "bidAmount",
 ]
 
 const asField = (field: string): EntityChangeField =>

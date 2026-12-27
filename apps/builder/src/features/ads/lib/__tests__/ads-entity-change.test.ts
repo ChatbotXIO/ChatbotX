@@ -6,7 +6,10 @@ import {
   entityEditsOf,
   isTypedConfirmation,
   spendGuardInputOf,
+  startOfDay,
+  startOfNextDay,
   toAmountText,
+  toScheduleTime,
 } from "../ads-entity-change"
 
 const metaCampaign = {
@@ -22,6 +25,9 @@ describe("entityEditsOf", () => {
       rename: true,
       budget: true,
       spendCap: true,
+      startTime: false,
+      endTime: false,
+      bid: false,
     })
   })
 
@@ -30,6 +36,9 @@ describe("entityEditsOf", () => {
       rename: false,
       budget: false,
       spendCap: false,
+      startTime: false,
+      endTime: false,
+      bid: false,
     })
   })
 
@@ -37,7 +46,14 @@ describe("entityEditsOf", () => {
     for (const network of ["google", "tiktok"] as const) {
       expect(
         entityEditsOf({ ...metaCampaign, network } as never, true),
-      ).toEqual({ rename: false, budget: false, spendCap: false })
+      ).toEqual({
+        rename: false,
+        budget: false,
+        spendCap: false,
+        startTime: false,
+        endTime: false,
+        bid: false,
+      })
     }
   })
 
@@ -56,7 +72,7 @@ describe("entityEditsOf", () => {
         { ...metaCampaign, level: "ad", settings: null } as never,
         true,
       ),
-    ).toEqual({ rename: true, budget: false, spendCap: false })
+    ).toMatchObject({ rename: true, budget: false, spendCap: false })
     expect(
       entityEditsOf({ ...metaCampaign, level: "adSet" } as never, true),
     ).toMatchObject({ budget: true, spendCap: false })
@@ -137,5 +153,86 @@ describe("spendGuardInputOf", () => {
     expect(
       spendGuardInputOf(saved, { warningRatio: "2", maximums: [row, row] }),
     ).toEqual({ ok: false, error: "duplicateCurrency" })
+  })
+})
+
+describe("an ad set's schedule and bid controls", () => {
+  const day = 24 * 60 * 60 * 1000
+  const now = new Date("2026-12-27T00:00:00Z")
+  const at = (offsetDays: number) =>
+    new Date(now.getTime() + offsetDays * day).toISOString()
+  const adSet = (settings: Record<string, unknown>) =>
+    ({
+      network: "meta",
+      level: "adSet",
+      presence: "listed",
+      settings: {
+        budgetKind: "daily",
+        startAt: at(-3),
+        endAt: at(10),
+        bidAmount: "2.00",
+        bidStrategy: "COST_CAP",
+        ...settings,
+      },
+    }) as never
+
+  test("the start moves only before it began; the end while it is ahead or not set", () => {
+    expect(entityEditsOf(adSet({}), true, now)).toMatchObject({
+      startTime: false,
+      endTime: true,
+    })
+    expect(entityEditsOf(adSet({ startAt: at(2) }), true, now)).toMatchObject({
+      startTime: true,
+    })
+    expect(entityEditsOf(adSet({ endAt: null }), true, now)).toMatchObject({
+      endTime: true,
+    })
+    expect(entityEditsOf(adSet({ endAt: at(-1) }), true, now)).toMatchObject({
+      endTime: false,
+    })
+  })
+
+  test("a bid is offered only for a bid cap or cost cap that exists", () => {
+    expect(entityEditsOf(adSet({}), true, now).bid).toBe(true)
+    expect(
+      entityEditsOf(
+        adSet({ bidStrategy: "LOWEST_COST_WITHOUT_CAP" }),
+        true,
+        now,
+      ).bid,
+    ).toBe(false)
+    expect(entityEditsOf(adSet({ bidStrategy: null }), true, now).bid).toBe(
+      true,
+    )
+    expect(entityEditsOf(adSet({ bidAmount: null }), true, now).bid).toBe(false)
+  })
+
+  test("a campaign never offers a schedule or a bid", () => {
+    expect(
+      entityEditsOf({ ...metaCampaign, level: "campaign" } as never, true, now),
+    ).toMatchObject({ startTime: false, endTime: false, bid: false })
+  })
+})
+
+const UTC_TO_THE_SECOND = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
+
+describe("times and dates", () => {
+  test("a picked local time becomes UTC text to the second; an empty or broken one is none", () => {
+    const picked = toScheduleTime("2026-12-30T09:00")
+    expect(picked).toMatch(UTC_TO_THE_SECOND)
+    expect(new Date(picked ?? "").getTime()).toBe(
+      new Date("2026-12-30T09:00").getTime(),
+    )
+    expect(toScheduleTime("")).toBeNull()
+    expect(toScheduleTime("30/12/2026")).toBeNull()
+  })
+
+  test("a date filter covers its whole local day: from midnight to the next midnight", () => {
+    const from = startOfDay("2026-12-30")
+    const to = startOfNextDay("2026-12-30")
+    expect(new Date(to ?? "").getTime() - new Date(from ?? "").getTime()).toBe(
+      24 * 60 * 60 * 1000,
+    )
+    expect(startOfDay("")).toBeNull()
   })
 })

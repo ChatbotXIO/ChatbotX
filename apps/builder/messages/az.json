@@ -6037,7 +6037,11 @@
       "failed": "Sorğu alınmadı. Bağlantını yoxla və yenidən cəhd et.",
       "menu": {
         "budget": "Büdcəni dəyiş",
-        "spendCap": "Xərc limiti"
+        "spendCap": "Xərc limiti",
+        "history": "Tarixçə",
+        "bid": "Təklifi dəyiş",
+        "startTime": "Başlama vaxtını dəyiş",
+        "endTime": "Bitmə vaxtını dəyiş"
       },
       "rename": {
         "aria": "{name} adını dəyiş",
@@ -6068,17 +6072,21 @@
         "summaryBudget": "Büdcə ({period}): {current} → {target}",
         "summaryCap": "Xərc limiti: {current} → {target}",
         "summaryRemove": "Xərc limiti: {current} → limit yoxdur",
-        "typeToConfirm": "Təsdiqləmək üçün {amount} yaz"
+        "typeToConfirm": "Təsdiqləmək üçün {amount} yaz",
+        "bidTitle": "Təklifi dəyiş",
+        "currentBid": "Cari təklif: {amount}",
+        "summaryBid": "Təklif: {current} → {target}"
       },
       "warning": {
         "overRatio": "Bu, cari büdcədən xeyli çoxdur.",
         "overRatioOfDayAgo": "Bu, 24 saat əvvəlki büdcədən xeyli çoxdur.",
-        "capRemoved": "Limit olmasa, kampaniya ümumi həddi olmadan xərcləyə bilər."
+        "capRemoved": "Limit olmasa, kampaniya ümumi həddi olmadan xərcləyə bilər.",
+        "bidOverRatio": "Bu, cari təklifdən xeyli çoxdur.",
+        "bidOverRatioOfDayAgo": "Bu, 24 saat əvvəlki təklifdən xeyli çoxdur."
       },
       "result": {
         "updated": "Saxlanıldı.",
-        "unchanged": "Dəyişiklik yoxdur: artıq bu dəyərdədir.",
-        "unverified": "Dəyişikliyi təsdiqləyə bilmədik. Yoxlayacağıq və siyahı nəticəni göstərəcək."
+        "unchanged": "Dəyişiklik yoxdur: artıq bu dəyərdədir."
       },
       "code": {
         "invalidId": "Bu obyekt ID-si yanlışdır.",
@@ -6102,7 +6110,23 @@
         "belowSpendFloor": "Büdcə {minimum} məbləğindən aşağı ola bilməz: şəbəkə artıq xərclənənin ən azı 110%-ni tələb edir.",
         "invalidAmount": "Bu məbləğ valyuta üçün yanlışdır: ən çox {decimals} onluq rəqəmi olan sadə ədəd istifadə et.",
         "budgetOnCampaign": "Büdcə kampaniyada təyin edilib: onu orada dəyiş.",
-        "budgetOnAdSets": "Büdcə reklam dəstlərində təyin edilib: onu orada dəyiş."
+        "budgetOnAdSets": "Büdcə reklam dəstlərində təyin edilib: onu orada dəyiş.",
+        "scheduleInPast": "Gələcəkdə bir vaxt seç.",
+        "scheduleOrder": "Bitmə vaxtı başlama vaxtından sonra olmalıdır.",
+        "alreadyStarted": "Bu reklam dəsti artıq başlayıb, ona görə başlama vaxtı artıq dəyişdirilə bilməz.",
+        "bidNotApplicable": "Bu reklam dəstində burada dəyişdirilə bilən təklif limiti və ya xərc limiti yoxdur."
+      },
+      "schedule": {
+        "startTitle": "Başlama vaxtını dəyiş",
+        "endTitle": "Bitmə vaxtını dəyiş",
+        "current": "Cari: {time}",
+        "newTime": "Yeni vaxt",
+        "zoneHint": "Vaxtlar sənin saat qurşağındadır ({zone}).",
+        "zoneHintAccount": "Vaxtlar sənin saat qurşağındadır ({zone}). Reklam hesabının saat qurşağı {accountZone}.",
+        "invalid": "Tarix və vaxt seç.",
+        "summaryStart": "Başlama vaxtı: {current} → {target}",
+        "summaryEnd": "Bitmə vaxtı: {current} → {target}",
+        "waitHint": "Reklam şəbəkəsi hər reklam dəsti üçün 30 saniyədə yalnız bir dəyişiklik qəbul edir. O biri vaxtı dəyişmək üçün bir az gözlə, sonra yenidən yoxla."
       }
     },
     "spendLimits": {
@@ -6242,6 +6266,68 @@
         "dismiss": "Bu bildirişi gizlət",
         "showMore": "{count, plural, one {Daha # reklam hesabı göstər} other {Daha # reklam hesabı göstər}}",
         "loadFailed": "Reklam hesablarınızın problemləri yoxlanılmadı."
+      }
+    },
+    "history": {
+      "title": "Dəyişiklik tarixçəsi",
+      "open": "Dəyişiklik tarixçəsi",
+      "objectTitle": "{name} tarixçəsi",
+      "description": "ChatbotX vasitəsilə edilən dəyişikliklər: builder, API, CLI və agentlər. Reklam şəbəkəsinin öz alətlərində edilən dəyişikliklər siyahıda yoxdur.",
+      "who": {
+        "label": "Kim",
+        "everyone": "Hamı",
+        "me": "Yalnız mən",
+        "tokens": "API, CLI və agentlər"
+      },
+      "field": {
+        "label": "Nə",
+        "all": "Hamısı",
+        "status": "Status",
+        "name": "Ad",
+        "budget": "Büdcə",
+        "dailyBudget": "Gündəlik büdcə",
+        "lifetimeBudget": "Ümumi büdcə",
+        "spendCap": "Xərc limiti",
+        "startTime": "Başlama vaxtı",
+        "endTime": "Bitmə vaxtı",
+        "bidAmount": "Təklif",
+        "other": "Digər dəyişiklik"
+      },
+      "filter": {
+        "label": "Nəticə",
+        "all": "İstənilən nəticə",
+        "applied": "Tamamlandı",
+        "accepted": "Sonra qüvvəyə minir",
+        "unknown": "Təsdiqlənməyib",
+        "rejected": "Dəyişdirilməyib"
+      },
+      "from": "Başlanğıc",
+      "to": "Son",
+      "state": {
+        "applied": "Tamamlandı",
+        "accepted": "Sonra qüvvəyə minir",
+        "acceptedAt": "{when} tarixində qüvvəyə minir",
+        "checking": "Yoxlayacağıq",
+        "unconfirmed": "Təsdiqləmək mümkün olmadı. Reklam şəbəkəsində bax.",
+        "rejected": "Dəyişdirilməyib: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Artıq bu dəyərdə idi.",
+        "found": "Yeni dəyərdə tapıldı. Bu dəyişikliyin onu təyin etdiyini təsdiqləyə bilmədik."
+      },
+      "actor": {
+        "you": "Sən",
+        "member": "Komanda üzvü",
+        "token": "API, CLI və ya agent"
+      },
+      "none": "Yoxdur",
+      "valueUnknown": "Məlum deyil",
+      "empty": "Hələ dəyişiklik yoxdur.",
+      "error": "Tarixçəni yükləmək mümkün olmadı.",
+      "more": "Daha çox göstər",
+      "refresh": "Yenilə",
+      "reason": {
+        "limit": "O vaxt limitə çatdığı üçün olmadı, məsələn qısa müddətdə çox dəyişiklik edildi və ya məbləğ reklam şəbəkəsi tərəfindən qəbul edilmir."
       }
     }
   },

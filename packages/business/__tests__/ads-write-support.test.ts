@@ -10,6 +10,9 @@ const store = vi.hoisted(() => ({
   down: false,
   history: vi.fn(),
   deleteExpired: vi.fn(),
+  names: vi.fn(),
+  accounts: vi.fn(),
+  userNames: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
@@ -64,6 +67,14 @@ vi.mock("@chatbotx.io/database/repositories/ads-change", () => ({
   },
 }))
 
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingInventoryRepository: {
+    findObjectNames: store.names,
+    listAccounts: store.accounts,
+  },
+  userRepository: { listNames: store.userNames },
+}))
+
 import { purgeExpiredAdsChanges } from "../src/ads-entity-management/change-retention"
 import { listAdsChanges } from "../src/ads-entity-management/list-changes"
 import {
@@ -77,6 +88,9 @@ import {
 } from "../src/ads-entity-management/write-admission"
 
 const actor = { via: "builder", userId: "7" } as const
+/** Who reads the history: a member without administrator rights, or an administrator. */
+const reader = { caller: actor, canSeeActors: false } as const
+const administrator = { caller: actor, canSeeActors: true } as const
 
 beforeEach(() => {
   store.kv.clear()
@@ -216,6 +230,18 @@ describe("preview token", () => {
 })
 
 describe("ads.listChanges", () => {
+  beforeEach(() => {
+    store.names
+      .mockReset()
+      .mockResolvedValue(new Map([["meta:ad:11", "Spring sale"]]))
+    store.accounts
+      .mockReset()
+      .mockResolvedValue([
+        { network: "meta", accountKey: "act_1", currency: "USD" },
+      ])
+    store.userNames.mockReset().mockResolvedValue([{ id: "9", name: "Linh" }])
+  })
+
   const change = (id: string, createdAt: string) => ({
     id,
     requestId: "9",
@@ -248,16 +274,17 @@ describe("ads.listChanges", () => {
       change("20", "2026-12-26T10:00:02.000Z"),
       change("10", "2026-12-26T10:00:01.000Z"),
     ])
-    const page = await listAdsChanges({
-      workspaceId: "1",
-      limit: 2,
-      network: "meta",
-    })
+    const page = await listAdsChanges(
+      { workspaceId: "1", limit: 2, network: "meta" },
+      administrator,
+    )
     expect(page.changes.map((entry) => entry.id)).toEqual(["30", "20"])
     expect(page.nextCursor).not.toBeNull()
     expect(page.changes[0]).toMatchObject({
-      actor: { kind: "token", id: "api-token:1" },
+      actor: { kind: "token", id: "api-token:1", name: null },
       objectId: "11",
+      objectName: "Spring sale",
+      currency: "USD",
       adAccountId: "act_1",
       state: "applied",
     })
@@ -268,11 +295,10 @@ describe("ads.listChanges", () => {
     store.history.mockResolvedValueOnce([
       change("10", "2026-12-26T10:00:01.000Z"),
     ])
-    const last = await listAdsChanges({
-      workspaceId: "1",
-      limit: 2,
-      cursor: page.nextCursor ?? "",
-    })
+    const last = await listAdsChanges(
+      { workspaceId: "1", limit: 2, cursor: page.nextCursor ?? "" },
+      administrator,
+    )
     expect(last.nextCursor).toBeNull()
     expect(store.history).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -283,11 +309,10 @@ describe("ads.listChanges", () => {
 
   test("a cursor that is not ours is refused before any read", async () => {
     await expect(
-      listAdsChanges({
-        workspaceId: "1",
-        limit: 5,
-        cursor: "bm90LWEtY3Vyc29y",
-      }),
+      listAdsChanges(
+        { workspaceId: "1", limit: 5, cursor: "bm90LWEtY3Vyc29y" },
+        reader,
+      ),
     ).rejects.toMatchObject({ code: "invalidCursor", httpStatusCode: 422 })
     expect(store.history).not.toHaveBeenCalled()
   })
@@ -295,14 +320,98 @@ describe("ads.listChanges", () => {
   test("a cursor id past the largest bigint is ours to refuse", async () => {
     const cursor = btoa(JSON.stringify({ id: "9223372036854775808" }))
     await expect(
-      listAdsChanges({ workspaceId: "1", limit: 5, cursor }),
+      listAdsChanges({ workspaceId: "1", limit: 5, cursor }, reader),
     ).rejects.toMatchObject({ code: "invalidCursor" })
     expect(store.history).not.toHaveBeenCalled()
   })
 
+  test("a budget filter reads both budget kinds, and the actor filters reach the repository", async () => {
+    store.history.mockResolvedValueOnce([])
+    await listAdsChanges(
+      {
+        workspaceId: "1",
+        limit: 5,
+        field: "budget",
+        actorKind: "member",
+        actorId: "9",
+      },
+      administrator,
+    )
+    expect(store.history).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fields: ["budget", "dailyBudget", "lifetimeBudget"],
+        actorKind: "member",
+        actorId: "9",
+      }),
+    )
+  })
+
+  test("without administrator rights other people's ids and names stay hidden and their filters are refused", async () => {
+    store.history.mockResolvedValueOnce([
+      {
+        ...change("30", "2026-12-26T10:00:03.000Z"),
+        actorKind: "member",
+        actorId: "9",
+      },
+      {
+        ...change("20", "2026-12-26T10:00:02.000Z"),
+        actorKind: "member",
+        actorId: "7",
+      },
+    ])
+    const page = await listAdsChanges({ workspaceId: "1", limit: 5 }, reader)
+
+    expect(page.changes.map((entry) => entry.actor)).toEqual([
+      { kind: "member", id: null, name: null },
+      { kind: "member", id: "7", name: null },
+    ])
+    expect(store.userNames).not.toHaveBeenCalled()
+    await expect(
+      listAdsChanges(
+        { workspaceId: "1", limit: 5, actorKind: "member", actorId: "9" },
+        reader,
+      ),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    await expect(
+      listAdsChanges(
+        { workspaceId: "1", limit: 5, actorKind: "token" },
+        reader,
+      ),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    store.history.mockResolvedValueOnce([])
+    await listAdsChanges(
+      { workspaceId: "1", limit: 5, actorKind: "member", actorId: "7" },
+      reader,
+    )
+    expect(store.history).toHaveBeenLastCalledWith(
+      expect.objectContaining({ actorKind: "member", actorId: "7" }),
+    )
+  })
+
+  test("an administrator sees member names; a token never has one", async () => {
+    store.history.mockResolvedValueOnce([
+      {
+        ...change("30", "2026-12-26T10:00:03.000Z"),
+        actorKind: "member",
+        actorId: "9",
+      },
+      change("20", "2026-12-26T10:00:02.000Z"),
+    ])
+    const page = await listAdsChanges(
+      { workspaceId: "1", limit: 5 },
+      administrator,
+    )
+
+    expect(page.changes.map((entry) => entry.actor)).toEqual([
+      { kind: "member", id: "9", name: "Linh" },
+      { kind: "token", id: "api-token:1", name: null },
+    ])
+    expect(store.userNames).toHaveBeenCalledWith(["9"])
+  })
+
   test("the page size is bounded by the input schema", async () => {
     await expect(
-      listAdsChanges({ workspaceId: "1", limit: 1000 }),
+      listAdsChanges({ workspaceId: "1", limit: 1000 }, reader),
     ).rejects.toThrow()
   })
 })

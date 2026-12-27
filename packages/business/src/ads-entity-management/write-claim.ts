@@ -8,7 +8,7 @@ export type AdsWriteActor =
   | { via: "builder"; userId: string }
   | { via: "token"; credentialId: string }
 
-const actorScopeOf = (actor: AdsWriteActor) =>
+export const actorScopeOf = (actor: AdsWriteActor) =>
   actor.via === "builder"
     ? ({ actorKind: "member", actorId: actor.userId } as const)
     : ({ actorKind: "token", actorId: actor.credentialId } as const)

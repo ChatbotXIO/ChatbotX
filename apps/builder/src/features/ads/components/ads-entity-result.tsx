@@ -49,7 +49,8 @@ export function useEntityResultText() {
       case "unchanged":
         return t("ads.entityChange.result.unchanged")
       case "unverified":
-        return t("ads.entityChange.result.unverified")
+        // A settled row is final: nothing will check it later, so the person is sent to the network.
+        return t("ads.history.state.unconfirmed")
       case "rejected":
         return result.code
           ? codeText(result.code, {

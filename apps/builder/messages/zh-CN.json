@@ -1217,7 +1217,11 @@
       "failed": "请求失败。请检查网络连接后重试。",
       "menu": {
         "budget": "更改预算",
-        "spendCap": "支出上限"
+        "spendCap": "支出上限",
+        "history": "历史记录",
+        "bid": "更改出价",
+        "startTime": "更改开始时间",
+        "endTime": "更改结束时间"
       },
       "rename": {
         "aria": "重命名 {name}",
@@ -1248,17 +1252,21 @@
         "summaryBudget": "预算（{period}）：{current} → {target}",
         "summaryCap": "支出上限：{current} → {target}",
         "summaryRemove": "支出上限：{current} → 无上限",
-        "typeToConfirm": "输入 {amount} 以确认"
+        "typeToConfirm": "输入 {amount} 以确认",
+        "bidTitle": "更改出价",
+        "currentBid": "当前出价：{amount}",
+        "summaryBid": "出价：{current} → {target}"
       },
       "warning": {
         "overRatio": "这远高于当前预算。",
         "overRatioOfDayAgo": "这远高于 24 小时前的预算。",
-        "capRemoved": "没有上限时，广告系列的总支出不受限制。"
+        "capRemoved": "没有上限时，广告系列的总支出不受限制。",
+        "bidOverRatio": "这远高于当前出价。",
+        "bidOverRatioOfDayAgo": "这远高于 24 小时前的出价。"
       },
       "result": {
         "updated": "已保存。",
-        "unchanged": "未作更改：已经是这个值。",
-        "unverified": "我们无法确认此更改。我们会进行检查，列表将显示结果。"
+        "unchanged": "未作更改：已经是这个值。"
       },
       "code": {
         "invalidId": "此对象 ID 无效。",
@@ -1282,7 +1290,23 @@
         "belowSpendFloor": "预算不能低于 {minimum}：该网络要求至少为已花费金额的 110%。",
         "invalidAmount": "此金额对该货币无效：请使用最多 {decimals} 位小数的普通数字。",
         "budgetOnCampaign": "预算设置在广告系列上：请在那里更改。",
-        "budgetOnAdSets": "预算设置在广告组上：请在那里更改。"
+        "budgetOnAdSets": "预算设置在广告组上：请在那里更改。",
+        "scheduleInPast": "请选择一个未来的时间。",
+        "scheduleOrder": "结束时间必须晚于开始时间。",
+        "alreadyStarted": "此广告组已经开始，因此无法再更改开始时间。",
+        "bidNotApplicable": "此广告组没有可在此处更改的出价上限或成本上限。"
+      },
+      "schedule": {
+        "startTitle": "更改开始时间",
+        "endTitle": "更改结束时间",
+        "current": "当前：{time}",
+        "newTime": "新时间",
+        "zoneHint": "时间按你的时区显示（{zone}）。",
+        "zoneHintAccount": "时间按你的时区显示（{zone}）。广告账户的时区是 {accountZone}。",
+        "invalid": "请选择日期和时间。",
+        "summaryStart": "开始时间：{current} → {target}",
+        "summaryEnd": "结束时间：{current} → {target}",
+        "waitHint": "广告网络每 30 秒只接受每个广告组的一次更改。要更改另一个时间，请稍等片刻后再检查。"
       }
     },
     "spendLimits": {
@@ -1422,6 +1446,68 @@
         "dismiss": "隐藏此通知",
         "showMore": "{count, plural, one {再显示 # 个广告账户} other {再显示 # 个广告账户}}",
         "loadFailed": "无法检查广告账户的问题。"
+      }
+    },
+    "history": {
+      "title": "更改记录",
+      "open": "更改记录",
+      "objectTitle": "{name} 的历史记录",
+      "description": "通过 ChatbotX 所做的更改：构建器、API、CLI 和智能体。在广告网络自带工具中所做的更改不会列出。",
+      "who": {
+        "label": "谁",
+        "everyone": "所有人",
+        "me": "仅我",
+        "tokens": "API、CLI 和智能体"
+      },
+      "field": {
+        "label": "内容",
+        "all": "全部",
+        "status": "状态",
+        "name": "名称",
+        "budget": "预算",
+        "dailyBudget": "每日预算",
+        "lifetimeBudget": "总预算",
+        "spendCap": "支出上限",
+        "startTime": "开始时间",
+        "endTime": "结束时间",
+        "bidAmount": "出价",
+        "other": "其他更改"
+      },
+      "filter": {
+        "label": "结果",
+        "all": "任何结果",
+        "applied": "已完成",
+        "accepted": "稍后生效",
+        "unknown": "未确认",
+        "rejected": "未更改"
+      },
+      "from": "从",
+      "to": "到",
+      "state": {
+        "applied": "已完成",
+        "accepted": "稍后生效",
+        "acceptedAt": "将于 {when} 生效",
+        "checking": "我们会进行检查",
+        "unconfirmed": "无法确认。请在广告网络中查看。",
+        "rejected": "未更改：{reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "它已经是这个值。",
+        "found": "发现已是新值。我们无法确认是否由此更改造成。"
+      },
+      "actor": {
+        "you": "你",
+        "member": "团队成员",
+        "token": "API、CLI 或智能体"
+      },
+      "none": "无",
+      "valueUnknown": "未知",
+      "empty": "暂无更改。",
+      "error": "无法加载历史记录。",
+      "more": "显示更多",
+      "refresh": "刷新",
+      "reason": {
+        "limit": "当时触及了限制，例如短时间内更改过多，或金额不被广告网络允许。"
       }
     }
   },

@@ -5052,7 +5052,11 @@
       "failed": "Permintaan gagal. Periksa koneksi Anda dan coba lagi.",
       "menu": {
         "budget": "Ubah anggaran",
-        "spendCap": "Batas pengeluaran"
+        "spendCap": "Batas pengeluaran",
+        "history": "Riwayat",
+        "bid": "Ubah tawaran",
+        "startTime": "Ubah waktu mulai",
+        "endTime": "Ubah waktu berakhir"
       },
       "rename": {
         "aria": "Ganti nama {name}",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Anggaran ({period}): {current} → {target}",
         "summaryCap": "Batas pengeluaran: {current} → {target}",
         "summaryRemove": "Batas pengeluaran: {current} → tanpa batas",
-        "typeToConfirm": "Ketik {amount} untuk mengonfirmasi"
+        "typeToConfirm": "Ketik {amount} untuk mengonfirmasi",
+        "bidTitle": "Ubah tawaran",
+        "currentBid": "Tawaran saat ini: {amount}",
+        "summaryBid": "Tawaran: {current} → {target}"
       },
       "warning": {
         "overRatio": "Ini jauh di atas anggaran saat ini.",
         "overRatioOfDayAgo": "Ini jauh di atas anggaran 24 jam lalu.",
-        "capRemoved": "Tanpa batas, kampanye dapat membelanjakan tanpa batas total."
+        "capRemoved": "Tanpa batas, kampanye dapat membelanjakan tanpa batas total.",
+        "bidOverRatio": "Ini jauh di atas tawaran saat ini.",
+        "bidOverRatioOfDayAgo": "Ini jauh di atas tawaran 24 jam lalu."
       },
       "result": {
         "updated": "Tersimpan.",
-        "unchanged": "Tidak ada perubahan: sudah bernilai ini.",
-        "unverified": "Kami tidak dapat memastikan perubahan ini. Kami akan memeriksanya, dan daftar akan menampilkan hasilnya."
+        "unchanged": "Tidak ada perubahan: sudah bernilai ini."
       },
       "code": {
         "invalidId": "ID objek ini tidak valid.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Anggaran tidak boleh di bawah {minimum}: jaringan mewajibkan minimal 110% dari yang sudah dibelanjakan.",
         "invalidAmount": "Jumlah ini tidak valid untuk mata uang tersebut: gunakan angka biasa dengan maksimal {decimals} angka desimal.",
         "budgetOnCampaign": "Anggaran diatur di kampanye: ubah di sana.",
-        "budgetOnAdSets": "Anggaran diatur di set iklan: ubah di sana."
+        "budgetOnAdSets": "Anggaran diatur di set iklan: ubah di sana.",
+        "scheduleInPast": "Pilih waktu di masa depan.",
+        "scheduleOrder": "Waktu berakhir harus setelah waktu mulai.",
+        "alreadyStarted": "Set iklan ini sudah dimulai, jadi waktu mulainya tidak dapat diubah lagi.",
+        "bidNotApplicable": "Set iklan ini tidak memiliki batas tawaran atau batas biaya yang dapat diubah di sini."
+      },
+      "schedule": {
+        "startTitle": "Ubah waktu mulai",
+        "endTitle": "Ubah waktu berakhir",
+        "current": "Saat ini: {time}",
+        "newTime": "Waktu baru",
+        "zoneHint": "Waktu ditampilkan dalam zona waktu Anda ({zone}).",
+        "zoneHintAccount": "Waktu ditampilkan dalam zona waktu Anda ({zone}). Zona waktu akun iklan adalah {accountZone}.",
+        "invalid": "Pilih tanggal dan waktu.",
+        "summaryStart": "Waktu mulai: {current} → {target}",
+        "summaryEnd": "Waktu berakhir: {current} → {target}",
+        "waitHint": "Jaringan iklan hanya menerima satu perubahan per set iklan setiap 30 detik. Untuk mengubah waktu yang lain, tunggu sebentar, lalu periksa lagi."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Sembunyikan pemberitahuan ini",
         "showMore": "{count, plural, one {Tampilkan # akun iklan lagi} other {Tampilkan # akun iklan lagi}}",
         "loadFailed": "Tidak dapat memeriksa masalah akun iklan Anda."
+      }
+    },
+    "history": {
+      "title": "Riwayat perubahan",
+      "open": "Riwayat perubahan",
+      "objectTitle": "Riwayat {name}",
+      "description": "Perubahan yang dibuat lewat ChatbotX: builder, API, CLI, dan agen. Perubahan yang dibuat di alat milik jaringan iklan tidak ditampilkan.",
+      "who": {
+        "label": "Siapa",
+        "everyone": "Semua orang",
+        "me": "Hanya saya",
+        "tokens": "API, CLI, dan agen"
+      },
+      "field": {
+        "label": "Apa",
+        "all": "Semuanya",
+        "status": "Status",
+        "name": "Nama",
+        "budget": "Anggaran",
+        "dailyBudget": "Anggaran harian",
+        "lifetimeBudget": "Anggaran total",
+        "spendCap": "Batas pengeluaran",
+        "startTime": "Waktu mulai",
+        "endTime": "Waktu berakhir",
+        "bidAmount": "Tawaran",
+        "other": "Perubahan lain"
+      },
+      "filter": {
+        "label": "Hasil",
+        "all": "Hasil apa pun",
+        "applied": "Selesai",
+        "accepted": "Berlaku nanti",
+        "unknown": "Belum dikonfirmasi",
+        "rejected": "Tidak diubah"
+      },
+      "from": "Dari",
+      "to": "Sampai",
+      "state": {
+        "applied": "Selesai",
+        "accepted": "Berlaku nanti",
+        "acceptedAt": "Berlaku pada {when}",
+        "checking": "Kami akan memeriksa",
+        "unconfirmed": "Tidak dapat dikonfirmasi. Periksa di jaringan iklan.",
+        "rejected": "Tidak diubah: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Nilainya sudah seperti ini.",
+        "found": "Ditemukan pada nilai baru. Kami tidak dapat memastikan bahwa perubahan ini yang menyebabkannya."
+      },
+      "actor": {
+        "you": "Anda",
+        "member": "Anggota tim",
+        "token": "API, CLI, atau agen"
+      },
+      "none": "Tidak ada",
+      "valueUnknown": "Tidak diketahui",
+      "empty": "Belum ada perubahan.",
+      "error": "Riwayat tidak dapat dimuat.",
+      "more": "Tampilkan lebih banyak",
+      "refresh": "Segarkan",
+      "reason": {
+        "limit": "Perubahan ini melewati batas pada saat itu, misalnya terlalu banyak perubahan dalam waktu singkat atau jumlah yang tidak diizinkan jaringan iklan."
       }
     }
   },

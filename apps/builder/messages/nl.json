@@ -5052,7 +5052,11 @@
       "failed": "Het verzoek is mislukt. Controleer je verbinding en probeer het opnieuw.",
       "menu": {
         "budget": "Budget wijzigen",
-        "spendCap": "Bestedingslimiet"
+        "spendCap": "Bestedingslimiet",
+        "history": "Geschiedenis",
+        "bid": "Bod wijzigen",
+        "startTime": "Starttijd wijzigen",
+        "endTime": "Eindtijd wijzigen"
       },
       "rename": {
         "aria": "{name} hernoemen",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Budget ({period}): {current} → {target}",
         "summaryCap": "Bestedingslimiet: {current} → {target}",
         "summaryRemove": "Bestedingslimiet: {current} → geen limiet",
-        "typeToConfirm": "Typ {amount} om te bevestigen"
+        "typeToConfirm": "Typ {amount} om te bevestigen",
+        "bidTitle": "Bod wijzigen",
+        "currentBid": "Huidig bod: {amount}",
+        "summaryBid": "Bod: {current} → {target}"
       },
       "warning": {
         "overRatio": "Dit ligt ver boven het huidige budget.",
         "overRatioOfDayAgo": "Dit ligt ver boven het budget van 24 uur geleden.",
-        "capRemoved": "Zonder limiet kan de campagne zonder totaallimiet uitgeven."
+        "capRemoved": "Zonder limiet kan de campagne zonder totaallimiet uitgeven.",
+        "bidOverRatio": "Dit ligt ver boven het huidige bod.",
+        "bidOverRatioOfDayAgo": "Dit ligt ver boven het bod van 24 uur geleden."
       },
       "result": {
         "updated": "Opgeslagen.",
-        "unchanged": "Niets gewijzigd: dit is al de huidige waarde.",
-        "unverified": "We konden de wijziging niet bevestigen. We controleren het en de lijst toont het resultaat."
+        "unchanged": "Niets gewijzigd: dit is al de huidige waarde."
       },
       "code": {
         "invalidId": "Deze object-ID is ongeldig.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Het budget kan niet lager zijn dan {minimum}: het netwerk vereist minstens 110% van wat al is uitgegeven.",
         "invalidAmount": "Dit bedrag is niet geldig voor de valuta: gebruik een gewoon getal met maximaal {decimals} decimalen.",
         "budgetOnCampaign": "Het budget is ingesteld op de campagne: wijzig het daar.",
-        "budgetOnAdSets": "Het budget is ingesteld op de advertentiegroepen: wijzig het daar."
+        "budgetOnAdSets": "Het budget is ingesteld op de advertentiegroepen: wijzig het daar.",
+        "scheduleInPast": "Kies een tijdstip in de toekomst.",
+        "scheduleOrder": "Het einde moet na de start liggen.",
+        "alreadyStarted": "Deze advertentiegroep is al gestart, dus de starttijd kan niet meer worden gewijzigd.",
+        "bidNotApplicable": "Deze advertentiegroep heeft geen biedlimiet of kostenlimiet die hier kan worden gewijzigd."
+      },
+      "schedule": {
+        "startTitle": "Starttijd wijzigen",
+        "endTitle": "Eindtijd wijzigen",
+        "current": "Huidig: {time}",
+        "newTime": "Nieuwe tijd",
+        "zoneHint": "Tijden staan in jouw tijdzone ({zone}).",
+        "zoneHintAccount": "Tijden staan in jouw tijdzone ({zone}). De tijdzone van het advertentieaccount is {accountZone}.",
+        "invalid": "Kies een datum en een tijd.",
+        "summaryStart": "Starttijd: {current} → {target}",
+        "summaryEnd": "Eindtijd: {current} → {target}",
+        "waitHint": "Het advertentienetwerk accepteert één wijziging per advertentiegroep per 30 seconden. Wil je de andere tijd wijzigen, wacht dan even en controleer het opnieuw."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Deze melding verbergen",
         "showMore": "{count, plural, one {Nog # advertentieaccount tonen} other {Nog # advertentieaccounts tonen}}",
         "loadFailed": "Kon je advertentieaccounts niet op problemen controleren."
+      }
+    },
+    "history": {
+      "title": "Wijzigingsgeschiedenis",
+      "open": "Wijzigingsgeschiedenis",
+      "objectTitle": "Geschiedenis van {name}",
+      "description": "Wijzigingen via ChatbotX: de builder, de API, de CLI en agents. Wijzigingen via de eigen tools van het advertentienetwerk staan hier niet.",
+      "who": {
+        "label": "Wie",
+        "everyone": "Iedereen",
+        "me": "Alleen ik",
+        "tokens": "API, CLI en agents"
+      },
+      "field": {
+        "label": "Wat",
+        "all": "Alles",
+        "status": "Status",
+        "name": "Naam",
+        "budget": "Budget",
+        "dailyBudget": "Dagbudget",
+        "lifetimeBudget": "Totaalbudget",
+        "spendCap": "Bestedingslimiet",
+        "startTime": "Starttijd",
+        "endTime": "Eindtijd",
+        "bidAmount": "Bod",
+        "other": "Andere wijziging"
+      },
+      "filter": {
+        "label": "Resultaat",
+        "all": "Elk resultaat",
+        "applied": "Gedaan",
+        "accepted": "Gaat later in",
+        "unknown": "Niet bevestigd",
+        "rejected": "Niet gewijzigd"
+      },
+      "from": "Van",
+      "to": "Tot",
+      "state": {
+        "applied": "Gedaan",
+        "accepted": "Gaat later in",
+        "acceptedAt": "Gaat in op {when}",
+        "checking": "We controleren het nog",
+        "unconfirmed": "Kon niet worden bevestigd. Bekijk het in het advertentienetwerk.",
+        "rejected": "Niet gewijzigd: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Het had deze waarde al.",
+        "found": "Gevonden met de nieuwe waarde. We konden niet bevestigen dat deze wijziging dat heeft gedaan."
+      },
+      "actor": {
+        "you": "Jij",
+        "member": "Een teamlid",
+        "token": "API, CLI of agent"
+      },
+      "none": "Geen",
+      "valueUnknown": "Onbekend",
+      "empty": "Nog geen wijzigingen.",
+      "error": "De geschiedenis kon niet worden geladen.",
+      "more": "Meer tonen",
+      "refresh": "Vernieuwen",
+      "reason": {
+        "limit": "Er werd op dat moment een limiet overschreden, bijvoorbeeld te veel wijzigingen in korte tijd of een bedrag dat het advertentienetwerk niet toestaat."
       }
     }
   },

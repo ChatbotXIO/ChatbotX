@@ -5655,7 +5655,11 @@
       "failed": "請求失敗。請檢查連線後再試一次。",
       "menu": {
         "budget": "變更預算",
-        "spendCap": "支出上限"
+        "spendCap": "支出上限",
+        "history": "歷史記錄",
+        "bid": "變更出價",
+        "startTime": "變更開始時間",
+        "endTime": "變更結束時間"
       },
       "rename": {
         "aria": "重新命名 {name}",
@@ -5686,17 +5690,21 @@
         "summaryBudget": "預算（{period}）：{current} → {target}",
         "summaryCap": "支出上限：{current} → {target}",
         "summaryRemove": "支出上限：{current} → 無上限",
-        "typeToConfirm": "輸入 {amount} 以確認"
+        "typeToConfirm": "輸入 {amount} 以確認",
+        "bidTitle": "變更出價",
+        "currentBid": "目前出價：{amount}",
+        "summaryBid": "出價：{current} → {target}"
       },
       "warning": {
         "overRatio": "這遠高於目前預算。",
         "overRatioOfDayAgo": "這遠高於 24 小時前的預算。",
-        "capRemoved": "沒有上限時，行銷活動的總支出不受限制。"
+        "capRemoved": "沒有上限時，行銷活動的總支出不受限制。",
+        "bidOverRatio": "這遠高於目前出價。",
+        "bidOverRatioOfDayAgo": "這遠高於 24 小時前的出價。"
       },
       "result": {
         "updated": "已儲存。",
-        "unchanged": "未作變更：已經是這個值。",
-        "unverified": "我們無法確認此變更。我們會進行檢查，清單將顯示結果。"
+        "unchanged": "未作變更：已經是這個值。"
       },
       "code": {
         "invalidId": "此物件 ID 無效。",
@@ -5720,7 +5728,23 @@
         "belowSpendFloor": "預算不能低於 {minimum}：此網路要求至少為已花費金額的 110%。",
         "invalidAmount": "此金額對該貨幣無效：請使用最多 {decimals} 位小數的一般數字。",
         "budgetOnCampaign": "預算設定在行銷活動上：請在那裡變更。",
-        "budgetOnAdSets": "預算設定在廣告組合上：請在那裡變更。"
+        "budgetOnAdSets": "預算設定在廣告組合上：請在那裡變更。",
+        "scheduleInPast": "請選擇未來的時間。",
+        "scheduleOrder": "結束時間必須晚於開始時間。",
+        "alreadyStarted": "此廣告組合已經開始，因此無法再變更開始時間。",
+        "bidNotApplicable": "此廣告組合沒有可在此處變更的出價上限或成本上限。"
+      },
+      "schedule": {
+        "startTitle": "變更開始時間",
+        "endTitle": "變更結束時間",
+        "current": "目前：{time}",
+        "newTime": "新時間",
+        "zoneHint": "時間依你的時區顯示（{zone}）。",
+        "zoneHintAccount": "時間依你的時區顯示（{zone}）。廣告帳號的時區是 {accountZone}。",
+        "invalid": "請選擇日期和時間。",
+        "summaryStart": "開始時間：{current} → {target}",
+        "summaryEnd": "結束時間：{current} → {target}",
+        "waitHint": "廣告網路每 30 秒只接受每個廣告組合的一次變更。要變更另一個時間，請稍等片刻後再檢查。"
       }
     },
     "spendLimits": {
@@ -5860,6 +5884,68 @@
         "dismiss": "隱藏此通知",
         "showMore": "{count, plural, one {再顯示 # 個廣告帳號} other {再顯示 # 個廣告帳號}}",
         "loadFailed": "無法檢查廣告帳號的問題。"
+      }
+    },
+    "history": {
+      "title": "變更記錄",
+      "open": "變更記錄",
+      "objectTitle": "{name} 的歷史記錄",
+      "description": "透過 ChatbotX 所做的變更：建構器、API、CLI 和智慧代理。在廣告網路自有工具中所做的變更不會列出。",
+      "who": {
+        "label": "誰",
+        "everyone": "所有人",
+        "me": "僅我",
+        "tokens": "API、CLI 和智慧代理"
+      },
+      "field": {
+        "label": "內容",
+        "all": "全部",
+        "status": "狀態",
+        "name": "名稱",
+        "budget": "預算",
+        "dailyBudget": "每日預算",
+        "lifetimeBudget": "總預算",
+        "spendCap": "支出上限",
+        "startTime": "開始時間",
+        "endTime": "結束時間",
+        "bidAmount": "出價",
+        "other": "其他變更"
+      },
+      "filter": {
+        "label": "結果",
+        "all": "任何結果",
+        "applied": "已完成",
+        "accepted": "稍後生效",
+        "unknown": "未確認",
+        "rejected": "未變更"
+      },
+      "from": "從",
+      "to": "到",
+      "state": {
+        "applied": "已完成",
+        "accepted": "稍後生效",
+        "acceptedAt": "將於 {when} 生效",
+        "checking": "我們會進行檢查",
+        "unconfirmed": "無法確認。請在廣告網路中查看。",
+        "rejected": "未變更：{reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "它已經是這個值。",
+        "found": "發現已是新值。我們無法確認是否由此變更造成。"
+      },
+      "actor": {
+        "you": "你",
+        "member": "團隊成員",
+        "token": "API、CLI 或智慧代理"
+      },
+      "none": "無",
+      "valueUnknown": "未知",
+      "empty": "尚無變更。",
+      "error": "無法載入歷史記錄。",
+      "more": "顯示更多",
+      "refresh": "重新整理",
+      "reason": {
+        "limit": "當時觸及了限制，例如短時間內變更過多，或金額不被廣告網路允許。"
       }
     }
   },

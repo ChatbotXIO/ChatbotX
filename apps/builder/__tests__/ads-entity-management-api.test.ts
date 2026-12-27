@@ -155,23 +155,53 @@ describe("ads.listChanges", () => {
     })
   })
 
-  test("both paths read the history of the caller's own workspace only", async () => {
+  test("both paths read the history of the caller's own workspace only, as the caller, with actor names for administrators only", async () => {
     await find("private", "/ads/changes").handler?.({
       input: { workspaceId: "7", limit: 5 },
-      context: {},
+      context: {
+        user: { id: "u1" },
+        workspaceMember: { permissions: { ads: true } },
+      },
     })
-    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
-      workspaceId: "7",
-      limit: 5,
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith(
+      { workspaceId: "7", limit: 5 },
+      { caller: { via: "builder", userId: "u1" }, canSeeActors: false },
+    )
+    await find("private", "/ads/changes").handler?.({
+      input: { workspaceId: "7", limit: 5 },
+      context: {
+        user: { id: "u1" },
+        workspaceMember: { permissions: { superAdmin: true } },
+      },
     })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith(
+      { workspaceId: "7", limit: 5 },
+      { caller: { via: "builder", userId: "u1" }, canSeeActors: true },
+    )
     await find("public", "/v1/ads/changes").handler?.({
       input: { workspaceId: "999", limit: 5 },
-      context: { workspace: { id: "7" } },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "cred-1",
+        apiToken: { scopes: ["ads"] },
+      },
     })
-    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
-      workspaceId: "7",
-      limit: 5,
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith(
+      { workspaceId: "7", limit: 5 },
+      { caller: { via: "token", credentialId: "cred-1" }, canSeeActors: false },
+    )
+    await find("public", "/v1/ads/changes").handler?.({
+      input: { limit: 5 },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "cred-1",
+        apiToken: { scopes: ["ads", "adsAdmin"] },
+      },
     })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith(
+      { limit: 5, workspaceId: "7" },
+      { caller: { via: "token", credentialId: "cred-1" }, canSeeActors: true },
+    )
   })
 })
 

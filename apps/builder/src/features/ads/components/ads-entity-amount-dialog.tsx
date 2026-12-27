@@ -28,6 +28,7 @@ import {
 } from "../hooks/use-ads-entity-change"
 import {
   type AmountKind,
+  BID_WARNING_KEYS,
   currencyDecimals,
   isTypedConfirmation,
   toAmountText,
@@ -44,10 +45,16 @@ type Step =
 /** What the row holds now, as the list showed it: the amount and its currency. */
 function currentOf(row: CampaignTreeRow, kind: AmountKind) {
   const settings = row.settings
-  const amount =
-    kind === "spendCap"
-      ? (settings?.spendCap ?? null)
-      : (settings?.dailyBudget ?? settings?.lifetimeBudget ?? null)
+  const amount = (() => {
+    switch (kind) {
+      case "spendCap":
+        return settings?.spendCap ?? null
+      case "bid":
+        return settings?.bidAmount ?? null
+      default:
+        return settings?.dailyBudget ?? settings?.lifetimeBudget ?? null
+    }
+  })()
   return {
     amount,
     currency: settings?.budgetCurrency ?? row.account.currency,
@@ -111,6 +118,9 @@ export function AdsEntityAmountDialog({
     if (kind === "spendCap") {
       return t("ads.entityChange.dialog.summaryCap", amounts)
     }
+    if (kind === "bid") {
+      return t("ads.entityChange.dialog.summaryBid", amounts)
+    }
     return t("ads.entityChange.dialog.summaryBudget", {
       ...amounts,
       period: periodText(preview.period),
@@ -156,10 +166,27 @@ export function AdsEntityAmountDialog({
 
   const isRemoval = (candidate: EntityChange) =>
     candidate.kind === "removeSpendCap"
-  const title =
-    kind === "budget"
-      ? t("ads.entityChange.dialog.budgetTitle")
-      : t("ads.entityChange.dialog.spendCapTitle")
+  const titles = {
+    budget: t("ads.entityChange.dialog.budgetTitle"),
+    spendCap: t("ads.entityChange.dialog.spendCapTitle"),
+    bid: t("ads.entityChange.dialog.bidTitle"),
+  } as const satisfies Record<AmountKind, string>
+  const title = titles[kind]
+
+  const currentText = () => {
+    const amount = money(current.amount, current.currency)
+    switch (kind) {
+      case "budget":
+        return t("ads.entityChange.dialog.currentBudget", {
+          amount,
+          period: periodText(current.period),
+        })
+      case "bid":
+        return t("ads.entityChange.dialog.currentBid", { amount })
+      default:
+        return t("ads.entityChange.dialog.currentCap", { amount })
+    }
+  }
 
   const body = () => {
     if (step.name === "edit") {
@@ -172,16 +199,7 @@ export function AdsEntityAmountDialog({
             submitAmount()
           }}
         >
-          <p className="text-sm">
-            {kind === "budget"
-              ? t("ads.entityChange.dialog.currentBudget", {
-                  amount: money(current.amount, current.currency),
-                  period: periodText(current.period),
-                })
-              : t("ads.entityChange.dialog.currentCap", {
-                  amount: money(current.amount, current.currency),
-                })}
-          </p>
+          <p className="text-sm">{currentText()}</p>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={inputId}>
               {t("ads.entityChange.dialog.newAmount", {
@@ -234,6 +252,13 @@ export function AdsEntityAmountDialog({
         </Alert>
       )
     }
+    if (preview.target === null) {
+      return (
+        <p className="text-sm" data-testid="change-summary">
+          {t("ads.entityChange.result.unchanged")}
+        </p>
+      )
+    }
     const removal = isRemoval(step.change)
     const confirmWith = removal ? preview.current : preview.target
     return (
@@ -244,7 +269,13 @@ export function AdsEntityAmountDialog({
         {preview.warnings.map((warning) => (
           <Alert key={warning} variant="warning">
             <TriangleAlertIcon aria-hidden="true" />
-            <AlertDescription>{t(WARNING_KEYS[warning])}</AlertDescription>
+            <AlertDescription>
+              {t(
+                kind === "bid"
+                  ? BID_WARNING_KEYS[warning]
+                  : WARNING_KEYS[warning],
+              )}
+            </AlertDescription>
           </Alert>
         ))}
         {preview.warnings.length > 0 && confirmWith !== null ? (

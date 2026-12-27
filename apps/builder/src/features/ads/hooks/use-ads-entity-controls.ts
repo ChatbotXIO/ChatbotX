@@ -143,9 +143,15 @@ export function useAdsEntityControls(input: {
       setSelected(new Set())
     } finally {
       // The report shows the networks' statuses as they are now (TanStack invariant 21).
-      await queryClient.invalidateQueries({
-        queryKey: orpc.adsAPI.getAttributedAds.key(),
-      })
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: orpc.adsAPI.getAttributedAds.key(),
+        }),
+        // The change history lists this switch too.
+        queryClient.invalidateQueries({
+          queryKey: orpc.adsAPI.listChanges.key(),
+        }),
+      ])
     }
   }
 

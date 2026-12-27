@@ -24,7 +24,9 @@ import {
   advertisingAccountAccessModel,
   advertisingAccountModel,
   advertisingAdModel,
+  advertisingAdSetModel,
   advertisingAuthorizationDiscoveryModel,
+  advertisingCampaignModel,
   advertisingSyncStateModel,
 } from "../../schema"
 import { setLocalLockTimeout } from "../../statement-timeout"
@@ -451,6 +453,72 @@ export const advertisingInventoryRepository = {
       )
       .orderBy(asc(advertisingAccountModel.id))
       .limit(input.limit + 1)
+  },
+
+  /**
+   * The names our synced copy holds now for objects named by their network,
+   * level and key (one query per level, at most the keys given). Keyed
+   * `network:level:key`; an object we do not hold is absent.
+   */
+  async findObjectNames(
+    input: {
+      workspaceId: string
+      objects: readonly {
+        network: AdvertisingNetwork
+        level: "campaign" | "adSet" | "ad"
+        key: string
+      }[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<Map<string, string>> {
+    const names = new Map<string, string>()
+    const targets = {
+      campaign: {
+        table: advertisingCampaignModel,
+        keyColumn: advertisingCampaignModel.campaignKey,
+      },
+      adSet: {
+        table: advertisingAdSetModel,
+        keyColumn: advertisingAdSetModel.adSetKey,
+      },
+      ad: { table: advertisingAdModel, keyColumn: advertisingAdModel.adKey },
+    } as const
+    for (const level of ["campaign", "adSet", "ad"] as const) {
+      const keys = [
+        ...new Set(
+          input.objects
+            .filter((object) => object.level === level)
+            .map((object) => object.key),
+        ),
+      ]
+      if (keys.length === 0) {
+        continue
+      }
+      const { table, keyColumn } = targets[level]
+      const rows = await tx
+        .select({
+          network: advertisingAccountModel.network,
+          key: keyColumn,
+          name: table.name,
+        })
+        .from(table)
+        .innerJoin(
+          advertisingAccountModel,
+          eq(advertisingAccountModel.id, table.advertisingAccountId),
+        )
+        .where(
+          and(
+            eq(table.workspaceId, input.workspaceId),
+            inArray(keyColumn, keys),
+          ),
+        )
+      for (const row of rows) {
+        if (row.name !== null) {
+          names.set(`${row.network}:${level}:${row.key}`, row.name)
+        }
+      }
+    }
+    return names
   },
 
   async findAccount(

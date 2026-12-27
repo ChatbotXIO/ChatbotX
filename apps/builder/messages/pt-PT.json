@@ -5052,7 +5052,11 @@
       "failed": "O pedido falhou. Verifique a ligação e tente novamente.",
       "menu": {
         "budget": "Alterar orçamento",
-        "spendCap": "Limite de gastos"
+        "spendCap": "Limite de gastos",
+        "history": "Histórico",
+        "bid": "Alterar lance",
+        "startTime": "Alterar horário de início",
+        "endTime": "Alterar horário de término"
       },
       "rename": {
         "aria": "Mudar o nome de {name}",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Orçamento ({period}): {current} → {target}",
         "summaryCap": "Limite de gastos: {current} → {target}",
         "summaryRemove": "Limite de gastos: {current} → sem limite",
-        "typeToConfirm": "Escreva {amount} para confirmar"
+        "typeToConfirm": "Escreva {amount} para confirmar",
+        "bidTitle": "Alterar lance",
+        "currentBid": "Lance atual: {amount}",
+        "summaryBid": "Lance: {current} → {target}"
       },
       "warning": {
         "overRatio": "Isto está muito acima do orçamento atual.",
         "overRatioOfDayAgo": "Isto está muito acima do orçamento de há 24 horas.",
-        "capRemoved": "Sem limite, a campanha pode gastar sem um limite total."
+        "capRemoved": "Sem limite, a campanha pode gastar sem um limite total.",
+        "bidOverRatio": "Isto está muito acima do lance atual.",
+        "bidOverRatioOfDayAgo": "Isto está muito acima do lance de há 24 horas."
       },
       "result": {
         "updated": "Guardado.",
-        "unchanged": "Nada mudou: já tem este valor.",
-        "unverified": "Não foi possível confirmar a alteração. Vamos verificar e a lista mostrará o resultado."
+        "unchanged": "Nada mudou: já tem este valor."
       },
       "code": {
         "invalidId": "Este ID de objeto não é válido.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "O orçamento não pode ficar abaixo de {minimum}: a rede exige pelo menos 110% do que já foi gasto.",
         "invalidAmount": "Este valor não é válido para a moeda: use um número simples com até {decimals} casas decimais.",
         "budgetOnCampaign": "O orçamento é definido na campanha: altere-o lá.",
-        "budgetOnAdSets": "O orçamento é definido nos conjuntos de anúncios: altere-o lá."
+        "budgetOnAdSets": "O orçamento é definido nos conjuntos de anúncios: altere-o lá.",
+        "scheduleInPast": "Escolha um horário no futuro.",
+        "scheduleOrder": "O término deve ser depois do início.",
+        "alreadyStarted": "Este conjunto de anúncios já começou, então o horário de início não pode mais ser alterado.",
+        "bidNotApplicable": "Este conjunto de anúncios não tem limite de lance nem limite de custo que possa ser alterado aqui."
+      },
+      "schedule": {
+        "startTitle": "Alterar horário de início",
+        "endTitle": "Alterar horário de término",
+        "current": "Atual: {time}",
+        "newTime": "Novo horário",
+        "zoneHint": "Os horários estão no seu fuso horário ({zone}).",
+        "zoneHintAccount": "Os horários estão no seu fuso horário ({zone}). O fuso horário da conta de anúncios é {accountZone}.",
+        "invalid": "Escolha uma data e um horário.",
+        "summaryStart": "Horário de início: {current} → {target}",
+        "summaryEnd": "Horário de término: {current} → {target}",
+        "waitHint": "A rede de anúncios aceita uma alteração por conjunto de anúncios a cada 30 segundos. Para alterar o outro horário, aguarde um pouco e verifique novamente."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Ocultar este aviso",
         "showMore": "{count, plural, one {Mostrar mais # conta de anúncios} other {Mostrar mais # contas de anúncios}}",
         "loadFailed": "Não foi possível verificar problemas nas suas contas de anúncios."
+      }
+    },
+    "history": {
+      "title": "Histórico de alterações",
+      "open": "Histórico de alterações",
+      "objectTitle": "Histórico de {name}",
+      "description": "Alterações feitas através do ChatbotX: o builder, a API, a CLI e os agentes. As alterações feitas nas ferramentas da própria rede de anúncios não aparecem aqui.",
+      "who": {
+        "label": "Quem",
+        "everyone": "Todos",
+        "me": "Só eu",
+        "tokens": "API, CLI e agentes"
+      },
+      "field": {
+        "label": "O quê",
+        "all": "Tudo",
+        "status": "Status",
+        "name": "Nome",
+        "budget": "Orçamento",
+        "dailyBudget": "Orçamento diário",
+        "lifetimeBudget": "Orçamento total",
+        "spendCap": "Limite de gastos",
+        "startTime": "Horário de início",
+        "endTime": "Horário de término",
+        "bidAmount": "Lance",
+        "other": "Outra alteração"
+      },
+      "filter": {
+        "label": "Resultado",
+        "all": "Qualquer resultado",
+        "applied": "Concluído",
+        "accepted": "Vale mais tarde",
+        "unknown": "Não confirmado",
+        "rejected": "Não alterado"
+      },
+      "from": "De",
+      "to": "Até",
+      "state": {
+        "applied": "Concluído",
+        "accepted": "Vale mais tarde",
+        "acceptedAt": "Vale a partir de {when}",
+        "checking": "Vamos verificar",
+        "unconfirmed": "Não foi possível confirmar. Veja na rede de anúncios.",
+        "rejected": "Não alterado: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Já tinha este valor.",
+        "found": "Encontrado com o novo valor. Não foi possível confirmar que esta alteração o definiu."
+      },
+      "actor": {
+        "you": "O utilizador",
+        "member": "Um membro da equipa",
+        "token": "API, CLI ou agente"
+      },
+      "none": "Nenhum",
+      "valueUnknown": "Desconhecido",
+      "empty": "Nenhuma alteração ainda.",
+      "error": "Não foi possível carregar o histórico.",
+      "more": "Mostrar mais",
+      "refresh": "Atualizar",
+      "reason": {
+        "limit": "Ultrapassou um limite nesse momento, por exemplo demasiadas alterações em pouco tempo ou um valor que a rede de anúncios não permite."
       }
     }
   },

@@ -10,6 +10,9 @@ const amountText = z
   .trim()
   .regex(/^\d{1,15}(\.\d{1,6})?$/, "A plain decimal such as 50 or 12.50")
 
+/** A moment with its offset, so no time zone is ever guessed; stored and compared as UTC (see `normalizeScheduleTime`). */
+const scheduleTime = z.iso.datetime({ offset: true })
+
 export const entityChangeSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("rename"),
@@ -30,6 +33,23 @@ export const entityChangeSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("removeSpendCap"),
   }),
+  z.object({
+    kind: z.literal("schedule"),
+    edge: z
+      .enum(["start", "end"])
+      .describe(
+        "Which edge of the ad set's run to move: `start` (only before it has started) or `end`.",
+      ),
+    at: scheduleTime.describe(
+      "The new time as ISO-8601 with its offset (`2026-12-30T09:00:00+07:00`). It must be in the future, and the end after the start.",
+    ),
+  }),
+  z.object({
+    kind: z.literal("bid"),
+    amount: amountText.describe(
+      "The ad set's new bid cap or target cost in major units of the ad account's currency, as text. Only an ad set that already has one can change it.",
+    ),
+  }),
 ])
 export type EntityChange = z.infer<typeof entityChangeSchema>
 
@@ -43,6 +63,9 @@ export type EntityChangeField =
   | "dailyBudget"
   | "lifetimeBudget"
   | "spendCap"
+  | "startTime"
+  | "endTime"
+  | "bidAmount"
 
 /** The public name of a field: both budgets are `budget` (with their `period`). */
 export const publicFieldOf = (field: EntityChangeField) =>
@@ -51,7 +74,7 @@ export const publicFieldOf = (field: EntityChangeField) =>
 /** The field before the live read decides a budget's period. */
 export const requestedFieldOf = (
   change: EntityChange,
-): "name" | "budget" | "spendCap" => {
+): ReturnType<typeof publicFieldOf> => {
   switch (change.kind) {
     case "rename":
       return "name"
@@ -60,20 +83,45 @@ export const requestedFieldOf = (
     case "spendCap":
     case "removeSpendCap":
       return "spendCap"
+    case "schedule":
+      return change.edge === "start" ? "startTime" : "endTime"
+    case "bid":
+      return "bidAmount"
     default:
       return change satisfies never
   }
 }
+
+/** A moment as history and the live read store it: UTC to the second (`2026-12-30T03:00:00Z`), so two spellings of one instant are one value. Null when it is not a date. */
+export function normalizeScheduleTime(text: string): string | null {
+  const time = new Date(text).getTime()
+  return Number.isNaN(time)
+    ? null
+    : `${new Date(time).toISOString().slice(0, 19)}Z`
+}
+
+/** The end of an ad set that runs without one, as history stores it. */
+export const NO_END_TIME = "none"
+
+/** The fields a change names, in the public answer. */
+export const publicChangeFields = [
+  "name",
+  "budget",
+  "spendCap",
+  "startTime",
+  "endTime",
+  "bidAmount",
+] as const
 
 /** The target as history stores it: the name, a decimal amount, or `none` for a removed cap. */
 export const NO_SPEND_CAP = "none"
 
 const entityChangeTarget = z.object({
   network: contactActivityAdProviders.describe(
-    "The ad network. Only `meta` changes names, budgets and spend caps today; any other network answers `notSupported`.",
+    "The ad network. Only `meta` changes names, budgets, spend caps, schedules and bids today; any other network answers `notSupported`.",
   ),
   level: adsLevels.describe(
-    "The object's level. Rename: campaign, ad set or ad. Budget: a campaign or an ad set (where the budget is set). Spend cap: a campaign.",
+    "The object's level. Rename: campaign, ad set or ad. Budget: a campaign or an ad set (where the budget is set). Spend cap: a campaign. Schedule and bid: an ad set.",
   ),
   id: z
     .string()
@@ -84,7 +132,7 @@ const entityChangeTarget = z.object({
       "The network's id of the object, as `ads.getAttributedAds` returns it. It must belong to an ad account the workspace's own connections reach.",
     ),
   change: entityChangeSchema.describe(
-    "What to change: `kind` is `rename` (with `name`), `budget` (with `amount`), `spendCap` (with `amount`) or `removeSpendCap`.",
+    "What to change: `kind` is `rename` (with `name`), `budget` (with `amount`), `spendCap` (with `amount`), `removeSpendCap`, `schedule` (with `edge` and `at`) or `bid` (with `amount`).",
   ),
 })
 
@@ -98,14 +146,14 @@ export const updateEntityInputSchema = entityChangeTarget
       .max(512)
       .optional()
       .describe(
-        "The value you saw (`current` of the preview; `none` for no spend cap): the change is refused with `stale` if the object holds another value now. Required for a budget or spend cap change; for a rename, left out, nothing is compared.",
+        "The value you saw (`current` of the preview; `none` for no spend cap or no end time): the change is refused with `stale` if the object holds another value now. Required for every change but a rename; for a rename, left out, nothing is compared.",
       ),
     previewToken: z
       .string()
       .max(128)
       .optional()
       .describe(
-        "The `previewToken` of `ads.previewChange` for exactly this input: required for a budget or spend cap change (valid 10 minutes, works once). A rename needs none.",
+        "The `previewToken` of `ads.previewChange` for exactly this input: required for every change but a rename (valid 10 minutes, works once).",
       ),
     confirmSpend: z
       .boolean()
@@ -118,7 +166,7 @@ export const updateEntityInputSchema = entityChangeTarget
     (input) => input.change.kind === "rename" || input.expected !== undefined,
     {
       message:
-        "`expected` (the preview's `current`) is required for a budget or spend cap change",
+        "`expected` (the preview's `current`) is required for every change but a rename",
       path: ["expected"],
     },
   )
@@ -136,6 +184,10 @@ export const entityChangeCodes = z.enum([
   "invalidAmount",
   "budgetOnCampaign",
   "budgetOnAdSets",
+  "scheduleInPast",
+  "scheduleOrder",
+  "alreadyStarted",
+  "bidNotApplicable",
 ])
 export type EntityChangeCode = z.infer<typeof entityChangeCodes>
 
@@ -146,7 +198,7 @@ export const entityChangeResultSchema = z.object({
     .describe(
       "`updated`: changed and the network's read-back shows it; `unchanged`: the object already held it (nothing was sent); `rejected`: nothing was changed (`code`); `unverified`: the change may or may not have been made, look at the object before trying again.",
     ),
-  field: z.enum(["name", "budget", "spendCap"]),
+  field: z.enum(publicChangeFields),
   period: z
     .enum(["daily", "lifetime"])
     .nullable()
@@ -182,7 +234,7 @@ export const spendWarnings = z.enum([
 
 export const previewChangeOutputSchema = z.object({
   id: z.string(),
-  field: z.enum(["name", "budget", "spendCap"]),
+  field: z.enum(publicChangeFields),
   adAccountId: z.string().nullable(),
   currency: z.string().nullable(),
   current: z

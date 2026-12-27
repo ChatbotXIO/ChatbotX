@@ -5299,7 +5299,11 @@
       "failed": "La solicitud falló. Comprueba tu conexión e inténtalo de nuevo.",
       "menu": {
         "budget": "Cambiar presupuesto",
-        "spendCap": "Límite de gasto"
+        "spendCap": "Límite de gasto",
+        "history": "Historial",
+        "bid": "Cambiar puja",
+        "startTime": "Cambiar hora de inicio",
+        "endTime": "Cambiar hora de fin"
       },
       "rename": {
         "aria": "Renombrar {name}",
@@ -5330,17 +5334,21 @@
         "summaryBudget": "Presupuesto ({period}): {current} → {target}",
         "summaryCap": "Límite de gasto: {current} → {target}",
         "summaryRemove": "Límite de gasto: {current} → sin límite",
-        "typeToConfirm": "Escribe {amount} para confirmar"
+        "typeToConfirm": "Escribe {amount} para confirmar",
+        "bidTitle": "Cambiar puja",
+        "currentBid": "Puja actual: {amount}",
+        "summaryBid": "Puja: {current} → {target}"
       },
       "warning": {
         "overRatio": "Esto es muy superior al presupuesto actual.",
         "overRatioOfDayAgo": "Esto es muy superior al presupuesto de hace 24 horas.",
-        "capRemoved": "Sin límite, la campaña puede gastar sin un tope total."
+        "capRemoved": "Sin límite, la campaña puede gastar sin un tope total.",
+        "bidOverRatio": "Esto es muy superior a la puja actual.",
+        "bidOverRatioOfDayAgo": "Esto es muy superior a la puja de hace 24 horas."
       },
       "result": {
         "updated": "Guardado.",
-        "unchanged": "No hubo cambios: ya tiene este valor.",
-        "unverified": "No pudimos confirmar el cambio. Lo comprobaremos y la lista mostrará el resultado."
+        "unchanged": "No hubo cambios: ya tiene este valor."
       },
       "code": {
         "invalidId": "Este ID de objeto no es válido.",
@@ -5364,7 +5372,23 @@
         "belowSpendFloor": "El presupuesto no puede ser inferior a {minimum}: la red exige al menos el 110 % de lo ya gastado.",
         "invalidAmount": "Este importe no es válido para la moneda: usa un número simple con hasta {decimals} decimales.",
         "budgetOnCampaign": "El presupuesto se define en la campaña: cámbialo allí.",
-        "budgetOnAdSets": "El presupuesto se define en los conjuntos de anuncios: cámbialo allí."
+        "budgetOnAdSets": "El presupuesto se define en los conjuntos de anuncios: cámbialo allí.",
+        "scheduleInPast": "Elige una hora en el futuro.",
+        "scheduleOrder": "El fin debe ser posterior al inicio.",
+        "alreadyStarted": "Este conjunto de anuncios ya empezó, así que su hora de inicio ya no se puede cambiar.",
+        "bidNotApplicable": "Este conjunto de anuncios no tiene un límite de puja ni de costo que se pueda cambiar aquí."
+      },
+      "schedule": {
+        "startTitle": "Cambiar hora de inicio",
+        "endTitle": "Cambiar hora de fin",
+        "current": "Actual: {time}",
+        "newTime": "Nueva hora",
+        "zoneHint": "Las horas están en tu zona horaria ({zone}).",
+        "zoneHintAccount": "Las horas están en tu zona horaria ({zone}). La zona horaria de la cuenta publicitaria es {accountZone}.",
+        "invalid": "Elige una fecha y una hora.",
+        "summaryStart": "Hora de inicio: {current} → {target}",
+        "summaryEnd": "Hora de fin: {current} → {target}",
+        "waitHint": "La red publicitaria acepta un cambio por conjunto de anuncios cada 30 segundos. Para cambiar la otra hora, espera un poco y vuelve a comprobar."
       }
     },
     "spendLimits": {
@@ -5504,6 +5528,68 @@
         "dismiss": "Ocultar este aviso",
         "showMore": "{count, plural, one {Ver # cuenta publicitaria más} other {Ver # cuentas publicitarias más}}",
         "loadFailed": "No se pudieron revisar los problemas de tus cuentas publicitarias."
+      }
+    },
+    "history": {
+      "title": "Historial de cambios",
+      "open": "Historial de cambios",
+      "objectTitle": "Historial de {name}",
+      "description": "Cambios hechos a través de ChatbotX: el builder, la API, la CLI y los agentes. Los cambios hechos en las herramientas propias de la red publicitaria no aparecen.",
+      "who": {
+        "label": "Quién",
+        "everyone": "Todos",
+        "me": "Solo yo",
+        "tokens": "API, CLI y agentes"
+      },
+      "field": {
+        "label": "Qué",
+        "all": "Todo",
+        "status": "Estado",
+        "name": "Nombre",
+        "budget": "Presupuesto",
+        "dailyBudget": "Presupuesto diario",
+        "lifetimeBudget": "Presupuesto total",
+        "spendCap": "Límite de gasto",
+        "startTime": "Hora de inicio",
+        "endTime": "Hora de fin",
+        "bidAmount": "Puja",
+        "other": "Otro cambio"
+      },
+      "filter": {
+        "label": "Resultado",
+        "all": "Cualquier resultado",
+        "applied": "Hecho",
+        "accepted": "Se aplica más tarde",
+        "unknown": "Sin confirmar",
+        "rejected": "Sin cambios"
+      },
+      "from": "Desde",
+      "to": "Hasta",
+      "state": {
+        "applied": "Hecho",
+        "accepted": "Se aplica más tarde",
+        "acceptedAt": "Se aplica el {when}",
+        "checking": "Lo comprobaremos",
+        "unconfirmed": "No se pudo confirmar. Revísalo en la red publicitaria.",
+        "rejected": "Sin cambios: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Ya tenía este valor.",
+        "found": "Se encontró con el nuevo valor. No pudimos confirmar que este cambio lo haya puesto."
+      },
+      "actor": {
+        "you": "Tú",
+        "member": "Un miembro del equipo",
+        "token": "API, CLI o agente"
+      },
+      "none": "Ninguno",
+      "valueUnknown": "No se sabe",
+      "empty": "Aún no hay cambios.",
+      "error": "No se pudo cargar el historial.",
+      "more": "Mostrar más",
+      "refresh": "Actualizar",
+      "reason": {
+        "limit": "En ese momento superó un límite, por ejemplo demasiados cambios en poco tiempo o un importe que la red publicitaria no permite."
       }
     }
   },

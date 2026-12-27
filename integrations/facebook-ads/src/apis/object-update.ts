@@ -11,10 +11,13 @@ export type MetaObjectFieldUpdate =
   | { daily_budget: string }
   | { lifetime_budget: string }
   | { spend_cap: string }
+  | { start_time: string }
+  | { end_time: string }
+  | { bid_amount: string }
 
 /**
  * `POST /<id>` with one field of a campaign, ad set or ad (the same node
- * endpoint at every level): the name, a budget or the campaign's spend cap in
+ * endpoint at every level): the name, a budget, the campaign's spend cap or an ad set's bid or times (ISO-8601 text) in
  * the account currency's minor units (integer text). The caller reads back and
  * never retries: an unknown answer is looked at, not sent again.
  */

@@ -29,6 +29,7 @@ import {
   type EntityChange,
   type EntityChangeCode,
   type EntityChangeField,
+  normalizeScheduleTime,
   publicFieldOf,
   requestedFieldOf,
 } from "./entity-change-schema"
@@ -39,10 +40,15 @@ import {
   type SendOutcome,
 } from "./meta-status"
 import { OBJECT_CHANGE_INTERVAL_SECONDS } from "./reservation"
-import { budgetFloor, formatAmount, parseAmount } from "./spend-guard"
+import {
+  activeDaysLeft,
+  budgetFloor,
+  formatAmount,
+  parseAmount,
+} from "./spend-guard"
 import { chargeMetaPoints, META_READ_POINTS } from "./write-admission"
 
-const DAY_MS = 24 * 60 * 60 * 1000
+const TRAILING_Z = /Z$/
 /** Meta: lowering a budget keeps it at least 10% above what is spent (Ad Set reference, Updating remarks). */
 const FLOOR_PERCENT_ABOVE_SPEND = 10
 
@@ -58,6 +64,10 @@ type RawObject = {
   spendCapMinor?: number | null
   startTime?: string | null
   endTime?: string | null
+  bidAmountMinor?: number | null
+  bidStrategy?: string | null
+  /** Ad set without a budget of its own: the campaign's budget (null: none), or `unknown` when the campaign was not found. */
+  parentBudget?: RawObject["budget"] | "unknown"
 }
 
 type LiveRead =
@@ -101,9 +111,22 @@ async function readRaw(
       const list = await (level === "campaign"
         ? listAccountCampaigns({ accessToken, adAccountId, shouldStop })
         : listAccountAdSets({ accessToken, adAccountId, shouldStop }))
-      const found = (list.data as (RawObject & { id: string })[]).find(
-        (row) => row.id === id,
-      )
+      const found = (
+        list.data as (RawObject & { id: string; campaignId?: string | null })[]
+      ).find((row) => row.id === id)
+      if (found && level === "adSet" && !(found.bidStrategy && found.budget)) {
+        // With campaign budget optimization the strategy and the budget are the campaign's, not the ad set's.
+        const campaigns = await listAccountCampaigns({
+          accessToken,
+          adAccountId,
+          shouldStop,
+        })
+        const parent = campaigns.data.find((row) => row.id === found.campaignId)
+        found.bidStrategy = found.bidStrategy || (parent?.bidStrategy ?? null)
+        if (!found.budget) {
+          found.parentBudget = parent ? parent.budget : "unknown"
+        }
+      }
       return { raw: found ?? null, complete: !list.truncated }
     },
   })
@@ -128,6 +151,10 @@ function lifetimeSpent(
     : formatAmount(total - remaining, decimals)
 }
 
+/** A time as the live read states it: UTC to the second, null when Meta sent none. */
+const scheduleText = (date: Date | null): string | null =>
+  date === null ? null : normalizeScheduleTime(date.toISOString())
+
 function liveOf(input: {
   raw: RawObject
   level: AdsLevel
@@ -151,8 +178,24 @@ function liveOf(input: {
     level === "campaign" && raw.spendCapMinor
       ? amountOf(raw.spendCapMinor, decimals)
       : null
+  const parent = level === "adSet" && !raw.budget ? raw.parentBudget : undefined
+  const inheritedBudget: AdsEntityLive["inheritedBudget"] =
+    parent === undefined || parent === null || parent === "unknown"
+      ? (parent ?? null)
+      : {
+          period: parent.period,
+          amount: amountOf(parent.amountMinor, decimals),
+          remaining:
+            parent.remainingMinor === null
+              ? null
+              : amountOf(parent.remainingMinor, decimals),
+        }
   const endAt = parseMetaTime(raw.endTime ?? null)
   const startAt = parseMetaTime(raw.startTime ?? null)
+  const bidAmount =
+    level === "adSet" && raw.bidAmountMinor
+      ? amountOf(raw.bidAmountMinor, decimals)
+      : null
   const spent = lifetimeSpent(budget, decimals)
   const statusFields = metaInventoryStatusFields({
     configuredStatus: raw.configuredStatus,
@@ -171,7 +214,16 @@ function liveOf(input: {
     decimals,
     name: raw.name,
     budget,
+    inheritedBudget,
     spendCap,
+    schedule:
+      level === "adSet"
+        ? { startAt: scheduleText(startAt), endAt: scheduleText(endAt) }
+        : { startAt: null, endAt: null },
+    bid: {
+      amount: bidAmount,
+      strategy: level === "adSet" ? (raw.bidStrategy ?? null) : null,
+    },
     minimumBudget:
       budget?.period === "lifetime"
         ? budgetFloor({
@@ -184,14 +236,11 @@ function liveOf(input: {
     spent,
     daysLeft:
       budget?.period === "lifetime" && endAt
-        ? Math.max(
-            1,
-            Math.ceil(
-              (endAt.getTime() -
-                Math.max(Date.now(), startAt?.getTime() ?? 0)) /
-                DAY_MS,
-            ),
-          )
+        ? activeDaysLeft({
+            startMs: startAt?.getTime() ?? null,
+            endMs: endAt.getTime(),
+            nowMs: Date.now(),
+          })
         : null,
     observedAt,
     inventory: {
@@ -199,7 +248,13 @@ function liveOf(input: {
       ...statusFields,
       ...budgetColumns,
       ...(level === "campaign" ? { spendCap } : {}),
-      ...(level === "adSet" ? { startAt, endAt } : {}),
+      ...(level === "adSet"
+        ? {
+            startAt,
+            endAt,
+            bidAmount,
+          }
+        : {}),
     },
   }
 }
@@ -235,6 +290,10 @@ async function readLive(
   }
 }
 
+/** The normalised UTC text (`2026-12-30T03:00:00Z`) as Meta's examples spell an ISO-8601 time (`...+0000`). */
+const metaTimeOf = (target: string): string =>
+  target.replace(TRAILING_Z, "+0000")
+
 const updateOf = (
   change: EntityChange,
   live: AdsEntityLive,
@@ -246,12 +305,20 @@ const updateOf = (
   if (change.kind === "removeSpendCap") {
     return { spend_cap: META_REMOVE_SPEND_CAP_VALUE }
   }
+  if (change.kind === "schedule") {
+    return change.edge === "start"
+      ? { start_time: metaTimeOf(target) }
+      : { end_time: metaTimeOf(target) }
+  }
   const minor = metaMajorToMinor(target, live.currency)
   if (minor === null) {
     return null
   }
   if (change.kind === "spendCap") {
     return { spend_cap: String(minor) }
+  }
+  if (change.kind === "bid") {
+    return { bid_amount: String(minor) }
   }
   return live.budget?.period === "lifetime"
     ? { lifetime_budget: String(minor) }

@@ -5052,7 +5052,11 @@
       "failed": "Pyyntö epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
       "menu": {
         "budget": "Muuta budjettia",
-        "spendCap": "Kulutusraja"
+        "spendCap": "Kulutusraja",
+        "history": "Historia",
+        "bid": "Muuta tarjousta",
+        "startTime": "Muuta aloitusaikaa",
+        "endTime": "Muuta lopetusaikaa"
       },
       "rename": {
         "aria": "Nimeä {name} uudelleen",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Budjetti ({period}): {current} → {target}",
         "summaryCap": "Kulutusraja: {current} → {target}",
         "summaryRemove": "Kulutusraja: {current} → ei rajaa",
-        "typeToConfirm": "Vahvista kirjoittamalla {amount}"
+        "typeToConfirm": "Vahvista kirjoittamalla {amount}",
+        "bidTitle": "Muuta tarjousta",
+        "currentBid": "Nykyinen tarjous: {amount}",
+        "summaryBid": "Tarjous: {current} → {target}"
       },
       "warning": {
         "overRatio": "Tämä on selvästi nykyistä budjettia suurempi.",
         "overRatioOfDayAgo": "Tämä on selvästi suurempi kuin budjetti 24 tuntia sitten.",
-        "capRemoved": "Ilman rajaa kampanja voi kuluttaa rajattomasti."
+        "capRemoved": "Ilman rajaa kampanja voi kuluttaa rajattomasti.",
+        "bidOverRatio": "Tämä on selvästi nykyistä tarjousta suurempi.",
+        "bidOverRatioOfDayAgo": "Tämä on selvästi suurempi kuin tarjous 24 tuntia sitten."
       },
       "result": {
         "updated": "Tallennettu.",
-        "unchanged": "Mikään ei muuttunut: arvo on jo tämä.",
-        "unverified": "Emme voineet vahvistaa muutosta. Tarkistamme asian, ja luettelo näyttää tuloksen."
+        "unchanged": "Mikään ei muuttunut: arvo on jo tämä."
       },
       "code": {
         "invalidId": "Tämä kohteen tunnus ei kelpaa.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Budjetti ei voi olla alle {minimum}: verkosto vaatii vähintään 110 % jo kulutetusta summasta.",
         "invalidAmount": "Tämä summa ei kelpaa valuutalle: käytä tavallista lukua, jossa on enintään {decimals} desimaalia.",
         "budgetOnCampaign": "Budjetti on asetettu kampanjassa: muuta sitä siellä.",
-        "budgetOnAdSets": "Budjetti on asetettu mainosjoukoissa: muuta sitä siellä."
+        "budgetOnAdSets": "Budjetti on asetettu mainosjoukoissa: muuta sitä siellä.",
+        "scheduleInPast": "Valitse ajankohta tulevaisuudesta.",
+        "scheduleOrder": "Lopetuksen on oltava aloituksen jälkeen.",
+        "alreadyStarted": "Tämä mainosjoukko on jo alkanut, joten sen aloitusaikaa ei voi enää muuttaa.",
+        "bidNotApplicable": "Tällä mainosjoukolla ei ole tarjousrajaa tai kustannusrajaa, jota voisi muuttaa täällä."
+      },
+      "schedule": {
+        "startTitle": "Muuta aloitusaikaa",
+        "endTitle": "Muuta lopetusaikaa",
+        "current": "Nykyinen: {time}",
+        "newTime": "Uusi aika",
+        "zoneHint": "Ajat näytetään aikavyöhykkeellesi ({zone}).",
+        "zoneHintAccount": "Ajat näytetään aikavyöhykkeellesi ({zone}). Mainostilin aikavyöhyke on {accountZone}.",
+        "invalid": "Valitse päivä ja kellonaika.",
+        "summaryStart": "Aloitusaika: {current} → {target}",
+        "summaryEnd": "Lopetusaika: {current} → {target}",
+        "waitHint": "Mainosverkosto hyväksyy yhden muutoksen mainosjoukkoa kohden 30 sekunnin välein. Jos haluat muuttaa toista aikaa, odota hetki ja tarkista uudelleen."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Piilota tämä ilmoitus",
         "showMore": "{count, plural, one {Näytä # mainostili lisää} other {Näytä # mainostiliä lisää}}",
         "loadFailed": "Mainostiliesi ongelmia ei voitu tarkistaa."
+      }
+    },
+    "history": {
+      "title": "Muutoshistoria",
+      "open": "Muutoshistoria",
+      "objectTitle": "Kohteen {name} historia",
+      "description": "Muutokset, jotka on tehty ChatbotX:n kautta: rakentajassa, API:ssa, komentorivillä ja agenteilla. Mainosverkoston omilla työkaluilla tehtyjä muutoksia ei näytetä.",
+      "who": {
+        "label": "Kuka",
+        "everyone": "Kaikki",
+        "me": "Vain minä",
+        "tokens": "API, komentorivi ja agentit"
+      },
+      "field": {
+        "label": "Mitä",
+        "all": "Kaikki",
+        "status": "Tila",
+        "name": "Nimi",
+        "budget": "Budjetti",
+        "dailyBudget": "Päiväbudjetti",
+        "lifetimeBudget": "Kokonaisbudjetti",
+        "spendCap": "Kulutusraja",
+        "startTime": "Aloitusaika",
+        "endTime": "Lopetusaika",
+        "bidAmount": "Tarjous",
+        "other": "Muu muutos"
+      },
+      "filter": {
+        "label": "Tulos",
+        "all": "Mikä tahansa tulos",
+        "applied": "Tehty",
+        "accepted": "Tulee voimaan myöhemmin",
+        "unknown": "Ei vahvistettu",
+        "rejected": "Ei muutettu"
+      },
+      "from": "Alkaen",
+      "to": "Asti",
+      "state": {
+        "applied": "Tehty",
+        "accepted": "Tulee voimaan myöhemmin",
+        "acceptedAt": "Tulee voimaan {when}",
+        "checking": "Tarkistamme",
+        "unconfirmed": "Vahvistus ei onnistunut. Katso asia mainosverkostosta.",
+        "rejected": "Ei muutettu: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Arvo oli jo tämä.",
+        "found": "Löytyi uudella arvolla. Emme voineet vahvistaa, että tämä muutos teki sen."
+      },
+      "actor": {
+        "you": "Sinä",
+        "member": "Tiimin jäsen",
+        "token": "API, komentorivi tai agentti"
+      },
+      "none": "Ei mitään",
+      "valueUnknown": "Ei tiedossa",
+      "empty": "Muutoksia ei ole vielä.",
+      "error": "Historiaa ei voitu ladata.",
+      "more": "Näytä lisää",
+      "refresh": "Päivitä",
+      "reason": {
+        "limit": "Se ylitti silloin rajan, esimerkiksi liian monta muutosta lyhyessä ajassa tai summa, jota mainosverkosto ei salli."
       }
     }
   },

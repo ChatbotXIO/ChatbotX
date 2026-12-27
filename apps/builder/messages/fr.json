@@ -5052,7 +5052,11 @@
       "failed": "La requête a échoué. Vérifiez votre connexion et réessayez.",
       "menu": {
         "budget": "Modifier le budget",
-        "spendCap": "Plafond de dépenses"
+        "spendCap": "Plafond de dépenses",
+        "history": "Historique",
+        "bid": "Modifier l’enchère",
+        "startTime": "Modifier l’heure de début",
+        "endTime": "Modifier l’heure de fin"
       },
       "rename": {
         "aria": "Renommer {name}",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Budget ({period}) : {current} → {target}",
         "summaryCap": "Plafond de dépenses : {current} → {target}",
         "summaryRemove": "Plafond de dépenses : {current} → aucun plafond",
-        "typeToConfirm": "Saisissez {amount} pour confirmer"
+        "typeToConfirm": "Saisissez {amount} pour confirmer",
+        "bidTitle": "Modifier l’enchère",
+        "currentBid": "Enchère actuelle : {amount}",
+        "summaryBid": "Enchère : {current} → {target}"
       },
       "warning": {
         "overRatio": "C'est bien supérieur au budget actuel.",
         "overRatioOfDayAgo": "C'est bien supérieur au budget d'il y a 24 heures.",
-        "capRemoved": "Sans plafond, la campagne peut dépenser sans limite totale."
+        "capRemoved": "Sans plafond, la campagne peut dépenser sans limite totale.",
+        "bidOverRatio": "C'est bien supérieur à l'enchère actuelle.",
+        "bidOverRatioOfDayAgo": "C'est bien supérieur à l'enchère d'il y a 24 heures."
       },
       "result": {
         "updated": "Enregistré.",
-        "unchanged": "Rien n'a changé : cette valeur est déjà en place.",
-        "unverified": "Nous n'avons pas pu confirmer la modification. Nous allons vérifier, et la liste affichera le résultat."
+        "unchanged": "Rien n'a changé : cette valeur est déjà en place."
       },
       "code": {
         "invalidId": "Cet ID d'objet n'est pas valide.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Le budget ne peut pas descendre sous {minimum} : le réseau exige au moins 110 % de ce qui est déjà dépensé.",
         "invalidAmount": "Ce montant n'est pas valide pour la devise : utilisez un nombre simple avec au plus {decimals} décimales.",
         "budgetOnCampaign": "Le budget est défini sur la campagne : modifiez-le là-bas.",
-        "budgetOnAdSets": "Le budget est défini sur les ensembles de publicités : modifiez-le là-bas."
+        "budgetOnAdSets": "Le budget est défini sur les ensembles de publicités : modifiez-le là-bas.",
+        "scheduleInPast": "Choisissez une heure dans le futur.",
+        "scheduleOrder": "La fin doit être après le début.",
+        "alreadyStarted": "Cet ensemble de publicités a déjà commencé, son heure de début ne peut donc plus être modifiée.",
+        "bidNotApplicable": "Cet ensemble de publicités n’a ni plafond d’enchère ni plafond de coût modifiable ici."
+      },
+      "schedule": {
+        "startTitle": "Modifier l’heure de début",
+        "endTitle": "Modifier l’heure de fin",
+        "current": "Actuelle : {time}",
+        "newTime": "Nouvelle heure",
+        "zoneHint": "Les heures sont affichées dans votre fuseau horaire ({zone}).",
+        "zoneHintAccount": "Les heures sont affichées dans votre fuseau horaire ({zone}). Le fuseau horaire du compte publicitaire est {accountZone}.",
+        "invalid": "Choisissez une date et une heure.",
+        "summaryStart": "Heure de début : {current} → {target}",
+        "summaryEnd": "Heure de fin : {current} → {target}",
+        "waitHint": "Le réseau publicitaire accepte une modification par ensemble de publicités toutes les 30 secondes. Pour modifier l’autre heure, patientez un peu, puis vérifiez à nouveau."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Masquer cet avis",
         "showMore": "{count, plural, one {Afficher # compte publicitaire de plus} other {Afficher # comptes publicitaires de plus}}",
         "loadFailed": "Impossible de vérifier les problèmes de vos comptes publicitaires."
+      }
+    },
+    "history": {
+      "title": "Historique des modifications",
+      "open": "Historique des modifications",
+      "objectTitle": "Historique de {name}",
+      "description": "Modifications faites via ChatbotX : le builder, l’API, la ligne de commande et les agents. Les modifications faites dans les outils du réseau publicitaire ne sont pas listées.",
+      "who": {
+        "label": "Qui",
+        "everyone": "Tout le monde",
+        "me": "Moi seulement",
+        "tokens": "API, ligne de commande et agents"
+      },
+      "field": {
+        "label": "Quoi",
+        "all": "Tout",
+        "status": "Statut",
+        "name": "Nom",
+        "budget": "Budget",
+        "dailyBudget": "Budget quotidien",
+        "lifetimeBudget": "Budget total",
+        "spendCap": "Plafond de dépenses",
+        "startTime": "Heure de début",
+        "endTime": "Heure de fin",
+        "bidAmount": "Enchère",
+        "other": "Autre modification"
+      },
+      "filter": {
+        "label": "Résultat",
+        "all": "Tous les résultats",
+        "applied": "Terminé",
+        "accepted": "Prend effet plus tard",
+        "unknown": "Non confirmé",
+        "rejected": "Non modifié"
+      },
+      "from": "De",
+      "to": "À",
+      "state": {
+        "applied": "Terminé",
+        "accepted": "Prend effet plus tard",
+        "acceptedAt": "Prend effet le {when}",
+        "checking": "Nous vérifierons",
+        "unconfirmed": "Impossible de confirmer. Consultez-le dans le réseau publicitaire.",
+        "rejected": "Non modifié : {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Cette valeur était déjà en place.",
+        "found": "Trouvé à la nouvelle valeur. Nous n’avons pas pu confirmer que cette modification en est la cause."
+      },
+      "actor": {
+        "you": "Vous",
+        "member": "Un membre de l’équipe",
+        "token": "API, ligne de commande ou agent"
+      },
+      "none": "Aucun",
+      "valueUnknown": "Inconnu",
+      "empty": "Aucune modification pour le moment.",
+      "error": "Impossible de charger l’historique.",
+      "more": "Afficher plus",
+      "refresh": "Actualiser",
+      "reason": {
+        "limit": "Elle a dépassé une limite à ce moment-là, par exemple trop de modifications en peu de temps ou un montant que le réseau publicitaire n'autorise pas."
       }
     }
   },

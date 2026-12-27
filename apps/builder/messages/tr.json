@@ -5299,7 +5299,11 @@
       "failed": "İstek başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin.",
       "menu": {
         "budget": "Bütçeyi değiştir",
-        "spendCap": "Harcama sınırı"
+        "spendCap": "Harcama sınırı",
+        "history": "Geçmiş",
+        "bid": "Teklifi değiştir",
+        "startTime": "Başlangıç saatini değiştir",
+        "endTime": "Bitiş saatini değiştir"
       },
       "rename": {
         "aria": "{name} adını değiştir",
@@ -5330,17 +5334,21 @@
         "summaryBudget": "Bütçe ({period}): {current} → {target}",
         "summaryCap": "Harcama sınırı: {current} → {target}",
         "summaryRemove": "Harcama sınırı: {current} → sınır yok",
-        "typeToConfirm": "Onaylamak için {amount} yazın"
+        "typeToConfirm": "Onaylamak için {amount} yazın",
+        "bidTitle": "Teklifi değiştir",
+        "currentBid": "Mevcut teklif: {amount}",
+        "summaryBid": "Teklif: {current} → {target}"
       },
       "warning": {
         "overRatio": "Bu, mevcut bütçenin çok üzerinde.",
         "overRatioOfDayAgo": "Bu, 24 saat önceki bütçenin çok üzerinde.",
-        "capRemoved": "Sınır olmadan kampanya toplamda sınırsız harcama yapabilir."
+        "capRemoved": "Sınır olmadan kampanya toplamda sınırsız harcama yapabilir.",
+        "bidOverRatio": "Bu, mevcut teklifin çok üzerinde.",
+        "bidOverRatioOfDayAgo": "Bu, 24 saat önceki teklifin çok üzerinde."
       },
       "result": {
         "updated": "Kaydedildi.",
-        "unchanged": "Hiçbir şey değişmedi: zaten bu değere sahip.",
-        "unverified": "Değişikliği onaylayamadık. Kontrol edeceğiz ve liste sonucu gösterecek."
+        "unchanged": "Hiçbir şey değişmedi: zaten bu değere sahip."
       },
       "code": {
         "invalidId": "Bu nesne kimliği geçerli değil.",
@@ -5364,7 +5372,23 @@
         "belowSpendFloor": "Bütçe {minimum} değerinin altına düşemez: ağ, şimdiye kadar harcananın en az %110'unu gerektirir.",
         "invalidAmount": "Bu tutar para birimi için geçerli değil: en fazla {decimals} ondalık basamaklı düz bir sayı kullanın.",
         "budgetOnCampaign": "Bütçe kampanyada ayarlanır: orada değiştirin.",
-        "budgetOnAdSets": "Bütçe reklam setlerinde ayarlanır: orada değiştirin."
+        "budgetOnAdSets": "Bütçe reklam setlerinde ayarlanır: orada değiştirin.",
+        "scheduleInPast": "Gelecekte bir zaman seçin.",
+        "scheduleOrder": "Bitiş, başlangıçtan sonra olmalı.",
+        "alreadyStarted": "Bu reklam seti zaten başladı, bu yüzden başlangıç saati artık değiştirilemez.",
+        "bidNotApplicable": "Bu reklam setinde burada değiştirilebilecek bir teklif sınırı veya maliyet sınırı yok."
+      },
+      "schedule": {
+        "startTitle": "Başlangıç saatini değiştir",
+        "endTitle": "Bitiş saatini değiştir",
+        "current": "Mevcut: {time}",
+        "newTime": "Yeni saat",
+        "zoneHint": "Saatler sizin saat diliminize göredir ({zone}).",
+        "zoneHintAccount": "Saatler sizin saat diliminize göredir ({zone}). Reklam hesabının saat dilimi {accountZone}.",
+        "invalid": "Bir tarih ve saat seçin.",
+        "summaryStart": "Başlangıç saati: {current} → {target}",
+        "summaryEnd": "Bitiş saati: {current} → {target}",
+        "waitHint": "Reklam ağı, her reklam seti için 30 saniyede yalnızca bir değişikliği kabul eder. Diğer saati değiştirmek için biraz bekleyin, sonra tekrar kontrol edin."
       }
     },
     "spendLimits": {
@@ -5504,6 +5528,68 @@
         "dismiss": "Bu bildirimi gizle",
         "showMore": "{count, plural, one {# reklam hesabı daha göster} other {# reklam hesabı daha göster}}",
         "loadFailed": "Reklam hesaplarınızın sorunları kontrol edilemedi."
+      }
+    },
+    "history": {
+      "title": "Değişiklik geçmişi",
+      "open": "Değişiklik geçmişi",
+      "objectTitle": "{name} geçmişi",
+      "description": "ChatbotX üzerinden yapılan değişiklikler: oluşturucu, API, CLI ve ajanlar. Reklam ağının kendi araçlarında yapılan değişiklikler listelenmez.",
+      "who": {
+        "label": "Kim",
+        "everyone": "Herkes",
+        "me": "Yalnızca ben",
+        "tokens": "API, CLI ve ajanlar"
+      },
+      "field": {
+        "label": "Ne",
+        "all": "Her şey",
+        "status": "Durum",
+        "name": "Ad",
+        "budget": "Bütçe",
+        "dailyBudget": "Günlük bütçe",
+        "lifetimeBudget": "Toplam bütçe",
+        "spendCap": "Harcama sınırı",
+        "startTime": "Başlangıç saati",
+        "endTime": "Bitiş saati",
+        "bidAmount": "Teklif",
+        "other": "Diğer değişiklik"
+      },
+      "filter": {
+        "label": "Sonuç",
+        "all": "Tüm sonuçlar",
+        "applied": "Tamamlandı",
+        "accepted": "Daha sonra geçerli olur",
+        "unknown": "Onaylanmadı",
+        "rejected": "Değişmedi"
+      },
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "state": {
+        "applied": "Tamamlandı",
+        "accepted": "Daha sonra geçerli olur",
+        "acceptedAt": "{when} tarihinde geçerli olur",
+        "checking": "Kontrol edeceğiz",
+        "unconfirmed": "Onaylanamadı. Reklam ağında kontrol edin.",
+        "rejected": "Değişmedi: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Zaten bu değerdeydi.",
+        "found": "Yeni değerde bulundu. Bu değişikliğin buna neden olduğunu onaylayamadık."
+      },
+      "actor": {
+        "you": "Siz",
+        "member": "Bir ekip üyesi",
+        "token": "API, CLI veya ajan"
+      },
+      "none": "Yok",
+      "valueUnknown": "Bilinmiyor",
+      "empty": "Henüz değişiklik yok.",
+      "error": "Geçmiş yüklenemedi.",
+      "more": "Daha fazla göster",
+      "refresh": "Yenile",
+      "reason": {
+        "limit": "O sırada bir sınıra takıldı, örneğin kısa sürede çok fazla değişiklik yapıldı veya reklam ağının izin vermediği bir tutar girildi."
       }
     }
   },

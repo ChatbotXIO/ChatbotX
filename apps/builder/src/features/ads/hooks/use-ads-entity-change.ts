@@ -18,7 +18,7 @@ export type EntityTarget = ReturnType<typeof entityTargetOf>
 
 /**
  * The preview and the change of one object. Whatever the answer (changed,
- * refused or not confirmed) the Campaigns lists are read again: the copy
+ * refused or not confirmed) the Campaigns lists and the history are read again: the copy
  * under them is what the network shows now (TanStack invariant 21).
  */
 export function useAdsEntityChange() {
@@ -27,9 +27,14 @@ export function useAdsEntityChange() {
   const update = useMutation(
     orpc.adsAPI.updateEntity.mutationOptions({
       onSettled: () =>
-        queryClient.invalidateQueries({
-          queryKey: orpc.adsAPI.listCampaignTree.key(),
-        }),
+        Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: orpc.adsAPI.listCampaignTree.key(),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: orpc.adsAPI.listChanges.key(),
+          }),
+        ]),
     }),
   )
   return {

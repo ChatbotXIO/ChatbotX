@@ -5052,7 +5052,11 @@
       "failed": "Richiesta non riuscita. Controlla la connessione e riprova.",
       "menu": {
         "budget": "Modifica budget",
-        "spendCap": "Limite di spesa"
+        "spendCap": "Limite di spesa",
+        "history": "Cronologia",
+        "bid": "Modifica offerta",
+        "startTime": "Modifica ora di inizio",
+        "endTime": "Modifica ora di fine"
       },
       "rename": {
         "aria": "Rinomina {name}",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Budget ({period}): {current} → {target}",
         "summaryCap": "Limite di spesa: {current} → {target}",
         "summaryRemove": "Limite di spesa: {current} → nessun limite",
-        "typeToConfirm": "Digita {amount} per confermare"
+        "typeToConfirm": "Digita {amount} per confermare",
+        "bidTitle": "Modifica offerta",
+        "currentBid": "Offerta attuale: {amount}",
+        "summaryBid": "Offerta: {current} → {target}"
       },
       "warning": {
         "overRatio": "È molto più alto del budget attuale.",
         "overRatioOfDayAgo": "È molto più alto del budget di 24 ore fa.",
-        "capRemoved": "Senza limite, la campagna può spendere senza un tetto totale."
+        "capRemoved": "Senza limite, la campagna può spendere senza un tetto totale.",
+        "bidOverRatio": "È molto più alta dell'offerta attuale.",
+        "bidOverRatioOfDayAgo": "È molto più alta dell'offerta di 24 ore fa."
       },
       "result": {
         "updated": "Salvato.",
-        "unchanged": "Nessuna modifica: ha già questo valore.",
-        "unverified": "Non siamo riusciti a confermare la modifica. Controlleremo noi, e l'elenco mostrerà il risultato."
+        "unchanged": "Nessuna modifica: ha già questo valore."
       },
       "code": {
         "invalidId": "Questo ID oggetto non è valido.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Il budget non può scendere sotto {minimum}: la rete richiede almeno il 110% di quanto già speso.",
         "invalidAmount": "Questo importo non è valido per la valuta: usa un numero semplice con al massimo {decimals} cifre decimali.",
         "budgetOnCampaign": "Il budget è impostato sulla campagna: modificalo lì.",
-        "budgetOnAdSets": "Il budget è impostato sui gruppi di inserzioni: modificalo lì."
+        "budgetOnAdSets": "Il budget è impostato sui gruppi di inserzioni: modificalo lì.",
+        "scheduleInPast": "Scegli un orario nel futuro.",
+        "scheduleOrder": "La fine deve essere dopo l’inizio.",
+        "alreadyStarted": "Questo gruppo di inserzioni è già iniziato, quindi l’ora di inizio non può più essere modificata.",
+        "bidNotApplicable": "Questo gruppo di inserzioni non ha un limite di offerta o di costo modificabile qui."
+      },
+      "schedule": {
+        "startTitle": "Modifica ora di inizio",
+        "endTitle": "Modifica ora di fine",
+        "current": "Attuale: {time}",
+        "newTime": "Nuovo orario",
+        "zoneHint": "Gli orari sono nel tuo fuso orario ({zone}).",
+        "zoneHintAccount": "Gli orari sono nel tuo fuso orario ({zone}). Il fuso orario dell’account pubblicitario è {accountZone}.",
+        "invalid": "Scegli una data e un’ora.",
+        "summaryStart": "Ora di inizio: {current} → {target}",
+        "summaryEnd": "Ora di fine: {current} → {target}",
+        "waitHint": "La rete pubblicitaria accetta una modifica per gruppo di inserzioni ogni 30 secondi. Per modificare l’altro orario, attendi un po’, poi verifica di nuovo."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Nascondi questo avviso",
         "showMore": "{count, plural, one {Mostra # altro account pubblicitario} other {Mostra altri # account pubblicitari}}",
         "loadFailed": "Impossibile verificare i problemi dei tuoi account pubblicitari."
+      }
+    },
+    "history": {
+      "title": "Cronologia delle modifiche",
+      "open": "Cronologia delle modifiche",
+      "objectTitle": "Cronologia di {name}",
+      "description": "Modifiche fatte tramite ChatbotX: il builder, l’API, la riga di comando e gli agenti. Le modifiche fatte negli strumenti della rete pubblicitaria non sono elencate.",
+      "who": {
+        "label": "Chi",
+        "everyone": "Tutti",
+        "me": "Solo io",
+        "tokens": "API, riga di comando e agenti"
+      },
+      "field": {
+        "label": "Cosa",
+        "all": "Tutto",
+        "status": "Stato",
+        "name": "Nome",
+        "budget": "Budget",
+        "dailyBudget": "Budget giornaliero",
+        "lifetimeBudget": "Budget totale",
+        "spendCap": "Limite di spesa",
+        "startTime": "Ora di inizio",
+        "endTime": "Ora di fine",
+        "bidAmount": "Offerta",
+        "other": "Altra modifica"
+      },
+      "filter": {
+        "label": "Risultato",
+        "all": "Qualsiasi risultato",
+        "applied": "Fatto",
+        "accepted": "Ha effetto più tardi",
+        "unknown": "Non confermato",
+        "rejected": "Non modificato"
+      },
+      "from": "Da",
+      "to": "A",
+      "state": {
+        "applied": "Fatto",
+        "accepted": "Ha effetto più tardi",
+        "acceptedAt": "Ha effetto il {when}",
+        "checking": "Verificheremo",
+        "unconfirmed": "Impossibile confermare. Controlla nella rete pubblicitaria.",
+        "rejected": "Non modificato: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Aveva già questo valore.",
+        "found": "Trovato al nuovo valore. Non siamo riusciti a confermare che sia stata questa modifica."
+      },
+      "actor": {
+        "you": "Tu",
+        "member": "Un membro del team",
+        "token": "API, riga di comando o agente"
+      },
+      "none": "Nessuno",
+      "valueUnknown": "Non noto",
+      "empty": "Ancora nessuna modifica.",
+      "error": "Impossibile caricare la cronologia.",
+      "more": "Mostra altro",
+      "refresh": "Aggiorna",
+      "reason": {
+        "limit": "In quel momento ha superato un limite, ad esempio troppe modifiche in poco tempo o un importo che la rete pubblicitaria non consente."
       }
     }
   },

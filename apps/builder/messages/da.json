@@ -5052,7 +5052,11 @@
       "failed": "Anmodningen mislykkedes. Tjek din forbindelse, og prøv igen.",
       "menu": {
         "budget": "Skift budget",
-        "spendCap": "Forbrugsgrænse"
+        "spendCap": "Forbrugsgrænse",
+        "history": "Historik",
+        "bid": "Skift bud",
+        "startTime": "Skift starttidspunkt",
+        "endTime": "Skift sluttidspunkt"
       },
       "rename": {
         "aria": "Omdøb {name}",
@@ -5083,17 +5087,21 @@
         "summaryBudget": "Budget ({period}): {current} → {target}",
         "summaryCap": "Forbrugsgrænse: {current} → {target}",
         "summaryRemove": "Forbrugsgrænse: {current} → ingen grænse",
-        "typeToConfirm": "Skriv {amount} for at bekræfte"
+        "typeToConfirm": "Skriv {amount} for at bekræfte",
+        "bidTitle": "Skift bud",
+        "currentBid": "Nuværende bud: {amount}",
+        "summaryBid": "Bud: {current} → {target}"
       },
       "warning": {
         "overRatio": "Det er langt over det nuværende budget.",
         "overRatioOfDayAgo": "Det er langt over budgettet for 24 timer siden.",
-        "capRemoved": "Uden en grænse kan kampagnen bruge penge uden en samlet grænse."
+        "capRemoved": "Uden en grænse kan kampagnen bruge penge uden en samlet grænse.",
+        "bidOverRatio": "Det er langt over det nuværende bud.",
+        "bidOverRatioOfDayAgo": "Det er langt over budet for 24 timer siden."
       },
       "result": {
         "updated": "Gemt.",
-        "unchanged": "Intet ændret: Den har allerede denne værdi.",
-        "unverified": "Vi kunne ikke bekræfte ændringen. Vi tjekker den, og listen viser resultatet."
+        "unchanged": "Intet ændret: Den har allerede denne værdi."
       },
       "code": {
         "invalidId": "Dette objekt-ID er ikke gyldigt.",
@@ -5117,7 +5125,23 @@
         "belowSpendFloor": "Budgettet kan ikke gå under {minimum}: Netværket kræver mindst 110 % af det, der allerede er brugt.",
         "invalidAmount": "Dette beløb er ikke gyldigt for valutaen: Brug et almindeligt tal med op til {decimals} decimaler.",
         "budgetOnCampaign": "Budgettet er angivet på kampagnen: Ændr det der.",
-        "budgetOnAdSets": "Budgettet er angivet på annoncesættene: Ændr det der."
+        "budgetOnAdSets": "Budgettet er angivet på annoncesættene: Ændr det der.",
+        "scheduleInPast": "Vælg et tidspunkt i fremtiden.",
+        "scheduleOrder": "Slutningen skal være efter starten.",
+        "alreadyStarted": "Dette annoncesæt er allerede startet, så starttidspunktet kan ikke længere ændres.",
+        "bidNotApplicable": "Dette annoncesæt har ingen budgrænse eller omkostningsgrænse, der kan ændres her."
+      },
+      "schedule": {
+        "startTitle": "Skift starttidspunkt",
+        "endTitle": "Skift sluttidspunkt",
+        "current": "Nuværende: {time}",
+        "newTime": "Nyt tidspunkt",
+        "zoneHint": "Tidspunkter er i din tidszone ({zone}).",
+        "zoneHintAccount": "Tidspunkter er i din tidszone ({zone}). Annoncekontoens tidszone er {accountZone}.",
+        "invalid": "Vælg en dato og et tidspunkt.",
+        "summaryStart": "Starttidspunkt: {current} → {target}",
+        "summaryEnd": "Sluttidspunkt: {current} → {target}",
+        "waitHint": "Annoncenetværket accepterer én ændring pr. annoncesæt hvert 30. sekund. Hvis du vil ændre det andet tidspunkt, så vent lidt og tjek igen."
       }
     },
     "spendLimits": {
@@ -5257,6 +5281,68 @@
         "dismiss": "Skjul denne meddelelse",
         "showMore": "{count, plural, one {Vis # annoncekonto mere} other {Vis # annoncekonti mere}}",
         "loadFailed": "Kunne ikke tjekke dine annoncekonti for problemer."
+      }
+    },
+    "history": {
+      "title": "Ændringshistorik",
+      "open": "Ændringshistorik",
+      "objectTitle": "Historik for {name}",
+      "description": "Ændringer lavet via ChatbotX: builderen, API'et, CLI'en og agenter. Ændringer lavet i annoncenetværkets egne værktøjer vises ikke.",
+      "who": {
+        "label": "Hvem",
+        "everyone": "Alle",
+        "me": "Kun mig",
+        "tokens": "API, CLI og agenter"
+      },
+      "field": {
+        "label": "Hvad",
+        "all": "Alt",
+        "status": "Status",
+        "name": "Navn",
+        "budget": "Budget",
+        "dailyBudget": "Dagligt budget",
+        "lifetimeBudget": "Samlet budget",
+        "spendCap": "Forbrugsgrænse",
+        "startTime": "Starttidspunkt",
+        "endTime": "Sluttidspunkt",
+        "bidAmount": "Bud",
+        "other": "Anden ændring"
+      },
+      "filter": {
+        "label": "Resultat",
+        "all": "Alle resultater",
+        "applied": "Udført",
+        "accepted": "Træder i kraft senere",
+        "unknown": "Ikke bekræftet",
+        "rejected": "Ikke ændret"
+      },
+      "from": "Fra",
+      "to": "Til",
+      "state": {
+        "applied": "Udført",
+        "accepted": "Træder i kraft senere",
+        "acceptedAt": "Træder i kraft {when}",
+        "checking": "Vi tjekker det",
+        "unconfirmed": "Kunne ikke bekræftes. Se efter i annoncenetværket.",
+        "rejected": "Ikke ændret: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Den havde allerede denne værdi.",
+        "found": "Fundet med den nye værdi. Vi kunne ikke bekræfte, at denne ændring satte den."
+      },
+      "actor": {
+        "you": "Dig",
+        "member": "Et teammedlem",
+        "token": "API, CLI eller agent"
+      },
+      "none": "Ingen",
+      "valueUnknown": "Ikke kendt",
+      "empty": "Ingen ændringer endnu.",
+      "error": "Historikken kunne ikke indlæses.",
+      "more": "Vis mere",
+      "refresh": "Opdater",
+      "reason": {
+        "limit": "Den ramte en grænse på det tidspunkt, for eksempel for mange ændringer på kort tid eller et beløb, som annoncenetværket ikke tillader."
       }
     }
   },

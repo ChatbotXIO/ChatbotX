@@ -29,6 +29,7 @@ import {
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
+import { tokenHasAnyScope } from "@/lib/public-api/token-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 
 // Owner decision (2026-12-24): turning ads on or off needs the `ads` scope,
@@ -51,7 +52,7 @@ const recommendationsExample = {
 } as const
 
 export const LIST_CHANGES_DESCRIPTION =
-  "Our own history of changes made to ad objects through this product (the builder, the API, the CLI or an MCP client), newest first, one row per object and field. Today: `status` (`ads.updateEntityStatus`), `name`, `dailyBudget`, `lifetimeBudget` and `spendCap` (`ads.updateEntity`). It is read from our records, never from the network: a change made in the network's own tool is not here. Filter by `network`, `level`, `objectId`, `adAccountId`, `state` and time; page with `nextCursor`. `state` says how it ended: `applied` (the read-back shows the target), `rejected` (nothing changed), `accepted` (the network applies it later, see `effectiveAt`), `unknown` (no proof either way; a read that still shows the old value is NOT a failure, because the change may land later: look at the object, never assume). `code` gives the reason. Rows are kept 25 months. Needs the `ads` scope; a read-only token works."
+  "Our own history of changes made to ad objects through this product (the builder, the API, the CLI or an MCP client), newest first, one row per object and field. Today: `status` (`ads.updateEntityStatus`), `name`, `dailyBudget`, `lifetimeBudget`, `spendCap`, `startTime`, `endTime` and `bidAmount` (`ads.updateEntity`); times are UTC text such as `2026-12-30T03:00:00Z`, `none` is no end time or no spend cap. Each row has the object's `objectName` as our synced copy holds it now, and the actor's kind and id; the actor's `name` is returned only to a token with the `adsAdmin` scope (a workspace superAdmin in the builder), null for everyone else. It is read from our records, never from the network: a change made in the network's own tool is not here. Filter by `network`, `level`, `objectId`, `adAccountId`, `field` (`budget` covers daily and lifetime), `actorKind`, `actorId`, `state` and time; page with `nextCursor`. `state` says how it ended: `applied` (the read-back shows the target), `rejected` (nothing changed), `accepted` (the network applies it later, see `effectiveAt`), `unknown` (no proof either way; a read that still shows the old value is NOT a failure, because the change may land later: look at the object, never assume). `code` gives the reason. Rows are kept 25 months. Needs the `ads` scope; a read-only token works."
 
 /**
  * Who a retry belongs to: the credential, and for an MCP client (one OAuth
@@ -128,7 +129,15 @@ export const adsEntityManagementPublicRouter = {
     .output(listChangesOutputSchema)
     .errors(possibleErrorsOnListingResource)
     .handler(({ context, input }) =>
-      listAdsChanges({ ...input, workspaceId: context.workspace.id }),
+      listAdsChanges(
+        { ...input, workspaceId: context.workspace.id },
+        {
+          caller: { via: "token", credentialId: replayScopeOf(context) },
+          canSeeActors: tokenHasAnyScope(context.apiToken?.scopes, [
+            "adsAdmin",
+          ]),
+        },
+      ),
     ),
 
   getEntityRecommendations: workspaceTokenAuthAPI
@@ -158,9 +167,9 @@ export const adsEntityManagementPublicRouter = {
     .route({
       method: "PATCH",
       path: "/v1/ads/entities",
-      summary: "Change ad name, budget or spend cap",
+      summary: "Change ad name, budget, spend cap, schedule or bid",
       description:
-        "Changes ONE Meta campaign, ad set or ad (other networks answer `notSupported`; Google and TikTok are not built): `change.kind` `rename` (`name`), `budget` (`amount`, in major units of the ad account's currency, as text: `12.50`; a currency without decimals such as VND or JPY takes whole numbers, more decimals are refused with `invalidAmount`, never rounded) or `spendCap` / `removeSpendCap` (campaigns only; removing a cap is its own kind). A budget is changed where Meta holds it: on the campaign when the campaign has the budget (campaign budget optimization), else on the ad set (a campaign whose ad sets hold the budget answers `budgetOnAdSets`, an ad set under a campaign budget `budgetOnCampaign`); it keeps its kind (daily or lifetime). A budget or spend cap change needs two things first: call `ads.previewChange` with the same `network`, `level`, `id` and `change`, and pass its `previewToken` (10 minutes, works once) and its `current` as `expected`; a rename needs neither. The object is read live right before sending: another value than `expected` is `stale`; a lifetime budget lowered below 110% of what it has spent is `belowSpendFloor` (Meta's rule, Ad Set reference); a budget above the workspace's enforced maximum for its currency is `aboveMaximum` (nobody can confirm past it; see `ads.getSpendGuardRails`); a budget above the warning ratio (2 times by default) of its value now or 24 hours ago, or removing a spend cap, is `confirmSpendRequired` unless `confirmSpend` is true: set it only after a person confirmed the warning shown by the preview. The result's `outcome` is `updated` (read back from Meta), `unchanged`, `rejected` (`code`) or `unverified` (the change may or may not have been made: look at the object before trying again). Meta's own limits apply: one change per object every 30 seconds (`tooSoon`), rate limits (`throttled`), and a spend cap of at least about USD 100 (Meta refuses less: `providerRejected`). A workspace may make 20 write calls a minute (previews count). Needs the `ads` scope and a full-access token. Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`). Each change is recorded in `ads.listChanges`.",
+        "Changes ONE Meta campaign, ad set or ad (other networks answer `notSupported`; Google and TikTok are not built): `change.kind` `rename` (`name`), `budget` (`amount`, in major units of the ad account's currency, as text: `12.50`; a currency without decimals such as VND or JPY takes whole numbers, more decimals are refused with `invalidAmount`, never rounded) or `spendCap` / `removeSpendCap` (campaigns only; removing a cap is its own kind). A budget is changed where Meta holds it: on the campaign when the campaign has the budget (campaign budget optimization), else on the ad set (a campaign whose ad sets hold the budget answers `budgetOnAdSets`, an ad set under a campaign budget `budgetOnCampaign`); it keeps its kind (daily or lifetime). `schedule` (`edge` `start` or `end`, `at` an ISO-8601 time with its offset; ad sets only, ONE edge per call, Meta then allows the next change of that ad set after 30 seconds) moves an ad set's start (only while it has not started: `alreadyStarted`; Meta's reference does not say what it does with a started ad set, so we refuse before sending) or its end (an end cannot be removed here); both must lie in the future (`scheduleInPast`) and the end after the start (`scheduleOrder`); times are stored and answered as UTC text. `bid` (`amount`, ad sets only) changes the bid cap or target cost of an ad set that already has one with the bid-cap or cost-cap strategy (else `bidNotApplicable`; the strategy is never switched); it overwrites the previous bid and is a spend warning above the warning ratio like a budget. A change other than a rename needs two things first: call `ads.previewChange` with the same `network`, `level`, `id` and `change`, and pass its `previewToken` (10 minutes, works once) and its `current` as `expected`; a rename needs neither. The object is read live right before sending: another value than `expected` is `stale`; a lifetime budget lowered below 110% of what it has spent is `belowSpendFloor` (Meta's rule, Ad Set reference); a budget above the workspace's enforced maximum for its currency is `aboveMaximum` (nobody can confirm past it; see `ads.getSpendGuardRails`); a budget above the warning ratio (2 times by default) of its value now or 24 hours ago, or removing a spend cap, is `confirmSpendRequired` unless `confirmSpend` is true: set it only after a person confirmed the warning shown by the preview. The result's `outcome` is `updated` (read back from Meta), `unchanged`, `rejected` (`code`) or `unverified` (the change may or may not have been made: look at the object before trying again). Meta's own limits apply: one change per object every 30 seconds (`tooSoon`), rate limits (`throttled`), and a spend cap of at least about USD 100 (Meta refuses less: `providerRejected`). A workspace may make 20 write calls a minute (previews count). Needs the `ads` scope and a full-access token. Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`). Each change is recorded in `ads.listChanges`.",
       tags: ["Ads"],
     })
     .input(
@@ -194,7 +203,7 @@ export const adsEntityManagementPublicRouter = {
     .route({
       method: "POST",
       path: "/v1/ads/entities/preview",
-      summary: "Preview ad name, budget or spend cap change",
+      summary: "Preview ad name, budget, spend cap, schedule or bid change",
       description:
         "What `ads.updateEntity` would do, without sending anything: reads the object live from Meta and returns `current` (pass it back as `expected`), `target`, the budget's `period` and the `currency`, the spend `warnings` (`overRatio`, `overRatioOfDayAgo`, `capRemoved`: a person must confirm them before `confirmSpend` is true), `minimumBudget` (a lowered lifetime budget's floor) and, when the change can be applied, a `previewToken` (10 minutes, one use, bound to this workspace, this caller and this exact input). When it would be refused, `refused` says why and no token is issued. The live read counts as a write call against the workspace's 20 a minute. Needs the `ads` scope and a full-access token.",
       tags: ["Ads"],

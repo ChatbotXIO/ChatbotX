@@ -51,6 +51,10 @@ export type AdsChangeListFilter = {
   level?: string
   objectKey?: string
   adAccountKey?: string
+  /** Fields as history stores them (a budget is `dailyBudget` and `lifetimeBudget`). */
+  fields?: readonly string[]
+  actorKind?: AdsChangeActorKind
+  actorId?: string
   state?: AdsChangeState
   from?: Date
   to?: Date
@@ -495,6 +499,15 @@ export const adsChangeRepository = {
           input.adAccountKey === undefined
             ? undefined
             : eq(adsChangeModel.adAccountKey, input.adAccountKey),
+          input.fields === undefined
+            ? undefined
+            : inArray(adsChangeModel.field, [...input.fields]),
+          input.actorKind === undefined
+            ? undefined
+            : eq(adsChangeRequestModel.actorKind, input.actorKind),
+          input.actorId === undefined
+            ? undefined
+            : eq(adsChangeRequestModel.actorId, input.actorId),
           input.state === undefined
             ? undefined
             : eq(adsChangeModel.state, input.state),

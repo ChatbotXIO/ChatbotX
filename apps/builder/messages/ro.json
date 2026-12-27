@@ -1849,7 +1849,11 @@
       "failed": "Solicitarea a eșuat. Verifică conexiunea și încearcă din nou.",
       "menu": {
         "budget": "Schimbă bugetul",
-        "spendCap": "Limită de cheltuieli"
+        "spendCap": "Limită de cheltuieli",
+        "history": "Istoric",
+        "bid": "Schimbă oferta",
+        "startTime": "Schimbă ora de început",
+        "endTime": "Schimbă ora de sfârșit"
       },
       "rename": {
         "aria": "Redenumește {name}",
@@ -1880,17 +1884,21 @@
         "summaryBudget": "Buget ({period}): {current} → {target}",
         "summaryCap": "Limită de cheltuieli: {current} → {target}",
         "summaryRemove": "Limită de cheltuieli: {current} → fără limită",
-        "typeToConfirm": "Tastează {amount} pentru a confirma"
+        "typeToConfirm": "Tastează {amount} pentru a confirma",
+        "bidTitle": "Schimbă oferta",
+        "currentBid": "Oferta curentă: {amount}",
+        "summaryBid": "Ofertă: {current} → {target}"
       },
       "warning": {
         "overRatio": "Este mult peste bugetul curent.",
         "overRatioOfDayAgo": "Este mult peste bugetul de acum 24 de ore.",
-        "capRemoved": "Fără o limită, campania poate cheltui fără o limită totală."
+        "capRemoved": "Fără o limită, campania poate cheltui fără o limită totală.",
+        "bidOverRatio": "Este mult peste oferta curentă.",
+        "bidOverRatioOfDayAgo": "Este mult peste oferta de acum 24 de ore."
       },
       "result": {
         "updated": "Salvat.",
-        "unchanged": "Nimic nu s-a schimbat: are deja această valoare.",
-        "unverified": "Nu am putut confirma modificarea. Vom verifica, iar lista va arăta rezultatul."
+        "unchanged": "Nimic nu s-a schimbat: are deja această valoare."
       },
       "code": {
         "invalidId": "Acest ID de obiect nu este valid.",
@@ -1914,7 +1922,23 @@
         "belowSpendFloor": "Bugetul nu poate scădea sub {minimum}: rețeaua cere cel puțin 110% din ce s-a cheltuit deja.",
         "invalidAmount": "Această sumă nu este validă pentru monedă: folosește un număr simplu cu cel mult {decimals} zecimale.",
         "budgetOnCampaign": "Bugetul este setat la nivelul campaniei: schimbă-l acolo.",
-        "budgetOnAdSets": "Bugetul este setat la nivelul seturilor de reclame: schimbă-l acolo."
+        "budgetOnAdSets": "Bugetul este setat la nivelul seturilor de reclame: schimbă-l acolo.",
+        "scheduleInPast": "Alege o oră din viitor.",
+        "scheduleOrder": "Sfârșitul trebuie să fie după început.",
+        "alreadyStarted": "Acest set de reclame a început deja, așa că ora de început nu mai poate fi schimbată.",
+        "bidNotApplicable": "Acest set de reclame nu are o limită de ofertă sau de cost care poate fi schimbată aici."
+      },
+      "schedule": {
+        "startTitle": "Schimbă ora de început",
+        "endTitle": "Schimbă ora de sfârșit",
+        "current": "Curent: {time}",
+        "newTime": "Ora nouă",
+        "zoneHint": "Orele sunt în fusul tău orar ({zone}).",
+        "zoneHintAccount": "Orele sunt în fusul tău orar ({zone}). Fusul orar al contului de reclame este {accountZone}.",
+        "invalid": "Alege o dată și o oră.",
+        "summaryStart": "Ora de început: {current} → {target}",
+        "summaryEnd": "Ora de sfârșit: {current} → {target}",
+        "waitHint": "Rețeaua de reclame acceptă o singură modificare pe set de reclame la fiecare 30 de secunde. Ca să schimbi cealaltă oră, așteaptă puțin, apoi verifică din nou."
       }
     },
     "spendLimits": {
@@ -2054,6 +2078,68 @@
         "dismiss": "Ascunde această notificare",
         "showMore": "{count, plural, one {Arată încă # cont publicitar} other {Arată încă # conturi publicitare}}",
         "loadFailed": "Nu am putut verifica problemele conturilor tale publicitare."
+      }
+    },
+    "history": {
+      "title": "Istoricul modificărilor",
+      "open": "Istoricul modificărilor",
+      "objectTitle": "Istoricul pentru {name}",
+      "description": "Modificări făcute prin ChatbotX: builder-ul, API-ul, CLI și agenții. Modificările făcute în uneltele proprii ale rețelei de reclame nu apar aici.",
+      "who": {
+        "label": "Cine",
+        "everyone": "Toți",
+        "me": "Doar eu",
+        "tokens": "API, CLI și agenți"
+      },
+      "field": {
+        "label": "Ce",
+        "all": "Totul",
+        "status": "Stare",
+        "name": "Nume",
+        "budget": "Buget",
+        "dailyBudget": "Buget zilnic",
+        "lifetimeBudget": "Buget total",
+        "spendCap": "Limită de cheltuieli",
+        "startTime": "Ora de început",
+        "endTime": "Ora de sfârșit",
+        "bidAmount": "Ofertă",
+        "other": "Altă modificare"
+      },
+      "filter": {
+        "label": "Rezultat",
+        "all": "Orice rezultat",
+        "applied": "Făcut",
+        "accepted": "Se aplică mai târziu",
+        "unknown": "Neconfirmat",
+        "rejected": "Nemodificat"
+      },
+      "from": "De la",
+      "to": "Până la",
+      "state": {
+        "applied": "Făcut",
+        "accepted": "Se aplică mai târziu",
+        "acceptedAt": "Se aplică la {when}",
+        "checking": "Vom verifica",
+        "unconfirmed": "Nu am putut confirma. Verifică în rețeaua de reclame.",
+        "rejected": "Nemodificat: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Avea deja această valoare.",
+        "found": "Găsit la valoarea nouă. Nu am putut confirma că această modificare a pus-o acolo."
+      },
+      "actor": {
+        "you": "Tu",
+        "member": "Un membru al echipei",
+        "token": "API, CLI sau agent"
+      },
+      "none": "Niciuna",
+      "valueUnknown": "Necunoscut",
+      "empty": "Nicio modificare încă.",
+      "error": "Istoricul nu a putut fi încărcat.",
+      "more": "Arată mai multe",
+      "refresh": "Reîncarcă",
+      "reason": {
+        "limit": "A depășit o limită în acel moment, de exemplu prea multe modificări într-un timp scurt sau o sumă pe care rețeaua de reclame nu o permite."
       }
     }
   },

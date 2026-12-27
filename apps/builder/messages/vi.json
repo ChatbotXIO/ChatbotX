@@ -5341,7 +5341,11 @@
       "failed": "Yêu cầu không thành công. Hãy kiểm tra kết nối rồi thử lại.",
       "menu": {
         "budget": "Đổi ngân sách",
-        "spendCap": "Giới hạn chi tiêu"
+        "spendCap": "Giới hạn chi tiêu",
+        "history": "Lịch sử",
+        "bid": "Đổi giá thầu",
+        "startTime": "Đổi thời gian bắt đầu",
+        "endTime": "Đổi thời gian kết thúc"
       },
       "rename": {
         "aria": "Đổi tên {name}",
@@ -5372,17 +5376,21 @@
         "summaryBudget": "Ngân sách ({period}): {current} → {target}",
         "summaryCap": "Giới hạn chi tiêu: {current} → {target}",
         "summaryRemove": "Giới hạn chi tiêu: {current} → không giới hạn",
-        "typeToConfirm": "Nhập {amount} để xác nhận"
+        "typeToConfirm": "Nhập {amount} để xác nhận",
+        "bidTitle": "Đổi giá thầu",
+        "currentBid": "Giá thầu hiện tại: {amount}",
+        "summaryBid": "Giá thầu: {current} → {target}"
       },
       "warning": {
         "overRatio": "Mức này cao hơn nhiều so với ngân sách hiện tại.",
         "overRatioOfDayAgo": "Mức này cao hơn nhiều so với ngân sách 24 giờ trước.",
-        "capRemoved": "Không có giới hạn, chiến dịch có thể chi tiêu mà không bị giới hạn tổng."
+        "capRemoved": "Không có giới hạn, chiến dịch có thể chi tiêu mà không bị giới hạn tổng.",
+        "bidOverRatio": "Mức này cao hơn nhiều so với giá thầu hiện tại.",
+        "bidOverRatioOfDayAgo": "Mức này cao hơn nhiều so với giá thầu 24 giờ trước."
       },
       "result": {
         "updated": "Đã lưu.",
-        "unchanged": "Không có gì thay đổi: giá trị này đã được đặt sẵn.",
-        "unverified": "Chúng tôi chưa xác nhận được thay đổi. Chúng tôi sẽ kiểm tra và danh sách sẽ hiện kết quả."
+        "unchanged": "Không có gì thay đổi: giá trị này đã được đặt sẵn."
       },
       "code": {
         "invalidId": "ID đối tượng này không hợp lệ.",
@@ -5406,7 +5414,23 @@
         "belowSpendFloor": "Ngân sách không thể thấp hơn {minimum}: mạng yêu cầu ít nhất 110% số đã chi.",
         "invalidAmount": "Số tiền này không hợp lệ với loại tiền tệ: hãy dùng số thông thường có tối đa {decimals} chữ số thập phân.",
         "budgetOnCampaign": "Ngân sách được đặt ở chiến dịch: hãy đổi ở đó.",
-        "budgetOnAdSets": "Ngân sách được đặt ở các nhóm quảng cáo: hãy đổi ở đó."
+        "budgetOnAdSets": "Ngân sách được đặt ở các nhóm quảng cáo: hãy đổi ở đó.",
+        "scheduleInPast": "Hãy chọn một thời điểm trong tương lai.",
+        "scheduleOrder": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+        "alreadyStarted": "Nhóm quảng cáo này đã bắt đầu, nên không thể đổi thời gian bắt đầu nữa.",
+        "bidNotApplicable": "Nhóm quảng cáo này không có giới hạn giá thầu hay giới hạn chi phí nào có thể đổi tại đây."
+      },
+      "schedule": {
+        "startTitle": "Đổi thời gian bắt đầu",
+        "endTitle": "Đổi thời gian kết thúc",
+        "current": "Hiện tại: {time}",
+        "newTime": "Thời gian mới",
+        "zoneHint": "Thời gian theo múi giờ của bạn ({zone}).",
+        "zoneHintAccount": "Thời gian theo múi giờ của bạn ({zone}). Múi giờ của tài khoản quảng cáo là {accountZone}.",
+        "invalid": "Hãy chọn ngày và giờ.",
+        "summaryStart": "Thời gian bắt đầu: {current} → {target}",
+        "summaryEnd": "Thời gian kết thúc: {current} → {target}",
+        "waitHint": "Mạng quảng cáo chỉ nhận một thay đổi cho mỗi nhóm quảng cáo trong 30 giây. Để đổi thời gian còn lại, hãy đợi một lát rồi kiểm tra lại."
       }
     },
     "spendLimits": {
@@ -5546,6 +5570,68 @@
         "dismiss": "Ẩn thông báo này",
         "showMore": "{count, plural, one {Xem thêm # tài khoản quảng cáo} other {Xem thêm # tài khoản quảng cáo}}",
         "loadFailed": "Không kiểm tra được vấn đề của tài khoản quảng cáo."
+      }
+    },
+    "history": {
+      "title": "Lịch sử thay đổi",
+      "open": "Lịch sử thay đổi",
+      "objectTitle": "Lịch sử của {name}",
+      "description": "Các thay đổi thực hiện qua ChatbotX: trình xây dựng, API, CLI và tác nhân. Các thay đổi thực hiện trong công cụ riêng của mạng quảng cáo sẽ không được liệt kê.",
+      "who": {
+        "label": "Ai",
+        "everyone": "Mọi người",
+        "me": "Chỉ mình tôi",
+        "tokens": "API, CLI và tác nhân"
+      },
+      "field": {
+        "label": "Gì",
+        "all": "Tất cả",
+        "status": "Trạng thái",
+        "name": "Tên",
+        "budget": "Ngân sách",
+        "dailyBudget": "Ngân sách hằng ngày",
+        "lifetimeBudget": "Ngân sách trọn đời",
+        "spendCap": "Giới hạn chi tiêu",
+        "startTime": "Thời gian bắt đầu",
+        "endTime": "Thời gian kết thúc",
+        "bidAmount": "Giá thầu",
+        "other": "Thay đổi khác"
+      },
+      "filter": {
+        "label": "Kết quả",
+        "all": "Mọi kết quả",
+        "applied": "Đã xong",
+        "accepted": "Có hiệu lực sau",
+        "unknown": "Chưa xác nhận",
+        "rejected": "Không thay đổi"
+      },
+      "from": "Từ",
+      "to": "Đến",
+      "state": {
+        "applied": "Đã xong",
+        "accepted": "Có hiệu lực sau",
+        "acceptedAt": "Có hiệu lực vào {when}",
+        "checking": "Chúng tôi sẽ kiểm tra",
+        "unconfirmed": "Chưa xác nhận được. Hãy xem trong mạng quảng cáo.",
+        "rejected": "Không thay đổi: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Giá trị này đã được đặt sẵn.",
+        "found": "Đã thấy giá trị mới. Chúng tôi chưa xác nhận được thay đổi này tạo ra giá trị đó."
+      },
+      "actor": {
+        "you": "Bạn",
+        "member": "Một thành viên trong nhóm",
+        "token": "API, CLI hoặc tác nhân"
+      },
+      "none": "Không có",
+      "valueUnknown": "Không rõ",
+      "empty": "Chưa có thay đổi nào.",
+      "error": "Không tải được lịch sử.",
+      "more": "Xem thêm",
+      "refresh": "Làm mới",
+      "reason": {
+        "limit": "Lúc đó thay đổi này vượt quá một giới hạn, ví dụ như có quá nhiều thay đổi trong thời gian ngắn hoặc số tiền mà mạng quảng cáo không cho phép."
       }
     }
   },

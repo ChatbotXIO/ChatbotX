@@ -23,6 +23,7 @@ import {
   updateEntityStatusInputSchema,
   updateEntityStatusOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/schema"
+import { hasWorkspacePermission } from "@chatbotx.io/business/workspace-member/permissions"
 import { z } from "zod"
 import {
   possibleErrorsOnListingResource,
@@ -76,7 +77,15 @@ export const adsEntityManagementAPI = {
     .use(workspaceAdsReadMiddleware, workspaceIdOf)
     .output(listChangesOutputSchema)
     .errors(possibleErrorsOnListingResource)
-    .handler(({ input }) => listAdsChanges(input)),
+    .handler(({ context, input }) =>
+      listAdsChanges(input, {
+        caller: { via: "builder", userId: context.user.id },
+        canSeeActors: hasWorkspacePermission(
+          context.workspaceMember.permissions,
+          "superAdmin",
+        ),
+      }),
+    ),
 
   getEntityRecommendations: authorizedAPI
     .route({
@@ -96,7 +105,7 @@ export const adsEntityManagementAPI = {
     .route({
       method: "PATCH",
       path: "/workspaces/{workspaceId}/ads/entities",
-      summary: "Rename an ad object or change its budget or spend cap",
+      summary: "Change an ad object: name, budget, spend cap, schedule or bid",
       tags: ["Ads"],
     })
     .input(updateEntityInputSchema.safeExtend(withWorkspace.shape))

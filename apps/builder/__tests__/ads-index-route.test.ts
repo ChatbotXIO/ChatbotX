@@ -96,6 +96,7 @@ describe("requireAdsPage", () => {
     await expect(requireAdsPage("1", "overview")).rejects.toThrow("notFound")
     await expect(requireAdsPage("1", "leads")).resolves.toEqual({
       canManage: false,
+      userId: "7",
       canExport: false,
       canBroadcast: false,
       isSuperAdmin: false,
@@ -136,6 +137,7 @@ describe("requireAdsPage", () => {
 
     await expect(requireAdsPage("1", "ad-performance")).resolves.toEqual({
       canManage: true,
+      userId: "7",
       canExport: true,
       canBroadcast: true,
       isSuperAdmin: true,

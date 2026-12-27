@@ -1,3 +1,8 @@
+import { advertisingNetworks } from "@chatbotx.io/database/partials"
+import {
+  advertisingInventoryRepository,
+  userRepository,
+} from "@chatbotx.io/database/repositories"
 import { adsChangeRepository } from "@chatbotx.io/database/repositories/ads-change"
 import { adsLevels } from "../ads-analytics/ad-performance-report-schema"
 import { ChatbotXException } from "../errors"
@@ -6,6 +11,10 @@ import {
   type ListChangesOutput,
   listChangesInputSchema,
 } from "./schema"
+import { type AdsWriteActor, actorScopeOf } from "./write-claim"
+
+const adsNetworkOf = (network: string) =>
+  advertisingNetworks.safeParse(network).data ?? null
 
 const DIGITS_ONLY = /^\d+$/
 /** The largest id PostgreSQL's bigint holds: a larger cursor is ours to refuse, not the database's to fail on. */
@@ -36,6 +45,10 @@ function decodeCursor(raw: string): string {
   throw new ChatbotXException("The cursor is not valid", "invalidCursor", 422)
 }
 
+/** The stored fields a filter names: both budgets answer to `budget` (and a budget refused before it was read). */
+const storedFieldsOf = (field: NonNullable<ListChangesInput["field"]>) =>
+  field === "budget" ? ["budget", "dailyBudget", "lifetimeBudget"] : [field]
+
 /**
  * `ads.listChanges`: our own history of changes, newest first, from
  * `AdsChange` (never a call to a network). Filters by network, level, object,
@@ -44,9 +57,24 @@ function decodeCursor(raw: string): string {
  */
 export async function listAdsChanges(
   raw: ListChangesInput & { workspaceId: string },
+  /** `caller` is the authenticated actor; `canSeeActors` is true for a workspace superAdmin or an `adsAdmin` token. */
+  options: { caller: AdsWriteActor; canSeeActors: boolean },
 ): Promise<ListChangesOutput> {
   const { workspaceId, ...rest } = raw
   const input = listChangesInputSchema.parse(rest)
+  const caller = actorScopeOf(options.caller)
+  // Others' identities stay with the admins: anyone else may filter by themselves only.
+  if (
+    !options.canSeeActors &&
+    (input.actorId !== undefined || input.actorKind !== undefined) &&
+    (input.actorId !== caller.actorId || input.actorKind !== caller.actorKind)
+  ) {
+    throw new ChatbotXException(
+      "Only an administrator can read other people's changes",
+      "forbidden",
+      403,
+    )
+  }
   const afterId = input.cursor ? decodeCursor(input.cursor) : undefined
   const rows = await adsChangeRepository.listChanges({
     workspaceId,
@@ -57,6 +85,11 @@ export async function listAdsChanges(
     ...(input.adAccountId === undefined
       ? {}
       : { adAccountKey: input.adAccountId }),
+    ...(input.field === undefined
+      ? {}
+      : { fields: storedFieldsOf(input.field) }),
+    ...(input.actorKind === undefined ? {} : { actorKind: input.actorKind }),
+    ...(input.actorId === undefined ? {} : { actorId: input.actorId }),
     ...(input.state === undefined ? {} : { state: input.state }),
     ...(input.from === undefined ? {} : { from: new Date(input.from) }),
     ...(input.to === undefined ? {} : { to: new Date(input.to) }),
@@ -64,16 +97,66 @@ export async function listAdsChanges(
   })
   const page = rows.slice(0, input.limit)
   const last = page.at(-1)
+  const names = await advertisingInventoryRepository.findObjectNames({
+    workspaceId,
+    objects: page.flatMap((row) => {
+      const network = adsNetworkOf(row.network)
+      return network === null
+        ? []
+        : [{ network, level: adsLevels.parse(row.level), key: row.objectKey }]
+    }),
+  })
+  // Names are shown only to callers who may see who acted; others never cause the lookup.
+  const memberNames = new Map(
+    options.canSeeActors
+      ? (
+          await userRepository.listNames([
+            ...new Set(
+              page
+                .filter((row) => row.actorKind === "member")
+                .map((row) => row.actorId),
+            ),
+          ])
+        ).map((user) => [user.id, user.name])
+      : [],
+  )
+  const accounts = await advertisingInventoryRepository.listAccounts({
+    workspaceId,
+    includeDeleted: true,
+  })
+  const currencyOf = new Map(
+    accounts.map((account) => [
+      `${account.network}:${account.accountKey}`,
+      account.currency,
+    ]),
+  )
   return {
     changes: page.map((row) => ({
       id: row.id,
       requestId: row.requestId,
       createdAt: row.createdAt.toISOString(),
-      actor: { kind: row.actorKind, id: row.actorId },
+      actor: {
+        kind: row.actorKind,
+        id:
+          options.canSeeActors ||
+          (row.actorKind === caller.actorKind && row.actorId === caller.actorId)
+            ? row.actorId
+            : null,
+        name:
+          row.actorKind === "member"
+            ? (memberNames.get(row.actorId) ?? null)
+            : null,
+      },
       network: row.network,
       adAccountId: row.adAccountKey,
+      currency:
+        row.adAccountKey === null
+          ? null
+          : (currencyOf.get(`${row.network}:${row.adAccountKey}`) ?? null),
       level: adsLevels.parse(row.level),
       objectId: row.objectKey,
+      objectName:
+        names.get(`${row.network}:${row.level}:${row.objectKey}`) ?? null,
       field: row.field,
       expected: row.expected,
       target: row.target,

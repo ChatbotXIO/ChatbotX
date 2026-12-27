@@ -18,6 +18,16 @@ export default async function AdsCampaignsPage(props: {
   if (!workspaceId) {
     notFound()
   }
-  const { canManage } = await requireAdsPage(workspaceId, "campaigns")
-  return <AdsCampaignsView canManage={canManage} workspaceId={workspaceId} />
+  const { canManage, isSuperAdmin, userId } = await requireAdsPage(
+    workspaceId,
+    "campaigns",
+  )
+  return (
+    <AdsCampaignsView
+      canManage={canManage}
+      canSeeActors={isSuperAdmin}
+      userId={userId}
+      workspaceId={workspaceId}
+    />
+  )
 }

@@ -18,9 +18,11 @@ import {
 } from "../lib/ads-campaigns-sync-notice"
 import { levelNounKey } from "../lib/ads-level-noun"
 import { AdsCampaignsFilters } from "./ads-campaigns-filters"
+import { AdsCampaignsHistoryButton } from "./ads-campaigns-history-button"
 import { CampaignTreeRows } from "./ads-campaigns-rows"
 import { AdsCampaignsTableHead } from "./ads-campaigns-table-head"
 import { AdsCampaignsViewsMenu } from "./ads-campaigns-views-menu"
+import { AdsHistoryViewerProvider } from "./ads-history-viewer"
 import { AdsPageHeader } from "./ads-page-header"
 import { AdsPageTabs } from "./ads-page-tabs"
 import { AdsReportPager } from "./ads-report-pager"
@@ -46,10 +48,16 @@ const isLevel = (value: unknown): value is CampaignTreeLevel =>
  */
 export function AdsCampaignsView({
   canManage,
+  canSeeActors,
+  userId,
   workspaceId,
 }: {
   /** The member manages ads (`ads`): they may share a saved view and rename or change budgets. */
   canManage: boolean
+  /** A workspace superAdmin: the history shows who made each change. */
+  canSeeActors: boolean
+  /** The signed-in member's user id. */
+  userId: string
   workspaceId: string
 }) {
   const t = useTranslations()
@@ -223,7 +231,7 @@ export function AdsCampaignsView({
   }
 
   return (
-    <>
+    <AdsHistoryViewerProvider value={{ canSeeActors, me: userId }}>
       <AdsPageHeader title={t("ads.nav.adPerformance")} />
       <AdsPageTabs active="campaigns" workspaceId={workspaceId} />
       <AdsCampaignsFilters accounts={accounts} scope={scope} />
@@ -277,15 +285,21 @@ export function AdsCampaignsView({
                 ))}
               </TabsList>
             </Tabs>
-            <AdsCampaignsViewsMenu
-              canManage={canManage}
-              scope={scope}
-              workspaceId={workspaceId}
-            />
+            <div className="flex items-center gap-2">
+              <AdsCampaignsHistoryButton
+                scope={scope}
+                workspaceId={workspaceId}
+              />
+              <AdsCampaignsViewsMenu
+                canManage={canManage}
+                scope={scope}
+                workspaceId={workspaceId}
+              />
+            </div>
           </div>
           {content()}
         </CardContent>
       </Card>
-    </>
+    </AdsHistoryViewerProvider>
   )
 }

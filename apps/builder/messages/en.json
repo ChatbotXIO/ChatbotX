@@ -6037,7 +6037,11 @@
       "failed": "The request failed. Check your connection and try again.",
       "menu": {
         "budget": "Change budget",
-        "spendCap": "Spend cap"
+        "spendCap": "Spend cap",
+        "history": "History",
+        "bid": "Change bid",
+        "startTime": "Change start time",
+        "endTime": "Change end time"
       },
       "rename": {
         "aria": "Rename {name}",
@@ -6068,17 +6072,21 @@
         "summaryBudget": "Budget ({period}): {current} → {target}",
         "summaryCap": "Spend cap: {current} → {target}",
         "summaryRemove": "Spend cap: {current} → no cap",
-        "typeToConfirm": "Type {amount} to confirm"
+        "typeToConfirm": "Type {amount} to confirm",
+        "bidTitle": "Change bid",
+        "currentBid": "Current bid: {amount}",
+        "summaryBid": "Bid: {current} → {target}"
       },
       "warning": {
         "overRatio": "This is far above the current budget.",
         "overRatioOfDayAgo": "This is far above the budget of 24 hours ago.",
-        "capRemoved": "Without a cap, the campaign can spend with no total limit."
+        "capRemoved": "Without a cap, the campaign can spend with no total limit.",
+        "bidOverRatio": "This is far above the current bid.",
+        "bidOverRatioOfDayAgo": "This is far above the bid of 24 hours ago."
       },
       "result": {
         "updated": "Saved.",
-        "unchanged": "Nothing changed: it already holds this value.",
-        "unverified": "We could not confirm the change. We will check, and the list will show the result."
+        "unchanged": "Nothing changed: it already holds this value."
       },
       "code": {
         "invalidId": "This object id is not valid.",
@@ -6102,7 +6110,23 @@
         "belowSpendFloor": "The budget cannot go below {minimum}: the network requires at least 110% of what is already spent.",
         "invalidAmount": "This amount is not valid for the currency: use a plain number with up to {decimals} decimal places.",
         "budgetOnCampaign": "The budget is set on the campaign: change it there.",
-        "budgetOnAdSets": "The budget is set on the ad sets: change it there."
+        "budgetOnAdSets": "The budget is set on the ad sets: change it there.",
+        "scheduleInPast": "Pick a time in the future.",
+        "scheduleOrder": "The end must be after the start.",
+        "alreadyStarted": "This ad set has already started, so its start time can no longer be changed.",
+        "bidNotApplicable": "This ad set has no bid cap or cost cap that can be changed here."
+      },
+      "schedule": {
+        "startTitle": "Change start time",
+        "endTitle": "Change end time",
+        "current": "Current: {time}",
+        "newTime": "New time",
+        "zoneHint": "Times are in your time zone ({zone}).",
+        "zoneHintAccount": "Times are in your time zone ({zone}). The ad account's time zone is {accountZone}.",
+        "invalid": "Pick a date and a time.",
+        "summaryStart": "Start time: {current} → {target}",
+        "summaryEnd": "End time: {current} → {target}",
+        "waitHint": "The ad network accepts one change per ad set every 30 seconds. To change the other time, wait a little, then check again."
       }
     },
     "spendLimits": {
@@ -6242,6 +6266,68 @@
         "dismiss": "Hide this notice",
         "showMore": "{count, plural, one {Show # more ad account} other {Show # more ad accounts}}",
         "loadFailed": "Couldn't check your ad accounts for problems."
+      }
+    },
+    "history": {
+      "title": "Change history",
+      "open": "Change history",
+      "objectTitle": "History of {name}",
+      "description": "Changes made through ChatbotX: the builder, the API, the CLI and agents. Changes made in the ad network's own tools are not listed.",
+      "who": {
+        "label": "Who",
+        "everyone": "Everyone",
+        "me": "Only me",
+        "tokens": "API, CLI and agents"
+      },
+      "field": {
+        "label": "What",
+        "all": "Everything",
+        "status": "Status",
+        "name": "Name",
+        "budget": "Budget",
+        "dailyBudget": "Daily budget",
+        "lifetimeBudget": "Lifetime budget",
+        "spendCap": "Spend cap",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "bidAmount": "Bid",
+        "other": "Other change"
+      },
+      "filter": {
+        "label": "Result",
+        "all": "Any result",
+        "applied": "Done",
+        "accepted": "Takes effect later",
+        "unknown": "Not confirmed",
+        "rejected": "Not changed"
+      },
+      "from": "From",
+      "to": "To",
+      "state": {
+        "applied": "Done",
+        "accepted": "Takes effect later",
+        "acceptedAt": "Takes effect on {when}",
+        "checking": "We will check",
+        "unconfirmed": "Could not confirm. Look at it in the ad network.",
+        "rejected": "Not changed: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "It already had this value.",
+        "found": "Found at the new value. We could not confirm that this change made it."
+      },
+      "actor": {
+        "you": "You",
+        "member": "A team member",
+        "token": "API, CLI or agent"
+      },
+      "none": "None",
+      "valueUnknown": "Not known",
+      "empty": "No changes yet.",
+      "error": "The history could not be loaded.",
+      "more": "Show more",
+      "refresh": "Refresh",
+      "reason": {
+        "limit": "It did not meet a limit at that time, such as too many changes in a short time or an amount the ad network does not allow."
       }
     }
   },

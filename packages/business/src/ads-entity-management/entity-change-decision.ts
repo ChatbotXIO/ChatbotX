@@ -8,10 +8,14 @@ import {
   type EntityChange,
   type EntityChangeCode,
   type EntityChangeField,
+  NO_END_TIME,
   NO_SPEND_CAP,
+  normalizeScheduleTime,
 } from "./entity-change-schema"
 import {
+  activeDaysLeft,
   formatAmount,
+  judgeBid,
   judgeBudget,
   judgeSpendCap,
   parseAmount,
@@ -60,6 +64,12 @@ export function valueOfLive(
       return live.budget?.period === "lifetime" ? live.budget.amount : null
     case "spendCap":
       return live.spendCap ?? NO_SPEND_CAP
+    case "startTime":
+      return live.schedule.startAt
+    case "endTime":
+      return live.schedule.endAt ?? NO_END_TIME
+    case "bidAmount":
+      return live.bid.amount
     default:
       return field satisfies never
   }
@@ -76,13 +86,17 @@ function isSameValue(
   if (a === null || b === null || field === "name") {
     return a === b
   }
+  // Times are stored as UTC text to the second, so equal instants are equal text.
+  if (field === "startTime" || field === "endTime") {
+    return a === b
+  }
   const left = parseAmount(a, decimals)
   const right = parseAmount(b, decimals)
   return left !== null && right !== null ? left === right : a === b
 }
 
-/** The budget the object held 24 hours ago per our own history (its oldest sent change's `expected`), else null. */
-async function budgetDayAgo(
+/** The value the object held 24 hours ago per our own history (its oldest sent change's `expected`), else null. */
+async function valueDayAgo(
   ctx: ChangeContext,
   field: EntityChangeField,
 ): Promise<string | null> {
@@ -94,6 +108,118 @@ async function budgetDayAgo(
     since: new Date(Date.now() - SPEND_COMPARISON_WINDOW_MS),
   })
   return first?.expected ?? null
+}
+
+/** Bid strategies whose `bid_amount` is a cap or a target cost (Ad Set reference): the only ones whose amount we change. */
+const BID_AMOUNT_STRATEGIES: readonly string[] = [
+  "LOWEST_COST_WITH_BID_CAP",
+  "COST_CAP",
+]
+
+/**
+ * A schedule change on the live read. The start can only move while the ad set
+ * has not started (the reference is silent on a started one; refusing is the
+ * safe reading), both edges must lie in the future and the end after the start.
+ */
+function judgeSchedule(
+  change: Extract<EntityChange, { kind: "schedule" }>,
+  live: AdsEntityLive,
+  target: string,
+  settings: SpendGuardSettings,
+): EntityChangeCode | null {
+  const now = Date.now()
+  const { startAt, endAt } = live.schedule
+  const startTime = startAt === null ? null : Date.parse(startAt)
+  const endTime = endAt === null ? null : Date.parse(endAt)
+  const targetTime = Date.parse(target)
+  if (change.edge === "start") {
+    if (startTime === null) {
+      return "inventoryUnavailable"
+    }
+    if (startTime <= now) {
+      return "alreadyStarted"
+    }
+    if (targetTime <= now) {
+      return "scheduleInPast"
+    }
+    if (endTime !== null && targetTime >= endTime) {
+      return "scheduleOrder"
+    }
+    return maximumAfterSchedule(live, settings, targetTime, endTime)
+  }
+  if (targetTime <= now) {
+    return "scheduleInPast"
+  }
+  if (startTime !== null && targetTime <= startTime) {
+    return "scheduleOrder"
+  }
+  return maximumAfterSchedule(live, settings, startTime, targetTime)
+}
+
+/**
+ * A lifetime budget over a shorter run is a higher daily rate: the enforced
+ * maximum is judged again with the proposed run. An ad set with no budget of
+ * its own is judged by its campaign's budget (every ad set of the campaign
+ * shares it, so the check is conservative); a campaign that could not be read
+ * is `maximumUnverifiable` when a maximum is set. A missing budget is never
+ * read as "no lifetime budget".
+ */
+function maximumAfterSchedule(
+  live: AdsEntityLive,
+  settings: SpendGuardSettings,
+  startMs: number | null,
+  endMs: number | null,
+): EntityChangeCode | null {
+  const budget = live.budget ?? live.inheritedBudget
+  const judge = (input: {
+    period: "daily" | "lifetime"
+    amount: string
+    spent: string | null
+    daysLeft: number | null
+  }) =>
+    judgeBudget({
+      currency: live.currency,
+      decimals: live.decimals,
+      period: input.period,
+      current: input.amount,
+      dayAgo: null,
+      target: input.amount,
+      daysLeft: input.daysLeft,
+      spent: input.spent,
+      settings,
+    }).refused
+  // No known end: the daily rate cannot be told, which the maximum treats as unverifiable.
+  const daysLeft =
+    endMs === null
+      ? null
+      : activeDaysLeft({ startMs, endMs, nowMs: Date.now() })
+  if (budget === "unknown") {
+    return judge({
+      period: "lifetime",
+      amount: "0",
+      spent: null,
+      daysLeft: null,
+    })
+  }
+  if (budget?.period !== "lifetime") {
+    return null
+  }
+  const spent =
+    live.budget === null ? spentOf(budget, live.decimals) : live.spent
+  return judge({ period: "lifetime", amount: budget.amount, spent, daysLeft })
+}
+
+/** What a lifetime budget has spent (amount minus what remains); null when unknown. */
+function spentOf(
+  budget: { amount: string; remaining: string | null },
+  decimals: number,
+): string | null {
+  const total = parseAmount(budget.amount, decimals)
+  const remaining =
+    budget.remaining === null ? null : parseAmount(budget.remaining, decimals)
+  return total === null || remaining === null || remaining > total
+    ? null
+    : formatAmount(total - remaining, decimals)
 }
 
 /**
@@ -177,7 +303,7 @@ export async function evaluateChange(
         decimals,
         period: budget.period,
         current: budget.amount,
-        dayAgo: await budgetDayAgo(ctx, field),
+        dayAgo: await valueDayAgo(ctx, field),
         target,
         daysLeft: live.daysLeft,
         spent: live.spent,
@@ -185,6 +311,48 @@ export async function evaluateChange(
       })
       return { refused: verdict.refused, warnings: verdict.warnings }
     })
+  }
+  if (change.kind === "schedule") {
+    if (level !== "adSet") {
+      return refuse("notSupported", null)
+    }
+    const field = change.edge === "start" ? "startTime" : "endTime"
+    const before = valueOfLive(live, field)
+    const target = normalizeScheduleTime(change.at)
+    if (target === null) {
+      return refuse("invalidAmount", before, field)
+    }
+    return await settle(field, before, target, () => ({
+      refused: judgeSchedule(change, live, target, ctx.settings),
+      warnings: [],
+    }))
+  }
+  if (change.kind === "bid") {
+    if (level !== "adSet") {
+      return refuse("notSupported", null)
+    }
+    const before = live.bid.amount
+    const isCapped =
+      live.bid.strategy !== null &&
+      BID_AMOUNT_STRATEGIES.includes(live.bid.strategy)
+    if (before === null || !isCapped) {
+      return refuse("bidNotApplicable", before, "bidAmount")
+    }
+    const units = parseAmount(change.amount, decimals)
+    if (units === null || units === 0n) {
+      return refuse("invalidAmount", before, "bidAmount")
+    }
+    const target = formatAmount(units, decimals)
+    return await settle("bidAmount", before, target, async () => ({
+      refused: null,
+      warnings: judgeBid({
+        decimals,
+        current: before,
+        dayAgo: await valueDayAgo(ctx, "bidAmount"),
+        target,
+        settings: ctx.settings,
+      }),
+    }))
   }
   // Spend cap: a campaign's own total.
   if (level !== "campaign") {

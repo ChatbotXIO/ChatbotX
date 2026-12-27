@@ -163,6 +163,17 @@ export type GetEntityRecommendationsOutput = z.infer<
 
 export const MAX_CHANGES_PER_PAGE = 100
 
+/** What a history filter or a history row can name: a budget is one field here (its daily and lifetime kinds are kept apart in the stored rows). */
+export const changeHistoryFields = [
+  "status",
+  "name",
+  "budget",
+  "spendCap",
+  "startTime",
+  "endTime",
+  "bidAmount",
+] as const
+
 export const listChangesInputSchema = z.object({
   network: entityTarget.network
     .optional()
@@ -184,6 +195,27 @@ export const listChangesInputSchema = z.object({
     .max(128)
     .optional()
     .describe("Only changes in this ad account."),
+  field: z
+    .enum(changeHistoryFields)
+    .optional()
+    .describe(
+      "Only changes of this field (`budget` covers daily and lifetime budgets).",
+    ),
+  actorKind: z
+    .enum(adsChangeActorKinds)
+    .optional()
+    .describe(
+      "Only changes made by people in the builder (`member`) or by API tokens, the CLI and MCP clients (`token`).",
+    ),
+  actorId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .optional()
+    .describe(
+      "Only changes made by this member (their user id) or this token; use with `actorKind`. Without administrator rights you may name only yourself.",
+    ),
   state: adsChangeStateSchema
     .optional()
     .describe("Only changes that ended in this state."),
@@ -224,13 +256,38 @@ export const adsChangeSchema = z.object({
       ),
     id: z
       .string()
-      .describe("The member's id, or the token's (`api-token:<id>`)."),
+      .nullable()
+      .describe(
+        "The member's id or the token's. Null on another person's change unless you are a workspace superAdmin or use a token with the `adsAdmin` scope; your own changes always show it.",
+      ),
+    name: z
+      .string()
+      .nullable()
+      .describe(
+        "The member's name. Only a workspace superAdmin or a token with the `adsAdmin` scope sees it; everyone else gets null (the kind still says person or token).",
+      ),
   }),
   network: z.string(),
   adAccountId: z.string().nullable(),
+  currency: z
+    .string()
+    .nullable()
+    .describe(
+      "The ad account's currency, for the amounts of a budget, spend cap or bid; null when we no longer hold the account.",
+    ),
   level: adsLevels,
   objectId: z.string(),
-  field: z.string().describe("What was changed: `status`."),
+  objectName: z
+    .string()
+    .nullable()
+    .describe(
+      "The object's name in our synced copy now (it may have been renamed since); null when we do not hold it.",
+    ),
+  field: z
+    .string()
+    .describe(
+      "What was changed: `status`, `name`, `dailyBudget`, `lifetimeBudget`, `spendCap`, `startTime`, `endTime` or `bidAmount`.",
+    ),
   expected: z
     .string()
     .nullable()

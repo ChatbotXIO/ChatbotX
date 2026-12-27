@@ -78,6 +78,8 @@ export async function requireAdsPage(workspaceId: string, page: string) {
   const canManage = hasWorkspacePermission(permissions, "ads")
   return {
     canManage,
+    /** The signed-in member's user id (the history marks their own changes). */
+    userId: member.userId,
     // The export lists every ad contact: refused to a member limited to their assigned ones.
     canExport: canManage && !getAssignedContactsUserId(member),
     // The WhatsApp broadcast shortcut opens /broadcasts/create, which needs `broadcast`.

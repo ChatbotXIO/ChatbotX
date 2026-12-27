@@ -151,6 +151,50 @@ export function judgeBudget(input: BudgetGuardInput): BudgetGuardVerdict {
   }
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Whole days a budget is still to run: from now (or its later start) to its end, at least 1. Times in milliseconds. */
+export function activeDaysLeft(input: {
+  startMs: number | null
+  endMs: number
+  nowMs: number
+}): number {
+  return Math.max(
+    1,
+    Math.ceil(
+      (input.endMs - Math.max(input.nowMs, input.startMs ?? 0)) / DAY_MS,
+    ),
+  )
+}
+
+/** A bid cap or target cost moves with the ratio only (no daily maximum applies to a bid): above it now or 24 hours ago, a person must confirm. */
+export function judgeBid(input: {
+  decimals: number
+  current: string
+  dayAgo: string | null
+  target: string
+  settings: SpendGuardSettings
+}): SpendWarning[] {
+  const target = parseAmount(input.target, input.decimals)
+  const current = parseAmount(input.current, input.decimals)
+  const dayAgo =
+    input.dayAgo === null ? null : parseAmount(input.dayAgo, input.decimals)
+  const ratio =
+    parseRatio(input.settings.warningRatio) ??
+    (parseRatio(DEFAULT_SPEND_WARNING_RATIO) as bigint)
+  if (target === null) {
+    return []
+  }
+  const warnings: SpendWarning[] = []
+  if (current !== null && exceedsRatio(target, current, ratio)) {
+    warnings.push("overRatio")
+  }
+  if (dayAgo !== null && exceedsRatio(target, dayAgo, ratio)) {
+    warnings.push("overRatioOfDayAgo")
+  }
+  return warnings
+}
+
 /** A spend cap is a total: only the ratio applies, to the cap now; removing it always warns. */
 export function judgeSpendCap(input: {
   decimals: number

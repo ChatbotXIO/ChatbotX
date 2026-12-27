@@ -135,16 +135,17 @@ function NameCell({
             </span>
           ) : null}
         </div>
-        {edits.budget || edits.spendCap ? (
-          <span className="ms-auto shrink-0">
-            <AdsEntityRowActions
-              budget={edits.budget}
-              row={row}
-              spendCap={edits.spendCap}
-              workspaceId={workspaceId}
-            />
-          </span>
-        ) : null}
+        <span className="ms-auto shrink-0">
+          <AdsEntityRowActions
+            bid={edits.bid}
+            budget={edits.budget}
+            endTime={edits.endTime}
+            row={row}
+            spendCap={edits.spendCap}
+            startTime={edits.startTime}
+            workspaceId={workspaceId}
+          />
+        </span>
       </div>
     </TableCell>
   )
