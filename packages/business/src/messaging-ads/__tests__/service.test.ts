@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => ({
   resolveStoredImageBytes: vi.fn(),
   deleteObject: vi.fn(() => Promise.resolve()),
   guardPublish: vi.fn(),
+  approvalGate: vi.fn(),
   releaseActivation: vi.fn(),
   recordStatusInInventory: vi.fn(),
 }))
@@ -102,6 +103,10 @@ vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 vi.mock("../../ads-entity-management/activation", () => ({
   guardPublish: mocks.guardPublish,
   releaseActivation: mocks.releaseActivation,
+}))
+
+vi.mock("../../ads-entity-management/approval-gate", () => ({
+  approvalGate: mocks.approvalGate,
 }))
 
 vi.mock("../../ads-entity-management/inventory-record", () => ({
@@ -163,6 +168,7 @@ const ctxWithConnection = {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.guardPublish.mockResolvedValue({ kind: "proceed", counted: [] })
+  mocks.approvalGate.mockResolvedValue(null)
   mocks.createId.mockReturnValue("op_generated")
   mocks.classifyAdsProviderError.mockReturnValue({ category: "invalidRequest" })
   mocks.buildMessagingAdsContext.mockResolvedValue(ctxWithConnection)
@@ -530,6 +536,35 @@ describe("publish", () => {
     })
 
     expect(mocks.recordStatusInInventory).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "approvalRequired",
+    "providerUnavailable",
+  ])("a workspace whose approval policy covers money refuses the publish (%s) before the guard and activates nothing", async (code) => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.approvalGate.mockResolvedValue(code)
+
+    await expect(
+      messagingAdCampaignService.publish({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+        confirmSpend: true,
+      }),
+    ).rejects.toMatchObject({ code, httpStatusCode: 409 })
+
+    expect(mocks.approvalGate).toHaveBeenCalledWith({
+      workspaceId: record.workspaceId,
+      category: "money",
+    })
+    expect(mocks.guardPublish).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(mocks.updatePublishState).not.toHaveBeenCalled()
   })
 
   test("a publish the spend guard refuses activates nothing and says why", async () => {

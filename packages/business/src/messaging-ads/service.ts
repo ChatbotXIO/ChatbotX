@@ -29,6 +29,7 @@ import {
   guardPublish,
   releaseActivation,
 } from "../ads-entity-management/activation"
+import { approvalGate } from "../ads-entity-management/approval-gate"
 import { recordStatusInInventory } from "../ads-entity-management/inventory-record"
 import {
   ChatbotXException,
@@ -495,6 +496,31 @@ class MessagingAdCampaignService {
   }
 
   /**
+   * Publish turns ads on, so a workspace whose approval policy covers money
+   * changes refuses it before anything is judged or sent: the turn-on goes
+   * through `ads.updateEntityStatus`, which can be staged for a second person.
+   * A policy that cannot be read refuses too (fail closed).
+   */
+  private async assertPublishNeedsNoApproval(
+    record: MessagingAdOperationModel,
+  ): Promise<void> {
+    const refusal = await approvalGate({
+      workspaceId: record.workspaceId,
+      category: "money",
+    })
+    if (refusal === null) {
+      return
+    }
+    throw new ChatbotXException(
+      refusal === "approvalRequired"
+        ? "Turning ads on needs a second person's approval in this workspace, so the ad was not published. Turn its campaign, ad set and ad on from the Campaigns tab (ads.updateEntityStatus) to send it for approval."
+        : SPEND_GUARD_MESSAGES.providerUnavailable,
+      refusal,
+      409,
+    )
+  }
+
+  /**
    * Publish is a spend path: the ad set's daily budget is judged by the same
    * guard as every other turn-on, before anything is activated. Nothing is
    * sent when it refuses.
@@ -555,6 +581,7 @@ class MessagingAdCampaignService {
         409,
       )
     }
+    await this.assertPublishNeedsNoApproval(record)
     const spendGuard = await this.assertPublishWithinSpendGuard(
       record,
       input.confirmSpend === true,

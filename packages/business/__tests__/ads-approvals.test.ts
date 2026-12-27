@@ -156,9 +156,22 @@ import {
 import type { StageChangeInput } from "../src/ads-entity-management/approval-schema"
 
 const WORKSPACE = "1"
-const PROPOSER = { via: "token", credentialId: "api-token:1" } as const
-const APPROVER = { via: "token", credentialId: "api-token:2" } as const
-const OTHER_APPROVER = { via: "token", credentialId: "api-token:3" } as const
+const PROPOSER = {
+  via: "token",
+  credentialId: "account-token:1",
+  personId: "1",
+} as const
+// Approvers name their person (an MCP client or an account token); a plain workspace token cannot approve.
+const APPROVER = {
+  via: "token",
+  credentialId: "account-token:2",
+  personId: "2",
+} as const
+const OTHER_APPROVER = {
+  via: "token",
+  credentialId: "account-token:3",
+  personId: "3",
+} as const
 const MEMBER = { via: "builder", userId: "77" } as const
 const ADMIN = { canAdmin: true, canWriteAds: true }
 const NOT_ADMIN = { canAdmin: false, canWriteAds: true }
@@ -635,7 +648,7 @@ describe("staging", () => {
       change: { kind: "budget", amount: "60" },
       expected: "50.00",
     })
-    expect(row?.proposerId).toBe("api-token:1")
+    expect(row?.proposerId).toBe("account-token:1")
     const days = ((row?.expiresAt.getTime() ?? 0) - Date.now()) / 86_400_000
     expect(Math.round(days)).toBe(ADS_STAGED_CHANGE_TTL_DAYS)
     expect(id).toBe(row?.id)
@@ -655,12 +668,12 @@ describe("approving", () => {
     expect(meta.update).toHaveBeenCalledTimes(1)
     const [request] = changeFake.requests
     expect(request).toMatchObject({
-      actorId: "api-token:2",
+      actorId: "account-token:2",
       idempotencyKey: `staged:${id}:0`,
     })
     expect(stagedFake.rows[0]).toMatchObject({
       state: "applied",
-      deciderId: "api-token:2",
+      deciderId: "account-token:2",
       resultRequestId: request?.id,
     })
   })
@@ -690,6 +703,43 @@ describe("approving", () => {
     )
 
     expect(viaToken).toMatchObject({ refused: "selfApproval" })
+  })
+
+  test("a workspace token with no person behind it cannot stage: its holder could otherwise approve the change as a member", async () => {
+    setPolicy("money")
+    const workspaceToken = {
+      via: "token",
+      credentialId: "api-token:6",
+    } as const
+
+    const staged = await stageUpdate(
+      await budgetInput(AD_SET, "60"),
+      workspaceToken,
+    )
+
+    expect(staged).toMatchObject({ refused: "permissionMissing" })
+    expect(stagedFake.rows).toHaveLength(0)
+    expect(meta.update).not.toHaveBeenCalled()
+  })
+
+  test("a workspace token with no person behind it cannot approve (anyone holding it could be the proposer); it may reject", async () => {
+    setPolicy("money")
+    const staged = await stageUpdate(await budgetInput(AD_SET, "60"))
+    const workspaceToken = {
+      via: "token",
+      credentialId: "api-token:5",
+    } as const
+
+    const approved = await decide(
+      staged.id as string,
+      "approve",
+      workspaceToken,
+    )
+    expect(approved).toMatchObject({ refused: "permissionMissing" })
+    expect(meta.update).not.toHaveBeenCalled()
+
+    const rejected = await decide(staged.id as string, "reject", workspaceToken)
+    expect(rejected).toMatchObject({ state: "rejected" })
   })
 
   test("a member who staged it can still withdraw it (reject)", async () => {
@@ -779,7 +829,7 @@ describe("approving", () => {
       workspaceId: WORKSPACE,
       id,
       decision: "approving",
-      decider: { kind: "token", id: "api-token:2" },
+      decider: { kind: "token", id: "account-token:2" },
       now: new Date(),
     })
     const taken = stagedFake.rows[0]
@@ -963,7 +1013,7 @@ describe("rejecting and expiring", () => {
     expect(rejected).toMatchObject({ state: "rejected" })
     expect(stagedFake.rows[0]).toMatchObject({
       state: "rejected",
-      deciderId: "api-token:2",
+      deciderId: "account-token:2",
     })
     expect(again).toEqual(rejected)
     expect(late).toMatchObject({ refused: "alreadyDecided" })
@@ -1015,7 +1065,7 @@ describe("rejecting and expiring", () => {
     if (stuck) {
       stuck.state = "approving"
       stuck.deciderKind = "token"
-      stuck.deciderId = "api-token:2"
+      stuck.deciderId = "account-token:2"
       stuck.updatedAt = new Date(Date.now() - 2 * 60 * 60_000)
     }
 

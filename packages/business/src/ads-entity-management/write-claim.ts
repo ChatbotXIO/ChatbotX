@@ -13,6 +13,15 @@ export type AdsWriteActor =
       personId?: string
     }
 
+/**
+ * Whether the actor names one person: a builder member, or a token whose
+ * credential is one person's (an MCP client's user, an account token's user).
+ * A plain workspace token does not, so it can neither propose nor approve a
+ * change that needs a second person (who held it cannot be told apart).
+ */
+export const actorHasPerson = (actor: AdsWriteActor): boolean =>
+  actor.via === "builder" || actor.personId !== undefined
+
 export const actorScopeOf = (actor: AdsWriteActor) =>
   actor.via === "builder"
     ? ({ actorKind: "member", actorId: actor.userId } as const)

@@ -29,7 +29,7 @@ import {
 } from "./staged-change"
 import { approvalKeyOf, isProposer, stagedActorOf } from "./staged-change-actor"
 import { settleAfterWrite } from "./staged-change-settle"
-import { type AdsWriteActor, actorScopeOf } from "./write-claim"
+import { type AdsWriteActor, actorHasPerson, actorScopeOf } from "./write-claim"
 
 /**
  * Runs the write a staged change stands for through the normal pipeline (write
@@ -184,7 +184,14 @@ export async function decideAdsStagedChange(
   if (!row) {
     return refused(id, "notFound")
   }
-  if (!holdsPermissionFor(row.category, caller)) {
+  // An approval is a second PERSON's: a workspace token has no individual
+  // identity (anyone holding it, the proposer included, could approve with it),
+  // so it may reject but never approve. Members, MCP clients and account tokens
+  // name their person.
+  if (
+    !holdsPermissionFor(row.category, caller) ||
+    (decision === "approve" && !actorHasPerson(actor))
+  ) {
     return refused(id, "permissionMissing")
   }
   if (decision === "approve" && isProposer(row, actor)) {

@@ -29,7 +29,11 @@ import { spendDeleteToken } from "./entity-structure"
 import { DELETE_ENTITY_PROCEDURE } from "./entity-structure-schema"
 import { spendPreviewToken } from "./preview-token"
 import { isProposer, personOf, stagedActorOf } from "./staged-change-actor"
-import { type AdsWriteActor, fingerprintOf } from "./write-claim"
+import {
+  type AdsWriteActor,
+  actorHasPerson,
+  fingerprintOf,
+} from "./write-claim"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const BUILDER_AUDIT_SOURCE = "builder"
@@ -218,7 +222,13 @@ export async function stageAdsChange(
 ): Promise<StageChangeOutput> {
   const { workspaceId, ...input } = raw
   const call = callOf(input as StageChangeInput)
-  if (call.category && !holdsPermissionFor(call.category, caller)) {
+  // A second person is proven only when the proposer is one person too: a
+  // plain workspace token (anyone holding it) cannot stage, or its holder could
+  // approve the change as a member.
+  if (
+    (call.category && !holdsPermissionFor(call.category, caller)) ||
+    !actorHasPerson(actor)
+  ) {
     return refusedStage("permissionMissing")
   }
   let categories: AdsApprovalCategory[]
