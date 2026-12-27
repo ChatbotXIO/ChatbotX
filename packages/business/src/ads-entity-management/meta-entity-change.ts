@@ -213,6 +213,7 @@ function liveOf(input: {
     currency,
     decimals,
     name: raw.name,
+    configuredStatus: raw.configuredStatus ?? null,
     budget,
     inheritedBudget,
     spendCap,

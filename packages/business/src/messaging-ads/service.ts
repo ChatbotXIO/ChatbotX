@@ -29,6 +29,7 @@ import {
   guardPublish,
   releaseActivation,
 } from "../ads-entity-management/activation"
+import { recordStatusInInventory } from "../ads-entity-management/inventory-record"
 import {
   ChatbotXException,
   notFoundException,
@@ -63,6 +64,8 @@ import {
   type MessagingAdChannelAssets,
   resolveMessagingAdChannelAssets,
 } from "./resolve-channel-assets"
+
+const DIGITS_ONLY = /^\d+$/
 
 const GENERIC_ERROR = "Could not create the ad. Please try again."
 
@@ -576,6 +579,8 @@ class MessagingAdCampaignService {
       throw error
     }
 
+    // Taken before the first switch: the fence of the inventory write below.
+    const switchedAt = new Date()
     // Any compensation (revert-to-PAUSED) failure means an upper level may
     // still be ACTIVE and spending — record it in `cleanupError` so it is
     // observable, never silently swallowed.
@@ -631,6 +636,30 @@ class MessagingAdCampaignService {
       return updated ?? record
     }
 
+    // Later raises of these objects see that they are on (the network said so: every level answered).
+    const adAccountKey = DIGITS_ONLY.test(record.adAccountId)
+      ? `act_${record.adAccountId}`
+      : record.adAccountId
+    for (const [level, objectKey] of [
+      ["campaign", record.metaCampaignId],
+      ["adSet", record.metaAdSetId],
+      ["ad", record.metaAdId],
+    ] as const) {
+      await recordStatusInInventory({
+        workspaceId: record.workspaceId,
+        network: "meta",
+        level,
+        objects: [
+          {
+            adAccountKey,
+            objectKey,
+            configuredStatus: "ACTIVE",
+            effectiveStatus: null,
+            observedAt: switchedAt,
+          },
+        ],
+      })
+    }
     // Publish fully succeeded: clear any stale compensation warning left by an
     // earlier failed attempt so consumers don't keep seeing an obsolete
     // "a level may still be active" cleanupError.

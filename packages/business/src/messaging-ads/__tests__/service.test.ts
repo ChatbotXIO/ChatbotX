@@ -45,6 +45,7 @@ const mocks = vi.hoisted(() => ({
   deleteObject: vi.fn(() => Promise.resolve()),
   guardPublish: vi.fn(),
   releaseActivation: vi.fn(),
+  recordStatusInInventory: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -101,6 +102,10 @@ vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
 vi.mock("../../ads-entity-management/activation", () => ({
   guardPublish: mocks.guardPublish,
   releaseActivation: mocks.releaseActivation,
+}))
+
+vi.mock("../../ads-entity-management/inventory-record", () => ({
+  recordStatusInInventory: mocks.recordStatusInInventory,
 }))
 
 vi.mock("../resolve-channel-assets", () => ({
@@ -474,6 +479,57 @@ describe("publish", () => {
       dailyMinor: 2000n,
       confirmSpend: true,
     })
+  })
+
+  test("a successful publish records the three levels as ACTIVE in the inventory", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(
+      mocks.recordStatusInInventory.mock.calls.map(([call]) => [
+        call.level,
+        call.objects[0].objectKey,
+        call.objects[0].configuredStatus,
+        call.objects[0].adAccountKey,
+      ]),
+    ).toEqual([
+      ["campaign", "camp_1", "ACTIVE", "act_9"],
+      ["adSet", "adset_1", "ACTIVE", "act_9"],
+      ["ad", "ad_1", "ACTIVE", "act_9"],
+    ])
+  })
+
+  test("a failed publish records nothing", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockRejectedValue(new Error("rejected"))
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(mocks.recordStatusInInventory).not.toHaveBeenCalled()
   })
 
   test("a publish the spend guard refuses activates nothing and says why", async () => {

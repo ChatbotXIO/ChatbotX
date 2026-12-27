@@ -198,6 +198,8 @@ export type AdsEntityLive = {
   /** Decimals the currency carries (VND 0, USD 2): a longer amount is never rounded. */
   decimals: number
   name: string | null
+  /** The object's own on/off switch as the network shows it now (Meta `status`, e.g. `ACTIVE`); null when the network did not say. */
+  configuredStatus: string | null
   /** The budget this very object holds (a campaign with a campaign budget, an ad set with its own); null when it has none. */
   budget: {
     period: "daily" | "lifetime"

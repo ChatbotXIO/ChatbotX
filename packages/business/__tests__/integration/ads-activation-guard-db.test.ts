@@ -760,6 +760,7 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
       currency: "USD",
       decimals: 2,
       name: null,
+      configuredStatus: null,
       budget: amount ? { period: "daily", amount, remaining: null } : null,
       spendCap: null,
       minimumBudget: null,
@@ -860,8 +861,18 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
     fakes.liveReader = async () => ({ state: "refused", code: "throttled" })
     expect(await publish()).toEqual({ kind: "refused", code: "throttled" })
 
-    // Not resolvable yet (just created): the stored 20.00 stands.
+    // Not resolvable yet (just created): with a maximum set that is refused ...
     fakes.liveReader = async () => ({ state: "refused", code: "notFound" })
+    expect(await publish()).toEqual({
+      kind: "refused",
+      code: "inventoryUnavailable",
+    })
+    // ... and without one the stored 20.00 stands.
+    await setMaximum(seeded, "0.01")
+    await adsSettingsRepository.changeSpendGuardRails({
+      workspaceId: seeded.workspaceId,
+      maximums: { USD: null },
+    })
     expect(await publish()).toMatchObject({ kind: "proceed" })
     expect(await commitments(seeded)).toEqual([
       expect.objectContaining({
@@ -879,6 +890,7 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
         currency: "USD",
         decimals: 2,
         name: null,
+        configuredStatus: null,
         budget: { period: "daily", amount: "40.00", remaining: null },
         inheritedBudget: null,
         spendCap: null,
@@ -1122,14 +1134,178 @@ describe.skipIf(!realDatabaseUrl())("ads activation guard", () => {
       code: "aboveMaximum",
     })
 
-    // A campaign the sync has not seen yet: the wizard's ad set alone.
+    // A campaign the sync has not seen yet is read from Meta; when Meta cannot answer, a maximum refuses it.
+    fakes.liveReader = ({ level }) =>
+      Promise.resolve(
+        level === "campaign"
+          ? ({ state: "refused", code: "notFound" } as const)
+          : liveBudget("20.00"),
+      )
+    expect(await publish("UNSYNCED")).toEqual({
+      kind: "refused",
+      code: "inventoryUnavailable",
+    })
+    // ... and when Meta answers, that answer is judged (here: no budget on the campaign, so the wizard's ad set alone).
+    fakes.liveReader = ({ level }) =>
+      Promise.resolve(
+        level === "campaign" ? liveBudget(null) : liveBudget("20.00"),
+      )
     expect(await publish("UNSYNCED")).toMatchObject({ kind: "proceed" })
+    // ... and a campaign that holds a budget there is judged by it.
+    fakes.liveReader = ({ level }) =>
+      Promise.resolve(
+        level === "campaign" ? liveBudget("150.00") : liveBudget("20.00"),
+      )
+    expect(await publish("UNSYNCED")).toEqual({
+      kind: "refused",
+      code: "aboveMaximum",
+    })
 
     // A campaign that holds the budget: that budget, not the ad set's own.
     await campaign(seeded, "CBO", { dailyBudget: "150.00" })
     expect(await publish("CBO")).toEqual({
       kind: "refused",
       code: "aboveMaximum",
+    })
+  })
+
+  describe("a turn-on or raise whose spend cannot be checked is refused when a maximum is set", () => {
+    const stale = () => new Date(Date.now() - 48 * HOUR_MS)
+
+    test("a publish of a campaign that is known but stale is refused with a maximum, and passes without one", async () => {
+      const seeded = await seed()
+      await campaign(seeded, "OLD", { lastSeenAt: stale() })
+      const publish = async () =>
+        await guardPublish({
+          workspaceId: seeded.workspaceId,
+          adAccountKey: "act_1",
+          campaignId: "OLD",
+          adSetId: "NEW",
+          dailyMinor: 2000n,
+          confirmSpend: false,
+        })
+
+      expect(await publish()).toMatchObject({ kind: "proceed" })
+
+      await setMaximum(seeded, "100")
+      expect(await publish()).toEqual({
+        kind: "refused",
+        code: "inventoryUnavailable",
+      })
+    })
+
+    const rise = async (
+      seeded: Seeded,
+      id: string,
+      liveStatus: string | null,
+    ) => {
+      fakes.liveReader = () =>
+        Promise.resolve({
+          state: "ok",
+          live: {
+            adAccountId: "act_1",
+            currency: "USD",
+            decimals: 2,
+            name: null,
+            configuredStatus: liveStatus,
+            budget: { period: "daily", amount: "40.00", remaining: null },
+            inheritedBudget: null,
+            spendCap: null,
+            schedule: { startAt: null, endAt: null },
+            bid: { amount: null, strategy: null },
+            minimumBudget: null,
+            daysLeft: null,
+            spent: null,
+            observedAt: new Date(),
+            inventory: {},
+          } as unknown as AdsEntityLive,
+        })
+      const actor = { via: "builder", userId: seeded.userId } as const
+      const input = {
+        workspaceId: seeded.workspaceId,
+        network: "meta",
+        level: "campaign",
+        id,
+        change: { kind: "budget", amount: "60.00" },
+      } as never
+      const preview = await previewAdsEntityChange(input, actor)
+      return {
+        preview,
+        result: (
+          await updateAdsEntity(
+            {
+              ...(input as object),
+              expected: preview.current ?? undefined,
+              previewToken: preview.previewToken ?? "none",
+            } as never,
+            actor,
+          )
+        ).result,
+      }
+    }
+
+    test("a raise whose object the inventory does not know and the network does not say is on is refused with a maximum, and passes without one", async () => {
+      const seeded = await seed()
+      const answer = await rise(seeded, "GHOST", null)
+      expect(answer.result.outcome).toBe("updated")
+
+      await setMaximum(seeded, "100")
+      const refused = await rise(seeded, "GHOST", null)
+      expect(refused.preview.refused).toBe("inventoryUnavailable")
+      expect(refused.result.code).toBe("previewRequired")
+    })
+
+    test("a raise of an object the inventory last saw long ago is refused with a maximum", async () => {
+      const seeded = await seed()
+      await setMaximum(seeded, "100")
+      await campaign(seeded, "OLD", {
+        dailyBudget: "40.00",
+        configuredStatus: "ACTIVE",
+        lastSeenAt: stale(),
+      })
+
+      const answer = await rise(seeded, "OLD", null)
+
+      expect(answer.preview.refused).toBe("inventoryUnavailable")
+    })
+
+    test("the network's own answer decides: off is not judged, on is judged, whatever the inventory shows", async () => {
+      const seeded = await seed()
+      await setMaximum(seeded, "100")
+      // Other money in the window, so a judged raise is refused.
+      await campaign(seeded, "OTHER", { dailyBudget: "70.00" })
+      await turnOn(seeded, ["OTHER"])
+      await campaign(seeded, "OFF", {
+        dailyBudget: "40.00",
+        configuredStatus: "ACTIVE",
+      })
+
+      expect((await rise(seeded, "OFF", "PAUSED")).preview.refused).toBeNull()
+      expect((await rise(seeded, "GHOST", "ACTIVE")).preview.refused).toBe(
+        "aboveMaximum",
+      )
+    })
+
+    test("an object something turned on through this product counts as on with no status from the network", async () => {
+      const seeded = await seed()
+      await setMaximum(seeded, "100")
+      await campaign(seeded, "OTHER", { dailyBudget: "70.00" })
+      await turnOn(seeded, ["OTHER"])
+      // Not in the inventory at all, but the ledger knows it was turned on.
+      await db.insert(adsSpendCommitmentModel).values({
+        workspaceId: seeded.workspaceId,
+        network: "meta",
+        adAccountKey: "act_1",
+        resourceKey: "campaign:LEDGER",
+        currency: "USD",
+        dailyMinor: "4000",
+        source: "activation",
+        state: "counted",
+      })
+
+      expect((await rise(seeded, "LEDGER", null)).preview.refused).toBe(
+        "aboveMaximum",
+      )
     })
   })
 })
