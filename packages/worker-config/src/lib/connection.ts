@@ -139,6 +139,10 @@ export const fakeQueue = {
   add: () => Promise.resolve(""),
   addBulk: () => Promise.resolve(""),
   getJob: () => Promise.resolve(undefined),
+  toKey: (type: string) => type,
+  get client(): Promise<never> {
+    return Promise.reject(new Error("No queue connection in this build"))
+  },
   remove: () => Promise.resolve(0),
   getWaitingCount: () => Promise.resolve(0),
   getPrioritizedCount: () => Promise.resolve(0),

@@ -725,7 +725,10 @@ an endpoint's scope.
   now carries its channel, subaction, template, contact filter and per-page
   targets. `POST /v1/broadcasts/{id}/stop` stays available on a trial-expired
   or over-limit workspace (the builder allows it too) but not to `read_only`
-  tokens. `emailTopics.list` accepts `sort`.
+  tokens. A broadcast's status changes (`move-to-draft`, `stop`, `resume`)
+  are refused with 400 `broadcastStateChangeCooldown` when the previous one
+  was less than 5 seconds ago; try again shortly (the builder gets the same
+  message). `emailTopics.list` accepts `sort`.
 
 - **Contacts and analytics extras** — `contacts.setCustomField` and
   `contacts.applyCustomFieldOperations` accept `clientTimezone` to anchor a

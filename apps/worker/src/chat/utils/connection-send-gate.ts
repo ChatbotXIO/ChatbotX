@@ -1,6 +1,10 @@
 import { connectionStateService } from "@chatbotx.io/business"
 import { ChatJobAction, type ChatJobData } from "@chatbotx.io/worker-config"
 import { DelayedError, type Job } from "bullmq"
+import {
+  chatBroadcastSendJob,
+  pacingDeferralsOf,
+} from "../../lib/broadcast-send-admission"
 import { deferralsSoFar } from "../../lib/lock-contention-deferral"
 import { logger } from "../../lib/logger"
 
@@ -104,7 +108,10 @@ export const deferSendWhileAccountReconnecting = async (
     return
   }
 
-  const deferral = deferralsSoFar(job)
+  const deferral = deferralsSoFar(
+    job,
+    pacingDeferralsOf(chatBroadcastSendJob, job.data),
+  )
   if (deferral >= CONNECTION_SEND_DEFERRAL_POLICY.maxDeferrals) {
     logger.warn(
       { jobId: job.id, target, deferral },

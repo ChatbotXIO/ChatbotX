@@ -168,6 +168,21 @@ export const broadcastMetadataPayload = baseMetadataPayload.extend({
   type: z.literal(BROADCAST_PAYLOAD_TYPE),
   broadcastId: z.string(),
   contactInboxId: z.string(),
+  // The inbox/channel whose in-flight ledger holds this job's place, so any
+  // terminal path can release it without a lookup. Absent on jobs enqueued
+  // before the ledger existed (nothing was claimed for them).
+  inboxId: z.string().optional(),
+  channel: channelTypes.optional(),
+  // The messages this job is expected to send, the weight its start-of-job
+  // pacing check asks for (only with a claim; no database call per job).
+  weight: z.number().optional(),
+  // The wakeup slot the pacing gate returned when it deferred this job; handed
+  // back to the gate on the next attempt and never read for anything else.
+  heldSlotAt: z.number().optional(),
+  // How many times the pacing gate parked this job. BullMQ counts every park
+  // in `attemptsStarted`; the other deferral gates subtract this so the gate's
+  // parks do not spend their own budget.
+  paceDeferrals: z.number().optional(),
 })
 
 export const sequenceScheduleMetadataPayload = baseMetadataPayload.extend({

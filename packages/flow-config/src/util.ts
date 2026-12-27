@@ -6,13 +6,12 @@ import type { ButtonStepProps } from "./steps/button"
 
 export const extractMetadata = (
   key: string,
-  metadata?: { [key: string]: string },
+  metadata?: { [key: string]: string | number | undefined },
 ): string | undefined => {
-  if (!metadata) {
-    return
-  }
-
-  return metadata[key] || undefined
+  const value = metadata?.[key]
+  // Numeric entries (a broadcast job's weight, heldSlotAt, paceDeferrals) are
+  // job bookkeeping, never an id a channel reads back.
+  return typeof value === "string" && value ? value : undefined
 }
 
 // Numeric snowflake ID (createId in @chatbotx.io/utils): every ID generated

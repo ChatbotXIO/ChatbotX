@@ -925,37 +925,6 @@ describe("broadcastService.softDeleteBroadcasts", () => {
   })
 })
 
-describe("broadcastService.resetContactForResume", () => {
-  test("resets sent=false scoped by contactId, excluding failed rows", async () => {
-    await broadcastService.resetContactForResume({
-      broadcastId: "b-1",
-      contactKey: { contactId: "contact-1" },
-    })
-
-    const { values, condition } = updateWhere.mock.calls[0][0]
-    expect(values).toEqual({ sent: false })
-    expect(flatten(condition)).toEqual([
-      { __eq: ["cob.broadcastId", "b-1"] },
-      { __eq: ["cob.contactId", "contact-1"] },
-      { __isNull: "cob.failedAt" },
-    ])
-  })
-
-  test("resets sent=false scoped by contactInboxId when that key is provided instead", async () => {
-    await broadcastService.resetContactForResume({
-      broadcastId: "b-1",
-      contactKey: { contactInboxId: "ci-1" },
-    })
-
-    const { condition } = updateWhere.mock.calls[0][0]
-    expect(flatten(condition)).toEqual([
-      { __eq: ["cob.broadcastId", "b-1"] },
-      { __eq: ["cob.contactInboxId", "ci-1"] },
-      { __isNull: "cob.failedAt" },
-    ])
-  })
-})
-
 describe("broadcastService.findSendableBroadcast", () => {
   test("reads by id scoped to a status that may still send and deletedAt IS NULL", async () => {
     findFirstBroadcast.mockResolvedValue({ id: "b-1" })

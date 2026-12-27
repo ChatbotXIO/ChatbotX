@@ -29,9 +29,17 @@ import {
   type SendFlowStepProps,
   toDeliveryError,
 } from "@chatbotx.io/sdk"
+import {
+  type RateUsage,
+  rateUsageFromError,
+  worstRateUsage,
+} from "@chatbotx.io/utils/meta-usage"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
-import { sendMessage as sendMessageApi } from "../../../apis/message"
+import {
+  type SentMessageResponse,
+  sendMessage as sendMessageApi,
+} from "../../../apis/message"
 import { ensureMessengerWhitelistedDomain } from "../../../apis/page"
 import { mapToChannelError } from "../../../lib/error-mapper"
 import { logger } from "../../../lib/logger"
@@ -177,6 +185,7 @@ export const sendMessage: MessageHandlers<MessengerAuthValue>["sendMessage"] =
 
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       const policy = resolveMessagingPolicy({
         contact,
@@ -208,6 +217,7 @@ export const sendMessage: MessageHandlers<MessengerAuthValue>["sendMessage"] =
             payload,
           )
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -215,15 +225,17 @@ export const sendMessage: MessageHandlers<MessengerAuthValue>["sendMessage"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      throw mapToChannelError(error).setRateUsage(rateUsageFromError(error))
     }
 
     // Return the Send API message id(s). The worker persists messageIds[0] as
     // the Message row's sourceId; without it the channel's message_echo webhook
     // (coexist) cannot dedup the echo against this row and inserts a duplicate.
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }
 
@@ -235,6 +247,7 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
     } = props
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       // Messenger utility templates must be sent as a complete Send API request
       // using message.template (name/language/components) — they cannot go through
@@ -267,6 +280,7 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
         return {
           messageIds: response.message_id ? [response.message_id] : [],
           sentCount: 1,
+          ...(response.rateUsage && { rateUsage: response.rateUsage }),
         }
       }
 
@@ -299,7 +313,7 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
           ctx.integrationDetail as MessengerIntegrationDetail,
           contact,
         )
-        const response = anchorCommentId
+        const response: SentMessageResponse = anchorCommentId
           ? await sendPrivateReplyMessage(
               ctx.auth,
               anchorCommentId,
@@ -317,6 +331,7 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
             )
         anchorCommentId = undefined
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -324,7 +339,9 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      const channelError = mapToChannelError(error)
+      const channelError = mapToChannelError(error).setRateUsage(
+        rateUsageFromError(error),
+      )
       // The first anchored message is a private reply: the worker undoes its
       // marker only when the error proves nothing was accepted.
       throw toDeliveryError(channelError, {
@@ -339,9 +356,11 @@ export const sendFlowStep: MessageHandlers<MessengerAuthValue>["sendFlowStep"] =
 
     // Return the Send API message id(s) so the worker can persist messageIds[0]
     // as the Message row's sourceId (coexist echo dedup — see sendMessage).
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }
 

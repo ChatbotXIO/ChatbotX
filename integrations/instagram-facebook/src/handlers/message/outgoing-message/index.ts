@@ -21,8 +21,16 @@ import {
   type SendFlowStepProps,
   toDeliveryError,
 } from "@chatbotx.io/sdk"
+import {
+  type RateUsage,
+  rateUsageFromError,
+  worstRateUsage,
+} from "@chatbotx.io/utils/meta-usage"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
-import { sendMessage as sendMessageApi } from "../../../apis/message"
+import {
+  type SentMessageResponse,
+  sendMessage as sendMessageApi,
+} from "../../../apis/message"
 import { takeThreadControl } from "../../../apis/page"
 import {
   isNotThreadOwnerError,
@@ -99,6 +107,7 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
 
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       const instagramMessages = [...convertMessage(message)]
       const lastMessage = instagramMessages.at(-1)
@@ -109,6 +118,7 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
         const payload = buildMessagePayload(contact, instagramMessage)
         const response = await sendWithHandover(ctx.auth, contact, payload)
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -116,12 +126,14 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      throw mapToChannelError(error).setRateUsage(rateUsageFromError(error))
     }
 
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }
 
@@ -299,6 +311,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
     } = props
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       // Collected up front rather than sent as they stream: Instagram renders
       // the quick replies of the *last* message only, and which message is last
@@ -341,7 +354,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
             lastIncomingMessageAt: contact.lastIncomingMessageAt,
           })
         }
-        const response = anchorCommentId
+        const response: SentMessageResponse = anchorCommentId
           ? await sendPrivateReplyMessage(
               ctx.auth,
               anchorCommentId,
@@ -354,6 +367,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
             )
         anchorCommentId = undefined
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -361,7 +375,9 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      const channelError = mapToChannelError(error)
+      const channelError = mapToChannelError(error).setRateUsage(
+        rateUsageFromError(error),
+      )
       // The first anchored message is a private reply: the worker undoes its
       // marker only when the error proves nothing was accepted.
       throw toDeliveryError(channelError, {
@@ -370,8 +386,10 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
       })
     }
 
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }

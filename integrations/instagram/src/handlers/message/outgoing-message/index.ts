@@ -24,9 +24,17 @@ import {
   type SendFlowStepProps,
   toDeliveryError,
 } from "@chatbotx.io/sdk"
+import {
+  type RateUsage,
+  rateUsageFromError,
+  worstRateUsage,
+} from "@chatbotx.io/utils/meta-usage"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { sendPrivateReplyMessage } from "../../../apis/comment"
-import { sendMessage as sendMessageApi } from "../../../apis/message"
+import {
+  type SentMessageResponse,
+  sendMessage as sendMessageApi,
+} from "../../../apis/message"
 import { mapToChannelError } from "../../../lib/error-mapper"
 import { logger } from "../../../lib/logger"
 import {
@@ -119,6 +127,7 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
     const policy = resolveMessagingPolicy({ contact, sendFrom })
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       const instagramMessages = [...convertMessage(message)]
       const lastMessage = instagramMessages.at(-1)
@@ -129,6 +138,7 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
         const payload = buildMessagePayload(contact, instagramMessage, policy)
         const response = await sendMessageApi(ctx.auth, payload)
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -136,15 +146,17 @@ export const sendMessage: MessageHandlers<InstagramAuthValue>["sendMessage"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      throw mapToChannelError(error)
+      throw mapToChannelError(error).setRateUsage(rateUsageFromError(error))
     }
 
     // Return the Send API message id(s). The worker persists messageIds[0] as
     // the Message row's sourceId so the Instagram message_echo (coexist) dedups
     // against this row instead of inserting a duplicate.
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }
 
@@ -324,6 +336,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
     } = props
     const messageIds: string[] = []
     let sentCount = 0
+    const rateUsageReadings: (RateUsage | undefined)[] = []
     try {
       // Resolved lazily (and at most once): an up-front resolve would throw
       // `instagram_response_window_expired` and kill a comment-anchored first
@@ -356,7 +369,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
             lastIncomingMessageAt: contact.lastIncomingMessageAt,
           })
         }
-        const response = anchorCommentId
+        const response: SentMessageResponse = anchorCommentId
           ? await sendPrivateReplyMessage(
               ctx.auth,
               anchorCommentId,
@@ -368,6 +381,7 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
             )
         anchorCommentId = undefined
         sentCount += 1
+        rateUsageReadings.push(response.rateUsage)
         if (response.message_id) {
           messageIds.push(response.message_id)
         }
@@ -375,7 +389,9 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
       }
     } catch (error) {
       logger.error(error, "An error occurred while sending the message")
-      const channelError = mapToChannelError(error)
+      const channelError = mapToChannelError(error).setRateUsage(
+        rateUsageFromError(error),
+      )
       // The first anchored message is a private reply: the worker undoes its
       // marker only when the error proves nothing was accepted.
       throw toDeliveryError(channelError, {
@@ -386,8 +402,10 @@ export const sendFlowStep: MessageHandlers<InstagramAuthValue>["sendFlowStep"] =
 
     // Return the Send API message id(s) so the worker can persist messageIds[0]
     // as the Message row's sourceId (coexist echo dedup — see sendMessage).
+    const rateUsage = worstRateUsage(rateUsageReadings)
     return {
       messageIds,
       sentCount,
+      ...(rateUsage && { rateUsage }),
     }
   }

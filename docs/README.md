@@ -14,7 +14,7 @@ When you add a feature doc, add its line here (not in `AGENTS.md`).
 
 ## Feature and operations docs
 
-- Broadcast audience (direct-chat-only default, reaching contacts without one by chat history with **Last interaction**, moving back to draft, the broadcasts a contact was sent: `contacts.listBroadcasts` with search and keyset paging): `docs/broadcasts.md`
+- Broadcast audience (direct-chat-only default, reaching contacts without one by chat history with **Last interaction**, moving back to draft, the broadcasts a contact was sent: `contacts.listBroadcasts` with search and keyset paging) and send speed (rate in recipients per minute, per-inbox spreading, adaptive per-channel cap, send-time gate, in-flight window, `#613` final on broadcast sends, Redis cache role, drained-inbox memory, `BROADCAST_SPREAD_SENDS` emergency off switch): `docs/broadcasts.md`
 - Messaging scaling runbook: `docs/scaling-messaging.md`
 - White-label tenancy model: `docs/tenancy.md`
 - Connect links, account API tokens (`cbx_acc_`) and the workspaces API (agency onboarding: one private workspace per client by API, a login-free durable OAuth link, exactly-once consume at commit, signed callbacks, retention, product assumptions, acceptance checklist): `docs/connect-links.md`

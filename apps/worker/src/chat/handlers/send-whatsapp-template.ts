@@ -20,6 +20,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
+  BROADCAST_PAYLOAD_TYPE,
   bindWaTemplateQuickReplyButtons,
   extractTemplateParams,
   isBulkOutboundMetadata,
@@ -226,6 +227,7 @@ export async function processWhatsappTemplate(
     statusBranches,
     sendFrom,
   } = params
+  const isBroadcastSend = metadata?.type === BROADCAST_PAYLOAD_TYPE
   const isBulkOutbound = isBulkOutboundMetadata(
     metadata,
     isBulkBroadcast || broadcastId !== undefined,
@@ -508,6 +510,7 @@ export async function processWhatsappTemplate(
       error,
       channel: contactInbox.channel,
       willRetryOnThrow,
+      isBroadcast: isBroadcastSend,
     })
     await emit(messageEventTypeSchema.enum["message:failed"], {
       ...eventLogData,
@@ -556,6 +559,7 @@ export async function sendWhatsappTemplateMessage(
     contactInbox,
     metadata,
   } = data
+  const isBroadcastSend = metadata?.type === BROADCAST_PAYLOAD_TYPE
 
   if (
     checkReviewChatJob({
@@ -612,6 +616,7 @@ export async function sendWhatsappTemplateMessage(
           error,
           channel: contactInbox.channel,
           willRetryOnThrow,
+          isBroadcast: isBroadcastSend,
         }),
       })
       throw error
@@ -648,7 +653,11 @@ export async function sendWhatsappTemplateMessage(
       },
       "Error sending WhatsApp template message for broadcast",
     )
-    if (shouldSuppressRetryableChannelError(error, contactInbox.channel)) {
+    if (
+      shouldSuppressRetryableChannelError(error, contactInbox.channel, {
+        isBroadcast: isBroadcastSend,
+      })
+    ) {
       return
     }
     throw error

@@ -58,6 +58,22 @@ function firstStepOfNode(
   return Array.isArray(steps) ? steps[0] : undefined
 }
 
+/**
+ * Steps in the start node: what one recipient is sent when the flow starts
+ * (a rate-limit estimate, so every step counts). At least 1, also when the
+ * flow has no start node to read.
+ */
+export function countStartNodeSteps(nodes: unknown): number {
+  if (!Array.isArray(nodes)) {
+    return 1
+  }
+  const startNode = nodes
+    .filter(isFlowNode)
+    .find((candidate) => candidate.data?.isStartNode === true)
+  const steps = startNode?.data?.details?.steps
+  return Array.isArray(steps) ? Math.max(steps.length, 1) : 1
+}
+
 /** Whether the node's first step is one of `stepTypesAllowed` (aliases included). */
 export function startsWithStepType(
   nodes: unknown,

@@ -8,6 +8,7 @@ import {
   db,
   desc,
   eq,
+  exists,
   findOrFail,
   gt,
   ilike,
@@ -15,6 +16,7 @@ import {
   isNotNull,
   isNull,
   ne,
+  notInArray,
   or,
   type SQL,
   sql,
@@ -34,12 +36,14 @@ import {
   broadcastStatuses,
   type ChannelType,
   type CountMode,
+  channelTypes,
   clampAudienceCountToRange,
   clampCappedAudienceCount,
   contactFilterFields,
   findBroadcastChannelCapability,
   hasDuplicateBroadcastTarget,
   hasFlowAndTemplate,
+  inboxStatuses,
   isAudienceRangeOrdered,
   isRecurringTemplate,
   isTargetsFlowSendWithoutFlow,
@@ -49,6 +53,7 @@ import {
   requiresRecentInteractionWindow,
   resolveActivationSendRate,
   resolveAudiencePageWindow,
+  resolveBroadcastTargetInboxIds,
   resolveBroadcastTargetMode,
   resolveBroadcastTemplateSend,
   resolveSubmittedSendRatePatch,
@@ -87,6 +92,7 @@ import {
   messengerMessageTemplateModel,
   whatsappMessageTemplateModel,
 } from "@chatbotx.io/database/schema"
+import { runWithStatementTimeout } from "@chatbotx.io/database/statement-timeout"
 import type {
   BroadcastModel,
   BroadcastRecurrenceModel,
@@ -155,6 +161,7 @@ import type {
   BroadcastAudiencePreviewRow,
   BroadcastTemplateDetail,
 } from "./schema"
+import { withBroadcastStateChangeCooldown } from "./state-change-cooldown"
 import {
   CLEARED_STATUS_REASON,
   resolveBroadcastStatusReason,
@@ -1376,6 +1383,15 @@ class BroadcastService extends BaseService {
     workspaceId: string
     broadcastId: string
   }): Promise<{ id: string }> {
+    return await withBroadcastStateChangeCooldown(input.broadcastId, () =>
+      this.moveToDraftNow(input),
+    )
+  }
+
+  private async moveToDraftNow(input: {
+    workspaceId: string
+    broadcastId: string
+  }): Promise<{ id: string }> {
     const [row] = await db
       .update(broadcastModel)
       .set({
@@ -1562,6 +1578,15 @@ class BroadcastService extends BaseService {
 
   /** `sending` -> `cancelled`; a repeating broadcast is paused instead (`recurring` -> `cancelled`). */
   async stopSending(input: {
+    workspaceId: string
+    broadcastId: string
+  }): Promise<{ id: string }> {
+    return await withBroadcastStateChangeCooldown(input.broadcastId, () =>
+      this.stopSendingNow(input),
+    )
+  }
+
+  private async stopSendingNow(input: {
     workspaceId: string
     broadcastId: string
   }): Promise<{ id: string }> {
@@ -1761,6 +1786,16 @@ class BroadcastService extends BaseService {
    * distinguishes "was actually sending" from "never prepared".
    */
   async resumeSending(input: {
+    workspaceId: string
+    broadcastId: string
+    sendRatePerMinute?: number | null
+  }): Promise<{ id: string; nextRunAt?: Date }> {
+    return await withBroadcastStateChangeCooldown(input.broadcastId, () =>
+      this.resumeSendingNow(input),
+    )
+  }
+
+  private async resumeSendingNow(input: {
     workspaceId: string
     broadcastId: string
     sendRatePerMinute?: number | null
@@ -1993,29 +2028,98 @@ class BroadcastService extends BaseService {
    * only replays rows that were merely in-flight, not ones that terminally
    * failed. `contactKey` supports both callers: template send handlers know
    * `contactId`; the flow guard's job data only carries `contactInboxId`.
+   *
+   * Only while the broadcast still cannot send (the negation of
+   * `findSendableBroadcast`), and serialised against resume: the broadcast row
+   * is read `FOR SHARE` inside the same statement, so a resume (which updates
+   * that row) waits for this reset, and one that already committed makes the
+   * check false (READ COMMITTED re-reads the latest row). Without it, a job
+   * that read the broadcast as stopped could reset a row after the new run
+   * saw it as sent and marked its inbox drained, hiding the recipient.
+   * Returns whether a row was reset.
    */
   async resetContactForResume(input: {
     broadcastId: string
-    contactKey: { contactId: string } | { contactInboxId: string }
-  }): Promise<void> {
-    const keyCondition =
+    contactKey: RecipientKey
+  }): Promise<boolean> {
+    const stillNotSendable = exists(
+      db
+        .select({ id: broadcastModel.id })
+        .from(broadcastModel)
+        .where(
+          and(
+            eq(broadcastModel.id, input.broadcastId),
+            or(
+              notInArray(broadcastModel.status, [
+                ...broadcastSendableStatuses.options,
+              ]),
+              isNotNull(broadcastModel.deletedAt),
+            ),
+          ),
+        )
+        .for("share"),
+    )
+
+    const reset = await db
+      .update(contactsOnBroadcastsModel)
+      .set({ sent: false })
+      .where(
+        and(
+          this.recipientKeyScope(input),
+          isNull(contactsOnBroadcastsModel.failedAt),
+          stillNotSendable,
+        ),
+      )
+      .returning({ contactId: contactsOnBroadcastsModel.contactId })
+    return reset.length > 0
+  }
+
+  /**
+   * For a send job that found its broadcast no longer sendable: re-arms the
+   * recipient (`resetContactForResume`) and says whether the send goes on.
+   * It does only when nothing was reset because the broadcast was resumed
+   * since the caller's read (the send belongs to the new run) and the recipient
+   * did not fail; otherwise the send is skipped.
+   */
+  async resolveSendAfterBroadcastStop(input: {
+    broadcastId: string
+    contactKey: RecipientKey
+  }): Promise<boolean> {
+    if (await this.resetContactForResume(input)) {
+      return false
+    }
+    return (
+      (await this.findSendableBroadcast(input.broadcastId)) !== null &&
+      !(await this.isRecipientFailed(input))
+    )
+  }
+
+  /** Whether the recipient already failed for good: tells a failed row (skip) from a resume that won the race (send). */
+  private async isRecipientFailed(input: {
+    broadcastId: string
+    contactKey: RecipientKey
+  }): Promise<boolean> {
+    const [row] = await db
+      .select({ failedAt: contactsOnBroadcastsModel.failedAt })
+      .from(contactsOnBroadcastsModel)
+      .where(this.recipientKeyScope(input))
+      .limit(1)
+    return row?.failedAt != null
+  }
+
+  private recipientKeyScope(input: {
+    broadcastId: string
+    contactKey: RecipientKey
+  }): SQL | undefined {
+    return and(
+      eq(contactsOnBroadcastsModel.broadcastId, input.broadcastId),
       "contactId" in input.contactKey
         ? eq(contactsOnBroadcastsModel.contactId, input.contactKey.contactId)
         : eq(
             contactsOnBroadcastsModel.contactInboxId,
             input.contactKey.contactInboxId,
-          )
-
-    await db
-      .update(contactsOnBroadcastsModel)
-      .set({ sent: false })
-      .where(
-        and(
-          eq(contactsOnBroadcastsModel.broadcastId, input.broadcastId),
-          keyCondition,
-          isNull(contactsOnBroadcastsModel.failedAt),
-        ),
-      )
+          ),
+    )
   }
 
   /**
@@ -4006,16 +4110,126 @@ class BroadcastService extends BaseService {
     }
   }
 
+  /**
+   * The connected inboxes a sending broadcast delivers through, resolved like
+   * its audience (its target pages, or the inboxes of its channel), each with
+   * its channel: an omnichannel broadcast spans channels, so one query reads
+   * them. A disconnected inbox cannot send, so it is no lane (its pending
+   * recipients are settled by the planner's stray read); `resolvedInboxCount`
+   * counts the target inboxes before that filter.
+   */
+  async listSendInboxes(
+    broadcast: BroadcastForSend,
+  ): Promise<BroadcastSendInboxes> {
+    const channel = channelTypes.safeParse(broadcast.channel)
+    const inboxIds = await inboxService.resolveBroadcastInboxIds({
+      workspaceId: broadcast.workspaceId,
+      channels: channel.success ? [channel.data] : [],
+      inboxIds: resolveBroadcastTargetInboxIds(broadcast),
+      integrationWhatsappId: broadcast.integrationWhatsappId,
+      integrationMessengerId: broadcast.integrationMessengerId,
+    })
+    if (inboxIds.length === 0) {
+      return { inboxes: [], resolvedInboxCount: 0 }
+    }
+    const connectedInboxes = await db.query.inboxModel.findMany({
+      where: {
+        workspaceId: broadcast.workspaceId,
+        id: { in: inboxIds },
+        status: inboxStatuses.enum.connected,
+      },
+      columns: { id: true, channel: true },
+    })
+    return {
+      inboxes: connectedInboxes.flatMap((inbox) => {
+        const inboxChannel = channelTypes.safeParse(inbox.channel)
+        return inboxChannel.success
+          ? [{ inboxId: inbox.id, channel: inboxChannel.data }]
+          : []
+      }),
+      resolvedInboxCount: inboxIds.length,
+    }
+  }
+
   /** `process-broadcast-contacts.ts`: the next page of unsent, unfailed recipients. */
   async listPendingRecipients(input: {
     broadcastId: string
     limit: number
+    /** Only this inbox's recipients (the per-inbox share of a batch). */
+    inboxId?: string
+    /** Continue after this row of an earlier read in the same minute. */
+    afterContactInboxId?: string
+    /**
+     * Cancels the read after this many ms (it then throws, see
+     * `isStatementTimeoutError`): for a scoped read that may have to scan far
+     * to find nothing.
+     */
+    statementTimeoutMs?: number
   }): Promise<BroadcastRecipientForSend[]> {
-    return (await db.query.contactsOnBroadcastsModel.findMany({
+    return (await runWithStatementTimeout(
+      db,
+      input.statementTimeoutMs === undefined
+        ? undefined
+        : `${input.statementTimeoutMs}ms`,
+      (executor) => this.findPendingRecipients(executor, input),
+    )) as BroadcastRecipientForSend[]
+  }
+
+  /**
+   * The inboxes of the first `limit` pending recipients, in the order
+   * `listPendingRecipients` reads them: the inboxes known to hold recipients.
+   * `isComplete` is true when fewer than `limit` rows came back: the head is
+   * then every pending recipient, so an inbox not in it holds none. Only inbox
+   * ids are read (the unsent index, then each contact inbox by key).
+   */
+  async listHeadPendingInboxes(input: {
+    broadcastId: string
+    limit: number
+  }): Promise<PendingHeadInboxes> {
+    const head = db
+      .select({ contactInboxId: contactsOnBroadcastsModel.contactInboxId })
+      .from(contactsOnBroadcastsModel)
+      .where(
+        and(
+          eq(contactsOnBroadcastsModel.broadcastId, input.broadcastId),
+          eq(contactsOnBroadcastsModel.sent, false),
+          isNull(contactsOnBroadcastsModel.failedAt),
+        ),
+      )
+      .orderBy(asc(contactsOnBroadcastsModel.contactInboxId))
+      .limit(input.limit)
+      .as("head")
+    const rows = await db
+      .select({ inboxId: contactInboxModel.inboxId })
+      .from(head)
+      .innerJoin(
+        contactInboxModel,
+        eq(head.contactInboxId, contactInboxModel.id),
+      )
+    return {
+      inboxIds: [...new Set(rows.map((row) => row.inboxId))],
+      isComplete: rows.length < input.limit,
+    }
+  }
+
+  private findPendingRecipients(
+    executor: Pick<typeof db, "query">,
+    input: {
+      broadcastId: string
+      limit: number
+      inboxId?: string
+      afterContactInboxId?: string
+    },
+  ) {
+    return executor.query.contactsOnBroadcastsModel.findMany({
       where: {
         broadcastId: input.broadcastId,
         sent: false,
         failedAt: { isNull: true },
+        ...(input.inboxId ? { contactInbox: { inboxId: input.inboxId } } : {}),
+        ...(input.afterContactInboxId
+          ? { contactInboxId: { gt: input.afterContactInboxId } }
+          : {}),
       },
       with: {
         conversation: true,
@@ -4024,7 +4238,7 @@ class BroadcastService extends BaseService {
       },
       orderBy: { contactInboxId: "asc" },
       limit: input.limit,
-    })) as BroadcastRecipientForSend[]
+    })
   }
 
   /**
@@ -4111,6 +4325,24 @@ export const broadcastService = new BroadcastService()
 export type BroadcastForSend = Awaited<
   ReturnType<(typeof db.query.broadcastModel)["findMany"]>
 >[number]
+
+/** An inbox a broadcast sends through and the channel its pacing policy is keyed by. */
+export type BroadcastSendInbox = {
+  inboxId: string
+  channel: ChannelType
+}
+
+/** The connected inboxes a broadcast sends through, and how many inboxes it targets in all. */
+export type BroadcastSendInboxes = {
+  inboxes: BroadcastSendInbox[]
+  resolvedInboxCount: number
+}
+
+/** The inboxes of a broadcast's head of pending recipients, see `listHeadPendingInboxes`. */
+export type PendingHeadInboxes = { inboxIds: string[]; isComplete: boolean }
+
+/** A recipient row of one broadcast: by contact, or by contact inbox. */
+type RecipientKey = { contactId: string } | { contactInboxId: string }
 
 export type BroadcastRecipientForSend = Awaited<
   ReturnType<(typeof db.query.contactsOnBroadcastsModel)["findMany"]>

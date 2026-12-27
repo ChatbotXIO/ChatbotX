@@ -553,7 +553,7 @@ chatbotx broadcasts update <id> --name <name>        # Rename only — use `draf
 chatbotx broadcasts draft update <id>                # Replace a draft's full payload — same fields as `create`
                                                      # (saveAsDraft false schedules it instead of saving as draft)
 chatbotx broadcasts schedule add <id> --schedulesType <schedulesType>  # [--schedulesAt --sendRatePerMinute] move draft to scheduled
-chatbotx broadcasts move-to-draft add <id>           # scheduled -> draft (404 unless status is scheduled)
+chatbotx broadcasts move-to-draft add <id>           # scheduled -> draft (404 unless status is scheduled); like stop and resume, 400 `broadcastStateChangeCooldown` within 5 seconds of the previous status change
 chatbotx broadcasts stop add <id>                    # Stop a sending broadcast
 chatbotx broadcasts resume add <id>                  # [--sendRatePerMinute] Resume a stopped (cancelled) broadcast
 chatbotx broadcasts resend add <id>                  # Clone a sent/failed broadcast into a new scheduled one

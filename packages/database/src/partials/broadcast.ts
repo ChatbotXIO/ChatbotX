@@ -501,6 +501,13 @@ export const BROADCAST_AUDIENCE_POSITION_MIN = 1
 /** Minimum spacing between hand-off batches of one broadcast; shorter than the 60s cron cadence. */
 export const BROADCAST_DISPATCH_WINDOW_MS = 55_000
 
+/**
+ * A broadcast's state changes (stop, resume, move to draft) are refused when
+ * the previous one was less than this long ago, so a quick stop, resume, stop
+ * cannot interleave with the jobs the first stop left in the queue.
+ */
+export const BROADCAST_STATE_CHANGE_COOLDOWN_MS = 5000
+
 /** The three optional limit fields; zod so builder request + business type infer one shape. */
 export const broadcastSendLimitSchema = z.object({
   audienceRangeStart: z

@@ -136,6 +136,10 @@ export const env = createEnv({
     // messages) shares the `chat` queue, so its parallelism caps how fast any
     // of them leave. Defaults to the shared worker default.
     CHAT_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(200).default(5),
+    // Emergency off switch for spreading a broadcast's per-minute batch over
+    // the minute: only "false" turns it off. Read as a raw string (see
+    // broadcast-send-plan.ts) because SKIP_ENV_CHECK skips this schema.
+    BROADCAST_SPREAD_SENDS: z.string().optional(),
     // Light-but-bulky, low-priority jobs (Coexist/Customer-Scan media backfill)
     // run on their own `low` queue/worker so a historical-import burst never
     // starves the latency-sensitive integration queue. I/O-bound → higher

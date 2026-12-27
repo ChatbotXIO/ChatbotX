@@ -20,10 +20,15 @@ export async function skipIfBroadcastNotSendable(input: {
     return false
   }
 
-  await broadcastService.resetContactForResume({
-    broadcastId,
-    contactKey: { contactId },
-  })
+  // A send that reset nothing belongs to a run resumed since the first read.
+  if (
+    await broadcastService.resolveSendAfterBroadcastStop({
+      broadcastId,
+      contactKey: { contactId },
+    })
+  ) {
+    return false
+  }
   logger.debug(
     { broadcastId, contactId },
     `${handler}: broadcast no longer sendable, skipping send`,

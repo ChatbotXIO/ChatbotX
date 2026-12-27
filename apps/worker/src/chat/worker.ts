@@ -6,6 +6,10 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { env } from "../env"
+import {
+  chatBroadcastSendJob,
+  withBroadcastSendAdmission,
+} from "../lib/broadcast-send-admission"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import { isBotMessageQuotaReached } from "../lib/is-bot-message-quota-reached"
@@ -61,111 +65,114 @@ function isBotSendJob(data: ChatJobData): boolean {
 }
 
 function startChatWorker() {
+  const processChatJob = async (job: Job<ChatJobData>, token?: string) => {
+    const workspaceId = await resolveWorkspaceId(job.data.data)
+    if (await isBlockedWorkspace(workspaceId)) {
+      return
+    }
+
+    if (
+      isBotSendJob(job.data) &&
+      (await isBotMessageQuotaReached(workspaceId))
+    ) {
+      logger.info(
+        { jobId: job.id, workspaceId },
+        "Skipping bot send — quota reached",
+      )
+      await recordQuotaSkippedSend(job.data)
+      return
+    }
+
+    // Before any handler runs, so a deferred send creates no Message.
+    await deferSendWhileAccountReconnecting(job, token)
+
+    await runJobWithAuditContext(
+      { workspaceId, source: `chat:${job.data.type}` },
+      async () => {
+        switch (job.data.type) {
+          case ChatJobAction.sendChannelMessage:
+            await sendMessageToChannel(
+              job.data.data,
+              job.attemptsMade,
+              !isFinalAttempt(job),
+            )
+            return
+          case ChatJobAction.sendFlowMessage:
+            await sendFlowStep(job.data.data)
+            return
+          case ChatJobAction.sendChatMessage:
+            await sendChatMessage(job.data.data)
+            return
+          case ChatJobAction.sendWhatsappTemplateMessage:
+            await sendWhatsappTemplateMessage(
+              job.data.data,
+              !isFinalAttempt(job),
+            )
+            return
+          case ChatJobAction.sendWhatsappTemplateToConversation:
+            await sendWhatsappTemplateToConversation(
+              job.data.data,
+              !isFinalAttempt(job),
+            )
+            return
+          case ChatJobAction.sendMessengerTemplateMessage:
+            await sendMessengerTemplateMessage(
+              job.data.data,
+              !isFinalAttempt(job),
+            )
+            return
+          case ChatJobAction.sendTyping:
+            // Typing is best effort: a closed window or blocked contact is
+            // routine, so it must not surface as a failed job.
+            try {
+              await showTyping(job.data.data)
+            } catch (error) {
+              logger.warn(
+                {
+                  err: error,
+                  jobId: job.id,
+                  conversationId: job.data.data.conversation.id,
+                  contactInboxId: job.data.data.contactInbox.id,
+                },
+                "Typing indicator failed",
+              )
+            }
+            return
+          case ChatJobAction.deleteChannelMessage:
+            await deleteMessageFromChannel(job.data.data)
+            return
+          case ChatJobAction.editChannelMessage:
+            await editMessageFromChannel(job.data.data)
+            return
+          case ChatJobAction.changeChannelMessageState:
+            await changeMessageStateOnChannel(job.data.data)
+            return
+          case ChatJobAction.notifyExportResult:
+            logger.warn(
+              { jobId: job.id },
+              "notifyExportResult job received but no handler is implemented",
+            )
+            return
+          case ChatJobAction.checkOutboundAutomatedResponse:
+            await checkOutboundAutomatedResponse(job.data.data)
+            return
+          case "broadcastEvent" as never:
+            logger.info(
+              { jobId: job.id },
+              "Ignoring legacy broadcastEvent job during realtime v2 rollout",
+            )
+            return
+          default:
+            throw new SdkException("ChatJobAction action is not defined")
+        }
+      },
+    )
+  }
+
+  // The gate runs before everything above, so a deferred send leaves no trace.
   createQueueWorker(
     queueNames.enum.chat,
-    async (job: Job<ChatJobData>, token?: string) => {
-      const workspaceId = await resolveWorkspaceId(job.data.data)
-      if (await isBlockedWorkspace(workspaceId)) {
-        return
-      }
-
-      if (
-        isBotSendJob(job.data) &&
-        (await isBotMessageQuotaReached(workspaceId))
-      ) {
-        logger.info(
-          { jobId: job.id, workspaceId },
-          "Skipping bot send — quota reached",
-        )
-        await recordQuotaSkippedSend(job.data)
-        return
-      }
-
-      // Before any handler runs, so a deferred send creates no Message.
-      await deferSendWhileAccountReconnecting(job, token)
-
-      await runJobWithAuditContext(
-        { workspaceId, source: `chat:${job.data.type}` },
-        async () => {
-          switch (job.data.type) {
-            case ChatJobAction.sendChannelMessage:
-              await sendMessageToChannel(
-                job.data.data,
-                job.attemptsMade,
-                !isFinalAttempt(job),
-              )
-              return
-            case ChatJobAction.sendFlowMessage:
-              await sendFlowStep(job.data.data)
-              return
-            case ChatJobAction.sendChatMessage:
-              await sendChatMessage(job.data.data)
-              return
-            case ChatJobAction.sendWhatsappTemplateMessage:
-              await sendWhatsappTemplateMessage(
-                job.data.data,
-                !isFinalAttempt(job),
-              )
-              return
-            case ChatJobAction.sendWhatsappTemplateToConversation:
-              await sendWhatsappTemplateToConversation(
-                job.data.data,
-                !isFinalAttempt(job),
-              )
-              return
-            case ChatJobAction.sendMessengerTemplateMessage:
-              await sendMessengerTemplateMessage(
-                job.data.data,
-                !isFinalAttempt(job),
-              )
-              return
-            case ChatJobAction.sendTyping:
-              // Typing is best effort: a closed window or blocked contact is
-              // routine, so it must not surface as a failed job.
-              try {
-                await showTyping(job.data.data)
-              } catch (error) {
-                logger.warn(
-                  {
-                    err: error,
-                    jobId: job.id,
-                    conversationId: job.data.data.conversation.id,
-                    contactInboxId: job.data.data.contactInbox.id,
-                  },
-                  "Typing indicator failed",
-                )
-              }
-              return
-            case ChatJobAction.deleteChannelMessage:
-              await deleteMessageFromChannel(job.data.data)
-              return
-            case ChatJobAction.editChannelMessage:
-              await editMessageFromChannel(job.data.data)
-              return
-            case ChatJobAction.changeChannelMessageState:
-              await changeMessageStateOnChannel(job.data.data)
-              return
-            case ChatJobAction.notifyExportResult:
-              logger.warn(
-                { jobId: job.id },
-                "notifyExportResult job received but no handler is implemented",
-              )
-              return
-            case ChatJobAction.checkOutboundAutomatedResponse:
-              await checkOutboundAutomatedResponse(job.data.data)
-              return
-            case "broadcastEvent" as never:
-              logger.info(
-                { jobId: job.id },
-                "Ignoring legacy broadcastEvent job during realtime v2 rollout",
-              )
-              return
-            default:
-              throw new SdkException("ChatJobAction action is not defined")
-          }
-        },
-      )
-    },
+    withBroadcastSendAdmission(chatBroadcastSendJob, processChatJob),
     { concurrency: env.CHAT_WORKER_CONCURRENCY },
   )
 }
