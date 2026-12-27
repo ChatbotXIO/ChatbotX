@@ -5399,6 +5399,53 @@
         "limit": "Elle a dépassé une limite à ce moment-là, par exemple trop de modifications en peu de temps ou un montant que le réseau publicitaire n'autorise pas."
       }
     },
+    "breakdown": {
+      "menu": "Répartition de l'audience",
+      "title": "Répartition de l'audience : {name}",
+      "description": "Résultats par groupe d'audience, lus depuis le réseau publicitaire. Les chiffres sont des estimations du réseau.",
+      "error": "La répartition n'a pas pu être chargée.",
+      "empty": "Aucune diffusion sur cette période.",
+      "caption": "Performance par {dimension}",
+      "reachNote": "La portée est l'estimation propre au réseau pour chaque ligne. Les groupes se recoupent, la portée n'est donc pas additionnée.",
+      "partial": "Il y avait plus de groupes que ce qui peut être lu en une fois, certains manquent donc.",
+      "unknown": "Non précisé",
+      "dimension": {
+        "label": "Répartir par",
+        "age": "Âge",
+        "gender": "Genre",
+        "country": "Pays",
+        "placement": "Emplacement",
+        "device": "Appareil"
+      },
+      "range": {
+        "label": "Période",
+        "last7": "7 derniers jours",
+        "last30": "30 derniers jours",
+        "last90": "90 derniers jours"
+      },
+      "column": {
+        "spend": "Dépenses",
+        "impressions": "Impressions",
+        "reach": "Portée",
+        "clicks": "Clics",
+        "conversations": "Conversations",
+        "leads": "Prospects",
+        "purchases": "Achats"
+      },
+      "gender": {
+        "male": "Homme",
+        "female": "Femme",
+        "unknown": "Non précisé"
+      },
+      "unavailable": {
+        "notConnected": "Ce réseau n'est pas connecté.",
+        "reconnectRequired": "Reconnectez le compte publicitaire pour lire ces données.",
+        "permissionMissing": "La connexion n'a pas l'autorisation de lire les rapports publicitaires.",
+        "throttled": "Le réseau publicitaire limite les requêtes. Réessayez dans un instant.",
+        "providerUnavailable": "Le réseau publicitaire n'a pas pu être lu. Réessayez.",
+        "networkNotSupported": "La répartition de l'audience n'est pas encore disponible pour ce réseau."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Les noms sont masqués. Seuls les administrateurs de l'espace de travail voient qui a fait une modification.",
       "partial": "Il y avait trop de modifications pour les lire d'un coup : certaines manquent.",

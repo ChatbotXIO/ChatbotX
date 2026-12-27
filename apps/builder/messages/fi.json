@@ -5399,6 +5399,53 @@
         "limit": "Se ylitti silloin rajan, esimerkiksi liian monta muutosta lyhyessä ajassa tai summa, jota mainosverkosto ei salli."
       }
     },
+    "breakdown": {
+      "menu": "Yleisöjakauma",
+      "title": "Yleisöjakauma: {name}",
+      "description": "Miten kukin yleisöryhmä suoriutui, luettu mainosverkostosta. Luvut ovat verkoston arvioita.",
+      "error": "Jakaumaa ei voitu ladata.",
+      "empty": "Ei näyttökertoja tällä jaksolla.",
+      "caption": "Tulokset: {dimension}",
+      "reachNote": "Tavoittavuus on verkoston oma arvio kullekin riville. Ryhmät menevät päällekkäin, joten tavoittavuutta ei lasketa yhteen.",
+      "partial": "Ryhmiä oli enemmän kuin kerralla voi lukea, joten osa puuttuu.",
+      "unknown": "Ei määritetty",
+      "dimension": {
+        "label": "Jaottelu",
+        "age": "Ikä",
+        "gender": "Sukupuoli",
+        "country": "Maa",
+        "placement": "Sijoittelu",
+        "device": "Laite"
+      },
+      "range": {
+        "label": "Jakso",
+        "last7": "Viimeiset 7 päivää",
+        "last30": "Viimeiset 30 päivää",
+        "last90": "Viimeiset 90 päivää"
+      },
+      "column": {
+        "spend": "Kulut",
+        "impressions": "Näyttökerrat",
+        "reach": "Tavoittavuus",
+        "clicks": "Klikkaukset",
+        "conversations": "Keskustelut",
+        "leads": "Liidit",
+        "purchases": "Ostot"
+      },
+      "gender": {
+        "male": "Mies",
+        "female": "Nainen",
+        "unknown": "Ei määritetty"
+      },
+      "unavailable": {
+        "notConnected": "Tätä verkostoa ei ole yhdistetty.",
+        "reconnectRequired": "Yhdistä mainostili uudelleen lukeaksesi tämän.",
+        "permissionMissing": "Yhteydellä ei ole lupaa lukea mainosraportteja.",
+        "throttled": "Mainosverkosto rajoittaa pyyntöjä. Yritä hetken kuluttua uudelleen.",
+        "providerUnavailable": "Mainosverkostoa ei voitu lukea. Yritä uudelleen.",
+        "networkNotSupported": "Yleisöjakauma ei ole vielä käytettävissä tälle verkostolle."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Nimet on piilotettu. Vain työtilan ylläpitäjät näkevät, kuka muutoksen teki.",
       "partial": "Muutoksia oli liikaa luettavaksi kerralla, joten osa puuttuu.",

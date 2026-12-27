@@ -5399,6 +5399,53 @@
         "limit": "Den ramte en grænse på det tidspunkt, for eksempel for mange ændringer på kort tid eller et beløb, som annoncenetværket ikke tillader."
       }
     },
+    "breakdown": {
+      "menu": "Målgruppeopdeling",
+      "title": "Målgruppeopdeling: {name}",
+      "description": "Hvordan hver målgruppe klarede sig, læst fra annoncenetværket. Tallene er netværkets estimater.",
+      "error": "Opdelingen kunne ikke indlæses.",
+      "empty": "Ingen visning i denne periode.",
+      "caption": "Resultater efter {dimension}",
+      "reachNote": "Rækkevidde er netværkets eget estimat for hver række. Grupperne overlapper, så rækkevidden lægges ikke sammen.",
+      "partial": "Der var flere grupper, end der kan læses på én gang, så nogle mangler.",
+      "unknown": "Ikke angivet",
+      "dimension": {
+        "label": "Opdel efter",
+        "age": "Alder",
+        "gender": "Køn",
+        "country": "Land",
+        "placement": "Placering",
+        "device": "Enhed"
+      },
+      "range": {
+        "label": "Periode",
+        "last7": "Seneste 7 dage",
+        "last30": "Seneste 30 dage",
+        "last90": "Seneste 90 dage"
+      },
+      "column": {
+        "spend": "Forbrug",
+        "impressions": "Eksponeringer",
+        "reach": "Rækkevidde",
+        "clicks": "Klik",
+        "conversations": "Samtaler",
+        "leads": "Leads",
+        "purchases": "Køb"
+      },
+      "gender": {
+        "male": "Mand",
+        "female": "Kvinde",
+        "unknown": "Ikke angivet"
+      },
+      "unavailable": {
+        "notConnected": "Dette netværk er ikke forbundet.",
+        "reconnectRequired": "Forbind annoncekontoen igen for at læse dette.",
+        "permissionMissing": "Forbindelsen har ikke tilladelse til at læse annoncerapporter.",
+        "throttled": "Annoncenetværket begrænser forespørgsler. Prøv igen om et øjeblik.",
+        "providerUnavailable": "Annoncenetværket kunne ikke læses. Prøv igen.",
+        "networkNotSupported": "Målgruppeopdelingen er endnu ikke tilgængelig for dette netværk."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Navne er skjult. Kun arbejdsområdets administratorer kan se, hvem der lavede en ændring.",
       "partial": "Der var for mange ændringer til at læse på én gang, så nogle mangler.",

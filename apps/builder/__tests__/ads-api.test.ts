@@ -94,6 +94,7 @@ vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
   adsTrackingLinkService: {},
 }))
 vi.mock("@chatbotx.io/business/ads-export", () => ({}))
+vi.mock("@chatbotx.io/business/ads-breakdown", () => ({}))
 vi.mock("@chatbotx.io/business/ads-network-history", () => ({}))
 vi.mock("@chatbotx.io/business/ads-sync", () => ({ adsSyncService: {} }))
 vi.mock("@chatbotx.io/business/ads-not-running", () => ({

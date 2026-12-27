@@ -12,6 +12,7 @@ import { EllipsisIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import type { AmountKind } from "../lib/ads-entity-change"
+import { AdsBreakdownSheet } from "./ads-breakdown-sheet"
 import { AdsChangeHistorySheet } from "./ads-change-history-sheet"
 import { AdsEntityAmountDialog } from "./ads-entity-amount-dialog"
 import { AdsEntityDeleteDialog } from "./ads-entity-delete-dialog"
@@ -26,6 +27,7 @@ type Open =
   | { kind: AmountKind }
   | { kind: "schedule"; edge: ScheduleEdge }
   | { kind: "history" }
+  | { kind: "breakdown" }
   | { kind: "duplicate" }
   | { kind: "delete" }
 
@@ -108,6 +110,9 @@ export function AdsEntityRowActions({
               {t("ads.entityStructure.menu.duplicate")}
             </DropdownMenuItem>
           ) : null}
+          <DropdownMenuItem onClick={() => setOpen({ kind: "breakdown" })}>
+            {t("ads.breakdown.menu")}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen({ kind: "history" })}>
             {t("ads.entityChange.menu.history")}
           </DropdownMenuItem>
@@ -144,6 +149,13 @@ export function AdsEntityRowActions({
           workspaceId={workspaceId}
         />
       ) : null}
+      {open?.kind === "breakdown" ? (
+        <AdsBreakdownSheet
+          onOpenChange={(next) => setOpen(next ? open : null)}
+          row={row}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       {open?.kind === "duplicate" ? (
         <AdsEntityDuplicateDialog
           onOpenChange={(next) => setOpen(next ? open : null)}
@@ -161,6 +173,7 @@ export function AdsEntityRowActions({
       {open &&
       open.kind !== "schedule" &&
       open.kind !== "history" &&
+      open.kind !== "breakdown" &&
       open.kind !== "duplicate" &&
       open.kind !== "delete" ? (
         <AdsEntityAmountDialog

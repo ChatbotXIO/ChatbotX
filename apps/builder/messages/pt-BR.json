@@ -5399,6 +5399,53 @@
         "limit": "Ela passou de um limite naquele momento, por exemplo muitas alterações em pouco tempo ou um valor que a rede de anúncios não permite."
       }
     },
+    "breakdown": {
+      "menu": "Detalhamento do público",
+      "title": "Detalhamento do público: {name}",
+      "description": "Como cada grupo de público se saiu, lido da rede de anúncios. Os números são estimativas da rede.",
+      "error": "Não foi possível carregar o detalhamento.",
+      "empty": "Sem veiculação neste período.",
+      "caption": "Desempenho por {dimension}",
+      "reachNote": "O alcance é a estimativa da própria rede para cada linha. Os grupos se sobrepõem, então o alcance não é somado.",
+      "partial": "Havia mais grupos do que se pode ler de uma vez, então alguns estão faltando.",
+      "unknown": "Não informado",
+      "dimension": {
+        "label": "Dividir por",
+        "age": "Idade",
+        "gender": "Gênero",
+        "country": "País",
+        "placement": "Posicionamento",
+        "device": "Dispositivo"
+      },
+      "range": {
+        "label": "Período",
+        "last7": "Últimos 7 dias",
+        "last30": "Últimos 30 dias",
+        "last90": "Últimos 90 dias"
+      },
+      "column": {
+        "spend": "Gasto",
+        "impressions": "Impressões",
+        "reach": "Alcance",
+        "clicks": "Cliques",
+        "conversations": "Conversas",
+        "leads": "Leads",
+        "purchases": "Compras"
+      },
+      "gender": {
+        "male": "Masculino",
+        "female": "Feminino",
+        "unknown": "Não informado"
+      },
+      "unavailable": {
+        "notConnected": "Esta rede não está conectada.",
+        "reconnectRequired": "Reconecte a conta de anúncios para ler isto.",
+        "permissionMissing": "A conexão não tem permissão para ler relatórios de anúncios.",
+        "throttled": "A rede de anúncios está limitando as solicitações. Tente novamente em instantes.",
+        "providerUnavailable": "Não foi possível ler a rede de anúncios. Tente novamente.",
+        "networkNotSupported": "O detalhamento do público ainda não está disponível para esta rede."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Os nomes estão ocultos. Só administradores do workspace veem quem fez uma alteração.",
       "partial": "Havia alterações demais para ler de uma vez, então algumas faltam.",

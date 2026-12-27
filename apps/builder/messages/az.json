@@ -6384,6 +6384,53 @@
         "limit": "O vaxt limitə çatdığı üçün olmadı, məsələn qısa müddətdə çox dəyişiklik edildi və ya məbləğ reklam şəbəkəsi tərəfindən qəbul edilmir."
       }
     },
+    "breakdown": {
+      "menu": "Auditoriya bölgüsü",
+      "title": "Auditoriya bölgüsü: {name}",
+      "description": "Hər auditoriya qrupunun nəticəsi, reklam şəbəkəsindən oxunub. Rəqəmlər şəbəkənin təxminləridir.",
+      "error": "Bölgü yüklənmədi.",
+      "empty": "Bu dövrdə göstərilmə olmayıb.",
+      "caption": "{dimension} üzrə nəticələr",
+      "reachNote": "əhatə hər sətir üçün şəbəkənin öz təxminidir. Qruplar kəsişir, ona görə əhatə toplanmır.",
+      "partial": "Bir dəfəyə oxuna bilənlərdən çox qrup var idi, bəziləri çatmır.",
+      "unknown": "Göstərilməyib",
+      "dimension": {
+        "label": "Bölmə meyarı",
+        "age": "Yaş",
+        "gender": "Cins",
+        "country": "Ölkə",
+        "placement": "Yerləşdirmə",
+        "device": "Cihaz"
+      },
+      "range": {
+        "label": "Dövr",
+        "last7": "Son 7 gün",
+        "last30": "Son 30 gün",
+        "last90": "Son 90 gün"
+      },
+      "column": {
+        "spend": "Xərc",
+        "impressions": "Göstərilmə",
+        "reach": "əhatə",
+        "clicks": "Klik",
+        "conversations": "Söhbət",
+        "leads": "Potensial müştəri",
+        "purchases": "Alış"
+      },
+      "gender": {
+        "male": "Kişi",
+        "female": "Qadın",
+        "unknown": "Göstərilməyib"
+      },
+      "unavailable": {
+        "notConnected": "Bu şəbəkə qoşulmayıb.",
+        "reconnectRequired": "Bunu oxumaq üçün reklam hesabını yenidən qoşun.",
+        "permissionMissing": "Bağlantının reklam hesabatlarını oxumaq icazəsi yoxdur.",
+        "throttled": "Reklam şəbəkəsi sorğuları məhdudlaşdırır. Bir azdan yenidən cəhd edin.",
+        "providerUnavailable": "Reklam şəbəkəsi oxuna bilmədi. Yenidən cəhd edin.",
+        "networkNotSupported": "Auditoriya bölgüsü bu şəbəkə üçün hələ əlçatan deyil."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Adlar gizlədilib. Dəyişikliyi kimin etdiyini yalnız iş sahəsinin adminləri görür.",
       "partial": "Eyni anda oxunmaq üçün çox dəyişiklik var idi, ona görə bəziləri çatışmır.",

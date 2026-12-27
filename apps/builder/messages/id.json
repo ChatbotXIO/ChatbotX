@@ -5399,6 +5399,53 @@
         "limit": "Perubahan ini melewati batas pada saat itu, misalnya terlalu banyak perubahan dalam waktu singkat atau jumlah yang tidak diizinkan jaringan iklan."
       }
     },
+    "breakdown": {
+      "menu": "Rincian audiens",
+      "title": "Rincian audiens: {name}",
+      "description": "Performa setiap kelompok audiens, dibaca dari jaringan iklan. Angka adalah perkiraan jaringan.",
+      "error": "Rincian tidak dapat dimuat.",
+      "empty": "Tidak ada penayangan pada periode ini.",
+      "caption": "Performa menurut {dimension}",
+      "reachNote": "Jangkauan adalah perkiraan jaringan sendiri untuk setiap baris. Kelompok saling tumpang tindih, jadi jangkauan tidak dijumlahkan.",
+      "partial": "Ada lebih banyak kelompok daripada yang bisa dibaca sekaligus, sehingga sebagian tidak ada.",
+      "unknown": "Tidak ditentukan",
+      "dimension": {
+        "label": "Bagi menurut",
+        "age": "Usia",
+        "gender": "Jenis kelamin",
+        "country": "Negara",
+        "placement": "Penempatan",
+        "device": "Perangkat"
+      },
+      "range": {
+        "label": "Periode",
+        "last7": "7 hari terakhir",
+        "last30": "30 hari terakhir",
+        "last90": "90 hari terakhir"
+      },
+      "column": {
+        "spend": "Pengeluaran",
+        "impressions": "Tayangan",
+        "reach": "Jangkauan",
+        "clicks": "Klik",
+        "conversations": "Percakapan",
+        "leads": "Prospek",
+        "purchases": "Pembelian"
+      },
+      "gender": {
+        "male": "Pria",
+        "female": "Wanita",
+        "unknown": "Tidak ditentukan"
+      },
+      "unavailable": {
+        "notConnected": "Jaringan ini belum terhubung.",
+        "reconnectRequired": "Hubungkan ulang akun iklan untuk membaca ini.",
+        "permissionMissing": "Koneksi tidak memiliki izin untuk membaca laporan iklan.",
+        "throttled": "Jaringan iklan membatasi permintaan. Coba lagi sebentar lagi.",
+        "providerUnavailable": "Jaringan iklan tidak dapat dibaca. Coba lagi.",
+        "networkNotSupported": "Rincian audiens belum tersedia untuk jaringan ini."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Nama disembunyikan. Hanya admin workspace yang melihat siapa yang membuat perubahan.",
       "partial": "Terlalu banyak perubahan untuk dibaca sekaligus, jadi sebagian tidak ada.",

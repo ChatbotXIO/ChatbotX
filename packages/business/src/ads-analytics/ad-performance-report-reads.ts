@@ -91,7 +91,7 @@ export function readThroughCandidates<T>(
  * generation (`mutation-generation.ts`): after one of our status writes the
  * next read goes to Meta, and a read that began before it is never served.
  */
-async function readCached<T>(
+export async function readCached<T>(
   scope: ReadScope,
   spec: ReadSpec<T> & {
     name: string

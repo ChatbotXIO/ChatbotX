@@ -5399,6 +5399,53 @@
         "limit": "Es hat zu diesem Zeitpunkt ein Limit überschritten, zum Beispiel zu viele Änderungen in kurzer Zeit oder ein Betrag, den das Werbenetzwerk nicht erlaubt."
       }
     },
+    "breakdown": {
+      "menu": "Zielgruppen-Aufschlüsselung",
+      "title": "Zielgruppen-Aufschlüsselung: {name}",
+      "description": "Wie sich dies pro Zielgruppe entwickelt hat, aus dem Werbenetzwerk gelesen. Die Zahlen sind Schätzungen des Netzwerks.",
+      "error": "Die Aufschlüsselung konnte nicht geladen werden.",
+      "empty": "Keine Auslieferung in diesem Zeitraum.",
+      "caption": "Leistung nach {dimension}",
+      "reachNote": "Die Reichweite ist die eigene Schätzung des Netzwerks pro Zeile. Gruppen überschneiden sich, daher wird die Reichweite nicht addiert.",
+      "partial": "Es gab mehr Gruppen, als auf einmal gelesen werden können, daher fehlen einige.",
+      "unknown": "Nicht angegeben",
+      "dimension": {
+        "label": "Aufteilen nach",
+        "age": "Alter",
+        "gender": "Geschlecht",
+        "country": "Land",
+        "placement": "Platzierung",
+        "device": "Gerät"
+      },
+      "range": {
+        "label": "Zeitraum",
+        "last7": "Letzte 7 Tage",
+        "last30": "Letzte 30 Tage",
+        "last90": "Letzte 90 Tage"
+      },
+      "column": {
+        "spend": "Ausgaben",
+        "impressions": "Impressionen",
+        "reach": "Reichweite",
+        "clicks": "Klicks",
+        "conversations": "Unterhaltungen",
+        "leads": "Leads",
+        "purchases": "Käufe"
+      },
+      "gender": {
+        "male": "Männlich",
+        "female": "Weiblich",
+        "unknown": "Nicht angegeben"
+      },
+      "unavailable": {
+        "notConnected": "Dieses Netzwerk ist nicht verbunden.",
+        "reconnectRequired": "Verbinde das Werbekonto erneut, um dies zu lesen.",
+        "permissionMissing": "Die Verbindung hat keine Berechtigung, Anzeigenberichte zu lesen.",
+        "throttled": "Das Werbenetzwerk begrenzt Anfragen. Versuche es gleich noch einmal.",
+        "providerUnavailable": "Das Werbenetzwerk konnte nicht gelesen werden. Versuche es erneut.",
+        "networkNotSupported": "Die Zielgruppen-Aufschlüsselung ist für dieses Netzwerk noch nicht verfügbar."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Namen sind ausgeblendet. Nur Workspace-Admins sehen, wer eine Änderung vorgenommen hat.",
       "partial": "Es gab zu viele Änderungen, um sie auf einmal zu lesen; einige fehlen daher.",

@@ -5399,6 +5399,53 @@
         "limit": "Er werd op dat moment een limiet overschreden, bijvoorbeeld te veel wijzigingen in korte tijd of een bedrag dat het advertentienetwerk niet toestaat."
       }
     },
+    "breakdown": {
+      "menu": "Doelgroepverdeling",
+      "title": "Doelgroepverdeling: {name}",
+      "description": "Hoe elke doelgroep presteerde, gelezen uit het advertentienetwerk. De cijfers zijn schattingen van het netwerk.",
+      "error": "De verdeling kon niet worden geladen.",
+      "empty": "Geen weergave in deze periode.",
+      "caption": "Prestaties per {dimension}",
+      "reachNote": "Bereik is de eigen schatting van het netwerk per rij. Groepen overlappen, dus het bereik wordt niet opgeteld.",
+      "partial": "Er waren meer groepen dan in één keer gelezen kunnen worden, dus sommige ontbreken.",
+      "unknown": "Niet opgegeven",
+      "dimension": {
+        "label": "Verdelen op",
+        "age": "Leeftijd",
+        "gender": "Geslacht",
+        "country": "Land",
+        "placement": "Plaatsing",
+        "device": "Apparaat"
+      },
+      "range": {
+        "label": "Periode",
+        "last7": "Laatste 7 dagen",
+        "last30": "Laatste 30 dagen",
+        "last90": "Laatste 90 dagen"
+      },
+      "column": {
+        "spend": "Uitgaven",
+        "impressions": "Vertoningen",
+        "reach": "Bereik",
+        "clicks": "Klikken",
+        "conversations": "Gesprekken",
+        "leads": "Leads",
+        "purchases": "Aankopen"
+      },
+      "gender": {
+        "male": "Man",
+        "female": "Vrouw",
+        "unknown": "Niet opgegeven"
+      },
+      "unavailable": {
+        "notConnected": "Dit netwerk is niet verbonden.",
+        "reconnectRequired": "Verbind het advertentieaccount opnieuw om dit te lezen.",
+        "permissionMissing": "De verbinding heeft geen toestemming om advertentierapporten te lezen.",
+        "throttled": "Het advertentienetwerk beperkt verzoeken. Probeer het zo opnieuw.",
+        "providerUnavailable": "Het advertentienetwerk kon niet worden gelezen. Probeer het opnieuw.",
+        "networkNotSupported": "De doelgroepverdeling is voor dit netwerk nog niet beschikbaar."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Namen zijn verborgen. Alleen workspace-beheerders zien wie een wijziging maakte.",
       "partial": "Er waren te veel wijzigingen om in één keer te lezen, dus sommige ontbreken.",

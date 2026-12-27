@@ -1564,6 +1564,53 @@
         "limit": "当时触及了限制，例如短时间内更改过多，或金额不被广告网络允许。"
       }
     },
+    "breakdown": {
+      "menu": "受众细分",
+      "title": "受众细分：{name}",
+      "description": "各受众群体的表现，读取自广告网络。数据为网络的估算值。",
+      "error": "无法加载细分数据。",
+      "empty": "此时间段内没有投放。",
+      "caption": "按{dimension}的表现",
+      "reachNote": "覆盖人数是网络对每一行的自有估算。各群体之间有重叠，因此不对覆盖人数求和。",
+      "partial": "群体数量超过一次可读取的上限，部分数据缺失。",
+      "unknown": "未指定",
+      "dimension": {
+        "label": "细分维度",
+        "age": "年龄",
+        "gender": "性别",
+        "country": "国家/地区",
+        "placement": "版位",
+        "device": "设备"
+      },
+      "range": {
+        "label": "时间段",
+        "last7": "过去 7 天",
+        "last30": "过去 30 天",
+        "last90": "过去 90 天"
+      },
+      "column": {
+        "spend": "花费",
+        "impressions": "展示次数",
+        "reach": "覆盖人数",
+        "clicks": "点击",
+        "conversations": "对话",
+        "leads": "潜在客户",
+        "purchases": "购买"
+      },
+      "gender": {
+        "male": "男",
+        "female": "女",
+        "unknown": "未指定"
+      },
+      "unavailable": {
+        "notConnected": "此网络尚未连接。",
+        "reconnectRequired": "请重新连接广告账户以读取这些数据。",
+        "permissionMissing": "该连接没有读取广告报告的权限。",
+        "throttled": "广告网络正在限制请求，请稍后再试。",
+        "providerUnavailable": "无法读取广告网络，请重试。",
+        "networkNotSupported": "此网络暂不支持受众细分。"
+      }
+    },
     "networkHistory": {
       "peopleHidden": "姓名已隐藏。只有工作区管理员能看到是谁做了更改。",
       "partial": "变更数量过多，无法一次读取，因此部分记录缺失。",

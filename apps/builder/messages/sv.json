@@ -3717,6 +3717,53 @@
         "limit": "Den nådde en gräns just då, till exempel för många ändringar på kort tid eller ett belopp som annonsnätverket inte tillåter."
       }
     },
+    "breakdown": {
+      "menu": "Målgruppsuppdelning",
+      "title": "Målgruppsuppdelning: {name}",
+      "description": "Hur varje målgrupp presterade, läst från annonsnätverket. Siffrorna är nätverkets uppskattningar.",
+      "error": "Uppdelningen kunde inte laddas.",
+      "empty": "Ingen visning under den här perioden.",
+      "caption": "Resultat per {dimension}",
+      "reachNote": "Räckvidd är nätverkets egen uppskattning för varje rad. Grupperna överlappar, så räckvidden summeras inte.",
+      "partial": "Det fanns fler grupper än som kan läsas på en gång, så några saknas.",
+      "unknown": "Ej angiven",
+      "dimension": {
+        "label": "Dela upp efter",
+        "age": "Ålder",
+        "gender": "Kön",
+        "country": "Land",
+        "placement": "Placering",
+        "device": "Enhet"
+      },
+      "range": {
+        "label": "Period",
+        "last7": "Senaste 7 dagarna",
+        "last30": "Senaste 30 dagarna",
+        "last90": "Senaste 90 dagarna"
+      },
+      "column": {
+        "spend": "Utgifter",
+        "impressions": "Visningar",
+        "reach": "Räckvidd",
+        "clicks": "Klick",
+        "conversations": "Konversationer",
+        "leads": "Leads",
+        "purchases": "Köp"
+      },
+      "gender": {
+        "male": "Man",
+        "female": "Kvinna",
+        "unknown": "Ej angiven"
+      },
+      "unavailable": {
+        "notConnected": "Det här nätverket är inte anslutet.",
+        "reconnectRequired": "Anslut annonskontot igen för att läsa detta.",
+        "permissionMissing": "Anslutningen har inte behörighet att läsa annonsrapporter.",
+        "throttled": "Annonsnätverket begränsar förfrågningar. Försök igen om en stund.",
+        "providerUnavailable": "Annonsnätverket kunde inte läsas. Försök igen.",
+        "networkNotSupported": "Målgruppsuppdelningen är inte tillgänglig för det här nätverket ännu."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Namn är dolda. Bara arbetsytans administratörer ser vem som gjorde en ändring.",
       "partial": "Det fanns för många ändringar att läsa på en gång, så några saknas.",

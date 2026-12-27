@@ -28,6 +28,8 @@
     "./ads-entity-management/approval-schema": "./src/ads-entity-management/approval-schema.ts",
     "./ads-entity-management/dismissed-advice-schema": "./src/ads-entity-management/dismissed-advice-schema.ts",
     "./ads-export": "./src/ads-export/index.ts",
+    "./ads-breakdown": "./src/ads-breakdown/index.ts",
+    "./ads-breakdown/schema": "./src/ads-breakdown/schema.ts",
     "./ads-network-history": "./src/ads-network-history/index.ts",
     "./ads-network-history/schema": "./src/ads-network-history/schema.ts",
     "./ads-export/columns": "./src/ads-export/columns.ts",

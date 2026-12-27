@@ -5399,6 +5399,53 @@
         "limit": "In quel momento ha superato un limite, ad esempio troppe modifiche in poco tempo o un importo che la rete pubblicitaria non consente."
       }
     },
+    "breakdown": {
+      "menu": "Suddivisione del pubblico",
+      "title": "Suddivisione del pubblico: {name}",
+      "description": "Come ha performato ogni gruppo di pubblico, letto dalla rete pubblicitaria. I numeri sono stime della rete.",
+      "error": "Impossibile caricare la suddivisione.",
+      "empty": "Nessuna erogazione in questo periodo.",
+      "caption": "Rendimento per {dimension}",
+      "reachNote": "La copertura è la stima della rete per ogni riga. I gruppi si sovrappongono, quindi la copertura non viene sommata.",
+      "partial": "C'erano più gruppi di quanti se ne possano leggere in una volta, quindi alcuni mancano.",
+      "unknown": "Non specificato",
+      "dimension": {
+        "label": "Suddividi per",
+        "age": "Età",
+        "gender": "Genere",
+        "country": "Paese",
+        "placement": "Posizionamento",
+        "device": "Dispositivo"
+      },
+      "range": {
+        "label": "Periodo",
+        "last7": "Ultimi 7 giorni",
+        "last30": "Ultimi 30 giorni",
+        "last90": "Ultimi 90 giorni"
+      },
+      "column": {
+        "spend": "Spesa",
+        "impressions": "Impressioni",
+        "reach": "Copertura",
+        "clicks": "Clic",
+        "conversations": "Conversazioni",
+        "leads": "Lead",
+        "purchases": "Acquisti"
+      },
+      "gender": {
+        "male": "Uomo",
+        "female": "Donna",
+        "unknown": "Non specificato"
+      },
+      "unavailable": {
+        "notConnected": "Questa rete non è collegata.",
+        "reconnectRequired": "Ricollega l'account pubblicitario per leggere questi dati.",
+        "permissionMissing": "La connessione non ha il permesso di leggere i report degli annunci.",
+        "throttled": "La rete pubblicitaria sta limitando le richieste. Riprova tra un momento.",
+        "providerUnavailable": "Impossibile leggere la rete pubblicitaria. Riprova.",
+        "networkNotSupported": "La suddivisione del pubblico non è ancora disponibile per questa rete."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "I nomi sono nascosti. Solo gli amministratori dello spazio di lavoro vedono chi ha fatto una modifica.",
       "partial": "C'erano troppe modifiche da leggere in una volta, quindi alcune mancano.",

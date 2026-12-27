@@ -5646,6 +5646,53 @@
         "limit": "O sırada bir sınıra takıldı, örneğin kısa sürede çok fazla değişiklik yapıldı veya reklam ağının izin vermediği bir tutar girildi."
       }
     },
+    "breakdown": {
+      "menu": "Kitle dökümü",
+      "title": "Kitle dökümü: {name}",
+      "description": "Her kitle grubunun performansı, reklam ağından okundu. Rakamlar ağın tahminleridir.",
+      "error": "Döküm yüklenemedi.",
+      "empty": "Bu dönemde gösterim yok.",
+      "caption": "{dimension} bazında performans",
+      "reachNote": "Erişim, ağın her satır için kendi tahminidir. Gruplar örtüştüğünden erişim toplanmaz.",
+      "partial": "Tek seferde okunabilenden fazla grup vardı, bu yüzden bazıları eksik.",
+      "unknown": "Belirtilmemiş",
+      "dimension": {
+        "label": "Şuna göre böl",
+        "age": "Yaş",
+        "gender": "Cinsiyet",
+        "country": "Ülke",
+        "placement": "Yerleşim",
+        "device": "Cihaz"
+      },
+      "range": {
+        "label": "Dönem",
+        "last7": "Son 7 gün",
+        "last30": "Son 30 gün",
+        "last90": "Son 90 gün"
+      },
+      "column": {
+        "spend": "Harcama",
+        "impressions": "Gösterim",
+        "reach": "Erişim",
+        "clicks": "Tıklama",
+        "conversations": "Görüşme",
+        "leads": "Potansiyel müşteri",
+        "purchases": "Satın alma"
+      },
+      "gender": {
+        "male": "Erkek",
+        "female": "Kadın",
+        "unknown": "Belirtilmemiş"
+      },
+      "unavailable": {
+        "notConnected": "Bu ağ bağlı değil.",
+        "reconnectRequired": "Bunu okumak için reklam hesabını yeniden bağlayın.",
+        "permissionMissing": "Bağlantının reklam raporlarını okuma izni yok.",
+        "throttled": "Reklam ağı istekleri sınırlıyor. Biraz sonra tekrar deneyin.",
+        "providerUnavailable": "Reklam ağı okunamadı. Tekrar deneyin.",
+        "networkNotSupported": "Kitle dökümü bu ağ için henüz kullanılamıyor."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "İsimler gizli. Bir değişikliği kimin yaptığını yalnızca çalışma alanı yöneticileri görür.",
       "partial": "Aynı anda okunamayacak kadar çok değişiklik vardı, bu yüzden bazıları eksik.",

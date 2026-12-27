@@ -319,6 +319,53 @@ export type FacebookSyncInsightRow = z.infer<
   typeof facebookSyncInsightRowSchema
 >
 
+/**
+ * A row of an audience-breakdown read (`breakdowns=...`): the breakdown
+ * value(s) Meta names the row by, then the metrics. Nothing Meta did not send
+ * becomes 0 (`null`); spend stays exact text. Reach is Meta's unique count of
+ * the row, never added to another row's.
+ */
+export const facebookBreakdownInsightSchema = z
+  .object({
+    account_currency: z.string().optional(),
+    age: z.string().optional(),
+    gender: z.string().optional(),
+    country: z.string().optional(),
+    publisher_platform: z.string().optional(),
+    platform_position: z.string().optional(),
+    device_platform: z.string().optional(),
+    spend: insightNumberField,
+    impressions: nullableNumericInsightField,
+    reach: nullableNumericInsightField,
+    clicks: nullableNumericInsightField,
+    actions: z.array(graphInsightActionSchema).optional(),
+  })
+  .transform((row) => ({
+    currency: row.account_currency ?? null,
+    age: row.age ?? null,
+    gender: row.gender ?? null,
+    country: row.country ?? null,
+    publisherPlatform: row.publisher_platform ?? null,
+    platformPosition: row.platform_position ?? null,
+    devicePlatform: row.device_platform ?? null,
+    spend: toDecimalText(row.spend),
+    impressions: row.impressions,
+    reach: row.reach,
+    clicks: row.clicks,
+    conversationsStarted: findActionValue(
+      row.actions,
+      MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+    ),
+    leads: findActionValue(row.actions, META_REPORTING_ACTION_TYPES.leads),
+    purchases: findActionValue(
+      row.actions,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+  }))
+export type FacebookBreakdownInsight = z.infer<
+  typeof facebookBreakdownInsightSchema
+>
+
 export const facebookAccountInsightSchema = z
   .object(reportingMetricsShape)
   .transform(toReportingMetrics)

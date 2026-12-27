@@ -24,6 +24,7 @@ import {
   referralStatsResponse,
 } from "../schema/referral-stats"
 import { adsAttentionAPI } from "./attention"
+import { adsBreakdownAPI } from "./breakdown"
 import { adsCampaignTreeAPI } from "./campaign-tree"
 import { adsCreateRequestsAPI } from "./create-requests"
 import { adsEntityManagementAPI } from "./entity-management"
@@ -43,6 +44,7 @@ export const adsAPI = {
   ...adsViewPreferencesAPI,
   ...adsEntityManagementAPI,
   ...adsStagedChangesAPI,
+  ...adsBreakdownAPI,
   ...adsNetworkHistoryAPI,
   ...adsCreateRequestsAPI,
   ...adsTrackingLinksAPI,

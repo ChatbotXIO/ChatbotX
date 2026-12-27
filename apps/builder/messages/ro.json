@@ -2196,6 +2196,53 @@
         "limit": "A depășit o limită în acel moment, de exemplu prea multe modificări într-un timp scurt sau o sumă pe care rețeaua de reclame nu o permite."
       }
     },
+    "breakdown": {
+      "menu": "Defalcare pe audiență",
+      "title": "Defalcare pe audiență: {name}",
+      "description": "Cum a performat fiecare grup de audiență, citit din rețeaua de reclame. Cifrele sunt estimări ale rețelei.",
+      "error": "Defalcarea nu a putut fi încărcată.",
+      "empty": "Nicio difuzare în această perioadă.",
+      "caption": "Performanță pe {dimension}",
+      "reachNote": "Acoperirea este estimarea proprie a rețelei pentru fiecare rând. Grupurile se suprapun, deci acoperirea nu se adună.",
+      "partial": "Au fost mai multe grupuri decât se pot citi odată, așa că lipsesc unele.",
+      "unknown": "Nespecificat",
+      "dimension": {
+        "label": "Împarte după",
+        "age": "Vârstă",
+        "gender": "Gen",
+        "country": "Țară",
+        "placement": "Plasament",
+        "device": "Dispozitiv"
+      },
+      "range": {
+        "label": "Perioadă",
+        "last7": "Ultimele 7 zile",
+        "last30": "Ultimele 30 de zile",
+        "last90": "Ultimele 90 de zile"
+      },
+      "column": {
+        "spend": "Cheltuieli",
+        "impressions": "Afișări",
+        "reach": "Acoperire",
+        "clicks": "Clicuri",
+        "conversations": "Conversații",
+        "leads": "Lead-uri",
+        "purchases": "Achiziții"
+      },
+      "gender": {
+        "male": "Bărbat",
+        "female": "Femeie",
+        "unknown": "Nespecificat"
+      },
+      "unavailable": {
+        "notConnected": "Această rețea nu este conectată.",
+        "reconnectRequired": "Reconectează contul de reclame pentru a citi aceste date.",
+        "permissionMissing": "Conexiunea nu are permisiunea de a citi rapoartele de reclame.",
+        "throttled": "Rețeaua de reclame limitează cererile. Încearcă din nou peste puțin timp.",
+        "providerUnavailable": "Rețeaua de reclame nu a putut fi citită. Încearcă din nou.",
+        "networkNotSupported": "Defalcarea pe audiență nu este încă disponibilă pentru această rețea."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Numele sunt ascunse. Doar administratorii spațiului de lucru văd cine a făcut o modificare.",
       "partial": "Au fost prea multe modificări de citit deodată, deci unele lipsesc.",

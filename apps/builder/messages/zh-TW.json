@@ -6002,6 +6002,53 @@
         "limit": "當時觸及了限制，例如短時間內變更過多，或金額不被廣告網路允許。"
       }
     },
+    "breakdown": {
+      "menu": "受眾細分",
+      "title": "受眾細分：{name}",
+      "description": "各受眾群組的表現，讀取自廣告聯播網。數據為聯播網的估算值。",
+      "error": "無法載入細分資料。",
+      "empty": "此期間沒有投放。",
+      "caption": "依{dimension}的表現",
+      "reachNote": "觸及人數是聯播網對每一列的自有估算。各群組之間有重疊，因此不加總觸及人數。",
+      "partial": "群組數量超過一次可讀取的上限，部分資料缺漏。",
+      "unknown": "未指定",
+      "dimension": {
+        "label": "細分維度",
+        "age": "年齡",
+        "gender": "性別",
+        "country": "國家/地區",
+        "placement": "版位",
+        "device": "裝置"
+      },
+      "range": {
+        "label": "期間",
+        "last7": "過去 7 天",
+        "last30": "過去 30 天",
+        "last90": "過去 90 天"
+      },
+      "column": {
+        "spend": "花費",
+        "impressions": "曝光次數",
+        "reach": "觸及人數",
+        "clicks": "點擊",
+        "conversations": "對話",
+        "leads": "潛在客戶",
+        "purchases": "購買"
+      },
+      "gender": {
+        "male": "男",
+        "female": "女",
+        "unknown": "未指定"
+      },
+      "unavailable": {
+        "notConnected": "此聯播網尚未連結。",
+        "reconnectRequired": "請重新連結廣告帳戶以讀取這些資料。",
+        "permissionMissing": "此連結沒有讀取廣告報告的權限。",
+        "throttled": "廣告聯播網正在限制請求，請稍後再試。",
+        "providerUnavailable": "無法讀取廣告聯播網，請再試一次。",
+        "networkNotSupported": "此聯播網暫不支援受眾細分。"
+      }
+    },
     "networkHistory": {
       "peopleHidden": "姓名已隱藏。只有工作區管理員能看到是誰做了變更。",
       "partial": "變更數量過多，無法一次讀取，因此部分紀錄缺漏。",

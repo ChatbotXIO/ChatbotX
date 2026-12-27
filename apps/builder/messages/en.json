@@ -6384,6 +6384,53 @@
         "limit": "It did not meet a limit at that time, such as too many changes in a short time or an amount the ad network does not allow."
       }
     },
+    "breakdown": {
+      "menu": "Audience breakdown",
+      "title": "Audience breakdown: {name}",
+      "description": "How this performed for each audience group, read from the ad network. The figures are the network's estimates.",
+      "error": "The breakdown could not be loaded.",
+      "empty": "No delivery in this period.",
+      "caption": "Performance by {dimension}",
+      "reachNote": "Reach is the network's own estimate for each row. Groups overlap, so reach is not added up.",
+      "partial": "There were more groups than could be read at once, so some are missing.",
+      "unknown": "Not specified",
+      "dimension": {
+        "label": "Split by",
+        "age": "Age",
+        "gender": "Gender",
+        "country": "Country",
+        "placement": "Placement",
+        "device": "Device"
+      },
+      "range": {
+        "label": "Period",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "last90": "Last 90 days"
+      },
+      "column": {
+        "spend": "Spend",
+        "impressions": "Impressions",
+        "reach": "Reach",
+        "clicks": "Clicks",
+        "conversations": "Conversations",
+        "leads": "Leads",
+        "purchases": "Purchases"
+      },
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "unknown": "Not specified"
+      },
+      "unavailable": {
+        "notConnected": "This network is not connected.",
+        "reconnectRequired": "Reconnect the ad account to read this.",
+        "permissionMissing": "The connection does not have permission to read ad reports.",
+        "throttled": "The ad network is limiting requests. Try again in a moment.",
+        "providerUnavailable": "The ad network could not be read. Try again.",
+        "networkNotSupported": "The audience breakdown is not available for this network yet."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Names are hidden. Only workspace admins see who made a change.",
       "partial": "There were too many changes to read at once, so some are missing.",

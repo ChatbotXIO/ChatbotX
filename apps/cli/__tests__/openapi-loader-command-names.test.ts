@@ -188,6 +188,14 @@ describe("pathAndMethodToCommandName — ads network changes", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads breakdown", () => {
+  test("the audience breakdown has its own command", () => {
+    expect(pathAndMethodToCommandName("/v1/ads/breakdown", "GET")).toBe(
+      "ads:breakdown",
+    )
+  })
+})
+
 describe("pathAndMethodToCommandName — ads tracking links", () => {
   test("each tracking-link and cost-entry operation gets its own command", () => {
     const names = [

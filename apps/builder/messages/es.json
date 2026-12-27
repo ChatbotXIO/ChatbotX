@@ -5646,6 +5646,53 @@
         "limit": "En ese momento superó un límite, por ejemplo demasiados cambios en poco tiempo o un importe que la red publicitaria no permite."
       }
     },
+    "breakdown": {
+      "menu": "Desglose de audiencia",
+      "title": "Desglose de audiencia: {name}",
+      "description": "Cómo rindió cada grupo de audiencia, leído de la red publicitaria. Las cifras son estimaciones de la red.",
+      "error": "No se pudo cargar el desglose.",
+      "empty": "Sin entrega en este período.",
+      "caption": "Rendimiento por {dimension}",
+      "reachNote": "El alcance es la estimación propia de la red para cada fila. Los grupos se solapan, por lo que el alcance no se suma.",
+      "partial": "Había más grupos de los que se pueden leer a la vez, así que faltan algunos.",
+      "unknown": "No especificado",
+      "dimension": {
+        "label": "Dividir por",
+        "age": "Edad",
+        "gender": "Género",
+        "country": "País",
+        "placement": "Ubicación",
+        "device": "Dispositivo"
+      },
+      "range": {
+        "label": "Período",
+        "last7": "Últimos 7 días",
+        "last30": "Últimos 30 días",
+        "last90": "Últimos 90 días"
+      },
+      "column": {
+        "spend": "Gasto",
+        "impressions": "Impresiones",
+        "reach": "Alcance",
+        "clicks": "Clics",
+        "conversations": "Conversaciones",
+        "leads": "Clientes potenciales",
+        "purchases": "Compras"
+      },
+      "gender": {
+        "male": "Hombre",
+        "female": "Mujer",
+        "unknown": "No especificado"
+      },
+      "unavailable": {
+        "notConnected": "Esta red no está conectada.",
+        "reconnectRequired": "Vuelve a conectar la cuenta publicitaria para leer esto.",
+        "permissionMissing": "La conexión no tiene permiso para leer informes de anuncios.",
+        "throttled": "La red publicitaria está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+        "providerUnavailable": "No se pudo leer la red publicitaria. Inténtalo de nuevo.",
+        "networkNotSupported": "El desglose de audiencia aún no está disponible para esta red."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Los nombres están ocultos. Solo los administradores del espacio de trabajo ven quién hizo un cambio.",
       "partial": "Había demasiados cambios para leerlos de una vez, así que faltan algunos.",

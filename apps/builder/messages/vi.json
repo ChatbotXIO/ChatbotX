@@ -5688,6 +5688,53 @@
         "limit": "Lúc đó thay đổi này vượt quá một giới hạn, ví dụ như có quá nhiều thay đổi trong thời gian ngắn hoặc số tiền mà mạng quảng cáo không cho phép."
       }
     },
+    "breakdown": {
+      "menu": "Phân tích đối tượng",
+      "title": "Phân tích đối tượng: {name}",
+      "description": "Hiệu quả theo từng nhóm đối tượng, đọc từ mạng quảng cáo. Số liệu là ước tính của mạng quảng cáo.",
+      "error": "Không tải được phân tích.",
+      "empty": "Không có lượt phân phối trong giai đoạn này.",
+      "caption": "Hiệu quả theo {dimension}",
+      "reachNote": "Phạm vi tiếp cận là ước tính riêng của mạng quảng cáo cho từng dòng. Các nhóm chồng lấn nhau nên không cộng phạm vi tiếp cận.",
+      "partial": "Có nhiều nhóm hơn mức đọc được một lần nên một số bị thiếu.",
+      "unknown": "Không xác định",
+      "dimension": {
+        "label": "Chia theo",
+        "age": "Độ tuổi",
+        "gender": "Giới tính",
+        "country": "Quốc gia",
+        "placement": "Vị trí hiển thị",
+        "device": "Thiết bị"
+      },
+      "range": {
+        "label": "Giai đoạn",
+        "last7": "7 ngày qua",
+        "last30": "30 ngày qua",
+        "last90": "90 ngày qua"
+      },
+      "column": {
+        "spend": "Chi tiêu",
+        "impressions": "Lượt hiển thị",
+        "reach": "Phạm vi tiếp cận",
+        "clicks": "Lượt nhấp",
+        "conversations": "Cuộc trò chuyện",
+        "leads": "Khách hàng tiềm năng",
+        "purchases": "Lượt mua"
+      },
+      "gender": {
+        "male": "Nam",
+        "female": "Nữ",
+        "unknown": "Không xác định"
+      },
+      "unavailable": {
+        "notConnected": "Mạng này chưa được kết nối.",
+        "reconnectRequired": "Hãy kết nối lại tài khoản quảng cáo để đọc dữ liệu này.",
+        "permissionMissing": "Kết nối không có quyền đọc báo cáo quảng cáo.",
+        "throttled": "Mạng quảng cáo đang giới hạn yêu cầu. Hãy thử lại sau giây lát.",
+        "providerUnavailable": "Không đọc được mạng quảng cáo. Hãy thử lại.",
+        "networkNotSupported": "Phân tích đối tượng chưa khả dụng cho mạng này."
+      }
+    },
     "networkHistory": {
       "peopleHidden": "Tên được ẩn. Chỉ quản trị viên không gian làm việc mới thấy ai đã thay đổi.",
       "partial": "Có quá nhiều thay đổi để đọc cùng lúc, nên một số bị thiếu.",
