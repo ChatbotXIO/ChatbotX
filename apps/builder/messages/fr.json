@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Elle a dépassé une limite à ce moment-là, par exemple trop de modifications en peu de temps ou un montant que le réseau publicitaire n'autorise pas."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Les noms sont masqués. Seuls les administrateurs de l'espace de travail voient qui a fait une modification.",
+      "partial": "Il y avait trop de modifications pour les lire d'un coup : certaines manquent.",
+      "originUnknown": "Auteur inconnu : le réseau n'indique pas si la modification vient de ChatbotX.",
+      "fromNetwork": "Signalé par le réseau",
+      "fromChatbotX": "Fait depuis ChatbotX",
+      "possiblySame": "Peut être la même modification que celle faite depuis ChatbotX à ce moment.",
+      "vendorType": "Nom propre au réseau : {code}",
+      "tool": {
+        "web": "Site web publicitaire",
+        "api": "API",
+        "mobile": "Application mobile",
+        "script": "Script",
+        "rule": "Règle automatique",
+        "bulk": "Import en masse",
+        "recommendation": "Recommandation"
+      },
+      "kind": {
+        "created": "Créé",
+        "deleted": "Supprimé",
+        "status": "Statut modifié",
+        "budget": "Budget modifié",
+        "name": "Nom modifié",
+        "schedule": "Calendrier modifié",
+        "bid": "Enchère modifiée",
+        "targeting": "Ciblage modifié",
+        "creative": "Contenu de l'annonce modifié",
+        "reviewApproved": "Annonce approuvée",
+        "reviewDeclined": "Annonce refusée",
+        "account": "Compte publicitaire modifié",
+        "billing": "Paiement ou facturation",
+        "audience": "Audience modifiée",
+        "other": "Autre modification"
+      },
+      "unavailable": {
+        "notConnected": "Ce réseau n'est pas connecté.",
+        "reconnectRequired": "Reconnectez ce réseau pour voir son historique.",
+        "permissionMissing": "La connexion n'a pas l'autorisation de lire l'historique.",
+        "throttled": "Le réseau limite les requêtes. Réessayez dans un instant.",
+        "providerUnavailable": "Le réseau est injoignable. Réessayez."
+      },
+      "description": "Modifications faites via ChatbotX, plus ce que le réseau publicitaire signale ces {days} derniers jours (une même modification peut apparaître deux fois)."
     }
   },
   "googleSheets": {

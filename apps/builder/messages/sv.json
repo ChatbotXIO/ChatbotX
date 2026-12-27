@@ -3662,6 +3662,49 @@
       "reason": {
         "limit": "Den nådde en gräns just då, till exempel för många ändringar på kort tid eller ett belopp som annonsnätverket inte tillåter."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Namn är dolda. Bara arbetsytans administratörer ser vem som gjorde en ändring.",
+      "partial": "Det fanns för många ändringar att läsa på en gång, så några saknas.",
+      "originUnknown": "Okänd upphovsperson: nätverket anger inte om ändringen gjordes från ChatbotX.",
+      "fromNetwork": "Rapporterat av nätverket",
+      "fromChatbotX": "Gjort från ChatbotX",
+      "possiblySame": "Kan vara samma ändring som en som gjordes från ChatbotX vid den här tiden.",
+      "vendorType": "Nätverkets eget namn: {code}",
+      "tool": {
+        "web": "Annonswebbplats",
+        "api": "API",
+        "mobile": "Mobilapp",
+        "script": "Skript",
+        "rule": "Automatisk regel",
+        "bulk": "Massuppladdning",
+        "recommendation": "Rekommendation"
+      },
+      "kind": {
+        "created": "Skapad",
+        "deleted": "Borttagen",
+        "status": "Status ändrad",
+        "budget": "Budget ändrad",
+        "name": "Namn ändrat",
+        "schedule": "Schema ändrat",
+        "bid": "Bud ändrat",
+        "targeting": "Målgrupp ändrad",
+        "creative": "Annonsinnehåll ändrat",
+        "reviewApproved": "Annons godkänd",
+        "reviewDeclined": "Annons inte godkänd",
+        "account": "Annonskonto ändrat",
+        "billing": "Betalning eller fakturering",
+        "audience": "Publik ändrad",
+        "other": "Annan ändring"
+      },
+      "unavailable": {
+        "notConnected": "Det här nätverket är inte anslutet.",
+        "reconnectRequired": "Anslut nätverket igen för att se historiken.",
+        "permissionMissing": "Anslutningen har inte behörighet att läsa historiken.",
+        "throttled": "Nätverket begränsar förfrågningar. Försök igen om en stund.",
+        "providerUnavailable": "Nätverket kunde inte nås. Försök igen."
+      },
+      "description": "Ändringar gjorda via ChatbotX plus vad annonsnätverket rapporterar för de senaste {days} dagarna (samma ändring kan visas två gånger)."
     }
   },
   "facebookCommentAutomation": {

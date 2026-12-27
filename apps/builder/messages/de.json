@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Es hat zu diesem Zeitpunkt ein Limit überschritten, zum Beispiel zu viele Änderungen in kurzer Zeit oder ein Betrag, den das Werbenetzwerk nicht erlaubt."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Namen sind ausgeblendet. Nur Workspace-Admins sehen, wer eine Änderung vorgenommen hat.",
+      "partial": "Es gab zu viele Änderungen, um sie auf einmal zu lesen; einige fehlen daher.",
+      "originUnknown": "Urheber unbekannt: Das Netzwerk sagt nicht, ob die Änderung aus ChatbotX stammt.",
+      "fromNetwork": "Vom Netzwerk gemeldet",
+      "fromChatbotX": "Aus ChatbotX vorgenommen",
+      "possiblySame": "Könnte dieselbe Änderung sein wie eine, die um diese Zeit aus ChatbotX vorgenommen wurde.",
+      "vendorType": "Eigener Name des Netzwerks: {code}",
+      "tool": {
+        "web": "Werbe-Website",
+        "api": "API",
+        "mobile": "Mobile App",
+        "script": "Skript",
+        "rule": "Automatische Regel",
+        "bulk": "Massen-Upload",
+        "recommendation": "Empfehlung"
+      },
+      "kind": {
+        "created": "Erstellt",
+        "deleted": "Gelöscht",
+        "status": "Status geändert",
+        "budget": "Budget geändert",
+        "name": "Name geändert",
+        "schedule": "Zeitplan geändert",
+        "bid": "Gebot geändert",
+        "targeting": "Targeting geändert",
+        "creative": "Anzeigeninhalt geändert",
+        "reviewApproved": "Anzeige genehmigt",
+        "reviewDeclined": "Anzeige nicht genehmigt",
+        "account": "Werbekonto geändert",
+        "billing": "Zahlung oder Abrechnung",
+        "audience": "Zielgruppe geändert",
+        "other": "Sonstige Änderung"
+      },
+      "unavailable": {
+        "notConnected": "Dieses Netzwerk ist nicht verbunden.",
+        "reconnectRequired": "Verbinde dieses Netzwerk neu, um den Verlauf zu sehen.",
+        "permissionMissing": "Die Verbindung darf den Verlauf nicht lesen.",
+        "throttled": "Das Netzwerk begrenzt Anfragen. Versuche es gleich noch einmal.",
+        "providerUnavailable": "Das Netzwerk war nicht erreichbar. Versuche es erneut."
+      },
+      "description": "Änderungen über ChatbotX sowie das, was das Werbenetzwerk für die letzten {days} Tage meldet (dieselbe Änderung kann doppelt erscheinen)."
     }
   },
   "googleSheets": {

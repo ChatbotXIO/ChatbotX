@@ -119,6 +119,7 @@ export function AdsEntityRowActions({
             network: row.network,
             level: row.level,
             objectId: row.key,
+            networkAccountId: row.account.adAccountId,
           }}
           workspaceId={workspaceId}
         />

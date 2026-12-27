@@ -70,7 +70,7 @@ const formatter = (timeZone: string) =>
   })
 
 /** Offset of the zone from UTC at `instant`, in ms (local wall clock minus UTC). Throws `RangeError` for an unknown zone. */
-function getZoneOffsetMs(instant: Date, timeZone: string): number {
+export function getZoneOffsetMs(instant: Date, timeZone: string): number {
   const parts = Object.fromEntries(
     formatter(timeZone)
       .formatToParts(instant)

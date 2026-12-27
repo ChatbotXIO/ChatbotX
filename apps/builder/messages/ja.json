@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "そのとき上限に達していました。たとえば、短時間に変更が多すぎた場合や、広告ネットワークが認めていない金額だった場合です。"
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "名前は非表示です。変更した人はワークスペースの管理者だけが確認できます。",
+      "partial": "一度に読み取れないほど変更が多く、一部が欠けています。",
+      "originUnknown": "作成者不明: ネットワークは、この変更が ChatbotX から行われたかどうかを示していません。",
+      "fromNetwork": "ネットワークからの報告",
+      "fromChatbotX": "ChatbotX から実施",
+      "possiblySame": "この時刻頃に ChatbotX から行った変更と同じ可能性があります。",
+      "vendorType": "ネットワーク側の名称: {code}",
+      "tool": {
+        "web": "広告のウェブサイト",
+        "api": "API",
+        "mobile": "モバイルアプリ",
+        "script": "スクリプト",
+        "rule": "自動ルール",
+        "bulk": "一括アップロード",
+        "recommendation": "おすすめ"
+      },
+      "kind": {
+        "created": "作成",
+        "deleted": "削除",
+        "status": "ステータスを変更",
+        "budget": "予算を変更",
+        "name": "名前を変更",
+        "schedule": "スケジュールを変更",
+        "bid": "入札を変更",
+        "targeting": "ターゲティングを変更",
+        "creative": "広告の内容を変更",
+        "reviewApproved": "広告が承認されました",
+        "reviewDeclined": "広告が承認されませんでした",
+        "account": "広告アカウントを変更",
+        "billing": "お支払い・請求",
+        "audience": "オーディエンスを変更",
+        "other": "その他の変更"
+      },
+      "unavailable": {
+        "notConnected": "このネットワークは接続されていません。",
+        "reconnectRequired": "履歴を見るには、このネットワークを再接続してください。",
+        "permissionMissing": "この接続には履歴を読み取る権限がありません。",
+        "throttled": "ネットワークがリクエストを制限しています。しばらくしてからもう一度お試しください。",
+        "providerUnavailable": "ネットワークに接続できませんでした。もう一度お試しください。"
+      },
+      "description": "ChatbotX から行った変更と、広告ネットワークが報告する過去{days}日間の内容です（同じ変更が2回表示されることがあります）。"
     }
   },
   "googleSheets": {

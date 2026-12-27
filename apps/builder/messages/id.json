@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Perubahan ini melewati batas pada saat itu, misalnya terlalu banyak perubahan dalam waktu singkat atau jumlah yang tidak diizinkan jaringan iklan."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Nama disembunyikan. Hanya admin workspace yang melihat siapa yang membuat perubahan.",
+      "partial": "Terlalu banyak perubahan untuk dibaca sekaligus, jadi sebagian tidak ada.",
+      "originUnknown": "Pembuat tidak diketahui: jaringan tidak menyebutkan apakah ini dibuat dari ChatbotX.",
+      "fromNetwork": "Dilaporkan oleh jaringan",
+      "fromChatbotX": "Dibuat dari ChatbotX",
+      "possiblySame": "Mungkin sama dengan perubahan yang dibuat dari ChatbotX sekitar waktu ini.",
+      "vendorType": "Nama asli jaringan: {code}",
+      "tool": {
+        "web": "Situs web iklan",
+        "api": "API",
+        "mobile": "Aplikasi seluler",
+        "script": "Skrip",
+        "rule": "Aturan otomatis",
+        "bulk": "Unggah massal",
+        "recommendation": "Rekomendasi"
+      },
+      "kind": {
+        "created": "Dibuat",
+        "deleted": "Dihapus",
+        "status": "Status diubah",
+        "budget": "Anggaran diubah",
+        "name": "Nama diubah",
+        "schedule": "Jadwal diubah",
+        "bid": "Tawaran diubah",
+        "targeting": "Penargetan diubah",
+        "creative": "Konten iklan diubah",
+        "reviewApproved": "Iklan disetujui",
+        "reviewDeclined": "Iklan tidak disetujui",
+        "account": "Akun iklan diubah",
+        "billing": "Pembayaran atau penagihan",
+        "audience": "Audiens diubah",
+        "other": "Perubahan lain"
+      },
+      "unavailable": {
+        "notConnected": "Jaringan ini belum terhubung.",
+        "reconnectRequired": "Hubungkan ulang jaringan ini untuk melihat riwayatnya.",
+        "permissionMissing": "Koneksi tidak memiliki izin untuk membaca riwayat.",
+        "throttled": "Jaringan membatasi permintaan. Coba lagi sebentar lagi.",
+        "providerUnavailable": "Jaringan tidak dapat dijangkau. Coba lagi."
+      },
+      "description": "Perubahan yang dibuat lewat ChatbotX, ditambah laporan jaringan iklan untuk {days} hari terakhir (perubahan yang sama bisa muncul dua kali)."
     }
   },
   "googleSheets": {

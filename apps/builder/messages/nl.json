@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Er werd op dat moment een limiet overschreden, bijvoorbeeld te veel wijzigingen in korte tijd of een bedrag dat het advertentienetwerk niet toestaat."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Namen zijn verborgen. Alleen workspace-beheerders zien wie een wijziging maakte.",
+      "partial": "Er waren te veel wijzigingen om in één keer te lezen, dus sommige ontbreken.",
+      "originUnknown": "Maker onbekend: het netwerk zegt niet of dit vanuit ChatbotX is gedaan.",
+      "fromNetwork": "Gemeld door het netwerk",
+      "fromChatbotX": "Gedaan vanuit ChatbotX",
+      "possiblySame": "Kan dezelfde wijziging zijn als een wijziging vanuit ChatbotX rond dit moment.",
+      "vendorType": "Eigen naam van het netwerk: {code}",
+      "tool": {
+        "web": "Advertentiewebsite",
+        "api": "API",
+        "mobile": "Mobiele app",
+        "script": "Script",
+        "rule": "Automatische regel",
+        "bulk": "Bulkupload",
+        "recommendation": "Aanbeveling"
+      },
+      "kind": {
+        "created": "Aangemaakt",
+        "deleted": "Verwijderd",
+        "status": "Status gewijzigd",
+        "budget": "Budget gewijzigd",
+        "name": "Naam gewijzigd",
+        "schedule": "Schema gewijzigd",
+        "bid": "Bod gewijzigd",
+        "targeting": "Targeting gewijzigd",
+        "creative": "Advertentie-inhoud gewijzigd",
+        "reviewApproved": "Advertentie goedgekeurd",
+        "reviewDeclined": "Advertentie afgekeurd",
+        "account": "Advertentieaccount gewijzigd",
+        "billing": "Betaling of facturering",
+        "audience": "Doelgroep gewijzigd",
+        "other": "Andere wijziging"
+      },
+      "unavailable": {
+        "notConnected": "Dit netwerk is niet verbonden.",
+        "reconnectRequired": "Verbind dit netwerk opnieuw om de geschiedenis te zien.",
+        "permissionMissing": "De verbinding mag de geschiedenis niet lezen.",
+        "throttled": "Het netwerk beperkt verzoeken. Probeer het zo opnieuw.",
+        "providerUnavailable": "Het netwerk was niet bereikbaar. Probeer het opnieuw."
+      },
+      "description": "Wijzigingen via ChatbotX, plus wat het advertentienetwerk meldt over de afgelopen {days} dagen (dezelfde wijziging kan twee keer voorkomen)."
     }
   },
   "googleSheets": {

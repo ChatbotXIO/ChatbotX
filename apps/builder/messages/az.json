@@ -6329,6 +6329,49 @@
       "reason": {
         "limit": "O vaxt limitə çatdığı üçün olmadı, məsələn qısa müddətdə çox dəyişiklik edildi və ya məbləğ reklam şəbəkəsi tərəfindən qəbul edilmir."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Adlar gizlədilib. Dəyişikliyi kimin etdiyini yalnız iş sahəsinin adminləri görür.",
+      "partial": "Eyni anda oxunmaq üçün çox dəyişiklik var idi, ona görə bəziləri çatışmır.",
+      "originUnknown": "Müəllif məlum deyil: şəbəkə bunun ChatbotX-dən edilib-edilmədiyini bildirmir.",
+      "fromNetwork": "Şəbəkə tərəfindən bildirilib",
+      "fromChatbotX": "ChatbotX-dən edilib",
+      "possiblySame": "Bu vaxt ChatbotX-dən edilən dəyişiklikla eyni ola bilər.",
+      "vendorType": "Şəbəkənin öz adı: {code}",
+      "tool": {
+        "web": "Reklam veb saytı",
+        "api": "API",
+        "mobile": "Mobil tətbiq",
+        "script": "Skript",
+        "rule": "Avtomatik qayda",
+        "bulk": "Kütləvi yükləmə",
+        "recommendation": "Tövsiyə"
+      },
+      "kind": {
+        "created": "Yaradıldı",
+        "deleted": "Silindi",
+        "status": "Status dəyişdi",
+        "budget": "Büdcə dəyişdi",
+        "name": "Ad dəyişdi",
+        "schedule": "Cədvəl dəyişdi",
+        "bid": "Təklif dəyişdi",
+        "targeting": "Hədəfləmə dəyişdi",
+        "creative": "Reklam məzmunu dəyişdi",
+        "reviewApproved": "Reklam təsdiqləndi",
+        "reviewDeclined": "Reklam təsdiqlənmədi",
+        "account": "Reklam hesabı dəyişdi",
+        "billing": "Ödəniş və ya hesab-faktura",
+        "audience": "Auditoriya dəyişdi",
+        "other": "Digər dəyişiklik"
+      },
+      "unavailable": {
+        "notConnected": "Bu şəbəkə qoşulmayıb.",
+        "reconnectRequired": "Tarixçəni görmək üçün bu şəbəkəni yenidən qoşun.",
+        "permissionMissing": "Bağlantının tarixçəni oxumaq icazəsi yoxdur.",
+        "throttled": "Şəbəkə sorğuları məhdudlaşdırır. Bir azdan yenidən cəhd edin.",
+        "providerUnavailable": "Şəbəkəyə çatmaq mümkün olmadı. Yenidən cəhd edin."
+      },
+      "description": "ChatbotX vasitəsilə edilən dəyişikliklər və reklam şəbəkəsinin son {days} gün üçün bildirdikləri (eyni dəyişiklik iki dəfə görünə bilər)."
     }
   },
   "googleSheets": {

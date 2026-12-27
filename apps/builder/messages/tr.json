@@ -5591,6 +5591,49 @@
       "reason": {
         "limit": "O sırada bir sınıra takıldı, örneğin kısa sürede çok fazla değişiklik yapıldı veya reklam ağının izin vermediği bir tutar girildi."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "İsimler gizli. Bir değişikliği kimin yaptığını yalnızca çalışma alanı yöneticileri görür.",
+      "partial": "Aynı anda okunamayacak kadar çok değişiklik vardı, bu yüzden bazıları eksik.",
+      "originUnknown": "Yapan bilinmiyor: ağ, değişikliğin ChatbotX'ten yapılıp yapılmadığını söylemiyor.",
+      "fromNetwork": "Ağ tarafından bildirildi",
+      "fromChatbotX": "ChatbotX'ten yapıldı",
+      "possiblySame": "Bu sıralarda ChatbotX'ten yapılan bir değişiklikle aynı olabilir.",
+      "vendorType": "Ağın kendi adı: {code}",
+      "tool": {
+        "web": "Reklam web sitesi",
+        "api": "API",
+        "mobile": "Mobil uygulama",
+        "script": "Komut dosyası",
+        "rule": "Otomatik kural",
+        "bulk": "Toplu yükleme",
+        "recommendation": "Öneri"
+      },
+      "kind": {
+        "created": "Oluşturuldu",
+        "deleted": "Silindi",
+        "status": "Durum değişti",
+        "budget": "Bütçe değişti",
+        "name": "Ad değişti",
+        "schedule": "Zamanlama değişti",
+        "bid": "Teklif değişti",
+        "targeting": "Hedefleme değişti",
+        "creative": "Reklam içeriği değişti",
+        "reviewApproved": "Reklam onaylandı",
+        "reviewDeclined": "Reklam onaylanmadı",
+        "account": "Reklam hesabı değişti",
+        "billing": "Ödeme veya faturalama",
+        "audience": "Kitle değişti",
+        "other": "Diğer değişiklik"
+      },
+      "unavailable": {
+        "notConnected": "Bu ağ bağlı değil.",
+        "reconnectRequired": "Geçmişi görmek için bu ağı yeniden bağlayın.",
+        "permissionMissing": "Bağlantının geçmişi okuma izni yok.",
+        "throttled": "Ağ istekleri sınırlıyor. Biraz sonra tekrar deneyin.",
+        "providerUnavailable": "Ağa ulaşılamadı. Tekrar deneyin."
+      },
+      "description": "ChatbotX üzerinden yapılan değişiklikler ve reklam ağının son {days} gün için bildirdikleri (aynı değişiklik iki kez görünebilir)."
     }
   },
   "googleSheets": {

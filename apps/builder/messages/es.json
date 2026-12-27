@@ -5591,6 +5591,49 @@
       "reason": {
         "limit": "En ese momento superó un límite, por ejemplo demasiados cambios en poco tiempo o un importe que la red publicitaria no permite."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Los nombres están ocultos. Solo los administradores del espacio de trabajo ven quién hizo un cambio.",
+      "partial": "Había demasiados cambios para leerlos de una vez, así que faltan algunos.",
+      "originUnknown": "Autor desconocido: la red no indica si el cambio se hizo desde ChatbotX.",
+      "fromNetwork": "Informado por la red",
+      "fromChatbotX": "Hecho desde ChatbotX",
+      "possiblySame": "Puede ser el mismo cambio que uno hecho desde ChatbotX en ese momento.",
+      "vendorType": "Nombre propio de la red: {code}",
+      "tool": {
+        "web": "Sitio web de anuncios",
+        "api": "API",
+        "mobile": "App móvil",
+        "script": "Script",
+        "rule": "Regla automática",
+        "bulk": "Carga masiva",
+        "recommendation": "Recomendación"
+      },
+      "kind": {
+        "created": "Creado",
+        "deleted": "Eliminado",
+        "status": "Estado cambiado",
+        "budget": "Presupuesto cambiado",
+        "name": "Nombre cambiado",
+        "schedule": "Calendario cambiado",
+        "bid": "Puja cambiada",
+        "targeting": "Segmentación cambiada",
+        "creative": "Contenido del anuncio cambiado",
+        "reviewApproved": "Anuncio aprobado",
+        "reviewDeclined": "Anuncio no aprobado",
+        "account": "Cuenta publicitaria cambiada",
+        "billing": "Pago o facturación",
+        "audience": "Audiencia cambiada",
+        "other": "Otro cambio"
+      },
+      "unavailable": {
+        "notConnected": "Esta red no está conectada.",
+        "reconnectRequired": "Vuelve a conectar esta red para ver su historial.",
+        "permissionMissing": "La conexión no tiene permiso para leer el historial.",
+        "throttled": "La red está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+        "providerUnavailable": "No se pudo contactar con la red. Inténtalo de nuevo."
+      },
+      "description": "Cambios hechos desde ChatbotX, más lo que la red publicitaria informa de los últimos {days} días (un mismo cambio puede aparecer dos veces)."
     }
   },
   "googleSheets": {

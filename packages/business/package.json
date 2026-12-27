@@ -21,6 +21,8 @@
     "./ads-entity-management/schema": "./src/ads-entity-management/schema.ts",
     "./ads-entity-management/entity-change-schema": "./src/ads-entity-management/entity-change-schema.ts",
     "./ads-export": "./src/ads-export/index.ts",
+    "./ads-network-history": "./src/ads-network-history/index.ts",
+    "./ads-network-history/schema": "./src/ads-network-history/schema.ts",
     "./ads-export/columns": "./src/ads-export/columns.ts",
     "./ads-export/column-values": "./src/ads-export/column-values.ts",
     "./ads-export/export-schema": "./src/ads-export/export-schema.ts",

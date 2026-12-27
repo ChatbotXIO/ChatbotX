@@ -171,6 +171,24 @@ export type GoogleAdsChangeStatusRow = {
   campaignBudget: string | null
 }
 
+/** One `change_event` row (https://developers.google.com/google-ads/api/docs/change-event, read 2026-12-27). */
+export type GoogleAdsChangeEventRow = {
+  /** `customers/{id}/changeEvents/{timestamp_micros}~{command_index}~{mutate_index}`: unique, the event's identity. */
+  resourceName: string
+  /** Account-local `yyyy-MM-dd HH:mm:ss.SSSSSS`. */
+  changeDateTime: string
+  changeResourceType: string
+  /** The changed resource, e.g. `customers/1/campaigns/2`. */
+  changeResourceName: string | null
+  resourceChangeOperation: string | null
+  clientType: string | null
+  userEmail: string | null
+  /** Comma-separated field paths. */
+  changedFields: string[]
+  campaign: string | null
+  adGroup: string | null
+}
+
 /**
  * Which entities a targeted inventory read returns: the ones named by resource
  * name, the ones under campaigns or ad groups (by id), or the campaigns that use
@@ -281,6 +299,22 @@ export const searchStreamResponseSchema = z.array(
               adGroup: z.string().optional(),
               adGroupAd: z.string().optional(),
               campaignBudget: z.string().optional(),
+            })
+            .optional(),
+          // `change_event`: who changed what and when. Only these fields are read; the old and new resources are never selected.
+          changeEvent: z
+            .object({
+              resourceName: z.string().optional(),
+              changeDateTime: z.string().optional(),
+              changeResourceType: z.string().optional(),
+              changeResourceName: z.string().optional(),
+              resourceChangeOperation: z.string().optional(),
+              clientType: z.string().optional(),
+              userEmail: z.string().optional(),
+              // A FieldMask is a comma-separated list of paths in the JSON form.
+              changedFields: z.string().optional(),
+              campaign: z.string().optional(),
+              adGroup: z.string().optional(),
             })
             .optional(),
           campaignBudget: z
@@ -636,6 +670,26 @@ export type GoogleAdsActions = {
       props: DeveloperToken & { customerId: string; from: string; to: string }
     },
     GoogleAdsChangeStatusRow[]
+  >
+  /**
+   * `change_event` rows in `[from, to)` (account-local `yyyy-MM-dd HH:mm:ss`),
+   * newest first, at most `limit` (one SearchStream). Google keeps 30 days, needs
+   * a date filter and a LIMIT of at most 10,000, and shows a change up to 3
+   * minutes late. Optionally narrowed to one campaign or ad group resource name.
+   */
+  getChangeEvents: Handler<
+    {
+      ctx: Context<GoogleAdsAuthValue>
+      props: DeveloperToken & {
+        customerId: string
+        from: string
+        to: string
+        limit: number
+        campaignResourceName?: string
+        adGroupResourceName?: string
+      }
+    },
+    GoogleAdsChangeEventRow[]
   >
   /** The customer's name, currency, timezone and status (one SearchStream). */
   getCustomerSummary: Handler<

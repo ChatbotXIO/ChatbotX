@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "In quel momento ha superato un limite, ad esempio troppe modifiche in poco tempo o un importo che la rete pubblicitaria non consente."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "I nomi sono nascosti. Solo gli amministratori dello spazio di lavoro vedono chi ha fatto una modifica.",
+      "partial": "C'erano troppe modifiche da leggere in una volta, quindi alcune mancano.",
+      "originUnknown": "Autore sconosciuto: la rete non dice se la modifica è stata fatta da ChatbotX.",
+      "fromNetwork": "Segnalato dalla rete",
+      "fromChatbotX": "Fatto da ChatbotX",
+      "possiblySame": "Potrebbe essere la stessa modifica fatta da ChatbotX in questo momento.",
+      "vendorType": "Nome proprio della rete: {code}",
+      "tool": {
+        "web": "Sito web degli annunci",
+        "api": "API",
+        "mobile": "App mobile",
+        "script": "Script",
+        "rule": "Regola automatica",
+        "bulk": "Caricamento in blocco",
+        "recommendation": "Raccomandazione"
+      },
+      "kind": {
+        "created": "Creato",
+        "deleted": "Eliminato",
+        "status": "Stato modificato",
+        "budget": "Budget modificato",
+        "name": "Nome modificato",
+        "schedule": "Programmazione modificata",
+        "bid": "Offerta modificata",
+        "targeting": "Targeting modificato",
+        "creative": "Contenuto dell'annuncio modificato",
+        "reviewApproved": "Annuncio approvato",
+        "reviewDeclined": "Annuncio non approvato",
+        "account": "Account pubblicitario modificato",
+        "billing": "Pagamento o fatturazione",
+        "audience": "Pubblico modificato",
+        "other": "Altra modifica"
+      },
+      "unavailable": {
+        "notConnected": "Questa rete non è collegata.",
+        "reconnectRequired": "Ricollega questa rete per vedere la cronologia.",
+        "permissionMissing": "La connessione non ha il permesso di leggere la cronologia.",
+        "throttled": "La rete sta limitando le richieste. Riprova tra poco.",
+        "providerUnavailable": "Impossibile raggiungere la rete. Riprova."
+      },
+      "description": "Modifiche fatte da ChatbotX, più ciò che la rete pubblicitaria segnala negli ultimi {days} giorni (la stessa modifica può comparire due volte)."
     }
   },
   "googleSheets": {

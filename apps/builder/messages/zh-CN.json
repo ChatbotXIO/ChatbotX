@@ -1509,6 +1509,49 @@
       "reason": {
         "limit": "当时触及了限制，例如短时间内更改过多，或金额不被广告网络允许。"
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "姓名已隐藏。只有工作区管理员能看到是谁做了更改。",
+      "partial": "变更数量过多，无法一次读取，因此部分记录缺失。",
+      "originUnknown": "来源未知：网络没有说明此更改是否来自 ChatbotX。",
+      "fromNetwork": "由网络报告",
+      "fromChatbotX": "从 ChatbotX 所做",
+      "possiblySame": "可能与此时从 ChatbotX 所做的更改相同。",
+      "vendorType": "网络自己的名称：{code}",
+      "tool": {
+        "web": "广告网站",
+        "api": "API",
+        "mobile": "移动应用",
+        "script": "脚本",
+        "rule": "自动规则",
+        "bulk": "批量上传",
+        "recommendation": "建议"
+      },
+      "kind": {
+        "created": "已创建",
+        "deleted": "已删除",
+        "status": "状态已更改",
+        "budget": "预算已更改",
+        "name": "名称已更改",
+        "schedule": "排期已更改",
+        "bid": "出价已更改",
+        "targeting": "定向已更改",
+        "creative": "广告内容已更改",
+        "reviewApproved": "广告已通过审核",
+        "reviewDeclined": "广告未通过审核",
+        "account": "广告账户已更改",
+        "billing": "付款或账单",
+        "audience": "受众已更改",
+        "other": "其他更改"
+      },
+      "unavailable": {
+        "notConnected": "此网络未连接。",
+        "reconnectRequired": "请重新连接此网络以查看其记录。",
+        "permissionMissing": "此连接无权读取记录。",
+        "throttled": "网络正在限制请求，请稍后再试。",
+        "providerUnavailable": "无法连接到网络，请重试。"
+      },
+      "description": "通过 ChatbotX 所做的更改，以及广告网络报告的最近 {days} 天的情况（同一更改可能出现两次）。"
     }
   },
   "aiAgent": {

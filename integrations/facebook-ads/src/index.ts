@@ -1,3 +1,4 @@
+export * from "./apis/activities"
 export * from "./apis/ad-accounts"
 export * from "./apis/ad-entities"
 export * from "./apis/adcreatives"

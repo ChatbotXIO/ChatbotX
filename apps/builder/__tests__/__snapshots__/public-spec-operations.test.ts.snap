@@ -269,6 +269,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listNetworkChanges",
+    "path": "/v1/ads/network-changes",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listPartnershipContent",
     "path": "/v1/ads/partnership-content",
   },

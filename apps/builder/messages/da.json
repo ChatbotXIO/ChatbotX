@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Den ramte en grænse på det tidspunkt, for eksempel for mange ændringer på kort tid eller et beløb, som annoncenetværket ikke tillader."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Navne er skjult. Kun arbejdsområdets administratorer kan se, hvem der lavede en ændring.",
+      "partial": "Der var for mange ændringer til at læse på én gang, så nogle mangler.",
+      "originUnknown": "Ophavsperson ukendt: netværket oplyser ikke, om ændringen er lavet fra ChatbotX.",
+      "fromNetwork": "Rapporteret af netværket",
+      "fromChatbotX": "Lavet fra ChatbotX",
+      "possiblySame": "Kan være den samme ændring som en, der blev lavet fra ChatbotX omkring dette tidspunkt.",
+      "vendorType": "Netværkets eget navn: {code}",
+      "tool": {
+        "web": "Annoncewebsted",
+        "api": "API",
+        "mobile": "Mobilapp",
+        "script": "Script",
+        "rule": "Automatisk regel",
+        "bulk": "Masseupload",
+        "recommendation": "Anbefaling"
+      },
+      "kind": {
+        "created": "Oprettet",
+        "deleted": "Slettet",
+        "status": "Status ændret",
+        "budget": "Budget ændret",
+        "name": "Navn ændret",
+        "schedule": "Tidsplan ændret",
+        "bid": "Bud ændret",
+        "targeting": "Målgruppe ændret",
+        "creative": "Annonceindhold ændret",
+        "reviewApproved": "Annonce godkendt",
+        "reviewDeclined": "Annonce ikke godkendt",
+        "account": "Annoncekonto ændret",
+        "billing": "Betaling eller fakturering",
+        "audience": "Målgruppeliste ændret",
+        "other": "Anden ændring"
+      },
+      "unavailable": {
+        "notConnected": "Dette netværk er ikke forbundet.",
+        "reconnectRequired": "Forbind dette netværk igen for at se historikken.",
+        "permissionMissing": "Forbindelsen har ikke tilladelse til at læse historikken.",
+        "throttled": "Netværket begrænser forespørgsler. Prøv igen om lidt.",
+        "providerUnavailable": "Netværket kunne ikke nås. Prøv igen."
+      },
+      "description": "Ændringer lavet via ChatbotX plus det, annoncenetværket rapporterer for de seneste {days} dage (samme ændring kan optræde to gange)."
     }
   },
   "googleSheets": {

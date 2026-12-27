@@ -5344,6 +5344,49 @@
       "reason": {
         "limit": "Ela passou de um limite naquele momento, por exemplo muitas alterações em pouco tempo ou um valor que a rede de anúncios não permite."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Os nomes estão ocultos. Só administradores do workspace veem quem fez uma alteração.",
+      "partial": "Havia alterações demais para ler de uma vez, então algumas faltam.",
+      "originUnknown": "Autor desconhecido: a rede não diz se a alteração foi feita pelo ChatbotX.",
+      "fromNetwork": "Informado pela rede",
+      "fromChatbotX": "Feito pelo ChatbotX",
+      "possiblySame": "Pode ser a mesma alteração feita pelo ChatbotX nesse momento.",
+      "vendorType": "Nome próprio da rede: {code}",
+      "tool": {
+        "web": "Site de anúncios",
+        "api": "API",
+        "mobile": "App para celular",
+        "script": "Script",
+        "rule": "Regra automática",
+        "bulk": "Envio em massa",
+        "recommendation": "Recomendação"
+      },
+      "kind": {
+        "created": "Criado",
+        "deleted": "Excluído",
+        "status": "Status alterado",
+        "budget": "Orçamento alterado",
+        "name": "Nome alterado",
+        "schedule": "Programação alterada",
+        "bid": "Lance alterado",
+        "targeting": "Segmentação alterada",
+        "creative": "Conteúdo do anúncio alterado",
+        "reviewApproved": "Anúncio aprovado",
+        "reviewDeclined": "Anúncio não aprovado",
+        "account": "Conta de anúncios alterada",
+        "billing": "Pagamento ou cobrança",
+        "audience": "Público alterado",
+        "other": "Outra alteração"
+      },
+      "unavailable": {
+        "notConnected": "Esta rede não está conectada.",
+        "reconnectRequired": "Reconecte esta rede para ver o histórico.",
+        "permissionMissing": "A conexão não tem permissão para ler o histórico.",
+        "throttled": "A rede está limitando as solicitações. Tente novamente em instantes.",
+        "providerUnavailable": "Não foi possível acessar a rede. Tente novamente."
+      },
+      "description": "Alterações feitas pelo ChatbotX, mais o que a rede de anúncios informa dos últimos {days} dias (a mesma alteração pode aparecer duas vezes)."
     }
   },
   "googleSheets": {

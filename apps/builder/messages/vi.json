@@ -5633,6 +5633,49 @@
       "reason": {
         "limit": "Lúc đó thay đổi này vượt quá một giới hạn, ví dụ như có quá nhiều thay đổi trong thời gian ngắn hoặc số tiền mà mạng quảng cáo không cho phép."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Tên được ẩn. Chỉ quản trị viên không gian làm việc mới thấy ai đã thay đổi.",
+      "partial": "Có quá nhiều thay đổi để đọc cùng lúc, nên một số bị thiếu.",
+      "originUnknown": "Không rõ người thực hiện: mạng quảng cáo không cho biết thay đổi này có làm từ ChatbotX hay không.",
+      "fromNetwork": "Do mạng quảng cáo báo cáo",
+      "fromChatbotX": "Thực hiện từ ChatbotX",
+      "possiblySame": "Có thể trùng với một thay đổi làm từ ChatbotX vào khoảng thời gian này.",
+      "vendorType": "Tên gốc của mạng quảng cáo: {code}",
+      "tool": {
+        "web": "Trang web quảng cáo",
+        "api": "API",
+        "mobile": "Ứng dụng di động",
+        "script": "Tập lệnh",
+        "rule": "Quy tắc tự động",
+        "bulk": "Tải lên hàng loạt",
+        "recommendation": "Đề xuất"
+      },
+      "kind": {
+        "created": "Đã tạo",
+        "deleted": "Đã xóa",
+        "status": "Đổi trạng thái",
+        "budget": "Đổi ngân sách",
+        "name": "Đổi tên",
+        "schedule": "Đổi lịch chạy",
+        "bid": "Đổi giá thầu",
+        "targeting": "Đổi đối tượng nhắm",
+        "creative": "Đổi nội dung quảng cáo",
+        "reviewApproved": "Quảng cáo được duyệt",
+        "reviewDeclined": "Quảng cáo không được duyệt",
+        "account": "Đổi tài khoản quảng cáo",
+        "billing": "Thanh toán",
+        "audience": "Đổi tệp đối tượng",
+        "other": "Thay đổi khác"
+      },
+      "unavailable": {
+        "notConnected": "Mạng quảng cáo này chưa được kết nối.",
+        "reconnectRequired": "Hãy kết nối lại mạng này để xem lịch sử.",
+        "permissionMissing": "Kết nối không có quyền đọc lịch sử.",
+        "throttled": "Mạng quảng cáo đang giới hạn yêu cầu. Hãy thử lại sau ít phút.",
+        "providerUnavailable": "Không kết nối được tới mạng quảng cáo. Hãy thử lại."
+      },
+      "description": "Các thay đổi thực hiện qua ChatbotX, cùng những gì mạng quảng cáo báo cáo trong {days} ngày qua (một thay đổi có thể xuất hiện hai lần)."
     }
   },
   "googleSheets": {

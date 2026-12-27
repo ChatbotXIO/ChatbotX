@@ -2,6 +2,7 @@ import type { z } from "zod"
 import type { GoogleAdsCredentials } from "../lib/http-client"
 import type {
   GoogleAdsCampaignBudget,
+  GoogleAdsChangeEventRow,
   GoogleAdsChangeStatusRow,
   GoogleAdsCustomerSummary,
   GoogleAdsEntity,
@@ -460,6 +461,80 @@ export const getChangeStatus = async (
             adGroup: change.adGroup ?? null,
             adGroupAd: change.adGroupAd ?? null,
             campaignBudget: change.campaignBudget ?? null,
+          },
+        ]
+      : []
+  })
+}
+
+/** Google refuses a `change_event` query without a LIMIT or with one above this. */
+export const GOOGLE_ADS_CHANGE_EVENT_MAX_LIMIT = 10_000
+const RESOURCE_NAME_PATTERN = /^customers\/\d+\/(?:campaigns|adGroups)\/\d+$/
+
+/**
+ * Who changed what in `[from, to)` (account-local `yyyy-MM-dd HH:mm:ss`),
+ * newest first, from `change_event` (30 days at most; a change can show up 3
+ * minutes late; Google Ads Editor changes are not reported). Docs only, not
+ * checked on a real account.
+ */
+export const getChangeEvents = async (
+  credentials: GoogleAdsCredentials,
+  customerId: string,
+  input: {
+    from: string
+    to: string
+    limit: number
+    campaignResourceName?: string | undefined
+    adGroupResourceName?: string | undefined
+  },
+): Promise<GoogleAdsChangeEventRow[]> => {
+  const { from, to, limit } = input
+  if (!(CHANGE_TIME_PATTERN.test(from) && CHANGE_TIME_PATTERN.test(to))) {
+    throw new Error("Google Ads change window is not valid")
+  }
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > GOOGLE_ADS_CHANGE_EVENT_MAX_LIMIT
+  ) {
+    throw new Error("Google Ads change limit is not valid")
+  }
+  const filters = [
+    ["campaign", input.campaignResourceName],
+    ["ad_group", input.adGroupResourceName],
+  ].flatMap(([field, name]) => {
+    if (name === undefined) {
+      return []
+    }
+    if (!RESOURCE_NAME_PATTERN.test(name)) {
+      throw new Error("Google Ads resource name is not valid")
+    }
+    return [` AND change_event.${field} = '${name}'`]
+  })
+  const results = await searchStream(
+    credentials,
+    customerId,
+    `SELECT change_event.resource_name, change_event.change_date_time, change_event.change_resource_type, change_event.change_resource_name, change_event.resource_change_operation, change_event.client_type, change_event.user_email, change_event.changed_fields, change_event.campaign, change_event.ad_group FROM change_event WHERE change_event.change_date_time >= '${from}' AND change_event.change_date_time < '${to}'${filters.join("")} ORDER BY change_event.change_date_time DESC LIMIT ${limit}`,
+  )
+  return results.flatMap((row): GoogleAdsChangeEventRow[] => {
+    const event = row.changeEvent
+    return event?.resourceName &&
+      event.changeDateTime &&
+      event.changeResourceType
+      ? [
+          {
+            resourceName: event.resourceName,
+            changeDateTime: event.changeDateTime,
+            changeResourceType: event.changeResourceType,
+            changeResourceName: event.changeResourceName ?? null,
+            resourceChangeOperation: event.resourceChangeOperation ?? null,
+            clientType: event.clientType ?? null,
+            userEmail: event.userEmail ?? null,
+            changedFields: event.changedFields
+              ? event.changedFields.split(",")
+              : [],
+            campaign: event.campaign ?? null,
+            adGroup: event.adGroup ?? null,
           },
         ]
       : []

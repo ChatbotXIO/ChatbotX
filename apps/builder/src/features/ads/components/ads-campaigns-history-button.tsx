@@ -34,7 +34,9 @@ export function AdsCampaignsHistoryButton({
           scope={{
             title: t("ads.history.title"),
             ...(network ? { network } : {}),
-            ...(adAccountId ? { adAccountId } : {}),
+            ...(adAccountId
+              ? { adAccountId, networkAccountId: adAccountId }
+              : {}),
           }}
           workspaceId={workspaceId}
         />

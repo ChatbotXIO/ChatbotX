@@ -5947,6 +5947,49 @@
       "reason": {
         "limit": "當時觸及了限制，例如短時間內變更過多，或金額不被廣告網路允許。"
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "姓名已隱藏。只有工作區管理員能看到是誰做了變更。",
+      "partial": "變更數量過多，無法一次讀取，因此部分紀錄缺漏。",
+      "originUnknown": "來源不明：網路並未說明此變更是否來自 ChatbotX。",
+      "fromNetwork": "由網路回報",
+      "fromChatbotX": "從 ChatbotX 所做",
+      "possiblySame": "可能與此時從 ChatbotX 所做的變更相同。",
+      "vendorType": "網路自己的名稱：{code}",
+      "tool": {
+        "web": "廣告網站",
+        "api": "API",
+        "mobile": "行動應用程式",
+        "script": "指令碼",
+        "rule": "自動規則",
+        "bulk": "大量上傳",
+        "recommendation": "建議"
+      },
+      "kind": {
+        "created": "已建立",
+        "deleted": "已刪除",
+        "status": "狀態已變更",
+        "budget": "預算已變更",
+        "name": "名稱已變更",
+        "schedule": "排程已變更",
+        "bid": "出價已變更",
+        "targeting": "目標設定已變更",
+        "creative": "廣告內容已變更",
+        "reviewApproved": "廣告已通過審核",
+        "reviewDeclined": "廣告未通過審核",
+        "account": "廣告帳戶已變更",
+        "billing": "付款或帳單",
+        "audience": "受眾已變更",
+        "other": "其他變更"
+      },
+      "unavailable": {
+        "notConnected": "此網路尚未連線。",
+        "reconnectRequired": "請重新連線此網路以查看其紀錄。",
+        "permissionMissing": "此連線沒有讀取紀錄的權限。",
+        "throttled": "網路正在限制請求，請稍後再試。",
+        "providerUnavailable": "無法連線到網路，請重試。"
+      },
+      "description": "透過 ChatbotX 所做的變更，以及廣告網路回報的最近 {days} 天的情況（同一變更可能出現兩次）。"
     }
   },
   "googleSheets": {

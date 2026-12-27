@@ -26,6 +26,7 @@ import {
 } from "./apis/google-ads"
 import { legacyUploadClickConversion } from "./apis/legacy-upload"
 import {
+  getChangeEvents,
   getChangeStatus,
   getCustomerSummary,
   getInsightRows,
@@ -251,6 +252,18 @@ const config: IntegrationDefinition<
         credentialsOf(ctx.auth, props.developerToken),
         props.customerId,
         { from: props.from, to: props.to },
+      ),
+    getChangeEvents: async ({ ctx, props }) =>
+      await getChangeEvents(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        {
+          from: props.from,
+          to: props.to,
+          limit: props.limit,
+          campaignResourceName: props.campaignResourceName,
+          adGroupResourceName: props.adGroupResourceName,
+        },
       ),
     getCustomerSummary: async ({ ctx, props }) =>
       await getCustomerSummary(

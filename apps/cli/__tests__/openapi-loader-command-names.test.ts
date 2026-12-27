@@ -179,6 +179,15 @@ describe("pathAndMethodToCommandName — ads changes", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads network changes", () => {
+  test("what the network reports has its own command, apart from our own change history", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/network-changes", "GET"),
+      pathAndMethodToCommandName("/v1/ads/changes", "GET"),
+    ]).toEqual(["ads:network-changes", "ads:changes"])
+  })
+})
+
 describe("pathAndMethodToCommandName — ads tracking links", () => {
   test("each tracking-link and cost-entry operation gets its own command", () => {
     const names = [

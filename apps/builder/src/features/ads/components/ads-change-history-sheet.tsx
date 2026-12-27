@@ -1,6 +1,7 @@
 "use client"
 
 import type { AdsLevel } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
+import type { NetworkCoverage } from "@chatbotx.io/business/ads-network-history/schema"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
@@ -24,7 +25,18 @@ import {
   type HistoryField,
 } from "../lib/ads-change-history"
 import { startOfDay, startOfNextDay } from "../lib/ads-entity-change"
+import {
+  coverageOf,
+  eventMatchesField,
+  HISTORY_DAYS,
+  isNetworkHistoryNetwork,
+  loadedFloorOf,
+  mergeHistory,
+  networkWindowOf,
+  withinLoadedWindow,
+} from "../lib/ads-network-history"
 import { AdsChangeHistoryItem } from "./ads-change-history-item"
+import { AdsNetworkHistoryItem } from "./ads-network-history-item"
 
 /** What a history list is about: one object, one ad account, or everything of the workspace. */
 export type HistoryScope = {
@@ -33,6 +45,8 @@ export type HistoryScope = {
   level?: AdsLevel
   objectId?: string
   adAccountId?: string
+  /** The ad account to ask the network about (Meta needs it; Google reads the connected one): the network's own report is shown with ours when set. */
+  networkAccountId?: string
 }
 
 const ALL = "all"
@@ -114,7 +128,76 @@ export function AdsChangeHistorySheet({
     }),
     retry: 1,
   })
+  // What the network reports is shown with ours only where it can be asked (one network, one account) and
+  // only while no filter excludes it: people and results are ours, a field narrows both lists.
+  const networkName = isNetworkHistoryNetwork(scope.network ?? "")
+    ? (scope.network as "meta" | "google")
+    : null
+  const isNetworkShown =
+    networkName !== null &&
+    (networkName === "google" || scope.networkAccountId !== undefined) &&
+    who === ALL &&
+    state === ALL
+  const [openedAt, setOpenedAt] = useState(() => Date.now())
+  const window = networkWindowOf({
+    fromIso: from ? startOfDay(from) || null : null,
+    toIso: to ? startOfNextDay(to) || null : null,
+    nowMs: openedAt,
+  })
+  const networkQuery = useInfiniteQuery({
+    ...orpc.adsAPI.listNetworkChanges.infiniteOptions({
+      input: (cursor: string | undefined) => ({
+        workspaceId,
+        network: networkName ?? "meta",
+        ...(scope.networkAccountId
+          ? { adAccountId: scope.networkAccountId }
+          : {}),
+        ...(scope.level ? { level: scope.level } : {}),
+        ...(scope.objectId ? { objectId: scope.objectId } : {}),
+        limit: 20,
+        ...(cursor === undefined ? window : {}),
+        cursor,
+      }),
+      initialPageParam: undefined as string | undefined,
+      getNextPageParam: (last) => last.nextCursor ?? undefined,
+    }),
+    enabled: isNetworkShown,
+  })
+  const networkPages = isNetworkShown ? (networkQuery.data?.pages ?? []) : []
+  const loadedEvents = networkPages.flatMap((page) => page.events)
+  const events = loadedEvents.filter((event) => eventMatchesField(event, field))
+  const coverage = coverageOf(networkPages.map((page) => page.coverage))
+  // A network that cannot be read is not waited for: its notice says so, and our own older rows are not held behind it.
+  const isNetworkMore =
+    isNetworkShown &&
+    networkQuery.hasNextPage &&
+    coverage?.state !== "unavailable"
   const changes = query.data?.pages.flatMap((page) => page.changes) ?? []
+  const entries = withinLoadedWindow(
+    mergeHistory(events, changes),
+    loadedFloorOf([
+      {
+        hasMore: query.hasNextPage,
+        times: changes.map((change) => Date.parse(change.createdAt)),
+      },
+      {
+        hasMore: isNetworkMore,
+        // Every event loaded, before the field filter: the boundary is where the READ stopped, not where a match was.
+        times: loadedEvents.map((event) => Date.parse(event.occurredAt)),
+      },
+    ]),
+  )
+  const hasMore = query.hasNextPage || isNetworkMore
+  const isFetchingMore =
+    query.isFetchingNextPage || networkQuery.isFetchingNextPage
+  const loadMore = () => {
+    if (query.hasNextPage) {
+      query.fetchNextPage()
+    }
+    if (isNetworkMore) {
+      networkQuery.fetchNextPage()
+    }
+  }
   const whoChoices = [
     { value: ALL, label: t("ads.history.who.everyone") },
     { value: MINE, label: t("ads.history.who.me") },
@@ -138,7 +221,11 @@ export function AdsChangeHistorySheet({
       <SheetContent className="w-full gap-0 sm:max-w-lg">
         <SheetHeader className="border-b">
           <SheetTitle>{scope.title}</SheetTitle>
-          <SheetDescription>{t("ads.history.description")}</SheetDescription>
+          <SheetDescription>
+            {isNetworkShown
+              ? t("ads.networkHistory.description", { days: HISTORY_DAYS })
+              : t("ads.history.description")}
+          </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
           <search className="flex flex-wrap items-end gap-2">
@@ -246,33 +333,59 @@ export function AdsChangeHistorySheet({
               <Skeleton className="h-14 w-full" />
             </div>
           ) : null}
-          {query.data ? (
+          {query.data || networkPages.length > 0 ? (
             <>
-              {changes.length === 0 ? (
+              {isNetworkShown ? (
+                <NetworkNotices
+                  coverage={coverage}
+                  hasEvents={events.length > 0}
+                  isError={networkQuery.isError}
+                  isPending={networkQuery.isPending}
+                  isPeopleHidden={networkPages[0]?.peopleHidden === true}
+                  isRetrying={networkQuery.isFetching}
+                  onRetry={() =>
+                    networkPages.length > 1
+                      ? networkQuery.fetchNextPage()
+                      : networkQuery.refetch()
+                  }
+                />
+              ) : null}
+              {entries.length === 0 &&
+              !hasMore &&
+              (!isNetworkShown || coverage?.state === "complete") ? (
                 <p className="text-muted-foreground text-sm">
                   {t("ads.history.empty")}
                 </p>
               ) : (
                 <ol aria-label={scope.title}>
-                  {changes.map((change) => (
-                    <AdsChangeHistoryItem
-                      change={change}
-                      isObjectShown={scope.objectId === undefined}
-                      key={change.id}
-                      me={me}
-                    />
-                  ))}
+                  {entries.map((entry) =>
+                    entry.source === "ours" ? (
+                      <AdsChangeHistoryItem
+                        change={entry.change}
+                        isObjectShown={scope.objectId === undefined}
+                        isSourceShown={isNetworkShown}
+                        key={entry.change.id}
+                        me={me}
+                      />
+                    ) : (
+                      <AdsNetworkHistoryItem
+                        event={entry.event}
+                        isObjectShown={scope.objectId === undefined}
+                        key={entry.event.eventKey}
+                      />
+                    ),
+                  )}
                 </ol>
               )}
               <div className="flex flex-wrap gap-2">
-                {query.hasNextPage ? (
+                {hasMore ? (
                   <Button
-                    disabled={query.isFetchingNextPage}
-                    onClick={() => query.fetchNextPage()}
+                    disabled={isFetchingMore}
+                    onClick={loadMore}
                     type="button"
                     variant="outline"
                   >
-                    {query.isFetchingNextPage ? (
+                    {isFetchingMore ? (
                       <Loader2Icon
                         aria-hidden="true"
                         className="animate-spin"
@@ -283,7 +396,14 @@ export function AdsChangeHistorySheet({
                 ) : null}
                 <Button
                   disabled={query.isRefetching}
-                  onClick={() => query.refetch()}
+                  onClick={() => {
+                    query.refetch()
+                    if (isNetworkShown) {
+                      // A new window (the default one ends at now) is a new read.
+                      setOpenedAt(Date.now())
+                      networkQuery.refetch()
+                    }
+                  }}
                   type="button"
                   variant="ghost"
                 >
@@ -295,5 +415,79 @@ export function AdsChangeHistorySheet({
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** What the network's side says besides its events: it could not be read, it is cut, who is hidden, and that its origin is unknown. */
+function NetworkNotices({
+  coverage,
+  hasEvents,
+  isError,
+  isPending,
+  isPeopleHidden,
+  isRetrying,
+  onRetry,
+}: {
+  coverage: NetworkCoverage | null
+  hasEvents: boolean
+  isError: boolean
+  isPending: boolean
+  isPeopleHidden: boolean
+  isRetrying: boolean
+  onRetry: () => void
+}) {
+  const t = useTranslations()
+  return (
+    <>
+      {isPending ? <Skeleton aria-busy="true" className="h-10 w-full" /> : null}
+      {isError && !coverage ? (
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          <p className="text-sm">
+            {t("ads.networkHistory.unavailable.providerUnavailable")}
+          </p>
+          <Button
+            disabled={isRetrying}
+            onClick={onRetry}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t("ads.time.error.retry")}
+          </Button>
+        </div>
+      ) : null}
+      {coverage?.state === "unavailable" ? (
+        <div className="flex flex-wrap items-center gap-2" role="status">
+          <p className="text-sm">
+            {t(`ads.networkHistory.unavailable.${coverage.reason}`)}
+          </p>
+          <Button
+            disabled={isRetrying}
+            onClick={onRetry}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {isRetrying ? <Loader2Icon className="animate-spin" /> : null}
+            {t("ads.time.error.retry")}
+          </Button>
+        </div>
+      ) : null}
+      {coverage?.state === "partial" ? (
+        <p className="text-amber-700 text-xs dark:text-amber-400" role="status">
+          {t("ads.networkHistory.partial")}
+        </p>
+      ) : null}
+      {hasEvents ? (
+        <p className="text-muted-foreground text-xs">
+          {t("ads.networkHistory.originUnknown")}
+        </p>
+      ) : null}
+      {hasEvents && isPeopleHidden ? (
+        <p className="text-muted-foreground text-xs">
+          {t("ads.networkHistory.peopleHidden")}
+        </p>
+      ) : null}
+    </>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import type { AdsChangeItem } from "@chatbotx.io/business/ads-entity-management/schema"
+import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { useLocale, useTranslations } from "next-intl"
 import {
   type HistoryOutcome,
@@ -57,11 +58,14 @@ const OUTCOME_CLASS = {
 export function AdsChangeHistoryItem({
   change,
   isObjectShown,
+  isSourceShown = false,
   me,
 }: {
   change: AdsChangeItem
   /** False when the whole list is one object's: its name would repeat on every row. */
   isObjectShown: boolean
+  /** True when the list also holds what the network reports: ours then says where it was made. */
+  isSourceShown?: boolean
   me: string
 }) {
   const t = useTranslations()
@@ -131,8 +135,13 @@ export function AdsChangeHistoryItem({
       data-outcome={outcome.kind}
       data-testid="history-item"
     >
-      <span className="font-medium">
+      <span className="flex flex-wrap items-center gap-2 font-medium">
         {t(historyFieldKeyOf(change.field))}
+        {isSourceShown ? (
+          <Badge variant="outline">
+            {t("ads.networkHistory.fromChatbotX")}
+          </Badge>
+        ) : null}
         {isObjectShown ? (
           <span className="font-normal text-muted-foreground">
             {" · "}

@@ -84,6 +84,7 @@ import { adsAttentionPublicRouter } from "./public-attention"
 import { adsCampaignTreePublicRouter } from "./public-campaign-tree"
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
+import { adsNetworkHistoryPublicRouter } from "./public-network-history"
 import { adsNotRunningPublicRouter } from "./public-not-running"
 import { adsReportingPublicRouter } from "./public-reporting"
 import { adsSavedViewsPublicRouter } from "./public-saved-views"
@@ -619,6 +620,7 @@ export const adsPublicRouter = {
   ...adsAnalyticsPublicRouter,
   ...adsCampaignPublicRouter,
   ...adsEntityManagementPublicRouter,
+  ...adsNetworkHistoryPublicRouter,
   ...adsTrackingLinksPublicRouter,
   ...adsSyncPublicRouter,
   ...adsCampaignTreePublicRouter,

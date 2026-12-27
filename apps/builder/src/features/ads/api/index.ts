@@ -27,6 +27,7 @@ import { adsAttentionAPI } from "./attention"
 import { adsCampaignTreeAPI } from "./campaign-tree"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
+import { adsNetworkHistoryAPI } from "./network-history"
 import { adsNotRunningAPI } from "./not-running"
 import { adsReportingAuthenticatedAPI } from "./reporting"
 import { adsSavedViewsAPI } from "./saved-views"
@@ -39,6 +40,7 @@ export const adsAPI = {
   ...adsExportAuthenticatedAPI,
   ...adsViewPreferencesAPI,
   ...adsEntityManagementAPI,
+  ...adsNetworkHistoryAPI,
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
   ...adsCampaignTreeAPI,

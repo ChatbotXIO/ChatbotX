@@ -6329,6 +6329,49 @@
       "reason": {
         "limit": "It did not meet a limit at that time, such as too many changes in a short time or an amount the ad network does not allow."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Names are hidden. Only workspace admins see who made a change.",
+      "partial": "There were too many changes to read at once, so some are missing.",
+      "originUnknown": "Author unknown: the network does not say whether this was made from ChatbotX.",
+      "fromNetwork": "Reported by the network",
+      "fromChatbotX": "Made from ChatbotX",
+      "possiblySame": "May be the same as a change made from ChatbotX around this time.",
+      "vendorType": "The network's own name: {code}",
+      "tool": {
+        "web": "Ads website",
+        "api": "API",
+        "mobile": "Mobile app",
+        "script": "Script",
+        "rule": "Automated rule",
+        "bulk": "Bulk upload",
+        "recommendation": "Recommendation"
+      },
+      "kind": {
+        "created": "Created",
+        "deleted": "Deleted",
+        "status": "Status changed",
+        "budget": "Budget changed",
+        "name": "Name changed",
+        "schedule": "Schedule changed",
+        "bid": "Bid changed",
+        "targeting": "Targeting changed",
+        "creative": "Ad content changed",
+        "reviewApproved": "Ad approved",
+        "reviewDeclined": "Ad not approved",
+        "account": "Ad account changed",
+        "billing": "Payment or billing",
+        "audience": "Audience changed",
+        "other": "Other change"
+      },
+      "unavailable": {
+        "notConnected": "This network is not connected.",
+        "reconnectRequired": "Reconnect this network to see its history.",
+        "permissionMissing": "The connection has no permission to read the history.",
+        "throttled": "The network is limiting requests. Try again in a moment.",
+        "providerUnavailable": "The network could not be reached. Try again."
+      },
+      "description": "Changes made through ChatbotX, plus what the ad network reports for the last {days} days (it may include the same change twice)."
     }
   },
   "googleSheets": {

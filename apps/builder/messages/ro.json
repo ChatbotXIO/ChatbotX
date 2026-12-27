@@ -2141,6 +2141,49 @@
       "reason": {
         "limit": "A depășit o limită în acel moment, de exemplu prea multe modificări într-un timp scurt sau o sumă pe care rețeaua de reclame nu o permite."
       }
+    },
+    "networkHistory": {
+      "peopleHidden": "Numele sunt ascunse. Doar administratorii spațiului de lucru văd cine a făcut o modificare.",
+      "partial": "Au fost prea multe modificări de citit deodată, deci unele lipsesc.",
+      "originUnknown": "Autor necunoscut: rețeaua nu spune dacă modificarea a fost făcută din ChatbotX.",
+      "fromNetwork": "Raportat de rețea",
+      "fromChatbotX": "Făcut din ChatbotX",
+      "possiblySame": "Poate fi aceeași modificare ca una făcută din ChatbotX în acest moment.",
+      "vendorType": "Numele propriu al rețelei: {code}",
+      "tool": {
+        "web": "Site de reclame",
+        "api": "API",
+        "mobile": "Aplicație mobilă",
+        "script": "Script",
+        "rule": "Regulă automată",
+        "bulk": "Încărcare în masă",
+        "recommendation": "Recomandare"
+      },
+      "kind": {
+        "created": "Creat",
+        "deleted": "Șters",
+        "status": "Stare modificată",
+        "budget": "Buget modificat",
+        "name": "Nume modificat",
+        "schedule": "Program modificat",
+        "bid": "Ofertă modificată",
+        "targeting": "Țintire modificată",
+        "creative": "Conținut reclamă modificat",
+        "reviewApproved": "Reclamă aprobată",
+        "reviewDeclined": "Reclamă neaprobată",
+        "account": "Cont de reclame modificat",
+        "billing": "Plată sau facturare",
+        "audience": "Audiență modificată",
+        "other": "Altă modificare"
+      },
+      "unavailable": {
+        "notConnected": "Această rețea nu este conectată.",
+        "reconnectRequired": "Reconectează această rețea pentru a vedea istoricul.",
+        "permissionMissing": "Conexiunea nu are permisiunea de a citi istoricul.",
+        "throttled": "Rețeaua limitează cererile. Încearcă din nou în scurt timp.",
+        "providerUnavailable": "Rețeaua nu a putut fi contactată. Încearcă din nou."
+      },
+      "description": "Modificări făcute prin ChatbotX, plus ce raportează rețeaua de reclame pentru ultimele {days} zile (aceeași modificare poate apărea de două ori)."
     }
   },
   "googleSheets": {
