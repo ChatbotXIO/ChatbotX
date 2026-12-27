@@ -23,7 +23,7 @@ import {
 } from "./committed-exposure"
 import type { EntityChangeCode } from "./entity-change-schema"
 import type { EntityStatusCode } from "./schema"
-import type { SpendGuardSettings } from "./spend-guard"
+import { maximumOf, type SpendGuardSettings } from "./spend-guard"
 import { getSpendGuardRails, guardSettingsOf } from "./spend-guard-rails-read"
 
 /**
@@ -211,7 +211,13 @@ type TargetsRead =
       kind: "ok"
       resources: BudgetResource[]
     }
-  | { kind: "refused"; code: GuardRefusalCode; retryAfterSeconds?: number }
+  | {
+      kind: "refused"
+      code: GuardRefusalCode
+      retryAfterSeconds?: number
+      /** For `inventoryUnavailable`: the object was never synced, or it is known but stale or incomplete. */
+      inventory?: "missing" | "stale"
+    }
 
 const refusalOfLiveRead = (code: string): GuardRefusalCode => {
   if (
@@ -279,7 +285,11 @@ async function newlyOnResourcesOf(input: {
     input.ids.some((id) => !seen.has(id)) ||
     targets.some((target) => !isRecentlySeen(target, evidenceSince))
   ) {
-    return { kind: "refused", code: "inventoryUnavailable" }
+    return {
+      kind: "refused",
+      code: "inventoryUnavailable",
+      inventory: targets.length === 0 ? "missing" : "stale",
+    }
   }
   const liveRead = await liveBudgetsOf({
     workspaceId: input.workspaceId,
@@ -334,7 +344,11 @@ async function newlyOnResourcesOf(input: {
       campaignKeys: holdsNoBudget.map((campaign) => campaign.key),
     })
     if (adSets.some((adSet) => !isRecentlySeen(adSet, evidenceSince))) {
-      return { kind: "refused", code: "inventoryUnavailable" }
+      return {
+        kind: "refused",
+        code: "inventoryUnavailable",
+        inventory: "stale",
+      }
     }
     // The ad sets that turn on with it are read as they are NOW (Meta), like the campaign itself.
     const onAdSets = adSets.filter((adSet) => isOn(input.network, adSet))
@@ -364,7 +378,11 @@ async function newlyOnResourcesOf(input: {
     keys: [...new Set(targets.map((target) => target.campaignKey))],
   })
   if (parents.some((parent) => !isRecentlySeen(parent, evidenceSince))) {
-    return { kind: "refused", code: "inventoryUnavailable" }
+    return {
+      kind: "refused",
+      code: "inventoryUnavailable",
+      inventory: "stale",
+    }
   }
   const parentsWithBudget = new Set(
     parents.flatMap((parent) =>
@@ -442,7 +460,11 @@ export async function guardPublish(input: {
   const accountKey = DIGITS_ONLY.test(input.adAccountKey)
     ? `act_${input.adAccountKey}`
     : input.adAccountKey
-  const read = await readPublishedAdSet(input.workspaceId, input.adSetId)
+  const read = await readPublishedObject(
+    input.workspaceId,
+    "adSet",
+    input.adSetId,
+  )
   if (read.kind === "refused") {
     return read
   }
@@ -486,7 +508,6 @@ export async function guardPublish(input: {
   }
   // Publishing switches the whole campaign on: its own budget (campaign budget
   // optimization) or every ad set of it that is on, plus the wizard's ad set.
-  // A campaign the sync has not seen yet is judged by the wizard's ad set alone.
   const campaign = await newlyOnResourcesOf({
     workspaceId: input.workspaceId,
     network: "meta",
@@ -497,7 +518,50 @@ export async function guardPublish(input: {
   if (campaign.kind === "refused" && campaign.code !== "inventoryUnavailable") {
     return campaign
   }
-  const resources = campaign.kind === "ok" ? [...campaign.resources] : []
+  const hasMaximum =
+    Object.keys((await getSpendGuardRails(input.workspaceId)).maximums).length >
+    0
+  let resources: BudgetResource[] = []
+  if (campaign.kind === "ok") {
+    resources = [...campaign.resources]
+  } else if (campaign.inventory === "stale") {
+    // Known but stale or incomplete: with a maximum set that is no evidence.
+    if (hasMaximum) {
+      return { kind: "refused", code: "inventoryUnavailable" }
+    }
+  } else {
+    // Never synced: read the campaign as Meta shows it now.
+    const live = await readPublishedObject(
+      input.workspaceId,
+      "campaign",
+      input.campaignId,
+    )
+    if (live.kind === "refused") {
+      return live
+    }
+    if (live.live === null) {
+      if (hasMaximum) {
+        return { kind: "refused", code: "inventoryUnavailable" }
+      }
+    } else if (live.live.budget) {
+      const daily = dailyEquivalent({
+        decimals: live.live.decimals,
+        period: live.live.budget.period,
+        amount: live.live.budget.amount,
+        daysLeft: live.live.daysLeft,
+        spent: live.live.spent,
+      })
+      resources.push({
+        network: "meta",
+        adAccountKey: accountKey,
+        resourceKey: `campaign:${input.campaignId}`,
+        currency: live.live.currency.toUpperCase(),
+        decimals: live.live.decimals,
+        dailyMinor: daily.kind === "ok" ? daily.minor : null,
+        contributors: [input.adSetId],
+      })
+    }
+  }
   const holdsBudget = resources.some((resource) =>
     resource.resourceKey.startsWith("campaign:"),
   )
@@ -522,10 +586,11 @@ export async function guardPublish(input: {
   })
 }
 
-/** What the network says of the published ad set now; an ad set it cannot resolve yet (just created, not synced) is `live: null`, any other refusal refuses the publish. */
-async function readPublishedAdSet(
+/** What the network says of a published object now; an ad set it cannot resolve yet (just created, not synced) is `live: null`, any other refusal refuses the publish. */
+async function readPublishedObject(
   workspaceId: string,
-  adSetId: string,
+  level: "campaign" | "adSet",
+  id: string,
 ): Promise<
   | { kind: "ok"; live: AdsEntityLive | null }
   | { kind: "refused"; code: GuardRefusalCode }
@@ -534,7 +599,7 @@ async function readPublishedAdSet(
   if (!reader) {
     return { kind: "ok", live: null }
   }
-  const read = await reader({ workspaceId, level: "adSet", id: adSetId })
+  const read = await reader({ workspaceId, level, id })
   if (read.state === "ok") {
     return { kind: "ok", live: read.live }
   }
@@ -807,25 +872,31 @@ export type RaiseCheck = {
   currency: string
   decimals: number
   holder: "self" | "campaign"
+  /** The ad account the live read named (`act_...`). */
+  adAccountKey: string
+  /** The object's own switch as the network said it in the live read of this change; null when it did not say. */
+  liveStatus: string | null
   current: RaiseProposal | null
   proposed: RaiseProposal
 }
 
-/** The resource a raise puts more money on; null when it is not a raise of something that is on. */
+/**
+ * The resource a raise puts more money on. Null when it is not a raise, or the
+ * object is off. Whether it is on is taken from the network's own answer (the
+ * live read of the change), else from a counted ledger row, else from a recent
+ * inventory row; when none can say and a maximum is set the raise is refused
+ * (`inventoryUnavailable`), never let through unjudged.
+ */
 async function raiseResourceOf(
   check: RaiseCheck,
-): Promise<BudgetResource | null> {
+  settings: SpendGuardSettings,
+): Promise<
+  | { kind: "none" }
+  | { kind: "refused"; code: "inventoryUnavailable" }
+  | { kind: "resource"; resource: BudgetResource }
+> {
   if (!ON_CONFIGURED_STATUSES[check.network]) {
-    return null
-  }
-  const [object] = await adsExposureRepository.findBudgetObjects({
-    workspaceId: check.workspaceId,
-    network: check.network,
-    level: check.level,
-    keys: [check.id],
-  })
-  if (!(object && isOn(check.network, object))) {
-    return null
+    return { kind: "none" }
   }
   const dailyOf = (proposal: RaiseProposal) =>
     dailyEquivalent({ decimals: check.decimals, ...proposal })
@@ -833,27 +904,69 @@ async function raiseResourceOf(
   const current: DailyEquivalent = check.current
     ? dailyOf(check.current)
     : { kind: "none" }
-  if (proposed.kind === "none") {
-    return null
-  }
   if (
-    proposed.kind === "ok" &&
-    current.kind === "ok" &&
-    proposed.minor <= current.minor
+    proposed.kind === "none" ||
+    (proposed.kind === "ok" &&
+      current.kind === "ok" &&
+      proposed.minor <= current.minor)
   ) {
-    return null
+    return { kind: "none" }
+  }
+  const [object] = await adsExposureRepository.findBudgetObjects({
+    workspaceId: check.workspaceId,
+    network: check.network,
+    level: check.level,
+    keys: [check.id],
+  })
+  const ownKey = `${check.level === "campaign" ? "campaign" : "adSet"}:${check.id}`
+  let resourceKey: string | null = ownKey
+  if (check.holder === "campaign") {
+    resourceKey = object ? `campaign:${object.campaignKey}` : null
+  }
+  const limited = maximumOf(settings, check.currency, check.decimals) !== "none"
+  const unavailable = limited
+    ? ({ kind: "refused", code: "inventoryUnavailable" } as const)
+    : ({ kind: "none" } as const)
+  if (resourceKey === null) {
+    return unavailable
+  }
+  const isRecent =
+    object !== undefined &&
+    isRecentlySeen(object, Date.now() - INVENTORY_EVIDENCE_MAX_AGE_MS)
+  let isOnNow: boolean | null = null
+  if (check.liveStatus !== null) {
+    isOnNow = (ON_CONFIGURED_STATUSES[check.network] ?? []).includes(
+      check.liveStatus,
+    )
+  } else if (
+    await adsCommitmentRepository.hasCounted({
+      workspaceId: check.workspaceId,
+      network: check.network,
+      adAccountKey: check.adAccountKey,
+      resourceKey: ownKey,
+    })
+  ) {
+    isOnNow = true
+  } else if (object && isRecent) {
+    isOnNow = isOn(check.network, object)
+  }
+  if (isOnNow === null) {
+    return unavailable
+  }
+  if (!isOnNow) {
+    return { kind: "none" }
   }
   return {
-    network: object.network,
-    adAccountKey: object.adAccountKey,
-    resourceKey:
-      check.holder === "self"
-        ? resourceKeyOf(object)
-        : `campaign:${object.campaignKey}`,
-    currency: check.currency.toUpperCase(),
-    decimals: check.decimals,
-    dailyMinor: proposed.kind === "ok" ? proposed.minor : null,
-    contributors: [check.id],
+    kind: "resource",
+    resource: {
+      network: check.network,
+      adAccountKey: check.adAccountKey,
+      resourceKey,
+      currency: check.currency.toUpperCase(),
+      decimals: check.decimals,
+      dailyMinor: proposed.kind === "ok" ? proposed.minor : null,
+      contributors: [check.id],
+    },
   }
 }
 
@@ -862,11 +975,15 @@ export async function checkRaise(
   check: RaiseCheck,
   now: Date = new Date(),
 ): Promise<EntityChangeCode | null> {
-  const resource = await raiseResourceOf(check)
-  if (!resource) {
+  const settings = await loadGuardSettings(check.workspaceId)
+  const found = await raiseResourceOf(check, settings)
+  if (found.kind === "refused") {
+    return found.code
+  }
+  if (found.kind === "none") {
     return null
   }
-  const settings = await loadGuardSettings(check.workspaceId)
+  const { resource } = found
   const outcome = await adsCommitmentRepository.withSpendLock(
     check.workspaceId,
     (client) =>
@@ -895,11 +1012,15 @@ export async function countRaise(
   | { kind: "refused"; code: EntityChangeCode }
   | { kind: "counted"; guard: Extract<ActivationGuard, { kind: "proceed" }> }
 > {
-  const resource = await raiseResourceOf(check)
-  if (!resource) {
+  const settings = await loadGuardSettings(check.workspaceId)
+  const found = await raiseResourceOf(check, settings)
+  if (found.kind === "refused") {
+    return found
+  }
+  if (found.kind === "none") {
     return { kind: "counted", guard: { kind: "proceed", counted: [] } }
   }
-  const settings = await loadGuardSettings(check.workspaceId)
+  const { resource } = found
   const outcome = await adsCommitmentRepository.withSpendLock(
     check.workspaceId,
     async (client) => {

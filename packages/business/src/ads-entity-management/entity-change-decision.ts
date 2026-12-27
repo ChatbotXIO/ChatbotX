@@ -254,6 +254,8 @@ function scheduleRaise(
     currency: live.currency,
     decimals: live.decimals,
     holder: live.budget === null ? "campaign" : "self",
+    adAccountKey: live.adAccountId,
+    liveStatus: live.configuredStatus,
     current: { ...base, daysLeft: daysLeftOf(startMs, endMs) },
     proposed: {
       ...base,
@@ -392,6 +394,8 @@ export async function evaluateChange(
           currency: live.currency,
           decimals,
           holder: "self",
+          adAccountKey: live.adAccountId,
+          liveStatus: live.configuredStatus,
           current,
           proposed: { ...current, amount: target },
         },

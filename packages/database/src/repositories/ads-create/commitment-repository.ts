@@ -314,6 +314,32 @@ export const adsCommitmentRepository = {
       )
   },
 
+  /** True when the resource has a `counted` row that is not released: something turned it on through this product. */
+  async hasCounted(
+    input: {
+      workspaceId: string
+      network: string
+      adAccountKey: string
+      resourceKey: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: adsSpendCommitmentModel.id })
+      .from(adsSpendCommitmentModel)
+      .where(
+        and(
+          eq(adsSpendCommitmentModel.workspaceId, input.workspaceId),
+          eq(adsSpendCommitmentModel.network, input.network),
+          eq(adsSpendCommitmentModel.adAccountKey, input.adAccountKey),
+          eq(adsSpendCommitmentModel.resourceKey, input.resourceKey),
+          eq(adsSpendCommitmentModel.state, "counted"),
+        ),
+      )
+      .limit(1)
+    return Boolean(row)
+  },
+
   /** What still counts: not released, committed at or after `since`. */
   async listWindow(
     client: DatabaseClient,

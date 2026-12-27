@@ -669,6 +669,19 @@ describe.skipIf(!realDatabaseUrl())("ads create ledger", () => {
   })
 
   describe("the outbox", () => {
+    /** The sweep takes whatever is due in the whole database (other suites' requests too, 50 at a time): sweep until this request was handed over. */
+    const sweepUntilDispatched = async (
+      requestId: string,
+      dispatchCount: number,
+    ) => {
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        await dispatchDueCreateRequests()
+        if ((await requestOf(requestId))?.dispatchCount === dispatchCount) {
+          return
+        }
+      }
+    }
+
     test("a crash before the queue add is covered by the sweep; a lost add is retried after the window", async () => {
       const { workspaceId, userId } = await seed()
       add.mockRejectedValueOnce(new Error("queue down"))
@@ -685,7 +698,7 @@ describe.skipIf(!realDatabaseUrl())("ads create ledger", () => {
         .update(adsCreateRequestModel)
         .set({ dispatchedAt: sql`CURRENT_TIMESTAMP - interval '3 minutes'` })
         .where(eq(adsCreateRequestModel.id, requestId))
-      await dispatchDueCreateRequests()
+      await sweepUntilDispatched(requestId, 2)
       expect((await requestOf(requestId))?.dispatchCount).toBe(2)
       expect(add).toHaveBeenCalledWith(
         "run",
@@ -706,7 +719,7 @@ describe.skipIf(!realDatabaseUrl())("ads create ledger", () => {
         .where(eq(adsCreateRequestModel.id, requestId))
       add.mockClear()
 
-      await dispatchDueCreateRequests()
+      await sweepUntilDispatched(requestId, 1)
 
       expect((await requestOf(requestId))?.dispatchCount).toBe(1)
       expect(add).toHaveBeenCalledWith(
