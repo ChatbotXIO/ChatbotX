@@ -16,6 +16,7 @@ import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/er
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
   ATTACHMENT_UPLOAD_INVALID_CODE,
+  adAccountNotReadyDataSchema,
   attachmentUploadInvalidDataSchema,
   broadcastPlanLimitDataSchema,
   CHANNEL_POST_SHARE_REFUSED_CODE,
@@ -178,6 +179,8 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "mediaJobInProgress",
   // The ad network that needs a reconnect: `data.network`.
   "adsReconnectRequired",
+  // The ad account state that stops a create or retry: `data.reason`.
+  "adAccountNotReady",
   "aiVideoDailyLimit",
   "aiVideoDisabled",
   "aiVideoNotConnected",
@@ -2547,6 +2550,14 @@ const messagingAdsReconnectRequired = {
   status: 409,
 }
 
+/** Checked before the first Meta write of a create or retry, so nothing is half-created. `data.reason` is `ads.getCampaignAdAccountDetails`'s `blocker`. */
+const adAccountNotReady = {
+  message:
+    "The ad account cannot run ads right now (disabled, unsettled, in review, closed or without a payment method): fix it in Meta, then try again.",
+  status: 422,
+  data: adAccountNotReadyDataSchema,
+}
+
 const messagingAdInvalidRequest = {
   message: "The request is not valid for this channel or media.",
   status: 400,
@@ -2608,10 +2619,17 @@ const adsReconnectRequired = {
   data: z.object({ network: z.string() }),
 }
 
+/** Creating the campaign itself (not the uploads that share the base set) also checks the ad account. */
+export const possibleErrorsOnCreatingMessagingAdCampaign = {
+  ...possibleErrorsOnCreatingMessagingAd,
+  adAccountNotReady,
+} satisfies ErrorMap
+
 /** Retry re-runs channel-asset resolution and media preflight, so it can fail like create. A partnership ad's retry calls Meta with the permission it needs. */
 export const possibleErrorsOnRetryingMessagingAd = {
   ...possibleErrorsOnChangingMessagingAd,
   adsReconnectRequired,
+  adAccountNotReady,
   invalidRequest: messagingAdInvalidRequest,
   messagingAdPageMissing:
     possibleErrorsOnCreatingMessagingAd.messagingAdPageMissing,
@@ -2647,6 +2665,7 @@ export const possibleErrorsOnCreatingPartnershipAd = {
   ...possibleErrorsOnCreatingResource,
   notFound,
   ...partnershipAdsErrors,
+  adAccountNotReady,
   partnershipContentNotAdvertisable: {
     message: "Meta does not allow this creator post to be used in an ad.",
     status: 422,

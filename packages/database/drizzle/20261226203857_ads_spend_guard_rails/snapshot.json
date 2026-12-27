@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fcd9e783-df87-46fc-9090-e412e46158db",
+  "prevIds": [
+    "c7682960-a01d-4239-b7f5-cd25069131f0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsSettings",
+        "spendWarningRatio"
+      ],
+      "writes": [
+        "s|col|public.AdsSettings.spendWarningRatio",
+        "n|col|public.AdsSettings.spendWarningRatio",
+        "e|col|public.AdsSettings.spendWarningRatio"
+      ],
+      "reads": [
+        "n|tbl|public.AdsSettings",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsSettings",
+        "spendMaximums"
+      ],
+      "writes": [
+        "s|col|public.AdsSettings.spendMaximums",
+        "n|col|public.AdsSettings.spendMaximums",
+        "e|col|public.AdsSettings.spendMaximums"
+      ],
+      "reads": [
+        "n|tbl|public.AdsSettings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsSettings",
+        "name": "spendWarningRatio",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsSettings",
+        "name": "spendMaximums",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

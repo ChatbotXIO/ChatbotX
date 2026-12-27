@@ -1,56 +1,26 @@
+import { db } from "@chatbotx.io/database/client"
 import type {
   AdvertisingNetwork,
   AdvertisingSyncErrorCategory,
 } from "@chatbotx.io/database/partials"
 import {
+  adsAttentionGateRepository,
   advertisingInventoryRepository,
   advertisingSyncRepository,
+  type InventoryPassInput,
+  type InventoryPassResult,
   type RunOutcome,
   type SyncJobSettlement,
 } from "@chatbotx.io/database/repositories"
+import { withLocalStatementTimeout } from "@chatbotx.io/database/statement-timeout"
+import { recordInventoryPassAttention } from "../ads-attention/inventory-pass"
+import { drainPendingChanges } from "../ads-attention/writer"
 import { logger } from "../logger"
 import { ADS_INVENTORY_ADAPTERS } from "./adapters"
-import { forgetConsumerCounts } from "./credential-scope"
-import { resolveSyncCredentials } from "./enabled-networks"
 import { getNextSyncAfterFailure, getNextSyncAfterSuccess } from "./next-run"
 import { getCurrentCadence } from "./planning"
-import { type ReadFailure, RunSupersededError } from "./types"
-
-/** A connection problem ends the account's access paths until discovery finds them again. */
-const ACCESS_LOST_CATEGORIES: ReadonlySet<AdvertisingSyncErrorCategory> =
-  new Set(["reconnectRequired", "notConnected"])
-
-/** How the account's own failure is settled: a closed gate is "later" (nothing failed), the rest fail the run and its jobs. */
-function buildFailureSettlement(input: {
-  failure: ReadFailure
-  attempts: number
-  now: Date
-}): {
-  outcome: RunOutcome
-  jobSettlement: SyncJobSettlement
-  lostAccessCategory: AdvertisingSyncErrorCategory | null
-} {
-  const { failure } = input
-  const nextSyncAt = getNextSyncAfterFailure(input)
-  if (failure.category === "throttled") {
-    return {
-      outcome: {
-        kind: "later",
-        nextSyncAt,
-        waitReason: failure.waitReason ?? null,
-      },
-      jobSettlement: { status: "requeued" },
-      lostAccessCategory: null,
-    }
-  }
-  return {
-    outcome: { kind: "failure", category: failure.category, nextSyncAt },
-    jobSettlement: { status: "failed", errorCategory: failure.category },
-    lostAccessCategory: ACCESS_LOST_CATEGORIES.has(failure.category)
-      ? failure.category
-      : null,
-  }
-}
+import { buildFailureSettlement, resolveRunCredential } from "./run-support"
+import { RunSupersededError } from "./types"
 
 /**
  * The cadence a pass that read the account sets: replanned against the CURRENT
@@ -81,6 +51,72 @@ async function replanCadenceOrKeepStored(input: {
   }
 }
 
+/** Waiting attention changes the run applies itself after its pass; the rest is the health scanner's. */
+const ATTENTION_DRAIN_BUDGET_MS = 30_000
+
+/**
+ * Writes the pass and, in the SAME transaction under the account's gate
+ * (fenced by the claim like the write), records what it means for the
+ * account's attention items: object changes waiting to be applied in bounded
+ * transactions, and the inventory's billing contribution.
+ */
+async function applyPassWithAttention(
+  pass: InventoryPassInput,
+): Promise<InventoryPassResult> {
+  return await db.transaction(async (tx) => {
+    await adsAttentionGateRepository.lockAccountGateById(
+      pass.advertisingAccountId,
+      tx,
+    )
+    const applyResult = await advertisingSyncRepository.applyInventoryPass(
+      pass,
+      tx,
+    )
+    if (applyResult.applied) {
+      // The attention part of the pass is bounded on its own: its statements are index probes and lookups by key.
+      await withLocalStatementTimeout(tx, "10s", () =>
+        recordInventoryPassAttention(tx, {
+          accountKey: applyResult.accountKey,
+          advertisingAccountId: pass.advertisingAccountId,
+          isComplete: pass.isComplete,
+          rowsByLevel: {
+            campaign: pass.campaigns,
+            adSet: pass.adSets,
+            ad: pass.ads,
+          },
+          storedKeys: applyResult.storedKeys,
+          unstoredKeys: applyResult.unstoredKeys,
+          tombstonedKeys: applyResult.tombstonedKeys,
+          now: pass.now,
+        }),
+      )
+    }
+    return applyResult
+  })
+}
+
+/** Applies the pass's waiting attention changes for a bounded time; a failure only logs (the health scanner applies the rest). */
+async function drainAttentionChanges(
+  applyResult: Extract<InventoryPassResult, { applied: true }>,
+  advertisingAccountId: string,
+): Promise<void> {
+  try {
+    await drainPendingChanges(
+      applyResult.accountKey,
+      Date.now() + ATTENTION_DRAIN_BUDGET_MS,
+    )
+  } catch (err) {
+    logger.warn(
+      {
+        err,
+        workspaceId: applyResult.accountKey.workspaceId,
+        advertisingAccountId,
+      },
+      "Ads attention changes were not applied; the health scanner applies them",
+    )
+  }
+}
+
 /**
  * One inventory pass of one ad account, for the queued pass `queueToken`
  * names. Fenced end to end: only the job holding the queued token can take the
@@ -102,38 +138,20 @@ export async function runInventory(input: {
   if (!account) {
     return false
   }
-  const credentialId = (await resolveSyncCredentials(workspaceId)).get(
-    account.network,
-  )
-  if (credentialId && account.credentialId !== credentialId) {
-    // The workspace reads through another credential now (one was saved or removed): the
-    // account counts against that one from here on, and both counts are read again.
-    await advertisingInventoryRepository.setAccountCredential({
-      workspaceId,
-      id: advertisingAccountId,
-      credentialId,
-    })
-    await forgetConsumerCounts(
-      [account.credentialId, credentialId].flatMap((id) =>
-        id ? [{ network: account.network, credentialId: id }] : [],
-      ),
-    )
-  }
+  const credentialId = await resolveRunCredential({
+    workspaceId,
+    account,
+    kind: "inventory",
+    queueToken,
+  })
   if (!credentialId) {
-    // Nobody will run what was asked while the sync is off for this network: the pass is retired
-    // (its token dropped, so resumed work gets a fresh pass and queue job id) and its jobs cancelled.
-    await advertisingSyncRepository.retirePass({
-      workspaceId,
-      advertisingAccountId,
-      queueToken,
-      now: new Date(),
-    })
     return false
   }
   const claimToken = crypto.randomUUID()
   const startedAt = new Date()
   const claimedRun = await advertisingSyncRepository.claimRun({
     advertisingAccountId,
+    kind: "inventory",
     queueToken,
     claimToken,
     now: startedAt,
@@ -144,6 +162,7 @@ export async function runInventory(input: {
   const claimedPass = {
     workspaceId,
     advertisingAccountId,
+    kind: "inventory" as const,
     claimToken,
     generation: claimedRun.generation,
   }
@@ -200,6 +219,8 @@ export async function runInventory(input: {
       workspaceId,
       accountIds: [advertisingAccountId],
     })
+    // The pass observes the network from here on: the sync fence compares writes against this time.
+    const observedAt = new Date()
     const inventoryRead = await ADS_INVENTORY_ADAPTERS[
       account.network
     ].readInventory({
@@ -214,6 +235,7 @@ export async function runInventory(input: {
       credentialId,
       accountKey: account.accountKey,
       currency: account.currency,
+      timezone: account.timezone,
       jobClass: "inventory",
       heartbeat,
     })
@@ -235,13 +257,15 @@ export async function runInventory(input: {
       )
       return true
     }
-    const applyResult = await advertisingSyncRepository.applyInventoryPass({
+    const applyResult = await applyPassWithAttention({
       ...claimedPass,
       now,
+      observedAt,
       isComplete: inventoryRead.outcome === "complete",
       campaigns: inventoryRead.campaigns,
       adSets: inventoryRead.adSets,
       ads: inventoryRead.ads,
+      unreadFields: inventoryRead.unreadFields,
     })
     if (!applyResult.applied) {
       // The claim was taken over: the successor owns the row and its jobs.
@@ -270,13 +294,14 @@ export async function runInventory(input: {
         { kind: "partial", objectCount, nextSyncAt, cadenceMinutes },
         { status: "failed", errorCategory: "tooLarge", objectCount },
       )
-      return true
+    } else {
+      await settleClaimedRun(
+        now,
+        { kind: "success", objectCount, nextSyncAt, cadenceMinutes },
+        { status: "succeeded", objectCount },
+      )
     }
-    await settleClaimedRun(
-      now,
-      { kind: "success", objectCount, nextSyncAt, cadenceMinutes },
-      { status: "succeeded", objectCount },
-    )
+    await drainAttentionChanges(applyResult, advertisingAccountId)
     return true
   } catch (err) {
     if (err instanceof RunSupersededError) {

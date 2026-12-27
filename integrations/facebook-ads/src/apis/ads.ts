@@ -22,6 +22,7 @@ import type { CreateAdInput, MetaAd } from "../messaging-ads/types"
 import { adReviewFeedbackSchema, issuesInfoSchema } from "./ad-entities"
 
 const AD_FIELDS = "id,name,status,effective_status"
+const AD_FIELDS_WITH_PARENTS = `${AD_FIELDS},campaign{id,name},adset{id,name}`
 
 const adSchema = z.object({
   id: z.string().trim().min(1),
@@ -29,6 +30,14 @@ const adSchema = z.object({
   status: z.string().optional(),
   effective_status: z.string().optional(),
 })
+
+const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
+
+const adWithParentsSchema = adSchema.extend({
+  campaign: idNameSchema.optional(),
+  adset: idNameSchema.optional(),
+})
+type AdWithParents = z.infer<typeof adWithParentsSchema>
 
 /** Meta CREATE endpoints return ONLY `{ id }` — never require name/status here. */
 const createResponseSchema = z.object({ id: z.string().trim().min(1) })
@@ -90,23 +99,25 @@ export function listAdsByIds(input: {
   accessToken: string
   adAccountId: string
   adIds: string[]
+  /** Also read each ad's campaign and ad set (id and name): a report that has no insights row to take them from (its numbers are stored) needs them. */
+  withParents?: boolean
   /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
-}): Promise<MetaAd[]> {
-  const { accessToken, adAccountId, adIds, shouldStop } = input
+}): Promise<AdWithParents[]> {
+  const { accessToken, adAccountId, adIds, shouldStop, withParents } = input
   if (adIds.length === 0) {
     return Promise.resolve([])
   }
   const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/ads`
 
   return rescue(endpoint, async () => {
-    const ads: MetaAd[] = []
+    const ads: AdWithParents[] = []
     for (let i = 0; i < adIds.length; i += ID_FILTER_CHUNK) {
       const chunk = adIds.slice(i, i + ID_FILTER_CHUNK)
       const rows = await fetchAllPages<unknown>(
         endpoint,
         {
-          fields: AD_FIELDS,
+          fields: withParents ? AD_FIELDS_WITH_PARENTS : AD_FIELDS,
           filtering: JSON.stringify([
             { field: "id", operator: "IN", value: chunk },
           ]),
@@ -116,7 +127,7 @@ export function listAdsByIds(input: {
         },
         { shouldStop },
       )
-      ads.push(...rows.map((row) => adSchema.parse(row)))
+      ads.push(...rows.map((row) => adWithParentsSchema.parse(row)))
     }
     return ads
   })
@@ -124,8 +135,6 @@ export function listAdsByIds(input: {
 
 const ACCOUNT_AD_FIELDS =
   "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name}"
-
-const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
 
 const accountAdSchema = adSchema.extend({
   campaign: idNameSchema.optional(),

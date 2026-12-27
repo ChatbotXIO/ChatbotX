@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { changeFake, resetAdsChangeFake } from "./helpers/ads-change-fake"
 import { resetAdsReportMocks } from "./helpers/ads-report-harness"
 
 // ---------------------------------------------------------------------------
@@ -30,6 +31,18 @@ vi.mock("../src/ads-analytics/tiktok-network-adapter", () => ({
     readLevel: vi.fn(),
   },
 }))
+vi.mock(
+  "@chatbotx.io/database/repositories/ads-change",
+  async () => (await import("./helpers/ads-change-fake")).adsChangeModule,
+)
+vi.mock("../src/ads-entity-management/inventory-record", async () => ({
+  recordStatusInInventory: (await import("./helpers/ads-change-fake"))
+    .recordInInventory,
+}))
+vi.mock(
+  "../src/ads-sync/service",
+  async () => (await import("./helpers/ads-change-fake")).adsSyncServiceModule,
+)
 vi.mock("../src/audit/service", () => ({
   auditService: { record: google.audit },
 }))
@@ -53,6 +66,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => {
       typeof import("@chatbotx.io/database/repositories")
     >()),
     conversionEventRepository: { findIntegrationsByInboxIds: fakes.inboxes },
+    ...(await import("./helpers/ads-report-harness")).insightReadsModule,
     workspaceRepository: { listTimezones: fakes.workspaceTimezones },
   }
 })
@@ -87,6 +101,7 @@ import { AuthException } from "@chatbotx.io/sdk"
 import { mutationGenerationOf } from "../src/ads-analytics/mutation-generation"
 import {
   getAdsEntityRecommendations,
+  recoverAdsChangeRequests,
   updateAdsEntityStatus,
 } from "../src/ads-entity-management"
 import { reserveObjectChange } from "../src/ads-entity-management/reservation"
@@ -138,7 +153,10 @@ const entityOf = (level: GoogleLevel, id: string) => ({
 const updateStatus = (
   input: Omit<Parameters<typeof updateAdsEntityStatus>[0], "workspaceId">,
 ) =>
-  updateAdsEntityStatus({ ...input, workspaceId: WORKSPACE }, { via: "token" })
+  updateAdsEntityStatus(
+    { ...input, workspaceId: WORKSPACE },
+    { via: "token", credentialId: "api-token:1" },
+  )
 
 const recommendations = (
   input: Omit<Parameters<typeof getAdsEntityRecommendations>[0], "workspaceId">,
@@ -146,6 +164,7 @@ const recommendations = (
 
 beforeEach(() => {
   resetAdsReportMocks()
+  resetAdsChangeFake()
   google.audit.mockReset().mockResolvedValue(true)
   account.statuses.campaign = new Map([
     ["11", "ENABLED"],
@@ -678,5 +697,93 @@ describe("advice", () => {
       code: "notSupported",
     })
     expect(google.runAction).not.toHaveBeenCalled()
+  })
+})
+
+describe("write foundation (Google)", () => {
+  test("two campaigns under one key are one request with a history row each, and the key replays", async () => {
+    const input = {
+      network: "google",
+      level: "campaign",
+      ids: ["11", "12"],
+      status: "paused",
+    } as const
+    const answer = await updateAdsEntityStatus(
+      { ...input, workspaceId: WORKSPACE },
+      { via: "token", credentialId: "api-token:1" },
+      { idempotencyKey: "bulk-1" },
+    )
+
+    expect(answer.results.map((row) => row.outcome)).toEqual([
+      "updated",
+      "unchanged",
+    ])
+    expect(changeFake.requests).toHaveLength(1)
+    const [request] = changeFake.requests
+    expect([...(request?.rows.values() ?? [])].map((row) => row.state)).toEqual(
+      ["applied", "applied"],
+    )
+    expect(request?.rows.get(1)).toMatchObject({ code: "alreadyAtTarget" })
+    google.runAction.mockClear()
+    const replay = await updateAdsEntityStatus(
+      { ...input, workspaceId: WORKSPACE },
+      { via: "token", credentialId: "api-token:1" },
+      { idempotencyKey: "bulk-1" },
+    )
+    expect(replay.results.map((row) => row.outcome)).toEqual([
+      "updated",
+      "unchanged",
+    ])
+    expect(actionCalls("updateEntityStatus")).toEqual([])
+  })
+
+  test("a crash after the mutate: recovery reads the campaign back through Google and never mutates again", async () => {
+    google.runAction.mockImplementation((name: string, input) => {
+      const props = input.props
+      if (name === "getLevelEntities") {
+        return Promise.resolve(
+          [...account.statuses.campaign.keys()].map((id) =>
+            entityOf("campaign", id),
+          ),
+        )
+      }
+      if (name === "getEntityStatuses") {
+        return Promise.resolve(
+          Object.fromEntries(
+            (props.ids as string[]).flatMap((id) => {
+              const status = account.statuses.campaign.get(id)
+              return status ? [[id, status]] : []
+            }),
+          ),
+        )
+      }
+      for (const id of props.ids as string[]) {
+        account.statuses.campaign.set(id, props.status)
+      }
+      changeFake.failing.add("settleChanges")
+      changeFake.failing.add("finishRequestFromRows")
+      return Promise.resolve(
+        (props.ids as string[]).map((id) => ({ id, kind: "done" })),
+      )
+    })
+    await updateStatus({
+      network: "google",
+      level: "campaign",
+      ids: ["11"],
+      status: "paused",
+    })
+    changeFake.failing.clear()
+    expect(changeFake.requests[0]?.state).toBe("sending")
+    google.runAction.mockClear()
+
+    const run = await recoverAdsChangeRequests()
+
+    expect(run).toEqual({ taken: 1, closed: 1 })
+    expect(changeFake.requests[0]?.rows.get(0)).toMatchObject({
+      state: "applied",
+      code: "recovered",
+      observed: "PAUSED",
+    })
+    expect(actionCalls("updateEntityStatus")).toEqual([])
   })
 })

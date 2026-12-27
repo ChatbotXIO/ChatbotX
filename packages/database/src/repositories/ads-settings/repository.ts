@@ -11,6 +11,10 @@ export type AdsSettingsRow = {
   metaAdAccountIds: string[] | null
   /** Null: every TikTok advertiser. */
   tiktokAdvertiserIds: string[] | null
+  /** Exact decimal text; null: the default ratio. */
+  spendWarningRatio: string | null
+  /** Currency code -> largest daily budget (decimal text); null: no enforced maximum. */
+  spendMaximums: Record<string, string> | null
 }
 
 /** Only the keys that are present change; `null` clears a selection back to "all". */
@@ -27,6 +31,8 @@ export const adsSettingsRepository = {
         phoneCountMode: adsSettingsModel.phoneCountMode,
         metaAdAccountIds: adsSettingsModel.metaAdAccountIds,
         tiktokAdvertiserIds: adsSettingsModel.tiktokAdvertiserIds,
+        spendWarningRatio: adsSettingsModel.spendWarningRatio,
+        spendMaximums: adsSettingsModel.spendMaximums,
       })
       .from(adsSettingsModel)
       .where(eq(adsSettingsModel.workspaceId, workspaceId))
@@ -51,5 +57,58 @@ export const adsSettingsRepository = {
         target: adsSettingsModel.workspaceId,
         set: { ...change, updatedAt: sql`CURRENT_TIMESTAMP` },
       })
+  },
+
+  /**
+   * Changes the spend guard rails under the row's lock: a ratio (`null` returns
+   * to the default) and per-currency maximums merged into the saved map (`null`
+   * removes a currency), so two saves for different currencies never undo each
+   * other. Creates the row (default phone mode) when there is none.
+   */
+  async changeSpendGuardRails(
+    input: {
+      workspaceId: string
+      warningRatio?: string | null
+      maximums?: Record<string, string | null>
+    },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx.transaction(async (client) => {
+      await client
+        .insert(adsSettingsModel)
+        .values({
+          workspaceId: input.workspaceId,
+          phoneCountMode: DEFAULT_ADS_PHONE_COUNT_MODE,
+        })
+        .onConflictDoNothing({ target: adsSettingsModel.workspaceId })
+      const [row] = await client
+        .select({ spendMaximums: adsSettingsModel.spendMaximums })
+        .from(adsSettingsModel)
+        .where(eq(adsSettingsModel.workspaceId, input.workspaceId))
+        .for("update")
+        .limit(1)
+      const merged = { ...(row?.spendMaximums ?? {}) }
+      for (const [currency, amount] of Object.entries(input.maximums ?? {})) {
+        if (amount === null) {
+          delete merged[currency]
+        } else {
+          merged[currency] = amount
+        }
+      }
+      await client
+        .update(adsSettingsModel)
+        .set({
+          ...(input.warningRatio === undefined
+            ? {}
+            : { spendWarningRatio: input.warningRatio }),
+          ...(input.maximums === undefined
+            ? {}
+            : {
+                spendMaximums: Object.keys(merged).length > 0 ? merged : null,
+              }),
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adsSettingsModel.workspaceId, input.workspaceId))
+    })
   },
 }

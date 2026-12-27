@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumnIcon,
   ClockIcon,
   CrosshairIcon,
+  LayersIcon,
   Link2Icon,
   type LucideIcon,
   MegaphoneIcon,
@@ -29,6 +30,7 @@ type AdsNavLabelKey =
   | "ads.nav.conversions"
   | "ads.nav.connections"
   | "ads.nav.trackingLinks"
+  | "ads.nav.campaigns"
   | (typeof ADS_SOON_PAGES)[AdsSoonSlug]["labelKey"]
 
 type AdsNavGroupKey =
@@ -53,6 +55,8 @@ interface AdsMenuItemRule {
   path: string
   /** Announced, not built yet: shown with a "Soon" badge and never the first page. */
   soon?: true
+  /** A tab of another page: reachable by its URL and from that page's tabs, never listed in the sidebar (the page guard still checks this rule). */
+  tab?: true
 }
 
 interface AdsMenuGroupRule {
@@ -138,7 +142,6 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         icon: ClockIcon,
         isVisible: isAnyNetworkVisible,
       },
-      soonItem("campaigns"),
       {
         labelKey: "ads.nav.clickToMessage",
         path: "click-to-message",
@@ -192,6 +195,18 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
   },
 ]
 
+/** Pages that are tabs of a listed page: not in the sidebar, but guarded by the same rules. */
+const ADS_TAB_PAGES: readonly AdsMenuItemRule[] = [
+  {
+    labelKey: "ads.nav.campaigns",
+    path: "campaigns",
+    icon: LayersIcon,
+    // The tree of every network's campaigns, ad sets and ads: one read rule, any visible network.
+    isVisible: isAnyNetworkVisible,
+    tab: true,
+  },
+]
+
 interface AdsMenuItem {
   icon: LucideIcon
   labelKey: AdsNavLabelKey
@@ -212,6 +227,8 @@ export function buildAdsMenu(
   networksWithConnection: ReadonlySet<AdvertisingNetwork> = new Set(),
 ): {
   firstUrl: string | undefined
+  /** Every page the member may open: the sidebar's and the tabs'. */
+  pageUrls: ReadonlySet<string>
   routePrefix: string
   groups: AdsMenuGroup[]
 } {
@@ -236,8 +253,13 @@ export function buildAdsMenu(
         soon: item.soon === true,
       })),
   })).filter((group) => group.items.length > 0)
-  const firstUrl = groups
-    .flatMap((group) => group.items)
-    .find((item) => !item.soon)?.url
-  return { firstUrl, routePrefix, groups }
+  const items = groups.flatMap((group) => group.items)
+  const firstUrl = items.find((item) => !item.soon)?.url
+  const pageUrls = new Set([
+    ...items.map((item) => item.url),
+    ...ADS_TAB_PAGES.filter(
+      (item) => isItemAllowed(item) && item.isVisible(context),
+    ).map((item) => `${routePrefix}${item.path}`),
+  ])
+  return { firstUrl, pageUrls, routePrefix, groups }
 }

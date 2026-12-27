@@ -4095,10 +4095,212 @@
       "trackingLinks": "Sporingslinks"
     },
     "soon": {
-      "campaigns": "Se kampagner, annoncesæt og annoncer samlet ét sted; slå dem til eller fra, og redigér budgetter og tidsplaner.",
       "creatives": "Et bibliotek med billeder, videoer og annoncematerialer med forhåndsvisning for hver placering.",
       "audiences": "Administrer målgrupper og opret lookalike-, website- og engagementmålgrupper.",
       "automationRules": "Sæt annoncer på pause eller ændr budgetter, når et nøgletal overskrider en grænse, og få besked, når en annonce afvises eller løber tør for budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Sektioner i Annoncer",
+      "search": "Søg efter navn eller ID",
+      "caption": "Kampagner, annoncesæt og annoncer",
+      "filters": {
+        "account": "Annoncekonto",
+        "allAccounts": "Alle annoncekonti",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Ikke længere på listen"
+      },
+      "unlistedHint": "Annoncenetværket viser den ikke længere siden vores seneste synkronisering. Den kan være arkiveret eller slettet der.",
+      "cell": {
+        "noneOrNotReported": "Ikke angivet, eller ikke rapporteret af annoncenetværket ved den seneste synkronisering.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} i alt",
+        "shared": "Delt budget",
+        "sharedBy": "{count, plural, one {Delt med # kampagne} other {Delt med # kampagner}}",
+        "noEnd": "Ingen slutdato",
+        "until": "Indtil {date}",
+        "other": "Andet"
+      },
+      "column": {
+        "name": "Navn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Forbrugsgrænse",
+        "schedule": "Tidsplan",
+        "bid": "Bud",
+        "review": "Gennemgang",
+        "lastSynced": "Sidst synkroniseret"
+      },
+      "row": {
+        "expand": "Vis indholdet af {name}",
+        "collapse": "Skjul indholdet af {name}",
+        "accessLost": "adgang mistet",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det kunne ikke indlæses.",
+        "showMore": "Vis flere ({shown} af {total} {noun})"
+      },
+      "error": {
+        "title": "Listen kunne ikke indlæses",
+        "body": "Tjek din forbindelse, og prøv igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierer dine annoncer",
+        "body": "Den første synkronisering af dine annoncekonti er ikke færdig. Kampagner, annoncesæt og annoncer vises her, når den er det."
+      },
+      "empty": {
+        "title": "Ingen kampagner endnu",
+        "body": "Forbind en annoncekonto, så vises dens kampagner, annoncesæt og annoncer her efter den første synkronisering.",
+        "action": "Åbn forbindelser"
+      },
+      "attention": "Nogle annoncekonti er ikke fuldt synkroniseret, så listen kan være gammel eller ufuldstændig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "Når du åbner en række, vises alt indeni, uanset filtrene ovenfor.",
+      "review": {
+        "approved": "Godkendt",
+        "inReview": "Under gennemgang",
+        "rejected": "Afvist",
+        "limited": "Godkendt med begrænsninger"
+      },
+      "bid": {
+        "lowestCost": "Laveste pris",
+        "bidCap": "Budgrænse",
+        "costCap": "Omkostningsgrænse",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Visninger",
+        "save": "Gem den aktuelle visning…",
+        "shared": "Delte visninger",
+        "personal": "Mine visninger",
+        "showMore": "Vis flere ({shown} af {total})",
+        "loadError": "Visningerne kunne ikke indlæses. Prøv igen.",
+        "saved": "Visning gemt",
+        "renamed": "Visning omdøbt",
+        "updated": "Visning opdateret med de aktuelle indstillinger",
+        "deleted": "Visning slettet",
+        "ignored": "“{name}” blev åbnet, men en del gælder ikke længere og er justeret: {parts}.",
+        "accountGone": "Annoncekontoen {account} står ikke længere på listen (frakoblet, ikke valgt eller skjult). Intet matcher, før du ændrer filteret.",
+        "part": {
+          "level": "niveau",
+          "network": "netværk",
+          "adAccountId": "annoncekonto",
+          "status": "status",
+          "q": "søgning",
+          "sort": "sortering",
+          "direction": "sorteringsretning",
+          "columns": "kolonner"
+        },
+        "columns": {
+          "trigger": "Kolonner",
+          "label": "Viste kolonner"
+        },
+        "dialog": {
+          "saveTitle": "Gem den aktuelle visning",
+          "editTitle": "Rediger visning",
+          "description": "En visning husker det niveau, de filtre, den sortering og de kolonner, du har nu.",
+          "shared": "Del med alle, der kan se Annoncer",
+          "sharedHint": "Medlemmer, der administrerer annoncer, kan så omdøbe, opdatere eller slette den.",
+          "personalHint": "Kun du kan se denne visning."
+        },
+        "manage": {
+          "open": "Administrer visninger…",
+          "title": "Administrer visninger",
+          "description": "Omdøb, opdater eller slet dine visninger og de delte, du må ændre.",
+          "rename": "Rediger",
+          "update": "Brug de aktuelle indstillinger",
+          "readOnly": "Kun medlemmer, der administrerer annoncer, kan ændre denne visning.",
+          "sharedBadge": "Delt",
+          "personalBadge": "Personlig"
+        },
+        "delete": {
+          "title": "Slet “{name}”?",
+          "bodyShared": "Den forsvinder for alle, der kan se Annoncer.",
+          "bodyPersonal": "Visningen slettes. Listen på skærmen ændres ikke."
+        },
+        "errors": {
+          "nameTaken": "Der findes allerede en visning med dette navn på listen.",
+          "manageRequired": "Kun medlemmer, der administrerer annoncer, kan ændre en delt visning.",
+          "changed": "Nogen har ændret denne visning i mellemtiden. Listen er indlæst igen: tjek og prøv igen.",
+          "notFound": "Denne visning findes ikke længere.",
+          "generic": "Visningen kunne ikke gemmes. Prøv igen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Hvorfor kører den ikke?",
+      "triggerAria": "Hvorfor kører {name} ikke?",
+      "title": "Hvorfor kører dette ikke?",
+      "loading": "Indlæser årsager",
+      "listLabel": "Årsager, de vigtigste først",
+      "error": {
+        "title": "Årsagerne kunne ikke indlæses",
+        "body": "Noget gik galt. Prøv igen."
+      },
+      "verdict": {
+        "notDelivering": "Den vises ikke. Det har vi fundet:",
+        "noReasonFound": "Intet, vi har gemt, stopper den, så den kører muligvis. Hvis ikke, så tjek i annoncehåndtering."
+      },
+      "asOf": "Baseret på den seneste synkronisering af din annoncekonto, {date}. Der bliver ikke spurgt netværket om noget nu.",
+      "neverSynced": "Ikke synkroniseret endnu.",
+      "severity": {
+        "blocking": "Stopper visningen",
+        "warning": "Kan påvirke visningen",
+        "info": "Bemærkning"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampagne: {name}} other {Kampagne}}",
+        "adSet": "{hasName, select, yes {Annoncesæt: {name}} other {Annoncesæt}}",
+        "adGroup": "{hasName, select, yes {Annoncegruppe: {name}} other {Annoncegruppe}}",
+        "ad": "{hasName, select, yes {Annonce: {name}} other {Annonce}}",
+        "account": "{hasName, select, yes {Annoncekonto: {name}} other {Annoncekonto}}"
+      },
+      "detail": {
+        "notStarted": "Starter {date}",
+        "ended": "Sluttede {date}"
+      },
+      "reason": {
+        "deleted": "Slettet",
+        "archived": "Arkiveret",
+        "unlisted": "Vises ikke længere af netværket",
+        "switchedOff": "Slået fra",
+        "pausedAbove": "Slået fra af en kampagne eller et annoncesæt over den",
+        "childrenOff": "Alt indeni er slået fra",
+        "rejected": "Afvist i gennemgangen",
+        "inReview": "Under gennemgang",
+        "partlyApproved": "Kun delvist godkendt",
+        "hasIssues": "Netværket rapporterer et problem",
+        "billingInfoMissing": "Faktureringsoplysninger mangler",
+        "accountDisabled": "Annoncekontoen er deaktiveret",
+        "accountClosed": "Annoncekontoen er lukket",
+        "accessLost": "Vi har mistet adgangen til annoncekontoen",
+        "balanceTooLow": "Saldoen på annoncekontoen er for lav",
+        "notStarted": "Ikke startet endnu",
+        "ended": "Sluttet",
+        "budgetUsedUp": "Budgettet er brugt op",
+        "learning": "I indlæringsfasen",
+        "budgetLimited": "Budgettet begrænser, hvor ofte den vises",
+        "syncStale": "Vores kopi er muligvis forældet",
+        "noStoredDetail": "Netværket rapporterer en tilstand, vi ikke kan forklare her"
+      },
+      "action": {
+        "switchOn": "Slå den til igen, når du vil have den til at køre.",
+        "fixReview": "Åbn den i annoncehåndtering, læs årsagen til gennemgangen, ret den og send den til gennemgang igen.",
+        "waitReview": "Vent på, at netværket er færdigt med gennemgangen.",
+        "details": "Åbn den i annoncehåndtering for at se, hvad netværket rapporterer.",
+        "billing": "Tilføj en betalingsmetode i annoncehåndtering.",
+        "account": "Kontakt netværkets support, eller brug en anden annoncekonto.",
+        "balance": "Indsæt penge på annoncekontoen.",
+        "reconnect": "Tilslut annoncekontoen igen under Forbindelser.",
+        "schedule": "Ret tidsplanen i annoncehåndtering, hvis den skal køre nu.",
+        "budget": "Hæv budgettet, eller vent til næste periode.",
+        "deleted": "Den kan ikke køre igen. Opret en ny, hvis du stadig har brug for den.",
+        "archived": "Gendan den i annoncehåndtering for at køre den igen.",
+        "unlisted": "Tjek i annoncehåndtering: den kan være arkiveret eller slettet.",
+        "learning": "Undgå store ændringer, mens den lærer.",
+        "sync": "Synkroniser annoncekontoen igen, og se så efter igen."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebook begrænser adgangen til denne annoncekonto. Viser data fra {time}; de opdateres om ca. {minutes} minutter.",
         "providerUnavailable": "Facebook kunne ikke nås. Viser data fra {time}; de opdateres, når Facebook er tilgængelig igen.",
         "rateLimited": "Der er bedt om for mange rapporter for dette workspace. Viser data fra {time}; de opdateres om cirka {minutes} minutter.",
-        "someSourcesNeedReconnect": "{source} skal forbindes igen. Annoncekonti, som kun denne forbindelse kan læse, er ikke med."
+        "someSourcesNeedReconnect": "{source} skal forbindes igen. Annoncekonti, som kun denne forbindelse kan læse, er ikke med.",
+        "insightsDelayed": "Disse tal blev sidst opdateret kl. {time}. Synkroniseringen er forsinket, så de seneste dage kan ændre sig.",
+        "insightsDelayedUnknown": "Disse tal kan stadig ændre sig: de seneste uger er endnu ikke læst helt igen fra netværket.",
+        "reachUnavailable": "Rækkevidde og frekvens kunne ikke læses lige nu. De øvrige tal er upåvirkede."
       },
       "states": {
         "notConnected": {
@@ -4843,6 +5048,100 @@
         "noText": "Annoncenetværket sendte ingen beskrivelse med dette råd."
       }
     },
+    "entityChange": {
+      "failed": "Anmodningen mislykkedes. Tjek din forbindelse, og prøv igen.",
+      "menu": {
+        "budget": "Skift budget",
+        "spendCap": "Forbrugsgrænse"
+      },
+      "rename": {
+        "aria": "Omdøb {name}",
+        "label": "Nyt navn til {name}",
+        "save": "Gem navn",
+        "cancel": "Annuller",
+        "empty": "Angiv et navn."
+      },
+      "dialog": {
+        "budgetTitle": "Skift budget",
+        "spendCapTitle": "Forbrugsgrænse",
+        "description": "{name} · {account}",
+        "currentBudget": "Nuværende budget: {amount} {period}",
+        "currentCap": "Nuværende forbrugsgrænse: {amount}",
+        "noCap": "Ingen grænse",
+        "daily": "pr. dag",
+        "lifetime": "i alt",
+        "newAmount": "Nyt beløb ({currency})",
+        "decimalsHint": "Tilladte decimaler: {decimals}.",
+        "invalidInput": "Angiv et almindeligt tal, f.eks. 50 eller 12.50.",
+        "check": "Tjek",
+        "setCap": "Angiv grænse",
+        "removeCap": "Fjern grænse",
+        "back": "Tilbage",
+        "apply": "Anvend",
+        "close": "Luk",
+        "tryAgain": "Prøv igen",
+        "summaryBudget": "Budget ({period}): {current} → {target}",
+        "summaryCap": "Forbrugsgrænse: {current} → {target}",
+        "summaryRemove": "Forbrugsgrænse: {current} → ingen grænse",
+        "typeToConfirm": "Skriv {amount} for at bekræfte"
+      },
+      "warning": {
+        "overRatio": "Det er langt over det nuværende budget.",
+        "overRatioOfDayAgo": "Det er langt over budgettet for 24 timer siden.",
+        "capRemoved": "Uden en grænse kan kampagnen bruge penge uden en samlet grænse."
+      },
+      "result": {
+        "updated": "Gemt.",
+        "unchanged": "Intet ændret: Den har allerede denne værdi.",
+        "unverified": "Vi kunne ikke bekræfte ændringen. Vi tjekker den, og listen viser resultatet."
+      },
+      "code": {
+        "invalidId": "Dette objekt-ID er ikke gyldigt.",
+        "notFound": "Dette objekt blev ikke fundet i dine forbundne annoncekonti.",
+        "notConnected": "Der er ikke forbundet noget annoncenetværk.",
+        "notSupported": "Dette netværk kan ikke foretage denne ændring endnu.",
+        "inventoryUnavailable": "Annoncekontoen kan ikke læses lige nu. Prøv igen om lidt.",
+        "tooSoon": "Den blev ændret for et øjeblik siden. Prøv igen om {seconds} sekunder.",
+        "throttled": "Annoncenetværket begrænser adgangen. Prøv igen senere.",
+        "permissionMissing": "Din forbindelse mangler tilladelse til at ændre dette. Forbind igen, og giv tilladelsen.",
+        "reconnectRequired": "Forbind annoncenetværket igen, og prøv derefter igen.",
+        "providerRejected": "Annoncenetværket afviste ændringen.",
+        "providerUnavailable": "Annoncenetværket svarer ikke. Prøv igen senere.",
+        "writeUnconfirmed": "Annoncenetværket bekræftede ikke ændringen.",
+        "readBackFailed": "Ændringen blev sendt, men den nye værdi kunne ikke kontrolleres.",
+        "previewRequired": "Tjek ændringen først.",
+        "stale": "Den blev ændret et andet sted i mellemtiden. Genindlæs, og prøv igen.",
+        "confirmSpendRequired": "Skriv det nye beløb for at bekræfte denne ændring.",
+        "aboveMaximum": "Det er over det største budget, dit workspace tillader.",
+        "maximumUnverifiable": "Vi kan ikke afgøre, om dette holder sig inden for det største budget, dit workspace tillader, så det blev ikke sendt.",
+        "belowSpendFloor": "Budgettet kan ikke gå under {minimum}: Netværket kræver mindst 110 % af det, der allerede er brugt.",
+        "invalidAmount": "Dette beløb er ikke gyldigt for valutaen: Brug et almindeligt tal med op til {decimals} decimaler.",
+        "budgetOnCampaign": "Budgettet er angivet på kampagnen: Ændr det der.",
+        "budgetOnAdSets": "Budgettet er angivet på annoncesættene: Ændr det der."
+      }
+    },
+    "spendLimits": {
+      "title": "Forbrugsgrænser",
+      "description": "Beskytter budgetændringer, der foretages fra fanen Kampagner, via API'et eller fra en agent. Annoncer, der oprettes i annonceguiderne, kontrolleres ikke mod disse grænser.",
+      "ratioLabel": "Advar, når et budget stiger med mere end (gange)",
+      "ratioHint": "Et nyt budget over så mange gange det nuværende, eller budgettet fra for 24 timer siden, kræver, at personen skriver det nye beløb for at bekræfte. Lad feltet stå tomt for standarden (2).",
+      "maximumsLabel": "Største dagsbudget pr. valuta",
+      "maximumsHint": "Ingen kan overskride et maksimum, når et budget ændres, heller ikke ved at bekræfte. Et livstidsbudget sammenlignes pr. resterende dag. En valuta uden række har intet maksimum. Nye annoncer oprettet i annonceguiderne begrænses ikke.",
+      "currency": "Valuta",
+      "amount": "Største dagsbudget",
+      "addRow": "Tilføj en valuta",
+      "removeRow": "Fjern grænsen for {currency}",
+      "save": "Gem grænser",
+      "saved": "Forbrugsgrænser gemt",
+      "saveFailed": "Grænserne kunne ikke gemmes. Prøv igen.",
+      "loadFailed": "Grænserne kunne ikke indlæses.",
+      "error": {
+        "invalidRatio": "Angiv et tal på 1 eller mere, f.eks. 2 eller 1.5.",
+        "invalidCurrency": "Brug en valutakode på tre bogstaver, f.eks. USD.",
+        "invalidMaximum": "Angiv et beløb over 0, f.eks. 500.",
+        "duplicateCurrency": "Hver valuta kan kun stå på listen én gang."
+      }
+    },
     "trackingLinks": {
       "create": "Opret link",
       "note": "Til netværk, vi endnu ikke kan forbinde: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -4919,6 +5218,45 @@
       "edit": {
         "title": "Rediger sporingslink",
         "saved": "Link gemt"
+      }
+    },
+    "attention": {
+      "title": "Kræver handling",
+      "loadFailed": "Kunne ikke indlæse det, der kræver handling.",
+      "openedAt": "Fundet {time}",
+      "openAdsManager": "Åbn Ads Manager",
+      "showAll": "Vis alle",
+      "showLess": "Vis færre",
+      "levels": {
+        "account": "Annoncekonto",
+        "campaign": "Kampagne",
+        "adSet": "Annoncesæt",
+        "adGroup": "Annoncegruppe",
+        "ad": "Annonce"
+      },
+      "reasons": {
+        "reconnect": "Vi kan ikke længere nå denne annoncekonto. Forbind den igen for at beholde advarsler og synkronisering.",
+        "accountUnavailable": "Denne annoncekonto kan ikke vise annoncer lige nu.",
+        "paymentBlocker": "Denne annoncekonto har ingen betalingsmetode, så dens annoncer kan ikke vises.",
+        "billingWarning": "Denne annoncekonto har et faktureringsproblem.",
+        "rejected": "Denne annonce blev afvist og vises ikke.",
+        "deliveryIssue": "Der er et leveringsproblem, så den vises måske ikke, før det er løst.",
+        "syncFailing": "Vi har ikke kunnet synkronisere denne annoncekonto for nylig. Vi bliver ved med at prøve.",
+        "metaDisabled": "Meta har deaktiveret denne annoncekonto.",
+        "metaRiskReview": "Meta gennemgår denne annoncekonto.",
+        "closing": "Denne annoncekonto er ved at blive lukket.",
+        "closed": "Denne annoncekonto er lukket.",
+        "googleSuspended": "Google har suspenderet denne annoncekonto.",
+        "canceled": "Denne annoncekonto er annulleret.",
+        "unsettled": "Denne annoncekonto har en ubetalt saldo.",
+        "pendingSettlement": "En betaling på denne annoncekonto afventer.",
+        "gracePeriod": "Denne annoncekonto er i sin betalingsfrist.",
+        "adsPendingBilling": "Nogle annoncer venter på faktureringsoplysninger."
+      },
+      "banner": {
+        "dismiss": "Skjul denne meddelelse",
+        "showMore": "{count, plural, one {Vis # annoncekonto mere} other {Vis # annoncekonti mere}}",
+        "loadFailed": "Kunne ikke tjekke dine annoncekonti for problemer."
       }
     }
   },
@@ -7579,7 +7917,44 @@
         "notFound": "Denne levering er ikke længere tilgængelig. Leveringer gemmes i 3 dage."
       }
     },
-    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret."
+    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret.",
+    "adsAttention": {
+      "title": "Annoncer kræver opmærksomhed",
+      "readOnly": "Denne betingelse administreres via API'et (webhooks.update). Når du gemmer siden, forbliver den uændret.",
+      "invalid": "Denne betingelse kunne ikke læses. Ret den via API'et (webhooks.update), eller fjern den.",
+      "events": {
+        "label": "Hændelser",
+        "opened": "Åbnet",
+        "resolved": "Løst"
+      },
+      "networks": {
+        "label": "Annoncenetværk",
+        "all": "Alle annoncenetværk",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Annoncekonti",
+        "all": "Alle annoncekonti"
+      },
+      "kinds": {
+        "label": "Problemer",
+        "all": "Alle problemer",
+        "accountUnavailable": "Konto utilgængelig",
+        "billingWarning": "Faktureringsadvarsel",
+        "paymentBlocker": "Ingen betalingsmetode",
+        "rejected": "Annonce afvist",
+        "deliveryIssue": "Leveringsproblem",
+        "reconnect": "Genforbindelse påkrævet",
+        "syncFailing": "Synkronisering mislykkes"
+      },
+      "history": {
+        "opened": "Annonceproblem åbnet",
+        "resolved": "Annonceproblem løst",
+        "summary": "Oversigt over annonceproblemer"
+      }
+    }
   },
   "reflinks": {
     "title": "Indgangslinks",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "Slet “{name}”?",
       "description": "ChatbotX beder Meta om at slette denne kampagne, annoncesæt og annonce. Det kan ikke fortrydes.\nPosten i ChatbotX bevares: den viser “Sletter”, eller årsagen, hvis Meta afviser sletningen."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Denne annoncekonto har ingen betalingsmetode, så dens annoncer kan ikke køre. Tilføj en i Meta billing, og tjek igen.",
+      "noAdvertiseAccess": "Du kan kun se rapporter på denne annoncekonto, ikke oprette annoncer. Bed en administrator af annoncekontoen om at give dig tilladelsen Annoncér, og tjek derefter igen.",
+      "unsettled": "Denne annoncekonto har en ubetalt saldo. Betal den i Meta billing, og tjek igen.",
+      "disabled": "Meta har deaktiveret denne annoncekonto. Gennemgå den i Ads Manager.",
+      "inReview": "Meta gennemgår denne annoncekonto. Prøv igen, når gennemgangen er slut.",
+      "closed": "Denne annoncekonto er lukket eller ved at blive lukket, så den kan ikke køre annoncer. Vælg en anden annoncekonto.",
+      "unavailable": "Denne annoncekonto kan ikke køre annoncer lige nu. Tjek dens status i Ads Manager.",
+      "openBilling": "Åbn Meta billing",
+      "recheck": "Tjek igen",
+      "recheckFailed": "Kunne ikke tjekke annoncekontoen. Prøv igen."
     }
   },
   "accountFields": {

@@ -13,7 +13,10 @@ import { sql } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
-import { setLocalStatementTimeout } from "../../src/statement-timeout"
+import {
+  setLocalStatementTimeout,
+  setLocalTransactionTimeout,
+} from "../../src/statement-timeout"
 import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
@@ -79,6 +82,43 @@ describe.skipIf(!databaseUrl)(
       })
 
       await expect(showStatementTimeout()).resolves.toBe(before)
+    })
+  },
+)
+
+describe.skipIf(!databaseUrl)(
+  "setLocalTransactionTimeout against Postgres",
+  () => {
+    let client: Client
+
+    beforeAll(async () => {
+      client = new Client({ connectionString: databaseUrl as string })
+      await client.connect()
+    })
+
+    afterAll(async () => {
+      await client.end()
+    })
+
+    test("applies inside the transaction only: SHOW transaction_timeout reads it there, the session keeps its own", async () => {
+      const db = drizzle({ client })
+      const { rows: beforeRows } = await client.query<{
+        transaction_timeout: string
+      }>("show transaction_timeout")
+
+      await db.transaction(async (tx) => {
+        await setLocalTransactionTimeout(tx, "10s")
+        await expect(
+          tx.execute(sql`show transaction_timeout`),
+        ).resolves.toMatchObject({ rows: [{ transaction_timeout: "10s" }] })
+      })
+
+      const { rows: afterRows } = await client.query<{
+        transaction_timeout: string
+      }>("show transaction_timeout")
+      expect(afterRows[0]?.transaction_timeout).toBe(
+        beforeRows[0]?.transaction_timeout,
+      )
     })
   },
 )

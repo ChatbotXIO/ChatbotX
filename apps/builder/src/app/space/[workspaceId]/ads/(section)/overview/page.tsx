@@ -30,6 +30,7 @@ export default async function AdsOverviewPage(props: {
       <AdsConnectErrorAlert />
       {isMetaHidden ? (
         <AdsOwnNumbersOverview
+          canManage={canManage}
           inboxOptions={inboxOptions}
           workspaceCreatedAt={workspaceCreatedAt}
           workspaceId={workspaceId}

@@ -1,4 +1,9 @@
+import { adsAttentionService } from "@chatbotx.io/business/ads-attention"
 import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
+import {
+  purgeExpiredAdsChanges,
+  recoverAdsChangeRequests,
+} from "@chatbotx.io/business/ads-entity-management"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -27,6 +32,12 @@ const SECONDS_PER_MINUTE = 60
 
 const log = getChildLogger("conversions-schedule")
 
+/** The hourly ads maintenance: the sync's retention, then the attention items' (a failing step does not skip the other). */
+const adsMaintenanceSteps = [
+  { name: "adsSync", run: () => adsSyncService.maintain() },
+  { name: "adsAttention", run: () => adsAttentionService.maintain() },
+] as const
+
 /** What each scheduled Conversions job runs; its timing and lock are in `conversion-schedules`. */
 const runByJob = {
   [ScheduleJobData.conversionStatsRollup]: rollupDirtyConversionDays,
@@ -36,7 +47,13 @@ const runByJob = {
     redriveStalePendingAdsConversionEvents,
   [ScheduleJobData.adsAttributionFactRetention]: adsAttributionFactRetention,
   [ScheduleJobData.adsSyncScan]: () => adsSyncService.scan(),
-  [ScheduleJobData.adsSyncMaintenance]: () => adsSyncService.maintain(),
+  [ScheduleJobData.adsSyncMaintenance]: () =>
+    runIndependentSteps(log, "ads sync maintenance", adsMaintenanceSteps),
+  [ScheduleJobData.adsChangeRecovery]: () => recoverAdsChangeRequests(),
+  [ScheduleJobData.adsChangeRetention]: () => purgeExpiredAdsChanges(),
+  [ScheduleJobData.adsAttentionScan]: () => adsAttentionService.scanHealth(),
+  [ScheduleJobData.adsAttentionWebhookDispatch]: () =>
+    adsAttentionService.dispatchWebhooks(),
 } satisfies Record<ConversionScheduleJobType, () => Promise<unknown>>
 
 export const isConversionScheduleJob = (

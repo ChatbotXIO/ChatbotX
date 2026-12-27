@@ -1,5 +1,5 @@
 import {
-  getCachedMessagingAdAccountDetails,
+  getMessagingAdAccountDetailsWithBlocker,
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
@@ -269,7 +269,10 @@ export const adsCampaignAuthenticatedAPI = {
     .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(adAccountDetailsResource)
     .handler(({ input: { refresh, ...input } }) =>
-      getCachedMessagingAdAccountDetails({ ...input, forceRefresh: refresh }),
+      getMessagingAdAccountDetailsWithBlocker({
+        ...input,
+        forceRefresh: refresh,
+      }),
     ),
 
   uploadAdVideo: authorizedAPI

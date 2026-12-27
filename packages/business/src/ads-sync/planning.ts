@@ -3,7 +3,7 @@ import { advertisingInventoryRepository } from "@chatbotx.io/database/repositori
 import { distributedStore } from "@chatbotx.io/redis"
 import { logger } from "../logger"
 import { ADS_INVENTORY_ADAPTERS } from "./adapters"
-import { type CadenceMinutes, planCadences } from "./cost-model"
+import { planCadences } from "./cost-model"
 import { type CredentialScope, consumerCountKeyOf } from "./credential-scope"
 import { resolveSyncCredentials } from "./enabled-networks"
 
@@ -201,7 +201,9 @@ const inFlightFillByScope = new Map<string, Promise<number>>()
  * Without a shared count (Redis down, slow fill) the last count this process
  * saw answers, else `ConsumerCountPendingError`.
  */
-async function getConsumerCount(scope: CredentialScope): Promise<number> {
+export async function getConsumerCount(
+  scope: CredentialScope,
+): Promise<number> {
   const countRead = await readConsumerCount(scope)
   if (countRead.kind === "hit") {
     return countRead.count
@@ -253,7 +255,7 @@ export async function planNetworkCadences(input: {
   network: AdvertisingNetwork
   credentialId: string
   accounts: readonly InventoryAccount[]
-}): Promise<Map<string, CadenceMinutes | null>> {
+}): Promise<Map<string, number | null>> {
   const adapter = ADS_INVENTORY_ADAPTERS[input.network]
   return planCadences({
     accounts: input.accounts.map((account) => ({
@@ -285,7 +287,7 @@ export async function getCurrentCadence(input: {
   network: AdvertisingNetwork
   credentialId: string
   advertisingAccountId: string
-}): Promise<CadenceMinutes | null> {
+}): Promise<number | null> {
   const networkAccounts = (
     await listEligibleAccounts(input.workspaceId)
   ).filter((account) => account.network === input.network)

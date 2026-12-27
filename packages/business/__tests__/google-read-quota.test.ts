@@ -38,9 +38,11 @@ vi.mock("@chatbotx.io/redis", () => ({
   },
 }))
 
-const { chargeGoogleReadQuota, retryAfterSecondsOf } = await import(
-  "../src/ads-analytics/google-read-quota"
-)
+const {
+  chargeGoogleAcceleratorQuota,
+  chargeGoogleReadQuota,
+  retryAfterSecondsOf,
+} = await import("../src/ads-analytics/google-read-quota")
 
 const HOUR = 60 * 60 * 1000
 const NOW = 1_800_000_000_000
@@ -262,5 +264,60 @@ describe("retryAfterSecondsOf", () => {
     expect(
       retryAfterSecondsOf({ buckets: buckets({ 0: 2304 }), cap: 2304, now }),
     ).toBe(60)
+  })
+})
+
+describe("chargeGoogleAcceleratorQuota", () => {
+  const accelerator = (
+    accessLevel: "explorer" | "basic" | "standard" = "basic",
+    patch: { workspaceId?: string } = {},
+  ) =>
+    chargeGoogleAcceleratorQuota({
+      credentialId: "cred-1",
+      workspaceId: "ws-1",
+      accessLevel,
+      now: NOW,
+      ...patch,
+    })
+
+  test("holds a workspace to a tenth of a tenth of the cap (Basic: 120 a day) in its own counter", async () => {
+    for (let used = 0; used < 120; used += 1) {
+      expect((await accelerator()).allowed).toBe(true)
+    }
+    expect((await accelerator()).allowed).toBe(false)
+    // The shared read counter is not the accelerator's: it was never touched.
+    expect(redis.counts.has(key(hourOf(NOW)))).toBe(false)
+  })
+
+  test("one workspace spending its slice leaves the others theirs, up to the credential's tenth (1,200)", async () => {
+    for (let used = 0; used < 120; used += 1) {
+      await accelerator("basic", { workspaceId: "ws-1" })
+    }
+    expect((await accelerator("basic", { workspaceId: "ws-2" })).allowed).toBe(
+      true,
+    )
+  })
+
+  test("takes the operation back when the shared counter refuses", async () => {
+    const charged = await accelerator()
+    if (!charged.allowed) {
+      throw new Error("expected the slice to allow")
+    }
+    await charged.takeBack()
+    for (const [name, count] of redis.counts) {
+      if (name.startsWith("ads:google:accelerator-quota:")) {
+        expect(count).toBe(0)
+      }
+    }
+  })
+
+  test("Standard has no cap and no counter", async () => {
+    expect((await accelerator("standard")).allowed).toBe(true)
+    expect(redis.incr).not.toHaveBeenCalled()
+  })
+
+  test("a store that is down refuses (bulk work pauses), never lets polls through unmetered", async () => {
+    redis.down = true
+    expect(await accelerator()).toMatchObject({ allowed: false })
   })
 })

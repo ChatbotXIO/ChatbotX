@@ -4095,10 +4095,212 @@
       "trackingLinks": "Tracking-Links"
     },
     "soon": {
-      "campaigns": "Kampagnen, Anzeigengruppen und Anzeigen an einem Ort ansehen, ein- oder ausschalten sowie Budgets und Zeitpläne bearbeiten.",
       "creatives": "Eine Bibliothek für Bilder, Videos und Werbemittel mit Vorschau für jede Platzierung.",
       "audiences": "Zielgruppen verwalten sowie Lookalike-, Website- und Interaktions-Zielgruppen erstellen.",
       "automationRules": "Anzeigen pausieren oder Budgets ändern, wenn eine Kennzahl einen Grenzwert überschreitet, und gewarnt werden, wenn eine Anzeige abgelehnt wird oder das Budget aufgebraucht ist."
+    },
+    "campaigns": {
+      "tabsLabel": "Bereiche der Werbung",
+      "search": "Nach Name oder ID suchen",
+      "caption": "Kampagnen, Anzeigengruppen und Anzeigen",
+      "filters": {
+        "account": "Werbekonto",
+        "allAccounts": "Alle Werbekonten",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Nicht mehr aufgeführt"
+      },
+      "unlistedHint": "Das Werbenetzwerk führt dies seit unserer letzten Synchronisierung nicht mehr auf. Es kann dort archiviert oder gelöscht worden sein.",
+      "cell": {
+        "noneOrNotReported": "Nicht festgelegt oder vom Werbenetzwerk bei der letzten Synchronisierung nicht gemeldet.",
+        "perDay": "{amount} / Tag",
+        "total": "{amount} gesamt",
+        "shared": "Gemeinsames Budget",
+        "sharedBy": "{count, plural, one {Geteilt mit # Kampagne} other {Geteilt mit # Kampagnen}}",
+        "noEnd": "Kein Enddatum",
+        "until": "Bis {date}",
+        "other": "Andere"
+      },
+      "column": {
+        "name": "Name",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Ausgabenlimit",
+        "schedule": "Zeitplan",
+        "bid": "Gebot",
+        "review": "Prüfung",
+        "lastSynced": "Zuletzt synchronisiert"
+      },
+      "row": {
+        "expand": "Inhalt von {name} anzeigen",
+        "collapse": "Inhalt von {name} ausblenden",
+        "accessLost": "Zugriff verloren",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Das konnte nicht geladen werden.",
+        "showMore": "Mehr anzeigen ({shown} von {total} {noun})"
+      },
+      "error": {
+        "title": "Die Liste konnte nicht geladen werden",
+        "body": "Prüfe deine Verbindung und versuche es erneut."
+      },
+      "firstSync": {
+        "title": "Wir kopieren deine Anzeigen",
+        "body": "Die erste Synchronisierung deiner Werbekonten ist noch nicht abgeschlossen. Kampagnen, Anzeigengruppen und Anzeigen erscheinen hier, sobald sie fertig ist."
+      },
+      "empty": {
+        "title": "Noch keine Kampagnen",
+        "body": "Verbinde ein Werbekonto, dann erscheinen seine Kampagnen, Anzeigengruppen und Anzeigen nach der ersten Synchronisierung hier.",
+        "action": "Verbindungen öffnen"
+      },
+      "attention": "Einige Werbekonten sind nicht vollständig synchronisiert, daher kann diese Liste veraltet oder unvollständig sein.",
+      "attentionLink": "Synchronisierungsstatus ansehen",
+      "insideNote": "Wenn du eine Zeile öffnest, siehst du alles darin, unabhängig von den Filtern oben.",
+      "review": {
+        "approved": "Genehmigt",
+        "inReview": "In Prüfung",
+        "rejected": "Abgelehnt",
+        "limited": "Mit Einschränkungen genehmigt"
+      },
+      "bid": {
+        "lowestCost": "Niedrigste Kosten",
+        "bidCap": "Gebotslimit",
+        "costCap": "Kostenlimit",
+        "minRoas": "Mindest-ROAS"
+      },
+      "views": {
+        "trigger": "Ansichten",
+        "save": "Aktuelle Ansicht speichern…",
+        "shared": "Geteilte Ansichten",
+        "personal": "Meine Ansichten",
+        "showMore": "Mehr anzeigen ({shown} von {total})",
+        "loadError": "Die Ansichten konnten nicht geladen werden. Bitte erneut versuchen.",
+        "saved": "Ansicht gespeichert",
+        "renamed": "Ansicht umbenannt",
+        "updated": "Ansicht mit den aktuellen Einstellungen aktualisiert",
+        "deleted": "Ansicht gelöscht",
+        "ignored": "„{name}“ wurde geöffnet, aber ein Teil gilt nicht mehr und wurde angepasst: {parts}.",
+        "accountGone": "Das Werbekonto {account} wird nicht mehr aufgeführt (getrennt, nicht ausgewählt oder ausgeblendet). Nichts passt dazu, bis Sie den Filter ändern.",
+        "part": {
+          "level": "Ebene",
+          "network": "Netzwerk",
+          "adAccountId": "Werbekonto",
+          "status": "Status",
+          "q": "Suche",
+          "sort": "Sortierung",
+          "direction": "Sortierrichtung",
+          "columns": "Spalten"
+        },
+        "columns": {
+          "trigger": "Spalten",
+          "label": "Angezeigte Spalten"
+        },
+        "dialog": {
+          "saveTitle": "Aktuelle Ansicht speichern",
+          "editTitle": "Ansicht bearbeiten",
+          "description": "Eine Ansicht merkt sich Ebene, Filter, Sortierung und Spalten, die Sie gerade verwenden.",
+          "shared": "Mit allen teilen, die Werbung sehen können",
+          "sharedHint": "Mitglieder, die Werbung verwalten, können sie dann umbenennen, aktualisieren oder löschen.",
+          "personalHint": "Nur Sie sehen diese Ansicht."
+        },
+        "manage": {
+          "open": "Ansichten verwalten…",
+          "title": "Ansichten verwalten",
+          "description": "Eigene und geteilte Ansichten, die Sie ändern dürfen, umbenennen, aktualisieren oder löschen.",
+          "rename": "Bearbeiten",
+          "update": "Aktuelle Einstellungen übernehmen",
+          "readOnly": "Nur Mitglieder, die Werbung verwalten, können diese Ansicht ändern.",
+          "sharedBadge": "Geteilt",
+          "personalBadge": "Persönlich"
+        },
+        "delete": {
+          "title": "„{name}“ löschen?",
+          "bodyShared": "Sie verschwindet für alle, die Werbung sehen können.",
+          "bodyPersonal": "Die Ansicht wird gelöscht. Die Liste auf dem Bildschirm bleibt unverändert."
+        },
+        "errors": {
+          "nameTaken": "In dieser Liste gibt es bereits eine Ansicht mit diesem Namen.",
+          "manageRequired": "Nur Mitglieder, die Werbung verwalten, können eine geteilte Ansicht ändern.",
+          "changed": "Jemand hat diese Ansicht zwischenzeitlich geändert. Die Liste wurde neu geladen: Bitte prüfen und erneut versuchen.",
+          "notFound": "Diese Ansicht existiert nicht mehr.",
+          "generic": "Die Ansicht konnte nicht gespeichert werden. Bitte erneut versuchen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Warum läuft sie nicht?",
+      "triggerAria": "Warum läuft {name} nicht?",
+      "title": "Warum läuft das nicht?",
+      "loading": "Gründe werden geladen",
+      "listLabel": "Gründe, die wichtigsten zuerst",
+      "error": {
+        "title": "Die Gründe konnten nicht geladen werden",
+        "body": "Etwas ist schiefgelaufen. Versuche es erneut."
+      },
+      "verdict": {
+        "notDelivering": "Es wird nicht ausgeliefert. Das haben wir gefunden:",
+        "noReasonFound": "Nichts, was wir gespeichert haben, hält es auf, es läuft also vielleicht. Falls nicht, prüfe es im Werbeanzeigenmanager."
+      },
+      "asOf": "Stand der letzten Synchronisierung deines Werbekontos, {date}. Es wird jetzt nichts beim Netzwerk abgefragt.",
+      "neverSynced": "Noch nicht synchronisiert.",
+      "severity": {
+        "blocking": "Stoppt die Auslieferung",
+        "warning": "Kann die Auslieferung beeinträchtigen",
+        "info": "Hinweis"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampagne: {name}} other {Kampagne}}",
+        "adSet": "{hasName, select, yes {Anzeigengruppe: {name}} other {Anzeigengruppe}}",
+        "adGroup": "{hasName, select, yes {Anzeigengruppe: {name}} other {Anzeigengruppe}}",
+        "ad": "{hasName, select, yes {Anzeige: {name}} other {Anzeige}}",
+        "account": "{hasName, select, yes {Werbekonto: {name}} other {Werbekonto}}"
+      },
+      "detail": {
+        "notStarted": "Beginnt {date}",
+        "ended": "Beendet {date}"
+      },
+      "reason": {
+        "deleted": "Gelöscht",
+        "archived": "Archiviert",
+        "unlisted": "Vom Netzwerk nicht mehr aufgelistet",
+        "switchedOff": "Ausgeschaltet",
+        "pausedAbove": "Von einer übergeordneten Kampagne oder Anzeigengruppe ausgeschaltet",
+        "childrenOff": "Alles darin ist ausgeschaltet",
+        "rejected": "In der Prüfung abgelehnt",
+        "inReview": "In Prüfung",
+        "partlyApproved": "Nur teilweise genehmigt",
+        "hasIssues": "Das Netzwerk meldet ein Problem",
+        "billingInfoMissing": "Rechnungsinformationen fehlen",
+        "accountDisabled": "Das Werbekonto ist deaktiviert",
+        "accountClosed": "Das Werbekonto ist geschlossen",
+        "accessLost": "Wir haben den Zugriff auf das Werbekonto verloren",
+        "balanceTooLow": "Das Guthaben des Werbekontos ist zu niedrig",
+        "notStarted": "Noch nicht gestartet",
+        "ended": "Beendet",
+        "budgetUsedUp": "Das Budget ist aufgebraucht",
+        "learning": "In der Lernphase",
+        "budgetLimited": "Das Budget begrenzt, wie oft es angezeigt wird",
+        "syncStale": "Unsere Kopie ist möglicherweise veraltet",
+        "noStoredDetail": "Das Netzwerk meldet einen Zustand, den wir hier nicht erklären können"
+      },
+      "action": {
+        "switchOn": "Schalte es wieder ein, wenn es laufen soll.",
+        "fixReview": "Öffne es im Werbeanzeigenmanager, lies den Prüfgrund, ändere es und sende es erneut zur Prüfung.",
+        "waitReview": "Warte, bis das Netzwerk die Prüfung abgeschlossen hat.",
+        "details": "Öffne es im Werbeanzeigenmanager, um zu sehen, was das Netzwerk meldet.",
+        "billing": "Füge im Werbeanzeigenmanager eine Zahlungsmethode hinzu.",
+        "account": "Wende dich an den Support des Netzwerks oder nutze ein anderes Werbekonto.",
+        "balance": "Lade Guthaben auf das Werbekonto.",
+        "reconnect": "Verbinde das Werbekonto unter Verbindungen neu.",
+        "schedule": "Ändere den Zeitplan im Werbeanzeigenmanager, wenn es jetzt laufen soll.",
+        "budget": "Erhöhe das Budget oder warte auf den nächsten Zeitraum.",
+        "deleted": "Es kann nicht mehr laufen. Erstelle ein neues, falls du es noch brauchst.",
+        "archived": "Stelle es im Werbeanzeigenmanager wieder her, damit es erneut läuft.",
+        "unlisted": "Prüfe es im Werbeanzeigenmanager: Es ist vielleicht archiviert oder gelöscht.",
+        "learning": "Vermeide große Änderungen, solange es lernt.",
+        "sync": "Synchronisiere das Werbekonto erneut und schau dann noch einmal nach."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Name des Werbekontos",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebook schränkt den Zugriff auf dieses Werbekonto ein. Angezeigt werden Daten von {time}; sie werden in etwa {minutes} Minuten aktualisiert.",
         "providerUnavailable": "Facebook ist nicht erreichbar. Angezeigt werden Daten von {time}; sie werden aktualisiert, sobald Facebook wieder verfügbar ist.",
         "rateLimited": "Für diesen Workspace wurden zu viele Berichte angefordert. Angezeigt werden Daten von {time}; sie werden in etwa {minutes} Minuten aktualisiert.",
-        "someSourcesNeedReconnect": "{source} muss erneut verbunden werden. Werbekonten, die nur diese Verbindung lesen kann, sind nicht enthalten."
+        "someSourcesNeedReconnect": "{source} muss erneut verbunden werden. Werbekonten, die nur diese Verbindung lesen kann, sind nicht enthalten.",
+        "insightsDelayed": "Diese Zahlen wurden zuletzt um {time} aktualisiert. Die Synchronisierung hinkt hinterher, daher können sich die letzten Tage noch ändern.",
+        "insightsDelayedUnknown": "Diese Zahlen können sich noch ändern: Die letzten Wochen wurden noch nicht vollständig neu vom Netzwerk gelesen.",
+        "reachUnavailable": "Reichweite und Häufigkeit konnten gerade nicht gelesen werden. Die übrigen Zahlen sind nicht betroffen."
       },
       "states": {
         "notConnected": {
@@ -4843,6 +5048,100 @@
         "noText": "Das Werbenetzwerk hat zu diesem Hinweis keine Beschreibung gesendet."
       }
     },
+    "entityChange": {
+      "failed": "Die Anfrage ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+      "menu": {
+        "budget": "Budget ändern",
+        "spendCap": "Ausgabenlimit"
+      },
+      "rename": {
+        "aria": "{name} umbenennen",
+        "label": "Neuer Name für {name}",
+        "save": "Namen speichern",
+        "cancel": "Abbrechen",
+        "empty": "Gib einen Namen ein."
+      },
+      "dialog": {
+        "budgetTitle": "Budget ändern",
+        "spendCapTitle": "Ausgabenlimit",
+        "description": "{name} · {account}",
+        "currentBudget": "Aktuelles Budget: {amount} {period}",
+        "currentCap": "Aktuelles Ausgabenlimit: {amount}",
+        "noCap": "Kein Limit",
+        "daily": "pro Tag",
+        "lifetime": "insgesamt",
+        "newAmount": "Neuer Betrag ({currency})",
+        "decimalsHint": "Erlaubte Dezimalstellen: {decimals}.",
+        "invalidInput": "Gib eine einfache Zahl ein, z. B. 50 oder 12.50.",
+        "check": "Prüfen",
+        "setCap": "Limit setzen",
+        "removeCap": "Limit entfernen",
+        "back": "Zurück",
+        "apply": "Übernehmen",
+        "close": "Schließen",
+        "tryAgain": "Erneut versuchen",
+        "summaryBudget": "Budget ({period}): {current} → {target}",
+        "summaryCap": "Ausgabenlimit: {current} → {target}",
+        "summaryRemove": "Ausgabenlimit: {current} → kein Limit",
+        "typeToConfirm": "Gib {amount} zur Bestätigung ein"
+      },
+      "warning": {
+        "overRatio": "Das liegt weit über dem aktuellen Budget.",
+        "overRatioOfDayAgo": "Das liegt weit über dem Budget von vor 24 Stunden.",
+        "capRemoved": "Ohne Limit kann die Kampagne ohne Gesamtgrenze Geld ausgeben."
+      },
+      "result": {
+        "updated": "Gespeichert.",
+        "unchanged": "Nichts geändert: Es hat bereits diesen Wert.",
+        "unverified": "Wir konnten die Änderung nicht bestätigen. Wir prüfen das, und die Liste zeigt das Ergebnis."
+      },
+      "code": {
+        "invalidId": "Diese Objekt-ID ist nicht gültig.",
+        "notFound": "Dieses Objekt wurde in deinen verbundenen Werbekonten nicht gefunden.",
+        "notConnected": "Es ist kein Werbenetzwerk verbunden.",
+        "notSupported": "Dieses Netzwerk kann diese Änderung noch nicht durchführen.",
+        "inventoryUnavailable": "Das Werbekonto kann gerade nicht gelesen werden. Versuche es gleich noch einmal.",
+        "tooSoon": "Es wurde gerade erst geändert. Versuche es in {seconds} Sekunden erneut.",
+        "throttled": "Das Werbenetzwerk schränkt den Zugriff ein. Versuche es später erneut.",
+        "permissionMissing": "Deiner Verbindung fehlt die Berechtigung für diese Änderung. Verbinde neu und erlaube sie.",
+        "reconnectRequired": "Verbinde das Werbenetzwerk neu und versuche es dann erneut.",
+        "providerRejected": "Das Werbenetzwerk hat die Änderung abgelehnt.",
+        "providerUnavailable": "Das Werbenetzwerk antwortet nicht. Versuche es später erneut.",
+        "writeUnconfirmed": "Das Werbenetzwerk hat die Änderung nicht bestätigt.",
+        "readBackFailed": "Die Änderung wurde gesendet, aber der neue Wert konnte nicht geprüft werden.",
+        "previewRequired": "Prüfe die Änderung zuerst.",
+        "stale": "Es wurde in der Zwischenzeit anderswo geändert. Lade neu und versuche es erneut.",
+        "confirmSpendRequired": "Gib den neuen Betrag zur Bestätigung dieser Änderung ein.",
+        "aboveMaximum": "Das liegt über dem höchsten Budget, das dein Workspace erlaubt.",
+        "maximumUnverifiable": "Wir können nicht feststellen, ob dies innerhalb des höchsten Budgets deines Workspace bleibt, daher wurde es nicht gesendet.",
+        "belowSpendFloor": "Das Budget darf nicht unter {minimum} liegen: Das Netzwerk verlangt mindestens 110 % des bereits ausgegebenen Betrags.",
+        "invalidAmount": "Dieser Betrag ist für die Währung nicht gültig: Verwende eine einfache Zahl mit höchstens {decimals} Dezimalstellen.",
+        "budgetOnCampaign": "Das Budget ist in der Kampagne festgelegt: Ändere es dort.",
+        "budgetOnAdSets": "Das Budget ist in den Anzeigengruppen festgelegt: Ändere es dort."
+      }
+    },
+    "spendLimits": {
+      "title": "Ausgabenlimits",
+      "description": "Schützt Budgetänderungen, die im Tab Kampagnen, über die API oder von einem Agenten vorgenommen werden. Anzeigen, die in den Anzeigen-Assistenten erstellt werden, werden nicht gegen diese Grenzen geprüft.",
+      "ratioLabel": "Warnen, wenn ein Budget um mehr als (Faktor) steigt",
+      "ratioHint": "Ein neues Budget, das über dem Vielfachen des aktuellen oder des Budgets von vor 24 Stunden liegt, muss durch Eingabe des neuen Betrags bestätigt werden. Leer lassen für den Standard (2).",
+      "maximumsLabel": "Höchstes Tagesbudget pro Währung",
+      "maximumsHint": "Beim Ändern eines Budgets kann niemand ein Maximum überschreiten, auch nicht durch Bestätigen. Ein Laufzeitbudget wird pro verbleibendem Tag verglichen. Eine Währung ohne Zeile hat kein Maximum. Neue Anzeigen aus den Anzeigen-Assistenten sind nicht begrenzt.",
+      "currency": "Währung",
+      "amount": "Höchstes Tagesbudget",
+      "addRow": "Währung hinzufügen",
+      "removeRow": "Limit für {currency} entfernen",
+      "save": "Limits speichern",
+      "saved": "Ausgabenlimits gespeichert",
+      "saveFailed": "Die Limits konnten nicht gespeichert werden. Versuche es erneut.",
+      "loadFailed": "Die Limits konnten nicht geladen werden.",
+      "error": {
+        "invalidRatio": "Gib eine Zahl ab 1 ein, z. B. 2 oder 1.5.",
+        "invalidCurrency": "Verwende einen dreistelligen Währungscode wie USD.",
+        "invalidMaximum": "Gib einen Betrag über 0 ein, z. B. 500.",
+        "duplicateCurrency": "Jede Währung kann nur einmal aufgeführt werden."
+      }
+    },
     "trackingLinks": {
       "create": "Link erstellen",
       "note": "Für Netzwerke, die wir noch nicht anbinden können: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -4919,6 +5218,45 @@
       "edit": {
         "title": "Tracking-Link bearbeiten",
         "saved": "Link gespeichert"
+      }
+    },
+    "attention": {
+      "title": "Handlungsbedarf",
+      "loadFailed": "Konnte nicht laden, was Aufmerksamkeit braucht.",
+      "openedAt": "Gefunden {time}",
+      "openAdsManager": "Werbeanzeigenmanager öffnen",
+      "showAll": "Alle anzeigen",
+      "showLess": "Weniger anzeigen",
+      "levels": {
+        "account": "Werbekonto",
+        "campaign": "Kampagne",
+        "adSet": "Anzeigengruppe",
+        "adGroup": "Anzeigengruppe",
+        "ad": "Anzeige"
+      },
+      "reasons": {
+        "reconnect": "Wir erreichen dieses Werbekonto nicht mehr. Verbinde es erneut, damit Warnungen und Synchronisierung weiterlaufen.",
+        "accountUnavailable": "Dieses Werbekonto kann gerade keine Anzeigen schalten.",
+        "paymentBlocker": "Dieses Werbekonto hat keine Zahlungsmethode, daher laufen seine Anzeigen nicht.",
+        "billingWarning": "Dieses Werbekonto hat ein Abrechnungsproblem.",
+        "rejected": "Diese Anzeige wurde abgelehnt und läuft nicht.",
+        "deliveryIssue": "Es gibt ein Auslieferungsproblem; bis es behoben ist, läuft es eventuell nicht.",
+        "syncFailing": "Dieses Werbekonto konnte zuletzt nicht synchronisiert werden. Wir versuchen es weiter.",
+        "metaDisabled": "Meta hat dieses Werbekonto deaktiviert.",
+        "metaRiskReview": "Meta prüft dieses Werbekonto.",
+        "closing": "Dieses Werbekonto wird geschlossen.",
+        "closed": "Dieses Werbekonto ist geschlossen.",
+        "googleSuspended": "Google hat dieses Werbekonto gesperrt.",
+        "canceled": "Dieses Werbekonto wurde gekündigt.",
+        "unsettled": "Dieses Werbekonto hat einen offenen Saldo.",
+        "pendingSettlement": "Eine Zahlung für dieses Werbekonto steht aus.",
+        "gracePeriod": "Dieses Werbekonto ist in der Zahlungsfrist.",
+        "adsPendingBilling": "Einige Anzeigen warten auf Rechnungsinformationen."
+      },
+      "banner": {
+        "dismiss": "Hinweis ausblenden",
+        "showMore": "{count, plural, one {# weiteres Werbekonto anzeigen} other {# weitere Werbekonten anzeigen}}",
+        "loadFailed": "Werbekonten konnten nicht auf Probleme geprüft werden."
       }
     }
   },
@@ -7579,7 +7917,44 @@
         "notFound": "Diese Zustellung ist nicht mehr verfügbar. Zustellungen werden 3 Tage lang aufbewahrt."
       }
     },
-    "editorDescription": "Wähle aus, welche Ereignisse wohin gesendet werden. Jede Zustellung wird signiert."
+    "editorDescription": "Wähle aus, welche Ereignisse wohin gesendet werden. Jede Zustellung wird signiert.",
+    "adsAttention": {
+      "title": "Anzeigen brauchen Aufmerksamkeit",
+      "readOnly": "Diese Bedingung wird über die API verwaltet (webhooks.update). Beim Speichern dieser Seite bleibt sie unverändert.",
+      "invalid": "Diese Bedingung konnte nicht gelesen werden. Korrigiere sie über die API (webhooks.update) oder entferne sie.",
+      "events": {
+        "label": "Ereignisse",
+        "opened": "Geöffnet",
+        "resolved": "Behoben"
+      },
+      "networks": {
+        "label": "Werbenetzwerke",
+        "all": "Alle Werbenetzwerke",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Werbekonten",
+        "all": "Alle Werbekonten"
+      },
+      "kinds": {
+        "label": "Probleme",
+        "all": "Alle Probleme",
+        "accountUnavailable": "Konto nicht verfügbar",
+        "billingWarning": "Abrechnungswarnung",
+        "paymentBlocker": "Keine Zahlungsmethode",
+        "rejected": "Anzeige abgelehnt",
+        "deliveryIssue": "Auslieferungsproblem",
+        "reconnect": "Erneut verbinden nötig",
+        "syncFailing": "Synchronisierung schlägt fehl"
+      },
+      "history": {
+        "opened": "Anzeigenproblem geöffnet",
+        "resolved": "Anzeigenproblem behoben",
+        "summary": "Zusammenfassung der Anzeigenprobleme"
+      }
+    }
   },
   "reflinks": {
     "title": "Einstiegspunkt-Links",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "„{name}“ löschen?",
       "description": "ChatbotX bittet Meta, diese Kampagne, Anzeigengruppe und Anzeige zu löschen. Das lässt sich nicht rückgängig machen.\nDer Datensatz in ChatbotX bleibt erhalten: Er zeigt „Wird gelöscht“ oder den Grund, falls Meta das Löschen ablehnt."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Dieses Werbekonto hat keine Zahlungsmethode, daher können seine Anzeigen nicht ausgespielt werden. Fügen Sie in Meta billing eine hinzu und prüfen Sie erneut.",
+      "noAdvertiseAccess": "Du kannst in diesem Werbekonto nur Berichte ansehen, aber keine Anzeigen erstellen. Bitte einen Admin des Werbekontos, dir die Berechtigung „Werben“ zu geben, und prüfe dann erneut.",
+      "unsettled": "Dieses Werbekonto hat einen offenen Betrag. Begleichen Sie ihn in Meta billing und prüfen Sie erneut.",
+      "disabled": "Meta hat dieses Werbekonto deaktiviert. Prüfen Sie es im Ads Manager.",
+      "inReview": "Meta prüft dieses Werbekonto. Versuchen Sie es nach Abschluss der Prüfung erneut.",
+      "closed": "Dieses Werbekonto ist geschlossen oder wird geschlossen und kann keine Anzeigen ausspielen. Wählen Sie ein anderes Werbekonto.",
+      "unavailable": "Dieses Werbekonto kann derzeit keine Anzeigen ausspielen. Prüfen Sie seinen Status im Ads Manager.",
+      "openBilling": "Meta billing öffnen",
+      "recheck": "Erneut prüfen",
+      "recheckFailed": "Das Werbekonto konnte nicht geprüft werden. Versuche es erneut."
     }
   },
   "accountFields": {

@@ -9,6 +9,7 @@ import {
   type BoundedPages,
   fetchAllPages,
   fetchGraphPages,
+  type GraphPagesBounds,
 } from "../lib/graph-pagination"
 import {
   ALL_ADS_EFFECTIVE_STATUSES,
@@ -21,11 +22,13 @@ import {
   type FacebookReportingAdInsight,
   type FacebookReportingAdSetInsight,
   type FacebookReportingCampaignInsight,
+  type FacebookSyncInsightRow,
   facebookAccountInsightSchema,
   facebookAdInsightSchema,
   facebookReportingAdInsightSchema,
   facebookReportingAdSetInsightSchema,
   facebookReportingCampaignInsightSchema,
+  facebookSyncInsightRowSchema,
   findActionValue,
   graphInsightActionSchema,
   toFiniteNumber,
@@ -152,6 +155,66 @@ export const getCampaignInsights = (
   input: GetReportingInsightsInput,
 ): Promise<BoundedPages<FacebookReportingCampaignInsight>> =>
   getInsightsAtLevel("campaign", facebookReportingCampaignInsightSchema, input)
+
+/** Row bound of ONE sync read (a chunk of days at ad level, 24 rows per ad and day when hourly): beyond it the chunk is too large, not partial. */
+export const SYNC_INSIGHTS_MAX_ROWS = 60_000
+
+/** The breakdown that splits a day into the advertiser's local hours (docs only, not checked on a real account). */
+const HOURLY_BREAKDOWN = "hourly_stats_aggregated_by_advertiser_time_zone"
+
+export type GetSyncAdInsightsInput = Pick<
+  GraphPagesBounds,
+  "shouldStop" | "attempts"
+> & {
+  accessToken: string
+  adAccountId: string
+  /** First and last account-local day, `YYYY-MM-DD`, both included. */
+  since: string
+  until: string
+  grain: "daily" | "hourly"
+}
+
+/**
+ * The sync's ad-level read: one row per ad and day (`time_increment=1`), or per
+ * ad, day and local hour. `truncated` means more than `SYNC_INSIGHTS_MAX_ROWS`
+ * rows exist: the rows returned are not the whole window.
+ */
+export function getSyncAdInsights({
+  accessToken,
+  adAccountId,
+  since,
+  until,
+  grain,
+  shouldStop,
+  attempts,
+}: GetSyncAdInsightsInput): Promise<BoundedPages<FacebookSyncInsightRow>> {
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/insights`
+
+  return rescue(endpoint, async () => {
+    const { data, truncated } = await fetchGraphPages<unknown>(
+      endpoint,
+      {
+        level: "ad",
+        fields: `ad_id,date_start,${REPORTING_METRIC_FIELDS}`,
+        time_range: JSON.stringify({ since, until }),
+        time_increment: "1",
+        limit: String(ADS_PAGE_LIMIT),
+        access_token: accessToken,
+        ...(grain === "hourly" ? { breakdowns: HOURLY_BREAKDOWN } : {}),
+      },
+      {
+        maxRows: SYNC_INSIGHTS_MAX_ROWS,
+        shouldStop,
+        ...(attempts ? { attempts } : {}),
+      },
+    )
+    const rows = z.array(facebookSyncInsightRowSchema).parse(data)
+    if (grain === "hourly" && rows.some((row) => row.localHour === null)) {
+      throw new Error("Meta hourly insights sent a row without an hour label")
+    }
+    return { data: rows, truncated }
+  })
+}
 
 export type GetAccountInsightsInput = GetReportingInsightsInput & {
   /** 1 = one row per day (adds `date_start`); omitted = one row for the whole range. */

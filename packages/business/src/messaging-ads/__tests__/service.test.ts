@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   classifyAdsProviderError: vi.fn(() => ({ category: "invalidRequest" })),
   buildMessagingAdsContext: vi.fn(),
   invalidateMessagingAdsCache: vi.fn(() => Promise.resolve()),
+  getAdAccountDetails: vi.fn(),
   listCachedMessagingAdsEffectiveStatus: vi.fn(
     () =>
       Promise.resolve([]) as Promise<
@@ -79,6 +80,7 @@ vi.mock("@chatbotx.io/integration-facebook-ads", async (importOriginal) => {
 vi.mock("../../messaging-ads-connection", () => ({
   buildMessagingAdsContext: mocks.buildMessagingAdsContext,
   invalidateMessagingAdsCache: mocks.invalidateMessagingAdsCache,
+  getCachedMessagingAdAccountDetails: mocks.getAdAccountDetails,
   listCachedMessagingAdsEffectiveStatus:
     mocks.listCachedMessagingAdsEffectiveStatus,
   listCachedMessagingAdsInsights: mocks.listCachedMessagingAdsInsights,
@@ -150,6 +152,10 @@ beforeEach(() => {
   mocks.createId.mockReturnValue("op_generated")
   mocks.classifyAdsProviderError.mockReturnValue({ category: "invalidRequest" })
   mocks.buildMessagingAdsContext.mockResolvedValue(ctxWithConnection)
+  mocks.getAdAccountDetails.mockResolvedValue({
+    accountStatus: 1,
+    hasPaymentMethod: true,
+  })
   mocks.invalidateMessagingAdsCache.mockResolvedValue(undefined)
   mocks.listCachedMessagingAdsEffectiveStatus.mockResolvedValue([])
   mocks.listCachedMessagingAdsInsights.mockResolvedValue([])
@@ -1190,5 +1196,48 @@ describe("error contract", () => {
       code: "messagingAdNotPublishable",
       httpStatusCode: 409,
     })
+  })
+})
+
+describe("ad account readiness", () => {
+  const notReady = { code: "adAccountNotReady", httpStatusCode: 422 }
+
+  test("createDraft refuses an account without a payment method before storing or creating anything", async () => {
+    mocks.getAdAccountDetails.mockResolvedValue({
+      accountStatus: 1,
+      hasPaymentMethod: false,
+      userTasks: ["ADVERTISE", "ANALYZE"],
+    })
+
+    await expect(
+      messagingAdCampaignService.createDraft(storedImageCreateInput()),
+    ).rejects.toMatchObject({
+      ...notReady,
+      data: { reason: "noPaymentMethod" },
+    })
+    expect(mocks.getAdAccountDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ adAccountId: "act_9", forceRefresh: true }),
+    )
+    expect(mocks.createOp).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
+  })
+
+  test("retryDraft refuses a disabled account before claiming the operation", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseRecord({ integrationMessengerId: "im_1" }),
+    )
+    mocks.getAdAccountDetails.mockResolvedValue({
+      accountStatus: 2,
+      hasPaymentMethod: true,
+    })
+
+    await expect(
+      messagingAdCampaignService.retryDraft({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+      }),
+    ).rejects.toMatchObject({ ...notReady, data: { reason: "disabled" } })
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
   })
 })

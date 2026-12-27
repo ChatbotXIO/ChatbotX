@@ -17,6 +17,9 @@ const mocks = vi.hoisted(() => ({
   empty: vi.fn(() => null),
 }))
 
+vi.mock("@/features/ads/components/ads-attention-banners", () => ({
+  AdsAttentionBanners: () => null,
+}))
 vi.mock("@/features/ads/lib/require-ads-page", () => ({
   requireAdsPage: mocks.requireAdsPage,
 }))

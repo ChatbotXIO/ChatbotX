@@ -2,6 +2,7 @@
 
 import type { FacebookAdsReturnTarget } from "@/features/ads-connect/lib/return-target"
 import type { AdsReportPage } from "../hooks/use-ads-report-page"
+import { updatedAtOf } from "../lib/updated-at"
 import { lastDaysRange } from "../schema/ads-overview-search-params"
 import { AdsReportAccountsNotice } from "./ads-report-accounts-notice"
 import { AdsReportFilters } from "./ads-report-filters"
@@ -44,7 +45,7 @@ export function AdsReportPageTop({
   return (
     <>
       <AdsReportFilters
-        dataAsOf={ready?.dataAsOf ?? null}
+        dataAsOf={ready ? updatedAtOf(ready) : null}
         reportCurrency={ready?.currency ?? null}
         scope={scope}
         workspaceCreatedAt={workspaceCreatedAt}

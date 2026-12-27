@@ -19,6 +19,7 @@ import { orpc } from "@/lib/orpc/query"
 import type { AdsReportScope } from "../hooks/use-ads-report-scope"
 import { adAccountItems } from "../lib/ad-account-items"
 import { parseLocalDateKey, toLocalDateKey } from "../lib/ads-date-key"
+import { formatUpdatedAt } from "../lib/updated-at"
 
 const ALL_CHANNELS = "all"
 /** Prefix of the select item that stands for every ad account of one currency. */
@@ -173,9 +174,7 @@ export function AdsReportFilters({
       {dataAsOf === null ? null : (
         <p className="text-muted-foreground text-sm">
           {t("ads.overview.lastUpdated", {
-            time: new Intl.DateTimeFormat(locale, {
-              timeStyle: "short",
-            }).format(dataAsOf),
+            time: formatUpdatedAt(locale, dataAsOf),
           })}
         </p>
       )}

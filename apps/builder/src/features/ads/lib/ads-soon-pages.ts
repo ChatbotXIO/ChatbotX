@@ -1,6 +1,5 @@
 import {
   ImageIcon,
-  LayersIcon,
   type LucideIcon,
   UsersRoundIcon,
   ZapIcon,
@@ -8,11 +7,6 @@ import {
 
 /** The Ads features announced in the menu with a "Soon" badge: one shared page each, keyed by its URL segment. The menu takes its label and icon from here. */
 export const ADS_SOON_PAGES = {
-  campaigns: {
-    labelKey: "ads.nav.campaigns",
-    descriptionKey: "ads.soon.campaigns",
-    icon: LayersIcon,
-  },
   creatives: {
     labelKey: "ads.nav.creatives",
     descriptionKey: "ads.soon.creatives",

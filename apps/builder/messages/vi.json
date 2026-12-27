@@ -4384,10 +4384,212 @@
       "trackingLinks": "Link theo dõi"
     },
     "soon": {
-      "campaigns": "Xem chiến dịch, nhóm quảng cáo và quảng cáo trong một màn hình; bật/tắt, sửa ngân sách và lịch chạy.",
       "creatives": "Thư viện ảnh, video và creative, xem trước theo từng vị trí hiển thị.",
       "audiences": "Quản lý tệp đối tượng, tạo tệp tương tự (lookalike), theo website và theo tương tác.",
       "automationRules": "Tự tạm dừng quảng cáo hoặc đổi ngân sách khi chỉ số vượt ngưỡng, và cảnh báo khi quảng cáo bị từ chối hoặc hết ngân sách."
+    },
+    "campaigns": {
+      "tabsLabel": "Các mục của Quảng cáo",
+      "search": "Tìm theo tên hoặc ID",
+      "caption": "Chiến dịch, nhóm quảng cáo và quảng cáo",
+      "filters": {
+        "account": "Tài khoản quảng cáo",
+        "allAccounts": "Tất cả tài khoản quảng cáo",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "unlisted": "Không còn trong danh sách"
+      },
+      "unlistedHint": "Mạng quảng cáo không còn liệt kê mục này ở lần đồng bộ gần nhất. Có thể nó đã bị lưu trữ hoặc xóa ở đó.",
+      "cell": {
+        "noneOrNotReported": "Chưa đặt, hoặc mạng quảng cáo chưa báo trong lần đồng bộ gần nhất.",
+        "perDay": "{amount} / ngày",
+        "total": "{amount} tổng",
+        "shared": "Ngân sách dùng chung",
+        "sharedBy": "{count, plural, one {Dùng chung với # chiến dịch} other {Dùng chung với # chiến dịch}}",
+        "noEnd": "Không có ngày kết thúc",
+        "until": "Đến {date}",
+        "other": "Khác"
+      },
+      "column": {
+        "name": "Tên",
+        "status": "Trạng thái",
+        "budget": "Ngân sách",
+        "spendCap": "Giới hạn chi tiêu",
+        "schedule": "Lịch chạy",
+        "bid": "Giá thầu",
+        "review": "Duyệt",
+        "lastSynced": "Đồng bộ lần cuối"
+      },
+      "row": {
+        "expand": "Xem nội dung bên trong {name}",
+        "collapse": "Ẩn nội dung bên trong {name}",
+        "accessLost": "mất quyền truy cập",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Không tải được mục này.",
+        "showMore": "Xem thêm ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Không tải được danh sách",
+        "body": "Kiểm tra kết nối rồi thử lại."
+      },
+      "firstSync": {
+        "title": "Đang sao chép quảng cáo của bạn",
+        "body": "Lần đồng bộ đầu tiên của các tài khoản quảng cáo chưa xong. Chiến dịch, nhóm quảng cáo và quảng cáo sẽ hiện ở đây khi xong."
+      },
+      "empty": {
+        "title": "Chưa có chiến dịch",
+        "body": "Kết nối một tài khoản quảng cáo, chiến dịch, nhóm quảng cáo và quảng cáo sẽ hiện ở đây sau lần đồng bộ đầu tiên.",
+        "action": "Mở trang kết nối"
+      },
+      "attention": "Một số tài khoản quảng cáo chưa đồng bộ đầy đủ, nên danh sách này có thể cũ hoặc thiếu.",
+      "attentionLink": "Xem trạng thái đồng bộ",
+      "insideNote": "Mở một dòng sẽ liệt kê mọi thứ bên trong, bất kể bộ lọc phía trên.",
+      "review": {
+        "approved": "Đã duyệt",
+        "inReview": "Đang xét duyệt",
+        "rejected": "Bị từ chối",
+        "limited": "Duyệt có giới hạn"
+      },
+      "bid": {
+        "lowestCost": "Chi phí thấp nhất",
+        "bidCap": "Giới hạn giá thầu",
+        "costCap": "Giới hạn chi phí",
+        "minRoas": "ROAS tối thiểu"
+      },
+      "views": {
+        "trigger": "Chế độ xem",
+        "save": "Lưu chế độ xem hiện tại…",
+        "shared": "Chế độ xem dùng chung",
+        "personal": "Chế độ xem của tôi",
+        "showMore": "Xem thêm ({shown} / {total})",
+        "loadError": "Không tải được các chế độ xem. Hãy thử lại.",
+        "saved": "Đã lưu chế độ xem",
+        "renamed": "Đã đổi tên chế độ xem",
+        "updated": "Đã cập nhật chế độ xem theo cài đặt hiện tại",
+        "deleted": "Đã xóa chế độ xem",
+        "ignored": "Đã mở “{name}”, nhưng một phần không còn áp dụng được nên đã được điều chỉnh: {parts}.",
+        "accountGone": "Tài khoản quảng cáo {account} không còn trong danh sách (đã ngắt kết nối, chưa được chọn hoặc bị ẩn). Không có gì khớp cho tới khi bạn đổi bộ lọc.",
+        "part": {
+          "level": "cấp độ",
+          "network": "mạng quảng cáo",
+          "adAccountId": "tài khoản quảng cáo",
+          "status": "trạng thái",
+          "q": "tìm kiếm",
+          "sort": "sắp xếp",
+          "direction": "chiều sắp xếp",
+          "columns": "cột"
+        },
+        "columns": {
+          "trigger": "Cột",
+          "label": "Cột hiển thị"
+        },
+        "dialog": {
+          "saveTitle": "Lưu chế độ xem hiện tại",
+          "editTitle": "Sửa chế độ xem",
+          "description": "Chế độ xem ghi nhớ cấp độ, bộ lọc, cách sắp xếp và các cột bạn đang dùng.",
+          "shared": "Chia sẻ với mọi người xem được Quảng cáo",
+          "sharedHint": "Thành viên quản lý quảng cáo sẽ đổi tên, cập nhật hoặc xóa được chế độ xem này.",
+          "personalHint": "Chỉ mình bạn thấy chế độ xem này."
+        },
+        "manage": {
+          "open": "Quản lý chế độ xem…",
+          "title": "Quản lý chế độ xem",
+          "description": "Đổi tên, cập nhật hoặc xóa chế độ xem của bạn và các chế độ xem dùng chung mà bạn được sửa.",
+          "rename": "Sửa",
+          "update": "Dùng cài đặt hiện tại",
+          "readOnly": "Chỉ thành viên quản lý quảng cáo mới sửa được chế độ xem này.",
+          "sharedBadge": "Dùng chung",
+          "personalBadge": "Cá nhân"
+        },
+        "delete": {
+          "title": "Xóa “{name}”?",
+          "bodyShared": "Chế độ xem sẽ biến mất với mọi người xem được Quảng cáo.",
+          "bodyPersonal": "Chế độ xem sẽ bị xóa. Danh sách đang hiện trên màn hình giữ nguyên."
+        },
+        "errors": {
+          "nameTaken": "Đã có chế độ xem trùng tên trong danh sách này.",
+          "manageRequired": "Chỉ thành viên quản lý quảng cáo mới sửa được chế độ xem dùng chung.",
+          "changed": "Có người đã đổi chế độ xem này trong lúc đó. Danh sách đã được tải lại: hãy kiểm tra rồi thử lại.",
+          "notFound": "Chế độ xem này không còn tồn tại.",
+          "generic": "Không lưu được chế độ xem. Hãy thử lại."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Vì sao không chạy?",
+      "triggerAria": "Vì sao {name} không chạy?",
+      "title": "Vì sao mục này không chạy?",
+      "loading": "Đang tải các lý do",
+      "listLabel": "Các lý do, quan trọng nhất trước",
+      "error": {
+        "title": "Không tải được các lý do",
+        "body": "Đã xảy ra lỗi. Hãy thử lại."
+      },
+      "verdict": {
+        "notDelivering": "Mục này không được phân phối. Đây là những gì chúng tôi thấy:",
+        "noReasonFound": "Dữ liệu đã lưu không có gì chặn nó, nên nó có thể đang chạy. Nếu không, hãy kiểm tra trong trình quản lý quảng cáo."
+      },
+      "asOf": "Dựa trên lần đồng bộ gần nhất của tài khoản quảng cáo, {date}. Hiện không có yêu cầu nào gửi tới mạng quảng cáo.",
+      "neverSynced": "Mục này chưa được đồng bộ.",
+      "severity": {
+        "blocking": "Chặn phân phối",
+        "warning": "Có thể ảnh hưởng đến phân phối",
+        "info": "Ghi chú"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Chiến dịch: {name}} other {Chiến dịch}}",
+        "adSet": "{hasName, select, yes {Nhóm quảng cáo: {name}} other {Nhóm quảng cáo}}",
+        "adGroup": "{hasName, select, yes {Nhóm quảng cáo: {name}} other {Nhóm quảng cáo}}",
+        "ad": "{hasName, select, yes {Quảng cáo: {name}} other {Quảng cáo}}",
+        "account": "{hasName, select, yes {Tài khoản quảng cáo: {name}} other {Tài khoản quảng cáo}}"
+      },
+      "detail": {
+        "notStarted": "Bắt đầu {date}",
+        "ended": "Đã kết thúc {date}"
+      },
+      "reason": {
+        "deleted": "Đã xóa",
+        "archived": "Đã lưu trữ",
+        "unlisted": "Mạng quảng cáo không còn liệt kê",
+        "switchedOff": "Đã tắt",
+        "pausedAbove": "Bị tắt bởi chiến dịch hoặc nhóm quảng cáo cấp trên",
+        "childrenOff": "Mọi thứ bên trong đều đã tắt",
+        "rejected": "Bị từ chối khi xét duyệt",
+        "inReview": "Đang xét duyệt",
+        "partlyApproved": "Chỉ được duyệt một phần",
+        "hasIssues": "Mạng quảng cáo báo có vấn đề",
+        "billingInfoMissing": "Thiếu thông tin thanh toán",
+        "accountDisabled": "Tài khoản quảng cáo bị vô hiệu hóa",
+        "accountClosed": "Tài khoản quảng cáo đã đóng",
+        "accessLost": "Chúng tôi mất quyền truy cập tài khoản quảng cáo",
+        "balanceTooLow": "Số dư tài khoản quảng cáo quá thấp",
+        "notStarted": "Chưa bắt đầu",
+        "ended": "Đã kết thúc",
+        "budgetUsedUp": "Ngân sách đã dùng hết",
+        "learning": "Đang trong giai đoạn học",
+        "budgetLimited": "Ngân sách giới hạn mức hiển thị",
+        "syncStale": "Bản sao của chúng tôi có thể đã cũ",
+        "noStoredDetail": "Mạng quảng cáo báo một trạng thái mà chúng tôi chưa giải thích được"
+      },
+      "action": {
+        "switchOn": "Bật lại khi bạn muốn nó chạy.",
+        "fixReview": "Mở trong trình quản lý quảng cáo, đọc lý do xét duyệt, chỉnh sửa rồi gửi duyệt lại.",
+        "waitReview": "Chờ mạng quảng cáo xét duyệt xong.",
+        "details": "Mở trong trình quản lý quảng cáo để xem mạng báo gì.",
+        "billing": "Thêm phương thức thanh toán trong trình quản lý quảng cáo.",
+        "account": "Liên hệ hỗ trợ của mạng quảng cáo hoặc dùng tài khoản quảng cáo khác.",
+        "balance": "Nạp thêm tiền vào tài khoản quảng cáo.",
+        "reconnect": "Kết nối lại tài khoản quảng cáo trong Kết nối.",
+        "schedule": "Đổi lịch chạy trong trình quản lý quảng cáo nếu muốn nó chạy ngay.",
+        "budget": "Tăng ngân sách hoặc chờ kỳ tiếp theo.",
+        "deleted": "Không thể chạy lại. Hãy tạo mục mới nếu vẫn cần.",
+        "archived": "Khôi phục trong trình quản lý quảng cáo để chạy lại.",
+        "unlisted": "Kiểm tra trong trình quản lý quảng cáo: có thể nó đã được lưu trữ hoặc xóa.",
+        "learning": "Tránh thay đổi lớn khi nó đang học.",
+        "sync": "Đồng bộ lại tài khoản quảng cáo rồi xem lại."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Tên tài khoản quảng cáo",
@@ -4477,7 +4679,7 @@
       "dedupeNote": "Mỗi hội thoại chỉ gửi tối đa 1 sự kiện mỗi ngày cho mỗi quy tắc."
     },
     "overview": {
-      "lastUpdated": "Cập nhật lần cuối {time}",
+      "lastUpdated": "Cập nhật lúc {time}",
       "rangeClamped": "Đang hiện 366 ngày gần nhất",
       "conversationsOnly": "Hội thoại từ tất cả quảng cáo, đếm từ hộp thư của bạn.",
       "otherAds": "Hội thoại từ quảng cáo khác",
@@ -4501,7 +4703,10 @@
         "throttled": "Facebook đang giới hạn truy cập tài khoản quảng cáo này. Đang hiện số liệu lúc {time}, sẽ tự cập nhật sau khoảng {minutes} phút.",
         "providerUnavailable": "Không kết nối được Facebook. Đang hiện số liệu lúc {time}, sẽ tự cập nhật khi kết nối lại được.",
         "rateLimited": "Workspace này yêu cầu quá nhiều báo cáo. Đang hiện số liệu lúc {time}, sẽ cập nhật sau khoảng {minutes} phút.",
-        "someSourcesNeedReconnect": "{source} cần kết nối lại. Tài khoản quảng cáo chỉ kết nối này đọc được sẽ chưa được tính."
+        "someSourcesNeedReconnect": "{source} cần kết nối lại. Tài khoản quảng cáo chỉ kết nối này đọc được sẽ chưa được tính.",
+        "insightsDelayed": "Số liệu này được cập nhật lúc {time}. Việc đồng bộ đang chậm nên các ngày gần nhất có thể thay đổi.",
+        "insightsDelayedUnknown": "Các số liệu này có thể còn thay đổi: những tuần gần đây chưa được đọc lại đầy đủ từ mạng quảng cáo.",
+        "reachUnavailable": "Hiện chưa đọc được lượt tiếp cận và tần suất. Các số liệu khác không bị ảnh hưởng."
       },
       "states": {
         "notConnected": {
@@ -5132,6 +5337,100 @@
         "noText": "Mạng quảng cáo không kèm mô tả cho gợi ý này."
       }
     },
+    "entityChange": {
+      "failed": "Yêu cầu không thành công. Hãy kiểm tra kết nối rồi thử lại.",
+      "menu": {
+        "budget": "Đổi ngân sách",
+        "spendCap": "Giới hạn chi tiêu"
+      },
+      "rename": {
+        "aria": "Đổi tên {name}",
+        "label": "Tên mới cho {name}",
+        "save": "Lưu tên",
+        "cancel": "Hủy",
+        "empty": "Hãy nhập tên."
+      },
+      "dialog": {
+        "budgetTitle": "Đổi ngân sách",
+        "spendCapTitle": "Giới hạn chi tiêu",
+        "description": "{name} · {account}",
+        "currentBudget": "Ngân sách hiện tại: {amount} {period}",
+        "currentCap": "Giới hạn chi tiêu hiện tại: {amount}",
+        "noCap": "Không giới hạn",
+        "daily": "mỗi ngày",
+        "lifetime": "tổng cộng",
+        "newAmount": "Số tiền mới ({currency})",
+        "decimalsHint": "Số chữ số thập phân cho phép: {decimals}.",
+        "invalidInput": "Hãy nhập một số thông thường, ví dụ 50 hoặc 12.50.",
+        "check": "Kiểm tra",
+        "setCap": "Đặt giới hạn",
+        "removeCap": "Bỏ giới hạn",
+        "back": "Quay lại",
+        "apply": "Áp dụng",
+        "close": "Đóng",
+        "tryAgain": "Thử lại",
+        "summaryBudget": "Ngân sách ({period}): {current} → {target}",
+        "summaryCap": "Giới hạn chi tiêu: {current} → {target}",
+        "summaryRemove": "Giới hạn chi tiêu: {current} → không giới hạn",
+        "typeToConfirm": "Nhập {amount} để xác nhận"
+      },
+      "warning": {
+        "overRatio": "Mức này cao hơn nhiều so với ngân sách hiện tại.",
+        "overRatioOfDayAgo": "Mức này cao hơn nhiều so với ngân sách 24 giờ trước.",
+        "capRemoved": "Không có giới hạn, chiến dịch có thể chi tiêu mà không bị giới hạn tổng."
+      },
+      "result": {
+        "updated": "Đã lưu.",
+        "unchanged": "Không có gì thay đổi: giá trị này đã được đặt sẵn.",
+        "unverified": "Chúng tôi chưa xác nhận được thay đổi. Chúng tôi sẽ kiểm tra và danh sách sẽ hiện kết quả."
+      },
+      "code": {
+        "invalidId": "ID đối tượng này không hợp lệ.",
+        "notFound": "Không tìm thấy đối tượng này trong các tài khoản quảng cáo đã kết nối.",
+        "notConnected": "Chưa kết nối mạng quảng cáo nào.",
+        "notSupported": "Mạng này chưa thực hiện được thay đổi này.",
+        "inventoryUnavailable": "Hiện chưa đọc được tài khoản quảng cáo. Hãy thử lại sau ít phút.",
+        "tooSoon": "Mục này vừa được đổi. Hãy thử lại sau {seconds} giây.",
+        "throttled": "Mạng quảng cáo đang giới hạn truy cập. Hãy thử lại sau.",
+        "permissionMissing": "Kết nối của bạn thiếu quyền để đổi mục này. Hãy kết nối lại và cho phép.",
+        "reconnectRequired": "Hãy kết nối lại mạng quảng cáo rồi thử lại.",
+        "providerRejected": "Mạng quảng cáo đã từ chối thay đổi.",
+        "providerUnavailable": "Mạng quảng cáo không phản hồi. Hãy thử lại sau.",
+        "writeUnconfirmed": "Mạng quảng cáo chưa xác nhận thay đổi.",
+        "readBackFailed": "Thay đổi đã được gửi nhưng không kiểm tra lại được giá trị mới.",
+        "previewRequired": "Hãy kiểm tra thay đổi trước.",
+        "stale": "Trong lúc đó mục này đã bị đổi ở nơi khác. Hãy tải lại rồi thử lại.",
+        "confirmSpendRequired": "Hãy nhập số tiền mới để xác nhận thay đổi này.",
+        "aboveMaximum": "Mức này vượt quá ngân sách lớn nhất mà không gian làm việc của bạn cho phép.",
+        "maximumUnverifiable": "Chúng tôi không biết mức này có nằm trong ngân sách lớn nhất mà không gian làm việc của bạn cho phép hay không, nên đã không gửi.",
+        "belowSpendFloor": "Ngân sách không thể thấp hơn {minimum}: mạng yêu cầu ít nhất 110% số đã chi.",
+        "invalidAmount": "Số tiền này không hợp lệ với loại tiền tệ: hãy dùng số thông thường có tối đa {decimals} chữ số thập phân.",
+        "budgetOnCampaign": "Ngân sách được đặt ở chiến dịch: hãy đổi ở đó.",
+        "budgetOnAdSets": "Ngân sách được đặt ở các nhóm quảng cáo: hãy đổi ở đó."
+      }
+    },
+    "spendLimits": {
+      "title": "Giới hạn chi tiêu",
+      "description": "Bảo vệ các thay đổi ngân sách làm từ tab Chiến dịch, qua API hoặc từ agent. Quảng cáo tạo trong trình hướng dẫn tạo quảng cáo không bị kiểm tra theo các giới hạn này.",
+      "ratioLabel": "Cảnh báo khi ngân sách tăng quá (lần)",
+      "ratioHint": "Ngân sách mới cao hơn số lần này so với ngân sách hiện tại, hoặc so với 24 giờ trước, sẽ yêu cầu người dùng nhập số tiền mới để xác nhận. Để trống để dùng mặc định (2).",
+      "maximumsLabel": "Ngân sách ngày lớn nhất theo loại tiền tệ",
+      "maximumsHint": "Không ai vượt được mức tối đa khi đổi ngân sách, kể cả khi xác nhận. Ngân sách trọn đời được so sánh theo số ngày còn lại. Loại tiền không có dòng nào thì không có mức tối đa. Quảng cáo mới tạo trong trình hướng dẫn tạo quảng cáo không bị giới hạn.",
+      "currency": "Loại tiền tệ",
+      "amount": "Ngân sách ngày lớn nhất",
+      "addRow": "Thêm loại tiền tệ",
+      "removeRow": "Bỏ giới hạn cho {currency}",
+      "save": "Lưu giới hạn",
+      "saved": "Đã lưu giới hạn",
+      "saveFailed": "Không lưu được các giới hạn. Hãy thử lại.",
+      "loadFailed": "Không tải được các giới hạn.",
+      "error": {
+        "invalidRatio": "Hãy nhập số từ 1 trở lên, ví dụ 2 hoặc 1.5.",
+        "invalidCurrency": "Hãy dùng mã tiền tệ gồm ba chữ cái, ví dụ USD.",
+        "invalidMaximum": "Hãy nhập số tiền lớn hơn 0, ví dụ 500.",
+        "duplicateCurrency": "Mỗi loại tiền tệ chỉ được liệt kê một lần."
+      }
+    },
     "trackingLinks": {
       "create": "Tạo link",
       "note": "Dùng cho mạng chưa kết nối được: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -5208,6 +5507,45 @@
       "edit": {
         "title": "Sửa link theo dõi",
         "saved": "Đã lưu link"
+      }
+    },
+    "attention": {
+      "title": "Cần xử lý",
+      "loadFailed": "Không tải được danh sách cần xử lý.",
+      "openedAt": "Phát hiện {time}",
+      "openAdsManager": "Mở Ads Manager",
+      "showAll": "Xem tất cả",
+      "showLess": "Thu gọn",
+      "levels": {
+        "account": "Tài khoản quảng cáo",
+        "campaign": "Chiến dịch",
+        "adSet": "Nhóm quảng cáo",
+        "adGroup": "Nhóm quảng cáo",
+        "ad": "Quảng cáo"
+      },
+      "reasons": {
+        "reconnect": "Không còn truy cập được tài khoản quảng cáo này. Hãy kết nối lại để tiếp tục nhận cảnh báo và đồng bộ.",
+        "accountUnavailable": "Tài khoản quảng cáo này hiện không chạy được quảng cáo.",
+        "paymentBlocker": "Tài khoản quảng cáo này chưa có phương thức thanh toán nên quảng cáo không chạy được.",
+        "billingWarning": "Tài khoản quảng cáo này đang có vấn đề thanh toán.",
+        "rejected": "Quảng cáo này bị từ chối nên sẽ không chạy.",
+        "deliveryIssue": "Đang có vấn đề phân phối nên có thể không chạy cho đến khi được khắc phục.",
+        "syncFailing": "Gần đây không đồng bộ được tài khoản quảng cáo này. Hệ thống vẫn tự thử lại.",
+        "metaDisabled": "Meta đã vô hiệu hóa tài khoản quảng cáo này.",
+        "metaRiskReview": "Meta đang xem xét tài khoản quảng cáo này.",
+        "closing": "Tài khoản quảng cáo này đang chờ đóng.",
+        "closed": "Tài khoản quảng cáo này đã đóng.",
+        "googleSuspended": "Google đã tạm ngưng tài khoản quảng cáo này.",
+        "canceled": "Tài khoản quảng cáo này đã bị hủy.",
+        "unsettled": "Tài khoản quảng cáo này có số dư chưa thanh toán.",
+        "pendingSettlement": "Tài khoản quảng cáo này đang chờ thanh toán.",
+        "gracePeriod": "Tài khoản quảng cáo này đang trong thời gian gia hạn thanh toán.",
+        "adsPendingBilling": "Một số quảng cáo đang chờ thông tin thanh toán."
+      },
+      "banner": {
+        "dismiss": "Ẩn thông báo này",
+        "showMore": "{count, plural, one {Xem thêm # tài khoản quảng cáo} other {Xem thêm # tài khoản quảng cáo}}",
+        "loadFailed": "Không kiểm tra được vấn đề của tài khoản quảng cáo."
       }
     }
   },
@@ -7944,7 +8282,44 @@
         "notFound": "Lần gửi này không còn nữa. Lịch sử chỉ được giữ 3 ngày."
       }
     },
-    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký."
+    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký.",
+    "adsAttention": {
+      "title": "Quảng cáo cần chú ý",
+      "readOnly": "Điều kiện này được quản lý qua API (webhooks.update). Lưu trang này sẽ giữ nguyên điều kiện.",
+      "invalid": "Không đọc được điều kiện này. Hãy sửa qua API (webhooks.update) hoặc xóa nó.",
+      "events": {
+        "label": "Sự kiện",
+        "opened": "Mở",
+        "resolved": "Đã xử lý"
+      },
+      "networks": {
+        "label": "Mạng quảng cáo",
+        "all": "Tất cả mạng quảng cáo",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Tài khoản quảng cáo",
+        "all": "Tất cả tài khoản quảng cáo"
+      },
+      "kinds": {
+        "label": "Vấn đề",
+        "all": "Tất cả vấn đề",
+        "accountUnavailable": "Tài khoản không khả dụng",
+        "billingWarning": "Cảnh báo thanh toán",
+        "paymentBlocker": "Chưa có phương thức thanh toán",
+        "rejected": "Quảng cáo bị từ chối",
+        "deliveryIssue": "Vấn đề phân phối",
+        "reconnect": "Cần kết nối lại",
+        "syncFailing": "Đồng bộ thất bại"
+      },
+      "history": {
+        "opened": "Mở cảnh báo quảng cáo",
+        "resolved": "Đã xử lý cảnh báo quảng cáo",
+        "summary": "Tóm tắt cảnh báo quảng cáo"
+      }
+    }
   },
   "reflinks": {
     "title": "Liên kết giới thiệu",
@@ -12963,6 +13338,18 @@
     "deleteConfirm": {
       "title": "Xoá “{name}”?",
       "description": "ChatbotX sẽ yêu cầu Meta xoá chiến dịch, nhóm quảng cáo và quảng cáo này. Không thể hoàn tác.\nBản ghi trong ChatbotX vẫn được giữ, hiện “Đang xoá”, hoặc lý do nếu Meta từ chối xoá."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Tài khoản quảng cáo này chưa có phương thức thanh toán nên quảng cáo không chạy được. Hãy thêm trong Meta billing, rồi kiểm tra lại.",
+      "noAdvertiseAccess": "Bạn chỉ được xem báo cáo của tài khoản quảng cáo này, không được tạo quảng cáo. Hãy nhờ quản trị viên tài khoản quảng cáo cấp cho bạn quyền Quảng cáo, rồi kiểm tra lại.",
+      "unsettled": "Tài khoản quảng cáo này còn dư nợ chưa thanh toán. Hãy thanh toán trong Meta billing, rồi kiểm tra lại.",
+      "disabled": "Meta đã vô hiệu hóa tài khoản quảng cáo này. Hãy xem lại trong Ads Manager.",
+      "inReview": "Meta đang xem xét tài khoản quảng cáo này. Hãy thử lại khi việc xem xét kết thúc.",
+      "closed": "Tài khoản quảng cáo này đã đóng hoặc sắp đóng nên không chạy được quảng cáo. Hãy chọn tài khoản quảng cáo khác.",
+      "unavailable": "Tài khoản quảng cáo này hiện không chạy được quảng cáo. Hãy kiểm tra trạng thái trong Ads Manager.",
+      "openBilling": "Mở Meta billing",
+      "recheck": "Kiểm tra lại",
+      "recheckFailed": "Không kiểm tra được tài khoản quảng cáo. Hãy thử lại."
     }
   },
   "accountFields": {

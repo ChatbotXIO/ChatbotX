@@ -273,8 +273,9 @@ export function MessagingAdsBox({
             <CardDescription>{t(labelKeys.description)}</CardDescription>
           </div>
           {hasConnection && (
-            // Wraps on phones: the three buttons are wider than a 375 px screen.
-            <div className="flex flex-wrap items-center gap-2">
+            // On phones the buttons wrap and stretch to the card's width, so the
+            // rows line up instead of leaving ragged natural-width buttons.
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               {isLoading && (
                 <Loader2Icon
                   aria-label={t("actions.loading")}
@@ -284,6 +285,7 @@ export function MessagingAdsBox({
               )}
               {initialConnectionState.connected && (
                 <Button
+                  className="flex-1 sm:flex-none"
                   onClick={() => setWizardOpen(true)}
                   size="sm"
                   type="button"
@@ -294,6 +296,7 @@ export function MessagingAdsBox({
               )}
               {initialConnectionState.connected && channel === "instagram" && (
                 <Button
+                  className="flex-1 sm:flex-none"
                   onClick={() => setPartnershipOpen(true)}
                   size="sm"
                   type="button"
@@ -305,7 +308,7 @@ export function MessagingAdsBox({
               )}
               {/* Outline, red text only: a solid red button out-shouted Create ad; the confirm dialog guards it. */}
               <Button
-                className="text-destructive hover:text-destructive"
+                className="flex-1 text-destructive hover:text-destructive sm:flex-none"
                 onClick={() => setDisconnectOpen(true)}
                 size="sm"
                 type="button"

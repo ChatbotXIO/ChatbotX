@@ -1,5 +1,11 @@
 import { zodBigintIdAsString } from "@chatbotx.io/utils/zod"
 import z from "zod"
+import {
+  type AdsAttentionTransition,
+  adsAttentionKinds,
+  adsAttentionTransitions,
+} from "./ads-attention"
+import { advertisingNetworks } from "./advertising-inventory"
 
 /**
  * The `Condition.type` of the message events of an outbound webhook. It is
@@ -31,9 +37,31 @@ export const WEBHOOK_DELIVERY_EVENT_TYPE_BY_MESSAGE_EVENT = {
   `message_${WebhookMessageEvent}`
 >
 
-export const webhookDeliveryEventTypes = z.enum(
+/** The delivery event types a `messages` condition produces (the message payload's `event`). */
+export const webhookMessageDeliveryEventTypes = z.enum(
   WEBHOOK_DELIVERY_EVENT_TYPE_BY_MESSAGE_EVENT,
 )
+
+/**
+ * `WebhookDelivery.eventType` of each ads attention transition (the
+ * `adsAttention` condition), typed like the message map.
+ */
+export const WEBHOOK_DELIVERY_EVENT_TYPE_BY_ATTENTION_TRANSITION = {
+  opened: "attention_opened",
+  resolved: "attention_resolved",
+} as const satisfies Record<
+  AdsAttentionTransition,
+  `attention_${AdsAttentionTransition}`
+>
+
+/** The one event that carries a storm summary of attention transitions. */
+export const WEBHOOK_ATTENTION_SUMMARY_EVENT_TYPE = "attention_summary"
+
+export const webhookDeliveryEventTypes = z.enum({
+  ...WEBHOOK_DELIVERY_EVENT_TYPE_BY_MESSAGE_EVENT,
+  ...WEBHOOK_DELIVERY_EVENT_TYPE_BY_ATTENTION_TRANSITION,
+  summary: WEBHOOK_ATTENTION_SUMMARY_EVENT_TYPE,
+})
 export type WebhookDeliveryEventType = z.infer<typeof webhookDeliveryEventTypes>
 
 export const webhookDeliveryStatuses = z.enum([
@@ -98,6 +126,107 @@ export const messagesConditionValueSchema = z.discriminatedUnion("inboxScope", [
 ])
 export type MessagesConditionValue = z.infer<
   typeof messagesConditionValueSchema
+>
+
+/**
+ * The `Condition.type` of the ads attention events of an outbound webhook
+ * (`attention_opened`, `attention_resolved`, `attention_summary`). Like
+ * `messages`, not a trigger event.
+ */
+export const WEBHOOK_ADS_ATTENTION_CONDITION_TYPE = "adsAttention"
+
+export const adsAttentionConditionScopes = z.enum(["all", "selected"])
+export type AdsAttentionConditionScope = z.infer<
+  typeof adsAttentionConditionScopes
+>
+
+/** Ad accounts one `selected` `adsAttention` condition may name. */
+export const MAX_ACCOUNTS_PER_ADS_ATTENTION_CONDITION = 500
+
+/** Longest ad account id accepted (Meta `act_` + digits, Google customer id, TikTok advertiser id). */
+const AD_ACCOUNT_ID_MAX_LENGTH = 64
+
+const adsAttentionConditionAccount = z.object({
+  network: advertisingNetworks,
+  adAccountId: z.string().trim().min(1).max(AD_ACCOUNT_ID_MAX_LENGTH),
+})
+export type AdsAttentionConditionAccount = z.infer<
+  typeof adsAttentionConditionAccount
+>
+
+const SCOPED_LISTS = [
+  { scope: "networkScope", list: "networks" },
+  { scope: "accountScope", list: "accounts" },
+  { scope: "kindScope", list: "kinds" },
+] as const
+
+/**
+ * `value` of an `adsAttention` condition. Each scope is explicit: `all`
+ * covers every value, including networks, accounts and kinds added later
+ * (its list must be empty); `selected` covers only the listed ones (at least
+ * one, unique). The three filters intersect, so a selected account must
+ * belong to a selected network. `events` picks the transitions; a summary is
+ * sent for the transitions it carries.
+ */
+export const adsAttentionConditionValueSchema = z
+  .object({
+    events: z
+      .array(adsAttentionTransitions)
+      .min(1)
+      .refine(hasUniqueValues, { message: "Events must be unique" }),
+    networkScope: adsAttentionConditionScopes,
+    networks: z
+      .array(advertisingNetworks)
+      .max(advertisingNetworks.options.length),
+    accountScope: adsAttentionConditionScopes,
+    accounts: z
+      .array(adsAttentionConditionAccount)
+      .max(MAX_ACCOUNTS_PER_ADS_ATTENTION_CONDITION),
+    kindScope: adsAttentionConditionScopes,
+    kinds: z.array(adsAttentionKinds).max(adsAttentionKinds.options.length),
+  })
+  .superRefine((value, context) => {
+    for (const { scope, list } of SCOPED_LISTS) {
+      const keys = value[list].map((entry) =>
+        typeof entry === "string"
+          ? entry
+          : `${entry.network}:${entry.adAccountId}`,
+      )
+      if (value[scope] === "all" && keys.length > 0) {
+        context.addIssue({
+          code: "custom",
+          path: [list],
+          message: `${list} must be empty when ${scope} is "all"`,
+        })
+      }
+      if (value[scope] === "selected" && keys.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: [list],
+          message: `${list} needs at least one value when ${scope} is "selected"`,
+        })
+      }
+      if (!hasUniqueValues(keys)) {
+        context.addIssue({
+          code: "custom",
+          path: [list],
+          message: `${list} must be unique`,
+        })
+      }
+    }
+    if (value.networkScope === "selected") {
+      const networks = new Set(value.networks)
+      if (value.accounts.some((account) => !networks.has(account.network))) {
+        context.addIssue({
+          code: "custom",
+          path: ["accounts"],
+          message: "Every selected account must belong to a selected network",
+        })
+      }
+    }
+  })
+export type AdsAttentionConditionValue = z.infer<
+  typeof adsAttentionConditionValueSchema
 >
 
 /** Ties an encrypted signing secret to its webhook: copied to another row it does not decrypt. */

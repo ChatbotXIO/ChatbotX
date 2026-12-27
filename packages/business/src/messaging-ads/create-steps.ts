@@ -5,13 +5,17 @@ import type {
 import { messagingAdOperationRepository } from "@chatbotx.io/database/repositories"
 import type { MessagingAdOperationModel } from "@chatbotx.io/database/types"
 import {
+  type AdAccountDetails,
   integration as facebookAdsIntegration,
   type MetaAd,
   type MetaCampaign,
   type SpecialAdCategory,
 } from "@chatbotx.io/integration-facebook-ads"
-import { ChatbotXException } from "../errors"
+import { adAccountNotReadyException, ChatbotXException } from "../errors"
 import type { FacebookAdsContext } from "../integration-facebook-ads/graph-reads"
+import { getCachedMessagingAdAccountDetails } from "../messaging-ads-connection"
+import type { MessagingAdsIntegrationRef } from "../messaging-ads-connection/scope"
+import { adAccountBlockerOf } from "./account-blocker"
 
 /** The wizard snapshot of a Click-to-Message operation; its absence means the row is not one (a partnership ad). */
 export function messagingInputOf(
@@ -115,4 +119,28 @@ export async function ensureAd(
     metaAdId: ad.id,
   })
   return persistedRecord(updated, record.id)
+}
+
+/** The ad account read fresh: the seller who just added a payment method must not be blocked by a cached answer. */
+export function readFreshAdAccountDetails(
+  identity: MessagingAdsIntegrationRef,
+  adAccountId: string,
+): Promise<AdAccountDetails> {
+  return getCachedMessagingAdAccountDetails({
+    ...identity,
+    adAccountId,
+    forceRefresh: true,
+  })
+}
+
+/**
+ * Refuses a create or retry on an ad account that cannot run ads, before the
+ * first Meta write (a refused ad otherwise leaves a campaign and ad set
+ * behind).
+ */
+export function assertAdAccountReady(details: AdAccountDetails): void {
+  const blocker = adAccountBlockerOf(details)
+  if (blocker) {
+    throw adAccountNotReadyException(blocker)
+  }
 }

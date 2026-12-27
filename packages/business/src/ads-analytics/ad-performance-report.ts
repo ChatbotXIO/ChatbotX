@@ -1,6 +1,7 @@
 import {
   createAdIdBudget,
   MAX_AGGREGATE_ROWS,
+  PARTIAL_FRESH_MS,
 } from "./ad-performance-report-accounts"
 import {
   buildAggregateSnapshot,
@@ -35,15 +36,21 @@ import { type BuildOutcome, failed } from "./ad-performance-snapshot-store"
 import { resolveTimezone } from "./date-range"
 import { guardReport, openReport, type ReportOpening } from "./report-opening"
 import {
+  accountIdsOf,
   readyReportTail,
   reportKeyHash,
   type ServedReport,
   serveCoalescedReport,
 } from "./report-serve"
 import { createReportRequestScope } from "./reporting-sources"
+import { provenanceOfParts } from "./stored-insights/provenance"
+import {
+  type StoredReadPlan,
+  storedReadPlanOf,
+} from "./stored-insights/stored-ad-insights"
 
 /** Bump when a snapshot's shape or its metric fields change: old snapshots become unreachable. */
-const FIELDS_VERSION = 7
+const FIELDS_VERSION = 8
 
 type Failure = AdPerformanceReportFailure
 type Outcome = BuildOutcome<Snapshot, Failure>
@@ -52,10 +59,12 @@ async function buildSnapshot({
   input,
   opening,
   adAccountId,
+  readPlan,
 }: {
   input: ParsedReportRangeInput
   opening: ReportOpening
   adAccountId: string
+  readPlan: StoredReadPlan
 }): Promise<Outcome> {
   const { sources, inboxScope } = opening
   const scope = createReadScope(
@@ -86,7 +95,7 @@ async function buildSnapshot({
   const timezone = resolveTimezone(account.timezoneName)
 
   const read = await readAdAccountPart(
-    { input, inboxScope },
+    { input, inboxScope, readPlan },
     { scope, budget: createAdIdBudget(MAX_AGGREGATE_ROWS) },
   )
   if (read.status !== "ok") {
@@ -102,7 +111,8 @@ async function buildSnapshot({
     return failed(built.failure)
   }
   const { rows, bytes, unattributed, otherAds, quietAdIds } = built
-  const { accountInsight } = read.value
+  const { accountInsight, provenance } = read.value
+  const insights = provenanceOfParts([provenance])
 
   return {
     kind: "snapshot",
@@ -110,6 +120,10 @@ async function buildSnapshot({
       id: crypto.randomUUID(),
       builtAt: Date.now(),
       bytes,
+      insights,
+      ...(insights.reach.source === "unavailable"
+        ? { freshForMs: PARTIAL_FRESH_MS }
+        : {}),
       adAccount: {
         id: adAccountId,
         name: account.name,
@@ -152,6 +166,7 @@ function toReady(input: {
     unattributed: snapshot.unattributed,
     otherAds: snapshot.otherAds,
     sources: opening.sources.sources,
+    insights: snapshot.insights,
     ...readyReportTail(snapshot, opening, input.staleFailure),
   }
 }
@@ -168,7 +183,18 @@ export async function serveAdReportSnapshot(
   snapshotId?: string,
 ): Promise<ServedReport<Snapshot>> {
   const { accountScope, inboxScope, sources } = opening
-  const keyHash = await reportKeyHash("ad", input, opening, FIELDS_VERSION)
+  const readPlan = await storedReadPlanOf({
+    workspaceId: input.workspaceId,
+    accountKeys: accountIdsOf(opening),
+    range: input,
+  })
+  const keyHash = await reportKeyHash(
+    "ad",
+    input,
+    opening,
+    FIELDS_VERSION,
+    readPlan.key,
+  )
   return await serveCoalescedReport<Snapshot>({
     workspaceId: input.workspaceId,
     keyHash,
@@ -183,6 +209,7 @@ export async function serveAdReportSnapshot(
           input,
           opening,
           adAccountId: accountScope.adAccountId,
+          readPlan,
         })
       }
       return await buildAggregateSnapshot({
@@ -190,6 +217,7 @@ export async function serveAdReportSnapshot(
         sources,
         inboxScope,
         group: accountScope,
+        readPlan,
         hasStale,
       })
     },

@@ -1,3 +1,4 @@
+import { advertisingInventoryRepository } from "@chatbotx.io/database/repositories"
 import { adsEligibleChannelTypes } from "@chatbotx.io/utils/channel"
 import { getSyncOverlays, type SyncOverlay } from "../ads-sync/summaries"
 import { channelIntegrationService } from "../channel-integration/service"
@@ -181,12 +182,25 @@ async function tiktokAdsItems(
 ): Promise<ConnectionStatusItem[]> {
   const row = await integrationTiktokAdsService.findByWorkspaceId(workspaceId)
   if (row) {
+    // The token does not expire and has no stored state: only the sync's evidence says it must be
+    // reconnected (every access path of it lost for that reason), the same evidence the
+    // `reconnect` attention item opens from, so the two never disagree.
+    const accessEvidence =
+      await advertisingInventoryRepository.findAuthorizationAccessEvidence({
+        workspaceId,
+        authorizationKind: "tiktokAds",
+        authorizationId: row.id,
+      })
     return [
       {
         kind: "tiktokAds",
         network: "tiktok",
         label: row.advertisers[0]?.name ?? null,
-        status: "connected",
+        status:
+          accessEvidence.hasReconnectRequiredPath &&
+          !accessEvidence.hasActivePath
+            ? "reconnectRequired"
+            : "connected",
         capability: "available",
         advertisers: row.advertisers,
       },

@@ -39,6 +39,24 @@ const adAccountDetailsResponseSchema = z.object({
   // "minimum daily budget" guarantee — `min_daily_budget` is requested
   // best-effort and may be absent for some accounts/currencies.
   min_daily_budget: z.number().optional(),
+  // Meta's Ad Account reference: `funding_source` is the "ID of the payment
+  // method. If the account does not have a payment method it will still be
+  // possible to create ads but these ads will get no delivery. Not available
+  // if the account is disabled". It is a numeric string; an integer is
+  // accepted too and kept as a string. Absent means "no payment method" only
+  // when the user may advertise (see `user_tasks`): Meta hides it from a user
+  // with ANALYZE alone (seen live 2026-12-25).
+  funding_source: z
+    .union([
+      z.string().trim().min(1),
+      z.number().int().refine(Number.isSafeInteger),
+    ])
+    .optional()
+    .nullable(),
+  // Meta's Ad Account reference lists `user_tasks` (list<string>): the tasks
+  // the calling user has on this account. Values per "Ad Account, Assigned
+  // Users": MANAGE, ADVERTISE, ANALYZE, DRAFT, AA_ANALYZE.
+  user_tasks: z.array(z.string()).optional(),
 })
 
 /**
@@ -57,7 +75,7 @@ export function getAdAccountDetails(
     const response = await facebookAdsGraphClient.get<unknown>(endpoint, {
       searchParams: {
         fields:
-          "id,name,currency,timezone_name,account_status,min_daily_budget",
+          "id,name,currency,timezone_name,account_status,min_daily_budget,funding_source,user_tasks",
         access_token: accessToken,
       },
     })
@@ -69,6 +87,8 @@ export function getAdAccountDetails(
       timezoneName: parsed.timezone_name,
       accountStatus: parsed.account_status,
       minDailyBudgetMinorUnits: parsed.min_daily_budget,
+      hasPaymentMethod: parsed.funding_source != null,
+      userTasks: parsed.user_tasks,
     }
   })
 }

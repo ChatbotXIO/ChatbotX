@@ -8,6 +8,8 @@ const MINUTE_MS = 60_000
  * (`STALLED_AFTER_MS`, 15 minutes), so a slow page is not cut short.
  */
 export const DELAYED_AFTER_MS = 10 * MINUTE_MS
+/** A run that stopped heartbeating this long is taken over by the scanner (and counts as a failing sync for attention). */
+export const STALLED_AFTER_MS = 15 * MINUTE_MS
 
 type SyncHealthInput = {
   state: {

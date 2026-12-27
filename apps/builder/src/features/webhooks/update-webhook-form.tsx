@@ -2,6 +2,7 @@
 
 import {
   type StoreSource,
+  WEBHOOK_ADS_ATTENTION_CONDITION_TYPE,
   WEBHOOK_MESSAGES_CONDITION_TYPE,
 } from "@chatbotx.io/database/partials"
 import { TextareaField } from "@chatbotx.io/ui/components/form/textarea-field"
@@ -21,6 +22,7 @@ import type z from "zod"
 import { ConditionEditor } from "../conditions/editor"
 import { updateWebhookAction } from "./actions/update-webhook-action"
 import { AddCondition } from "./add-condition"
+import { AdsAttentionConditionSummary } from "./ads-attention-condition-summary"
 import { BaseEditor } from "./base-editor"
 import { MessagesConditionEditor } from "./messages-condition-editor"
 import type { WebhookWithConditions } from "./schema"
@@ -49,6 +51,24 @@ const messagesIssueMessage =
       return t("webhooks.messages.inboxes.required")
     }
   }
+
+/** The editor of one condition; the adsAttention condition is shown read only (it is edited through the API). */
+function ConditionBody({
+  index,
+  type,
+}: {
+  index: number
+  type: UpdateWebhookSchema["conditions"][number]["type"]
+}) {
+  const parentName = `conditions.${index}`
+  if (type === WEBHOOK_MESSAGES_CONDITION_TYPE) {
+    return <MessagesConditionEditor parentName={parentName} />
+  }
+  if (type === WEBHOOK_ADS_ATTENTION_CONDITION_TYPE) {
+    return <AdsAttentionConditionSummary parentName={parentName} />
+  }
+  return <ConditionEditor parentName={parentName} type={type} />
+}
 
 export default function UpdateWebhookForm(props: UpdateWebhookFormProps) {
   const { workspaceId, webhook, storeSource } = props
@@ -123,16 +143,7 @@ export default function UpdateWebhookForm(props: UpdateWebhookFormProps) {
                   key={index}
                   onRemove={() => removeConditions(index)}
                 >
-                  {condition.type === WEBHOOK_MESSAGES_CONDITION_TYPE ? (
-                    <MessagesConditionEditor
-                      parentName={`conditions.${index}`}
-                    />
-                  ) : (
-                    <ConditionEditor
-                      parentName={`conditions.${index}`}
-                      type={condition.type}
-                    />
-                  )}
+                  <ConditionBody index={index} type={condition.type} />
                 </BaseEditor>
               ))}
               <FormMessage />

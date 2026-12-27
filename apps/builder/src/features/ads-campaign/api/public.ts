@@ -1,5 +1,5 @@
 import {
-  getCachedMessagingAdAccountDetails,
+  getMessagingAdAccountDetailsWithBlocker,
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
@@ -14,6 +14,7 @@ import {
   possibleErrorsOnChangingMessagingAd,
   possibleErrorsOnCreatingAdImageUpload,
   possibleErrorsOnCreatingMessagingAd,
+  possibleErrorsOnCreatingMessagingAdCampaign,
   possibleErrorsOnCreatingPartnershipAd,
   possibleErrorsOnDeletingMessagingAd,
   possibleErrorsOnDeletingResource,
@@ -23,6 +24,7 @@ import {
   possibleErrorsOnRetryingMessagingAd,
   possibleIdempotencyErrors,
 } from "@/lib/orpc/orpc-error-helper"
+import { resolveForceRefresh } from "@/lib/public-api/force-refresh"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { ADS_CAMPAIGNS_INSIGHTS_PATH } from "../lib/api-paths"
 import { createAdsCreativeImageUpload } from "../lib/create-creative-image-upload"
@@ -66,23 +68,6 @@ const messagingAdOperationPublicResource = messagingAdOperationResource.omit({
   workspaceId: true,
 })
 
-/**
- * A read_only token must not be able to force an uncached Graph call on
- * every request — every cached Graph-backed route below (`listCampaigns`,
- * `getCampaignsInsights`, `listCampaignAdAccounts`,
- * `getCampaignAdAccountDetails`) accepts a `refresh` param, and honoring it
- * unconditionally would let a read_only caller bypass the cache at the
- * token's full rate limit on every call — the exact cost/rate surface a
- * read-only scope is meant to avoid. Only a full-permission token's
- * `refresh` is honored; a read_only caller still gets a fresh page
- * occasionally via the cache's own TTL.
- */
-const resolveForceRefresh = (
-  context: { apiToken?: { permission?: string } },
-  refresh: boolean | undefined,
-): boolean | undefined =>
-  context.apiToken?.permission === "read_only" ? false : refresh
-
 const toPublicOperationResource = (
   row: Parameters<typeof toMessagingAdOperationResource>[0],
 ) => {
@@ -112,13 +97,13 @@ export const adsCampaignPublicRouter = {
       path: "/v1/ads/campaigns",
       summary: "Create messaging ad",
       description:
-        "Starts a draft click-to-message ad campaign (campaign/ad set/ad) for the given audience and creative. Use `ads.publishCampaign` to publish it once ready.",
+        "Starts a draft click-to-message ad campaign (campaign/ad set/ad) for the given audience and creative. Use `ads.publishCampaign` to publish it once ready. Read `blocker` from `ads.getCampaignAdAccountDetails` first: while it is set the create is refused with `adAccountNotReady` (nothing is created on Meta) and the seller must fix the ad account in Meta.",
       successStatus: 201,
       tags: ["Ads"],
     })
     .input(createMessagingAdPublicRequest)
     .output(messagingAdOperationPublicResource)
-    .errors(possibleErrorsOnCreatingMessagingAd)
+    .errors(possibleErrorsOnCreatingMessagingAdCampaign)
     .handler(async ({ context, input }) => {
       // Re-validated through the private `createMessagingAdRequest` (the
       // single source of truth for this schema's rules — CREDIT rejection,
@@ -170,7 +155,7 @@ export const adsCampaignPublicRouter = {
       path: "/v1/ads/partnership-ads",
       summary: "Create creator partnership ad",
       description:
-        "Starts a PAUSED partnership ad (campaign, ad set, creative, ad) that promotes one creator post from `ads.listPartnershipContent`. Meta keeps the ad in pending delivery until the creator has given permission. Use `ads.publishCampaign` to publish it and `ads.retryCampaign` to resume an interrupted creation (failed, or unfinished and idle for more than 10 minutes). Send an `Idempotency-Key` header to make a retry resume the same ad instead of creating a second one.",
+        "Starts a PAUSED partnership ad (campaign, ad set, creative, ad) that promotes one creator post from `ads.listPartnershipContent`. Meta keeps the ad in pending delivery until the creator has given permission. If the ad account cannot run ads (`blocker` of `ads.getCampaignAdAccountDetails`) the create is refused with `adAccountNotReady` before anything is created on Meta. Use `ads.publishCampaign` to publish it and `ads.retryCampaign` to resume an interrupted creation (failed, or unfinished and idle for more than 10 minutes). Send an `Idempotency-Key` header to make a retry resume the same ad instead of creating a second one.",
       successStatus: 201,
       tags: ["Ads"],
     })
@@ -197,7 +182,7 @@ export const adsCampaignPublicRouter = {
       path: "/v1/ads/campaigns/{id}/retry",
       summary: "Resume messaging ad creation",
       description:
-        "Retries a draft messaging ad's creation after a previous attempt failed partway through, or stopped and has been idle for more than 10 minutes. Use `ads.listCampaigns` to find its `id` first.",
+        "Retries a draft messaging ad's creation after a previous attempt failed partway through, or stopped and has been idle for more than 10 minutes. Use `ads.listCampaigns` to find its `id` first. Refused with `adAccountNotReady` while the ad account cannot run ads.",
       tags: ["Ads"],
     })
     .input(operationIdPublicParams)
@@ -354,7 +339,7 @@ export const adsCampaignPublicRouter = {
       path: "/v1/ads/campaigns/ad-accounts/{adAccountId}",
       summary: "Get ad account details",
       description:
-        "Returns one ad account's details (name, currency, status). Use `ads.listCampaignAdAccounts` to find its id first.",
+        "Returns one ad account's details (name, currency, status) and `blocker`, the reason it cannot run a new ad (disabled, unsettled, inReview, closed, unavailable, noAdvertiseAccess, noPaymentMethod) or null. Check it before creating an ad. Use `ads.listCampaignAdAccounts` to find its id first.",
       tags: ["Ads"],
     })
     .input(
@@ -363,7 +348,7 @@ export const adsCampaignPublicRouter = {
     .output(adAccountDetailsResource)
     .errors(possibleErrorsOnReadingMessagingAds)
     .handler(({ context, input: { refresh, ...input } }) =>
-      getCachedMessagingAdAccountDetails({
+      getMessagingAdAccountDetailsWithBlocker({
         ...input,
         workspaceId: context.workspace.id,
         forceRefresh: resolveForceRefresh(context, refresh),

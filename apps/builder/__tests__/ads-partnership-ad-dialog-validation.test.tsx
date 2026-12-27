@@ -15,6 +15,8 @@ vi.mock("next-intl", () => ({
 }))
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ isPending: false, data: undefined }),
+  useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useQueryClient: () => ({}),
 }))
 vi.mock("@/lib/orpc/query", () => ({
   orpc: {

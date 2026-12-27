@@ -1,14 +1,31 @@
 import {
   getAdsEntityRecommendations,
+  getSpendGuardRails,
+  listAdsChanges,
+  previewAdsEntityChange,
+  setSpendGuardRails,
+  updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
 import {
+  previewChangeInputSchema,
+  previewChangeOutputSchema,
+  setSpendGuardRailsInputSchema,
+  spendGuardRailsSchema,
+  updateEntityInputSchema,
+  updateEntityOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
+  listChangesInputSchema,
+  listChangesOutputSchema,
   updateEntityStatusInputSchema,
   updateEntityStatusOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/schema"
+import { IDEMPOTENCY_KEY_HEADER } from "@/lib/idempotency/constants"
 import {
+  possibleErrorsOnFindingResource,
   possibleErrorsOnListingResource,
   possibleErrorsOnMutatingResource,
 } from "@/lib/orpc/orpc-error-helper"
@@ -18,6 +35,7 @@ import { workspaceTokenAuthAPIForScope } from "@/orpc"
 // not `adsAdmin`; a read-only token is refused (not a GET). Turning on is
 // confirmed only in the builder: this API does not ask again.
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
+const adminTokenAuthAPI = workspaceTokenAuthAPIForScope("adsAdmin")
 
 const statusExample = {
   network: "meta",
@@ -32,6 +50,22 @@ const recommendationsExample = {
   ids: ["120212345678900001"],
 } as const
 
+export const LIST_CHANGES_DESCRIPTION =
+  "Our own history of changes made to ad objects through this product (the builder, the API, the CLI or an MCP client), newest first, one row per object and field. Today: `status` (`ads.updateEntityStatus`), `name`, `dailyBudget`, `lifetimeBudget` and `spendCap` (`ads.updateEntity`). It is read from our records, never from the network: a change made in the network's own tool is not here. Filter by `network`, `level`, `objectId`, `adAccountId`, `state` and time; page with `nextCursor`. `state` says how it ended: `applied` (the read-back shows the target), `rejected` (nothing changed), `accepted` (the network applies it later, see `effectiveAt`), `unknown` (no proof either way; a read that still shows the old value is NOT a failure, because the change may land later: look at the object, never assume). `code` gives the reason. Rows are kept 25 months. Needs the `ads` scope; a read-only token works."
+
+/**
+ * Who a retry belongs to: the credential, and for an MCP client (one OAuth
+ * client serves many people) the person it acts for, so two people never share
+ * a key.
+ */
+const replayScopeOf = (context: {
+  apiCredentialId?: string
+  oauthPrincipal?: { subject: string }
+}): string =>
+  context.oauthPrincipal
+    ? `${context.apiCredentialId ?? "oauth"}:${context.oauthPrincipal.subject}`
+    : (context.apiCredentialId ?? "token")
+
 /** `ads.updateEntityStatus` and `ads.getEntityRecommendations`: the builder's twins are in `entity-management.ts`. */
 export const adsEntityManagementPublicRouter = {
   updateEntityStatus: workspaceTokenAuthAPI
@@ -40,7 +74,7 @@ export const adsEntityManagementPublicRouter = {
       path: "/v1/ads/entities/status",
       summary: "Turn ads on or off",
       description:
-        "Sets the own switch of up to 50 campaigns, ad sets or ads of one network (`active` or `paused`). Meta, Google and TikTok today; any other network answers `notSupported` per id (`networkCapabilities[].operations` of `ads.getAttributedAds` says which network can). Each id must be an object of an ad account the workspace's own connections reach, at `level`; any other id is refused without calling the network. Nothing is retried: each row says `updated` (read back from the network), `unchanged`, `rejected` with a `code`, or `unverified` (the change may or may not have been made: read the report before trying again). Meta accepts one change per object every 30 seconds: a row refused with `tooSoon` says how long to wait (`retryAfterSeconds`). Google (status `ENABLED` / `PAUSED`; an ad set is an ad group, an ad id is `adGroupId~adId`) changes the batch in one request, each object counted as one operation of the platform's daily Google Ads budget: past it every id is `throttled` with `retryAfterSeconds` and nothing is sent (conversion uploads are never stopped by it); `tooSoon` there means another change of the object is in flight. TikTok (status `ENABLE` / `DISABLE`; an ad set is an ad group; ids are TikTok's decimal ids, an ad is its `ad_id_v2` and an Upgraded Smart+ ad its `smart_plus_ad_id`) is sent 20 ids at a time, each request counted against TikTok's per-endpoint limits (past them `throttled` with `retryAfterSeconds`); a legacy Smart+ object is `notSupported`, `tooSoon` means another change of the object is in flight, and `effectiveStatus` is null. Google's and TikTok's parts follow their documentation and were not yet checked on a real account. A workspace may make 20 calls a minute; a call past that changes nothing and refuses every id with `throttled` and `retryAfterSeconds`. `active` may start spending: ask the person before turning anything on. Turning a campaign off does not change the switches of its ad sets and ads; on Meta their delivery then reads `CAMPAIGN_PAUSED` (Google's and TikTok's delivery status is not read: `effectiveStatus` is null). The report shows the new status on the next read. Needs the `ads` scope and a full-access token.",
+        "Sets the own switch of up to 50 campaigns, ad sets or ads of one network (`active` or `paused`). Meta, Google and TikTok today; any other network answers `notSupported` per id (`networkCapabilities[].operations` of `ads.getAttributedAds` says which network can). Each id must be an object of an ad account the workspace's own connections reach, at `level`; any other id is refused without calling the network. Nothing is retried: each row says `updated` (read back from the network), `unchanged`, `rejected` with a `code`, or `unverified` (the change may or may not have been made: read the report before trying again). Meta accepts one change per object every 30 seconds: a row refused with `tooSoon` says how long to wait (`retryAfterSeconds`). Google (status `ENABLED` / `PAUSED`; an ad set is an ad group, an ad id is `adGroupId~adId`) changes the batch in one request, each object counted as one operation of the platform's daily Google Ads budget: past it every id is `throttled` with `retryAfterSeconds` and nothing is sent (conversion uploads are never stopped by it); `tooSoon` there means another change of the object is in flight. TikTok (status `ENABLE` / `DISABLE`; an ad set is an ad group; ids are TikTok's decimal ids, an ad is its `ad_id_v2` and an Upgraded Smart+ ad its `smart_plus_ad_id`) is sent 20 ids at a time, each request counted against TikTok's per-endpoint limits (past them `throttled` with `retryAfterSeconds`); a legacy Smart+ object is `notSupported`, `tooSoon` means another change of the object is in flight, and `effectiveStatus` is null. Google's and TikTok's parts follow their documentation and were not yet checked on a real account. A workspace may make 20 calls a minute; a call past that changes nothing and refuses every id with `throttled` and `retryAfterSeconds`. `active` may start spending: ask the person before turning anything on. Turning a campaign off does not change the switches of its ad sets and ads; on Meta their delivery then reads `CAMPAIGN_PAUSED` (Google's and TikTok's delivery status is not read: `effectiveStatus` is null). The report shows the new status on the next read. Needs the `ads` scope and a full-access token. Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result instead of changing anything again (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`; keys are remembered 25 months). Each change is recorded in `ads.listChanges`.",
       tags: ["Ads"],
     })
     .input(updateEntityStatusInputSchema.meta({ examples: [statusExample] }))
@@ -74,8 +108,27 @@ export const adsEntityManagementPublicRouter = {
     .handler(({ context, input }) =>
       updateAdsEntityStatus(
         { ...input, workspaceId: context.workspace.id },
-        { via: "token" },
+        { via: "token", credentialId: replayScopeOf(context) },
+        {
+          idempotencyKey:
+            context.headers.get(IDEMPOTENCY_KEY_HEADER)?.trim() || null,
+        },
       ),
+    ),
+
+  listChanges: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/changes",
+      summary: "List ad changes",
+      description: LIST_CHANGES_DESCRIPTION,
+      tags: ["Ads"],
+    })
+    .input(listChangesInputSchema)
+    .output(listChangesOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ context, input }) =>
+      listAdsChanges({ ...input, workspaceId: context.workspace.id }),
     ),
 
   getEntityRecommendations: workspaceTokenAuthAPI
@@ -99,5 +152,89 @@ export const adsEntityManagementPublicRouter = {
         ...input,
         workspaceId: context.workspace.id,
       }),
+    ),
+
+  updateEntity: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: "/v1/ads/entities",
+      summary: "Change ad name, budget or spend cap",
+      description:
+        "Changes ONE Meta campaign, ad set or ad (other networks answer `notSupported`; Google and TikTok are not built): `change.kind` `rename` (`name`), `budget` (`amount`, in major units of the ad account's currency, as text: `12.50`; a currency without decimals such as VND or JPY takes whole numbers, more decimals are refused with `invalidAmount`, never rounded) or `spendCap` / `removeSpendCap` (campaigns only; removing a cap is its own kind). A budget is changed where Meta holds it: on the campaign when the campaign has the budget (campaign budget optimization), else on the ad set (a campaign whose ad sets hold the budget answers `budgetOnAdSets`, an ad set under a campaign budget `budgetOnCampaign`); it keeps its kind (daily or lifetime). A budget or spend cap change needs two things first: call `ads.previewChange` with the same `network`, `level`, `id` and `change`, and pass its `previewToken` (10 minutes, works once) and its `current` as `expected`; a rename needs neither. The object is read live right before sending: another value than `expected` is `stale`; a lifetime budget lowered below 110% of what it has spent is `belowSpendFloor` (Meta's rule, Ad Set reference); a budget above the workspace's enforced maximum for its currency is `aboveMaximum` (nobody can confirm past it; see `ads.getSpendGuardRails`); a budget above the warning ratio (2 times by default) of its value now or 24 hours ago, or removing a spend cap, is `confirmSpendRequired` unless `confirmSpend` is true: set it only after a person confirmed the warning shown by the preview. The result's `outcome` is `updated` (read back from Meta), `unchanged`, `rejected` (`code`) or `unverified` (the change may or may not have been made: look at the object before trying again). Meta's own limits apply: one change per object every 30 seconds (`tooSoon`), rate limits (`throttled`), and a spend cap of at least about USD 100 (Meta refuses less: `providerRejected`). A workspace may make 20 write calls a minute (previews count). Needs the `ads` scope and a full-access token. Send an `Idempotency-Key` header to make a retry safe: the same key with the same body answers with the stored result (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`). Each change is recorded in `ads.listChanges`.",
+      tags: ["Ads"],
+    })
+    .input(
+      updateEntityInputSchema.meta({
+        examples: [
+          {
+            network: "meta",
+            level: "adSet",
+            id: "120212345678900001",
+            change: { kind: "budget", amount: "50.00" },
+            expected: "30.00",
+            previewToken: "00000000-0000-4000-8000-000000000000",
+          },
+        ],
+      }),
+    )
+    .output(updateEntityOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      updateAdsEntity(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+        {
+          idempotencyKey:
+            context.headers.get(IDEMPOTENCY_KEY_HEADER)?.trim() || null,
+        },
+      ),
+    ),
+
+  previewChange: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: "/v1/ads/entities/preview",
+      summary: "Preview ad name, budget or spend cap change",
+      description:
+        "What `ads.updateEntity` would do, without sending anything: reads the object live from Meta and returns `current` (pass it back as `expected`), `target`, the budget's `period` and the `currency`, the spend `warnings` (`overRatio`, `overRatioOfDayAgo`, `capRemoved`: a person must confirm them before `confirmSpend` is true), `minimumBudget` (a lowered lifetime budget's floor) and, when the change can be applied, a `previewToken` (10 minutes, one use, bound to this workspace, this caller and this exact input). When it would be refused, `refused` says why and no token is issued. The live read counts as a write call against the workspace's 20 a minute. Needs the `ads` scope and a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(previewChangeInputSchema)
+    .output(previewChangeOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      previewAdsEntityChange(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+      ),
+    ),
+
+  getSpendGuardRails: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/spend-guard-rails",
+      summary: "Get spend guard rails",
+      description:
+        "The workspace's spend guard rails: `warningRatio` (a budget raise above this many times the budget now, or the budget 24 hours ago, needs a confirmation; 2 by default) and `maximums`, per currency code the largest DAILY budget anyone may set (none by default; a lifetime budget is compared per remaining day). They apply to budget changes on existing campaigns and ad sets (`ads.previewChange` / `ads.updateEntity`, the Campaigns tab), NOT to ads created in the ad wizards (ad creation, partnership ads, marketing messages). Change them with `ads.setSpendGuardRails`.",
+      tags: ["Ads"],
+    })
+    .output(spendGuardRailsSchema)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(({ context }) => getSpendGuardRails(context.workspace.id)),
+
+  setSpendGuardRails: adminTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/ads/spend-guard-rails",
+      summary: "Set spend guard rails",
+      description:
+        "Sets the warning ratio (`null` returns to 2) and the per-currency enforced maximum daily budgets (a currency set to a decimal text replaces its maximum, `null` removes it, a currency left out keeps its own). Nobody can confirm past a maximum when changing a budget with `ads.updateEntity`; ads created in the ad wizards are not limited by it. Needs the `adsAdmin` scope and a full-access token; in the builder it is a workspace superAdmin.",
+      tags: ["Ads"],
+    })
+    .input(setSpendGuardRailsInputSchema)
+    .output(spendGuardRailsSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      setSpendGuardRails(context.workspace.id, input),
     ),
 }

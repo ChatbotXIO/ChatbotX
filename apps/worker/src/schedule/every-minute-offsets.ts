@@ -40,6 +40,7 @@ const EVERY_MINUTE_SECOND_OFFSETS = {
   sweepConnectLinks: 54,
   adsConversionPendingRedrive: 56,
   adsSyncScan: 30,
+  adsChangeRecovery: 26,
   reconcileStaleAiMediaJobs: 58,
   scanAiSeriesRuns: 6,
   expireAiSeriesApprovals: 10,

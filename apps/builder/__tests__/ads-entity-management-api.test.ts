@@ -29,6 +29,11 @@ const { procedures, mocks } = vi.hoisted(() => ({
   mocks: {
     updateAdsEntityStatus: vi.fn(),
     getAdsEntityRecommendations: vi.fn(),
+    listAdsChanges: vi.fn(),
+    updateAdsEntity: vi.fn(),
+    previewAdsEntityChange: vi.fn(),
+    getSpendGuardRails: vi.fn(),
+    setSpendGuardRails: vi.fn(),
   },
 }))
 
@@ -68,6 +73,11 @@ vi.mock("@/orpc", () => ({
 vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
   updateAdsEntityStatus: mocks.updateAdsEntityStatus,
   getAdsEntityRecommendations: mocks.getAdsEntityRecommendations,
+  listAdsChanges: mocks.listAdsChanges,
+  updateAdsEntity: mocks.updateAdsEntity,
+  previewAdsEntityChange: mocks.previewAdsEntityChange,
+  getSpendGuardRails: mocks.getSpendGuardRails,
+  setSpendGuardRails: mocks.setSpendGuardRails,
 }))
 
 import {
@@ -89,10 +99,17 @@ const find = (api: Procedure["api"], suffix: string) => {
 }
 
 beforeEach(() => {
+  mocks.updateAdsEntity.mockReset().mockResolvedValue({ result: {} })
+  mocks.previewAdsEntityChange.mockReset().mockResolvedValue({})
+  mocks.getSpendGuardRails.mockReset().mockResolvedValue({})
+  mocks.setSpendGuardRails.mockReset().mockResolvedValue({})
   mocks.updateAdsEntityStatus.mockReset().mockResolvedValue({ results: [] })
   mocks.getAdsEntityRecommendations
     .mockReset()
     .mockResolvedValue({ results: [] })
+  mocks.listAdsChanges
+    .mockReset()
+    .mockResolvedValue({ changes: [], nextCursor: null })
 })
 
 const statusInput = {
@@ -126,6 +143,38 @@ describe("permissions", () => {
   })
 })
 
+describe("ads.listChanges", () => {
+  test("a report read in the builder; the ads scope on the public API, a GET so a read-only token works", () => {
+    expect(find("private", "/ads/changes").gates).toEqual([
+      { kind: "authorized" },
+      { kind: "adsRead" },
+    ])
+    expect(find("public", "/v1/ads/changes")).toMatchObject({
+      method: "GET",
+      scope: "ads",
+    })
+  })
+
+  test("both paths read the history of the caller's own workspace only", async () => {
+    await find("private", "/ads/changes").handler?.({
+      input: { workspaceId: "7", limit: 5 },
+      context: {},
+    })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
+      workspaceId: "7",
+      limit: 5,
+    })
+    await find("public", "/v1/ads/changes").handler?.({
+      input: { workspaceId: "999", limit: 5 },
+      context: { workspace: { id: "7" } },
+    })
+    expect(mocks.listAdsChanges).toHaveBeenLastCalledWith({
+      workspaceId: "7",
+      limit: 5,
+    })
+  })
+})
+
 describe("one service for both paths", () => {
   test("the builder passes the member for the audit; the token path takes the workspace from the token", async () => {
     await find("private", "/ads/entities/status").handler?.({
@@ -139,12 +188,17 @@ describe("one service for both paths", () => {
 
     await find("public", "/v1/ads/entities/status").handler?.({
       input: { ...statusInput, workspaceId: "999" },
-      context: { workspace: { id: "7" } },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "api-token:5",
+        headers: new Headers({ "Idempotency-Key": " retry-1 " }),
+      },
     })
-    // A workspace in the body never wins over the token's.
+    // A workspace in the body never wins over the token's; the token and the key reach the durable claim.
     expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
       { ...statusInput, workspaceId: "7" },
-      { via: "token" },
+      { via: "token", credentialId: "api-token:5" },
+      { idempotencyKey: "retry-1" },
     )
 
     await find("public", "/v1/ads/entities/recommendations").handler?.({
@@ -214,6 +268,27 @@ describe("Google and TikTok", () => {
     expect(result).toBe(answer)
   })
 
+  test("an MCP client's retry is scoped to the person it acts for, not to the client everyone shares", async () => {
+    for (const subject of ["person-1", "person-2"]) {
+      await find("public", "/v1/ads/entities/status").handler?.({
+        input: statusInput,
+        context: {
+          workspace: { id: "7" },
+          apiCredentialId: "mcp-oauth:client-9",
+          oauthPrincipal: { subject },
+          headers: new Headers({ "Idempotency-Key": "same-key" }),
+        },
+      })
+    }
+    const actors = mocks.updateAdsEntityStatus.mock.calls
+      .slice(-2)
+      .map(([, actor]) => actor)
+    expect(actors).toEqual([
+      { via: "token", credentialId: "mcp-oauth:client-9:person-1" },
+      { via: "token", credentialId: "mcp-oauth:client-9:person-2" },
+    ])
+  })
+
   test("the token path sends a Google status change to the service with the token's workspace", async () => {
     const input = {
       network: "google",
@@ -223,11 +298,150 @@ describe("Google and TikTok", () => {
     }
     await find("public", "/v1/ads/entities/status").handler?.({
       input,
-      context: { workspace: { id: "7" } },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "api-token:5",
+        headers: new Headers(),
+      },
     })
     expect(mocks.updateAdsEntityStatus).toHaveBeenLastCalledWith(
       { ...input, workspaceId: "7" },
-      { via: "token" },
+      { via: "token", credentialId: "api-token:5" },
+      { idempotencyKey: null },
     )
+  })
+})
+
+describe("rename, budget, spend cap and the guard rails", () => {
+  test("changing and previewing need the member permission ads; reading the rails an ads report read; setting them superAdmin", () => {
+    expect(find("private", "/ads/entities").gates).toEqual([
+      { kind: "authorized" },
+      { kind: "permission", key: "ads" },
+    ])
+    expect(find("private", "/ads/entities/preview").gates).toEqual([
+      { kind: "authorized" },
+      { kind: "permission", key: "ads" },
+    ])
+    const rails = procedures.filter((procedure) =>
+      procedure.path.endsWith("/ads/spend-guard-rails"),
+    )
+    expect(
+      rails.map((procedure) => [
+        procedure.api,
+        procedure.method,
+        procedure.gates,
+        procedure.scope,
+      ]),
+    ).toEqual([
+      [
+        "private",
+        "GET",
+        [{ kind: "authorized" }, { kind: "adsRead" }],
+        undefined,
+      ],
+      [
+        "private",
+        "PUT",
+        [{ kind: "authorized" }, { kind: "permission", key: "superAdmin" }],
+        undefined,
+      ],
+      ["public", "GET", [], "ads"],
+      ["public", "PUT", [], "adsAdmin"],
+    ])
+  })
+
+  test("the public changes need the ads scope on a non-GET (a read-only token is refused); setting the rails needs adsAdmin", () => {
+    expect(find("public", "/v1/ads/entities")).toMatchObject({
+      method: "PATCH",
+      scope: "ads",
+    })
+    expect(find("public", "/v1/ads/entities/preview")).toMatchObject({
+      method: "POST",
+      scope: "ads",
+    })
+  })
+
+  test("both paths call one service with the caller's own workspace and actor; the key and the token reach the claim", async () => {
+    const input = {
+      network: "meta",
+      level: "adSet",
+      id: "200",
+      change: { kind: "rename", name: "x" },
+    }
+    await find("private", "/ads/entities").handler?.({
+      input: { ...input, workspaceId: "7" },
+      context: { user: { id: "u1" } },
+    })
+    expect(mocks.updateAdsEntity).toHaveBeenLastCalledWith(
+      { ...input, workspaceId: "7" },
+      { via: "builder", userId: "u1" },
+    )
+    await find("public", "/v1/ads/entities").handler?.({
+      input: { ...input, workspaceId: "999" },
+      context: {
+        workspace: { id: "7" },
+        apiCredentialId: "api-token:5",
+        headers: new Headers({ "Idempotency-Key": "k1" }),
+      },
+    })
+    expect(mocks.updateAdsEntity).toHaveBeenLastCalledWith(
+      { ...input, workspaceId: "7" },
+      { via: "token", credentialId: "api-token:5" },
+      { idempotencyKey: "k1" },
+    )
+    await find("public", "/v1/ads/entities/preview").handler?.({
+      input,
+      context: { workspace: { id: "7" }, apiCredentialId: "api-token:5" },
+    })
+    expect(mocks.previewAdsEntityChange).toHaveBeenLastCalledWith(
+      { ...input, workspaceId: "7" },
+      { via: "token", credentialId: "api-token:5" },
+    )
+  })
+
+  test("setting the rails by a member is audited with the member; a workspace in the body never wins", async () => {
+    await find("private", "/ads/spend-guard-rails").handler?.({
+      input: { workspaceId: "7" },
+      context: {},
+    })
+    expect(mocks.getSpendGuardRails).toHaveBeenLastCalledWith("7")
+    const setter = procedures.find(
+      (procedure) => procedure.api === "private" && procedure.method === "PUT",
+    )
+    await setter?.handler?.({
+      input: { workspaceId: "7", warningRatio: "3" },
+      context: { user: { id: "u1" } },
+    })
+    expect(mocks.setSpendGuardRails).toHaveBeenLastCalledWith(
+      "7",
+      { warningRatio: "3" },
+      { userId: "u1" },
+    )
+  })
+
+  test("the change input refuses a budget or spend cap without the value the caller saw, and a rename needs none", async () => {
+    const { updateEntityInputSchema } = await import(
+      "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+    )
+    const base = { network: "meta", level: "adSet", id: "1" }
+    expect(
+      updateEntityInputSchema.safeParse({
+        ...base,
+        change: { kind: "budget", amount: "5" },
+      }).success,
+    ).toBe(false)
+    expect(
+      updateEntityInputSchema.safeParse({
+        ...base,
+        change: { kind: "budget", amount: "5" },
+        expected: "4.00",
+      }).success,
+    ).toBe(true)
+    expect(
+      updateEntityInputSchema.safeParse({
+        ...base,
+        change: { kind: "rename", name: "n" },
+      }).success,
+    ).toBe(true)
   })
 })

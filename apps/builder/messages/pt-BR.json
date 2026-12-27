@@ -4095,10 +4095,212 @@
       "trackingLinks": "Links de rastreamento"
     },
     "soon": {
-      "campaigns": "Veja campanhas, conjuntos de anúncios e anúncios em um só lugar; ative ou desative e edite orçamentos e agendas.",
       "creatives": "Uma biblioteca de imagens, vídeos e criativos, com pré-visualização para cada posicionamento.",
       "audiences": "Gerencie públicos e crie públicos semelhantes, do site e de engajamento.",
       "automationRules": "Pause anúncios ou altere orçamentos quando uma métrica passar de um limite, e receba alertas quando um anúncio for rejeitado ou ficar sem orçamento."
+    },
+    "campaigns": {
+      "tabsLabel": "Seções de Anúncios",
+      "search": "Buscar por nome ou ID",
+      "caption": "Campanhas, conjuntos de anúncios e anúncios",
+      "filters": {
+        "account": "Conta de anúncios",
+        "allAccounts": "Todas as contas de anúncios",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Não listado mais"
+      },
+      "unlistedHint": "A rede de anúncios não o lista mais desde a nossa última sincronização. Ele pode ter sido arquivado ou excluído lá.",
+      "cell": {
+        "noneOrNotReported": "Não definido, ou não informado pela rede de anúncios na última sincronização.",
+        "perDay": "{amount} / dia",
+        "total": "{amount} no total",
+        "shared": "Orçamento compartilhado",
+        "sharedBy": "{count, plural, one {Compartilhado com # campanha} other {Compartilhado com # campanhas}}",
+        "noEnd": "Sem data de término",
+        "until": "Até {date}",
+        "other": "Outro"
+      },
+      "column": {
+        "name": "Nome",
+        "status": "Status",
+        "budget": "Orçamento",
+        "spendCap": "Limite de gastos",
+        "schedule": "Programação",
+        "bid": "Lance",
+        "review": "Revisão",
+        "lastSynced": "Última sincronização"
+      },
+      "row": {
+        "expand": "Mostrar o que há em {name}",
+        "collapse": "Ocultar o que há em {name}",
+        "accessLost": "acesso perdido",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Não foi possível carregar.",
+        "showMore": "Mostrar mais ({shown} de {total} {noun})"
+      },
+      "error": {
+        "title": "Não foi possível carregar a lista",
+        "body": "Verifique sua conexão e tente novamente."
+      },
+      "firstSync": {
+        "title": "Estamos copiando seus anúncios",
+        "body": "A primeira sincronização das suas contas de anúncios ainda não terminou. Campanhas, conjuntos de anúncios e anúncios aparecem aqui quando terminar."
+      },
+      "empty": {
+        "title": "Nenhuma campanha ainda",
+        "body": "Conecte uma conta de anúncios e suas campanhas, conjuntos de anúncios e anúncios aparecem aqui após a primeira sincronização.",
+        "action": "Abrir conexões"
+      },
+      "attention": "Algumas contas de anúncios não estão totalmente sincronizadas, então esta lista pode estar antiga ou incompleta.",
+      "attentionLink": "Ver status da sincronização",
+      "insideNote": "Abrir uma linha lista tudo o que há nela, independentemente dos filtros acima.",
+      "review": {
+        "approved": "Aprovado",
+        "inReview": "Em análise",
+        "rejected": "Reprovado",
+        "limited": "Aprovado com limitações"
+      },
+      "bid": {
+        "lowestCost": "Menor custo",
+        "bidCap": "Limite de lance",
+        "costCap": "Limite de custo",
+        "minRoas": "ROAS mínimo"
+      },
+      "views": {
+        "trigger": "Visualizações",
+        "save": "Salvar a visualização atual…",
+        "shared": "Visualizações compartilhadas",
+        "personal": "Minhas visualizações",
+        "showMore": "Mostrar mais ({shown} de {total})",
+        "loadError": "Não foi possível carregar as visualizações. Tente novamente.",
+        "saved": "Visualização salva",
+        "renamed": "Visualização renomeada",
+        "updated": "Visualização atualizada com as configurações atuais",
+        "deleted": "Visualização excluída",
+        "ignored": "“{name}” foi aberta, mas uma parte não se aplica mais e foi ajustada: {parts}.",
+        "accountGone": "A conta de anúncios {account} não aparece mais na lista (desconectada, não selecionada ou oculta). Nada corresponde até você mudar o filtro.",
+        "part": {
+          "level": "nível",
+          "network": "rede",
+          "adAccountId": "conta de anúncios",
+          "status": "status",
+          "q": "busca",
+          "sort": "ordenação",
+          "direction": "direção da ordenação",
+          "columns": "colunas"
+        },
+        "columns": {
+          "trigger": "Colunas",
+          "label": "Colunas exibidas"
+        },
+        "dialog": {
+          "saveTitle": "Salvar a visualização atual",
+          "editTitle": "Editar visualização",
+          "description": "Uma visualização lembra o nível, os filtros, a ordenação e as colunas que você tem agora.",
+          "shared": "Compartilhar com todos que podem ver Anúncios",
+          "sharedHint": "Membros que gerenciam anúncios poderão renomeá-la, atualizá-la ou excluí-la.",
+          "personalHint": "Só você verá esta visualização."
+        },
+        "manage": {
+          "open": "Gerenciar visualizações…",
+          "title": "Gerenciar visualizações",
+          "description": "Renomeie, atualize ou exclua suas visualizações e as compartilhadas que você pode alterar.",
+          "rename": "Editar",
+          "update": "Usar as configurações atuais",
+          "readOnly": "Só membros que gerenciam anúncios podem alterar esta visualização.",
+          "sharedBadge": "Compartilhada",
+          "personalBadge": "Pessoal"
+        },
+        "delete": {
+          "title": "Excluir “{name}”?",
+          "bodyShared": "Ela vai desaparecer para todos que podem ver Anúncios.",
+          "bodyPersonal": "A visualização será excluída. A lista na tela continua como está."
+        },
+        "errors": {
+          "nameTaken": "Já existe uma visualização com este nome nessa lista.",
+          "manageRequired": "Só membros que gerenciam anúncios podem alterar uma visualização compartilhada.",
+          "changed": "Alguém alterou esta visualização enquanto isso. A lista foi recarregada: confira e tente novamente.",
+          "notFound": "Esta visualização não existe mais.",
+          "generic": "Não foi possível salvar a visualização. Tente novamente."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Por que não está rodando?",
+      "triggerAria": "Por que {name} não está rodando?",
+      "title": "Por que isto não está rodando?",
+      "loading": "Carregando os motivos",
+      "listLabel": "Motivos, os mais importantes primeiro",
+      "error": {
+        "title": "Não foi possível carregar os motivos",
+        "body": "Algo deu errado. Tente novamente."
+      },
+      "verdict": {
+        "notDelivering": "Não está sendo entregue. Veja o que encontramos:",
+        "noReasonFound": "Nada do que guardamos o impede, então ele pode estar rodando. Se não estiver, confira no gerenciador de anúncios."
+      },
+      "asOf": "Com base na última sincronização da sua conta de anúncios, {date}. Nada é pedido à rede agora.",
+      "neverSynced": "Ainda não foi sincronizado.",
+      "severity": {
+        "blocking": "Impede a entrega",
+        "warning": "Pode afetar a entrega",
+        "info": "Observação"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanha: {name}} other {Campanha}}",
+        "adSet": "{hasName, select, yes {Conjunto de anúncios: {name}} other {Conjunto de anúncios}}",
+        "adGroup": "{hasName, select, yes {Grupo de anúncios: {name}} other {Grupo de anúncios}}",
+        "ad": "{hasName, select, yes {Anúncio: {name}} other {Anúncio}}",
+        "account": "{hasName, select, yes {Conta de anúncios: {name}} other {Conta de anúncios}}"
+      },
+      "detail": {
+        "notStarted": "Começa {date}",
+        "ended": "Terminou {date}"
+      },
+      "reason": {
+        "deleted": "Excluído",
+        "archived": "Arquivado",
+        "unlisted": "A rede não o lista mais",
+        "switchedOff": "Desativado",
+        "pausedAbove": "Desativado por uma campanha ou conjunto acima",
+        "childrenOff": "Tudo dentro dele está desativado",
+        "rejected": "Reprovado na análise",
+        "inReview": "Em análise",
+        "partlyApproved": "Aprovado só em parte",
+        "hasIssues": "A rede informa um problema",
+        "billingInfoMissing": "Faltam as informações de cobrança",
+        "accountDisabled": "A conta de anúncios está desativada",
+        "accountClosed": "A conta de anúncios está fechada",
+        "accessLost": "Perdemos o acesso à conta de anúncios",
+        "balanceTooLow": "O saldo da conta de anúncios está baixo demais",
+        "notStarted": "Ainda não começou",
+        "ended": "Terminou",
+        "budgetUsedUp": "O orçamento acabou",
+        "learning": "Na fase de aprendizado",
+        "budgetLimited": "O orçamento limita a frequência de exibição",
+        "syncStale": "Nossa cópia pode estar desatualizada",
+        "noStoredDetail": "A rede informa um estado que não conseguimos explicar aqui"
+      },
+      "action": {
+        "switchOn": "Ative de novo quando quiser que rode.",
+        "fixReview": "Abra no gerenciador de anúncios, leia o motivo da análise, altere e envie para análise de novo.",
+        "waitReview": "Espere a rede terminar a análise.",
+        "details": "Abra no gerenciador de anúncios para ver o que a rede informa.",
+        "billing": "Adicione uma forma de pagamento no gerenciador de anúncios.",
+        "account": "Fale com o suporte da rede ou use outra conta de anúncios.",
+        "balance": "Adicione saldo à conta de anúncios.",
+        "reconnect": "Reconecte a conta de anúncios em Conexões.",
+        "schedule": "Altere o cronograma no gerenciador de anúncios se ele deve rodar agora.",
+        "budget": "Aumente o orçamento ou espere o próximo período.",
+        "deleted": "Não pode voltar a rodar. Crie um novo se ainda precisar.",
+        "archived": "Restaure no gerenciador de anúncios para rodar de novo.",
+        "unlisted": "Confira no gerenciador de anúncios: pode estar arquivado ou excluído.",
+        "learning": "Evite grandes mudanças enquanto ele aprende.",
+        "sync": "Sincronize a conta de anúncios de novo e confira outra vez."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",
@@ -4212,7 +4414,10 @@
         "throttled": "O Facebook está limitando o acesso a esta conta de anúncios. Exibindo dados de {time}; serão atualizados em cerca de {minutes} minutos.",
         "providerUnavailable": "Não foi possível acessar o Facebook. Exibindo dados de {time}; serão atualizados quando o Facebook voltar.",
         "rateLimited": "Este workspace solicitou relatórios demais. Exibindo dados de {time}; serão atualizados em cerca de {minutes} minutos.",
-        "someSourcesNeedReconnect": "{source} precisa ser reconectado. Contas de anúncios que só esta conexão consegue ler não são contadas."
+        "someSourcesNeedReconnect": "{source} precisa ser reconectado. Contas de anúncios que só esta conexão consegue ler não são contadas.",
+        "insightsDelayed": "Estes números foram atualizados pela última vez às {time}. A sincronização está atrasada, então os últimos dias podem mudar.",
+        "insightsDelayedUnknown": "Estes números ainda podem mudar: as últimas semanas ainda não foram totalmente relidas da rede.",
+        "reachUnavailable": "Não foi possível ler o alcance e a frequência agora. Os demais números não são afetados."
       },
       "states": {
         "notConnected": {
@@ -4843,6 +5048,100 @@
         "noText": "A rede de anúncios não enviou descrição com esta sugestão."
       }
     },
+    "entityChange": {
+      "failed": "A solicitação falhou. Verifique sua conexão e tente novamente.",
+      "menu": {
+        "budget": "Alterar orçamento",
+        "spendCap": "Limite de gastos"
+      },
+      "rename": {
+        "aria": "Renomear {name}",
+        "label": "Novo nome para {name}",
+        "save": "Salvar nome",
+        "cancel": "Cancelar",
+        "empty": "Digite um nome."
+      },
+      "dialog": {
+        "budgetTitle": "Alterar orçamento",
+        "spendCapTitle": "Limite de gastos",
+        "description": "{name} · {account}",
+        "currentBudget": "Orçamento atual: {amount} {period}",
+        "currentCap": "Limite de gastos atual: {amount}",
+        "noCap": "Sem limite",
+        "daily": "por dia",
+        "lifetime": "no total",
+        "newAmount": "Novo valor ({currency})",
+        "decimalsHint": "Casas decimais permitidas: {decimals}.",
+        "invalidInput": "Digite um número simples, como 50 ou 12,50.",
+        "check": "Verificar",
+        "setCap": "Definir limite",
+        "removeCap": "Remover limite",
+        "back": "Voltar",
+        "apply": "Aplicar",
+        "close": "Fechar",
+        "tryAgain": "Tentar novamente",
+        "summaryBudget": "Orçamento ({period}): {current} → {target}",
+        "summaryCap": "Limite de gastos: {current} → {target}",
+        "summaryRemove": "Limite de gastos: {current} → sem limite",
+        "typeToConfirm": "Digite {amount} para confirmar"
+      },
+      "warning": {
+        "overRatio": "Isso está muito acima do orçamento atual.",
+        "overRatioOfDayAgo": "Isso está muito acima do orçamento de 24 horas atrás.",
+        "capRemoved": "Sem um limite, a campanha pode gastar sem um limite total."
+      },
+      "result": {
+        "updated": "Salvo.",
+        "unchanged": "Nada mudou: já tem este valor.",
+        "unverified": "Não foi possível confirmar a alteração. Vamos verificar e a lista mostrará o resultado."
+      },
+      "code": {
+        "invalidId": "Este ID de objeto não é válido.",
+        "notFound": "Este objeto não foi encontrado nas suas contas de anúncios conectadas.",
+        "notConnected": "Nenhuma rede de anúncios conectada.",
+        "notSupported": "Esta rede ainda não permite fazer esta alteração.",
+        "inventoryUnavailable": "Não foi possível ler a conta de anúncios agora. Tente novamente em instantes.",
+        "tooSoon": "Foi alterado há pouco. Tente novamente em {seconds} segundos.",
+        "throttled": "A rede de anúncios está limitando o acesso. Tente mais tarde.",
+        "permissionMissing": "Sua conexão não tem permissão para alterar isto. Conecte novamente e autorize.",
+        "reconnectRequired": "Conecte novamente a rede de anúncios e tente de novo.",
+        "providerRejected": "A rede de anúncios recusou a alteração.",
+        "providerUnavailable": "A rede de anúncios não está respondendo. Tente mais tarde.",
+        "writeUnconfirmed": "A rede de anúncios não confirmou a alteração.",
+        "readBackFailed": "A alteração foi enviada, mas não foi possível verificar o novo valor.",
+        "previewRequired": "Verifique a alteração primeiro.",
+        "stale": "Foi alterado em outro lugar neste meio-tempo. Recarregue e tente novamente.",
+        "confirmSpendRequired": "Digite o novo valor para confirmar esta alteração.",
+        "aboveMaximum": "Isso está acima do maior orçamento que seu workspace permite.",
+        "maximumUnverifiable": "Não é possível saber se isso fica dentro do maior orçamento que seu workspace permite, por isso não foi enviado.",
+        "belowSpendFloor": "O orçamento não pode ficar abaixo de {minimum}: a rede exige pelo menos 110% do que já foi gasto.",
+        "invalidAmount": "Este valor não é válido para a moeda: use um número simples com até {decimals} casas decimais.",
+        "budgetOnCampaign": "O orçamento é definido na campanha: altere-o lá.",
+        "budgetOnAdSets": "O orçamento é definido nos conjuntos de anúncios: altere-o lá."
+      }
+    },
+    "spendLimits": {
+      "title": "Limites de gastos",
+      "description": "Protege as mudanças de orçamento feitas na aba Campanhas, pela API ou por um agente. Os anúncios criados nos assistentes de anúncio não são verificados com estes limites.",
+      "ratioLabel": "Avisar quando um orçamento subir mais que (vezes)",
+      "ratioHint": "Um novo orçamento acima deste número de vezes o atual, ou o de 24 horas atrás, exige que a pessoa digite o novo valor para confirmar. Deixe vazio para usar o padrão (2).",
+      "maximumsLabel": "Maior orçamento diário por moeda",
+      "maximumsHint": "Ninguém pode passar de um máximo ao mudar um orçamento, nem confirmando. Um orçamento vitalício é comparado por dia restante. Uma moeda sem linha não tem máximo. Os anúncios novos criados nos assistentes de anúncio não têm limite.",
+      "currency": "Moeda",
+      "amount": "Maior orçamento diário",
+      "addRow": "Adicionar uma moeda",
+      "removeRow": "Remover o limite de {currency}",
+      "save": "Salvar limites",
+      "saved": "Limites de gastos salvos",
+      "saveFailed": "Não foi possível salvar os limites. Tente novamente.",
+      "loadFailed": "Não foi possível carregar os limites.",
+      "error": {
+        "invalidRatio": "Digite um número igual ou maior que 1, como 2 ou 1,5.",
+        "invalidCurrency": "Use um código de moeda de três letras, como USD.",
+        "invalidMaximum": "Digite um valor acima de 0, como 500.",
+        "duplicateCurrency": "Cada moeda pode aparecer uma só vez."
+      }
+    },
     "trackingLinks": {
       "create": "Criar link",
       "note": "Para redes que ainda não conseguimos conectar: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -4919,6 +5218,45 @@
       "edit": {
         "title": "Editar link de rastreamento",
         "saved": "Link salvo"
+      }
+    },
+    "attention": {
+      "title": "Precisa de atenção",
+      "loadFailed": "Não foi possível carregar o que precisa de atenção.",
+      "openedAt": "Detectado {time}",
+      "openAdsManager": "Abrir o Gerenciador de Anúncios",
+      "showAll": "Mostrar tudo",
+      "showLess": "Mostrar menos",
+      "levels": {
+        "account": "Conta de anúncios",
+        "campaign": "Campanha",
+        "adSet": "Conjunto de anúncios",
+        "adGroup": "Grupo de anúncios",
+        "ad": "Anúncio"
+      },
+      "reasons": {
+        "reconnect": "Não conseguimos mais acessar esta conta de anúncios. Reconecte-a para continuar recebendo alertas e sincronizando.",
+        "accountUnavailable": "Esta conta de anúncios não pode veicular anúncios agora.",
+        "paymentBlocker": "Esta conta de anúncios não tem forma de pagamento, então os anúncios não podem ser veiculados.",
+        "billingWarning": "Esta conta de anúncios tem um problema de cobrança.",
+        "rejected": "Este anúncio foi reprovado e não será veiculado.",
+        "deliveryIssue": "Há um problema de veiculação e pode não ser veiculado até ser corrigido.",
+        "syncFailing": "Não conseguimos sincronizar esta conta de anúncios recentemente. Continuamos tentando.",
+        "metaDisabled": "A Meta desativou esta conta de anúncios.",
+        "metaRiskReview": "A Meta está analisando esta conta de anúncios.",
+        "closing": "Esta conta de anúncios está sendo encerrada.",
+        "closed": "Esta conta de anúncios está encerrada.",
+        "googleSuspended": "O Google suspendeu esta conta de anúncios.",
+        "canceled": "Esta conta de anúncios foi cancelada.",
+        "unsettled": "Esta conta de anúncios tem um saldo em aberto.",
+        "pendingSettlement": "Há um pagamento pendente nesta conta de anúncios.",
+        "gracePeriod": "Esta conta de anúncios está no período de carência de pagamento.",
+        "adsPendingBilling": "Alguns anúncios aguardam informações de cobrança."
+      },
+      "banner": {
+        "dismiss": "Ocultar este aviso",
+        "showMore": "{count, plural, one {Mostrar mais # conta de anúncios} other {Mostrar mais # contas de anúncios}}",
+        "loadFailed": "Não foi possível verificar problemas nas suas contas de anúncios."
       }
     }
   },
@@ -8749,7 +9087,44 @@
         "notFound": "Esta entrega não está mais disponível. As entregas são mantidas por 3 dias."
       }
     },
-    "editorDescription": "Escolha quais eventos são enviados e para onde. Cada entrega é assinada."
+    "editorDescription": "Escolha quais eventos são enviados e para onde. Cada entrega é assinada.",
+    "adsAttention": {
+      "title": "Anúncios que precisam de atenção",
+      "readOnly": "Esta condição é gerenciada pela API (webhooks.update). Salvar esta página a mantém inalterada.",
+      "invalid": "Não foi possível ler esta condição. Corrija-a pela API (webhooks.update) ou remova-a.",
+      "events": {
+        "label": "Eventos",
+        "opened": "Aberto",
+        "resolved": "Resolvido"
+      },
+      "networks": {
+        "label": "Redes de anúncios",
+        "all": "Todas as redes de anúncios",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Contas de anúncios",
+        "all": "Todas as contas de anúncios"
+      },
+      "kinds": {
+        "label": "Problemas",
+        "all": "Todos os problemas",
+        "accountUnavailable": "Conta indisponível",
+        "billingWarning": "Aviso de cobrança",
+        "paymentBlocker": "Sem forma de pagamento",
+        "rejected": "Anúncio reprovado",
+        "deliveryIssue": "Problema de veiculação",
+        "reconnect": "Reconexão necessária",
+        "syncFailing": "Falha na sincronização"
+      },
+      "history": {
+        "opened": "Alerta de anúncios aberto",
+        "resolved": "Alerta de anúncios resolvido",
+        "summary": "Resumo de alertas de anúncios"
+      }
+    }
   },
   "reflinks": {
     "title": "Links de ponto de entrada",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "Excluir “{name}”?",
       "description": "O ChatbotX vai pedir à Meta que exclua esta campanha, conjunto de anúncios e anúncio. Não é possível desfazer.\nO registro no ChatbotX é mantido: mostra “Excluindo” ou o motivo, caso a Meta recuse a exclusão."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Esta conta de anúncios não tem forma de pagamento, então os anúncios não podem ser veiculados. Adicione uma no Meta billing e verifique novamente.",
+      "noAdvertiseAccess": "Você só pode ver relatórios nesta conta de anúncios, não criar anúncios. Peça a um administrador da conta de anúncios para dar a você a permissão Anunciar e verifique novamente.",
+      "unsettled": "Esta conta de anúncios tem um saldo em aberto. Pague no Meta billing e verifique novamente.",
+      "disabled": "A Meta desativou esta conta de anúncios. Revise-a no Ads Manager.",
+      "inReview": "A Meta está analisando esta conta de anúncios. Tente novamente quando a análise terminar.",
+      "closed": "Esta conta de anúncios está fechada ou em fechamento, então não pode veicular anúncios. Escolha outra conta de anúncios.",
+      "unavailable": "Esta conta de anúncios não pode veicular anúncios agora. Confira o status dela no Ads Manager.",
+      "openBilling": "Abrir Meta billing",
+      "recheck": "Verificar novamente",
+      "recheckFailed": "Não foi possível verificar a conta de anúncios. Tente novamente."
     }
   },
   "accountFields": {

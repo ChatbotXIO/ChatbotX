@@ -1,4 +1,7 @@
-import { webhookService } from "@chatbotx.io/business"
+import {
+  listAttentionSummaryEvents,
+  webhookService,
+} from "@chatbotx.io/business"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import { webhookSigningSecretService } from "@chatbotx.io/business/webhook/signing-secret"
 import z from "zod"
@@ -25,6 +28,8 @@ import {
   resendWebhookDelivery,
 } from "../lib/webhook-deliveries"
 import {
+  listAttentionSummaryEventsRequest,
+  listAttentionSummaryEventsResponse,
   listWebhookDeliveriesRequest,
   listWebhookDeliveriesResponse,
   publicWebhookDeliveryDetail,
@@ -97,7 +102,7 @@ export const webhooksPublicRouter = {
       path: "/v1/webhooks",
       summary: "Register webhook",
       description:
-        "Registers a URL to receive system events (e.g. new contact, tag applied) and, with a `messages` condition, message events (received, sent, read, failed) from all inboxes or only selected ones. Automation platforms (e.g. n8n) can call this to auto-attach a webhook when a workflow is activated. Read the signing secret that signs each delivery with `webhooks.getSigningSecret`.",
+        "Registers a URL to receive system events (e.g. new contact, tag applied) and, with a `messages` condition, message events (received, sent, read, failed) from all inboxes or only selected ones, and with an `adsAttention` condition, ads that need attention opening and resolving (`attention_opened`, `attention_resolved`, `attention_summary`). Automation platforms (e.g. n8n) can call this to auto-attach a webhook when a workflow is activated. Read the signing secret that signs each delivery with `webhooks.getSigningSecret`.",
       successStatus: 201,
       tags: ["Webhooks"],
     })
@@ -331,6 +336,29 @@ export const webhooksPublicRouter = {
           workspaceId: context.workspace.id,
           webhookId: input.id,
           delivery: input.deliveryId,
+        }),
+    ),
+
+  listAttentionSummaryEvents: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/webhooks/{id}/attention-summaries/{summaryId}/events",
+      summary: "List attention summary events",
+      description:
+        "Lists every ads attention transition an `attention_summary` delivery carried (its `summary.id`), oldest first: why it was summarized (`reason`), the account-level episode that hid it (`parentEpisodeId`) and the envelope it would have been sent with alone. Kept 30 days after the summary was sent. Page with `nextCursor`.",
+      tags: ["Webhooks"],
+    })
+    .input(listAttentionSummaryEventsRequest)
+    .output(listAttentionSummaryEventsResponse)
+    .errors(possibleErrorsOnFindingWithCursor)
+    .handler(
+      async ({ context, input }) =>
+        await listAttentionSummaryEvents({
+          workspaceId: context.workspace.id,
+          webhookId: input.id,
+          summaryId: input.summaryId,
+          cursor: input.cursor,
+          limit: input.limit,
         }),
     ),
 

@@ -33,6 +33,9 @@ const mocks = vi.hoisted(() => ({
   ]),
 }))
 
+vi.mock("@/features/ads/components/ads-attention-banners", () => ({
+  AdsAttentionBanners: () => null,
+}))
 vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
   inboxService: {
@@ -51,6 +54,20 @@ vi.mock("@/features/ads/components/ads-time-view", () => ({
       data-inboxes={inboxOptions.map((option) => option.id).join(",")}
       data-time-view
       data-timezone={workspaceTimezone}
+    />
+  ),
+}))
+vi.mock("@/features/ads/components/ads-campaigns-view", () => ({
+  AdsCampaignsView: ({
+    canManage,
+    workspaceId,
+  }: {
+    canManage: boolean
+    workspaceId: string
+  }) => (
+    <span
+      data-campaigns-view={workspaceId}
+      data-can-manage={String(canManage)}
     />
   ),
 }))
@@ -159,6 +176,9 @@ const { default: OverviewPage } = await import(
 )
 const { default: AdsPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/ad-performance/page"
+)
+const { default: CampaignsPage } = await import(
+  "../src/app/space/[workspaceId]/ads/(section)/campaigns/page"
 )
 const { default: TimePage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/time/page"
@@ -394,7 +414,6 @@ describe("Soon pages", () => {
     html(await SoonPage({ params: Promise.resolve({ ...params, slug }) }))
 
   test.each([
-    "campaigns",
     "creatives",
     "audiences",
     "automation-rules",
@@ -420,6 +439,50 @@ describe("Soon pages", () => {
 
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
+    await expect(open("creatives")).rejects.toThrow("notFound")
+  })
+
+  test("campaigns is no longer an announced page: its own page serves it", async () => {
+    asMember({ analytics: true })
+
     await expect(open("campaigns")).rejects.toThrow("notFound")
+  })
+})
+
+describe("Campaigns page", () => {
+  const open = async () =>
+    html(
+      (await CampaignsPage({
+        params: Promise.resolve(params),
+      })) as ReactElement,
+    )
+
+  test("a member who can read Ads gets the tab with their workspace", async () => {
+    asMember({ analytics: true })
+
+    expect(await open()).toContain('data-campaigns-view="1"')
+  })
+
+  test("only a member with the ads key may share a saved view: the page passes that rule down", async () => {
+    asMember({ analytics: true })
+    expect(await open()).toContain('data-can-manage="false"')
+
+    asMember({ ads: true })
+    expect(await open()).toContain('data-can-manage="true"')
+  })
+
+  test("a member without ads or analytics gets a 404", async () => {
+    asMember({ contacts: true })
+
+    await expect(open()).rejects.toThrow("notFound")
+  })
+
+  test("with every ad network hidden there is nothing to list: a 404", async () => {
+    asMember({ superAdmin: true })
+    mocks.hiddenFeatures.mockResolvedValueOnce(
+      new Set(["ads.meta", "ads.google", "ads.tiktok"]),
+    )
+
+    await expect(open()).rejects.toThrow("notFound")
   })
 })

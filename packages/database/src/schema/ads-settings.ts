@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core"
+import { jsonb, pgEnum, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core"
 import {
   type AdsPhoneCountMode,
   adsPhoneCountModes,
@@ -35,6 +35,11 @@ export const adsSettingsModel = pgTable(
     // attribution are never stopped for the accounts left out.
     metaAdAccountIds: text().array(),
     tiktokAdvertiserIds: text().array(),
+    // Spend guard rails (Stage 3). NULL ratio = the default (2x); NULL maximums =
+    // no enforced maximum. `spendMaximums` maps a currency code to the largest
+    // daily budget as an exact decimal string; a currency left out has none.
+    spendWarningRatio: text(),
+    spendMaximums: jsonb().$type<Record<string, string>>(),
   },
   (table) => [uniqueIndex("AdsSettings_workspaceId_key").on(table.workspaceId)],
 )

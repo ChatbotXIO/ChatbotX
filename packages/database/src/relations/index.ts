@@ -1,7 +1,10 @@
 import { accountApiTokenRelations } from "./account-api-token"
 import { adsAdOwnershipRelations } from "./ads-ad-ownership"
+import { adsAttentionRelations } from "./ads-attention"
+import { adsChangeRelations } from "./ads-change"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
+import { adsSavedViewRelations } from "./ads-saved-view"
 import { adsSettingsRelations } from "./ads-settings"
 import { adsTrackingLinkRelations } from "./ads-tracking-link"
 import { adsViewPreferenceRelations } from "./ads-view-preference"
@@ -399,7 +402,10 @@ export const relations = {
   ...adsAdOwnershipRelations,
   ...adsSettingsRelations,
   ...advertisingInventoryRelations,
+  ...adsAttentionRelations,
   ...adsTrackingLinkRelations,
+  ...adsChangeRelations,
+  ...adsSavedViewRelations,
   ...adsViewPreferenceRelations,
   ...googleAdsSettingsRelations,
   ...tiktokEventsRelations,

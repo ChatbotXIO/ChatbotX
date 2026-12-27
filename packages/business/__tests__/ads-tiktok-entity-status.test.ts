@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { changeFake, resetAdsChangeFake } from "./helpers/ads-change-fake"
 import { resetAdsReportMocks } from "./helpers/ads-report-harness"
 
 // ---------------------------------------------------------------------------
@@ -44,6 +45,18 @@ vi.mock("../src/ads-analytics/meta-network-adapter", () => ({
     readLevel: vi.fn(),
   },
 }))
+vi.mock(
+  "@chatbotx.io/database/repositories/ads-change",
+  async () => (await import("./helpers/ads-change-fake")).adsChangeModule,
+)
+vi.mock("../src/ads-entity-management/inventory-record", async () => ({
+  recordStatusInInventory: (await import("./helpers/ads-change-fake"))
+    .recordInInventory,
+}))
+vi.mock(
+  "../src/ads-sync/service",
+  async () => (await import("./helpers/ads-change-fake")).adsSyncServiceModule,
+)
 vi.mock("../src/audit/service", () => ({
   auditService: { record: tiktok.audit },
 }))
@@ -67,6 +80,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => {
       typeof import("@chatbotx.io/database/repositories")
     >()),
     conversionEventRepository: { findIntegrationsByInboxIds: fakes.inboxes },
+    ...(await import("./helpers/ads-report-harness")).insightReadsModule,
     workspaceRepository: { listTimezones: fakes.workspaceTimezones },
   }
 })
@@ -98,6 +112,7 @@ import { mutationGenerationOf } from "../src/ads-analytics/mutation-generation"
 import { ADS_REPORTING_ADAPTERS } from "../src/ads-analytics/network-adapter"
 import {
   getAdsEntityRecommendations,
+  recoverAdsChangeRequests,
   updateAdsEntityStatus,
 } from "../src/ads-entity-management"
 import { reserveObjectChange } from "../src/ads-entity-management/reservation"
@@ -181,7 +196,10 @@ const setStatus = (
 const updateStatus = (
   input: Omit<Parameters<typeof updateAdsEntityStatus>[0], "workspaceId">,
 ) =>
-  updateAdsEntityStatus({ ...input, workspaceId: WORKSPACE }, { via: "token" })
+  updateAdsEntityStatus(
+    { ...input, workspaceId: WORKSPACE },
+    { via: "token", credentialId: "api-token:1" },
+  )
 
 const recommendations = (
   input: Omit<Parameters<typeof getAdsEntityRecommendations>[0], "workspaceId">,
@@ -192,6 +210,7 @@ const writeCalls = () =>
 
 beforeEach(() => {
   resetAdsReportMocks()
+  resetAdsChangeFake()
   tiktok.audit.mockReset().mockResolvedValue(true)
   account.campaigns = new Map([
     ["11", { status: "ENABLE", type: "MANUAL" }],
@@ -876,5 +895,63 @@ describe("advice", () => {
     })
     await recommendations({ network: "tiktok", level: "adSet", ids: ["21"] })
     expect(tiktok.diagnoses).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("write foundation (TikTok)", () => {
+  test("a crash after the send: recovery reads the ad group through its write id and never sends again", async () => {
+    const apply = tiktok.updateStatus.getMockImplementation()
+    tiktok.updateStatus.mockImplementation((...args: unknown[]) => {
+      const sent = apply?.(...args)
+      changeFake.failing.add("settleChanges")
+      changeFake.failing.add("finishRequestFromRows")
+      return sent
+    })
+    await updateStatus({
+      network: "tiktok",
+      level: "adSet",
+      ids: ["21"],
+      status: "paused",
+    })
+    changeFake.failing.clear()
+    expect(changeFake.requests[0]?.state).toBe("sending")
+    tiktok.updateStatus.mockClear()
+
+    const run = await recoverAdsChangeRequests()
+
+    expect(run).toEqual({ taken: 1, closed: 1 })
+    expect(changeFake.requests[0]?.rows.get(0)).toMatchObject({
+      state: "applied",
+      code: "recovered",
+      observed: "DISABLE",
+      adAccountKey: ADVERTISER,
+    })
+    expect(tiktok.updateStatus).not.toHaveBeenCalled()
+  })
+
+  test("recovery that finds the object under another account than the one pinned in the intent leaves it unknown", async () => {
+    tiktok.updateStatus.mockImplementation(() => {
+      changeFake.failing.add("settleChanges")
+      changeFake.failing.add("finishRequestFromRows")
+      return Promise.resolve({ updated: ["21"], failed: [] })
+    })
+    await updateStatus({
+      network: "tiktok",
+      level: "adSet",
+      ids: ["21"],
+      status: "paused",
+    })
+    changeFake.failing.clear()
+    const row = changeFake.requests[0]?.rows.get(0)
+    if (row) {
+      row.adAccountKey = "another-advertiser"
+    }
+
+    await recoverAdsChangeRequests()
+
+    expect(changeFake.requests[0]?.rows.get(0)).toMatchObject({
+      state: "unknown",
+      code: "writeUnconfirmed",
+    })
   })
 })

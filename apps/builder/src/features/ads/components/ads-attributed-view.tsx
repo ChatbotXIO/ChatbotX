@@ -41,6 +41,7 @@ import { buildClickedAdContactsHref } from "../lib/build-clicked-ad-contacts-hre
 import { AdsAttributedFilters } from "./ads-attributed-filters"
 import {
   AdsAttributedInfoTip,
+  AdsMetaInsightsNotice,
   AdsNetworkCoverageNotice,
   AdsPerformanceMaxNotice,
   AdsTiktokNotice,
@@ -50,6 +51,7 @@ import { AdsAttributedTable } from "./ads-attributed-table"
 import { AdsColumnsDrawer } from "./ads-columns-drawer"
 import { InboxLinkAction } from "./ads-inbox-link-action"
 import { AdsPageHeader } from "./ads-page-header"
+import { AdsPageTabs } from "./ads-page-tabs"
 import { AdsPrintFilterSummary } from "./ads-print-filter-summary"
 import {
   ADS_PRINT_HIDE_CLASS,
@@ -407,6 +409,9 @@ export function AdsAttributedView({
         title={t("ads.nav.adPerformance")}
       />
       <div className={ADS_PRINT_HIDE_CLASS}>
+        <AdsPageTabs active="ad-performance" workspaceId={workspaceId} />
+      </div>
+      <div className={ADS_PRINT_HIDE_CLASS}>
         <AdsAttributedFilters
           inboxOptions={inboxOptions}
           scope={scope}
@@ -437,6 +442,7 @@ export function AdsAttributedView({
       ) : null}
       {ready ? <AdsWholeDaysNotice report={ready} /> : null}
       {ready ? <AdsNetworkCoverageNotice report={ready} /> : null}
+      {ready ? <AdsMetaInsightsNotice report={ready} /> : null}
       {ready ? <AdsPerformanceMaxNotice report={ready} /> : null}
       {ready ? <AdsTiktokNotice report={ready} /> : null}
       <Card>

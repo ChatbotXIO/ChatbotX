@@ -892,10 +892,212 @@
       "trackingLinks": "Linkuri de urmărire"
     },
     "soon": {
-      "campaigns": "Vezi campaniile, seturile de anunțuri și anunțurile într-un singur loc; pornește-le sau oprește-le și editează bugetele și programările.",
       "creatives": "O bibliotecă de imagini, videoclipuri și creații, cu previzualizare pentru fiecare plasament.",
       "audiences": "Gestionează audiențele și creează audiențe similare, de site web și de interacțiune.",
       "automationRules": "Pune anunțuri pe pauză sau schimbă bugetele când o metrică depășește o limită și primește alerte când un anunț este respins sau rămâne fără buget."
+    },
+    "campaigns": {
+      "tabsLabel": "Secțiunile Reclamelor",
+      "search": "Caută după nume sau ID",
+      "caption": "Campanii, seturi de reclame și reclame",
+      "filters": {
+        "account": "Cont de reclame",
+        "allAccounts": "Toate conturile de reclame",
+        "status": "Stare"
+      },
+      "status": {
+        "unlisted": "Nu mai este listat"
+      },
+      "unlistedHint": "Rețeaua de reclame nu îl mai listează de la ultima noastră sincronizare. Este posibil să fi fost arhivat sau șters acolo.",
+      "cell": {
+        "noneOrNotReported": "Nesetat sau nesemnalat de rețeaua de reclame la ultima sincronizare.",
+        "perDay": "{amount} / zi",
+        "total": "{amount} în total",
+        "shared": "Buget comun",
+        "sharedBy": "{count, plural, one {Folosit împreună cu # campanie} other {Folosit împreună cu # de campanii}}",
+        "noEnd": "Fără dată de încheiere",
+        "until": "Până la {date}",
+        "other": "Altul"
+      },
+      "column": {
+        "name": "Nume",
+        "status": "Stare",
+        "budget": "Buget",
+        "spendCap": "Limită de cheltuieli",
+        "schedule": "Program",
+        "bid": "Ofertă",
+        "review": "Verificare",
+        "lastSynced": "Ultima sincronizare"
+      },
+      "row": {
+        "expand": "Arată conținutul din {name}",
+        "collapse": "Ascunde conținutul din {name}",
+        "accessLost": "acces pierdut",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Nu s-a putut încărca.",
+        "showMore": "Arată mai multe ({shown} din {total} {noun})"
+      },
+      "error": {
+        "title": "Lista nu s-a putut încărca",
+        "body": "Verifică conexiunea și încearcă din nou."
+      },
+      "firstSync": {
+        "title": "Îți copiem reclamele",
+        "body": "Prima sincronizare a conturilor tale de reclame nu s-a terminat. Campaniile, seturile de reclame și reclamele apar aici când se termină."
+      },
+      "empty": {
+        "title": "Încă nu există campanii",
+        "body": "Conectează un cont de reclame, iar campaniile, seturile de reclame și reclamele lui apar aici după prima sincronizare.",
+        "action": "Deschide conexiunile"
+      },
+      "attention": "Unele conturi de reclame nu sunt complet sincronizate, deci lista poate fi veche sau incompletă.",
+      "attentionLink": "Vezi starea sincronizării",
+      "insideNote": "Deschiderea unui rând listează tot ce conține, indiferent de filtrele de mai sus.",
+      "review": {
+        "approved": "Aprobat",
+        "inReview": "În analiză",
+        "rejected": "Respins",
+        "limited": "Aprobat cu limitări"
+      },
+      "bid": {
+        "lowestCost": "Cel mai mic cost",
+        "bidCap": "Limită de ofertă",
+        "costCap": "Limită de cost",
+        "minRoas": "ROAS minim"
+      },
+      "views": {
+        "trigger": "Vizualizări",
+        "save": "Salvează vizualizarea curentă…",
+        "shared": "Vizualizări partajate",
+        "personal": "Vizualizările mele",
+        "showMore": "Arată mai multe ({shown} din {total})",
+        "loadError": "Vizualizările nu au putut fi încărcate. Încearcă din nou.",
+        "saved": "Vizualizare salvată",
+        "renamed": "Vizualizare redenumită",
+        "updated": "Vizualizare actualizată cu setările curente",
+        "deleted": "Vizualizare ștearsă",
+        "ignored": "„{name}” a fost deschisă, dar o parte nu se mai aplică și a fost ajustată: {parts}.",
+        "accountGone": "Contul de reclame {account} nu mai apare în listă (deconectat, neselectat sau ascuns). Nimic nu se potrivește până nu schimbi filtrul.",
+        "part": {
+          "level": "nivel",
+          "network": "rețea",
+          "adAccountId": "cont de reclame",
+          "status": "stare",
+          "q": "căutare",
+          "sort": "sortare",
+          "direction": "direcția sortării",
+          "columns": "coloane"
+        },
+        "columns": {
+          "trigger": "Coloane",
+          "label": "Coloane afișate"
+        },
+        "dialog": {
+          "saveTitle": "Salvează vizualizarea curentă",
+          "editTitle": "Editează vizualizarea",
+          "description": "O vizualizare ține minte nivelul, filtrele, sortarea și coloanele pe care le ai acum.",
+          "shared": "Partajează cu toți cei care pot vedea Reclame",
+          "sharedHint": "Membrii care administrează reclamele o pot redenumi, actualiza sau șterge.",
+          "personalHint": "Doar tu vei vedea această vizualizare."
+        },
+        "manage": {
+          "open": "Gestionează vizualizările…",
+          "title": "Gestionează vizualizările",
+          "description": "Redenumește, actualizează sau șterge vizualizările tale și pe cele partajate pe care le poți modifica.",
+          "rename": "Editează",
+          "update": "Folosește setările curente",
+          "readOnly": "Doar membrii care administrează reclamele pot modifica această vizualizare.",
+          "sharedBadge": "Partajată",
+          "personalBadge": "Personală"
+        },
+        "delete": {
+          "title": "Ștergi „{name}”?",
+          "bodyShared": "Va dispărea pentru toți cei care pot vedea Reclame.",
+          "bodyPersonal": "Vizualizarea va fi ștearsă. Lista de pe ecran rămâne neschimbată."
+        },
+        "errors": {
+          "nameTaken": "Există deja o vizualizare cu acest nume în listă.",
+          "manageRequired": "Doar membrii care administrează reclamele pot modifica o vizualizare partajată.",
+          "changed": "Cineva a modificat între timp această vizualizare. Lista a fost reîncărcată: verifică și încearcă din nou.",
+          "notFound": "Această vizualizare nu mai există.",
+          "generic": "Vizualizarea nu a putut fi salvată. Încearcă din nou."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "De ce nu rulează?",
+      "triggerAria": "De ce nu rulează {name}?",
+      "title": "De ce nu rulează aceasta?",
+      "loading": "Se încarcă motivele",
+      "listLabel": "Motive, cele mai importante primele",
+      "error": {
+        "title": "Motivele nu au putut fi încărcate",
+        "body": "Ceva nu a mers bine. Încearcă din nou."
+      },
+      "verdict": {
+        "notDelivering": "Nu se difuzează. Iată ce am găsit:",
+        "noReasonFound": "Nimic din ce am salvat nu o oprește, deci poate rula. Dacă nu rulează, verifică în managerul de reclame."
+      },
+      "asOf": "Pe baza ultimei sincronizări a contului tău publicitar, {date}. Acum nu se cere nimic rețelei.",
+      "neverSynced": "Încă nesincronizat.",
+      "severity": {
+        "blocking": "Oprește difuzarea",
+        "warning": "Poate afecta difuzarea",
+        "info": "Notă"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanie: {name}} other {Campanie}}",
+        "adSet": "{hasName, select, yes {Set de reclame: {name}} other {Set de reclame}}",
+        "adGroup": "{hasName, select, yes {Grup de reclame: {name}} other {Grup de reclame}}",
+        "ad": "{hasName, select, yes {Reclamă: {name}} other {Reclamă}}",
+        "account": "{hasName, select, yes {Cont publicitar: {name}} other {Cont publicitar}}"
+      },
+      "detail": {
+        "notStarted": "Începe {date}",
+        "ended": "S-a încheiat {date}"
+      },
+      "reason": {
+        "deleted": "Șters",
+        "archived": "Arhivat",
+        "unlisted": "Nu mai este listat de rețea",
+        "switchedOff": "Dezactivat",
+        "pausedAbove": "Dezactivat de o campanie sau un set de reclame de deasupra",
+        "childrenOff": "Tot ce conține este dezactivat",
+        "rejected": "Respins la verificare",
+        "inReview": "În verificare",
+        "partlyApproved": "Aprobat doar parțial",
+        "hasIssues": "Rețeaua raportează o problemă",
+        "billingInfoMissing": "Lipsesc informațiile de facturare",
+        "accountDisabled": "Contul publicitar este dezactivat",
+        "accountClosed": "Contul publicitar este închis",
+        "accessLost": "Am pierdut accesul la contul publicitar",
+        "balanceTooLow": "Soldul contului publicitar este prea mic",
+        "notStarted": "Nu a început încă",
+        "ended": "S-a încheiat",
+        "budgetUsedUp": "Bugetul a fost epuizat",
+        "learning": "În faza de învățare",
+        "budgetLimited": "Bugetul limitează cât de des apare",
+        "syncStale": "Copia noastră poate fi depășită",
+        "noStoredDetail": "Rețeaua raportează o stare pe care nu o putem explica aici"
+      },
+      "action": {
+        "switchOn": "Reactivează-l când vrei să ruleze.",
+        "fixReview": "Deschide-l în managerul de reclame, citește motivul verificării, modifică-l și retrimite-l la verificare.",
+        "waitReview": "Așteaptă ca rețeaua să termine verificarea.",
+        "details": "Deschide-l în managerul de reclame pentru a vedea ce raportează rețeaua.",
+        "billing": "Adaugă o metodă de plată în managerul de reclame.",
+        "account": "Contactează asistența rețelei sau folosește alt cont publicitar.",
+        "balance": "Adaugă fonduri în contul publicitar.",
+        "reconnect": "Reconectează contul publicitar în Conexiuni.",
+        "schedule": "Schimbă programul în managerul de reclame dacă trebuie să ruleze acum.",
+        "budget": "Mărește bugetul sau așteaptă perioada următoare.",
+        "deleted": "Nu mai poate rula. Creează unul nou dacă mai ai nevoie.",
+        "archived": "Restaurează-l în managerul de reclame ca să ruleze din nou.",
+        "unlisted": "Verifică în managerul de reclame: poate fi arhivat sau șters.",
+        "learning": "Evită schimbările mari cât timp învață.",
+        "sync": "Sincronizează din nou contul publicitar, apoi verifică iar."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Numele contului de anunțuri",
@@ -1009,7 +1211,10 @@
         "throttled": "Facebook limitează accesul la acest cont de anunțuri. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
         "providerUnavailable": "Facebook nu poate fi contactat. Se afișează datele de la {time}; se vor actualiza când Facebook va fi din nou disponibil.",
         "rateLimited": "Acest workspace a solicitat prea multe rapoarte. Se afișează datele de la {time}; se vor actualiza în aproximativ {minutes} minute.",
-        "someSourcesNeedReconnect": "{source} trebuie reconectat. Conturile de anunțuri pe care le poate citi doar această conexiune nu sunt numărate."
+        "someSourcesNeedReconnect": "{source} trebuie reconectat. Conturile de anunțuri pe care le poate citi doar această conexiune nu sunt numărate.",
+        "insightsDelayed": "Aceste cifre au fost actualizate ultima dată la {time}. Sincronizarea întârzie, așa că ultimele zile se pot schimba.",
+        "insightsDelayedUnknown": "Aceste cifre se pot încă schimba: ultimele săptămâni nu au fost încă recitite complet din rețea.",
+        "reachUnavailable": "Acoperirea și frecvența nu au putut fi citite acum. Celelalte cifre nu sunt afectate."
       },
       "states": {
         "notConnected": {
@@ -1640,6 +1845,100 @@
         "noText": "Rețeaua de reclame nu a trimis o descriere cu această recomandare."
       }
     },
+    "entityChange": {
+      "failed": "Solicitarea a eșuat. Verifică conexiunea și încearcă din nou.",
+      "menu": {
+        "budget": "Schimbă bugetul",
+        "spendCap": "Limită de cheltuieli"
+      },
+      "rename": {
+        "aria": "Redenumește {name}",
+        "label": "Nume nou pentru {name}",
+        "save": "Salvează numele",
+        "cancel": "Anulează",
+        "empty": "Introdu un nume."
+      },
+      "dialog": {
+        "budgetTitle": "Schimbă bugetul",
+        "spendCapTitle": "Limită de cheltuieli",
+        "description": "{name} · {account}",
+        "currentBudget": "Buget curent: {amount} {period}",
+        "currentCap": "Limită de cheltuieli curentă: {amount}",
+        "noCap": "Fără limită",
+        "daily": "pe zi",
+        "lifetime": "în total",
+        "newAmount": "Sumă nouă ({currency})",
+        "decimalsHint": "Zecimale permise: {decimals}.",
+        "invalidInput": "Introdu un număr simplu, precum 50 sau 12,50.",
+        "check": "Verifică",
+        "setCap": "Setează limita",
+        "removeCap": "Elimină limita",
+        "back": "Înapoi",
+        "apply": "Aplică",
+        "close": "Închide",
+        "tryAgain": "Încearcă din nou",
+        "summaryBudget": "Buget ({period}): {current} → {target}",
+        "summaryCap": "Limită de cheltuieli: {current} → {target}",
+        "summaryRemove": "Limită de cheltuieli: {current} → fără limită",
+        "typeToConfirm": "Tastează {amount} pentru a confirma"
+      },
+      "warning": {
+        "overRatio": "Este mult peste bugetul curent.",
+        "overRatioOfDayAgo": "Este mult peste bugetul de acum 24 de ore.",
+        "capRemoved": "Fără o limită, campania poate cheltui fără o limită totală."
+      },
+      "result": {
+        "updated": "Salvat.",
+        "unchanged": "Nimic nu s-a schimbat: are deja această valoare.",
+        "unverified": "Nu am putut confirma modificarea. Vom verifica, iar lista va arăta rezultatul."
+      },
+      "code": {
+        "invalidId": "Acest ID de obiect nu este valid.",
+        "notFound": "Acest obiect nu a fost găsit în conturile de reclame conectate.",
+        "notConnected": "Nicio rețea de reclame conectată.",
+        "notSupported": "Această rețea nu poate face încă această modificare.",
+        "inventoryUnavailable": "Contul de reclame nu poate fi citit acum. Încearcă din nou peste puțin timp.",
+        "tooSoon": "A fost modificat acum câteva clipe. Încearcă din nou peste {seconds} secunde.",
+        "throttled": "Rețeaua de reclame limitează accesul. Încearcă mai târziu.",
+        "permissionMissing": "Conexiunii tale îi lipsește permisiunea de a schimba asta. Reconectează și permite accesul.",
+        "reconnectRequired": "Reconectează rețeaua de reclame, apoi încearcă din nou.",
+        "providerRejected": "Rețeaua de reclame a refuzat modificarea.",
+        "providerUnavailable": "Rețeaua de reclame nu răspunde. Încearcă mai târziu.",
+        "writeUnconfirmed": "Rețeaua de reclame nu a confirmat modificarea.",
+        "readBackFailed": "Modificarea a fost trimisă, dar noua valoare nu a putut fi verificată.",
+        "previewRequired": "Verifică mai întâi modificarea.",
+        "stale": "Între timp a fost modificat în altă parte. Reîncarcă și încearcă din nou.",
+        "confirmSpendRequired": "Tastează suma nouă pentru a confirma această modificare.",
+        "aboveMaximum": "Este peste cel mai mare buget permis de spațiul tău de lucru.",
+        "maximumUnverifiable": "Nu putem stabili dacă se încadrează în cel mai mare buget permis de spațiul tău de lucru, așa că nu a fost trimis.",
+        "belowSpendFloor": "Bugetul nu poate scădea sub {minimum}: rețeaua cere cel puțin 110% din ce s-a cheltuit deja.",
+        "invalidAmount": "Această sumă nu este validă pentru monedă: folosește un număr simplu cu cel mult {decimals} zecimale.",
+        "budgetOnCampaign": "Bugetul este setat la nivelul campaniei: schimbă-l acolo.",
+        "budgetOnAdSets": "Bugetul este setat la nivelul seturilor de reclame: schimbă-l acolo."
+      }
+    },
+    "spendLimits": {
+      "title": "Limite de cheltuieli",
+      "description": "Protejează modificările de buget făcute din fila Campanii, prin API sau de un agent. Reclamele create în asistenții de reclame nu sunt verificate față de aceste limite.",
+      "ratioLabel": "Avertizează când un buget crește cu mai mult de (ori)",
+      "ratioHint": "Un buget nou de peste atâtea ori bugetul curent, sau pe cel de acum 24 de ore, cere persoanei să tasteze suma nouă pentru confirmare. Lasă gol pentru valoarea implicită (2).",
+      "maximumsLabel": "Cel mai mare buget zilnic pe monedă",
+      "maximumsHint": "Nimeni nu poate depăși un maxim când modifică un buget, nici confirmând. Un buget pe toată durata este comparat pe zi rămasă. O monedă fără rând nu are maxim. Reclamele noi create în asistenții de reclame nu sunt limitate.",
+      "currency": "Monedă",
+      "amount": "Cel mai mare buget zilnic",
+      "addRow": "Adaugă o monedă",
+      "removeRow": "Elimină limita pentru {currency}",
+      "save": "Salvează limitele",
+      "saved": "Limitele de cheltuieli au fost salvate",
+      "saveFailed": "Limitele nu au putut fi salvate. Încearcă din nou.",
+      "loadFailed": "Limitele nu au putut fi încărcate.",
+      "error": {
+        "invalidRatio": "Introdu un număr de cel puțin 1, precum 2 sau 1,5.",
+        "invalidCurrency": "Folosește un cod de monedă din trei litere, precum USD.",
+        "invalidMaximum": "Introdu o sumă mai mare ca 0, precum 500.",
+        "duplicateCurrency": "Fiecare monedă poate apărea o singură dată."
+      }
+    },
     "trackingLinks": {
       "create": "Creează link",
       "note": "Pentru rețelele pe care nu le putem conecta încă: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -1716,6 +2015,45 @@
       "edit": {
         "title": "Editați linkul de urmărire",
         "saved": "Link salvat"
+      }
+    },
+    "attention": {
+      "title": "Necesită atenție",
+      "loadFailed": "Nu s-a putut încărca ce necesită atenție.",
+      "openedAt": "Detectat {time}",
+      "openAdsManager": "Deschide Ads Manager",
+      "showAll": "Arată tot",
+      "showLess": "Arată mai puține",
+      "levels": {
+        "account": "Cont publicitar",
+        "campaign": "Campanie",
+        "adSet": "Set de reclame",
+        "adGroup": "Grup de anunțuri",
+        "ad": "Reclamă"
+      },
+      "reasons": {
+        "reconnect": "Nu mai putem accesa acest cont publicitar. Reconectează-l ca să primești în continuare alerte și sincronizare.",
+        "accountUnavailable": "Acest cont publicitar nu poate difuza reclame acum.",
+        "paymentBlocker": "Acest cont publicitar nu are o metodă de plată, deci reclamele lui nu pot rula.",
+        "billingWarning": "Acest cont publicitar are o problemă de facturare.",
+        "rejected": "Această reclamă a fost respinsă și nu va rula.",
+        "deliveryIssue": "Are o problemă de difuzare și s-ar putea să nu ruleze până când este rezolvată.",
+        "syncFailing": "Nu am putut sincroniza recent acest cont publicitar. Continuăm să încercăm.",
+        "metaDisabled": "Meta a dezactivat acest cont publicitar.",
+        "metaRiskReview": "Meta analizează acest cont publicitar.",
+        "closing": "Acest cont publicitar se închide.",
+        "closed": "Acest cont publicitar este închis.",
+        "googleSuspended": "Google a suspendat acest cont publicitar.",
+        "canceled": "Acest cont publicitar a fost anulat.",
+        "unsettled": "Acest cont publicitar are un sold neplătit.",
+        "pendingSettlement": "O plată a acestui cont publicitar este în așteptare.",
+        "gracePeriod": "Acest cont publicitar este în perioada de grație pentru plată.",
+        "adsPendingBilling": "Unele reclame așteaptă informații de facturare."
+      },
+      "banner": {
+        "dismiss": "Ascunde această notificare",
+        "showMore": "{count, plural, one {Arată încă # cont publicitar} other {Arată încă # conturi publicitare}}",
+        "loadFailed": "Nu am putut verifica problemele conturilor tale publicitare."
       }
     }
   },
@@ -7579,7 +7917,44 @@
         "notFound": "Această livrare nu mai este disponibilă. Livrările sunt păstrate 3 zile."
       }
     },
-    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată."
+    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată.",
+    "adsAttention": {
+      "title": "Reclame care necesită atenție",
+      "readOnly": "Această condiție este gestionată prin API (webhooks.update). Salvarea acestei pagini o păstrează neschimbată.",
+      "invalid": "Această condiție nu a putut fi citită. Corecteaz-o prin API (webhooks.update) sau elimin-o.",
+      "events": {
+        "label": "Evenimente",
+        "opened": "Deschis",
+        "resolved": "Rezolvat"
+      },
+      "networks": {
+        "label": "Rețele de publicitate",
+        "all": "Toate rețelele de publicitate",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Conturi de publicitate",
+        "all": "Toate conturile de publicitate"
+      },
+      "kinds": {
+        "label": "Probleme",
+        "all": "Toate problemele",
+        "accountUnavailable": "Cont indisponibil",
+        "billingWarning": "Avertisment de facturare",
+        "paymentBlocker": "Nicio metodă de plată",
+        "rejected": "Reclamă respinsă",
+        "deliveryIssue": "Problemă de livrare",
+        "reconnect": "Reconectare necesară",
+        "syncFailing": "Sincronizarea eșuează"
+      },
+      "history": {
+        "opened": "Alertă reclame deschisă",
+        "resolved": "Alertă reclame rezolvată",
+        "summary": "Rezumat alerte reclame"
+      }
+    }
   },
   "reflinks": {
     "title": "Linkuri de intrare",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "Ștergi „{name}”?",
       "description": "ChatbotX va cere Meta să șteargă această campanie, acest set de reclame și această reclamă. Acțiunea nu poate fi anulată.\nÎnregistrarea din ChatbotX este păstrată: afișează „Se șterge” sau motivul, dacă Meta refuză ștergerea."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Acest cont publicitar nu are o metodă de plată, deci reclamele lui nu pot rula. Adaugă una în Meta billing, apoi verifică din nou.",
+      "noAdvertiseAccess": "Poți doar să vezi rapoarte în acest cont publicitar, nu să creezi reclame. Cere unui administrator al contului publicitar să îți dea permisiunea Publicitate, apoi verifică din nou.",
+      "unsettled": "Acest cont publicitar are un sold neachitat. Achită-l în Meta billing, apoi verifică din nou.",
+      "disabled": "Meta a dezactivat acest cont publicitar. Verifică-l în Ads Manager.",
+      "inReview": "Meta analizează acest cont publicitar. Încearcă din nou după ce se încheie analiza.",
+      "closed": "Acest cont publicitar este închis sau în curs de închidere, deci nu poate rula reclame. Alege alt cont publicitar.",
+      "unavailable": "Acest cont publicitar nu poate rula reclame acum. Verifică starea lui în Ads Manager.",
+      "openBilling": "Deschide Meta billing",
+      "recheck": "Verifică din nou",
+      "recheckFailed": "Nu s-a putut verifica contul de publicitate. Încearcă din nou."
     }
   },
   "accountFields": {

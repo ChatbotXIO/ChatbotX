@@ -37,6 +37,8 @@ describe.skipIf(!realDatabaseUrl())("ads settings repository", () => {
           phoneCountMode: "perAdClick",
           metaAdAccountIds: ["act_1", "act_2"],
           tiktokAdvertiserIds: null,
+          spendWarningRatio: null,
+          spendMaximums: null,
         },
       )
 
@@ -49,6 +51,8 @@ describe.skipIf(!realDatabaseUrl())("ads settings repository", () => {
           phoneCountMode: "perMessage",
           metaAdAccountIds: ["act_1", "act_2"],
           tiktokAdvertiserIds: null,
+          spendWarningRatio: null,
+          spendMaximums: null,
         },
       )
 
@@ -87,6 +91,86 @@ describe.skipIf(!realDatabaseUrl())("ads settings repository", () => {
       expect(
         await adsSettingsRepository.findSettings(second.workspaceId, tx),
       ).toBeNull()
+    })
+  })
+
+  test("the spend guard rails save with the row, change alone, and clear back to the defaults", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { workspaceId } = await seedOwnerWorkspace(tx, {
+        prefix: "ads-settings-rails",
+        suffix: String(Date.now()),
+      })
+
+      await adsSettingsRepository.upsertSettings(
+        {
+          workspaceId,
+          change: {
+            spendWarningRatio: "1.5",
+            spendMaximums: { USD: "100", VND: "2000000" },
+          },
+        },
+        tx,
+      )
+      await adsSettingsRepository.upsertSettings(
+        { workspaceId, change: { phoneCountMode: "perContact" } },
+        tx,
+      )
+      expect(
+        await adsSettingsRepository.findSettings(workspaceId, tx),
+      ).toMatchObject({
+        phoneCountMode: "perContact",
+        spendWarningRatio: "1.5",
+        spendMaximums: { USD: "100", VND: "2000000" },
+      })
+
+      await adsSettingsRepository.upsertSettings(
+        {
+          workspaceId,
+          change: { spendWarningRatio: null, spendMaximums: null },
+        },
+        tx,
+      )
+      expect(
+        await adsSettingsRepository.findSettings(workspaceId, tx),
+      ).toMatchObject({
+        spendWarningRatio: null,
+        spendMaximums: null,
+      })
+    })
+  })
+
+  test("saving the rails merges currencies under the row's lock: one currency never undoes another, null removes", async () => {
+    await withRolledBackTransaction(db, async (tx) => {
+      const { workspaceId } = await seedOwnerWorkspace(tx, {
+        prefix: "ads-settings-merge",
+        suffix: String(Date.now()),
+      })
+
+      await adsSettingsRepository.changeSpendGuardRails(
+        { workspaceId, warningRatio: "3", maximums: { EUR: "100" } },
+        tx,
+      )
+      await adsSettingsRepository.changeSpendGuardRails(
+        { workspaceId, maximums: { VND: "2000000" } },
+        tx,
+      )
+      expect(
+        await adsSettingsRepository.findSettings(workspaceId, tx),
+      ).toMatchObject({
+        spendWarningRatio: "3",
+        spendMaximums: { EUR: "100", VND: "2000000" },
+      })
+
+      await adsSettingsRepository.changeSpendGuardRails(
+        { workspaceId, warningRatio: null, maximums: { EUR: null, VND: null } },
+        tx,
+      )
+      expect(
+        await adsSettingsRepository.findSettings(workspaceId, tx),
+      ).toMatchObject({
+        spendWarningRatio: null,
+        spendMaximums: null,
+      })
     })
   })
 })

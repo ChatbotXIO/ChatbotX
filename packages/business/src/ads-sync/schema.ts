@@ -51,6 +51,15 @@ export const syncJobIdInputSchema = z.object({
   jobId: z.string().min(1).describe("The `id` `ads.syncAdAccount` returned."),
 })
 
+/** The health of one kind of pass beside the inventory's (same states and fields as the account's own). */
+export const syncInsightsHealthSchema = z.object({
+  health: syncHealthStates,
+  lastSyncedAt: z.string().nullable(),
+  nextSyncAt: z.string().nullable(),
+  cadenceMinutes: z.number().nullable(),
+  lastErrorCategory: z.enum(advertisingSyncErrorCategories.options).nullable(),
+})
+
 export const syncHealthAccountSchema = z.object({
   network: advertisingNetworks,
   adAccountId: z.string(),
@@ -67,6 +76,11 @@ export const syncHealthAccountSchema = z.object({
   nextSyncAt: z.string().nullable(),
   cadenceMinutes: z.number().nullable(),
   lastErrorCategory: z.enum(advertisingSyncErrorCategories.options).nullable(),
+  insights: syncInsightsHealthSchema
+    .nullable()
+    .describe(
+      "The account's stored daily numbers (the reports' spend, impressions and results): its own schedule, separate from the campaign, ad set and ad listing above. A report served from them says `insights.isDelayed` when this is late. Null before the account has a daily numbers schedule.",
+    ),
   lastObjectCount: z
     .number()
     .nullable()

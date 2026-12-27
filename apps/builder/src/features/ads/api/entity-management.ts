@@ -1,10 +1,25 @@
 import {
   getAdsEntityRecommendations,
+  getSpendGuardRails,
+  listAdsChanges,
+  previewAdsEntityChange,
+  setSpendGuardRails,
+  updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
 import {
+  previewChangeInputSchema,
+  previewChangeOutputSchema,
+  setSpendGuardRailsInputSchema,
+  spendGuardRailsSchema,
+  updateEntityInputSchema,
+  updateEntityOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-change-schema"
+import {
   getEntityRecommendationsInputSchema,
   getEntityRecommendationsOutputSchema,
+  listChangesInputSchema,
+  listChangesOutputSchema,
   updateEntityStatusInputSchema,
   updateEntityStatusOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/schema"
@@ -49,6 +64,20 @@ export const adsEntityManagementAPI = {
       }),
     ),
 
+  listChanges: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/changes",
+      summary: "List ad changes",
+      tags: ["Ads"],
+    })
+    .input(listChangesInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(listChangesOutputSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ input }) => listAdsChanges(input)),
+
   getEntityRecommendations: authorizedAPI
     .route({
       method: "GET",
@@ -62,4 +91,72 @@ export const adsEntityManagementAPI = {
     .output(getEntityRecommendationsOutputSchema)
     .errors(possibleErrorsOnListingResource)
     .handler(({ input }) => getAdsEntityRecommendations(input)),
+
+  updateEntity: authorizedAPI
+    .route({
+      method: "PATCH",
+      path: "/workspaces/{workspaceId}/ads/entities",
+      summary: "Rename an ad object or change its budget or spend cap",
+      tags: ["Ads"],
+    })
+    .input(updateEntityInputSchema.safeExtend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(updateEntityOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      updateAdsEntity(input, { via: "builder", userId: context.user.id }),
+    ),
+
+  previewChange: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/entities/preview",
+      summary: "Preview a change to an ad object",
+      tags: ["Ads"],
+    })
+    .input(previewChangeInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(previewChangeOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      previewAdsEntityChange(input, {
+        via: "builder",
+        userId: context.user.id,
+      }),
+    ),
+
+  getSpendGuardRails: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/spend-guard-rails",
+      summary: "Get the spend guard rails",
+      tags: ["Ads"],
+    })
+    .input(withWorkspace)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(spendGuardRailsSchema)
+    .errors(possibleErrorsOnListingResource)
+    .handler(({ input }) => getSpendGuardRails(input.workspaceId)),
+
+  setSpendGuardRails: authorizedAPI
+    .route({
+      method: "PUT",
+      path: "/workspaces/{workspaceId}/ads/spend-guard-rails",
+      summary: "Set the spend guard rails",
+      tags: ["Ads"],
+    })
+    .input(setSpendGuardRailsInputSchema.extend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("superAdmin"), workspaceIdOf)
+    .output(spendGuardRailsSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) => {
+      const { workspaceId, ...change } = input
+      return setSpendGuardRails(workspaceId, change, {
+        userId: context.user.id,
+      })
+    }),
 }

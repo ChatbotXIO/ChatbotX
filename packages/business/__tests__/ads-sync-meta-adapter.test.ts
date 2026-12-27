@@ -69,6 +69,7 @@ const inventoryReadInput = {
   credentialId: "cred-own",
   accountKey: "act_1",
   currency: "USD",
+  timezone: "UTC",
   jobClass: "inventory",
   heartbeat: () => Promise.resolve(),
   access: [
@@ -200,12 +201,149 @@ describe("Meta inventory adapter", () => {
         campaign: { id: "c1" },
         adset: { id: "s1" },
         issues_info: [],
+        ad_review_feedback: [],
       },
     ]
     const result = await metaInventoryAdapter.readInventory(inventoryReadInput)
     expect(result).toMatchObject({
       ads: [{ key: "a1", status: "archived" }],
       adSets: [{ startAt: new Date(1_766_664_000_000) }],
+    })
+  })
+
+  test("keeps the spend cap and bid fields in major units of the account currency, and unknown stays null", async () => {
+    state.lists.campaigns = [
+      {
+        id: "c1",
+        name: "C",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "ACTIVE",
+        issues: [],
+        budget: null,
+        spendCapMinor: 250_000,
+        bidStrategy: "COST_CAP",
+      },
+      {
+        id: "c2",
+        name: "C2",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "ACTIVE",
+        issues: [],
+        budget: null,
+        spendCapMinor: null,
+        bidStrategy: null,
+      },
+    ]
+    state.lists.adSets = [
+      {
+        id: "s1",
+        name: "S",
+        campaignId: "c1",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "ACTIVE",
+        issues: [],
+        budget: null,
+        startTime: null,
+        endTime: null,
+        bidAmountMinor: 450,
+        bidStrategy: "LOWEST_COST_WITH_BID_CAP",
+      },
+      {
+        id: "s2",
+        name: "S2",
+        campaignId: "c1",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "ACTIVE",
+        issues: [],
+        budget: null,
+        startTime: null,
+        endTime: null,
+        bidAmountMinor: null,
+        bidStrategy: null,
+      },
+    ]
+    const result = await metaInventoryAdapter.readInventory(inventoryReadInput)
+    expect(result).toMatchObject({
+      campaigns: [
+        { key: "c1", spendCap: "2500.00", bidStrategy: "COST_CAP" },
+        { key: "c2", spendCap: null, bidStrategy: null },
+      ],
+      adSets: [
+        {
+          key: "s1",
+          bidAmount: "4.50",
+          bidStrategy: "LOWEST_COST_WITH_BID_CAP",
+        },
+        { key: "s2", bidAmount: null, bidStrategy: null },
+      ],
+      unreadFields: { campaign: ["startAt", "endAt"], adSet: [] },
+    })
+  })
+
+  test("a zero-decimal currency (JPY) keeps the bid as the whole amount", async () => {
+    state.lists.adSets = [
+      {
+        id: "s1",
+        name: "S",
+        campaignId: "c1",
+        configuredStatus: "ACTIVE",
+        effectiveStatus: "ACTIVE",
+        issues: [],
+        budget: null,
+        startTime: null,
+        endTime: null,
+        bidAmountMinor: 300,
+        bidStrategy: null,
+      },
+    ]
+    const result = await metaInventoryAdapter.readInventory({
+      ...inventoryReadInput,
+      currency: "JPY",
+    })
+    expect(result).toMatchObject({ adSets: [{ bidAmount: "300" }] })
+  })
+
+  test("an ad's review verdict is Meta's own word and its reasons keep the keys only", async () => {
+    const adBase = {
+      name: "A",
+      status: "ACTIVE",
+      campaign: { id: "c1" },
+      adset: { id: "s1" },
+      issues_info: [],
+    }
+    state.lists.ads = [
+      {
+        ...adBase,
+        id: "a1",
+        effective_status: "DISAPPROVED",
+        ad_review_feedback: [
+          { policy: "adult_content", message: "customer facing text" },
+        ],
+      },
+      {
+        ...adBase,
+        id: "a2",
+        effective_status: "PENDING_REVIEW",
+        ad_review_feedback: [],
+      },
+      {
+        ...adBase,
+        id: "a3",
+        effective_status: "ACTIVE",
+        ad_review_feedback: [],
+      },
+    ]
+    const result = await metaInventoryAdapter.readInventory(inventoryReadInput)
+    expect(result).toMatchObject({
+      ads: [
+        {
+          key: "a1",
+          reviewStatus: "DISAPPROVED",
+          statusReasons: ["adReview:adult_content"],
+        },
+        { key: "a2", reviewStatus: "PENDING_REVIEW", statusReasons: [] },
+        { key: "a3", reviewStatus: null, statusReasons: [] },
+      ],
     })
   })
 

@@ -131,6 +131,8 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
     const names = [
       pathAndMethodToCommandName("/v1/ads/campaigns", "GET"),
       pathAndMethodToCommandName("/v1/ads/campaigns", "POST"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree", "GET"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree/explain", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "POST"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules/{id}", "GET"),
@@ -145,10 +147,35 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
 
     expect(new Set(names).size).toBe(names.length)
     expect(names).toContain("ads:create-campaign")
+    expect(names).toContain("ads:campaign-tree")
+    expect(names).toContain("ads:campaign-tree-explain")
     expect(names).toContain("ads:create-conversion-rule")
     expect(names).toContain("ads:update-conversion-rule")
     expect(names).toContain("ads:delete-conversion-rule")
     expect(names).toContain("analytics:reset-flow-stats")
+  })
+})
+
+describe("pathAndMethodToCommandName — ads saved views", () => {
+  test("listing, saving and deleting a saved view each get their own command", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/saved-views", "GET"),
+      pathAndMethodToCommandName("/v1/ads/saved-views", "POST"),
+      pathAndMethodToCommandName("/v1/ads/saved-views/{id}", "DELETE"),
+    ]).toEqual([
+      "ads:list-saved-views",
+      "ads:save-view",
+      "ads:delete-saved-view",
+    ])
+  })
+})
+
+describe("pathAndMethodToCommandName — ads changes", () => {
+  test("the change history has its own command, apart from the status switch", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/changes", "GET"),
+      pathAndMethodToCommandName("/v1/ads/entities/status", "PATCH"),
+    ]).toEqual(["ads:changes", "ads:entities-status"])
   })
 })
 
@@ -1192,6 +1219,22 @@ describe("pathAndMethodToCommandName — ads sync", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads attention", () => {
+  test("the attention list and the account check are two commands beside the ad account list", () => {
+    const names = [
+      ["/v1/ads/attention", "GET"],
+      ["/v1/ads/ad-accounts/check", "GET"],
+      ["/v1/ads/{channel}/ad-accounts", "GET"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+
+    expect(names).toEqual([
+      "ads:attention",
+      "ads:check-ad-account",
+      "ads:ad-accounts:list",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
   test("reading and changing the ad signals are two commands", () => {
     expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(
@@ -1239,6 +1282,11 @@ describe("pathAndMethodToCommandName — webhook deliveries and signing secret",
       "/v1/webhooks/{id}/signing-secret/rotate",
       "webhooks:signing-secret:rotate",
     ],
+    [
+      "GET",
+      "/v1/webhooks/{id}/attention-summaries/{summaryId}/events",
+      "webhooks:attention-summary:events",
+    ],
   ])("%s %s is %s", (method, path, name) => {
     expect(pathAndMethodToCommandName(path, method)).toBe(name)
   })
@@ -1272,5 +1320,23 @@ describe("pathAndMethodToCommandName — Messenger System User token", () => {
         "PUT",
       ),
     ).toBe("messenger-channels:system-user-token:update")
+  })
+})
+
+describe("pathAndMethodToCommandName — ads rename, budget and spend cap", () => {
+  test("each new operation has its own command next to the status switch", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/preview", "POST"),
+      pathAndMethodToCommandName("/v1/ads/entities/status", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/spend-guard-rails", "GET"),
+      pathAndMethodToCommandName("/v1/ads/spend-guard-rails", "PUT"),
+    ]).toEqual([
+      "ads:entities",
+      "ads:entities-preview",
+      "ads:entities-status",
+      "ads:spend-guard-rails",
+      "ads:spend-guard-rails",
+    ])
   })
 })

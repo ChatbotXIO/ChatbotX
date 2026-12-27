@@ -20,8 +20,17 @@
  *
  * Sum filtered children with `sumNetworkMetrics` (reach and frequency null).
  */
-import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
+import type {
+  AdvertisingEntityStatus,
+  ContactActivityAdProvider,
+} from "@chatbotx.io/database/partials"
 import type { z } from "zod"
+import type {
+  EntityChange,
+  EntityChangeCode,
+  EntityChangeField,
+  EntityChangeResult,
+} from "../ads-entity-management/entity-change-schema"
 import type {
   EntityRecommendationsResult,
   EntityStatusResult,
@@ -116,7 +125,49 @@ export type AdsStatusWriteRow = EntityStatusResult & {
     configuredStatus: string | null
     effectiveStatus: string | null
   } | null
+  /** When the read behind `configuredStatus` / `effectiveStatus` began (never later than the read): the fence of the inventory write. Absent when nothing was read. */
+  observedAt?: Date
+  /** On an `unverified` row: the read-back shows the target, but the send's own answer was lost, so we cannot say our send did it. */
+  atTarget?: boolean
 }
+
+/** The inventory columns a status write may store (see `advertisingMutationRepository`). */
+export type InventoryStatusFields = {
+  configuredStatus?: string | null
+  effectiveStatus?: string | null
+  status?: AdvertisingEntityStatus
+  providerStatus?: string | null
+}
+
+/** An object about to be sent, resolved to its ad account, with the status read just before. */
+export type AdsStatusPreparedRow = {
+  id: string
+  adAccountId: string
+  before: string | null
+}
+
+/** What a status writer reports as it goes (see `AdsStatusWriter`). */
+export type AdsStatusWriteHooks = {
+  /**
+   * Called once per account, after the live read decided what to send and
+   * before the first send. False: the intent could not be stored, nothing may
+   * be sent for these objects.
+   */
+  prepared: (rows: AdsStatusPreparedRow[]) => Promise<boolean>
+  settled: (rows: AdsStatusWriteRow[]) => Promise<void>
+}
+
+/** What a status read-back finds for one object (recovery, never a send). */
+export type AdsStatusReadback =
+  | {
+      id: string
+      adAccountId: string
+      state: "found"
+      configuredStatus: string | null
+      atTarget: boolean
+    }
+  | { id: string; state: "missing"; adAccountId: string | null }
+  | { id: string; state: "failed"; adAccountId: string | null }
 
 type WorkspaceScoped<T> = Omit<T, "network"> & { workspaceId: string }
 
@@ -128,8 +179,107 @@ type WorkspaceScoped<T> = Omit<T, "network"> & { workspaceId: string }
  */
 export type AdsStatusWriter = (
   input: WorkspaceScoped<UpdateEntityStatusInput>,
-  settled: (rows: AdsStatusWriteRow[]) => Promise<void>,
+  hooks: AdsStatusWriteHooks,
 ) => Promise<AdsStatusWriteRow[]>
+
+/**
+ * Reads the objects' own switch now, for the recovery job: the same
+ * resolution as the writer, one read per account, no send and no slot. An id
+ * the network or our access cannot answer for is `failed`.
+ */
+export type AdsStatusReader = (
+  input: WorkspaceScoped<UpdateEntityStatusInput>,
+) => Promise<AdsStatusReadback[]>
+
+/** One object as the network shows it now (a live read, never a cache), amounts as exact decimal text in major units of the ad account's currency. */
+export type AdsEntityLive = {
+  adAccountId: string
+  currency: string
+  /** Decimals the currency carries (VND 0, USD 2): a longer amount is never rounded. */
+  decimals: number
+  name: string | null
+  /** The budget this very object holds (a campaign with a campaign budget, an ad set with its own); null when it has none. */
+  budget: {
+    period: "daily" | "lifetime"
+    amount: string
+    remaining: string | null
+  } | null
+  /** Campaign only: the cap, null when none. */
+  spendCap: string | null
+  /** The least a lowered lifetime budget may be (the network's own floor over what is spent); null when not known or not applicable. */
+  minimumBudget: string | null
+  /** Whole active days left of a lifetime budget (at least 1, from today or its start to its end); null when it is not one or its end is unknown. */
+  daysLeft: number | null
+  /** What a lifetime budget has spent (budget minus remaining); null when not a lifetime budget or unknown. */
+  spent: string | null
+  /** When the read began: the fence of the inventory write. */
+  observedAt: Date
+  /** What this read stores in the inventory (the whole object, one `observedAt`). */
+  inventory: Record<string, unknown>
+}
+
+export type AdsEntityLiveRead =
+  | { state: "ok"; live: AdsEntityLive }
+  | { state: "refused"; code: EntityChangeCode; retryAfterSeconds?: number }
+
+/** What the service decides after the live read: nothing to send, a refusal, or the exact change to send. */
+export type AdsEntityChangeDecision =
+  | {
+      kind: "refuse"
+      code: EntityChangeCode
+      retryAfterSeconds?: number
+      /** The field when the live read settled it (a budget's period); else the requested one. */
+      field?: EntityChangeField
+      before: string | null
+    }
+  | { kind: "noop"; field: EntityChangeField; before: string | null }
+  | {
+      kind: "send"
+      field: EntityChangeField
+      before: string | null
+      target: string
+    }
+
+export type AdsEntityChangeHooks = {
+  /** Called with the live read right before anything is sent: the guard rails and stale check. */
+  decide: (live: AdsEntityLive) => Promise<AdsEntityChangeDecision>
+  /** Called once after the decision to send and before the send. False: the intent could not be stored, nothing is sent. */
+  prepared: (row: {
+    adAccountId: string
+    field: EntityChangeField
+    before: string | null
+    target: string
+  }) => Promise<boolean>
+}
+
+export type AdsEntityChangeRow = Omit<EntityChangeResult, "period"> & {
+  /** The field the history row names (a budget says its period). */
+  historyField: EntityChangeField
+  period?: EntityChangeResult["period"]
+  /** The read-back (or live read) the row's values come from; absent when nothing was read. */
+  observedAt?: Date
+  /** On an `unverified` row: the read-back shows the target but the send's answer was lost. */
+  atTarget?: boolean
+  /** What the stored read puts in the inventory. */
+  inventory?: Record<string, unknown>
+}
+
+type EntityChangeScope = {
+  workspaceId: string
+  level: AdsLevel
+  id: string
+}
+
+/** Changes one object's name, budget or spend cap: resolved through the workspace's own accounts, read live, decided by the service, intent stored, sent once, read back. Never retried. */
+export type AdsEntityChangeWriter = (
+  input: EntityChangeScope & { change: EntityChange },
+  hooks: AdsEntityChangeHooks,
+) => Promise<AdsEntityChangeRow>
+
+/** Reads one object live (the preview, and the recovery job: never a send). */
+export type AdsEntityLiveReader = (
+  input: EntityChangeScope,
+) => Promise<AdsEntityLiveRead>
 
 /** The network's own advice for the objects, after the same resolution. */
 export type AdsRecommendationReader = (
@@ -141,6 +291,14 @@ export type AdsReportingAdapter<ReadLevel> = {
   capabilities: AdsCapabilities
   readLevel: ReadLevel
   updateEntityStatus?: AdsStatusWriter
+  readEntityStatuses?: AdsStatusReader
+  updateEntity?: AdsEntityChangeWriter
+  readEntityLive?: AdsEntityLiveReader
+  /** The inventory columns a status read-back may set for this network (only what its inventory reader reads); default: the own switch only. */
+  inventoryStatusFields?: (observed: {
+    configuredStatus: string | null
+    effectiveStatus: string | null
+  }) => InventoryStatusFields
   readRecommendations?: AdsRecommendationReader
 }
 

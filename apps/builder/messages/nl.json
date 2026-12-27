@@ -4095,10 +4095,212 @@
       "trackingLinks": "Trackinglinks"
     },
     "soon": {
-      "campaigns": "Bekijk campagnes, advertentiesets en advertenties op één plek; zet ze aan of uit en bewerk budgetten en schema's.",
       "creatives": "Een bibliotheek met afbeeldingen, video's en advertentiemateriaal, met een voorbeeld voor elke plaatsing.",
       "audiences": "Beheer doelgroepen en maak lookalike-, website- en betrokkenheidsdoelgroepen.",
       "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
+    },
+    "campaigns": {
+      "tabsLabel": "Onderdelen van Advertenties",
+      "search": "Zoeken op naam of ID",
+      "caption": "Campagnes, advertentiegroepen en advertenties",
+      "filters": {
+        "account": "Advertentieaccount",
+        "allAccounts": "Alle advertentieaccounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Niet meer vermeld"
+      },
+      "unlistedHint": "Het advertentienetwerk vermeldt dit sinds onze laatste synchronisatie niet meer. Het kan daar zijn gearchiveerd of verwijderd.",
+      "cell": {
+        "noneOrNotReported": "Niet ingesteld, of niet doorgegeven door het advertentienetwerk bij de laatste synchronisatie.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totaal",
+        "shared": "Gedeeld budget",
+        "sharedBy": "{count, plural, one {Gedeeld met # campagne} other {Gedeeld met # campagnes}}",
+        "noEnd": "Geen einddatum",
+        "until": "Tot {date}",
+        "other": "Overig"
+      },
+      "column": {
+        "name": "Naam",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Bestedingslimiet",
+        "schedule": "Planning",
+        "bid": "Bod",
+        "review": "Beoordeling",
+        "lastSynced": "Laatst gesynchroniseerd"
+      },
+      "row": {
+        "expand": "Toon wat er in {name} zit",
+        "collapse": "Verberg wat er in {name} zit",
+        "accessLost": "toegang kwijt",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Dit kon niet worden geladen.",
+        "showMore": "Meer tonen ({shown} van {total} {noun})"
+      },
+      "error": {
+        "title": "De lijst kon niet worden geladen",
+        "body": "Controleer je verbinding en probeer het opnieuw."
+      },
+      "firstSync": {
+        "title": "We kopiëren je advertenties",
+        "body": "De eerste synchronisatie van je advertentieaccounts is nog niet klaar. Campagnes, advertentiegroepen en advertenties verschijnen hier zodra ze klaar is."
+      },
+      "empty": {
+        "title": "Nog geen campagnes",
+        "body": "Koppel een advertentieaccount en de campagnes, advertentiegroepen en advertenties verschijnen hier na de eerste synchronisatie.",
+        "action": "Koppelingen openen"
+      },
+      "attention": "Sommige advertentieaccounts zijn niet volledig gesynchroniseerd, dus deze lijst kan verouderd of onvolledig zijn.",
+      "attentionLink": "Synchronisatiestatus bekijken",
+      "insideNote": "Een rij openen toont alles wat erin zit, ongeacht de filters hierboven.",
+      "review": {
+        "approved": "Goedgekeurd",
+        "inReview": "In beoordeling",
+        "rejected": "Afgewezen",
+        "limited": "Goedgekeurd met beperkingen"
+      },
+      "bid": {
+        "lowestCost": "Laagste kosten",
+        "bidCap": "Biedlimiet",
+        "costCap": "Kostenlimiet",
+        "minRoas": "Minimale ROAS"
+      },
+      "views": {
+        "trigger": "Weergaven",
+        "save": "Huidige weergave opslaan…",
+        "shared": "Gedeelde weergaven",
+        "personal": "Mijn weergaven",
+        "showMore": "Meer tonen ({shown} van {total})",
+        "loadError": "De weergaven konden niet worden geladen. Probeer het opnieuw.",
+        "saved": "Weergave opgeslagen",
+        "renamed": "Weergave hernoemd",
+        "updated": "Weergave bijgewerkt met de huidige instellingen",
+        "deleted": "Weergave verwijderd",
+        "ignored": "“{name}” is geopend, maar een deel geldt niet meer en is aangepast: {parts}.",
+        "accountGone": "Het advertentieaccount {account} staat niet meer in de lijst (losgekoppeld, niet geselecteerd of verborgen). Niets komt overeen totdat je het filter wijzigt.",
+        "part": {
+          "level": "niveau",
+          "network": "netwerk",
+          "adAccountId": "advertentieaccount",
+          "status": "status",
+          "q": "zoekopdracht",
+          "sort": "sortering",
+          "direction": "sorteerrichting",
+          "columns": "kolommen"
+        },
+        "columns": {
+          "trigger": "Kolommen",
+          "label": "Getoonde kolommen"
+        },
+        "dialog": {
+          "saveTitle": "Huidige weergave opslaan",
+          "editTitle": "Weergave bewerken",
+          "description": "Een weergave onthoudt het niveau, de filters, de sortering en de kolommen die je nu hebt.",
+          "shared": "Delen met iedereen die Advertenties kan zien",
+          "sharedHint": "Leden die advertenties beheren kunnen hem dan hernoemen, bijwerken of verwijderen.",
+          "personalHint": "Alleen jij ziet deze weergave."
+        },
+        "manage": {
+          "open": "Weergaven beheren…",
+          "title": "Weergaven beheren",
+          "description": "Hernoem, werk bij of verwijder je weergaven en de gedeelde weergaven die je mag wijzigen.",
+          "rename": "Bewerken",
+          "update": "Huidige instellingen gebruiken",
+          "readOnly": "Alleen leden die advertenties beheren kunnen deze weergave wijzigen.",
+          "sharedBadge": "Gedeeld",
+          "personalBadge": "Persoonlijk"
+        },
+        "delete": {
+          "title": "“{name}” verwijderen?",
+          "bodyShared": "Hij verdwijnt voor iedereen die Advertenties kan zien.",
+          "bodyPersonal": "De weergave wordt verwijderd. De lijst op het scherm blijft zoals hij is."
+        },
+        "errors": {
+          "nameTaken": "Er bestaat al een weergave met deze naam in die lijst.",
+          "manageRequired": "Alleen leden die advertenties beheren kunnen een gedeelde weergave wijzigen.",
+          "changed": "Iemand heeft deze weergave ondertussen gewijzigd. De lijst is opnieuw geladen: controleer en probeer het opnieuw.",
+          "notFound": "Deze weergave bestaat niet meer.",
+          "generic": "De weergave kon niet worden opgeslagen. Probeer het opnieuw."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Waarom loopt het niet?",
+      "triggerAria": "Waarom loopt {name} niet?",
+      "title": "Waarom loopt dit niet?",
+      "loading": "Redenen laden",
+      "listLabel": "Redenen, de belangrijkste eerst",
+      "error": {
+        "title": "De redenen konden niet worden geladen",
+        "body": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "verdict": {
+        "notDelivering": "Het wordt niet getoond. Dit hebben we gevonden:",
+        "noReasonFound": "Niets wat we hebben opgeslagen houdt het tegen, dus het loopt misschien. Zo niet, controleer het dan in Advertentiebeheer."
+      },
+      "asOf": "Gebaseerd op de laatste synchronisatie van je advertentieaccount, {date}. Er wordt nu niets bij het netwerk opgevraagd.",
+      "neverSynced": "Nog niet gesynchroniseerd.",
+      "severity": {
+        "blocking": "Stopt de weergave",
+        "warning": "Kan de weergave beïnvloeden",
+        "info": "Opmerking"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campagne: {name}} other {Campagne}}",
+        "adSet": "{hasName, select, yes {Advertentieset: {name}} other {Advertentieset}}",
+        "adGroup": "{hasName, select, yes {Advertentiegroep: {name}} other {Advertentiegroep}}",
+        "ad": "{hasName, select, yes {Advertentie: {name}} other {Advertentie}}",
+        "account": "{hasName, select, yes {Advertentieaccount: {name}} other {Advertentieaccount}}"
+      },
+      "detail": {
+        "notStarted": "Begint {date}",
+        "ended": "Beëindigd {date}"
+      },
+      "reason": {
+        "deleted": "Verwijderd",
+        "archived": "Gearchiveerd",
+        "unlisted": "Niet meer vermeld door het netwerk",
+        "switchedOff": "Uitgeschakeld",
+        "pausedAbove": "Uitgeschakeld door een campagne of advertentieset erboven",
+        "childrenOff": "Alles erin is uitgeschakeld",
+        "rejected": "Afgewezen bij de beoordeling",
+        "inReview": "In beoordeling",
+        "partlyApproved": "Slechts gedeeltelijk goedgekeurd",
+        "hasIssues": "Het netwerk meldt een probleem",
+        "billingInfoMissing": "Factureringsgegevens ontbreken",
+        "accountDisabled": "Het advertentieaccount is uitgeschakeld",
+        "accountClosed": "Het advertentieaccount is gesloten",
+        "accessLost": "We hebben de toegang tot het advertentieaccount verloren",
+        "balanceTooLow": "Het saldo van het advertentieaccount is te laag",
+        "notStarted": "Nog niet begonnen",
+        "ended": "Beëindigd",
+        "budgetUsedUp": "Het budget is op",
+        "learning": "In de leerfase",
+        "budgetLimited": "Het budget beperkt hoe vaak het wordt getoond",
+        "syncStale": "Onze kopie is mogelijk verouderd",
+        "noStoredDetail": "Het netwerk meldt een status die we hier niet kunnen verklaren"
+      },
+      "action": {
+        "switchOn": "Zet het weer aan wanneer je wilt dat het loopt.",
+        "fixReview": "Open het in Advertentiebeheer, lees de reden van de beoordeling, pas het aan en stuur het opnieuw ter beoordeling.",
+        "waitReview": "Wacht tot het netwerk de beoordeling heeft afgerond.",
+        "details": "Open het in Advertentiebeheer om te zien wat het netwerk meldt.",
+        "billing": "Voeg een betaalmethode toe in Advertentiebeheer.",
+        "account": "Neem contact op met de support van het netwerk of gebruik een ander advertentieaccount.",
+        "balance": "Voeg saldo toe aan het advertentieaccount.",
+        "reconnect": "Verbind het advertentieaccount opnieuw onder Verbindingen.",
+        "schedule": "Wijzig het schema in Advertentiebeheer als het nu moet lopen.",
+        "budget": "Verhoog het budget of wacht op de volgende periode.",
+        "deleted": "Het kan niet meer lopen. Maak een nieuwe aan als je het nog nodig hebt.",
+        "archived": "Herstel het in Advertentiebeheer om het weer te laten lopen.",
+        "unlisted": "Controleer het in Advertentiebeheer: het is misschien gearchiveerd of verwijderd.",
+        "learning": "Vermijd grote wijzigingen terwijl het leert.",
+        "sync": "Synchroniseer het advertentieaccount opnieuw en kijk nog eens."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebook beperkt de toegang tot dit advertentieaccount. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
         "providerUnavailable": "Facebook is niet bereikbaar. Gegevens van {time} worden getoond; ze worden bijgewerkt zodra Facebook weer werkt.",
         "rateLimited": "Deze workspace heeft te veel rapporten aangevraagd. Gegevens van {time} worden getoond; ze worden over ongeveer {minutes} minuten bijgewerkt.",
-        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, worden niet meegeteld."
+        "someSourcesNeedReconnect": "{source} moet opnieuw worden gekoppeld. Advertentieaccounts die alleen deze koppeling kan lezen, worden niet meegeteld.",
+        "insightsDelayed": "Deze cijfers zijn voor het laatst bijgewerkt om {time}. De synchronisatie loopt achter, dus de laatste dagen kunnen nog veranderen.",
+        "insightsDelayedUnknown": "Deze cijfers kunnen nog veranderen: de afgelopen weken zijn nog niet volledig opnieuw uit het netwerk gelezen.",
+        "reachUnavailable": "Bereik en frequentie konden nu niet worden gelezen. De overige cijfers worden niet beïnvloed."
       },
       "states": {
         "notConnected": {
@@ -4843,6 +5048,100 @@
         "noText": "Het advertentienetwerk stuurde geen beschrijving mee met dit advies."
       }
     },
+    "entityChange": {
+      "failed": "Het verzoek is mislukt. Controleer je verbinding en probeer het opnieuw.",
+      "menu": {
+        "budget": "Budget wijzigen",
+        "spendCap": "Bestedingslimiet"
+      },
+      "rename": {
+        "aria": "{name} hernoemen",
+        "label": "Nieuwe naam voor {name}",
+        "save": "Naam opslaan",
+        "cancel": "Annuleren",
+        "empty": "Voer een naam in."
+      },
+      "dialog": {
+        "budgetTitle": "Budget wijzigen",
+        "spendCapTitle": "Bestedingslimiet",
+        "description": "{name} · {account}",
+        "currentBudget": "Huidig budget: {amount} {period}",
+        "currentCap": "Huidige bestedingslimiet: {amount}",
+        "noCap": "Geen limiet",
+        "daily": "per dag",
+        "lifetime": "in totaal",
+        "newAmount": "Nieuw bedrag ({currency})",
+        "decimalsHint": "Toegestane decimalen: {decimals}.",
+        "invalidInput": "Voer een gewoon getal in, zoals 50 of 12,50.",
+        "check": "Controleren",
+        "setCap": "Limiet instellen",
+        "removeCap": "Limiet verwijderen",
+        "back": "Terug",
+        "apply": "Toepassen",
+        "close": "Sluiten",
+        "tryAgain": "Opnieuw proberen",
+        "summaryBudget": "Budget ({period}): {current} → {target}",
+        "summaryCap": "Bestedingslimiet: {current} → {target}",
+        "summaryRemove": "Bestedingslimiet: {current} → geen limiet",
+        "typeToConfirm": "Typ {amount} om te bevestigen"
+      },
+      "warning": {
+        "overRatio": "Dit ligt ver boven het huidige budget.",
+        "overRatioOfDayAgo": "Dit ligt ver boven het budget van 24 uur geleden.",
+        "capRemoved": "Zonder limiet kan de campagne zonder totaallimiet uitgeven."
+      },
+      "result": {
+        "updated": "Opgeslagen.",
+        "unchanged": "Niets gewijzigd: dit is al de huidige waarde.",
+        "unverified": "We konden de wijziging niet bevestigen. We controleren het en de lijst toont het resultaat."
+      },
+      "code": {
+        "invalidId": "Deze object-ID is ongeldig.",
+        "notFound": "Dit object is niet gevonden in je gekoppelde advertentieaccounts.",
+        "notConnected": "Er is geen advertentienetwerk gekoppeld.",
+        "notSupported": "Dit netwerk kan deze wijziging nog niet doorvoeren.",
+        "inventoryUnavailable": "Het advertentieaccount kan nu niet worden gelezen. Probeer het zo meteen opnieuw.",
+        "tooSoon": "Het is zojuist gewijzigd. Probeer het over {seconds} seconden opnieuw.",
+        "throttled": "Het advertentienetwerk beperkt de toegang. Probeer het later opnieuw.",
+        "permissionMissing": "Je koppeling heeft geen toestemming om dit te wijzigen. Koppel opnieuw en geef toestemming.",
+        "reconnectRequired": "Koppel het advertentienetwerk opnieuw en probeer het dan nogmaals.",
+        "providerRejected": "Het advertentienetwerk weigerde de wijziging.",
+        "providerUnavailable": "Het advertentienetwerk reageert niet. Probeer het later opnieuw.",
+        "writeUnconfirmed": "Het advertentienetwerk bevestigde de wijziging niet.",
+        "readBackFailed": "De wijziging is verzonden, maar de nieuwe waarde kon niet worden gecontroleerd.",
+        "previewRequired": "Controleer de wijziging eerst.",
+        "stale": "Het is intussen elders gewijzigd. Laad opnieuw en probeer het nogmaals.",
+        "confirmSpendRequired": "Typ het nieuwe bedrag om deze wijziging te bevestigen.",
+        "aboveMaximum": "Dit ligt boven het hoogste budget dat je werkruimte toestaat.",
+        "maximumUnverifiable": "We kunnen niet vaststellen of dit binnen het hoogste budget blijft dat je werkruimte toestaat, dus het is niet verzonden.",
+        "belowSpendFloor": "Het budget kan niet lager zijn dan {minimum}: het netwerk vereist minstens 110% van wat al is uitgegeven.",
+        "invalidAmount": "Dit bedrag is niet geldig voor de valuta: gebruik een gewoon getal met maximaal {decimals} decimalen.",
+        "budgetOnCampaign": "Het budget is ingesteld op de campagne: wijzig het daar.",
+        "budgetOnAdSets": "Het budget is ingesteld op de advertentiegroepen: wijzig het daar."
+      }
+    },
+    "spendLimits": {
+      "title": "Bestedingslimieten",
+      "description": "Beschermt budgetwijzigingen die worden gedaan vanuit het tabblad Campagnes, via de API of door een agent. Advertenties die in de advertentiewizards worden gemaakt, worden niet aan deze limieten getoetst.",
+      "ratioLabel": "Waarschuwen als een budget meer stijgt dan (keer)",
+      "ratioHint": "Een nieuw budget boven dit aantal keer het huidige budget, of dat van 24 uur geleden, vereist dat de persoon het nieuwe bedrag typt ter bevestiging. Laat leeg voor de standaardwaarde (2).",
+      "maximumsLabel": "Hoogste dagbudget per valuta",
+      "maximumsHint": "Niemand kan een maximum overschrijden bij het wijzigen van een budget, ook niet door te bevestigen. Een totaalbudget wordt per resterende dag vergeleken. Een valuta zonder rij heeft geen maximum. Nieuwe advertenties uit de advertentiewizards worden niet beperkt.",
+      "currency": "Valuta",
+      "amount": "Hoogste dagbudget",
+      "addRow": "Valuta toevoegen",
+      "removeRow": "Limiet voor {currency} verwijderen",
+      "save": "Limieten opslaan",
+      "saved": "Bestedingslimieten opgeslagen",
+      "saveFailed": "De limieten konden niet worden opgeslagen. Probeer het opnieuw.",
+      "loadFailed": "De limieten konden niet worden geladen.",
+      "error": {
+        "invalidRatio": "Voer een getal van 1 of hoger in, zoals 2 of 1,5.",
+        "invalidCurrency": "Gebruik een valutacode van drie letters, zoals USD.",
+        "invalidMaximum": "Voer een bedrag boven 0 in, zoals 500.",
+        "duplicateCurrency": "Elke valuta kan maar één keer worden vermeld."
+      }
+    },
     "trackingLinks": {
       "create": "Link maken",
       "note": "Voor netwerken die we nog niet kunnen koppelen: Zalo Ads, LINE Ads, Telegram Ads.",
@@ -4919,6 +5218,45 @@
       "edit": {
         "title": "Trackinglink bewerken",
         "saved": "Link opgeslagen"
+      }
+    },
+    "attention": {
+      "title": "Actie nodig",
+      "loadFailed": "Kon niet laden wat aandacht nodig heeft.",
+      "openedAt": "Gevonden {time}",
+      "openAdsManager": "Advertentiebeheer openen",
+      "showAll": "Alles tonen",
+      "showLess": "Minder tonen",
+      "levels": {
+        "account": "Advertentieaccount",
+        "campaign": "Campagne",
+        "adSet": "Advertentieset",
+        "adGroup": "Advertentiegroep",
+        "ad": "Advertentie"
+      },
+      "reasons": {
+        "reconnect": "We kunnen dit advertentieaccount niet meer bereiken. Maak opnieuw verbinding om meldingen en synchronisatie te behouden.",
+        "accountUnavailable": "Dit advertentieaccount kan nu geen advertenties weergeven.",
+        "paymentBlocker": "Dit advertentieaccount heeft geen betaalmethode, dus de advertenties kunnen niet worden weergegeven.",
+        "billingWarning": "Dit advertentieaccount heeft een factureringsprobleem.",
+        "rejected": "Deze advertentie is afgekeurd en wordt niet weergegeven.",
+        "deliveryIssue": "Er is een weergaveprobleem; tot het is opgelost wordt het mogelijk niet weergegeven.",
+        "syncFailing": "We konden dit advertentieaccount de laatste tijd niet synchroniseren. We blijven het zelf proberen.",
+        "metaDisabled": "Meta heeft dit advertentieaccount uitgeschakeld.",
+        "metaRiskReview": "Meta beoordeelt dit advertentieaccount.",
+        "closing": "Dit advertentieaccount wordt gesloten.",
+        "closed": "Dit advertentieaccount is gesloten.",
+        "googleSuspended": "Google heeft dit advertentieaccount opgeschort.",
+        "canceled": "Dit advertentieaccount is opgezegd.",
+        "unsettled": "Dit advertentieaccount heeft een openstaand saldo.",
+        "pendingSettlement": "Een betaling van dit advertentieaccount is in behandeling.",
+        "gracePeriod": "Dit advertentieaccount zit in de betalingstermijn.",
+        "adsPendingBilling": "Sommige advertenties wachten op factuurgegevens."
+      },
+      "banner": {
+        "dismiss": "Deze melding verbergen",
+        "showMore": "{count, plural, one {Nog # advertentieaccount tonen} other {Nog # advertentieaccounts tonen}}",
+        "loadFailed": "Kon je advertentieaccounts niet op problemen controleren."
       }
     }
   },
@@ -7579,7 +7917,44 @@
         "notFound": "Deze aflevering is niet meer beschikbaar. Afleveringen worden 3 dagen bewaard."
       }
     },
-    "editorDescription": "Kies welke gebeurtenissen worden verzonden en waarheen. Elke aflevering is ondertekend."
+    "editorDescription": "Kies welke gebeurtenissen worden verzonden en waarheen. Elke aflevering is ondertekend.",
+    "adsAttention": {
+      "title": "Advertenties vragen aandacht",
+      "readOnly": "Deze voorwaarde wordt beheerd via de API (webhooks.update). Als je deze pagina opslaat, blijft ze ongewijzigd.",
+      "invalid": "Deze voorwaarde kon niet worden gelezen. Herstel haar via de API (webhooks.update) of verwijder haar.",
+      "events": {
+        "label": "Gebeurtenissen",
+        "opened": "Geopend",
+        "resolved": "Opgelost"
+      },
+      "networks": {
+        "label": "Advertentienetwerken",
+        "all": "Alle advertentienetwerken",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Advertentieaccounts",
+        "all": "Alle advertentieaccounts"
+      },
+      "kinds": {
+        "label": "Problemen",
+        "all": "Alle problemen",
+        "accountUnavailable": "Account niet beschikbaar",
+        "billingWarning": "Factureringswaarschuwing",
+        "paymentBlocker": "Geen betaalmethode",
+        "rejected": "Advertentie afgekeurd",
+        "deliveryIssue": "Weergaveprobleem",
+        "reconnect": "Opnieuw verbinden nodig",
+        "syncFailing": "Synchronisatie mislukt"
+      },
+      "history": {
+        "opened": "Advertentieprobleem geopend",
+        "resolved": "Advertentieprobleem opgelost",
+        "summary": "Samenvatting advertentieproblemen"
+      }
+    }
   },
   "reflinks": {
     "title": "Toegangspuntlinks",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "“{name}” verwijderen?",
       "description": "ChatbotX vraagt Meta om deze campagne, advertentieset en advertentie te verwijderen. Dit kan niet ongedaan worden gemaakt.\nHet record in ChatbotX blijft bewaard: het toont “Verwijderen”, of de reden als Meta het verwijderen weigert."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Dit advertentieaccount heeft geen betaalmethode, dus de advertenties kunnen niet draaien. Voeg er een toe in Meta billing en controleer opnieuw.",
+      "noAdvertiseAccess": "Je kunt in dit advertentieaccount alleen rapporten bekijken, geen advertenties maken. Vraag een beheerder van het advertentieaccount om je de machtiging Adverteren te geven en controleer het daarna opnieuw.",
+      "unsettled": "Dit advertentieaccount heeft een openstaand saldo. Betaal dit in Meta billing en controleer opnieuw.",
+      "disabled": "Meta heeft dit advertentieaccount uitgeschakeld. Bekijk het in Ads Manager.",
+      "inReview": "Meta beoordeelt dit advertentieaccount. Probeer het opnieuw als de beoordeling klaar is.",
+      "closed": "Dit advertentieaccount is gesloten of wordt gesloten, dus het kan geen advertenties tonen. Kies een ander advertentieaccount.",
+      "unavailable": "Dit advertentieaccount kan nu geen advertenties tonen. Controleer de status in Ads Manager.",
+      "openBilling": "Meta billing openen",
+      "recheck": "Opnieuw controleren",
+      "recheckFailed": "Het advertentieaccount kon niet worden gecontroleerd. Probeer het opnieuw."
     }
   },
   "accountFields": {

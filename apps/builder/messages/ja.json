@@ -4095,10 +4095,212 @@
       "trackingLinks": "トラッキングリンク"
     },
     "soon": {
-      "campaigns": "キャンペーン、広告セット、広告を1か所で確認し、オン/オフの切り替えや予算・スケジュールの編集ができます。",
       "creatives": "画像、動画、クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
       "audiences": "オーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
       "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりするとアラートを受け取れます。"
+    },
+    "campaigns": {
+      "tabsLabel": "広告のセクション",
+      "search": "名前またはIDで検索",
+      "caption": "キャンペーン、広告セット、広告",
+      "filters": {
+        "account": "広告アカウント",
+        "allAccounts": "すべての広告アカウント",
+        "status": "ステータス"
+      },
+      "status": {
+        "unlisted": "一覧から外れています"
+      },
+      "unlistedHint": "広告ネットワークは、前回の同期以降これを一覧に表示していません。そちらでアーカイブまたは削除された可能性があります。",
+      "cell": {
+        "noneOrNotReported": "未設定、または前回の同期で広告ネットワークから報告されていません。",
+        "perDay": "{amount} / 日",
+        "total": "合計 {amount}",
+        "shared": "共有予算",
+        "sharedBy": "{count, plural, one {#件のキャンペーンと共有} other {#件のキャンペーンと共有}}",
+        "noEnd": "終了日なし",
+        "until": "{date}まで",
+        "other": "その他"
+      },
+      "column": {
+        "name": "名前",
+        "status": "ステータス",
+        "budget": "予算",
+        "spendCap": "支出上限",
+        "schedule": "スケジュール",
+        "bid": "入札",
+        "review": "審査",
+        "lastSynced": "最終同期"
+      },
+      "row": {
+        "expand": "{name}の中身を表示",
+        "collapse": "{name}の中身を隠す",
+        "accessLost": "アクセス権を失いました",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "読み込めませんでした。",
+        "showMore": "さらに表示（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "リストを読み込めませんでした",
+        "body": "接続を確認して、もう一度お試しください。"
+      },
+      "firstSync": {
+        "title": "広告をコピーしています",
+        "body": "広告アカウントの最初の同期がまだ終わっていません。終わると、キャンペーン、広告セット、広告がここに表示されます。"
+      },
+      "empty": {
+        "title": "キャンペーンはまだありません",
+        "body": "広告アカウントを接続すると、最初の同期後にそのキャンペーン、広告セット、広告がここに表示されます。",
+        "action": "接続を開く"
+      },
+      "attention": "一部の広告アカウントが完全に同期されていないため、このリストは古いか不完全な可能性があります。",
+      "attentionLink": "同期の状況を見る",
+      "insideNote": "行を開くと、上のフィルターに関係なく中のすべてが表示されます。",
+      "review": {
+        "approved": "承認済み",
+        "inReview": "審査中",
+        "rejected": "却下",
+        "limited": "制限付きで承認"
+      },
+      "bid": {
+        "lowestCost": "最低コスト",
+        "bidCap": "入札上限",
+        "costCap": "コスト上限",
+        "minRoas": "最低ROAS"
+      },
+      "views": {
+        "trigger": "ビュー",
+        "save": "現在のビューを保存…",
+        "shared": "共有ビュー",
+        "personal": "マイビュー",
+        "showMore": "もっと見る（{total}件中{shown}件）",
+        "loadError": "ビューを読み込めませんでした。もう一度お試しください。",
+        "saved": "ビューを保存しました",
+        "renamed": "ビュー名を変更しました",
+        "updated": "ビューを現在の設定で更新しました",
+        "deleted": "ビューを削除しました",
+        "ignored": "「{name}」を開きましたが、一部が適用できなくなったため調整しました：{parts}。",
+        "accountGone": "広告アカウント {account} は一覧にありません（接続解除、未選択、または非表示）。フィルターを変更するまで一致するものはありません。",
+        "part": {
+          "level": "レベル",
+          "network": "ネットワーク",
+          "adAccountId": "広告アカウント",
+          "status": "ステータス",
+          "q": "検索",
+          "sort": "並び替え",
+          "direction": "並び順",
+          "columns": "列"
+        },
+        "columns": {
+          "trigger": "列",
+          "label": "表示する列"
+        },
+        "dialog": {
+          "saveTitle": "現在のビューを保存",
+          "editTitle": "ビューを編集",
+          "description": "ビューには、現在のレベル、フィルター、並び替え、列が保存されます。",
+          "shared": "広告を表示できる全員と共有する",
+          "sharedHint": "広告を管理するメンバーは、名前の変更、更新、削除ができます。",
+          "personalHint": "このビューはあなただけに表示されます。"
+        },
+        "manage": {
+          "open": "ビューを管理…",
+          "title": "ビューを管理",
+          "description": "自分のビューと、変更が許可されている共有ビューの名前変更、更新、削除ができます。",
+          "rename": "編集",
+          "update": "現在の設定を使う",
+          "readOnly": "このビューを変更できるのは広告を管理するメンバーだけです。",
+          "sharedBadge": "共有",
+          "personalBadge": "個人用"
+        },
+        "delete": {
+          "title": "「{name}」を削除しますか？",
+          "bodyShared": "広告を表示できる全員から見えなくなります。",
+          "bodyPersonal": "ビューが削除されます。画面上の一覧はそのままです。"
+        },
+        "errors": {
+          "nameTaken": "その一覧には同じ名前のビューがすでにあります。",
+          "manageRequired": "共有ビューを変更できるのは広告を管理するメンバーだけです。",
+          "changed": "その間に他のユーザーがこのビューを変更しました。一覧を再読み込みしました。確認してもう一度お試しください。",
+          "notFound": "このビューは存在しません。",
+          "generic": "ビューを保存できませんでした。もう一度お試しください。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "なぜ配信されていないのか",
+      "triggerAria": "{name} が配信されていない理由",
+      "title": "なぜ配信されていないのか",
+      "loading": "理由を読み込み中",
+      "listLabel": "理由（重要なものから順に）",
+      "error": {
+        "title": "理由を読み込めませんでした",
+        "body": "問題が発生しました。もう一度お試しください。"
+      },
+      "verdict": {
+        "notDelivering": "配信されていません。確認できた内容は次のとおりです。",
+        "noReasonFound": "保存済みのデータには配信を止めるものがないため、配信されている可能性があります。そうでない場合は広告マネージャで確認してください。"
+      },
+      "asOf": "広告アカウントの最後の同期（{date}）に基づく情報です。現在、ネットワークには何も問い合わせていません。",
+      "neverSynced": "まだ同期されていません。",
+      "severity": {
+        "blocking": "配信を止める",
+        "warning": "配信に影響する可能性あり",
+        "info": "メモ"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {キャンペーン：{name}} other {キャンペーン}}",
+        "adSet": "{hasName, select, yes {広告セット：{name}} other {広告セット}}",
+        "adGroup": "{hasName, select, yes {広告グループ：{name}} other {広告グループ}}",
+        "ad": "{hasName, select, yes {広告：{name}} other {広告}}",
+        "account": "{hasName, select, yes {広告アカウント：{name}} other {広告アカウント}}"
+      },
+      "detail": {
+        "notStarted": "開始 {date}",
+        "ended": "終了 {date}"
+      },
+      "reason": {
+        "deleted": "削除済み",
+        "archived": "アーカイブ済み",
+        "unlisted": "ネットワークの一覧に表示されなくなりました",
+        "switchedOff": "オフ",
+        "pausedAbove": "上位のキャンペーンまたは広告セットがオフです",
+        "childrenOff": "中のすべてがオフです",
+        "rejected": "審査で却下",
+        "inReview": "審査中",
+        "partlyApproved": "一部のみ承認",
+        "hasIssues": "ネットワークが問題を報告しています",
+        "billingInfoMissing": "請求情報がありません",
+        "accountDisabled": "広告アカウントが無効です",
+        "accountClosed": "広告アカウントが閉鎖されています",
+        "accessLost": "広告アカウントへのアクセスを失いました",
+        "balanceTooLow": "広告アカウントの残高が不足しています",
+        "notStarted": "まだ開始していません",
+        "ended": "終了しました",
+        "budgetUsedUp": "予算を使い切りました",
+        "learning": "学習期間中",
+        "budgetLimited": "予算により表示頻度が制限されています",
+        "syncStale": "こちらのコピーが古い可能性があります",
+        "noStoredDetail": "ネットワークが、ここでは説明できない状態を報告しています"
+      },
+      "action": {
+        "switchOn": "配信したいときにオンに戻してください。",
+        "fixReview": "広告マネージャで開き、審査の理由を確認して修正し、もう一度審査に送ってください。",
+        "waitReview": "ネットワークの審査が終わるまでお待ちください。",
+        "details": "広告マネージャで開き、ネットワークの報告内容を確認してください。",
+        "billing": "広告マネージャで支払い方法を追加してください。",
+        "account": "ネットワークのサポートに連絡するか、別の広告アカウントを使用してください。",
+        "balance": "広告アカウントに残高を追加してください。",
+        "reconnect": "接続から広告アカウントを再接続してください。",
+        "schedule": "今すぐ配信する場合は、広告マネージャでスケジュールを変更してください。",
+        "budget": "予算を増やすか、次の期間をお待ちください。",
+        "deleted": "再び配信することはできません。まだ必要な場合は新しく作成してください。",
+        "archived": "再び配信するには、広告マネージャで復元してください。",
+        "unlisted": "広告マネージャで確認してください。アーカイブまたは削除されている可能性があります。",
+        "learning": "学習中は大きな変更を避けてください。",
+        "sync": "広告アカウントをもう一度同期してから、再度確認してください。"
+      }
     },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebookがこの広告アカウントへのアクセスを制限しています。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
         "providerUnavailable": "Facebookに接続できませんでした。{time}時点のデータを表示中で、Facebookが復旧すると更新されます。",
         "rateLimited": "このワークスペースのレポート要求が多すぎます。{time}時点のデータを表示中で、約{minutes}分後に更新されます。",
-        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントはカウントされません。"
+        "someSourcesNeedReconnect": "{source}の再接続が必要です。この接続でしか読み取れない広告アカウントはカウントされません。",
+        "insightsDelayed": "これらの数値の最終更新は {time} です。同期が遅れているため、直近の日の数値は変わる可能性があります。",
+        "insightsDelayedUnknown": "これらの数値はまだ変わる可能性があります。直近数週間分はネットワークから完全に再取得されていません。",
+        "reachUnavailable": "現在、リーチと頻度を読み取れません。他の数値には影響しません。"
       },
       "states": {
         "notConnected": {
@@ -4843,6 +5048,100 @@
         "noText": "広告ネットワークはこの提案に説明を付けていません。"
       }
     },
+    "entityChange": {
+      "failed": "リクエストに失敗しました。接続を確認して、もう一度お試しください。",
+      "menu": {
+        "budget": "予算を変更",
+        "spendCap": "支出上限"
+      },
+      "rename": {
+        "aria": "{name}の名前を変更",
+        "label": "{name}の新しい名前",
+        "save": "名前を保存",
+        "cancel": "キャンセル",
+        "empty": "名前を入力してください。"
+      },
+      "dialog": {
+        "budgetTitle": "予算を変更",
+        "spendCapTitle": "支出上限",
+        "description": "{name} · {account}",
+        "currentBudget": "現在の予算：{amount} {period}",
+        "currentCap": "現在の支出上限：{amount}",
+        "noCap": "上限なし",
+        "daily": "1日あたり",
+        "lifetime": "合計",
+        "newAmount": "新しい金額（{currency}）",
+        "decimalsHint": "使用できる小数点以下の桁数：{decimals}。",
+        "invalidInput": "50 や 12.50 のような数字のみを入力してください。",
+        "check": "確認",
+        "setCap": "上限を設定",
+        "removeCap": "上限を解除",
+        "back": "戻る",
+        "apply": "適用",
+        "close": "閉じる",
+        "tryAgain": "もう一度試す",
+        "summaryBudget": "予算（{period}）：{current} → {target}",
+        "summaryCap": "支出上限：{current} → {target}",
+        "summaryRemove": "支出上限：{current} → 上限なし",
+        "typeToConfirm": "確認のため {amount} と入力してください"
+      },
+      "warning": {
+        "overRatio": "現在の予算を大幅に上回っています。",
+        "overRatioOfDayAgo": "24時間前の予算を大幅に上回っています。",
+        "capRemoved": "上限がない場合、キャンペーンは合計の制限なく支出できます。"
+      },
+      "result": {
+        "updated": "保存しました。",
+        "unchanged": "変更はありません。すでにこの値です。",
+        "unverified": "変更を確認できませんでした。こちらで確認し、結果は一覧に表示されます。"
+      },
+      "code": {
+        "invalidId": "このオブジェクトIDは無効です。",
+        "notFound": "このオブジェクトは、接続済みの広告アカウントに見つかりませんでした。",
+        "notConnected": "広告ネットワークが接続されていません。",
+        "notSupported": "このネットワークでは、まだこの変更はできません。",
+        "inventoryUnavailable": "広告アカウントを今は読み取れません。しばらくしてからもう一度お試しください。",
+        "tooSoon": "少し前に変更されています。{seconds}秒後にもう一度お試しください。",
+        "throttled": "広告ネットワークがアクセスを制限しています。後でもう一度お試しください。",
+        "permissionMissing": "この変更を行う権限が接続にありません。再接続して許可してください。",
+        "reconnectRequired": "広告ネットワークを再接続してから、もう一度お試しください。",
+        "providerRejected": "広告ネットワークが変更を拒否しました。",
+        "providerUnavailable": "広告ネットワークが応答しません。後でもう一度お試しください。",
+        "writeUnconfirmed": "広告ネットワークが変更を確認しませんでした。",
+        "readBackFailed": "変更は送信されましたが、新しい値を確認できませんでした。",
+        "previewRequired": "先に変更内容を確認してください。",
+        "stale": "その間に別の場所で変更されました。再読み込みしてもう一度お試しください。",
+        "confirmSpendRequired": "この変更を確定するには、新しい金額を入力してください。",
+        "aboveMaximum": "ワークスペースで許可されている最大予算を超えています。",
+        "maximumUnverifiable": "ワークスペースで許可されている最大予算の範囲内か判断できないため、送信しませんでした。",
+        "belowSpendFloor": "予算は {minimum} を下回れません。ネットワークでは、すでに消化した額の110%以上が必要です。",
+        "invalidAmount": "この金額は通貨に対して無効です。小数点以下 {decimals} 桁までの数字のみを使用してください。",
+        "budgetOnCampaign": "予算はキャンペーンで設定されています。キャンペーンで変更してください。",
+        "budgetOnAdSets": "予算は広告セットで設定されています。広告セットで変更してください。"
+      }
+    },
+    "spendLimits": {
+      "title": "支出制限",
+      "description": "キャンペーンタブ、API、またはエージェントから行う予算の変更を保護します。広告作成ウィザードで作成した広告は、この上限の対象外です。",
+      "ratioLabel": "予算が次の倍率を超えて増えたときに警告（倍）",
+      "ratioHint": "新しい予算が、現在の予算または24時間前の予算のこの倍数を超える場合は、新しい金額を入力して確認する必要があります。空欄の場合は既定値（2）になります。",
+      "maximumsLabel": "通貨ごとの1日予算の上限",
+      "maximumsHint": "予算を変更するとき、確認しても上限を超えることはできません。通算予算は残り日数あたりで比較されます。行のない通貨には上限がありません。広告作成ウィザードで作成する新しい広告には上限が適用されません。",
+      "currency": "通貨",
+      "amount": "1日予算の上限",
+      "addRow": "通貨を追加",
+      "removeRow": "{currency}の上限を削除",
+      "save": "制限を保存",
+      "saved": "支出制限を保存しました",
+      "saveFailed": "制限を保存できませんでした。もう一度お試しください。",
+      "loadFailed": "制限を読み込めませんでした。",
+      "error": {
+        "invalidRatio": "1以上の数字を入力してください（例：2 や 1.5）。",
+        "invalidCurrency": "USD のような3文字の通貨コードを使用してください。",
+        "invalidMaximum": "0より大きい金額を入力してください（例：500）。",
+        "duplicateCurrency": "各通貨は1回だけ登録できます。"
+      }
+    },
     "trackingLinks": {
       "create": "リンクを作成",
       "note": "まだ接続できないネットワーク向け：Zalo Ads、LINE Ads、Telegram Ads。",
@@ -4919,6 +5218,45 @@
       "edit": {
         "title": "トラッキングリンクを編集",
         "saved": "リンクを保存しました"
+      }
+    },
+    "attention": {
+      "title": "要対応",
+      "loadFailed": "要対応の項目を読み込めませんでした。",
+      "openedAt": "{time}に検出",
+      "openAdsManager": "広告マネージャを開く",
+      "showAll": "すべて表示",
+      "showLess": "表示を減らす",
+      "levels": {
+        "account": "広告アカウント",
+        "campaign": "キャンペーン",
+        "adSet": "広告セット",
+        "adGroup": "広告グループ",
+        "ad": "広告"
+      },
+      "reasons": {
+        "reconnect": "この広告アカウントにアクセスできなくなりました。アラートと同期を続けるには再接続してください。",
+        "accountUnavailable": "この広告アカウントは現在広告を配信できません。",
+        "paymentBlocker": "この広告アカウントには支払い方法がないため、広告を配信できません。",
+        "billingWarning": "この広告アカウントに請求の問題があります。",
+        "rejected": "この広告は不承認になったため配信されません。",
+        "deliveryIssue": "配信の問題があるため、解決するまで配信されない可能性があります。",
+        "syncFailing": "最近この広告アカウントを同期できていません。自動で再試行を続けます。",
+        "metaDisabled": "Metaがこの広告アカウントを停止しました。",
+        "metaRiskReview": "Metaがこの広告アカウントを審査しています。",
+        "closing": "この広告アカウントは閉鎖手続き中です。",
+        "closed": "この広告アカウントは閉鎖されています。",
+        "googleSuspended": "Googleがこの広告アカウントを停止しました。",
+        "canceled": "この広告アカウントは解約されました。",
+        "unsettled": "この広告アカウントには未払いの残高があります。",
+        "pendingSettlement": "この広告アカウントの支払いが保留中です。",
+        "gracePeriod": "この広告アカウントは支払いの猶予期間中です。",
+        "adsPendingBilling": "一部の広告が請求情報を待っています。"
+      },
+      "banner": {
+        "dismiss": "このお知らせを非表示",
+        "showMore": "{count, plural, one {広告アカウントをあと#件表示} other {広告アカウントをあと#件表示}}",
+        "loadFailed": "広告アカウントの問題を確認できませんでした。"
       }
     }
   },
@@ -7556,7 +7894,44 @@
         "notFound": "この配信は利用できなくなりました。配信は3日間保持されます。"
       }
     },
-    "editorDescription": "送信するイベントと送信先を選択します。すべての配信には署名が付与されます。"
+    "editorDescription": "送信するイベントと送信先を選択します。すべての配信には署名が付与されます。",
+    "adsAttention": {
+      "title": "要対応の広告",
+      "readOnly": "この条件は API（webhooks.update）で管理されています。このページを保存しても変更されません。",
+      "invalid": "この条件を読み取れませんでした。API（webhooks.update）で修正するか、削除してください。",
+      "events": {
+        "label": "イベント",
+        "opened": "発生",
+        "resolved": "解決"
+      },
+      "networks": {
+        "label": "広告ネットワーク",
+        "all": "すべての広告ネットワーク",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "広告アカウント",
+        "all": "すべての広告アカウント"
+      },
+      "kinds": {
+        "label": "問題",
+        "all": "すべての問題",
+        "accountUnavailable": "アカウント利用不可",
+        "billingWarning": "請求の警告",
+        "paymentBlocker": "支払い方法なし",
+        "rejected": "広告の不承認",
+        "deliveryIssue": "配信の問題",
+        "reconnect": "再接続が必要",
+        "syncFailing": "同期の失敗"
+      },
+      "history": {
+        "opened": "広告の問題が発生",
+        "resolved": "広告の問題が解決",
+        "summary": "広告の問題のまとめ"
+      }
+    }
   },
   "reflinks": {
     "title": "エントリーポイントリンク",
@@ -12905,6 +13280,18 @@
     "deleteConfirm": {
       "title": "「{name}」を削除しますか？",
       "description": "ChatbotX は Meta にこのキャンペーン、広告セット、広告の削除を依頼します。この操作は元に戻せません。\nChatbotX 内の記録は残り、「削除中」と表示されます。Meta が削除を拒否した場合はその理由が表示されます。"
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "この広告アカウントには支払い方法がないため、広告を配信できません。Meta billingで追加してから、もう一度確認してください。",
+      "noAdvertiseAccess": "この広告アカウントではレポートの閲覧のみ可能で、広告は作成できません。広告アカウントの管理者に「広告」権限の付与を依頼してから、もう一度確認してください。",
+      "unsettled": "この広告アカウントには未払いの残高があります。Meta billingで支払ってから、もう一度確認してください。",
+      "disabled": "Metaがこの広告アカウントを無効にしました。Ads Managerで確認してください。",
+      "inReview": "Metaがこの広告アカウントを審査中です。審査が終わってからもう一度お試しください。",
+      "closed": "この広告アカウントは閉鎖済みまたは閉鎖予定のため、広告を配信できません。別の広告アカウントを選んでください。",
+      "unavailable": "この広告アカウントは現在広告を配信できません。Ads Managerでステータスを確認してください。",
+      "openBilling": "Meta billingを開く",
+      "recheck": "もう一度確認",
+      "recheckFailed": "広告アカウントを確認できませんでした。もう一度お試しください。"
     }
   },
   "accountFields": {

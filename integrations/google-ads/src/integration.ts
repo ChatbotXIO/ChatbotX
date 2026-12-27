@@ -26,7 +26,9 @@ import {
 } from "./apis/google-ads"
 import { legacyUploadClickConversion } from "./apis/legacy-upload"
 import {
+  getChangeStatus,
   getCustomerSummary,
+  getInsightRows,
   getInventoryEntities,
   getLevelEntities,
   getLevelMetrics,
@@ -237,6 +239,19 @@ const config: IntegrationDefinition<
         props.customerId,
         props.level,
       ),
+    getInventoryEntitiesWhere: async ({ ctx, props }) =>
+      await getInventoryEntities(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        props.level,
+        props.filter,
+      ),
+    getChangeStatus: async ({ ctx, props }) =>
+      await getChangeStatus(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        { from: props.from, to: props.to },
+      ),
     getCustomerSummary: async ({ ctx, props }) =>
       await getCustomerSummary(
         credentialsOf(ctx.auth, props.developerToken),
@@ -251,6 +266,12 @@ const config: IntegrationDefinition<
           range: { from: props.from, to: props.to },
           withReach: props.withReach,
         },
+      ),
+    getInsightRows: async ({ ctx, props }) =>
+      await getInsightRows(
+        credentialsOf(ctx.auth, props.developerToken),
+        props.customerId,
+        { grain: props.grain, range: { from: props.from, to: props.to } },
       ),
     getLevelPurchases: async ({ ctx, props }) =>
       await getLevelPurchases(
