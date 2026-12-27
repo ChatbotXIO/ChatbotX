@@ -6009,7 +6009,10 @@
         "providerRejected": "the network refused the change",
         "providerUnavailable": "the network is not answering",
         "writeUnconfirmed": "the network did not confirm the change",
-        "readBackFailed": "the new status could not be checked"
+        "readBackFailed": "the new status could not be checked",
+        "confirmSpendRequired": "This would turn on much more daily spend than usual, so it was not turned on. Confirm the spend first.",
+        "aboveMaximum": "Turning this on would go above the daily limit your workspace allows, so it was not turned on.",
+        "maximumUnverifiable": "We cannot tell whether this stays within the daily limit your workspace allows, so it was not turned on."
       },
       "bulk": {
         "label": "Selected rows",
@@ -6131,11 +6134,11 @@
     },
     "spendLimits": {
       "title": "Spend limits",
-      "description": "Protects budget changes made from the Campaigns tab, through the API or from an agent. Ads created in the ad wizards are not checked against these limits.",
+      "description": "Protects budget changes made from the Campaigns tab, through the API or from an agent, and turning ads on or publishing them from the ad wizards.",
       "ratioLabel": "Warn when a budget rises by more than (times)",
       "ratioHint": "A new budget above this many times the current one, or the one from 24 hours ago, needs the person to type the new amount to confirm. Leave empty for the default (2).",
       "maximumsLabel": "Largest daily budget per currency",
-      "maximumsHint": "Nobody can go past a maximum when changing a budget, even by confirming. A lifetime budget is compared per remaining day. A currency without a row has no maximum. New ads made in the ad wizards are not limited.",
+      "maximumsHint": "Nobody can go past a maximum, even by confirming. A lifetime budget is compared per remaining day. Budgets you turn on or publish are added up over the last 24 hours and compared with the maximum, so many small ones cannot get past it. A currency without a row has no maximum.",
       "currency": "Currency",
       "amount": "Largest daily budget",
       "addRow": "Add a currency",

@@ -6009,7 +6009,10 @@
         "providerRejected": "şəbəkə dəyişikliyi rədd etdi",
         "providerUnavailable": "şəbəkə cavab vermir",
         "writeUnconfirmed": "şəbəkə dəyişikliyi təsdiqləmədi",
-        "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı"
+        "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı",
+        "confirmSpendRequired": "Bu, adi haldan xeyli çox gündəlik xərc yandıracağı üçün işə salınmadı. Əvvəlcə xərci təsdiqləyin.",
+        "aboveMaximum": "Bunu işə salmaq iş sahəsinin icazə verdiyi gündəlik limiti aşacağı üçün işə salınmadı.",
+        "maximumUnverifiable": "Bunun iş sahəsinin gündəlik limitində qalıb-qalmadığını müəyyən edə bilmirik, ona görə işə salınmadı."
       },
       "bulk": {
         "label": "Seçilmiş sətirlər",
@@ -6131,11 +6134,11 @@
     },
     "spendLimits": {
       "title": "Xərc limitləri",
-      "description": "Büdcə dəyişikliklərini Kampaniyalar tabından, API ilə və ya agentdən edildikdə qoruyur. Reklam sihirbazlarında yaradılan reklamlar bu limitlərə görə yoxlanılmır.",
+      "description": "Kampaniyalar tabından, API vasitəsilə və ya agentdən edilən büdcə dəyişikliklərini, həmçinin reklamların işə salınmasını və ya reklam sihirbazlarından dərc edilməsini qoruyur.",
       "ratioLabel": "Büdcə bundan çox artdıqda xəbərdarlıq et (dəfə)",
       "ratioHint": "Cari büdcədən və ya 24 saat əvvəlki büdcədən bu qədər dəfə çox olan yeni büdcəni təsdiqləmək üçün şəxs yeni məbləği yazmalıdır. Standart (2) üçün boş burax.",
       "maximumsLabel": "Valyuta üzrə ən böyük gündəlik büdcə",
-      "maximumsHint": "Büdcəni dəyişərkən heç kim maksimumu aşa bilməz, təsdiqləsə belə. Ömürlük büdcə qalan günə görə müqayisə edilir. Sırası olmayan valyutanın maksimumu yoxdur. Reklam sihirbazlarında yaradılan yeni reklamlar məhdudlaşdırılmır.",
+      "maximumsHint": "Heç kim təsdiqləsə belə maksimumu keçə bilməz. Ömürlük büdcə qalan günə görə müqayisə olunur. İşə saldığınız və ya dərc etdiyiniz büdcələr son 24 saat üzrə toplanıb maksimumla müqayisə olunur, ona görə çoxlu kiçik büdcə də onu keçə bilməz. Sətri olmayan valyutanın maksimumu yoxdur.",
       "currency": "Valyuta",
       "amount": "Ən böyük gündəlik büdcə",
       "addRow": "Valyuta əlavə et",

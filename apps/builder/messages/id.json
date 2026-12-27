@@ -5024,7 +5024,10 @@
         "providerRejected": "jaringan menolak perubahan",
         "providerUnavailable": "jaringan tidak merespons",
         "writeUnconfirmed": "jaringan tidak mengonfirmasi perubahan",
-        "readBackFailed": "status baru tidak dapat diperiksa"
+        "readBackFailed": "status baru tidak dapat diperiksa",
+        "confirmSpendRequired": "Ini akan menyalakan pengeluaran harian jauh lebih besar dari biasanya, jadi tidak dinyalakan. Konfirmasi pengeluaran terlebih dahulu.",
+        "aboveMaximum": "Menyalakannya akan melebihi batas harian yang diizinkan workspace Anda, jadi tidak dinyalakan.",
+        "maximumUnverifiable": "Kami tidak dapat memastikan ini masih dalam batas harian workspace Anda, jadi tidak dinyalakan."
       },
       "bulk": {
         "label": "Baris terpilih",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Batas pengeluaran",
-      "description": "Melindungi perubahan anggaran yang dibuat dari tab Kampanye, lewat API, atau dari agen. Iklan yang dibuat di wizard iklan tidak diperiksa terhadap batas ini.",
+      "description": "Melindungi perubahan anggaran dari tab Kampanye, lewat API, atau dari agen, serta menyalakan dan memublikasikan iklan dari wizard iklan.",
       "ratioLabel": "Beri peringatan saat anggaran naik lebih dari (kali)",
       "ratioHint": "Anggaran baru di atas sekian kali anggaran saat ini, atau anggaran 24 jam lalu, mengharuskan orang tersebut mengetik jumlah baru untuk mengonfirmasi. Kosongkan untuk nilai bawaan (2).",
       "maximumsLabel": "Anggaran harian terbesar per mata uang",
-      "maximumsHint": "Tidak ada yang bisa melewati batas maksimum saat mengubah anggaran, bahkan dengan konfirmasi. Anggaran seumur kampanye dibandingkan per hari tersisa. Mata uang tanpa baris tidak memiliki maksimum. Iklan baru yang dibuat di wizard iklan tidak dibatasi.",
+      "maximumsHint": "Tidak ada yang bisa melewati batas maksimum, bahkan dengan konfirmasi. Anggaran seumur hidup dibandingkan per hari yang tersisa. Anggaran yang Anda nyalakan atau publikasikan dijumlahkan selama 24 jam terakhir dan dibandingkan dengan batas maksimum, sehingga banyak anggaran kecil pun tidak bisa melewatinya. Mata uang tanpa baris tidak memiliki batas maksimum.",
       "currency": "Mata uang",
       "amount": "Anggaran harian terbesar",
       "addRow": "Tambah mata uang",

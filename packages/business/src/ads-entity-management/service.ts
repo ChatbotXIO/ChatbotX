@@ -7,6 +7,12 @@ import {
 import { auditService } from "../audit/service"
 import { logger } from "../logger"
 import {
+  type ActivationGuard,
+  guardActivation,
+  releaseActivation,
+  settleActivation,
+} from "./activation"
+import {
   hasUnresolvedIntent,
   intentRowOf,
   STATUS_PROCEDURE,
@@ -286,6 +292,24 @@ export async function updateAdsEntityStatus(
     await auditRows(input, actor, null, rows)
     return toResults(rows)
   }
+  // Turning on is a spend path: judged (and its money counted) before anything is claimed or sent.
+  const guard =
+    input.status === "active"
+      ? await guardActivation({
+          workspaceId,
+          network: input.network,
+          level: input.level,
+          ids: input.ids,
+          confirmSpend: input.confirmSpend === true,
+        })
+      : ({ kind: "proceed", counted: [] } satisfies ActivationGuard)
+  if (guard.kind === "refused") {
+    const rows = input.ids.map((id) =>
+      refusedRow(id, guard.code, guard.retryAfterSeconds),
+    )
+    await auditRows(input, actor, null, rows)
+    return toResults(rows)
+  }
   const claim = await claimWriteRequest({
     workspaceId,
     actor,
@@ -299,6 +323,10 @@ export async function updateAdsEntityStatus(
       status: input.status,
     } satisfies StatusRequestPayload,
   })
+  if (claim.kind !== "claimed") {
+    // Nothing is sent for this call: the money it counted goes back.
+    await releaseActivation({ workspaceId, guard })
+  }
   if (claim.kind === "unavailable") {
     return toResults(
       input.ids.map((id) => refusedRow(id, "providerUnavailable")),
@@ -311,6 +339,7 @@ export async function updateAdsEntityStatus(
     input,
     historyHooks({ request: input, actor, requestId: claim.requestId }),
   )
+  await settleActivation({ workspaceId, guard, rows })
   await finishStatusRequest({
     request: input,
     requestId: claim.requestId,

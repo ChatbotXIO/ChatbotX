@@ -5024,7 +5024,10 @@
         "providerRejected": "het netwerk weigerde de wijziging",
         "providerUnavailable": "het netwerk reageert niet",
         "writeUnconfirmed": "het netwerk bevestigde de wijziging niet",
-        "readBackFailed": "de nieuwe status kon niet worden gecontroleerd"
+        "readBackFailed": "de nieuwe status kon niet worden gecontroleerd",
+        "confirmSpendRequired": "Dit zou veel meer dagelijkse uitgaven inschakelen dan gebruikelijk, dus het is niet ingeschakeld. Bevestig eerst de uitgaven.",
+        "aboveMaximum": "Inschakelen zou de dagelijkse limiet van je workspace overschrijden, dus het is niet ingeschakeld.",
+        "maximumUnverifiable": "We kunnen niet nagaan of dit binnen de dagelijkse limiet van je workspace blijft, dus het is niet ingeschakeld."
       },
       "bulk": {
         "label": "Geselecteerde rijen",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Bestedingslimieten",
-      "description": "Beschermt budgetwijzigingen die worden gedaan vanuit het tabblad Campagnes, via de API of door een agent. Advertenties die in de advertentiewizards worden gemaakt, worden niet aan deze limieten getoetst.",
+      "description": "Beschermt budgetwijzigingen vanuit het tabblad Campagnes, via de API of door een agent, en het aanzetten of publiceren van advertenties vanuit de advertentiewizards.",
       "ratioLabel": "Waarschuwen als een budget meer stijgt dan (keer)",
       "ratioHint": "Een nieuw budget boven dit aantal keer het huidige budget, of dat van 24 uur geleden, vereist dat de persoon het nieuwe bedrag typt ter bevestiging. Laat leeg voor de standaardwaarde (2).",
       "maximumsLabel": "Hoogste dagbudget per valuta",
-      "maximumsHint": "Niemand kan een maximum overschrijden bij het wijzigen van een budget, ook niet door te bevestigen. Een totaalbudget wordt per resterende dag vergeleken. Een valuta zonder rij heeft geen maximum. Nieuwe advertenties uit de advertentiewizards worden niet beperkt.",
+      "maximumsHint": "Niemand kan een maximum overschrijden, ook niet door te bevestigen. Een totaalbudget wordt per resterende dag vergeleken. Budgetten die je aanzet of publiceert worden over de laatste 24 uur opgeteld en met het maximum vergeleken, dus veel kleine komen er niet langs. Een valuta zonder rij heeft geen maximum.",
       "currency": "Valuta",
       "amount": "Hoogste dagbudget",
       "addRow": "Valuta toevoegen",

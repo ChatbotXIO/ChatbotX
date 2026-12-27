@@ -6,31 +6,8 @@ import type {
   SetSpendGuardRailsInput,
   SpendGuardRails,
 } from "./entity-change-schema"
-import {
-  DEFAULT_SPEND_WARNING_RATIO,
-  parseAmount,
-  type SpendGuardSettings,
-} from "./spend-guard"
-
-/** The workspace's spend guard rails (`AdsSettings`), defaults filled in. */
-export async function getSpendGuardRails(
-  workspaceId: string,
-): Promise<SpendGuardRails> {
-  const row = await adsSettingsRepository.findSettings(workspaceId)
-  return {
-    warningRatio: row?.spendWarningRatio ?? DEFAULT_SPEND_WARNING_RATIO,
-    isDefaultRatio: row?.spendWarningRatio == null,
-    maximums: row?.spendMaximums ?? {},
-  }
-}
-
-/** What the guard evaluation reads: the ratio and the maximums. */
-export const guardSettingsOf = (
-  rails: SpendGuardRails,
-): SpendGuardSettings => ({
-  warningRatio: rails.warningRatio,
-  maximums: rails.maximums,
-})
+import { parseAmount } from "./spend-guard"
+import { getSpendGuardRails } from "./spend-guard-rails-read"
 
 /** A maximum the workspace's currency cannot carry (more decimals than its offset, or zero) is refused when saved, never stored to be ignored later. */
 function assertMaximumsRepresentable(

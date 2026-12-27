@@ -224,7 +224,7 @@ export const adsEntityManagementPublicRouter = {
       path: "/v1/ads/spend-guard-rails",
       summary: "Get spend guard rails",
       description:
-        "The workspace's spend guard rails: `warningRatio` (a budget raise above this many times the budget now, or the budget 24 hours ago, needs a confirmation; 2 by default) and `maximums`, per currency code the largest DAILY budget anyone may set (none by default; a lifetime budget is compared per remaining day). They apply to budget changes on existing campaigns and ad sets (`ads.previewChange` / `ads.updateEntity`, the Campaigns tab), NOT to ads created in the ad wizards (ad creation, partnership ads, marketing messages). Change them with `ads.setSpendGuardRails`.",
+        "The workspace's spend guard rails: `warningRatio` (a budget raise above this many times the budget now, or the budget 24 hours ago, needs a confirmation; 2 by default) and `maximums`, per currency code the largest DAILY budget anyone may set (none by default; a lifetime budget is compared per remaining day). They apply to budget changes on existing campaigns and ad sets (`ads.previewChange` / `ads.updateEntity`, the Campaigns tab) and to turning ads on (`ads.updateEntityStatus`, `ads.publishCampaign`): the budgets switched on are added up with everything turned on or reserved through this product in the last 24 hours (a budget shared by several campaigns counts once) and the total may not pass a maximum; far above the account's usual daily spend needs a confirmation (`confirmSpend`). Creating an ad is paused and is not limited; its budget is judged when it is turned on. Change them with `ads.setSpendGuardRails`.",
       tags: ["Ads"],
     })
     .output(spendGuardRailsSchema)
@@ -237,7 +237,7 @@ export const adsEntityManagementPublicRouter = {
       path: "/v1/ads/spend-guard-rails",
       summary: "Set spend guard rails",
       description:
-        "Sets the warning ratio (`null` returns to 2) and the per-currency enforced maximum daily budgets (a currency set to a decimal text replaces its maximum, `null` removes it, a currency left out keeps its own). Nobody can confirm past a maximum when changing a budget with `ads.updateEntity`; ads created in the ad wizards are not limited by it. Needs the `adsAdmin` scope and a full-access token; in the builder it is a workspace superAdmin.",
+        "Sets the warning ratio (`null` returns to 2) and the per-currency enforced maximum daily budgets (a currency set to a decimal text replaces its maximum, `null` removes it, a currency left out keeps its own). Nobody can confirm past a maximum when changing a budget with `ads.updateEntity` or turning ads on. Needs the `adsAdmin` scope and a full-access token; in the builder it is a workspace superAdmin.",
       tags: ["Ads"],
     })
     .input(setSpendGuardRailsInputSchema)

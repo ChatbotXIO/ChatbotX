@@ -25,6 +25,11 @@ import { createId } from "@chatbotx.io/utils"
 import { reportMetaAdsCapability } from "../ads-capability/capability"
 import { perChannelIntegrationIdsOrNull } from "../ads-conversion/channel-fields"
 import {
+  type ActivationGuard,
+  guardPublish,
+  releaseActivation,
+} from "../ads-entity-management/activation"
+import {
   ChatbotXException,
   notFoundException,
   toPublicErrorMessage,
@@ -60,6 +65,20 @@ import {
 } from "./resolve-channel-assets"
 
 const GENERIC_ERROR = "Could not create the ad. Please try again."
+
+/** What a publish refused by the spend guard rails says (the ad was not published). */
+const SPEND_GUARD_MESSAGES: Record<string, string> = {
+  aboveMaximum:
+    "This ad's daily budget is above the maximum set for this workspace, so it was not published.",
+  confirmSpendRequired:
+    "This ad's budget is much higher than your usual daily spend. Confirm it to publish.",
+  maximumUnverifiable:
+    "This ad's budget cannot be checked against the workspace's spend limit, so it was not published.",
+  inventoryUnavailable:
+    "This ad account is not synced yet, so its spend limit cannot be checked. Try again in a few minutes.",
+  providerUnavailable:
+    "The spend limits could not be checked right now. Try again in a few minutes.",
+}
 
 export type CreateMessagingAdDraftInput = {
   workspaceId: string
@@ -473,6 +492,47 @@ class MessagingAdCampaignService {
   }
 
   /**
+   * Publish is a spend path: the ad set's daily budget is judged by the same
+   * guard as every other turn-on, before anything is activated. Nothing is
+   * sent when it refuses.
+   */
+  private async assertPublishWithinSpendGuard(
+    record: MessagingAdOperationModel,
+    confirmSpend: boolean,
+  ): Promise<Extract<ActivationGuard, { kind: "proceed" }>> {
+    const dailyBudget = (record.input ?? record.partnershipInput)?.adSet
+      .dailyBudgetMinorUnits
+    if (
+      dailyBudget === undefined ||
+      !record.metaAdSetId ||
+      !record.metaCampaignId
+    ) {
+      throw new ChatbotXException(
+        "The ad's budget is unknown, so it cannot be checked against the spend limits",
+        "messagingAdNotPublishable",
+        409,
+      )
+    }
+    const guard = await guardPublish({
+      workspaceId: record.workspaceId,
+      adAccountKey: record.adAccountId,
+      campaignId: record.metaCampaignId,
+      adSetId: record.metaAdSetId,
+      dailyMinor: BigInt(dailyBudget),
+      confirmSpend,
+    })
+    if (guard.kind === "proceed") {
+      return guard
+    }
+    throw new ChatbotXException(
+      SPEND_GUARD_MESSAGES[guard.code] ??
+        SPEND_GUARD_MESSAGES.providerUnavailable,
+      guard.code,
+      409,
+    )
+  }
+
+  /**
    * Publish (CORRECTED per plan): activates campaign -> ad set -> ad IN
    * ORDER — a paused campaign or ad set blocks delivery even if the ad
    * itself is ACTIVE. Compensates (reverts already-activated levels back to
@@ -481,6 +541,8 @@ class MessagingAdCampaignService {
   async publish(input: {
     workspaceId: string
     operationId: string
+    /** Set only after a person confirmed the spend warning (see `guardPublish`). */
+    confirmSpend?: boolean
   }): Promise<MessagingAdOperationModel> {
     const record = await this.getOrFail(input)
     if (!(record.metaCampaignId && record.metaAdSetId && record.metaAdId)) {
@@ -490,16 +552,29 @@ class MessagingAdCampaignService {
         409,
       )
     }
+    const spendGuard = await this.assertPublishWithinSpendGuard(
+      record,
+      input.confirmSpend === true,
+    )
     const channel = this.channelOf(record)
     const integrationId = this.integrationIdForChannel(record)
     const identity = { workspaceId: record.workspaceId, channel, integrationId }
-    const ctx = await buildMessagingAdsContext(identity)
-
-    await messagingAdOperationRepository.updatePublishState({
-      id: record.id,
-      workspaceId: record.workspaceId,
-      publishState: "publishing",
-    })
+    let ctx: Awaited<ReturnType<typeof buildMessagingAdsContext>>
+    try {
+      ctx = await buildMessagingAdsContext(identity)
+      await messagingAdOperationRepository.updatePublishState({
+        id: record.id,
+        workspaceId: record.workspaceId,
+        publishState: "publishing",
+      })
+    } catch (error) {
+      // Nothing was sent: the money the guard counted for this publish goes back.
+      await releaseActivation({
+        workspaceId: record.workspaceId,
+        guard: spendGuard,
+      })
+      throw error
+    }
 
     // Any compensation (revert-to-PAUSED) failure means an upper level may
     // still be ACTIVE and spending — record it in `cleanupError` so it is

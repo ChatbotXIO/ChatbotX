@@ -57,7 +57,7 @@ export function parseRatio(text: string): bigint | null {
 const RATIO_SCALE = 100n
 
 /** True when `target` is more than `ratio` times `reference` (exact). */
-const exceedsRatio = (
+export const exceedsRatio = (
   target: bigint,
   reference: bigint,
   ratio: bigint,
@@ -94,7 +94,7 @@ export type BudgetGuardVerdict = {
 }
 
 /** The enforced maximum of a currency in its smallest unit: `none` when none is set, `unreadable` when one is set that the currency cannot carry (the change is then refused, never let through). */
-function maximumOf(
+export function maximumOf(
   settings: SpendGuardSettings,
   currency: string,
   decimals: number,

@@ -195,9 +195,11 @@ export function CampaignListTable({
     setPendingAction(operationId)
     try {
       if (action === "publish") {
+        // The publish confirmation dialog is the person's confirmation of the spend.
         await client.adsCampaignAPI.publishMessagingAd({
           workspaceId,
           operationId,
+          confirmSpend: true,
         })
       } else if (action === "pause") {
         await client.adsCampaignAPI.pauseMessagingAd({

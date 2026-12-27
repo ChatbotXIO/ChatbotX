@@ -1,9 +1,11 @@
+import type { ContactActivityAdProvider } from "@chatbotx.io/database/partials"
 import { adsChangeRepository } from "@chatbotx.io/database/repositories/ads-change"
 import type { AdsLevel } from "../ads-analytics/ad-performance-report-schema"
 import type {
   AdsEntityChangeDecision,
   AdsEntityLive,
 } from "../ads-analytics/network-adapter"
+import type { RaiseCheck } from "./activation"
 import {
   type EntityChange,
   type EntityChangeCode,
@@ -36,16 +38,24 @@ export type ChangeContext = {
   /** The field the preview decided (a budget's kind): another one now is `stale`. */
   previewedField?: EntityChangeField
   settings: SpendGuardSettings
+  /**
+   * The 24-hour ledger's verdict on a raise. Given by the service, not imported:
+   * the network adapters import this module and the ledger imports the adapters.
+   */
+  checkRaise?: (raise: RaiseCheck) => Promise<EntityChangeCode | null>
 }
 
 type Verdict = {
   refused: EntityChangeCode | null
   warnings: SpendWarningKind[]
+  /** What the apply counts in the 24-hour ledger when it sends (a change that can raise the daily spend of an object that is on). */
+  raise?: RaiseCheck
 }
 
 export type ChangeEvaluation = {
   decision: AdsEntityChangeDecision
   warnings: SpendWarningKind[]
+  raise: RaiseCheck | null
 }
 
 /** The value of a field as history stores it: the name, a decimal amount of that budget kind, `none` for no spend cap. */
@@ -209,6 +219,52 @@ function maximumAfterSchedule(
   return judge({ period: "lifetime", amount: budget.amount, spent, daysLeft })
 }
 
+/**
+ * A schedule change moves the daily rate of a lifetime budget (its own, or its
+ * campaign's under campaign budget optimization): the proposal the ledger
+ * judges. Null when no lifetime budget is known (the maximum check above
+ * refused or passed that case).
+ */
+function scheduleRaise(
+  ctx: ChangeContext,
+  live: AdsEntityLive,
+  change: Extract<EntityChange, { kind: "schedule" }>,
+  target: string,
+): RaiseCheck | undefined {
+  const budget = live.budget ?? live.inheritedBudget
+  if (budget === null || budget === "unknown" || budget.period !== "lifetime") {
+    return
+  }
+  const targetMs = Date.parse(target)
+  const startMs = live.schedule.startAt
+    ? Date.parse(live.schedule.startAt)
+    : null
+  const endMs = live.schedule.endAt ? Date.parse(live.schedule.endAt) : null
+  const nowMs = Date.now()
+  const daysLeftOf = (start: number | null, end: number | null) =>
+    end === null ? null : activeDaysLeft({ startMs: start, endMs: end, nowMs })
+  const spent =
+    live.budget === null ? spentOf(budget, live.decimals) : live.spent
+  const base = { period: "lifetime", amount: budget.amount, spent } as const
+  return {
+    workspaceId: ctx.workspaceId,
+    network: ctx.network as ContactActivityAdProvider,
+    level: "adSet",
+    id: ctx.id,
+    currency: live.currency,
+    decimals: live.decimals,
+    holder: live.budget === null ? "campaign" : "self",
+    current: { ...base, daysLeft: daysLeftOf(startMs, endMs) },
+    proposed: {
+      ...base,
+      daysLeft:
+        change.edge === "start"
+          ? daysLeftOf(targetMs, endMs)
+          : daysLeftOf(startMs, targetMs),
+    },
+  }
+}
+
 /** What a lifetime budget has spent (amount minus what remains); null when unknown. */
 function spentOf(
   budget: { amount: string; remaining: string | null },
@@ -242,6 +298,7 @@ export async function evaluateChange(
   ): ChangeEvaluation => ({
     decision: { kind: "refuse", code, before, ...(field ? { field } : {}) },
     warnings: [],
+    raise: null,
   })
   const isStale = (before: string | null, field: EntityChangeField) =>
     (ctx.expected !== undefined &&
@@ -257,14 +314,23 @@ export async function evaluateChange(
       return refuse("stale", before, field)
     }
     if (isSameValue(before, target, decimals, field)) {
-      return { decision: { kind: "noop", field, before }, warnings: [] }
+      return {
+        decision: { kind: "noop", field, before },
+        warnings: [],
+        raise: null,
+      }
     }
     const verdict = await judge()
-    return verdict.refused
-      ? refuse(verdict.refused, before, field)
+    // The per-object rules passed: a raise is also held against the 24-hour ledger (the preview and the apply ask the same question).
+    const refused =
+      verdict.refused ??
+      (verdict.raise ? ((await ctx.checkRaise?.(verdict.raise)) ?? null) : null)
+    return refused
+      ? refuse(refused, before, field)
       : {
           decision: { kind: "send", field, before, target },
           warnings: verdict.warnings,
+          raise: verdict.raise ?? null,
         }
   }
   const noJudgement = (): Verdict => ({ refused: null, warnings: [] })
@@ -309,7 +375,27 @@ export async function evaluateChange(
         spent: live.spent,
         settings: ctx.settings,
       })
-      return { refused: verdict.refused, warnings: verdict.warnings }
+      const current = {
+        period: budget.period,
+        amount: budget.amount,
+        daysLeft: live.daysLeft,
+        spent: live.spent,
+      }
+      return {
+        refused: verdict.refused,
+        warnings: verdict.warnings,
+        raise: {
+          workspaceId: ctx.workspaceId,
+          network: ctx.network as ContactActivityAdProvider,
+          level,
+          id: ctx.id,
+          currency: live.currency,
+          decimals,
+          holder: "self",
+          current,
+          proposed: { ...current, amount: target },
+        },
+      }
     })
   }
   if (change.kind === "schedule") {
@@ -325,6 +411,7 @@ export async function evaluateChange(
     return await settle(field, before, target, () => ({
       refused: judgeSchedule(change, live, target, ctx.settings),
       warnings: [],
+      raise: scheduleRaise(ctx, live, change, target),
     }))
   }
   if (change.kind === "bid") {
@@ -388,14 +475,17 @@ export async function evaluateChange(
 export async function decideChange(
   ctx: ChangeContext & { confirmSpend: boolean },
   live: AdsEntityLive,
-): Promise<AdsEntityChangeDecision> {
-  const { decision, warnings } = await evaluateChange(ctx, live)
+): Promise<{ decision: AdsEntityChangeDecision; raise: RaiseCheck | null }> {
+  const { decision, warnings, raise } = await evaluateChange(ctx, live)
   return decision.kind === "send" && warnings.length > 0 && !ctx.confirmSpend
     ? {
-        kind: "refuse",
-        code: "confirmSpendRequired",
-        before: decision.before,
-        field: decision.field,
+        decision: {
+          kind: "refuse",
+          code: "confirmSpendRequired",
+          before: decision.before,
+          field: decision.field,
+        },
+        raise: null,
       }
-    : decision
+    : { decision, raise }
 }

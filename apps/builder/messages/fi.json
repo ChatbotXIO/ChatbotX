@@ -5024,7 +5024,10 @@
         "providerRejected": "verkosto hylkäsi muutoksen",
         "providerUnavailable": "verkosto ei vastaa",
         "writeUnconfirmed": "verkosto ei vahvistanut muutosta",
-        "readBackFailed": "uutta tilaa ei voitu tarkistaa"
+        "readBackFailed": "uutta tilaa ei voitu tarkistaa",
+        "confirmSpendRequired": "Tämä käynnistäisi tavallista paljon enemmän päivittäistä kulutusta, joten sitä ei käynnistetty. Vahvista ensin kulutus.",
+        "aboveMaximum": "Käynnistäminen ylittäisi työtilasi salliman päiväkohtaisen rajan, joten sitä ei käynnistetty.",
+        "maximumUnverifiable": "Emme voi tietää, pysyykö tämä työtilasi päiväkohtaisen rajan sisällä, joten sitä ei käynnistetty."
       },
       "bulk": {
         "label": "Valitut rivit",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Kulutusrajat",
-      "description": "Suojaa budjettimuutokset, jotka tehdään Kampanjat-välilehdeltä, API:n kautta tai agentilta. Mainosten luontiohjatuissa toiminnoissa luotuja mainoksia ei tarkisteta näitä rajoja vasten.",
+      "description": "Suojaa Kampanjat-välilehdeltä, API:n kautta tai agentilta tehdyt budjettimuutokset sekä mainosten käynnistämisen ja julkaisun mainosvelhoista.",
       "ratioLabel": "Varoita, kun budjetti nousee yli (kertaa)",
       "ratioHint": "Uusi budjetti, joka on tämän verran nykyistä tai 24 tuntia sitten ollutta suurempi, vaatii uuden summan kirjoittamista vahvistukseksi. Jätä tyhjäksi oletusarvolle (2).",
       "maximumsLabel": "Suurin päiväbudjetti valuutoittain",
-      "maximumsHint": "Kukaan ei voi ylittää enimmäismäärää budjettia muuttaessaan, edes vahvistamalla. Koko kauden budjettia verrataan jäljellä olevaa päivää kohti. Valuutalla, jolla ei ole riviä, ei ole enimmäismäärää. Mainosten luontiohjatuissa toiminnoissa luotuja uusia mainoksia ei rajoiteta.",
+      "maximumsHint": "Kukaan ei voi ylittää enimmäismäärää, vahvistamallakaan. Koko ajan budjetti verrataan jäljellä olevaa päivää kohden. Käynnistämäsi tai julkaisemasi budjetit lasketaan yhteen viimeisen 24 tunnin ajalta ja verrataan enimmäismäärään, joten monet pienet eivät pääse sen ohi. Valuutalla, jolla ei ole riviä, ei ole enimmäismäärää.",
       "currency": "Valuutta",
       "amount": "Suurin päiväbudjetti",
       "addRow": "Lisää valuutta",

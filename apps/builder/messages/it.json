@@ -5024,7 +5024,10 @@
         "providerRejected": "la rete ha rifiutato la modifica",
         "providerUnavailable": "la rete non risponde",
         "writeUnconfirmed": "la rete non ha confermato la modifica",
-        "readBackFailed": "impossibile verificare il nuovo stato"
+        "readBackFailed": "impossibile verificare il nuovo stato",
+        "confirmSpendRequired": "Questo attiverebbe una spesa giornaliera molto superiore al solito, quindi non è stato attivato. Conferma prima la spesa.",
+        "aboveMaximum": "Attivarlo supererebbe il limite giornaliero consentito dal tuo workspace, quindi non è stato attivato.",
+        "maximumUnverifiable": "Non possiamo sapere se rientra nel limite giornaliero del tuo workspace, quindi non è stato attivato."
       },
       "bulk": {
         "label": "Righe selezionate",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Limiti di spesa",
-      "description": "Protegge le modifiche al budget fatte dalla scheda Campagne, tramite l'API o da un agente. Gli annunci creati nelle procedure guidate degli annunci non vengono controllati rispetto a questi limiti.",
+      "description": "Protegge le modifiche di budget fatte dalla scheda Campagne, tramite API o da un agente, e l'attivazione o la pubblicazione di annunci dalle procedure guidate.",
       "ratioLabel": "Avvisa quando un budget aumenta di più di (volte)",
       "ratioHint": "Un nuovo budget superiore a questo multiplo di quello attuale, o di quello di 24 ore fa, richiede di digitare il nuovo importo per confermare. Lascia vuoto per il valore predefinito (2).",
       "maximumsLabel": "Budget giornaliero massimo per valuta",
-      "maximumsHint": "Nessuno può superare un massimo quando modifica un budget, nemmeno confermando. Un budget a vita viene confrontato per giorno rimanente. Una valuta senza riga non ha massimo. I nuovi annunci creati nelle procedure guidate degli annunci non sono limitati.",
+      "maximumsHint": "Nessuno può superare un massimo, nemmeno confermando. Un budget totale viene confrontato per giorno rimanente. I budget che attivi o pubblichi vengono sommati nelle ultime 24 ore e confrontati con il massimo, quindi molti budget piccoli non lo aggirano. Una valuta senza riga non ha massimo.",
       "currency": "Valuta",
       "amount": "Budget giornaliero massimo",
       "addRow": "Aggiungi una valuta",

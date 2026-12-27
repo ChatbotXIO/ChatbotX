@@ -53,6 +53,13 @@ export const conversionSchedules = [
     lockTtlSeconds: 50,
   },
   {
+    jobType: ScheduleJobData.adsCreateDispatch,
+    // The create outbox: hands the queue every request that was accepted but not dispatched, and every request whose next look is due.
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsCreateDispatch),
+    lockName: "ads-create-dispatch",
+    lockTtlSeconds: 50,
+  },
+  {
     jobType: ScheduleJobData.adsChangeRetention,
     pattern: "20 5 * * *",
     lockName: "ads-change-retention",

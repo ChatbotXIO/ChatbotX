@@ -51,6 +51,7 @@ import {
   listMessengerPagesPublicRequest,
   messagingAdsInsightsPublicRequest,
   operationIdPublicParams,
+  publishOperationPublicParams,
   uploadAdVideoPublicRequest,
   videoStatusPublicRequest,
   videoStatusPublicRequestParams,
@@ -202,16 +203,17 @@ export const adsCampaignPublicRouter = {
       path: "/v1/ads/campaigns/{id}/publish",
       summary: "Publish messaging ad",
       description:
-        "Sets a created messaging ad's campaign, ad set and ad to active on Meta (Meta may still review or reject delivery). If Meta rejects a step, the call tries to pause the levels it already activated (best effort; failures are kept in `cleanupError`) and returns 200 with `publishState: publishFailed` and the reason in `lastError`. Publish only after the campaign, ad set and ad are all created (`ads.retryCampaign` resumes an interrupted creation). Use `ads.pauseCampaign` to pause it afterward.",
+        "Sets a created messaging ad's campaign, ad set and ad to active on Meta (Meta may still review or reject delivery). If Meta rejects a step, the call tries to pause the levels it already activated (best effort; failures are kept in `cleanupError`) and returns 200 with `publishState: publishFailed` and the reason in `lastError`. Publish only after the campaign, ad set and ad are all created (`ads.retryCampaign` resumes an interrupted creation). Publishing turns the ad on, so its daily budget is judged by the spend guard rails first (`confirmSpend`; a refusal is 409 with the guard's code and nothing is activated). Use `ads.pauseCampaign` to pause it afterward.",
       tags: ["Ads"],
     })
-    .input(operationIdPublicParams)
+    .input(publishOperationPublicParams)
     .output(messagingAdOperationPublicResource)
     .errors(possibleErrorsOnChangingMessagingAd)
     .handler(async ({ context, input }) => {
       const record = await messagingAdCampaignService.publish({
         operationId: input.id,
         workspaceId: context.workspace.id,
+        confirmSpend: input.confirmSpend,
       })
       return toPublicOperationResource({ ...record, effectiveStatus: null })
     }),

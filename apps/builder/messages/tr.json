@@ -5271,7 +5271,10 @@
         "providerRejected": "ağ değişikliği reddetti",
         "providerUnavailable": "ağ yanıt vermiyor",
         "writeUnconfirmed": "ağ değişikliği onaylamadı",
-        "readBackFailed": "yeni durum kontrol edilemedi"
+        "readBackFailed": "yeni durum kontrol edilemedi",
+        "confirmSpendRequired": "Bu, her zamankinden çok daha fazla günlük harcamayı açacağı için açılmadı. Önce harcamayı onaylayın.",
+        "aboveMaximum": "Bunu açmak çalışma alanınızın izin verdiği günlük sınırı aşacağı için açılmadı.",
+        "maximumUnverifiable": "Bunun çalışma alanınızın günlük sınırı içinde kalıp kalmadığını belirleyemiyoruz, bu yüzden açılmadı."
       },
       "bulk": {
         "label": "Seçili satırlar",
@@ -5393,11 +5396,11 @@
     },
     "spendLimits": {
       "title": "Harcama sınırları",
-      "description": "Kampanyalar sekmesinden, API üzerinden veya bir ajandan yapılan bütçe değişikliklerini korur. Reklam sihirbazlarında oluşturulan reklamlar bu sınırlara göre denetlenmez.",
+      "description": "Kampanyalar sekmesinden, API üzerinden veya bir ajandan yapılan bütçe değişikliklerini ve reklam sihirbazlarından reklamların açılmasını ya da yayınlanmasını korur.",
       "ratioLabel": "Bütçe şu kattan fazla arttığında uyar (kat)",
       "ratioHint": "Mevcut bütçenin veya 24 saat önceki bütçenin bu kadar katından yüksek yeni bir bütçe, kişinin onaylamak için yeni tutarı yazmasını gerektirir. Varsayılan için (2) boş bırakın.",
       "maximumsLabel": "Para birimi başına en yüksek günlük bütçe",
-      "maximumsHint": "Bütçe değiştirilirken kimse onaylasa bile bir üst sınırı aşamaz. Toplam bütçe kalan gün başına karşılaştırılır. Satırı olmayan para biriminin üst sınırı yoktur. Reklam sihirbazlarında oluşturulan yeni reklamlar sınırlandırılmaz.",
+      "maximumsHint": "Onaylasa bile hiç kimse bir maksimumu aşamaz. Ömür boyu bütçe kalan gün başına karşılaştırılır. Açtığınız veya yayınladığınız bütçeler son 24 saat boyunca toplanıp maksimumla karşılaştırılır, bu yüzden çok sayıda küçük bütçe de onu aşamaz. Satırı olmayan para biriminin maksimumu yoktur.",
       "currency": "Para birimi",
       "amount": "En yüksek günlük bütçe",
       "addRow": "Para birimi ekle",

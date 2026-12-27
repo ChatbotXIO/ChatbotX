@@ -101,6 +101,15 @@ export const operationIdPublicParams = z.object({
   ),
 })
 
+export const publishOperationPublicParams = operationIdPublicParams.extend({
+  confirmSpend: z
+    .boolean()
+    .optional()
+    .describe(
+      "Set only after a person confirmed the spend warning. Publishing turns the ad on, so the ad set's daily budget is judged by the spend guard rails (`ads.getSpendGuardRails`) together with everything committed through this product in the last 24 hours: above the enforced maximum the publish is refused (`aboveMaximum`, nobody can confirm past it); far above the account's usual daily spend it is refused with `confirmSpendRequired` until this is true.",
+    ),
+})
+
 const messagingAdsIntegrationIdentityPublicShape = {
   channel: messagingAdChannelSchema.describe(
     "Channel the integration belongs to.",

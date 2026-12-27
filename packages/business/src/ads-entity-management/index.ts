@@ -4,7 +4,5 @@ export { previewAdsEntityChange, updateAdsEntity } from "./entity-change"
 export { listAdsChanges } from "./list-changes"
 export * from "./schema"
 export { getAdsEntityRecommendations, updateAdsEntityStatus } from "./service"
-export {
-  getSpendGuardRails,
-  setSpendGuardRails,
-} from "./spend-guard-settings"
+export { getSpendGuardRails } from "./spend-guard-rails-read"
+export { setSpendGuardRails } from "./spend-guard-settings"

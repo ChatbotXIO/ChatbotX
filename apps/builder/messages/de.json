@@ -5024,7 +5024,10 @@
         "providerRejected": "das Netzwerk hat die Änderung abgelehnt",
         "providerUnavailable": "das Netzwerk antwortet nicht",
         "writeUnconfirmed": "das Netzwerk hat die Änderung nicht bestätigt",
-        "readBackFailed": "der neue Status konnte nicht geprüft werden"
+        "readBackFailed": "der neue Status konnte nicht geprüft werden",
+        "confirmSpendRequired": "Das würde deutlich mehr Tagesausgaben als üblich einschalten und wurde deshalb nicht eingeschaltet. Bestätige zuerst die Ausgaben.",
+        "aboveMaximum": "Das Einschalten würde das tägliche Limit überschreiten, das dein Workspace erlaubt, und wurde deshalb nicht eingeschaltet.",
+        "maximumUnverifiable": "Wir können nicht prüfen, ob das im täglichen Limit deines Workspace bleibt, und haben es deshalb nicht eingeschaltet."
       },
       "bulk": {
         "label": "Ausgewählte Zeilen",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Ausgabenlimits",
-      "description": "Schützt Budgetänderungen, die im Tab Kampagnen, über die API oder von einem Agenten vorgenommen werden. Anzeigen, die in den Anzeigen-Assistenten erstellt werden, werden nicht gegen diese Grenzen geprüft.",
+      "description": "Schützt Budgetänderungen im Tab Kampagnen, über die API oder von einem Agenten sowie das Einschalten und Veröffentlichen von Anzeigen aus den Anzeigen-Assistenten.",
       "ratioLabel": "Warnen, wenn ein Budget um mehr als (Faktor) steigt",
       "ratioHint": "Ein neues Budget, das über dem Vielfachen des aktuellen oder des Budgets von vor 24 Stunden liegt, muss durch Eingabe des neuen Betrags bestätigt werden. Leer lassen für den Standard (2).",
       "maximumsLabel": "Höchstes Tagesbudget pro Währung",
-      "maximumsHint": "Beim Ändern eines Budgets kann niemand ein Maximum überschreiten, auch nicht durch Bestätigen. Ein Laufzeitbudget wird pro verbleibendem Tag verglichen. Eine Währung ohne Zeile hat kein Maximum. Neue Anzeigen aus den Anzeigen-Assistenten sind nicht begrenzt.",
+      "maximumsHint": "Niemand kann ein Maximum überschreiten, auch nicht durch Bestätigen. Ein Laufzeitbudget wird pro verbleibendem Tag verglichen. Budgets, die du einschaltest oder veröffentlichst, werden über die letzten 24 Stunden addiert und mit dem Maximum verglichen, sodass viele kleine nicht daran vorbeikommen. Eine Währung ohne Zeile hat kein Maximum.",
       "currency": "Währung",
       "amount": "Höchstes Tagesbudget",
       "addRow": "Währung hinzufügen",

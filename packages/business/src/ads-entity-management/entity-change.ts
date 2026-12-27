@@ -6,6 +6,12 @@ import type {
 import { adsAdapterOf } from "../ads-analytics/network-adapter"
 import { auditService } from "../audit/service"
 import { logger } from "../logger"
+import {
+  type ActivationGuard,
+  checkRaise,
+  countRaise,
+  settleActivation,
+} from "./activation"
 import { hasUnresolvedIntent } from "./change-rows"
 import {
   type ChangeContext,
@@ -40,7 +46,7 @@ import {
   spendPreviewToken,
 } from "./preview-token"
 import { refreshAccountAfterWrite } from "./refresh-after-write"
-import { getSpendGuardRails, guardSettingsOf } from "./spend-guard-settings"
+import { getSpendGuardRails, guardSettingsOf } from "./spend-guard-rails-read"
 import { admitWriteCall, type WriteAdmission } from "./write-admission"
 import {
   type AdsWriteActor,
@@ -310,15 +316,35 @@ export async function updateAdsEntity(
     expected: input.expected,
     previewedField: token.previewedField,
     settings,
+    checkRaise,
   }
   let decidedTarget: string | null = null
+  // What a raise counted in the 24-hour ledger before it was sent (taken back only on a definite refusal).
+  let countedRaise: Extract<ActivationGuard, { kind: "proceed" }> | null = null
   const hooks: AdsEntityChangeHooks = {
     decide: async (live) => {
-      const decision = await decideChange(
+      const { decision, raise } = await decideChange(
         { ...context, confirmSpend: input.confirmSpend === true },
         live,
       )
-      decidedTarget = decision.kind === "send" ? decision.target : null
+      if (decision.kind !== "send") {
+        decidedTarget = null
+        return decision
+      }
+      decidedTarget = decision.target
+      if (raise) {
+        const counted = await countRaise(raise)
+        if (counted.kind === "refused") {
+          decidedTarget = null
+          return {
+            kind: "refuse",
+            code: counted.code,
+            before: decision.before,
+            field: decision.field,
+          }
+        }
+        countedRaise = counted.guard
+      }
       return decision
     },
     prepared: async (prepared) => {
@@ -347,6 +373,13 @@ export async function updateAdsEntity(
     },
     hooks,
   )
+  if (countedRaise) {
+    await settleActivation({
+      workspaceId,
+      guard: countedRaise,
+      rows: [{ id: input.id, outcome: row.outcome }],
+    })
+  }
   try {
     await adsChangeRepository.settleChanges({
       workspaceId,
@@ -422,6 +455,7 @@ export async function previewAdsEntityChange(
       id: input.id,
       change: input.change,
       settings: guardSettingsOf(await getSpendGuardRails(workspaceId)),
+      checkRaise,
     },
     live,
   )

@@ -42,6 +42,10 @@ export const HEAVY_WORKSPACE_TABLES = [
   // Write history (Stage 3): changes before the requests they belong to.
   "AdsChange",
   "AdsChangeRequest",
+  // Create ledger (Stage 5 PR 1a): commitments and steps before their request.
+  "AdsSpendCommitment",
+  "AdsCreateStep",
+  "AdsCreateRequest",
   // Attention items, their outbox, pending changes and per-account state
   // (Stage 2 PR 2): one row per account or object problem, per transition,
   // per pending verdict and per account; no table points at them. The

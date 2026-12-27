@@ -35,6 +35,12 @@ export const updateEntityStatusInputSchema = z.object({
     .describe(
       "The objects' own switch: `active` turns them on (they may start spending), `paused` turns them off. Turning a campaign off does not change the switches of its ad sets and ads.",
     ),
+  confirmSpend: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only for `active`: set it only after a person confirmed the spend warning. Turning on is judged by the spend guard rails (`ads.getSpendGuardRails`) on the budgets it switches on, counted with everything committed through this product in the last 24 hours: above the enforced maximum the whole call is refused with `aboveMaximum` (nobody can confirm past it); above the warning ratio of the account's usual daily spend it is refused with `confirmSpendRequired` until this is true. A campaign or ad set the inventory has not seen in the last 24 hours is refused with `inventoryUnavailable` (nothing is sent). A refusal here applies to every id of the call.",
+    ),
 })
 export type UpdateEntityStatusInput = z.infer<
   typeof updateEntityStatusInputSchema
@@ -55,6 +61,10 @@ export const entityStatusCodes = z.enum([
   "providerUnavailable",
   "writeUnconfirmed",
   "readBackFailed",
+  // Turning on is a spend path: the spend guard rails (see `activation.ts`).
+  "confirmSpendRequired",
+  "aboveMaximum",
+  "maximumUnverifiable",
 ])
 export type EntityStatusCode = z.infer<typeof entityStatusCodes>
 

@@ -119,6 +119,8 @@ export function useAdsEntityControls(input: {
           level,
           ids: chunk.ids,
           status,
+          // Turning on is asked first (the confirmation dialog): that is the person's confirmation of the spend warning.
+          ...(status === "active" ? { confirmSpend: true } : {}),
         })
         const at = Date.now()
         setNow(at)

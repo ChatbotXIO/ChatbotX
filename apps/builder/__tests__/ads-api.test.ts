@@ -89,6 +89,7 @@ vi.mock("@chatbotx.io/business", () => ({
 }))
 
 vi.mock("@chatbotx.io/business/ads-entity-management", () => ({}))
+vi.mock("@chatbotx.io/business/ads-create", () => ({}))
 vi.mock("@chatbotx.io/business/ads-tracking-link", () => ({
   adsTrackingLinkService: {},
 }))

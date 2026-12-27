@@ -13,6 +13,7 @@ const store = vi.hoisted(() => ({
   names: vi.fn(),
   accounts: vi.fn(),
   userNames: vi.fn(),
+  deleteExpiredCreates: vi.fn(),
 }))
 
 vi.mock("../src/logger", () => ({
@@ -60,6 +61,9 @@ vi.mock("@chatbotx.io/redis", () => {
     },
   }
 })
+vi.mock("@chatbotx.io/database/repositories/ads-create", () => ({
+  adsCreateRepository: { deleteExpired: store.deleteExpiredCreates },
+}))
 vi.mock("@chatbotx.io/database/repositories/ads-change", () => ({
   adsChangeRepository: {
     listChanges: store.history,
@@ -97,6 +101,8 @@ beforeEach(() => {
   store.down = false
   store.history.mockReset()
   store.deleteExpired.mockReset()
+  store.deleteExpiredCreates.mockReset()
+  store.deleteExpiredCreates.mockResolvedValue(0)
   delete process.env.ADS_WRITES_DISABLED
 })
 

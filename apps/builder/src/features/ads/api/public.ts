@@ -82,6 +82,7 @@ import {
 } from "../schema/referral-stats"
 import { adsAttentionPublicRouter } from "./public-attention"
 import { adsCampaignTreePublicRouter } from "./public-campaign-tree"
+import { adsCreateRequestsPublicRouter } from "./public-create-requests"
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
 import { adsNetworkHistoryPublicRouter } from "./public-network-history"
@@ -621,6 +622,7 @@ export const adsPublicRouter = {
   ...adsCampaignPublicRouter,
   ...adsEntityManagementPublicRouter,
   ...adsNetworkHistoryPublicRouter,
+  ...adsCreateRequestsPublicRouter,
   ...adsTrackingLinksPublicRouter,
   ...adsSyncPublicRouter,
   ...adsCampaignTreePublicRouter,

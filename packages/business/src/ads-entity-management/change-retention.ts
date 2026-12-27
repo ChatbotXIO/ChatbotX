@@ -1,5 +1,6 @@
 import { ADS_CHANGE_RETENTION_MONTHS } from "@chatbotx.io/database/partials"
 import { adsChangeRepository } from "@chatbotx.io/database/repositories/ads-change"
+import { adsCreateRepository } from "@chatbotx.io/database/repositories/ads-create"
 
 /** Requests deleted per batch (their changes, at most 50 each, go with them). */
 export const RETENTION_BATCH_SIZE = 100
@@ -17,11 +18,15 @@ export async function purgeExpiredAdsChanges(
   let deleted = 0
   const deadline = Date.now() + RETENTION_RUN_BUDGET_MS
   while (Date.now() < deadline) {
-    const count = await adsChangeRepository.deleteExpired({
+    const retention = {
       now,
       months: ADS_CHANGE_RETENTION_MONTHS,
       limit: RETENTION_BATCH_SIZE,
-    })
+    }
+    // The create ledger (steps and commitments cascade) is kept as long as the write history.
+    const count =
+      (await adsChangeRepository.deleteExpired(retention)) +
+      (await adsCreateRepository.deleteExpired(retention))
     deleted += count
     if (count < RETENTION_BATCH_SIZE) {
       break

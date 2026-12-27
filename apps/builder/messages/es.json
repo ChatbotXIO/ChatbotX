@@ -5271,7 +5271,10 @@
         "providerRejected": "la red rechazó el cambio",
         "providerUnavailable": "la red no responde",
         "writeUnconfirmed": "la red no confirmó el cambio",
-        "readBackFailed": "no se pudo comprobar el nuevo estado"
+        "readBackFailed": "no se pudo comprobar el nuevo estado",
+        "confirmSpendRequired": "Esto activaría mucho más gasto diario de lo habitual, así que no se activó. Confirma primero el gasto.",
+        "aboveMaximum": "Activarlo superaría el límite diario que permite tu espacio de trabajo, así que no se activó.",
+        "maximumUnverifiable": "No podemos saber si esto queda dentro del límite diario que permite tu espacio de trabajo, así que no se activó."
       },
       "bulk": {
         "label": "Filas seleccionadas",
@@ -5393,11 +5396,11 @@
     },
     "spendLimits": {
       "title": "Límites de gasto",
-      "description": "Protege los cambios de presupuesto hechos desde la pestaña Campañas, por la API o desde un agente. Los anuncios creados en los asistentes de anuncios no se comprueban con estos límites.",
+      "description": "Protege los cambios de presupuesto hechos desde la pestaña Campañas, por la API o desde un agente, y el encendido o la publicación de anuncios desde los asistentes de anuncios.",
       "ratioLabel": "Avisar cuando un presupuesto suba más de (veces)",
       "ratioHint": "Un nuevo presupuesto que supere este número de veces el actual, o el de hace 24 horas, requiere que la persona escriba el nuevo importe para confirmar. Déjalo vacío para usar el valor predeterminado (2).",
       "maximumsLabel": "Mayor presupuesto diario por moneda",
-      "maximumsHint": "Nadie puede superar un máximo al cambiar un presupuesto, ni siquiera confirmando. Un presupuesto total se compara por día restante. Una moneda sin fila no tiene máximo. Los anuncios nuevos creados en los asistentes de anuncios no tienen límite.",
+      "maximumsHint": "Nadie puede superar un máximo, ni siquiera confirmando. Un presupuesto total se compara por día restante. Los presupuestos que enciendes o publicas se suman durante las últimas 24 horas y se comparan con el máximo, así que muchos pequeños tampoco lo superan. Una moneda sin fila no tiene máximo.",
       "currency": "Moneda",
       "amount": "Mayor presupuesto diario",
       "addRow": "Añadir una moneda",

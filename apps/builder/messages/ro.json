@@ -1821,7 +1821,10 @@
         "providerRejected": "rețeaua a refuzat modificarea",
         "providerUnavailable": "rețeaua nu răspunde",
         "writeUnconfirmed": "rețeaua nu a confirmat modificarea",
-        "readBackFailed": "noua stare nu a putut fi verificată"
+        "readBackFailed": "noua stare nu a putut fi verificată",
+        "confirmSpendRequired": "Aceasta ar porni cheltuieli zilnice mult mai mari decât de obicei, așa că nu a fost pornit. Confirmă mai întâi cheltuiala.",
+        "aboveMaximum": "Pornirea ar depăși limita zilnică permisă de workspace-ul tău, așa că nu a fost pornit.",
+        "maximumUnverifiable": "Nu putem ști dacă aceasta rămâne în limita zilnică a workspace-ului tău, așa că nu a fost pornit."
       },
       "bulk": {
         "label": "Rânduri selectate",
@@ -1943,11 +1946,11 @@
     },
     "spendLimits": {
       "title": "Limite de cheltuieli",
-      "description": "Protejează modificările de buget făcute din fila Campanii, prin API sau de un agent. Reclamele create în asistenții de reclame nu sunt verificate față de aceste limite.",
+      "description": "Protejează modificările de buget făcute din fila Campanii, prin API sau de un agent, precum și pornirea sau publicarea reclamelor din asistenții de reclame.",
       "ratioLabel": "Avertizează când un buget crește cu mai mult de (ori)",
       "ratioHint": "Un buget nou de peste atâtea ori bugetul curent, sau pe cel de acum 24 de ore, cere persoanei să tasteze suma nouă pentru confirmare. Lasă gol pentru valoarea implicită (2).",
       "maximumsLabel": "Cel mai mare buget zilnic pe monedă",
-      "maximumsHint": "Nimeni nu poate depăși un maxim când modifică un buget, nici confirmând. Un buget pe toată durata este comparat pe zi rămasă. O monedă fără rând nu are maxim. Reclamele noi create în asistenții de reclame nu sunt limitate.",
+      "maximumsHint": "Nimeni nu poate depăși un maxim, nici confirmând. Un buget pe durata de viață se compară pe zi rămasă. Bugetele pe care le pornești sau le publici se adună pe ultimele 24 de ore și se compară cu maximul, așa că nici multe bugete mici nu îl depășesc. O monedă fără rând nu are maxim.",
       "currency": "Monedă",
       "amount": "Cel mai mare buget zilnic",
       "addRow": "Adaugă o monedă",

@@ -311,6 +311,11 @@ export type AdsSavedViewModel = typeof schema.adsSavedViewModel.$inferSelect
 export type AdsChangeRequestModel =
   typeof schema.adsChangeRequestModel.$inferSelect
 export type AdsChangeModel = typeof schema.adsChangeModel.$inferSelect
+export type AdsCreateRequestModel =
+  typeof schema.adsCreateRequestModel.$inferSelect
+export type AdsCreateStepModel = typeof schema.adsCreateStepModel.$inferSelect
+export type AdsSpendCommitmentModel =
+  typeof schema.adsSpendCommitmentModel.$inferSelect
 export type AdsViewPreferenceModel =
   typeof schema.adsViewPreferenceModel.$inferSelect
 export type AdsAttentionItemModel =

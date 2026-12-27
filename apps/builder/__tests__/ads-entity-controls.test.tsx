@@ -300,7 +300,11 @@ describe("Ads entity controls", () => {
     await act(async () => buttonWith("ads.entity.confirm.action")?.click())
     await vi.waitFor(() =>
       expect(mocks.updateEntityStatus).toHaveBeenCalledWith(
-        expect.objectContaining({ ids: ["222"], status: "active" }),
+        expect.objectContaining({
+          ids: ["222"],
+          status: "active",
+          confirmSpend: true,
+        }),
         expect.anything(),
       ),
     )

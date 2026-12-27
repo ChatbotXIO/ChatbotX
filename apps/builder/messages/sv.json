@@ -3342,7 +3342,10 @@
         "providerRejected": "nätverket avvisade ändringen",
         "providerUnavailable": "nätverket svarar inte",
         "writeUnconfirmed": "nätverket bekräftade inte ändringen",
-        "readBackFailed": "den nya statusen kunde inte kontrolleras"
+        "readBackFailed": "den nya statusen kunde inte kontrolleras",
+        "confirmSpendRequired": "Det här skulle slå på mycket mer daglig kostnad än vanligt, så det slogs inte på. Bekräfta kostnaden först.",
+        "aboveMaximum": "Att slå på det skulle överskrida den dagliga gräns som din arbetsyta tillåter, så det slogs inte på.",
+        "maximumUnverifiable": "Vi kan inte avgöra om det håller sig inom den dagliga gränsen för din arbetsyta, så det slogs inte på."
       },
       "bulk": {
         "label": "Valda rader",
@@ -3464,11 +3467,11 @@
     },
     "spendLimits": {
       "title": "Utgiftsgränser",
-      "description": "Skyddar budgetändringar som görs från fliken Kampanjer, via API:et eller från en agent. Annonser som skapas i annonsguiderna kontrolleras inte mot dessa gränser.",
+      "description": "Skyddar budgetändringar från fliken Kampanjer, via API:t eller från en agent samt påslagning och publicering av annonser från annonsguiderna.",
       "ratioLabel": "Varna när en budget höjs med mer än (gånger)",
       "ratioHint": "En ny budget över så många gånger den nuvarande, eller den från för 24 timmar sedan, kräver att personen skriver det nya beloppet för att bekräfta. Lämna tomt för standardvärdet (2).",
       "maximumsLabel": "Största dagsbudget per valuta",
-      "maximumsHint": "Ingen kan gå över ett maximum när en budget ändras, inte ens genom att bekräfta. En livstidsbudget jämförs per återstående dag. En valuta utan rad har inget maximum. Nya annonser som skapas i annonsguiderna begränsas inte.",
+      "maximumsHint": "Ingen kan överskrida ett maximum, inte ens genom att bekräfta. En livstidsbudget jämförs per återstående dag. Budgetar du slår på eller publicerar summeras över de senaste 24 timmarna och jämförs med maximum, så många små kommer inte förbi. En valuta utan rad har inget maximum.",
       "currency": "Valuta",
       "amount": "Största dagsbudget",
       "addRow": "Lägg till en valuta",

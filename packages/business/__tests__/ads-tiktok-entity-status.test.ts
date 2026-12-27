@@ -27,6 +27,12 @@ vi.mock("../src/ads-settings/service", () => ({
     getAdAccountSelection: async () => ({ meta: null, tiktok: null }),
   },
 }))
+// Turning on is judged by the activation guard (tested on a real database in integration/ads-activation-guard-db.test.ts); these tests are about the status handlers.
+vi.mock("../src/ads-entity-management/activation", () => ({
+  guardActivation: async () => ({ kind: "proceed", counted: [] }),
+  settleActivation: async () => undefined,
+  releaseActivation: async () => undefined,
+}))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))

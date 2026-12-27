@@ -5024,7 +5024,10 @@
         "providerRejected": "netværket afviste ændringen",
         "providerUnavailable": "netværket svarer ikke",
         "writeUnconfirmed": "netværket bekræftede ikke ændringen",
-        "readBackFailed": "den nye status kunne ikke kontrolleres"
+        "readBackFailed": "den nye status kunne ikke kontrolleres",
+        "confirmSpendRequired": "Det ville slå langt mere dagligt forbrug til end normalt, så det blev ikke slået til. Bekræft forbruget først.",
+        "aboveMaximum": "Hvis du slår det til, overskrider du den daglige grænse, som dit workspace tillader, så det blev ikke slået til.",
+        "maximumUnverifiable": "Vi kan ikke afgøre, om det holder sig inden for den daglige grænse, som dit workspace tillader, så det blev ikke slået til."
       },
       "bulk": {
         "label": "Valgte rækker",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Forbrugsgrænser",
-      "description": "Beskytter budgetændringer, der foretages fra fanen Kampagner, via API'et eller fra en agent. Annoncer, der oprettes i annonceguiderne, kontrolleres ikke mod disse grænser.",
+      "description": "Beskytter budgetændringer fra fanen Kampagner, via API'et eller fra en agent samt tænd/udgiv af annoncer fra annonceguiderne.",
       "ratioLabel": "Advar, når et budget stiger med mere end (gange)",
       "ratioHint": "Et nyt budget over så mange gange det nuværende, eller budgettet fra for 24 timer siden, kræver, at personen skriver det nye beløb for at bekræfte. Lad feltet stå tomt for standarden (2).",
       "maximumsLabel": "Største dagsbudget pr. valuta",
-      "maximumsHint": "Ingen kan overskride et maksimum, når et budget ændres, heller ikke ved at bekræfte. Et livstidsbudget sammenlignes pr. resterende dag. En valuta uden række har intet maksimum. Nye annoncer oprettet i annonceguiderne begrænses ikke.",
+      "maximumsHint": "Ingen kan overskride et maksimum, heller ikke ved at bekræfte. Et livstidsbudget sammenlignes pr. resterende dag. Budgetter, du tænder eller udgiver, lægges sammen over de seneste 24 timer og sammenlignes med maksimum, så mange små ikke kan slippe forbi. En valuta uden række har intet maksimum.",
       "currency": "Valuta",
       "amount": "Største dagsbudget",
       "addRow": "Tilføj en valuta",

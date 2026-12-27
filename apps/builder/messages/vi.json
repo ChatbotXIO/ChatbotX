@@ -5313,7 +5313,10 @@
         "providerRejected": "mạng từ chối thay đổi",
         "providerUnavailable": "mạng không phản hồi",
         "writeUnconfirmed": "mạng chưa xác nhận thay đổi",
-        "readBackFailed": "không kiểm tra lại được trạng thái mới"
+        "readBackFailed": "không kiểm tra lại được trạng thái mới",
+        "confirmSpendRequired": "Việc bật này sẽ tăng chi tiêu mỗi ngày nhiều hơn bình thường nên chưa được bật. Hãy xác nhận khoản chi trước.",
+        "aboveMaximum": "Bật mục này sẽ vượt giới hạn chi tiêu mỗi ngày mà workspace cho phép nên chưa được bật.",
+        "maximumUnverifiable": "Không xác định được mục này có nằm trong giới hạn chi tiêu mỗi ngày của workspace hay không nên chưa được bật."
       },
       "bulk": {
         "label": "Các dòng đã chọn",
@@ -5435,11 +5438,11 @@
     },
     "spendLimits": {
       "title": "Giới hạn chi tiêu",
-      "description": "Bảo vệ các thay đổi ngân sách làm từ tab Chiến dịch, qua API hoặc từ agent. Quảng cáo tạo trong trình hướng dẫn tạo quảng cáo không bị kiểm tra theo các giới hạn này.",
+      "description": "Bảo vệ các thay đổi ngân sách làm từ tab Chiến dịch, qua API hoặc từ agent, và việc bật hoặc đăng quảng cáo từ trình hướng dẫn tạo quảng cáo.",
       "ratioLabel": "Cảnh báo khi ngân sách tăng quá (lần)",
       "ratioHint": "Ngân sách mới cao hơn số lần này so với ngân sách hiện tại, hoặc so với 24 giờ trước, sẽ yêu cầu người dùng nhập số tiền mới để xác nhận. Để trống để dùng mặc định (2).",
       "maximumsLabel": "Ngân sách ngày lớn nhất theo loại tiền tệ",
-      "maximumsHint": "Không ai vượt được mức tối đa khi đổi ngân sách, kể cả khi xác nhận. Ngân sách trọn đời được so sánh theo số ngày còn lại. Loại tiền không có dòng nào thì không có mức tối đa. Quảng cáo mới tạo trong trình hướng dẫn tạo quảng cáo không bị giới hạn.",
+      "maximumsHint": "Không ai vượt được mức tối đa, kể cả khi xác nhận. Ngân sách trọn đời được so sánh theo số ngày còn lại. Các ngân sách bạn bật hoặc đăng được cộng lại trong 24 giờ qua và so với mức tối đa, nên nhiều khoản nhỏ cũng không qua được. Loại tiền không có dòng nào thì không có mức tối đa.",
       "currency": "Loại tiền tệ",
       "amount": "Ngân sách ngày lớn nhất",
       "addRow": "Thêm loại tiền tệ",

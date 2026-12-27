@@ -4,6 +4,7 @@ import { adsAttentionRelations } from "./ads-attention"
 import { adsChangeRelations } from "./ads-change"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
+import { adsCreateRelations } from "./ads-create"
 import { adsSavedViewRelations } from "./ads-saved-view"
 import { adsSettingsRelations } from "./ads-settings"
 import { adsTrackingLinkRelations } from "./ads-tracking-link"
@@ -405,6 +406,7 @@ export const relations = {
   ...adsAttentionRelations,
   ...adsTrackingLinkRelations,
   ...adsChangeRelations,
+  ...adsCreateRelations,
   ...adsSavedViewRelations,
   ...adsViewPreferenceRelations,
   ...googleAdsSettingsRelations,

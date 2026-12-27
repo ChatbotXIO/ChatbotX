@@ -5024,7 +5024,10 @@
         "providerRejected": "a rede recusou a alteração",
         "providerUnavailable": "a rede não responde",
         "writeUnconfirmed": "a rede não confirmou a alteração",
-        "readBackFailed": "não foi possível verificar o novo estado"
+        "readBackFailed": "não foi possível verificar o novo estado",
+        "confirmSpendRequired": "Isto ativaria uma despesa diária muito superior ao habitual, por isso não foi ativado. Confirme primeiro a despesa.",
+        "aboveMaximum": "Ativá-lo ultrapassaria o limite diário que o seu workspace permite, por isso não foi ativado.",
+        "maximumUnverifiable": "Não conseguimos saber se isto fica dentro do limite diário do seu workspace, por isso não foi ativado."
       },
       "bulk": {
         "label": "Linhas selecionadas",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Limites de gastos",
-      "description": "Protege as alterações de orçamento feitas no separador Campanhas, pela API ou por um agente. Os anúncios criados nos assistentes de anúncios não são verificados com estes limites.",
+      "description": "Protege as alterações de orçamento feitas no separador Campanhas, pela API ou por um agente, e a ativação ou publicação de anúncios pelos assistentes de anúncios.",
       "ratioLabel": "Avisar quando um orçamento subir mais do que (vezes)",
       "ratioHint": "Um novo orçamento acima deste número de vezes o atual, ou o de há 24 horas, obriga a pessoa a escrever o novo valor para confirmar. Deixe vazio para usar o valor predefinido (2).",
       "maximumsLabel": "Maior orçamento diário por moeda",
-      "maximumsHint": "Ninguém pode ultrapassar um máximo ao alterar um orçamento, nem confirmando. Um orçamento vitalício é comparado por dia restante. Uma moeda sem linha não tem máximo. Os anúncios novos criados nos assistentes de anúncios não têm limite.",
+      "maximumsHint": "Ninguém consegue passar de um máximo, nem a confirmar. Um orçamento vitalício é comparado por dia restante. Os orçamentos que ativa ou publica são somados nas últimas 24 horas e comparados com o máximo, por isso vários pequenos também não passam. Uma moeda sem linha não tem máximo.",
       "currency": "Moeda",
       "amount": "Maior orçamento diário",
       "addRow": "Adicionar uma moeda",

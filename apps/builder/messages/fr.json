@@ -5024,7 +5024,10 @@
         "providerRejected": "le réseau a refusé la modification",
         "providerUnavailable": "le réseau ne répond pas",
         "writeUnconfirmed": "le réseau n'a pas confirmé la modification",
-        "readBackFailed": "le nouveau statut n'a pas pu être vérifié"
+        "readBackFailed": "le nouveau statut n'a pas pu être vérifié",
+        "confirmSpendRequired": "Cela activerait bien plus de dépenses quotidiennes que d'habitude, donc ce n'est pas activé. Confirmez d'abord la dépense.",
+        "aboveMaximum": "L'activer dépasserait la limite quotidienne autorisée par votre espace de travail, donc ce n'est pas activé.",
+        "maximumUnverifiable": "Nous ne pouvons pas savoir si cela reste dans la limite quotidienne de votre espace de travail, donc ce n'est pas activé."
       },
       "bulk": {
         "label": "Lignes sélectionnées",
@@ -5146,11 +5149,11 @@
     },
     "spendLimits": {
       "title": "Limites de dépenses",
-      "description": "Protège les changements de budget faits depuis l'onglet Campagnes, par l'API ou par un agent. Les publicités créées dans les assistants de création ne sont pas vérifiées par rapport à ces limites.",
+      "description": "Protège les changements de budget faits depuis l'onglet Campagnes, via l'API ou par un agent, ainsi que l'activation et la publication d'annonces depuis les assistants d'annonces.",
       "ratioLabel": "Avertir quand un budget augmente de plus de (fois)",
       "ratioHint": "Un nouveau budget supérieur à ce multiple du budget actuel, ou de celui d'il y a 24 heures, oblige la personne à saisir le nouveau montant pour confirmer. Laissez vide pour la valeur par défaut (2).",
       "maximumsLabel": "Budget quotidien maximal par devise",
-      "maximumsHint": "Personne ne peut dépasser un maximum en modifiant un budget, même en confirmant. Un budget total est comparé par jour restant. Une devise sans ligne n'a pas de maximum. Les nouvelles publicités créées dans les assistants de création ne sont pas limitées.",
+      "maximumsHint": "Personne ne peut dépasser un maximum, même en confirmant. Un budget à vie est comparé par jour restant. Les budgets que vous activez ou publiez sont additionnés sur les dernières 24 heures et comparés au maximum : beaucoup de petits budgets ne peuvent donc pas le contourner. Une devise sans ligne n'a pas de maximum.",
       "currency": "Devise",
       "amount": "Budget quotidien maximal",
       "addRow": "Ajouter une devise",

@@ -1,5 +1,6 @@
 import { adsAttentionService } from "@chatbotx.io/business/ads-attention"
 import { redriveStalePendingAdsConversionEvents } from "@chatbotx.io/business/ads-conversion/pending-redrive"
+import { dispatchDueCreateRequests } from "@chatbotx.io/business/ads-create"
 import {
   purgeExpiredAdsChanges,
   recoverAdsChangeRequests,
@@ -51,6 +52,7 @@ const runByJob = {
     runIndependentSteps(log, "ads sync maintenance", adsMaintenanceSteps),
   [ScheduleJobData.adsChangeRecovery]: () => recoverAdsChangeRequests(),
   [ScheduleJobData.adsChangeRetention]: () => purgeExpiredAdsChanges(),
+  [ScheduleJobData.adsCreateDispatch]: () => dispatchDueCreateRequests(),
   [ScheduleJobData.adsAttentionScan]: () => adsAttentionService.scanHealth(),
   [ScheduleJobData.adsAttentionWebhookDispatch]: () =>
     adsAttentionService.dispatchWebhooks(),

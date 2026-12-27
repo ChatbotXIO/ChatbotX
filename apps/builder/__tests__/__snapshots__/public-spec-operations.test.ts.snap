@@ -159,6 +159,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getCreateRequest",
+    "path": "/v1/ads/create-requests/{requestId}",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getDailyPerformanceReport",
     "path": "/v1/ads/reports/daily-performance",
   },
@@ -336,6 +341,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.referralStats",
     "path": "/v1/ads/referral-stats",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.removeCreatedParts",
+    "path": "/v1/ads/create-requests/{requestId}/remove-parts",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.resumeCreate",
+    "path": "/v1/ads/create-requests/{requestId}/resume",
   },
   {
     "method": "POST",

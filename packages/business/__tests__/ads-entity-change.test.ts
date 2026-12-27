@@ -25,6 +25,15 @@ const meta = vi.hoisted(() => ({
   saveRails: vi.fn(),
 }))
 
+// The 24-hour ledger of a raise is covered on a real database in integration/ads-activation-guard-db.test.ts.
+vi.mock("../src/ads-entity-management/activation", () => ({
+  checkRaise: async () => null,
+  countRaise: async () => ({
+    kind: "counted",
+    guard: { kind: "proceed", counted: [] },
+  }),
+  settleActivation: async () => undefined,
+}))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))

@@ -80,6 +80,7 @@
     "./repositories/ai-file-embedding-id": "./src/repositories/ai-file-embedding/embedding-id.ts",
     "./repositories/ads-ad-ownership": "./src/repositories/ads-ad-ownership/index.ts",
     "./repositories/ads-change": "./src/repositories/ads-change/index.ts",
+    "./repositories/ads-create": "./src/repositories/ads-create/index.ts",
     "./repositories/ads-saved-view": "./src/repositories/ads-saved-view/index.ts",
     "./repositories/ads-settings": "./src/repositories/ads-settings/index.ts",
     "./repositories/ads-tracking-link": "./src/repositories/ads-tracking-link/index.ts",

@@ -341,6 +341,10 @@ export const operationIdParamsSchema = z.object({
   operationId: zodBigintAsString(),
 })
 
+export const publishOperationParamsSchema = operationIdParamsSchema.extend({
+  confirmSpend: z.boolean().optional(),
+})
+
 // Video uploads are still materialized in builder memory (base64-in-JSON, at
 // wizard time), so bound the payload and pin the MIME allowlist to prevent
 // memory exhaustion / arbitrary content type. base64 length ≈ bytes * 4/3, so
