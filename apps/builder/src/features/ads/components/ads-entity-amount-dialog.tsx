@@ -330,7 +330,8 @@ export function AdsEntityAmountDialog({
     if (step.name === "done") {
       return (
         <>
-          {step.result.outcome === "rejected" ? (
+          {step.result.outcome === "rejected" &&
+          step.result.code !== "approvalRequired" ? (
             <Button
               onClick={() => setStep({ name: "edit" })}
               type="button"

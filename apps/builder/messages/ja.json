@@ -5482,6 +5482,7 @@
       "expires": "{date} に期限切れ",
       "approve": "承認",
       "approveConfirm": "承認して支出を確認",
+      "spendConfirmNeeded": "この増額は通常の1日の支出を大きく上回っています。内容を確認してから「承認して支出を確認」を選んで適用してください。",
       "reject": "却下",
       "withdraw": "取り下げ",
       "applied": "承認して適用しました",

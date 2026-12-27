@@ -95,6 +95,9 @@ function StagedChangeRow({
       toast.error(
         t("ads.approvals.failed", { reason: reasonOf(answer.resultCode) }),
       )
+    } else if (answer.resultCode === "confirmSpendRequired") {
+      // Not a failure: the change waits for the approver's spend confirmation (the button now says so).
+      toast.warning(t("ads.approvals.spendConfirmNeeded"))
     } else {
       toast.error(
         t("ads.approvals.notYet", { reason: reasonOf(answer.resultCode) }),

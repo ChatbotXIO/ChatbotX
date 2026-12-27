@@ -5482,6 +5482,7 @@
       "expires": "Udløber {date}",
       "approve": "Godkend",
       "approveConfirm": "Godkend og bekræft forbruget",
+      "spendConfirmNeeded": "Denne stigning ligger langt over det normale daglige forbrug. Kontrollér den, og vælg derefter “Godkend og bekræft forbruget” for at anvende den.",
       "reject": "Afvis",
       "withdraw": "Træk tilbage",
       "applied": "Godkendt og anvendt",

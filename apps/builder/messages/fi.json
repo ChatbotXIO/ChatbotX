@@ -5482,6 +5482,7 @@
       "expires": "Vanhenee {date}",
       "approve": "Hyväksy",
       "approveConfirm": "Hyväksy ja vahvista kulutus",
+      "spendConfirmNeeded": "Tämä korotus on selvästi tavallista päivittäistä kulutusta suurempi. Tarkista se ja valitse sitten ”Hyväksy ja vahvista kulutus” ottaaksesi sen käyttöön.",
       "reject": "Hylkää",
       "withdraw": "Peruuta ehdotus",
       "applied": "Hyväksytty ja otettu käyttöön",

@@ -5729,6 +5729,7 @@
       "expires": "Son geçerlilik: {date}",
       "approve": "Onayla",
       "approveConfirm": "Onayla ve harcamayı doğrula",
+      "spendConfirmNeeded": "Bu artış olağan günlük harcamanın çok üzerinde. Kontrol edin, ardından uygulamak için “Onayla ve harcamayı doğrula” seçeneğini seçin.",
       "reject": "Reddet",
       "withdraw": "Geri çek",
       "applied": "Onaylandı ve uygulandı",

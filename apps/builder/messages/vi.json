@@ -5771,6 +5771,7 @@
       "expires": "Hết hạn {date}",
       "approve": "Phê duyệt",
       "approveConfirm": "Phê duyệt và xác nhận chi tiêu",
+      "spendConfirmNeeded": "Mức tăng này cao hơn nhiều so với chi tiêu thường ngày. Hãy kiểm tra lại, rồi chọn “Phê duyệt và xác nhận chi tiêu” để áp dụng.",
       "reject": "Từ chối",
       "withdraw": "Rút lại",
       "applied": "Đã phê duyệt và áp dụng",

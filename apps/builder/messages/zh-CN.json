@@ -1647,6 +1647,7 @@
       "expires": "{date} 到期",
       "approve": "批准",
       "approveConfirm": "批准并确认花费",
+      "spendConfirmNeeded": "此次提高远高于平常的每日花费。请先检查，然后选择“批准并确认花费”以应用。",
       "reject": "拒绝",
       "withdraw": "撤回",
       "applied": "已批准并应用",

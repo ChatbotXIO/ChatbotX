@@ -3800,6 +3800,7 @@
       "expires": "Går ut {date}",
       "approve": "Godkänn",
       "approveConfirm": "Godkänn och bekräfta utgiften",
+      "spendConfirmNeeded": "Den här höjningen ligger långt över den vanliga dagliga kostnaden. Kontrollera den och välj sedan ”Godkänn och bekräfta utgiften” för att tillämpa den.",
       "reject": "Avslå",
       "withdraw": "Dra tillbaka",
       "applied": "Godkänd och tillämpad",

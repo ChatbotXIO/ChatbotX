@@ -163,13 +163,14 @@ export function AdsEntityBulkEditDialog({
         step.results.filter((result) => outcomes.includes(result.outcome))
           .length
       const unknown = countOf("unverified")
+      const notSaved = countOf("rejected", "unchanged")
       return (
-        <div className="flex flex-col gap-3" role="status">
+        <div className="flex min-w-0 flex-col gap-3" role="status">
           <p className="text-sm">
             {t("ads.entity.bulkEdit.saved", { count: countOf("updated") })}{" "}
-            {t("ads.entity.bulkEdit.notSaved", {
-              count: countOf("rejected", "unchanged"),
-            })}{" "}
+            {notSaved > 0
+              ? `${t("ads.entity.bulkEdit.notSaved", { count: notSaved })} `
+              : ""}
             {unknown > 0
               ? t("ads.entity.bulkEdit.unverified", { count: unknown })
               : ""}
@@ -184,7 +185,7 @@ export function AdsEntityBulkEditDialog({
     const { preview } = step
     const skipped = preview.rows.length - preview.applicable.length
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         {leftOut > 0 ? (
           <p className="text-muted-foreground text-xs">
             {t("ads.entity.bulkEdit.notMeta", { count: leftOut })}

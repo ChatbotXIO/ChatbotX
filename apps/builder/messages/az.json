@@ -6467,6 +6467,7 @@
       "expires": "Bitmə tarixi: {date}",
       "approve": "Təsdiqlə",
       "approveConfirm": "Təsdiqlə və xərci təsdiq et",
+      "spendConfirmNeeded": "Bu artım adi gündəlik xərcdən xeyli yüksəkdir. Yoxlayın, sonra tətbiq etmək üçün “Təsdiqlə və xərci təsdiq et” seçin.",
       "reject": "Rədd et",
       "withdraw": "Geri çək",
       "applied": "Təsdiqləndi və tətbiq edildi",

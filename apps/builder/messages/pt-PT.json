@@ -5482,6 +5482,7 @@
       "expires": "Expira em {date}",
       "approve": "Aprovar",
       "approveConfirm": "Aprovar e confirmar o gasto",
+      "spendConfirmNeeded": "Este aumento está muito acima do gasto diário habitual. Verifique-o e depois escolha “Aprovar e confirmar o gasto” para o aplicar.",
       "reject": "Rejeitar",
       "withdraw": "Retirar",
       "applied": "Aprovado e aplicado",

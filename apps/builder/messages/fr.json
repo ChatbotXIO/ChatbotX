@@ -5482,6 +5482,7 @@
       "expires": "Expire le {date}",
       "approve": "Approuver",
       "approveConfirm": "Approuver et confirmer la dépense",
+      "spendConfirmNeeded": "Cette hausse dépasse largement les dépenses quotidiennes habituelles. Vérifiez-la, puis choisissez « Approuver et confirmer la dépense » pour l’appliquer.",
       "reject": "Refuser",
       "withdraw": "Retirer",
       "applied": "Approuvée et appliquée",

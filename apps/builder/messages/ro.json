@@ -2279,6 +2279,7 @@
       "expires": "Expiră pe {date}",
       "approve": "Aprobă",
       "approveConfirm": "Aprobă și confirmă cheltuiala",
+      "spendConfirmNeeded": "Această creștere este mult peste cheltuiala zilnică obișnuită. Verifică-o, apoi alege „Aprobă și confirmă cheltuiala” pentru a o aplica.",
       "reject": "Respinge",
       "withdraw": "Retrage",
       "applied": "Aprobată și aplicată",

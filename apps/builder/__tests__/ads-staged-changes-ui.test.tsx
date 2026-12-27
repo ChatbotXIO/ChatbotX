@@ -220,6 +220,25 @@ describe("approvals UI", () => {
     })
   })
 
+  test("the first approve of a raise the spend guard holds asks for the confirmation, not an error", async () => {
+    state.list = { data: { items: [staged()] }, isError: false }
+    state.decide.mockResolvedValue({
+      id: "1",
+      state: "pending",
+      result: null,
+      resultCode: "confirmSpendRequired",
+      refused: null,
+    })
+
+    await renderList()
+    await click("ads.approvals.approve")
+
+    expect(state.toastWarning).toHaveBeenCalledWith(
+      "ads.approvals.spendConfirmNeeded",
+    )
+    expect(state.toastError).not.toHaveBeenCalled()
+  })
+
   test("a write that only partly went through is not announced as a success", async () => {
     state.list = { data: { items: [staged()] }, isError: false }
     state.decide.mockResolvedValue({

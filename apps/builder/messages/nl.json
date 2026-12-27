@@ -5482,6 +5482,7 @@
       "expires": "Verloopt op {date}",
       "approve": "Goedkeuren",
       "approveConfirm": "Goedkeuren en de uitgaven bevestigen",
+      "spendConfirmNeeded": "Deze verhoging ligt ver boven de gebruikelijke dagelijkse uitgaven. Controleer hem en kies daarna “Goedkeuren en de uitgaven bevestigen” om hem toe te passen.",
       "reject": "Afwijzen",
       "withdraw": "Intrekken",
       "applied": "Goedgekeurd en toegepast",

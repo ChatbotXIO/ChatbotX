@@ -5482,6 +5482,7 @@
       "expires": "Läuft ab am {date}",
       "approve": "Freigeben",
       "approveConfirm": "Freigeben und Ausgaben bestätigen",
+      "spendConfirmNeeded": "Diese Erhöhung liegt weit über den üblichen täglichen Ausgaben. Prüfe sie und wähle dann „Freigeben und Ausgaben bestätigen“, um sie anzuwenden.",
       "reject": "Ablehnen",
       "withdraw": "Zurückziehen",
       "applied": "Freigegeben und angewendet",

@@ -6085,6 +6085,7 @@
       "expires": "{date} 到期",
       "approve": "核准",
       "approveConfirm": "核准並確認花費",
+      "spendConfirmNeeded": "此次提高遠高於平常的每日花費。請先檢查，然後選擇「核准並確認花費」以套用。",
       "reject": "拒絕",
       "withdraw": "撤回",
       "applied": "已核准並套用",

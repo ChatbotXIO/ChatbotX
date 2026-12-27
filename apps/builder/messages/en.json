@@ -6467,6 +6467,7 @@
       "expires": "Expires {date}",
       "approve": "Approve",
       "approveConfirm": "Approve and confirm the spend",
+      "spendConfirmNeeded": "This raise is far above the usual daily spend. Check it, then choose “Approve and confirm the spend” to apply it.",
       "reject": "Reject",
       "withdraw": "Withdraw",
       "applied": "Approved and applied",

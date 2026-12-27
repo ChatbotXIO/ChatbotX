@@ -5482,6 +5482,7 @@
       "expires": "Kedaluwarsa {date}",
       "approve": "Setujui",
       "approveConfirm": "Setujui dan konfirmasi pengeluaran",
+      "spendConfirmNeeded": "Kenaikan ini jauh di atas pengeluaran harian biasa. Periksa, lalu pilih “Setujui dan konfirmasi pengeluaran” untuk menerapkannya.",
       "reject": "Tolak",
       "withdraw": "Tarik kembali",
       "applied": "Disetujui dan diterapkan",
