@@ -3,6 +3,7 @@ import { notFoundException } from "@chatbotx.io/business/errors"
 import { webhookSigningSecretService } from "@chatbotx.io/business/webhook/signing-secret"
 import z from "zod"
 import { bulkUpdateIdsRequest } from "@/features/common/schema"
+import { documentConditionDiscriminator } from "@/features/conditions/lib/openapi"
 import {
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
@@ -32,7 +33,10 @@ import {
   webhookDeliveryPath,
   webhookSigningSecretResponse,
 } from "../schema/delivery"
-import { webhookConditionSchema } from "../schema/messages-condition"
+import {
+  webhookConditionSchema,
+  webhookConditionsInput,
+} from "../schema/messages-condition"
 import {
   createdWebhookResource,
   publicWebhookResource,
@@ -41,6 +45,8 @@ import {
 import { updateWebhookSettingsRequest } from "../schema/update-webhook-schema"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("integrations")
+
+documentConditionDiscriminator(webhookConditionSchema)
 
 // Only a full-access token (the API analogue of a workspace admin) may read or
 // rotate the signing secret, read a delivery body (customer message content),
@@ -57,7 +63,11 @@ const webhookConditionResource = z.object({
   type: z.string(),
   sourceId: z.string().nullable(),
   operator: z.string().nullable(),
-  value: z.unknown(),
+  value: z
+    .unknown()
+    .describe(
+      "Settings of the condition; its shape depends on `type` (the same as in `webhooks.create`). For `messages`: `{ events, inboxScope, inboxIds }`.",
+    ),
 })
 
 const webhookWithConditionsResource = publicWebhookResource.extend({
@@ -112,10 +122,7 @@ export const webhooksPublicRouter = {
           .describe(
             "URL to receive HTTP POST requests when a matching event occurs.",
           ),
-        conditions: z
-          .array(webhookConditionSchema)
-          .min(1)
-          .describe("Event conditions that trigger this webhook."),
+        conditions: webhookConditionsInput,
       }),
     )
     .output(createdWebhookResource)
@@ -168,10 +175,7 @@ export const webhooksPublicRouter = {
           .describe(
             "URL to receive HTTP POST requests when a matching event occurs. Must be a public address.",
           ),
-        conditions: z
-          .array(webhookConditionSchema)
-          .min(1)
-          .describe("Event conditions that trigger this webhook."),
+        conditions: webhookConditionsInput,
       }),
     )
     .output(webhookWithConditionsResource)

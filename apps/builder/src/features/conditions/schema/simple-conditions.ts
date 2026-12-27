@@ -4,15 +4,12 @@ import {
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
 import z from "zod"
+import { CONDITION_ID_DESCRIPTION } from "./docs"
 
 // Simple conditions without additional fields
 const createSimpleCondition = (type: TriggerEventType) =>
   z.object({
-    id: zodBigintAsString()
-      .optional()
-      .describe(
-        "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-      ),
+    id: zodBigintAsString().optional().describe(CONDITION_ID_DESCRIPTION),
     type: z
       .literal(type)
       .describe(
@@ -78,11 +75,7 @@ export const callTranscribed = createSimpleCondition(
 // Conditions with sourceId
 const createConditionWithSourceId = (type: TriggerEventType) =>
   z.object({
-    id: zodBigintAsString()
-      .optional()
-      .describe(
-        "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-      ),
+    id: zodBigintAsString().optional().describe(CONDITION_ID_DESCRIPTION),
     type: z.literal(type).describe(`Condition type "${type}".`),
     sourceId: z
       .string()
@@ -104,11 +97,7 @@ export const unsubscribedFromSequence = createConditionWithSourceId(
 // omitted field, `null`, or the empty value a cleared picker produces).
 const createConditionWithOptionalProduct = (type: TriggerEventType) =>
   z.object({
-    id: zodBigintAsString()
-      .optional()
-      .describe(
-        "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-      ),
+    id: zodBigintAsString().optional().describe(CONDITION_ID_DESCRIPTION),
     type: z
       .literal(type)
       .describe(
@@ -142,11 +131,7 @@ export const productRemovedFromCart = createConditionWithOptionalProduct(
 
 /** A web shop cart got a product of a category (or of its sub-categories). */
 export const categoryAddedToCart = z.object({
-  id: zodBigintAsString()
-    .optional()
-    .describe(
-      "Existing condition id (numeric string) when keeping a condition returned by `triggers.get`; omit for a new condition.",
-    ),
+  id: zodBigintAsString().optional().describe(CONDITION_ID_DESCRIPTION),
   type: z
     .literal(triggerEventTypes.enum.categoryAddedToCart)
     .describe(

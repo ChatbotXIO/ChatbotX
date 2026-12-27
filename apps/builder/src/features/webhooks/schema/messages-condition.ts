@@ -5,26 +5,32 @@ import {
 } from "@chatbotx.io/database/partials"
 import z from "zod"
 import { allConditions } from "../../conditions/schema"
+import {
+  CONDITION_ID_DESCRIPTION,
+  describeConditionTypes,
+  messagesConditionDoc,
+  triggerConditionDocs,
+  withConditionDocs,
+} from "../../conditions/schema/docs"
 
 /**
  * The webhook-only condition for message events. It is not part of
  * `allConditions` (shared with triggers, which cannot listen to messages): only
  * the webhook schemas below accept it.
  */
-export const messagesCondition = z.object({
-  id: z
-    .string()
-    .optional()
-    .describe(
-      "Existing condition id (numeric string) when keeping the condition returned by `webhooks.get`; omit for a new one.",
+export const messagesCondition = withConditionDocs(
+  z.object({
+    id: z.string().optional().describe(CONDITION_ID_DESCRIPTION),
+    type: z
+      .literal(WEBHOOK_MESSAGES_CONDITION_TYPE)
+      .describe('Condition type "messages".'),
+    value: messagesConditionValueSchema.describe(
+      "Which message events to send (`events`) and from which inboxes (`inboxScope` + `inboxIds`). Pick the shape by `inboxScope`: `all` or `selected`.",
     ),
-  type: z
-    .literal(WEBHOOK_MESSAGES_CONDITION_TYPE)
-    .describe('Condition type "messages".'),
-  value: messagesConditionValueSchema.describe(
-    'Which message events to send and from which inboxes. `events`: one or more of "received" (a contact wrote), "sent" (a message left the workspace), "read" (the contact opened it) and "failed" (it did not arrive). `inboxScope`: "all" sends from every inbox, including inboxes connected later (`inboxIds` must be empty); "selected" sends only from the inboxes in `inboxIds` (ids from `inboxes.list`), never from ones connected later. A webhook has at most one messages condition.',
-  ),
-})
+  }),
+  WEBHOOK_MESSAGES_CONDITION_TYPE,
+  messagesConditionDoc,
+)
 type MessagesCondition = z.infer<typeof messagesCondition>
 
 export const defaultMessagesCondition = (): MessagesCondition => ({
@@ -36,7 +42,48 @@ export const defaultMessagesCondition = (): MessagesCondition => ({
   },
 })
 
-export const webhookConditionSchema = z.union([
-  ...Object.values(allConditions),
+/** Picks the condition by its `type`, as `conditionSchema` does for triggers. */
+export const webhookConditionSchema = z.discriminatedUnion("type", [
   messagesCondition,
+  ...Object.values(allConditions),
 ])
+
+const webhookConditionDocs = {
+  [WEBHOOK_MESSAGES_CONDITION_TYPE]: messagesConditionDoc,
+  ...triggerConditionDocs,
+}
+
+/** Ready-to-send `conditions` values the docs page shows as examples. */
+const webhookConditionsExamples = [
+  [
+    {
+      type: WEBHOOK_MESSAGES_CONDITION_TYPE,
+      value: { events: ["received"], inboxScope: "all", inboxIds: [] },
+    },
+  ],
+  [
+    {
+      type: WEBHOOK_MESSAGES_CONDITION_TYPE,
+      value: {
+        events: ["received", "sent"],
+        inboxScope: "selected",
+        inboxIds: ["123456789"],
+      },
+    },
+    { type: "newContact" },
+    { type: "tagApplied", sourceId: "987654321" },
+  ],
+]
+
+/** The public API's `conditions` field of `webhooks.create` and `webhooks.update`. */
+export const webhookConditionsInput = z
+  .array(webhookConditionSchema)
+  .min(1)
+  .meta({
+    description: describeConditionTypes(
+      "Events this webhook listens to: a delivery (HTTP POST with JSON) is sent whenever any of them happens. Each delivery's `event` field names what happened; system events also carry `contact_id` and `timestamp`.",
+      webhookConditionDocs,
+      { webhookEvents: true },
+    ),
+    examples: webhookConditionsExamples,
+  })

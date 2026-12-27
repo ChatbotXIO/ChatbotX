@@ -1,6 +1,10 @@
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
-import { allConditions } from "../../conditions/schema"
+import { conditionSchema } from "../../conditions/schema"
+import {
+  describeConditionTypes,
+  triggerConditionDocs,
+} from "../../conditions/schema/docs"
 import { allActions } from "../components/actions/schema"
 
 export const createTriggerSchema = z.object({
@@ -15,8 +19,13 @@ export type CreateTriggerSchema = z.infer<typeof createTriggerSchema>
 
 export const updateTriggerSchema = z.object({
   conditions: z
-    .array(z.union(Object.values(allConditions)))
-    .describe("Conditions that must all match for this trigger to fire."),
+    .array(conditionSchema)
+    .describe(
+      describeConditionTypes(
+        "Conditions that must all match for this trigger to fire.",
+        triggerConditionDocs,
+      ),
+    ),
   actions: z
     .array(z.union(Object.values(allActions)))
     .describe("Actions to run in order when this trigger fires."),
