@@ -1,4 +1,5 @@
 import type { MetadataPayload } from "@chatbotx.io/flow-config"
+import type { RateUsage } from "@chatbotx.io/utils/meta-usage"
 import type { SendFrom } from "@chatbotx.io/utils/send-from"
 import type { AuthValue, Oauth2AuthValue } from "./auth"
 import type { ConnectionProvider } from "./connection"
@@ -145,6 +146,13 @@ export type OutgoingSendResult = {
   }
   /** Number of discrete channel messages accepted by the provider. */
   sentCount: number
+  /**
+   * The worst budget reading over the provider calls of this send, read from
+   * the response headers. Only channels that report one set it (Messenger,
+   * Instagram); omitted when no response carried a reading. A failed send
+   * carries its reading on `ChannelError.rateUsage`.
+   */
+  rateUsage?: RateUsage
 }
 
 export type MessageHandlers<

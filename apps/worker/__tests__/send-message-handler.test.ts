@@ -83,6 +83,15 @@ vi.mock("../src/chat/handlers/account-send-blocked", () => ({
   reconcileAccountSendBlocked: mockReconcileAccountSendBlocked,
 }))
 
+// Feedback to the pacing state is covered in inbox-send-feedback.test.ts; here
+// the send must simply run through it unchanged.
+const mockWithInboxSendFeedback = vi.hoisted(() =>
+  vi.fn((_target: unknown, send: () => Promise<unknown>) => send()),
+)
+vi.mock("../src/chat/utils/inbox-send-feedback", () => ({
+  withInboxSendFeedback: mockWithInboxSendFeedback,
+}))
+
 const mockLikeIsLatest = vi.hoisted(() => vi.fn())
 const mockChargeCommentActionOnce = vi.hoisted(() => vi.fn())
 const mockSerializeLike = vi.hoisted(() => vi.fn())
@@ -316,6 +325,22 @@ describe("chat send-message handlers", () => {
         records: [{ contactId: "contact-1", deliveredAt: expect.any(Date) }],
         workspaceId: "ws-1",
       })
+    })
+
+    test("runs the provider call through the inbox send feedback, which sees the inbox it goes to", async () => {
+      mockAllIntegrations.messenger = { deliveryReceipts: false }
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: textMessage(),
+      })
+
+      expect(mockWithInboxSendFeedback).toHaveBeenCalledTimes(1)
+      expect(mockWithInboxSendFeedback).toHaveBeenCalledWith(
+        contactInbox,
+        expect.any(Function),
+      )
     })
 
     test("records nothing when the channel accepted no message (sentCount 0)", async () => {
@@ -2047,6 +2072,21 @@ describe("chat send-message handlers", () => {
         expect(mockRecordStoredWebhookEvent).toHaveBeenCalledWith(
           expect.objectContaining({ messageId: "msg-1", createdAt }),
           { event: "sent" },
+        )
+      })
+
+      test("runs the provider call through the inbox send feedback, which sees the inbox it goes to", async () => {
+        await flowSend()
+
+        expect(mockWithInboxSendFeedback).toHaveBeenCalledTimes(1)
+        expect(mockWithInboxSendFeedback).toHaveBeenCalledWith(
+          contactInbox,
+          expect.any(Function),
+        )
+        expect(mockRunChannelHandler).toHaveBeenCalledWith(
+          "message",
+          "sendFlowStep",
+          expect.anything(),
         )
       })
 

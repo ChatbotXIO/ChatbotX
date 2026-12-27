@@ -71,6 +71,7 @@ import {
 import { sanitizeUnresolvedReferences } from "../template/reference-sanitizer"
 import { withTemplateLockedTransaction } from "../template/template-resource-locks"
 import {
+  countStartNodeSteps,
   type FlowWithNodeVersions,
   filterFlowsByStartStepType,
   filterFlowsByTemplateIds,
@@ -425,6 +426,18 @@ class FlowService extends BaseService {
     flowId: string
   }) {
     return await flowRepository.findActiveCurrentVersionNodes(input)
+  }
+
+  /**
+   * How many messages one recipient costs when `flowId` starts (see
+   * `countStartNodeSteps`); 1 for a flow that is missing, inactive or not
+   * published. One query.
+   */
+  async estimateStartNodeMessages(input: {
+    workspaceId: string
+    flowId: string
+  }): Promise<number> {
+    return countStartNodeSteps(await this.findActiveCurrentVersionNodes(input))
   }
 
   /**

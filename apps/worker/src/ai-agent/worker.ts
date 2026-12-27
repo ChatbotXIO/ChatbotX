@@ -115,7 +115,7 @@ function startAIAgentWorker() {
                 job,
                 token,
                 () => processPendingEmbedding(jobData.data),
-                isPlatformBusy,
+                { isContention: isPlatformBusy },
               )
               return
             case AIJobAction.summarizeConversation:
@@ -133,7 +133,7 @@ function startAIAgentWorker() {
                     jobData.data,
                     isFinalAttempt(job),
                   ),
-                isPlatformBusy,
+                { isContention: isPlatformBusy },
               )
               return
             case AIJobAction.processAutomatedResponse:

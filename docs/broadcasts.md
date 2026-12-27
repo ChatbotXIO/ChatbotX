@@ -139,3 +139,79 @@ builder shows a red line under the status.
   fields. The resume dialog shows a warning (reason, page, provider error) with a
   "continue anyway" button; the public `resume` does not block. If the page is
   still blocked the first message fails and the broadcast stops again.
+
+## Send speed
+
+`sendRatePerMinute` (default 500, max 1000) is a number of **recipients** per
+minute, not messages: a flow with several messages sends more messages than
+recipients. Each Page or number is additionally capped, so the real rate can be
+lower than the configured one.
+
+- **Spreading per inbox.** Every minute the worker splits a broadcast's rate
+  across the inboxes (Pages, numbers) it still has recipients for and books each
+  recipient a send time on its inbox. An inbox with nothing left hands its share
+  to the others and is remembered as drained for the run (a Redis set that
+  expires; if it cannot be read every inbox is read). Only connected inboxes
+  take part; recipients on a disconnected inbox are settled like any other
+  recipient outside the inboxes. Several broadcasts on one inbox add up and
+  share the cap.
+- **Many inboxes.** A tick works at most 16 inboxes
+  (`INBOX_SEND_MAX_LANES_PER_TICK`), a window over them that moves on each
+  minute, so every inbox gets its turn and one tick stays cheap in a workspace
+  with hundreds of inboxes; the broadcast is not complete while an inbox has not
+  been seen drained. Inboxes known to hold recipients (read from the head of the
+  pending list) get the lanes first, and a few lanes always rotate over the
+  rest, so holders that cannot send (paused, full) never starve the others. Each
+  scoped read has a statement timeout (250 ms for an inbox not known to hold
+  recipients, 2 s otherwise); on timeout the inbox is neither sent nor drained
+  that tick and is tried again. Only an exact empty read marks an inbox drained.
+  A paused or full inbox with nothing pending is settled with a one-row read.
+- **Per-channel cap.** Messenger and Instagram start at 40 messages per second per
+  Page, WhatsApp at 80 per number (`inbox-send-pacing.ts` in
+  `packages/database/src/partials`). The cap adapts (AIMD): it drops when Meta's
+  usage headers or a rate-limit error (`#613`) say the account is close to its
+  limit, and climbs back slowly while sends are healthy. It never exceeds the
+  starting value.
+- **Send-time gate.** A broadcast job asks for a free slot when it starts. If
+  none is free it waits (BullMQ delayed) until its slot instead of sending, so a
+  backlog that became due after a worker outage drains at the cap with no burst.
+- **In-flight window.** Each inbox has at most about 70 seconds of sends queued;
+  the rest of the audience stays pending in the database and is booked on a later
+  minute. A queued job's place is checked 15 minutes after its planned start:
+  while the job is still queued or running (a send outage) the place is renewed,
+  so the backlog does not grow; only the places of finished or missing jobs are
+  freed. The check is bounded per inbox and per broadcast each minute, and an
+  inbox's ledger is forgotten only after a day with no activity, so a later
+  broadcast still sees the jobs of an earlier one.
+- **Chat worker outage.** The flow job waits `CHAT_JOB_WAIT_TIMEOUT_MS` for each
+  chat step, then moves on. A broadcast step still queued past that wait is gated
+  like a send (steps on time are not), so the backlog drains at the cap when the
+  chat worker returns.
+- **A paused or full inbox with no recipients left** does not keep the broadcast
+  open: when only such inboxes remain, one existence read each settles them.
+- **Stop and resume.** A job that was queued when the broadcast was stopped
+  re-arms its recipient (`sent = false`) so Resume sends it. That reset only
+  happens while the broadcast still cannot send, and it locks the broadcast row
+  (`FOR SHARE`) in the same statement, so a Resume (which updates that row)
+  waits for it, and a Resume that already committed turns it into a no-op; the
+  job then goes on and sends under the new run (unless the recipient already
+  failed, which stays failed). To keep a quick stop, resume, stop from
+  interleaving with the jobs the first stop left queued, a broadcast's status
+  changes (stop, resume, move to draft) are refused for 5 seconds after the
+  previous one (`BROADCAST_STATE_CHANGE_COOLDOWN_MS`, a `SET NX PX` mark in the
+  cache Redis taken before the change and given back if it fails; the change
+  is allowed when Redis is down). The API and the app both go through the same
+  service, so both get it: the public API answers 400
+  `broadcastStateChangeCooldown` (see `docs/developer/workspace-api-tokens.md`).
+- **No retry for `#613` on a broadcast send.** The failure is final for that
+  recipient; retrying only deepens the overload. Live (non-broadcast) traffic -
+  inbox replies, flows, sequences - is never gated and keeps its normal retries.
+- **State lives in the Redis cache role** (the same one used for other caches).
+  If it is evicted or restarted the cap resets to its start, at most one small
+  burst follows and the in-flight backlog may grow by one window. A send is never
+  duplicated, and a Redis error makes the planner hand off nothing for that tick
+  instead of guessing.
+- Emergency off switch: `BROADCAST_SPREAD_SENDS=false` on the worker. New
+  hand-offs are then sent at once, with no booking, gate or in-flight cap. Jobs
+  already queued with a claim still finish under the gate, `#613` on a broadcast
+  send is still final, and send feedback still updates the cap state.

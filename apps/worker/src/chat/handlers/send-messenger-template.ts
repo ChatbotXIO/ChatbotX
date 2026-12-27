@@ -20,6 +20,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
+  BROADCAST_PAYLOAD_TYPE,
   type ButtonStepProps,
   buttonStepDefaultFn,
   buttonTypes,
@@ -218,6 +219,7 @@ export async function processMessengerTemplate(
     sentByUserId,
     sendFrom,
   } = params
+  const isBroadcastSend = metadata?.type === BROADCAST_PAYLOAD_TYPE
   const isBulkOutbound = isBulkOutboundMetadata(
     metadata,
     isBulkBroadcast || broadcastId !== undefined,
@@ -456,6 +458,7 @@ export async function processMessengerTemplate(
       error,
       channel: contactInbox.channel,
       willRetryOnThrow,
+      isBroadcast: isBroadcastSend,
     })
 
     await emit(messageEventTypeSchema.enum["message:failed"], {
@@ -506,6 +509,7 @@ export async function sendMessengerTemplateMessage(
     contactInbox,
     metadata,
   } = data
+  const isBroadcastSend = metadata?.type === BROADCAST_PAYLOAD_TYPE
 
   if (
     checkReviewChatJob({
@@ -562,6 +566,7 @@ export async function sendMessengerTemplateMessage(
           error,
           channel: contactInbox.channel,
           willRetryOnThrow,
+          isBroadcast: isBroadcastSend,
         }),
       })
       throw error
@@ -652,7 +657,11 @@ export async function sendMessengerTemplateMessage(
       },
       "Error sending Messenger template message for broadcast",
     )
-    if (shouldSuppressRetryableChannelError(error, contactInbox.channel)) {
+    if (
+      shouldSuppressRetryableChannelError(error, contactInbox.channel, {
+        isBroadcast: isBroadcastSend,
+      })
+    ) {
       return
     }
     throw error

@@ -34,6 +34,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
+  BROADCAST_PAYLOAD_TYPE,
   isBulkOutboundMetadata,
   type MetadataPayload,
   messageEventTypeSchema,
@@ -84,6 +85,7 @@ import {
 } from "../../services/integrations"
 import { assertChannelPostStillSendable } from "../utils/channel-post-send-check"
 import { runWithCommentHelper } from "../utils/comment-helper-auth"
+import { withInboxSendFeedback } from "../utils/inbox-send-feedback"
 import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
@@ -408,6 +410,7 @@ export async function sendMessageToChannel(
     isBulkBroadcast,
     sendFrom,
   } = data
+  const isBroadcastSend = metadata?.type === BROADCAST_PAYLOAD_TYPE
   const isBulkOutbound =
     isBulkOutboundMetadata(metadata, isBulkBroadcast) ||
     isBulkOutboundMetadata(message.contentAttributes?.metadata, isBulkBroadcast)
@@ -595,10 +598,12 @@ export async function sendMessageToChannel(
           channelPostId: sourceChannelPostId,
         },
         send: () =>
-          integration.runChannelHandler(
-            "comment",
-            "sendPrivateReply",
-            handlerData,
+          withInboxSendFeedback(contactInbox, () =>
+            integration.runChannelHandler(
+              "comment",
+              "sendPrivateReply",
+              handlerData,
+            ),
           ),
       })
     } else if (isComment) {
@@ -614,16 +619,16 @@ export async function sendMessageToChannel(
           : "manual",
         ctx,
         send: (sendCtx) =>
-          integration.runChannelHandler("comment", "sendComment", {
-            ...handlerData,
-            ctx: sendCtx,
-          }),
+          withInboxSendFeedback(contactInbox, () =>
+            integration.runChannelHandler("comment", "sendComment", {
+              ...handlerData,
+              ctx: sendCtx,
+            }),
+          ),
       })
     } else {
-      result = await integration.runChannelHandler(
-        "message",
-        "sendMessage",
-        handlerData,
+      result = await withInboxSendFeedback(contactInbox, () =>
+        integration.runChannelHandler("message", "sendMessage", handlerData),
       )
     }
 
@@ -884,6 +889,7 @@ export async function sendMessageToChannel(
         error,
         channel: contactInbox.channel,
         willRetryOnThrow,
+        isBroadcast: isBroadcastSend,
       })
     // The snapshot is taken before `settleFailedOutgoingMessage` deletes the row.
     // An accepted send never produces `message_failed` (a throw after dispatch is bookkeeping).
@@ -938,7 +944,9 @@ export async function sendMessageToChannel(
     }
     if (
       isReconciledSendError ||
-      shouldSuppressRetryableChannelError(error, contactInbox.channel)
+      shouldSuppressRetryableChannelError(error, contactInbox.channel, {
+        isBroadcast: isBroadcastSend,
+      })
     ) {
       return { messageIds: [], sentCount: 0 }
     }
@@ -2070,32 +2078,34 @@ export async function sendFlowStepToChannel({
         channelPostId: commentAnchor?.channelPostId,
       },
       send: () =>
-        integration.runChannelHandler("message", "sendFlowStep", {
-          ctx,
-          data: {
-            contact: {
-              ...dispatchContactInbox,
-              sourceConversationId: resolveSourceConversationId(
-                conversation,
-                contactInbox.channel,
-              ),
+        withInboxSendFeedback(contactInbox, () =>
+          integration.runChannelHandler("message", "sendFlowStep", {
+            ctx,
+            data: {
+              contact: {
+                ...dispatchContactInbox,
+                sourceConversationId: resolveSourceConversationId(
+                  conversation,
+                  contactInbox.channel,
+                ),
+              },
+              flowId,
+              flowVersionId,
+              step: resolvedStep,
+              productMessage,
+              quickReplies,
+              metadata,
+              richResponse,
+              sendFrom,
+              commentAnchor,
+              emailThread,
+              ...voiceAnswerHints(conversation, contactInbox, {
+                stepQuestion,
+                precedesStepQuestion,
+              }),
             },
-            flowId,
-            flowVersionId,
-            step: resolvedStep,
-            productMessage,
-            quickReplies,
-            metadata,
-            richResponse,
-            sendFrom,
-            commentAnchor,
-            emailThread,
-            ...voiceAnswerHints(conversation, contactInbox, {
-              stepQuestion,
-              precedesStepQuestion,
-            }),
-          },
-        }),
+          }),
+        ),
     })
   } catch (error) {
     // A hung-up voice caller is not a rejected send; the caller settles it.

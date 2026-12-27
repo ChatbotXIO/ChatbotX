@@ -96,6 +96,37 @@ describe("deferSendWhileAccountReconnecting", () => {
     ).rejects.toBeInstanceOf(DelayedError)
   })
 
+  test("parks made by the broadcast pacing gate do not spend the reconnect budget", async () => {
+    mocks.resolveSendDecision.mockResolvedValue("defer")
+    const paced = CONNECTION_SEND_DEFERRAL_POLICY.maxDeferrals + 1
+    const templateJob = (paceDeferrals?: number) =>
+      buildJob(
+        {
+          type: "sendMessengerTemplateMessage",
+          data: {
+            contactInbox: { inboxId: "i-2" },
+            metadata: {
+              type: "broadcast",
+              inboxId: "i-2",
+              channel: "messenger",
+              ...(paceDeferrals === undefined ? {} : { paceDeferrals }),
+            },
+          },
+        },
+        { attemptsStarted: paced + 1, attemptsMade: 0 },
+      )
+
+    // Counted in attemptsStarted alone, those parks look like a spent budget.
+    await expect(
+      deferSendWhileAccountReconnecting(templateJob(), "token"),
+    ).resolves.toBeUndefined()
+
+    // Known to be the pacing gate's own, the whole reconnect budget is left.
+    await expect(
+      deferSendWhileAccountReconnecting(templateJob(paced), "token"),
+    ).rejects.toBeInstanceOf(DelayedError)
+  })
+
   test.each([
     [
       "sendWhatsappTemplateMessage",

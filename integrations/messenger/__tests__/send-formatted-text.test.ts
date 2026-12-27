@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn() }))
 
 vi.mock("../src/lib/http-client", () => ({
-  facebookGraphClient: { post: mockPost },
+  facebookGraphClient: {
+    post: mockPost,
+    postWithHeaders: async (...args: unknown[]) => ({
+      data: await mockPost(...args),
+      headers: new Headers(),
+    }),
+  },
 }))
 
 vi.mock("../src/lib/logger", () => ({

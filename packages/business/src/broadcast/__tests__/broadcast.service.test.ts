@@ -5,6 +5,7 @@ vi.mock("../plan-policy.service", () => ({ broadcastPlanPolicyService: {} }))
 
 const mocks = vi.hoisted(() => ({
   resolveBroadcastInboxIds: vi.fn(),
+  findInboxes: vi.fn(),
   count: vi.fn(),
   countQueryCapped: vi.fn(),
   isStatementTimeoutError: vi.fn(() => false),
@@ -138,6 +139,9 @@ vi.mock("@chatbotx.io/database/client", () => ({
     query: {
       broadcastModel: {
         findFirst: mocks.findBroadcast,
+      },
+      inboxModel: {
+        findMany: mocks.findInboxes,
       },
     },
     select: (selection?: Record<string, unknown>) => {
@@ -1926,5 +1930,70 @@ describe("broadcastService.claimDispatchWindow lease timing", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe("broadcastService.listSendInboxes", () => {
+  const sendingBroadcast = (channel: string) =>
+    ({
+      workspaceId: "ws-1",
+      channel,
+      integrationWhatsappId: null,
+      integrationMessengerId: null,
+    }) as unknown as Parameters<typeof broadcastService.listSendInboxes>[0]
+
+  beforeEach(() => {
+    mocks.resolveBroadcastInboxIds.mockReset()
+    mocks.findInboxes.mockReset()
+  })
+
+  test("asks only for connected inboxes of the resolved ids", async () => {
+    mocks.resolveBroadcastInboxIds.mockResolvedValue(["a", "b"])
+    mocks.findInboxes.mockResolvedValue([{ id: "a", channel: "messenger" }])
+
+    const sendInboxes = await broadcastService.listSendInboxes(
+      sendingBroadcast("messenger"),
+    )
+
+    expect(mocks.findInboxes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          workspaceId: "ws-1",
+          id: { in: ["a", "b"] },
+          status: "connected",
+        },
+      }),
+    )
+    expect(sendInboxes).toEqual({
+      inboxes: [{ inboxId: "a", channel: "messenger" }],
+      resolvedInboxCount: 2,
+    })
+  })
+
+  test("returns each omnichannel inbox with its own channel", async () => {
+    mocks.resolveBroadcastInboxIds.mockResolvedValue(["a", "b"])
+    mocks.findInboxes.mockResolvedValue([
+      { id: "a", channel: "messenger" },
+      { id: "b", channel: "whatsapp" },
+    ])
+
+    expect(
+      await broadcastService.listSendInboxes(sendingBroadcast("omnichannel")),
+    ).toEqual({
+      inboxes: [
+        { inboxId: "a", channel: "messenger" },
+        { inboxId: "b", channel: "whatsapp" },
+      ],
+      resolvedInboxCount: 2,
+    })
+  })
+
+  test("reads nothing when the audience resolves to no inbox", async () => {
+    mocks.resolveBroadcastInboxIds.mockResolvedValue([])
+
+    expect(
+      await broadcastService.listSendInboxes(sendingBroadcast("messenger")),
+    ).toEqual({ inboxes: [], resolvedInboxCount: 0 })
+    expect(mocks.findInboxes).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,7 @@
 import { stepTypes } from "@chatbotx.io/flow-config"
 import { describe, expect, test } from "vitest"
 import {
+  countStartNodeSteps,
   filterFlowsByStartStepType,
   filterFlowsByTemplateIds,
   hasStartNode,
@@ -292,5 +293,22 @@ describe("flow filters", () => {
       expect(startsWithStepType(nodes, [WA], "b")).toBe(true)
       expect(startsWithStepType(undefined, [WA])).toBe(false)
     })
+  })
+})
+
+describe("countStartNodeSteps", () => {
+  const nodesOf = (steps: unknown[], isStartNode = true) =>
+    flowWithSteps("f", steps, { isStartNode }).flowVersions[0]?.nodes
+
+  test("counts the steps of the start node", () => {
+    expect(countStartNodeSteps(nodesOf([{}, {}, {}]))).toBe(3)
+  })
+
+  test.each([
+    ["no nodes", undefined],
+    ["no start node", nodesOf([{}, {}], false)],
+    ["an empty start node", nodesOf([])],
+  ])("is at least 1 for %s", (_, nodes) => {
+    expect(countStartNodeSteps(nodes)).toBe(1)
   })
 })
