@@ -14,6 +14,7 @@ import type { SearchParams } from "nuqs/server"
 import { ExpiredBanner } from "@/components/expired-banner"
 import { WorkspaceDeletionPendingToast } from "@/components/workspace-deletion-pending-toast"
 import { isCloud } from "@/env"
+import { AiCreditReport } from "@/features/ai-credit-usage/components/report"
 import { AccountRail } from "@/features/workspaces/components/account-rail"
 import { DeletedWorkspaces } from "@/features/workspaces/components/deleted-workspaces"
 import { HomeTemplatesPanel } from "@/features/workspaces/components/home-templates-panel"
@@ -39,6 +40,7 @@ import { ensureFirstWorkspace } from "@/lib/workspace/create-first-workspace"
 const HOME_CONTAINER_WIDTH_CLASS = {
   workspaces: "max-w-7xl",
   templates: "max-w-[92rem]",
+  "ai-credit": "max-w-[92rem]",
 } satisfies Record<HomeTab, string>
 
 export default async function MainPage({
@@ -52,6 +54,7 @@ export default async function MainPage({
   }
 
   const { user, allWorkspaces, allWorkspaceMembers } = userAndWorkspaces
+  const { tab, key } = await homeSearchParamsCache.parse(await searchParams)
 
   // Reseller-provisioned accounts must set their own password before anything
   // else. Enforced in every protected layout/page, not just here.
@@ -61,7 +64,7 @@ export default async function MainPage({
   // workspace so MCP/CLI setup does not wait on connecting a channel. Invited
   // users keep the list. A plan-limit failure yields null: fall through to the
   // list rather than redirecting in a loop.
-  if (allWorkspaceMembers.length === 0) {
+  if (allWorkspaceMembers.length === 0 && tab === "workspaces") {
     const t = await getTranslations("workspaces")
     const workspace = await ensureFirstWorkspace(user.id, {
       name: t("defaultName", { name: user.name || user.email }),
@@ -76,7 +79,6 @@ export default async function MainPage({
   const cloud = isCloud()
   const billing = await isBillingEnabled()
   const domain = await getDomainFromHeader()
-  const { tab, key } = await homeSearchParamsCache.parse(await searchParams)
   // An empty `?key=` (a cut-off link) means no template, like a missing one.
   const templateKey = key || null
   // One tenant lookup feeds both the platform-context check and the store read.
@@ -99,7 +101,7 @@ export default async function MainPage({
     loadHomeTemplateStore({ tab, templateKey, tenantId: tenantIdPromise }),
   ])
   const templatesView = resolveHomeTemplatesView(
-    { tab, templateKey },
+    { tab: tab === "ai-credit" && !billing ? "workspaces" : tab, templateKey },
     templateStore,
   )
   if (templatesView.redirectToHome) {
@@ -152,6 +154,11 @@ export default async function MainPage({
         <div className="min-w-0 flex-1 space-y-8">
           <WorkspacesList
             activeTab={templatesView.activeTab}
+            aiCreditPanel={
+              templatesView.activeTab === "ai-credit" ? (
+                <AiCreditReport />
+              ) : null
+            }
             billing={billing}
             blocked={blocked}
             isAtLimit={atLimit?.workspaces ?? false}

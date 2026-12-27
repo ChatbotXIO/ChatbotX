@@ -15,8 +15,9 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
 import { Loader2Icon } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
+import { formatAiCredit } from "@/lib/ai-credit-format"
 import { saveAiPlatformMarkupAction } from "../../actions/save-markup.action"
 import { BPS_PER_UNIT, markupExample } from "../../lib/usd"
 import {
@@ -41,6 +42,7 @@ export function MarkupCard({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
   const router = useRouter()
 
   const { form, handleSubmitWithAction } = useHookFormAction(
@@ -131,7 +133,7 @@ export function MarkupCard({
                   {t.rich("aiPlatform.markup.example", {
                     cost: usd(example.cost),
                     charged: usd(example.charged),
-                    credits: format.number(example.credits),
+                    credits: formatAiCredit(String(example.credits), locale),
                     strong: (chunks) => (
                       <strong className="font-semibold">{chunks}</strong>
                     ),

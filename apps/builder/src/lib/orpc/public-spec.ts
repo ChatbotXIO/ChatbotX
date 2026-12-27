@@ -69,7 +69,10 @@ const ACCOUNT_API_TOKEN_SECURITY: Record<string, string[]>[] = [
 // Account-level operations: only an account API token acts for an account, so
 // a workspace API token or MCP token is refused and the document must not
 // advertise them as workspace-token operations.
-const ACCOUNT_API_TOKEN_PATH_PREFIX = "/v1/workspaces"
+const ACCOUNT_API_TOKEN_PATH_PREFIXES = [
+  "/v1/workspaces",
+  "/v1/account-ai-credit-usage",
+]
 
 // Paths under this prefix require a channel API token, never a workspace
 // token — the document-level `security` (workspace-token schemes) does not
@@ -212,8 +215,9 @@ export function withChannelApiTokenSecurity(spec: PublicSpecDocument) {
       operation.security = CHANNEL_API_TOKEN_SECURITY
     }
     if (
-      path === ACCOUNT_API_TOKEN_PATH_PREFIX ||
-      path.startsWith(`${ACCOUNT_API_TOKEN_PATH_PREFIX}/`)
+      ACCOUNT_API_TOKEN_PATH_PREFIXES.some(
+        (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+      )
     ) {
       operation.security = ACCOUNT_API_TOKEN_SECURITY
     }

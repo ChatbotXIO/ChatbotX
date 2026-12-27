@@ -102,21 +102,6 @@ export const aiPlatformStatusResource = z.object({
     .describe(
       "The model used for each capability when an AI Agent or AI step leaves model empty (the default).",
     ),
-  credits: z
-    .object({
-      limit: creditAmount.describe(
-        "Current monthly allowance plus lifetime AI credits (1 credit = $0.001 of AI usage). Up to 6 decimals.",
-      ),
-      used: creditAmount.describe(
-        "AI credits used against the current monthly allowance and lifetime balance.",
-      ),
-      remaining: creditAmount.describe(
-        "limit − used. Can be negative after concurrent or multi-step runs.",
-      ),
-    })
-    .describe(
-      "The workspace owner's AI credits, shared by all workspaces they own. New paid runs stop at zero or less.",
-    ),
 })
 export type AiPlatformStatusResource = z.infer<typeof aiPlatformStatusResource>
 

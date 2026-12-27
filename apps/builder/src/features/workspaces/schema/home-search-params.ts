@@ -5,7 +5,7 @@ import {
 } from "nuqs/server"
 
 /** The sections of the signed-in home page, in the order their tabs appear. */
-export const homeTabs = ["workspaces", "templates"] as const
+export const homeTabs = ["workspaces", "templates", "ai-credit"] as const
 
 export type HomeTab = (typeof homeTabs)[number]
 

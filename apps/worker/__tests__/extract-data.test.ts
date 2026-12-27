@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   aiFindBy: vi.fn(),
   logProviderError: vi.fn(async () => undefined),
   createAIModelInstance: vi.fn(),
+  createPlatformLanguageModel: vi.fn(),
   generateText: vi.fn(),
   outputObject: vi.fn((options: { schema: unknown }) => ({
     kind: "object",
@@ -24,6 +25,9 @@ vi.mock("@chatbotx.io/business/error-log", () => ({
 vi.mock("@chatbotx.io/ai/server", () => ({
   aiIntegrationService: { findBy: mocks.aiFindBy },
   createAIModelInstance: mocks.createAIModelInstance,
+}))
+vi.mock("@chatbotx.io/ai/platform", () => ({
+  createPlatformLanguageModel: mocks.createPlatformLanguageModel,
 }))
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
@@ -101,6 +105,27 @@ describe("handleAIExtractData", () => {
       waitUntilFinished: vi.fn(),
     })
     mocks.waitForChatJobCompletion.mockResolvedValue(undefined)
+  })
+
+  test.each([
+    "text",
+    "image",
+    "file",
+  ] as const)("preserves Extract Data attribution for %s input through the real model resolver", async (inputType) => {
+    mocks.createPlatformLanguageModel.mockResolvedValue({
+      model: "platform-model",
+    })
+    mocks.generateText.mockResolvedValue({ output: { email: "a@b.test" } })
+    const props = makeProps("aiPlatform")
+    await expect(
+      handleAIExtractData({ ...props, step: { ...props.step, inputType } }),
+    ).resolves.toMatchObject({ result: { email: "a@b.test" } })
+    expect(mocks.createPlatformLanguageModel).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      modelId: "gpt-test",
+      step: { stepType: "aiExtractData", inputType },
+    })
+    expect(mocks.aiFindBy).not.toHaveBeenCalled()
   })
 
   test("waits for the error message delivery on extraction failure", async () => {

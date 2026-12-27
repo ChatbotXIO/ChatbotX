@@ -89,7 +89,6 @@ const STATUS = {
     },
   ],
   defaultModels: { chat: "gpt-mini" },
-  credits: { limit: 10_000, used: 2345.678, remaining: 7654.322 },
 }
 
 beforeEach(() => {

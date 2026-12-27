@@ -68,10 +68,11 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { Fragment, useEffect, useId, useMemo, useState } from "react"
 import { toast } from "sonner"
+import { formatAiCredit } from "@/lib/ai-credit-format"
 import { saveAiPlatformModelsAction } from "../../actions/save-models.action"
 import {
   capabilityKeys,
@@ -846,6 +847,7 @@ function ModelRow({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
   const pricing = row.removed ? undefined : pricingOf(row)
   const retiring = retiringModelDate(row.retiresAt)
   const blocked = pricing && pricingBlock(row, pricing)
@@ -1034,9 +1036,10 @@ function ModelRow({
               {" → "}
               <strong className="text-primary">
                 {t("aiPlatform.models.exampleCredits", {
-                  credits: format.number(Number(exampleCredits), {
-                    maximumFractionDigits: 3,
-                  }),
+                  credits:
+                    exampleCredits === undefined
+                      ? "—"
+                      : formatAiCredit(exampleCredits, locale),
                 })}
               </strong>
             </p>

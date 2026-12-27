@@ -411,7 +411,9 @@ function forModel(
         free,
         markupBps,
         pricing,
-        feature: op.feature,
+        // Keep operation identity for replay protection, but classify each
+        // provider call by its own feature (one worker job can mix modalities).
+        feature,
       }
       const fixedCredits =
         pricing.type === "perCall" && !free

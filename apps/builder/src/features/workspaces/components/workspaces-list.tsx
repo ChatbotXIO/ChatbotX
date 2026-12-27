@@ -47,6 +47,7 @@ type WorkspacesListProps = {
   templateCount?: number
   /** The content of the Templates tab; the page fills it only while that tab is open. */
   templatesPanel?: ReactNode
+  aiCreditPanel?: ReactNode
 }
 
 const CARD_STYLES =
@@ -213,6 +214,7 @@ const WorkspacesList = async ({
   showTemplatesTab = false,
   templateCount = 0,
   templatesPanel,
+  aiCreditPanel,
 }: WorkspacesListProps) => {
   const t = await getTranslations()
   const createLabel = t("actions.createFeature", {
@@ -267,15 +269,24 @@ const WorkspacesList = async ({
   const homeTabLabels: Record<HomeTab, string> = {
     workspaces: t("billing.usage.workspaces"),
     templates: t("home.tabs.templates"),
+    "ai-credit": t("aiCreditUsage.title"),
   }
 
   // The Templates tab exists only while it is offered, so a stale `activeTab`
   // can never leave the workspaces heading over an empty body.
-  const openTab: HomeTab = showTemplatesTab ? activeTab : "workspaces"
+  let openTab: HomeTab = "workspaces"
+  if (activeTab === "ai-credit" && billing) {
+    openTab = "ai-credit"
+  }
+  if (activeTab === "templates" && showTemplatesTab) {
+    openTab = "templates"
+  }
+  const showTabs = showTemplatesTab || billing
 
   const tabContent: Record<HomeTab, ReactNode> = {
     workspaces: workspacesContent,
     templates: templatesPanel,
+    "ai-credit": aiCreditPanel,
   }
 
   return (
@@ -294,12 +305,17 @@ const WorkspacesList = async ({
       </header>
 
       <div className="mt-8 flex shrink-0 items-baseline gap-3">
-        {showTemplatesTab ? (
+        {showTabs ? (
           <HomeTabs
             activeTab={openTab}
             counts={{ workspaces: usedCount, templates: templateCount }}
             labels={homeTabLabels}
             navLabel={t("home.tabs.label")}
+            visibleTabs={[
+              "workspaces",
+              ...(showTemplatesTab ? ["templates" as const] : []),
+              ...(billing ? ["ai-credit" as const] : []),
+            ]}
           />
         ) : (
           <>
@@ -329,7 +345,7 @@ const WorkspacesList = async ({
         wheel, touch and keyboard scrolling but not the bar itself.
       */}
       <section
-        aria-labelledby={showTemplatesTab ? homeTabLinkId(openTab) : undefined}
+        aria-labelledby={showTabs ? homeTabLinkId(openTab) : undefined}
         className="scrollbar-hide mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2"
         key={openTab}
       >

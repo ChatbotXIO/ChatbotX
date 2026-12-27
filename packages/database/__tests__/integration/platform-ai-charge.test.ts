@@ -6,6 +6,7 @@ import { ROOT_TENANT_ID } from "../../src/partials"
 import {
   platformAiChargeRepository as charges,
   type PlatformAiChargeStart,
+  customerAiUsageRepository as reports,
 } from "../../src/repositories/platform-ai-charge"
 import { userQuotaRepository } from "../../src/repositories/user-quota"
 import {
@@ -148,6 +149,66 @@ describe.skipIf(!realDatabaseUrl())("PlatformAiCharge", () => {
   })
 
   const balance = () => userQuotaRepository.getAiCredits(fixture.ownerId)
+
+  test("all report features survive admission and settlement and filter independently", async () => {
+    const features = [
+      "chat",
+      "embedding",
+      "aiGenerateText",
+      "aiGenerateTextAgent",
+      "aiGenerateImage",
+      "aiEditImage",
+      "aiAnalyzeImage",
+      "aiSpeechToText",
+      "aiTextToSpeech",
+      "aiExtractData",
+    ]
+    const filter = {
+      tenantId: fixture.tenantId,
+      ownerId: fixture.ownerId,
+      from: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10),
+      to: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+    }
+    // The same configured model deliberately isolates feature persistence
+    // from model selection, which is covered in the AI adapter tests.
+    for (const feature of features) {
+      const input = call({ feature })
+      expect(await charges.begin(input)).toBe("created")
+      expect(await reports.detail(filter, input.callId)).toMatchObject({
+        feature,
+        status: "pending",
+        creditsCharged: null,
+      })
+      expect(await charges.settle(input.callId, evidence)).toMatchObject({
+        applied: true,
+      })
+      const scoped = { ...filter, feature }
+      const overview = await reports.overview(scoped)
+      expect(overview.total).toMatchObject({
+        calls: 1,
+        creditsCharged: "1.300",
+      })
+      expect(overview.features).toEqual([
+        expect.objectContaining({ feature, calls: 1, creditsCharged: "1.300" }),
+      ])
+      expect(await reports.list(scoped, 50)).toEqual([
+        expect.objectContaining({
+          callId: input.callId,
+          feature,
+          status: "settled",
+        }),
+      ])
+      expect(await reports.detail(scoped, input.callId)).toMatchObject({
+        feature,
+        creditsCharged: "1.300",
+      })
+    }
+    expect((await reports.overview(filter)).total).toMatchObject({
+      calls: features.length,
+      creditsCharged: "13.000",
+    })
+    expect(await balance()).toMatchObject({ used: "13.000000" })
+  })
 
   const counters = () =>
     db.query.userQuotaModel.findFirst({

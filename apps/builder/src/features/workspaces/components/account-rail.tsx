@@ -19,6 +19,7 @@ import type { QuotaMetric } from "@/components/usage-bars"
 import { UsageBars } from "@/components/usage-bars"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
 import { isCloud } from "@/env"
+import { AiCreditBalance } from "@/features/ai-credit-usage/components/balance"
 import { SignOut } from "@/features/auth/sign-out"
 import { getTenantSettings } from "@/features/tenant/utils"
 import { getUserAvatarUrl } from "@/lib/auth/avatar"
@@ -135,6 +136,7 @@ export const AccountRail = async ({
             {metrics.length > 0 && (
               <UsageBars labels={usageLabels} metrics={metrics} />
             )}
+            <AiCreditBalance compact />
             {notice?.kind === "trial" && (
               <p
                 className={cn(

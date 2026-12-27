@@ -87,6 +87,21 @@ describe("handleAIAnalyzeImage", () => {
     mocks.streamText.mockReturnValue({ textStream: [] })
   })
 
+  test("preserves Analyze Image attribution when using an AI Platform chat model", async () => {
+    await expect(
+      handleAIAnalyzeImage({
+        ...props,
+        step: { ...props.step, provider: "aiPlatform" },
+      }),
+    ).resolves.toMatchObject({ status: "success" })
+    expect(mocks.resolveFlowAIModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: "aiPlatform",
+        platformStep: { stepType: "aiAnalyzeImage" },
+      }),
+    )
+  })
+
   test("sends custom-field image URLs as v7 file parts", async () => {
     await expect(handleAIAnalyzeImage(props)).resolves.toMatchObject({
       status: "success",
