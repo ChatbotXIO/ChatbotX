@@ -107,6 +107,10 @@ const VIEW_RESOLVERS: Record<
 > = {
   workspaces: resolveWorkspacesTabView,
   templates: resolveTemplatesTabView,
+  "ai-credit": (store) => ({
+    ...resolveWorkspacesTabView(store),
+    activeTab: "ai-credit",
+  }),
 }
 
 export const resolveHomeTemplatesView = (

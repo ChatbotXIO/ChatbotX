@@ -755,6 +755,49 @@ describe("per-dispatch charge ledger", () => {
     )
     expect(chargeRepository.settle).toHaveBeenCalledTimes(2)
   })
+  test("worker operations retain each call's feature without changing replay identity", async () => {
+    const features = [
+      "chat",
+      "embedding",
+      "aiGenerateText",
+      "aiGenerateTextAgent",
+      "aiGenerateImage",
+      "aiEditImage",
+      "aiAnalyzeImage",
+      "aiSpeechToText",
+      "aiTextToSpeech",
+      "aiExtractData",
+    ]
+    const run = () =>
+      withPlatformOperation(
+        {
+          operationId: "media-job",
+          feature: "sendFlowStep",
+          jobId: "job-media",
+        },
+        async () => {
+          for (const feature of features) {
+            const call = await aiPlatformChargeService
+              .forModel(billing(), "gpt-mini", "gpt-real", feature)
+              .begin(new AbortController().signal)
+            await call.complete(success)
+          }
+        },
+      )
+    await run()
+    const snapshots = chargeRepository.begin.mock.calls.map(([row]) => row)
+    expect(snapshots.map((row) => row.feature)).toEqual(features)
+    expect(chargeRepository.settle).toHaveBeenCalledTimes(features.length)
+    expect(new Set(snapshots.map((row) => row.runId)).size).toBe(1)
+    expect(new Set(snapshots.map((row) => row.callId)).size).toBe(
+      features.length,
+    )
+    chargeRepository.begin.mockResolvedValueOnce("duplicate")
+    await expect(run()).rejects.toMatchObject({ reason: "callReplayed" })
+    expect(chargeRepository.begin.mock.calls.at(-1)?.[0].callId).toBe(
+      snapshots[0].callId,
+    )
+  })
   test("an expired pending call without evidence fails with zero debit", async () => {
     chargeRepository.listExpiredPending.mockResolvedValueOnce([
       { callId: "old", ownerId: "a", evidenceCredits: null },

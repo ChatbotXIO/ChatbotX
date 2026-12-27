@@ -7,7 +7,6 @@ import {
   embeddingModelOf,
   isPlatformAiEmbeddingProvider,
 } from "@chatbotx.io/database/partials"
-import type { AiCredits } from "@chatbotx.io/database/repositories"
 import { integrationGeminiService } from "../integration-gemini/service"
 import { integrationOpenAIService } from "../integration-openai/service"
 import { workspaceService } from "../workspace/service"
@@ -16,7 +15,6 @@ import {
   aiPlatformCredentialService,
   usableCredentialModels,
 } from "./credential-service"
-import { aiPlatformCreditService } from "./credit-service"
 import { resolveAiPlatformKeyOwner } from "./key-owner"
 
 import { displayCreditPrice, type PlatformAiCreditPrice } from "./pricing"
@@ -30,14 +28,6 @@ export type AiPlatformWorkspaceModel = {
   capabilities: PlatformAiCapability[]
   /** Credits, markup included. Never the cost price or the markup. */
   creditPrice: PlatformAiCreditPrice
-}
-
-/** The workspace owner's AI credits, in credits (up to 6 decimals). */
-export type AiPlatformWorkspaceCredits = {
-  limit: number
-  used: number
-  /** `limit - used`; may be negative after concurrent or multi-step runs. */
-  remaining: number
 }
 
 /**
@@ -55,16 +45,7 @@ export type AiPlatformWorkspaceStatus = {
   provider?: PlatformAiProvider
   models: AiPlatformWorkspaceModel[]
   defaultModels: Partial<Record<PlatformAiCapability, string>>
-  credits: AiPlatformWorkspaceCredits
 }
-
-const toCredits = (
-  credits: AiCredits | undefined,
-): AiPlatformWorkspaceCredits => ({
-  limit: Number(credits?.limit ?? 0),
-  used: Number(credits?.used ?? 0),
-  remaining: Number(credits?.remaining ?? 0),
-})
 
 /**
  * What a workspace embeds AI files with right now (see
@@ -171,19 +152,15 @@ class AiPlatformWorkspaceService {
       fresh: true,
       id: props.workspaceId,
     })
-    const [config, credits] = await Promise.all([
-      loadActiveConfig({
-        tenantId: workspace.tenantId,
-        ownerId: workspace.ownerId,
-      }),
-      aiPlatformCreditService.getCredits(workspace.ownerId),
-    ])
+    const config = await loadActiveConfig({
+      tenantId: workspace.tenantId,
+      ownerId: workspace.ownerId,
+    })
     const base = {
       enabled: workspace.aiPlatformEnabled,
       autoReply:
         workspace.aiPlatformEnabled && Boolean(workspace.aiPlatformAutoReply),
       free: false,
-      credits: toCredits(credits),
     }
     if (!config) {
       return {

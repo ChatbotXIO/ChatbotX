@@ -21,7 +21,7 @@ import {
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("integrations")
 
 const STATUS_DESCRIPTION =
-  "Prices and balances are in AI credits: 1 credit = $0.001 of AI usage, everything included. A perMinute price is prorated by audio duration. `credits` is the workspace owner's balance, shared by every workspace they own; `remaining` can be negative after concurrent or multi-step runs. New paid runs need a positive balance. Free calls consume no credits. In an AI Agent or AI flow step with provider `aiPlatform`, an empty `model` means the default: `defaultModels` names the model used for each capability."
+  "Prices are in AI credits: 1 credit = $0.001 of AI usage, everything included. A perMinute price is prorated by audio duration. Account balances are private and are not included; use accountAiCreditUsage.getBalance with an account token holding ai_credit_usage. New paid runs need a positive balance. Free calls consume no credits. In an AI Agent or AI flow step with provider `aiPlatform`, an empty `model` means the default: `defaultModels` names the model used for each capability."
 
 export const aiPlatformPublicRouter = {
   get: workspaceTokenAuthAPI
@@ -29,7 +29,7 @@ export const aiPlatformPublicRouter = {
       method: "GET",
       path: "/v1/ai-platform",
       summary: "Get AI Platform status",
-      description: `Whether this workspace uses the AI Platform (AI run on the platform's own provider keys, paid with AI credits), whether it is offered at all (\`available\`), the provider, the models you can pick with their price in credits, and the owner's credits. ${STATUS_DESCRIPTION}`,
+      description: `Whether this workspace uses the AI Platform (AI run on the platform's own provider keys, paid with AI credits), whether it is offered at all (\`available\`), the provider, the models you can pick with their price in credits, without the owner's account balance. ${STATUS_DESCRIPTION}`,
       tags: ["Integrations"],
     })
     .output(aiPlatformStatusResource)

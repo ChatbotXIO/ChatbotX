@@ -1274,3 +1274,22 @@ describe("pathAndMethodToCommandName — Messenger System User token", () => {
     ).toBe("messenger-channels:system-user-token:update")
   })
 })
+
+describe("AI credit report command names", () => {
+  test.each([
+    "account-ai-credit-usage",
+  ])("%s has distinct report commands", (resource) => {
+    const paths = [
+      "overview",
+      "transactions",
+      "transactions/{callId}",
+      "export",
+      "balance",
+      "workspaces",
+    ]
+    const names = paths.map((path) =>
+      pathAndMethodToCommandName(`/v1/${resource}/${path}`, "GET"),
+    )
+    expect(new Set(names).size).toBe(paths.length)
+  })
+})

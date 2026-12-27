@@ -19,6 +19,7 @@ import type { QuotaMetric } from "@/components/usage-bars"
 import { UsageBars } from "@/components/usage-bars"
 import { UpgradePlanButton } from "@/enterprise/features/billing/upgrade-plan-dialog"
 import { isCloud } from "@/env"
+import { AiCreditBalance } from "@/features/ai-credit-usage/components/balance"
 import { SignOut } from "@/features/auth/sign-out"
 import { getTenantSettings } from "@/features/tenant/utils"
 import { getUserAvatarUrl } from "@/lib/auth/avatar"
@@ -29,6 +30,8 @@ import { RefreshAllChannelTokensButton } from "./refresh-all-channel-tokens-butt
 type AccountRailProps = {
   /** `isBillingEnabled()`, resolved once by the page. */
   billing: boolean
+  /** Billing and the serving tenant's active AI Platform provider, resolved by the page. */
+  showAiCredit?: boolean
   user: {
     name: string | null
     email: string
@@ -59,6 +62,7 @@ const railMenuItemClassName =
 
 export const AccountRail = async ({
   billing,
+  showAiCredit = false,
   user,
   planName,
   metrics = [],
@@ -135,6 +139,7 @@ export const AccountRail = async ({
             {metrics.length > 0 && (
               <UsageBars labels={usageLabels} metrics={metrics} />
             )}
+            {showAiCredit && <AiCreditBalance compact />}
             {notice?.kind === "trial" && (
               <p
                 className={cn(

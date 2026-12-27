@@ -598,3 +598,13 @@ CHATBOTX_ALLOW_SELF_SIGNED_CERT=true
 **ChatGPT uses its training knowledge instead of calling tools**
 - Set `CHATBOTX_MCP_SERVER_INSTRUCTIONS` to explicitly instruct ChatGPT to use tools (see `.env.example`).
 - Make sure the connector is authenticated: sign in with OAuth, or send the workspace token as `Authorization: Bearer <your-token>`. A `?workspace_token=` URL still works but is deprecated (see [Token resolution order](#token-resolution-order)).
+
+Personal AI credit reporting is discoverable through `search_tools`/`call_tool`:
+`account_ai_credit_usage_*` operations (including `get_balance` and
+`list_workspaces`) require an account token explicitly granted `ai_credit_usage`.
+Workspace tokens and workspace OAuth access cannot read these reports.
+There are no workspace-level `ai_credit_usage_*` report tools. These operations do not
+change the default tool set. Dates and CSV use UTC; amounts are decimal
+strings. `account_ai_credit_usage_list_workspaces` searches retained payer
+workspaces independently of report filters, with 50 rows per page and a
+`nextCursor`; inaccessible names remain null. See [AI credit usage](../../docs/ai-credit-usage.md).

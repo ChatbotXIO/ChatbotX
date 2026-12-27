@@ -2,7 +2,8 @@
 
 import { aiProviderLabels } from "@chatbotx.io/ai/models"
 import type { AiPlatformScopeConfig } from "@chatbotx.io/business/ai-platform"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { formatAiCredit } from "@/lib/ai-credit-format"
 import {
   type ModelType,
   modelTypeKeys,
@@ -28,6 +29,7 @@ export function ProviderSummary({
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const locale = useLocale()
   const example = markupExample(config.markupBps)
   const running = config.providers.find((provider) => provider.isActive)
 
@@ -97,7 +99,7 @@ export function ProviderSummary({
             currency: "USD",
             maximumFractionDigits: 0,
           }),
-          credits: format.number(example.credits),
+          credits: formatAiCredit(String(example.credits), locale),
         })}
         label={t("aiPlatform.summary.markup")}
         value={format.number(config.markupBps / BPS_PER_UNIT, {

@@ -174,7 +174,6 @@ describe("getStatus", () => {
         imageInput: "gpt-mini",
         embedding: "ada",
       },
-      credits: { limit: 10_000, used: 2345.678, remaining: 7654.322 },
     })
     const json = JSON.stringify(status)
     for (const secret of ["MicroUsd", "markup", "Bps", "secret", "cipher"]) {
@@ -184,7 +183,7 @@ describe("getStatus", () => {
       null,
       expect.anything(),
     )
-    expect(userQuotaRepository.getAiCredits).toHaveBeenCalledWith("owner-1")
+    expect(userQuotaRepository.getAiCredits).not.toHaveBeenCalled()
   })
 
   test("a reseller workspace reads its reseller's key and markup", async () => {
@@ -210,7 +209,7 @@ describe("getStatus", () => {
     })
   })
 
-  test("not configured: available false with no detail, credits still shown", async () => {
+  test("not configured: available false without diagnostics or account balance", async () => {
     credentialRepository.findActiveByOwner.mockResolvedValue(undefined)
     workspaceService.findById.mockResolvedValue(
       workspace({ aiPlatformEnabled: true }),
@@ -226,7 +225,6 @@ describe("getStatus", () => {
       reason: "notConfigured",
       models: [],
       defaultModels: {},
-      credits: { limit: 10_000, used: 2345.678, remaining: 7654.322 },
     })
   })
 
@@ -249,15 +247,16 @@ describe("getStatus", () => {
     )
   })
 
-  test("an owner without a quota row has zero credits", async () => {
+  test("workspace status never exposes account credit balances", async () => {
     userQuotaRepository.getAiCredits.mockResolvedValue(undefined)
     const status = await aiPlatformWorkspaceService.getStatus({
       workspaceId: "ws-1",
     })
-    expect(status.credits).toEqual({ limit: 0, used: 0, remaining: 0 })
+    expect(status).not.toHaveProperty("credits")
+    expect(userQuotaRepository.getAiCredits).not.toHaveBeenCalled()
   })
 
-  test("remaining may be negative", async () => {
+  test("negative account balances do not change the model selection contract", async () => {
     userQuotaRepository.getAiCredits.mockResolvedValue({
       limit: "10.000",
       used: "10.250",
@@ -266,7 +265,8 @@ describe("getStatus", () => {
     const status = await aiPlatformWorkspaceService.getStatus({
       workspaceId: "ws-1",
     })
-    expect(status.credits.remaining).toBe(-0.25)
+    expect(status).not.toHaveProperty("credits")
+    expect(status.models.length).toBeGreaterThan(0)
   })
 })
 
@@ -342,7 +342,7 @@ describe("setEnabled", () => {
   })
 })
 
-test("the reseller's own workspace pays zero and retains six balance decimals", async () => {
+test("the reseller's own workspace is free without exposing account balances", async () => {
   workspaceService.findById.mockResolvedValue(
     workspace({
       ownerId: "reseller-1",
@@ -362,7 +362,6 @@ test("the reseller's own workspace pays zero and retains six balance decimals", 
   expect(status).toMatchObject({
     autoReply: true,
     free: true,
-    credits: { remaining: -0.000_001 },
   })
   expect(status.models[0]?.creditPrice).toEqual({
     type: "token",

@@ -3,6 +3,36 @@
 exports[`public API spec — operation naming guard > operation list (operationId, method, path) matches the committed snapshot 1`] = `
 [
   {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.exportTransactions",
+    "path": "/v1/account-ai-credit-usage/export",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getBalance",
+    "path": "/v1/account-ai-credit-usage/balance",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getOverview",
+    "path": "/v1/account-ai-credit-usage/overview",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getTransaction",
+    "path": "/v1/account-ai-credit-usage/transactions/{callId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.listTransactions",
+    "path": "/v1/account-ai-credit-usage/transactions",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.listWorkspaces",
+    "path": "/v1/account-ai-credit-usage/workspaces",
+  },
+  {
     "method": "POST",
     "operationId": "ads.batchCreateRules",
     "path": "/v1/ads/conversion-rules/batch",

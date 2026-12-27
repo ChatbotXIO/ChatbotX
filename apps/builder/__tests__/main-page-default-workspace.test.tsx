@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   getCurrentUserAndAllLinkedWorkspaces: vi.fn(),
   ensureFirstWorkspace: vi.fn(),
+  isBillingEnabled: vi.fn(async () => false),
+  isCloud: vi.fn(() => false),
+  hasActiveProvider: vi.fn(async (_tenantId: string) => false),
+  AccountRail: vi.fn(() => null),
   resolveTenantByDomain: vi.fn(async () => "1"),
   loadHomeTemplateStore: vi.fn(),
   WorkspacesList: vi.fn(() => null),
@@ -16,11 +20,24 @@ vi.mock("@chatbotx.io/auth/tenant", () => ({
   resolveTenantByDomain: mocks.resolveTenantByDomain,
 }))
 vi.mock("@chatbotx.io/business", () => ({
-  isBillingEnabled: async () => false,
+  isBillingEnabled: mocks.isBillingEnabled,
+  hasOwnCredentialAccess: () => false,
+  tenantService: {
+    findByOwner: vi.fn(async () => ({
+      id: "owned-other-tenant",
+      ownerId: "user-1",
+    })),
+  },
   isPlatformAdmin: vi.fn(async () => false),
   isSuperAdmin: vi.fn(async () => false),
-  quotaEnforcementService: {},
-  userQuotaService: {},
+  quotaEnforcementService: {
+    getUsageSummary: vi.fn(async () => null),
+    getAtLimitMap: vi.fn(async () => null),
+  },
+  userQuotaService: { getForUser: vi.fn(async () => null) },
+}))
+vi.mock("@chatbotx.io/business/ai-platform", () => ({
+  aiPlatformCredentialService: { hasActiveProvider: mocks.hasActiveProvider },
 }))
 vi.mock("@chatbotx.io/database/schema", () => ({ ROOT_TENANT_ID: "1" }))
 vi.mock("next/navigation", () => ({
@@ -35,9 +52,9 @@ vi.mock("@/components/expired-banner", () => ({ ExpiredBanner: () => null }))
 vi.mock("@/components/workspace-deletion-pending-toast", () => ({
   WorkspaceDeletionPendingToast: () => null,
 }))
-vi.mock("@/env", () => ({ isCloud: () => false }))
+vi.mock("@/env", () => ({ isCloud: mocks.isCloud }))
 vi.mock("@/features/workspaces/components/account-rail", () => ({
-  AccountRail: () => null,
+  AccountRail: mocks.AccountRail,
 }))
 vi.mock("@/features/workspaces/components/deleted-workspaces", () => ({
   DeletedWorkspaces: mocks.DeletedWorkspaces,
@@ -72,6 +89,11 @@ vi.mock("@/lib/workspace/create-first-workspace", () => ({
 }))
 
 const { default: MainPage } = await import("../src/app/page")
+
+beforeEach(() => {
+  mocks.isBillingEnabled.mockResolvedValue(false)
+  mocks.isCloud.mockReturnValue(false)
+})
 
 const user = {
   id: "user-1",
@@ -375,5 +397,82 @@ describe("MainPage templates tab", () => {
     await renderHome({ tab: "bogus" })
 
     expect(mocks.loadHomeTemplateStore.mock.calls[0][0].tab).toBe("workspaces")
+  })
+})
+
+describe("MainPage AI Credit availability", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.isCloud.mockReturnValue(true)
+    mocks.isBillingEnabled.mockResolvedValue(true)
+    mocks.hasActiveProvider.mockReset().mockResolvedValue(false)
+    mocks.loadHomeTemplateStore.mockResolvedValue({
+      status: "ready",
+      templateCount: 0,
+      catalog: null,
+    })
+    linked([{ role: "owner", permissions: {}, workspace: { id: "ws-1" } }])
+  })
+
+  test.each([
+    { tenantId: "1", active: true },
+    { tenantId: "1", active: false },
+    { tenantId: "tenant-7", active: true },
+    { tenantId: "tenant-7", active: false },
+  ])("tenant $tenantId active=$active gates both surfaces and the direct link", async ({
+    tenantId,
+    active,
+  }) => {
+    mocks.resolveTenantByDomain.mockResolvedValue(tenantId)
+    mocks.hasActiveProvider.mockResolvedValue(active)
+    const tree = await renderHome({ tab: "ai-credit" })
+    expect(mocks.hasActiveProvider).toHaveBeenCalledExactlyOnceWith(tenantId)
+    expect(mocks.resolveTenantByDomain).toHaveBeenCalledTimes(1)
+    expect(findElements(tree, mocks.AccountRail)[0]?.props.showAiCredit).toBe(
+      active,
+    )
+    const list = findElements(tree, mocks.WorkspacesList)[0]?.props
+    expect(list).toMatchObject({
+      showAiCredit: active,
+      activeTab: active ? "ai-credit" : "workspaces",
+    })
+    expect(Boolean(list?.aiCreditPanel)).toBe(active)
+    expect(findElements(tree, mocks.DeletedWorkspaces)).toHaveLength(
+      active ? 0 : 1,
+    )
+  })
+
+  test("billing disabled hides both surfaces without querying provider configuration", async () => {
+    mocks.isBillingEnabled.mockResolvedValue(false)
+    mocks.hasActiveProvider.mockResolvedValue(true)
+    const tree = await renderHome({ tab: "ai-credit" })
+    expect(mocks.hasActiveProvider).not.toHaveBeenCalled()
+    expect(findElements(tree, mocks.AccountRail)[0]?.props.showAiCredit).toBe(
+      false,
+    )
+    expect(findElements(tree, mocks.WorkspacesList)[0]?.props).toMatchObject({
+      activeTab: "workspaces",
+      showAiCredit: false,
+      aiCreditPanel: null,
+    })
+  })
+
+  test("disabling the provider hides the report on the next request", async () => {
+    mocks.resolveTenantByDomain.mockResolvedValue("tenant-7")
+    mocks.hasActiveProvider
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false)
+    const enabled = await renderHome({ tab: "ai-credit" })
+    const disabled = await renderHome({ tab: "ai-credit" })
+    expect(
+      findElements(enabled, mocks.WorkspacesList)[0]?.props.activeTab,
+    ).toBe("ai-credit")
+    expect(
+      findElements(disabled, mocks.WorkspacesList)[0]?.props,
+    ).toMatchObject({
+      activeTab: "workspaces",
+      showAiCredit: false,
+      aiCreditPanel: null,
+    })
   })
 })

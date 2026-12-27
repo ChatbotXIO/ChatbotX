@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
   findTransaction: vi.fn(),
   saveKey: vi.fn(),
   setMarkup: vi.fn(),
+  deactivateProvider: vi.fn(),
 }))
 
 vi.mock("server-only", () => ({}))
@@ -62,6 +63,7 @@ vi.mock("@chatbotx.io/business/ai-platform", async () => {
     aiPlatformCredentialService: {
       saveKey: mocks.saveKey,
       setMarkup: mocks.setMarkup,
+      deactivateProvider: mocks.deactivateProvider,
     },
   }
 })
@@ -95,6 +97,10 @@ const saveMarkup = (
 const saveCredential = (
   await import("../src/features/ai-platform/actions/save-credential.action")
 ).saveAiPlatformCredentialAction as unknown as Handler
+
+const deactivateProvider = (
+  await import("../src/features/ai-platform/actions/deactivate-provider.action")
+).deactivateAiPlatformProviderAction as unknown as Handler
 
 const listUsage = (
   await import("../src/features/ai-platform/actions/list-usage.action")
@@ -464,5 +470,56 @@ describe("AI Platform price lookup authorization", () => {
       httpStatusCode: 502,
       message: "aiPlatform.priceSuggestions.loadFailed",
     })
+  })
+})
+
+describe("provider deactivation authorization", () => {
+  const request: Parameters<Handler>[0] = {
+    ctx: { user: { id: "10" } },
+    bindArgsParsedInputs: ["reseller"],
+    parsedInput: {
+      provider: "openai",
+      expectedVersion: "a".repeat(64),
+      scope: { kind: "platform" },
+      userId: "20",
+      tenantId: "8",
+    },
+  }
+  test("a reseller can deactivate only its own configuration", async () => {
+    reseller("10", "7")
+    await deactivateProvider(request)
+    expect(mocks.deactivateProvider).toHaveBeenCalledExactlyOnceWith({
+      scope: { kind: "reseller", userId: "10", tenantId: "7" },
+      provider: "openai",
+      expectedVersion: "a".repeat(64),
+    })
+  })
+  test("platform deactivation requires super admin", async () => {
+    await expect(
+      deactivateProvider({ ...request, bindArgsParsedInputs: ["platform"] }),
+    ).rejects.toMatchObject({ httpStatusCode: 403 })
+    expect(mocks.deactivateProvider).not.toHaveBeenCalled()
+    mocks.isSuperAdmin.mockResolvedValue(true)
+    await deactivateProvider({ ...request, bindArgsParsedInputs: ["platform"] })
+    expect(mocks.deactivateProvider).toHaveBeenCalledExactlyOnceWith({
+      scope: { kind: "platform" },
+      provider: "openai",
+      expectedVersion: "a".repeat(64),
+    })
+  })
+  test("a missing, suspended or no-longer-authorized reseller is refused", async () => {
+    await expect(deactivateProvider(request)).rejects.toMatchObject({
+      httpStatusCode: 403,
+    })
+    reseller("10", "7", "suspended")
+    await expect(deactivateProvider(request)).rejects.toMatchObject({
+      httpStatusCode: 403,
+    })
+    reseller("10", "7")
+    mocks.canConfigureResellerAi.mockResolvedValue(false)
+    await expect(deactivateProvider(request)).rejects.toMatchObject({
+      httpStatusCode: 403,
+    })
+    expect(mocks.deactivateProvider).not.toHaveBeenCalled()
   })
 })

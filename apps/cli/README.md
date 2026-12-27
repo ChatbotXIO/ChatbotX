@@ -1006,7 +1006,7 @@ Embedding needs an OpenAI or Gemini key on the workspace, or AI Platform with an
 ### `ai-platform` (scope `integrations`)
 
 ```bash
-chatbotx ai-platform get                             # enabled / available, provider, models with credit prices, owner's credits (1 credit = $0.001; remaining may be slightly negative)
+chatbotx ai-platform get                             # enabled / available, provider, models with credit prices; account balances are private
 chatbotx ai-platform update --enabled <true|false>   # full token; turning on while available is false → 422 aiPlatformNotConfigured
 ```
 
@@ -2225,3 +2225,9 @@ chatbotx contacts message send --help    # Show options for a specific action
 `chatbotx` on npm is published automatically by `.github/workflows/publish-cli.yml` when a `v*` release tag is pushed: tag `v1.9.0` publishes `chatbotx@1.9.0`. A tag with a prerelease suffix (`v2.0.0-rc.1`) publishes under the `next` dist-tag instead of `latest`.
 
 `version` in `apps/cli/package.json` is intentionally the placeholder `0.0.0-dev` — the workflow stamps the tag's version in before building, so it is never committed. Do not publish by hand; use the workflow's `Run workflow` button (with `dry_run` to rehearse) if you need an off-cycle release.
+
+### AI credit usage
+
+`account-ai-credit-usage` requires an account token explicitly granted `ai_credit_usage`; workspace tokens cannot read this account surface. The group exposes balance, overview, transaction history/detail, CSV export and `listWorkspaces` (`GET /v1/account-ai-credit-usage/workspaces`). Workspace choices stay independent of report filters, accept optional `search`/`cursor`, and return at most 50 retained payer workspaces per page with masked inaccessible names. There is no workspace-level AI credit report command group. Use `--refresh-spec` after upgrading, then inspect the account group's `--help` for generated command names and flags.
+
+Reports require inclusive UTC `from`/`to` dates within 400 days. Optional filters are `filterWorkspaceId`, `feature`, `status`, and `free`; `cursor` continues history. CSV export supports at most 31 days and 5,000 rows. Amounts are exact decimal strings; pending fees are null. `ai-platform get/update` no longer return account balances. See [AI credit usage](../../docs/ai-credit-usage.md).

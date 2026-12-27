@@ -84,6 +84,12 @@ export const platformAiChargeModel = pgTable(
       t.createdAt,
       t.callId,
     ),
+    index("PlatformAiCharge_owner_page_idx").on(
+      t.tenantId,
+      t.ownerId,
+      t.createdAt,
+      t.callId,
+    ),
     index("PlatformAiCharge_workspace_page_idx").on(
       t.workspaceId,
       t.createdAt,

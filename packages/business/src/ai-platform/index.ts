@@ -4,6 +4,7 @@
 export * from "./client"
 export * from "./credential-service"
 export * from "./credit-service"
+export * from "./customer-usage-service"
 export * from "./key-owner"
 export * from "./model-service"
 export * from "./price-suggestion-service"

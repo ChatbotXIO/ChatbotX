@@ -24,6 +24,8 @@ import {
   saveAiPlatformCredentialSchema,
 } from "../../schema/action"
 
+import { providerActionButtonProps } from "./provider-action-button"
+
 /** Saves (or replaces) a provider's API key; the saved key is never shown. */
 export function ApiKeyDialog({
   scopeKind,
@@ -74,7 +76,12 @@ export function ApiKeyDialog({
     <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger
         render={
-          <Button size="sm" type="button" variant={variant}>
+          <Button
+            {...(hasKey
+              ? providerActionButtonProps
+              : { size: "sm" as const, variant })}
+            type="button"
+          >
             {hasKey
               ? t("aiPlatform.provider.replaceKey")
               : t("aiPlatform.provider.setKey")}

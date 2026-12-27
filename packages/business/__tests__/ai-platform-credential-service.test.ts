@@ -3,10 +3,12 @@ import { saveModels } from "./helpers/ai-platform-entries"
 
 const repository = {
   findActiveByOwner: vi.fn(),
+  findActiveProviderByOwner: vi.fn(),
   listByOwner: vi.fn(),
   findByOwnerProvider: vi.fn(),
   upsertKey: vi.fn(),
   setActive: vi.fn(),
+  deactivate: vi.fn(),
   saveModels: vi.fn(),
   remove: vi.fn(),
 }
@@ -847,5 +849,173 @@ describe("first-enable defaults and deletion guards", () => {
     }
     expect(entryRepository.softDelete).not.toHaveBeenCalled()
     expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+})
+
+describe("account AI Credit provider availability", () => {
+  beforeEach(() => {
+    repository.findActiveProviderByOwner.mockReset()
+    tenantService.findById.mockReset()
+  })
+
+  test.each([
+    "openai",
+    "gemini",
+    "claude",
+    "deepseek",
+  ])("root uses the platform provider %s without reading a reseller", async (provider) => {
+    repository.findActiveProviderByOwner.mockResolvedValue(provider)
+    await expect(
+      aiPlatformCredentialService.hasActiveProvider("1"),
+    ).resolves.toBe(true)
+    expect(
+      repository.findActiveProviderByOwner,
+    ).toHaveBeenCalledExactlyOnceWith(null)
+    expect(tenantService.findById).not.toHaveBeenCalled()
+    expect(encryptUtils.decryptObject).not.toHaveBeenCalled()
+    expect(entryRepository.listByOwnerProvider).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "7",
+    "8",
+  ])("white-label tenant %s uses only its owner's provider", async (tenantId) => {
+    tenantService.findById.mockResolvedValue({
+      id: tenantId,
+      ownerId: `owner-${tenantId}`,
+    })
+    repository.findActiveProviderByOwner.mockImplementation(async (owner) =>
+      owner === `owner-${tenantId}` ? "openai" : undefined,
+    )
+    await expect(
+      aiPlatformCredentialService.hasActiveProvider(tenantId),
+    ).resolves.toBe(true)
+    expect(tenantService.findById).toHaveBeenCalledWith(tenantId)
+    expect(
+      repository.findActiveProviderByOwner,
+    ).toHaveBeenCalledExactlyOnceWith(`owner-${tenantId}`)
+  })
+
+  test("an inactive white-label provider never falls back to an active root provider", async () => {
+    tenantService.findById.mockResolvedValue({ id: "7", ownerId: "owner-7" })
+    repository.findActiveProviderByOwner.mockImplementation(async (owner) =>
+      owner === null ? "openai" : undefined,
+    )
+    await expect(
+      aiPlatformCredentialService.hasActiveProvider("7"),
+    ).resolves.toBe(false)
+    expect(
+      repository.findActiveProviderByOwner,
+    ).toHaveBeenCalledExactlyOnceWith("owner-7")
+  })
+
+  test.each([
+    undefined,
+    { id: "7", ownerId: null },
+  ])("a missing tenant or owner fails closed (%j)", async (tenant) => {
+    tenantService.findById.mockResolvedValue(tenant)
+    await expect(
+      aiPlatformCredentialService.hasActiveProvider("7"),
+    ).resolves.toBe(false)
+    expect(repository.findActiveProviderByOwner).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    undefined,
+    "unknown-provider",
+  ])("missing or unsupported platform provider is unavailable (%s)", async (provider) => {
+    repository.findActiveProviderByOwner.mockResolvedValue(provider)
+    await expect(
+      aiPlatformCredentialService.hasActiveProvider("1"),
+    ).resolves.toBe(false)
+  })
+})
+
+describe("deactivateProvider", () => {
+  const prepare = async (scope: Scope = RESELLER_A) => {
+    const saved = row({ isActive: true })
+    repository.listByOwner.mockResolvedValue([saved])
+    repository.findByOwnerProvider.mockResolvedValue(saved)
+    repository.deactivate.mockResolvedValue(true)
+    tenantService.findById.mockResolvedValue({ id: "7", aiCreditMarkupBps: 0 })
+    const config = await aiPlatformCredentialService.listForScope(scope)
+    return { saved, expectedVersion: config.providers[0].keyVersion }
+  }
+  test.each([
+    [PLATFORM, null],
+    [RESELLER_A, "10"],
+    [RESELLER_B, "20"],
+  ] as const)("deactivates only the scope owner, retaining credentials and models (%j)", async (scope, userId) => {
+    const { expectedVersion } = await prepare(scope)
+    await aiPlatformCredentialService.deactivateProvider({
+      scope,
+      provider: "openai",
+      expectedVersion,
+    })
+    expect(entryRepository.lockOwner).toHaveBeenCalledWith(
+      userId,
+      expect.anything(),
+    )
+    expect(repository.findByOwnerProvider).toHaveBeenCalledWith(
+      { userId, provider: "openai" },
+      expect.anything(),
+    )
+    expect(entryRepository.lockOwner.mock.invocationCallOrder[0]).toBeLessThan(
+      repository.findByOwnerProvider.mock.invocationCallOrder[0],
+    )
+    expect(repository.deactivate).toHaveBeenCalledExactlyOnceWith(
+      { userId, provider: "openai" },
+      expect.anything(),
+    )
+    expect(repository.remove).not.toHaveBeenCalled()
+    expect(repository.upsertKey).not.toHaveBeenCalled()
+    expect(repository.saveModels).not.toHaveBeenCalled()
+  })
+  test.each([
+    "key replaced",
+    "provider switched",
+    "provider reactivated",
+  ])("refuses a stale confirmation after %s", async (change) => {
+    const { saved, expectedVersion } = await prepare()
+    repository.findByOwnerProvider.mockResolvedValue({
+      ...saved,
+      ...(change === "key replaced"
+        ? { secret: { ...ENCRYPTED, iv: "replacement" } }
+        : {}),
+      ...(change === "provider switched" ? { isActive: false } : {}),
+      ...(change === "provider reactivated"
+        ? { updatedAt: new Date(saved.updatedAt.getTime() + 1) }
+        : {}),
+    })
+    await expect(
+      aiPlatformCredentialService.deactivateProvider({
+        scope: RESELLER_A,
+        provider: "openai",
+        expectedVersion,
+      }),
+    ).rejects.toMatchObject({ reason: "configurationChanged" })
+    expect(repository.deactivate).not.toHaveBeenCalled()
+  })
+  test("refuses a provider without a key", async () => {
+    repository.findByOwnerProvider.mockResolvedValue(row({ secret: null }))
+    await expect(
+      aiPlatformCredentialService.deactivateProvider({
+        scope: PLATFORM,
+        provider: "openai",
+        expectedVersion: "a".repeat(64),
+      }),
+    ).rejects.toMatchObject({ reason: "keyNotFound" })
+    expect(repository.deactivate).not.toHaveBeenCalled()
+  })
+  test("does not report success if the active row changed before the write", async () => {
+    const { expectedVersion } = await prepare()
+    repository.deactivate.mockResolvedValue(false)
+    await expect(
+      aiPlatformCredentialService.deactivateProvider({
+        scope: RESELLER_A,
+        provider: "openai",
+        expectedVersion,
+      }),
+    ).rejects.toMatchObject({ reason: "configurationChanged" })
   })
 })

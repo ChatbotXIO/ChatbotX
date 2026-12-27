@@ -1,4 +1,5 @@
 import type { PlatformAiChargeStatus } from "@chatbotx.io/database/partials"
+import { formatAiCredit } from "@/lib/ai-credit-format"
 
 export const transactionStatusKeys = {
   pending: "fields.status.pending",
@@ -15,10 +16,7 @@ export function formatCredits(locale: string, value: string | null) {
   if (value == null || !creditPattern.test(value)) {
     return "—"
   }
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 3,
-    maximumFractionDigits: 3,
-  }).format(value as Intl.StringNumericLiteral)
+  return formatAiCredit(value, locale)
 }
 
 export function formatMicroUsd(locale: string, value: string | null) {

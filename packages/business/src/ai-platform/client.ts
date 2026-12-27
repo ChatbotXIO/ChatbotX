@@ -2,6 +2,7 @@
 // types only (no database, cache, key or secret). Builder client components
 // and `packages/ai/src/models` import this subpath.
 export * from "./catalog"
+export * from "./customer-usage-contract"
 export type * from "./price-suggestion-types"
 export * from "./pricing"
 export * from "./pricing-policy"

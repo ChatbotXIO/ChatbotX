@@ -25,12 +25,13 @@ test("exact credit and micro-USD strings survive locale formatting", () => {
     "17,592,186,044,416.003",
   )
   expect(formatCredits("en", "100000000000000000.000")).toBe(
-    "100,000,000,000,000,000.000",
+    "100,000,000,000,000,000",
   )
   expect(formatMicroUsd("en", "9007199254740993")).toBe("9,007,199,254.740993")
   expect(formatMicroUsd("vi", "1")).toBe("0,000001")
   expect(formatCredits("en", null)).toBe("—")
-  expect(formatCredits("en", "0.000")).toBe("0.000")
+  expect(formatCredits("en", "0.000")).toBe("0")
+  expect(formatCredits("en", "1.200")).toBe("1.2")
   expect(formatMicroUsd("en", null)).toBe("—")
 })
 
@@ -132,7 +133,10 @@ test("pagination reads only list data, summary is explicit and transaction outco
     )
     expect(container.querySelectorAll("tbody tr")).toHaveLength(3)
     expect(container.textContent).toContain("Free")
-    expect(container.textContent).toContain("0.000")
+    expect(
+      container.querySelectorAll("tbody tr")[1]?.querySelectorAll("td")[4]
+        ?.lastChild?.textContent,
+    ).toBe("0")
     expect(container.textContent).toContain("—")
     expect(actions.summarizeAiPlatformTransactionsAction).not.toHaveBeenCalled()
     await click("View summary")

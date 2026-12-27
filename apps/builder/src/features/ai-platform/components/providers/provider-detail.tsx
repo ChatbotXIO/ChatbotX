@@ -22,6 +22,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import type { AiPlatformScopeKind } from "../../schema/action"
 import { ApiKeyDialog } from "./api-key-dialog"
+import { DeactivateProviderDialog } from "./deactivate-provider-dialog"
 import { DeleteKeyDialog } from "./delete-key-dialog"
 import { ModelPricingTable, type ModelTableIssues } from "./model-pricing-table"
 import { SwitchProviderDialog } from "./switch-provider-dialog"
@@ -48,7 +49,7 @@ export function ProviderDetail({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="max-sm:has-data-[slot=card-action]:grid-cols-1">
         <CardTitle className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-lg">{label}</span>
           {config.isActive && <Badge>{t("aiPlatform.provider.active")}</Badge>}
@@ -74,8 +75,15 @@ export function ProviderDetail({
           )}
         </CardDescription>
         {config.hasKey && (
-          <CardAction className="flex flex-wrap gap-2">
-            {!config.isActive && (
+          <CardAction className="grid auto-cols-fr grid-flow-col items-center gap-2 max-sm:col-span-full max-sm:col-start-1 max-sm:row-start-3 max-sm:w-full max-sm:auto-cols-auto max-sm:grid-flow-row">
+            {config.isActive ? (
+              <DeactivateProviderDialog
+                expectedVersion={config.keyVersion}
+                key={`deactivate:${config.keyVersion}`}
+                provider={config.provider}
+                scopeKind={scopeKind}
+              />
+            ) : (
               <SwitchProviderDialog
                 provider={config.provider}
                 runningProvider={runningProvider}
@@ -87,7 +95,6 @@ export function ProviderDetail({
               label={label}
               provider={config.provider}
               scopeKind={scopeKind}
-              variant="outline"
             />
             <DeleteKeyDialog
               expectedVersion={config.keyVersion}

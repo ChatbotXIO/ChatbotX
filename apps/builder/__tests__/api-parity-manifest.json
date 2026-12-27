@@ -17,6 +17,7 @@
     "ai-files/search-ai-files.action:searchAIFilesAction": "covered:ai-files",
     "ai-platform/add-model.action:addAiPlatformModelAction": "private:tenant admin and reseller model catalog",
     "ai-platform/add-suggested-models.action:addAiPlatformSuggestedModelsAction": "private:tenant admin and reseller model catalog",
+    "ai-platform/deactivate-provider.action:deactivateAiPlatformProviderAction": "private:platform admin / reseller provider deactivation (tenant-level, not workspace-scoped; AGENTS.md invariant 23 exempt)",
     "ai-platform/list-usage.action:listAiPlatformUsageAction": "private:platform admin / reseller settings for the AI Platform key, markup, credits and usage (tenant-level, not workspace-scoped; AGENTS.md invariant 23 exempt)",
     "ai-platform/remove-credential.action:removeAiPlatformCredentialAction": "private:platform admin / reseller settings for the AI Platform key, markup, credits and usage (tenant-level, not workspace-scoped; AGENTS.md invariant 23 exempt)",
     "ai-platform/save-credential.action:saveAiPlatformCredentialAction": "private:platform admin / reseller settings for the AI Platform key, markup, credits and usage (tenant-level, not workspace-scoped; AGENTS.md invariant 23 exempt)",

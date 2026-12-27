@@ -473,7 +473,8 @@ describe("public API spec — operation naming guard", () => {
         expect(op.security).toEqual([{ mobileAppToken: [] }])
       } else if (
         op.path === "/v1/workspaces" ||
-        op.path.startsWith("/v1/workspaces/")
+        op.path.startsWith("/v1/workspaces/") ||
+        op.path.startsWith("/v1/account-ai-credit-usage/")
       ) {
         // Account-level: only an account API token acts for an account.
         expect(op.security).toEqual([{ accountApiToken: [] }])
@@ -483,11 +484,39 @@ describe("public API spec — operation naming guard", () => {
     }
   })
 
+  test("AI credit reports expose account operations only", () => {
+    expect(
+      operations.filter((op) => op.path.startsWith("/v1/ai-credit-usage")),
+    ).toEqual([])
+    expect(
+      operations
+        .filter((op) => op.path.startsWith("/v1/account-ai-credit-usage/"))
+        .map((op) => op.operationId)
+        .sort(),
+    ).toEqual([
+      "accountAiCreditUsage.exportTransactions",
+      "accountAiCreditUsage.getBalance",
+      "accountAiCreditUsage.getOverview",
+      "accountAiCreditUsage.getTransaction",
+      "accountAiCreditUsage.listTransactions",
+      "accountAiCreditUsage.listWorkspaces",
+    ])
+  })
+
   test("no public operation response schema leaks workspaceId", () => {
     // Add a commented, explicit exception list here ONLY if you find a
     // legitimate need after auditing all operations — do not add exceptions
     // preemptively.
     const ALLOWED_WORKSPACE_ID_OPERATIONS = new Set<string>([
+      // Payer reports deliberately include snapshot workspace IDs so callers
+      // can filter allocations, including deleted/transferred workspaces.
+      // These operations constrain tenant + payer; current names are masked
+      // unless the payer still owns the workspace (ai-credit-usage-api tests).
+      "accountAiCreditUsage.listWorkspaces",
+      "accountAiCreditUsage.getOverview",
+      "accountAiCreditUsage.listTransactions",
+      "accountAiCreditUsage.getTransaction",
+
       // `channels.me` legitimately echoes the authenticated token's own
       // workspace/inbox identity — that IS the endpoint's purpose.
       "channels.me",

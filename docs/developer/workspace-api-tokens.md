@@ -1123,3 +1123,11 @@ approved as UI-only.
 - `packages/business/__tests__/ads-conversion-rule.service.test.ts`
   (`findOrFail`)
 - `packages/variables/__tests__/system-fields.test.ts` (`{{api_key}}`)
+
+### AI credit reports
+
+AI credit reports are personal only. No workspace report endpoints are exposed.
+Personal operations under
+`/v1/account-ai-credit-usage` require an account token with the explicit
+`ai_credit_usage` grant; `workspace_data` does not imply it, and workspace
+credentials cannot use it. See [AI credit usage](../ai-credit-usage.md).

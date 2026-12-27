@@ -23,6 +23,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { setAiPlatformActiveProviderAction } from "../../actions/set-active-provider.action"
 import type { AiPlatformScopeKind } from "../../schema/action"
+import { providerActionButtonProps } from "./provider-action-button"
 
 /**
  * Makes `provider` the running one after a confirmation that names the
@@ -61,7 +62,7 @@ export function SwitchProviderDialog({
     <AlertDialog onOpenChange={setOpen} open={open}>
       <AlertDialogTrigger
         render={
-          <Button size="sm" type="button" variant="outline">
+          <Button {...providerActionButtonProps} type="button">
             {t("aiPlatform.provider.setActive")}
           </Button>
         }

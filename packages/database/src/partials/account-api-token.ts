@@ -18,6 +18,7 @@ export const accountApiTokenScopes = z.enum([
   "workspaces:rename",
   "workspaces:delete",
   "workspace_data",
+  "ai_credit_usage",
 ])
 export type AccountApiTokenScope = z.infer<typeof accountApiTokenScopes>
 
