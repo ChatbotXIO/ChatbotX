@@ -28,7 +28,12 @@ import { UPDATE_ENTITY_PROCEDURE } from "./entity-change-rows"
 import { spendDeleteToken } from "./entity-structure"
 import { DELETE_ENTITY_PROCEDURE } from "./entity-structure-schema"
 import { spendPreviewToken } from "./preview-token"
-import { isProposer, personOf, stagedActorOf } from "./staged-change-actor"
+import {
+  isProposer,
+  isSecondPerson,
+  personOf,
+  stagedActorOf,
+} from "./staged-change-actor"
 import {
   type AdsWriteActor,
   actorHasPerson,
@@ -314,7 +319,7 @@ function stagedChangeOf(
     canDecide:
       row.state === "pending" &&
       row.expiresAt > now &&
-      !proposedByYou &&
+      isSecondPerson(row, viewer.actor) &&
       holdsPermissionFor(row.category, viewer.caller),
     createdAt: row.createdAt.toISOString(),
     expiresAt: row.expiresAt.toISOString(),

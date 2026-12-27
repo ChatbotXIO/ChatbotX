@@ -27,7 +27,11 @@ import {
   auditApproval,
   holdsPermissionFor,
 } from "./staged-change"
-import { approvalKeyOf, isProposer, stagedActorOf } from "./staged-change-actor"
+import {
+  approvalKeyOf,
+  isSecondPerson,
+  stagedActorOf,
+} from "./staged-change-actor"
 import { settleAfterWrite } from "./staged-change-settle"
 import { type AdsWriteActor, actorHasPerson, actorScopeOf } from "./write-claim"
 
@@ -190,11 +194,12 @@ export async function decideAdsStagedChange(
   // name their person.
   if (
     !holdsPermissionFor(row.category, caller) ||
-    (decision === "approve" && !actorHasPerson(actor))
+    (decision === "approve" &&
+      (!actorHasPerson(actor) || row.proposerPersonId === null))
   ) {
     return refused(id, "permissionMissing")
   }
-  if (decision === "approve" && isProposer(row, actor)) {
+  if (decision === "approve" && !isSecondPerson(row, actor)) {
     return refused(id, "selfApproval")
   }
   const decider = stagedActorOf(actor)

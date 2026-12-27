@@ -1,5 +1,5 @@
 import type { AdsStagedChangeModel } from "@chatbotx.io/database/types"
-import { type AdsWriteActor, actorScopeOf } from "./write-claim"
+import { type AdsWriteActor, actorHasPerson, actorScopeOf } from "./write-claim"
 
 /** The actor as a staged change stores it (the same identity the write history uses). */
 export const stagedActorOf = (actor: AdsWriteActor) => {
@@ -26,6 +26,22 @@ export function isProposer(
     (person !== null && row.proposerPersonId === person)
   )
 }
+
+/**
+ * Whether a second PERSON is proven for this approval: both the approver and
+ * the stored proposer name one person (a change staged by a credential with no
+ * person, which only older rows can be, can be rejected but never approved).
+ */
+export const isSecondPerson = (
+  row: Pick<
+    AdsStagedChangeModel,
+    "proposerKind" | "proposerId" | "proposerPersonId"
+  >,
+  actor: AdsWriteActor,
+): boolean =>
+  actorHasPerson(actor) &&
+  row.proposerPersonId !== null &&
+  !isProposer(row, actor)
 
 /** The key of the write one approval attempt makes: a retry of the same attempt replays its answer, a new attempt (after the change went back to `pending`) is a new request. */
 export const approvalKeyOf = (

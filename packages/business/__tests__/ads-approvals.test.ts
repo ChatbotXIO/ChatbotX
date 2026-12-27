@@ -722,6 +722,22 @@ describe("approving", () => {
     expect(meta.update).not.toHaveBeenCalled()
   })
 
+  test("a change stored with no proposer person (staged before the rule) can be rejected but never approved", async () => {
+    const id = await stagedRaise()
+    const stored = stagedFake.rows[0]
+    if (!stored) {
+      throw new Error("staged row missing")
+    }
+    stored.proposerPersonId = null
+
+    const approved = await decide(id, "approve", APPROVER)
+    expect(approved).toMatchObject({ refused: "permissionMissing" })
+    expect(meta.update).not.toHaveBeenCalled()
+
+    const rejected = await decide(id, "reject", APPROVER)
+    expect(rejected).toMatchObject({ state: "rejected" })
+  })
+
   test("a workspace token with no person behind it cannot approve (anyone holding it could be the proposer); it may reject", async () => {
     setPolicy("money")
     const staged = await stageUpdate(await budgetInput(AD_SET, "60"))
