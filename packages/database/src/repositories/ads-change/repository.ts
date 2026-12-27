@@ -199,8 +199,9 @@ export const adsChangeRepository = {
    * answered is not picked up for recovery.
    *
    * `requireOpenRequest` is for the intent rows written before a send: under
-   * the request row's lock the request must still be `sending`, so a call that
-   * the recovery job already took over (or closed) can no longer send.
+   * the request row's lock the request must still be `sending` and never taken
+   * by the recovery job (`attempts` 0), so a call the recovery job took over
+   * (or closed, even if a late row has reopened it) can no longer send.
    *
    * True when the rows are stored; false when nothing was written (the
    * workspace is being purged, or the request is no longer open) and the caller
@@ -231,6 +232,8 @@ export const adsChangeRepository = {
                 eq(adsChangeRequestModel.workspaceId, input.workspaceId),
                 eq(adsChangeRequestModel.id, input.requestId),
                 eq(adsChangeRequestModel.state, "sending"),
+                // A request the recovery job ever took is no longer the live call's: late rows of the call reopen it, but it must never send again.
+                eq(adsChangeRequestModel.attempts, 0),
               ),
             )
             .for("update")

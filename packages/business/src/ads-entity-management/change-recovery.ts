@@ -22,8 +22,11 @@ import {
   type StatusRequestPayload,
   statusOutputOf,
 } from "./change-rows"
+import { BULK_UPDATE_PROCEDURE } from "./entity-bulk-schema"
 import { valueOfLive } from "./entity-change-decision"
 import {
+  type BulkChangePayload,
+  bulkOutputOf,
   type EntityChangePayload,
   entityChangeOutputOf,
   UPDATE_ENTITY_PROCEDURE,
@@ -230,6 +233,78 @@ const entityPayloadSchema = z.object({
 })
 
 /**
+ * Reads one pending entity row back and moves it forward (never sends): the
+ * field reads the target at the pinned account -> `applied` (`recovered`);
+ * another value, a missing object or another account -> `unknown`; a failed
+ * read is `retry` until the attempt limit, then `unknown`.
+ */
+async function recoverEntityRow(input: {
+  request: AdsChangeRequestModel
+  payload: EntityChangePayload
+  pending: AdsChangeModel
+}): Promise<"settled" | "retry"> {
+  const { request, payload, pending } = input
+  const { workspaceId } = request
+  const reader = adsAdapterOf(payload.network)?.readEntityLive
+  const read = reader
+    ? await reader({
+        workspaceId,
+        level: payload.level,
+        id: payload.id,
+      }).catch((err: unknown) => {
+        logger.warn(
+          { err, requestId: request.id },
+          "Ads write recovery: read failed",
+        )
+        return null
+      })
+    : null
+  const exhausted = request.attempts >= RECOVERY_MAX_ATTEMPTS
+  const settle = (row: AdsChangeRowInput) =>
+    adsChangeRepository.settleChanges({
+      workspaceId,
+      requestId: request.id,
+      rows: [row],
+    })
+  const field = pending.field as Parameters<typeof valueOfLive>[1]
+  if (!read || (read.state === "refused" && read.code !== "notFound")) {
+    if (!exhausted) {
+      return "retry"
+    }
+    await settle(entityUnknownRow(pending, "readBackFailed"))
+  } else if (read.state === "refused") {
+    await settle(entityUnknownRow(pending, "writeUnconfirmed"))
+  } else if (read.live.adAccountId === pending.adAccountKey) {
+    const observed = valueOfLive(read.live, field)
+    const atTarget = observed !== null && observed === pending.target
+    await settle({
+      ...entityUnknownRow(
+        pending,
+        atTarget ? RECOVERED_CODE : "writeUnconfirmed",
+        observed,
+      ),
+      state: atTarget ? "applied" : "unknown",
+    })
+    await recordFieldsInInventory({
+      workspaceId,
+      network: payload.network,
+      level: payload.level,
+      objects: [
+        {
+          adAccountKey: read.live.adAccountId,
+          objectKey: payload.id,
+          observedAt: read.live.observedAt,
+          fields: read.live.inventory,
+        },
+      ],
+    })
+  } else {
+    await settle(entityUnknownRow(pending, "writeUnconfirmed"))
+  }
+  return "settled"
+}
+
+/**
  * Reads back the object of an entity change whose answer was lost, and closes
  * it. Like the status recovery it NEVER sends: the pending intent row is read
  * through the network's live reader, and the row only moves forward:
@@ -257,66 +332,10 @@ async function recoverEntityChangeRequest(
     requestId: request.id,
   })
   const pending = changes.find(isPending)
-  let retry = false
-  if (payload && pending) {
-    const reader = adsAdapterOf(payload.network)?.readEntityLive
-    const read = reader
-      ? await reader({
-          workspaceId,
-          level: payload.level,
-          id: payload.id,
-        }).catch((err: unknown) => {
-          logger.warn(
-            { err, requestId: request.id },
-            "Ads write recovery: read failed",
-          )
-          return null
-        })
-      : null
-    const exhausted = request.attempts >= RECOVERY_MAX_ATTEMPTS
-    const settle = (row: AdsChangeRowInput) =>
-      adsChangeRepository.settleChanges({
-        workspaceId,
-        requestId: request.id,
-        rows: [row],
-      })
-    const field = pending.field as Parameters<typeof valueOfLive>[1]
-    if (!read || (read.state === "refused" && read.code !== "notFound")) {
-      if (exhausted) {
-        await settle(entityUnknownRow(pending, "readBackFailed"))
-      } else {
-        retry = true
-      }
-    } else if (read.state === "refused") {
-      await settle(entityUnknownRow(pending, "writeUnconfirmed"))
-    } else if (read.live.adAccountId === pending.adAccountKey) {
-      const observed = valueOfLive(read.live, field)
-      const atTarget = observed !== null && observed === pending.target
-      await settle({
-        ...entityUnknownRow(
-          pending,
-          atTarget ? RECOVERED_CODE : "writeUnconfirmed",
-          observed,
-        ),
-        state: atTarget ? "applied" : "unknown",
-      })
-      await recordFieldsInInventory({
-        workspaceId,
-        network: payload.network,
-        level: payload.level,
-        objects: [
-          {
-            adAccountKey: read.live.adAccountId,
-            objectKey: payload.id,
-            observedAt: read.live.observedAt,
-            fields: read.live.inventory,
-          },
-        ],
-      })
-    } else {
-      await settle(entityUnknownRow(pending, "writeUnconfirmed"))
-    }
-  }
+  const retry =
+    payload && pending
+      ? (await recoverEntityRow({ request, payload, pending })) === "retry"
+      : false
   if (retry) {
     await adsChangeRepository.releaseForRetry({ workspaceId, id: request.id })
     return "retry"
@@ -328,6 +347,67 @@ async function recoverEntityChangeRequest(
       payload
         ? entityChangeOutputOf(payload, rows)
         : { result: unreadableResult },
+  })
+  return "closed"
+}
+
+const bulkPayloadSchema = z.object({
+  network: contactActivityAdProviders,
+  level: adsLevels,
+  rows: z.array(z.object({ id: z.string(), change: entityChangeSchema })),
+})
+
+/**
+ * Reads back every pending row of a bulk request whose answer was lost, and
+ * closes it. Like the single recovery it NEVER sends: each pending intent row
+ * (one per object whose send may have happened) is read through the network's
+ * live reader and only moves forward; a row with no intent row was never sent
+ * and is answered as such. One unreadable object keeps the request open for a
+ * later run (until the attempt limit) without holding back the others.
+ */
+async function recoverBulkRequest(
+  request: AdsChangeRequestModel,
+): Promise<"closed" | "retry"> {
+  const { workspaceId } = request
+  const parsed = bulkPayloadSchema.safeParse(request.payload)
+  const payload: BulkChangePayload | null = parsed.success ? parsed.data : null
+  if (!payload) {
+    logger.error(
+      { requestId: request.id },
+      "Ads write recovery: unreadable payload; closed from its rows",
+    )
+  }
+  const changes = await adsChangeRepository.listChangesOfRequest({
+    workspaceId,
+    requestId: request.id,
+  })
+  let retry = false
+  if (payload) {
+    for (const pending of changes.filter(isPending)) {
+      const row = payload.rows[pending.rowIndex]
+      if (!row) {
+        continue
+      }
+      const outcome = await recoverEntityRow({
+        request,
+        payload: { network: payload.network, level: payload.level, ...row },
+        pending,
+      })
+      retry = retry || outcome === "retry"
+    }
+  }
+  if (retry) {
+    await adsChangeRepository.releaseForRetry({ workspaceId, id: request.id })
+    return "retry"
+  }
+  await adsChangeRepository.finishRequestFromRows({
+    workspaceId,
+    id: request.id,
+    build: (rows) =>
+      bulkOutputOf(
+        payload ?? { network: "meta", level: "campaign", rows: [] },
+        rows,
+      ),
   })
   return "closed"
 }
@@ -467,6 +547,7 @@ const RECOVERIES: Record<
 > = {
   [STATUS_PROCEDURE]: recoverStatusRequest,
   [UPDATE_ENTITY_PROCEDURE]: recoverEntityChangeRequest,
+  [BULK_UPDATE_PROCEDURE]: recoverBulkRequest,
   [DELETE_ENTITY_PROCEDURE]: recoverDeleteRequest,
   [DUPLICATE_ENTITY_PROCEDURE]: recoverDuplicateRequest,
 }

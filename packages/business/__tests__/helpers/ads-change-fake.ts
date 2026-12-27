@@ -132,7 +132,10 @@ export const adsChangeFake = {
       const request = changeFake.requests.find(
         (entry) => entry.id === input.requestId,
       )
-      if (input.requireOpenRequest && request?.state !== "sending") {
+      if (
+        input.requireOpenRequest &&
+        (request?.state !== "sending" || request.attempts !== 0)
+      ) {
         return Promise.resolve(false)
       }
       for (const row of input.rows) {

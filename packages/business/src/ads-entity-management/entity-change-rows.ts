@@ -10,7 +10,9 @@ import {
   RECOVERED_CODE,
   UNATTRIBUTED_CODE,
 } from "./change-rows"
+import type { BulkUpdateEntitiesOutput } from "./entity-bulk-schema"
 import {
+  type EntityChange,
   type EntityChangeCode,
   type EntityChangeField,
   type EntityChangeResult,
@@ -50,11 +52,12 @@ export const baseOf = (
   payload: EntityChangePayload,
   field: EntityChangeField,
   target: string | null,
+  rowIndex: number,
 ): Pick<
   AdsChangeRowInput,
   "rowIndex" | "network" | "level" | "objectKey" | "field" | "target"
 > => ({
-  rowIndex: ENTITY_ROW_INDEX,
+  rowIndex,
   network: payload.network,
   level: payload.level,
   objectKey: payload.id,
@@ -71,8 +74,9 @@ export const entityIntentRowOf = (
     before: string | null
     target: string
   },
+  rowIndex = ENTITY_ROW_INDEX,
 ): AdsChangeRowInput => ({
-  ...baseOf(payload, prepared.field, prepared.target),
+  ...baseOf(payload, prepared.field, prepared.target, rowIndex),
   adAccountKey: prepared.adAccountId,
   expected: prepared.before,
   observed: null,
@@ -108,8 +112,9 @@ export const entitySettledRowOf = (
   payload: EntityChangePayload,
   row: AdsEntityChangeRow,
   target: string | null,
+  rowIndex = ENTITY_ROW_INDEX,
 ): AdsChangeRowInput => ({
-  ...baseOf(payload, row.historyField, target),
+  ...baseOf(payload, row.historyField, target, rowIndex),
   adAccountKey: row.adAccountId,
   expected: row.before,
   observed: row.after,
@@ -132,7 +137,7 @@ const periodOf = (field: EntityChangeField) => {
 }
 
 /** One change as the public answer says it. Recovered and unproven rows never claim we changed it. */
-function resultOfChange(change: AdsChangeModel): EntityChangeResult {
+export function resultOfChange(change: AdsChangeModel): EntityChangeResult {
   const field = asField(change.field)
   const shared = {
     id: change.objectKey,
@@ -165,6 +170,21 @@ function resultOfChange(change: AdsChangeModel): EntityChangeResult {
   }
 }
 
+/** The answer of an object whose change was never sent (no history row): refused, nothing changed. */
+export const neverSentResult = (
+  id: string,
+  change: EntityChange,
+): EntityChangeResult => ({
+  id,
+  field: requestedFieldOf(change),
+  period: null,
+  adAccountId: null,
+  before: null,
+  after: null,
+  outcome: "rejected",
+  code: "providerUnavailable",
+})
+
 /** The canonical answer of an entity change request, built from its row alone; no row means nothing was sent. */
 export function entityChangeOutputOf(
   payload: EntityChangePayload,
@@ -174,17 +194,28 @@ export function entityChangeOutputOf(
   if (change) {
     return { result: resultOfChange(change) }
   }
-  const field = requestedFieldOf(payload.change)
+  return { result: neverSentResult(payload.id, payload.change) }
+}
+
+/** What the recovery job needs of a bulk request, stored with it: the objects and what each was to get. */
+export type BulkChangePayload = {
+  network: EntityChangePayload["network"]
+  level: EntityChangePayload["level"]
+  rows: { id: string; change: EntityChange }[]
+}
+
+/** The canonical answer of a bulk request, built from its rows alone: one result per input row, in order; a row with no history row was never sent. */
+export function bulkOutputOf(
+  payload: BulkChangePayload,
+  changes: readonly AdsChangeModel[],
+): BulkUpdateEntitiesOutput {
+  const byIndex = new Map(changes.map((change) => [change.rowIndex, change]))
   return {
-    result: {
-      id: payload.id,
-      field,
-      period: null,
-      adAccountId: null,
-      before: null,
-      after: null,
-      outcome: "rejected",
-      code: "providerUnavailable",
-    },
+    results: payload.rows.map((row, index) => {
+      const change = byIndex.get(index)
+      return change
+        ? resultOfChange(change)
+        : neverSentResult(row.id, row.change)
+    }),
   }
 }

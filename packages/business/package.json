@@ -22,6 +22,7 @@
     "./ads-create/schema": "./src/ads-create/schema.ts",
     "./ads-entity-management": "./src/ads-entity-management/index.ts",
     "./ads-entity-management/schema": "./src/ads-entity-management/schema.ts",
+    "./ads-entity-management/entity-bulk-schema": "./src/ads-entity-management/entity-bulk-schema.ts",
     "./ads-entity-management/entity-change-schema": "./src/ads-entity-management/entity-change-schema.ts",
     "./ads-entity-management/entity-structure-schema": "./src/ads-entity-management/entity-structure-schema.ts",
     "./ads-entity-management/dismissed-advice-schema": "./src/ads-entity-management/dismissed-advice-schema.ts",

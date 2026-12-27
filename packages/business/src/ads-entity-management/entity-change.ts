@@ -1,28 +1,14 @@
 import { adsChangeRepository } from "@chatbotx.io/database/repositories/ads-change"
-import type {
-  AdsEntityChangeHooks,
-  AdsEntityChangeRow,
-} from "../ads-analytics/network-adapter"
+import type { AdsEntityChangeRow } from "../ads-analytics/network-adapter"
 import { adsAdapterOf } from "../ads-analytics/network-adapter"
-import { auditService } from "../audit/service"
 import { logger } from "../logger"
-import {
-  type ActivationGuard,
-  checkRaise,
-  countRaise,
-  settleActivation,
-} from "./activation"
+import { checkRaise } from "./activation"
 import { hasUnresolvedIntent } from "./change-rows"
+import { evaluateChange } from "./entity-change-decision"
 import {
-  type ChangeContext,
-  decideChange,
-  evaluateChange,
-} from "./entity-change-decision"
-import {
+  ENTITY_ROW_INDEX,
   type EntityChangePayload,
   entityChangeOutputOf,
-  entityIntentRowOf,
-  entitySettledRowOf,
   UPDATE_ENTITY_PROCEDURE,
 } from "./entity-change-rows"
 import {
@@ -39,6 +25,7 @@ import {
   updateEntityInputSchema,
   updateEntityOutputSchema,
 } from "./entity-change-schema"
+import { sendEntityRow } from "./entity-change-send"
 import { recordFieldsInInventory } from "./inventory-record"
 import {
   issuePreviewToken,
@@ -56,8 +43,6 @@ import {
 } from "./write-claim"
 
 type WorkspaceInput<T> = T & { workspaceId: string }
-
-const BUILDER_AUDIT_SOURCE = "builder"
 
 const refusalResult = (
   input: Pick<PreviewChangeInput, "id" | "change">,
@@ -91,7 +76,7 @@ const inputPartsOf = (input: PreviewChangeInput) => [
 const isMoneyChange = (input: PreviewChangeInput): boolean =>
   input.change.kind !== "rename"
 
-const toResult = (row: AdsEntityChangeRow): EntityChangeResult => {
+export const toResult = (row: AdsEntityChangeRow): EntityChangeResult => {
   const {
     historyField: _historyField,
     observedAt: _observedAt,
@@ -101,47 +86,6 @@ const toResult = (row: AdsEntityChangeRow): EntityChangeResult => {
     ...result
   } = row
   return { ...result, period: period ?? null }
-}
-
-const describeRow = (
-  input: WorkspaceInput<UpdateEntityInput>,
-  requestId: string | null,
-  row: AdsEntityChangeRow,
-): string =>
-  JSON.stringify({
-    requestId,
-    network: input.network,
-    level: input.level,
-    id: row.id,
-    adAccountId: row.adAccountId,
-    field: row.historyField,
-    outcome: row.outcome,
-    code: row.code ?? null,
-    before: row.before,
-    after: row.after,
-  })
-
-/** One audit entry; one that could not be queued is logged at error (a change to live ads with no trail). */
-async function auditRow(
-  input: WorkspaceInput<UpdateEntityInput>,
-  actor: AdsWriteActor,
-  requestId: string | null,
-  row: AdsEntityChangeRow,
-): Promise<void> {
-  const queued = await auditService.record({
-    action: "update",
-    detail: `ads entity change: ${describeRow(input, requestId, row)}`,
-    workspaceId: input.workspaceId,
-    ...(actor.via === "builder"
-      ? { userId: actor.userId, source: BUILDER_AUDIT_SOURCE }
-      : {}),
-  })
-  if (!queued) {
-    logger.error(
-      { workspaceId: input.workspaceId, network: input.network, id: row.id },
-      "Ads entity change: audit entry not queued",
-    )
-  }
 }
 
 /** What the apply call does with a preview token: a budget or spend cap change needs one that fits; a rename needs none. */
@@ -306,93 +250,18 @@ export async function updateAdsEntity(
   if (claim.kind === "replay") {
     return updateEntityOutputSchema.parse(claim.result)
   }
-  const settings = guardSettingsOf(await getSpendGuardRails(workspaceId))
-  const context: ChangeContext = {
+  const row = await sendEntityRow({
     workspaceId,
-    network: input.network,
-    level: input.level,
-    id: input.id,
-    change: input.change,
+    actor,
+    requestId: claim.requestId,
+    rowIndex: ENTITY_ROW_INDEX,
+    payload,
     expected: input.expected,
+    confirmSpend: input.confirmSpend === true,
     previewedField: token.previewedField,
-    settings,
-    checkRaise,
-  }
-  let decidedTarget: string | null = null
-  // What a raise counted in the 24-hour ledger before it was sent (taken back only on a definite refusal).
-  let countedRaise: Extract<ActivationGuard, { kind: "proceed" }> | null = null
-  const hooks: AdsEntityChangeHooks = {
-    decide: async (live) => {
-      const { decision, raise } = await decideChange(
-        { ...context, confirmSpend: input.confirmSpend === true },
-        live,
-      )
-      if (decision.kind !== "send") {
-        decidedTarget = null
-        return decision
-      }
-      decidedTarget = decision.target
-      if (raise) {
-        const counted = await countRaise(raise)
-        if (counted.kind === "refused") {
-          decidedTarget = null
-          return {
-            kind: "refuse",
-            code: counted.code,
-            before: decision.before,
-            field: decision.field,
-          }
-        }
-        countedRaise = counted.guard
-      }
-      return decision
-    },
-    prepared: async (prepared) => {
-      try {
-        return await adsChangeRepository.settleChanges({
-          workspaceId,
-          requestId: claim.requestId,
-          rows: [entityIntentRowOf(payload, prepared)],
-          requireOpenRequest: true,
-        })
-      } catch (err) {
-        logger.error(
-          { err, workspaceId, requestId: claim.requestId },
-          "Ads entity change: intent row not stored; nothing is sent",
-        )
-        return false
-      }
-    },
-  }
-  const row = await writer(
-    {
-      workspaceId,
-      level: input.level,
-      id: input.id,
-      change: input.change,
-    },
-    hooks,
-  )
-  if (countedRaise) {
-    await settleActivation({
-      workspaceId,
-      guard: countedRaise,
-      rows: [{ id: input.id, outcome: row.outcome }],
-    })
-  }
-  try {
-    await adsChangeRepository.settleChanges({
-      workspaceId,
-      requestId: claim.requestId,
-      rows: [entitySettledRowOf(payload, row, decidedTarget)],
-    })
-  } catch (err) {
-    logger.error(
-      { err, workspaceId, requestId: claim.requestId },
-      "Ads entity change: history row not stored; the recovery job reads the object back",
-    )
-  }
-  await auditRow(input, actor, claim.requestId, row)
+    settings: guardSettingsOf(await getSpendGuardRails(workspaceId)),
+    writer,
+  })
   await finishEntityRequest({
     request: input,
     payload,

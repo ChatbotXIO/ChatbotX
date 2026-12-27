@@ -5,6 +5,8 @@ export {
   listDismissedAdvice,
   restoreAdsAdvice,
 } from "./dismissed-advice"
+export { updateAdsBulkEntities } from "./entity-bulk"
+export { previewAdsBulkChange } from "./entity-bulk-preview"
 export { previewAdsEntityChange, updateAdsEntity } from "./entity-change"
 export {
   deleteAdsEntity,

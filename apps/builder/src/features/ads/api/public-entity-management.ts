@@ -6,10 +6,12 @@ import {
   getSpendGuardRails,
   listAdsChanges,
   listDismissedAdvice,
+  previewAdsBulkChange,
   previewAdsEntityChange,
   previewDeleteAdsEntity,
   restoreAdsAdvice,
   setSpendGuardRails,
+  updateAdsBulkEntities,
   updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
@@ -21,6 +23,12 @@ import {
   restoreAdviceInputSchema,
   restoreAdviceOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/dismissed-advice-schema"
+import {
+  bulkUpdateEntitiesInputSchema,
+  bulkUpdateEntitiesOutputSchema,
+  previewBulkChangeInputSchema,
+  previewBulkChangeOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-bulk-schema"
 import {
   previewChangeInputSchema,
   previewChangeOutputSchema,
@@ -55,8 +63,10 @@ import {
 import { tokenHasAnyScope } from "@/lib/public-api/token-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
+  ADS_BULK_UPDATE_ENTITIES_PATH,
   ADS_DELETE_ENTITY_PATH,
   ADS_DUPLICATE_ENTITY_PATH,
+  ADS_PREVIEW_BULK_CHANGE_PATH,
 } from "../lib/api-paths"
 
 // Owner decision (2026-12-24): turning ads on or off needs the `ads` scope,
@@ -242,6 +252,76 @@ export const adsEntityManagementPublicRouter = {
       previewAdsEntityChange(
         { ...input, workspaceId: context.workspace.id },
         { via: "token", credentialId: replayScopeOf(context) },
+      ),
+    ),
+
+  previewBulkChange: workspaceTokenAuthAPI
+    .route({
+      method: "POST",
+      path: ADS_PREVIEW_BULK_CHANGE_PATH,
+      summary: "Preview bulk rename, budget or schedule change",
+      description:
+        "What `ads.bulkUpdateEntities` would do to up to 50 Meta campaigns, ad sets or ads (other networks answer `notSupported` per row; turning ads on or off in bulk is `ads.updateEntityStatus`), without sending anything. `operation.kind` is `rename` (`template`, where `{name}` stands for the name now: `Spring - {name}`), `findReplace` (`find`, `replace`; exact, case sensitive), `setBudget` (`amount`, major units of each account's currency, each budget keeps its own kind), `changeBudgetPercent` (`percent`, signed, -90 to 1000, at most two decimals, rounded half up to the currency's smallest unit) or `shiftSchedule` (`edge` `start` or `end`, `days`, `hours`, signed; ad sets only). Each object is read live and its explicit change is worked out from what it holds now, then judged by the rules of `ads.previewChange` (stale, below the spend floor, spend warnings, the enforced maximum, an ad set whose budget sits on its campaign, a start that has begun, a schedule in the past). `rows` has one entry per id with `current`, `target`, `warnings` and, when it would not be sent, `refused` (`invalidTarget` when the new name is empty or over 400 characters or there is nothing to compute from; `conflictingTargets` when another row of the call writes the same value). A row already at its target has `refused` null and is not in `applicable`. `applicable` holds the rows that can be applied, in the exact shape `ads.bulkUpdateEntities` takes as `rows`, and `previewToken` is valid 10 minutes, works once and is bound to this workspace, this caller and exactly those rows. Each row is judged alone here; when the rows are applied one after another the 24-hour spend ledger judges them together, so a later row can be refused `aboveMaximum` although its preview was fine. The whole call counts as one write call of the workspace's 20 a minute. Needs the `ads` scope and a full-access token.",
+      tags: ["Ads"],
+    })
+    .input(
+      previewBulkChangeInputSchema.meta({
+        examples: [
+          {
+            network: "meta",
+            level: "adSet",
+            ids: ["120212345678900001", "120212345678900002"],
+            operation: { kind: "changeBudgetPercent", percent: "-20" },
+          },
+        ],
+      }),
+    )
+    .output(previewBulkChangeOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      previewAdsBulkChange(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+      ),
+    ),
+
+  bulkUpdateEntities: workspaceTokenAuthAPI
+    .route({
+      method: "PATCH",
+      path: ADS_BULK_UPDATE_ENTITIES_PATH,
+      summary: "Change several ad objects at once",
+      description:
+        "Applies up to 50 changes (the `applicable` rows of `ads.previewBulkChange`, unchanged) to Meta campaigns, ad sets or ads of one `level` (other networks answer `notSupported`). It needs the `previewToken` of that preview for exactly these `rows`, even for a rename; a token that is missing, used, expired or for other rows is `previewRequired` for every row and nothing is sent. Rows run one after another in the order given, each through the same steps as `ads.updateEntity`: the object is read live right before the send, another value than the row's `expected` is `stale`, the guard rails apply per row (`confirmSpendRequired` unless `confirmSpend` is true, which applies to every row that has a spend warning; `aboveMaximum` can never be confirmed), a budget raise is counted in the workspace's 24-hour spend ledger before it is sent so later rows meet the total of the earlier ones, and Meta's own limits apply (one change per object every 30 seconds: `tooSoon`; `throttled`). Rows never roll back: `results` has one entry per row, in order, each `updated`, `unchanged`, `rejected` (`code`) or `unverified` (the change may or may not have been made: look at the object before trying again; we never send twice). One row failing does not stop the others. Two rows that write the same value of the same object are refused `conflictingTargets` (with different changes none is sent, with equal ones only the first), so an object is changed once per call; an ad set whose budget sits on its campaign is `budgetOnCampaign`, so a shared campaign budget is edited once, through the campaign. A call that takes long is safe to retry with the same `Idempotency-Key`: the same key with the same body answers with the stored result (a different body is 422 `idempotencyKeyReused`, a call still running 409 `idempotencyKeyConflict`); if a call is lost before answering, a recovery job reads the objects back and never re-sends. A workspace may make 20 write calls a minute. Needs the `ads` scope and a full-access token. Each row is recorded in `ads.listChanges`.",
+      tags: ["Ads"],
+    })
+    .input(
+      bulkUpdateEntitiesInputSchema.meta({
+        examples: [
+          {
+            network: "meta",
+            level: "adSet",
+            rows: [
+              {
+                id: "120212345678900001",
+                change: { kind: "budget", amount: "40.00" },
+                expected: "50.00",
+              },
+            ],
+            previewToken: "00000000-0000-4000-8000-000000000000",
+          },
+        ],
+      }),
+    )
+    .output(bulkUpdateEntitiesOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      updateAdsBulkEntities(
+        { ...input, workspaceId: context.workspace.id },
+        { via: "token", credentialId: replayScopeOf(context) },
+        {
+          idempotencyKey:
+            context.headers.get(IDEMPOTENCY_KEY_HEADER)?.trim() || null,
+        },
       ),
     ),
 

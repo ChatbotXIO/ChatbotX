@@ -80,8 +80,10 @@ vi.mock("@chatbotx.io/business/ads-entity-management", () => ({
   getAdsEntityRecommendations: vi.fn(),
   getSpendGuardRails: vi.fn(),
   listAdsChanges: vi.fn(),
+  previewAdsBulkChange: vi.fn(),
   previewAdsEntityChange: vi.fn(),
   setSpendGuardRails: vi.fn(),
+  updateAdsBulkEntities: vi.fn(),
   updateAdsEntity: vi.fn(),
   updateAdsEntityStatus: vi.fn(),
 }))

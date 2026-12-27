@@ -276,6 +276,8 @@ export function useAdsEntityControls(input: {
   })
 
   return {
+    workspaceId,
+    level,
     canSwitch,
     isPending: mutation.isPending,
     /** The switch as the network last showed it: the row's answer until a report read after it arrives, then the report's. */

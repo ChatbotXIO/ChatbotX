@@ -5,7 +5,7 @@ import { entityStatusCodes } from "./schema"
 import { parseRatio } from "./spend-guard"
 
 /** An amount in major units of the ad account's currency, as text: never a float. Decimals the currency does not carry are refused later (`invalidAmount`), never rounded. */
-const amountText = z
+export const amountText = z
   .string()
   .trim()
   .regex(/^\d{1,15}(\.\d{1,6})?$/, "A plain decimal such as 50 or 12.50")
@@ -116,7 +116,7 @@ export const publicChangeFields = [
 /** The target as history stores it: the name, a decimal amount, or `none` for a removed cap. */
 export const NO_SPEND_CAP = "none"
 
-const entityChangeTarget = z.object({
+export const entityChangeTarget = z.object({
   network: contactActivityAdProviders.describe(
     "The ad network. Only `meta` changes names, budgets, spend caps, schedules and bids today; any other network answers `notSupported`.",
   ),
@@ -185,6 +185,8 @@ export const entityChangeCodes = z.enum([
   "scheduleOrder",
   "alreadyStarted",
   "bidNotApplicable",
+  "conflictingTargets",
+  "invalidTarget",
 ])
 export type EntityChangeCode = z.infer<typeof entityChangeCodes>
 

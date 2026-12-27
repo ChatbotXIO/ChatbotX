@@ -6,10 +6,12 @@ import {
   getSpendGuardRails,
   listAdsChanges,
   listDismissedAdvice,
+  previewAdsBulkChange,
   previewAdsEntityChange,
   previewDeleteAdsEntity,
   restoreAdsAdvice,
   setSpendGuardRails,
+  updateAdsBulkEntities,
   updateAdsEntity,
   updateAdsEntityStatus,
 } from "@chatbotx.io/business/ads-entity-management"
@@ -20,6 +22,12 @@ import {
   restoreAdviceInputSchema,
   restoreAdviceOutputSchema,
 } from "@chatbotx.io/business/ads-entity-management/dismissed-advice-schema"
+import {
+  bulkUpdateEntitiesInputSchema,
+  bulkUpdateEntitiesOutputSchema,
+  previewBulkChangeInputSchema,
+  previewBulkChangeOutputSchema,
+} from "@chatbotx.io/business/ads-entity-management/entity-bulk-schema"
 import {
   previewChangeInputSchema,
   previewChangeOutputSchema,
@@ -161,6 +169,48 @@ export const adsEntityManagementAPI = {
         userId: context.user.id,
       }),
     ),
+
+  previewBulkChange: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads/entities/bulk-preview",
+      summary: "Preview a bulk change to ad objects",
+      tags: ["Ads"],
+    })
+    .input(previewBulkChangeInputSchema.safeExtend(withWorkspace.shape))
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(previewBulkChangeOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) =>
+      previewAdsBulkChange(input, { via: "builder", userId: context.user.id }),
+    ),
+
+  bulkUpdateEntities: authorizedAPI
+    .route({
+      method: "PATCH",
+      path: "/workspaces/{workspaceId}/ads/entities/bulk",
+      summary: "Change several ad objects at once",
+      tags: ["Ads"],
+    })
+    .input(
+      bulkUpdateEntitiesInputSchema.extend({
+        ...withWorkspace.shape,
+        ...withIdempotencyKey.shape,
+      }),
+    )
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspacePermissionMiddleware("ads"), workspaceIdOf)
+    .output(bulkUpdateEntitiesOutputSchema)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(({ context, input }) => {
+      const { idempotencyKey, ...change } = input
+      return updateAdsBulkEntities(
+        change,
+        { via: "builder", userId: context.user.id },
+        { idempotencyKey },
+      )
+    }),
 
   getSpendGuardRails: authorizedAPI
     .route({

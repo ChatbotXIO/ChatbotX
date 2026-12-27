@@ -8,6 +8,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules/batch",
   },
   {
+    "method": "PATCH",
+    "operationId": "ads.bulkUpdateEntities",
+    "path": "/v1/ads/entities/bulk",
+  },
+  {
     "method": "DELETE",
     "operationId": "ads.cancelSyncJob",
     "path": "/v1/ads/sync-jobs/{jobId}",
@@ -341,6 +346,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.pauseCampaign",
     "path": "/v1/ads/campaigns/{id}/pause",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.previewBulkChange",
+    "path": "/v1/ads/entities/bulk-preview",
   },
   {
     "method": "POST",

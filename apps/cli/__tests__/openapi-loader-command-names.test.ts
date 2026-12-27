@@ -1350,6 +1350,25 @@ describe("pathAndMethodToCommandName — ads rename, budget and spend cap", () =
   })
 })
 
+describe("pathAndMethodToCommandName — ads bulk change", () => {
+  test("the bulk change and its preview have their own commands next to the single ones", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/preview", "POST"),
+      pathAndMethodToCommandName("/v1/ads/entities/bulk", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/bulk-preview", "POST"),
+    ]
+
+    expect(names).toEqual([
+      "ads:entities",
+      "ads:entities-preview",
+      "ads:entities-bulk",
+      "ads:entities-bulk-preview",
+    ])
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
 describe("pathAndMethodToCommandName — ads delete, duplicate and hidden advice", () => {
   test("the delete has its own command (it was derived `ads:entities:delete`-like otherwise); the rest derive their own", () => {
     const names = [
