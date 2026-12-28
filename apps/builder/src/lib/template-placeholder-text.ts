@@ -1,7 +1,8 @@
-// Matches WhatsApp template placeholders: positional ({{1}}) and named
-// ({{first_name}}). Kept identical to the extraction regex in
-// packages/flow-config/src/steps/wa-template-utils.ts so preview substitution
-// stays aligned with how each parameter's index is assigned.
+// Matches WhatsApp and Messenger template placeholders: positional ({{1}}) and
+// named ({{first_name}}). Kept identical to the extraction regex in
+// packages/flow-config/src/steps/send-wa-message-template.ts and
+// send-messenger-message-template.ts, so preview substitution stays aligned
+// with how each parameter's index is assigned.
 const TEMPLATE_PLACEHOLDER_REGEX = /\{\{(\d+|[a-zA-Z_]+)\}\}/g
 
 /**

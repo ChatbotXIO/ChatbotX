@@ -1,3 +1,4 @@
+import type { MessengerTemplateComponent } from "@chatbotx.io/flow-config"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
@@ -144,5 +145,132 @@ describe("MessengerTemplatePreview — IMAGE header", () => {
     ])
     expect(imageSrc).toBeUndefined()
     expect(text).toContain("Imported")
+  })
+})
+
+describe("MessengerTemplatePreview — text placeholders", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.appendChild(container)
+    root = createRoot(container)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+  })
+
+  const render = (props: {
+    components: MessengerTemplateComponent[]
+    headerParams?: Array<{
+      type?: string
+      text?: string
+      image?: { link: string }
+    }>
+    bodyParams?: Array<{ text?: string }>
+  }) => {
+    act(() => {
+      root.render(
+        <MessengerTemplatePreview
+          bodyParams={props.bodyParams ?? []}
+          buttonParams={[]}
+          components={props.components}
+          headerParams={props.headerParams ?? []}
+        />,
+      )
+    })
+    return container.textContent
+  }
+
+  // The approved "z1" utility template a broadcast reported: {{1}} mapped to
+  // the contact variable {{full_name}} rendered as "Chào chúc mừng năm mới,".
+  const GYM_TEMPLATE: MessengerTemplateComponent[] = [
+    {
+      type: "HEADER",
+      format: "TEXT",
+      text: "Your order has just been updated",
+    },
+    {
+      type: "BODY",
+      text: "Chào {{1}},\n\nPhòng tập cập nhật thông tin dành cho hội viên:\n\n{{2}}\n\n{{3}}",
+    },
+  ]
+
+  test("keeps a contact variable mapped to {{1}} in the {{1}} slot", () => {
+    const text = render({
+      components: GYM_TEMPLATE,
+      bodyParams: [
+        { text: "{{full_name}}" },
+        { text: "chúc mừng năm mới" },
+        { text: "đi tập không?" },
+      ],
+    })
+
+    expect(text).toContain(
+      "Chào {{full_name}},\n\nPhòng tập cập nhật thông tin dành cho hội viên:\n\nchúc mừng năm mới\n\nđi tập không?",
+    )
+  })
+
+  test("an empty {{1}} keeps its placeholder and does not pull {{2}} forward", () => {
+    const text = render({
+      components: GYM_TEMPLATE,
+      bodyParams: [
+        { text: "" },
+        { text: "chúc mừng năm mới" },
+        { text: "đi tập không?" },
+      ],
+    })
+
+    expect(text).toContain("Chào {{1}},")
+    expect(text).toContain("hội viên:\n\nchúc mừng năm mới\n\nđi tập không?")
+  })
+
+  test("fills NAMED placeholders in order, keeping variables intact", () => {
+    const text = render({
+      components: [
+        { type: "BODY", text: "Hi {{customer_name}}, order {{order_id}}" },
+      ],
+      bodyParams: [{ text: "{{full_name}}" }, { text: "A-42" }],
+    })
+
+    expect(text).toContain("Hi {{full_name}}, order A-42")
+  })
+
+  test("fills a TEXT header placeholder with a contact variable", () => {
+    const text = render({
+      components: [
+        { type: "HEADER", format: "TEXT", text: "Hello {{1}}" },
+        { type: "BODY", text: "Body {{1}}" },
+      ],
+      headerParams: [{ type: "text", text: "{{full_name}}" }],
+      bodyParams: [{ text: "{{last_name}}" }],
+    })
+
+    expect(text).toContain("Hello {{full_name}}")
+    expect(text).toContain("Body {{last_name}}")
+  })
+
+  // The template management view lists the header image before its text
+  // example; the image entry is not a text slot.
+  test("skips an image entry when filling header text", () => {
+    const text = render({
+      components: [
+        {
+          type: "HEADER",
+          format: "IMAGE",
+          text: "Order {{1}}",
+          example: { header_handle: ["https://x.test/h.png"] },
+        },
+      ],
+      headerParams: [
+        { type: "image", image: { link: "https://x.test/h.png" } },
+        { type: "text", text: "A-42" },
+      ],
+    })
+
+    expect(text).toContain("Order A-42")
   })
 })
