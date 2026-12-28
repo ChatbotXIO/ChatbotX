@@ -19124,7 +19124,9 @@
       "price": "价格(积分)",
       "defaultHint": "高亮:该用途的默认模型,在 AI 智能体或 AI 步骤的模型保持为“默认”时使用。",
       "autoReplyLabel": "人工智能自动回复",
-      "autoReplyDescription": "此工作区的所有智能体优先使用 AI Platform。未选择模型时使用默认聊天模型。"
+      "autoReplyDescription": "此工作区的所有智能体优先使用 AI Platform。未选择模型时使用默认聊天模型。",
+      "fallbackLabel": "使用备用额度",
+      "fallbackDescription": "回复优先使用您自己的 AI 密钥，仅在密钥失败或缺失时才使用 AI 额度。关闭后，自动回复不会消耗额度。知识搜索仍可能使用额度。"
     },
     "errors": {
       "generic": "出现问题，请重试。",

@@ -19124,7 +19124,9 @@
       "price": "Harga (kredit)",
       "defaultHint": "Disorot: model default untuk penggunaan itu, dipakai saat AI Agent atau langkah AI membiarkan model di Default.",
       "autoReplyLabel": "Balasan Otomatis AI",
-      "autoReplyDescription": "Semua agen di ruang kerja ini mendahulukan AI Platform. Jika model belum dipilih, agen memakai model obrolan bawaan."
+      "autoReplyDescription": "Semua agen di ruang kerja ini mendahulukan AI Platform. Jika model belum dipilih, agen memakai model obrolan bawaan.",
+      "fallbackLabel": "Gunakan kredit cadangan",
+      "fallbackDescription": "Balasan memakai kunci AI Anda sendiri lebih dulu. Kredit AI hanya dipakai saat kunci gagal atau tidak ada. Nonaktif: tidak ada kredit yang dipakai untuk balasan otomatis. Pencarian pengetahuan mungkin tetap memakainya."
     },
     "errors": {
       "generic": "Terjadi kesalahan. Silakan coba lagi.",

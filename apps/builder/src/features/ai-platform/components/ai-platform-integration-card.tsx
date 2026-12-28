@@ -14,12 +14,14 @@ type AiPlatformIntegrationCardProps = {
   enabled: boolean
   available: boolean
   autoReply: boolean
+  fallback: boolean
 }
 
 export function AiPlatformIntegrationCard({
   workspaceId,
   enabled,
   autoReply,
+  fallback,
   available,
 }: AiPlatformIntegrationCardProps) {
   const t = useTranslations()
@@ -46,6 +48,9 @@ export function AiPlatformIntegrationCard({
   const checked = update.isPending
     ? (update.input?.enabled ?? enabled)
     : enabled
+  const autoReplyChecked = update.isPending
+    ? (update.input?.autoReply ?? autoReply)
+    : autoReply
 
   return (
     <>
@@ -68,21 +73,36 @@ export function AiPlatformIntegrationCard({
         </div>
       </SettingRow>
       {checked && (
-        <SettingRow
-          description={t("aiPlatform.workspace.autoReplyDescription")}
-          label={t("aiPlatform.workspace.autoReplyLabel")}
-        >
-          <Switch
-            aria-label={t("aiPlatform.workspace.autoReplyLabel")}
-            checked={
-              update.isPending
-                ? (update.input?.autoReply ?? autoReply)
-                : autoReply
-            }
-            disabled={update.isPending || !(available || autoReply)}
-            onCheckedChange={(value) => update.execute({ autoReply: value })}
-          />
-        </SettingRow>
+        <>
+          <SettingRow
+            description={t("aiPlatform.workspace.autoReplyDescription")}
+            label={t("aiPlatform.workspace.autoReplyLabel")}
+          >
+            <Switch
+              aria-label={t("aiPlatform.workspace.autoReplyLabel")}
+              checked={autoReplyChecked}
+              disabled={update.isPending || !(available || autoReply)}
+              onCheckedChange={(value) => update.execute({ autoReply: value })}
+            />
+          </SettingRow>
+          {!autoReplyChecked && (
+            <SettingRow
+              description={t("aiPlatform.workspace.fallbackDescription")}
+              label={t("aiPlatform.workspace.fallbackLabel")}
+            >
+              <Switch
+                aria-label={t("aiPlatform.workspace.fallbackLabel")}
+                checked={
+                  update.isPending
+                    ? (update.input?.fallback ?? fallback)
+                    : fallback
+                }
+                disabled={update.isPending}
+                onCheckedChange={(value) => update.execute({ fallback: value })}
+              />
+            </SettingRow>
+          )}
+        </>
       )}
     </>
   )

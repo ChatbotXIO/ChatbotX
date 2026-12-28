@@ -19124,7 +19124,9 @@
       "price": "Pris (kreditter)",
       "defaultHint": "Fremhævet: standardmodellen til den brug, valgt når en AI-agent eller et AI-trin har modellen sat til Standard.",
       "autoReplyLabel": "AI Auto Svar",
-      "autoReplyDescription": "Alle agenter i arbejdsområdet prioriterer AI Platform. Uden et modelvalg bruges standardmodellen til chat."
+      "autoReplyDescription": "Alle agenter i arbejdsområdet prioriterer AI Platform. Uden et modelvalg bruges standardmodellen til chat.",
+      "fallbackLabel": "Brug reservekredit",
+      "fallbackDescription": "Svar bruger først din egen AI-nøgle. AI-kreditter bruges kun, når nøglen fejler eller mangler. Fra: ingen kreditter bruges på automatiske svar. Søgning i Viden kan stadig bruge dem."
     },
     "errors": {
       "generic": "Noget gik galt. Prøv igen.",

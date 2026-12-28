@@ -1008,6 +1008,7 @@ Embedding needs an OpenAI or Gemini key on the workspace, or AI Platform with an
 ```bash
 chatbotx ai-platform get                             # enabled / available, provider, models with credit prices; account balances are private
 chatbotx ai-platform update --enabled <true|false>   # full token; turning on while available is false → 422 aiPlatformNotConfigured
+chatbotx ai-platform update --fallback <true|false>  # automatic replies: own AI keys first, AI credits when they fail or are missing (--autoReply true = credits first)
 ```
 
 ---

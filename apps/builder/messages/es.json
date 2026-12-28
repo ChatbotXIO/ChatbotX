@@ -19124,7 +19124,9 @@
       "price": "Precio (créditos)",
       "defaultHint": "Resaltado: el modelo predeterminado para ese uso, elegido cuando un agente de IA o un paso de IA deja el modelo en Predeterminado.",
       "autoReplyLabel": "AI Auto Respuesta",
-      "autoReplyDescription": "Todos los agentes de este espacio priorizan AI Platform. Si no se elige un modelo, usan el de chat predeterminado."
+      "autoReplyDescription": "Todos los agentes de este espacio priorizan AI Platform. Si no se elige un modelo, usan el de chat predeterminado.",
+      "fallbackLabel": "Usar crédito de respaldo",
+      "fallbackDescription": "Las respuestas usan primero tu propia clave de IA. Los créditos de IA solo se usan si la clave falla o no existe. Desactivado: no se gastan créditos en respuestas automáticas. La búsqueda de conocimiento aún puede usarlos."
     },
     "errors": {
       "generic": "Algo salió mal. Inténtalo de nuevo.",

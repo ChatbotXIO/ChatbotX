@@ -19124,7 +19124,9 @@
       "price": "價格(點數)",
       "defaultHint": "醒目標示:該用途的預設模型,在 AI 代理或 AI 步驟的模型保持為「預設」時使用。",
       "autoReplyLabel": "人工智慧自動回覆",
-      "autoReplyDescription": "此工作區的所有代理程式優先使用 AI Platform。未選擇模型時使用預設聊天模型。"
+      "autoReplyDescription": "此工作區的所有代理程式優先使用 AI Platform。未選擇模型時使用預設聊天模型。",
+      "fallbackLabel": "使用備用額度",
+      "fallbackDescription": "回覆優先使用您自己的 AI 金鑰，僅在金鑰失敗或缺少時才使用 AI 額度。關閉後，自動回覆不會消耗額度。知識搜尋仍可能使用額度。"
     },
     "errors": {
       "generic": "發生問題，請再試一次。",

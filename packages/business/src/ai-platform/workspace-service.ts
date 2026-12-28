@@ -38,6 +38,8 @@ export type AiPlatformWorkspaceStatus = {
   enabled: boolean
   free: boolean
   autoReply: boolean
+  /** The stored switch; it only has an effect while `enabled` is on. */
+  fallback: boolean
   /** The workspace's tenant has an active provider with enabled models. */
   available: boolean
   /** Why it is not available; only `notConfigured`, with no detail. */
@@ -160,6 +162,7 @@ class AiPlatformWorkspaceService {
       enabled: workspace.aiPlatformEnabled,
       autoReply:
         workspace.aiPlatformEnabled && Boolean(workspace.aiPlatformAutoReply),
+      fallback: workspace.aiPlatformFallback,
       free: false,
     }
     if (!config) {
@@ -256,16 +259,20 @@ class AiPlatformWorkspaceService {
    * `workspaceService.update` (drops the workspace cache at once and writes
    * the "updated the workspace configuration" audit row). Turning it on is
    * refused with `notConfigured` while the tenant has no active provider;
-   * turning it off always works. Returns the new status.
+   * turning it off always works. `fallback` is a stored preference that can
+   * change at any time. Returns the new status.
    */
   async setEnabled(props: {
     workspaceId: string
     enabled?: boolean
     autoReply?: boolean
+    fallback?: boolean
   }): Promise<AiPlatformWorkspaceStatus> {
-    const { enabled, autoReply } = props
+    const { enabled, autoReply, fallback } = props
     if (
-      (enabled === undefined && autoReply === undefined) ||
+      (enabled === undefined &&
+        autoReply === undefined &&
+        fallback === undefined) ||
       (enabled === false && autoReply)
     ) {
       throw new AiPlatformError("notConfigured")
@@ -287,6 +294,7 @@ class AiPlatformWorkspaceService {
         ...(nextAutoReply === undefined
           ? {}
           : { aiPlatformAutoReply: nextAutoReply }),
+        ...(fallback === undefined ? {} : { aiPlatformFallback: fallback }),
       },
     })
     return await this.getStatus(props)

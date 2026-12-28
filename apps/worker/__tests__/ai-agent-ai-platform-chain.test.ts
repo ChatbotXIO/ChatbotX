@@ -3,7 +3,8 @@
  * shared reply model builds it through the platform factory (credit check
  * and charge), treats a refusal as "not usable" so callers go on to the next
  * entry, and the heavy image reader reads images with it (no retry on a
- * refusal). Stream refusals are written once to the Error Log.
+ * refusal). Stream refusals are written once to the Error Log. With backup
+ * credit on, a reply runs the own key first and AI credit when it fails.
  */
 
 import { AiPlatformError } from "@chatbotx.io/business/ai-platform/client"
@@ -11,8 +12,11 @@ import {
   heavyAnalyzeImageResultSchema,
   heavyJobDataSchema,
 } from "@chatbotx.io/worker-config"
-import { APICallError, RetryError } from "ai"
+import { APICallError, RetryError, tool } from "ai"
+import { MockLanguageModelV4, simulateReadableStream } from "ai/test"
 import { beforeEach, describe, expect, test, vi } from "vitest"
+import { z } from "zod"
+import type { ReplyByAIProps } from "../src/integration/handlers/automated-response/replies"
 import { logger } from "../src/lib/logger"
 
 const mocks = vi.hoisted(() => ({
@@ -23,24 +27,34 @@ const mocks = vi.hoisted(() => ({
   generateText: vi.fn(),
   getObject: vi.fn(),
   headObject: vi.fn(),
+  findWorkspace: vi.fn(),
+  getAIToolset: vi.fn(),
+  sendMessageAndWait: vi.fn(),
+  triggerDefaultReplyFlow: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/ai/platform", () => ({
   createPlatformLanguageModel: mocks.createPlatformLanguageModel,
 }))
 vi.mock("@chatbotx.io/ai/server", () => ({
+  aiContextService: { appendHistory: vi.fn() },
+  appendAIAgentActionToolProtocol: (prompt: string) => prompt,
+  appendCustomerInputGuard: (prompt: string) => prompt,
+  appendFabricationGuard: (prompt: string) => prompt,
+  appendHandoffPolicy: (prompt: string) => prompt,
+  appendKnowledgeBaseGuard: (prompt: string) => prompt,
+  appendToolOutputGuard: (prompt: string) => prompt,
+  getAIToolset: mocks.getAIToolset,
+  McpClient: vi.fn(),
+  normalizeAuthorizedWebSearchDomains: vi.fn(),
+  normalizeMcpContent: vi.fn(),
   createAIProviderInstance: mocks.createAIProviderInstance,
   createOpenaiCompatibleModelInstance: vi.fn(),
   getAIIntegrationInDB: mocks.getAIIntegrationInDB,
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  workspaceService: {
-    findById: vi.fn(async () => ({
-      aiPlatformEnabled: true,
-      aiPlatformAutoReply: true,
-    })),
-  },
+  workspaceService: { findById: mocks.findWorkspace },
   integrationOpenaiCompatibleService: { findByWorkspaceIdAndId: vi.fn() },
 }))
 vi.mock("@chatbotx.io/business/error-log", () => ({
@@ -49,13 +63,51 @@ vi.mock("@chatbotx.io/business/error-log", () => ({
 vi.mock("@chatbotx.io/filesystem", () => ({
   uploader: { getObject: mocks.getObject, headObject: mocks.headObject },
 }))
+vi.mock("@chatbotx.io/business/ai-platform/runtime", () => ({
+  recordPlatformBusinessOutcome: vi.fn(),
+}))
+vi.mock("@chatbotx.io/variables", () => ({
+  contactVariableService: { getAll: vi.fn(async () => []) },
+}))
+vi.mock("../src/integration/utils/message", () => ({
+  sendMessageAndWait: mocks.sendMessageAndWait,
+  sendMessageWithRender: vi.fn(),
+}))
+vi.mock("../src/integration/handlers/automated-response/ad-context", () => ({
+  resolveAdContextPrompt: vi.fn(async () => null),
+}))
+vi.mock("../src/integration/handlers/automated-response/default-reply", () => ({
+  triggerDefaultReplyFlow: mocks.triggerDefaultReplyFlow,
+}))
+vi.mock("../src/integration/handlers/automated-response/rich-reply", () => ({
+  handleRichAIReply: vi.fn(),
+}))
+vi.mock(
+  "../src/integration/handlers/automated-response/system-tools/document-reader",
+  () => ({ createDocumentReaderExecutor: vi.fn() }),
+)
+vi.mock(
+  "../src/integration/handlers/automated-response/system-tools/image-reader",
+  () => ({ createImageReaderExecutor: vi.fn() }),
+)
+vi.mock(
+  "../src/integration/handlers/automated-response/system-tools/url-reader",
+  () => ({ createUrlReaderExecutor: vi.fn() }),
+)
+vi.mock("../src/integration/handlers/ai-agent-actions/tool-executor", () => ({
+  createAIAgentActionsTool: vi.fn(),
+  resolveActionValueFieldNames: vi.fn(),
+}))
+vi.mock("../src/trigger/services/handoff-executor.service", () => ({
+  handoffExecutorService: { execute: vi.fn() },
+}))
 vi.mock("ai", async (load) => ({
   ...(await load<typeof import("ai")>()),
   generateText: mocks.generateText,
 }))
 vi.mock("../src/env", () => ({ env: { HEAVY_MAX_IMAGE_BYTES: 1024 } }))
 vi.mock("../src/lib/logger", () => ({
-  logger: { debug: vi.fn(), warn: vi.fn(), error: vi.fn() },
+  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
 const { createReplyModel, getProviderName } = await import(
@@ -67,6 +119,9 @@ const { aiPlatformStreamOnError } = await import(
 )
 
 const { orderAutoReplyModels } = await import("../src/lib/ai/auto-reply-models")
+const { replyByAI } = await import(
+  "../src/integration/handlers/automated-response/replies"
+)
 const platformEntry = { kind: "aiPlatform" as const, model: "" }
 
 beforeEach(() => {
@@ -76,6 +131,12 @@ beforeEach(() => {
     modelId: "gpt-mini",
     provider: "openai",
   })
+  mocks.findWorkspace.mockResolvedValue({
+    aiPlatformEnabled: true,
+    aiPlatformAutoReply: true,
+    aiPlatformFallback: true,
+  })
+  mocks.getAIToolset.mockResolvedValue({ tools: {}, cleanup: vi.fn() })
   mocks.headObject.mockResolvedValue({ ContentLength: 3 })
   mocks.getObject.mockResolvedValue(new Uint8Array([1, 2, 3]))
   mocks.generateText.mockResolvedValue({ text: " A cat " })
@@ -85,7 +146,11 @@ describe("workspace AI Auto Reply", () => {
   const own = { provider: "openai" as const, model: "byok" }
   const first = { kind: "aiPlatform" as const, model: "first" }
   const second = { kind: "aiPlatform" as const, model: "second" }
-  const enabled = { aiPlatformEnabled: true, aiPlatformAutoReply: true }
+  const enabled = {
+    aiPlatformEnabled: true,
+    aiPlatformAutoReply: true,
+    aiPlatformFallback: false,
+  }
 
   test.each([
     [false, false],
@@ -96,6 +161,7 @@ describe("workspace AI Auto Reply", () => {
       orderAutoReplyModels([first, own], {
         aiPlatformEnabled,
         aiPlatformAutoReply,
+        aiPlatformFallback: false,
       }),
     ).toEqual([own])
   })
@@ -273,5 +339,156 @@ describe("aiPlatformStreamOnError", () => {
   test("other stream errors are only logged", async () => {
     await aiPlatformStreamOnError(context)({ error: new Error("boom") })
     expect(mocks.logProviderError).not.toHaveBeenCalled()
+  })
+})
+
+describe("replies with backup credit", () => {
+  const usage = {
+    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 1, text: 1, reasoning: 0 },
+  }
+  const answering = (text: string) =>
+    new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream({
+          chunks: [
+            { type: "text-start", id: "1" },
+            { type: "text-delta", id: "1", delta: text },
+            { type: "text-end", id: "1" },
+            {
+              type: "finish",
+              finishReason: { unified: "stop", raw: "stop" },
+              usage,
+            },
+          ],
+        }),
+      }),
+    })
+  const rejectedKey = new APICallError({
+    message: "bad key",
+    url: "https://example.org",
+    requestBodyValues: {},
+    statusCode: 401,
+  })
+  const failing = () =>
+    new MockLanguageModelV4({ doStream: () => Promise.reject(rejectedKey) })
+
+  const reply = () =>
+    replyByAI({
+      conversation: { id: "c-1", workspaceId: "ws-1", contactId: "ct-1" },
+      contactInbox: { id: "ci-1", sourceId: "src-1", inboxId: "i-1" },
+      messages: [{ role: "user", content: "Hello" }],
+      aiAgent: {
+        id: "a-1",
+        workspaceId: "ws-1",
+        models: [{ provider: "openai", model: "own" }],
+        tools: [],
+      },
+      fileOnlyTrigger: false,
+      defaultReplyFrequency: "allTime",
+    } as unknown as ReplyByAIProps)
+
+  const useModels = (own: MockLanguageModelV4, credit: MockLanguageModelV4) => {
+    mocks.getAIIntegrationInDB.mockResolvedValue({ id: "own-key" })
+    mocks.createAIProviderInstance.mockReturnValue(() => own)
+    mocks.createPlatformLanguageModel.mockResolvedValue({
+      model: credit,
+      modelId: "gpt-mini",
+      provider: "openai",
+    })
+  }
+  const backup = (aiPlatformFallback: boolean) =>
+    mocks.findWorkspace.mockResolvedValue({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: false,
+      aiPlatformFallback,
+    })
+
+  test("a failing own key is answered on credit, and the next message tries the own key first", async () => {
+    backup(true)
+    const credit = answering("From credit")
+    const broken = failing()
+    useModels(broken, credit)
+
+    await expect(reply()).resolves.toMatchObject({ provider: "aiPlatform" })
+    expect(broken.doStreamCalls).toHaveLength(1)
+    expect(credit.doStreamCalls).toHaveLength(1)
+    expect(mocks.sendMessageAndWait).toHaveBeenCalledExactlyOnceWith(
+      "c-1",
+      "From credit",
+      undefined,
+    )
+
+    const repaired = answering("From own key")
+    useModels(repaired, credit)
+    await expect(reply()).resolves.toMatchObject({ provider: "openai" })
+    expect(repaired.doStreamCalls).toHaveLength(1)
+    expect(credit.doStreamCalls).toHaveLength(1)
+  })
+
+  test("a missing own key is answered on credit", async () => {
+    backup(true)
+    const own = answering("unused")
+    useModels(own, answering("From credit"))
+    mocks.getAIIntegrationInDB.mockResolvedValue(null)
+
+    await expect(reply()).resolves.toMatchObject({ provider: "aiPlatform" })
+    expect(own.doStreamCalls).toHaveLength(0)
+  })
+
+  test("backup off: a failing own key spends no credit", async () => {
+    backup(false)
+    const credit = answering("From credit")
+    useModels(failing(), credit)
+
+    await expect(reply()).resolves.toBeNull()
+    expect(mocks.createPlatformLanguageModel).not.toHaveBeenCalled()
+    expect(credit.doStreamCalls).toHaveLength(0)
+  })
+
+  test("an own key failing after a tool ran is not retried on credit", async () => {
+    backup(true)
+    const execute = vi.fn(async () => "booked")
+    mocks.getAIToolset.mockResolvedValue({
+      tools: { book: tool({ inputSchema: z.object({}), execute }) },
+      cleanup: vi.fn(),
+    })
+    mocks.triggerDefaultReplyFlow.mockResolvedValue("triggered")
+    let step = 0
+    const own = new MockLanguageModelV4({
+      doStream: () => {
+        step += 1
+        if (step > 1) {
+          return Promise.reject(rejectedKey)
+        }
+        return Promise.resolve({
+          stream: simulateReadableStream({
+            chunks: [
+              {
+                type: "tool-call",
+                toolCallId: "t-1",
+                toolName: "book",
+                input: "{}",
+              },
+              {
+                type: "finish",
+                finishReason: { unified: "tool-calls", raw: "tool_calls" },
+                usage,
+              },
+            ],
+          }),
+        })
+      },
+    })
+    const credit = answering("From credit")
+    useModels(own, credit)
+
+    await expect(reply()).resolves.toMatchObject({
+      provider: "openai",
+      usedFallbackText: true,
+    })
+    expect(own.doStreamCalls).toHaveLength(2)
+    expect(execute).toHaveBeenCalledOnce()
+    expect(credit.doStreamCalls).toHaveLength(0)
   })
 })

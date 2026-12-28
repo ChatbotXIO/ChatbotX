@@ -19124,7 +19124,9 @@
       "price": "Preis (Credits)",
       "defaultHint": "Hervorgehoben: das Standardmodell für diesen Zweck, verwendet wenn ein KI-Agent oder KI-Schritt das Modell auf Standard lässt.",
       "autoReplyLabel": "Automatische KI-Antwort",
-      "autoReplyDescription": "Alle Agenten dieses Arbeitsbereichs verwenden zuerst AI Platform. Ohne Modellauswahl gilt das Standard-Chatmodell."
+      "autoReplyDescription": "Alle Agenten dieses Arbeitsbereichs verwenden zuerst AI Platform. Ohne Modellauswahl gilt das Standard-Chatmodell.",
+      "fallbackLabel": "Guthaben als Reserve nutzen",
+      "fallbackDescription": "Antworten verwenden zuerst Ihren eigenen KI-Schlüssel. KI-Guthaben wird nur genutzt, wenn der Schlüssel fehlschlägt oder fehlt. Aus: Für automatische Antworten wird kein Guthaben verbraucht. Die Wissenssuche kann weiterhin Guthaben verbrauchen."
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",

@@ -1,4 +1,5 @@
 import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
+import { workspaceService } from "@chatbotx.io/business/workspace"
 import {
   type AIAgentModelConfig,
   type AIAgentOpenaiCompatibleProviderModel,
@@ -111,7 +112,29 @@ export async function summarizeConversation(props: {
     }
   }
 
+  // Preserve the existing opt-in BYOK fallback for workspaces without a usable
+  // agent model. Do not try a different default after a BYOK request failed.
+  async function attemptAnyOwnKey(): Promise<SummaryResult | null> {
+    if (triedOwnKey || deadline.aborted) {
+      return null
+    }
+    const fallback = await resolveAnyProviderResult(workspaceId)
+    return fallback ? await attempt(fallback) : null
+  }
+
+  // Read from the switches: a chain with only AI credit entries looks the same
+  // in both modes.
+  const creditIsBackup =
+    preferredModels?.some(isAiPlatformModelConfig) &&
+    !(await workspaceService.findById({ id: workspaceId, fresh: true }))
+      .aiPlatformAutoReply
   for (const model of preferredModels ?? []) {
+    if (creditIsBackup && isAiPlatformModelConfig(model)) {
+      const result = await attemptAnyOwnKey()
+      if (result) {
+        return result
+      }
+    }
     const entry = await resolveChainEntry(model, workspaceId)
     if (entry) {
       const result = await attempt(entry)
@@ -121,15 +144,7 @@ export async function summarizeConversation(props: {
     }
   }
 
-  // Preserve the existing opt-in BYOK fallback for workspaces without a usable
-  // agent model. Do not try a different default after a BYOK request failed.
-  if (!(triedOwnKey || deadline.aborted)) {
-    const fallback = await resolveAnyProviderResult(workspaceId)
-    if (fallback) {
-      return (await attempt(fallback)) ?? failure
-    }
-  }
-  return failure
+  return (await attemptAnyOwnKey()) ?? failure
 }
 
 function modelOf(providerResult: ProviderResult): LanguageModel {

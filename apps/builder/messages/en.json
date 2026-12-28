@@ -19124,7 +19124,9 @@
       "price": "Price (credits)",
       "defaultHint": "Highlighted: the default model for that use, picked when an AI Agent or AI step leaves the model on Default.",
       "autoReplyLabel": "AI Auto Reply",
-      "autoReplyDescription": "All agents in this workspace try AI Platform first. Agents without a selected Platform model use the default chat model."
+      "autoReplyDescription": "All agents in this workspace try AI Platform first. Agents without a selected Platform model use the default chat model.",
+      "fallbackLabel": "Use backup credit",
+      "fallbackDescription": "Replies use your own AI key first. AI credits are used only when that key fails or is missing. Off: no credits are spent on automatic replies. Knowledge search may still use them."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

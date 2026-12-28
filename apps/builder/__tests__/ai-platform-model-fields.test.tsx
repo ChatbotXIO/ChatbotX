@@ -19,6 +19,7 @@ vi.mock("@/features/ai-platform/hooks/use-ai-platform-status", () => ({
 const status: AiPlatformStatusResource = {
   enabled: true,
   autoReply: false,
+  fallback: true,
   free: false,
   available: true,
   defaultModels: { chat: "mini", imageGenerate: "image" },

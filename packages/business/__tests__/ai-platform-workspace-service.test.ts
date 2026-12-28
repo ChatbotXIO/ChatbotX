@@ -55,6 +55,7 @@ const workspace = (overrides: Record<string, unknown> = {}) => ({
   ownerId: "owner-1",
   tenantId: "1",
   aiPlatformEnabled: false,
+  aiPlatformFallback: true,
   ...overrides,
 })
 
@@ -151,6 +152,7 @@ describe("getStatus", () => {
       enabled: false,
       available: true,
       autoReply: false,
+      fallback: true,
       free: false,
       provider: "openai",
       models: [
@@ -221,6 +223,7 @@ describe("getStatus", () => {
       enabled: true,
       available: false,
       autoReply: false,
+      fallback: true,
       free: false,
       reason: "notConfigured",
       models: [],
@@ -339,6 +342,27 @@ describe("setEnabled", () => {
       id: "ws-1",
       data: { aiPlatformEnabled: false, aiPlatformAutoReply: false },
     })
+  })
+
+  test.each([
+    true,
+    false,
+  ])("fallback=%s is written alone, whatever the main switch or provider", async (fallback) => {
+    credentialRepository.findActiveByOwner.mockResolvedValue(undefined)
+    workspaceService.findById.mockResolvedValue(
+      workspace({ aiPlatformFallback: fallback }),
+    )
+
+    const status = await aiPlatformWorkspaceService.setEnabled({
+      workspaceId: "ws-1",
+      fallback,
+    })
+
+    expect(workspaceService.update).toHaveBeenCalledExactlyOnceWith({
+      id: "ws-1",
+      data: { aiPlatformFallback: fallback },
+    })
+    expect(status).toMatchObject({ enabled: false, fallback })
   })
 })
 

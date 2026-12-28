@@ -91,6 +91,10 @@ export const workspaceModel = pgTable(
     // default; written only through `workspaceService.update`.
     aiPlatformEnabled: boolean().notNull().default(false),
     aiPlatformAutoReply: boolean().notNull().default(false),
+    // Automatic replies use AI credit after the workspace's own keys failed or
+    // are missing. Only read while `aiPlatformEnabled` is on. Workspaces that
+    // existed before this column hold `false`.
+    aiPlatformFallback: boolean().notNull().default(true),
     // @deprecated legacy plaintext {{api_key}} source. Auth never reads this
     // column and nothing writes it anymore — WorkspaceApiToken (hash +
     // encrypted default token) is authoritative. Kept only so existing

@@ -19124,7 +19124,9 @@
       "price": "Qiymət (kredit)",
       "defaultHint": "Vurğulanan: həmin istifadə üçün standart model; AI agent və ya AI addımı modeli Standart saxladıqda seçilir.",
       "autoReplyLabel": "AI avtomatik cavabı",
-      "autoReplyDescription": "İş sahəsindəki bütün agentlər əvvəlcə AI Platform istifadə edir. Model seçilməyibsə, standart söhbət modeli işlədilir."
+      "autoReplyDescription": "İş sahəsindəki bütün agentlər əvvəlcə AI Platform istifadə edir. Model seçilməyibsə, standart söhbət modeli işlədilir.",
+      "fallbackLabel": "Ehtiyat kreditdən istifadə et",
+      "fallbackDescription": "Cavablar əvvəlcə öz AI açarınızı istifadə edir. AI kreditləri yalnız açar işləmədikdə və ya olmadıqda sərf olunur. Söndürüldükdə avtomatik cavablara kredit xərclənmir. Bilik axtarışı yenə də kredit istifadə edə bilər."
     },
     "errors": {
       "generic": "Xəta baş verdi. Yenidən cəhd edin.",

@@ -19124,7 +19124,9 @@
       "price": "Prix (crédits)",
       "defaultHint": "En surbrillance : le modèle par défaut pour cet usage, choisi quand un agent IA ou une étape IA laisse le modèle sur Par défaut.",
       "autoReplyLabel": "Réponse automatique par IA",
-      "autoReplyDescription": "Tous les agents de cet espace utilisent AI Platform en priorité. Sans sélection, le modèle de chat par défaut est utilisé."
+      "autoReplyDescription": "Tous les agents de cet espace utilisent AI Platform en priorité. Sans sélection, le modèle de chat par défaut est utilisé.",
+      "fallbackLabel": "Utiliser le crédit de secours",
+      "fallbackDescription": "Les réponses utilisent d'abord votre propre clé IA. Les crédits IA ne servent que si cette clé échoue ou est absente. Désactivé : aucun crédit n'est dépensé pour les réponses automatiques. La recherche dans les connaissances peut encore en utiliser."
     },
     "errors": {
       "generic": "Une erreur s'est produite. Veuillez réessayer.",

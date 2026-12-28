@@ -46,7 +46,7 @@ export const aiPlatformPublicRouter = {
       method: "PATCH",
       path: "/v1/ai-platform",
       summary: "Turn AI Platform on or off",
-      description: `Turns the AI Platform on (\`{"enabled": true}\`) or off for this workspace and returns the new status. Turning it on is refused with \`aiPlatformNotConfigured\` while \`available\` is false; turning it off works even then. Both are refused once the trial has expired. Auto Reply prefers Platform across all agents when both flags are on. Turning off the main switch clears Auto Reply and blocks steps set to provider \`aiPlatform\`. ${STATUS_DESCRIPTION}`,
+      description: `Turns the AI Platform on (\`{"enabled": true}\`) or off for this workspace and returns the new status. Turning it on is refused with \`aiPlatformNotConfigured\` while \`available\` is false; turning it off works even then. Both are refused once the trial has expired. While it is on, automatic replies of all agents run in one of three modes: \`autoReply\` true = AI credits first, then the workspace's own AI keys; \`autoReply\` false and \`fallback\` true = own keys first on every message, AI credits only when they fail or are missing; both false = own keys only, no credits spent on replies (knowledge search may still use them). Turning off the main switch clears \`autoReply\`, keeps \`fallback\` and blocks steps set to provider \`aiPlatform\`. ${STATUS_DESCRIPTION}`,
       tags: ["Integrations"],
     })
     .input(updateAiPlatformPublicRequest)

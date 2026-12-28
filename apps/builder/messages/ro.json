@@ -19124,7 +19124,9 @@
       "price": "Preț (credite)",
       "defaultHint": "Evidențiat: modelul implicit pentru acea utilizare, ales când un agent AI sau un pas AI lasă modelul pe Implicit.",
       "autoReplyLabel": "Răspuns automat IA",
-      "autoReplyDescription": "Toți agenții acestui spațiu folosesc mai întâi AI Platform. Fără o selecție, se folosește modelul de chat implicit."
+      "autoReplyDescription": "Toți agenții acestui spațiu folosesc mai întâi AI Platform. Fără o selecție, se folosește modelul de chat implicit.",
+      "fallbackLabel": "Folosește creditul de rezervă",
+      "fallbackDescription": "Răspunsurile folosesc mai întâi propria cheie IA. Creditele IA se folosesc doar când cheia eșuează sau lipsește. Dezactivat: nu se consumă credite pentru răspunsurile automate. Căutarea în cunoștințe le poate folosi în continuare."
     },
     "errors": {
       "generic": "Ceva nu a mers. Încearcă din nou.",

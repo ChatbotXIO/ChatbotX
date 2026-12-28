@@ -19124,7 +19124,9 @@
       "price": "Fiyat (kredi)",
       "defaultHint": "Vurgulanan: o kullanım için varsayılan model; bir AI ajanı veya AI adımı modeli Varsayılan bıraktığında seçilir.",
       "autoReplyLabel": "AI Otomatik Yanıt",
-      "autoReplyDescription": "Çalışma alanındaki tüm aracılar önce AI Platform kullanır. Model seçilmediyse varsayılan sohbet modeli kullanılır."
+      "autoReplyDescription": "Çalışma alanındaki tüm aracılar önce AI Platform kullanır. Model seçilmediyse varsayılan sohbet modeli kullanılır.",
+      "fallbackLabel": "Yedek krediyi kullan",
+      "fallbackDescription": "Yanıtlar önce kendi AI anahtarınızı kullanır. AI kredileri yalnızca anahtar çalışmadığında veya olmadığında kullanılır. Kapalı: otomatik yanıtlara kredi harcanmaz. Bilgi araması yine de kredi kullanabilir."
     },
     "errors": {
       "generic": "Bir sorun oluştu. Lütfen tekrar deneyin.",

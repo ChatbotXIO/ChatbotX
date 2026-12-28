@@ -19124,7 +19124,9 @@
       "price": "Prijs (credits)",
       "defaultHint": "Gemarkeerd: het standaardmodel voor dat gebruik, gekozen wanneer een AI-agent of AI-stap het model op Standaard laat.",
       "autoReplyLabel": "Automatisch AI-antwoord",
-      "autoReplyDescription": "Alle agents in deze werkruimte proberen eerst AI Platform. Zonder modelkeuze gebruiken ze het standaardchatmodel."
+      "autoReplyDescription": "Alle agents in deze werkruimte proberen eerst AI Platform. Zonder modelkeuze gebruiken ze het standaardchatmodel.",
+      "fallbackLabel": "Reservetegoed gebruiken",
+      "fallbackDescription": "Antwoorden gebruiken eerst je eigen AI-sleutel. AI-tegoed wordt alleen gebruikt als die sleutel faalt of ontbreekt. Uit: er wordt geen tegoed besteed aan automatische antwoorden. Zoeken in Kennis kan nog wel tegoed gebruiken."
     },
     "errors": {
       "generic": "Er is iets misgegaan. Probeer het opnieuw.",

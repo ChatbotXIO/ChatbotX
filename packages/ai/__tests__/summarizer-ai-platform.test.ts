@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   generateText: vi.fn(),
   getCachedAIIntegration: vi.fn(),
   getOpenaiCompatibleAutoReplyIntegrationInDB: vi.fn(),
+  findWorkspace: vi.fn(),
 }))
 
 vi.mock("node:timers/promises", async (importOriginal) => ({
@@ -24,6 +25,9 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
 vi.mock("ai", async (importOriginal) => ({
   ...(await importOriginal<typeof import("ai")>()),
   generateText: mocks.generateText,
+}))
+vi.mock("@chatbotx.io/business/workspace", () => ({
+  workspaceService: { findById: mocks.findWorkspace },
 }))
 vi.mock("../src/server/cache", () => ({
   getCachedAIIntegration: mocks.getCachedAIIntegration,
@@ -54,6 +58,7 @@ const chain = [
 describe("summarizeConversation with an AI Platform entry", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.findWorkspace.mockResolvedValue({ aiPlatformAutoReply: true })
     mocks.createPlatformLanguageModel.mockResolvedValue({
       model: "platform-model",
       modelId: "gpt-mini",
@@ -242,6 +247,91 @@ describe("summarizeConversation with an AI Platform entry", () => {
     expect(mocks.generateText).toHaveBeenLastCalledWith(
       expect.objectContaining({ model: "openai-model" }),
     )
+  })
+
+  test("backup credit waits for any connected own key, even one the agent does not name", async () => {
+    mocks.getCachedAIIntegration.mockImplementation(
+      async ({ provider }: { provider: string }) =>
+        provider === "gemini" ? { id: "gemini-int" } : null,
+    )
+    mocks.generateText.mockResolvedValue({ text: "From Gemini" })
+    mocks.findWorkspace.mockResolvedValue({ aiPlatformAutoReply: false })
+    const backupChain = [chain[1], chain[0]]
+
+    await expect(
+      summarizeConversation({
+        workspaceId: "ws-1",
+        messages,
+        preferredModels: backupChain,
+      }),
+    ).resolves.toEqual({ success: true, summary: "From Gemini" })
+    expect(mocks.createPlatformLanguageModel).not.toHaveBeenCalled()
+
+    mocks.generateText
+      .mockRejectedValueOnce(failure(401))
+      .mockResolvedValue({ text: "From credit" })
+    await expect(
+      summarizeConversation({
+        workspaceId: "ws-1",
+        messages,
+        preferredModels: backupChain,
+      }),
+    ).resolves.toEqual({ success: true, summary: "From credit" })
+    expect(mocks.generateText).toHaveBeenLastCalledWith(
+      expect.objectContaining({ model: "platform-model" }),
+    )
+  })
+
+  test("backup credit waits for a connected own key when the chain names none", async () => {
+    mocks.findWorkspace.mockResolvedValue({ aiPlatformAutoReply: false })
+    mocks.generateText.mockResolvedValue({ text: "From own key" })
+
+    await expect(
+      summarizeConversation({
+        workspaceId: "ws-1",
+        messages,
+        preferredModels: [chain[0]],
+      }),
+    ).resolves.toEqual({ success: true, summary: "From own key" })
+    expect(mocks.createPlatformLanguageModel).not.toHaveBeenCalled()
+  })
+
+  test("Auto Reply on: a chain naming no own key still runs credit first", async () => {
+    mocks.generateText.mockResolvedValue({ text: "From credit" })
+
+    await expect(
+      summarizeConversation({
+        workspaceId: "ws-1",
+        messages,
+        preferredModels: [chain[0]],
+      }),
+    ).resolves.toEqual({ success: true, summary: "From credit" })
+    expect(mocks.generateText).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ model: "platform-model" }),
+    )
+  })
+
+  test("a failed own key goes straight to credit, not to another own key", async () => {
+    mocks.findWorkspace.mockResolvedValue({ aiPlatformAutoReply: false })
+    // Every provider is connected, so another own key could be picked.
+    mocks.createAIModelInstance.mockImplementation(
+      ({ provider, modelId }: { provider: string; modelId: string }) =>
+        `${provider}:${modelId}`,
+    )
+    mocks.generateText
+      .mockRejectedValueOnce(failure(401))
+      .mockResolvedValue({ text: "From credit" })
+
+    await expect(
+      summarizeConversation({
+        workspaceId: "ws-1",
+        messages,
+        preferredModels: [{ provider: "openai", model: "custom" }, chain[0]],
+      }),
+    ).resolves.toEqual({ success: true, summary: "From credit" })
+    expect(
+      mocks.generateText.mock.calls.map(([options]) => options.model),
+    ).toEqual(["openai:custom", "platform-model"])
   })
 
   test("AI Platform turned off: skipped without a call", async () => {

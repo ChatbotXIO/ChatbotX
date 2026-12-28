@@ -19,6 +19,7 @@ export default async function SettingIntegrationAiPlatformPage(props: {
       autoReply={status.autoReply}
       available={status.available}
       enabled={status.enabled}
+      fallback={status.fallback}
       workspaceId={workspaceId}
     />
   )

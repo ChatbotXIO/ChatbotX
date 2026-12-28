@@ -798,7 +798,7 @@ describe.skipIf(!databaseUrl)("AI Platform storage", () => {
   })
 
   describe("database defaults and CHECKs", () => {
-    test("AI Platform and AI Auto Reply default to false", async () => {
+    test("AI Platform and AI Auto Reply default to false, backup credit to true", async () => {
       const owner = await createUser("ws-default")
       const [workspace] = await db
         .insert(schema.workspaceModel)
@@ -807,10 +807,12 @@ describe.skipIf(!databaseUrl)("AI Platform storage", () => {
           id: schema.workspaceModel.id,
           aiPlatformEnabled: schema.workspaceModel.aiPlatformEnabled,
           aiPlatformAutoReply: schema.workspaceModel.aiPlatformAutoReply,
+          aiPlatformFallback: schema.workspaceModel.aiPlatformFallback,
         })
       try {
         expect(workspace.aiPlatformEnabled).toBe(false)
         expect(workspace.aiPlatformAutoReply).toBe(false)
+        expect(workspace.aiPlatformFallback).toBe(true)
       } finally {
         await db
           .delete(schema.workspaceModel)

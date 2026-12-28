@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c876d5b8-0e29-400f-8c1a-e207fc72c784",
+  "prevIds": [
+    "1cb68d4b-b860-4a77-8e5a-ec8d9a3c4d0f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Workspace",
+        "aiPlatformFallback"
+      ],
+      "writes": [
+        "s|col|public.Workspace.aiPlatformFallback",
+        "n|col|public.Workspace.aiPlatformFallback",
+        "e|col|public.Workspace.aiPlatformFallback"
+      ],
+      "reads": [
+        "n|tbl|public.Workspace",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Workspace",
+        "name": "aiPlatformFallback",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

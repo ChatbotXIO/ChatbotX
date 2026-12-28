@@ -19124,7 +19124,9 @@
       "price": "Hinta (krediittejä)",
       "defaultHint": "Korostettu: oletusmalli tähän käyttöön, käytetään kun tekoälyagentin tai tekoälyvaiheen malli on Oletus.",
       "autoReplyLabel": "Automaattinen AI-vastaus",
-      "autoReplyDescription": "Tämän työtilan kaikki agentit käyttävät ensin AI Platformia. Jos mallia ei ole valittu, käytetään oletuskeskustelumallia."
+      "autoReplyDescription": "Tämän työtilan kaikki agentit käyttävät ensin AI Platformia. Jos mallia ei ole valittu, käytetään oletuskeskustelumallia.",
+      "fallbackLabel": "Käytä varasaldoa",
+      "fallbackDescription": "Vastaukset käyttävät ensin omaa AI-avaintasi. AI-krediittejä käytetään vain, kun avain ei toimi tai puuttuu. Pois: automaattisiin vastauksiin ei kulu krediittejä. Tietämyshaku voi silti käyttää niitä."
     },
     "errors": {
       "generic": "Jokin meni vikaan. Yritä uudelleen.",

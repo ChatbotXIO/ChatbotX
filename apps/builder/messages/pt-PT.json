@@ -19124,7 +19124,9 @@
       "price": "Preço (créditos)",
       "defaultHint": "Em destaque: o modelo predefinido para essa utilização, escolhido quando um agente de IA ou passo de IA deixa o modelo em Predefinido.",
       "autoReplyLabel": "Resposta automática por IA",
-      "autoReplyDescription": "Todos os agentes deste espaço dão prioridade a AI Platform. Sem seleção, usam o modelo de chat predefinido."
+      "autoReplyDescription": "Todos os agentes deste espaço dão prioridade a AI Platform. Sem seleção, usam o modelo de chat predefinido.",
+      "fallbackLabel": "Usar crédito de reserva",
+      "fallbackDescription": "As respostas usam primeiro a sua própria chave de IA. Os créditos de IA só são usados quando a chave falha ou não existe. Desativado: nenhum crédito é gasto em respostas automáticas. A pesquisa de conhecimento ainda pode usá-los."
     },
     "errors": {
       "generic": "Algo deu errado. Tente novamente.",

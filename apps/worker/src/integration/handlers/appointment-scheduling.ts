@@ -5,6 +5,7 @@ import {
   appointmentCalendarService,
   appointmentService,
   contactCustomFieldService,
+  integrationOpenaiCompatibleService,
   normalizeLanguage,
   resolveTenantSettings,
   SlotUnavailableException,
@@ -28,9 +29,16 @@ import { ChatJobAction, chatQueue } from "@chatbotx.io/worker-config"
 import { streamText } from "ai"
 import { fromZonedTime } from "date-fns-tz"
 import { normalizeError } from "universal-error-normalizer"
+import {
+  isCreditBackup,
+  orderOwnAndCredit,
+} from "../../lib/ai/auto-reply-models"
 import { logger } from "../../lib/logger"
 import type { ExecuteStepProps } from "./flow-utils"
-import { resolveFlowAIModel } from "./shared/flow-ai-model-resolver"
+import {
+  type FlowAIModelConfig,
+  resolveFlowAIModel,
+} from "./shared/flow-ai-model-resolver"
 import type { ExecuteStepResult } from "./step"
 
 const parseCalendarLocalInstant = (dateTime: string, timezone: string) =>
@@ -55,14 +63,34 @@ type AppointmentSchedulingLogContext = {
   mode: string
 }
 
-const availabilityAIModelCandidates = [
+type AvailabilityAIModelCandidate = Pick<
+  FlowAIModelConfig,
+  "provider" | "modelId" | "integrationId"
+>
+
+const availabilityAIModelCandidates: AvailabilityAIModelCandidate[] = [
   { provider: "openai", modelId: defaultAIModels.openai },
   { provider: "gemini", modelId: defaultAIModels.gemini },
   { provider: "claude", modelId: defaultAIModels.claude },
   { provider: "deepseek", modelId: defaultAIModels.deepseek },
   { provider: "openrouter", modelId: defaultAIModels.openrouter },
   { provider: "muse", modelId: defaultAIModels.muse },
-] as const
+]
+
+/** The workspace's OpenAI-compatible connections that auto-reply may use. */
+async function openaiCompatibleCandidates(
+  workspaceId: string,
+): Promise<AvailabilityAIModelCandidate[]> {
+  const integrations =
+    await integrationOpenaiCompatibleService.listByWorkspaceId(workspaceId)
+  return integrations
+    .filter(({ enabled, autoReply }) => enabled && autoReply)
+    .map(({ id, defaultModel }) => ({
+      provider: "openaiCompatible",
+      modelId: defaultModel,
+      integrationId: id,
+    }))
+}
 
 function buildRawAvailabilityText(input: {
   availability: AppointmentAvailability
@@ -108,13 +136,17 @@ async function buildAvailabilityResponseText(input: {
     id: input.workspaceId,
     fresh: true,
   })
-  const candidates =
-    workspace.aiPlatformEnabled && workspace.aiPlatformAutoReply
-      ? [
-          { provider: "aiPlatform" as const, modelId: "" },
-          ...availabilityAIModelCandidates,
-        ]
-      : availabilityAIModelCandidates
+  // Backup credit must wait for every usable own key.
+  const ownCandidates = isCreditBackup(workspace)
+    ? [
+        ...availabilityAIModelCandidates,
+        ...(await openaiCompatibleCandidates(input.workspaceId)),
+      ]
+    : availabilityAIModelCandidates
+  const candidates = orderOwnAndCredit<
+    AvailabilityAIModelCandidate,
+    AvailabilityAIModelCandidate
+  >(workspace, ownCandidates, [{ provider: "aiPlatform", modelId: "" }])
   for (const candidate of candidates) {
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 120_000)
@@ -123,6 +155,7 @@ async function buildAvailabilityResponseText(input: {
         workspaceId: input.workspaceId,
         provider: candidate.provider,
         modelId: candidate.modelId,
+        integrationId: candidate.integrationId,
         conversationId: input.conversationId,
       })
 

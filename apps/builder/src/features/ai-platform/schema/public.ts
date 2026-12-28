@@ -70,6 +70,11 @@ export const aiPlatformStatusResource = z.object({
     .describe(
       "Prefer AI Platform for automated replies across all workspace agents.",
     ),
+  fallback: z
+    .boolean()
+    .describe(
+      "Use AI credits as a backup: automated replies run the workspace's own AI keys first, and AI credits only when those fail or are missing. Has an effect only while enabled is true and autoReply is false.",
+    ),
   free: z
     .boolean()
     .describe(
@@ -119,9 +124,17 @@ export const updateAiPlatformPublicRequest = z
       .describe(
         "Prefer AI Platform for automatic replies. Requires enabled=true or an already enabled workspace.",
       ),
+    fallback: z
+      .boolean()
+      .optional()
+      .describe(
+        "Use AI credits for automatic replies when the workspace's own AI keys fail or are missing. false: with autoReply off, no credits are spent on automatic replies; knowledge search may still use them. Kept when enabled is turned off.",
+      ),
   })
   .refine(
-    ({ enabled, autoReply }) =>
-      (enabled !== undefined || autoReply !== undefined) &&
+    ({ enabled, autoReply, fallback }) =>
+      (enabled !== undefined ||
+        autoReply !== undefined ||
+        fallback !== undefined) &&
       !(enabled === false && autoReply),
   )

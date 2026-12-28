@@ -22,8 +22,12 @@ class MockAppointmentAvailabilityChangedException extends Error {}
 class MockAppointmentAlreadyScheduledException extends Error {}
 
 const workspaceLookup = vi.hoisted(() => vi.fn())
+const listOpenaiCompatible = vi.hoisted(() => vi.fn())
 vi.mock("@chatbotx.io/business", () => ({
   workspaceService: { findById: workspaceLookup },
+  integrationOpenaiCompatibleService: {
+    listByWorkspaceId: listOpenaiCompatible,
+  },
   appointmentCalendarService: {
     findByOrFail: findCalendarByOrFail,
   },
@@ -120,6 +124,7 @@ describe("appointmentScheduling handler", () => {
       aiPlatformAutoReply: false,
     })
     vi.clearAllMocks()
+    listOpenaiCompatible.mockResolvedValue([])
     findCalendarByOrFail.mockResolvedValue({
       id: "calendar-1",
       name: "Demo Calendar",
@@ -448,6 +453,82 @@ describe("appointmentScheduling handler", () => {
     expect(resolveFlowAIModel).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({ provider: "openai" }),
+    )
+  })
+
+  test.each([
+    [true, true],
+    [true, false],
+    [false, true],
+  ])("own keys fail: Platform is tried last only as backup (enabled=%s, backup=%s)", async (aiPlatformEnabled, aiPlatformFallback) => {
+    workspaceLookup.mockResolvedValue({
+      aiPlatformEnabled,
+      aiPlatformAutoReply: false,
+      aiPlatformFallback,
+    })
+    resolveFlowAIModel.mockResolvedValue({ ok: false, reason: "missing" })
+    await appointmentScheduling({
+      ...baseProps,
+      metadata: {
+        type: "appointmentAvailabilityRangeSelection",
+        stepId: "step-1",
+        contactInboxId: "contact-inbox-1",
+        startDate: "2026-08-10T09:00:00.000",
+        endDate: "2026-08-11T17:00:00.000",
+      },
+      step: { ...checkAvailabilityStep, resultUsedByAI: true },
+    } as never)
+
+    const providers = resolveFlowAIModel.mock.calls.map(
+      ([input]) => (input as { provider: string }).provider,
+    )
+    expect(providers[0]).toBe("openai")
+    expect(providers.indexOf("aiPlatform")).toBe(
+      aiPlatformEnabled && aiPlatformFallback ? providers.length - 1 : -1,
+    )
+  })
+
+  test("backup credit waits for a usable OpenAI-compatible connection", async () => {
+    workspaceLookup.mockResolvedValue({
+      aiPlatformEnabled: true,
+      aiPlatformAutoReply: false,
+      aiPlatformFallback: true,
+    })
+    listOpenaiCompatible.mockResolvedValue([
+      { id: "off", enabled: false, autoReply: true, defaultModel: "m-off" },
+      { id: "no-reply", enabled: true, autoReply: false, defaultModel: "m-no" },
+      { id: "usable", enabled: true, autoReply: true, defaultModel: "m-own" },
+    ])
+    resolveFlowAIModel.mockImplementation(
+      async ({ provider }: { provider: string }) =>
+        provider === "openaiCompatible"
+          ? { ok: true, model: "compatible-model" }
+          : { ok: false, reason: "missing" },
+    )
+    await appointmentScheduling({
+      ...baseProps,
+      metadata: {
+        type: "appointmentAvailabilityRangeSelection",
+        stepId: "step-1",
+        contactInboxId: "contact-inbox-1",
+        startDate: "2026-08-10T09:00:00.000",
+        endDate: "2026-08-11T17:00:00.000",
+      },
+      step: { ...checkAvailabilityStep, resultUsedByAI: true },
+    } as never)
+
+    expect(listOpenaiCompatible).toHaveBeenCalledWith("workspace-1")
+    const compatible = resolveFlowAIModel.mock.calls
+      .map(([input]) => input as { provider: string })
+      .filter(({ provider }) => provider === "openaiCompatible")
+    expect(compatible).toEqual([
+      expect.objectContaining({ integrationId: "usable", modelId: "m-own" }),
+    ])
+    expect(resolveFlowAIModel).not.toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "aiPlatform" }),
+    )
+    expect(streamText).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ model: "compatible-model" }),
     )
   })
 

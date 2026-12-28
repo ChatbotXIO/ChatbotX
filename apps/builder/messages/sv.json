@@ -19124,7 +19124,9 @@
       "price": "Pris (krediter)",
       "defaultHint": "Markerad: standardmodellen för den användningen, vald när en AI-agent eller ett AI-steg har modellen på Standard.",
       "autoReplyLabel": "Automatiskt AI-svar",
-      "autoReplyDescription": "Alla agenter i arbetsytan prioriterar AI Platform. Utan modellval används standardmodellen för chatt."
+      "autoReplyDescription": "Alla agenter i arbetsytan prioriterar AI Platform. Utan modellval används standardmodellen för chatt.",
+      "fallbackLabel": "Använd reservkredit",
+      "fallbackDescription": "Svar använder först din egen AI-nyckel. AI-krediter används bara när nyckeln misslyckas eller saknas. Av: inga krediter används för automatiska svar. Kunskapssökning kan fortfarande använda dem."
     },
     "errors": {
       "generic": "Något gick fel. Försök igen.",

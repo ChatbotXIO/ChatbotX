@@ -74,6 +74,10 @@ export function createHandoffReentrySelectionTool(input: {
   return tool({
     description: buildSelectionDescription(input.rules),
     inputSchema: buildSelectionSchema(input.rules),
+    // The SDK skips `execute` when the stream fails after the call, but the
+    // selection was made (and paid for).
+    onInputAvailable: ({ input: call }) =>
+      input.onSelection(call.matches[0] ?? null),
     execute: (call: HandoffReentrySelectionInput) => {
       input.onSelection(call.matches[0] ?? null)
       return { selected: call.matches.length === 1 }

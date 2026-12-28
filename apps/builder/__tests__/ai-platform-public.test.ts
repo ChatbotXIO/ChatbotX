@@ -73,6 +73,7 @@ const context = {
 const STATUS = {
   enabled: true,
   autoReply: false,
+  fallback: true,
   free: false,
   available: true,
   provider: "openai",
@@ -185,6 +186,15 @@ describe("aiPlatform.update", () => {
     expect(aiPlatformWorkspaceService.setEnabled).toHaveBeenCalledWith({
       workspaceId: "ws-1",
       autoReply: true,
+    })
+  })
+
+  test("PATCH fallback alone is accepted", async () => {
+    findWorkspaceByTokenHash.mockResolvedValue(authResult(["integrations"]))
+    await call(aiPlatformPublicRouter.update, { fallback: false }, context)
+    expect(aiPlatformWorkspaceService.setEnabled).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      fallback: false,
     })
   })
 

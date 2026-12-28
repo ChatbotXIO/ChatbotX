@@ -3,16 +3,24 @@ import { NextIntlClientProvider } from "next-intl"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { expect, test, vi } from "vitest"
+import SettingIntegrationAiPlatformPage from "@/app/space/[workspaceId]/(settings)/settings/integrations/ai-platform/page"
 import { AiPlatformIntegrationCard } from "@/features/ai-platform/components/ai-platform-integration-card"
 import messages from "../messages/en.json"
 
 const mocks = vi.hoisted(() => ({
   action: vi.fn(),
+  getStatus: vi.fn(),
   replace: vi.fn(),
   refresh: vi.fn(),
 }))
 
-vi.mock("next/navigation", () => ({ useRouter: () => mocks }))
+vi.mock("next/navigation", () => ({
+  notFound: vi.fn(),
+  useRouter: () => mocks,
+}))
+vi.mock("@chatbotx.io/business/ai-platform", () => ({
+  aiPlatformWorkspaceService: { getStatus: mocks.getStatus },
+}))
 vi.mock("@/features/ai-platform/actions/update-ai-platform.action", () => ({
   updateAiPlatformAction: mocks.action,
 }))
@@ -46,7 +54,12 @@ test("workspace switches invalidate only their own status and can disconnect dur
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)
-  const render = (enabled: boolean, available: boolean, autoReply: boolean) =>
+  const render = (
+    enabled: boolean,
+    available: boolean,
+    autoReply: boolean,
+    fallback = false,
+  ) =>
     act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -55,6 +68,7 @@ test("workspace switches invalidate only their own status and can disconnect dur
               autoReply={autoReply}
               available={available}
               enabled={enabled}
+              fallback={fallback}
               workspaceId="123"
             />
           </QueryClientProvider>
@@ -68,7 +82,25 @@ test("workspace switches invalidate only their own status and can disconnect dur
     await render(false, true, false)
     expect(switches()).toHaveLength(1)
     await render(true, true, false)
+    expect(switches()).toHaveLength(3)
+    expect(switches()[2]?.getAttribute("aria-label")).toBe("Use backup credit")
+    expect(switches()[2]?.getAttribute("aria-checked")).toBe("false")
+    await act(async () => switches()[2]?.click())
+    expect(mocks.action).toHaveBeenCalledExactlyOnceWith("123", {
+      fallback: true,
+    })
+    mocks.action.mockClear()
+    await render(true, true, false, true)
+    expect(switches()[2]?.getAttribute("aria-checked")).toBe("true")
+    await act(async () => switches()[2]?.click())
+    expect(mocks.action).toHaveBeenCalledExactlyOnceWith("123", {
+      fallback: false,
+    })
+    mocks.action.mockClear()
+    mocks.refresh.mockClear()
+    await render(true, true, true)
     expect(switches()).toHaveLength(2)
+    await render(true, true, false)
     const next = { enabled: true, available: true, autoReply: true }
     mocks.action.mockReturnValueOnce(next)
     await act(async () => switches()[1]?.click())
@@ -96,4 +128,20 @@ test("workspace switches invalidate only their own status and can disconnect dur
     container.remove()
     vi.unstubAllGlobals()
   }
+})
+
+test.each([
+  true,
+  false,
+])("the settings page passes the stored backup switch (%s)", async (fallback) => {
+  mocks.getStatus.mockResolvedValue({
+    enabled: true,
+    available: true,
+    autoReply: false,
+    fallback,
+  })
+  const page = await SettingIntegrationAiPlatformPage({
+    params: Promise.resolve({ workspaceId: "123" }),
+  })
+  expect(page.props).toMatchObject({ workspaceId: "123", fallback })
 })

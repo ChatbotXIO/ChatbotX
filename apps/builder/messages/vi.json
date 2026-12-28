@@ -19124,7 +19124,9 @@
       "price": "Giá (credit)",
       "defaultHint": "Được tô đậm: model mặc định cho việc đó, dùng khi AI Agent hoặc bước AI để model ở Mặc định.",
       "autoReplyLabel": "AI tự động trả lời",
-      "autoReplyDescription": "Mọi Agent trong workspace ưu tiên AI Platform. Agent chưa chọn model Platform sẽ dùng model chat mặc định."
+      "autoReplyDescription": "Mọi Agent trong workspace ưu tiên AI Platform. Agent chưa chọn model Platform sẽ dùng model chat mặc định.",
+      "fallbackLabel": "Dùng credit dự phòng",
+      "fallbackDescription": "Trả lời dùng key AI của bạn trước. Chỉ dùng credit AI khi key lỗi hoặc chưa có. Khi tắt: không tốn credit cho trả lời tự động. Tìm kiếm Knowledge vẫn có thể dùng credit."
     },
     "errors": {
       "generic": "Có lỗi xảy ra. Vui lòng thử lại.",
