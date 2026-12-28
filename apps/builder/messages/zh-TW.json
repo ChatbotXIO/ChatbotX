@@ -6043,6 +6043,22 @@
         "female": "女",
         "unknown": "未指定"
       },
+      "value": {
+        "desktop": "桌面版",
+        "mobileApp": "行動應用程式",
+        "mobileWeb": "行動網頁",
+        "feed": "動態消息",
+        "profileFeed": "個人檔案動態",
+        "videoFeeds": "影片動態",
+        "story": "限時動態",
+        "instreamVideo": "串流內影片",
+        "rewardedVideo": "獎勵式影片",
+        "marketplace": "Marketplace",
+        "search": "搜尋",
+        "explore": "探索",
+        "rightColumn": "右側欄",
+        "instantArticle": "即時文章"
+      },
       "unavailable": {
         "notConnected": "此聯播網尚未連結。",
         "reconnectRequired": "請重新連結廣告帳戶以讀取這些資料。",

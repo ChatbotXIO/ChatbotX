@@ -2237,6 +2237,22 @@
         "female": "Femeie",
         "unknown": "Nespecificat"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Aplicație mobilă",
+        "mobileWeb": "Web mobil",
+        "feed": "Flux",
+        "profileFeed": "Fluxul profilului",
+        "videoFeeds": "Fluxuri video",
+        "story": "Povești",
+        "instreamVideo": "Video in-stream",
+        "rewardedVideo": "Video cu recompensă",
+        "marketplace": "Marketplace",
+        "search": "Căutare",
+        "explore": "Explorează",
+        "rightColumn": "Coloana din dreapta",
+        "instantArticle": "Articole instantanee"
+      },
       "unavailable": {
         "notConnected": "Această rețea nu este conectată.",
         "reconnectRequired": "Reconectează contul de reclame pentru a citi aceste date.",

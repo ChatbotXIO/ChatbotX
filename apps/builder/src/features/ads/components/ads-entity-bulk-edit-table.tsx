@@ -79,7 +79,43 @@ export function AdsEntityBulkPreviewTable({
   }
   return (
     <div className="max-h-72 overflow-auto rounded-md border">
-      <Table>
+      {/* Below sm a row is a card (a four-column table does not fit a phone); from sm up it is a table row. */}
+      <ul className="divide-y sm:hidden">
+        {rows.map((row) => {
+          const note = noteOf(row)
+          return (
+            <li
+              className="flex min-w-0 flex-col gap-1 p-3 text-sm"
+              data-refused={row.refused ?? undefined}
+              key={row.id}
+            >
+              <span className="break-words font-medium">
+                {row.name ?? row.id}
+              </span>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                <dt className="text-muted-foreground">
+                  {t("ads.entity.bulkEdit.columnNow")}
+                </dt>
+                <dd className="min-w-0 break-words">
+                  {valueText(row, row.current)}
+                </dd>
+                <dt className="text-muted-foreground">
+                  {t("ads.entity.bulkEdit.columnNew")}
+                </dt>
+                <dd className="min-w-0 break-words">
+                  {row.refused ? "-" : valueText(row, row.target)}
+                </dd>
+              </dl>
+              {note ? (
+                <p className="break-words text-muted-foreground text-xs">
+                  {note}
+                </p>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+      <Table className="hidden sm:table">
         <TableHeader>
           <TableRow>
             <TableHead>{t("ads.entity.bulkEdit.columnName")}</TableHead>

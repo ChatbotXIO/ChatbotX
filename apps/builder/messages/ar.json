@@ -5687,6 +5687,22 @@
         "female": "أنثى",
         "unknown": "غير محدد"
       },
+      "value": {
+        "desktop": "سطح المكتب",
+        "mobileApp": "تطبيق الجوال",
+        "mobileWeb": "ويب الجوال",
+        "feed": "الخلاصة",
+        "profileFeed": "خلاصة الملف الشخصي",
+        "videoFeeds": "خلاصات الفيديو",
+        "story": "القصص",
+        "instreamVideo": "فيديو أثناء التشغيل",
+        "rewardedVideo": "فيديو بمكافأة",
+        "marketplace": "Marketplace",
+        "search": "البحث",
+        "explore": "استكشاف",
+        "rightColumn": "العمود الأيمن",
+        "instantArticle": "المقالات الفورية"
+      },
       "unavailable": {
         "notConnected": "هذه الشبكة غير متصلة.",
         "reconnectRequired": "أعد ربط حساب الإعلانات لقراءة هذا.",

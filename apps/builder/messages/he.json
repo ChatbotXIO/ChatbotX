@@ -2821,6 +2821,22 @@
         "female": "אישה",
         "unknown": "לא צוין"
       },
+      "value": {
+        "desktop": "מחשב",
+        "mobileApp": "אפליקציית מובייל",
+        "mobileWeb": "אינטרנט במובייל",
+        "feed": "פיד",
+        "profileFeed": "פיד הפרופיל",
+        "videoFeeds": "פידים של וידאו",
+        "story": "סטוריז",
+        "instreamVideo": "וידאו בתוך סטרים",
+        "rewardedVideo": "וידאו עם תגמול",
+        "marketplace": "Marketplace",
+        "search": "חיפוש",
+        "explore": "גילוי",
+        "rightColumn": "עמודה ימנית",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "הרשת הזו אינה מחוברת.",
         "reconnectRequired": "חברו מחדש את חשבון המודעות כדי לקרוא זאת.",

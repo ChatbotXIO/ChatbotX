@@ -254,6 +254,7 @@ function BreakdownResult({
                     genderLabel: (gender) =>
                       t(`ads.breakdown.gender.${gender}`),
                     unknownLabel: t("ads.breakdown.unknown"),
+                    valueLabel: (messageKey) => t(messageKey),
                   })}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">

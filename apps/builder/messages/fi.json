@@ -5440,6 +5440,22 @@
         "female": "Nainen",
         "unknown": "Ei määritetty"
       },
+      "value": {
+        "desktop": "Työpöytä",
+        "mobileApp": "Mobiilisovellus",
+        "mobileWeb": "Mobiiliweb",
+        "feed": "Syöte",
+        "profileFeed": "Profiilisyöte",
+        "videoFeeds": "Videosyötteet",
+        "story": "Tarinat",
+        "instreamVideo": "Videon sisäinen video",
+        "rewardedVideo": "Palkkiovideo",
+        "marketplace": "Marketplace",
+        "search": "Haku",
+        "explore": "Tutki",
+        "rightColumn": "Oikea palsta",
+        "instantArticle": "Pikaartikkelit"
+      },
       "unavailable": {
         "notConnected": "Tätä verkostoa ei ole yhdistetty.",
         "reconnectRequired": "Yhdistä mainostili uudelleen lukeaksesi tämän.",

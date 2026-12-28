@@ -5440,6 +5440,22 @@
         "female": "Vrouw",
         "unknown": "Niet opgegeven"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Mobiele app",
+        "mobileWeb": "Mobiel web",
+        "feed": "Feed",
+        "profileFeed": "Profielfeed",
+        "videoFeeds": "Videofeeds",
+        "story": "Stories",
+        "instreamVideo": "In-streamvideo",
+        "rewardedVideo": "Video met beloning",
+        "marketplace": "Marketplace",
+        "search": "Zoeken",
+        "explore": "Verkennen",
+        "rightColumn": "Rechterkolom",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Dit netwerk is niet verbonden.",
         "reconnectRequired": "Verbind het advertentieaccount opnieuw om dit te lezen.",

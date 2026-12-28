@@ -1605,6 +1605,22 @@
         "female": "女",
         "unknown": "未指定"
       },
+      "value": {
+        "desktop": "桌面端",
+        "mobileApp": "移动应用",
+        "mobileWeb": "移动网页",
+        "feed": "动态消息",
+        "profileFeed": "主页动态",
+        "videoFeeds": "视频动态",
+        "story": "快拍",
+        "instreamVideo": "插播视频",
+        "rewardedVideo": "激励视频",
+        "marketplace": "Marketplace",
+        "search": "搜索",
+        "explore": "探索",
+        "rightColumn": "右侧栏",
+        "instantArticle": "即时文章"
+      },
       "unavailable": {
         "notConnected": "此网络尚未连接。",
         "reconnectRequired": "请重新连接广告账户以读取这些数据。",

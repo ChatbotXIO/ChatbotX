@@ -3758,6 +3758,22 @@
         "female": "Kvinna",
         "unknown": "Ej angiven"
       },
+      "value": {
+        "desktop": "Dator",
+        "mobileApp": "Mobilapp",
+        "mobileWeb": "Mobil webb",
+        "feed": "Flöde",
+        "profileFeed": "Profilflöde",
+        "videoFeeds": "Videoflöden",
+        "story": "Stories",
+        "instreamVideo": "In-stream-video",
+        "rewardedVideo": "Video med belöning",
+        "marketplace": "Marketplace",
+        "search": "Sök",
+        "explore": "Utforska",
+        "rightColumn": "Högerkolumn",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Det här nätverket är inte anslutet.",
         "reconnectRequired": "Anslut annonskontot igen för att läsa detta.",

@@ -5440,6 +5440,22 @@
         "female": "Donna",
         "unknown": "Non specificato"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "App per dispositivi mobili",
+        "mobileWeb": "Web per dispositivi mobili",
+        "feed": "Feed",
+        "profileFeed": "Feed del profilo",
+        "videoFeeds": "Feed video",
+        "story": "Storie",
+        "instreamVideo": "Video in-stream",
+        "rewardedVideo": "Video con premio",
+        "marketplace": "Marketplace",
+        "search": "Ricerca",
+        "explore": "Esplora",
+        "rightColumn": "Colonna destra",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Questa rete non è collegata.",
         "reconnectRequired": "Ricollega l'account pubblicitario per leggere questi dati.",

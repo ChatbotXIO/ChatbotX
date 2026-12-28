@@ -47,6 +47,40 @@ export function breakdownRangeOf(
   return { from: from.toISOString().slice(0, 10), to }
 }
 
+/** Meta's own words that are translated: a device (`device_platform`) and a placement position (`platform_position`). */
+export const BREAKDOWN_VALUE_KEYS = {
+  desktop: "ads.breakdown.value.desktop",
+  mobile_app: "ads.breakdown.value.mobileApp",
+  mobile_web: "ads.breakdown.value.mobileWeb",
+  feed: "ads.breakdown.value.feed",
+  profile_feed: "ads.breakdown.value.profileFeed",
+  video_feeds: "ads.breakdown.value.videoFeeds",
+  story: "ads.breakdown.value.story",
+  instream_video: "ads.breakdown.value.instreamVideo",
+  rewarded_video: "ads.breakdown.value.rewardedVideo",
+  marketplace: "ads.breakdown.value.marketplace",
+  search: "ads.breakdown.value.search",
+  explore: "ads.breakdown.value.explore",
+  right_hand_column: "ads.breakdown.value.rightColumn",
+  instant_article: "ads.breakdown.value.instantArticle",
+} as const satisfies Record<string, `ads.breakdown.value.${string}`>
+
+export type BreakdownValueKey =
+  (typeof BREAKDOWN_VALUE_KEYS)[keyof typeof BREAKDOWN_VALUE_KEYS]
+
+/** Meta's platforms and placements named by a brand: the same in every language. */
+const BREAKDOWN_BRAND_LABELS: Readonly<Record<string, string>> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  messenger: "Messenger",
+  threads: "Threads",
+  audience_network: "Audience Network",
+  an_classic: "Audience Network",
+  reels: "Reels",
+  facebook_reels: "Facebook Reels",
+  instagram_reels: "Instagram Reels",
+}
+
 const humanized = (value: string): string => {
   const words = value.replaceAll("_", " ")
   return words.charAt(0).toUpperCase() + words.slice(1)
@@ -54,7 +88,7 @@ const humanized = (value: string): string => {
 
 /**
  * The text of a row's key: a country by its name in the viewer's language,
- * the network's own words (platform, position, device) made readable, and an
+ * the network's own words (platform, position, device) translated or made readable, and an
  * age range as it is. Gender goes through `genderLabel` (translated).
  */
 export function breakdownRowLabel(input: {
@@ -63,7 +97,18 @@ export function breakdownRowLabel(input: {
   locale: string
   genderLabel: (gender: "male" | "female" | "unknown") => string
   unknownLabel: string
+  valueLabel: (messageKey: BreakdownValueKey) => string
 }): string {
+  const wordOf = (value: string): string => {
+    if (Object.hasOwn(BREAKDOWN_VALUE_KEYS, value)) {
+      return input.valueLabel(
+        BREAKDOWN_VALUE_KEYS[value as keyof typeof BREAKDOWN_VALUE_KEYS],
+      )
+    }
+    return Object.hasOwn(BREAKDOWN_BRAND_LABELS, value)
+      ? BREAKDOWN_BRAND_LABELS[value]
+      : humanized(value)
+  }
   const { dimension, key } = input
   if (key === "unknown") {
     return input.unknownLabel
@@ -87,12 +132,10 @@ export function breakdownRowLabel(input: {
     case "placement":
       return key
         .split("/")
-        .map((part) =>
-          part === "unknown" ? input.unknownLabel : humanized(part),
-        )
+        .map((part) => (part === "unknown" ? input.unknownLabel : wordOf(part)))
         .join(" · ")
     case "device":
-      return humanized(key)
+      return wordOf(key)
     default:
       return dimension satisfies never
   }

@@ -5687,6 +5687,22 @@
         "female": "Kadın",
         "unknown": "Belirtilmemiş"
       },
+      "value": {
+        "desktop": "Masaüstü",
+        "mobileApp": "Mobil uygulama",
+        "mobileWeb": "Mobil web",
+        "feed": "Akış",
+        "profileFeed": "Profil akışı",
+        "videoFeeds": "Video akışları",
+        "story": "Hikâyeler",
+        "instreamVideo": "Yayın içi video",
+        "rewardedVideo": "Ödüllü video",
+        "marketplace": "Marketplace",
+        "search": "Arama",
+        "explore": "Keşfet",
+        "rightColumn": "Sağ sütun",
+        "instantArticle": "Anlık Makaleler"
+      },
       "unavailable": {
         "notConnected": "Bu ağ bağlı değil.",
         "reconnectRequired": "Bunu okumak için reklam hesabını yeniden bağlayın.",

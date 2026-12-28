@@ -5440,6 +5440,22 @@
         "female": "Wanita",
         "unknown": "Tidak ditentukan"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Aplikasi seluler",
+        "mobileWeb": "Web seluler",
+        "feed": "Feed",
+        "profileFeed": "Feed profil",
+        "videoFeeds": "Feed video",
+        "story": "Cerita",
+        "instreamVideo": "Video in-stream",
+        "rewardedVideo": "Video berhadiah",
+        "marketplace": "Marketplace",
+        "search": "Penelusuran",
+        "explore": "Jelajahi",
+        "rightColumn": "Kolom kanan",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Jaringan ini belum terhubung.",
         "reconnectRequired": "Hubungkan ulang akun iklan untuk membaca ini.",

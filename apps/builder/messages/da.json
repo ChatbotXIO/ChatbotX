@@ -5440,6 +5440,22 @@
         "female": "Kvinde",
         "unknown": "Ikke angivet"
       },
+      "value": {
+        "desktop": "Computer",
+        "mobileApp": "Mobilapp",
+        "mobileWeb": "Mobilweb",
+        "feed": "Feed",
+        "profileFeed": "Profilfeed",
+        "videoFeeds": "Videofeeds",
+        "story": "Stories",
+        "instreamVideo": "In-stream-video",
+        "rewardedVideo": "Video med belønning",
+        "marketplace": "Marketplace",
+        "search": "Søgning",
+        "explore": "Udforsk",
+        "rightColumn": "Højre kolonne",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Dette netværk er ikke forbundet.",
         "reconnectRequired": "Forbind annoncekontoen igen for at læse dette.",

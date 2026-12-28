@@ -240,6 +240,21 @@ describe("bulk edit dialog", () => {
       "ads.entityChange.code.budgetOnCampaign",
     )
     expect(document.body.textContent).toContain('"count":1')
+    // On a phone each row is a card with its own now/new/note, and the four-column table is hidden.
+    const cards = Array.from(
+      document.body.querySelectorAll("ul.sm\\:hidden > li"),
+    )
+    expect(cards).toHaveLength(2)
+    expect(cards[0]?.textContent).toContain("Set 1")
+    expect(cards[0]?.textContent).toContain("ads.entity.bulkEdit.columnNow")
+    expect(cards[0]?.textContent).toContain("ads.entity.bulkEdit.columnNew")
+    expect(cards[1]?.getAttribute("data-refused")).toBe("budgetOnCampaign")
+    expect(cards[1]?.textContent).toContain(
+      "ads.entityChange.code.budgetOnCampaign",
+    )
+    expect(
+      document.body.querySelector("table.hidden.sm\\:table"),
+    ).not.toBeNull()
     expect(
       (button("ads.entity.bulkEdit.apply") as HTMLButtonElement).disabled,
     ).toBe(false)

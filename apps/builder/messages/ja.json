@@ -5440,6 +5440,22 @@
         "female": "女性",
         "unknown": "未指定"
       },
+      "value": {
+        "desktop": "デスクトップ",
+        "mobileApp": "モバイルアプリ",
+        "mobileWeb": "モバイルウェブ",
+        "feed": "フィード",
+        "profileFeed": "プロフィールフィード",
+        "videoFeeds": "動画フィード",
+        "story": "ストーリーズ",
+        "instreamVideo": "インストリーム動画",
+        "rewardedVideo": "リワード動画",
+        "marketplace": "マーケットプレイス",
+        "search": "検索",
+        "explore": "発見",
+        "rightColumn": "右側カラム",
+        "instantArticle": "インスタント記事"
+      },
       "unavailable": {
         "notConnected": "このネットワークは接続されていません。",
         "reconnectRequired": "これを読み取るには広告アカウントを再接続してください。",

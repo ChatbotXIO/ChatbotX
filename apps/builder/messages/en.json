@@ -6425,6 +6425,22 @@
         "female": "Female",
         "unknown": "Not specified"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Mobile app",
+        "mobileWeb": "Mobile web",
+        "feed": "Feed",
+        "profileFeed": "Profile feed",
+        "videoFeeds": "Video feeds",
+        "story": "Stories",
+        "instreamVideo": "In-stream video",
+        "rewardedVideo": "Rewarded video",
+        "marketplace": "Marketplace",
+        "search": "Search",
+        "explore": "Explore",
+        "rightColumn": "Right column",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "This network is not connected.",
         "reconnectRequired": "Reconnect the ad account to read this.",

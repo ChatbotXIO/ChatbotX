@@ -5729,6 +5729,22 @@
         "female": "Nữ",
         "unknown": "Không xác định"
       },
+      "value": {
+        "desktop": "Máy tính",
+        "mobileApp": "Ứng dụng di động",
+        "mobileWeb": "Web di động",
+        "feed": "Bảng tin",
+        "profileFeed": "Bảng tin trang cá nhân",
+        "videoFeeds": "Bảng tin video",
+        "story": "Tin",
+        "instreamVideo": "Video chèn giữa",
+        "rewardedVideo": "Video có thưởng",
+        "marketplace": "Marketplace",
+        "search": "Tìm kiếm",
+        "explore": "Khám phá",
+        "rightColumn": "Cột bên phải",
+        "instantArticle": "Bài viết tức thời"
+      },
       "unavailable": {
         "notConnected": "Mạng này chưa được kết nối.",
         "reconnectRequired": "Hãy kết nối lại tài khoản quảng cáo để đọc dữ liệu này.",

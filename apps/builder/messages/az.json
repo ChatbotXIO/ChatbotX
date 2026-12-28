@@ -6425,6 +6425,22 @@
         "female": "Qadın",
         "unknown": "Göstərilməyib"
       },
+      "value": {
+        "desktop": "Masaüstü",
+        "mobileApp": "Mobil tətbiq",
+        "mobileWeb": "Mobil veb",
+        "feed": "Lent",
+        "profileFeed": "Profil lenti",
+        "videoFeeds": "Video lentləri",
+        "story": "Hekayələr",
+        "instreamVideo": "Videoarası video",
+        "rewardedVideo": "Mükafatlı video",
+        "marketplace": "Marketplace",
+        "search": "Axtarış",
+        "explore": "Kəşf et",
+        "rightColumn": "Sağ sütun",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Bu şəbəkə qoşulmayıb.",
         "reconnectRequired": "Bunu oxumaq üçün reklam hesabını yenidən qoşun.",

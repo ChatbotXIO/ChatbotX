@@ -5440,6 +5440,22 @@
         "female": "Weiblich",
         "unknown": "Nicht angegeben"
       },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Mobile App",
+        "mobileWeb": "Mobiles Web",
+        "feed": "Feed",
+        "profileFeed": "Profil-Feed",
+        "videoFeeds": "Video-Feeds",
+        "story": "Stories",
+        "instreamVideo": "In-Stream-Video",
+        "rewardedVideo": "Video mit Belohnung",
+        "marketplace": "Marketplace",
+        "search": "Suche",
+        "explore": "Entdecken",
+        "rightColumn": "Rechte Spalte",
+        "instantArticle": "Instant Articles"
+      },
       "unavailable": {
         "notConnected": "Dieses Netzwerk ist nicht verbunden.",
         "reconnectRequired": "Verbinde das Werbekonto erneut, um dies zu lesen.",
