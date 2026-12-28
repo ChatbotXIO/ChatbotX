@@ -37,13 +37,16 @@ export {
 } from "./emails/default-templates"
 export { DEFAULT_ACCOUNT_CREDENTIALS_SUBJECT } from "./emails/sign-up-credentials"
 
-function substituteVars(text: string, vars: Record<string, string>): string {
+/** A variable without a value (e.g. no brand logo) renders as empty text. */
+type TemplateVars = Record<string, string | undefined>
+
+function substituteVars(text: string, vars: TemplateVars): string {
   return text.replace(/\{\{(\w+)\}\}/g, (_, key) => esc(vars[key] ?? ""))
 }
 
 async function renderCustomTemplate(
   body: string,
-  vars: Record<string, string>,
+  vars: TemplateVars,
 ): Promise<string> {
   const substituted = substituteVars(body, vars)
   if (substituted.trimStart().startsWith("<mjml")) {
@@ -120,7 +123,7 @@ async function sendEmailWithTemplate(
   defaultSubject: string,
   customTemplate: EmailTemplate | null | undefined,
   buildDefaultHtml: () => Promise<string>,
-  templateVars: Record<string, string>,
+  templateVars: TemplateVars,
   options?: SendMailOptions,
 ): Promise<void> {
   const customBody = customTemplate?.body?.trim()
@@ -223,7 +226,7 @@ export const sendAccountCredentials = async (
   )
 }
 
-/** An operator notice (license expiry, limits) with one call to action. */
+/** A short notice (license expiry, AI credit alert) with one call to action. */
 export const sendSystemNotice = async (
   email: string,
   props: SystemNoticeProps,

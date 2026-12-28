@@ -7,7 +7,7 @@ export type SystemNoticeProps = BaseEmailProps & {
   actionUrl: string
 }
 
-/** A short operator notice (e.g. license expiry) with one call to action. */
+/** A short notice (e.g. license expiry, low AI credit) with one call to action. */
 export function buildSystemNoticeMjml(props: SystemNoticeProps): string {
   const body = `
     <mj-section padding="8px 0">
