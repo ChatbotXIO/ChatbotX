@@ -2315,8 +2315,16 @@ describe("pacing a batch per inbox", () => {
       await processBroadcastContacts(BROADCAST_ID)
 
       expect(markHandoffCompleted).not.toHaveBeenCalled()
-      // A full head tells holders only: nothing is drained from it.
-      expect(remembered.has("i005")).toBe(false)
+      // A full head tells holders only: nothing is drained from it. Only the
+      // inboxes this tick read itself (which ones depends on the minute) are.
+      const readInboxIds = scopedReads().map(
+        ([input]) => (input as { inboxId?: string }).inboxId,
+      )
+      expect(new Set(readInboxIds).size).toBeLessThanOrEqual(MAX_LANES)
+      for (const inboxId of remembered) {
+        expect(readInboxIds).toContain(inboxId)
+      }
+      expect(remembered.has("i000")).toBe(false)
     })
 
     test("an empty head completes the broadcast on the same tick", async () => {
