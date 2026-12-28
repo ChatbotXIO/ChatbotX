@@ -23,8 +23,9 @@ Account balances come directly from `UserQuota`, combining Monthly + Lifetime li
 
 - A call spends the monthly part first, then the lifetime part. Admission checks the same total `remaining`.
 - Monthly usage counts only up to the monthly limit. When a plan change or an expired grant lowers that limit below what was already used, the monthly part is 0 and the lifetime credit is untouched. Only the lifetime part can be negative.
-- `userQuotaService.resetUsageMonth` sets `monthlyAiCreditsUsed` back to 0 together with the other monthly counters, for every plan type (see `docs/mac-counting.md`). It never changes `aiCreditUsed`.
-- Billing writes the limits and `aiCreditPlanGranted`; OSS writes only the used counters.
+- `userQuotaService.resetUsageMonth` sets `monthlyAiCreditsUsed` and `monthlyAiCreditPlanOverUsed` back to 0 together with the other monthly counters, for every plan type (see `docs/mac-counting.md`). It never changes `aiCreditUsed`.
+- Billing writes the limits, `aiCreditPlanGranted` and `monthlyAiCreditPlanGranted` (the plan's own share of the monthly limit). OSS writes the used counters.
+- Two columns have both writers. When a plan is lowered, billing moves the plan usage it no longer covers from `monthlyAiCreditsUsed` to `monthlyAiCreditPlanOverUsed`, so it is not charged to purchased monthly credit, and moves it back when the plan is raised in the same usage month. OSS adds usage to the first and only zeroes the second, at the monthly reset.
 
 `PlatformAiCharge.creditsCharged` is the sole history source. No current pricing or legacy daily usage is added. Pending fees are null. Settled means finalized fees, not successful business execution. Calls count provider attempts, not messages. Zero-charge settled calls remain visible. There is no per-transaction Monthly/Lifetime split.
 

@@ -82,6 +82,26 @@ export const userQuotaModel = pgTable(
     monthlyAiCreditsUsed: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
+    // The plan's own share of `monthlyAiCreditsLimit` as last published.
+    // Writer: enterprise `publishEntitlements` ONLY.
+    monthlyAiCreditPlanGranted: numeric({
+      precision: 23,
+      scale: 6,
+      mode: "number",
+    })
+      .notNull()
+      .default(0),
+    // Plan usage billing moved out of `monthlyAiCreditsUsed` this usage month
+    // because a lowered plan no longer covers it; moved back if the plan is
+    // raised again. Writer: enterprise `publishEntitlements`; OSS only zeroes it
+    // in `resetUsageMonth`.
+    monthlyAiCreditPlanOverUsed: numeric({
+      precision: 23,
+      scale: 6,
+      mode: "number",
+    })
+      .notNull()
+      .default(0),
     whiteLabel: boolean().notNull().default(false),
     ssoSaml: boolean().notNull().default(false),
     saasMode: boolean().notNull().default(false),

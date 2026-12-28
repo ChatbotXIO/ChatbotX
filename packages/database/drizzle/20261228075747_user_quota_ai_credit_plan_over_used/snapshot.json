@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1316cbad-be16-4fe3-9b99-8156e815edf7",
+  "prevIds": [
+    "1cb68d4b-b860-4a77-8e5a-ec8d9a3c4d0f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "monthlyAiCreditPlanGranted"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.monthlyAiCreditPlanGranted",
+        "n|col|public.UserQuota.monthlyAiCreditPlanGranted",
+        "e|col|public.UserQuota.monthlyAiCreditPlanGranted"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "monthlyAiCreditPlanOverUsed"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.monthlyAiCreditPlanOverUsed",
+        "n|col|public.UserQuota.monthlyAiCreditPlanOverUsed",
+        "e|col|public.UserQuota.monthlyAiCreditPlanOverUsed"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "monthlyAiCreditPlanGranted",
+        "type": "numeric(23,6)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "monthlyAiCreditPlanOverUsed",
+        "type": "numeric(23,6)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

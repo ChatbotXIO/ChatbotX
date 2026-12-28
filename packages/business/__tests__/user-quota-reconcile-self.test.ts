@@ -696,6 +696,7 @@ describe("resetUsageMonth", () => {
     const [values] = updateBuilder.set.mock.calls[0] as [object]
     expect(Object.keys(values).sort()).toEqual([
       "macUsed",
+      "monthlyAiCreditPlanOverUsed",
       "monthlyAiCreditsUsed",
       "monthlyBotMessagesPeriodStart",
       "monthlyBotMessagesUsed",

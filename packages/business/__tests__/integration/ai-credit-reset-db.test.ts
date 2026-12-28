@@ -62,6 +62,8 @@ describe.skipIf(!realDatabaseUrl())("monthly AI credit reset", () => {
       monthlyBotMessagesUsed: 40,
       monthlyAiCreditsLimit: 1000,
       monthlyAiCreditsUsed: 800,
+      monthlyAiCreditPlanGranted: 1000,
+      monthlyAiCreditPlanOverUsed: 200,
       aiCreditLimit: 5000,
       aiCreditUsed: 300,
     })
@@ -98,6 +100,8 @@ describe.skipIf(!realDatabaseUrl())("monthly AI credit reset", () => {
       columns: {
         monthlyBotMessagesUsed: true,
         monthlyAiCreditsUsed: true,
+        monthlyAiCreditPlanGranted: true,
+        monthlyAiCreditPlanOverUsed: true,
         aiCreditUsed: true,
       },
     })
@@ -115,6 +119,8 @@ describe.skipIf(!realDatabaseUrl())("monthly AI credit reset", () => {
     expect(await counters()).toEqual({
       monthlyBotMessagesUsed: 0,
       monthlyAiCreditsUsed: 0,
+      monthlyAiCreditPlanGranted: 1000,
+      monthlyAiCreditPlanOverUsed: 0,
       aiCreditUsed: 300,
     })
     expect(await userQuotaRepository.getAiCredits(userId)).toMatchObject({

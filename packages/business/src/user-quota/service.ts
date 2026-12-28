@@ -556,6 +556,8 @@ class UserQuotaService extends BaseService {
       aiCreditPlanGranted: 0,
       monthlyAiCreditsLimit: 0,
       monthlyAiCreditsUsed: 0,
+      monthlyAiCreditPlanGranted: 0,
+      monthlyAiCreditPlanOverUsed: 0,
       whiteLabel: false,
       ssoSaml: false,
       saasMode: false,
@@ -1451,6 +1453,7 @@ class UserQuotaService extends BaseService {
         macUsed,
         monthlyBotMessagesUsed: 0,
         monthlyAiCreditsUsed: 0,
+        monthlyAiCreditPlanOverUsed: 0,
         monthlyBotMessagesPeriodStart: usageStart,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
