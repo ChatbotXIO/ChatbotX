@@ -1,0 +1,1 @@
+ALTER TABLE "UserQuota" ADD COLUMN "aiCreditPlanGranted" numeric(23,6) DEFAULT '0' NOT NULL;

@@ -41,8 +41,8 @@ export const userQuotaModel = pgTable(
     botMessagesUsed: integer().notNull().default(0),
     monthlyBotMessagesLimit: integer(),
     monthlyBotMessagesUsed: integer().notNull().default(0),
-    // Start of the usage month that `macUsed` AND `monthlyBotMessagesUsed`
-    // belong to (see `usageMonth` in analytics); `WorkspaceMac` rows are keyed
+    // Start of the usage month that `macUsed`, `monthlyBotMessagesUsed` AND
+    // `monthlyAiCreditsUsed` belong to (see `usageMonth` in analytics); `WorkspaceMac` rows are keyed
     // on it too. A DB column, not only the Redis live-hash stamp: losing it must
     // not skip or repeat a reset. null = never stamped yet.
     monthlyBotMessagesPeriodStart: timestamp(timestampConfig),
@@ -53,12 +53,12 @@ export const userQuotaModel = pgTable(
     // directly, it only reads the already-inflated `botMessagesLimit`. Purely
     // auditable/display state, not a second source of truth.
     botMessagesTopUpGranted: integer().notNull().default(0),
-    // Prepaid platform AI credit pool, in credits (6 decimal places). Credits are
+    // Lifetime platform AI credit pool, in credits (6 decimal places). Credits are
     // currency-agnostic: top-ups in any currency convert to credits elsewhere.
     // 0 means "no credit" (never null). Add increments in SQL (`col + x`), never
     // read-modify-write in JS.
-    // Writer: enterprise `publishEntitlements` ONLY (sum of active `aiCredit`
-    // grants). OSS must never write this column.
+    // Writer: enterprise `publishEntitlements` ONLY (`aiCreditPlanGranted` +
+    // lifetime `aiCredit` grants). OSS must never write this column.
     aiCreditLimit: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
@@ -68,8 +68,14 @@ export const userQuotaModel = pgTable(
     aiCreditUsed: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),
-    // Billing publishes the monthly allowance and advances the usage period.
-    // Managed AI calls debit the current period atomically at settlement.
+    // The plan's lifetime share of `aiCreditLimit`, in credits. Writer: enterprise
+    // `publishEntitlements` ONLY; OSS never writes it or enforces on it.
+    aiCreditPlanGranted: numeric({ precision: 23, scale: 6, mode: "number" })
+      .notNull()
+      .default(0),
+    // Billing publishes the monthly allowance (the plan's monthly credit +
+    // unexpired period grants). Managed AI calls debit it first, atomically at
+    // settlement; `resetUsageMonth` restarts the used counter each usage month.
     monthlyAiCreditsLimit: numeric({ precision: 23, scale: 6, mode: "number" })
       .notNull()
       .default(0),

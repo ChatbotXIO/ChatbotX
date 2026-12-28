@@ -10,7 +10,21 @@ Personal reports select the authenticated payer (`ownerId`) and server-resolved 
 
 Historical workspace IDs survive transfer/deletion. Current workspace names are returned only while the payer still owns the workspace in the same tenant and it is not scheduled for deletion. Other entries use an unavailable-workspace label. All list/detail/aggregate/export paths share these filters. Cursor values only select the next position; they cannot replace authorization scope.
 
-Account balances come directly from `UserQuota`, combining Monthly + Lifetime limit and used, with SQL numeric subtraction for remaining. They do not change with report filters. Missing quota is null; negative balances and over-limit usage remain visible. Progress is capped at 100%, including explicit zero-limit handling. All credit displays use the shared `apps/builder/src/lib/ai-credit-format.ts` formatter: at most three decimal places, locale-aware separators and no forced trailing zeros. This includes the account rail and balance, personal totals, allocation, chart axes/tooltips, history/detail, and AI Platform administration credit displays. Exact six-decimal quota amounts remain in amount tooltips. Nonzero sub-milli amounts use `<0.001` or `>-0.001` (localized), preserving their sign instead of displaying zero. Stored values, API/CSV precision, report calculations and USD price formatting are unchanged.
+Account balances come directly from `UserQuota`, combining Monthly + Lifetime limit and used, with SQL numeric subtraction for remaining (see [Balance](#balance)). They do not change with report filters. Missing quota is null; a negative balance and over-limit usage remain visible for the lifetime part, while monthly used is shown capped at its limit (the raw count stays in `monthlyAiCreditsUsed`). Progress is capped at 100%, including explicit zero-limit handling. All credit displays use the shared `apps/builder/src/lib/ai-credit-format.ts` formatter: at most three decimal places, locale-aware separators and no forced trailing zeros. This includes the account rail and balance, personal totals, allocation, chart axes/tooltips, history/detail, and AI Platform administration credit displays. Exact six-decimal quota amounts remain in amount tooltips. Nonzero sub-milli amounts use `<0.001` or `>-0.001` (localized), preserving their sign instead of displaying zero. Stored values, API/CSV precision, report calculations and USD price formatting are unchanged.
+
+### Balance
+
+`getBalance` returns `limit`, `used` and `remaining` for the whole account, plus the same three amounts for each part under `monthly` and `lifetime`. The parts always add up to the totals, and `limit - used = remaining` holds for each of them.
+
+| Part | `limit` | `used` |
+| --- | --- | --- |
+| `monthly` | `monthlyAiCreditsLimit`: the plan's monthly credit plus unexpired period grants | `least(monthlyAiCreditsUsed, monthlyAiCreditsLimit)` |
+| `lifetime` | `aiCreditLimit`: the plan's lifetime credit (`aiCreditPlanGranted`) plus lifetime grants | `aiCreditUsed` |
+
+- A call spends the monthly part first, then the lifetime part. Admission checks the same total `remaining`.
+- Monthly usage counts only up to the monthly limit. When a plan change or an expired grant lowers that limit below what was already used, the monthly part is 0 and the lifetime credit is untouched. Only the lifetime part can be negative.
+- `userQuotaService.resetUsageMonth` sets `monthlyAiCreditsUsed` back to 0 together with the other monthly counters, for every plan type (see `docs/mac-counting.md`). It never changes `aiCreditUsed`.
+- Billing writes the limits and `aiCreditPlanGranted`; OSS writes only the used counters.
 
 `PlatformAiCharge.creditsCharged` is the sole history source. No current pricing or legacy daily usage is added. Pending fees are null. Settled means finalized fees, not successful business execution. Calls count provider attempts, not messages. Zero-charge settled calls remain visible. There is no per-transaction Monthly/Lifetime split.
 

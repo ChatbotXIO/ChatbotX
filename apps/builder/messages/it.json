@@ -19387,6 +19387,9 @@
   "aiCreditUsage": {
     "title": "Crediti IA",
     "balance": "Saldo dell’account",
+    "monthlyBalance": "Crediti mensili",
+    "lifetimeBalance": "Crediti a vita",
+    "balanceLeft": "{remaining} rimanenti su {limit}",
     "credits": "Crediti IA",
     "creditsUsed": "Crediti addebitati nel periodo",
     "calls": "Chiamate IA registrate",

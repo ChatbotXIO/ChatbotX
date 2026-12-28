@@ -93,6 +93,30 @@ export function AiCreditBalance({ compact = false }: { compact?: boolean }) {
           ? formatAiCredit(quota.remaining, locale)
           : t("aiCreditUsage.noQuota")}
       </p>
+      {quota && (
+        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+          {[
+            { label: t("aiCreditUsage.monthlyBalance"), part: quota.monthly },
+            { label: t("aiCreditUsage.lifetimeBalance"), part: quota.lifetime },
+          ].map(({ label, part }) => (
+            <div key={label}>
+              <dt className="text-muted-foreground text-xs">{label}</dt>
+              <dd
+                className={cn(
+                  "tabular-nums",
+                  part.remaining.startsWith("-") && "text-destructive",
+                )}
+                title={`${formatExactAiCredit(part.remaining, locale)} / ${formatExactAiCredit(part.limit, locale)}`}
+              >
+                {t("aiCreditUsage.balanceLeft", {
+                  remaining: formatAiCredit(part.remaining, locale),
+                  limit: formatAiCredit(part.limit, locale),
+                })}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="mt-2 text-muted-foreground text-xs">
         {t("aiCreditUsage.quotaHint")}
       </p>
