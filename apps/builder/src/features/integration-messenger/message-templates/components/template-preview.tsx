@@ -2,6 +2,7 @@
 
 import type { MessengerTemplateComponent } from "@chatbotx.io/flow-config"
 import Image from "next/image"
+import { substituteTemplateText } from "@/lib/template-placeholder-text"
 
 type MessengerTemplatePreviewProps = {
   components: MessengerTemplateComponent[]
@@ -19,32 +20,9 @@ type MessengerTemplatePreviewProps = {
   }>
 }
 
-const NAMED_PARAMETER_PATTERN = /\{\{[a-zA-Z_]+\}\}/
 // A URL button's suffix placeholder: positional ({{1}}) or, in NAMED
 // templates, named ({{url_suffix}}).
 const URL_SUFFIX_PATTERN = /\{\{(\d+|[a-zA-Z_]+)\}\}/
-
-function renderTemplateText(
-  templateText: string,
-  params: Array<{ text?: string }>,
-) {
-  let text = templateText
-  const textParams = params.filter((param) => param.text)
-
-  for (const [i, param] of textParams.entries()) {
-    if (param.text) {
-      text = text.replaceAll(`{{${i + 1}}}`, param.text)
-    }
-  }
-
-  for (const param of textParams) {
-    if (param.text) {
-      text = text.replace(NAMED_PARAMETER_PATTERN, param.text)
-    }
-  }
-
-  return text
-}
 
 const HTTP_URL_PATTERN = /^https?:\/\//i
 
@@ -111,8 +89,13 @@ export function MessengerTemplatePreview({
         const componentFormat = component.format?.toUpperCase()
 
         if (componentType === "HEADER") {
+          // The template management view lists the header image before its
+          // text example; only text entries fill the header's placeholders.
           const headerText = component.text
-            ? renderTemplateText(component.text, headerParams)
+            ? substituteTemplateText(
+                component.text,
+                headerParams.filter((param) => !param.image),
+              )
             : null
 
           const headerImageLink =
@@ -163,7 +146,7 @@ export function MessengerTemplatePreview({
           }
         }
         if (componentType === "BODY" && component.text) {
-          const text = renderTemplateText(component.text, bodyParams)
+          const text = substituteTemplateText(component.text, bodyParams)
           return (
             <div
               className="whitespace-pre-wrap text-sm"

@@ -13,7 +13,7 @@ import { formatDate } from "@chatbotx.io/ui/lib/format"
 import Image from "next/image"
 import { useLocale, useTranslations } from "next-intl"
 import type { ReactNode } from "react"
-import { substituteTemplateText } from "./template-preview-utils"
+import { substituteTemplateText } from "@/lib/template-placeholder-text"
 
 /**
  * The picker components (`MetaCatalogProductSelect`, `MpmSectionsField`)

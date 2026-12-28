@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { substituteTemplateText } from "@/features/integration-whatsapp/message-templates/components/template-preview-utils"
+import { substituteTemplateText } from "@/lib/template-placeholder-text"
 
 describe("substituteTemplateText", () => {
   test("substitutes each positional placeholder with its own param, not the last one", () => {
