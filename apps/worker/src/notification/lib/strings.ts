@@ -13,6 +13,13 @@ const strings = {
     publishNeedsReconnect: "A publishing connection needs reconnecting",
     publishPermissionMissing: "A publishing permission is missing",
     publishPaused: "Publishing paused by the network's limits",
+    aiCreditLow: "AI credits are running low",
+    aiCreditLowBody: (threshold: number) =>
+      `Fewer than ${threshold} AI credits are left. Add credits to keep your AI features running.`,
+    aiCreditExhausted: "AI credits have run out",
+    aiCreditExhaustedBody:
+      "AI features that use credits have stopped. Add credits to turn them back on.",
+    aiCreditView: "View AI credits",
   },
   vi: {
     newMessage: "Tin nhắn mới",
@@ -28,6 +35,13 @@ const strings = {
     publishNeedsReconnect: "Kết nối đăng bài cần được kết nối lại",
     publishPermissionMissing: "Thiếu quyền đăng bài",
     publishPaused: "Việc đăng bài bị tạm dừng do giới hạn của mạng",
+    aiCreditLow: "Sắp hết AI credit",
+    aiCreditLowBody: (threshold: number) =>
+      `Bạn còn dưới ${threshold} AI credit. Hãy nạp thêm để các tính năng AI tiếp tục hoạt động.`,
+    aiCreditExhausted: "Đã hết AI credit",
+    aiCreditExhaustedBody:
+      "Các tính năng AI dùng credit đã dừng. Hãy nạp thêm để dùng lại.",
+    aiCreditView: "Xem AI credit",
   },
   ar: {
     newMessage: "رسالة جديدة",
@@ -43,6 +57,13 @@ const strings = {
     publishNeedsReconnect: "يلزم إعادة ربط اتصال النشر",
     publishPermissionMissing: "إذن النشر مفقود",
     publishPaused: "تم إيقاف النشر مؤقتًا بسبب حدود الشبكة",
+    aiCreditLow: "رصيد الذكاء الاصطناعي على وشك النفاد",
+    aiCreditLowBody: (threshold: number) =>
+      `تبقّى أقل من ${threshold} من أرصدة الذكاء الاصطناعي. أضف رصيدًا للحفاظ على عمل ميزات الذكاء الاصطناعي.`,
+    aiCreditExhausted: "نفد رصيد الذكاء الاصطناعي",
+    aiCreditExhaustedBody:
+      "توقفت ميزات الذكاء الاصطناعي التي تستخدم الرصيد. أضف رصيدًا لإعادة تشغيلها.",
+    aiCreditView: "عرض رصيد الذكاء الاصطناعي",
   },
   da: {
     newMessage: "Ny besked",
@@ -58,6 +79,13 @@ const strings = {
     publishNeedsReconnect: "En udgivelsesforbindelse skal genforbindes",
     publishPermissionMissing: "En udgivelsestilladelse mangler",
     publishPaused: "Udgivelse sat på pause af netværkets grænser",
+    aiCreditLow: "Dine AI-kreditter er ved at slippe op",
+    aiCreditLowBody: (threshold: number) =>
+      `Der er færre end ${threshold} AI-kreditter tilbage. Tilføj kreditter for at holde dine AI-funktioner i gang.`,
+    aiCreditExhausted: "Dine AI-kreditter er brugt op",
+    aiCreditExhaustedBody:
+      "AI-funktioner, der bruger kreditter, er stoppet. Tilføj kreditter for at aktivere dem igen.",
+    aiCreditView: "Se AI-kreditter",
   },
   de: {
     newMessage: "Neue Nachricht",
@@ -75,6 +103,13 @@ const strings = {
       "Eine Veröffentlichungsverbindung muss neu verbunden werden",
     publishPermissionMissing: "Eine Veröffentlichungsberechtigung fehlt",
     publishPaused: "Veröffentlichung durch Limits des Netzwerks pausiert",
+    aiCreditLow: "Ihr KI-Guthaben wird knapp",
+    aiCreditLowBody: (threshold: number) =>
+      `Es sind weniger als ${threshold} KI-Credits übrig. Laden Sie Credits auf, damit Ihre KI-Funktionen weiterlaufen.`,
+    aiCreditExhausted: "Ihr KI-Guthaben ist aufgebraucht",
+    aiCreditExhaustedBody:
+      "KI-Funktionen, die Credits verbrauchen, wurden angehalten. Laden Sie Credits auf, um sie wieder zu nutzen.",
+    aiCreditView: "KI-Credits ansehen",
   },
   es: {
     newMessage: "Nuevo mensaje",
@@ -91,6 +126,13 @@ const strings = {
     publishNeedsReconnect: "Una conexión de publicación necesita reconectarse",
     publishPermissionMissing: "Falta un permiso de publicación",
     publishPaused: "Publicación en pausa por los límites de la red",
+    aiCreditLow: "Quedan pocos créditos de IA",
+    aiCreditLowBody: (threshold: number) =>
+      `Quedan menos de ${threshold} créditos de IA. Añade créditos para que tus funciones de IA sigan activas.`,
+    aiCreditExhausted: "Se han agotado los créditos de IA",
+    aiCreditExhaustedBody:
+      "Las funciones de IA que usan créditos se han detenido. Añade créditos para reactivarlas.",
+    aiCreditView: "Ver créditos de IA",
   },
   fi: {
     newMessage: "Uusi viesti",
@@ -106,6 +148,13 @@ const strings = {
     publishNeedsReconnect: "Julkaisuyhteys on yhdistettävä uudelleen",
     publishPermissionMissing: "Julkaisuoikeus puuttuu",
     publishPaused: "Julkaisu keskeytetty verkon rajoitusten vuoksi",
+    aiCreditLow: "Tekoälykrediitit ovat vähissä",
+    aiCreditLowBody: (threshold: number) =>
+      `Tekoälykrediittejä on jäljellä alle ${threshold}. Lisää krediittejä, jotta tekoälytoiminnot pysyvät käytössä.`,
+    aiCreditExhausted: "Tekoälykrediitit ovat loppuneet",
+    aiCreditExhaustedBody:
+      "Krediittejä käyttävät tekoälytoiminnot on pysäytetty. Ota ne uudelleen käyttöön lisäämällä krediittejä.",
+    aiCreditView: "Näytä tekoälykrediitit",
   },
   fr: {
     newMessage: "Nouveau message",
@@ -121,6 +170,13 @@ const strings = {
     publishNeedsReconnect: "Une connexion de publication doit être reconnectée",
     publishPermissionMissing: "Une autorisation de publication est manquante",
     publishPaused: "Publication suspendue par les limites du réseau",
+    aiCreditLow: "Vos crédits IA sont bientôt épuisés",
+    aiCreditLowBody: (threshold: number) =>
+      `Il reste moins de ${threshold} crédits IA. Ajoutez des crédits pour que vos fonctionnalités IA continuent de fonctionner.`,
+    aiCreditExhausted: "Vos crédits IA sont épuisés",
+    aiCreditExhaustedBody:
+      "Les fonctionnalités IA qui utilisent des crédits sont arrêtées. Ajoutez des crédits pour les réactiver.",
+    aiCreditView: "Voir les crédits IA",
   },
   he: {
     newMessage: "הודעה חדשה",
@@ -136,6 +192,13 @@ const strings = {
     publishNeedsReconnect: "חיבור פרסום דורש חיבור מחדש",
     publishPermissionMissing: "חסרה הרשאת פרסום",
     publishPaused: "הפרסום הושהה בגלל מגבלות הרשת",
+    aiCreditLow: "קרדיט ה-AI עומד להיגמר",
+    aiCreditLowBody: (threshold: number) =>
+      `נותרו פחות מ-${threshold} קרדיטים של AI. הוסיפו קרדיטים כדי שתכונות ה-AI ימשיכו לפעול.`,
+    aiCreditExhausted: "קרדיט ה-AI נגמר",
+    aiCreditExhaustedBody:
+      "תכונות AI שמשתמשות בקרדיטים הופסקו. הוסיפו קרדיטים כדי להפעיל אותן מחדש.",
+    aiCreditView: "הצגת קרדיט ה-AI",
   },
   id: {
     newMessage: "Pesan baru",
@@ -151,6 +214,13 @@ const strings = {
     publishNeedsReconnect: "Koneksi publikasi perlu dihubungkan ulang",
     publishPermissionMissing: "Izin publikasi tidak ada",
     publishPaused: "Publikasi dijeda oleh batas jaringan",
+    aiCreditLow: "Kredit AI hampir habis",
+    aiCreditLowBody: (threshold: number) =>
+      `Kredit AI tersisa kurang dari ${threshold}. Tambah kredit agar fitur AI Anda tetap berjalan.`,
+    aiCreditExhausted: "Kredit AI sudah habis",
+    aiCreditExhaustedBody:
+      "Fitur AI yang memakai kredit telah berhenti. Tambah kredit untuk mengaktifkannya kembali.",
+    aiCreditView: "Lihat kredit AI",
   },
   it: {
     newMessage: "Nuovo messaggio",
@@ -167,6 +237,13 @@ const strings = {
       "Una connessione di pubblicazione deve essere ricollegata",
     publishPermissionMissing: "Manca un'autorizzazione di pubblicazione",
     publishPaused: "Pubblicazione sospesa dai limiti della rete",
+    aiCreditLow: "I crediti IA stanno per esaurirsi",
+    aiCreditLowBody: (threshold: number) =>
+      `Restano meno di ${threshold} crediti IA. Aggiungi crediti per mantenere attive le funzionalità IA.`,
+    aiCreditExhausted: "I crediti IA sono esauriti",
+    aiCreditExhaustedBody:
+      "Le funzionalità IA che usano crediti sono ferme. Aggiungi crediti per riattivarle.",
+    aiCreditView: "Vedi i crediti IA",
   },
   ja: {
     newMessage: "新しいメッセージ",
@@ -184,6 +261,13 @@ const strings = {
     publishNeedsReconnect: "公開用の接続を再接続する必要があります",
     publishPermissionMissing: "公開に必要な権限がありません",
     publishPaused: "ネットワークの制限により公開が一時停止されました",
+    aiCreditLow: "AIクレジットが残りわずかです",
+    aiCreditLowBody: (threshold: number) =>
+      `AIクレジットの残りが${threshold}未満です。AI機能を使い続けるにはクレジットを追加してください。`,
+    aiCreditExhausted: "AIクレジットがなくなりました",
+    aiCreditExhaustedBody:
+      "クレジットを使用するAI機能は停止しました。再開するにはクレジットを追加してください。",
+    aiCreditView: "AIクレジットを見る",
   },
   nl: {
     newMessage: "Nieuw bericht",
@@ -200,6 +284,13 @@ const strings = {
       "Een publicatieverbinding moet opnieuw worden verbonden",
     publishPermissionMissing: "Een publicatiemachtiging ontbreekt",
     publishPaused: "Publiceren gepauzeerd door limieten van het netwerk",
+    aiCreditLow: "Je AI-tegoed raakt op",
+    aiCreditLowBody: (threshold: number) =>
+      `Je hebt minder dan ${threshold} AI-credits over. Voeg credits toe om je AI-functies actief te houden.`,
+    aiCreditExhausted: "Je AI-tegoed is op",
+    aiCreditExhaustedBody:
+      "AI-functies die credits gebruiken, zijn gestopt. Voeg credits toe om ze weer in te schakelen.",
+    aiCreditView: "AI-credits bekijken",
   },
   "pt-BR": {
     newMessage: "Nova mensagem",
@@ -215,6 +306,13 @@ const strings = {
     publishNeedsReconnect: "Uma conexão de publicação precisa ser reconectada",
     publishPermissionMissing: "Falta uma permissão de publicação",
     publishPaused: "Publicação pausada pelos limites da rede",
+    aiCreditLow: "Seus créditos de IA estão acabando",
+    aiCreditLowBody: (threshold: number) =>
+      `Restam menos de ${threshold} créditos de IA. Adicione créditos para manter seus recursos de IA funcionando.`,
+    aiCreditExhausted: "Seus créditos de IA acabaram",
+    aiCreditExhaustedBody:
+      "Os recursos de IA que usam créditos foram interrompidos. Adicione créditos para reativá-los.",
+    aiCreditView: "Ver créditos de IA",
   },
   "pt-PT": {
     newMessage: "Nova mensagem",
@@ -230,6 +328,13 @@ const strings = {
     publishNeedsReconnect: "Uma ligação de publicação precisa de ser religada",
     publishPermissionMissing: "Falta uma permissão de publicação",
     publishPaused: "Publicação em pausa devido aos limites da rede",
+    aiCreditLow: "Os seus créditos de IA estão a acabar",
+    aiCreditLowBody: (threshold: number) =>
+      `Restam menos de ${threshold} créditos de IA. Adicione créditos para manter as suas funcionalidades de IA ativas.`,
+    aiCreditExhausted: "Os seus créditos de IA acabaram",
+    aiCreditExhaustedBody:
+      "As funcionalidades de IA que usam créditos foram interrompidas. Adicione créditos para as reativar.",
+    aiCreditView: "Ver créditos de IA",
   },
   ro: {
     newMessage: "Mesaj nou",
@@ -245,6 +350,13 @@ const strings = {
     publishNeedsReconnect: "O conexiune de publicare trebuie reconectată",
     publishPermissionMissing: "Lipsește o permisiune de publicare",
     publishPaused: "Publicarea a fost suspendată de limitele rețelei",
+    aiCreditLow: "Creditele AI sunt pe terminate",
+    aiCreditLowBody: (threshold: number) =>
+      `Au rămas mai puțin de ${threshold} credite AI. Adaugă credite pentru ca funcțiile AI să rămână active.`,
+    aiCreditExhausted: "Creditele AI s-au epuizat",
+    aiCreditExhaustedBody:
+      "Funcțiile AI care folosesc credite s-au oprit. Adaugă credite pentru a le reactiva.",
+    aiCreditView: "Vezi creditele AI",
   },
   sv: {
     newMessage: "Nytt meddelande",
@@ -260,6 +372,13 @@ const strings = {
     publishNeedsReconnect: "En publiceringsanslutning behöver anslutas igen",
     publishPermissionMissing: "En publiceringsbehörighet saknas",
     publishPaused: "Publiceringen pausad av nätverkets gränser",
+    aiCreditLow: "Dina AI-krediter håller på att ta slut",
+    aiCreditLowBody: (threshold: number) =>
+      `Det finns färre än ${threshold} AI-krediter kvar. Lägg till krediter för att hålla dina AI-funktioner igång.`,
+    aiCreditExhausted: "Dina AI-krediter är slut",
+    aiCreditExhaustedBody:
+      "AI-funktioner som använder krediter har stoppats. Lägg till krediter för att aktivera dem igen.",
+    aiCreditView: "Visa AI-krediter",
   },
   tr: {
     newMessage: "Yeni mesaj",
@@ -276,6 +395,13 @@ const strings = {
       "Bir yayın bağlantısının yeniden bağlanması gerekiyor",
     publishPermissionMissing: "Bir yayınlama izni eksik",
     publishPaused: "Yayınlama ağ sınırları nedeniyle duraklatıldı",
+    aiCreditLow: "Yapay zeka kredileriniz azalıyor",
+    aiCreditLowBody: (threshold: number) =>
+      `${threshold} krediden az yapay zeka krediniz kaldı. Yapay zeka özelliklerinizin çalışmaya devam etmesi için kredi ekleyin.`,
+    aiCreditExhausted: "Yapay zeka kredileriniz bitti",
+    aiCreditExhaustedBody:
+      "Kredi kullanan yapay zeka özellikleri durdu. Yeniden etkinleştirmek için kredi ekleyin.",
+    aiCreditView: "Yapay zeka kredilerini görüntüle",
   },
   "zh-CN": {
     newMessage: "新消息",
@@ -291,6 +417,12 @@ const strings = {
     publishNeedsReconnect: "发布连接需要重新连接",
     publishPermissionMissing: "缺少发布权限",
     publishPaused: "发布因网络限制已暂停",
+    aiCreditLow: "AI 点数即将用完",
+    aiCreditLowBody: (threshold: number) =>
+      `AI 点数剩余不足 ${threshold}。请充值以保持 AI 功能正常运行。`,
+    aiCreditExhausted: "AI 点数已用完",
+    aiCreditExhaustedBody: "使用点数的 AI 功能已停止。请充值以重新启用。",
+    aiCreditView: "查看 AI 点数",
   },
   "zh-TW": {
     newMessage: "新訊息",
@@ -306,6 +438,12 @@ const strings = {
     publishNeedsReconnect: "發佈連線需要重新連線",
     publishPermissionMissing: "缺少發佈權限",
     publishPaused: "發佈因網路限制已暫停",
+    aiCreditLow: "AI 點數即將用完",
+    aiCreditLowBody: (threshold: number) =>
+      `AI 點數剩餘不足 ${threshold}。請儲值以維持 AI 功能正常運作。`,
+    aiCreditExhausted: "AI 點數已用完",
+    aiCreditExhaustedBody: "使用點數的 AI 功能已停止。請儲值以重新啟用。",
+    aiCreditView: "查看 AI 點數",
   },
 } as const
 
