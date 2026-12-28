@@ -553,6 +553,7 @@ class UserQuotaService extends BaseService {
       botMessagesTopUpGranted: 0,
       aiCreditLimit: 0,
       aiCreditUsed: 0,
+      aiCreditPlanGranted: 0,
       monthlyAiCreditsLimit: 0,
       monthlyAiCreditsUsed: 0,
       whiteLabel: false,
@@ -1421,8 +1422,9 @@ class UserQuotaService extends BaseService {
   }
 
   /**
-   * Restarts both monthly counters in one UPDATE guarded by the old stamp, so
-   * concurrent workers reset once. The live counters are written after it; the
+   * Restarts the monthly counters in one UPDATE guarded by the old stamp, so
+   * concurrent workers reset once. AI credit is counted in the DB only; the live
+   * MAC and bot-message counters are written after the UPDATE, and the
    * old stamp is put on the live hash first, so a crash in between leaves a
    * stamp that differs from the DB and the next sync restores the DB values.
    * Resolves `false` when another worker reset first.
@@ -1448,6 +1450,7 @@ class UserQuotaService extends BaseService {
       .set({
         macUsed,
         monthlyBotMessagesUsed: 0,
+        monthlyAiCreditsUsed: 0,
         monthlyBotMessagesPeriodStart: usageStart,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
@@ -1505,7 +1508,7 @@ class UserQuotaService extends BaseService {
   }
 
   /**
-   * Restarts both monthly counters on the owner's current usage month whenever
+   * Restarts the monthly counters on the owner's current usage month whenever
    * the stamp is not that month's start, also when the start is earlier than the
    * stamp. Resolves `false` when there was nothing to restart.
    */

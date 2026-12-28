@@ -103,9 +103,9 @@ export function anchoredPeriod(
 const MAX_MONTHLY_BILLING_PERIOD_MS = 32 * 24 * 60 * 60 * 1000
 
 /**
- * The month containing `now` over which `UserQuota.macUsed` and
- * `monthlyBotMessagesUsed` count. A running billing period of 32 days or less
- * is that month, so a cycle renewing on day 29-31 is not cut short. Once it has
+ * The month containing `now` over which `UserQuota.macUsed`,
+ * `monthlyBotMessagesUsed` and `monthlyAiCreditsUsed` count. A running billing
+ * period of 32 days or less is that month, so a cycle renewing on day 29-31 is not cut short. Once it has
  * ended and no renewal is published yet, the month is anchored on `periodEnd`,
  * where the next period starts. Otherwise the month is anchored on
  * `periodStart`, or on `createdAt` without one.

@@ -19387,6 +19387,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Số dư tài khoản",
+    "monthlyBalance": "Credit hàng tháng",
+    "lifetimeBalance": "Credit trọn đời",
+    "balanceLeft": "Còn {remaining} trên {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credit đã chốt trong khoảng ngày",
     "calls": "Lượt gọi AI đã ghi nhận",

@@ -275,6 +275,16 @@ describe.skipIf(!realDatabaseUrl())(
             limit: "3.000001",
             used: "0.300001",
             remaining: "2.700000",
+            monthly: {
+              limit: "2.000000",
+              used: "0.200000",
+              remaining: "1.800000",
+            },
+            lifetime: {
+              limit: "1.000001",
+              used: "0.100001",
+              remaining: "0.900000",
+            },
           })
           await tx
             .update(userQuotaModel)
@@ -291,6 +301,16 @@ describe.skipIf(!realDatabaseUrl())(
             limit: "0.000000",
             used: "0.100001",
             remaining: "-0.100001",
+            monthly: {
+              limit: "0.000000",
+              used: "0.000000",
+              remaining: "0.000000",
+            },
+            lifetime: {
+              limit: "0.000000",
+              used: "0.100001",
+              remaining: "-0.100001",
+            },
           })
           throw rollback
         })

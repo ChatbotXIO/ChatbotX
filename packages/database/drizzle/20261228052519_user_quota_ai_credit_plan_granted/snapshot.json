@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1cb68d4b-b860-4a77-8e5a-ec8d9a3c4d0f",
+  "prevIds": [
+    "f9df30a8-5a7f-47ea-8213-c0126948f540",
+    "b397f2d3-b0da-45a3-bb29-b7232f8fffd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "aiCreditPlanGranted"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.aiCreditPlanGranted",
+        "n|col|public.UserQuota.aiCreditPlanGranted",
+        "e|col|public.UserQuota.aiCreditPlanGranted"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "aiCreditPlanGranted",
+        "type": "numeric(23,6)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

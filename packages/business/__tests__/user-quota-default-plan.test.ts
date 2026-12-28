@@ -125,6 +125,7 @@ describe("userQuotaService default-plan overlay (macLimit)", () => {
     expect(quota?.aiResale).toBe(false)
     expect(quota?.monthlyAiCreditsLimit).toBe(0)
     expect(quota?.monthlyAiCreditsUsed).toBe(0)
+    expect(quota?.aiCreditPlanGranted).toBe(0)
   })
 
   test("usage-only row (planStatus null) inherits macLimit from the snapshot", async () => {

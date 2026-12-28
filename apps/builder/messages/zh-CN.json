@@ -19387,6 +19387,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "每月额度",
+    "lifetimeBalance": "永久额度",
+    "balanceLeft": "剩余 {remaining}，共 {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

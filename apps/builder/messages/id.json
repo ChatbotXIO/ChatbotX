@@ -19387,6 +19387,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Kredit bulanan",
+    "lifetimeBalance": "Kredit seumur hidup",
+    "balanceLeft": "Tersisa {remaining} dari {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

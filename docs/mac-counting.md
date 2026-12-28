@@ -57,8 +57,8 @@ export const contactActiveMonthlyModel = pgTable(
 
 ## Usage month, ledger key and reset
 
-`macUsed` and `monthlyBotMessagesUsed` count over one **usage month**, restarted
-for every plan type (monthly, yearly, lifetime, Free, reseller pool). The helpers
+`macUsed`, `monthlyBotMessagesUsed` and `monthlyAiCreditsUsed` (database only, no
+Redis counter) count over one **usage month**, restarted for every plan type (monthly, yearly, lifetime, Free, reseller pool). The helpers
 are in `packages/analytics/src/lib/mac-period.ts`.
 
 | Owner | Usage month (`usageMonth`) |
@@ -69,7 +69,7 @@ are in `packages/analytics/src/lib/mac-period.ts`.
 | No `periodStart` (Free, expired) | monthly from the account creation date |
 
 `UserQuota.monthlyBotMessagesPeriodStart` is the stamp of the month being
-counted, for both counters. A reset is due (`isUsageResetDue`) when the month
+counted, for all three counters. A reset is due (`isUsageResetDue`) when the month
 starts later than the stamp and either `periodStart` is also later than the
 stamp (a new billing period) or the stamped month is over. A row without a stamp
 is stamped and keeps its counts.
@@ -98,8 +98,8 @@ job all use it, so no Redis "floor" is needed.
   sub-accounts without a billing period are not counted in the pool.
 
 **Reset.** `userQuotaService.resetUsageMonth` sets `macUsed` (ledger sum of the
-new month), `monthlyBotMessagesUsed = 0` and the stamp in one `UPDATE` guarded by
-the old stamp, then writes Redis with a compare-and-set on the old stamp. If the
+new month), `monthlyBotMessagesUsed = 0`, `monthlyAiCreditsUsed = 0` and the stamp
+in one `UPDATE` guarded by the old stamp, then writes Redis with a compare-and-set on the old stamp. If the
 live stamp differs from the DB later, the DB wins.
 
 ## Execution flow

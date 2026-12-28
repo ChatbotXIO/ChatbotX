@@ -687,13 +687,16 @@ describe("resetUsageMonth", () => {
       expect.objectContaining({
         macUsed: 2,
         monthlyBotMessagesUsed: 0,
+        monthlyAiCreditsUsed: 0,
         monthlyBotMessagesPeriodStart: input.usageStart,
       }),
     )
-    // Exactly these columns: the lifetime `botMessagesUsed` never restarts.
+    // Exactly these columns: the lifetime `botMessagesUsed` and `aiCreditUsed`
+    // never restart.
     const [values] = updateBuilder.set.mock.calls[0] as [object]
     expect(Object.keys(values).sort()).toEqual([
       "macUsed",
+      "monthlyAiCreditsUsed",
       "monthlyBotMessagesPeriodStart",
       "monthlyBotMessagesUsed",
       "updatedAt",
@@ -900,6 +903,7 @@ describe("stampUsageMonth", () => {
     const values = updateBuilder.set.mock.calls[0]?.[0] as object
     expect(values).not.toHaveProperty("macUsed")
     expect(values).not.toHaveProperty("monthlyBotMessagesUsed")
+    expect(values).not.toHaveProperty("monthlyAiCreditsUsed")
     expect(updateBuilder.where).toHaveBeenCalledWith({
       and: [
         { eq: ["userId-column", "user-1"] },

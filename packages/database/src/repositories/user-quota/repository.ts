@@ -1,4 +1,4 @@
-import { and, type DatabaseClient, db, eq, sql } from "../../client"
+import { and, type DatabaseClient, db, eq, type SQL, sql } from "../../client"
 import { userQuotaModel } from "../../schema"
 
 /**
@@ -7,30 +7,68 @@ import { userQuotaModel } from "../../schema"
  * value is cast to text in SQL so no float rounding (`10000 - 2345.678` =
  * `7654.321999…` in JS) can creep in.
  */
-export type AiCredits = {
+export type AiCreditAmounts = {
   limit: string
   used: string
   /** `limit - used`, computed in SQL; may be negative after a long run. */
   remaining: string
 }
 
+/** The combined balance and its two parts, which add up to it exactly. */
+export type AiCredits = AiCreditAmounts & {
+  /** `used` is capped at `limit`, so `remaining` is never negative. */
+  monthly: AiCreditAmounts
+  lifetime: AiCreditAmounts
+}
+
 /** Each call is charged in milli-credits, even when the balance has finer precision. */
 const CREDITS_PATTERN = /^\d{1,17}(\.\d{1,3})?$/
 
+const amountsSql = (limit: SQL, used: SQL) => ({
+  limit,
+  used,
+  remaining: sql`(${limit} - ${used})`,
+})
+
 // The managed AI balance combines the current plan period and lifetime
-// top-ups. Keep admission, workspace status and settlement on the same SQL.
+// credit. Keep admission, workspace status and settlement on the same SQL.
+// Monthly usage counts up to the monthly limit only: a limit lowered below what
+// was already used must not eat into lifetime credit.
 export function aiCreditBalanceSql() {
-  const limit = sql`(${userQuotaModel.aiCreditLimit} + ${userQuotaModel.monthlyAiCreditsLimit})`
-  const used = sql`(${userQuotaModel.aiCreditUsed} + ${userQuotaModel.monthlyAiCreditsUsed})`
-  return { limit, used, remaining: sql`(${limit} - ${used})` }
+  const monthly = amountsSql(
+    sql`${userQuotaModel.monthlyAiCreditsLimit}`,
+    sql`least(${userQuotaModel.monthlyAiCreditsUsed}, ${userQuotaModel.monthlyAiCreditsLimit})`,
+  )
+  const lifetime = amountsSql(
+    sql`${userQuotaModel.aiCreditLimit}`,
+    sql`${userQuotaModel.aiCreditUsed}`,
+  )
+  return {
+    ...amountsSql(
+      sql`(${monthly.limit} + ${lifetime.limit})`,
+      sql`(${monthly.used} + ${lifetime.used})`,
+    ),
+    monthly,
+    lifetime,
+  }
 }
 
+const amountColumns = ({
+  limit,
+  used,
+  remaining,
+}: ReturnType<typeof amountsSql>) => ({
+  limit: sql<string>`${limit}::text`,
+  used: sql<string>`${used}::text`,
+  remaining: sql<string>`${remaining}::text`,
+})
+
 function balanceColumns() {
-  const { limit, used, remaining } = aiCreditBalanceSql()
+  const balance = aiCreditBalanceSql()
   return {
-    limit: sql<string>`${limit}::text`,
-    used: sql<string>`${used}::text`,
-    remaining: sql<string>`${remaining}::text`,
+    ...amountColumns(balance),
+    monthly: amountColumns(balance.monthly),
+    lifetime: amountColumns(balance.lifetime),
   }
 }
 

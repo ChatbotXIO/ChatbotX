@@ -19387,6 +19387,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Månedlige credits",
+    "lifetimeBalance": "Livstidscredits",
+    "balanceLeft": "{remaining} af {limit} tilbage",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",
