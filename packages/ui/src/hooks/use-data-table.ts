@@ -31,7 +31,10 @@ import * as React from "react"
 
 import { useDebouncedCallback } from "@chatbotx.io/ui/hooks/use-debounced-callback"
 import { getSortingStateParser } from "@chatbotx.io/ui/lib/parsers"
-import type { ExtendedColumnSort } from "@chatbotx.io/ui/types/data-table"
+import type {
+  ExtendedColumnSort,
+  FilterVariant,
+} from "@chatbotx.io/ui/types/data-table"
 
 const PAGE_KEY = "page"
 const PER_PAGE_KEY = "perPage"
@@ -63,10 +66,58 @@ interface UseDataTableProps<TData>
   startTransition?: React.TransitionStartFunction
 }
 
+// TanStack derives the id this way, but only on the built table's columns.
+function getColumnId<TData>(
+  column: UseDataTableProps<TData>["columns"][number],
+) {
+  if (column.id) return column.id
+
+  return "accessorKey" in column
+    ? String(column.accessorKey).replaceAll(".", "_")
+    : undefined
+}
+
 function getColumnFilterKey<TData>(
   column: UseDataTableProps<TData>["columns"][number],
 ) {
-  return column.meta?.filterKey ?? column.id ?? ""
+  return column.meta?.filterKey ?? getColumnId(column) ?? ""
+}
+
+// The range slider takes numbers only; anything else it treats as unset.
+function decodeRange(value: string) {
+  const parts = value.split(ARRAY_SEPARATOR)
+  const isNumeric = parts.every(
+    (part) => part.trim() !== "" && Number.isFinite(Number(part)),
+  )
+
+  return isNumeric ? parts.map(Number) : parts
+}
+
+// Turns a URL value into the shape the variant's filter control reads.
+function decodeFilterValue(value: string | string[], variant?: FilterVariant) {
+  // A list comes from an options column, or was just set by a filter control.
+  if (Array.isArray(value)) return value
+
+  switch (variant) {
+    case "text":
+    case "number":
+      return value
+    case "range":
+      return decodeRange(value)
+    case "dateRange":
+      return value.split(ARRAY_SEPARATOR)
+    default:
+      return [value]
+  }
+}
+
+// Filter changes waiting for the debounced URL write.
+type FilterDraft = {
+  // The URL filters the draft was made on.
+  urlSnapshot: string
+  filters: ColumnFiltersState
+  // Every active filter plus null for removed ones; other URL keys are left alone.
+  updates: Record<string, string | string[] | null>
 }
 
 export function useDataTable<TData>(props: UseDataTableProps<TData>) {
@@ -147,9 +198,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
   )
 
   const columnIds = React.useMemo(() => {
-    return new Set(
-      columns.map((column) => column.id).filter(Boolean) as string[],
-    )
+    return new Set(columns.map(getColumnId).filter(Boolean) as string[])
   }, [columns])
 
   const [sorting, setSorting] = useQueryState(
@@ -199,15 +248,7 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
 
   const [filterValues, setFilterValues] = useQueryStates(filterParsers)
 
-  // The debounce keeps only its last call, so updates pile up here until it runs.
-  const pendingFilterValues = React.useRef<typeof filterValues>({})
-  const debouncedSetFilterValues = useDebouncedCallback(() => {
-    void setPage(1)
-    void setFilterValues(pendingFilterValues.current)
-    pendingFilterValues.current = {}
-  }, debounceMs)
-
-  const initialColumnFilters: ColumnFiltersState = React.useMemo(() => {
+  const urlFilters: ColumnFiltersState = React.useMemo(() => {
     if (enableAdvancedFilter) return []
 
     const columnsByFilterKey = new Map(
@@ -218,19 +259,12 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
       (filters, [key, value]) => {
         if (value !== null) {
           const column = columnsByFilterKey.get(key)
-          if (!column?.id) return filters
-
-          // Free text is one value; emails and names must not be split.
-          const processedValue =
-            Array.isArray(value) || column.meta?.variant === "text"
-              ? value
-              : typeof value === "string" && /[^a-zA-Z0-9]/.test(value)
-                ? value.split(/[^a-zA-Z0-9]+/).filter(Boolean)
-                : [value]
+          const id = column && getColumnId(column)
+          if (!id) return filters
 
           filters.push({
-            id: column.id,
-            value: processedValue,
+            id,
+            value: decodeFilterValue(value, column.meta?.variant),
           })
         }
         return filters
@@ -239,48 +273,67 @@ export function useDataTable<TData>(props: UseDataTableProps<TData>) {
     )
   }, [filterValues, filterableColumns, enableAdvancedFilter])
 
-  const [columnFilters, setColumnFilters] =
-    React.useState<ColumnFiltersState>(initialColumnFilters)
+  const urlSnapshot = JSON.stringify(filterValues)
+  const [draft, setDraft] = React.useState<FilterDraft | null>(null)
+  const pendingDraft = draft?.urlSnapshot === urlSnapshot ? draft : null
+  // The URL changed under a pending write: it wins, even if it later changes back.
+  if (draft && !pendingDraft) setDraft(null)
+
+  const columnFilters = pendingDraft?.filters ?? urlFilters
+
+  const debouncedSetFilterValues = useDebouncedCallback(() => {
+    if (!pendingDraft) return
+
+    void setPage(1)
+    void setFilterValues(pendingDraft.updates)
+    setDraft(null)
+  }, debounceMs)
 
   const onColumnFiltersChange = React.useCallback(
     (updaterOrValue: Updater<ColumnFiltersState>) => {
       if (enableAdvancedFilter) return
 
-      setColumnFilters((prev) => {
+      const getFilterKey = (columnId: string) => {
+        const column = filterableColumns.find(
+          (filterableColumn) => getColumnId(filterableColumn) === columnId,
+        )
+        return column && getColumnFilterKey(column)
+      }
+
+      setDraft((current) => {
+        // The debounce keeps only its last call, so updates pile up in the draft.
+        const pending = current?.urlSnapshot === urlSnapshot ? current : null
+        const prev = pending?.filters ?? urlFilters
         const next =
           typeof updaterOrValue === "function"
             ? updaterOrValue(prev)
             : updaterOrValue
 
-        const filterUpdates = next.reduce<
-          Record<string, string | string[] | null>
-        >((acc, filter) => {
-          const column = filterableColumns.find(
-            (filterableColumn) => filterableColumn.id === filter.id,
-          )
-
-          if (column) {
-            acc[getColumnFilterKey(column)] = filter.value as string | string[]
-          }
-          return acc
-        }, {})
-
-        for (const prevFilter of prev) {
-          if (!next.some((filter) => filter.id === prevFilter.id)) {
-            const column = filterableColumns.find(
-              (filterableColumn) => filterableColumn.id === prevFilter.id,
-            )
-            filterUpdates[column ? getColumnFilterKey(column) : prevFilter.id] =
-              null
+        const updates: FilterDraft["updates"] = { ...pending?.updates }
+        for (const filter of next) {
+          const key = getFilterKey(filter.id)
+          if (key) {
+            updates[key] = filter.value as string | string[]
           }
         }
 
-        Object.assign(pendingFilterValues.current, filterUpdates)
-        debouncedSetFilterValues()
-        return next
+        for (const prevFilter of prev) {
+          if (!next.some((filter) => filter.id === prevFilter.id)) {
+            updates[getFilterKey(prevFilter.id) ?? prevFilter.id] = null
+          }
+        }
+
+        return { urlSnapshot, filters: next, updates }
       })
+      debouncedSetFilterValues()
     },
-    [debouncedSetFilterValues, filterableColumns, enableAdvancedFilter],
+    [
+      debouncedSetFilterValues,
+      filterableColumns,
+      enableAdvancedFilter,
+      urlFilters,
+      urlSnapshot,
+    ],
   )
 
   const table = useReactTable({
