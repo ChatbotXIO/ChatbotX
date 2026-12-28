@@ -6177,7 +6177,8 @@
     }
   },
   "integrations": {
-    "title": "Integrations"
+    "title": "Integrations",
+    "ownAiKeysBlocked": "This workspace's plan does not allow connecting your own AI provider keys. Keys that are already connected keep working."
   },
   "aiHandover": {
     "title": "Meta Business AI",

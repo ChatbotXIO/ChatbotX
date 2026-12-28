@@ -6177,7 +6177,8 @@
     }
   },
   "integrations": {
-    "title": "İnteqrasiyalar"
+    "title": "İnteqrasiyalar",
+    "ownAiKeysBlocked": "Bu iş sahəsinin planı öz süni intellekt provayderi açarlarınızı qoşmağa icazə vermir. Artıq qoşulmuş açarlar işləməyə davam edir."
   },
   "aiHandover": {
     "title": "Meta Business AI",

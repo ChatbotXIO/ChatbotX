@@ -123,6 +123,10 @@ vi.mock("@chatbotx.io/business/inbox/service", () => ({
 vi.mock("@chatbotx.io/business/user", () => ({
   userService: { recordConnectionAuthorization: mocks.recordAuthorization },
 }))
+// Own-AI-key blocking has its own test: own-ai-key-blocked.test.ts.
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  userQuotaService: { isOwnAiKeyBlockedInWorkspace: vi.fn(async () => false) },
+}))
 vi.mock("@chatbotx.io/business/workspace", () => ({
   compensateWorkspaceQuotaConsumption: mocks.compensateWorkspaceQuota,
 }))

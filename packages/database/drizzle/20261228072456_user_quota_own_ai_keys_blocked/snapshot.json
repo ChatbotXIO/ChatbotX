@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "33dbaf49-3d93-4140-90e8-a6c61aba68a9",
+  "prevIds": [
+    "c876d5b8-0e29-400f-8c1a-e207fc72c784"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserQuota",
+        "ownAiKeysBlocked"
+      ],
+      "writes": [
+        "s|col|public.UserQuota.ownAiKeysBlocked",
+        "n|col|public.UserQuota.ownAiKeysBlocked",
+        "e|col|public.UserQuota.ownAiKeysBlocked"
+      ],
+      "reads": [
+        "n|tbl|public.UserQuota",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserQuota",
+        "name": "ownAiKeysBlocked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

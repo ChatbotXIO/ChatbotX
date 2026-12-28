@@ -43,6 +43,7 @@ import {
 } from "@chatbotx.io/redis"
 import { USER_QUOTA_LABEL } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
+import { ownAiKeyBlockedException } from "../errors"
 import { logger } from "../logger"
 import {
   type QuotaLevelStore,
@@ -95,6 +96,8 @@ interface DefaultPlanSnapshot {
   customAppCredentials?: boolean
   macLimit: number | null
   monthlyBotMessagesLimit: number | null
+  /** Absent in snapshots published before the flag existed: not blocked. */
+  ownAiKeysBlocked?: boolean
   planName: string
   saasMode: boolean
   ssoSaml: boolean
@@ -112,6 +115,7 @@ type BootstrapPlanSnapshot = Pick<
   | "monthlyBotMessagesLimit"
   | "contactsLimit"
   | "macLimit"
+  | "ownAiKeysBlocked"
   | "planName"
   | "subAccountsLimit"
   | "teamMembersLimit"
@@ -345,6 +349,43 @@ class UserQuotaService extends BaseService {
     )
   }
 
+  /**
+   * Whether this user's plan refuses connecting or replacing an own AI provider
+   * key. Reads the row directly, never the cached/overlaid `getForUser()`, so a
+   * plan change applies at once. No row means not blocked, and so does a
+   * deployment that does not bill (a stored `true` no longer applies there).
+   */
+  async isOwnAiKeyBlocked(userId: string): Promise<boolean> {
+    if (!(await isBillingEnabled())) {
+      return false
+    }
+    const quota = await db.query.userQuotaModel.findFirst({
+      where: { userId },
+      columns: { ownAiKeysBlocked: true },
+    })
+    return quota?.ownAiKeysBlocked === true
+  }
+
+  /** `isOwnAiKeyBlocked` for the owner of a workspace, whose plan governs it. */
+  async isOwnAiKeyBlockedInWorkspace(workspaceId: string): Promise<boolean> {
+    const workspace = await db.query.workspaceModel.findFirst({
+      where: { id: workspaceId },
+      columns: { ownerId: true },
+    })
+    return workspace ? await this.isOwnAiKeyBlocked(workspace.ownerId) : false
+  }
+
+  /**
+   * Call before connecting or replacing an own AI provider key, and before the
+   * key is sent to the provider. Disconnecting, switching on/off and changing
+   * the model of a connected key stay allowed and must not call this.
+   */
+  async assertOwnAiKeyAllowed(workspaceId: string): Promise<void> {
+    if (await this.isOwnAiKeyBlockedInWorkspace(workspaceId)) {
+      throw ownAiKeyBlockedException()
+    }
+  }
+
   /** The billing-worker-published plan status, or `null` when never synced. */
   async getPlanStatus(userId: string): Promise<string | null> {
     const quota = await db.query.userQuotaModel.findFirst({
@@ -453,6 +494,7 @@ class UserQuotaService extends BaseService {
         ssoSaml: false,
         saasMode: false,
         customAppCredentials: false,
+        ownAiKeysBlocked: snapshot.ownAiKeysBlocked === true,
         planName: snapshot.planName,
         planStatus: isTrial
           ? planStatuses.enum.trial
@@ -561,6 +603,7 @@ class UserQuotaService extends BaseService {
       saasMode: false,
       aiResale: false,
       customAppCredentials: false,
+      ownAiKeysBlocked: false,
       planName: null,
       planStatus: null,
       selectedTrialPlanId: null,
@@ -594,6 +637,8 @@ class UserQuotaService extends BaseService {
       saasMode: base.saasMode || snapshot.saasMode,
       customAppCredentials:
         base.customAppCredentials || snapshot.customAppCredentials === true,
+      ownAiKeysBlocked:
+        base.ownAiKeysBlocked || snapshot.ownAiKeysBlocked === true,
       planName: base.planName ?? snapshot.planName,
       // Secondary fail-open fallback: normally cloud sign-up stamps a real
       // bootstrap row first. If that stamp failed, or for legacy usage-only rows,

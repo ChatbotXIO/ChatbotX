@@ -90,6 +90,11 @@ export const userQuotaModel = pgTable(
     // `publishEntitlements` ONLY; the OSS AI screen reads it.
     aiResale: boolean().notNull().default(false),
     customAppCredentials: boolean().notNull().default(false),
+    // The plan refuses connecting (or replacing) the customer's own AI provider
+    // key; keys already connected keep working. Writer: enterprise
+    // `publishEntitlements` (and the sign-up bootstrap row, from the default-plan
+    // snapshot). Phrased as a block so that "never published" means allowed.
+    ownAiKeysBlocked: boolean().notNull().default(false),
     // Plan identity. Cloud sign-up stamps an initial OSS trial row; the enterprise
     // billing layer (publishEntitlements) remains authoritative and overwrites it.
     // null = free tier / not yet synced.

@@ -9,10 +9,14 @@ import {
   connectionNotConfiguredException,
   connectionProviderUnavailableException,
   connectionWrongStrategyException,
+  ownAiKeyBlockedException,
   toPublicErrorMessage,
   validationException,
 } from "@chatbotx.io/business/errors"
+import type { AiKeyProvider } from "@chatbotx.io/business/integration-ai-provider/verify"
+import { normalizeOpenaiCompatibleBaseUrl } from "@chatbotx.io/business/integration-openai-compatible/service"
 import { userService } from "@chatbotx.io/business/user"
+import { userQuotaService } from "@chatbotx.io/business/user-quota"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { connectionRepository } from "@chatbotx.io/database/repositories"
 import type {
@@ -23,6 +27,8 @@ import type {
   ConnectionCredential,
   ConnectSessionNextAction,
 } from "@chatbotx.io/sdk"
+import { AuthType } from "@chatbotx.io/sdk"
+import { seedanceVendorOfAuth } from "@chatbotx.io/utils/video-models"
 import { actorRefOf, startSession } from "./connect-session-flow"
 import {
   assertNotManualTokenConnection,
@@ -35,6 +41,86 @@ import {
   toConnectionProviderError,
 } from "./internal"
 import { logger } from "./logger"
+
+/**
+ * The own-key AI providers a plan can block (`UserQuota.ownAiKeysBlocked`). Only
+ * a new `AiKeyProvider` fails to compile until added; `elevenlabs`,
+ * `openaiCompatible`, `seedance` and any provider with its own verifier are
+ * added by hand.
+ */
+const OWN_AI_KEY_PROVIDERS: Record<
+  AiKeyProvider | "elevenlabs" | "openaiCompatible" | "seedance",
+  true
+> = {
+  claude: true,
+  deepseek: true,
+  elevenlabs: true,
+  gemini: true,
+  muse: true,
+  openai: true,
+  openaiCompatible: true,
+  openrouter: true,
+  seedance: true,
+}
+
+/**
+ * Whether an update resubmits the key an active connection already stores, for
+ * the same destination (e.g. to change only its model): a plan that blocks own
+ * AI keys still allows that. Compares with the stored auth only, so nothing is
+ * sent to the provider. Anything that cannot be compared counts as a new key.
+ */
+const resubmitsStoredKey = async (input: {
+  adapter: ReturnType<typeof resolveAdapter>
+  parsedConfig: Record<string, unknown>
+  provider: IntegrationType
+  workspaceId: string
+}): Promise<boolean> => {
+  const { adapter, parsedConfig, provider, workspaceId } = input
+  const { apiKey, baseURL } = parsedConfig
+  if (typeof apiKey !== "string") {
+    return false
+  }
+  const submitted = {
+    ...parsedConfig,
+    authType: AuthType.secretText,
+    secretText: apiKey,
+    ...(typeof baseURL === "string"
+      ? { baseURL: normalizeOpenaiCompatibleBaseUrl(baseURL) }
+      : {}),
+  }
+  const existing = await connectionRepository.findByProviderSourceId({
+    workspaceId,
+    provider,
+    sourceId: adapter.provider.describe(submitted).sourceId,
+  })
+  if (
+    !(
+      adapter.store &&
+      existing?.integrationId &&
+      isActiveConnectionStatus(existing.status)
+    )
+  ) {
+    return false
+  }
+  try {
+    const stored: Record<string, unknown> =
+      await adapter.store.loadAuthByForeignKey(
+        existing.integrationId,
+        workspaceId,
+      )
+    return (
+      stored.secretText === submitted.secretText &&
+      stored.baseURL === submitted.baseURL &&
+      seedanceVendorOfAuth(stored) === seedanceVendorOfAuth(submitted)
+    )
+  } catch (err) {
+    logger.warn(
+      { err, connectionId: existing.id, provider, workspaceId },
+      "connection credentials: stored key could not be read, treating the submitted one as new",
+    )
+    return false
+  }
+}
 
 /**
  * `token`/`api_key`/`self_serve` connect: validates `config` against the
@@ -71,6 +157,24 @@ export const connectFromCredentials = async (input: {
   const store = adapter.store
 
   const parsedConfig = parseConfig(provider.configFields, input.config)
+
+  // Before `fromCredentials`: a refused key must never reach the provider.
+  if (
+    Object.hasOwn(OWN_AI_KEY_PROVIDERS, input.provider) &&
+    (await userQuotaService.isOwnAiKeyBlockedInWorkspace(input.workspaceId)) &&
+    !(
+      input.allowUpdate &&
+      (await resubmitsStoredKey({
+        adapter,
+        parsedConfig,
+        provider: input.provider,
+        workspaceId: input.workspaceId,
+      }))
+    )
+  ) {
+    throw ownAiKeyBlockedException()
+  }
+
   // Fields the caller sent that aren't part of the provider's own
   // credential shape (`configFields`) — e.g. an AI provider's `model`/
   // `temperature`/`maxOutputTokens` — flow straight through to the

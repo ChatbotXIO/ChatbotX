@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integrações"
+    "title": "Integrações",
+    "ownAiKeysBlocked": "O plano deste workspace não permite conectar suas próprias chaves de provedores de IA. As chaves já conectadas continuam funcionando."
   },
   "aiHandover": {
     "title": "Meta Business AI",

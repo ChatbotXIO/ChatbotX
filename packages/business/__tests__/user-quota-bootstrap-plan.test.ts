@@ -128,6 +128,22 @@ describe("userQuotaService.ensureBootstrapPlan", () => {
     expect(distributedStore.delete).toHaveBeenCalledWith(`user-quota:${USER}`)
   })
 
+  test.each([
+    [true, true],
+    [undefined, false],
+  ])("a default plan publishing ownAiKeysBlocked %s stamps %s", async (published, stamped) => {
+    distributedStore.get.mockImplementation(async (key: string) =>
+      key === DEFAULT_PLAN_ENTITLEMENT_KEY
+        ? { ...snapshot, ownAiKeysBlocked: published }
+        : null,
+    )
+
+    await userQuotaService.ensureBootstrapPlan({ userId: USER })
+
+    const [values] = insertBuilder.values.mock.calls[0]
+    expect(values.ownAiKeysBlocked).toBe(stamped)
+  })
+
   test("falls back to the lockdown trial length when snapshot trialDays is invalid", async () => {
     distributedStore.get.mockImplementation(async (key: string) =>
       key === DEFAULT_PLAN_ENTITLEMENT_KEY

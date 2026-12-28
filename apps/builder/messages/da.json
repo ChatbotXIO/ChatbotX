@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integrationer"
+    "title": "Integrationer",
+    "ownAiKeysBlocked": "Dette arbejdsområdes abonnement tillader ikke, at du forbinder dine egne nøgler til AI-udbydere. Nøgler, der allerede er forbundet, fungerer fortsat."
   },
   "aiHandover": {
     "title": "Meta Business AI",

@@ -741,6 +741,14 @@ export const connectionWrongStrategyException = (provider: string) =>
     400,
   )
 
+/** The workspace owner's plan does not allow connecting or replacing an own AI provider key (`UserQuota.ownAiKeysBlocked`). */
+export const ownAiKeyBlockedException = () =>
+  new ChatbotXException(
+    "This workspace's plan does not allow connecting your own AI provider key.",
+    "ownAiKeyBlocked",
+    403,
+  )
+
 /** `provider.fromCredentials` rejected the supplied config with a live validation call (e.g. an invalid API key). */
 export const connectionCredentialsRejectedException = (message: string) =>
   new ChatbotXException(message, "connectionCredentialsRejected", 400)

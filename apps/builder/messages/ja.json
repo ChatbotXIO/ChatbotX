@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "連携"
+    "title": "連携",
+    "ownAiKeysBlocked": "このワークスペースのプランでは、独自の AI プロバイダーキーを接続できません。接続済みのキーは引き続き使用できます。"
   },
   "aiHandover": {
     "title": "Meta Business AI",

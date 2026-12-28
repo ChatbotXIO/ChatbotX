@@ -2573,7 +2573,8 @@
     }
   },
   "integrations": {
-    "title": "שילובים"
+    "title": "שילובים",
+    "ownAiKeysBlocked": "התוכנית של סביבת עבודה זו אינה מאפשרת לחבר מפתחות משלך של ספקי AI. מפתחות שכבר חוברו ימשיכו לפעול."
   },
   "aiHandover": {
     "title": "Meta Business AI",

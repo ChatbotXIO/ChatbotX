@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integraties"
+    "title": "Integraties",
+    "ownAiKeysBlocked": "Het abonnement van deze werkruimte staat niet toe dat je je eigen sleutels van AI-providers koppelt. Sleutels die al zijn gekoppeld, blijven werken."
   },
   "aiHandover": {
     "title": "Meta Business AI",

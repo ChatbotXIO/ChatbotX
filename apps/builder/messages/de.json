@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integrationen"
+    "title": "Integrationen",
+    "ownAiKeysBlocked": "Der Tarif dieses Workspaces erlaubt es nicht, eigene Schlüssel von KI-Anbietern zu verbinden. Bereits verbundene Schlüssel funktionieren weiterhin."
   },
   "aiHandover": {
     "title": "Meta Business AI",

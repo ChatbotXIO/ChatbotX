@@ -4,11 +4,13 @@ const DEFAULT_PLAN_ENTITLEMENT_KEY = "entitlements:default-plan"
 
 const findFirstQuota = vi.fn(async () => null as unknown)
 const findFirstUser = vi.fn(async () => null as unknown)
+const findFirstWorkspace = vi.fn(async () => undefined as unknown)
 vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     query: {
       userQuotaModel: { findFirst: findFirstQuota },
       userModel: { findFirst: findFirstUser },
+      workspaceModel: { findFirst: findFirstWorkspace },
     },
   },
   eq: vi.fn(),
@@ -100,6 +102,47 @@ describe("reseller AI configuration", () => {
   test("a missing quota cannot grant configuration access from cache", async () => {
     stubStore({ aiResale: true, planStatus: "active" }, snapshot)
     expect(await userQuotaService.canConfigureResellerAi(USER)).toBe(false)
+  })
+})
+
+describe("own AI key blocking", () => {
+  test.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])("a default plan publishing %s overlays %s", async (published, blocked) => {
+    stubStore(null, { ...snapshot, ownAiKeysBlocked: published })
+    const quota = await userQuotaService.getForUser(USER)
+    expect(quota?.ownAiKeysBlocked).toBe(blocked)
+  })
+
+  test("a row that blocks stays blocked when the default plan does not", async () => {
+    // A null `planStatus` (never synced) is what makes the overlay run.
+    findFirstQuota.mockResolvedValue({
+      ownAiKeysBlocked: true,
+      planStatus: null,
+    })
+    stubStore(null, { ...snapshot, ownAiKeysBlocked: false })
+    const quota = await userQuotaService.getForUser(USER)
+    expect(quota?.planName).toBe(snapshot.planName)
+    expect(quota?.ownAiKeysBlocked).toBe(true)
+  })
+
+  test.each([
+    [true, true],
+    [false, false],
+  ])("a blocking row with billing on: %s, blocked: %s", async (billing, blocked) => {
+    isBillingEnabled.mockResolvedValue(billing)
+    findFirstQuota.mockResolvedValue({ ownAiKeysBlocked: true })
+    expect(await userQuotaService.isOwnAiKeyBlocked(USER)).toBe(blocked)
+  })
+
+  test("an unknown workspace is not blocked", async () => {
+    findFirstWorkspace.mockResolvedValue(undefined)
+    findFirstQuota.mockResolvedValue({ ownAiKeysBlocked: true })
+    expect(await userQuotaService.isOwnAiKeyBlockedInWorkspace("none")).toBe(
+      false,
+    )
   })
 })
 

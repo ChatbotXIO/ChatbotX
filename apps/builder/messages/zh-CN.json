@@ -6304,7 +6304,8 @@
     "trackStoryReplyOnDescription": "可套用到您所有限时动态的回复，或缩小范围到您指定的特定限时动态。"
   },
   "integrations": {
-    "title": "集成"
+    "title": "集成",
+    "ownAiKeysBlocked": "此工作区的套餐不允许连接您自己的 AI 提供商密钥。已连接的密钥仍可继续使用。"
   },
   "aiHandover": {
     "title": "Meta Business AI",

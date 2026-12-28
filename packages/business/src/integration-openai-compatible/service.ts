@@ -7,10 +7,13 @@ import { AuthType, type SecretTextAuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { BaseService } from "../base.service"
 import { validationException } from "../errors"
+import { userQuotaService } from "../user-quota/service"
 import {
   normalizeOpenaiCompatibleBaseUrl,
   validateOpenaiCompatibleBaseUrlForEnvironment,
 } from "./validate-base-url"
+
+export { normalizeOpenaiCompatibleBaseUrl } from "./validate-base-url"
 
 const PRESET_UNIQUE_INDEX = "IntegrationOpenaiCompatible_workspaceId_preset_key"
 
@@ -46,6 +49,19 @@ export type ConnectOpenaiCompatibleInput = {
 export type UpdateOpenaiCompatibleInput = Partial<
   Omit<ConnectOpenaiCompatibleInput, "workspaceId">
 >
+
+/**
+ * Whether an update stores a new key, or sends the stored one to a new address:
+ * what a plan blocking own AI keys refuses. A blank key only clears the stored
+ * one, so it does not count.
+ */
+export const replacesOpenaiCompatibleKey = (
+  existing: { baseURL: string } | undefined,
+  data: { apiKey?: string; baseURL?: string },
+): boolean =>
+  Boolean(data.apiKey?.trim()) ||
+  (data.baseURL !== undefined &&
+    normalizeOpenaiCompatibleBaseUrl(data.baseURL) !== existing?.baseURL)
 
 class IntegrationOpenaiCompatibleService extends BaseService {
   listByWorkspaceId(workspaceId: string) {
@@ -84,6 +100,7 @@ class IntegrationOpenaiCompatibleService extends BaseService {
   }
 
   async connect(props: ConnectOpenaiCompatibleInput) {
+    await userQuotaService.assertOwnAiKeyAllowed(props.workspaceId)
     const auth = this.createAuth(props.apiKey)
     const baseURL = await validateOpenaiCompatibleBaseUrlForEnvironment(
       props.baseURL,
@@ -142,22 +159,23 @@ class IntegrationOpenaiCompatibleService extends BaseService {
       throw new Error("OpenAI-compatible integration not found")
     }
 
+    const { apiKey, baseURL: rawBaseURL, ...rest } = data
+    let baseURL =
+      rawBaseURL === undefined
+        ? undefined
+        : normalizeOpenaiCompatibleBaseUrl(rawBaseURL)
+    if (replacesOpenaiCompatibleKey(existing, { apiKey, baseURL })) {
+      await userQuotaService.assertOwnAiKeyAllowed(workspaceId)
+    }
+
     await this.ensurePresetAvailable({
       workspaceId,
       preset: data.preset,
       excludeId: id,
     })
 
-    const { apiKey, baseURL: rawBaseURL, ...rest } = data
-    let baseURL: string | undefined
-    if (rawBaseURL !== undefined) {
-      const normalizedBaseUrl = normalizeOpenaiCompatibleBaseUrl(rawBaseURL)
-      baseURL =
-        normalizedBaseUrl === existing.baseURL
-          ? normalizedBaseUrl
-          : await validateOpenaiCompatibleBaseUrlForEnvironment(
-              normalizedBaseUrl,
-            )
+    if (baseURL !== undefined && baseURL !== existing.baseURL) {
+      baseURL = await validateOpenaiCompatibleBaseUrlForEnvironment(baseURL)
     }
 
     if (

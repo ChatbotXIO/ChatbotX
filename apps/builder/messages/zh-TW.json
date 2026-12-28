@@ -5795,7 +5795,8 @@
     }
   },
   "integrations": {
-    "title": "整合"
+    "title": "整合",
+    "ownAiKeysBlocked": "此工作區的方案不允許連接您自己的 AI 供應商金鑰。已連接的金鑰仍可繼續使用。"
   },
   "aiHandover": {
     "title": "Meta Business AI",

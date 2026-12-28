@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const mocks = vi.hoisted(() => ({
+  assertOwnAiKeyAllowed: vi.fn(async (_workspaceId: string) => undefined),
   connectFromCredentials: vi.fn(),
   invalidateCache: vi.fn(),
   returnValidationErrors: vi.fn(
@@ -35,6 +36,10 @@ vi.mock("@/lib/safe-action", () => {
 
 vi.mock("@/features/common/schema", () => ({
   workspaceIdrequestParams: [],
+}))
+
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  userQuotaService: { assertOwnAiKeyAllowed: mocks.assertOwnAiKeyAllowed },
 }))
 
 vi.mock("@chatbotx.io/connections", () => ({
@@ -146,6 +151,22 @@ describe.each([
     label: "OpenRouter",
   },
 ])("$label connect action", ({ action, expectedProviderArg }) => {
+  test("never sends the key to the provider when the plan blocks own AI keys", async () => {
+    const blocked = new Error("ownAiKeyBlocked")
+    mocks.assertOwnAiKeyAllowed.mockRejectedValueOnce(blocked)
+
+    await expect(
+      (action() as unknown as ActionHandler<typeof baseInput, [string]>)({
+        parsedInput: baseInput,
+        bindArgsParsedInputs: [workspaceId],
+      }),
+    ).rejects.toBe(blocked)
+
+    expect(mocks.assertOwnAiKeyAllowed).toHaveBeenCalledWith(workspaceId)
+    expect(mocks.verifyAiProviderApiKey).not.toHaveBeenCalled()
+    expect(mocks.connectFromCredentials).not.toHaveBeenCalled()
+  })
+
   test("returns a validation error and never calls connectFromCredentials when the key is invalid", async () => {
     mocks.verifyAiProviderApiKey.mockResolvedValue("invalid")
 

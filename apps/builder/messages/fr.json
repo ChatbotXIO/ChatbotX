@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Intégrations"
+    "title": "Intégrations",
+    "ownAiKeysBlocked": "Le forfait de cet espace de travail ne permet pas de connecter vos propres clés de fournisseurs d'IA. Les clés déjà connectées continuent de fonctionner."
   },
   "aiHandover": {
     "title": "Meta Business AI",

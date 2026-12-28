@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  deleteWhere: vi.fn(),
+  findQuota: vi.fn(),
+  findWorkspace: vi.fn(),
   findFirst: vi.fn(),
   findMany: vi.fn(async () => []),
   insertReturning: vi.fn(),
@@ -16,12 +19,18 @@ vi.mock("../src/integration-openai-compatible/validate-base-url", () => ({
   validateOpenaiCompatibleBaseUrlForEnvironment: mocks.validateBaseUrl,
 }))
 
+vi.mock("../src/user/entitlements", () => ({
+  isBillingEnabled: vi.fn(async () => true),
+}))
 vi.mock("../src/audit/dispatcher", () => ({ dispatchAuditRecord: vi.fn() }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   and: vi.fn(),
   db: {
+    delete: vi.fn(() => ({ where: mocks.deleteWhere })),
     query: {
+      userQuotaModel: { findFirst: mocks.findQuota },
+      workspaceModel: { findFirst: mocks.findWorkspace },
       integrationOpenaiCompatibleModel: {
         findFirst: mocks.findFirst,
         findMany: mocks.findMany,
@@ -39,13 +48,15 @@ vi.mock("@chatbotx.io/database/client", () => ({
 vi.mock("@chatbotx.io/database/schema", () => ({
   integrationModel: { id: "id" },
   integrationOpenaiCompatibleModel: { id: "id", workspaceId: "workspaceId" },
+  userQuotaModel: {},
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
   invalidateCacheByTags: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/utils", () => ({
+vi.mock("@chatbotx.io/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/utils")>()),
   createId: vi.fn(() => "generated-id"),
 }))
 
@@ -57,6 +68,8 @@ describe("IntegrationOpenaiCompatibleService", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.findMany.mockResolvedValue([])
+    mocks.findWorkspace.mockResolvedValue({ ownerId: "owner-1" })
+    mocks.findQuota.mockResolvedValue(undefined)
     mocks.validateBaseUrl.mockImplementation(async (baseURL: string) =>
       baseURL.trim(),
     )
@@ -202,6 +215,86 @@ describe("IntegrationOpenaiCompatibleService", () => {
 
     expect(mocks.updateSet).toHaveBeenCalledWith({
       baseURL: "https://example.com/v2",
+    })
+  })
+
+  describe("when the owner's plan blocks own AI keys", () => {
+    beforeEach(() => {
+      mocks.findQuota.mockImplementation(async ({ where }) =>
+        where.userId === "owner-1" ? { ownAiKeysBlocked: true } : undefined,
+      )
+      mocks.findFirst.mockResolvedValue({
+        id: "openai-compatible-1",
+        integrationId: "integration-1",
+        auth: { authType: "secretText", secretText: "stored-key" },
+        baseURL: "https://example.com/v1",
+      })
+    })
+
+    test.each([
+      ["the key", { apiKey: "new-key" }],
+      ["the base address", { baseURL: "https://example.com/v2" }],
+      ["both", { apiKey: "new-key", baseURL: "https://new.example.com/v1" }],
+    ])("refuses replacing %s", async (_label, data) => {
+      await expect(
+        integrationOpenaiCompatibleService.update(
+          "workspace-1",
+          "openai-compatible-1",
+          data,
+        ),
+      ).rejects.toMatchObject({ code: "ownAiKeyBlocked", httpStatusCode: 403 })
+      expect(mocks.findWorkspace).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "workspace-1" } }),
+      )
+      expect(mocks.validateBaseUrl).not.toHaveBeenCalled()
+      expect(mocks.updateSet).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["switching off", { enabled: false }],
+      ["switching on", { enabled: true }],
+      [
+        "changing the model with the same base address",
+        { defaultModel: "model-2", baseURL: "https://example.com/v1" },
+      ],
+    ])("still allows %s", async (_label, data) => {
+      await integrationOpenaiCompatibleService.update(
+        "workspace-1",
+        "openai-compatible-1",
+        data,
+      )
+      expect(mocks.updateSet).toHaveBeenCalledWith(data)
+    })
+
+    test("still allows clearing the key", async () => {
+      await integrationOpenaiCompatibleService.update(
+        "workspace-1",
+        "openai-compatible-1",
+        { apiKey: "" },
+      )
+      expect(mocks.updateSet).toHaveBeenCalledWith({ auth: null })
+    })
+
+    test("still allows disconnecting", async () => {
+      await integrationOpenaiCompatibleService.disconnect(
+        "workspace-1",
+        "openai-compatible-1",
+      )
+      expect(mocks.deleteWhere).toHaveBeenCalledOnce()
+    })
+
+    test("refuses a new connection", async () => {
+      await expect(
+        integrationOpenaiCompatibleService.connect({
+          workspaceId: "workspace-1",
+          name: "NIM",
+          preset: "nim",
+          baseURL: "https://example.com/v1",
+          defaultModel: "model-1",
+          apiKey: "secret",
+        }),
+      ).rejects.toMatchObject({ code: "ownAiKeyBlocked" })
+      expect(mocks.transaction).not.toHaveBeenCalled()
     })
   })
 })

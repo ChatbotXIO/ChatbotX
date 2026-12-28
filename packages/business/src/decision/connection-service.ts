@@ -9,6 +9,7 @@ import { createId } from "@chatbotx.io/utils"
 import { z } from "zod"
 import { BaseService } from "../base.service"
 import { ChatbotXException, notFoundException } from "../errors"
+import { userQuotaService } from "../user-quota/service"
 import { normalizeDecisionProviderResponse } from "./adapters"
 import { normalizeCompatibleEndpoint } from "./compatible-url"
 import {
@@ -67,6 +68,7 @@ class DecisionConnectionService extends BaseService {
   async create(
     input: SaveDecisionConnectionInput,
   ): Promise<DecisionConnectionSafe> {
+    await userQuotaService.assertOwnAiKeyAllowed(input.workspaceId)
     const modelCatalog = uniqueModels(input.modelCatalog)
     this.assertModelConfig({
       defaultModel: input.defaultModel,
@@ -113,6 +115,14 @@ class DecisionConnectionService extends BaseService {
       modelCatalog,
     })
     const endpoint = await this.resolveEndpoint(input)
+    // A new endpoint or provider kind sends the stored key somewhere new.
+    if (
+      input.credential?.trim() ||
+      endpoint !== existing.endpoint ||
+      input.providerKind !== existing.providerKind
+    ) {
+      await userQuotaService.assertOwnAiKeyAllowed(input.workspaceId)
+    }
     const credential = input.credential?.trim()
       ? await encryptUtils.encryptObject(
           decisionCredentialSchema.parse({ apiKey: input.credential }),

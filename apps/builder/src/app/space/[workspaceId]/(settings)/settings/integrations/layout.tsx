@@ -1,6 +1,9 @@
 import { aiPlatformWorkspaceService } from "@chatbotx.io/business/ai-platform"
+import { userQuotaService } from "@chatbotx.io/business/user-quota"
 import { getIdFromParams } from "@chatbotx.io/utils"
+import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
+import { NoticeAlert } from "@/components/notice-alert"
 import { INTEGRATION_SETTINGS_REGISTRY } from "@/features/integrations/settings-registry"
 import { IntegrationsAccordionShell } from "./integrations-accordion-shell"
 
@@ -31,9 +34,21 @@ export default async function SettingIntegrationLayout({
     (entry) => entry.onlyWhen === "aiPlatformAvailable" && !aiPlatformAvailable,
   ).map((entry) => entry.slug)
 
+  const t = await getTranslations()
+  const ownAiKeysBlocked = workspaceId
+    ? await userQuotaService.isOwnAiKeyBlockedInWorkspace(workspaceId)
+    : false
+
   return (
-    <IntegrationsAccordionShell hiddenSlugs={hiddenSlugs}>
-      {children}
-    </IntegrationsAccordionShell>
+    <>
+      {ownAiKeysBlocked ? (
+        <NoticeAlert role="status" tone="default">
+          {t("integrations.ownAiKeysBlocked")}
+        </NoticeAlert>
+      ) : null}
+      <IntegrationsAccordionShell hiddenSlugs={hiddenSlugs}>
+        {children}
+      </IntegrationsAccordionShell>
+    </>
   )
 }

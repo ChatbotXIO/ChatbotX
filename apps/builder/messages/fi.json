@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integraatiot"
+    "title": "Integraatiot",
+    "ownAiKeysBlocked": "Tämän työtilan paketti ei salli omien tekoälypalvelujen avainten yhdistämistä. Jo yhdistetyt avaimet toimivat edelleen."
   },
   "aiHandover": {
     "title": "Meta Business AI",

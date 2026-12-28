@@ -5481,7 +5481,8 @@
     }
   },
   "integrations": {
-    "title": "Tích hợp"
+    "title": "Tích hợp",
+    "ownAiKeysBlocked": "Gói của workspace này không cho kết nối khóa AI riêng. Các khóa đã kết nối vẫn hoạt động."
   },
   "aiHandover": {
     "title": "Meta Business AI",

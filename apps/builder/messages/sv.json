@@ -6304,7 +6304,8 @@
     }
   },
   "integrations": {
-    "title": "Integrationer"
+    "title": "Integrationer",
+    "ownAiKeysBlocked": "Den här arbetsytans plan tillåter inte att du ansluter egna nycklar till AI-leverantörer. Nycklar som redan är anslutna fortsätter att fungera."
   },
   "aiHandover": {
     "title": "Meta Business AI",

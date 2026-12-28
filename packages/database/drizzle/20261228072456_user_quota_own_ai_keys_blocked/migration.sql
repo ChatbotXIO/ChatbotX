@@ -1,0 +1,1 @@
+ALTER TABLE "UserQuota" ADD COLUMN "ownAiKeysBlocked" boolean DEFAULT false NOT NULL;

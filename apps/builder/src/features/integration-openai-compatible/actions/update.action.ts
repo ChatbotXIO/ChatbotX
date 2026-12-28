@@ -3,9 +3,11 @@
 import {
   integrationOpenaiCompatibleService,
   isOpenaiCompatiblePresetAlreadyConnectedError,
+  replacesOpenaiCompatibleKey,
   validateOpenaiCompatibleBaseUrlForEnvironment,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { userQuotaService } from "@chatbotx.io/business/user-quota"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import { getTranslations } from "next-intl/server"
 import { returnValidationErrors } from "next-safe-action"
@@ -76,6 +78,11 @@ export const updateOpenaiCompatibleAction = workspaceActionClient
             })
           }
           throw error
+        }
+        // Before the live check below sends a new key, or the stored key to a
+        // new address, to the provider.
+        if (replacesOpenaiCompatibleKey(existing, { apiKey, baseURL })) {
+          await userQuotaService.assertOwnAiKeyAllowed(workspaceId)
         }
         const existingAuth = secretTextAuthSchema.safeParse(existing?.auth)
         const storedApiKey = existingAuth.success

@@ -2078,7 +2078,8 @@
     }
   },
   "integrations": {
-    "title": "Integrări"
+    "title": "Integrări",
+    "ownAiKeysBlocked": "Planul acestui spațiu de lucru nu permite conectarea propriilor chei de la furnizori AI. Cheile deja conectate continuă să funcționeze."
   },
   "aiHandover": {
     "title": "Meta Business AI",

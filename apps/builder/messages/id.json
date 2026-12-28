@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integrasi"
+    "title": "Integrasi",
+    "ownAiKeysBlocked": "Paket workspace ini tidak mengizinkan Anda menghubungkan kunci penyedia AI milik sendiri. Kunci yang sudah terhubung tetap berfungsi."
   },
   "aiHandover": {
     "title": "Meta Business AI",

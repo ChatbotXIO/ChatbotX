@@ -2,6 +2,7 @@
 
 import { validateOpenaiCompatibleBaseUrlForEnvironment } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { userQuotaService } from "@chatbotx.io/business/user-quota"
 import { connectionService } from "@chatbotx.io/connections"
 import { getTranslations } from "next-intl/server"
 import { returnValidationErrors } from "next-safe-action"
@@ -29,6 +30,8 @@ export const connectOpenaiCompatibleAction = workspaceActionClient
       bindArgsParsedInputs: WorkspaceIdRequestParams
     }) => {
       const t = await getTranslations()
+      // Before the live check below sends the key to the provider.
+      await userQuotaService.assertOwnAiKeyAllowed(workspaceId)
       let baseURL: string
       try {
         baseURL = await validateOpenaiCompatibleBaseUrlForEnvironment(

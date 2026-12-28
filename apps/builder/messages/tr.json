@@ -5439,7 +5439,8 @@
     }
   },
   "integrations": {
-    "title": "Entegrasyonlar"
+    "title": "Entegrasyonlar",
+    "ownAiKeysBlocked": "Bu çalışma alanının planı, kendi yapay zekâ sağlayıcı anahtarlarınızı bağlamanıza izin vermiyor. Zaten bağlı olan anahtarlar çalışmaya devam eder."
   },
   "aiHandover": {
     "title": "Meta Business AI",

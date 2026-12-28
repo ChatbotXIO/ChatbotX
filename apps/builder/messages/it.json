@@ -5192,7 +5192,8 @@
     }
   },
   "integrations": {
-    "title": "Integrazioni"
+    "title": "Integrazioni",
+    "ownAiKeysBlocked": "Il piano di questo spazio di lavoro non consente di collegare le tue chiavi dei provider di IA. Le chiavi già collegate continuano a funzionare."
   },
   "aiHandover": {
     "title": "Meta Business AI",

@@ -1,8 +1,14 @@
 import { decisionRepository } from "@chatbotx.io/database/repositories"
 import type { DecisionConnectionModel } from "@chatbotx.io/database/types"
 import { type EncryptedData, encryptUtils } from "@chatbotx.io/encryption"
-import { afterEach, describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { userQuotaService } from "../user-quota/service"
 import { decisionConnectionService } from "./connection-service"
+
+// The real one looks the address up in DNS.
+vi.mock("./compatible-url", () => ({
+  normalizeCompatibleEndpoint: async (endpoint: string) => endpoint,
+}))
 
 const encryptedCredential = {
   iv: "0".repeat(24),
@@ -26,6 +32,18 @@ const connection = {
   updatedAt: new Date(),
   workspaceId: "1",
 } satisfies DecisionConnectionModel
+
+const compatibleConnection = {
+  ...connection,
+  endpoint: "https://example.com/v1",
+  providerKind: "systemOneCompatible",
+} satisfies DecisionConnectionModel
+
+beforeEach(() => {
+  vi.spyOn(userQuotaService, "isOwnAiKeyBlockedInWorkspace").mockResolvedValue(
+    false,
+  )
+})
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -104,5 +122,112 @@ describe("DecisionConnectionService", () => {
         workspaceId: "1",
       }),
     ).rejects.toMatchObject({ code: "invalidDecisionEndpoint" })
+  })
+
+  describe("when the owner's plan blocks own AI keys", () => {
+    const blockedError = { code: "ownAiKeyBlocked", httpStatusCode: 403 }
+    const unchanged = {
+      defaultModel: "model-a",
+      endpoint: "https://example.com/v1",
+      id: "10",
+      modelCatalog: ["model-a"],
+      name: "Decision",
+      providerKind: "systemOneCompatible" as const,
+      workspaceId: "1",
+    }
+
+    const stub = () => {
+      vi.spyOn(
+        decisionRepository,
+        "findConnectionByIdForWorkspace",
+      ).mockResolvedValue(compatibleConnection)
+      vi.spyOn(encryptUtils, "encryptObject").mockResolvedValue(
+        encryptedCredential,
+      )
+      return {
+        create: vi
+          .spyOn(decisionRepository, "createConnection")
+          .mockResolvedValue(compatibleConnection),
+        update: vi
+          .spyOn(decisionRepository, "updateConnectionForWorkspace")
+          .mockResolvedValue(compatibleConnection),
+      }
+    }
+
+    beforeEach(() => {
+      vi.spyOn(
+        userQuotaService,
+        "isOwnAiKeyBlockedInWorkspace",
+      ).mockImplementation(async (workspaceId) => workspaceId === "1")
+    })
+
+    test("refuses a new connection", async () => {
+      const { create } = stub()
+      await expect(
+        decisionConnectionService.create({
+          credential: "secret",
+          modelCatalog: ["model-a"],
+          name: "Decision",
+          providerKind: "typesafe",
+          workspaceId: "1",
+        }),
+      ).rejects.toMatchObject(blockedError)
+      expect(create).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["replacing the key", { credential: "new-secret" }],
+      ["a new endpoint", { endpoint: "https://example.com/v2" }],
+    ])("refuses %s", async (_label, change) => {
+      const { update } = stub()
+      await expect(
+        decisionConnectionService.update({ ...unchanged, ...change }),
+      ).rejects.toMatchObject(blockedError)
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    test("refuses a new provider kind that has the same empty endpoint", async () => {
+      const { update } = stub()
+      vi.spyOn(
+        decisionRepository,
+        "findConnectionByIdForWorkspace",
+      ).mockResolvedValue(connection)
+      await expect(
+        decisionConnectionService.update({
+          ...unchanged,
+          endpoint: null,
+          providerKind: "openrouterDecision",
+        }),
+      ).rejects.toMatchObject(blockedError)
+      expect(update).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["renaming", { name: "Renamed" }],
+      [
+        "changing the models",
+        { defaultModel: "model-b", modelCatalog: ["model-b"] },
+      ],
+      ["a blank key, which keeps the stored one", { credential: "  " }],
+    ])("still allows %s", async (_label, change) => {
+      const { update } = stub()
+      await decisionConnectionService.update({ ...unchanged, ...change })
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          credential: undefined,
+          endpoint: unchanged.endpoint,
+        }),
+      )
+    })
+
+    test.each([true, false])("still allows setEnabled(%s)", async (enabled) => {
+      const { update } = stub()
+      await decisionConnectionService.setEnabled({
+        enabled,
+        id: "10",
+        workspaceId: "1",
+      })
+      expect(update).toHaveBeenCalledOnce()
+    })
   })
 })

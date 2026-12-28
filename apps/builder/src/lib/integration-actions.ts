@@ -5,6 +5,7 @@ import {
   type AiKeyProvider,
   verifyAiProviderApiKey,
 } from "@chatbotx.io/business/integration-ai-provider/verify"
+import { userQuotaService } from "@chatbotx.io/business/user-quota"
 import { connectionService } from "@chatbotx.io/connections"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { getTranslations } from "next-intl/server"
@@ -257,6 +258,9 @@ export function createAiKeyConnectAction<
     .inputSchema(schema)
     .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
       const t = await getTranslations()
+
+      // Before the live check below sends the key to the provider.
+      await userQuotaService.assertOwnAiKeyAllowed(workspaceId)
 
       if (
         (await verifyAiProviderApiKey(provider, parsedInput.apiKey)) ===

@@ -5439,7 +5439,8 @@
     }
   },
   "integrations": {
-    "title": "Integraciones"
+    "title": "Integraciones",
+    "ownAiKeysBlocked": "El plan de este espacio de trabajo no permite conectar tus propias claves de proveedores de IA. Las claves ya conectadas siguen funcionando."
   },
   "aiHandover": {
     "title": "IA de Meta Business",

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  assertOwnAiKeyAllowed: vi.fn(async (_workspaceId: string) => undefined),
   connect: vi.fn(),
   connectFromCredentials: vi.fn(),
   findByWorkspaceIdAndId: vi.fn(),
@@ -28,7 +29,15 @@ vi.mock("@/features/common/schema", () => ({
   workspaceIdrequestParams: [],
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/database/client", () => ({}))
+
+// The real key-or-address rule runs; the calls around it are doubles.
+vi.mock("@chatbotx.io/business", async () => ({
+  replacesOpenaiCompatibleKey: (
+    await vi.importActual<
+      typeof import("@chatbotx.io/business/integration-openai-compatible/service")
+    >("@chatbotx.io/business/integration-openai-compatible/service")
+  ).replacesOpenaiCompatibleKey,
   integrationOpenaiCompatibleService: {
     connect: mocks.connect,
     findByWorkspaceIdAndId: mocks.findByWorkspaceIdAndId,
@@ -36,6 +45,10 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   isOpenaiCompatiblePresetAlreadyConnectedError: mocks.isDuplicatePreset,
   validateOpenaiCompatibleBaseUrlForEnvironment: mocks.validateBaseUrl,
+}))
+
+vi.mock("@chatbotx.io/business/user-quota", () => ({
+  userQuotaService: { assertOwnAiKeyAllowed: mocks.assertOwnAiKeyAllowed },
 }))
 
 vi.mock("@chatbotx.io/connections", () => ({
@@ -99,6 +112,7 @@ const baseInput = {
 describe("OpenAI-compatible actions", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.assertOwnAiKeyAllowed.mockResolvedValue(undefined)
     mocks.validateBaseUrl.mockImplementation(async (baseURL: string) =>
       baseURL.trim(),
     )
@@ -107,6 +121,23 @@ describe("OpenAI-compatible actions", () => {
       auth: { authType: "secretText", secretText: "existing-key" },
       baseURL: "https://example.com/v1",
     })
+  })
+
+  test("connect never sends the key to the provider when the plan blocks own AI keys", async () => {
+    const blocked = new Error("ownAiKeyBlocked")
+    mocks.assertOwnAiKeyAllowed.mockRejectedValueOnce(blocked)
+
+    await expect(
+      (
+        connectOpenaiCompatibleAction as unknown as ActionHandler<
+          typeof baseInput,
+          [string]
+        >
+      )({ parsedInput: baseInput, bindArgsParsedInputs: ["workspace-1"] }),
+    ).rejects.toBe(blocked)
+
+    expect(mocks.verifyProvider).not.toHaveBeenCalled()
+    expect(mocks.connectFromCredentials).not.toHaveBeenCalled()
   })
 
   test("connect maps unsafe base URL errors before provider verification", async () => {
@@ -256,6 +287,84 @@ describe("OpenAI-compatible actions", () => {
       baseURL: "https://example.com/v2",
     })
     expect(mocks.update).toHaveBeenCalled()
+  })
+
+  test.each([
+    ["a new key", { apiKey: "new-key" }],
+    [
+      "a new key with the same address",
+      { apiKey: "new-key", baseURL: "https://example.com/v1" },
+    ],
+    ["the stored key to a new address", { baseURL: "https://example.com/v2" }],
+    [
+      "the stored key to a new origin",
+      { baseURL: "https://other.example.com/v1" },
+    ],
+  ])("update never sends %s to the provider when the plan blocks own AI keys", async (_label, parsedInput) => {
+    const blocked = new Error("ownAiKeyBlocked")
+    mocks.assertOwnAiKeyAllowed.mockRejectedValueOnce(blocked)
+
+    await expect(
+      (
+        updateOpenaiCompatibleAction as unknown as ActionHandler<
+          typeof parsedInput,
+          [string, string]
+        >
+      )({
+        parsedInput,
+        bindArgsParsedInputs: ["workspace-1", "integration-1"],
+      }),
+    ).rejects.toBe(blocked)
+
+    expect(mocks.assertOwnAiKeyAllowed).toHaveBeenCalledWith("workspace-1")
+    expect(mocks.verifyProvider).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["alone", { defaultModel: "model-2" }],
+    [
+      "with the unchanged address the form resends",
+      { defaultModel: "model-2", baseURL: "https://example.com/v1" },
+    ],
+  ])("update still changes the model %s when the plan blocks own AI keys", async (_label, parsedInput) => {
+    mocks.assertOwnAiKeyAllowed.mockRejectedValue(new Error("ownAiKeyBlocked"))
+
+    await (
+      updateOpenaiCompatibleAction as unknown as ActionHandler<
+        typeof parsedInput,
+        [string, string]
+      >
+    )({
+      parsedInput,
+      bindArgsParsedInputs: ["workspace-1", "integration-1"],
+    })
+
+    expect(mocks.update).toHaveBeenCalledWith(
+      "workspace-1",
+      "integration-1",
+      expect.objectContaining({ defaultModel: "model-2" }),
+    )
+  })
+
+  test("update still changes the model when the stored address comes back without its trailing slash", async () => {
+    mocks.assertOwnAiKeyAllowed.mockRejectedValue(new Error("ownAiKeyBlocked"))
+    mocks.findByWorkspaceIdAndId.mockResolvedValue({
+      auth: { authType: "secretText", secretText: "existing-key" },
+      baseURL: "https://example.com/",
+    })
+
+    await (
+      updateOpenaiCompatibleAction as unknown as ActionHandler<
+        { baseURL: string; defaultModel: string },
+        [string, string]
+      >
+    )({
+      parsedInput: { baseURL: "https://example.com", defaultModel: "model-2" },
+      bindArgsParsedInputs: ["workspace-1", "integration-1"],
+    })
+
+    expect(mocks.update).toHaveBeenCalledOnce()
   })
 
   test.each([
