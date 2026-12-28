@@ -18,6 +18,7 @@ export const NotificationJobAction = {
   notifyPostAwaitingApproval: "notifyPostAwaitingApproval",
   notifyPostApprovalReminder: "notifyPostApprovalReminder",
   notifyPublishConnection: "notifyPublishConnection",
+  notifyAiCredit: "notifyAiCredit",
 } as const
 
 /**
@@ -31,6 +32,15 @@ export const publishConnectionAlerts = [
   "paused",
 ] as const
 export type PublishConnectionAlert = (typeof publishConnectionAlerts)[number]
+
+/**
+ * What happened to an owner's AI credit: the balance dropped below the low
+ * threshold (`low`), or to zero or less (`exhausted`).
+ */
+export type AiCreditAlert = "low" | "exhausted"
+
+export const aiCreditAlertChannels = ["push", "email"] as const
+export type AiCreditAlertChannel = (typeof aiCreditAlertChannels)[number]
 
 export type NotificationJobNotifyIncomingMessage = {
   type: typeof NotificationJobAction.notifyIncomingMessage
@@ -146,6 +156,22 @@ export type NotificationJobNotifyPublishConnection = {
   }
 }
 
+/**
+ * An owner's AI credit ran low or out. One job per channel, so retrying a
+ * failed email never repeats the push. Sent to the wallet owner whatever their
+ * member settings; `workspaceId` is where the crossing call ran and only
+ * serves the frozen-workspace guard and the language.
+ */
+export type NotificationJobNotifyAiCredit = {
+  type: typeof NotificationJobAction.notifyAiCredit
+  data: {
+    workspaceId: string
+    ownerId: string
+    alert: AiCreditAlert
+    channel: AiCreditAlertChannel
+  }
+}
+
 /** The jobs about a conversation — every one but a new order. */
 export type NotificationJobConversation =
   | NotificationJobNotifyIncomingMessage
@@ -155,6 +181,7 @@ export type NotificationJobData =
   | NotificationJobConversation
   | NotificationJobNotifyNewOrder
   | NotificationJobNotifyPublishConnection
+  | NotificationJobNotifyAiCredit
   | NotificationJobPost
   | NotificationJobPostApproval
 

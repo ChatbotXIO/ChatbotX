@@ -49,6 +49,8 @@ See `docs/request-workflow.md` for the sequence diagram.
   round-trip an agent's own outbound reply back as an "incoming" message.
   Optional because most channels have no way to identify the sending user.
 
+- `notifyAiCredit` → the wallet owner only; see "AI credit alerts" below.
+
 ## Content localization
 
 `buildNotificationContent` (`apps/worker/src/notification/lib/build-notification-content.ts`)
@@ -88,3 +90,28 @@ A third post-related member notification type. `announcePublishConnectionAttenti
 needs reauth, a publishing permission is missing, or the destination is paused
 by the circuit breaker; `notifyPublishConnection` sends to members with the type
 on and the Posts (`broadcast`) permission. See `docs/posts.md`.
+
+## AI credit alerts (`notifyAiCredit`)
+
+The wallet owner is told when a debit takes their AI credit balance (monthly
+plus lifetime) from 500 or more to below 500 (`low`), or to zero or less
+(`exhausted`). One debit raises one alert at most. Not a member setting: it
+always goes to the owner.
+
+- **Trigger:** `settle()` (`packages/business/src/ai-platform/charge-service.ts`)
+  calls `announceAiCreditDebit` (`credit-alert.ts`) after the debit committed,
+  without waiting for it, so the alert itself never slows or fails a debit. With
+  the queue down the alert may be lost. Credit lost without spending (an expired top-up, a
+  refund, a lost plan) does not pass through `settle()` and raises no alert.
+- **Once per 24 hours:** each owner, alert and channel holds a `SET NX` claim
+  (`ai-credit-alert:<alert>:<channel>:<ownerId>`). Push and email are separate
+  jobs, so retrying one never repeats the other. The claim is given back only
+  when queueing fails or the job's last attempt fails.
+- **Retries:** 8 attempts with exponential backoff from 30 seconds, about an
+  hour in all, so a short SMTP or Expo outage does not lose the alert.
+- **Email sender:** `resolveTenantSmtp` picks the SMTP by the recipient's
+  `User.tenantId`. The root tenant uses the platform SMTP. A reseller's customer
+  is emailed only through the SMTP credential the reseller entered, under the
+  reseller's name, logo and active custom domain; with no such credential or no
+  active domain they get the push only. No part of that email falls back to the
+  platform's name, logo or address.

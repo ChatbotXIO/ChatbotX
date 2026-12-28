@@ -9,6 +9,7 @@ import type { PlatformAiBilling, PlatformAiGrant } from "./types"
 
 export * from "./catalog"
 export * from "./charge-service"
+export { LOW_AI_CREDIT_THRESHOLD, releaseAiCreditAlert } from "./credit-alert"
 export { aiPlatformCreditService } from "./credit-service"
 export * from "./pricing"
 export * from "./types"
