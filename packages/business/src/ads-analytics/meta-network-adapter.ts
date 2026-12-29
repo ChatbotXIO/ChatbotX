@@ -3,8 +3,20 @@ import type {
   FacebookReportingCampaignInsight,
 } from "@chatbotx.io/integration-facebook-ads"
 import { z } from "zod"
+import {
+  readMetaEntityLive,
+  updateMetaEntity,
+} from "../ads-entity-management/meta-entity-change"
+import {
+  deleteMetaEntity,
+  duplicateMetaEntity,
+} from "../ads-entity-management/meta-entity-structure"
 import { readMetaRecommendations } from "../ads-entity-management/meta-recommendations"
-import { updateMetaEntityStatus } from "../ads-entity-management/meta-status"
+import {
+  metaInventoryStatusFields,
+  readMetaEntityStatuses,
+  updateMetaEntityStatus,
+} from "../ads-entity-management/meta-status"
 import { logger } from "../logger"
 import { serveAdReportSnapshot } from "./ad-performance-report"
 import {
@@ -611,5 +623,12 @@ export const metaReportingAdapter = {
   capabilities: META_CAPABILITIES,
   readLevel: readMetaNetworkLevel,
   updateEntityStatus: updateMetaEntityStatus,
+  updateEntity: updateMetaEntity,
+  readEntityLive: readMetaEntityLive,
+  isLiveReadComplete: true,
+  deleteEntity: deleteMetaEntity,
+  duplicateEntity: duplicateMetaEntity,
+  readEntityStatuses: readMetaEntityStatuses,
+  inventoryStatusFields: metaInventoryStatusFields,
   readRecommendations: readMetaRecommendations,
 } as const satisfies AdsReportingAdapter<typeof readMetaNetworkLevel>

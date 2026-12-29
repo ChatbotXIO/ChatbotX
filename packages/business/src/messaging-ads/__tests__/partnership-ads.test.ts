@@ -132,6 +132,14 @@ function answerGraph(overrides: Record<string, unknown> = {}) {
   })
 }
 
+/** An ad account Meta lets run ads (status 1, a payment method, the user may advertise). */
+const readyAccount = {
+  currency: "USD",
+  accountStatus: 1,
+  hasPaymentMethod: true,
+  userTasks: ["ADVERTISE", "ANALYZE"],
+}
+
 const calledActions = () => mocks.runAction.mock.calls.map(([action]) => action)
 
 const missingPermission = () =>
@@ -140,6 +148,7 @@ const missingPermission = () =>
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.buildMessagingAdsContext.mockResolvedValue(ctx)
+  mocks.getAdAccountDetails.mockResolvedValue(readyAccount)
   mocks.resolveInstagramAdAssets.mockResolvedValue({
     pageId: "pg_1",
     instagramActorId: "ig_1",
@@ -518,7 +527,7 @@ describe("partnershipAdService.createDraft — budget in the account currency", 
     ["JPY", "500", 500],
   ])("%s %s is %i minor units, stored and sent to Meta", async (currency, amount, minor) => {
     answerGraph()
-    mocks.getAdAccountDetails.mockResolvedValue({ currency })
+    mocks.getAdAccountDetails.mockResolvedValue({ ...readyAccount, currency })
 
     await partnershipAdService.createDraft(withAmount(amount))
 
@@ -530,17 +539,92 @@ describe("partnershipAdService.createDraft — budget in the account currency", 
         }),
       }),
     )
-    expect(mocks.getAdAccountDetails).toHaveBeenCalledWith({
+    // The currency comes from the cached details; readiness reads fresh.
+    const account = {
       workspaceId: "ws_1",
       channel: "instagram",
       integrationId: "ig_row_1",
       adAccountId: "act_9",
+    }
+    expect(mocks.getAdAccountDetails.mock.calls).toEqual([
+      [account],
+      [{ ...account, forceRefresh: true }],
+    ])
+  })
+
+  test("a repeat of an ad already made needs no fresh Meta read, even when Meta is down", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockImplementation(
+      (read: { forceRefresh?: boolean }) =>
+        read.forceRefresh
+          ? Promise.reject(new FacebookAdsException("unavailable", 503, 2))
+          : Promise.resolve({ ...readyAccount, currency: "USD" }),
+    )
+    const done = record({
+      createState: "adCreated",
+      metaAdId: "ad_1",
+      partnershipInput: {
+        adAccountId: "act_9",
+        contentId: input.contentId,
+        campaign: input.campaign,
+        adSet: {
+          targeting: input.adSet.targeting,
+          dailyBudgetMinorUnits: 1000,
+        },
+      },
     })
+    mocks.findByIdempotencyKey.mockResolvedValue(done)
+
+    const result = await partnershipAdService.createDraft({
+      ...withAmount("10"),
+      idempotencyKey: "key-1",
+    })
+
+    expect(result).toBe(done)
+    expect(mocks.getAdAccountDetails).not.toHaveBeenCalledWith(
+      expect.objectContaining({ forceRefresh: true }),
+    )
+  })
+
+  test("resuming a failed ad reads the account fresh once", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({
+      ...readyAccount,
+      currency: "USD",
+    })
+    const failed = record({
+      createState: "failed",
+      metaCampaignId: "camp_1",
+      partnershipInput: {
+        adAccountId: "act_9",
+        contentId: input.contentId,
+        campaign: input.campaign,
+        adSet: {
+          targeting: input.adSet.targeting,
+          dailyBudgetMinorUnits: 1000,
+        },
+      },
+    })
+    mocks.findByIdempotencyKey.mockResolvedValue(failed)
+    mocks.claimForRetry.mockResolvedValue(failed)
+
+    await partnershipAdService.createDraft({
+      ...withAmount("10"),
+      idempotencyKey: "key-1",
+    })
+
+    const freshReads = mocks.getAdAccountDetails.mock.calls.filter(
+      ([read]) => read.forceRefresh,
+    )
+    expect(freshReads).toHaveLength(1)
   })
 
   test("the amount wins over the minor units when both are sent", async () => {
     answerGraph()
-    mocks.getAdAccountDetails.mockResolvedValue({ currency: "USD" })
+    mocks.getAdAccountDetails.mockResolvedValue({
+      ...readyAccount,
+      currency: "USD",
+    })
 
     await partnershipAdService.createDraft({
       ...input,
@@ -556,12 +640,19 @@ describe("partnershipAdService.createDraft — budget in the account currency", 
     await partnershipAdService.createDraft(input)
 
     expect(budgetSentToMeta()).toBe(2000)
-    expect(mocks.getAdAccountDetails).not.toHaveBeenCalled()
+    // Only the readiness check reads the account (fresh); the currency read of `resolveBudget` is skipped.
+    expect(mocks.getAdAccountDetails).toHaveBeenCalledTimes(1)
+    expect(mocks.getAdAccountDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ forceRefresh: true }),
+    )
   })
 
   test("refuses decimals the currency does not have, before anything is created", async () => {
     answerGraph()
-    mocks.getAdAccountDetails.mockResolvedValue({ currency: "VND" })
+    mocks.getAdAccountDetails.mockResolvedValue({
+      ...readyAccount,
+      currency: "VND",
+    })
 
     await expect(
       partnershipAdService.createDraft(withAmount("50000.5")),
@@ -571,7 +662,10 @@ describe("partnershipAdService.createDraft — budget in the account currency", 
 
   test("a repeat of the same amount matches the stored request", async () => {
     answerGraph()
-    mocks.getAdAccountDetails.mockResolvedValue({ currency: "USD" })
+    mocks.getAdAccountDetails.mockResolvedValue({
+      ...readyAccount,
+      currency: "USD",
+    })
     mocks.findByIdempotencyKey.mockResolvedValue(
       record({
         createState: "adCreated",
@@ -726,5 +820,65 @@ describe("partnership permission pre-check", () => {
     ).rejects.toMatchObject(reconnect)
     expect(mocks.claimForRetry).not.toHaveBeenCalled()
     expect(calledActions()).toEqual(["listGrantedPermissions"])
+  })
+})
+
+describe("partnership ad account readiness", () => {
+  const notReady = { code: "adAccountNotReady", httpStatusCode: 422 }
+  const noPayment = { ...readyAccount, hasPaymentMethod: false }
+
+  test("createDraft refuses an account without a payment method before storing or creating anything on Meta", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue(noPayment)
+
+    await expect(partnershipAdService.createDraft(input)).rejects.toMatchObject(
+      { ...notReady, data: { reason: "noPaymentMethod" } },
+    )
+    expect(mocks.createPartnership).not.toHaveBeenCalled()
+    expect(mocks.updateCreateProgress).not.toHaveBeenCalled()
+    expect(calledActions()).not.toContain("createMessagingCampaign")
+  })
+
+  test("a resumed create is refused before it claims the failed row", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue(noPayment)
+    mocks.findByIdempotencyKey.mockResolvedValue(
+      record({ createState: "failed" }),
+    )
+
+    await expect(
+      partnershipAdService.createDraft({ ...input, idempotencyKey: "key-1" }),
+    ).rejects.toMatchObject(notReady)
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
+  })
+
+  test("retry is refused before it claims the failed row", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue({
+      ...readyAccount,
+      accountStatus: 3,
+    })
+
+    await expect(
+      partnershipAdService.retry(record({ createState: "failed" }) as never),
+    ).rejects.toMatchObject({ ...notReady, data: { reason: "unsettled" } })
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(calledActions()).toEqual(["listGrantedPermissions"])
+  })
+
+  test("an idempotent replay of an ad that already exists does not read the account", async () => {
+    answerGraph()
+    mocks.getAdAccountDetails.mockResolvedValue(noPayment)
+    mocks.findByIdempotencyKey.mockResolvedValue(
+      record({ createState: "adCreated" }),
+    )
+
+    await partnershipAdService.createDraft({
+      ...input,
+      idempotencyKey: "key-1",
+    })
+
+    expect(mocks.getAdAccountDetails).not.toHaveBeenCalled()
   })
 })

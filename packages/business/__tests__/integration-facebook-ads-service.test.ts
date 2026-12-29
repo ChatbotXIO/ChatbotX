@@ -10,6 +10,11 @@ const mocks = vi.hoisted(() => ({
   audit: vi.fn(),
   markInvalidIfUnchanged: vi.fn(),
   invalidateCacheTags: vi.fn(),
+  markAccountsDue: vi.fn(),
+}))
+
+vi.mock("../src/ads-attention/health-due", () => ({
+  markAuthorizationAccountsDue: mocks.markAccountsDue,
 }))
 
 vi.mock("../src/ads-sync/rediscovery", () => ({
@@ -153,6 +158,12 @@ describe("integrationFacebookAdsService.markInvalidIfUnchanged", () => {
       "fb-ads:lists:ws-1",
       "fb-ads:insights:ws-1",
     ])
+    // Its ad accounts are checked at the next health scan (reconnect, with no sync running).
+    expect(mocks.markAccountsDue).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      authorizationKind: "facebookAdsWorkspace",
+      authorizationId: "fb-1",
+    })
   })
 
   test("keeps the caches when the auth changed in the meantime (reconnect won)", async () => {
@@ -161,5 +172,6 @@ describe("integrationFacebookAdsService.markInvalidIfUnchanged", () => {
     await integrationFacebookAdsService.markInvalidIfUnchanged(input)
 
     expect(mocks.invalidateCacheTags).not.toHaveBeenCalled()
+    expect(mocks.markAccountsDue).not.toHaveBeenCalled()
   })
 })

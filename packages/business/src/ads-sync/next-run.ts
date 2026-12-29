@@ -1,4 +1,4 @@
-import { type CadenceMinutes, getJitterMinutes } from "./cost-model"
+import { getJitterMinutes } from "./cost-model"
 import type { ReadFailure } from "./types"
 
 const MINUTE_MS = 60_000
@@ -42,9 +42,6 @@ export const getNextSyncAfterSuccess = (input: {
     : new Date(
         input.now.getTime() +
           (input.cadenceMinutes +
-            getJitterMinutes(
-              input.accountId,
-              input.cadenceMinutes as CadenceMinutes,
-            )) *
+            getJitterMinutes(input.accountId, input.cadenceMinutes)) *
             MINUTE_MS,
       )

@@ -225,6 +225,147 @@ export type FacebookReportingAdSetInsight = z.infer<
   typeof facebookReportingAdSetInsightSchema
 >
 
+const DECIMAL_TEXT = /^-?\d+(\.\d+)?$/
+
+/**
+ * A number Meta sent as an exact decimal, kept as the text it came in (money
+ * and fractions never go through a float); `null` when it is not sent. Text
+ * that is not a plain decimal is a malformed answer, not a value.
+ */
+function toDecimalText(value: string | number | undefined): string | null {
+  if (value === undefined || value === "") {
+    return null
+  }
+  const text = String(value)
+  if (!DECIMAL_TEXT.test(text)) {
+    throw new Error("Meta insights sent a number that is not a plain decimal")
+  }
+  return text
+}
+
+/** Decimal counterpart of `findActionValue`: the exact text of one `action_type`, `null` when Meta sends no such entry. */
+function findActionDecimal(
+  actions: GraphInsightAction[] | undefined,
+  actionType: string,
+): string | null {
+  return toDecimalText(
+    actions?.find((action) => action.action_type === actionType)?.value,
+  )
+}
+
+const insightNumberField = z.union([z.string(), z.number()]).optional()
+
+/** `00:00:00 - 00:59:59` is hour 0: the label of `hourly_stats_aggregated_by_advertiser_time_zone` (docs only, not checked on a real account). */
+const HOURLY_LABEL = /^(\d{2}):00:00 - \1:59:59$/
+
+function toLocalHour(label: string | undefined): number | null {
+  const hour =
+    label === undefined ? Number.NaN : Number(HOURLY_LABEL.exec(label)?.[1])
+  return Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : null
+}
+
+/**
+ * A row of the sync's ad-level insights read (`time_increment=1`, optionally
+ * the hourly breakdown). Unlike the reporting rows, nothing Meta did not send
+ * becomes 0: it stays `null`, and spend, fractions and values stay exact text.
+ */
+export const facebookSyncInsightRowSchema = z
+  .object({
+    ad_id: z.string().trim().min(1),
+    date_start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    hourly_stats_aggregated_by_advertiser_time_zone: z.string().optional(),
+    spend: insightNumberField,
+    impressions: nullableNumericInsightField,
+    clicks: nullableNumericInsightField,
+    inline_link_clicks: nullableNumericInsightField,
+    reach: nullableNumericInsightField,
+    frequency: insightNumberField,
+    actions: z.array(graphInsightActionSchema).optional(),
+    action_values: z.array(graphInsightActionSchema).optional(),
+  })
+  .transform((row) => ({
+    adId: row.ad_id,
+    localDate: row.date_start,
+    localHour: toLocalHour(row.hourly_stats_aggregated_by_advertiser_time_zone),
+    spend: toDecimalText(row.spend),
+    impressions: row.impressions,
+    clicksAll: row.clicks,
+    linkClicks: row.inline_link_clicks,
+    reach: row.reach,
+    frequency: toDecimalText(row.frequency),
+    conversationsStarted: findActionDecimal(
+      row.actions,
+      MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+    ),
+    newMessagingConversations: findActionDecimal(
+      row.actions,
+      META_REPORTING_ACTION_TYPES.newMessagingConversations,
+    ),
+    leads: findActionDecimal(row.actions, META_REPORTING_ACTION_TYPES.leads),
+    purchases: findActionDecimal(
+      row.actions,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+    purchaseValue: findActionDecimal(
+      row.action_values,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+    comments: findActionDecimal(
+      row.actions,
+      META_REPORTING_ACTION_TYPES.comments,
+    ),
+  }))
+export type FacebookSyncInsightRow = z.infer<
+  typeof facebookSyncInsightRowSchema
+>
+
+/**
+ * A row of an audience-breakdown read (`breakdowns=...`): the breakdown
+ * value(s) Meta names the row by, then the metrics. Nothing Meta did not send
+ * becomes 0 (`null`); spend stays exact text. Reach is Meta's unique count of
+ * the row, never added to another row's.
+ */
+export const facebookBreakdownInsightSchema = z
+  .object({
+    account_currency: z.string().optional(),
+    age: z.string().optional(),
+    gender: z.string().optional(),
+    country: z.string().optional(),
+    publisher_platform: z.string().optional(),
+    platform_position: z.string().optional(),
+    device_platform: z.string().optional(),
+    spend: insightNumberField,
+    impressions: nullableNumericInsightField,
+    reach: nullableNumericInsightField,
+    clicks: nullableNumericInsightField,
+    actions: z.array(graphInsightActionSchema).optional(),
+  })
+  .transform((row) => ({
+    currency: row.account_currency ?? null,
+    age: row.age ?? null,
+    gender: row.gender ?? null,
+    country: row.country ?? null,
+    publisherPlatform: row.publisher_platform ?? null,
+    platformPosition: row.platform_position ?? null,
+    devicePlatform: row.device_platform ?? null,
+    spend: toDecimalText(row.spend),
+    impressions: row.impressions,
+    reach: row.reach,
+    clicks: row.clicks,
+    conversationsStarted: findActionValue(
+      row.actions,
+      MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
+    ),
+    leads: findActionValue(row.actions, META_REPORTING_ACTION_TYPES.leads),
+    purchases: findActionValue(
+      row.actions,
+      META_REPORTING_ACTION_TYPES.purchases,
+    ),
+  }))
+export type FacebookBreakdownInsight = z.infer<
+  typeof facebookBreakdownInsightSchema
+>
+
 export const facebookAccountInsightSchema = z
   .object(reportingMetricsShape)
   .transform(toReportingMetrics)

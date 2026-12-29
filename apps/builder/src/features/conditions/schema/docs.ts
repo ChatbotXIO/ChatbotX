@@ -10,6 +10,7 @@ import type z from "zod"
 
 const conditionGroups = {
   messages: "Messages (webhooks only)",
+  ads: "Ads (webhooks only)",
   contact: "Contact",
   tag: "Tags",
   conversation: "Conversation",
@@ -490,6 +491,24 @@ export const triggerConditionDocs = {
     details: PIPELINE_DETAILS("pipelineItemPriorityChanged"),
   },
 } as const satisfies Record<TriggerEventType, ConditionDoc>
+
+export const adsAttentionConditionDoc = {
+  title: "Ads attention: opened, resolved",
+  group: "ads",
+  summary:
+    "Sends problems on the workspace's ad accounts, campaigns, ad sets and ads as they open and resolve (items of `ads.listAttention`). At most one per webhook.",
+  details: [
+    {
+      text: "`value.events`: one or more, no repeats:",
+      items: [
+        "`opened` → `attention_opened`: a problem started (for example a rejected ad or an ad account that needs a reconnect).",
+        "`resolved` → `attention_resolved`: that problem was fixed.",
+      ],
+    },
+    "`value.networkScope` / `networks`, `accountScope` / `accounts`, `kindScope` / `kinds`: `all` (empty list, also covers values added later) or `selected` (at least one, unique).",
+    "During a storm (more than 20 openings per ad account in 5 minutes) the rest arrive as one `attention_summary`; list its items with `webhooks.listAttentionSummaryEvents`.",
+  ],
+} as const satisfies ConditionDoc
 
 export const messagesConditionDoc = {
   title: "Messages: received, sent, read, failed",

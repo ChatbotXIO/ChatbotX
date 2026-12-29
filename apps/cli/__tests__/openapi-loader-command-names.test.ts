@@ -131,6 +131,8 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
     const names = [
       pathAndMethodToCommandName("/v1/ads/campaigns", "GET"),
       pathAndMethodToCommandName("/v1/ads/campaigns", "POST"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree", "GET"),
+      pathAndMethodToCommandName("/v1/ads/campaign-tree/explain", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "GET"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules", "POST"),
       pathAndMethodToCommandName("/v1/ads/conversion-rules/{id}", "GET"),
@@ -145,10 +147,52 @@ describe("pathAndMethodToCommandName — operations that used to collide get dis
 
     expect(new Set(names).size).toBe(names.length)
     expect(names).toContain("ads:create-campaign")
+    expect(names).toContain("ads:campaign-tree")
+    expect(names).toContain("ads:campaign-tree-explain")
     expect(names).toContain("ads:create-conversion-rule")
     expect(names).toContain("ads:update-conversion-rule")
     expect(names).toContain("ads:delete-conversion-rule")
     expect(names).toContain("analytics:reset-flow-stats")
+  })
+})
+
+describe("pathAndMethodToCommandName — ads saved views", () => {
+  test("listing, saving and deleting a saved view each get their own command", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/saved-views", "GET"),
+      pathAndMethodToCommandName("/v1/ads/saved-views", "POST"),
+      pathAndMethodToCommandName("/v1/ads/saved-views/{id}", "DELETE"),
+    ]).toEqual([
+      "ads:list-saved-views",
+      "ads:save-view",
+      "ads:delete-saved-view",
+    ])
+  })
+})
+
+describe("pathAndMethodToCommandName — ads changes", () => {
+  test("the change history has its own command, apart from the status switch", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/changes", "GET"),
+      pathAndMethodToCommandName("/v1/ads/entities/status", "PATCH"),
+    ]).toEqual(["ads:changes", "ads:entities-status"])
+  })
+})
+
+describe("pathAndMethodToCommandName — ads network changes", () => {
+  test("what the network reports has its own command, apart from our own change history", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/network-changes", "GET"),
+      pathAndMethodToCommandName("/v1/ads/changes", "GET"),
+    ]).toEqual(["ads:network-changes", "ads:changes"])
+  })
+})
+
+describe("pathAndMethodToCommandName — ads breakdown", () => {
+  test("the audience breakdown has its own command", () => {
+    expect(pathAndMethodToCommandName("/v1/ads/breakdown", "GET")).toBe(
+      "ads:breakdown",
+    )
   })
 })
 
@@ -1216,6 +1260,22 @@ describe("pathAndMethodToCommandName — ads sync", () => {
   })
 })
 
+describe("pathAndMethodToCommandName — ads attention", () => {
+  test("the attention list and the account check are two commands beside the ad account list", () => {
+    const names = [
+      ["/v1/ads/attention", "GET"],
+      ["/v1/ads/ad-accounts/check", "GET"],
+      ["/v1/ads/{channel}/ad-accounts", "GET"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+
+    expect(names).toEqual([
+      "ads:attention",
+      "ads:check-ad-account",
+      "ads:ad-accounts:list",
+    ])
+  })
+})
+
 describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
   test("reading and changing the ad signals are two commands", () => {
     expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(
@@ -1263,6 +1323,11 @@ describe("pathAndMethodToCommandName — webhook deliveries and signing secret",
       "/v1/webhooks/{id}/signing-secret/rotate",
       "webhooks:signing-secret:rotate",
     ],
+    [
+      "GET",
+      "/v1/webhooks/{id}/attention-summaries/{summaryId}/events",
+      "webhooks:attention-summary:events",
+    ],
   ])("%s %s is %s", (method, path, name) => {
     expect(pathAndMethodToCommandName(path, method)).toBe(name)
   })
@@ -1296,6 +1361,91 @@ describe("pathAndMethodToCommandName — Messenger System User token", () => {
         "PUT",
       ),
     ).toBe("messenger-channels:system-user-token:update")
+  })
+})
+
+describe("pathAndMethodToCommandName — ads rename, budget and spend cap", () => {
+  test("each new operation has its own command next to the status switch", () => {
+    expect([
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/preview", "POST"),
+      pathAndMethodToCommandName("/v1/ads/entities/status", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/spend-guard-rails", "GET"),
+      pathAndMethodToCommandName("/v1/ads/spend-guard-rails", "PUT"),
+    ]).toEqual([
+      "ads:entities",
+      "ads:entities-preview",
+      "ads:entities-status",
+      "ads:spend-guard-rails",
+      "ads:spend-guard-rails",
+    ])
+  })
+})
+
+describe("pathAndMethodToCommandName — ads bulk change", () => {
+  test("the bulk change and its preview have their own commands next to the single ones", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/preview", "POST"),
+      pathAndMethodToCommandName("/v1/ads/entities/bulk", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/bulk-preview", "POST"),
+    ]
+
+    expect(names).toEqual([
+      "ads:entities",
+      "ads:entities-preview",
+      "ads:entities-bulk",
+      "ads:entities-bulk-preview",
+    ])
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe("pathAndMethodToCommandName — ads delete, duplicate and hidden advice", () => {
+  test("the delete has its own command (it was derived `ads:entities:delete`-like otherwise); the rest derive their own", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/entities", "PATCH"),
+      pathAndMethodToCommandName("/v1/ads/entities/{id}", "DELETE"),
+      pathAndMethodToCommandName("/v1/ads/entities/delete-preview", "GET"),
+      pathAndMethodToCommandName("/v1/ads/entities/duplicate", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/dismiss", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/restore", "POST"),
+      pathAndMethodToCommandName("/v1/ads/advice/dismissed", "GET"),
+    ]
+
+    expect(names).toEqual([
+      "ads:entities",
+      "ads:delete-entity",
+      "ads:entities-delete-preview",
+      "ads:entities-duplicate",
+      "ads:advice-dismiss",
+      "ads:advice-restore",
+      "ads:advice-dismissed",
+    ])
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe("pathAndMethodToCommandName — ads staged changes and approval policy", () => {
+  test("a resource's read and write share a name (told apart by method, as the spend guard rails are); the decision has its own", () => {
+    const names = [
+      pathAndMethodToCommandName("/v1/ads/staged-changes", "POST"),
+      pathAndMethodToCommandName("/v1/ads/staged-changes", "GET"),
+      pathAndMethodToCommandName(
+        "/v1/ads/staged-changes/{id}/decision",
+        "POST",
+      ),
+      pathAndMethodToCommandName("/v1/ads/approval-policy", "GET"),
+      pathAndMethodToCommandName("/v1/ads/approval-policy", "PUT"),
+    ]
+
+    expect(names).toEqual([
+      "ads:staged-changes",
+      "ads:staged-changes",
+      "ads:staged-changes-decision",
+      "ads:approval-policy",
+      "ads:approval-policy",
+    ])
   })
 })
 

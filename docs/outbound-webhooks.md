@@ -148,7 +148,8 @@ For the API channel, your system reports `read` and `failed` through the deliver
 
 | Operation | Route | CLI |
 |---|---|---|
-| `webhooks.create` / `webhooks.update` | `POST /v1/webhooks`, `PUT /v1/webhooks/{id}` (accept the `messages` condition) | `webhooks create` / `update` |
+| `webhooks.create` / `webhooks.update` | `POST /v1/webhooks`, `PUT /v1/webhooks/{id}` (accept the `messages` and `adsAttention` conditions) | `webhooks create` / `update` |
+| `webhooks.listAttentionSummaryEvents` | `GET /v1/webhooks/{id}/attention-summaries/{summaryId}/events` (`cursor`, `limit` 1 to 100, default 50) | `webhooks attention-summary events` |
 | `webhooks.listDeliveries` | `GET /v1/webhooks/{id}/deliveries` (`status`, `event`, `cursor`, `limit` 1 to 100, default 50) | `webhooks deliveries list` |
 | `webhooks.getDelivery` | `GET /v1/webhooks/{id}/deliveries/{deliveryId}` (full-access token: the body holds message content) | `webhooks deliveries get` |
 | `webhooks.resendDelivery` | `POST /v1/webhooks/{id}/deliveries/{deliveryId}/resend` (full-access token) | `webhooks deliveries resend` |
@@ -468,6 +469,68 @@ Webhooks created before message events keep their behaviour, with these changes:
 - Requests go to the address that was validated, so a DNS answer that changes between check and connect cannot reach a private host.
 - A webhook that is disabled (`disabledAt` set) is no longer delivered to.
 
+## Ads attention events (the `adsAttention` condition)
+
+A webhook can also receive the ads that need attention (`ads.listAttention`) as they open and resolve. It subscribes through one condition of type `adsAttention` (at most one per webhook; not a trigger event). Created and changed through `webhooks.create` / `webhooks.update`; the builder shows it read only and keeps it unchanged when the page is saved.
+
+```json
+{
+  "type": "adsAttention",
+  "value": {
+    "events": ["opened", "resolved"],
+    "networkScope": "all", "networks": [],
+    "accountScope": "selected", "accounts": [{ "network": "meta", "adAccountId": "act_123" }],
+    "kindScope": "selected", "kinds": ["rejected", "billingWarning"]
+  }
+}
+```
+
+- Each scope is explicit: `all` covers every value, including networks, ad accounts and kinds added later (its list must be empty); `selected` covers only the listed ones (at least one, unique). Filters intersect: a selected account must be inside the selected networks. At most 500 accounts, each known to the workspace (its inventory or attention state).
+- Recipients are fixed when the transition is written: the webhooks whose active condition selects it at that moment. Editing, removing or adding a condition later never changes who receives an already written transition (a new condition receives no older one); a webhook deleted, turned off or disabled before the hand-off is skipped.
+
+| Event | When |
+|---|---|
+| `attention_opened` | An item opened (or reopened: a new `episode_id`) |
+| `attention_resolved` | An item resolved (same `episode_id` as its opening) |
+| `attention_summary` | A storm window of one ad account ended with transitions that were not sent alone |
+
+```json
+{
+  "schema_version": 1,
+  "event": "attention_opened",
+  "event_id": "attention_opened-701",
+  "occurred_at": "2026-12-26T08:15:00.000Z",
+  "workspace_id": "101",
+  "network": "meta",
+  "ad_account_id": "act_123",
+  "attention": {
+    "id": "501", "episode_id": "601", "subject_key": "ad:1234",
+    "kind": "rejected", "reason_code": "1815694", "item_revision": "42"
+  }
+}
+```
+
+- Allowlist: ids, kinds, codes and times only; never names, provider messages, tokens or funding details. The body is built from the stored transition, so a retry or resend sends the same bytes.
+- Ordering: HTTP arrival order is not guaranteed. Of two events about one item, the higher `item_revision` is newer; a resolution carries its opening's `episode_id`. A resolution is handed off only after its opening.
+- Storms: per webhook and ad account, at most **20 openings are sent alone per 5-minute window** (fixed windows aligned on the database clock, so up to 40 can arrive around a window boundary). Further openings, and `rejected`/`deliveryIssue` openings of campaigns, ad sets and ads while the account has an open `accountUnavailable` or `reconnect` item, become members of one `attention_summary` sent when the window ends; the resolution of a summarized opening joins a summary too. Nothing is dropped: list a summary's transitions (each with the envelope it would have had alone, `reason` `parent`/`limit`/`opening` and the hiding `parentEpisodeId`) with `webhooks.listAttentionSummaryEvents` (`GET /v1/webhooks/{id}/attention-summaries/{summaryId}/events`, CLI `webhooks attention-summary events`), kept 30 days after the summary was sealed.
+
+```json
+{
+  "schema_version": 1, "event": "attention_summary", "event_id": "attention_summary-801",
+  "occurred_at": "2026-12-26T08:20:00.000Z", "workspace_id": "101", "network": "meta", "ad_account_id": "act_123",
+  "summary": {
+    "id": "801", "window_start": "2026-12-26T08:15:00.000Z", "window_end": "2026-12-26T08:20:00.000Z",
+    "member_count": 84,
+    "counts": [{ "kind": "deliveryIssue", "transition": "opened", "reason": "parent", "count": 84 }],
+    "sample_event_ids": ["attention_opened-702"], "truncated": true
+  }
+}
+```
+
+- Delivery, signing, retries, history (3 days) and resend are the ones above. The hand-off runs every 15 seconds (`adsAttentionWebhookDispatch`), so an event leaves within about 15 seconds of the transition, a summary within about 15 seconds of its window's end.
+- Exactly one delivery row per transition and webhook (each transition is handed off once, in one transaction with its deliveries); HTTP delivery stays at least once.
+- Operations: `docs/ads-operations.md` ("Needs attention webhooks").
+
 ## Known limitations
 
 - Head-of-line blocking is limited, not gone: deliveries have their own queue and concurrency (`WEBHOOK_DELIVERY_CONCURRENCY`), so they cannot delay `low` receipts, but all webhooks share those slots. The per-webhook cap (4) stops one webhook from taking every slot; endpoints that answer slowly (up to the 5s timeout) still hold their share. A backlog above the cap is woken as deliveries finish, so a webhook's throughput is cap / endpoint latency; the heartbeat only recovers a stalled chain. While busy, each finished delivery costs one database read of up to 8 rows. Without Redis the cap and the probe drain are off (the sweeper still wakes rows, 200 per run).
@@ -483,3 +546,4 @@ Webhooks created before message events keep their behaviour, with these changes:
 - History is kept 3 days; the window is approximate because storage drops whole chunks. A delivery older than that cannot be listed or resent.
 - If the scheduler is down for more than about a day, live rows that cross into a compressed chunk are not expired and stay pending in history until retention drops them.
 - Not covered: the delivered status, comments in this format, reactions and reviews.
+- Ads attention: a resolution more than 30 days after its summarized opening is sent alone (the summary membership it would follow has been deleted).

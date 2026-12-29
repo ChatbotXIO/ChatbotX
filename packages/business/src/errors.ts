@@ -1,4 +1,5 @@
 import type {
+  AdAccountBlocker,
   ATTACHMENT_UPLOAD_INVALID_CODE,
   AttachmentUploadInvalidReason,
   BroadcastPlanLimitData,
@@ -329,6 +330,17 @@ export const adsReconnectRequiredException = (
     409,
   )
   exception.data = { network }
+  return exception
+}
+
+/** The ad account cannot run a new ad (`data.reason`); thrown before any Meta write, so nothing is half-created. */
+export const adAccountNotReadyException = (reason: AdAccountBlocker) => {
+  const exception = new ChatbotXException(
+    "The ad account cannot run ads right now: fix it in Meta and try again",
+    "adAccountNotReady",
+    422,
+  )
+  exception.data = { reason }
   return exception
 }
 

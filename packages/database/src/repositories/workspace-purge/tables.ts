@@ -36,6 +36,30 @@ export const HEAVY_WORKSPACE_TABLES = [
   // deletes neither.
   "AdsCostEntry",
   "AdsTrackingLink",
+  // Saved Campaigns views have no count cap (shared ones come from the API),
+  // so they drain here in bounded keyset slices instead of the final cascade.
+  "AdsSavedView",
+  // Hidden network advice has no count cap either: drained in bounded slices.
+  "AdsDismissedAdvice",
+  // Staged changes waiting for a second person have no count cap either: drained in bounded slices.
+  "AdsStagedChange",
+  // Write history (Stage 3): changes before the requests they belong to.
+  "AdsChange",
+  "AdsChangeRequest",
+  // Create ledger (Stage 5 PR 1a): commitments and steps before their request.
+  "AdsSpendCommitment",
+  "AdsCreateStep",
+  "AdsCreateRequest",
+  // Attention items, their outbox, pending changes and per-account state
+  // (Stage 2 PR 2): one row per account or object problem, per transition,
+  // per pending verdict and per account; no table points at them. The
+  // webhook storm summaries first: members before their summary (CASCADE).
+  "AdsAttentionWebhookSummaryMember",
+  "AdsAttentionWebhookSummary",
+  "AdsAttentionEvent",
+  "AdsAttentionChange",
+  "AdsAttentionItem",
+  "AdsAttentionAccount",
   // The ad inventory (Stage 2): ads, ad sets, campaigns, then the per-account
   // rows and the accounts; each leads with `workspaceId` and drains child
   // before parent so the final cascade deletes nothing large.
@@ -43,7 +67,10 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdvertisingAdSet",
   "AdvertisingCampaign",
   "AdvertisingSyncJob",
+  // Which days of the stored insights can be trusted: per account, before the account.
+  "AdvertisingInsightCoverage",
   "AdvertisingSyncState",
+  "AdvertisingChangeFeed",
   "AdvertisingAccountAccess",
   "AdvertisingAccount",
   "AdvertisingAuthorizationDiscovery",
@@ -212,6 +239,9 @@ export const WORKSPACE_ANALYTICS_HYPERTABLES = [
   "ConversionEvent",
   // Outbound webhook deliveries (3 days, no FKs, `createdAt` partition key).
   "WebhookDelivery",
+  // Provider insights (daily 25 months, hourly 90 days, no FKs, `bucketStart` partition key).
+  "AdvertisingInsightDaily",
+  "AdvertisingInsightHourly",
 ] as const
 export const NO_FK_WORKSPACE_TABLES = [
   {

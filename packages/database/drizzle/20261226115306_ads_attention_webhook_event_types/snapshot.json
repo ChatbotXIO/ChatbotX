@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8324c8b3-9461-45bc-9e5d-820e564437ea",
+  "prevIds": [
+    "a2f70f36-bda8-474c-8b2c-bc0dad17e173"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "webhookDeliveryEventType"
+      ],
+      "writes": [
+        "s|enum|public.webhookDeliveryEventType"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"webhookDeliveryEventType\"]",
+      "set": {
+        "values": [
+          "message_received",
+          "message_sent",
+          "message_read",
+          "message_failed",
+          "attention_opened",
+          "attention_resolved",
+          "attention_summary"
+        ]
+      }
+    }
+  ]
+}

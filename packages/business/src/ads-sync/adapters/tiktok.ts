@@ -78,7 +78,7 @@ type AdmitRequest = (request: AdmissionRequest) => Promise<AdmissionResult>
  * per-minute gate of `chargeTiktokRequest`, which `admitBulkRead` calls), then
  * sent; a failed answer opens the same throttle gates the report path opens.
  */
-async function sendAdmittedRequest<T>(input: {
+export async function sendAdmittedRequest<T>(input: {
   heartbeat: () => Promise<void>
   admit: AdmitRequest
   access: TiktokAccess
@@ -138,7 +138,7 @@ async function listLostConnections(
   return connectionId ? [{ kind: "tiktokAds", id: connectionId }] : []
 }
 
-async function loadTiktokAccess(
+export async function loadTiktokAccess(
   workspaceId: string,
   credentialId: string,
 ): Promise<
@@ -499,15 +499,26 @@ export const tiktokInventoryAdapter: AdsInventoryAdapter = {
           ...toEntityRow({ ...campaign, currency }),
           // The objective, never the automation type (`campaign_automation_type`).
           objective: campaign.objectiveType,
+          bidStrategy: null,
+          budgetKey: null,
+          isBudgetShared: null,
+          budgetReferenceCount: null,
         }),
       ),
       adSets: adGroups.value.entities.map(
         (adGroup): InventoryAdSetRow => ({
           ...toEntityRow({ ...adGroup, currency }),
           campaignKey: adGroup.campaignId ?? "",
+          bidStrategy: null,
+          bidAmount: null,
         }),
       ),
       ads: toTiktokAdRows(ads.value.entities, smartPlusAdById, currency),
+      // Schedule and bid fields are not read yet: the official Get ad groups page could not be read to confirm their time zone and format.
+      unreadFields: {
+        campaign: ["spendCap", "startAt", "endAt", "bidStrategy"],
+        adSet: ["spendCap", "startAt", "endAt", "bidStrategy", "bidAmount"],
+      },
     }
   },
 }

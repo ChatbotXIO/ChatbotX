@@ -236,6 +236,10 @@ export type AdAccountDetails = {
    * is requested best-effort and may be absent for some accounts/currencies.
    */
   minDailyBudgetMinorUnits?: number
+  /** `funding_source` is present. Absent means no payment method only when `userTasks` says the user may advertise: Meta hides it otherwise. */
+  hasPaymentMethod: boolean
+  /** Meta `user_tasks`: the calling user's tasks on the account (MANAGE, ADVERTISE, ANALYZE, ...). Undefined when Meta did not send it (unknown). */
+  userTasks?: string[]
 }
 
 // ---------------------------------------------------------------------------

@@ -27,6 +27,11 @@ vi.mock("../src/ads-settings/service", () => ({
     getAdAccountSelection: async () => ({ meta: null, tiktok: null }),
   },
 }))
+// The write adapters are loaded with the reader; their inventory write is not part of these tests.
+vi.mock("../src/ads-entity-management/inventory-record", () => ({
+  recordStatusInInventory: vi.fn(),
+  recordFieldsInInventory: vi.fn(),
+}))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
@@ -46,6 +51,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => {
       typeof import("@chatbotx.io/database/repositories")
     >()),
     conversionEventRepository: { findIntegrationsByInboxIds: fakes.inboxes },
+    ...(await import("./helpers/ads-report-harness")).insightReadsModule,
     workspaceRepository: { listTimezones: fakes.workspaceTimezones },
   }
 })
@@ -234,6 +240,8 @@ describe("the adapter", () => {
     expect(adapter.network).toBe("tiktok")
     expect(adapter.capabilities.actions).toEqual({
       status: ["campaign", "adSet", "ad"],
+      budget: ["campaign", "adSet"],
+      copy: ["campaign"],
     })
     expect(adapter.capabilities.columns.reach).toEqual({
       levels: ["campaign", "adSet", "ad"],

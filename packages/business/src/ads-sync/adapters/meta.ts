@@ -7,6 +7,7 @@ import type {
 } from "@chatbotx.io/database/repositories"
 import {
   type AccountAd,
+  type AdsBusinessUseCase,
   type AdsProviderErrorCategory,
   type GraphAttemptControl,
   listAccountAdSets,
@@ -69,7 +70,7 @@ const UNIX_SECONDS_PATTERN = /^\d{9,}$/
  * timestamp, its examples show ISO text: both are read, nothing else (docs
  * only, not checked on a real account).
  */
-const parseMetaTime = (value: string | null): Date | null => {
+export const parseMetaTime = (value: string | null): Date | null => {
   if (!value) {
     return null
   }
@@ -114,6 +115,22 @@ type MetaEntityFields = {
   issues: { code: string | null }[]
 }
 
+/** Account-currency minor units as a decimal string; null when the amount or the currency is unknown. */
+const toMajorAmount = (
+  amountMinor: number | null,
+  currency: string | null,
+): string | null =>
+  amountMinor === null || !currency
+    ? null
+    : toDecimalString(amountMinor, metaCurrencyDecimals(currency))
+
+/** The `effective_status` values that are a review verdict, kept as Meta words; any other status says nothing about review. */
+const META_REVIEW_STATUSES: ReadonlySet<string> = new Set([
+  "PENDING_REVIEW",
+  "DISAPPROVED",
+  "PREAPPROVED",
+])
+
 function toEntityRow(
   entity: MetaEntityFields,
   currency: string | null,
@@ -145,10 +162,18 @@ function toEntityRow(
 const toCampaignRow = (
   campaign: MetaCampaignEntity,
   currency: string | null,
-): InventoryCampaignRow => ({
-  ...toEntityRow(campaign, currency, campaign),
-  objective: null,
-})
+): InventoryCampaignRow => {
+  const entityRow = toEntityRow(campaign, currency, campaign)
+  return {
+    ...entityRow,
+    spendCap: toMajorAmount(campaign.spendCapMinor, currency),
+    objective: null,
+    bidStrategy: campaign.bidStrategy,
+    budgetKey: null,
+    isBudgetShared: null,
+    budgetReferenceCount: null,
+  }
+}
 
 const toAdSetRow = (
   adSet: MetaAdSetEntity,
@@ -158,10 +183,12 @@ const toAdSetRow = (
   campaignKey: adSet.campaignId ?? "",
   startAt: parseMetaTime(adSet.startTime),
   endAt: parseMetaTime(adSet.endTime),
+  bidStrategy: adSet.bidStrategy,
+  bidAmount: toMajorAmount(adSet.bidAmountMinor, currency),
 })
 
-const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => ({
-  ...toEntityRow(
+const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => {
+  const entityRow = toEntityRow(
     {
       id: ad.id,
       name: ad.name ?? null,
@@ -171,12 +198,24 @@ const toAdRow = (ad: AccountAd, currency: string | null): InventoryAdRow => ({
     },
     currency,
     null,
-  ),
-  campaignKey: ad.campaign?.id ?? "",
-  adSetKey: ad.adset?.id ?? "",
-  creativeKey: null,
-  aliasKeys: [],
-})
+  )
+  return {
+    ...entityRow,
+    // Review: Meta's own verdict words, and the reason keys of `ad_review_feedback.global`
+    // (keys only, never the customer-facing text).
+    reviewStatus: META_REVIEW_STATUSES.has(ad.effective_status ?? "")
+      ? (ad.effective_status ?? null)
+      : null,
+    statusReasons: [
+      ...entityRow.statusReasons,
+      ...ad.ad_review_feedback.map((feedback) => `adReview:${feedback.policy}`),
+    ],
+    campaignKey: ad.campaign?.id ?? "",
+    adSetKey: ad.adset?.id ?? "",
+    creativeKey: null,
+    aliasKeys: [],
+  }
+}
 
 type EdgeRead<T> = { data: T[]; truncated: boolean }
 type RefusedRead =
@@ -191,7 +230,7 @@ type AdmittedEdgeRead<T> = RefusedRead | { read: EdgeRead<T> }
  * scheduler, not a hidden loop, decides when to ask again. `refusal()` says
  * why a read stopped.
  */
-function createAttemptControl(input: {
+export function createAttemptControl(input: {
   workspaceId: string
   /** Meta's own limits are per ad account and token we do not see here: our budget is the effective Meta app credential's. */
   credentialId: string
@@ -235,7 +274,7 @@ function createAttemptControl(input: {
 }
 
 /** The Graph sources of an account from the access paths we store: no account-list call is needed. */
-async function listSourceCandidates(
+export async function listSourceCandidates(
   workspaceId: string,
   access: readonly AccountAccess[],
 ): Promise<ReportingSourceRef[]> {
@@ -255,7 +294,8 @@ async function listSourceCandidates(
  * (`shouldStop`), and every physical attempt is admitted by the bulk budget
  * first. A refusal is "later", never a failure.
  */
-async function readEdge<T>(input: {
+export async function readEdge<T>(input: {
+  businessUseCase: AdsBusinessUseCase
   heartbeat: () => Promise<void>
   workspaceId: string
   credentialId: string
@@ -278,7 +318,7 @@ async function readEdge<T>(input: {
     requestScope: input.scope,
   }
   return await readThroughCandidates(readScope, {
-    businessUseCase: "ads_management",
+    businessUseCase: input.businessUseCase,
     read: async (accessToken, shouldStop) => {
       const attemptControl = createAttemptControl(input)
       try {
@@ -315,7 +355,7 @@ const SYNC_CATEGORY_BY_PROVIDER_ERROR: Record<
   providerUnavailable: "transient",
 }
 
-function toReadFailure(
+export function toReadFailure(
   outcome: Exclude<CandidateReadOutcome<unknown>, { status: "ok" }>,
 ): ReadFailure {
   switch (outcome.status) {
@@ -451,6 +491,7 @@ export const metaInventoryAdapter: AdsInventoryAdapter = {
     const candidates = await listSourceCandidates(workspaceId, access)
     const scope = createReportRequestScope()
     const edgeReadInput = {
+      businessUseCase: "ads_management" as const,
       heartbeat,
       workspaceId,
       credentialId,
@@ -506,6 +547,8 @@ export const metaInventoryAdapter: AdsInventoryAdapter = {
       ),
       adSets: adSetRead.data.map((entity) => toAdSetRow(entity, currency)),
       ads: adRead.data.map((entity) => toAdRow(entity, currency)),
+      // A campaign's own start and stop are read-only merges of its ad sets' (Ad Campaign Group reference).
+      unreadFields: { campaign: ["startAt", "endAt"], adSet: [] },
     }
   },
 }

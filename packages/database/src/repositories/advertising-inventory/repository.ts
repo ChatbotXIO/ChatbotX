@@ -6,6 +6,7 @@ import {
   eq,
   gt,
   inArray,
+  isLockTimeoutError,
   notInArray,
   sql,
 } from "../../client"
@@ -15,19 +16,29 @@ import {
   type AdvertisingEntityStatus,
   type AdvertisingNetwork,
   type AdvertisingSyncErrorCategory,
+  type AdvertisingSyncKind,
   type CredentialType,
   ROOT_TENANT_ID,
 } from "../../partials"
 import {
   advertisingAccountAccessModel,
   advertisingAccountModel,
+  advertisingAdModel,
+  advertisingAdSetModel,
   advertisingAuthorizationDiscoveryModel,
+  advertisingCampaignModel,
   advertisingSyncStateModel,
 } from "../../schema"
+import { setLocalLockTimeout } from "../../statement-timeout"
+import { adsAttentionGateRepository } from "../ads-attention/gate"
 import { splitIntoBatches } from "./split-into-batches"
 
 /** Rows per statement; the widest table binds about 30 values a row, far under the 65,535 parameter limit. */
 export const INVENTORY_UPSERT_BATCH_SIZE = 300
+/** Accounts one report-usage stamp touches at most (a hint for the planner, not a full sweep). */
+const REPORT_STAMP_BATCH_SIZE = 200
+/** How long a stamp waits for an account a writer holds before skipping it. */
+const REPORT_STAMP_LOCK_TIMEOUT = "2s"
 /** The tombstone rule: a second complete pass that misses an object must come this long after the first. */
 export const TOMBSTONE_MIN_GAP_MS = 24 * 60 * 60 * 1000
 
@@ -49,13 +60,46 @@ export type InventoryEntityRow = {
 }
 export type InventoryCampaignRow = InventoryEntityRow & {
   objective: string | null
+  /** Meta: the campaign's bid strategy (set with campaign budget optimization). */
+  bidStrategy: string | null
+  /** Google: id of the campaign budget, shared by every campaign that names it. */
+  budgetKey: string | null
+  /** Google: the budget is explicitly shared. Null = the network did not say. */
+  isBudgetShared: boolean | null
+  /** Google: campaigns actively using the budget. */
+  budgetReferenceCount: number | null
 }
-export type InventoryAdSetRow = InventoryEntityRow & { campaignKey: string }
+export type InventoryAdSetRow = InventoryEntityRow & {
+  campaignKey: string
+  /** Meta: the ad set's bid strategy. */
+  bidStrategy: string | null
+  /** Meta: bid cap or target cost in the account currency (decimal, major units). */
+  bidAmount: string | null
+}
 export type InventoryAdRow = InventoryEntityRow & {
   campaignKey: string
   adSetKey: string
   creativeKey: string | null
   aliasKeys: string[]
+}
+
+/**
+ * The fields of a level a network's reader does not read at all (it cannot say
+ * "empty", it does not know). A pass leaves them as stored instead of writing
+ * the NULL its row builder fills in, so a value a mutation result stored stays.
+ * A mutation may write a field only once the network's reader reads it (the PR
+ * that adds the write adds the read): the row's single `observedAt` moves with
+ * every pass, so a result for a field no pass reads could be refused as older.
+ */
+export type InventoryUnreadFields = {
+  campaign: readonly ("spendCap" | "startAt" | "endAt" | "bidStrategy")[]
+  adSet: readonly (
+    | "spendCap"
+    | "startAt"
+    | "endAt"
+    | "bidStrategy"
+    | "bidAmount"
+  )[]
 }
 
 export type AccountUpsert = {
@@ -140,19 +184,13 @@ export const advertisingInventoryRepository = {
     return upsertedAccounts
   },
 
-  /** Access paths seen by a pass are `active`; the rest of that authorization's paths are `lost` (the account may still exist). */
+  /** Access paths seen by a pass are `active`, stamped with its generation (`markUnseenAccessLost` ends the rest afterwards). */
   async syncAccessPaths(
     input: {
       workspaceId: string
       generation: number
       now: Date
       accessByAccountId: ReadonlyMap<string, readonly AccountAccessUpsert[]>
-      /** Authorizations that were read successfully this pass: their unseen paths are lost. */
-      verifiedAuthorizations: readonly {
-        kind: AdvertisingAuthorizationKind
-        id: string
-      }[]
-      network: AdvertisingNetwork
     },
     tx: DatabaseClient = db,
   ) {
@@ -193,6 +231,31 @@ export const advertisingInventoryRepository = {
           },
         })
     }
+  },
+
+  /**
+   * After every seen path was stamped: the paths of these accounts that an
+   * authorization read successfully this pass did NOT list are `lost` (the
+   * account may still exist). One slice of accounts per call, so a discovery
+   * holds a bounded number of account gates per transaction.
+   */
+  async markUnseenAccessLost(
+    input: {
+      workspaceId: string
+      generation: number
+      now: Date
+      advertisingAccountIds: readonly string[]
+      /** Authorizations that were read successfully this pass. */
+      verifiedAuthorizations: readonly {
+        kind: AdvertisingAuthorizationKind
+        id: string
+      }[]
+    },
+    tx: DatabaseClient = db,
+  ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     for (const authorization of input.verifiedAuthorizations) {
       await tx
         .update(advertisingAccountAccessModel)
@@ -200,6 +263,9 @@ export const advertisingInventoryRepository = {
         .where(
           and(
             eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+            inArray(advertisingAccountAccessModel.advertisingAccountId, [
+              ...input.advertisingAccountIds,
+            ]),
             eq(
               advertisingAccountAccessModel.authorizationKind,
               authorization.kind,
@@ -207,13 +273,12 @@ export const advertisingInventoryRepository = {
             eq(advertisingAccountAccessModel.authorizationId, authorization.id),
             sql`${advertisingAccountAccessModel.lastSeenGeneration} < ${input.generation}`,
             eq(advertisingAccountAccessModel.status, "active"),
-            sql`${advertisingAccountAccessModel.advertisingAccountId} IN (SELECT "id" FROM ${advertisingAccountModel} WHERE ${advertisingAccountModel.workspaceId} = ${input.workspaceId} AND ${advertisingAccountModel.network} = ${input.network})`,
           ),
         )
     }
   },
 
-  /** Every access path of an authorization is `lost` (its token is dead): never a deletion of the accounts. */
+  /** Every access path of an authorization to these accounts is `lost` (its token is dead): never a deletion of the accounts. One slice of accounts per call. */
   async markAuthorizationLost(
     input: {
       workspaceId: string
@@ -221,9 +286,13 @@ export const advertisingInventoryRepository = {
       id: string
       errorCategory: AdvertisingSyncErrorCategory
       now: Date
+      advertisingAccountIds: readonly string[]
     },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     await tx
       .update(advertisingAccountAccessModel)
       .set({
@@ -234,21 +303,33 @@ export const advertisingInventoryRepository = {
       .where(
         and(
           eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+          inArray(advertisingAccountAccessModel.advertisingAccountId, [
+            ...input.advertisingAccountIds,
+          ]),
           eq(advertisingAccountAccessModel.authorizationKind, input.kind),
           eq(advertisingAccountAccessModel.authorizationId, input.id),
         ),
       )
   },
 
-  /** Accounts with no active access path (and not deleted) are `accessLost`; ones with a path again return to `active`. */
+  /** Of these accounts, ones with no active access path (and not deleted) are `accessLost`; ones with a path again return to `active`. One slice per call. */
   async reconcileAccessLifecycle(
-    input: { workspaceId: string; network: AdvertisingNetwork; now: Date },
+    input: {
+      workspaceId: string
+      network: AdvertisingNetwork
+      now: Date
+      advertisingAccountIds: readonly string[]
+    },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     const hasActiveAccessCondition = sql`EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} a WHERE a."advertisingAccountId" = ${advertisingAccountModel.id} AND a."status" = 'active')`
     const networkAccountsCondition = and(
       eq(advertisingAccountModel.workspaceId, input.workspaceId),
       eq(advertisingAccountModel.network, input.network),
+      inArray(advertisingAccountModel.id, [...input.advertisingAccountIds]),
     )
     await tx
       .update(advertisingAccountModel)
@@ -374,6 +455,78 @@ export const advertisingInventoryRepository = {
       .limit(input.limit + 1)
   },
 
+  /**
+   * The name our synced copy holds now for objects named by their network,
+   * level and key, with their ad account's currency (one query per level, at
+   * most the keys given). Keyed `network:level:key`; an object we do not hold
+   * is absent.
+   */
+  async findObjectLabels(
+    input: {
+      workspaceId: string
+      objects: readonly {
+        network: AdvertisingNetwork
+        level: "campaign" | "adSet" | "ad"
+        key: string
+      }[]
+    },
+    tx: DatabaseClient = db,
+  ): Promise<Map<string, { name: string | null; currency: string | null }>> {
+    const labels = new Map<
+      string,
+      { name: string | null; currency: string | null }
+    >()
+    const targets = {
+      campaign: {
+        table: advertisingCampaignModel,
+        keyColumn: advertisingCampaignModel.campaignKey,
+      },
+      adSet: {
+        table: advertisingAdSetModel,
+        keyColumn: advertisingAdSetModel.adSetKey,
+      },
+      ad: { table: advertisingAdModel, keyColumn: advertisingAdModel.adKey },
+    } as const
+    for (const level of ["campaign", "adSet", "ad"] as const) {
+      const keys = [
+        ...new Set(
+          input.objects
+            .filter((object) => object.level === level)
+            .map((object) => object.key),
+        ),
+      ]
+      if (keys.length === 0) {
+        continue
+      }
+      const { table, keyColumn } = targets[level]
+      const rows = await tx
+        .select({
+          network: advertisingAccountModel.network,
+          key: keyColumn,
+          name: table.name,
+          currency: advertisingAccountModel.currency,
+        })
+        .from(table)
+        .innerJoin(
+          advertisingAccountModel,
+          eq(advertisingAccountModel.id, table.advertisingAccountId),
+        )
+        .where(
+          and(
+            eq(table.workspaceId, input.workspaceId),
+            inArray(keyColumn, keys),
+          ),
+        )
+      for (const row of rows) {
+        labels.set(`${row.network}:${level}:${row.key}`, {
+          name: row.name,
+          currency: row.currency,
+        })
+      }
+    }
+    return labels
+  },
+
   async findAccount(
     input: { workspaceId: string; id: string },
     tx: DatabaseClient = db,
@@ -429,6 +582,93 @@ export const advertisingInventoryRepository = {
       )
   },
 
+  /**
+   * What the stored access paths of one authorization say: whether any is
+   * active, and whether any was lost because the authorization must be
+   * reconnected. Read through the workspace's access index (a workspace has
+   * few paths per authorization kind).
+   */
+  async findAuthorizationAccessEvidence(
+    input: {
+      workspaceId: string
+      authorizationKind: AdvertisingAuthorizationKind
+      authorizationId: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<{ hasActivePath: boolean; hasReconnectRequiredPath: boolean }> {
+    const pathCondition = sql`${advertisingAccountAccessModel.workspaceId} = ${input.workspaceId} AND ${advertisingAccountAccessModel.authorizationKind} = ${input.authorizationKind} AND ${advertisingAccountAccessModel.authorizationId} = ${input.authorizationId}`
+    const result = await tx.execute<{
+      hasActivePath: boolean
+      hasReconnectRequiredPath: boolean
+    }>(sql`
+      SELECT
+        EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} WHERE ${pathCondition} AND ${advertisingAccountAccessModel.status} = 'active') AS "hasActivePath",
+        EXISTS (SELECT 1 FROM ${advertisingAccountAccessModel} WHERE ${pathCondition} AND ${advertisingAccountAccessModel.status} = 'lost' AND ${advertisingAccountAccessModel.lastErrorCategory} = 'reconnectRequired') AS "hasReconnectRequiredPath"
+    `)
+    const [row] = result.rows
+    return {
+      hasActivePath: row?.hasActivePath === true,
+      hasReconnectRequiredPath: row?.hasReconnectRequiredPath === true,
+    }
+  },
+
+  /**
+   * The ad accounts reached through one authorization (any status of their
+   * path), or through every authorization of one kind when no id is given,
+   * a page at a time by account id (keyset over the workspace's access index).
+   */
+  async listAuthorizationAccountKeys(
+    input: {
+      workspaceId: string
+      authorizationKind: AdvertisingAuthorizationKind
+      authorizationId: string | null
+      afterAccountId: string | null
+      limit: number
+    },
+    tx: DatabaseClient = db,
+  ): Promise<
+    {
+      accountId: string
+      network: AdvertisingNetwork
+      accountKey: string
+    }[]
+  > {
+    return await tx
+      .selectDistinct({
+        accountId: advertisingAccountModel.id,
+        network: advertisingAccountModel.network,
+        accountKey: advertisingAccountModel.accountKey,
+      })
+      .from(advertisingAccountAccessModel)
+      .innerJoin(
+        advertisingAccountModel,
+        eq(
+          advertisingAccountModel.id,
+          advertisingAccountAccessModel.advertisingAccountId,
+        ),
+      )
+      .where(
+        and(
+          eq(advertisingAccountAccessModel.workspaceId, input.workspaceId),
+          eq(
+            advertisingAccountAccessModel.authorizationKind,
+            input.authorizationKind,
+          ),
+          input.authorizationId === null
+            ? undefined
+            : eq(
+                advertisingAccountAccessModel.authorizationId,
+                input.authorizationId,
+              ),
+          input.afterAccountId === null
+            ? undefined
+            : gt(advertisingAccountModel.id, input.afterAccountId),
+        ),
+      )
+      .orderBy(asc(advertisingAccountModel.id))
+      .limit(input.limit)
+  },
+
   /** The highest discovery generation of a network (the next pass uses it + 1). */
   async getNextDiscoveryGeneration(
     input: { workspaceId: string; network: AdvertisingNetwork },
@@ -451,19 +691,28 @@ export const advertisingInventoryRepository = {
     return (row?.maxGeneration ?? 0) + 1
   },
 
-  /** Waiting rows of accounts that no longer sync (over the cap, left out, access lost) stop being due; a running pass is left to end. */
+  /** Of these accounts, the waiting rows of ones that no longer sync (left out, access lost) stop being due; a running pass is left to end. One slice per call. */
   async parkSyncStatesExcept(
-    input: { workspaceId: string; keepAccountIds: readonly string[] },
+    input: {
+      workspaceId: string
+      advertisingAccountIds: readonly string[]
+      keepAccountIds: readonly string[]
+    },
     tx: DatabaseClient = db,
   ) {
+    if (input.advertisingAccountIds.length === 0) {
+      return
+    }
     await tx
       .update(advertisingSyncStateModel)
       .set({ cadenceMinutes: null, nextSyncAt: null })
       .where(
         and(
           eq(advertisingSyncStateModel.workspaceId, input.workspaceId),
-          eq(advertisingSyncStateModel.kind, "inventory"),
           inArray(advertisingSyncStateModel.status, ["idle", "queued"]),
+          inArray(advertisingSyncStateModel.advertisingAccountId, [
+            ...input.advertisingAccountIds,
+          ]),
           input.keepAccountIds.length === 0
             ? undefined
             : notInArray(
@@ -474,9 +723,61 @@ export const advertisingInventoryRepository = {
       )
   },
 
+  /**
+   * Every ad of an account that has other ids a fact can carry (TikTok creative
+   * ids of an Upgraded Smart+ ad), tombstoned ads included (history keeps its
+   * mapping): the insight read folds those ids into the ad's own key.
+   */
+  async listAdAliases(
+    input: { workspaceId: string; advertisingAccountId: string },
+    tx: DatabaseClient = db,
+  ): Promise<{ adKey: string; aliasKeys: string[] }[]> {
+    return await tx
+      .select({
+        adKey: advertisingAdModel.adKey,
+        aliasKeys: advertisingAdModel.aliasKeys,
+      })
+      .from(advertisingAdModel)
+      .where(
+        and(
+          eq(advertisingAdModel.workspaceId, input.workspaceId),
+          eq(
+            advertisingAdModel.advertisingAccountId,
+            input.advertisingAccountId,
+          ),
+          sql`cardinality(${advertisingAdModel.aliasKeys}) > 0`,
+        ),
+      )
+  },
+
+  /** Stores what a probe learned about an account (e.g. `hourlyInsights`: `available` / `unavailable`), keeping the other keys. */
+  async setAccountCapability(
+    input: {
+      workspaceId: string
+      id: string
+      capability: string
+      value: string
+    },
+    tx: DatabaseClient = db,
+  ) {
+    await tx
+      .update(advertisingAccountModel)
+      .set({
+        capabilities: sql`${advertisingAccountModel.capabilities} || jsonb_build_object(${input.capability}::text, ${input.value}::text)`,
+      })
+      .where(
+        and(
+          eq(advertisingAccountModel.workspaceId, input.workspaceId),
+          eq(advertisingAccountModel.id, input.id),
+        ),
+      )
+  },
+
   async ensureSyncStates(
     input: {
       workspaceId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       states: readonly {
         advertisingAccountId: string
         cadenceMinutes: number | null
@@ -495,7 +796,7 @@ export const advertisingInventoryRepository = {
           batch.map((state) => ({
             workspaceId: input.workspaceId,
             advertisingAccountId: state.advertisingAccountId,
-            kind: "inventory" as const,
+            kind: input.kind ?? "inventory",
             cadenceMinutes: state.cadenceMinutes,
             nextSyncAt: state.cadenceMinutes === null ? null : state.nextSyncAt,
           })),
@@ -516,9 +817,15 @@ export const advertisingInventoryRepository = {
   },
 
   /**
-   * Stamps `lastReportRequestedAt` on the workspace's accounts of a network (all
-   * of them, or one `accountKey`) when the stamp is older than `debounceMs`.
-   * The caller debounces further in memory/Redis: this is the bounded write.
+   * Stamps `lastReportRequestedAt` on one batch of the workspace's accounts of
+   * a network (all of them, or one `accountKey`) whose stamp is older than
+   * `debounceMs`: at most `REPORT_STAMP_BATCH_SIZE`, the oldest stamp first
+   * (never stamped first), so repeated calls reach every account. Each account
+   * is stamped in its own short transaction under its gate (gate before row,
+   * like every account writer; no gate held while waiting for another): a
+   * busy account is waited for up to `REPORT_STAMP_LOCK_TIMEOUT`, then
+   * skipped and returned, for the caller to exclude from its next batch.
+   * `hasMore` = the batch was full, more stale accounts may remain.
    */
   async stampReportRequestedAt(
     input: {
@@ -527,12 +834,19 @@ export const advertisingInventoryRepository = {
       accountKey?: string
       now: Date
       debounceMs: number
+      excludedAccountIds?: readonly string[]
     },
     tx: DatabaseClient = db,
-  ) {
-    await tx
-      .update(advertisingAccountModel)
-      .set({ lastReportRequestedAt: input.now })
+  ): Promise<{ skippedAccountIds: string[]; hasMore: boolean }> {
+    const excludedAccountIds = input.excludedAccountIds ?? []
+    const staleBefore = new Date(input.now.getTime() - input.debounceMs)
+    const isStaleCondition = sql`(${advertisingAccountModel.lastReportRequestedAt} IS NULL OR ${advertisingAccountModel.lastReportRequestedAt} < ${staleBefore})`
+    const staleAccounts = await tx
+      .select({
+        id: advertisingAccountModel.id,
+        accountKey: advertisingAccountModel.accountKey,
+      })
+      .from(advertisingAccountModel)
       .where(
         and(
           eq(advertisingAccountModel.workspaceId, input.workspaceId),
@@ -540,9 +854,54 @@ export const advertisingInventoryRepository = {
           input.accountKey
             ? eq(advertisingAccountModel.accountKey, input.accountKey)
             : undefined,
-          sql`(${advertisingAccountModel.lastReportRequestedAt} IS NULL OR ${advertisingAccountModel.lastReportRequestedAt} < ${new Date(input.now.getTime() - input.debounceMs)})`,
+          excludedAccountIds.length === 0
+            ? undefined
+            : notInArray(advertisingAccountModel.id, [...excludedAccountIds]),
+          isStaleCondition,
         ),
       )
+      .orderBy(
+        sql`${advertisingAccountModel.lastReportRequestedAt} ASC NULLS FIRST`,
+        asc(advertisingAccountModel.accountKey),
+      )
+      .limit(REPORT_STAMP_BATCH_SIZE)
+    const skippedAccountIds: string[] = []
+    for (const account of staleAccounts) {
+      try {
+        await tx.transaction(async (client) => {
+          await setLocalLockTimeout(client, REPORT_STAMP_LOCK_TIMEOUT)
+          await adsAttentionGateRepository.lockAccountGates(
+            [
+              {
+                workspaceId: input.workspaceId,
+                network: input.network,
+                adAccountKey: account.accountKey,
+              },
+            ],
+            client,
+          )
+          await client
+            .update(advertisingAccountModel)
+            .set({ lastReportRequestedAt: input.now })
+            .where(
+              and(
+                eq(advertisingAccountModel.workspaceId, input.workspaceId),
+                eq(advertisingAccountModel.id, account.id),
+                isStaleCondition,
+              ),
+            )
+        })
+      } catch (error) {
+        if (!isLockTimeoutError(error)) {
+          throw error
+        }
+        skippedAccountIds.push(account.id)
+      }
+    }
+    return {
+      skippedAccountIds,
+      hasMore: staleAccounts.length === REPORT_STAMP_BATCH_SIZE,
+    }
   },
 
   /** Accounts the network proved gone (lifecycle `deleted`) and whose tombstone is older than `before`. */

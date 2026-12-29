@@ -20,14 +20,6 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import {
-  SiGoogleads,
-  SiLine,
-  SiMeta,
-  SiTelegram,
-  SiTiktok,
-  SiZalo,
-} from "@icons-pack/react-simple-icons"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import type { AdsDrillTarget } from "../hooks/use-ads-attributed-scope"
@@ -57,6 +49,7 @@ import {
   AdsEntitySelectCell,
   AdsEntityStatusCell,
 } from "./ads-entity-status-cell"
+import { NETWORK_ICONS } from "./ads-network-badge"
 import {
   ColumnHelp,
   MissingValue,
@@ -80,14 +73,6 @@ const NAME_COLUMN_WIDTH =
 
 /** Network cells sit on blue, ours on the page colour (the Beta and Pancake agree). */
 const NETWORK_CELL = "bg-blue-50 dark:bg-blue-950/40"
-const NETWORK_ICONS = {
-  meta: SiMeta,
-  google: SiGoogleads,
-  tiktok: SiTiktok,
-  zalo: SiZalo,
-  line: SiLine,
-  telegram: SiTelegram,
-} as const satisfies Record<ContactActivityAdProvider, unknown>
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 const SORT_ICON = { asc: ArrowUpIcon, desc: ArrowDownIcon } as const
 
@@ -394,6 +379,7 @@ export function AdsAttributedTable({
       (row) =>
         entityControls.canSwitch(row) ||
         entityControls.adviceOf(row).length > 0 ||
+        entityControls.hiddenAdviceOf(row).length > 0 ||
         entityControls.resultOf(row) !== undefined,
     )
       ? entityControls

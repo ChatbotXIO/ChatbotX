@@ -7,7 +7,10 @@ import {
 } from "@chatbotx.io/integration-google-ads"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import { readGoogleRecommendations } from "../ads-entity-management/google-recommendations"
-import { updateGoogleEntityStatus } from "../ads-entity-management/google-status"
+import {
+  readGoogleEntityStatuses,
+  updateGoogleEntityStatus,
+} from "../ads-entity-management/google-status"
 import {
   BUILD_RATE_LIMITED,
   isBuildAllowed,
@@ -447,5 +450,6 @@ export const googleReportingAdapter = {
   capabilities: GOOGLE_CAPABILITIES,
   readLevel: readGoogleNetworkLevel,
   updateEntityStatus: updateGoogleEntityStatus,
+  readEntityStatuses: readGoogleEntityStatuses,
   readRecommendations: readGoogleRecommendations,
 } as const satisfies AdsReportingAdapter<typeof readGoogleNetworkLevel>

@@ -5081,10 +5081,212 @@
       "trackingLinks": "İzləmə linkləri"
     },
     "soon": {
-      "campaigns": "Kampaniyaları, reklam qruplarını və reklamları bir yerdə görün; onları yandırıb söndürün, büdcə və cədvəlləri redaktə edin.",
       "creatives": "Şəkil, video və reklam kreativləri kitabxanası, hər yerləşdirmə üçün önbaxışla.",
       "audiences": "Auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları yaradın.",
       "automationRules": "Göstərici həddi keçəndə reklamları dayandırın və ya büdcəni dəyişin, reklam rədd edildikdə və ya büdcəsi bitdikdə xəbərdarlıq alın."
+    },
+    "campaigns": {
+      "tabsLabel": "Reklam bölmələri",
+      "search": "Ad və ya ID ilə axtar",
+      "caption": "Kampaniyalar, reklam dəstləri və reklamlar",
+      "filters": {
+        "account": "Reklam hesabı",
+        "allAccounts": "Bütün reklam hesabları",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Artıq siyahıda yoxdur"
+      },
+      "unlistedHint": "Reklam şəbəkəsi son sinxronizasiyamızdan bəri bunu artıq siyahıya salmır. Orada arxivlənmiş və ya silinmiş ola bilər.",
+      "cell": {
+        "noneOrNotReported": "Təyin edilməyib və ya reklam şəbəkəsi son sinxronizasiyada bildirməyib.",
+        "perDay": "{amount} / gün",
+        "total": "Cəmi {amount}",
+        "shared": "Ümumi büdcə",
+        "sharedBy": "{count, plural, one {# kampaniya ilə paylaşılır} other {# kampaniya ilə paylaşılır}}",
+        "noEnd": "Bitmə tarixi yoxdur",
+        "until": "{date} tarixinədək",
+        "other": "Digər"
+      },
+      "column": {
+        "name": "Ad",
+        "status": "Status",
+        "budget": "Büdcə",
+        "spendCap": "Xərc limiti",
+        "schedule": "Cədvəl",
+        "bid": "Təklif",
+        "review": "Yoxlama",
+        "lastSynced": "Son sinxronizasiya"
+      },
+      "row": {
+        "expand": "{name} daxilindəkiləri göstər",
+        "collapse": "{name} daxilindəkiləri gizlət",
+        "accessLost": "giriş itirilib",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Bu yüklənə bilmədi.",
+        "showMore": "Daha çox göstər ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Siyahı yüklənə bilmədi",
+        "body": "Bağlantını yoxla və yenidən cəhd et."
+      },
+      "firstSync": {
+        "title": "Reklamların kopyalanır",
+        "body": "Reklam hesablarının ilk sinxronizasiyası hələ bitməyib. Bitəndə kampaniyalar, reklam dəstləri və reklamlar burada görünəcək."
+      },
+      "empty": {
+        "title": "Hələ kampaniya yoxdur",
+        "body": "Reklam hesabı qoş; ilk sinxronizasiyadan sonra onun kampaniyaları, reklam dəstləri və reklamları burada görünəcək.",
+        "action": "Bağlantıları aç"
+      },
+      "attention": "Bəzi reklam hesabları tam sinxronlaşdırılmayıb, ona görə bu siyahı köhnə və ya natamam ola bilər.",
+      "attentionLink": "Sinxronizasiya statusuna bax",
+      "insideNote": "Sətri açmaq, yuxarıdakı filtrlərdən asılı olmayaraq, içindəki hər şeyi göstərir.",
+      "review": {
+        "approved": "Təsdiqləndi",
+        "inReview": "Yoxlanılır",
+        "rejected": "Rədd edildi",
+        "limited": "Məhdudiyyətlərlə təsdiqləndi"
+      },
+      "bid": {
+        "lowestCost": "Ən aşağı xərc",
+        "bidCap": "Təklif limiti",
+        "costCap": "Xərc limiti",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Görünüşlər",
+        "save": "Cari görünüşü saxla…",
+        "shared": "Paylaşılan görünüşlər",
+        "personal": "Mənim görünüşlərim",
+        "showMore": "Daha çox göstər ({total} içindən {shown})",
+        "loadError": "Görünüşlər yüklənmədi. Yenidən cəhd edin.",
+        "saved": "Görünüş saxlanıldı",
+        "renamed": "Görünüşün adı dəyişdirildi",
+        "updated": "Görünüş cari ayarlarla yeniləndi",
+        "deleted": "Görünüş silindi",
+        "ignored": "“{name}” açıldı, lakin bir hissəsi artıq keçərli deyil və tənzimləndi: {parts}.",
+        "accountGone": "{account} reklam hesabı artıq siyahıda yoxdur (əlaqə kəsilib, seçilməyib və ya gizlədilib). Filtri dəyişənə qədər heç nə uyğun gəlmir.",
+        "part": {
+          "level": "səviyyə",
+          "network": "şəbəkə",
+          "adAccountId": "reklam hesabı",
+          "status": "status",
+          "q": "axtarış",
+          "sort": "çeşidləmə",
+          "direction": "çeşidləmə istiqaməti",
+          "columns": "sütunlar"
+        },
+        "columns": {
+          "trigger": "Sütunlar",
+          "label": "Göstərilən sütunlar"
+        },
+        "dialog": {
+          "saveTitle": "Cari görünüşü saxla",
+          "editTitle": "Görünüşü redaktə et",
+          "description": "Görünüş hazırda istifadə etdiyiniz səviyyəni, filtrləri, çeşidləməni və sütunları yadda saxlayır.",
+          "shared": "Reklamları görə bilən hər kəslə paylaş",
+          "sharedHint": "Reklamları idarə edən üzvlər onun adını dəyişə, onu yeniləyə və ya silə bilər.",
+          "personalHint": "Bu görünüşü yalnız siz görürsünüz."
+        },
+        "manage": {
+          "open": "Görünüşləri idarə et…",
+          "title": "Görünüşləri idarə et",
+          "description": "Görünüşlərinizin və dəyişməyə icazəniz olan paylaşılan görünüşlərin adını dəyişin, yeniləyin və ya silin.",
+          "rename": "Redaktə et",
+          "update": "Cari ayarlardan istifadə et",
+          "readOnly": "Bu görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "sharedBadge": "Paylaşılan",
+          "personalBadge": "Şəxsi"
+        },
+        "delete": {
+          "title": "“{name}” silinsin?",
+          "bodyShared": "Reklamları görə bilən hər kəs üçün yox olacaq.",
+          "bodyPersonal": "Görünüş silinəcək. Ekrandakı siyahı olduğu kimi qalır."
+        },
+        "errors": {
+          "nameTaken": "Bu siyahıda eyni adlı görünüş artıq var.",
+          "manageRequired": "Paylaşılan görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "changed": "Kimsə bu arada bu görünüşü dəyişdi. Siyahı yenidən yükləndi: yoxlayıb yenidən cəhd edin.",
+          "notFound": "Bu görünüş artıq mövcud deyil.",
+          "generic": "Görünüş saxlanıla bilmədi. Yenidən cəhd edin."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Niyə işləmir?",
+      "triggerAria": "{name} niyə işləmir?",
+      "title": "Bu niyə işləmir?",
+      "loading": "Səbəblər yüklənir",
+      "listLabel": "Səbəblər, ən vacibi əvvəl",
+      "error": {
+        "title": "Səbəblər yüklənə bilmədi",
+        "body": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "verdict": {
+        "notDelivering": "Göstərilmir. Tapdıqlarımız:",
+        "noReasonFound": "Saxladığımız heç nə onu dayandırmır, ona görə işləyə bilər. İşləmirsə, reklam menecerində yoxlayın."
+      },
+      "asOf": "Reklam hesabınızın son sinxronizasiyasına əsasən, {date}. İndi şəbəkədən heç nə tələb olunmur.",
+      "neverSynced": "Hələ sinxronlaşdırılmayıb.",
+      "severity": {
+        "blocking": "Göstərilməni dayandırır",
+        "warning": "Göstərilməyə təsir edə bilər",
+        "info": "Qeyd"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampaniya: {name}} other {Kampaniya}}",
+        "adSet": "{hasName, select, yes {Reklam dəsti: {name}} other {Reklam dəsti}}",
+        "adGroup": "{hasName, select, yes {Reklam qrupu: {name}} other {Reklam qrupu}}",
+        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
+        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
+      },
+      "detail": {
+        "notStarted": "Başlayır {date}",
+        "ended": "Bitdi {date}"
+      },
+      "reason": {
+        "deleted": "Silinib",
+        "archived": "Arxivləşdirilib",
+        "unlisted": "Şəbəkə artıq siyahıya salmır",
+        "switchedOff": "Söndürülüb",
+        "pausedAbove": "Üstündəki kampaniya və ya reklam dəsti tərəfindən söndürülüb",
+        "childrenOff": "İçindəki hər şey söndürülüb",
+        "rejected": "Yoxlamada rədd edildi",
+        "inReview": "Yoxlamadadır",
+        "partlyApproved": "Yalnız qismən təsdiqlənib",
+        "hasIssues": "Şəbəkə problem bildirir",
+        "billingInfoMissing": "Ödəniş məlumatları çatışmır",
+        "accountDisabled": "Reklam hesabı deaktiv edilib",
+        "accountClosed": "Reklam hesabı bağlanıb",
+        "accessLost": "Reklam hesabına girişi itirdik",
+        "balanceTooLow": "Reklam hesabının balansı çox azdır",
+        "notStarted": "Hələ başlamayıb",
+        "ended": "Bitib",
+        "budgetUsedUp": "Büdcə tükənib",
+        "learning": "Öyrənmə mərhələsindədir",
+        "budgetLimited": "Büdcə göstərilmə tezliyini məhdudlaşdırır",
+        "syncStale": "Surətimiz köhnə ola bilər",
+        "noStoredDetail": "Şəbəkə burada izah edə bilmədiyimiz vəziyyət bildirir"
+      },
+      "action": {
+        "switchOn": "İşləməsini istəyəndə yenidən aktivləşdirin.",
+        "fixReview": "Reklam menecerində açın, yoxlama səbəbini oxuyun, dəyişin və yenidən yoxlamaya göndərin.",
+        "waitReview": "Şəbəkənin yoxlamanı bitirməsini gözləyin.",
+        "details": "Şəbəkənin nə bildirdiyini görmək üçün reklam menecerində açın.",
+        "billing": "Reklam menecerində ödəniş üsulu əlavə edin.",
+        "account": "Şəbəkənin dəstəyi ilə əlaqə saxlayın və ya başqa reklam hesabı istifadə edin.",
+        "balance": "Reklam hesabına vəsait əlavə edin.",
+        "reconnect": "Reklam hesabını Əlaqələr bölməsində yenidən qoşun.",
+        "schedule": "İndi işləməlidirsə, reklam menecerində cədvəli dəyişin.",
+        "budget": "Büdcəni artırın və ya növbəti dövrü gözləyin.",
+        "deleted": "Daha işləyə bilməz. Hələ lazımdırsa, yenisini yaradın.",
+        "archived": "Yenidən işləməsi üçün reklam menecerində bərpa edin.",
+        "unlisted": "Reklam menecerində yoxlayın: arxivləşdirilmiş və ya silinmiş ola bilər.",
+        "learning": "Öyrənərkən böyük dəyişikliklərdən çəkinin.",
+        "sync": "Reklam hesabını yenidən sinxronlaşdırın, sonra yenidən baxın."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",
@@ -5198,7 +5400,10 @@
         "throttled": "Facebook bu reklam hesabına girişi məhdudlaşdırır. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqəyə yenilənəcək.",
         "providerUnavailable": "Facebook-a qoşulmaq mümkün olmadı. {time} tarixli məlumatlar göstərilir; Facebook yenidən əlçatan olduqda yenilənəcək.",
         "rateLimited": "Bu iş sahəsi üçün həddindən artıq hesabat tələb olunub. {time} tarixli məlumatlar göstərilir; təxminən {minutes} dəqiqə sonra yenilənəcək.",
-        "someSourcesNeedReconnect": "{source} yenidən qoşulmalıdır. Yalnız bu bağlantının oxuya bildiyi reklam hesabları daxil edilmir."
+        "someSourcesNeedReconnect": "{source} yenidən qoşulmalıdır. Yalnız bu bağlantının oxuya bildiyi reklam hesabları daxil edilmir.",
+        "insightsDelayed": "Bu rəqəmlər sonuncu dəfə {time} tarixində yenilənib. Sinxronizasiya gecikir, ona görə son günlərin rəqəmləri dəyişə bilər.",
+        "insightsDelayedUnknown": "Bu rəqəmlər hələ dəyişə bilər: son həftələr şəbəkədən hələ tam təkrar oxunmayıb.",
+        "reachUnavailable": "Əhatə və tezlik hazırda oxuna bilmədi. Digər rəqəmlərə təsir etmir."
       },
       "states": {
         "notConnected": {
@@ -5805,7 +6010,11 @@
         "providerRejected": "şəbəkə dəyişikliyi rədd etdi",
         "providerUnavailable": "şəbəkə cavab vermir",
         "writeUnconfirmed": "şəbəkə dəyişikliyi təsdiqləmədi",
-        "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı"
+        "readBackFailed": "yeni statusu yoxlamaq mümkün olmadı",
+        "confirmSpendRequired": "Bu, adi haldan xeyli çox gündəlik xərc yandıracağı üçün işə salınmadı. Əvvəlcə xərci təsdiqləyin.",
+        "aboveMaximum": "Bunu işə salmaq iş sahəsinin icazə verdiyi gündəlik limiti aşacağı üçün işə salınmadı.",
+        "maximumUnverifiable": "Bunun iş sahəsinin gündəlik limitində qalıb-qalmadığını müəyyən edə bilmirik, ona görə işə salınmadı.",
+        "approvalRequired": "ikinci şəxsin təsdiqini tələb edir"
       },
       "bulk": {
         "label": "Seçilmiş sətirlər",
@@ -5826,7 +6035,176 @@
         "title": "Təkmilləşdirmə lazımdır",
         "openInNetwork": "Reklam şəbəkəsində aç",
         "source": "Tövsiyələri reklam şəbəkəsi göndərir, biz yox.",
-        "noText": "Reklam şəbəkəsi bu tövsiyə ilə təsvir göndərməyib."
+        "noText": "Reklam şəbəkəsi bu tövsiyə ilə təsvir göndərməyib.",
+        "hide": "Gizlət",
+        "restore": "Yenidən göstər",
+        "hideFailed": "Yadda saxlamaq alınmadı. Yenidən cəhd edin.",
+        "hiddenTitle": "{count, plural, one {Gizlədilmiş tövsiyə (#)} other {Gizlədilmiş tövsiyələr (#)}}",
+        "labelHidden": "{count, plural, one {Gizlədilmiş tövsiyə} other {Gizlədilmiş tövsiyələr (#)}}",
+        "openHidden": "{name} üçün gizlədilmiş tövsiyələr ({count})"
+      },
+      "bulkEdit": {
+        "action": "Redaktə et",
+        "title": "{count, plural, one {# obyekti} other {# obyekti}} redaktə et",
+        "description": "Hər dəyişiklik əvvəlcə reklam şəbəkəsində yoxlanılır. Tətbiq edənə qədər heç nə göndərilmir.",
+        "operation": "Nə dəyişəcək",
+        "renameOp": "Adı dəyişdir",
+        "findReplaceOp": "Adlarda tap və əvəz et",
+        "budgetOp": "Büdcəni təyin et",
+        "percentOp": "Büdcəni faizlə dəyişdir",
+        "startOp": "Başlama vaxtını sürüşdür",
+        "endOp": "Bitmə vaxtını sürüşdür",
+        "template": "Yeni ad. Cari adın yerinə {token} yazın.",
+        "find": "Tap",
+        "replace": "Bununla əvəz et",
+        "amount": "Yeni büdcə, hər reklam hesabının valyutasında",
+        "percent": "Faiz, -90-dan 1000-ə qədər",
+        "days": "Gün",
+        "hours": "Saat",
+        "shiftHint": "Daha tez etmək üçün mənfi rəqəm istifadə edin.",
+        "check": "Yoxla",
+        "columnName": "Ad",
+        "columnNow": "İndi",
+        "columnNew": "Yeni",
+        "columnNote": "Qeyd",
+        "unchanged": "Artıq bu dəyərdədir",
+        "ready": "{count, plural, one {# dəyişiklik tətbiq üçün hazırdır.} other {# dəyişiklik tətbiq üçün hazırdır.}}",
+        "skipped": "{count, plural, one {# sətir kənarda qalır.} other {# sətir kənarda qalır.}}",
+        "notMeta": "{count, plural, one {Seçilmiş # sətir Meta-da deyil və kənarda qalır.} other {Seçilmiş # sətir Meta-da deyil və kənarda qalır.}}",
+        "confirmSpend": "Bəzi sətirlər xərci cariidən xeyli yuxarı qaldırır. Onları təsdiq edirəm.",
+        "nothing": "Bu sətirlərdən heç biri dəyişdirilə bilməz. Qeydlərə baxın.",
+        "apply": "{count, plural, one {# dəyişikliyi} other {# dəyişikliyi}} tətbiq et",
+        "back": "Geri",
+        "close": "Bağla",
+        "saved": "{count, plural, one {# dəyişiklik yadda saxlanıldı.} other {# dəyişiklik yadda saxlanıldı.}}",
+        "notSaved": "{count, plural, one {# sətir dəyişdirilmədi.} other {# sətir dəyişdirilmədi.}}",
+        "columnResult": "Nəticə",
+        "unverified": "{count, plural, one {# sətir dəyişmiş ola da bilər, olmaya da bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində yoxlayın.} other {# sətir dəyişmiş ola da bilər, olmaya da bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində yoxlayın.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "Sorğu alınmadı. Bağlantını yoxla və yenidən cəhd et.",
+      "menu": {
+        "budget": "Büdcəni dəyiş",
+        "spendCap": "Xərc limiti",
+        "history": "Tarixçə",
+        "bid": "Təklifi dəyiş",
+        "startTime": "Başlama vaxtını dəyiş",
+        "endTime": "Bitmə vaxtını dəyiş"
+      },
+      "rename": {
+        "aria": "{name} adını dəyiş",
+        "label": "{name} üçün yeni ad",
+        "save": "Adı saxla",
+        "cancel": "Ləğv et",
+        "empty": "Ad daxil et."
+      },
+      "dialog": {
+        "budgetTitle": "Büdcəni dəyiş",
+        "spendCapTitle": "Xərc limiti",
+        "description": "{name} · {account}",
+        "currentBudget": "Cari büdcə: {amount} {period}",
+        "currentCap": "Cari xərc limiti: {amount}",
+        "noCap": "Limit yoxdur",
+        "daily": "gündə",
+        "lifetime": "cəmi",
+        "newAmount": "Yeni məbləğ ({currency})",
+        "decimalsHint": "İcazə verilən onluq rəqəm sayı: {decimals}.",
+        "invalidInput": "50 və ya 12.50 kimi sadə ədəd daxil et.",
+        "check": "Yoxla",
+        "setCap": "Limit təyin et",
+        "removeCap": "Limiti sil",
+        "back": "Geri",
+        "apply": "Tətbiq et",
+        "close": "Bağla",
+        "tryAgain": "Yenidən cəhd et",
+        "summaryBudget": "Büdcə ({period}): {current} → {target}",
+        "summaryCap": "Xərc limiti: {current} → {target}",
+        "summaryRemove": "Xərc limiti: {current} → limit yoxdur",
+        "typeToConfirm": "Təsdiqləmək üçün {amount} yaz",
+        "bidTitle": "Təklifi dəyiş",
+        "currentBid": "Cari təklif: {amount}",
+        "summaryBid": "Təklif: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "Bu, cari büdcədən xeyli çoxdur.",
+        "overRatioOfDayAgo": "Bu, 24 saat əvvəlki büdcədən xeyli çoxdur.",
+        "capRemoved": "Limit olmasa, kampaniya ümumi həddi olmadan xərcləyə bilər.",
+        "bidOverRatio": "Bu, cari təklifdən xeyli çoxdur.",
+        "bidOverRatioOfDayAgo": "Bu, 24 saat əvvəlki təklifdən xeyli çoxdur."
+      },
+      "result": {
+        "updated": "Saxlanıldı.",
+        "unchanged": "Dəyişiklik yoxdur: artıq bu dəyərdədir.",
+        "accepted": "Reklam şəbəkəsi dəyişikliyi qəbul etdi. {when} tarixində qüvvəyə minir."
+      },
+      "code": {
+        "invalidId": "Bu obyekt ID-si yanlışdır.",
+        "notFound": "Bu obyekt qoşulmuş reklam hesablarında tapılmadı.",
+        "notConnected": "Heç bir reklam şəbəkəsi qoşulmayıb.",
+        "notSupported": "Bu şəbəkə bu dəyişikliyi hələ edə bilmir.",
+        "inventoryUnavailable": "Reklam hesabı indi oxuna bilmir. Bir az sonra yenidən cəhd et.",
+        "tooSoon": "Bu, bir az əvvəl dəyişdirilib. {seconds} saniyə sonra yenidən cəhd et.",
+        "throttled": "Reklam şəbəkəsi girişi məhdudlaşdırır. Sonra yenidən cəhd et.",
+        "permissionMissing": "Bağlantının bunu dəyişmək üçün icazəsi yoxdur. Yenidən qoş və icazə ver.",
+        "reconnectRequired": "Reklam şəbəkəsini yenidən qoş, sonra yenidən cəhd et.",
+        "providerRejected": "Reklam şəbəkəsi dəyişikliyi rədd etdi.",
+        "providerUnavailable": "Reklam şəbəkəsi cavab vermir. Sonra yenidən cəhd et.",
+        "writeUnconfirmed": "Reklam şəbəkəsi dəyişikliyi təsdiqləmədi.",
+        "readBackFailed": "Dəyişiklik göndərildi, amma yeni dəyəri yoxlamaq mümkün olmadı.",
+        "previewRequired": "Əvvəlcə dəyişikliyi yoxla.",
+        "stale": "Bu arada başqa yerdə dəyişdirilib. Səhifəni yenilə və yenidən cəhd et.",
+        "confirmSpendRequired": "Bu dəyişikliyi təsdiqləmək üçün yeni məbləği yaz.",
+        "aboveMaximum": "Bu, iş sahənin icazə verdiyi ən böyük büdcədən çoxdur.",
+        "maximumUnverifiable": "Bunun iş sahənin icazə verdiyi ən böyük büdcə daxilində qalıb-qalmadığını müəyyən edə bilmirik, ona görə göndərilmədi.",
+        "belowSpendFloor": "Büdcə {minimum} məbləğindən aşağı ola bilməz: şəbəkə artıq xərclənənin ən azı 110%-ni tələb edir.",
+        "invalidAmount": "Bu məbləğ valyuta üçün yanlışdır: ən çox {decimals} onluq rəqəmi olan sadə ədəd istifadə et.",
+        "budgetOnCampaign": "Büdcə kampaniyada təyin edilib: onu orada dəyiş.",
+        "budgetOnAdSets": "Büdcə reklam dəstlərində təyin edilib: onu orada dəyiş.",
+        "scheduleInPast": "Gələcəkdə bir vaxt seç.",
+        "scheduleOrder": "Bitmə vaxtı başlama vaxtından sonra olmalıdır.",
+        "alreadyStarted": "Bu reklam dəsti artıq başlayıb, ona görə başlama vaxtı artıq dəyişdirilə bilməz.",
+        "bidNotApplicable": "Bu reklam dəstində burada dəyişdirilə bilən təklif limiti və ya xərc limiti yoxdur.",
+        "deepCopyTooLarge": "Daxilində bir çağırışda kopyalamaq üçün həddindən çox reklam var. Daxilindəkilər olmadan kopyalayın.",
+        "conflictingTargets": "Bu redaktənin başqa bir sətri bu obyektin eyni dəyərini dəyişir.",
+        "invalidTarget": "Bu redaktə bu obyekt üçün etibarlı yeni dəyər vermir (boş və ya çox uzun ad, ya da başlanğıc üçün heç nə yoxdur).",
+        "approvalRequired": "Təsdiqə göndərildi. Başqa biri təsdiqlədikdə tətbiq olunur (bax: Təsdiq gözləyir).",
+        "copyNotAvailable": "Reklam şəbəkəsi bu kampaniyanı buradan kopyalamır: növü dəstəklənmir və ya bu tətbiq üçün kopyalama aktiv deyil.",
+        "deepCopyRequired": "Bu reklam şəbəkəsi kampaniyanı içindəki hər şeylə birlikdə kopyalayır. Kopyalamanı daxilindəkilərlə birlikdə göndərin."
+      },
+      "schedule": {
+        "startTitle": "Başlama vaxtını dəyiş",
+        "endTitle": "Bitmə vaxtını dəyiş",
+        "current": "Cari: {time}",
+        "newTime": "Yeni vaxt",
+        "zoneHint": "Vaxtlar sənin saat qurşağındadır ({zone}).",
+        "zoneHintAccount": "Vaxtlar sənin saat qurşağındadır ({zone}). Reklam hesabının saat qurşağı {accountZone}.",
+        "invalid": "Tarix və vaxt seç.",
+        "summaryStart": "Başlama vaxtı: {current} → {target}",
+        "summaryEnd": "Bitmə vaxtı: {current} → {target}",
+        "waitHint": "Reklam şəbəkəsi hər reklam dəsti üçün 30 saniyədə yalnız bir dəyişiklik qəbul edir. O biri vaxtı dəyişmək üçün bir az gözlə, sonra yenidən yoxla."
+      }
+    },
+    "spendLimits": {
+      "title": "Xərc limitləri",
+      "description": "Kampaniyalar tabından, API vasitəsilə və ya agentdən edilən büdcə dəyişikliklərini, həmçinin reklamların işə salınmasını və ya reklam sihirbazlarından dərc edilməsini qoruyur.",
+      "ratioLabel": "Büdcə bundan çox artdıqda xəbərdarlıq et (dəfə)",
+      "ratioHint": "Cari büdcədən və ya 24 saat əvvəlki büdcədən bu qədər dəfə çox olan yeni büdcəni təsdiqləmək üçün şəxs yeni məbləği yazmalıdır. Standart (2) üçün boş burax.",
+      "maximumsLabel": "Valyuta üzrə ən böyük gündəlik büdcə",
+      "maximumsHint": "Heç kim təsdiqləsə belə maksimumu keçə bilməz. Ömürlük büdcə qalan günə görə müqayisə olunur. İşə saldığınız və ya dərc etdiyiniz büdcələr son 24 saat üzrə toplanıb maksimumla müqayisə olunur, ona görə çoxlu kiçik büdcə də onu keçə bilməz. Sətri olmayan valyutanın maksimumu yoxdur.",
+      "currency": "Valyuta",
+      "amount": "Ən böyük gündəlik büdcə",
+      "addRow": "Valyuta əlavə et",
+      "removeRow": "{currency} üçün limiti sil",
+      "save": "Limitləri saxla",
+      "saved": "Xərc limitləri saxlanıldı",
+      "saveFailed": "Limitlər saxlanıla bilmədi. Yenidən cəhd et.",
+      "loadFailed": "Limitlər yüklənə bilmədi.",
+      "error": {
+        "invalidRatio": "2 və ya 1.5 kimi 1 və ya daha böyük ədəd daxil et.",
+        "invalidCurrency": "USD kimi üç hərfli valyuta kodu istifadə et.",
+        "invalidMaximum": "500 kimi 0-dan böyük məbləğ daxil et.",
+        "duplicateCurrency": "Hər valyuta yalnız bir dəfə göstərilə bilər."
       }
     },
     "trackingLinks": {
@@ -5906,6 +6284,310 @@
         "title": "İzləmə linkini redaktə et",
         "saved": "Link yadda saxlanıldı"
       }
+    },
+    "attention": {
+      "title": "Diqqət tələb edir",
+      "loadFailed": "Diqqət tələb edənlər yüklənmədi.",
+      "openedAt": "{time} aşkarlandı",
+      "openAdsManager": "Ads Manager-i aç",
+      "showAll": "Hamısını göstər",
+      "showLess": "Daha az göstər",
+      "levels": {
+        "account": "Reklam hesabı",
+        "campaign": "Kampaniya",
+        "adSet": "Reklam dəsti",
+        "adGroup": "Reklam qrupu",
+        "ad": "Reklam"
+      },
+      "reasons": {
+        "reconnect": "Bu reklam hesabına artıq çata bilmirik. Xəbərdarlıqlar və sinxronizasiya davam etsin deyə yenidən qoşun.",
+        "accountUnavailable": "Bu reklam hesabı hazırda reklam yayımlaya bilmir.",
+        "paymentBlocker": "Bu reklam hesabının ödəniş üsulu yoxdur, ona görə reklamları yayımlana bilmir.",
+        "billingWarning": "Bu reklam hesabında ödəniş problemi var.",
+        "rejected": "Bu reklam rədd edildi və yayımlanmayacaq.",
+        "deliveryIssue": "Yayım problemi var; düzələnə qədər yayımlanmaya bilər.",
+        "syncFailing": "Son vaxtlar bu reklam hesabını sinxronlaşdıra bilmədik. Cəhd etməyə davam edirik.",
+        "metaDisabled": "Meta bu reklam hesabını deaktiv edib.",
+        "metaRiskReview": "Meta bu reklam hesabını yoxlayır.",
+        "closing": "Bu reklam hesabı bağlanır.",
+        "closed": "Bu reklam hesabı bağlıdır.",
+        "googleSuspended": "Google bu reklam hesabını dayandırıb.",
+        "canceled": "Bu reklam hesabı ləğv edilib.",
+        "unsettled": "Bu reklam hesabının ödənilməmiş balansı var.",
+        "pendingSettlement": "Bu reklam hesabının ödənişi gözləyir.",
+        "gracePeriod": "Bu reklam hesabı ödəniş üçün güzəşt müddətindədir.",
+        "adsPendingBilling": "Bəzi reklamlar ödəniş məlumatını gözləyir."
+      },
+      "banner": {
+        "dismiss": "Bu bildirişi gizlət",
+        "showMore": "{count, plural, one {Daha # reklam hesabı göstər} other {Daha # reklam hesabı göstər}}",
+        "loadFailed": "Reklam hesablarınızın problemləri yoxlanılmadı."
+      }
+    },
+    "history": {
+      "title": "Dəyişiklik tarixçəsi",
+      "open": "Dəyişiklik tarixçəsi",
+      "objectTitle": "{name} tarixçəsi",
+      "description": "ChatbotX vasitəsilə edilən dəyişikliklər: builder, API, CLI və agentlər. Reklam şəbəkəsinin öz alətlərində edilən dəyişikliklər siyahıda yoxdur.",
+      "who": {
+        "label": "Kim",
+        "everyone": "Hamı",
+        "me": "Yalnız mən",
+        "tokens": "API, CLI və agentlər"
+      },
+      "field": {
+        "label": "Nə",
+        "all": "Hamısı",
+        "status": "Status",
+        "name": "Ad",
+        "budget": "Büdcə",
+        "dailyBudget": "Gündəlik büdcə",
+        "lifetimeBudget": "Ümumi büdcə",
+        "spendCap": "Xərc limiti",
+        "startTime": "Başlama vaxtı",
+        "endTime": "Bitmə vaxtı",
+        "bidAmount": "Təklif",
+        "other": "Digər dəyişiklik",
+        "delete": "Sil",
+        "duplicate": "Dublikat et"
+      },
+      "filter": {
+        "label": "Nəticə",
+        "all": "İstənilən nəticə",
+        "applied": "Tamamlandı",
+        "accepted": "Sonra qüvvəyə minir",
+        "unknown": "Təsdiqlənməyib",
+        "rejected": "Dəyişdirilməyib"
+      },
+      "from": "Başlanğıc",
+      "to": "Son",
+      "state": {
+        "applied": "Tamamlandı",
+        "accepted": "Sonra qüvvəyə minir",
+        "acceptedAt": "{when} tarixində qüvvəyə minir",
+        "checking": "Yoxlayacağıq",
+        "unconfirmed": "Təsdiqləmək mümkün olmadı. Reklam şəbəkəsində bax.",
+        "rejected": "Dəyişdirilməyib: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Artıq bu dəyərdə idi.",
+        "found": "Yeni dəyərdə tapıldı. Bu dəyişikliyin onu təyin etdiyini təsdiqləyə bilmədik."
+      },
+      "actor": {
+        "you": "Sən",
+        "member": "Komanda üzvü",
+        "token": "API, CLI və ya agent"
+      },
+      "none": "Yoxdur",
+      "valueUnknown": "Məlum deyil",
+      "empty": "Hələ dəyişiklik yoxdur.",
+      "error": "Tarixçəni yükləmək mümkün olmadı.",
+      "more": "Daha çox göstər",
+      "refresh": "Yenilə",
+      "reason": {
+        "limit": "O vaxt limitə çatdığı üçün olmadı, məsələn qısa müddətdə çox dəyişiklik edildi və ya məbləğ reklam şəbəkəsi tərəfindən qəbul edilmir."
+      }
+    },
+    "breakdown": {
+      "menu": "Auditoriya bölgüsü",
+      "title": "Auditoriya bölgüsü: {name}",
+      "description": "Hər auditoriya qrupunun nəticəsi, reklam şəbəkəsindən oxunub. Rəqəmlər şəbəkənin təxminləridir.",
+      "error": "Bölgü yüklənmədi.",
+      "empty": "Bu dövrdə göstərilmə olmayıb.",
+      "caption": "{dimension} üzrə nəticələr",
+      "reachNote": "əhatə hər sətir üçün şəbəkənin öz təxminidir. Qruplar kəsişir, ona görə əhatə toplanmır.",
+      "partial": "Bir dəfəyə oxuna bilənlərdən çox qrup var idi, bəziləri çatmır.",
+      "unknown": "Göstərilməyib",
+      "dimension": {
+        "label": "Bölmə meyarı",
+        "age": "Yaş",
+        "gender": "Cins",
+        "country": "Ölkə",
+        "placement": "Yerləşdirmə",
+        "device": "Cihaz"
+      },
+      "range": {
+        "label": "Dövr",
+        "last7": "Son 7 gün",
+        "last30": "Son 30 gün",
+        "last90": "Son 90 gün"
+      },
+      "column": {
+        "spend": "Xərc",
+        "impressions": "Göstərilmə",
+        "reach": "əhatə",
+        "clicks": "Klik",
+        "conversations": "Söhbət",
+        "leads": "Potensial müştəri",
+        "purchases": "Alış"
+      },
+      "gender": {
+        "male": "Kişi",
+        "female": "Qadın",
+        "unknown": "Göstərilməyib"
+      },
+      "value": {
+        "desktop": "Masaüstü",
+        "mobileApp": "Mobil tətbiq",
+        "mobileWeb": "Mobil veb",
+        "feed": "Lent",
+        "profileFeed": "Profil lenti",
+        "videoFeeds": "Video lentləri",
+        "story": "Hekayələr",
+        "instreamVideo": "Videoarası video",
+        "rewardedVideo": "Mükafatlı video",
+        "marketplace": "Marketplace",
+        "search": "Axtarış",
+        "explore": "Kəşf et",
+        "rightColumn": "Sağ sütun",
+        "instantArticle": "Instant Articles"
+      },
+      "unavailable": {
+        "notConnected": "Bu şəbəkə qoşulmayıb.",
+        "reconnectRequired": "Bunu oxumaq üçün reklam hesabını yenidən qoşun.",
+        "permissionMissing": "Bağlantının reklam hesabatlarını oxumaq icazəsi yoxdur.",
+        "throttled": "Reklam şəbəkəsi sorğuları məhdudlaşdırır. Bir azdan yenidən cəhd edin.",
+        "providerUnavailable": "Reklam şəbəkəsi oxuna bilmədi. Yenidən cəhd edin.",
+        "networkNotSupported": "Auditoriya bölgüsü bu şəbəkə üçün hələ əlçatan deyil."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Adlar gizlədilib. Dəyişikliyi kimin etdiyini yalnız iş sahəsinin adminləri görür.",
+      "partial": "Eyni anda oxunmaq üçün çox dəyişiklik var idi, ona görə bəziləri çatışmır.",
+      "originUnknown": "Müəllif məlum deyil: şəbəkə bunun ChatbotX-dən edilib-edilmədiyini bildirmir.",
+      "fromNetwork": "Şəbəkə tərəfindən bildirilib",
+      "fromChatbotX": "ChatbotX-dən edilib",
+      "possiblySame": "Bu vaxt ChatbotX-dən edilən dəyişiklikla eyni ola bilər.",
+      "vendorType": "Şəbəkənin öz adı: {code}",
+      "tool": {
+        "web": "Reklam veb saytı",
+        "api": "API",
+        "mobile": "Mobil tətbiq",
+        "script": "Skript",
+        "rule": "Avtomatik qayda",
+        "bulk": "Kütləvi yükləmə",
+        "recommendation": "Tövsiyə"
+      },
+      "kind": {
+        "created": "Yaradıldı",
+        "deleted": "Silindi",
+        "status": "Status dəyişdi",
+        "budget": "Büdcə dəyişdi",
+        "name": "Ad dəyişdi",
+        "schedule": "Cədvəl dəyişdi",
+        "bid": "Təklif dəyişdi",
+        "targeting": "Hədəfləmə dəyişdi",
+        "creative": "Reklam məzmunu dəyişdi",
+        "reviewApproved": "Reklam təsdiqləndi",
+        "reviewDeclined": "Reklam təsdiqlənmədi",
+        "account": "Reklam hesabı dəyişdi",
+        "billing": "Ödəniş və ya hesab-faktura",
+        "audience": "Auditoriya dəyişdi",
+        "other": "Digər dəyişiklik"
+      },
+      "unavailable": {
+        "notConnected": "Bu şəbəkə qoşulmayıb.",
+        "reconnectRequired": "Tarixçəni görmək üçün bu şəbəkəni yenidən qoşun.",
+        "permissionMissing": "Bağlantının tarixçəni oxumaq icazəsi yoxdur.",
+        "throttled": "Şəbəkə sorğuları məhdudlaşdırır. Bir azdan yenidən cəhd edin.",
+        "providerUnavailable": "Şəbəkəyə çatmaq mümkün olmadı. Yenidən cəhd edin."
+      },
+      "description": "ChatbotX vasitəsilə edilən dəyişikliklər və reklam şəbəkəsinin son {days} gün üçün bildirdikləri (eyni dəyişiklik iki dəfə görünə bilər)."
+    },
+    "entityStructure": {
+      "cancel": "Ləğv et",
+      "menu": {
+        "duplicate": "Dublikat et",
+        "delete": "Sil"
+      },
+      "delete": {
+        "title": "Həmişəlik sil",
+        "description": "{name} · {account}",
+        "loading": "Nəyin silinəcəyi yoxlanılır…",
+        "warning": "Bunu geri qaytarmaq olmaz. Reklam şəbəkəsi onu bərpa edə bilməz.",
+        "typeToConfirm": "Təsdiq üçün adı yazın: {name}",
+        "confirm": "Sil",
+        "deleted": "Silindi.",
+        "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl reklam şəbəkəsində baxın; iki dəfə silməyəcəyik.",
+        "insideCampaign": "Son sinxronlaşmamız içində {adSets} {adSetNoun} və {ads} {adNoun} gördü.",
+        "insideAdSet": "Son sinxronlaşmamız içində {ads} {adNoun} gördü.",
+        "insideAll": "İçindəki hər şey də silinir, son sinxronlaşmamızdan sonra əlavə edilənlər də daxil.",
+        "noAnswer": "Cavab almadıq. Silinmiş ola bilər: yenidən cəhd etməzdən əvvəl reklam şəbəkəsində baxın."
+      },
+      "duplicate": {
+        "title": "Dublikat et",
+        "description": "{name} · {account}",
+        "paused": "Surət dayandırılmış halda yaradılır və adı “- Copy” ilə bitir. Hazır olanda özünüz işə salın.",
+        "deepCopy": "Daxilindəkiləri də kopyala",
+        "deepCopyTooLarge": "Daxilində bir dəfəyə kopyalanmaq üçün çox şey var: reklam şəbəkəsi hər çağırışda ən çox {max} reklam kopyalayır.",
+        "confirm": "Dublikat et",
+        "created": "Surət yaradıldı (dayandırılıb).",
+        "unverified": "Təsdiq edə bilmədik. Yenidən cəhd etməzdən əvvəl Reklam Menecerində surətə baxın; iki dəfə kopyalamayacağıq.",
+        "noAnswer": "Cavab almadıq. Surət yaradılmış ola bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində baxın.",
+        "accepted": "Reklam şəbəkəsi surəti hazırlayır (dayandırılmış). Bir neçə dəqiqə çəkə bilər: yeni kampaniya hazır olanda dəyişikliklər tarixçəsində görünəcək.",
+        "pausedTask": "Surət dayandırılmış halda, kampaniyanın içindəki hər şeylə birlikdə yaradılır. Hazır olanda özünüz aktivləşdirin."
+      }
+    },
+    "approvals": {
+      "title": "Təsdiq gözləyir",
+      "description": "İş sahənizin ikinci şəxsin təsdiqləməsini tələb etdiyi dəyişikliklər. Təklif edən şəxsdən başqa kimsə təsdiqləməyənə qədər reklam şəbəkəsinə heç nə göndərilmir.",
+      "loadFailed": "Siyahı yüklənə bilmədi.",
+      "yours": "Sizin təklifiniz",
+      "expires": "Bitmə tarixi: {date}",
+      "approve": "Təsdiqlə",
+      "approveConfirm": "Təsdiqlə və xərci təsdiq et",
+      "spendConfirmNeeded": "Bu artım adi gündəlik xərcdən xeyli yüksəkdir. Yoxlayın, sonra tətbiq etmək üçün “Təsdiqlə və xərci təsdiq et” seçin.",
+      "reject": "Rədd et",
+      "withdraw": "Geri çək",
+      "applied": "Təsdiqləndi və tətbiq edildi",
+      "appliedPartly": "Təsdiqləndi. Bəzi sətirlər dəyişdirilmədi və ya təsdiqlənə bilmədi: dəyişiklik tarixçəsinə baxın.",
+      "failed": "Təsdiqləndi, lakin dəyişiklik tətbiq edilmədi: {reason}",
+      "notYet": "Hələ tətbiq edilməyib: {reason}. Yenidən cəhd edin.",
+      "rejectedDone": "Dəyişiklik rədd edildi",
+      "decideFailed": "Qərar yadda saxlanıla bilmədi. Yenidən cəhd edin.",
+      "state": {
+        "pending": "Gözləyir",
+        "approving": "Tətbiq olunur",
+        "applied": "Tətbiq edildi",
+        "failed": "Tətbiq edilmədi",
+        "rejected": "Rədd edildi",
+        "expired": "Müddəti bitdi"
+      },
+      "refused": {
+        "permissionMissing": "Bu dəyişikliyin tələb etdiyi icazəniz yoxdur.",
+        "approvalNotRequired": "Bu dəyişiklik artıq təsdiq tələb etmir. Yenidən cəhd edin.",
+        "previewRequired": "Önizləmənin müddəti bitdi. Dəyişikliyi yenidən açın.",
+        "providerUnavailable": "Təsdiq parametrləri yoxlanıla bilmədi. Yenidən cəhd edin.",
+        "notFound": "Bu dəyişiklik artıq mövcud deyil.",
+        "selfApproval": "Bu dəyişikliyi siz təklif etdiniz, ona görə başqa biri təsdiqləməlidir.",
+        "alreadyDecided": "Kimsə bu dəyişiklik barədə artıq qərar verib.",
+        "expired": "Bu dəyişikliyin müddəti bitib."
+      },
+      "change": {
+        "rename": "{level} {id} adını “{name}” et",
+        "budget": "{level} {id} büdcəsini {amount} təyin et",
+        "spendCap": "{level} {id} xərc limitini {amount} təyin et",
+        "removeSpendCap": "{level} {id} xərc limitini sil",
+        "scheduleStart": "{level} {id} başlanğıcını {at} tarixinə köçür",
+        "scheduleEnd": "{level} {id} bitişini {at} tarixinə köçür",
+        "bid": "{level} {id} təklifini {amount} təyin et",
+        "bulk": "{count, plural, one {# obyekti toplu dəyiş} other {# obyekti toplu dəyiş}}",
+        "turnOn": "{count, plural, one {# obyekti aç} other {# obyekti aç}}",
+        "delete": "{level} {id} sil"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Təsdiq",
+      "description": "Hansı reklam dəyişikliklərinin ikinci şəxs tərəfindən təsdiqlənməli olduğunu seçin. Dəyişikliyi təklif edən şəxs onu heç vaxt özü təsdiqləyə bilməz. Defolt olaraq söndürülüb.",
+      "money": "Daha çox xərcləyə bilən dəyişikliklər",
+      "moneyHint": "Büdcəni, xərc limitini və ya təklifi artırmaq, xərc limitini silmək, cədvəli dəyişmək və reklamları açmaq.",
+      "delete": "Kampaniyaları, reklam dəstlərini və reklamları silmək",
+      "deleteHint": "Silməni yalnız super admin təklif edə və ya təsdiqləyə bilər.",
+      "save": "Təsdiq parametrlərini yadda saxla",
+      "saved": "Təsdiq parametrləri yadda saxlanıldı",
+      "saveFailed": "Təsdiq parametrləri yadda saxlanıla bilmədi. Yenidən cəhd edin.",
+      "loadFailed": "Təsdiq parametrləri yüklənə bilmədi."
     }
   },
   "googleSheets": {
@@ -8474,7 +9156,44 @@
         "notFound": "Bu çatdırılma artıq əlçatan deyil. Çatdırılmalar 3 gün saxlanılır."
       }
     },
-    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır."
+    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır.",
+    "adsAttention": {
+      "title": "Diqqət tələb edən reklamlar",
+      "readOnly": "Bu şərt API vasitəsilə idarə olunur (webhooks.update). Bu səhifəni yadda saxlamaq onu dəyişmir.",
+      "invalid": "Bu şərti oxumaq mümkün olmadı. Onu API vasitəsilə (webhooks.update) düzəldin və ya silin.",
+      "events": {
+        "label": "Hadisələr",
+        "opened": "Açıldı",
+        "resolved": "Həll edildi"
+      },
+      "networks": {
+        "label": "Reklam şəbəkələri",
+        "all": "Bütün reklam şəbəkələri",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Reklam hesabları",
+        "all": "Bütün reklam hesabları"
+      },
+      "kinds": {
+        "label": "Problemlər",
+        "all": "Bütün problemlər",
+        "accountUnavailable": "Hesab əlçatan deyil",
+        "billingWarning": "Ödəniş xəbərdarlığı",
+        "paymentBlocker": "Ödəniş üsulu yoxdur",
+        "rejected": "Reklam rədd edildi",
+        "deliveryIssue": "Yayım problemi",
+        "reconnect": "Yenidən qoşulma lazımdır",
+        "syncFailing": "Sinxronizasiya uğursuzdur"
+      },
+      "history": {
+        "opened": "Reklam xəbərdarlığı açıldı",
+        "resolved": "Reklam xəbərdarlığı həll edildi",
+        "summary": "Reklam xəbərdarlıqlarının xülasəsi"
+      }
+    }
   },
   "reflinks": {
     "title": "Giriş nöqtəsi keçidləri",
@@ -13180,6 +13899,18 @@
     "deleteConfirm": {
       "title": "“{name}” silinsin?",
       "description": "ChatbotX Meta-dan bu kampaniyanı, reklam qrupunu və reklamı silməyi xahiş edəcək. Bunu geri qaytarmaq olmaz.\nChatbotX-dakı qeyd saxlanılır: “Silinir” göstərilir, Meta silməkdən imtina edərsə səbəb göstərilir."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Bu reklam hesabında ödəniş üsulu yoxdur, ona görə reklamlar işləməz. Meta billing-də əlavə edin, sonra yenidən yoxlayın.",
+      "noAdvertiseAccess": "Bu reklam hesabında yalnız hesabatlara baxa bilərsiniz, reklam yarada bilməzsiniz. Reklam hesabının adminindən sizə Reklam icazəsi verməsini xahiş edin, sonra yenidən yoxlayın.",
+      "unsettled": "Bu reklam hesabında ödənilməmiş borc var. Meta billing-də ödəyin, sonra yenidən yoxlayın.",
+      "disabled": "Meta bu reklam hesabını deaktiv edib. Ads Manager-də nəzərdən keçirin.",
+      "inReview": "Meta bu reklam hesabını nəzərdən keçirir. Yoxlama bitəndə yenidən cəhd edin.",
+      "closed": "Bu reklam hesabı bağlıdır və ya bağlanmaq üzrədir, reklam göstərə bilməz. Başqa reklam hesabı seçin.",
+      "unavailable": "Bu reklam hesabı hazırda reklam göstərə bilmir. Statusunu Ads Manager-də yoxlayın.",
+      "openBilling": "Meta billing-i aç",
+      "recheck": "Yenidən yoxla",
+      "recheckFailed": "Reklam hesabını yoxlamaq mümkün olmadı. Yenidən cəhd edin."
     }
   },
   "accountFields": {

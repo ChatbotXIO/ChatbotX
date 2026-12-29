@@ -18,6 +18,7 @@ import {
 import type { connectionModel } from "@chatbotx.io/database/schema"
 import type { ConnectionModel } from "@chatbotx.io/database/types"
 import type { AuthValue } from "@chatbotx.io/sdk"
+import { markConnectionAccountsDue } from "../ads-attention/health-due"
 import { BaseService } from "../base.service"
 import {
   releaseParkedChannelPostSync,
@@ -664,6 +665,11 @@ class ConnectionStateService extends BaseService {
       /** A release this transition decided on but has not yet executed — see below. */
       pendingRelease: PendingQuotaRelease | null
     }
+    // Set when the connection turns usable or unusable (active <-> not active).
+    let usabilityChange: {
+      workspaceId: string
+      provider: IntegrationType
+    } | null = null
     const run = async (client: DatabaseClient): Promise<RunResult> => {
       // Row-locked (not the relational `findById`): two concurrent
       // `transition` calls on the same connection must serialize here so
@@ -786,6 +792,15 @@ class ConnectionStateService extends BaseService {
       if (!updated) {
         throw new ConnectionNotFoundException(input.connectionId)
       }
+      if (
+        isActiveConnectionStatus(result.to) !==
+        isActiveConnectionStatus(existing.status)
+      ) {
+        usabilityChange = {
+          workspaceId: existing.workspaceId,
+          provider: existing.provider,
+        }
+      }
 
       if (existing.inboxId) {
         await this.mirrorInboxStatus({
@@ -881,6 +896,13 @@ class ConnectionStateService extends BaseService {
           pendingRelease.ownerId,
           pendingRelease.workspaceId,
         )
+      }
+      if (usabilityChange && !input.tx) {
+        // Committed: the ad accounts this connection reads (Google Ads) get their health
+        // checked at the next scan, so `reconnect` opens or resolves with no sync running.
+        // Inside a caller's transaction the commit is not known here; those are connects,
+        // which also ask for a rediscovery that marks the accounts.
+        await markConnectionAccountsDue(usabilityChange)
       }
       return updated
     } catch (err) {

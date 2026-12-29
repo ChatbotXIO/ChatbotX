@@ -76,9 +76,11 @@ const webhookDeliveryService = {
   get: vi.fn(),
   resend: vi.fn(),
 }
+const listAttentionSummaryEvents = vi.fn()
 vi.mock("@chatbotx.io/business", () => ({
   webhookService,
   webhookDeliveryService,
+  listAttentionSummaryEvents,
 }))
 
 const signingSecretService = { reveal: vi.fn(), rotate: vi.fn() }
@@ -523,5 +525,30 @@ describe("webhook signing secret", () => {
         input: { id: "wh-1" },
       }),
     ).rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe("listAttentionSummaryEvents", () => {
+  const path = "/v1/webhooks/{id}/attention-summaries/{summaryId}/events"
+
+  test("works with any integrations token (ids and codes only, no customer content)", () => {
+    expect(findProcedure("GET", path).middleware).toEqual([])
+  })
+
+  test("lists the summary's transitions in the token workspace", async () => {
+    const page = { items: [], nextCursor: null }
+    listAttentionSummaryEvents.mockResolvedValue(page)
+    const result = await findProcedure("GET", path).handler?.({
+      context: { workspace: { id: "ws-1" } },
+      input: { id: "7", summaryId: "801", cursor: "55", limit: 10 },
+    })
+    expect(result).toBe(page)
+    expect(listAttentionSummaryEvents).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      webhookId: "7",
+      summaryId: "801",
+      cursor: "55",
+      limit: 10,
+    })
   })
 })

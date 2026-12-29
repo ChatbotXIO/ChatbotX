@@ -99,6 +99,8 @@ export async function resolveMetaEntities(input: {
   workspaceId: string
   level: AdsLevel
   ids: readonly string[]
+  /** Look in this ad account only (a recovery of a change pinned to it); an account the workspace no longer reaches makes every id `inventoryUnavailable`. */
+  adAccountId?: string
 }): Promise<MetaResolution> {
   const { workspaceId, level } = input
   const valid = input.ids.filter((id) => META_OBJECT_ID.test(id))
@@ -109,7 +111,26 @@ export async function resolveMetaEntities(input: {
   if (valid.length === 0) {
     return { resolved: new Map(), refused }
   }
-  const sources = await resolveReportingSources(workspaceId)
+  const resolvedSources = await resolveReportingSources(workspaceId)
+  const pinned = input.adAccountId
+  const sources =
+    pinned === undefined
+      ? resolvedSources
+      : {
+          ...resolvedSources,
+          accounts: resolvedSources.accounts.filter(
+            (account) => account.id === pinned,
+          ),
+        }
+  if (pinned !== undefined && sources.accounts.length === 0) {
+    return {
+      resolved: new Map(),
+      refused: new Map([
+        ...refused,
+        ...valid.map((id) => [id, "inventoryUnavailable" as const] as const),
+      ]),
+    }
+  }
   if (sources.accounts.length === 0) {
     const none = refuseAll(valid, noAccountCode(sources))
     return {

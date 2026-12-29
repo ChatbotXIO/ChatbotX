@@ -327,10 +327,212 @@
       "trackingLinks": "跟踪链接"
     },
     "soon": {
-      "campaigns": "在一处查看营销活动、广告组和广告；可开关并编辑预算和排期。",
       "creatives": "图片、视频和广告素材库，可按展示位置预览。",
       "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
+    },
+    "campaigns": {
+      "tabsLabel": "广告分区",
+      "search": "按名称或 ID 搜索",
+      "caption": "广告系列、广告组和广告",
+      "filters": {
+        "account": "广告账户",
+        "allAccounts": "所有广告账户",
+        "status": "状态"
+      },
+      "status": {
+        "unlisted": "已不在列表中"
+      },
+      "unlistedHint": "自我们上次同步以来，广告平台不再列出它。它可能已在那里被归档或删除。",
+      "cell": {
+        "noneOrNotReported": "未设置，或广告平台在上次同步时未报告。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共享预算",
+        "sharedBy": "{count, plural, one {与 # 个广告系列共享} other {与 # 个广告系列共享}}",
+        "noEnd": "无结束日期",
+        "until": "截至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名称",
+        "status": "状态",
+        "budget": "预算",
+        "spendCap": "支出上限",
+        "schedule": "排期",
+        "bid": "出价",
+        "review": "审核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "显示 {name} 的内容",
+        "collapse": "隐藏 {name} 的内容",
+        "accessLost": "访问权限已失去",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "无法加载。",
+        "showMore": "显示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "无法加载列表",
+        "body": "请检查网络连接后重试。"
+      },
+      "firstSync": {
+        "title": "正在复制你的广告",
+        "body": "你的广告账户首次同步尚未完成。完成后，广告系列、广告组和广告会显示在这里。"
+      },
+      "empty": {
+        "title": "还没有广告系列",
+        "body": "连接一个广告账户，首次同步后它的广告系列、广告组和广告会显示在这里。",
+        "action": "打开连接"
+      },
+      "attention": "部分广告账户尚未完全同步，因此此列表可能已过时或不完整。",
+      "attentionLink": "查看同步状态",
+      "insideNote": "展开一行会列出其中的全部内容，不受上方筛选条件影响。",
+      "review": {
+        "approved": "已通过",
+        "inReview": "审核中",
+        "rejected": "已拒绝",
+        "limited": "有限制通过"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出价上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      },
+      "views": {
+        "trigger": "视图",
+        "save": "保存当前视图…",
+        "shared": "共享视图",
+        "personal": "我的视图",
+        "showMore": "显示更多（共 {total} 个，已显示 {shown} 个）",
+        "loadError": "无法加载视图。请重试。",
+        "saved": "视图已保存",
+        "renamed": "视图已重命名",
+        "updated": "视图已按当前设置更新",
+        "deleted": "视图已删除",
+        "ignored": "已打开“{name}”，但其中一部分已不再适用并已调整：{parts}。",
+        "accountGone": "广告账户 {account} 已不在列表中（已断开、未选择或已隐藏）。在你更改筛选条件之前不会有任何匹配项。",
+        "part": {
+          "level": "层级",
+          "network": "网络",
+          "adAccountId": "广告账户",
+          "status": "状态",
+          "q": "搜索",
+          "sort": "排序",
+          "direction": "排序方向",
+          "columns": "列"
+        },
+        "columns": {
+          "trigger": "列",
+          "label": "显示的列"
+        },
+        "dialog": {
+          "saveTitle": "保存当前视图",
+          "editTitle": "编辑视图",
+          "description": "视图会记住你当前的层级、筛选条件、排序和列。",
+          "shared": "与所有能查看广告的人共享",
+          "sharedHint": "管理广告的成员随后可以重命名、更新或删除它。",
+          "personalHint": "只有你能看到此视图。"
+        },
+        "manage": {
+          "open": "管理视图…",
+          "title": "管理视图",
+          "description": "重命名、更新或删除你的视图，以及你有权更改的共享视图。",
+          "rename": "编辑",
+          "update": "使用当前设置",
+          "readOnly": "只有管理广告的成员才能更改此视图。",
+          "sharedBadge": "共享",
+          "personalBadge": "个人"
+        },
+        "delete": {
+          "title": "删除“{name}”？",
+          "bodyShared": "所有能查看广告的人都将看不到它。",
+          "bodyPersonal": "该视图将被删除。屏幕上的列表保持不变。"
+        },
+        "errors": {
+          "nameTaken": "该列表中已有同名视图。",
+          "manageRequired": "只有管理广告的成员才能更改共享视图。",
+          "changed": "在此期间有人更改了此视图。列表已重新加载：请检查后重试。",
+          "notFound": "此视图已不存在。",
+          "generic": "无法保存视图。请重试。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "为什么没有投放？",
+      "triggerAria": "为什么 {name} 没有投放？",
+      "title": "为什么没有投放？",
+      "loading": "正在加载原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "无法加载原因",
+        "body": "出了点问题。请重试。"
+      },
+      "verdict": {
+        "notDelivering": "它没有在投放。我们发现：",
+        "noReasonFound": "我们保存的数据里没有任何内容阻止它，所以它可能正在投放。如果没有，请到广告管理工具中检查。"
+      },
+      "asOf": "依据广告账户最近一次同步（{date}）。现在不会向广告平台发出任何请求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止投放",
+        "warning": "可能影响投放",
+        "info": "备注"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {广告系列：{name}} other {广告系列}}",
+        "adSet": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "adGroup": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "ad": "{hasName, select, yes {广告：{name}} other {广告}}",
+        "account": "{hasName, select, yes {广告账户：{name}} other {广告账户}}"
+      },
+      "detail": {
+        "notStarted": "开始于 {date}",
+        "ended": "结束于 {date}"
+      },
+      "reason": {
+        "deleted": "已删除",
+        "archived": "已归档",
+        "unlisted": "广告平台不再列出",
+        "switchedOff": "已关闭",
+        "pausedAbove": "被上级广告系列或广告组关闭",
+        "childrenOff": "其中的所有内容都已关闭",
+        "rejected": "审核被拒绝",
+        "inReview": "审核中",
+        "partlyApproved": "仅部分通过审核",
+        "hasIssues": "广告平台报告了问题",
+        "billingInfoMissing": "缺少结算信息",
+        "accountDisabled": "广告账户已停用",
+        "accountClosed": "广告账户已关闭",
+        "accessLost": "我们失去了对广告账户的访问权限",
+        "balanceTooLow": "广告账户余额过低",
+        "notStarted": "尚未开始",
+        "ended": "已结束",
+        "budgetUsedUp": "预算已用完",
+        "learning": "处于学习阶段",
+        "budgetLimited": "预算限制了展示频率",
+        "syncStale": "我们的副本可能已过时",
+        "noStoredDetail": "广告平台报告了我们在此无法解释的状态"
+      },
+      "action": {
+        "switchOn": "想让它投放时，请重新打开。",
+        "fixReview": "在广告管理工具中打开，阅读审核原因，修改后重新提交审核。",
+        "waitReview": "请等待广告平台完成审核。",
+        "details": "在广告管理工具中打开，查看广告平台的报告。",
+        "billing": "在广告管理工具中添加付款方式。",
+        "account": "联系广告平台支持，或使用其他广告账户。",
+        "balance": "为广告账户充值。",
+        "reconnect": "在“连接”中重新连接广告账户。",
+        "schedule": "如果现在就要投放，请在广告管理工具中修改排期。",
+        "budget": "提高预算，或等待下一个周期。",
+        "deleted": "无法再次投放。如果仍需要，请新建一个。",
+        "archived": "在广告管理工具中恢复，即可再次投放。",
+        "unlisted": "请在广告管理工具中检查：它可能已被归档或删除。",
+        "learning": "学习期间避免大的改动。",
+        "sync": "再次同步广告账户，然后重新查看。"
+      }
     },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",
@@ -377,7 +579,10 @@
         "throttled": "Facebook 正在限制对此广告账号的访问。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
         "providerUnavailable": "无法连接到 Facebook。当前显示 {time} 的数据；Facebook 恢复后将更新。",
         "rateLimited": "此工作区请求的报表过多。当前显示 {time} 的数据，约 {minutes} 分钟后更新。",
-        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不计入。"
+        "someSourcesNeedReconnect": "{source} 需要重新连接。仅此连接可读取的广告账号不计入。",
+        "insightsDelayed": "这些数据最后更新于 {time}。同步有延迟，最近几天的数据可能会变化。",
+        "insightsDelayedUnknown": "这些数据仍可能变化：最近几周的数据尚未从广告网络完整重新读取。",
+        "reachUnavailable": "暂时无法读取覆盖人数和频次。其他数据不受影响。"
       },
       "states": {
         "notConnected": {
@@ -984,7 +1189,11 @@
         "providerRejected": "网络拒绝了更改",
         "providerUnavailable": "网络无响应",
         "writeUnconfirmed": "网络未确认更改",
-        "readBackFailed": "无法检查新状态"
+        "readBackFailed": "无法检查新状态",
+        "confirmSpendRequired": "开启后每日支出会远高于平时，因此没有开启。请先确认支出。",
+        "aboveMaximum": "开启后会超过工作区允许的每日上限，因此没有开启。",
+        "maximumUnverifiable": "无法确定是否在工作区的每日上限之内，因此没有开启。",
+        "approvalRequired": "需要第二个人批准"
       },
       "bulk": {
         "label": "已选行",
@@ -1005,7 +1214,176 @@
         "title": "需要改进",
         "openInNetwork": "在广告网络中打开",
         "source": "建议来自广告网络，而非我们。",
-        "noText": "广告网络没有为这条建议提供说明。"
+        "noText": "广告网络没有为这条建议提供说明。",
+        "hide": "隐藏",
+        "restore": "重新显示",
+        "hideFailed": "无法保存，请重试。",
+        "hiddenTitle": "{count, plural, one {已隐藏的建议（#）} other {已隐藏的建议（#）}}",
+        "labelHidden": "{count, plural, one {已隐藏的建议} other {已隐藏的建议（#）}}",
+        "openHidden": "{name} 的已隐藏建议（{count}）"
+      },
+      "bulkEdit": {
+        "action": "编辑",
+        "title": "编辑{count, plural, one {#个对象} other {#个对象}}",
+        "description": "每项更改都会先在广告网络上检查。在你应用之前不会发送任何内容。",
+        "operation": "要更改什么",
+        "renameOp": "重命名",
+        "findReplaceOp": "在名称中查找并替换",
+        "budgetOp": "设置预算",
+        "percentOp": "按百分比更改预算",
+        "startOp": "移动开始时间",
+        "endOp": "移动结束时间",
+        "template": "新名称。在当前名称的位置写入 {token}。",
+        "find": "查找",
+        "replace": "替换为",
+        "amount": "新预算（使用各广告账户的币种）",
+        "percent": "百分比，范围 -90 到 1000",
+        "days": "天",
+        "hours": "小时",
+        "shiftHint": "使用负数可提前。",
+        "check": "检查",
+        "columnName": "名称",
+        "columnNow": "当前",
+        "columnNew": "新值",
+        "columnNote": "备注",
+        "unchanged": "已是此值",
+        "ready": "{count, plural, one {有#项更改可以应用。} other {有#项更改可以应用。}}",
+        "skipped": "{count, plural, one {有#行被排除。} other {有#行被排除。}}",
+        "notMeta": "{count, plural, one {所选的#行不在 Meta 上，已被排除。} other {所选的#行不在 Meta 上，已被排除。}}",
+        "confirmSpend": "部分行会使支出远高于当前水平。我确认这些行。",
+        "nothing": "这些行都无法更改。请查看备注。",
+        "apply": "应用{count, plural, one {#项更改} other {#项更改}}",
+        "back": "返回",
+        "close": "关闭",
+        "saved": "{count, plural, one {已保存#项更改。} other {已保存#项更改。}}",
+        "notSaved": "{count, plural, one {有#行未更改。} other {有#行未更改。}}",
+        "columnResult": "结果",
+        "unverified": "{count, plural, one {有#行可能已更改，也可能未更改：重试前请在广告管理工具中查看。} other {有#行可能已更改，也可能未更改：重试前请在广告管理工具中查看。}}"
+      }
+    },
+    "entityChange": {
+      "failed": "请求失败。请检查网络连接后重试。",
+      "menu": {
+        "budget": "更改预算",
+        "spendCap": "支出上限",
+        "history": "历史记录",
+        "bid": "更改出价",
+        "startTime": "更改开始时间",
+        "endTime": "更改结束时间"
+      },
+      "rename": {
+        "aria": "重命名 {name}",
+        "label": "{name} 的新名称",
+        "save": "保存名称",
+        "cancel": "取消",
+        "empty": "请输入名称。"
+      },
+      "dialog": {
+        "budgetTitle": "更改预算",
+        "spendCapTitle": "支出上限",
+        "description": "{name} · {account}",
+        "currentBudget": "当前预算：{amount} {period}",
+        "currentCap": "当前支出上限：{amount}",
+        "noCap": "无上限",
+        "daily": "每天",
+        "lifetime": "总计",
+        "newAmount": "新金额（{currency}）",
+        "decimalsHint": "允许的小数位数：{decimals}。",
+        "invalidInput": "请输入普通数字，例如 50 或 12.50。",
+        "check": "检查",
+        "setCap": "设置上限",
+        "removeCap": "移除上限",
+        "back": "返回",
+        "apply": "应用",
+        "close": "关闭",
+        "tryAgain": "重试",
+        "summaryBudget": "预算（{period}）：{current} → {target}",
+        "summaryCap": "支出上限：{current} → {target}",
+        "summaryRemove": "支出上限：{current} → 无上限",
+        "typeToConfirm": "输入 {amount} 以确认",
+        "bidTitle": "更改出价",
+        "currentBid": "当前出价：{amount}",
+        "summaryBid": "出价：{current} → {target}"
+      },
+      "warning": {
+        "overRatio": "这远高于当前预算。",
+        "overRatioOfDayAgo": "这远高于 24 小时前的预算。",
+        "capRemoved": "没有上限时，广告系列的总支出不受限制。",
+        "bidOverRatio": "这远高于当前出价。",
+        "bidOverRatioOfDayAgo": "这远高于 24 小时前的出价。"
+      },
+      "result": {
+        "updated": "已保存。",
+        "unchanged": "未作更改：已经是这个值。",
+        "accepted": "广告网络已接受此更改，将于 {when} 生效。"
+      },
+      "code": {
+        "invalidId": "此对象 ID 无效。",
+        "notFound": "在你已连接的广告账户中未找到此对象。",
+        "notConnected": "未连接广告网络。",
+        "notSupported": "该网络暂时还不能进行此更改。",
+        "inventoryUnavailable": "暂时无法读取广告账户。请稍后再试。",
+        "tooSoon": "刚刚更改过。请在 {seconds} 秒后重试。",
+        "throttled": "广告网络正在限制访问。请稍后再试。",
+        "permissionMissing": "你的连接没有更改此项的权限。请重新连接并授予权限。",
+        "reconnectRequired": "请重新连接广告网络，然后重试。",
+        "providerRejected": "广告网络拒绝了此更改。",
+        "providerUnavailable": "广告网络无响应。请稍后再试。",
+        "writeUnconfirmed": "广告网络未确认此更改。",
+        "readBackFailed": "更改已发送，但无法检查新值。",
+        "previewRequired": "请先检查此更改。",
+        "stale": "期间它已在别处被更改。请刷新后重试。",
+        "confirmSpendRequired": "请输入新金额以确认此更改。",
+        "aboveMaximum": "这超过了你的工作区允许的最大预算。",
+        "maximumUnverifiable": "我们无法判断这是否在你的工作区允许的最大预算之内，因此没有发送。",
+        "belowSpendFloor": "预算不能低于 {minimum}：该网络要求至少为已花费金额的 110%。",
+        "invalidAmount": "此金额对该货币无效：请使用最多 {decimals} 位小数的普通数字。",
+        "budgetOnCampaign": "预算设置在广告系列上：请在那里更改。",
+        "budgetOnAdSets": "预算设置在广告组上：请在那里更改。",
+        "scheduleInPast": "请选择一个未来的时间。",
+        "scheduleOrder": "结束时间必须晚于开始时间。",
+        "alreadyStarted": "此广告组已经开始，因此无法再更改开始时间。",
+        "bidNotApplicable": "此广告组没有可在此处更改的出价上限或成本上限。",
+        "deepCopyTooLarge": "其中的广告太多，无法一次全部复制。请不带内容复制。",
+        "conflictingTargets": "本次编辑的另一行更改了此对象的同一个值。",
+        "invalidTarget": "本次编辑无法为此对象得出有效的新值（名称为空或过长，或没有可作为起点的值）。",
+        "approvalRequired": "已提交审批。其他人批准后即会应用（见“等待审批”）。",
+        "copyNotAvailable": "广告网络不支持从这里复制此广告系列：其类型不受支持，或此应用未启用复制功能。",
+        "deepCopyRequired": "该广告网络会连同广告系列内的所有内容一起复制。请在复制请求中包含其内部内容。"
+      },
+      "schedule": {
+        "startTitle": "更改开始时间",
+        "endTitle": "更改结束时间",
+        "current": "当前：{time}",
+        "newTime": "新时间",
+        "zoneHint": "时间按你的时区显示（{zone}）。",
+        "zoneHintAccount": "时间按你的时区显示（{zone}）。广告账户的时区是 {accountZone}。",
+        "invalid": "请选择日期和时间。",
+        "summaryStart": "开始时间：{current} → {target}",
+        "summaryEnd": "结束时间：{current} → {target}",
+        "waitHint": "广告网络每 30 秒只接受每个广告组的一次更改。要更改另一个时间，请稍等片刻后再检查。"
+      }
+    },
+    "spendLimits": {
+      "title": "支出限制",
+      "description": "保护从“广告系列”标签页、通过 API 或由代理所做的预算更改，以及从广告向导开启或发布广告。",
+      "ratioLabel": "预算上调超过以下倍数时发出警告（倍）",
+      "ratioHint": "新预算超过当前预算或 24 小时前预算的这个倍数时，需要用户输入新金额以确认。留空则使用默认值（2）。",
+      "maximumsLabel": "每种货币的最大日预算",
+      "maximumsHint": "即使确认，也无人能超过上限。总预算按剩余天数比较。您开启或发布的预算会在过去 24 小时内累加并与上限比较，因此多个小预算也无法绕过。没有对应行的币种没有上限。",
+      "currency": "货币",
+      "amount": "最大日预算",
+      "addRow": "添加货币",
+      "removeRow": "移除 {currency} 的限制",
+      "save": "保存限制",
+      "saved": "限制已保存",
+      "saveFailed": "无法保存限制。请重试。",
+      "loadFailed": "无法加载限制。",
+      "error": {
+        "invalidRatio": "请输入 1 或更大的数字，例如 2 或 1.5。",
+        "invalidCurrency": "请使用三个字母的货币代码，例如 USD。",
+        "invalidMaximum": "请输入大于 0 的金额，例如 500。",
+        "duplicateCurrency": "每种货币只能列出一次。"
       }
     },
     "trackingLinks": {
@@ -1085,6 +1463,310 @@
         "title": "编辑跟踪链接",
         "saved": "链接已保存"
       }
+    },
+    "attention": {
+      "title": "需要处理",
+      "loadFailed": "无法加载需要处理的事项。",
+      "openedAt": "发现于{time}",
+      "openAdsManager": "打开广告管理工具",
+      "showAll": "显示全部",
+      "showLess": "收起",
+      "levels": {
+        "account": "广告账户",
+        "campaign": "广告系列",
+        "adSet": "广告组",
+        "adGroup": "广告组",
+        "ad": "广告"
+      },
+      "reasons": {
+        "reconnect": "我们已无法访问此广告账户。请重新连接，以继续接收提醒和同步。",
+        "accountUnavailable": "此广告账户目前无法投放广告。",
+        "paymentBlocker": "此广告账户没有付款方式，因此广告无法投放。",
+        "billingWarning": "此广告账户存在账单问题。",
+        "rejected": "此广告已被拒登，不会投放。",
+        "deliveryIssue": "存在投放问题，修复前可能无法投放。",
+        "syncFailing": "最近无法同步此广告账户。我们会继续自动重试。",
+        "metaDisabled": "Meta 已停用此广告账户。",
+        "metaRiskReview": "Meta 正在审核此广告账户。",
+        "closing": "此广告账户即将关闭。",
+        "closed": "此广告账户已关闭。",
+        "googleSuspended": "Google 已暂停此广告账户。",
+        "canceled": "此广告账户已被取消。",
+        "unsettled": "此广告账户有未付余额。",
+        "pendingSettlement": "此广告账户有一笔待处理付款。",
+        "gracePeriod": "此广告账户处于付款宽限期。",
+        "adsPendingBilling": "部分广告正在等待账单信息。"
+      },
+      "banner": {
+        "dismiss": "隐藏此通知",
+        "showMore": "{count, plural, one {再显示 # 个广告账户} other {再显示 # 个广告账户}}",
+        "loadFailed": "无法检查广告账户的问题。"
+      }
+    },
+    "history": {
+      "title": "更改记录",
+      "open": "更改记录",
+      "objectTitle": "{name} 的历史记录",
+      "description": "通过 ChatbotX 所做的更改：构建器、API、CLI 和智能体。在广告网络自带工具中所做的更改不会列出。",
+      "who": {
+        "label": "谁",
+        "everyone": "所有人",
+        "me": "仅我",
+        "tokens": "API、CLI 和智能体"
+      },
+      "field": {
+        "label": "内容",
+        "all": "全部",
+        "status": "状态",
+        "name": "名称",
+        "budget": "预算",
+        "dailyBudget": "每日预算",
+        "lifetimeBudget": "总预算",
+        "spendCap": "支出上限",
+        "startTime": "开始时间",
+        "endTime": "结束时间",
+        "bidAmount": "出价",
+        "other": "其他更改",
+        "delete": "删除",
+        "duplicate": "复制"
+      },
+      "filter": {
+        "label": "结果",
+        "all": "任何结果",
+        "applied": "已完成",
+        "accepted": "稍后生效",
+        "unknown": "未确认",
+        "rejected": "未更改"
+      },
+      "from": "从",
+      "to": "到",
+      "state": {
+        "applied": "已完成",
+        "accepted": "稍后生效",
+        "acceptedAt": "将于 {when} 生效",
+        "checking": "我们会进行检查",
+        "unconfirmed": "无法确认。请在广告网络中查看。",
+        "rejected": "未更改：{reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "它已经是这个值。",
+        "found": "发现已是新值。我们无法确认是否由此更改造成。"
+      },
+      "actor": {
+        "you": "你",
+        "member": "团队成员",
+        "token": "API、CLI 或智能体"
+      },
+      "none": "无",
+      "valueUnknown": "未知",
+      "empty": "暂无更改。",
+      "error": "无法加载历史记录。",
+      "more": "显示更多",
+      "refresh": "刷新",
+      "reason": {
+        "limit": "当时触及了限制，例如短时间内更改过多，或金额不被广告网络允许。"
+      }
+    },
+    "breakdown": {
+      "menu": "受众细分",
+      "title": "受众细分：{name}",
+      "description": "各受众群体的表现，读取自广告网络。数据为网络的估算值。",
+      "error": "无法加载细分数据。",
+      "empty": "此时间段内没有投放。",
+      "caption": "按{dimension}的表现",
+      "reachNote": "覆盖人数是网络对每一行的自有估算。各群体之间有重叠，因此不对覆盖人数求和。",
+      "partial": "群体数量超过一次可读取的上限，部分数据缺失。",
+      "unknown": "未指定",
+      "dimension": {
+        "label": "细分维度",
+        "age": "年龄",
+        "gender": "性别",
+        "country": "国家/地区",
+        "placement": "版位",
+        "device": "设备"
+      },
+      "range": {
+        "label": "时间段",
+        "last7": "过去 7 天",
+        "last30": "过去 30 天",
+        "last90": "过去 90 天"
+      },
+      "column": {
+        "spend": "花费",
+        "impressions": "展示次数",
+        "reach": "覆盖人数",
+        "clicks": "点击",
+        "conversations": "对话",
+        "leads": "潜在客户",
+        "purchases": "购买"
+      },
+      "gender": {
+        "male": "男",
+        "female": "女",
+        "unknown": "未指定"
+      },
+      "value": {
+        "desktop": "桌面端",
+        "mobileApp": "移动应用",
+        "mobileWeb": "移动网页",
+        "feed": "动态消息",
+        "profileFeed": "主页动态",
+        "videoFeeds": "视频动态",
+        "story": "快拍",
+        "instreamVideo": "插播视频",
+        "rewardedVideo": "激励视频",
+        "marketplace": "Marketplace",
+        "search": "搜索",
+        "explore": "探索",
+        "rightColumn": "右侧栏",
+        "instantArticle": "即时文章"
+      },
+      "unavailable": {
+        "notConnected": "此网络尚未连接。",
+        "reconnectRequired": "请重新连接广告账户以读取这些数据。",
+        "permissionMissing": "该连接没有读取广告报告的权限。",
+        "throttled": "广告网络正在限制请求，请稍后再试。",
+        "providerUnavailable": "无法读取广告网络，请重试。",
+        "networkNotSupported": "此网络暂不支持受众细分。"
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "姓名已隐藏。只有工作区管理员能看到是谁做了更改。",
+      "partial": "变更数量过多，无法一次读取，因此部分记录缺失。",
+      "originUnknown": "来源未知：网络没有说明此更改是否来自 ChatbotX。",
+      "fromNetwork": "由网络报告",
+      "fromChatbotX": "从 ChatbotX 所做",
+      "possiblySame": "可能与此时从 ChatbotX 所做的更改相同。",
+      "vendorType": "网络自己的名称：{code}",
+      "tool": {
+        "web": "广告网站",
+        "api": "API",
+        "mobile": "移动应用",
+        "script": "脚本",
+        "rule": "自动规则",
+        "bulk": "批量上传",
+        "recommendation": "建议"
+      },
+      "kind": {
+        "created": "已创建",
+        "deleted": "已删除",
+        "status": "状态已更改",
+        "budget": "预算已更改",
+        "name": "名称已更改",
+        "schedule": "排期已更改",
+        "bid": "出价已更改",
+        "targeting": "定向已更改",
+        "creative": "广告内容已更改",
+        "reviewApproved": "广告已通过审核",
+        "reviewDeclined": "广告未通过审核",
+        "account": "广告账户已更改",
+        "billing": "付款或账单",
+        "audience": "受众已更改",
+        "other": "其他更改"
+      },
+      "unavailable": {
+        "notConnected": "此网络未连接。",
+        "reconnectRequired": "请重新连接此网络以查看其记录。",
+        "permissionMissing": "此连接无权读取记录。",
+        "throttled": "网络正在限制请求，请稍后再试。",
+        "providerUnavailable": "无法连接到网络，请重试。"
+      },
+      "description": "通过 ChatbotX 所做的更改，以及广告网络报告的最近 {days} 天的情况（同一更改可能出现两次）。"
+    },
+    "entityStructure": {
+      "cancel": "取消",
+      "menu": {
+        "duplicate": "复制",
+        "delete": "删除"
+      },
+      "delete": {
+        "title": "永久删除",
+        "description": "{name} · {account}",
+        "loading": "正在检查将被删除的内容…",
+        "warning": "此操作无法撤销，广告网络也无法恢复。",
+        "typeToConfirm": "输入名称以确认：{name}",
+        "confirm": "删除",
+        "deleted": "已删除。",
+        "unverified": "我们无法确认结果。请先在广告网络中查看再重试；我们不会重复删除。",
+        "insideCampaign": "上次同步时看到其中有 {adSets} 个{adSetNoun}和 {ads} 个{adNoun}。",
+        "insideAdSet": "上次同步时看到其中有 {ads} 个{adNoun}。",
+        "insideAll": "其中的所有内容也会被删除，包括上次同步之后新增的内容。",
+        "noAnswer": "我们没有收到响应。它可能已被删除：请先在广告网络中查看再重试。"
+      },
+      "duplicate": {
+        "title": "复制",
+        "description": "{name} · {account}",
+        "paused": "副本将以暂停状态创建，名称以“- Copy”结尾。准备好后请自行开启。",
+        "deepCopy": "同时复制其中的内容",
+        "deepCopyTooLarge": "内容过多，无法一次复制：广告网络每次调用最多复制 {max} 条广告。",
+        "confirm": "复制",
+        "created": "已创建副本（已暂停）。",
+        "unverified": "我们无法确认结果。请先在广告管理工具中查看是否已有副本再重试；我们不会重复复制。",
+        "noAnswer": "我们没有收到响应。可能已创建副本：请先在广告管理工具中查看再重试。",
+        "accepted": "广告网络正在创建副本（已暂停）。可能需要几分钟：完成后，新广告系列会显示在更改记录中。",
+        "pausedTask": "副本会以暂停状态创建，并包含广告系列内的所有内容。准备好后请自行开启。"
+      }
+    },
+    "approvals": {
+      "title": "等待审批",
+      "description": "您的工作区要求由第二个人确认的更改。在提出者之外的人批准之前，不会向广告网络发送任何内容。",
+      "loadFailed": "无法加载列表。",
+      "yours": "由您提出",
+      "expires": "{date} 到期",
+      "approve": "批准",
+      "approveConfirm": "批准并确认花费",
+      "spendConfirmNeeded": "此次提高远高于平常的每日花费。请先检查，然后选择“批准并确认花费”以应用。",
+      "reject": "拒绝",
+      "withdraw": "撤回",
+      "applied": "已批准并应用",
+      "appliedPartly": "已批准。部分行未更改或无法确认：请查看更改记录。",
+      "failed": "已批准，但更改未能应用：{reason}",
+      "notYet": "尚未应用：{reason}。请重试。",
+      "rejectedDone": "更改已被拒绝",
+      "decideFailed": "无法保存该决定。请重试。",
+      "state": {
+        "pending": "等待中",
+        "approving": "正在应用",
+        "applied": "已应用",
+        "failed": "未应用",
+        "rejected": "已拒绝",
+        "expired": "已过期"
+      },
+      "refused": {
+        "permissionMissing": "您没有此更改所需的权限。",
+        "approvalNotRequired": "此更改已不再需要审批。请重试。",
+        "previewRequired": "预览已过期。请重新打开该更改。",
+        "providerUnavailable": "无法检查审批设置。请重试。",
+        "notFound": "此更改已不存在。",
+        "selfApproval": "此更改由您提出，因此需要其他人批准。",
+        "alreadyDecided": "此更改已有人做出决定。",
+        "expired": "此更改已过期。"
+      },
+      "change": {
+        "rename": "将{level} {id} 重命名为“{name}”",
+        "budget": "将{level} {id} 的预算设为 {amount}",
+        "spendCap": "将{level} {id} 的支出上限设为 {amount}",
+        "removeSpendCap": "移除{level} {id} 的支出上限",
+        "scheduleStart": "将{level} {id} 的开始时间改为 {at}",
+        "scheduleEnd": "将{level} {id} 的结束时间改为 {at}",
+        "bid": "将{level} {id} 的出价设为 {amount}",
+        "bulk": "{count, plural, one {批量更改 # 个对象} other {批量更改 # 个对象}}",
+        "turnOn": "{count, plural, one {开启 # 个对象} other {开启 # 个对象}}",
+        "delete": "删除{level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "审批",
+      "description": "选择哪些广告更改需要第二个人批准。提出更改的人永远不能自己批准。默认关闭。",
+      "money": "可能增加花费的更改",
+      "moneyHint": "提高预算、支出上限或出价，移除支出上限，更改排期，以及开启广告。",
+      "delete": "删除广告系列、广告组和广告",
+      "deleteHint": "只有超级管理员可以提出或批准删除。",
+      "save": "保存审批设置",
+      "saved": "审批设置已保存",
+      "saveFailed": "无法保存审批设置。请重试。",
+      "loadFailed": "无法加载审批设置。"
     }
   },
   "aiAgent": {
@@ -10757,7 +11439,44 @@
         "notFound": "此投递已不可用。投递记录保留 3 天。"
       }
     },
-    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。"
+    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。",
+    "adsAttention": {
+      "title": "需要关注的广告",
+      "readOnly": "此条件通过 API（webhooks.update）管理。保存此页面不会更改它。",
+      "invalid": "无法读取此条件。请通过 API（webhooks.update）修复或将其删除。",
+      "events": {
+        "label": "事件",
+        "opened": "已出现",
+        "resolved": "已解决"
+      },
+      "networks": {
+        "label": "广告网络",
+        "all": "所有广告网络",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "广告账户",
+        "all": "所有广告账户"
+      },
+      "kinds": {
+        "label": "问题",
+        "all": "所有问题",
+        "accountUnavailable": "账户不可用",
+        "billingWarning": "账单警告",
+        "paymentBlocker": "无付款方式",
+        "rejected": "广告被拒",
+        "deliveryIssue": "投放问题",
+        "reconnect": "需要重新连接",
+        "syncFailing": "同步失败"
+      },
+      "history": {
+        "opened": "广告问题已出现",
+        "resolved": "广告问题已解决",
+        "summary": "广告问题汇总"
+      }
+    }
   },
   "whatsapp": {
     "accountHealths": {
@@ -13122,6 +13841,18 @@
     "deleteConfirm": {
       "title": "删除“{name}”？",
       "description": "ChatbotX 将请求 Meta 删除此广告系列、广告组和广告。此操作无法撤销。\nChatbotX 中的记录会保留：显示“正在删除”，如果 Meta 拒绝删除则显示原因。"
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "此广告账户没有付款方式，广告无法投放。请在 Meta billing 中添加，然后重新检查。",
+      "noAdvertiseAccess": "你在这个广告账户中只能查看报告，不能创建广告。请让广告账户的管理员为你授予“投放广告”权限，然后再检查一次。",
+      "unsettled": "此广告账户有未结清的余额。请在 Meta billing 中结清，然后重新检查。",
+      "disabled": "Meta 已停用此广告账户。请在 Ads Manager 中查看。",
+      "inReview": "Meta 正在审核此广告账户。请在审核结束后重试。",
+      "closed": "此广告账户已关闭或即将关闭，无法投放广告。请选择其他广告账户。",
+      "unavailable": "此广告账户目前无法投放广告。请在 Ads Manager 中查看其状态。",
+      "openBilling": "打开 Meta billing",
+      "recheck": "重新检查",
+      "recheckFailed": "无法检查广告账户，请重试。"
     }
   },
   "accountFields": {

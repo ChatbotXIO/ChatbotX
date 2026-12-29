@@ -3,6 +3,7 @@ import type {
   InventoryAdSetRow,
   InventoryCampaignRow,
   InventoryEntityRow,
+  InventoryUnreadFields,
 } from "@chatbotx.io/database/repositories"
 import {
   GOOGLE_ADS_LEVEL_ROW_LIMIT,
@@ -10,8 +11,10 @@ import {
   type GoogleAdsReportLevel,
   integration as integrationGoogleAds,
 } from "@chatbotx.io/integration-google-ads"
+import { fromZonedTime } from "date-fns-tz"
 import { failureOfGoogleRead } from "../../ads-analytics/google-read-failure"
 import {
+  GOOGLE_ACCELERATOR_SHARE_OF_CAP,
   getGoogleDailyCap,
   WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
 } from "../../ads-analytics/google-read-quota"
@@ -30,6 +33,7 @@ import {
   sharedCapInventoryBudgets,
 } from "../cost-model"
 import { SYNC_CREDENTIAL_TYPE_BY_NETWORK } from "../credential-scope"
+import { isAdsChangeFeedEnabled } from "../keys"
 import {
   toDecimalString,
   toGoogleAccountStatus,
@@ -46,20 +50,20 @@ import {
 const MICROS_SCALE = 6
 
 /** A customer id with or without dashes (`123-456-7890`). */
-const stripNonDigits = (customerId: string): string =>
+export const stripNonDigits = (customerId: string): string =>
   customerId.replaceAll(/\D/g, "")
 
 /** A call plus the effective credential its admission is charged to. */
-type AdmittedGoogleCall = GoogleCall & { credentialId: string }
+export type AdmittedGoogleCall = GoogleCall & { credentialId: string }
 
-type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
+export type GoogleCallResult<T> = { value: T } | { failure: ReadFailure }
 
 /**
  * ONE SearchStream, admitted first (one operation of the credential's daily
  * budget at the caller's class ceiling); the read itself is NOT charged again
  * by `chargedGoogleRead`. A counted request Google refuses stays counted.
  */
-async function sendAdmittedRequest<T>(
+export async function sendAdmittedRequest<T>(
   call: AdmittedGoogleCall,
   jobClass: BulkJobClass,
   heartbeat: () => Promise<void>,
@@ -89,7 +93,7 @@ async function sendAdmittedRequest<T>(
   }
 }
 
-async function loadGoogleCall(
+export async function loadGoogleCall(
   workspaceId: string,
 ): Promise<{ call: GoogleCall } | { failure: ReadFailure }> {
   const integration = await googleReportingIntegrationOf(workspaceId)
@@ -126,7 +130,9 @@ const readInventoryLevel = (
     }),
   )
 
-function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
+export function toEntityRow(
+  entity: GoogleAdsInventoryEntity,
+): InventoryEntityRow {
   return {
     key: entity.id,
     name: entity.name,
@@ -150,9 +156,48 @@ function toEntityRow(entity: GoogleAdsInventoryEntity): InventoryEntityRow {
   }
 }
 
-function toCampaignRow(
+const GOOGLE_CUSTOMER_TIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
+
+/**
+ * A campaign `start_date_time` / `end_date_time` ("yyyy-MM-dd HH:mm:ss" in the
+ * customer's time zone, Campaign reference v25) as an instant. An absent value, an
+ * unexpected format or an unknown time zone is null, never a guess.
+ */
+export function parseGoogleCustomerTime(
+  value: string | null,
+  timezone: string | null,
+): Date | null {
+  if (!(value && timezone && GOOGLE_CUSTOMER_TIME_PATTERN.test(value))) {
+    return null
+  }
+  try {
+    const instant = fromZonedTime(value.replace(" ", "T"), timezone)
+    return Number.isNaN(instant.getTime()) ? null : instant
+  } catch {
+    return null
+  }
+}
+
+/** An ad group as an ad set row: Google's reader does not read bidding (`GOOGLE_UNREAD_INVENTORY_FIELDS`). */
+export const toAdSetRow = (
+  entity: GoogleAdsInventoryEntity,
+): InventoryAdSetRow => ({
+  ...toEntityRow(entity),
+  campaignKey: entity.campaignId,
+  bidStrategy: null,
+  bidAmount: null,
+})
+
+/** What Google's inventory reader does not read: a full pass and a targeted re-read both keep these as stored. */
+export const GOOGLE_UNREAD_INVENTORY_FIELDS = {
+  campaign: ["spendCap", "bidStrategy"],
+  adSet: ["bidStrategy", "bidAmount"],
+} as const satisfies InventoryUnreadFields
+
+export function toCampaignRow(
   entity: GoogleAdsInventoryEntity,
   currency: string | null,
+  timezone: string | null,
 ): InventoryCampaignRow {
   const budget = entity.budget
   const period = budget?.period ?? "DAILY"
@@ -169,9 +214,22 @@ function toCampaignRow(
     dailyBudget,
     lifetimeBudget,
     budgetCurrency: currency,
+    startAt: parseGoogleCustomerTime(entity.startDateTime, timezone),
+    endAt: parseGoogleCustomerTime(entity.endDateTime, timezone),
     objective: entity.channelType,
+    bidStrategy: null,
+    budgetKey: budget?.id ?? null,
+    isBudgetShared: budget ? budget.explicitlyShared : null,
+    budgetReferenceCount: budget ? budget.referenceCount : null,
   }
 }
+
+/**
+ * The accelerator's slice of the cap is spent on change polls, never planned
+ * for scheduled inventory or insights (released while the accelerator is off).
+ */
+export const googleAcceleratorReservedShare = (): number =>
+  isAdsChangeFeedEnabled() ? GOOGLE_ACCELERATOR_SHARE_OF_CAP : 0
 
 export const googleInventoryAdapter: AdsInventoryAdapter = {
   network: "google",
@@ -185,6 +243,7 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     const budgets = sharedCapInventoryBudgets({
       dailyCap: getGoogleDailyCap(token.token.accessLevel),
       workspaceShare: WORKSPACE_SHARE_OF_CREDENTIAL_CAP,
+      reservedShare: googleAcceleratorReservedShare(),
     })
     return budgets
       ? fairInventoryDailyBudget({ ...budgets, activeWorkspaceCount })
@@ -272,6 +331,7 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     credentialId,
     accountKey,
     currency,
+    timezone,
     jobClass,
     heartbeat,
   }) {
@@ -319,14 +379,9 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
     return {
       outcome: isTruncated ? "partial" : "complete",
       campaigns: takeWithinRowLimit(campaigns.value).map((entity) =>
-        toCampaignRow(entity, currency),
+        toCampaignRow(entity, currency, timezone),
       ),
-      adSets: takeWithinRowLimit(adGroups.value).map(
-        (entity): InventoryAdSetRow => ({
-          ...toEntityRow(entity),
-          campaignKey: entity.campaignId,
-        }),
-      ),
+      adSets: takeWithinRowLimit(adGroups.value).map(toAdSetRow),
       ads: takeWithinRowLimit(ads.value).map(
         (entity): InventoryAdRow => ({
           ...toEntityRow(entity),
@@ -336,6 +391,7 @@ export const googleInventoryAdapter: AdsInventoryAdapter = {
           aliasKeys: [],
         }),
       ),
+      unreadFields: GOOGLE_UNREAD_INVENTORY_FIELDS,
     }
   },
 }

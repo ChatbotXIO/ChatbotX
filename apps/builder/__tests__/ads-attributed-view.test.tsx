@@ -24,6 +24,9 @@ const mocks = vi.hoisted(() => ({
   updateViewPreferences: vi.fn(),
   updateEntityStatus: vi.fn(),
   getEntityRecommendations: vi.fn(),
+  listDismissedAdvice: vi.fn(),
+  dismissAdvice: vi.fn(),
+  restoreAdvice: vi.fn(),
 }))
 
 vi.mock("next-intl", () => ({
@@ -103,7 +106,12 @@ vi.mock("@/lib/orpc/orpc", () => ({
       getViewPreferences: mocks.getViewPreferences,
       updateViewPreferences: mocks.updateViewPreferences,
       updateEntityStatus: mocks.updateEntityStatus,
+      stageChange: vi.fn(),
+      listStagedChanges: vi.fn(),
       getEntityRecommendations: mocks.getEntityRecommendations,
+      listDismissedAdvice: mocks.listDismissedAdvice,
+      dismissAdvice: mocks.dismissAdvice,
+      restoreAdvice: mocks.restoreAdvice,
     },
   },
 }))
@@ -147,6 +155,7 @@ describe("AdsAttributedView", () => {
     mocks.updateEntityStatus.mockReset()
     mocks.getEntityRecommendations.mockReset()
     mocks.getEntityRecommendations.mockResolvedValue({ results: [] })
+    mocks.listDismissedAdvice.mockResolvedValue({ dismissed: [] })
     onUrlUpdate = vi.fn<OnUrlUpdateFunction>()
     container = document.createElement("div")
     document.body.append(container)

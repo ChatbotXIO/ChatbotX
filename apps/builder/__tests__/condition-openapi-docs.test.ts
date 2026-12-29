@@ -47,7 +47,8 @@ describe("condition API docs", () => {
     const items = conditions.items?.anyOf ?? []
 
     expect(conditions.items?.discriminator).toEqual({ propertyName: "type" })
-    expect(items).toHaveLength(triggerEventTypes.options.length + 1)
+    // `messages` and `adsAttention` are webhook-only, on top of the trigger types.
+    expect(items).toHaveLength(triggerEventTypes.options.length + 2)
     for (const item of items) {
       expect(item.title).toMatch(ENDS_WITH_TYPE_IN_PARENS)
       expect(item.description).toBeTruthy()
@@ -59,6 +60,7 @@ describe("condition API docs", () => {
     const { description = "" } = toInputJsonSchema(webhookConditionsInput)
 
     expect(description).toContain("`messages`")
+    expect(description).toContain("`adsAttention`")
     for (const type of triggerEventTypes.options) {
       expect(description).toContain(`\`${type}\``)
     }

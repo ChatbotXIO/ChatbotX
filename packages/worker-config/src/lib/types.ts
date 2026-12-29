@@ -23,6 +23,7 @@ export const queueNames = z.enum([
   "contactInfoCapture",
   "adsAttribution",
   "adsSync",
+  "adsCreate",
   "postPublish",
   "channelPostExport",
   "temporaryFileDelivery",

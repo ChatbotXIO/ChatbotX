@@ -4095,10 +4095,212 @@
       "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
-      "campaigns": "Lihat kampanye, set iklan, dan iklan di satu tempat; nyalakan atau matikan, serta ubah anggaran dan jadwal.",
       "creatives": "Pustaka gambar, video, dan materi kreatif, dengan pratinjau untuk setiap penempatan.",
       "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
+    },
+    "campaigns": {
+      "tabsLabel": "Bagian Iklan",
+      "search": "Cari menurut nama atau ID",
+      "caption": "Kampanye, set iklan, dan iklan",
+      "filters": {
+        "account": "Akun iklan",
+        "allAccounts": "Semua akun iklan",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Tidak lagi terdaftar"
+      },
+      "unlistedHint": "Jaringan iklan tidak lagi mencantumkannya sejak sinkronisasi terakhir kami. Mungkin sudah diarsipkan atau dihapus di sana.",
+      "cell": {
+        "noneOrNotReported": "Tidak diatur, atau tidak dilaporkan jaringan iklan pada sinkronisasi terakhir.",
+        "perDay": "{amount} / hari",
+        "total": "Total {amount}",
+        "shared": "Anggaran bersama",
+        "sharedBy": "{count, plural, one {Dibagi dengan # kampanye} other {Dibagi dengan # kampanye}}",
+        "noEnd": "Tanpa tanggal berakhir",
+        "until": "Sampai {date}",
+        "other": "Lainnya"
+      },
+      "column": {
+        "name": "Nama",
+        "status": "Status",
+        "budget": "Anggaran",
+        "spendCap": "Batas pengeluaran",
+        "schedule": "Jadwal",
+        "bid": "Tawaran",
+        "review": "Peninjauan",
+        "lastSynced": "Terakhir disinkronkan"
+      },
+      "row": {
+        "expand": "Tampilkan isi {name}",
+        "collapse": "Sembunyikan isi {name}",
+        "accessLost": "akses hilang",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Ini tidak dapat dimuat.",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total} {noun})"
+      },
+      "error": {
+        "title": "Daftar tidak dapat dimuat",
+        "body": "Periksa koneksi Anda dan coba lagi."
+      },
+      "firstSync": {
+        "title": "Kami sedang menyalin iklan Anda",
+        "body": "Sinkronisasi pertama akun iklan Anda belum selesai. Kampanye, set iklan, dan iklan akan muncul di sini setelah selesai."
+      },
+      "empty": {
+        "title": "Belum ada kampanye",
+        "body": "Hubungkan akun iklan, dan kampanye, set iklan, serta iklannya muncul di sini setelah sinkronisasi pertama.",
+        "action": "Buka koneksi"
+      },
+      "attention": "Beberapa akun iklan belum sepenuhnya tersinkron, sehingga daftar ini mungkin lama atau tidak lengkap.",
+      "attentionLink": "Lihat status sinkronisasi",
+      "insideNote": "Membuka satu baris menampilkan semua isinya, apa pun filter di atas.",
+      "review": {
+        "approved": "Disetujui",
+        "inReview": "Dalam peninjauan",
+        "rejected": "Ditolak",
+        "limited": "Disetujui dengan batasan"
+      },
+      "bid": {
+        "lowestCost": "Biaya terendah",
+        "bidCap": "Batas tawaran",
+        "costCap": "Batas biaya",
+        "minRoas": "ROAS minimum"
+      },
+      "views": {
+        "trigger": "Tampilan",
+        "save": "Simpan tampilan saat ini…",
+        "shared": "Tampilan bersama",
+        "personal": "Tampilan saya",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total})",
+        "loadError": "Tampilan tidak dapat dimuat. Coba lagi.",
+        "saved": "Tampilan disimpan",
+        "renamed": "Nama tampilan diubah",
+        "updated": "Tampilan diperbarui dengan pengaturan saat ini",
+        "deleted": "Tampilan dihapus",
+        "ignored": "“{name}” dibuka, tetapi sebagian tidak berlaku lagi dan telah disesuaikan: {parts}.",
+        "accountGone": "Akun iklan {account} tidak lagi terdaftar (terputus, tidak dipilih, atau disembunyikan). Tidak ada yang cocok sampai Anda mengubah filter.",
+        "part": {
+          "level": "tingkat",
+          "network": "jaringan",
+          "adAccountId": "akun iklan",
+          "status": "status",
+          "q": "pencarian",
+          "sort": "urutan",
+          "direction": "arah urutan",
+          "columns": "kolom"
+        },
+        "columns": {
+          "trigger": "Kolom",
+          "label": "Kolom yang ditampilkan"
+        },
+        "dialog": {
+          "saveTitle": "Simpan tampilan saat ini",
+          "editTitle": "Edit tampilan",
+          "description": "Tampilan mengingat tingkat, filter, urutan, dan kolom yang Anda gunakan sekarang.",
+          "shared": "Bagikan ke semua orang yang dapat melihat Iklan",
+          "sharedHint": "Anggota yang mengelola iklan kemudian dapat mengubah nama, memperbarui, atau menghapusnya.",
+          "personalHint": "Hanya Anda yang melihat tampilan ini."
+        },
+        "manage": {
+          "open": "Kelola tampilan…",
+          "title": "Kelola tampilan",
+          "description": "Ubah nama, perbarui, atau hapus tampilan Anda dan tampilan bersama yang boleh Anda ubah.",
+          "rename": "Edit",
+          "update": "Gunakan pengaturan saat ini",
+          "readOnly": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan ini.",
+          "sharedBadge": "Bersama",
+          "personalBadge": "Pribadi"
+        },
+        "delete": {
+          "title": "Hapus “{name}”?",
+          "bodyShared": "Tampilan akan hilang bagi semua orang yang dapat melihat Iklan.",
+          "bodyPersonal": "Tampilan akan dihapus. Daftar di layar tetap seperti sekarang."
+        },
+        "errors": {
+          "nameTaken": "Tampilan dengan nama ini sudah ada di daftar tersebut.",
+          "manageRequired": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan bersama.",
+          "changed": "Seseorang mengubah tampilan ini sementara itu. Daftar dimuat ulang: periksa lalu coba lagi.",
+          "notFound": "Tampilan ini sudah tidak ada.",
+          "generic": "Tampilan tidak dapat disimpan. Coba lagi."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Mengapa tidak berjalan?",
+      "triggerAria": "Mengapa {name} tidak berjalan?",
+      "title": "Mengapa ini tidak berjalan?",
+      "loading": "Memuat alasan",
+      "listLabel": "Alasan, yang terpenting lebih dulu",
+      "error": {
+        "title": "Alasan tidak dapat dimuat",
+        "body": "Terjadi kesalahan. Coba lagi."
+      },
+      "verdict": {
+        "notDelivering": "Tidak ditayangkan. Ini yang kami temukan:",
+        "noReasonFound": "Tidak ada data tersimpan yang menghentikannya, jadi mungkin sedang berjalan. Jika tidak, periksa di pengelola iklan."
+      },
+      "asOf": "Berdasarkan sinkronisasi terakhir akun iklan Anda, {date}. Saat ini tidak ada permintaan ke jaringan.",
+      "neverSynced": "Belum disinkronkan.",
+      "severity": {
+        "blocking": "Menghentikan penayangan",
+        "warning": "Dapat memengaruhi penayangan",
+        "info": "Catatan"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanye: {name}} other {Kampanye}}",
+        "adSet": "{hasName, select, yes {Set iklan: {name}} other {Set iklan}}",
+        "adGroup": "{hasName, select, yes {Grup iklan: {name}} other {Grup iklan}}",
+        "ad": "{hasName, select, yes {Iklan: {name}} other {Iklan}}",
+        "account": "{hasName, select, yes {Akun iklan: {name}} other {Akun iklan}}"
+      },
+      "detail": {
+        "notStarted": "Mulai {date}",
+        "ended": "Berakhir {date}"
+      },
+      "reason": {
+        "deleted": "Dihapus",
+        "archived": "Diarsipkan",
+        "unlisted": "Tidak lagi didaftarkan oleh jaringan",
+        "switchedOff": "Dimatikan",
+        "pausedAbove": "Dimatikan oleh kampanye atau set iklan di atasnya",
+        "childrenOff": "Semua isinya dimatikan",
+        "rejected": "Ditolak saat peninjauan",
+        "inReview": "Sedang ditinjau",
+        "partlyApproved": "Hanya disetujui sebagian",
+        "hasIssues": "Jaringan melaporkan masalah",
+        "billingInfoMissing": "Informasi penagihan belum ada",
+        "accountDisabled": "Akun iklan dinonaktifkan",
+        "accountClosed": "Akun iklan ditutup",
+        "accessLost": "Kami kehilangan akses ke akun iklan",
+        "balanceTooLow": "Saldo akun iklan terlalu rendah",
+        "notStarted": "Belum dimulai",
+        "ended": "Berakhir",
+        "budgetUsedUp": "Anggaran habis",
+        "learning": "Dalam fase pembelajaran",
+        "budgetLimited": "Anggaran membatasi seberapa sering tayang",
+        "syncStale": "Salinan kami mungkin sudah usang",
+        "noStoredDetail": "Jaringan melaporkan status yang tidak dapat kami jelaskan di sini"
+      },
+      "action": {
+        "switchOn": "Nyalakan lagi saat Anda ingin iklan berjalan.",
+        "fixReview": "Buka di pengelola iklan, baca alasan peninjauan, ubah, lalu kirim untuk ditinjau lagi.",
+        "waitReview": "Tunggu jaringan menyelesaikan peninjauan.",
+        "details": "Buka di pengelola iklan untuk melihat laporan jaringan.",
+        "billing": "Tambahkan metode pembayaran di pengelola iklan.",
+        "account": "Hubungi dukungan jaringan, atau gunakan akun iklan lain.",
+        "balance": "Tambahkan dana ke akun iklan.",
+        "reconnect": "Hubungkan ulang akun iklan di Koneksi.",
+        "schedule": "Ubah jadwal di pengelola iklan jika harus berjalan sekarang.",
+        "budget": "Naikkan anggaran, atau tunggu periode berikutnya.",
+        "deleted": "Tidak dapat berjalan lagi. Buat yang baru jika masih diperlukan.",
+        "archived": "Pulihkan di pengelola iklan agar berjalan lagi.",
+        "unlisted": "Periksa di pengelola iklan: mungkin diarsipkan atau dihapus.",
+        "learning": "Hindari perubahan besar saat sedang belajar.",
+        "sync": "Sinkronkan lagi akun iklan, lalu periksa kembali."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebook membatasi akses ke akun iklan ini. Menampilkan data dari {time}; akan diperbarui sekitar {minutes} menit lagi.",
         "providerUnavailable": "Facebook tidak dapat dijangkau. Menampilkan data dari {time}; data akan diperbarui saat Facebook kembali normal.",
         "rateLimited": "Workspace ini meminta terlalu banyak laporan. Menampilkan data dari {time}; data akan diperbarui dalam sekitar {minutes} menit.",
-        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca koneksi ini tidak dihitung."
+        "someSourcesNeedReconnect": "{source} perlu dihubungkan kembali. Akun iklan yang hanya dapat dibaca koneksi ini tidak dihitung.",
+        "insightsDelayed": "Angka ini terakhir diperbarui pukul {time}. Sinkronisasi sedang terlambat, jadi angka hari-hari terakhir bisa berubah.",
+        "insightsDelayedUnknown": "Angka ini masih bisa berubah: beberapa minggu terakhir belum dibaca ulang sepenuhnya dari jaringan.",
+        "reachUnavailable": "Jangkauan dan frekuensi tidak dapat dibaca saat ini. Angka lainnya tidak terpengaruh."
       },
       "states": {
         "notConnected": {
@@ -4819,7 +5024,11 @@
         "providerRejected": "jaringan menolak perubahan",
         "providerUnavailable": "jaringan tidak merespons",
         "writeUnconfirmed": "jaringan tidak mengonfirmasi perubahan",
-        "readBackFailed": "status baru tidak dapat diperiksa"
+        "readBackFailed": "status baru tidak dapat diperiksa",
+        "confirmSpendRequired": "Ini akan menyalakan pengeluaran harian jauh lebih besar dari biasanya, jadi tidak dinyalakan. Konfirmasi pengeluaran terlebih dahulu.",
+        "aboveMaximum": "Menyalakannya akan melebihi batas harian yang diizinkan workspace Anda, jadi tidak dinyalakan.",
+        "maximumUnverifiable": "Kami tidak dapat memastikan ini masih dalam batas harian workspace Anda, jadi tidak dinyalakan.",
+        "approvalRequired": "memerlukan persetujuan orang kedua"
       },
       "bulk": {
         "label": "Baris terpilih",
@@ -4840,7 +5049,176 @@
         "title": "Perlu ditingkatkan",
         "openInNetwork": "Buka di jaringan iklan",
         "source": "Saran dari jaringan iklan, bukan dari kami.",
-        "noText": "Jaringan iklan tidak mengirim deskripsi untuk saran ini."
+        "noText": "Jaringan iklan tidak mengirim deskripsi untuk saran ini.",
+        "hide": "Sembunyikan",
+        "restore": "Tampilkan lagi",
+        "hideFailed": "Tidak dapat menyimpan. Coba lagi.",
+        "hiddenTitle": "{count, plural, one {Saran tersembunyi (#)} other {Saran tersembunyi (#)}}",
+        "labelHidden": "{count, plural, one {Saran tersembunyi} other {Saran tersembunyi (#)}}",
+        "openHidden": "Saran tersembunyi untuk {name} ({count})"
+      },
+      "bulkEdit": {
+        "action": "Edit",
+        "title": "Edit {count, plural, one {# objek} other {# objek}}",
+        "description": "Setiap perubahan diperiksa dulu di jaringan iklan. Tidak ada yang dikirim sampai Anda menerapkan.",
+        "operation": "Yang diubah",
+        "renameOp": "Ganti nama",
+        "findReplaceOp": "Cari dan ganti di nama",
+        "budgetOp": "Atur anggaran",
+        "percentOp": "Ubah anggaran dengan persentase",
+        "startOp": "Geser waktu mulai",
+        "endOp": "Geser waktu selesai",
+        "template": "Nama baru. Tulis {token} di tempat nama saat ini.",
+        "find": "Cari",
+        "replace": "Ganti dengan",
+        "amount": "Anggaran baru, dalam mata uang tiap akun iklan",
+        "percent": "Persentase, dari -90 sampai 1000",
+        "days": "Hari",
+        "hours": "Jam",
+        "shiftHint": "Gunakan angka negatif untuk memajukan.",
+        "check": "Periksa",
+        "columnName": "Nama",
+        "columnNow": "Sekarang",
+        "columnNew": "Baru",
+        "columnNote": "Catatan",
+        "unchanged": "Sudah bernilai ini",
+        "ready": "{count, plural, one {# perubahan siap diterapkan.} other {# perubahan siap diterapkan.}}",
+        "skipped": "{count, plural, one {# baris dikecualikan.} other {# baris dikecualikan.}}",
+        "notMeta": "{count, plural, one {# baris terpilih bukan di Meta dan dikecualikan.} other {# baris terpilih bukan di Meta dan dikecualikan.}}",
+        "confirmSpend": "Beberapa baris menaikkan pengeluaran jauh di atas saat ini. Saya mengonfirmasinya.",
+        "nothing": "Tidak ada baris yang dapat diubah. Lihat catatan.",
+        "apply": "Terapkan {count, plural, one {# perubahan} other {# perubahan}}",
+        "back": "Kembali",
+        "close": "Tutup",
+        "saved": "{count, plural, one {# perubahan disimpan.} other {# perubahan disimpan.}}",
+        "notSaved": "{count, plural, one {# baris tidak diubah.} other {# baris tidak diubah.}}",
+        "columnResult": "Hasil",
+        "unverified": "{count, plural, one {# baris mungkin sudah atau belum berubah: periksa di Pengelola Iklan sebelum mencoba lagi.} other {# baris mungkin sudah atau belum berubah: periksa di Pengelola Iklan sebelum mencoba lagi.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "Permintaan gagal. Periksa koneksi Anda dan coba lagi.",
+      "menu": {
+        "budget": "Ubah anggaran",
+        "spendCap": "Batas pengeluaran",
+        "history": "Riwayat",
+        "bid": "Ubah tawaran",
+        "startTime": "Ubah waktu mulai",
+        "endTime": "Ubah waktu berakhir"
+      },
+      "rename": {
+        "aria": "Ganti nama {name}",
+        "label": "Nama baru untuk {name}",
+        "save": "Simpan nama",
+        "cancel": "Batal",
+        "empty": "Masukkan nama."
+      },
+      "dialog": {
+        "budgetTitle": "Ubah anggaran",
+        "spendCapTitle": "Batas pengeluaran",
+        "description": "{name} · {account}",
+        "currentBudget": "Anggaran saat ini: {amount} {period}",
+        "currentCap": "Batas pengeluaran saat ini: {amount}",
+        "noCap": "Tanpa batas",
+        "daily": "per hari",
+        "lifetime": "secara total",
+        "newAmount": "Jumlah baru ({currency})",
+        "decimalsHint": "Angka desimal yang diizinkan: {decimals}.",
+        "invalidInput": "Masukkan angka biasa seperti 50 atau 12.50.",
+        "check": "Periksa",
+        "setCap": "Atur batas",
+        "removeCap": "Hapus batas",
+        "back": "Kembali",
+        "apply": "Terapkan",
+        "close": "Tutup",
+        "tryAgain": "Coba lagi",
+        "summaryBudget": "Anggaran ({period}): {current} → {target}",
+        "summaryCap": "Batas pengeluaran: {current} → {target}",
+        "summaryRemove": "Batas pengeluaran: {current} → tanpa batas",
+        "typeToConfirm": "Ketik {amount} untuk mengonfirmasi",
+        "bidTitle": "Ubah tawaran",
+        "currentBid": "Tawaran saat ini: {amount}",
+        "summaryBid": "Tawaran: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "Ini jauh di atas anggaran saat ini.",
+        "overRatioOfDayAgo": "Ini jauh di atas anggaran 24 jam lalu.",
+        "capRemoved": "Tanpa batas, kampanye dapat membelanjakan tanpa batas total.",
+        "bidOverRatio": "Ini jauh di atas tawaran saat ini.",
+        "bidOverRatioOfDayAgo": "Ini jauh di atas tawaran 24 jam lalu."
+      },
+      "result": {
+        "updated": "Tersimpan.",
+        "unchanged": "Tidak ada perubahan: sudah bernilai ini.",
+        "accepted": "Jaringan iklan menerima perubahan. Berlaku pada {when}."
+      },
+      "code": {
+        "invalidId": "ID objek ini tidak valid.",
+        "notFound": "Objek ini tidak ditemukan di akun iklan Anda yang terhubung.",
+        "notConnected": "Belum ada jaringan iklan yang terhubung.",
+        "notSupported": "Jaringan ini belum dapat melakukan perubahan ini.",
+        "inventoryUnavailable": "Akun iklan tidak dapat dibaca saat ini. Coba lagi sebentar lagi.",
+        "tooSoon": "Baru saja diubah. Coba lagi dalam {seconds} detik.",
+        "throttled": "Jaringan iklan membatasi akses. Coba lagi nanti.",
+        "permissionMissing": "Koneksi Anda tidak memiliki izin untuk mengubah ini. Hubungkan ulang dan berikan izin.",
+        "reconnectRequired": "Hubungkan ulang jaringan iklan, lalu coba lagi.",
+        "providerRejected": "Jaringan iklan menolak perubahan ini.",
+        "providerUnavailable": "Jaringan iklan tidak merespons. Coba lagi nanti.",
+        "writeUnconfirmed": "Jaringan iklan tidak mengonfirmasi perubahan ini.",
+        "readBackFailed": "Perubahan telah dikirim, tetapi nilai barunya tidak dapat diperiksa.",
+        "previewRequired": "Periksa perubahan terlebih dahulu.",
+        "stale": "Nilainya berubah di tempat lain. Muat ulang dan coba lagi.",
+        "confirmSpendRequired": "Ketik jumlah baru untuk mengonfirmasi perubahan ini.",
+        "aboveMaximum": "Ini di atas anggaran terbesar yang diizinkan workspace Anda.",
+        "maximumUnverifiable": "Kami tidak dapat memastikan apakah ini masih dalam anggaran terbesar yang diizinkan workspace Anda, jadi tidak dikirim.",
+        "belowSpendFloor": "Anggaran tidak boleh di bawah {minimum}: jaringan mewajibkan minimal 110% dari yang sudah dibelanjakan.",
+        "invalidAmount": "Jumlah ini tidak valid untuk mata uang tersebut: gunakan angka biasa dengan maksimal {decimals} angka desimal.",
+        "budgetOnCampaign": "Anggaran diatur di kampanye: ubah di sana.",
+        "budgetOnAdSets": "Anggaran diatur di set iklan: ubah di sana.",
+        "scheduleInPast": "Pilih waktu di masa depan.",
+        "scheduleOrder": "Waktu berakhir harus setelah waktu mulai.",
+        "alreadyStarted": "Set iklan ini sudah dimulai, jadi waktu mulainya tidak dapat diubah lagi.",
+        "bidNotApplicable": "Set iklan ini tidak memiliki batas tawaran atau batas biaya yang dapat diubah di sini.",
+        "deepCopyTooLarge": "Terlalu banyak iklan di dalamnya untuk disalin semuanya dalam satu panggilan. Salin tanpa isinya.",
+        "conflictingTargets": "Baris lain dari pengeditan ini mengubah nilai yang sama pada objek ini.",
+        "invalidTarget": "Pengeditan ini tidak menghasilkan nilai baru yang valid untuk objek ini (nama kosong atau terlalu panjang, atau tidak ada titik awal).",
+        "approvalRequired": "Dikirim untuk persetujuan. Diterapkan begitu orang lain menyetujuinya (lihat Menunggu persetujuan).",
+        "copyNotAvailable": "Jaringan iklan tidak menyalin kampanye ini dari sini: jenisnya tidak didukung, atau penyalinan belum diaktifkan untuk aplikasi ini.",
+        "deepCopyRequired": "Jaringan iklan ini menyalin kampanye beserta seluruh isinya. Kirim salinan dengan isinya disertakan."
+      },
+      "schedule": {
+        "startTitle": "Ubah waktu mulai",
+        "endTitle": "Ubah waktu berakhir",
+        "current": "Saat ini: {time}",
+        "newTime": "Waktu baru",
+        "zoneHint": "Waktu ditampilkan dalam zona waktu Anda ({zone}).",
+        "zoneHintAccount": "Waktu ditampilkan dalam zona waktu Anda ({zone}). Zona waktu akun iklan adalah {accountZone}.",
+        "invalid": "Pilih tanggal dan waktu.",
+        "summaryStart": "Waktu mulai: {current} → {target}",
+        "summaryEnd": "Waktu berakhir: {current} → {target}",
+        "waitHint": "Jaringan iklan hanya menerima satu perubahan per set iklan setiap 30 detik. Untuk mengubah waktu yang lain, tunggu sebentar, lalu periksa lagi."
+      }
+    },
+    "spendLimits": {
+      "title": "Batas pengeluaran",
+      "description": "Melindungi perubahan anggaran dari tab Kampanye, lewat API, atau dari agen, serta menyalakan dan memublikasikan iklan dari wizard iklan.",
+      "ratioLabel": "Beri peringatan saat anggaran naik lebih dari (kali)",
+      "ratioHint": "Anggaran baru di atas sekian kali anggaran saat ini, atau anggaran 24 jam lalu, mengharuskan orang tersebut mengetik jumlah baru untuk mengonfirmasi. Kosongkan untuk nilai bawaan (2).",
+      "maximumsLabel": "Anggaran harian terbesar per mata uang",
+      "maximumsHint": "Tidak ada yang bisa melewati batas maksimum, bahkan dengan konfirmasi. Anggaran seumur hidup dibandingkan per hari yang tersisa. Anggaran yang Anda nyalakan atau publikasikan dijumlahkan selama 24 jam terakhir dan dibandingkan dengan batas maksimum, sehingga banyak anggaran kecil pun tidak bisa melewatinya. Mata uang tanpa baris tidak memiliki batas maksimum.",
+      "currency": "Mata uang",
+      "amount": "Anggaran harian terbesar",
+      "addRow": "Tambah mata uang",
+      "removeRow": "Hapus batas untuk {currency}",
+      "save": "Simpan batas",
+      "saved": "Batas pengeluaran tersimpan",
+      "saveFailed": "Batas tidak dapat disimpan. Coba lagi.",
+      "loadFailed": "Batas tidak dapat dimuat.",
+      "error": {
+        "invalidRatio": "Masukkan angka 1 atau lebih, seperti 2 atau 1.5.",
+        "invalidCurrency": "Gunakan kode mata uang tiga huruf seperti USD.",
+        "invalidMaximum": "Masukkan jumlah di atas 0, seperti 500.",
+        "duplicateCurrency": "Setiap mata uang hanya boleh didaftarkan sekali."
       }
     },
     "trackingLinks": {
@@ -4920,6 +5298,310 @@
         "title": "Edit tautan pelacakan",
         "saved": "Tautan disimpan"
       }
+    },
+    "attention": {
+      "title": "Perlu ditangani",
+      "loadFailed": "Tidak dapat memuat yang perlu ditangani.",
+      "openedAt": "Ditemukan {time}",
+      "openAdsManager": "Buka Pengelola Iklan",
+      "showAll": "Tampilkan semua",
+      "showLess": "Tampilkan lebih sedikit",
+      "levels": {
+        "account": "Akun iklan",
+        "campaign": "Kampanye",
+        "adSet": "Set iklan",
+        "adGroup": "Grup iklan",
+        "ad": "Iklan"
+      },
+      "reasons": {
+        "reconnect": "Kami tidak bisa lagi menjangkau akun iklan ini. Hubungkan ulang agar peringatan dan sinkronisasi tetap berjalan.",
+        "accountUnavailable": "Akun iklan ini tidak dapat menayangkan iklan saat ini.",
+        "paymentBlocker": "Akun iklan ini tidak memiliki metode pembayaran, jadi iklannya tidak dapat tayang.",
+        "billingWarning": "Akun iklan ini memiliki masalah penagihan.",
+        "rejected": "Iklan ini ditolak sehingga tidak akan tayang.",
+        "deliveryIssue": "Ada masalah penayangan sehingga mungkin tidak tayang sampai diperbaiki.",
+        "syncFailing": "Akun iklan ini belum bisa disinkronkan akhir-akhir ini. Kami terus mencoba.",
+        "metaDisabled": "Meta menonaktifkan akun iklan ini.",
+        "metaRiskReview": "Meta sedang meninjau akun iklan ini.",
+        "closing": "Akun iklan ini akan ditutup.",
+        "closed": "Akun iklan ini sudah ditutup.",
+        "googleSuspended": "Google menangguhkan akun iklan ini.",
+        "canceled": "Akun iklan ini dibatalkan.",
+        "unsettled": "Akun iklan ini memiliki saldo yang belum dibayar.",
+        "pendingSettlement": "Ada pembayaran tertunda di akun iklan ini.",
+        "gracePeriod": "Akun iklan ini dalam masa tenggang pembayaran.",
+        "adsPendingBilling": "Beberapa iklan menunggu informasi penagihan."
+      },
+      "banner": {
+        "dismiss": "Sembunyikan pemberitahuan ini",
+        "showMore": "{count, plural, one {Tampilkan # akun iklan lagi} other {Tampilkan # akun iklan lagi}}",
+        "loadFailed": "Tidak dapat memeriksa masalah akun iklan Anda."
+      }
+    },
+    "history": {
+      "title": "Riwayat perubahan",
+      "open": "Riwayat perubahan",
+      "objectTitle": "Riwayat {name}",
+      "description": "Perubahan yang dibuat lewat ChatbotX: builder, API, CLI, dan agen. Perubahan yang dibuat di alat milik jaringan iklan tidak ditampilkan.",
+      "who": {
+        "label": "Siapa",
+        "everyone": "Semua orang",
+        "me": "Hanya saya",
+        "tokens": "API, CLI, dan agen"
+      },
+      "field": {
+        "label": "Apa",
+        "all": "Semuanya",
+        "status": "Status",
+        "name": "Nama",
+        "budget": "Anggaran",
+        "dailyBudget": "Anggaran harian",
+        "lifetimeBudget": "Anggaran total",
+        "spendCap": "Batas pengeluaran",
+        "startTime": "Waktu mulai",
+        "endTime": "Waktu berakhir",
+        "bidAmount": "Tawaran",
+        "other": "Perubahan lain",
+        "delete": "Hapus",
+        "duplicate": "Duplikat"
+      },
+      "filter": {
+        "label": "Hasil",
+        "all": "Hasil apa pun",
+        "applied": "Selesai",
+        "accepted": "Berlaku nanti",
+        "unknown": "Belum dikonfirmasi",
+        "rejected": "Tidak diubah"
+      },
+      "from": "Dari",
+      "to": "Sampai",
+      "state": {
+        "applied": "Selesai",
+        "accepted": "Berlaku nanti",
+        "acceptedAt": "Berlaku pada {when}",
+        "checking": "Kami akan memeriksa",
+        "unconfirmed": "Tidak dapat dikonfirmasi. Periksa di jaringan iklan.",
+        "rejected": "Tidak diubah: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Nilainya sudah seperti ini.",
+        "found": "Ditemukan pada nilai baru. Kami tidak dapat memastikan bahwa perubahan ini yang menyebabkannya."
+      },
+      "actor": {
+        "you": "Anda",
+        "member": "Anggota tim",
+        "token": "API, CLI, atau agen"
+      },
+      "none": "Tidak ada",
+      "valueUnknown": "Tidak diketahui",
+      "empty": "Belum ada perubahan.",
+      "error": "Riwayat tidak dapat dimuat.",
+      "more": "Tampilkan lebih banyak",
+      "refresh": "Segarkan",
+      "reason": {
+        "limit": "Perubahan ini melewati batas pada saat itu, misalnya terlalu banyak perubahan dalam waktu singkat atau jumlah yang tidak diizinkan jaringan iklan."
+      }
+    },
+    "breakdown": {
+      "menu": "Rincian audiens",
+      "title": "Rincian audiens: {name}",
+      "description": "Performa setiap kelompok audiens, dibaca dari jaringan iklan. Angka adalah perkiraan jaringan.",
+      "error": "Rincian tidak dapat dimuat.",
+      "empty": "Tidak ada penayangan pada periode ini.",
+      "caption": "Performa menurut {dimension}",
+      "reachNote": "Jangkauan adalah perkiraan jaringan sendiri untuk setiap baris. Kelompok saling tumpang tindih, jadi jangkauan tidak dijumlahkan.",
+      "partial": "Ada lebih banyak kelompok daripada yang bisa dibaca sekaligus, sehingga sebagian tidak ada.",
+      "unknown": "Tidak ditentukan",
+      "dimension": {
+        "label": "Bagi menurut",
+        "age": "Usia",
+        "gender": "Jenis kelamin",
+        "country": "Negara",
+        "placement": "Penempatan",
+        "device": "Perangkat"
+      },
+      "range": {
+        "label": "Periode",
+        "last7": "7 hari terakhir",
+        "last30": "30 hari terakhir",
+        "last90": "90 hari terakhir"
+      },
+      "column": {
+        "spend": "Pengeluaran",
+        "impressions": "Tayangan",
+        "reach": "Jangkauan",
+        "clicks": "Klik",
+        "conversations": "Percakapan",
+        "leads": "Prospek",
+        "purchases": "Pembelian"
+      },
+      "gender": {
+        "male": "Pria",
+        "female": "Wanita",
+        "unknown": "Tidak ditentukan"
+      },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Aplikasi seluler",
+        "mobileWeb": "Web seluler",
+        "feed": "Feed",
+        "profileFeed": "Feed profil",
+        "videoFeeds": "Feed video",
+        "story": "Cerita",
+        "instreamVideo": "Video in-stream",
+        "rewardedVideo": "Video berhadiah",
+        "marketplace": "Marketplace",
+        "search": "Penelusuran",
+        "explore": "Jelajahi",
+        "rightColumn": "Kolom kanan",
+        "instantArticle": "Instant Articles"
+      },
+      "unavailable": {
+        "notConnected": "Jaringan ini belum terhubung.",
+        "reconnectRequired": "Hubungkan ulang akun iklan untuk membaca ini.",
+        "permissionMissing": "Koneksi tidak memiliki izin untuk membaca laporan iklan.",
+        "throttled": "Jaringan iklan membatasi permintaan. Coba lagi sebentar lagi.",
+        "providerUnavailable": "Jaringan iklan tidak dapat dibaca. Coba lagi.",
+        "networkNotSupported": "Rincian audiens belum tersedia untuk jaringan ini."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Nama disembunyikan. Hanya admin workspace yang melihat siapa yang membuat perubahan.",
+      "partial": "Terlalu banyak perubahan untuk dibaca sekaligus, jadi sebagian tidak ada.",
+      "originUnknown": "Pembuat tidak diketahui: jaringan tidak menyebutkan apakah ini dibuat dari ChatbotX.",
+      "fromNetwork": "Dilaporkan oleh jaringan",
+      "fromChatbotX": "Dibuat dari ChatbotX",
+      "possiblySame": "Mungkin sama dengan perubahan yang dibuat dari ChatbotX sekitar waktu ini.",
+      "vendorType": "Nama asli jaringan: {code}",
+      "tool": {
+        "web": "Situs web iklan",
+        "api": "API",
+        "mobile": "Aplikasi seluler",
+        "script": "Skrip",
+        "rule": "Aturan otomatis",
+        "bulk": "Unggah massal",
+        "recommendation": "Rekomendasi"
+      },
+      "kind": {
+        "created": "Dibuat",
+        "deleted": "Dihapus",
+        "status": "Status diubah",
+        "budget": "Anggaran diubah",
+        "name": "Nama diubah",
+        "schedule": "Jadwal diubah",
+        "bid": "Tawaran diubah",
+        "targeting": "Penargetan diubah",
+        "creative": "Konten iklan diubah",
+        "reviewApproved": "Iklan disetujui",
+        "reviewDeclined": "Iklan tidak disetujui",
+        "account": "Akun iklan diubah",
+        "billing": "Pembayaran atau penagihan",
+        "audience": "Audiens diubah",
+        "other": "Perubahan lain"
+      },
+      "unavailable": {
+        "notConnected": "Jaringan ini belum terhubung.",
+        "reconnectRequired": "Hubungkan ulang jaringan ini untuk melihat riwayatnya.",
+        "permissionMissing": "Koneksi tidak memiliki izin untuk membaca riwayat.",
+        "throttled": "Jaringan membatasi permintaan. Coba lagi sebentar lagi.",
+        "providerUnavailable": "Jaringan tidak dapat dijangkau. Coba lagi."
+      },
+      "description": "Perubahan yang dibuat lewat ChatbotX, ditambah laporan jaringan iklan untuk {days} hari terakhir (perubahan yang sama bisa muncul dua kali)."
+    },
+    "entityStructure": {
+      "cancel": "Batal",
+      "menu": {
+        "duplicate": "Duplikat",
+        "delete": "Hapus"
+      },
+      "delete": {
+        "title": "Hapus permanen",
+        "description": "{name} · {account}",
+        "loading": "Memeriksa apa yang akan dihapus…",
+        "warning": "Tidak bisa dibatalkan. Jaringan iklan tidak bisa memulihkannya.",
+        "typeToConfirm": "Ketik nama untuk konfirmasi: {name}",
+        "confirm": "Hapus",
+        "deleted": "Terhapus.",
+        "unverified": "Kami tidak dapat mengonfirmasinya. Periksa di jaringan iklan sebelum mencoba lagi; kami tidak akan menghapusnya dua kali.",
+        "insideCampaign": "Sinkronisasi terakhir kami melihat {adSets} {adSetNoun} dan {ads} {adNoun} di dalamnya.",
+        "insideAdSet": "Sinkronisasi terakhir kami melihat {ads} {adNoun} di dalamnya.",
+        "insideAll": "Semua yang ada di dalamnya ikut terhapus, termasuk yang ditambahkan sejak sinkronisasi terakhir kami.",
+        "noAnswer": "Kami tidak menerima jawaban. Mungkin sudah terhapus: periksa di jaringan iklan sebelum mencoba lagi."
+      },
+      "duplicate": {
+        "title": "Duplikat",
+        "description": "{name} · {account}",
+        "paused": "Salinan dibuat dalam keadaan dijeda dan namanya diakhiri “- Copy”. Aktifkan sendiri saat sudah siap.",
+        "deepCopy": "Salin juga isinya",
+        "deepCopyTooLarge": "Isinya terlalu banyak untuk disalin sekaligus: jaringan iklan menyalin paling banyak {max} iklan per panggilan.",
+        "confirm": "Duplikat",
+        "created": "Salinan dibuat (dijeda).",
+        "unverified": "Kami tidak dapat mengonfirmasinya. Cari salinannya di Pengelola Iklan sebelum mencoba lagi; kami tidak akan menyalinnya dua kali.",
+        "noAnswer": "Kami tidak menerima jawaban. Mungkin salinan sudah dibuat: cari di Pengelola Iklan sebelum mencoba lagi.",
+        "accepted": "Jaringan iklan sedang membuat salinan (dijeda). Bisa memakan beberapa menit: kampanye baru muncul di riwayat perubahan setelah selesai.",
+        "pausedTask": "Salinan dibuat dalam keadaan dijeda, beserta semua isi kampanye. Aktifkan sendiri saat sudah siap."
+      }
+    },
+    "approvals": {
+      "title": "Menunggu persetujuan",
+      "description": "Perubahan yang diminta ruang kerja Anda untuk dikonfirmasi orang kedua. Tidak ada yang dikirim ke jaringan iklan sampai orang lain selain pengusulnya menyetujui.",
+      "loadFailed": "Daftar tidak dapat dimuat.",
+      "yours": "Diusulkan oleh Anda",
+      "expires": "Kedaluwarsa {date}",
+      "approve": "Setujui",
+      "approveConfirm": "Setujui dan konfirmasi pengeluaran",
+      "spendConfirmNeeded": "Kenaikan ini jauh di atas pengeluaran harian biasa. Periksa, lalu pilih “Setujui dan konfirmasi pengeluaran” untuk menerapkannya.",
+      "reject": "Tolak",
+      "withdraw": "Tarik kembali",
+      "applied": "Disetujui dan diterapkan",
+      "appliedPartly": "Disetujui. Beberapa baris tidak diubah atau tidak dapat dikonfirmasi: periksa riwayat perubahan.",
+      "failed": "Disetujui, tetapi perubahan tidak diterapkan: {reason}",
+      "notYet": "Belum diterapkan: {reason}. Coba lagi.",
+      "rejectedDone": "Perubahan ditolak",
+      "decideFailed": "Keputusan tidak dapat disimpan. Coba lagi.",
+      "state": {
+        "pending": "Menunggu",
+        "approving": "Sedang diterapkan",
+        "applied": "Diterapkan",
+        "failed": "Tidak diterapkan",
+        "rejected": "Ditolak",
+        "expired": "Kedaluwarsa"
+      },
+      "refused": {
+        "permissionMissing": "Anda tidak memiliki izin yang dibutuhkan perubahan ini.",
+        "approvalNotRequired": "Perubahan ini tidak lagi memerlukan persetujuan. Coba lagi.",
+        "previewRequired": "Pratinjau sudah kedaluwarsa. Buka perubahan itu lagi.",
+        "providerUnavailable": "Pengaturan persetujuan tidak dapat diperiksa. Coba lagi.",
+        "notFound": "Perubahan ini sudah tidak ada.",
+        "selfApproval": "Anda yang mengusulkan perubahan ini, jadi orang lain harus menyetujuinya.",
+        "alreadyDecided": "Seseorang sudah memutuskan perubahan ini.",
+        "expired": "Perubahan ini sudah kedaluwarsa."
+      },
+      "change": {
+        "rename": "Ganti nama {level} {id} menjadi “{name}”",
+        "budget": "Atur anggaran {level} {id} menjadi {amount}",
+        "spendCap": "Atur batas pengeluaran {level} {id} menjadi {amount}",
+        "removeSpendCap": "Hapus batas pengeluaran {level} {id}",
+        "scheduleStart": "Pindahkan awal {level} {id} ke {at}",
+        "scheduleEnd": "Pindahkan akhir {level} {id} ke {at}",
+        "bid": "Atur tawaran {level} {id} menjadi {amount}",
+        "bulk": "{count, plural, one {Ubah # objek sekaligus} other {Ubah # objek sekaligus}}",
+        "turnOn": "{count, plural, one {Aktifkan # objek} other {Aktifkan # objek}}",
+        "delete": "Hapus {level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Persetujuan",
+      "description": "Pilih perubahan iklan mana yang perlu disetujui orang kedua. Pengusul perubahan tidak pernah bisa menyetujuinya sendiri. Nonaktif secara default.",
+      "money": "Perubahan yang bisa menambah pengeluaran",
+      "moneyHint": "Menaikkan anggaran, batas pengeluaran atau tawaran, menghapus batas pengeluaran, mengubah jadwal, dan mengaktifkan iklan.",
+      "delete": "Menghapus kampanye, set iklan, dan iklan",
+      "deleteHint": "Hanya super admin yang dapat mengusulkan atau menyetujui penghapusan.",
+      "save": "Simpan pengaturan persetujuan",
+      "saved": "Pengaturan persetujuan disimpan",
+      "saveFailed": "Pengaturan persetujuan tidak dapat disimpan. Coba lagi.",
+      "loadFailed": "Pengaturan persetujuan tidak dapat dimuat."
     }
   },
   "googleSheets": {
@@ -7736,7 +8418,44 @@
         "notFound": "Pengiriman ini tidak tersedia lagi. Pengiriman disimpan selama 3 hari."
       }
     },
-    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani."
+    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani.",
+    "adsAttention": {
+      "title": "Iklan perlu perhatian",
+      "readOnly": "Kondisi ini dikelola melalui API (webhooks.update). Menyimpan halaman ini tidak mengubahnya.",
+      "invalid": "Kondisi ini tidak dapat dibaca. Perbaiki melalui API (webhooks.update) atau hapus.",
+      "events": {
+        "label": "Peristiwa",
+        "opened": "Dibuka",
+        "resolved": "Diselesaikan"
+      },
+      "networks": {
+        "label": "Jaringan iklan",
+        "all": "Semua jaringan iklan",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Akun iklan",
+        "all": "Semua akun iklan"
+      },
+      "kinds": {
+        "label": "Masalah",
+        "all": "Semua masalah",
+        "accountUnavailable": "Akun tidak tersedia",
+        "billingWarning": "Peringatan penagihan",
+        "paymentBlocker": "Tidak ada metode pembayaran",
+        "rejected": "Iklan ditolak",
+        "deliveryIssue": "Masalah penayangan",
+        "reconnect": "Perlu sambungkan ulang",
+        "syncFailing": "Sinkronisasi gagal"
+      },
+      "history": {
+        "opened": "Peringatan iklan dibuka",
+        "resolved": "Peringatan iklan diselesaikan",
+        "summary": "Ringkasan peringatan iklan"
+      }
+    }
   },
   "reflinks": {
     "title": "Tautan Titik Masuk",
@@ -13122,6 +13841,18 @@
     "deleteConfirm": {
       "title": "Hapus “{name}”?",
       "description": "ChatbotX akan meminta Meta menghapus kampanye, set iklan, dan iklan ini. Tindakan ini tidak dapat dibatalkan.\nCatatan di ChatbotX tetap disimpan: menampilkan “Menghapus”, atau alasannya jika Meta menolak penghapusan."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Akun iklan ini tidak punya metode pembayaran, sehingga iklannya tidak bisa tayang. Tambahkan di Meta billing, lalu periksa lagi.",
+      "noAdvertiseAccess": "Anda hanya bisa melihat laporan di akun iklan ini, tidak bisa membuat iklan. Minta admin akun iklan memberi Anda izin Beriklan, lalu periksa lagi.",
+      "unsettled": "Akun iklan ini punya saldo yang belum dibayar. Lunasi di Meta billing, lalu periksa lagi.",
+      "disabled": "Meta menonaktifkan akun iklan ini. Tinjau di Ads Manager.",
+      "inReview": "Meta sedang meninjau akun iklan ini. Coba lagi setelah peninjauan selesai.",
+      "closed": "Akun iklan ini ditutup atau sedang ditutup sehingga tidak bisa menayangkan iklan. Pilih akun iklan lain.",
+      "unavailable": "Akun iklan ini tidak bisa menayangkan iklan saat ini. Periksa statusnya di Ads Manager.",
+      "openBilling": "Buka Meta billing",
+      "recheck": "Periksa lagi",
+      "recheckFailed": "Tidak dapat memeriksa akun iklan. Coba lagi."
     }
   },
   "accountFields": {

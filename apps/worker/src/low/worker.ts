@@ -4,6 +4,7 @@ import {
 } from "@chatbotx.io/business"
 import {
   type AdsAttributionJobData,
+  type AdsCreateJobData,
   type AdsSyncJobData,
   type ContactInfoCaptureJobData,
   type LeaderboardJobData,
@@ -17,6 +18,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { processAdsAttributionJob } from "../ads-attribution/process-job"
+import { processAdsCreateJob } from "../ads-create/process-job"
 import { processAdsSyncJob } from "../ads-sync/process-job"
 import { backfillFirstCustomerMessageAt } from "../backfill/first-customer-message-at"
 import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
@@ -397,6 +399,25 @@ function startLowWorker() {
       })
     },
     { concurrency: env.ADS_SYNC_CONCURRENCY },
+  )
+
+  // Ad creates (Stage 5): one job per request and dispatch generation; the
+  // job takes the request's lease itself, so a second job for the same request
+  // does nothing.
+  createQueueWorker(
+    queueNames.enum.adsCreate,
+    async (job: Job<AdsCreateJobData>) => {
+      const workspaceId = job.data.data.workspaceId
+      await withBlockedOwnerGuard(workspaceId, async () => {
+        await runJobWithAuditContext(
+          { workspaceId, source: `ads-create:${job.data.type}` },
+          async () => {
+            await processAdsCreateJob(job.data)
+          },
+        )
+      })
+    },
+    { concurrency: env.ADS_CREATE_CONCURRENCY },
   )
 
   // Outbound message webhooks: its own queue and concurrency. A delivery to a

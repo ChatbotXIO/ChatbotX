@@ -1594,7 +1594,11 @@ describe("getAdsAttributedAds levels", () => {
     expect(tiktok?.columns.tiktokMessagingAppConversations).toBeDefined()
     expect(tiktok?.columns.newMessagingConversations).toBeUndefined()
     expect(tiktok?.columns.budgetRemaining).toBeUndefined()
-    expect(tiktok?.actions).toEqual({ status: ["campaign", "adSet", "ad"] })
+    expect(tiktok?.actions).toEqual({
+      status: ["campaign", "adSet", "ad"],
+      budget: ["campaign", "adSet"],
+      copy: ["campaign"],
+    })
     expect(tiktok?.operations).toEqual([
       "updateEntityStatus",
       "getEntityRecommendations",

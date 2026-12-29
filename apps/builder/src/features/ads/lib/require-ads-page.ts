@@ -47,10 +47,7 @@ export async function loadAdsMenu(workspaceId: string) {
 const isAdsPageVisible = (
   menu: Awaited<ReturnType<typeof loadAdsMenu>>["menu"],
   page: string,
-) =>
-  menu.groups.some((group) =>
-    group.items.some((item) => item.url === `${menu.routePrefix}${page}`),
-  )
+) => menu.pageUrls.has(`${menu.routePrefix}${page}`)
 
 /**
  * Same access as `/ads`: 404s for a non-member or when no Ads page is visible;
@@ -81,6 +78,8 @@ export async function requireAdsPage(workspaceId: string, page: string) {
   const canManage = hasWorkspacePermission(permissions, "ads")
   return {
     canManage,
+    /** The signed-in member's user id (the history marks their own changes). */
+    userId: member.userId,
     // The export lists every ad contact: refused to a member limited to their assigned ones.
     canExport: canManage && !getAssignedContactsUserId(member),
     // The WhatsApp broadcast shortcut opens /broadcasts/create, which needs `broadcast`.

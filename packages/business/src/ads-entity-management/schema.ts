@@ -1,4 +1,8 @@
-import { contactActivityAdProviders } from "@chatbotx.io/database/partials"
+import {
+  adsChangeActorKinds,
+  adsChangeStateSchema,
+  contactActivityAdProviders,
+} from "@chatbotx.io/database/partials"
 import { z } from "zod"
 import { adsLevels } from "../ads-analytics/ad-performance-report-schema"
 
@@ -31,6 +35,12 @@ export const updateEntityStatusInputSchema = z.object({
     .describe(
       "The objects' own switch: `active` turns them on (they may start spending), `paused` turns them off. Turning a campaign off does not change the switches of its ad sets and ads.",
     ),
+  confirmSpend: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only for `active`: set it only after a person confirmed the spend warning. Turning on is judged by the spend guard rails (`ads.getSpendGuardRails`) on the budgets it switches on, counted with everything committed through this product in the last 24 hours: above the enforced maximum the whole call is refused with `aboveMaximum` (nobody can confirm past it); above the warning ratio of the account's usual daily spend it is refused with `confirmSpendRequired` until this is true. A campaign or ad set the inventory has not seen in the last 24 hours is refused with `inventoryUnavailable` (nothing is sent). A refusal here applies to every id of the call.",
+    ),
 })
 export type UpdateEntityStatusInput = z.infer<
   typeof updateEntityStatusInputSchema
@@ -51,6 +61,12 @@ export const entityStatusCodes = z.enum([
   "providerUnavailable",
   "writeUnconfirmed",
   "readBackFailed",
+  // Turning on is a spend path: the spend guard rails (see `activation.ts`).
+  "confirmSpendRequired",
+  "aboveMaximum",
+  "maximumUnverifiable",
+  // The workspace requires a second person to approve this kind of change: stage it (`ads.stageChange`) instead.
+  "approvalRequired",
 ])
 export type EntityStatusCode = z.infer<typeof entityStatusCodes>
 
@@ -156,3 +172,166 @@ export const getEntityRecommendationsOutputSchema = z.object({
 export type GetEntityRecommendationsOutput = z.infer<
   typeof getEntityRecommendationsOutputSchema
 >
+
+export const MAX_CHANGES_PER_PAGE = 100
+
+/** What a history filter or a history row can name: a budget is one field here (its daily and lifetime kinds are kept apart in the stored rows). */
+export const changeHistoryFields = [
+  "status",
+  "name",
+  "budget",
+  "spendCap",
+  "startTime",
+  "endTime",
+  "bidAmount",
+] as const
+
+export const listChangesInputSchema = z.object({
+  network: entityTarget.network
+    .optional()
+    .describe("Only changes at this ad network."),
+  level: adsLevels.optional().describe("Only changes at this level."),
+  objectId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .optional()
+    .describe(
+      "Only changes of this object (the network's own id, as `ads.updateEntityStatus` takes it).",
+    ),
+  adAccountId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .optional()
+    .describe("Only changes in this ad account."),
+  field: z
+    .enum(changeHistoryFields)
+    .optional()
+    .describe(
+      "Only changes of this field (`budget` covers daily and lifetime budgets).",
+    ),
+  actorKind: z
+    .enum(adsChangeActorKinds)
+    .optional()
+    .describe(
+      "Only changes made by people in the builder (`member`) or by API tokens, the CLI and MCP clients (`token`).",
+    ),
+  actorId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .optional()
+    .describe(
+      "Only changes made by this member (their user id) or this token; use with `actorKind`. Without administrator rights you may name only yourself.",
+    ),
+  state: adsChangeStateSchema
+    .optional()
+    .describe("Only changes that ended in this state."),
+  from: z.iso
+    .datetime()
+    .optional()
+    .describe("Only changes made at or after this time."),
+  to: z.iso
+    .datetime()
+    .optional()
+    .describe("Only changes made before this time."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_CHANGES_PER_PAGE)
+    .default(50)
+    .describe("Changes per page, at most 100."),
+  cursor: z
+    .string()
+    .max(512)
+    .optional()
+    .describe("`nextCursor` of the previous page, to read the next one."),
+})
+export type ListChangesInput = z.infer<typeof listChangesInputSchema>
+
+export const adsChangeSchema = z.object({
+  id: z.string(),
+  requestId: z
+    .string()
+    .describe("The call that made it; every object of one call shares it."),
+  createdAt: z.iso.datetime(),
+  actor: z.object({
+    kind: z
+      .enum(adsChangeActorKinds)
+      .describe(
+        "`member`: a person in the builder; `token`: an API token, the CLI or an MCP client.",
+      ),
+    id: z
+      .string()
+      .nullable()
+      .describe(
+        "The member's id or the token's. Null on another person's change unless you are a workspace superAdmin or use a token with the `adsAdmin` scope; your own changes always show it.",
+      ),
+    name: z
+      .string()
+      .nullable()
+      .describe(
+        "The member's name. Only a workspace superAdmin or a token with the `adsAdmin` scope sees it; everyone else gets null (the kind still says person or token).",
+      ),
+  }),
+  network: z.string(),
+  adAccountId: z.string().nullable(),
+  currency: z
+    .string()
+    .nullable()
+    .describe(
+      "The ad account's currency, for the amounts of a budget, spend cap or bid; null when we no longer hold the account.",
+    ),
+  level: adsLevels,
+  objectId: z.string(),
+  objectName: z
+    .string()
+    .nullable()
+    .describe(
+      "The object's name in our synced copy now (it may have been renamed since); null when we do not hold it.",
+    ),
+  field: z
+    .string()
+    .describe(
+      "What was changed: `status`, `name`, `dailyBudget`, `lifetimeBudget`, `spendCap`, `startTime`, `endTime` or `bidAmount`.",
+    ),
+  expected: z
+    .string()
+    .nullable()
+    .describe(
+      "The value read just before sending, in the network's own words; null when nothing was read.",
+    ),
+  target: z.string().nullable().describe("What was asked for."),
+  observed: z
+    .string()
+    .nullable()
+    .describe(
+      "The value read back afterwards, in the network's own words; null when it was not read.",
+    ),
+  state: adsChangeStateSchema.describe(
+    "`applied`: the read-back shows the target (also when it already was there); `rejected`: nothing was changed; `accepted`: the network applies it later (`effectiveAt`); `unknown`: no proof either way (a timeout, or a read that still shows the old value, which can land later): look at the object before trying again. Never retried by us.",
+  ),
+  code: z
+    .string()
+    .nullable()
+    .describe(
+      "Why, when it did not simply apply: the refusal code, `alreadyAtTarget`, `recovered` or `unattributed` (a later read found the target but the send's own answer was lost: we cannot say our send did it), `sendAttempted` (sent, the answer was lost and is not recovered yet) or `writeUnconfirmed` / `readBackFailed`.",
+    ),
+  effectiveAt: z.iso.datetime().nullable(),
+  vendorTaskId: z.string().nullable(),
+})
+export type AdsChangeItem = z.infer<typeof adsChangeSchema>
+
+export const listChangesOutputSchema = z.object({
+  changes: z.array(adsChangeSchema),
+  nextCursor: z
+    .string()
+    .nullable()
+    .describe("Pass it as `cursor` for the next page; null on the last page."),
+})
+export type ListChangesOutput = z.infer<typeof listChangesOutputSchema>

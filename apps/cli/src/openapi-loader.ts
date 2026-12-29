@@ -222,6 +222,10 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/webhooks/{id}/signing-secret": "webhooks:signing-secret:get",
   "POST /v1/webhooks/{id}/signing-secret/rotate":
     "webhooks:signing-secret:rotate",
+  // The transitions of one attention summary (it would derive `webhooks:events:list`,
+  // which reads as every event of the webhook).
+  "GET /v1/webhooks/{id}/attention-summaries/{summaryId}/events":
+    "webhooks:attention-summary:events",
   // Ads reporting: `ads ad-accounts` is already the group of
   // `GET /v1/ads/{channel}/ad-accounts` (`ads ad-accounts list <channel>`),
   // which would swallow the all-accounts read; the DELETE is a verb on the
@@ -231,6 +235,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "ads:disconnect-reporting-connection",
   // A verb on the workspace's TikTok authorization, not a read of a sub-resource.
   "DELETE /v1/ads/tiktok-connection": "ads:disconnect-tiktok-ads",
+  // A check of one ad account, named like its sibling `ads:sync-ad-account`
+  // (it would derive `ads:ad-accounts-check`).
+  "GET /v1/ads/ad-accounts/check": "ads:check-ad-account",
   // Zalo personal: verbs on an account / a QR login, not sub-resources (they
   // would derive `zalo-personal:reconnect:add`, `:find-by-qr-logins`, …).
   "POST /v1/zalo-personal/qr-logins": "zalo-personal:qr-login:start",
@@ -288,6 +295,7 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/whatsapp-channels/{id}/routing-roles/sync":
     "whatsapp-channels:routing-roles:sync",
   "POST /v1/ads/campaigns": "ads:create-campaign",
+  "DELETE /v1/ads/entities/{id}": "ads:delete-entity",
   "POST /v1/ads/conversion-rules": "ads:create-conversion-rule",
   "PATCH /v1/ads/conversion-rules/{id}": "ads:update-conversion-rule",
   "DELETE /v1/ads/conversion-rules/{id}": "ads:delete-conversion-rule",
@@ -302,6 +310,11 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/ads/tracking-links/{trackingLinkId}/cost-entries":
     "ads:create-cost-entry",
   "DELETE /v1/ads/cost-entries/{id}": "ads:delete-cost-entry",
+  // Saved views of the Campaigns tab: the derived names collide (GET and POST
+  // are both `ads:saved-views`, DELETE is `ads:find-by-saved-views`).
+  "GET /v1/ads/saved-views": "ads:list-saved-views",
+  "POST /v1/ads/saved-views": "ads:save-view",
+  "DELETE /v1/ads/saved-views/{id}": "ads:delete-saved-view",
   "POST /v1/mini-apps/{id}/publish-whatsapp": "mini-apps:publish-whatsapp",
   "GET /v1/mini-apps/{id}/flow-json": "mini-apps:flow-json",
   "POST /v1/mini-apps/{id}/duplicate": "mini-apps:duplicate",

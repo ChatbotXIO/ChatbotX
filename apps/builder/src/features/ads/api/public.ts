@@ -80,10 +80,17 @@ import {
   referralStatsRequest,
   referralStatsResponse,
 } from "../schema/referral-stats"
-
+import { adsAttentionPublicRouter } from "./public-attention"
+import { adsBreakdownPublicRouter } from "./public-breakdown"
+import { adsCampaignTreePublicRouter } from "./public-campaign-tree"
+import { adsCreateRequestsPublicRouter } from "./public-create-requests"
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
+import { adsNetworkHistoryPublicRouter } from "./public-network-history"
+import { adsNotRunningPublicRouter } from "./public-not-running"
 import { adsReportingPublicRouter } from "./public-reporting"
+import { adsSavedViewsPublicRouter } from "./public-saved-views"
+import { adsStagedChangesPublicRouter } from "./public-staged-changes"
 import { adsSyncPublicRouter } from "./public-sync"
 import { adsTrackingLinksPublicRouter } from "./public-tracking-links"
 
@@ -616,6 +623,14 @@ export const adsPublicRouter = {
   ...adsAnalyticsPublicRouter,
   ...adsCampaignPublicRouter,
   ...adsEntityManagementPublicRouter,
+  ...adsStagedChangesPublicRouter,
+  ...adsBreakdownPublicRouter,
+  ...adsNetworkHistoryPublicRouter,
+  ...adsCreateRequestsPublicRouter,
   ...adsTrackingLinksPublicRouter,
   ...adsSyncPublicRouter,
+  ...adsCampaignTreePublicRouter,
+  ...adsSavedViewsPublicRouter,
+  ...adsNotRunningPublicRouter,
+  ...adsAttentionPublicRouter,
 }

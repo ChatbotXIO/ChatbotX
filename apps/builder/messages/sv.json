@@ -2414,10 +2414,212 @@
       "trackingLinks": "Spårningslänkar"
     },
     "soon": {
-      "campaigns": "Se kampanjer, annonsuppsättningar och annonser på ett ställe; slå på eller av dem och redigera budgetar och scheman.",
       "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
       "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
       "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Delar av Annonser",
+      "search": "Sök på namn eller ID",
+      "caption": "Kampanjer, annonsgrupper och annonser",
+      "filters": {
+        "account": "Annonskonto",
+        "allAccounts": "Alla annonskonton",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Listas inte längre"
+      },
+      "unlistedHint": "Annonsnätverket listar den inte längre sedan vår senaste synkronisering. Den kan ha arkiverats eller tagits bort där.",
+      "cell": {
+        "noneOrNotReported": "Inte angivet, eller inte rapporterat av annonsnätverket vid senaste synkroniseringen.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totalt",
+        "shared": "Delad budget",
+        "sharedBy": "{count, plural, one {Delas med # kampanj} other {Delas med # kampanjer}}",
+        "noEnd": "Inget slutdatum",
+        "until": "Till {date}",
+        "other": "Annat"
+      },
+      "column": {
+        "name": "Namn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Utgiftsgräns",
+        "schedule": "Schema",
+        "bid": "Bud",
+        "review": "Granskning",
+        "lastSynced": "Senast synkroniserad"
+      },
+      "row": {
+        "expand": "Visa innehållet i {name}",
+        "collapse": "Dölj innehållet i {name}",
+        "accessLost": "åtkomst förlorad",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det gick inte att läsa in.",
+        "showMore": "Visa fler ({shown} av {total} {noun})"
+      },
+      "error": {
+        "title": "Listan kunde inte läsas in",
+        "body": "Kontrollera anslutningen och försök igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierar dina annonser",
+        "body": "Den första synkroniseringen av dina annonskonton är inte klar. Kampanjer, annonsgrupper och annonser visas här när den är det."
+      },
+      "empty": {
+        "title": "Inga kampanjer än",
+        "body": "Anslut ett annonskonto så visas dess kampanjer, annonsgrupper och annonser här efter den första synkroniseringen.",
+        "action": "Öppna anslutningar"
+      },
+      "attention": "Vissa annonskonton är inte helt synkroniserade, så listan kan vara gammal eller ofullständig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "När du öppnar en rad visas allt i den, oavsett filtren ovan.",
+      "review": {
+        "approved": "Godkänd",
+        "inReview": "Granskas",
+        "rejected": "Avvisad",
+        "limited": "Godkänd med begränsningar"
+      },
+      "bid": {
+        "lowestCost": "Lägsta kostnad",
+        "bidCap": "Budgräns",
+        "costCap": "Kostnadsgräns",
+        "minRoas": "Lägsta ROAS"
+      },
+      "views": {
+        "trigger": "Vyer",
+        "save": "Spara aktuell vy…",
+        "shared": "Delade vyer",
+        "personal": "Mina vyer",
+        "showMore": "Visa fler ({shown} av {total})",
+        "loadError": "Vyerna kunde inte laddas. Försök igen.",
+        "saved": "Vyn har sparats",
+        "renamed": "Vyn har bytt namn",
+        "updated": "Vyn har uppdaterats med de aktuella inställningarna",
+        "deleted": "Vyn har tagits bort",
+        "ignored": "“{name}” öppnades, men en del gäller inte längre och har justerats: {parts}.",
+        "accountGone": "Annonskontot {account} finns inte längre i listan (frånkopplat, inte valt eller dolt). Inget matchar förrän du ändrar filtret.",
+        "part": {
+          "level": "nivå",
+          "network": "nätverk",
+          "adAccountId": "annonskonto",
+          "status": "status",
+          "q": "sökning",
+          "sort": "sortering",
+          "direction": "sorteringsriktning",
+          "columns": "kolumner"
+        },
+        "columns": {
+          "trigger": "Kolumner",
+          "label": "Visade kolumner"
+        },
+        "dialog": {
+          "saveTitle": "Spara aktuell vy",
+          "editTitle": "Redigera vy",
+          "description": "En vy minns nivån, filtren, sorteringen och kolumnerna du har nu.",
+          "shared": "Dela med alla som kan se Annonser",
+          "sharedHint": "Medlemmar som hanterar annonser kan sedan byta namn på, uppdatera eller ta bort den.",
+          "personalHint": "Bara du ser den här vyn."
+        },
+        "manage": {
+          "open": "Hantera vyer…",
+          "title": "Hantera vyer",
+          "description": "Byt namn på, uppdatera eller ta bort dina vyer och de delade som du får ändra.",
+          "rename": "Redigera",
+          "update": "Använd aktuella inställningar",
+          "readOnly": "Bara medlemmar som hanterar annonser kan ändra den här vyn.",
+          "sharedBadge": "Delad",
+          "personalBadge": "Personlig"
+        },
+        "delete": {
+          "title": "Ta bort “{name}”?",
+          "bodyShared": "Den försvinner för alla som kan se Annonser.",
+          "bodyPersonal": "Vyn tas bort. Listan på skärmen ändras inte."
+        },
+        "errors": {
+          "nameTaken": "Det finns redan en vy med det här namnet i listan.",
+          "manageRequired": "Bara medlemmar som hanterar annonser kan ändra en delad vy.",
+          "changed": "Någon ändrade den här vyn under tiden. Listan har laddats om: kontrollera och försök igen.",
+          "notFound": "Den här vyn finns inte längre.",
+          "generic": "Vyn kunde inte sparas. Försök igen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Varför körs den inte?",
+      "triggerAria": "Varför körs {name} inte?",
+      "title": "Varför körs detta inte?",
+      "loading": "Läser in orsaker",
+      "listLabel": "Orsaker, de viktigaste först",
+      "error": {
+        "title": "Orsakerna kunde inte läsas in",
+        "body": "Något gick fel. Försök igen."
+      },
+      "verdict": {
+        "notDelivering": "Den visas inte. Det här har vi hittat:",
+        "noReasonFound": "Inget vi har sparat stoppar den, så den kan köras. Om den inte gör det, kontrollera i annonshanteraren."
+      },
+      "asOf": "Baserat på den senaste synkroniseringen av ditt annonskonto, {date}. Inget begärs från nätverket nu.",
+      "neverSynced": "Inte synkroniserad än.",
+      "severity": {
+        "blocking": "Stoppar visningen",
+        "warning": "Kan påverka visningen",
+        "info": "Notering"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanj: {name}} other {Kampanj}}",
+        "adSet": "{hasName, select, yes {Annonsuppsättning: {name}} other {Annonsuppsättning}}",
+        "adGroup": "{hasName, select, yes {Annonsgrupp: {name}} other {Annonsgrupp}}",
+        "ad": "{hasName, select, yes {Annons: {name}} other {Annons}}",
+        "account": "{hasName, select, yes {Annonskonto: {name}} other {Annonskonto}}"
+      },
+      "detail": {
+        "notStarted": "Startar {date}",
+        "ended": "Slutade {date}"
+      },
+      "reason": {
+        "deleted": "Borttagen",
+        "archived": "Arkiverad",
+        "unlisted": "Listas inte längre av nätverket",
+        "switchedOff": "Avstängd",
+        "pausedAbove": "Avstängd av en kampanj eller annonsuppsättning ovanför",
+        "childrenOff": "Allt i den är avstängt",
+        "rejected": "Avvisad i granskningen",
+        "inReview": "Under granskning",
+        "partlyApproved": "Endast delvis godkänd",
+        "hasIssues": "Nätverket rapporterar ett problem",
+        "billingInfoMissing": "Faktureringsuppgifter saknas",
+        "accountDisabled": "Annonskontot är inaktiverat",
+        "accountClosed": "Annonskontot är stängt",
+        "accessLost": "Vi har förlorat åtkomsten till annonskontot",
+        "balanceTooLow": "Saldot på annonskontot är för lågt",
+        "notStarted": "Har inte startat än",
+        "ended": "Avslutad",
+        "budgetUsedUp": "Budgeten är slut",
+        "learning": "I inlärningsfasen",
+        "budgetLimited": "Budgeten begränsar hur ofta den visas",
+        "syncStale": "Vår kopia kan vara föråldrad",
+        "noStoredDetail": "Nätverket rapporterar ett tillstånd vi inte kan förklara här"
+      },
+      "action": {
+        "switchOn": "Slå på den igen när du vill att den ska köras.",
+        "fixReview": "Öppna den i annonshanteraren, läs granskningsorsaken, ändra den och skicka den till granskning igen.",
+        "waitReview": "Vänta tills nätverket har slutfört granskningen.",
+        "details": "Öppna den i annonshanteraren för att se vad nätverket rapporterar.",
+        "billing": "Lägg till en betalningsmetod i annonshanteraren.",
+        "account": "Kontakta nätverkets support eller använd ett annat annonskonto.",
+        "balance": "Lägg till pengar på annonskontot.",
+        "reconnect": "Anslut annonskontot igen under Anslutningar.",
+        "schedule": "Ändra schemat i annonshanteraren om den ska köras nu.",
+        "budget": "Höj budgeten eller vänta till nästa period.",
+        "deleted": "Den kan inte köras igen. Skapa en ny om du fortfarande behöver den.",
+        "archived": "Återställ den i annonshanteraren för att köra den igen.",
+        "unlisted": "Kontrollera i annonshanteraren: den kan vara arkiverad eller borttagen.",
+        "learning": "Undvik stora ändringar medan den lär sig.",
+        "sync": "Synkronisera annonskontot igen och titta sedan igen."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",
@@ -2531,7 +2733,10 @@
         "throttled": "Facebook begränsar åtkomsten till det här annonskontot. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
         "providerUnavailable": "Det gick inte att nå Facebook. Visar data från {time}; den uppdateras när Facebook är tillbaka.",
         "rateLimited": "Den här arbetsytan har begärt för många rapporter. Visar data från {time}; den uppdateras om ungefär {minutes} minuter.",
-        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa räknas inte med."
+        "someSourcesNeedReconnect": "{source} måste anslutas igen. Annonskonton som bara den här anslutningen kan läsa räknas inte med.",
+        "insightsDelayed": "Dessa siffror uppdaterades senast kl. {time}. Synkroniseringen ligger efter, så de senaste dagarna kan ändras.",
+        "insightsDelayedUnknown": "Dessa siffror kan fortfarande ändras: de senaste veckorna har ännu inte lästs om helt från nätverket.",
+        "reachUnavailable": "Räckvidd och frekvens kunde inte läsas just nu. De övriga siffrorna påverkas inte."
       },
       "states": {
         "notConnected": {
@@ -3138,7 +3343,11 @@
         "providerRejected": "nätverket avvisade ändringen",
         "providerUnavailable": "nätverket svarar inte",
         "writeUnconfirmed": "nätverket bekräftade inte ändringen",
-        "readBackFailed": "den nya statusen kunde inte kontrolleras"
+        "readBackFailed": "den nya statusen kunde inte kontrolleras",
+        "confirmSpendRequired": "Det här skulle slå på mycket mer daglig kostnad än vanligt, så det slogs inte på. Bekräfta kostnaden först.",
+        "aboveMaximum": "Att slå på det skulle överskrida den dagliga gräns som din arbetsyta tillåter, så det slogs inte på.",
+        "maximumUnverifiable": "Vi kan inte avgöra om det håller sig inom den dagliga gränsen för din arbetsyta, så det slogs inte på.",
+        "approvalRequired": "kräver godkännande av en andra person"
       },
       "bulk": {
         "label": "Valda rader",
@@ -3159,7 +3368,176 @@
         "title": "Behöver förbättras",
         "openInNetwork": "Öppna i annonsnätverket",
         "source": "Råd från annonsnätverket, inte från oss.",
-        "noText": "Annonsnätverket skickade ingen beskrivning med det här rådet."
+        "noText": "Annonsnätverket skickade ingen beskrivning med det här rådet.",
+        "hide": "Dölj",
+        "restore": "Visa igen",
+        "hideFailed": "Det gick inte att spara. Försök igen.",
+        "hiddenTitle": "{count, plural, one {Dold rekommendation (#)} other {Dolda rekommendationer (#)}}",
+        "labelHidden": "{count, plural, one {Dold rekommendation} other {Dolda rekommendationer (#)}}",
+        "openHidden": "Dolda rekommendationer för {name} ({count})"
+      },
+      "bulkEdit": {
+        "action": "Redigera",
+        "title": "Redigera {count, plural, one {# objekt} other {# objekt}}",
+        "description": "Varje ändring kontrolleras först hos annonsnätverket. Inget skickas förrän du tillämpar.",
+        "operation": "Vad ska ändras",
+        "renameOp": "Byt namn",
+        "findReplaceOp": "Sök och ersätt i namn",
+        "budgetOp": "Ange budget",
+        "percentOp": "Ändra budget med en procentsats",
+        "startOp": "Flytta starttid",
+        "endOp": "Flytta sluttid",
+        "template": "Nytt namn. Skriv {token} där det nuvarande namnet ska stå.",
+        "find": "Sök",
+        "replace": "Ersätt med",
+        "amount": "Ny budget, i valutan för varje annonskonto",
+        "percent": "Procent, från -90 till 1000",
+        "days": "Dagar",
+        "hours": "Timmar",
+        "shiftHint": "Använd ett negativt tal för att flytta det tidigare.",
+        "check": "Kontrollera",
+        "columnName": "Namn",
+        "columnNow": "Nu",
+        "columnNew": "Ny",
+        "columnNote": "Anmärkning",
+        "unchanged": "Har redan detta värde",
+        "ready": "{count, plural, one {# ändring är redo att tillämpas.} other {# ändringar är redo att tillämpas.}}",
+        "skipped": "{count, plural, one {# rad lämnas utanför.} other {# rader lämnas utanför.}}",
+        "notMeta": "{count, plural, one {# vald rad finns inte på Meta och lämnas utanför.} other {# valda rader finns inte på Meta och lämnas utanför.}}",
+        "confirmSpend": "Vissa rader höjer utgiften långt över nuvarande. Jag bekräftar dem.",
+        "nothing": "Ingen av dessa rader kan ändras. Se anmärkningarna.",
+        "apply": "Tillämpa {count, plural, one {# ändring} other {# ändringar}}",
+        "back": "Tillbaka",
+        "close": "Stäng",
+        "saved": "{count, plural, one {# ändring sparades.} other {# ändringar sparades.}}",
+        "notSaved": "{count, plural, one {# rad ändrades inte.} other {# rader ändrades inte.}}",
+        "columnResult": "Resultat",
+        "unverified": "{count, plural, one {# rad kan ha ändrats eller inte: kontrollera den i Annonshanteraren innan du försöker igen.} other {# rader kan ha ändrats eller inte: kontrollera dem i Annonshanteraren innan du försöker igen.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "Begäran misslyckades. Kontrollera anslutningen och försök igen.",
+      "menu": {
+        "budget": "Ändra budget",
+        "spendCap": "Utgiftsgräns",
+        "history": "Historik",
+        "bid": "Ändra bud",
+        "startTime": "Ändra starttid",
+        "endTime": "Ändra sluttid"
+      },
+      "rename": {
+        "aria": "Byt namn på {name}",
+        "label": "Nytt namn för {name}",
+        "save": "Spara namn",
+        "cancel": "Avbryt",
+        "empty": "Ange ett namn."
+      },
+      "dialog": {
+        "budgetTitle": "Ändra budget",
+        "spendCapTitle": "Utgiftsgräns",
+        "description": "{name} · {account}",
+        "currentBudget": "Nuvarande budget: {amount} {period}",
+        "currentCap": "Nuvarande utgiftsgräns: {amount}",
+        "noCap": "Ingen gräns",
+        "daily": "per dag",
+        "lifetime": "totalt",
+        "newAmount": "Nytt belopp ({currency})",
+        "decimalsHint": "Tillåtna decimaler: {decimals}.",
+        "invalidInput": "Ange ett vanligt tal, till exempel 50 eller 12,50.",
+        "check": "Kontrollera",
+        "setCap": "Ange gräns",
+        "removeCap": "Ta bort gräns",
+        "back": "Tillbaka",
+        "apply": "Tillämpa",
+        "close": "Stäng",
+        "tryAgain": "Försök igen",
+        "summaryBudget": "Budget ({period}): {current} → {target}",
+        "summaryCap": "Utgiftsgräns: {current} → {target}",
+        "summaryRemove": "Utgiftsgräns: {current} → ingen gräns",
+        "typeToConfirm": "Skriv {amount} för att bekräfta",
+        "bidTitle": "Ändra bud",
+        "currentBid": "Nuvarande bud: {amount}",
+        "summaryBid": "Bud: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "Detta är långt över den nuvarande budgeten.",
+        "overRatioOfDayAgo": "Detta är långt över budgeten för 24 timmar sedan.",
+        "capRemoved": "Utan gräns kan kampanjen spendera utan någon total begränsning.",
+        "bidOverRatio": "Detta är långt över det nuvarande budet.",
+        "bidOverRatioOfDayAgo": "Detta är långt över budet för 24 timmar sedan."
+      },
+      "result": {
+        "updated": "Sparad.",
+        "unchanged": "Inget ändrades: det har redan det här värdet.",
+        "accepted": "Annonsnätverket har godkänt ändringen. Den träder i kraft {when}."
+      },
+      "code": {
+        "invalidId": "Det här objekt-ID:t är ogiltigt.",
+        "notFound": "Objektet hittades inte i dina anslutna annonskonton.",
+        "notConnected": "Inget annonsnätverk är anslutet.",
+        "notSupported": "Nätverket kan inte göra den här ändringen ännu.",
+        "inventoryUnavailable": "Annonskontot kan inte läsas just nu. Försök igen om en stund.",
+        "tooSoon": "Det ändrades för en stund sedan. Försök igen om {seconds} sekunder.",
+        "throttled": "Annonsnätverket begränsar åtkomsten. Försök igen senare.",
+        "permissionMissing": "Din anslutning saknar behörighet att ändra detta. Anslut igen och tillåt det.",
+        "reconnectRequired": "Anslut annonsnätverket igen och försök sedan på nytt.",
+        "providerRejected": "Annonsnätverket avvisade ändringen.",
+        "providerUnavailable": "Annonsnätverket svarar inte. Försök igen senare.",
+        "writeUnconfirmed": "Annonsnätverket bekräftade inte ändringen.",
+        "readBackFailed": "Ändringen skickades men det nya värdet kunde inte kontrolleras.",
+        "previewRequired": "Kontrollera ändringen först.",
+        "stale": "Det ändrades någon annanstans under tiden. Läs in sidan igen och försök på nytt.",
+        "confirmSpendRequired": "Skriv det nya beloppet för att bekräfta ändringen.",
+        "aboveMaximum": "Detta är över den största budget som din arbetsyta tillåter.",
+        "maximumUnverifiable": "Vi kan inte avgöra om detta ryms inom den största budget som din arbetsyta tillåter, så det skickades inte.",
+        "belowSpendFloor": "Budgeten kan inte gå under {minimum}: nätverket kräver minst 110 % av det som redan spenderats.",
+        "invalidAmount": "Beloppet är inte giltigt för valutan: använd ett vanligt tal med högst {decimals} decimaler.",
+        "budgetOnCampaign": "Budgeten anges på kampanjen: ändra den där.",
+        "budgetOnAdSets": "Budgeten anges på annonsgrupperna: ändra den där.",
+        "scheduleInPast": "Välj en tid i framtiden.",
+        "scheduleOrder": "Slutet måste vara efter starten.",
+        "alreadyStarted": "Den här annonsgruppen har redan startat, så starttiden kan inte längre ändras.",
+        "bidNotApplicable": "Den här annonsgruppen har ingen budgräns eller kostnadsgräns som kan ändras här.",
+        "deepCopyTooLarge": "Det finns för många annonser inuti för att kopiera alla i ett anrop. Kopiera utan innehållet.",
+        "conflictingTargets": "En annan rad i den här redigeringen ändrar samma värde för det här objektet.",
+        "invalidTarget": "Den här redigeringen ger inget giltigt nytt värde för objektet (ett tomt eller för långt namn, eller inget att utgå från).",
+        "approvalRequired": "Skickad för godkännande. Den tillämpas så snart någon annan godkänner den (se Väntar på godkännande).",
+        "copyNotAvailable": "Annonsnätverket kopierar inte den här kampanjen härifrån: typen stöds inte, eller så är kopiering inte aktiverad för den här appen.",
+        "deepCopyRequired": "Det här annonsnätverket kopierar en kampanj tillsammans med allt i den. Skicka kopian med innehållet inkluderat."
+      },
+      "schedule": {
+        "startTitle": "Ändra starttid",
+        "endTitle": "Ändra sluttid",
+        "current": "Nuvarande: {time}",
+        "newTime": "Ny tid",
+        "zoneHint": "Tiderna anges i din tidszon ({zone}).",
+        "zoneHintAccount": "Tiderna anges i din tidszon ({zone}). Annonskontots tidszon är {accountZone}.",
+        "invalid": "Välj ett datum och en tid.",
+        "summaryStart": "Starttid: {current} → {target}",
+        "summaryEnd": "Sluttid: {current} → {target}",
+        "waitHint": "Annonsnätverket tar emot en ändring per annonsgrupp var 30:e sekund. Vill du ändra den andra tiden, vänta en stund och kontrollera igen."
+      }
+    },
+    "spendLimits": {
+      "title": "Utgiftsgränser",
+      "description": "Skyddar budgetändringar från fliken Kampanjer, via API:t eller från en agent samt påslagning och publicering av annonser från annonsguiderna.",
+      "ratioLabel": "Varna när en budget höjs med mer än (gånger)",
+      "ratioHint": "En ny budget över så många gånger den nuvarande, eller den från för 24 timmar sedan, kräver att personen skriver det nya beloppet för att bekräfta. Lämna tomt för standardvärdet (2).",
+      "maximumsLabel": "Största dagsbudget per valuta",
+      "maximumsHint": "Ingen kan överskrida ett maximum, inte ens genom att bekräfta. En livstidsbudget jämförs per återstående dag. Budgetar du slår på eller publicerar summeras över de senaste 24 timmarna och jämförs med maximum, så många små kommer inte förbi. En valuta utan rad har inget maximum.",
+      "currency": "Valuta",
+      "amount": "Största dagsbudget",
+      "addRow": "Lägg till en valuta",
+      "removeRow": "Ta bort gränsen för {currency}",
+      "save": "Spara gränser",
+      "saved": "Gränserna sparades",
+      "saveFailed": "Gränserna kunde inte sparas. Försök igen.",
+      "loadFailed": "Gränserna kunde inte läsas in.",
+      "error": {
+        "invalidRatio": "Ange ett tal på 1 eller mer, till exempel 2 eller 1,5.",
+        "invalidCurrency": "Använd en valutakod med tre bokstäver, till exempel USD.",
+        "invalidMaximum": "Ange ett belopp över 0, till exempel 500.",
+        "duplicateCurrency": "Varje valuta kan anges en gång."
       }
     },
     "trackingLinks": {
@@ -3239,6 +3617,310 @@
         "title": "Redigera spårningslänk",
         "saved": "Länken sparades"
       }
+    },
+    "attention": {
+      "title": "Behöver åtgärdas",
+      "loadFailed": "Det gick inte att läsa in det som behöver åtgärdas.",
+      "openedAt": "Upptäckt {time}",
+      "openAdsManager": "Öppna Ads Manager",
+      "showAll": "Visa alla",
+      "showLess": "Visa färre",
+      "levels": {
+        "account": "Annonskonto",
+        "campaign": "Kampanj",
+        "adSet": "Annonsuppsättning",
+        "adGroup": "Annonsgrupp",
+        "ad": "Annons"
+      },
+      "reasons": {
+        "reconnect": "Vi når inte längre det här annonskontot. Anslut det igen för att behålla aviseringar och synkronisering.",
+        "accountUnavailable": "Det här annonskontot kan inte visa annonser just nu.",
+        "paymentBlocker": "Det här annonskontot saknar betalningsmetod, så dess annonser kan inte visas.",
+        "billingWarning": "Det här annonskontot har ett faktureringsproblem.",
+        "rejected": "Den här annonsen avvisades och visas inte.",
+        "deliveryIssue": "Det finns ett leveransproblem, så den kanske inte visas förrän det är åtgärdat.",
+        "syncFailing": "Vi har inte kunnat synkronisera det här annonskontot på sistone. Vi fortsätter försöka.",
+        "metaDisabled": "Meta har inaktiverat det här annonskontot.",
+        "metaRiskReview": "Meta granskar det här annonskontot.",
+        "closing": "Det här annonskontot håller på att stängas.",
+        "closed": "Det här annonskontot är stängt.",
+        "googleSuspended": "Google har stängt av det här annonskontot.",
+        "canceled": "Det här annonskontot har avslutats.",
+        "unsettled": "Det här annonskontot har ett obetalt saldo.",
+        "pendingSettlement": "En betalning för det här annonskontot väntar.",
+        "gracePeriod": "Det här annonskontot är i sin betalningsfrist.",
+        "adsPendingBilling": "Vissa annonser väntar på faktureringsuppgifter."
+      },
+      "banner": {
+        "dismiss": "Dölj det här meddelandet",
+        "showMore": "{count, plural, one {Visa # annonskonto till} other {Visa # annonskonton till}}",
+        "loadFailed": "Det gick inte att kontrollera dina annonskonton efter problem."
+      }
+    },
+    "history": {
+      "title": "Ändringshistorik",
+      "open": "Ändringshistorik",
+      "objectTitle": "Historik för {name}",
+      "description": "Ändringar som gjorts via ChatbotX: byggaren, API:et, CLI och agenter. Ändringar som gjorts i annonsnätverkets egna verktyg visas inte.",
+      "who": {
+        "label": "Vem",
+        "everyone": "Alla",
+        "me": "Bara jag",
+        "tokens": "API, CLI och agenter"
+      },
+      "field": {
+        "label": "Vad",
+        "all": "Allt",
+        "status": "Status",
+        "name": "Namn",
+        "budget": "Budget",
+        "dailyBudget": "Dagsbudget",
+        "lifetimeBudget": "Totalbudget",
+        "spendCap": "Utgiftsgräns",
+        "startTime": "Starttid",
+        "endTime": "Sluttid",
+        "bidAmount": "Bud",
+        "other": "Annan ändring",
+        "delete": "Ta bort",
+        "duplicate": "Duplicera"
+      },
+      "filter": {
+        "label": "Resultat",
+        "all": "Alla resultat",
+        "applied": "Klart",
+        "accepted": "Gäller senare",
+        "unknown": "Inte bekräftat",
+        "rejected": "Inte ändrat"
+      },
+      "from": "Från",
+      "to": "Till",
+      "state": {
+        "applied": "Klart",
+        "accepted": "Gäller senare",
+        "acceptedAt": "Gäller från {when}",
+        "checking": "Vi kontrollerar",
+        "unconfirmed": "Kunde inte bekräftas. Titta efter i annonsnätverket.",
+        "rejected": "Inte ändrat: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Det hade redan det här värdet.",
+        "found": "Hittades med det nya värdet. Vi kunde inte bekräfta att den här ändringen gav det."
+      },
+      "actor": {
+        "you": "Du",
+        "member": "En teammedlem",
+        "token": "API, CLI eller agent"
+      },
+      "none": "Ingen",
+      "valueUnknown": "Okänt",
+      "empty": "Inga ändringar ännu.",
+      "error": "Historiken kunde inte laddas.",
+      "more": "Visa fler",
+      "refresh": "Uppdatera",
+      "reason": {
+        "limit": "Den nådde en gräns just då, till exempel för många ändringar på kort tid eller ett belopp som annonsnätverket inte tillåter."
+      }
+    },
+    "breakdown": {
+      "menu": "Målgruppsuppdelning",
+      "title": "Målgruppsuppdelning: {name}",
+      "description": "Hur varje målgrupp presterade, läst från annonsnätverket. Siffrorna är nätverkets uppskattningar.",
+      "error": "Uppdelningen kunde inte laddas.",
+      "empty": "Ingen visning under den här perioden.",
+      "caption": "Resultat per {dimension}",
+      "reachNote": "Räckvidd är nätverkets egen uppskattning för varje rad. Grupperna överlappar, så räckvidden summeras inte.",
+      "partial": "Det fanns fler grupper än som kan läsas på en gång, så några saknas.",
+      "unknown": "Ej angiven",
+      "dimension": {
+        "label": "Dela upp efter",
+        "age": "Ålder",
+        "gender": "Kön",
+        "country": "Land",
+        "placement": "Placering",
+        "device": "Enhet"
+      },
+      "range": {
+        "label": "Period",
+        "last7": "Senaste 7 dagarna",
+        "last30": "Senaste 30 dagarna",
+        "last90": "Senaste 90 dagarna"
+      },
+      "column": {
+        "spend": "Utgifter",
+        "impressions": "Visningar",
+        "reach": "Räckvidd",
+        "clicks": "Klick",
+        "conversations": "Konversationer",
+        "leads": "Leads",
+        "purchases": "Köp"
+      },
+      "gender": {
+        "male": "Man",
+        "female": "Kvinna",
+        "unknown": "Ej angiven"
+      },
+      "value": {
+        "desktop": "Dator",
+        "mobileApp": "Mobilapp",
+        "mobileWeb": "Mobil webb",
+        "feed": "Flöde",
+        "profileFeed": "Profilflöde",
+        "videoFeeds": "Videoflöden",
+        "story": "Stories",
+        "instreamVideo": "In-stream-video",
+        "rewardedVideo": "Video med belöning",
+        "marketplace": "Marketplace",
+        "search": "Sök",
+        "explore": "Utforska",
+        "rightColumn": "Högerkolumn",
+        "instantArticle": "Instant Articles"
+      },
+      "unavailable": {
+        "notConnected": "Det här nätverket är inte anslutet.",
+        "reconnectRequired": "Anslut annonskontot igen för att läsa detta.",
+        "permissionMissing": "Anslutningen har inte behörighet att läsa annonsrapporter.",
+        "throttled": "Annonsnätverket begränsar förfrågningar. Försök igen om en stund.",
+        "providerUnavailable": "Annonsnätverket kunde inte läsas. Försök igen.",
+        "networkNotSupported": "Målgruppsuppdelningen är inte tillgänglig för det här nätverket ännu."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Namn är dolda. Bara arbetsytans administratörer ser vem som gjorde en ändring.",
+      "partial": "Det fanns för många ändringar att läsa på en gång, så några saknas.",
+      "originUnknown": "Okänd upphovsperson: nätverket anger inte om ändringen gjordes från ChatbotX.",
+      "fromNetwork": "Rapporterat av nätverket",
+      "fromChatbotX": "Gjort från ChatbotX",
+      "possiblySame": "Kan vara samma ändring som en som gjordes från ChatbotX vid den här tiden.",
+      "vendorType": "Nätverkets eget namn: {code}",
+      "tool": {
+        "web": "Annonswebbplats",
+        "api": "API",
+        "mobile": "Mobilapp",
+        "script": "Skript",
+        "rule": "Automatisk regel",
+        "bulk": "Massuppladdning",
+        "recommendation": "Rekommendation"
+      },
+      "kind": {
+        "created": "Skapad",
+        "deleted": "Borttagen",
+        "status": "Status ändrad",
+        "budget": "Budget ändrad",
+        "name": "Namn ändrat",
+        "schedule": "Schema ändrat",
+        "bid": "Bud ändrat",
+        "targeting": "Målgrupp ändrad",
+        "creative": "Annonsinnehåll ändrat",
+        "reviewApproved": "Annons godkänd",
+        "reviewDeclined": "Annons inte godkänd",
+        "account": "Annonskonto ändrat",
+        "billing": "Betalning eller fakturering",
+        "audience": "Publik ändrad",
+        "other": "Annan ändring"
+      },
+      "unavailable": {
+        "notConnected": "Det här nätverket är inte anslutet.",
+        "reconnectRequired": "Anslut nätverket igen för att se historiken.",
+        "permissionMissing": "Anslutningen har inte behörighet att läsa historiken.",
+        "throttled": "Nätverket begränsar förfrågningar. Försök igen om en stund.",
+        "providerUnavailable": "Nätverket kunde inte nås. Försök igen."
+      },
+      "description": "Ändringar gjorda via ChatbotX plus vad annonsnätverket rapporterar för de senaste {days} dagarna (samma ändring kan visas två gånger)."
+    },
+    "entityStructure": {
+      "cancel": "Avbryt",
+      "menu": {
+        "duplicate": "Duplicera",
+        "delete": "Ta bort"
+      },
+      "delete": {
+        "title": "Ta bort permanent",
+        "description": "{name} · {account}",
+        "loading": "Kontrollerar vad som skulle tas bort …",
+        "warning": "Det går inte att ångra. Annonsnätverket kan inte återställa det.",
+        "typeToConfirm": "Skriv namnet för att bekräfta: {name}",
+        "confirm": "Ta bort",
+        "deleted": "Borttaget.",
+        "unverified": "Vi kunde inte bekräfta det. Titta i annonsnätverket innan du försöker igen; vi tar inte bort det två gånger.",
+        "insideCampaign": "Vår senaste synkronisering såg {adSets} {adSetNoun} och {ads} {adNoun} inuti.",
+        "insideAdSet": "Vår senaste synkronisering såg {ads} {adNoun} inuti.",
+        "insideAll": "Allt inuti tas också bort, även det som lagts till sedan vår senaste synkronisering.",
+        "noAnswer": "Vi fick inget svar. Det kan ha tagits bort: titta i annonsnätverket innan du försöker igen."
+      },
+      "duplicate": {
+        "title": "Duplicera",
+        "description": "{name} · {account}",
+        "paused": "Kopian skapas pausad och namnet slutar på ”- Copy”. Slå på den själv när den är klar.",
+        "deepCopy": "Kopiera även innehållet",
+        "deepCopyTooLarge": "Det är för mycket innehåll för en gång: annonsnätverket kopierar högst {max} annonser per anrop.",
+        "confirm": "Duplicera",
+        "created": "Kopia skapad (pausad).",
+        "unverified": "Vi kunde inte bekräfta det. Leta efter en kopia i Annonshanteraren innan du försöker igen; vi kopierar inte två gånger.",
+        "noAnswer": "Vi fick inget svar. En kopia kan ha skapats: leta i Annonshanteraren innan du försöker igen.",
+        "accepted": "Annonsnätverket skapar kopian (pausad). Det kan ta några minuter: den nya kampanjen visas i ändringshistoriken när den är klar.",
+        "pausedTask": "Kopian skapas pausad, med allt som finns i kampanjen. Slå på den själv när den är klar."
+      }
+    },
+    "approvals": {
+      "title": "Väntar på godkännande",
+      "description": "Ändringar som din arbetsyta kräver att en andra person bekräftar. Inget skickas till annonsnätverket förrän någon annan än den som föreslog det godkänner.",
+      "loadFailed": "Listan kunde inte laddas.",
+      "yours": "Föreslagen av dig",
+      "expires": "Går ut {date}",
+      "approve": "Godkänn",
+      "approveConfirm": "Godkänn och bekräfta utgiften",
+      "spendConfirmNeeded": "Den här höjningen ligger långt över den vanliga dagliga kostnaden. Kontrollera den och välj sedan ”Godkänn och bekräfta utgiften” för att tillämpa den.",
+      "reject": "Avslå",
+      "withdraw": "Dra tillbaka",
+      "applied": "Godkänd och tillämpad",
+      "appliedPartly": "Godkänd. Vissa rader ändrades inte eller kunde inte bekräftas: se ändringshistoriken.",
+      "failed": "Godkänd, men ändringen tillämpades inte: {reason}",
+      "notYet": "Inte tillämpad ännu: {reason}. Försök igen.",
+      "rejectedDone": "Ändringen avslogs",
+      "decideFailed": "Beslutet kunde inte sparas. Försök igen.",
+      "state": {
+        "pending": "Väntar",
+        "approving": "Tillämpas",
+        "applied": "Tillämpad",
+        "failed": "Inte tillämpad",
+        "rejected": "Avslagen",
+        "expired": "Utgången"
+      },
+      "refused": {
+        "permissionMissing": "Du har inte den behörighet som ändringen kräver.",
+        "approvalNotRequired": "Den här ändringen behöver inte längre godkännas. Försök igen.",
+        "previewRequired": "Förhandsgranskningen har gått ut. Öppna ändringen igen.",
+        "providerUnavailable": "Godkännandeinställningarna kunde inte kontrolleras. Försök igen.",
+        "notFound": "Den här ändringen finns inte längre.",
+        "selfApproval": "Du föreslog den här ändringen, så någon annan måste godkänna den.",
+        "alreadyDecided": "Någon har redan beslutat om den här ändringen.",
+        "expired": "Den här ändringen har gått ut."
+      },
+      "change": {
+        "rename": "Byt namn på {level} {id} till ”{name}”",
+        "budget": "Ställ in budgeten för {level} {id} på {amount}",
+        "spendCap": "Ställ in utgiftsgränsen för {level} {id} på {amount}",
+        "removeSpendCap": "Ta bort utgiftsgränsen för {level} {id}",
+        "scheduleStart": "Flytta starten för {level} {id} till {at}",
+        "scheduleEnd": "Flytta slutet för {level} {id} till {at}",
+        "bid": "Ställ in budet för {level} {id} på {amount}",
+        "bulk": "{count, plural, one {Ändra # objekt i grupp} other {Ändra # objekt i grupp}}",
+        "turnOn": "{count, plural, one {Slå på # objekt} other {Slå på # objekt}}",
+        "delete": "Ta bort {level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Godkännande",
+      "description": "Välj vilka annonsändringar som måste godkännas av en andra person. Den som föreslår en ändring kan aldrig godkänna den själv. Av som standard.",
+      "money": "Ändringar som kan öka utgifterna",
+      "moneyHint": "Höja en budget, utgiftsgräns eller bud, ta bort en utgiftsgräns, ändra ett schema och slå på annonser.",
+      "delete": "Ta bort kampanjer, annonsuppsättningar och annonser",
+      "deleteHint": "Bara en superadministratör kan föreslå eller godkänna en borttagning.",
+      "save": "Spara godkännandeinställningar",
+      "saved": "Godkännandeinställningar sparade",
+      "saveFailed": "Godkännandeinställningarna kunde inte sparas. Försök igen.",
+      "loadFailed": "Godkännandeinställningarna kunde inte laddas."
     }
   },
   "facebookCommentAutomation": {
@@ -10757,7 +11439,44 @@
         "notFound": "Den här leveransen är inte längre tillgänglig. Leveranser sparas i 3 dagar."
       }
     },
-    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras."
+    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras.",
+    "adsAttention": {
+      "title": "Annonser kräver uppmärksamhet",
+      "readOnly": "Det här villkoret hanteras via API:t (webhooks.update). När du sparar sidan förblir det oförändrat.",
+      "invalid": "Det här villkoret kunde inte läsas. Rätta det via API:t (webhooks.update) eller ta bort det.",
+      "events": {
+        "label": "Händelser",
+        "opened": "Öppnad",
+        "resolved": "Löst"
+      },
+      "networks": {
+        "label": "Annonsnätverk",
+        "all": "Alla annonsnätverk",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Annonskonton",
+        "all": "Alla annonskonton"
+      },
+      "kinds": {
+        "label": "Problem",
+        "all": "Alla problem",
+        "accountUnavailable": "Kontot otillgängligt",
+        "billingWarning": "Faktureringsvarning",
+        "paymentBlocker": "Ingen betalningsmetod",
+        "rejected": "Annons avvisad",
+        "deliveryIssue": "Leveransproblem",
+        "reconnect": "Återanslutning krävs",
+        "syncFailing": "Synkronisering misslyckas"
+      },
+      "history": {
+        "opened": "Annonsproblem öppnat",
+        "resolved": "Annonsproblem löst",
+        "summary": "Sammanfattning av annonsproblem"
+      }
+    }
   },
   "whatsapp": {
     "accountHealths": {
@@ -13122,6 +13841,18 @@
     "deleteConfirm": {
       "title": "Ta bort “{name}”?",
       "description": "ChatbotX ber Meta ta bort den här kampanjen, annonsgruppen och annonsen. Det går inte att ångra.\nPosten i ChatbotX behålls: den visar “Tar bort”, eller orsaken om Meta vägrar ta bort."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Det här annonskontot har ingen betalningsmetod, så dess annonser kan inte visas. Lägg till en i Meta billing och kontrollera igen.",
+      "noAdvertiseAccess": "Du kan bara se rapporter i det här annonskontot, inte skapa annonser. Be en administratör för annonskontot att ge dig behörigheten Annonsera och kontrollera sedan igen.",
+      "unsettled": "Det här annonskontot har ett obetalt saldo. Betala det i Meta billing och kontrollera igen.",
+      "disabled": "Meta har inaktiverat det här annonskontot. Granska det i Ads Manager.",
+      "inReview": "Meta granskar det här annonskontot. Försök igen när granskningen är klar.",
+      "closed": "Det här annonskontot är stängt eller håller på att stängas, så det kan inte visa annonser. Välj ett annat annonskonto.",
+      "unavailable": "Det här annonskontot kan inte visa annonser just nu. Kontrollera dess status i Ads Manager.",
+      "openBilling": "Öppna Meta billing",
+      "recheck": "Kontrollera igen",
+      "recheckFailed": "Det gick inte att kontrollera annonskontot. Försök igen."
     }
   },
   "accountFields": {

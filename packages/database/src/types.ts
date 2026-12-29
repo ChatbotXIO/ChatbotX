@@ -311,8 +311,33 @@ export type AdsSettingsModel = typeof schema.adsSettingsModel.$inferSelect
 export type AdsTrackingLinkModel =
   typeof schema.adsTrackingLinkModel.$inferSelect
 export type AdsCostEntryModel = typeof schema.adsCostEntryModel.$inferSelect
+export type AdsSavedViewModel = typeof schema.adsSavedViewModel.$inferSelect
+export type AdsDismissedAdviceModel =
+  typeof schema.adsDismissedAdviceModel.$inferSelect
+export type AdsStagedChangeModel =
+  typeof schema.adsStagedChangeModel.$inferSelect
+export type AdsChangeRequestModel =
+  typeof schema.adsChangeRequestModel.$inferSelect
+export type AdsChangeModel = typeof schema.adsChangeModel.$inferSelect
+export type AdsCreateRequestModel =
+  typeof schema.adsCreateRequestModel.$inferSelect
+export type AdsCreateStepModel = typeof schema.adsCreateStepModel.$inferSelect
+export type AdsSpendCommitmentModel =
+  typeof schema.adsSpendCommitmentModel.$inferSelect
 export type AdsViewPreferenceModel =
   typeof schema.adsViewPreferenceModel.$inferSelect
+export type AdsAttentionItemModel =
+  typeof schema.adsAttentionItemModel.$inferSelect
+export type AdsAttentionAccountModel =
+  typeof schema.adsAttentionAccountModel.$inferSelect
+export type AdsAttentionChangeModel =
+  typeof schema.adsAttentionChangeModel.$inferSelect
+export type AdsAttentionEventModel =
+  typeof schema.adsAttentionEventModel.$inferSelect
+export type AdsAttentionWebhookSummaryModel =
+  typeof schema.adsAttentionWebhookSummaryModel.$inferSelect
+export type AdsAttentionWebhookSummaryMemberModel =
+  typeof schema.adsAttentionWebhookSummaryMemberModel.$inferSelect
 export type AdvertisingAttributionFactModel =
   typeof schema.advertisingAttributionFactModel.$inferSelect
 export type ContactInfoCaptureModel =

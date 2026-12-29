@@ -1,6 +1,7 @@
 export * from "./api"
 export * from "./apis/entities"
 export * from "./apis/entity-management"
+export * from "./apis/entity-write"
 export * from "./apis/reporting"
 export * from "./constants"
 export * from "./exception"

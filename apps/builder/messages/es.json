@@ -4343,10 +4343,212 @@
       "trackingLinks": "Enlaces de seguimiento"
     },
     "soon": {
-      "campaigns": "Consulta campañas, conjuntos de anuncios y anuncios en un solo lugar; actívalos o desactívalos y edita presupuestos y calendarios.",
       "creatives": "Una biblioteca de imágenes, vídeos y creatividades, con vista previa para cada ubicación.",
       "audiences": "Gestiona audiencias y crea audiencias similares, de sitio web y de interacción.",
       "automationRules": "Pausa anuncios o cambia presupuestos cuando una métrica supere un límite, y recibe alertas cuando un anuncio sea rechazado o se quede sin presupuesto."
+    },
+    "campaigns": {
+      "tabsLabel": "Secciones de Anuncios",
+      "search": "Buscar por nombre o ID",
+      "caption": "Campañas, conjuntos de anuncios y anuncios",
+      "filters": {
+        "account": "Cuenta publicitaria",
+        "allAccounts": "Todas las cuentas publicitarias",
+        "status": "Estado"
+      },
+      "status": {
+        "unlisted": "Ya no aparece"
+      },
+      "unlistedHint": "La red publicitaria ya no lo lista desde nuestra última sincronización. Puede haberse archivado o eliminado allí.",
+      "cell": {
+        "noneOrNotReported": "No definido, o la red publicitaria no lo informó en la última sincronización.",
+        "perDay": "{amount} / día",
+        "total": "{amount} en total",
+        "shared": "Presupuesto compartido",
+        "sharedBy": "{count, plural, one {Compartido con # campaña} other {Compartido con # campañas}}",
+        "noEnd": "Sin fecha de fin",
+        "until": "Hasta {date}",
+        "other": "Otro"
+      },
+      "column": {
+        "name": "Nombre",
+        "status": "Estado",
+        "budget": "Presupuesto",
+        "spendCap": "Límite de gasto",
+        "schedule": "Programación",
+        "bid": "Puja",
+        "review": "Revisión",
+        "lastSynced": "Última sincronización"
+      },
+      "row": {
+        "expand": "Mostrar el contenido de {name}",
+        "collapse": "Ocultar el contenido de {name}",
+        "accessLost": "acceso perdido",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "No se pudo cargar.",
+        "showMore": "Mostrar más ({shown} de {total} {noun})"
+      },
+      "error": {
+        "title": "No se pudo cargar la lista",
+        "body": "Comprueba tu conexión e inténtalo de nuevo."
+      },
+      "firstSync": {
+        "title": "Estamos copiando tus anuncios",
+        "body": "La primera sincronización de tus cuentas publicitarias no ha terminado. Las campañas, conjuntos de anuncios y anuncios aparecerán aquí cuando termine."
+      },
+      "empty": {
+        "title": "Aún no hay campañas",
+        "body": "Conecta una cuenta publicitaria y sus campañas, conjuntos de anuncios y anuncios aparecerán aquí tras la primera sincronización.",
+        "action": "Abrir conexiones"
+      },
+      "attention": "Algunas cuentas publicitarias no están totalmente sincronizadas, por lo que esta lista puede estar desactualizada o incompleta.",
+      "attentionLink": "Ver estado de sincronización",
+      "insideNote": "Al abrir una fila se muestra todo lo que contiene, sin importar los filtros de arriba.",
+      "review": {
+        "approved": "Aprobado",
+        "inReview": "En revisión",
+        "rejected": "Rechazado",
+        "limited": "Aprobado con limitaciones"
+      },
+      "bid": {
+        "lowestCost": "Menor costo",
+        "bidCap": "Límite de puja",
+        "costCap": "Límite de costo",
+        "minRoas": "ROAS mínimo"
+      },
+      "views": {
+        "trigger": "Vistas",
+        "save": "Guardar la vista actual…",
+        "shared": "Vistas compartidas",
+        "personal": "Mis vistas",
+        "showMore": "Mostrar más ({shown} de {total})",
+        "loadError": "No se pudieron cargar las vistas. Inténtalo de nuevo.",
+        "saved": "Vista guardada",
+        "renamed": "Vista renombrada",
+        "updated": "Vista actualizada con la configuración actual",
+        "deleted": "Vista eliminada",
+        "ignored": "Se abrió “{name}”, pero una parte ya no se aplica y se ajustó: {parts}.",
+        "accountGone": "La cuenta publicitaria {account} ya no aparece en la lista (desconectada, no seleccionada u oculta). Nada coincide hasta que cambies el filtro.",
+        "part": {
+          "level": "nivel",
+          "network": "red",
+          "adAccountId": "cuenta publicitaria",
+          "status": "estado",
+          "q": "búsqueda",
+          "sort": "orden",
+          "direction": "dirección del orden",
+          "columns": "columnas"
+        },
+        "columns": {
+          "trigger": "Columnas",
+          "label": "Columnas visibles"
+        },
+        "dialog": {
+          "saveTitle": "Guardar la vista actual",
+          "editTitle": "Editar vista",
+          "description": "Una vista recuerda el nivel, los filtros, el orden y las columnas que tienes ahora.",
+          "shared": "Compartir con todos los que pueden ver Anuncios",
+          "sharedHint": "Los miembros que gestionan anuncios podrán renombrarla, actualizarla o eliminarla.",
+          "personalHint": "Solo tú verás esta vista."
+        },
+        "manage": {
+          "open": "Gestionar vistas…",
+          "title": "Gestionar vistas",
+          "description": "Renombra, actualiza o elimina tus vistas y las compartidas que puedes cambiar.",
+          "rename": "Editar",
+          "update": "Usar la configuración actual",
+          "readOnly": "Solo los miembros que gestionan anuncios pueden cambiar esta vista.",
+          "sharedBadge": "Compartida",
+          "personalBadge": "Personal"
+        },
+        "delete": {
+          "title": "¿Eliminar “{name}”?",
+          "bodyShared": "Desaparecerá para todos los que pueden ver Anuncios.",
+          "bodyPersonal": "Se eliminará la vista. La lista en pantalla no cambia."
+        },
+        "errors": {
+          "nameTaken": "Ya existe una vista con este nombre en esa lista.",
+          "manageRequired": "Solo los miembros que gestionan anuncios pueden cambiar una vista compartida.",
+          "changed": "Alguien cambió esta vista mientras tanto. Se recargó la lista: revísala e inténtalo de nuevo.",
+          "notFound": "Esta vista ya no existe.",
+          "generic": "No se pudo guardar la vista. Inténtalo de nuevo."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "¿Por qué no se muestra?",
+      "triggerAria": "¿Por qué {name} no se muestra?",
+      "title": "¿Por qué no se está mostrando?",
+      "loading": "Cargando los motivos",
+      "listLabel": "Motivos, los más importantes primero",
+      "error": {
+        "title": "No se pudieron cargar los motivos",
+        "body": "Algo salió mal. Inténtalo de nuevo."
+      },
+      "verdict": {
+        "notDelivering": "No se está entregando. Esto es lo que encontramos:",
+        "noReasonFound": "Nada de lo que tenemos guardado lo detiene, así que puede estar mostrándose. Si no, revísalo en el administrador de anuncios."
+      },
+      "asOf": "Según la última sincronización de tu cuenta publicitaria, {date}. Ahora no se pide nada a la red.",
+      "neverSynced": "Aún no se ha sincronizado.",
+      "severity": {
+        "blocking": "Detiene la entrega",
+        "warning": "Puede afectar la entrega",
+        "info": "Nota"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaña: {name}} other {Campaña}}",
+        "adSet": "{hasName, select, yes {Conjunto de anuncios: {name}} other {Conjunto de anuncios}}",
+        "adGroup": "{hasName, select, yes {Grupo de anuncios: {name}} other {Grupo de anuncios}}",
+        "ad": "{hasName, select, yes {Anuncio: {name}} other {Anuncio}}",
+        "account": "{hasName, select, yes {Cuenta publicitaria: {name}} other {Cuenta publicitaria}}"
+      },
+      "detail": {
+        "notStarted": "Empieza {date}",
+        "ended": "Terminó {date}"
+      },
+      "reason": {
+        "deleted": "Eliminado",
+        "archived": "Archivado",
+        "unlisted": "La red ya no lo lista",
+        "switchedOff": "Desactivado",
+        "pausedAbove": "Desactivado por una campaña o conjunto de anuncios superior",
+        "childrenOff": "Todo lo que contiene está desactivado",
+        "rejected": "Rechazado en la revisión",
+        "inReview": "En revisión",
+        "partlyApproved": "Aprobado solo en parte",
+        "hasIssues": "La red informa de un problema",
+        "billingInfoMissing": "Faltan los datos de facturación",
+        "accountDisabled": "La cuenta publicitaria está desactivada",
+        "accountClosed": "La cuenta publicitaria está cerrada",
+        "accessLost": "Perdimos el acceso a la cuenta publicitaria",
+        "balanceTooLow": "El saldo de la cuenta publicitaria es demasiado bajo",
+        "notStarted": "Aún no ha empezado",
+        "ended": "Terminado",
+        "budgetUsedUp": "El presupuesto se agotó",
+        "learning": "En fase de aprendizaje",
+        "budgetLimited": "El presupuesto limita cuánto se muestra",
+        "syncStale": "Nuestra copia puede estar desactualizada",
+        "noStoredDetail": "La red informa de un estado que no podemos explicar aquí"
+      },
+      "action": {
+        "switchOn": "Vuelve a activarlo cuando quieras que se muestre.",
+        "fixReview": "Ábrelo en el administrador de anuncios, lee el motivo de la revisión, cámbialo y envíalo a revisión de nuevo.",
+        "waitReview": "Espera a que la red termine la revisión.",
+        "details": "Ábrelo en el administrador de anuncios para ver qué informa la red.",
+        "billing": "Añade un método de pago en el administrador de anuncios.",
+        "account": "Contacta con el soporte de la red o usa otra cuenta publicitaria.",
+        "balance": "Añade fondos a la cuenta publicitaria.",
+        "reconnect": "Vuelve a conectar la cuenta publicitaria en Conexiones.",
+        "schedule": "Cambia el calendario en el administrador de anuncios si debe mostrarse ahora.",
+        "budget": "Sube el presupuesto o espera al siguiente periodo.",
+        "deleted": "No puede volver a mostrarse. Crea uno nuevo si aún lo necesitas.",
+        "archived": "Restáuralo en el administrador de anuncios para que vuelva a mostrarse.",
+        "unlisted": "Revísalo en el administrador de anuncios: puede estar archivado o eliminado.",
+        "learning": "Evita cambios grandes mientras aprende.",
+        "sync": "Sincroniza de nuevo la cuenta publicitaria y vuelve a mirar."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Nombre de la cuenta publicitaria",
@@ -4460,7 +4662,10 @@
         "throttled": "Facebook está limitando el acceso a esta cuenta publicitaria. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
         "providerUnavailable": "No se pudo conectar con Facebook. Se muestran datos de {time}; se actualizarán cuando Facebook vuelva a funcionar.",
         "rateLimited": "Este espacio de trabajo solicitó demasiados informes. Se muestran datos de {time}; se actualizarán en unos {minutes} minutos.",
-        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo puede leer esta conexión no se cuentan."
+        "someSourcesNeedReconnect": "{source} debe reconectarse. Las cuentas publicitarias que solo puede leer esta conexión no se cuentan.",
+        "insightsDelayed": "Estas cifras se actualizaron por última vez a las {time}. La sincronización va con retraso, así que los últimos días pueden cambiar.",
+        "insightsDelayedUnknown": "Estas cifras aún pueden cambiar: las últimas semanas todavía no se han vuelto a leer por completo desde la red.",
+        "reachUnavailable": "No se pudieron leer el alcance y la frecuencia en este momento. Las demás cifras no se ven afectadas."
       },
       "states": {
         "notConnected": {
@@ -5067,7 +5272,11 @@
         "providerRejected": "la red rechazó el cambio",
         "providerUnavailable": "la red no responde",
         "writeUnconfirmed": "la red no confirmó el cambio",
-        "readBackFailed": "no se pudo comprobar el nuevo estado"
+        "readBackFailed": "no se pudo comprobar el nuevo estado",
+        "confirmSpendRequired": "Esto activaría mucho más gasto diario de lo habitual, así que no se activó. Confirma primero el gasto.",
+        "aboveMaximum": "Activarlo superaría el límite diario que permite tu espacio de trabajo, así que no se activó.",
+        "maximumUnverifiable": "No podemos saber si esto queda dentro del límite diario que permite tu espacio de trabajo, así que no se activó.",
+        "approvalRequired": "necesita la aprobación de una segunda persona"
       },
       "bulk": {
         "label": "Filas seleccionadas",
@@ -5088,7 +5297,176 @@
         "title": "Necesita mejoras",
         "openInNetwork": "Abrir en la red publicitaria",
         "source": "Consejos enviados por la red publicitaria, no por nosotros.",
-        "noText": "La red publicitaria no envió ninguna descripción con este consejo."
+        "noText": "La red publicitaria no envió ninguna descripción con este consejo.",
+        "hide": "Ocultar",
+        "restore": "Mostrar de nuevo",
+        "hideFailed": "No se pudo guardar. Inténtalo de nuevo.",
+        "hiddenTitle": "{count, plural, one {Consejo oculto (#)} other {Consejos ocultos (#)}}",
+        "labelHidden": "{count, plural, one {Consejo oculto} other {Consejos ocultos (#)}}",
+        "openHidden": "Consejos ocultos de {name} ({count})"
+      },
+      "bulkEdit": {
+        "action": "Editar",
+        "title": "Editar {count, plural, one {# objeto} other {# objetos}}",
+        "description": "Cada cambio se comprueba primero en la red publicitaria. No se envía nada hasta que lo apliques.",
+        "operation": "Qué cambiar",
+        "renameOp": "Cambiar nombre",
+        "findReplaceOp": "Buscar y reemplazar en los nombres",
+        "budgetOp": "Fijar presupuesto",
+        "percentOp": "Cambiar el presupuesto en un porcentaje",
+        "startOp": "Mover la hora de inicio",
+        "endOp": "Mover la hora de fin",
+        "template": "Nombre nuevo. Escribe {token} donde va el nombre actual.",
+        "find": "Buscar",
+        "replace": "Reemplazar por",
+        "amount": "Presupuesto nuevo, en la moneda de cada cuenta publicitaria",
+        "percent": "Porcentaje, de -90 a 1000",
+        "days": "Días",
+        "hours": "Horas",
+        "shiftHint": "Usa un número negativo para adelantarlo.",
+        "check": "Comprobar",
+        "columnName": "Nombre",
+        "columnNow": "Ahora",
+        "columnNew": "Nuevo",
+        "columnNote": "Nota",
+        "unchanged": "Ya tiene este valor",
+        "ready": "{count, plural, one {# cambio está listo para aplicar.} other {# cambios están listos para aplicar.}}",
+        "skipped": "{count, plural, one {# fila queda fuera.} other {# filas quedan fuera.}}",
+        "notMeta": "{count, plural, one {# fila seleccionada no es de Meta y queda fuera.} other {# filas seleccionadas no son de Meta y quedan fuera.}}",
+        "confirmSpend": "Algunas filas suben el gasto muy por encima del actual. Las confirmo.",
+        "nothing": "Ninguna de estas filas se puede cambiar. Mira las notas.",
+        "apply": "Aplicar {count, plural, one {# cambio} other {# cambios}}",
+        "back": "Atrás",
+        "close": "Cerrar",
+        "saved": "{count, plural, one {# cambio se guardó.} other {# cambios se guardaron.}}",
+        "notSaved": "{count, plural, one {# fila no se cambió.} other {# filas no se cambiaron.}}",
+        "columnResult": "Resultado",
+        "unverified": "{count, plural, one {# fila puede haberse cambiado o no: compruébala en el Administrador de anuncios antes de volver a intentarlo.} other {# filas pueden haberse cambiado o no: compruébalas en el Administrador de anuncios antes de volver a intentarlo.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "La solicitud falló. Comprueba tu conexión e inténtalo de nuevo.",
+      "menu": {
+        "budget": "Cambiar presupuesto",
+        "spendCap": "Límite de gasto",
+        "history": "Historial",
+        "bid": "Cambiar puja",
+        "startTime": "Cambiar hora de inicio",
+        "endTime": "Cambiar hora de fin"
+      },
+      "rename": {
+        "aria": "Renombrar {name}",
+        "label": "Nuevo nombre para {name}",
+        "save": "Guardar nombre",
+        "cancel": "Cancelar",
+        "empty": "Escribe un nombre."
+      },
+      "dialog": {
+        "budgetTitle": "Cambiar presupuesto",
+        "spendCapTitle": "Límite de gasto",
+        "description": "{name} · {account}",
+        "currentBudget": "Presupuesto actual: {amount} {period}",
+        "currentCap": "Límite de gasto actual: {amount}",
+        "noCap": "Sin límite",
+        "daily": "por día",
+        "lifetime": "en total",
+        "newAmount": "Nuevo importe ({currency})",
+        "decimalsHint": "Decimales permitidos: {decimals}.",
+        "invalidInput": "Escribe un número simple, como 50 o 12.50.",
+        "check": "Comprobar",
+        "setCap": "Fijar límite",
+        "removeCap": "Quitar límite",
+        "back": "Atrás",
+        "apply": "Aplicar",
+        "close": "Cerrar",
+        "tryAgain": "Reintentar",
+        "summaryBudget": "Presupuesto ({period}): {current} → {target}",
+        "summaryCap": "Límite de gasto: {current} → {target}",
+        "summaryRemove": "Límite de gasto: {current} → sin límite",
+        "typeToConfirm": "Escribe {amount} para confirmar",
+        "bidTitle": "Cambiar puja",
+        "currentBid": "Puja actual: {amount}",
+        "summaryBid": "Puja: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "Esto es muy superior al presupuesto actual.",
+        "overRatioOfDayAgo": "Esto es muy superior al presupuesto de hace 24 horas.",
+        "capRemoved": "Sin límite, la campaña puede gastar sin un tope total.",
+        "bidOverRatio": "Esto es muy superior a la puja actual.",
+        "bidOverRatioOfDayAgo": "Esto es muy superior a la puja de hace 24 horas."
+      },
+      "result": {
+        "updated": "Guardado.",
+        "unchanged": "No hubo cambios: ya tiene este valor.",
+        "accepted": "La red publicitaria aceptó el cambio. Entra en vigor el {when}."
+      },
+      "code": {
+        "invalidId": "Este ID de objeto no es válido.",
+        "notFound": "No se encontró este objeto en tus cuentas publicitarias conectadas.",
+        "notConnected": "No hay ninguna red publicitaria conectada.",
+        "notSupported": "Esta red aún no puede hacer este cambio.",
+        "inventoryUnavailable": "No se pudo leer la cuenta publicitaria ahora. Inténtalo de nuevo en un momento.",
+        "tooSoon": "Se cambió hace un momento. Inténtalo de nuevo en {seconds} segundos.",
+        "throttled": "La red publicitaria está limitando el acceso. Inténtalo más tarde.",
+        "permissionMissing": "Tu conexión no tiene permiso para cambiar esto. Vuelve a conectar y concede el permiso.",
+        "reconnectRequired": "Vuelve a conectar la red publicitaria e inténtalo de nuevo.",
+        "providerRejected": "La red publicitaria rechazó el cambio.",
+        "providerUnavailable": "La red publicitaria no responde. Inténtalo más tarde.",
+        "writeUnconfirmed": "La red publicitaria no confirmó el cambio.",
+        "readBackFailed": "El cambio se envió, pero no se pudo comprobar el nuevo valor.",
+        "previewRequired": "Comprueba primero el cambio.",
+        "stale": "Mientras tanto se cambió en otro lugar. Recarga e inténtalo de nuevo.",
+        "confirmSpendRequired": "Escribe el nuevo importe para confirmar este cambio.",
+        "aboveMaximum": "Esto supera el mayor presupuesto que permite tu espacio de trabajo.",
+        "maximumUnverifiable": "No podemos saber si esto se mantiene dentro del mayor presupuesto que permite tu espacio de trabajo, por lo que no se envió.",
+        "belowSpendFloor": "El presupuesto no puede ser inferior a {minimum}: la red exige al menos el 110 % de lo ya gastado.",
+        "invalidAmount": "Este importe no es válido para la moneda: usa un número simple con hasta {decimals} decimales.",
+        "budgetOnCampaign": "El presupuesto se define en la campaña: cámbialo allí.",
+        "budgetOnAdSets": "El presupuesto se define en los conjuntos de anuncios: cámbialo allí.",
+        "scheduleInPast": "Elige una hora en el futuro.",
+        "scheduleOrder": "El fin debe ser posterior al inicio.",
+        "alreadyStarted": "Este conjunto de anuncios ya empezó, así que su hora de inicio ya no se puede cambiar.",
+        "bidNotApplicable": "Este conjunto de anuncios no tiene un límite de puja ni de costo que se pueda cambiar aquí.",
+        "deepCopyTooLarge": "Contiene demasiados anuncios para copiarlos todos de una vez. Cópialo sin lo que contiene.",
+        "conflictingTargets": "Otra fila de esta edición cambia el mismo valor de este objeto.",
+        "invalidTarget": "Esta edición no da un valor nuevo válido para este objeto (un nombre vacío o demasiado largo, o nada de lo que partir).",
+        "approvalRequired": "Enviado para aprobación. Se aplica cuando otra persona lo apruebe (vea Pendiente de aprobación).",
+        "copyNotAvailable": "La red publicitaria no copia esta campaña desde aquí: su tipo no es compatible o la copia no está habilitada para esta aplicación.",
+        "deepCopyRequired": "Esta red publicitaria copia una campaña junto con todo lo que contiene. Envía la copia incluyendo su contenido."
+      },
+      "schedule": {
+        "startTitle": "Cambiar hora de inicio",
+        "endTitle": "Cambiar hora de fin",
+        "current": "Actual: {time}",
+        "newTime": "Nueva hora",
+        "zoneHint": "Las horas están en tu zona horaria ({zone}).",
+        "zoneHintAccount": "Las horas están en tu zona horaria ({zone}). La zona horaria de la cuenta publicitaria es {accountZone}.",
+        "invalid": "Elige una fecha y una hora.",
+        "summaryStart": "Hora de inicio: {current} → {target}",
+        "summaryEnd": "Hora de fin: {current} → {target}",
+        "waitHint": "La red publicitaria acepta un cambio por conjunto de anuncios cada 30 segundos. Para cambiar la otra hora, espera un poco y vuelve a comprobar."
+      }
+    },
+    "spendLimits": {
+      "title": "Límites de gasto",
+      "description": "Protege los cambios de presupuesto hechos desde la pestaña Campañas, por la API o desde un agente, y el encendido o la publicación de anuncios desde los asistentes de anuncios.",
+      "ratioLabel": "Avisar cuando un presupuesto suba más de (veces)",
+      "ratioHint": "Un nuevo presupuesto que supere este número de veces el actual, o el de hace 24 horas, requiere que la persona escriba el nuevo importe para confirmar. Déjalo vacío para usar el valor predeterminado (2).",
+      "maximumsLabel": "Mayor presupuesto diario por moneda",
+      "maximumsHint": "Nadie puede superar un máximo, ni siquiera confirmando. Un presupuesto total se compara por día restante. Los presupuestos que enciendes o publicas se suman durante las últimas 24 horas y se comparan con el máximo, así que muchos pequeños tampoco lo superan. Una moneda sin fila no tiene máximo.",
+      "currency": "Moneda",
+      "amount": "Mayor presupuesto diario",
+      "addRow": "Añadir una moneda",
+      "removeRow": "Quitar el límite de {currency}",
+      "save": "Guardar límites",
+      "saved": "Límites de gasto guardados",
+      "saveFailed": "No se pudieron guardar los límites. Inténtalo de nuevo.",
+      "loadFailed": "No se pudieron cargar los límites.",
+      "error": {
+        "invalidRatio": "Escribe un número de 1 o más, como 2 o 1.5.",
+        "invalidCurrency": "Usa un código de moneda de tres letras, como USD.",
+        "invalidMaximum": "Escribe un importe superior a 0, como 500.",
+        "duplicateCurrency": "Cada moneda solo puede aparecer una vez."
       }
     },
     "trackingLinks": {
@@ -5168,6 +5546,310 @@
         "title": "Editar enlace de seguimiento",
         "saved": "Enlace guardado"
       }
+    },
+    "attention": {
+      "title": "Requiere atención",
+      "loadFailed": "No se pudo cargar lo que requiere atención.",
+      "openedAt": "Detectado {time}",
+      "openAdsManager": "Abrir el Administrador de anuncios",
+      "showAll": "Ver todo",
+      "showLess": "Ver menos",
+      "levels": {
+        "account": "Cuenta publicitaria",
+        "campaign": "Campaña",
+        "adSet": "Conjunto de anuncios",
+        "adGroup": "Grupo de anuncios",
+        "ad": "Anuncio"
+      },
+      "reasons": {
+        "reconnect": "Ya no podemos acceder a esta cuenta publicitaria. Vuelve a conectarla para seguir recibiendo alertas y sincronizando.",
+        "accountUnavailable": "Esta cuenta publicitaria no puede publicar anuncios ahora.",
+        "paymentBlocker": "Esta cuenta publicitaria no tiene método de pago, así que sus anuncios no pueden publicarse.",
+        "billingWarning": "Esta cuenta publicitaria tiene un problema de facturación.",
+        "rejected": "Este anuncio fue rechazado, así que no se publicará.",
+        "deliveryIssue": "Tiene un problema de entrega y puede no publicarse hasta que se corrija.",
+        "syncFailing": "No pudimos sincronizar esta cuenta publicitaria últimamente. Seguimos intentándolo.",
+        "metaDisabled": "Meta desactivó esta cuenta publicitaria.",
+        "metaRiskReview": "Meta está revisando esta cuenta publicitaria.",
+        "closing": "Esta cuenta publicitaria se está cerrando.",
+        "closed": "Esta cuenta publicitaria está cerrada.",
+        "googleSuspended": "Google suspendió esta cuenta publicitaria.",
+        "canceled": "Esta cuenta publicitaria fue cancelada.",
+        "unsettled": "Esta cuenta publicitaria tiene un saldo pendiente.",
+        "pendingSettlement": "Hay un pago pendiente en esta cuenta publicitaria.",
+        "gracePeriod": "Esta cuenta publicitaria está en su período de gracia de pago.",
+        "adsPendingBilling": "Algunos anuncios esperan información de facturación."
+      },
+      "banner": {
+        "dismiss": "Ocultar este aviso",
+        "showMore": "{count, plural, one {Ver # cuenta publicitaria más} other {Ver # cuentas publicitarias más}}",
+        "loadFailed": "No se pudieron revisar los problemas de tus cuentas publicitarias."
+      }
+    },
+    "history": {
+      "title": "Historial de cambios",
+      "open": "Historial de cambios",
+      "objectTitle": "Historial de {name}",
+      "description": "Cambios hechos a través de ChatbotX: el builder, la API, la CLI y los agentes. Los cambios hechos en las herramientas propias de la red publicitaria no aparecen.",
+      "who": {
+        "label": "Quién",
+        "everyone": "Todos",
+        "me": "Solo yo",
+        "tokens": "API, CLI y agentes"
+      },
+      "field": {
+        "label": "Qué",
+        "all": "Todo",
+        "status": "Estado",
+        "name": "Nombre",
+        "budget": "Presupuesto",
+        "dailyBudget": "Presupuesto diario",
+        "lifetimeBudget": "Presupuesto total",
+        "spendCap": "Límite de gasto",
+        "startTime": "Hora de inicio",
+        "endTime": "Hora de fin",
+        "bidAmount": "Puja",
+        "other": "Otro cambio",
+        "delete": "Eliminar",
+        "duplicate": "Duplicar"
+      },
+      "filter": {
+        "label": "Resultado",
+        "all": "Cualquier resultado",
+        "applied": "Hecho",
+        "accepted": "Se aplica más tarde",
+        "unknown": "Sin confirmar",
+        "rejected": "Sin cambios"
+      },
+      "from": "Desde",
+      "to": "Hasta",
+      "state": {
+        "applied": "Hecho",
+        "accepted": "Se aplica más tarde",
+        "acceptedAt": "Se aplica el {when}",
+        "checking": "Lo comprobaremos",
+        "unconfirmed": "No se pudo confirmar. Revísalo en la red publicitaria.",
+        "rejected": "Sin cambios: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Ya tenía este valor.",
+        "found": "Se encontró con el nuevo valor. No pudimos confirmar que este cambio lo haya puesto."
+      },
+      "actor": {
+        "you": "Tú",
+        "member": "Un miembro del equipo",
+        "token": "API, CLI o agente"
+      },
+      "none": "Ninguno",
+      "valueUnknown": "No se sabe",
+      "empty": "Aún no hay cambios.",
+      "error": "No se pudo cargar el historial.",
+      "more": "Mostrar más",
+      "refresh": "Actualizar",
+      "reason": {
+        "limit": "En ese momento superó un límite, por ejemplo demasiados cambios en poco tiempo o un importe que la red publicitaria no permite."
+      }
+    },
+    "breakdown": {
+      "menu": "Desglose de audiencia",
+      "title": "Desglose de audiencia: {name}",
+      "description": "Cómo rindió cada grupo de audiencia, leído de la red publicitaria. Las cifras son estimaciones de la red.",
+      "error": "No se pudo cargar el desglose.",
+      "empty": "Sin entrega en este período.",
+      "caption": "Rendimiento por {dimension}",
+      "reachNote": "El alcance es la estimación propia de la red para cada fila. Los grupos se solapan, por lo que el alcance no se suma.",
+      "partial": "Había más grupos de los que se pueden leer a la vez, así que faltan algunos.",
+      "unknown": "No especificado",
+      "dimension": {
+        "label": "Dividir por",
+        "age": "Edad",
+        "gender": "Género",
+        "country": "País",
+        "placement": "Ubicación",
+        "device": "Dispositivo"
+      },
+      "range": {
+        "label": "Período",
+        "last7": "Últimos 7 días",
+        "last30": "Últimos 30 días",
+        "last90": "Últimos 90 días"
+      },
+      "column": {
+        "spend": "Gasto",
+        "impressions": "Impresiones",
+        "reach": "Alcance",
+        "clicks": "Clics",
+        "conversations": "Conversaciones",
+        "leads": "Clientes potenciales",
+        "purchases": "Compras"
+      },
+      "gender": {
+        "male": "Hombre",
+        "female": "Mujer",
+        "unknown": "No especificado"
+      },
+      "value": {
+        "desktop": "Escritorio",
+        "mobileApp": "Aplicación móvil",
+        "mobileWeb": "Web móvil",
+        "feed": "Feed",
+        "profileFeed": "Feed del perfil",
+        "videoFeeds": "Feeds de video",
+        "story": "Historias",
+        "instreamVideo": "Video in-stream",
+        "rewardedVideo": "Video con recompensa",
+        "marketplace": "Marketplace",
+        "search": "Búsqueda",
+        "explore": "Explorar",
+        "rightColumn": "Columna derecha",
+        "instantArticle": "Artículos instantáneos"
+      },
+      "unavailable": {
+        "notConnected": "Esta red no está conectada.",
+        "reconnectRequired": "Vuelve a conectar la cuenta publicitaria para leer esto.",
+        "permissionMissing": "La conexión no tiene permiso para leer informes de anuncios.",
+        "throttled": "La red publicitaria está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+        "providerUnavailable": "No se pudo leer la red publicitaria. Inténtalo de nuevo.",
+        "networkNotSupported": "El desglose de audiencia aún no está disponible para esta red."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Los nombres están ocultos. Solo los administradores del espacio de trabajo ven quién hizo un cambio.",
+      "partial": "Había demasiados cambios para leerlos de una vez, así que faltan algunos.",
+      "originUnknown": "Autor desconocido: la red no indica si el cambio se hizo desde ChatbotX.",
+      "fromNetwork": "Informado por la red",
+      "fromChatbotX": "Hecho desde ChatbotX",
+      "possiblySame": "Puede ser el mismo cambio que uno hecho desde ChatbotX en ese momento.",
+      "vendorType": "Nombre propio de la red: {code}",
+      "tool": {
+        "web": "Sitio web de anuncios",
+        "api": "API",
+        "mobile": "App móvil",
+        "script": "Script",
+        "rule": "Regla automática",
+        "bulk": "Carga masiva",
+        "recommendation": "Recomendación"
+      },
+      "kind": {
+        "created": "Creado",
+        "deleted": "Eliminado",
+        "status": "Estado cambiado",
+        "budget": "Presupuesto cambiado",
+        "name": "Nombre cambiado",
+        "schedule": "Calendario cambiado",
+        "bid": "Puja cambiada",
+        "targeting": "Segmentación cambiada",
+        "creative": "Contenido del anuncio cambiado",
+        "reviewApproved": "Anuncio aprobado",
+        "reviewDeclined": "Anuncio no aprobado",
+        "account": "Cuenta publicitaria cambiada",
+        "billing": "Pago o facturación",
+        "audience": "Audiencia cambiada",
+        "other": "Otro cambio"
+      },
+      "unavailable": {
+        "notConnected": "Esta red no está conectada.",
+        "reconnectRequired": "Vuelve a conectar esta red para ver su historial.",
+        "permissionMissing": "La conexión no tiene permiso para leer el historial.",
+        "throttled": "La red está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+        "providerUnavailable": "No se pudo contactar con la red. Inténtalo de nuevo."
+      },
+      "description": "Cambios hechos desde ChatbotX, más lo que la red publicitaria informa de los últimos {days} días (un mismo cambio puede aparecer dos veces)."
+    },
+    "entityStructure": {
+      "cancel": "Cancelar",
+      "menu": {
+        "duplicate": "Duplicar",
+        "delete": "Eliminar"
+      },
+      "delete": {
+        "title": "Eliminar para siempre",
+        "description": "{name} · {account}",
+        "loading": "Comprobando qué se eliminaría…",
+        "warning": "No se puede deshacer. La red publicitaria no tiene forma de recuperarlo.",
+        "typeToConfirm": "Escribe el nombre para confirmar: {name}",
+        "confirm": "Eliminar",
+        "deleted": "Eliminado.",
+        "unverified": "No pudimos confirmarlo. Revísalo en la red publicitaria antes de volver a intentarlo; no lo eliminaremos dos veces.",
+        "insideCampaign": "Nuestra última sincronización vio {adSets} {adSetNoun} y {ads} {adNoun} dentro.",
+        "insideAdSet": "Nuestra última sincronización vio {ads} {adNoun} dentro.",
+        "insideAll": "Todo lo que contiene también se elimina, incluido lo añadido desde nuestra última sincronización.",
+        "noAnswer": "No recibimos respuesta. Puede que se haya eliminado: revísalo en la red publicitaria antes de volver a intentarlo."
+      },
+      "duplicate": {
+        "title": "Duplicar",
+        "description": "{name} · {account}",
+        "paused": "La copia se crea en pausa y su nombre termina en “- Copy”. Actívala tú cuando esté lista.",
+        "deepCopy": "Copiar también lo que contiene",
+        "deepCopyTooLarge": "Contiene demasiado para copiarlo de una vez: la red publicitaria copia como máximo {max} anuncios por llamada.",
+        "confirm": "Duplicar",
+        "created": "Copia creada (en pausa).",
+        "unverified": "No pudimos confirmarlo. Busca la copia en el Administrador de anuncios antes de volver a intentarlo; no la copiaremos dos veces.",
+        "noAnswer": "No recibimos respuesta. Puede que se haya hecho una copia: busca la copia en el Administrador de anuncios antes de volver a intentarlo.",
+        "accepted": "La red publicitaria está creando la copia (en pausa). Puede tardar unos minutos: la nueva campaña aparecerá en el historial de cambios cuando termine.",
+        "pausedTask": "La copia se crea en pausa, con todo lo que contiene la campaña. Actívala tú cuando esté lista."
+      }
+    },
+    "approvals": {
+      "title": "Pendiente de aprobación",
+      "description": "Cambios que su espacio de trabajo hace confirmar a una segunda persona. No se envía nada a la red publicitaria hasta que alguien distinto de quien lo propuso lo apruebe.",
+      "loadFailed": "No se pudo cargar la lista.",
+      "yours": "Propuesto por usted",
+      "expires": "Caduca el {date}",
+      "approve": "Aprobar",
+      "approveConfirm": "Aprobar y confirmar el gasto",
+      "spendConfirmNeeded": "Este aumento está muy por encima del gasto diario habitual. Revísalo y luego elige «Aprobar y confirmar el gasto» para aplicarlo.",
+      "reject": "Rechazar",
+      "withdraw": "Retirar",
+      "applied": "Aprobado y aplicado",
+      "appliedPartly": "Aprobado. Algunas filas no se cambiaron o no se pudieron confirmar: revise el historial de cambios.",
+      "failed": "Aprobado, pero el cambio no se aplicó: {reason}",
+      "notYet": "Aún no aplicado: {reason}. Inténtelo de nuevo.",
+      "rejectedDone": "Cambio rechazado",
+      "decideFailed": "No se pudo guardar la decisión. Inténtelo de nuevo.",
+      "state": {
+        "pending": "Pendiente",
+        "approving": "Aplicándose",
+        "applied": "Aplicado",
+        "failed": "No aplicado",
+        "rejected": "Rechazado",
+        "expired": "Caducado"
+      },
+      "refused": {
+        "permissionMissing": "No tiene el permiso que requiere este cambio.",
+        "approvalNotRequired": "Este cambio ya no necesita aprobación. Inténtelo de nuevo.",
+        "previewRequired": "La vista previa caducó. Abra el cambio de nuevo.",
+        "providerUnavailable": "No se pudo comprobar la configuración de aprobación. Inténtelo de nuevo.",
+        "notFound": "Este cambio ya no existe.",
+        "selfApproval": "Usted propuso este cambio, así que otra persona debe aprobarlo.",
+        "alreadyDecided": "Alguien ya decidió sobre este cambio.",
+        "expired": "Este cambio caducó."
+      },
+      "change": {
+        "rename": "Renombrar {level} {id} a «{name}»",
+        "budget": "Fijar el presupuesto de {level} {id} en {amount}",
+        "spendCap": "Fijar el límite de gasto de {level} {id} en {amount}",
+        "removeSpendCap": "Quitar el límite de gasto de {level} {id}",
+        "scheduleStart": "Mover el inicio de {level} {id} a {at}",
+        "scheduleEnd": "Mover el fin de {level} {id} a {at}",
+        "bid": "Fijar la puja de {level} {id} en {amount}",
+        "bulk": "{count, plural, one {Cambiar # objeto en bloque} other {Cambiar # objetos en bloque}}",
+        "turnOn": "{count, plural, one {Activar # objeto} other {Activar # objetos}}",
+        "delete": "Eliminar {level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Aprobación",
+      "description": "Elija qué cambios de anuncios necesitan que una segunda persona los apruebe. Quien propone un cambio nunca puede aprobarlo. Desactivado por defecto.",
+      "money": "Cambios que pueden gastar más",
+      "moneyHint": "Subir un presupuesto, un límite de gasto o una puja, quitar un límite de gasto, cambiar un calendario y activar anuncios.",
+      "delete": "Eliminar campañas, conjuntos de anuncios y anuncios",
+      "deleteHint": "Solo un superadministrador puede proponer o aprobar una eliminación.",
+      "save": "Guardar la configuración de aprobación",
+      "saved": "Configuración de aprobación guardada",
+      "saveFailed": "No se pudo guardar la configuración de aprobación. Inténtelo de nuevo.",
+      "loadFailed": "No se pudo cargar la configuración de aprobación."
     }
   },
   "googleSheets": {
@@ -7736,7 +8418,44 @@
         "notFound": "Esta entrega ya no está disponible. Las entregas se conservan durante 3 días."
       }
     },
-    "editorDescription": "Elige qué eventos se envían y adónde. Cada entrega está firmada."
+    "editorDescription": "Elige qué eventos se envían y adónde. Cada entrega está firmada.",
+    "adsAttention": {
+      "title": "Anuncios que requieren atención",
+      "readOnly": "Esta condición se gestiona mediante la API (webhooks.update). Guardar esta página la mantiene sin cambios.",
+      "invalid": "No se pudo leer esta condición. Corrígela mediante la API (webhooks.update) o elimínala.",
+      "events": {
+        "label": "Eventos",
+        "opened": "Abierto",
+        "resolved": "Resuelto"
+      },
+      "networks": {
+        "label": "Redes publicitarias",
+        "all": "Todas las redes publicitarias",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Cuentas publicitarias",
+        "all": "Todas las cuentas publicitarias"
+      },
+      "kinds": {
+        "label": "Problemas",
+        "all": "Todos los problemas",
+        "accountUnavailable": "Cuenta no disponible",
+        "billingWarning": "Aviso de facturación",
+        "paymentBlocker": "Sin método de pago",
+        "rejected": "Anuncio rechazado",
+        "deliveryIssue": "Problema de entrega",
+        "reconnect": "Requiere reconexión",
+        "syncFailing": "Error de sincronización"
+      },
+      "history": {
+        "opened": "Alerta de anuncios abierta",
+        "resolved": "Alerta de anuncios resuelta",
+        "summary": "Resumen de alertas de anuncios"
+      }
+    }
   },
   "reflinks": {
     "title": "Entry Point Enlaces",
@@ -13122,6 +13841,18 @@
     "deleteConfirm": {
       "title": "¿Eliminar «{name}»?",
       "description": "ChatbotX pedirá a Meta que elimine esta campaña, conjunto de anuncios y anuncio. No se puede deshacer.\nEl registro en ChatbotX se conserva: muestra «Eliminando» o el motivo si Meta rechaza la eliminación."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Esta cuenta publicitaria no tiene método de pago, así que sus anuncios no se pueden publicar. Añade uno en Meta billing y vuelve a comprobar.",
+      "noAdvertiseAccess": "Solo puedes ver informes en esta cuenta publicitaria, no crear anuncios. Pide a un administrador de la cuenta publicitaria que te dé el permiso Anunciar y vuelve a comprobarlo.",
+      "unsettled": "Esta cuenta publicitaria tiene un saldo pendiente. Págalo en Meta billing y vuelve a comprobar.",
+      "disabled": "Meta ha desactivado esta cuenta publicitaria. Revísala en Ads Manager.",
+      "inReview": "Meta está revisando esta cuenta publicitaria. Inténtalo de nuevo cuando termine la revisión.",
+      "closed": "Esta cuenta publicitaria está cerrada o en proceso de cierre, así que no puede publicar anuncios. Elige otra cuenta publicitaria.",
+      "unavailable": "Esta cuenta publicitaria no puede publicar anuncios ahora mismo. Comprueba su estado en Ads Manager.",
+      "openBilling": "Abrir Meta billing",
+      "recheck": "Volver a comprobar",
+      "recheckFailed": "No se pudo comprobar la cuenta publicitaria. Inténtalo de nuevo."
     }
   },
   "accountFields": {

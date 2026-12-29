@@ -1,5 +1,5 @@
 import {
-  getCachedMessagingAdAccountDetails,
+  getMessagingAdAccountDetailsWithBlocker,
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
@@ -34,6 +34,7 @@ import {
   messagingAdChannelSchema,
   messagingAdsInsightsRequest,
   operationIdParamsSchema,
+  publishOperationParamsSchema,
   uploadAdVideoRequest,
   videoStatusRequest,
 } from "../schema/wizard"
@@ -133,7 +134,7 @@ export const adsCampaignAuthenticatedAPI = {
         "Publish a messaging ad — activates campaign -> ad set -> ad in order",
       tags: ["AdsCampaign"],
     })
-    .input(operationIdParamsSchema)
+    .input(publishOperationParamsSchema)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
     .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
@@ -269,7 +270,10 @@ export const adsCampaignAuthenticatedAPI = {
     .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(adAccountDetailsResource)
     .handler(({ input: { refresh, ...input } }) =>
-      getCachedMessagingAdAccountDetails({ ...input, forceRefresh: refresh }),
+      getMessagingAdAccountDetailsWithBlocker({
+        ...input,
+        forceRefresh: refresh,
+      }),
     ),
 
   uploadAdVideo: authorizedAPI

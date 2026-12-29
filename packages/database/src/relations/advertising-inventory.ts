@@ -30,6 +30,21 @@ export const advertisingInventoryRelations = defineRelationsPart(
         from: r.advertisingAccountModel.id,
         to: r.advertisingSyncStateModel.advertisingAccountId,
       }),
+      insightCoverages: r.many.advertisingInsightCoverageModel({
+        from: r.advertisingAccountModel.id,
+        to: r.advertisingInsightCoverageModel.advertisingAccountId,
+      }),
+      changeFeeds: r.many.advertisingChangeFeedModel({
+        from: r.advertisingAccountModel.id,
+        to: r.advertisingChangeFeedModel.advertisingAccountId,
+      }),
+    },
+    advertisingInsightCoverageModel: {
+      account: r.one.advertisingAccountModel({
+        from: r.advertisingInsightCoverageModel.advertisingAccountId,
+        to: r.advertisingAccountModel.id,
+        optional: false,
+      }),
     },
     advertisingAccountAccessModel: {
       account: r.one.advertisingAccountModel({
@@ -70,6 +85,13 @@ export const advertisingInventoryRelations = defineRelationsPart(
     advertisingSyncStateModel: {
       account: r.one.advertisingAccountModel({
         from: r.advertisingSyncStateModel.advertisingAccountId,
+        to: r.advertisingAccountModel.id,
+        optional: false,
+      }),
+    },
+    advertisingChangeFeedModel: {
+      account: r.one.advertisingAccountModel({
+        from: r.advertisingChangeFeedModel.advertisingAccountId,
         to: r.advertisingAccountModel.id,
         optional: false,
       }),

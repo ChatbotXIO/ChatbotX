@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a2f70f36-bda8-474c-8b2c-bc0dad17e173",
+  "prevIds": [
+    "e43eb7e8-11a5-47f7-be2e-7feefc739e41"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_meta_billing_hold_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_meta_billing_hold_idx",
+        "n|idx|public.AdvertisingAd_meta_billing_hold_idx",
+        "e|idx|public.AdvertisingAd_meta_billing_hold_idx",
+        "n|rel|public.AdvertisingAd_meta_billing_hold_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdvertisingAd",
+        "AdvertisingAd_meta_billing_unknown_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdvertisingAd_meta_billing_unknown_idx",
+        "n|idx|public.AdvertisingAd_meta_billing_unknown_idx",
+        "e|idx|public.AdvertisingAd_meta_billing_unknown_idx",
+        "n|rel|public.AdvertisingAd_meta_billing_unknown_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdvertisingAd",
+        "n|sch|public",
+        "n|col|public.AdvertisingAd.advertisingAccountId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_meta_billing_hold_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"network\" = 'meta' AND \"tombstonedAt\" IS NULL AND \"effectiveStatus\" IN ('PENDING_BILLING_INFO')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdvertisingAd",
+        "name": "AdvertisingAd_meta_billing_unknown_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "advertisingAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"network\" = 'meta' AND \"tombstonedAt\" IS NULL AND (\"effectiveStatus\" IS NULL OR \"effectiveStatus\" NOT IN ('ACTIVE', 'PAUSED', 'CAMPAIGN_PAUSED', 'ADSET_PAUSED', 'PENDING_REVIEW', 'IN_PROCESS', 'PREAPPROVED', 'DISAPPROVED', 'WITH_ISSUES', 'PENDING_BILLING_INFO', 'ARCHIVED', 'DELETED'))",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

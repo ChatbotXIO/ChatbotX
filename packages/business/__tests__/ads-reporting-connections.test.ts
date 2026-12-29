@@ -11,6 +11,13 @@ const mocks = vi.hoisted(() => ({
   findWorkspace: vi.fn(),
   tiktokFind: vi.fn(),
   tiktokCredential: vi.fn(),
+  tiktokAccessEvidence: vi.fn(),
+}))
+
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  advertisingInventoryRepository: {
+    findAuthorizationAccessEvidence: mocks.tiktokAccessEvidence,
+  },
 }))
 
 vi.mock("../src/ads-analytics/reporting-sources", () => ({
@@ -92,6 +99,9 @@ const integration = (id: string, channel: string, adsEligible = true) => ({
 })
 
 beforeEach(() => {
+  mocks.tiktokAccessEvidence
+    .mockReset()
+    .mockResolvedValue({ hasActivePath: true, hasReconnectRequiredPath: false })
   mocks.findWorkspace.mockReset().mockResolvedValue({ tenantId: "tenant-1" })
   mocks.hiddenFeatures.mockReset().mockResolvedValue(new Set())
   mocks.loadWorkspace.mockReset().mockResolvedValue(workspaceSource())
@@ -192,7 +202,7 @@ describe("listConnectionStatuses", () => {
       { advertiserId: "111", name: "Shop" },
       { advertiserId: "222", name: "Brand" },
     ]
-    mocks.tiktokFind.mockResolvedValue({ advertisers })
+    mocks.tiktokFind.mockResolvedValue({ id: "tiktok-row-1", advertisers })
     const { items } = await listConnectionStatuses({ workspaceId: "w" })
 
     expect(items.at(-1)).toEqual({
@@ -204,6 +214,25 @@ describe("listConnectionStatuses", () => {
       advertisers,
     })
     expect(mocks.tiktokCredential).not.toHaveBeenCalled()
+  })
+
+  test("a stored TikTok authorization whose every access path the sync lost for a reconnect reads reconnectRequired, like its attention item", async () => {
+    mocks.tiktokFind.mockResolvedValue({ id: "tiktok-row-1", advertisers: [] })
+    mocks.tiktokAccessEvidence.mockResolvedValue({
+      hasActivePath: false,
+      hasReconnectRequiredPath: true,
+    })
+    const { items } = await listConnectionStatuses({ workspaceId: "w" })
+
+    expect(items.at(-1)).toMatchObject({
+      kind: "tiktokAds",
+      status: "reconnectRequired",
+    })
+    expect(mocks.tiktokAccessEvidence).toHaveBeenCalledWith({
+      workspaceId: "w",
+      authorizationKind: "tiktokAds",
+      authorizationId: "tiktok-row-1",
+    })
   })
 
   test("reads each kind once, never per item", async () => {

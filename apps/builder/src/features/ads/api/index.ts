@@ -23,9 +23,17 @@ import {
   referralStatsRequest,
   referralStatsResponse,
 } from "../schema/referral-stats"
+import { adsAttentionAPI } from "./attention"
+import { adsBreakdownAPI } from "./breakdown"
+import { adsCampaignTreeAPI } from "./campaign-tree"
+import { adsCreateRequestsAPI } from "./create-requests"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
+import { adsNetworkHistoryAPI } from "./network-history"
+import { adsNotRunningAPI } from "./not-running"
 import { adsReportingAuthenticatedAPI } from "./reporting"
+import { adsSavedViewsAPI } from "./saved-views"
+import { adsStagedChangesAPI } from "./staged-changes"
 import { adsSyncAPI } from "./sync"
 import { adsTrackingLinksAPI } from "./tracking-links"
 import { adsViewPreferencesAPI } from "./view-preferences"
@@ -35,8 +43,16 @@ export const adsAPI = {
   ...adsExportAuthenticatedAPI,
   ...adsViewPreferencesAPI,
   ...adsEntityManagementAPI,
+  ...adsStagedChangesAPI,
+  ...adsBreakdownAPI,
+  ...adsNetworkHistoryAPI,
+  ...adsCreateRequestsAPI,
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
+  ...adsCampaignTreeAPI,
+  ...adsSavedViewsAPI,
+  ...adsNotRunningAPI,
+  ...adsAttentionAPI,
 
   listRules: authorizedAPI
     .route({

@@ -15,6 +15,11 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { client } from "@/lib/orpc/orpc"
+import { useAdAccountBlocker } from "../../hooks/use-ad-account-blocker"
+import {
+  ADS_BLOCKER_MESSAGE_KEYS,
+  adAccountNotReadyReason,
+} from "../../lib/ad-account-blocker"
 import { buildCreateMessagingAdRequest } from "../../lib/build-create-request"
 import { AdSetStep } from "./ad-set-step"
 import { CampaignStep } from "./campaign-step"
@@ -55,6 +60,8 @@ function extractApiErrorMessage(error: unknown, fallback: string): string {
   }
   return error instanceof Error ? error.message : fallback
 }
+
+const AD_SET_STEP = 1
 
 const STEP_TITLE_KEYS = [
   "adsCampaign.wizard.campaignStep.title",
@@ -108,6 +115,11 @@ export function CreateAdWizardDialog({
     prevAdAccountIdRef.current = adAccountId
   }, [adAccountId, form])
 
+  const { blocker, reportBlocker } = useAdAccountBlocker(
+    { workspaceId, channel, integrationId, adAccountId },
+    open,
+  )
+
   const resetAndClose = () => {
     form.reset(wizardDefaultValues)
     setStep(0)
@@ -138,6 +150,15 @@ export function CreateAdWizardDialog({
       onCreated()
       resetAndClose()
     } catch (error) {
+      const notReady = adAccountNotReadyReason(error)
+      if (notReady) {
+        // The account changed since it was read: re-read it and go back to the
+        // step that shows the warning, so Create stays off until it is fixed.
+        toast.error(t(ADS_BLOCKER_MESSAGE_KEYS[notReady]))
+        reportBlocker(notReady)
+        setStep(AD_SET_STEP)
+        return
+      }
       toast.error(extractApiErrorMessage(error, t("messages.error")))
     } finally {
       setIsSubmitting(false)
@@ -209,11 +230,18 @@ export function CreateAdWizardDialog({
                 {t("actions.cancel")}
               </Button>
               {step < WIZARD_STEP_COUNT - 1 ? (
-                <Button onClick={goNext} type="button">
+                <Button
+                  disabled={step === AD_SET_STEP && Boolean(blocker)}
+                  onClick={goNext}
+                  type="button"
+                >
                   {t("actions.next")}
                 </Button>
               ) : (
-                <Button disabled={isSubmitting} type="submit">
+                <Button
+                  disabled={isSubmitting || Boolean(blocker)}
+                  type="submit"
+                >
                   {t("adsCampaign.wizard.createDraft")}
                 </Button>
               )}

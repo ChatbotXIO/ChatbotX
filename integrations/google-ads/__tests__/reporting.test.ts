@@ -7,9 +7,13 @@ vi.mock("../src/lib/http-client", async (importOriginal) => {
   return { ...actual, googleAdsHttp: { post: mocks.post, get: mocks.get } }
 })
 
-const { getLevelEntities, getLevelMetrics, getLevelPurchases } = await import(
-  "../src/apis/reporting"
-)
+const {
+  getInsightRows,
+  getInventoryEntities,
+  getLevelEntities,
+  getLevelMetrics,
+  getLevelPurchases,
+} = await import("../src/apis/reporting")
 
 const credentials = { accessToken: "tok", developerToken: "dev" }
 const CUSTOMER = "1234567890"
@@ -330,5 +334,120 @@ describe("level purchases", () => {
 
     expect(sentQuery()).toBe(query)
     expect(rows).toEqual([{ id, conversions: 2, conversionsValue: 40 }])
+  })
+})
+
+describe("inventory entities: campaign dates", () => {
+  test("a campaign asks for its start and end date-time and returns them as Google sends them; an empty end is none", async () => {
+    stream([
+      {
+        campaign: {
+          id: "11",
+          name: "Brand",
+          status: "ENABLED",
+          advertisingChannelType: "SEARCH",
+          startDateTime: "2026-12-01 00:00:00",
+          endDateTime: "2026-12-31 23:59:59",
+        },
+        campaignBudget: { id: "900", amountMicros: "50000000" },
+      },
+      {
+        campaign: {
+          id: "12",
+          name: "Always on",
+          status: "ENABLED",
+          advertisingChannelType: "SEARCH",
+          startDateTime: "2026-11-01 00:00:00",
+          endDateTime: "",
+        },
+      },
+    ])
+
+    const entities = await getInventoryEntities(
+      credentials,
+      CUSTOMER,
+      "campaign",
+    )
+
+    expect(sentQuery()).toContain(
+      "campaign.start_date_time, campaign.end_date_time",
+    )
+    expect(
+      entities.map(({ startDateTime, endDateTime }) => ({
+        startDateTime,
+        endDateTime,
+      })),
+    ).toEqual([
+      {
+        startDateTime: "2026-12-01 00:00:00",
+        endDateTime: "2026-12-31 23:59:59",
+      },
+      { startDateTime: "2026-11-01 00:00:00", endDateTime: null },
+    ])
+  })
+})
+
+describe("insight rows", () => {
+  test("daily: one request per window, ad level, keyed adGroupId~adId, absent hour is null", async () => {
+    stream([
+      {
+        adGroup: { id: "g1" },
+        adGroupAd: { ad: { id: "a1" } },
+        segments: { date: "2026-12-01" },
+        metrics: { costMicros: "1500000", impressions: "10", clicks: "2" },
+      },
+    ])
+
+    const rows = await getInsightRows(credentials, CUSTOMER, {
+      grain: "daily",
+      range,
+    })
+
+    expect(mocks.post).toHaveBeenCalledTimes(1)
+    expect(sentQuery()).toBe(
+      "SELECT ad_group.id, ad_group_ad.ad.id, segments.date, customer.currency_code, customer.time_zone, metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions, metrics.conversions_value, metrics.all_conversions FROM ad_group_ad WHERE segments.date BETWEEN '2026-12-01' AND '2026-12-07' LIMIT 10001",
+    )
+    expect(rows).toEqual([
+      {
+        entityKey: "g1~a1",
+        date: "2026-12-01",
+        hour: null,
+        costMicros: 1_500_000,
+        impressions: 10,
+        clicks: 2,
+        conversions: 0,
+        conversionsValue: 0,
+        allConversions: 0,
+      },
+    ])
+  })
+
+  test("hourly: ad group level with the hour; Google leaves hour 0 out", async () => {
+    stream([
+      { adGroup: { id: "g1" }, segments: { date: "2026-12-01", hour: 13 } },
+      { adGroup: { id: "g1" }, segments: { date: "2026-12-01" } },
+    ])
+
+    const rows = await getInsightRows(credentials, CUSTOMER, {
+      grain: "hourly",
+      range,
+    })
+
+    expect(sentQuery()).toContain("segments.hour")
+    expect(sentQuery()).toContain("FROM ad_group WHERE")
+    expect(rows.map((row) => [row.entityKey, row.hour])).toEqual([
+      ["g1", 13],
+      ["g1", 0],
+    ])
+  })
+
+  test("a range that is not plain dates never reaches GAQL", async () => {
+    await expect(
+      getInsightRows(credentials, CUSTOMER, {
+        grain: "daily",
+        range: { from: "2026-12-01", to: "x' OR 1=1" },
+      }),
+    ).rejects.toThrow()
+    expect(mocks.post).not.toHaveBeenCalled()
   })
 })

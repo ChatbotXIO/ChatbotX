@@ -9,6 +9,7 @@ import {
   type BoundedPages,
   fetchAllPages,
   fetchGraphPages,
+  type GraphPagesBounds,
 } from "../lib/graph-pagination"
 import {
   ALL_ADS_EFFECTIVE_STATUSES,
@@ -18,14 +19,18 @@ import type { MessagingAdInsight } from "../messaging-ads/types"
 import {
   type FacebookAccountInsight,
   type FacebookAdInsight,
+  type FacebookBreakdownInsight,
   type FacebookReportingAdInsight,
   type FacebookReportingAdSetInsight,
   type FacebookReportingCampaignInsight,
+  type FacebookSyncInsightRow,
   facebookAccountInsightSchema,
   facebookAdInsightSchema,
+  facebookBreakdownInsightSchema,
   facebookReportingAdInsightSchema,
   facebookReportingAdSetInsightSchema,
   facebookReportingCampaignInsightSchema,
+  facebookSyncInsightRowSchema,
   findActionValue,
   graphInsightActionSchema,
   toFiniteNumber,
@@ -152,6 +157,145 @@ export const getCampaignInsights = (
   input: GetReportingInsightsInput,
 ): Promise<BoundedPages<FacebookReportingCampaignInsight>> =>
   getInsightsAtLevel("campaign", facebookReportingCampaignInsightSchema, input)
+
+/** The audience dimensions a breakdown read is asked for, and the Graph `breakdowns` each one is. */
+export const META_BREAKDOWNS_BY_DIMENSION = {
+  age: "age",
+  gender: "gender",
+  country: "country",
+  placement: "publisher_platform,platform_position",
+  device: "device_platform",
+} as const
+export type MetaBreakdownDimension = keyof typeof META_BREAKDOWNS_BY_DIMENSION
+
+/** The Graph `level` and `filtering` field of the object a breakdown read is about; absent = the whole ad account. */
+const BREAKDOWN_OBJECT_BY_LEVEL = {
+  campaign: { level: "campaign", field: "campaign.id" },
+  adSet: { level: "adset", field: "adset.id" },
+  ad: { level: "ad", field: "ad.id" },
+} as const
+
+export type GetBreakdownInsightsInput = Pick<
+  GraphPagesBounds,
+  "shouldStop" | "attempts"
+> & {
+  accessToken: string
+  adAccountId: string
+  /** First and last account-local day, `YYYY-MM-DD`, both included. */
+  since: string
+  until: string
+  dimension: MetaBreakdownDimension
+  object?: { level: keyof typeof BREAKDOWN_OBJECT_BY_LEVEL; id: string }
+  maxRows: number
+}
+
+/**
+ * One audience breakdown of the whole range (no `time_increment`): the rows of
+ * the account, or of ONE campaign, ad set or ad (`filtering` by its id, so an
+ * object of another account answers nothing). Reach is requested at the
+ * object's own level and is never added across rows.
+ */
+export function getBreakdownInsights({
+  accessToken,
+  adAccountId,
+  since,
+  until,
+  dimension,
+  object,
+  maxRows,
+  shouldStop,
+  attempts,
+}: GetBreakdownInsightsInput): Promise<BoundedPages<FacebookBreakdownInsight>> {
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/insights`
+  const target = object ? BREAKDOWN_OBJECT_BY_LEVEL[object.level] : null
+
+  return rescue(endpoint, async () => {
+    const { data, truncated } = await fetchGraphPages<unknown>(
+      endpoint,
+      {
+        level: target?.level ?? "account",
+        breakdowns: META_BREAKDOWNS_BY_DIMENSION[dimension],
+        // The breakdown values are not fields: Meta adds them to every row by itself.
+        fields: "account_currency,spend,impressions,reach,clicks,actions",
+        time_range: JSON.stringify({ since, until }),
+        limit: String(ADS_PAGE_LIMIT),
+        access_token: accessToken,
+        ...(target && object
+          ? {
+              filtering: JSON.stringify([
+                { field: target.field, operator: "IN", value: [object.id] },
+              ]),
+            }
+          : {}),
+      },
+      { maxRows, shouldStop, ...(attempts ? { attempts } : {}) },
+    )
+    return {
+      data: z.array(facebookBreakdownInsightSchema).parse(data),
+      truncated,
+    }
+  })
+}
+
+/** Row bound of ONE sync read (a chunk of days at ad level, 24 rows per ad and day when hourly): beyond it the chunk is too large, not partial. */
+export const SYNC_INSIGHTS_MAX_ROWS = 60_000
+
+/** The breakdown that splits a day into the advertiser's local hours (docs only, not checked on a real account). */
+const HOURLY_BREAKDOWN = "hourly_stats_aggregated_by_advertiser_time_zone"
+
+export type GetSyncAdInsightsInput = Pick<
+  GraphPagesBounds,
+  "shouldStop" | "attempts"
+> & {
+  accessToken: string
+  adAccountId: string
+  /** First and last account-local day, `YYYY-MM-DD`, both included. */
+  since: string
+  until: string
+  grain: "daily" | "hourly"
+}
+
+/**
+ * The sync's ad-level read: one row per ad and day (`time_increment=1`), or per
+ * ad, day and local hour. `truncated` means more than `SYNC_INSIGHTS_MAX_ROWS`
+ * rows exist: the rows returned are not the whole window.
+ */
+export function getSyncAdInsights({
+  accessToken,
+  adAccountId,
+  since,
+  until,
+  grain,
+  shouldStop,
+  attempts,
+}: GetSyncAdInsightsInput): Promise<BoundedPages<FacebookSyncInsightRow>> {
+  const endpoint = `${DEFAULT_API_VERSION}/${adAccountId}/insights`
+
+  return rescue(endpoint, async () => {
+    const { data, truncated } = await fetchGraphPages<unknown>(
+      endpoint,
+      {
+        level: "ad",
+        fields: `ad_id,date_start,${REPORTING_METRIC_FIELDS}`,
+        time_range: JSON.stringify({ since, until }),
+        time_increment: "1",
+        limit: String(ADS_PAGE_LIMIT),
+        access_token: accessToken,
+        ...(grain === "hourly" ? { breakdowns: HOURLY_BREAKDOWN } : {}),
+      },
+      {
+        maxRows: SYNC_INSIGHTS_MAX_ROWS,
+        shouldStop,
+        ...(attempts ? { attempts } : {}),
+      },
+    )
+    const rows = z.array(facebookSyncInsightRowSchema).parse(data)
+    if (grain === "hourly" && rows.some((row) => row.localHour === null)) {
+      throw new Error("Meta hourly insights sent a row without an hour label")
+    }
+    return { data: rows, truncated }
+  })
+}
 
 export type GetAccountInsightsInput = GetReportingInsightsInput & {
   /** 1 = one row per day (adds `date_start`); omitted = one row for the whole range. */

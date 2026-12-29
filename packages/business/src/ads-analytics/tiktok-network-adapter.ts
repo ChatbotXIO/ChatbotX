@@ -56,8 +56,18 @@ import {
   type TiktokReportRow,
 } from "@chatbotx.io/integration-tiktok-ads"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
+import { reconcileTiktokAccepted } from "../ads-entity-management/tiktok-accepted"
+import {
+  readTiktokEntityLive,
+  updateTiktokEntity,
+} from "../ads-entity-management/tiktok-entity-change"
+import { duplicateTiktokEntity } from "../ads-entity-management/tiktok-entity-structure"
 import { readTiktokRecommendations } from "../ads-entity-management/tiktok-recommendations"
-import { writeTiktokEntityStatus } from "../ads-entity-management/tiktok-status"
+import { pendingTiktokBudgetOf } from "../ads-entity-management/tiktok-scheduled-budget"
+import {
+  readTiktokEntityStatuses,
+  writeTiktokEntityStatus,
+} from "../ads-entity-management/tiktok-status"
 import { PARTIAL_FRESH_MS } from "./ad-performance-report-accounts"
 import {
   BUILD_RATE_LIMITED,
@@ -135,10 +145,15 @@ const TIKTOK_CAPABILITIES: AdsCapabilities = {
     tiktokMessagingAppConversations: { ...summed, totals: "singleNetwork" },
     budget: { levels: ALL_LEVELS, aggregation: "none", totals: "none" },
   },
-  // Row actions: the own switch of every level (docs only, not checked on a
-  // real account); the other actions have no handler (`updateEntityStatus` is
-  // the only one performed).
-  actions: { status: ALL_LEVELS },
+  // Row actions (docs only, not checked on a real account): the own switch of
+  // every level, the budget of a campaign or an ad group, the copy of a
+  // campaign. No rename, schedule or delete handler; a TikTok ad group's other
+  // fields are never sent (its ordinary update is a full replacement).
+  actions: {
+    status: ALL_LEVELS,
+    budget: ["campaign", "adSet"],
+    copy: ["campaign"],
+  },
 }
 
 type ReportRead = { rows: TiktokReportRow[] } | { truncated: true }
@@ -565,5 +580,11 @@ export const tiktokReportingAdapter = {
   capabilities: TIKTOK_CAPABILITIES,
   readLevel: readTiktokNetworkLevel,
   updateEntityStatus: writeTiktokEntityStatus,
+  readEntityStatuses: readTiktokEntityStatuses,
+  updateEntity: updateTiktokEntity,
+  readEntityLive: readTiktokEntityLive,
+  duplicateEntity: duplicateTiktokEntity,
+  reconcileAccepted: reconcileTiktokAccepted,
+  pendingBudgetOf: pendingTiktokBudgetOf,
   readRecommendations: readTiktokRecommendations,
 } as const satisfies AdsReportingAdapter<typeof readTiktokNetworkLevel>

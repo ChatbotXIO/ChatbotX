@@ -10,6 +10,7 @@ import {
 import { encryptUtils } from "@chatbotx.io/encryption"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { markAuthorizationAccountsDue } from "../ads-attention/health-due"
 import { requestRediscoveryAfterChange } from "../ads-sync/rediscovery"
 import { BaseService } from "../base.service"
 import { logger } from "../logger"
@@ -95,6 +96,7 @@ class IntegrationFacebookAdsService extends BaseService {
         "updated the Facebook Ads integration configuration",
       )
       await requestRediscoveryAfterChange(props.workspaceId)
+      await this.markAccountsDueAfterReconnect(props.workspaceId, existingId)
       return existingId
     }
 
@@ -131,6 +133,7 @@ class IntegrationFacebookAdsService extends BaseService {
         "update",
         "updated the Facebook Ads integration configuration",
       )
+      await this.markAccountsDueAfterReconnect(props.workspaceId, winnerId)
       return winnerId
     }
   }
@@ -152,7 +155,25 @@ class IntegrationFacebookAdsService extends BaseService {
     )
     if (updated) {
       await this.invalidateGraphReads(input.workspaceId)
+      // Its ad accounts' `reconnect` opens at the next health scan, with no sync running.
+      await markAuthorizationAccountsDue({
+        workspaceId: input.workspaceId,
+        authorizationKind: "facebookAdsWorkspace",
+        authorizationId: input.id,
+      })
     }
+  }
+
+  /** A reconnect: the accounts reached through this connection resolve `reconnect` at the next health scan. */
+  private async markAccountsDueAfterReconnect(
+    workspaceId: string,
+    facebookAdsId: string,
+  ): Promise<void> {
+    await markAuthorizationAccountsDue({
+      workspaceId,
+      authorizationKind: "facebookAdsWorkspace",
+      authorizationId: facebookAdsId,
+    })
   }
 
   /**

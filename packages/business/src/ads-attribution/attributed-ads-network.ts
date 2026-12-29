@@ -18,6 +18,10 @@ import {
 } from "../ads-analytics/network-adapter"
 import type { ServedReport } from "../ads-analytics/report-serve"
 import type { ReportingSources } from "../ads-analytics/reporting-sources"
+import {
+  LIVE_ANSWER_PROVENANCE,
+  mergeProvenance,
+} from "../ads-analytics/stored-insights/provenance"
 import type {
   TiktokAdRef,
   TiktokNetworkRow,
@@ -212,6 +216,8 @@ function metaCoverageOf(
   groups: MetaNetworkGroup[],
   sources: ReportingSources,
   basis: Pick<Coverage, "dataLevel" | "metricBasis">,
+  /** The rows hold the ads' numbers (ad level, or campaigns and ad sets summed from ads), not the network's own level numbers. */
+  isFromAds: boolean,
 ): Coverage {
   const reads = groups.map((group) => ({ group, read: partsOf(group) }))
   const served = reads.flatMap(({ read }) => ("parts" in read ? [read] : []))
@@ -266,6 +272,9 @@ function metaCoverageOf(
       Math.min(...snapshots.map((snapshot) => snapshot.builtAt)),
     ).toISOString(),
     isStale: parts.some((part) => part.staleFailure !== undefined),
+    insights: isFromAds
+      ? mergeProvenance(served.map((read) => read.parts[0].snapshot.insights))
+      : LIVE_ANSWER_PROVENANCE,
     ...(staleRetries.length > 0
       ? { retryAfterSeconds: Math.max(...staleRetries) }
       : {}),
@@ -326,10 +335,15 @@ async function readMeta(
   const isSummed = isNarrowed && level !== "ad"
   return {
     value: { metaAds, metaRows },
-    coverage: metaCoverageOf(read.groups, read.sources, {
-      dataLevel: isSummed ? "ad" : level,
-      metricBasis: isSummed ? "summedAds" : "native",
-    }),
+    coverage: metaCoverageOf(
+      read.groups,
+      read.sources,
+      {
+        dataLevel: isSummed ? "ad" : level,
+        metricBasis: isSummed ? "summedAds" : "native",
+      },
+      level === "ad" || isSummed,
+    ),
   }
 }
 

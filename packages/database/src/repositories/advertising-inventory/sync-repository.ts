@@ -1,3 +1,4 @@
+import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import {
   and,
   type DatabaseClient,
@@ -14,6 +15,7 @@ import {
 import type {
   AdvertisingNetwork,
   AdvertisingSyncErrorCategory,
+  AdvertisingSyncKind,
   AdvertisingSyncWaitReason,
 } from "../../partials"
 import {
@@ -23,23 +25,40 @@ import {
   advertisingAdModel,
   advertisingAdSetModel,
   advertisingCampaignModel,
+  advertisingChangeFeedModel,
   advertisingSyncJobModel,
   advertisingSyncStateModel,
 } from "../../schema"
+import {
+  type AdsAttentionAccountKey,
+  adsAttentionGateRepository,
+} from "../ads-attention/gate"
+import { adsAttentionRepository } from "../ads-attention/repository"
 import { workspaceRepository } from "../workspace/repository"
+import {
+  type ClaimedChangePoll,
+  ownedChangePollCondition,
+} from "./change-feed-repository"
+import { advertisingInsightRepository } from "./insight-repository"
+import { type ClaimedRun, ownedRunCondition } from "./owned-run"
 import {
   INVENTORY_UPSERT_BATCH_SIZE,
   type InventoryAdRow,
   type InventoryAdSetRow,
   type InventoryCampaignRow,
+  type InventoryUnreadFields,
   TOMBSTONE_MIN_GAP_MS,
 } from "./repository"
 import { splitIntoBatches } from "./split-into-batches"
+
+/** Days of stored buckets one account-deletion slice removes per table (bounded; the next call continues). */
+const ACCOUNT_INSIGHT_SLICE_DAYS = 14
 
 /** Everything that points at an account, children before parents (the order the cascade would take). */
 const ACCOUNT_LEAF_TABLES = [
   "AdvertisingSyncJob",
   "AdvertisingSyncState",
+  "AdvertisingChangeFeed",
   "AdvertisingAccountAccess",
 ] as const
 
@@ -78,15 +97,26 @@ const buildEntityCleanupSteps = () => [
   },
 ]
 
-/** What is common to the three entity tables' conflict update. */
-const entityConflictUpdate = (now: Date, generation: number) => ({
-  name: sql`excluded."name"`,
-  configuredStatus: sql`excluded."configuredStatus"`,
-  effectiveStatus: sql`excluded."effectiveStatus"`,
-  status: sql`excluded."status"`,
-  providerStatus: sql`excluded."providerStatus"`,
-  statusReasons: sql`excluded."statusReasons"`,
-  reviewStatus: sql`excluded."reviewStatus"`,
+/**
+ * What is common to the three entity tables' conflict update. The fields a
+ * mutation result may write (`name`, the statuses) keep the stored value when a
+ * write observed after this pass began is already there (see `fencedUpdate`).
+ */
+const entityConflictUpdate = (
+  table: EntityTable,
+  now: Date,
+  generation: number,
+  observedAt: Date,
+) => ({
+  name: fencedUpdate(table, table.name, observedAt),
+  configuredStatus: fencedUpdate(table, table.configuredStatus, observedAt),
+  effectiveStatus: fencedUpdate(table, table.effectiveStatus, observedAt),
+  status: fencedUpdate(table, table.status, observedAt),
+  providerStatus: fencedUpdate(table, table.providerStatus, observedAt),
+  // The review evidence goes with the status it explains.
+  statusReasons: fencedUpdate(table, table.statusReasons, observedAt),
+  reviewStatus: fencedUpdate(table, table.reviewStatus, observedAt),
+  observedAt: sql`GREATEST(${table.observedAt}, ${observedAt})`,
   lastSeenAt: now,
   lastSeenGeneration: generation,
   firstMissedAt: null,
@@ -94,24 +124,51 @@ const entityConflictUpdate = (now: Date, generation: number) => ({
   updatedAt: now,
 })
 
-const budgetConflictUpdate = () => ({
-  dailyBudget: sql`excluded."dailyBudget"`,
-  lifetimeBudget: sql`excluded."lifetimeBudget"`,
-  spendCap: sql`excluded."spendCap"`,
+const budgetConflictUpdate = (table: BudgetTable, observedAt: Date) => ({
+  dailyBudget: fencedUpdate(table, table.dailyBudget, observedAt),
+  lifetimeBudget: fencedUpdate(table, table.lifetimeBudget, observedAt),
+  spendCap: fencedUpdate(table, table.spendCap, observedAt),
   budgetCurrency: sql`excluded."budgetCurrency"`,
-  startAt: sql`excluded."startAt"`,
-  endAt: sql`excluded."endAt"`,
+  startAt: fencedUpdate(table, table.startAt, observedAt),
+  endAt: fencedUpdate(table, table.endAt, observedAt),
 })
 
-type ClaimedRun = {
-  workspaceId: string
-  advertisingAccountId: string
-  claimToken: string
-  generation: number
-  now: Date
-}
+/** The conflict-update set without the columns a reader does not read. */
+const withoutUnread = <Set extends Record<string, unknown>>(
+  set: Set,
+  unreadFields: readonly string[],
+): Partial<Set> =>
+  Object.fromEntries(
+    Object.entries(set).filter(([column]) => !unreadFields.includes(column)),
+  ) as Partial<Set>
+
+type EntityTable =
+  | typeof advertisingCampaignModel
+  | typeof advertisingAdSetModel
+  | typeof advertisingAdModel
+type BudgetTable =
+  | typeof advertisingCampaignModel
+  | typeof advertisingAdSetModel
+
+/**
+ * The sync side of the fence between a pass and a targeted mutation result
+ * (`advertisingMutationRepository.applyMutationResult`): a pass takes the value
+ * it read only when the row's `observedAt` is not newer than the moment the pass
+ * began reading. A write observed after that moment is newer than what the pass
+ * read, so the stored value stays; the next pass reads it again.
+ */
+const fencedUpdate = (
+  table: EntityTable,
+  column: AnyPgColumn,
+  observedAt: Date,
+) =>
+  sql`CASE WHEN ${table.observedAt} IS NULL OR ${table.observedAt} <= ${observedAt} THEN excluded.${sql.identifier(column.name)} ELSE ${column} END`
 
 export type InventoryPassInput = ClaimedRun & {
+  /** When the pass began reading the network (before its first request): what a newer mutation result is compared with. */
+  observedAt: Date
+  /** What the network's reader does not read: those fields stay as stored. */
+  unreadFields: InventoryUnreadFields
   /** True only when every edge was read to its end by a source that still had access. */
   isComplete: boolean
   campaigns: readonly InventoryCampaignRow[]
@@ -119,22 +176,56 @@ export type InventoryPassInput = ClaimedRun & {
   ads: readonly InventoryAdRow[]
 }
 
-export type InventoryPassResult =
-  | { applied: true; tombstonedCount: number }
-  | { applied: false }
+/** Object keys per level, as the network names them. */
+export type InventoryLevelKeys = {
+  campaign: string[]
+  adSet: string[]
+  ad: string[]
+}
 
-/** A sync-state row the worker owns: token on the row, running, same generation. */
-const ownedRunCondition = (pass: ClaimedRun) =>
-  and(
-    eq(
-      advertisingSyncStateModel.advertisingAccountId,
-      pass.advertisingAccountId,
-    ),
-    eq(advertisingSyncStateModel.kind, "inventory"),
-    eq(advertisingSyncStateModel.claimToken, pass.claimToken),
-    eq(advertisingSyncStateModel.status, "running"),
-    eq(advertisingSyncStateModel.currentGeneration, pass.generation),
-  )
+/** What the upserts read of a pass: the clock, the generation they stamp, and the rows. */
+type UpsertRows = Pick<
+  InventoryPassInput,
+  | "now"
+  | "generation"
+  | "observedAt"
+  | "unreadFields"
+  | "campaigns"
+  | "adSets"
+  | "ads"
+>
+
+export type TargetedInventoryInput = ClaimedChangePoll & {
+  /** The inventory pass generation read BEFORE the first remote read: the write is refused when it moved. */
+  expectedGeneration: number
+  /** When the targeted read began (before its first request): what a newer mutation result is compared with. */
+  observedAt: Date
+  /** What the network's reader does not read: those fields stay as stored. */
+  unreadFields: InventoryUnreadFields
+  campaigns: readonly InventoryCampaignRow[]
+  adSets: readonly InventoryAdSetRow[]
+  ads: readonly InventoryAdRow[]
+  /** Resources Google reported REMOVED: only these rows are marked deleted (their children are re-read like any other). */
+  removed: { campaignKeys: string[]; adSetKeys: string[]; adKeys: string[] }
+}
+
+export type TargetedInventoryResult =
+  | { applied: true; unresolvedCount: number }
+  | { applied: false; reason: "notOwner" | "fullPassActive" | "purging" }
+
+export type InventoryPassResult =
+  | {
+      applied: true
+      tombstonedCount: number
+      accountKey: AdsAttentionAccountKey
+      /** The objects of the pass that were stored (an ad set or ad whose parent is unknown is not). */
+      storedKeys: InventoryLevelKeys
+      /** The objects the pass listed but could not store: a coverage gap, never absence. */
+      unstoredKeys: InventoryLevelKeys
+      /** The objects this pass tombstoned (confirmed absent: two complete misses 24 h apart). */
+      tombstonedKeys: InventoryLevelKeys
+    }
+  | { applied: false }
 
 export type CreateSyncJobInput = {
   workspaceId: string
@@ -149,8 +240,18 @@ export type RequestPassResult =
   | { kind: "cooldown"; retryAfterSeconds: number }
   | { kind: "notSyncable" }
 
-/** One slice of an account's deletion: whether the account is gone, and how many rows this call removed. */
-export type AccountSliceResult = { gone: boolean; deleted: number }
+/**
+ * One slice of an account's deletion: whether the account is gone, how many
+ * rows this call removed, and whether it is still to be deleted (rechecked
+ * under its gate and row lock: discovery may have brought it back). Not
+ * eligible either while its workspace is being purged (the purge removes it)
+ * or "Needs attention" is switched off (its attention state is kept).
+ */
+export type AccountSliceResult = {
+  gone: boolean
+  deleted: number
+  isEligible: boolean
+}
 
 export type CancelJobResult =
   | { kind: "notFound" }
@@ -195,6 +296,7 @@ export type QueuedPass = {
   id: string
   workspaceId: string
   advertisingAccountId: string
+  kind: AdvertisingSyncKind
   queueToken: string
 }
 
@@ -251,77 +353,151 @@ export const advertisingSyncRepository = {
     tx: DatabaseClient = db,
   ): Promise<QueuedPass[]> {
     return await tx.transaction(async (client) => {
-      const selectDueStates = (
+      const dueIdleCondition = and(
+        eq(advertisingSyncStateModel.status, "idle"),
+        lte(advertisingSyncStateModel.nextSyncAt, input.now),
+      )
+      const expiredQueuedCondition = and(
+        eq(advertisingSyncStateModel.status, "queued"),
+        lte(advertisingSyncStateModel.queueExpiresAt, input.now),
+      )
+      const stalledRunningCondition = and(
+        eq(advertisingSyncStateModel.status, "running"),
+        lte(advertisingSyncStateModel.lastHeartbeatAt, input.stalledBefore),
+      )
+      // Candidates first, unlocked: each row is taken below under its account's gate (gate before row).
+      const selectCandidateStates = (
         condition: ReturnType<typeof and>,
         orderColumn: typeof advertisingSyncStateModel.nextSyncAt,
       ) =>
         client
           .select({
             id: advertisingSyncStateModel.id,
-            workspaceId: advertisingSyncStateModel.workspaceId,
             advertisingAccountId:
               advertisingSyncStateModel.advertisingAccountId,
-            queueToken: advertisingSyncStateModel.queueToken,
+            kind: advertisingSyncStateModel.kind,
           })
           .from(advertisingSyncStateModel)
-          .where(
-            and(eq(advertisingSyncStateModel.kind, "inventory"), condition),
-          )
+          .where(condition)
           .orderBy(orderColumn, advertisingSyncStateModel.id)
           .limit(input.batchSize)
-          .for("update", { skipLocked: true })
-      const [dueIdleStates, expiredQueuedStates, stalledRunningStates] =
-        await Promise.all([
-          selectDueStates(
-            and(
-              eq(advertisingSyncStateModel.status, "idle"),
-              lte(advertisingSyncStateModel.nextSyncAt, input.now),
-            ),
+      const candidateGroups = [
+        {
+          reason: "dueIdle" as const,
+          condition: dueIdleCondition,
+          states: await selectCandidateStates(
+            dueIdleCondition,
             advertisingSyncStateModel.nextSyncAt,
           ),
-          selectDueStates(
-            and(
-              eq(advertisingSyncStateModel.status, "queued"),
-              lte(advertisingSyncStateModel.queueExpiresAt, input.now),
-            ),
+        },
+        {
+          reason: "expiredQueued" as const,
+          condition: expiredQueuedCondition,
+          states: await selectCandidateStates(
+            expiredQueuedCondition,
             advertisingSyncStateModel.queueExpiresAt,
           ),
-          selectDueStates(
-            and(
-              eq(advertisingSyncStateModel.status, "running"),
-              lte(
-                advertisingSyncStateModel.lastHeartbeatAt,
-                input.stalledBefore,
-              ),
-            ),
+        },
+        {
+          reason: "stalledRunning" as const,
+          condition: stalledRunningCondition,
+          states: await selectCandidateStates(
+            stalledRunningCondition,
             advertisingSyncStateModel.lastHeartbeatAt,
           ),
-        ])
+        },
+      ]
       const queuedPasses: QueuedPass[] = []
-      for (const row of [...dueIdleStates, ...stalledRunningStates]) {
-        const queueToken = crypto.randomUUID()
-        await client
-          .update(advertisingSyncStateModel)
-          .set({
-            status: "queued",
-            queueToken,
-            queueExpiresAt: input.queuedUntil,
-            claimToken: null,
-            updatedAt: input.now,
-          })
-          .where(eq(advertisingSyncStateModel.id, row.id))
-        await adoptWaitingJobs(client, row, queueToken)
-        queuedPasses.push({ ...row, queueToken })
-      }
-      for (const row of expiredQueuedStates) {
-        await client
-          .update(advertisingSyncStateModel)
-          .set({ queueExpiresAt: input.queuedUntil, updatedAt: input.now })
-          .where(eq(advertisingSyncStateModel.id, row.id))
-        if (row.queueToken) {
-          queuedPasses.push({ ...row, queueToken: row.queueToken })
+      const changedAccountKeys: AdsAttentionAccountKey[] = []
+      for (const group of candidateGroups) {
+        for (const candidate of group.states) {
+          // A busy gate is an account its owner is working on: it is picked up next scan.
+          const gatedAccount =
+            await adsAttentionGateRepository.tryLockAccountGateById(
+              candidate.advertisingAccountId,
+              client,
+            )
+          if (!gatedAccount) {
+            continue
+          }
+          const [lockedState] = await client
+            .select({
+              id: advertisingSyncStateModel.id,
+              workspaceId: advertisingSyncStateModel.workspaceId,
+              advertisingAccountId:
+                advertisingSyncStateModel.advertisingAccountId,
+              kind: advertisingSyncStateModel.kind,
+              queueToken: advertisingSyncStateModel.queueToken,
+            })
+            .from(advertisingSyncStateModel)
+            .where(
+              and(
+                eq(advertisingSyncStateModel.id, candidate.id),
+                group.condition,
+              ),
+            )
+            .for("update", { skipLocked: true })
+          if (!lockedState) {
+            continue
+          }
+          // The attention rules read the inventory's state only.
+          if (
+            gatedAccount.isWorkspaceWritable &&
+            lockedState.kind === "inventory"
+          ) {
+            changedAccountKeys.push(gatedAccount.key)
+          }
+          if (group.reason === "expiredQueued") {
+            // Same pass, its job was lost: redriven under the same token. `queuedSince` stays
+            // (a row queued before the column existed gets it once, now).
+            await client
+              .update(advertisingSyncStateModel)
+              .set({
+                queueExpiresAt: input.queuedUntil,
+                queuedSince: sql`COALESCE(${advertisingSyncStateModel.queuedSince}, ${input.now})`,
+                updatedAt: input.now,
+              })
+              .where(eq(advertisingSyncStateModel.id, lockedState.id))
+            if (lockedState.queueToken) {
+              queuedPasses.push({
+                ...lockedState,
+                queueToken: lockedState.queueToken,
+              })
+            }
+            continue
+          }
+          const queueToken = crypto.randomUUID()
+          await client
+            .update(advertisingSyncStateModel)
+            .set({
+              status: "queued",
+              queueToken,
+              queueExpiresAt: input.queuedUntil,
+              queuedSince: input.now,
+              claimToken: null,
+              updatedAt: input.now,
+              // A stalled worker is failure evidence, kept until a pass reads the account again
+              // (written before the new token, so the requeue never hides it).
+              ...(group.reason === "stalledRunning"
+                ? {
+                    failureReasonCode: sql`CASE WHEN ${advertisingSyncStateModel.failingSince} IS NULL THEN 'stalled' ELSE ${advertisingSyncStateModel.failureReasonCode} END`,
+                    failingSince: sql`COALESCE(${advertisingSyncStateModel.failingSince}, ${input.now})`,
+                  }
+                : {}),
+            })
+            .where(eq(advertisingSyncStateModel.id, lockedState.id))
+          // Async jobs ask for an inventory pass only: another kind's pass never takes them over.
+          if (lockedState.kind === "inventory") {
+            await adoptWaitingJobs(client, lockedState, queueToken)
+          }
+          queuedPasses.push({ ...lockedState, queueToken })
         }
       }
+      await adsAttentionRepository.markHealthCheckDue(
+        changedAccountKeys,
+        input.now,
+        client,
+      )
       return queuedPasses
     })
   },
@@ -334,43 +510,64 @@ export const advertisingSyncRepository = {
   async claimRun(
     input: {
       advertisingAccountId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       queueToken: string
       claimToken: string
       now: Date
     },
     tx: DatabaseClient = db,
   ) {
-    const [row] = await tx
-      .update(advertisingSyncStateModel)
-      .set({
-        status: "running",
-        claimToken: input.claimToken,
-        queueToken: null,
-        queueExpiresAt: null,
-        lastHeartbeatAt: input.now,
-        lastAttemptAt: input.now,
-        attempts: sql`${advertisingSyncStateModel.attempts} + 1`,
-        currentGeneration: sql`${advertisingSyncStateModel.currentGeneration} + 1`,
-        updatedAt: input.now,
-      })
-      .where(
-        and(
-          eq(
-            advertisingSyncStateModel.advertisingAccountId,
-            input.advertisingAccountId,
-          ),
-          eq(advertisingSyncStateModel.kind, "inventory"),
-          eq(advertisingSyncStateModel.status, "queued"),
-          eq(advertisingSyncStateModel.queueToken, input.queueToken),
-        ),
+    return await tx.transaction(async (client) => {
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
       )
-      .returning({
-        id: advertisingSyncStateModel.id,
-        generation: advertisingSyncStateModel.currentGeneration,
-        cadenceMinutes: advertisingSyncStateModel.cadenceMinutes,
-        attempts: advertisingSyncStateModel.attempts,
-      })
-    return row ?? null
+      const [row] = await client
+        .update(advertisingSyncStateModel)
+        .set({
+          status: "running",
+          claimToken: input.claimToken,
+          queueToken: null,
+          queueExpiresAt: null,
+          queuedSince: null,
+          lastHeartbeatAt: input.now,
+          lastAttemptAt: input.now,
+          attempts: sql`${advertisingSyncStateModel.attempts} + 1`,
+          currentGeneration: sql`${advertisingSyncStateModel.currentGeneration} + 1`,
+          updatedAt: input.now,
+        })
+        .where(
+          and(
+            eq(
+              advertisingSyncStateModel.advertisingAccountId,
+              input.advertisingAccountId,
+            ),
+            eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
+            eq(advertisingSyncStateModel.status, "queued"),
+            eq(advertisingSyncStateModel.queueToken, input.queueToken),
+          ),
+        )
+        .returning({
+          id: advertisingSyncStateModel.id,
+          generation: advertisingSyncStateModel.currentGeneration,
+          cadenceMinutes: advertisingSyncStateModel.cadenceMinutes,
+          attempts: advertisingSyncStateModel.attempts,
+        })
+      if (
+        row &&
+        (input.kind ?? "inventory") === "inventory" &&
+        gatedAccount?.isWorkspaceWritable
+      ) {
+        // Running now: the health deadline becomes the heartbeat's, earlier than the queue's.
+        await adsAttentionRepository.markHealthCheckDue(
+          [gatedAccount.key],
+          input.now,
+          client,
+        )
+      }
+      return row ?? null
+    })
   },
 
   async heartbeat(
@@ -407,11 +604,18 @@ export const advertisingSyncRepository = {
       lastHeartbeatAt: null,
       updatedAt: input.now,
     }
+    // A pass read the account and stored it: genuine recovery of the sync's failure evidence
+    // (its revision is recorded below, under the gate).
+    const recoveredFields = {
+      failingSince: null,
+      failureReasonCode: null,
+    }
     const stateUpdate = (() => {
       switch (outcome.kind) {
         case "success":
           return {
             ...idleFields,
+            ...recoveredFields,
             attempts: 0,
             lastSuccessAt: input.now,
             lastErrorCategory: null,
@@ -424,6 +628,7 @@ export const advertisingSyncRepository = {
           // Kept data, but no freshness: the listing was cut, so "synced" would be a lie.
           return {
             ...idleFields,
+            ...recoveredFields,
             attempts: 0,
             lastErrorCategory: "tooLarge" as const,
             waitReason: null,
@@ -437,6 +642,9 @@ export const advertisingSyncRepository = {
             lastErrorCategory: outcome.category,
             waitReason: null,
             nextSyncAt: outcome.nextSyncAt,
+            // Failure evidence: kept (with its first time) until a pass reads the account again.
+            failingSince: sql`COALESCE(${advertisingSyncStateModel.failingSince}, ${input.now})`,
+            failureReasonCode: outcome.category,
           }
         case "later":
           return {
@@ -450,13 +658,30 @@ export const advertisingSyncRepository = {
       }
     })()
     return await tx.transaction(async (client) => {
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
+      )
       const updatedStates = await client
         .update(advertisingSyncStateModel)
         .set(stateUpdate)
         .where(ownedRunCondition(input))
         .returning({ id: advertisingSyncStateModel.id })
-      if (updatedStates.length === 0) {
+      if (!gatedAccount || updatedStates.length === 0) {
         return false
+      }
+      if (gatedAccount.isWorkspaceWritable) {
+        if (outcome.kind === "success" || outcome.kind === "partial") {
+          await adsAttentionRepository.recordAccountRead(
+            gatedAccount.key,
+            client,
+          )
+        }
+        await adsAttentionRepository.markHealthCheckDue(
+          [gatedAccount.key],
+          input.now,
+          client,
+        )
       }
       if (input.lostAccessCategory) {
         await client
@@ -476,7 +701,10 @@ export const advertisingSyncRepository = {
             ),
           )
       }
-      if (input.jobSettlement?.status === "requeued") {
+      // Only the inventory pass serves the async jobs a person or agent asked for.
+      const jobSettlement =
+        (input.kind ?? "inventory") === "inventory" ? input.jobSettlement : null
+      if (jobSettlement?.status === "requeued") {
         await client
           .update(advertisingSyncJobModel)
           // The pass these jobs waited for is over: they wait for the next one (it will adopt them).
@@ -496,20 +724,20 @@ export const advertisingSyncRepository = {
               eq(advertisingSyncJobModel.status, "running"),
             ),
           )
-      } else if (input.jobSettlement) {
+      } else if (jobSettlement) {
         await client
           .update(advertisingSyncJobModel)
           .set({
-            status: input.jobSettlement.status,
+            status: jobSettlement.status,
             finishedAt: input.now,
             updatedAt: input.now,
             errorCategory:
-              input.jobSettlement.status === "failed"
-                ? input.jobSettlement.errorCategory
+              jobSettlement.status === "failed"
+                ? jobSettlement.errorCategory
                 : null,
-            ...(input.jobSettlement.objectCount === undefined
+            ...(jobSettlement.objectCount === undefined
               ? {}
-              : { objectCount: input.jobSettlement.objectCount }),
+              : { objectCount: jobSettlement.objectCount }),
           })
           .where(
             and(
@@ -536,6 +764,10 @@ export const advertisingSyncRepository = {
     tx: DatabaseClient = db,
   ): Promise<boolean> {
     return await tx.transaction(async (client) => {
+      await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
+      )
       const [ownedState] = await client
         .select({ id: advertisingSyncStateModel.id })
         .from(advertisingSyncStateModel)
@@ -585,6 +817,10 @@ export const advertisingSyncRepository = {
       ) {
         return { kind: "notSyncable" } as const
       }
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
+      )
       const [state] = await client
         .select()
         .from(advertisingSyncStateModel)
@@ -599,7 +835,7 @@ export const advertisingSyncRepository = {
           ),
         )
         .for("update")
-      if (!state || state.cadenceMinutes === null) {
+      if (!(gatedAccount && state) || state.cadenceMinutes === null) {
         return { kind: "notSyncable" } as const
       }
       if (state.status === "running") {
@@ -630,10 +866,18 @@ export const advertisingSyncRepository = {
             status: "queued",
             queueToken,
             queueExpiresAt: input.queueExpiresAt,
+            queuedSince: input.now,
             lastRequestedAt: input.now,
             updatedAt: input.now,
           })
           .where(eq(advertisingSyncStateModel.id, state.id))
+        if (gatedAccount.isWorkspaceWritable) {
+          await adsAttentionRepository.markHealthCheckDue(
+            [gatedAccount.key],
+            input.now,
+            client,
+          )
+        }
       }
       if (!queueToken) {
         return { kind: "notSyncable" } as const
@@ -677,9 +921,13 @@ export const advertisingSyncRepository = {
       if (!jobAccount) {
         return { kind: "notFound" } as const
       }
-      // The state row first, then the job: the order `requestPass` and `settleRun` use,
-      // so the three never wait for each other in a circle, and the demand rechecked
+      // The gate, then the state row, then the job: the order `requestPass` and `settleRun`
+      // use, so the three never wait for each other in a circle, and the demand rechecked
       // below cannot change under us.
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        jobAccount.advertisingAccountId,
+        client,
+      )
       await client
         .select({ id: advertisingSyncStateModel.id })
         .from(advertisingSyncStateModel)
@@ -745,6 +993,7 @@ export const advertisingSyncRepository = {
           status: "idle",
           queueToken: null,
           queueExpiresAt: null,
+          queuedSince: null,
           updatedAt: input.now,
         })
         .where(
@@ -760,6 +1009,13 @@ export const advertisingSyncRepository = {
           ),
         )
         .returning({ id: advertisingSyncStateModel.id })
+      if (gatedAccount?.isWorkspaceWritable && releasedStates.length > 0) {
+        await adsAttentionRepository.markHealthCheckDue(
+          [gatedAccount.key],
+          input.now,
+          client,
+        )
+      }
       return {
         kind: "cancelled",
         removedToken: releasedStates.length > 0 ? job.queueToken : null,
@@ -769,7 +1025,12 @@ export const advertisingSyncRepository = {
 
   /** The inventory sync states of the workspace, or only of `accountIds` (the health read's bounded list). */
   async listStates(
-    input: { workspaceId: string; accountIds?: readonly string[] },
+    input: {
+      workspaceId: string
+      accountIds?: readonly string[]
+      /** The kind of pass: the account's inventory sync unless asked for another (the daily insights pass). */
+      kind?: AdvertisingSyncKind
+    },
     tx: DatabaseClient = db,
   ) {
     if (input.accountIds?.length === 0) {
@@ -781,7 +1042,7 @@ export const advertisingSyncRepository = {
       .where(
         and(
           eq(advertisingSyncStateModel.workspaceId, input.workspaceId),
-          eq(advertisingSyncStateModel.kind, "inventory"),
+          eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
           input.accountIds
             ? inArray(advertisingSyncStateModel.advertisingAccountId, [
                 ...input.accountIds,
@@ -814,12 +1075,16 @@ export const advertisingSyncRepository = {
       ) {
         return { applied: false } as const
       }
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
+      )
       const [ownedState] = await client
         .select({ id: advertisingSyncStateModel.id })
         .from(advertisingSyncStateModel)
         .where(ownedRunCondition(input))
         .for("update")
-      if (!ownedState) {
+      if (!(gatedAccount && ownedState)) {
         return { applied: false } as const
       }
       const account = {
@@ -827,12 +1092,143 @@ export const advertisingSyncRepository = {
         advertisingAccountId: input.advertisingAccountId,
       }
       const campaignIds = await upsertCampaigns(client, input, account)
-      const adSetIds = await upsertAdSets(client, input, account, campaignIds)
-      await upsertAds(client, input, account, campaignIds, adSetIds)
-      const tombstonedCount = input.isComplete
-        ? await tombstoneUnseen(client, input)
-        : 0
-      return { applied: true, tombstonedCount } as const
+      const { adSetIdsByKey: adSetIds } = await upsertAdSets(
+        client,
+        input,
+        account,
+        campaignIds,
+      )
+      const storedAdKeys = await upsertAds(
+        client,
+        input,
+        account,
+        campaignIds,
+        adSetIds,
+      )
+      const storedKeys: InventoryLevelKeys = {
+        campaign: input.campaigns.map((campaign) => campaign.key),
+        adSet: input.adSets
+          .filter((adSet) => adSetIds.has(adSet.key))
+          .map((adSet) => adSet.key),
+        ad: storedAdKeys,
+      }
+      const storedAdKeySet = new Set(storedAdKeys)
+      // Objects the network listed but storage skipped (unknown parent) were not missed: a gap in
+      // storage is no evidence of absence, so they never get a miss mark or a tombstone.
+      const unstoredKeys: InventoryLevelKeys = {
+        campaign: [],
+        adSet: input.adSets
+          .filter((adSet) => !adSetIds.has(adSet.key))
+          .map((adSet) => adSet.key),
+        ad: input.ads
+          .filter((ad) => !storedAdKeySet.has(ad.key))
+          .map((ad) => ad.key),
+      }
+      await clearMissesOfUnstored(client, input, unstoredKeys)
+      const tombstonedKeys = input.isComplete
+        ? await tombstoneUnseen(client, input, unstoredKeys)
+        : { campaign: [], adSet: [], ad: [] }
+      return {
+        applied: true,
+        tombstonedCount:
+          tombstonedKeys.campaign.length +
+          tombstonedKeys.adSet.length +
+          tombstonedKeys.ad.length,
+        accountKey: gatedAccount.key,
+        storedKeys,
+        unstoredKeys,
+        tombstonedKeys,
+      } as const
+    })
+  },
+
+  /**
+   * Writes a poll's targeted re-read. Fenced like a full pass, and against it:
+   * the workspace is not purging, the feed row is still ours (claim token,
+   * running), and the account's inventory pass is NOT running and still on the
+   * generation read before the first remote read, so a full pass that ran in
+   * between (newer data) is never overwritten by this older read. Rows are
+   * stamped with that generation, so the next complete pass treats them like
+   * any other. Counts what could not be placed (a child whose parent is
+   * unknown): the caller asks for a reconcile instead of calling it applied.
+   */
+  async applyTargetedInventory(
+    input: TargetedInventoryInput,
+    tx: DatabaseClient = db,
+  ): Promise<TargetedInventoryResult> {
+    return await tx.transaction(async (client) => {
+      if (
+        !(await workspaceRepository.lockWorkspaceForChildWrite(
+          { workspaceId: input.workspaceId },
+          client,
+        ))
+      ) {
+        return { applied: false, reason: "purging" } as const
+      }
+      const [ownedFeed] = await client
+        .select({ id: advertisingChangeFeedModel.id })
+        .from(advertisingChangeFeedModel)
+        .where(ownedChangePollCondition(input))
+        .for("update")
+      if (!ownedFeed) {
+        return { applied: false, reason: "notOwner" } as const
+      }
+      const [inventoryState] = await client
+        .select({
+          status: advertisingSyncStateModel.status,
+          generation: advertisingSyncStateModel.currentGeneration,
+        })
+        .from(advertisingSyncStateModel)
+        .where(
+          and(
+            eq(
+              advertisingSyncStateModel.advertisingAccountId,
+              input.advertisingAccountId,
+            ),
+            eq(advertisingSyncStateModel.kind, "inventory"),
+          ),
+        )
+        .for("update")
+      if (
+        !inventoryState ||
+        inventoryState.status === "running" ||
+        inventoryState.generation !== input.expectedGeneration
+      ) {
+        return { applied: false, reason: "fullPassActive" } as const
+      }
+      const account = {
+        workspaceId: input.workspaceId,
+        advertisingAccountId: input.advertisingAccountId,
+      }
+      const rows = {
+        now: input.now,
+        generation: inventoryState.generation,
+        observedAt: input.observedAt,
+        unreadFields: input.unreadFields,
+        campaigns: input.campaigns,
+        adSets: input.adSets,
+        ads: input.ads,
+      }
+      const campaignIds = await upsertCampaigns(client, rows, account)
+      const { adSetIdsByKey, droppedCount: droppedAdSets } = await upsertAdSets(
+        client,
+        rows,
+        account,
+        campaignIds,
+      )
+      const storedAdKeys = await upsertAds(
+        client,
+        rows,
+        account,
+        campaignIds,
+        adSetIdsByKey,
+      )
+      await markRemoved(client, input)
+      return {
+        applied: true,
+        unresolvedCount:
+          droppedAdSets + (input.ads.length - storedAdKeys.length),
+      }
     })
   },
 
@@ -912,18 +1308,25 @@ export const advertisingSyncRepository = {
     input: {
       workspaceId: string
       advertisingAccountId: string
+      /** The inventory's unless said. */
+      kind?: AdvertisingSyncKind
       queueToken: string
       now: Date
     },
     tx: DatabaseClient = db,
   ): Promise<void> {
     await tx.transaction(async (client) => {
+      const gatedAccount = await adsAttentionGateRepository.lockAccountGateById(
+        input.advertisingAccountId,
+        client,
+      )
       const retiredStates = await client
         .update(advertisingSyncStateModel)
         .set({
           status: "idle",
           queueToken: null,
           queueExpiresAt: null,
+          queuedSince: null,
           nextSyncAt: null,
           updatedAt: input.now,
         })
@@ -934,14 +1337,25 @@ export const advertisingSyncRepository = {
               advertisingSyncStateModel.advertisingAccountId,
               input.advertisingAccountId,
             ),
-            eq(advertisingSyncStateModel.kind, "inventory"),
+            eq(advertisingSyncStateModel.kind, input.kind ?? "inventory"),
             eq(advertisingSyncStateModel.status, "queued"),
             eq(advertisingSyncStateModel.queueToken, input.queueToken),
           ),
         )
         .returning({ id: advertisingSyncStateModel.id })
-      if (retiredStates.length === 0) {
+      if (
+        !gatedAccount ||
+        retiredStates.length === 0 ||
+        (input.kind ?? "inventory") !== "inventory"
+      ) {
         return
+      }
+      if (gatedAccount.isWorkspaceWritable) {
+        await adsAttentionRepository.markHealthCheckDue(
+          [gatedAccount.key],
+          input.now,
+          client,
+        )
       }
       // A queued pass's demand is the queued jobs carrying its token (adopted when it was queued).
       await client
@@ -1081,23 +1495,50 @@ export const advertisingSyncRepository = {
    * dependent table drains a batch, children before parents, and the account
    * row goes only when NO dependent row is left. A locked account or a
    * remaining row is `gone: false` (`deleted` is the progress of this call).
+   * Every slice rechecks, under the gate and the row lock, that the account
+   * is still deleted and tombstoned before `tombstonedBefore`; one discovery
+   * brought back is left alone (`isEligible: false`).
    */
   async deleteAccountSlice(
-    input: { workspaceId: string; advertisingAccountId: string; limit: number },
+    input: {
+      workspaceId: string
+      advertisingAccountId: string
+      limit: number
+      now: Date
+      tombstonedBefore: Date
+      /**
+       * False while "Needs attention" is switched off (`ADS_ATTENTION_ENABLED`):
+       * the account's attention state is not drained, so the account row stays
+       * (its inventory rows still go) until the switch is on again.
+       */
+      isAttentionEnabled: boolean
+    },
     tx: DatabaseClient = db,
   ): Promise<AccountSliceResult> {
     return await tx.transaction(async (client) => {
-      const [lockedAccount] = await client
-        .select({ id: advertisingAccountModel.id })
-        .from(advertisingAccountModel)
-        .where(
-          and(
-            eq(advertisingAccountModel.workspaceId, input.workspaceId),
-            eq(advertisingAccountModel.id, input.advertisingAccountId),
-          ),
+      // Gate first, without waiting: a busy account is a writer at work, retried next slice.
+      const gatedAccount =
+        await adsAttentionGateRepository.tryLockAccountGateById(
+          input.advertisingAccountId,
+          client,
         )
-        .for("update", { skipLocked: true })
-      if (!lockedAccount) {
+      const [lockedAccount] = gatedAccount
+        ? await client
+            .select({
+              id: advertisingAccountModel.id,
+              lifecycle: advertisingAccountModel.lifecycle,
+              tombstonedAt: advertisingAccountModel.tombstonedAt,
+            })
+            .from(advertisingAccountModel)
+            .where(
+              and(
+                eq(advertisingAccountModel.workspaceId, input.workspaceId),
+                eq(advertisingAccountModel.id, input.advertisingAccountId),
+              ),
+            )
+            .for("update", { skipLocked: true })
+        : []
+      if (!(gatedAccount && lockedAccount)) {
         // Gone already, or locked by a writer: only "gone" is done.
         const [existingAccount] = await client
           .select({ id: advertisingAccountModel.id })
@@ -1108,7 +1549,14 @@ export const advertisingSyncRepository = {
               eq(advertisingAccountModel.id, input.advertisingAccountId),
             ),
           )
-        return { gone: !existingAccount, deleted: 0 }
+        return { gone: !existingAccount, deleted: 0, isEligible: true }
+      }
+      if (
+        lockedAccount.lifecycle !== "deleted" ||
+        lockedAccount.tombstonedAt === null ||
+        lockedAccount.tombstonedAt >= input.tombstonedBefore
+      ) {
+        return { gone: false, deleted: 0, isEligible: false }
       }
       let deleted = 0
       for (const { table, childless } of buildEntityCleanupSteps()) {
@@ -1138,6 +1586,26 @@ export const advertisingSyncRepository = {
         `)
         deleted += result.rowCount ?? 0
       }
+      // The bucket hypertables have no foreign key to cascade: drained here, oldest slice first.
+      deleted += await advertisingInsightRepository.deleteAccountSlice(
+        {
+          workspaceId: input.workspaceId,
+          advertisingAccountId: input.advertisingAccountId,
+          sliceDays: ACCOUNT_INSIGHT_SLICE_DAYS,
+        },
+        client,
+      )
+      if (
+        await advertisingInsightRepository.hasAccountRows(
+          {
+            workspaceId: input.workspaceId,
+            advertisingAccountId: input.advertisingAccountId,
+          },
+          client,
+        )
+      ) {
+        return { gone: false, deleted, isEligible: true }
+      }
       for (const table of ACCOUNT_DEPENDENT_TABLES) {
         const remainingRows = await client.execute<Record<string, unknown>>(sql`
           SELECT 1 FROM ${sql.raw(`"${table}"`)} t
@@ -1146,8 +1614,22 @@ export const advertisingSyncRepository = {
           LIMIT 1
         `)
         if (remainingRows.rows.length > 0) {
-          return { gone: false, deleted }
+          return { gone: false, deleted, isEligible: true }
         }
+      }
+      // A workspace being purged: its purge removes the account and its attention state.
+      // Switched off: the attention state is left as it is, so the account row waits for it.
+      if (!(gatedAccount.isWorkspaceWritable && input.isAttentionEnabled)) {
+        return { gone: false, deleted, isEligible: false }
+      }
+      // The attention state goes with the account, in the same gate, so a recreated account
+      // (a new row of the same key) never inherits an item, a change or a contribution of it.
+      const isAttentionDrained = await adsAttentionRepository.drainAccountSlice(
+        { ...gatedAccount.key, limit: input.limit, now: input.now },
+        client,
+      )
+      if (!isAttentionDrained) {
+        return { gone: false, deleted, isEligible: true }
       }
       await client
         .delete(advertisingAccountModel)
@@ -1157,7 +1639,7 @@ export const advertisingSyncRepository = {
             eq(advertisingAccountModel.id, input.advertisingAccountId),
           ),
         )
-      return { gone: true, deleted: deleted + 1 }
+      return { gone: true, deleted: deleted + 1, isEligible: true }
     })
   },
 
@@ -1330,7 +1812,7 @@ type AccountScope = { workspaceId: string; advertisingAccountId: string }
 
 async function upsertCampaigns(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
 ): Promise<Map<string, string>> {
   const campaignIdsByKey = new Map<string, string>()
@@ -1348,6 +1830,7 @@ async function upsertCampaigns(
           objective,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1355,11 +1838,27 @@ async function upsertCampaigns(
           advertisingCampaignModel.advertisingAccountId,
           advertisingCampaignModel.campaignKey,
         ],
-        set: {
-          ...entityConflictUpdate(input.now, input.generation),
-          ...budgetConflictUpdate(),
-          objective: sql`excluded."objective"`,
-        },
+        set: withoutUnread(
+          {
+            ...entityConflictUpdate(
+              advertisingCampaignModel,
+              input.now,
+              input.generation,
+              input.observedAt,
+            ),
+            ...budgetConflictUpdate(advertisingCampaignModel, input.observedAt),
+            objective: sql`excluded."objective"`,
+            bidStrategy: fencedUpdate(
+              advertisingCampaignModel,
+              advertisingCampaignModel.bidStrategy,
+              input.observedAt,
+            ),
+            budgetKey: sql`excluded."budgetKey"`,
+            isBudgetShared: sql`excluded."isBudgetShared"`,
+            budgetReferenceCount: sql`excluded."budgetReferenceCount"`,
+          },
+          input.unreadFields.campaign,
+        ),
       })
       .returning({
         id: advertisingCampaignModel.id,
@@ -1407,10 +1906,10 @@ async function loadMissingCampaignIds(
 
 async function upsertAdSets(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
   campaignIds: Map<string, string>,
-): Promise<Map<string, string>> {
+): Promise<{ adSetIdsByKey: Map<string, string>; droppedCount: number }> {
   await loadMissingCampaignIds(
     client,
     account,
@@ -1437,6 +1936,7 @@ async function upsertAdSets(
           advertisingCampaignId: campaignIds.get(campaignKey) as string,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1444,12 +1944,30 @@ async function upsertAdSets(
           advertisingAdSetModel.advertisingAccountId,
           advertisingAdSetModel.adSetKey,
         ],
-        set: {
-          ...entityConflictUpdate(input.now, input.generation),
-          ...budgetConflictUpdate(),
-          campaignKey: sql`excluded."campaignKey"`,
-          advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
-        },
+        set: withoutUnread(
+          {
+            ...entityConflictUpdate(
+              advertisingAdSetModel,
+              input.now,
+              input.generation,
+              input.observedAt,
+            ),
+            ...budgetConflictUpdate(advertisingAdSetModel, input.observedAt),
+            bidStrategy: fencedUpdate(
+              advertisingAdSetModel,
+              advertisingAdSetModel.bidStrategy,
+              input.observedAt,
+            ),
+            bidAmount: fencedUpdate(
+              advertisingAdSetModel,
+              advertisingAdSetModel.bidAmount,
+              input.observedAt,
+            ),
+            campaignKey: sql`excluded."campaignKey"`,
+            advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
+          },
+          input.unreadFields.adSet,
+        ),
       })
       .returning({
         id: advertisingAdSetModel.id,
@@ -1459,16 +1977,22 @@ async function upsertAdSets(
       adSetIdsByKey.set(row.key, row.id)
     }
   }
-  return adSetIdsByKey
+  return {
+    adSetIdsByKey,
+    droppedCount: input.adSets.length - adSetsWithCampaign.length,
+  }
 }
 
 async function upsertAds(
   client: TransactionClient,
-  input: InventoryPassInput,
+  input: UpsertRows,
   account: AccountScope,
   campaignIds: Map<string, string>,
-  adSetIds: Map<string, string>,
-) {
+  storedAdSetIds: ReadonlyMap<string, string>,
+): Promise<string[]> {
+  // The ad sets this pass wrote stay apart from the parents looked up below for its ads
+  // (an existing ad set the pass listed but could not write is not "stored").
+  const adSetIds = new Map(storedAdSetIds)
   await loadMissingCampaignIds(
     client,
     account,
@@ -1518,6 +2042,7 @@ async function upsertAds(
           advertisingAdSetId: adSetIds.get(fields.adSetKey) as string,
           lastSeenAt: input.now,
           lastSeenGeneration: input.generation,
+          observedAt: input.observedAt,
         })),
       )
       .onConflictDoUpdate({
@@ -1527,7 +2052,12 @@ async function upsertAds(
           advertisingAdModel.adKey,
         ],
         set: {
-          ...entityConflictUpdate(input.now, input.generation),
+          ...entityConflictUpdate(
+            advertisingAdModel,
+            input.now,
+            input.generation,
+            input.observedAt,
+          ),
           advertisingAccountId: sql`excluded."advertisingAccountId"`,
           advertisingCampaignId: sql`excluded."advertisingCampaignId"`,
           advertisingAdSetId: sql`excluded."advertisingAdSetId"`,
@@ -1538,6 +2068,7 @@ async function upsertAds(
         },
       })
   }
+  return adsWithParents.map((ad) => ad.key)
 }
 
 async function getAccountNetwork(
@@ -1559,28 +2090,133 @@ async function getAccountNetwork(
   return row.network
 }
 
-/** First complete miss marks `firstMissedAt`; a second, 24 h later, tombstones. Children first so a tombstoned parent never keeps a live child. */
+/**
+ * A live child a newer mutation result protects from this pass's tombstoning
+ * (it was observed after the pass began reading): its ad set and campaign are
+ * not tombstoned either, a tombstoned parent never keeps a live child.
+ */
+const hasProtectedChildCondition = (
+  table: EntityTable,
+  observedAt: Date,
+): ReturnType<typeof sql> => {
+  const protectedAds = (parentColumn: string) =>
+    sql`EXISTS (SELECT 1 FROM "AdvertisingAd" c WHERE c.${sql.identifier(parentColumn)} = ${table}."id" AND c."tombstonedAt" IS NULL AND c."observedAt" > ${observedAt})`
+  if (table === advertisingAdSetModel) {
+    return protectedAds("advertisingAdSetId")
+  }
+  if (table === advertisingCampaignModel) {
+    return sql`(${protectedAds("advertisingCampaignId")} OR EXISTS (SELECT 1 FROM "AdvertisingAdSet" c WHERE c."advertisingCampaignId" = ${table}."id" AND c."tombstonedAt" IS NULL AND c."observedAt" > ${observedAt}))`
+  }
+  return sql`FALSE`
+}
+
+/** The table and key column of each level, children first (the order absence is processed in). */
+const buildLevelTables = () =>
+  [
+    { table: advertisingAdModel, level: "ad", keyColumn: "adKey" },
+    { table: advertisingAdSetModel, level: "adSet", keyColumn: "adSetKey" },
+    {
+      table: advertisingCampaignModel,
+      level: "campaign",
+      keyColumn: "campaignKey",
+    },
+  ] as const
+
+/**
+ * An object the pass listed but could not store was observed: its absence
+ * evidence goes, as a store would clear it (`firstMissedAt`), and nothing
+ * else of the row changes (its data is not the pass's to write).
+ */
+async function clearMissesOfUnstored(
+  client: TransactionClient,
+  input: InventoryPassInput,
+  unstoredKeys: InventoryLevelKeys,
+): Promise<void> {
+  for (const { table, level, keyColumn } of buildLevelTables()) {
+    if (unstoredKeys[level].length === 0) {
+      continue
+    }
+    await client.execute(sql`
+      UPDATE ${table} SET "firstMissedAt" = NULL, "updatedAt" = ${input.now}
+      WHERE "advertisingAccountId" = ${input.advertisingAccountId}
+        AND ${sql.raw(`"${keyColumn}"`)} = ANY(${sql.param(unstoredKeys[level])}::text[])
+        AND "firstMissedAt" IS NOT NULL
+    `)
+  }
+}
+
+/**
+ * First complete miss marks `firstMissedAt`; a second, 24 h later, tombstones.
+ * Children first so a tombstoned parent never keeps a live child. An object
+ * the pass listed but could not store (`unstoredKeys`) is not unseen. A row a
+ * mutation result observed after this pass began reading is not "missed" by it,
+ * and a miss is itself an observation: it advances `observedAt`, so a result
+ * read before the pass cannot bring the row back. Returns the keys it
+ * tombstoned, per level.
+ */
 async function tombstoneUnseen(
   client: TransactionClient,
   input: InventoryPassInput,
-): Promise<number> {
+  unstoredKeys: InventoryLevelKeys,
+): Promise<InventoryLevelKeys> {
   const missedBefore = new Date(input.now.getTime() - TOMBSTONE_MIN_GAP_MS)
-  let tombstoned = 0
-  for (const table of [
-    advertisingAdModel,
-    advertisingAdSetModel,
-    advertisingCampaignModel,
-  ]) {
-    const unseenCondition = sql`"advertisingAccountId" = ${input.advertisingAccountId} AND "lastSeenGeneration" < ${input.generation} AND "tombstonedAt" IS NULL`
+  const tombstonedKeys: InventoryLevelKeys = { campaign: [], adSet: [], ad: [] }
+  for (const { table, level, keyColumn } of buildLevelTables()) {
+    const unseenCondition = sql`"advertisingAccountId" = ${input.advertisingAccountId} AND "lastSeenGeneration" < ${input.generation} AND "tombstonedAt" IS NULL AND NOT (${sql.raw(`"${keyColumn}"`)} = ANY(${sql.param(unstoredKeys[level])}::text[])) AND ("observedAt" IS NULL OR "observedAt" <= ${input.observedAt})`
     await client.execute(
-      sql`UPDATE ${table} SET "firstMissedAt" = ${input.now}, "updatedAt" = ${input.now} WHERE ${unseenCondition} AND "firstMissedAt" IS NULL`,
+      sql`UPDATE ${table} SET "firstMissedAt" = ${input.now}, "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now} WHERE ${unseenCondition} AND "firstMissedAt" IS NULL`,
     )
-    const result = await client.execute<Record<string, unknown>>(sql`
+    const result = await client.execute<{ key: string }>(sql`
       UPDATE ${table}
-      SET "tombstonedAt" = ${input.now}, "status" = 'unlisted', "updatedAt" = ${input.now}
+      SET "tombstonedAt" = ${input.now}, "status" = CASE WHEN "status" = 'deleted' THEN 'deleted'::"advertisingEntityStatus" ELSE 'unlisted'::"advertisingEntityStatus" END, "observedAt" = GREATEST("observedAt", ${input.observedAt}), "updatedAt" = ${input.now}
       WHERE ${unseenCondition} AND "firstMissedAt" <= ${missedBefore}
+        AND NOT ${hasProtectedChildCondition(table, input.observedAt)}
+      RETURNING ${sql.raw(`"${keyColumn}"`)} AS "key"
     `)
-    tombstoned += result.rowCount ?? 0
+    tombstonedKeys[level] = result.rows.map((row) => row.key)
   }
-  return tombstoned
+  return tombstonedKeys
+}
+
+/** Google said the resource is REMOVED: the row is deleted (its own state only; children are re-read, never cascaded). */
+async function markRemoved(
+  client: TransactionClient,
+  input: TargetedInventoryInput,
+): Promise<void> {
+  const removals = [
+    {
+      table: advertisingCampaignModel,
+      keyColumn: advertisingCampaignModel.campaignKey,
+      keys: input.removed.campaignKeys,
+    },
+    {
+      table: advertisingAdSetModel,
+      keyColumn: advertisingAdSetModel.adSetKey,
+      keys: input.removed.adSetKeys,
+    },
+    {
+      table: advertisingAdModel,
+      keyColumn: advertisingAdModel.adKey,
+      keys: input.removed.adKeys,
+    },
+  ] as const
+  for (const { table, keyColumn, keys } of removals) {
+    for (const keyBatch of splitIntoBatches(keys, 1000)) {
+      await client
+        .update(table)
+        .set({
+          status: "deleted",
+          providerStatus: "REMOVED",
+          tombstonedAt: input.now,
+          updatedAt: input.now,
+        })
+        .where(
+          and(
+            eq(table.advertisingAccountId, input.advertisingAccountId),
+            inArray(keyColumn, keyBatch),
+            isNull(table.tombstonedAt),
+          ),
+        )
+    }
+  }
 }

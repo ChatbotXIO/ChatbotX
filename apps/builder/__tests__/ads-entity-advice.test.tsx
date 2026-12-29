@@ -68,4 +68,70 @@ describe("AdsEntityAdvice", () => {
     // A typed item needs no "no description" line.
     expect(text).not.toContain("ads.entity.advice.noText")
   })
+
+  test("an item with a type can be hidden; one without a type cannot; no hide is offered without the callback", async () => {
+    const onHide = vi.fn()
+    await act(async () =>
+      root.render(
+        <AdsEntityAdvice
+          advice={[item({ type: "KEYWORD" }), item({ type: null })]}
+          name="Spring"
+          onHide={onHide}
+        />,
+      ),
+    )
+    await act(async () =>
+      container.querySelector<HTMLElement>("button")?.click(),
+    )
+    const hides = Array.from(document.body.querySelectorAll("button")).filter(
+      (button) => button.textContent === "ads.entity.advice.hide",
+    )
+    expect(hides).toHaveLength(1)
+    await act(async () => hides[0]?.click())
+    expect(onHide).toHaveBeenCalledWith("KEYWORD")
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <AdsEntityAdvice advice={[item({ type: "KEYWORD" })]} name="Spring" />,
+      ),
+    )
+    await act(async () =>
+      container.querySelector<HTMLElement>("button")?.click(),
+    )
+    expect(document.body.textContent).not.toContain("ads.entity.advice.hide")
+  })
+
+  test("hidden advice stays reachable: only hidden items still show the entry, and Show again restores one", async () => {
+    const onRestore = vi.fn()
+    await act(async () =>
+      root.render(
+        <AdsEntityAdvice
+          advice={[]}
+          hidden={[item({ type: "KEYWORD" })]}
+          name="Spring"
+          onRestore={onRestore}
+        />,
+      ),
+    )
+    expect(container.textContent).toContain("ads.entity.advice.labelHidden")
+    await act(async () =>
+      container.querySelector<HTMLElement>("button")?.click(),
+    )
+    const restore = Array.from(document.body.querySelectorAll("button")).find(
+      (button) => button.textContent === "ads.entity.advice.restore",
+    )
+    await act(async () => restore?.click())
+
+    expect(onRestore).toHaveBeenCalledWith("KEYWORD")
+  })
+
+  test("nothing at all (no advice, nothing hidden) renders nothing", async () => {
+    await act(async () =>
+      root.render(<AdsEntityAdvice advice={[]} hidden={[]} name="Spring" />),
+    )
+
+    expect(container.innerHTML).toBe("")
+  })
 })

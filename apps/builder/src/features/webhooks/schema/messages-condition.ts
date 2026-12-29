@@ -1,17 +1,20 @@
 import {
   messagesConditionValueSchema,
+  WEBHOOK_ADS_ATTENTION_CONDITION_TYPE,
   WEBHOOK_MESSAGES_CONDITION_TYPE,
   webhookMessageEvents,
 } from "@chatbotx.io/database/partials"
 import z from "zod"
 import { allConditions } from "../../conditions/schema"
 import {
+  adsAttentionConditionDoc,
   CONDITION_ID_DESCRIPTION,
   describeConditionTypes,
   messagesConditionDoc,
   triggerConditionDocs,
   withConditionDocs,
 } from "../../conditions/schema/docs"
+import { adsAttentionCondition } from "./ads-attention-condition"
 
 /**
  * The webhook-only condition for message events. It is not part of
@@ -45,11 +48,13 @@ export const defaultMessagesCondition = (): MessagesCondition => ({
 /** Picks the condition by its `type`, as `conditionSchema` does for triggers. */
 export const webhookConditionSchema = z.discriminatedUnion("type", [
   messagesCondition,
+  adsAttentionCondition,
   ...Object.values(allConditions),
 ])
 
 const webhookConditionDocs = {
   [WEBHOOK_MESSAGES_CONDITION_TYPE]: messagesConditionDoc,
+  [WEBHOOK_ADS_ATTENTION_CONDITION_TYPE]: adsAttentionConditionDoc,
   ...triggerConditionDocs,
 }
 

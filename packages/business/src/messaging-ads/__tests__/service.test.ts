@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   classifyAdsProviderError: vi.fn(() => ({ category: "invalidRequest" })),
   buildMessagingAdsContext: vi.fn(),
   invalidateMessagingAdsCache: vi.fn(() => Promise.resolve()),
+  getAdAccountDetails: vi.fn(),
   listCachedMessagingAdsEffectiveStatus: vi.fn(
     () =>
       Promise.resolve([]) as Promise<
@@ -42,6 +43,10 @@ const mocks = vi.hoisted(() => ({
   createId: vi.fn(() => "op_generated"),
   resolveStoredImageBytes: vi.fn(),
   deleteObject: vi.fn(() => Promise.resolve()),
+  guardPublish: vi.fn(),
+  approvalGate: vi.fn(),
+  releaseActivation: vi.fn(),
+  recordStatusInInventory: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
@@ -79,6 +84,7 @@ vi.mock("@chatbotx.io/integration-facebook-ads", async (importOriginal) => {
 vi.mock("../../messaging-ads-connection", () => ({
   buildMessagingAdsContext: mocks.buildMessagingAdsContext,
   invalidateMessagingAdsCache: mocks.invalidateMessagingAdsCache,
+  getCachedMessagingAdAccountDetails: mocks.getAdAccountDetails,
   listCachedMessagingAdsEffectiveStatus:
     mocks.listCachedMessagingAdsEffectiveStatus,
   listCachedMessagingAdsInsights: mocks.listCachedMessagingAdsInsights,
@@ -92,6 +98,20 @@ vi.mock("../../integration-facebook-ads/service", () => ({
 vi.mock("../../integration-context", () => ({ buildContext: vi.fn() }))
 vi.mock("@chatbotx.io/encryption", () => ({}))
 vi.mock("@chatbotx.io/redis", () => ({ withCache: vi.fn() }))
+
+// Publishing turns the ad on: judged by the activation guard (tested on a real database in integration/ads-activation-guard-db.test.ts).
+vi.mock("../../ads-entity-management/activation", () => ({
+  guardPublish: mocks.guardPublish,
+  releaseActivation: mocks.releaseActivation,
+}))
+
+vi.mock("../../ads-entity-management/approval-gate", () => ({
+  approvalGate: mocks.approvalGate,
+}))
+
+vi.mock("../../ads-entity-management/inventory-record", () => ({
+  recordStatusInInventory: mocks.recordStatusInInventory,
+}))
 
 vi.mock("../resolve-channel-assets", () => ({
   resolveMessagingAdChannelAssets: mocks.resolveMessagingAdChannelAssets,
@@ -147,9 +167,15 @@ const ctxWithConnection = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.guardPublish.mockResolvedValue({ kind: "proceed", counted: [] })
+  mocks.approvalGate.mockResolvedValue(null)
   mocks.createId.mockReturnValue("op_generated")
   mocks.classifyAdsProviderError.mockReturnValue({ category: "invalidRequest" })
   mocks.buildMessagingAdsContext.mockResolvedValue(ctxWithConnection)
+  mocks.getAdAccountDetails.mockResolvedValue({
+    accountStatus: 1,
+    hasPaymentMethod: true,
+  })
   mocks.invalidateMessagingAdsCache.mockResolvedValue(undefined)
   mocks.listCachedMessagingAdsEffectiveStatus.mockResolvedValue([])
   mocks.listCachedMessagingAdsInsights.mockResolvedValue([])
@@ -430,6 +456,200 @@ describe("publish", () => {
     )
     expect(mocks.invalidateMessagingAdsCache).toHaveBeenCalledWith(
       "ws_1:messenger:im_1",
+    )
+  })
+
+  test("judges the ad set's daily budget before anything is activated", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+      confirmSpend: true,
+    })
+
+    expect(mocks.guardPublish).toHaveBeenCalledWith({
+      workspaceId: "ws_1",
+      adAccountKey: "act_9",
+      campaignId: "camp_1",
+      adSetId: "adset_1",
+      dailyMinor: 2000n,
+      confirmSpend: true,
+    })
+  })
+
+  test("a successful publish records the three levels as ACTIVE in the inventory", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(
+      mocks.recordStatusInInventory.mock.calls.map(([call]) => [
+        call.level,
+        call.objects[0].objectKey,
+        call.objects[0].configuredStatus,
+        call.objects[0].adAccountKey,
+      ]),
+    ).toEqual([
+      ["campaign", "camp_1", "ACTIVE", "act_9"],
+      ["adSet", "adset_1", "ACTIVE", "act_9"],
+      ["ad", "ad_1", "ACTIVE", "act_9"],
+    ])
+  })
+
+  test("a failed publish records nothing", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockRejectedValue(new Error("rejected"))
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(mocks.recordStatusInInventory).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "approvalRequired",
+    "providerUnavailable",
+  ])("a workspace whose approval policy covers money refuses the publish (%s) before the guard and activates nothing", async (code) => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.approvalGate.mockResolvedValue(code)
+
+    await expect(
+      messagingAdCampaignService.publish({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+        confirmSpend: true,
+      }),
+    ).rejects.toMatchObject({ code, httpStatusCode: 409 })
+
+    expect(mocks.approvalGate).toHaveBeenCalledWith({
+      workspaceId: record.workspaceId,
+      category: "money",
+    })
+    expect(mocks.guardPublish).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(mocks.updatePublishState).not.toHaveBeenCalled()
+  })
+
+  test("a publish the spend guard refuses activates nothing and says why", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.guardPublish.mockResolvedValue({
+      kind: "refused",
+      code: "confirmSpendRequired",
+    })
+
+    await expect(
+      messagingAdCampaignService.publish({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+      }),
+    ).rejects.toMatchObject({
+      code: "confirmSpendRequired",
+      httpStatusCode: 409,
+    })
+
+    expect(mocks.guardPublish).toHaveBeenCalledWith(
+      expect.objectContaining({ confirmSpend: false }),
+    )
+    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(mocks.updatePublishState).not.toHaveBeenCalled()
+  })
+
+  test("a publish that fails before anything is sent gives the counted money back", async () => {
+    const record = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    const counted = {
+      kind: "proceed",
+      counted: [{ resourceKey: "adSet:adset_1" }],
+    }
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.guardPublish.mockResolvedValue(counted)
+    mocks.buildMessagingAdsContext.mockRejectedValue(
+      new Error("reconnect needed"),
+    )
+
+    await expect(
+      messagingAdCampaignService.publish({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+      }),
+    ).rejects.toThrow("reconnect needed")
+
+    expect(mocks.releaseActivation).toHaveBeenCalledWith({
+      workspaceId: "ws_1",
+      guard: counted,
+    })
+    expect(mocks.runAction).not.toHaveBeenCalled()
+  })
+
+  test("a partnership ad is judged on its own budget", async () => {
+    const { input, ...rest } = baseRecord({
+      metaCampaignId: "camp_1",
+      metaAdSetId: "adset_1",
+      metaAdId: "ad_1",
+    })
+    const record = {
+      ...rest,
+      input: null,
+      partnershipInput: { ...input, contentId: "c1" },
+    }
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((update) =>
+      Promise.resolve({ ...record, ...update }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.publish({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    expect(mocks.guardPublish).toHaveBeenCalledWith(
+      expect.objectContaining({ dailyMinor: 2000n }),
     )
   })
 
@@ -1190,5 +1410,48 @@ describe("error contract", () => {
       code: "messagingAdNotPublishable",
       httpStatusCode: 409,
     })
+  })
+})
+
+describe("ad account readiness", () => {
+  const notReady = { code: "adAccountNotReady", httpStatusCode: 422 }
+
+  test("createDraft refuses an account without a payment method before storing or creating anything", async () => {
+    mocks.getAdAccountDetails.mockResolvedValue({
+      accountStatus: 1,
+      hasPaymentMethod: false,
+      userTasks: ["ADVERTISE", "ANALYZE"],
+    })
+
+    await expect(
+      messagingAdCampaignService.createDraft(storedImageCreateInput()),
+    ).rejects.toMatchObject({
+      ...notReady,
+      data: { reason: "noPaymentMethod" },
+    })
+    expect(mocks.getAdAccountDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ adAccountId: "act_9", forceRefresh: true }),
+    )
+    expect(mocks.createOp).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
+  })
+
+  test("retryDraft refuses a disabled account before claiming the operation", async () => {
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseRecord({ integrationMessengerId: "im_1" }),
+    )
+    mocks.getAdAccountDetails.mockResolvedValue({
+      accountStatus: 2,
+      hasPaymentMethod: true,
+    })
+
+    await expect(
+      messagingAdCampaignService.retryDraft({
+        workspaceId: "ws_1",
+        operationId: "op_1",
+      }),
+    ).rejects.toMatchObject({ ...notReady, data: { reason: "disabled" } })
+    expect(mocks.claimForRetry).not.toHaveBeenCalled()
+    expect(mocks.runAction).not.toHaveBeenCalled()
   })
 })

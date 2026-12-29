@@ -1,5 +1,9 @@
 import { z } from "zod"
+import { TiktokAdsException } from "../exception"
 import { getJson } from "../transport"
+
+/** `TiktokAdsException.code` of a report row that is not the documented shape (same as the transport's unexpected body). */
+const UNEXPECTED_ROW_CODE = -1
 
 /**
  * TikTok Marketing API v1.3 reads for the Ads report: the advertiser's
@@ -261,6 +265,184 @@ export async function readReportPage(
         metrics: metricsOf(metrics),
       },
     ]
+  })
+  return {
+    rows,
+    totalPage: data.page_info.total_page,
+    truncated: throttle !== null,
+  }
+}
+
+/**
+ * The time dimension of an insight read, per grain (Supported dimensions,
+ * "Time" group: `stat_time_day`, `stat_time_hour`; docs only, the portal is
+ * script-rendered and not checked on a real account). The ONE place the
+ * field names live. Day values arrive as `YYYY-MM-DD HH:MM:SS`, in the
+ * advertiser's timezone.
+ */
+export const TIKTOK_INSIGHT_TIME_DIMENSION = {
+  daily: "stat_time_day",
+  hourly: "stat_time_hour",
+} as const
+
+export type TiktokInsightGrain = keyof typeof TIKTOK_INSIGHT_TIME_DIMENSION
+
+/** Reach is a unique-people count over the requested range: it has no hourly meaning (docs only), so an hourly read leaves it out. */
+const TIKTOK_INSIGHT_METRICS: Record<
+  TiktokInsightGrain,
+  readonly (typeof TIKTOK_REPORT_METRICS)[number][]
+> = {
+  daily: TIKTOK_REPORT_METRICS,
+  hourly: TIKTOK_REPORT_METRICS.filter((metric) => metric !== "reach"),
+}
+
+/** Every number as TikTok's own decimal text (`-` and absent = null): money is never taken through a float. */
+export type TiktokInsightMetrics = {
+  spend: string | null
+  impressions: string | null
+  reach: string | null
+  clicks: string | null
+  purchases: string | null
+  purchaseValue: string | null
+  comments: string | null
+  directMessageConversations: string | null
+  messagingAppConversations: string | null
+}
+
+export type TiktokInsightRow = {
+  /** The `ad_id` of the row (a creative id for an Upgraded Smart+ ad). */
+  adId: string
+  /** Advertiser-local day, `YYYY-MM-DD`. */
+  localDate: string
+  /** 0-23 for hourly reads, null for daily. */
+  localHour: number | null
+  metrics: TiktokInsightMetrics
+}
+
+export type TiktokInsightRequest = {
+  advertiserId: string
+  grain: TiktokInsightGrain
+  /** `YYYY-MM-DD` in the advertiser's timezone, both included: at most 30 days for daily, ONE day for hourly. */
+  startDate: string
+  endDate: string
+  page: number
+}
+
+export type TiktokInsightPage = {
+  rows: TiktokInsightRow[]
+  totalPage: number
+  /** TikTok sent `X-Tt-Ads-Throttle`: only the newest 20,000 ads were reported. */
+  truncated: boolean
+}
+
+const DECIMAL_TEXT_PATTERN = /^-?\d+(\.\d+)?$/
+const TIME_TEXT_PATTERN = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}):\d{2}:\d{2})?/
+
+const EXPONENT_PATTERN = /e/i
+const TRAILING_ZEROS_PATTERN = /\.?0+$/
+
+/** A metric as exact decimal text: a string stays as sent, a JSON number is its shortest text (never an exponent). */
+function decimalTextOf(value: unknown): string | null {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) {
+      return null
+    }
+    const text = String(value)
+    return EXPONENT_PATTERN.test(text)
+      ? value.toFixed(12).replace(TRAILING_ZEROS_PATTERN, "")
+      : text
+  }
+  if (typeof value !== "string") {
+    return null
+  }
+  const text = value.trim()
+  return DECIMAL_TEXT_PATTERN.test(text) ? text : null
+}
+
+/** The request of one insight page (exported for the tests). */
+export function insightQueryOf(
+  request: TiktokInsightRequest,
+): Record<string, string | number | object> {
+  const level = LEVELS.ad
+  return {
+    advertiser_id: request.advertiserId,
+    service_type: "AUCTION",
+    report_type: "BASIC",
+    data_level: level.dataLevel,
+    dimensions: [level.dimension, TIKTOK_INSIGHT_TIME_DIMENSION[request.grain]],
+    metrics: [...TIKTOK_INSIGHT_METRICS[request.grain]],
+    filtering: [
+      {
+        field_name: level.statusFilter,
+        filter_type: "IN",
+        filter_value: JSON.stringify(["STATUS_ALL"]),
+      },
+    ],
+    start_date: request.startDate,
+    end_date: request.endDate,
+    page: request.page,
+    page_size: TIKTOK_PAGE_SIZE,
+  }
+}
+
+/**
+ * `GET /report/integrated/get/` with a time dimension: one page of ad-level
+ * rows per ad and day (or hour). A row without an ad id or a readable time is
+ * an unexpected body (the read fails), never a dropped row: a page must not
+ * look complete with rows missing.
+ */
+export async function readInsightPage(
+  accessToken: string,
+  request: TiktokInsightRequest,
+): Promise<TiktokInsightPage> {
+  const { data, throttle } = await getJson({
+    endpoint: "report/integrated/get",
+    accessToken,
+    query: insightQueryOf(request),
+    dataSchema: reportDataSchema,
+  })
+  const rows = data.list.map((entry): TiktokInsightRow => {
+    const adId = textOf(entry.dimensions[LEVELS.ad.dimension])
+    const timeText = textOf(
+      entry.dimensions[TIKTOK_INSIGHT_TIME_DIMENSION[request.grain]],
+    )
+    const time = timeText === null ? null : TIME_TEXT_PATTERN.exec(timeText)
+    const localDate = time?.[1]
+    const localHour =
+      request.grain === "hourly" && time?.[2] !== undefined
+        ? Number(time[2])
+        : null
+    if (
+      adId === null ||
+      localDate === undefined ||
+      (request.grain === "hourly" && localHour === null)
+    ) {
+      throw new TiktokAdsException(
+        "TikTok Ads report/integrated/get answered an unexpected body",
+        UNEXPECTED_ROW_CODE,
+      )
+    }
+    const { metrics } = entry
+    return {
+      adId,
+      localDate,
+      localHour,
+      metrics: {
+        spend: decimalTextOf(metrics.spend),
+        impressions: decimalTextOf(metrics.impressions),
+        reach: decimalTextOf(metrics.reach),
+        clicks: decimalTextOf(metrics.clicks),
+        purchases: decimalTextOf(metrics.complete_payment),
+        purchaseValue: decimalTextOf(metrics.total_complete_payment_rate),
+        comments: decimalTextOf(metrics.comments),
+        directMessageConversations: decimalTextOf(
+          metrics.messaging_total_conversation_tiktok_direct_message,
+        ),
+        messagingAppConversations: decimalTextOf(
+          metrics.messaging_total_conversation_instant_messaging_app,
+        ),
+      },
+    }
   })
   return {
     rows,

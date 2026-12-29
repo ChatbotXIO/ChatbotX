@@ -7,8 +7,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import en from "../messages/en.json"
 
 const mocks = vi.hoisted(() => ({
-  details: undefined as { currency: string } | undefined,
+  setQueryData: vi.fn(),
+  details: undefined as
+    | { currency: string; blocker?: string | null }
+    | undefined,
   createPartnershipAd: vi.fn(),
+  recheck: vi.fn(),
+  toastError: vi.fn(),
 }))
 
 const message = (key: string, values?: Record<string, string>) =>
@@ -25,12 +30,20 @@ vi.mock("@tanstack/react-query", () => ({
     options.kind === "details"
       ? { isPending: !mocks.details, data: mocks.details }
       : { isPending: false, data: { data: [] } },
+  useMutation: () => ({ mutate: mocks.recheck, isPending: false }),
+  useQueryClient: () => ({ setQueryData: mocks.setQueryData }),
+}))
+vi.mock("sonner", () => ({
+  toast: { error: mocks.toastError, success: vi.fn() },
 }))
 vi.mock("@/lib/orpc/query", () => ({
   orpc: {
     adsCampaignAPI: {
       listAdAccounts: { queryOptions: () => ({ kind: "accounts" }) },
-      getAdAccountDetails: { queryOptions: () => ({ kind: "details" }) },
+      getAdAccountDetails: {
+        queryOptions: () => ({ kind: "details" }),
+        queryKey: () => ["details"],
+      },
     },
   },
 }))
@@ -298,5 +311,75 @@ describe("PartnershipAdDialog budget decimals", () => {
     )
     expect(document.body.textContent).toContain("Too many decimals for USD.")
     expect(document.body.textContent).not.toContain("English server text")
+  })
+})
+
+describe("PartnershipAdDialog ad account blocker", () => {
+  const createButton = () =>
+    Array.from(document.body.querySelectorAll("button")).find(
+      (button) => button.textContent === en.adsCampaign.partnership.createDraft,
+    ) as HTMLButtonElement
+
+  test("shows the translated reason with a billing link and disables create", () => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    mocks.details = { currency: "USD", blocker: "noPaymentMethod" }
+    render()
+
+    expect(document.body.textContent).toContain(
+      message("adsCampaign.accountBlocker.noPaymentMethod"),
+    )
+    expect(
+      document.body.querySelector<HTMLAnchorElement>(
+        'a[href="https://business.facebook.com/billing_hub"]',
+      ),
+    ).not.toBeNull()
+    expect(createButton().disabled).toBe(true)
+  })
+
+  test("a blocker fixed in Meta's account page has no billing link", () => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    mocks.details = { currency: "USD", blocker: "disabled" }
+    render()
+
+    expect(document.body.textContent).toContain(
+      message("adsCampaign.accountBlocker.disabled"),
+    )
+    expect(document.body.querySelector('a[href*="billing_hub"]')).toBeNull()
+  })
+
+  test("shows no alert and allows create when nothing blocks the account", () => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+    mocks.details = { currency: "USD", blocker: null }
+    render()
+
+    expect(document.body.querySelector('[data-slot="alert"]')).toBeNull()
+    expect(createButton().disabled).toBe(false)
+  })
+
+  test("a late adAccountNotReady from the server is shown translated, kept on screen, and the account is read again", async () => {
+    window.sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...saved, dailyBudgetAmount: 10 }),
+    )
+    mocks.details = { currency: "USD", blocker: null }
+    mocks.createPartnershipAd.mockRejectedValue(
+      new ORPCError("adAccountNotReady", {
+        status: 422,
+        message: "English server text",
+        data: { reason: "unsettled" },
+      }),
+    )
+    render()
+    await submit()
+
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      message("adsCampaign.accountBlocker.unsettled"),
+    )
+    const [, update] = mocks.setQueryData.mock.calls[0] ?? []
+    expect(update({ currency: "USD", blocker: null })).toEqual({
+      currency: "USD",
+      blocker: "unsettled",
+    })
+    expect(mocks.recheck).toHaveBeenCalled()
   })
 })

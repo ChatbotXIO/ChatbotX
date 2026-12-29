@@ -24,6 +24,13 @@ import { logger } from "../logger"
 
 const PER_SECOND_LIMIT = 10
 const PER_MINUTE_LIMIT = 600
+/** Endpoints with their own, lower limits (the copy task create call: 1 a second and 30 a minute per app; its check: 2 and 60; docs). */
+const ENDPOINT_LIMITS: Readonly<
+  Record<string, { perSecond: number; perMinute: number } | undefined>
+> = {
+  "campaign/copy/task/create": { perSecond: 1, perMinute: 30 },
+  "campaign/copy/task/check": { perSecond: 2, perMinute: 60 },
+}
 const SECOND_MS = 1000
 const MINUTE_MS = 60 * SECOND_MS
 /** A full second waits this many times at most before the request is refused. */
@@ -96,6 +103,9 @@ async function countRequest(
   target: TiktokRequestTarget,
   clock: () => number,
 ): Promise<TiktokRequestCharge> {
+  const limits = ENDPOINT_LIMITS[target.endpoint]
+  const perMinuteLimit = limits?.perMinute ?? PER_MINUTE_LIMIT
+  const perSecondLimit = limits?.perSecond ?? PER_SECOND_LIMIT
   for (let attempt = 0; attempt <= MAX_SECOND_WAITS; attempt += 1) {
     const now = clock()
     const minute = minuteKey(
@@ -104,7 +114,7 @@ async function countRequest(
       Math.floor(now / MINUTE_MS),
     )
     const inMinute = await distributedStore.incrWithWindow(minute, 2 * 60)
-    if (inMinute > PER_MINUTE_LIMIT) {
+    if (inMinute > perMinuteLimit) {
       await distributedStore.incrementCounter(minute, -1)
       return {
         allowed: false,
@@ -121,7 +131,7 @@ async function countRequest(
       Math.floor(now / SECOND_MS),
     )
     const inSecond = await distributedStore.incrWithWindow(second, 5)
-    if (inSecond <= PER_SECOND_LIMIT) {
+    if (inSecond <= perSecondLimit) {
       return { allowed: true }
     }
     await distributedStore.incrementCounter(second, -1)

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import {
+  boolean,
   foreignKey,
   index,
   integer,
@@ -10,6 +11,11 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
+import {
+  buildAdBillingHoldCondition,
+  buildAdBillingUnknownCondition,
+  META_AD_BILLING_STATUSES,
+} from "../partials/ads-attention"
 import {
   type AdvertisingAccessStatus,
   type AdvertisingAccountLifecycle,
@@ -269,6 +275,11 @@ const entityColumns = () => ({
   lastSeenGeneration: integer().notNull().default(0),
   firstMissedAt: timestampColumn(),
   tombstonedAt: timestampColumn(),
+  // When the stored values of the fields a mutation result may write (name, statuses, budget,
+  // spend cap, schedule, bid) were observed on the network: the start of the sync pass that
+  // read them, or the read-back of a write. `lastSeenAt` cannot do this, it is stamped when a
+  // pass is applied, after its read. Null = never fenced (older rows).
+  observedAt: timestampColumn(),
 })
 
 const budgetColumns = () => ({
@@ -291,6 +302,13 @@ export const advertisingCampaignModel = pgTable(
     ...budgetColumns(),
     startAt: timestampColumn(),
     endAt: timestampColumn(),
+    // Meta campaign bid strategy (with campaign budget optimization).
+    bidStrategy: text(),
+    // Google budget identity: the budget's id, whether it is explicitly shared and how
+    // many campaigns use it. Null = not read, never a made-up false or 0.
+    budgetKey: text(),
+    isBudgetShared: boolean(),
+    budgetReferenceCount: integer(),
   },
   (table) => [
     foreignKey({
@@ -338,6 +356,8 @@ export const advertisingAdSetModel = pgTable(
     // Kept as the network gave it, so a child can be matched before its parent row exists.
     campaignKey: text().notNull(),
     bidStrategy: text(),
+    // Meta bid cap or target cost, account currency, major units.
+    bidAmount: adsDecimal(),
     billingEvent: text(),
     optimizationGoal: text(),
     ...entityColumns(),
@@ -473,6 +493,21 @@ export const advertisingAdModel = pgTable(
       .where(
         sql`${table.status} IN ('rejected', 'withIssues') AND ${table.tombstonedAt} IS NULL`,
       ),
+    // The inventory's billing coverage (Stage 2 PR 2): a live Meta ad waiting for billing, and one of a status the
+    // rules do not know. Usually empty, so the check after each pass is an index probe, not a scan of the account.
+    // A network that gains an ad billing signal in `AD_BILLING_STATUSES` adds its own pair.
+    index("AdvertisingAd_meta_billing_hold_idx")
+      .on(table.advertisingAccountId)
+      .where(
+        sql.raw(buildAdBillingHoldCondition("meta", META_AD_BILLING_STATUSES)),
+      ),
+    index("AdvertisingAd_meta_billing_unknown_idx")
+      .on(table.advertisingAccountId)
+      .where(
+        sql.raw(
+          buildAdBillingUnknownCondition("meta", META_AD_BILLING_STATUSES),
+        ),
+      ),
   ],
 )
 
@@ -494,6 +529,9 @@ export const advertisingSyncStateModel = pgTable(
     queueToken: text(),
     // When a queued pass is taken as lost (its job vanished) and queued again with the same token.
     queueExpiresAt: timestampColumn(),
+    // When the row became queued; kept across redrives of a lost job (unlike `queueExpiresAt`),
+    // cleared by a claim: a pass queued for long is stranded work (no worker takes it).
+    queuedSince: timestampColumn(),
     claimToken: text(),
     lastHeartbeatAt: timestampColumn(),
     attempts: integer().notNull().default(0),
@@ -507,6 +545,12 @@ export const advertisingSyncStateModel = pgTable(
     // Why the last pass was postponed (`lastErrorCategory` = throttled): our budget, the
     // network's throttle or our unreachable budget store. Null otherwise.
     waitReason: text().$type<AdvertisingSyncWaitReason>(),
+    // Failure evidence kept until a pass reads the account again (genuine recovery, recorded as
+    // `AdsAttentionAccount.lastReadRevision`): a failed pass or a stalled worker sets it BEFORE the
+    // scheduler queues the account again, so a requeue or a later throttle never erases it.
+    // `failureReasonCode` is the category, or `stalled`.
+    failingSince: timestampColumn(),
+    failureReasonCode: text(),
     currentGeneration: integer().notNull().default(0),
     // Objects the last complete pass saw (campaigns + ad sets + ads).
     lastObjectCount: integer(),
@@ -592,5 +636,71 @@ export const advertisingSyncJobModel = pgTable(
     index("AdvertisingSyncJob_open_idx")
       .on(table.workspaceId, table.advertisingAccountId)
       .where(sql`${table.status} IN ('queued', 'running')`),
+  ],
+)
+
+/**
+ * Google `change_status` accelerator, one row per Google ad account. It polls
+ * which campaigns, ad groups, ads and budgets changed and hands them to a
+ * targeted inventory re-read; the scheduled inventory pass stays the safety
+ * net. Same claim shape as `AdvertisingSyncState`; derived data, never copied
+ * by templates.
+ */
+export const advertisingChangeFeedModel = pgTable(
+  "AdvertisingChangeFeed",
+  {
+    ...sharedColumns,
+    workspaceId: workspaceColumn(),
+    advertisingAccountId: bigintAsString().notNull(),
+    status: advertisingSyncStatus().notNull().default("idle"),
+    queueToken: text(),
+    queueExpiresAt: timestampColumn(),
+    claimToken: text(),
+    lastHeartbeatAt: timestampColumn(),
+    attempts: integer().notNull().default(0),
+    nextPollAt: timestampColumn(),
+    // End (UTC, exclusive) of the last window whose changes are all applied or covered by a reconcile request.
+    completedThrough: timestampColumn().notNull(),
+    lastPolledAt: timestampColumn(),
+    // The last poll that found a change.
+    lastChangeAt: timestampColumn(),
+    // Minutes between polls; doubles after an empty poll, resets after a change.
+    pollIntervalMinutes: integer().notNull().default(10),
+    lastErrorCategory: text().$type<AdvertisingSyncErrorCategory>(),
+    waitReason: text().$type<AdvertisingSyncWaitReason>(),
+    // A window could not be applied exactly (cut list, unresolved parent): a COMPLETE
+    // inventory pass whose generation is above this value covers it. Null = nothing outstanding.
+    reconcileAfterGeneration: integer(),
+  },
+  (table) => [
+    foreignKey({
+      name: "AdvertisingChangeFeed_account_fkey",
+      columns: [table.workspaceId, table.advertisingAccountId],
+      foreignColumns: [
+        advertisingAccountModel.workspaceId,
+        advertisingAccountModel.id,
+      ],
+    })
+      .onDelete("cascade")
+      .onUpdate("cascade"),
+    uniqueIndex("AdvertisingChangeFeed_account_key").on(
+      table.advertisingAccountId,
+    ),
+    index("AdvertisingChangeFeed_workspaceId_account_idx").on(
+      table.workspaceId,
+      table.advertisingAccountId,
+    ),
+    // The scanner's due predicate: a waiting row past its time.
+    index("AdvertisingChangeFeed_due_idx")
+      .on(table.nextPollAt, table.id)
+      .where(sql`${table.status} = 'idle'`),
+    // A queued poll whose job was lost.
+    index("AdvertisingChangeFeed_queued_idx")
+      .on(table.queueExpiresAt, table.id)
+      .where(sql`${table.status} = 'queued'`),
+    // A running poll whose worker stopped heartbeating.
+    index("AdvertisingChangeFeed_stalled_idx")
+      .on(table.lastHeartbeatAt, table.id)
+      .where(sql`${table.status} = 'running'`),
   ],
 )

@@ -1,7 +1,7 @@
 import {
   WEBHOOK_DELIVERY_EVENT_TYPE_BY_MESSAGE_EVENT,
   type WebhookMessageEvent,
-  webhookDeliveryEventTypes,
+  webhookMessageDeliveryEventTypes,
 } from "@chatbotx.io/database/partials"
 import { UNKNOWN_ERROR } from "@chatbotx.io/sdk"
 import { z } from "zod"
@@ -34,7 +34,7 @@ const errorSchema = z.object({
 })
 
 export const messageEventPayloadSchema = z.object({
-  event: webhookDeliveryEventTypes,
+  event: webhookMessageDeliveryEventTypes,
   event_id: z.string(),
   occurred_at: z.string(),
   workspace_id: z.string(),

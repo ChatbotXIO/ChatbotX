@@ -1,6 +1,8 @@
 "use client"
 
 import type {
+  AdInsightProvenance,
+  InsightProvenance,
   ReadyAdPerformanceReport,
   ReportWarning,
 } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
@@ -13,6 +15,7 @@ import { buildMessagingAdsToolPath } from "@/features/ads-campaign/lib/tool-path
 import type { FacebookAdsReturnTarget } from "@/features/ads-connect/lib/return-target"
 import { useConnectMeta } from "@/features/integration-facebook-ads/hooks/use-connect-meta"
 import { minutesOf } from "../lib/report-outcome"
+import { formatUpdatedAt, updatedAtOf } from "../lib/updated-at"
 
 /** The notice of each reason a stale snapshot can be served; `someSourcesNeedReconnect` has its own alert. */
 const STALE_NOTICE_KEYS = {
@@ -66,6 +69,54 @@ export function AdsStaleNotice({
   )
 }
 
+/**
+ * What the stored copy says about itself: late when the sync is behind (with
+ * when the numbers are from), and reach that could not be read now. Never
+ * replaces the numbers.
+ */
+export function AdsInsightsNotice({
+  report,
+}: {
+  report: {
+    dataAsOf: number
+    insights: InsightProvenance | AdInsightProvenance
+  }
+}) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const { insights } = report
+  const updatedAt = updatedAtOf(report)
+  const isReachUnavailable =
+    "reach" in insights && insights.reach?.source === "unavailable"
+  if (!(insights.isDelayed || isReachUnavailable)) {
+    return null
+  }
+  return (
+    <>
+      {insights.isDelayed ? (
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertDescription>
+            {updatedAt === null
+              ? t("ads.overview.warnings.insightsDelayedUnknown")
+              : t("ads.overview.warnings.insightsDelayed", {
+                  time: formatUpdatedAt(locale, updatedAt),
+                })}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {isReachUnavailable ? (
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertDescription>
+            {t("ads.overview.warnings.reachUnavailable")}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+    </>
+  )
+}
+
 /** Degraded-but-usable data: stale numbers (Facebook throttling or unavailable, a spent report budget) and connections that need reconnecting. Never replaces the numbers. */
 export function AdsReportWarnings({
   canManage,
@@ -104,6 +155,7 @@ export function AdsReportWarnings({
         isStale={report.isStale}
         warnings={report.warnings}
       />
+      <AdsInsightsNotice report={report} />
       {needsReconnect.length > 0 ? (
         <Alert variant="warning">
           <TriangleAlertIcon />

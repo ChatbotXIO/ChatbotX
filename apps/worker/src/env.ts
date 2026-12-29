@@ -338,6 +338,8 @@ export const env = createEnv({
       .default(100),
     // Ad inventory sync: provider reads paced by the admission layer; a few at once is enough.
     ADS_SYNC_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
+    // Ad creates: vendor sends are paced by the ledger and the networks' own limits; a few at once is enough.
+    ADS_CREATE_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
     PROFILE_SNAPSHOT_JOBS_PER_SECOND: z.coerce
       .number()
       .int()

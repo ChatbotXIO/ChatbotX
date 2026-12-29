@@ -4095,10 +4095,212 @@
       "trackingLinks": "Seurantalinkit"
     },
     "soon": {
-      "campaigns": "Näe kampanjat, mainosryhmät ja mainokset yhdessä paikassa; kytke ne päälle tai pois ja muokkaa budjetteja ja aikatauluja.",
       "creatives": "Kuvien, videoiden ja mainosmateriaalien kirjasto, jossa on esikatselu jokaiselle sijoittelulle.",
       "audiences": "Hallinnoi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
       "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
+    },
+    "campaigns": {
+      "tabsLabel": "Mainosten osiot",
+      "search": "Hae nimellä tai tunnuksella",
+      "caption": "Kampanjat, mainosjoukot ja mainokset",
+      "filters": {
+        "account": "Mainostili",
+        "allAccounts": "Kaikki mainostilit",
+        "status": "Tila"
+      },
+      "status": {
+        "unlisted": "Ei enää luettelossa"
+      },
+      "unlistedHint": "Mainosverkosto ei enää listaa tätä viimeisimmän synkronointimme jälkeen. Se on voitu arkistoida tai poistaa siellä.",
+      "cell": {
+        "noneOrNotReported": "Ei asetettu, tai mainosverkosto ei ilmoittanut sitä viimeisimmässä synkronoinnissa.",
+        "perDay": "{amount} / päivä",
+        "total": "{amount} yhteensä",
+        "shared": "Jaettu budjetti",
+        "sharedBy": "{count, plural, one {Jaettu # kampanjan kanssa} other {Jaettu # kampanjan kanssa}}",
+        "noEnd": "Ei päättymispäivää",
+        "until": "Asti {date}",
+        "other": "Muu"
+      },
+      "column": {
+        "name": "Nimi",
+        "status": "Tila",
+        "budget": "Budjetti",
+        "spendCap": "Kulutusraja",
+        "schedule": "Aikataulu",
+        "bid": "Tarjous",
+        "review": "Tarkistus",
+        "lastSynced": "Viimeksi synkronoitu"
+      },
+      "row": {
+        "expand": "Näytä kohteen {name} sisältö",
+        "collapse": "Piilota kohteen {name} sisältö",
+        "accessLost": "käyttöoikeus menetetty",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Tätä ei voitu ladata.",
+        "showMore": "Näytä lisää ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Luetteloa ei voitu ladata",
+        "body": "Tarkista yhteytesi ja yritä uudelleen."
+      },
+      "firstSync": {
+        "title": "Kopioimme mainoksiasi",
+        "body": "Mainostiliesi ensimmäinen synkronointi ei ole vielä valmis. Kampanjat, mainosjoukot ja mainokset näkyvät tässä, kun se on valmis."
+      },
+      "empty": {
+        "title": "Ei vielä kampanjoita",
+        "body": "Yhdistä mainostili, niin sen kampanjat, mainosjoukot ja mainokset näkyvät tässä ensimmäisen synkronoinnin jälkeen.",
+        "action": "Avaa yhteydet"
+      },
+      "attention": "Joitakin mainostilejä ei ole synkronoitu kokonaan, joten tämä luettelo voi olla vanhentunut tai puutteellinen.",
+      "attentionLink": "Katso synkronoinnin tila",
+      "insideNote": "Rivin avaaminen näyttää kaiken sen sisällä, ylläolevista suodattimista riippumatta.",
+      "review": {
+        "approved": "Hyväksytty",
+        "inReview": "Tarkistettavana",
+        "rejected": "Hylätty",
+        "limited": "Hyväksytty rajoituksin"
+      },
+      "bid": {
+        "lowestCost": "Alhaisin hinta",
+        "bidCap": "Tarjousraja",
+        "costCap": "Kustannusraja",
+        "minRoas": "Vähimmäis-ROAS"
+      },
+      "views": {
+        "trigger": "Näkymät",
+        "save": "Tallenna nykyinen näkymä…",
+        "shared": "Jaetut näkymät",
+        "personal": "Omat näkymäni",
+        "showMore": "Näytä lisää ({shown} / {total})",
+        "loadError": "Näkymiä ei voitu ladata. Yritä uudelleen.",
+        "saved": "Näkymä tallennettu",
+        "renamed": "Näkymä nimetty uudelleen",
+        "updated": "Näkymä päivitetty nykyisillä asetuksilla",
+        "deleted": "Näkymä poistettu",
+        "ignored": "“{name}” avattiin, mutta osa siitä ei enää päde, ja sitä muutettiin: {parts}.",
+        "accountGone": "Mainostili {account} ei ole enää luettelossa (yhteys katkaistu, ei valittu tai piilotettu). Mikään ei täsmää, ennen kuin vaihdat suodattimen.",
+        "part": {
+          "level": "taso",
+          "network": "verkosto",
+          "adAccountId": "mainostili",
+          "status": "tila",
+          "q": "haku",
+          "sort": "lajittelu",
+          "direction": "lajittelusuunta",
+          "columns": "sarakkeet"
+        },
+        "columns": {
+          "trigger": "Sarakkeet",
+          "label": "Näytettävät sarakkeet"
+        },
+        "dialog": {
+          "saveTitle": "Tallenna nykyinen näkymä",
+          "editTitle": "Muokkaa näkymää",
+          "description": "Näkymä muistaa nykyisen tason, suodattimet, lajittelun ja sarakkeet.",
+          "shared": "Jaa kaikille, jotka näkevät Mainonnan",
+          "sharedHint": "Mainontaa hallinnoivat jäsenet voivat sitten nimetä sen uudelleen, päivittää sen tai poistaa sen.",
+          "personalHint": "Vain sinä näet tämän näkymän."
+        },
+        "manage": {
+          "open": "Hallitse näkymiä…",
+          "title": "Hallitse näkymiä",
+          "description": "Nimeä uudelleen, päivitä tai poista omat näkymäsi ja jaetut näkymät, joita saat muuttaa.",
+          "rename": "Muokkaa",
+          "update": "Käytä nykyisiä asetuksia",
+          "readOnly": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa tätä näkymää.",
+          "sharedBadge": "Jaettu",
+          "personalBadge": "Henkilökohtainen"
+        },
+        "delete": {
+          "title": "Poistetaanko “{name}”?",
+          "bodyShared": "Se katoaa kaikilta, jotka näkevät Mainonnan.",
+          "bodyPersonal": "Näkymä poistetaan. Ruudulla oleva luettelo pysyy ennallaan."
+        },
+        "errors": {
+          "nameTaken": "Tässä luettelossa on jo näkymä tällä nimellä.",
+          "manageRequired": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa jaettua näkymää.",
+          "changed": "Joku muutti tätä näkymää sillä välin. Luettelo ladattiin uudelleen: tarkista ja yritä uudelleen.",
+          "notFound": "Tätä näkymää ei enää ole.",
+          "generic": "Näkymää ei voitu tallentaa. Yritä uudelleen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Miksi se ei ole käynnissä?",
+      "triggerAria": "Miksi {name} ei ole käynnissä?",
+      "title": "Miksi tämä ei ole käynnissä?",
+      "loading": "Ladataan syitä",
+      "listLabel": "Syyt, tärkeimmät ensin",
+      "error": {
+        "title": "Syitä ei voitu ladata",
+        "body": "Jokin meni pieleen. Yritä uudelleen."
+      },
+      "verdict": {
+        "notDelivering": "Sitä ei näytetä. Tämän löysimme:",
+        "noReasonFound": "Mikään tallentamamme ei estä sitä, joten se voi olla käynnissä. Jos ei, tarkista mainoshallinnasta."
+      },
+      "asOf": "Perustuu mainostilisi viimeisimpään synkronointiin, {date}. Verkolta ei pyydetä nyt mitään.",
+      "neverSynced": "Ei vielä synkronoitu.",
+      "severity": {
+        "blocking": "Estää näyttämisen",
+        "warning": "Voi vaikuttaa näyttämiseen",
+        "info": "Huomautus"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanja: {name}} other {Kampanja}}",
+        "adSet": "{hasName, select, yes {Mainosjoukko: {name}} other {Mainosjoukko}}",
+        "adGroup": "{hasName, select, yes {Mainosryhmä: {name}} other {Mainosryhmä}}",
+        "ad": "{hasName, select, yes {Mainos: {name}} other {Mainos}}",
+        "account": "{hasName, select, yes {Mainostili: {name}} other {Mainostili}}"
+      },
+      "detail": {
+        "notStarted": "Alkaa {date}",
+        "ended": "Päättyi {date}"
+      },
+      "reason": {
+        "deleted": "Poistettu",
+        "archived": "Arkistoitu",
+        "unlisted": "Verkko ei enää listaa sitä",
+        "switchedOff": "Poissa päältä",
+        "pausedAbove": "Sen yläpuolinen kampanja tai mainosjoukko on kytketty pois",
+        "childrenOff": "Kaikki sen sisällä on pois päältä",
+        "rejected": "Hylätty tarkistuksessa",
+        "inReview": "Tarkistettavana",
+        "partlyApproved": "Hyväksytty vain osittain",
+        "hasIssues": "Verkko ilmoittaa ongelmasta",
+        "billingInfoMissing": "Laskutustiedot puuttuvat",
+        "accountDisabled": "Mainostili on poistettu käytöstä",
+        "accountClosed": "Mainostili on suljettu",
+        "accessLost": "Menetimme pääsyn mainostiliin",
+        "balanceTooLow": "Mainostilin saldo on liian pieni",
+        "notStarted": "Ei ole vielä alkanut",
+        "ended": "Päättynyt",
+        "budgetUsedUp": "Budjetti on käytetty loppuun",
+        "learning": "Oppimisvaiheessa",
+        "budgetLimited": "Budjetti rajoittaa näyttökertoja",
+        "syncStale": "Kopiomme voi olla vanhentunut",
+        "noStoredDetail": "Verkko ilmoittaa tilan, jota emme voi selittää tässä"
+      },
+      "action": {
+        "switchOn": "Kytke se takaisin päälle, kun haluat sen olevan käynnissä.",
+        "fixReview": "Avaa se mainoshallinnassa, lue tarkistuksen syy, muokkaa sitä ja lähetä se uudelleen tarkistettavaksi.",
+        "waitReview": "Odota, että verkko saa tarkistuksen valmiiksi.",
+        "details": "Avaa se mainoshallinnassa nähdäksesi, mitä verkko ilmoittaa.",
+        "billing": "Lisää maksutapa mainoshallinnassa.",
+        "account": "Ota yhteys verkon tukeen tai käytä toista mainostiliä.",
+        "balance": "Lisää varoja mainostilille.",
+        "reconnect": "Yhdistä mainostili uudelleen kohdassa Yhteydet.",
+        "schedule": "Muuta aikataulua mainoshallinnassa, jos sen pitää olla käynnissä nyt.",
+        "budget": "Nosta budjettia tai odota seuraavaa jaksoa.",
+        "deleted": "Se ei voi enää olla käynnissä. Luo uusi, jos tarvitset sitä yhä.",
+        "archived": "Palauta se mainoshallinnassa, jotta se on taas käynnissä.",
+        "unlisted": "Tarkista mainoshallinnasta: se voi olla arkistoitu tai poistettu.",
+        "learning": "Vältä isoja muutoksia sen oppiessa.",
+        "sync": "Synkronoi mainostili uudelleen ja katso sitten uudelleen."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",
@@ -4212,7 +4414,10 @@
         "throttled": "Facebook rajoittaa pääsyä tähän mainostiliin. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
         "providerUnavailable": "Facebookiin ei saatu yhteyttä. Näytetään tiedot ajalta {time}; ne päivittyvät, kun Facebook on taas käytettävissä.",
         "rateLimited": "Tälle työtilalle on pyydetty liian monta raporttia. Näytetään tiedot ajalta {time}; ne päivittyvät noin {minutes} minuutin kuluttua.",
-        "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana."
+        "someSourcesNeedReconnect": "{source} täytyy yhdistää uudelleen. Mainostilejä, joita vain tämä yhteys voi lukea, ei ole mukana.",
+        "insightsDelayed": "Nämä luvut päivitettiin viimeksi klo {time}. Synkronointi on myöhässä, joten viimeisimmät päivät voivat muuttua.",
+        "insightsDelayedUnknown": "Nämä luvut voivat vielä muuttua: viimeisiä viikkoja ei ole vielä luettu kokonaan uudelleen verkosta.",
+        "reachUnavailable": "Tavoittavuutta ja esiintymistiheyttä ei voitu lukea juuri nyt. Muut luvut eivät ole vaikutuksen alaisia."
       },
       "states": {
         "notConnected": {
@@ -4819,7 +5024,11 @@
         "providerRejected": "verkosto hylkäsi muutoksen",
         "providerUnavailable": "verkosto ei vastaa",
         "writeUnconfirmed": "verkosto ei vahvistanut muutosta",
-        "readBackFailed": "uutta tilaa ei voitu tarkistaa"
+        "readBackFailed": "uutta tilaa ei voitu tarkistaa",
+        "confirmSpendRequired": "Tämä käynnistäisi tavallista paljon enemmän päivittäistä kulutusta, joten sitä ei käynnistetty. Vahvista ensin kulutus.",
+        "aboveMaximum": "Käynnistäminen ylittäisi työtilasi salliman päiväkohtaisen rajan, joten sitä ei käynnistetty.",
+        "maximumUnverifiable": "Emme voi tietää, pysyykö tämä työtilasi päiväkohtaisen rajan sisällä, joten sitä ei käynnistetty.",
+        "approvalRequired": "tarvitsee toisen henkilön hyväksynnän"
       },
       "bulk": {
         "label": "Valitut rivit",
@@ -4840,7 +5049,176 @@
         "title": "Parannettavaa",
         "openInNetwork": "Avaa mainosverkostossa",
         "source": "Neuvot tulevat mainosverkostolta, eivät meiltä.",
-        "noText": "Mainosverkosto ei lähettänyt tälle suositukselle kuvausta."
+        "noText": "Mainosverkosto ei lähettänyt tälle suositukselle kuvausta.",
+        "hide": "Piilota",
+        "restore": "Näytä uudelleen",
+        "hideFailed": "Tallennus epäonnistui. Yritä uudelleen.",
+        "hiddenTitle": "{count, plural, one {Piilotettu vinkki (#)} other {Piilotetut vinkit (#)}}",
+        "labelHidden": "{count, plural, one {Piilotettu vinkki} other {Piilotetut vinkit (#)}}",
+        "openHidden": "Piilotetut vinkit: {name} ({count})"
+      },
+      "bulkEdit": {
+        "action": "Muokkaa",
+        "title": "Muokkaa {count, plural, one {# kohdetta} other {# kohdetta}}",
+        "description": "Jokainen muutos tarkistetaan ensin mainosverkostossa. Mitään ei lähetetä ennen kuin otat muutokset käyttöön.",
+        "operation": "Mitä muutetaan",
+        "renameOp": "Nimeä uudelleen",
+        "findReplaceOp": "Etsi ja korvaa nimissä",
+        "budgetOp": "Aseta budjetti",
+        "percentOp": "Muuta budjettia prosentilla",
+        "startOp": "Siirrä alkamisaikaa",
+        "endOp": "Siirrä päättymisaikaa",
+        "template": "Uusi nimi. Kirjoita {token} siihen kohtaan, johon nykyinen nimi tulee.",
+        "find": "Etsi",
+        "replace": "Korvaa tekstillä",
+        "amount": "Uusi budjetti kunkin mainostilin valuutassa",
+        "percent": "Prosentti, väliltä -90–1000",
+        "days": "Päivää",
+        "hours": "Tuntia",
+        "shiftHint": "Käytä negatiivista lukua siirtääksesi aiemmaksi.",
+        "check": "Tarkista",
+        "columnName": "Nimi",
+        "columnNow": "Nyt",
+        "columnNew": "Uusi",
+        "columnNote": "Huomautus",
+        "unchanged": "Arvo on jo tämä",
+        "ready": "{count, plural, one {# muutos on valmis otettavaksi käyttöön.} other {# muutosta on valmiina otettavaksi käyttöön.}}",
+        "skipped": "{count, plural, one {# rivi jätetään pois.} other {# riviä jätetään pois.}}",
+        "notMeta": "{count, plural, one {# valittu rivi ei ole Metassa ja jätetään pois.} other {# valittua riviä ei ole Metassa ja ne jätetään pois.}}",
+        "confirmSpend": "Joillakin riveillä kulut nousevat paljon nykyistä korkeammiksi. Vahvistan ne.",
+        "nothing": "Mitään näistä riveistä ei voi muuttaa. Katso huomautukset.",
+        "apply": "Ota käyttöön {count, plural, one {# muutos} other {# muutosta}}",
+        "back": "Takaisin",
+        "close": "Sulje",
+        "saved": "{count, plural, one {# muutos tallennettiin.} other {# muutosta tallennettiin.}}",
+        "notSaved": "{count, plural, one {# riviä ei muutettu.} other {# riviä ei muutettu.}}",
+        "columnResult": "Tulos",
+        "unverified": "{count, plural, one {# rivi on voinut muuttua tai ei: tarkista se Mainoshallinnasta ennen uutta yritystä.} other {# riviä on voinut muuttua tai ei: tarkista ne Mainoshallinnasta ennen uutta yritystä.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "Pyyntö epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
+      "menu": {
+        "budget": "Muuta budjettia",
+        "spendCap": "Kulutusraja",
+        "history": "Historia",
+        "bid": "Muuta tarjousta",
+        "startTime": "Muuta aloitusaikaa",
+        "endTime": "Muuta lopetusaikaa"
+      },
+      "rename": {
+        "aria": "Nimeä {name} uudelleen",
+        "label": "Uusi nimi kohteelle {name}",
+        "save": "Tallenna nimi",
+        "cancel": "Peruuta",
+        "empty": "Anna nimi."
+      },
+      "dialog": {
+        "budgetTitle": "Muuta budjettia",
+        "spendCapTitle": "Kulutusraja",
+        "description": "{name} · {account}",
+        "currentBudget": "Nykyinen budjetti: {amount} {period}",
+        "currentCap": "Nykyinen kulutusraja: {amount}",
+        "noCap": "Ei rajaa",
+        "daily": "päivässä",
+        "lifetime": "yhteensä",
+        "newAmount": "Uusi summa ({currency})",
+        "decimalsHint": "Sallittujen desimaalien määrä: {decimals}.",
+        "invalidInput": "Anna tavallinen luku, esimerkiksi 50 tai 12.50.",
+        "check": "Tarkista",
+        "setCap": "Aseta raja",
+        "removeCap": "Poista raja",
+        "back": "Takaisin",
+        "apply": "Ota käyttöön",
+        "close": "Sulje",
+        "tryAgain": "Yritä uudelleen",
+        "summaryBudget": "Budjetti ({period}): {current} → {target}",
+        "summaryCap": "Kulutusraja: {current} → {target}",
+        "summaryRemove": "Kulutusraja: {current} → ei rajaa",
+        "typeToConfirm": "Vahvista kirjoittamalla {amount}",
+        "bidTitle": "Muuta tarjousta",
+        "currentBid": "Nykyinen tarjous: {amount}",
+        "summaryBid": "Tarjous: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "Tämä on selvästi nykyistä budjettia suurempi.",
+        "overRatioOfDayAgo": "Tämä on selvästi suurempi kuin budjetti 24 tuntia sitten.",
+        "capRemoved": "Ilman rajaa kampanja voi kuluttaa rajattomasti.",
+        "bidOverRatio": "Tämä on selvästi nykyistä tarjousta suurempi.",
+        "bidOverRatioOfDayAgo": "Tämä on selvästi suurempi kuin tarjous 24 tuntia sitten."
+      },
+      "result": {
+        "updated": "Tallennettu.",
+        "unchanged": "Mikään ei muuttunut: arvo on jo tämä.",
+        "accepted": "Mainosverkosto hyväksyi muutoksen. Se tulee voimaan {when}."
+      },
+      "code": {
+        "invalidId": "Tämä kohteen tunnus ei kelpaa.",
+        "notFound": "Kohdetta ei löytynyt yhdistetyistä mainostileistäsi.",
+        "notConnected": "Mainosverkostoa ei ole yhdistetty.",
+        "notSupported": "Tämä verkosto ei vielä tue tätä muutosta.",
+        "inventoryUnavailable": "Mainostiliä ei voitu lukea juuri nyt. Yritä hetken kuluttua uudelleen.",
+        "tooSoon": "Sitä muutettiin hetki sitten. Yritä uudelleen {seconds} sekunnin kuluttua.",
+        "throttled": "Mainosverkosto rajoittaa pääsyä. Yritä myöhemmin uudelleen.",
+        "permissionMissing": "Yhteydeltäsi puuttuu oikeus tämän muuttamiseen. Yhdistä uudelleen ja salli se.",
+        "reconnectRequired": "Yhdistä mainosverkosto uudelleen ja yritä sitten uudelleen.",
+        "providerRejected": "Mainosverkosto hylkäsi muutoksen.",
+        "providerUnavailable": "Mainosverkosto ei vastaa. Yritä myöhemmin uudelleen.",
+        "writeUnconfirmed": "Mainosverkosto ei vahvistanut muutosta.",
+        "readBackFailed": "Muutos lähetettiin, mutta uutta arvoa ei voitu tarkistaa.",
+        "previewRequired": "Tarkista muutos ensin.",
+        "stale": "Se muuttui sillä välin muualla. Lataa sivu uudelleen ja yritä uudelleen.",
+        "confirmSpendRequired": "Vahvista muutos kirjoittamalla uusi summa.",
+        "aboveMaximum": "Tämä ylittää suurimman työtilasi salliman budjetin.",
+        "maximumUnverifiable": "Emme voi tietää, pysyykö tämä työtilasi sallimassa suurimmassa budjetissa, joten sitä ei lähetetty.",
+        "belowSpendFloor": "Budjetti ei voi olla alle {minimum}: verkosto vaatii vähintään 110 % jo kulutetusta summasta.",
+        "invalidAmount": "Tämä summa ei kelpaa valuutalle: käytä tavallista lukua, jossa on enintään {decimals} desimaalia.",
+        "budgetOnCampaign": "Budjetti on asetettu kampanjassa: muuta sitä siellä.",
+        "budgetOnAdSets": "Budjetti on asetettu mainosjoukoissa: muuta sitä siellä.",
+        "scheduleInPast": "Valitse ajankohta tulevaisuudesta.",
+        "scheduleOrder": "Lopetuksen on oltava aloituksen jälkeen.",
+        "alreadyStarted": "Tämä mainosjoukko on jo alkanut, joten sen aloitusaikaa ei voi enää muuttaa.",
+        "bidNotApplicable": "Tällä mainosjoukolla ei ole tarjousrajaa tai kustannusrajaa, jota voisi muuttaa täällä.",
+        "deepCopyTooLarge": "Sisällä on liikaa mainoksia kopioitavaksi kaikki kerralla. Kopioi ilman sisältöä.",
+        "conflictingTargets": "Toinen tämän muokkauksen rivi muuttaa saman kohteen samaa arvoa.",
+        "invalidTarget": "Tämä muokkaus ei anna kohteelle kelvollista uutta arvoa (tyhjä tai liian pitkä nimi, tai ei mitään mistä lähteä).",
+        "approvalRequired": "Lähetetty hyväksyttäväksi. Se otetaan käyttöön, kun joku muu hyväksyy sen (katso Odottaa hyväksyntää).",
+        "copyNotAvailable": "Mainosverkosto ei kopioi tätä kampanjaa täältä: tyyppiä ei tueta tai kopiointia ei ole otettu käyttöön tälle sovellukselle.",
+        "deepCopyRequired": "Tämä mainosverkosto kopioi kampanjan kaikkine sisältöineen. Lähetä kopiointi sisältö mukaan lukien."
+      },
+      "schedule": {
+        "startTitle": "Muuta aloitusaikaa",
+        "endTitle": "Muuta lopetusaikaa",
+        "current": "Nykyinen: {time}",
+        "newTime": "Uusi aika",
+        "zoneHint": "Ajat näytetään aikavyöhykkeellesi ({zone}).",
+        "zoneHintAccount": "Ajat näytetään aikavyöhykkeellesi ({zone}). Mainostilin aikavyöhyke on {accountZone}.",
+        "invalid": "Valitse päivä ja kellonaika.",
+        "summaryStart": "Aloitusaika: {current} → {target}",
+        "summaryEnd": "Lopetusaika: {current} → {target}",
+        "waitHint": "Mainosverkosto hyväksyy yhden muutoksen mainosjoukkoa kohden 30 sekunnin välein. Jos haluat muuttaa toista aikaa, odota hetki ja tarkista uudelleen."
+      }
+    },
+    "spendLimits": {
+      "title": "Kulutusrajat",
+      "description": "Suojaa Kampanjat-välilehdeltä, API:n kautta tai agentilta tehdyt budjettimuutokset sekä mainosten käynnistämisen ja julkaisun mainosvelhoista.",
+      "ratioLabel": "Varoita, kun budjetti nousee yli (kertaa)",
+      "ratioHint": "Uusi budjetti, joka on tämän verran nykyistä tai 24 tuntia sitten ollutta suurempi, vaatii uuden summan kirjoittamista vahvistukseksi. Jätä tyhjäksi oletusarvolle (2).",
+      "maximumsLabel": "Suurin päiväbudjetti valuutoittain",
+      "maximumsHint": "Kukaan ei voi ylittää enimmäismäärää, vahvistamallakaan. Koko ajan budjetti verrataan jäljellä olevaa päivää kohden. Käynnistämäsi tai julkaisemasi budjetit lasketaan yhteen viimeisen 24 tunnin ajalta ja verrataan enimmäismäärään, joten monet pienet eivät pääse sen ohi. Valuutalla, jolla ei ole riviä, ei ole enimmäismäärää.",
+      "currency": "Valuutta",
+      "amount": "Suurin päiväbudjetti",
+      "addRow": "Lisää valuutta",
+      "removeRow": "Poista valuutan {currency} raja",
+      "save": "Tallenna rajat",
+      "saved": "Kulutusrajat tallennettu",
+      "saveFailed": "Rajoja ei voitu tallentaa. Yritä uudelleen.",
+      "loadFailed": "Rajoja ei voitu ladata.",
+      "error": {
+        "invalidRatio": "Anna luku, joka on vähintään 1, esimerkiksi 2 tai 1.5.",
+        "invalidCurrency": "Käytä kolmikirjaimista valuuttakoodia, kuten USD.",
+        "invalidMaximum": "Anna summa, joka on yli 0, esimerkiksi 500.",
+        "duplicateCurrency": "Jokaisen valuutan voi listata vain kerran."
       }
     },
     "trackingLinks": {
@@ -4920,6 +5298,310 @@
         "title": "Muokkaa seurantalinkkiä",
         "saved": "Linkki tallennettu"
       }
+    },
+    "attention": {
+      "title": "Vaatii toimia",
+      "loadFailed": "Toimia vaativia kohteita ei voitu ladata.",
+      "openedAt": "Havaittu {time}",
+      "openAdsManager": "Avaa Ads Manager",
+      "showAll": "Näytä kaikki",
+      "showLess": "Näytä vähemmän",
+      "levels": {
+        "account": "Mainostili",
+        "campaign": "Kampanja",
+        "adSet": "Mainosjoukko",
+        "adGroup": "Mainosryhmä",
+        "ad": "Mainos"
+      },
+      "reasons": {
+        "reconnect": "Emme enää tavoita tätä mainostiliä. Yhdistä se uudelleen, jotta hälytykset ja synkronointi jatkuvat.",
+        "accountUnavailable": "Tämä mainostili ei voi juuri nyt näyttää mainoksia.",
+        "paymentBlocker": "Tällä mainostilillä ei ole maksutapaa, joten sen mainoksia ei voida näyttää.",
+        "billingWarning": "Tällä mainostilillä on laskutusongelma.",
+        "rejected": "Tämä mainos hylättiin, eikä sitä näytetä.",
+        "deliveryIssue": "Toimituksessa on ongelma, joten sitä ei ehkä näytetä ennen korjausta.",
+        "syncFailing": "Tätä mainostiliä ei ole viime aikoina voitu synkronoida. Yritämme edelleen.",
+        "metaDisabled": "Meta poisti tämän mainostilin käytöstä.",
+        "metaRiskReview": "Meta tarkistaa tätä mainostiliä.",
+        "closing": "Tätä mainostiliä ollaan sulkemassa.",
+        "closed": "Tämä mainostili on suljettu.",
+        "googleSuspended": "Google keskeytti tämän mainostilin.",
+        "canceled": "Tämä mainostili on peruutettu.",
+        "unsettled": "Tällä mainostilillä on maksamaton saldo.",
+        "pendingSettlement": "Tämän mainostilin maksu odottaa.",
+        "gracePeriod": "Tämä mainostili on maksun lisäajalla.",
+        "adsPendingBilling": "Jotkin mainokset odottavat laskutustietoja."
+      },
+      "banner": {
+        "dismiss": "Piilota tämä ilmoitus",
+        "showMore": "{count, plural, one {Näytä # mainostili lisää} other {Näytä # mainostiliä lisää}}",
+        "loadFailed": "Mainostiliesi ongelmia ei voitu tarkistaa."
+      }
+    },
+    "history": {
+      "title": "Muutoshistoria",
+      "open": "Muutoshistoria",
+      "objectTitle": "Kohteen {name} historia",
+      "description": "Muutokset, jotka on tehty ChatbotX:n kautta: rakentajassa, API:ssa, komentorivillä ja agenteilla. Mainosverkoston omilla työkaluilla tehtyjä muutoksia ei näytetä.",
+      "who": {
+        "label": "Kuka",
+        "everyone": "Kaikki",
+        "me": "Vain minä",
+        "tokens": "API, komentorivi ja agentit"
+      },
+      "field": {
+        "label": "Mitä",
+        "all": "Kaikki",
+        "status": "Tila",
+        "name": "Nimi",
+        "budget": "Budjetti",
+        "dailyBudget": "Päiväbudjetti",
+        "lifetimeBudget": "Kokonaisbudjetti",
+        "spendCap": "Kulutusraja",
+        "startTime": "Aloitusaika",
+        "endTime": "Lopetusaika",
+        "bidAmount": "Tarjous",
+        "other": "Muu muutos",
+        "delete": "Poista",
+        "duplicate": "Monista"
+      },
+      "filter": {
+        "label": "Tulos",
+        "all": "Mikä tahansa tulos",
+        "applied": "Tehty",
+        "accepted": "Tulee voimaan myöhemmin",
+        "unknown": "Ei vahvistettu",
+        "rejected": "Ei muutettu"
+      },
+      "from": "Alkaen",
+      "to": "Asti",
+      "state": {
+        "applied": "Tehty",
+        "accepted": "Tulee voimaan myöhemmin",
+        "acceptedAt": "Tulee voimaan {when}",
+        "checking": "Tarkistamme",
+        "unconfirmed": "Vahvistus ei onnistunut. Katso asia mainosverkostosta.",
+        "rejected": "Ei muutettu: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "Arvo oli jo tämä.",
+        "found": "Löytyi uudella arvolla. Emme voineet vahvistaa, että tämä muutos teki sen."
+      },
+      "actor": {
+        "you": "Sinä",
+        "member": "Tiimin jäsen",
+        "token": "API, komentorivi tai agentti"
+      },
+      "none": "Ei mitään",
+      "valueUnknown": "Ei tiedossa",
+      "empty": "Muutoksia ei ole vielä.",
+      "error": "Historiaa ei voitu ladata.",
+      "more": "Näytä lisää",
+      "refresh": "Päivitä",
+      "reason": {
+        "limit": "Se ylitti silloin rajan, esimerkiksi liian monta muutosta lyhyessä ajassa tai summa, jota mainosverkosto ei salli."
+      }
+    },
+    "breakdown": {
+      "menu": "Yleisöjakauma",
+      "title": "Yleisöjakauma: {name}",
+      "description": "Miten kukin yleisöryhmä suoriutui, luettu mainosverkostosta. Luvut ovat verkoston arvioita.",
+      "error": "Jakaumaa ei voitu ladata.",
+      "empty": "Ei näyttökertoja tällä jaksolla.",
+      "caption": "Tulokset: {dimension}",
+      "reachNote": "Tavoittavuus on verkoston oma arvio kullekin riville. Ryhmät menevät päällekkäin, joten tavoittavuutta ei lasketa yhteen.",
+      "partial": "Ryhmiä oli enemmän kuin kerralla voi lukea, joten osa puuttuu.",
+      "unknown": "Ei määritetty",
+      "dimension": {
+        "label": "Jaottelu",
+        "age": "Ikä",
+        "gender": "Sukupuoli",
+        "country": "Maa",
+        "placement": "Sijoittelu",
+        "device": "Laite"
+      },
+      "range": {
+        "label": "Jakso",
+        "last7": "Viimeiset 7 päivää",
+        "last30": "Viimeiset 30 päivää",
+        "last90": "Viimeiset 90 päivää"
+      },
+      "column": {
+        "spend": "Kulut",
+        "impressions": "Näyttökerrat",
+        "reach": "Tavoittavuus",
+        "clicks": "Klikkaukset",
+        "conversations": "Keskustelut",
+        "leads": "Liidit",
+        "purchases": "Ostot"
+      },
+      "gender": {
+        "male": "Mies",
+        "female": "Nainen",
+        "unknown": "Ei määritetty"
+      },
+      "value": {
+        "desktop": "Työpöytä",
+        "mobileApp": "Mobiilisovellus",
+        "mobileWeb": "Mobiiliweb",
+        "feed": "Syöte",
+        "profileFeed": "Profiilisyöte",
+        "videoFeeds": "Videosyötteet",
+        "story": "Tarinat",
+        "instreamVideo": "Videon sisäinen video",
+        "rewardedVideo": "Palkkiovideo",
+        "marketplace": "Marketplace",
+        "search": "Haku",
+        "explore": "Tutki",
+        "rightColumn": "Oikea palsta",
+        "instantArticle": "Pikaartikkelit"
+      },
+      "unavailable": {
+        "notConnected": "Tätä verkostoa ei ole yhdistetty.",
+        "reconnectRequired": "Yhdistä mainostili uudelleen lukeaksesi tämän.",
+        "permissionMissing": "Yhteydellä ei ole lupaa lukea mainosraportteja.",
+        "throttled": "Mainosverkosto rajoittaa pyyntöjä. Yritä hetken kuluttua uudelleen.",
+        "providerUnavailable": "Mainosverkostoa ei voitu lukea. Yritä uudelleen.",
+        "networkNotSupported": "Yleisöjakauma ei ole vielä käytettävissä tälle verkostolle."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Nimet on piilotettu. Vain työtilan ylläpitäjät näkevät, kuka muutoksen teki.",
+      "partial": "Muutoksia oli liikaa luettavaksi kerralla, joten osa puuttuu.",
+      "originUnknown": "Tekijä tuntematon: verkosto ei kerro, tehtiinkö muutos ChatbotXista.",
+      "fromNetwork": "Verkoston raportoima",
+      "fromChatbotX": "Tehty ChatbotXista",
+      "possiblySame": "Voi olla sama muutos kuin tähän aikaan ChatbotXista tehty muutos.",
+      "vendorType": "Verkoston oma nimi: {code}",
+      "tool": {
+        "web": "Mainossivusto",
+        "api": "API",
+        "mobile": "Mobiilisovellus",
+        "script": "Skripti",
+        "rule": "Automaattinen sääntö",
+        "bulk": "Massalataus",
+        "recommendation": "Suositus"
+      },
+      "kind": {
+        "created": "Luotu",
+        "deleted": "Poistettu",
+        "status": "Tila muutettu",
+        "budget": "Budjetti muutettu",
+        "name": "Nimi muutettu",
+        "schedule": "Aikataulu muutettu",
+        "bid": "Tarjous muutettu",
+        "targeting": "Kohdennus muutettu",
+        "creative": "Mainoksen sisältö muutettu",
+        "reviewApproved": "Mainos hyväksytty",
+        "reviewDeclined": "Mainosta ei hyväksytty",
+        "account": "Mainostili muutettu",
+        "billing": "Maksu tai laskutus",
+        "audience": "Yleisö muutettu",
+        "other": "Muu muutos"
+      },
+      "unavailable": {
+        "notConnected": "Tätä verkostoa ei ole yhdistetty.",
+        "reconnectRequired": "Yhdistä verkosto uudelleen nähdäksesi historian.",
+        "permissionMissing": "Yhteydellä ei ole oikeutta lukea historiaa.",
+        "throttled": "Verkosto rajoittaa pyyntöjä. Yritä hetken kuluttua uudelleen.",
+        "providerUnavailable": "Verkostoon ei saatu yhteyttä. Yritä uudelleen."
+      },
+      "description": "ChatbotXin kautta tehdyt muutokset sekä mainosverkoston raportoima viimeisten {days} päivän ajalta (sama muutos voi näkyä kahdesti)."
+    },
+    "entityStructure": {
+      "cancel": "Peruuta",
+      "menu": {
+        "duplicate": "Monista",
+        "delete": "Poista"
+      },
+      "delete": {
+        "title": "Poista pysyvästi",
+        "description": "{name} · {account}",
+        "loading": "Tarkistetaan, mitä poistettaisiin…",
+        "warning": "Tätä ei voi perua. Mainosverkosto ei voi palauttaa sitä.",
+        "typeToConfirm": "Vahvista kirjoittamalla nimi: {name}",
+        "confirm": "Poista",
+        "deleted": "Poistettu.",
+        "unverified": "Emme voineet vahvistaa sitä. Tarkista mainosverkostosta ennen kuin yrität uudelleen; emme poista sitä kahdesti.",
+        "insideCampaign": "Viimeisin synkronointimme näki sen sisällä {adSets} {adSetNoun} ja {ads} {adNoun}.",
+        "insideAdSet": "Viimeisin synkronointimme näki sen sisällä {ads} {adNoun}.",
+        "insideAll": "Kaikki sen sisällä oleva poistetaan myös, myös viimeisimmän synkronoinnin jälkeen lisätty.",
+        "noAnswer": "Emme saaneet vastausta. Se on voitu poistaa: tarkista mainosverkostosta ennen kuin yrität uudelleen."
+      },
+      "duplicate": {
+        "title": "Monista",
+        "description": "{name} · {account}",
+        "paused": "Kopio luodaan keskeytettynä ja sen nimi päättyy “- Copy”. Ota se itse käyttöön, kun se on valmis.",
+        "deepCopy": "Kopioi myös sisältö",
+        "deepCopyTooLarge": "Sisältöä on liikaa kopioitavaksi kerralla: mainosverkosto kopioi enintään {max} mainosta kutsua kohden.",
+        "confirm": "Monista",
+        "created": "Kopio luotu (keskeytetty).",
+        "unverified": "Emme voineet vahvistaa sitä. Etsi kopiota Ads Managerista ennen kuin yrität uudelleen; emme kopioi sitä kahdesti.",
+        "noAnswer": "Emme saaneet vastausta. Kopio on voitu tehdä: etsi sitä Ads Managerista ennen kuin yrität uudelleen.",
+        "accepted": "Mainosverkosto tekee kopiota (keskeytettynä). Se voi kestää muutaman minuutin: uusi kampanja näkyy muutoshistoriassa, kun se on valmis.",
+        "pausedTask": "Kopio luodaan keskeytettynä kaikkine kampanjan sisältöineen. Ota se itse käyttöön, kun se on valmis."
+      }
+    },
+    "approvals": {
+      "title": "Odottaa hyväksyntää",
+      "description": "Muutokset, jotka työtilasi vaatii toisen henkilön vahvistamaan. Mainosverkostoon ei lähetetä mitään, ennen kuin joku muu kuin ehdottaja hyväksyy muutoksen.",
+      "loadFailed": "Luetteloa ei voitu ladata.",
+      "yours": "Sinun ehdottamasi",
+      "expires": "Vanhenee {date}",
+      "approve": "Hyväksy",
+      "approveConfirm": "Hyväksy ja vahvista kulutus",
+      "spendConfirmNeeded": "Tämä korotus on selvästi tavallista päivittäistä kulutusta suurempi. Tarkista se ja valitse sitten ”Hyväksy ja vahvista kulutus” ottaaksesi sen käyttöön.",
+      "reject": "Hylkää",
+      "withdraw": "Peruuta ehdotus",
+      "applied": "Hyväksytty ja otettu käyttöön",
+      "appliedPartly": "Hyväksytty. Joitakin rivejä ei muutettu tai niitä ei voitu vahvistaa: tarkista muutoshistoria.",
+      "failed": "Hyväksytty, mutta muutosta ei otettu käyttöön: {reason}",
+      "notYet": "Ei vielä otettu käyttöön: {reason}. Yritä uudelleen.",
+      "rejectedDone": "Muutos hylätty",
+      "decideFailed": "Päätöstä ei voitu tallentaa. Yritä uudelleen.",
+      "state": {
+        "pending": "Odottaa",
+        "approving": "Otetaan käyttöön",
+        "applied": "Otettu käyttöön",
+        "failed": "Ei otettu käyttöön",
+        "rejected": "Hylätty",
+        "expired": "Vanhentunut"
+      },
+      "refused": {
+        "permissionMissing": "Sinulla ei ole tämän muutoksen vaatimaa oikeutta.",
+        "approvalNotRequired": "Tämä muutos ei enää tarvitse hyväksyntää. Yritä uudelleen.",
+        "previewRequired": "Esikatselu on vanhentunut. Avaa muutos uudelleen.",
+        "providerUnavailable": "Hyväksyntäasetuksia ei voitu tarkistaa. Yritä uudelleen.",
+        "notFound": "Tätä muutosta ei enää ole.",
+        "selfApproval": "Ehdotit tätä muutosta, joten jonkun muun on hyväksyttävä se.",
+        "alreadyDecided": "Joku on jo päättänyt tästä muutoksesta.",
+        "expired": "Tämä muutos on vanhentunut."
+      },
+      "change": {
+        "rename": "Nimeä {level} {id} uudelleen: “{name}”",
+        "budget": "Aseta kohteen {level} {id} budjetiksi {amount}",
+        "spendCap": "Aseta kohteen {level} {id} kulutusrajaksi {amount}",
+        "removeSpendCap": "Poista kohteen {level} {id} kulutusraja",
+        "scheduleStart": "Siirrä kohteen {level} {id} alku ajankohtaan {at}",
+        "scheduleEnd": "Siirrä kohteen {level} {id} loppu ajankohtaan {at}",
+        "bid": "Aseta kohteen {level} {id} tarjoukseksi {amount}",
+        "bulk": "{count, plural, one {Muuta # kohdetta kerralla} other {Muuta # kohdetta kerralla}}",
+        "turnOn": "{count, plural, one {Ota käyttöön # kohde} other {Ota käyttöön # kohdetta}}",
+        "delete": "Poista {level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Hyväksyntä",
+      "description": "Valitse, mitkä mainosmuutokset tarvitsevat toisen henkilön hyväksynnän. Muutoksen ehdottaja ei voi koskaan hyväksyä sitä itse. Oletuksena pois päältä.",
+      "money": "Muutokset, jotka voivat lisätä kulutusta",
+      "moneyHint": "Budjetin, kulutusrajan tai tarjouksen nostaminen, kulutusrajan poistaminen, aikataulun muuttaminen ja mainosten käynnistäminen.",
+      "delete": "Kampanjoiden, mainosryhmien ja mainosten poistaminen",
+      "deleteHint": "Vain pääkäyttäjä voi ehdottaa tai hyväksyä poiston.",
+      "save": "Tallenna hyväksyntäasetukset",
+      "saved": "Hyväksyntäasetukset tallennettu",
+      "saveFailed": "Hyväksyntäasetuksia ei voitu tallentaa. Yritä uudelleen.",
+      "loadFailed": "Hyväksyntäasetuksia ei voitu ladata."
     }
   },
   "googleSheets": {
@@ -7736,7 +8418,44 @@
         "notFound": "Tämä toimitus ei ole enää saatavilla. Toimitukset säilytetään 3 päivää."
       }
     },
-    "editorDescription": "Valitse, mitkä tapahtumat lähetetään ja minne. Jokainen toimitus on allekirjoitettu."
+    "editorDescription": "Valitse, mitkä tapahtumat lähetetään ja minne. Jokainen toimitus on allekirjoitettu.",
+    "adsAttention": {
+      "title": "Mainokset vaativat huomiota",
+      "readOnly": "Tätä ehtoa hallitaan API:n kautta (webhooks.update). Sivun tallentaminen säilyttää sen ennallaan.",
+      "invalid": "Tätä ehtoa ei voitu lukea. Korjaa se API:n kautta (webhooks.update) tai poista se.",
+      "events": {
+        "label": "Tapahtumat",
+        "opened": "Avattu",
+        "resolved": "Ratkaistu"
+      },
+      "networks": {
+        "label": "Mainosverkot",
+        "all": "Kaikki mainosverkot",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Mainostilit",
+        "all": "Kaikki mainostilit"
+      },
+      "kinds": {
+        "label": "Ongelmat",
+        "all": "Kaikki ongelmat",
+        "accountUnavailable": "Tili ei käytettävissä",
+        "billingWarning": "Laskutusvaroitus",
+        "paymentBlocker": "Ei maksutapaa",
+        "rejected": "Mainos hylätty",
+        "deliveryIssue": "Näyttöongelma",
+        "reconnect": "Yhdistä uudelleen",
+        "syncFailing": "Synkronointi epäonnistuu"
+      },
+      "history": {
+        "opened": "Mainosongelma avattu",
+        "resolved": "Mainosongelma ratkaistu",
+        "summary": "Yhteenveto mainosongelmista"
+      }
+    }
   },
   "reflinks": {
     "title": "Aloituspisteiden linkit",
@@ -13122,6 +13841,18 @@
     "deleteConfirm": {
       "title": "Poistetaanko “{name}”?",
       "description": "ChatbotX pyytää Metaa poistamaan tämän kampanjan, mainosjoukon ja mainoksen. Tätä ei voi perua.\nChatbotXin tietue säilyy: se näyttää “Poistetaan” tai syyn, jos Meta kieltäytyy poistamasta."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "Tällä mainostilillä ei ole maksutapaa, joten sen mainokset eivät voi pyöriä. Lisää maksutapa Meta billingissä ja tarkista uudelleen.",
+      "noAdvertiseAccess": "Voit vain katsoa raportteja tällä mainostilillä, et luoda mainoksia. Pyydä mainostilin järjestelmänvalvojaa antamaan sinulle Mainosta-käyttöoikeus ja tarkista sitten uudelleen.",
+      "unsettled": "Tällä mainostilillä on maksamaton saldo. Maksa se Meta billingissä ja tarkista uudelleen.",
+      "disabled": "Meta on poistanut tämän mainostilin käytöstä. Tarkista se Ads Managerissa.",
+      "inReview": "Meta tarkistaa tätä mainostiliä. Yritä uudelleen, kun tarkistus on päättynyt.",
+      "closed": "Tämä mainostili on suljettu tai sulkeutumassa, joten sillä ei voi näyttää mainoksia. Valitse toinen mainostili.",
+      "unavailable": "Tämä mainostili ei voi nyt näyttää mainoksia. Tarkista sen tila Ads Managerissa.",
+      "openBilling": "Avaa Meta billing",
+      "recheck": "Tarkista uudelleen",
+      "recheckFailed": "Mainostiliä ei voitu tarkistaa. Yritä uudelleen."
     }
   },
   "accountFields": {

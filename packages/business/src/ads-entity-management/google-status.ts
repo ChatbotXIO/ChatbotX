@@ -18,6 +18,9 @@ import {
 } from "../ads-analytics/google-reporting-access"
 import { bumpMutationGeneration } from "../ads-analytics/mutation-generation"
 import type {
+  AdsStatusReadback,
+  AdsStatusReader,
+  AdsStatusWriteHooks,
   AdsStatusWriteRow,
   AdsStatusWriter,
 } from "../ads-analytics/network-adapter"
@@ -176,6 +179,7 @@ type AccountWrite = {
   ids: string[]
   status: GoogleAdsEntityStatus
   rows: Map<string, AdsStatusWriteRow>
+  prepared: AdsStatusWriteHooks["prepared"]
 }
 
 /**
@@ -186,8 +190,9 @@ type AccountWrite = {
  * read-back, so no cache keeps the status from before.
  */
 async function updateAccount(input: AccountWrite): Promise<void> {
-  const { call, level, ids, status, rows } = input
+  const { call, level, ids, status, rows, prepared } = input
   const adAccountId = call.integration.customerId
+  const beforeReadAt = new Date()
   const before = await readStatuses(call, level, ids)
   if ("failure" in before) {
     for (const id of ids) {
@@ -208,6 +213,7 @@ async function updateAccount(input: AccountWrite): Promise<void> {
         adAccountId,
         ...observed,
         before: observed,
+        observedAt: beforeReadAt,
       })
     } else {
       toSend.push(id)
@@ -223,6 +229,22 @@ async function updateAccount(input: AccountWrite): Promise<void> {
       { err, adAccountId },
       "Ads status write: generation unavailable",
     )
+    for (const id of toSend) {
+      rows.set(
+        id,
+        rejectedRow(id, adAccountId, { code: "providerUnavailable" }),
+      )
+    }
+    return
+  }
+  const isPrepared = await prepared(
+    toSend.map((id) => ({
+      id,
+      adAccountId,
+      before: before.value.get(id) ?? null,
+    })),
+  )
+  if (!isPrepared) {
     for (const id of toSend) {
       rows.set(
         id,
@@ -297,6 +319,7 @@ async function sendAndReadBack(
   if (attempted.length === 0) {
     return
   }
+  const afterReadAt = new Date()
   const after = await readStatuses(call, level, attempted)
   for (const id of attempted) {
     const wasDone = answers.get(id)?.kind === "done"
@@ -315,12 +338,19 @@ async function sendAndReadBack(
         code: wasDone ? "readBackFailed" : "writeUnconfirmed",
       })
     } else if (wasDone && now === status) {
-      rows.set(id, { ...shared, outcome: "updated", ...observedOf(now) })
+      rows.set(id, {
+        ...shared,
+        outcome: "updated",
+        ...observedOf(now),
+        observedAt: afterReadAt,
+      })
     } else {
       rows.set(id, {
         ...shared,
         outcome: "unverified",
         ...observedOf(now),
+        observedAt: afterReadAt,
+        atTarget: now === status,
         code: "writeUnconfirmed",
       })
     }
@@ -339,7 +369,7 @@ async function sendAndReadBack(
  */
 export const updateGoogleEntityStatus: AdsStatusWriter = async (
   input,
-  settled,
+  { settled, prepared },
 ) => {
   const resolution = await resolveGoogleEntities(input)
   const rows = new Map<string, AdsStatusWriteRow>()
@@ -360,6 +390,7 @@ export const updateGoogleEntityStatus: AdsStatusWriter = async (
         ids: resolution.owned,
         status: TARGET_STATUS[input.status],
         rows,
+        prepared,
       })
     } catch (err) {
       logger.error(
@@ -385,5 +416,43 @@ export const updateGoogleEntityStatus: AdsStatusWriter = async (
   return input.ids.map(
     (id) =>
       rows.get(id) ?? rejectedRow(id, null, { code: "providerUnavailable" }),
+  )
+}
+
+/**
+ * The recovery job's read of Google objects: the same resolution as the
+ * writer and one counted read, nothing sent. An id Google does not list is
+ * `missing`; every id of a failed read is `failed`.
+ */
+export const readGoogleEntityStatuses: AdsStatusReader = async (input) => {
+  const resolution = await resolveGoogleEntities(input)
+  const answers = new Map<string, AdsStatusReadback>()
+  for (const id of resolution.refused.keys()) {
+    answers.set(id, { id, state: "failed", adAccountId: null })
+  }
+  const { call } = resolution
+  if (call) {
+    const adAccountId = call.integration.customerId
+    const read = await readStatuses(call, input.level, resolution.owned)
+    const target = TARGET_STATUS[input.status]
+    for (const id of resolution.owned) {
+      const now = "value" in read ? read.value.get(id) : undefined
+      if (!("value" in read)) {
+        answers.set(id, { id, state: "failed", adAccountId })
+      } else if (now === undefined) {
+        answers.set(id, { id, state: "missing", adAccountId })
+      } else {
+        answers.set(id, {
+          id,
+          state: "found",
+          adAccountId,
+          configuredStatus: now,
+          atTarget: now === target,
+        })
+      }
+    }
+  }
+  return input.ids.map(
+    (id) => answers.get(id) ?? { id, state: "failed", adAccountId: null },
   )
 }

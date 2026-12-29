@@ -5081,10 +5081,212 @@
       "trackingLinks": "Tracking links"
     },
     "soon": {
-      "campaigns": "See campaigns, ad sets and ads in one place; turn them on or off, edit budgets and schedules.",
       "creatives": "A library of images, videos and creatives, with a preview for each placement.",
       "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
       "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
+    },
+    "campaigns": {
+      "tabsLabel": "Ads sections",
+      "search": "Search by name or ID",
+      "caption": "Campaigns, ad sets and ads",
+      "filters": {
+        "account": "Ad account",
+        "allAccounts": "All ad accounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "No longer listed"
+      },
+      "unlistedHint": "The ad network no longer lists this, as of our last sync. It may have been archived or deleted there.",
+      "cell": {
+        "noneOrNotReported": "None set, or the ad network did not report it in the last sync.",
+        "perDay": "{amount} / day",
+        "total": "{amount} total",
+        "shared": "Shared budget",
+        "sharedBy": "{count, plural, one {Shared by # campaign} other {Shared by # campaigns}}",
+        "noEnd": "No end date",
+        "until": "Until {date}",
+        "other": "Other"
+      },
+      "column": {
+        "name": "Name",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Spend cap",
+        "schedule": "Schedule",
+        "bid": "Bid",
+        "review": "Review",
+        "lastSynced": "Last synced"
+      },
+      "row": {
+        "expand": "Show what is inside {name}",
+        "collapse": "Hide what is inside {name}",
+        "accessLost": "access lost",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "This could not be loaded.",
+        "showMore": "Show more ({shown} of {total} {noun})"
+      },
+      "error": {
+        "title": "The list could not be loaded",
+        "body": "Check your connection and try again."
+      },
+      "firstSync": {
+        "title": "We are copying your ads",
+        "body": "The first sync of your ad accounts has not finished. Campaigns, ad sets and ads appear here when it does."
+      },
+      "empty": {
+        "title": "No campaigns yet",
+        "body": "Connect an ad account and its campaigns, ad sets and ads appear here after the first sync.",
+        "action": "Open connections"
+      },
+      "attention": "Some ad accounts are not fully synced, so this list may be old or incomplete.",
+      "attentionLink": "See sync status",
+      "insideNote": "Opening a row lists everything inside it, whatever the filters above.",
+      "review": {
+        "approved": "Approved",
+        "inReview": "In review",
+        "rejected": "Rejected",
+        "limited": "Approved with limits"
+      },
+      "bid": {
+        "lowestCost": "Lowest cost",
+        "bidCap": "Bid cap",
+        "costCap": "Cost cap",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Views",
+        "save": "Save current view…",
+        "shared": "Shared views",
+        "personal": "My views",
+        "showMore": "Show more ({shown} of {total})",
+        "loadError": "Could not load the views. Try again.",
+        "saved": "View saved",
+        "renamed": "View renamed",
+        "updated": "View updated with the current settings",
+        "deleted": "View deleted",
+        "ignored": "“{name}” opened, but part of it no longer applies and was adjusted: {parts}.",
+        "accountGone": "The ad account {account} is not listed any more (disconnected, not selected or hidden). Nothing matches it until you change the filter.",
+        "part": {
+          "level": "level",
+          "network": "network",
+          "adAccountId": "ad account",
+          "status": "status",
+          "q": "search",
+          "sort": "sort",
+          "direction": "sort direction",
+          "columns": "columns"
+        },
+        "columns": {
+          "trigger": "Columns",
+          "label": "Columns shown"
+        },
+        "dialog": {
+          "saveTitle": "Save current view",
+          "editTitle": "Edit view",
+          "description": "A view remembers the level, filters, sort and columns you have now.",
+          "shared": "Share with everyone who can see Ads",
+          "sharedHint": "Members who manage ads can then rename, update or delete it.",
+          "personalHint": "Only you will see this view."
+        },
+        "manage": {
+          "open": "Manage views…",
+          "title": "Manage views",
+          "description": "Rename, update or delete your views and the shared ones you may change.",
+          "rename": "Edit",
+          "update": "Use current settings",
+          "readOnly": "Only members who manage ads can change this view.",
+          "sharedBadge": "Shared",
+          "personalBadge": "Personal"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "bodyShared": "It will disappear for everyone who can see Ads.",
+          "bodyPersonal": "The view will be deleted. The list on screen stays as it is."
+        },
+        "errors": {
+          "nameTaken": "A view with this name already exists in that list.",
+          "manageRequired": "Only members who manage ads can change a shared view.",
+          "changed": "Someone changed this view in the meantime. The list was reloaded: check it and try again.",
+          "notFound": "This view no longer exists.",
+          "generic": "The view could not be saved. Try again."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Why not running?",
+      "triggerAria": "Why is {name} not running?",
+      "title": "Why isn't this running?",
+      "loading": "Loading the reasons",
+      "listLabel": "Reasons, most important first",
+      "error": {
+        "title": "The reasons could not be loaded",
+        "body": "Something went wrong. Try again."
+      },
+      "verdict": {
+        "notDelivering": "It is not delivering. Here is what we found:",
+        "noReasonFound": "Nothing we have stored stops it, so it may be running. If it is not, check it in the ads manager."
+      },
+      "asOf": "Based on the last sync of your ad account, {date}. Nothing is requested from the network now.",
+      "neverSynced": "This has not been synced yet.",
+      "severity": {
+        "blocking": "Stops delivery",
+        "warning": "May affect delivery",
+        "info": "Note"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaign: {name}} other {Campaign}}",
+        "adSet": "{hasName, select, yes {Ad set: {name}} other {Ad set}}",
+        "adGroup": "{hasName, select, yes {Ad group: {name}} other {Ad group}}",
+        "ad": "{hasName, select, yes {Ad: {name}} other {Ad}}",
+        "account": "{hasName, select, yes {Ad account: {name}} other {Ad account}}"
+      },
+      "detail": {
+        "notStarted": "Starts {date}",
+        "ended": "Ended {date}"
+      },
+      "reason": {
+        "deleted": "Deleted",
+        "archived": "Archived",
+        "unlisted": "No longer listed by the network",
+        "switchedOff": "Switched off",
+        "pausedAbove": "Switched off by a campaign or ad set above it",
+        "childrenOff": "Everything inside it is switched off",
+        "rejected": "Rejected in review",
+        "inReview": "In review",
+        "partlyApproved": "Only partly approved",
+        "hasIssues": "The network reports a problem",
+        "billingInfoMissing": "Billing information is missing",
+        "accountDisabled": "The ad account is disabled",
+        "accountClosed": "The ad account is closed",
+        "accessLost": "We lost access to the ad account",
+        "balanceTooLow": "The ad account balance is too low",
+        "notStarted": "Not started yet",
+        "ended": "Ended",
+        "budgetUsedUp": "The budget is used up",
+        "learning": "In its learning phase",
+        "budgetLimited": "The budget limits how often it shows",
+        "syncStale": "Our copy may be out of date",
+        "noStoredDetail": "The network reports a state we cannot explain here"
+      },
+      "action": {
+        "switchOn": "Switch it back on when you want it to run.",
+        "fixReview": "Open it in the ads manager, read the review reason, change it and send it for review again.",
+        "waitReview": "Wait for the network to finish the review.",
+        "details": "Open it in the ads manager to see what the network reports.",
+        "billing": "Add a payment method in the ads manager.",
+        "account": "Contact the network's support, or use another ad account.",
+        "balance": "Add funds to the ad account.",
+        "reconnect": "Reconnect the ad account in Connections.",
+        "schedule": "Change the schedule in the ads manager if it should run now.",
+        "budget": "Raise the budget, or wait for the next period.",
+        "deleted": "It cannot run again. Create a new one if you still need it.",
+        "archived": "Restore it in the ads manager to run it again.",
+        "unlisted": "Check it in the ads manager: it may be archived or deleted.",
+        "learning": "Avoid big changes while it learns.",
+        "sync": "Sync the ad account again, then look again."
+      }
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",
@@ -5174,7 +5376,7 @@
       "dedupeNote": "Each conversation sends at most 1 event per day for each rule."
     },
     "overview": {
-      "lastUpdated": "Last updated {time}",
+      "lastUpdated": "Updated at {time}",
       "rangeClamped": "Showing the latest 366 days",
       "conversationsOnly": "Conversations from all ads, counted from your inboxes.",
       "otherAds": "Conversations from other ads",
@@ -5198,7 +5400,10 @@
         "throttled": "Facebook is limiting access to this ad account. Showing data from {time}; it will update in about {minutes} minutes.",
         "providerUnavailable": "Could not reach Facebook. Showing data from {time}; it will update when Facebook is back.",
         "rateLimited": "This workspace requested too many reports. Showing data from {time}; it will update in about {minutes} minutes.",
-        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted."
+        "someSourcesNeedReconnect": "{source} needs to be reconnected. Ad accounts only this connection can read are not counted.",
+        "insightsDelayed": "These numbers were last updated at {time}. The sync is running late, so the latest days may change.",
+        "insightsDelayedUnknown": "These numbers may still change: the last weeks have not been fully re-read from the network yet.",
+        "reachUnavailable": "Reach and frequency could not be read right now. The other numbers are not affected."
       },
       "states": {
         "notConnected": {
@@ -5805,7 +6010,11 @@
         "providerRejected": "the network refused the change",
         "providerUnavailable": "the network is not answering",
         "writeUnconfirmed": "the network did not confirm the change",
-        "readBackFailed": "the new status could not be checked"
+        "readBackFailed": "the new status could not be checked",
+        "confirmSpendRequired": "This would turn on much more daily spend than usual, so it was not turned on. Confirm the spend first.",
+        "aboveMaximum": "Turning this on would go above the daily limit your workspace allows, so it was not turned on.",
+        "maximumUnverifiable": "We cannot tell whether this stays within the daily limit your workspace allows, so it was not turned on.",
+        "approvalRequired": "needs a second person's approval"
       },
       "bulk": {
         "label": "Selected rows",
@@ -5826,7 +6035,176 @@
         "title": "Needs improvement",
         "openInNetwork": "Open in the ad network",
         "source": "Advice sent by the ad network, not by us.",
-        "noText": "The ad network sent no description with this advice."
+        "noText": "The ad network sent no description with this advice.",
+        "hide": "Hide",
+        "restore": "Show again",
+        "hideFailed": "Could not save that. Try again.",
+        "hiddenTitle": "{count, plural, one {Hidden advice (#)} other {Hidden advice (#)}}",
+        "labelHidden": "{count, plural, one {Hidden advice} other {Hidden advice (#)}}",
+        "openHidden": "Hidden advice for {name} ({count})"
+      },
+      "bulkEdit": {
+        "action": "Edit",
+        "title": "Edit {count, plural, one {# object} other {# objects}}",
+        "description": "Each change is checked on the ad network first. Nothing is sent until you apply.",
+        "operation": "What to change",
+        "renameOp": "Rename",
+        "findReplaceOp": "Find and replace in names",
+        "budgetOp": "Set budget",
+        "percentOp": "Change budget by a percentage",
+        "startOp": "Move start time",
+        "endOp": "Move end time",
+        "template": "New name. Write {token} where the current name goes.",
+        "find": "Find",
+        "replace": "Replace with",
+        "amount": "New budget, in each ad account’s currency",
+        "percent": "Percentage, from -90 to 1000",
+        "days": "Days",
+        "hours": "Hours",
+        "shiftHint": "Use a negative number to move it earlier.",
+        "check": "Check",
+        "columnName": "Name",
+        "columnNow": "Now",
+        "columnNew": "New",
+        "columnNote": "Note",
+        "unchanged": "Already at this value",
+        "ready": "{count, plural, one {# change is ready to apply.} other {# changes are ready to apply.}}",
+        "skipped": "{count, plural, one {# row is left out.} other {# rows are left out.}}",
+        "notMeta": "{count, plural, one {# selected row is not on Meta and is left out.} other {# selected rows are not on Meta and are left out.}}",
+        "confirmSpend": "Some rows raise spend far above what it is now. I confirm them.",
+        "nothing": "None of these rows can be changed. See the notes.",
+        "apply": "Apply {count, plural, one {# change} other {# changes}}",
+        "back": "Back",
+        "close": "Close",
+        "saved": "{count, plural, one {# change was saved.} other {# changes were saved.}}",
+        "notSaved": "{count, plural, one {# row was not changed.} other {# rows were not changed.}}",
+        "columnResult": "Result",
+        "unverified": "{count, plural, one {# row may or may not have changed: check it in Ads Manager before trying again.} other {# rows may or may not have changed: check them in Ads Manager before trying again.}}"
+      }
+    },
+    "entityChange": {
+      "failed": "The request failed. Check your connection and try again.",
+      "menu": {
+        "budget": "Change budget",
+        "spendCap": "Spend cap",
+        "history": "History",
+        "bid": "Change bid",
+        "startTime": "Change start time",
+        "endTime": "Change end time"
+      },
+      "rename": {
+        "aria": "Rename {name}",
+        "label": "New name for {name}",
+        "save": "Save name",
+        "cancel": "Cancel",
+        "empty": "Enter a name."
+      },
+      "dialog": {
+        "budgetTitle": "Change budget",
+        "spendCapTitle": "Spend cap",
+        "description": "{name} · {account}",
+        "currentBudget": "Current budget: {amount} {period}",
+        "currentCap": "Current spend cap: {amount}",
+        "noCap": "No cap",
+        "daily": "per day",
+        "lifetime": "in total",
+        "newAmount": "New amount ({currency})",
+        "decimalsHint": "Decimal places allowed: {decimals}.",
+        "invalidInput": "Enter a plain number such as 50 or 12.50.",
+        "check": "Check",
+        "setCap": "Set cap",
+        "removeCap": "Remove cap",
+        "back": "Back",
+        "apply": "Apply",
+        "close": "Close",
+        "tryAgain": "Try again",
+        "summaryBudget": "Budget ({period}): {current} → {target}",
+        "summaryCap": "Spend cap: {current} → {target}",
+        "summaryRemove": "Spend cap: {current} → no cap",
+        "typeToConfirm": "Type {amount} to confirm",
+        "bidTitle": "Change bid",
+        "currentBid": "Current bid: {amount}",
+        "summaryBid": "Bid: {current} → {target}"
+      },
+      "warning": {
+        "overRatio": "This is far above the current budget.",
+        "overRatioOfDayAgo": "This is far above the budget of 24 hours ago.",
+        "capRemoved": "Without a cap, the campaign can spend with no total limit.",
+        "bidOverRatio": "This is far above the current bid.",
+        "bidOverRatioOfDayAgo": "This is far above the bid of 24 hours ago."
+      },
+      "result": {
+        "updated": "Saved.",
+        "unchanged": "Nothing changed: it already holds this value.",
+        "accepted": "Accepted by the ad network. It takes effect on {when}."
+      },
+      "code": {
+        "invalidId": "This object id is not valid.",
+        "notFound": "This object was not found in your connected ad accounts.",
+        "notConnected": "No ad network is connected.",
+        "notSupported": "This network cannot make this change yet.",
+        "inventoryUnavailable": "The ad account could not be read now. Try again in a moment.",
+        "tooSoon": "It was changed a moment ago. Try again in {seconds} seconds.",
+        "throttled": "The ad network is limiting access. Try again later.",
+        "permissionMissing": "Your connection lacks the permission to change this. Reconnect and allow it.",
+        "reconnectRequired": "Reconnect the ad network, then try again.",
+        "providerRejected": "The ad network refused the change.",
+        "providerUnavailable": "The ad network is not answering. Try again later.",
+        "writeUnconfirmed": "The ad network did not confirm the change.",
+        "readBackFailed": "The change was sent but the new value could not be checked.",
+        "previewRequired": "Check the change first.",
+        "stale": "It changed elsewhere in the meantime. Reload and try again.",
+        "confirmSpendRequired": "Type the new amount to confirm this change.",
+        "aboveMaximum": "This is above the largest budget your workspace allows.",
+        "maximumUnverifiable": "We cannot tell whether this stays within the largest budget your workspace allows, so it was not sent.",
+        "belowSpendFloor": "The budget cannot go below {minimum}: the network requires at least 110% of what is already spent.",
+        "invalidAmount": "This amount is not valid for the currency: use a plain number with up to {decimals} decimal places.",
+        "budgetOnCampaign": "The budget is set on the campaign: change it there.",
+        "budgetOnAdSets": "The budget is set on the ad sets: change it there.",
+        "scheduleInPast": "Pick a time in the future.",
+        "scheduleOrder": "The end must be after the start.",
+        "alreadyStarted": "This ad set has already started, so its start time can no longer be changed.",
+        "bidNotApplicable": "This ad set has no bid cap or cost cap that can be changed here.",
+        "deepCopyTooLarge": "Too many ads inside to copy them all in one call. Copy it without what is inside.",
+        "conflictingTargets": "Another row of this edit changes the same value of this object.",
+        "invalidTarget": "This edit gives no valid new value for this object (an empty or too long name, or nothing to start from).",
+        "approvalRequired": "Sent for approval. It is applied once another person approves it (see Waiting for approval).",
+        "copyNotAvailable": "The ad network does not copy this campaign from here: its type is not supported, or copies are not enabled for this app.",
+        "deepCopyRequired": "This ad network copies a campaign together with everything inside it. Send the copy with what is inside included."
+      },
+      "schedule": {
+        "startTitle": "Change start time",
+        "endTitle": "Change end time",
+        "current": "Current: {time}",
+        "newTime": "New time",
+        "zoneHint": "Times are in your time zone ({zone}).",
+        "zoneHintAccount": "Times are in your time zone ({zone}). The ad account's time zone is {accountZone}.",
+        "invalid": "Pick a date and a time.",
+        "summaryStart": "Start time: {current} → {target}",
+        "summaryEnd": "End time: {current} → {target}",
+        "waitHint": "The ad network accepts one change per ad set every 30 seconds. To change the other time, wait a little, then check again."
+      }
+    },
+    "spendLimits": {
+      "title": "Spend limits",
+      "description": "Protects budget changes made from the Campaigns tab, through the API or from an agent, and turning ads on or publishing them from the ad wizards.",
+      "ratioLabel": "Warn when a budget rises by more than (times)",
+      "ratioHint": "A new budget above this many times the current one, or the one from 24 hours ago, needs the person to type the new amount to confirm. Leave empty for the default (2).",
+      "maximumsLabel": "Largest daily budget per currency",
+      "maximumsHint": "Nobody can go past a maximum, even by confirming. A lifetime budget is compared per remaining day. Budgets you turn on or publish are added up over the last 24 hours and compared with the maximum, so many small ones cannot get past it. A currency without a row has no maximum.",
+      "currency": "Currency",
+      "amount": "Largest daily budget",
+      "addRow": "Add a currency",
+      "removeRow": "Remove the limit for {currency}",
+      "save": "Save limits",
+      "saved": "Spend limits saved",
+      "saveFailed": "The limits could not be saved. Try again.",
+      "loadFailed": "The limits could not be loaded.",
+      "error": {
+        "invalidRatio": "Enter a number of 1 or more, such as 2 or 1.5.",
+        "invalidCurrency": "Use a three-letter currency code such as USD.",
+        "invalidMaximum": "Enter an amount above 0, such as 500.",
+        "duplicateCurrency": "Each currency can be listed once."
       }
     },
     "trackingLinks": {
@@ -5906,6 +6284,310 @@
         "title": "Edit tracking link",
         "saved": "Link saved"
       }
+    },
+    "attention": {
+      "title": "Needs attention",
+      "loadFailed": "Couldn't load what needs attention.",
+      "openedAt": "Found {time}",
+      "openAdsManager": "Open Ads Manager",
+      "showAll": "Show all",
+      "showLess": "Show fewer",
+      "levels": {
+        "account": "Ad account",
+        "campaign": "Campaign",
+        "adSet": "Ad set",
+        "adGroup": "Ad group",
+        "ad": "Ad"
+      },
+      "reasons": {
+        "reconnect": "We can't reach this ad account anymore. Reconnect it to keep alerts and sync working.",
+        "accountUnavailable": "This ad account can't run ads right now.",
+        "paymentBlocker": "This ad account has no payment method, so its ads can't run.",
+        "billingWarning": "This ad account has a billing problem.",
+        "rejected": "This ad was rejected, so it won't run.",
+        "deliveryIssue": "This has a delivery issue, so it may not run until the issue is fixed.",
+        "syncFailing": "We couldn't sync this ad account lately. We keep trying on our own.",
+        "metaDisabled": "Meta disabled this ad account.",
+        "metaRiskReview": "Meta is reviewing this ad account.",
+        "closing": "This ad account is closing.",
+        "closed": "This ad account is closed.",
+        "googleSuspended": "Google suspended this ad account.",
+        "canceled": "This ad account was canceled.",
+        "unsettled": "This ad account has an unpaid balance.",
+        "pendingSettlement": "A payment on this ad account is pending.",
+        "gracePeriod": "This ad account is in its payment grace period.",
+        "adsPendingBilling": "Some ads are waiting for billing information."
+      },
+      "banner": {
+        "dismiss": "Hide this notice",
+        "showMore": "{count, plural, one {Show # more ad account} other {Show # more ad accounts}}",
+        "loadFailed": "Couldn't check your ad accounts for problems."
+      }
+    },
+    "history": {
+      "title": "Change history",
+      "open": "Change history",
+      "objectTitle": "History of {name}",
+      "description": "Changes made through ChatbotX: the builder, the API, the CLI and agents. Changes made in the ad network's own tools are not listed.",
+      "who": {
+        "label": "Who",
+        "everyone": "Everyone",
+        "me": "Only me",
+        "tokens": "API, CLI and agents"
+      },
+      "field": {
+        "label": "What",
+        "all": "Everything",
+        "status": "Status",
+        "name": "Name",
+        "budget": "Budget",
+        "dailyBudget": "Daily budget",
+        "lifetimeBudget": "Lifetime budget",
+        "spendCap": "Spend cap",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "bidAmount": "Bid",
+        "other": "Other change",
+        "delete": "Delete",
+        "duplicate": "Duplicate"
+      },
+      "filter": {
+        "label": "Result",
+        "all": "Any result",
+        "applied": "Done",
+        "accepted": "Takes effect later",
+        "unknown": "Not confirmed",
+        "rejected": "Not changed"
+      },
+      "from": "From",
+      "to": "To",
+      "state": {
+        "applied": "Done",
+        "accepted": "Takes effect later",
+        "acceptedAt": "Takes effect on {when}",
+        "checking": "We will check",
+        "unconfirmed": "Could not confirm. Look at it in the ad network.",
+        "rejected": "Not changed: {reason}"
+      },
+      "note": {
+        "alreadyAtTarget": "It already had this value.",
+        "found": "Found at the new value. We could not confirm that this change made it."
+      },
+      "actor": {
+        "you": "You",
+        "member": "A team member",
+        "token": "API, CLI or agent"
+      },
+      "none": "None",
+      "valueUnknown": "Not known",
+      "empty": "No changes yet.",
+      "error": "The history could not be loaded.",
+      "more": "Show more",
+      "refresh": "Refresh",
+      "reason": {
+        "limit": "It did not meet a limit at that time, such as too many changes in a short time or an amount the ad network does not allow."
+      }
+    },
+    "breakdown": {
+      "menu": "Audience breakdown",
+      "title": "Audience breakdown: {name}",
+      "description": "How this performed for each audience group, read from the ad network. The figures are the network's estimates.",
+      "error": "The breakdown could not be loaded.",
+      "empty": "No delivery in this period.",
+      "caption": "Performance by {dimension}",
+      "reachNote": "Reach is the network's own estimate for each row. Groups overlap, so reach is not added up.",
+      "partial": "There were more groups than could be read at once, so some are missing.",
+      "unknown": "Not specified",
+      "dimension": {
+        "label": "Split by",
+        "age": "Age",
+        "gender": "Gender",
+        "country": "Country",
+        "placement": "Placement",
+        "device": "Device"
+      },
+      "range": {
+        "label": "Period",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "last90": "Last 90 days"
+      },
+      "column": {
+        "spend": "Spend",
+        "impressions": "Impressions",
+        "reach": "Reach",
+        "clicks": "Clicks",
+        "conversations": "Conversations",
+        "leads": "Leads",
+        "purchases": "Purchases"
+      },
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "unknown": "Not specified"
+      },
+      "value": {
+        "desktop": "Desktop",
+        "mobileApp": "Mobile app",
+        "mobileWeb": "Mobile web",
+        "feed": "Feed",
+        "profileFeed": "Profile feed",
+        "videoFeeds": "Video feeds",
+        "story": "Stories",
+        "instreamVideo": "In-stream video",
+        "rewardedVideo": "Rewarded video",
+        "marketplace": "Marketplace",
+        "search": "Search",
+        "explore": "Explore",
+        "rightColumn": "Right column",
+        "instantArticle": "Instant Articles"
+      },
+      "unavailable": {
+        "notConnected": "This network is not connected.",
+        "reconnectRequired": "Reconnect the ad account to read this.",
+        "permissionMissing": "The connection does not have permission to read ad reports.",
+        "throttled": "The ad network is limiting requests. Try again in a moment.",
+        "providerUnavailable": "The ad network could not be read. Try again.",
+        "networkNotSupported": "The audience breakdown is not available for this network yet."
+      }
+    },
+    "networkHistory": {
+      "peopleHidden": "Names are hidden. Only workspace admins see who made a change.",
+      "partial": "There were too many changes to read at once, so some are missing.",
+      "originUnknown": "Author unknown: the network does not say whether this was made from ChatbotX.",
+      "fromNetwork": "Reported by the network",
+      "fromChatbotX": "Made from ChatbotX",
+      "possiblySame": "May be the same as a change made from ChatbotX around this time.",
+      "vendorType": "The network's own name: {code}",
+      "tool": {
+        "web": "Ads website",
+        "api": "API",
+        "mobile": "Mobile app",
+        "script": "Script",
+        "rule": "Automated rule",
+        "bulk": "Bulk upload",
+        "recommendation": "Recommendation"
+      },
+      "kind": {
+        "created": "Created",
+        "deleted": "Deleted",
+        "status": "Status changed",
+        "budget": "Budget changed",
+        "name": "Name changed",
+        "schedule": "Schedule changed",
+        "bid": "Bid changed",
+        "targeting": "Targeting changed",
+        "creative": "Ad content changed",
+        "reviewApproved": "Ad approved",
+        "reviewDeclined": "Ad not approved",
+        "account": "Ad account changed",
+        "billing": "Payment or billing",
+        "audience": "Audience changed",
+        "other": "Other change"
+      },
+      "unavailable": {
+        "notConnected": "This network is not connected.",
+        "reconnectRequired": "Reconnect this network to see its history.",
+        "permissionMissing": "The connection has no permission to read the history.",
+        "throttled": "The network is limiting requests. Try again in a moment.",
+        "providerUnavailable": "The network could not be reached. Try again."
+      },
+      "description": "Changes made through ChatbotX, plus what the ad network reports for the last {days} days (it may include the same change twice)."
+    },
+    "entityStructure": {
+      "cancel": "Cancel",
+      "menu": {
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete for good",
+        "description": "{name} · {account}",
+        "loading": "Checking what would be deleted…",
+        "warning": "This cannot be undone. The ad network has no way to bring it back.",
+        "typeToConfirm": "Type the name to confirm: {name}",
+        "confirm": "Delete",
+        "deleted": "Deleted.",
+        "unverified": "We could not confirm it. Look at it in the ad network before trying again; we will not delete it twice.",
+        "insideCampaign": "Our last sync saw {adSets} {adSetNoun} and {ads} {adNoun} inside it.",
+        "insideAdSet": "Our last sync saw {ads} {adNoun} inside it.",
+        "insideAll": "Everything inside it is deleted too, including anything added since our last sync.",
+        "noAnswer": "We did not get an answer. It may have been deleted: look at it in the ad network before trying again."
+      },
+      "duplicate": {
+        "title": "Duplicate",
+        "description": "{name} · {account}",
+        "paused": "The copy is created paused and its name ends with “- Copy”. Turn it on yourself when it is ready.",
+        "deepCopy": "Also copy what is inside",
+        "deepCopyTooLarge": "Too much inside to copy at once: the ad network copies at most {max} ads in one call.",
+        "confirm": "Duplicate",
+        "created": "Copy created (paused).",
+        "unverified": "We could not confirm it. Check Ads Manager for a copy before trying again; we will not copy it twice.",
+        "noAnswer": "We did not get an answer. A copy may have been made: check Ads Manager for a copy before trying again.",
+        "accepted": "The ad network is making the copy (paused). It can take a few minutes: the new campaign appears in the change history when it is done.",
+        "pausedTask": "The copy is created paused, with everything inside the campaign. Turn it on yourself when it is ready."
+      }
+    },
+    "approvals": {
+      "title": "Waiting for approval",
+      "description": "Changes your workspace requires a second person to confirm. Nothing is sent to the ad network until someone other than the person who proposed it approves.",
+      "loadFailed": "The list could not be loaded.",
+      "yours": "Proposed by you",
+      "expires": "Expires {date}",
+      "approve": "Approve",
+      "approveConfirm": "Approve and confirm the spend",
+      "spendConfirmNeeded": "This raise is far above the usual daily spend. Check it, then choose “Approve and confirm the spend” to apply it.",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "applied": "Approved and applied",
+      "appliedPartly": "Approved. Some rows were not changed or could not be confirmed: check the change history.",
+      "failed": "Approved, but the change was not applied: {reason}",
+      "notYet": "Not applied yet: {reason}. Try again.",
+      "rejectedDone": "Change rejected",
+      "decideFailed": "The decision could not be saved. Try again.",
+      "state": {
+        "pending": "Waiting",
+        "approving": "Being applied",
+        "applied": "Applied",
+        "failed": "Not applied",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      },
+      "refused": {
+        "permissionMissing": "You do not have the permission this change needs.",
+        "approvalNotRequired": "This change no longer needs approval. Try it again.",
+        "previewRequired": "The preview expired. Open the change again.",
+        "providerUnavailable": "The approval settings could not be checked. Try again.",
+        "notFound": "This change no longer exists.",
+        "selfApproval": "You proposed this change, so someone else has to approve it.",
+        "alreadyDecided": "Someone already decided this change.",
+        "expired": "This change expired."
+      },
+      "change": {
+        "rename": "Rename {level} {id} to “{name}”",
+        "budget": "Set the budget of {level} {id} to {amount}",
+        "spendCap": "Set the spend cap of {level} {id} to {amount}",
+        "removeSpendCap": "Remove the spend cap of {level} {id}",
+        "scheduleStart": "Move the start of {level} {id} to {at}",
+        "scheduleEnd": "Move the end of {level} {id} to {at}",
+        "bid": "Set the bid of {level} {id} to {amount}",
+        "bulk": "{count, plural, one {Change # object in bulk} other {Change # objects in bulk}}",
+        "turnOn": "{count, plural, one {Turn on # object} other {Turn on # objects}}",
+        "delete": "Delete {level} {id}"
+      },
+      "objectLabel": "“{name}” ({id})"
+    },
+    "approvalPolicy": {
+      "title": "Approval",
+      "description": "Choose which ad changes need a second person to approve them. The person who proposes a change can never approve it. Off by default.",
+      "money": "Changes that can spend more",
+      "moneyHint": "Raising a budget, spend cap or bid, removing a spend cap, changing a schedule, and turning ads on.",
+      "delete": "Deleting campaigns, ad sets and ads",
+      "deleteHint": "Only a super admin can propose or approve a delete.",
+      "save": "Save approval settings",
+      "saved": "Approval settings saved",
+      "saveFailed": "The approval settings could not be saved. Try again.",
+      "loadFailed": "The approval settings could not be loaded."
     }
   },
   "googleSheets": {
@@ -8474,7 +9156,44 @@
         "notFound": "This delivery is no longer available. Deliveries are kept for 3 days."
       }
     },
-    "editorDescription": "Choose which events are sent and where. Every delivery is signed."
+    "editorDescription": "Choose which events are sent and where. Every delivery is signed.",
+    "adsAttention": {
+      "title": "Ads need attention",
+      "readOnly": "This condition is managed through the API (webhooks.update). Saving this page keeps it unchanged.",
+      "invalid": "This condition could not be read. Fix it through the API (webhooks.update) or remove it.",
+      "events": {
+        "label": "Events",
+        "opened": "Opened",
+        "resolved": "Resolved"
+      },
+      "networks": {
+        "label": "Ad networks",
+        "all": "All ad networks",
+        "meta": "Meta",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "accounts": {
+        "label": "Ad accounts",
+        "all": "All ad accounts"
+      },
+      "kinds": {
+        "label": "Issues",
+        "all": "All issues",
+        "accountUnavailable": "Account unavailable",
+        "billingWarning": "Billing warning",
+        "paymentBlocker": "No payment method",
+        "rejected": "Ad rejected",
+        "deliveryIssue": "Delivery issue",
+        "reconnect": "Reconnect needed",
+        "syncFailing": "Sync failing"
+      },
+      "history": {
+        "opened": "Ads attention opened",
+        "resolved": "Ads attention resolved",
+        "summary": "Ads attention summary"
+      }
+    }
   },
   "reflinks": {
     "title": "Entry Point Links",
@@ -13180,6 +13899,18 @@
     "deleteConfirm": {
       "title": "Delete “{name}”?",
       "description": "ChatbotX will ask Meta to delete this campaign, ad set and ad. This cannot be undone.\nThe record in ChatbotX is kept: it shows “Deleting”, or the reason if Meta refuses to delete."
+    },
+    "accountBlocker": {
+      "noPaymentMethod": "This ad account has no payment method, so its ads can't run. Add one in Meta billing, then check again.",
+      "noAdvertiseAccess": "You can only view reports on this ad account, not create ads. Ask an admin of the ad account to give you the Advertise permission, then check again.",
+      "unsettled": "This ad account has an unpaid balance. Settle it in Meta billing, then check again.",
+      "disabled": "Meta disabled this ad account. Review it in Ads Manager.",
+      "inReview": "Meta is reviewing this ad account. Try again when the review ends.",
+      "closed": "This ad account is closed or closing, so it can't run ads. Pick another ad account.",
+      "unavailable": "This ad account can't run ads right now. Check its status in Ads Manager.",
+      "openBilling": "Open Meta billing",
+      "recheck": "Check again",
+      "recheckFailed": "Couldn't check the ad account. Try again."
     }
   },
   "accountFields": {
