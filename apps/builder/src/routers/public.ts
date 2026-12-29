@@ -28,6 +28,7 @@ import {
 } from "@/features/channel-integrations/api/public"
 import { channelPostManagementPublicRouter } from "@/features/channel-posts/api/management-public"
 import { channelPostsPublicRouter } from "@/features/channel-posts/api/public"
+import { connectLinkBundlesPublicRouter } from "@/features/connect-links/api/bundle-public"
 import { connectLinksPublicRouter } from "@/features/connect-links/api/public"
 import {
   connectionProvidersPublicRouter,
@@ -200,6 +201,7 @@ export const publicRouter = {
   commentAutomations: commentAutomationsPublicRouter,
   connectionProviders: connectionProvidersPublicRouter,
   connections: connectionsPublicRouter,
+  connectLinkBundles: connectLinkBundlesPublicRouter,
   connectLinks: connectLinksPublicRouter,
   connectSessions: connectSessionsPublicRouter,
   contactScans: contactScanPublicRouter,

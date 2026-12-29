@@ -533,6 +533,63 @@ export const connectLinkUnavailableException = () =>
     410,
   )
 
+/** The bundle was edited or re-keyed since the caller read it (`expectedRevision` is stale). */
+export const connectLinkBundleStaleException = () =>
+  conflictException(
+    "This link was changed by someone else. Reload it and try again.",
+    "connectLinkBundleStale",
+  )
+
+/** The channel was removed from the link (possibly while the visitor was on the page). */
+export const connectLinkBundleProviderUnavailableException = () =>
+  conflictException(
+    "This channel is no longer offered on this link.",
+    "connectLinkBundleProviderUnavailable",
+  )
+
+/** The workspace already has the maximum number of active standing links. */
+export const connectLinkBundleLimitReachedException = () =>
+  conflictException(
+    "This workspace already has the maximum number of active connect links. Turn off a link you no longer use, then create another. Waiting will not free a slot.",
+    "connectLinkBundleLimitReached",
+  )
+
+/** No channel of this workspace can be connected by link right now (hidden, or no app credential configured). */
+export const connectLinkNoChannelAvailableException = () =>
+  conflictException(
+    "This workspace has no channel that can be connected by link. Check that a channel is enabled and its app credentials are configured.",
+    "connectLinkNoChannelAvailable",
+  )
+
+/** A channel asked for on a link cannot be connected by link right now (hidden, or no app credential): a typed 422 so a client can reload which channels are offered. */
+export const connectLinkProviderNotConnectableException = (
+  rejected: readonly string[],
+) => {
+  const error = new ChatbotXException(
+    `These channels cannot be offered on a link right now: ${rejected.join(", ")}. Remove them, or connect them in Settings first.`,
+    "connectLinkProviderNotConnectable",
+    422,
+  )
+  error.field = "providers"
+  return error
+}
+
+/** The user, workspace token or account token that issues a new link was deleted while the request ran. */
+export const issuerCredentialGoneException = () =>
+  new ChatbotXException(
+    "The credential that issued this request is no longer valid",
+    "INVALID_CHATBOT_TOKEN",
+    401,
+  )
+
+/** Too many unfinished attempts on one link; retry once some finish or expire. */
+export const connectLinkBundleBusyException = () =>
+  new ChatbotXException(
+    "Too many people are connecting through this link right now. Try again in a few minutes.",
+    "connectLinkBundleBusy",
+    429,
+  )
+
 /**
  * A connect flow's session (the `ConnectSession` row for Messenger/Instagram,
  * or a WhatsApp signup session) is missing, expired, or otherwise unusable —

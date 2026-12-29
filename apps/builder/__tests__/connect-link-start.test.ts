@@ -273,6 +273,46 @@ describe("startConnectLinkSession", () => {
     expect(mocks.startSession).toHaveBeenCalled()
   })
 
+  test("a fresh attempt of a standing link starts a browser-bound session and returns its secret for the cookie", async () => {
+    mocks.findByToken.mockResolvedValue(link({ bundleId: "b1" }))
+    const result = await startConnectLinkSession("t")
+    expect(mocks.startSession.mock.calls[0][0]).toMatchObject({
+      connectLinkId: "link-1",
+      bindToBrowser: true,
+    })
+    expect(result.browserBinding).toEqual({
+      session: { id: "s1" },
+      secret: "browser-secret",
+    })
+  })
+
+  test("an attempt of a standing link whose session ended starts nothing and keeps its binding", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ bundleId: "b1", status: "in_progress", activeSessionId: "s0" }),
+    )
+    mocks.findSession.mockResolvedValue({ id: "s0", status: "expired" })
+    await expect(startConnectLinkSession("t")).rejects.toThrow(
+      "connectLinkUnavailable",
+    )
+    expect(mocks.releaseSession).not.toHaveBeenCalled()
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
+  test("an attempt of a standing link whose session is still in flight resumes it", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ bundleId: "b1", status: "in_progress", activeSessionId: "s0" }),
+    )
+    mocks.findSession.mockResolvedValue({
+      id: "s0",
+      status: "pending",
+      nextAction: { type: "open_url", url: "https://provider.example/old" },
+    })
+    const result = await startConnectLinkSession("t")
+    expect(result.redirectTo).toBe("https://provider.example/old")
+    expect(result.browserBinding).toBeUndefined()
+    expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
   test("a reconnect link reconnects its stored target", async () => {
     mocks.findByToken.mockResolvedValue(
       link({ purpose: "reconnect", reconnectConnectionId: "conn-9" }),
@@ -316,5 +356,25 @@ describe("startConnectLinkSession", () => {
     await expect(startConnectLinkSession("t")).rejects.toThrow(
       "notConfigured:instagram",
     )
+  })
+
+  test("an attempt of a standing link is returned to naming itself", async () => {
+    mocks.findByToken.mockResolvedValue(
+      link({ id: "child-9", bundleId: "bundle-1" }),
+    )
+
+    await startConnectLinkSession("cbx_cl_token")
+
+    expect(mocks.startSession.mock.calls[0][0]).toMatchObject({
+      returnUrl: "/connect-link/continue?link=child-9",
+    })
+  })
+
+  test("a one-off link keeps the bare continue page", async () => {
+    await startConnectLinkSession("cbx_cl_token")
+
+    expect(mocks.startSession.mock.calls[0][0]).toMatchObject({
+      returnUrl: "/connect-link/continue",
+    })
   })
 })

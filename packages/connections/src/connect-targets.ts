@@ -1,4 +1,5 @@
 import { connectLinkService } from "@chatbotx.io/business/connect-link"
+import { connectLinkBundleService } from "@chatbotx.io/business/connect-link-bundle"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import {
   isActiveConnectionStatus,
@@ -69,7 +70,28 @@ export const failSession = async (
       "connection OAuth: failed to record terminal connect-session state",
     )
   }
+  // A failed or denied attempt keeps a one-off invitation retryable, even when
+  // recording the failure itself threw. An attempt of a standing link ends
+  // instead (the visitor starts a fresh one), so refusals never fill its cap.
+  // Only when the session really ended (or recording threw): a mismatch on a
+  // session that already advanced must not end or release the link.
   if (session.connectLinkId && shouldReleaseLink) {
+    const linkContext = {
+      sessionId: session.id,
+      connectLinkId: session.connectLinkId,
+    }
+    // Each step on its own: a failure of the first must not skip the second.
+    try {
+      await connectLinkBundleService.finishFailedAttempt({
+        linkId: session.connectLinkId,
+        sessionId: session.id,
+      })
+    } catch (err) {
+      logger.error(
+        { err, ...linkContext },
+        "connection OAuth: failed to end connect link attempt after failure",
+      )
+    }
     try {
       await connectLinkService.releaseSession({
         id: session.connectLinkId,
@@ -77,7 +99,7 @@ export const failSession = async (
       })
     } catch (err) {
       logger.error(
-        { err, sessionId: session.id, connectLinkId: session.connectLinkId },
+        { err, ...linkContext },
         "connection OAuth: failed to release connect link after failure",
       )
     }
@@ -201,8 +223,8 @@ const connectCandidate = async (input: {
       missingOwnerError: notFoundException("Workspace owner not found"),
       onPersisted: connectLink
         ? async (tx, connection, inboxId) => {
-            await connectLinkService.consumeOrThrow({
-              id: connectLink.id,
+            await connectLinkBundleService.completeConnect({
+              linkId: connectLink.id,
               sessionId: connectLink.sessionId,
               resultConnectionId: connection.id,
               resultInboxId: inboxId ?? connection.inboxId ?? null,

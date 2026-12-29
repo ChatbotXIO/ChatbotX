@@ -93,8 +93,107 @@ Issuing needs the same permission as connecting a channel (workspace token with
 `channels`/`integrations`, or an account token with `connect_links`), the
 provider to be a session-OAuth provider, tenant channel visibility, a
 configured platform credential, and — for a reconnect — a connection of that
-provider in this workspace. Settings → Channels → **Connect link** calls the
-same `issueConnectLink` function (invariant 23).
+provider in this workspace. Settings → Channels no longer issues these
+single-provider links (the old provider dropdown is gone); the API, its legacy
+hosted links and `issueConnectLink` stay unchanged.
+
+### Standing multi-channel links (`connectLinkBundles.*`)
+
+A standing link (`ConnectLinkBundle`, `packages/business/src/connect-link-bundle`)
+offers several channels at once and never connects anything itself: every
+Connect click on its hosted page mints a single-use `ConnectLink` child. Many
+links per workspace; Settings → Channels → **Connect link** lists them. The
+public API is built before the dialog (invariant 23) and has **no callbacks in
+v1**: poll `get` / `listAccounts`.
+
+**Settings dialog** (`features/connect-links/components/connect-link-dialog.tsx`,
+always offered, even when no channel is connectable). It is a client of the
+private router `connectLinkBundlesAPI` (`api/bundle-private.ts`,
+`/workspaces/{workspaceId}/connect-link-bundles`, super admin only), whose
+procedures call the same `connectLinkBundleService` methods as the public ones.
+Two views:
+
+- **List**: keyset-paged ("Load more"), active links first. Each row: name,
+  channels, "Last opened" (relative; "Never"), connected-account count and
+  status. Active rows have Copy (reads the URL when pressed, the list never
+  holds it), Edit, "New link" and "Turn off" (both confirm first); expired and
+  turned-off rows are read-only. Empty: a short explanation and "Create link".
+- **Detail**: name (saved when the field is left; emptied = put back), URL + Copy,
+  "Last opened", validity, and the channel checkboxes. "Create link" makes a link
+  with every channel that is connectable now ticked (default name; it never expires, it lives until turned off. The API default of 7 days is unchanged).
+  Each tick saves at once with `expectedRevision`; the boxes stay disabled until
+  the new revision is read back, the last ticked channel cannot be unticked, a
+  channel the workspace no longer offers is marked with the reason and can only
+  be unticked. A stale revision reloads the link and says it changed elsewhere;
+  every error code maps to an i18n sentence (`use-connect-link-feedback.ts`),
+  never the server's English text.
+
+| Procedure | Route | Notes |
+|---|---|---|
+| `create` | `POST /v1/connect-link-bundles` | `name?` (trimmed, ≤ 80, default `Link <date>`), `providers?` (omitted = every channel this workspace can connect by link: `lib/connectable-link-providers.ts` = session OAuth, visible to the tenant, and a platform credential configured for the owner (a cached, non-decrypting existence check that throws on infrastructure errors, so a DB outage is a 5xx and never drops a channel), the same checks `assertConnectLinkProvider` makes; none connectable = 409 `connectLinkNoChannelAvailable`, a token allowed none of them = 403), `expiresInDays?` (omitted = 7, 1–30, `null` = until turned off). Returns `url`; `get` re-reads it while the link is active (full-access tokens). At most 100 **active** links per workspace (turned-off and expired ones do not count): 409 `connectLinkBundleLimitReached` (not 429: waiting never frees a slot, turn one off), checked under a per-workspace advisory transaction lock. |
+| `list` | `GET /v1/connect-link-bundles` | Keyset (`cursor`/`nextCursor`), active first then newest; optional `status`. Never returns a URL. Mixed-scope tokens: only links whose channels are **all** authorized, filtered in SQL before the page is cut. |
+| `get` | `GET /v1/connect-link-bundles/{id}` | `status` (`active`/`expired`/`turned_off`), `connectedAccountCount` (accounts whose `Connection` is still live), `lastOpenedAt`, `unavailableProviders` (on the link but no longer offered), `revision`, `url`. |
+| `listAccounts` | `GET /v1/connect-link-bundles/{id}/accounts` | Keyset on the numeric account id; live connection name. |
+| `update` | `PUT /v1/connect-link-bundles/{id}` | `name?`, `providers?` (the full list), `expectedRevision`. A PUT because the house rule wants a required body field on PUT; omitted fields are kept, not wiped. Unticking a channel cancels its in-flight attempts. |
+| `rotate` | `POST /v1/connect-link-bundles/{id}/rotate` | "New link": new `url` on the same row, `expectedRevision`. |
+| `revoke` | `DELETE /v1/connect-link-bundles/{id}` | "Turn off", irreversible, idempotent. Returns the link. |
+
+Rules:
+
+- The token must be authorized for **every** channel of a link (`channels` /
+  `integrations` scope per provider, same as `connectLinks.*`); otherwise
+  `get`/`update`/`rotate`/`revoke`/`listAccounts` answer 403. Adding a channel in
+  `update` also needs it. Reachable by an account token with `connect_links`
+  (`/v1/connect-link-bundles` is in `CONNECT_LINK_PATH_PREFIXES`).
+- `url` is a credential. `create` and `rotate` return it; `get` returns it only to
+  a **full-access** token and only while the link is `active` (it is cleared when
+  the link is turned off or expires); read-only tokens always get `null`. Those
+  three responses carry `Cache-Control: no-store`.
+- Idempotency: the replay of `connectLinkBundles.create` / `rotate` returns
+  `url: null` (`redactOneTimeSecret` is route-aware); read it again with `get`.
+- Errors: 404 not in this workspace; 403 channel scope; 409
+  `connectLinkBundleStale` (old `expectedRevision`); 410 `connectLinkUnavailable`
+  (editing or re-keying a link that is turned off or expired, or turning off an
+  expired one: both are read-only); 422 `connectLinkProviderNotConnectable` (a channel to add is not connectable by link right now; the message names it) and 422 validation (empty `providers`, name > 80, bad
+  `expiresInDays`, bad `cursor`, no change requested). 409
+  `connectLinkBundleProviderUnavailable` and 429 `connectLinkBundleBusy` are
+  raised by the hosted page's Connect click, not by these procedures.
+- A mutation reads the link first to authorize it, then writes; `update` and
+  `rotate` are guarded by `expectedRevision`, `revoke` (no revision) is not.
+
+### The hosted page of a standing link
+
+Same route as a one-off link, told apart by the token prefix: `cbx_clb_` (standing)
+versus `cbx_cl_` (one-off); a legacy link never takes this path.
+
+- **Cards.** One card per channel the link offers **and** that is connectable now
+  (`resolveConnectableLinkProviders`). A card with live connected accounts shows
+  "Connected", their names masked on the server (`maskDisplayName`: first two and
+  last grapheme, cut with `Intl.Segmenter`, so emoji and CJK are never split) and
+  "Add another". Turned-off and expired links show the terminal pages.
+- **Connect.** `startConnectLinkBundleAttemptAction`: IP limit, then per-link limit
+  (keyed by a digest of the token), both before any lookup; then
+  `connectLinkBundleService.createAttempt` and the same `startSessionForLink` the
+  one-off flow uses (workspace deletion, trial and blocked-owner checks live there).
+  Each card carries an attempt token minted at render, so a double click is one
+  child. If the session cannot start, only the request that **created** the child
+  releases it, with the child's own token (`releaseAttempt` checks it).
+- **Return.** The single `cbx_connect_link` cookie is kept. The provider returns to
+  `/connect-link/continue?link=<child id>`; a tab whose id is not the cookie's
+  attempt, or whose attempt was revoked or expired (an untick, "New link"), shows
+  "Start again". A connected attempt goes back to the link's page. The link's
+  address is derived from the cookie's attempt, never from the id in the URL.
+- **Outcomes** come back as `?error=` on the link's page: `busy` (cap of 10 occupied
+  slots: an attempt holds one while its session is in flight and unexpired, or for
+  2 minutes while it has no session; a visitor who left frees the slot when the
+  session expires. An attempt has one session: once it ended, a replay is
+  `startAgain`, and an attempt older than the 2 minutes can no longer be bound), `providerUnavailable` (channel unticked), `rateLimited`, `startAgain`,
+  `unavailable`, `startFailed`.
+- **"Last opened".** After hydration the page POSTs `{ token }` to
+  `/connect-link/opened` (body, never the URL): IP and per-link limits first, then
+  `recordOpened` (one write per link per minute; `revision`/`updatedAt` untouched).
+  204 on success or throttle, 410 expired/off/unknown, 400, 429; always
+  `Cache-Control: no-store`; the token is never logged.
 
 ### What the client sees
 
@@ -163,7 +262,9 @@ once, then claims due rows (`FOR UPDATE SKIP LOCKED`, 2-minute lease) and POSTs
 with an SSRF check and a connection **pinned to the validated IP**, redirects
 not followed, 10 s timeout. The URL gets the same SSRF check when the link is
 created (a private / loopback / unresolvable host is a 400), so a URL that can
-never be delivered is rejected up front.
+never be delivered is rejected up front. The sweep only walks single-account
+links: a standing link's attempts owe no callback, so it skips them (a partial
+index serves exactly that scan).
 
 Headers: `x-chatbotx-event-id` (`{linkId}:{connected|expired}`, identical on
 every retry), `x-chatbotx-timestamp`, `x-chatbotx-signature` =

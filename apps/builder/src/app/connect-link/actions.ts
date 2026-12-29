@@ -6,9 +6,14 @@ import {
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { connectionService, failSession } from "@chatbotx.io/connections"
+import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { z } from "zod"
+import {
+  connectLinkContinuePath,
+  continueReturnPath,
+} from "@/features/connect-links/lib/continue-path"
 import {
   readConnectLinkCookie,
   setConnectLinkCookie,
@@ -27,8 +32,8 @@ const SELECT_LIMIT = 20
 // 32 random bytes, base64url: anything else is never a real link.
 const tokenSchema = z.string().regex(LINK_TOKEN_PATTERN)
 const targetIdSchema = z.string().min(1).max(500)
-
-const CONTINUE_PATH = "/connect-link/continue"
+// The attempt a standing link's picker was rendered for; a one-off link's picker has none.
+const linkIdSchema = z.string().refine(isBigintId)
 
 type ConnectFailureReason =
   | "limitReached"
@@ -126,9 +131,14 @@ async function isLinkStillUsable(link: {
 /** Connects the single account the person picked for this link. */
 export async function selectConnectLinkTargetAction(formData: FormData) {
   const parsed = targetIdSchema.safeParse(formData.get("targetId"))
+  const submittedLink = formData.get("linkId")
+  const parsedLinkId = linkIdSchema.safeParse(submittedLink)
+  // The attempt this form was rendered for, echoed on every early redirect so
+  // the continue page can tell this tab's attempt from the cookie's.
+  const formLinkId = parsedLinkId.success ? parsedLinkId.data : undefined
   const cookie = await readConnectLinkCookie()
   if (!(parsed.success && cookie)) {
-    redirect(CONTINUE_PATH)
+    redirect(continueReturnPath(formLinkId))
   }
   const { limited } = await checkApiRateLimit({
     scope: "connect-link-select-rate-limit",
@@ -136,11 +146,18 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
     limit: SELECT_LIMIT,
   })
   if (limited) {
-    redirect(`${CONTINUE_PATH}?error=rateLimited`)
+    redirect(continueReturnPath(formLinkId, "rateLimited"))
   }
   const state = await resolveConnectLinkStateForBrowser(cookie)
   if (state.kind !== "selecting") {
-    redirect(CONTINUE_PATH)
+    redirect(continueReturnPath(formLinkId))
+  }
+  // The cookie may now belong to another attempt (another tab started one):
+  // a picker rendered for an older attempt must never connect into this one.
+  // A one-off link's picker carries no id and is accepted as before.
+  const submittedOther = submittedLink !== null && formLinkId !== state.link.id
+  if (submittedOther || (submittedLink === null && state.link.bundleId)) {
+    redirect(continueReturnPath(formLinkId ?? state.link.id))
   }
   let linkUsable: boolean
   try {
@@ -148,7 +165,7 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
   } catch (err) {
     // A lookup failure is transient: do not fail the session, let the visitor retry.
     logger.error({ err, linkId: state.link.id }, "connect link recheck failed")
-    redirect(`${CONTINUE_PATH}?error=unavailable`)
+    redirect(connectLinkContinuePath(state.link, "unavailable"))
   }
   if (!linkUsable) {
     logger.warn(
@@ -158,7 +175,7 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
     // Release the session so the link is not left "in progress" for a visitor
     // who can only ever get this same error again.
     await failSession(state.session, "expired")
-    redirect(`${CONTINUE_PATH}?error=unavailable`)
+    redirect(connectLinkContinuePath(state.link, "unavailable"))
   }
   let failureReason: ConnectFailureReason | undefined
   try {
@@ -180,7 +197,7 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
     } else {
       logger.error({ err, linkId: state.link.id }, "connect link target failed")
     }
-    redirect(`${CONTINUE_PATH}?error=unavailable`)
+    redirect(connectLinkContinuePath(state.link, "unavailable"))
   }
   if (failureReason) {
     // Terminal reasons release the link so the visitor is not stuck on a
@@ -191,7 +208,7 @@ export async function selectConnectLinkTargetAction(formData: FormData) {
         failureReason === "limitReached" ? "quota_exceeded" : "expired",
       )
     }
-    redirect(`${CONTINUE_PATH}?error=${failureReason}`)
+    redirect(connectLinkContinuePath(state.link, failureReason))
   }
-  redirect(CONTINUE_PATH)
+  redirect(connectLinkContinuePath(state.link))
 }

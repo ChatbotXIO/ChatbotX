@@ -1,94 +1,54 @@
 "use client"
 
-import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
-import { Input } from "@chatbotx.io/ui/components/ui/input"
-import { Label } from "@chatbotx.io/ui/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@chatbotx.io/ui/components/ui/select"
-import { CopyIcon, Link2Icon, Loader2Icon } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
-import { useAction } from "next-safe-action/hooks"
-import { useMemo, useState } from "react"
-import { toast } from "sonner"
-import { useClipboard } from "@/hooks/use-clipboard"
-import { createConnectLinkAction } from "../actions/create-connect-link-action"
-import { providerLabel } from "../lib/provider-label"
-
-const DEFAULT_EXPIRY_DAYS = "7"
-const EXPIRY_OPTIONS = ["1", "7", "14", "30"] as const
+import { Link2Icon } from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useEffect, useRef, useState } from "react"
+import { ConnectLinkDetail } from "./connect-link-detail"
+import { ConnectLinkList } from "./connect-link-list"
 
 type ConnectLinkDialogProps = {
   workspaceId: string
-  providers: IntegrationType[]
 }
 
-type CreatedLink = { url: string; expiresAt: string }
-
 /**
- * Settings → Channels: issue a shareable link so the owner of an Instagram,
- * TikTok, ... account can authorize it into this workspace without a login.
+ * Settings > Channels: the standing links that let the owner of an Instagram,
+ * TikTok, ... account connect it to this workspace without a login. It is
+ * always offered: whether a channel can be connected by link right now is
+ * decided on the server, per link.
  */
-export function ConnectLinkDialog({
-  workspaceId,
-  providers,
-}: ConnectLinkDialogProps) {
+export function ConnectLinkDialog({ workspaceId }: ConnectLinkDialogProps) {
   const t = useTranslations("connectLinkDialog")
-  const tCommon = useTranslations()
-  const formatter = useFormatter()
-  const { handleCopy } = useClipboard()
-
   const [open, setOpen] = useState(false)
-  const [provider, setProvider] = useState<IntegrationType | undefined>(
-    providers[0],
-  )
-  const [days, setDays] = useState<string>(DEFAULT_EXPIRY_DAYS)
-  const [created, setCreated] = useState<CreatedLink | null>(null)
+  // `null` is the list; a link id is that link's detail.
+  const [openLinkId, setOpenLinkId] = useState<string | null>(null)
 
-  const boundCreate = useMemo(
-    () => createConnectLinkAction.bind(null, workspaceId),
-    [workspaceId],
-  )
-  const { execute, isPending } = useAction(boundCreate, {
-    onSuccess: ({ data }) => {
-      if (data) {
-        setCreated(data)
-      }
-    },
-    onError: ({ error }) => {
-      toast.error(error.serverError ?? tCommon("messages.unknownError"))
-    },
-  })
-
-  const labelOf = (value: IntegrationType) =>
-    value === "instagramFacebook"
-      ? t("viaFacebook", { provider: providerLabel(value) })
-      : providerLabel(value)
+  // The button that opened a view unmounts with it, so focus would fall to the
+  // page behind the dialog: put it on the new view instead.
+  const viewRef = useRef<HTMLDivElement>(null)
+  const isFirstView = useRef(true)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the view changes.
+  useEffect(() => {
+    if (isFirstView.current) {
+      isFirstView.current = false
+      return
+    }
+    viewRef.current?.focus()
+  }, [openLinkId])
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next)
     if (!next) {
-      // The link is the credential and is shown once; drop it on close.
-      setCreated(null)
+      setOpenLinkId(null)
     }
-  }
-
-  if (providers.length === 0) {
-    return null
   }
 
   return (
@@ -101,105 +61,27 @@ export function ConnectLinkDialog({
           </Button>
         }
       />
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogDescription>
+            {t("description")} {t("warning")}
+          </DialogDescription>
         </DialogHeader>
-
-        {created ? (
-          <div className="flex flex-col gap-3">
-            <Label htmlFor="connect-link-url">{t("linkLabel")}</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                className="font-mono text-sm"
-                id="connect-link-url"
-                readOnly
-                value={created.url}
-              />
-              <Button
-                aria-label={t("copy")}
-                onClick={() => handleCopy(created.url)}
-                size="icon"
-                type="button"
-                variant="outline"
-              >
-                <CopyIcon className="size-4" />
-              </Button>
-            </div>
-            <p className="text-muted-foreground text-sm">
-              {t("shownOnce", {
-                date: formatter.dateTime(new Date(created.expiresAt), {
-                  dateStyle: "medium",
-                }),
-              })}
-            </p>
-            <DialogFooter>
-              <Button onClick={() => handleOpenChange(false)} type="button">
-                {t("done")}
-              </Button>
-            </DialogFooter>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label>{t("providerLabel")}</Label>
-              <Select
-                items={providers.map((value) => ({
-                  label: labelOf(value),
-                  value,
-                }))}
-                onValueChange={(value) => setProvider(value as IntegrationType)}
-                value={provider}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="min-w-(--anchor-width)">
-                  {providers.map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {labelOf(value)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label>{t("expiresLabel")}</Label>
-              <Select
-                items={EXPIRY_OPTIONS.map((value) => ({
-                  label: t("days", { count: Number(value) }),
-                  value,
-                }))}
-                onValueChange={(value) => setDays(String(value))}
-                value={days}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="min-w-(--anchor-width)">
-                  {EXPIRY_OPTIONS.map((value) => (
-                    <SelectItem key={value} value={value}>
-                      {t("days", { count: Number(value) })}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <DialogFooter>
-              <Button
-                disabled={!provider || isPending}
-                onClick={() =>
-                  provider && execute({ provider, expiresInDays: Number(days) })
-                }
-                type="button"
-              >
-                {isPending ? <Loader2Icon className="animate-spin" /> : null}
-                {t("create")}
-              </Button>
-            </DialogFooter>
-          </div>
-        )}
+        <div className="outline-none" ref={viewRef} tabIndex={-1}>
+          {openLinkId ? (
+            <ConnectLinkDetail
+              linkId={openLinkId}
+              onBack={() => setOpenLinkId(null)}
+              workspaceId={workspaceId}
+            />
+          ) : (
+            <ConnectLinkList
+              onOpenLink={setOpenLinkId}
+              workspaceId={workspaceId}
+            />
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )

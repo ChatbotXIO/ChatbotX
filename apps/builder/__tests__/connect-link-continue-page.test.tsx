@@ -24,6 +24,9 @@ vi.mock("@chatbotx.io/business/connect-link", () => ({
 vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: { findById: mocks.findSession },
 }))
+vi.mock("@/features/connect-links/lib/resolve-bundle-continue", () => ({
+  resolveBundleContinue: async () => ({ kind: "legacy" }),
+}))
 vi.mock("@/features/connect-links/lib/link-cookie", () => ({
   readConnectLinkCookie: mocks.readCookie,
 }))

@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   pinnedPost: vi.fn(),
   checkSsrfSafety: vi.fn(),
   audit: vi.fn(async () => undefined),
+  sweepBundles: vi.fn(async () => ({ tokensCleared: 0, purged: 0 })),
 }))
 
 vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
@@ -48,6 +49,9 @@ vi.mock("@chatbotx.io/encryption", () => ({
     encryptObject: vi.fn(async (value: unknown) => ({ sealed: value })),
     decryptObject: vi.fn(async (data: { sealed: unknown }) => data.sealed),
   },
+}))
+vi.mock("../src/connect-link-bundle", () => ({
+  connectLinkBundleService: { sweep: mocks.sweepBundles },
 }))
 vi.mock("../src/audit/dispatcher", () => ({
   dispatchAuditRecord: mocks.audit,
@@ -471,6 +475,19 @@ describe("sweepConnectLinks", () => {
     expect(result.expired).toBe(1)
     expect(mocks.recordExpiry).toHaveBeenCalledTimes(2)
     expect(mocks.purgeFinished).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("sweepConnectLinks and standing links", () => {
+  test("also clears and purges standing multi-channel links, counting them as purged", async () => {
+    mocks.listExpiredUnrecorded.mockResolvedValue([])
+    mocks.purgeFinished.mockResolvedValue(2)
+    mocks.sweepBundles.mockResolvedValue({ tokensCleared: 4, purged: 3 })
+
+    const result = await sweepConnectLinks()
+
+    expect(mocks.sweepBundles).toHaveBeenCalledTimes(1)
+    expect(result.purged).toBe(5)
   })
 })
 

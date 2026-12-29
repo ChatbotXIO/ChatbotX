@@ -1,10 +1,10 @@
 import "server-only"
+import { CONNECT_LINK_COOKIE_MAX_AGE_SECONDS } from "@chatbotx.io/database/partials"
 import { cookies } from "next/headers"
 import { getOriginFromHeader } from "@/lib/domain"
 
 const COOKIE_NAME = "cbx_connect_link"
 const COOKIE_PATH = "/connect-link"
-const COOKIE_MAX_AGE_SECONDS = 60 * 60
 
 /**
  * Binds the OAuth round trip to the browser that started it. The value is
@@ -22,7 +22,7 @@ export const setConnectLinkCookie = async (value: string): Promise<void> => {
     secure: isHttps,
     sameSite: "lax",
     path: COOKIE_PATH,
-    maxAge: COOKIE_MAX_AGE_SECONDS,
+    maxAge: CONNECT_LINK_COOKIE_MAX_AGE_SECONDS,
   })
 }
 

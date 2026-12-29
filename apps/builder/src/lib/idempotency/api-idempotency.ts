@@ -131,13 +131,22 @@ export const claimIdempotencyKey = async ({
   }
 }
 
+/** Procedures whose `url` is a bearer credential that is returned on the response only. */
+export const ONE_TIME_URL_PROCEDURES: ReadonlySet<string> = new Set([
+  "connectLinkBundles.create",
+  "connectLinkBundles.rotate",
+])
+
 /**
  * A one-time credential (`connections.create` → `secret.token` for the API
  * channel) is promised to be "never retrievable again", so it must not sit in
  * Redis for 24h nor come back on a replay. The replay still returns the same
  * `connection`, so a retry cannot create a duplicate channel.
  */
-export const redactOneTimeSecret = (output: unknown): unknown => {
+export const redactOneTimeSecret = (
+  output: unknown,
+  procedurePath: string,
+): unknown => {
   if (output === null || typeof output !== "object") {
     return output
   }
@@ -145,6 +154,11 @@ export const redactOneTimeSecret = (output: unknown): unknown => {
   // callback secret keys the HMAC; neither may be stored or replayed.
   if ("callbackSecret" in output && "url" in output) {
     return { ...output, url: null, callbackSecret: null }
+  }
+  // Standing connect links: a full-access caller can read the URL again with
+  // `connectLinkBundles.get`, so the replay need not (and must not) carry it.
+  if (ONE_TIME_URL_PROCEDURES.has(procedurePath) && "url" in output) {
+    return { ...output, url: null }
   }
   return "secret" in output && output.secret != null
     ? { ...output, secret: null }
@@ -169,7 +183,7 @@ export const completeIdempotencyKey = async ({
   if (output !== undefined) {
     try {
       encodedOutput = JSON.stringify(
-        redactOneTimeSecret(output),
+        redactOneTimeSecret(output, scope.procedurePath),
         (_key, value) => (typeof value === "bigint" ? value.toString() : value),
       )
     } catch (err) {

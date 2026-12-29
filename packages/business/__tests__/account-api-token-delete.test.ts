@@ -22,7 +22,7 @@ vi.mock("@chatbotx.io/database/partials", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   accountApiTokenRepository: { deleteByIdForUser: mocks.deleteByIdForUser },
-  connectLinkRepository: {
+  connectLinkBundleRepository: {
     revokeByIssuerCredential: mocks.revokeByIssuerCredential,
   },
 }))

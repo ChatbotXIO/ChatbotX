@@ -738,11 +738,22 @@ chatbotx connect-links create --workspace <id> --provider tiktok --reconnectConn
 chatbotx connect-links get <linkId> --workspace <id>                       # poll: pending → in_progress → connected | expired | revoked
 chatbotx connect-links list --workspace <id>
 chatbotx connect-links delete <linkId> --workspace <id>                    # revoke
+
+# Standing multi-channel link (many channels, many accounts, no callback; poll instead)
+chatbotx connect-link-bundles create --workspace <id> [--name "Spring"] [--providers '["messenger","instagram"]'] [--expiresInDays 7]   # omit providers = every channel the workspace offers; a body array is a JSON string
+chatbotx connect-link-bundles list --workspace <id> [--status active]      # never returns the url
+chatbotx connect-link-bundles get <linkId> --workspace <id>                # url (full-access token, active link only), connectedAccountCount, lastOpenedAt, revision
+chatbotx connect-link-bundles accounts list <linkId> --workspace <id>      # accounts connected through it, newest first
+chatbotx connect-link-bundles update <linkId> --workspace <id> --expectedRevision <revision> [--name ...] [--providers '["messenger"]']   # the full new list; 409 connectLinkBundleStale if the revision is old
+chatbotx connect-link-bundles rotate <linkId> --workspace <id> --expectedRevision <revision>   # "New link": new url, the old one stops working
+chatbotx connect-link-bundles delete <linkId> --workspace <id>             # turn off (irreversible)
 ```
 
 `connect-links create` returns the `url` (and `callbackSecret` with a callback) **once**. One link
 authorizes one provider and one external account — create a separate link per provider.
-See `docs/connect-links.md`.
+A standing link (`connect-link-bundles`) offers several channels and takes any number of accounts;
+`create` and `rotate` return its `url`, and `get` returns it again to a full-access token while the
+link is active (read-only tokens always get `null`). See `docs/connect-links.md`.
 
 ---
 

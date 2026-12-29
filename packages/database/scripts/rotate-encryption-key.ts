@@ -1,7 +1,8 @@
 /**
  * Re-encrypts all Credential rows, every `User.connectionAuthorizations`
  * entry, every social account / destination token, every AI Platform key
- * (`PlatformAiProvider.secret`) and every webhook signing secret from the
+ * (`PlatformAiProvider.secret`), every webhook signing secret and every
+ * standing connect link token from the
  * previous key to the current key.
  *
  * Usage:
@@ -31,6 +32,10 @@ import {
   credentialSchemas,
 } from "../src/partials/credential"
 import { platformCredentialModel } from "../src/schema/platform-credential"
+import {
+  type BundleTokenCrypto,
+  rotateConnectLinkBundleTokens,
+} from "./rotate-connect-link-bundle-tokens"
 import {
   type ConnectionAuthorizationCrypto,
   rotateConnectionAuthorizations,
@@ -71,6 +76,12 @@ const webhookSecretCrypto = {
     await encryptUtils.decryptText(blob, aad),
   encrypt: async (secret: string, aad: string) =>
     await encryptUtils.encryptText(secret, aad),
+}
+
+const bundleTokenCrypto: BundleTokenCrypto = {
+  decrypt: async (blob, aad) =>
+    await encryptUtils.decryptObject(blob, z.unknown(), aad),
+  encrypt: async (value, aad) => await encryptUtils.encryptObject(value, aad),
 }
 
 const main = async (): Promise<void> => {
@@ -124,6 +135,14 @@ const main = async (): Promise<void> => {
     })
     console.log(
       `Found ${webhookSecrets.toRotate} webhook signing secrets (of ${webhookSecrets.scanned} webhooks) to rotate.`,
+    )
+    const bundleTokens = await rotateConnectLinkBundleTokens({
+      activeKid,
+      crypto: bundleTokenCrypto,
+      dryRun: true,
+    })
+    console.log(
+      `Found ${bundleTokens.toRotate} connect link tokens (of ${bundleTokens.scanned} rows) to rotate.`,
     )
     console.log("Dry run — no changes written.")
     return
@@ -193,8 +212,17 @@ const main = async (): Promise<void> => {
   console.log(
     `Webhook signing secrets: ${webhookSecrets.rotated} rotated, ${webhookSecrets.skippedChanged} changed meanwhile, ${webhookSecrets.errors} errors.`,
   )
+  const bundleTokens = await rotateConnectLinkBundleTokens({
+    activeKid,
+    crypto: bundleTokenCrypto,
+    dryRun: false,
+  })
+  console.log(
+    `Connect link tokens: ${bundleTokens.rotated} rotated, ${bundleTokens.skippedChanged} changed meanwhile, ${bundleTokens.errors} errors.`,
+  )
   if (
     errors > 0 ||
+    bundleTokens.errors > 0 ||
     authorizations.errors > 0 ||
     socialAccounts.errors > 0 ||
     platformAi.errors > 0 ||

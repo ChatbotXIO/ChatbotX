@@ -6,6 +6,8 @@ type AutoSubmitTargetFormProps = {
   action: (formData: FormData) => Promise<void>
   targetId: string
   label: string
+  /** The standing link's attempt this page was rendered for; omitted for a one-off link. */
+  linkId?: string
 }
 
 /**
@@ -17,6 +19,7 @@ export function AutoSubmitTargetForm({
   action,
   targetId,
   label,
+  linkId,
 }: AutoSubmitTargetFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const submittedRef = useRef(false)
@@ -32,6 +35,7 @@ export function AutoSubmitTargetForm({
   return (
     <form action={action} ref={formRef}>
       <input name="targetId" type="hidden" value={targetId} />
+      {linkId ? <input name="linkId" type="hidden" value={linkId} /> : null}
       <button
         className="w-full rounded-md border px-4 py-3 text-left font-medium hover:bg-accent"
         type="submit"

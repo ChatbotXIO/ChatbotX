@@ -74,6 +74,7 @@
     "./account-api-token/credential-id": "./src/account-api-token/credential-id.ts",
     "./connect-link": "./src/connect-link/index.ts",
     "./connect-link/callback-delivery": "./src/connect-link/callback-delivery.ts",
+    "./connect-link-bundle": "./src/connect-link-bundle/index.ts",
     "./connect-session": "./src/connect-session/index.ts",
     "./connect-session/first-workspace": "./src/connect-session/first-connect-workspace.ts",
     "./connection": "./src/connection/index.ts",

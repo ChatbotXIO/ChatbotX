@@ -1293,3 +1293,26 @@ describe("AI credit report command names", () => {
     expect(new Set(names).size).toBe(paths.length)
   })
 })
+
+describe("pathAndMethodToCommandName — standing connect links", () => {
+  test("every operation has its own command", () => {
+    const names = [
+      ["/v1/connect-link-bundles", "GET"],
+      ["/v1/connect-link-bundles", "POST"],
+      ["/v1/connect-link-bundles/{id}", "GET"],
+      ["/v1/connect-link-bundles/{id}", "PUT"],
+      ["/v1/connect-link-bundles/{id}", "DELETE"],
+      ["/v1/connect-link-bundles/{id}/accounts", "GET"],
+      ["/v1/connect-link-bundles/{id}/rotate", "POST"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+    expect(names).toEqual([
+      "connect-link-bundles:list",
+      "connect-link-bundles:create",
+      "connect-link-bundles:get",
+      "connect-link-bundles:update",
+      "connect-link-bundles:delete",
+      "connect-link-bundles:accounts:list",
+      "connect-link-bundles:rotate",
+    ])
+  })
+})

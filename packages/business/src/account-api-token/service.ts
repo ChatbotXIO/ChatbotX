@@ -7,7 +7,7 @@ import {
 } from "@chatbotx.io/database/partials"
 import {
   accountApiTokenRepository,
-  connectLinkRepository,
+  connectLinkBundleRepository,
 } from "@chatbotx.io/database/repositories"
 import type { AccountApiTokenModel } from "@chatbotx.io/database/types"
 import { withCache } from "@chatbotx.io/redis"
@@ -104,8 +104,11 @@ class AccountApiTokenService extends BaseService {
         tx,
       )
       if (removed) {
-        await connectLinkRepository.revokeByIssuerCredential(
-          { issuerCredentialId: accountCredentialId(props.id) },
+        const issuerCredentialId = accountCredentialId(props.id)
+        // Standing links first, then the single-account ones (the repository
+        // keeps that lock order).
+        await connectLinkBundleRepository.revokeByIssuerCredential(
+          { issuerCredentialId },
           tx,
         )
       }
