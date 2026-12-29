@@ -1,13 +1,21 @@
 import type { LucideIcon } from "lucide-react"
 import {
   BarChart2,
+  BotIcon,
+  CircleHelpIcon,
   Globe,
+  Grid2x2PlusIcon,
   KeyRound,
   Layers,
   LayoutList,
+  LayoutTemplateIcon,
   Mail,
+  MailIcon,
   Package,
+  PaletteIcon,
+  RadioTowerIcon,
   Settings,
+  StoreIcon,
   UserPlus,
 } from "lucide-react"
 
@@ -132,4 +140,95 @@ export function groupPortalNav<T extends { group: PortalNavGroup }>(
     },
     { saas: [], billing: [], settings: [] },
   )
+}
+
+export type PortalPlatformNavKey =
+  | "platformCredentials"
+  | "channels"
+  | "aiPlatform"
+  | "defaultTemplate"
+  | "templateStore"
+  | "platformBranding"
+  | "emailTemplates"
+  | "helpLinks"
+
+/** The permissions that decide which Platform items a user sees. */
+export type PortalPlatformPermissions = {
+  /** May use its own platform credentials. */
+  canManageCredentials: boolean
+  /** Is an `active` reseller tenant. */
+  canManageReseller: boolean
+}
+
+export type PortalPlatformNavConfig = {
+  key: PortalPlatformNavKey
+  /**
+   * Builder app path. These pages live in the builder, not the portal app, so
+   * enterprise must link to them cross-zone, without the `/portal` basePath.
+   */
+  path: string
+  icon: LucideIcon
+  requires: keyof PortalPlatformPermissions
+}
+
+/**
+ * The canonical Platform nav (item set, order, icons) shared by the enterprise
+ * portal sidebar and the OSS cloud manage sidebar.
+ */
+export const portalPlatformNavConfigs: PortalPlatformNavConfig[] = [
+  {
+    key: "platformCredentials",
+    path: "/manage/platform-credentials",
+    icon: Grid2x2PlusIcon,
+    requires: "canManageCredentials",
+  },
+  {
+    key: "channels",
+    path: "/manage/platform-channels",
+    icon: RadioTowerIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "aiPlatform",
+    path: "/manage/ai-platform",
+    icon: BotIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "defaultTemplate",
+    path: "/manage/default-template",
+    icon: LayoutTemplateIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "templateStore",
+    path: "/manage/template-store",
+    icon: StoreIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "platformBranding",
+    path: "/manage/branding",
+    icon: PaletteIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "emailTemplates",
+    path: "/manage/email-templates",
+    icon: MailIcon,
+    requires: "canManageReseller",
+  },
+  {
+    key: "helpLinks",
+    path: "/manage/help-items",
+    icon: CircleHelpIcon,
+    requires: "canManageReseller",
+  },
+]
+
+/** The Platform items this user may see, order kept. */
+export function filterPortalPlatformNav(
+  permissions: PortalPlatformPermissions,
+): PortalPlatformNavConfig[] {
+  return portalPlatformNavConfigs.filter((item) => permissions[item.requires])
 }
