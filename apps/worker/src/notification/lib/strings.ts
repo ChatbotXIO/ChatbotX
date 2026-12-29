@@ -20,6 +20,10 @@ const strings = {
     aiCreditExhaustedBody:
       "AI features that use credits have stopped. Add credits to turn them back on.",
     aiCreditView: "View AI credits",
+    aiKeyRejected: "An AI key was rejected",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} rejected the API key your workspace uses. The key may be wrong or revoked, or its account may be out of credit. AI features that use it may have stopped.`,
+    aiKeyView: "Check AI keys",
   },
   vi: {
     newMessage: "Tin nhắn mới",
@@ -42,6 +46,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Các tính năng AI dùng credit đã dừng. Hãy nạp thêm để dùng lại.",
     aiCreditView: "Xem AI credit",
+    aiKeyRejected: "Key AI bị từ chối",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} đã từ chối API key mà workspace của bạn đang dùng. Key có thể sai, đã bị thu hồi hoặc tài khoản đã hết tiền. Các tính năng AI dùng key này có thể đã dừng.`,
+    aiKeyView: "Kiểm tra key AI",
   },
   ar: {
     newMessage: "رسالة جديدة",
@@ -64,6 +72,10 @@ const strings = {
     aiCreditExhaustedBody:
       "توقفت ميزات الذكاء الاصطناعي التي تستخدم الرصيد. أضف رصيدًا لإعادة تشغيلها.",
     aiCreditView: "عرض رصيد الذكاء الاصطناعي",
+    aiKeyRejected: "تم رفض مفتاح الذكاء الاصطناعي",
+    aiKeyRejectedBody: (name: string) =>
+      `رفض ${name} مفتاح API الذي تستخدمه مساحة عملك. قد يكون المفتاح خاطئًا أو ملغى، أو نفد رصيد حسابه. ربما توقفت ميزات الذكاء الاصطناعي التي تستخدمه.`,
+    aiKeyView: "التحقق من مفاتيح الذكاء الاصطناعي",
   },
   da: {
     newMessage: "Ny besked",
@@ -86,6 +98,10 @@ const strings = {
     aiCreditExhaustedBody:
       "AI-funktioner, der bruger kreditter, er stoppet. Tilføj kreditter for at aktivere dem igen.",
     aiCreditView: "Se AI-kreditter",
+    aiKeyRejected: "En AI-nøgle blev afvist",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} afviste den API-nøgle, dit workspace bruger. Nøglen kan være forkert eller tilbagekaldt, eller kontoen kan være løbet tør for kredit. AI-funktioner, der bruger den, kan være stoppet.`,
+    aiKeyView: "Tjek AI-nøgler",
   },
   de: {
     newMessage: "Neue Nachricht",
@@ -110,6 +126,10 @@ const strings = {
     aiCreditExhaustedBody:
       "KI-Funktionen, die Credits verbrauchen, wurden angehalten. Laden Sie Credits auf, um sie wieder zu nutzen.",
     aiCreditView: "KI-Credits ansehen",
+    aiKeyRejected: "Ein KI-Schlüssel wurde abgelehnt",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} hat den API-Schlüssel Ihres Workspace abgelehnt. Der Schlüssel ist möglicherweise falsch oder widerrufen, oder das Guthaben des Kontos ist aufgebraucht. KI-Funktionen, die ihn verwenden, wurden möglicherweise angehalten.`,
+    aiKeyView: "KI-Schlüssel prüfen",
   },
   es: {
     newMessage: "Nuevo mensaje",
@@ -133,6 +153,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Las funciones de IA que usan créditos se han detenido. Añade créditos para reactivarlas.",
     aiCreditView: "Ver créditos de IA",
+    aiKeyRejected: "Se rechazó una clave de IA",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} rechazó la clave de API que usa tu espacio de trabajo. Puede que la clave sea incorrecta, se haya revocado o que su cuenta no tenga saldo. Es posible que las funciones de IA que la usan se hayan detenido.`,
+    aiKeyView: "Revisar claves de IA",
   },
   fi: {
     newMessage: "Uusi viesti",
@@ -155,6 +179,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Krediittejä käyttävät tekoälytoiminnot on pysäytetty. Ota ne uudelleen käyttöön lisäämällä krediittejä.",
     aiCreditView: "Näytä tekoälykrediitit",
+    aiKeyRejected: "Tekoälyavain hylättiin",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} hylkäsi työtilasi käyttämän API-avaimen. Avain voi olla virheellinen tai peruttu, tai sen tilin saldo voi olla lopussa. Avainta käyttävät tekoälytoiminnot ovat saattaneet pysähtyä.`,
+    aiKeyView: "Tarkista tekoälyavaimet",
   },
   fr: {
     newMessage: "Nouveau message",
@@ -177,6 +205,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Les fonctionnalités IA qui utilisent des crédits sont arrêtées. Ajoutez des crédits pour les réactiver.",
     aiCreditView: "Voir les crédits IA",
+    aiKeyRejected: "Une clé IA a été refusée",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} a refusé la clé API utilisée par votre espace de travail. La clé est peut-être incorrecte ou révoquée, ou son compte n’a plus de crédit. Les fonctionnalités IA qui l’utilisent sont peut-être arrêtées.`,
+    aiKeyView: "Vérifier les clés IA",
   },
   he: {
     newMessage: "הודעה חדשה",
@@ -199,6 +231,10 @@ const strings = {
     aiCreditExhaustedBody:
       "תכונות AI שמשתמשות בקרדיטים הופסקו. הוסיפו קרדיטים כדי להפעיל אותן מחדש.",
     aiCreditView: "הצגת קרדיט ה-AI",
+    aiKeyRejected: "מפתח AI נדחה",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} דחה את מפתח ה-API שבו משתמשת סביבת העבודה שלכם. ייתכן שהמפתח שגוי או בוטל, או שנגמר הקרדיט בחשבון שלו. ייתכן שתכונות AI שמשתמשות בו הופסקו.`,
+    aiKeyView: "בדיקת מפתחות AI",
   },
   id: {
     newMessage: "Pesan baru",
@@ -221,6 +257,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Fitur AI yang memakai kredit telah berhenti. Tambah kredit untuk mengaktifkannya kembali.",
     aiCreditView: "Lihat kredit AI",
+    aiKeyRejected: "Kunci AI ditolak",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} menolak kunci API yang dipakai workspace Anda. Kunci mungkin salah atau sudah dicabut, atau saldo akunnya habis. Fitur AI yang memakainya mungkin telah berhenti.`,
+    aiKeyView: "Periksa kunci AI",
   },
   it: {
     newMessage: "Nuovo messaggio",
@@ -244,6 +284,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Le funzionalità IA che usano crediti sono ferme. Aggiungi crediti per riattivarle.",
     aiCreditView: "Vedi i crediti IA",
+    aiKeyRejected: "Una chiave IA è stata rifiutata",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} ha rifiutato la chiave API usata dal tuo workspace. La chiave potrebbe essere errata o revocata, oppure il suo account potrebbe aver esaurito il credito. Le funzionalità IA che la usano potrebbero essersi fermate.`,
+    aiKeyView: "Controlla le chiavi IA",
   },
   ja: {
     newMessage: "新しいメッセージ",
@@ -268,6 +312,10 @@ const strings = {
     aiCreditExhaustedBody:
       "クレジットを使用するAI機能は停止しました。再開するにはクレジットを追加してください。",
     aiCreditView: "AIクレジットを見る",
+    aiKeyRejected: "AIキーが拒否されました",
+    aiKeyRejectedBody: (name: string) =>
+      `ワークスペースで使用しているAPIキーが${name}に拒否されました。キーが間違っているか無効になっている、またはアカウントの残高が不足している可能性があります。このキーを使用するAI機能は停止している可能性があります。`,
+    aiKeyView: "AIキーを確認",
   },
   nl: {
     newMessage: "Nieuw bericht",
@@ -291,6 +339,10 @@ const strings = {
     aiCreditExhaustedBody:
       "AI-functies die credits gebruiken, zijn gestopt. Voeg credits toe om ze weer in te schakelen.",
     aiCreditView: "AI-credits bekijken",
+    aiKeyRejected: "Een AI-sleutel is geweigerd",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} heeft de API-sleutel van je workspace geweigerd. De sleutel is mogelijk onjuist of ingetrokken, of het tegoed van het account is op. AI-functies die deze sleutel gebruiken, zijn mogelijk gestopt.`,
+    aiKeyView: "AI-sleutels controleren",
   },
   "pt-BR": {
     newMessage: "Nova mensagem",
@@ -313,6 +365,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Os recursos de IA que usam créditos foram interrompidos. Adicione créditos para reativá-los.",
     aiCreditView: "Ver créditos de IA",
+    aiKeyRejected: "Uma chave de IA foi recusada",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} recusou a chave de API usada pelo seu workspace. A chave pode estar incorreta ou revogada, ou a conta pode estar sem crédito. Os recursos de IA que a usam podem ter parado.`,
+    aiKeyView: "Verificar chaves de IA",
   },
   "pt-PT": {
     newMessage: "Nova mensagem",
@@ -335,6 +391,10 @@ const strings = {
     aiCreditExhaustedBody:
       "As funcionalidades de IA que usam créditos foram interrompidas. Adicione créditos para as reativar.",
     aiCreditView: "Ver créditos de IA",
+    aiKeyRejected: "Uma chave de IA foi recusada",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} recusou a chave de API utilizada pelo seu espaço de trabalho. A chave pode estar incorreta ou revogada, ou a conta pode estar sem crédito. As funcionalidades de IA que a utilizam podem ter parado.`,
+    aiKeyView: "Verificar chaves de IA",
   },
   ro: {
     newMessage: "Mesaj nou",
@@ -357,6 +417,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Funcțiile AI care folosesc credite s-au oprit. Adaugă credite pentru a le reactiva.",
     aiCreditView: "Vezi creditele AI",
+    aiKeyRejected: "O cheie AI a fost respinsă",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} a respins cheia API folosită de spațiul tău de lucru. Cheia poate fi greșită sau revocată ori contul ei poate fi fără credit. Este posibil ca funcțiile AI care o folosesc să se fi oprit.`,
+    aiKeyView: "Verifică cheile AI",
   },
   sv: {
     newMessage: "Nytt meddelande",
@@ -379,6 +443,10 @@ const strings = {
     aiCreditExhaustedBody:
       "AI-funktioner som använder krediter har stoppats. Lägg till krediter för att aktivera dem igen.",
     aiCreditView: "Visa AI-krediter",
+    aiKeyRejected: "En AI-nyckel avvisades",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} avvisade API-nyckeln som din arbetsyta använder. Nyckeln kan vara fel eller återkallad, eller så kan kontots kredit vara slut. AI-funktioner som använder den kan ha stoppats.`,
+    aiKeyView: "Kontrollera AI-nycklar",
   },
   tr: {
     newMessage: "Yeni mesaj",
@@ -402,6 +470,10 @@ const strings = {
     aiCreditExhaustedBody:
       "Kredi kullanan yapay zeka özellikleri durdu. Yeniden etkinleştirmek için kredi ekleyin.",
     aiCreditView: "Yapay zeka kredilerini görüntüle",
+    aiKeyRejected: "Bir yapay zeka anahtarı reddedildi",
+    aiKeyRejectedBody: (name: string) =>
+      `${name}, çalışma alanınızın kullandığı API anahtarını reddetti. Anahtar yanlış veya iptal edilmiş olabilir ya da hesabının kredisi bitmiş olabilir. Bu anahtarı kullanan yapay zeka özellikleri durmuş olabilir.`,
+    aiKeyView: "Yapay zeka anahtarlarını kontrol et",
   },
   "zh-CN": {
     newMessage: "新消息",
@@ -423,6 +495,10 @@ const strings = {
     aiCreditExhausted: "AI 点数已用完",
     aiCreditExhaustedBody: "使用点数的 AI 功能已停止。请充值以重新启用。",
     aiCreditView: "查看 AI 点数",
+    aiKeyRejected: "AI 密钥被拒绝",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} 拒绝了您的工作区使用的 API 密钥。密钥可能有误或已被撤销，或其账户余额已用完。使用该密钥的 AI 功能可能已停止。`,
+    aiKeyView: "检查 AI 密钥",
   },
   "zh-TW": {
     newMessage: "新訊息",
@@ -444,6 +520,10 @@ const strings = {
     aiCreditExhausted: "AI 點數已用完",
     aiCreditExhaustedBody: "使用點數的 AI 功能已停止。請儲值以重新啟用。",
     aiCreditView: "查看 AI 點數",
+    aiKeyRejected: "AI 金鑰遭拒絕",
+    aiKeyRejectedBody: (name: string) =>
+      `${name} 拒絕了您的工作區使用的 API 金鑰。金鑰可能有誤或已被撤銷，或其帳戶餘額已用完。使用該金鑰的 AI 功能可能已停止。`,
+    aiKeyView: "檢查 AI 金鑰",
   },
 } as const
 

@@ -24,7 +24,7 @@ import {
   decisionProfileContractSchema,
   evaluateDecisionThreshold,
 } from "./contracts"
-import { postDecisionRequest } from "./transport"
+import { assertDecisionResponseOk, postDecisionRequest } from "./transport"
 
 const EVALUATION_LOCK_TIMEOUT_SECONDS = 15
 const EVALUATION_LOCK_RETRY_TIMEOUT_SECONDS = 0
@@ -114,11 +114,7 @@ class DecisionEvaluationService {
             endpoint: input.connection.endpoint,
             providerKind: input.connection.providerKind,
           })
-          if (response.status < 200 || response.status >= 300) {
-            throw new Error(
-              `Decision provider returned status ${response.status}`,
-            )
-          }
+          assertDecisionResponseOk(input.connection, response)
           return normalizeDecisionProviderResponse({
             contract,
             raw: z.unknown().parse(JSON.parse(response.body)),
@@ -231,11 +227,7 @@ class DecisionEvaluationService {
             endpoint: connection.endpoint,
             providerKind: connection.providerKind,
           })
-          if (response.status < 200 || response.status >= 300) {
-            throw new Error(
-              `Decision provider returned status ${response.status}`,
-            )
-          }
+          assertDecisionResponseOk(connection, response)
           const parsed = z.unknown().parse(JSON.parse(response.body))
           return normalizeDecisionProviderResponse({ contract, raw: parsed })
         },

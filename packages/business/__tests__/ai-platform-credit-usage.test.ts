@@ -39,6 +39,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 const userQuotaService = { invalidate: vi.fn() }
 vi.mock("../src/user-quota/service", () => ({ userQuotaService }))
 vi.mock("../src/enterprise/tenant/service", () => ({ tenantService: {} }))
+vi.mock("../src/workspace/service", () => ({ workspaceService: {} }))
 vi.mock("@chatbotx.io/encryption", () => ({ encryptUtils: {} }))
 vi.mock("@chatbotx.io/redis", () => ({
   cacheConnections: { useExisting: async () => ({ eval: redisEval }) },

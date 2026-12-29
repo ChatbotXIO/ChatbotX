@@ -107,6 +107,15 @@ always goes to the owner.
   (`ai-credit-alert:<alert>:<channel>:<ownerId>`). Push and email are separate
   jobs, so retrying one never repeats the other. The claim is given back only
   when queueing fails or the job's last attempt fails.
+- **Rejected AI key (`keyRejected`):** the same job tells the workspace owner
+  when a provider rejects the workspace's own key: chat, image, embedding
+  (`createOwnKeyFetch`, `packages/ai/src/server/own-key-fetch.ts`) and AI Router
+  (`assertDecisionResponseOk`). Its claim is per workspace and key
+  (`ai-credit-alert:keyRejected:<channel>:<workspaceId>:<keyId>`). ElevenLabs,
+  Seedance, and Muse transcription and segmentation calls are not reported.
+  **Deploy order:** upgrade the notification worker before the builder and the
+  other workers. An old notification worker words a `keyRejected` job as "AI
+  credits have run out".
 - **Retries:** 8 attempts with exponential backoff from 30 seconds, about an
   hour in all, so a short SMTP or Expo outage does not lose the alert.
 - **Email sender:** `resolveTenantSmtp` picks the SMTP by the recipient's

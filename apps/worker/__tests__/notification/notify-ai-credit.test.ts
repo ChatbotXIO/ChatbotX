@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type {
+  AiCreditAlert,
   NotificationJobData,
   NotificationJobNotifyAiCredit,
 } from "@chatbotx.io/worker-config"
@@ -134,11 +135,26 @@ const [, processJob, workerOptions] = mocks.createQueueWorker.mock.calls[0] as [
 ]
 
 type Data = NotificationJobNotifyAiCredit["data"]
-const job = (channel: Data["channel"], alert: Data["alert"] = "low") =>
+const job = (channel: Data["channel"], alert: AiCreditAlert = "low") =>
   ({
     data: {
       type: "notifyAiCredit",
       data: { workspaceId: "ws-1", ownerId: "owner-1", alert, channel },
+    },
+  }) as Job<NotificationJobData>
+
+const keyJob = (channel: Data["channel"]) =>
+  ({
+    data: {
+      type: "notifyAiCredit",
+      data: {
+        workspaceId: "ws-1",
+        ownerId: "owner-1",
+        alert: "keyRejected",
+        channel,
+        keyId: "openaiCompatible:9",
+        keyName: "Tom & Co",
+      },
     },
   }) as Job<NotificationJobData>
 
@@ -420,6 +436,47 @@ describe("a root-tenant owner's email", () => {
       tenantId: "1",
     })
     await processJob(job("email"))
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+  })
+})
+
+describe("a rejected key", () => {
+  test("push names the key, in the workspace language", async () => {
+    mocks.findWorkspace.mockResolvedValue({ language: "vi" })
+    await processJob(keyJob("push"))
+
+    expect(mocks.findDeviceTokens).toHaveBeenCalledWith({
+      userIds: ["owner-1"],
+    })
+    expect(mocks.sendPush.mock.calls[0]?.[0]).toEqual([
+      expect.objectContaining({
+        title: "Key AI bị từ chối",
+        body: expect.stringContaining("Tom & Co"),
+        data: { workspaceId: "ws-1", alert: "keyRejected" },
+      }),
+    ])
+    expect(mocks.sendMail).not.toHaveBeenCalled()
+  })
+
+  test("email comes from the reseller and links to the workspace's AI keys", async () => {
+    await processJob(keyJob("email"))
+
+    const mail = sentMail()
+    expect(mail.from).toBe('"Shop Mailer" <hello@shop.example>')
+    expect(mail.subject).toBe("An AI key was rejected")
+    expect(mail.html).toContain("Tom &amp; Co")
+    expect(mail.html).toContain(
+      `href="https://${SHOP_HOST}/space/ws-1/settings/integrations"`,
+    )
+    expectNoPlatformTrace(mail)
+  })
+
+  test("a reseller without SMTP: push only", async () => {
+    mocks.selectCredential.mockResolvedValue([])
+    await processJob(keyJob("push"))
+    await processJob(keyJob("email"))
+
+    expect(mocks.sendPush).toHaveBeenCalledTimes(1)
     expect(mocks.sendMail).not.toHaveBeenCalled()
   })
 })
