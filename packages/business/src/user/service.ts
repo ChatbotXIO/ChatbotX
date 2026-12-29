@@ -17,7 +17,7 @@ import {
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
-  connectLinkRepository,
+  connectLinkBundleRepository,
   contactNoteRepository,
   conversationParticipantRepository,
   mobileRefreshTokenRepository,
@@ -449,13 +449,14 @@ class UserService extends BaseService {
       )
       // Links issued by these tokens die with them, in the same transaction.
       for (const tokenId of deletedTokenIds) {
-        await connectLinkRepository.revokeByIssuerCredential(
-          { issuerCredentialId: accountCredentialId(tokenId) },
+        const issuerCredentialId = accountCredentialId(tokenId)
+        await connectLinkBundleRepository.revokeByIssuerCredential(
+          { issuerCredentialId },
           tx,
         )
       }
       // Links the user issued directly (builder session, MCP OAuth, mobile).
-      await connectLinkRepository.revokeByIssuerUser(
+      await connectLinkBundleRepository.revokeByIssuerUser(
         { issuerUserId: props.userId },
         tx,
       )

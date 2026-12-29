@@ -1,5 +1,6 @@
 import { connectLinkRepository } from "@chatbotx.io/database/repositories"
 import type { ConnectLinkModel } from "@chatbotx.io/database/types"
+import { connectLinkBundleService } from "../connect-link-bundle"
 import { logger } from "../logger"
 import { pinnedPost } from "../net/pinned-fetch"
 import { checkSsrfSafety } from "../net/ssrf-guard"
@@ -273,7 +274,7 @@ export const deliverDueConnectLinkCallbacks = async (input: {
   return totals
 }
 
-/** Records expiry once per link (which also queues its callback) and drops links past retention. */
+/** Records expiry once per link (which also queues its callback) and drops links past retention, standing multi-channel links included. */
 export const sweepConnectLinks = async (): Promise<{
   expired: number
   purged: number
@@ -294,10 +295,14 @@ export const sweepConnectLinks = async (): Promise<{
       logger.error({ err, linkId: link.id }, "connect link expiry failed")
     }
   }
-  const purged = await connectLinkRepository.purgeFinished({
+  const linksPurged = await connectLinkRepository.purgeFinished({
     olderThanDays: RETENTION_DAYS,
     limit: PURGE_LIMIT,
   })
+  // Standing multi-channel links: clear the token of expired ones and drop
+  // those finished past retention (their accounts and attempts first).
+  const bundles = await connectLinkBundleService.sweep()
+  const purged = linksPurged + bundles.purged
   if (failed > 0) {
     logger.warn({ failed, expired }, "connect link sweep had failures")
   }

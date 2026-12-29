@@ -10,6 +10,7 @@ import {
 } from "@orpc/openapi"
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
 import { beforeAll, describe, expect, test, vi } from "vitest"
+import { ONE_TIME_URL_PROCEDURES } from "@/lib/idempotency/api-idempotency"
 import { IDEMPOTENCY_EXEMPT_PATHS } from "@/lib/idempotency/constants"
 
 // `@/routers/public` transitively imports every feature's `api/public.ts`,
@@ -314,6 +315,15 @@ describe("public API spec — operation naming guard", () => {
       expect(operationId).not.toMatch(LEGACY_WORKSPACE_TOKEN_PATTERN)
       expect(operationId).not.toMatch(LEGACY_API_SUFFIX_PATTERN)
     }
+  })
+
+  test("every procedure whose idempotent replay redacts the url is a real operation", () => {
+    const operationIds = new Set(operations.map((op) => op.operationId))
+    const unknown = [...ONE_TIME_URL_PROCEDURES].filter(
+      (procedurePath) => !operationIds.has(procedurePath),
+    )
+
+    expect(unknown).toEqual([])
   })
 
   test("every operation has a summary", () => {

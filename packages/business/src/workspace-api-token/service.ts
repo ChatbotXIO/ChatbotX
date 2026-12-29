@@ -5,7 +5,7 @@ import type {
   WorkspaceApiTokenScope,
 } from "@chatbotx.io/database/partials"
 import {
-  connectLinkRepository,
+  connectLinkBundleRepository,
   workspaceApiTokenRepository,
 } from "@chatbotx.io/database/repositories"
 import type {
@@ -200,8 +200,19 @@ class WorkspaceApiTokenService extends BaseService {
     // One transaction: links this token issued die with it, never left
     // "pending" but unusable (the FK would null the issuer on delete).
     const remove = async (client: DatabaseClient): Promise<boolean> => {
-      await connectLinkRepository.revokeByIssuerToken(
-        { issuerTokenId: id },
+      // A token of another workspace is not ours to touch: nothing is revoked.
+      if (
+        !(await workspaceApiTokenRepository.lockByIdForWorkspace(
+          { id, workspaceId },
+          client,
+        ))
+      ) {
+        return false
+      }
+      // Standing links first, then the single-account ones (the repository
+      // keeps that lock order).
+      await connectLinkBundleRepository.revokeByIssuerToken(
+        { issuerTokenId: id, workspaceId },
         client,
       )
       return await workspaceApiTokenRepository.deleteByIdForWorkspace(

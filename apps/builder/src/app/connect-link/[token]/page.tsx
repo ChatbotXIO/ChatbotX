@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { getTranslations } from "next-intl/server"
+import { ConnectLinkBundlePage } from "@/features/connect-links/components/connect-link-bundle-page"
 import { ConnectLinkShell } from "@/features/connect-links/components/connect-link-shell"
+import { isBundleToken } from "@/features/connect-links/lib/bundle-token"
 import { providerLabel } from "@/features/connect-links/lib/provider-label"
 import { resolveConnectLinkState } from "@/features/connect-links/lib/resolve-link-state"
 import { terminalCopy } from "@/features/connect-links/lib/terminal-copy"
@@ -22,9 +24,11 @@ type Props = {
 }
 
 /**
- * Passive landing page: rendering it never starts a session, so link previews
- * (chat unfurlers, scanners) leave the link untouched. Only the POSTed form
- * does.
+ * Passive landing page for both kinds of link, told apart by the token's
+ * prefix: a one-off link (`cbx_cl_`) shows one Continue button, a standing link
+ * (`cbx_clb_`) one card per channel. Rendering never starts a session, so link
+ * previews (chat unfurlers, scanners) leave the link untouched. Only a POSTed
+ * form does.
  */
 export default async function ConnectLinkLandingPage(props: Props) {
   const { token } = await props.params
@@ -43,6 +47,10 @@ export default async function ConnectLinkLandingPage(props: Props) {
         title={t("rateLimitedTitle")}
       />
     )
+  }
+
+  if (isBundleToken(token)) {
+    return <ConnectLinkBundlePage error={error} token={token} />
   }
 
   const state = await resolveConnectLinkState(token)

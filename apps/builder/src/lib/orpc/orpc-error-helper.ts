@@ -2288,6 +2288,52 @@ export const possibleErrorsOnCreatingConnectLink = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** The standing connect link is turned off or expired: read-only from then on (`connectLinkUnavailableException`). */
+const connectLinkUnavailable = {
+  message: "This connect link is no longer valid.",
+  status: 410,
+}
+
+/** A channel asked for on a link is not connectable by link right now (`connectLinkProviderNotConnectableException`): remove it or fix it in Settings. */
+const connectLinkProviderNotConnectable = {
+  message:
+    "A channel on this request cannot be connected by link right now. Remove it, or connect it in Settings first.",
+  status: 422,
+}
+
+/** `POST /v1/connect-link-bundles`: the workspace is at its active-link cap (a 409, not a 429: waiting never frees a slot) or has no channel a link can connect. */
+export const possibleErrorsOnCreatingConnectLinkBundle = {
+  ...possibleErrorsOnCreatingResource,
+  connectLinkProviderNotConnectable,
+  connectLinkBundleLimitReached: {
+    message:
+      "This workspace already has the maximum number of active connect links. Turn off a link you no longer use, then create another. Waiting will not free a slot.",
+    status: 409,
+  },
+  connectLinkNoChannelAvailable: {
+    message:
+      "This workspace has no channel that can be connected by link. Check that a channel is enabled and its app credentials are configured.",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** `PUT`/`POST .../rotate` on a standing connect link: `expectedRevision` is stale (`connectLinkBundleStaleException`), or the link is off or expired. */
+export const possibleErrorsOnEditingConnectLinkBundle = {
+  ...possibleErrorsOnMutatingResource,
+  connectLinkProviderNotConnectable,
+  connectLinkBundleStale: {
+    message: "This link was changed by someone else. Reload it and try again.",
+    status: 409,
+  },
+  connectLinkUnavailable,
+} satisfies ErrorMap
+
+/** `DELETE /v1/connect-link-bundles/{id}`: an expired link is read-only. */
+export const possibleErrorsOnRevokingConnectLinkBundle = {
+  ...possibleErrorsOnMutatingResource,
+  connectLinkUnavailable,
+} satisfies ErrorMap
+
 /** `POST /v1/line-channels`: credentials rejected by LINE, channel already connected elsewhere, LINE unavailable. */
 export const possibleErrorsOnConnectingLine = {
   notFound,

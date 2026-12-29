@@ -186,8 +186,8 @@ lookup, so an account token never falls through to `WorkspaceApiToken`. It needs
 `x-workspace-id` (else `WORKSPACE_SELECTION_REQUIRED`), the workspace must be
 **owned** by the token's user and visible on the host's tenant, and the route
 must fit the token's grants: `workspace_data` reaches everything, `connect_links`
-alone reaches `/v1/connect-links*` plus read-only connection/provider/session/
-token routes. The context gets a synthetic `RequestApiToken` with id
+alone reaches `/v1/connect-links*` and `/v1/connect-link-bundles*` plus
+read-only connection/provider/session/token routes. The context gets a synthetic `RequestApiToken` with id
 `account:<tokenId>` (never used as a workspace-token FK) and the real user.
 
 ## Adding a workspace-token endpoint

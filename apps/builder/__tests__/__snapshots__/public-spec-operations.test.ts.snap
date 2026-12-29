@@ -1184,6 +1184,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "connectLinkBundles.create",
+    "path": "/v1/connect-link-bundles",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.get",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.list",
+    "path": "/v1/connect-link-bundles",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.listAccounts",
+    "path": "/v1/connect-link-bundles/{id}/accounts",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "connectLinkBundles.revoke",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "connectLinkBundles.rotate",
+    "path": "/v1/connect-link-bundles/{id}/rotate",
+  },
+  {
+    "method": "PUT",
+    "operationId": "connectLinkBundles.update",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "POST",
     "operationId": "connectLinks.create",
     "path": "/v1/connect-links",
   },

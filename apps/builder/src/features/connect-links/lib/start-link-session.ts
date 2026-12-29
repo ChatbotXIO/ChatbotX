@@ -14,7 +14,10 @@ import {
   connectLinkUnavailableException,
 } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
-import type { ConnectSessionModel } from "@chatbotx.io/database/types"
+import type {
+  ConnectLinkModel,
+  ConnectSessionModel,
+} from "@chatbotx.io/database/types"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import {
   resolveOAuthCredential,
@@ -24,6 +27,7 @@ import { getOriginFromHeader } from "@/lib/domain"
 import { sanitizeOptionalReturnUrl } from "@/lib/oauth-referer"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { checkWorkspaceOwnerAccess } from "@/lib/workspace/authorize-workspace-access"
+import { connectLinkContinuePath } from "./continue-path"
 
 const resolveLinkActor = (link: {
   issuerUserId: string | null
@@ -38,9 +42,15 @@ const resolveLinkActor = (link: {
   return
 }
 
-const CONTINUE_PATH = "/connect-link/continue"
-
 const IN_FLIGHT = new Set(["pending", "authorized", "awaiting_selection"])
+
+/** Where the browser goes and the cookie that binds it to this attempt. */
+export type StartedConnectLinkSession = {
+  redirectTo: string
+  cookie?: string
+  /** Set on a newly started session: the action must put the secret in this browser's cookie. */
+  browserBinding?: { session: ConnectSessionModel; secret: string | null }
+}
 
 /**
  * The deliberate POST that turns a passive link into a short-lived
@@ -56,16 +66,24 @@ const IN_FLIGHT = new Set(["pending", "authorized", "awaiting_selection"])
 export const startConnectLinkSession = async (
   token: string,
   browserCookie?: string,
-): Promise<{
-  redirectTo: string
-  cookie?: string
-  /** Set on a newly started session: the action must put the secret in this browser's cookie. */
-  browserBinding?: { session: ConnectSessionModel; secret: string | null }
-}> => {
+): Promise<StartedConnectLinkSession> => {
   const link = await connectLinkService.findByToken(token)
   if (!link) {
     throw connectLinkUnavailableException()
   }
+  return await startSessionForLink(link, browserCookie)
+}
+
+/**
+ * The same start for a link the caller already holds (an attempt of a standing
+ * link, whose token only its creator knows). Every check of the one-off flow
+ * applies unchanged.
+ */
+export const startSessionForLink = async (
+  link: ConnectLinkModel,
+  browserCookie?: string,
+): Promise<StartedConnectLinkSession> => {
+  const continuePath = connectLinkContinuePath(link)
   const status = deriveConnectLinkStatus(link)
   if (status !== "pending" && status !== "in_progress") {
     throw connectLinkUnavailableException()
@@ -89,8 +107,13 @@ export const startConnectLinkSession = async (
         redirectTo:
           existing.status === "pending" && action?.type === "open_url"
             ? action.url
-            : CONTINUE_PATH,
+            : continuePath,
       }
+    }
+    // An attempt of a standing link has one session: once it ended, the visitor
+    // starts a fresh attempt (it no longer holds a slot, so it must not run).
+    if (link.bundleId) {
+      throw connectLinkUnavailableException()
     }
     await connectLinkService.releaseSession({
       id: link.id,
@@ -126,14 +149,14 @@ export const startConnectLinkSession = async (
 
   const origin = await getOriginFromHeader()
   const allowedReturn = origin
-    ? await sanitizeOptionalReturnUrl(new URL(CONTINUE_PATH, origin).toString())
+    ? await sanitizeOptionalReturnUrl(new URL(continuePath, origin).toString())
     : undefined
   const sessionReturn = allowedReturn
     ? {
-        returnUrl: CONTINUE_PATH,
+        returnUrl: continuePath,
         originHost: new URL(allowedReturn).host,
       }
-    : { returnUrl: CONTINUE_PATH }
+    : { returnUrl: continuePath }
 
   const common = {
     workspaceId: link.workspaceId,
