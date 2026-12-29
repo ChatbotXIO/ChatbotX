@@ -547,6 +547,14 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/sync-jobs/{jobId}": "ads:get-sync-job",
   "DELETE /v1/ads/sync-jobs/{jobId}": "ads:cancel-sync-job",
   "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
+  // One path, three verbs: the generic naming would derive the same command for
+  // all of them and keep only the first.
+  "GET /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:get",
+  "PUT /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:update",
+  "DELETE /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:delete",
 }
 
 export function pathAndMethodToCommandName(

@@ -6030,6 +6030,7 @@
         "textAndImage": "Văn bản + hình ảnh",
         "image": "Hình ảnh",
         "imageHint": "PNG, JPG hoặc GIF. Hình ảnh sẽ được tải lên trước khi gửi.",
+        "imageKept": "Ảnh sẽ được giữ nguyên",
         "noImageSelected": "Chưa chọn hình ảnh",
         "body": "Nội dung",
         "buttons": "Nút",
@@ -6041,6 +6042,10 @@
         "openMiniApp": "Mở Mini App",
         "callPhoneNumber": "Gọi điện thoại",
         "postback": "Nút"
+      },
+      "edit": {
+        "warningTitle": "Sửa mẫu sẽ gửi lại cho Meta duyệt",
+        "warning": "Meta sẽ duyệt lại mẫu sau khi sửa, nên mẫu chưa dùng được cho đến khi được duyệt. Giá trị đã lưu trong bộ nội dung của ô bị xóa sẽ mất. Nếu đổi số thứ tự biến, các giá trị đã lưu vẫn giữ theo số cũ, nên bạn kiểm tra lại bộ nội dung sau khi sửa. Không đổi được tên và ngôn ngữ."
       },
       "clone": {
         "title": "Nhân bản mẫu tin nhắn",
@@ -6056,6 +6061,157 @@
           "pendingTitle": "Đang chờ Meta duyệt",
           "close": "Đóng"
         }
+      },
+      "contentSets": {
+        "title": "Bộ nội dung cho mẫu",
+        "description": "Nhập một lần, ChatbotX tự điền khi bạn chọn mẫu để gửi broadcast. Bạn vẫn sửa được trước khi gửi. Mỗi mẫu có thể có nhiều bộ nội dung (ví dụ bộ Tết, bộ Trung thu) và áp dụng cho một Trang hoặc nhiều Trang có cùng mẫu.",
+        "searchLabel": "Tìm mẫu",
+        "searchPlaceholder": "Tìm theo tên mẫu hoặc nội dung",
+        "filters": {
+          "all": "Tất cả",
+          "none": "Chưa điền",
+          "partial": "Chưa đủ Trang",
+          "full": "Đã điền đủ"
+        },
+        "coverage": "{filled}/{total} Trang",
+        "coverageNone": "Chưa điền",
+        "mixedBadge": "Có Trang dùng nội dung riêng",
+        "otherVersions": "Có phiên bản khác",
+        "noFields": "Mẫu không có thông tin cần điền",
+        "footnote": "Chỉ hiện mẫu có trên Trang này. Trang kết nối sau này chưa có bộ nội dung: mở mẫu và chọn thêm Trang đó.",
+        "empty": "Trang này chưa có mẫu tin nhắn nào. Tạo mẫu mới hoặc lấy mẫu từ Meta về trong Danh sách mẫu.",
+        "emptyAction": "Đến Danh sách mẫu",
+        "noMatch": "Không có mẫu nào khớp bộ lọc.",
+        "clearFilters": "Xoá bộ lọc",
+        "listError": "Chưa tải được danh sách mẫu.",
+        "retry": "Thử lại",
+        "paginationLabel": "Trang của danh sách mẫu",
+        "previous": "Trước",
+        "next": "Sau",
+        "kicker": "Bộ nội dung · {language} · {count, plural, one {# thông tin} other {# thông tin}} · có trên {pages, plural, one {# Trang} other {# Trang}}",
+        "setsLabel": "Bộ nội dung",
+        "setsTitle": "Bộ nội dung",
+        "addSet": "Thêm bộ nội dung",
+        "newSet": "Bộ mới",
+        "setsHint": "Bộ cùng tên trên các Trang là một bộ. Khi gửi broadcast, chọn một bộ là mọi Trang có bộ đó dùng nó. Bộ mặc định được chọn sẵn.",
+        "defaultBadge": "Mặc định",
+        "setCoverage": "Có trên {pages}/{total} Trang",
+        "defaultSetName": "Mặc định",
+        "setName": "Tên bộ",
+        "makeDefault": "Dùng làm bộ mặc định",
+        "defaultLocked": "Đây là bộ mặc định của một Trang đã chọn đang có bộ khác. Hãy chọn một bộ khác làm mặc định để đổi.",
+        "setNameTaken": "Mẫu này đã có bộ khác trùng tên.",
+        "needsAValue": "Điền ít nhất một ô để lưu bộ này.",
+        "contentTitle": "1. Đặt tên và điền nội dung",
+        "fieldHint": "Thông tin khách hàng (tên, số điện thoại…) đổi theo từng người nhận. Ô để trống sẽ phải điền khi gửi.",
+        "previewTitle": "Xem trước",
+        "previewNote": "Biến như '{{first_name}}' được thay theo từng người nhận khi gửi.",
+        "scopeTitle": "2. Áp dụng cho",
+        "scope": {
+          "one": "Chỉ Trang này",
+          "many": "Chọn Trang",
+          "manySub": "{count, plural, one {# Trang có} other {# Trang có}} cùng mẫu này"
+        },
+        "pages": {
+          "selectAll": "Chọn tất cả Trang phù hợp ({count})",
+          "search": "Tìm Trang",
+          "thisPage": "(Trang này)",
+          "noMatch": "Không tìm thấy Trang nào.",
+          "differentFields": "Mẫu ở Trang này cần thông tin khác mẫu đang sửa",
+          "lacksSet": "Trang này chưa có bộ “{name}” để đổi tên",
+          "shared": "Nội dung chung",
+          "customIcon": "Có nội dung riêng",
+          "editCustom": "Đặt nội dung riêng cho Trang này",
+          "editOwn": "Sửa nội dung riêng",
+          "collapse": "Thu gọn",
+          "useShared": "Dùng nội dung chung",
+          "resetAll": "Đặt lại tất cả về dùng chung",
+          "customPanel": "Nội dung riêng của {page}",
+          "customEmpty": "{count, plural, one {# Trang có} other {# Trang có}} nội dung riêng đang trống: nhập ít nhất một ô hoặc chọn dùng nội dung chung",
+          "filterGroup": "Lọc Trang",
+          "columnPage": "Trang",
+          "columnContent": "Nội dung",
+          "columnStatus": "Trạng thái",
+          "columnActions": "Thao tác",
+          "filters": {
+            "all": "Tất cả · {count}",
+            "shared": "Dùng chung · {count}",
+            "custom": "Nội dung riêng · {count}",
+            "incompatible": "Không áp dụng được · {count}"
+          }
+        },
+        "tags": {
+          "fill": "Sẽ điền",
+          "update": "Sẽ cập nhật",
+          "replaceSeparateEdits": "Sẽ thay nội dung đã sửa riêng",
+          "unchanged": "Không đổi",
+          "incompatible": "Không áp dụng được",
+          "becomesDefault": "Sẽ thành bộ mặc định",
+          "custom": "Nội dung riêng",
+          "pending": "Chờ duyệt"
+        },
+        "summary": {
+          "one": "Chỉ lưu cho Trang {page}",
+          "many": "Lưu cho {count} Trang · {shared} dùng chung · {custom} nội dung riêng"
+        },
+        "saveMany": "Lưu cho {count} Trang",
+        "saved": "Đã lưu trên {count, plural, one {# Trang} other {# Trang}}",
+        "deleted": "Đã xoá bộ nội dung",
+        "deleteFailed": "Chưa xoá được bộ nội dung.",
+        "deleteSet": "Xoá bộ “{name}”…",
+        "delete": {
+          "title": "Xoá bộ “{name}”?",
+          "description": "Broadcast đã tạo không bị đổi. Broadcast mới sẽ không chọn được bộ này nữa.",
+          "scope": "Xoá ở đâu",
+          "all": "Tất cả {count, plural, one {# Trang đang có} other {# Trang đang có}} bộ này",
+          "irreversible": "Không hoàn tác được",
+          "confirmOne": "Xoá bộ trên Trang này",
+          "confirmAll": "Xoá bộ trên {count, plural, one {# Trang} other {# Trang}}",
+          "notHere": "{page} không có bộ này"
+        },
+        "loadError": "Chưa tải được danh sách Trang. Nút Lưu bị khoá để không lưu nhầm Trang.",
+        "discard": {
+          "title": "Bỏ thay đổi chưa lưu?",
+          "description": "Các thay đổi của bộ này chưa được lưu.",
+          "keep": "Tiếp tục sửa",
+          "confirm": "Bỏ thay đổi"
+        },
+        "broadcast": {
+          "autoFilled": "Đã tự điền",
+          "edited": "Đã sửa tay",
+          "remaining": "{count, plural, one {Còn # ô cần điền} other {Còn # ô cần điền}}",
+          "restore": "Khôi phục nội dung điền sẵn",
+          "setMissing": "Mẫu này chưa có bộ đó: đã dùng bộ mặc định",
+          "pickerLabel": "Bộ nội dung cho tất cả Trang",
+          "moveUp": "Đưa {name} lên trước (lựa chọn sau thay lựa chọn trước)",
+          "moveDown": "Đưa {name} xuống sau",
+          "usagePages": "{count, plural, one {# Trang} other {# Trang}}",
+          "cardLabel": "Bộ",
+          "cardDefault": "Bộ mặc định",
+          "replaceEdited": {
+            "title": "Thay nội dung đã sửa tay trên {count, plural, one {# Trang} other {# Trang}}?",
+            "description": "Thay đổi này sẽ điền lại hoặc bỏ các Trang này và thay những gì bạn đã nhập.",
+            "confirm": "Thay nội dung"
+          },
+          "rowPlaceholder": "Chọn mẫu và bộ nội dung để thêm Trang",
+          "rowUnavailable": "Không còn khả dụng",
+          "removeRow": "Bỏ {name} và các Trang chỉ do dòng này thêm",
+          "restoreAll": "{count, plural, one {Khôi phục # Trang đã sửa tay} other {Khôi phục # Trang đã sửa tay}}"
+        },
+        "columns": {
+          "template": "Mẫu",
+          "content": "Nội dung",
+          "pages": "Trang",
+          "sets": "Bộ nội dung",
+          "filled": "Đã điền sẵn",
+          "actions": "Thao tác"
+        },
+        "fillAction": "Sửa bộ nội dung {name}"
+      },
+      "subTabs": {
+        "label": "Mẫu tin nhắn",
+        "templates": "Danh sách mẫu",
+        "contentSets": "Bộ nội dung"
       }
     },
     "tagSync": {

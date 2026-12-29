@@ -38,6 +38,12 @@ const { buildMessengerMessageTemplateComponents } = await import(
 const { createMessengerMessageTemplateRequest } = await import(
   "@/features/integration-messenger/message-templates/schema/mutation"
 )
+const { messengerTemplateComponentsToForm } = await import(
+  "@/features/integration-messenger/message-templates/lib/template-form-values"
+)
+const { updateMessengerMessageTemplateRequest } = await import(
+  "@/features/integration-messenger/message-templates/schema/mutation"
+)
 const { createMessengerMessageTemplate } = await import(
   "@/features/integration-messenger/message-templates/lib/message-template-operations"
 )
@@ -72,6 +78,42 @@ describe("Messenger template MINI_APP button", () => {
         },
       ],
     })
+  })
+
+  test("a stored Mini App button reads back as a URL button and is rebuilt unchanged", () => {
+    const [body, buttons] = buildMessengerMessageTemplateComponents(request)
+    // Meta lists a URL button's example as the full sample URL in an array.
+    const listed = [
+      body,
+      {
+        type: "BUTTONS",
+        buttons: [
+          {
+            type: "URL",
+            text: "Fill form",
+            url: "https://app.example.com/mini-apps?id=42&token={{1}}",
+            example: [
+              "https://app.example.com/mini-apps?id=42&token=example-token",
+            ],
+          },
+        ],
+      },
+    ]
+
+    const form = messengerTemplateComponentsToForm(listed)
+
+    expect(form?.buttons).toEqual([
+      {
+        type: "URL",
+        title: "Fill form",
+        url: "https://app.example.com/mini-apps?id=42&token={{1}}",
+        variables: ["example-token"],
+      },
+    ])
+    const parsed = updateMessengerMessageTemplateRequest.parse(form)
+    expect(buildMessengerMessageTemplateComponents(parsed).at(-1)).toEqual(
+      buttons,
+    )
   })
 
   test("needs a Mini App id", () => {

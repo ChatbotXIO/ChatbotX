@@ -4,6 +4,8 @@ import {
   applyWaTemplateParameterValues,
   describeMessengerTemplateParameters,
   describeWaTemplateParameters,
+  flattenMessengerTemplateParams,
+  messengerTemplateSignature,
   type TemplateComponent,
   type TemplateComponentButton,
 } from "../src"
@@ -177,6 +179,90 @@ describe("Messenger template parameters", () => {
       header: [{ type: "text", text: "Ann" }],
       body: [{ text: "1234" }],
       button: [{ sub_type: "url", index: 0, text: "abc" }],
+    })
+  })
+})
+
+describe("flattenMessengerTemplateParams", () => {
+  const components = [
+    { type: "HEADER", format: "TEXT", text: "Hello {{1}}" },
+    { type: "BODY", text: "Code {{1}} for {{2}}" },
+    {
+      type: "BUTTONS",
+      buttons: [
+        { type: "PHONE_NUMBER", text: "Call", phone_number: "+84" },
+        { type: "URL", text: "Open", url: "https://x.io/{{1}}" },
+      ],
+    },
+  ]
+
+  test("is the inverse of applying the flat values", () => {
+    const values = {
+      "header.1": "Ann",
+      "body.1": "1234",
+      "body.2": "{{first_name}}",
+      "button.1": "abc",
+    }
+    const { params } = applyMessengerTemplateParameterValues(
+      components,
+      "POSITIONAL",
+      values,
+    )
+
+    expect(flattenMessengerTemplateParams(components, params)).toEqual(values)
+  })
+
+  test("round-trips a repeated and an out-of-order placeholder by its real token", () => {
+    const repeated = [{ type: "BODY", text: "{{1}} and {{1}}" }]
+    const repeatedApplied = applyMessengerTemplateParameterValues(
+      repeated,
+      "POSITIONAL",
+      { "body.1": "Ann" },
+    )
+    expect(
+      flattenMessengerTemplateParams(repeated, repeatedApplied.params),
+    ).toEqual({ "body.1": "Ann" })
+
+    const reordered = [{ type: "BODY", text: "{{2}} then {{1}}" }]
+    const values = { "body.1": "one", "body.2": "two" }
+    const reorderedApplied = applyMessengerTemplateParameterValues(
+      reordered,
+      "POSITIONAL",
+      values,
+    )
+    expect(
+      flattenMessengerTemplateParams(reordered, reorderedApplied.params),
+    ).toEqual(values)
+  })
+
+  test("keys a URL button by its Meta index when a quick reply comes first", () => {
+    const withQuickReply = [
+      {
+        type: "BUTTONS",
+        buttons: [
+          { type: "QUICK_REPLY", text: "Hi" },
+          { type: "URL", text: "Open", url: "https://x.io/{{1}}" },
+        ],
+      },
+    ]
+    const { params } = applyMessengerTemplateParameterValues(
+      withQuickReply,
+      "POSITIONAL",
+      { "button.1": "saved" },
+    )
+    expect(flattenMessengerTemplateParams(withQuickReply, params)).toEqual({
+      "button.1": "saved",
+    })
+  })
+
+  test("leaves blank values out and keys NAMED templates by name", () => {
+    const named = [{ type: "BODY", text: "Hi {{name}}, order {{order}}" }]
+    const { params } = applyMessengerTemplateParameterValues(named, "NAMED", {
+      "body.name": "Ann",
+    })
+
+    expect(flattenMessengerTemplateParams(named, params)).toEqual({
+      "body.name": "Ann",
     })
   })
 })
@@ -474,5 +560,58 @@ describe("payment request template parameters", () => {
       "button.0.amount": "10",
     })
     expect(result.unknown).toEqual(["button.0.amount"])
+  })
+})
+
+describe("messengerTemplateSignature", () => {
+  const body = [{ type: "BODY", text: "Hi {{1}} {{2}}" }]
+
+  test("is JSON of the format and the sorted fields, so SQL can read the fields back", () => {
+    const signature = messengerTemplateSignature({
+      parameterFormat: "POSITIONAL",
+      components: body,
+    })
+
+    expect(JSON.parse(signature)).toEqual([
+      "POSITIONAL",
+      [
+        ["body.1", "body", "text", true, "{{1}}"],
+        ["body.2", "body", "text", true, "{{2}}"],
+      ],
+    ])
+  })
+
+  test("the same fields give the same signature whatever the wording", () => {
+    const sign = (text: string) =>
+      messengerTemplateSignature({
+        parameterFormat: "POSITIONAL",
+        components: [{ type: "BODY", text }],
+      })
+
+    expect(sign("Hi {{1}} {{2}}")).toBe(sign("Xin chào {{1}}, đơn {{2}}"))
+  })
+
+  test("another format, more fields or fewer fields differ", () => {
+    const sign = (parameterFormat: string, text: string) =>
+      messengerTemplateSignature({
+        parameterFormat,
+        components: [{ type: "BODY", text }],
+      })
+    const base = sign("POSITIONAL", "Hi {{1}} {{2}}")
+
+    expect(sign("NAMED", "Hi {{1}} {{2}}")).not.toBe(base)
+    expect(sign("POSITIONAL", "Hi {{1}}")).not.toBe(base)
+    expect(sign("POSITIONAL", "Hi {{1}} {{2}} {{3}}")).not.toBe(base)
+  })
+
+  test("a template with nothing to fill has an empty field list", () => {
+    expect(
+      JSON.parse(
+        messengerTemplateSignature({
+          parameterFormat: "POSITIONAL",
+          components: [{ type: "BODY", text: "Thanks!" }],
+        }),
+      )[1],
+    ).toEqual([])
   })
 })

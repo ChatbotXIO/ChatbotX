@@ -1,3 +1,7 @@
+import {
+  messengerTemplateStatusSchema,
+  whatsappTemplateStatusSchema,
+} from "@chatbotx.io/database/partials"
 import type { BroadcastTargetRequest } from "../schema/action"
 
 /** What the per-page template picker needs from a channel's template list. */
@@ -10,6 +14,12 @@ export type TargetTemplateSource = {
 }
 
 export type TargetTemplateOption = { label: string; value: string }
+
+/** The only template status a broadcast can send, per channel. */
+export const SENDABLE_MESSENGER_TEMPLATE_STATUS =
+  messengerTemplateStatusSchema.enum.APPROVED
+export const SENDABLE_WHATSAPP_TEMPLATE_STATUS =
+  whatsappTemplateStatusSchema.enum.APPROVED
 
 // Mirrors the auto-generated broadcast name ("Page - template") so the option
 // a user picks reads the same as the row it produces in the list.

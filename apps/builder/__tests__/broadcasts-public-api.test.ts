@@ -85,9 +85,17 @@ const broadcastService = {
 }
 
 const resolveTemplateParams = vi.fn()
+const expandContentSetRows = vi.fn()
+const resolveTemplateParamsFromContentSet = vi.fn(
+  async (input: { entries: unknown[] }): Promise<unknown[]> =>
+    input.entries.map(() => undefined),
+)
 vi.mock("@chatbotx.io/business", () => ({
   broadcastService,
+  expandContentSetRows,
   resolveTemplateParams,
+  resolveTemplateParamsFromContentSet,
+  channelHasContentSet: (channel: string) => channel === "messenger",
 }))
 
 await import("@/features/broadcasts/api/public")
@@ -227,6 +235,72 @@ describe("templateParams on create and updateDraft", () => {
     const payload = broadcastService.create.mock.calls[0]?.[0]
     expect(payload.templateData).toEqual(nested)
     expect(payload).not.toHaveProperty("templateParams")
+  })
+
+  const tet = { templateName: "promo", language: "vi", setName: "Tết" }
+  const rowsPayload = {
+    channel: "messenger",
+    subaction: "messengerTemplateMessage",
+    schedulesType: "now",
+    schedulesAt: null,
+    contactFilter: { operator: "and", conditions: [] },
+    saveAsDraft: true,
+    contentSets: [tet],
+  }
+  const expandedFromRows = [
+    {
+      inboxId: "1",
+      templateId: "11",
+      contentSetName: "Tết",
+      field: "contentSets.0",
+    },
+  ]
+
+  test("create derives the Pages and templates from contentSets and fills them from the set", async () => {
+    expandContentSetRows.mockResolvedValueOnce(expandedFromRows)
+    resolveTemplateParamsFromContentSet.mockResolvedValueOnce([nested])
+    broadcastService.create.mockResolvedValueOnce({ id: "b-1" })
+
+    await findProcedure("POST", "/v1/broadcasts").handler?.({
+      context: { workspace: { id: "ws-1" } },
+      input: rowsPayload,
+    })
+
+    expect(expandContentSetRows).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      rows: [tet],
+      targets: undefined,
+    })
+    expect(resolveTemplateParamsFromContentSet).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      channel: "messenger",
+      entries: [
+        { templateId: "11", field: "contentSets.0", contentSetName: "Tết" },
+      ],
+    })
+    const payload = broadcastService.create.mock.calls[0]?.[0]
+    expect(payload.targets).toEqual([
+      { inboxId: "1", templateId: "11", templateData: nested },
+    ])
+    expect(payload).not.toHaveProperty("contentSets")
+  })
+
+  test("updateDraft expands contentSets the same way", async () => {
+    expandContentSetRows.mockResolvedValueOnce(expandedFromRows)
+    resolveTemplateParamsFromContentSet.mockResolvedValueOnce([nested])
+    broadcastService.updateDraft.mockResolvedValueOnce({
+      id: "b-1",
+      status: "draft",
+    })
+
+    await findProcedure("PUT", "/v1/broadcasts/{id}/draft").handler?.({
+      context: { workspace: { id: "ws-1" } },
+      input: { id: "b-1", ...rowsPayload },
+    })
+
+    expect(
+      broadcastService.updateDraft.mock.calls[0]?.[0].data.targets,
+    ).toEqual([{ inboxId: "1", templateId: "11", templateData: nested }])
   })
 
   test("updateDraft resolves per-target templateParams", async () => {

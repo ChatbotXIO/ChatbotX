@@ -23,6 +23,10 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   messengerMessageTemplateModel: {},
 }))
 
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  messengerMessageTemplateRepository: {},
+}))
+
 const { messengerMessageTemplateService } = await import(
   "../src/messenger-message-template/service"
 )

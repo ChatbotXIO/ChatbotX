@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f749fab1-204b-4cd4-8323-0334ee33403a",
+  "prevIds": [
+    "1cb68d4b-b860-4a77-8e5a-ec8d9a3c4d0f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessengerMessageTemplate",
+        "contentSets"
+      ],
+      "writes": [
+        "s|col|public.MessengerMessageTemplate.contentSets",
+        "n|col|public.MessengerMessageTemplate.contentSets",
+        "e|col|public.MessengerMessageTemplate.contentSets"
+      ],
+      "reads": [
+        "n|tbl|public.MessengerMessageTemplate",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "MessengerMessageTemplate",
+        "parameterSignature"
+      ],
+      "writes": [
+        "s|col|public.MessengerMessageTemplate.parameterSignature",
+        "n|col|public.MessengerMessageTemplate.parameterSignature",
+        "e|col|public.MessengerMessageTemplate.parameterSignature"
+      ],
+      "reads": [
+        "n|tbl|public.MessengerMessageTemplate",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessengerMessageTemplate",
+        "name": "contentSets",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "MessengerMessageTemplate",
+        "name": "parameterSignature",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -937,6 +937,8 @@ describe("public API spec — error response coverage", () => {
   // to remove; a push token has no path id and the value is opaque.
   // `channelPostManagement.deleteComment` (`createdAt`) locates the comment in
   // sharded message storage, the same reason as `messages.delete`.
+  // `messengerTemplates.deleteContentSet` (`name`, `targets`) names the
+  // set to delete and the subset of Pages' copies to delete it from.
   test("DELETE operations with a request body are exactly the reviewed set", () => {
     const deletesWithBody = operations
       .filter((op) => op.method === "DELETE" && op.bodySchema)
@@ -954,6 +956,7 @@ describe("public API spec — error response coverage", () => {
       "me.delete",
       "me.unregisterDeviceToken",
       "messages.delete",
+      "messengerTemplates.deleteContentSet",
       "miniApps.delete",
       "pipelines.deleteStage",
     ])

@@ -81,6 +81,8 @@ export type AppliedTemplateParameters<TParams> = {
 type Slot<TParams> = TemplateParameterSpec & {
   /** Writes the value into the params; false when the value is invalid. */
   apply: (params: TParams, value: string) => boolean
+  /** Reads the value back out of the params; only slots that can be saved in a content set have it. */
+  read?: (params: TParams) => string | undefined
 }
 
 const PLACEHOLDER_REGEX = /\{\{(\d+|[a-zA-Z_]+)\}\}/g
@@ -102,6 +104,7 @@ function textSlots<TParams>(input: {
   component: TemplateParameterSpec["component"]
   text: string | undefined
   write: (params: TParams, index: number, value: string) => void
+  read?: (params: TParams, index: number) => string | undefined
 }): Slot<TParams>[] {
   const tokens = placeholderTokens(input.text)
   return [...new Set(tokens)].map((token) => ({
@@ -118,6 +121,9 @@ function textSlots<TParams>(input: {
       }
       return true
     },
+    read: input.read
+      ? (params) => input.read?.(params, tokens.indexOf(token))
+      : undefined,
   }))
 }
 
@@ -488,6 +494,7 @@ function collectMessengerSlots(
               entry.text = value
             }
           },
+          read: (params, index) => params.header?.[index]?.text,
         }),
       )
     } else if (type === "BODY") {
@@ -502,6 +509,7 @@ function collectMessengerSlots(
               entry.text = value
             }
           },
+          read: (params, index) => params.body?.[index]?.text,
         }),
       )
     } else if (type === "BUTTONS") {
@@ -525,6 +533,10 @@ function collectMessengerSlots(
               }
               return true
             },
+            read: (params) =>
+              params.button?.find(
+                (candidate) => candidate.index === buttonIndex,
+              )?.text,
           })
         }
       }
@@ -535,6 +547,7 @@ function collectMessengerSlots(
 
 const toSpec = <TParams>({
   apply: _apply,
+  read: _read,
   ...spec
 }: Slot<TParams>): TemplateParameterSpec => spec
 
@@ -611,4 +624,53 @@ export function applyMessengerTemplateParameterValues(
     unsupported: [],
     values,
   })
+}
+
+/**
+ * The inverse of `applyMessengerTemplateParameterValues`: the filled nested
+ * params (what the builder's template form edits) as the flat `{ key: value }`
+ * pairs `templateParams` and content set values use. It walks the same slots
+ * as `describeMessengerTemplateParameters`, so the keys always match. Blank
+ * values are left out.
+ */
+export function flattenMessengerTemplateParams(
+  components: MessengerTemplateComponent[],
+  params: MessengerTemplateParams,
+): TemplateParameterValues {
+  const values: TemplateParameterValues = {}
+  for (const slot of collectMessengerSlots(components)) {
+    const value = slot.read?.(params)
+    if (value?.trim()) {
+      values[slot.key] = value
+    }
+  }
+  return values
+}
+
+/**
+ * What makes two Messenger template copies share content sets: the same
+ * parameter format and the same fields (key, part, kind, required,
+ * placeholder), as one JSON text `[format, fields]`. The only place it is
+ * computed: the business layer compares it and stores it in
+ * `parameterSignature`, so SQL can group copies by it. Valid JSON, so SQL can
+ * read the fields back (`(sig::jsonb) -> 1`).
+ */
+export function messengerTemplateSignature(template: {
+  parameterFormat: string
+  components: unknown
+}): string {
+  return JSON.stringify([
+    template.parameterFormat,
+    describeMessengerTemplateParameters(
+      template.components as MessengerTemplateComponent[],
+    )
+      .map((field) => [
+        field.key,
+        field.component,
+        field.kind,
+        field.required,
+        field.placeholder ?? null,
+      ])
+      .sort((left, right) => String(left[0]).localeCompare(String(right[0]))),
+  ])
 }

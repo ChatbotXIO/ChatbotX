@@ -343,6 +343,30 @@ describe("pathAndMethodToCommandName — messenger templates by id", () => {
       pathAndMethodToCommandName("/v1/messenger/templates/{id}", "DELETE"),
     ).toBe("messenger:templates:delete")
   })
+
+  test("the channel's content sets list derives its own command", () => {
+    const name = pathAndMethodToCommandName(
+      "/v1/messenger-channels/{id}/content-sets",
+      "GET",
+    )
+
+    expect(name).toBe("messenger-channels:content-sets:list")
+  })
+
+  test("the content sets routes derive distinct commands per verb", () => {
+    const path = "/v1/messenger/templates/{id}/content-sets"
+    const names = [
+      pathAndMethodToCommandName(path, "GET"),
+      pathAndMethodToCommandName(path, "PUT"),
+      pathAndMethodToCommandName(path, "DELETE"),
+    ]
+    expect(new Set(names).size).toBe(3)
+    expect(names).toEqual([
+      "messenger:templates-content-sets:get",
+      "messenger:templates-content-sets:update",
+      "messenger:templates-content-sets:delete",
+    ])
+  })
 })
 
 describe("pathAndMethodToCommandName — products imports collection", () => {

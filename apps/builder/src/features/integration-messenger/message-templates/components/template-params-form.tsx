@@ -3,6 +3,7 @@
 import type { ParameterInfo } from "@chatbotx.io/flow-config"
 import {
   extractMessengerParameterInfos,
+  extractMessengerTemplateParams,
   type MessengerTemplateComponent,
 } from "@chatbotx.io/flow-config"
 import { useEffect, useMemo } from "react"
@@ -15,9 +16,19 @@ type MessengerTemplateParamsFormProps = {
   parameterFormat?: "POSITIONAL" | "NAMED"
 }
 
-function getFieldName(param: ParameterInfo, parentName: string): string {
+/**
+ * `params.button` only holds the URL and phone buttons, so a button's position
+ * there is not its Meta index when a quick reply or postback button comes first.
+ * The form edits the entry at its position; the entry's own `index` stays the
+ * Meta button index.
+ */
+function getFieldName(
+  param: ParameterInfo,
+  parentName: string,
+  buttonEntryIndexes: (number | undefined)[],
+): string {
   if (param.type === "button") {
-    return `${parentName}.button[${param.buttonIndex}]`
+    return `${parentName}.button[${buttonEntryIndexes.indexOf(param.buttonIndex)}]`
   }
   return `${parentName}.${param.type}[${param.index}]`
 }
@@ -32,10 +43,10 @@ function ButtonParamField({
   if (param.buttonSubType === "url") {
     return (
       <div className="grid grid-cols-[90px_18px_1fr] items-start gap-2">
-        <div className="flex h-7 items-center justify-center rounded-md border bg-muted text-muted-foreground text-xs">
+        <div className="flex h-8.5 items-center justify-center rounded-md border bg-muted text-muted-foreground text-xs">
           {`{{${param.paramName}}}`}
         </div>
-        <div className="flex h-7 items-center justify-center text-muted-foreground">
+        <div className="flex h-8.5 items-center justify-center text-muted-foreground">
           →
         </div>
         <TiptapEditorField
@@ -63,9 +74,17 @@ export function MessengerTemplateParamsForm({
     [components, parameterFormat],
   )
 
+  const buttonEntryIndexes = useMemo(
+    () =>
+      (
+        extractMessengerTemplateParams(components, parameterFormat).button ?? []
+      ).map((entry) => entry.index),
+    [components, parameterFormat],
+  )
+
   useEffect(() => {
     for (const param of parameters) {
-      const fieldName = getFieldName(param, parentName)
+      const fieldName = getFieldName(param, parentName, buttonEntryIndexes)
 
       if (param.type === "button") {
         // Only URL buttons remain as params; POSTBACK buttons are now flow buttons.
@@ -77,7 +96,7 @@ export function MessengerTemplateParamsForm({
         setValue(`${fieldName}.type`, "text")
       }
     }
-  }, [parameters, parentName, setValue])
+  }, [parameters, parentName, setValue, buttonEntryIndexes])
 
   if (parameters.length === 0) {
     return null
@@ -86,7 +105,7 @@ export function MessengerTemplateParamsForm({
   return (
     <div className="space-y-2">
       {parameters.map((param: ParameterInfo) => {
-        const fieldName = getFieldName(param, parentName)
+        const fieldName = getFieldName(param, parentName, buttonEntryIndexes)
         const key = `param-${param.type}-${param.format ?? ""}-${param.paramName}-${param.buttonIndex ?? ""}`
 
         if (param.type === "button") {
@@ -106,10 +125,10 @@ export function MessengerTemplateParamsForm({
             className="grid grid-cols-[90px_18px_1fr] items-start gap-2"
             key={key}
           >
-            <div className="flex h-7 items-center justify-center rounded-md border bg-muted text-muted-foreground text-xs">
+            <div className="flex h-8.5 items-center justify-center rounded-md border bg-muted text-muted-foreground text-xs">
               {label}
             </div>
-            <div className="flex h-7 items-center justify-center text-muted-foreground">
+            <div className="flex h-8.5 items-center justify-center text-muted-foreground">
               →
             </div>
             <TiptapEditorField
