@@ -272,6 +272,8 @@ describe("private connectionsAPI.createConnectionAPI", () => {
         provider: "messenger",
         actorUserId: "user-1",
         platformOwnerId: "owner-1",
+        // No UI calls this procedure and the router cannot set the cookie.
+        bindToBrowser: false,
       }),
     )
     expect(mocks.startSession.mock.calls[0]?.[0]).not.toHaveProperty(

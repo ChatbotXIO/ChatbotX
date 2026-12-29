@@ -2110,6 +2110,7 @@
       "title": "紧急"
     },
     "connectMany": {
+      "addMorePages": "选择其他页面或其他 Facebook 账号",
       "coexist": {
         "running": "正在开始同步历史记录…",
         "done": "已开始同步历史记录",
@@ -10341,7 +10342,9 @@
     "expiredTitle": "此链接已过期。",
     "expiredDescription": "请从发起此连接的应用程序重新开始连接。",
     "invalidTitle": "此链接已失效。",
-    "invalidDescription": "此连接链接无效或已被使用。"
+    "invalidDescription": "此连接链接无效或已被使用。",
+    "browserMismatchTitle": "已在另一个浏览器中发起",
+    "browserMismatchDescription": "此连接是在另一个浏览器或另一台设备上发起的。请回到你发起连接的浏览器，或重新发起连接。"
   },
   "templatesPublicPage": {
     "invalidTitle": "此链接已不再可用。",

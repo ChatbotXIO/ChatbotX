@@ -506,6 +506,8 @@ describe("POST /v1/connections", () => {
         purpose: "connect",
         actorTokenId: "token-1",
         platformOwnerId: "owner-1",
+        // The returned URL is meant to be handed to whoever consents.
+        bindToBrowser: false,
       }),
     )
     expect(result).toEqual({
@@ -617,6 +619,7 @@ describe("POST /v1/connections/{id}/reconnect", () => {
         workspaceId: "workspace-1",
         actorTokenId: "token-1",
         platformOwnerId: "owner-1",
+        bindToBrowser: false,
       }),
     )
     expect(result).toEqual({

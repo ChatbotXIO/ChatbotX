@@ -125,6 +125,8 @@ export async function reconnectMessengerHandler(props: {
       ),
       phase: "reconnectValidated",
       workspaceId: props.workspaceId,
+      // The signed-in user's own browser finished this reconnect.
+      verifiedActor: true,
     })
 
     // Read before the commit: the granted scopes are stored with the new token,

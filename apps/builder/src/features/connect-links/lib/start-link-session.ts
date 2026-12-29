@@ -14,6 +14,7 @@ import {
   connectLinkUnavailableException,
 } from "@chatbotx.io/business/errors"
 import { connectionService } from "@chatbotx.io/connections"
+import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import {
   resolveOAuthCredential,
@@ -55,7 +56,12 @@ const IN_FLIGHT = new Set(["pending", "authorized", "awaiting_selection"])
 export const startConnectLinkSession = async (
   token: string,
   browserCookie?: string,
-): Promise<{ redirectTo: string; cookie?: string }> => {
+): Promise<{
+  redirectTo: string
+  cookie?: string
+  /** Set on a newly started session: the action must put the secret in this browser's cookie. */
+  browserBinding?: { session: ConnectSessionModel; secret: string | null }
+}> => {
   const link = await connectLinkService.findByToken(token)
   if (!link) {
     throw connectLinkUnavailableException()
@@ -135,10 +141,12 @@ export const startConnectLinkSession = async (
     callbackUrl: resolved.callbackUrl,
     platformOwnerId: ownerId,
     connectLinkId: link.id,
+    // The visitor's own browser round trip: a copied provider URL must not finish it.
+    bindToBrowser: true,
     ...sessionReturn,
     ...actor,
   }
-  const { session, nextAction } =
+  const { session, nextAction, browserBindingSecret } =
     link.purpose === "reconnect" && link.reconnectConnectionId
       ? await connectionService.reconnect({
           ...common,
@@ -173,5 +181,9 @@ export const startConnectLinkSession = async (
     })
     throw connectLinkUnavailableException()
   }
-  return { redirectTo: nextAction.url, cookie: `${link.id}.${browserNonce}` }
+  return {
+    redirectTo: nextAction.url,
+    cookie: `${link.id}.${browserNonce}`,
+    browserBinding: { session, secret: browserBindingSecret },
+  }
 }

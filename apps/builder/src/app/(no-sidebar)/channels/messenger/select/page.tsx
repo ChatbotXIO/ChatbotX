@@ -1,4 +1,7 @@
-import type { ConnectSessionTarget } from "@chatbotx.io/database/partials"
+import {
+  type ConnectSessionTarget,
+  isSystemUserSession,
+} from "@chatbotx.io/database/partials"
 import { getTranslations } from "next-intl/server"
 import { AhachatImportAvailability } from "@/features/channel-connect/lib/ahachat-import-availability"
 import {
@@ -77,6 +80,8 @@ export default async function MessengerSelectPage({
       }
     >
       <SelectPage
+        // A pasted-token session has no Facebook login to repeat.
+        canAddMorePages={!isSystemUserSession(resolved.session)}
         items={items}
         sessionId={sessionId}
         workspaceId={resolved.workspace.id}

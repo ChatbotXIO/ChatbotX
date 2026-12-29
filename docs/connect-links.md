@@ -109,6 +109,13 @@ same `issueConnectLink` function (invariant 23).
    to the same link while a session is in flight is refused, so a forwarded or
    leaked link cannot adopt someone else's authorization (it frees up when the
    session ends or expires). The landing page never reveals the picker.
+   The same POST also binds the OAuth round trip to this browser: the session
+   stores the SHA-256 of a random secret (`ConnectSession.browserBindingHash`),
+   the secret goes in an httpOnly `cbx_cs_<sessionId>` cookie (path
+   `/integrations`), and the provider callback only proceeds when that cookie
+   comes back. A provider URL copied to another browser lands on a neutral
+   `/connect/{sessionId}` page and changes nothing. A resumed start in the same
+   browser reuses the session and its cookie.
 3. Provider consent, then `/connect-link/continue`: a picker for the one
    account (or an error / retry), then a neutral completion state.
 

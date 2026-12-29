@@ -49,7 +49,10 @@ beforeEach(() => {
     credential: {},
     callbackUrl: "https://app.test/cb",
   })
-  mocks.startSession.mockResolvedValue({ session: { id: "s" } })
+  mocks.startSession.mockResolvedValue({
+    session: { id: "s" },
+    browserBindingSecret: "browser-secret",
+  })
   mocks.reconnect.mockResolvedValue({ session: { id: "s" } })
 })
 
@@ -64,6 +67,7 @@ describe("connect-flow return URL", () => {
       redirectUrl: ABSOLUTE,
       ownerId: "o",
       actor: { actorUserId: "u" },
+      bindToBrowser: false,
     })
 
     expect(mocks.startSession).toHaveBeenCalledWith(
@@ -83,6 +87,7 @@ describe("connect-flow return URL", () => {
       redirectUrl: ABSOLUTE,
       ownerId: "o",
       actor: { actorUserId: "u" },
+      bindToBrowser: false,
     })
 
     expect(mocks.reconnect).toHaveBeenCalledWith(
@@ -100,6 +105,7 @@ describe("connect-flow return URL", () => {
       redirectUrl: "https://evil.test/x",
       ownerId: "o",
       actor: { actorUserId: "u" },
+      bindToBrowser: false,
     })
 
     const call = mocks.startSession.mock.calls[0]?.[0] as Record<
@@ -108,6 +114,25 @@ describe("connect-flow return URL", () => {
     >
     expect(call.returnUrl).toBeUndefined()
     expect(call.originHost).toBeUndefined()
+  })
+
+  test("a bound start whose origin is not allow-listed (a local port) still binds the session and returns the cookie secret", async () => {
+    mocks.sanitizeOptionalReturnUrl.mockResolvedValue(undefined)
+
+    const started = await startConnect({
+      workspaceId: "100",
+      provider: "googleAds",
+      config: undefined,
+      redirectUrl: "http://localhost:3123/x",
+      ownerId: "o",
+      actor: { actorUserId: "u" },
+      bindToBrowser: true,
+    })
+
+    expect(mocks.startSession).toHaveBeenCalledWith(
+      expect.objectContaining({ bindToBrowser: true }),
+    )
+    expect(started.browserBindingSecret).toBe("browser-secret")
   })
 
   test("a tenant custom-domain redirect URL passes its own host (with port) as originHost", async () => {
@@ -122,6 +147,7 @@ describe("connect-flow return URL", () => {
       redirectUrl: "https://tenant.example.org:8443/space/1/x",
       ownerId: "o",
       actor: { actorUserId: "u" },
+      bindToBrowser: false,
     })
 
     expect(mocks.startSession).toHaveBeenCalledWith(

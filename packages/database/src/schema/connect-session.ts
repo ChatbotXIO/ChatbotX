@@ -82,6 +82,11 @@ export const connectSessionModel = pgTable(
     returnUrl: text(),
     // SHA-256 hex digest of a 32-byte nonce; plaintext appears once inside `authorizeUrl`.
     stateNonceHash: text().notNull(),
+    // SHA-256 hex digest of the secret held in the starting browser's
+    // `cbx_cs_<id>` cookie. Non-null: only that browser may complete the
+    // callback. Null: unbound (public API, reuse, system-user sessions, and
+    // rows created before binding existed).
+    browserBindingHash: text(),
     status: text().$type<ConnectSessionStatus>().notNull().default("pending"),
     // Provider-defined step name (`authorize`, `select`, `verify_code`, …).
     step: text().notNull().default("authorize"),

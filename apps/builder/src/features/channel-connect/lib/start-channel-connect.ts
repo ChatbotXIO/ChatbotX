@@ -6,7 +6,12 @@ import {
 } from "@chatbotx.io/business"
 import "@chatbotx.io/business/audit"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
-import { connectionService, failSession } from "@chatbotx.io/connections"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
+import {
+  CONNECTION_REGISTRY,
+  connectionService,
+  failSession,
+} from "@chatbotx.io/connections"
 import type { DatabaseClient } from "@chatbotx.io/database/client"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type {
@@ -21,6 +26,7 @@ import type { NextRequest } from "next/server"
 import { resolveOAuthCredential } from "@/features/connections/lib/resolve-connect-credential"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserId } from "@/lib/auth/utils"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { logger } from "@/lib/log"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import {
@@ -28,26 +34,12 @@ import {
   createFirstWorkspace,
 } from "@/lib/workspace/create-first-workspace"
 import { startFailureErrorCode } from "./connect-error-code"
-
-/** What a `beforeStart` hook decides once the credential/workspace are resolved. */
-export type BeforeStartResult =
-  | { type: "redirect"; url: string }
-  | { type: "continue" }
-
-export type BeforeStartContext = {
-  userId: string
-  platformOwnerId: string
-  /**
-   * Not pre-awaited — a hook with its own independent async work (e.g.
-   * Messenger's SSO-token validity check) can run it concurrently via
-   * `Promise.all` instead of waiting on workspace resolve-or-create first.
-   */
-  targetWorkspacePromise: Promise<WorkspaceModel>
-  /** Provider callback URL persisted on final OAuth auth values. */
-  callbackUrl: string
-  /** Type-erased (`ConnectionCredential = unknown`, same as `resolveOAuthCredential`'s own return) — a caller that needs the concrete shape casts it, same as every other generic-credential call site. */
-  credential: Record<string, unknown>
-}
+import {
+  FORCE_OAUTH_PARAM,
+  isForceOAuth,
+  REPLACES_SESSION_PARAM,
+} from "./connect-start-params"
+import { tryReuseAuthorization } from "./reuse-authorization"
 
 export type StartChannelConnectOptions = {
   provider: IntegrationType
@@ -55,15 +47,6 @@ export type StartChannelConnectOptions = {
   instagramLoginType?: InstagramLoginType
   /** The select-page path to set as the session's (relative) `returnUrl`, once the session id is known. */
   selectPath: (sessionId: string) => string
-  /**
-   * Runs once the credential and target workspace are resolved, before the
-   * OAuth `startSession` call — Messenger's Facebook-SSO-token reuse
-   * short-circuit hooks in here: on a hit it mints its own session, attaches
-   * candidates, and redirects straight to the picker with no OAuth round
-   * trip; on a miss (or its own failure) it returns `{ type: "continue" }`
-   * to fall back to the normal OAuth start below.
-   */
-  beforeStart?: (ctx: BeforeStartContext) => Promise<BeforeStartResult>
 }
 
 /**
@@ -80,21 +63,58 @@ const startFailureRedirect = (
   createChannelPath({ error: startFailureErrorCode(err), workspaceId })
 
 /**
- * Shared GET-route body behind the three `channels/<channel>[/create]/
- * route.ts` OAuth-start handlers (Instagram, Instagram-via-Facebook,
- * Messenger): the workspace-permission guard, platform owner, credential
- * (resolved once, before any workspace is created — a workspace must never
- * be minted only to 404 right after on a missing credential), workspace
- * resolve-or-create, `startSession`, the relative `updateReturnUrl`, the
- * `open_url` check, and error redirects. Every route becomes a thin wrapper
- * that supplies its own `provider`/`selectPath` and (Messenger only) its
- * SSO-reuse `beforeStart`.
+ * Cancels the picker session "Add more" came from, so it stops counting toward
+ * the workspace's session cap and its stored auth is cleared. Limited to the
+ * caller's own session of this provider in the request's workspace: the id
+ * comes from the URL, so anything else is ignored. Best effort: a failure
+ * only leaves the session to expire.
+ */
+async function cancelReplacedSession(input: {
+  sessionId: string
+  workspaceId: string
+  userId: string
+  provider: IntegrationType
+}): Promise<void> {
+  try {
+    const session = await connectSessionService.findByIdForWorkspace({
+      id: input.sessionId,
+      workspaceId: input.workspaceId,
+    })
+    if (
+      session?.actorUserId === input.userId &&
+      session.provider === input.provider &&
+      !session.connectLinkId
+    ) {
+      await connectSessionService.cancel({
+        id: session.id,
+        workspaceId: session.workspaceId,
+      })
+    }
+  } catch (err) {
+    logger.warn(
+      { err, sessionId: input.sessionId, workspaceId: input.workspaceId },
+      "Failed to cancel the connect session being replaced",
+    )
+  }
+}
+
+/**
+ * Shared GET-route body behind the `channels/<channel>[/create]/route.ts`
+ * OAuth-start handlers (Instagram, Instagram-via-Facebook, Messenger): the
+ * workspace-permission guard, platform owner, credential (resolved once,
+ * before any workspace is created — a workspace must never be minted only to
+ * 404 right after on a missing credential), the reuse of an already-granted
+ * authorization for a provider that declares it (unless `forceOAuth=1`),
+ * workspace resolve-or-create, `startSession`, the relative `updateReturnUrl`,
+ * the `open_url` check, and error redirects. Every route is a thin wrapper
+ * that supplies its own `provider`/`selectPath`.
  */
 export async function startChannelConnect(
   req: NextRequest,
   options: StartChannelConnectOptions,
 ): Promise<never> {
-  const workspaceId = req.nextUrl.searchParams.get("workspaceId") ?? undefined
+  const { searchParams } = req.nextUrl
+  const workspaceId = searchParams.get("workspaceId") ?? undefined
 
   if (workspaceId) {
     await requireWorkspacePermission(workspaceId, "superAdmin")
@@ -120,44 +140,62 @@ export async function startChannelConnect(
     notFound()
   }
 
-  // A `beforeStart` hook (Messenger's SSO-token reuse check) needs a
-  // materialized workspace to run concurrently with its own lookup and, on
-  // a hit, to mint its own session outside the normal OAuth round trip — so
-  // with a hook present (or an existing `workspaceId` targeted), the
-  // workspace is still resolved/created eagerly here. The create helper
-  // reuses only an empty workspace, so replaying this GET never selects a
-  // workspace that already has a channel.
-  //
-  // Without a hook (Instagram, Instagram-via-Facebook's first-channel
-  // path), nothing needs the workspace before `startSession` itself, so its
-  // creation is deferred into `startSession`'s own transaction instead
-  // (`createWorkspace` below): a `startSession` failure then rolls the
-  // workspace back with it, instead of leaving an empty orphan workspace
-  // behind when the connect attempt never even reaches the provider.
-  let targetWorkspacePromise: Promise<WorkspaceModel> | undefined
-  if (workspaceId) {
-    targetWorkspacePromise = workspaceService.findById({ id: workspaceId })
-  } else if (options.beforeStart) {
-    targetWorkspacePromise = createFirstWorkspace(userId)
+  // After the credential check: a start that ends in a 404 must not have
+  // cancelled the picker the person came from.
+  const replacedSessionId = searchParams.get(REPLACES_SESSION_PARAM)
+  if (workspaceId && replacedSessionId) {
+    await cancelReplacedSession({
+      sessionId: replacedSessionId,
+      workspaceId,
+      userId,
+      provider: options.provider,
+    })
   }
 
-  if (options.beforeStart) {
-    if (!targetWorkspacePromise) {
-      // Unreachable: `options.beforeStart` truthy forces the ternary's
-      // middle branch above to run.
-      throw new Error(
-        "startChannelConnect: workspace must be resolved for beforeStart",
-      )
-    }
-    const before = await options.beforeStart({
-      userId,
-      platformOwnerId,
-      targetWorkspacePromise,
-      callbackUrl: resolved.callbackUrl,
-      credential: resolved.credential,
-    })
-    if (before.type === "redirect") {
-      redirect(before.url)
+  // Resolved lazily and once. Reuse needs the workspace only when a token is
+  // reusable (it mints its own session there); otherwise a first-channel
+  // workspace is created inside `startSession`'s own transaction below, so a
+  // failed start rolls it back instead of leaving an empty orphan workspace.
+  // The create helper reuses only an empty workspace, so replaying this GET
+  // never selects a workspace that already has a channel.
+  let targetWorkspacePromise: Promise<WorkspaceModel> | undefined
+  const resolveTargetWorkspace = () => {
+    targetWorkspacePromise ??= workspaceId
+      ? workspaceService.findById({ id: workspaceId })
+      : createFirstWorkspace(userId)
+    return targetWorkspacePromise
+  }
+
+  const reuseAuthorization = isForceOAuth(searchParams.get(FORCE_OAUTH_PARAM))
+    ? undefined
+    : CONNECTION_REGISTRY[options.provider]?.provider.reuseAuthorization
+  if (reuseAuthorization) {
+    try {
+      const reuse = await tryReuseAuthorization({
+        provider: options.provider,
+        userId,
+        platformOwnerId,
+        resolveTargetWorkspace,
+        callbackUrl: resolved.callbackUrl,
+        credential: resolved.credential,
+        reuseAuthorization,
+        selectPath: options.selectPath,
+      })
+      if (reuse.type === "redirect") {
+        redirect(reuse.url)
+      }
+    } catch (err) {
+      // A plan-limit redirect from `createFirstWorkspace` keeps propagating.
+      unstable_rethrow(err)
+      // Reuse is only a shortcut: whatever fails, the normal start below runs.
+      const logContext = { err, provider: options.provider, workspaceId }
+      const message =
+        "Reusing an authorization failed; starting the provider dialog instead"
+      if (err instanceof ChatbotXException) {
+        logger.warn(logContext, message)
+      } else {
+        logger.error(logContext, message)
+      }
     }
   }
 
@@ -169,16 +207,19 @@ export async function startChannelConnect(
     actorUserId: userId,
     platformOwnerId,
     originHost: new URL(getPublicUrlFromRequest(req)).host,
+    // The person's own browser round trip: only it may finish the callback.
+    bindToBrowser: true,
   }
 
   let session: ConnectSessionModel
   let nextAction: ConnectSessionNextAction
+  let browserBindingSecret: string | null
   try {
     const started = await connectionService.startSession(
-      targetWorkspacePromise
+      workspaceId || targetWorkspacePromise
         ? {
             ...sessionStartBase,
-            workspaceId: (await targetWorkspacePromise).id,
+            workspaceId: (await resolveTargetWorkspace()).id,
           }
         : {
             ...sessionStartBase,
@@ -190,9 +231,10 @@ export async function startChannelConnect(
     )
     session = started.session
     nextAction = started.nextAction
+    browserBindingSecret = started.browserBindingSecret
   } catch (err) {
-    // `createFirstWorkspace` (either awaited eagerly above via
-    // `targetWorkspacePromise`, or run as `startSession`'s own
+    // `createFirstWorkspace` (either awaited above via
+    // `resolveTargetWorkspace` once reuse created the workspace, or run as `startSession`'s own
     // `createWorkspace` callback inside its transaction) redirects straight
     // to a plan-limit error page itself on a known `ChatbotXException`
     // (`workspaceLimitReached`/`trialExpired`/`macLimitReached`) — that
@@ -202,11 +244,15 @@ export async function startChannelConnect(
     // generic `startFailureRedirect` here, which would otherwise mask the
     // specific plan-limit message with a misleading "session expired" one.
     unstable_rethrow(err)
+    // Reuse may already have created the first workspace (it is committed, not
+    // part of `startSession`'s transaction), so keep it for the retry.
+    const failedWorkspaceId =
+      workspaceId ?? (await targetWorkspacePromise?.catch(() => undefined))?.id
     logger.error(
-      { err, provider: options.provider, workspaceId },
+      { err, provider: options.provider, workspaceId: failedWorkspaceId },
       "Failed to start a channel connect session",
     )
-    redirect(startFailureRedirect(workspaceId, err))
+    redirect(startFailureRedirect(failedWorkspaceId, err))
   }
 
   // Set in a follow-up call, not passed into `startSession` itself — the
@@ -237,5 +283,6 @@ export async function startChannelConnect(
     redirect(startFailureRedirect(session.workspaceId))
   }
 
+  await setConnectSessionBindingCookie(session, browserBindingSecret)
   redirect(nextAction.url)
 }

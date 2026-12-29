@@ -148,6 +148,8 @@ const createConnectionAPI = authorizedAPI
       redirectUrl: input.redirectUrl,
       ownerId,
       actor: { actorUserId: context.user.id },
+      // Never bound: the oRPC router cannot set the cookie, and no UI calls it.
+      bindToBrowser: false,
     })
     return toConnectEnvelope(result)
   })
@@ -182,6 +184,7 @@ const reconnectConnectionAPI = authorizedAPI
       redirectUrl: input.redirectUrl,
       ownerId,
       actor: { actorUserId: context.user.id },
+      bindToBrowser: false,
     })
     return toConnectEnvelope({ connection: null, session })
   })

@@ -148,6 +148,12 @@ export type ConnectChannelConfig = {
    * components in `components/manual-token-connect` read everything from here.
    */
   manualTokenConnect?: ManualTokenConnectConfig
+  /**
+   * "Add more accounts from the provider" on the picker: the start route that
+   * opens the consent dialog again (`forceOAuth=1`) and the link's label. Only
+   * channels whose provider declares `reuseAuthorization` have one.
+   */
+  addMore?: { startPath: string; labelKey: MessageKey }
 }
 
 export const CONNECT_CHANNEL_REGISTRY = {
@@ -161,6 +167,10 @@ export const CONNECT_CHANNEL_REGISTRY = {
     tryAgainKey: "messenger.selectPage.tryAgain",
     emptyTitleKey: "messenger.selectPage.noPagesTitle",
     emptyDescriptionKey: "messenger.selectPage.noPagesDescription",
+    addMore: {
+      startPath: "/channels/create/messenger",
+      labelKey: "channels.connectMany.addMorePages",
+    },
     manualTokenConnect: MESSENGER_MANUAL_TOKEN_CONNECT,
   },
   instagram: {
@@ -173,6 +183,10 @@ export const CONNECT_CHANNEL_REGISTRY = {
     tryAgainKey: "instagram.selectPage.tryAgain",
     emptyTitleKey: "instagram.selectPage.noAccountsTitle",
     emptyDescriptionKey: "instagram.selectPage.noAccountsDescription",
+    addMore: {
+      startPath: "/channels/instagram-facebook",
+      labelKey: "channels.connectMany.addMorePages",
+    },
   },
   whatsapp: {
     // 1, not `CONNECT_CONCURRENCY`: the per-number connect also runs

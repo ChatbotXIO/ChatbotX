@@ -159,6 +159,8 @@ type GetOptions = ExpectedErrorOptions & {
   retry?: number
   /** Overrides the client's timeout for this call (ms). */
   timeout?: number
+  /** Aborts the whole call, response body included. */
+  signal?: AbortSignal
 }
 
 type PostOptions = ExpectedErrorOptions & {

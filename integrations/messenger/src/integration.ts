@@ -1,5 +1,6 @@
 import {
   buildFacebookDialogUrl,
+  checkReusableMetaToken,
   HandleRequestType,
   Integration,
   type IntegrationDefinition,
@@ -43,7 +44,10 @@ import { messageHandlers } from "./handlers/message"
 import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
 import { messengerWebhookEcho } from "./lib/echo"
-import { isRevokedTokenError } from "./lib/error-mapper"
+import {
+  classifyAppInspectionFailure,
+  isRevokedTokenError,
+} from "./lib/error-mapper"
 import { logger } from "./lib/logger"
 import type {
   MessengerActions,
@@ -51,7 +55,7 @@ import type {
   MessengerConfig,
 } from "./schema"
 import { isSystemUserAuth } from "./schema"
-import { MESSENGER_SCOPES } from "./scopes"
+import { MESSENGER_REUSE_REQUIRED_SCOPES, MESSENGER_SCOPES } from "./scopes"
 
 /**
  * The bearer for `DELETE /{page-id}/subscribed_apps`. An own Meta app saved
@@ -100,6 +104,20 @@ const config: IntegrationDefinition<
       return oauth2Auth(config, callbackUrl, {
         accessToken: longLivedToken,
       })
+    },
+    reuseAuthorization: {
+      signInProviderId: "facebook",
+      checkAccessToken: ({ accessToken, credential }) =>
+        checkReusableMetaToken({
+          accessToken,
+          credential: credential as MessengerConfig,
+          requiredScopes: MESSENGER_REUSE_REQUIRED_SCOPES,
+          debugToken,
+          isTemporaryFailure: (error) =>
+            classifyAppInspectionFailure(error) === "transient",
+        }),
+      buildAuth: ({ accessToken, credential, callbackUrl }) =>
+        oauth2Auth(credential as MessengerConfig, callbackUrl, { accessToken }),
     },
     // One Graph call, no cache — provider lists already carry each page's
     // own access token (`getUserPages`), so no per-candidate follow-up call

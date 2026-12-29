@@ -141,6 +141,8 @@ export async function startWhatsappConnect(req: NextRequest): Promise<never> {
           actorUserId: userId,
           platformOwnerId,
           originHost: new URL(getPublicUrlFromRequest(req)).host,
+          // Unbound for now: its callback already requires the signed-in starter (follow-up).
+          bindToBrowser: false,
           returnUrl: buildWhatsappReturnUrl(
             purpose,
             workspace.id,

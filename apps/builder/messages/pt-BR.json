@@ -5358,6 +5358,7 @@
       "resultWithFailures": "{refreshed} canal(is) atualizado(s), {failed} com falha."
     },
     "connectMany": {
+      "addMorePages": "Escolher outras Páginas ou outra conta do Facebook",
       "coexist": {
         "running": "Iniciando a sincronização do histórico…",
         "done": "Sincronização do histórico iniciada",
@@ -9942,7 +9943,9 @@
     "expiredTitle": "Este link expirou.",
     "expiredDescription": "Inicie a conexão novamente a partir do aplicativo que a iniciou.",
     "invalidTitle": "Este link não é mais válido.",
-    "invalidDescription": "Este link de conexão é inválido ou já foi utilizado."
+    "invalidDescription": "Este link de conexão é inválido ou já foi utilizado.",
+    "browserMismatchTitle": "Iniciada em outro navegador",
+    "browserMismatchDescription": "Esta conexão foi iniciada em outro navegador ou em outro dispositivo. Volte ao navegador em que você a iniciou ou inicie a conexão novamente."
   },
   "templatesPublicPage": {
     "invalidTitle": "Este link não está mais disponível.",

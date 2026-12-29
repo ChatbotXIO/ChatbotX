@@ -258,6 +258,7 @@ describe("adsConnectService.startSession (tiktok_ads)", () => {
   const start = (requestContext: unknown) =>
     adsConnectService.startSession({
       actorUserId: ACTOR.id,
+      bindToBrowser: true,
       originHost: "app.example.com",
       platformOwnerId: "owner-1",
       purpose: "tiktok_ads",
@@ -274,6 +275,7 @@ describe("adsConnectService.startSession (tiktok_ads)", () => {
         provider: "tiktokAds",
         purpose: "tiktok_ads",
         workspaceId: "ws-1",
+        bindToBrowser: true,
       }),
     )
   })

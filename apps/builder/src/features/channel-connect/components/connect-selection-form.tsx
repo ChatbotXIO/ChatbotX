@@ -47,6 +47,8 @@ export type ConnectSelectionFormProps<TFieldName extends string> = {
   max?: number
   onSubmit: (values: ConnectSelectionValues<TFieldName>) => void | Promise<void>
   isSubmitting?: boolean
+  /** The session was cancelled: nothing can be submitted, but leaving still works. */
+  isCancelled?: boolean
   onCancel?: () => void
   /**
    * Present only for coexist-eligible channels (`isCoexistChannel`) — callers
@@ -118,10 +120,12 @@ function toSelectionValues<TFieldName extends string>(
 
 /** Cancel (when the caller offers one) plus the submit button. */
 function SelectionFormFooter({
+  isCancelled,
   isSubmitting,
   onCancel,
   selectedCount,
 }: {
+  isCancelled: boolean
   isSubmitting: boolean
   onCancel?: () => void
   selectedCount: number
@@ -131,11 +135,19 @@ function SelectionFormFooter({
   return (
     <div className="flex justify-end gap-2">
       {onCancel && (
-        <Button onClick={onCancel} type="button" variant="ghost">
+        <Button
+          disabled={isSubmitting}
+          onClick={onCancel}
+          type="button"
+          variant="ghost"
+        >
           {t("actions.cancel")}
         </Button>
       )}
-      <Button disabled={selectedCount === 0 || isSubmitting} type="submit">
+      <Button
+        disabled={selectedCount === 0 || isSubmitting || isCancelled}
+        type="submit"
+      >
         {isSubmitting && <Loader2Icon className="animate-spin" />}
         {t("actions.continue")}
       </Button>
@@ -157,6 +169,7 @@ export function ConnectSelectionForm<TFieldName extends string>({
   max = MAX_CONNECT_SELECTIONS,
   onSubmit,
   isSubmitting: externalSubmitting,
+  isCancelled = false,
   onCancel,
   coexist,
   channel,
@@ -239,6 +252,7 @@ export function ConnectSelectionForm<TFieldName extends string>({
         {coexistSelection.importDialog}
 
         <SelectionFormFooter
+          isCancelled={isCancelled}
           isSubmitting={isSubmitting}
           onCancel={onCancel}
           selectedCount={selectedIds.length}

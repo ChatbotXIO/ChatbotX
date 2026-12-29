@@ -21,9 +21,16 @@ type ActionHandler = (args: {
   ctx: { user: { id: string }; workspace: { id: string } }
 }) => Promise<unknown>
 
-const { mockStartSession, mockRedirect } = vi.hoisted(() => ({
-  mockStartSession: vi.fn(),
-  mockRedirect: vi.fn(),
+const { mockStartSession, mockRedirect, mockSetBindingCookie } = vi.hoisted(
+  () => ({
+    mockStartSession: vi.fn(),
+    mockRedirect: vi.fn(),
+    mockSetBindingCookie: vi.fn(),
+  }),
+)
+
+vi.mock("@/lib/connect-session-browser-binding", () => ({
+  setConnectSessionBindingCookie: mockSetBindingCookie,
 }))
 
 vi.mock("@/lib/safe-action", () => {
@@ -74,6 +81,7 @@ describe("Ads connect start", () => {
     mockStartSession.mockResolvedValue({
       session: { id: "1001" },
       nonce: "abcDEF123_-",
+      browserBindingSecret: "browser-secret",
     })
   })
 
@@ -92,7 +100,12 @@ describe("Ads connect start", () => {
       platformOwnerId: "owner-1",
       originHost: "app.example.com",
       returnUrl: "/space/ws_1/settings/integrations/facebook-ads",
+      bindToBrowser: true,
     })
+    expect(mockSetBindingCookie).toHaveBeenCalledWith(
+      { id: "1001" },
+      "browser-secret",
+    )
     const url = authorizeUrl()
     // The Ads API version is code-owned: the Messenger credential's v23.0 is ignored.
     expect(url.pathname).toBe("/v27.0/dialog/oauth")
@@ -147,7 +160,12 @@ describe("Ads connect start", () => {
       platformOwnerId: "owner-1",
       originHost: "app.example.com",
       returnUrl: `/space/ws_1/ads/click-to-message?channel=${channel}&integration=integration_1`,
+      bindToBrowser: true,
     })
+    expect(mockSetBindingCookie).toHaveBeenCalledWith(
+      { id: "1001" },
+      "browser-secret",
+    )
     const url = authorizeUrl()
     expect(url.searchParams.get("state")).toMatch(CONNECT_SESSION_STATE_PATTERN)
     expect(url.searchParams.get("scope")).toBe(

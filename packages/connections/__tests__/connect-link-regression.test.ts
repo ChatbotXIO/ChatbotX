@@ -317,6 +317,7 @@ describe("connectTargets when the link is revoked mid-selection", () => {
 
 describe("failSession", () => {
   it("records the failure and does not release a link when the session has none", async () => {
+    mocks.connectSessionFail.mockResolvedValueOnce({ status: "failed" })
     await failSession(
       { id: "s1", workspaceId: "ws-1", provider: "messenger" },
       "providerRejected" as never,
@@ -347,6 +348,7 @@ describe("failSession", () => {
   })
 
   it("releases the link so the invitation stays retryable", async () => {
+    mocks.connectSessionFail.mockResolvedValueOnce({ status: "failed" })
     await failSession(
       {
         id: "s1",
@@ -355,6 +357,46 @@ describe("failSession", () => {
         connectLinkId: "link-1",
       },
       "providerRejected" as never,
+    )
+    expect(mocks.releaseSession).toHaveBeenCalledWith({
+      id: "link-1",
+      sessionId: "s1",
+    })
+  })
+
+  it.each([
+    "pending",
+    "authorized",
+    "awaiting_selection",
+  ])("does not release the link when the guarded fail changed nothing and the session is still %s", async (status) => {
+    mocks.connectSessionFail.mockResolvedValueOnce({ status })
+    await failSession(
+      {
+        id: "s1",
+        workspaceId: "ws-1",
+        provider: "messenger",
+        connectLinkId: "link-1",
+      },
+      "state_mismatch" as never,
+      ["pending"],
+    )
+    expect(mocks.connectSessionFail).toHaveBeenCalledWith(
+      expect.objectContaining({ statuses: ["pending"] }),
+    )
+    expect(mocks.releaseSession).not.toHaveBeenCalled()
+  })
+
+  it("releases the link when the session was already terminal", async () => {
+    mocks.connectSessionFail.mockResolvedValueOnce({ status: "expired" })
+    await failSession(
+      {
+        id: "s1",
+        workspaceId: "ws-1",
+        provider: "messenger",
+        connectLinkId: "link-1",
+      },
+      "state_mismatch" as never,
+      ["pending"],
     )
     expect(mocks.releaseSession).toHaveBeenCalledWith({
       id: "link-1",

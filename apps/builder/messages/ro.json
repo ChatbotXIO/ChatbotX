@@ -5381,6 +5381,7 @@
       "resultWithFailures": "{refreshed} canal(e) reîmprospătat(e), {failed} eșuat(e)."
     },
     "connectMany": {
+      "addMorePages": "Alege alte pagini sau alt cont Facebook",
       "coexist": {
         "running": "Se pornește sincronizarea istoricului…",
         "done": "Sincronizarea istoricului a început",
@@ -11466,7 +11467,9 @@
     "expiredTitle": "Acest link a expirat.",
     "expiredDescription": "Reporniți conexiunea din aplicația care a inițiat-o.",
     "invalidTitle": "Acest link nu mai este valid.",
-    "invalidDescription": "Acest link de conexiune este invalid sau a fost deja folosit."
+    "invalidDescription": "Acest link de conexiune este invalid sau a fost deja folosit.",
+    "browserMismatchTitle": "Pornită în alt browser",
+    "browserMismatchDescription": "Această conexiune a fost pornită în alt browser sau pe alt dispozitiv. Revino la browserul în care ai pornit-o sau pornește din nou conexiunea."
   },
   "templatesPublicPage": {
     "invalidTitle": "Acest link nu mai este disponibil.",

@@ -77,7 +77,14 @@ vi.mock("@chatbotx.io/business/audit", () => ({
 vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: {
     findByNonce: mockFindByNonce,
+    // Every session here is unbound, so anyone may finish it (the bound
+    // cases are in `oauth-callback-connect-session.test.ts`).
+    browserMayComplete: async () => true,
   },
+}))
+
+vi.mock("@/lib/connect-session-browser-binding", () => ({
+  readConnectSessionBindingSecret: async () => undefined,
 }))
 
 vi.mock("@chatbotx.io/business/connection", () => ({
@@ -182,7 +189,10 @@ vi.mock("@/features/integration-zalo/actions/reconnect-callback", () => ({
 vi.mock("@/integration", () => ({
   integrations: { messenger: {}, facebookAds: {} },
 }))
-vi.mock("@/lib/auth/utils", () => ({ getCurrentUser: mockGetCurrentUser }))
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUser: mockGetCurrentUser,
+  getCurrentUserId: vi.fn(async () => null),
+}))
 vi.mock("@/lib/log", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))

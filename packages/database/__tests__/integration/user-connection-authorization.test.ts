@@ -169,6 +169,63 @@ describe.skipIf(!databaseUrl)(
       expect(JSON.parse(auth)).toEqual({ accessToken: "newer" })
     })
 
+    test("findConnectionAuthorization returns only the asked provider's entry", async () => {
+      const userId = await seedUser()
+      await record({
+        userId,
+        provider: "messenger",
+        capturedAt: OLDER,
+        token: "m",
+      })
+      await record({
+        userId,
+        provider: "instagram",
+        capturedAt: NEWER,
+        token: "i",
+      })
+
+      const entry = await userRepository.findConnectionAuthorization(
+        { userId, provider: "messenger" },
+        db,
+      )
+
+      expect(entry?.capturedAt).toBe(OLDER)
+      const auth = await encryptUtils.decryptText(
+        entry?.encryptedAuth as UserConnectionAuthorization["encryptedAuth"],
+        userConnectionAuthorizationAad(userId, "messenger"),
+      )
+      expect(JSON.parse(auth)).toEqual({ accessToken: "m" })
+    })
+
+    test("findConnectionAuthorization is null for a provider with no entry, a NULL column and an unknown user", async () => {
+      const userId = await seedUser()
+      expect(
+        await userRepository.findConnectionAuthorization(
+          { userId, provider: "messenger" },
+          db,
+        ),
+      ).toBeNull()
+      await record({
+        userId,
+        provider: "instagram",
+        capturedAt: OLDER,
+        token: "i",
+      })
+
+      expect(
+        await userRepository.findConnectionAuthorization(
+          { userId, provider: "messenger" },
+          db,
+        ),
+      ).toBeNull()
+      expect(
+        await userRepository.findConnectionAuthorization(
+          { userId: "999999999999", provider: "messenger" },
+          db,
+        ),
+      ).toBeNull()
+    })
+
     test("clearConnectionAuthorizations nulls the column and is idempotent", async () => {
       const userId = await seedUser()
       await record({

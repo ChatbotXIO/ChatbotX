@@ -10,11 +10,13 @@ import { isCoexistChannel } from "@chatbotx.io/utils/channel"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import type { ReactNode } from "react"
+import { type MouseEvent, type ReactNode, useRef, useState } from "react"
+import { client } from "@/lib/orpc/orpc"
 import {
   type UseConnectFlowResult,
   useConnectFlow,
 } from "../hooks/use-connect-flow"
+import { getStartHref } from "../lib/connect-start-params"
 import type { MessageKey } from "../lib/message-key"
 import type { ConnectPickerItem } from "../lib/picker-items"
 import {
@@ -94,6 +96,14 @@ export function renderConnectFlowOverlay<TItem extends ConnectPickerItem>({
   return null
 }
 
+/** A click that opens another tab or window rather than leaving this one. */
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey ||
+  event.ctrlKey ||
+  event.shiftKey ||
+  event.altKey ||
+  event.button !== 0
+
 export type ConnectPickerScreenProps<
   TItem extends ConnectPickerItem,
   TFieldName extends string,
@@ -106,6 +116,13 @@ export type ConnectPickerScreenProps<
   idsFieldName: TFieldName
   /** Rendered above the session-error alert and the picker form — e.g. Messenger's not-admin warning. */
   extraAlert?: ReactNode
+  /** The picker's own connect session: leaving without connecting cancels it. */
+  sessionId: string
+  /**
+   * Whether the "Add more" link shows (every state, an empty picker
+   * included): only for a session from a Facebook login, which has one to repeat.
+   */
+  canAddMore?: boolean
 }
 
 /**
@@ -126,6 +143,8 @@ export function ConnectPickerScreen<
   connectOne,
   idsFieldName,
   extraAlert,
+  sessionId,
+  canAddMore = false,
 }: ConnectPickerScreenProps<TItem, TFieldName>) {
   const t = useTranslations()
   const router = useRouter()
@@ -140,6 +159,67 @@ export function ConnectPickerScreen<
     },
     resolveCoexistWorkspaceId: () => workspaceId,
   })
+  // Leaving cancels the session and submitting claims its target, so the two
+  // never overlap: while a connect is pending nothing may leave, and once the
+  // cancel was sent that session is dead, so Continue stays disabled.
+  const isConnecting = flow.state.kind === "connectingSingle"
+  const cancelSent = useRef(false)
+  const [isCancelled, setIsCancelled] = useState(false)
+
+  /** Sends the cancel once; false (do not leave) while a connect is pending. Leaving again after a cancel is allowed, so an interrupted navigation can be retried. */
+  const leave = (): boolean => {
+    if (isConnecting) {
+      return false
+    }
+    if (!cancelSent.current) {
+      cancelSent.current = true
+      setIsCancelled(true)
+      // Best effort: the session expires on its own, so a failed cancel never
+      // blocks leaving.
+      client.connectSessionsAPI
+        .cancelConnectSessionAPI({ workspaceId, id: sessionId })
+        .catch(() => undefined)
+    }
+    return true
+  }
+
+  /** Same-tab navigation of a Next `Link`; a modified click opens another tab and leaves this picker alone. */
+  const onLeaveLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (isModifiedClick(event)) {
+      return
+    }
+    if (!leave()) {
+      event.preventDefault()
+    }
+  }
+
+  // A button, not a link: the target is a route handler with side effects (it
+  // cancels this session and starts OAuth), so no navigable URL carrying the
+  // cancellation may sit in the DOM (a middle click would skip `leave`). The
+  // same-tab `location.assign` also runs it once, which a `Link`'s RSC fetch
+  // would not.
+  const addMoreButton = canAddMore ? (
+    <button
+      className="cursor-pointer rounded-sm text-muted-foreground text-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+      disabled={isConnecting || isCancelled}
+      onClick={() => {
+        // The start route cancels this session itself (`replacesSession`), so
+        // only lock Continue here; a failed start leaves Cancel available.
+        setIsCancelled(true)
+        window.location.assign(
+          getStartHref({
+            startPath: config.addMore.startPath,
+            workspaceId,
+            forceOAuth: true,
+            replacesSessionId: sessionId,
+          }),
+        )
+      }}
+      type="button"
+    >
+      {t(config.addMore.labelKey)}
+    </button>
+  ) : null
 
   if (items.length === 0) {
     return (
@@ -148,16 +228,19 @@ export function ConnectPickerScreen<
           <AlertTitle>{t(config.emptyTitleKey)}</AlertTitle>
           <AlertDescription>{t(config.emptyDescriptionKey)}</AlertDescription>
         </Alert>
+        {addMoreButton}
         <div className="flex justify-end gap-2">
           <Link
             className={buttonVariants({ size: "sm", variant: "ghost" })}
             href={cancelHref}
+            onClick={onLeaveLinkClick}
           >
             {t("actions.cancel")}
           </Link>
           <Link
             className={buttonVariants({ size: "sm" })}
             href={getConnectRetryHref(workspaceId)}
+            onClick={onLeaveLinkClick}
           >
             {t(config.tryAgainKey)}
           </Link>
@@ -196,10 +279,18 @@ export function ConnectPickerScreen<
             : undefined
         }
         idsFieldName={idsFieldName}
-        isSubmitting={flow.state.kind === "connectingSingle"}
+        isCancelled={isCancelled}
+        isSubmitting={isConnecting}
         items={items}
-        onCancel={() => router.push(cancelHref)}
+        onCancel={() => {
+          if (leave()) {
+            router.push(cancelHref)
+          }
+        }}
         onSubmit={(values) => {
+          if (cancelSent.current) {
+            return
+          }
           const ids: string[] = values[idsFieldName]
           const coexistIds = new Set(values.coexistIds)
           const aiIds = new Set(values.aiReadsSyncedHistoryIds)
@@ -215,6 +306,8 @@ export function ConnectPickerScreen<
           return flow.start(selected)
         }}
       />
+
+      {addMoreButton}
     </div>
   )
 }

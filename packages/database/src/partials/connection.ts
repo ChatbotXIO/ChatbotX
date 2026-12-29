@@ -77,6 +77,12 @@ export const userConnectionAuthorizationSchema = z.object({
   connectSessionErrorCode: connectSessionErrorCodes.nullable(),
   // ISO-8601 instant; the repository's newer-wins guard compares it.
   capturedAt: z.string().datetime(),
+  // True only when the browser that completed the authorization was signed in
+  // as this user. An entry without it (written before this field existed, or
+  // by a callback another person's browser finished) is a record, never a
+  // grant to reuse: otherwise a victim's consent on a link the user sent them
+  // would land in the user's reusable grant.
+  verifiedActor: z.boolean().optional(),
 })
 export type UserConnectionAuthorization = z.infer<
   typeof userConnectionAuthorizationSchema

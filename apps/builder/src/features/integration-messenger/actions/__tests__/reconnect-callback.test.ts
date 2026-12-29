@@ -279,6 +279,8 @@ describe("reconnectMessengerHandler — connection authorization capture", () =>
       }),
       phase: "reconnectValidated",
       workspaceId: WORKSPACE_ID,
+      // The signed-in user's own browser finished the reconnect, so it is reusable.
+      verifiedActor: true,
     })
     expect(
       recordConnectionAuthorization.mock.invocationCallOrder[0],

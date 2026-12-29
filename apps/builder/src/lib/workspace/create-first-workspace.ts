@@ -159,7 +159,7 @@ export async function ensureFirstWorkspace(
  * message, never a bare 500.
  *
  * Accepts an optional `tx`: `startChannelConnect`'s plain OAuth-start
- * path (no `beforeStart` hook) passes `connectionService.startSession`'s
+ * path (no reusable authorization) passes `connectionService.startSession`'s
  * own transaction through here instead of resolving a workspace up front,
  * so this insert and the `ConnectSession` it's starting commit or roll
  * back together — a connect attempt that fails before ever reaching the

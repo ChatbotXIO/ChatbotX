@@ -46,6 +46,8 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 
 const { connectSessionService } = await import("../service")
 
+const BROWSER_SECRET_PATTERN = /^[A-Za-z0-9_-]{43}$/
+const SHA256_HEX = /^[0-9a-f]{64}$/
 const FUTURE = new Date(Date.now() + 60_000)
 const PAST = new Date(Date.now() - 60_000)
 
@@ -98,6 +100,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
       }),
     ).rejects.toMatchObject({ code: "connectSessionLimitReached" })
     expect(mocks.insert).not.toHaveBeenCalled()
@@ -110,6 +113,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
         returnUrl: "https://attacker.example",
       }),
     ).rejects.toMatchObject({ code: "validation" })
@@ -123,6 +127,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
         returnUrl: "connection/complete",
       }),
     ).rejects.toMatchObject({ code: "validation" })
@@ -140,6 +145,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
         returnUrl,
       }),
     ).rejects.toMatchObject({ code: "validation" })
@@ -159,6 +165,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
         returnUrl,
       }),
     ).rejects.toMatchObject({ code: "validation" })
@@ -181,6 +188,7 @@ describe("connectSessionService.create", () => {
       provider: "messenger",
       purpose: "connect",
       actorUserId: "user-1",
+      bindToBrowser: false,
       returnUrl: input,
     })
     expect(session.returnUrl).toBe(expected)
@@ -198,6 +206,7 @@ describe("connectSessionService.create", () => {
       provider: "messenger",
       purpose: "connect",
       actorUserId: "user-1",
+      bindToBrowser: false,
       originHost: "tenant.example.org",
     })
     expect(mocks.insert.mock.calls[0]?.[0]).toMatchObject({
@@ -218,6 +227,7 @@ describe("connectSessionService.create", () => {
       provider: "messenger",
       purpose: "connect",
       actorUserId: "user-1",
+      bindToBrowser: false,
     })
 
     expect(session.status).toBe("pending")
@@ -257,6 +267,7 @@ describe("connectSessionService.create", () => {
         provider: "messenger",
         purpose: "connect",
         actorUserId: "user-1",
+        bindToBrowser: false,
       },
       tx,
     )
@@ -269,6 +280,80 @@ describe("connectSessionService.create", () => {
       expect.objectContaining({ workspaceId: "ws-1" }),
       tx,
     )
+  })
+
+  it("stores no binding hash and returns no secret for an unbound session", async () => {
+    mocks.insert.mockImplementation(
+      async (values: Record<string, unknown>) => ({
+        ...baseSession(),
+        ...values,
+      }),
+    )
+    const { session, browserBindingSecret } =
+      await connectSessionService.create({
+        workspaceId: "ws-1",
+        provider: "messenger",
+        purpose: "connect",
+        actorUserId: "user-1",
+        bindToBrowser: false,
+      })
+    expect(browserBindingSecret).toBeNull()
+    expect(session.browserBindingHash).toBeNull()
+  })
+
+  it("stores only the SHA-256 of the browser secret it returns for a bound session", async () => {
+    mocks.insert.mockImplementation(
+      async (values: Record<string, unknown>) => ({
+        ...baseSession(),
+        ...values,
+      }),
+    )
+    const { session, nonce, browserBindingSecret } =
+      await connectSessionService.create({
+        workspaceId: "ws-1",
+        provider: "messenger",
+        purpose: "connect",
+        actorUserId: "user-1",
+        originHost: "tenant.example.org",
+        bindToBrowser: true,
+      })
+    expect(browserBindingSecret).toMatch(BROWSER_SECRET_PATTERN)
+    expect(browserBindingSecret).not.toBe(nonce)
+    expect(session.browserBindingHash).toMatch(SHA256_HEX)
+    expect(session.browserBindingHash).not.toBe(browserBindingSecret)
+    await expect(
+      connectSessionService.browserMayComplete(
+        session,
+        browserBindingSecret ?? "",
+      ),
+    ).resolves.toBe(true)
+  })
+
+  it("creates a bound session without an originHost, and it still needs the cookie", async () => {
+    mocks.insert.mockImplementation(
+      async (values: Record<string, unknown>) => ({
+        ...baseSession(),
+        ...values,
+      }),
+    )
+    const { session, browserBindingSecret } =
+      await connectSessionService.create({
+        workspaceId: "ws-1",
+        provider: "messenger",
+        purpose: "connect",
+        actorUserId: "user-1",
+        bindToBrowser: true,
+      })
+    expect(browserBindingSecret).toMatch(BROWSER_SECRET_PATTERN)
+    await expect(
+      connectSessionService.browserMayComplete(session, undefined),
+    ).resolves.toBe(false)
+    await expect(
+      connectSessionService.browserMayComplete(
+        session,
+        browserBindingSecret ?? "",
+      ),
+    ).resolves.toBe(true)
   })
 })
 
@@ -945,5 +1030,69 @@ describe("findRecentResultForActor", () => {
     expect(
       await connectSessionService.findRecentResultForActor(input),
     ).toBeUndefined()
+  })
+})
+
+describe("connectSessionService.browserMayComplete", () => {
+  const SECRET = "browser-secret-value"
+  let boundHash: string
+
+  beforeEach(async () => {
+    mocks.insert.mockImplementation(
+      async (values: Record<string, unknown>) => ({
+        ...baseSession(),
+        ...values,
+      }),
+    )
+    const { session } = await connectSessionService.create({
+      workspaceId: "ws-1",
+      provider: "messenger",
+      purpose: "connect",
+      actorUserId: "user-1",
+      originHost: "tenant.example.org",
+      bindToBrowser: true,
+    })
+    boundHash = session.browserBindingHash ?? ""
+    mocks.insert.mockReset()
+  })
+
+  it("accepts anyone for an unbound session, cookie or not", async () => {
+    const unbound = { browserBindingHash: null }
+    await expect(
+      connectSessionService.browserMayComplete(unbound, undefined),
+    ).resolves.toBe(true)
+    await expect(
+      connectSessionService.browserMayComplete(unbound, "anything"),
+    ).resolves.toBe(true)
+  })
+
+  it("refuses a bound session when no secret is presented", async () => {
+    await expect(
+      connectSessionService.browserMayComplete(
+        { browserBindingHash: boundHash },
+        undefined,
+      ),
+    ).resolves.toBe(false)
+    await expect(
+      connectSessionService.browserMayComplete(
+        { browserBindingHash: boundHash },
+        "",
+      ),
+    ).resolves.toBe(false)
+  })
+
+  it("refuses a wrong secret and a stored hash of the wrong length", async () => {
+    await expect(
+      connectSessionService.browserMayComplete(
+        { browserBindingHash: boundHash },
+        SECRET,
+      ),
+    ).resolves.toBe(false)
+    await expect(
+      connectSessionService.browserMayComplete(
+        { browserBindingHash: boundHash.slice(0, 32) },
+        SECRET,
+      ),
+    ).resolves.toBe(false)
   })
 })
