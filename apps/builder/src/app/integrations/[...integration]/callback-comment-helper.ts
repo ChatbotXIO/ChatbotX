@@ -12,7 +12,6 @@ import {
 } from "@/features/integration-messenger/comment-helpers/lib/write-gate"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { logger } from "@/lib/log"
-import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
 
 /** What the Comment helpers tab shows after the login returns. */
 export type CommentHelperConnectOutcome =
@@ -51,9 +50,9 @@ export const buildCommentHelperRedirectUrl = (
 /**
  * Finishes a helper account's login for one Messenger page.
  *
- * `state` is attacker-forgeable, so before any Facebook call this proves: the
- * browser holds the single-use nonce issued when the login started, the
- * caller is a super admin of the workspace, and the workspace may still be
+ * `state` is attacker-forgeable; `handleCallback` has already consumed the
+ * browser's single-use nonce issued for exactly this state. Before any
+ * Facebook call this proves the caller is a super admin of the workspace, and the workspace may still be
  * written to (not pending deletion, owner not blocked). The page is then re-read from the
  * workspace (`connect` 404s for a channel of another workspace), and only the
  * token of that page, from the helper's own page list, is stored. The helper's
@@ -62,7 +61,7 @@ export const buildCommentHelperRedirectUrl = (
  * Returns `"notFound"` for a malformed state or a non-admin.
  */
 export async function completeCommentHelperConnect(input: {
-  state: { helperChannelId?: string; nonce?: string }
+  state: { helperChannelId?: string }
   workspaceId: string
   userId: string
   credentialConfig: { clientId: string; clientSecret: string; version?: string }
@@ -72,15 +71,8 @@ export async function completeCommentHelperConnect(input: {
 }): Promise<CommentHelperConnectOutcome | "notFound"> {
   const { state, workspaceId, userId } = input
   const channelId = state.helperChannelId
-  if (!(channelId && state.nonce)) {
+  if (!channelId) {
     return "notFound"
-  }
-  if (!(await consumeOAuthNonce(state.nonce))) {
-    logger.info(
-      { workspaceId, userId },
-      "comment helper OAuth callback without the matching nonce cookie",
-    )
-    return "sessionExpired"
   }
   try {
     await assertWorkspaceSuperAdmin(workspaceId)
@@ -154,15 +146,16 @@ export async function completeCommentHelperConnect(input: {
  * person following the link may have no account at all, and being signed in
  * grants nothing here (it only names them in the audit log).
  *
- * Before any Facebook call this proves: the browser holds the single-use nonce
- * set when "Continue" was pressed, and the invite (looked up by id, never
+ * `handleCallback` has already consumed the single-use nonce set when
+ * "Continue" was pressed, bound to this invite and its workspace. Before any
+ * Facebook call this proves the invite (looked up by id, never
  * trusted from the state otherwise) is still unused, unrevoked and unexpired.
  * The workspace must still be writable. The invite is spent in the same
  * transaction that stores the account (`connectViaInvite`), so a link adds at
  * most one account.
  */
 export async function completeCommentHelperInvite(input: {
-  state: { helperInviteId?: string; nonce?: string }
+  state: { helperInviteId?: string; workspaceId?: string }
   /** The signed-in ChatbotX user, if any: audit attribution only. */
   actorUserId: string | undefined
   credentialConfig: (workspaceId: string) => Promise<{
@@ -173,15 +166,14 @@ export async function completeCommentHelperInvite(input: {
   request: { ipAddress: string; userAgent: string | undefined }
 }): Promise<CommentHelperConnectOutcome> {
   const inviteId = input.state.helperInviteId
-  if (!(inviteId && input.state.nonce)) {
+  if (!inviteId) {
     return "failed"
-  }
-  if (!(await consumeOAuthNonce(input.state.nonce))) {
-    return "sessionExpired"
   }
   const found =
     await facebookPageHelperAccountService.findUsableInviteById(inviteId)
-  if (!found) {
+  // The login was started (and its nonce bound) for the invite's own
+  // workspace; an invite that now names another one is not this login's.
+  if (!found || found.invite.workspaceId !== input.state.workspaceId) {
     return "helperInviteUnusable"
   }
   const { invite, page } = found

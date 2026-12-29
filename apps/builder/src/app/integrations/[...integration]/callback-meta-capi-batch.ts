@@ -24,7 +24,6 @@ import { findCapiCapableIntegration } from "@/features/meta-conversions/lib/find
 import { capiDatasetProvisioner } from "@/features/meta-conversions/lib/provision-capi-dataset"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { logger } from "@/lib/log"
-import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
 import {
   capiConnectError,
   type ProviderCredentialConfig,
@@ -330,7 +329,7 @@ export async function recordConnectOutcomes(input: {
  * integrations of ONE channel.
  *
  * The OAuth `state` names no integration, so every id comes from the server-side
- * intent bound to the nonce cookie. In order: the nonce is consumed once; the
+ * intent bound to the nonce cookie. In order (after `handleCallback` consumed the nonce once): the
  * intent is loaded and deleted (a replay finds nothing); it must belong to this
  * workspace, user and channel; the caller must still be a super admin; each
  * integration is reloaded by id and workspace. Partial success never rolls back
@@ -348,13 +347,6 @@ export async function completeMetaCapiBatchConnect(input: {
   request: { ipAddress: string; userAgent: string | undefined }
 }): Promise<CapiConnectResult | CapiBatchOutcome | "notFound"> {
   const { channel, workspaceId, userId } = input
-  if (!(await consumeOAuthNonce(input.nonce))) {
-    logger.info(
-      { workspaceId, userId, channel },
-      "metaCapi bulk OAuth callback without the matching nonce cookie",
-    )
-    return capiConnectError("sessionExpired")
-  }
   const intent = await bulkConnectIntentStore.take(input.nonce)
   if (!intent) {
     logger.info(

@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   assertWorkspaceSuperAdmin: vi.fn(),
-  consumeOAuthNonce: vi.fn(),
   findForAuth: vi.fn(),
   checkWorkspaceOwnerAccess: vi.fn(),
   requirePage: vi.fn(),
@@ -16,9 +15,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
   assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
-}))
-vi.mock("@/lib/oauth-state-nonce", () => ({
-  consumeOAuthNonce: mocks.consumeOAuthNonce,
 }))
 vi.mock("@/lib/workspace/authorize-workspace-access", () => ({
   checkWorkspaceOwnerAccess: mocks.checkWorkspaceOwnerAccess,
@@ -63,7 +59,6 @@ const input = {
 describe("completeCommentHelperConnect write gates", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.consumeOAuthNonce.mockResolvedValue(true)
     mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
     mocks.findForAuth.mockResolvedValue({
       ownerId: "o",
@@ -103,18 +98,10 @@ describe("completeCommentHelperConnect write gates", () => {
     )
     expect(mocks.connect).not.toHaveBeenCalled()
   })
-
-  test("a missing nonce stops before any check", async () => {
-    mocks.consumeOAuthNonce.mockResolvedValue(false)
-    await expect(completeCommentHelperConnect(input)).resolves.toBe(
-      "sessionExpired",
-    )
-    expect(mocks.findForAuth).not.toHaveBeenCalled()
-  })
 })
 
 const inviteInput = {
-  state: { helperInviteId: "77", nonce: "n" },
+  state: { helperInviteId: "77", nonce: "n", workspaceId: "1" },
   actorUserId: undefined,
   credentialConfig: vi.fn(() =>
     Promise.resolve({
@@ -129,7 +116,6 @@ const inviteInput = {
 describe("completeCommentHelperInvite (no ChatbotX session)", () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.consumeOAuthNonce.mockResolvedValue(true)
     mocks.findForAuth.mockResolvedValue({
       ownerId: "o",
       scheduledDeletionAt: null,
@@ -169,12 +155,15 @@ describe("completeCommentHelperInvite (no ChatbotX session)", () => {
     expect(mocks.fetchCommentHelperPageToken).not.toHaveBeenCalled()
   })
 
-  test("a missing nonce cookie stops before the invite is read", async () => {
-    mocks.consumeOAuthNonce.mockResolvedValue(false)
+  test("an invite of another workspace than the login was started for stores nothing", async () => {
+    mocks.findUsableInviteById.mockResolvedValue({
+      invite: { id: "77", workspaceId: "2", inboxId: "i1" },
+      page: { pageId: "p1", inboxId: "i1" },
+    })
     await expect(completeCommentHelperInvite(inviteInput)).resolves.toBe(
-      "sessionExpired",
+      "helperInviteUnusable",
     )
-    expect(mocks.findUsableInviteById).not.toHaveBeenCalled()
+    expect(mocks.fetchCommentHelperPageToken).not.toHaveBeenCalled()
   })
 
   test("a read-only workspace stores nothing", async () => {

@@ -9,11 +9,13 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { COMMENT_HELPER_OAUTH_FLOW, commentHelpersTabPath } from "./paths"
 import { assertCommentHelperWritable } from "./write-gate"
+
+const MESSENGER_CALLBACK_PATH = "/integrations/messenger/callback"
 
 /**
  * Sends a workspace super admin to the Facebook login of a helper account for
@@ -49,7 +51,7 @@ export async function startCommentHelperOAuth(input: {
 
   const redirectUrl = await buildProviderCallbackUrl(
     credential,
-    "/integrations/messenger/callback",
+    MESSENGER_CALLBACK_PATH,
   )
   const referer = new URL(
     commentHelpersTabPath(workspace.id, channelId),
@@ -61,13 +63,12 @@ export async function startCommentHelperOAuth(input: {
       clientId: credential.config.clientId,
       version: credential.config.version,
       redirectUrl,
-      stateParams: {
+      stateParams: await withOAuthNonce(MESSENGER_CALLBACK_PATH, {
         flow: COMMENT_HELPER_OAUTH_FLOW,
-        nonce: await issueOAuthNonce(),
         referer,
         workspaceId: workspace.id,
         helperChannelId: channelId,
-      },
+      }),
     }),
   )
 }

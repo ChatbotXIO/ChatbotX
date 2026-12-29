@@ -41,6 +41,12 @@ vi.mock("@chatbotx.io/integration-messenger", async (importOriginal) => ({
   getFacebookUser: mocks.getFacebookUser,
 }))
 vi.mock("@/lib/log", () => ({ logger: { info: vi.fn() } }))
+vi.mock("@/lib/oauth-state-nonce", () => ({
+  withOAuthNonce: async (_callbackPath: string, state: object) => ({
+    ...state,
+    nonce: "nonce-1",
+  }),
+}))
 vi.mock("@/lib/safe-action", () => ({
   workspaceActionClient: {
     bindArgsSchemas: () => ({ action: (handler: unknown) => handler }),

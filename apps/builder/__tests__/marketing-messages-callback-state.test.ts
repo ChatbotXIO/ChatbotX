@@ -57,7 +57,7 @@ describe("callback route", () => {
 
   test("stores the grant inside an audit context", () => {
     const branchIndex = source.indexOf(
-      'stateParams.flow === "facebookMarketingMessages"',
+      'if (stateParams.flow === "facebookMarketingMessages")',
     )
     const branch = source.slice(branchIndex, branchIndex + 800)
 

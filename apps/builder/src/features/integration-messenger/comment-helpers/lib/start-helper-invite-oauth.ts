@@ -6,7 +6,7 @@ import {
 import { generateCommentHelperAuthUrl } from "@chatbotx.io/integration-messenger"
 import { redirect } from "next/navigation"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import {
@@ -18,6 +18,8 @@ import {
   COMMENT_HELPER_WORKSPACE_LOCKED,
   findCommentHelperWriteBlock,
 } from "./write-gate"
+
+const MESSENGER_CALLBACK_PATH = "/integrations/messenger/callback"
 
 const resultUrl = async (outcome?: string) => {
   const url = new URL(HELPER_INVITE_RESULT_PATH, await getOriginUrlFromHeader())
@@ -62,14 +64,16 @@ export async function startHelperInviteOAuth(token: string): Promise<never> {
       version: credential.config.version,
       redirectUrl: await buildProviderCallbackUrl(
         credential,
-        "/integrations/messenger/callback",
+        MESSENGER_CALLBACK_PATH,
       ),
-      stateParams: {
+      stateParams: await withOAuthNonce(MESSENGER_CALLBACK_PATH, {
         flow: COMMENT_HELPER_INVITE_OAUTH_FLOW,
-        nonce: await issueOAuthNonce(),
         referer: await resultUrl(),
         helperInviteId: invite.id,
-      },
+        // Bound with the invite: the callback refuses an invite of another
+        // workspace than the one the login started for.
+        workspaceId: invite.workspaceId,
+      }),
     }),
   )
 }

@@ -8,6 +8,7 @@ import { redirect } from "next/navigation"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { integrations } from "@/integration"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
@@ -15,6 +16,8 @@ import {
   type ConnectGoogleSheetsSchema,
   connectGoogleSheetsSchema,
 } from "../schema"
+
+const GOOGLE_SHEETS_CALLBACK_PATH = "/integrations/google-sheets/callback"
 
 export const connectGoogleSheets = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
@@ -49,12 +52,12 @@ export const connectGoogleSheets = workspaceActionClient
           ...googleCredential.config,
           redirectUrl: await buildProviderCallbackUrl(
             googleCredential,
-            "/integrations/google-sheets/callback",
+            GOOGLE_SHEETS_CALLBACK_PATH,
           ),
-          stateParams: {
+          stateParams: await withOAuthNonce(GOOGLE_SHEETS_CALLBACK_PATH, {
             workspaceId: ctx.workspace.id,
             referer: parsedInput.referer,
-          },
+          }),
         },
         req: new Request(new URL(HandleRequestType.generateAuthUrl, originUrl)),
       })) as string

@@ -2,7 +2,10 @@ import type { ThreadsCredentialPublic } from "@chatbotx.io/database/partials"
 import { generateAuthUrl } from "@chatbotx.io/integration-threads"
 import { getOriginFromHeader } from "@/lib/domain"
 import { logger } from "@/lib/log"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+
+const THREADS_CALLBACK_PATH = "/integrations/threads/callback"
 
 export async function generateThreadsRedirectUri(
   credential: {
@@ -18,7 +21,7 @@ export async function generateThreadsRedirectUri(
   // other integrations.
   const redirectUrl = await buildProviderCallbackUrl(
     credential,
-    "/integrations/threads/callback",
+    THREADS_CALLBACK_PATH,
   )
   const baseUrl = await getOriginFromHeader()
   const referer = workspaceId
@@ -41,9 +44,9 @@ export async function generateThreadsRedirectUri(
   return generateAuthUrl({
     clientId: credential.publicConfig.clientId,
     redirectUrl,
-    stateParams: {
+    stateParams: await withOAuthNonce(THREADS_CALLBACK_PATH, {
       workspaceId,
       referer,
-    },
+    }),
   })
 }

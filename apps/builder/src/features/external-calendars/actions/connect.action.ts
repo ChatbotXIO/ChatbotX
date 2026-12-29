@@ -8,10 +8,13 @@ import { redirect } from "next/navigation"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { integrations } from "@/integration"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
 import { connectExternalCalendarRequest } from "../schema/action"
+
+const GOOGLE_CALENDAR_CALLBACK_PATH = "/integrations/google-calendar/callback"
 
 export const connectGoogleCalendarAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
@@ -45,12 +48,12 @@ export const connectGoogleCalendarAction = workspaceActionClient
           ...googleCredential.config,
           redirectUrl: await buildProviderCallbackUrl(
             googleCredential,
-            "/integrations/google-calendar/callback",
+            GOOGLE_CALENDAR_CALLBACK_PATH,
           ),
-          stateParams: {
+          stateParams: await withOAuthNonce(GOOGLE_CALENDAR_CALLBACK_PATH, {
             workspaceId: ctx.workspace.id,
             referer: parsedInput.referer,
-          },
+          }),
         },
         req: new Request(new URL(HandleRequestType.generateAuthUrl, originUrl)),
       })

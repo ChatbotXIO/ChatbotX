@@ -9,7 +9,7 @@ import { getTranslations } from "next-intl/server"
 import { conversionsDestinationPath } from "@/features/conversions/lib/destination-path"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import type { CapiOAuthChannel } from "./capi-connect-result"
@@ -69,20 +69,19 @@ export async function buildCapiAuthorizeUrl(input: {
     credential,
     strategy.callbackPath,
   )
-  const nonce = await issueOAuthNonce()
-  await input.onNonce?.(nonce)
+  const stateParams = await withOAuthNonce(strategy.callbackPath, {
+    workspaceId: workspace.id,
+    referer: input.referer,
+    flow: "metaCapi",
+    capiChannel: channel,
+    ...input.stateExtras,
+  })
+  await input.onNonce?.(stateParams.nonce)
   return strategy.generateAuthUrl({
     clientId: credential.config.clientId,
     version: credential.config.version,
     redirectUrl,
-    stateParams: {
-      workspaceId: workspace.id,
-      referer: input.referer,
-      flow: "metaCapi",
-      capiChannel: channel,
-      ...input.stateExtras,
-      nonce,
-    },
+    stateParams,
   })
 }
 

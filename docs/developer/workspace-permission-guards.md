@@ -120,7 +120,9 @@ Existing examples:
   with `requireContactsAccess(workspaceId)`.
 - Channel create/edit surfaces outside the superAdmin-gated settings tree are
   gated on `superAdmin` directly: `apps/builder/src/app/(no-sidebar)/channels/create/page.tsx`
-  (when a `workspaceId` query param is present),
+  (when a `workspaceId` query param is present) and the Threads, Zalo and TikTok
+  start route it redirects to (`.../channels/create/[channel]/route.ts`,
+  via `redirectToProviderConsent`, which also re-checks channel visibility),
   `apps/builder/src/app/space/[workspaceId]/messengers/[id]/layout.tsx` (via
   `resolveGuardedWorkspaceId`), and the instagram/webchat edit and
   webchat-create pages (via `requireWorkspacePermission`).

@@ -5,7 +5,6 @@ import type {
 } from "@/features/meta-conversions/lib/capi-connect-result"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { logger } from "@/lib/log"
-import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
 import {
   completeMetaCapiBatchConnect,
   connectCapiIntegration,
@@ -20,17 +19,17 @@ import {
  * Finishes the dedicated Conversions API connect for the OAuth callback.
  *
  * The callback is an API boundary and `state` is attacker-forgeable (base64 JSON
- * round-tripped through Facebook), so before any provider call this proves, in
- * order: the state names this callback's channel and an integration; the browser
- * holds the single-use nonce issued when Connect was pressed; the caller is a
- * super admin of the workspace; and the integration really is in that workspace.
- * Returns `"notFound"` for a malformed state or a non-admin — the caller turns it
- * into a 404 — and a `CapiConnectResult` otherwise: a nonce that is missing or
- * differs is `sessionExpired`, so the admin lands back on the Conversions destination.
+ * round-tripped through Facebook). `handleCallback` has already consumed the
+ * browser's single-use nonce, issued for exactly this state; before any provider
+ * call this then proves, in order: the state names this callback's channel and
+ * an integration; the caller is a super admin of the workspace; and the
+ * integration really is in that workspace. Returns `"notFound"` for a malformed
+ * state or a non-admin — the caller turns it into a 404 — and a
+ * `CapiConnectResult` otherwise.
  */
 export async function completeMetaCapiConnect(input: {
   channel: CapiOAuthChannel
-  state: { capiChannel?: string; capiIntegrationId?: string; nonce?: string }
+  state: { capiChannel?: string; capiIntegrationId?: string; nonce: string }
   workspaceId: string
   userId: string
   credentialConfig: ProviderCredentialConfig
@@ -41,7 +40,7 @@ export async function completeMetaCapiConnect(input: {
   const { channel, state, workspaceId, userId } = input
   const integrationId = state.capiIntegrationId
 
-  if (state.capiChannel !== channel || !state.nonce) {
+  if (state.capiChannel !== channel) {
     logger.debug({ workspaceId, channel }, "metaCapi OAuth state is incomplete")
     return "notFound"
   }
@@ -58,17 +57,6 @@ export async function completeMetaCapiConnect(input: {
       code: input.code,
       request: input.request,
     })
-  }
-  // The caller already passed the session and workspace-membership checks, so a
-  // missing nonce is almost always a legitimate admin whose cookie expired or was
-  // replaced by a second Connect in another tab — answer with a result (a redirect
-  // that also carries the cookie deletion), not a bare 404.
-  if (!(await consumeOAuthNonce(state.nonce))) {
-    logger.info(
-      { workspaceId, userId, channel },
-      "metaCapi OAuth callback without the matching nonce cookie",
-    )
-    return capiConnectError("sessionExpired")
   }
   try {
     await assertWorkspaceSuperAdmin(workspaceId)

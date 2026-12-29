@@ -74,10 +74,15 @@ import {
   type CapiBatchOutcome,
   type CapiConnectResult,
 } from "@/features/meta-conversions/lib/capi-connect-result"
-import { buildSocialConnectRedirectUrl } from "@/features/social-accounts/lib/social-connect-result"
+import {
+  buildSocialConnectRedirectUrl,
+  socialConnectFailure,
+} from "@/features/social-accounts/lib/social-connect-result"
 import { integrations } from "@/integration"
+import { isWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getCurrentUser, getCurrentUserId } from "@/lib/auth/utils"
 import {
+  appendRedirectSearchParams,
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
   type ChannelConnectError,
@@ -89,7 +94,10 @@ import {
   CONNECT_SESSION_STATE_PATTERN,
   decodeOAuthState,
 } from "@/lib/oauth-state"
-import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
+import {
+  consumeOAuthNonce,
+  type OAuthBoundField,
+} from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
@@ -105,7 +113,6 @@ import {
 } from "./callback-comment-helper"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
 import {
-  cancelSocialAccountConnect,
   completeSocialAccountConnect,
   isOwnSocialAccountCallback,
   type SocialConnectOutcome,
@@ -124,8 +131,8 @@ const stateValidationSchema = z.object({
   // sets this flag so the Messenger branch dispatches to the right
   // token-storage / webhook-subscription logic instead of the page picker.
   // `facebookAds` / `messagingAds` are retired: Ads connects run on a
-  // `ConnectSession` (`callback-ads.ts`), so an old in-flight state of either
-  // kind falls through to the expired-link redirect.
+  // `ConnectSession` (`callback-ads.ts`), so no callback route accepts them
+  // any more (`FLOW_CALLBACK_ROUTES`).
   flow: z
     .enum([
       "facebookAds",
@@ -144,19 +151,20 @@ const stateValidationSchema = z.object({
   // identity) instead of running the connect/page-select flow.
   reconnectIntegrationId: zodBigintAsString().optional(),
   // `flow: "metaCapi"` only — the dedicated Conversions API connect of one
-  // integration. The nonce must match the httpOnly cookie set when Connect was
-  // pressed; both it and the integration are re-validated before any token is
-  // stored — see `completeMetaCapiConnect`.
-  // `flow: "socialAccount"` only — the publishing connect of one network. The
-  // nonce must match the httpOnly cookie set when Connect was pressed; see
+  // integration (none: a batch); re-validated before any token is stored — see
+  // `completeMetaCapiConnect`.
+  // `flow: "socialAccount"` only — the publishing connect of one network; see
   // `completeSocialAccountConnect`.
+  // Every id here is bound to the nonce (`OAuthBoundState`), checked by
+  // `handleCallback` before anything runs.
   socialProvider: socialProviders.optional(),
   capiChannel: z.enum(CAPI_OAUTH_CHANNELS).optional(),
   capiIntegrationId: zodBigintAsString().optional(),
-  nonce: z.string().min(1).optional(),
+  // Every start sends one (`withOAuthNonce`); a state without it is not ours.
+  nonce: z.string().min(1),
   // `flow: "facebookCommentHelper"` only — the Messenger channel a helper
   // account is being added to. Re-validated against the workspace in
-  // `completeCommentHelperConnect`; the nonce is checked first.
+  // `completeCommentHelperConnect`.
   helperChannelId: zodBigintAsString().optional(),
   // `flow: "facebookCommentHelperInvite"` only — the invite link being used.
   // Looked up again and re-checked in `completeCommentHelperInvite`.
@@ -164,24 +172,102 @@ const stateValidationSchema = z.object({
 })
 
 /**
- * A login reconnect stores the user's grant as their verified own consent, so
- * the round trip must be bound to the browser that pressed Reconnect: the
- * `state` is forgeable and an attacker could otherwise finish their own code in
- * a victim's session. Checked before the single-use `code` is exchanged; a
- * missing or different nonce (also a state issued before the nonce existed)
- * ends in a plain failed reconnect. Returns the redirect target, or null when
- * the browser is the one that started the flow.
+ * The state fields the nonce does not bind: `referer` is sanitized before use
+ * and `nonce` is the binding itself. Every other field must be in
+ * `OAUTH_BOUND_STATE_FIELDS`: a field that is neither (or a bound field this
+ * schema lacks) fails `check-types` here, so a new field is bound by default.
  */
-const unboundReconnectRedirect = async (
-  nonce: string | undefined,
+type UnboundStateField = "referer" | "nonce"
+type StateField = keyof z.infer<typeof stateValidationSchema>
+const _everyStateFieldIsBoundOrExcluded: [
+  Exclude<StateField, OAuthBoundField | UnboundStateField>,
+  Exclude<OAuthBoundField, StateField>,
+] extends [never, never]
+  ? true
+  : never = true
+
+type StateFlow = NonNullable<z.infer<typeof stateValidationSchema>["flow"]>
+
+/**
+ * The callback routes each `flow` is started for. A state naming a flow at any
+ * other route is forged and stops before anything else: no branch of another
+ * route may run a flow it does not handle.
+ */
+const FLOW_CALLBACK_ROUTES: Record<StateFlow, readonly IntegrationType[]> = {
+  facebookAds: [],
+  messagingAds: [],
+  facebookLeadAds: ["messenger"],
+  metaCatalog: ["messenger"],
+  facebookMarketingMessages: ["messenger"],
+  metaCapi: ["messenger", "instagramFacebook"],
+  socialAccount: ["tiktok"],
+  facebookCommentHelper: ["messenger"],
+  facebookCommentHelperInvite: ["messenger"],
+}
+
+/** A refused flow whose page reads an outcome of its own; any other flow returns to the page it started on. */
+const UNBOUND_FLOW_REDIRECT: Partial<
+  Record<StateFlow, (safeReferer: string) => string>
+> = {
+  metaCapi: (safeReferer) =>
+    buildCapiConnectRedirectUrl(safeReferer, {
+      status: "error",
+      reason: "sessionExpired",
+    }),
+  socialAccount: (safeReferer) =>
+    buildSocialConnectRedirectUrl(
+      safeReferer,
+      socialConnectFailure("sessionExpired"),
+    ),
+  facebookCommentHelper: (safeReferer) =>
+    buildCommentHelperRedirectUrl(safeReferer, "sessionExpired"),
+  facebookCommentHelperInvite: (safeReferer) =>
+    buildCommentHelperRedirectUrl(safeReferer, "sessionExpired"),
+}
+
+/** A refused connect whose page reads an outcome param other than the create-channel error. */
+const UNBOUND_CONNECT_REDIRECT: Partial<
+  Record<IntegrationType, (safeReferer: string) => string>
+> = {
+  googleCalendar: (safeReferer) =>
+    appendRedirectSearchParams(safeReferer, {
+      externalCalendarConnect: "error",
+    }),
+  googleSheets: (safeReferer) => safeReferer,
+}
+
+/**
+ * Where a callback the browser did not start (or no longer may finish) lands,
+ * on that flow's own error page: a failed reconnect; the flow's outcome page,
+ * else the page it started on; Google's outcome param; else the create-channel
+ * page with the expired-session message (Threads, Zalo, TikTok connects).
+ */
+const unboundCallbackRedirect = (
+  integrationType: IntegrationType,
+  state: {
+    flow?: StateFlow
+    reconnectIntegrationId?: string
+    workspaceId?: string
+  },
   safeReferer: string,
-): Promise<string | null> =>
-  (await consumeOAuthNonce(nonce))
-    ? null
-    : buildReconnectRedirectUrl(safeReferer, {
-        status: "error",
-        reason: "failed",
-      })
+): string => {
+  if (state.reconnectIntegrationId) {
+    return buildReconnectRedirectUrl(safeReferer, {
+      status: "error",
+      reason: "failed",
+    })
+  }
+  if (state.flow) {
+    return UNBOUND_FLOW_REDIRECT[state.flow]?.(safeReferer) ?? safeReferer
+  }
+  return (
+    UNBOUND_CONNECT_REDIRECT[integrationType]?.(safeReferer) ??
+    createChannelPath({
+      error: "sessionExpired",
+      workspaceId: state.workspaceId,
+    })
+  )
+}
 
 /**
  * The channels settings page of `workspaceId` for `channel`, on the origin of
@@ -734,6 +820,19 @@ export const handleCallback = async (
     return notFound()
   }
 
+  // A flow is only valid at the routes that run it: anywhere else no branch
+  // handles it, so it would fall into that route's plain connect.
+  if (
+    stateParams.flow &&
+    !FLOW_CALLBACK_ROUTES[stateParams.flow].includes(integrationType)
+  ) {
+    logger.debug(
+      { integrationType, flow: stateParams.flow },
+      "OAuth state flow at a callback route that does not run it",
+    )
+    return notFound()
+  }
+
   // A publishing-connect state is only valid at its own network's callback; at
   // any other (TikTok, Instagram through Facebook, a channel connect…) it must
   // not fall through into that channel's normal connect.
@@ -777,6 +876,29 @@ export const handleCallback = async (
     return redirect(relayTarget)
   }
 
+  // The `state` is forgeable: an attacker could hand a signed-in victim their
+  // own `code` with a state naming the victim's workspace. So before anything
+  // else (a cancel, a first workspace, any flow's code exchange) the round trip
+  // must be the one this browser and user started at this route, for exactly
+  // this state (every bound id, `OAuthBoundState`). A missing or different
+  // nonce (also a state issued before the nonce existed) lands on that flow's
+  // error page. Flows rely on this check; none repeats it.
+  if (
+    !(await consumeOAuthNonce(stateParams.nonce, integrationType, stateParams))
+  ) {
+    logger.info(
+      { integrationType, workspaceId: stateParams.workspaceId },
+      "OAuth callback without the matching nonce cookie",
+    )
+    return redirect(
+      unboundCallbackRedirect(
+        integrationType,
+        stateParams,
+        await sanitizeReferer(stateParams.referer),
+      ),
+    )
+  }
+
   // Facebook returns ?error=access_denied when the user cancels
   if (url.searchParams.get("error")) {
     const cancelledBy = await getCurrentUser()
@@ -809,7 +931,7 @@ export const handleCallback = async (
       return redirect(
         buildSocialConnectRedirectUrl(
           cancelReferer,
-          await cancelSocialAccountConnect(stateParams),
+          socialConnectFailure("cancelled"),
         ),
       )
     }
@@ -1010,13 +1132,6 @@ export const handleCallback = async (
       }
 
       if (stateParams.reconnectIntegrationId) {
-        const unbound = await unboundReconnectRedirect(
-          stateParams.nonce,
-          safeReferer,
-        )
-        if (unbound) {
-          return redirect(unbound)
-        }
         const result = await reconnectMessengerHandler({
           credentialConfig: messengerCredential.config,
           workspaceId: workspace.id,
@@ -1090,14 +1205,6 @@ export const handleCallback = async (
             workspaceId: stateParams.workspaceId,
           }),
         )
-      }
-
-      const unbound = await unboundReconnectRedirect(
-        stateParams.nonce,
-        safeReferer,
-      )
-      if (unbound) {
-        return redirect(unbound)
       }
 
       // The same credential and row decided the authorize URL
@@ -1213,14 +1320,6 @@ export const handleCallback = async (
         )
       }
 
-      const unbound = await unboundReconnectRedirect(
-        stateParams.nonce,
-        safeReferer,
-      )
-      if (unbound) {
-        return redirect(unbound)
-      }
-
       const userToken = await exchangeInstagramFacebookCode(
         instagramFacebookCredential.config,
         code,
@@ -1264,16 +1363,11 @@ export const handleCallback = async (
         "/integrations/threads/callback",
       )
 
-      // Checked before the single-use `code` is exchanged (see
-      // `unboundReconnectRedirect`).
-      if (stateParams.reconnectIntegrationId) {
-        const unbound = await unboundReconnectRedirect(
-          stateParams.nonce,
-          safeReferer,
+      // Started only by a super admin; rechecked before the code exchange.
+      if (!(await isWorkspaceSuperAdmin(workspace.id))) {
+        return redirect(
+          unboundCallbackRedirect(integrationType, stateParams, safeReferer),
         )
-        if (unbound) {
-          return redirect(unbound)
-        }
       }
 
       const token = await exchangeThreadsCode(
@@ -1423,6 +1517,13 @@ export const handleCallback = async (
         ? safeReferer
         : channelSettingsUrlOnReferer(safeReferer, workspace.id, "tiktok")
 
+      // Started only by a super admin; rechecked before the code exchange.
+      if (!(await isWorkspaceSuperAdmin(workspace.id))) {
+        return redirect(
+          unboundCallbackRedirect(integrationType, stateParams, safeReferer),
+        )
+      }
+
       try {
         await connectTiktokHandler({
           tiktokSettings: tiktokCredential.config,
@@ -1486,14 +1587,14 @@ export const handleCallback = async (
         "/integrations/zalo/callback",
       )
 
-      if (stateParams.reconnectIntegrationId) {
-        const unbound = await unboundReconnectRedirect(
-          stateParams.nonce,
-          safeReferer,
+      // Started only by a super admin; rechecked before the code exchange.
+      if (!(await isWorkspaceSuperAdmin(workspace.id))) {
+        return redirect(
+          unboundCallbackRedirect(integrationType, stateParams, safeReferer),
         )
-        if (unbound) {
-          return redirect(unbound)
-        }
+      }
+
+      if (stateParams.reconnectIntegrationId) {
         const result = await reconnectZaloHandler({
           zaloSettings: zaloCredential.config,
           workspaceId: workspace.id,

@@ -1,7 +1,10 @@
 import type { TiktokCredentialPublic } from "@chatbotx.io/database/partials"
 import { generateAuthUrl } from "@chatbotx.io/integration-tiktok"
 import { getOriginFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+
+const TIKTOK_CALLBACK_PATH = "/integrations/tiktok/callback"
 
 export async function generateTiktokRedirectUri(
   credential: {
@@ -16,7 +19,7 @@ export async function generateTiktokRedirectUri(
   // recovered from `referer` (the callback relays back to it).
   const redirectUrl = await buildProviderCallbackUrl(
     credential,
-    "/integrations/tiktok/callback",
+    TIKTOK_CALLBACK_PATH,
   )
   const baseUrl = await getOriginFromHeader()
   // The channels settings page, not the bare `/space/{id}` landing — that page
@@ -37,9 +40,9 @@ export async function generateTiktokRedirectUri(
     // the grant against the same features, read from the full credential.
     features: credential.publicConfig.features,
     redirectUrl,
-    stateParams: {
+    stateParams: await withOAuthNonce(TIKTOK_CALLBACK_PATH, {
       workspaceId,
       referer,
-    },
+    }),
   })
 }
