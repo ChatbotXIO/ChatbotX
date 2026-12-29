@@ -2,6 +2,7 @@ import {
   type ContextQueue,
   type HandleRequestProps,
   resolveSignaturePolicy,
+  SdkException,
 } from "@chatbotx.io/sdk"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import z from "zod"
@@ -223,6 +224,16 @@ const verifyWebhookRequest = async (
   }
   if (!(await verifyWebhookSignature(body, signature, config.clientSecret))) {
     throw new MessengerWebhookException("Invalid webhook signature")
+  }
+}
+
+/**
+ * A delivery that could not be stored (the queue's 5xx) must reach the vendor as a 5xx so it
+ * redelivers; every other failure is a bad payload, a 400 the vendor does not retry.
+ */
+const rethrowServerFailure = (error: unknown): void => {
+  if (error instanceof SdkException && error.httpStatusCode >= 500) {
+    throw error
   }
 }
 
@@ -611,6 +622,7 @@ const handleWebhookEvent = async (
       }
     }
   } catch (error) {
+    rethrowServerFailure(error)
     const errorMessage =
       error instanceof Error
         ? error.message
@@ -665,6 +677,7 @@ export const webhookHandler = async ({
       `Unsupported HTTP method: ${req.method}`,
     )
   } catch (error) {
+    rethrowServerFailure(error)
     const errorMessage =
       error instanceof Error ? error.message : "Unknown webhook error"
 

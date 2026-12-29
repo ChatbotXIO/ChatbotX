@@ -16,6 +16,7 @@ export {
   hasContactsAccess,
   hasConversionsReadAccess,
   hasFolderTypeAccess,
+  hasLeadDataAccess,
   hasWorkspacePermission,
   type PermissionsInput,
   type WorkspacePermissionKey,

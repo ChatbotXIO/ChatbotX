@@ -1073,6 +1073,29 @@ class ContactInboxService extends BaseService {
   }
 
   /**
+   * The contact's conversation with the latest message, read from the database every time (never
+   * the cache): for a decision that must not rest on an inbox that is already gone.
+   */
+  async findRecentByContactIdFresh(props: {
+    workspaceId: string
+    contactId: string
+  }): Promise<ContactInboxModel | undefined> {
+    const rows = (await db.query.contactInboxModel.findMany({
+      where: {
+        contactId: props.contactId,
+        inbox: { workspaceId: props.workspaceId },
+      },
+      columns: contactInboxOperationalColumns,
+    })) as ContactInboxModel[]
+    return rows.sort(
+      (a, b) =>
+        new Date(b.lastMessageAt ?? 0).getTime() -
+          new Date(a.lastMessageAt ?? 0).getTime() ||
+        Number(BigInt(b.id) - BigInt(a.id)),
+    )[0]
+  }
+
+  /**
    * Set (or clear) the channel persona for a contact-inbox connection. Used by
    * the "Set Persona" Messenger flow action; stores the local persona id (or
    * null to fall back to the page default). Invalidates the contact's

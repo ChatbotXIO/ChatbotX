@@ -4099,209 +4099,6 @@
       "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
     },
-    "campaigns": {
-      "tabsLabel": "Bagian Iklan",
-      "search": "Cari menurut nama atau ID",
-      "caption": "Kampanye, set iklan, dan iklan",
-      "filters": {
-        "account": "Akun iklan",
-        "allAccounts": "Semua akun iklan",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "Tidak lagi terdaftar"
-      },
-      "unlistedHint": "Jaringan iklan tidak lagi mencantumkannya sejak sinkronisasi terakhir kami. Mungkin sudah diarsipkan atau dihapus di sana.",
-      "cell": {
-        "noneOrNotReported": "Tidak diatur, atau tidak dilaporkan jaringan iklan pada sinkronisasi terakhir.",
-        "perDay": "{amount} / hari",
-        "total": "Total {amount}",
-        "shared": "Anggaran bersama",
-        "sharedBy": "{count, plural, one {Dibagi dengan # kampanye} other {Dibagi dengan # kampanye}}",
-        "noEnd": "Tanpa tanggal berakhir",
-        "until": "Sampai {date}",
-        "other": "Lainnya"
-      },
-      "column": {
-        "name": "Nama",
-        "status": "Status",
-        "budget": "Anggaran",
-        "spendCap": "Batas pengeluaran",
-        "schedule": "Jadwal",
-        "bid": "Tawaran",
-        "review": "Peninjauan",
-        "lastSynced": "Terakhir disinkronkan"
-      },
-      "row": {
-        "expand": "Tampilkan isi {name}",
-        "collapse": "Sembunyikan isi {name}",
-        "accessLost": "akses hilang",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Ini tidak dapat dimuat.",
-        "showMore": "Tampilkan lebih banyak ({shown} dari {total} {noun})"
-      },
-      "error": {
-        "title": "Daftar tidak dapat dimuat",
-        "body": "Periksa koneksi Anda dan coba lagi."
-      },
-      "firstSync": {
-        "title": "Kami sedang menyalin iklan Anda",
-        "body": "Sinkronisasi pertama akun iklan Anda belum selesai. Kampanye, set iklan, dan iklan akan muncul di sini setelah selesai."
-      },
-      "empty": {
-        "title": "Belum ada kampanye",
-        "body": "Hubungkan akun iklan, dan kampanye, set iklan, serta iklannya muncul di sini setelah sinkronisasi pertama.",
-        "action": "Buka koneksi"
-      },
-      "attention": "Beberapa akun iklan belum sepenuhnya tersinkron, sehingga daftar ini mungkin lama atau tidak lengkap.",
-      "attentionLink": "Lihat status sinkronisasi",
-      "insideNote": "Membuka satu baris menampilkan semua isinya, apa pun filter di atas.",
-      "review": {
-        "approved": "Disetujui",
-        "inReview": "Dalam peninjauan",
-        "rejected": "Ditolak",
-        "limited": "Disetujui dengan batasan"
-      },
-      "bid": {
-        "lowestCost": "Biaya terendah",
-        "bidCap": "Batas tawaran",
-        "costCap": "Batas biaya",
-        "minRoas": "ROAS minimum"
-      },
-      "views": {
-        "trigger": "Tampilan",
-        "save": "Simpan tampilan saat ini…",
-        "shared": "Tampilan bersama",
-        "personal": "Tampilan saya",
-        "showMore": "Tampilkan lebih banyak ({shown} dari {total})",
-        "loadError": "Tampilan tidak dapat dimuat. Coba lagi.",
-        "saved": "Tampilan disimpan",
-        "renamed": "Nama tampilan diubah",
-        "updated": "Tampilan diperbarui dengan pengaturan saat ini",
-        "deleted": "Tampilan dihapus",
-        "ignored": "“{name}” dibuka, tetapi sebagian tidak berlaku lagi dan telah disesuaikan: {parts}.",
-        "accountGone": "Akun iklan {account} tidak lagi terdaftar (terputus, tidak dipilih, atau disembunyikan). Tidak ada yang cocok sampai Anda mengubah filter.",
-        "part": {
-          "level": "tingkat",
-          "network": "jaringan",
-          "adAccountId": "akun iklan",
-          "status": "status",
-          "q": "pencarian",
-          "sort": "urutan",
-          "direction": "arah urutan",
-          "columns": "kolom"
-        },
-        "columns": {
-          "trigger": "Kolom",
-          "label": "Kolom yang ditampilkan"
-        },
-        "dialog": {
-          "saveTitle": "Simpan tampilan saat ini",
-          "editTitle": "Edit tampilan",
-          "description": "Tampilan mengingat tingkat, filter, urutan, dan kolom yang Anda gunakan sekarang.",
-          "shared": "Bagikan ke semua orang yang dapat melihat Iklan",
-          "sharedHint": "Anggota yang mengelola iklan kemudian dapat mengubah nama, memperbarui, atau menghapusnya.",
-          "personalHint": "Hanya Anda yang melihat tampilan ini."
-        },
-        "manage": {
-          "open": "Kelola tampilan…",
-          "title": "Kelola tampilan",
-          "description": "Ubah nama, perbarui, atau hapus tampilan Anda dan tampilan bersama yang boleh Anda ubah.",
-          "rename": "Edit",
-          "update": "Gunakan pengaturan saat ini",
-          "readOnly": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan ini.",
-          "sharedBadge": "Bersama",
-          "personalBadge": "Pribadi"
-        },
-        "delete": {
-          "title": "Hapus “{name}”?",
-          "bodyShared": "Tampilan akan hilang bagi semua orang yang dapat melihat Iklan.",
-          "bodyPersonal": "Tampilan akan dihapus. Daftar di layar tetap seperti sekarang."
-        },
-        "errors": {
-          "nameTaken": "Tampilan dengan nama ini sudah ada di daftar tersebut.",
-          "manageRequired": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan bersama.",
-          "changed": "Seseorang mengubah tampilan ini sementara itu. Daftar dimuat ulang: periksa lalu coba lagi.",
-          "notFound": "Tampilan ini sudah tidak ada.",
-          "generic": "Tampilan tidak dapat disimpan. Coba lagi."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Mengapa tidak berjalan?",
-      "triggerAria": "Mengapa {name} tidak berjalan?",
-      "title": "Mengapa ini tidak berjalan?",
-      "loading": "Memuat alasan",
-      "listLabel": "Alasan, yang terpenting lebih dulu",
-      "error": {
-        "title": "Alasan tidak dapat dimuat",
-        "body": "Terjadi kesalahan. Coba lagi."
-      },
-      "verdict": {
-        "notDelivering": "Tidak ditayangkan. Ini yang kami temukan:",
-        "noReasonFound": "Tidak ada data tersimpan yang menghentikannya, jadi mungkin sedang berjalan. Jika tidak, periksa di pengelola iklan."
-      },
-      "asOf": "Berdasarkan sinkronisasi terakhir akun iklan Anda, {date}. Saat ini tidak ada permintaan ke jaringan.",
-      "neverSynced": "Belum disinkronkan.",
-      "severity": {
-        "blocking": "Menghentikan penayangan",
-        "warning": "Dapat memengaruhi penayangan",
-        "info": "Catatan"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Kampanye: {name}} other {Kampanye}}",
-        "adSet": "{hasName, select, yes {Set iklan: {name}} other {Set iklan}}",
-        "adGroup": "{hasName, select, yes {Grup iklan: {name}} other {Grup iklan}}",
-        "ad": "{hasName, select, yes {Iklan: {name}} other {Iklan}}",
-        "account": "{hasName, select, yes {Akun iklan: {name}} other {Akun iklan}}"
-      },
-      "detail": {
-        "notStarted": "Mulai {date}",
-        "ended": "Berakhir {date}"
-      },
-      "reason": {
-        "deleted": "Dihapus",
-        "archived": "Diarsipkan",
-        "unlisted": "Tidak lagi didaftarkan oleh jaringan",
-        "switchedOff": "Dimatikan",
-        "pausedAbove": "Dimatikan oleh kampanye atau set iklan di atasnya",
-        "childrenOff": "Semua isinya dimatikan",
-        "rejected": "Ditolak saat peninjauan",
-        "inReview": "Sedang ditinjau",
-        "partlyApproved": "Hanya disetujui sebagian",
-        "hasIssues": "Jaringan melaporkan masalah",
-        "billingInfoMissing": "Informasi penagihan belum ada",
-        "accountDisabled": "Akun iklan dinonaktifkan",
-        "accountClosed": "Akun iklan ditutup",
-        "accessLost": "Kami kehilangan akses ke akun iklan",
-        "balanceTooLow": "Saldo akun iklan terlalu rendah",
-        "notStarted": "Belum dimulai",
-        "ended": "Berakhir",
-        "budgetUsedUp": "Anggaran habis",
-        "learning": "Dalam fase pembelajaran",
-        "budgetLimited": "Anggaran membatasi seberapa sering tayang",
-        "syncStale": "Salinan kami mungkin sudah usang",
-        "noStoredDetail": "Jaringan melaporkan status yang tidak dapat kami jelaskan di sini"
-      },
-      "action": {
-        "switchOn": "Nyalakan lagi saat Anda ingin iklan berjalan.",
-        "fixReview": "Buka di pengelola iklan, baca alasan peninjauan, ubah, lalu kirim untuk ditinjau lagi.",
-        "waitReview": "Tunggu jaringan menyelesaikan peninjauan.",
-        "details": "Buka di pengelola iklan untuk melihat laporan jaringan.",
-        "billing": "Tambahkan metode pembayaran di pengelola iklan.",
-        "account": "Hubungi dukungan jaringan, atau gunakan akun iklan lain.",
-        "balance": "Tambahkan dana ke akun iklan.",
-        "reconnect": "Hubungkan ulang akun iklan di Koneksi.",
-        "schedule": "Ubah jadwal di pengelola iklan jika harus berjalan sekarang.",
-        "budget": "Naikkan anggaran, atau tunggu periode berikutnya.",
-        "deleted": "Tidak dapat berjalan lagi. Buat yang baru jika masih diperlukan.",
-        "archived": "Pulihkan di pengelola iklan agar berjalan lagi.",
-        "unlisted": "Periksa di pengelola iklan: mungkin diarsipkan atau dihapus.",
-        "learning": "Hindari perubahan besar saat sedang belajar.",
-        "sync": "Sinkronkan lagi akun iklan, lalu periksa kembali."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
       "adAccountsReconnectBanner": "Akses ke akun iklan Meta Anda telah berakhir atau dicabut. Hubungkan kembali Iklan Facebook agar laporan iklan tetap tampil.",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {# baris mungkin sudah atau belum berubah: periksa di Pengelola Iklan sebelum mencoba lagi.} other {# baris mungkin sudah atau belum berubah: periksa di Pengelola Iklan sebelum mencoba lagi.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Buat tautan",
+      "note": "Untuk jaringan yang belum bisa kami hubungkan: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Belum ada tautan pelacakan.",
+      "deleted": "Tautan dihapus",
+      "deleteTitle": "Hapus tautan ini?",
+      "deleteBody": "Catatan biayanya ikut dihapus. Pelanggan yang sudah terhitung tetap ada di laporan, tanpa nama iklan.",
+      "linkUnavailable": "Kotak masuk ini tidak lagi bisa membuat tautan (terputus, atau halaman, nomor, atau nama bot hilang).",
+      "columns": {
+        "ad": "Iklan",
+        "network": "Jaringan",
+        "inbox": "Kotak masuk penerima",
+        "actions": "Aksi"
+      },
+      "actions": {
+        "copy": "Salin tautan",
+        "costs": "Biaya",
+        "viewReport": "Lihat di laporan Ads",
+        "menuAria": "Tindakan untuk {name}"
+      },
+      "form": {
+        "title": "Buat tautan pelacakan",
+        "description": "Tempel tautan ke iklan Anda untuk melihat dari iklan mana setiap pelanggan mengirim pesan.",
+        "name": "Nama iklan",
+        "namePlaceholder": "Banner Zalo Januari",
+        "campaign": "Nama kampanye",
+        "network": "Jaringan iklan",
+        "inbox": "Kotak masuk penerima",
+        "inboxPlaceholder": "Pilih kotak masuk",
+        "noInbox": "Belum ada kotak masuk yang dapat membawa tautan pelacakan. Hubungkan dulu kotak masuk Messenger, Instagram, WhatsApp, Telegram, LINE, atau Zalo.",
+        "noTelegramInbox": "Telegram Ads hanya bisa menautkan ke bot Telegram. Hubungkan kotak masuk Telegram terlebih dahulu.",
+        "greeting": "Salam",
+        "greetingHint": "Diisi otomatis di kotak chat Zalo pelanggan saat mereka membuka tautan. Maksimal {max} karakter.",
+        "greetingPreview": "Pratinjau tautan"
+      },
+      "ready": {
+        "title": "Tautan siap",
+        "paste": "Tempel tautan ini ke iklan:",
+        "counted": "Pelanggan yang mengetuk tautan lalu mengirim pesan dihitung untuk iklan ini.",
+        "visibleRef": "Kotak pesan pelanggan akan menampilkan \"/ref-…\". Pelanggan harus mengirimnya tanpa diubah.",
+        "telegramBot": "Telegram Ads harus mengarah ke bot Telegram.",
+        "done": "Selesai"
+      },
+      "cost": {
+        "title": "Masukkan biaya",
+        "from": "Dari tanggal",
+        "to": "Sampai tanggal",
+        "amount": "Jumlah",
+        "currency": "Mata uang",
+        "hint": "Jumlah dibagi rata ke hari yang dipilih, dengan sisanya di hari terakhir.",
+        "saved": "Biaya disimpan"
+      },
+      "costs": {
+        "title": "Biaya",
+        "empty": "Belum ada biaya yang dimasukkan.",
+        "range": "{from} sampai {to}",
+        "deleted": "Biaya dihapus",
+        "deleteTitle": "Hapus biaya ini?",
+        "deleteBody": "Biaya hari-hari ini dihapus dari laporan."
+      },
+      "errors": {
+        "channelUnsupported": "Kanal ini tidak bisa membawa tautan pelacakan.",
+        "nameTaken": "Tautan lain sudah memakai nama ini.",
+        "limit": "Batas tautan pelacakan tercapai.",
+        "invalidDates": "Tanggal tidak valid: tanggal akhir tidak boleh sebelum tanggal mulai.",
+        "invalidAmount": "Jumlah tidak valid.",
+        "overlap": "Sebuah biaya sudah mencakup sebagian hari ini.",
+        "currencyMismatch": "Biaya tautan ini dalam mata uang lain. Gunakan mata uang yang sama.",
+        "generic": "Terjadi kesalahan. Coba lagi.",
+        "telegramNeedsBot": "Telegram Ads hanya bisa menautkan ke bot Telegram. Pilih kotak masuk Telegram.",
+        "invalidDate": "Masukkan tanggal yang valid.",
+        "greetingNeedsZalo": "Hanya tautan ke kotak masuk Zalo yang memiliki salam."
+      },
+      "edit": {
+        "title": "Edit tautan pelacakan",
+        "saved": "Tautan disimpan"
+      }
+    },
+    "leads": {
+      "retry": "Coba lagi",
+      "tabs": {
+        "aria": "Bagian Prospek",
+        "leads": "Prospek",
+        "automations": "Otomasi",
+        "google": "Formulir prospek Google",
+        "forms": "Formulir"
+      },
+      "filters": {
+        "network": "Jaringan",
+        "anyNetwork": "Semua jaringan",
+        "status": "Status",
+        "anyStatus": "Semua status",
+        "form": "ID formulir prospek",
+        "formPlaceholder": "Semua formulir",
+        "from": "Dikirim dari",
+        "to": "Dikirim sampai",
+        "clear": "Hapus filter",
+        "test": "Hanya prospek uji coba"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Percakapan",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Baru",
+        "inProgress": "Sedang diproses",
+        "qualified": "Memenuhi syarat",
+        "converted": "Dikonversi",
+        "lost": "Hilang"
+      },
+      "state": {
+        "received": "Menunggu untuk dibaca",
+        "processing": "Sedang dibaca",
+        "partial": "Sebagian jawaban belum diterapkan",
+        "failed": "Tidak dapat dibaca",
+        "quarantined": "Menunggu verifikasi",
+        "legacy": "Diterima sebelum pembaruan prospek"
+      },
+      "row": {
+        "conversationLead": "Prospek dari percakapan",
+        "formLead": "Prospek dari formulir",
+        "test": "Uji coba",
+        "recovered": "Dipulihkan",
+        "erased": "Dihapus",
+        "noAd": "Tidak ada informasi iklan",
+        "timePending": "Waktu belum dibaca",
+        "statusAria": "Status prospek"
+      },
+      "list": {
+        "empty": "Belum ada prospek.",
+        "noMatch": "Tidak ada prospek yang cocok dengan filter ini.",
+        "loadMore": "Muat lainnya",
+        "loadingMore": "Memuat..."
+      },
+      "loadError": {
+        "title": "Prospek tidak dapat dimuat",
+        "body": "Terjadi kesalahan saat membaca prospek Anda. Tidak ada yang diubah."
+      },
+      "backfillPending": {
+        "title": "Prospek sedang disiapkan",
+        "body": "Prospek Anda sebelumnya masih disiapkan untuk daftar ini. Coba lagi dalam beberapa menit."
+      },
+      "sheet": {
+        "title": "Prospek",
+        "description": "Asal prospek, statusnya, dan jawaban orang tersebut.",
+        "loadError": "Prospek tidak dapat dimuat.",
+        "network": "Jaringan",
+        "form": "Formulir",
+        "ad": "Iklan",
+        "campaign": "Kampanye",
+        "contact": "ID kontak",
+        "noContact": "Tidak terhubung ke kontak",
+        "failureReason": "Tidak dapat selesai membaca prospek ini: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Prospek ini tidak dapat diubah: prospek diterima sebelum pembaruan prospek atau sedang menunggu verifikasi.",
+        "value": "Nilai",
+        "currency": "Mata uang",
+        "valueInvalid": "Masukkan angka seperti 1250000.50 dan mata uang tiga huruf seperti VND, atau kosongkan keduanya.",
+        "valueChanged": "Nilai diperbarui",
+        "saveValue": "Simpan nilai",
+        "valueSaved": "Nilai disimpan",
+        "answers": "Jawaban",
+        "noAnswers": "Tidak ada jawaban yang tersimpan untuk prospek ini.",
+        "erasedNote": "Prospek ini telah dihapus. Jawabannya sudah hilang.",
+        "history": "Riwayat status"
+      },
+      "erase": {
+        "button": "Hapus prospek",
+        "title": "Hapus prospek ini?",
+        "description": "Jawaban orang tersebut dihapus secara permanen dan prospek tidak akan disimpan lagi jika jaringan mengirimkannya kembali. Tindakan ini tidak dapat dibatalkan.",
+        "confirm": "Hapus",
+        "done": "Prospek dihapus"
+      },
+      "export": {
+        "button": "Unduh CSV",
+        "preparing": "Menyiapkan...",
+        "download": "Unduh file",
+        "failed": "File tidak dapat disiapkan. Coba lagi.",
+        "invalidated": "Sebuah prospek dihapus saat file sedang dibuat, sehingga file dibuang. Coba lagi.",
+        "expired": "File tidak tersedia lagi. Siapkan lagi."
+      },
+      "recover": {
+        "button": "Periksa prospek yang terlewat",
+        "checking": "Memeriksa...",
+        "done": "Memeriksa {pages, plural, one {# halaman} other {# halaman}}. Menemukan {found, plural, one {# prospek yang terlewat} other {# prospek yang terlewat}}.",
+        "partial": "Sejauh ini memeriksa {pages, plural, one {# halaman} other {# halaman}} dan menemukan {found, plural, one {# prospek yang terlewat} other {# prospek yang terlewat}}. Tekan lagi untuk melanjutkan."
+      },
+      "errors": {
+        "generic": "Terjadi kesalahan. Tidak ada yang diubah.",
+        "backfillPending": "Prospek Anda sebelumnya masih disiapkan. Coba lagi dalam beberapa menit.",
+        "stale": "Prospek ini diubah oleh orang lain. Prospek telah dimuat ulang; coba lagi.",
+        "erased": "Prospek ini telah dihapus dan tidak dapat diubah lagi.",
+        "notMutable": "Prospek ini tidak dapat diubah dalam keadaannya saat ini.",
+        "receiptsNotEnabled": "Pembaruan prospek belum diaktifkan di server ini.",
+        "disabled": "Pemrosesan prospek dinonaktifkan di server ini.",
+        "recoveryCoolingDown": "Prospek baru saja diperiksa. Coba lagi dalam semenit.",
+        "exportNotReady": "File belum siap, atau tidak tersedia lagi.",
+        "capabilityRefused": "Server ini sedang diperbarui. Coba lagi dalam beberapa menit.",
+        "notFound": "Prospek ini tidak ditemukan.",
+        "googleNotConnected": "Hubungkan akun Google Ads terlebih dahulu, lalu atur formulirnya.",
+        "endpointExists": "Akun Google Ads ini sudah punya alamat formulir prospek.",
+        "endpointNotFound": "Alamat formulir prospek tidak ditemukan.",
+        "formsPageNotFound": "Halaman Facebook itu tidak terhubung ke ruang kerja ini.",
+        "formNotFound": "Formulir prospek ini tidak ditemukan di Halaman.",
+        "formsReconnect": "Meta tidak mengizinkannya. Hubungkan ulang Halaman dengan izin iklan prospek, dan pastikan orang yang menghubungkannya boleh beriklan untuk Halaman.",
+        "formsTermsNotAccepted": "Halaman belum menyetujui ketentuan iklan prospek Meta. Admin Halaman harus menyetujuinya, lalu coba lagi.",
+        "formsRateLimited": "Meta membatasi permintaan untuk Halaman ini. Coba lagi dalam beberapa menit.",
+        "formsUnavailable": "Meta tidak merespons. Coba lagi.",
+        "formInvalid": "Meta menolak formulir seperti yang diisi. Periksa pertanyaan dan tautan kebijakan privasi.",
+        "formNameExists": "Formulir dengan nama ini sudah ada di Halaman. Pilih nama lain atau arsipkan formulir itu terlebih dahulu.",
+        "formCreateUnconfirmed": "Meta tidak mengonfirmasi apakah formulir dibuat. Muat ulang daftar sebelum mencoba lagi.",
+        "testLeadExists": "Formulir ini sudah punya prospek uji coba. Meta hanya mengizinkan satu per formulir: hapus yang lama terlebih dahulu.",
+        "testLeadNotFound": "Itu bukan prospek uji coba dari formulir ini."
+      },
+      "google": {
+        "title": "Formulir prospek Google",
+        "intro": "Prospek dari formulir Google Ads Anda masuk ke sini dengan sendirinya setelah Google Ads mengenal alamat ini. Buat alamatnya lalu tempel ke formulir Anda di Google Ads.",
+        "account": "Akun Google Ads: {account}",
+        "create": "Buat alamat",
+        "urlLabel": "URL webhook",
+        "keyLabel": "Kunci",
+        "keyOnce": "Salin kunci sekarang. Kunci hanya ditampilkan sekali ini. Jika hilang, buat kunci baru.",
+        "keyHidden": "Kunci berakhiran {hint}. Tidak ditampilkan lagi.",
+        "previousKey": "Kunci sebelumnya masih berlaku sampai {time}.",
+        "deleted": "Alamat dihapus",
+        "loadError": {
+          "title": "Alamat tidak dapat dimuat",
+          "body": "Terjadi masalah saat membaca. Tidak ada yang diubah."
+        },
+        "steps": {
+          "url": "Di Google Ads, buka formulir Anda dan pilih opsi webhook. Tempel URL di bawah.",
+          "key": "Tempel kunci ke kolom kunci pada formulir yang sama.",
+          "test": "Tekan \"Send test data\" di Google Ads. Prospek uji muncul di sini."
+        },
+        "status": {
+          "waiting": "Menunggu data uji dari Google Ads...",
+          "testReceived": "Prospek uji diterima pada {time}",
+          "testHidden": "Prospek uji ditandai Uji dan tidak masuk ke daftar maupun hitungan.",
+          "lastDelivery": "Pengiriman terakhir dari Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Buat kunci baru",
+          "title": "Buat kunci baru?",
+          "description": "URL tetap sama. Tempel kunci baru ke formulir Anda di Google Ads. Kunci lama masih berlaku 24 jam, jadi tidak ada prospek yang hilang selama itu.",
+          "confirm": "Buat kunci"
+        },
+        "delete": {
+          "button": "Hapus alamat",
+          "title": "Hapus alamat ini?",
+          "description": "Google Ads tidak bisa lagi mengirim prospek ke sini. Prospek yang sudah diterima tetap ada. Google menyimpan salinannya 30 hari dan tidak mencoba lagi.",
+          "confirm": "Hapus alamat"
+        }
+      },
+      "forms": {
+        "intro": "Formulir instan dari Halaman Facebook yang terhubung. Prospek dari formulir ini masuk ke tab Prospek.",
+        "refresh": "Muat ulang",
+        "createButton": "Buat formulir",
+        "noPages": "Hubungkan Halaman Facebook untuk melihat dan membuat formulir prospeknya.",
+        "loadError": {
+          "title": "Formulir tidak dapat dimuat",
+          "body": "Periksa koneksi Anda dan coba lagi."
+        },
+        "leadsCount": "{count, plural, one {# prospek} other {# prospek}}",
+        "created": "Dibuat {date}",
+        "status": {
+          "active": "Aktif",
+          "archived": "Diarsipkan",
+          "draft": "Draf",
+          "deleted": "Dihapus"
+        },
+        "archive": {
+          "button": "Arsipkan",
+          "title": "Arsipkan \"{name}\"?",
+          "description": "Formulir tidak bisa lagi dipakai di iklan baru. Prospeknya tetap ada. Meta tidak menghapus formulir.",
+          "confirm": "Arsipkan formulir",
+          "done": "Formulir diarsipkan."
+        },
+        "testLead": {
+          "button": "Kirim prospek uji coba",
+          "sent": "Prospek uji coba terkirim. Sebentar lagi muncul di Prospek dengan label Uji coba.",
+          "view": "Lihat prospek uji coba",
+          "exists": {
+            "title": "Formulir ini sudah punya prospek uji coba",
+            "description": "Meta hanya mengizinkan satu prospek uji coba per formulir. Hapus yang lama dan kirim yang baru?",
+            "confirm": "Hapus dan kirim yang baru"
+          }
+        },
+        "create": {
+          "title": "Buat formulir prospek",
+          "stepQuestions": "Langkah 1 dari 2: apa yang ingin Anda tanyakan?",
+          "stepAfter": "Langkah 2 dari 2: kebijakan privasi dan pesan terima kasih.",
+          "page": "Halaman",
+          "name": "Nama formulir",
+          "namePlaceholder": "Penawaran musim semi",
+          "questionType": {
+            "FULL_NAME": "Nama lengkap",
+            "FIRST_NAME": "Nama depan",
+            "LAST_NAME": "Nama belakang",
+            "EMAIL": "Email",
+            "PHONE": "Nomor telepon",
+            "CUSTOM": "Pertanyaan Anda sendiri"
+          },
+          "customLabel": "Pertanyaan",
+          "customOptions": "Jawaban pilihan (satu per baris, kosongkan untuk jawaban ketik)",
+          "removeQuestion": "Hapus pertanyaan {number}",
+          "privacyUrl": "Tautan kebijakan privasi",
+          "linkText": "Teks tautan",
+          "defaultLinkText": "Kebijakan privasi",
+          "thankYouTitle": "Judul terima kasih",
+          "defaultThankYouTitle": "Terima kasih, semuanya sudah siap.",
+          "thankYouBody": "Pesan terima kasih (opsional)",
+          "next": "Berikutnya",
+          "back": "Kembali",
+          "submit": "Buat formulir",
+          "done": "Formulir dibuat."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Dikirim ke jaringan iklan",
+        "notSetUp": "Status prospek belum dikirim ke mana pun.",
+        "openConversions": "Atur di Konversi",
+        "notAvailable": "{network} belum dapat menerima status prospek.",
+        "conversationLead": "Prospek dari percakapan dilaporkan dari Konversi, bukan dari statusnya.",
+        "retry": "Coba lagi",
+        "retried": "Mencoba lagi."
+      },
+      "state": {
+        "pending": "Akan segera dikirim ke {network}",
+        "claimed": "Mengirim ke {network}",
+        "handedOff": "Di {network}, menunggu jawabannya",
+        "sent": "Terkirim ke {network}",
+        "failed": "Tidak dapat mengirim ke {network}",
+        "skipped": "Tidak dikirim",
+        "expired": "Terlalu lama untuk digunakan {network}"
+      },
+      "reason": {
+        "noClickId": "Prospek ini datang tanpa id klik, sehingga Google tidak dapat mencocokkannya dengan iklan.",
+        "tooOld": "Terlalu lama, dan jaringan tidak lagi menerimanya.",
+        "needsReconnect": "Hubungkan ulang Google Ads, lalu coba lagi.",
+        "accountChanged": "Akun Google Ads berubah setelah prospek ini diperbarui. Hubungkan ulang akun asli, lalu coba lagi.",
+        "actionUnavailable": "Tindakan konversi sudah tidak ada atau tidak dapat menerima konversi. Pulihkan di Google Ads, lalu coba lagi.",
+        "consentInvalid": "Pengaturan persetujuan Google Ads tidak valid, atau tidak dapat dibaca untuk prospek ini. Perbaiki di pengaturan Google Ads (prospek perlu memiliki kontak jika persetujuan dibaca dari sebuah kolom), lalu coba lagi.",
+        "invalidValue": "Nilai prospek ini tidak dapat dikirim.",
+        "rejected": "Jaringan menolak konversi ini.",
+        "erased": "Prospek telah dihapus, jadi tidak ada yang dikirim.",
+        "testLead": "Prospek uji tidak mengirim apa pun.",
+        "paused": "Pengiriman dijeda untuk sementara.",
+        "waitingForBudget": "Menunggu batas permintaan jaringan. Akan berjalan sendiri.",
+        "temporaryError": "Masalah sementara. Akan dicoba lagi sendiri."
+      },
+      "destinations": {
+        "title": "Status prospek",
+        "description": "Beri tahu jaringan iklan saat prospek menjadi memenuhi syarat atau terkonversi, agar menemukan lebih banyak orang serupa. Hanya perubahan setelah disimpan yang dikirim, setiap tahap sekali per prospek, dan perubahan dapat dibatalkan selama 60 detik.",
+        "account": "Akun {name}",
+        "stageAction": "Saat prospek {stage}, kirim ke",
+        "doNotSend": "Jangan kirim",
+        "save": "Simpan",
+        "saved": "Status prospek disimpan.",
+        "unavailable": "Belum tersedia",
+        "noAccount": "Hubungkan Google Ads untuk mengirim status prospek.",
+        "needsSaveAgain": "Akun Google Ads yang terhubung berubah. Simpan ulang untuk mengirim perubahan baru; yang sebelumnya menunggu akun asli.",
+        "needs": {
+          "crmDataset": "Memerlukan set data CRM Meta yang menerima peristiwa prospek.",
+          "leadManagementScope": "Memerlukan izin Lead Management TikTok."
+        },
+        "test": {
+          "button": "Uji {stage}",
+          "ok": "Google menerima pemeriksaan. Konversi sungguhan diproses nanti.",
+          "accountNotReady": "Akun Google Ads belum siap menerima konversi.",
+          "needsReauth": "Hubungkan ulang Google Ads untuk melanjutkan.",
+          "legacyUploadNotAllowed": "Koneksi Google Ads ini tidak dapat mengunggah konversi. Hubungkan ulang di pengaturan Google Ads.",
+          "consentInvalid": "Pengaturan persetujuan Google Ads tidak valid.",
+          "rejected": "Google tidak menerima pemeriksaan. Coba lagi nanti."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Jaringan ini belum dapat menerima status prospek.",
+        "accountNotConnected": "Itu bukan akun Google Ads yang terhubung.",
+        "actionNotUsable": "Tindakan konversi itu tidak dapat menerima konversi.",
+        "sameActionForStages": "Memenuhi syarat dan terkonversi memerlukan tindakan konversi yang berbeda.",
+        "noClickToTest": "Belum ada prospek akun ini yang memiliki id klik untuk diuji."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Bagian Iklan",
+      "search": "Cari menurut nama atau ID",
+      "caption": "Kampanye, set iklan, dan iklan",
+      "filters": {
+        "account": "Akun iklan",
+        "allAccounts": "Semua akun iklan",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Tidak lagi terdaftar"
+      },
+      "unlistedHint": "Jaringan iklan tidak lagi mencantumkannya sejak sinkronisasi terakhir kami. Mungkin sudah diarsipkan atau dihapus di sana.",
+      "cell": {
+        "noneOrNotReported": "Tidak diatur, atau tidak dilaporkan jaringan iklan pada sinkronisasi terakhir.",
+        "perDay": "{amount} / hari",
+        "total": "Total {amount}",
+        "shared": "Anggaran bersama",
+        "sharedBy": "{count, plural, one {Dibagi dengan # kampanye} other {Dibagi dengan # kampanye}}",
+        "noEnd": "Tanpa tanggal berakhir",
+        "until": "Sampai {date}",
+        "other": "Lainnya"
+      },
+      "column": {
+        "name": "Nama",
+        "status": "Status",
+        "budget": "Anggaran",
+        "spendCap": "Batas pengeluaran",
+        "schedule": "Jadwal",
+        "bid": "Tawaran",
+        "review": "Peninjauan",
+        "lastSynced": "Terakhir disinkronkan"
+      },
+      "row": {
+        "expand": "Tampilkan isi {name}",
+        "collapse": "Sembunyikan isi {name}",
+        "accessLost": "akses hilang",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Ini tidak dapat dimuat.",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total} {noun})"
+      },
+      "error": {
+        "title": "Daftar tidak dapat dimuat",
+        "body": "Periksa koneksi Anda dan coba lagi."
+      },
+      "firstSync": {
+        "title": "Kami sedang menyalin iklan Anda",
+        "body": "Sinkronisasi pertama akun iklan Anda belum selesai. Kampanye, set iklan, dan iklan akan muncul di sini setelah selesai."
+      },
+      "empty": {
+        "title": "Belum ada kampanye",
+        "body": "Hubungkan akun iklan, dan kampanye, set iklan, serta iklannya muncul di sini setelah sinkronisasi pertama.",
+        "action": "Buka koneksi"
+      },
+      "attention": "Beberapa akun iklan belum sepenuhnya tersinkron, sehingga daftar ini mungkin lama atau tidak lengkap.",
+      "attentionLink": "Lihat status sinkronisasi",
+      "insideNote": "Membuka satu baris menampilkan semua isinya, apa pun filter di atas.",
+      "review": {
+        "approved": "Disetujui",
+        "inReview": "Dalam peninjauan",
+        "rejected": "Ditolak",
+        "limited": "Disetujui dengan batasan"
+      },
+      "bid": {
+        "lowestCost": "Biaya terendah",
+        "bidCap": "Batas tawaran",
+        "costCap": "Batas biaya",
+        "minRoas": "ROAS minimum"
+      },
+      "views": {
+        "trigger": "Tampilan",
+        "save": "Simpan tampilan saat ini…",
+        "shared": "Tampilan bersama",
+        "personal": "Tampilan saya",
+        "showMore": "Tampilkan lebih banyak ({shown} dari {total})",
+        "loadError": "Tampilan tidak dapat dimuat. Coba lagi.",
+        "saved": "Tampilan disimpan",
+        "renamed": "Nama tampilan diubah",
+        "updated": "Tampilan diperbarui dengan pengaturan saat ini",
+        "deleted": "Tampilan dihapus",
+        "ignored": "“{name}” dibuka, tetapi sebagian tidak berlaku lagi dan telah disesuaikan: {parts}.",
+        "accountGone": "Akun iklan {account} tidak lagi terdaftar (terputus, tidak dipilih, atau disembunyikan). Tidak ada yang cocok sampai Anda mengubah filter.",
+        "part": {
+          "level": "tingkat",
+          "network": "jaringan",
+          "adAccountId": "akun iklan",
+          "status": "status",
+          "q": "pencarian",
+          "sort": "urutan",
+          "direction": "arah urutan",
+          "columns": "kolom"
+        },
+        "columns": {
+          "trigger": "Kolom",
+          "label": "Kolom yang ditampilkan"
+        },
+        "dialog": {
+          "saveTitle": "Simpan tampilan saat ini",
+          "editTitle": "Edit tampilan",
+          "description": "Tampilan mengingat tingkat, filter, urutan, dan kolom yang Anda gunakan sekarang.",
+          "shared": "Bagikan ke semua orang yang dapat melihat Iklan",
+          "sharedHint": "Anggota yang mengelola iklan kemudian dapat mengubah nama, memperbarui, atau menghapusnya.",
+          "personalHint": "Hanya Anda yang melihat tampilan ini."
+        },
+        "manage": {
+          "open": "Kelola tampilan…",
+          "title": "Kelola tampilan",
+          "description": "Ubah nama, perbarui, atau hapus tampilan Anda dan tampilan bersama yang boleh Anda ubah.",
+          "rename": "Edit",
+          "update": "Gunakan pengaturan saat ini",
+          "readOnly": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan ini.",
+          "sharedBadge": "Bersama",
+          "personalBadge": "Pribadi"
+        },
+        "delete": {
+          "title": "Hapus “{name}”?",
+          "bodyShared": "Tampilan akan hilang bagi semua orang yang dapat melihat Iklan.",
+          "bodyPersonal": "Tampilan akan dihapus. Daftar di layar tetap seperti sekarang."
+        },
+        "errors": {
+          "nameTaken": "Tampilan dengan nama ini sudah ada di daftar tersebut.",
+          "manageRequired": "Hanya anggota yang mengelola iklan yang dapat mengubah tampilan bersama.",
+          "changed": "Seseorang mengubah tampilan ini sementara itu. Daftar dimuat ulang: periksa lalu coba lagi.",
+          "notFound": "Tampilan ini sudah tidak ada.",
+          "generic": "Tampilan tidak dapat disimpan. Coba lagi."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Mengapa tidak berjalan?",
+      "triggerAria": "Mengapa {name} tidak berjalan?",
+      "title": "Mengapa ini tidak berjalan?",
+      "loading": "Memuat alasan",
+      "listLabel": "Alasan, yang terpenting lebih dulu",
+      "error": {
+        "title": "Alasan tidak dapat dimuat",
+        "body": "Terjadi kesalahan. Coba lagi."
+      },
+      "verdict": {
+        "notDelivering": "Tidak ditayangkan. Ini yang kami temukan:",
+        "noReasonFound": "Tidak ada data tersimpan yang menghentikannya, jadi mungkin sedang berjalan. Jika tidak, periksa di pengelola iklan."
+      },
+      "asOf": "Berdasarkan sinkronisasi terakhir akun iklan Anda, {date}. Saat ini tidak ada permintaan ke jaringan.",
+      "neverSynced": "Belum disinkronkan.",
+      "severity": {
+        "blocking": "Menghentikan penayangan",
+        "warning": "Dapat memengaruhi penayangan",
+        "info": "Catatan"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanye: {name}} other {Kampanye}}",
+        "adSet": "{hasName, select, yes {Set iklan: {name}} other {Set iklan}}",
+        "adGroup": "{hasName, select, yes {Grup iklan: {name}} other {Grup iklan}}",
+        "ad": "{hasName, select, yes {Iklan: {name}} other {Iklan}}",
+        "account": "{hasName, select, yes {Akun iklan: {name}} other {Akun iklan}}"
+      },
+      "detail": {
+        "notStarted": "Mulai {date}",
+        "ended": "Berakhir {date}"
+      },
+      "reason": {
+        "deleted": "Dihapus",
+        "archived": "Diarsipkan",
+        "unlisted": "Tidak lagi didaftarkan oleh jaringan",
+        "switchedOff": "Dimatikan",
+        "pausedAbove": "Dimatikan oleh kampanye atau set iklan di atasnya",
+        "childrenOff": "Semua isinya dimatikan",
+        "rejected": "Ditolak saat peninjauan",
+        "inReview": "Sedang ditinjau",
+        "partlyApproved": "Hanya disetujui sebagian",
+        "hasIssues": "Jaringan melaporkan masalah",
+        "billingInfoMissing": "Informasi penagihan belum ada",
+        "accountDisabled": "Akun iklan dinonaktifkan",
+        "accountClosed": "Akun iklan ditutup",
+        "accessLost": "Kami kehilangan akses ke akun iklan",
+        "balanceTooLow": "Saldo akun iklan terlalu rendah",
+        "notStarted": "Belum dimulai",
+        "ended": "Berakhir",
+        "budgetUsedUp": "Anggaran habis",
+        "learning": "Dalam fase pembelajaran",
+        "budgetLimited": "Anggaran membatasi seberapa sering tayang",
+        "syncStale": "Salinan kami mungkin sudah usang",
+        "noStoredDetail": "Jaringan melaporkan status yang tidak dapat kami jelaskan di sini"
+      },
+      "action": {
+        "switchOn": "Nyalakan lagi saat Anda ingin iklan berjalan.",
+        "fixReview": "Buka di pengelola iklan, baca alasan peninjauan, ubah, lalu kirim untuk ditinjau lagi.",
+        "waitReview": "Tunggu jaringan menyelesaikan peninjauan.",
+        "details": "Buka di pengelola iklan untuk melihat laporan jaringan.",
+        "billing": "Tambahkan metode pembayaran di pengelola iklan.",
+        "account": "Hubungi dukungan jaringan, atau gunakan akun iklan lain.",
+        "balance": "Tambahkan dana ke akun iklan.",
+        "reconnect": "Hubungkan ulang akun iklan di Koneksi.",
+        "schedule": "Ubah jadwal di pengelola iklan jika harus berjalan sekarang.",
+        "budget": "Naikkan anggaran, atau tunggu periode berikutnya.",
+        "deleted": "Tidak dapat berjalan lagi. Buat yang baru jika masih diperlukan.",
+        "archived": "Pulihkan di pengelola iklan agar berjalan lagi.",
+        "unlisted": "Periksa di pengelola iklan: mungkin diarsipkan atau dihapus.",
+        "learning": "Hindari perubahan besar saat sedang belajar.",
+        "sync": "Sinkronkan lagi akun iklan, lalu periksa kembali."
+      }
+    },
     "entityChange": {
       "failed": "Permintaan gagal. Periksa koneksi Anda dan coba lagi.",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "Gunakan kode mata uang tiga huruf seperti USD.",
         "invalidMaximum": "Masukkan jumlah di atas 0, seperti 500.",
         "duplicateCurrency": "Setiap mata uang hanya boleh didaftarkan sekali."
-      }
-    },
-    "trackingLinks": {
-      "create": "Buat tautan",
-      "note": "Untuk jaringan yang belum bisa kami hubungkan: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Belum ada tautan pelacakan.",
-      "deleted": "Tautan dihapus",
-      "deleteTitle": "Hapus tautan ini?",
-      "deleteBody": "Catatan biayanya ikut dihapus. Pelanggan yang sudah terhitung tetap ada di laporan, tanpa nama iklan.",
-      "linkUnavailable": "Kotak masuk ini tidak lagi bisa membuat tautan (terputus, atau halaman, nomor, atau nama bot hilang).",
-      "columns": {
-        "ad": "Iklan",
-        "network": "Jaringan",
-        "inbox": "Kotak masuk penerima",
-        "actions": "Aksi"
-      },
-      "actions": {
-        "copy": "Salin tautan",
-        "costs": "Biaya",
-        "viewReport": "Lihat di laporan Ads",
-        "menuAria": "Tindakan untuk {name}"
-      },
-      "form": {
-        "title": "Buat tautan pelacakan",
-        "description": "Tempel tautan ke iklan Anda untuk melihat dari iklan mana setiap pelanggan mengirim pesan.",
-        "name": "Nama iklan",
-        "namePlaceholder": "Banner Zalo Januari",
-        "campaign": "Nama kampanye",
-        "network": "Jaringan iklan",
-        "inbox": "Kotak masuk penerima",
-        "inboxPlaceholder": "Pilih kotak masuk",
-        "noInbox": "Belum ada kotak masuk yang dapat membawa tautan pelacakan. Hubungkan dulu kotak masuk Messenger, Instagram, WhatsApp, Telegram, LINE, atau Zalo.",
-        "noTelegramInbox": "Telegram Ads hanya bisa menautkan ke bot Telegram. Hubungkan kotak masuk Telegram terlebih dahulu.",
-        "greeting": "Salam",
-        "greetingHint": "Diisi otomatis di kotak chat Zalo pelanggan saat mereka membuka tautan. Maksimal {max} karakter.",
-        "greetingPreview": "Pratinjau tautan"
-      },
-      "ready": {
-        "title": "Tautan siap",
-        "paste": "Tempel tautan ini ke iklan:",
-        "counted": "Pelanggan yang mengetuk tautan lalu mengirim pesan dihitung untuk iklan ini.",
-        "visibleRef": "Kotak pesan pelanggan akan menampilkan \"/ref-…\". Pelanggan harus mengirimnya tanpa diubah.",
-        "telegramBot": "Telegram Ads harus mengarah ke bot Telegram.",
-        "done": "Selesai"
-      },
-      "cost": {
-        "title": "Masukkan biaya",
-        "from": "Dari tanggal",
-        "to": "Sampai tanggal",
-        "amount": "Jumlah",
-        "currency": "Mata uang",
-        "hint": "Jumlah dibagi rata ke hari yang dipilih, dengan sisanya di hari terakhir.",
-        "saved": "Biaya disimpan"
-      },
-      "costs": {
-        "title": "Biaya",
-        "empty": "Belum ada biaya yang dimasukkan.",
-        "range": "{from} sampai {to}",
-        "deleted": "Biaya dihapus",
-        "deleteTitle": "Hapus biaya ini?",
-        "deleteBody": "Biaya hari-hari ini dihapus dari laporan."
-      },
-      "errors": {
-        "channelUnsupported": "Kanal ini tidak bisa membawa tautan pelacakan.",
-        "nameTaken": "Tautan lain sudah memakai nama ini.",
-        "limit": "Batas tautan pelacakan tercapai.",
-        "invalidDates": "Tanggal tidak valid: tanggal akhir tidak boleh sebelum tanggal mulai.",
-        "invalidAmount": "Jumlah tidak valid.",
-        "overlap": "Sebuah biaya sudah mencakup sebagian hari ini.",
-        "currencyMismatch": "Biaya tautan ini dalam mata uang lain. Gunakan mata uang yang sama.",
-        "generic": "Terjadi kesalahan. Coba lagi.",
-        "telegramNeedsBot": "Telegram Ads hanya bisa menautkan ke bot Telegram. Pilih kotak masuk Telegram.",
-        "invalidDate": "Masukkan tanggal yang valid.",
-        "greetingNeedsZalo": "Hanya tautan ke kotak masuk Zalo yang memiliki salam."
-      },
-      "edit": {
-        "title": "Edit tautan pelacakan",
-        "saved": "Tautan disimpan"
       }
     },
     "attention": {
@@ -8847,6 +9156,19 @@
         "any": "Postingan apa pun",
         "selected": "Postingan tertentu",
         "publishedFromPosts": "Hanya postingan yang dipublikasikan dari Postingan"
+      },
+      "leadReceived": "Prospek Diterima",
+      "leadReceivedFilters": {
+        "network": "Jaringan",
+        "anyNetwork": "Semua jaringan",
+        "meta": "Meta",
+        "conversation": "Percakapan yang dijadikan prospek",
+        "form": "ID formulir prospek",
+        "anyForm": "Semua formulir",
+        "formHint": "Hanya prospek dari formulir ini. Kosongkan untuk semua formulir.",
+        "adAccount": "ID akun iklan",
+        "anyAdAccount": "Semua akun iklan",
+        "adAccountHint": "Hanya prospek dari iklan di akun ini. Iklan yang akunnya belum diketahui tidak cocok. Hanya berjalan untuk prospek yang terhubung ke kontak."
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "Sudah terhubung ke workspace ini",
     "targetConnectedElsewhere": "Sudah tertaut ke workspace lain",
     "targetUnavailable": "Akun ini tidak dapat dihubungkan"
-  },
-  "connectLinkBundlePage": {
-    "title": "Hubungkan akun Anda",
-    "description": "Hubungkan akun yang ingin digunakan oleh {workspace}.",
-    "connect": "Hubungkan",
-    "connecting": "Menghubungkan…",
-    "connected": "Terhubung",
-    "addAnother": "Tambah lagi",
-    "accountsLabel": "Akun terhubung",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (melalui Facebook)",
-    "nothingToConnectTitle": "Belum ada yang bisa dihubungkan",
-    "nothingToConnectDescription": "Tidak ada kanal di tautan ini yang bisa dihubungkan saat ini. Silakan tanya orang yang mengirim tautan ini.",
-    "errorBusy": "Terlalu banyak orang yang terhubung lewat tautan ini saat ini. Coba lagi dalam beberapa menit.",
-    "errorRateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
-    "errorProviderUnavailable": "Kanal ini tidak lagi ditawarkan di tautan ini.",
-    "errorStartAgain": "Percobaan itu telah berakhir. Silakan mulai lagi.",
-    "errorUnavailable": "Tautan ini tidak dapat digunakan lagi. Minta tautan baru kepada orang yang mengirimkannya.",
-    "errorStartFailed": "Kami tidak dapat memulai koneksi. Coba lagi atau minta tautan baru.",
-    "startAgainTitle": "Mulai lagi",
-    "startAgainDescription": "Halaman ini sudah usang atau percobaan koneksi telah berakhir. Kembali ke tautan untuk memulai lagi.",
-    "startAgainButton": "Mulai lagi"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Mencakup fitur AI yang didukung. Fitur tanpa panggilan tercatat tidak menampilkan data.",
     "statusHint": "Ini adalah status biaya, bukan hasil tugas. Biaya yang sudah final tidak berarti tugas berhasil.",
     "reportNotes": "Tentang laporan ini"
+  },
+  "connectLinkBundlePage": {
+    "title": "Hubungkan akun Anda",
+    "description": "Hubungkan akun yang ingin digunakan oleh {workspace}.",
+    "connect": "Hubungkan",
+    "connecting": "Menghubungkan…",
+    "connected": "Terhubung",
+    "addAnother": "Tambah lagi",
+    "accountsLabel": "Akun terhubung",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (melalui Facebook)",
+    "nothingToConnectTitle": "Belum ada yang bisa dihubungkan",
+    "nothingToConnectDescription": "Tidak ada kanal di tautan ini yang bisa dihubungkan saat ini. Silakan tanya orang yang mengirim tautan ini.",
+    "errorBusy": "Terlalu banyak orang yang terhubung lewat tautan ini saat ini. Coba lagi dalam beberapa menit.",
+    "errorRateLimited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    "errorProviderUnavailable": "Kanal ini tidak lagi ditawarkan di tautan ini.",
+    "errorStartAgain": "Percobaan itu telah berakhir. Silakan mulai lagi.",
+    "errorUnavailable": "Tautan ini tidak dapat digunakan lagi. Minta tautan baru kepada orang yang mengirimkannya.",
+    "errorStartFailed": "Kami tidak dapat memulai koneksi. Coba lagi atau minta tautan baru.",
+    "startAgainTitle": "Mulai lagi",
+    "startAgainDescription": "Halaman ini sudah usang atau percobaan koneksi telah berakhir. Kembali ke tautan untuk memulai lagi.",
+    "startAgainButton": "Mulai lagi"
   }
 }

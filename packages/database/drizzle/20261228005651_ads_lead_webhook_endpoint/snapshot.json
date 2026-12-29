@@ -1,0 +1,392 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c5b74346-2054-432c-b941-c20600f1784c",
+  "prevIds": [
+    "f9df30a8-5a7f-47ea-8213-c0126948f540",
+    "1c344cb8-31de-4155-8cdb-3e94ba542872"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadWebhookEndpoint"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadWebhookEndpoint",
+        "n|tbl|public.AdsLeadWebhookEndpoint",
+        "e|tbl|public.AdsLeadWebhookEndpoint",
+        "n|rel|public.AdsLeadWebhookEndpoint",
+        "n|type|public.AdsLeadWebhookEndpoint",
+        "n|rel|public.AdsLeadWebhookEndpoint_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadWebhookEndpoint",
+        "AdsLeadWebhookEndpoint_publicId_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadWebhookEndpoint_publicId_key",
+        "n|idx|public.AdsLeadWebhookEndpoint_publicId_key",
+        "e|idx|public.AdsLeadWebhookEndpoint_publicId_key",
+        "n|rel|public.AdsLeadWebhookEndpoint_publicId_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadWebhookEndpoint",
+        "n|sch|public",
+        "n|col|public.AdsLeadWebhookEndpoint.publicId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadWebhookEndpoint",
+        "AdsLeadWebhookEndpoint_workspaceId_network_account_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadWebhookEndpoint_workspaceId_network_account_key",
+        "n|idx|public.AdsLeadWebhookEndpoint_workspaceId_network_account_key",
+        "e|idx|public.AdsLeadWebhookEndpoint_workspaceId_network_account_key",
+        "n|rel|public.AdsLeadWebhookEndpoint_workspaceId_network_account_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadWebhookEndpoint",
+        "n|sch|public",
+        "n|col|public.AdsLeadWebhookEndpoint.workspaceId",
+        "n|col|public.AdsLeadWebhookEndpoint.network",
+        "n|col|public.AdsLeadWebhookEndpoint.adAccountId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadWebhookEndpoint"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadWebhookEndpoint.AdsLeadWebhookEndpoint_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadWebhookEndpoint.AdsLeadWebhookEndpoint_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadWebhookEndpoint.AdsLeadWebhookEndpoint_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadWebhookEndpoint.AdsLeadWebhookEndpoint_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadWebhookEndpoint",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadWebhookEndpoint.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadWebhookEndpoint",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "adAccountId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "publicId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "keyHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "keyHint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "previousKeys",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "lastReceivedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "lastTestReceivedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "AdsLeadWebhookEndpoint_publicId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "publicId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "AdsLeadWebhookEndpoint_workspaceId_network_account_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "adAccountId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "AdsLeadWebhookEndpoint_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadWebhookEndpoint",
+        "name": "AdsLeadWebhookEndpoint_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

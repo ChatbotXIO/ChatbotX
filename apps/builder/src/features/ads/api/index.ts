@@ -29,6 +29,9 @@ import { adsCampaignTreeAPI } from "./campaign-tree"
 import { adsCreateRequestsAPI } from "./create-requests"
 import { adsEntityManagementAPI } from "./entity-management"
 import { adsExportAuthenticatedAPI } from "./export"
+import { adsLeadFormsAPI } from "./lead-forms"
+import { adsLeadSignalsAPI } from "./lead-signals"
+import { adsLeadsAPI } from "./leads"
 import { adsNetworkHistoryAPI } from "./network-history"
 import { adsNotRunningAPI } from "./not-running"
 import { adsReportingAuthenticatedAPI } from "./reporting"
@@ -49,6 +52,9 @@ export const adsAPI = {
   ...adsCreateRequestsAPI,
   ...adsTrackingLinksAPI,
   ...adsSyncAPI,
+  ...adsLeadsAPI,
+  ...adsLeadFormsAPI,
+  ...adsLeadSignalsAPI,
   ...adsCampaignTreeAPI,
   ...adsSavedViewsAPI,
   ...adsNotRunningAPI,

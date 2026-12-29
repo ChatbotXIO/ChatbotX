@@ -2418,209 +2418,6 @@
       "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
       "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
     },
-    "campaigns": {
-      "tabsLabel": "Delar av Annonser",
-      "search": "Sök på namn eller ID",
-      "caption": "Kampanjer, annonsgrupper och annonser",
-      "filters": {
-        "account": "Annonskonto",
-        "allAccounts": "Alla annonskonton",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "Listas inte längre"
-      },
-      "unlistedHint": "Annonsnätverket listar den inte längre sedan vår senaste synkronisering. Den kan ha arkiverats eller tagits bort där.",
-      "cell": {
-        "noneOrNotReported": "Inte angivet, eller inte rapporterat av annonsnätverket vid senaste synkroniseringen.",
-        "perDay": "{amount} / dag",
-        "total": "{amount} totalt",
-        "shared": "Delad budget",
-        "sharedBy": "{count, plural, one {Delas med # kampanj} other {Delas med # kampanjer}}",
-        "noEnd": "Inget slutdatum",
-        "until": "Till {date}",
-        "other": "Annat"
-      },
-      "column": {
-        "name": "Namn",
-        "status": "Status",
-        "budget": "Budget",
-        "spendCap": "Utgiftsgräns",
-        "schedule": "Schema",
-        "bid": "Bud",
-        "review": "Granskning",
-        "lastSynced": "Senast synkroniserad"
-      },
-      "row": {
-        "expand": "Visa innehållet i {name}",
-        "collapse": "Dölj innehållet i {name}",
-        "accessLost": "åtkomst förlorad",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Det gick inte att läsa in.",
-        "showMore": "Visa fler ({shown} av {total} {noun})"
-      },
-      "error": {
-        "title": "Listan kunde inte läsas in",
-        "body": "Kontrollera anslutningen och försök igen."
-      },
-      "firstSync": {
-        "title": "Vi kopierar dina annonser",
-        "body": "Den första synkroniseringen av dina annonskonton är inte klar. Kampanjer, annonsgrupper och annonser visas här när den är det."
-      },
-      "empty": {
-        "title": "Inga kampanjer än",
-        "body": "Anslut ett annonskonto så visas dess kampanjer, annonsgrupper och annonser här efter den första synkroniseringen.",
-        "action": "Öppna anslutningar"
-      },
-      "attention": "Vissa annonskonton är inte helt synkroniserade, så listan kan vara gammal eller ofullständig.",
-      "attentionLink": "Se synkroniseringsstatus",
-      "insideNote": "När du öppnar en rad visas allt i den, oavsett filtren ovan.",
-      "review": {
-        "approved": "Godkänd",
-        "inReview": "Granskas",
-        "rejected": "Avvisad",
-        "limited": "Godkänd med begränsningar"
-      },
-      "bid": {
-        "lowestCost": "Lägsta kostnad",
-        "bidCap": "Budgräns",
-        "costCap": "Kostnadsgräns",
-        "minRoas": "Lägsta ROAS"
-      },
-      "views": {
-        "trigger": "Vyer",
-        "save": "Spara aktuell vy…",
-        "shared": "Delade vyer",
-        "personal": "Mina vyer",
-        "showMore": "Visa fler ({shown} av {total})",
-        "loadError": "Vyerna kunde inte laddas. Försök igen.",
-        "saved": "Vyn har sparats",
-        "renamed": "Vyn har bytt namn",
-        "updated": "Vyn har uppdaterats med de aktuella inställningarna",
-        "deleted": "Vyn har tagits bort",
-        "ignored": "“{name}” öppnades, men en del gäller inte längre och har justerats: {parts}.",
-        "accountGone": "Annonskontot {account} finns inte längre i listan (frånkopplat, inte valt eller dolt). Inget matchar förrän du ändrar filtret.",
-        "part": {
-          "level": "nivå",
-          "network": "nätverk",
-          "adAccountId": "annonskonto",
-          "status": "status",
-          "q": "sökning",
-          "sort": "sortering",
-          "direction": "sorteringsriktning",
-          "columns": "kolumner"
-        },
-        "columns": {
-          "trigger": "Kolumner",
-          "label": "Visade kolumner"
-        },
-        "dialog": {
-          "saveTitle": "Spara aktuell vy",
-          "editTitle": "Redigera vy",
-          "description": "En vy minns nivån, filtren, sorteringen och kolumnerna du har nu.",
-          "shared": "Dela med alla som kan se Annonser",
-          "sharedHint": "Medlemmar som hanterar annonser kan sedan byta namn på, uppdatera eller ta bort den.",
-          "personalHint": "Bara du ser den här vyn."
-        },
-        "manage": {
-          "open": "Hantera vyer…",
-          "title": "Hantera vyer",
-          "description": "Byt namn på, uppdatera eller ta bort dina vyer och de delade som du får ändra.",
-          "rename": "Redigera",
-          "update": "Använd aktuella inställningar",
-          "readOnly": "Bara medlemmar som hanterar annonser kan ändra den här vyn.",
-          "sharedBadge": "Delad",
-          "personalBadge": "Personlig"
-        },
-        "delete": {
-          "title": "Ta bort “{name}”?",
-          "bodyShared": "Den försvinner för alla som kan se Annonser.",
-          "bodyPersonal": "Vyn tas bort. Listan på skärmen ändras inte."
-        },
-        "errors": {
-          "nameTaken": "Det finns redan en vy med det här namnet i listan.",
-          "manageRequired": "Bara medlemmar som hanterar annonser kan ändra en delad vy.",
-          "changed": "Någon ändrade den här vyn under tiden. Listan har laddats om: kontrollera och försök igen.",
-          "notFound": "Den här vyn finns inte längre.",
-          "generic": "Vyn kunde inte sparas. Försök igen."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Varför körs den inte?",
-      "triggerAria": "Varför körs {name} inte?",
-      "title": "Varför körs detta inte?",
-      "loading": "Läser in orsaker",
-      "listLabel": "Orsaker, de viktigaste först",
-      "error": {
-        "title": "Orsakerna kunde inte läsas in",
-        "body": "Något gick fel. Försök igen."
-      },
-      "verdict": {
-        "notDelivering": "Den visas inte. Det här har vi hittat:",
-        "noReasonFound": "Inget vi har sparat stoppar den, så den kan köras. Om den inte gör det, kontrollera i annonshanteraren."
-      },
-      "asOf": "Baserat på den senaste synkroniseringen av ditt annonskonto, {date}. Inget begärs från nätverket nu.",
-      "neverSynced": "Inte synkroniserad än.",
-      "severity": {
-        "blocking": "Stoppar visningen",
-        "warning": "Kan påverka visningen",
-        "info": "Notering"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Kampanj: {name}} other {Kampanj}}",
-        "adSet": "{hasName, select, yes {Annonsuppsättning: {name}} other {Annonsuppsättning}}",
-        "adGroup": "{hasName, select, yes {Annonsgrupp: {name}} other {Annonsgrupp}}",
-        "ad": "{hasName, select, yes {Annons: {name}} other {Annons}}",
-        "account": "{hasName, select, yes {Annonskonto: {name}} other {Annonskonto}}"
-      },
-      "detail": {
-        "notStarted": "Startar {date}",
-        "ended": "Slutade {date}"
-      },
-      "reason": {
-        "deleted": "Borttagen",
-        "archived": "Arkiverad",
-        "unlisted": "Listas inte längre av nätverket",
-        "switchedOff": "Avstängd",
-        "pausedAbove": "Avstängd av en kampanj eller annonsuppsättning ovanför",
-        "childrenOff": "Allt i den är avstängt",
-        "rejected": "Avvisad i granskningen",
-        "inReview": "Under granskning",
-        "partlyApproved": "Endast delvis godkänd",
-        "hasIssues": "Nätverket rapporterar ett problem",
-        "billingInfoMissing": "Faktureringsuppgifter saknas",
-        "accountDisabled": "Annonskontot är inaktiverat",
-        "accountClosed": "Annonskontot är stängt",
-        "accessLost": "Vi har förlorat åtkomsten till annonskontot",
-        "balanceTooLow": "Saldot på annonskontot är för lågt",
-        "notStarted": "Har inte startat än",
-        "ended": "Avslutad",
-        "budgetUsedUp": "Budgeten är slut",
-        "learning": "I inlärningsfasen",
-        "budgetLimited": "Budgeten begränsar hur ofta den visas",
-        "syncStale": "Vår kopia kan vara föråldrad",
-        "noStoredDetail": "Nätverket rapporterar ett tillstånd vi inte kan förklara här"
-      },
-      "action": {
-        "switchOn": "Slå på den igen när du vill att den ska köras.",
-        "fixReview": "Öppna den i annonshanteraren, läs granskningsorsaken, ändra den och skicka den till granskning igen.",
-        "waitReview": "Vänta tills nätverket har slutfört granskningen.",
-        "details": "Öppna den i annonshanteraren för att se vad nätverket rapporterar.",
-        "billing": "Lägg till en betalningsmetod i annonshanteraren.",
-        "account": "Kontakta nätverkets support eller använd ett annat annonskonto.",
-        "balance": "Lägg till pengar på annonskontot.",
-        "reconnect": "Anslut annonskontot igen under Anslutningar.",
-        "schedule": "Ändra schemat i annonshanteraren om den ska köras nu.",
-        "budget": "Höj budgeten eller vänta till nästa period.",
-        "deleted": "Den kan inte köras igen. Skapa en ny om du fortfarande behöver den.",
-        "archived": "Återställ den i annonshanteraren för att köra den igen.",
-        "unlisted": "Kontrollera i annonshanteraren: den kan vara arkiverad eller borttagen.",
-        "learning": "Undvik stora ändringar medan den lär sig.",
-        "sync": "Synkronisera annonskontot igen och titta sedan igen."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",
       "adAccountsReconnectBanner": "Åtkomsten till ditt Meta-annonskonto har gått ut eller återkallats. Anslut Facebook Ads igen för att fortsätta se annonsrapporter.",
@@ -3415,6 +3212,596 @@
         "unverified": "{count, plural, one {# rad kan ha ändrats eller inte: kontrollera den i Annonshanteraren innan du försöker igen.} other {# rader kan ha ändrats eller inte: kontrollera dem i Annonshanteraren innan du försöker igen.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Skapa länk",
+      "note": "För nätverk vi ännu inte kan ansluta: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Inga spårningslänkar än.",
+      "deleted": "Länken raderades",
+      "deleteTitle": "Radera den här länken?",
+      "deleteBody": "Dess kostnadsposter raderas också. Kunder som redan räknats finns kvar i rapporten, utan annonsnamn.",
+      "linkUnavailable": "Den här inkorgen kan inte längre skapa länken (frånkopplad, eller sida, nummer eller botnamn saknas).",
+      "columns": {
+        "ad": "Annons",
+        "network": "Nätverk",
+        "inbox": "Mottagande inkorg",
+        "actions": "Åtgärder"
+      },
+      "actions": {
+        "copy": "Kopiera länk",
+        "costs": "Kostnader",
+        "viewReport": "Visa i Ads-rapporten",
+        "menuAria": "Åtgärder för {name}"
+      },
+      "form": {
+        "title": "Skapa en spårningslänk",
+        "description": "Klistra in länken i din annons för att se vilken annons varje kund skriver från.",
+        "name": "Annonsnamn",
+        "namePlaceholder": "Banner Zalo januari",
+        "campaign": "Kampanjnamn",
+        "network": "Annonsnätverk",
+        "inbox": "Mottagande inkorg",
+        "inboxPlaceholder": "Välj en inkorg",
+        "noInbox": "Ingen inkorg kan bära en spårningslänk än. Anslut först en Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- eller Zalo-inkorg.",
+        "noTelegramInbox": "Telegram Ads kan bara länka till en Telegram-bot. Anslut en Telegram-inkorg först.",
+        "greeting": "Hälsning",
+        "greetingHint": "Fylls i automatiskt i kundens Zalo-chattruta när de öppnar länken. Högst {max} tecken.",
+        "greetingPreview": "Förhandsgranskning av länken"
+      },
+      "ready": {
+        "title": "Länken är klar",
+        "paste": "Klistra in den här länken i annonsen:",
+        "counted": "Kunder som trycker på länken och sedan skickar ett meddelande räknas för den här annonsen.",
+        "visibleRef": "Kundens meddelanderuta visar \"/ref-…\". Kunden måste skicka det oförändrat.",
+        "telegramBot": "Telegram Ads måste länka till en Telegram-bot.",
+        "done": "Klar"
+      },
+      "cost": {
+        "title": "Ange kostnad",
+        "from": "Från datum",
+        "to": "Till datum",
+        "amount": "Belopp",
+        "currency": "Valuta",
+        "hint": "Beloppet delas jämnt över de valda dagarna, med resten på sista dagen.",
+        "saved": "Kostnaden sparades"
+      },
+      "costs": {
+        "title": "Kostnader",
+        "empty": "Ingen kostnad angiven än.",
+        "range": "{from} till {to}",
+        "deleted": "Kostnadsposten raderades",
+        "deleteTitle": "Radera den här kostnadsposten?",
+        "deleteBody": "Kostnaden för de här dagarna tas bort från rapporten."
+      },
+      "errors": {
+        "channelUnsupported": "Den här kanalen kan inte bära en spårningslänk.",
+        "nameTaken": "En annan länk har redan det här namnet.",
+        "limit": "Gränsen för spårningslänkar är nådd.",
+        "invalidDates": "Datumen är ogiltiga: slutdatumet får inte vara före startdatumet.",
+        "invalidAmount": "Beloppet är ogiltigt.",
+        "overlap": "En kostnadspost täcker redan några av de här dagarna.",
+        "currencyMismatch": "Den här länkens kostnad är i en annan valuta. Använd samma valuta.",
+        "generic": "Något gick fel. Försök igen.",
+        "telegramNeedsBot": "Telegram Ads kan bara länka till en Telegram-bot. Välj en Telegram-inkorg.",
+        "invalidDate": "Ange ett giltigt datum.",
+        "greetingNeedsZalo": "Bara en länk till en Zalo-inkorg har en hälsning."
+      },
+      "edit": {
+        "title": "Redigera spårningslänk",
+        "saved": "Länken sparades"
+      }
+    },
+    "leads": {
+      "retry": "Försök igen",
+      "tabs": {
+        "aria": "Leads-avsnitt",
+        "leads": "Leads",
+        "automations": "Automatiseringar",
+        "google": "Googles leadformulär",
+        "forms": "Formulär"
+      },
+      "filters": {
+        "network": "Nätverk",
+        "anyNetwork": "Alla nätverk",
+        "status": "Status",
+        "anyStatus": "Alla statusar",
+        "form": "Leadformulär-ID",
+        "formPlaceholder": "Alla formulär",
+        "from": "Skickad från",
+        "to": "Skickad till",
+        "clear": "Rensa filter",
+        "test": "Endast testleads"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Konversation",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Ny",
+        "inProgress": "Pågår",
+        "qualified": "Kvalificerad",
+        "converted": "Konverterad",
+        "lost": "Förlorad"
+      },
+      "state": {
+        "received": "Väntar på att läsas",
+        "processing": "Läses",
+        "partial": "Vissa svar har inte tillämpats än",
+        "failed": "Kunde inte läsas",
+        "quarantined": "Väntar på verifiering",
+        "legacy": "Mottagen före leaduppdateringen"
+      },
+      "row": {
+        "conversationLead": "Konversationslead",
+        "formLead": "Formulärlead",
+        "test": "Test",
+        "recovered": "Återskapad",
+        "erased": "Raderad",
+        "noAd": "Ingen annonsinformation",
+        "timePending": "Tiden har inte lästs än",
+        "statusAria": "Leadstatus"
+      },
+      "list": {
+        "empty": "Inga leads än.",
+        "noMatch": "Inga leads matchar de här filtren.",
+        "loadMore": "Visa fler",
+        "loadingMore": "Laddar..."
+      },
+      "loadError": {
+        "title": "Leads kunde inte laddas",
+        "body": "Något gick fel när dina leads lästes. Inget har ändrats."
+      },
+      "backfillPending": {
+        "title": "Leads förbereds",
+        "body": "Dina tidigare leads förbereds fortfarande för den här listan. Försök igen om några minuter."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Varifrån leaden kom, dess status och vad personen svarade.",
+        "loadError": "Leaden kunde inte laddas.",
+        "network": "Nätverk",
+        "form": "Formulär",
+        "ad": "Annons",
+        "campaign": "Kampanj",
+        "contact": "Kontakt-ID",
+        "noContact": "Inte kopplad till någon kontakt",
+        "failureReason": "Det gick inte att läsa klart den här leaden: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Den här leaden kan inte ändras: den togs emot före leaduppdateringen eller väntar på verifiering.",
+        "value": "Värde",
+        "currency": "Valuta",
+        "valueInvalid": "Ange ett tal som 1250000.50 och en valuta med tre bokstäver som VND, eller lämna båda tomma.",
+        "valueChanged": "Värde uppdaterat",
+        "saveValue": "Spara värde",
+        "valueSaved": "Värdet sparades",
+        "answers": "Svar",
+        "noAnswers": "Inga svar sparades för den här leaden.",
+        "erasedNote": "Den här leaden har raderats. Svaren är borta.",
+        "history": "Statushistorik"
+      },
+      "erase": {
+        "button": "Radera lead",
+        "title": "Radera den här leaden?",
+        "description": "Personens svar tas bort för gott och leaden sparas inte igen om nätverket skickar den på nytt. Det går inte att ångra.",
+        "confirm": "Radera",
+        "done": "Leaden raderades"
+      },
+      "export": {
+        "button": "Ladda ned CSV",
+        "preparing": "Förbereder...",
+        "download": "Ladda ned fil",
+        "failed": "Filen kunde inte förberedas. Försök igen.",
+        "invalidated": "En lead raderades medan filen skapades, så filen kasserades. Försök igen.",
+        "expired": "Filen är inte längre tillgänglig. Förbered den igen."
+      },
+      "recover": {
+        "button": "Sök efter missade leads",
+        "checking": "Kontrollerar...",
+        "done": "Kontrollerade {pages, plural, one {# sida} other {# sidor}}. Hittade {found, plural, one {# missad lead} other {# missade leads}}.",
+        "partial": "Hittills kontrollerade {pages, plural, one {# sida} other {# sidor}} och hittade {found, plural, one {# missad lead} other {# missade leads}}. Tryck igen för att fortsätta."
+      },
+      "errors": {
+        "generic": "Något gick fel. Inget har ändrats.",
+        "backfillPending": "Dina tidigare leads förbereds fortfarande. Försök igen om några minuter.",
+        "stale": "Den här leaden ändrades av någon annan. Den har uppdaterats; försök igen.",
+        "erased": "Den här leaden har raderats och kan inte längre ändras.",
+        "notMutable": "Den här leaden kan inte ändras i sitt nuvarande tillstånd.",
+        "receiptsNotEnabled": "Leaduppdateringen är inte aktiverad på den här servern än.",
+        "disabled": "Leadhantering är avstängd på den här servern.",
+        "recoveryCoolingDown": "Leads kontrollerades nyss. Försök igen om en minut.",
+        "exportNotReady": "Filen är inte klar eller är inte längre tillgänglig.",
+        "capabilityRefused": "Den här servern uppdateras. Försök igen om några minuter.",
+        "notFound": "Den här leaden hittades inte.",
+        "googleNotConnected": "Anslut först ett Google Ads-konto och ställ sedan in formulären.",
+        "endpointExists": "Det här Google Ads-kontot har redan en adress för leadformulär.",
+        "endpointNotFound": "Adressen för leadformulär hittades inte.",
+        "formsPageNotFound": "Den Facebook-sidan är inte ansluten till den här arbetsytan.",
+        "formNotFound": "Det här leadformuläret hittades inte på sidan.",
+        "formsReconnect": "Meta tillät det inte. Anslut sidan igen med behörigheterna för leadannonser och kontrollera att personen som anslöt den får annonsera för sidan.",
+        "formsTermsNotAccepted": "Sidan har inte godkänt Metas villkor för leadannonser. En sidadministratör måste godkänna dem, försök sedan igen.",
+        "formsRateLimited": "Meta begränsar förfrågningar för den här sidan. Försök igen om några minuter.",
+        "formsUnavailable": "Meta svarade inte. Försök igen.",
+        "formInvalid": "Meta avvisade formuläret som det är ifyllt. Kontrollera frågorna och länken till integritetspolicyn.",
+        "formNameExists": "Det finns redan ett formulär med det här namnet på sidan. Välj ett annat namn eller arkivera det formuläret först.",
+        "formCreateUnconfirmed": "Meta bekräftade inte om formuläret skapades. Uppdatera listan innan du försöker igen.",
+        "testLeadExists": "Det här formuläret har redan en testlead. Meta tillåter en per formulär: ta bort den gamla först.",
+        "testLeadNotFound": "Det är inte en testlead från det här formuläret."
+      },
+      "google": {
+        "title": "Googles leadformulär",
+        "intro": "Leads från dina Google Ads-leadformulär kommer hit av sig själva när Google Ads känner till adressen. Skapa adressen och klistra in den i ditt leadformulär i Google Ads.",
+        "account": "Google Ads-konto: {account}",
+        "create": "Skapa adressen",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Nyckel",
+        "keyOnce": "Kopiera nyckeln nu. Den visas bara den här gången. Tappar du bort den, skapa en ny.",
+        "keyHidden": "Nyckel som slutar på {hint}. Den visas inte igen.",
+        "previousKey": "Den tidigare nyckeln fungerar fortfarande till {time}.",
+        "deleted": "Adressen togs bort",
+        "loadError": {
+          "title": "Adressen kunde inte laddas",
+          "body": "Något gick fel vid läsningen. Inget ändrades."
+        },
+        "steps": {
+          "url": "Öppna ditt leadformulär i Google Ads och välj webhook-alternativet. Klistra in URL:en nedan.",
+          "key": "Klistra in nyckeln i nyckelfältet i samma formulär.",
+          "test": "Tryck på \"Send test data\" i Google Ads. Testleadet visas här."
+        },
+        "status": {
+          "waiting": "Väntar på testdata från Google Ads...",
+          "testReceived": "Testlead mottogs {time}",
+          "testHidden": "Testleads märks som Test och hålls utanför listan och räkningarna.",
+          "lastDelivery": "Senaste leverans från Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Skapa ny nyckel",
+          "title": "Skapa en ny nyckel?",
+          "description": "URL:en är densamma. Klistra in den nya nyckeln i dina formulär i Google Ads. Den gamla nyckeln fungerar i 24 timmar till, så inget lead går förlorat under tiden.",
+          "confirm": "Skapa nyckel"
+        },
+        "delete": {
+          "button": "Ta bort adress",
+          "title": "Ta bort den här adressen?",
+          "description": "Google Ads kan inte längre leverera leads hit. Redan mottagna leads finns kvar. Google sparar sin kopia i 30 dagar och försöker inte igen.",
+          "confirm": "Ta bort adress"
+        }
+      },
+      "forms": {
+        "intro": "Direktformulären för dina anslutna Facebook-sidor. Leads från dem hamnar på fliken Leads.",
+        "refresh": "Uppdatera",
+        "createButton": "Skapa formulär",
+        "noPages": "Anslut en Facebook-sida för att se och skapa dess leadformulär.",
+        "loadError": {
+          "title": "Det gick inte att läsa in formulären",
+          "body": "Kontrollera din anslutning och försök igen."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Skapat {date}",
+        "status": {
+          "active": "Aktivt",
+          "archived": "Arkiverat",
+          "draft": "Utkast",
+          "deleted": "Borttaget"
+        },
+        "archive": {
+          "button": "Arkivera",
+          "title": "Arkivera \"{name}\"?",
+          "description": "Det kan inte längre användas i nya annonser. Dess leads finns kvar. Meta tar inte bort formulär.",
+          "confirm": "Arkivera formulär",
+          "done": "Formuläret arkiverades."
+        },
+        "testLead": {
+          "button": "Skicka en testlead",
+          "sent": "Testlead skickad. Den visas strax under Leads, märkt Test.",
+          "view": "Visa testleads",
+          "exists": {
+            "title": "Det här formuläret har redan en testlead",
+            "description": "Meta tillåter en testlead per formulär. Ta bort den gamla och skicka en ny?",
+            "confirm": "Ta bort och skicka en ny"
+          }
+        },
+        "create": {
+          "title": "Skapa ett leadformulär",
+          "stepQuestions": "Steg 1 av 2: vad vill du fråga?",
+          "stepAfter": "Steg 2 av 2: integritetspolicy och tackmeddelande.",
+          "page": "Sida",
+          "name": "Formulärnamn",
+          "namePlaceholder": "Vårerbjudande",
+          "questionType": {
+            "FULL_NAME": "Fullständigt namn",
+            "FIRST_NAME": "Förnamn",
+            "LAST_NAME": "Efternamn",
+            "EMAIL": "E-post",
+            "PHONE": "Telefonnummer",
+            "CUSTOM": "Din egen fråga"
+          },
+          "customLabel": "Fråga",
+          "customOptions": "Svar att välja mellan (ett per rad, lämna tomt för ett skrivet svar)",
+          "removeQuestion": "Ta bort fråga {number}",
+          "privacyUrl": "Länk till integritetspolicy",
+          "linkText": "Länktext",
+          "defaultLinkText": "Integritetspolicy",
+          "thankYouTitle": "Rubrik för tackmeddelande",
+          "defaultThankYouTitle": "Tack, du är klar.",
+          "thankYouBody": "Tackmeddelande (valfritt)",
+          "next": "Nästa",
+          "back": "Tillbaka",
+          "submit": "Skapa formulär",
+          "done": "Formuläret skapades."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Skickat till annonsnätverket",
+        "notSetUp": "Leadstatus skickas inte någonstans än.",
+        "openConversions": "Ställ in det i Konverteringar",
+        "notAvailable": "{network} kan inte ta emot leadstatus än.",
+        "conversationLead": "En konversationslead rapporteras från Konverteringar, inte från sin status.",
+        "retry": "Försök igen",
+        "retried": "Försöker igen."
+      },
+      "state": {
+        "pending": "Skickas till {network} om en stund",
+        "claimed": "Skickar till {network}",
+        "handedOff": "Hos {network}, väntar på svar",
+        "sent": "Skickat till {network}",
+        "failed": "Kunde inte skicka till {network}",
+        "skipped": "Inte skickat",
+        "expired": "För gammalt för att {network} ska kunna använda det"
+      },
+      "reason": {
+        "noClickId": "Den här leaden kom utan klick-id, så Google kan inte koppla den till en annons.",
+        "tooOld": "Det tog för lång tid och nätverket tar inte längre emot det.",
+        "needsReconnect": "Anslut Google Ads igen och försök på nytt.",
+        "accountChanged": "Google Ads-kontot ändrades efter att den här leaden uppdaterades. Anslut det ursprungliga kontot igen och försök på nytt.",
+        "actionUnavailable": "Konverteringsåtgärden finns inte längre eller kan inte ta emot konverteringar. Återställ den i Google Ads och försök på nytt.",
+        "consentInvalid": "Samtyckesinställningen i Google Ads är ogiltig eller kunde inte läsas för den här leaden. Rätta den i Google Ads-inställningarna (en lead behöver en kontakt om samtycket läses från ett fält) och försök på nytt.",
+        "invalidValue": "Värdet för den här leaden kan inte skickas.",
+        "rejected": "Nätverket avvisade den här konverteringen.",
+        "erased": "Leaden raderades, så inget skickas.",
+        "testLead": "En testlead skickar inget.",
+        "paused": "Utskicket är pausat tills vidare.",
+        "waitingForBudget": "Väntar på nätverkets gräns för förfrågningar. Det fortsätter av sig självt.",
+        "temporaryError": "Ett tillfälligt problem. Det försöks igen av sig självt."
+      },
+      "destinations": {
+        "title": "Leadstatus",
+        "description": "Berätta för annonsnätverket när en lead blir kvalificerad eller konverterad, så att det hittar fler liknande personer. Bara ändringar efter att du sparat skickas, varje steg en gång per lead, och en ändring kan ångras i 60 sekunder.",
+        "account": "Konto {name}",
+        "stageAction": "När en lead är {stage}, skicka till",
+        "doNotSend": "Skicka inte",
+        "save": "Spara",
+        "saved": "Leadstatus sparad.",
+        "unavailable": "Inte tillgängligt än",
+        "noAccount": "Anslut Google Ads för att skicka leadstatus.",
+        "needsSaveAgain": "Det anslutna Google Ads-kontot har ändrats. Spara igen för att skicka nya leadändringar; tidigare väntar på det ursprungliga kontot.",
+        "needs": {
+          "crmDataset": "Kräver Meta CRM-datauppsättningen som tar emot lead-händelser.",
+          "leadManagementScope": "Kräver TikTok-behörigheten Lead Management."
+        },
+        "test": {
+          "button": "Testa {stage}",
+          "ok": "Google godkände kontrollen. En riktig konvertering behandlas senare.",
+          "accountNotReady": "Google Ads-kontot är inte redo att ta emot konverteringar.",
+          "needsReauth": "Anslut Google Ads igen för att fortsätta.",
+          "legacyUploadNotAllowed": "Den här Google Ads-anslutningen kan inte ladda upp konverteringar. Anslut igen i Google Ads-inställningarna.",
+          "consentInvalid": "Samtyckesinställningen i Google Ads är ogiltig.",
+          "rejected": "Google godkände inte kontrollen. Försök igen senare."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Det här nätverket kan inte ta emot leadstatus än.",
+        "accountNotConnected": "Det är inte det anslutna Google Ads-kontot.",
+        "actionNotUsable": "Den konverteringsåtgärden kan inte ta emot konverteringar.",
+        "sameActionForStages": "Kvalificerad och konverterad kräver olika konverteringsåtgärder.",
+        "noClickToTest": "Ingen lead från det här kontot har något klick-id att testa med än."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Delar av Annonser",
+      "search": "Sök på namn eller ID",
+      "caption": "Kampanjer, annonsgrupper och annonser",
+      "filters": {
+        "account": "Annonskonto",
+        "allAccounts": "Alla annonskonton",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Listas inte längre"
+      },
+      "unlistedHint": "Annonsnätverket listar den inte längre sedan vår senaste synkronisering. Den kan ha arkiverats eller tagits bort där.",
+      "cell": {
+        "noneOrNotReported": "Inte angivet, eller inte rapporterat av annonsnätverket vid senaste synkroniseringen.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totalt",
+        "shared": "Delad budget",
+        "sharedBy": "{count, plural, one {Delas med # kampanj} other {Delas med # kampanjer}}",
+        "noEnd": "Inget slutdatum",
+        "until": "Till {date}",
+        "other": "Annat"
+      },
+      "column": {
+        "name": "Namn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Utgiftsgräns",
+        "schedule": "Schema",
+        "bid": "Bud",
+        "review": "Granskning",
+        "lastSynced": "Senast synkroniserad"
+      },
+      "row": {
+        "expand": "Visa innehållet i {name}",
+        "collapse": "Dölj innehållet i {name}",
+        "accessLost": "åtkomst förlorad",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det gick inte att läsa in.",
+        "showMore": "Visa fler ({shown} av {total} {noun})"
+      },
+      "error": {
+        "title": "Listan kunde inte läsas in",
+        "body": "Kontrollera anslutningen och försök igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierar dina annonser",
+        "body": "Den första synkroniseringen av dina annonskonton är inte klar. Kampanjer, annonsgrupper och annonser visas här när den är det."
+      },
+      "empty": {
+        "title": "Inga kampanjer än",
+        "body": "Anslut ett annonskonto så visas dess kampanjer, annonsgrupper och annonser här efter den första synkroniseringen.",
+        "action": "Öppna anslutningar"
+      },
+      "attention": "Vissa annonskonton är inte helt synkroniserade, så listan kan vara gammal eller ofullständig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "När du öppnar en rad visas allt i den, oavsett filtren ovan.",
+      "review": {
+        "approved": "Godkänd",
+        "inReview": "Granskas",
+        "rejected": "Avvisad",
+        "limited": "Godkänd med begränsningar"
+      },
+      "bid": {
+        "lowestCost": "Lägsta kostnad",
+        "bidCap": "Budgräns",
+        "costCap": "Kostnadsgräns",
+        "minRoas": "Lägsta ROAS"
+      },
+      "views": {
+        "trigger": "Vyer",
+        "save": "Spara aktuell vy…",
+        "shared": "Delade vyer",
+        "personal": "Mina vyer",
+        "showMore": "Visa fler ({shown} av {total})",
+        "loadError": "Vyerna kunde inte laddas. Försök igen.",
+        "saved": "Vyn har sparats",
+        "renamed": "Vyn har bytt namn",
+        "updated": "Vyn har uppdaterats med de aktuella inställningarna",
+        "deleted": "Vyn har tagits bort",
+        "ignored": "“{name}” öppnades, men en del gäller inte längre och har justerats: {parts}.",
+        "accountGone": "Annonskontot {account} finns inte längre i listan (frånkopplat, inte valt eller dolt). Inget matchar förrän du ändrar filtret.",
+        "part": {
+          "level": "nivå",
+          "network": "nätverk",
+          "adAccountId": "annonskonto",
+          "status": "status",
+          "q": "sökning",
+          "sort": "sortering",
+          "direction": "sorteringsriktning",
+          "columns": "kolumner"
+        },
+        "columns": {
+          "trigger": "Kolumner",
+          "label": "Visade kolumner"
+        },
+        "dialog": {
+          "saveTitle": "Spara aktuell vy",
+          "editTitle": "Redigera vy",
+          "description": "En vy minns nivån, filtren, sorteringen och kolumnerna du har nu.",
+          "shared": "Dela med alla som kan se Annonser",
+          "sharedHint": "Medlemmar som hanterar annonser kan sedan byta namn på, uppdatera eller ta bort den.",
+          "personalHint": "Bara du ser den här vyn."
+        },
+        "manage": {
+          "open": "Hantera vyer…",
+          "title": "Hantera vyer",
+          "description": "Byt namn på, uppdatera eller ta bort dina vyer och de delade som du får ändra.",
+          "rename": "Redigera",
+          "update": "Använd aktuella inställningar",
+          "readOnly": "Bara medlemmar som hanterar annonser kan ändra den här vyn.",
+          "sharedBadge": "Delad",
+          "personalBadge": "Personlig"
+        },
+        "delete": {
+          "title": "Ta bort “{name}”?",
+          "bodyShared": "Den försvinner för alla som kan se Annonser.",
+          "bodyPersonal": "Vyn tas bort. Listan på skärmen ändras inte."
+        },
+        "errors": {
+          "nameTaken": "Det finns redan en vy med det här namnet i listan.",
+          "manageRequired": "Bara medlemmar som hanterar annonser kan ändra en delad vy.",
+          "changed": "Någon ändrade den här vyn under tiden. Listan har laddats om: kontrollera och försök igen.",
+          "notFound": "Den här vyn finns inte längre.",
+          "generic": "Vyn kunde inte sparas. Försök igen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Varför körs den inte?",
+      "triggerAria": "Varför körs {name} inte?",
+      "title": "Varför körs detta inte?",
+      "loading": "Läser in orsaker",
+      "listLabel": "Orsaker, de viktigaste först",
+      "error": {
+        "title": "Orsakerna kunde inte läsas in",
+        "body": "Något gick fel. Försök igen."
+      },
+      "verdict": {
+        "notDelivering": "Den visas inte. Det här har vi hittat:",
+        "noReasonFound": "Inget vi har sparat stoppar den, så den kan köras. Om den inte gör det, kontrollera i annonshanteraren."
+      },
+      "asOf": "Baserat på den senaste synkroniseringen av ditt annonskonto, {date}. Inget begärs från nätverket nu.",
+      "neverSynced": "Inte synkroniserad än.",
+      "severity": {
+        "blocking": "Stoppar visningen",
+        "warning": "Kan påverka visningen",
+        "info": "Notering"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanj: {name}} other {Kampanj}}",
+        "adSet": "{hasName, select, yes {Annonsuppsättning: {name}} other {Annonsuppsättning}}",
+        "adGroup": "{hasName, select, yes {Annonsgrupp: {name}} other {Annonsgrupp}}",
+        "ad": "{hasName, select, yes {Annons: {name}} other {Annons}}",
+        "account": "{hasName, select, yes {Annonskonto: {name}} other {Annonskonto}}"
+      },
+      "detail": {
+        "notStarted": "Startar {date}",
+        "ended": "Slutade {date}"
+      },
+      "reason": {
+        "deleted": "Borttagen",
+        "archived": "Arkiverad",
+        "unlisted": "Listas inte längre av nätverket",
+        "switchedOff": "Avstängd",
+        "pausedAbove": "Avstängd av en kampanj eller annonsuppsättning ovanför",
+        "childrenOff": "Allt i den är avstängt",
+        "rejected": "Avvisad i granskningen",
+        "inReview": "Under granskning",
+        "partlyApproved": "Endast delvis godkänd",
+        "hasIssues": "Nätverket rapporterar ett problem",
+        "billingInfoMissing": "Faktureringsuppgifter saknas",
+        "accountDisabled": "Annonskontot är inaktiverat",
+        "accountClosed": "Annonskontot är stängt",
+        "accessLost": "Vi har förlorat åtkomsten till annonskontot",
+        "balanceTooLow": "Saldot på annonskontot är för lågt",
+        "notStarted": "Har inte startat än",
+        "ended": "Avslutad",
+        "budgetUsedUp": "Budgeten är slut",
+        "learning": "I inlärningsfasen",
+        "budgetLimited": "Budgeten begränsar hur ofta den visas",
+        "syncStale": "Vår kopia kan vara föråldrad",
+        "noStoredDetail": "Nätverket rapporterar ett tillstånd vi inte kan förklara här"
+      },
+      "action": {
+        "switchOn": "Slå på den igen när du vill att den ska köras.",
+        "fixReview": "Öppna den i annonshanteraren, läs granskningsorsaken, ändra den och skicka den till granskning igen.",
+        "waitReview": "Vänta tills nätverket har slutfört granskningen.",
+        "details": "Öppna den i annonshanteraren för att se vad nätverket rapporterar.",
+        "billing": "Lägg till en betalningsmetod i annonshanteraren.",
+        "account": "Kontakta nätverkets support eller använd ett annat annonskonto.",
+        "balance": "Lägg till pengar på annonskontot.",
+        "reconnect": "Anslut annonskontot igen under Anslutningar.",
+        "schedule": "Ändra schemat i annonshanteraren om den ska köras nu.",
+        "budget": "Höj budgeten eller vänta till nästa period.",
+        "deleted": "Den kan inte köras igen. Skapa en ny om du fortfarande behöver den.",
+        "archived": "Återställ den i annonshanteraren för att köra den igen.",
+        "unlisted": "Kontrollera i annonshanteraren: den kan vara arkiverad eller borttagen.",
+        "learning": "Undvik stora ändringar medan den lär sig.",
+        "sync": "Synkronisera annonskontot igen och titta sedan igen."
+      }
+    },
     "entityChange": {
       "failed": "Begäran misslyckades. Kontrollera anslutningen och försök igen.",
       "menu": {
@@ -3538,84 +3925,6 @@
         "invalidCurrency": "Använd en valutakod med tre bokstäver, till exempel USD.",
         "invalidMaximum": "Ange ett belopp över 0, till exempel 500.",
         "duplicateCurrency": "Varje valuta kan anges en gång."
-      }
-    },
-    "trackingLinks": {
-      "create": "Skapa länk",
-      "note": "För nätverk vi ännu inte kan ansluta: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Inga spårningslänkar än.",
-      "deleted": "Länken raderades",
-      "deleteTitle": "Radera den här länken?",
-      "deleteBody": "Dess kostnadsposter raderas också. Kunder som redan räknats finns kvar i rapporten, utan annonsnamn.",
-      "linkUnavailable": "Den här inkorgen kan inte längre skapa länken (frånkopplad, eller sida, nummer eller botnamn saknas).",
-      "columns": {
-        "ad": "Annons",
-        "network": "Nätverk",
-        "inbox": "Mottagande inkorg",
-        "actions": "Åtgärder"
-      },
-      "actions": {
-        "copy": "Kopiera länk",
-        "costs": "Kostnader",
-        "viewReport": "Visa i Ads-rapporten",
-        "menuAria": "Åtgärder för {name}"
-      },
-      "form": {
-        "title": "Skapa en spårningslänk",
-        "description": "Klistra in länken i din annons för att se vilken annons varje kund skriver från.",
-        "name": "Annonsnamn",
-        "namePlaceholder": "Banner Zalo januari",
-        "campaign": "Kampanjnamn",
-        "network": "Annonsnätverk",
-        "inbox": "Mottagande inkorg",
-        "inboxPlaceholder": "Välj en inkorg",
-        "noInbox": "Ingen inkorg kan bära en spårningslänk än. Anslut först en Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- eller Zalo-inkorg.",
-        "noTelegramInbox": "Telegram Ads kan bara länka till en Telegram-bot. Anslut en Telegram-inkorg först.",
-        "greeting": "Hälsning",
-        "greetingHint": "Fylls i automatiskt i kundens Zalo-chattruta när de öppnar länken. Högst {max} tecken.",
-        "greetingPreview": "Förhandsgranskning av länken"
-      },
-      "ready": {
-        "title": "Länken är klar",
-        "paste": "Klistra in den här länken i annonsen:",
-        "counted": "Kunder som trycker på länken och sedan skickar ett meddelande räknas för den här annonsen.",
-        "visibleRef": "Kundens meddelanderuta visar \"/ref-…\". Kunden måste skicka det oförändrat.",
-        "telegramBot": "Telegram Ads måste länka till en Telegram-bot.",
-        "done": "Klar"
-      },
-      "cost": {
-        "title": "Ange kostnad",
-        "from": "Från datum",
-        "to": "Till datum",
-        "amount": "Belopp",
-        "currency": "Valuta",
-        "hint": "Beloppet delas jämnt över de valda dagarna, med resten på sista dagen.",
-        "saved": "Kostnaden sparades"
-      },
-      "costs": {
-        "title": "Kostnader",
-        "empty": "Ingen kostnad angiven än.",
-        "range": "{from} till {to}",
-        "deleted": "Kostnadsposten raderades",
-        "deleteTitle": "Radera den här kostnadsposten?",
-        "deleteBody": "Kostnaden för de här dagarna tas bort från rapporten."
-      },
-      "errors": {
-        "channelUnsupported": "Den här kanalen kan inte bära en spårningslänk.",
-        "nameTaken": "En annan länk har redan det här namnet.",
-        "limit": "Gränsen för spårningslänkar är nådd.",
-        "invalidDates": "Datumen är ogiltiga: slutdatumet får inte vara före startdatumet.",
-        "invalidAmount": "Beloppet är ogiltigt.",
-        "overlap": "En kostnadspost täcker redan några av de här dagarna.",
-        "currencyMismatch": "Den här länkens kostnad är i en annan valuta. Använd samma valuta.",
-        "generic": "Något gick fel. Försök igen.",
-        "telegramNeedsBot": "Telegram Ads kan bara länka till en Telegram-bot. Välj en Telegram-inkorg.",
-        "invalidDate": "Ange ett giltigt datum.",
-        "greetingNeedsZalo": "Bara en länk till en Zalo-inkorg har en hälsning."
-      },
-      "edit": {
-        "title": "Redigera spårningslänk",
-        "saved": "Länken sparades"
       }
     },
     "attention": {
@@ -11077,6 +11386,19 @@
         "any": "Valfritt inlägg",
         "selected": "Specifika inlägg",
         "publishedFromPosts": "Endast inlägg som publicerats från Inlägg"
+      },
+      "leadReceived": "Lead mottagen",
+      "leadReceivedFilters": {
+        "network": "Nätverk",
+        "anyNetwork": "Alla nätverk",
+        "meta": "Meta",
+        "conversation": "Konversation som gjorts till en lead",
+        "form": "Leadformulär-ID",
+        "anyForm": "Alla formulär",
+        "formHint": "Endast leads från det här formuläret. Lämna tomt för alla formulär.",
+        "adAccount": "Annonskonto-ID",
+        "anyAdAccount": "Alla annonskonton",
+        "adAccountHint": "Endast leads från en annons i det här kontot. En annons vars konto inte är känt än matchar inte. Utlöses bara för leads som är kopplade till en kontakt."
       }
     },
     "day": "Dag",
@@ -11201,28 +11523,6 @@
     "targetConnectedHere": "Redan anslutet till den här arbetsytan",
     "targetConnectedElsewhere": "Redan kopplat till en annan arbetsyta",
     "targetUnavailable": "Det här kontot kan inte anslutas"
-  },
-  "connectLinkBundlePage": {
-    "title": "Anslut dina konton",
-    "description": "Anslut de konton du vill att {workspace} ska använda.",
-    "connect": "Anslut",
-    "connecting": "Ansluter…",
-    "connected": "Ansluten",
-    "addAnother": "Lägg till ett till",
-    "accountsLabel": "Anslutna konton",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (via Facebook)",
-    "nothingToConnectTitle": "Inget att ansluta just nu",
-    "nothingToConnectDescription": "Ingen av kanalerna på den här länken kan anslutas just nu. Fråga personen som skickade länken.",
-    "errorBusy": "För många ansluter via den här länken just nu. Försök igen om några minuter.",
-    "errorRateLimited": "För många försök. Vänta en stund och försök igen.",
-    "errorProviderUnavailable": "Den här kanalen erbjuds inte längre på den här länken.",
-    "errorStartAgain": "Försöket har avslutats. Börja om.",
-    "errorUnavailable": "Den här länken kan inte längre användas. Be personen som skickade den om en ny.",
-    "errorStartFailed": "Vi kunde inte starta anslutningen. Försök igen eller be om en ny länk.",
-    "startAgainTitle": "Börja om",
-    "startAgainDescription": "Den här sidan är föråldrad eller anslutningsförsöket har avslutats. Gå tillbaka till länken för att börja om.",
-    "startAgainButton": "Börja om"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Innehåller AI-funktioner som stöds. Funktioner utan registrerade anrop visar inga data.",
     "statusHint": "Detta är avgiftsstatus, inte uppgiftens resultat. Fastställda avgifter betyder inte att uppgiften lyckades.",
     "reportNotes": "Om rapporten"
+  },
+  "connectLinkBundlePage": {
+    "title": "Anslut dina konton",
+    "description": "Anslut de konton du vill att {workspace} ska använda.",
+    "connect": "Anslut",
+    "connecting": "Ansluter…",
+    "connected": "Ansluten",
+    "addAnother": "Lägg till ett till",
+    "accountsLabel": "Anslutna konton",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (via Facebook)",
+    "nothingToConnectTitle": "Inget att ansluta just nu",
+    "nothingToConnectDescription": "Ingen av kanalerna på den här länken kan anslutas just nu. Fråga personen som skickade länken.",
+    "errorBusy": "För många ansluter via den här länken just nu. Försök igen om några minuter.",
+    "errorRateLimited": "För många försök. Vänta en stund och försök igen.",
+    "errorProviderUnavailable": "Den här kanalen erbjuds inte längre på den här länken.",
+    "errorStartAgain": "Försöket har avslutats. Börja om.",
+    "errorUnavailable": "Den här länken kan inte längre användas. Be personen som skickade den om en ny.",
+    "errorStartFailed": "Vi kunde inte starta anslutningen. Försök igen eller be om en ny länk.",
+    "startAgainTitle": "Börja om",
+    "startAgainDescription": "Den här sidan är föråldrad eller anslutningsförsöket har avslutats. Gå tillbaka till länken för att börja om.",
+    "startAgainButton": "Börja om"
   }
 }

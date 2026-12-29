@@ -9,6 +9,7 @@ import type {
   CartItemEventMetadata,
   ChannelOrderCreatedMetadata,
   IncomingCallMetadata,
+  LeadReceivedEventMetadata,
   OrderEventMetadata,
   PipelineItemEventMetadata,
   PostCommentEventMetadata,
@@ -476,6 +477,24 @@ export const emitPipelineItemEvent = async (
   await emitToAllEmitters(
     "pipelineItem",
     eventType,
+    workspaceId,
+    contactId,
+    metadata,
+    contactInboxId,
+  )
+
+/**
+ * A lead arrived. Only triggers listen: an outbound webhook for leads is a later step, so the
+ * webhook emitter is not asked. Throws when the queue add fails; the caller decides what that
+ * costs (the lead is already stored).
+ */
+export const emitLeadReceived = async (
+  workspaceId: string,
+  contactId: string,
+  metadata: LeadReceivedEventMetadata,
+  contactInboxId?: string,
+) =>
+  await TriggerEventEmitter.leadReceived(
     workspaceId,
     contactId,
     metadata,

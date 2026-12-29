@@ -475,8 +475,8 @@ export type MessengerLiveVideoValue = z.infer<
 // Facebook Lead Ads: a `leadgen` change carries only ids — the worker fetches
 // the lead's answers from the Graph API using the page token.
 export const messengerLeadgenValueSchema = z.object({
-  leadgen_id: z.string(),
-  form_id: z.string(),
+  leadgen_id: z.string().regex(/^\d+$/),
+  form_id: z.string().regex(/^\d+$/),
   page_id: z.string(),
   created_time: z.number().optional(),
   ad_id: z.string().optional(),

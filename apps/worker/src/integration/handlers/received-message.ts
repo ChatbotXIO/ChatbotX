@@ -50,6 +50,7 @@ import {
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import { toContactInfoCaptureTypes } from "@chatbotx.io/business/detect-contact-info"
 import { decodeTrackingLinkRef } from "@chatbotx.io/business/referral"
+import type { Transaction } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   type CommentAutomationType,
@@ -3668,6 +3669,17 @@ const buildExistingContactMatch = async (props: {
   }
 }
 
+/**
+ * Awaited inside the transaction that creates a brand-new contact, after its contact-inbox and
+ * conversation rows and before the transaction commits. Whatever it throws rolls the whole
+ * creation back (and the MAC slot is revoked), so nothing is created and no `contactCreated`
+ * event is published. An existing contact never reaches it.
+ */
+export type NewContactHook = (
+  tx: Transaction,
+  created: { contactId: string; contactInboxId: string },
+) => Promise<void>
+
 export const detectContactAndConversation = async (props: {
   inbox: InboxModel
   incomingContact: IncomingContact
@@ -3681,14 +3693,22 @@ export const detectContactAndConversation = async (props: {
   source: ContactSource
   /** A match the caller already resolved for this identity; skips the lookup. */
   existingContactMatch?: SourceScopedIdentityMatch<ContactInboxWithContact>
+  /** Runs inside the creation transaction of a brand-new contact; see `NewContactHook`. */
+  onNewContact?: NewContactHook
 }): Promise<{
   contactInbox: ContactInboxModel
   contact: ContactModel
   conversation: ConversationModel
   isNewContact: boolean
 }> => {
-  const { incomingContact, incomingMessage, inbox, integrationRow, source } =
-    props
+  const {
+    incomingContact,
+    incomingMessage,
+    inbox,
+    integrationRow,
+    source,
+    onNewContact,
+  } = props
 
   const existingContactMatch =
     props.existingContactMatch ??
@@ -3736,6 +3756,7 @@ export const detectContactAndConversation = async (props: {
       incomingMessage,
       source,
       conversationSourceId,
+      onNewContact,
     })
   } catch (error) {
     // D8: two concurrent first-messages from the same identity can both pass
@@ -3819,6 +3840,7 @@ const createNewContactAndContactInbox = async (props: {
   incomingMessage?: IncomingMessage
   source: ContactSource
   conversationSourceId: string | null
+  onNewContact?: NewContactHook
 }): Promise<{
   contactInbox: ContactInboxModel
   contact: ContactModel
@@ -3832,6 +3854,7 @@ const createNewContactAndContactInbox = async (props: {
     incomingMessage,
     source,
     conversationSourceId,
+    onNewContact,
   } = props
 
   // `referral` belongs on the ContactInbox, never on the Contact row.
@@ -4043,6 +4066,11 @@ const createNewContactAndContactInbox = async (props: {
         channelConversationId: incomingContact.channelConversationId,
         incomingMessage,
         tx,
+      })
+
+      await onNewContact?.(tx, {
+        contactId: newContact.id,
+        contactInboxId: contactInbox.id,
       })
 
       return {

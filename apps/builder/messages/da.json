@@ -4099,209 +4099,6 @@
       "audiences": "Administrer målgrupper og opret lookalike-, website- og engagementmålgrupper.",
       "automationRules": "Sæt annoncer på pause eller ændr budgetter, når et nøgletal overskrider en grænse, og få besked, når en annonce afvises eller løber tør for budget."
     },
-    "campaigns": {
-      "tabsLabel": "Sektioner i Annoncer",
-      "search": "Søg efter navn eller ID",
-      "caption": "Kampagner, annoncesæt og annoncer",
-      "filters": {
-        "account": "Annoncekonto",
-        "allAccounts": "Alle annoncekonti",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "Ikke længere på listen"
-      },
-      "unlistedHint": "Annoncenetværket viser den ikke længere siden vores seneste synkronisering. Den kan være arkiveret eller slettet der.",
-      "cell": {
-        "noneOrNotReported": "Ikke angivet, eller ikke rapporteret af annoncenetværket ved den seneste synkronisering.",
-        "perDay": "{amount} / dag",
-        "total": "{amount} i alt",
-        "shared": "Delt budget",
-        "sharedBy": "{count, plural, one {Delt med # kampagne} other {Delt med # kampagner}}",
-        "noEnd": "Ingen slutdato",
-        "until": "Indtil {date}",
-        "other": "Andet"
-      },
-      "column": {
-        "name": "Navn",
-        "status": "Status",
-        "budget": "Budget",
-        "spendCap": "Forbrugsgrænse",
-        "schedule": "Tidsplan",
-        "bid": "Bud",
-        "review": "Gennemgang",
-        "lastSynced": "Sidst synkroniseret"
-      },
-      "row": {
-        "expand": "Vis indholdet af {name}",
-        "collapse": "Skjul indholdet af {name}",
-        "accessLost": "adgang mistet",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Det kunne ikke indlæses.",
-        "showMore": "Vis flere ({shown} af {total} {noun})"
-      },
-      "error": {
-        "title": "Listen kunne ikke indlæses",
-        "body": "Tjek din forbindelse, og prøv igen."
-      },
-      "firstSync": {
-        "title": "Vi kopierer dine annoncer",
-        "body": "Den første synkronisering af dine annoncekonti er ikke færdig. Kampagner, annoncesæt og annoncer vises her, når den er det."
-      },
-      "empty": {
-        "title": "Ingen kampagner endnu",
-        "body": "Forbind en annoncekonto, så vises dens kampagner, annoncesæt og annoncer her efter den første synkronisering.",
-        "action": "Åbn forbindelser"
-      },
-      "attention": "Nogle annoncekonti er ikke fuldt synkroniseret, så listen kan være gammel eller ufuldstændig.",
-      "attentionLink": "Se synkroniseringsstatus",
-      "insideNote": "Når du åbner en række, vises alt indeni, uanset filtrene ovenfor.",
-      "review": {
-        "approved": "Godkendt",
-        "inReview": "Under gennemgang",
-        "rejected": "Afvist",
-        "limited": "Godkendt med begrænsninger"
-      },
-      "bid": {
-        "lowestCost": "Laveste pris",
-        "bidCap": "Budgrænse",
-        "costCap": "Omkostningsgrænse",
-        "minRoas": "Minimum ROAS"
-      },
-      "views": {
-        "trigger": "Visninger",
-        "save": "Gem den aktuelle visning…",
-        "shared": "Delte visninger",
-        "personal": "Mine visninger",
-        "showMore": "Vis flere ({shown} af {total})",
-        "loadError": "Visningerne kunne ikke indlæses. Prøv igen.",
-        "saved": "Visning gemt",
-        "renamed": "Visning omdøbt",
-        "updated": "Visning opdateret med de aktuelle indstillinger",
-        "deleted": "Visning slettet",
-        "ignored": "“{name}” blev åbnet, men en del gælder ikke længere og er justeret: {parts}.",
-        "accountGone": "Annoncekontoen {account} står ikke længere på listen (frakoblet, ikke valgt eller skjult). Intet matcher, før du ændrer filteret.",
-        "part": {
-          "level": "niveau",
-          "network": "netværk",
-          "adAccountId": "annoncekonto",
-          "status": "status",
-          "q": "søgning",
-          "sort": "sortering",
-          "direction": "sorteringsretning",
-          "columns": "kolonner"
-        },
-        "columns": {
-          "trigger": "Kolonner",
-          "label": "Viste kolonner"
-        },
-        "dialog": {
-          "saveTitle": "Gem den aktuelle visning",
-          "editTitle": "Rediger visning",
-          "description": "En visning husker det niveau, de filtre, den sortering og de kolonner, du har nu.",
-          "shared": "Del med alle, der kan se Annoncer",
-          "sharedHint": "Medlemmer, der administrerer annoncer, kan så omdøbe, opdatere eller slette den.",
-          "personalHint": "Kun du kan se denne visning."
-        },
-        "manage": {
-          "open": "Administrer visninger…",
-          "title": "Administrer visninger",
-          "description": "Omdøb, opdater eller slet dine visninger og de delte, du må ændre.",
-          "rename": "Rediger",
-          "update": "Brug de aktuelle indstillinger",
-          "readOnly": "Kun medlemmer, der administrerer annoncer, kan ændre denne visning.",
-          "sharedBadge": "Delt",
-          "personalBadge": "Personlig"
-        },
-        "delete": {
-          "title": "Slet “{name}”?",
-          "bodyShared": "Den forsvinder for alle, der kan se Annoncer.",
-          "bodyPersonal": "Visningen slettes. Listen på skærmen ændres ikke."
-        },
-        "errors": {
-          "nameTaken": "Der findes allerede en visning med dette navn på listen.",
-          "manageRequired": "Kun medlemmer, der administrerer annoncer, kan ændre en delt visning.",
-          "changed": "Nogen har ændret denne visning i mellemtiden. Listen er indlæst igen: tjek og prøv igen.",
-          "notFound": "Denne visning findes ikke længere.",
-          "generic": "Visningen kunne ikke gemmes. Prøv igen."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Hvorfor kører den ikke?",
-      "triggerAria": "Hvorfor kører {name} ikke?",
-      "title": "Hvorfor kører dette ikke?",
-      "loading": "Indlæser årsager",
-      "listLabel": "Årsager, de vigtigste først",
-      "error": {
-        "title": "Årsagerne kunne ikke indlæses",
-        "body": "Noget gik galt. Prøv igen."
-      },
-      "verdict": {
-        "notDelivering": "Den vises ikke. Det har vi fundet:",
-        "noReasonFound": "Intet, vi har gemt, stopper den, så den kører muligvis. Hvis ikke, så tjek i annoncehåndtering."
-      },
-      "asOf": "Baseret på den seneste synkronisering af din annoncekonto, {date}. Der bliver ikke spurgt netværket om noget nu.",
-      "neverSynced": "Ikke synkroniseret endnu.",
-      "severity": {
-        "blocking": "Stopper visningen",
-        "warning": "Kan påvirke visningen",
-        "info": "Bemærkning"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Kampagne: {name}} other {Kampagne}}",
-        "adSet": "{hasName, select, yes {Annoncesæt: {name}} other {Annoncesæt}}",
-        "adGroup": "{hasName, select, yes {Annoncegruppe: {name}} other {Annoncegruppe}}",
-        "ad": "{hasName, select, yes {Annonce: {name}} other {Annonce}}",
-        "account": "{hasName, select, yes {Annoncekonto: {name}} other {Annoncekonto}}"
-      },
-      "detail": {
-        "notStarted": "Starter {date}",
-        "ended": "Sluttede {date}"
-      },
-      "reason": {
-        "deleted": "Slettet",
-        "archived": "Arkiveret",
-        "unlisted": "Vises ikke længere af netværket",
-        "switchedOff": "Slået fra",
-        "pausedAbove": "Slået fra af en kampagne eller et annoncesæt over den",
-        "childrenOff": "Alt indeni er slået fra",
-        "rejected": "Afvist i gennemgangen",
-        "inReview": "Under gennemgang",
-        "partlyApproved": "Kun delvist godkendt",
-        "hasIssues": "Netværket rapporterer et problem",
-        "billingInfoMissing": "Faktureringsoplysninger mangler",
-        "accountDisabled": "Annoncekontoen er deaktiveret",
-        "accountClosed": "Annoncekontoen er lukket",
-        "accessLost": "Vi har mistet adgangen til annoncekontoen",
-        "balanceTooLow": "Saldoen på annoncekontoen er for lav",
-        "notStarted": "Ikke startet endnu",
-        "ended": "Sluttet",
-        "budgetUsedUp": "Budgettet er brugt op",
-        "learning": "I indlæringsfasen",
-        "budgetLimited": "Budgettet begrænser, hvor ofte den vises",
-        "syncStale": "Vores kopi er muligvis forældet",
-        "noStoredDetail": "Netværket rapporterer en tilstand, vi ikke kan forklare her"
-      },
-      "action": {
-        "switchOn": "Slå den til igen, når du vil have den til at køre.",
-        "fixReview": "Åbn den i annoncehåndtering, læs årsagen til gennemgangen, ret den og send den til gennemgang igen.",
-        "waitReview": "Vent på, at netværket er færdigt med gennemgangen.",
-        "details": "Åbn den i annoncehåndtering for at se, hvad netværket rapporterer.",
-        "billing": "Tilføj en betalingsmetode i annoncehåndtering.",
-        "account": "Kontakt netværkets support, eller brug en anden annoncekonto.",
-        "balance": "Indsæt penge på annoncekontoen.",
-        "reconnect": "Tilslut annoncekontoen igen under Forbindelser.",
-        "schedule": "Ret tidsplanen i annoncehåndtering, hvis den skal køre nu.",
-        "budget": "Hæv budgettet, eller vent til næste periode.",
-        "deleted": "Den kan ikke køre igen. Opret en ny, hvis du stadig har brug for den.",
-        "archived": "Gendan den i annoncehåndtering for at køre den igen.",
-        "unlisted": "Tjek i annoncehåndtering: den kan være arkiveret eller slettet.",
-        "learning": "Undgå store ændringer, mens den lærer.",
-        "sync": "Synkroniser annoncekontoen igen, og se så efter igen."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",
       "adAccountsReconnectBanner": "Adgangen til din Meta-annoncekonto er udløbet eller tilbagekaldt. Forbind Facebook Ads igen for at se annonceapporter.",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {# række er måske ændret, måske ikke: kontroller den i Annoncehåndtering, før du prøver igen.} other {# rækker er måske ændret, måske ikke: kontroller dem i Annoncehåndtering, før du prøver igen.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Opret link",
+      "note": "Til netværk, vi endnu ikke kan forbinde: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Ingen sporingslinks endnu.",
+      "deleted": "Linket er slettet",
+      "deleteTitle": "Slet dette link?",
+      "deleteBody": "Dets omkostningsposter slettes også. Kunder, der allerede er talt med, forbliver i rapporten uden annoncenavn.",
+      "linkUnavailable": "Denne indbakke kan ikke længere lave linket (afbrudt, eller side, nummer eller botnavn mangler).",
+      "columns": {
+        "ad": "Annonce",
+        "network": "Netværk",
+        "inbox": "Modtagende indbakke",
+        "actions": "Handlinger"
+      },
+      "actions": {
+        "copy": "Kopiér link",
+        "costs": "Omkostninger",
+        "viewReport": "Se i Ads-rapporten",
+        "menuAria": "Handlinger for {name}"
+      },
+      "form": {
+        "title": "Opret et sporingslink",
+        "description": "Sæt linket ind i din annonce for at se, hvilken annonce hver kunde skriver fra.",
+        "name": "Annoncenavn",
+        "namePlaceholder": "Banner Zalo januar",
+        "campaign": "Kampagnenavn",
+        "network": "Annoncenetværk",
+        "inbox": "Modtagende indbakke",
+        "inboxPlaceholder": "Vælg en indbakke",
+        "noInbox": "Ingen indbakke kan endnu bære et sporingslink. Forbind først en Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- eller Zalo-indbakke.",
+        "noTelegramInbox": "Telegram Ads kan kun linke til en Telegram-bot. Tilslut først en Telegram-indbakke.",
+        "greeting": "Hilsen",
+        "greetingHint": "Udfyldes automatisk i kundens Zalo-chatfelt, når de åbner linket. Højst {max} tegn.",
+        "greetingPreview": "Forhåndsvisning af link"
+      },
+      "ready": {
+        "title": "Linket er klar",
+        "paste": "Sæt dette link ind i annoncen:",
+        "counted": "Kunder, der trykker på linket og derefter sender en besked, tælles for denne annonce.",
+        "visibleRef": "Kundens beskedfelt viser \"/ref-…\". Kunden skal sende det uændret.",
+        "telegramBot": "Telegram Ads skal linke til en Telegram-bot.",
+        "done": "Færdig"
+      },
+      "cost": {
+        "title": "Indtast omkostning",
+        "from": "Fra dato",
+        "to": "Til dato",
+        "amount": "Beløb",
+        "currency": "Valuta",
+        "hint": "Beløbet fordeles ligeligt over de valgte dage, og resten lægges på sidste dag.",
+        "saved": "Omkostning gemt"
+      },
+      "costs": {
+        "title": "Omkostninger",
+        "empty": "Ingen omkostning indtastet endnu.",
+        "range": "{from} til {to}",
+        "deleted": "Omkostningspost slettet",
+        "deleteTitle": "Slet denne omkostningspost?",
+        "deleteBody": "Omkostningen for disse dage fjernes fra rapporten."
+      },
+      "errors": {
+        "channelUnsupported": "Denne kanal kan ikke bære et sporingslink.",
+        "nameTaken": "Et andet link har allerede dette navn.",
+        "limit": "Grænsen for sporingslinks er nået.",
+        "invalidDates": "Datoerne er ugyldige: slutdatoen må ikke ligge før startdatoen.",
+        "invalidAmount": "Beløbet er ugyldigt.",
+        "overlap": "En omkostningspost dækker allerede nogle af disse dage.",
+        "currencyMismatch": "Dette links omkostning er i en anden valuta. Brug samme valuta.",
+        "generic": "Noget gik galt. Prøv igen.",
+        "telegramNeedsBot": "Telegram Ads kan kun linke til en Telegram-bot. Vælg en Telegram-indbakke.",
+        "invalidDate": "Angiv en gyldig dato.",
+        "greetingNeedsZalo": "Kun et link til en Zalo-indbakke har en hilsen."
+      },
+      "edit": {
+        "title": "Rediger sporingslink",
+        "saved": "Link gemt"
+      }
+    },
+    "leads": {
+      "retry": "Prøv igen",
+      "tabs": {
+        "aria": "Afsnit om leads",
+        "leads": "Leads",
+        "automations": "Automatiseringer",
+        "google": "Googles leadformularer",
+        "forms": "Formularer"
+      },
+      "filters": {
+        "network": "Netværk",
+        "anyNetwork": "Alle netværk",
+        "status": "Status",
+        "anyStatus": "Alle statusser",
+        "form": "ID for leadformular",
+        "formPlaceholder": "Alle formularer",
+        "from": "Indsendt fra",
+        "to": "Indsendt til",
+        "clear": "Ryd filtre",
+        "test": "Kun test-leads"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Samtale",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Ny",
+        "inProgress": "I gang",
+        "qualified": "Kvalificeret",
+        "converted": "Konverteret",
+        "lost": "Tabt"
+      },
+      "state": {
+        "received": "Venter på at blive læst",
+        "processing": "Bliver læst",
+        "partial": "Nogle svar er ikke anvendt endnu",
+        "failed": "Kunne ikke læses",
+        "quarantined": "Afventer bekræftelse",
+        "legacy": "Modtaget før lead-opdateringen"
+      },
+      "row": {
+        "conversationLead": "Lead fra samtale",
+        "formLead": "Lead fra formular",
+        "test": "Test",
+        "recovered": "Gendannet",
+        "erased": "Slettet",
+        "noAd": "Ingen annonceoplysninger",
+        "timePending": "Tidspunktet er ikke læst endnu",
+        "statusAria": "Leadets status"
+      },
+      "list": {
+        "empty": "Ingen leads endnu.",
+        "noMatch": "Ingen leads matcher disse filtre.",
+        "loadMore": "Indlæs flere",
+        "loadingMore": "Indlæser..."
+      },
+      "loadError": {
+        "title": "Leads kunne ikke indlæses",
+        "body": "Noget gik galt under læsningen af dine leads. Intet blev ændret."
+      },
+      "backfillPending": {
+        "title": "Leads bliver klargjort",
+        "body": "Dine tidligere leads bliver stadig klargjort til denne liste. Prøv igen om nogle minutter."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Hvor leadet kom fra, dets status og hvad personen svarede.",
+        "loadError": "Leadet kunne ikke indlæses.",
+        "network": "Netværk",
+        "form": "Formular",
+        "ad": "Annonce",
+        "campaign": "Kampagne",
+        "contact": "Kontakt-ID",
+        "noContact": "Ikke knyttet til en kontakt",
+        "failureReason": "Læsningen af dette lead kunne ikke gennemføres: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Dette lead kan ikke ændres: det blev modtaget før lead-opdateringen eller afventer bekræftelse.",
+        "value": "Værdi",
+        "currency": "Valuta",
+        "valueInvalid": "Indtast et tal som 1250000.50 og en valuta på tre bogstaver som VND, eller lad begge felter være tomme.",
+        "valueChanged": "Værdi opdateret",
+        "saveValue": "Gem værdi",
+        "valueSaved": "Værdi gemt",
+        "answers": "Svar",
+        "noAnswers": "Der blev ikke gemt nogen svar for dette lead.",
+        "erasedNote": "Dette lead er slettet. Svarene er væk.",
+        "history": "Statushistorik"
+      },
+      "erase": {
+        "button": "Slet lead",
+        "title": "Slet dette lead?",
+        "description": "Personens svar fjernes for altid, og leadet gemmes ikke igen, hvis netværket sender det igen. Dette kan ikke fortrydes.",
+        "confirm": "Slet",
+        "done": "Lead slettet"
+      },
+      "export": {
+        "button": "Download CSV",
+        "preparing": "Forbereder...",
+        "download": "Download fil",
+        "failed": "Filen kunne ikke forberedes. Prøv igen.",
+        "invalidated": "Et lead blev slettet, mens filen blev lavet, så den blev kasseret. Prøv igen.",
+        "expired": "Filen er ikke længere tilgængelig. Forbered den igen."
+      },
+      "recover": {
+        "button": "Tjek for missede leads",
+        "checking": "Tjekker...",
+        "done": "Tjekkede {pages, plural, one {# side} other {# sider}}. Fandt {found, plural, one {# misset lead} other {# missede leads}}.",
+        "partial": "Har indtil videre tjekket {pages, plural, one {# side} other {# sider}} og fundet {found, plural, one {# misset lead} other {# missede leads}}. Tryk igen for at fortsætte."
+      },
+      "errors": {
+        "generic": "Noget gik galt. Intet blev ændret.",
+        "backfillPending": "Dine tidligere leads bliver stadig klargjort. Prøv igen om nogle minutter.",
+        "stale": "Dette lead blev ændret af en anden. Det er blevet opdateret; prøv igen.",
+        "erased": "Dette lead er slettet og kan ikke længere ændres.",
+        "notMutable": "Dette lead kan ikke ændres i sin nuværende tilstand.",
+        "receiptsNotEnabled": "Lead-opdateringen er endnu ikke slået til på denne server.",
+        "disabled": "Behandling af leads er slået fra på denne server.",
+        "recoveryCoolingDown": "Leads blev tjekket for et øjeblik siden. Prøv igen om et minut.",
+        "exportNotReady": "Filen er ikke klar eller er ikke længere tilgængelig.",
+        "capabilityRefused": "Denne server opdateres. Prøv igen om nogle minutter.",
+        "notFound": "Dette lead blev ikke fundet.",
+        "googleNotConnected": "Tilslut først en Google Ads-konto, og opsæt derefter formularerne.",
+        "endpointExists": "Denne Google Ads-konto har allerede en adresse til leadformularer.",
+        "endpointNotFound": "Adressen til leadformularer blev ikke fundet.",
+        "formsPageNotFound": "Den Facebook-side er ikke forbundet til dette arbejdsområde.",
+        "formNotFound": "Denne leadformular blev ikke fundet på siden.",
+        "formsReconnect": "Meta tillod det ikke. Forbind siden igen med tilladelserne til leadannoncer, og sørg for, at den person, der forbandt den, må annoncere for siden.",
+        "formsTermsNotAccepted": "Siden har ikke accepteret Metas vilkår for leadannoncer. En sideadministrator skal acceptere dem, og så kan du prøve igen.",
+        "formsRateLimited": "Meta begrænser forespørgsler for denne side. Prøv igen om nogle minutter.",
+        "formsUnavailable": "Meta svarede ikke. Prøv igen.",
+        "formInvalid": "Meta afviste formularen, som den er udfyldt. Tjek spørgsmålene og linket til privatlivspolitikken.",
+        "formNameExists": "Der findes allerede en formular med dette navn på siden. Vælg et andet navn, eller arkivér først den formular.",
+        "formCreateUnconfirmed": "Meta bekræftede ikke, om formularen blev oprettet. Opdater listen, før du prøver igen.",
+        "testLeadExists": "Denne formular har allerede en test-lead. Meta tillader én pr. formular: slet den gamle først.",
+        "testLeadNotFound": "Det er ikke en test-lead fra denne formular."
+      },
+      "google": {
+        "title": "Googles leadformularer",
+        "intro": "Leads fra dine Google Ads-leadformularer ankommer her af sig selv, når Google Ads kender denne adresse. Opret adressen, og indsæt den i din leadformular i Google Ads.",
+        "account": "Google Ads-konto: {account}",
+        "create": "Opret adressen",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Nøgle",
+        "keyOnce": "Kopiér nøglen nu. Den vises kun denne ene gang. Mister du den, så opret en ny.",
+        "keyHidden": "Nøgle der ender på {hint}. Den vises ikke igen.",
+        "previousKey": "Den tidligere nøgle virker stadig indtil {time}.",
+        "deleted": "Adressen er slettet",
+        "loadError": {
+          "title": "Adressen kunne ikke indlæses",
+          "body": "Noget gik galt under læsningen. Intet blev ændret."
+        },
+        "steps": {
+          "url": "Åbn din leadformular i Google Ads, og vælg webhook-indstillingen. Indsæt URL'en nedenfor.",
+          "key": "Indsæt nøglen i nøglefeltet i samme formular.",
+          "test": "Tryk på \"Send test data\" i Google Ads. Testleadet vises her."
+        },
+        "status": {
+          "waiting": "Venter på testdata fra Google Ads...",
+          "testReceived": "Testlead modtaget {time}",
+          "testHidden": "Testleads er markeret som Test og holdes uden for listen og optællingerne.",
+          "lastDelivery": "Seneste levering fra Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Opret ny nøgle",
+          "title": "Opret en ny nøgle?",
+          "description": "URL'en forbliver den samme. Indsæt den nye nøgle i dine formularer i Google Ads. Den gamle nøgle virker i 24 timer endnu, så intet lead går tabt imens.",
+          "confirm": "Opret nøgle"
+        },
+        "delete": {
+          "button": "Slet adresse",
+          "title": "Slet denne adresse?",
+          "description": "Google Ads kan ikke længere levere leads hertil. Allerede modtagne leads bliver. Google gemmer sin kopi i 30 dage og prøver ikke igen.",
+          "confirm": "Slet adresse"
+        }
+      },
+      "forms": {
+        "intro": "De øjeblikkelige formularer fra dine forbundne Facebook-sider. Leads fra dem kommer ind under fanen Leads.",
+        "refresh": "Opdater",
+        "createButton": "Opret formular",
+        "noPages": "Forbind en Facebook-side for at se og oprette dens leadformularer.",
+        "loadError": {
+          "title": "Formularerne kunne ikke indlæses",
+          "body": "Tjek din forbindelse, og prøv igen."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Oprettet {date}",
+        "status": {
+          "active": "Aktiv",
+          "archived": "Arkiveret",
+          "draft": "Kladde",
+          "deleted": "Slettet"
+        },
+        "archive": {
+          "button": "Arkivér",
+          "title": "Arkivér \"{name}\"?",
+          "description": "Den kan ikke længere bruges i nye annoncer. Dens leads bevares. Meta sletter ikke formularer.",
+          "confirm": "Arkivér formular",
+          "done": "Formular arkiveret."
+        },
+        "testLead": {
+          "button": "Send en test-lead",
+          "sent": "Test-lead sendt. Den vises om et øjeblik under Leads med mærket Test.",
+          "view": "Se test-leads",
+          "exists": {
+            "title": "Denne formular har allerede en test-lead",
+            "description": "Meta tillader én test-lead pr. formular. Slet den gamle og send en ny?",
+            "confirm": "Slet og send en ny"
+          }
+        },
+        "create": {
+          "title": "Opret en leadformular",
+          "stepQuestions": "Trin 1 af 2: hvad vil du spørge om?",
+          "stepAfter": "Trin 2 af 2: privatlivspolitik og tak-besked.",
+          "page": "Side",
+          "name": "Formularnavn",
+          "namePlaceholder": "Forårstilbud",
+          "questionType": {
+            "FULL_NAME": "Fulde navn",
+            "FIRST_NAME": "Fornavn",
+            "LAST_NAME": "Efternavn",
+            "EMAIL": "E-mail",
+            "PHONE": "Telefonnummer",
+            "CUSTOM": "Dit eget spørgsmål"
+          },
+          "customLabel": "Spørgsmål",
+          "customOptions": "Svar at vælge imellem (ét pr. linje, lad stå tomt for et skrevet svar)",
+          "removeQuestion": "Fjern spørgsmål {number}",
+          "privacyUrl": "Link til privatlivspolitik",
+          "linkText": "Linktekst",
+          "defaultLinkText": "Privatlivspolitik",
+          "thankYouTitle": "Titel på tak-besked",
+          "defaultThankYouTitle": "Tak, du er klar.",
+          "thankYouBody": "Tak-besked (valgfri)",
+          "next": "Næste",
+          "back": "Tilbage",
+          "submit": "Opret formular",
+          "done": "Formular oprettet."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Sendt til annoncenetværket",
+        "notSetUp": "Leadstatus sendes ikke nogen steder endnu.",
+        "openConversions": "Sæt det op i Konverteringer",
+        "notAvailable": "{network} kan endnu ikke modtage leadstatus.",
+        "conversationLead": "Et samtalelead rapporteres fra Konverteringer, ikke fra sin status.",
+        "retry": "Prøv igen",
+        "retried": "Prøver igen."
+      },
+      "state": {
+        "pending": "Sendes til {network} om lidt",
+        "claimed": "Sender til {network}",
+        "handedOff": "Hos {network}, venter på svar",
+        "sent": "Sendt til {network}",
+        "failed": "Kunne ikke sende til {network}",
+        "skipped": "Ikke sendt",
+        "expired": "For gammelt til at {network} kan bruge det"
+      },
+      "reason": {
+        "noClickId": "Dette lead kom uden klik-id, så Google kan ikke koble det til en annonce.",
+        "tooOld": "Det tog for lang tid, og netværket accepterer det ikke længere.",
+        "needsReconnect": "Tilslut Google Ads igen, og prøv igen.",
+        "accountChanged": "Google Ads-kontoen er ændret, efter dette lead blev opdateret. Tilslut den oprindelige konto igen, og prøv igen.",
+        "actionUnavailable": "Konverteringshandlingen findes ikke mere eller kan ikke modtage konverteringer. Gendan den i Google Ads, og prøv igen.",
+        "consentInvalid": "Samtykkeindstillingen i Google Ads er ugyldig, eller den kunne ikke læses for dette lead. Ret den i Google Ads-indstillingerne (et lead skal have en kontakt, hvis samtykket læses fra et felt), og prøv igen.",
+        "invalidValue": "Værdien af dette lead kan ikke sendes.",
+        "rejected": "Netværket afviste denne konvertering.",
+        "erased": "Leadet er slettet, så der sendes intet.",
+        "testLead": "Et testlead sender ikke noget.",
+        "paused": "Afsendelse er sat på pause for nu.",
+        "waitingForBudget": "Venter på netværkets anmodningsgrænse. Det fortsætter af sig selv.",
+        "temporaryError": "Et midlertidigt problem. Det prøves igen af sig selv."
+      },
+      "destinations": {
+        "title": "Leadstatus",
+        "description": "Fortæl annoncenetværket, når et lead bliver kvalificeret eller konverteret, så det finder flere lignende personer. Kun ændringer efter gemning sendes, hver fase sendes én gang pr. lead, og en ændring kan fortrydes i 60 sekunder.",
+        "account": "Konto {name}",
+        "stageAction": "Når et lead er {stage}, send til",
+        "doNotSend": "Send ikke",
+        "save": "Gem",
+        "saved": "Leadstatus gemt.",
+        "unavailable": "Endnu ikke tilgængelig",
+        "noAccount": "Tilslut Google Ads for at sende leadstatus.",
+        "needsSaveAgain": "Den tilsluttede Google Ads-konto er ændret. Gem igen for at sende nye leadændringer; tidligere venter på den oprindelige konto.",
+        "needs": {
+          "crmDataset": "Kræver Meta CRM-datasættet, der modtager leadhændelser.",
+          "leadManagementScope": "Kræver TikTok-tilladelsen Lead Management."
+        },
+        "test": {
+          "button": "Test {stage}",
+          "ok": "Google har accepteret kontrollen. En rigtig konvertering behandles senere.",
+          "accountNotReady": "Google Ads-kontoen er ikke klar til at modtage konverteringer.",
+          "needsReauth": "Tilslut Google Ads igen for at fortsætte.",
+          "legacyUploadNotAllowed": "Denne Google Ads-forbindelse kan ikke uploade konverteringer. Tilslut igen i Google Ads-indstillingerne.",
+          "consentInvalid": "Samtykkeindstillingen i Google Ads er ugyldig.",
+          "rejected": "Google accepterede ikke kontrollen. Prøv igen senere."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Dette netværk kan endnu ikke modtage leadstatus.",
+        "accountNotConnected": "Det er ikke den tilsluttede Google Ads-konto.",
+        "actionNotUsable": "Den konverteringshandling kan ikke modtage konverteringer.",
+        "sameActionForStages": "Kvalificeret og konverteret kræver forskellige konverteringshandlinger.",
+        "noClickToTest": "Ingen leads fra denne konto har endnu et klik-id at teste med."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Sektioner i Annoncer",
+      "search": "Søg efter navn eller ID",
+      "caption": "Kampagner, annoncesæt og annoncer",
+      "filters": {
+        "account": "Annoncekonto",
+        "allAccounts": "Alle annoncekonti",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Ikke længere på listen"
+      },
+      "unlistedHint": "Annoncenetværket viser den ikke længere siden vores seneste synkronisering. Den kan være arkiveret eller slettet der.",
+      "cell": {
+        "noneOrNotReported": "Ikke angivet, eller ikke rapporteret af annoncenetværket ved den seneste synkronisering.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} i alt",
+        "shared": "Delt budget",
+        "sharedBy": "{count, plural, one {Delt med # kampagne} other {Delt med # kampagner}}",
+        "noEnd": "Ingen slutdato",
+        "until": "Indtil {date}",
+        "other": "Andet"
+      },
+      "column": {
+        "name": "Navn",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Forbrugsgrænse",
+        "schedule": "Tidsplan",
+        "bid": "Bud",
+        "review": "Gennemgang",
+        "lastSynced": "Sidst synkroniseret"
+      },
+      "row": {
+        "expand": "Vis indholdet af {name}",
+        "collapse": "Skjul indholdet af {name}",
+        "accessLost": "adgang mistet",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Det kunne ikke indlæses.",
+        "showMore": "Vis flere ({shown} af {total} {noun})"
+      },
+      "error": {
+        "title": "Listen kunne ikke indlæses",
+        "body": "Tjek din forbindelse, og prøv igen."
+      },
+      "firstSync": {
+        "title": "Vi kopierer dine annoncer",
+        "body": "Den første synkronisering af dine annoncekonti er ikke færdig. Kampagner, annoncesæt og annoncer vises her, når den er det."
+      },
+      "empty": {
+        "title": "Ingen kampagner endnu",
+        "body": "Forbind en annoncekonto, så vises dens kampagner, annoncesæt og annoncer her efter den første synkronisering.",
+        "action": "Åbn forbindelser"
+      },
+      "attention": "Nogle annoncekonti er ikke fuldt synkroniseret, så listen kan være gammel eller ufuldstændig.",
+      "attentionLink": "Se synkroniseringsstatus",
+      "insideNote": "Når du åbner en række, vises alt indeni, uanset filtrene ovenfor.",
+      "review": {
+        "approved": "Godkendt",
+        "inReview": "Under gennemgang",
+        "rejected": "Afvist",
+        "limited": "Godkendt med begrænsninger"
+      },
+      "bid": {
+        "lowestCost": "Laveste pris",
+        "bidCap": "Budgrænse",
+        "costCap": "Omkostningsgrænse",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Visninger",
+        "save": "Gem den aktuelle visning…",
+        "shared": "Delte visninger",
+        "personal": "Mine visninger",
+        "showMore": "Vis flere ({shown} af {total})",
+        "loadError": "Visningerne kunne ikke indlæses. Prøv igen.",
+        "saved": "Visning gemt",
+        "renamed": "Visning omdøbt",
+        "updated": "Visning opdateret med de aktuelle indstillinger",
+        "deleted": "Visning slettet",
+        "ignored": "“{name}” blev åbnet, men en del gælder ikke længere og er justeret: {parts}.",
+        "accountGone": "Annoncekontoen {account} står ikke længere på listen (frakoblet, ikke valgt eller skjult). Intet matcher, før du ændrer filteret.",
+        "part": {
+          "level": "niveau",
+          "network": "netværk",
+          "adAccountId": "annoncekonto",
+          "status": "status",
+          "q": "søgning",
+          "sort": "sortering",
+          "direction": "sorteringsretning",
+          "columns": "kolonner"
+        },
+        "columns": {
+          "trigger": "Kolonner",
+          "label": "Viste kolonner"
+        },
+        "dialog": {
+          "saveTitle": "Gem den aktuelle visning",
+          "editTitle": "Rediger visning",
+          "description": "En visning husker det niveau, de filtre, den sortering og de kolonner, du har nu.",
+          "shared": "Del med alle, der kan se Annoncer",
+          "sharedHint": "Medlemmer, der administrerer annoncer, kan så omdøbe, opdatere eller slette den.",
+          "personalHint": "Kun du kan se denne visning."
+        },
+        "manage": {
+          "open": "Administrer visninger…",
+          "title": "Administrer visninger",
+          "description": "Omdøb, opdater eller slet dine visninger og de delte, du må ændre.",
+          "rename": "Rediger",
+          "update": "Brug de aktuelle indstillinger",
+          "readOnly": "Kun medlemmer, der administrerer annoncer, kan ændre denne visning.",
+          "sharedBadge": "Delt",
+          "personalBadge": "Personlig"
+        },
+        "delete": {
+          "title": "Slet “{name}”?",
+          "bodyShared": "Den forsvinder for alle, der kan se Annoncer.",
+          "bodyPersonal": "Visningen slettes. Listen på skærmen ændres ikke."
+        },
+        "errors": {
+          "nameTaken": "Der findes allerede en visning med dette navn på listen.",
+          "manageRequired": "Kun medlemmer, der administrerer annoncer, kan ændre en delt visning.",
+          "changed": "Nogen har ændret denne visning i mellemtiden. Listen er indlæst igen: tjek og prøv igen.",
+          "notFound": "Denne visning findes ikke længere.",
+          "generic": "Visningen kunne ikke gemmes. Prøv igen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Hvorfor kører den ikke?",
+      "triggerAria": "Hvorfor kører {name} ikke?",
+      "title": "Hvorfor kører dette ikke?",
+      "loading": "Indlæser årsager",
+      "listLabel": "Årsager, de vigtigste først",
+      "error": {
+        "title": "Årsagerne kunne ikke indlæses",
+        "body": "Noget gik galt. Prøv igen."
+      },
+      "verdict": {
+        "notDelivering": "Den vises ikke. Det har vi fundet:",
+        "noReasonFound": "Intet, vi har gemt, stopper den, så den kører muligvis. Hvis ikke, så tjek i annoncehåndtering."
+      },
+      "asOf": "Baseret på den seneste synkronisering af din annoncekonto, {date}. Der bliver ikke spurgt netværket om noget nu.",
+      "neverSynced": "Ikke synkroniseret endnu.",
+      "severity": {
+        "blocking": "Stopper visningen",
+        "warning": "Kan påvirke visningen",
+        "info": "Bemærkning"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampagne: {name}} other {Kampagne}}",
+        "adSet": "{hasName, select, yes {Annoncesæt: {name}} other {Annoncesæt}}",
+        "adGroup": "{hasName, select, yes {Annoncegruppe: {name}} other {Annoncegruppe}}",
+        "ad": "{hasName, select, yes {Annonce: {name}} other {Annonce}}",
+        "account": "{hasName, select, yes {Annoncekonto: {name}} other {Annoncekonto}}"
+      },
+      "detail": {
+        "notStarted": "Starter {date}",
+        "ended": "Sluttede {date}"
+      },
+      "reason": {
+        "deleted": "Slettet",
+        "archived": "Arkiveret",
+        "unlisted": "Vises ikke længere af netværket",
+        "switchedOff": "Slået fra",
+        "pausedAbove": "Slået fra af en kampagne eller et annoncesæt over den",
+        "childrenOff": "Alt indeni er slået fra",
+        "rejected": "Afvist i gennemgangen",
+        "inReview": "Under gennemgang",
+        "partlyApproved": "Kun delvist godkendt",
+        "hasIssues": "Netværket rapporterer et problem",
+        "billingInfoMissing": "Faktureringsoplysninger mangler",
+        "accountDisabled": "Annoncekontoen er deaktiveret",
+        "accountClosed": "Annoncekontoen er lukket",
+        "accessLost": "Vi har mistet adgangen til annoncekontoen",
+        "balanceTooLow": "Saldoen på annoncekontoen er for lav",
+        "notStarted": "Ikke startet endnu",
+        "ended": "Sluttet",
+        "budgetUsedUp": "Budgettet er brugt op",
+        "learning": "I indlæringsfasen",
+        "budgetLimited": "Budgettet begrænser, hvor ofte den vises",
+        "syncStale": "Vores kopi er muligvis forældet",
+        "noStoredDetail": "Netværket rapporterer en tilstand, vi ikke kan forklare her"
+      },
+      "action": {
+        "switchOn": "Slå den til igen, når du vil have den til at køre.",
+        "fixReview": "Åbn den i annoncehåndtering, læs årsagen til gennemgangen, ret den og send den til gennemgang igen.",
+        "waitReview": "Vent på, at netværket er færdigt med gennemgangen.",
+        "details": "Åbn den i annoncehåndtering for at se, hvad netværket rapporterer.",
+        "billing": "Tilføj en betalingsmetode i annoncehåndtering.",
+        "account": "Kontakt netværkets support, eller brug en anden annoncekonto.",
+        "balance": "Indsæt penge på annoncekontoen.",
+        "reconnect": "Tilslut annoncekontoen igen under Forbindelser.",
+        "schedule": "Ret tidsplanen i annoncehåndtering, hvis den skal køre nu.",
+        "budget": "Hæv budgettet, eller vent til næste periode.",
+        "deleted": "Den kan ikke køre igen. Opret en ny, hvis du stadig har brug for den.",
+        "archived": "Gendan den i annoncehåndtering for at køre den igen.",
+        "unlisted": "Tjek i annoncehåndtering: den kan være arkiveret eller slettet.",
+        "learning": "Undgå store ændringer, mens den lærer.",
+        "sync": "Synkroniser annoncekontoen igen, og se så efter igen."
+      }
+    },
     "entityChange": {
       "failed": "Anmodningen mislykkedes. Tjek din forbindelse, og prøv igen.",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "Brug en valutakode på tre bogstaver, f.eks. USD.",
         "invalidMaximum": "Angiv et beløb over 0, f.eks. 500.",
         "duplicateCurrency": "Hver valuta kan kun stå på listen én gang."
-      }
-    },
-    "trackingLinks": {
-      "create": "Opret link",
-      "note": "Til netværk, vi endnu ikke kan forbinde: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Ingen sporingslinks endnu.",
-      "deleted": "Linket er slettet",
-      "deleteTitle": "Slet dette link?",
-      "deleteBody": "Dets omkostningsposter slettes også. Kunder, der allerede er talt med, forbliver i rapporten uden annoncenavn.",
-      "linkUnavailable": "Denne indbakke kan ikke længere lave linket (afbrudt, eller side, nummer eller botnavn mangler).",
-      "columns": {
-        "ad": "Annonce",
-        "network": "Netværk",
-        "inbox": "Modtagende indbakke",
-        "actions": "Handlinger"
-      },
-      "actions": {
-        "copy": "Kopiér link",
-        "costs": "Omkostninger",
-        "viewReport": "Se i Ads-rapporten",
-        "menuAria": "Handlinger for {name}"
-      },
-      "form": {
-        "title": "Opret et sporingslink",
-        "description": "Sæt linket ind i din annonce for at se, hvilken annonce hver kunde skriver fra.",
-        "name": "Annoncenavn",
-        "namePlaceholder": "Banner Zalo januar",
-        "campaign": "Kampagnenavn",
-        "network": "Annoncenetværk",
-        "inbox": "Modtagende indbakke",
-        "inboxPlaceholder": "Vælg en indbakke",
-        "noInbox": "Ingen indbakke kan endnu bære et sporingslink. Forbind først en Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- eller Zalo-indbakke.",
-        "noTelegramInbox": "Telegram Ads kan kun linke til en Telegram-bot. Tilslut først en Telegram-indbakke.",
-        "greeting": "Hilsen",
-        "greetingHint": "Udfyldes automatisk i kundens Zalo-chatfelt, når de åbner linket. Højst {max} tegn.",
-        "greetingPreview": "Forhåndsvisning af link"
-      },
-      "ready": {
-        "title": "Linket er klar",
-        "paste": "Sæt dette link ind i annoncen:",
-        "counted": "Kunder, der trykker på linket og derefter sender en besked, tælles for denne annonce.",
-        "visibleRef": "Kundens beskedfelt viser \"/ref-…\". Kunden skal sende det uændret.",
-        "telegramBot": "Telegram Ads skal linke til en Telegram-bot.",
-        "done": "Færdig"
-      },
-      "cost": {
-        "title": "Indtast omkostning",
-        "from": "Fra dato",
-        "to": "Til dato",
-        "amount": "Beløb",
-        "currency": "Valuta",
-        "hint": "Beløbet fordeles ligeligt over de valgte dage, og resten lægges på sidste dag.",
-        "saved": "Omkostning gemt"
-      },
-      "costs": {
-        "title": "Omkostninger",
-        "empty": "Ingen omkostning indtastet endnu.",
-        "range": "{from} til {to}",
-        "deleted": "Omkostningspost slettet",
-        "deleteTitle": "Slet denne omkostningspost?",
-        "deleteBody": "Omkostningen for disse dage fjernes fra rapporten."
-      },
-      "errors": {
-        "channelUnsupported": "Denne kanal kan ikke bære et sporingslink.",
-        "nameTaken": "Et andet link har allerede dette navn.",
-        "limit": "Grænsen for sporingslinks er nået.",
-        "invalidDates": "Datoerne er ugyldige: slutdatoen må ikke ligge før startdatoen.",
-        "invalidAmount": "Beløbet er ugyldigt.",
-        "overlap": "En omkostningspost dækker allerede nogle af disse dage.",
-        "currencyMismatch": "Dette links omkostning er i en anden valuta. Brug samme valuta.",
-        "generic": "Noget gik galt. Prøv igen.",
-        "telegramNeedsBot": "Telegram Ads kan kun linke til en Telegram-bot. Vælg en Telegram-indbakke.",
-        "invalidDate": "Angiv en gyldig dato.",
-        "greetingNeedsZalo": "Kun et link til en Zalo-indbakke har en hilsen."
-      },
-      "edit": {
-        "title": "Rediger sporingslink",
-        "saved": "Link gemt"
       }
     },
     "attention": {
@@ -8847,6 +9156,19 @@
         "any": "Ethvert opslag",
         "selected": "Bestemte opslag",
         "publishedFromPosts": "Kun opslag udgivet fra Opslag"
+      },
+      "leadReceived": "Lead modtaget",
+      "leadReceivedFilters": {
+        "network": "Netværk",
+        "anyNetwork": "Alle netværk",
+        "meta": "Meta",
+        "conversation": "Samtale gjort til et lead",
+        "form": "ID for leadformular",
+        "anyForm": "Alle formularer",
+        "formHint": "Kun leads fra denne formular. Lad feltet være tomt for alle formularer.",
+        "adAccount": "ID for annoncekonto",
+        "anyAdAccount": "Alle annoncekonti",
+        "adAccountHint": "Kun leads fra en annonce på denne konto. En annonce, hvis konto endnu ikke er kendt, matcher ikke. Udløses kun for leads, der er knyttet til en kontakt."
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "Allerede forbundet til dette arbejdsområde",
     "targetConnectedElsewhere": "Allerede knyttet til et andet arbejdsområde",
     "targetUnavailable": "Denne konto kan ikke forbindes"
-  },
-  "connectLinkBundlePage": {
-    "title": "Forbind dine konti",
-    "description": "Forbind de konti, du vil have {workspace} til at bruge.",
-    "connect": "Forbind",
-    "connecting": "Forbinder…",
-    "connected": "Forbundet",
-    "addAnother": "Tilføj en til",
-    "accountsLabel": "Forbundne konti",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (via Facebook)",
-    "nothingToConnectTitle": "Intet at forbinde lige nu",
-    "nothingToConnectDescription": "Ingen af kanalerne på dette link kan forbindes lige nu. Spørg den, der sendte dig linket.",
-    "errorBusy": "For mange forbinder via dette link lige nu. Prøv igen om nogle minutter.",
-    "errorRateLimited": "For mange forsøg. Vent et øjeblik, og prøv igen.",
-    "errorProviderUnavailable": "Denne kanal tilbydes ikke længere på dette link.",
-    "errorStartAgain": "Forsøget er afsluttet. Start forfra.",
-    "errorUnavailable": "Dette link kan ikke bruges mere. Bed den, der sendte det, om et nyt.",
-    "errorStartFailed": "Vi kunne ikke starte forbindelsen. Prøv igen, eller bed om et nyt link.",
-    "startAgainTitle": "Start forfra",
-    "startAgainDescription": "Denne side er forældet, eller forbindelsesforsøget er afsluttet. Gå tilbage til linket for at starte forfra.",
-    "startAgainButton": "Start forfra"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Omfatter understøttede AI-funktioner. Funktioner uden registrerede kald viser ingen data.",
     "statusHint": "Dette er gebyrstatus, ikke opgavens resultat. Afsluttede gebyrer betyder ikke, at opgaven lykkedes.",
     "reportNotes": "Om denne rapport"
+  },
+  "connectLinkBundlePage": {
+    "title": "Forbind dine konti",
+    "description": "Forbind de konti, du vil have {workspace} til at bruge.",
+    "connect": "Forbind",
+    "connecting": "Forbinder…",
+    "connected": "Forbundet",
+    "addAnother": "Tilføj en til",
+    "accountsLabel": "Forbundne konti",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (via Facebook)",
+    "nothingToConnectTitle": "Intet at forbinde lige nu",
+    "nothingToConnectDescription": "Ingen af kanalerne på dette link kan forbindes lige nu. Spørg den, der sendte dig linket.",
+    "errorBusy": "For mange forbinder via dette link lige nu. Prøv igen om nogle minutter.",
+    "errorRateLimited": "For mange forsøg. Vent et øjeblik, og prøv igen.",
+    "errorProviderUnavailable": "Denne kanal tilbydes ikke længere på dette link.",
+    "errorStartAgain": "Forsøget er afsluttet. Start forfra.",
+    "errorUnavailable": "Dette link kan ikke bruges mere. Bed den, der sendte det, om et nyt.",
+    "errorStartFailed": "Vi kunne ikke starte forbindelsen. Prøv igen, eller bed om et nyt link.",
+    "startAgainTitle": "Start forfra",
+    "startAgainDescription": "Denne side er forældet, eller forbindelsesforsøget er afsluttet. Gå tilbage til linket for at starte forfra.",
+    "startAgainButton": "Start forfra"
   }
 }

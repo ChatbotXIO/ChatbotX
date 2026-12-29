@@ -5085,209 +5085,6 @@
       "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
       "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
     },
-    "campaigns": {
-      "tabsLabel": "Ads sections",
-      "search": "Search by name or ID",
-      "caption": "Campaigns, ad sets and ads",
-      "filters": {
-        "account": "Ad account",
-        "allAccounts": "All ad accounts",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "No longer listed"
-      },
-      "unlistedHint": "The ad network no longer lists this, as of our last sync. It may have been archived or deleted there.",
-      "cell": {
-        "noneOrNotReported": "None set, or the ad network did not report it in the last sync.",
-        "perDay": "{amount} / day",
-        "total": "{amount} total",
-        "shared": "Shared budget",
-        "sharedBy": "{count, plural, one {Shared by # campaign} other {Shared by # campaigns}}",
-        "noEnd": "No end date",
-        "until": "Until {date}",
-        "other": "Other"
-      },
-      "column": {
-        "name": "Name",
-        "status": "Status",
-        "budget": "Budget",
-        "spendCap": "Spend cap",
-        "schedule": "Schedule",
-        "bid": "Bid",
-        "review": "Review",
-        "lastSynced": "Last synced"
-      },
-      "row": {
-        "expand": "Show what is inside {name}",
-        "collapse": "Hide what is inside {name}",
-        "accessLost": "access lost",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "This could not be loaded.",
-        "showMore": "Show more ({shown} of {total} {noun})"
-      },
-      "error": {
-        "title": "The list could not be loaded",
-        "body": "Check your connection and try again."
-      },
-      "firstSync": {
-        "title": "We are copying your ads",
-        "body": "The first sync of your ad accounts has not finished. Campaigns, ad sets and ads appear here when it does."
-      },
-      "empty": {
-        "title": "No campaigns yet",
-        "body": "Connect an ad account and its campaigns, ad sets and ads appear here after the first sync.",
-        "action": "Open connections"
-      },
-      "attention": "Some ad accounts are not fully synced, so this list may be old or incomplete.",
-      "attentionLink": "See sync status",
-      "insideNote": "Opening a row lists everything inside it, whatever the filters above.",
-      "review": {
-        "approved": "Approved",
-        "inReview": "In review",
-        "rejected": "Rejected",
-        "limited": "Approved with limits"
-      },
-      "bid": {
-        "lowestCost": "Lowest cost",
-        "bidCap": "Bid cap",
-        "costCap": "Cost cap",
-        "minRoas": "Minimum ROAS"
-      },
-      "views": {
-        "trigger": "Views",
-        "save": "Save current view…",
-        "shared": "Shared views",
-        "personal": "My views",
-        "showMore": "Show more ({shown} of {total})",
-        "loadError": "Could not load the views. Try again.",
-        "saved": "View saved",
-        "renamed": "View renamed",
-        "updated": "View updated with the current settings",
-        "deleted": "View deleted",
-        "ignored": "“{name}” opened, but part of it no longer applies and was adjusted: {parts}.",
-        "accountGone": "The ad account {account} is not listed any more (disconnected, not selected or hidden). Nothing matches it until you change the filter.",
-        "part": {
-          "level": "level",
-          "network": "network",
-          "adAccountId": "ad account",
-          "status": "status",
-          "q": "search",
-          "sort": "sort",
-          "direction": "sort direction",
-          "columns": "columns"
-        },
-        "columns": {
-          "trigger": "Columns",
-          "label": "Columns shown"
-        },
-        "dialog": {
-          "saveTitle": "Save current view",
-          "editTitle": "Edit view",
-          "description": "A view remembers the level, filters, sort and columns you have now.",
-          "shared": "Share with everyone who can see Ads",
-          "sharedHint": "Members who manage ads can then rename, update or delete it.",
-          "personalHint": "Only you will see this view."
-        },
-        "manage": {
-          "open": "Manage views…",
-          "title": "Manage views",
-          "description": "Rename, update or delete your views and the shared ones you may change.",
-          "rename": "Edit",
-          "update": "Use current settings",
-          "readOnly": "Only members who manage ads can change this view.",
-          "sharedBadge": "Shared",
-          "personalBadge": "Personal"
-        },
-        "delete": {
-          "title": "Delete “{name}”?",
-          "bodyShared": "It will disappear for everyone who can see Ads.",
-          "bodyPersonal": "The view will be deleted. The list on screen stays as it is."
-        },
-        "errors": {
-          "nameTaken": "A view with this name already exists in that list.",
-          "manageRequired": "Only members who manage ads can change a shared view.",
-          "changed": "Someone changed this view in the meantime. The list was reloaded: check it and try again.",
-          "notFound": "This view no longer exists.",
-          "generic": "The view could not be saved. Try again."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Why not running?",
-      "triggerAria": "Why is {name} not running?",
-      "title": "Why isn't this running?",
-      "loading": "Loading the reasons",
-      "listLabel": "Reasons, most important first",
-      "error": {
-        "title": "The reasons could not be loaded",
-        "body": "Something went wrong. Try again."
-      },
-      "verdict": {
-        "notDelivering": "It is not delivering. Here is what we found:",
-        "noReasonFound": "Nothing we have stored stops it, so it may be running. If it is not, check it in the ads manager."
-      },
-      "asOf": "Based on the last sync of your ad account, {date}. Nothing is requested from the network now.",
-      "neverSynced": "This has not been synced yet.",
-      "severity": {
-        "blocking": "Stops delivery",
-        "warning": "May affect delivery",
-        "info": "Note"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Campaign: {name}} other {Campaign}}",
-        "adSet": "{hasName, select, yes {Ad set: {name}} other {Ad set}}",
-        "adGroup": "{hasName, select, yes {Ad group: {name}} other {Ad group}}",
-        "ad": "{hasName, select, yes {Ad: {name}} other {Ad}}",
-        "account": "{hasName, select, yes {Ad account: {name}} other {Ad account}}"
-      },
-      "detail": {
-        "notStarted": "Starts {date}",
-        "ended": "Ended {date}"
-      },
-      "reason": {
-        "deleted": "Deleted",
-        "archived": "Archived",
-        "unlisted": "No longer listed by the network",
-        "switchedOff": "Switched off",
-        "pausedAbove": "Switched off by a campaign or ad set above it",
-        "childrenOff": "Everything inside it is switched off",
-        "rejected": "Rejected in review",
-        "inReview": "In review",
-        "partlyApproved": "Only partly approved",
-        "hasIssues": "The network reports a problem",
-        "billingInfoMissing": "Billing information is missing",
-        "accountDisabled": "The ad account is disabled",
-        "accountClosed": "The ad account is closed",
-        "accessLost": "We lost access to the ad account",
-        "balanceTooLow": "The ad account balance is too low",
-        "notStarted": "Not started yet",
-        "ended": "Ended",
-        "budgetUsedUp": "The budget is used up",
-        "learning": "In its learning phase",
-        "budgetLimited": "The budget limits how often it shows",
-        "syncStale": "Our copy may be out of date",
-        "noStoredDetail": "The network reports a state we cannot explain here"
-      },
-      "action": {
-        "switchOn": "Switch it back on when you want it to run.",
-        "fixReview": "Open it in the ads manager, read the review reason, change it and send it for review again.",
-        "waitReview": "Wait for the network to finish the review.",
-        "details": "Open it in the ads manager to see what the network reports.",
-        "billing": "Add a payment method in the ads manager.",
-        "account": "Contact the network's support, or use another ad account.",
-        "balance": "Add funds to the ad account.",
-        "reconnect": "Reconnect the ad account in Connections.",
-        "schedule": "Change the schedule in the ads manager if it should run now.",
-        "budget": "Raise the budget, or wait for the next period.",
-        "deleted": "It cannot run again. Create a new one if you still need it.",
-        "archived": "Restore it in the ads manager to run it again.",
-        "unlisted": "Check it in the ads manager: it may be archived or deleted.",
-        "learning": "Avoid big changes while it learns.",
-        "sync": "Sync the ad account again, then look again."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",
       "adAccountsReconnectBanner": "Access to your Meta ad account has expired or been revoked. Reconnect Facebook Ads to keep seeing ad reports.",
@@ -6082,6 +5879,596 @@
         "unverified": "{count, plural, one {# row may or may not have changed: check it in Ads Manager before trying again.} other {# rows may or may not have changed: check them in Ads Manager before trying again.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Create link",
+      "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "No tracking links yet.",
+      "deleted": "Link deleted",
+      "deleteTitle": "Delete this link?",
+      "deleteBody": "Its cost entries are deleted too. Customers already counted stay in the report, without an ad name.",
+      "linkUnavailable": "This inbox can no longer build the link (it is disconnected, or its page, number or bot name is missing).",
+      "columns": {
+        "ad": "Ad",
+        "network": "Network",
+        "inbox": "Receiving inbox",
+        "actions": "Actions"
+      },
+      "actions": {
+        "copy": "Copy link",
+        "costs": "Costs",
+        "viewReport": "View in Ads report",
+        "menuAria": "Actions for {name}"
+      },
+      "form": {
+        "title": "Create a tracking link",
+        "description": "Paste the link into your ad to see which ad each customer messages from.",
+        "name": "Ad name",
+        "namePlaceholder": "Banner Zalo January",
+        "campaign": "Campaign name",
+        "network": "Ad network",
+        "inbox": "Receiving inbox",
+        "inboxPlaceholder": "Select an inbox",
+        "noInbox": "No inbox can carry a tracking link yet. Connect a Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo inbox first.",
+        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first.",
+        "greeting": "Greeting",
+        "greetingHint": "Filled in automatically in the customer's Zalo chat box when they open the link. At most {max} characters.",
+        "greetingPreview": "Link preview"
+      },
+      "ready": {
+        "title": "Link ready",
+        "paste": "Paste this link into the ad:",
+        "counted": "Customers who tap the link and then send a message are counted for this ad.",
+        "visibleRef": "The customer's message box will show \"/ref-…\". They must send it unchanged.",
+        "telegramBot": "Telegram Ads must link to a Telegram bot.",
+        "done": "Done"
+      },
+      "cost": {
+        "title": "Enter cost",
+        "from": "From date",
+        "to": "To date",
+        "amount": "Amount",
+        "currency": "Currency",
+        "hint": "The amount is split evenly over the chosen days, with the remainder on the last day.",
+        "saved": "Cost saved"
+      },
+      "costs": {
+        "title": "Costs",
+        "empty": "No cost entered yet.",
+        "range": "{from} to {to}",
+        "deleted": "Cost entry deleted",
+        "deleteTitle": "Delete this cost entry?",
+        "deleteBody": "The cost of these days is removed from the report."
+      },
+      "errors": {
+        "channelUnsupported": "This channel cannot carry a tracking link.",
+        "nameTaken": "Another link already has this name.",
+        "limit": "You have reached the limit of tracking links.",
+        "invalidDates": "The dates are not valid: the end date must not be before the start date.",
+        "invalidAmount": "The amount is not valid.",
+        "overlap": "A cost entry already covers some of these days.",
+        "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
+        "generic": "Something went wrong. Try again.",
+        "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
+        "invalidDate": "Enter a valid date.",
+        "greetingNeedsZalo": "Only a link to a Zalo inbox has a greeting."
+      },
+      "edit": {
+        "title": "Edit tracking link",
+        "saved": "Link saved"
+      }
+    },
+    "leads": {
+      "retry": "Try again",
+      "tabs": {
+        "aria": "Leads sections",
+        "leads": "Leads",
+        "automations": "Automations",
+        "google": "Google lead forms",
+        "forms": "Forms"
+      },
+      "filters": {
+        "network": "Network",
+        "anyNetwork": "Any network",
+        "status": "Status",
+        "anyStatus": "Any status",
+        "form": "Lead form ID",
+        "formPlaceholder": "Any form",
+        "from": "Submitted from",
+        "to": "Submitted until",
+        "clear": "Clear filters",
+        "test": "Test leads only"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversation",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "New",
+        "inProgress": "In progress",
+        "qualified": "Qualified",
+        "converted": "Converted",
+        "lost": "Lost"
+      },
+      "state": {
+        "received": "Waiting to be read",
+        "processing": "Being read",
+        "partial": "Some answers not applied yet",
+        "failed": "Could not be read",
+        "quarantined": "Awaiting verification",
+        "legacy": "Received before the lead update"
+      },
+      "row": {
+        "conversationLead": "Conversation lead",
+        "formLead": "Form lead",
+        "test": "Test",
+        "recovered": "Recovered",
+        "erased": "Erased",
+        "noAd": "No ad information",
+        "timePending": "Time not read yet",
+        "statusAria": "Lead status"
+      },
+      "list": {
+        "empty": "No leads yet.",
+        "noMatch": "No leads match these filters.",
+        "loadMore": "Load more",
+        "loadingMore": "Loading..."
+      },
+      "loadError": {
+        "title": "Leads could not be loaded",
+        "body": "Something went wrong while reading your leads. Nothing was changed."
+      },
+      "backfillPending": {
+        "title": "Leads are being prepared",
+        "body": "Your earlier leads are still being prepared for this list. Try again in a few minutes."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Where the lead came from, its status and what the person answered.",
+        "loadError": "The lead could not be loaded.",
+        "network": "Network",
+        "form": "Form",
+        "ad": "Ad",
+        "campaign": "Campaign",
+        "contact": "Contact ID",
+        "noContact": "Not linked to a contact",
+        "failureReason": "Could not finish reading this lead: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "This lead cannot be changed: it was received before the lead update or is awaiting verification.",
+        "value": "Value",
+        "currency": "Currency",
+        "valueInvalid": "Enter a number such as 1250000.50 and a three-letter currency such as VND, or leave both empty.",
+        "valueChanged": "Value updated",
+        "saveValue": "Save value",
+        "valueSaved": "Value saved",
+        "answers": "Answers",
+        "noAnswers": "No answers were stored for this lead.",
+        "erasedNote": "This lead was erased. Its answers are gone.",
+        "history": "Status history"
+      },
+      "erase": {
+        "button": "Erase lead",
+        "title": "Erase this lead?",
+        "description": "The person's answers are removed for good and the lead will not be stored again if the network sends it again. This cannot be undone.",
+        "confirm": "Erase",
+        "done": "Lead erased"
+      },
+      "export": {
+        "button": "Download CSV",
+        "preparing": "Preparing...",
+        "download": "Download file",
+        "failed": "The file could not be prepared. Try again.",
+        "invalidated": "A lead was erased while the file was being made, so it was discarded. Try again.",
+        "expired": "The file is no longer available. Prepare it again."
+      },
+      "recover": {
+        "button": "Check for missed leads",
+        "checking": "Checking...",
+        "done": "Checked {pages, plural, one {# page} other {# pages}}. Found {found, plural, one {# missed lead} other {# missed leads}}.",
+        "partial": "Checked {pages, plural, one {# page} other {# pages}} so far and found {found, plural, one {# missed lead} other {# missed leads}}. Press again to continue."
+      },
+      "errors": {
+        "generic": "Something went wrong. Nothing was changed.",
+        "backfillPending": "Your earlier leads are still being prepared. Try again in a few minutes.",
+        "stale": "This lead was changed by someone else. It was refreshed; try again.",
+        "erased": "This lead was erased and can no longer be changed.",
+        "notMutable": "This lead cannot be changed in its current state.",
+        "receiptsNotEnabled": "The lead update is not switched on for this server yet.",
+        "disabled": "Lead processing is switched off on this server.",
+        "recoveryCoolingDown": "Leads were checked a moment ago. Try again in a minute.",
+        "exportNotReady": "The file is not ready, or is no longer available.",
+        "capabilityRefused": "This server is being updated. Try again in a few minutes.",
+        "notFound": "This lead was not found.",
+        "googleNotConnected": "Connect a Google Ads account first, then set up lead forms.",
+        "endpointExists": "This Google Ads account already has a lead form address.",
+        "endpointNotFound": "This lead form address was not found.",
+        "formsPageNotFound": "That Facebook Page is not connected to this workspace.",
+        "formNotFound": "This lead form was not found on the Page.",
+        "formsReconnect": "Meta did not allow this. Reconnect the Page with the lead ads permissions, and make sure the person who connected it can advertise for the Page.",
+        "formsTermsNotAccepted": "The Page has not accepted Meta's lead ads terms. A Page admin must accept them, then try again.",
+        "formsRateLimited": "Meta is limiting requests for this Page. Try again in a few minutes.",
+        "formsUnavailable": "Meta did not answer. Try again.",
+        "formInvalid": "Meta refused the form as filled in. Check the questions and the privacy policy link.",
+        "formNameExists": "A form with this name already exists on the Page. Choose another name or archive that form first.",
+        "formCreateUnconfirmed": "Meta did not confirm whether this was made. Refresh the list before trying again.",
+        "testLeadExists": "This form already has a test lead. Meta allows one per form: delete the old one first.",
+        "testLeadNotFound": "That is not a test lead of this form."
+      },
+      "google": {
+        "title": "Google lead forms",
+        "intro": "Leads from your Google Ads lead forms arrive here by themselves once Google Ads knows this address. Make the address, then paste it into your lead form in Google Ads.",
+        "account": "Google Ads account: {account}",
+        "create": "Make the address",
+        "urlLabel": "Webhook URL",
+        "keyLabel": "Key",
+        "keyOnce": "Copy the key now. It is shown only this once. If you lose it, make a new key.",
+        "keyHidden": "Key ending in {hint}. It is not shown again.",
+        "previousKey": "The previous key still works until {time}.",
+        "deleted": "Address deleted",
+        "loadError": {
+          "title": "The address could not be loaded",
+          "body": "Something went wrong while reading it. Nothing was changed."
+        },
+        "steps": {
+          "url": "In Google Ads, open your lead form and choose the webhook option. Paste the URL below.",
+          "key": "Paste the key into the key field of the same form.",
+          "test": "Press \"Send test data\" in Google Ads. The test lead shows up here."
+        },
+        "status": {
+          "waiting": "Waiting for test data from Google Ads...",
+          "testReceived": "Test lead received on {time}",
+          "testHidden": "Test leads are marked Test and are kept out of the lead list and counts.",
+          "lastDelivery": "Last delivery from Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Make a new key",
+          "title": "Make a new key?",
+          "description": "The URL stays the same. Paste the new key into your lead forms in Google Ads. The old key keeps working for 24 hours, so no lead is lost meanwhile.",
+          "confirm": "Make new key"
+        },
+        "delete": {
+          "button": "Delete address",
+          "title": "Delete this address?",
+          "description": "Google Ads can no longer deliver leads here. Leads already received stay. Google keeps its copy of a lead for 30 days and does not try again.",
+          "confirm": "Delete address"
+        }
+      },
+      "forms": {
+        "intro": "The instant forms of your connected Facebook Pages. Leads from them arrive in the Leads tab.",
+        "refresh": "Refresh",
+        "createButton": "Create form",
+        "noPages": "Connect a Facebook Page to see and make its lead forms.",
+        "loadError": {
+          "title": "Could not load the forms",
+          "body": "Check your connection and try again."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Created {date}",
+        "status": {
+          "active": "Active",
+          "archived": "Archived",
+          "draft": "Draft",
+          "deleted": "Deleted"
+        },
+        "archive": {
+          "button": "Archive",
+          "title": "Archive \"{name}\"?",
+          "description": "It can no longer be used in new ads. Its leads stay. Meta does not delete forms.",
+          "confirm": "Archive form",
+          "done": "Form archived."
+        },
+        "testLead": {
+          "button": "Send a test lead",
+          "sent": "Test lead sent. It shows in Leads in a moment, tagged Test.",
+          "view": "See test leads",
+          "exists": {
+            "title": "This form already has a test lead",
+            "description": "Meta allows one test lead per form. Delete the old one and send a new one?",
+            "confirm": "Delete and send a new one"
+          }
+        },
+        "create": {
+          "title": "Create a lead form",
+          "stepQuestions": "Step 1 of 2: what do you want to ask?",
+          "stepAfter": "Step 2 of 2: privacy policy and thank-you message.",
+          "page": "Page",
+          "name": "Form name",
+          "namePlaceholder": "Spring offer",
+          "questionType": {
+            "FULL_NAME": "Full name",
+            "FIRST_NAME": "First name",
+            "LAST_NAME": "Last name",
+            "EMAIL": "Email",
+            "PHONE": "Phone number",
+            "CUSTOM": "Your own question"
+          },
+          "customLabel": "Question",
+          "customOptions": "Answers to choose from (one per line, leave empty for a typed answer)",
+          "removeQuestion": "Remove question {number}",
+          "privacyUrl": "Privacy policy link",
+          "linkText": "Link text",
+          "defaultLinkText": "Privacy policy",
+          "thankYouTitle": "Thank-you title",
+          "defaultThankYouTitle": "Thanks, you're all set.",
+          "thankYouBody": "Thank-you message (optional)",
+          "next": "Next",
+          "back": "Back",
+          "submit": "Create form",
+          "done": "Form created."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Sent to the network",
+        "notSetUp": "Lead status is not sent anywhere yet.",
+        "openConversions": "Set it up in Conversions",
+        "notAvailable": "{network} cannot receive lead status yet.",
+        "conversationLead": "A conversation lead is reported from Conversions, not from its status.",
+        "retry": "Try again",
+        "retried": "Trying again."
+      },
+      "state": {
+        "pending": "Will be sent to {network} in a moment",
+        "claimed": "Sending to {network}",
+        "handedOff": "With {network}, waiting for its answer",
+        "sent": "Sent to {network}",
+        "failed": "Could not send to {network}",
+        "skipped": "Not sent",
+        "expired": "Too old for {network} to use"
+      },
+      "reason": {
+        "noClickId": "This lead came without a click id, so Google cannot match it to an ad.",
+        "tooOld": "It took too long, and the network no longer accepts it.",
+        "needsReconnect": "Reconnect Google Ads, then try again.",
+        "accountChanged": "The Google Ads account changed after this lead was updated. Reconnect the original account, then try again.",
+        "actionUnavailable": "The conversion action is gone or cannot receive conversions. Restore it in Google Ads, then try again.",
+        "consentInvalid": "The Google Ads consent setting is not valid, or it could not be read for this lead. Fix it in the Google Ads settings (a lead needs a contact for a consent read from a field), then try again.",
+        "invalidValue": "The value of this lead cannot be sent.",
+        "rejected": "The network refused this conversion.",
+        "erased": "The lead was erased, so nothing is sent.",
+        "testLead": "A test lead sends nothing.",
+        "paused": "Sending is paused for now.",
+        "waitingForBudget": "Waiting for the network's request limit. It will go on its own.",
+        "temporaryError": "A temporary problem. It will try again by itself."
+      },
+      "destinations": {
+        "title": "Lead status",
+        "description": "Tell the ad network when a lead becomes qualified or converted, so it finds more people like them. Only changes made after saving are sent, each stage is sent once per lead, and a change can be undone for 60 seconds.",
+        "account": "Account {name}",
+        "stageAction": "When a lead is {stage}, send to",
+        "doNotSend": "Do not send",
+        "save": "Save",
+        "saved": "Lead status saved.",
+        "unavailable": "Not available yet",
+        "noAccount": "Connect Google Ads to send lead status.",
+        "needsSaveAgain": "The connected Google Ads account changed. Save again to send new lead changes; earlier ones wait for the original account.",
+        "needs": {
+          "crmDataset": "Needs the Meta CRM dataset that takes lead events.",
+          "leadManagementScope": "Needs the TikTok Lead Management permission."
+        },
+        "test": {
+          "button": "Test {stage}",
+          "ok": "Google accepted the check. A real conversion is processed later.",
+          "accountNotReady": "The Google Ads account is not ready to receive conversions.",
+          "needsReauth": "Reconnect Google Ads to continue.",
+          "legacyUploadNotAllowed": "This Google Ads connection cannot upload conversions. Reconnect it from Google Ads settings.",
+          "consentInvalid": "The Google Ads consent setting is not valid.",
+          "rejected": "Google did not accept the check. Try again later."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "This network cannot receive lead status yet.",
+        "accountNotConnected": "That is not the connected Google Ads account.",
+        "actionNotUsable": "That conversion action cannot receive conversions.",
+        "sameActionForStages": "Qualified and converted need different conversion actions.",
+        "noClickToTest": "No lead of this account has a click id to test with yet."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Ads sections",
+      "search": "Search by name or ID",
+      "caption": "Campaigns, ad sets and ads",
+      "filters": {
+        "account": "Ad account",
+        "allAccounts": "All ad accounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "No longer listed"
+      },
+      "unlistedHint": "The ad network no longer lists this, as of our last sync. It may have been archived or deleted there.",
+      "cell": {
+        "noneOrNotReported": "None set, or the ad network did not report it in the last sync.",
+        "perDay": "{amount} / day",
+        "total": "{amount} total",
+        "shared": "Shared budget",
+        "sharedBy": "{count, plural, one {Shared by # campaign} other {Shared by # campaigns}}",
+        "noEnd": "No end date",
+        "until": "Until {date}",
+        "other": "Other"
+      },
+      "column": {
+        "name": "Name",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Spend cap",
+        "schedule": "Schedule",
+        "bid": "Bid",
+        "review": "Review",
+        "lastSynced": "Last synced"
+      },
+      "row": {
+        "expand": "Show what is inside {name}",
+        "collapse": "Hide what is inside {name}",
+        "accessLost": "access lost",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "This could not be loaded.",
+        "showMore": "Show more ({shown} of {total} {noun})"
+      },
+      "error": {
+        "title": "The list could not be loaded",
+        "body": "Check your connection and try again."
+      },
+      "firstSync": {
+        "title": "We are copying your ads",
+        "body": "The first sync of your ad accounts has not finished. Campaigns, ad sets and ads appear here when it does."
+      },
+      "empty": {
+        "title": "No campaigns yet",
+        "body": "Connect an ad account and its campaigns, ad sets and ads appear here after the first sync.",
+        "action": "Open connections"
+      },
+      "attention": "Some ad accounts are not fully synced, so this list may be old or incomplete.",
+      "attentionLink": "See sync status",
+      "insideNote": "Opening a row lists everything inside it, whatever the filters above.",
+      "review": {
+        "approved": "Approved",
+        "inReview": "In review",
+        "rejected": "Rejected",
+        "limited": "Approved with limits"
+      },
+      "bid": {
+        "lowestCost": "Lowest cost",
+        "bidCap": "Bid cap",
+        "costCap": "Cost cap",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Views",
+        "save": "Save current view…",
+        "shared": "Shared views",
+        "personal": "My views",
+        "showMore": "Show more ({shown} of {total})",
+        "loadError": "Could not load the views. Try again.",
+        "saved": "View saved",
+        "renamed": "View renamed",
+        "updated": "View updated with the current settings",
+        "deleted": "View deleted",
+        "ignored": "“{name}” opened, but part of it no longer applies and was adjusted: {parts}.",
+        "accountGone": "The ad account {account} is not listed any more (disconnected, not selected or hidden). Nothing matches it until you change the filter.",
+        "part": {
+          "level": "level",
+          "network": "network",
+          "adAccountId": "ad account",
+          "status": "status",
+          "q": "search",
+          "sort": "sort",
+          "direction": "sort direction",
+          "columns": "columns"
+        },
+        "columns": {
+          "trigger": "Columns",
+          "label": "Columns shown"
+        },
+        "dialog": {
+          "saveTitle": "Save current view",
+          "editTitle": "Edit view",
+          "description": "A view remembers the level, filters, sort and columns you have now.",
+          "shared": "Share with everyone who can see Ads",
+          "sharedHint": "Members who manage ads can then rename, update or delete it.",
+          "personalHint": "Only you will see this view."
+        },
+        "manage": {
+          "open": "Manage views…",
+          "title": "Manage views",
+          "description": "Rename, update or delete your views and the shared ones you may change.",
+          "rename": "Edit",
+          "update": "Use current settings",
+          "readOnly": "Only members who manage ads can change this view.",
+          "sharedBadge": "Shared",
+          "personalBadge": "Personal"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "bodyShared": "It will disappear for everyone who can see Ads.",
+          "bodyPersonal": "The view will be deleted. The list on screen stays as it is."
+        },
+        "errors": {
+          "nameTaken": "A view with this name already exists in that list.",
+          "manageRequired": "Only members who manage ads can change a shared view.",
+          "changed": "Someone changed this view in the meantime. The list was reloaded: check it and try again.",
+          "notFound": "This view no longer exists.",
+          "generic": "The view could not be saved. Try again."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Why not running?",
+      "triggerAria": "Why is {name} not running?",
+      "title": "Why isn't this running?",
+      "loading": "Loading the reasons",
+      "listLabel": "Reasons, most important first",
+      "error": {
+        "title": "The reasons could not be loaded",
+        "body": "Something went wrong. Try again."
+      },
+      "verdict": {
+        "notDelivering": "It is not delivering. Here is what we found:",
+        "noReasonFound": "Nothing we have stored stops it, so it may be running. If it is not, check it in the ads manager."
+      },
+      "asOf": "Based on the last sync of your ad account, {date}. Nothing is requested from the network now.",
+      "neverSynced": "This has not been synced yet.",
+      "severity": {
+        "blocking": "Stops delivery",
+        "warning": "May affect delivery",
+        "info": "Note"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campaign: {name}} other {Campaign}}",
+        "adSet": "{hasName, select, yes {Ad set: {name}} other {Ad set}}",
+        "adGroup": "{hasName, select, yes {Ad group: {name}} other {Ad group}}",
+        "ad": "{hasName, select, yes {Ad: {name}} other {Ad}}",
+        "account": "{hasName, select, yes {Ad account: {name}} other {Ad account}}"
+      },
+      "detail": {
+        "notStarted": "Starts {date}",
+        "ended": "Ended {date}"
+      },
+      "reason": {
+        "deleted": "Deleted",
+        "archived": "Archived",
+        "unlisted": "No longer listed by the network",
+        "switchedOff": "Switched off",
+        "pausedAbove": "Switched off by a campaign or ad set above it",
+        "childrenOff": "Everything inside it is switched off",
+        "rejected": "Rejected in review",
+        "inReview": "In review",
+        "partlyApproved": "Only partly approved",
+        "hasIssues": "The network reports a problem",
+        "billingInfoMissing": "Billing information is missing",
+        "accountDisabled": "The ad account is disabled",
+        "accountClosed": "The ad account is closed",
+        "accessLost": "We lost access to the ad account",
+        "balanceTooLow": "The ad account balance is too low",
+        "notStarted": "Not started yet",
+        "ended": "Ended",
+        "budgetUsedUp": "The budget is used up",
+        "learning": "In its learning phase",
+        "budgetLimited": "The budget limits how often it shows",
+        "syncStale": "Our copy may be out of date",
+        "noStoredDetail": "The network reports a state we cannot explain here"
+      },
+      "action": {
+        "switchOn": "Switch it back on when you want it to run.",
+        "fixReview": "Open it in the ads manager, read the review reason, change it and send it for review again.",
+        "waitReview": "Wait for the network to finish the review.",
+        "details": "Open it in the ads manager to see what the network reports.",
+        "billing": "Add a payment method in the ads manager.",
+        "account": "Contact the network's support, or use another ad account.",
+        "balance": "Add funds to the ad account.",
+        "reconnect": "Reconnect the ad account in Connections.",
+        "schedule": "Change the schedule in the ads manager if it should run now.",
+        "budget": "Raise the budget, or wait for the next period.",
+        "deleted": "It cannot run again. Create a new one if you still need it.",
+        "archived": "Restore it in the ads manager to run it again.",
+        "unlisted": "Check it in the ads manager: it may be archived or deleted.",
+        "learning": "Avoid big changes while it learns.",
+        "sync": "Sync the ad account again, then look again."
+      }
+    },
     "entityChange": {
       "failed": "The request failed. Check your connection and try again.",
       "menu": {
@@ -6205,84 +6592,6 @@
         "invalidCurrency": "Use a three-letter currency code such as USD.",
         "invalidMaximum": "Enter an amount above 0, such as 500.",
         "duplicateCurrency": "Each currency can be listed once."
-      }
-    },
-    "trackingLinks": {
-      "create": "Create link",
-      "note": "For networks we cannot connect yet: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "No tracking links yet.",
-      "deleted": "Link deleted",
-      "deleteTitle": "Delete this link?",
-      "deleteBody": "Its cost entries are deleted too. Customers already counted stay in the report, without an ad name.",
-      "linkUnavailable": "This inbox can no longer build the link (it is disconnected, or its page, number or bot name is missing).",
-      "columns": {
-        "ad": "Ad",
-        "network": "Network",
-        "inbox": "Receiving inbox",
-        "actions": "Actions"
-      },
-      "actions": {
-        "copy": "Copy link",
-        "costs": "Costs",
-        "viewReport": "View in Ads report",
-        "menuAria": "Actions for {name}"
-      },
-      "form": {
-        "title": "Create a tracking link",
-        "description": "Paste the link into your ad to see which ad each customer messages from.",
-        "name": "Ad name",
-        "namePlaceholder": "Banner Zalo January",
-        "campaign": "Campaign name",
-        "network": "Ad network",
-        "inbox": "Receiving inbox",
-        "inboxPlaceholder": "Select an inbox",
-        "noInbox": "No inbox can carry a tracking link yet. Connect a Messenger, Instagram, WhatsApp, Telegram, LINE or Zalo inbox first.",
-        "noTelegramInbox": "Telegram Ads can only link to a Telegram bot. Connect a Telegram inbox first.",
-        "greeting": "Greeting",
-        "greetingHint": "Filled in automatically in the customer's Zalo chat box when they open the link. At most {max} characters.",
-        "greetingPreview": "Link preview"
-      },
-      "ready": {
-        "title": "Link ready",
-        "paste": "Paste this link into the ad:",
-        "counted": "Customers who tap the link and then send a message are counted for this ad.",
-        "visibleRef": "The customer's message box will show \"/ref-…\". They must send it unchanged.",
-        "telegramBot": "Telegram Ads must link to a Telegram bot.",
-        "done": "Done"
-      },
-      "cost": {
-        "title": "Enter cost",
-        "from": "From date",
-        "to": "To date",
-        "amount": "Amount",
-        "currency": "Currency",
-        "hint": "The amount is split evenly over the chosen days, with the remainder on the last day.",
-        "saved": "Cost saved"
-      },
-      "costs": {
-        "title": "Costs",
-        "empty": "No cost entered yet.",
-        "range": "{from} to {to}",
-        "deleted": "Cost entry deleted",
-        "deleteTitle": "Delete this cost entry?",
-        "deleteBody": "The cost of these days is removed from the report."
-      },
-      "errors": {
-        "channelUnsupported": "This channel cannot carry a tracking link.",
-        "nameTaken": "Another link already has this name.",
-        "limit": "You have reached the limit of tracking links.",
-        "invalidDates": "The dates are not valid: the end date must not be before the start date.",
-        "invalidAmount": "The amount is not valid.",
-        "overlap": "A cost entry already covers some of these days.",
-        "currencyMismatch": "This link's cost is in another currency. Use the same currency.",
-        "generic": "Something went wrong. Try again.",
-        "telegramNeedsBot": "Telegram Ads can only link to a Telegram bot. Choose a Telegram inbox.",
-        "invalidDate": "Enter a valid date.",
-        "greetingNeedsZalo": "Only a link to a Zalo inbox has a greeting."
-      },
-      "edit": {
-        "title": "Edit tracking link",
-        "saved": "Link saved"
       }
     },
     "attention": {
@@ -9585,6 +9894,19 @@
         "any": "Any post",
         "selected": "Specific posts",
         "publishedFromPosts": "Only posts published from Posts"
+      },
+      "leadReceived": "Lead Received",
+      "leadReceivedFilters": {
+        "network": "Network",
+        "anyNetwork": "Any network",
+        "meta": "Meta",
+        "conversation": "Conversation made into a lead",
+        "form": "Lead form ID",
+        "anyForm": "Any form",
+        "formHint": "Only leads from this form. Leave empty for any form.",
+        "adAccount": "Ad account ID",
+        "anyAdAccount": "Any ad account",
+        "adAccountHint": "Only leads from an ad in this account. An ad whose account is not known yet does not match. Fires only for leads linked to a contact."
       }
     },
     "actions": {
@@ -11789,28 +12111,6 @@
     "targetConnectedHere": "Already connected to this workspace",
     "targetConnectedElsewhere": "Already linked to another workspace",
     "targetUnavailable": "This account cannot be connected"
-  },
-  "connectLinkBundlePage": {
-    "title": "Connect your accounts",
-    "description": "Connect the accounts you want {workspace} to use.",
-    "connect": "Connect",
-    "connecting": "Connecting…",
-    "connected": "Connected",
-    "addAnother": "Add another",
-    "accountsLabel": "Connected accounts",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (through Facebook)",
-    "nothingToConnectTitle": "Nothing to connect right now",
-    "nothingToConnectDescription": "None of the channels on this link can be connected at the moment. Please ask the person who sent you this link.",
-    "errorBusy": "Too many people are connecting through this link right now. Please try again in a few minutes.",
-    "errorRateLimited": "Too many attempts. Please wait a moment and try again.",
-    "errorProviderUnavailable": "This channel is no longer offered on this link.",
-    "errorStartAgain": "That attempt has ended. Please start again.",
-    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
-    "errorStartFailed": "We could not start the connection. Please try again or ask for a new link.",
-    "startAgainTitle": "Start again",
-    "startAgainDescription": "This page is out of date or the connection attempt has ended. Go back to the link to start again.",
-    "startAgainButton": "Start again"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Includes supported AI features. Features without recorded calls return no data.",
     "statusHint": "This is the fee status, not the task result. Finalized fees do not mean the task succeeded.",
     "reportNotes": "About this report"
+  },
+  "connectLinkBundlePage": {
+    "title": "Connect your accounts",
+    "description": "Connect the accounts you want {workspace} to use.",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "connected": "Connected",
+    "addAnother": "Add another",
+    "accountsLabel": "Connected accounts",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (through Facebook)",
+    "nothingToConnectTitle": "Nothing to connect right now",
+    "nothingToConnectDescription": "None of the channels on this link can be connected at the moment. Please ask the person who sent you this link.",
+    "errorBusy": "Too many people are connecting through this link right now. Please try again in a few minutes.",
+    "errorRateLimited": "Too many attempts. Please wait a moment and try again.",
+    "errorProviderUnavailable": "This channel is no longer offered on this link.",
+    "errorStartAgain": "That attempt has ended. Please start again.",
+    "errorUnavailable": "This link can no longer be used. Please ask the person who sent it for a new one.",
+    "errorStartFailed": "We could not start the connection. Please try again or ask for a new link.",
+    "startAgainTitle": "Start again",
+    "startAgainDescription": "This page is out of date or the connection attempt has ended. Go back to the link to start again.",
+    "startAgainButton": "Start again"
   }
 }

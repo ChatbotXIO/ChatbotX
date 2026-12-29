@@ -90,6 +90,18 @@ describe("native media fetch job id helpers", () => {
     )
   })
 
+  test("the native fetch job ids name the number, so another number's event cannot occupy the id", () => {
+    expect(whatsappCallNativeRecordingFetchJobId("wacid-1", "phone-1")).toBe(
+      "native-rec-fetch-phone-1-wacid-1",
+    )
+    expect(
+      whatsappCallNativeRecordingFetchJobId("wacid-1", "phone-1"),
+    ).not.toBe(whatsappCallNativeRecordingFetchJobId("wacid-1", "phone-2"))
+    expect(whatsappCallNativeTranscriptFetchJobId("wacid-1", "phone-1")).toBe(
+      "native-transcript-fetch-phone-1-wacid-1",
+    )
+  })
+
   test("whatsappCallNativeTranscriptFetchJobId is stable and keyed by wacid", () => {
     expect(whatsappCallNativeTranscriptFetchJobId("wacid-1")).toBe(
       "native-transcript-fetch-wacid-1",

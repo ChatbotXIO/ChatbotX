@@ -1,7 +1,10 @@
 import { getAssignedContactsUserId } from "@chatbotx.io/business"
 import { resolveTimezone } from "@chatbotx.io/business/ads-analytics/date-range"
 import { notFound } from "next/navigation"
-import { hasWorkspacePermission } from "@/lib/auth/permission-routes"
+import {
+  hasLeadDataAccess,
+  hasWorkspacePermission,
+} from "@/lib/auth/permission-routes"
 import { requireWorkspaceMembership } from "@/lib/auth/require-workspace-permission"
 import { resolveAdsNetworksWithConnection } from "@/lib/workspace/resolve-ads-networks-with-connection"
 import { resolveHiddenFeatures } from "@/lib/workspace/resolve-hidden-features"
@@ -78,6 +81,8 @@ export async function requireAdsPage(workspaceId: string, page: string) {
   const canManage = hasWorkspacePermission(permissions, "ads")
   return {
     canManage,
+    /** Leads carry personal data: see `hasLeadDataAccess`. */
+    canUseLeadData: hasLeadDataAccess(permissions),
     /** The signed-in member's user id (the history marks their own changes). */
     userId: member.userId,
     // The export lists every ad contact: refused to a member limited to their assigned ones.

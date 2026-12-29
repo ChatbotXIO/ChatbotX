@@ -23,6 +23,7 @@ import { pipelineItemEventTypes } from "@/features/conditions/schema/pipeline-it
 import { defaultFn as addContactInfoUpdatedCondition } from "../conditions/schema/contact-info-updated"
 import { defaultFn as addCustomFieldValueChangedCondition } from "../conditions/schema/custom-field-value-changed"
 import { defaultFn as addDateTimeBaseTriggerCondition } from "../conditions/schema/date-time-based-trigger"
+import { leadReceivedDefaultFn } from "../conditions/schema/lead-received"
 import { postCommentDefaultFn } from "../conditions/schema/post-comment"
 import {
   createDefaultFn,
@@ -303,6 +304,18 @@ export function AddCondition({
             defaultFn: postCommentDefaultFn(
               triggerEventTypes.enum.contactFirstCommentedOnPost,
             ),
+          },
+        ],
+      },
+
+      // A lead from an ad (or a conversation made into a lead).
+      {
+        label: t("ads.nav.leads"),
+        children: [
+          {
+            label: t("trigger.conditions.leadReceived"),
+            value: triggerEventTypes.enum.leadReceived,
+            defaultFn: leadReceivedDefaultFn,
           },
         ],
       },

@@ -451,6 +451,10 @@ export const sweepStrandedGoogleAdsEvents = async (
   now: Date = new Date(),
   limit: number = SWEEP_LIMIT,
 ): Promise<void> => {
+  // Conversions of erased leads end here first, so they never fill a batch of the sweep.
+  await googleAdsConversionEventRepository.failErasedLeadEvents({
+    staleClaimBefore: new Date(now.getTime() - STALE_CLAIM_AFTER_MS),
+  })
   const stranded = await googleAdsConversionEventRepository.listStranded({
     pendingOlderThan: new Date(now.getTime() - STRANDED_PENDING_AFTER_MS),
     sixHourGateBefore: new Date(now.getTime() - MIN_CLICK_AGE_MS),

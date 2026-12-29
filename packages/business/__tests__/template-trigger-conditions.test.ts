@@ -217,3 +217,20 @@ describe("post-comment trigger conditions", () => {
     ).toBe(2)
   })
 })
+
+describe("leadReceived rows", () => {
+  const pinned = row("leadReceived", null, { network: "meta", formId: "123" })
+
+  test("a row that pins a form or an ad account is dropped, never widened to any lead", () => {
+    const { conditions, dropped } = remapTriggerConditions([pinned], {})
+    expect(conditions).toEqual([])
+    expect(dropped).toEqual([{ index: 0, kind: "adsLeadScope", id: "123" }])
+  })
+
+  test("a row that pins only the network travels as it is", () => {
+    const onlyNetwork = row("leadReceived", null, { network: "meta" })
+    expect(remapTriggerConditions([onlyNetwork], {}).conditions).toEqual([
+      onlyNetwork,
+    ])
+  })
+})

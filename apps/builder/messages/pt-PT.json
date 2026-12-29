@@ -4099,209 +4099,6 @@
       "audiences": "Giria públicos e crie públicos semelhantes, do site e de interação.",
       "automationRules": "Pause anúncios ou altere orçamentos quando uma métrica ultrapassar um limite, e receba alertas quando um anúncio for rejeitado ou ficar sem orçamento."
     },
-    "campaigns": {
-      "tabsLabel": "Secções de Anúncios",
-      "search": "Pesquisar por nome ou ID",
-      "caption": "Campanhas, conjuntos de anúncios e anúncios",
-      "filters": {
-        "account": "Conta de anúncios",
-        "allAccounts": "Todas as contas de anúncios",
-        "status": "Estado"
-      },
-      "status": {
-        "unlisted": "Já não listado"
-      },
-      "unlistedHint": "A rede de anúncios já não o lista desde a nossa última sincronização. Pode ter sido arquivado ou eliminado lá.",
-      "cell": {
-        "noneOrNotReported": "Não definido, ou não comunicado pela rede de anúncios na última sincronização.",
-        "perDay": "{amount} / dia",
-        "total": "{amount} no total",
-        "shared": "Orçamento partilhado",
-        "sharedBy": "{count, plural, one {Partilhado com # campanha} other {Partilhado com # campanhas}}",
-        "noEnd": "Sem data de fim",
-        "until": "Até {date}",
-        "other": "Outro"
-      },
-      "column": {
-        "name": "Nome",
-        "status": "Estado",
-        "budget": "Orçamento",
-        "spendCap": "Limite de gastos",
-        "schedule": "Agendamento",
-        "bid": "Licitação",
-        "review": "Revisão",
-        "lastSynced": "Última sincronização"
-      },
-      "row": {
-        "expand": "Mostrar o conteúdo de {name}",
-        "collapse": "Ocultar o conteúdo de {name}",
-        "accessLost": "acesso perdido",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Não foi possível carregar.",
-        "showMore": "Mostrar mais ({shown} de {total} {noun})"
-      },
-      "error": {
-        "title": "Não foi possível carregar a lista",
-        "body": "Verifique a ligação e tente novamente."
-      },
-      "firstSync": {
-        "title": "Estamos a copiar os seus anúncios",
-        "body": "A primeira sincronização das suas contas de anúncios ainda não terminou. As campanhas, conjuntos de anúncios e anúncios aparecem aqui quando terminar."
-      },
-      "empty": {
-        "title": "Ainda sem campanhas",
-        "body": "Ligue uma conta de anúncios e as suas campanhas, conjuntos de anúncios e anúncios aparecem aqui após a primeira sincronização.",
-        "action": "Abrir ligações"
-      },
-      "attention": "Algumas contas de anúncios não estão totalmente sincronizadas, por isso esta lista pode estar desatualizada ou incompleta.",
-      "attentionLink": "Ver estado da sincronização",
-      "insideNote": "Abrir uma linha lista tudo o que contém, independentemente dos filtros acima.",
-      "review": {
-        "approved": "Aprovado",
-        "inReview": "Em análise",
-        "rejected": "Rejeitado",
-        "limited": "Aprovado com limitações"
-      },
-      "bid": {
-        "lowestCost": "Custo mais baixo",
-        "bidCap": "Limite de licitação",
-        "costCap": "Limite de custo",
-        "minRoas": "ROAS mínimo"
-      },
-      "views": {
-        "trigger": "Vistas",
-        "save": "Guardar a vista atual…",
-        "shared": "Vistas partilhadas",
-        "personal": "As minhas vistas",
-        "showMore": "Mostrar mais ({shown} de {total})",
-        "loadError": "Não foi possível carregar as vistas. Tente novamente.",
-        "saved": "Vista guardada",
-        "renamed": "Vista renomeada",
-        "updated": "Vista atualizada com as definições atuais",
-        "deleted": "Vista eliminada",
-        "ignored": "“{name}” foi aberta, mas uma parte já não se aplica e foi ajustada: {parts}.",
-        "accountGone": "A conta de anúncios {account} já não consta da lista (desligada, não selecionada ou oculta). Nada corresponde até alterar o filtro.",
-        "part": {
-          "level": "nível",
-          "network": "rede",
-          "adAccountId": "conta de anúncios",
-          "status": "estado",
-          "q": "pesquisa",
-          "sort": "ordenação",
-          "direction": "sentido da ordenação",
-          "columns": "colunas"
-        },
-        "columns": {
-          "trigger": "Colunas",
-          "label": "Colunas apresentadas"
-        },
-        "dialog": {
-          "saveTitle": "Guardar a vista atual",
-          "editTitle": "Editar vista",
-          "description": "Uma vista memoriza o nível, os filtros, a ordenação e as colunas que tem agora.",
-          "shared": "Partilhar com todos os que podem ver Anúncios",
-          "sharedHint": "Os membros que gerem anúncios poderão renomeá-la, atualizá-la ou eliminá-la.",
-          "personalHint": "Só você verá esta vista."
-        },
-        "manage": {
-          "open": "Gerir vistas…",
-          "title": "Gerir vistas",
-          "description": "Renomeie, atualize ou elimine as suas vistas e as partilhadas que pode alterar.",
-          "rename": "Editar",
-          "update": "Usar as definições atuais",
-          "readOnly": "Só os membros que gerem anúncios podem alterar esta vista.",
-          "sharedBadge": "Partilhada",
-          "personalBadge": "Pessoal"
-        },
-        "delete": {
-          "title": "Eliminar “{name}”?",
-          "bodyShared": "Vai desaparecer para todos os que podem ver Anúncios.",
-          "bodyPersonal": "A vista será eliminada. A lista no ecrã mantém-se."
-        },
-        "errors": {
-          "nameTaken": "Já existe uma vista com este nome nessa lista.",
-          "manageRequired": "Só os membros que gerem anúncios podem alterar uma vista partilhada.",
-          "changed": "Alguém alterou esta vista entretanto. A lista foi recarregada: verifique e tente novamente.",
-          "notFound": "Esta vista já não existe.",
-          "generic": "Não foi possível guardar a vista. Tente novamente."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Porque não está a ser publicado?",
-      "triggerAria": "Porque é que {name} não está a ser publicado?",
-      "title": "Porque é que isto não está a ser publicado?",
-      "loading": "A carregar os motivos",
-      "listLabel": "Motivos, os mais importantes primeiro",
-      "error": {
-        "title": "Não foi possível carregar os motivos",
-        "body": "Algo correu mal. Tente novamente."
-      },
-      "verdict": {
-        "notDelivering": "Não está a ser entregue. Eis o que encontrámos:",
-        "noReasonFound": "Nada do que guardámos o impede, por isso pode estar a ser publicado. Se não estiver, verifique no gestor de anúncios."
-      },
-      "asOf": "Com base na última sincronização da sua conta de anúncios, {date}. Neste momento não é pedido nada à rede.",
-      "neverSynced": "Ainda não foi sincronizado.",
-      "severity": {
-        "blocking": "Impede a entrega",
-        "warning": "Pode afetar a entrega",
-        "info": "Nota"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Campanha: {name}} other {Campanha}}",
-        "adSet": "{hasName, select, yes {Conjunto de anúncios: {name}} other {Conjunto de anúncios}}",
-        "adGroup": "{hasName, select, yes {Grupo de anúncios: {name}} other {Grupo de anúncios}}",
-        "ad": "{hasName, select, yes {Anúncio: {name}} other {Anúncio}}",
-        "account": "{hasName, select, yes {Conta de anúncios: {name}} other {Conta de anúncios}}"
-      },
-      "detail": {
-        "notStarted": "Começa {date}",
-        "ended": "Terminou {date}"
-      },
-      "reason": {
-        "deleted": "Eliminado",
-        "archived": "Arquivado",
-        "unlisted": "A rede já não o lista",
-        "switchedOff": "Desativado",
-        "pausedAbove": "Desativado por uma campanha ou conjunto acima",
-        "childrenOff": "Tudo o que contém está desativado",
-        "rejected": "Rejeitado na revisão",
-        "inReview": "Em revisão",
-        "partlyApproved": "Aprovado apenas em parte",
-        "hasIssues": "A rede indica um problema",
-        "billingInfoMissing": "Faltam os dados de faturação",
-        "accountDisabled": "A conta de anúncios está desativada",
-        "accountClosed": "A conta de anúncios está fechada",
-        "accessLost": "Perdemos o acesso à conta de anúncios",
-        "balanceTooLow": "O saldo da conta de anúncios é demasiado baixo",
-        "notStarted": "Ainda não começou",
-        "ended": "Terminou",
-        "budgetUsedUp": "O orçamento esgotou-se",
-        "learning": "Na fase de aprendizagem",
-        "budgetLimited": "O orçamento limita a frequência de apresentação",
-        "syncStale": "A nossa cópia pode estar desatualizada",
-        "noStoredDetail": "A rede indica um estado que não conseguimos explicar aqui"
-      },
-      "action": {
-        "switchOn": "Volte a ativá-lo quando quiser que seja publicado.",
-        "fixReview": "Abra-o no gestor de anúncios, leia o motivo da revisão, altere-o e envie-o novamente para revisão.",
-        "waitReview": "Aguarde que a rede termine a revisão.",
-        "details": "Abra-o no gestor de anúncios para ver o que a rede indica.",
-        "billing": "Adicione um método de pagamento no gestor de anúncios.",
-        "account": "Contacte o suporte da rede ou utilize outra conta de anúncios.",
-        "balance": "Adicione fundos à conta de anúncios.",
-        "reconnect": "Volte a ligar a conta de anúncios em Ligações.",
-        "schedule": "Altere o calendário no gestor de anúncios se deve ser publicado agora.",
-        "budget": "Aumente o orçamento ou aguarde o próximo período.",
-        "deleted": "Já não pode ser publicado. Crie um novo se ainda precisar.",
-        "archived": "Restaure-o no gestor de anúncios para voltar a ser publicado.",
-        "unlisted": "Verifique no gestor de anúncios: pode estar arquivado ou eliminado.",
-        "learning": "Evite grandes alterações enquanto aprende.",
-        "sync": "Sincronize de novo a conta de anúncios e volte a verificar."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",
       "adAccountsReconnectBanner": "O acesso à sua conta de anúncios da Meta expirou ou foi revogado. Volte a ligar o Facebook Ads para continuar a ver os relatórios de anúncios.",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {# linha pode ou não ter sido alterada: confirme no Gestor de Anúncios antes de tentar de novo.} other {# linhas podem ou não ter sido alteradas: confirme no Gestor de Anúncios antes de tentar de novo.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Criar link",
+      "note": "Para redes que ainda não conseguimos ligar: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Ainda não há links de rastreio.",
+      "deleted": "Link eliminado",
+      "deleteTitle": "Eliminar este link?",
+      "deleteBody": "Os custos registados nele também são eliminados. Os clientes já contados continuam no relatório, sem nome de anúncio.",
+      "linkUnavailable": "Esta caixa de entrada já não consegue gerar o link (desligada, ou faltam página, número ou nome do bot).",
+      "columns": {
+        "ad": "Anúncio",
+        "network": "Rede",
+        "inbox": "Caixa de entrada de destino",
+        "actions": "Ações"
+      },
+      "actions": {
+        "copy": "Copiar link",
+        "costs": "Custos",
+        "viewReport": "Ver no relatório de Ads",
+        "menuAria": "Ações de {name}"
+      },
+      "form": {
+        "title": "Criar um link de rastreio",
+        "description": "Cole o link no seu anúncio para ver de que anúncio cada cliente envia mensagem.",
+        "name": "Nome do anúncio",
+        "namePlaceholder": "Banner Zalo janeiro",
+        "campaign": "Nome da campanha",
+        "network": "Rede de anúncios",
+        "inbox": "Caixa de entrada de destino",
+        "inboxPlaceholder": "Selecione uma caixa de entrada",
+        "noInbox": "Nenhuma caixa de entrada pode levar um link de seguimento ainda. Ligue primeiro uma caixa do Messenger, Instagram, WhatsApp, Telegram, LINE ou Zalo.",
+        "noTelegramInbox": "O Telegram Ads só pode ligar a um bot do Telegram. Ligue primeiro uma caixa de entrada do Telegram.",
+        "greeting": "Saudação",
+        "greetingHint": "Preenchida automaticamente na caixa de chat do Zalo do cliente quando abre o link. No máximo {max} carateres.",
+        "greetingPreview": "Pré-visualização do link"
+      },
+      "ready": {
+        "title": "Link pronto",
+        "paste": "Cole este link no anúncio:",
+        "counted": "Os clientes que tocam no link e depois enviam uma mensagem são contados para este anúncio.",
+        "visibleRef": "A caixa de mensagem do cliente mostrará \"/ref-…\". Deve enviá-lo sem alterar.",
+        "telegramBot": "O Telegram Ads tem de apontar para um bot do Telegram.",
+        "done": "Concluído"
+      },
+      "cost": {
+        "title": "Indicar custo",
+        "from": "Data inicial",
+        "to": "Data final",
+        "amount": "Valor",
+        "currency": "Moeda",
+        "hint": "O valor é dividido igualmente pelos dias escolhidos, com o resto no último dia.",
+        "saved": "Custo guardado"
+      },
+      "costs": {
+        "title": "Custos",
+        "empty": "Ainda não foi indicado nenhum custo.",
+        "range": "{from} a {to}",
+        "deleted": "Custo eliminado",
+        "deleteTitle": "Eliminar este custo?",
+        "deleteBody": "O custo destes dias é removido do relatório."
+      },
+      "errors": {
+        "channelUnsupported": "Este canal não pode levar um link de rastreio.",
+        "nameTaken": "Outro link já tem este nome.",
+        "limit": "Foi atingido o limite de links de rastreio.",
+        "invalidDates": "As datas não são válidas: a data final não pode ser anterior à inicial.",
+        "invalidAmount": "O valor não é válido.",
+        "overlap": "Um custo já abrange alguns destes dias.",
+        "currencyMismatch": "O custo deste link está noutra moeda. Utilize a mesma moeda.",
+        "generic": "Algo correu mal. Tente novamente.",
+        "telegramNeedsBot": "O Telegram Ads só pode ligar a um bot do Telegram. Escolha uma caixa de entrada do Telegram.",
+        "invalidDate": "Introduza uma data válida.",
+        "greetingNeedsZalo": "Só um link para uma caixa do Zalo tem saudação."
+      },
+      "edit": {
+        "title": "Editar link de rastreio",
+        "saved": "Link guardado"
+      }
+    },
+    "leads": {
+      "retry": "Tentar novamente",
+      "tabs": {
+        "aria": "Secções de leads",
+        "leads": "Leads",
+        "automations": "Automatizações",
+        "google": "Formulários de leads do Google",
+        "forms": "Formulários"
+      },
+      "filters": {
+        "network": "Rede",
+        "anyNetwork": "Qualquer rede",
+        "status": "Estado",
+        "anyStatus": "Qualquer estado",
+        "form": "ID do formulário de lead",
+        "formPlaceholder": "Qualquer formulário",
+        "from": "Submetido desde",
+        "to": "Submetido até",
+        "clear": "Limpar filtros",
+        "test": "Apenas leads de teste"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversa",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Novo",
+        "inProgress": "Em curso",
+        "qualified": "Qualificado",
+        "converted": "Convertido",
+        "lost": "Perdido"
+      },
+      "state": {
+        "received": "A aguardar leitura",
+        "processing": "A ser lido",
+        "partial": "Algumas respostas ainda não foram aplicadas",
+        "failed": "Não foi possível ler",
+        "quarantined": "A aguardar verificação",
+        "legacy": "Recebido antes da atualização de leads"
+      },
+      "row": {
+        "conversationLead": "Lead de conversa",
+        "formLead": "Lead de formulário",
+        "test": "Teste",
+        "recovered": "Recuperado",
+        "erased": "Apagado",
+        "noAd": "Sem informações do anúncio",
+        "timePending": "Hora ainda não lida",
+        "statusAria": "Estado do lead"
+      },
+      "list": {
+        "empty": "Ainda não há leads.",
+        "noMatch": "Nenhum lead corresponde a estes filtros.",
+        "loadMore": "Carregar mais",
+        "loadingMore": "A carregar..."
+      },
+      "loadError": {
+        "title": "Não foi possível carregar os leads",
+        "body": "Algo correu mal ao ler os seus leads. Nada foi alterado."
+      },
+      "backfillPending": {
+        "title": "Os leads estão a ser preparados",
+        "body": "Os seus leads anteriores ainda estão a ser preparados para esta lista. Tente novamente dentro de alguns minutos."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "De onde veio o lead, o seu estado e o que a pessoa respondeu.",
+        "loadError": "Não foi possível carregar o lead.",
+        "network": "Rede",
+        "form": "Formulário",
+        "ad": "Anúncio",
+        "campaign": "Campanha",
+        "contact": "ID do contacto",
+        "noContact": "Não associado a um contacto",
+        "failureReason": "Não foi possível terminar a leitura deste lead: {reason}",
+        "statusTitle": "Estado",
+        "notChangeable": "Este lead não pode ser alterado: foi recebido antes da atualização de leads ou está a aguardar verificação.",
+        "value": "Valor",
+        "currency": "Moeda",
+        "valueInvalid": "Introduza um número como 1250000.50 e uma moeda de três letras como VND, ou deixe ambos vazios.",
+        "valueChanged": "Valor atualizado",
+        "saveValue": "Guardar valor",
+        "valueSaved": "Valor guardado",
+        "answers": "Respostas",
+        "noAnswers": "Não foram guardadas respostas para este lead.",
+        "erasedNote": "Este lead foi apagado. As respostas dele desapareceram.",
+        "history": "Histórico de estados"
+      },
+      "erase": {
+        "button": "Apagar lead",
+        "title": "Apagar este lead?",
+        "description": "As respostas da pessoa são removidas definitivamente e o lead não será guardado novamente se a rede o enviar outra vez. Esta ação não pode ser anulada.",
+        "confirm": "Apagar",
+        "done": "Lead apagado"
+      },
+      "export": {
+        "button": "Transferir CSV",
+        "preparing": "A preparar...",
+        "download": "Transferir ficheiro",
+        "failed": "Não foi possível preparar o ficheiro. Tente novamente.",
+        "invalidated": "Um lead foi apagado enquanto o ficheiro estava a ser criado, por isso foi descartado. Tente novamente.",
+        "expired": "O ficheiro já não está disponível. Prepare-o novamente."
+      },
+      "recover": {
+        "button": "Verificar leads perdidos",
+        "checking": "A verificar...",
+        "done": "{pages, plural, one {# página verificada} other {# páginas verificadas}}. {found, plural, one {# lead perdido encontrado} other {# leads perdidos encontrados}}.",
+        "partial": "Até agora, {pages, plural, one {# página verificada} other {# páginas verificadas}} e {found, plural, one {# lead perdido encontrado} other {# leads perdidos encontrados}}. Prima novamente para continuar."
+      },
+      "errors": {
+        "generic": "Algo correu mal. Nada foi alterado.",
+        "backfillPending": "Os seus leads anteriores ainda estão a ser preparados. Tente novamente dentro de alguns minutos.",
+        "stale": "Este lead foi alterado por outra pessoa. Foi atualizado; tente novamente.",
+        "erased": "Este lead foi apagado e já não pode ser alterado.",
+        "notMutable": "Este lead não pode ser alterado no estado atual.",
+        "receiptsNotEnabled": "A atualização de leads ainda não está ativada neste servidor.",
+        "disabled": "O processamento de leads está desativado neste servidor.",
+        "recoveryCoolingDown": "Os leads foram verificados há pouco. Tente novamente dentro de um minuto.",
+        "exportNotReady": "O ficheiro não está pronto ou já não está disponível.",
+        "capabilityRefused": "Este servidor está a ser atualizado. Tente novamente dentro de alguns minutos.",
+        "notFound": "Este lead não foi encontrado.",
+        "googleNotConnected": "Ligue primeiro uma conta do Google Ads e depois configure os formulários.",
+        "endpointExists": "Esta conta do Google Ads já tem um endereço de formulários.",
+        "endpointNotFound": "Endereço de formulários não encontrado.",
+        "formsPageNotFound": "Essa Página do Facebook não está ligada a este espaço de trabalho.",
+        "formNotFound": "Este formulário de leads não foi encontrado na Página.",
+        "formsReconnect": "A Meta não permitiu. Volte a ligar a Página com as permissões de anúncios de leads e confirme que quem a ligou pode anunciar para a Página.",
+        "formsTermsNotAccepted": "A Página não aceitou os termos de anúncios de leads da Meta. Um administrador da Página tem de os aceitar; depois tente novamente.",
+        "formsRateLimited": "A Meta está a limitar os pedidos desta Página. Tente novamente dentro de alguns minutos.",
+        "formsUnavailable": "A Meta não respondeu. Tente novamente.",
+        "formInvalid": "A Meta recusou o formulário tal como está preenchido. Verifique as perguntas e a ligação da política de privacidade.",
+        "formNameExists": "Já existe um formulário com este nome na Página. Escolha outro nome ou arquive primeiro esse formulário.",
+        "formCreateUnconfirmed": "A Meta não confirmou se o formulário foi criado. Atualize a lista antes de tentar novamente.",
+        "testLeadExists": "Este formulário já tem um lead de teste. A Meta permite um por formulário: elimine primeiro o antigo.",
+        "testLeadNotFound": "Esse não é um lead de teste deste formulário."
+      },
+      "google": {
+        "title": "Formulários de leads do Google",
+        "intro": "Os leads dos seus formulários do Google Ads chegam aqui sozinhos quando o Google Ads conhece este endereço. Crie o endereço e cole-o no seu formulário no Google Ads.",
+        "account": "Conta do Google Ads: {account}",
+        "create": "Criar o endereço",
+        "urlLabel": "URL do webhook",
+        "keyLabel": "Chave",
+        "keyOnce": "Copie a chave agora. É apresentada apenas esta vez. Se a perder, crie uma nova.",
+        "keyHidden": "Chave terminada em {hint}. Não é apresentada de novo.",
+        "previousKey": "A chave anterior ainda funciona até {time}.",
+        "deleted": "Endereço eliminado",
+        "loadError": {
+          "title": "Não foi possível carregar o endereço",
+          "body": "Algo correu mal na leitura. Nada foi alterado."
+        },
+        "steps": {
+          "url": "No Google Ads, abra o seu formulário e escolha a opção de webhook. Cole o URL abaixo.",
+          "key": "Cole a chave no campo de chave do mesmo formulário.",
+          "test": "Clique em \"Send test data\" no Google Ads. O lead de teste aparece aqui."
+        },
+        "status": {
+          "waiting": "A aguardar dados de teste do Google Ads...",
+          "testReceived": "Lead de teste recebido em {time}",
+          "testHidden": "Os leads de teste ficam marcados como Teste e fora da lista e das contagens.",
+          "lastDelivery": "Última entrega do Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Criar nova chave",
+          "title": "Criar nova chave?",
+          "description": "O URL mantém-se. Cole a nova chave nos seus formulários no Google Ads. A chave antiga funciona durante mais 24 horas, por isso nenhum lead se perde entretanto.",
+          "confirm": "Criar chave"
+        },
+        "delete": {
+          "button": "Eliminar endereço",
+          "title": "Eliminar este endereço?",
+          "description": "O Google Ads deixa de poder entregar leads aqui. Os leads já recebidos ficam. O Google guarda a cópia durante 30 dias e não volta a tentar.",
+          "confirm": "Eliminar endereço"
+        }
+      },
+      "forms": {
+        "intro": "Os formulários instantâneos das suas Páginas do Facebook ligadas. Os leads deles chegam ao separador Leads.",
+        "refresh": "Atualizar",
+        "createButton": "Criar formulário",
+        "noPages": "Ligue uma Página do Facebook para ver e criar os formulários de leads dela.",
+        "loadError": {
+          "title": "Não foi possível carregar os formulários",
+          "body": "Verifique a sua ligação e tente novamente."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Criado em {date}",
+        "status": {
+          "active": "Ativo",
+          "archived": "Arquivado",
+          "draft": "Rascunho",
+          "deleted": "Eliminado"
+        },
+        "archive": {
+          "button": "Arquivar",
+          "title": "Arquivar \"{name}\"?",
+          "description": "Deixa de poder ser usado em novos anúncios. Os leads mantêm-se. A Meta não elimina formulários.",
+          "confirm": "Arquivar formulário",
+          "done": "Formulário arquivado."
+        },
+        "testLead": {
+          "button": "Enviar um lead de teste",
+          "sent": "Lead de teste enviado. Aparece em Leads dentro de instantes, com a etiqueta Teste.",
+          "view": "Ver leads de teste",
+          "exists": {
+            "title": "Este formulário já tem um lead de teste",
+            "description": "A Meta permite um lead de teste por formulário. Eliminar o antigo e enviar um novo?",
+            "confirm": "Eliminar e enviar um novo"
+          }
+        },
+        "create": {
+          "title": "Criar um formulário de leads",
+          "stepQuestions": "Passo 1 de 2: o que quer perguntar?",
+          "stepAfter": "Passo 2 de 2: política de privacidade e mensagem de agradecimento.",
+          "page": "Página",
+          "name": "Nome do formulário",
+          "namePlaceholder": "Oferta de primavera",
+          "questionType": {
+            "FULL_NAME": "Nome completo",
+            "FIRST_NAME": "Nome próprio",
+            "LAST_NAME": "Apelido",
+            "EMAIL": "E-mail",
+            "PHONE": "Número de telefone",
+            "CUSTOM": "A sua própria pergunta"
+          },
+          "customLabel": "Pergunta",
+          "customOptions": "Respostas para escolher (uma por linha; deixe vazio para resposta escrita)",
+          "removeQuestion": "Remover a pergunta {number}",
+          "privacyUrl": "Ligação da política de privacidade",
+          "linkText": "Texto da ligação",
+          "defaultLinkText": "Política de privacidade",
+          "thankYouTitle": "Título de agradecimento",
+          "defaultThankYouTitle": "Obrigado, está tudo pronto.",
+          "thankYouBody": "Mensagem de agradecimento (opcional)",
+          "next": "Seguinte",
+          "back": "Voltar",
+          "submit": "Criar formulário",
+          "done": "Formulário criado."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Enviado para a rede de anúncios",
+        "notSetUp": "O estado do lead ainda não é enviado para lado nenhum.",
+        "openConversions": "Configure em Conversões",
+        "notAvailable": "{network} ainda não pode receber o estado do lead.",
+        "conversationLead": "Um lead de conversa é comunicado pelas Conversões, não pelo estado.",
+        "retry": "Tentar novamente",
+        "retried": "A tentar novamente."
+      },
+      "state": {
+        "pending": "Será enviado para {network} dentro de instantes",
+        "claimed": "A enviar para {network}",
+        "handedOff": "Com {network}, a aguardar a resposta",
+        "sent": "Enviado para {network}",
+        "failed": "Não foi possível enviar para {network}",
+        "skipped": "Não enviado",
+        "expired": "Demasiado antigo para {network} usar"
+      },
+      "reason": {
+        "noClickId": "Este lead chegou sem id de clique, por isso a Google não o consegue associar a um anúncio.",
+        "tooOld": "Demorou demasiado e a rede já não aceita.",
+        "needsReconnect": "Volte a ligar o Google Ads e tente novamente.",
+        "accountChanged": "A conta do Google Ads mudou depois de este lead ser atualizado. Volte a ligar a conta original e tente novamente.",
+        "actionUnavailable": "A ação de conversão já não existe ou não pode receber conversões. Restaure-a no Google Ads e tente novamente.",
+        "consentInvalid": "A definição de consentimento do Google Ads é inválida ou não pôde ser lida para este lead. Corrija-a nas definições do Google Ads (um lead precisa de um contacto se o consentimento vier de um campo) e tente novamente.",
+        "invalidValue": "O valor deste lead não pode ser enviado.",
+        "rejected": "A rede recusou esta conversão.",
+        "erased": "O lead foi apagado, por isso nada é enviado.",
+        "testLead": "Um lead de teste não envia nada.",
+        "paused": "O envio está em pausa por agora.",
+        "waitingForBudget": "A aguardar o limite de pedidos da rede. Continuará sozinho.",
+        "temporaryError": "Um problema temporário. Vai tentar novamente sozinho."
+      },
+      "destinations": {
+        "title": "Estado do lead",
+        "description": "Avise a rede de anúncios quando um lead passa a qualificado ou convertido, para que encontre mais pessoas semelhantes. Só são enviadas as alterações feitas depois de guardar, cada etapa uma vez por lead, e uma alteração pode ser anulada durante 60 segundos.",
+        "account": "Conta {name}",
+        "stageAction": "Quando um lead for {stage}, enviar para",
+        "doNotSend": "Não enviar",
+        "save": "Guardar",
+        "saved": "Estado do lead guardado.",
+        "unavailable": "Ainda não disponível",
+        "noAccount": "Ligue o Google Ads para enviar o estado do lead.",
+        "needsSaveAgain": "A conta do Google Ads ligada mudou. Guarde novamente para enviar as novas alterações; as anteriores aguardam a conta original.",
+        "needs": {
+          "crmDataset": "Precisa do conjunto de dados CRM da Meta que recebe eventos de leads.",
+          "leadManagementScope": "Precisa da permissão Lead Management do TikTok."
+        },
+        "test": {
+          "button": "Testar {stage}",
+          "ok": "A Google aceitou a verificação. Uma conversão real é processada mais tarde.",
+          "accountNotReady": "A conta do Google Ads não está pronta para receber conversões.",
+          "needsReauth": "Volte a ligar o Google Ads para continuar.",
+          "legacyUploadNotAllowed": "Esta ligação do Google Ads não consegue enviar conversões. Volte a ligá-la nas definições do Google Ads.",
+          "consentInvalid": "A definição de consentimento do Google Ads é inválida.",
+          "rejected": "A Google não aceitou a verificação. Tente mais tarde."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Esta rede ainda não pode receber o estado do lead.",
+        "accountNotConnected": "Esta não é a conta do Google Ads ligada.",
+        "actionNotUsable": "Essa ação de conversão não pode receber conversões.",
+        "sameActionForStages": "Qualificado e convertido precisam de ações de conversão diferentes.",
+        "noClickToTest": "Nenhum lead desta conta tem ainda um id de clique para testar."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Secções de Anúncios",
+      "search": "Pesquisar por nome ou ID",
+      "caption": "Campanhas, conjuntos de anúncios e anúncios",
+      "filters": {
+        "account": "Conta de anúncios",
+        "allAccounts": "Todas as contas de anúncios",
+        "status": "Estado"
+      },
+      "status": {
+        "unlisted": "Já não listado"
+      },
+      "unlistedHint": "A rede de anúncios já não o lista desde a nossa última sincronização. Pode ter sido arquivado ou eliminado lá.",
+      "cell": {
+        "noneOrNotReported": "Não definido, ou não comunicado pela rede de anúncios na última sincronização.",
+        "perDay": "{amount} / dia",
+        "total": "{amount} no total",
+        "shared": "Orçamento partilhado",
+        "sharedBy": "{count, plural, one {Partilhado com # campanha} other {Partilhado com # campanhas}}",
+        "noEnd": "Sem data de fim",
+        "until": "Até {date}",
+        "other": "Outro"
+      },
+      "column": {
+        "name": "Nome",
+        "status": "Estado",
+        "budget": "Orçamento",
+        "spendCap": "Limite de gastos",
+        "schedule": "Agendamento",
+        "bid": "Licitação",
+        "review": "Revisão",
+        "lastSynced": "Última sincronização"
+      },
+      "row": {
+        "expand": "Mostrar o conteúdo de {name}",
+        "collapse": "Ocultar o conteúdo de {name}",
+        "accessLost": "acesso perdido",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Não foi possível carregar.",
+        "showMore": "Mostrar mais ({shown} de {total} {noun})"
+      },
+      "error": {
+        "title": "Não foi possível carregar a lista",
+        "body": "Verifique a ligação e tente novamente."
+      },
+      "firstSync": {
+        "title": "Estamos a copiar os seus anúncios",
+        "body": "A primeira sincronização das suas contas de anúncios ainda não terminou. As campanhas, conjuntos de anúncios e anúncios aparecem aqui quando terminar."
+      },
+      "empty": {
+        "title": "Ainda sem campanhas",
+        "body": "Ligue uma conta de anúncios e as suas campanhas, conjuntos de anúncios e anúncios aparecem aqui após a primeira sincronização.",
+        "action": "Abrir ligações"
+      },
+      "attention": "Algumas contas de anúncios não estão totalmente sincronizadas, por isso esta lista pode estar desatualizada ou incompleta.",
+      "attentionLink": "Ver estado da sincronização",
+      "insideNote": "Abrir uma linha lista tudo o que contém, independentemente dos filtros acima.",
+      "review": {
+        "approved": "Aprovado",
+        "inReview": "Em análise",
+        "rejected": "Rejeitado",
+        "limited": "Aprovado com limitações"
+      },
+      "bid": {
+        "lowestCost": "Custo mais baixo",
+        "bidCap": "Limite de licitação",
+        "costCap": "Limite de custo",
+        "minRoas": "ROAS mínimo"
+      },
+      "views": {
+        "trigger": "Vistas",
+        "save": "Guardar a vista atual…",
+        "shared": "Vistas partilhadas",
+        "personal": "As minhas vistas",
+        "showMore": "Mostrar mais ({shown} de {total})",
+        "loadError": "Não foi possível carregar as vistas. Tente novamente.",
+        "saved": "Vista guardada",
+        "renamed": "Vista renomeada",
+        "updated": "Vista atualizada com as definições atuais",
+        "deleted": "Vista eliminada",
+        "ignored": "“{name}” foi aberta, mas uma parte já não se aplica e foi ajustada: {parts}.",
+        "accountGone": "A conta de anúncios {account} já não consta da lista (desligada, não selecionada ou oculta). Nada corresponde até alterar o filtro.",
+        "part": {
+          "level": "nível",
+          "network": "rede",
+          "adAccountId": "conta de anúncios",
+          "status": "estado",
+          "q": "pesquisa",
+          "sort": "ordenação",
+          "direction": "sentido da ordenação",
+          "columns": "colunas"
+        },
+        "columns": {
+          "trigger": "Colunas",
+          "label": "Colunas apresentadas"
+        },
+        "dialog": {
+          "saveTitle": "Guardar a vista atual",
+          "editTitle": "Editar vista",
+          "description": "Uma vista memoriza o nível, os filtros, a ordenação e as colunas que tem agora.",
+          "shared": "Partilhar com todos os que podem ver Anúncios",
+          "sharedHint": "Os membros que gerem anúncios poderão renomeá-la, atualizá-la ou eliminá-la.",
+          "personalHint": "Só você verá esta vista."
+        },
+        "manage": {
+          "open": "Gerir vistas…",
+          "title": "Gerir vistas",
+          "description": "Renomeie, atualize ou elimine as suas vistas e as partilhadas que pode alterar.",
+          "rename": "Editar",
+          "update": "Usar as definições atuais",
+          "readOnly": "Só os membros que gerem anúncios podem alterar esta vista.",
+          "sharedBadge": "Partilhada",
+          "personalBadge": "Pessoal"
+        },
+        "delete": {
+          "title": "Eliminar “{name}”?",
+          "bodyShared": "Vai desaparecer para todos os que podem ver Anúncios.",
+          "bodyPersonal": "A vista será eliminada. A lista no ecrã mantém-se."
+        },
+        "errors": {
+          "nameTaken": "Já existe uma vista com este nome nessa lista.",
+          "manageRequired": "Só os membros que gerem anúncios podem alterar uma vista partilhada.",
+          "changed": "Alguém alterou esta vista entretanto. A lista foi recarregada: verifique e tente novamente.",
+          "notFound": "Esta vista já não existe.",
+          "generic": "Não foi possível guardar a vista. Tente novamente."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Porque não está a ser publicado?",
+      "triggerAria": "Porque é que {name} não está a ser publicado?",
+      "title": "Porque é que isto não está a ser publicado?",
+      "loading": "A carregar os motivos",
+      "listLabel": "Motivos, os mais importantes primeiro",
+      "error": {
+        "title": "Não foi possível carregar os motivos",
+        "body": "Algo correu mal. Tente novamente."
+      },
+      "verdict": {
+        "notDelivering": "Não está a ser entregue. Eis o que encontrámos:",
+        "noReasonFound": "Nada do que guardámos o impede, por isso pode estar a ser publicado. Se não estiver, verifique no gestor de anúncios."
+      },
+      "asOf": "Com base na última sincronização da sua conta de anúncios, {date}. Neste momento não é pedido nada à rede.",
+      "neverSynced": "Ainda não foi sincronizado.",
+      "severity": {
+        "blocking": "Impede a entrega",
+        "warning": "Pode afetar a entrega",
+        "info": "Nota"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanha: {name}} other {Campanha}}",
+        "adSet": "{hasName, select, yes {Conjunto de anúncios: {name}} other {Conjunto de anúncios}}",
+        "adGroup": "{hasName, select, yes {Grupo de anúncios: {name}} other {Grupo de anúncios}}",
+        "ad": "{hasName, select, yes {Anúncio: {name}} other {Anúncio}}",
+        "account": "{hasName, select, yes {Conta de anúncios: {name}} other {Conta de anúncios}}"
+      },
+      "detail": {
+        "notStarted": "Começa {date}",
+        "ended": "Terminou {date}"
+      },
+      "reason": {
+        "deleted": "Eliminado",
+        "archived": "Arquivado",
+        "unlisted": "A rede já não o lista",
+        "switchedOff": "Desativado",
+        "pausedAbove": "Desativado por uma campanha ou conjunto acima",
+        "childrenOff": "Tudo o que contém está desativado",
+        "rejected": "Rejeitado na revisão",
+        "inReview": "Em revisão",
+        "partlyApproved": "Aprovado apenas em parte",
+        "hasIssues": "A rede indica um problema",
+        "billingInfoMissing": "Faltam os dados de faturação",
+        "accountDisabled": "A conta de anúncios está desativada",
+        "accountClosed": "A conta de anúncios está fechada",
+        "accessLost": "Perdemos o acesso à conta de anúncios",
+        "balanceTooLow": "O saldo da conta de anúncios é demasiado baixo",
+        "notStarted": "Ainda não começou",
+        "ended": "Terminou",
+        "budgetUsedUp": "O orçamento esgotou-se",
+        "learning": "Na fase de aprendizagem",
+        "budgetLimited": "O orçamento limita a frequência de apresentação",
+        "syncStale": "A nossa cópia pode estar desatualizada",
+        "noStoredDetail": "A rede indica um estado que não conseguimos explicar aqui"
+      },
+      "action": {
+        "switchOn": "Volte a ativá-lo quando quiser que seja publicado.",
+        "fixReview": "Abra-o no gestor de anúncios, leia o motivo da revisão, altere-o e envie-o novamente para revisão.",
+        "waitReview": "Aguarde que a rede termine a revisão.",
+        "details": "Abra-o no gestor de anúncios para ver o que a rede indica.",
+        "billing": "Adicione um método de pagamento no gestor de anúncios.",
+        "account": "Contacte o suporte da rede ou utilize outra conta de anúncios.",
+        "balance": "Adicione fundos à conta de anúncios.",
+        "reconnect": "Volte a ligar a conta de anúncios em Ligações.",
+        "schedule": "Altere o calendário no gestor de anúncios se deve ser publicado agora.",
+        "budget": "Aumente o orçamento ou aguarde o próximo período.",
+        "deleted": "Já não pode ser publicado. Crie um novo se ainda precisar.",
+        "archived": "Restaure-o no gestor de anúncios para voltar a ser publicado.",
+        "unlisted": "Verifique no gestor de anúncios: pode estar arquivado ou eliminado.",
+        "learning": "Evite grandes alterações enquanto aprende.",
+        "sync": "Sincronize de novo a conta de anúncios e volte a verificar."
+      }
+    },
     "entityChange": {
       "failed": "O pedido falhou. Verifique a ligação e tente novamente.",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "Use um código de moeda de três letras, como USD.",
         "invalidMaximum": "Introduza um valor superior a 0, como 500.",
         "duplicateCurrency": "Cada moeda só pode constar uma vez."
-      }
-    },
-    "trackingLinks": {
-      "create": "Criar link",
-      "note": "Para redes que ainda não conseguimos ligar: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Ainda não há links de rastreio.",
-      "deleted": "Link eliminado",
-      "deleteTitle": "Eliminar este link?",
-      "deleteBody": "Os custos registados nele também são eliminados. Os clientes já contados continuam no relatório, sem nome de anúncio.",
-      "linkUnavailable": "Esta caixa de entrada já não consegue gerar o link (desligada, ou faltam página, número ou nome do bot).",
-      "columns": {
-        "ad": "Anúncio",
-        "network": "Rede",
-        "inbox": "Caixa de entrada de destino",
-        "actions": "Ações"
-      },
-      "actions": {
-        "copy": "Copiar link",
-        "costs": "Custos",
-        "viewReport": "Ver no relatório de Ads",
-        "menuAria": "Ações de {name}"
-      },
-      "form": {
-        "title": "Criar um link de rastreio",
-        "description": "Cole o link no seu anúncio para ver de que anúncio cada cliente envia mensagem.",
-        "name": "Nome do anúncio",
-        "namePlaceholder": "Banner Zalo janeiro",
-        "campaign": "Nome da campanha",
-        "network": "Rede de anúncios",
-        "inbox": "Caixa de entrada de destino",
-        "inboxPlaceholder": "Selecione uma caixa de entrada",
-        "noInbox": "Nenhuma caixa de entrada pode levar um link de seguimento ainda. Ligue primeiro uma caixa do Messenger, Instagram, WhatsApp, Telegram, LINE ou Zalo.",
-        "noTelegramInbox": "O Telegram Ads só pode ligar a um bot do Telegram. Ligue primeiro uma caixa de entrada do Telegram.",
-        "greeting": "Saudação",
-        "greetingHint": "Preenchida automaticamente na caixa de chat do Zalo do cliente quando abre o link. No máximo {max} carateres.",
-        "greetingPreview": "Pré-visualização do link"
-      },
-      "ready": {
-        "title": "Link pronto",
-        "paste": "Cole este link no anúncio:",
-        "counted": "Os clientes que tocam no link e depois enviam uma mensagem são contados para este anúncio.",
-        "visibleRef": "A caixa de mensagem do cliente mostrará \"/ref-…\". Deve enviá-lo sem alterar.",
-        "telegramBot": "O Telegram Ads tem de apontar para um bot do Telegram.",
-        "done": "Concluído"
-      },
-      "cost": {
-        "title": "Indicar custo",
-        "from": "Data inicial",
-        "to": "Data final",
-        "amount": "Valor",
-        "currency": "Moeda",
-        "hint": "O valor é dividido igualmente pelos dias escolhidos, com o resto no último dia.",
-        "saved": "Custo guardado"
-      },
-      "costs": {
-        "title": "Custos",
-        "empty": "Ainda não foi indicado nenhum custo.",
-        "range": "{from} a {to}",
-        "deleted": "Custo eliminado",
-        "deleteTitle": "Eliminar este custo?",
-        "deleteBody": "O custo destes dias é removido do relatório."
-      },
-      "errors": {
-        "channelUnsupported": "Este canal não pode levar um link de rastreio.",
-        "nameTaken": "Outro link já tem este nome.",
-        "limit": "Foi atingido o limite de links de rastreio.",
-        "invalidDates": "As datas não são válidas: a data final não pode ser anterior à inicial.",
-        "invalidAmount": "O valor não é válido.",
-        "overlap": "Um custo já abrange alguns destes dias.",
-        "currencyMismatch": "O custo deste link está noutra moeda. Utilize a mesma moeda.",
-        "generic": "Algo correu mal. Tente novamente.",
-        "telegramNeedsBot": "O Telegram Ads só pode ligar a um bot do Telegram. Escolha uma caixa de entrada do Telegram.",
-        "invalidDate": "Introduza uma data válida.",
-        "greetingNeedsZalo": "Só um link para uma caixa do Zalo tem saudação."
-      },
-      "edit": {
-        "title": "Editar link de rastreio",
-        "saved": "Link guardado"
       }
     },
     "attention": {
@@ -8843,6 +9152,19 @@
         "any": "Qualquer publicação",
         "selected": "Publicações específicas",
         "publishedFromPosts": "Apenas publicações feitas a partir de Publicações"
+      },
+      "leadReceived": "Lead recebido",
+      "leadReceivedFilters": {
+        "network": "Rede",
+        "anyNetwork": "Qualquer rede",
+        "meta": "Meta",
+        "conversation": "Conversa transformada em lead",
+        "form": "ID do formulário de lead",
+        "anyForm": "Qualquer formulário",
+        "formHint": "Apenas leads deste formulário. Deixe vazio para qualquer formulário.",
+        "adAccount": "ID da conta de anúncios",
+        "anyAdAccount": "Qualquer conta de anúncios",
+        "adAccountHint": "Apenas leads de um anúncio desta conta. Um anúncio cuja conta ainda não é conhecida não corresponde. Dispara apenas para leads associados a um contacto."
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "Já ligada a este espaço de trabalho",
     "targetConnectedElsewhere": "Já associada a outro espaço de trabalho",
     "targetUnavailable": "Esta conta não pode ser ligada"
-  },
-  "connectLinkBundlePage": {
-    "title": "Ligue as suas contas",
-    "description": "Ligue as contas que quer que {workspace} utilize.",
-    "connect": "Ligar",
-    "connecting": "A ligar…",
-    "connected": "Ligada",
-    "addAnother": "Adicionar outra",
-    "accountsLabel": "Contas ligadas",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (através do Facebook)",
-    "nothingToConnectTitle": "Nada para ligar neste momento",
-    "nothingToConnectDescription": "Nenhum canal desta ligação pode ser ligado neste momento. Pergunte a quem lhe enviou a ligação.",
-    "errorBusy": "Demasiadas pessoas estão a ligar-se através desta ligação neste momento. Tente novamente dentro de alguns minutos.",
-    "errorRateLimited": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
-    "errorProviderUnavailable": "Este canal já não é oferecido nesta ligação.",
-    "errorStartAgain": "Essa tentativa terminou. Comece de novo.",
-    "errorUnavailable": "Esta ligação já não pode ser utilizada. Peça uma nova a quem a enviou.",
-    "errorStartFailed": "Não foi possível iniciar a ligação. Tente novamente ou peça uma nova ligação.",
-    "startAgainTitle": "Começar de novo",
-    "startAgainDescription": "Esta página está desatualizada ou a tentativa de ligação terminou. Volte à ligação para começar de novo.",
-    "startAgainButton": "Começar de novo"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Inclui as funcionalidades de IA suportadas. As funcionalidades sem chamadas registadas não apresentam dados.",
     "statusHint": "Este é o estado da cobrança, não o resultado da tarefa. Uma cobrança finalizada não significa que a tarefa tenha sido concluída com sucesso.",
     "reportNotes": "Sobre este relatório"
+  },
+  "connectLinkBundlePage": {
+    "title": "Ligue as suas contas",
+    "description": "Ligue as contas que quer que {workspace} utilize.",
+    "connect": "Ligar",
+    "connecting": "A ligar…",
+    "connected": "Ligada",
+    "addAnother": "Adicionar outra",
+    "accountsLabel": "Contas ligadas",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (através do Facebook)",
+    "nothingToConnectTitle": "Nada para ligar neste momento",
+    "nothingToConnectDescription": "Nenhum canal desta ligação pode ser ligado neste momento. Pergunte a quem lhe enviou a ligação.",
+    "errorBusy": "Demasiadas pessoas estão a ligar-se através desta ligação neste momento. Tente novamente dentro de alguns minutos.",
+    "errorRateLimited": "Demasiadas tentativas. Aguarde um momento e tente novamente.",
+    "errorProviderUnavailable": "Este canal já não é oferecido nesta ligação.",
+    "errorStartAgain": "Essa tentativa terminou. Comece de novo.",
+    "errorUnavailable": "Esta ligação já não pode ser utilizada. Peça uma nova a quem a enviou.",
+    "errorStartFailed": "Não foi possível iniciar a ligação. Tente novamente ou peça uma nova ligação.",
+    "startAgainTitle": "Começar de novo",
+    "startAgainDescription": "Esta página está desatualizada ou a tentativa de ligação terminou. Volte à ligação para começar de novo.",
+    "startAgainButton": "Começar de novo"
   }
 }

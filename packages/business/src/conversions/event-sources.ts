@@ -498,6 +498,8 @@ const googleAdsConversionSource = {
   // An Inbox order a member confirmed and marked paid; the Meta send of the
   // same order is recorded as `manual` too.
   order: "manual",
+  // A lead status change, sent by the platform without a rule or a flow.
+  lead: "platformAutomatic",
 } as const satisfies Record<
   (typeof googleAdsEventSourceValues)[number],
   ConversionSource

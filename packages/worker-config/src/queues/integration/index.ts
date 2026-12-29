@@ -4,6 +4,7 @@ import type {
   ConversationStepChallenge,
   EmailTrackingPhase,
   IntegrationType,
+  LeadReceiptScope,
   ProviderAccountEventDetail,
   ProviderAccountEventKind,
   ProviderAccountRouteScope,
@@ -983,6 +984,12 @@ export type IntegrationJobWhatsappCallNativeRecordingFetch = {
      * behavior.
      */
     workspaceId?: string
+    /**
+     * The number the webhook named: the handler drops the event unless the call row it
+     * resolves by wacid belongs to this number's integration. Absent only on a job queued
+     * before this binding existed.
+     */
+    phoneNumberId?: string
     /** Graph Media API id for the recording audio. */
     audioMediaId: string
     /** Meta's short-lived (~5-min) download URL. */
@@ -994,10 +1001,16 @@ export type IntegrationJobWhatsappCallNativeRecordingFetch = {
 
 /**
  * wacid-keyed, replay-safe jobId for the native recording fetch, idempotent
- * across webhook redelivery.
+ * across webhook redelivery. It also names the number the event arrived for, so another
+ * number's event for the same wacid cannot occupy the id and block the real one.
  */
-export const whatsappCallNativeRecordingFetchJobId = (wacid: string): string =>
-  `native-rec-fetch-${wacid}`
+export const whatsappCallNativeRecordingFetchJobId = (
+  wacid: string,
+  phoneNumberId?: string,
+): string =>
+  phoneNumberId
+    ? `native-rec-fetch-${phoneNumberId}-${wacid}`
+    : `native-rec-fetch-${wacid}`
 
 /**
  * Meta-native call transcript delivery: the webhook's
@@ -1026,6 +1039,12 @@ export type IntegrationJobWhatsappCallNativeTranscriptFetch = {
      * behavior.
      */
     workspaceId?: string
+    /**
+     * The number the webhook named: the handler drops the event unless the call row it
+     * resolves by wacid belongs to this number's integration. Absent only on a job queued
+     * before this binding existed.
+     */
+    phoneNumberId?: string
     /** Graph Media API id for the transcript document. */
     documentMediaId: string
     /** Meta's short-lived download URL. */
@@ -1037,8 +1056,13 @@ export type IntegrationJobWhatsappCallNativeTranscriptFetch = {
  * wacid-keyed, replay-safe jobId for the native transcript fetch, distinct from
  * the recording-fetch job id so the two never collide for the same call.
  */
-export const whatsappCallNativeTranscriptFetchJobId = (wacid: string): string =>
-  `native-transcript-fetch-${wacid}`
+export const whatsappCallNativeTranscriptFetchJobId = (
+  wacid: string,
+  phoneNumberId?: string,
+): string =>
+  phoneNumberId
+    ? `native-transcript-fetch-${phoneNumberId}-${wacid}`
+    : `native-transcript-fetch-${wacid}`
 
 // Speech-to-text over a stored recording moved to the dedicated
 // callTranscription queue so it can carry its own BullMQ limiter independent of
@@ -1545,6 +1569,8 @@ export type IntegrationJobProcessLeadgen = {
     leadgenId: string
     formId: string
     adgroupId?: string
+    /** Who accepted the delivery, stamped at ingress; absent on a job queued by older code. */
+    receiptScope?: LeadReceiptScope
   }
 }
 

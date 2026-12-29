@@ -32,7 +32,8 @@
     "./schema": "./src/schema.ts",
     "./scopes": "./src/scopes.ts",
     "./test-handlers": "./src/test-handlers.ts",
-    "./exception": "./src/exception.ts"
+    "./exception": "./src/exception.ts",
+    "./lead-form-questions": "./src/lead-form-questions.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",

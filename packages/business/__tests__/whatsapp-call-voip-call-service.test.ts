@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
   findByAttemptId: vi.fn(),
   findByIdForWorkspace: vi.fn(),
   findByWacid: vi.fn(),
+  isPhoneNumberOfInbox: vi.fn(),
   touchLivenessIfStale: vi.fn(),
   recoverStrandedAccepted: vi.fn(),
   finalizeById: vi.fn(),
@@ -53,6 +54,9 @@ vi.mock("../src/workspace-presence/service", () => ({
 vi.mock("@chatbotx.io/database/repositories", () => ({
   FIND_RINGING_BY_WORKSPACE_LIMIT: RINGING_CANDIDATE_CAP,
   WHATSAPP_CALL_TERMINAL_STATUSES: ["rejected", "completed", "failed"],
+  integrationWhatsappRepository: {
+    isPhoneNumberOfInbox: mocks.isPhoneNumberOfInbox,
+  },
   whatsappCallRepository: {
     findRingingByWorkspace: mocks.findRingingByWorkspace,
     findActiveByContactInbox: mocks.findActiveByContactInbox,
@@ -128,10 +132,14 @@ vi.mock("@chatbotx.io/worker-config", () => ({
     whatsappCallNativeRecordingFetch: "whatsappCallNativeRecordingFetch",
     whatsappCallNativeTranscriptFetch: "whatsappCallNativeTranscriptFetch",
   },
-  whatsappCallNativeRecordingFetchJobId: (wacid: string) =>
-    `native-rec-fetch-${wacid}`,
-  whatsappCallNativeTranscriptFetchJobId: (wacid: string) =>
-    `native-transcript-fetch-${wacid}`,
+  whatsappCallNativeRecordingFetchJobId: (
+    wacid: string,
+    phoneNumberId?: string,
+  ) => `native-rec-fetch-${phoneNumberId}-${wacid}`,
+  whatsappCallNativeTranscriptFetchJobId: (
+    wacid: string,
+    phoneNumberId?: string,
+  ) => `native-transcript-fetch-${phoneNumberId}-${wacid}`,
   enqueueIntegrationJob: mocks.enqueueIntegrationJob,
 }))
 
@@ -159,6 +167,7 @@ const CALL_IN_PROGRESS_RE = /call-in-progress/
 beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(Date, "now").mockReturnValue(NOW)
+  mocks.isPhoneNumberOfInbox.mockResolvedValue(true)
   mocks.listPermissionsByUserIds.mockResolvedValue(DEFAULT_ELIGIBLE_MEMBERS)
   mocks.listUserIdsByTeamId.mockResolvedValue([])
   mocks.conversationFindBy.mockResolvedValue(undefined)
@@ -1766,6 +1775,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     attemptId: "att-1",
     wacid: "wa1",
     workspaceId: "ws-1",
+    inboxId: "inbox-1",
     ...overrides,
   })
 
@@ -1774,6 +1784,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     mocks.setIfAbsent.mockResolvedValue(true)
 
     await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
       attemptId: "att-1",
       wacid: "wa1",
       sdp: "v=0...",
@@ -1811,6 +1822,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     mocks.setIfAbsent.mockResolvedValue(true)
 
     await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
       attemptId: "",
       wacid: "wa1",
       sdp: "v=0...",
@@ -1838,6 +1850,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     mocks.findByWacid.mockResolvedValue(undefined)
 
     await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
       attemptId: "att-missing",
       wacid: "wa-missing",
       sdp: "v=0...",
@@ -1852,6 +1865,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     mocks.setIfAbsent.mockResolvedValue(false)
 
     await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
       attemptId: "att-1",
       wacid: "wa1",
       sdp: "v=0...",
@@ -1865,6 +1879,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
     mocks.setIfAbsent.mockResolvedValue(true)
 
     await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
       attemptId: "att-1",
       wacid: "wa1",
       sdp: "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=setup:actpass\r\n",
@@ -1884,6 +1899,7 @@ describe("whatsappVoipCallService.captureOutboundAnswer", () => {
 
     await expect(
       whatsappVoipSignalingService.captureOutboundAnswer({
+        phoneNumberId: "phone-1",
         attemptId: "att-1",
         wacid: "wa1",
         sdp: "v=0...",
@@ -1900,9 +1916,11 @@ describe("whatsappVoipCallService.captureNativeRecordingAvailable", () => {
       id: "call-1",
       wacid: "wa1",
       workspaceId: "ws-1",
+      inboxId: "inbox-1",
     })
 
     await whatsappVoipSignalingService.captureNativeRecordingAvailable({
+      phoneNumberId: "phone-1",
       wacid: "wa1",
       audioMediaId: "media-1",
       audioUrl: "https://graph.example/media-1",
@@ -1916,13 +1934,14 @@ describe("whatsappVoipCallService.captureNativeRecordingAvailable", () => {
         data: {
           whatsappCallId: "call-1",
           wacid: "wa1",
+          phoneNumberId: "phone-1",
           workspaceId: "ws-1",
           audioMediaId: "media-1",
           audioUrl: "https://graph.example/media-1",
           mimeType: "audio/ogg; codecs=opus",
         },
       },
-      { jobId: "native-rec-fetch-wa1" },
+      { jobId: "native-rec-fetch-phone-1-wa1" },
     )
   })
 
@@ -1930,6 +1949,7 @@ describe("whatsappVoipCallService.captureNativeRecordingAvailable", () => {
     mocks.findByWacid.mockResolvedValue(undefined)
 
     await whatsappVoipSignalingService.captureNativeRecordingAvailable({
+      phoneNumberId: "phone-1",
       wacid: "wa-missing",
       audioMediaId: "media-1",
       audioUrl: "https://graph.example/media-1",
@@ -1941,12 +1961,13 @@ describe("whatsappVoipCallService.captureNativeRecordingAvailable", () => {
         type: "whatsappCallNativeRecordingFetch",
         data: {
           wacid: "wa-missing",
+          phoneNumberId: "phone-1",
           audioMediaId: "media-1",
           audioUrl: "https://graph.example/media-1",
           mimeType: "audio/ogg; codecs=opus",
         },
       },
-      { jobId: "native-rec-fetch-wa-missing" },
+      { jobId: "native-rec-fetch-phone-1-wa-missing" },
     )
   })
 })
@@ -1957,9 +1978,11 @@ describe("whatsappVoipCallService.captureNativeTranscriptAvailable", () => {
       id: "call-1",
       wacid: "wa1",
       workspaceId: "ws-1",
+      inboxId: "inbox-1",
     })
 
     await whatsappVoipSignalingService.captureNativeTranscriptAvailable({
+      phoneNumberId: "phone-1",
       wacid: "wa1",
       documentMediaId: "doc-1",
       documentUrl: "https://graph.example/doc-1",
@@ -1972,12 +1995,13 @@ describe("whatsappVoipCallService.captureNativeTranscriptAvailable", () => {
         data: {
           whatsappCallId: "call-1",
           wacid: "wa1",
+          phoneNumberId: "phone-1",
           workspaceId: "ws-1",
           documentMediaId: "doc-1",
           documentUrl: "https://graph.example/doc-1",
         },
       },
-      { jobId: "native-transcript-fetch-wa1" },
+      { jobId: "native-transcript-fetch-phone-1-wa1" },
     )
   })
 
@@ -1985,6 +2009,7 @@ describe("whatsappVoipCallService.captureNativeTranscriptAvailable", () => {
     mocks.findByWacid.mockResolvedValue(undefined)
 
     await whatsappVoipSignalingService.captureNativeTranscriptAvailable({
+      phoneNumberId: "phone-1",
       wacid: "wa-missing",
       documentMediaId: "doc-1",
       documentUrl: "https://graph.example/doc-1",
@@ -1995,12 +2020,84 @@ describe("whatsappVoipCallService.captureNativeTranscriptAvailable", () => {
         type: "whatsappCallNativeTranscriptFetch",
         data: {
           wacid: "wa-missing",
+          phoneNumberId: "phone-1",
           documentMediaId: "doc-1",
           documentUrl: "https://graph.example/doc-1",
         },
       },
-      { jobId: "native-transcript-fetch-wa-missing" },
+      { jobId: "native-transcript-fetch-phone-1-wa-missing" },
     )
+  })
+})
+
+describe("a call event is bound to the number it names", () => {
+  const otherTenantsCall = {
+    id: "call-9",
+    attemptId: "att-9",
+    wacid: "wa9",
+    workspaceId: "ws-9",
+    inboxId: "inbox-9",
+  }
+
+  beforeEach(() => {
+    mocks.isPhoneNumberOfInbox.mockResolvedValue(false)
+  })
+
+  test("an outbound answer for another number's call is dropped, found by attempt id or by wacid", async () => {
+    mocks.findByAttemptId.mockResolvedValue(otherTenantsCall)
+    await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
+      attemptId: "att-9",
+      wacid: "wa9",
+      sdp: "v=0...",
+    })
+
+    mocks.findByAttemptId.mockResolvedValue(undefined)
+    mocks.findByWacid.mockResolvedValue(otherTenantsCall)
+    await whatsappVoipSignalingService.captureOutboundAnswer({
+      phoneNumberId: "phone-1",
+      attemptId: "",
+      wacid: "wa9",
+      sdp: "v=0...",
+    })
+
+    expect(mocks.isPhoneNumberOfInbox).toHaveBeenCalledWith(
+      "inbox-9",
+      "phone-1",
+    )
+    expect(mocks.setIfAbsent).not.toHaveBeenCalled()
+    expect(mocks.queueAdd).not.toHaveBeenCalled()
+  })
+
+  test("a native recording or transcript for another number's call enqueues nothing", async () => {
+    mocks.findByWacid.mockResolvedValue(otherTenantsCall)
+
+    await whatsappVoipSignalingService.captureNativeRecordingAvailable({
+      phoneNumberId: "phone-1",
+      wacid: "wa9",
+      audioMediaId: "media-1",
+      audioUrl: "https://graph.example/media-1",
+      mimeType: "audio/ogg",
+    })
+    await whatsappVoipSignalingService.captureNativeTranscriptAvailable({
+      phoneNumberId: "phone-1",
+      wacid: "wa9",
+      documentMediaId: "doc-1",
+      documentUrl: "https://graph.example/doc-1",
+    })
+
+    expect(mocks.enqueueIntegrationJob).not.toHaveBeenCalled()
+  })
+
+  test("the number's own call is accepted", async () => {
+    mocks.isPhoneNumberOfInbox.mockResolvedValue(true)
+
+    await expect(
+      whatsappVoipSignalingService.callBelongsToPhoneNumber(
+        otherTenantsCall,
+        "phone-9",
+      ),
+    ).resolves.toBe(true)
   })
 })
 

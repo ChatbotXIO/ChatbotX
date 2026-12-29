@@ -1376,8 +1376,8 @@ describe("pathAndMethodToCommandName — ads rename, budget and spend cap", () =
       "ads:entities",
       "ads:entities-preview",
       "ads:entities-status",
-      "ads:spend-guard-rails",
-      "ads:spend-guard-rails",
+      "ads:get-spend-guard-rails",
+      "ads:set-spend-guard-rails",
     ])
   })
 })
@@ -1427,7 +1427,7 @@ describe("pathAndMethodToCommandName — ads delete, duplicate and hidden advice
 })
 
 describe("pathAndMethodToCommandName — ads staged changes and approval policy", () => {
-  test("a resource's read and write share a name (told apart by method, as the spend guard rails are); the decision has its own", () => {
+  test("every verb has its own command (the CLI keeps only the first of two equal names)", () => {
     const names = [
       pathAndMethodToCommandName("/v1/ads/staged-changes", "POST"),
       pathAndMethodToCommandName("/v1/ads/staged-changes", "GET"),
@@ -1440,12 +1440,13 @@ describe("pathAndMethodToCommandName — ads staged changes and approval policy"
     ]
 
     expect(names).toEqual([
-      "ads:staged-changes",
-      "ads:staged-changes",
+      "ads:stage-change",
+      "ads:list-staged-changes",
       "ads:staged-changes-decision",
-      "ads:approval-policy",
-      "ads:approval-policy",
+      "ads:get-approval-policy",
+      "ads:set-approval-policy",
     ])
+    expect(new Set(names).size).toBe(names.length)
   })
 })
 
@@ -1465,6 +1466,37 @@ describe("AI credit report command names", () => {
       pathAndMethodToCommandName(`/v1/${resource}/${path}`, "GET"),
     )
     expect(new Set(names).size).toBe(paths.length)
+  })
+})
+
+describe("pathAndMethodToCommandName — lead status signals", () => {
+  // GET and PUT of the destinations share one path: without an override the second is dropped.
+  const routes: [string, string, string][] = [
+    ["/v1/ads/lead-signals", "GET", "ads:list-lead-signals"],
+    ["/v1/ads/lead-signals/{signalId}/retry", "POST", "ads:retry-lead-signal"],
+    [
+      "/v1/ads/lead-signal-destinations",
+      "GET",
+      "ads:list-lead-signal-destinations",
+    ],
+    [
+      "/v1/ads/lead-signal-destinations",
+      "PUT",
+      "ads:set-lead-signal-destination",
+    ],
+    [
+      "/v1/ads/lead-signal-destinations/test",
+      "POST",
+      "ads:test-lead-signal-destination",
+    ],
+  ]
+
+  test.each(routes)("%s %s is %s", (path, method, expected) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(expected)
+  })
+
+  test("the five commands are different", () => {
+    expect(new Set(routes.map(([, , name]) => name)).size).toBe(routes.length)
   })
 })
 

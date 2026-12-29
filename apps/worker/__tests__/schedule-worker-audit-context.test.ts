@@ -46,6 +46,11 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
   }
 })
 
+vi.mock("@chatbotx.io/business/ads-lead/heartbeat", () => ({
+  adsLeadConsumerName: () => "leadProtocol=2;pid=test",
+  markAdsLeadScannerReady: vi.fn(),
+  startAdsLeadHeartbeat: vi.fn(),
+}))
 vi.mock("bullmq", () => ({
   Worker: class Worker {
     constructor(_queue: string, processJob: (job: unknown) => Promise<void>) {

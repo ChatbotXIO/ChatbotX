@@ -1,3 +1,4 @@
+import { isErasedLeadEvent } from "@chatbotx.io/database/partials"
 import {
   googleAdsConversionEventRepository,
   type ListGoogleAdsEventsInput,
@@ -49,7 +50,7 @@ export const googleAdsConversionService = {
   }): Promise<RetryEventResult> {
     const event =
       await googleAdsConversionEventRepository.findWorkspaceEvent(input)
-    if (event?.status !== "failed") {
+    if (event?.status !== "failed" || isErasedLeadEvent(event)) {
       return { status: "notRetryable" }
     }
     const redriven = await redriveAndEnqueue(

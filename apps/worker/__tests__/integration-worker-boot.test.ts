@@ -108,6 +108,7 @@ vi.mock("@chatbotx.io/worker-config", async () => ({
       low: "low",
       callTranscription: "callTranscription",
       whatsappVoipSignaling: "whatsappVoipSignaling",
+      adsLeadIntake: "adsLeadIntake",
     },
   },
 }))
@@ -321,12 +322,12 @@ vi.mock("../src/integration/routing", async (importOriginal) => ({
 }))
 
 // Importing the worker module boots it exactly once (ESM module cache) —
-// the three `new Worker(...)` calls happen as a side effect of this import,
+// the four `new Worker(...)` calls happen as a side effect of this import,
 // so they must happen once, before any assertions, rather than per-test.
 const setIntervalSpy = vi.spyOn(globalThis, "setInterval")
 await import("../src/integration/worker")
 await vi.waitFor(() => {
-  expect(workerState.capturedWorkers).toHaveLength(3)
+  expect(workerState.capturedWorkers).toHaveLength(4)
 })
 // Captured at boot: mock call history is cleared between tests.
 const queueDepthTick = setIntervalSpy.mock.calls.find(
@@ -334,13 +335,14 @@ const queueDepthTick = setIntervalSpy.mock.calls.find(
 )?.[0] as (() => void) | undefined
 
 describe("integration worker process boot", () => {
-  test("boots exactly three Workers: the shared integration queue, the dedicated callTranscription queue, and the dedicated whatsappVoipSignaling queue", () => {
-    expect(workerState.capturedWorkers).toHaveLength(3)
+  test("boots exactly four Workers: the shared integration queue, the dedicated callTranscription queue, the dedicated whatsappVoipSignaling queue, and the lead receipt intake queue", () => {
+    expect(workerState.capturedWorkers).toHaveLength(4)
     expect(workerState.capturedWorkers[0]?.queueName).toBe("integration")
     expect(workerState.capturedWorkers[1]?.queueName).toBe("callTranscription")
     expect(workerState.capturedWorkers[2]?.queueName).toBe(
       "whatsappVoipSignaling",
     )
+    expect(workerState.capturedWorkers[3]?.queueName).toBe("adsLeadIntake")
   })
 
   test("logs the depth of the integration, chat and low queues every minute", async () => {

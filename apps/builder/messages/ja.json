@@ -4099,209 +4099,6 @@
       "audiences": "オーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
       "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりするとアラートを受け取れます。"
     },
-    "campaigns": {
-      "tabsLabel": "広告のセクション",
-      "search": "名前またはIDで検索",
-      "caption": "キャンペーン、広告セット、広告",
-      "filters": {
-        "account": "広告アカウント",
-        "allAccounts": "すべての広告アカウント",
-        "status": "ステータス"
-      },
-      "status": {
-        "unlisted": "一覧から外れています"
-      },
-      "unlistedHint": "広告ネットワークは、前回の同期以降これを一覧に表示していません。そちらでアーカイブまたは削除された可能性があります。",
-      "cell": {
-        "noneOrNotReported": "未設定、または前回の同期で広告ネットワークから報告されていません。",
-        "perDay": "{amount} / 日",
-        "total": "合計 {amount}",
-        "shared": "共有予算",
-        "sharedBy": "{count, plural, one {#件のキャンペーンと共有} other {#件のキャンペーンと共有}}",
-        "noEnd": "終了日なし",
-        "until": "{date}まで",
-        "other": "その他"
-      },
-      "column": {
-        "name": "名前",
-        "status": "ステータス",
-        "budget": "予算",
-        "spendCap": "支出上限",
-        "schedule": "スケジュール",
-        "bid": "入札",
-        "review": "審査",
-        "lastSynced": "最終同期"
-      },
-      "row": {
-        "expand": "{name}の中身を表示",
-        "collapse": "{name}の中身を隠す",
-        "accessLost": "アクセス権を失いました",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "読み込めませんでした。",
-        "showMore": "さらに表示（{shown} / {total} {noun}）"
-      },
-      "error": {
-        "title": "リストを読み込めませんでした",
-        "body": "接続を確認して、もう一度お試しください。"
-      },
-      "firstSync": {
-        "title": "広告をコピーしています",
-        "body": "広告アカウントの最初の同期がまだ終わっていません。終わると、キャンペーン、広告セット、広告がここに表示されます。"
-      },
-      "empty": {
-        "title": "キャンペーンはまだありません",
-        "body": "広告アカウントを接続すると、最初の同期後にそのキャンペーン、広告セット、広告がここに表示されます。",
-        "action": "接続を開く"
-      },
-      "attention": "一部の広告アカウントが完全に同期されていないため、このリストは古いか不完全な可能性があります。",
-      "attentionLink": "同期の状況を見る",
-      "insideNote": "行を開くと、上のフィルターに関係なく中のすべてが表示されます。",
-      "review": {
-        "approved": "承認済み",
-        "inReview": "審査中",
-        "rejected": "却下",
-        "limited": "制限付きで承認"
-      },
-      "bid": {
-        "lowestCost": "最低コスト",
-        "bidCap": "入札上限",
-        "costCap": "コスト上限",
-        "minRoas": "最低ROAS"
-      },
-      "views": {
-        "trigger": "ビュー",
-        "save": "現在のビューを保存…",
-        "shared": "共有ビュー",
-        "personal": "マイビュー",
-        "showMore": "もっと見る（{total}件中{shown}件）",
-        "loadError": "ビューを読み込めませんでした。もう一度お試しください。",
-        "saved": "ビューを保存しました",
-        "renamed": "ビュー名を変更しました",
-        "updated": "ビューを現在の設定で更新しました",
-        "deleted": "ビューを削除しました",
-        "ignored": "「{name}」を開きましたが、一部が適用できなくなったため調整しました：{parts}。",
-        "accountGone": "広告アカウント {account} は一覧にありません（接続解除、未選択、または非表示）。フィルターを変更するまで一致するものはありません。",
-        "part": {
-          "level": "レベル",
-          "network": "ネットワーク",
-          "adAccountId": "広告アカウント",
-          "status": "ステータス",
-          "q": "検索",
-          "sort": "並び替え",
-          "direction": "並び順",
-          "columns": "列"
-        },
-        "columns": {
-          "trigger": "列",
-          "label": "表示する列"
-        },
-        "dialog": {
-          "saveTitle": "現在のビューを保存",
-          "editTitle": "ビューを編集",
-          "description": "ビューには、現在のレベル、フィルター、並び替え、列が保存されます。",
-          "shared": "広告を表示できる全員と共有する",
-          "sharedHint": "広告を管理するメンバーは、名前の変更、更新、削除ができます。",
-          "personalHint": "このビューはあなただけに表示されます。"
-        },
-        "manage": {
-          "open": "ビューを管理…",
-          "title": "ビューを管理",
-          "description": "自分のビューと、変更が許可されている共有ビューの名前変更、更新、削除ができます。",
-          "rename": "編集",
-          "update": "現在の設定を使う",
-          "readOnly": "このビューを変更できるのは広告を管理するメンバーだけです。",
-          "sharedBadge": "共有",
-          "personalBadge": "個人用"
-        },
-        "delete": {
-          "title": "「{name}」を削除しますか？",
-          "bodyShared": "広告を表示できる全員から見えなくなります。",
-          "bodyPersonal": "ビューが削除されます。画面上の一覧はそのままです。"
-        },
-        "errors": {
-          "nameTaken": "その一覧には同じ名前のビューがすでにあります。",
-          "manageRequired": "共有ビューを変更できるのは広告を管理するメンバーだけです。",
-          "changed": "その間に他のユーザーがこのビューを変更しました。一覧を再読み込みしました。確認してもう一度お試しください。",
-          "notFound": "このビューは存在しません。",
-          "generic": "ビューを保存できませんでした。もう一度お試しください。"
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "なぜ配信されていないのか",
-      "triggerAria": "{name} が配信されていない理由",
-      "title": "なぜ配信されていないのか",
-      "loading": "理由を読み込み中",
-      "listLabel": "理由（重要なものから順に）",
-      "error": {
-        "title": "理由を読み込めませんでした",
-        "body": "問題が発生しました。もう一度お試しください。"
-      },
-      "verdict": {
-        "notDelivering": "配信されていません。確認できた内容は次のとおりです。",
-        "noReasonFound": "保存済みのデータには配信を止めるものがないため、配信されている可能性があります。そうでない場合は広告マネージャで確認してください。"
-      },
-      "asOf": "広告アカウントの最後の同期（{date}）に基づく情報です。現在、ネットワークには何も問い合わせていません。",
-      "neverSynced": "まだ同期されていません。",
-      "severity": {
-        "blocking": "配信を止める",
-        "warning": "配信に影響する可能性あり",
-        "info": "メモ"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {キャンペーン：{name}} other {キャンペーン}}",
-        "adSet": "{hasName, select, yes {広告セット：{name}} other {広告セット}}",
-        "adGroup": "{hasName, select, yes {広告グループ：{name}} other {広告グループ}}",
-        "ad": "{hasName, select, yes {広告：{name}} other {広告}}",
-        "account": "{hasName, select, yes {広告アカウント：{name}} other {広告アカウント}}"
-      },
-      "detail": {
-        "notStarted": "開始 {date}",
-        "ended": "終了 {date}"
-      },
-      "reason": {
-        "deleted": "削除済み",
-        "archived": "アーカイブ済み",
-        "unlisted": "ネットワークの一覧に表示されなくなりました",
-        "switchedOff": "オフ",
-        "pausedAbove": "上位のキャンペーンまたは広告セットがオフです",
-        "childrenOff": "中のすべてがオフです",
-        "rejected": "審査で却下",
-        "inReview": "審査中",
-        "partlyApproved": "一部のみ承認",
-        "hasIssues": "ネットワークが問題を報告しています",
-        "billingInfoMissing": "請求情報がありません",
-        "accountDisabled": "広告アカウントが無効です",
-        "accountClosed": "広告アカウントが閉鎖されています",
-        "accessLost": "広告アカウントへのアクセスを失いました",
-        "balanceTooLow": "広告アカウントの残高が不足しています",
-        "notStarted": "まだ開始していません",
-        "ended": "終了しました",
-        "budgetUsedUp": "予算を使い切りました",
-        "learning": "学習期間中",
-        "budgetLimited": "予算により表示頻度が制限されています",
-        "syncStale": "こちらのコピーが古い可能性があります",
-        "noStoredDetail": "ネットワークが、ここでは説明できない状態を報告しています"
-      },
-      "action": {
-        "switchOn": "配信したいときにオンに戻してください。",
-        "fixReview": "広告マネージャで開き、審査の理由を確認して修正し、もう一度審査に送ってください。",
-        "waitReview": "ネットワークの審査が終わるまでお待ちください。",
-        "details": "広告マネージャで開き、ネットワークの報告内容を確認してください。",
-        "billing": "広告マネージャで支払い方法を追加してください。",
-        "account": "ネットワークのサポートに連絡するか、別の広告アカウントを使用してください。",
-        "balance": "広告アカウントに残高を追加してください。",
-        "reconnect": "接続から広告アカウントを再接続してください。",
-        "schedule": "今すぐ配信する場合は、広告マネージャでスケジュールを変更してください。",
-        "budget": "予算を増やすか、次の期間をお待ちください。",
-        "deleted": "再び配信することはできません。まだ必要な場合は新しく作成してください。",
-        "archived": "再び配信するには、広告マネージャで復元してください。",
-        "unlisted": "広告マネージャで確認してください。アーカイブまたは削除されている可能性があります。",
-        "learning": "学習中は大きな変更を避けてください。",
-        "sync": "広告アカウントをもう一度同期してから、再度確認してください。"
-      }
-    },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",
       "adAccountsReconnectBanner": "Meta広告アカウントへのアクセスが期限切れ、または取り消されました。広告レポートを引き続き確認するには、Facebook広告を再接続してください。",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {#行は変更された可能性があります。再試行する前に広告マネージャで確認してください。} other {#行は変更された可能性があります。再試行する前に広告マネージャで確認してください。}}"
       }
     },
+    "trackingLinks": {
+      "create": "リンクを作成",
+      "note": "まだ接続できないネットワーク向け：Zalo Ads、LINE Ads、Telegram Ads。",
+      "empty": "トラッキングリンクはまだありません。",
+      "deleted": "リンクを削除しました",
+      "deleteTitle": "このリンクを削除しますか？",
+      "deleteBody": "リンクの費用データも削除されます。すでに集計された顧客はレポートに残りますが、広告名は表示されません。",
+      "linkUnavailable": "この受信箱ではリンクを作成できなくなりました（接続解除、またはページ・番号・ボット名がありません）。",
+      "columns": {
+        "ad": "広告",
+        "network": "ネットワーク",
+        "inbox": "受信先の受信トレイ",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "リンクをコピー",
+        "costs": "費用",
+        "viewReport": "Ads レポートで見る",
+        "menuAria": "{name}の操作"
+      },
+      "form": {
+        "title": "トラッキングリンクを作成",
+        "description": "リンクを広告に貼り付けると、各顧客がどの広告からメッセージしたか分かります。",
+        "name": "広告名",
+        "namePlaceholder": "Zalo 1月バナー",
+        "campaign": "キャンペーン名",
+        "network": "広告ネットワーク",
+        "inbox": "受信先の受信トレイ",
+        "inboxPlaceholder": "受信箱を選択",
+        "noInbox": "トラッキングリンクを使える受信トレイはまだありません。先に Messenger、Instagram、WhatsApp、Telegram、LINE、Zalo の受信トレイを接続してください。",
+        "noTelegramInbox": "Telegram広告はTelegramボットにのみリンクできます。先にTelegramの受信箱を接続してください。",
+        "greeting": "あいさつ文",
+        "greetingHint": "お客様がリンクを開くと、Zalo のチャット入力欄に自動で入力されます。最大 {max} 文字。",
+        "greetingPreview": "リンクのプレビュー"
+      },
+      "ready": {
+        "title": "リンクの準備ができました",
+        "paste": "このリンクを広告に貼り付けてください：",
+        "counted": "リンクをタップしてメッセージを送った顧客は、この広告として集計されます。",
+        "visibleRef": "お客様のメッセージ欄に「/ref-…」が表示されます。そのまま送信してもらう必要があります。",
+        "telegramBot": "Telegram 広告は Telegram ボットへリンクする必要があります。",
+        "done": "完了"
+      },
+      "cost": {
+        "title": "費用を入力",
+        "from": "開始日",
+        "to": "終了日",
+        "amount": "金額",
+        "currency": "通貨",
+        "hint": "金額は選択した日数で均等に分割され、端数は最終日に加算されます。",
+        "saved": "費用を保存しました"
+      },
+      "costs": {
+        "title": "費用",
+        "empty": "費用はまだ入力されていません。",
+        "range": "{from} から {to}",
+        "deleted": "費用を削除しました",
+        "deleteTitle": "この費用を削除しますか？",
+        "deleteBody": "これらの日の費用がレポートから削除されます。"
+      },
+      "errors": {
+        "channelUnsupported": "このチャネルではトラッキングリンクを使えません。",
+        "nameTaken": "同じ名前の別のリンクがあります。",
+        "limit": "トラッキングリンクの上限に達しました。",
+        "invalidDates": "日付が正しくありません。終了日は開始日より前にできません。",
+        "invalidAmount": "金額が正しくありません。",
+        "overlap": "これらの日の一部をすでに費用が含んでいます。",
+        "currencyMismatch": "このリンクの費用は別の通貨です。同じ通貨を使ってください。",
+        "generic": "問題が発生しました。もう一度お試しください。",
+        "telegramNeedsBot": "Telegram広告はTelegramボットにのみリンクできます。Telegramの受信箱を選択してください。",
+        "invalidDate": "有効な日付を入力してください。",
+        "greetingNeedsZalo": "あいさつ文を設定できるのは、Zalo の受信箱へのリンクだけです。"
+      },
+      "edit": {
+        "title": "トラッキングリンクを編集",
+        "saved": "リンクを保存しました"
+      }
+    },
+    "leads": {
+      "retry": "再試行",
+      "tabs": {
+        "aria": "リードのセクション",
+        "leads": "リード",
+        "automations": "自動化",
+        "google": "Google リードフォーム",
+        "forms": "フォーム"
+      },
+      "filters": {
+        "network": "ネットワーク",
+        "anyNetwork": "すべてのネットワーク",
+        "status": "ステータス",
+        "anyStatus": "すべてのステータス",
+        "form": "リードフォームID",
+        "formPlaceholder": "すべてのフォーム",
+        "from": "送信日（開始）",
+        "to": "送信日（終了）",
+        "clear": "フィルターをクリア",
+        "test": "テストリードのみ"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "会話",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "新規",
+        "inProgress": "対応中",
+        "qualified": "見込みあり",
+        "converted": "成約",
+        "lost": "失注"
+      },
+      "state": {
+        "received": "読み取り待ち",
+        "processing": "読み取り中",
+        "partial": "一部の回答がまだ反映されていません",
+        "failed": "読み取れませんでした",
+        "quarantined": "確認待ち",
+        "legacy": "リード更新前に受信"
+      },
+      "row": {
+        "conversationLead": "会話リード",
+        "formLead": "フォームリード",
+        "test": "テスト",
+        "recovered": "復元済み",
+        "erased": "削除済み",
+        "noAd": "広告情報なし",
+        "timePending": "時刻はまだ読み取られていません",
+        "statusAria": "リードのステータス"
+      },
+      "list": {
+        "empty": "リードはまだありません。",
+        "noMatch": "これらのフィルターに一致するリードはありません。",
+        "loadMore": "さらに読み込む",
+        "loadingMore": "読み込み中..."
+      },
+      "loadError": {
+        "title": "リードを読み込めませんでした",
+        "body": "リードの読み取り中に問題が発生しました。変更はありません。"
+      },
+      "backfillPending": {
+        "title": "リードを準備中です",
+        "body": "以前のリードをこの一覧用に準備中です。数分後にもう一度お試しください。"
+      },
+      "sheet": {
+        "title": "リード",
+        "description": "リードの取得元、ステータス、相手の回答を表示します。",
+        "loadError": "リードを読み込めませんでした。",
+        "network": "ネットワーク",
+        "form": "フォーム",
+        "ad": "広告",
+        "campaign": "キャンペーン",
+        "contact": "連絡先ID",
+        "noContact": "連絡先に紐付いていません",
+        "failureReason": "このリードの読み取りを完了できませんでした: {reason}",
+        "statusTitle": "ステータス",
+        "notChangeable": "このリードは変更できません。リード更新前に受信したか、確認待ちです。",
+        "value": "値",
+        "currency": "通貨",
+        "valueInvalid": "1250000.50のような数値と、VNDのような3文字の通貨コードを入力するか、両方を空のままにしてください。",
+        "valueChanged": "値を更新しました",
+        "saveValue": "値を保存",
+        "valueSaved": "値を保存しました",
+        "answers": "回答",
+        "noAnswers": "このリードには保存された回答がありません。",
+        "erasedNote": "このリードは削除されました。回答は失われています。",
+        "history": "ステータス履歴"
+      },
+      "erase": {
+        "button": "リードを削除",
+        "title": "このリードを削除しますか？",
+        "description": "相手の回答は完全に削除され、ネットワークが再送してもリードは保存されません。この操作は元に戻せません。",
+        "confirm": "削除",
+        "done": "リードを削除しました"
+      },
+      "export": {
+        "button": "CSVをダウンロード",
+        "preparing": "準備中...",
+        "download": "ファイルをダウンロード",
+        "failed": "ファイルを準備できませんでした。もう一度お試しください。",
+        "invalidated": "ファイルの作成中にリードが削除されたため、ファイルは破棄されました。もう一度お試しください。",
+        "expired": "ファイルは利用できなくなりました。もう一度準備してください。"
+      },
+      "recover": {
+        "button": "見逃したリードを確認",
+        "checking": "確認中...",
+        "done": "{pages, plural, one {#ページ} other {#ページ}}を確認しました。見逃したリードは{found, plural, one {#件} other {#件}}見つかりました。",
+        "partial": "これまでに{pages, plural, one {#ページ} other {#ページ}}を確認し、見逃したリードが{found, plural, one {#件} other {#件}}見つかりました。続けるにはもう一度押してください。"
+      },
+      "errors": {
+        "generic": "問題が発生しました。変更はありません。",
+        "backfillPending": "以前のリードはまだ準備中です。数分後にもう一度お試しください。",
+        "stale": "このリードは他のユーザーによって変更されました。更新しました。もう一度お試しください。",
+        "erased": "このリードは削除されており、変更できません。",
+        "notMutable": "このリードは現在の状態では変更できません。",
+        "receiptsNotEnabled": "このサーバーでは、リード更新がまだ有効になっていません。",
+        "disabled": "このサーバーでは、リード処理がオフになっています。",
+        "recoveryCoolingDown": "リードは先ほど確認されました。1分後にもう一度お試しください。",
+        "exportNotReady": "ファイルの準備ができていないか、利用できなくなりました。",
+        "capabilityRefused": "このサーバーは更新中です。数分後にもう一度お試しください。",
+        "notFound": "このリードが見つかりません。",
+        "googleNotConnected": "まず Google 広告アカウントを接続してから、フォームを設定してください。",
+        "endpointExists": "この Google 広告アカウントにはすでにリードフォームのアドレスがあります。",
+        "endpointNotFound": "リードフォームのアドレスが見つかりません。",
+        "formsPageNotFound": "その Facebook ページはこのワークスペースに接続されていません。",
+        "formNotFound": "このリードフォームはページに見つかりませんでした。",
+        "formsReconnect": "Meta が許可しませんでした。リード広告の権限でページを再接続し、接続した人がそのページの広告を出せることを確認してください。",
+        "formsTermsNotAccepted": "ページが Meta のリード広告の規約に同意していません。ページ管理者が同意してから、もう一度お試しください。",
+        "formsRateLimited": "Meta がこのページへのリクエストを制限しています。数分後にもう一度お試しください。",
+        "formsUnavailable": "Meta から応答がありませんでした。もう一度お試しください。",
+        "formInvalid": "Meta が入力されたフォームを受け付けませんでした。質問とプライバシーポリシーのリンクを確認してください。",
+        "formNameExists": "この名前のフォームはページにすでにあります。別の名前にするか、先にそのフォームをアーカイブしてください。",
+        "formCreateUnconfirmed": "Meta がフォームの作成を確認できませんでした。もう一度試す前に一覧を更新してください。",
+        "testLeadExists": "このフォームにはすでにテストリードがあります。Meta ではフォームごとに 1 件までです。先に古いものを削除してください。",
+        "testLeadNotFound": "これはこのフォームのテストリードではありません。"
+      },
+      "google": {
+        "title": "Google リードフォーム",
+        "intro": "Google 広告がこのアドレスを認識すると、リードフォームのリードが自動でここに届きます。アドレスを作成し、Google 広告のリードフォームに貼り付けてください。",
+        "account": "Google 広告アカウント: {account}",
+        "create": "アドレスを作成",
+        "urlLabel": "Webhook URL",
+        "keyLabel": "キー",
+        "keyOnce": "今すぐキーをコピーしてください。表示されるのは今回だけです。紛失した場合は新しいキーを作成してください。",
+        "keyHidden": "{hint} で終わるキー。再表示されません。",
+        "previousKey": "以前のキーは {time} まで使えます。",
+        "deleted": "アドレスを削除しました",
+        "loadError": {
+          "title": "アドレスを読み込めませんでした",
+          "body": "読み込み中に問題が発生しました。変更はありません。"
+        },
+        "steps": {
+          "url": "Google 広告でリードフォームを開き、Webhook のオプションを選びます。下の URL を貼り付けてください。",
+          "key": "同じフォームのキー欄にキーを貼り付けてください。",
+          "test": "Google 広告で「Send test data」を押します。テストリードがここに表示されます。"
+        },
+        "status": {
+          "waiting": "Google 広告からのテストデータを待っています...",
+          "testReceived": "{time} にテストリードを受信しました",
+          "testHidden": "テストリードは「テスト」と表示され、一覧と集計には含まれません。",
+          "lastDelivery": "Google 広告からの最新の配信: {time}"
+        },
+        "rotate": {
+          "button": "新しいキーを作成",
+          "title": "新しいキーを作成しますか？",
+          "description": "URL は変わりません。新しいキーを Google 広告のフォームに貼り付けてください。古いキーは 24 時間使えるため、その間にリードが失われることはありません。",
+          "confirm": "キーを作成"
+        },
+        "delete": {
+          "button": "アドレスを削除",
+          "title": "このアドレスを削除しますか？",
+          "description": "Google 広告はここにリードを配信できなくなります。受信済みのリードは残ります。Google はコピーを 30 日間保持し、再送しません。",
+          "confirm": "アドレスを削除"
+        }
+      },
+      "forms": {
+        "intro": "接続済みの Facebook ページのインスタントフォームです。そのリードは「リード」タブに届きます。",
+        "refresh": "更新",
+        "createButton": "フォームを作成",
+        "noPages": "Facebook ページを接続すると、そのリードフォームを表示・作成できます。",
+        "loadError": {
+          "title": "フォームを読み込めませんでした",
+          "body": "接続を確認して、もう一度お試しください。"
+        },
+        "leadsCount": "{count, plural, one {# 件のリード} other {# 件のリード}}",
+        "created": "作成日: {date}",
+        "status": {
+          "active": "有効",
+          "archived": "アーカイブ済み",
+          "draft": "下書き",
+          "deleted": "削除済み"
+        },
+        "archive": {
+          "button": "アーカイブ",
+          "title": "「{name}」をアーカイブしますか？",
+          "description": "新しい広告では使えなくなります。リードは残ります。Meta はフォームを削除しません。",
+          "confirm": "フォームをアーカイブ",
+          "done": "フォームをアーカイブしました。"
+        },
+        "testLead": {
+          "button": "テストリードを送信",
+          "sent": "テストリードを送信しました。まもなく「リード」に「テスト」ラベル付きで表示されます。",
+          "view": "テストリードを表示",
+          "exists": {
+            "title": "このフォームにはすでにテストリードがあります",
+            "description": "Meta ではフォームごとにテストリードは 1 件までです。古いものを削除して新しく送信しますか？",
+            "confirm": "削除して新しく送信"
+          }
+        },
+        "create": {
+          "title": "リードフォームを作成",
+          "stepQuestions": "ステップ 1/2: 何を質問しますか？",
+          "stepAfter": "ステップ 2/2: プライバシーポリシーとお礼メッセージ。",
+          "page": "ページ",
+          "name": "フォーム名",
+          "namePlaceholder": "春のキャンペーン",
+          "questionType": {
+            "FULL_NAME": "氏名",
+            "FIRST_NAME": "名",
+            "LAST_NAME": "姓",
+            "EMAIL": "メールアドレス",
+            "PHONE": "電話番号",
+            "CUSTOM": "独自の質問"
+          },
+          "customLabel": "質問",
+          "customOptions": "選択肢（1 行に 1 つ。空欄にすると自由入力になります）",
+          "removeQuestion": "質問 {number} を削除",
+          "privacyUrl": "プライバシーポリシーのリンク",
+          "linkText": "リンクのテキスト",
+          "defaultLinkText": "プライバシーポリシー",
+          "thankYouTitle": "お礼のタイトル",
+          "defaultThankYouTitle": "ありがとうございます。登録が完了しました。",
+          "thankYouBody": "お礼メッセージ（任意）",
+          "next": "次へ",
+          "back": "戻る",
+          "submit": "フォームを作成",
+          "done": "フォームを作成しました。"
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "広告ネットワークに送信済み",
+        "notSetUp": "リードのステータスはまだどこにも送信されていません。",
+        "openConversions": "コンバージョンで設定する",
+        "notAvailable": "{network} はまだリードのステータスを受け取れません。",
+        "conversationLead": "会話リードのコンバージョンはステータスではなく、コンバージョンから報告されます。",
+        "retry": "再試行",
+        "retried": "再試行しています。"
+      },
+      "state": {
+        "pending": "まもなく {network} に送信されます",
+        "claimed": "{network} に送信中",
+        "handedOff": "{network} で応答待ち",
+        "sent": "{network} に送信済み",
+        "failed": "{network} に送信できませんでした",
+        "skipped": "未送信",
+        "expired": "古すぎて {network} では使えません"
+      },
+      "reason": {
+        "noClickId": "このリードにはクリック ID がないため、Google は広告と照合できません。",
+        "tooOld": "時間がかかりすぎたため、ネットワークはもう受け付けません。",
+        "needsReconnect": "Google 広告を再接続してから、もう一度お試しください。",
+        "accountChanged": "このリードの更新後に Google 広告アカウントが変わりました。元のアカウントを再接続してから、もう一度お試しください。",
+        "actionUnavailable": "コンバージョン アクションが存在しないか、コンバージョンを受け取れません。Google 広告で復元してから、もう一度お試しください。",
+        "consentInvalid": "Google 広告の同意設定が無効か、このリードでは読み取れませんでした。Google 広告の設定で修正してください(同意をフィールドから読む場合、リードには連絡先が必要です)。その後もう一度お試しください。",
+        "invalidValue": "このリードの価値は送信できません。",
+        "rejected": "ネットワークがこのコンバージョンを拒否しました。",
+        "erased": "リードが消去されたため、何も送信されません。",
+        "testLead": "テストリードは何も送信しません。",
+        "paused": "送信は現在一時停止中です。",
+        "waitingForBudget": "ネットワークのリクエスト上限を待っています。自動的に再開します。",
+        "temporaryError": "一時的な問題です。自動的に再試行されます。"
+      },
+      "destinations": {
+        "title": "リードのステータス",
+        "description": "リードが見込み客または成約になったことを広告ネットワークに伝えると、似た人をより多く見つけられます。送信されるのは保存後の変更のみで、各段階はリードごとに 1 回、変更は 60 秒間取り消せます。",
+        "account": "アカウント {name}",
+        "stageAction": "リードが {stage} になったときの送信先",
+        "doNotSend": "送信しない",
+        "save": "保存",
+        "saved": "リードのステータスを保存しました。",
+        "unavailable": "まだ利用できません",
+        "noAccount": "リードのステータスを送信するには Google 広告を接続してください。",
+        "needsSaveAgain": "接続中の Google 広告アカウントが変わりました。新しい変更を送信するにはもう一度保存してください。以前の分は元のアカウントを待ちます。",
+        "needs": {
+          "crmDataset": "リードイベントを受け取る Meta の CRM データセットが必要です。",
+          "leadManagementScope": "TikTok の Lead Management 権限が必要です。"
+        },
+        "test": {
+          "button": "{stage} をテスト",
+          "ok": "Google がチェックを受け付けました。実際のコンバージョンは後で処理されます。",
+          "accountNotReady": "Google 広告アカウントはコンバージョンを受け取る準備ができていません。",
+          "needsReauth": "続けるには Google 広告を再接続してください。",
+          "legacyUploadNotAllowed": "この Google 広告の接続ではコンバージョンをアップロードできません。Google 広告の設定で再接続してください。",
+          "consentInvalid": "Google 広告の同意設定が無効です。",
+          "rejected": "Google がチェックを受け付けませんでした。後でもう一度お試しください。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "このネットワークはまだリードのステータスを受け取れません。",
+        "accountNotConnected": "接続中の Google 広告アカウントではありません。",
+        "actionNotUsable": "そのコンバージョン アクションはコンバージョンを受け取れません。",
+        "sameActionForStages": "見込み客と成約には、異なるコンバージョン アクションが必要です。",
+        "noClickToTest": "このアカウントには、テストに使えるクリック ID を持つリードがまだありません。"
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "広告のセクション",
+      "search": "名前またはIDで検索",
+      "caption": "キャンペーン、広告セット、広告",
+      "filters": {
+        "account": "広告アカウント",
+        "allAccounts": "すべての広告アカウント",
+        "status": "ステータス"
+      },
+      "status": {
+        "unlisted": "一覧から外れています"
+      },
+      "unlistedHint": "広告ネットワークは、前回の同期以降これを一覧に表示していません。そちらでアーカイブまたは削除された可能性があります。",
+      "cell": {
+        "noneOrNotReported": "未設定、または前回の同期で広告ネットワークから報告されていません。",
+        "perDay": "{amount} / 日",
+        "total": "合計 {amount}",
+        "shared": "共有予算",
+        "sharedBy": "{count, plural, one {#件のキャンペーンと共有} other {#件のキャンペーンと共有}}",
+        "noEnd": "終了日なし",
+        "until": "{date}まで",
+        "other": "その他"
+      },
+      "column": {
+        "name": "名前",
+        "status": "ステータス",
+        "budget": "予算",
+        "spendCap": "支出上限",
+        "schedule": "スケジュール",
+        "bid": "入札",
+        "review": "審査",
+        "lastSynced": "最終同期"
+      },
+      "row": {
+        "expand": "{name}の中身を表示",
+        "collapse": "{name}の中身を隠す",
+        "accessLost": "アクセス権を失いました",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "読み込めませんでした。",
+        "showMore": "さらに表示（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "リストを読み込めませんでした",
+        "body": "接続を確認して、もう一度お試しください。"
+      },
+      "firstSync": {
+        "title": "広告をコピーしています",
+        "body": "広告アカウントの最初の同期がまだ終わっていません。終わると、キャンペーン、広告セット、広告がここに表示されます。"
+      },
+      "empty": {
+        "title": "キャンペーンはまだありません",
+        "body": "広告アカウントを接続すると、最初の同期後にそのキャンペーン、広告セット、広告がここに表示されます。",
+        "action": "接続を開く"
+      },
+      "attention": "一部の広告アカウントが完全に同期されていないため、このリストは古いか不完全な可能性があります。",
+      "attentionLink": "同期の状況を見る",
+      "insideNote": "行を開くと、上のフィルターに関係なく中のすべてが表示されます。",
+      "review": {
+        "approved": "承認済み",
+        "inReview": "審査中",
+        "rejected": "却下",
+        "limited": "制限付きで承認"
+      },
+      "bid": {
+        "lowestCost": "最低コスト",
+        "bidCap": "入札上限",
+        "costCap": "コスト上限",
+        "minRoas": "最低ROAS"
+      },
+      "views": {
+        "trigger": "ビュー",
+        "save": "現在のビューを保存…",
+        "shared": "共有ビュー",
+        "personal": "マイビュー",
+        "showMore": "もっと見る（{total}件中{shown}件）",
+        "loadError": "ビューを読み込めませんでした。もう一度お試しください。",
+        "saved": "ビューを保存しました",
+        "renamed": "ビュー名を変更しました",
+        "updated": "ビューを現在の設定で更新しました",
+        "deleted": "ビューを削除しました",
+        "ignored": "「{name}」を開きましたが、一部が適用できなくなったため調整しました：{parts}。",
+        "accountGone": "広告アカウント {account} は一覧にありません（接続解除、未選択、または非表示）。フィルターを変更するまで一致するものはありません。",
+        "part": {
+          "level": "レベル",
+          "network": "ネットワーク",
+          "adAccountId": "広告アカウント",
+          "status": "ステータス",
+          "q": "検索",
+          "sort": "並び替え",
+          "direction": "並び順",
+          "columns": "列"
+        },
+        "columns": {
+          "trigger": "列",
+          "label": "表示する列"
+        },
+        "dialog": {
+          "saveTitle": "現在のビューを保存",
+          "editTitle": "ビューを編集",
+          "description": "ビューには、現在のレベル、フィルター、並び替え、列が保存されます。",
+          "shared": "広告を表示できる全員と共有する",
+          "sharedHint": "広告を管理するメンバーは、名前の変更、更新、削除ができます。",
+          "personalHint": "このビューはあなただけに表示されます。"
+        },
+        "manage": {
+          "open": "ビューを管理…",
+          "title": "ビューを管理",
+          "description": "自分のビューと、変更が許可されている共有ビューの名前変更、更新、削除ができます。",
+          "rename": "編集",
+          "update": "現在の設定を使う",
+          "readOnly": "このビューを変更できるのは広告を管理するメンバーだけです。",
+          "sharedBadge": "共有",
+          "personalBadge": "個人用"
+        },
+        "delete": {
+          "title": "「{name}」を削除しますか？",
+          "bodyShared": "広告を表示できる全員から見えなくなります。",
+          "bodyPersonal": "ビューが削除されます。画面上の一覧はそのままです。"
+        },
+        "errors": {
+          "nameTaken": "その一覧には同じ名前のビューがすでにあります。",
+          "manageRequired": "共有ビューを変更できるのは広告を管理するメンバーだけです。",
+          "changed": "その間に他のユーザーがこのビューを変更しました。一覧を再読み込みしました。確認してもう一度お試しください。",
+          "notFound": "このビューは存在しません。",
+          "generic": "ビューを保存できませんでした。もう一度お試しください。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "なぜ配信されていないのか",
+      "triggerAria": "{name} が配信されていない理由",
+      "title": "なぜ配信されていないのか",
+      "loading": "理由を読み込み中",
+      "listLabel": "理由（重要なものから順に）",
+      "error": {
+        "title": "理由を読み込めませんでした",
+        "body": "問題が発生しました。もう一度お試しください。"
+      },
+      "verdict": {
+        "notDelivering": "配信されていません。確認できた内容は次のとおりです。",
+        "noReasonFound": "保存済みのデータには配信を止めるものがないため、配信されている可能性があります。そうでない場合は広告マネージャで確認してください。"
+      },
+      "asOf": "広告アカウントの最後の同期（{date}）に基づく情報です。現在、ネットワークには何も問い合わせていません。",
+      "neverSynced": "まだ同期されていません。",
+      "severity": {
+        "blocking": "配信を止める",
+        "warning": "配信に影響する可能性あり",
+        "info": "メモ"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {キャンペーン：{name}} other {キャンペーン}}",
+        "adSet": "{hasName, select, yes {広告セット：{name}} other {広告セット}}",
+        "adGroup": "{hasName, select, yes {広告グループ：{name}} other {広告グループ}}",
+        "ad": "{hasName, select, yes {広告：{name}} other {広告}}",
+        "account": "{hasName, select, yes {広告アカウント：{name}} other {広告アカウント}}"
+      },
+      "detail": {
+        "notStarted": "開始 {date}",
+        "ended": "終了 {date}"
+      },
+      "reason": {
+        "deleted": "削除済み",
+        "archived": "アーカイブ済み",
+        "unlisted": "ネットワークの一覧に表示されなくなりました",
+        "switchedOff": "オフ",
+        "pausedAbove": "上位のキャンペーンまたは広告セットがオフです",
+        "childrenOff": "中のすべてがオフです",
+        "rejected": "審査で却下",
+        "inReview": "審査中",
+        "partlyApproved": "一部のみ承認",
+        "hasIssues": "ネットワークが問題を報告しています",
+        "billingInfoMissing": "請求情報がありません",
+        "accountDisabled": "広告アカウントが無効です",
+        "accountClosed": "広告アカウントが閉鎖されています",
+        "accessLost": "広告アカウントへのアクセスを失いました",
+        "balanceTooLow": "広告アカウントの残高が不足しています",
+        "notStarted": "まだ開始していません",
+        "ended": "終了しました",
+        "budgetUsedUp": "予算を使い切りました",
+        "learning": "学習期間中",
+        "budgetLimited": "予算により表示頻度が制限されています",
+        "syncStale": "こちらのコピーが古い可能性があります",
+        "noStoredDetail": "ネットワークが、ここでは説明できない状態を報告しています"
+      },
+      "action": {
+        "switchOn": "配信したいときにオンに戻してください。",
+        "fixReview": "広告マネージャで開き、審査の理由を確認して修正し、もう一度審査に送ってください。",
+        "waitReview": "ネットワークの審査が終わるまでお待ちください。",
+        "details": "広告マネージャで開き、ネットワークの報告内容を確認してください。",
+        "billing": "広告マネージャで支払い方法を追加してください。",
+        "account": "ネットワークのサポートに連絡するか、別の広告アカウントを使用してください。",
+        "balance": "広告アカウントに残高を追加してください。",
+        "reconnect": "接続から広告アカウントを再接続してください。",
+        "schedule": "今すぐ配信する場合は、広告マネージャでスケジュールを変更してください。",
+        "budget": "予算を増やすか、次の期間をお待ちください。",
+        "deleted": "再び配信することはできません。まだ必要な場合は新しく作成してください。",
+        "archived": "再び配信するには、広告マネージャで復元してください。",
+        "unlisted": "広告マネージャで確認してください。アーカイブまたは削除されている可能性があります。",
+        "learning": "学習中は大きな変更を避けてください。",
+        "sync": "広告アカウントをもう一度同期してから、再度確認してください。"
+      }
+    },
     "entityChange": {
       "failed": "リクエストに失敗しました。接続を確認して、もう一度お試しください。",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "USD のような3文字の通貨コードを使用してください。",
         "invalidMaximum": "0より大きい金額を入力してください（例：500）。",
         "duplicateCurrency": "各通貨は1回だけ登録できます。"
-      }
-    },
-    "trackingLinks": {
-      "create": "リンクを作成",
-      "note": "まだ接続できないネットワーク向け：Zalo Ads、LINE Ads、Telegram Ads。",
-      "empty": "トラッキングリンクはまだありません。",
-      "deleted": "リンクを削除しました",
-      "deleteTitle": "このリンクを削除しますか？",
-      "deleteBody": "リンクの費用データも削除されます。すでに集計された顧客はレポートに残りますが、広告名は表示されません。",
-      "linkUnavailable": "この受信箱ではリンクを作成できなくなりました（接続解除、またはページ・番号・ボット名がありません）。",
-      "columns": {
-        "ad": "広告",
-        "network": "ネットワーク",
-        "inbox": "受信先の受信トレイ",
-        "actions": "操作"
-      },
-      "actions": {
-        "copy": "リンクをコピー",
-        "costs": "費用",
-        "viewReport": "Ads レポートで見る",
-        "menuAria": "{name}の操作"
-      },
-      "form": {
-        "title": "トラッキングリンクを作成",
-        "description": "リンクを広告に貼り付けると、各顧客がどの広告からメッセージしたか分かります。",
-        "name": "広告名",
-        "namePlaceholder": "Zalo 1月バナー",
-        "campaign": "キャンペーン名",
-        "network": "広告ネットワーク",
-        "inbox": "受信先の受信トレイ",
-        "inboxPlaceholder": "受信箱を選択",
-        "noInbox": "トラッキングリンクを使える受信トレイはまだありません。先に Messenger、Instagram、WhatsApp、Telegram、LINE、Zalo の受信トレイを接続してください。",
-        "noTelegramInbox": "Telegram広告はTelegramボットにのみリンクできます。先にTelegramの受信箱を接続してください。",
-        "greeting": "あいさつ文",
-        "greetingHint": "お客様がリンクを開くと、Zalo のチャット入力欄に自動で入力されます。最大 {max} 文字。",
-        "greetingPreview": "リンクのプレビュー"
-      },
-      "ready": {
-        "title": "リンクの準備ができました",
-        "paste": "このリンクを広告に貼り付けてください：",
-        "counted": "リンクをタップしてメッセージを送った顧客は、この広告として集計されます。",
-        "visibleRef": "お客様のメッセージ欄に「/ref-…」が表示されます。そのまま送信してもらう必要があります。",
-        "telegramBot": "Telegram 広告は Telegram ボットへリンクする必要があります。",
-        "done": "完了"
-      },
-      "cost": {
-        "title": "費用を入力",
-        "from": "開始日",
-        "to": "終了日",
-        "amount": "金額",
-        "currency": "通貨",
-        "hint": "金額は選択した日数で均等に分割され、端数は最終日に加算されます。",
-        "saved": "費用を保存しました"
-      },
-      "costs": {
-        "title": "費用",
-        "empty": "費用はまだ入力されていません。",
-        "range": "{from} から {to}",
-        "deleted": "費用を削除しました",
-        "deleteTitle": "この費用を削除しますか？",
-        "deleteBody": "これらの日の費用がレポートから削除されます。"
-      },
-      "errors": {
-        "channelUnsupported": "このチャネルではトラッキングリンクを使えません。",
-        "nameTaken": "同じ名前の別のリンクがあります。",
-        "limit": "トラッキングリンクの上限に達しました。",
-        "invalidDates": "日付が正しくありません。終了日は開始日より前にできません。",
-        "invalidAmount": "金額が正しくありません。",
-        "overlap": "これらの日の一部をすでに費用が含んでいます。",
-        "currencyMismatch": "このリンクの費用は別の通貨です。同じ通貨を使ってください。",
-        "generic": "問題が発生しました。もう一度お試しください。",
-        "telegramNeedsBot": "Telegram広告はTelegramボットにのみリンクできます。Telegramの受信箱を選択してください。",
-        "invalidDate": "有効な日付を入力してください。",
-        "greetingNeedsZalo": "あいさつ文を設定できるのは、Zalo の受信箱へのリンクだけです。"
-      },
-      "edit": {
-        "title": "トラッキングリンクを編集",
-        "saved": "リンクを保存しました"
       }
     },
     "attention": {
@@ -8824,6 +9133,19 @@
         "any": "すべての投稿",
         "selected": "特定の投稿",
         "publishedFromPosts": "投稿から公開した投稿のみ"
+      },
+      "leadReceived": "リード受信",
+      "leadReceivedFilters": {
+        "network": "ネットワーク",
+        "anyNetwork": "すべてのネットワーク",
+        "meta": "Meta",
+        "conversation": "リードに変換された会話",
+        "form": "リードフォームID",
+        "anyForm": "すべてのフォーム",
+        "formHint": "このフォームからのリードのみ。すべてのフォームを対象にする場合は空のままにしてください。",
+        "adAccount": "広告アカウントID",
+        "anyAdAccount": "すべての広告アカウント",
+        "adAccountHint": "このアカウントの広告からのリードのみ。アカウントがまだ不明な広告は一致しません。連絡先に紐付いたリードに対してのみ実行されます。"
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "このワークスペースに接続済み",
     "targetConnectedElsewhere": "別のワークスペースに接続済み",
     "targetUnavailable": "このアカウントは接続できません"
-  },
-  "connectLinkBundlePage": {
-    "title": "アカウントを連携する",
-    "description": "{workspace} に使わせたいアカウントを連携してください。",
-    "connect": "連携する",
-    "connecting": "連携中…",
-    "connected": "連携済み",
-    "addAnother": "別のアカウントを追加",
-    "accountsLabel": "連携済みのアカウント",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram（Facebook 経由）",
-    "nothingToConnectTitle": "今は連携できるものがありません",
-    "nothingToConnectDescription": "このリンクのチャネルは現在どれも連携できません。リンクを送った方にお問い合わせください。",
-    "errorBusy": "現在、このリンクから連携している人が多すぎます。数分後にもう一度お試しください。",
-    "errorRateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
-    "errorProviderUnavailable": "このチャネルはこのリンクでは提供されなくなりました。",
-    "errorStartAgain": "その連携は終了しました。最初からやり直してください。",
-    "errorUnavailable": "このリンクは使用できなくなりました。送信した方に新しいリンクをご依頼ください。",
-    "errorStartFailed": "連携を開始できませんでした。もう一度お試しいただくか、新しいリンクをご依頼ください。",
-    "startAgainTitle": "最初からやり直す",
-    "startAgainDescription": "このページは古くなっているか、連携が終了しました。リンクに戻って最初からやり直してください。",
-    "startAgainButton": "最初からやり直す"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "対応するAI機能を含みます。呼び出しの記録がない機能にはデータが表示されません。",
     "statusHint": "これは料金の状態であり、タスクの結果ではありません。料金が確定しても、タスクの成功を意味するわけではありません。",
     "reportNotes": "このレポートについて"
+  },
+  "connectLinkBundlePage": {
+    "title": "アカウントを連携する",
+    "description": "{workspace} に使わせたいアカウントを連携してください。",
+    "connect": "連携する",
+    "connecting": "連携中…",
+    "connected": "連携済み",
+    "addAnother": "別のアカウントを追加",
+    "accountsLabel": "連携済みのアカウント",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram（Facebook 経由）",
+    "nothingToConnectTitle": "今は連携できるものがありません",
+    "nothingToConnectDescription": "このリンクのチャネルは現在どれも連携できません。リンクを送った方にお問い合わせください。",
+    "errorBusy": "現在、このリンクから連携している人が多すぎます。数分後にもう一度お試しください。",
+    "errorRateLimited": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
+    "errorProviderUnavailable": "このチャネルはこのリンクでは提供されなくなりました。",
+    "errorStartAgain": "その連携は終了しました。最初からやり直してください。",
+    "errorUnavailable": "このリンクは使用できなくなりました。送信した方に新しいリンクをご依頼ください。",
+    "errorStartFailed": "連携を開始できませんでした。もう一度お試しいただくか、新しいリンクをご依頼ください。",
+    "startAgainTitle": "最初からやり直す",
+    "startAgainDescription": "このページは古くなっているか、連携が終了しました。リンクに戻って最初からやり直してください。",
+    "startAgainButton": "最初からやり直す"
   }
 }

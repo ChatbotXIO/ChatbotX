@@ -15,6 +15,11 @@ import {
 /** A docs title ends with its `type`, e.g. "Tag applied (tagApplied)". */
 const ENDS_WITH_TYPE_IN_PARENS = /\(\w+\)$/
 
+/** The trigger types a webhook also accepts: a lead condition is trigger-only (no leads webhook yet). */
+const WEBHOOK_TRIGGER_TYPES = triggerEventTypes.options.filter(
+  (type) => type !== triggerEventTypes.enum.leadReceived,
+)
+
 type JsonSchema = {
   title?: string
   description?: string
@@ -48,7 +53,7 @@ describe("condition API docs", () => {
 
     expect(conditions.items?.discriminator).toEqual({ propertyName: "type" })
     // `messages` and `adsAttention` are webhook-only, on top of the trigger types.
-    expect(items).toHaveLength(triggerEventTypes.options.length + 2)
+    expect(items).toHaveLength(WEBHOOK_TRIGGER_TYPES.length + 2)
     for (const item of items) {
       expect(item.title).toMatch(ENDS_WITH_TYPE_IN_PARENS)
       expect(item.description).toBeTruthy()
@@ -60,8 +65,9 @@ describe("condition API docs", () => {
     const { description = "" } = toInputJsonSchema(webhookConditionsInput)
 
     expect(description).toContain("`messages`")
+    expect(description).not.toContain("`leadReceived`")
     expect(description).toContain("`adsAttention`")
-    for (const type of triggerEventTypes.options) {
+    for (const type of WEBHOOK_TRIGGER_TYPES) {
       expect(description).toContain(`\`${type}\``)
     }
   })

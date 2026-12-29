@@ -11,6 +11,11 @@ const { contactCustomFieldFindValue, customFieldFindBy } = vi.hoisted(() => ({
   customFieldFindBy: vi.fn(),
 }))
 
+const { leadMatches } = vi.hoisted(() => ({ leadMatches: vi.fn() }))
+vi.mock("@chatbotx.io/business/ads-lead/trigger-match", () => ({
+  leadMatchesTriggerCondition: leadMatches,
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
   contactCustomFieldService: { findValue: contactCustomFieldFindValue },
   customFieldService: { findBy: customFieldFindBy },
@@ -544,5 +549,38 @@ describe("ConditionEvaluator pipeline item conditions", () => {
         buildContext({ type, value: { stageId: null } }, metadata),
       ),
     ).resolves.toBe(true)
+  })
+})
+
+describe("ConditionEvaluator leadReceived", () => {
+  const evaluator = new ConditionEvaluator()
+
+  test("asks the lead matcher with the condition value and the event's lead", async () => {
+    leadMatches.mockResolvedValueOnce(true)
+    const value = { network: "meta" }
+
+    await expect(
+      evaluator.evaluate(
+        buildContext(
+          { type: triggerEventTypes.enum.leadReceived, value },
+          { leadId: "9", network: "meta", formId: "f-1", adId: "ad-1" },
+        ),
+      ),
+    ).resolves.toBe(true)
+    expect(leadMatches).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      value,
+      event: { leadId: "9", network: "meta", formId: "f-1", adId: "ad-1" },
+    })
+  })
+
+  test("a lead the matcher refuses does not fire", async () => {
+    leadMatches.mockResolvedValueOnce(false)
+
+    await expect(
+      evaluator.evaluate(
+        buildContext({ type: triggerEventTypes.enum.leadReceived }, {}),
+      ),
+    ).resolves.toBe(false)
   })
 })

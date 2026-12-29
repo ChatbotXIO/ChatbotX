@@ -80,6 +80,64 @@ export const conversionSchedules = [
     lockTtlSeconds: 40 * SECONDS_PER_MINUTE,
   },
   {
+    jobType: ScheduleJobData.adsLeadBackfill,
+    // Every 5 minutes: a run works for at most 4 and continues from the stored cursor; once
+    // every row has its workspace a run is one cheap read.
+    pattern: "*/5 * * * *",
+    lockName: "ads-lead-backfill",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadRolloutController,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadRolloutController),
+    lockName: "ads-lead-rollout-controller",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadReceiptScan,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadReceiptScan),
+    lockName: "ads-lead-receipt-scan",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadSignalSweep,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadSignalSweep),
+    lockName: "ads-lead-signal-sweep",
+    lockTtlSeconds: 50,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadIdentityBackfill,
+    // A run works for at most 4 minutes; once every identity exists a run is one cheap read.
+    pattern: "2-59/5 * * * *",
+    lockName: "ads-lead-identity-backfill",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadErasureReconcile,
+    pattern: "7-59/10 * * * *",
+    lockName: "ads-lead-erasure-reconcile",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadExport,
+    pattern: everyMinuteAtOffset(ScheduleJobData.adsLeadExport),
+    lockName: "ads-lead-export",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadRecovery,
+    // A run works for at most 4 minutes and resumes from the stored coverage watermarks.
+    pattern: "4-59/15 * * * *",
+    lockName: "ads-lead-recovery",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
+    jobType: ScheduleJobData.adsLeadRetention,
+    pattern: "9-59/10 * * * *",
+    lockName: "ads-lead-retention",
+    lockTtlSeconds: 5 * SECONDS_PER_MINUTE,
+  },
+  {
     jobType: ScheduleJobData.adsAttentionScan,
     // Every 2 minutes: the health scanner takes due accounts for 90 s; the due index carries the rest.
     pattern: "*/2 * * * *",

@@ -4099,209 +4099,6 @@
       "audiences": "Hallinnoi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
       "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
     },
-    "campaigns": {
-      "tabsLabel": "Mainosten osiot",
-      "search": "Hae nimellä tai tunnuksella",
-      "caption": "Kampanjat, mainosjoukot ja mainokset",
-      "filters": {
-        "account": "Mainostili",
-        "allAccounts": "Kaikki mainostilit",
-        "status": "Tila"
-      },
-      "status": {
-        "unlisted": "Ei enää luettelossa"
-      },
-      "unlistedHint": "Mainosverkosto ei enää listaa tätä viimeisimmän synkronointimme jälkeen. Se on voitu arkistoida tai poistaa siellä.",
-      "cell": {
-        "noneOrNotReported": "Ei asetettu, tai mainosverkosto ei ilmoittanut sitä viimeisimmässä synkronoinnissa.",
-        "perDay": "{amount} / päivä",
-        "total": "{amount} yhteensä",
-        "shared": "Jaettu budjetti",
-        "sharedBy": "{count, plural, one {Jaettu # kampanjan kanssa} other {Jaettu # kampanjan kanssa}}",
-        "noEnd": "Ei päättymispäivää",
-        "until": "Asti {date}",
-        "other": "Muu"
-      },
-      "column": {
-        "name": "Nimi",
-        "status": "Tila",
-        "budget": "Budjetti",
-        "spendCap": "Kulutusraja",
-        "schedule": "Aikataulu",
-        "bid": "Tarjous",
-        "review": "Tarkistus",
-        "lastSynced": "Viimeksi synkronoitu"
-      },
-      "row": {
-        "expand": "Näytä kohteen {name} sisältö",
-        "collapse": "Piilota kohteen {name} sisältö",
-        "accessLost": "käyttöoikeus menetetty",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Tätä ei voitu ladata.",
-        "showMore": "Näytä lisää ({shown} / {total} {noun})"
-      },
-      "error": {
-        "title": "Luetteloa ei voitu ladata",
-        "body": "Tarkista yhteytesi ja yritä uudelleen."
-      },
-      "firstSync": {
-        "title": "Kopioimme mainoksiasi",
-        "body": "Mainostiliesi ensimmäinen synkronointi ei ole vielä valmis. Kampanjat, mainosjoukot ja mainokset näkyvät tässä, kun se on valmis."
-      },
-      "empty": {
-        "title": "Ei vielä kampanjoita",
-        "body": "Yhdistä mainostili, niin sen kampanjat, mainosjoukot ja mainokset näkyvät tässä ensimmäisen synkronoinnin jälkeen.",
-        "action": "Avaa yhteydet"
-      },
-      "attention": "Joitakin mainostilejä ei ole synkronoitu kokonaan, joten tämä luettelo voi olla vanhentunut tai puutteellinen.",
-      "attentionLink": "Katso synkronoinnin tila",
-      "insideNote": "Rivin avaaminen näyttää kaiken sen sisällä, ylläolevista suodattimista riippumatta.",
-      "review": {
-        "approved": "Hyväksytty",
-        "inReview": "Tarkistettavana",
-        "rejected": "Hylätty",
-        "limited": "Hyväksytty rajoituksin"
-      },
-      "bid": {
-        "lowestCost": "Alhaisin hinta",
-        "bidCap": "Tarjousraja",
-        "costCap": "Kustannusraja",
-        "minRoas": "Vähimmäis-ROAS"
-      },
-      "views": {
-        "trigger": "Näkymät",
-        "save": "Tallenna nykyinen näkymä…",
-        "shared": "Jaetut näkymät",
-        "personal": "Omat näkymäni",
-        "showMore": "Näytä lisää ({shown} / {total})",
-        "loadError": "Näkymiä ei voitu ladata. Yritä uudelleen.",
-        "saved": "Näkymä tallennettu",
-        "renamed": "Näkymä nimetty uudelleen",
-        "updated": "Näkymä päivitetty nykyisillä asetuksilla",
-        "deleted": "Näkymä poistettu",
-        "ignored": "“{name}” avattiin, mutta osa siitä ei enää päde, ja sitä muutettiin: {parts}.",
-        "accountGone": "Mainostili {account} ei ole enää luettelossa (yhteys katkaistu, ei valittu tai piilotettu). Mikään ei täsmää, ennen kuin vaihdat suodattimen.",
-        "part": {
-          "level": "taso",
-          "network": "verkosto",
-          "adAccountId": "mainostili",
-          "status": "tila",
-          "q": "haku",
-          "sort": "lajittelu",
-          "direction": "lajittelusuunta",
-          "columns": "sarakkeet"
-        },
-        "columns": {
-          "trigger": "Sarakkeet",
-          "label": "Näytettävät sarakkeet"
-        },
-        "dialog": {
-          "saveTitle": "Tallenna nykyinen näkymä",
-          "editTitle": "Muokkaa näkymää",
-          "description": "Näkymä muistaa nykyisen tason, suodattimet, lajittelun ja sarakkeet.",
-          "shared": "Jaa kaikille, jotka näkevät Mainonnan",
-          "sharedHint": "Mainontaa hallinnoivat jäsenet voivat sitten nimetä sen uudelleen, päivittää sen tai poistaa sen.",
-          "personalHint": "Vain sinä näet tämän näkymän."
-        },
-        "manage": {
-          "open": "Hallitse näkymiä…",
-          "title": "Hallitse näkymiä",
-          "description": "Nimeä uudelleen, päivitä tai poista omat näkymäsi ja jaetut näkymät, joita saat muuttaa.",
-          "rename": "Muokkaa",
-          "update": "Käytä nykyisiä asetuksia",
-          "readOnly": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa tätä näkymää.",
-          "sharedBadge": "Jaettu",
-          "personalBadge": "Henkilökohtainen"
-        },
-        "delete": {
-          "title": "Poistetaanko “{name}”?",
-          "bodyShared": "Se katoaa kaikilta, jotka näkevät Mainonnan.",
-          "bodyPersonal": "Näkymä poistetaan. Ruudulla oleva luettelo pysyy ennallaan."
-        },
-        "errors": {
-          "nameTaken": "Tässä luettelossa on jo näkymä tällä nimellä.",
-          "manageRequired": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa jaettua näkymää.",
-          "changed": "Joku muutti tätä näkymää sillä välin. Luettelo ladattiin uudelleen: tarkista ja yritä uudelleen.",
-          "notFound": "Tätä näkymää ei enää ole.",
-          "generic": "Näkymää ei voitu tallentaa. Yritä uudelleen."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Miksi se ei ole käynnissä?",
-      "triggerAria": "Miksi {name} ei ole käynnissä?",
-      "title": "Miksi tämä ei ole käynnissä?",
-      "loading": "Ladataan syitä",
-      "listLabel": "Syyt, tärkeimmät ensin",
-      "error": {
-        "title": "Syitä ei voitu ladata",
-        "body": "Jokin meni pieleen. Yritä uudelleen."
-      },
-      "verdict": {
-        "notDelivering": "Sitä ei näytetä. Tämän löysimme:",
-        "noReasonFound": "Mikään tallentamamme ei estä sitä, joten se voi olla käynnissä. Jos ei, tarkista mainoshallinnasta."
-      },
-      "asOf": "Perustuu mainostilisi viimeisimpään synkronointiin, {date}. Verkolta ei pyydetä nyt mitään.",
-      "neverSynced": "Ei vielä synkronoitu.",
-      "severity": {
-        "blocking": "Estää näyttämisen",
-        "warning": "Voi vaikuttaa näyttämiseen",
-        "info": "Huomautus"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Kampanja: {name}} other {Kampanja}}",
-        "adSet": "{hasName, select, yes {Mainosjoukko: {name}} other {Mainosjoukko}}",
-        "adGroup": "{hasName, select, yes {Mainosryhmä: {name}} other {Mainosryhmä}}",
-        "ad": "{hasName, select, yes {Mainos: {name}} other {Mainos}}",
-        "account": "{hasName, select, yes {Mainostili: {name}} other {Mainostili}}"
-      },
-      "detail": {
-        "notStarted": "Alkaa {date}",
-        "ended": "Päättyi {date}"
-      },
-      "reason": {
-        "deleted": "Poistettu",
-        "archived": "Arkistoitu",
-        "unlisted": "Verkko ei enää listaa sitä",
-        "switchedOff": "Poissa päältä",
-        "pausedAbove": "Sen yläpuolinen kampanja tai mainosjoukko on kytketty pois",
-        "childrenOff": "Kaikki sen sisällä on pois päältä",
-        "rejected": "Hylätty tarkistuksessa",
-        "inReview": "Tarkistettavana",
-        "partlyApproved": "Hyväksytty vain osittain",
-        "hasIssues": "Verkko ilmoittaa ongelmasta",
-        "billingInfoMissing": "Laskutustiedot puuttuvat",
-        "accountDisabled": "Mainostili on poistettu käytöstä",
-        "accountClosed": "Mainostili on suljettu",
-        "accessLost": "Menetimme pääsyn mainostiliin",
-        "balanceTooLow": "Mainostilin saldo on liian pieni",
-        "notStarted": "Ei ole vielä alkanut",
-        "ended": "Päättynyt",
-        "budgetUsedUp": "Budjetti on käytetty loppuun",
-        "learning": "Oppimisvaiheessa",
-        "budgetLimited": "Budjetti rajoittaa näyttökertoja",
-        "syncStale": "Kopiomme voi olla vanhentunut",
-        "noStoredDetail": "Verkko ilmoittaa tilan, jota emme voi selittää tässä"
-      },
-      "action": {
-        "switchOn": "Kytke se takaisin päälle, kun haluat sen olevan käynnissä.",
-        "fixReview": "Avaa se mainoshallinnassa, lue tarkistuksen syy, muokkaa sitä ja lähetä se uudelleen tarkistettavaksi.",
-        "waitReview": "Odota, että verkko saa tarkistuksen valmiiksi.",
-        "details": "Avaa se mainoshallinnassa nähdäksesi, mitä verkko ilmoittaa.",
-        "billing": "Lisää maksutapa mainoshallinnassa.",
-        "account": "Ota yhteys verkon tukeen tai käytä toista mainostiliä.",
-        "balance": "Lisää varoja mainostilille.",
-        "reconnect": "Yhdistä mainostili uudelleen kohdassa Yhteydet.",
-        "schedule": "Muuta aikataulua mainoshallinnassa, jos sen pitää olla käynnissä nyt.",
-        "budget": "Nosta budjettia tai odota seuraavaa jaksoa.",
-        "deleted": "Se ei voi enää olla käynnissä. Luo uusi, jos tarvitset sitä yhä.",
-        "archived": "Palauta se mainoshallinnassa, jotta se on taas käynnissä.",
-        "unlisted": "Tarkista mainoshallinnasta: se voi olla arkistoitu tai poistettu.",
-        "learning": "Vältä isoja muutoksia sen oppiessa.",
-        "sync": "Synkronoi mainostili uudelleen ja katso sitten uudelleen."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",
       "adAccountsReconnectBanner": "Pääsy Meta-mainostiliisi on vanhentunut tai peruutettu. Yhdistä Facebook Ads uudelleen, jotta mainosraportit pysyvät näkyvissä.",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {# rivi on voinut muuttua tai ei: tarkista se Mainoshallinnasta ennen uutta yritystä.} other {# riviä on voinut muuttua tai ei: tarkista ne Mainoshallinnasta ennen uutta yritystä.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Luo linkki",
+      "note": "Verkoille, joita emme vielä voi yhdistää: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Ei vielä seurantalinkkejä.",
+      "deleted": "Linkki poistettu",
+      "deleteTitle": "Poistetaanko tämä linkki?",
+      "deleteBody": "Myös sen kustannustiedot poistetaan. Jo lasketut asiakkaat pysyvät raportissa ilman mainoksen nimeä.",
+      "linkUnavailable": "Tämä saapuneet-kansio ei enää voi muodostaa linkkiä (yhteys katkaistu tai sivu, numero tai botin nimi puuttuu).",
+      "columns": {
+        "ad": "Mainos",
+        "network": "Verkko",
+        "inbox": "Vastaanottava postilaatikko",
+        "actions": "Toiminnot"
+      },
+      "actions": {
+        "copy": "Kopioi linkki",
+        "costs": "Kustannukset",
+        "viewReport": "Näytä Ads-raportissa",
+        "menuAria": "Toiminnot: {name}"
+      },
+      "form": {
+        "title": "Luo seurantalinkki",
+        "description": "Liitä linkki mainokseesi nähdäksesi, mistä mainoksesta kukin asiakas kirjoittaa.",
+        "name": "Mainoksen nimi",
+        "namePlaceholder": "Zalo-banneri tammikuu",
+        "campaign": "Kampanjan nimi",
+        "network": "Mainosverkko",
+        "inbox": "Vastaanottava postilaatikko",
+        "inboxPlaceholder": "Valitse saapuneet-kansio",
+        "noInbox": "Mikään postilaatikko ei vielä voi kantaa seurantalinkkiä. Yhdistä ensin Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- tai Zalo-postilaatikko.",
+        "noTelegramInbox": "Telegram Ads voi linkittää vain Telegram-bottiin. Yhdistä ensin Telegram-saapuneet.",
+        "greeting": "Tervehdys",
+        "greetingHint": "Täytetään automaattisesti asiakkaan Zalo-chatkenttään, kun hän avaa linkin. Enintään {max} merkkiä.",
+        "greetingPreview": "Linkin esikatselu"
+      },
+      "ready": {
+        "title": "Linkki on valmis",
+        "paste": "Liitä tämä linkki mainokseen:",
+        "counted": "Asiakkaat, jotka napauttavat linkkiä ja lähettävät sitten viestin, lasketaan tälle mainokselle.",
+        "visibleRef": "Asiakkaan viestikentässä näkyy \"/ref-…\". Hänen on lähetettävä se muuttamattomana.",
+        "telegramBot": "Telegram Adsin on linkitettävä Telegram-bottiin.",
+        "done": "Valmis"
+      },
+      "cost": {
+        "title": "Syötä kustannus",
+        "from": "Alkupäivä",
+        "to": "Loppupäivä",
+        "amount": "Summa",
+        "currency": "Valuutta",
+        "hint": "Summa jaetaan tasan valituille päiville, ja jäännös menee viimeiselle päivälle.",
+        "saved": "Kustannus tallennettu"
+      },
+      "costs": {
+        "title": "Kustannukset",
+        "empty": "Kustannuksia ei ole vielä syötetty.",
+        "range": "{from} – {to}",
+        "deleted": "Kustannus poistettu",
+        "deleteTitle": "Poistetaanko tämä kustannus?",
+        "deleteBody": "Näiden päivien kustannus poistetaan raportista."
+      },
+      "errors": {
+        "channelUnsupported": "Tämä kanava ei voi kantaa seurantalinkkiä.",
+        "nameTaken": "Toisella linkillä on jo tämä nimi.",
+        "limit": "Seurantalinkkien raja on täynnä.",
+        "invalidDates": "Päivämäärät eivät kelpaa: loppupäivä ei voi olla ennen alkupäivää.",
+        "invalidAmount": "Summa ei kelpaa.",
+        "overlap": "Kustannus kattaa jo osan näistä päivistä.",
+        "currencyMismatch": "Tämän linkin kustannus on toisessa valuutassa. Käytä samaa valuuttaa.",
+        "generic": "Jokin meni pieleen. Yritä uudelleen.",
+        "telegramNeedsBot": "Telegram Ads voi linkittää vain Telegram-bottiin. Valitse Telegram-saapuneet.",
+        "invalidDate": "Anna kelvollinen päivämäärä.",
+        "greetingNeedsZalo": "Vain Zalo-postilaatikkoon johtavalla linkillä on tervehdys."
+      },
+      "edit": {
+        "title": "Muokkaa seurantalinkkiä",
+        "saved": "Linkki tallennettu"
+      }
+    },
+    "leads": {
+      "retry": "Yritä uudelleen",
+      "tabs": {
+        "aria": "Liidien osiot",
+        "leads": "Liidit",
+        "automations": "Automaatiot",
+        "google": "Googlen liidilomakkeet",
+        "forms": "Lomakkeet"
+      },
+      "filters": {
+        "network": "Verkosto",
+        "anyNetwork": "Mikä tahansa verkosto",
+        "status": "Tila",
+        "anyStatus": "Mikä tahansa tila",
+        "form": "Liidilomakkeen tunnus",
+        "formPlaceholder": "Mikä tahansa lomake",
+        "from": "Lähetetty alkaen",
+        "to": "Lähetetty asti",
+        "clear": "Tyhjennä suodattimet",
+        "test": "Vain testiliidit"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Keskustelu",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Uusi",
+        "inProgress": "Käsittelyssä",
+        "qualified": "Kelpoistettu",
+        "converted": "Konvertoitu",
+        "lost": "Menetetty"
+      },
+      "state": {
+        "received": "Odottaa lukemista",
+        "processing": "Luetaan",
+        "partial": "Joitakin vastauksia ei ole vielä otettu käyttöön",
+        "failed": "Lukeminen epäonnistui",
+        "quarantined": "Odottaa vahvistusta",
+        "legacy": "Vastaanotettu ennen liidipäivitystä"
+      },
+      "row": {
+        "conversationLead": "Keskusteluliidi",
+        "formLead": "Lomakeliidi",
+        "test": "Testi",
+        "recovered": "Palautettu",
+        "erased": "Poistettu",
+        "noAd": "Ei mainostietoja",
+        "timePending": "Aikaa ei ole vielä luettu",
+        "statusAria": "Liidin tila"
+      },
+      "list": {
+        "empty": "Ei vielä liidejä.",
+        "noMatch": "Mikään liidi ei vastaa näitä suodattimia.",
+        "loadMore": "Lataa lisää",
+        "loadingMore": "Ladataan..."
+      },
+      "loadError": {
+        "title": "Liidejä ei voitu ladata",
+        "body": "Liidien lukemisessa tapahtui virhe. Mitään ei muutettu."
+      },
+      "backfillPending": {
+        "title": "Liidejä valmistellaan",
+        "body": "Aiempia liidejäsi valmistellaan vielä tätä luetteloa varten. Yritä uudelleen muutaman minuutin kuluttua."
+      },
+      "sheet": {
+        "title": "Liidi",
+        "description": "Mistä liidi tuli, sen tila ja mitä henkilö vastasi.",
+        "loadError": "Liidiä ei voitu ladata.",
+        "network": "Verkosto",
+        "form": "Lomake",
+        "ad": "Mainos",
+        "campaign": "Kampanja",
+        "contact": "Yhteystiedon tunnus",
+        "noContact": "Ei linkitetty yhteystietoon",
+        "failureReason": "Tämän liidin lukemista ei voitu saattaa loppuun: {reason}",
+        "statusTitle": "Tila",
+        "notChangeable": "Tätä liidiä ei voi muuttaa: se vastaanotettiin ennen liidipäivitystä tai odottaa vahvistusta.",
+        "value": "Arvo",
+        "currency": "Valuutta",
+        "valueInvalid": "Syötä luku, kuten 1250000.50, ja kolmikirjaiminen valuutta, kuten VND, tai jätä molemmat tyhjiksi.",
+        "valueChanged": "Arvo päivitetty",
+        "saveValue": "Tallenna arvo",
+        "valueSaved": "Arvo tallennettu",
+        "answers": "Vastaukset",
+        "noAnswers": "Tälle liidille ei tallennettu vastauksia.",
+        "erasedNote": "Tämä liidi poistettiin. Sen vastaukset ovat poissa.",
+        "history": "Tilahistoria"
+      },
+      "erase": {
+        "button": "Poista liidi",
+        "title": "Poistetaanko tämä liidi?",
+        "description": "Henkilön vastaukset poistetaan lopullisesti, eikä liidiä tallenneta uudelleen, vaikka verkosto lähettäisi sen uudestaan. Tätä ei voi perua.",
+        "confirm": "Poista",
+        "done": "Liidi poistettu"
+      },
+      "export": {
+        "button": "Lataa CSV",
+        "preparing": "Valmistellaan...",
+        "download": "Lataa tiedosto",
+        "failed": "Tiedostoa ei voitu valmistella. Yritä uudelleen.",
+        "invalidated": "Liidi poistettiin tiedoston luomisen aikana, joten tiedosto hylättiin. Yritä uudelleen.",
+        "expired": "Tiedosto ei ole enää saatavilla. Valmistele se uudelleen."
+      },
+      "recover": {
+        "button": "Tarkista ohitetut liidit",
+        "checking": "Tarkistetaan...",
+        "done": "Tarkistettu {pages, plural, one {# sivu} other {# sivua}}. Löydetty {found, plural, one {# ohitettu liidi} other {# ohitettua liidiä}}.",
+        "partial": "Tähän mennessä tarkistettu {pages, plural, one {# sivu} other {# sivua}} ja löydetty {found, plural, one {# ohitettu liidi} other {# ohitettua liidiä}}. Jatka painamalla uudelleen."
+      },
+      "errors": {
+        "generic": "Jokin meni pieleen. Mitään ei muutettu.",
+        "backfillPending": "Aiempia liidejäsi valmistellaan vielä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "stale": "Joku toinen muutti tätä liidiä. Se päivitettiin; yritä uudelleen.",
+        "erased": "Tämä liidi poistettiin, eikä sitä voi enää muuttaa.",
+        "notMutable": "Tätä liidiä ei voi muuttaa sen nykyisessä tilassa.",
+        "receiptsNotEnabled": "Liidipäivitystä ei ole vielä otettu käyttöön tällä palvelimella.",
+        "disabled": "Liidien käsittely on pois päältä tällä palvelimella.",
+        "recoveryCoolingDown": "Liidit tarkistettiin hetki sitten. Yritä uudelleen minuutin kuluttua.",
+        "exportNotReady": "Tiedosto ei ole valmis tai ei ole enää saatavilla.",
+        "capabilityRefused": "Tätä palvelinta päivitetään. Yritä uudelleen muutaman minuutin kuluttua.",
+        "notFound": "Tätä liidiä ei löytynyt.",
+        "googleNotConnected": "Yhdistä ensin Google Ads -tili ja määritä sitten lomakkeet.",
+        "endpointExists": "Tällä Google Ads -tilillä on jo liidilomakkeiden osoite.",
+        "endpointNotFound": "Liidilomakkeiden osoitetta ei löytynyt.",
+        "formsPageNotFound": "Tuo Facebook-sivu ei ole yhdistetty tähän työtilaan.",
+        "formNotFound": "Tätä liidilomaketta ei löytynyt sivulta.",
+        "formsReconnect": "Meta ei sallinut tätä. Yhdistä sivu uudelleen liidimainosten käyttöoikeuksilla ja varmista, että sivun yhdistäneellä henkilöllä on oikeus mainostaa sivulle.",
+        "formsTermsNotAccepted": "Sivu ei ole hyväksynyt Metan liidimainosten ehtoja. Sivun ylläpitäjän on hyväksyttävä ne, minkä jälkeen voit yrittää uudelleen.",
+        "formsRateLimited": "Meta rajoittaa tämän sivun pyyntöjä. Yritä uudelleen muutaman minuutin kuluttua.",
+        "formsUnavailable": "Meta ei vastannut. Yritä uudelleen.",
+        "formInvalid": "Meta hylkäsi lomakkeen sellaisena kuin se on täytetty. Tarkista kysymykset ja tietosuojakäytännön linkki.",
+        "formNameExists": "Sivulla on jo tämänniminen lomake. Valitse toinen nimi tai arkistoi ensin se lomake.",
+        "formCreateUnconfirmed": "Meta ei vahvistanut, luotiinko lomake. Päivitä luettelo ennen kuin yrität uudelleen.",
+        "testLeadExists": "Tällä lomakkeella on jo testiliidi. Meta sallii yhden lomaketta kohden: poista vanha ensin.",
+        "testLeadNotFound": "Tämä ei ole tämän lomakkeen testiliidi."
+      },
+      "google": {
+        "title": "Googlen liidilomakkeet",
+        "intro": "Google Ads -liidilomakkeiden liidit saapuvat tänne itsestään, kun Google Ads tuntee tämän osoitteen. Luo osoite ja liitä se liidilomakkeeseesi Google Adsissa.",
+        "account": "Google Ads -tili: {account}",
+        "create": "Luo osoite",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Avain",
+        "keyOnce": "Kopioi avain nyt. Se näytetään vain tämän kerran. Jos hukkaat sen, luo uusi.",
+        "keyHidden": "Avain päättyy {hint}. Sitä ei näytetä uudelleen.",
+        "previousKey": "Edellinen avain toimii vielä {time} asti.",
+        "deleted": "Osoite poistettu",
+        "loadError": {
+          "title": "Osoitetta ei voitu ladata",
+          "body": "Lukemisessa tapahtui virhe. Mitään ei muutettu."
+        },
+        "steps": {
+          "url": "Avaa liidilomakkeesi Google Adsissa ja valitse webhook-vaihtoehto. Liitä alla oleva URL.",
+          "key": "Liitä avain saman lomakkeen avainkenttään.",
+          "test": "Paina Google Adsissa \"Send test data\". Testiliidi näkyy täällä."
+        },
+        "status": {
+          "waiting": "Odotetaan Google Adsin testitietoja...",
+          "testReceived": "Testiliidi vastaanotettu {time}",
+          "testHidden": "Testiliidit merkitään Testiksi, eivätkä ne näy listassa tai laskuissa.",
+          "lastDelivery": "Viimeisin toimitus Google Adsista: {time}"
+        },
+        "rotate": {
+          "button": "Luo uusi avain",
+          "title": "Luodaanko uusi avain?",
+          "description": "URL pysyy samana. Liitä uusi avain lomakkeisiisi Google Adsissa. Vanha avain toimii vielä 24 tuntia, joten yksikään liidi ei katoa sillä välin.",
+          "confirm": "Luo avain"
+        },
+        "delete": {
+          "button": "Poista osoite",
+          "title": "Poistetaanko tämä osoite?",
+          "description": "Google Ads ei voi enää toimittaa liidejä tänne. Jo saapuneet liidit säilyvät. Google säilyttää kopionsa 30 päivää eikä yritä uudelleen.",
+          "confirm": "Poista osoite"
+        }
+      },
+      "forms": {
+        "intro": "Yhdistettyjen Facebook-sivujesi pikalomakkeet. Niiden liidit tulevat Liidit-välilehdelle.",
+        "refresh": "Päivitä",
+        "createButton": "Luo lomake",
+        "noPages": "Yhdistä Facebook-sivu nähdäksesi ja luodaksesi sen liidilomakkeita.",
+        "loadError": {
+          "title": "Lomakkeita ei voitu ladata",
+          "body": "Tarkista yhteytesi ja yritä uudelleen."
+        },
+        "leadsCount": "{count, plural, one {# liidi} other {# liidiä}}",
+        "created": "Luotu {date}",
+        "status": {
+          "active": "Aktiivinen",
+          "archived": "Arkistoitu",
+          "draft": "Luonnos",
+          "deleted": "Poistettu"
+        },
+        "archive": {
+          "button": "Arkistoi",
+          "title": "Arkistoidaanko \"{name}\"?",
+          "description": "Sitä ei voi enää käyttää uusissa mainoksissa. Sen liidit säilyvät. Meta ei poista lomakkeita.",
+          "confirm": "Arkistoi lomake",
+          "done": "Lomake arkistoitu."
+        },
+        "testLead": {
+          "button": "Lähetä testiliidi",
+          "sent": "Testiliidi lähetetty. Se näkyy hetken kuluttua Liidit-näkymässä Testi-merkinnällä.",
+          "view": "Näytä testiliidit",
+          "exists": {
+            "title": "Tällä lomakkeella on jo testiliidi",
+            "description": "Meta sallii yhden testiliidin lomaketta kohden. Poistetaanko vanha ja lähetetäänkö uusi?",
+            "confirm": "Poista ja lähetä uusi"
+          }
+        },
+        "create": {
+          "title": "Luo liidilomake",
+          "stepQuestions": "Vaihe 1/2: mitä haluat kysyä?",
+          "stepAfter": "Vaihe 2/2: tietosuojakäytäntö ja kiitosviesti.",
+          "page": "Sivu",
+          "name": "Lomakkeen nimi",
+          "namePlaceholder": "Kevättarjous",
+          "questionType": {
+            "FULL_NAME": "Koko nimi",
+            "FIRST_NAME": "Etunimi",
+            "LAST_NAME": "Sukunimi",
+            "EMAIL": "Sähköposti",
+            "PHONE": "Puhelinnumero",
+            "CUSTOM": "Oma kysymys"
+          },
+          "customLabel": "Kysymys",
+          "customOptions": "Vastausvaihtoehdot (yksi riviä kohden, jätä tyhjäksi vapaata vastausta varten)",
+          "removeQuestion": "Poista kysymys {number}",
+          "privacyUrl": "Tietosuojakäytännön linkki",
+          "linkText": "Linkin teksti",
+          "defaultLinkText": "Tietosuojakäytäntö",
+          "thankYouTitle": "Kiitosviestin otsikko",
+          "defaultThankYouTitle": "Kiitos, kaikki on valmista.",
+          "thankYouBody": "Kiitosviesti (valinnainen)",
+          "next": "Seuraava",
+          "back": "Takaisin",
+          "submit": "Luo lomake",
+          "done": "Lomake luotu."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Lähetetty mainosverkostolle",
+        "notSetUp": "Liidin tilaa ei vielä lähetetä minnekään.",
+        "openConversions": "Määritä se Konversioissa",
+        "notAvailable": "{network} ei vielä voi vastaanottaa liidin tilaa.",
+        "conversationLead": "Keskusteluliidi raportoidaan Konversioista, ei sen tilan kautta.",
+        "retry": "Yritä uudelleen",
+        "retried": "Yritetään uudelleen."
+      },
+      "state": {
+        "pending": "Lähetetään kohteeseen {network} hetken kuluttua",
+        "claimed": "Lähetetään kohteeseen {network}",
+        "handedOff": "Kohteessa {network}, odottaa vastausta",
+        "sent": "Lähetetty kohteeseen {network}",
+        "failed": "Lähetys kohteeseen {network} epäonnistui",
+        "skipped": "Ei lähetetty",
+        "expired": "Liian vanha, jotta {network} voisi käyttää sitä"
+      },
+      "reason": {
+        "noClickId": "Tämä liidi tuli ilman klikkaustunnusta, joten Google ei voi yhdistää sitä mainokseen.",
+        "tooOld": "Siinä kesti liian kauan, eikä verkosto enää hyväksy sitä.",
+        "needsReconnect": "Yhdistä Google Ads uudelleen ja yritä sitten uudelleen.",
+        "accountChanged": "Google Ads -tili vaihtui sen jälkeen, kun tämä liidi päivitettiin. Yhdistä alkuperäinen tili uudelleen ja yritä sitten uudelleen.",
+        "actionUnavailable": "Konversiotoimintoa ei ole enää tai se ei voi vastaanottaa konversioita. Palauta se Google Adsissa ja yritä sitten uudelleen.",
+        "consentInvalid": "Google Adsin suostumusasetus ei kelpaa tai sitä ei voitu lukea tälle liidille. Korjaa se Google Adsin asetuksissa (liidillä on oltava kontakti, jos suostumus luetaan kentästä) ja yritä sitten uudelleen.",
+        "invalidValue": "Tämän liidin arvoa ei voi lähettää.",
+        "rejected": "Verkosto hylkäsi tämän konversion.",
+        "erased": "Liidi poistettiin, joten mitään ei lähetetä.",
+        "testLead": "Testiliidi ei lähetä mitään.",
+        "paused": "Lähetys on toistaiseksi tauolla.",
+        "waitingForBudget": "Odotetaan verkoston pyyntörajaa. Se jatkuu itsestään.",
+        "temporaryError": "Tilapäinen ongelma. Yritys toistetaan itsestään."
+      },
+      "destinations": {
+        "title": "Liidin tila",
+        "description": "Kerro mainosverkostolle, kun liidi on kelpuutettu tai muuntunut, jotta se löytää lisää samanlaisia ihmisiä. Vain tallennuksen jälkeiset muutokset lähetetään, kukin vaihe kerran liidiä kohden, ja muutoksen voi perua 60 sekunnin ajan.",
+        "account": "Tili {name}",
+        "stageAction": "Kun liidi on {stage}, lähetä kohteeseen",
+        "doNotSend": "Älä lähetä",
+        "save": "Tallenna",
+        "saved": "Liidin tila tallennettu.",
+        "unavailable": "Ei vielä saatavilla",
+        "noAccount": "Yhdistä Google Ads lähettääksesi liidin tilan.",
+        "needsSaveAgain": "Yhdistetty Google Ads -tili on vaihtunut. Tallenna uudelleen lähettääksesi uudet liidimuutokset; aiemmat odottavat alkuperäistä tiliä.",
+        "needs": {
+          "crmDataset": "Tarvitsee Metan CRM-tietojoukon, joka vastaanottaa liiditapahtumat.",
+          "leadManagementScope": "Tarvitsee TikTokin Lead Management -luvan."
+        },
+        "test": {
+          "button": "Testaa {stage}",
+          "ok": "Google hyväksyi tarkistuksen. Oikea konversio käsitellään myöhemmin.",
+          "accountNotReady": "Google Ads -tili ei ole valmis vastaanottamaan konversioita.",
+          "needsReauth": "Yhdistä Google Ads uudelleen jatkaaksesi.",
+          "legacyUploadNotAllowed": "Tämä Google Ads -yhteys ei voi lähettää konversioita. Yhdistä se uudelleen Google Adsin asetuksissa.",
+          "consentInvalid": "Google Adsin suostumusasetus ei kelpaa.",
+          "rejected": "Google ei hyväksynyt tarkistusta. Yritä myöhemmin uudelleen."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Tämä verkosto ei vielä voi vastaanottaa liidin tilaa.",
+        "accountNotConnected": "Tämä ei ole yhdistetty Google Ads -tili.",
+        "actionNotUsable": "Tämä konversiotoiminto ei voi vastaanottaa konversioita.",
+        "sameActionForStages": "Kelpuutettu ja muuntunut tarvitsevat eri konversiotoiminnot.",
+        "noClickToTest": "Millään tämän tilin liidillä ei vielä ole klikkaustunnusta testaamiseen."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Mainosten osiot",
+      "search": "Hae nimellä tai tunnuksella",
+      "caption": "Kampanjat, mainosjoukot ja mainokset",
+      "filters": {
+        "account": "Mainostili",
+        "allAccounts": "Kaikki mainostilit",
+        "status": "Tila"
+      },
+      "status": {
+        "unlisted": "Ei enää luettelossa"
+      },
+      "unlistedHint": "Mainosverkosto ei enää listaa tätä viimeisimmän synkronointimme jälkeen. Se on voitu arkistoida tai poistaa siellä.",
+      "cell": {
+        "noneOrNotReported": "Ei asetettu, tai mainosverkosto ei ilmoittanut sitä viimeisimmässä synkronoinnissa.",
+        "perDay": "{amount} / päivä",
+        "total": "{amount} yhteensä",
+        "shared": "Jaettu budjetti",
+        "sharedBy": "{count, plural, one {Jaettu # kampanjan kanssa} other {Jaettu # kampanjan kanssa}}",
+        "noEnd": "Ei päättymispäivää",
+        "until": "Asti {date}",
+        "other": "Muu"
+      },
+      "column": {
+        "name": "Nimi",
+        "status": "Tila",
+        "budget": "Budjetti",
+        "spendCap": "Kulutusraja",
+        "schedule": "Aikataulu",
+        "bid": "Tarjous",
+        "review": "Tarkistus",
+        "lastSynced": "Viimeksi synkronoitu"
+      },
+      "row": {
+        "expand": "Näytä kohteen {name} sisältö",
+        "collapse": "Piilota kohteen {name} sisältö",
+        "accessLost": "käyttöoikeus menetetty",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Tätä ei voitu ladata.",
+        "showMore": "Näytä lisää ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Luetteloa ei voitu ladata",
+        "body": "Tarkista yhteytesi ja yritä uudelleen."
+      },
+      "firstSync": {
+        "title": "Kopioimme mainoksiasi",
+        "body": "Mainostiliesi ensimmäinen synkronointi ei ole vielä valmis. Kampanjat, mainosjoukot ja mainokset näkyvät tässä, kun se on valmis."
+      },
+      "empty": {
+        "title": "Ei vielä kampanjoita",
+        "body": "Yhdistä mainostili, niin sen kampanjat, mainosjoukot ja mainokset näkyvät tässä ensimmäisen synkronoinnin jälkeen.",
+        "action": "Avaa yhteydet"
+      },
+      "attention": "Joitakin mainostilejä ei ole synkronoitu kokonaan, joten tämä luettelo voi olla vanhentunut tai puutteellinen.",
+      "attentionLink": "Katso synkronoinnin tila",
+      "insideNote": "Rivin avaaminen näyttää kaiken sen sisällä, ylläolevista suodattimista riippumatta.",
+      "review": {
+        "approved": "Hyväksytty",
+        "inReview": "Tarkistettavana",
+        "rejected": "Hylätty",
+        "limited": "Hyväksytty rajoituksin"
+      },
+      "bid": {
+        "lowestCost": "Alhaisin hinta",
+        "bidCap": "Tarjousraja",
+        "costCap": "Kustannusraja",
+        "minRoas": "Vähimmäis-ROAS"
+      },
+      "views": {
+        "trigger": "Näkymät",
+        "save": "Tallenna nykyinen näkymä…",
+        "shared": "Jaetut näkymät",
+        "personal": "Omat näkymäni",
+        "showMore": "Näytä lisää ({shown} / {total})",
+        "loadError": "Näkymiä ei voitu ladata. Yritä uudelleen.",
+        "saved": "Näkymä tallennettu",
+        "renamed": "Näkymä nimetty uudelleen",
+        "updated": "Näkymä päivitetty nykyisillä asetuksilla",
+        "deleted": "Näkymä poistettu",
+        "ignored": "“{name}” avattiin, mutta osa siitä ei enää päde, ja sitä muutettiin: {parts}.",
+        "accountGone": "Mainostili {account} ei ole enää luettelossa (yhteys katkaistu, ei valittu tai piilotettu). Mikään ei täsmää, ennen kuin vaihdat suodattimen.",
+        "part": {
+          "level": "taso",
+          "network": "verkosto",
+          "adAccountId": "mainostili",
+          "status": "tila",
+          "q": "haku",
+          "sort": "lajittelu",
+          "direction": "lajittelusuunta",
+          "columns": "sarakkeet"
+        },
+        "columns": {
+          "trigger": "Sarakkeet",
+          "label": "Näytettävät sarakkeet"
+        },
+        "dialog": {
+          "saveTitle": "Tallenna nykyinen näkymä",
+          "editTitle": "Muokkaa näkymää",
+          "description": "Näkymä muistaa nykyisen tason, suodattimet, lajittelun ja sarakkeet.",
+          "shared": "Jaa kaikille, jotka näkevät Mainonnan",
+          "sharedHint": "Mainontaa hallinnoivat jäsenet voivat sitten nimetä sen uudelleen, päivittää sen tai poistaa sen.",
+          "personalHint": "Vain sinä näet tämän näkymän."
+        },
+        "manage": {
+          "open": "Hallitse näkymiä…",
+          "title": "Hallitse näkymiä",
+          "description": "Nimeä uudelleen, päivitä tai poista omat näkymäsi ja jaetut näkymät, joita saat muuttaa.",
+          "rename": "Muokkaa",
+          "update": "Käytä nykyisiä asetuksia",
+          "readOnly": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa tätä näkymää.",
+          "sharedBadge": "Jaettu",
+          "personalBadge": "Henkilökohtainen"
+        },
+        "delete": {
+          "title": "Poistetaanko “{name}”?",
+          "bodyShared": "Se katoaa kaikilta, jotka näkevät Mainonnan.",
+          "bodyPersonal": "Näkymä poistetaan. Ruudulla oleva luettelo pysyy ennallaan."
+        },
+        "errors": {
+          "nameTaken": "Tässä luettelossa on jo näkymä tällä nimellä.",
+          "manageRequired": "Vain mainontaa hallinnoivat jäsenet voivat muuttaa jaettua näkymää.",
+          "changed": "Joku muutti tätä näkymää sillä välin. Luettelo ladattiin uudelleen: tarkista ja yritä uudelleen.",
+          "notFound": "Tätä näkymää ei enää ole.",
+          "generic": "Näkymää ei voitu tallentaa. Yritä uudelleen."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Miksi se ei ole käynnissä?",
+      "triggerAria": "Miksi {name} ei ole käynnissä?",
+      "title": "Miksi tämä ei ole käynnissä?",
+      "loading": "Ladataan syitä",
+      "listLabel": "Syyt, tärkeimmät ensin",
+      "error": {
+        "title": "Syitä ei voitu ladata",
+        "body": "Jokin meni pieleen. Yritä uudelleen."
+      },
+      "verdict": {
+        "notDelivering": "Sitä ei näytetä. Tämän löysimme:",
+        "noReasonFound": "Mikään tallentamamme ei estä sitä, joten se voi olla käynnissä. Jos ei, tarkista mainoshallinnasta."
+      },
+      "asOf": "Perustuu mainostilisi viimeisimpään synkronointiin, {date}. Verkolta ei pyydetä nyt mitään.",
+      "neverSynced": "Ei vielä synkronoitu.",
+      "severity": {
+        "blocking": "Estää näyttämisen",
+        "warning": "Voi vaikuttaa näyttämiseen",
+        "info": "Huomautus"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampanja: {name}} other {Kampanja}}",
+        "adSet": "{hasName, select, yes {Mainosjoukko: {name}} other {Mainosjoukko}}",
+        "adGroup": "{hasName, select, yes {Mainosryhmä: {name}} other {Mainosryhmä}}",
+        "ad": "{hasName, select, yes {Mainos: {name}} other {Mainos}}",
+        "account": "{hasName, select, yes {Mainostili: {name}} other {Mainostili}}"
+      },
+      "detail": {
+        "notStarted": "Alkaa {date}",
+        "ended": "Päättyi {date}"
+      },
+      "reason": {
+        "deleted": "Poistettu",
+        "archived": "Arkistoitu",
+        "unlisted": "Verkko ei enää listaa sitä",
+        "switchedOff": "Poissa päältä",
+        "pausedAbove": "Sen yläpuolinen kampanja tai mainosjoukko on kytketty pois",
+        "childrenOff": "Kaikki sen sisällä on pois päältä",
+        "rejected": "Hylätty tarkistuksessa",
+        "inReview": "Tarkistettavana",
+        "partlyApproved": "Hyväksytty vain osittain",
+        "hasIssues": "Verkko ilmoittaa ongelmasta",
+        "billingInfoMissing": "Laskutustiedot puuttuvat",
+        "accountDisabled": "Mainostili on poistettu käytöstä",
+        "accountClosed": "Mainostili on suljettu",
+        "accessLost": "Menetimme pääsyn mainostiliin",
+        "balanceTooLow": "Mainostilin saldo on liian pieni",
+        "notStarted": "Ei ole vielä alkanut",
+        "ended": "Päättynyt",
+        "budgetUsedUp": "Budjetti on käytetty loppuun",
+        "learning": "Oppimisvaiheessa",
+        "budgetLimited": "Budjetti rajoittaa näyttökertoja",
+        "syncStale": "Kopiomme voi olla vanhentunut",
+        "noStoredDetail": "Verkko ilmoittaa tilan, jota emme voi selittää tässä"
+      },
+      "action": {
+        "switchOn": "Kytke se takaisin päälle, kun haluat sen olevan käynnissä.",
+        "fixReview": "Avaa se mainoshallinnassa, lue tarkistuksen syy, muokkaa sitä ja lähetä se uudelleen tarkistettavaksi.",
+        "waitReview": "Odota, että verkko saa tarkistuksen valmiiksi.",
+        "details": "Avaa se mainoshallinnassa nähdäksesi, mitä verkko ilmoittaa.",
+        "billing": "Lisää maksutapa mainoshallinnassa.",
+        "account": "Ota yhteys verkon tukeen tai käytä toista mainostiliä.",
+        "balance": "Lisää varoja mainostilille.",
+        "reconnect": "Yhdistä mainostili uudelleen kohdassa Yhteydet.",
+        "schedule": "Muuta aikataulua mainoshallinnassa, jos sen pitää olla käynnissä nyt.",
+        "budget": "Nosta budjettia tai odota seuraavaa jaksoa.",
+        "deleted": "Se ei voi enää olla käynnissä. Luo uusi, jos tarvitset sitä yhä.",
+        "archived": "Palauta se mainoshallinnassa, jotta se on taas käynnissä.",
+        "unlisted": "Tarkista mainoshallinnasta: se voi olla arkistoitu tai poistettu.",
+        "learning": "Vältä isoja muutoksia sen oppiessa.",
+        "sync": "Synkronoi mainostili uudelleen ja katso sitten uudelleen."
+      }
+    },
     "entityChange": {
       "failed": "Pyyntö epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "Käytä kolmikirjaimista valuuttakoodia, kuten USD.",
         "invalidMaximum": "Anna summa, joka on yli 0, esimerkiksi 500.",
         "duplicateCurrency": "Jokaisen valuutan voi listata vain kerran."
-      }
-    },
-    "trackingLinks": {
-      "create": "Luo linkki",
-      "note": "Verkoille, joita emme vielä voi yhdistää: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Ei vielä seurantalinkkejä.",
-      "deleted": "Linkki poistettu",
-      "deleteTitle": "Poistetaanko tämä linkki?",
-      "deleteBody": "Myös sen kustannustiedot poistetaan. Jo lasketut asiakkaat pysyvät raportissa ilman mainoksen nimeä.",
-      "linkUnavailable": "Tämä saapuneet-kansio ei enää voi muodostaa linkkiä (yhteys katkaistu tai sivu, numero tai botin nimi puuttuu).",
-      "columns": {
-        "ad": "Mainos",
-        "network": "Verkko",
-        "inbox": "Vastaanottava postilaatikko",
-        "actions": "Toiminnot"
-      },
-      "actions": {
-        "copy": "Kopioi linkki",
-        "costs": "Kustannukset",
-        "viewReport": "Näytä Ads-raportissa",
-        "menuAria": "Toiminnot: {name}"
-      },
-      "form": {
-        "title": "Luo seurantalinkki",
-        "description": "Liitä linkki mainokseesi nähdäksesi, mistä mainoksesta kukin asiakas kirjoittaa.",
-        "name": "Mainoksen nimi",
-        "namePlaceholder": "Zalo-banneri tammikuu",
-        "campaign": "Kampanjan nimi",
-        "network": "Mainosverkko",
-        "inbox": "Vastaanottava postilaatikko",
-        "inboxPlaceholder": "Valitse saapuneet-kansio",
-        "noInbox": "Mikään postilaatikko ei vielä voi kantaa seurantalinkkiä. Yhdistä ensin Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- tai Zalo-postilaatikko.",
-        "noTelegramInbox": "Telegram Ads voi linkittää vain Telegram-bottiin. Yhdistä ensin Telegram-saapuneet.",
-        "greeting": "Tervehdys",
-        "greetingHint": "Täytetään automaattisesti asiakkaan Zalo-chatkenttään, kun hän avaa linkin. Enintään {max} merkkiä.",
-        "greetingPreview": "Linkin esikatselu"
-      },
-      "ready": {
-        "title": "Linkki on valmis",
-        "paste": "Liitä tämä linkki mainokseen:",
-        "counted": "Asiakkaat, jotka napauttavat linkkiä ja lähettävät sitten viestin, lasketaan tälle mainokselle.",
-        "visibleRef": "Asiakkaan viestikentässä näkyy \"/ref-…\". Hänen on lähetettävä se muuttamattomana.",
-        "telegramBot": "Telegram Adsin on linkitettävä Telegram-bottiin.",
-        "done": "Valmis"
-      },
-      "cost": {
-        "title": "Syötä kustannus",
-        "from": "Alkupäivä",
-        "to": "Loppupäivä",
-        "amount": "Summa",
-        "currency": "Valuutta",
-        "hint": "Summa jaetaan tasan valituille päiville, ja jäännös menee viimeiselle päivälle.",
-        "saved": "Kustannus tallennettu"
-      },
-      "costs": {
-        "title": "Kustannukset",
-        "empty": "Kustannuksia ei ole vielä syötetty.",
-        "range": "{from} – {to}",
-        "deleted": "Kustannus poistettu",
-        "deleteTitle": "Poistetaanko tämä kustannus?",
-        "deleteBody": "Näiden päivien kustannus poistetaan raportista."
-      },
-      "errors": {
-        "channelUnsupported": "Tämä kanava ei voi kantaa seurantalinkkiä.",
-        "nameTaken": "Toisella linkillä on jo tämä nimi.",
-        "limit": "Seurantalinkkien raja on täynnä.",
-        "invalidDates": "Päivämäärät eivät kelpaa: loppupäivä ei voi olla ennen alkupäivää.",
-        "invalidAmount": "Summa ei kelpaa.",
-        "overlap": "Kustannus kattaa jo osan näistä päivistä.",
-        "currencyMismatch": "Tämän linkin kustannus on toisessa valuutassa. Käytä samaa valuuttaa.",
-        "generic": "Jokin meni pieleen. Yritä uudelleen.",
-        "telegramNeedsBot": "Telegram Ads voi linkittää vain Telegram-bottiin. Valitse Telegram-saapuneet.",
-        "invalidDate": "Anna kelvollinen päivämäärä.",
-        "greetingNeedsZalo": "Vain Zalo-postilaatikkoon johtavalla linkillä on tervehdys."
-      },
-      "edit": {
-        "title": "Muokkaa seurantalinkkiä",
-        "saved": "Linkki tallennettu"
       }
     },
     "attention": {
@@ -8847,6 +9156,19 @@
         "any": "Mikä tahansa julkaisu",
         "selected": "Tietyt julkaisut",
         "publishedFromPosts": "Vain Julkaisut-osiosta julkaistut julkaisut"
+      },
+      "leadReceived": "Liidi vastaanotettu",
+      "leadReceivedFilters": {
+        "network": "Verkosto",
+        "anyNetwork": "Mikä tahansa verkosto",
+        "meta": "Meta",
+        "conversation": "Liidiksi muutettu keskustelu",
+        "form": "Liidilomakkeen tunnus",
+        "anyForm": "Mikä tahansa lomake",
+        "formHint": "Vain tämän lomakkeen liidit. Jätä tyhjäksi, jos haluat mitä tahansa lomaketta.",
+        "adAccount": "Mainostilin tunnus",
+        "anyAdAccount": "Mikä tahansa mainostili",
+        "adAccountHint": "Vain tämän tilin mainoksesta tulleet liidit. Mainos, jonka tiliä ei vielä tunneta, ei täsmää. Laukeaa vain yhteystietoon linkitetyille liideille."
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "Jo yhdistetty tähän työtilaan",
     "targetConnectedElsewhere": "Jo liitetty toiseen työtilaan",
     "targetUnavailable": "Tätä tiliä ei voi yhdistää"
-  },
-  "connectLinkBundlePage": {
-    "title": "Yhdistä tilisi",
-    "description": "Yhdistä tilit, joita haluat {workspace}-työtilan käyttävän.",
-    "connect": "Yhdistä",
-    "connecting": "Yhdistetään…",
-    "connected": "Yhdistetty",
-    "addAnother": "Lisää toinen",
-    "accountsLabel": "Yhdistetyt tilit",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (Facebookin kautta)",
-    "nothingToConnectTitle": "Ei mitään yhdistettävää juuri nyt",
-    "nothingToConnectDescription": "Mitään tämän linkin kanavista ei voi yhdistää juuri nyt. Kysy linkin lähettäjältä.",
-    "errorBusy": "Liian moni yhdistää tämän linkin kautta juuri nyt. Yritä uudelleen muutaman minuutin kuluttua.",
-    "errorRateLimited": "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
-    "errorProviderUnavailable": "Tätä kanavaa ei enää tarjota tässä linkissä.",
-    "errorStartAgain": "Yritys on päättynyt. Aloita alusta.",
-    "errorUnavailable": "Tätä linkkiä ei voi enää käyttää. Pyydä lähettäjältä uusi.",
-    "errorStartFailed": "Yhteyttä ei voitu aloittaa. Yritä uudelleen tai pyydä uusi linkki.",
-    "startAgainTitle": "Aloita alusta",
-    "startAgainDescription": "Tämä sivu on vanhentunut tai yhdistämisyritys on päättynyt. Palaa linkkiin aloittaaksesi alusta.",
-    "startAgainButton": "Aloita alusta"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Sisältää tuetut tekoälytoiminnot. Toiminnot ilman tallennettuja kutsuja eivät näytä tietoja.",
     "statusHint": "Tämä on maksun tila, ei tehtävän tulos. Vahvistettu maksu ei tarkoita tehtävän onnistumista.",
     "reportNotes": "Tietoja raportista"
+  },
+  "connectLinkBundlePage": {
+    "title": "Yhdistä tilisi",
+    "description": "Yhdistä tilit, joita haluat {workspace}-työtilan käyttävän.",
+    "connect": "Yhdistä",
+    "connecting": "Yhdistetään…",
+    "connected": "Yhdistetty",
+    "addAnother": "Lisää toinen",
+    "accountsLabel": "Yhdistetyt tilit",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (Facebookin kautta)",
+    "nothingToConnectTitle": "Ei mitään yhdistettävää juuri nyt",
+    "nothingToConnectDescription": "Mitään tämän linkin kanavista ei voi yhdistää juuri nyt. Kysy linkin lähettäjältä.",
+    "errorBusy": "Liian moni yhdistää tämän linkin kautta juuri nyt. Yritä uudelleen muutaman minuutin kuluttua.",
+    "errorRateLimited": "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
+    "errorProviderUnavailable": "Tätä kanavaa ei enää tarjota tässä linkissä.",
+    "errorStartAgain": "Yritys on päättynyt. Aloita alusta.",
+    "errorUnavailable": "Tätä linkkiä ei voi enää käyttää. Pyydä lähettäjältä uusi.",
+    "errorStartFailed": "Yhteyttä ei voitu aloittaa. Yritä uudelleen tai pyydä uusi linkki.",
+    "startAgainTitle": "Aloita alusta",
+    "startAgainDescription": "Tämä sivu on vanhentunut tai yhdistämisyritys on päättynyt. Palaa linkkiin aloittaaksesi alusta.",
+    "startAgainButton": "Aloita alusta"
   }
 }

@@ -1,6 +1,6 @@
 import type { TriggerEventType } from "@chatbotx.io/database/partials"
 import { webhookQueue } from "@chatbotx.io/worker-config"
-import { BaseEventEmitter, postCommentJobId } from "../base-emitter"
+import { BaseEventEmitter, eventJobId } from "../base-emitter"
 import {
   CONTEXT_FREE_EVENT_TYPE_SET,
   EMITTED_EVENT_TYPE_SET,
@@ -67,7 +67,7 @@ class WebhookEventEmitterImpl extends BaseEventEmitter {
         },
       },
       {
-        ...jobIdOption(postCommentJobId(eventType, data.metadata)),
+        ...jobIdOption(eventJobId(eventType, data.metadata)),
         removeOnComplete: true,
         removeOnFail: 100,
       },

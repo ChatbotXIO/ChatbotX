@@ -8,6 +8,7 @@ import {
   hasContactsAccess,
   hasConversionsReadAccess,
   hasFolderTypeAccess,
+  hasLeadDataAccess,
   hasWorkspacePermission,
 } from "../src/workspace-member/permissions"
 
@@ -123,5 +124,26 @@ describe("hasContactsAccess (moved from apps/builder)", () => {
 
   test("false with neither flag", () => {
     expect(hasContactsAccess({ analytics: true })).toBe(false)
+  })
+})
+
+describe("hasLeadDataAccess", () => {
+  test("needs ads and email-and-phone, and no limit to assigned contacts", () => {
+    expect(hasLeadDataAccess({ ads: true, emailAndPhone: true })).toBe(true)
+    expect(hasLeadDataAccess({ ads: true })).toBe(false)
+    expect(hasLeadDataAccess({ emailAndPhone: true })).toBe(false)
+    expect(
+      hasLeadDataAccess({
+        ads: true,
+        emailAndPhone: true,
+        onlyAssignedContacts: true,
+      }),
+    ).toBe(false)
+  })
+
+  test("a super admin passes whatever else is set", () => {
+    expect(
+      hasLeadDataAccess({ superAdmin: true, onlyAssignedContacts: true }),
+    ).toBe(true)
   })
 })

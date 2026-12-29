@@ -21,7 +21,20 @@ export const googleAdsEventSourceValues = [
   "flowStep",
   "triggerAction",
   "order",
+  "lead",
 ] as const
+/** What the click id of a Google Ads conversion of an erased lead is replaced with (the column cannot be empty). */
+export const ERASED_CLICK_ID = "erased-lead"
+
+/** The failure an unsent conversion of an erased lead is given. */
+export const ERASED_EVENT_ERROR = "The lead was erased before this was sent"
+
+/** A conversion made for a lead that was erased: it is never uploaded or retried. */
+export const isErasedLeadEvent = (event: {
+  source: string
+  clickId: string
+}): boolean => event.source === "lead" && event.clickId === ERASED_CLICK_ID
+
 export const googleAdsClickIdTypeValues = ["gclid", "gbraid"] as const
 export const googleAdsEventStatusValues = [
   "pending",

@@ -1,3 +1,4 @@
+import { isErasedLeadEvent } from "@chatbotx.io/database/partials"
 import { googleAdsConversionEventRepository } from "@chatbotx.io/database/repositories"
 import { googleAdsConversionService } from "../google-ads/service"
 import { eventActionRefusedError } from "../meta-conversions/event-action-refusal"
@@ -35,7 +36,7 @@ export async function retryConversionEvent(
   if (!event) {
     throw eventActionRefusedError("notFound")
   }
-  if (event.status !== "failed") {
+  if (event.status !== "failed" || isErasedLeadEvent(event)) {
     throw eventActionRefusedError("notFailed")
   }
   const result = await googleAdsConversionService.retry({
@@ -63,7 +64,7 @@ export async function describeGoogleEventActions(
   })
   return {
     retry:
-      event?.status === "failed"
+      event?.status === "failed" && !isErasedLeadEvent(event)
         ? { allowed: true }
         : { allowed: false, reason: "notFailed" },
     resend: GOOGLE_NO_RESEND,

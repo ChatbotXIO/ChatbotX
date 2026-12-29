@@ -9,7 +9,6 @@ export const facebookLeadAdsLeadRelations = defineRelationsPart(
       automation: r.one.facebookLeadAdsAutomationModel({
         from: r.facebookLeadAdsLeadModel.automationId,
         to: r.facebookLeadAdsAutomationModel.id,
-        optional: false,
       }),
       contact: r.one.contactModel({
         from: r.facebookLeadAdsLeadModel.contactId,

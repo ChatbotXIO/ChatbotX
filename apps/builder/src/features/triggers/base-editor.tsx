@@ -117,6 +117,8 @@ export const BaseEditor = ({
         return t("trigger.conditions.contactCommentedOnPost")
       case triggerEventTypes.enum.contactFirstCommentedOnPost:
         return t("trigger.conditions.contactFirstCommentedOnPost")
+      case triggerEventTypes.enum.leadReceived:
+        return t("trigger.conditions.leadReceived")
       default:
         break
     }

@@ -1,0 +1,1260 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2770fdbd-402b-4bc1-a529-f07c01b46639",
+  "prevIds": [
+    "b397f2d3-b0da-45a3-bb29-b7232f8fffd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "workspaceId"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.workspaceId",
+        "n|col|public.FacebookLeadAdsLead.workspaceId",
+        "e|col|public.FacebookLeadAdsLead.workspaceId"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "network"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.network",
+        "n|col|public.FacebookLeadAdsLead.network",
+        "e|col|public.FacebookLeadAdsLead.network"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "source"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.source",
+        "n|col|public.FacebookLeadAdsLead.source",
+        "e|col|public.FacebookLeadAdsLead.source"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "state"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.state",
+        "n|col|public.FacebookLeadAdsLead.state",
+        "e|col|public.FacebookLeadAdsLead.state"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "engineProtocol"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.engineProtocol",
+        "n|col|public.FacebookLeadAdsLead.engineProtocol",
+        "e|col|public.FacebookLeadAdsLead.engineProtocol"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "legacyDoneAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.legacyDoneAt",
+        "n|col|public.FacebookLeadAdsLead.legacyDoneAt",
+        "e|col|public.FacebookLeadAdsLead.legacyDoneAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "legacySupersededAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.legacySupersededAt",
+        "n|col|public.FacebookLeadAdsLead.legacySupersededAt",
+        "e|col|public.FacebookLeadAdsLead.legacySupersededAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "legacyHeartbeatAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.legacyHeartbeatAt",
+        "n|col|public.FacebookLeadAdsLead.legacyHeartbeatAt",
+        "e|col|public.FacebookLeadAdsLead.legacyHeartbeatAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "matchedAutomationId"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.matchedAutomationId",
+        "n|col|public.FacebookLeadAdsLead.matchedAutomationId",
+        "e|col|public.FacebookLeadAdsLead.matchedAutomationId"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "submittedAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.submittedAt",
+        "n|col|public.FacebookLeadAdsLead.submittedAt",
+        "e|col|public.FacebookLeadAdsLead.submittedAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "receivedAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.receivedAt",
+        "n|col|public.FacebookLeadAdsLead.receivedAt",
+        "e|col|public.FacebookLeadAdsLead.receivedAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "answers"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.answers",
+        "n|col|public.FacebookLeadAdsLead.answers",
+        "e|col|public.FacebookLeadAdsLead.answers"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.status",
+        "n|col|public.FacebookLeadAdsLead.status",
+        "e|col|public.FacebookLeadAdsLead.status"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "value"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.value",
+        "n|col|public.FacebookLeadAdsLead.value",
+        "e|col|public.FacebookLeadAdsLead.value"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "currency"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.currency",
+        "n|col|public.FacebookLeadAdsLead.currency",
+        "e|col|public.FacebookLeadAdsLead.currency"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "version"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.version",
+        "n|col|public.FacebookLeadAdsLead.version",
+        "e|col|public.FacebookLeadAdsLead.version"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "isTest"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.isTest",
+        "n|col|public.FacebookLeadAdsLead.isTest",
+        "e|col|public.FacebookLeadAdsLead.isTest"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "testStatus"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.testStatus",
+        "n|col|public.FacebookLeadAdsLead.testStatus",
+        "e|col|public.FacebookLeadAdsLead.testStatus"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "recovered"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.recovered",
+        "n|col|public.FacebookLeadAdsLead.recovered",
+        "e|col|public.FacebookLeadAdsLead.recovered"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "erasedAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.erasedAt",
+        "n|col|public.FacebookLeadAdsLead.erasedAt",
+        "e|col|public.FacebookLeadAdsLead.erasedAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "processingToken"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.processingToken",
+        "n|col|public.FacebookLeadAdsLead.processingToken",
+        "e|col|public.FacebookLeadAdsLead.processingToken"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "processingLeaseUntil"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.processingLeaseUntil",
+        "n|col|public.FacebookLeadAdsLead.processingLeaseUntil",
+        "e|col|public.FacebookLeadAdsLead.processingLeaseUntil"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "nextAttemptAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.nextAttemptAt",
+        "n|col|public.FacebookLeadAdsLead.nextAttemptAt",
+        "e|col|public.FacebookLeadAdsLead.nextAttemptAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "attempts"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.attempts",
+        "n|col|public.FacebookLeadAdsLead.attempts",
+        "e|col|public.FacebookLeadAdsLead.attempts"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "failureClass"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.failureClass",
+        "n|col|public.FacebookLeadAdsLead.failureClass",
+        "e|col|public.FacebookLeadAdsLead.failureClass"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "failureReason"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.failureReason",
+        "n|col|public.FacebookLeadAdsLead.failureReason",
+        "e|col|public.FacebookLeadAdsLead.failureReason"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "steps"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.steps",
+        "n|col|public.FacebookLeadAdsLead.steps",
+        "e|col|public.FacebookLeadAdsLead.steps"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "mappingVersion"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.mappingVersion",
+        "n|col|public.FacebookLeadAdsLead.mappingVersion",
+        "e|col|public.FacebookLeadAdsLead.mappingVersion"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "consent"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.consent",
+        "n|col|public.FacebookLeadAdsLead.consent",
+        "e|col|public.FacebookLeadAdsLead.consent"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "duplicateOf"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.duplicateOf",
+        "n|col|public.FacebookLeadAdsLead.duplicateOf",
+        "e|col|public.FacebookLeadAdsLead.duplicateOf"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "route"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.route",
+        "n|col|public.FacebookLeadAdsLead.route",
+        "e|col|public.FacebookLeadAdsLead.route"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "conversationRef"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.conversationRef",
+        "n|col|public.FacebookLeadAdsLead.conversationRef",
+        "e|col|public.FacebookLeadAdsLead.conversationRef"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "touchKey"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.touchKey",
+        "n|col|public.FacebookLeadAdsLead.touchKey",
+        "e|col|public.FacebookLeadAdsLead.touchKey"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "occurrence"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.occurrence",
+        "n|col|public.FacebookLeadAdsLead.occurrence",
+        "e|col|public.FacebookLeadAdsLead.occurrence"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "closedAt"
+      ],
+      "writes": [
+        "s|col|public.FacebookLeadAdsLead.closedAt",
+        "n|col|public.FacebookLeadAdsLead.closedAt",
+        "e|col|public.FacebookLeadAdsLead.closedAt"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "FacebookLeadAdsLead",
+        "automationId"
+      ],
+      "writes": [
+        "s|colprop|public.FacebookLeadAdsLead.automationId.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.automationId"
+      ],
+      "sqlHash": "16ff826875427f14"
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "FacebookLeadAdsLead"
+      ],
+      "writes": [
+        "s|ck|public.FacebookLeadAdsLead.FacebookLeadAdsLead_conversation_parts_check",
+        "n|ck|public.FacebookLeadAdsLead.FacebookLeadAdsLead_conversation_parts_check",
+        "e|ck|public.FacebookLeadAdsLead.FacebookLeadAdsLead_conversation_parts_check",
+        "n|con|public.FacebookLeadAdsLead.FacebookLeadAdsLead_conversation_parts_check"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.source",
+        "n|col|public.FacebookLeadAdsLead.conversationRef",
+        "n|col|public.FacebookLeadAdsLead.touchKey",
+        "n|col|public.FacebookLeadAdsLead.occurrence"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'meta'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'form'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'legacy'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "engineProtocol",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "legacyDoneAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "legacySupersededAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "legacyHeartbeatAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "matchedAutomationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "submittedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "receivedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "answers",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'new'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "value",
+        "type": "numeric(20,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "currency",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "isTest",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "testStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "recovered",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "erasedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "processingToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "processingLeaseUntil",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "nextAttemptAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "attempts",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "failureClass",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "failureReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "steps",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "mappingVersion",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "consent",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "duplicateOf",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "route",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "conversationRef",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "touchKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "occurrence",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "closedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_conversation_parts_check",
+        "value": "\"source\" <> 'conversation' OR (\"conversationRef\" IS NOT NULL AND \"touchKey\" IS NOT NULL AND \"occurrence\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"FacebookLeadAdsLead\",\"automationId\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

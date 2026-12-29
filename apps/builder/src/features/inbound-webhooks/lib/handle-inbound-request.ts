@@ -54,7 +54,7 @@ const failure = (
 ) => respond(status, { accepted: false, code, message }, headers)
 
 /** Reads the body, giving up as soon as it exceeds the cap (declared or streamed). */
-const readBodyWithLimit = async (
+export const readBodyWithLimit = async (
   request: Request,
   maxBytes: number,
 ): Promise<string | null> => {

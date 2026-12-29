@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const mocks = vi.hoisted(() => ({
   findById: vi.fn(),
   findByWacid: vi.fn(),
+  callBelongsToPhoneNumber: vi.fn(),
   attachTranscript: vi.fn(),
   contactInboxFindBy: vi.fn(),
   emitCallTranscribed: vi.fn(),
@@ -13,6 +14,9 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  whatsappVoipSignalingService: {
+    callBelongsToPhoneNumber: mocks.callBelongsToPhoneNumber,
+  },
   whatsappCallLifecycleService: { attachTranscript: mocks.attachTranscript },
   contactInboxService: { findBy: mocks.contactInboxFindBy },
 }))
@@ -110,6 +114,7 @@ const documentWith = (transcript: unknown): { bytes: ArrayBuffer } => {
 describe("handleWhatsappCallNativeTranscriptFetch", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.callBelongsToPhoneNumber.mockResolvedValue(true)
     isBlockedWorkspaceMock.mockResolvedValue(false)
     mocks.findById.mockResolvedValue(callRow)
     mocks.resolveVoipAuthByInboxId.mockResolvedValue({
@@ -257,6 +262,23 @@ describe("handleWhatsappCallNativeTranscriptFetch", () => {
     expect(mocks.resolveVoipAuthByInboxId).not.toHaveBeenCalled()
     expect(mocks.downloadCallMedia).not.toHaveBeenCalled()
     expect(mocks.attachTranscript).not.toHaveBeenCalled()
+  })
+
+  test("a call that belongs to another number than the job's is dropped without a download or a retry", async () => {
+    mocks.callBelongsToPhoneNumber.mockResolvedValue(false)
+
+    await expect(
+      handleWhatsappCallNativeTranscriptFetch({
+        ...jobData,
+        phoneNumberId: "phone-1",
+      }),
+    ).resolves.toBeUndefined()
+
+    expect(mocks.callBelongsToPhoneNumber).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "call-1" }),
+      "phone-1",
+    )
+    expect(mocks.downloadCallMedia).not.toHaveBeenCalled()
   })
 
   test("call row not found yet (neither by id nor by wacid) throws a retryable error instead of dropping the event", async () => {

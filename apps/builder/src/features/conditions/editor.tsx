@@ -14,6 +14,7 @@ import { TagComboboxField } from "@/features/tags/components/tag-picker-field"
 import { CategoryReferenceCondition } from "./category-reference-condition"
 import { CustomFieldValueChanged } from "./custom-field-value-changed"
 import { DateTimeBasedTrigger } from "./date-time-based-trigger"
+import { LeadReceivedCondition } from "./lead-received-condition"
 import { PipelineItemCondition } from "./pipeline-item-condition"
 import { PostCommentCondition } from "./post-comment-condition"
 import { ProductReferenceCondition } from "./product-reference-condition"
@@ -80,6 +81,8 @@ export const ConditionEditor = ({
       return <ProductReferenceCondition parentName={parentName} />
     case triggerEventTypes.enum.categoryAddedToCart:
       return <CategoryReferenceCondition parentName={parentName} />
+    case triggerEventTypes.enum.leadReceived:
+      return <LeadReceivedCondition parentName={parentName} />
     case triggerEventTypes.enum.dateTimeBasedTrigger:
       return <DateTimeBasedTrigger parentName={parentName} />
     case triggerEventTypes.enum.customFieldValueChanged:

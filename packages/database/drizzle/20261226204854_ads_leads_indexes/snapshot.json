@@ -1,0 +1,351 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1c344cb8-31de-4155-8cdb-3e94ba542872",
+  "prevIds": [
+    "f05ecc3b-da02-4901-ad48-26658f0e40b4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_identity_key"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_identity_key",
+        "n|idx|public.FacebookLeadAdsLead_identity_key",
+        "e|idx|public.FacebookLeadAdsLead_identity_key",
+        "n|rel|public.FacebookLeadAdsLead_identity_key"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.workspaceId",
+        "n|col|public.FacebookLeadAdsLead.network",
+        "n|col|public.FacebookLeadAdsLead.leadgenId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_conversation_open_key"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_conversation_open_key",
+        "n|idx|public.FacebookLeadAdsLead_conversation_open_key",
+        "e|idx|public.FacebookLeadAdsLead_conversation_open_key",
+        "n|rel|public.FacebookLeadAdsLead_conversation_open_key"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.workspaceId",
+        "n|col|public.FacebookLeadAdsLead.contactId",
+        "n|col|public.FacebookLeadAdsLead.conversationRef",
+        "n|col|public.FacebookLeadAdsLead.touchKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_workspace_submitted_idx"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_workspace_submitted_idx",
+        "n|idx|public.FacebookLeadAdsLead_workspace_submitted_idx",
+        "e|idx|public.FacebookLeadAdsLead_workspace_submitted_idx",
+        "n|rel|public.FacebookLeadAdsLead_workspace_submitted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.workspaceId",
+        "n|col|public.FacebookLeadAdsLead.submittedAt",
+        "n|col|public.FacebookLeadAdsLead.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_workspace_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_workspace_status_idx",
+        "n|idx|public.FacebookLeadAdsLead_workspace_status_idx",
+        "e|idx|public.FacebookLeadAdsLead_workspace_status_idx",
+        "n|rel|public.FacebookLeadAdsLead_workspace_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.workspaceId",
+        "n|col|public.FacebookLeadAdsLead.status",
+        "n|col|public.FacebookLeadAdsLead.submittedAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_scan_idx"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_scan_idx",
+        "n|idx|public.FacebookLeadAdsLead_scan_idx",
+        "e|idx|public.FacebookLeadAdsLead_scan_idx",
+        "n|rel|public.FacebookLeadAdsLead_scan_idx"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.state",
+        "n|col|public.FacebookLeadAdsLead.nextAttemptAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "FacebookLeadAdsLead",
+        "FacebookLeadAdsLead_workspace_null_idx"
+      ],
+      "writes": [
+        "s|idx|public.FacebookLeadAdsLead_workspace_null_idx",
+        "n|idx|public.FacebookLeadAdsLead_workspace_null_idx",
+        "e|idx|public.FacebookLeadAdsLead_workspace_null_idx",
+        "n|rel|public.FacebookLeadAdsLead_workspace_null_idx"
+      ],
+      "reads": [
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.FacebookLeadAdsLead.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_identity_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "leadgenId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"workspaceId\" IS NOT NULL AND \"state\" <> 'legacy'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_conversation_open_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "conversationRef",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "touchKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"source\" = 'conversation' AND \"closedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_workspace_submitted_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "submittedAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_workspace_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "submittedAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_scan_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "nextAttemptAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" IN ('received', 'processing', 'partial', 'failed')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "FacebookLeadAdsLead",
+        "name": "FacebookLeadAdsLead_workspace_null_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"workspaceId\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

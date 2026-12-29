@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 import { Redis } from "ioredis"
 
 const THROWAWAY_PREFIX = "chatbotx_it_"
-const TEST_REDIS_DB = "5"
+const TEST_REDIS_DB = process.env.TEST_REDIS_DB ?? "5"
 const REDIS_URL_ENV_KEYS = [
   "REDIS_URL",
   "REDIS_SEQUENCE_URL",

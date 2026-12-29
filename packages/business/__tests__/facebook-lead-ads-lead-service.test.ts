@@ -51,53 +51,6 @@ beforeEach(() => {
   mocks.insertBuilder.returning.mockResolvedValue([{ id: "claim-1" }])
 })
 
-describe("facebookLeadAdsLeadService.claim", () => {
-  test("stores the form, form name and adgroup known at webhook time", async () => {
-    const claim = await facebookLeadAdsLeadService.claim({
-      automationId: "auto-1",
-      leadgenId: "lead-1",
-      formId: "form-1",
-      formName: "Summer promo",
-      adgroupId: "adgroup-1",
-    })
-
-    expect(claim).toEqual({ id: "claim-1" })
-    expect(mocks.insertBuilder.values).toHaveBeenCalledWith(
-      expect.objectContaining({
-        automationId: "auto-1",
-        leadgenId: "lead-1",
-        formId: "form-1",
-        formName: "Summer promo",
-        adgroupId: "adgroup-1",
-      }),
-    )
-  })
-
-  test("stores nulls for the optional metadata that is absent", async () => {
-    await facebookLeadAdsLeadService.claim({
-      automationId: "auto-1",
-      leadgenId: "lead-1",
-      formId: "form-1",
-    })
-
-    expect(mocks.insertBuilder.values).toHaveBeenCalledWith(
-      expect.objectContaining({ formName: null, adgroupId: null }),
-    )
-  })
-
-  test("returns null for a re-delivered lead (conflict inserts nothing)", async () => {
-    mocks.insertBuilder.returning.mockResolvedValue([])
-
-    await expect(
-      facebookLeadAdsLeadService.claim({
-        automationId: "auto-1",
-        leadgenId: "lead-1",
-        formId: "form-1",
-      }),
-    ).resolves.toBeNull()
-  })
-})
-
 describe("facebookLeadAdsLeadService.setFormName", () => {
   test("updates only the form name of the claimed lead", async () => {
     await facebookLeadAdsLeadService.setFormName({
@@ -134,7 +87,14 @@ describe("facebookLeadAdsLeadService.findLatestByContact", () => {
     expect(mocks.findFirst).toHaveBeenCalledWith({
       where: {
         contactId: "contact-1",
-        automation: { workspaceId: "ws-1" },
+        network: "meta",
+        OR: [
+          { workspaceId: "ws-1" },
+          {
+            workspaceId: { isNull: true },
+            automation: { workspaceId: "ws-1" },
+          },
+        ],
       },
       orderBy: { createdAt: "desc" },
       columns: {

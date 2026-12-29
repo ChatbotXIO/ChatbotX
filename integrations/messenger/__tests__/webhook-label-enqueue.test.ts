@@ -165,9 +165,9 @@ describe("webhookHandler leadgen enqueue", () => {
         {
           field: "leadgen",
           value: {
-            leadgen_id: "lead-1",
+            leadgen_id: "1001",
             page_id: "page-42",
-            form_id: "form-1",
+            form_id: "2001",
             adgroup_id: "adgroup-1",
             ad_id: "ad-1",
             created_time: 1_440_120_384,
@@ -183,8 +183,8 @@ describe("webhookHandler leadgen enqueue", () => {
       data: {
         integrationType: "messenger",
         integrationIdentifier: "page-42",
-        leadgenId: "lead-1",
-        formId: "form-1",
+        leadgenId: "1001",
+        formId: "2001",
         adgroupId: "adgroup-1",
       },
     })
@@ -196,9 +196,9 @@ describe("webhookHandler leadgen enqueue", () => {
         {
           field: "leadgen",
           value: {
-            leadgen_id: "lead-3",
+            leadgen_id: "1003",
             page_id: "page-1",
-            form_id: "form-3",
+            form_id: "2003",
             ad_id: "ad-9",
           },
         },
@@ -219,7 +219,7 @@ describe("webhookHandler leadgen enqueue", () => {
       changes: [
         {
           field: "leadgen",
-          value: { leadgen_id: "lead-2", page_id: "page-1", form_id: "form-2" },
+          value: { leadgen_id: "1002", page_id: "page-1", form_id: "2002" },
         },
       ],
     })
@@ -231,5 +231,18 @@ describe("webhookHandler leadgen enqueue", () => {
       { data: Record<string, unknown> },
     ]
     expect(job.data.adgroupId).toBeUndefined()
+  })
+
+  it.each([
+    ["leadgen id", { leadgen_id: "12a", form_id: "2001" }],
+    ["form id", { leadgen_id: "1001", form_id: "../2001" }],
+  ])("enqueues nothing when the %s is not numeric", async (_name, ids) => {
+    const body = buildBody({
+      changes: [{ field: "leadgen", value: { ...ids, page_id: "page-1" } }],
+    })
+
+    await webhookHandler(makeProps(body, sign(body), queue))
+
+    expect(queue.add).not.toHaveBeenCalled()
   })
 })

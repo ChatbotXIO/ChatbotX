@@ -4099,209 +4099,6 @@
       "audiences": "Beheer doelgroepen en maak lookalike-, website- en betrokkenheidsdoelgroepen.",
       "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
     },
-    "campaigns": {
-      "tabsLabel": "Onderdelen van Advertenties",
-      "search": "Zoeken op naam of ID",
-      "caption": "Campagnes, advertentiegroepen en advertenties",
-      "filters": {
-        "account": "Advertentieaccount",
-        "allAccounts": "Alle advertentieaccounts",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "Niet meer vermeld"
-      },
-      "unlistedHint": "Het advertentienetwerk vermeldt dit sinds onze laatste synchronisatie niet meer. Het kan daar zijn gearchiveerd of verwijderd.",
-      "cell": {
-        "noneOrNotReported": "Niet ingesteld, of niet doorgegeven door het advertentienetwerk bij de laatste synchronisatie.",
-        "perDay": "{amount} / dag",
-        "total": "{amount} totaal",
-        "shared": "Gedeeld budget",
-        "sharedBy": "{count, plural, one {Gedeeld met # campagne} other {Gedeeld met # campagnes}}",
-        "noEnd": "Geen einddatum",
-        "until": "Tot {date}",
-        "other": "Overig"
-      },
-      "column": {
-        "name": "Naam",
-        "status": "Status",
-        "budget": "Budget",
-        "spendCap": "Bestedingslimiet",
-        "schedule": "Planning",
-        "bid": "Bod",
-        "review": "Beoordeling",
-        "lastSynced": "Laatst gesynchroniseerd"
-      },
-      "row": {
-        "expand": "Toon wat er in {name} zit",
-        "collapse": "Verberg wat er in {name} zit",
-        "accessLost": "toegang kwijt",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Dit kon niet worden geladen.",
-        "showMore": "Meer tonen ({shown} van {total} {noun})"
-      },
-      "error": {
-        "title": "De lijst kon niet worden geladen",
-        "body": "Controleer je verbinding en probeer het opnieuw."
-      },
-      "firstSync": {
-        "title": "We kopiëren je advertenties",
-        "body": "De eerste synchronisatie van je advertentieaccounts is nog niet klaar. Campagnes, advertentiegroepen en advertenties verschijnen hier zodra ze klaar is."
-      },
-      "empty": {
-        "title": "Nog geen campagnes",
-        "body": "Koppel een advertentieaccount en de campagnes, advertentiegroepen en advertenties verschijnen hier na de eerste synchronisatie.",
-        "action": "Koppelingen openen"
-      },
-      "attention": "Sommige advertentieaccounts zijn niet volledig gesynchroniseerd, dus deze lijst kan verouderd of onvolledig zijn.",
-      "attentionLink": "Synchronisatiestatus bekijken",
-      "insideNote": "Een rij openen toont alles wat erin zit, ongeacht de filters hierboven.",
-      "review": {
-        "approved": "Goedgekeurd",
-        "inReview": "In beoordeling",
-        "rejected": "Afgewezen",
-        "limited": "Goedgekeurd met beperkingen"
-      },
-      "bid": {
-        "lowestCost": "Laagste kosten",
-        "bidCap": "Biedlimiet",
-        "costCap": "Kostenlimiet",
-        "minRoas": "Minimale ROAS"
-      },
-      "views": {
-        "trigger": "Weergaven",
-        "save": "Huidige weergave opslaan…",
-        "shared": "Gedeelde weergaven",
-        "personal": "Mijn weergaven",
-        "showMore": "Meer tonen ({shown} van {total})",
-        "loadError": "De weergaven konden niet worden geladen. Probeer het opnieuw.",
-        "saved": "Weergave opgeslagen",
-        "renamed": "Weergave hernoemd",
-        "updated": "Weergave bijgewerkt met de huidige instellingen",
-        "deleted": "Weergave verwijderd",
-        "ignored": "“{name}” is geopend, maar een deel geldt niet meer en is aangepast: {parts}.",
-        "accountGone": "Het advertentieaccount {account} staat niet meer in de lijst (losgekoppeld, niet geselecteerd of verborgen). Niets komt overeen totdat je het filter wijzigt.",
-        "part": {
-          "level": "niveau",
-          "network": "netwerk",
-          "adAccountId": "advertentieaccount",
-          "status": "status",
-          "q": "zoekopdracht",
-          "sort": "sortering",
-          "direction": "sorteerrichting",
-          "columns": "kolommen"
-        },
-        "columns": {
-          "trigger": "Kolommen",
-          "label": "Getoonde kolommen"
-        },
-        "dialog": {
-          "saveTitle": "Huidige weergave opslaan",
-          "editTitle": "Weergave bewerken",
-          "description": "Een weergave onthoudt het niveau, de filters, de sortering en de kolommen die je nu hebt.",
-          "shared": "Delen met iedereen die Advertenties kan zien",
-          "sharedHint": "Leden die advertenties beheren kunnen hem dan hernoemen, bijwerken of verwijderen.",
-          "personalHint": "Alleen jij ziet deze weergave."
-        },
-        "manage": {
-          "open": "Weergaven beheren…",
-          "title": "Weergaven beheren",
-          "description": "Hernoem, werk bij of verwijder je weergaven en de gedeelde weergaven die je mag wijzigen.",
-          "rename": "Bewerken",
-          "update": "Huidige instellingen gebruiken",
-          "readOnly": "Alleen leden die advertenties beheren kunnen deze weergave wijzigen.",
-          "sharedBadge": "Gedeeld",
-          "personalBadge": "Persoonlijk"
-        },
-        "delete": {
-          "title": "“{name}” verwijderen?",
-          "bodyShared": "Hij verdwijnt voor iedereen die Advertenties kan zien.",
-          "bodyPersonal": "De weergave wordt verwijderd. De lijst op het scherm blijft zoals hij is."
-        },
-        "errors": {
-          "nameTaken": "Er bestaat al een weergave met deze naam in die lijst.",
-          "manageRequired": "Alleen leden die advertenties beheren kunnen een gedeelde weergave wijzigen.",
-          "changed": "Iemand heeft deze weergave ondertussen gewijzigd. De lijst is opnieuw geladen: controleer en probeer het opnieuw.",
-          "notFound": "Deze weergave bestaat niet meer.",
-          "generic": "De weergave kon niet worden opgeslagen. Probeer het opnieuw."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Waarom loopt het niet?",
-      "triggerAria": "Waarom loopt {name} niet?",
-      "title": "Waarom loopt dit niet?",
-      "loading": "Redenen laden",
-      "listLabel": "Redenen, de belangrijkste eerst",
-      "error": {
-        "title": "De redenen konden niet worden geladen",
-        "body": "Er ging iets mis. Probeer het opnieuw."
-      },
-      "verdict": {
-        "notDelivering": "Het wordt niet getoond. Dit hebben we gevonden:",
-        "noReasonFound": "Niets wat we hebben opgeslagen houdt het tegen, dus het loopt misschien. Zo niet, controleer het dan in Advertentiebeheer."
-      },
-      "asOf": "Gebaseerd op de laatste synchronisatie van je advertentieaccount, {date}. Er wordt nu niets bij het netwerk opgevraagd.",
-      "neverSynced": "Nog niet gesynchroniseerd.",
-      "severity": {
-        "blocking": "Stopt de weergave",
-        "warning": "Kan de weergave beïnvloeden",
-        "info": "Opmerking"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Campagne: {name}} other {Campagne}}",
-        "adSet": "{hasName, select, yes {Advertentieset: {name}} other {Advertentieset}}",
-        "adGroup": "{hasName, select, yes {Advertentiegroep: {name}} other {Advertentiegroep}}",
-        "ad": "{hasName, select, yes {Advertentie: {name}} other {Advertentie}}",
-        "account": "{hasName, select, yes {Advertentieaccount: {name}} other {Advertentieaccount}}"
-      },
-      "detail": {
-        "notStarted": "Begint {date}",
-        "ended": "Beëindigd {date}"
-      },
-      "reason": {
-        "deleted": "Verwijderd",
-        "archived": "Gearchiveerd",
-        "unlisted": "Niet meer vermeld door het netwerk",
-        "switchedOff": "Uitgeschakeld",
-        "pausedAbove": "Uitgeschakeld door een campagne of advertentieset erboven",
-        "childrenOff": "Alles erin is uitgeschakeld",
-        "rejected": "Afgewezen bij de beoordeling",
-        "inReview": "In beoordeling",
-        "partlyApproved": "Slechts gedeeltelijk goedgekeurd",
-        "hasIssues": "Het netwerk meldt een probleem",
-        "billingInfoMissing": "Factureringsgegevens ontbreken",
-        "accountDisabled": "Het advertentieaccount is uitgeschakeld",
-        "accountClosed": "Het advertentieaccount is gesloten",
-        "accessLost": "We hebben de toegang tot het advertentieaccount verloren",
-        "balanceTooLow": "Het saldo van het advertentieaccount is te laag",
-        "notStarted": "Nog niet begonnen",
-        "ended": "Beëindigd",
-        "budgetUsedUp": "Het budget is op",
-        "learning": "In de leerfase",
-        "budgetLimited": "Het budget beperkt hoe vaak het wordt getoond",
-        "syncStale": "Onze kopie is mogelijk verouderd",
-        "noStoredDetail": "Het netwerk meldt een status die we hier niet kunnen verklaren"
-      },
-      "action": {
-        "switchOn": "Zet het weer aan wanneer je wilt dat het loopt.",
-        "fixReview": "Open het in Advertentiebeheer, lees de reden van de beoordeling, pas het aan en stuur het opnieuw ter beoordeling.",
-        "waitReview": "Wacht tot het netwerk de beoordeling heeft afgerond.",
-        "details": "Open het in Advertentiebeheer om te zien wat het netwerk meldt.",
-        "billing": "Voeg een betaalmethode toe in Advertentiebeheer.",
-        "account": "Neem contact op met de support van het netwerk of gebruik een ander advertentieaccount.",
-        "balance": "Voeg saldo toe aan het advertentieaccount.",
-        "reconnect": "Verbind het advertentieaccount opnieuw onder Verbindingen.",
-        "schedule": "Wijzig het schema in Advertentiebeheer als het nu moet lopen.",
-        "budget": "Verhoog het budget of wacht op de volgende periode.",
-        "deleted": "Het kan niet meer lopen. Maak een nieuwe aan als je het nog nodig hebt.",
-        "archived": "Herstel het in Advertentiebeheer om het weer te laten lopen.",
-        "unlisted": "Controleer het in Advertentiebeheer: het is misschien gearchiveerd of verwijderd.",
-        "learning": "Vermijd grote wijzigingen terwijl het leert.",
-        "sync": "Synchroniseer het advertentieaccount opnieuw en kijk nog eens."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",
       "adAccountsReconnectBanner": "De toegang tot je Meta-advertentieaccount is verlopen of ingetrokken. Koppel Facebook Ads opnieuw om advertentierapporten te blijven zien.",
@@ -5096,6 +4893,596 @@
         "unverified": "{count, plural, one {# rij is mogelijk wel of niet gewijzigd: controleer dit in Advertentiebeheer voordat je het opnieuw probeert.} other {# rijen zijn mogelijk wel of niet gewijzigd: controleer dit in Advertentiebeheer voordat je het opnieuw probeert.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Link maken",
+      "note": "Voor netwerken die we nog niet kunnen koppelen: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Nog geen trackinglinks.",
+      "deleted": "Link verwijderd",
+      "deleteTitle": "Deze link verwijderen?",
+      "deleteBody": "De bijbehorende kosten worden ook verwijderd. Al getelde klanten blijven in het rapport, zonder advertentienaam.",
+      "linkUnavailable": "Deze inbox kan de link niet meer maken (losgekoppeld, of pagina, nummer of botnaam ontbreekt).",
+      "columns": {
+        "ad": "Advertentie",
+        "network": "Netwerk",
+        "inbox": "Ontvangende inbox",
+        "actions": "Acties"
+      },
+      "actions": {
+        "copy": "Link kopiëren",
+        "costs": "Kosten",
+        "viewReport": "Bekijken in Ads-rapport",
+        "menuAria": "Acties voor {name}"
+      },
+      "form": {
+        "title": "Trackinglink maken",
+        "description": "Plak de link in je advertentie om te zien via welke advertentie elke klant een bericht stuurt.",
+        "name": "Naam van de advertentie",
+        "namePlaceholder": "Banner Zalo januari",
+        "campaign": "Campagnenaam",
+        "network": "Advertentienetwerk",
+        "inbox": "Ontvangende inbox",
+        "inboxPlaceholder": "Kies een inbox",
+        "noInbox": "Er kan nog geen inbox een trackinglink dragen. Koppel eerst een Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- of Zalo-inbox.",
+        "noTelegramInbox": "Telegram Ads kan alleen naar een Telegram-bot linken. Koppel eerst een Telegram-inbox.",
+        "greeting": "Begroeting",
+        "greetingHint": "Wordt automatisch ingevuld in het Zalo-chatvak van de klant als die de link opent. Maximaal {max} tekens.",
+        "greetingPreview": "Voorbeeld van de link"
+      },
+      "ready": {
+        "title": "Link klaar",
+        "paste": "Plak deze link in de advertentie:",
+        "counted": "Klanten die op de link tikken en dan een bericht sturen, worden voor deze advertentie geteld.",
+        "visibleRef": "In het berichtvak van de klant staat \"/ref-…\". De klant moet dit ongewijzigd versturen.",
+        "telegramBot": "Telegram Ads moet naar een Telegram-bot linken.",
+        "done": "Klaar"
+      },
+      "cost": {
+        "title": "Kosten invoeren",
+        "from": "Vanaf datum",
+        "to": "Tot datum",
+        "amount": "Bedrag",
+        "currency": "Valuta",
+        "hint": "Het bedrag wordt gelijk verdeeld over de gekozen dagen, met de rest op de laatste dag.",
+        "saved": "Kosten opgeslagen"
+      },
+      "costs": {
+        "title": "Kosten",
+        "empty": "Nog geen kosten ingevoerd.",
+        "range": "{from} tot {to}",
+        "deleted": "Kostenpost verwijderd",
+        "deleteTitle": "Deze kostenpost verwijderen?",
+        "deleteBody": "De kosten van deze dagen worden uit het rapport gehaald."
+      },
+      "errors": {
+        "channelUnsupported": "Dit kanaal kan geen trackinglink dragen.",
+        "nameTaken": "Een andere link heeft al deze naam.",
+        "limit": "De limiet voor trackinglinks is bereikt.",
+        "invalidDates": "De datums zijn ongeldig: de einddatum mag niet voor de startdatum liggen.",
+        "invalidAmount": "Het bedrag is ongeldig.",
+        "overlap": "Een kostenpost dekt al enkele van deze dagen.",
+        "currencyMismatch": "De kosten van deze link staan in een andere valuta. Gebruik dezelfde valuta.",
+        "generic": "Er ging iets mis. Probeer het opnieuw.",
+        "telegramNeedsBot": "Telegram Ads kan alleen naar een Telegram-bot linken. Kies een Telegram-inbox.",
+        "invalidDate": "Voer een geldige datum in.",
+        "greetingNeedsZalo": "Alleen een link naar een Zalo-inbox heeft een begroeting."
+      },
+      "edit": {
+        "title": "Trackinglink bewerken",
+        "saved": "Link opgeslagen"
+      }
+    },
+    "leads": {
+      "retry": "Opnieuw proberen",
+      "tabs": {
+        "aria": "Lead-secties",
+        "leads": "Leads",
+        "automations": "Automatiseringen",
+        "google": "Google-leadformulieren",
+        "forms": "Formulieren"
+      },
+      "filters": {
+        "network": "Netwerk",
+        "anyNetwork": "Elk netwerk",
+        "status": "Status",
+        "anyStatus": "Elke status",
+        "form": "Lead-formulier-ID",
+        "formPlaceholder": "Elk formulier",
+        "from": "Ingediend vanaf",
+        "to": "Ingediend tot",
+        "clear": "Filters wissen",
+        "test": "Alleen testleads"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Gesprek",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Nieuw",
+        "inProgress": "In behandeling",
+        "qualified": "Gekwalificeerd",
+        "converted": "Geconverteerd",
+        "lost": "Verloren"
+      },
+      "state": {
+        "received": "Wacht om gelezen te worden",
+        "processing": "Wordt gelezen",
+        "partial": "Sommige antwoorden zijn nog niet toegepast",
+        "failed": "Kon niet worden gelezen",
+        "quarantined": "Wacht op verificatie",
+        "legacy": "Ontvangen vóór de leadupdate"
+      },
+      "row": {
+        "conversationLead": "Gesprekslead",
+        "formLead": "Formulierlead",
+        "test": "Test",
+        "recovered": "Hersteld",
+        "erased": "Gewist",
+        "noAd": "Geen advertentie-informatie",
+        "timePending": "Tijd nog niet gelezen",
+        "statusAria": "Leadstatus"
+      },
+      "list": {
+        "empty": "Nog geen leads.",
+        "noMatch": "Geen leads komen overeen met deze filters.",
+        "loadMore": "Meer laden",
+        "loadingMore": "Laden..."
+      },
+      "loadError": {
+        "title": "Leads konden niet worden geladen",
+        "body": "Er is iets misgegaan bij het lezen van je leads. Er is niets gewijzigd."
+      },
+      "backfillPending": {
+        "title": "Leads worden voorbereid",
+        "body": "Je eerdere leads worden nog voorbereid voor deze lijst. Probeer het over een paar minuten opnieuw."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "Waar de lead vandaan kwam, de status en wat de persoon heeft geantwoord.",
+        "loadError": "De lead kon niet worden geladen.",
+        "network": "Netwerk",
+        "form": "Formulier",
+        "ad": "Advertentie",
+        "campaign": "Campagne",
+        "contact": "Contact-ID",
+        "noContact": "Niet gekoppeld aan een contact",
+        "failureReason": "Het lezen van deze lead kon niet worden voltooid: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Deze lead kan niet worden gewijzigd: hij is ontvangen vóór de leadupdate of wacht op verificatie.",
+        "value": "Waarde",
+        "currency": "Valuta",
+        "valueInvalid": "Voer een getal in zoals 1250000.50 en een valuta van drie letters zoals VND, of laat beide leeg.",
+        "valueChanged": "Waarde bijgewerkt",
+        "saveValue": "Waarde opslaan",
+        "valueSaved": "Waarde opgeslagen",
+        "answers": "Antwoorden",
+        "noAnswers": "Er zijn geen antwoorden opgeslagen voor deze lead.",
+        "erasedNote": "Deze lead is gewist. De antwoorden zijn verdwenen.",
+        "history": "Statusgeschiedenis"
+      },
+      "erase": {
+        "button": "Lead wissen",
+        "title": "Deze lead wissen?",
+        "description": "De antwoorden van de persoon worden definitief verwijderd en de lead wordt niet opnieuw opgeslagen als het netwerk hem opnieuw verstuurt. Dit kan niet ongedaan worden gemaakt.",
+        "confirm": "Wissen",
+        "done": "Lead gewist"
+      },
+      "export": {
+        "button": "CSV downloaden",
+        "preparing": "Voorbereiden...",
+        "download": "Bestand downloaden",
+        "failed": "Het bestand kon niet worden voorbereid. Probeer het opnieuw.",
+        "invalidated": "Er is een lead gewist terwijl het bestand werd gemaakt, dus het is verworpen. Probeer het opnieuw.",
+        "expired": "Het bestand is niet meer beschikbaar. Bereid het opnieuw voor."
+      },
+      "recover": {
+        "button": "Controleren op gemiste leads",
+        "checking": "Controleren...",
+        "done": "{pages, plural, one {# pagina} other {# pagina's}} gecontroleerd. {found, plural, one {# gemiste lead} other {# gemiste leads}} gevonden.",
+        "partial": "Tot nu toe {pages, plural, one {# pagina} other {# pagina's}} gecontroleerd en {found, plural, one {# gemiste lead} other {# gemiste leads}} gevonden. Druk opnieuw om door te gaan."
+      },
+      "errors": {
+        "generic": "Er is iets misgegaan. Er is niets gewijzigd.",
+        "backfillPending": "Je eerdere leads worden nog voorbereid. Probeer het over een paar minuten opnieuw.",
+        "stale": "Deze lead is door iemand anders gewijzigd. Hij is vernieuwd; probeer het opnieuw.",
+        "erased": "Deze lead is gewist en kan niet meer worden gewijzigd.",
+        "notMutable": "Deze lead kan in de huidige status niet worden gewijzigd.",
+        "receiptsNotEnabled": "De leadupdate is nog niet ingeschakeld op deze server.",
+        "disabled": "Leadverwerking is uitgeschakeld op deze server.",
+        "recoveryCoolingDown": "Leads zijn zojuist gecontroleerd. Probeer het over een minuut opnieuw.",
+        "exportNotReady": "Het bestand is niet klaar of niet meer beschikbaar.",
+        "capabilityRefused": "Deze server wordt bijgewerkt. Probeer het over een paar minuten opnieuw.",
+        "notFound": "Deze lead is niet gevonden.",
+        "googleNotConnected": "Koppel eerst een Google Ads-account en stel daarna de formulieren in.",
+        "endpointExists": "Dit Google Ads-account heeft al een adres voor leadformulieren.",
+        "endpointNotFound": "Dit adres voor leadformulieren is niet gevonden.",
+        "formsPageNotFound": "Die Facebook-pagina is niet verbonden met deze werkruimte.",
+        "formNotFound": "Dit leadformulier is niet gevonden op de pagina.",
+        "formsReconnect": "Meta heeft dit niet toegestaan. Verbind de pagina opnieuw met de rechten voor leadadvertenties en controleer dat de persoon die haar verbond voor de pagina mag adverteren.",
+        "formsTermsNotAccepted": "De pagina heeft de voorwaarden van Meta voor leadadvertenties niet geaccepteerd. Een paginabeheerder moet ze accepteren, probeer het daarna opnieuw.",
+        "formsRateLimited": "Meta beperkt de verzoeken voor deze pagina. Probeer het over een paar minuten opnieuw.",
+        "formsUnavailable": "Meta antwoordde niet. Probeer het opnieuw.",
+        "formInvalid": "Meta heeft het formulier zoals ingevuld geweigerd. Controleer de vragen en de link naar het privacybeleid.",
+        "formNameExists": "Er bestaat al een formulier met deze naam op de pagina. Kies een andere naam of archiveer eerst dat formulier.",
+        "formCreateUnconfirmed": "Meta heeft niet bevestigd of het formulier is gemaakt. Ververs de lijst voordat je het opnieuw probeert.",
+        "testLeadExists": "Dit formulier heeft al een testlead. Meta staat er één per formulier toe: verwijder eerst de oude.",
+        "testLeadNotFound": "Dat is geen testlead van dit formulier."
+      },
+      "google": {
+        "title": "Google-leadformulieren",
+        "intro": "Leads uit je Google Ads-leadformulieren komen hier vanzelf binnen zodra Google Ads dit adres kent. Maak het adres en plak het in je leadformulier in Google Ads.",
+        "account": "Google Ads-account: {account}",
+        "create": "Adres maken",
+        "urlLabel": "Webhook-URL",
+        "keyLabel": "Sleutel",
+        "keyOnce": "Kopieer de sleutel nu. Hij wordt maar één keer getoond. Kwijt? Maak een nieuwe.",
+        "keyHidden": "Sleutel eindigt op {hint}. Hij wordt niet opnieuw getoond.",
+        "previousKey": "De vorige sleutel werkt nog tot {time}.",
+        "deleted": "Adres verwijderd",
+        "loadError": {
+          "title": "Het adres kon niet worden geladen",
+          "body": "Er ging iets mis bij het lezen. Er is niets gewijzigd."
+        },
+        "steps": {
+          "url": "Open in Google Ads je leadformulier en kies de webhook-optie. Plak de URL hieronder.",
+          "key": "Plak de sleutel in het sleutelveld van hetzelfde formulier.",
+          "test": "Druk in Google Ads op \"Send test data\". De testlead verschijnt hier."
+        },
+        "status": {
+          "waiting": "Wachten op testgegevens van Google Ads...",
+          "testReceived": "Testlead ontvangen op {time}",
+          "testHidden": "Testleads zijn gemarkeerd als Test en blijven buiten de lijst en de tellingen.",
+          "lastDelivery": "Laatste levering van Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Nieuwe sleutel maken",
+          "title": "Nieuwe sleutel maken?",
+          "description": "De URL blijft hetzelfde. Plak de nieuwe sleutel in je formulieren in Google Ads. De oude sleutel werkt nog 24 uur, zodat er intussen geen lead verloren gaat.",
+          "confirm": "Sleutel maken"
+        },
+        "delete": {
+          "button": "Adres verwijderen",
+          "title": "Dit adres verwijderen?",
+          "description": "Google Ads kan hier geen leads meer afleveren. Al ontvangen leads blijven staan. Google bewaart zijn kopie 30 dagen en probeert het niet opnieuw.",
+          "confirm": "Adres verwijderen"
+        }
+      },
+      "forms": {
+        "intro": "De directe formulieren van je verbonden Facebook-pagina's. Leads hieruit komen in het tabblad Leads.",
+        "refresh": "Vernieuwen",
+        "createButton": "Formulier maken",
+        "noPages": "Verbind een Facebook-pagina om de leadformulieren te zien en te maken.",
+        "loadError": {
+          "title": "Formulieren konden niet worden geladen",
+          "body": "Controleer je verbinding en probeer het opnieuw."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# leads}}",
+        "created": "Gemaakt op {date}",
+        "status": {
+          "active": "Actief",
+          "archived": "Gearchiveerd",
+          "draft": "Concept",
+          "deleted": "Verwijderd"
+        },
+        "archive": {
+          "button": "Archiveren",
+          "title": "\"{name}\" archiveren?",
+          "description": "Het kan niet meer worden gebruikt in nieuwe advertenties. De leads blijven staan. Meta verwijdert geen formulieren.",
+          "confirm": "Formulier archiveren",
+          "done": "Formulier gearchiveerd."
+        },
+        "testLead": {
+          "button": "Testlead versturen",
+          "sent": "Testlead verstuurd. Hij verschijnt zo in Leads, met het label Test.",
+          "view": "Testleads bekijken",
+          "exists": {
+            "title": "Dit formulier heeft al een testlead",
+            "description": "Meta staat één testlead per formulier toe. De oude verwijderen en een nieuwe versturen?",
+            "confirm": "Verwijderen en nieuwe versturen"
+          }
+        },
+        "create": {
+          "title": "Een leadformulier maken",
+          "stepQuestions": "Stap 1 van 2: wat wil je vragen?",
+          "stepAfter": "Stap 2 van 2: privacybeleid en bedankbericht.",
+          "page": "Pagina",
+          "name": "Formuliernaam",
+          "namePlaceholder": "Voorjaarsaanbieding",
+          "questionType": {
+            "FULL_NAME": "Volledige naam",
+            "FIRST_NAME": "Voornaam",
+            "LAST_NAME": "Achternaam",
+            "EMAIL": "E-mail",
+            "PHONE": "Telefoonnummer",
+            "CUSTOM": "Je eigen vraag"
+          },
+          "customLabel": "Vraag",
+          "customOptions": "Antwoorden om uit te kiezen (één per regel, leeg laten voor een getypt antwoord)",
+          "removeQuestion": "Vraag {number} verwijderen",
+          "privacyUrl": "Link naar het privacybeleid",
+          "linkText": "Linktekst",
+          "defaultLinkText": "Privacybeleid",
+          "thankYouTitle": "Titel van het bedankbericht",
+          "defaultThankYouTitle": "Bedankt, je bent klaar.",
+          "thankYouBody": "Bedankbericht (optioneel)",
+          "next": "Volgende",
+          "back": "Terug",
+          "submit": "Formulier maken",
+          "done": "Formulier gemaakt."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Verzonden naar het advertentienetwerk",
+        "notSetUp": "De leadstatus wordt nog nergens naartoe gestuurd.",
+        "openConversions": "Stel het in bij Conversies",
+        "notAvailable": "{network} kan de leadstatus nog niet ontvangen.",
+        "conversationLead": "Een gesprekslead wordt gemeld via Conversies, niet via zijn status.",
+        "retry": "Opnieuw proberen",
+        "retried": "Er wordt opnieuw geprobeerd."
+      },
+      "state": {
+        "pending": "Wordt zo naar {network} gestuurd",
+        "claimed": "Wordt naar {network} gestuurd",
+        "handedOff": "Bij {network}, wacht op antwoord",
+        "sent": "Naar {network} gestuurd",
+        "failed": "Kon niet naar {network} sturen",
+        "skipped": "Niet verzonden",
+        "expired": "Te oud voor {network}"
+      },
+      "reason": {
+        "noClickId": "Deze lead kwam zonder klik-id, dus Google kan hem niet aan een advertentie koppelen.",
+        "tooOld": "Het duurde te lang en het netwerk accepteert het niet meer.",
+        "needsReconnect": "Koppel Google Ads opnieuw en probeer het nog eens.",
+        "accountChanged": "Het Google Ads-account is gewijzigd nadat deze lead is bijgewerkt. Koppel het oorspronkelijke account opnieuw en probeer het nog eens.",
+        "actionUnavailable": "De conversieactie bestaat niet meer of kan geen conversies ontvangen. Herstel haar in Google Ads en probeer het nog eens.",
+        "consentInvalid": "De toestemmingsinstelling van Google Ads is ongeldig of kon voor deze lead niet worden gelezen. Herstel die in de Google Ads-instellingen (een lead heeft een contact nodig als de toestemming uit een veld komt) en probeer het nog eens.",
+        "invalidValue": "De waarde van deze lead kan niet worden verzonden.",
+        "rejected": "Het netwerk heeft deze conversie geweigerd.",
+        "erased": "De lead is gewist, dus er wordt niets verzonden.",
+        "testLead": "Een testlead verstuurt niets.",
+        "paused": "Verzenden staat tijdelijk gepauzeerd.",
+        "waitingForBudget": "Wacht op de aanvraaglimiet van het netwerk. Het gaat vanzelf verder.",
+        "temporaryError": "Een tijdelijk probleem. Het wordt vanzelf opnieuw geprobeerd."
+      },
+      "destinations": {
+        "title": "Leadstatus",
+        "description": "Laat het advertentienetwerk weten wanneer een lead gekwalificeerd of geconverteerd is, zodat het meer van zulke mensen vindt. Alleen wijzigingen na het opslaan worden verzonden, elke fase één keer per lead, en een wijziging kan 60 seconden ongedaan worden gemaakt.",
+        "account": "Account {name}",
+        "stageAction": "Als een lead {stage} is, verzenden naar",
+        "doNotSend": "Niet verzenden",
+        "save": "Opslaan",
+        "saved": "Leadstatus opgeslagen.",
+        "unavailable": "Nog niet beschikbaar",
+        "noAccount": "Koppel Google Ads om de leadstatus te verzenden.",
+        "needsSaveAgain": "Het gekoppelde Google Ads-account is gewijzigd. Sla opnieuw op om nieuwe leadwijzigingen te verzenden; eerdere wachten op het oorspronkelijke account.",
+        "needs": {
+          "crmDataset": "Heeft de Meta-CRM-dataset nodig die leadgebeurtenissen ontvangt.",
+          "leadManagementScope": "Heeft de TikTok-machtiging Lead Management nodig."
+        },
+        "test": {
+          "button": "{stage} testen",
+          "ok": "Google heeft de controle geaccepteerd. Een echte conversie wordt later verwerkt.",
+          "accountNotReady": "Het Google Ads-account is niet klaar om conversies te ontvangen.",
+          "needsReauth": "Koppel Google Ads opnieuw om door te gaan.",
+          "legacyUploadNotAllowed": "Deze Google Ads-koppeling kan geen conversies uploaden. Koppel opnieuw in de Google Ads-instellingen.",
+          "consentInvalid": "De toestemmingsinstelling van Google Ads is ongeldig.",
+          "rejected": "Google heeft de controle niet geaccepteerd. Probeer het later opnieuw."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Dit netwerk kan de leadstatus nog niet ontvangen.",
+        "accountNotConnected": "Dit is niet het gekoppelde Google Ads-account.",
+        "actionNotUsable": "Die conversieactie kan geen conversies ontvangen.",
+        "sameActionForStages": "Gekwalificeerd en geconverteerd hebben verschillende conversieacties nodig.",
+        "noClickToTest": "Nog geen lead van dit account heeft een klik-id om mee te testen."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Onderdelen van Advertenties",
+      "search": "Zoeken op naam of ID",
+      "caption": "Campagnes, advertentiegroepen en advertenties",
+      "filters": {
+        "account": "Advertentieaccount",
+        "allAccounts": "Alle advertentieaccounts",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Niet meer vermeld"
+      },
+      "unlistedHint": "Het advertentienetwerk vermeldt dit sinds onze laatste synchronisatie niet meer. Het kan daar zijn gearchiveerd of verwijderd.",
+      "cell": {
+        "noneOrNotReported": "Niet ingesteld, of niet doorgegeven door het advertentienetwerk bij de laatste synchronisatie.",
+        "perDay": "{amount} / dag",
+        "total": "{amount} totaal",
+        "shared": "Gedeeld budget",
+        "sharedBy": "{count, plural, one {Gedeeld met # campagne} other {Gedeeld met # campagnes}}",
+        "noEnd": "Geen einddatum",
+        "until": "Tot {date}",
+        "other": "Overig"
+      },
+      "column": {
+        "name": "Naam",
+        "status": "Status",
+        "budget": "Budget",
+        "spendCap": "Bestedingslimiet",
+        "schedule": "Planning",
+        "bid": "Bod",
+        "review": "Beoordeling",
+        "lastSynced": "Laatst gesynchroniseerd"
+      },
+      "row": {
+        "expand": "Toon wat er in {name} zit",
+        "collapse": "Verberg wat er in {name} zit",
+        "accessLost": "toegang kwijt",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Dit kon niet worden geladen.",
+        "showMore": "Meer tonen ({shown} van {total} {noun})"
+      },
+      "error": {
+        "title": "De lijst kon niet worden geladen",
+        "body": "Controleer je verbinding en probeer het opnieuw."
+      },
+      "firstSync": {
+        "title": "We kopiëren je advertenties",
+        "body": "De eerste synchronisatie van je advertentieaccounts is nog niet klaar. Campagnes, advertentiegroepen en advertenties verschijnen hier zodra ze klaar is."
+      },
+      "empty": {
+        "title": "Nog geen campagnes",
+        "body": "Koppel een advertentieaccount en de campagnes, advertentiegroepen en advertenties verschijnen hier na de eerste synchronisatie.",
+        "action": "Koppelingen openen"
+      },
+      "attention": "Sommige advertentieaccounts zijn niet volledig gesynchroniseerd, dus deze lijst kan verouderd of onvolledig zijn.",
+      "attentionLink": "Synchronisatiestatus bekijken",
+      "insideNote": "Een rij openen toont alles wat erin zit, ongeacht de filters hierboven.",
+      "review": {
+        "approved": "Goedgekeurd",
+        "inReview": "In beoordeling",
+        "rejected": "Afgewezen",
+        "limited": "Goedgekeurd met beperkingen"
+      },
+      "bid": {
+        "lowestCost": "Laagste kosten",
+        "bidCap": "Biedlimiet",
+        "costCap": "Kostenlimiet",
+        "minRoas": "Minimale ROAS"
+      },
+      "views": {
+        "trigger": "Weergaven",
+        "save": "Huidige weergave opslaan…",
+        "shared": "Gedeelde weergaven",
+        "personal": "Mijn weergaven",
+        "showMore": "Meer tonen ({shown} van {total})",
+        "loadError": "De weergaven konden niet worden geladen. Probeer het opnieuw.",
+        "saved": "Weergave opgeslagen",
+        "renamed": "Weergave hernoemd",
+        "updated": "Weergave bijgewerkt met de huidige instellingen",
+        "deleted": "Weergave verwijderd",
+        "ignored": "“{name}” is geopend, maar een deel geldt niet meer en is aangepast: {parts}.",
+        "accountGone": "Het advertentieaccount {account} staat niet meer in de lijst (losgekoppeld, niet geselecteerd of verborgen). Niets komt overeen totdat je het filter wijzigt.",
+        "part": {
+          "level": "niveau",
+          "network": "netwerk",
+          "adAccountId": "advertentieaccount",
+          "status": "status",
+          "q": "zoekopdracht",
+          "sort": "sortering",
+          "direction": "sorteerrichting",
+          "columns": "kolommen"
+        },
+        "columns": {
+          "trigger": "Kolommen",
+          "label": "Getoonde kolommen"
+        },
+        "dialog": {
+          "saveTitle": "Huidige weergave opslaan",
+          "editTitle": "Weergave bewerken",
+          "description": "Een weergave onthoudt het niveau, de filters, de sortering en de kolommen die je nu hebt.",
+          "shared": "Delen met iedereen die Advertenties kan zien",
+          "sharedHint": "Leden die advertenties beheren kunnen hem dan hernoemen, bijwerken of verwijderen.",
+          "personalHint": "Alleen jij ziet deze weergave."
+        },
+        "manage": {
+          "open": "Weergaven beheren…",
+          "title": "Weergaven beheren",
+          "description": "Hernoem, werk bij of verwijder je weergaven en de gedeelde weergaven die je mag wijzigen.",
+          "rename": "Bewerken",
+          "update": "Huidige instellingen gebruiken",
+          "readOnly": "Alleen leden die advertenties beheren kunnen deze weergave wijzigen.",
+          "sharedBadge": "Gedeeld",
+          "personalBadge": "Persoonlijk"
+        },
+        "delete": {
+          "title": "“{name}” verwijderen?",
+          "bodyShared": "Hij verdwijnt voor iedereen die Advertenties kan zien.",
+          "bodyPersonal": "De weergave wordt verwijderd. De lijst op het scherm blijft zoals hij is."
+        },
+        "errors": {
+          "nameTaken": "Er bestaat al een weergave met deze naam in die lijst.",
+          "manageRequired": "Alleen leden die advertenties beheren kunnen een gedeelde weergave wijzigen.",
+          "changed": "Iemand heeft deze weergave ondertussen gewijzigd. De lijst is opnieuw geladen: controleer en probeer het opnieuw.",
+          "notFound": "Deze weergave bestaat niet meer.",
+          "generic": "De weergave kon niet worden opgeslagen. Probeer het opnieuw."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Waarom loopt het niet?",
+      "triggerAria": "Waarom loopt {name} niet?",
+      "title": "Waarom loopt dit niet?",
+      "loading": "Redenen laden",
+      "listLabel": "Redenen, de belangrijkste eerst",
+      "error": {
+        "title": "De redenen konden niet worden geladen",
+        "body": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "verdict": {
+        "notDelivering": "Het wordt niet getoond. Dit hebben we gevonden:",
+        "noReasonFound": "Niets wat we hebben opgeslagen houdt het tegen, dus het loopt misschien. Zo niet, controleer het dan in Advertentiebeheer."
+      },
+      "asOf": "Gebaseerd op de laatste synchronisatie van je advertentieaccount, {date}. Er wordt nu niets bij het netwerk opgevraagd.",
+      "neverSynced": "Nog niet gesynchroniseerd.",
+      "severity": {
+        "blocking": "Stopt de weergave",
+        "warning": "Kan de weergave beïnvloeden",
+        "info": "Opmerking"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campagne: {name}} other {Campagne}}",
+        "adSet": "{hasName, select, yes {Advertentieset: {name}} other {Advertentieset}}",
+        "adGroup": "{hasName, select, yes {Advertentiegroep: {name}} other {Advertentiegroep}}",
+        "ad": "{hasName, select, yes {Advertentie: {name}} other {Advertentie}}",
+        "account": "{hasName, select, yes {Advertentieaccount: {name}} other {Advertentieaccount}}"
+      },
+      "detail": {
+        "notStarted": "Begint {date}",
+        "ended": "Beëindigd {date}"
+      },
+      "reason": {
+        "deleted": "Verwijderd",
+        "archived": "Gearchiveerd",
+        "unlisted": "Niet meer vermeld door het netwerk",
+        "switchedOff": "Uitgeschakeld",
+        "pausedAbove": "Uitgeschakeld door een campagne of advertentieset erboven",
+        "childrenOff": "Alles erin is uitgeschakeld",
+        "rejected": "Afgewezen bij de beoordeling",
+        "inReview": "In beoordeling",
+        "partlyApproved": "Slechts gedeeltelijk goedgekeurd",
+        "hasIssues": "Het netwerk meldt een probleem",
+        "billingInfoMissing": "Factureringsgegevens ontbreken",
+        "accountDisabled": "Het advertentieaccount is uitgeschakeld",
+        "accountClosed": "Het advertentieaccount is gesloten",
+        "accessLost": "We hebben de toegang tot het advertentieaccount verloren",
+        "balanceTooLow": "Het saldo van het advertentieaccount is te laag",
+        "notStarted": "Nog niet begonnen",
+        "ended": "Beëindigd",
+        "budgetUsedUp": "Het budget is op",
+        "learning": "In de leerfase",
+        "budgetLimited": "Het budget beperkt hoe vaak het wordt getoond",
+        "syncStale": "Onze kopie is mogelijk verouderd",
+        "noStoredDetail": "Het netwerk meldt een status die we hier niet kunnen verklaren"
+      },
+      "action": {
+        "switchOn": "Zet het weer aan wanneer je wilt dat het loopt.",
+        "fixReview": "Open het in Advertentiebeheer, lees de reden van de beoordeling, pas het aan en stuur het opnieuw ter beoordeling.",
+        "waitReview": "Wacht tot het netwerk de beoordeling heeft afgerond.",
+        "details": "Open het in Advertentiebeheer om te zien wat het netwerk meldt.",
+        "billing": "Voeg een betaalmethode toe in Advertentiebeheer.",
+        "account": "Neem contact op met de support van het netwerk of gebruik een ander advertentieaccount.",
+        "balance": "Voeg saldo toe aan het advertentieaccount.",
+        "reconnect": "Verbind het advertentieaccount opnieuw onder Verbindingen.",
+        "schedule": "Wijzig het schema in Advertentiebeheer als het nu moet lopen.",
+        "budget": "Verhoog het budget of wacht op de volgende periode.",
+        "deleted": "Het kan niet meer lopen. Maak een nieuwe aan als je het nog nodig hebt.",
+        "archived": "Herstel het in Advertentiebeheer om het weer te laten lopen.",
+        "unlisted": "Controleer het in Advertentiebeheer: het is misschien gearchiveerd of verwijderd.",
+        "learning": "Vermijd grote wijzigingen terwijl het leert.",
+        "sync": "Synchroniseer het advertentieaccount opnieuw en kijk nog eens."
+      }
+    },
     "entityChange": {
       "failed": "Het verzoek is mislukt. Controleer je verbinding en probeer het opnieuw.",
       "menu": {
@@ -5219,84 +5606,6 @@
         "invalidCurrency": "Gebruik een valutacode van drie letters, zoals USD.",
         "invalidMaximum": "Voer een bedrag boven 0 in, zoals 500.",
         "duplicateCurrency": "Elke valuta kan maar één keer worden vermeld."
-      }
-    },
-    "trackingLinks": {
-      "create": "Link maken",
-      "note": "Voor netwerken die we nog niet kunnen koppelen: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Nog geen trackinglinks.",
-      "deleted": "Link verwijderd",
-      "deleteTitle": "Deze link verwijderen?",
-      "deleteBody": "De bijbehorende kosten worden ook verwijderd. Al getelde klanten blijven in het rapport, zonder advertentienaam.",
-      "linkUnavailable": "Deze inbox kan de link niet meer maken (losgekoppeld, of pagina, nummer of botnaam ontbreekt).",
-      "columns": {
-        "ad": "Advertentie",
-        "network": "Netwerk",
-        "inbox": "Ontvangende inbox",
-        "actions": "Acties"
-      },
-      "actions": {
-        "copy": "Link kopiëren",
-        "costs": "Kosten",
-        "viewReport": "Bekijken in Ads-rapport",
-        "menuAria": "Acties voor {name}"
-      },
-      "form": {
-        "title": "Trackinglink maken",
-        "description": "Plak de link in je advertentie om te zien via welke advertentie elke klant een bericht stuurt.",
-        "name": "Naam van de advertentie",
-        "namePlaceholder": "Banner Zalo januari",
-        "campaign": "Campagnenaam",
-        "network": "Advertentienetwerk",
-        "inbox": "Ontvangende inbox",
-        "inboxPlaceholder": "Kies een inbox",
-        "noInbox": "Er kan nog geen inbox een trackinglink dragen. Koppel eerst een Messenger-, Instagram-, WhatsApp-, Telegram-, LINE- of Zalo-inbox.",
-        "noTelegramInbox": "Telegram Ads kan alleen naar een Telegram-bot linken. Koppel eerst een Telegram-inbox.",
-        "greeting": "Begroeting",
-        "greetingHint": "Wordt automatisch ingevuld in het Zalo-chatvak van de klant als die de link opent. Maximaal {max} tekens.",
-        "greetingPreview": "Voorbeeld van de link"
-      },
-      "ready": {
-        "title": "Link klaar",
-        "paste": "Plak deze link in de advertentie:",
-        "counted": "Klanten die op de link tikken en dan een bericht sturen, worden voor deze advertentie geteld.",
-        "visibleRef": "In het berichtvak van de klant staat \"/ref-…\". De klant moet dit ongewijzigd versturen.",
-        "telegramBot": "Telegram Ads moet naar een Telegram-bot linken.",
-        "done": "Klaar"
-      },
-      "cost": {
-        "title": "Kosten invoeren",
-        "from": "Vanaf datum",
-        "to": "Tot datum",
-        "amount": "Bedrag",
-        "currency": "Valuta",
-        "hint": "Het bedrag wordt gelijk verdeeld over de gekozen dagen, met de rest op de laatste dag.",
-        "saved": "Kosten opgeslagen"
-      },
-      "costs": {
-        "title": "Kosten",
-        "empty": "Nog geen kosten ingevoerd.",
-        "range": "{from} tot {to}",
-        "deleted": "Kostenpost verwijderd",
-        "deleteTitle": "Deze kostenpost verwijderen?",
-        "deleteBody": "De kosten van deze dagen worden uit het rapport gehaald."
-      },
-      "errors": {
-        "channelUnsupported": "Dit kanaal kan geen trackinglink dragen.",
-        "nameTaken": "Een andere link heeft al deze naam.",
-        "limit": "De limiet voor trackinglinks is bereikt.",
-        "invalidDates": "De datums zijn ongeldig: de einddatum mag niet voor de startdatum liggen.",
-        "invalidAmount": "Het bedrag is ongeldig.",
-        "overlap": "Een kostenpost dekt al enkele van deze dagen.",
-        "currencyMismatch": "De kosten van deze link staan in een andere valuta. Gebruik dezelfde valuta.",
-        "generic": "Er ging iets mis. Probeer het opnieuw.",
-        "telegramNeedsBot": "Telegram Ads kan alleen naar een Telegram-bot linken. Kies een Telegram-inbox.",
-        "invalidDate": "Voer een geldige datum in.",
-        "greetingNeedsZalo": "Alleen een link naar een Zalo-inbox heeft een begroeting."
-      },
-      "edit": {
-        "title": "Trackinglink bewerken",
-        "saved": "Link opgeslagen"
       }
     },
     "attention": {
@@ -8847,6 +9156,19 @@
         "any": "Elk bericht",
         "selected": "Specifieke berichten",
         "publishedFromPosts": "Alleen berichten die via Berichten zijn gepubliceerd"
+      },
+      "leadReceived": "Lead ontvangen",
+      "leadReceivedFilters": {
+        "network": "Netwerk",
+        "anyNetwork": "Elk netwerk",
+        "meta": "Meta",
+        "conversation": "Gesprek omgezet in een lead",
+        "form": "Lead-formulier-ID",
+        "anyForm": "Elk formulier",
+        "formHint": "Alleen leads van dit formulier. Laat leeg voor elk formulier.",
+        "adAccount": "Advertentieaccount-ID",
+        "anyAdAccount": "Elk advertentieaccount",
+        "adAccountHint": "Alleen leads van een advertentie in dit account. Een advertentie waarvan het account nog niet bekend is, komt niet overeen. Wordt alleen geactiveerd voor leads die aan een contact zijn gekoppeld."
       }
     },
     "actions": {
@@ -10839,28 +11161,6 @@
     "targetConnectedHere": "Al gekoppeld aan deze workspace",
     "targetConnectedElsewhere": "Al gekoppeld aan een andere workspace",
     "targetUnavailable": "Dit account kan niet worden gekoppeld"
-  },
-  "connectLinkBundlePage": {
-    "title": "Koppel je accounts",
-    "description": "Koppel de accounts die {workspace} moet gebruiken.",
-    "connect": "Koppelen",
-    "connecting": "Koppelen…",
-    "connected": "Gekoppeld",
-    "addAnother": "Nog een toevoegen",
-    "accountsLabel": "Gekoppelde accounts",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (via Facebook)",
-    "nothingToConnectTitle": "Er valt nu niets te koppelen",
-    "nothingToConnectDescription": "Geen van de kanalen op deze link kan nu worden gekoppeld. Vraag het aan de persoon die je de link stuurde.",
-    "errorBusy": "Er koppelen nu te veel mensen via deze link. Probeer het over een paar minuten opnieuw.",
-    "errorRateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
-    "errorProviderUnavailable": "Dit kanaal wordt niet meer aangeboden op deze link.",
-    "errorStartAgain": "Die poging is beëindigd. Begin opnieuw.",
-    "errorUnavailable": "Deze link kan niet meer worden gebruikt. Vraag de afzender om een nieuwe.",
-    "errorStartFailed": "We konden de koppeling niet starten. Probeer het opnieuw of vraag een nieuwe link.",
-    "startAgainTitle": "Opnieuw beginnen",
-    "startAgainDescription": "Deze pagina is verouderd of de koppelpoging is beëindigd. Ga terug naar de link om opnieuw te beginnen.",
-    "startAgainButton": "Opnieuw beginnen"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Bevat ondersteunde AI-functies. Functies zonder geregistreerde aanroepen tonen geen gegevens.",
     "statusHint": "Dit is de kostenstatus, niet het taakresultaat. Definitieve kosten betekenen niet dat de taak is geslaagd.",
     "reportNotes": "Over dit rapport"
+  },
+  "connectLinkBundlePage": {
+    "title": "Koppel je accounts",
+    "description": "Koppel de accounts die {workspace} moet gebruiken.",
+    "connect": "Koppelen",
+    "connecting": "Koppelen…",
+    "connected": "Gekoppeld",
+    "addAnother": "Nog een toevoegen",
+    "accountsLabel": "Gekoppelde accounts",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (via Facebook)",
+    "nothingToConnectTitle": "Er valt nu niets te koppelen",
+    "nothingToConnectDescription": "Geen van de kanalen op deze link kan nu worden gekoppeld. Vraag het aan de persoon die je de link stuurde.",
+    "errorBusy": "Er koppelen nu te veel mensen via deze link. Probeer het over een paar minuten opnieuw.",
+    "errorRateLimited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+    "errorProviderUnavailable": "Dit kanaal wordt niet meer aangeboden op deze link.",
+    "errorStartAgain": "Die poging is beëindigd. Begin opnieuw.",
+    "errorUnavailable": "Deze link kan niet meer worden gebruikt. Vraag de afzender om een nieuwe.",
+    "errorStartFailed": "We konden de koppeling niet starten. Probeer het opnieuw of vraag een nieuwe link.",
+    "startAgainTitle": "Opnieuw beginnen",
+    "startAgainDescription": "Deze pagina is verouderd of de koppelpoging is beëindigd. Ga terug naar de link om opnieuw te beginnen.",
+    "startAgainButton": "Opnieuw beginnen"
   }
 }

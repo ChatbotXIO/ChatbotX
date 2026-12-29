@@ -6,6 +6,7 @@ const threadsHandleRequest = vi.fn()
 const findOwnerUserIdByWorkspaceId = vi.fn()
 const identifyInboxAndIntegrationAuthFromIdentifier = vi.fn()
 const integrationQueueAdd = vi.fn()
+const resolveBinding = vi.fn()
 const loggerInfo = vi.fn()
 const loggerDebug = vi.fn()
 const loggerError = vi.fn()
@@ -18,6 +19,7 @@ vi.mock("@chatbotx.io/business", () => ({
     findDecryptedForUser: vi.fn(),
   },
   tenantService: { findById: vi.fn() },
+  webhookRouteService: { resolveBinding },
   workspaceMemberService: { findOwnerUserIdByWorkspaceId },
 }))
 
@@ -135,6 +137,18 @@ describe("threads webhook routing", () => {
     expect(threadsFindDecryptedByClientId).not.toHaveBeenCalled()
   })
 
+  test("returns 404 when the credential has no app id to scope the route", async () => {
+    threadsFindDecryptedByClientId.mockResolvedValueOnce({
+      config: { clientSecret: "secret-1" },
+      userId: "reseller-1",
+    })
+
+    const response = await handleWebhook("threads", request())
+
+    expect(response.status).toBe(404)
+    expect(threadsHandleRequest).not.toHaveBeenCalled()
+  })
+
   test("returns 404 when the appId does not resolve to a configured credential", async () => {
     threadsFindDecryptedByClientId.mockResolvedValueOnce(undefined)
 
@@ -153,43 +167,71 @@ describe("threads webhook routing", () => {
     )
   })
 
-  test("enqueues reseller sub-account events with the shared credential queue", async () => {
-    threadsFindDecryptedByClientId.mockResolvedValueOnce({
-      config: {
-        clientId: "app-1",
-        clientSecret: "secret-1",
-        verifyToken: "verify-1",
-        version: "v1.0",
+  describe("an event of a Threads account", () => {
+    const commentEvent = {
+      type: "incomingComment",
+      data: {
+        integrationIdentifier: "threads-account-1",
+        integrationType: "threads",
+        payload: {},
       },
-      userId: "reseller-1",
-    })
-    findOwnerUserIdByWorkspaceId.mockResolvedValueOnce("sub-account-1")
-    threadsHandleRequest.mockImplementationOnce(async ({ queue }) => {
-      await queue.add("incomingComment", {
-        type: "incomingComment",
-        data: {
-          integrationIdentifier: "threads-account-1",
-          integrationType: "threads",
-          payload: {},
+    }
+    const deliverComment = async () => {
+      threadsFindDecryptedByClientId.mockResolvedValueOnce({
+        config: {
+          clientId: "app-1",
+          clientSecret: "secret-1",
+          verifyToken: "verify-1",
+          version: "v1.0",
         },
+        userId: "reseller-1",
       })
-      return "ok"
+      threadsHandleRequest.mockImplementationOnce(async ({ queue }) => {
+        await queue.add("incomingComment", commentEvent)
+        return "ok"
+      })
+      await expect(handleWebhook("threads", request())).resolves.toMatchObject({
+        status: 200,
+      })
+    }
+
+    beforeEach(() => {
+      identifyInboxAndIntegrationAuthFromIdentifier.mockResolvedValue({
+        inbox: { workspaceId: "ws-1" },
+        integrationRow: { id: "int-1", auth: { clientId: "app-1" } },
+      })
+      resolveBinding.mockResolvedValue({
+        workspaceId: "ws-1",
+        integrationId: "int-1",
+        pageAppId: "app-1",
+        workspaceOwnerId: "sub-account-1",
+        tenantOwnerId: "reseller-1",
+      })
     })
 
-    await expect(handleWebhook("threads", request())).resolves.toMatchObject({
-      status: 200,
+    test("connected through the route's app is enqueued, whichever credential owner the lookup found", async () => {
+      await deliverComment()
+
+      expect(integrationQueueAdd).toHaveBeenCalledWith(
+        "incomingComment",
+        expect.objectContaining({ data: commentEvent.data }),
+        undefined,
+      )
     })
 
-    expect(integrationQueueAdd).toHaveBeenCalledWith(
-      "incomingComment",
-      expect.objectContaining({
-        data: expect.objectContaining({
-          integrationIdentifier: "threads-account-1",
-          integrationType: "threads",
-        }),
-      }),
-    )
-    expect(findOwnerUserIdByWorkspaceId).not.toHaveBeenCalled()
+    test("connected through another app is dropped, never enqueued", async () => {
+      resolveBinding.mockResolvedValue({
+        workspaceId: "ws-1",
+        integrationId: "int-1",
+        pageAppId: "app-2",
+        workspaceOwnerId: "sub-account-1",
+        tenantOwnerId: "reseller-1",
+      })
+
+      await deliverComment()
+
+      expect(integrationQueueAdd).not.toHaveBeenCalled()
+    })
   })
 
   test("sanitizes secrets in logs and returns a generic client-facing error", async () => {
