@@ -93,6 +93,10 @@ export type WorkspaceUsageModel = typeof schema.workspaceUsageModel.$inferSelect
 export type ContactModel = typeof schema.contactModel.$inferSelect
 export type ConnectionModel = typeof schema.connectionModel.$inferSelect
 export type ConnectLinkModel = typeof schema.connectLinkModel.$inferSelect
+export type ConnectLinkBundleModel =
+  typeof schema.connectLinkBundleModel.$inferSelect
+export type ConnectLinkBundleAccountModel =
+  typeof schema.connectLinkBundleAccountModel.$inferSelect
 export type ConnectSessionModel = typeof schema.connectSessionModel.$inferSelect
 export type ConversationModel = typeof schema.conversationModel.$inferSelect
 export type CouponTopicModel = typeof schema.couponTopicModel.$inferSelect

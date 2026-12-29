@@ -1334,6 +1334,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "connectLinkBundles.create",
+    "path": "/v1/connect-link-bundles",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.get",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.list",
+    "path": "/v1/connect-link-bundles",
+  },
+  {
+    "method": "GET",
+    "operationId": "connectLinkBundles.listAccounts",
+    "path": "/v1/connect-link-bundles/{id}/accounts",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "connectLinkBundles.revoke",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "connectLinkBundles.rotate",
+    "path": "/v1/connect-link-bundles/{id}/rotate",
+  },
+  {
+    "method": "PUT",
+    "operationId": "connectLinkBundles.update",
+    "path": "/v1/connect-link-bundles/{id}",
+  },
+  {
+    "method": "POST",
     "operationId": "connectLinks.create",
     "path": "/v1/connect-links",
   },
@@ -3283,6 +3318,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/messenger/templates/{id}/clone",
   },
   {
+    "method": "GET",
+    "operationId": "messengerTemplates.contentSets",
+    "path": "/v1/messenger/templates/{id}/content-sets",
+  },
+  {
+    "method": "GET",
+    "operationId": "messengerTemplates.contentSetsOverview",
+    "path": "/v1/messenger-channels/{id}/content-sets",
+  },
+  {
     "method": "POST",
     "operationId": "messengerTemplates.create",
     "path": "/v1/messenger-channels/{id}/templates",
@@ -3291,6 +3336,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "messengerTemplates.delete",
     "path": "/v1/messenger/templates/{id}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "messengerTemplates.deleteContentSet",
+    "path": "/v1/messenger/templates/{id}/content-sets",
   },
   {
     "method": "GET",
@@ -3306,6 +3356,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "messengerTemplates.sync",
     "path": "/v1/messenger-channels/{id}/templates/sync",
+  },
+  {
+    "method": "PUT",
+    "operationId": "messengerTemplates.update",
+    "path": "/v1/messenger/templates/{id}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "messengerTemplates.upsertContentSet",
+    "path": "/v1/messenger/templates/{id}/content-sets",
   },
   {
     "method": "POST",

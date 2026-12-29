@@ -41,9 +41,14 @@ const mocks = vi.hoisted(() => ({
   templateList: vi.fn(),
   templateFind: vi.fn(),
   templateDelete: vi.fn(),
+  upsertContentSet: vi.fn(),
+  deleteContentSet: vi.fn(),
+  contentSetsGroup: vi.fn(),
+  contentSetsOverview: vi.fn(),
   findIntegration: vi.fn(),
   listPages: vi.fn(),
   createTemplate: vi.fn(),
+  updateTemplate: vi.fn(),
   cloneTemplate: vi.fn(),
   syncTemplates: vi.fn(),
   invalidate: vi.fn(),
@@ -55,6 +60,8 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
     list: mocks.templateList,
     findByIdForWorkspace: mocks.templateFind,
     delete: mocks.templateDelete,
+    listContentSetsGroup: mocks.contentSetsGroup,
+    listContentSetsOverview: mocks.contentSetsOverview,
   },
   messengerIntegrationService: {
     findByIdForWorkspace: mocks.findIntegration,
@@ -65,9 +72,12 @@ vi.mock(
   "@/features/integration-messenger/message-templates/lib/message-template-operations",
   () => ({
     createMessengerMessageTemplate: mocks.createTemplate,
+    updateMessengerMessageTemplate: mocks.updateTemplate,
     cloneMessengerMessageTemplate: mocks.cloneTemplate,
     syncMessengerMessageTemplatesForIntegration: mocks.syncTemplates,
     invalidateMessengerTemplatesCache: mocks.invalidate,
+    saveContentSet: mocks.upsertContentSet,
+    deleteContentSet: mocks.deleteContentSet,
   }),
 )
 vi.mock("@chatbotx.io/database/client", () => {
@@ -184,6 +194,119 @@ describe("Messenger template routes", () => {
     ])
   })
 
+  test("upsertContentSet saves the set inside the token's workspace", async () => {
+    mocks.upsertContentSet.mockResolvedValue({ updated: 3, unchanged: 1 })
+
+    const result = await find(
+      "PUT",
+      "/v1/messenger/templates/{id}/content-sets",
+    )?.({
+      context,
+      input: {
+        id: "t-1",
+        name: "Tết",
+        params: { "body.1": "Ann" },
+        isDefault: true,
+        targets: [
+          { templateId: "t-1" },
+          { templateId: "t-2", params: { "body.1": "Own" } },
+        ],
+      },
+    })
+
+    expect(result).toEqual({ updated: 3, unchanged: 1 })
+    expect(mocks.upsertContentSet).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "t-1",
+      name: "Tết",
+      params: { "body.1": "Ann" },
+      isDefault: true,
+      targets: [
+        { templateId: "t-1" },
+        { templateId: "t-2", params: { "body.1": "Own" } },
+      ],
+    })
+  })
+
+  test("deleteContentSet removes the set by name inside the token's workspace", async () => {
+    mocks.deleteContentSet.mockResolvedValue({ updated: 1, unchanged: 0 })
+
+    const result = await find(
+      "DELETE",
+      "/v1/messenger/templates/{id}/content-sets",
+    )?.({
+      context,
+      input: { id: "t-1", name: "Tết", targets: [{ templateId: "t-2" }] },
+    })
+
+    expect(result).toEqual({ updated: 1, unchanged: 0 })
+    expect(mocks.deleteContentSet).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "t-1",
+      name: "Tết",
+      targets: [{ templateId: "t-2" }],
+    })
+  })
+
+  test("contentSets reads the group inside the token's workspace", async () => {
+    const group = {
+      template: { id: "t-1" },
+      parameters: [],
+      copies: [],
+      sets: [],
+    }
+    mocks.contentSetsGroup.mockResolvedValue(group)
+
+    const result = await find(
+      "GET",
+      "/v1/messenger/templates/{id}/content-sets",
+    )?.({ context, input: { id: "t-1" } })
+
+    expect(result).toBe(group)
+    expect(mocks.contentSetsGroup).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "t-1",
+    })
+  })
+
+  test("contentSetsOverview lists the channel's templates inside the token's workspace", async () => {
+    const overview = { rows: [], pageCount: 1, counts: {} }
+    mocks.contentSetsOverview.mockResolvedValue(overview)
+
+    const result = await find(
+      "GET",
+      "/v1/messenger-channels/{id}/content-sets",
+    )?.({
+      context,
+      input: { id: "im-1", filter: "none", page: 2, search: "promo" },
+    })
+
+    expect(result).toBe(overview)
+    expect(mocks.findIntegration).toHaveBeenCalledWith({
+      id: "im-1",
+      workspaceId: "ws-1",
+    })
+    expect(mocks.contentSetsOverview).toHaveBeenCalledWith({
+      filter: "none",
+      page: 2,
+      search: "promo",
+      workspaceId: "ws-1",
+      integrationMessengerId: "im-1",
+    })
+  })
+
+  test("contentSetsOverview of a channel outside the workspace is not found", async () => {
+    mocks.findIntegration.mockResolvedValue(undefined)
+
+    await expect(
+      find(
+        "GET",
+        "/v1/messenger-channels/{id}/content-sets",
+      )?.({ context, input: { id: "foreign" } }),
+    ).rejects.toMatchObject({ code: "notFound" })
+    expect(mocks.contentSetsOverview).not.toHaveBeenCalled()
+  })
+
   test("delete removes only the local row and drops the cache", async () => {
     await find(
       "DELETE",
@@ -226,6 +349,30 @@ describe("Messenger template routes", () => {
     expect(mocks.createTemplate).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceId: "ws-1" }),
     )
+  })
+
+  test("edit passes the token's workspace and the body, and returns the status after the edit", async () => {
+    mocks.updateTemplate.mockResolvedValue({
+      id: "meta-1",
+      templateId: "t-1",
+      status: "PENDING",
+    })
+
+    const result = await find(
+      "PUT",
+      "/v1/messenger/templates/{id}",
+    )?.({ context, input: { id: "t-1", headerType: "none", body: "Hi" } })
+
+    expect(mocks.updateTemplate).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "t-1",
+      request: { headerType: "none", body: "Hi" },
+    })
+    expect(result).toEqual({
+      id: "meta-1",
+      templateId: "t-1",
+      status: "PENDING",
+    })
   })
 
   test("create on a channel of another workspace is a 404 before anything is sent", async () => {

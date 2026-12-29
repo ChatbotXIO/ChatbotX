@@ -45,6 +45,7 @@
     "make:sharding_migration": "./scripts/make-sharding-migration.sh",
     "db:migrate-shards": "dotenv -e ../../.env -- tsx scripts/migrate-shards.ts",
     "backfill:identity-phone": "dotenv -e ../../.env -- tsx scripts/backfill-identity-phone.ts",
+    "backfill:messenger-template-signature": "dotenv -e ../../.env -- tsx scripts/backfill-messenger-template-signature.ts",
     "backfill:spreadsheet-step-version": "dotenv -e ../../.env -- tsx scripts/backfill-spreadsheet-step-version.ts",
     "db:conversation-floor": "dotenv -e ../../.env -- tsx scripts/conversation-floor/cli.ts",
     "db:repair-1970-timestamps": "dotenv -e ../../.env -- tsx scripts/repair-1970-timestamps.ts",

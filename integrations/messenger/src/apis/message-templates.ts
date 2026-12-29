@@ -104,6 +104,35 @@ export const createPageMessageTemplate = (
   )
 }
 
+export type UpdateMessengerTemplateProps = {
+  // Meta replaces ALL components with these: send every one to keep.
+  components: CreateMessengerTemplateProps["components"]
+}
+
+/**
+ * Edits an existing template: `POST /<template id>` with the new `components`
+ * only (name, language and category are immutable). Meta sends the template
+ * back to review. Mirrors the v1 call and Meta's template-edit semantics.
+ */
+export const updatePageMessageTemplate = (
+  auth: MessengerAuthValue,
+  templateSourceId: string,
+  data: UpdateMessengerTemplateProps,
+): Promise<{ success?: boolean }> => {
+  const version = auth.metadata.version ?? DEFAULT_API_VERSION
+  const endpoint = `${version}/${templateSourceId}`
+
+  return rescue(endpoint, () =>
+    facebookGraphClient.post(endpoint, {
+      headers: {
+        Authorization: `Bearer ${auth.tokens.accessToken}`,
+        "Content-Type": "application/json",
+      },
+      json: data,
+    }),
+  )
+}
+
 export type CloneMessengerTemplateProps = {
   name: string
   category: "UTILITY"

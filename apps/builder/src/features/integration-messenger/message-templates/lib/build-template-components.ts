@@ -1,8 +1,8 @@
 import { normalizeMessengerTokenUrl } from "@chatbotx.io/flow-config"
 import { buildMiniAppPublicUrl } from "@/features/mini-apps/lib/public-url"
 import {
-  type CreateMessengerMessageTemplateRequest,
   TOKEN_URL_SUFFIX_EXAMPLE,
+  type UpdateMessengerMessageTemplateRequest,
 } from "../schema/mutation"
 
 type TemplateVariable = {
@@ -10,7 +10,7 @@ type TemplateVariable = {
   example: string
 }
 
-type TemplateButton = CreateMessengerMessageTemplateRequest["buttons"][number]
+type TemplateButton = UpdateMessengerMessageTemplateRequest["buttons"][number]
 
 export type MessengerTemplateComponent =
   | {
@@ -150,7 +150,7 @@ function buildButton(button: TemplateButton): MessengerTemplateButtonComponent {
 }
 
 export function buildMessengerMessageTemplateComponents(
-  input: CreateMessengerMessageTemplateRequest,
+  input: UpdateMessengerMessageTemplateRequest,
   headerHandle?: string,
 ): MessengerTemplateComponent[] {
   const components: MessengerTemplateComponent[] = []

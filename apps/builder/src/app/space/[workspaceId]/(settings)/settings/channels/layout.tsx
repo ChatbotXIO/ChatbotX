@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { ConnectLinkDialog } from "@/features/connect-links/components/connect-link-dialog"
-import { connectLinkProviders } from "@/features/connect-links/lib/link-providers"
 import { InboxContactCountsProvider } from "@/features/inboxes/components/inbox-contact-count"
 import { toInboxContactCounts } from "@/features/inboxes/lib/contact-counts"
 import { listInboxContactCounts } from "@/features/inboxes/queries"
@@ -39,10 +38,7 @@ export default async function SettingsChannelsLayout(
   return (
     <>
       <div className="mb-3 flex justify-end">
-        <ConnectLinkDialog
-          providers={connectLinkProviders(visibleChannels)}
-          workspaceId={workspaceId}
-        />
+        <ConnectLinkDialog workspaceId={workspaceId} />
       </div>
       <InboxContactCountsProvider counts={toInboxContactCounts(counts.data)}>
         <ChannelsAccordionShell visibleChannels={visibleChannels}>

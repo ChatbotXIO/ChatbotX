@@ -131,6 +131,16 @@ describe("isConnectLinksRoute", () => {
     expect(isConnectLinksRoute("POST", "/v1/connect-links")).toBe(true)
     expect(isConnectLinksRoute("DELETE", "/v1/connect-links/{id}")).toBe(true)
   })
+  test("standing link routes are open for every method, sibling prefixes stay closed", () => {
+    expect(isConnectLinksRoute("POST", "/v1/connect-link-bundles")).toBe(true)
+    expect(isConnectLinksRoute("PUT", "/v1/connect-link-bundles/{id}")).toBe(
+      true,
+    )
+    expect(
+      isConnectLinksRoute("POST", "/v1/connect-link-bundles/{id}/rotate"),
+    ).toBe(true)
+    expect(isConnectLinksRoute("POST", "/v1/connect-link-bundlesX")).toBe(false)
+  })
   test("connection surfaces are read-only", () => {
     expect(isConnectLinksRoute("GET", "/v1/connections")).toBe(true)
     expect(isConnectLinksRoute("DELETE", "/v1/connections/{id}")).toBe(false)

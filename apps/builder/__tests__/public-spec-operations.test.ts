@@ -10,6 +10,7 @@ import {
 } from "@orpc/openapi"
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
 import { beforeAll, describe, expect, test, vi } from "vitest"
+import { ONE_TIME_URL_PROCEDURES } from "@/lib/idempotency/api-idempotency"
 import { IDEMPOTENCY_EXEMPT_PATHS } from "@/lib/idempotency/constants"
 
 // `@/routers/public` transitively imports every feature's `api/public.ts`,
@@ -314,6 +315,15 @@ describe("public API spec — operation naming guard", () => {
       expect(operationId).not.toMatch(LEGACY_WORKSPACE_TOKEN_PATTERN)
       expect(operationId).not.toMatch(LEGACY_API_SUFFIX_PATTERN)
     }
+  })
+
+  test("every procedure whose idempotent replay redacts the url is a real operation", () => {
+    const operationIds = new Set(operations.map((op) => op.operationId))
+    const unknown = [...ONE_TIME_URL_PROCEDURES].filter(
+      (procedurePath) => !operationIds.has(procedurePath),
+    )
+
+    expect(unknown).toEqual([])
   })
 
   test("every operation has a summary", () => {
@@ -941,6 +951,8 @@ describe("public API spec — error response coverage", () => {
   // alone does not say which network or level it is (ids repeat across
   // networks), and the delete is final, so the object is named in full and the
   // one-use token of `ads.previewDeleteEntity` travels with it.
+  // `messengerTemplates.deleteContentSet` (`name`, `targets`) names the
+  // set to delete and the subset of Pages' copies to delete it from.
   test("DELETE operations with a request body are exactly the reviewed set", () => {
     const deletesWithBody = operations
       .filter((op) => op.method === "DELETE" && op.bodySchema)
@@ -959,6 +971,7 @@ describe("public API spec — error response coverage", () => {
       "me.delete",
       "me.unregisterDeviceToken",
       "messages.delete",
+      "messengerTemplates.deleteContentSet",
       "miniApps.delete",
       "pipelines.deleteStage",
     ])

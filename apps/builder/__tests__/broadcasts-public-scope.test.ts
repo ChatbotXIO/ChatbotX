@@ -18,6 +18,9 @@ const {
 
 vi.mock("@chatbotx.io/business", () => ({
   isBillingEnabled: async () => true,
+  channelHasContentSet: (channel: string) => channel === "messenger",
+  resolveTemplateParamsFromContentSet: async (input: { entries: unknown[] }) =>
+    input.entries.map(() => undefined),
   workspaceApiTokenService: { findWorkspaceByTokenHash },
   isWorkspaceScheduledForDeletion,
   userQuotaService: { getAccessState },

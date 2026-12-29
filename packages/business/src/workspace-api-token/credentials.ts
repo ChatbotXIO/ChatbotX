@@ -8,11 +8,11 @@ const API_TOKEN_PREFIX = "cbx_api_"
 const WORKSPACE_TOKEN_PREFIX = "cbx_ws_"
 const EXTERNAL_AGENT_TOKEN_PREFIX = "cbx_agt_"
 const VOICE_AUDIOCODES_TOKEN_PREFIX = "cbx_voice_"
-const TOKEN_BYTES = 32
+export const TOKEN_BYTES = 32
 const SIGNING_SECRET_BYTES = 32
 // Must exceed the longest token prefix literal so the stored prefix carries
 // distinguishing characters, not just the static literal.
-const TOKEN_PREFIX_DISPLAY_LENGTH = 12
+export const TOKEN_PREFIX_DISPLAY_LENGTH = 12
 
 export type ApiChannelCredentials = {
   token: string
@@ -41,7 +41,7 @@ const randomBytes = (length: number): Uint8Array =>
  * generate bearer-credential material — Math.random()-backed helpers (e.g.
  * remeda's randomString) are predictable and must never be used for secrets.
  */
-const randomUrlSafeString = (byteLength: number): string =>
+export const randomUrlSafeString = (byteLength: number): string =>
   toBase64Url(randomBytes(byteLength))
 
 /**

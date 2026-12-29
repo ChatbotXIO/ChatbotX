@@ -29,8 +29,14 @@ const CONNECT_WORKSPACE_SCOPES: WorkspaceApiTokenScope[] = [
   "integrations",
 ]
 
-const CONNECT_PATH_PREFIXES = [
+/** Link endpoints `connect_links` reaches for every method. */
+const CONNECT_LINK_PATH_PREFIXES = [
   "/v1/connect-links",
+  "/v1/connect-link-bundles",
+] as const
+
+const CONNECT_PATH_PREFIXES = [
+  ...CONNECT_LINK_PATH_PREFIXES,
   "/v1/connections",
   "/v1/connection-providers",
   "/v1/connect-sessions",
@@ -53,7 +59,7 @@ export const isConnectLinksRoute = (
   }
   const onPrefix = (prefix: string) =>
     path === prefix || path.startsWith(`${prefix}/`)
-  if (onPrefix("/v1/connect-links")) {
+  if (CONNECT_LINK_PATH_PREFIXES.some(onPrefix)) {
     return true
   }
   return (

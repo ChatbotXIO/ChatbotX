@@ -4,6 +4,8 @@ import {
 } from "@chatbotx.io/business"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { ContentSetsTab } from "@/features/integration-messenger/message-templates/content-sets-tab"
+import { MessageTemplatesSubTabs } from "@/features/integration-messenger/message-templates/message-templates-sub-tabs"
 import { MessengerMessageTemplatesTable } from "@/features/integration-messenger/message-templates/message-templates-table"
 import { listMessengerMessageTemplatesSearchParamsCache } from "@/features/integration-messenger/message-templates/schema/query"
 import { findIntegrationMessenger } from "@/features/integration-messenger/queries"
@@ -29,6 +31,19 @@ export default async function MessengerMessageTemplatesPage(props: {
     integrationMessenger = await findIntegrationMessenger({ workspaceId, id })
   } catch {
     return notFound()
+  }
+
+  const subTabs = <MessageTemplatesSubTabs active={search.tab} />
+
+  // The Content sets list loads on the client through the workspace-scoped oRPC
+  // procedure, like the rest of the builder's TanStack Query reads.
+  if (search.tab === "content-sets") {
+    return (
+      <div className="flex flex-col gap-4">
+        {subTabs}
+        <ContentSetsTab integrationMessenger={{ id, workspaceId }} />
+      </div>
+    )
   }
 
   // Clone targets = every Messenger channel across all workspaces where the
@@ -57,12 +72,15 @@ export default async function MessengerMessageTemplatesPage(props: {
   })
 
   return (
-    <Suspense>
-      <MessengerMessageTemplatesTable
-        channels={channels}
-        integrationMessenger={{ id, workspaceId }}
-        promises={promises}
-      />
-    </Suspense>
+    <div className="flex flex-col gap-4">
+      {subTabs}
+      <Suspense>
+        <MessengerMessageTemplatesTable
+          channels={channels}
+          integrationMessenger={{ id, workspaceId }}
+          promises={promises}
+        />
+      </Suspense>
+    </div>
   )
 }

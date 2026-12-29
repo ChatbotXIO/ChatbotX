@@ -126,10 +126,7 @@ describe("BroadcastTemplateTargets", () => {
         inboxIds: ["inbox-a", "inbox-b"],
         targets: [{ inboxId: "inbox-a" }, { inboxId: "inbox-b" }],
       },
-      <BroadcastTemplateTargets
-        channel="messenger"
-        subaction="messengerTemplateMessage"
-      />,
+      <BroadcastTemplateTargets channel="messenger" />,
     )
 
     const cards = Array.from(el.querySelectorAll('[data-testid="card"]'))
@@ -149,10 +146,7 @@ describe("BroadcastTemplateTargets", () => {
         inboxIds: ["inbox-a", "inbox-b"],
         targets: [{ inboxId: "inbox-a" }, { inboxId: "inbox-b" }],
       },
-      <BroadcastTemplateTargets
-        channel="messenger"
-        subaction="messengerTemplateMessage"
-      />,
+      <BroadcastTemplateTargets channel="messenger" />,
     )
     const el = container as HTMLDivElement
 
@@ -171,10 +165,7 @@ describe("BroadcastTemplateTargets", () => {
           { inboxId: "inbox-c" },
         ],
       },
-      <BroadcastTemplateTargets
-        channel="messenger"
-        subaction="messengerTemplateMessage"
-      />,
+      <BroadcastTemplateTargets channel="messenger" />,
     )
 
     expect(el.querySelectorAll('[data-testid="card"]')).toHaveLength(3)
@@ -195,11 +186,7 @@ describe("BroadcastTemplateTargets", () => {
         inboxIds: ["inbox-a", "inbox-b"],
         targets: saved,
       },
-      <BroadcastTemplateTargets
-        channel="messenger"
-        hydratedTargets={saved}
-        subaction="messengerTemplateMessage"
-      />,
+      <BroadcastTemplateTargets channel="messenger" hydratedTargets={saved} />,
     )
 
     expect(
@@ -216,10 +203,7 @@ describe("BroadcastTemplateTargets", () => {
         inboxIds: ["inbox-a"],
         targets: [{ inboxId: "inbox-a" }],
       },
-      <BroadcastTemplateTargets
-        channel="messenger"
-        subaction="messengerTemplateMessage"
-      />,
+      <BroadcastTemplateTargets channel="messenger" />,
     )
 
     expect(el.querySelectorAll('[data-testid="card"]')).toHaveLength(1)

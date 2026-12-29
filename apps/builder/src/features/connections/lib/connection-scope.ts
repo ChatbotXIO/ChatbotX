@@ -10,6 +10,22 @@ import { ORPCError } from "@orpc/server"
 const requiredScopeForKind = (kind: ConnectionKind): WorkspaceApiTokenScope =>
   kind === "channel" ? "channels" : "integrations"
 
+const requiredScopeForProvider = (
+  provider: IntegrationType,
+): WorkspaceApiTokenScope =>
+  requiredScopeForKind(
+    CONNECTION_REGISTRY[provider]?.provider.kind ?? "integration",
+  )
+
+/** Non-throwing form of `assertTokenScopeForProvider`; `null` scopes mean unrestricted. */
+export const tokenScopeAllowsProvider = (
+  scopes: WorkspaceApiTokenScope[] | null | undefined,
+  provider: IntegrationType,
+): boolean =>
+  scopes === null ||
+  scopes === undefined ||
+  scopes.includes(requiredScopeForProvider(provider))
+
 /**
  * Throws the same `FORBIDDEN` shape `requireTokenScope` (`@/orpc`) throws,
  * scoped to one `IntegrationType`'s own kind instead of the router-wide
@@ -21,14 +37,9 @@ export const assertTokenScopeForProvider = (
   scopes: WorkspaceApiTokenScope[] | null | undefined,
   provider: IntegrationType,
 ): void => {
-  if (scopes === null || scopes === undefined) {
-    return
-  }
-  const kind = CONNECTION_REGISTRY[provider]?.provider.kind ?? "integration"
-  const required = requiredScopeForKind(kind)
-  if (!scopes.includes(required)) {
+  if (!tokenScopeAllowsProvider(scopes, provider)) {
     throw new ORPCError("FORBIDDEN", {
-      message: `Token is not authorized for the '${required}' scope`,
+      message: `Token is not authorized for the '${requiredScopeForProvider(provider)}' scope`,
     })
   }
 }

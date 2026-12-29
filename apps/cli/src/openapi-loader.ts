@@ -331,6 +331,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "POST /v1/pipelines/{id}/items/{itemId}/transfer": "pipelines:item:transfer",
   "GET /v1/pipelines/{id}/stats": "pipelines:stats",
   "GET /v1/pipelines/{id}/stage-totals": "pipelines:stage-totals",
+  // Standing connect links: "New link" is a verb on the link (it would derive
+  // `connect-link-bundles:rotate:add`).
+  "POST /v1/connect-link-bundles/{id}/rotate": "connect-link-bundles:rotate",
   // Template share/analytics/retry are verbs on the template or install.
   "GET /v1/templates/{id}/link": "templates:link",
   "PUT /v1/templates/{id}/share": "templates:share",
@@ -560,6 +563,14 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/sync-jobs/{jobId}": "ads:get-sync-job",
   "DELETE /v1/ads/sync-jobs/{jobId}": "ads:cancel-sync-job",
   "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
+  // One path, three verbs: the generic naming would derive the same command for
+  // all of them and keep only the first.
+  "GET /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:get",
+  "PUT /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:update",
+  "DELETE /v1/messenger/templates/{id}/content-sets":
+    "messenger:templates-content-sets:delete",
 }
 
 export function pathAndMethodToCommandName(

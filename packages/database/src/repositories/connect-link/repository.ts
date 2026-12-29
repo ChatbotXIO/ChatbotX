@@ -6,9 +6,11 @@ import {
   eq,
   isNull,
   lt,
+  or,
   type SQL,
   sql,
 } from "../../client"
+import { CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS } from "../../partials/connect-link"
 import { connectLinkModel } from "../../schema"
 import type { ConnectLinkModel } from "../../types"
 
@@ -21,8 +23,15 @@ import type { ConnectLinkModel } from "../../types"
  * session can only be bound while the link has no active session
  * (`activeSessionId` is cleared by the service when a session fails).
  */
-const claimableLink = () =>
+export const claimableLink = () =>
   sql`${connectLinkModel.revokedAt} IS NULL AND ${connectLinkModel.consumedAt} IS NULL AND ${connectLinkModel.expiredRecordedAt} IS NULL AND ${connectLinkModel.expiresAt} > clock_timestamp()`
+
+/**
+ * An attempt of a standing link is created at `createdAt` and must be bound to a
+ * session within the start-up grace; past it, it holds no slot and cannot bind.
+ */
+export const createdWithinStartGrace = (at: SQL = sql`clock_timestamp()`) =>
+  sql`${connectLinkModel.createdAt} > ${at} - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`
 
 const revokeClaimableWhere = async (
   issuer: SQL,
@@ -49,6 +58,23 @@ export const connectLinkRepository = {
     return row
   },
 
+  /**
+   * An attempt of a standing link. `createdAt` is the database clock at the
+   * insert, not the transaction start (`now()`): the bundle and issuer locks
+   * taken before it can be slow, and the start-up grace must not run out
+   * while the visitor waits for the attempt.
+   */
+  async insertBundleChild(
+    values: Omit<typeof connectLinkModel.$inferInsert, "createdAt">,
+    tx: DatabaseClient,
+  ): Promise<ConnectLinkModel> {
+    const [row] = await tx
+      .insert(connectLinkModel)
+      .values({ ...values, createdAt: sql`clock_timestamp()` })
+      .returning()
+    return row
+  },
+
   async findByTokenHash(
     input: { tokenHash: string },
     tx: DatabaseClient = db,
@@ -72,11 +98,20 @@ export const connectLinkRepository = {
     tx: DatabaseClient = db,
   ): Promise<ConnectLinkModel | undefined> {
     return await tx.query.connectLinkModel.findFirst({
-      where: { id: input.id, workspaceId: input.workspaceId },
+      where: {
+        id: input.id,
+        workspaceId: input.workspaceId,
+        // Attempts of a standing link are managed through their bundle.
+        bundleId: { isNull: true },
+      },
     })
   },
 
-  /** Keyset page, newest first. `before` is the last id of the previous page. */
+  /**
+   * Keyset page, newest first. `before` is the last id of the previous page.
+   * Attempts minted by a standing bundle are not links the caller created, so
+   * they are left out.
+   */
   async listByWorkspace(
     input: { workspaceId: string; before?: string; limit: number },
     tx: DatabaseClient = db,
@@ -87,6 +122,7 @@ export const connectLinkRepository = {
       .where(
         and(
           eq(connectLinkModel.workspaceId, input.workspaceId),
+          isNull(connectLinkModel.bundleId),
           input.before ? lt(connectLinkModel.id, input.before) : undefined,
         ),
       )
@@ -95,7 +131,8 @@ export const connectLinkRepository = {
   },
 
   /**
-   * Revokes a link that is still live (not revoked, consumed or expired).
+   * Revokes a legacy link that is still live (not revoked, consumed or expired).
+   * Attempts of a standing link are never reachable here.
    * Returns the row, or undefined if nothing changed. An expired link keeps
    * its `expired` status so its expiry callback is still owed.
    */
@@ -114,6 +151,7 @@ export const connectLinkRepository = {
         and(
           eq(connectLinkModel.id, input.id),
           eq(connectLinkModel.workspaceId, input.workspaceId),
+          isNull(connectLinkModel.bundleId),
           claimableLink(),
         ),
       )
@@ -123,7 +161,9 @@ export const connectLinkRepository = {
 
   /**
    * Atomically binds a session to the link. Succeeds only while the link is
-   * claimable and has no active session.
+   * claimable and has no active session. An attempt of a standing link must be
+   * bound within the start-up grace of its creation: past it, it no longer
+   * counts against the link's slots, so it must not become a live session.
    */
   async bindSession(
     input: {
@@ -144,6 +184,7 @@ export const connectLinkRepository = {
           eq(connectLinkModel.id, input.id),
           claimableLink(),
           isNull(connectLinkModel.activeSessionId),
+          or(isNull(connectLinkModel.bundleId), createdWithinStartGrace()),
         ),
       )
       .returning()
@@ -207,7 +248,7 @@ export const connectLinkRepository = {
     return row
   },
 
-  /** Links past their deadline whose expiry has not been recorded yet. */
+  /** Legacy links past their deadline whose expiry has not been recorded yet. */
   async listExpiredUnrecorded(
     input: { limit: number },
     tx: DatabaseClient = db,
@@ -217,6 +258,8 @@ export const connectLinkRepository = {
       .from(connectLinkModel)
       .where(
         and(
+          // Attempts of a standing link have no callback to owe.
+          isNull(connectLinkModel.bundleId),
           isNull(connectLinkModel.expiredRecordedAt),
           isNull(connectLinkModel.consumedAt),
           isNull(connectLinkModel.revokedAt),
@@ -241,6 +284,7 @@ export const connectLinkRepository = {
       .where(
         and(
           eq(connectLinkModel.id, input.id),
+          isNull(connectLinkModel.bundleId),
           isNull(connectLinkModel.expiredRecordedAt),
           isNull(connectLinkModel.consumedAt),
           isNull(connectLinkModel.revokedAt),

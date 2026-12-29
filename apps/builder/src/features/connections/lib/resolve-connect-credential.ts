@@ -96,6 +96,29 @@ export async function resolveOAuthCredential(input: {
 }
 
 /**
+ * Whether `resolveOAuthCredential` would find a credential for this owner,
+ * without decrypting it: the cached, id-only lookup of the row it would use.
+ * Unlike `resolveOAuthCredential` a database or cache failure is thrown, never
+ * reported as "not configured". Instagram needs no login-type check here: a
+ * credential always offers its own default login (`defaultInstagramLoginType`).
+ */
+export async function hasOAuthCredential(input: {
+  provider: IntegrationType
+  ownerId: string
+}): Promise<boolean> {
+  const type = CONNECTION_REGISTRY[input.provider]?.credentialType
+  if (!type) {
+    return false
+  }
+  return (
+    (await platformCredentialService.resolveEffectiveCredentialId({
+      ownerId: input.ownerId,
+      type,
+    })) !== null
+  )
+}
+
+/**
  * The credential an OAuth connect sends to the provider: Instagram narrows it
  * to the app of one login (Instagram Login or Unified Login); every other
  * provider uses it as stored.

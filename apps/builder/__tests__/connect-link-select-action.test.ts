@@ -76,9 +76,12 @@ const state = {
   },
 }
 
-const submit = async () => {
+const submit = async (linkId?: string) => {
   const form = new FormData()
   form.set("targetId", "page-1")
+  if (linkId !== undefined) {
+    form.set("linkId", linkId)
+  }
   try {
     await selectConnectLinkTargetAction(form)
   } catch (err) {
@@ -155,5 +158,95 @@ describe("selectConnectLinkTargetAction outcomes", () => {
       outcomes: [{ targetId: "page-1", status: "connected" }],
     })
     expect(await submit()).toBe("/connect-link/continue")
+  })
+})
+
+describe("selectConnectLinkTargetAction for an attempt of a standing link", () => {
+  const bundleState = {
+    ...state,
+    link: { ...state.link, id: "20", bundleId: "7" },
+  }
+
+  beforeEach(() => {
+    mocks.resolveState.mockResolvedValue(bundleState)
+    mocks.connectTargets.mockResolvedValue({
+      outcomes: [{ targetId: "page-1", status: "connected" }],
+    })
+  })
+
+  test("a picker rendered for the cookie's own attempt connects and returns with the attempt's id", async () => {
+    expect(await submit("20")).toBe("/connect-link/continue?link=20")
+    expect(mocks.connectTargets).toHaveBeenCalledTimes(1)
+  })
+
+  test("an older attempt's picker never connects into the cookie's attempt, and the page is told which one it was for", async () => {
+    // The page then compares the tab's attempt with the cookie's and asks to start again.
+    expect(await submit("19")).toBe("/connect-link/continue?link=19")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+    expect(mocks.failSession).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    "not-an-id",
+    "99999999999999999999",
+  ])("an id that is not a 64-bit id (%s) connects nothing", async (formLinkId) => {
+    await submit(formLinkId)
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+    expect(mocks.failSession).not.toHaveBeenCalled()
+  })
+
+  test("a picker that names no attempt is refused for a standing link, and the page is told which attempt holds the cookie", async () => {
+    expect(await submit()).toBe("/connect-link/continue?link=20")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+  })
+
+  test("a one-off link's picker with another link's id is refused too", async () => {
+    mocks.resolveState.mockResolvedValue(state)
+    await submit("999")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+  })
+
+  test("a rate-limited submit keeps the attempt it was for", async () => {
+    mocks.rateLimit.mockResolvedValueOnce({ limited: true })
+    expect(await submit("20")).toBe(
+      "/connect-link/continue?link=20&error=rateLimited",
+    )
+    expect(mocks.resolveState).not.toHaveBeenCalled()
+  })
+
+  test("a state that is not selecting any more (already connected, or the link changed) keeps the attempt it was for", async () => {
+    mocks.resolveState.mockResolvedValue({ kind: "connected" })
+    expect(await submit("20")).toBe("/connect-link/continue?link=20")
+  })
+
+  test("a missing cookie keeps the attempt it was for", async () => {
+    mocks.readCookie.mockResolvedValueOnce(undefined as never)
+    expect(await submit("20")).toBe("/connect-link/continue?link=20")
+  })
+
+  test("a failure carries the attempt's id and the reason", async () => {
+    mocks.connectTargets.mockResolvedValue({
+      outcomes: [
+        {
+          targetId: "page-1",
+          status: "limitReached",
+          reason: "workspaceLimit",
+        },
+      ],
+    })
+    expect(await submit("20")).toBe(
+      "/connect-link/continue?link=20&error=limitReached",
+    )
+  })
+
+  test("a link no longer usable at commit fails its session and keeps the attempt's id", async () => {
+    mocks.ownerAccess.mockResolvedValueOnce("blocked" as never)
+    expect(await submit("20")).toBe(
+      "/connect-link/continue?link=20&error=unavailable",
+    )
+    expect(mocks.failSession).toHaveBeenCalledWith(
+      bundleState.session,
+      "expired",
+    )
   })
 })

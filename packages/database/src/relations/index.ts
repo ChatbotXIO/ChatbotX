@@ -51,6 +51,7 @@ import { commentAutomationMissRelations } from "./comment-automation-miss"
 import { commentAutomationReplyRelations } from "./comment-automation-reply"
 import { commentModerationLogRelations } from "./comment-moderation-log"
 import { connectLinkRelations } from "./connect-link"
+import { connectLinkBundleRelations } from "./connect-link-bundle"
 import { connectSessionRelations } from "./connect-session"
 import { connectionRelations } from "./connection"
 import { contactRelations } from "./contact"
@@ -259,6 +260,7 @@ export const relations = {
   ...contactSyncRelations,
   ...connectionRelations,
   ...connectLinkRelations,
+  ...connectLinkBundleRelations,
   ...connectSessionRelations,
   ...adsConversionEventRelations,
   ...metaCapiEventRelations,

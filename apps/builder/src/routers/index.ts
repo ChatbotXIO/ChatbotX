@@ -32,6 +32,11 @@ export const router = {
       default: m.zaloPersonalAPI,
     })),
   ),
+  connectLinkBundlesAPI: lazy(() =>
+    import("@/features/connect-links/api").then((m) => ({
+      default: m.connectLinkBundlesAPI,
+    })),
+  ),
   appointmentCalendarsAPI: lazy(() =>
     import("@/features/appointment-calendars/api").then((m) => ({
       default: m.appointmentCalendarsAPI,

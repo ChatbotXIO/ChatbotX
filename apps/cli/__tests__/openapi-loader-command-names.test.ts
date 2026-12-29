@@ -387,6 +387,30 @@ describe("pathAndMethodToCommandName — messenger templates by id", () => {
       pathAndMethodToCommandName("/v1/messenger/templates/{id}", "DELETE"),
     ).toBe("messenger:templates:delete")
   })
+
+  test("the channel's content sets list derives its own command", () => {
+    const name = pathAndMethodToCommandName(
+      "/v1/messenger-channels/{id}/content-sets",
+      "GET",
+    )
+
+    expect(name).toBe("messenger-channels:content-sets:list")
+  })
+
+  test("the content sets routes derive distinct commands per verb", () => {
+    const path = "/v1/messenger/templates/{id}/content-sets"
+    const names = [
+      pathAndMethodToCommandName(path, "GET"),
+      pathAndMethodToCommandName(path, "PUT"),
+      pathAndMethodToCommandName(path, "DELETE"),
+    ]
+    expect(new Set(names).size).toBe(3)
+    expect(names).toEqual([
+      "messenger:templates-content-sets:get",
+      "messenger:templates-content-sets:update",
+      "messenger:templates-content-sets:delete",
+    ])
+  })
 })
 
 describe("pathAndMethodToCommandName — products imports collection", () => {
@@ -1441,5 +1465,28 @@ describe("AI credit report command names", () => {
       pathAndMethodToCommandName(`/v1/${resource}/${path}`, "GET"),
     )
     expect(new Set(names).size).toBe(paths.length)
+  })
+})
+
+describe("pathAndMethodToCommandName — standing connect links", () => {
+  test("every operation has its own command", () => {
+    const names = [
+      ["/v1/connect-link-bundles", "GET"],
+      ["/v1/connect-link-bundles", "POST"],
+      ["/v1/connect-link-bundles/{id}", "GET"],
+      ["/v1/connect-link-bundles/{id}", "PUT"],
+      ["/v1/connect-link-bundles/{id}", "DELETE"],
+      ["/v1/connect-link-bundles/{id}/accounts", "GET"],
+      ["/v1/connect-link-bundles/{id}/rotate", "POST"],
+    ].map(([path, method]) => pathAndMethodToCommandName(path, method))
+    expect(names).toEqual([
+      "connect-link-bundles:list",
+      "connect-link-bundles:create",
+      "connect-link-bundles:get",
+      "connect-link-bundles:update",
+      "connect-link-bundles:delete",
+      "connect-link-bundles:accounts:list",
+      "connect-link-bundles:rotate",
+    ])
   })
 })

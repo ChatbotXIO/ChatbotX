@@ -118,6 +118,37 @@ class WorkspaceApiTokenRepository {
     )
   }
 
+  /**
+   * Locks one token by BOTH its workspace and id, so a caller that holds a
+   * token id of another workspace finds nothing and revokes nothing. The
+   * links a token issued are revoked before the delete (the issuer foreign key
+   * would otherwise null them), so this check has to come first.
+   *
+   * `FOR UPDATE`, the deletion's own lock, taken first. The lock order for
+   * everything that touches a link and its issuer is: issuer -> bundle ->
+   * child -> session. A Connect click takes its issuer (`FOR KEY SHARE`)
+   * before the bundle for exactly this reason, so it either waits here
+   * holding nothing, or holds the key-share and makes this wait. Child locks
+   * are `FOR NO KEY UPDATE`, so a session insert (key-share on the token, then
+   * on the child) never waits for a revoke that is waiting for the token.
+   */
+  async lockByIdForWorkspace(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient,
+  ): Promise<boolean> {
+    const rows = await tx
+      .select({ id: workspaceApiTokenModel.id })
+      .from(workspaceApiTokenModel)
+      .where(
+        and(
+          eq(workspaceApiTokenModel.id, input.id),
+          eq(workspaceApiTokenModel.workspaceId, input.workspaceId),
+        ),
+      )
+      .for("update")
+    return rows.length > 0
+  }
+
   async deleteByIdForWorkspace(
     input: { id: string; workspaceId: string },
     tx: DatabaseClient = db,

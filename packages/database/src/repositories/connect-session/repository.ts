@@ -220,6 +220,38 @@ export const connectSessionRepository = {
     return rows.length
   },
 
+  /**
+   * Cancels the given sessions in one statement and erases everything that
+   * could still act on them: the authorization ciphertext AND `nextAction`
+   * (the authorize URL / selection step), which `cancel` alone leaves behind.
+   * Only active sessions change; returns how many did.
+   */
+  async cancelActiveByIds(
+    input: { workspaceId: string; ids: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    if (input.ids.length === 0) {
+      return 0
+    }
+    const rows = await tx
+      .update(connectSessionModel)
+      .set({
+        status: "cancelled",
+        consumedAt: sql`now()`,
+        encryptedAuth: null,
+        nextAction: null,
+      })
+      .where(
+        and(
+          eq(connectSessionModel.workspaceId, input.workspaceId),
+          inArray(connectSessionModel.id, input.ids),
+          inArray(connectSessionModel.status, ACTIVE_CONNECT_SESSION_STATUSES),
+        ),
+      )
+      .returning({ id: connectSessionModel.id })
+    return rows.length
+  },
+
   /** Expires due active sessions and clears authorization ciphertext in one update. */
   async expireDue(
     input: { before: Date; statuses: ConnectSessionStatus[] },

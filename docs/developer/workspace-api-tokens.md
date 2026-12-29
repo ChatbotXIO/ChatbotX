@@ -186,8 +186,8 @@ lookup, so an account token never falls through to `WorkspaceApiToken`. It needs
 `x-workspace-id` (else `WORKSPACE_SELECTION_REQUIRED`), the workspace must be
 **owned** by the token's user and visible on the host's tenant, and the route
 must fit the token's grants: `workspace_data` reaches everything, `connect_links`
-alone reaches `/v1/connect-links*` plus read-only connection/provider/session/
-token routes. The context gets a synthetic `RequestApiToken` with id
+alone reaches `/v1/connect-links*` and `/v1/connect-link-bundles*` plus
+read-only connection/provider/session/token routes. The context gets a synthetic `RequestApiToken` with id
 `account:<tokenId>` (never used as a workspace-token FK) and the real user.
 
 ## Adding a workspace-token endpoint
@@ -700,10 +700,91 @@ an endpoint's scope.
   progresses are still included. Token calls record no requesting user.
 
 - **Messenger templates and coexist** — `/v1/messenger/templates` (list, get,
-  clone, delete) and `/v1/messenger-channels/{id}/templates` (create, `/sync`)
+  clone, edit, delete) and `/v1/messenger-channels/{id}/templates` (create, `/sync`)
   use scope `broadcasts`, like the WhatsApp templates. Delete removes only the
-  local row (Meta has no delete in our integration; sync restores it). Clone
-  targets only Pages of the token's workspace. Header image URLs (create and
+  local row (Meta has no delete in our integration; sync restores it).
+  `PUT /v1/messenger/templates/{id}` edits a template's components on Meta
+  (`POST /<Meta template id>` with `components` only, like v1): the body is
+  the create body without `name`, `language` and `category`, which cannot
+  change, and it must carry every component to keep because Meta replaces them
+  all. Only `APPROVED`, `REJECTED` and `PAUSED` templates can be edited (a
+  `PENDING` one is a 422 before any Meta call). The template goes back to
+  review (`status` is normally `PENDING` in the response), the local row is
+  re-synced at once (if that sync fails or Meta's list omits the template, the
+  row is marked `PENDING` and the response is still a success; the next sync
+  reconciles it), and the values of content sets for fields the
+  template no longer has are dropped from this Page's row only (other Pages'
+  copies keep theirs and leave the group, because the parameter signature
+  changes). A template with a footer, a video or document header, named
+  parameters or quick-reply buttons is a 422 (the body cannot carry them, so
+  Meta would drop them). Sending the stored header image link keeps the image:
+  the template is first refreshed from Meta (the stored link expires), and a
+  failed refresh is a 422 asking for the image again. Clone
+  targets only Pages of the token's workspace and copies the source's content sets
+  sets (all or nothing) onto clones in the same workspace. A template can keep up to 20 named
+  content sets (e.g. `Tết`, `Trung thu`): `get` and `list` return them as
+  `contentSets` (`name`, `isDefault`, `params` keyed like `parameters`; null
+  when none). A set name is unique on a template without regard to case, at
+  most one set is the default and the first set saved becomes it. Sets are
+  matched across Pages by name. `PUT .../{id}/content-sets` adds or replaces a set
+  (`{ name, params, isDefault?, renameFrom?, targets? }`, where `targets` is
+  `[{ templateId, params? }]`: a target without `params` gets the shared ones,
+  one with its own `params` gets those (a Page with custom content), and each
+  needs at least one value; a
+  target without the `renameFrom` set is a 422, set names are Unicode-normalized, an unknown
+  key is a 422 listing the valid ones, blank values are dropped, at least one
+  value is needed) and `DELETE .../{id}/content-sets` (`name`,
+  `targets?`, `[{ templateId }]`) deletes one; the default set cannot be deleted while the template has other sets (422 listing the Pages), the last remaining set can. Without
+  `targets` only that template changes; with them they are exactly
+  the templates written, in one transaction, and every id must be a template of
+  the workspace with the same name, language and fields (an exact match of its
+  `parameters`) or nothing is saved (422 listing the ids). Both return
+  `{ updated, unchanged }`. `GET .../{id}/content-sets` lists every Page's copy
+  (same name and language) with its Page name, review status, `contentSets`
+  and `compatible` (false when the fields differ), plus each set name's coverage, so an agent picks the
+  `targets` without one `get` per Page. `GET /v1/messenger-channels/{id}/content-sets` lists a channel's templates
+  with `pageCount`, `filledCount`, `coverage` (`none`, `partial`, `full`), the
+  set names and whether a set's values differ between Pages, filtered by
+  `filter` and `search` and paged with `page` and `perPage`; `counts` is the
+  number of templates per filter over the whole channel (grouped in SQL by
+  `MessengerMessageTemplate.parameterSignature`). Release step: run the
+  migration, then
+  `pnpm --filter @chatbotx.io/database backfill:messenger-template-signature`.
+  Until the backfill, a template whose signature is still NULL counts only as
+  itself (it is never grouped with another copy).
+  A `sync` that changes a
+  template's fields drops the values of the fields it no longer has from every
+  set, and the sets left empty. A Messenger template broadcast (`broadcasts.create` and
+  `updateDraft`) takes an optional root `contentSets`: an ordered list of 1 to
+  20 rows `{ templateName, language, setName }` (trimmed, NFC; the set name is
+  matched without regard to case). Discover the names, languages and sets with
+  `messengerTemplates.list` (`name`, `language`, `contentSets`) or
+  `messengerTemplates.get`. The server expands the rows into targets, then runs
+  the usual broadcast rules on the result (the same rules as a hand-built
+  payload). Page eligibility is the one the builder's Page picker uses: a
+  connected Messenger Page of the workspace; the template must be approved.
+  Precedence:
+  - **No `targets`:** the broadcast is sent from every eligible Page that has a
+    template with a row's name and language holding that row's set. A Page two
+    rows cover uses the LAST of them (its template and its set). Values are the
+    set's, with the template's default set filling what the set leaves out. A
+    row that covers no Page is a 422 on `contentSets.N`.
+  - **With `targets`:** the Pages are exactly the targets (`targets: []` is a
+    422). A target's own `templateId` wins; a row only supplies a missing
+    `templateId` (a target with none and no covering row is a 422 on
+    `targets.N.templateId`), and fills only a target whose template is the
+    row's template on that Page. A target whose explicit template differs gets
+    no row values (its own `templateParams` / `templateData`, else its
+    template's default set). `templateParams` win over the row's values;
+    `templateData` wins entirely.
+  - **Rejected with `contentSets` (422 naming the field):** a top-level
+    `templateId`, `templateData`, `templateParams` or `flowId`, a flow target,
+    and a channel without content sets.
+
+  Example: `{"channel":"messenger","subaction":"messengerTemplateMessage",
+  "schedulesType":"now","schedulesAt":null,"contactFilter":{"operator":"and",
+  "conditions":[]},"contentSets":[{"templateName":"promo","language":"vi",
+  "setName":"Tết"}]}`. Header image URLs (create and
   clone) must resolve to a public address, and an unauthenticated image
   download does not follow redirects. `PUT /v1/{whatsapp,messenger,instagram}-channels/{id}/coexist`
   (scope `channels`) toggles coexist history sync.
