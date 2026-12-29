@@ -566,6 +566,36 @@ describe.skipIf(!databaseUrl)("ConnectLink repository against Postgres", () => {
       }))
   })
 
+  describe("revokeByIssuerUserInWorkspace", () => {
+    test("revokes the user's live links in that workspace and no other", () =>
+      run(async (tx) => {
+        const first = await seedWorkspace(tx)
+        const second = await seedWorkspace(tx)
+        const inFirst = await seedLink(tx, first.workspaceId, {
+          issuerUserId: first.ownerId,
+        })
+        const inSecond = await seedLink(tx, second.workspaceId, {
+          issuerUserId: first.ownerId,
+        })
+
+        await expect(
+          connectLinkRepository.revokeByIssuerUserInWorkspace(
+            { issuerUserId: first.ownerId, workspaceId: first.workspaceId },
+            tx,
+          ),
+        ).resolves.toBe(1)
+
+        expect(
+          (await connectLinkRepository.findById({ id: inFirst.id }, tx))
+            ?.revokedAt,
+        ).toBeTruthy()
+        expect(
+          (await connectLinkRepository.findById({ id: inSecond.id }, tx))
+            ?.revokedAt,
+        ).toBeNull()
+      }))
+  })
+
   describe("expiry already recorded", () => {
     test("a link whose expiry was recorded can no longer be bound or consumed", () =>
       run(async (tx) => {

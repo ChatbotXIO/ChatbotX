@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 const SESSION_STATE_PATTERN = /^[^.]+\.nonce-abc$/
 
 const mocks = vi.hoisted(() => ({
+  assertIssuerLive: vi.fn(async () => undefined),
+  resolveIssuerPolicy: vi.fn(async () => ({ supportConsentRequired: true })),
+  consumeLink: vi.fn(async () => ({})),
   toChannelTypeMock: (provider: string) =>
     provider === "instagramFacebook" ? "instagram" : provider,
   findByIdForWorkspace: vi.fn(),
@@ -406,6 +409,16 @@ vi.mock("@chatbotx.io/business/connection", () => ({
   },
   isActiveConnectionStatus: (status: string) =>
     status === "connected" || status === "degraded",
+}))
+
+vi.mock("@chatbotx.io/business/connect-link/issuer-access", () => ({
+  resolveIssuerPolicy: mocks.resolveIssuerPolicy,
+}))
+vi.mock("@chatbotx.io/business/connect-link", () => ({
+  connectLinkService: {
+    assertIssuerLive: mocks.assertIssuerLive,
+    consumeOrThrow: mocks.consumeLink,
+  },
 }))
 
 vi.mock("@chatbotx.io/business/connect-session", () => ({
@@ -2407,6 +2420,91 @@ describe("ConnectionService.completeAuthorization (reconnect path)", () => {
     status: "pending",
   }
 
+  const linkReconnect = async () => {
+    mocks.findByNonce.mockResolvedValue({
+      ...reconnectSession,
+      connectLinkId: "link-1",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseConnection({ sourceId: "page-1" }),
+    )
+    mocks.exchangeCode.mockResolvedValue({
+      authType: "oauth2",
+      clientId: "id",
+      clientSecret: "secret",
+      redirectUrl: "https://x",
+      tokens: { accessToken: "tok" },
+    })
+    mockAdapter.provider.describe = () => ({
+      sourceId: "page-1",
+      displayName: "Page One",
+    })
+    return await connectionService.completeAuthorization({
+      sessionId: "session-1",
+      nonce: "nonce-abc",
+      code: "auth-code",
+      callbackUrl: "https://app.example.test/callback",
+      credential: {},
+    })
+  }
+
+  it("rechecks a link reconnect's issuer in the saving transaction, before the new auth is written", async () => {
+    await linkReconnect()
+
+    expect(mocks.assertIssuerLive).toHaveBeenCalledWith({
+      id: "link-1",
+      tx: "tx",
+      policy: { supportConsentRequired: true },
+    })
+    // The policy is read before the transaction opens.
+    expect(mocks.resolveIssuerPolicy.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.assertIssuerLive.mock.invocationCallOrder[0],
+    )
+    expect(mocks.assertIssuerLive.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.saveAuthByForeignKey.mock.invocationCallOrder[0],
+    )
+  })
+
+  it("saves nothing when the link's issuer no longer stands", async () => {
+    mocks.assertIssuerLive.mockRejectedValueOnce(
+      new Error("connectLinkUnavailable"),
+    )
+
+    await expect(linkReconnect()).rejects.toThrow("connectLinkUnavailable")
+
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+    expect(mocks.completeReconnect).not.toHaveBeenCalled()
+  })
+
+  it("does not look at any link for a reconnect that did not come from one", async () => {
+    mocks.findByNonce.mockResolvedValue(reconnectSession)
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseConnection({ sourceId: "page-1" }),
+    )
+    mocks.exchangeCode.mockResolvedValue({
+      authType: "oauth2",
+      clientId: "id",
+      clientSecret: "secret",
+      redirectUrl: "https://x",
+      tokens: { accessToken: "tok" },
+    })
+    mockAdapter.provider.describe = () => ({
+      sourceId: "page-1",
+      displayName: "Page One",
+    })
+
+    await connectionService.completeAuthorization({
+      sessionId: "session-1",
+      nonce: "nonce-abc",
+      code: "auth-code",
+      callbackUrl: "https://app.example.test/callback",
+      credential: {},
+    })
+
+    expect(mocks.assertIssuerLive).not.toHaveBeenCalled()
+  })
+
   it("verifies identity, saves auth, and revives the connection via connect.completed (not auth.saved)", async () => {
     mocks.findByNonce.mockResolvedValue(reconnectSession)
     mocks.findByIdForWorkspace.mockResolvedValue(
@@ -3480,7 +3578,17 @@ describe("connection authorization capture", () => {
     )
   })
 
-  it("saves the grant as verified only when the callback says the actor's own browser finished it", async () => {
+  it("saves the grant as verified when the callback says the actor's own browser finished a browser-bound session", async () => {
+    mocks.findByNonce.mockResolvedValue({
+      id: "session-1",
+      workspaceId: "ws-1",
+      provider: "messenger",
+      purpose: "connect",
+      actorUserId: "user-1",
+      browserBindingHash: "binding-hash",
+      status: "pending",
+    })
+
     await connectionService.completeAuthorization({
       ...completeInput,
       verifiedActor: true,
@@ -3488,6 +3596,55 @@ describe("connection authorization capture", () => {
 
     expect(mocks.recordAuthorization).toHaveBeenCalledWith(
       expect.objectContaining({ verifiedActor: true }),
+    )
+  })
+
+  it("never saves a grant as verified when the session is not bound to a browser, whatever the caller says", async () => {
+    // The default session has no browserBindingHash: anyone holding the dialog
+    // URL could have finished it.
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      verifiedActor: true,
+    })
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledTimes(1)
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: false }),
+    )
+  })
+
+  it.each([
+    ["browser-bound", "binding-hash", true],
+    ["unbound", undefined, false],
+  ])("saves a %s reconnect with verifiedActor %s only when it was bound", async (_label, browserBindingHash, expected) => {
+    mocks.findByNonce.mockResolvedValue({
+      id: "session-1",
+      workspaceId: "ws-1",
+      provider: "messenger",
+      purpose: "reconnect",
+      actorUserId: "user-1",
+      targetConnectionId: "conn-1",
+      browserBindingHash,
+      status: "pending",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(
+      baseConnection({ sourceId: "page-1" }),
+    )
+    mockAdapter.provider.describe = () => ({
+      sourceId: "page-1",
+      displayName: "Page One",
+    })
+
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      verifiedActor: true,
+    })
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phase: "reconnectValidated",
+        verifiedActor: expected,
+      }),
     )
   })
 

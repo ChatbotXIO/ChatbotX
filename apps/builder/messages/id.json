@@ -11124,6 +11124,7 @@
     "errorGeneric": "Terjadi kesalahan. Silakan coba lagi.",
     "defaultName": "Tautan {date}",
     "errorProviderNotConnectable": "Kanal itu tidak lagi bisa dibagikan lewat tautan, jadi tidak ditambahkan. Siapkan di Pengaturan, lalu coba lagi.",
+    "errorNotAdmin": "Hanya pemilik atau admin ruang kerja ini yang dapat mengelola tautan koneksi.",
     "loadMoreFailed": "Tautan lainnya tidak bisa dimuat. Tekan Muat lebih banyak untuk mencoba lagi."
   },
   "connectLinkPage": {

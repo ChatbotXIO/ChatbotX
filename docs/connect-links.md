@@ -23,7 +23,11 @@ shown once; only the SHA-256 digest is stored. Max 10 per user. All of a user's
 tokens are deleted in the account-deletion transaction, and so is every
 still-live connect link the user issued (by a token, or directly): deleting an
 account also revokes its links. Deleting a single account token or workspace API
-token likewise revokes the links it issued, in the same transaction.
+token likewise revokes the links it issued, in the same transaction. Revoking an
+MCP OAuth grant (credential `oauth:<clientId>:<userId>`, built by
+`oauthCredentialId`) revokes the links it issued the same way, and removing a
+member from a workspace, or taking away their owner/`superAdmin` role there,
+revokes the links that user issued in that workspace.
 
 `scopes` is an explicit allow-list (never `NULL`, so a scope added later never
 widens a token):
@@ -241,7 +245,32 @@ tag (page metadata, not response headers).
   `issuerUserId` (the owner) and is covered by the account-token revocation
   below, not by this rule.
 - Standing is rechecked at commit (`selectConnectLinkTargetAction`): issuer
-  present, workspace not scheduled for deletion, owner not blocked.
+  present and still an owner/`superAdmin` member of the workspace, workspace not
+  scheduled for deletion, owner not blocked.
+- A link made by a person (Settings, MCP OAuth, an account token's owner) lives
+  only as long as that person's admin access: creating a link and every Connect
+  click lock the issuer's membership row (`FOR SHARE`) and refuse once it is
+  gone or no longer admin (a platform-support session has no row and counts only
+  while the owner's consent window is open, see `docs/support-access.md`), and a
+  removal or demotion revokes the person's links of that workspace in its own
+  transaction (`revokeByIssuerUserInWorkspace`).
+  A link made through an MCP OAuth grant also locks the grant's consent row, so
+  one created while the grant is being revoked cannot survive it. The same locks
+  (`lockLiveIssuer`) guard the one-off `connectLinkService.create`, and the
+  issuer is rechecked on every start (`startSessionForLink`, connect and
+  reconnect alike) and, for a reconnect link, again inside the transaction that
+  saves the new auth (`completeReconnect` → `assertIssuerLive`), and in the
+  transaction of every link-originated connect commit (`completeConnect`), so no
+  caller of `connectTargets` can skip it. A credential that is gone is a 401
+  (`INVALID_CHATBOT_TOKEN`); a valid credential whose person lost admin access is
+  a 403 (`connectLinkIssuerNotAdmin`). A link a platform-support session issued
+  (issuer with no membership row) is turned off when the support window is closed
+  and again when a new one opens (`workspaceSupportAccessService`), so it never
+  comes back; the support lookup runs on the same transaction and holds the
+  workspace row `FOR SHARE`. Account deletion removes consents and account tokens
+  before memberships and links, the order `lockLiveIssuer` locks them in. The auth route
+  does not expose `/oauth2/delete-consent`: every revoke goes through
+  `McpOAuthService.revokeGrant`.
 - Deleting an account API token revokes every still-claimable link it issued
   (`issuerCredentialId = account:<id>`) **in the same transaction** as the
   delete: if the revoke fails, the token is not deleted.

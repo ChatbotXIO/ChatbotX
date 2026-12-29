@@ -10,6 +10,7 @@ import { generateAuthUrl } from "@chatbotx.io/integration-zalo"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { redirect } from "next/navigation"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
@@ -66,6 +67,7 @@ export const reconnectZaloAction = workspaceActionClient
           workspaceId,
           referer,
           reconnectIntegrationId: integrationId,
+          nonce: await issueOAuthNonce(),
         },
       })
 

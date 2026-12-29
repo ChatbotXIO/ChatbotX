@@ -11170,6 +11170,7 @@
     "errorGeneric": "發生問題，請重試。",
     "defaultName": "連結 {date}",
     "errorProviderNotConnectable": "該管道已無法透過連結分享，因此未新增。請先在設定中完成設定，然後重試。",
+    "errorNotAdmin": "只有此工作區的擁有者或管理員才能管理連結連線。",
     "loadMoreFailed": "無法載入更多連結。按「載入更多」重試。"
   },
   "connectLinkPage": {

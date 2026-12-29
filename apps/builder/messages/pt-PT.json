@@ -11124,6 +11124,7 @@
     "errorGeneric": "Algo correu mal. Tente novamente.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Esse canal já não pode ser partilhado por link, por isso não foi adicionado. Configure-o nas Definições e tente de novo.",
+    "errorNotAdmin": "Apenas um proprietário ou administrador deste espaço de trabalho pode gerir ligações de conexão.",
     "loadMoreFailed": "Não foi possível carregar mais links. Carregue em Carregar mais para tentar de novo."
   },
   "connectLinkPage": {

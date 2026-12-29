@@ -54,6 +54,23 @@ export type WorkspaceDeletionRequestState = Pick<
 >
 
 export const workspaceRepository = {
+  /**
+   * The workspace's platform-support window, locked `FOR SHARE`: turning the
+   * window off (an update of the row) waits for the caller's transaction, and
+   * then turns off the links it wrote. Undefined when the workspace is gone.
+   */
+  async lockSupportAccessWindow(
+    input: { workspaceId: string },
+    tx: DatabaseClient,
+  ) {
+    const [workspace] = await tx
+      .select({ supportAccessUntil: workspaceModel.supportAccessUntil })
+      .from(workspaceModel)
+      .where(eq(workspaceModel.id, input.workspaceId))
+      .for("share")
+    return workspace
+  },
+
   /** The time zone of each given workspace in one query; an unknown id is absent. */
   async listTimezones(
     workspaceIds: string[],

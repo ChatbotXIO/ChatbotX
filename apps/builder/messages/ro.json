@@ -12648,6 +12648,7 @@
     "errorGeneric": "Ceva nu a mers bine. Încearcă din nou.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Acel canal nu mai poate fi partajat prin link, așa că nu a fost adăugat. Configurează-l în Setări și încearcă din nou.",
+    "errorNotAdmin": "Doar un proprietar sau un administrator al acestui spațiu de lucru poate gestiona linkurile de conectare.",
     "loadMoreFailed": "Nu am putut încărca mai multe linkuri. Apasă Încarcă mai multe pentru a încerca din nou."
   },
   "connectLinkPage": {

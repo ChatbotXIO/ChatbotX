@@ -11124,6 +11124,7 @@
     "errorGeneric": "Er ging iets mis. Probeer het opnieuw.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Dat kanaal kan niet meer via een link worden gedeeld en is daarom niet toegevoegd. Stel het in bij Instellingen en probeer het opnieuw.",
+    "errorNotAdmin": "Alleen een eigenaar of beheerder van deze werkruimte kan verbindingslinks beheren.",
     "loadMoreFailed": "We konden geen links meer laden. Druk op Meer laden om het opnieuw te proberen."
   },
   "connectLinkPage": {

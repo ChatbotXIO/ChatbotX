@@ -152,6 +152,13 @@ const getRequestedSignInProvider = async (
   }
 }
 
+const BLOCKED_CONSENT_PATHS = [
+  "/oauth2/consent",
+  "/oauth2/delete-consent",
+  // Deleting a client cascades its consents without `revokeGrant`.
+  "/oauth2/delete-client",
+]
+
 const isSocialProvider = (provider: string): provider is SocialProvider =>
   SOCIAL_PROVIDERS.includes(provider as SocialProvider)
 
@@ -160,7 +167,10 @@ const handle = async (request: Request): Promise<Response> => {
   // so the relay host comparison matches the registered platform host.
   const url = getPublicUrlFromRequest(request)
 
-  if (url.pathname.endsWith("/oauth2/consent")) {
+  // Consent changes go through our own actions: deleting one here would skip
+  // `McpOAuthService.revokeGrant`, which also turns off the connect links the
+  // grant issued.
+  if (BLOCKED_CONSENT_PATHS.some((path) => url.pathname.endsWith(path))) {
     return new Response(null, { status: 404 })
   }
   const requestedSignInProvider = isSharedSocialPath(url.pathname)

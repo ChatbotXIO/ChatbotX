@@ -11124,6 +11124,7 @@
     "errorGeneric": "問題が発生しました。もう一度お試しください。",
     "defaultName": "リンク {date}",
     "errorProviderNotConnectable": "このチャンネルはリンクで共有できなくなったため、追加されませんでした。設定で準備してから、もう一度お試しください。",
+    "errorNotAdmin": "接続リンクを管理できるのは、このワークスペースのオーナーまたは管理者のみです。",
     "loadMoreFailed": "リンクをこれ以上読み込めませんでした。「さらに読み込む」を押して再試行してください。"
   },
   "connectLinkPage": {

@@ -13,12 +13,14 @@ import {
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
 import { sql } from "drizzle-orm"
-import { accountTokenIdFromCredential } from "../account-api-token/credential-id"
+import {
+  requireLiveIssuer,
+  resolveIssuerPolicy,
+} from "../connect-link/issuer-access"
 import {
   connectLinkBundleLimitReachedException,
   connectLinkBundleStaleException,
   connectLinkUnavailableException,
-  issuerCredentialGoneException,
   notFoundException,
   validationException,
 } from "../errors"
@@ -156,25 +158,21 @@ class ConnectLinkBundleService extends ConnectLinkBundleHostedService {
     }
     // A per-workspace transaction lock makes the count and the insert one
     // step, so concurrent creates cannot overshoot the cap.
+    const issuerPolicy = await resolveIssuerPolicy()
     const bundle = await db.transaction(async (tx) => {
       // Every issuer row first, user -> workspace token -> account token (the
       // order of every deletion of an issuer). An account token's credential id
       // has no foreign key, so its lock is what makes `deleteToken` wait for
       // this insert, or this create see the token gone.
-      const issuerExists =
-        await connectLinkBundleRepository.lockIssuersForKeyShare(
-          {
-            issuerUserId: values.issuerUserId,
-            issuerTokenId: values.issuerTokenId,
-            issuerAccountTokenId: accountTokenIdFromCredential(
-              values.issuerCredentialId,
-            ),
-          },
-          tx,
-        )
-      if (!issuerExists) {
-        throw issuerCredentialGoneException()
-      }
+      // A link made by a person ends with their admin access, so one issued
+      // while that is being taken away must not outlive it: the membership is
+      // locked too, behind which a removal or demotion waits and then turns
+      // this link off with the rest.
+      await requireLiveIssuer(
+        { ...values, workspaceId: input.workspaceId },
+        tx,
+        issuerPolicy,
+      )
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtextextended(${`connect-link-bundle-cap:${input.workspaceId}`}, 0))`,
       )

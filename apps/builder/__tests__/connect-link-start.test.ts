@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   findByToken: vi.fn(),
+  isIssuerLive: vi.fn(async () => true),
   bindSession: vi.fn(),
   releaseSession: vi.fn(async () => undefined),
   isActiveBrowser: vi.fn(async () => true),
@@ -38,6 +39,7 @@ vi.mock("@chatbotx.io/business/connect-link", () => ({
     releaseSession: mocks.releaseSession,
     newBrowserNonce: () => "nonce-1",
     isActiveBrowser: mocks.isActiveBrowser,
+    isIssuerLive: mocks.isIssuerLive,
   },
   deriveConnectLinkStatus: (link: { status: string }) => link.status,
 }))
@@ -96,6 +98,7 @@ describe("startConnectLinkSession", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.findByToken.mockResolvedValue(link())
+    mocks.isIssuerLive.mockResolvedValue(true)
     mocks.findWorkspace.mockResolvedValue({ id: "ws-1", ownerId: "o1" })
     mocks.ownerAccess.mockResolvedValue(null)
     mocks.resolveCredential.mockResolvedValue({
@@ -331,6 +334,27 @@ describe("startConnectLinkSession", () => {
       connectLinkId: "link-1",
     })
     expect(mocks.startSession).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["a connect link", {}],
+    [
+      "a reconnect link",
+      { purpose: "reconnect", reconnectConnectionId: "conn-9" },
+    ],
+  ])("starts nothing for %s whose issuer no longer stands", async (_name, overrides) => {
+    mocks.findByToken.mockResolvedValue(link(overrides))
+    mocks.isIssuerLive.mockResolvedValue(false)
+
+    await expect(startConnectLinkSession("t")).rejects.toThrow(
+      "connectLinkUnavailable",
+    )
+    expect(mocks.isIssuerLive).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "link-1" }),
+    )
+    expect(mocks.startSession).not.toHaveBeenCalled()
+    expect(mocks.reconnect).not.toHaveBeenCalled()
+    expect(mocks.bindSession).not.toHaveBeenCalled()
   })
 
   test("refuses a workspace scheduled for deletion", async () => {

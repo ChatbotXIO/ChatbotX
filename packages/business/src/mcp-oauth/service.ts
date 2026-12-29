@@ -1,5 +1,6 @@
 import { db } from "@chatbotx.io/database/client"
 import {
+  connectLinkBundleRepository,
   oauthAccessTokenRepository,
   oauthClientRepository,
   oauthConsentRepository,
@@ -19,6 +20,7 @@ import { isWorkspaceScheduledForDeletion } from "../workspace-lifecycle/predicat
 import { isWorkspaceAdminMember } from "../workspace-member/predicates"
 import { workspaceMemberService } from "../workspace-member/service"
 import { resolveWorkspaceAccess } from "../workspace-support-access/resolve-access"
+import { oauthCredentialId } from "./credential-id"
 
 export type McpOAuthPrincipal = {
   workspace: WorkspaceModel
@@ -307,6 +309,13 @@ export class McpOAuthService extends BaseService {
         await oauthRefreshTokenRepository.deleteByUserAndClient(props, tx)
       const deletedAccessTokens =
         await oauthAccessTokenRepository.deleteByUserAndClient(props, tx)
+      // The links this grant issued die with it. After the consent delete: a
+      // link being created locks the consent row, so it either commits before
+      // this reads the links or finds the consent gone.
+      await connectLinkBundleRepository.revokeByIssuerCredential(
+        { issuerCredentialId: oauthCredentialId(props) },
+        tx,
+      )
       return deletedAccessTokens + deletedConsents + deletedRefreshTokens
     })
 

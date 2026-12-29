@@ -31,6 +31,10 @@ vi.mock("@chatbotx.io/business/connect-session", () => ({
   },
 }))
 
+vi.mock("@chatbotx.io/business/connect-link/issuer-access", () => ({
+  resolveIssuerPolicy: async () => ({ supportConsentRequired: true }),
+}))
+
 vi.mock("@chatbotx.io/business/connect-link", () => ({
   connectLinkService: {
     assertBoundToSession: mocks.assertBoundToSession,
@@ -262,6 +266,8 @@ describe("connectTargets with connectLinkId", () => {
       resultInboxId: "inbox-1",
       resultExternalAccountId: "page-1",
       tx,
+      // Read before the persisting transaction opened.
+      issuerPolicy: { supportConsentRequired: true },
     })
   })
 

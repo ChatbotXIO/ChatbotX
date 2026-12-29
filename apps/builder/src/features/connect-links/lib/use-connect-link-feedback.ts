@@ -11,6 +11,7 @@ const ERROR_KEY_BY_CODE = {
   connectLinkNoChannelAvailable: "errorNoChannel",
   connectLinkUnavailable: "errorUnavailable",
   connectLinkProviderNotConnectable: "errorProviderNotConnectable",
+  connectLinkIssuerNotAdmin: "errorNotAdmin",
   notFound: "errorNotFound",
 } as const
 

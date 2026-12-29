@@ -15,6 +15,11 @@ import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { BaseService } from "../base.service"
 import { connectLinkService } from "../connect-link"
 import {
+  type IssuerPolicy,
+  lockLiveIssuer,
+  resolveIssuerPolicy,
+} from "../connect-link/issuer-access"
+import {
   connectLinkBundleBusyException,
   connectLinkBundleProviderUnavailableException,
   connectLinkUnavailableException,
@@ -170,6 +175,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
     const attemptHash = input.attemptToken
       ? await attemptTokenHash(input.attemptToken)
       : null
+    const issuerPolicy = await resolveIssuerPolicy()
     return await db.transaction(async (tx) => {
       // Lock order is issuer -> bundle, as in every deletion of an issuer (which
       // locks the user or token row first and the link second): the attempt
@@ -185,14 +191,10 @@ export class ConnectLinkBundleHostedService extends BaseService {
       if (!preview) {
         throw connectLinkUnavailableException()
       }
-      const issuersExist =
-        await connectLinkBundleRepository.lockIssuersForKeyShare(
-          {
-            issuerUserId: preview.issuerUserId,
-            issuerTokenId: preview.issuerTokenId,
-          },
-          tx,
-        )
+      // The same rule as everywhere a link is used: every issuer still stands,
+      // and a person is still an admin (a removal also revokes the links, but a
+      // link can be opened in the instant before that commits).
+      const issuerState = await lockLiveIssuer(preview, tx, issuerPolicy)
       // Locked by the token itself: behind a "New link" (or a turn-off) this
       // finds nothing once that commits, so the old URL starts no attempt.
       const bundle = await connectLinkBundleRepository.lockByTokenHash(
@@ -201,7 +203,7 @@ export class ConnectLinkBundleHostedService extends BaseService {
       )
       if (
         !(
-          issuersExist &&
+          issuerState === "live" &&
           bundle &&
           bundle.issuerUserId === preview.issuerUserId &&
           bundle.issuerTokenId === preview.issuerTokenId
@@ -228,16 +230,6 @@ export class ConnectLinkBundleHostedService extends BaseService {
           }
           return { kind: "replayed", link: replayed }
         }
-      }
-      if (
-        !(
-          bundle.issuerUserId ||
-          bundle.issuerTokenId ||
-          bundle.issuerCredentialId
-        )
-      ) {
-        // Attribution must survive: a link whose issuer was deleted is not usable.
-        throw connectLinkUnavailableException()
       }
       const live = await connectLinkBundleRepository.countOccupiedChildren(
         { workspaceId: bundle.workspaceId, bundleId: bundle.id },
@@ -331,7 +323,16 @@ export class ConnectLinkBundleHostedService extends BaseService {
     resultInboxId: string | null
     resultExternalAccountId: string
     tx: DatabaseClient
+    /** Read before `tx` opened (`connectLinkService.resolveIssuerPolicy`). */
+    issuerPolicy: IssuerPolicy
   }): Promise<void> {
+    // Whoever commits a link-originated connect, the issuer is rechecked in
+    // this transaction, so no caller can skip the rule.
+    await connectLinkService.assertIssuerLive({
+      id: input.linkId,
+      tx: input.tx,
+      policy: input.issuerPolicy,
+    })
     const consumed = await connectLinkService.consumeOrThrow({
       id: input.linkId,
       sessionId: input.sessionId,

@@ -11124,6 +11124,7 @@
     "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
     "defaultName": "Lien {date}",
     "errorProviderNotConnectable": "Ce canal ne peut plus être partagé par lien, il n'a donc pas été ajouté. Configurez-le dans les paramètres, puis réessayez.",
+    "errorNotAdmin": "Seul un propriétaire ou un administrateur de cet espace de travail peut gérer les liens de connexion.",
     "loadMoreFailed": "Impossible de charger d'autres liens. Appuyez sur Charger plus pour réessayer."
   },
   "connectLinkPage": {

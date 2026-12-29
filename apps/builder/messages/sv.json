@@ -11486,6 +11486,7 @@
     "errorGeneric": "Något gick fel. Försök igen.",
     "defaultName": "Länk {date}",
     "errorProviderNotConnectable": "Den kanalen kan inte längre delas via länk, så den lades inte till. Konfigurera den i Inställningar och försök igen.",
+    "errorNotAdmin": "Bara en ägare eller administratör för den här arbetsytan kan hantera anslutningslänkar.",
     "loadMoreFailed": "Vi kunde inte läsa in fler länkar. Tryck på Läs in mer för att försöka igen."
   },
   "connectLinkPage": {

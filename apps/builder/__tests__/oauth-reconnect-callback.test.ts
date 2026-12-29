@@ -451,6 +451,9 @@ const { handleCallback } = await import(
 const { sanitizeReferer } = await import("@/lib/oauth-referer")
 const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 
+/** The nonce the browser's cookie holds: only a state that carries it is a reconnect this browser started. */
+const BROWSER_NONCE = "browser-nonce"
+
 const REFERER =
   "https://app.example.com/space/1/settings/channels?channel=messenger"
 
@@ -469,6 +472,9 @@ describe("handleCallback OAuth reconnect", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockGetCurrentUser.mockResolvedValue({ id: "user-1" })
+    mockConsumeOAuthNonce.mockImplementation(
+      async (nonce: string | undefined) => nonce === BROWSER_NONCE,
+    )
     mockGetMessengerFacebookUser.mockResolvedValue({
       id: "fb-user-1",
       name: "FB User",
@@ -543,6 +549,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "5",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -578,6 +585,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "5",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -679,10 +687,73 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "5",
+        nonce: BROWSER_NONCE,
       }),
     )
 
     expect(mockRedirect).toHaveBeenCalledWith("/manage?reconnect=success")
+  })
+
+  describe.each([
+    {
+      integrationType: "messenger",
+      exchange: mockExchangeMessengerCode,
+      handler: mockReconnectMessengerHandler,
+    },
+    {
+      integrationType: "instagram",
+      exchange: mockExchangeInstagramCode,
+      handler: mockReconnectInstagramHandler,
+    },
+    {
+      integrationType: "instagramFacebook",
+      exchange: mockExchangeInstagramFacebookCode,
+      handler: mockReconnectInstagramFacebookHandler,
+    },
+    {
+      integrationType: "threads",
+      exchange: mockExchangeThreadsCode,
+      handler: mockReconnectThreadsHandler,
+    },
+    {
+      integrationType: "zalo",
+      exchange: mockConnectZaloHandler,
+      handler: mockReconnectZaloHandler,
+    },
+  ])("$integrationType reconnect browser binding", (scenario) => {
+    test("a callback whose nonce does not match the browser cookie never exchanges the code or stores a grant", async () => {
+      await handleCallback(
+        scenario.integrationType as never,
+        buildCallbackRequest(scenario.integrationType, {
+          workspaceId: "1",
+          referer: REFERER,
+          reconnectIntegrationId: "7",
+          nonce: "attacker-nonce",
+        }),
+      )
+
+      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith("attacker-nonce")
+      expect(scenario.exchange).not.toHaveBeenCalled()
+      expect(scenario.handler).not.toHaveBeenCalled()
+      expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+      const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+      expect(redirectTarget.searchParams.get("reconnect")).toBe("error")
+      expect(redirectTarget.searchParams.get("reason")).toBe("failed")
+    })
+
+    test("a state without any nonce is rejected the same way", async () => {
+      await handleCallback(
+        scenario.integrationType as never,
+        buildCallbackRequest(scenario.integrationType, {
+          workspaceId: "1",
+          referer: REFERER,
+          reconnectIntegrationId: "7",
+        }),
+      )
+
+      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(undefined)
+      expect(scenario.handler).not.toHaveBeenCalled()
+    })
   })
 
   test("reconnect state without a workspaceId is rejected", async () => {
@@ -692,6 +763,7 @@ describe("handleCallback OAuth reconnect", () => {
         buildCallbackRequest("messenger", {
           referer: REFERER,
           reconnectIntegrationId: "5",
+          nonce: BROWSER_NONCE,
         }),
       ),
     ).rejects.toThrow("not found")
@@ -909,6 +981,7 @@ describe("handleCallback OAuth reconnect", () => {
       workspaceId: "1",
       referer: "https://app.example.com/space/1/settings/channels?channel=zalo",
       reconnectIntegrationId: "5",
+      nonce: BROWSER_NONCE,
     })
     await handleCallback("zalo", request)
 
@@ -944,6 +1017,7 @@ describe("handleCallback OAuth reconnect", () => {
         referer:
           "https://app.example.com/space/1/settings/channels?channel=zalo",
         reconnectIntegrationId: "5",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -981,6 +1055,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "7",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1024,6 +1099,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "7",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1070,6 +1146,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "7",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1106,6 +1183,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "7",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1136,6 +1214,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "9",
+        nonce: BROWSER_NONCE,
       }),
     )
 

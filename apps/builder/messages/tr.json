@@ -11124,6 +11124,7 @@
     "errorGeneric": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Bu kanal artık link ile paylaşılamıyor, bu yüzden eklenmedi. Ayarlar'dan kurun ve tekrar deneyin.",
+    "errorNotAdmin": "Bağlantı bağlantılarını yalnızca bu çalışma alanının sahibi veya yöneticisi yönetebilir.",
     "loadMoreFailed": "Daha fazla link yüklenemedi. Tekrar denemek için Daha fazla yükle'ye basın."
   },
   "connectLinkPage": {

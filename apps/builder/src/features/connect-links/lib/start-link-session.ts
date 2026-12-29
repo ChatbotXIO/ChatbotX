@@ -93,6 +93,12 @@ export const startSessionForLink = async (
   if (!actor) {
     throw connectLinkUnavailableException()
   }
+  // Every start, a connect or a reconnect, needs its issuer to still stand:
+  // the person still an admin of the workspace, and the token or OAuth grant
+  // that issued it still there.
+  if (!(await connectLinkService.isIssuerLive(link))) {
+    throw connectLinkUnavailableException()
+  }
 
   if (link.activeSessionId) {
     const existing = await connectSessionService.findById(link.activeSessionId)

@@ -24,6 +24,9 @@ vi.mock("@chatbotx.io/business/user", () => ({
     recordConnectionAuthorization: mocks.recordConnectionAuthorization,
   },
 }))
+vi.mock("@chatbotx.io/business/connect-link/issuer-access", () => ({
+  resolveIssuerPolicy: vi.fn(),
+}))
 vi.mock("@chatbotx.io/business/connect-link", () => ({
   connectLinkService: {},
 }))

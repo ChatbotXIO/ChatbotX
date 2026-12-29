@@ -25,6 +25,13 @@ import {
   TOKEN_BYTES,
   TOKEN_PREFIX_DISPLAY_LENGTH,
 } from "../workspace-api-token/credentials"
+import {
+  type IssuerPolicy,
+  type LinkIssuer,
+  lockLiveIssuer,
+  requireLiveIssuer,
+  resolveIssuerPolicy,
+} from "./issuer-access"
 
 export const CONNECT_LINK_TOKEN_PREFIX = "cbx_cl_"
 const MAX_CALLBACK_URL_LENGTH = 2048
@@ -122,10 +129,7 @@ export type CreateConnectLinkInput = {
 }
 
 class ConnectLinkService extends BaseService {
-  async create(
-    input: CreateConnectLinkInput,
-    tx: DatabaseClient = db,
-  ): Promise<{
+  async create(input: CreateConnectLinkInput): Promise<{
     link: ConnectLinkModel
     token: string
     callbackSecret: string | null
@@ -148,35 +152,62 @@ class ConnectLinkService extends BaseService {
     const callbackSecret = callbackUrl
       ? randomUrlSafeString(SECRET_BYTES)
       : null
+    // Everything slow, and every read on another connection, is prepared before
+    // the issuers are locked.
+    const issuerPolicy = await resolveIssuerPolicy()
+    const values = {
+      id,
+      workspaceId: input.workspaceId,
+      provider: input.provider,
+      purpose: input.reconnectConnectionId
+        ? ("reconnect" as const)
+        : ("connect" as const),
+      reconnectConnectionId: input.reconnectConnectionId ?? null,
+      tokenHash: await hashToken(token),
+      tokenPrefix: token.slice(0, TOKEN_PREFIX_DISPLAY_LENGTH),
+      expiresAt: new Date(Date.now() + days * DAY_MS),
+      issuerUserId: input.issuerUserId ?? null,
+      issuerTokenId: input.issuerTokenId ?? null,
+      issuerCredentialId: input.issuerCredentialId ?? null,
+      callbackUrl,
+      callbackSecretEncrypted: callbackSecret
+        ? await encryptUtils.encryptObject(
+            { secret: callbackSecret },
+            callbackSecretAad(id),
+          )
+        : null,
+    }
 
-    const link = await connectLinkRepository.insert(
-      {
-        id,
-        workspaceId: input.workspaceId,
-        provider: input.provider,
-        purpose: input.reconnectConnectionId ? "reconnect" : "connect",
-        reconnectConnectionId: input.reconnectConnectionId ?? null,
-        tokenHash: await hashToken(token),
-        tokenPrefix: token.slice(0, TOKEN_PREFIX_DISPLAY_LENGTH),
-        expiresAt: new Date(Date.now() + days * DAY_MS),
-        issuerUserId: input.issuerUserId ?? null,
-        issuerTokenId: input.issuerTokenId ?? null,
-        issuerCredentialId: input.issuerCredentialId ?? null,
-        callbackUrl,
-        callbackSecretEncrypted: callbackSecret
-          ? await encryptUtils.encryptObject(
-              { secret: callbackSecret },
-              callbackSecretAad(id),
-            )
-          : null,
-      },
-      tx,
-    )
+    // The issuers are locked first, then the row is written: a revoke of the
+    // issuing token, grant or admin access either commits before (nothing is
+    // written) or waits and then turns this link off with the rest.
+    const link = await db.transaction(async (tx) => {
+      await requireLiveIssuer(values, tx, issuerPolicy)
+      return await connectLinkRepository.insert(values, tx)
+    })
     await this.safeAudit(
       "create",
       `issued connect link "${link.id}" for ${link.provider}`,
     )
     return { link, token, callbackSecret }
+  }
+
+  /**
+   * Whether the issuer of a link still stands (see `lockLiveIssuer`). On the
+   * caller's transaction (with the policy read before it opened) the locks last
+   * until it ends; alone, it is a check made now.
+   */
+  async isIssuerLive(
+    link: LinkIssuer,
+    caller?: { tx: DatabaseClient; policy: IssuerPolicy },
+  ): Promise<boolean> {
+    const live = async (tx: DatabaseClient, policy: IssuerPolicy) =>
+      (await lockLiveIssuer(link, tx, policy)) === "live"
+    if (caller) {
+      return await live(caller.tx, caller.policy)
+    }
+    const policy = await resolveIssuerPolicy()
+    return await db.transaction((tx) => live(tx, policy))
   }
 
   /**
@@ -364,6 +395,28 @@ class ConnectLinkService extends BaseService {
       throw connectLinkUnavailableException()
     }
     return consumed
+  }
+
+  /** Throws unless the link exists and its issuer still stands, on the caller's transaction. */
+  async assertIssuerLive(input: {
+    id: string
+    tx: DatabaseClient
+    policy: IssuerPolicy
+  }): Promise<void> {
+    // Read on the caller's transaction: the caller already holds a connection,
+    // and a second one would starve a small pool.
+    const link = await connectLinkRepository.findById(
+      { id: input.id },
+      input.tx,
+    )
+    if (
+      !(
+        link &&
+        (await this.isIssuerLive(link, { tx: input.tx, policy: input.policy }))
+      )
+    ) {
+      throw connectLinkUnavailableException()
+    }
   }
 
   /** Throws unless the link is still claimable and bound to this session. */

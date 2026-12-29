@@ -33,6 +33,7 @@ import {
   connectLinkBundleModel,
   connectLinkModel,
   connectSessionModel,
+  oauthConsentModel,
   userModel,
   workspaceApiTokenModel,
 } from "../../schema"
@@ -214,6 +215,8 @@ export const connectLinkBundleRepository = {
       issuerUserId: string | null
       issuerTokenId: string | null
       issuerAccountTokenId?: string | null
+      /** The MCP OAuth grant a credential id names; its consent row has no foreign key either. */
+      issuerOauthGrant?: { userId: string; clientId: string } | null
     },
     tx: DatabaseClient,
   ): Promise<boolean> {
@@ -249,6 +252,24 @@ export const connectLinkBundleRepository = {
         .where(eq(accountApiTokenModel.id, input.issuerAccountTokenId))
         .for("key share")
       if (accountTokens.length === 0) {
+        return false
+      }
+    }
+    if (input.issuerOauthGrant) {
+      // Revoking the grant deletes its consent first and the links second, so
+      // a create or attempt that locks the consent here either commits before
+      // the revoke reads the links, or finds the consent gone.
+      const consents = await tx
+        .select({ id: oauthConsentModel.id })
+        .from(oauthConsentModel)
+        .where(
+          and(
+            eq(oauthConsentModel.userId, input.issuerOauthGrant.userId),
+            eq(oauthConsentModel.clientId, input.issuerOauthGrant.clientId),
+          ),
+        )
+        .for("key share")
+      if (consents.length === 0) {
         return false
       }
     }

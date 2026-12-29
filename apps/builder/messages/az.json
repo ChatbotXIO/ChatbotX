@@ -12074,6 +12074,7 @@
     "errorGeneric": "Xəta baş verdi. Yenidən cəhd edin.",
     "defaultName": "Keçid {date}",
     "errorProviderNotConnectable": "Bu kanal artıq keçidlə paylaşıla bilmir, ona görə əlavə olunmadı. Parametrlərdə qurun və yenidən cəhd edin.",
+    "errorNotAdmin": "Bağlantı linklərini yalnız bu iş sahəsinin sahibi və ya admini idarə edə bilər.",
     "loadMoreFailed": "Daha çox keçid yüklənmədi. Yenidən cəhd üçün Daha çox yüklə düyməsini basın."
   },
   "connectLinkPage": {

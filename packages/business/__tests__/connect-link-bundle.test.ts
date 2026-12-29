@@ -3,13 +3,22 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const HEX_64_PATTERN = /^[0-9a-f]{64}$/
 const DEFAULT_NAME_PATTERN = /^Link \d{4}-\d{2}-\d{2}$/
 
-const { transaction, tx, repository, connectLink, audit } = vi.hoisted(() => {
+const {
+  transaction,
+  tx,
+  repository,
+  memberRepo,
+  connectLink,
+  audit,
+  supportAccess,
+} = vi.hoisted(() => {
   const txClient = { tag: "tx", execute: vi.fn(async () => undefined) }
   return {
     tx: txClient,
     transaction: vi.fn(
       async (fn: (t: unknown) => Promise<unknown>) => await fn(txClient),
     ),
+    memberRepo: { lockMembershipForShare: vi.fn() },
     repository: {
       insert: vi.fn(),
       countActive: vi.fn(),
@@ -43,9 +52,11 @@ const { transaction, tx, repository, connectLink, audit } = vi.hoisted(() => {
     connectLink: {
       createBundleChild: vi.fn(),
       consumeOrThrow: vi.fn(),
+      assertIssuerLive: vi.fn(async () => undefined),
       parseBrowserCookie: vi.fn(),
     },
     audit: vi.fn(async () => undefined),
+    supportAccess: vi.fn(async () => false),
   }
 })
 
@@ -54,6 +65,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   connectLinkBundleRepository: repository,
+  workspaceMemberRepository: memberRepo,
 }))
 vi.mock("@chatbotx.io/encryption", () => ({
   encryptUtils: {
@@ -66,6 +78,12 @@ vi.mock("../src/connect-link", () => ({
 }))
 vi.mock("../src/audit/dispatcher", () => ({
   dispatchAuditRecord: audit,
+}))
+vi.mock("../src/workspace-support-access/consent", () => ({
+  isSupportConsentRequired: async () => true,
+}))
+vi.mock("../src/workspace-support-access/resolve-access", () => ({
+  hasSupportAdminAccess: supportAccess,
 }))
 vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
@@ -108,6 +126,11 @@ beforeEach(() => {
   repository.countConnectedAccounts.mockResolvedValue(new Map())
   repository.countActive.mockResolvedValue(0)
   repository.lockIssuersForKeyShare.mockResolvedValue(true)
+  memberRepo.lockMembershipForShare.mockResolvedValue({
+    role: "owner",
+    permissions: { superAdmin: true },
+  })
+  supportAccess.mockResolvedValue(false)
   repository.insert.mockImplementation(
     async (values: Record<string, unknown>) => bundleRow(values),
   )
@@ -195,7 +218,12 @@ describe("create", () => {
       issuerCredentialId: "account:42",
     })
     expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
-      { issuerUserId: "u1", issuerTokenId: null, issuerAccountTokenId: "42" },
+      {
+        issuerUserId: "u1",
+        issuerTokenId: null,
+        issuerAccountTokenId: "42",
+        issuerOauthGrant: null,
+      },
       tx,
     )
     expect(
@@ -214,6 +242,47 @@ describe("create", () => {
       httpStatusCode: 401,
     })
     expect(repository.insert).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["removed from the workspace", undefined],
+    [
+      "an agent without the admin permission",
+      { role: "agent", permissions: {} },
+    ],
+  ])("creates nothing when the issuer is %s, and says 403 (the credential is fine)", async (_name, membership) => {
+    memberRepo.lockMembershipForShare.mockResolvedValue(membership)
+
+    await expect(connectLinkBundleService.create(base)).rejects.toMatchObject({
+      code: "connectLinkIssuerNotAdmin",
+      httpStatusCode: 403,
+    })
+    expect(repository.insert).not.toHaveBeenCalled()
+  })
+
+  test("a workspace token issuer needs no membership", async () => {
+    await connectLinkBundleService.create({
+      ...base,
+      issuerUserId: null,
+      issuerTokenId: "7",
+    })
+
+    expect(memberRepo.lockMembershipForShare).not.toHaveBeenCalled()
+    expect(repository.insert).toHaveBeenCalled()
+  })
+
+  test("an MCP OAuth issuer's grant is locked before the cap lock", async () => {
+    await connectLinkBundleService.create({
+      ...base,
+      issuerCredentialId: "oauth:client-1:u1",
+    })
+
+    expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issuerOauthGrant: { clientId: "client-1", userId: "u1" },
+      }),
+      tx,
+    )
   })
 
   test("a blank name falls back to 'Link <date>'", async () => {
@@ -503,7 +572,12 @@ describe("createAttempt", () => {
     )
     // The issuer is locked first, then the bundle, by the token itself.
     expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
-      { issuerUserId: "u1", issuerTokenId: null },
+      {
+        issuerUserId: "u1",
+        issuerTokenId: null,
+        issuerAccountTokenId: null,
+        issuerOauthGrant: null,
+      },
       tx,
     )
     expect(
@@ -616,6 +690,90 @@ describe("createAttempt", () => {
 
   test("a link whose issuer was deleted is not usable", async () => {
     repository.lockByTokenHash.mockResolvedValue(issuerless)
+    await expect(
+      connectLinkBundleService.createAttempt({
+        token: TOKEN,
+        provider: "messenger",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 410 })
+  })
+
+  test.each([
+    ["removed from the workspace", undefined],
+    [
+      "an agent without the admin permission",
+      { role: "agent", permissions: {} },
+    ],
+  ])("starts no attempt when the issuer is %s", async (_name, membership) => {
+    memberRepo.lockMembershipForShare.mockResolvedValue(membership)
+
+    await expect(
+      connectLinkBundleService.createAttempt({
+        token: TOKEN,
+        provider: "messenger",
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 410 })
+    expect(memberRepo.lockMembershipForShare).toHaveBeenCalledWith(
+      { userId: "u1", workspaceId: "ws1" },
+      tx,
+    )
+    expect(connectLink.createBundleChild).not.toHaveBeenCalled()
+  })
+
+  test("an issuer with no membership row is still served while a platform-support session is open", async () => {
+    memberRepo.lockMembershipForShare.mockResolvedValue(undefined)
+    supportAccess.mockResolvedValue(true)
+
+    await expect(
+      connectLinkBundleService.createAttempt({
+        token: TOKEN,
+        provider: "messenger",
+      }),
+    ).resolves.toMatchObject({ kind: "created" })
+    expect(supportAccess).toHaveBeenCalledWith({
+      userId: "u1",
+      workspaceId: "ws1",
+      tx,
+      supportConsentRequired: true,
+    })
+  })
+
+  test("an MCP OAuth issuer's grant is locked with the other issuers", async () => {
+    repository.findByTokenHash.mockResolvedValue(
+      bundleRow({ issuerCredentialId: "oauth:client-1:u1" }),
+    )
+
+    await connectLinkBundleService.createAttempt({
+      token: TOKEN,
+      provider: "messenger",
+    })
+
+    expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
+      {
+        issuerUserId: "u1",
+        issuerTokenId: null,
+        issuerAccountTokenId: null,
+        issuerOauthGrant: { clientId: "client-1", userId: "u1" },
+      },
+      tx,
+    )
+  })
+
+  test("an account token's deletion ends the link's attempts: the token row is locked and a gone one starts nothing", async () => {
+    repository.findByTokenHash.mockResolvedValue(
+      bundleRow({ issuerCredentialId: "account:42" }),
+    )
+
+    await connectLinkBundleService.createAttempt({
+      token: TOKEN,
+      provider: "messenger",
+    })
+    expect(repository.lockIssuersForKeyShare).toHaveBeenCalledWith(
+      expect.objectContaining({ issuerAccountTokenId: "42" }),
+      tx,
+    )
+
+    repository.lockIssuersForKeyShare.mockResolvedValue(false)
     await expect(
       connectLinkBundleService.createAttempt({
         token: TOKEN,
@@ -1078,6 +1236,43 @@ describe("completeConnect", () => {
     resultExternalAccountId: "page1",
   }
 
+  test("rechecks the issuer in the caller's transaction before the link is consumed, so no caller can skip the rule", async () => {
+    connectLink.consumeOrThrow.mockResolvedValue({
+      workspaceId: "ws1",
+      provider: "messenger",
+      bundleId: null,
+    })
+
+    await connectLinkBundleService.completeConnect({
+      ...input,
+      tx: tx as never,
+      issuerPolicy: { supportConsentRequired: true },
+    })
+
+    expect(connectLink.assertIssuerLive).toHaveBeenCalledWith({
+      id: "l1",
+      tx,
+      policy: { supportConsentRequired: true },
+    })
+    expect(
+      connectLink.assertIssuerLive.mock.invocationCallOrder[0],
+    ).toBeLessThan(connectLink.consumeOrThrow.mock.invocationCallOrder[0])
+  })
+
+  test("a connect whose issuer is gone consumes nothing and writes no account", async () => {
+    connectLink.assertIssuerLive.mockRejectedValueOnce(new Error("issuer gone"))
+
+    await expect(
+      connectLinkBundleService.completeConnect({
+        ...input,
+        tx: tx as never,
+        issuerPolicy: { supportConsentRequired: true },
+      }),
+    ).rejects.toThrow("issuer gone")
+    expect(connectLink.consumeOrThrow).not.toHaveBeenCalled()
+    expect(repository.upsertAccount).not.toHaveBeenCalled()
+  })
+
   test("consumes an attempt and writes its account through the caller's transaction", async () => {
     connectLink.consumeOrThrow.mockResolvedValue({
       workspaceId: "ws1",
@@ -1088,6 +1283,7 @@ describe("completeConnect", () => {
     await connectLinkBundleService.completeConnect({
       ...input,
       tx: tx as never,
+      issuerPolicy: { supportConsentRequired: true },
     })
 
     expect(connectLink.consumeOrThrow).toHaveBeenCalledWith({
@@ -1115,6 +1311,7 @@ describe("completeConnect", () => {
     await connectLinkBundleService.completeConnect({
       ...input,
       tx: tx as never,
+      issuerPolicy: { supportConsentRequired: true },
     })
 
     expect(repository.upsertAccount).not.toHaveBeenCalled()

@@ -11124,6 +11124,7 @@
     "errorGeneric": "Qualcosa è andato storto. Riprova.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Quel canale non può più essere condiviso tramite link, quindi non è stato aggiunto. Configuralo nelle Impostazioni e riprova.",
+    "errorNotAdmin": "Solo un proprietario o un amministratore di questo spazio di lavoro può gestire i link di connessione.",
     "loadMoreFailed": "Impossibile caricare altri link. Premi Carica altro per riprovare."
   },
   "connectLinkPage": {

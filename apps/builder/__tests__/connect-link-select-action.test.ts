@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   resolveState: vi.fn(),
   readCookie: vi.fn(async () => "cookie"),
   findWorkspace: vi.fn(),
+  isIssuerLive: vi.fn(async () => true),
   ownerAccess: vi.fn(async () => null),
   rateLimit: vi.fn(async () => ({ limited: false })),
 }))
@@ -30,6 +31,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@chatbotx.io/business", () => ({
   isWorkspaceScheduledForDeletion: () => false,
   workspaceService: { findById: mocks.findWorkspace },
+}))
+vi.mock("@chatbotx.io/business/connect-link", () => ({
+  connectLinkService: { isIssuerLive: mocks.isIssuerLive },
 }))
 vi.mock("@chatbotx.io/business/errors", () => ({
   ChatbotXException: class extends Error {},
@@ -135,6 +139,14 @@ describe("selectConnectLinkTargetAction outcomes", () => {
     mocks.findWorkspace.mockResolvedValue({ id: "ws-1", ownerId: "o1" })
     mocks.ownerAccess.mockResolvedValueOnce("blocked" as never)
     expect(await submit()).toBe("/connect-link/continue?error=unavailable")
+    expect(mocks.failSession).toHaveBeenCalledWith(state.session, "expired")
+    expect(mocks.connectTargets).not.toHaveBeenCalled()
+  })
+
+  test("a link whose issuer is no longer an admin of the workspace fails its session at commit", async () => {
+    mocks.isIssuerLive.mockResolvedValueOnce(false)
+    expect(await submit()).toBe("/connect-link/continue?error=unavailable")
+    expect(mocks.isIssuerLive).toHaveBeenCalledWith(state.link)
     expect(mocks.failSession).toHaveBeenCalledWith(state.session, "expired")
     expect(mocks.connectTargets).not.toHaveBeenCalled()
   })

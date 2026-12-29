@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => {
     dispatchAuditRecord: vi.fn(),
     invalidateCacheByTags: vi.fn(),
     loggerInfo: vi.fn(),
+    revokeSupportLinks: vi.fn(async () => 0),
+    transaction: vi.fn(),
   }
 })
 
@@ -39,6 +41,7 @@ vi.mock("@chatbotx.io/database/client", () => ({
   db: {
     update: mocks.update,
     select: mocks.select,
+    transaction: mocks.transaction,
   },
   and: (...args: unknown[]) => ({ and: args }),
   desc: (...args: unknown[]) => ({ desc: args }),
@@ -54,6 +57,12 @@ vi.mock("@chatbotx.io/database/client", () => ({
     }),
     {},
   ),
+}))
+
+vi.mock("@chatbotx.io/database/repositories", () => ({
+  connectLinkBundleRepository: {
+    revokeBySupportIssuers: mocks.revokeSupportLinks,
+  },
 }))
 
 vi.mock("@chatbotx.io/database/schema", () => ({
@@ -88,6 +97,10 @@ const { workspaceSupportAccessService, SUPPORT_ACCESS_WINDOW_DAYS } =
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.transaction.mockImplementation(
+    async (fn: (tx: unknown) => Promise<unknown>) =>
+      await fn({ update: mocks.update }),
+  )
   mocks.updateReturning.mockResolvedValue([{ id: "workspace-1" }])
 })
 
@@ -168,31 +181,120 @@ describe("disable", () => {
   })
 })
 
+describe.each([
+  [
+    "enable",
+    (id: string) =>
+      workspaceSupportAccessService.enable({
+        workspaceId: id,
+        actorUserId: "owner-1",
+      }),
+  ],
+  [
+    "disable",
+    (id: string) =>
+      workspaceSupportAccessService.disable({
+        workspaceId: id,
+        actorUserId: "owner-1",
+      }),
+  ],
+])("%s and the links a support session issued", (_name, run) => {
+  test("turns them off in the same transaction, after the window is written", async () => {
+    await run("workspace-1")
+
+    expect(mocks.revokeSupportLinks).toHaveBeenCalledWith(
+      { workspaceId: "workspace-1" },
+      { update: mocks.update },
+    )
+    expect(mocks.updateSet.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.revokeSupportLinks.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("revokes nothing when the workspace does not exist", async () => {
+    mocks.updateReturning.mockResolvedValue([])
+
+    await expect(run("missing")).rejects.toThrow()
+    expect(mocks.revokeSupportLinks).not.toHaveBeenCalled()
+  })
+})
+
 describe("clearExpired", () => {
-  test("clears supportAccessUntil for workspaces whose window has passed and returns the count", async () => {
-    mocks.updateReturning.mockResolvedValue([
-      { id: "workspace-1" },
-      { id: "workspace-2" },
-    ])
+  /** Each `select` call returns the next batch of expired workspace ids. */
+  function mockExpiredBatches(...batches: { id: string }[][]) {
+    const limit = vi.fn()
+    for (const batch of batches) {
+      limit.mockResolvedValueOnce(batch)
+    }
+    limit.mockResolvedValue([])
+    const where = vi.fn(() => ({ limit }))
+    mocks.select.mockImplementation(() => ({
+      from: vi.fn(() => ({ where })),
+    }))
+    return { where, limit }
+  }
+
+  test("clears each expired window in its own transaction and returns the count", async () => {
+    mockExpiredBatches([{ id: "workspace-1" }, { id: "workspace-2" }])
 
     const result = await workspaceSupportAccessService.clearExpired()
 
+    expect(mocks.transaction).toHaveBeenCalledTimes(2)
     expect(mocks.updateSet).toHaveBeenCalledWith({ supportAccessUntil: null })
     expect(mocks.updateWhere).toHaveBeenCalledWith({
       and: [
-        { isNotNull: ["workspace.supportAccessUntil"] },
-        { lt: ["workspace.supportAccessUntil", expect.any(Date)] },
+        { eq: ["workspace.id", "workspace-2"] },
+        {
+          and: [
+            { isNotNull: ["workspace.supportAccessUntil"] },
+            { lt: ["workspace.supportAccessUntil", expect.any(Date)] },
+          ],
+        },
       ],
     })
     expect(result).toBe(2)
   })
 
-  test("returns 0 and does not audit or invalidate cache when nothing is expired", async () => {
+  test("turns off, in the same transaction, the links a support session issued in each workspace whose window ended", async () => {
+    mockExpiredBatches([{ id: "workspace-1" }, { id: "workspace-2" }])
+
+    await workspaceSupportAccessService.clearExpired()
+
+    expect(mocks.revokeSupportLinks).toHaveBeenCalledTimes(2)
+    expect(mocks.revokeSupportLinks).toHaveBeenCalledWith(
+      { workspaceId: "workspace-2" },
+      { update: mocks.update },
+    )
+  })
+
+  test("skips the revoke when the window changed before its transaction cleared it", async () => {
+    mockExpiredBatches([{ id: "workspace-1" }])
     mocks.updateReturning.mockResolvedValue([])
 
     const result = await workspaceSupportAccessService.clearExpired()
 
     expect(result).toBe(0)
+    expect(mocks.revokeSupportLinks).not.toHaveBeenCalled()
+  })
+
+  test("reads the backlog in bounded batches until one comes back short", async () => {
+    const full = Array.from({ length: 100 }, (_, i) => ({ id: `w-${i}` }))
+    const { limit } = mockExpiredBatches(full, [{ id: "w-last" }])
+
+    const result = await workspaceSupportAccessService.clearExpired()
+
+    expect(limit).toHaveBeenCalledTimes(2)
+    expect(limit).toHaveBeenCalledWith(100)
+    expect(result).toBe(101)
+  })
+
+  test("returns 0 and does not audit or invalidate cache when nothing is expired", async () => {
+    mockExpiredBatches()
+
+    const result = await workspaceSupportAccessService.clearExpired()
+
+    expect(result).toBe(0)
+    expect(mocks.transaction).not.toHaveBeenCalled()
     expect(mocks.invalidateCacheByTags).not.toHaveBeenCalled()
     expect(mocks.dispatchAuditRecord).not.toHaveBeenCalled()
   })
