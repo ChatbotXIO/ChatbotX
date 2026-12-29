@@ -134,6 +134,15 @@ vi.mock("@/features/broadcasts/components/broadcast-send-limit-fields", () => ({
 vi.mock("@/features/broadcasts/components/broadcast-template-targets", () => ({
   BroadcastTemplateTargets: () => null,
 }))
+// The content set rows need the template store and are covered by their own suites.
+vi.mock("@/features/broadcasts/components/content-set-rows-controller", () => ({
+  ContentSetRowsProvider: ({ children }: { children: React.ReactNode }) =>
+    children,
+}))
+vi.mock(
+  "@/features/broadcasts/components/messenger-content-set-row-picker",
+  () => ({ MessengerContentSetRowPicker: () => null }),
+)
 
 vi.mock("@/features/broadcasts/components/broadcast-confirm-dialog", () => ({
   BroadcastConfirmDialog: ({ open }: { open: boolean }) =>

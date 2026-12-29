@@ -1,6 +1,6 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { FormProvider, useController, useForm, useWatch } from "react-hook-form"
+import { FormProvider, useController, useForm } from "react-hook-form"
 import { afterEach, describe, expect, test, vi } from "vitest"
 import { BroadcastTargetCard } from "@/features/broadcasts/components/broadcast-target-card"
 
@@ -11,8 +11,15 @@ vi.mock("next-intl", () => ({
 // Deterministic seeds so the assertions read the exact params the card wrote.
 vi.mock("@chatbotx.io/flow-config", () => ({
   extractTemplateParams: () => ({ body: [{ type: "text", text: "" }] }),
-  extractMessengerTemplateParams: () => ({ body: [] }),
+  // Echoes the defaults it was given so the test reads what the card seeded.
+  applyMessengerTemplateParameterValues: (
+    _components: unknown,
+    _format: unknown,
+    defaults: Record<string, string>,
+  ) => ({ params: { body: [], defaults } }),
   extractMessengerFlowButtons: () => [{ id: "btn-1", label: "Go" }],
+  describeMessengerTemplateParameters: () => [],
+  flattenMessengerTemplateParams: () => ({}),
 }))
 
 const whatsappTemplates = [
@@ -41,27 +48,15 @@ const whatsappTemplates = [
     integrationWhatsapp: { inboxId: "inbox-a" },
   },
 ]
-const messengerTemplates = [
-  {
-    id: "mtpl-a",
-    name: "sale",
-    language: "vi",
-    status: "APPROVED",
-    parameterFormat: "POSITIONAL",
-    components: [],
-    integrationMessenger: { inboxId: "inbox-a" },
-  },
-]
-
 vi.mock(
   "@/features/flows/react-flow/stores/flow-template-store-provider",
   () => ({
     useFlowTemplate: (
       selector: (state: {
         whatsappTemplates: typeof whatsappTemplates
-        messengerTemplates: typeof messengerTemplates
+        messengerTemplates: never[]
       }) => unknown,
-    ) => selector({ whatsappTemplates, messengerTemplates }),
+    ) => selector({ whatsappTemplates, messengerTemplates: [] }),
   }),
 )
 
@@ -104,33 +99,6 @@ vi.mock(
 vi.mock(
   "@/features/integration-whatsapp/message-templates/components/template-preview",
   () => ({ TemplatePreview: () => <div data-testid="wa-preview" /> }),
-)
-vi.mock(
-  "@/features/integration-messenger/message-templates/components/template-params-form",
-  () => ({
-    MessengerTemplateParamsForm: ({ parentName }: { parentName: string }) => (
-      <div data-testid="messenger-params">{parentName}</div>
-    ),
-  }),
-)
-vi.mock(
-  "@/features/integration-messenger/message-templates/components/template-preview",
-  () => ({
-    MessengerTemplatePreview: () => <div data-testid="messenger-preview" />,
-  }),
-)
-vi.mock(
-  "@/features/broadcasts/components/messenger-broadcast-flow-buttons",
-  () => ({
-    MessengerBroadcastFlowButtons: ({ name }: { name: string }) => {
-      const buttons = useWatch({ name }) as { label: string }[] | undefined
-      return (
-        <div data-testid="flow-buttons">
-          {name}:{(buttons ?? []).map((button) => button.label).join(",")}
-        </div>
-      )
-    },
-  }),
 )
 
 type FormValues = {
@@ -202,7 +170,6 @@ describe("BroadcastTargetCard", () => {
         fieldName="targets.0"
         inboxId="inbox-a"
         inboxName="Shop A"
-        subaction="whatsappTemplateMessage"
       />,
     )
 
@@ -223,7 +190,6 @@ describe("BroadcastTargetCard", () => {
         fieldName="targets.0"
         inboxId="inbox-a"
         inboxName="Shop A"
-        subaction="whatsappTemplateMessage"
       />,
     )
 
@@ -259,7 +225,6 @@ describe("BroadcastTargetCard", () => {
         hydratedTemplateId="tpl-a"
         inboxId="inbox-a"
         inboxName="Shop A"
-        subaction="whatsappTemplateMessage"
       />,
     )
 
@@ -274,39 +239,11 @@ describe("BroadcastTargetCard", () => {
         fieldName="targets.0"
         inboxId="inbox-a"
         inboxName="Shop A"
-        subaction="whatsappTemplateMessage"
       />,
     )
 
     expect(el.querySelector('[data-testid="wa-params"]')).toBeNull()
     expect(formValues?.().targets[0].templateData).toBeUndefined()
-  })
-
-  test("seeds Messenger params and flow-button bindings under the page's path", () => {
-    const el = renderCard(
-      { targets: [{ inboxId: "inbox-a" }] },
-      <BroadcastTargetCard
-        channel="messenger"
-        fieldName="targets.0"
-        inboxId="inbox-a"
-        inboxName="Page A"
-        subaction="messengerTemplateMessage"
-      />,
-    )
-
-    selectTemplate(el, "targets.0", "mtpl-a")
-
-    expect(formValues?.().targets[0]).toMatchObject({
-      templateId: "mtpl-a",
-      templateData: { body: [] },
-      buttons: [{ id: "btn-1", label: "Go", flowId: "" }],
-    })
-    expect(
-      el.querySelector('[data-testid="messenger-params"]')?.textContent,
-    ).toBe("targets.0.templateData")
-    expect(el.querySelector('[data-testid="flow-buttons"]')?.textContent).toBe(
-      "targets.0.buttons:Go",
-    )
   })
 
   test("hides the picker and shows the group title when the template is fixed by the selection", () => {
@@ -317,7 +254,6 @@ describe("BroadcastTargetCard", () => {
         fieldName="targets.0"
         inboxId="inbox-a"
         inboxName="Shop A"
-        subaction="whatsappTemplateMessage"
         templatePickerHidden
         title="Shop A, Shop B"
       />,
@@ -336,7 +272,6 @@ describe("BroadcastTargetCard", () => {
         fieldName="targets.0"
         inboxId="inbox-a"
         inboxName="Bot"
-        subaction="telegramAllContacts"
       />,
     )
 

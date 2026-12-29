@@ -33,6 +33,7 @@ import {
   CopyIcon,
   EllipsisVerticalIcon,
   EyeIcon,
+  PencilIcon,
   Trash2Icon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -43,6 +44,8 @@ import { toast } from "sonner"
 import { deleteMessengerMessageTemplateAction } from "./actions/delete-message-template"
 import { CloneMessageTemplateDialog } from "./clone-message-template-dialog"
 import { MessengerTemplatePreview } from "./components/template-preview"
+import { EditMessageTemplateDialog } from "./edit-message-template-dialog"
+import { canEditMessengerTemplate } from "./lib/template-form-values"
 import { MessengerMessageTemplatesTableToolbarActions } from "./message-templates-table-toolbar-actions"
 import type { MessengerMessageTemplateResource } from "./schema/resource"
 
@@ -317,6 +320,8 @@ export function MessengerMessageTemplatesTable({
     useState<MessengerMessageTemplateResource | null>(null)
   const [deleteTarget, setDeleteTarget] =
     useState<MessengerMessageTemplateResource | null>(null)
+  const [editTarget, setEditTarget] =
+    useState<MessengerMessageTemplateResource | null>(null)
 
   const columns = useMemo<ColumnDef<MessengerMessageTemplateResource>[]>(
     () => [
@@ -397,6 +402,12 @@ export function MessengerMessageTemplatesTable({
                   {t("actions.clone")}
                 </DropdownMenuItem>
               )}
+              {canEditMessengerTemplate(row.original) && (
+                <DropdownMenuItem onClick={() => setEditTarget(row.original)}>
+                  <PencilIcon />
+                  {t("actions.edit")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => setViewTarget(row.original)}>
                 <EyeIcon />
                 {t("actions.view")}
@@ -449,6 +460,11 @@ export function MessengerMessageTemplatesTable({
         key={cloneTarget?.id ?? ""}
         onClose={() => setCloneTarget(null)}
         sourceIntegrationMessengerId={integrationMessenger.id}
+        workspaceId={integrationMessenger.workspaceId}
+      />
+      <EditMessageTemplateDialog
+        onClose={() => setEditTarget(null)}
+        template={editTarget}
         workspaceId={integrationMessenger.workspaceId}
       />
       <ViewTemplateDialog

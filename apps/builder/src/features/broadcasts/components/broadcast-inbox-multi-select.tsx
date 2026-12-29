@@ -2,11 +2,10 @@
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { MultiSelectField } from "@chatbotx.io/ui/components/form/multi-select-field"
-import { inboxStatuses } from "@chatbotx.io/utils/conversation"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
-import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
 import { resolveBroadcastInboxLabelKey } from "../lib/broadcast-inbox-label"
+import { useConnectedInboxes } from "../lib/use-connected-inboxes"
 
 type BroadcastInboxMultiSelectProps = {
   channel: ChannelType
@@ -20,18 +19,11 @@ export function BroadcastInboxMultiSelect({
   name = "inboxIds",
 }: BroadcastInboxMultiSelectProps) {
   const t = useTranslations()
-  const inboxes = useInboxList()
+  const connected = useConnectedInboxes(channel)
 
   const options = useMemo(
-    () =>
-      inboxes
-        .filter(
-          (inbox) =>
-            inbox.channel === channel &&
-            inbox.status === inboxStatuses.enum.connected,
-        )
-        .map((inbox) => ({ label: inbox.name, value: inbox.id })),
-    [inboxes, channel],
+    () => connected.map((inbox) => ({ label: inbox.name, value: inbox.id })),
+    [connected],
   )
 
   return (

@@ -5989,6 +5989,7 @@
         "textAndImage": "Metin + Görsel",
         "image": "Görsel",
         "imageHint": "PNG, JPG veya GIF. Görsel, gönderimden önce yüklenir.",
+        "imageKept": "The image will be kept",
         "noImageSelected": "Görsel seçilmedi",
         "body": "Gövde",
         "buttons": "Butonlar",
@@ -6000,6 +6001,10 @@
         "openMiniApp": "Mini Uygulamayı aç",
         "callPhoneNumber": "Telefon Numarasını Ara",
         "postback": "Buton"
+      },
+      "edit": {
+        "warningTitle": "Editing sends this template back to Meta for review",
+        "warning": "Meta reviews the edited template again, so it cannot be used until it is approved. Values saved in content sets for fields you remove are dropped. If you renumber the variables, the saved values keep their old numbers, so check the content sets after editing. Name and language cannot be changed."
       },
       "clone": {
         "title": "Mesaj Şablonunu Klonla",
@@ -6015,6 +6020,157 @@
           "pendingTitle": "Meta incelemesi bekleniyor",
           "close": "Kapat"
         }
+      },
+      "contentSets": {
+        "title": "Content sets for templates",
+        "description": "Enter it once and ChatbotX fills it in when you pick the template for a broadcast. You can still edit it before sending. Keep several sets of content per template (for example a Tết set and a Mid-Autumn set) and apply them to one Page or to several Pages that have the same template.",
+        "searchLabel": "Search templates",
+        "searchPlaceholder": "Search by template name or content",
+        "filters": {
+          "all": "All",
+          "none": "Not filled",
+          "partial": "Some Pages missing",
+          "full": "Fully filled"
+        },
+        "coverage": "{filled}/{total} Pages",
+        "coverageNone": "Not filled",
+        "mixedBadge": "Some Pages use their own content",
+        "otherVersions": "Other version exists",
+        "noFields": "This template has nothing to fill",
+        "footnote": "Only templates on this Page are listed. A Page connected later has no content sets yet: open the template and add that Page.",
+        "empty": "This Page has no message templates yet. Create a template or pull them from Meta in the template list.",
+        "emptyAction": "Go to the template list",
+        "noMatch": "No template matches the filter.",
+        "clearFilters": "Clear filters",
+        "listError": "The templates could not be loaded.",
+        "retry": "Try again",
+        "paginationLabel": "Pages of templates",
+        "previous": "Previous",
+        "next": "Next",
+        "kicker": "Content sets · {language} · {count, plural, one {# field} other {# fields}} · on {pages, plural, one {# Page} other {# Pages}}",
+        "setsLabel": "Content sets",
+        "setsTitle": "Content sets",
+        "addSet": "Add a content set",
+        "newSet": "New set",
+        "setsHint": "Sets with the same name on different Pages are one set. When you send a broadcast, choose a set and every Page that has it uses it. The default set is picked for you.",
+        "defaultBadge": "Default",
+        "setCoverage": "On {pages}/{total} Pages",
+        "defaultSetName": "Default",
+        "setName": "Set name",
+        "makeDefault": "Use as the default set",
+        "defaultLocked": "This is the default set on a selected Page that has other sets. Make another set the default to change this.",
+        "setNameTaken": "Another set of this template already has this name.",
+        "needsAValue": "Fill in at least one field to save this set.",
+        "contentTitle": "1. Name it and fill in the content",
+        "fieldHint": "Customer details (name, phone...) change for each recipient. A field left empty has to be filled in when you send.",
+        "previewTitle": "Preview",
+        "previewNote": "Variables such as '{{first_name}}' are replaced for each recipient when the message is sent.",
+        "scopeTitle": "2. Apply to",
+        "scope": {
+          "one": "This Page only",
+          "many": "Choose Pages",
+          "manySub": "{count, plural, one {# Page has} other {# Pages have}} this template"
+        },
+        "pages": {
+          "selectAll": "Select all matching Pages ({count})",
+          "search": "Search Pages",
+          "thisPage": "(this Page)",
+          "noMatch": "No Page found.",
+          "differentFields": "This Page's template needs different fields from the one being edited",
+          "lacksSet": "This Page has no set “{name}” to rename",
+          "shared": "Shared content",
+          "customIcon": "Has its own content",
+          "editCustom": "Set its own content for this Page",
+          "editOwn": "Edit its own content",
+          "collapse": "Collapse",
+          "useShared": "Use the shared content",
+          "resetAll": "Reset all to shared",
+          "customPanel": "Own content of {page}",
+          "customEmpty": "{count, plural, one {# Page has} other {# Pages have}} empty own content: fill at least one field or use the shared content",
+          "filterGroup": "Filter Pages",
+          "columnPage": "Page",
+          "columnContent": "Content",
+          "columnStatus": "Status",
+          "columnActions": "Actions",
+          "filters": {
+            "all": "All · {count}",
+            "shared": "Shared · {count}",
+            "custom": "Own content · {count}",
+            "incompatible": "Not applicable · {count}"
+          }
+        },
+        "tags": {
+          "fill": "Will be filled",
+          "update": "Will update",
+          "replaceSeparateEdits": "Will replace separate edits",
+          "unchanged": "No change",
+          "incompatible": "Cannot apply",
+          "becomesDefault": "Becomes the default set",
+          "custom": "Own content",
+          "pending": "Pending review"
+        },
+        "summary": {
+          "one": "Saving for Page {page} only",
+          "many": "Saving for {count} Pages · {shared} shared · {custom} with their own content"
+        },
+        "saveMany": "Save for {count} Pages",
+        "saved": "Saved on {count, plural, one {# Page} other {# Pages}}",
+        "deleted": "Set deleted",
+        "deleteFailed": "The set could not be deleted.",
+        "deleteSet": "Delete set “{name}”…",
+        "delete": {
+          "title": "Delete the set “{name}”?",
+          "description": "Broadcasts already created are not changed. New broadcasts will no longer be able to choose this set.",
+          "scope": "Where to delete",
+          "all": "All {count, plural, one {# Page that has} other {# Pages that have}} this set",
+          "irreversible": "This cannot be undone.",
+          "confirmOne": "Delete the set on this Page",
+          "confirmAll": "Delete the set on {count, plural, one {# Page} other {# Pages}}",
+          "notHere": "{page} does not have this set"
+        },
+        "loadError": "The list of Pages could not be loaded. Saving is disabled so it is not saved on the wrong Pages.",
+        "discard": {
+          "title": "Discard unsaved changes?",
+          "description": "The changes to this set have not been saved.",
+          "keep": "Keep editing",
+          "confirm": "Discard changes"
+        },
+        "broadcast": {
+          "autoFilled": "Auto filled",
+          "edited": "Edited by hand",
+          "remaining": "{count, plural, one {# field left to fill} other {# fields left to fill}}",
+          "restore": "Restore the auto fill content",
+          "setMissing": "This template has no such set: its default set was used",
+          "pickerLabel": "Content set for all Pages",
+          "moveUp": "Move {name} up (an earlier choice is replaced by a later one)",
+          "moveDown": "Move {name} down",
+          "usagePages": "{count, plural, one {# Page} other {# Pages}}",
+          "cardLabel": "Set",
+          "cardDefault": "Default set",
+          "replaceEdited": {
+            "title": "Replace the content edited by hand on {count, plural, one {# Page} other {# Pages}}?",
+            "description": "This change fills these Pages again or removes them, and replaces what you typed.",
+            "confirm": "Replace"
+          },
+          "rowPlaceholder": "Choose a template and set to add Pages",
+          "rowUnavailable": "No longer available",
+          "removeRow": "Remove {name} and the Pages only it added",
+          "restoreAll": "{count, plural, one {Restore # Page edited by hand} other {Restore # Pages edited by hand}}"
+        },
+        "columns": {
+          "template": "Template",
+          "content": "Content",
+          "pages": "Pages",
+          "sets": "Content sets",
+          "filled": "Auto filled",
+          "actions": "Actions"
+        },
+        "fillAction": "Edit content sets for {name}"
+      },
+      "subTabs": {
+        "label": "Message templates",
+        "templates": "Template list",
+        "contentSets": "Content sets"
       }
     },
     "tagSync": {

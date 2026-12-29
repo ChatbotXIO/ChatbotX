@@ -249,7 +249,7 @@ export const broadcastsPublicRouter = {
       path: "/v1/broadcasts",
       summary: "Create broadcast",
       description:
-        "Starts a broadcast as a draft or scheduled send for the supplied audience. Set `schedulesType: recurring` with a `recurrence` rule to repeat it daily, weekly or monthly; check the rule first with `broadcasts.previewRecurrence`. For a template broadcast, fill the template with `templateParams` (keys from the template's `parameters`) instead of building `templateData`. Use `broadcasts.list` to avoid duplicates, then use `broadcasts.schedule` to control its send time.",
+        "Starts a broadcast as a draft or scheduled send for the supplied audience. Set `schedulesType: recurring` with a `recurrence` rule to repeat it daily, weekly or monthly; check the rule first with `broadcasts.previewRecurrence`. For a template broadcast, fill the template with `templateParams` (keys from the template's `parameters`; a key you leave out comes from its content set) instead of building `templateData`. For a Messenger template, you can instead choose content sets with `contentSets` (`[{templateName, language, setName}]`, names from `messengerTemplates.list`): the Pages that have each template with that set are derived and filled for you; see the field description for how it combines with `targets`. Use `broadcasts.list` to avoid duplicates, then use `broadcasts.schedule` to control its send time.",
       successStatus: 201,
       tags: ["Broadcasts"],
     })

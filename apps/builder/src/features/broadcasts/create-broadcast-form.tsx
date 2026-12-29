@@ -62,6 +62,8 @@ import { BroadcastFlowTypeSelector } from "./components/broadcast-flow-type-sele
 import { BroadcastInboxMultiSelect } from "./components/broadcast-inbox-multi-select"
 import { BroadcastSendLimitFields } from "./components/broadcast-send-limit-fields"
 import { BroadcastTemplateTargets } from "./components/broadcast-template-targets"
+import { ContentSetRowsProvider } from "./components/content-set-rows-controller"
+import { MessengerContentSetRowPicker } from "./components/messenger-content-set-row-picker"
 import {
   getBroadcastExcludedFilterFields,
   getBroadcastRestrictedFilterFields,
@@ -71,16 +73,13 @@ import {
   resolveReceiversCountLabelKey,
   resolveWindowedReceiversCount,
 } from "./lib/broadcast-send-limit"
-import {
-  hasSameTargetReferences,
-  resolveAudienceInboxIds,
-  syncTargetsWithInboxIds,
-} from "./lib/broadcast-targets"
+import { resolveAudienceInboxIds } from "./lib/broadcast-targets"
 import {
   buildCreateBroadcastDefaultValues,
   type EditBroadcastDraft,
 } from "./lib/create-broadcast-defaults"
 import { buildBroadcastScheduleTypeOptions } from "./lib/schedule-type-options"
+import { useSyncTargetsWithInboxIds } from "./lib/use-sync-targets-with-inbox-ids"
 
 type BroadcastConfig = {
   value: ChannelType
@@ -512,22 +511,16 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
 
   const isTemplateSubaction = isTemplateBroadcastSubaction(props.subaction)
   const sendsTemplate = watchedTemplateType === broadcastFlowTypes.enum.template
+  // Content set rows exist only for a Messenger template broadcast.
+  const usesContentSetRows =
+    isTemplateSubaction &&
+    sendsTemplate &&
+    props.subaction === broadcastSubactions.enum.messengerTemplateMessage
 
-  // `targets` mirrors the page multi-select: keyed by value so the effect
-  // only runs when the selection changes, not on every render.
-  const inboxIdsKey = watchedInboxIds.join(",")
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `inboxIdsKey` stands in for `watchedInboxIds` by value
-  useEffect(() => {
-    if (!isTemplateSubaction) {
-      return
-    }
-    const currentTargets = (getValues("targets") ??
-      []) as BroadcastTargetRequest[]
-    const synced = syncTargetsWithInboxIds(currentTargets, watchedInboxIds)
-    if (!hasSameTargetReferences(currentTargets, synced)) {
-      setValue("targets", synced, { shouldValidate: true })
-    }
-  }, [inboxIdsKey, isTemplateSubaction, getValues, setValue])
+  useSyncTargetsWithInboxIds({
+    enabled: isTemplateSubaction,
+    inboxIds: watchedInboxIds,
+  })
 
   const audienceInboxIds = useMemo(
     () =>
@@ -664,215 +657,226 @@ function CreateBroadcastChooseFlow(props: CreateBroadcastChooseFlowProps) {
   }, [fetchReceiversCount, receiversCountParams, receiversCountQueryKey])
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <Card>
-        <CardContent className="flex px-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <InboxIcon channel={props.channel} label={subactionInfo.name} />
-            {subactionInfo.description && (
-              <span className="text-gray-500 text-sm">
-                {subactionInfo.description}
-              </span>
+    <ContentSetRowsProvider
+      enabled={usesContentSetRows}
+      hydratedTargets={props.hydrated?.targets}
+    >
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <Card>
+          <CardContent className="flex px-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <InboxIcon channel={props.channel} label={subactionInfo.name} />
+              {subactionInfo.description && (
+                <span className="text-gray-500 text-sm">
+                  {subactionInfo.description}
+                </span>
+              )}
+            </div>
+
+            <Button
+              className="rounded-full"
+              onClick={handleRemoveInbox}
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <XIcon />
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex flex-col gap-6">
+            <BroadcastFlowTypeSelector subaction={props.subaction} />
+
+            {usesContentSetRows && <MessengerContentSetRowPicker />}
+
+            {isTemplateSubaction && (
+              <BroadcastInboxMultiSelect channel={props.channel} />
             )}
-          </div>
 
-          <Button
-            className="rounded-full"
-            onClick={handleRemoveInbox}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <XIcon />
-          </Button>
-        </CardContent>
-      </Card>
+            {isTemplateSubaction && !sendsTemplate && (
+              <BroadcastFlowTargets
+                channel={props.channel}
+                flows={props.flows}
+              />
+            )}
 
-      <Card>
-        <CardContent className="flex flex-col gap-6">
-          <BroadcastFlowTypeSelector subaction={props.subaction} />
+            {!(isTemplateSubaction || sendsTemplate) && (
+              <ComboboxField
+                emptyText={t("actions.noRecordFound")}
+                key="flowId"
+                label={t("fields.flowId.label")}
+                name="flowId"
+                options={props.flows.map((flow) => ({
+                  label: flow.name,
+                  value: flow.id,
+                }))}
+                placeholder={t("actions.pleaseSelect")}
+                required={true}
+              />
+            )}
+          </CardContent>
+        </Card>
 
-          {isTemplateSubaction && (
-            <BroadcastInboxMultiSelect channel={props.channel} />
-          )}
-
-          {isTemplateSubaction && !sendsTemplate && (
-            <BroadcastFlowTargets channel={props.channel} flows={props.flows} />
-          )}
-
-          {!(isTemplateSubaction || sendsTemplate) && (
-            <ComboboxField
-              emptyText={t("actions.noRecordFound")}
-              key="flowId"
-              label={t("fields.flowId.label")}
-              name="flowId"
-              options={props.flows.map((flow) => ({
-                label: flow.name,
-                value: flow.id,
-              }))}
-              placeholder={t("actions.pleaseSelect")}
-              required={true}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      {isTemplateSubaction && sendsTemplate && (
-        <BroadcastTemplateTargets
-          channel={props.channel}
-          hydratedTargets={props.hydrated?.targets}
-          subaction={props.subaction}
-        />
-      )}
-
-      <Card>
-        <CardContent className="flex flex-col gap-6">
-          <SelectField
-            defaultValue="now"
-            label={t("fields.schedule.label")}
-            name="schedulesType"
-            options={schedulesOptions}
-            required
-            triggerValueChange={(value) =>
-              handleScheduleTypeChange(value as BroadcastScheduleType)
-            }
-          />
-
-          {watchedSchedulesType === "future" && (
-            <DateTimePickerField
-              disabled={{
-                before: new Date(),
-              }}
-              displayFormat={{ hour24: "yyyy-MM-dd HH:mm" }}
-              granularity="minute"
-              label={t("fields.chooseTime.label")}
-              name="schedulesAt"
-              required
-              // ISO, never a bare "yyyy-MM-dd HH:mm:ss" wall-clock string: the
-              // picked time is a wall-clock time in the OPERATOR's zone, and
-              // only an ISO instant carries that offset to the server. A bare
-              // string is re-read with `new Date(...)` in the server's own zone
-              // (UTC in production), which silently shifts the send time.
-              saveFormat="iso"
-              value={defaultDateTime}
-            />
-          )}
-
-          {watchedSchedulesType === "recurring" && (
-            <RecurrenceRuleFields
-              occurrenceCount={props.hydrated?.recurrenceOccurrenceCount}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="flex flex-col gap-6">
-          <ContactFilter
-            excludeFields={excludeFields}
-            inboxChannel={props.channel}
-            lockedFields={props.lockedFields}
-            parentName="contactFilter"
-          />
-
-          {props.hasLockedConditions && (
-            <p className="text-destructive text-sm" role="alert">
-              {t("broadcasts.restrictedFilterNote")}
-            </p>
-          )}
-
-          <Separator />
-
-          <BroadcastSendLimitFields planPolicy={props.planPolicy} />
-        </CardContent>
-      </Card>
-
-      <div className="flex items-center justify-between">
-        <Button
-          className="h-auto px-0 text-gray-500 text-sm"
-          disabled={
-            props.hasLockedConditions ||
-            isReceiversCountLoading ||
-            !(windowedReceivers.count || windowedReceivers.capped)
-          }
-          onClick={() => setAudiencePreviewOpen(true)}
-          type="button"
-          variant="link"
-        >
-          {props.hasLockedConditions && t("broadcasts.receiversUnavailable")}
-          {!props.hasLockedConditions &&
-            (isReceiversCountLoading ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Loader2Icon className="size-3 animate-spin" />
-                {t("broadcasts.receiversLoading")}
-              </span>
-            ) : (
-              t(resolveReceiversCountLabelKey(windowedReceivers), {
-                count: windowedReceivers.count,
-              })
-            ))}
-        </Button>
-        <div className="flex justify-end gap-2">
-          <Button onClick={handleCancel} type="button" variant="outline">
-            {t("actions.cancel")}
-          </Button>
-
-          <Button
-            disabled={
-              !formState.isValid ||
-              formState.isSubmitting ||
-              props.hasLockedConditions
-            }
-            onClick={() => props.onSaveAsDraft()}
-            type="button"
-            variant="secondary"
-          >
-            {t("actions.saveAsDraft")}
-          </Button>
-
-          <Button
-            disabled={
-              !formState.isValid ||
-              formState.isSubmitting ||
-              props.hasLockedConditions
-            }
-            onClick={() => {
-              setValue("saveAsDraft", false, { shouldDirty: false })
-              props.onConfirmOpenChange(true)
-            }}
-            type="button"
-          >
-            {formState.isSubmitting && <Loader2Icon className="animate-spin" />}
-            {t("actions.confirm")}
-          </Button>
-
-          <BroadcastConfirmDialog
-            count={windowedReceivers.count}
-            countCapped={windowedReceivers.capped}
-            isReceiversCountLoading={isReceiversCountLoading}
-            isSubmitting={formState.isSubmitting}
-            isValid={formState.isValid}
-            onOpenChange={props.onConfirmOpenChange}
-            onPreviewReceivers={() => setAudiencePreviewOpen(true)}
-            open={props.confirmOpen}
-          />
-          <BroadcastAudiencePreviewDialog
-            audienceRangeEnd={watchedAudienceRangeEnd}
-            audienceRangeStart={watchedAudienceRangeStart}
+        {isTemplateSubaction && sendsTemplate && (
+          <BroadcastTemplateTargets
             channel={props.channel}
-            contactFilter={watchedContactFilter}
-            inboxIds={audienceInboxIds}
-            integrationMessengerId={watchedIntegrationMessengerId}
-            integrationWhatsappId={watchedIntegrationWhatsappId}
-            onOpenChange={setAudiencePreviewOpen}
-            open={audiencePreviewOpen}
-            subaction={props.subaction}
-            total={windowedReceivers.count}
-            totalCapped={windowedReceivers.capped}
-            workspaceId={workspaceId}
+            hydratedTargets={props.hydrated?.targets}
           />
+        )}
+
+        <Card>
+          <CardContent className="flex flex-col gap-6">
+            <SelectField
+              defaultValue="now"
+              label={t("fields.schedule.label")}
+              name="schedulesType"
+              options={schedulesOptions}
+              required
+              triggerValueChange={(value) =>
+                handleScheduleTypeChange(value as BroadcastScheduleType)
+              }
+            />
+
+            {watchedSchedulesType === "future" && (
+              <DateTimePickerField
+                disabled={{
+                  before: new Date(),
+                }}
+                displayFormat={{ hour24: "yyyy-MM-dd HH:mm" }}
+                granularity="minute"
+                label={t("fields.chooseTime.label")}
+                name="schedulesAt"
+                required
+                // ISO, never a bare "yyyy-MM-dd HH:mm:ss" wall-clock string: the
+                // picked time is a wall-clock time in the OPERATOR's zone, and
+                // only an ISO instant carries that offset to the server. A bare
+                // string is re-read with `new Date(...)` in the server's own zone
+                // (UTC in production), which silently shifts the send time.
+                saveFormat="iso"
+                value={defaultDateTime}
+              />
+            )}
+
+            {watchedSchedulesType === "recurring" && (
+              <RecurrenceRuleFields
+                occurrenceCount={props.hydrated?.recurrenceOccurrenceCount}
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex flex-col gap-6">
+            <ContactFilter
+              excludeFields={excludeFields}
+              inboxChannel={props.channel}
+              lockedFields={props.lockedFields}
+              parentName="contactFilter"
+            />
+
+            {props.hasLockedConditions && (
+              <p className="text-destructive text-sm" role="alert">
+                {t("broadcasts.restrictedFilterNote")}
+              </p>
+            )}
+
+            <Separator />
+
+            <BroadcastSendLimitFields planPolicy={props.planPolicy} />
+          </CardContent>
+        </Card>
+
+        <div className="flex items-center justify-between">
+          <Button
+            className="h-auto px-0 text-gray-500 text-sm"
+            disabled={
+              props.hasLockedConditions ||
+              isReceiversCountLoading ||
+              !(windowedReceivers.count || windowedReceivers.capped)
+            }
+            onClick={() => setAudiencePreviewOpen(true)}
+            type="button"
+            variant="link"
+          >
+            {props.hasLockedConditions && t("broadcasts.receiversUnavailable")}
+            {!props.hasLockedConditions &&
+              (isReceiversCountLoading ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Loader2Icon className="size-3 animate-spin" />
+                  {t("broadcasts.receiversLoading")}
+                </span>
+              ) : (
+                t(resolveReceiversCountLabelKey(windowedReceivers), {
+                  count: windowedReceivers.count,
+                })
+              ))}
+          </Button>
+          <div className="flex justify-end gap-2">
+            <Button onClick={handleCancel} type="button" variant="outline">
+              {t("actions.cancel")}
+            </Button>
+
+            <Button
+              disabled={
+                !formState.isValid ||
+                formState.isSubmitting ||
+                props.hasLockedConditions
+              }
+              onClick={() => props.onSaveAsDraft()}
+              type="button"
+              variant="secondary"
+            >
+              {t("actions.saveAsDraft")}
+            </Button>
+
+            <Button
+              disabled={
+                !formState.isValid ||
+                formState.isSubmitting ||
+                props.hasLockedConditions
+              }
+              onClick={() => {
+                setValue("saveAsDraft", false, { shouldDirty: false })
+                props.onConfirmOpenChange(true)
+              }}
+              type="button"
+            >
+              {formState.isSubmitting && (
+                <Loader2Icon className="animate-spin" />
+              )}
+              {t("actions.confirm")}
+            </Button>
+
+            <BroadcastConfirmDialog
+              count={windowedReceivers.count}
+              countCapped={windowedReceivers.capped}
+              isReceiversCountLoading={isReceiversCountLoading}
+              isSubmitting={formState.isSubmitting}
+              isValid={formState.isValid}
+              onOpenChange={props.onConfirmOpenChange}
+              onPreviewReceivers={() => setAudiencePreviewOpen(true)}
+              open={props.confirmOpen}
+            />
+            <BroadcastAudiencePreviewDialog
+              audienceRangeEnd={watchedAudienceRangeEnd}
+              audienceRangeStart={watchedAudienceRangeStart}
+              channel={props.channel}
+              contactFilter={watchedContactFilter}
+              inboxIds={audienceInboxIds}
+              integrationMessengerId={watchedIntegrationMessengerId}
+              integrationWhatsappId={watchedIntegrationWhatsappId}
+              onOpenChange={setAudiencePreviewOpen}
+              open={audiencePreviewOpen}
+              subaction={props.subaction}
+              total={windowedReceivers.count}
+              totalCapped={windowedReceivers.capped}
+              workspaceId={workspaceId}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </ContentSetRowsProvider>
   )
 }

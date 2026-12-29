@@ -9,6 +9,7 @@ const listCloneTargetsForUser = vi.fn()
 const assertPublicUrl = vi.fn((..._args: unknown[]) => Promise.resolve())
 const findByIdForIntegration = vi.fn()
 const findIdBySourceId = vi.fn()
+const copyContentSets = vi.fn()
 
 // Captures the handler the safe-action chain wraps so the action's
 // authorization can be exercised directly.
@@ -35,6 +36,7 @@ vi.mock("@chatbotx.io/business", () => ({
     findByIdForIntegration: (...args: unknown[]) =>
       findByIdForIntegration(...args),
     findIdBySourceId: (...args: unknown[]) => findIdBySourceId(...args),
+    copyContentSets: (...args: unknown[]) => copyContentSets(...args),
     syncFromMeta: vi.fn(),
   },
 }))
@@ -260,6 +262,90 @@ describe("cloneMessengerMessageTemplateAction authorization", () => {
       { channel: "Page im-owner" },
     ])
     expect(result.failed).toEqual([])
+  })
+
+  test("copies the whole collection of content sets onto each synced clone in one call", async () => {
+    findByIdForIntegration.mockResolvedValue({
+      ...sourceTemplate,
+      contentSets: [
+        { name: "Tết", isDefault: true, params: { "body.1": "Ann" } },
+        { name: "Khác", isDefault: false, params: { "body.1": "Bo" } },
+      ],
+    })
+    findIdBySourceId.mockReset().mockResolvedValue("tpl-clone")
+    copyContentSets.mockReset()
+    listCloneTargetsForUser.mockResolvedValue([target("im-a", "ws-source")])
+
+    await run(["im-a"])
+
+    expect(findIdBySourceId).toHaveBeenCalledWith({
+      integrationMessengerId: "im-a",
+      sourceId: "meta-new",
+    })
+    expect(copyContentSets).toHaveBeenCalledTimes(1)
+    expect(copyContentSets).toHaveBeenCalledWith({
+      workspaceId: "ws-source",
+      id: "tpl-clone",
+      sets: [
+        { name: "Tết", isDefault: true, params: { "body.1": "Ann" } },
+        { name: "Khác", isDefault: false, params: { "body.1": "Bo" } },
+      ],
+    })
+  })
+
+  test("does not copy content sets to a Page of another workspace", async () => {
+    findByIdForIntegration.mockResolvedValue({
+      ...sourceTemplate,
+      contentSets: [
+        {
+          name: "Tết",
+          isDefault: true,
+          params: { "body.1": "{{custom_field}}" },
+        },
+      ],
+    })
+    findIdBySourceId.mockReset().mockResolvedValue("tpl-clone")
+    copyContentSets.mockReset()
+    listCloneTargetsForUser.mockResolvedValue([target("im-other", "ws-other")])
+
+    const result = await run(["im-other"])
+
+    expect(copyContentSets).not.toHaveBeenCalled()
+    expect(result.succeeded).toEqual([{ channel: "Page im-other" }])
+  })
+
+  test("a failure while copying sets keeps the clone in succeeded", async () => {
+    findByIdForIntegration.mockResolvedValue({
+      ...sourceTemplate,
+      contentSets: [
+        { name: "Tết", isDefault: true, params: { "body.1": "Ann" } },
+      ],
+    })
+    findIdBySourceId.mockReset().mockResolvedValue("tpl-clone")
+    copyContentSets.mockReset().mockRejectedValue(new Error("db down"))
+    listCloneTargetsForUser.mockResolvedValue([target("im-a", "ws-source")])
+
+    const result = await run(["im-a"])
+
+    expect(result.succeeded).toEqual([{ channel: "Page im-a" }])
+    expect(result.failed).toEqual([])
+  })
+
+  test("a clone Meta has not listed yet gets no sets and does not fail", async () => {
+    findByIdForIntegration.mockResolvedValue({
+      ...sourceTemplate,
+      contentSets: [
+        { name: "Tết", isDefault: true, params: { "body.1": "Ann" } },
+      ],
+    })
+    findIdBySourceId.mockReset().mockResolvedValue(null)
+    copyContentSets.mockReset()
+    listCloneTargetsForUser.mockResolvedValue([target("im-a", "ws-source")])
+
+    const result = await run(["im-a"])
+
+    expect(copyContentSets).not.toHaveBeenCalled()
+    expect(result.succeeded).toEqual([{ channel: "Page im-a" }])
   })
 
   test("drops requested pages outside the user's admin workspaces", async () => {

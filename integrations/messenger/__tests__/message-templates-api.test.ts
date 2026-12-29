@@ -19,6 +19,7 @@ const {
   listPageMessageTemplates,
   createPageMessageTemplate,
   clonePageMessageTemplate,
+  updatePageMessageTemplate,
 } = await import("../src/apis/message-templates")
 const { facebookGraphClient } = await import("../src/lib/http-client")
 
@@ -375,5 +376,31 @@ describe("clonePageMessageTemplate", () => {
 
     const result = await clonePageMessageTemplate(AUTH, cloneData)
     expect(result).toEqual(serverResponse)
+  })
+})
+
+// ─── updatePageMessageTemplate ────────────────────────────────────────────────
+
+describe("updatePageMessageTemplate", () => {
+  beforeEach(() => {
+    mockPost.mockReset()
+  })
+
+  test("posts only the components to the template's own id with the Page token", async () => {
+    mockPost.mockResolvedValueOnce({ success: true })
+    const components = [{ type: "BODY", text: "Hi" }]
+
+    const result = await updatePageMessageTemplate(AUTH, "tmpl-9", {
+      components,
+    })
+
+    expect(mockPost).toHaveBeenCalledWith("v23.0/tmpl-9", {
+      headers: {
+        Authorization: "Bearer test-token-abc",
+        "Content-Type": "application/json",
+      },
+      json: { components },
+    })
+    expect(result).toEqual({ success: true })
   })
 })

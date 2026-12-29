@@ -1,9 +1,6 @@
 "use client"
 
-import type {
-  BroadcastSubaction,
-  ChannelType,
-} from "@chatbotx.io/database/partials"
+import type { ChannelType } from "@chatbotx.io/database/partials"
 import { useMemo } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { useInboxList } from "@/features/inboxes/provider/inbox-hook"
@@ -13,7 +10,6 @@ import { BroadcastTargetCard } from "./broadcast-target-card"
 
 type BroadcastTemplateTargetsProps = {
   channel: ChannelType
-  subaction: BroadcastSubaction
   /** Targets an edited draft was hydrated with (per page), if any. */
   hydratedTargets?: BroadcastTargetRequest[]
 }
@@ -26,7 +22,6 @@ type BroadcastTemplateTargetsProps = {
  */
 export function BroadcastTemplateTargets({
   channel,
-  subaction,
   hydratedTargets,
 }: BroadcastTemplateTargetsProps) {
   const { control } = useFormContext()
@@ -65,7 +60,6 @@ export function BroadcastTemplateTargets({
             inboxId={page.inboxId}
             inboxName={page.inboxName}
             key={page.inboxId}
-            subaction={subaction}
           />
         )
       })}

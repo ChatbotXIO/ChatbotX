@@ -1,12 +1,10 @@
 "use client"
 
-import type {
-  BroadcastSubaction,
-  ChannelType,
+import {
+  type ChannelType,
+  messengerParameterFormatOf,
 } from "@chatbotx.io/database/partials"
 import {
-  extractMessengerFlowButtons,
-  extractMessengerTemplateParams,
   extractTemplateParams,
   type MessengerTemplateComponent,
   type MessengerTemplateParams,
@@ -21,25 +19,40 @@ import {
   CardTitle,
 } from "@chatbotx.io/ui/components/ui/card"
 import { useTranslations } from "next-intl"
-import { type ComponentType, type ReactNode, useEffect, useMemo } from "react"
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react"
 import { useFormContext, useWatch } from "react-hook-form"
 import { useFlowTemplate } from "@/features/flows/react-flow/stores/flow-template-store-provider"
 import { MessengerTemplateParamsForm } from "@/features/integration-messenger/message-templates/components/template-params-form"
 import { MessengerTemplatePreview } from "@/features/integration-messenger/message-templates/components/template-preview"
+import {
+  type CardSetChoice,
+  describeBroadcastContentSet,
+  expectedSetOf,
+  shownSetOf,
+} from "@/features/integration-messenger/message-templates/lib/content-sets"
 import type { ListMessengerMessageTemplatesResponse } from "@/features/integration-messenger/message-templates/schema/query"
 import { TemplateParamsForm } from "@/features/integration-whatsapp/message-templates/components/template-params-form"
 import { TemplatePreview } from "@/features/integration-whatsapp/message-templates/components/template-preview"
 import type { ListWhatsappMessageTemplatesResponse } from "@/features/integration-whatsapp/message-templates/schema/query"
 import {
   buildTargetTemplateOptions,
+  SENDABLE_MESSENGER_TEMPLATE_STATUS,
+  SENDABLE_WHATSAPP_TEMPLATE_STATUS,
   type TargetTemplateOption,
 } from "../lib/broadcast-targets"
-import { resolveTemplateHydration } from "../lib/template-hydration"
 import type { BroadcastTargetRequest } from "../schema/action"
+import { useContentSetRows, useSeedRun } from "./content-set-rows-controller"
+import { ContentSetSelect } from "./content-set-select"
 import { MessengerBroadcastFlowButtons } from "./messenger-broadcast-flow-buttons"
+import { MessengerContentSetStatus } from "./messenger-content-set-status"
 
 type TargetTemplateFieldsProps = {
-  subaction: BroadcastSubaction
   /** Form path of this page's target, e.g. `targets.0`. */
   fieldName: string
   inboxId: string
@@ -52,9 +65,7 @@ type TargetTemplateFieldsProps = {
   title?: string
 }
 
-const APPROVED_TEMPLATE_STATUS = "APPROVED"
-
-type TemplateSeed = Pick<BroadcastTargetRequest, "templateData" | "buttons">
+type TemplateSeed = Pick<BroadcastTargetRequest, "templateData">
 
 /**
  * The page's template picker — the same control for every channel; only the
@@ -63,6 +74,8 @@ type TemplateSeed = Pick<BroadcastTargetRequest, "templateData" | "buttons">
  */
 function TargetTemplatePicker(props: {
   hidden?: boolean
+  /** Called with the template the user picked. */
+  onPick?: (templateId: string) => void
   label: string
   name: string
   options: TargetTemplateOption[]
@@ -79,7 +92,34 @@ function TargetTemplatePicker(props: {
       options={props.options}
       placeholder={t("actions.pleaseSelect")}
       required={true}
+      triggerValueChange={props.onPick}
     />
+  )
+}
+
+/**
+ * One page's card: its name on the left of the header and, when it has one, a
+ * status on the right (wrapping under the name on a narrow screen).
+ */
+function TargetCardShell({
+  title,
+  status,
+  children,
+}: {
+  title: string
+  status?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <CardTitle className="text-base">{title}</CardTitle>
+          {status}
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">{children}</CardContent>
+    </Card>
   )
 }
 
@@ -98,10 +138,10 @@ function TargetTemplatePreviewSection({ children }: { children: ReactNode }) {
 
 /**
  * Shared selection logic of a page's template picker: only this page's
- * templates are offered, and picking one seeds its params (a reopened
- * draft keeps the params it was saved with — see `resolveTemplateHydration`).
+ * approved templates are offered, and the card's template is looked up among
+ * them.
  */
-function useTargetTemplateSelection<
+function useTargetTemplateOptions<
   TTemplate extends {
     id: string
     name: string
@@ -112,21 +152,28 @@ function useTargetTemplateSelection<
   props: TargetTemplateFieldsProps & {
     templates: readonly TTemplate[]
     templateInboxId: (template: TTemplate) => string
-    seed: (template: TTemplate) => TemplateSeed
+    /** The only status of a template the channel can send. */
+    sendableStatus: string
   },
 ) {
-  const { fieldName, inboxId, inboxName, templates, templateInboxId } = props
-  const { control, setValue } = useFormContext()
+  const {
+    fieldName,
+    inboxId,
+    inboxName,
+    templates,
+    templateInboxId,
+    sendableStatus,
+  } = props
+  const { control } = useFormContext()
   const templateIdField = `${fieldName}.templateId`
   const watchedTemplateId = useWatch({ control, name: templateIdField }) as
     | string
     | undefined
-
   const options = useMemo(
     () =>
       buildTargetTemplateOptions(
         templates
-          .filter((template) => template.status === APPROVED_TEMPLATE_STATUS)
+          .filter((template) => template.status === sendableStatus)
           .map((template) => ({
             id: template.id,
             name: template.name,
@@ -135,7 +182,7 @@ function useTargetTemplateSelection<
           })),
         { inboxId, inboxName },
       ),
-    [templates, templateInboxId, inboxId, inboxName],
+    [templates, templateInboxId, inboxId, inboxName, sendableStatus],
   )
 
   const selectedTemplate = useMemo(
@@ -148,51 +195,7 @@ function useTargetTemplateSelection<
     [templates, templateInboxId, inboxId, watchedTemplateId],
   )
 
-  const { subaction, hydratedTemplateId, seed } = props
-  useEffect(() => {
-    const decision = resolveTemplateHydration({
-      subaction,
-      watchedTemplateId,
-      hydratedTemplateId,
-    })
-    if (decision === "skip" || templates.length === 0) {
-      return
-    }
-
-    // Seeding writes params programmatically; under `mode: "onChange"` the
-    // form's `isValid` only refreshes on a validated change, so the last write
-    // validates — otherwise the submit buttons could stay disabled on a stale
-    // validity (and a WhatsApp template's param rules would go unchecked).
-    if (!selectedTemplate) {
-      // A hydrated draft keeps its stored params even while its template is
-      // missing from the list — the list may simply not have loaded yet.
-      if (decision === "preserve") {
-        return
-      }
-      setValue(`${fieldName}.templateData`, undefined)
-      setValue(`${fieldName}.buttons`, [], { shouldValidate: true })
-      return
-    }
-
-    if (decision === "seed") {
-      const seeded = seed(selectedTemplate)
-      setValue(`${fieldName}.templateData`, seeded.templateData)
-      setValue(`${fieldName}.buttons`, seeded.buttons ?? [], {
-        shouldValidate: true,
-      })
-    }
-  }, [
-    subaction,
-    watchedTemplateId,
-    hydratedTemplateId,
-    templates.length,
-    selectedTemplate,
-    seed,
-    fieldName,
-    setValue,
-  ])
-
-  return { templateIdField, options, selectedTemplate }
+  return { templateIdField, watchedTemplateId, options, selectedTemplate }
 }
 
 const whatsappTemplateInboxId = (
@@ -210,21 +213,55 @@ const seedWhatsappTemplate = (
 function WhatsappTargetTemplateFields(props: TargetTemplateFieldsProps) {
   const t = useTranslations()
   const templates = useFlowTemplate((state) => state.whatsappTemplates)
-  const { control } = useFormContext()
-  const { templateIdField, options, selectedTemplate } =
-    useTargetTemplateSelection({
+  const { control, setValue } = useFormContext()
+  const { templateIdField, watchedTemplateId, options, selectedTemplate } =
+    useTargetTemplateOptions({
       ...props,
       templates,
       templateInboxId: whatsappTemplateInboxId,
-      seed: seedWhatsappTemplate,
+      sendableStatus: SENDABLE_WHATSAPP_TEMPLATE_STATUS,
     })
+  // The template the card's params belong to: the reopened draft's, then the
+  // one last seeded. A reopened draft keeps its stored params until another
+  // template is picked.
+  const heldTemplateId = useRef(props.hydratedTemplateId)
+  const { fieldName } = props
+  useEffect(() => {
+    if (!watchedTemplateId || templates.length === 0) {
+      return
+    }
+    if (!selectedTemplate) {
+      // A draft keeps its stored params while its template is missing from the
+      // list (it may not have loaded yet); any other card has none to keep.
+      if (heldTemplateId.current !== watchedTemplateId) {
+        heldTemplateId.current = undefined
+        setValue(`${fieldName}.templateData`, undefined)
+        setValue(`${fieldName}.buttons`, [], { shouldValidate: true })
+      }
+      return
+    }
+    if (selectedTemplate.id !== heldTemplateId.current) {
+      heldTemplateId.current = selectedTemplate.id
+      setValue(
+        `${fieldName}.templateData`,
+        seedWhatsappTemplate(selectedTemplate).templateData,
+      )
+      setValue(`${fieldName}.buttons`, [], { shouldValidate: true })
+    }
+  }, [
+    watchedTemplateId,
+    templates.length,
+    selectedTemplate,
+    fieldName,
+    setValue,
+  ])
   const templateData = useWatch({
     control,
     name: `${props.fieldName}.templateData`,
   }) as WaTemplateParams | undefined
 
   return (
-    <>
+    <TargetCardShell title={props.title ?? props.inboxName}>
       <TargetTemplatePicker
         hidden={props.templatePickerHidden}
         label={t("fields.templateId.label")}
@@ -249,7 +286,7 @@ function WhatsappTargetTemplateFields(props: TargetTemplateFieldsProps) {
           </TargetTemplatePreviewSection>
         </div>
       )}
-    </>
+    </TargetCardShell>
   )
 }
 
@@ -257,52 +294,122 @@ const messengerTemplateInboxId = (
   template: ListMessengerMessageTemplatesResponse[number],
 ) => template.integrationMessenger.inboxId
 
-const seedMessengerTemplate = (
-  template: ListMessengerMessageTemplatesResponse[number],
-): TemplateSeed => ({
-  templateData: extractMessengerTemplateParams(
-    template.components as MessengerTemplateComponent[],
-    template.parameterFormat as "POSITIONAL" | "NAMED",
-  ),
-  buttons: extractMessengerFlowButtons(
-    template.components as MessengerTemplateComponent[],
-  ).map((button) => ({ id: button.id, label: button.label, flowId: "" })),
-})
-
 function MessengerTargetTemplateFields(props: TargetTemplateFieldsProps) {
   const t = useTranslations()
   const templates = useFlowTemplate((state) => state.messengerTemplates)
-  const { control } = useFormContext()
-  const { templateIdField, options, selectedTemplate } =
-    useTargetTemplateSelection({
+  const { control, watch } = useFormContext()
+  const controller = useContentSetRows()
+  const seedRun = useSeedRun(props.inboxId)
+  const { templateIdField, watchedTemplateId, options, selectedTemplate } =
+    useTargetTemplateOptions({
       ...props,
       templates,
       templateInboxId: messengerTemplateInboxId,
-      seed: seedMessengerTemplate,
+      sendableStatus: SENDABLE_MESSENGER_TEMPLATE_STATUS,
     })
+  const cardChoice = useWatch({
+    control,
+    name: `${props.fieldName}.contentSet`,
+  }) as CardSetChoice | undefined
   const templateData = useWatch({
     control,
     name: `${props.fieldName}.templateData`,
   }) as MessengerTemplateParams | undefined
+  const expectedSet = expectedSetOf({
+    card: cardChoice,
+    row: controller.rowSetOf(props.inboxId, selectedTemplate?.id),
+  })
+  // A template without content sets shows no status: the card looks and works
+  // as it did before content sets existed.
+  const contentSet = selectedTemplate?.contentSets?.length
+    ? describeBroadcastContentSet({
+        template: selectedTemplate,
+        setName: expectedSet,
+        templateData,
+      })
+    : null
+  const restoreSeed = () => controller.restoreCard(props.inboxId)
+
+  // A user edit of the values (typing, paste, cut, a variable picked from the
+  // toolbar) reaches the form through a field's `onChange`, which RHF reports
+  // with `type: "change"`; the controller's own `setValue` carries no type. This
+  // is how a card becomes hand-edited, whatever the editor did.
+  const { fieldName, inboxId } = props
+  const { markManual } = controller
+  useEffect(() => {
+    const subscription = watch((_values, { name, type }) => {
+      if (type === "change" && name?.startsWith(`${fieldName}.templateData`)) {
+        markManual(inboxId)
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [watch, fieldName, inboxId, markManual])
+
+  // A template missing from the Page's list (a refetch, a deleted template) is
+  // not cleared like a WhatsApp card: a refetch must never wipe what the user
+  // built, and the card simply shows no fields until the template is back.
 
   return (
-    <>
+    <TargetCardShell
+      status={
+        contentSet && (
+          <MessengerContentSetStatus
+            onRestore={restoreSeed}
+            state={contentSet}
+          />
+        )
+      }
+      title={props.title ?? props.inboxName}
+    >
       <TargetTemplatePicker
         hidden={props.templatePickerHidden}
         label={t("fields.messengerTemplateId.label")}
         name={templateIdField}
+        onPick={(templateId) =>
+          controller.pickTemplate(props.inboxId, templateId, watchedTemplateId)
+        }
         options={options}
       />
 
       {selectedTemplate && (
         <div className="space-y-4">
+          {selectedTemplate.contentSets && (
+            <ContentSetSelect
+              defaultLabel={t(
+                "messenger.messageTemplate.contentSets.broadcast.cardDefault",
+              )}
+              editedCount={contentSet?.origin === "edited" ? 1 : 0}
+              label={t(
+                "messenger.messageTemplate.contentSets.broadcast.cardLabel",
+              )}
+              onChange={(value) =>
+                controller.pickSet(
+                  props.inboxId,
+                  value === undefined
+                    ? { kind: "templateDefault" }
+                    : { kind: "named", name: value },
+                )
+              }
+              options={selectedTemplate.contentSets.map((set) => ({
+                value: set.name,
+                label: set.name,
+              }))}
+              value={shownSetOf({
+                card: cardChoice,
+                matched: contentSet?.matchedSet,
+                expected: expectedSet,
+                sets: selectedTemplate.contentSets,
+              })}
+            />
+          )}
           <MessengerTemplateParamsForm
             components={
               selectedTemplate.components as MessengerTemplateComponent[]
             }
-            parameterFormat={
-              selectedTemplate.parameterFormat as "POSITIONAL" | "NAMED"
-            }
+            key={seedRun}
+            parameterFormat={messengerParameterFormatOf(
+              selectedTemplate.parameterFormat,
+            )}
             parentName={`${props.fieldName}.templateData`}
           />
           <TargetTemplatePreviewSection>
@@ -318,7 +425,7 @@ function MessengerTargetTemplateFields(props: TargetTemplateFieldsProps) {
           <MessengerBroadcastFlowButtons name={`${props.fieldName}.buttons`} />
         </div>
       )}
-    </>
+    </TargetCardShell>
   )
 }
 
@@ -344,17 +451,5 @@ export function BroadcastTargetCard({
   if (!TemplateFields) {
     return null
   }
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {fieldsProps.title ?? fieldsProps.inboxName}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <TemplateFields {...fieldsProps} />
-      </CardContent>
-    </Card>
-  )
+  return <TemplateFields {...fieldsProps} />
 }

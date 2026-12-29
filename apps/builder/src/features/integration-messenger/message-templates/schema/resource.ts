@@ -1,3 +1,4 @@
+import { contentSetSchema } from "@chatbotx.io/database/partials"
 import {
   createSelectSchema,
   messengerMessageTemplateModel,
@@ -22,6 +23,12 @@ export const messengerMessageTemplateResource = createSelectSchema(
   })
   .extend({
     components: z.any(),
+    contentSets: z
+      .array(contentSetSchema)
+      .nullable()
+      .describe(
+        "Named sets of values a broadcast prefills for this template, keyed like `parameters` (e.g. `body.1`). Null when none are saved. Manage them with `messengerTemplates.upsertContentSet`.",
+      ),
   })
 export type MessengerMessageTemplateResource = z.infer<
   typeof messengerMessageTemplateResource

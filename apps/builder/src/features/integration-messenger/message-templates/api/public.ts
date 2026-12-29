@@ -17,13 +17,25 @@ import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   cloneMessengerMessageTemplate,
   createMessengerMessageTemplate,
+  deleteContentSet,
   invalidateMessengerTemplatesCache,
+  saveContentSet,
   syncMessengerMessageTemplatesForIntegration,
+  updateMessengerMessageTemplate,
 } from "../lib/message-template-operations"
-import { createMessengerMessageTemplateRequest } from "../schema/mutation"
+import {
+  createMessengerMessageTemplateRequest,
+  deleteMessengerTemplateContentSetRequest,
+  updateMessengerMessageTemplateRequest,
+  updateMessengerTemplateContentSetResponse,
+  upsertMessengerTemplateContentSetRequest,
+} from "../schema/mutation"
 import {
   listMessengerMessageTemplatesRequest,
   listMessengerMessageTemplatesResponse,
+  messengerTemplateContentSetsGroupResponse,
+  messengerTemplateContentSetsOverviewRequest,
+  messengerTemplateContentSetsOverviewResponse,
 } from "../schema/query"
 import { messengerMessageTemplateResource } from "../schema/resource"
 
@@ -41,6 +53,16 @@ const channelIdParam = z.object({
   id: zodBigintAsString().describe(
     "Messenger channel (integration) id. Get it from `messengerChannels.list`.",
   ),
+})
+
+const updatedTemplateResponse = z.object({
+  id: z.string().describe("Meta's id of the template (unchanged by an edit)."),
+  templateId: z.string().describe("Local template id."),
+  status: z
+    .string()
+    .describe(
+      "Status after the edit as Meta lists it: normally `PENDING` (back in review). A rejection reason, if any, shows on Meta once reviewed.",
+    ),
 })
 
 const createdTemplateResponse = z.object({
@@ -143,6 +165,102 @@ export const messengerTemplatesPublicRouter = {
       }
     }),
 
+  contentSetsOverview: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/messenger-channels/{id}/content-sets",
+      summary: "List Messenger channel templates with content set coverage",
+      description:
+        "Lists this Messenger channel's (Page's) templates with, for each, how many Pages have exactly its fields (`pageCount`), how many of them have a content set (`filledCount`, `coverage`), the set names, and whether a set's values differ between Pages. Filter with `filter` (`none`, `partial`, `full`) and `search`, and page with `page` and `perPage`. `counts` gives the number of templates per filter over the whole channel. Read one template's sets on every Page with `messengerTemplates.contentSets`.",
+      tags: ["Messenger Templates"],
+    })
+    .input(
+      messengerTemplateContentSetsOverviewRequest
+        .omit({ workspaceId: true, integrationMessengerId: true })
+        .and(channelIdParam),
+    )
+    .output(messengerTemplateContentSetsOverviewResponse)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(async ({ context, input }) => {
+      const { id, ...query } = input
+      const workspaceId = context.workspace.id
+      const integrationMessenger =
+        await messengerIntegrationService.findByIdForWorkspace({
+          id,
+          workspaceId,
+        })
+      if (!integrationMessenger) {
+        throw notFoundException("Messenger channel not found")
+      }
+      return await messengerMessageTemplateService.listContentSetsOverview({
+        ...query,
+        workspaceId,
+        integrationMessengerId: id,
+      })
+    }),
+
+  contentSets: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/messenger/templates/{id}/content-sets",
+      summary: "List Messenger template content sets",
+      description:
+        "Lists every Page's copy of this template (same name and language) with the content sets saved on it, its Page name and review status, and `compatible`: whether it has exactly the same fields and so can share the sets. `sets` gives each set name's coverage across the compatible Pages. Use the `templateId` of the compatible copies as the `templateId` of `targets` in `messengerTemplates.upsertContentSet` and `messengerTemplates.deleteContentSet`.",
+      tags: ["Messenger Templates"],
+    })
+    .input(templateIdParam)
+    .output(messengerTemplateContentSetsGroupResponse)
+    .errors(possibleErrorsOnFindingResource)
+    .handler(
+      async ({ context, input }) =>
+        await messengerMessageTemplateService.listContentSetsGroup({
+          workspaceId: context.workspace.id,
+          id: input.id,
+        }),
+    ),
+
+  upsertContentSet: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/messenger/templates/{id}/content-sets",
+      summary: "Save Messenger template content set",
+      description:
+        "Saves a named set of values (e.g. `Tết`, `Trung thu`) that a broadcast prefills when this template is picked, so they are not typed again for every Page. Send the keys listed in `messengerTemplates.get` `parameters` (e.g. `body.1`); a set with the same name is replaced, otherwise one is added (rename with `renameFrom`). To save it on the same template of other Pages, list the copies with `messengerTemplates.contentSets` and pass them as `targets`: each `{ templateId }` gets the shared `params`, and one with its own `params` gets those instead, for a Page that needs different content (all-or-nothing, one transaction). Returned by `messengerTemplates.get` as `contentSets`. A broadcast takes sets by name, in priority order, with `contentSets` (each template uses the first one it has), or the default set.",
+      tags: ["Messenger Templates"],
+    })
+    .input(upsertMessengerTemplateContentSetRequest.and(templateIdParam))
+    .output(updateMessengerTemplateContentSetResponse)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(async ({ context, input }) => {
+      const { id, ...request } = input
+      return await saveContentSet({
+        workspaceId: context.workspace.id,
+        id,
+        ...request,
+      })
+    }),
+
+  deleteContentSet: workspaceTokenAuthAPI
+    .route({
+      method: "DELETE",
+      path: "/v1/messenger/templates/{id}/content-sets",
+      summary: "Delete Messenger template content set",
+      description:
+        "Deletes the content set called `name` from this template or, with `targets` (from `messengerTemplates.contentSets`), from exactly those Pages' copies (all-or-nothing). A Page without that set is counted as `unchanged`. The default set cannot be deleted while the template has other sets: make another the default first with `messengerTemplates.upsertContentSet` and `isDefault` (422 listing the Pages, nothing is deleted); the last remaining set can always be deleted. Broadcasts already created are not changed.",
+      tags: ["Messenger Templates"],
+    })
+    .input(deleteMessengerTemplateContentSetRequest.and(templateIdParam))
+    .output(updateMessengerTemplateContentSetResponse)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(async ({ context, input }) => {
+      const { id, ...request } = input
+      return await deleteContentSet({
+        workspaceId: context.workspace.id,
+        id,
+        ...request,
+      })
+    }),
+
   create: workspaceTokenAuthAPI
     .route({
       method: "POST",
@@ -179,6 +297,27 @@ export const messengerTemplatesPublicRouter = {
         rejectionReason: created.rejectionReason ?? null,
         specificRejectionReason: created.specificRejectionReason ?? null,
       }
+    }),
+
+  update: workspaceTokenAuthAPI
+    .route({
+      method: "PUT",
+      path: "/v1/messenger/templates/{id}",
+      summary: "Edit Messenger template",
+      description:
+        "Edits the components of a Messenger template on Meta (header, body, buttons): its name, language and category cannot change. Only `APPROVED`, `REJECTED` or `PAUSED` templates can be edited (a `PENDING` one is under review: 422, nothing is sent). Meta replaces ALL components, so send the whole template body again, not just what changed. The template goes back to Meta's review: `status` is normally `PENDING` until it is approved. The local copy is refreshed at once, and the values of content sets (`messengerTemplates.contentSets`) for fields the template no longer has are dropped from this Page's copy only; other Pages' copies keep theirs and leave the group, because the template's fields changed. A template with a footer, a video or document header, named parameters or quick-reply buttons cannot be edited here (422), since Meta would drop them. A `text_and_image` header downloads `headerImageUrl` from a public address; to keep the current image, send the `example.header_handle[0]` link from `messengerTemplates.get`: the template is first refreshed from Meta because that link expires, and if that fails you get a 422 and must send the image again.",
+      tags: ["Messenger Templates"],
+    })
+    .input(updateMessengerMessageTemplateRequest.and(templateIdParam))
+    .output(updatedTemplateResponse)
+    .errors(possibleErrorsOnMutatingResource)
+    .handler(async ({ context, input }) => {
+      const { id, ...request } = input
+      return await updateMessengerMessageTemplate({
+        workspaceId: context.workspace.id,
+        id,
+        request,
+      })
     }),
 
   clone: workspaceTokenAuthAPI

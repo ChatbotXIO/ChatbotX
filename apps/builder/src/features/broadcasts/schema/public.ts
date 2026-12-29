@@ -7,6 +7,7 @@ import {
   broadcastStatuses,
   broadcastSubactions,
   channelTypes,
+  contentSetRowsSchema,
   isAudienceRangeOrdered,
   occurrenceBucketGranularities,
 } from "@chatbotx.io/database/partials"
@@ -226,7 +227,13 @@ const templateParamsField = z
   .record(z.string(), z.string())
   .optional()
   .describe(
-    'Template values by key, e.g. `{"body.1": "Ann", "header": "https://.../a.jpg"}`. The keys are the `parameters` of `whatsappTemplates.get` / `messengerTemplates.get`. Use this or `templateData`, not both; a missing, unknown or invalid key is a 422 that lists the keys.',
+    'Template values by key, e.g. `{"body.1": "Ann", "header": "https://.../a.jpg"}`. The keys are the `parameters` of `whatsappTemplates.get` / `messengerTemplates.get`. A key you leave out is taken from the content set of the template (the set of the `contentSets` row that covers the Page, else its default set; see `messengerTemplates.upsertContentSet`), so a template whose keys are all in a set needs no `templateParams`. Use this or `templateData`, not both; a key with no value and no set value, an unknown key or an invalid one is a 422 that lists the keys.',
+  )
+
+const contentSetsField = contentSetRowsSchema
+  .optional()
+  .describe(
+    'Messenger template broadcast chosen by content set, in order: `[{"templateName": "promo", "language": "vi", "setName": "Tết"}]`, 1-20 rows. Get the names, languages and sets from `messengerTemplates.list` (`name`, `language`, `contentSets`). With no `targets`, the broadcast is sent from every connected Messenger Page that has an approved template of that name and language holding that set, filled with the set\'s values (the template\'s default set fills what the set leaves out); a Page two rows cover uses the LAST of them. With `targets`, only those Pages are sent from: a target\'s own `templateId` wins, and a row only supplies a missing `templateId` and the values of that same template; `templateParams` win over the row\'s values. A row that covers no Page, a target with no `templateId` and no covering row, `targets: []`, or a top-level `templateId`, `templateData`, `templateParams` or `flowId` sent with it is a 422 that names the field. Not for flow sends or other channels. Manage sets with `messengerTemplates.upsertContentSet`.',
   )
 
 const hasParamsAndData = (entry: {
@@ -234,31 +241,53 @@ const hasParamsAndData = (entry: {
   templateData?: unknown
 }) => Boolean(entry.templateParams && entry.templateData)
 
+const publicBroadcastFields = createBroadcastFields.extend({
+  templateParams: templateParamsField,
+  contentSets: contentSetsField,
+  targets: z
+    .array(
+      broadcastTargetSchema.extend({
+        templateParams: templateParamsField,
+      }),
+    )
+    .optional()
+    .describe(
+      "Per-page targets for a multi-page broadcast, each with its own template/flow. With `contentSets`, the Pages to send from (a target may leave out `templateId`).",
+    ),
+})
+
+// The cross-field rules of a broadcast, checked on the request as sent.
+const publicBroadcastRules = withBroadcastRules(publicBroadcastFields)
+
 /**
- * `createBroadcastRequest` plus flat `templateParams` (top level and per
- * target), so an API caller can fill a template by key instead of building
- * Meta's nested `templateData`. Same rules as the builder's request.
+ * `createBroadcastRequest` plus flat `templateParams` (per target) and the
+ * ordered `contentSets` rows, so an API caller can fill a template by key or
+ * pick content sets instead of building Meta's nested `templateData`. Same
+ * rules as the builder's request. A request with `contentSets` has no
+ * template or Page yet: its Pages and templates are derived from the rows, and
+ * the same rules run on that expanded payload
+ * (`resolvePublicBroadcastTemplateParams`).
  */
-export const createBroadcastPublicRequest = withBroadcastRules(
-  createBroadcastFields.extend({
-    templateParams: templateParamsField,
-    targets: z
-      .array(
-        broadcastTargetSchema.extend({ templateParams: templateParamsField }),
-      )
-      .optional()
-      .describe(
-        "Per-page targets for a multi-page broadcast, each with its own template/flow.",
-      ),
-  }),
-).refine(
-  (data) =>
-    !(hasParamsAndData(data) || (data.targets ?? []).some(hasParamsAndData)),
-  {
-    message: "Send templateParams or templateData, not both",
-    path: ["templateParams"],
-  },
-)
+export const createBroadcastPublicRequest = publicBroadcastFields
+  .superRefine((request, ctx) => {
+    if (request.contentSets) {
+      return
+    }
+    const checked = publicBroadcastRules.safeParse(request)
+    if (!checked.success) {
+      for (const { path, message } of checked.error.issues) {
+        ctx.addIssue({ code: "custom", path, message })
+      }
+    }
+  })
+  .refine(
+    (data) =>
+      !(hasParamsAndData(data) || (data.targets ?? []).some(hasParamsAndData)),
+    {
+      message: "Send templateParams or templateData, not both",
+      path: ["templateParams"],
+    },
+  )
 export type CreateBroadcastPublicRequest = z.infer<
   typeof createBroadcastPublicRequest
 >
