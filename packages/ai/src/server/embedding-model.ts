@@ -13,6 +13,8 @@ import {
 } from "@chatbotx.io/database/partials"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import type { EmbeddingModel } from "ai"
+import { aiProviderLabels } from "../models/post-ai-catalog"
+import { createOwnKeyFetch } from "./own-key-fetch"
 import { createPlatformEmbeddingModel } from "./platform/embedding"
 
 export { embeddingModelKey } from "@chatbotx.io/database/partials"
@@ -62,12 +64,17 @@ const ownEmbeddingModel = async (
     )
   }
   const apiKey = authParsed.data.secretText
+  const fetch = createOwnKeyFetch({
+    keyId: provider,
+    keyName: aiProviderLabels[provider],
+    workspaceId,
+  })
   const modelId = embeddingModelOf[provider]
   return {
     model:
       provider === "openai"
-        ? createOpenAI({ apiKey }).embedding(modelId)
-        : createGoogle({ apiKey }).embedding(modelId),
+        ? createOpenAI({ apiKey, fetch }).embedding(modelId)
+        : createGoogle({ apiKey, fetch }).embedding(modelId),
     modelId,
     provider,
     modelKey: embeddingModelKey(provider, modelId),

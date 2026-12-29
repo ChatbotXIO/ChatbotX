@@ -181,6 +181,8 @@ export const connectionsPublicRouter = {
         redirectUrl: input.redirectUrl,
         ownerId,
         actor: resolveConnectActor(context),
+        // The returned URL is meant to be handed to whoever consents.
+        bindToBrowser: false,
       })
       return toConnectEnvelope(result)
     }),
@@ -208,6 +210,7 @@ export const connectionsPublicRouter = {
         redirectUrl: input.redirectUrl,
         ownerId,
         actor: resolveConnectActor(context),
+        bindToBrowser: false,
       })
       return toConnectEnvelope({ connection: null, session })
     }),

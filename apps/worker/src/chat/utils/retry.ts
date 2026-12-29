@@ -1,5 +1,9 @@
 import { channelTypes } from "@chatbotx.io/database/partials"
-import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
+import {
+  ChannelError,
+  ChannelErrorCategory,
+  isRateLimited,
+} from "@chatbotx.io/sdk"
 
 // messenger/instagram sends (comments, private replies) are non-idempotent —
 // a BullMQ retry after a transient failure re-dispatches the same send and
@@ -19,14 +23,25 @@ const AMBIGUOUS_OUTCOME_CATEGORIES = new Set<ChannelErrorCategory>([
   ChannelErrorCategory.NETWORK_ERROR,
 ])
 
+/** What a send's failure may depend on besides the error and the channel. */
+export type SuppressRetryContext = {
+  /**
+   * The send belongs to a broadcast. A broadcast never retries a provider rate
+   * limit (#613): the retry only lands in the same exhausted budget, and the
+   * pacing gate already slows the inbox down.
+   */
+  isBroadcast?: boolean
+}
+
 export function shouldSuppressRetryableChannelError(
   error: unknown,
   channel: string,
+  context: SuppressRetryContext = {},
 ): boolean {
   if (!(error instanceof ChannelError)) {
     return false
   }
-  if (!error.isRetryable) {
+  if (!error.isRetryable || (context.isBroadcast && isRateLimited(error))) {
     return true
   }
   return (
@@ -47,13 +62,17 @@ export function shouldSuppressRetryableChannelError(
  * error is swallowed instead, so nothing downstream ever sees it, and a
  * Messenger `NETWORK_ERROR` takes that path on its very first attempt.
  */
-export function willSendRetry(props: {
-  error: unknown
-  channel: string
-  willRetryOnThrow: boolean
-}): boolean {
+export function willSendRetry(
+  props: {
+    error: unknown
+    channel: string
+    willRetryOnThrow: boolean
+  } & SuppressRetryContext,
+): boolean {
   if (!props.willRetryOnThrow) {
     return false
   }
-  return !shouldSuppressRetryableChannelError(props.error, props.channel)
+  return !shouldSuppressRetryableChannelError(props.error, props.channel, {
+    isBroadcast: props.isBroadcast,
+  })
 }

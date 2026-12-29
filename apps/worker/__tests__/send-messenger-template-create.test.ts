@@ -20,7 +20,7 @@ const {
   mockFindAnyActiveFlow,
   mockEnqueueIntegrationJob,
   mockFindSendableBroadcast,
-  mockResetContactForResume,
+  mockResolveSendAfterBroadcastStop,
 } = vi.hoisted(() => {
   const mockRepositoryCreate = vi.fn().mockResolvedValue({
     id: "msg-created",
@@ -72,7 +72,7 @@ const {
     mockInvalidateTracking: vi.fn().mockResolvedValue(undefined),
     mockFindAnyActiveFlow: vi.fn().mockResolvedValue(null),
     mockFindSendableBroadcast: vi.fn().mockResolvedValue({ id: "broadcast-1" }),
-    mockResetContactForResume: vi.fn().mockResolvedValue(undefined),
+    mockResolveSendAfterBroadcastStop: vi.fn().mockResolvedValue(false),
   }
 })
 
@@ -153,7 +153,7 @@ vi.mock("@chatbotx.io/business", () => ({
   },
   broadcastService: {
     findSendableBroadcast: mockFindSendableBroadcast,
-    resetContactForResume: mockResetContactForResume,
+    resolveSendAfterBroadcastStop: mockResolveSendAfterBroadcastStop,
   },
 }))
 
@@ -497,7 +497,7 @@ describe("sendMessengerTemplateMessage — stop/resume guard", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockFindSendableBroadcast.mockResolvedValue({ id: "broadcast-1" })
-    mockResetContactForResume.mockResolvedValue(undefined)
+    mockResolveSendAfterBroadcastStop.mockResolvedValue(false)
     mockValidateTemplate.mockResolvedValue({
       inbox: { id: "inbox-1", integrationMessenger: { id: "intg-1" } },
       template: {
@@ -529,7 +529,7 @@ describe("sendMessengerTemplateMessage — stop/resume guard", () => {
     expect(result).toBeUndefined()
     expect(mockValidateTemplate).not.toHaveBeenCalled()
     expect(mockSendFlowStep).not.toHaveBeenCalled()
-    expect(mockResetContactForResume).toHaveBeenCalledWith({
+    expect(mockResolveSendAfterBroadcastStop).toHaveBeenCalledWith({
       broadcastId: "broadcast-1",
       contactKey: { contactId: "contact-1" },
     })
@@ -541,6 +541,6 @@ describe("sendMessengerTemplateMessage — stop/resume guard", () => {
     await sendMessengerTemplateMessage(broadcastTemplateJobData)
 
     expect(mockSendFlowStep).toHaveBeenCalledTimes(1)
-    expect(mockResetContactForResume).not.toHaveBeenCalled()
+    expect(mockResolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 })

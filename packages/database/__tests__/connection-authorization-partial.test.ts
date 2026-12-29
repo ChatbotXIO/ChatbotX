@@ -45,6 +45,24 @@ describe("userConnectionAuthorizationSchema", () => {
     }
   })
 
+  test("accepts an entry written before verifiedActor existed, and one with it", () => {
+    expect(userConnectionAuthorizationSchema.safeParse(entry).success).toBe(
+      true,
+    )
+    expect(
+      userConnectionAuthorizationSchema.safeParse({
+        ...entry,
+        verifiedActor: true,
+      }).success,
+    ).toBe(true)
+    expect(
+      userConnectionAuthorizationSchema.safeParse({
+        ...entry,
+        verifiedActor: "yes",
+      }).success,
+    ).toBe(false)
+  })
+
   test("accepts a null workspaceId", () => {
     expect(
       userConnectionAuthorizationSchema.safeParse({

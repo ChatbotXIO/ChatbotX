@@ -132,3 +132,33 @@ export function createConcurrencyLimiter(limit: number): ConcurrencyLimiter {
     }
   }
 }
+
+/** Keys remembered by `createKeyThrottle` unless told otherwise. */
+const DEFAULT_THROTTLE_MAX_KEYS = 10_000
+
+/**
+ * A per-key "at most once per interval" gate with a bounded memory: it
+ * remembers at most `maxKeys` keys and drops the oldest first. The returned
+ * function is true when the key's turn has come (and takes it).
+ */
+export const createKeyThrottle = (
+  intervalMs: number,
+  maxKeys: number = DEFAULT_THROTTLE_MAX_KEYS,
+) => {
+  const lastTurnAt = new Map<string, number>()
+  return (key: string, now: number = Date.now()): boolean => {
+    const last = lastTurnAt.get(key)
+    if (last !== undefined && now - last < intervalMs) {
+      return false
+    }
+    lastTurnAt.delete(key)
+    lastTurnAt.set(key, now)
+    if (lastTurnAt.size > maxKeys) {
+      const oldest = lastTurnAt.keys().next().value
+      if (oldest !== undefined) {
+        lastTurnAt.delete(oldest)
+      }
+    }
+    return true
+  }
+}

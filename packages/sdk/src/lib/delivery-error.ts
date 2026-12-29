@@ -58,7 +58,9 @@ export class ChannelDeliveryError extends ChannelError {
       type: error.type,
       reason: error.reason,
       ...outcome,
-    }).setOriginError(error.getOriginError())
+    })
+      .setOriginError(error.getOriginError())
+      .setRateUsage(error.rateUsage ?? null)
   }
 }
 

@@ -12,6 +12,7 @@ import type { ConnectSessionModel } from "@chatbotx.io/database/types"
 import type { EncryptedData } from "@chatbotx.io/encryption"
 import { createId } from "@chatbotx.io/utils"
 import { isBigintId } from "@chatbotx.io/utils/bigint-id"
+import { timingSafeStringEqual } from "@chatbotx.io/utils/crypto"
 import { BaseService } from "../base.service"
 import { ChatbotXException, connectSessionExpiredException } from "../errors"
 
@@ -21,6 +22,8 @@ const PENDING_TTL_MS = 10 * 60 * 1000
 const AUTHORIZED_TTL_MS = 30 * 60 * 1000
 const RESULT_RETENTION_MS = 24 * 60 * 60 * 1000
 const NONCE_BYTES = 32
+const BROWSER_BINDING_SECRET_BYTES = 32
+const BASE64_PADDING_PATTERN = /=+$/
 /** Caps concurrent in-flight sessions per workspace — a runaway client retrying `create` cannot exhaust the table. */
 const MAX_PENDING_SESSIONS_PER_WORKSPACE = 20
 /** A target connect attempt has five minutes to finish before another request may take over. */
@@ -39,6 +42,12 @@ const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes)
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("")
+
+const toBase64Url = (bytes: Uint8Array): string =>
+  btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(BASE64_PADDING_PATTERN, "")
 
 /** Web Crypto only — safe in both Node and edge runtimes, same primitive as `workspace-api-token/credentials.ts#hashToken`. */
 const hashNonce = async (nonce: string): Promise<string> => {
@@ -136,6 +145,13 @@ class ConnectSessionService extends BaseService {
    * only its hash is). Throws `connectSessionLimitReached` past the
    * per-workspace pending cap.
    *
+   * `bindToBrowser` is required so every creator decides: `true` is for a
+   * session whose OAuth round trip starts in the person's own browser — the
+   * returned `browserBindingSecret` must be set as that browser's cookie, and
+   * only a callback carrying it completes the session. `false` is for a
+   * session whose provider URL is meant to be handed elsewhere (the public
+   * API) or that has no OAuth round trip; its secret is `null`.
+   *
    * Accepts an optional `tx` so a caller that must mint the session's
    * workspace in the same breath (`startSession`'s `createWorkspace` path —
    * a cancelled/failed first-channel connect must not leave an empty
@@ -157,9 +173,14 @@ class ConnectSessionService extends BaseService {
       requestContext?: unknown
       /** Durable connect link this session was started from. */
       connectLinkId?: string | null
+      bindToBrowser: boolean
     } & ConnectSessionActor,
     tx: DatabaseClient = db,
-  ): Promise<{ session: ConnectSessionModel; nonce: string }> {
+  ): Promise<{
+    session: ConnectSessionModel
+    nonce: string
+    browserBindingSecret: string | null
+  }> {
     const activeCount = await connectSessionRepository.countActiveByWorkspaceId(
       { workspaceId: input.workspaceId },
       tx,
@@ -172,6 +193,9 @@ class ConnectSessionService extends BaseService {
     const stateNonceHash = await hashNonce(nonce)
     const nextAction = input.nextAction?.(nonce) ?? null
     const returnUrl = validateReturnUrl(input.returnUrl)
+    const browserBindingSecret = input.bindToBrowser
+      ? toBase64Url(randomBytes(BROWSER_BINDING_SECRET_BYTES))
+      : null
 
     const session = await connectSessionRepository.insert(
       {
@@ -189,6 +213,9 @@ class ConnectSessionService extends BaseService {
         returnUrl,
         requestContext: input.requestContext ?? null,
         stateNonceHash,
+        browserBindingHash: browserBindingSecret
+          ? await hashNonce(browserBindingSecret)
+          : null,
         status: "pending",
         step: "authorize",
         // The schema declares `.default(sql\`[]\`)` for these four columns, but
@@ -206,7 +233,28 @@ class ConnectSessionService extends BaseService {
       tx,
     )
 
-    return { session, nonce }
+    return { session, nonce, browserBindingSecret }
+  }
+
+  /**
+   * Whether the browser presenting `presentedSecret` (its `cbx_cs_<id>`
+   * cookie) may complete this session's callback. An unbound session accepts
+   * anyone; a bound one needs the matching secret and fails closed otherwise.
+   */
+  async browserMayComplete(
+    session: Pick<ConnectSessionModel, "browserBindingHash">,
+    presentedSecret: string | undefined,
+  ): Promise<boolean> {
+    if (!session.browserBindingHash) {
+      return true
+    }
+    if (!presentedSecret) {
+      return false
+    }
+    return timingSafeStringEqual(
+      session.browserBindingHash,
+      await hashNonce(presentedSecret),
+    )
   }
 
   /** Resolves a session by its plaintext OAuth `state` nonce — the only lookup the callback hub can do before it knows a workspace. Applies the `expiresAt` rule before returning. */

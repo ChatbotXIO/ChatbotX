@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type ConnectSessionPageProps = {
   params: Promise<{ sessionId: string }>
+  searchParams: Promise<{ connect_error?: string | string[] }>
 }
 
 /**
@@ -38,9 +39,14 @@ export default async function ConnectSessionPage(
   props: ConnectSessionPageProps,
 ) {
   const { sessionId } = await props.params
+  const { connect_error: connectError } = await props.searchParams
   const t = await getTranslations("connectSessionPage")
   const session = await connectSessionService.findById(sessionId)
-  const kind = resolveConnectSessionMessageKind(session?.status ?? null)
+  const kind = resolveConnectSessionMessageKind(
+    session?.status ?? null,
+    // A repeated parameter is ignored rather than guessed at.
+    typeof connectError === "string" ? connectError : null,
+  )
 
   return (
     <ConnectSessionMessage

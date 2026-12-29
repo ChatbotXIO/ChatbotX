@@ -6063,6 +6063,7 @@
       "resultWithFailures": "Berhasil menyegarkan {refreshed} channel, {failed} gagal."
     },
     "connectMany": {
+      "addMorePages": "Pilih Halaman lain atau akun Facebook lain",
       "coexist": {
         "running": "Memulai sinkronisasi riwayat…",
         "done": "Sinkronisasi riwayat dimulai",
@@ -10661,7 +10662,9 @@
     "expiredTitle": "Tautan ini telah kedaluwarsa.",
     "expiredDescription": "Silakan mulai koneksi lagi dari aplikasi yang memulai ini.",
     "invalidTitle": "Tautan ini tidak lagi valid.",
-    "invalidDescription": "Tautan koneksi ini tidak valid atau sudah digunakan."
+    "invalidDescription": "Tautan koneksi ini tidak valid atau sudah digunakan.",
+    "browserMismatchTitle": "Dimulai di browser lain",
+    "browserMismatchDescription": "Koneksi ini dimulai di browser lain atau di perangkat lain. Kembali ke browser tempat Anda memulainya, atau mulai koneksi lagi."
   },
   "templatesPublicPage": {
     "invalidTitle": "Tautan ini sudah tidak tersedia lagi.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Kredit bulanan",
+    "lifetimeBalance": "Kredit seumur hidup",
+    "balanceLeft": "Tersisa {remaining} dari {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

@@ -1501,6 +1501,7 @@
       "resultWithFailures": "Refreshed {refreshed} channel(s), {failed} failed."
     },
     "connectMany": {
+      "addMorePages": "Choose other Pages or another Facebook account",
       "coexist": {
         "running": "Starting history sync…",
         "done": "History sync started",
@@ -11611,7 +11612,9 @@
     "expiredTitle": "This link has expired.",
     "expiredDescription": "Please start the connection again from the application that started this.",
     "invalidTitle": "This link is no longer valid.",
-    "invalidDescription": "This connection link is invalid or has already been used."
+    "invalidDescription": "This connection link is invalid or has already been used.",
+    "browserMismatchTitle": "Started in another browser",
+    "browserMismatchDescription": "This connection was started in a different browser or on another device. Go back to the browser where you started it, or start the connection again."
   },
   "templatesPublicPage": {
     "invalidTitle": "This link is no longer available.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Monthly credits",
+    "lifetimeBalance": "Lifetime credits",
+    "balanceLeft": "{remaining} of {limit} left",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

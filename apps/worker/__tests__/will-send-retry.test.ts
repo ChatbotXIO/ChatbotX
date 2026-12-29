@@ -1,6 +1,9 @@
 import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { describe, expect, it } from "vitest"
-import { willSendRetry } from "../src/chat/utils/retry"
+import {
+  shouldSuppressRetryableChannelError,
+  willSendRetry,
+} from "../src/chat/utils/retry"
 
 const networkError = () =>
   new ChannelError("socket hang up", ChannelErrorCategory.NETWORK_ERROR)
@@ -61,6 +64,59 @@ describe("willSendRetry", () => {
         error: networkError(),
         channel: "sms",
         willRetryOnThrow: true,
+      }),
+    ).toBe(false)
+  })
+})
+
+describe("rate limits of a broadcast send", () => {
+  it("never retries a rate-limited broadcast send, so its failure is final", () => {
+    const error = rateLimited()
+
+    expect(
+      willSendRetry({
+        error,
+        channel: "whatsapp",
+        willRetryOnThrow: true,
+        isBroadcast: true,
+      }),
+    ).toBe(false)
+    expect(
+      shouldSuppressRetryableChannelError(error, "messenger", {
+        isBroadcast: true,
+      }),
+    ).toBe(true)
+  })
+
+  it("keeps retrying the same rate limit when the send is not a broadcast", () => {
+    expect(
+      willSendRetry({
+        error: rateLimited(),
+        channel: "whatsapp",
+        willRetryOnThrow: true,
+        isBroadcast: false,
+      }),
+    ).toBe(true)
+    expect(shouldSuppressRetryableChannelError(rateLimited(), "whatsapp")).toBe(
+      false,
+    )
+  })
+
+  it("keeps the existing retry behaviour for the other errors of a broadcast send", () => {
+    expect(
+      willSendRetry({
+        error: networkError(),
+        channel: "whatsapp",
+        willRetryOnThrow: true,
+        isBroadcast: true,
+      }),
+    ).toBe(true)
+    expect(
+      willSendRetry({
+        error: networkError(),
+        channel: "messenger",
+        willRetryOnThrow: true,
+        isBroadcast: true,
       }),
     ).toBe(false)
   })

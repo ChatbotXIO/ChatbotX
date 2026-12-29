@@ -180,6 +180,32 @@ describe.skipIf(!databaseUrl)("broadcast finalize recipient queries", () => {
     })
   })
 
+  describe("markContactSentIfSending", () => {
+    test("marks the recipient of a sending broadcast", async () => {
+      const broadcastId = await insertBroadcast("sending")
+      const { contactId } = await insertRecipient(broadcastId, { sent: false })
+
+      await broadcastService.markContactSentIfSending({
+        broadcastId,
+        contactId,
+      })
+
+      expect((await readRecipient(broadcastId)).sent).toBe(true)
+    })
+
+    test("a broadcast that is no longer sending marks nothing", async () => {
+      const broadcastId = await insertBroadcast("cancelled")
+      const { contactId } = await insertRecipient(broadcastId, { sent: false })
+
+      await broadcastService.markContactSentIfSending({
+        broadcastId,
+        contactId,
+      })
+
+      expect((await readRecipient(broadcastId)).sent).toBe(false)
+    })
+  })
+
   describe("releaseDroppedRecipient", () => {
     test.each([
       "sending",
@@ -297,6 +323,154 @@ describe.skipIf(!databaseUrl)("broadcast finalize recipient queries", () => {
           status: "sent",
         }),
       ).toBe(true)
+    })
+  })
+
+  describe("resetContactForResume", () => {
+    const reset = (
+      broadcastId: string,
+      recipient: Recipient,
+      key: "contactId" | "contactInboxId" = "contactId",
+    ) =>
+      broadcastService.resetContactForResume({
+        broadcastId,
+        contactKey:
+          key === "contactId"
+            ? { contactId: recipient.contactId }
+            : { contactInboxId: recipient.contactInboxId },
+      })
+
+    test.each([
+      "cancelled",
+      "draft",
+    ] as const)("re-arms the row of a %s broadcast and says so", async (status) => {
+      const broadcastId = await insertBroadcast(status)
+      const recipient = await insertRecipient(broadcastId)
+
+      expect(await reset(broadcastId, recipient)).toBe(true)
+      expect((await readRecipient(broadcastId)).sent).toBe(false)
+    })
+
+    test("re-arms by contact inbox too", async () => {
+      const broadcastId = await insertBroadcast("cancelled")
+      const recipient = await insertRecipient(broadcastId)
+
+      expect(await reset(broadcastId, recipient, "contactInboxId")).toBe(true)
+    })
+
+    test("does nothing once the broadcast was resumed", async () => {
+      const broadcastId = await insertBroadcast("sending")
+      const recipient = await insertRecipient(broadcastId)
+
+      expect(await reset(broadcastId, recipient)).toBe(false)
+      expect((await readRecipient(broadcastId)).sent).toBe(true)
+    })
+
+    test("leaves a failed row failed, and resolveSendAfterBroadcastStop tells it from a resumed one", async () => {
+      const broadcastId = await insertBroadcast("cancelled")
+      const failed = await insertRecipient(broadcastId, {
+        failedAt: new Date(),
+      })
+      const resumedId = await insertBroadcast("sending")
+      const resumed = await insertRecipient(resumedId)
+
+      expect(await reset(broadcastId, failed)).toBe(false)
+      expect(
+        await broadcastService.resolveSendAfterBroadcastStop({
+          broadcastId,
+          contactKey: { contactId: failed.contactId },
+        }),
+      ).toBe(false)
+      expect(
+        await broadcastService.resolveSendAfterBroadcastStop({
+          broadcastId: resumedId,
+          contactKey: { contactInboxId: resumed.contactInboxId },
+        }),
+      ).toBe(true)
+    })
+
+    test("a resume waits for a reset that holds the broadcast row, then the next reset does nothing", async () => {
+      const broadcastId = await insertBroadcast("cancelled")
+      const recipient = await insertRecipient(broadcastId)
+      let releaseReset: () => void = () => undefined
+      const resetOpen = new Promise<void>((resolveOpen) => {
+        releaseReset = resolveOpen
+      })
+      let isRowLocked: () => void = () => undefined
+      const locked = new Promise<void>((resolveLocked) => {
+        isRowLocked = resolveLocked
+      })
+
+      // What the reset's subquery does, with the transaction kept open.
+      const holder = db.transaction(async (tx) => {
+        await tx
+          .select({ status: broadcastModel.status })
+          .from(broadcastModel)
+          .where(eq(broadcastModel.id, broadcastId))
+          .for("share")
+        isRowLocked()
+        await resetOpen
+      })
+      await locked
+      let hasResumed = false
+      const resume = db
+        .update(broadcastModel)
+        .set({ status: "sending" })
+        .where(eq(broadcastModel.id, broadcastId))
+        .then(() => {
+          hasResumed = true
+        })
+      await new Promise((resolveWait) => setTimeout(resolveWait, 500))
+      expect(hasResumed).toBe(false)
+
+      releaseReset()
+      await holder
+      await resume
+      expect(await reset(broadcastId, recipient)).toBe(false)
+    })
+  })
+
+  describe("pending recipient reads", () => {
+    test("listHeadPendingInboxes returns the inboxes of the first unsent, unfailed rows", async () => {
+      const broadcastId = await insertBroadcast("sending")
+      await insertRecipient(broadcastId, { sent: false })
+      await insertRecipient(broadcastId, { sent: true })
+      await insertRecipient(broadcastId, { sent: false, failedAt: new Date() })
+
+      expect(
+        await broadcastService.listHeadPendingInboxes({
+          broadcastId,
+          limit: 10,
+        }),
+      ).toEqual({ inboxIds: [inboxId], isComplete: true })
+      expect(
+        await broadcastService.listHeadPendingInboxes({
+          broadcastId,
+          limit: 1,
+        }),
+      ).toEqual({ inboxIds: [inboxId], isComplete: false })
+      expect(
+        await broadcastService.listHeadPendingInboxes({
+          broadcastId: createId(),
+          limit: 10,
+        }),
+      ).toEqual({ inboxIds: [], isComplete: true })
+    })
+
+    test("listPendingRecipients reads the same rows under a statement timeout", async () => {
+      const broadcastId = await insertBroadcast("sending")
+      const recipient = await insertRecipient(broadcastId, { sent: false })
+
+      const rows = await broadcastService.listPendingRecipients({
+        broadcastId,
+        limit: 10,
+        inboxId,
+        statementTimeoutMs: 5000,
+      })
+
+      expect(rows.map((row) => row.contactInboxId)).toEqual([
+        recipient.contactInboxId,
+      ])
     })
   })
 

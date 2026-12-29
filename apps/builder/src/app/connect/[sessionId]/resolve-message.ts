@@ -1,4 +1,5 @@
 import type { ConnectSessionStatus } from "@chatbotx.io/database/partials"
+import { BROWSER_MISMATCH_CONNECT_ERROR } from "@chatbotx.io/utils/connection"
 
 /**
  * Which message block `/connect/{sessionId}` shows for a given
@@ -13,7 +14,9 @@ import type { ConnectSessionStatus } from "@chatbotx.io/database/partials"
  * doesn't fall through to `"failed"`.
  * Every other value (including a genuinely unknown future
  * status) falls back to `"failed"` rather than silently misreporting
- * progress as success.
+ * progress as success. A `browser_mismatch` callback error (a bound
+ * session finished from another browser) wins over any status: the page is
+ * neutral and changes nothing about the session.
  *
  * Extracted as a pure function so this mapping — the one behavior in this
  * page with real branching to get wrong — is unit-testable without
@@ -27,10 +30,15 @@ type ConnectSessionMessageKind =
   | "cancelled"
   | "expired"
   | "failed"
+  | "browserMismatch"
 
 export function resolveConnectSessionMessageKind(
   status: ConnectSessionStatus | null,
+  connectError?: string | null,
 ): ConnectSessionMessageKind {
+  if (connectError === BROWSER_MISMATCH_CONNECT_ERROR) {
+    return "browserMismatch"
+  }
   if (!status) {
     return "invalid"
   }

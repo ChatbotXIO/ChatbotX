@@ -89,6 +89,13 @@ const totals = {
   failed: 0,
   freeCalls: 0,
 }
+const balance = {
+  limit: "3.000001",
+  used: "0.300001",
+  remaining: "2.700000",
+  monthly: { limit: "2.000000", used: "0.200000", remaining: "1.800000" },
+  lifetime: { limit: "1.000001", used: "0.100001", remaining: "0.900000" },
+}
 const overview = {
   total: totals,
   days: [],
@@ -129,11 +136,7 @@ beforeEach(() => {
     member: { permissions: { analytics: true } },
     isSupportSession: false,
   })
-  mocks.service.getBalance.mockResolvedValue({
-    limit: "3.000001",
-    used: "0.300001",
-    remaining: "2.700000",
-  })
+  mocks.service.getBalance.mockResolvedValue(balance)
   mocks.service.listWorkspaces.mockResolvedValue({
     rows: [{ workspaceId: "21", workspaceName: null }],
     nextCursor: null,
@@ -228,6 +231,14 @@ describe("AI credit API authorization", () => {
       filters,
     )
     expect(mocks.resolveAccess).not.toHaveBeenCalled()
+  })
+  test("the balance keeps its totals and returns the monthly and lifetime parts", async () => {
+    await expect(call(sessionAPI.getBalance, {}, context())).resolves.toEqual(
+      balance,
+    )
+    await expect(
+      createRouterClient(accountAPI, context("cbx_acc_fixture")).getBalance(),
+    ).resolves.toEqual(balance)
   })
   test("session reporting exposes only personal account operations", () => {
     expect(Object.keys(sessionAPI).sort()).toEqual(

@@ -84,6 +84,7 @@ describe("authorization backup (invariant 26)", () => {
     await listAndAttachCandidates(
       { ...(baseSession as object), connectLinkId: "link-1" } as never,
       { authType: "none" } as never,
+      { verifiedActor: false },
     ).catch(() => undefined)
 
     expect(mocks.recordConnectionAuthorization).toHaveBeenCalledTimes(1)
@@ -93,9 +94,9 @@ describe("authorization backup (invariant 26)", () => {
   })
 
   test("a regular session still records against its actor user", async () => {
-    await listAndAttachCandidates(baseSession, {
-      authType: "none",
-    } as never).catch(() => undefined)
+    await listAndAttachCandidates(baseSession, { authType: "none" } as never, {
+      verifiedActor: false,
+    }).catch(() => undefined)
 
     expect(mocks.recordConnectionAuthorization.mock.calls[0]?.[0].userId).toBe(
       "agency-user",

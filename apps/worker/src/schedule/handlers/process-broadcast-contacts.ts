@@ -25,6 +25,7 @@ import {
 import { mapWithConcurrency } from "@chatbotx.io/utils"
 import {
   BROADCAST_SEND_PRIORITY,
+  type BroadcastContactSendKind,
   broadcastContactSendJobId,
   ChatJobAction,
   chatQueue,
@@ -34,6 +35,11 @@ import {
 import { SMS_NOT_OPTED_IN_REASON } from "../../chat/handlers/sms-opt-in-gate"
 import { isBlockedWorkspace } from "../../lib/is-blocked-workspace"
 import { logger } from "../../lib/logger"
+import {
+  type PlannedSend,
+  planBroadcastTick,
+  releaseClaims,
+} from "./broadcast-send-plan"
 
 const BROADCAST_SEND_JOB_RETENTION_SECONDS = 3600
 // Caps the fan-out of one hand-off batch's queue adds + markContactSentIfSending
@@ -52,14 +58,20 @@ const NO_SEND_FOR_PAGE_REASON =
 
 type ContactOnBroadcastForSend = BroadcastRecipientForSend
 
-const downstreamJobOptions = (jobId: string) => ({
-  jobId,
-  priority: BROADCAST_SEND_PRIORITY,
-  removeOnComplete: {
-    age: BROADCAST_SEND_JOB_RETENTION_SECONDS,
-    count: 100_000,
-  },
-})
+const downstreamJobOptions = (sendAt: number, jobId: string) => {
+  // Measured at enqueue time, so time spent handing off earlier recipients
+  // does not push this send later than its turn.
+  const delay = Math.round(sendAt - Date.now())
+  return {
+    jobId,
+    ...(delay > 0 ? { delay } : {}),
+    priority: BROADCAST_SEND_PRIORITY,
+    removeOnComplete: {
+      age: BROADCAST_SEND_JOB_RETENTION_SECONDS,
+      count: 100_000,
+    },
+  }
+}
 
 /** One reason a recipient cannot be handed to its send job, checked in order. */
 type RecipientRule = {
@@ -149,7 +161,22 @@ const markContactFailed = async (
 const enqueueBroadcastContact = async (
   broadcast: BroadcastForSend,
   contactOnBroadcast: ContactOnBroadcastForSend,
+  { sendAt, claim, weight }: PlannedSend,
 ) => {
+  const jobIdFor = (kind: BroadcastContactSendKind) =>
+    broadcastContactSendJobId(
+      broadcast.id,
+      contactOnBroadcast.contactId,
+      kind,
+      broadcast.resumeCount,
+    )
+  // Where a job's in-flight place is held, and what its pacing gate weighs,
+  // for whoever releases or admits it: only the job the claim was made for
+  // carries it.
+  const claimMetadataFor = (kind: BroadcastContactSendKind) =>
+    claim?.jobId === jobIdFor(kind)
+      ? { inboxId: claim.inboxId, channel: claim.channel, weight }
+      : {}
   const contactInbox = contactOnBroadcast.contactInbox as ContactInboxModel
   const flowId = broadcastSendsFlow(broadcast)
     ? resolveBroadcastFlowSend(broadcast, contactInbox.inboxId)
@@ -172,17 +199,11 @@ const enqueueBroadcastContact = async (
             type: BROADCAST_PAYLOAD_TYPE,
             broadcastId: broadcast.id,
             contactInboxId: contactOnBroadcast.contactInboxId,
+            ...claimMetadataFor("flow"),
           },
         },
       },
-      downstreamJobOptions(
-        broadcastContactSendJobId(
-          broadcast.id,
-          contactOnBroadcast.contactId,
-          "flow",
-          broadcast.resumeCount,
-        ),
-      ),
+      downstreamJobOptions(sendAt, jobIdFor("flow")),
     )
   }
 
@@ -223,17 +244,11 @@ const enqueueBroadcastContact = async (
             type: BROADCAST_PAYLOAD_TYPE,
             broadcastId: broadcast.id,
             contactInboxId: contactOnBroadcast.contactInboxId,
+            ...claimMetadataFor("template"),
           },
         },
       },
-      downstreamJobOptions(
-        broadcastContactSendJobId(
-          broadcast.id,
-          contactOnBroadcast.contactId,
-          "template",
-          broadcast.resumeCount,
-        ),
-      ),
+      downstreamJobOptions(sendAt, jobIdFor("template")),
     )
     return
   }
@@ -252,17 +267,11 @@ const enqueueBroadcastContact = async (
           type: BROADCAST_PAYLOAD_TYPE,
           broadcastId: broadcast.id,
           contactInboxId: contactOnBroadcast.contactInboxId,
+          ...claimMetadataFor("template"),
         },
       },
     },
-    downstreamJobOptions(
-      broadcastContactSendJobId(
-        broadcast.id,
-        contactOnBroadcast.contactId,
-        "template",
-        broadcast.resumeCount,
-      ),
-    ),
+    downstreamJobOptions(sendAt, jobIdFor("template")),
   )
 }
 
@@ -301,22 +310,28 @@ export const processBroadcastContacts = async (broadcastId: string) => {
 
     const batchSize = resolveBroadcastSendRatePerMinute(broadcast)
 
-    const contactsOnBroadcasts = await broadcastService.listPendingRecipients({
-      broadcastId: broadcast.id,
-      limit: batchSize,
+    const { sends, hasMore, pacingUnavailable } = await planBroadcastTick({
+      broadcast,
+      batchSize,
+      isSendable: (recipient) => !invalidBroadcastContact(recipient, broadcast),
     })
 
-    if (contactsOnBroadcasts.length === 0) {
+    if (pacingUnavailable) {
+      continue
+    }
+
+    if (sends.length === 0 && !hasMore) {
       // Everything has been handed to the channel; finalizeBroadcasts resolves sent|failed.
       await broadcastService.markHandoffCompleted({ broadcastId: broadcast.id })
       continue
     }
 
     let retryableFailure: unknown = null
+    // Sends whose job was added: their claim stays, whatever happens after.
+    const enqueued = new Set<PlannedSend>()
 
-    const handOffRecipient = async (
-      contactOnBroadcast: ContactOnBroadcastForSend,
-    ): Promise<boolean> => {
+    const handOffRecipient = async (planned: PlannedSend): Promise<boolean> => {
+      const contactOnBroadcast = planned.recipient
       const invalidReason = invalidBroadcastContact(
         contactOnBroadcast,
         broadcast,
@@ -327,7 +342,8 @@ export const processBroadcastContacts = async (broadcastId: string) => {
         return false
       }
 
-      await enqueueBroadcastContact(broadcast, contactOnBroadcast)
+      await enqueueBroadcastContact(broadcast, contactOnBroadcast, planned)
+      enqueued.add(planned)
       // Conditioned on the broadcast still being `sending` (I1 lost-update
       // fix): a stale in-flight job from a stopped/resumed run cannot
       // resurrect a row that resume/cleanup has since reset or purged.
@@ -340,7 +356,7 @@ export const processBroadcastContacts = async (broadcastId: string) => {
     }
 
     const settledResults = await mapWithConcurrency(
-      contactsOnBroadcasts,
+      sends,
       BROADCAST_HANDOFF_CONCURRENCY,
       handOffRecipient,
     )
@@ -348,10 +364,13 @@ export const processBroadcastContacts = async (broadcastId: string) => {
     for (const [index, result] of settledResults.entries()) {
       if (result.status === "rejected") {
         retryableFailure ??= result.reason
+        const failedRecipient = sends[index]?.recipient
         logger.error(
           {
             err: result.reason,
-            contactOnBroadcast: contactsOnBroadcasts[index],
+            broadcastId: broadcast.id,
+            contactId: failedRecipient?.contactId,
+            contactInboxId: failedRecipient?.contactInboxId,
           },
           "Retryable error sending broadcast contact",
         )
@@ -363,15 +382,21 @@ export const processBroadcastContacts = async (broadcastId: string) => {
       }
     }
 
+    // A job that was never added holds no place: give it back, it stays pending.
+    await releaseClaims(
+      sends.filter(
+        (send, index) =>
+          settledResults[index]?.status === "rejected" && !enqueued.has(send),
+      ),
+    )
+
     if (retryableFailure) {
       throw retryableFailure
     }
 
-    const fetchedFull = contactsOnBroadcasts.length === batchSize
-
     // More rows remain; reconcileBroadcasts cron drives the next batch.
     // Keep a single driver so kick + cron share one jobId and cannot multiply.
-    if (fetchedFull) {
+    if (hasMore) {
       continue
     }
 

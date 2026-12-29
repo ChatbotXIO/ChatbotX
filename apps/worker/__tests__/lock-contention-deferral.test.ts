@@ -147,4 +147,17 @@ describe("deferOnLockContention", () => {
 
     expect(job.moveToDelayed).not.toHaveBeenCalled()
   })
+
+  test("parks made by another gate do not spend the deferral budget", async () => {
+    const maxDeferrals = LOCK_CONTENTION_POLICY.maxDeferrals
+    const job = makeJob({ attemptsStarted: maxDeferrals + 1, attemptsMade: 0 })
+
+    await expect(
+      deferOnLockContention(job, "token", () => Promise.reject(lockError()), {
+        parkedByOtherGates: maxDeferrals,
+      }),
+    ).rejects.toBeInstanceOf(DelayedError)
+
+    expect(deferralsSoFar(job, maxDeferrals)).toBe(0)
+  })
 })

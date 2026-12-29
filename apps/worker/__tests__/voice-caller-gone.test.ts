@@ -173,6 +173,12 @@ vi.mock("@chatbotx.io/sdk", async (importOriginal) => {
   }
 })
 
+// Feedback to the pacing state is covered in inbox-send-feedback.test.ts.
+vi.mock("../src/chat/utils/inbox-send-feedback", () => ({
+  withInboxSendFeedback: (_target: unknown, send: () => Promise<unknown>) =>
+    send(),
+}))
+
 vi.mock("../src/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }))

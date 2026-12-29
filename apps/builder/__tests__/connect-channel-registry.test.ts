@@ -66,6 +66,16 @@ describe("channel-connect registry — every message key exists in en.json", () 
     expect(hasKey(config.tryAgainKey)).toBe(true)
   })
 
+  test.each(
+    CONNECT_PICKER_CHANNELS.filter(
+      (channel) =>
+        (CONNECT_CHANNEL_REGISTRY[channel] as ConnectChannelConfig).addMore,
+    ),
+  )("%s addMore label key exists in en.json", (channel) => {
+    const { addMore }: ConnectChannelConfig = CONNECT_CHANNEL_REGISTRY[channel]
+    expect(hasKey(addMore?.labelKey as string)).toBe(true)
+  })
+
   test("every channel's tryAgainKey is channel-specific, not the shared dialog hard-coding messenger's copy (F9)", () => {
     const keys = new Set(
       CONNECT_PICKER_CHANNELS.map(

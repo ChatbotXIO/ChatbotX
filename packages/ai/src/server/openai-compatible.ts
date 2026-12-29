@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import type { IntegrationOpenaiCompatibleModel } from "@chatbotx.io/database/types"
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
+import { createOwnKeyFetch } from "./own-key-fetch"
 
 class InvalidOpenaiCompatibleAuthError extends Error {
   constructor() {
@@ -31,6 +32,16 @@ export function createOpenaiCompatibleModelInstance(props: {
     name: integration.preset || "openai-compatible",
     baseURL: integration.baseURL,
     apiKey,
+    // A local provider runs without a key: there is none to reject.
+    ...(apiKey
+      ? {
+          fetch: createOwnKeyFetch({
+            keyId: `openaiCompatible:${integration.id}`,
+            keyName: integration.name,
+            workspaceId: integration.workspaceId,
+          }),
+        }
+      : {}),
     ...(transformRequestBody ? { transformRequestBody } : {}),
   })
 

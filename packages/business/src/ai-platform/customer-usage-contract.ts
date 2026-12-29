@@ -70,11 +70,19 @@ export const aiCreditUsageDetailQuery = aiCreditUsageQuery.extend({
   callId: z.string().min(1).max(256).describe("callId from listTransactions."),
 })
 export type AiCreditUsageQuery = z.infer<typeof aiCreditUsageQuery>
-export const aiCreditBalanceResource = z
-  .object({
-    limit: z.string(),
-    used: z.string(),
-    remaining: z.string(),
+const aiCreditAmountsResource = z.object({
+  limit: z.string(),
+  used: z.string(),
+  remaining: z.string(),
+})
+export const aiCreditBalanceResource = aiCreditAmountsResource
+  .extend({
+    monthly: aiCreditAmountsResource.describe(
+      "Credit of the current usage month. Spent first and reset every month; used never exceeds limit.",
+    ),
+    lifetime: aiCreditAmountsResource.describe(
+      "Credit that does not reset. Spent after the monthly part; remaining can be negative.",
+    ),
   })
   .nullable()
 export const aiCreditUsageRowResource = z.object({

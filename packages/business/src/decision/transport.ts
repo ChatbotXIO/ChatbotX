@@ -1,6 +1,11 @@
+import type { DecisionConnectionModel } from "@chatbotx.io/database/types"
 import { readBodyWithLimit } from "@chatbotx.io/filesystem"
 import ky from "ky"
 import { fetch as undiciFetch } from "undici"
+import {
+  announceRejectedAiKey,
+  isOwnKeyRejected,
+} from "../ai-platform/credit-alert"
 import { createPinnedDispatcher, toWebResponse } from "../net/pinned-fetch"
 import { checkSsrfSafety } from "../net/ssrf-guard"
 
@@ -99,6 +104,29 @@ export const postDecisionRequest = async (input: {
   } finally {
     await dispatcher.close()
   }
+}
+
+/**
+ * Throws for any answer but a 2xx, first telling the workspace owner when the
+ * provider rejected the connection's key. Not for the connection test: whoever
+ * runs it sees the result.
+ */
+export const assertDecisionResponseOk = (
+  connection: DecisionConnectionModel,
+  response: TransportResponse,
+): void => {
+  if (response.status >= 200 && response.status < 300) {
+    return
+  }
+  const url = resolveProviderEndpoint(connection) ?? ""
+  if (isOwnKeyRejected({ ...response, url })) {
+    announceRejectedAiKey({
+      keyId: `decision:${connection.id}`,
+      keyName: connection.name,
+      workspaceId: connection.workspaceId,
+    })
+  }
+  throw new Error(`Decision provider returned status ${response.status}`)
 }
 
 export const formatDecisionRequestBody = (input: {

@@ -1459,6 +1459,7 @@
       "resultWithFailures": "{refreshed} kanal yenilendi, {failed} başarısız oldu."
     },
     "connectMany": {
+      "addMorePages": "Başka Sayfalar veya başka bir Facebook hesabı seç",
       "coexist": {
         "running": "Geçmiş senkronizasyonu başlatılıyor…",
         "done": "Geçmiş senkronizasyonu başlatıldı",
@@ -10661,7 +10662,9 @@
     "expiredTitle": "Bu bağlantının süresi doldu.",
     "expiredDescription": "Lütfen bağlantıyı bunu başlatan uygulamadan yeniden başlatın.",
     "invalidTitle": "Bu bağlantı artık geçerli değil.",
-    "invalidDescription": "Bu bağlantı geçersiz veya zaten kullanılmış."
+    "invalidDescription": "Bu bağlantı geçersiz veya zaten kullanılmış.",
+    "browserMismatchTitle": "Başka bir tarayıcıda başlatıldı",
+    "browserMismatchDescription": "Bu bağlantı başka bir tarayıcıda veya başka bir cihazda başlatıldı. Başlattığınız tarayıcıya dönün ya da bağlantıyı yeniden başlatın."
   },
   "templatesPublicPage": {
     "invalidTitle": "Bu bağlantı artık kullanılamıyor.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Aylık krediler",
+    "lifetimeBalance": "Ömür boyu krediler",
+    "balanceLeft": "Kalan: {remaining} / {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

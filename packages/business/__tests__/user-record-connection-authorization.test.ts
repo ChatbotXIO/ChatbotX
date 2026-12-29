@@ -67,8 +67,26 @@ describe("userService.recordConnectionAuthorization", () => {
         unavailableCandidateCount: 1,
         connectSessionErrorCode: null,
         capturedAt: "2026-11-18T10:00:00.000Z",
+        verifiedActor: false,
       },
     })
+  })
+
+  test.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])("stores verifiedActor %s as %s", async (verifiedActor, stored) => {
+    const record = vi
+      .spyOn(userRepository, "recordConnectionAuthorization")
+      .mockResolvedValue(true)
+
+    await userService.recordConnectionAuthorization({
+      ...baseInput,
+      verifiedActor,
+    })
+
+    expect(record.mock.calls[0]?.[0].entry.verifiedActor).toBe(stored)
   })
 
   test("defaults the optional metadata to null", async () => {
@@ -191,5 +209,139 @@ describe("userService.findById", () => {
 
     expect(find).toHaveBeenCalledWith("user-1")
     expect(result).not.toHaveProperty("connectionAuthorizations")
+  })
+})
+
+describe("userService.findReusableAuthorization", () => {
+  const SAVED_AT = "2026-11-18T09:00:00.000Z"
+  const oauthAuth = {
+    authType: "oauth2",
+    clientId: "client-1",
+    clientSecret: "client-secret",
+    redirectUrl: "https://example.test/callback",
+    tokens: { accessToken: SECRET },
+  }
+  const entry = (
+    encryptedAuth: unknown,
+    flags: { verifiedActor?: boolean },
+  ) => ({
+    encryptedAuth,
+    ...flags,
+    phase: "candidateListingSucceeded",
+    purpose: "connect",
+    workspaceId: "workspace-1",
+    connectSessionId: "session-1",
+    candidateCount: 1,
+    unavailableCandidateCount: 0,
+    connectSessionErrorCode: null,
+    capturedAt: SAVED_AT,
+  })
+  const stubStored = async (
+    auth: unknown,
+    flags: { verifiedActor?: boolean } = { verifiedActor: true },
+  ) => {
+    const encrypted = await encryptUtils.encryptObject(
+      auth,
+      "user:user-1:connection-authorization:messenger",
+    )
+    return vi
+      .spyOn(userRepository, "findConnectionAuthorization")
+      .mockResolvedValue(entry(encrypted, flags) as never)
+  }
+
+  test("decrypts with the user and provider AAD and returns only the token and app id", async () => {
+    const find = await stubStored(oauthAuth)
+
+    const result = await userService.findReusableAuthorization({
+      userId: "user-1",
+      provider: "messenger",
+    })
+
+    expect(find).toHaveBeenCalledWith({
+      userId: "user-1",
+      provider: "messenger",
+    })
+    expect(result).toEqual({
+      accessToken: SECRET,
+      clientId: "client-1",
+    })
+  })
+
+  test("accepts the grant a reconnect saves, which has no redirect URL", async () => {
+    await stubStored({ ...oauthAuth, redirectUrl: "", version: "v23.0" })
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).resolves.toEqual({ accessToken: SECRET, clientId: "client-1" })
+  })
+
+  test.each([
+    ["an entry another person's browser completed", { verifiedActor: false }],
+    ["a legacy entry saved before the flag existed", {}],
+  ])("never reuses %s", async (_name, flags) => {
+    await stubStored(oauthAuth, flags)
+    const decrypt = vi.spyOn(encryptUtils, "decryptText")
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).resolves.toBeNull()
+    expect(decrypt).not.toHaveBeenCalled()
+  })
+
+  test("is null when the user saved nothing for the provider", async () => {
+    vi.spyOn(userRepository, "findConnectionAuthorization").mockResolvedValue(
+      null,
+    )
+    const decrypt = vi.spyOn(encryptUtils, "decryptText")
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).resolves.toBeNull()
+    expect(decrypt).not.toHaveBeenCalled()
+  })
+
+  test("is null for a saved auth that is not an OAuth2 user grant", async () => {
+    await stubStored({ authType: "secretText", secret: "pasted" })
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).resolves.toBeNull()
+  })
+
+  test("propagates a repository failure", async () => {
+    vi.spyOn(userRepository, "findConnectionAuthorization").mockRejectedValue(
+      new Error("db down"),
+    )
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).rejects.toThrow("db down")
+  })
+
+  test("propagates a decrypt failure", async () => {
+    await stubStored(oauthAuth)
+    vi.spyOn(encryptUtils, "decryptText").mockRejectedValue(new Error("kms"))
+
+    await expect(
+      userService.findReusableAuthorization({
+        userId: "user-1",
+        provider: "messenger",
+      }),
+    ).rejects.toThrow("kms")
   })
 })

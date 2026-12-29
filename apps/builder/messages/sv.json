@@ -1265,6 +1265,7 @@
       "resultWithFailures": "Uppdaterade {refreshed} kanal(er), {failed} misslyckades."
     },
     "connectMany": {
+      "addMorePages": "Välj andra sidor eller ett annat Facebook-konto",
       "coexist": {
         "running": "Startar synkronisering av historik…",
         "done": "Synkronisering av historik startad",
@@ -11023,7 +11024,9 @@
     "expiredTitle": "Den här länken har gått ut.",
     "expiredDescription": "Starta anslutningen igen från applikationen som startade den.",
     "invalidTitle": "Den här länken är inte längre giltig.",
-    "invalidDescription": "Den här anslutningslänken är ogiltig eller har redan använts."
+    "invalidDescription": "Den här anslutningslänken är ogiltig eller har redan använts.",
+    "browserMismatchTitle": "Startad i en annan webbläsare",
+    "browserMismatchDescription": "Den här anslutningen startades i en annan webbläsare eller på en annan enhet. Gå tillbaka till webbläsaren där du startade den, eller starta anslutningen igen."
   },
   "templatesPublicPage": {
     "invalidTitle": "Den här länken är inte längre tillgänglig.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Månadskrediter",
+    "lifetimeBalance": "Livstidskrediter",
+    "balanceLeft": "{remaining} av {limit} kvar",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

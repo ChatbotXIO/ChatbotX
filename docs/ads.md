@@ -809,7 +809,8 @@ relay as other connections; code in `packages/business/src/ads-connect/`, subpat
 `requestContext` (nullable `jsonb`, validated per purpose: `facebook_ads` -> `{}`, `messaging_ads` ->
 `{ channel, integrationId }`) and a server-built `returnUrl` from an enum (`settings`, `adsOverview`,
 `adsPerformance`, `adsConnections`, `clickToMessage`); the browser never supplies a return URL. The start asserts
-`ads`; the callback checks the signed-in user is the session's actor, re-asserts `ads`, re-checks
+`ads` and binds the session to the starting browser (`cbx_cs_<sessionId>` cookie, checked first in the
+callback; a mismatch changes nothing); the callback checks the signed-in user is the session's actor, re-asserts `ads`, re-checks
 the target integration still belongs to the workspace, claims the session atomically, exchanges the
 code, then completes and stores the token. A first-stage transient error releases the claim so the user can
 retry; after the code is consumed a failure is terminal. Failures return to the page with `?connect_error=`

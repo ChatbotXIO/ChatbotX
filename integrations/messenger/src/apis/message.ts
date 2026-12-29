@@ -1,5 +1,9 @@
 import type { Context } from "@chatbotx.io/sdk"
 import { formatMetaMessageText } from "@chatbotx.io/utils/meta-text-formatting"
+import {
+  type RateUsage,
+  rateUsageFromHeaders,
+} from "@chatbotx.io/utils/meta-usage"
 import { DEFAULT_API_VERSION } from "../constants"
 import { rescue } from "../exception"
 import {
@@ -15,26 +19,37 @@ import type {
   MessengerAuthValue,
 } from "../schema"
 
+/** The Send API answer, with the budget reading of its response headers when it had one. */
+export type SentMessageResponse = FacebookSendMessageResponse & {
+  rateUsage?: RateUsage
+}
+
 export const sendMessage = (
   auth: MessengerAuthValue,
   payload: FacebookSendMessageRequest,
-): Promise<FacebookSendMessageResponse> => {
+): Promise<SentMessageResponse> => {
   const { version = DEFAULT_API_VERSION } = auth
   const endpoint = `${version}/me/messages`
   const { message } = payload
 
-  return rescue(endpoint, () =>
-    facebookGraphClient.post<FacebookSendMessageResponse>(endpoint, {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${auth.tokens.accessToken}`,
-      },
-      json: message
-        ? { ...payload, message: formatMetaMessageText(message) }
-        : payload,
-      retry: 0,
-    }),
-  )
+  return rescue(endpoint, async () => {
+    const { data, headers } =
+      await facebookGraphClient.postWithHeaders<FacebookSendMessageResponse>(
+        endpoint,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${auth.tokens.accessToken}`,
+          },
+          json: message
+            ? { ...payload, message: formatMetaMessageText(message) }
+            : payload,
+          retry: 0,
+        },
+      )
+    const rateUsage = rateUsageFromHeaders(headers)
+    return rateUsage ? { ...data, rateUsage } : data
+  })
 }
 
 const CHANNEL_ORDER_LOOKUP_TIMEOUT_MS = 5000

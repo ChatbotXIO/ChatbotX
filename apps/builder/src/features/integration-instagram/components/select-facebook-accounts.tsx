@@ -46,10 +46,12 @@ export function SelectFacebookAccounts({
 
   return (
     <ConnectPickerScreen
+      canAddMore={provider === "instagramFacebook"}
       channel="instagram"
       connectOne={connectOne}
       idsFieldName="igIds"
       items={items}
+      sessionId={sessionId}
       workspaceId={workspaceId}
     />
   )

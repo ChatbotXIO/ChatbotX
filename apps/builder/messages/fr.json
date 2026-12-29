@@ -6063,6 +6063,7 @@
       "resultWithFailures": "{refreshed} canal/canaux actualisé(s), {failed} en échec."
     },
     "connectMany": {
+      "addMorePages": "Choisir d'autres Pages ou un autre compte Facebook",
       "coexist": {
         "running": "Démarrage de la synchronisation de l'historique…",
         "done": "Synchronisation de l'historique démarrée",
@@ -10661,7 +10662,9 @@
     "expiredTitle": "Ce lien a expiré.",
     "expiredDescription": "Relancez la connexion depuis l'application qui l'a démarrée.",
     "invalidTitle": "Ce lien n'est plus valide.",
-    "invalidDescription": "Ce lien de connexion est invalide ou a déjà été utilisé."
+    "invalidDescription": "Ce lien de connexion est invalide ou a déjà été utilisé.",
+    "browserMismatchTitle": "Démarrée dans un autre navigateur",
+    "browserMismatchDescription": "Cette connexion a été démarrée dans un autre navigateur ou sur un autre appareil. Revenez au navigateur où vous l'avez démarrée, ou recommencez la connexion."
   },
   "templatesPublicPage": {
     "invalidTitle": "Ce lien n'est plus disponible.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "Crédits IA",
     "balance": "Solde du compte",
+    "monthlyBalance": "Crédits mensuels",
+    "lifetimeBalance": "Crédits à vie",
+    "balanceLeft": "{remaining} restants sur {limit}",
     "credits": "Crédits IA",
     "creditsUsed": "Crédits facturés sur la période",
     "calls": "Appels IA enregistrés",

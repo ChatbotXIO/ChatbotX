@@ -1,0 +1,48 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b3f3a1ef-3efb-4c9b-963c-6e07df94c9a1",
+  "prevIds": [
+    "f9df30a8-5a7f-47ea-8213-c0126948f540",
+    "b397f2d3-b0da-45a3-bb29-b7232f8fffd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "ConnectSession",
+        "browserBindingHash"
+      ],
+      "writes": [
+        "s|col|public.ConnectSession.browserBindingHash",
+        "n|col|public.ConnectSession.browserBindingHash",
+        "e|col|public.ConnectSession.browserBindingHash"
+      ],
+      "reads": [
+        "n|tbl|public.ConnectSession",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConnectSession",
+        "name": "browserBindingHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

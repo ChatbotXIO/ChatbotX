@@ -108,6 +108,8 @@ interface AdsCompletionContext {
 
 interface StartAdsConnectInput<P extends AdsConnectPurpose> {
   actorUserId: string
+  /** See `ConnectSessionService.create`: set the returned secret as the browser's cookie. */
+  bindToBrowser: boolean
   originHost: string
   platformOwnerId: string
   purpose: P
@@ -137,7 +139,11 @@ class AdsConnectService {
    */
   async startSession<P extends AdsConnectPurpose>(
     input: StartAdsConnectInput<P>,
-  ): Promise<{ session: ConnectSessionModel; nonce: string }> {
+  ): Promise<{
+    session: ConnectSessionModel
+    nonce: string
+    browserBindingSecret: string | null
+  }> {
     const requestContext = adsConnectRequestContextSchemas[input.purpose].parse(
       input.requestContext,
     )
@@ -163,6 +169,7 @@ class AdsConnectService {
       originHost: input.originHost,
       returnUrl: input.returnUrl,
       requestContext,
+      bindToBrowser: input.bindToBrowser,
     })
   }
 

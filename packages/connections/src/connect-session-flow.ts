@@ -162,11 +162,14 @@ export const startSession = async (
     originHost?: string | null
     returnUrl?: string | null
     connectLinkId?: string | null
+    /** See `ConnectSessionService.create`: set the returned secret as the browser's cookie. */
+    bindToBrowser: boolean
   } & StartSessionTarget &
     ConnectSessionActor,
 ): Promise<{
   session: ConnectSessionModel
   nextAction: ConnectSessionNextAction
+  browserBindingSecret: string | null
 }> => {
   const adapter = resolveAdapter(input.provider)
   const authorizeUrl = adapter.provider.authorizeUrl
@@ -193,6 +196,7 @@ export const startSession = async (
     originHost: input.originHost,
     returnUrl: input.returnUrl,
     connectLinkId: input.connectLinkId,
+    bindToBrowser: input.bindToBrowser,
     ...actorRefOf(input),
   })
 
@@ -209,32 +213,31 @@ export const startSession = async (
     }
   }
 
-  let session: ConnectSessionModel
+  let created: Awaited<ReturnType<typeof connectSessionService.create>>
   if (input.createWorkspace) {
-    session = await withFirstConnectWorkspace(
+    created = await withFirstConnectWorkspace(
       input.createWorkspace,
       async (workspace, tx) => {
         await verifyTargetOwnership(workspace.id)
-        const created = await connectSessionService.create(
+        return await connectSessionService.create(
           buildSessionInsertInput(workspace.id),
           tx,
         )
-        return created.session
       },
     )
   } else {
     await verifyTargetOwnership(input.workspaceId)
-    const created = await connectSessionService.create(
+    created = await connectSessionService.create(
       buildSessionInsertInput(input.workspaceId),
     )
-    session = created.session
   }
+  const { session, browserBindingSecret } = created
   if (!session.nextAction) {
     throw new Error(
       "Connect session was created without an authorization action",
     )
   }
-  return { session, nextAction: session.nextAction }
+  return { session, nextAction: session.nextAction, browserBindingSecret }
 }
 
 /**
@@ -261,6 +264,13 @@ export const completeAuthorization = async (input: {
   code: string
   callbackUrl: string
   credential: ConnectionCredential
+  /**
+   * The browser finishing this callback is signed in as the session's actor.
+   * A browser-bound session already matched its cookie before reaching here;
+   * an unbound one (public API) can be finished by anyone holding the dialog
+   * URL. Either way only a verified actor's grant becomes reusable.
+   */
+  verifiedActor: boolean
 }): Promise<ConnectSessionModel> => {
   const session = await connectSessionService.findByNonce(input.nonce)
   if (!session || session.id !== input.sessionId) {
@@ -276,7 +286,14 @@ export const completeAuthorization = async (input: {
       encryptedAuthorizationSchema,
       `connect-session:${session.id}:authorization`,
     )
-    return await listAndAttachCandidates(session, auth)
+    // Never recorded: this replay may be another person's browser (an
+    // unbound session needs no cookie), so it must not overwrite the saved backup
+    // with an unverified copy. A grant the first callback failed to save is
+    // simply not reusable.
+    return await listAndAttachCandidates(session, auth, {
+      recordAuthorization: false,
+      verifiedActor: false,
+    })
   }
   if (session.status !== "pending") {
     throw connectSessionExpiredException(
@@ -329,7 +346,11 @@ export const completeAuthorization = async (input: {
   }
 
   if (isReconnectSession(session)) {
-    return await completeReconnect({ session, auth })
+    return await completeReconnect({
+      session,
+      auth,
+      verifiedActor: input.verifiedActor,
+    })
   }
 
   let authorizedSession: ConnectSessionModel
@@ -347,7 +368,9 @@ export const completeAuthorization = async (input: {
     await failSession(session, "internal_error", ["authorized"])
     throw err
   }
-  return await listAndAttachCandidates(authorizedSession, auth)
+  return await listAndAttachCandidates(authorizedSession, auth, {
+    verifiedActor: input.verifiedActor,
+  })
 }
 
 /**
@@ -361,7 +384,9 @@ export const completeAuthorization = async (input: {
 const sessionAuthorizationRecord = (
   session: ConnectSessionModel,
   auth: AuthValue,
+  verifiedActor: boolean,
 ): Omit<RecordConnectionAuthorizationInput, "phase"> => ({
+  verifiedActor,
   userId: session.connectLinkId ? null : session.actorUserId,
   provider: session.provider,
   auth,
@@ -374,16 +399,28 @@ const sessionAuthorizationRecord = (
  * Lists connectable candidates for an already-obtained `auth` and
  * persists them as the session's `awaiting_selection` targets. Split out
  * of `completeAuthorization` so a provider whose credential can be
- * satisfied without a fresh OAuth round trip — Messenger's Facebook-SSO
- * token reuse (`tryReuseFacebookSsoToken`), which skips the OAuth dialog
- * entirely when the user's existing Facebook login already carries every
- * required scope — can reach `awaiting_selection` directly from an
- * app-layer-constructed `auth`, without a `code`/`nonce` to exchange.
+ * satisfied without a fresh OAuth round trip — an already-granted
+ * authorization's reuse (`tryReuseAuthorization`: the saved grant, then the
+ * sign-in login when the provider declares one), which skips the OAuth dialog
+ * when the token still passes the provider's check — can reach
+ * `awaiting_selection` directly from an app-layer-constructed `auth`, without a
+ * `code`/`nonce` to exchange.
+ *
+ * The auth is backed up to the user's saved grant unless
+ * `recordAuthorization` is `false`: a caller re-listing the grant that is
+ * already saved must not re-stamp it, or a slow listing would overwrite a
+ * newer grant another tab saved meanwhile (the newer-wins guard compares
+ * `capturedAt`). `verifiedActor` marks the saved entry as the signed-in
+ * user's own consent, the only kind that is ever reused; the caller passes it
+ * when its own browser session is the actor.
  */
 export const listAndAttachCandidates = async (
   session: ConnectSessionModel,
   auth: AuthValue,
+  options: { recordAuthorization?: boolean; verifiedActor: boolean },
 ): Promise<ConnectSessionModel> => {
+  const shouldRecord = options.recordAuthorization !== false
+  const { verifiedActor } = options
   const adapter = resolveAdapter(session.provider)
 
   let candidates: Awaited<
@@ -402,11 +439,13 @@ export const listAndAttachCandidates = async (
     )
     // Backed up before `failSession`/the throw: the user did authorize, so the
     // auth is kept even though no account could be listed.
-    await userService.recordConnectionAuthorization({
-      ...sessionAuthorizationRecord(session, auth),
-      phase: "candidateListingFailed",
-      connectSessionErrorCode: retryStatus ? null : "provider_error",
-    })
+    if (shouldRecord) {
+      await userService.recordConnectionAuthorization({
+        ...sessionAuthorizationRecord(session, auth, verifiedActor),
+        phase: "candidateListingFailed",
+        connectSessionErrorCode: retryStatus ? null : "provider_error",
+      })
+    }
     if (retryStatus) {
       throw connectionProviderUnavailableException(retryStatus)
     }
@@ -424,17 +463,19 @@ export const listAndAttachCandidates = async (
   }
 
   const hasNoCandidates = candidates.length === 0
-  await userService.recordConnectionAuthorization({
-    ...sessionAuthorizationRecord(session, auth),
-    phase: hasNoCandidates
-      ? "candidateListingFailed"
-      : "candidateListingSucceeded",
-    candidateCount: candidates.length,
-    unavailableCandidateCount: candidates.filter(
-      (candidate) => candidate.unavailableReason,
-    ).length,
-    connectSessionErrorCode: hasNoCandidates ? "no_candidates" : null,
-  })
+  if (shouldRecord) {
+    await userService.recordConnectionAuthorization({
+      ...sessionAuthorizationRecord(session, auth, verifiedActor),
+      phase: hasNoCandidates
+        ? "candidateListingFailed"
+        : "candidateListingSucceeded",
+      candidateCount: candidates.length,
+      unavailableCandidateCount: candidates.filter(
+        (candidate) => candidate.unavailableReason,
+      ).length,
+      connectSessionErrorCode: hasNoCandidates ? "no_candidates" : null,
+    })
+  }
 
   return await attachCandidates(session, candidates)
 }
@@ -614,8 +655,9 @@ const reconnectFailureCode = (err: unknown): ConnectSessionErrorCode => {
 const completeReconnect = async (input: {
   session: ConnectSessionModel & { targetConnectionId: string }
   auth: AuthValue
+  verifiedActor: boolean
 }): Promise<ConnectSessionModel> => {
-  const { session, auth } = input
+  const { session, auth, verifiedActor } = input
   const connection = await connectionRepository.findByIdForWorkspace({
     id: session.targetConnectionId,
     workspaceId: session.workspaceId,
@@ -688,7 +730,7 @@ const completeReconnect = async (input: {
   await userService.recordConnectionAuthorization({
     // The exchanged user-level auth, not the per-account `reconnectAuth`,
     // so the slot holds the same kind of token a listing capture stores.
-    ...sessionAuthorizationRecord(session, auth),
+    ...sessionAuthorizationRecord(session, auth, verifiedActor),
     phase: "reconnectValidated",
   })
 

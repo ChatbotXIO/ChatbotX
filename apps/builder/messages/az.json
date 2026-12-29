@@ -1501,6 +1501,7 @@
       "resultWithFailures": "{refreshed} kanal yeniləndi, {failed} kanalı yeniləmək mümkün olmadı."
     },
     "connectMany": {
+      "addMorePages": "Başqa səhifələr və ya başqa Facebook hesabı seçin",
       "coexist": {
         "running": "Tarixçənin sinxronlaşdırılması başladılır…",
         "done": "Tarixçənin sinxronlaşdırılması başladıldı",
@@ -11611,7 +11612,9 @@
     "expiredTitle": "Bu keçidin müddəti bitib.",
     "expiredDescription": "Zəhmət olmasa, qoşulmanı bunu başladan tətbiqdən yenidən başladın.",
     "invalidTitle": "Bu keçid artıq etibarlı deyil.",
-    "invalidDescription": "Bu qoşulma keçidi yanlışdır və ya artıq istifadə olunub."
+    "invalidDescription": "Bu qoşulma keçidi yanlışdır və ya artıq istifadə olunub.",
+    "browserMismatchTitle": "Başqa brauzerdə başladılıb",
+    "browserMismatchDescription": "Bu qoşulma başqa brauzerdə və ya başqa cihazda başladılıb. Qoşulmanı başlatdığınız brauzerə qayıdın və ya qoşulmanı yenidən başladın."
   },
   "templatesPublicPage": {
     "invalidTitle": "Bu keçid artıq əlçatan deyil.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Aylıq kreditlər",
+    "lifetimeBalance": "Ömürlük kreditlər",
+    "balanceLeft": "Qalıb: {remaining} / {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

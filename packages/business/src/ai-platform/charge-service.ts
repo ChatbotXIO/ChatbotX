@@ -7,6 +7,7 @@ import type { PlatformAiChargeModel } from "@chatbotx.io/database/types"
 import { sha256Hex } from "@chatbotx.io/utils/crypto"
 import { logger } from "../logger"
 import { userQuotaService } from "../user-quota/service"
+import { announceAiCreditDebit } from "./credit-alert"
 import { acquireOwnerSlot, SLOT_TTL_MS } from "./owner-slots"
 import {
   costPicoToMicroUsd,
@@ -95,6 +96,7 @@ type Snapshot = Pick<
   PlatformAiChargeModel,
   | "callId"
   | "ownerId"
+  | "workspaceId"
   | "tenantId"
   | "provider"
   | "model"
@@ -152,6 +154,12 @@ async function settle(
           logger.warn(fields, "AI Platform negative balance")
         }
       }
+      announceAiCreditDebit({
+        ownerId,
+        workspaceId: snapshot.workspaceId,
+        remaining,
+        creditsCharged: evidence.creditsCharged,
+      })
       await invalidate(ownerId, callId)
     }
     return

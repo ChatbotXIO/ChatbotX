@@ -5,6 +5,7 @@ import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import { redirect } from "next/navigation"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { startReconnect } from "@/features/connections/lib/connect-flow"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import { googleAdsActionClient } from "../lib/action-clients"
 import {
@@ -32,7 +33,7 @@ export const startGoogleAdsReconnectAction = googleAdsActionClient
       workspaceId,
       provider: GOOGLE_ADS_PROVIDER,
     })
-    const { session } = await startReconnect({
+    const { session, browserBindingSecret } = await startReconnect({
       connection: setup.connection,
       workspaceId,
       redirectUrl: await buildSettingsReturnUrl(workspaceId),
@@ -41,9 +42,11 @@ export const startGoogleAdsReconnectAction = googleAdsActionClient
         workspaceId,
       }),
       actor: { actorUserId: ctx.user.id },
+      bindToBrowser: true,
     })
 
     const consentUrl = await requireConsentUrl(session)
     await pointReturnUrlAtSession(session)
+    await setConnectSessionBindingCookie(session, browserBindingSecret)
     return redirect(consentUrl)
   })

@@ -27,11 +27,15 @@ export type DeferrableJob = Pick<
  * How many times the current attempt has already been deferred. BullMQ bumps
  * `attemptsStarted` on every activation (including one that follows a
  * `moveToDelayed`) but `attemptsMade` only on a real failure, so their gap is
- * the deferral count without any extra bookkeeping on the job data.
+ * the deferral count without any extra bookkeeping on the job data. A gate of
+ * another kind that also parks the job (the broadcast pacing gate) says how
+ * many parks were its own, so they do not spend this gate's budget.
  */
 export const deferralsSoFar = (
   job: Pick<DeferrableJob, "attemptsStarted" | "attemptsMade">,
-): number => Math.max(0, job.attemptsStarted - job.attemptsMade - 1)
+  parkedByOtherGates = 0,
+): number =>
+  Math.max(0, job.attemptsStarted - job.attemptsMade - 1 - parkedByOtherGates)
 
 /** Exponential backoff with equal jitter, capped at `maxDelayMs`. */
 export const lockContentionDelayMs = (
@@ -51,6 +55,14 @@ export const lockContentionDelayMs = (
 const isLockAcquisitionError = (error: unknown): boolean =>
   error instanceof Error && error.name === "LockAcquisitionError"
 
+/** Optional parts of `deferOnLockContention`'s policy. */
+export type LockContentionOptions = {
+  /** Which errors count as contention; default: a lock acquisition error. */
+  isContention?: (error: unknown) => boolean
+  /** How many of the job's parks another gate made (see `deferralsSoFar`). */
+  parkedByOtherGates?: number
+}
+
 /**
  * Run `process`; if it fails only because a distributed lock could not be
  * acquired, defer the job instead of failing the attempt. Requires the
@@ -61,7 +73,10 @@ export const deferOnLockContention = async <T>(
   job: DeferrableJob,
   token: string | undefined,
   process: () => Promise<T>,
-  isContention: (error: unknown) => boolean = isLockAcquisitionError,
+  {
+    isContention = isLockAcquisitionError,
+    parkedByOtherGates = 0,
+  }: LockContentionOptions = {},
 ): Promise<T> => {
   try {
     return await process()
@@ -69,7 +84,7 @@ export const deferOnLockContention = async <T>(
     if (!isContention(error) || token === undefined) {
       throw error
     }
-    const deferral = deferralsSoFar(job)
+    const deferral = deferralsSoFar(job, parkedByOtherGates)
     if (deferral >= LOCK_CONTENTION_POLICY.maxDeferrals) {
       throw error
     }

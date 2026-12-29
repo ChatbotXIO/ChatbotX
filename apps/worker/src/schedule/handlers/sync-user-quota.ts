@@ -223,11 +223,11 @@ export const reconcileUser = async (userId: string): Promise<void> => {
 }
 
 /**
- * Keeps the two monthly counters (`macUsed`, `monthlyBotMessagesUsed`) on the
- * current usage month (see `usageMonth`), for every plan type and for reseller
- * pools:
+ * Keeps the monthly counters (`macUsed`, `monthlyBotMessagesUsed` and
+ * `monthlyAiCreditsUsed`, which has no live counter) on the current usage month
+ * (see `usageMonth`), for every plan type and for reseller pools:
  *   - never stamped          → stamp, keeping the counts;
- *   - reset due              → restart both (`macUsed` from the ledger);
+ *   - reset due              → restart all (`macUsed` from the ledger);
  *   - live stamp differs     → the DB wins for both live counters;
  *   - otherwise              → reconcile the MAC count.
  *

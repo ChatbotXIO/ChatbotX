@@ -5,8 +5,12 @@ import {
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
 import { env } from "../env"
-import { createQueueWorker } from "../lib/create-queue-worker"
+import { createQueueWorker, logJobFailed } from "../lib/create-queue-worker"
 import { runWorker } from "../lib/shutdown"
+import {
+  notifyAiCredit,
+  releaseUndeliveredAiCreditAlert,
+} from "./handlers/notify-ai-credit"
 import { notifyNewOrder } from "./handlers/notify-new-order"
 import { notifyPostApproval } from "./handlers/notify-post-approval"
 import { notifyPostTarget } from "./handlers/notify-post-target"
@@ -41,10 +45,22 @@ function startNotificationWorker() {
           await notifyPublishConnection(job.data)
           return
         }
+        if (job.data.type === "notifyAiCredit") {
+          await notifyAiCredit(job.data)
+          return
+        }
         await sendPushForNotificationJob(job.data)
       })
     },
-    { concurrency: env.NOTIFICATION_WORKER_CONCURRENCY },
+    {
+      concurrency: env.NOTIFICATION_WORKER_CONCURRENCY,
+      onFailed: async (job, err) => {
+        logJobFailed(queueNames.enum.notification, job, err)
+        if (job) {
+          await releaseUndeliveredAiCreditAlert(job)
+        }
+      },
+    },
   )
 }
 

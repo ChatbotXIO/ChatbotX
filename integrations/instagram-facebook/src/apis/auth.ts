@@ -137,10 +137,16 @@ export function debugToken({
   inputToken,
   appAccessToken,
   version = DEFAULT_API_VERSION,
+  retry,
+  signal,
 }: {
   inputToken: string
   appAccessToken: string
   version?: string
+  /** Overrides the client's retries for this call; `0` makes it one request. */
+  retry?: number
+  /** Aborts the whole call, response body included (a ky `timeout` stops at the headers). */
+  signal?: AbortSignal
 }): Promise<DebugTokenData> {
   const endpoint = `${version}/debug_token`
 
@@ -154,6 +160,8 @@ export function debugToken({
         headers: {
           Authorization: `Bearer ${appAccessToken}`,
         },
+        ...(retry === undefined ? {} : { retry }),
+        ...(signal === undefined ? {} : { signal }),
       },
     )
     return res.data ?? {}

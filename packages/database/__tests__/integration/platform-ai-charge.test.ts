@@ -232,6 +232,12 @@ describe.skipIf(!realDatabaseUrl())("PlatformAiCharge", () => {
       limit: "1000.000000",
       used: "0.000000",
       remaining: "1000.000000",
+      monthly: { limit: "0.000000", used: "0.000000", remaining: "0.000000" },
+      lifetime: {
+        limit: "1000.000000",
+        used: "0.000000",
+        remaining: "1000.000000",
+      },
     })
   })
 
@@ -287,6 +293,8 @@ describe.skipIf(!realDatabaseUrl())("PlatformAiCharge", () => {
       limit: "15.000000",
       used: "6.500000",
       remaining: "8.500000",
+      monthly: { limit: "5.000000", used: "5.000000", remaining: "0.000000" },
+      lifetime: { limit: "10.000000", used: "1.500000", remaining: "8.500000" },
     })
     expect(
       await charges.summarizeForTenant({ tenantId: fixture.tenantId }),
@@ -367,6 +375,16 @@ describe.skipIf(!realDatabaseUrl())("PlatformAiCharge", () => {
       limit: "15000.000000",
       used: "2000.000000",
       remaining: "13000.000000",
+      monthly: {
+        limit: "10000.000000",
+        used: "0.000000",
+        remaining: "10000.000000",
+      },
+      lifetime: {
+        limit: "5000.000000",
+        used: "2000.000000",
+        remaining: "3000.000000",
+      },
     })
     expect(
       await charges.summarizeForTenant({ tenantId: fixture.tenantId }),
@@ -374,6 +392,42 @@ describe.skipIf(!realDatabaseUrl())("PlatformAiCharge", () => {
       calls: 1,
       creditsCharged: "12000.000",
     })
+  })
+
+  test("a monthly limit lowered below what was used leaves lifetime credit spendable", async () => {
+    await db
+      .update(userQuotaModel)
+      .set({
+        monthlyAiCreditsLimit: 1000,
+        monthlyAiCreditsUsed: 8000,
+        aiCreditLimit: 5000,
+      })
+      .where(eq(userQuotaModel.userId, fixture.ownerId))
+    expect(await balance()).toEqual({
+      limit: "6000.000000",
+      used: "1000.000000",
+      remaining: "5000.000000",
+      monthly: {
+        limit: "1000.000000",
+        used: "1000.000000",
+        remaining: "0.000000",
+      },
+      lifetime: {
+        limit: "5000.000000",
+        used: "0.000000",
+        remaining: "5000.000000",
+      },
+    })
+
+    const input = call()
+    expect(await charges.begin(input)).toBe("created")
+    await charges.settle(input.callId, evidence)
+    // Nothing is left of the monthly part, so the whole charge is lifetime.
+    expect(await counters()).toMatchObject({
+      monthlyAiCreditsUsed: 8000,
+      aiCreditUsed: 1.3,
+    })
+    expect((await balance())?.remaining).toBe("4998.700000")
   })
 
   test("one dispatch and one debit win concurrent delivery and repeated settlement", async () => {

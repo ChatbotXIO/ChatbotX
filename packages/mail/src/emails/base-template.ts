@@ -1,6 +1,7 @@
 export type BaseEmailProps = {
   brandName: string
-  brandLogoUrl: string
+  /** Without one the header image is left out. */
+  brandLogoUrl?: string
   brandUrl: string
   subject: string
 }
@@ -19,6 +20,14 @@ export function buildSystemEmail(
   bodyMjml: string,
 ): string {
   const { brandName, brandLogoUrl, brandUrl, subject } = props
+  const logoSection = brandLogoUrl
+    ? `
+    <mj-section padding="32px 0 0 0">
+      <mj-column>
+        <mj-image width="75px" height="45px" src="${esc(brandLogoUrl)}" alt="${esc(brandName)}" href="${esc(brandUrl)}" align="left" />
+      </mj-column>
+    </mj-section>`
+    : ""
 
   return `
 <mjml>
@@ -30,12 +39,7 @@ export function buildSystemEmail(
       <mj-button background-color="#111111" color="#ffffff" font-size="14px" font-weight="700" border-radius="4px" />
     </mj-attributes>
   </mj-head>
-  <mj-body background-color="#ffffff">
-    <mj-section padding="32px 0 0 0">
-      <mj-column>
-        <mj-image width="75px" height="45px" src="${esc(brandLogoUrl)}" alt="${esc(brandName)}" href="${esc(brandUrl)}" align="left" />
-      </mj-column>
-    </mj-section>
+  <mj-body background-color="#ffffff">${logoSection}
     <mj-section padding="16px 0 8px 0">
       <mj-column>
         <mj-text font-size="28px" font-weight="700" color="#1d1c1d" line-height="36px" padding="0">

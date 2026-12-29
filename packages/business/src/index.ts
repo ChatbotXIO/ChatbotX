@@ -112,6 +112,11 @@ export * from "./inbound-webhook"
 // built-in is a hard compile error — same pattern as `smart-delay` above.
 // Import from `@chatbotx.io/business/import` instead.
 export * from "./inbox"
+export type {
+  DeferredSendReason,
+  InboxSendSignal,
+} from "./inbox-send-pacing/policy"
+export * from "./inbox-send-pacing/service"
 export * from "./integration"
 export * from "./integration-active-campaign"
 export * from "./integration-api"

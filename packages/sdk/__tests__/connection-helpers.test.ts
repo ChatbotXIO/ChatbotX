@@ -3,6 +3,8 @@ import {
   AuthType,
   apiKeyConnection,
   buildFacebookDialogUrl,
+  checkReusableMetaToken,
+  evaluateReusableMetaToken,
   googleOAuthConnection,
   googleTokensToAuth,
   isGoogleRevokedError,
@@ -358,5 +360,155 @@ describe("isUnauthorizedStatusError", () => {
     expect(isUnauthorizedStatusError({ statusCode: 403 })).toBe(false)
     expect(isUnauthorizedStatusError({ statusCode: 500 })).toBe(false)
     expect(isUnauthorizedStatusError(new Error("boom"))).toBe(false)
+  })
+})
+
+describe("evaluateReusableMetaToken", () => {
+  const NOW_SECONDS = 1_800_000_000
+  const requirements = {
+    appId: "app-1",
+    requiredScopes: ["pages_show_list", "pages_messaging"],
+    nowSeconds: NOW_SECONDS,
+  }
+  const valid = {
+    is_valid: true,
+    app_id: "app-1",
+    type: "USER",
+    scopes: ["pages_show_list", "pages_messaging", "extra"],
+    expires_at: NOW_SECONDS + 100,
+    data_access_expires_at: NOW_SECONDS + 100,
+  }
+
+  test("accepts a valid token of the current app with every scope", () => {
+    expect(evaluateReusableMetaToken(valid, requirements)).toBe("reusable")
+  })
+
+  test("treats an expiry of 0 as never expiring", () => {
+    expect(
+      evaluateReusableMetaToken(
+        { ...valid, expires_at: 0, data_access_expires_at: 0 },
+        requirements,
+      ),
+    ).toBe("reusable")
+  })
+
+  test.each([
+    ["is_valid false", { is_valid: false }],
+    ["is_valid missing", { is_valid: undefined }],
+    ["another app", { app_id: "app-2" }],
+    ["a page token", { type: "PAGE" }],
+    ["a missing scope", { scopes: ["pages_show_list"] }],
+    ["no scopes", { scopes: undefined }],
+    ["an expired token", { expires_at: NOW_SECONDS }],
+    ["expired data access", { data_access_expires_at: NOW_SECONDS - 1 }],
+    ["no expires_at", { expires_at: undefined }],
+    ["no data_access_expires_at", { data_access_expires_at: undefined }],
+    [
+      "neither expiry",
+      { expires_at: undefined, data_access_expires_at: undefined },
+    ],
+  ])("rejects %s", (_name, override) => {
+    expect(
+      evaluateReusableMetaToken({ ...valid, ...override }, requirements),
+    ).toBe("invalid")
+  })
+})
+
+describe("checkReusableMetaToken", () => {
+  const credential = {
+    clientId: "app-1",
+    clientSecret: "secret-1",
+    version: "v23.0",
+  }
+  const requiredScopes = ["pages_show_list"]
+  const FAR_FUTURE = Math.floor(Date.now() / 1000) + 3600
+  const reusableData = {
+    is_valid: true,
+    app_id: "app-1",
+    scopes: requiredScopes,
+    expires_at: FAR_FUTURE,
+    data_access_expires_at: FAR_FUTURE,
+  }
+  const failure = (status: number) =>
+    new SdkException("failed", 400, 400).setOriginError(
+      Object.assign(new Error("http"), { response: { status } }),
+    )
+  const check = (
+    debugToken: () => Promise<unknown>,
+    isTemporaryFailure = () => false,
+  ) =>
+    checkReusableMetaToken({
+      accessToken: "token",
+      credential,
+      requiredScopes,
+      debugToken: debugToken as never,
+      isTemporaryFailure,
+    })
+
+  test("inspects the token with the app's own access token and judges the answer", async () => {
+    const debugToken = vi.fn().mockResolvedValue(reusableData)
+
+    await expect(check(debugToken)).resolves.toBe("reusable")
+    expect(debugToken).toHaveBeenCalledTimes(1)
+    expect(debugToken).toHaveBeenCalledWith({
+      inputToken: "token",
+      appAccessToken: "app-1|secret-1",
+      version: "v23.0",
+      retry: 0,
+      signal: expect.any(AbortSignal),
+    })
+    await expect(
+      check(() => Promise.resolve({ ...reusableData, is_valid: false })),
+    ).resolves.toBe("invalid")
+  })
+
+  test("is unavailable, with no call, for an app without a secret", async () => {
+    const debugToken = vi.fn()
+
+    await expect(
+      checkReusableMetaToken({
+        accessToken: "token",
+        credential: { ...credential, clientSecret: "" },
+        requiredScopes,
+        debugToken,
+        isTemporaryFailure: () => false,
+      }),
+    ).resolves.toBe("unavailable")
+    expect(debugToken).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["a failed fetch", new TypeError("fetch failed")],
+    ["a timeout", new Error("timed out")],
+    [
+      "a wrapped transport failure",
+      new SdkException("x", 400, 400).setOriginError(
+        new TypeError("fetch failed"),
+      ),
+    ],
+    ["a 408", failure(408)],
+    ["a 429", failure(429)],
+    ["a 503", failure(503)],
+  ])("is unavailable on %s", async (_name, error) => {
+    await expect(check(() => Promise.reject(error))).resolves.toBe(
+      "unavailable",
+    )
+  })
+
+  test("is unavailable when the integration calls the failure temporary", async () => {
+    await expect(
+      check(
+        () => Promise.reject(failure(400)),
+        () => true,
+      ),
+    ).resolves.toBe("unavailable")
+  })
+
+  test.each([
+    400, 401,
+  ])("is invalid when Meta answers with a %i", async (status) => {
+    await expect(check(() => Promise.reject(failure(status)))).resolves.toBe(
+      "invalid",
+    )
   })
 })

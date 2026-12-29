@@ -1,3 +1,4 @@
+import type { RateUsage } from "@chatbotx.io/utils/meta-usage"
 import {
   ChannelErrorCategory,
   type ChannelErrorReason,
@@ -20,6 +21,12 @@ export class ChannelError extends SdkException {
   readonly isRetryable: boolean
   readonly isPermanent: boolean
   readonly reason?: ChannelErrorReason
+  /**
+   * What the failed call told us about the account's budget (from the
+   * response headers), when the integration read one. Set by the integration
+   * that made the call; absent for every other failure.
+   */
+  #rateUsage?: RateUsage
 
   constructor(
     message: string,
@@ -41,6 +48,18 @@ export class ChannelError extends SdkException {
     this.isRetryable = RETRYABLE_CATEGORIES.has(category)
     this.isPermanent = PERMANENT_CATEGORIES.has(category)
     this.reason = reason
+  }
+
+  get rateUsage(): RateUsage | undefined {
+    return this.#rateUsage
+  }
+
+  /** Attaches the reading of the failed call; `null` leaves the error unchanged. */
+  setRateUsage(rateUsage: RateUsage | null): this {
+    if (rateUsage) {
+      this.#rateUsage = rateUsage
+    }
+    return this
   }
 
   override async getErrorData(): Promise<ParsedError> {

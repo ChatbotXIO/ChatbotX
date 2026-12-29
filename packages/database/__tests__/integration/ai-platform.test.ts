@@ -509,9 +509,13 @@ describe.skipIf(!databaseUrl)("AI Platform storage", () => {
         ),
       )
 
-      await expect(userQuotaRepository.getAiCredits(owner.id)).resolves.toEqual(
-        { limit: "10000.000000", used: "2.460000", remaining: "9997.540000" },
-      )
+      await expect(
+        userQuotaRepository.getAiCredits(owner.id),
+      ).resolves.toMatchObject({
+        limit: "10000.000000",
+        used: "2.460000",
+        remaining: "9997.540000",
+      })
     })
 
     test("remaining is exact numeric, and negative once used passes the limit", async () => {
@@ -528,7 +532,7 @@ describe.skipIf(!databaseUrl)("AI Platform storage", () => {
         owner.id,
         "7655.000",
       )
-      expect(after).toEqual({
+      expect(after).toMatchObject({
         limit: "10000.000001",
         used: "10000.678002",
         remaining: "-0.678001",

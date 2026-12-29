@@ -80,6 +80,11 @@ type HttpClientConfig = {
 type GetOptions = {
   headers?: Record<string, string>
   searchParams?: Record<string, string>
+  retry?: number
+  /** Overrides the client's timeout for this call (ms). */
+  timeout?: number
+  /** Aborts the whole call, response body included. */
+  signal?: AbortSignal
 }
 
 type PostOptions = {
@@ -155,6 +160,18 @@ class InstagramHttpClient {
 
   post<T>(url: string, options?: PostOptions): Promise<T> {
     return this.request(() => this.client.post(url, options).json<T>())
+  }
+
+  /** Like `post` but also returns the response `Headers` (quota headers). */
+  postWithHeaders<T>(
+    url: string,
+    options?: PostOptions,
+  ): Promise<{ data: T; headers: Headers }> {
+    return this.request(async () => {
+      const response = await this.client.post(url, options)
+      const data = await response.json<T>()
+      return { data, headers: response.headers }
+    })
   }
 
   delete<T>(url: string, options?: DeleteOptions): Promise<T> {

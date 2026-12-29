@@ -332,23 +332,26 @@ export const runFlowNode = async (
       // so a missing marker always fails toward skip-without-reset
       // (under-delivery, never a duplicate send) instead of replaying the
       // flow head on Resume.
-      if (props.initialBroadcastDispatch === true) {
-        await broadcastService.resetContactForResume({
-          broadcastId: broadcastMeta.broadcastId,
-          contactKey: {
-            contactInboxId: getFlowJobEntityId(props.contactInboxId),
-          },
-        })
+      const contactKey = {
+        contactInboxId: getFlowJobEntityId(props.contactInboxId),
       }
-
-      logger.debug(
-        {
+      const isResumedSince =
+        props.initialBroadcastDispatch === true &&
+        (await broadcastService.resolveSendAfterBroadcastStop({
           broadcastId: broadcastMeta.broadcastId,
-          initialBroadcastDispatch: props.initialBroadcastDispatch === true,
-        },
-        "runFlowNode: broadcast no longer sendable, skipping",
-      )
-      return
+          contactKey,
+        }))
+
+      if (!isResumedSince) {
+        logger.debug(
+          {
+            broadcastId: broadcastMeta.broadcastId,
+            initialBroadcastDispatch: props.initialBroadcastDispatch === true,
+          },
+          "runFlowNode: broadcast no longer sendable, skipping",
+        )
+        return
+      }
     }
   }
 

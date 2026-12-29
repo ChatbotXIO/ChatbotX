@@ -27,7 +27,7 @@ const stateContinuationJobIdPattern = /^flow-state-[a-f0-9]{64}$/
 const detectConversationAndContactInbox = vi.fn()
 const detectFlowVersion = vi.fn()
 const findSendableBroadcast = vi.fn()
-const resetContactForResume = vi.fn()
+const resolveSendAfterBroadcastStop = vi.fn()
 const applyWhatsappFlowResponseSideEffects = vi.fn(async () => undefined)
 
 const recordContactActivity = vi.fn(async (..._args: unknown[]) => true)
@@ -44,8 +44,8 @@ vi.mock("@chatbotx.io/business", () => ({
   broadcastService: {
     findSendableBroadcast: (...args: unknown[]) =>
       findSendableBroadcast(...args),
-    resetContactForResume: (...args: unknown[]) =>
-      resetContactForResume(...args),
+    resolveSendAfterBroadcastStop: (...args: unknown[]) =>
+      resolveSendAfterBroadcastStop(...args),
   },
 }))
 
@@ -3740,7 +3740,7 @@ describe("flows on a review conversation", () => {
 describe("runFlowNode — stop/resume guard", () => {
   beforeEach(() => {
     findSendableBroadcast.mockReset()
-    resetContactForResume.mockReset().mockResolvedValue(undefined)
+    resolveSendAfterBroadcastStop.mockReset().mockResolvedValue(false)
     detectConversationAndContactInbox.mockReset()
     detectFlowVersion.mockReset()
   })
@@ -3774,7 +3774,7 @@ describe("runFlowNode — stop/resume guard", () => {
       conversationId: "conv-1",
       contactInboxId: "ci-1",
     })
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 
   test("initialBroadcastDispatch: true — skips the flow and resets the recipient via contactInboxId", async () => {
@@ -3785,10 +3785,19 @@ describe("runFlowNode — stop/resume guard", () => {
     expect(result).toBeUndefined()
     expect(detectConversationAndContactInbox).not.toHaveBeenCalled()
     expect(detectFlowVersion).not.toHaveBeenCalled()
-    expect(resetContactForResume).toHaveBeenCalledWith({
+    expect(resolveSendAfterBroadcastStop).toHaveBeenCalledWith({
       broadcastId: "broadcast-1",
       contactKey: { contactInboxId: "ci-1" },
     })
+  })
+
+  test("initialBroadcastDispatch: true — a send of a run resumed since the read goes on with the flow", async () => {
+    findSendableBroadcast.mockResolvedValue(null)
+    resolveSendAfterBroadcastStop.mockResolvedValue(true)
+    const sentinel = new Error("sentinel: proceeded past guard")
+    detectConversationAndContactInbox.mockRejectedValueOnce(sentinel)
+
+    await expect(runFlowNode(initialDispatchJobData)).rejects.toBe(sentinel)
   })
 
   test("continuation job (nodeId present, marker unset — e.g. splitTraffic/startAnotherNode/condition routing): skips WITHOUT resetting", async () => {
@@ -3802,7 +3811,7 @@ describe("runFlowNode — stop/resume guard", () => {
 
     expect(result).toBeUndefined()
     expect(detectConversationAndContactInbox).not.toHaveBeenCalled()
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 
   test("regression (P1): startExternalFlow-shaped job — metadata present, no nodeId/startFromStepId/targetId, no marker (step.ts:297) — skips WITHOUT resetting", async () => {
@@ -3825,7 +3834,7 @@ describe("runFlowNode — stop/resume guard", () => {
 
     expect(result).toBeUndefined()
     expect(detectConversationAndContactInbox).not.toHaveBeenCalled()
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 
   test("initialBroadcastDispatch: false is treated the same as absent — skips WITHOUT resetting", async () => {
@@ -3837,7 +3846,7 @@ describe("runFlowNode — stop/resume guard", () => {
     })
 
     expect(result).toBeUndefined()
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 
   test("does not guard a non-broadcast dispatch (metadata.type !== 'broadcast')", async () => {
@@ -3853,7 +3862,7 @@ describe("runFlowNode — stop/resume guard", () => {
     ).rejects.toBe(sentinel)
 
     expect(findSendableBroadcast).not.toHaveBeenCalled()
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 
   test("initialBroadcastDispatch: true is ignored when the broadcast is still sendable (no reset, no skip)", async () => {
@@ -3863,7 +3872,7 @@ describe("runFlowNode — stop/resume guard", () => {
 
     await expect(runFlowNode(initialDispatchJobData)).rejects.toBe(sentinel)
 
-    expect(resetContactForResume).not.toHaveBeenCalled()
+    expect(resolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 })
 

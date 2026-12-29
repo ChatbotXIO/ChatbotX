@@ -284,6 +284,7 @@ describe.skipIf(!databaseUrl)(
           code: "auth-code",
           callbackUrl: "https://app.example.test/callback",
           credential: {},
+          verifiedActor: false,
         })
 
         expect(result.status).toBe("completed")
@@ -352,6 +353,7 @@ describe.skipIf(!databaseUrl)(
             pageId: `page-${igId}`,
             username: `user_${igId}`,
           }),
+          { verifiedActor: false },
         )
 
         const target = result.targets.find((t) => t.id === igId)
@@ -409,6 +411,7 @@ describe.skipIf(!databaseUrl)(
               code: "auth-code",
               callbackUrl: "https://app.example.test/callback",
               credential: {},
+              verifiedActor: false,
             }),
           ).rejects.toThrow(NOT_FOUND_ERROR_RE)
         } finally {
@@ -464,6 +467,7 @@ describe.skipIf(!databaseUrl)(
           code: "auth-code",
           callbackUrl: "https://app.example.test/callback",
           credential: {},
+          verifiedActor: false,
         })
 
         expect(result.status).toBe("completed")

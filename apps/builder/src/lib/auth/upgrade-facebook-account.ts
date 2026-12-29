@@ -9,7 +9,7 @@ import { logger } from "@/lib/log"
 /**
  * Scopes requested at Facebook SSO login — the same set the Messenger connect
  * flow requests, so the resulting token can later be reused to list Pages
- * without a second OAuth round-trip. See `tryReuseFacebookSsoToken`.
+ * without a second OAuth round-trip. See `tryReuseAuthorization`.
  */
 export const FACEBOOK_SSO_SCOPES = MESSENGER_SCOPES
 

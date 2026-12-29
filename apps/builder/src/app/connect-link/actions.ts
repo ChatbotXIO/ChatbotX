@@ -15,6 +15,7 @@ import {
 } from "@/features/connect-links/lib/link-cookie"
 import { resolveConnectLinkStateForBrowser } from "@/features/connect-links/lib/resolve-link-state"
 import { startConnectLinkSession } from "@/features/connect-links/lib/start-link-session"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { logger } from "@/lib/log"
 import { checkApiRateLimit } from "@/lib/rate-limit/api-rate-limit"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
@@ -85,6 +86,12 @@ export async function startConnectLinkAction(formData: FormData) {
     target = started.redirectTo
     if (started.cookie) {
       await setConnectLinkCookie(started.cookie)
+    }
+    if (started.browserBinding) {
+      await setConnectSessionBindingCookie(
+        started.browserBinding.session,
+        started.browserBinding.secret,
+      )
     }
   } catch (err) {
     if (err instanceof ChatbotXException) {

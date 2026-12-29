@@ -1,5 +1,6 @@
 import {
   buildFacebookDialogUrl,
+  checkReusableMetaToken,
   HandleRequestType,
   Integration,
   type IntegrationDefinition,
@@ -33,7 +34,7 @@ import { conversationHandlers } from "./handlers/conversation"
 import { messageHandlers } from "./handlers/message"
 import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
-import { isRevokedTokenError } from "./lib/error-mapper"
+import { isRevokedTokenError, isTemporaryGraphError } from "./lib/error-mapper"
 import type {
   InstagramActions,
   InstagramAuthValue,
@@ -65,6 +66,20 @@ const config: IntegrationDefinition<
       const config = credential as InstagramConfig
       const accessToken = await exchangeCodeForToken(config, code, callbackUrl)
       return oauth2Auth(config, callbackUrl, { accessToken })
+    },
+    reuseAuthorization: {
+      // No `signInProviderId`: the Facebook sign-in login never asks for the
+      // Instagram permissions, so its token cannot pass this check.
+      checkAccessToken: ({ accessToken, credential }) =>
+        checkReusableMetaToken({
+          accessToken,
+          credential: credential as InstagramConfig,
+          requiredScopes: INSTAGRAM_SCOPES,
+          debugToken,
+          isTemporaryFailure: isTemporaryGraphError,
+        }),
+      buildAuth: ({ accessToken, credential, callbackUrl }) =>
+        oauth2Auth(credential as InstagramConfig, callbackUrl, { accessToken }),
     },
     listCandidates: async ({ auth }) => {
       if (auth.authType !== "oauth2") {

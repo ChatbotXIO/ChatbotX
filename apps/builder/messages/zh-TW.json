@@ -3600,6 +3600,7 @@
       "resultWithFailures": "已重新整理 {refreshed} 個頻道，{failed} 個失敗。"
     },
     "connectMany": {
+      "addMorePages": "選擇其他頁面或其他 Facebook 帳號",
       "coexist": {
         "running": "正在開始同步歷史記錄…",
         "done": "已開始同步歷史記錄",
@@ -10707,7 +10708,9 @@
     "expiredTitle": "此連結已過期。",
     "expiredDescription": "請從發起此連接的應用程式重新開始連接。",
     "invalidTitle": "此連結已失效。",
-    "invalidDescription": "此連接連結無效或已被使用過。"
+    "invalidDescription": "此連接連結無效或已被使用過。",
+    "browserMismatchTitle": "已在另一個瀏覽器中發起",
+    "browserMismatchDescription": "此連接是在另一個瀏覽器或另一台裝置上發起的。請回到你發起連接的瀏覽器，或重新發起連接。"
   },
   "templatesPublicPage": {
     "invalidTitle": "此連結已不再可用。",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "每月額度",
+    "lifetimeBalance": "永久額度",
+    "balanceLeft": "剩餘 {remaining}，共 {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

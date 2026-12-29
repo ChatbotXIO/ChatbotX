@@ -3444,6 +3444,7 @@
       "resultWithFailures": "רוענן {refreshed} ערוצים, {failed} נכשלו."
     },
     "connectMany": {
+      "addMorePages": "בחירת דפים אחרים או חשבון Facebook אחר",
       "coexist": {
         "running": "מתחיל סנכרון היסטוריה…",
         "done": "סנכרון ההיסטוריה התחיל",
@@ -8042,7 +8043,9 @@
     "expiredTitle": "תוקף הקישור פג.",
     "expiredDescription": "התחילו את החיבור מחדש מהאפליקציה שהתחילה אותו.",
     "invalidTitle": "קישור זה אינו תקף עוד.",
-    "invalidDescription": "קישור החיבור אינו תקין או שכבר נעשה בו שימוש."
+    "invalidDescription": "קישור החיבור אינו תקין או שכבר נעשה בו שימוש.",
+    "browserMismatchTitle": "החיבור התחיל בדפדפן אחר",
+    "browserMismatchDescription": "החיבור הזה התחיל בדפדפן אחר או במכשיר אחר. חזרו לדפדפן שבו התחלתם אותו, או התחילו את החיבור מחדש."
   },
   "templatesPublicPage": {
     "invalidTitle": "קישור זה אינו זמין עוד.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "קרדיטים חודשיים",
+    "lifetimeBalance": "קרדיטים לכל החיים",
+    "balanceLeft": "נותרו {remaining} מתוך {limit}",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

@@ -88,6 +88,37 @@ type ConnectionProviderCommon<IAuth extends AuthValue> = {
   }
 }
 
+/**
+ * What a saved grant or login token gets checked as: `reusable` skips the
+ * provider's consent dialog, `invalid` (revoked, other app, missing scope,
+ * expired) means try the next source, `unavailable` (the provider could not
+ * answer) means the check proves nothing, so the caller goes to the dialog.
+ */
+export type ReuseAuthorizationCheck = "reusable" | "invalid" | "unavailable"
+
+/**
+ * An OAuth provider's declaration that an access token the person already
+ * granted can open the account picker without a new consent dialog. Shared
+ * code reads this capability; it never names a provider.
+ */
+export type ReuseAuthorization<IAuth extends AuthValue, ICreds> = {
+  /**
+   * `Account.providerId` of the sign-in login whose token may be tried too.
+   * Omitted when that login never carries the provider's permissions.
+   */
+  signInProviderId?: string
+  checkAccessToken: Handler<
+    { accessToken: string; credential: ICreds },
+    ReuseAuthorizationCheck
+  >
+  /** The user-level auth the picker lists accounts from. */
+  buildAuth: (input: {
+    accessToken: string
+    credential: ICreds
+    callbackUrl: string
+  }) => IAuth
+}
+
 type OAuthStrategy<IAuth extends AuthValue, ICreds> = {
   strategy: Extract<ConnectionStrategy, "oauth_redirect" | "oauth_popup">
   authorizeUrl: (input: {
@@ -100,6 +131,7 @@ type OAuthStrategy<IAuth extends AuthValue, ICreds> = {
     IAuth
   >
   fromCredentials?: never
+  reuseAuthorization?: ReuseAuthorization<IAuth, ICreds>
 }
 
 type CredentialStrategy<IAuth extends AuthValue, ICreds> = {
@@ -107,6 +139,7 @@ type CredentialStrategy<IAuth extends AuthValue, ICreds> = {
   authorizeUrl?: never
   exchangeCode?: never
   fromCredentials: Handler<ICreds, IAuth>
+  reuseAuthorization?: never
 }
 
 type SelfServeStrategy<IAuth extends AuthValue, ICreds> = {
@@ -114,6 +147,7 @@ type SelfServeStrategy<IAuth extends AuthValue, ICreds> = {
   authorizeUrl?: never
   exchangeCode?: never
   fromCredentials?: Handler<ICreds, IAuth>
+  reuseAuthorization?: never
 }
 
 type MultiAccount<IAuth extends AuthValue> = {

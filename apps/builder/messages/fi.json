@@ -6063,6 +6063,7 @@
       "resultWithFailures": "Päivitettiin {refreshed} kanava(a), {failed} epäonnistui."
     },
     "connectMany": {
+      "addMorePages": "Valitse muita sivuja tai toinen Facebook-tili",
       "coexist": {
         "running": "Aloitetaan historian synkronointia…",
         "done": "Historian synkronointi aloitettu",
@@ -10661,7 +10662,9 @@
     "expiredTitle": "Tämä linkki on vanhentunut.",
     "expiredDescription": "Aloita yhdistäminen uudelleen sovelluksesta, joka sen aloitti.",
     "invalidTitle": "Tämä linkki ei ole enää voimassa.",
-    "invalidDescription": "Tämä yhdistämislinkki on virheellinen tai se on jo käytetty."
+    "invalidDescription": "Tämä yhdistämislinkki on virheellinen tai se on jo käytetty.",
+    "browserMismatchTitle": "Aloitettu toisessa selaimessa",
+    "browserMismatchDescription": "Tämä yhteys aloitettiin toisessa selaimessa tai toisella laitteella. Palaa selaimeen, jossa aloitit sen, tai aloita yhteys uudelleen."
   },
   "templatesPublicPage": {
     "invalidTitle": "Tämä linkki ei ole enää käytettävissä.",
@@ -20118,6 +20121,9 @@
   "aiCreditUsage": {
     "title": "AI Credit",
     "balance": "Account balance",
+    "monthlyBalance": "Kuukausikrediitit",
+    "lifetimeBalance": "Elinikäiset krediitit",
+    "balanceLeft": "{remaining} / {limit} jäljellä",
     "credits": "AI credits",
     "creditsUsed": "Credits charged in this period",
     "calls": "Recorded AI calls",

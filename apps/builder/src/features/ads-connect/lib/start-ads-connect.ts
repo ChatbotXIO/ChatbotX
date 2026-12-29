@@ -11,6 +11,7 @@ import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { generateAdsAuthUrl } from "@chatbotx.io/integration-facebook-ads"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
@@ -54,18 +55,21 @@ export async function startAdsConnectRedirect<P extends MetaAdsConnectPurpose>(
     "/integrations/messenger/callback",
   )
   const originHost = new URL(await getOriginUrlFromHeader()).host
-  const { session, nonce } = await withTranslatedNetworkHidden(() =>
-    adsConnectService.startSession({
-      purpose: input.purpose,
-      requestContext: input.requestContext,
-      workspaceId: workspace.id,
-      actorUserId: input.actorUserId,
-      platformOwnerId,
-      originHost,
-      returnUrl: input.returnUrl,
-    }),
-  )
+  const { session, nonce, browserBindingSecret } =
+    await withTranslatedNetworkHidden(() =>
+      adsConnectService.startSession({
+        bindToBrowser: true,
+        purpose: input.purpose,
+        requestContext: input.requestContext,
+        workspaceId: workspace.id,
+        actorUserId: input.actorUserId,
+        platformOwnerId,
+        originHost,
+        returnUrl: input.returnUrl,
+      }),
+    )
 
+  await setConnectSessionBindingCookie(session, browserBindingSecret)
   return redirect(
     generateAdsAuthUrl({
       clientId: messengerCredential.config.clientId,

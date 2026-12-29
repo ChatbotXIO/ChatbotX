@@ -18,6 +18,7 @@ export const NotificationJobAction = {
   notifyPostAwaitingApproval: "notifyPostAwaitingApproval",
   notifyPostApprovalReminder: "notifyPostApprovalReminder",
   notifyPublishConnection: "notifyPublishConnection",
+  notifyAiCredit: "notifyAiCredit",
 } as const
 
 /**
@@ -31,6 +32,25 @@ export const publishConnectionAlerts = [
   "paused",
 ] as const
 export type PublishConnectionAlert = (typeof publishConnectionAlerts)[number]
+
+/**
+ * What happened to an owner's AI credit: the balance dropped below the low
+ * threshold (`low`), or to zero or less (`exhausted`).
+ */
+export type AiCreditAlert = "low" | "exhausted"
+
+/**
+ * What one AI alert is about: the owner's credit, or a key of the workspace
+ * its provider rejected (`keyId` tells the workspace's keys apart, `keyName`
+ * is what the owner calls it).
+ */
+export type AiAlertSubject = { workspaceId: string; ownerId: string } & (
+  | { alert: AiCreditAlert }
+  | { alert: "keyRejected"; keyId: string; keyName: string }
+)
+
+export const aiCreditAlertChannels = ["push", "email"] as const
+export type AiCreditAlertChannel = (typeof aiCreditAlertChannels)[number]
 
 export type NotificationJobNotifyIncomingMessage = {
   type: typeof NotificationJobAction.notifyIncomingMessage
@@ -146,6 +166,17 @@ export type NotificationJobNotifyPublishConnection = {
   }
 }
 
+/**
+ * An owner's AI credit ran low or out, or their workspace's own AI key was
+ * rejected. One job per channel, so retrying a failed email never repeats the
+ * push. Sent to the owner whatever their member settings; `workspaceId` is
+ * where the call ran (frozen-workspace guard, language, link to its keys).
+ */
+export type NotificationJobNotifyAiCredit = {
+  type: typeof NotificationJobAction.notifyAiCredit
+  data: AiAlertSubject & { channel: AiCreditAlertChannel }
+}
+
 /** The jobs about a conversation — every one but a new order. */
 export type NotificationJobConversation =
   | NotificationJobNotifyIncomingMessage
@@ -155,6 +186,7 @@ export type NotificationJobData =
   | NotificationJobConversation
   | NotificationJobNotifyNewOrder
   | NotificationJobNotifyPublishConnection
+  | NotificationJobNotifyAiCredit
   | NotificationJobPost
   | NotificationJobPostApproval
 

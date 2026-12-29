@@ -174,19 +174,24 @@ const finiteOrZero = (value: unknown): number =>
 
 /**
  * The highest usage percentage of `X-Business-Use-Case-Usage` over every
- * bucket and entry. Defensive: anything but an object of arrays of objects
- * reads as no usage, and a non-number figure reads 0.
+ * bucket and entry, or `null` when the header is absent or not a JSON object
+ * (no reading, which is not the same as a reading of zero). Defensive: an
+ * entry that is not an object is skipped (a header with no readable entry is
+ * no reading), and a non-number figure reads 0.
  */
-const maxBucUsagePercent = (header: string | null | undefined): number => {
+const maxBucUsagePercent = (
+  header: string | null | undefined,
+): number | null => {
   if (!header) {
-    return 0
+    return null
   }
   try {
     const parsed: unknown = JSON.parse(header)
     if (typeof parsed !== "object" || parsed === null) {
-      return 0
+      return null
     }
     let peak = 0
+    let hasEntry = false
     for (const bucket of Object.values(parsed)) {
       if (!Array.isArray(bucket)) {
         continue
@@ -195,6 +200,7 @@ const maxBucUsagePercent = (header: string | null | undefined): number => {
         if (typeof entry !== "object" || entry === null) {
           continue
         }
+        hasEntry = true
         const figures = entry as RawBucEntry
         peak = Math.max(
           peak,
@@ -204,9 +210,9 @@ const maxBucUsagePercent = (header: string | null | undefined): number => {
         )
       }
     }
-    return peak
+    return hasEntry ? peak : null
   } catch {
-    return 0
+    return null
   }
 }
 
@@ -229,4 +235,88 @@ export const usagePauseMs = (
     return READ_USAGE_EXHAUSTED_PAUSE_MS
   }
   return null
+}
+
+/**
+ * What one call to a channel told us about the budget of the account it was
+ * made for, whatever the channel: the share of the budget in use and how long
+ * until access is regained. `null` for a figure the response did not carry.
+ */
+export type RateUsage = {
+  usagePercent: number | null
+  regainAfterMs: number | null
+}
+
+const maxOfPresent = (figures: readonly (number | null)[]): number | null => {
+  const present = figures.filter(
+    (figure): figure is number => figure !== null && Number.isFinite(figure),
+  )
+  return present.length === 0 ? null : Math.max(...present)
+}
+
+/**
+ * The reading of one Graph response: the highest usage over the Business Use
+ * Case and app headers, and the longest regain estimate. `null` when neither
+ * header carries a readable figure.
+ */
+export const rateUsageFromHeaders = (
+  headers: UsageHeaders | undefined,
+): RateUsage | null => {
+  const bucHeader = headers?.get("x-business-use-case-usage")
+  const usagePercent = maxOfPresent([
+    maxBucUsagePercent(bucHeader),
+    parseAppUsageHeader(headers?.get("x-app-usage")),
+  ])
+  const regainAfterMs = maxBucRegainMs(bucHeader)
+  if (usagePercent === null && regainAfterMs === null) {
+    return null
+  }
+  return { usagePercent, regainAfterMs }
+}
+
+/** The worst of several readings (highest of each figure); `null` when there is none. */
+export const worstRateUsage = (
+  readings: readonly (RateUsage | null | undefined)[],
+): RateUsage | null => {
+  const present = readings.filter(
+    (reading): reading is RateUsage => reading != null,
+  )
+  if (present.length === 0) {
+    return null
+  }
+  return {
+    usagePercent: maxOfPresent(present.map((r) => r.usagePercent)),
+    regainAfterMs: maxOfPresent(present.map((r) => r.regainAfterMs)),
+  }
+}
+
+const isUsageHeaders = (value: unknown): value is UsageHeaders =>
+  typeof value === "object" &&
+  value !== null &&
+  "get" in value &&
+  typeof value.get === "function"
+
+/**
+ * The reading carried by a FAILED Graph call. The headers ride the response of
+ * the error the HTTP client kept as the thrown exception's origin
+ * (`getOriginError()`); the error's own fields do not carry them. `null` for
+ * an error with no response (timeout, dropped connection, a local refusal).
+ */
+export const rateUsageFromError = (error: unknown): RateUsage | null => {
+  const origin =
+    typeof error === "object" &&
+    error !== null &&
+    "getOriginError" in error &&
+    typeof error.getOriginError === "function"
+      ? (error.getOriginError() as unknown)
+      : error
+  const response =
+    typeof origin === "object" && origin !== null && "response" in origin
+      ? origin.response
+      : undefined
+  const headers =
+    typeof response === "object" && response !== null && "headers" in response
+      ? response.headers
+      : undefined
+  return isUsageHeaders(headers) ? rateUsageFromHeaders(headers) : null
 }

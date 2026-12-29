@@ -22,6 +22,11 @@ import {
 import type { Job } from "bullmq"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { env } from "../env"
+import {
+  integrationBroadcastSendJob,
+  pacingDeferralsOf,
+  withBroadcastSendAdmission,
+} from "../lib/broadcast-send-admission"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
 import {
@@ -672,8 +677,16 @@ function startIntegrationWorker() {
   // burns one of only two attempts and drops the inbound message.
   createQueueWorker(
     queueNames.enum.integration,
-    (job: Job<IntegrationJobData>, token) =>
-      deferOnLockContention(job, token, () => processIntegrationJob(job)),
+    withBroadcastSendAdmission(
+      integrationBroadcastSendJob,
+      (job: Job<IntegrationJobData>, token?: string) =>
+        deferOnLockContention(job, token, () => processIntegrationJob(job), {
+          parkedByOtherGates: pacingDeferralsOf(
+            integrationBroadcastSendJob,
+            job.data,
+          ),
+        }),
+    ),
     {
       // Override the shared default (5). I/O-bound webhook handling tolerates
       // more parallelism; env-tunable via INTEGRATION_WORKER_CONCURRENCY.

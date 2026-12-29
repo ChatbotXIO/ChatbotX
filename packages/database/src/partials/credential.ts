@@ -318,6 +318,8 @@ export const paypalCredentialSchema = z.object({
   clientSecret: z.string(),
   mode: paypalModeSchema,
   webhookId: z.string().optional(),
+  // PayPal approved this app to vault (save) wallets. Absent reads as off.
+  vaultApproved: z.boolean().optional(),
 })
 export type PaypalCredential = z.infer<typeof paypalCredentialSchema>
 
@@ -325,6 +327,7 @@ export const paypalCredentialPublicSchema = paypalCredentialSchema.pick({
   clientId: true,
   mode: true,
   webhookId: true,
+  vaultApproved: true,
 })
 export type PaypalCredentialPublic = z.infer<
   typeof paypalCredentialPublicSchema
