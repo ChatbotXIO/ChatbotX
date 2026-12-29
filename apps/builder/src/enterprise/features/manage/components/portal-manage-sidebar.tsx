@@ -4,21 +4,13 @@ import type { PortalNavItem } from "@chatbotx.io/ui/components/portal/nav-main"
 import { PortalSideNav } from "@chatbotx.io/ui/components/portal/portal-side-nav"
 import type { PortalPricingState } from "@chatbotx.io/ui/components/portal/pricing-nav-item"
 import {
+  filterPortalPlatformNav,
   groupPortalNav,
+  type PortalPlatformNavKey,
   type PortalSaasFlags,
   type PortalSaasNavKey,
   portalSaasNavConfigs,
 } from "@chatbotx.io/ui/config/portal-nav"
-import {
-  BotIcon,
-  CircleHelpIcon,
-  Grid2x2PlusIcon,
-  LayoutTemplateIcon,
-  MailIcon,
-  PaletteIcon,
-  RadioTowerIcon,
-  StoreIcon,
-} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { BrandIcon } from "@/components/brand-icon"
 import { NavUser } from "@/components/nav-user"
@@ -26,6 +18,17 @@ import { authClient } from "@/lib/auth/auth-client"
 
 /** basePath of the reseller portal app the SaaS items cross-zone into. */
 const PORTAL_PREFIX = "/portal"
+
+const PLATFORM_MESSAGE_KEYS = {
+  platformCredentials: "platformCredentials.title",
+  channels: "channels.title",
+  aiPlatform: "aiPlatform.title",
+  defaultTemplate: "platformDefaultTemplate.title",
+  templateStore: "templateStore.title",
+  platformBranding: "platformBranding.title",
+  emailTemplates: "platformEmailTemplates.title",
+  helpLinks: "helpItems.title",
+} as const satisfies Record<PortalPlatformNavKey, string>
 
 type Props = {
   /** Whether this user is an active reseller rather than a credentials-only user. */
@@ -61,53 +64,15 @@ export function PortalManageSidebar({
     avatar: session?.user.image ?? "",
   }
 
-  const platformItems: PortalNavItem[] = [
-    {
-      title: t("platformCredentials.title"),
-      url: "/manage/platform-credentials",
-      icon: Grid2x2PlusIcon,
-    },
-    ...(canManageReseller
-      ? [
-          {
-            title: t("channels.title"),
-            url: "/manage/platform-channels",
-            icon: RadioTowerIcon,
-          },
-          {
-            title: t("aiPlatform.title"),
-            url: "/manage/ai-platform",
-            icon: BotIcon,
-          },
-          {
-            title: t("platformDefaultTemplate.title"),
-            url: "/manage/default-template",
-            icon: LayoutTemplateIcon,
-          },
-          {
-            title: t("templateStore.title"),
-            url: "/manage/template-store",
-            icon: StoreIcon,
-          },
-
-          {
-            title: t("platformBranding.title"),
-            url: "/manage/branding",
-            icon: PaletteIcon,
-          },
-          {
-            title: t("platformEmailTemplates.title"),
-            url: "/manage/email-templates",
-            icon: MailIcon,
-          },
-          {
-            title: t("helpItems.title"),
-            url: "/manage/help-items",
-            icon: CircleHelpIcon,
-          },
-        ]
-      : []),
-  ]
+  const platformItems: PortalNavItem[] = filterPortalPlatformNav({
+    // `manage/layout.tsx` returns notFound() without this permission.
+    canManageCredentials: true,
+    canManageReseller,
+  }).map((item) => ({
+    title: t(PLATFORM_MESSAGE_KEYS[item.key]),
+    url: item.path,
+    icon: item.icon,
+  }))
 
   const grouped = groupPortalNav(
     canManageReseller

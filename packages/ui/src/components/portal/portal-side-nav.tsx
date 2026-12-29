@@ -107,11 +107,13 @@ export function PortalSideNav({
       </SidebarHeader>
 
       <SidebarContent>
-        <NavMain
-          crossZone={crossZonePlatform}
-          items={platformItems}
-          label={platformLabel}
-        />
+        {platformItems.length > 0 && (
+          <NavMain
+            crossZone={crossZonePlatform}
+            items={platformItems}
+            label={platformLabel}
+          />
+        )}
         {saasItems.length > 0 && (
           <NavMain
             crossZone={crossZoneSaas}
