@@ -12,7 +12,9 @@ import type {
 import { secretTextAuthSchema } from "@chatbotx.io/sdk"
 import type { ImageModel } from "ai"
 import { providerSdkFactories } from "../core/factory"
+import { aiProviderLabels } from "../models/post-ai-catalog"
 import { aiProviders, byokAiProviders } from "../schemas"
+import { createOwnKeyFetch } from "./own-key-fetch"
 
 /**
  * Any AI integration row that carries a `secretText` auth + model config.
@@ -115,6 +117,12 @@ function resolveProviderFactory(provider: string) {
   return providerSdkFactories[parsed.data]
 }
 
+const ownKeyOf = (model: AIIntegrationModel, provider: string) => ({
+  keyId: provider,
+  keyName: aiProviderLabels[byokAiProviders.parse(provider)],
+  workspaceId: model.workspaceId,
+})
+
 export function createAIProviderInstance(props: {
   model: AIIntegrationModel
   provider: string
@@ -127,7 +135,10 @@ export function createAIProviderInstance(props: {
 
   const createProvider = resolveProviderFactory(provider)
 
-  return createProvider({ apiKey: authParsed.data.secretText })
+  return createProvider({
+    apiKey: authParsed.data.secretText,
+    fetch: createOwnKeyFetch(ownKeyOf(model, provider)),
+  })
 }
 
 export function getAIModel(model: AIIntegrationModel, provider: string) {
@@ -171,7 +182,10 @@ export function createAIImageModelInstance(props: {
 
   const providerInstance = createProvider({
     apiKey: authParsed.data.secretText,
-    ...(isDallE ? { fetch: createDallEImageFetch() } : {}),
+    fetch: createOwnKeyFetch(
+      ownKeyOf(model, provider),
+      isDallE ? createDallEImageFetch() : undefined,
+    ),
   })
 
   if ("image" in providerInstance) {

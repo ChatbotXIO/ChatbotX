@@ -39,6 +39,16 @@ export type PublishConnectionAlert = (typeof publishConnectionAlerts)[number]
  */
 export type AiCreditAlert = "low" | "exhausted"
 
+/**
+ * What one AI alert is about: the owner's credit, or a key of the workspace
+ * its provider rejected (`keyId` tells the workspace's keys apart, `keyName`
+ * is what the owner calls it).
+ */
+export type AiAlertSubject = { workspaceId: string; ownerId: string } & (
+  | { alert: AiCreditAlert }
+  | { alert: "keyRejected"; keyId: string; keyName: string }
+)
+
 export const aiCreditAlertChannels = ["push", "email"] as const
 export type AiCreditAlertChannel = (typeof aiCreditAlertChannels)[number]
 
@@ -157,19 +167,14 @@ export type NotificationJobNotifyPublishConnection = {
 }
 
 /**
- * An owner's AI credit ran low or out. One job per channel, so retrying a
- * failed email never repeats the push. Sent to the wallet owner whatever their
- * member settings; `workspaceId` is where the crossing call ran and only
- * serves the frozen-workspace guard and the language.
+ * An owner's AI credit ran low or out, or their workspace's own AI key was
+ * rejected. One job per channel, so retrying a failed email never repeats the
+ * push. Sent to the owner whatever their member settings; `workspaceId` is
+ * where the call ran (frozen-workspace guard, language, link to its keys).
  */
 export type NotificationJobNotifyAiCredit = {
   type: typeof NotificationJobAction.notifyAiCredit
-  data: {
-    workspaceId: string
-    ownerId: string
-    alert: AiCreditAlert
-    channel: AiCreditAlertChannel
-  }
+  data: AiAlertSubject & { channel: AiCreditAlertChannel }
 }
 
 /** The jobs about a conversation — every one but a new order. */

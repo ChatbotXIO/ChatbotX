@@ -39,14 +39,28 @@ type EmailSender = {
 /** Home tab with the owner's AI credit balance and usage. */
 const AI_CREDIT_PATH = "/?tab=ai-credit"
 
+/** Every AI provider, compatible connection and AI Router connection is listed here. */
+const aiKeysPath = (workspaceId: string) =>
+  `/space/${workspaceId}/settings/integrations`
+
 const trailingSlash = /\/$/
 
-const alertText = async ({ workspaceId, alert }: AlertData) => {
+const alertText = async (data: AlertData) => {
+  const { workspaceId } = data
   const workspace = await workspaceService.find({ where: { id: workspaceId } })
   const strings = t(workspace?.language)
+  if (data.alert === "keyRejected") {
+    return {
+      actionLabel: strings.aiKeyView,
+      actionPath: aiKeysPath(workspaceId),
+      title: strings.aiKeyRejected,
+      body: strings.aiKeyRejectedBody(data.keyName),
+    }
+  }
   return {
     actionLabel: strings.aiCreditView,
-    ...(alert === "low"
+    actionPath: AI_CREDIT_PATH,
+    ...(data.alert === "low"
       ? {
           title: strings.aiCreditLow,
           body: strings.aiCreditLowBody(LOW_AI_CREDIT_THRESHOLD),
@@ -122,18 +136,18 @@ const emailOwner = async (data: AlertData): Promise<void> => {
   if (!sender) {
     logger.info(
       { ownerId, tenantId, alert },
-      "AI credit email skipped: the owner's tenant has no email sender",
+      "AI alert email skipped: the owner's tenant has no email sender",
     )
     return
   }
-  const { title, body, actionLabel } = await alertText(data)
+  const { title, body, actionLabel, actionPath } = await alertText(data)
   await sendSystemNotice(
     owner.email,
     {
       subject: title,
       message: body,
       actionLabel,
-      actionUrl: new URL(AI_CREDIT_PATH, sender.appUrl).toString(),
+      actionUrl: new URL(actionPath, sender.appUrl).toString(),
       brandName: sender.brandName,
       brandLogoUrl: sender.brandLogoUrl,
       brandUrl: sender.appUrl,
@@ -158,7 +172,10 @@ const pushToOwner = async (data: AlertData): Promise<void> => {
   })
 }
 
-/** Tells the wallet owner, on the job's one channel, that their AI credit is low or gone. */
+/**
+ * Tells the owner, on the job's one channel, that their AI credit is low or
+ * gone, or that a provider rejected their workspace's own AI key.
+ */
 export const notifyAiCredit = async ({
   data,
 }: NotificationJobNotifyAiCredit): Promise<void> => {

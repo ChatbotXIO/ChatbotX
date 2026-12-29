@@ -64,6 +64,7 @@ describe("OpenAI-compatible model helper", () => {
       name: "nim",
       baseURL: "https://example.com/v1",
       apiKey: "provider-key",
+      fetch: expect.any(Function),
     })
   })
 
@@ -81,6 +82,7 @@ describe("OpenAI-compatible model helper", () => {
       name: "custom",
       baseURL: "https://llm.wokushop.com/v1",
       apiKey: "woku-key",
+      fetch: expect.any(Function),
     })
     expect(providerModelMock).toHaveBeenLastCalledWith("gpt-4o-mini")
   })

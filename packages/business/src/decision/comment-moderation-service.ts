@@ -10,7 +10,7 @@ import { logger } from "../logger"
 import { normalizeDecisionProviderResponse } from "./adapters"
 import { decisionConnectionService } from "./connection-service"
 import type { DecisionProviderContract } from "./contracts"
-import { postDecisionRequest } from "./transport"
+import { assertDecisionResponseOk, postDecisionRequest } from "./transport"
 
 export type CommentModerationDecisionResult =
   | {
@@ -100,9 +100,7 @@ class DecisionCommentModerationService {
         endpoint: connection.endpoint,
         providerKind: connection.providerKind,
       })
-      if (response.status < 200 || response.status >= 300) {
-        throw new Error(`Decision provider returned status ${response.status}`)
-      }
+      assertDecisionResponseOk(connection, response)
       const result = normalizeDecisionProviderResponse({
         contract,
         raw: z.unknown().parse(JSON.parse(response.body)),
