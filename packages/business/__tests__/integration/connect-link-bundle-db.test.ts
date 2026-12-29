@@ -26,6 +26,7 @@ import {
   connectSessionRepository,
   userRepository,
   workspaceApiTokenRepository,
+  workspaceRepository,
 } from "@chatbotx.io/database/repositories"
 import {
   accountApiTokenModel,
@@ -35,8 +36,12 @@ import {
   connectLinkModel,
   connectSessionModel,
   integrationModel,
+  oauthClientModel,
+  oauthConsentModel,
+  platformAdminModel,
   userModel,
   workspaceApiTokenModel,
+  workspaceMemberModel,
   workspaceModel,
 } from "@chatbotx.io/database/schema"
 import { createId } from "@chatbotx.io/utils"
@@ -81,6 +86,14 @@ const { accountCredentialId } = await import(
 )
 const { workspaceApiTokenService } = await import(
   "../../src/workspace-api-token/service"
+)
+const { mcpOAuthService } = await import("../../src/mcp-oauth/service")
+const { oauthCredentialId } = await import("../../src/mcp-oauth/credential-id")
+const { workspaceMemberService } = await import(
+  "../../src/workspace-member/service"
+)
+const { workspaceSupportAccessService } = await import(
+  "../../src/workspace-support-access/service"
 )
 
 const databaseUrl = realDatabaseUrl()
@@ -230,6 +243,13 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
       .values({ name: `connect-bundle-${suffix}`, ownerId: owner.id })
       .returning({ id: workspaceModel.id })
     created.push({ workspaceId: workspace.id, userId: owner.id })
+    // A link's issuer must still be an admin of the workspace to start attempts.
+    await db.insert(workspaceMemberModel).values({
+      workspaceId: workspace.id,
+      userId: owner.id,
+      role: "owner",
+      permissions: { superAdmin: true },
+    })
     return { workspaceId: workspace.id, ownerId: owner.id }
   }
 
@@ -622,6 +642,7 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
             resultInboxId: null,
             resultExternalAccountId: connection.sourceId,
             tx,
+            issuerPolicy: { supportConsentRequired: true },
           })
           return connection.id
         }),
@@ -666,6 +687,82 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
         .where(eq(connectLinkBundleAccountModel.workspaceId, workspaceId))
       return { link, connections, accounts }
     }
+
+    describe("the issuer's membership versus a connect that is committing", () => {
+      const seedAdminIssuedAttempt = async () => {
+        const { workspaceId, ownerId } = await seedWorkspace()
+        const [admin] = await db
+          .insert(userModel)
+          .values({ email: `admin-${createId()}@example.test` })
+          .returning({ id: userModel.id })
+        created.push({ workspaceId, userId: admin.id })
+        const [membership] = await db
+          .insert(workspaceMemberModel)
+          .values({
+            workspaceId,
+            userId: admin.id,
+            role: "agent",
+            permissions: { superAdmin: true },
+          })
+          .returning({ id: workspaceMemberModel.id })
+        const { token } = await connectLinkBundleService.create({
+          workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: admin.id,
+        })
+        const attempt = await seedAttemptWithSession({
+          workspaceId,
+          ownerId,
+          token,
+          provider: "messenger",
+        })
+        return { workspaceId, membershipId: membership.id, ...attempt }
+      }
+
+      test("the removal commits first: the commit rolls back, no Connection or account is written, and the link stays unused", async () => {
+        const seeded = await seedAdminIssuedAttempt()
+        // Removed without the revoke that `workspaceMemberService.delete`
+        // does, so only the commit's own recheck can stop it.
+        await db
+          .delete(workspaceMemberModel)
+          .where(eq(workspaceMemberModel.id, seeded.membershipId))
+
+        await expect(commitConnect(seeded)).rejects.toMatchObject({
+          code: "connectLinkUnavailable",
+        })
+
+        const after = await rows(seeded.workspaceId, seeded.linkId)
+        expect(after.connections).toEqual([])
+        expect(after.accounts).toEqual([])
+        expect(after.link.consumedAt).toBeNull()
+      })
+
+      test("the commit holds the membership first: the removal waits for it, the connect lands, and nothing deadlocks", async () => {
+        const seeded = await seedAdminIssuedAttempt()
+        await race(async (scope) => {
+          const commit = startCommit(scope, seeded)
+          const commitPid = await commit.untilPaused()
+
+          const removing = scope.started(
+            workspaceMemberService.delete({
+              id: seeded.membershipId,
+              workspaceId: seeded.workspaceId,
+            }),
+          )
+          await waitForBlockedBy(commitPid)
+          commit.finish()
+
+          await expect(commit.committed).resolves.toBeTruthy()
+          await expect(removing).resolves.toBeTruthy()
+        })
+
+        const after = await rows(seeded.workspaceId, seeded.linkId)
+        expect(after.connections).toHaveLength(1)
+        expect(after.accounts).toHaveLength(1)
+        expect(after.link.consumedAt).not.toBeNull()
+      })
+    })
 
     test("an untick that commits first leaves no Connection or account, and wipes the session", async () => {
       const seeded = await seedBundle()
@@ -1342,12 +1439,16 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
               provider: "messenger",
             }),
           )
+          // Attached now: the click can reject before the deletion resolves.
+          const clickRefused = expect(clicking).rejects.toMatchObject({
+            httpStatusCode: 410,
+          })
           // Not holding the link while it waits, so releasing the deletion cannot close a cycle.
           await waitForBlockedBy(deletionPid)
           userRevoke.release()
 
           await expect(deleting).resolves.toMatchObject({})
-          await expect(clicking).rejects.toMatchObject({ httpStatusCode: 410 })
+          await clickRefused
         })
         expect(await liveChildren(seeded.bundle.id)).toBe(0)
       })
@@ -1688,6 +1789,682 @@ describe.skipIf(!databaseUrl)("connect link bundles (database)", () => {
           releaseRevoke.resolve()
           await revoked
         })
+      })
+    })
+
+    describe("an MCP OAuth grant's revocation versus a link it issues", () => {
+      const seedOAuthGrant = async () => {
+        const { workspaceId, ownerId } = await seedWorkspace()
+        const clientId = `client-${createId()}`
+        await db.insert(oauthClientModel).values({ clientId, redirectUris: [] })
+        await db.insert(oauthConsentModel).values({
+          clientId,
+          userId: ownerId,
+          scopes: ["openid"],
+          workspaceId,
+        })
+        return { workspaceId, ownerId, clientId }
+      }
+      const createFor = (seeded: Awaited<ReturnType<typeof seedOAuthGrant>>) =>
+        connectLinkBundleService.create({
+          workspaceId: seeded.workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: seeded.ownerId,
+          issuerCredentialId: oauthCredentialId({
+            clientId: seeded.clientId,
+            userId: seeded.ownerId,
+          }),
+        })
+      const revoke = (seeded: Awaited<ReturnType<typeof seedOAuthGrant>>) =>
+        mcpOAuthService.revokeGrant({
+          clientId: seeded.clientId,
+          userId: seeded.ownerId,
+        })
+      const bundleRowsOfWorkspace = async (workspaceId: string) =>
+        await db
+          .select({
+            id: connectLinkBundleModel.id,
+            revokedAt: connectLinkBundleModel.revokedAt,
+          })
+          .from(connectLinkBundleModel)
+          .where(eq(connectLinkBundleModel.workspaceId, workspaceId))
+
+      test("revoking the grant turns off its link and the attempts in progress, and not another grant's link", async () => {
+        const seeded = await seedOAuthGrant()
+        const { view, token } = await createFor(seeded)
+        const attempt = await connectLinkBundleService.createAttempt({
+          token,
+          provider: "messenger",
+        })
+        // Another client's grant of the same user keeps its link.
+        const otherClientId = `client-${createId()}`
+        await db
+          .insert(oauthClientModel)
+          .values({ clientId: otherClientId, redirectUris: [] })
+        await db.insert(oauthConsentModel).values({
+          clientId: otherClientId,
+          userId: seeded.ownerId,
+          scopes: ["openid"],
+          workspaceId: seeded.workspaceId,
+        })
+        const other = await connectLinkBundleService.create({
+          workspaceId: seeded.workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: seeded.ownerId,
+          issuerCredentialId: oauthCredentialId({
+            clientId: otherClientId,
+            userId: seeded.ownerId,
+          }),
+        })
+
+        await expect(revoke(seeded)).resolves.toBe(true)
+
+        const rows = await bundleRowsOfWorkspace(seeded.workspaceId)
+        expect(
+          rows.find((row) => row.id === view.bundle.id)?.revokedAt,
+        ).not.toBeNull()
+        expect(
+          rows.find((row) => row.id === other.view.bundle.id)?.revokedAt,
+        ).toBeNull()
+        await expect(
+          connectLinkBundleService.createAttempt({
+            token,
+            provider: "messenger",
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 410 })
+        expect(attempt.kind).toBe("created")
+        expect(await liveChildren(view.bundle.id)).toBe(0)
+      })
+
+      test("revocation commits first: the create is rejected and no link exists", async () => {
+        const seeded = await seedOAuthGrant()
+        await race(async (scope) => {
+          // The revocation has deleted the consent and revoked its links, not yet committed.
+          const links = scope.pause(
+            connectLinkBundleRepository,
+            "revokeByIssuerCredential",
+          )
+          const revoking = scope.started(revoke(seeded))
+          const revokePid = await links.paused
+
+          const creating = scope.started(createFor(seeded))
+          await waitForBlockedBy(revokePid)
+          links.release()
+
+          await expect(revoking).resolves.toBe(true)
+          await expect(creating).rejects.toMatchObject({
+            code: "INVALID_CHATBOT_TOKEN",
+            httpStatusCode: 401,
+          })
+        })
+        expect(await bundleRowsOfWorkspace(seeded.workspaceId)).toEqual([])
+      })
+
+      test("create holds the consent first: the revocation waits, then turns the new link off", async () => {
+        const seeded = await seedOAuthGrant()
+        await race(async (scope) => {
+          const issuerLock = scope.pause(
+            connectLinkBundleRepository,
+            "lockIssuersForKeyShare",
+          )
+          const creating = scope.started(createFor(seeded))
+          const createPid = await issuerLock.paused
+
+          const revoking = scope.started(revoke(seeded))
+          await waitForBlockedBy(createPid)
+          issuerLock.release()
+
+          await expect(creating).resolves.toBeDefined()
+          await expect(revoking).resolves.toBe(true)
+        })
+        const rows = await bundleRowsOfWorkspace(seeded.workspaceId)
+        expect(rows).toHaveLength(1)
+        expect(rows[0].revokedAt).not.toBeNull()
+      })
+
+      test("an account's deletion holding the grant versus a revocation of that grant: one waits for the other, never a deadlock", async () => {
+        const seeded = await seedOAuthGrant()
+        await createFor(seeded)
+        await race(async (scope) => {
+          const userRevoke = scope.pause(
+            connectLinkBundleRepository,
+            "revokeByIssuerUser",
+            "before",
+          )
+          const deleting = scope.started(requestDeletion(seeded.ownerId))
+          const deletionPid = await userRevoke.paused
+
+          const revoking = scope.started(revoke(seeded))
+          await waitForBlockedBy(deletionPid)
+          userRevoke.release()
+
+          await expect(deleting).resolves.toMatchObject({})
+          await expect(revoking).resolves.toBeDefined()
+        })
+        const rows = await bundleRowsOfWorkspace(seeded.workspaceId)
+        expect(rows).toHaveLength(1)
+        expect(rows[0].revokedAt).not.toBeNull()
+      })
+
+      describe("a one-off link versus the same revocation", () => {
+        const createOneOff = (
+          seeded: Awaited<ReturnType<typeof seedOAuthGrant>>,
+        ) =>
+          connectLinkService.create({
+            workspaceId: seeded.workspaceId,
+            provider: "messenger",
+            issuerUserId: seeded.ownerId,
+            issuerCredentialId: oauthCredentialId({
+              clientId: seeded.clientId,
+              userId: seeded.ownerId,
+            }),
+          })
+        const oneOffRows = async (workspaceId: string) =>
+          await db
+            .select({ revokedAt: connectLinkModel.revokedAt })
+            .from(connectLinkModel)
+            .where(eq(connectLinkModel.workspaceId, workspaceId))
+
+        test("revocation commits first: the create is rejected and no link exists", async () => {
+          const seeded = await seedOAuthGrant()
+          await race(async (scope) => {
+            const links = scope.pause(
+              connectLinkBundleRepository,
+              "revokeByIssuerCredential",
+            )
+            const revoking = scope.started(revoke(seeded))
+            const revokePid = await links.paused
+
+            const creating = scope.started(createOneOff(seeded))
+            await waitForBlockedBy(revokePid)
+            links.release()
+
+            await expect(revoking).resolves.toBe(true)
+            await expect(creating).rejects.toMatchObject({
+              httpStatusCode: 401,
+            })
+          })
+          expect(await oneOffRows(seeded.workspaceId)).toEqual([])
+        })
+
+        test("create holds the grant first: the revocation waits, then turns the new link off", async () => {
+          const seeded = await seedOAuthGrant()
+          await race(async (scope) => {
+            const issuerLock = scope.pause(
+              connectLinkBundleRepository,
+              "lockIssuersForKeyShare",
+            )
+            const creating = scope.started(createOneOff(seeded))
+            const createPid = await issuerLock.paused
+
+            const revoking = scope.started(revoke(seeded))
+            await waitForBlockedBy(createPid)
+            issuerLock.release()
+
+            await expect(creating).resolves.toBeDefined()
+            await expect(revoking).resolves.toBe(true)
+          })
+          const rows = await oneOffRows(seeded.workspaceId)
+          expect(rows).toHaveLength(1)
+          expect(rows[0].revokedAt).not.toBeNull()
+        })
+      })
+
+      test("a one-off link's issuer who lost admin access can issue nothing, and the same check refuses a link that already exists", async () => {
+        const seeded = await seedOAuthGrant()
+        const { link } = await connectLinkService.create({
+          workspaceId: seeded.workspaceId,
+          provider: "messenger",
+          issuerUserId: seeded.ownerId,
+        })
+        await db
+          .update(workspaceMemberModel)
+          .set({ role: "agent", permissions: { superAdmin: false } })
+          .where(eq(workspaceMemberModel.userId, seeded.ownerId))
+
+        await expect(
+          connectLinkService.create({
+            workspaceId: seeded.workspaceId,
+            provider: "messenger",
+            issuerUserId: seeded.ownerId,
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 403 })
+        await expect(connectLinkService.isIssuerLive(link)).resolves.toBe(false)
+      })
+
+      test("an account deletion and a link being issued by the same user take the issuer, membership and link locks in one order: no deadlock, one side wins cleanly", async () => {
+        const seeded = await seedOAuthGrant()
+        await race(async (scope) => {
+          const issuerLock = scope.pause(
+            connectLinkBundleRepository,
+            "lockIssuersForKeyShare",
+          )
+          const creating = scope.started(createFor(seeded))
+          const createPid = await issuerLock.paused
+
+          // The creator holds the user and consent locks and has not yet asked
+          // for the membership; the deletion must not take the membership first.
+          const deleting = scope.started(requestDeletion(seeded.ownerId))
+          await waitForBlockedBy(createPid)
+          issuerLock.release()
+
+          await expect(creating).resolves.toBeDefined()
+          await expect(deleting).resolves.toMatchObject({})
+        })
+        const rows = await bundleRowsOfWorkspace(seeded.workspaceId)
+        expect(rows).toHaveLength(1)
+        expect(rows[0].revokedAt).not.toBeNull()
+      })
+
+      test("a Connect click finds the grant gone even when the link itself was never turned off", async () => {
+        const seeded = await seedOAuthGrant()
+        const { token } = await createFor(seeded)
+        await db
+          .delete(oauthConsentModel)
+          .where(eq(oauthConsentModel.clientId, seeded.clientId))
+
+        await expect(
+          connectLinkBundleService.createAttempt({
+            token,
+            provider: "messenger",
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 410 })
+      })
+    })
+
+    describe("an issuer's membership versus the links they made in Settings", () => {
+      const seedAdminOfTwoWorkspaces = async () => {
+        const first = await seedWorkspace()
+        const second = await seedWorkspace()
+        const member = (
+          await db
+            .select({ userId: userModel.id })
+            .from(userModel)
+            .where(eq(userModel.id, first.ownerId))
+        )[0]
+        // The first workspace's owner is also a super admin of the second.
+        const [secondMembership] = await db
+          .insert(workspaceMemberModel)
+          .values({
+            workspaceId: second.workspaceId,
+            userId: member.userId,
+            role: "agent",
+            permissions: { superAdmin: true },
+          })
+          .returning({ id: workspaceMemberModel.id })
+        const firstLink = await connectLinkBundleService.create({
+          workspaceId: first.workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: member.userId,
+        })
+        const secondLink = await connectLinkBundleService.create({
+          workspaceId: second.workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: member.userId,
+        })
+        return {
+          userId: member.userId,
+          first,
+          second,
+          secondMembershipId: secondMembership.id,
+          firstLink,
+          secondLink,
+        }
+      }
+      const isActive = async (workspaceId: string, id: string) =>
+        deriveConnectLinkBundleStatus(
+          await connectLinkBundleService.getBundle({ id, workspaceId }),
+        ) === "active"
+
+      test("removing the member turns off their links in that workspace only", async () => {
+        const seeded = await seedAdminOfTwoWorkspaces()
+        const attempt = await connectLinkBundleService.createAttempt({
+          token: seeded.secondLink.token,
+          provider: "messenger",
+        })
+
+        await workspaceMemberService.delete({
+          id: seeded.secondMembershipId,
+          workspaceId: seeded.second.workspaceId,
+        })
+
+        expect(
+          await isActive(
+            seeded.second.workspaceId,
+            seeded.secondLink.view.bundle.id,
+          ),
+        ).toBe(false)
+        expect(
+          await isActive(
+            seeded.first.workspaceId,
+            seeded.firstLink.view.bundle.id,
+          ),
+        ).toBe(true)
+        expect(attempt.kind).toBe("created")
+        expect(await liveChildren(seeded.secondLink.view.bundle.id)).toBe(0)
+      })
+
+      test("taking away the admin role turns off their links in that workspace, and a notification-only change does not", async () => {
+        const seeded = await seedAdminOfTwoWorkspaces()
+
+        await workspaceMemberService.update({
+          id: seeded.secondMembershipId,
+          workspaceId: seeded.second.workspaceId,
+          data: { notificationTypes: {} },
+        })
+        expect(
+          await isActive(
+            seeded.second.workspaceId,
+            seeded.secondLink.view.bundle.id,
+          ),
+        ).toBe(true)
+
+        await workspaceMemberService.update({
+          id: seeded.secondMembershipId,
+          workspaceId: seeded.second.workspaceId,
+          data: { permissions: { superAdmin: false, contacts: true } },
+        })
+        expect(
+          await isActive(
+            seeded.second.workspaceId,
+            seeded.secondLink.view.bundle.id,
+          ),
+        ).toBe(false)
+        expect(
+          await isActive(
+            seeded.first.workspaceId,
+            seeded.firstLink.view.bundle.id,
+          ),
+        ).toBe(true)
+      })
+
+      test.each([
+        [
+          "removed from the workspace",
+          (membershipId: string) =>
+            db
+              .delete(workspaceMemberModel)
+              .where(eq(workspaceMemberModel.id, membershipId)),
+        ],
+        [
+          "no longer a super admin",
+          (membershipId: string) =>
+            db
+              .update(workspaceMemberModel)
+              .set({ permissions: { superAdmin: false } })
+              .where(eq(workspaceMemberModel.id, membershipId)),
+        ],
+      ])("a Connect click on a link whose issuer was %s (the link itself not yet turned off) is refused", async (_label, change) => {
+        const seeded = await seedAdminOfTwoWorkspaces()
+        await change(seeded.secondMembershipId)
+
+        await expect(
+          connectLinkBundleService.createAttempt({
+            token: seeded.secondLink.token,
+            provider: "messenger",
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 410 })
+        expect(await liveChildren(seeded.secondLink.view.bundle.id)).toBe(0)
+      })
+
+      describe("the platform-support window versus the links a support session issued", () => {
+        const seedSupportWindow = async () => {
+          const { workspaceId, ownerId } = await seedWorkspace()
+          const [support] = await db
+            .insert(userModel)
+            .values({ email: `support-${createId()}@example.test` })
+            .returning({ id: userModel.id })
+          created.push({ workspaceId, userId: support.id })
+          await db.insert(platformAdminModel).values({ userId: support.id })
+          await db
+            .update(workspaceModel)
+            .set({ supportAccessUntil: new Date(Date.now() + 3_600_000) })
+            .where(eq(workspaceModel.id, workspaceId))
+          return { workspaceId, ownerId, supportId: support.id }
+        }
+        const createBy = (workspaceId: string, issuerUserId: string) =>
+          connectLinkBundleService.create({
+            workspaceId,
+            providers: ["messenger"],
+            eligibleProviders: ["messenger"],
+            issuerUserId,
+          })
+        const bundleIsOn = async (workspaceId: string, id: string) =>
+          deriveConnectLinkBundleStatus(
+            await connectLinkBundleService.getBundle({ id, workspaceId }),
+          ) === "active"
+
+        test.each([
+          [
+            "disabled",
+            (workspaceId: string, ownerId: string) =>
+              workspaceSupportAccessService.disable({
+                workspaceId,
+                actorUserId: ownerId,
+              }),
+          ],
+          [
+            "enabled again",
+            (workspaceId: string, ownerId: string) =>
+              workspaceSupportAccessService.enable({
+                workspaceId,
+                actorUserId: ownerId,
+              }),
+          ],
+        ])("a link and a one-off link a support session issued are turned off when the window is %s, a member's link is not", async (_name, change) => {
+          const seeded = await seedSupportWindow()
+          const supportBundle = await createBy(
+            seeded.workspaceId,
+            seeded.supportId,
+          )
+          const supportOneOff = await connectLinkService.create({
+            workspaceId: seeded.workspaceId,
+            provider: "messenger",
+            issuerUserId: seeded.supportId,
+          })
+          const memberBundle = await createBy(
+            seeded.workspaceId,
+            seeded.ownerId,
+          )
+
+          await change(seeded.workspaceId, seeded.ownerId)
+
+          expect(
+            await bundleIsOn(seeded.workspaceId, supportBundle.view.bundle.id),
+          ).toBe(false)
+          expect(
+            await bundleIsOn(seeded.workspaceId, memberBundle.view.bundle.id),
+          ).toBe(true)
+          const [oneOff] = await db
+            .select({ revokedAt: connectLinkModel.revokedAt })
+            .from(connectLinkModel)
+            .where(eq(connectLinkModel.id, supportOneOff.link.id))
+          expect(oneOff.revokedAt).not.toBeNull()
+        })
+
+        test("closing the window and opening a new one never revives an old link", async () => {
+          const seeded = await seedSupportWindow()
+          const { token } = await createBy(seeded.workspaceId, seeded.supportId)
+
+          await workspaceSupportAccessService.disable({
+            workspaceId: seeded.workspaceId,
+            actorUserId: seeded.ownerId,
+          })
+          await workspaceSupportAccessService.enable({
+            workspaceId: seeded.workspaceId,
+            actorUserId: seeded.ownerId,
+          })
+
+          await expect(
+            connectLinkBundleService.createAttempt({
+              token,
+              provider: "messenger",
+            }),
+          ).rejects.toMatchObject({ httpStatusCode: 410 })
+        })
+
+        test("create holds the window first: the disable waits, then turns the new link off", async () => {
+          const seeded = await seedSupportWindow()
+          await race(async (scope) => {
+            const windowLock = scope.pause(
+              workspaceRepository,
+              "lockSupportAccessWindow",
+            )
+            const creating = scope.started(
+              createBy(seeded.workspaceId, seeded.supportId),
+            )
+            const createPid = await windowLock.paused
+
+            const disabling = scope.started(
+              workspaceSupportAccessService.disable({
+                workspaceId: seeded.workspaceId,
+                actorUserId: seeded.ownerId,
+              }),
+            )
+            await waitForBlockedBy(createPid)
+            windowLock.release()
+
+            await expect(creating).resolves.toBeDefined()
+            await expect(disabling).resolves.toBeUndefined()
+          })
+          const rows = await db
+            .select({ revokedAt: connectLinkBundleModel.revokedAt })
+            .from(connectLinkBundleModel)
+            .where(eq(connectLinkBundleModel.workspaceId, seeded.workspaceId))
+          expect(rows).toHaveLength(1)
+          expect(rows[0].revokedAt).not.toBeNull()
+        })
+
+        test("disable commits first: the create finds the window closed and is a 403, nothing is written", async () => {
+          const seeded = await seedSupportWindow()
+          await race(async (scope) => {
+            const revoke = scope.pause(
+              connectLinkBundleRepository,
+              "revokeBySupportIssuers",
+            )
+            const disabling = scope.started(
+              workspaceSupportAccessService.disable({
+                workspaceId: seeded.workspaceId,
+                actorUserId: seeded.ownerId,
+              }),
+            )
+            const disablePid = await revoke.paused
+
+            const creating = scope.started(
+              createBy(seeded.workspaceId, seeded.supportId),
+            )
+            await waitForBlockedBy(disablePid)
+            revoke.release()
+
+            await expect(disabling).resolves.toBeUndefined()
+            await expect(creating).rejects.toMatchObject({
+              code: "connectLinkIssuerNotAdmin",
+              httpStatusCode: 403,
+            })
+          })
+          const rows = await db
+            .select({ id: connectLinkBundleModel.id })
+            .from(connectLinkBundleModel)
+            .where(eq(connectLinkBundleModel.workspaceId, seeded.workspaceId))
+          expect(rows).toEqual([])
+        })
+      })
+
+      test("a platform-support session has no membership row and still issues and clicks while the owner's consent window is open, and not after it closes", async () => {
+        const { workspaceId } = await seedWorkspace()
+        const [support] = await db
+          .insert(userModel)
+          .values({ email: `support-${createId()}@example.test` })
+          .returning({ id: userModel.id })
+        // Deleting the user cascades to its platform-admin row.
+        created.push({ workspaceId, userId: support.id })
+        await db.insert(platformAdminModel).values({ userId: support.id })
+        await db
+          .update(workspaceModel)
+          .set({ supportAccessUntil: new Date(Date.now() + 3_600_000) })
+          .where(eq(workspaceModel.id, workspaceId))
+
+        const { token } = await connectLinkBundleService.create({
+          workspaceId,
+          providers: ["messenger"],
+          eligibleProviders: ["messenger"],
+          issuerUserId: support.id,
+        })
+        await expect(
+          connectLinkBundleService.createAttempt({
+            token,
+            provider: "messenger",
+          }),
+        ).resolves.toMatchObject({ kind: "created" })
+
+        // Another platform admin being in the window never lends access to a
+        // user who is neither a member nor platform staff.
+        const [stranger] = await db
+          .insert(userModel)
+          .values({ email: `stranger-${createId()}@example.test` })
+          .returning({ id: userModel.id })
+        created.push({ workspaceId, userId: stranger.id })
+        await expect(
+          connectLinkBundleService.create({
+            workspaceId,
+            providers: ["messenger"],
+            eligibleProviders: ["messenger"],
+            issuerUserId: stranger.id,
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 403 })
+
+        await db
+          .update(workspaceModel)
+          .set({ supportAccessUntil: null })
+          .where(eq(workspaceModel.id, workspaceId))
+        await expect(
+          connectLinkBundleService.createAttempt({
+            token,
+            provider: "messenger",
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 410 })
+        await expect(
+          connectLinkBundleService.create({
+            workspaceId,
+            providers: ["messenger"],
+            eligibleProviders: ["messenger"],
+            issuerUserId: support.id,
+          }),
+        ).rejects.toMatchObject({ httpStatusCode: 403 })
+      })
+
+      test("a Connect click holding the membership first: the removal waits, then turns the new attempt off too", async () => {
+        const seeded = await seedAdminOfTwoWorkspaces()
+        await race(async (scope) => {
+          const childInsert = scope.pause(
+            connectLinkService,
+            "createBundleChild",
+          )
+          const clicking = scope.started(
+            connectLinkBundleService.createAttempt({
+              token: seeded.secondLink.token,
+              provider: "messenger",
+            }),
+          )
+          const clickPid = await childInsert.paused
+
+          const removing = scope.started(
+            workspaceMemberService.delete({
+              id: seeded.secondMembershipId,
+              workspaceId: seeded.second.workspaceId,
+            }),
+          )
+          await waitForBlockedBy(clickPid)
+          childInsert.release()
+
+          await expect(clicking).resolves.toMatchObject({ kind: "created" })
+          await expect(removing).resolves.toBeTruthy()
+        })
+        expect(await liveChildren(seeded.secondLink.view.bundle.id)).toBe(0)
       })
     })
 

@@ -1,4 +1,5 @@
 import { connectLinkService } from "@chatbotx.io/business/connect-link"
+import { resolveIssuerPolicy } from "@chatbotx.io/business/connect-link/issuer-access"
 import {
   type ConnectSessionActor,
   connectSessionService,
@@ -266,9 +267,10 @@ export const completeAuthorization = async (input: {
   credential: ConnectionCredential
   /**
    * The browser finishing this callback is signed in as the session's actor.
-   * A browser-bound session already matched its cookie before reaching here;
-   * an unbound one (public API) can be finished by anyone holding the dialog
-   * URL. Either way only a verified actor's grant becomes reusable.
+   * Only a browser-bound session (its cookie already matched before reaching
+   * here) can make that true: an unbound one (public API) can be finished by
+   * anyone holding the dialog URL, so its grant is backed up but never reused,
+   * whatever the caller says.
    */
   verifiedActor: boolean
 }): Promise<ConnectSessionModel> => {
@@ -345,12 +347,10 @@ export const completeAuthorization = async (input: {
     throw rejection
   }
 
+  const verifiedActor = input.verifiedActor && !!session.browserBindingHash
+
   if (isReconnectSession(session)) {
-    return await completeReconnect({
-      session,
-      auth,
-      verifiedActor: input.verifiedActor,
-    })
+    return await completeReconnect({ session, auth, verifiedActor })
   }
 
   let authorizedSession: ConnectSessionModel
@@ -369,7 +369,7 @@ export const completeAuthorization = async (input: {
     throw err
   }
   return await listAndAttachCandidates(authorizedSession, auth, {
-    verifiedActor: input.verifiedActor,
+    verifiedActor,
   })
 }
 
@@ -754,6 +754,10 @@ const completeReconnect = async (input: {
     consumed: false,
     workspaceUsageIncremented: false,
   }
+  // Read before the transaction opens, for the issuer recheck in it.
+  const issuerPolicy = session.connectLinkId
+    ? await resolveIssuerPolicy()
+    : undefined
   try {
     const { session: updatedSession, connection: updatedConnection } =
       await withQuotaCompensation(
@@ -767,6 +771,16 @@ const completeReconnect = async (input: {
         },
         async () =>
           await db.transaction(async (tx) => {
+            // A reconnect link carries the same standing as a connect link: its
+            // issuer must still be an admin and its token or grant still exist
+            // when the new auth is saved, not only when the session started.
+            if (session.connectLinkId && issuerPolicy) {
+              await connectLinkService.assertIssuerLive({
+                id: session.connectLinkId,
+                tx,
+                policy: issuerPolicy,
+              })
+            }
             // Checked here, with the satellite row locked, not only when the
             // reconnect started: the session may have been opened before the
             // Page was converted to a pasted token.

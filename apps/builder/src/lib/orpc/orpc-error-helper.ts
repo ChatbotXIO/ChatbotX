@@ -2280,9 +2280,16 @@ export const possibleErrorsOnCreatingWorkspace = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** The credential is valid but its person is no longer an owner or admin of the workspace (not a 401: the client must keep its token). */
+const connectLinkIssuerNotAdmin = {
+  message: "Only an owner or admin of the workspace can issue connect links.",
+  status: 403,
+}
+
 /** `POST /v1/connect-links`: provider not connectable by link, target missing, or the workspace policy refuses it. */
 export const possibleErrorsOnCreatingConnectLink = {
   businessError,
+  connectLinkIssuerNotAdmin,
   notFound,
   connectionNotOAuth,
   connectionNotConfigured,
@@ -2307,6 +2314,7 @@ const connectLinkProviderNotConnectable = {
 /** `POST /v1/connect-link-bundles`: the workspace is at its active-link cap (a 409, not a 429: waiting never frees a slot) or has no channel a link can connect. */
 export const possibleErrorsOnCreatingConnectLinkBundle = {
   ...possibleErrorsOnCreatingResource,
+  connectLinkIssuerNotAdmin,
   connectLinkProviderNotConnectable,
   connectLinkBundleLimitReached: {
     message:

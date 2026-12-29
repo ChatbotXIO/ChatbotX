@@ -7,6 +7,13 @@ const SIGNATURE_PREFIX_PATTERN = /^sha256=/
 const HEX_64_PATTERN = /^[0-9a-f]{64}$/
 
 const mocks = vi.hoisted(() => ({
+  lockLiveIssuer: vi.fn(async (): Promise<string> => "live"),
+  requireLiveIssuer: vi.fn(async () => undefined),
+  resolveIssuerPolicy: vi.fn(async () => ({ supportConsentRequired: true })),
+  transaction: vi.fn(
+    async (fn: (client: unknown) => Promise<unknown>) =>
+      await fn({ tag: "tx" }),
+  ),
   insert: vi.fn(async (values: Record<string, unknown>) => ({
     ...values,
     createdAt: new Date(),
@@ -25,7 +32,14 @@ const mocks = vi.hoisted(() => ({
   sweepBundles: vi.fn(async () => ({ tokensCleared: 0, purged: 0 })),
 }))
 
-vi.mock("@chatbotx.io/database/client", () => ({ db: {} }))
+vi.mock("@chatbotx.io/database/client", () => ({
+  db: { transaction: mocks.transaction },
+}))
+vi.mock("../src/connect-link/issuer-access", () => ({
+  lockLiveIssuer: mocks.lockLiveIssuer,
+  requireLiveIssuer: mocks.requireLiveIssuer,
+  resolveIssuerPolicy: mocks.resolveIssuerPolicy,
+}))
 vi.mock("@chatbotx.io/database/repositories", () => ({
   connectLinkRepository: {
     insert: mocks.insert,
@@ -163,6 +177,49 @@ describe("connectLinkService.create", () => {
         issuerTokenId: "tok-1",
       }),
     ).rejects.toMatchObject({ httpStatusCode: 503 })
+    expect(mocks.insert).not.toHaveBeenCalled()
+  })
+
+  test("locks the issuers and writes the link in one transaction", async () => {
+    await connectLinkService.create({
+      workspaceId: "ws-1",
+      provider: "instagram",
+      issuerUserId: "u-1",
+      issuerCredentialId: "oauth:client-1:u-1",
+    })
+
+    expect(mocks.transaction).toHaveBeenCalledTimes(1)
+    expect(mocks.requireLiveIssuer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        issuerUserId: "u-1",
+        issuerTokenId: null,
+        issuerCredentialId: "oauth:client-1:u-1",
+      }),
+      { tag: "tx" },
+      { supportConsentRequired: true },
+    )
+    expect(mocks.resolveIssuerPolicy.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.transaction.mock.invocationCallOrder[0],
+    )
+    expect(mocks.insert).toHaveBeenCalledWith(expect.anything(), {
+      tag: "tx",
+    })
+    expect(mocks.requireLiveIssuer.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.insert.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("writes nothing when the issuer is no longer live", async () => {
+    mocks.requireLiveIssuer.mockRejectedValueOnce(new Error("issuer gone"))
+
+    await expect(
+      connectLinkService.create({
+        workspaceId: "ws-1",
+        provider: "instagram",
+        issuerUserId: "u-1",
+      }),
+    ).rejects.toThrow("issuer gone")
     expect(mocks.insert).not.toHaveBeenCalled()
   })
 
@@ -488,6 +545,54 @@ describe("sweepConnectLinks and standing links", () => {
 
     expect(mocks.sweepBundles).toHaveBeenCalledTimes(1)
     expect(result.purged).toBe(5)
+  })
+})
+
+describe("connectLinkService.assertIssuerLive", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.lockLiveIssuer.mockResolvedValue("live")
+    mocks.findById.mockResolvedValue({ ...baseLink, issuerUserId: "u-1" })
+  })
+
+  test("reads the link and locks its issuers on the caller's transaction, never on a second connection", async () => {
+    const tx = { tag: "caller-tx" }
+
+    await connectLinkService.assertIssuerLive({
+      id: "link-1",
+      tx: tx as never,
+      policy: { supportConsentRequired: true },
+    })
+
+    expect(mocks.findById).toHaveBeenCalledWith({ id: "link-1" }, tx)
+    expect(mocks.lockLiveIssuer).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: "ws-1", issuerUserId: "u-1" }),
+      tx,
+      { supportConsentRequired: true },
+    )
+    expect(mocks.transaction).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    [
+      "the issuer is gone",
+      () => mocks.lockLiveIssuer.mockResolvedValue("gone"),
+    ],
+    [
+      "the issuer is no longer an admin",
+      () => mocks.lockLiveIssuer.mockResolvedValue("notAdmin"),
+    ],
+    ["the link is gone", () => mocks.findById.mockResolvedValue(undefined)],
+  ])("is unavailable when %s", async (_name, arrange) => {
+    arrange()
+
+    await expect(
+      connectLinkService.assertIssuerLive({
+        id: "link-1",
+        tx: {} as never,
+        policy: { supportConsentRequired: true },
+      }),
+    ).rejects.toMatchObject({ httpStatusCode: 410 })
   })
 })
 

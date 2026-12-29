@@ -594,6 +594,14 @@ export const issuerCredentialGoneException = () =>
     401,
   )
 
+/** The credential issuing a connect link is valid, but its person is no longer an owner or admin of the workspace. */
+export const connectLinkIssuerNotAdminException = () =>
+  new ChatbotXException(
+    "Only an owner or admin of the workspace can issue connect links.",
+    "connectLinkIssuerNotAdmin",
+    403,
+  )
+
 /** Too many unfinished attempts on one link; retry once some finish or expire. */
 export const connectLinkBundleBusyException = () =>
   new ChatbotXException(

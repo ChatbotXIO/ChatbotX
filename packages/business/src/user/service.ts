@@ -413,6 +413,22 @@ class UserService extends BaseService {
         }
       }
 
+      // Issuers go in the order `lockLiveIssuer` takes them (account token, then
+      // OAuth consent), then the memberships, then the links. A link being
+      // issued by this user holds the token and consent locks before it asks for
+      // the membership, so deleting either later would close a cycle with it; a
+      // link attempt locks the membership before the link, so the links go last.
+      // The OAuth rows follow `McpOAuthService.revokeGrant` (consent, refresh,
+      // access), all before the login sessions, whose foreign keys lock token
+      // rows.
+      const deletedTokenIds = await accountApiTokenRepository.deleteAllForUser(
+        props.userId,
+        tx,
+      )
+
+      await oauthConsentRepository.deleteByUserId(props.userId, tx)
+      await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)
+      await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
       const removedMembers =
         await workspaceMemberService.removeForAccountDeletion({
           tx,
@@ -443,11 +459,8 @@ class UserService extends BaseService {
         tx,
       )
       await userDeviceTokenRepository.deleteByUserId(props.userId, tx)
-      const deletedTokenIds = await accountApiTokenRepository.deleteAllForUser(
-        props.userId,
-        tx,
-      )
-      // Links issued by these tokens die with them, in the same transaction.
+      // Links issued by these tokens die with them, in the same transaction (the
+      // link rows come last, after the issuer and membership locks, as everywhere).
       for (const tokenId of deletedTokenIds) {
         const issuerCredentialId = accountCredentialId(tokenId)
         await connectLinkBundleRepository.revokeByIssuerCredential(
@@ -460,9 +473,6 @@ class UserService extends BaseService {
         { issuerUserId: props.userId },
         tx,
       )
-      await oauthAccessTokenRepository.deleteByUserId(props.userId, tx)
-      await oauthConsentRepository.deleteByUserId(props.userId, tx)
-      await oauthRefreshTokenRepository.deleteByUserId(props.userId, tx)
       await authAccountRepository.clearTokensByUserId(props.userId, tx)
       await userRepository.clearConnectionAuthorizations(props.userId, tx)
 

@@ -2,12 +2,14 @@
 import {
   connectLinkBundleLimitReachedException,
   connectLinkBundleStaleException,
+  connectLinkIssuerNotAdminException,
   connectLinkNoChannelAvailableException,
   connectLinkProviderNotConnectableException,
   connectLinkUnavailableException,
 } from "@chatbotx.io/business/errors"
 import { describe, expect, test } from "vitest"
 import {
+  possibleErrorsOnCreatingConnectLink,
   possibleErrorsOnCreatingConnectLinkBundle,
   possibleErrorsOnEditingConnectLinkBundle,
   possibleErrorsOnRevokingConnectLinkBundle,
@@ -58,4 +60,13 @@ test("a channel that is not connectable is declared as the 422 create throws", (
     [error.code, "status"],
     422,
   )
+})
+
+test.each([
+  ["a standing link", possibleErrorsOnCreatingConnectLinkBundle],
+  ["a one-off link", possibleErrorsOnCreatingConnectLink],
+])("an issuer who is no longer an admin is a declared 403 on create of %s, not the 401 that makes a client drop a valid token", (_name, declared) => {
+  const error = connectLinkIssuerNotAdminException()
+  expect(error.httpStatusCode).toBe(403)
+  expect(declared).toHaveProperty([error.code, "status"], 403)
 })

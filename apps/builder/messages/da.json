@@ -11124,6 +11124,7 @@
     "errorGeneric": "Noget gik galt. Prøv igen.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Den kanal kan ikke længere deles via link, så den blev ikke tilføjet. Sæt den op i Indstillinger, og prøv igen.",
+    "errorNotAdmin": "Kun en ejer eller administrator af dette arbejdsområde kan administrere forbindelseslinks.",
     "loadMoreFailed": "Vi kunne ikke indlæse flere links. Tryk på Indlæs mere for at prøve igen."
   },
   "connectLinkPage": {

@@ -9,6 +9,7 @@ import {
   or,
   sql,
 } from "@chatbotx.io/database/client"
+import { connectLinkBundleRepository } from "@chatbotx.io/database/repositories"
 import {
   tenantModel,
   userModel,
@@ -26,6 +27,7 @@ import { logger } from "../logger"
 import type { PaginatedResult } from "../types"
 
 export const SUPPORT_ACCESS_WINDOW_DAYS = 7
+const CLEAR_EXPIRED_BATCH_SIZE = 100
 
 type SupportAccessAuditAction =
   | "support_access_enabled"
@@ -64,6 +66,35 @@ export class WorkspaceSupportAccessService extends BaseService {
   }
 
   /**
+   * Writes the window and, in the same transaction, turns off every connect
+   * link a support session issued in this workspace: such a link lives only as
+   * long as the window it was made in, so neither closing the window nor
+   * opening a new one may revive it. The row is updated first, so a link being
+   * issued (which holds the row `FOR SHARE`) either commits before this
+   * revokes or finds the window closed.
+   */
+  private async writeWindow(props: {
+    workspaceId: string
+    supportAccessUntil: Date | null
+  }): Promise<void> {
+    const { workspaceId, supportAccessUntil } = props
+    await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(workspaceModel)
+        .set({ supportAccessUntil })
+        .where(eq(workspaceModel.id, workspaceId))
+        .returning({ id: workspaceModel.id })
+      if (!updated) {
+        throw notFoundException("Workspace not found")
+      }
+      await connectLinkBundleRepository.revokeBySupportIssuers(
+        { workspaceId },
+        tx,
+      )
+    })
+  }
+
+  /**
    * Owner opt-in: turns the Settings → General switch on for
    * `SUPPORT_ACCESS_WINDOW_DAYS`. Does not go through `workspaceService.update`
    * — that would also emit a generic "updated the workspace configuration"
@@ -77,14 +108,7 @@ export class WorkspaceSupportAccessService extends BaseService {
 
     const supportAccessUntil = addDays(new Date(), SUPPORT_ACCESS_WINDOW_DAYS)
 
-    const [updated] = await db
-      .update(workspaceModel)
-      .set({ supportAccessUntil })
-      .where(eq(workspaceModel.id, workspaceId))
-      .returning({ id: workspaceModel.id })
-    if (!updated) {
-      throw notFoundException("Workspace not found")
-    }
+    await this.writeWindow({ workspaceId, supportAccessUntil })
 
     await this.invalidateCacheTags([`workspaces:${workspaceId}`])
 
@@ -108,14 +132,7 @@ export class WorkspaceSupportAccessService extends BaseService {
   }): Promise<void> {
     const { workspaceId, actorUserId } = props
 
-    const [updated] = await db
-      .update(workspaceModel)
-      .set({ supportAccessUntil: null })
-      .where(eq(workspaceModel.id, workspaceId))
-      .returning({ id: workspaceModel.id })
-    if (!updated) {
-      throw notFoundException("Workspace not found")
-    }
+    await this.writeWindow({ workspaceId, supportAccessUntil: null })
 
     await this.invalidateCacheTags([`workspaces:${workspaceId}`])
 
@@ -131,23 +148,48 @@ export class WorkspaceSupportAccessService extends BaseService {
    * Sweeps every workspace whose `supportAccessUntil` window has passed and
    * clears it back to null. Access is already gated by comparing
    * `supportAccessUntil > now()` on every read (`isSupportAccessEnabled`),
-   * so this does not change what is authorized — it only tidies the stale
-   * timestamp for display/reporting (e.g. the admin workspaces list). No
-   * audit record: this is not a security-relevant transition, just cleanup.
+   * so clearing the timestamp itself changes nothing that is authorized; it
+   * also turns off the connect links support sessions issued in that window.
+   * No audit record: the window already ended on its own.
    */
   async clearExpired(): Promise<number> {
-    const updated = await db
-      .update(workspaceModel)
-      .set({ supportAccessUntil: null })
-      .where(
-        and(
-          isNotNull(workspaceModel.supportAccessUntil),
-          lt(workspaceModel.supportAccessUntil, new Date()),
-        ),
-      )
-      .returning({ id: workspaceModel.id })
-
-    return updated.length
+    const now = new Date()
+    const expiredWindow = and(
+      isNotNull(workspaceModel.supportAccessUntil),
+      lt(workspaceModel.supportAccessUntil, now),
+    )
+    let cleared = 0
+    // One workspace per transaction, in bounded batches: a backlog after a
+    // long worker outage never holds many workspace and link locks at once.
+    for (;;) {
+      const batch = await db
+        .select({ id: workspaceModel.id })
+        .from(workspaceModel)
+        .where(expiredWindow)
+        .limit(CLEAR_EXPIRED_BATCH_SIZE)
+      for (const { id: workspaceId } of batch) {
+        cleared += await db.transaction(async (tx) => {
+          const updated = await tx
+            .update(workspaceModel)
+            .set({ supportAccessUntil: null })
+            .where(and(eq(workspaceModel.id, workspaceId), expiredWindow))
+            .returning({ id: workspaceModel.id })
+          if (updated.length === 0) {
+            return 0
+          }
+          // The window ends here, so the links a support session issued in it
+          // end with it, in the same transaction (see `writeWindow`).
+          await connectLinkBundleRepository.revokeBySupportIssuers(
+            { workspaceId },
+            tx,
+          )
+          return 1
+        })
+      }
+      if (batch.length < CLEAR_EXPIRED_BATCH_SIZE) {
+        return cleared
+      }
+    }
   }
 
   async listWorkspaces(

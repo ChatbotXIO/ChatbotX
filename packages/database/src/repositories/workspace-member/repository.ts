@@ -68,6 +68,32 @@ class WorkspaceMemberRepository {
       )
   }
 
+  /**
+   * A user's membership of a workspace, locked `FOR SHARE`: a removal (a
+   * delete) and a demotion (an update of the permissions) both wait for the
+   * caller's transaction. Undefined when the user is not a member. The caller
+   * decides whether the role suffices.
+   */
+  async lockMembershipForShare(
+    input: { userId: string; workspaceId: string },
+    tx: DatabaseClient,
+  ) {
+    const [member] = await tx
+      .select({
+        role: workspaceMemberModel.role,
+        permissions: workspaceMemberModel.permissions,
+      })
+      .from(workspaceMemberModel)
+      .where(
+        and(
+          eq(workspaceMemberModel.workspaceId, input.workspaceId),
+          eq(workspaceMemberModel.userId, input.userId),
+        ),
+      )
+      .for("share")
+    return member
+  }
+
   async deleteAllForUser(
     userId: string,
     tx: DatabaseClient,

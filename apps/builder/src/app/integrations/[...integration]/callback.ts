@@ -89,6 +89,7 @@ import {
   CONNECT_SESSION_STATE_PATTERN,
   decodeOAuthState,
 } from "@/lib/oauth-state"
+import { consumeOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { getGuestClientIp } from "@/lib/rate-limit/guest-rate-limit"
@@ -161,6 +162,26 @@ const stateValidationSchema = z.object({
   // Looked up again and re-checked in `completeCommentHelperInvite`.
   helperInviteId: zodBigintAsString().optional(),
 })
+
+/**
+ * A login reconnect stores the user's grant as their verified own consent, so
+ * the round trip must be bound to the browser that pressed Reconnect: the
+ * `state` is forgeable and an attacker could otherwise finish their own code in
+ * a victim's session. Checked before the single-use `code` is exchanged; a
+ * missing or different nonce (also a state issued before the nonce existed)
+ * ends in a plain failed reconnect. Returns the redirect target, or null when
+ * the browser is the one that started the flow.
+ */
+const unboundReconnectRedirect = async (
+  nonce: string | undefined,
+  safeReferer: string,
+): Promise<string | null> =>
+  (await consumeOAuthNonce(nonce))
+    ? null
+    : buildReconnectRedirectUrl(safeReferer, {
+        status: "error",
+        reason: "failed",
+      })
 
 /**
  * The channels settings page of `workspaceId` for `channel`, on the origin of
@@ -989,6 +1010,13 @@ export const handleCallback = async (
       }
 
       if (stateParams.reconnectIntegrationId) {
+        const unbound = await unboundReconnectRedirect(
+          stateParams.nonce,
+          safeReferer,
+        )
+        if (unbound) {
+          return redirect(unbound)
+        }
         const result = await reconnectMessengerHandler({
           credentialConfig: messengerCredential.config,
           workspaceId: workspace.id,
@@ -1062,6 +1090,14 @@ export const handleCallback = async (
             workspaceId: stateParams.workspaceId,
           }),
         )
+      }
+
+      const unbound = await unboundReconnectRedirect(
+        stateParams.nonce,
+        safeReferer,
+      )
+      if (unbound) {
+        return redirect(unbound)
       }
 
       // The same credential and row decided the authorize URL
@@ -1177,6 +1213,14 @@ export const handleCallback = async (
         )
       }
 
+      const unbound = await unboundReconnectRedirect(
+        stateParams.nonce,
+        safeReferer,
+      )
+      if (unbound) {
+        return redirect(unbound)
+      }
+
       const userToken = await exchangeInstagramFacebookCode(
         instagramFacebookCredential.config,
         code,
@@ -1219,6 +1263,18 @@ export const handleCallback = async (
         threadsCredential,
         "/integrations/threads/callback",
       )
+
+      // Checked before the single-use `code` is exchanged (see
+      // `unboundReconnectRedirect`).
+      if (stateParams.reconnectIntegrationId) {
+        const unbound = await unboundReconnectRedirect(
+          stateParams.nonce,
+          safeReferer,
+        )
+        if (unbound) {
+          return redirect(unbound)
+        }
+      }
 
       const token = await exchangeThreadsCode(
         threadsCredential.config,
@@ -1431,6 +1487,13 @@ export const handleCallback = async (
       )
 
       if (stateParams.reconnectIntegrationId) {
+        const unbound = await unboundReconnectRedirect(
+          stateParams.nonce,
+          safeReferer,
+        )
+        if (unbound) {
+          return redirect(unbound)
+        }
         const result = await reconnectZaloHandler({
           zaloSettings: zaloCredential.config,
           workspaceId: workspace.id,

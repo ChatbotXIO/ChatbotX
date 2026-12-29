@@ -20,6 +20,7 @@ import {
   reconnectReturnToSchema,
 } from "@/lib/channel-reconnect"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
@@ -90,6 +91,9 @@ export const reconnectInstagramAction = workspaceActionClient
           workspaceId,
           referer,
           reconnectIntegrationId: integrationId,
+          // Binds the round trip to this browser: the callback only stores
+          // the grant when the httpOnly cookie carries the same nonce.
+          nonce: await issueOAuthNonce(),
         },
       }
       if (connectedWithFacebookLogin) {

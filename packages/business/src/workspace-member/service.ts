@@ -7,6 +7,7 @@ import {
 } from "@chatbotx.io/database/client"
 import { workspaceMemberRoles } from "@chatbotx.io/database/partials"
 import {
+  connectLinkBundleRepository,
   type WorkspaceMemberPermissionsRow,
   workspaceMemberRepository,
 } from "@chatbotx.io/database/repositories"
@@ -29,6 +30,7 @@ import { tryRevokeWorkspaceMemberRealtimeConnections } from "../platform/realtim
 import { workingHoursCacheTag } from "../working-hours/cache-tag"
 import { workingHoursService } from "../working-hours/service"
 import { workspaceUsageService } from "../workspace-usage/service"
+import { isWorkspaceAdminMember } from "./predicates"
 
 type ListWorkspaceMembersInput = {
   workspaceId: string
@@ -146,6 +148,11 @@ export class WorkspaceMemberService extends BaseService {
           userIds: [member.userId],
           tx: client,
         })
+        // A removed member's standing connect links stop working with them.
+        await connectLinkBundleRepository.revokeByIssuerUserInWorkspace(
+          { issuerUserId: member.userId, workspaceId },
+          client,
+        )
       }
     }
     if (props.tx) {
@@ -488,21 +495,43 @@ export class WorkspaceMemberService extends BaseService {
     workspaceId: string
     data: Partial<typeof workspaceMemberModel.$inferInsert>
   }): Promise<{ id: string; revokeWarning: boolean } | undefined> {
-    const { tx = db, id, workspaceId, data } = input
-    const updated = await tx
-      .update(workspaceMemberModel)
-      .set(data)
-      .where(
-        and(
-          eq(workspaceMemberModel.id, id),
-          eq(workspaceMemberModel.workspaceId, workspaceId),
-        ),
-      )
-      .returning({
-        id: workspaceMemberModel.id,
-        userId: workspaceMemberModel.userId,
-      })
-    const [row] = updated
+    const { id, workspaceId, data } = input
+    // Only a change of role or permissions can end admin access.
+    const mayLoseAdminAccess =
+      data.permissions !== undefined || data.role !== undefined
+    const writeUpdate = async (client: DatabaseClient) => {
+      const [updatedRow] = await client
+        .update(workspaceMemberModel)
+        .set(data)
+        .where(
+          and(
+            eq(workspaceMemberModel.id, id),
+            eq(workspaceMemberModel.workspaceId, workspaceId),
+          ),
+        )
+        .returning({
+          id: workspaceMemberModel.id,
+          userId: workspaceMemberModel.userId,
+          role: workspaceMemberModel.role,
+          permissions: workspaceMemberModel.permissions,
+        })
+      // The standing connect links a person made are worth what they may still
+      // do: one who is no longer an admin of the workspace ends them.
+      if (
+        updatedRow &&
+        mayLoseAdminAccess &&
+        !isWorkspaceAdminMember(updatedRow)
+      ) {
+        await connectLinkBundleRepository.revokeByIssuerUserInWorkspace(
+          { issuerUserId: updatedRow.userId, workspaceId },
+          client,
+        )
+      }
+      return updatedRow
+    }
+    const row = await (input.tx
+      ? writeUpdate(input.tx)
+      : db.transaction(writeUpdate))
     if (!row) {
       return
     }

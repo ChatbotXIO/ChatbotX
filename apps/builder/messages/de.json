@@ -11124,6 +11124,7 @@
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Dieser Kanal kann nicht mehr per Link geteilt werden und wurde deshalb nicht hinzugefügt. Richte ihn in den Einstellungen ein und versuche es erneut.",
+    "errorNotAdmin": "Nur ein Inhaber oder Admin dieses Arbeitsbereichs kann Verbindungslinks verwalten.",
     "loadMoreFailed": "Weitere Links konnten nicht geladen werden. Drücke „Mehr laden“, um es erneut zu versuchen."
   },
   "connectLinkPage": {

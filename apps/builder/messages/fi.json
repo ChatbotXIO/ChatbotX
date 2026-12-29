@@ -11124,6 +11124,7 @@
     "errorGeneric": "Jokin meni pieleen. Yritä uudelleen.",
     "defaultName": "Linkki {date}",
     "errorProviderNotConnectable": "Kanavaa ei voi enää jakaa linkillä, joten sitä ei lisätty. Määritä se Asetuksissa ja yritä uudelleen.",
+    "errorNotAdmin": "Vain tämän työtilan omistaja tai ylläpitäjä voi hallita yhdistämislinkkejä.",
     "loadMoreFailed": "Lisää linkkejä ei voitu ladata. Yritä uudelleen painamalla Lataa lisää."
   },
   "connectLinkPage": {

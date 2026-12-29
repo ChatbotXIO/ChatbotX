@@ -12,6 +12,7 @@ import { connectLinkBundleModel, connectLinkModel } from "../../schema"
 import {
   claimableLink,
   connectLinkRepository,
+  issuedWithoutMembership,
 } from "../connect-link/repository"
 import { connectSessionRepository } from "../connect-session/repository"
 import { activeBundle, NOW_SQL } from "./shared"
@@ -146,6 +147,38 @@ export const issuerRevocationMethods = {
       tx,
     )
     await connectLinkRepository.revokeByIssuerUser(input, tx)
+    return revoked
+  },
+
+  /** Turns off the active links a user issued in one workspace (the user was removed from it or lost admin access). */
+  async revokeByIssuerUserInWorkspace(
+    input: { issuerUserId: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const revoked = await revokeIssuedBy(
+      and(
+        eq(connectLinkBundleModel.issuerUserId, input.issuerUserId),
+        eq(connectLinkBundleModel.workspaceId, input.workspaceId),
+      ),
+      tx,
+    )
+    await connectLinkRepository.revokeByIssuerUserInWorkspace(input, tx)
+    return revoked
+  },
+
+  /** Turns off the active links of a workspace that a platform-support session issued (its window ended, or a new one opens). */
+  async revokeBySupportIssuers(
+    input: { workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const revoked = await revokeIssuedBy(
+      and(
+        eq(connectLinkBundleModel.workspaceId, input.workspaceId),
+        issuedWithoutMembership(connectLinkBundleModel),
+      ),
+      tx,
+    )
+    await connectLinkRepository.revokeBySupportIssuers(input, tx)
     return revoked
   },
 

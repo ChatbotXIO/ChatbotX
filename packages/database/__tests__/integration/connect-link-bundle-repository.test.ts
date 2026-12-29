@@ -18,6 +18,7 @@ import type { DatabaseClient } from "../../src/client"
 import { relations } from "../../src/relations"
 import { connectLinkRepository } from "../../src/repositories/connect-link/repository"
 import { connectLinkBundleRepository } from "../../src/repositories/connect-link-bundle/repository"
+import { workspaceMemberRepository } from "../../src/repositories/workspace-member/repository"
 import { workspacePurgeRepository } from "../../src/repositories/workspace-purge"
 // biome-ignore lint/performance/noNamespaceImport: mirrors how src/client.ts builds the db
 import * as schema from "../../src/schema"
@@ -1055,6 +1056,123 @@ describe.skipIf(!databaseUrl)(
               )
             )?.revokedAt,
           ).toBeNull()
+        }))
+    })
+
+    describe("a member leaving one workspace", () => {
+      test("turns off the member's links, attempts and legacy links in that workspace only", () =>
+        run(async (tx) => {
+          const first = await seedWorkspace(tx)
+          const second = await seedWorkspace(tx)
+          const inFirst = await seedBundle(tx, first.workspaceId, {
+            issuerUserId: first.ownerId,
+          })
+          const attempt = await seedChild(tx, {
+            workspaceId: first.workspaceId,
+            bundleId: inFirst.id,
+            overrides: { issuerUserId: first.ownerId },
+          })
+          const inSecond = await seedBundle(tx, second.workspaceId, {
+            issuerUserId: first.ownerId,
+          })
+          const otherIssuer = await seedBundle(tx, first.workspaceId, {
+            issuerUserId: second.ownerId,
+          })
+
+          await expect(
+            connectLinkBundleRepository.revokeByIssuerUserInWorkspace(
+              { issuerUserId: first.ownerId, workspaceId: first.workspaceId },
+              tx,
+            ),
+          ).resolves.toBe(1)
+
+          const revokedAt = async (bundleId: string, workspaceId: string) =>
+            (
+              await connectLinkBundleRepository.findById(
+                { id: bundleId, workspaceId },
+                tx,
+              )
+            )?.revokedAt
+          expect(await revokedAt(inFirst.id, first.workspaceId)).toBeTruthy()
+          expect(await revokedAt(inSecond.id, second.workspaceId)).toBeNull()
+          expect(await revokedAt(otherIssuer.id, first.workspaceId)).toBeNull()
+          expect(
+            (await connectLinkRepository.findById({ id: attempt.id }, tx))
+              ?.revokedAt,
+          ).toBeTruthy()
+        }))
+    })
+
+    describe("an issuer's membership of the link's workspace", () => {
+      test("reads the member's role and permissions, and nothing for a user who is not a member", () =>
+        run(async (tx) => {
+          const { workspaceId, ownerId } = await seedWorkspace(tx)
+          const stranger = await seedWorkspace(tx)
+          await tx.insert(schema.workspaceMemberModel).values({
+            workspaceId,
+            userId: ownerId,
+            role: "owner",
+            permissions: { superAdmin: true },
+          })
+
+          await expect(
+            workspaceMemberRepository.lockMembershipForShare(
+              { userId: ownerId, workspaceId },
+              tx,
+            ),
+          ).resolves.toEqual({
+            role: "owner",
+            permissions: { superAdmin: true },
+          })
+          await expect(
+            workspaceMemberRepository.lockMembershipForShare(
+              { userId: stranger.ownerId, workspaceId },
+              tx,
+            ),
+          ).resolves.toBeUndefined()
+        }))
+    })
+
+    describe("an MCP OAuth grant as an issuer", () => {
+      test("locks only while the user's consent for that client exists", () =>
+        run(async (tx) => {
+          const { workspaceId, ownerId } = await seedWorkspace(tx)
+          const clientId = `client-${Date.now()}-${Math.random()}`
+          await tx
+            .insert(schema.oauthClientModel)
+            .values({ clientId, redirectUris: [] })
+          await tx.insert(schema.oauthConsentModel).values({
+            clientId,
+            userId: ownerId,
+            scopes: ["openid"],
+            workspaceId,
+          })
+          const grant = { userId: ownerId, clientId }
+
+          await expect(
+            connectLinkBundleRepository.lockIssuersForKeyShare(
+              {
+                issuerUserId: ownerId,
+                issuerTokenId: null,
+                issuerOauthGrant: grant,
+              },
+              tx,
+            ),
+          ).resolves.toBe(true)
+
+          await tx
+            .delete(schema.oauthConsentModel)
+            .where(eq(schema.oauthConsentModel.clientId, clientId))
+          await expect(
+            connectLinkBundleRepository.lockIssuersForKeyShare(
+              {
+                issuerUserId: ownerId,
+                issuerTokenId: null,
+                issuerOauthGrant: grant,
+              },
+              tx,
+            ),
+          ).resolves.toBe(false)
         }))
     })
 

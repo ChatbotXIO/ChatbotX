@@ -1,4 +1,5 @@
 import { connectLinkService } from "@chatbotx.io/business/connect-link"
+import { resolveIssuerPolicy } from "@chatbotx.io/business/connect-link/issuer-access"
 import { connectLinkBundleService } from "@chatbotx.io/business/connect-link-bundle"
 import { connectSessionService } from "@chatbotx.io/business/connect-session"
 import {
@@ -209,6 +210,12 @@ const connectCandidate = async (input: {
     throw connectionAlreadyConnectedException()
   }
 
+  // Read before the persisting transaction opens, for the issuer recheck in it.
+  const linkCommit = connectLink && {
+    ...connectLink,
+    issuerPolicy: await resolveIssuerPolicy(),
+  }
+
   try {
     return await connectAndPersist({
       adapter,
@@ -221,15 +228,16 @@ const connectCandidate = async (input: {
       ownerId: input.ownerId,
       actorUserId: input.actorUserId,
       missingOwnerError: notFoundException("Workspace owner not found"),
-      onPersisted: connectLink
+      onPersisted: linkCommit
         ? async (tx, connection, inboxId) => {
             await connectLinkBundleService.completeConnect({
-              linkId: connectLink.id,
-              sessionId: connectLink.sessionId,
+              linkId: linkCommit.id,
+              sessionId: linkCommit.sessionId,
               resultConnectionId: connection.id,
               resultInboxId: inboxId ?? connection.inboxId ?? null,
               resultExternalAccountId: descriptor.sourceId,
               tx,
+              issuerPolicy: linkCommit.issuerPolicy,
             })
           }
         : undefined,

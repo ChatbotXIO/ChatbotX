@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
     findMany: vi.fn().mockResolvedValue([]),
     listPermissionsByUserIds: vi.fn(),
     markOnlineBulk: vi.fn(),
+    revokeLinks: vi.fn(async () => 0),
     deleteMembersForUsers: vi.fn(async () => undefined),
     order: [] as string[],
     txClient: { delete: () => ({ where: async () => undefined }) },
@@ -74,6 +75,9 @@ vi.mock("../src/working-hours/service", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  connectLinkBundleRepository: {
+    revokeByIssuerUserInWorkspace: mocks.revokeLinks,
+  },
   workspaceMemberRepository: {
     listPermissionsByUserIds: mocks.listPermissionsByUserIds,
     markOnlineBulk: mocks.markOnlineBulk,
@@ -243,6 +247,33 @@ describe("workspaceMemberService.delete", () => {
       "users:user-1:workspace-members",
     ])
     expect(mocks.order).toEqual(["begin", "commit", "invalidate"])
+  })
+
+  test("turns off the removed member's connect links of that workspace in the same transaction", async () => {
+    await workspaceMemberService.delete({
+      id: "member-1",
+      workspaceId: "workspace-1",
+    })
+
+    expect(mocks.revokeLinks).toHaveBeenCalledWith(
+      { issuerUserId: "user-1", workspaceId: "workspace-1" },
+      mocks.txClient,
+    )
+  })
+
+  test("on a caller tx, turns the links off on that tx", async () => {
+    const tx = makeClient()
+
+    await workspaceMemberService.delete({
+      id: "member-1",
+      workspaceId: "workspace-1",
+      tx: tx as never,
+    })
+
+    expect(mocks.revokeLinks).toHaveBeenCalledWith(
+      { issuerUserId: "user-1", workspaceId: "workspace-1" },
+      tx,
+    )
   })
 
   test("loads the member's user without the secret column", async () => {

@@ -7,12 +7,15 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
   invalidateCacheByTags: vi.fn(),
   revokeRealtime: vi.fn().mockResolvedValue(true),
+  revokeLinks: vi.fn(async () => 0),
 }))
 
 vi.mock("@chatbotx.io/database/client", () => ({
   and: (...args: unknown[]) => ({ and: args }),
   db: {
     update: mocks.update,
+    transaction: async (fn: (client: unknown) => Promise<unknown>) =>
+      await fn({ update: mocks.update }),
   },
   eq: (...args: unknown[]) => ({ eq: args }),
 }))
@@ -35,7 +38,17 @@ vi.mock("@chatbotx.io/database/utils", () => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  connectLinkBundleRepository: {
+    revokeByIssuerUserInWorkspace: mocks.revokeLinks,
+  },
   workspaceMemberRepository: { listPermissionsByUserIds: vi.fn() },
+}))
+
+vi.mock("../src/workspace-member/predicates", () => ({
+  isWorkspaceAdminMember: (member: {
+    role: string
+    permissions: { superAdmin?: boolean }
+  }) => member.role === "owner" || member.permissions.superAdmin === true,
 }))
 
 vi.mock("@chatbotx.io/redis", () => ({
@@ -68,6 +81,54 @@ beforeEach(() => {
 })
 
 describe("workspaceMemberService.update", () => {
+  test.each([
+    [
+      "an agent without the admin permission",
+      "agent",
+      { superAdmin: false },
+      1,
+    ],
+    ["an agent who is still a super admin", "agent", { superAdmin: true }, 0],
+    ["an owner", "owner", {}, 0],
+  ])("after a permissions change leaves %s, turns off their connect links of that workspace: %i call", async (_label, role, permissions, calls) => {
+    mocks.updateReturning.mockResolvedValue([
+      { id: "member-1", userId: "user-1", role, permissions },
+    ])
+
+    await workspaceMemberService.update({
+      id: "member-1",
+      workspaceId: "ws-1",
+      data: { permissions },
+    })
+
+    expect(mocks.revokeLinks).toHaveBeenCalledTimes(calls)
+    if (calls) {
+      expect(mocks.revokeLinks).toHaveBeenCalledWith(
+        { issuerUserId: "user-1", workspaceId: "ws-1" },
+        expect.anything(),
+      )
+    }
+  })
+
+  test("a notification-only change never touches the connect links", async () => {
+    mocks.updateReturning.mockResolvedValue([
+      {
+        id: "member-1",
+        userId: "user-1",
+        role: "agent",
+        permissions: { superAdmin: false },
+      },
+    ])
+
+    await workspaceMemberService.update({
+      id: "member-1",
+      workspaceId: "ws-1",
+      data: { notificationTypes: {} },
+    })
+
+    expect(mocks.revokeLinks).not.toHaveBeenCalled()
+  })
+
   test("returns undefined and skips invalidation when zero rows are updated", async () => {
     mocks.updateReturning.mockResolvedValue([])
 
@@ -83,7 +144,12 @@ describe("workspaceMemberService.update", () => {
 
   test("invalidates the user's workspace-members cache tag on success", async () => {
     mocks.updateReturning.mockResolvedValue([
-      { id: "member-1", userId: "user-1" },
+      {
+        id: "member-1",
+        userId: "user-1",
+        role: "agent",
+        permissions: { superAdmin: true },
+      },
     ])
 
     const result = await workspaceMemberService.update({
@@ -101,7 +167,12 @@ describe("workspaceMemberService.update", () => {
 
   test("revokes realtime connections after a permission update", async () => {
     mocks.updateReturning.mockResolvedValue([
-      { id: "member-1", userId: "user-1" },
+      {
+        id: "member-1",
+        userId: "user-1",
+        role: "agent",
+        permissions: { superAdmin: true },
+      },
     ])
 
     const result = await workspaceMemberService.update({
@@ -122,7 +193,12 @@ describe("workspaceMemberService.update", () => {
 
   test("surfaces a realtime revoke warning without failing the update", async () => {
     mocks.updateReturning.mockResolvedValue([
-      { id: "member-1", userId: "user-1" },
+      {
+        id: "member-1",
+        userId: "user-1",
+        role: "agent",
+        permissions: { superAdmin: true },
+      },
     ])
     mocks.revokeRealtime.mockResolvedValueOnce(false)
 
@@ -143,7 +219,12 @@ describe("workspaceMemberService.update", () => {
   // that skips the pre-check can't update another workspace's member row.
   test("scopes the update to both the member id and the workspace", async () => {
     mocks.updateReturning.mockResolvedValue([
-      { id: "member-1", userId: "user-1" },
+      {
+        id: "member-1",
+        userId: "user-1",
+        role: "agent",
+        permissions: { superAdmin: true },
+      },
     ])
 
     await workspaceMemberService.update({

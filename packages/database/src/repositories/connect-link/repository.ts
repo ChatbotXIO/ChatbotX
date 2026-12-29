@@ -1,3 +1,4 @@
+import type { AnyColumn } from "drizzle-orm"
 import {
   and,
   type DatabaseClient,
@@ -11,7 +12,7 @@ import {
   sql,
 } from "../../client"
 import { CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS } from "../../partials/connect-link"
-import { connectLinkModel } from "../../schema"
+import { connectLinkModel, workspaceMemberModel } from "../../schema"
 import type { ConnectLinkModel } from "../../types"
 
 /**
@@ -33,8 +34,19 @@ export const claimableLink = () =>
 export const createdWithinStartGrace = (at: SQL = sql`clock_timestamp()`) =>
   sql`${connectLinkModel.createdAt} > ${at} - make_interval(secs => ${CONNECT_LINK_BUNDLE_UNBOUND_GRACE_MS / 1000})`
 
+/**
+ * Links a person issued without being a member of the workspace: only a
+ * platform-support session (a synthetic membership, never a row) can do that.
+ * Takes the issuer columns of whichever link table it filters.
+ */
+export const issuedWithoutMembership = (columns: {
+  workspaceId: AnyColumn
+  issuerUserId: AnyColumn
+}) =>
+  sql`${columns.issuerUserId} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ${workspaceMemberModel} WHERE ${workspaceMemberModel.workspaceId} = ${columns.workspaceId} AND ${workspaceMemberModel.userId} = ${columns.issuerUserId})`
+
 const revokeClaimableWhere = async (
-  issuer: SQL,
+  issuer: SQL | undefined,
   tx: DatabaseClient,
 ): Promise<number> => {
   const rows = await tx
@@ -402,6 +414,34 @@ export const connectLinkRepository = {
   ): Promise<number> {
     return await revokeClaimableWhere(
       eq(connectLinkModel.issuerUserId, input.issuerUserId),
+      tx,
+    )
+  },
+
+  /** Revokes every still-claimable link of a workspace that a platform-support session issued. */
+  async revokeBySupportIssuers(
+    input: { workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    return await revokeClaimableWhere(
+      and(
+        eq(connectLinkModel.workspaceId, input.workspaceId),
+        issuedWithoutMembership(connectLinkModel),
+      ),
+      tx,
+    )
+  },
+
+  /** Revokes every still-claimable link a user issued in one workspace (the user left it or lost admin access). */
+  async revokeByIssuerUserInWorkspace(
+    input: { issuerUserId: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    return await revokeClaimableWhere(
+      and(
+        eq(connectLinkModel.issuerUserId, input.issuerUserId),
+        eq(connectLinkModel.workspaceId, input.workspaceId),
+      ),
       tx,
     )
   },

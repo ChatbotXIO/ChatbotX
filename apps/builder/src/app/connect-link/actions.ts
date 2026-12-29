@@ -4,8 +4,10 @@ import {
   isWorkspaceScheduledForDeletion,
   workspaceService,
 } from "@chatbotx.io/business"
+import { connectLinkService } from "@chatbotx.io/business/connect-link"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { connectionService, failSession } from "@chatbotx.io/connections"
+import type { ConnectLinkModel } from "@chatbotx.io/database/types"
 import { isBigintId } from "@chatbotx.io/utils/bigint-id"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -113,16 +115,14 @@ export async function startConnectLinkAction(formData: FormData) {
  * A link may outlive its issuer or the workspace's standing: recheck at
  * commit, not only at start.
  */
-async function isLinkStillUsable(link: {
-  workspaceId: string
-  issuerUserId: string | null
-  issuerTokenId: string | null
-}): Promise<boolean> {
-  if (!(link.issuerUserId || link.issuerTokenId)) {
-    return false
-  }
+async function isLinkStillUsable(link: ConnectLinkModel): Promise<boolean> {
   const workspace = await workspaceService.findById({ id: link.workspaceId })
   if (isWorkspaceScheduledForDeletion(workspace)) {
+    return false
+  }
+  // The one issuer rule (`lockLiveIssuer`): every issuer still stands and a
+  // person is still an admin. The commit repeats it inside its transaction.
+  if (!(await connectLinkService.isIssuerLive(link))) {
     return false
   }
   return !(await checkWorkspaceOwnerAccess({ ownerId: workspace.ownerId }))

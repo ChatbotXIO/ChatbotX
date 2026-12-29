@@ -329,13 +329,17 @@ describe("auth route — generic OAuth enterprise gate (real isGenericOAuthPath 
 })
 
 describe("auth route — MCP consent", () => {
-  test("rejects direct HTTP consent requests", async () => {
+  test.each([
+    "consent",
+    "delete-consent",
+    "delete-client",
+  ])("rejects direct HTTP oauth2/%s requests", async (endpoint) => {
     const { POST } = await loadRoute()
 
     expect(
       (
         await POST(
-          new Request(`https://${PLATFORM_HOST}/api/auth/oauth2/consent`, {
+          new Request(`https://${PLATFORM_HOST}/api/auth/oauth2/${endpoint}`, {
             method: "POST",
           }),
         )

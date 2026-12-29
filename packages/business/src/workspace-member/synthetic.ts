@@ -79,16 +79,34 @@ export async function resolveWorkspaceMembership<
   if (realMember) {
     return realMember
   }
-  if (!(await isSuperAdmin(user))) {
-    return
-  }
   if (
-    isSupportAccessEnabled(workspace) ||
-    !(await isSupportConsentRequired())
+    await isSupportSessionAllowed({
+      workspace,
+      isPlatformAdmin: await isSuperAdmin(user),
+      supportConsentRequired: isSupportConsentRequired,
+    })
   ) {
     return buildSupportMembership({
       workspaceId: workspace.id,
       userId: user.id,
     })
   }
+}
+
+/**
+ * The one rule for a platform-support session: platform staff, and the owner's
+ * consent window open (or consent not required). The policy is lazy, so it is
+ * only read for staff on a workspace whose window is closed; a caller that
+ * holds a transaction passes it already resolved.
+ */
+export async function isSupportSessionAllowed(props: {
+  workspace: Pick<WorkspaceModel, "supportAccessUntil">
+  isPlatformAdmin: boolean
+  supportConsentRequired: () => boolean | Promise<boolean>
+}): Promise<boolean> {
+  return (
+    props.isPlatformAdmin &&
+    (isSupportAccessEnabled(props.workspace) ||
+      !(await props.supportConsentRequired()))
+  )
 }

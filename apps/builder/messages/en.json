@@ -12074,6 +12074,7 @@
     "errorGeneric": "Something went wrong. Please try again.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "That channel can no longer be shared by link, so it was not added. Set it up in Settings, then try again.",
+    "errorNotAdmin": "Only an owner or admin of this workspace can manage connect links.",
     "loadMoreFailed": "We could not load more links. Press Load more to try again."
   },
   "connectLinkPage": {

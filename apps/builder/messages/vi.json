@@ -11378,6 +11378,7 @@
     "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
     "defaultName": "Link {date}",
     "errorProviderNotConnectable": "Kênh đó không còn chia sẻ được bằng link nên chưa được thêm. Hãy thiết lập trong Cài đặt rồi thử lại.",
+    "errorNotAdmin": "Chỉ chủ sở hữu hoặc quản trị viên của không gian làm việc này mới có thể quản lý liên kết kết nối.",
     "loadMoreFailed": "Không tải thêm được link. Bấm Tải thêm để thử lại."
   },
   "connectLinkPage": {

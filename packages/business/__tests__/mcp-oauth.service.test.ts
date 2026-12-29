@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import { mcpOAuthService } from "../src/mcp-oauth/service"
 
 const mocks = vi.hoisted(() => ({
+  revokeLinksByCredential: vi.fn(),
   deleteAccessTokens: vi.fn(),
   deleteConsents: vi.fn(),
   deleteExpiredAccessTokens: vi.fn(),
@@ -23,6 +24,9 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  connectLinkBundleRepository: {
+    revokeByIssuerCredential: mocks.revokeLinksByCredential,
+  },
   oauthAccessTokenRepository: {
     deleteByUserAndClient: mocks.deleteAccessTokens,
     deleteExpired: mocks.deleteExpiredAccessTokens,
@@ -510,6 +514,31 @@ describe("mcpOAuthService grants", () => {
       { clientId: "client-1", userId: user.id },
       {},
     )
+  })
+
+  test("turns off the connect links the grant issued, in the same transaction, after the consent is gone", async () => {
+    mocks.deleteAccessTokens.mockResolvedValueOnce(0)
+    mocks.deleteConsents.mockResolvedValueOnce(1)
+    mocks.deleteRefreshTokens.mockResolvedValueOnce(0)
+
+    await mcpOAuthService.revokeGrant({ clientId: "client-1", userId: user.id })
+
+    expect(mocks.revokeLinksByCredential).toHaveBeenCalledWith(
+      { issuerCredentialId: "oauth:client-1:user-1" },
+      {},
+    )
+    expect(mocks.deleteConsents.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.revokeLinksByCredential.mock.invocationCallOrder[0],
+    )
+  })
+
+  test("does not report the grant revoked when turning off its links fails", async () => {
+    mocks.revokeLinksByCredential.mockRejectedValueOnce(new Error("db down"))
+
+    await expect(
+      mcpOAuthService.revokeGrant({ clientId: "client-1", userId: user.id }),
+    ).rejects.toThrow("db down")
+    expect(mocks.logInfo).not.toHaveBeenCalled()
   })
 
   test("returns false and does not log when there is nothing to revoke", async () => {

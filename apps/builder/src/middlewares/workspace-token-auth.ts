@@ -10,6 +10,7 @@ import {
 } from "@chatbotx.io/business"
 import { withAuditContext } from "@chatbotx.io/business/audit"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { oauthCredentialId } from "@chatbotx.io/business/mcp-oauth/credential-id"
 import { hashToken } from "@chatbotx.io/business/workspace-api-token/credentials"
 import type {
   WorkspaceApiTokenModel,
@@ -260,7 +261,10 @@ export const workspaceTokenAuthMidddleware = base.middleware(
       resolved = {
         workspace: oauth.principal.workspace,
         apiToken: {
-          id: `oauth:${oauth.principal.clientId}:${oauth.principal.user.id}`,
+          id: oauthCredentialId({
+            clientId: oauth.principal.clientId,
+            userId: oauth.principal.user.id,
+          }),
           workspaceId: oauth.principal.workspace.id,
           permission: "full",
           scopes: null,

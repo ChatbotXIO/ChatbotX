@@ -49,6 +49,11 @@ const {
   mockGenerateThreadsAuthUrl: vi.fn(() => "https://threads.example/auth"),
 }))
 
+// The browser binding of the round trip; its cookie handling is covered in oauth-state-nonce.test.ts.
+vi.mock("@/lib/oauth-state-nonce", () => ({
+  issueOAuthNonce: vi.fn(async () => "nonce-1"),
+}))
+
 vi.mock("@/lib/safe-action", () => ({
   workspaceActionClient: mockActionChain,
 }))
@@ -212,6 +217,7 @@ describe("reconnectMessengerAction", () => {
         referer:
           "https://app.example.com/space/ws-1/settings/channels?channel=messenger",
         reconnectIntegrationId: "im-1",
+        nonce: "nonce-1",
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://facebook.example/auth")
@@ -316,6 +322,7 @@ describe("reconnectInstagramAction", () => {
         referer:
           "https://app.example.com/space/ws-1/settings/channels?channel=instagram",
         reconnectIntegrationId: "ig-1",
+        nonce: "nonce-1",
       },
     })
     expect(mockGenerateInstagramFacebookAuthUrl).not.toHaveBeenCalled()
@@ -400,6 +407,7 @@ describe("reconnectInstagramAction", () => {
           "https://broker.example.com/integrations/instagram-facebook/callback",
         stateParams: expect.objectContaining({
           reconnectIntegrationId: "ig-1",
+          nonce: "nonce-1",
         }),
       }),
     )
@@ -453,6 +461,7 @@ describe("reconnectZaloAction", () => {
         referer:
           "https://app.example.com/space/ws-1/settings/channels?channel=zalo",
         reconnectIntegrationId: "iz-1",
+        nonce: "nonce-1",
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://zalo.example/auth")
@@ -531,6 +540,7 @@ describe("reconnectThreadsAction", () => {
         referer:
           "https://app.example.com/space/ws-1/settings/channels?channel=threads",
         reconnectIntegrationId: "th-1",
+        nonce: "nonce-1",
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://threads.example/auth")

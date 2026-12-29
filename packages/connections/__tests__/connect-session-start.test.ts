@@ -20,6 +20,12 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
 vi.mock("@chatbotx.io/business/user", () => ({
   userService: { recordConnectionAuthorization: vi.fn() },
 }))
+vi.mock("@chatbotx.io/business/connect-link/issuer-access", () => ({
+  resolveIssuerPolicy: vi.fn(),
+}))
+vi.mock("@chatbotx.io/business/connect-link", () => ({
+  connectLinkService: {},
+}))
 vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: { create: mocks.createSession },
 }))
