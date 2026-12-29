@@ -72,9 +72,15 @@ const baseInput = {
   credential: {},
   callbackUrl: "https://app.test/callback",
   actorUserId: "user-1",
+  bindToBrowser: false,
 } satisfies Pick<
   StartSessionInput,
-  "provider" | "purpose" | "credential" | "callbackUrl" | "actorUserId"
+  | "provider"
+  | "purpose"
+  | "credential"
+  | "callbackUrl"
+  | "actorUserId"
+  | "bindToBrowser"
 >
 
 /** Like `workspaceService.create` with a caller transaction: marks the seat consumed once the row is written. */
@@ -104,6 +110,39 @@ beforeEach(() => {
     },
   })
   mocks.dispatchStagedInstalls.mockResolvedValue(undefined)
+})
+
+describe("startSession browser binding", () => {
+  test.each([
+    [true, "browser-secret"],
+    [false, null],
+  ])("passes bindToBrowser=%s to the session store and hands back its secret (%s), also when it creates the workspace", async (bindToBrowser, secret) => {
+    mocks.createSession.mockResolvedValue({
+      session: {
+        id: "s-1",
+        workspaceId: "ws-new",
+        nextAction: { type: "open_url", url: "https://provider.test/a" },
+      },
+      browserBindingSecret: secret,
+    })
+
+    const created = await startSession({
+      ...baseInput,
+      bindToBrowser,
+      createWorkspace: createsWorkspace("ws-new"),
+    })
+    const existing = await startSession({
+      ...baseInput,
+      bindToBrowser,
+      workspaceId: "ws-1",
+    })
+
+    expect(created.browserBindingSecret).toBe(secret)
+    expect(existing.browserBindingSecret).toBe(secret)
+    for (const [input] of mocks.createSession.mock.calls) {
+      expect(input).toMatchObject({ bindToBrowser })
+    }
+  })
 })
 
 describe("startSession staged template installs", () => {

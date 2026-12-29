@@ -44,6 +44,7 @@ import type { AuthValue, Oauth2AuthValue } from "@chatbotx.io/sdk"
 import { getPublicUrlFromRequest, zodBigintAsString } from "@chatbotx.io/utils"
 import {
   appendConnectError,
+  browserMismatchPath,
   type ConnectErrorQueryCode,
   connectFailureCauseOf,
 } from "@chatbotx.io/utils/connection"
@@ -75,12 +76,13 @@ import {
 } from "@/features/meta-conversions/lib/capi-connect-result"
 import { buildSocialConnectRedirectUrl } from "@/features/social-accounts/lib/social-connect-result"
 import { integrations } from "@/integration"
-import { getCurrentUser } from "@/lib/auth/utils"
+import { getCurrentUser, getCurrentUserId } from "@/lib/auth/utils"
 import {
   buildChannelErrorRedirectUrl,
   buildReconnectRedirectUrl,
   type ChannelConnectError,
 } from "@/lib/channel-reconnect"
+import { readConnectSessionBindingSecret } from "@/lib/connect-session-browser-binding"
 import { logger } from "@/lib/log"
 import { resolveRelayTarget, sanitizeReferer } from "@/lib/oauth-referer"
 import {
@@ -253,7 +255,9 @@ const resolveReturnUrl = async (
  * string — the Connection-domain `ConnectSession` flow (`POST
  * /v1/connections`, `POST /v1/connections/{id}/reconnect`, and the builder
  * pickers once converted). Unlike the legacy JSON-state flow below, this
- * path needs no builder session cookie and no authenticated user: every
+ * path needs no builder session cookie and no authenticated user (a
+ * browser-bound session needs only its own `cbx_cs_<id>` cookie, checked in
+ * `runConnectSessionCallback`): every
  * fact it needs (`workspaceId`, `provider`, `platformOwnerId`, `returnUrl`)
  * lives on the `ConnectSession` row itself, resolved once at `startSession`
  * time. It still relays back to `session.originHost` before touching the
@@ -292,6 +296,27 @@ const handleConnectSessionCallback = async (
       "connect session state does not match this callback route's provider",
     )
     return notFound()
+  }
+
+  // Verified before the mutating catch below: a throw here (e.g. a custom
+  // domain lookup) has not proven this is the starting browser, so it must
+  // not fail the session or send anyone to the starter's `returnUrl`.
+  let browserGate: ConnectCallbackOutcome | undefined
+  try {
+    browserGate = await gateConnectSessionBrowser({ url, session })
+  } catch (err) {
+    logger.error(
+      { err, sessionId: session.id, provider: session.provider },
+      "connect session browser could not be verified",
+    )
+    return redirect(
+      appendConnectError(`/connect/${session.id}`, "internal_error"),
+    )
+  }
+  if (browserGate) {
+    return browserGate.kind === "notFound"
+      ? notFound()
+      : redirect(browserGate.target)
   }
 
   let outcome: ConnectCallbackOutcome
@@ -354,17 +379,33 @@ const unexpectedConnectErrorCode = (
   return "internal_error"
 }
 
-const runConnectSessionCallback = async ({
+/**
+ * Whether this browser is signed in as the person who started the session.
+ * A browser-bound session was already matched to its starting browser; an
+ * unbound one (public API) can be finished by anyone who received the
+ * provider's dialog URL. Either way only the starter's own consent may become
+ * their reusable saved grant. A connect-link session has no
+ * such user (its `actorUserId` is the agency that issued the link).
+ */
+const isSessionActorSignedIn = async (
+  session: Pick<ConnectSessionModel, "actorUserId" | "connectLinkId">,
+): Promise<boolean> =>
+  !session.connectLinkId &&
+  !!session.actorUserId &&
+  (await getCurrentUserId()) === session.actorUserId
+
+/**
+ * Relays the callback back to the host the flow started on and, for a bound
+ * session, checks it is the starting browser. `undefined`: this request may
+ * proceed; anything else is the final response.
+ */
+const gateConnectSessionBrowser = async ({
   url,
   session,
-  nonce,
-  headers,
 }: {
   url: URL
   session: ConnectSessionModel
-  nonce: string
-  headers: Headers
-}): Promise<ConnectCallbackOutcome> => {
+}): Promise<ConnectCallbackOutcome | undefined> => {
   // Mirrors the legacy flow's relay (see `handleCallback` below): OAuth
   // `redirect_uri`s are pinned per-credential (broker host for an inherited
   // platform credential, the reseller's own custom domain for a
@@ -387,6 +428,48 @@ const runConnectSessionCallback = async ({
     }
   }
 
+  // A bound session only completes in the browser that started it. Checked
+  // before everything after it, so a copied provider URL can neither fail the
+  // session (`?error=`), exchange a code, nor reach an ads dispatch. A
+  // mismatch burns a still-pending session (the copied provider code must not
+  // stay usable) and never returns to `session.returnUrl`, which belongs to
+  // the starter.
+  const bindingSecret = await readConnectSessionBindingSecret(session.id)
+  if (
+    !(await connectSessionService.browserMayComplete(session, bindingSecret))
+  ) {
+    logger.warn(
+      {
+        sessionId: session.id,
+        provider: session.provider,
+        hadCookie: !!bindingSecret,
+      },
+      "connect session callback came from a different browser than the one that started it",
+    )
+    try {
+      await failSession(session, "state_mismatch", ["pending"])
+    } catch (failErr) {
+      logger.warn(
+        { err: failErr, sessionId: session.id },
+        "connect session could not be failed after a browser mismatch",
+      )
+    }
+    return redirectTo(browserMismatchPath(session.id))
+  }
+  return
+}
+
+const runConnectSessionCallback = async ({
+  url,
+  session,
+  nonce,
+  headers,
+}: {
+  url: URL
+  session: ConnectSessionModel
+  nonce: string
+  headers: Headers
+}): Promise<ConnectCallbackOutcome> => {
   const returnUrl = await resolveReturnUrl(session, url)
 
   // Facebook/Google/Zalo/TikTok all return ?error=... when the user cancels
@@ -492,6 +575,7 @@ const runConnectSessionCallback = async ({
       code,
       callbackUrl: resolved.callbackUrl,
       credential: resolved.credential,
+      verifiedActor: await isSessionActorSignedIn(session),
     })
 
     // Finish any API/MCP connect immediately when the provider returned

@@ -1501,6 +1501,7 @@
       "resultWithFailures": "Đã làm mới {refreshed} channel, {failed} bị lỗi."
     },
     "connectMany": {
+      "addMorePages": "Chọn Page khác hoặc tài khoản Facebook khác",
       "coexist": {
         "running": "Đang bắt đầu đồng bộ lịch sử…",
         "done": "Đã bắt đầu đồng bộ lịch sử",
@@ -10196,7 +10197,9 @@
     "expiredTitle": "Liên kết này đã hết hạn.",
     "expiredDescription": "Vui lòng bắt đầu lại kết nối từ ứng dụng đã bắt đầu việc này.",
     "invalidTitle": "Liên kết này không còn hợp lệ.",
-    "invalidDescription": "Liên kết kết nối này không hợp lệ hoặc đã được sử dụng."
+    "invalidDescription": "Liên kết kết nối này không hợp lệ hoặc đã được sử dụng.",
+    "browserMismatchTitle": "Đã bắt đầu ở trình duyệt khác",
+    "browserMismatchDescription": "Kết nối này được bắt đầu ở một trình duyệt khác hoặc trên thiết bị khác. Hãy quay lại trình duyệt bạn đã bắt đầu, hoặc bắt đầu kết nối lại."
   },
   "templatesPublicPage": {
     "invalidTitle": "Liên kết này không còn khả dụng.",

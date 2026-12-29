@@ -489,6 +489,8 @@ describe("Instagram reconnect — connection authorization capture", () => {
       auth: expect.objectContaining({ tokens: { accessToken: "user-token" } }),
       phase: "reconnectValidated",
       workspaceId: WORKSPACE_ID,
+      // The signed-in user's own browser finished the reconnect, so it is reusable.
+      verifiedActor: true,
     })
   })
 

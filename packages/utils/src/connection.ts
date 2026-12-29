@@ -504,6 +504,18 @@ export const connectErrorQueryCodes = z.enum([
 ])
 export type ConnectErrorQueryCode = z.infer<typeof connectErrorQueryCodes>
 
+/**
+ * The `connect_error` value on the neutral `/connect/{sessionId}` page when a
+ * browser-bound session's callback came from another browser. Not a
+ * `ConnectErrorQueryCode`: it is never appended to a return URL, so no
+ * return page has to word it.
+ */
+export const BROWSER_MISMATCH_CONNECT_ERROR = "browser_mismatch"
+
+/** The neutral completion page for a callback that came from another browser than the one that started the session. */
+export const browserMismatchPath = (sessionId: string): string =>
+  `/connect/${sessionId}?${CONNECT_ERROR_QUERY_PARAM}=${BROWSER_MISMATCH_CONNECT_ERROR}`
+
 const URL_SCHEME_PATTERN = /^[a-z][a-z\d+.-]*:/i
 
 /**

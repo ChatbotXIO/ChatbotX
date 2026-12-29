@@ -6,6 +6,7 @@ import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { buildAuthorizationUrl } from "@chatbotx.io/integration-tiktok-ads"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { getOriginUrlFromHeader } from "@/lib/domain"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { adsConnectReturnUrls } from "./return-target"
@@ -37,20 +38,23 @@ export async function startTiktokAdsConnectRedirect(input: {
   }
 
   const originHost = new URL(await getOriginUrlFromHeader()).host
-  const { session, nonce } = await withTranslatedNetworkHidden(() =>
-    adsConnectService.startSession({
-      purpose: "tiktok_ads",
-      requestContext: {},
-      workspaceId: workspace.id,
-      actorUserId: input.actorUserId,
-      platformOwnerId,
-      originHost,
-      returnUrl: adsConnectReturnUrls.adsConnections({
+  const { session, nonce, browserBindingSecret } =
+    await withTranslatedNetworkHidden(() =>
+      adsConnectService.startSession({
+        bindToBrowser: true,
+        purpose: "tiktok_ads",
+        requestContext: {},
         workspaceId: workspace.id,
+        actorUserId: input.actorUserId,
+        platformOwnerId,
+        originHost,
+        returnUrl: adsConnectReturnUrls.adsConnections({
+          workspaceId: workspace.id,
+        }),
       }),
-    }),
-  )
+    )
 
+  await setConnectSessionBindingCookie(session, browserBindingSecret)
   return redirect(
     buildAuthorizationUrl(
       credential.config.authorizationUrl,

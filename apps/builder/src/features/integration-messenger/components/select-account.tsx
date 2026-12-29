@@ -15,9 +15,15 @@ type SelectPageProps = {
   sessionId: string
   items: ConnectPickerItem[]
   workspaceId: string
+  canAddMorePages: boolean
 }
 
-export function SelectPage({ sessionId, items, workspaceId }: SelectPageProps) {
+export function SelectPage({
+  sessionId,
+  items,
+  workspaceId,
+  canAddMorePages,
+}: SelectPageProps) {
   const t = useTranslations()
 
   return (
@@ -29,6 +35,7 @@ export function SelectPage({ sessionId, items, workspaceId }: SelectPageProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         <MessengerPages
+          canAddMorePages={canAddMorePages}
           items={items}
           sessionId={sessionId}
           workspaceId={workspaceId}

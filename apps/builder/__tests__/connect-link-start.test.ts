@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   findWorkspace: vi.fn(),
   ownerAccess: vi.fn(async () => null),
   resolveCredential: vi.fn(),
+  sanitizeReturnUrl: vi.fn(
+    async (url: string): Promise<string | undefined> => url,
+  ),
 }))
 
 vi.mock("server-only", () => ({}))
@@ -53,7 +56,7 @@ vi.mock("@chatbotx.io/connections", () => ({
   },
 }))
 vi.mock("@/lib/oauth-referer", () => ({
-  sanitizeOptionalReturnUrl: async (url: string) => url,
+  sanitizeOptionalReturnUrl: mocks.sanitizeReturnUrl,
 }))
 vi.mock("@/lib/domain", () => ({
   getOriginFromHeader: async () => "https://app.example",
@@ -102,9 +105,11 @@ describe("startConnectLinkSession", () => {
     mocks.startSession.mockResolvedValue({
       session: { id: "s1" },
       nextAction: { type: "open_url", url: "https://provider.example/auth" },
+      browserBindingSecret: "browser-secret",
     })
     mocks.bindSession.mockResolvedValue(true)
     mocks.isActiveBrowser.mockResolvedValue(true)
+    mocks.sanitizeReturnUrl.mockImplementation(async (url) => url)
   })
 
   test("binds the session and returns the authorize url", async () => {
@@ -122,6 +127,26 @@ describe("startConnectLinkSession", () => {
       purpose: "connect",
       actorUserId: "u1",
       returnUrl: "/connect-link/continue",
+      bindToBrowser: true,
+    })
+    // The action puts this secret in the visitor's own cbx_cs_<id> cookie.
+    expect(result.browserBinding).toEqual({
+      session: { id: "s1" },
+      secret: "browser-secret",
+    })
+  })
+
+  test("a local origin the return-URL check rejects still starts a bound session and returns the cookie secret", async () => {
+    mocks.sanitizeReturnUrl.mockResolvedValue(undefined)
+
+    const result = await startConnectLinkSession("cbx_cl_token")
+
+    const input = mocks.startSession.mock.calls[0][0]
+    expect(input).toMatchObject({ bindToBrowser: true })
+    expect(input.originHost).toBeUndefined()
+    expect(result.browserBinding).toEqual({
+      session: { id: "s1" },
+      secret: "browser-secret",
     })
   })
 
@@ -201,6 +226,8 @@ describe("startConnectLinkSession", () => {
     })
     const result = await startConnectLinkSession("t")
     expect(result.redirectTo).toBe("https://provider.example/resume")
+    // The session cookie set at the first start is still in this browser.
+    expect(result.browserBinding).toBeUndefined()
     expect(mocks.startSession).not.toHaveBeenCalled()
   })
 
@@ -253,10 +280,13 @@ describe("startConnectLinkSession", () => {
     mocks.reconnect.mockResolvedValue({
       session: { id: "s2" },
       nextAction: { type: "open_url", url: "https://provider.example/re" },
+      browserBindingSecret: "reconnect-secret",
     })
     const result = await startConnectLinkSession("t")
     expect(result.redirectTo).toBe("https://provider.example/re")
+    expect(result.browserBinding?.secret).toBe("reconnect-secret")
     expect(mocks.reconnect.mock.calls[0][0]).toMatchObject({
+      bindToBrowser: true,
       connectionId: "conn-9",
       connectLinkId: "link-1",
     })

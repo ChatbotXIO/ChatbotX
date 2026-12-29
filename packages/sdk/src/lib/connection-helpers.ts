@@ -10,8 +10,10 @@ import type {
   ConnectionHealth,
   ConnectionKind,
   ConnectionProvider,
+  ReuseAuthorizationCheck,
 } from "./connection"
 import { SdkException } from "./exception"
+import { toAppAccessToken } from "./meta-token"
 import type { Handler } from "./shared"
 
 type ProbeVerifyOptions = {
@@ -232,6 +234,151 @@ export const buildFacebookDialogUrl = (
     params.set("auth_type", options.authType)
   }
   return `https://www.facebook.com/${options.version}/dialog/oauth?${params.toString()}`
+}
+
+/** The `GET /debug_token` fields a reuse decision reads. */
+type ReusableMetaTokenData = {
+  is_valid?: boolean
+  app_id?: string
+  /** `USER`, `PAGE`, ...; Meta does not document the full list. */
+  type?: string
+  scopes?: string[]
+  /** Unix seconds; `0` means the token never expires. */
+  expires_at?: number
+  data_access_expires_at?: number
+}
+
+type ReusableMetaTokenRequirements = {
+  /** The credential's app: a token of any other app is not reusable. */
+  appId: string
+  requiredScopes: readonly string[]
+  /** Unix seconds; injectable for tests. */
+  nowSeconds?: number
+}
+
+const USER_TOKEN_TYPE = "USER"
+
+/** An expiry must be present and either `0` (never) or still ahead. */
+const isUnexpired = (expiresAt: number | undefined, nowSeconds: number) =>
+  expiresAt !== undefined && (expiresAt === 0 || expiresAt > nowSeconds)
+
+/**
+ * Whether a `debug_token` answer describes a user-level Meta token the current
+ * app may open its account picker with. Fields are Meta's:
+ * https://developers.facebook.com/docs/graph-api/reference/debug_token
+ */
+export const evaluateReusableMetaToken = (
+  data: ReusableMetaTokenData,
+  requirements: ReusableMetaTokenRequirements,
+): Extract<ReuseAuthorizationCheck, "reusable" | "invalid"> => {
+  const nowSeconds = requirements.nowSeconds ?? Math.floor(Date.now() / 1000)
+  const granted = data.scopes ?? []
+  const isReusable =
+    data.is_valid === true &&
+    data.app_id === requirements.appId &&
+    (data.type === undefined || data.type === USER_TOKEN_TYPE) &&
+    requirements.requiredScopes.every((scope) => granted.includes(scope)) &&
+    isUnexpired(data.expires_at, nowSeconds) &&
+    isUnexpired(data.data_access_expires_at, nowSeconds)
+  return isReusable ? "reusable" : "invalid"
+}
+
+const HTTP_REQUEST_TIMEOUT = 408
+const HTTP_TOO_MANY_REQUESTS = 429
+const HTTP_SERVER_ERROR = 500
+
+const responseStatusOf = (error: unknown): number | undefined => {
+  if (!(error instanceof Error && "response" in error)) {
+    return
+  }
+  const { response } = error
+  return typeof response === "object" &&
+    response !== null &&
+    "status" in response &&
+    typeof response.status === "number"
+    ? response.status
+    : undefined
+}
+
+/**
+ * True when a failed Graph call carries no answer about the token: a network
+ * or timeout failure, 408, 429 or a 5xx. Integration wrappers report transport
+ * failures as HTTP 400, so the preserved origin error decides, not the
+ * wrapper's status.
+ */
+const isGraphUnavailableFailure = (error: unknown): boolean => {
+  const origin = error instanceof SdkException ? error.getOriginError() : error
+  const status =
+    origin === undefined && error instanceof SdkException
+      ? error.httpStatusCode
+      : responseStatusOf(origin)
+  return (
+    status === undefined ||
+    status === HTTP_REQUEST_TIMEOUT ||
+    status === HTTP_TOO_MANY_REQUESTS ||
+    status >= HTTP_SERVER_ERROR
+  )
+}
+
+type CheckReusableMetaTokenInput = {
+  accessToken: string
+  credential: { clientId: string; clientSecret: string; version: string }
+  requiredScopes: readonly string[]
+  /** The integration's own `GET /debug_token`; one check is one request (`retry: 0`) that `signal` aborts, body included. */
+  debugToken: (input: {
+    inputToken: string
+    appAccessToken: string
+    version: string
+    retry: 0
+    signal: AbortSignal
+  }) => Promise<ReusableMetaTokenData>
+  /** The integration's own reading of a Graph failure that says "try again later" (a rate limit code on a 400). */
+  isTemporaryFailure: (error: unknown) => boolean
+}
+
+/**
+ * A hung Meta answer must not stall "Add"; an abort is `unavailable`, so the
+ * dialog opens instead. It bounds the whole request, response body included
+ * (an HTTP client's own `timeout` stops once the headers arrive).
+ */
+const REUSE_CHECK_TIMEOUT_MS = 5000
+
+/**
+ * One `debug_token` call deciding whether a Meta user token the person already
+ * granted may skip the consent dialog (`ReuseAuthorization.checkAccessToken`).
+ * A failure that says nothing about the token is `unavailable`, never
+ * `invalid`; an app saved without its App Secret cannot inspect tokens, so it
+ * is `unavailable` with no call.
+ */
+export const checkReusableMetaToken = async (
+  input: CheckReusableMetaTokenInput,
+): Promise<ReuseAuthorizationCheck> => {
+  const { credential } = input
+  if (!credential.clientSecret) {
+    return "unavailable"
+  }
+  const abortOnTimeout = new AbortController()
+  const timer = setTimeout(() => abortOnTimeout.abort(), REUSE_CHECK_TIMEOUT_MS)
+  let data: ReusableMetaTokenData
+  try {
+    data = await input.debugToken({
+      inputToken: input.accessToken,
+      appAccessToken: toAppAccessToken(credential),
+      version: credential.version,
+      retry: 0,
+      signal: abortOnTimeout.signal,
+    })
+  } catch (error) {
+    return isGraphUnavailableFailure(error) || input.isTemporaryFailure(error)
+      ? "unavailable"
+      : "invalid"
+  } finally {
+    clearTimeout(timer)
+  }
+  return evaluateReusableMetaToken(data, {
+    appId: credential.clientId,
+    requiredScopes: input.requiredScopes,
+  })
 }
 
 type MetaTokenAuth = {

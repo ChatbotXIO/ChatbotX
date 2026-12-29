@@ -168,6 +168,26 @@ describe("MessengerSelectPage", () => {
     ])
   })
 
+  test.each([
+    ["a Facebook login session", undefined, true],
+    [
+      "a pasted-token (System User) session",
+      { kind: "messengerSystemUserToken" },
+      false,
+    ],
+  ])("offers adding more Pages only for %s", async (_name, requestContext, canAddMorePages) => {
+    mockResolveConnectSessionForSelect.mockResolvedValue({
+      session: { targets: [connectableTarget], requestContext },
+      workspace: { id: "ws-1" },
+    })
+    const element = unwrapAvailability(await MessengerSelectPage(pageArgs))
+    if (!isValidElement<{ canAddMorePages: boolean }>(element)) {
+      throw new Error("MessengerSelectPage did not return a valid element")
+    }
+
+    expect(element.props.canAddMorePages).toBe(canAddMorePages)
+  })
+
   test("ranks selectable first, unavailable second and already connected last, keeping order within a rank", async () => {
     mockResolveConnectSessionForSelect.mockResolvedValue({
       session: {

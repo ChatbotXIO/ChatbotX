@@ -3347,6 +3347,7 @@ describe("connection authorization capture", () => {
     code: "auth-code",
     callbackUrl: "https://app.example.test/callback",
     credential: {},
+    verifiedActor: false,
   }
   const orderOf = (fn: { mock: { invocationCallOrder: number[] } }) =>
     fn.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY
@@ -3380,6 +3381,7 @@ describe("connection authorization capture", () => {
       candidateCount: 3,
       unavailableCandidateCount: 2,
       connectSessionErrorCode: null,
+      verifiedActor: false,
     })
     // The flow carries on to selection with the capture in place.
     expect(result.status).toBe("awaiting_selection")
@@ -3478,6 +3480,39 @@ describe("connection authorization capture", () => {
     )
   })
 
+  it("saves the grant as verified only when the callback says the actor's own browser finished it", async () => {
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      verifiedActor: true,
+    })
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: true }),
+    )
+  })
+
+  it("never records or verifies a replayed callback, which may come from another person's browser", async () => {
+    mocks.findByNonce.mockResolvedValue({
+      id: "session-1",
+      workspaceId: "ws-1",
+      provider: "messenger",
+      purpose: "connect",
+      actorUserId: "user-1",
+      status: "authorized",
+      encryptedAuth: { iv: "iv", ciphertext: "c", keyId: "k" },
+    })
+    mocks.decryptObject.mockResolvedValue(exchangedAuth)
+
+    // The replaying browser is signed in as the actor, but did not approve it.
+    await connectionService.completeAuthorization({
+      ...completeInput,
+      verifiedActor: true,
+    })
+
+    expect(mocks.exchangeCode).not.toHaveBeenCalled()
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
+  })
+
   it("does not record when the code exchange fails", async () => {
     mocks.exchangeCode.mockRejectedValue(
       new ConnectionProviderRejectedError("bad code"),
@@ -3519,6 +3554,7 @@ describe("connection authorization capture", () => {
       workspaceId: "ws-1",
       purpose: "reconnect",
       connectSessionId: "session-1",
+      verifiedActor: false,
     })
     expect(orderOf(mocks.recordAuthorization)).toBeLessThan(
       orderOf(mocks.saveAuthByForeignKey),
@@ -3637,6 +3673,7 @@ describe("connection authorization capture", () => {
         status: "pending",
       } as never,
       ssoAuth as never,
+      { verifiedActor: true },
     )
 
     expect(mocks.exchangeCode).not.toHaveBeenCalled()
@@ -3652,6 +3689,100 @@ describe("connection authorization capture", () => {
         unavailableCandidateCount: 0,
       }),
     )
+  })
+})
+
+describe("who approved the saved authorization", () => {
+  const session = {
+    id: "session-1",
+    workspaceId: "ws-1",
+    provider: "messenger",
+    purpose: "connect",
+    actorUserId: "user-1",
+    status: "pending",
+  }
+  const auth = {
+    authType: "oauth2",
+    clientId: "id",
+    clientSecret: "secret",
+    redirectUrl: "https://x",
+    tokens: { accessToken: "token" },
+  }
+
+  it.each([
+    [{ verifiedActor: true }, true],
+    [{ verifiedActor: false }, false],
+  ])("listAndAttachCandidates with %j saves verifiedActor %s", async (options, expected) => {
+    await connectionService.listAndAttachCandidates(
+      session as never,
+      auth as never,
+      options,
+    )
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: expected }),
+    )
+  })
+
+  it("a failed listing is saved with the same verdict", async () => {
+    mocks.listCandidates.mockRejectedValue(new Error("rejected"))
+
+    await expect(
+      connectionService.listAndAttachCandidates(
+        session as never,
+        auth as never,
+        { verifiedActor: true },
+      ),
+    ).rejects.toBeDefined()
+
+    expect(mocks.recordAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phase: "candidateListingFailed",
+        verifiedActor: true,
+      }),
+    )
+  })
+})
+
+describe("listAndAttachCandidates with recordAuthorization: false", () => {
+  const savedGrant = {
+    authType: "oauth2",
+    clientId: "id",
+    clientSecret: "secret",
+    redirectUrl: "https://x",
+    tokens: { accessToken: "saved-token" },
+  }
+  const session = {
+    id: "session-1",
+    workspaceId: "ws-1",
+    provider: "messenger",
+    purpose: "connect",
+    actorUserId: "user-1",
+    status: "pending",
+  }
+
+  it("lists and attaches without re-stamping the saved grant", async () => {
+    await connectionService.listAndAttachCandidates(
+      session as never,
+      savedGrant as never,
+      { recordAuthorization: false, verifiedActor: false },
+    )
+
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
+  })
+
+  it("does not re-stamp it when the listing fails either", async () => {
+    mocks.listCandidates.mockRejectedValue(new Error("rejected"))
+
+    await expect(
+      connectionService.listAndAttachCandidates(
+        session as never,
+        savedGrant as never,
+        { recordAuthorization: false, verifiedActor: false },
+      ),
+    ).rejects.toBeDefined()
+
+    expect(mocks.recordAuthorization).not.toHaveBeenCalled()
   })
 })
 

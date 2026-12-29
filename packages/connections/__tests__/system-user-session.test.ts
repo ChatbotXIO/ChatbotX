@@ -130,6 +130,8 @@ describe("startSystemUserSession", () => {
       // Marks the session as one started from a pasted token, the only kind
       // the picker lets an own-app-only account connect from.
       requestContext: { kind: "messengerSystemUserToken" },
+      // No OAuth round trip, so nothing to bind to a browser.
+      bindToBrowser: false,
       actorTokenId: "token-1",
     })
     expect(mocks.recordConnectionAuthorization).not.toHaveBeenCalled()

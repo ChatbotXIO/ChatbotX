@@ -10,10 +10,13 @@ export function MessengerPages({
   sessionId,
   workspaceId,
   items,
+  canAddMorePages,
 }: {
   sessionId: string
   workspaceId: string
   items: ConnectPickerItem[]
+  /** False for a pasted-token (System User) session, which has no Facebook login to repeat. */
+  canAddMorePages: boolean
 }) {
   // The oRPC route, not the server action: Next serializes server actions
   // from one browser, so the batch could only ever connect one page at a
@@ -28,10 +31,12 @@ export function MessengerPages({
 
   return (
     <ConnectPickerScreen
+      canAddMore={canAddMorePages}
       channel="messenger"
       connectOne={connectOne}
       idsFieldName="pageIds"
       items={items}
+      sessionId={sessionId}
       workspaceId={workspaceId}
     />
   )

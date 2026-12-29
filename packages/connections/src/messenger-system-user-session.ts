@@ -30,6 +30,8 @@ export const startSystemUserSession = async (
     purpose: "connect",
     platformOwnerId: input.platformOwnerId,
     requestContext: SYSTEM_USER_SESSION_CONTEXT,
+    // No OAuth round trip: the session is handed candidates directly.
+    bindToBrowser: false,
     ...actorRefOf(input),
   })
   return await attachCandidates(session, input.candidates)

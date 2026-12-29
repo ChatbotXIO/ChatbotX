@@ -28,6 +28,7 @@ import { encryptUtils } from "@chatbotx.io/encryption"
 import type { ConnectionCandidate } from "@chatbotx.io/sdk"
 import { ConnectionProviderRejectedError } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { ACTIVE_CONNECT_SESSION_STATUSES } from "@chatbotx.io/utils/connection"
 import {
   connectAndPersist,
   encryptedCandidatesSchema,
@@ -36,29 +37,39 @@ import {
 } from "./internal"
 import { logger } from "./logger"
 
-/** Records a session's terminal failure best-effort; a persistence failure here never masks the original error. */
+const isActiveConnectSessionStatus = (
+  status: ConnectSessionModel["status"],
+): boolean =>
+  (ACTIVE_CONNECT_SESSION_STATUSES as readonly string[]).includes(status)
+
+/**
+ * Records a session's terminal failure best-effort; a persistence failure here never masks the original error.
+ * A connect link is released only when the session really ended (the row `fail` returned is no longer active) or
+ * when recording threw, so a status-restricted `fail` that changed nothing never frees a link mid-selection.
+ */
 export const failSession = async (
   session: Pick<ConnectSessionModel, "id" | "workspaceId" | "provider"> &
     Partial<Pick<ConnectSessionModel, "connectLinkId">>,
   errorCode: Parameters<typeof connectSessionService.fail>[0]["errorCode"],
   statuses?: Parameters<typeof connectSessionService.fail>[0]["statuses"],
 ): Promise<void> => {
+  // Keep the invitation retryable even when recording the failure itself threw.
+  let shouldReleaseLink = true
   try {
-    await connectSessionService.fail({
+    const recorded = await connectSessionService.fail({
       id: session.id,
       workspaceId: session.workspaceId,
       errorCode,
       ...(statuses ? { statuses } : {}),
     })
+    shouldReleaseLink = !isActiveConnectSessionStatus(recorded.status)
   } catch (err) {
     logger.error(
       { err, sessionId: session.id, provider: session.provider, errorCode },
       "connection OAuth: failed to record terminal connect-session state",
     )
   }
-  // A failed or denied attempt keeps the invitation retryable, even when
-  // recording the failure itself threw.
-  if (session.connectLinkId) {
+  if (session.connectLinkId && shouldReleaseLink) {
     try {
       await connectLinkService.releaseSession({
         id: session.connectLinkId,

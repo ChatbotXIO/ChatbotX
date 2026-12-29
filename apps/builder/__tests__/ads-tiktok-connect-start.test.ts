@@ -16,13 +16,21 @@ type ActionHandler = (args: {
   ctx: { user: { id: string }; workspace: { id: string } }
 }) => Promise<unknown>
 
-const { mockStartSession, mockRedirect, mockResolveForOwner } = vi.hoisted(
-  () => ({
-    mockStartSession: vi.fn(),
-    mockRedirect: vi.fn(),
-    mockResolveForOwner: vi.fn(),
-  }),
-)
+const {
+  mockStartSession,
+  mockRedirect,
+  mockResolveForOwner,
+  mockSetBindingCookie,
+} = vi.hoisted(() => ({
+  mockStartSession: vi.fn(),
+  mockRedirect: vi.fn(),
+  mockResolveForOwner: vi.fn(),
+  mockSetBindingCookie: vi.fn(),
+}))
+
+vi.mock("@/lib/connect-session-browser-binding", () => ({
+  setConnectSessionBindingCookie: mockSetBindingCookie,
+}))
 
 vi.mock("@/lib/safe-action", () => {
   const chain: Record<string, unknown> = {}
@@ -56,6 +64,7 @@ describe("TikTok Ads connect start", () => {
     mockStartSession.mockResolvedValue({
       session: { id: "1001" },
       nonce: "abcDEF123_-",
+      browserBindingSecret: "browser-secret",
     })
     mockResolveForOwner.mockResolvedValue({
       config: {
@@ -82,7 +91,12 @@ describe("TikTok Ads connect start", () => {
       platformOwnerId: "owner-1",
       originHost: "app.example.com",
       returnUrl: "/space/ws_1/ads/connections",
+      bindToBrowser: true,
     })
+    expect(mockSetBindingCookie).toHaveBeenCalledWith(
+      { id: "1001" },
+      "browser-secret",
+    )
   })
 
   test("redirects to the configured URL with state replaced by the raw session state", async () => {
@@ -104,6 +118,7 @@ describe("TikTok Ads connect start", () => {
     })
 
     expect(mockStartSession).not.toHaveBeenCalled()
+    expect(mockSetBindingCookie).not.toHaveBeenCalled()
     expect(mockRedirect).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
   })

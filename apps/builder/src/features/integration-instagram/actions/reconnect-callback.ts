@@ -284,6 +284,8 @@ export async function reconnectInstagramFacebookHandler(props: {
       // The user-level token; `auth` above holds the page token.
       auth: buildFacebookUserAuth(props.credentialConfig, props.userToken, ""),
       phase: "reconnectValidated",
+      // The signed-in user's own browser finished this reconnect.
+      verifiedActor: true,
       workspaceId: props.workspaceId,
     })
 

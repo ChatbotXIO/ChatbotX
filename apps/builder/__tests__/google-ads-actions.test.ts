@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   updateConsent: vi.fn(),
   startConnect: vi.fn(),
   startReconnect: vi.fn(),
+  setBindingCookie: vi.fn(),
   connectTargets: vi.fn(),
   disconnect: vi.fn(),
   findByIdForWorkspace: vi.fn(),
@@ -120,6 +121,9 @@ vi.mock("@chatbotx.io/connections", () => ({
 vi.mock("@/features/connections/lib/connect-flow", () => ({
   startConnect: mocks.startConnect,
   startReconnect: mocks.startReconnect,
+}))
+vi.mock("@/lib/connect-session-browser-binding", () => ({
+  setConnectSessionBindingCookie: mocks.setBindingCookie,
 }))
 vi.mock("@/lib/platform-credential-owner", () => ({
   resolvePlatformOwnerId: mocks.resolvePlatformOwnerId,
@@ -255,8 +259,12 @@ beforeEach(() => {
   mocks.startConnect.mockResolvedValue({
     connection: null,
     session: consentSession,
+    browserBindingSecret: "browser-secret",
   })
-  mocks.startReconnect.mockResolvedValue({ session: consentSession })
+  mocks.startReconnect.mockResolvedValue({
+    session: consentSession,
+    browserBindingSecret: "browser-secret",
+  })
   mocks.findByIdForWorkspace.mockResolvedValue(googleAdsSession)
   mocks.connectTargets.mockResolvedValue({
     outcomes: [{ targetId: CUSTOMER_ID, status: "connected" }],
@@ -367,7 +375,12 @@ describe("startGoogleAdsConnectAction", () => {
       redirectUrl: SETTINGS_URL,
       ownerId: "owner-1",
       actor: { actorUserId: "user-1" },
+      bindToBrowser: true,
     })
+    expect(mocks.setBindingCookie).toHaveBeenCalledWith(
+      consentSession,
+      "browser-secret",
+    )
     expect(mocks.resolvePlatformOwnerId).toHaveBeenCalledWith({
       userId: "user-1",
       workspaceId: WORKSPACE_ID,
@@ -474,7 +487,12 @@ describe("startGoogleAdsReconnectAction", () => {
       redirectUrl: SETTINGS_URL,
       ownerId: "owner-1",
       actor: { actorUserId: "user-1" },
+      bindToBrowser: true,
     })
+    expect(mocks.setBindingCookie).toHaveBeenCalledWith(
+      consentSession,
+      "browser-secret",
+    )
   })
 })
 

@@ -5358,6 +5358,7 @@
       "resultWithFailures": "{refreshed} 件のチャネルを更新しました。{failed} 件は失敗しました。"
     },
     "connectMany": {
+      "addMorePages": "別のページまたは別のFacebookアカウントを選択",
       "coexist": {
         "running": "履歴の同期を開始しています…",
         "done": "履歴の同期を開始しました",
@@ -9942,7 +9943,9 @@
     "expiredTitle": "このリンクの有効期限が切れました。",
     "expiredDescription": "接続を開始したアプリケーションから、もう一度接続を始めてください。",
     "invalidTitle": "このリンクは無効になりました。",
-    "invalidDescription": "この接続リンクは無効か、すでに使用されています。"
+    "invalidDescription": "この接続リンクは無効か、すでに使用されています。",
+    "browserMismatchTitle": "別のブラウザーで開始されました",
+    "browserMismatchDescription": "この接続は別のブラウザーまたは別のデバイスで開始されました。開始したブラウザーに戻るか、接続をもう一度開始してください。"
   },
   "templatesPublicPage": {
     "invalidTitle": "このリンクはご利用いただけません。",

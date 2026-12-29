@@ -5381,6 +5381,7 @@
       "resultWithFailures": "{refreshed} kanaal/kanalen vernieuwd, {failed} mislukt."
     },
     "connectMany": {
+      "addMorePages": "Andere pagina's of een ander Facebook-account kiezen",
       "coexist": {
         "running": "Geschiedenissynchronisatie starten…",
         "done": "Geschiedenissynchronisatie gestart",
@@ -9942,7 +9943,9 @@
     "expiredTitle": "Deze link is verlopen.",
     "expiredDescription": "Start de verbinding opnieuw vanuit de applicatie die dit heeft gestart.",
     "invalidTitle": "Deze link is niet meer geldig.",
-    "invalidDescription": "Deze verbindingslink is ongeldig of is al gebruikt."
+    "invalidDescription": "Deze verbindingslink is ongeldig of is al gebruikt.",
+    "browserMismatchTitle": "In een andere browser gestart",
+    "browserMismatchDescription": "Deze verbinding is in een andere browser of op een ander apparaat gestart. Ga terug naar de browser waarin je hem hebt gestart, of start de verbinding opnieuw."
   },
   "templatesPublicPage": {
     "invalidTitle": "Deze link is niet meer beschikbaar.",

@@ -203,10 +203,12 @@ export const reconnect = async (
     originHost?: string | null
     returnUrl?: string | null
     connectLinkId?: string | null
+    bindToBrowser: boolean
   } & ConnectSessionActor,
 ): Promise<{
   session: ConnectSessionModel
   nextAction: ConnectSessionNextAction
+  browserBindingSecret: string | null
 }> => {
   const connection = await findOrThrow({
     connectionId: input.connectionId,
@@ -229,6 +231,7 @@ export const reconnect = async (
     originHost: input.originHost,
     returnUrl: input.returnUrl,
     connectLinkId: input.connectLinkId,
+    bindToBrowser: input.bindToBrowser,
     ...actor,
   })
 }

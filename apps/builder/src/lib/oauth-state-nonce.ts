@@ -5,7 +5,7 @@ const OAUTH_NONCE_COOKIE_NAME = "chatbotx_oauth_nonce"
 const OAUTH_NONCE_BYTES = 24
 const OAUTH_NONCE_MAX_AGE_SECONDS = 10 * 60
 /** Every OAuth callback lives under this prefix, so the cookie never rides on other requests. */
-const OAUTH_NONCE_COOKIE_PATH = "/integrations"
+export const OAUTH_NONCE_COOKIE_PATH = "/integrations"
 
 /**
  * Binds an OAuth round trip to the browser that started it.

@@ -116,6 +116,7 @@ describe("startConnect — facebookAds", () => {
         redirectUrl: undefined,
         ownerId: "owner-1",
         actor: { actorUserId: "user-1" },
+        bindToBrowser: false,
       }),
     ).rejects.toMatchObject({ code: "connectionNotOAuth" })
 
@@ -128,7 +129,10 @@ describe("startConnect — facebookAds", () => {
       credential: {},
       callbackUrl: "https://app.test/callback",
     })
-    mocks.startSession.mockResolvedValue({ session: { id: "session-1" } })
+    mocks.startSession.mockResolvedValue({
+      session: { id: "session-1" },
+      browserBindingSecret: "browser-secret",
+    })
 
     const result = await startConnect({
       workspaceId: "ws-1",
@@ -137,14 +141,18 @@ describe("startConnect — facebookAds", () => {
       redirectUrl: undefined,
       ownerId: "owner-1",
       actor: { actorUserId: "user-1" },
+      bindToBrowser: true,
     })
 
     expect(result).toEqual({
       connection: null,
       session: { id: "session-1" },
       secret: null,
+      browserBindingSecret: "browser-secret",
     })
-    expect(mocks.startSession).toHaveBeenCalled()
+    expect(mocks.startSession).toHaveBeenCalledWith(
+      expect.objectContaining({ bindToBrowser: true }),
+    )
   })
 })
 
@@ -169,8 +177,14 @@ describe("startConnect — self serve", () => {
         redirectUrl: undefined,
         ownerId: "platform-credential-owner",
         actor: { actorUserId: "user-1" },
+        bindToBrowser: false,
       }),
-    ).resolves.toEqual({ connection, session: null, secret: null })
+    ).resolves.toEqual({
+      connection,
+      session: null,
+      secret: null,
+      browserBindingSecret: null,
+    })
 
     expect(mocks.connectSelfServeChannel).toHaveBeenCalledWith({
       workspaceId: "ws-1",
@@ -194,6 +208,7 @@ describe("startReconnect — facebookAds (F20)", () => {
         redirectUrl: undefined,
         ownerId: "owner-1",
         actor: { actorUserId: "user-1" },
+        bindToBrowser: false,
       }),
     ).rejects.toMatchObject({ code: "connectionNotOAuth" })
     expect(mocks.reconnect).not.toHaveBeenCalled()
@@ -209,6 +224,7 @@ describe("startConnect — Instagram config.loginType", () => {
       redirectUrl: undefined,
       ownerId: "owner-1",
       actor: { actorTokenId: "token-1" },
+      bindToBrowser: false,
     })
 
   beforeEach(() => {

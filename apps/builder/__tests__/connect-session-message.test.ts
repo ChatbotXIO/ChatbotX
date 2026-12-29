@@ -30,6 +30,22 @@ describe("resolveConnectSessionMessageKind", () => {
     expect(resolveConnectSessionMessageKind("failed")).toBe("failed")
   })
 
+  test.each([
+    null,
+    "pending",
+    "completed",
+  ] as const)("a browser_mismatch callback error shows the neutral mismatch message whatever the session status (%s)", (status) => {
+    expect(resolveConnectSessionMessageKind(status, "browser_mismatch")).toBe(
+      "browserMismatch",
+    )
+  })
+
+  test("any other connect_error value does not change the message", () => {
+    expect(resolveConnectSessionMessageKind("pending", "internal_error")).toBe(
+      "processing",
+    )
+  })
+
   test("falls back to failed for an unrecognized future status rather than misreporting progress", () => {
     expect(
       resolveConnectSessionMessageKind(

@@ -526,6 +526,7 @@ describe("adsConnectService.startSession", () => {
     platformOwnerId: "owner-1",
     originHost: "app.example.com",
     returnUrl: "/space/ws-1/settings/integrations",
+    bindToBrowser: true,
   }
 
   it("creates a messenger-provider session carrying the validated context", async () => {
@@ -543,6 +544,7 @@ describe("adsConnectService.startSession", () => {
         purpose: "messaging_ads",
         actorUserId: ACTOR.id,
         requestContext: { channel: "whatsapp", integrationId: "9" },
+        bindToBrowser: true,
       }),
     )
   })

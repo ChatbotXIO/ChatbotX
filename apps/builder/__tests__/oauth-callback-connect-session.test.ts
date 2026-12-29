@@ -24,12 +24,14 @@ const {
   mockNotFound,
   mockRedirect,
   mockGetCurrentUser,
+  mockGetCurrentUserId,
   mockLoggerDebug,
   mockLoggerWarn,
   mockLoggerError,
   mockFindActiveByTenantId,
   mockFindByOwner,
   mockIsCloud,
+  mockReadBindingSecret,
 } = vi.hoisted(() => ({
   mockFindByNonce: vi.fn(),
   mockFailSession: vi.fn(),
@@ -37,19 +39,25 @@ const {
   mockConnectTargets: vi.fn(),
   mockResolveForOwner: vi.fn(),
   mockSanitizeReferer: vi.fn(async (referer: string) => referer),
-  mockResolveRelayTarget: vi.fn(async () => null),
+  mockResolveRelayTarget: vi.fn(async (): Promise<string | null> => null),
   mockNotFound: vi.fn(() => {
     throw new Error("not found")
   }),
   mockRedirect: vi.fn((target: string) => target),
   mockGetCurrentUser: vi.fn(),
+  mockGetCurrentUserId: vi.fn(),
   mockLoggerDebug: vi.fn(),
   mockLoggerWarn: vi.fn(),
   mockLoggerError: vi.fn(),
   mockFindActiveByTenantId: vi.fn(),
   mockFindByOwner: vi.fn(),
   mockIsCloud: vi.fn(() => false),
+  mockReadBindingSecret: vi.fn(
+    async (_sessionId: string): Promise<string | undefined> => undefined,
+  ),
 }))
+
+const MATCHING_SECRET = vi.hoisted(() => "matching-secret")
 
 const policy = vi.hoisted(() => ({ isAdsConnectionAllowed: vi.fn() }))
 vi.mock("@chatbotx.io/business/ads-analytics/network-visibility", () => ({
@@ -83,7 +91,17 @@ vi.mock("@chatbotx.io/business/connect-session", () => ({
   connectSessionService: {
     findByNonce: mockFindByNonce,
     fail: mockFailSession,
+    // Stands in for the real hash comparison (covered in the business tests):
+    // an unbound session accepts anyone, a bound one only `MATCHING_SECRET`.
+    browserMayComplete: async (
+      session: { browserBindingHash?: string | null },
+      presented: string | undefined,
+    ) => !session.browserBindingHash || presented === MATCHING_SECRET,
   },
+}))
+
+vi.mock("@/lib/connect-session-browser-binding", () => ({
+  readConnectSessionBindingSecret: mockReadBindingSecret,
 }))
 
 vi.mock("@chatbotx.io/connections", () => ({
@@ -237,7 +255,10 @@ vi.mock("@/lib/platform-credential-owner", () => ({
   resolveOwnerForWorkspace: vi.fn(async () => "platform-owner-1"),
 }))
 
-vi.mock("@/lib/auth/utils", () => ({ getCurrentUser: mockGetCurrentUser }))
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUser: mockGetCurrentUser,
+  getCurrentUserId: mockGetCurrentUserId,
+}))
 
 vi.mock("@/lib/log", () => ({
   logger: {
@@ -285,6 +306,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
     // never accidentally match `^\d+\.[A-Za-z0-9_-]+$` (e.g. plain digits
     // followed by more base64 chars containing "="/"+"/"/" would not match).
     mockGetCurrentUser.mockResolvedValue(null)
+    mockGetCurrentUserId.mockResolvedValue(null)
     const legacyState = Buffer.from(
       JSON.stringify({ referer: "https://app.example.com/manage" }),
     ).toString("base64")
@@ -565,6 +587,57 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://broker.example.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
+      verifiedActor: false,
+    })
+  })
+
+  describe("which browser finished the callback", () => {
+    // Even a browser that matched the session's cookie (or an unbound API
+    // session, which anyone holding the dialog URL can finish) only makes the
+    // grant reusable when it is signed in as the starter.
+    const finishCallback = async (
+      sessionOverride: Record<string, unknown>,
+      signedInUserId: string | null,
+    ) => {
+      mockGetCurrentUserId.mockResolvedValue(signedInUserId)
+      mockFindByNonce.mockResolvedValueOnce({
+        id: "123",
+        provider: "messenger",
+        returnUrl: null,
+        platformOwnerId: "owner-1",
+        actorUserId: "user-1",
+        connectLinkId: null,
+        ...sessionOverride,
+      })
+      mockResolveForOwner.mockResolvedValueOnce({
+        config: { clientId: "client-9", clientSecret: "secret-9" },
+        userId: null,
+      })
+      mockCompleteAuthorization.mockResolvedValueOnce({
+        id: "123",
+        workspaceId: "ws-1",
+        status: "awaiting_selection",
+        targets: [{ id: "page-1", selectable: false }],
+      })
+      await handleCallback("messenger", buildRequest("123.abc-nonce"))
+      return mockCompleteAuthorization.mock.calls[0]?.[0].verifiedActor
+    }
+
+    test("is verified when the signed-in user is the session's actor", async () => {
+      expect(await finishCallback({}, "user-1")).toBe(true)
+    })
+
+    test.each([
+      ["nobody is signed in", {}, null],
+      ["a different user is signed in", {}, "user-2"],
+      [
+        "the session is a connect link's, whose actor is the issuer",
+        { connectLinkId: "link-1" },
+        "user-1",
+      ],
+      ["the session has no actor", { actorUserId: null }, "user-1"],
+    ])("is not verified when %s", async (_name, override, signedIn) => {
+      expect(await finishCallback(override, signedIn)).toBe(false)
     })
   })
 
@@ -601,6 +674,7 @@ describe("handleCallback — ConnectSession state dispatch", () => {
       code: "code-1",
       callbackUrl: "https://chat.acme.com/integrations/messenger/callback",
       credential: { clientId: "client-9", clientSecret: "secret-9" },
+      verifiedActor: false,
     })
   })
 
@@ -1050,5 +1124,208 @@ describe("handleCallback — ConnectSession state dispatch", () => {
 
     expect(mockRedirect).toHaveBeenCalledWith("https://relay.example.com/x")
     expect(mockFailSession).not.toHaveBeenCalled()
+  })
+})
+
+describe("handleCallback — browser-bound ConnectSession", () => {
+  const boundSession = (overrides: Record<string, unknown> = {}) => ({
+    id: "123",
+    provider: "messenger",
+    returnUrl: "/space/ws-1/settings",
+    platformOwnerId: "owner-1",
+    browserBindingHash: "hash-1",
+    actorUserId: "user-1",
+    connectLinkId: null,
+    ...overrides,
+  })
+
+  const expectBurnedWithoutExchange = () => {
+    expect(mockFailSession).toHaveBeenCalledExactlyOnceWith({
+      id: "123",
+      workspaceId: undefined,
+      errorCode: "state_mismatch",
+      statuses: ["pending"],
+    })
+    expect(mockCompleteAuthorization).not.toHaveBeenCalled()
+    expect(mockConnectTargets).not.toHaveBeenCalled()
+  }
+
+  test.each([
+    ["has no cookie", undefined],
+    ["presents another browser's secret", "someone-elses-secret"],
+  ])("a bound session whose callback %s lands on the neutral page and fails only a pending session", async (_name, cookie) => {
+    mockFindByNonce.mockResolvedValueOnce(boundSession())
+    mockReadBindingSecret.mockResolvedValueOnce(cookie)
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockReadBindingSecret).toHaveBeenCalledWith("123")
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/connect/123?connect_error=browser_mismatch",
+    )
+    expectBurnedWithoutExchange()
+    expect(mockLoggerWarn).toHaveBeenCalledWith(
+      { sessionId: "123", provider: "messenger", hadCookie: !!cookie },
+      expect.any(String),
+    )
+  })
+
+  test("a copied provider URL carrying ?error=access_denied cannot fail the starter's session", async () => {
+    mockFindByNonce.mockResolvedValueOnce(boundSession())
+
+    await handleCallback(
+      "messenger",
+      buildRequest("123.abc-nonce", "&error=access_denied"),
+    )
+
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/connect/123?connect_error=browser_mismatch",
+    )
+    expectBurnedWithoutExchange()
+  })
+
+  test("a bound ads session from another browser never reaches the ads dispatch", async () => {
+    mockFindByNonce.mockResolvedValueOnce(
+      boundSession({ purpose: "facebook_ads", requestContext: {} }),
+    )
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/connect/123?connect_error=browser_mismatch",
+    )
+    expectBurnedWithoutExchange()
+  })
+
+  test("a mismatch on a session the real browser already advanced changes nothing", async () => {
+    mockFindByNonce.mockResolvedValueOnce(
+      boundSession({ status: "awaiting_selection" }),
+    )
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/connect/123?connect_error=browser_mismatch",
+    )
+    // The burn is restricted to `pending`; the real fail() leaves this one alone.
+    expect(mockFailSession).toHaveBeenCalledWith(
+      expect.objectContaining({ statuses: ["pending"] }),
+    )
+    expect(mockCompleteAuthorization).not.toHaveBeenCalled()
+  })
+
+  test("a failure while burning the session still lands on the neutral page", async () => {
+    mockFindByNonce.mockResolvedValueOnce(boundSession())
+    mockFailSession.mockRejectedValueOnce(new Error("db blip"))
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/connect/123?connect_error=browser_mismatch",
+    )
+  })
+
+  test("a relay lookup that throws neither fails the session nor returns to its returnUrl", async () => {
+    mockFindByNonce.mockResolvedValueOnce(
+      boundSession({ originHost: "tenant.example.org" }),
+    )
+    mockResolveRelayTarget.mockRejectedValueOnce(new Error("lookup down"))
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockRedirect).toHaveBeenCalledExactlyOnceWith(
+      "/connect/123?connect_error=internal_error",
+    )
+    expect(mockFailSession).not.toHaveBeenCalled()
+    expect(mockCompleteAuthorization).not.toHaveBeenCalled()
+  })
+
+  test("a bound session on the wrong host is relayed to originHost before the cookie is read", async () => {
+    mockFindByNonce.mockResolvedValueOnce(
+      boundSession({ originHost: "tenant.example.org" }),
+    )
+    mockResolveRelayTarget.mockResolvedValueOnce(
+      "https://tenant.example.org/integrations/messenger/callback?code=code-1",
+    )
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "https://tenant.example.org/integrations/messenger/callback?code=code-1",
+    )
+    expect(mockReadBindingSecret).not.toHaveBeenCalled()
+    expect(mockFailSession).not.toHaveBeenCalled()
+  })
+
+  test("a bound session with the matching cookie takes the existing completion path", async () => {
+    mockFindByNonce.mockResolvedValueOnce(boundSession())
+    mockReadBindingSecret.mockResolvedValueOnce(MATCHING_SECRET)
+    mockGetCurrentUserId.mockResolvedValue("user-1")
+    mockCompleteAuthorization.mockResolvedValueOnce({
+      id: "123",
+      workspaceId: "ws-1",
+      status: "awaiting_selection",
+      targets: [{ id: "page-1", selectable: false }],
+    })
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockCompleteAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: "123", verifiedActor: true }),
+    )
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "https://app.example.com/space/ws-1/settings",
+    )
+  })
+
+  test("a bound connect-link session with the matching cookie continues; the link is never a verified actor", async () => {
+    mockFindByNonce.mockResolvedValueOnce(
+      boundSession({
+        connectLinkId: "link-1",
+        returnUrl: "/connect-link/continue",
+      }),
+    )
+    mockReadBindingSecret.mockResolvedValueOnce(MATCHING_SECRET)
+    mockGetCurrentUserId.mockResolvedValue("user-1")
+    mockCompleteAuthorization.mockResolvedValueOnce({
+      id: "123",
+      workspaceId: "ws-1",
+      status: "awaiting_selection",
+      targets: [{ id: "page-1", selectable: false }],
+    })
+
+    await handleCallback("messenger", buildRequest("123.abc-nonce"))
+
+    expect(mockCompleteAuthorization).toHaveBeenCalledWith(
+      expect.objectContaining({ verifiedActor: false }),
+    )
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "https://app.example.com/connect-link/continue",
+    )
+  })
+
+  test("an unbound API session without any cookie still completes and auto-connects its single target", async () => {
+    mockFindByNonce.mockResolvedValueOnce({
+      id: "123",
+      provider: "zalo",
+      returnUrl: null,
+      platformOwnerId: "owner-1",
+      browserBindingHash: null,
+    })
+    mockCompleteAuthorization.mockResolvedValueOnce({
+      id: "123",
+      workspaceId: "ws-1",
+      status: "awaiting_selection",
+      targets: [{ id: "oa-1", selectable: true }],
+    })
+
+    await handleCallback("zalo", buildRequest("123.abc-nonce"))
+
+    expect(mockCompleteAuthorization).toHaveBeenCalled()
+    expect(mockConnectTargets).toHaveBeenCalledWith({
+      sessionId: "123",
+      workspaceId: "ws-1",
+      targetIds: ["oa-1"],
+    })
   })
 })

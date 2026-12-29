@@ -115,10 +115,13 @@ export const startConnect = async (input: {
   redirectUrl: string | undefined
   ownerId: string
   actor: ConnectFlowActor
+  /** See `ConnectSessionService.create`: `true` only for a browser-started connect whose caller sets the returned cookie secret. */
+  bindToBrowser: boolean
 }): Promise<{
   connection: ConnectionModel | null
   session: ConnectSessionModel | null
   secret: SelfServeSecret | null
+  browserBindingSecret: string | null
 }> => {
   const adapter = CONNECTION_REGISTRY[input.provider]
   if (!adapter) {
@@ -144,7 +147,7 @@ export const startConnect = async (input: {
         config: input.config ?? {},
         actor: input.actor,
       })
-    return { connection, session: null, secret }
+    return { connection, session: null, secret, browserBindingSecret: null }
   }
 
   if (isCredentialStrategy(adapter.provider.strategy)) {
@@ -154,7 +157,12 @@ export const startConnect = async (input: {
       config: input.config ?? {},
       actorUserId: input.actor.actorUserId,
     })
-    return { connection, session: null, secret: null }
+    return {
+      connection,
+      session: null,
+      secret: null,
+      browserBindingSecret: null,
+    }
   }
 
   const instagramLoginType = requestedInstagramLoginType(
@@ -176,17 +184,19 @@ export const startConnect = async (input: {
       : connectionNotConfiguredException(input.provider)
   }
   const sessionReturn = await toSessionReturn(input.redirectUrl)
-  const { session } = await connectionService.startSession({
-    workspaceId: input.workspaceId,
-    provider: input.provider,
-    purpose: "connect",
-    credential: resolved.credential,
-    callbackUrl: resolved.callbackUrl,
-    platformOwnerId: input.ownerId,
-    ...sessionReturn,
-    ...input.actor,
-  })
-  return { connection: null, session, secret: null }
+  const { session, browserBindingSecret } =
+    await connectionService.startSession({
+      workspaceId: input.workspaceId,
+      provider: input.provider,
+      purpose: "connect",
+      credential: resolved.credential,
+      callbackUrl: resolved.callbackUrl,
+      platformOwnerId: input.ownerId,
+      bindToBrowser: input.bindToBrowser,
+      ...sessionReturn,
+      ...input.actor,
+    })
+  return { connection: null, session, secret: null, browserBindingSecret }
 }
 
 /** `POST /v1/connections/{id}/reconnect`'s shared implementation — see `startConnect`. */
@@ -196,7 +206,12 @@ export const startReconnect = async (input: {
   redirectUrl: string | undefined
   ownerId: string
   actor: ConnectFlowActor
-}): Promise<{ session: ConnectSessionModel }> => {
+  /** See `startConnect`. */
+  bindToBrowser: boolean
+}): Promise<{
+  session: ConnectSessionModel
+  browserBindingSecret: string | null
+}> => {
   // Same reason as `startConnect`: Facebook Ads connects through its own Ads
   // ConnectSession, so a session minted here would never finish.
   if (input.connection.provider === "facebookAds") {
@@ -210,14 +225,15 @@ export const startReconnect = async (input: {
     throw connectionNotConfiguredException(input.connection.provider)
   }
   const sessionReturn = await toSessionReturn(input.redirectUrl)
-  const { session } = await connectionService.reconnect({
+  const { session, browserBindingSecret } = await connectionService.reconnect({
     connectionId: input.connection.id,
     workspaceId: input.workspaceId,
     credential: resolved.credential,
     callbackUrl: resolved.callbackUrl,
     platformOwnerId: input.ownerId,
+    bindToBrowser: input.bindToBrowser,
     ...sessionReturn,
     ...input.actor,
   })
-  return { session }
+  return { session, browserBindingSecret }
 }

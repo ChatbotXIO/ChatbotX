@@ -12,9 +12,10 @@ import {
   lte,
   sql,
 } from "../../client"
-import type {
-  UserConnectionAuthorization,
-  UserConnectionAuthorizations,
+import {
+  type UserConnectionAuthorization,
+  type UserConnectionAuthorizations,
+  userConnectionAuthorizationSchema,
 } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
 import { accountModel, userModel } from "../../schema"
@@ -285,6 +286,27 @@ class UserRepository {
       )
       .returning({ id: userModel.id })
     return rows.length > 0
+  }
+
+  /**
+   * One provider's stored authorization entry and nothing else of the secret
+   * column: the key is read inside the query, so other providers' ciphertext
+   * never leaves the database. Ciphertext only; the service decrypts it.
+   */
+  async findConnectionAuthorization(
+    input: { userId: string; provider: IntegrationType },
+    tx: DatabaseClient = db,
+  ): Promise<UserConnectionAuthorization | null> {
+    const [row] = await tx
+      .select({
+        entry: sql<unknown>`(${userModel.connectionAuthorizations} -> ${input.provider})`,
+      })
+      .from(userModel)
+      .where(eq(userModel.id, input.userId))
+      .limit(1)
+    return row?.entry
+      ? userConnectionAuthorizationSchema.parse(row.entry)
+      : null
   }
 
   /** Nulls the backup (account deletion). Idempotent. */

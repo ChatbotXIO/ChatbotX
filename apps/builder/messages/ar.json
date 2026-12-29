@@ -1459,6 +1459,7 @@
       "resultWithFailures": "تم تحديث {refreshed} قناة، وفشلت {failed}."
     },
     "connectMany": {
+      "addMorePages": "اختيار صفحات أخرى أو حساب Facebook آخر",
       "coexist": {
         "running": "جارٍ بدء مزامنة السجل…",
         "done": "بدأت مزامنة السجل",
@@ -9546,7 +9547,9 @@
     "expiredTitle": "انتهت صلاحية هذا الرابط.",
     "expiredDescription": "يرجى بدء الاتصال مرة أخرى من التطبيق الذي بدأ هذه العملية.",
     "invalidTitle": "هذا الرابط لم يعد صالحًا.",
-    "invalidDescription": "رابط الاتصال هذا غير صالح أو سبق استخدامه."
+    "invalidDescription": "رابط الاتصال هذا غير صالح أو سبق استخدامه.",
+    "browserMismatchTitle": "بدأ الاتصال في متصفح آخر",
+    "browserMismatchDescription": "بدأ هذا الاتصال في متصفح مختلف أو على جهاز آخر. ارجع إلى المتصفح الذي بدأته فيه، أو ابدأ الاتصال من جديد."
   },
   "templatesPublicPage": {
     "invalidTitle": "هذا الرابط لم يعد متاحًا.",

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation"
 import { withTranslatedNetworkHidden } from "@/features/ads-connect/lib/translate-network-hidden"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { startConnect } from "@/features/connections/lib/connect-flow"
+import { setConnectSessionBindingCookie } from "@/lib/connect-session-browser-binding"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
 import { googleAdsActionClient } from "../lib/action-clients"
 import {
@@ -37,7 +38,7 @@ export const startGoogleAdsConnectAction = googleAdsActionClient
       workspaceId,
       provider: GOOGLE_ADS_PROVIDER,
     })
-    const { session } = await startConnect({
+    const { session, browserBindingSecret } = await startConnect({
       workspaceId,
       provider: GOOGLE_ADS_PROVIDER,
       config: undefined,
@@ -47,9 +48,11 @@ export const startGoogleAdsConnectAction = googleAdsActionClient
         workspaceId,
       }),
       actor: { actorUserId: ctx.user.id },
+      bindToBrowser: true,
     })
 
     const consentUrl = await requireConsentUrl(session)
     await pointReturnUrlAtSession(session)
+    await setConnectSessionBindingCookie(session, browserBindingSecret)
     return redirect(consentUrl)
   })
