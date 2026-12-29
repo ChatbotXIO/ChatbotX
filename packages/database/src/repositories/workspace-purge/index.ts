@@ -27,6 +27,8 @@ const quotedColumns = (columns: readonly string[]) =>
 const deleteWorkspaceRowsBatch = async (
   table:
     | HeavyWorkspaceTable
+    | "AdsLeadErasure"
+    | "AdsLeadIdentity"
     | "CoexistSyncRun"
     | "ConversationMessageFloor"
     | "FlowAnalyticsSession"
@@ -47,6 +49,47 @@ const deleteWorkspaceRowsBatch = async (
     ))
   `)
   return result.rowCount ?? 0
+}
+
+// Legacy lead rows written before "FacebookLeadAdsLead"."workspaceId" existed are found through
+// the workspace's automations until the backfill has filled every row (it then stops being used).
+const deleteLeadsWithoutWorkspaceBatch = async (
+  workspaceId: string,
+  limit: number,
+  tx: DatabaseClient = db,
+): Promise<number> => {
+  const result = await tx.execute<Record<string, unknown>>(sql`
+    DELETE FROM "FacebookLeadAdsLead"
+    WHERE "ctid" = ANY(ARRAY(
+      SELECT lead."ctid"
+      FROM "FacebookLeadAdsLead" AS lead
+      WHERE lead."workspaceId" IS NULL
+        AND lead."automationId" IN (
+          SELECT automation."id" FROM "FacebookLeadAdsAutomation" AS automation
+          WHERE automation."workspaceId" = ${workspaceId}
+        )
+      LIMIT ${limit}
+      FOR UPDATE OF lead SKIP LOCKED
+    ))
+  `)
+  return result.rowCount ?? 0
+}
+
+const hasLeadsWithoutWorkspace = async (
+  workspaceId: string,
+  tx: DatabaseClient = db,
+): Promise<boolean> => {
+  const result = await tx.execute<Record<string, unknown>>(sql`
+    SELECT 1
+    FROM "FacebookLeadAdsLead" AS lead
+    WHERE lead."workspaceId" IS NULL
+      AND lead."automationId" IN (
+        SELECT automation."id" FROM "FacebookLeadAdsAutomation" AS automation
+        WHERE automation."workspaceId" = ${workspaceId}
+      )
+    LIMIT 1
+  `)
+  return result.rows.length > 0
 }
 
 const hasWorkspaceRows = async (
@@ -266,10 +309,12 @@ const deleteMessagesAndAttachments = async (
 
 export const workspacePurgeRepository = {
   deleteAnalyticsSlice,
+  deleteLeadsWithoutWorkspaceBatch,
   deleteMessagesAndAttachments,
   deletePartitionedBatch,
   deleteWorkspaceRowsBatch,
   findNextAnalyticsRowAt,
+  hasLeadsWithoutWorkspace,
   hasPartitionedWorkspaceRows,
   hasWorkspaceRows,
   listMessageConversationPage,

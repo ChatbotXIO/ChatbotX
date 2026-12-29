@@ -1,6 +1,6 @@
 import type { TriggerEventType } from "@chatbotx.io/database/partials"
 import { triggerQueue } from "@chatbotx.io/worker-config"
-import { BaseEventEmitter, postCommentJobId } from "../base-emitter"
+import { BaseEventEmitter, eventJobId } from "../base-emitter"
 import {
   EMITTED_EVENT_TYPE_SET,
   INGRESS_ORIGINATED_EVENT_TYPE_SET,
@@ -53,7 +53,7 @@ class TriggerEventEmitterImpl extends BaseEventEmitter {
         },
       },
       {
-        ...jobIdOption(postCommentJobId(eventType, data.metadata)),
+        ...jobIdOption(eventJobId(eventType, data.metadata)),
         removeOnComplete: true,
         removeOnFail: 100,
       },

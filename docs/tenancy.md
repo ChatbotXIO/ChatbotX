@@ -226,6 +226,18 @@ host either way. Webhook *receive* routing itself still dispatches by request ho
 platform credential, any other (now correctly-registered) host resolves the tenant
 credential for that domain.
 
+A valid signature only proves the sender holds that app's secret, so a delivery that
+arrives through the platform route or a custom-domain route is also judged at ingress
+against the account it names (`createRouteScopedQueue`, `judgeRouteOwnership`): the
+account must have been connected through the route's app, and the route's credential
+owner must own the workspace or its tenant (the platform route claims only its app, so
+reseller tenants that use the platform app keep working). A delivery of another app or
+owner is dropped with a warning and never enqueued. An account that stored no app id
+(connected before it was recorded) is still processed, but only for its own owner or
+the platform, and with a warning so it can be counted. WhatsApp manual routes pin their
+own number and TikTok, Telegram, LINE, SMS, voice and SMTP are signed with the
+integration's own secret, so they are not judged here.
+
 ### Worker-safe credential owner (`resolveCredentialOwnerIdForWorkspace`)
 
 `resolvePlatformOwnerId` / `resolveOwnerForWorkspace` are request-scoped: the host

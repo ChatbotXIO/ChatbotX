@@ -117,7 +117,7 @@ const CALLERS: [path: string, call: RegExp, provenance: string][] = [
     "customerProvided",
   ],
   [
-    "apps/worker/src/integration/handlers/lead-ads/index.ts",
+    "apps/worker/src/integration/handlers/lead-ads/lead-fields.ts",
     /setRichSystemFieldByKey\(\{[\s\S]*?provenance: "customerProvided"/,
     "customerProvided",
   ],

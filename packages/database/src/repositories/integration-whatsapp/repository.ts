@@ -227,6 +227,25 @@ const providerAccountScopeFilter = (
 }
 
 class IntegrationWhatsappRepository {
+  /** Whether the inbox is the one connected to this phone number id. */
+  async isPhoneNumberOfInbox(
+    inboxId: string,
+    phoneNumberId: string,
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: integrationWhatsappModel.id })
+      .from(integrationWhatsappModel)
+      .where(
+        and(
+          eq(integrationWhatsappModel.inboxId, inboxId),
+          eq(integrationWhatsappModel.phoneNumberId, phoneNumberId),
+        ),
+      )
+      .limit(1)
+    return Boolean(row)
+  }
+
   async findConnectedPhoneNumberIds(
     phoneNumberIds: string[],
     tx: DatabaseClient = db,

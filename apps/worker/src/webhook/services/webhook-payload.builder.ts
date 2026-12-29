@@ -4,17 +4,19 @@ import {
   tagService,
 } from "@chatbotx.io/business"
 import { triggerEventTypes } from "@chatbotx.io/database/partials"
-import type {
-  CartAbandonedMetadata,
-  CartItemEventMetadata,
-  ChannelOrderCreatedMetadata,
-  CommerceEventProduct,
-  MatchableEventType,
-  OrderEventMetadata,
-  PipelineItemEventMetadata,
-  PostCommentEventMetadata,
-  ShoppingCartSentMetadata,
-  UserAskedAboutProductMetadata,
+import {
+  type CartAbandonedMetadata,
+  type CartItemEventMetadata,
+  type ChannelOrderCreatedMetadata,
+  type CommerceEventProduct,
+  type LeadReceivedEventMetadata,
+  leadReceivedEventId,
+  type MatchableEventType,
+  type OrderEventMetadata,
+  type PipelineItemEventMetadata,
+  type PostCommentEventMetadata,
+  type ShoppingCartSentMetadata,
+  type UserAskedAboutProductMetadata,
 } from "@chatbotx.io/events"
 import type { ResolvedInboundProductReference } from "@chatbotx.io/sdk"
 import type { MatchableWebhookEventData, WebhookPayload } from "../types"
@@ -89,6 +91,7 @@ const EVENT_NAMES = {
     "pipeline_item_status_changed",
   [triggerEventTypes.enum.pipelineItemPriorityChanged]:
     "pipeline_item_priority_changed",
+  [triggerEventTypes.enum.leadReceived]: "lead_received",
 } satisfies Record<MatchableEventType, string>
 
 async function buildTagPayload(
@@ -143,6 +146,24 @@ function buildBotBlockPayload(
   return {
     ...basePayload,
     channel: typeof data.channel === "string" ? data.channel : null,
+  }
+}
+
+/** `lead_received`: ids only, never the answers or the contact's email or phone (read the lead for those). */
+function buildLeadReceivedPayload(
+  basePayload: WebhookPayloadBase,
+  data: Record<string, unknown>,
+): WebhookPayload {
+  const lead = data as Partial<LeadReceivedEventMetadata>
+  return {
+    ...basePayload,
+    event_id: lead.leadId ? leadReceivedEventId(lead.leadId) : null,
+    lead_id: lead.leadId ?? null,
+    network: lead.network ?? null,
+    ad_network: lead.adNetwork ?? null,
+    source: lead.source ?? null,
+    form_id: lead.formId ?? null,
+    ad_id: lead.adId ?? null,
   }
 }
 
@@ -443,6 +464,7 @@ const PAYLOAD_BUILDERS = {
   [triggerEventTypes.enum.contactBlockedBot]: buildBotBlockPayload,
   [triggerEventTypes.enum.contactUnblockedBot]: buildBotBlockPayload,
   [triggerEventTypes.enum.channelOrderCreated]: buildChannelOrderPayload,
+  [triggerEventTypes.enum.leadReceived]: buildLeadReceivedPayload,
   [triggerEventTypes.enum.contactCommentedOnPost]: buildPostCommentPayload,
   [triggerEventTypes.enum.contactFirstCommentedOnPost]: buildPostCommentPayload,
   [triggerEventTypes.enum.dateTimeBasedTrigger]: (basePayload, data) => ({

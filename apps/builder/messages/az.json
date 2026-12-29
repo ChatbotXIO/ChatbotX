@@ -5085,209 +5085,6 @@
       "audiences": "Auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları yaradın.",
       "automationRules": "Göstərici həddi keçəndə reklamları dayandırın və ya büdcəni dəyişin, reklam rədd edildikdə və ya büdcəsi bitdikdə xəbərdarlıq alın."
     },
-    "campaigns": {
-      "tabsLabel": "Reklam bölmələri",
-      "search": "Ad və ya ID ilə axtar",
-      "caption": "Kampaniyalar, reklam dəstləri və reklamlar",
-      "filters": {
-        "account": "Reklam hesabı",
-        "allAccounts": "Bütün reklam hesabları",
-        "status": "Status"
-      },
-      "status": {
-        "unlisted": "Artıq siyahıda yoxdur"
-      },
-      "unlistedHint": "Reklam şəbəkəsi son sinxronizasiyamızdan bəri bunu artıq siyahıya salmır. Orada arxivlənmiş və ya silinmiş ola bilər.",
-      "cell": {
-        "noneOrNotReported": "Təyin edilməyib və ya reklam şəbəkəsi son sinxronizasiyada bildirməyib.",
-        "perDay": "{amount} / gün",
-        "total": "Cəmi {amount}",
-        "shared": "Ümumi büdcə",
-        "sharedBy": "{count, plural, one {# kampaniya ilə paylaşılır} other {# kampaniya ilə paylaşılır}}",
-        "noEnd": "Bitmə tarixi yoxdur",
-        "until": "{date} tarixinədək",
-        "other": "Digər"
-      },
-      "column": {
-        "name": "Ad",
-        "status": "Status",
-        "budget": "Büdcə",
-        "spendCap": "Xərc limiti",
-        "schedule": "Cədvəl",
-        "bid": "Təklif",
-        "review": "Yoxlama",
-        "lastSynced": "Son sinxronizasiya"
-      },
-      "row": {
-        "expand": "{name} daxilindəkiləri göstər",
-        "collapse": "{name} daxilindəkiləri gizlət",
-        "accessLost": "giriş itirilib",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Bu yüklənə bilmədi.",
-        "showMore": "Daha çox göstər ({shown} / {total} {noun})"
-      },
-      "error": {
-        "title": "Siyahı yüklənə bilmədi",
-        "body": "Bağlantını yoxla və yenidən cəhd et."
-      },
-      "firstSync": {
-        "title": "Reklamların kopyalanır",
-        "body": "Reklam hesablarının ilk sinxronizasiyası hələ bitməyib. Bitəndə kampaniyalar, reklam dəstləri və reklamlar burada görünəcək."
-      },
-      "empty": {
-        "title": "Hələ kampaniya yoxdur",
-        "body": "Reklam hesabı qoş; ilk sinxronizasiyadan sonra onun kampaniyaları, reklam dəstləri və reklamları burada görünəcək.",
-        "action": "Bağlantıları aç"
-      },
-      "attention": "Bəzi reklam hesabları tam sinxronlaşdırılmayıb, ona görə bu siyahı köhnə və ya natamam ola bilər.",
-      "attentionLink": "Sinxronizasiya statusuna bax",
-      "insideNote": "Sətri açmaq, yuxarıdakı filtrlərdən asılı olmayaraq, içindəki hər şeyi göstərir.",
-      "review": {
-        "approved": "Təsdiqləndi",
-        "inReview": "Yoxlanılır",
-        "rejected": "Rədd edildi",
-        "limited": "Məhdudiyyətlərlə təsdiqləndi"
-      },
-      "bid": {
-        "lowestCost": "Ən aşağı xərc",
-        "bidCap": "Təklif limiti",
-        "costCap": "Xərc limiti",
-        "minRoas": "Minimum ROAS"
-      },
-      "views": {
-        "trigger": "Görünüşlər",
-        "save": "Cari görünüşü saxla…",
-        "shared": "Paylaşılan görünüşlər",
-        "personal": "Mənim görünüşlərim",
-        "showMore": "Daha çox göstər ({total} içindən {shown})",
-        "loadError": "Görünüşlər yüklənmədi. Yenidən cəhd edin.",
-        "saved": "Görünüş saxlanıldı",
-        "renamed": "Görünüşün adı dəyişdirildi",
-        "updated": "Görünüş cari ayarlarla yeniləndi",
-        "deleted": "Görünüş silindi",
-        "ignored": "“{name}” açıldı, lakin bir hissəsi artıq keçərli deyil və tənzimləndi: {parts}.",
-        "accountGone": "{account} reklam hesabı artıq siyahıda yoxdur (əlaqə kəsilib, seçilməyib və ya gizlədilib). Filtri dəyişənə qədər heç nə uyğun gəlmir.",
-        "part": {
-          "level": "səviyyə",
-          "network": "şəbəkə",
-          "adAccountId": "reklam hesabı",
-          "status": "status",
-          "q": "axtarış",
-          "sort": "çeşidləmə",
-          "direction": "çeşidləmə istiqaməti",
-          "columns": "sütunlar"
-        },
-        "columns": {
-          "trigger": "Sütunlar",
-          "label": "Göstərilən sütunlar"
-        },
-        "dialog": {
-          "saveTitle": "Cari görünüşü saxla",
-          "editTitle": "Görünüşü redaktə et",
-          "description": "Görünüş hazırda istifadə etdiyiniz səviyyəni, filtrləri, çeşidləməni və sütunları yadda saxlayır.",
-          "shared": "Reklamları görə bilən hər kəslə paylaş",
-          "sharedHint": "Reklamları idarə edən üzvlər onun adını dəyişə, onu yeniləyə və ya silə bilər.",
-          "personalHint": "Bu görünüşü yalnız siz görürsünüz."
-        },
-        "manage": {
-          "open": "Görünüşləri idarə et…",
-          "title": "Görünüşləri idarə et",
-          "description": "Görünüşlərinizin və dəyişməyə icazəniz olan paylaşılan görünüşlərin adını dəyişin, yeniləyin və ya silin.",
-          "rename": "Redaktə et",
-          "update": "Cari ayarlardan istifadə et",
-          "readOnly": "Bu görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
-          "sharedBadge": "Paylaşılan",
-          "personalBadge": "Şəxsi"
-        },
-        "delete": {
-          "title": "“{name}” silinsin?",
-          "bodyShared": "Reklamları görə bilən hər kəs üçün yox olacaq.",
-          "bodyPersonal": "Görünüş silinəcək. Ekrandakı siyahı olduğu kimi qalır."
-        },
-        "errors": {
-          "nameTaken": "Bu siyahıda eyni adlı görünüş artıq var.",
-          "manageRequired": "Paylaşılan görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
-          "changed": "Kimsə bu arada bu görünüşü dəyişdi. Siyahı yenidən yükləndi: yoxlayıb yenidən cəhd edin.",
-          "notFound": "Bu görünüş artıq mövcud deyil.",
-          "generic": "Görünüş saxlanıla bilmədi. Yenidən cəhd edin."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "Niyə işləmir?",
-      "triggerAria": "{name} niyə işləmir?",
-      "title": "Bu niyə işləmir?",
-      "loading": "Səbəblər yüklənir",
-      "listLabel": "Səbəblər, ən vacibi əvvəl",
-      "error": {
-        "title": "Səbəblər yüklənə bilmədi",
-        "body": "Xəta baş verdi. Yenidən cəhd edin."
-      },
-      "verdict": {
-        "notDelivering": "Göstərilmir. Tapdıqlarımız:",
-        "noReasonFound": "Saxladığımız heç nə onu dayandırmır, ona görə işləyə bilər. İşləmirsə, reklam menecerində yoxlayın."
-      },
-      "asOf": "Reklam hesabınızın son sinxronizasiyasına əsasən, {date}. İndi şəbəkədən heç nə tələb olunmur.",
-      "neverSynced": "Hələ sinxronlaşdırılmayıb.",
-      "severity": {
-        "blocking": "Göstərilməni dayandırır",
-        "warning": "Göstərilməyə təsir edə bilər",
-        "info": "Qeyd"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Kampaniya: {name}} other {Kampaniya}}",
-        "adSet": "{hasName, select, yes {Reklam dəsti: {name}} other {Reklam dəsti}}",
-        "adGroup": "{hasName, select, yes {Reklam qrupu: {name}} other {Reklam qrupu}}",
-        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
-        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
-      },
-      "detail": {
-        "notStarted": "Başlayır {date}",
-        "ended": "Bitdi {date}"
-      },
-      "reason": {
-        "deleted": "Silinib",
-        "archived": "Arxivləşdirilib",
-        "unlisted": "Şəbəkə artıq siyahıya salmır",
-        "switchedOff": "Söndürülüb",
-        "pausedAbove": "Üstündəki kampaniya və ya reklam dəsti tərəfindən söndürülüb",
-        "childrenOff": "İçindəki hər şey söndürülüb",
-        "rejected": "Yoxlamada rədd edildi",
-        "inReview": "Yoxlamadadır",
-        "partlyApproved": "Yalnız qismən təsdiqlənib",
-        "hasIssues": "Şəbəkə problem bildirir",
-        "billingInfoMissing": "Ödəniş məlumatları çatışmır",
-        "accountDisabled": "Reklam hesabı deaktiv edilib",
-        "accountClosed": "Reklam hesabı bağlanıb",
-        "accessLost": "Reklam hesabına girişi itirdik",
-        "balanceTooLow": "Reklam hesabının balansı çox azdır",
-        "notStarted": "Hələ başlamayıb",
-        "ended": "Bitib",
-        "budgetUsedUp": "Büdcə tükənib",
-        "learning": "Öyrənmə mərhələsindədir",
-        "budgetLimited": "Büdcə göstərilmə tezliyini məhdudlaşdırır",
-        "syncStale": "Surətimiz köhnə ola bilər",
-        "noStoredDetail": "Şəbəkə burada izah edə bilmədiyimiz vəziyyət bildirir"
-      },
-      "action": {
-        "switchOn": "İşləməsini istəyəndə yenidən aktivləşdirin.",
-        "fixReview": "Reklam menecerində açın, yoxlama səbəbini oxuyun, dəyişin və yenidən yoxlamaya göndərin.",
-        "waitReview": "Şəbəkənin yoxlamanı bitirməsini gözləyin.",
-        "details": "Şəbəkənin nə bildirdiyini görmək üçün reklam menecerində açın.",
-        "billing": "Reklam menecerində ödəniş üsulu əlavə edin.",
-        "account": "Şəbəkənin dəstəyi ilə əlaqə saxlayın və ya başqa reklam hesabı istifadə edin.",
-        "balance": "Reklam hesabına vəsait əlavə edin.",
-        "reconnect": "Reklam hesabını Əlaqələr bölməsində yenidən qoşun.",
-        "schedule": "İndi işləməlidirsə, reklam menecerində cədvəli dəyişin.",
-        "budget": "Büdcəni artırın və ya növbəti dövrü gözləyin.",
-        "deleted": "Daha işləyə bilməz. Hələ lazımdırsa, yenisini yaradın.",
-        "archived": "Yenidən işləməsi üçün reklam menecerində bərpa edin.",
-        "unlisted": "Reklam menecerində yoxlayın: arxivləşdirilmiş və ya silinmiş ola bilər.",
-        "learning": "Öyrənərkən böyük dəyişikliklərdən çəkinin.",
-        "sync": "Reklam hesabını yenidən sinxronlaşdırın, sonra yenidən baxın."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",
       "adAccountsReconnectBanner": "Meta reklam hesabınıza giriş müddəti bitib və ya ləğv edilib. Reklam hesabatlarını görməyə davam etmək üçün Facebook Ads-i yenidən qoşun.",
@@ -6082,6 +5879,596 @@
         "unverified": "{count, plural, one {# sətir dəyişmiş ola da bilər, olmaya da bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində yoxlayın.} other {# sətir dəyişmiş ola da bilər, olmaya da bilər: yenidən cəhd etməzdən əvvəl Reklam Menecerində yoxlayın.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Link yarat",
+      "note": "Hələ qoşa bilmədiyimiz şəbəkələr üçün: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Hələ izləmə linki yoxdur.",
+      "deleted": "Link silindi",
+      "deleteTitle": "Bu link silinsin?",
+      "deleteBody": "Onun xərc qeydləri də silinir. Artıq sayılmış müştərilər hesabatda reklam adı olmadan qalır.",
+      "linkUnavailable": "Bu gələn qutusu artıq linki yarada bilmir (bağlantı kəsilib və ya səhifə, nömrə ya da bot adı yoxdur).",
+      "columns": {
+        "ad": "Reklam",
+        "network": "Şəbəkə",
+        "inbox": "Qəbul edən gələnlər qutusu",
+        "actions": "Əməliyyatlar"
+      },
+      "actions": {
+        "copy": "Linki kopyala",
+        "costs": "Xərclər",
+        "viewReport": "Ads hesabatında bax",
+        "menuAria": "{name} üçün əməliyyatlar"
+      },
+      "form": {
+        "title": "İzləmə linki yarat",
+        "description": "Hər müştərinin hansı reklamdan yazdığını görmək üçün linki reklamınıza yapışdırın.",
+        "name": "Reklamın adı",
+        "namePlaceholder": "Zalo yanvar bannerı",
+        "campaign": "Kampaniya adı",
+        "network": "Reklam şəbəkəsi",
+        "inbox": "Qəbul edən gələnlər qutusu",
+        "inboxPlaceholder": "Gələn qutusu seçin",
+        "noInbox": "Hələ heç bir gələnlər qutusu izləmə linki daşıya bilmir. Əvvəlcə Messenger, Instagram, WhatsApp, Telegram, LINE və ya Zalo gələnlər qutusunu qoşun.",
+        "noTelegramInbox": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Əvvəlcə Telegram gələnlər qutusu qoşun.",
+        "greeting": "Salamlama",
+        "greetingHint": "Müştəri linki açanda Zalo çat qutusuna avtomatik yazılır. Maksimum {max} simvol.",
+        "greetingPreview": "Linkin önbaxışı"
+      },
+      "ready": {
+        "title": "Link hazırdır",
+        "paste": "Bu linki reklama yapışdırın:",
+        "counted": "Linkə toxunub sonra mesaj göndərən müştərilər bu reklam üçün sayılır.",
+        "visibleRef": "Müştərinin mesaj qutusunda \"/ref-…\" görünəcək. O, bunu dəyişmədən göndərməlidir.",
+        "telegramBot": "Telegram Ads Telegram botuna yönləndirməlidir.",
+        "done": "Hazırdır"
+      },
+      "cost": {
+        "title": "Xərci daxil et",
+        "from": "Başlanğıc tarix",
+        "to": "Son tarix",
+        "amount": "Məbləğ",
+        "currency": "Valyuta",
+        "hint": "Məbləğ seçilmiş günlərə bərabər bölünür, qalıq son günə əlavə olunur.",
+        "saved": "Xərc yadda saxlanıldı"
+      },
+      "costs": {
+        "title": "Xərclər",
+        "empty": "Hələ xərc daxil edilməyib.",
+        "range": "{from} - {to}",
+        "deleted": "Xərc qeydi silindi",
+        "deleteTitle": "Bu xərc qeydi silinsin?",
+        "deleteBody": "Bu günlərin xərci hesabatdan çıxarılır."
+      },
+      "errors": {
+        "channelUnsupported": "Bu kanal izləmə linki daşıya bilmir.",
+        "nameTaken": "Başqa link artıq bu adı daşıyır.",
+        "limit": "İzləmə linki limitinə çatıldı.",
+        "invalidDates": "Tarixlər yararsızdır: son tarix başlanğıc tarixindən əvvəl ola bilməz.",
+        "invalidAmount": "Məbləğ yararsızdır.",
+        "overlap": "Bir xərc qeydi bu günlərin bir hissəsini artıq əhatə edir.",
+        "currencyMismatch": "Bu linkin xərci başqa valyutadadır. Eyni valyutadan istifadə edin.",
+        "generic": "Xəta baş verdi. Yenidən cəhd edin.",
+        "telegramNeedsBot": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Telegram gələnlər qutusu seçin.",
+        "invalidDate": "Düzgün tarix daxil edin.",
+        "greetingNeedsZalo": "Salamlama yalnız Zalo gələn qutusuna aparan linkdə olur."
+      },
+      "edit": {
+        "title": "İzləmə linkini redaktə et",
+        "saved": "Link yadda saxlanıldı"
+      }
+    },
+    "leads": {
+      "retry": "Yenidən cəhd edin",
+      "tabs": {
+        "aria": "Potensial müştəri bölmələri",
+        "leads": "Potensial müştərilər",
+        "automations": "Avtomatlaşdırmalar",
+        "google": "Google lead formaları",
+        "forms": "Formalar"
+      },
+      "filters": {
+        "network": "Şəbəkə",
+        "anyNetwork": "İstənilən şəbəkə",
+        "status": "Status",
+        "anyStatus": "İstənilən status",
+        "form": "Potensial müştəri formasının ID-si",
+        "formPlaceholder": "İstənilən forma",
+        "from": "Göndərilmə tarixi (başlanğıc)",
+        "to": "Göndərilmə tarixi (son)",
+        "clear": "Filtrləri təmizlə",
+        "test": "Yalnız test potensial müştərilər"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Söhbət",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Yeni",
+        "inProgress": "Davam edir",
+        "qualified": "Uyğun",
+        "converted": "Çevrilib",
+        "lost": "İtirilib"
+      },
+      "state": {
+        "received": "Oxunmağı gözləyir",
+        "processing": "Oxunur",
+        "partial": "Bəzi cavablar hələ tətbiq edilməyib",
+        "failed": "Oxunmadı",
+        "quarantined": "Doğrulama gözlənilir",
+        "legacy": "Potensial müştəri yenilənməsindən əvvəl alınıb"
+      },
+      "row": {
+        "conversationLead": "Söhbətdən potensial müştəri",
+        "formLead": "Formadan potensial müştəri",
+        "test": "Test",
+        "recovered": "Bərpa edilib",
+        "erased": "Silinib",
+        "noAd": "Reklam məlumatı yoxdur",
+        "timePending": "Vaxt hələ oxunmayıb",
+        "statusAria": "Potensial müştərinin statusu"
+      },
+      "list": {
+        "empty": "Hələ potensial müştəri yoxdur.",
+        "noMatch": "Bu filtrlərə uyğun potensial müştəri yoxdur.",
+        "loadMore": "Daha çox yüklə",
+        "loadingMore": "Yüklənir..."
+      },
+      "loadError": {
+        "title": "Potensial müştərilər yüklənmədi",
+        "body": "Potensial müştərilər oxunarkən xəta baş verdi. Heç nə dəyişdirilmədi."
+      },
+      "backfillPending": {
+        "title": "Potensial müştərilər hazırlanır",
+        "body": "Əvvəlki potensial müştərilər bu siyahı üçün hələ hazırlanır. Bir neçə dəqiqə sonra yenidən cəhd edin."
+      },
+      "sheet": {
+        "title": "Potensial müştəri",
+        "description": "Potensial müştərinin haradan gəldiyi, statusu və şəxsin verdiyi cavablar.",
+        "loadError": "Potensial müştəri yüklənmədi.",
+        "network": "Şəbəkə",
+        "form": "Forma",
+        "ad": "Reklam",
+        "campaign": "Kampaniya",
+        "contact": "Kontakt ID-si",
+        "noContact": "Kontaktla əlaqələndirilməyib",
+        "failureReason": "Bu potensial müştərinin oxunması tamamlanmadı: {reason}",
+        "statusTitle": "Status",
+        "notChangeable": "Bu potensial müştəri dəyişdirilə bilməz: o, potensial müştəri yenilənməsindən əvvəl alınıb və ya doğrulama gözləyir.",
+        "value": "Dəyər",
+        "currency": "Valyuta",
+        "valueInvalid": "1250000.50 kimi bir rəqəm və VND kimi üç hərfli valyuta daxil edin və ya hər ikisini boş buraxın.",
+        "valueChanged": "Dəyər yeniləndi",
+        "saveValue": "Dəyəri saxla",
+        "valueSaved": "Dəyər saxlanıldı",
+        "answers": "Cavablar",
+        "noAnswers": "Bu potensial müştəri üçün heç bir cavab saxlanmayıb.",
+        "erasedNote": "Bu potensial müştəri silinib. Cavabları yoxdur.",
+        "history": "Status tarixçəsi"
+      },
+      "erase": {
+        "button": "Potensial müştərini sil",
+        "title": "Bu potensial müştəri silinsin?",
+        "description": "Şəxsin cavabları birdəfəlik silinir və şəbəkə onu yenidən göndərsə, potensial müştəri bir daha saxlanmayacaq. Bu əməliyyatı geri qaytarmaq olmaz.",
+        "confirm": "Sil",
+        "done": "Potensial müştəri silindi"
+      },
+      "export": {
+        "button": "CSV yüklə",
+        "preparing": "Hazırlanır...",
+        "download": "Faylı yüklə",
+        "failed": "Fayl hazırlanmadı. Yenidən cəhd edin.",
+        "invalidated": "Fayl hazırlanarkən bir potensial müştəri silindi, ona görə fayl ləğv edildi. Yenidən cəhd edin.",
+        "expired": "Fayl artıq mövcud deyil. Yenidən hazırlayın."
+      },
+      "recover": {
+        "button": "Buraxılmış potensial müştəriləri yoxla",
+        "checking": "Yoxlanılır...",
+        "done": "{pages, plural, one {# səhifə} other {# səhifə}} yoxlanıldı. {found, plural, one {# buraxılmış potensial müştəri} other {# buraxılmış potensial müştəri}} tapıldı.",
+        "partial": "İndiyədək {pages, plural, one {# səhifə} other {# səhifə}} yoxlanıldı və {found, plural, one {# buraxılmış potensial müştəri} other {# buraxılmış potensial müştəri}} tapıldı. Davam etmək üçün yenidən basın."
+      },
+      "errors": {
+        "generic": "Nəsə səhv getdi. Heç nə dəyişdirilmədi.",
+        "backfillPending": "Əvvəlki potensial müştərilər hələ hazırlanır. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "stale": "Bu potensial müştəri başqası tərəfindən dəyişdirilib. Yeniləndi; yenidən cəhd edin.",
+        "erased": "Bu potensial müştəri silinib və artıq dəyişdirilə bilməz.",
+        "notMutable": "Bu potensial müştəri hazırkı vəziyyətində dəyişdirilə bilməz.",
+        "receiptsNotEnabled": "Potensial müştəri yenilənməsi bu serverdə hələ aktiv edilməyib.",
+        "disabled": "Potensial müştərilərin emalı bu serverdə söndürülüb.",
+        "recoveryCoolingDown": "Potensial müştərilər bir az əvvəl yoxlanıldı. Bir dəqiqə sonra yenidən cəhd edin.",
+        "exportNotReady": "Fayl hazır deyil və ya artıq mövcud deyil.",
+        "capabilityRefused": "Bu server yenilənir. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "notFound": "Bu potensial müştəri tapılmadı.",
+        "googleNotConnected": "Əvvəlcə Google Ads hesabını qoşun, sonra formaları qurun.",
+        "endpointExists": "Bu Google Ads hesabında artıq forma ünvanı var.",
+        "endpointNotFound": "Forma ünvanı tapılmadı.",
+        "formsPageNotFound": "Bu Facebook Səhifəsi bu iş sahəsinə qoşulmayıb.",
+        "formNotFound": "Bu lead forması Səhifədə tapılmadı.",
+        "formsReconnect": "Meta buna icazə vermədi. Səhifəni lead reklamları icazələri ilə yenidən qoşun və onu qoşan şəxsin Səhifə üçün reklam verə bildiyinə əmin olun.",
+        "formsTermsNotAccepted": "Səhifə Metanın lead reklamları şərtlərini qəbul etməyib. Səhifə admini onları qəbul etməlidir, sonra yenidən cəhd edin.",
+        "formsRateLimited": "Meta bu Səhifə üçün sorğuları məhdudlaşdırır. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "formsUnavailable": "Meta cavab vermədi. Yenidən cəhd edin.",
+        "formInvalid": "Meta formanı doldurulduğu kimi rədd etdi. Suallara və məxfilik siyasəti linkinə baxın.",
+        "formNameExists": "Səhifədə bu adda forma artıq var. Başqa ad seçin və ya əvvəlcə həmin formanı arxivləyin.",
+        "formCreateUnconfirmed": "Meta formanın yaradılıb-yaradılmadığını təsdiqləmədi. Yenidən cəhd etməzdən əvvəl siyahını yeniləyin.",
+        "testLeadExists": "Bu formada artıq test potensial müştəri var. Meta hər forma üçün birinə icazə verir: əvvəlcə köhnəsini silin.",
+        "testLeadNotFound": "Bu, bu formanın test potensial müştərisi deyil."
+      },
+      "google": {
+        "title": "Google lead formaları",
+        "intro": "Google Ads bu ünvanı tanıyan kimi Google Ads formalarınızdan gələn lead-lər özü buraya düşür. Ünvanı yaradın və Google Ads-dəki formaya yapışdırın.",
+        "account": "Google Ads hesabı: {account}",
+        "create": "Ünvanı yarat",
+        "urlLabel": "Webhook URL",
+        "keyLabel": "Açar",
+        "keyOnce": "Açarı indi kopyalayın. Yalnız bu dəfə göstərilir. İtirsəniz, yenisini yaradın.",
+        "keyHidden": "{hint} ilə bitən açar. Bir daha göstərilməyəcək.",
+        "previousKey": "Əvvəlki açar {time} tarixinədək işləyir.",
+        "deleted": "Ünvan silindi",
+        "loadError": {
+          "title": "Ünvan yüklənmədi",
+          "body": "Oxuyarkən xəta baş verdi. Heç nə dəyişmədi."
+        },
+        "steps": {
+          "url": "Google Ads-də formanızı açın və webhook seçimini seçin. Aşağıdakı URL-i yapışdırın.",
+          "key": "Açarı eyni formanın açar sahəsinə yapışdırın.",
+          "test": "Google Ads-də \"Send test data\" düyməsini basın. Test lead burada görünəcək."
+        },
+        "status": {
+          "waiting": "Google Ads-dən test məlumatı gözlənilir...",
+          "testReceived": "Test lead {time} tarixində alındı",
+          "testHidden": "Test lead-lər Test kimi qeyd olunur və siyahıdan və hesablamalardan kənarda qalır.",
+          "lastDelivery": "Google Ads-dən son çatdırılma: {time}"
+        },
+        "rotate": {
+          "button": "Yeni açar yarat",
+          "title": "Yeni açar yaradılsın?",
+          "description": "URL eyni qalır. Yeni açarı Google Ads-dəki formalarınıza yapışdırın. Köhnə açar daha 24 saat işləyir, ona görə də bu müddətdə heç bir lead itmir.",
+          "confirm": "Açar yarat"
+        },
+        "delete": {
+          "button": "Ünvanı sil",
+          "title": "Bu ünvan silinsin?",
+          "description": "Google Ads artıq buraya lead çatdıra bilməz. Artıq alınmış lead-lər qalır. Google nüsxəni 30 gün saxlayır və təkrar cəhd etmir.",
+          "confirm": "Ünvanı sil"
+        }
+      },
+      "forms": {
+        "intro": "Qoşulmuş Facebook Səhifələrinizin ani formaları. Onlardan gələn potensial müştərilər Potensial müştərilər sekməsinə düşür.",
+        "refresh": "Yenilə",
+        "createButton": "Forma yarat",
+        "noPages": "Potensial müştəri formalarını görmək və yaratmaq üçün Facebook Səhifəsi qoşun.",
+        "loadError": {
+          "title": "Formalar yüklənmədi",
+          "body": "Bağlantınızı yoxlayın və yenidən cəhd edin."
+        },
+        "leadsCount": "{count, plural, one {# potensial müştəri} other {# potensial müştəri}}",
+        "created": "Yaradılıb: {date}",
+        "status": {
+          "active": "Aktiv",
+          "archived": "Arxivləşdirilib",
+          "draft": "Qaralama",
+          "deleted": "Silinib"
+        },
+        "archive": {
+          "button": "Arxivlə",
+          "title": "\"{name}\" arxivlənsin?",
+          "description": "Artıq yeni reklamlarda istifadə oluna bilməz. Potensial müştərilər qalır. Meta formaları silmir.",
+          "confirm": "Formanı arxivlə",
+          "done": "Forma arxivləndi."
+        },
+        "testLead": {
+          "button": "Test potensial müştəri göndər",
+          "sent": "Test potensial müştəri göndərildi. Bir azdan Potensial müştərilərdə Test etiketi ilə görünəcək.",
+          "view": "Test potensial müştərilərə bax",
+          "exists": {
+            "title": "Bu formada artıq test potensial müştəri var",
+            "description": "Meta hər forma üçün bir test potensial müştəriyə icazə verir. Köhnəsi silinib yenisi göndərilsin?",
+            "confirm": "Sil və yenisini göndər"
+          }
+        },
+        "create": {
+          "title": "Lead forması yarat",
+          "stepQuestions": "Addım 1/2: nə soruşmaq istəyirsiniz?",
+          "stepAfter": "Addım 2/2: məxfilik siyasəti və təşəkkür mesajı.",
+          "page": "Səhifə",
+          "name": "Forma adı",
+          "namePlaceholder": "Yaz təklifi",
+          "questionType": {
+            "FULL_NAME": "Ad və soyad",
+            "FIRST_NAME": "Ad",
+            "LAST_NAME": "Soyad",
+            "EMAIL": "E-poçt",
+            "PHONE": "Telefon nömrəsi",
+            "CUSTOM": "Öz sualınız"
+          },
+          "customLabel": "Sual",
+          "customOptions": "Seçiləcək cavablar (hər sətirdə biri, yazılı cavab üçün boş buraxın)",
+          "removeQuestion": "{number}-ci sualı sil",
+          "privacyUrl": "Məxfilik siyasəti linki",
+          "linkText": "Link mətni",
+          "defaultLinkText": "Məxfilik siyasəti",
+          "thankYouTitle": "Təşəkkür başlığı",
+          "defaultThankYouTitle": "Təşəkkürlər, hər şey hazırdır.",
+          "thankYouBody": "Təşəkkür mesajı (könüllü)",
+          "next": "Növbəti",
+          "back": "Geri",
+          "submit": "Formanı yarat",
+          "done": "Forma yaradıldı."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Reklam şəbəkəsinə göndərildi",
+        "notSetUp": "Lead statusu hələ heç yerə göndərilmir.",
+        "openConversions": "Konversiyalarda quraşdırın",
+        "notAvailable": "{network} hələ lead statusunu qəbul edə bilmir.",
+        "conversationLead": "Söhbət leadi statusu ilə deyil, Konversiyalardan bildirilir.",
+        "retry": "Yenidən cəhd et",
+        "retried": "Yenidən cəhd edilir."
+      },
+      "state": {
+        "pending": "Bir azdan {network} şəbəkəsinə göndəriləcək",
+        "claimed": "{network} şəbəkəsinə göndərilir",
+        "handedOff": "{network} şəbəkəsindədir, cavab gözlənilir",
+        "sent": "{network} şəbəkəsinə göndərildi",
+        "failed": "{network} şəbəkəsinə göndərmək mümkün olmadı",
+        "skipped": "Göndərilmədi",
+        "expired": "{network} istifadə etmək üçün çox köhnədir"
+      },
+      "reason": {
+        "noClickId": "Bu lead klik id-si olmadan gəldi, ona görə Google onu reklama bağlaya bilmir.",
+        "tooOld": "Çox uzun çəkdi və şəbəkə artıq qəbul etmir.",
+        "needsReconnect": "Google Ads-i yenidən qoşun və təkrar cəhd edin.",
+        "accountChanged": "Bu lead yeniləndikdən sonra Google Ads hesabı dəyişib. Əsl hesabı yenidən qoşun və təkrar cəhd edin.",
+        "actionUnavailable": "Konversiya əməliyyatı artıq yoxdur və ya konversiya qəbul edə bilmir. Onu Google Ads-də bərpa edin və təkrar cəhd edin.",
+        "consentInvalid": "Google Ads razılıq ayarı yararsızdır və ya bu lead üçün oxuna bilmədi. Google Ads ayarlarında düzəldin (razılıq sahədən oxunursa leadin kontaktı olmalıdır) və təkrar cəhd edin.",
+        "invalidValue": "Bu leadin dəyəri göndərilə bilmir.",
+        "rejected": "Şəbəkə bu konversiyanı rədd etdi.",
+        "erased": "Lead silindi, ona görə heç nə göndərilmir.",
+        "testLead": "Test leadi heç nə göndərmir.",
+        "paused": "Göndərmə hələlik dayandırılıb.",
+        "waitingForBudget": "Şəbəkənin sorğu limiti gözlənilir. Özü davam edəcək.",
+        "temporaryError": "Müvəqqəti problem. Özü yenidən cəhd edəcək."
+      },
+      "destinations": {
+        "title": "Lead statusu",
+        "description": "Lead ixtisaslı və ya konversiya olunmuş olduqda reklam şəbəkəsinə bildirin ki, oxşar daha çox adam tapsın. Yalnız saxladıqdan sonrakı dəyişikliklər göndərilir, hər mərhələ hər lead üçün bir dəfə, dəyişiklik isə 60 saniyə ərzində geri qaytarıla bilər.",
+        "account": "Hesab {name}",
+        "stageAction": "Lead {stage} olduqda bura göndər",
+        "doNotSend": "Göndərmə",
+        "save": "Saxla",
+        "saved": "Lead statusu saxlandı.",
+        "unavailable": "Hələ əlçatan deyil",
+        "noAccount": "Lead statusunu göndərmək üçün Google Ads-i qoşun.",
+        "needsSaveAgain": "Qoşulmuş Google Ads hesabı dəyişib. Yeni dəyişiklikləri göndərmək üçün yenidən saxlayın; əvvəlkilər əsl hesabı gözləyir.",
+        "needs": {
+          "crmDataset": "Lead hadisələrini qəbul edən Meta CRM verilənlər dəsti lazımdır.",
+          "leadManagementScope": "TikTok Lead Management icazəsi lazımdır."
+        },
+        "test": {
+          "button": "{stage} testi",
+          "ok": "Google yoxlamanı qəbul etdi. Real konversiya sonra işlənir.",
+          "accountNotReady": "Google Ads hesabı konversiya qəbul etməyə hazır deyil.",
+          "needsReauth": "Davam etmək üçün Google Ads-i yenidən qoşun.",
+          "legacyUploadNotAllowed": "Bu Google Ads qoşulması konversiya yükləyə bilmir. Google Ads ayarlarında yenidən qoşun.",
+          "consentInvalid": "Google Ads razılıq ayarı yararsızdır.",
+          "rejected": "Google yoxlamanı qəbul etmədi. Sonra yenidən cəhd edin."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Bu şəbəkə hələ lead statusunu qəbul edə bilmir.",
+        "accountNotConnected": "Bu, qoşulmuş Google Ads hesabı deyil.",
+        "actionNotUsable": "Bu konversiya əməliyyatı konversiya qəbul edə bilmir.",
+        "sameActionForStages": "İxtisaslı və konversiya olunmuş üçün fərqli konversiya əməliyyatları lazımdır.",
+        "noClickToTest": "Bu hesabın heç bir leadində hələ test üçün klik id-si yoxdur."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Reklam bölmələri",
+      "search": "Ad və ya ID ilə axtar",
+      "caption": "Kampaniyalar, reklam dəstləri və reklamlar",
+      "filters": {
+        "account": "Reklam hesabı",
+        "allAccounts": "Bütün reklam hesabları",
+        "status": "Status"
+      },
+      "status": {
+        "unlisted": "Artıq siyahıda yoxdur"
+      },
+      "unlistedHint": "Reklam şəbəkəsi son sinxronizasiyamızdan bəri bunu artıq siyahıya salmır. Orada arxivlənmiş və ya silinmiş ola bilər.",
+      "cell": {
+        "noneOrNotReported": "Təyin edilməyib və ya reklam şəbəkəsi son sinxronizasiyada bildirməyib.",
+        "perDay": "{amount} / gün",
+        "total": "Cəmi {amount}",
+        "shared": "Ümumi büdcə",
+        "sharedBy": "{count, plural, one {# kampaniya ilə paylaşılır} other {# kampaniya ilə paylaşılır}}",
+        "noEnd": "Bitmə tarixi yoxdur",
+        "until": "{date} tarixinədək",
+        "other": "Digər"
+      },
+      "column": {
+        "name": "Ad",
+        "status": "Status",
+        "budget": "Büdcə",
+        "spendCap": "Xərc limiti",
+        "schedule": "Cədvəl",
+        "bid": "Təklif",
+        "review": "Yoxlama",
+        "lastSynced": "Son sinxronizasiya"
+      },
+      "row": {
+        "expand": "{name} daxilindəkiləri göstər",
+        "collapse": "{name} daxilindəkiləri gizlət",
+        "accessLost": "giriş itirilib",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Bu yüklənə bilmədi.",
+        "showMore": "Daha çox göstər ({shown} / {total} {noun})"
+      },
+      "error": {
+        "title": "Siyahı yüklənə bilmədi",
+        "body": "Bağlantını yoxla və yenidən cəhd et."
+      },
+      "firstSync": {
+        "title": "Reklamların kopyalanır",
+        "body": "Reklam hesablarının ilk sinxronizasiyası hələ bitməyib. Bitəndə kampaniyalar, reklam dəstləri və reklamlar burada görünəcək."
+      },
+      "empty": {
+        "title": "Hələ kampaniya yoxdur",
+        "body": "Reklam hesabı qoş; ilk sinxronizasiyadan sonra onun kampaniyaları, reklam dəstləri və reklamları burada görünəcək.",
+        "action": "Bağlantıları aç"
+      },
+      "attention": "Bəzi reklam hesabları tam sinxronlaşdırılmayıb, ona görə bu siyahı köhnə və ya natamam ola bilər.",
+      "attentionLink": "Sinxronizasiya statusuna bax",
+      "insideNote": "Sətri açmaq, yuxarıdakı filtrlərdən asılı olmayaraq, içindəki hər şeyi göstərir.",
+      "review": {
+        "approved": "Təsdiqləndi",
+        "inReview": "Yoxlanılır",
+        "rejected": "Rədd edildi",
+        "limited": "Məhdudiyyətlərlə təsdiqləndi"
+      },
+      "bid": {
+        "lowestCost": "Ən aşağı xərc",
+        "bidCap": "Təklif limiti",
+        "costCap": "Xərc limiti",
+        "minRoas": "Minimum ROAS"
+      },
+      "views": {
+        "trigger": "Görünüşlər",
+        "save": "Cari görünüşü saxla…",
+        "shared": "Paylaşılan görünüşlər",
+        "personal": "Mənim görünüşlərim",
+        "showMore": "Daha çox göstər ({total} içindən {shown})",
+        "loadError": "Görünüşlər yüklənmədi. Yenidən cəhd edin.",
+        "saved": "Görünüş saxlanıldı",
+        "renamed": "Görünüşün adı dəyişdirildi",
+        "updated": "Görünüş cari ayarlarla yeniləndi",
+        "deleted": "Görünüş silindi",
+        "ignored": "“{name}” açıldı, lakin bir hissəsi artıq keçərli deyil və tənzimləndi: {parts}.",
+        "accountGone": "{account} reklam hesabı artıq siyahıda yoxdur (əlaqə kəsilib, seçilməyib və ya gizlədilib). Filtri dəyişənə qədər heç nə uyğun gəlmir.",
+        "part": {
+          "level": "səviyyə",
+          "network": "şəbəkə",
+          "adAccountId": "reklam hesabı",
+          "status": "status",
+          "q": "axtarış",
+          "sort": "çeşidləmə",
+          "direction": "çeşidləmə istiqaməti",
+          "columns": "sütunlar"
+        },
+        "columns": {
+          "trigger": "Sütunlar",
+          "label": "Göstərilən sütunlar"
+        },
+        "dialog": {
+          "saveTitle": "Cari görünüşü saxla",
+          "editTitle": "Görünüşü redaktə et",
+          "description": "Görünüş hazırda istifadə etdiyiniz səviyyəni, filtrləri, çeşidləməni və sütunları yadda saxlayır.",
+          "shared": "Reklamları görə bilən hər kəslə paylaş",
+          "sharedHint": "Reklamları idarə edən üzvlər onun adını dəyişə, onu yeniləyə və ya silə bilər.",
+          "personalHint": "Bu görünüşü yalnız siz görürsünüz."
+        },
+        "manage": {
+          "open": "Görünüşləri idarə et…",
+          "title": "Görünüşləri idarə et",
+          "description": "Görünüşlərinizin və dəyişməyə icazəniz olan paylaşılan görünüşlərin adını dəyişin, yeniləyin və ya silin.",
+          "rename": "Redaktə et",
+          "update": "Cari ayarlardan istifadə et",
+          "readOnly": "Bu görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "sharedBadge": "Paylaşılan",
+          "personalBadge": "Şəxsi"
+        },
+        "delete": {
+          "title": "“{name}” silinsin?",
+          "bodyShared": "Reklamları görə bilən hər kəs üçün yox olacaq.",
+          "bodyPersonal": "Görünüş silinəcək. Ekrandakı siyahı olduğu kimi qalır."
+        },
+        "errors": {
+          "nameTaken": "Bu siyahıda eyni adlı görünüş artıq var.",
+          "manageRequired": "Paylaşılan görünüşü yalnız reklamları idarə edən üzvlər dəyişə bilər.",
+          "changed": "Kimsə bu arada bu görünüşü dəyişdi. Siyahı yenidən yükləndi: yoxlayıb yenidən cəhd edin.",
+          "notFound": "Bu görünüş artıq mövcud deyil.",
+          "generic": "Görünüş saxlanıla bilmədi. Yenidən cəhd edin."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "Niyə işləmir?",
+      "triggerAria": "{name} niyə işləmir?",
+      "title": "Bu niyə işləmir?",
+      "loading": "Səbəblər yüklənir",
+      "listLabel": "Səbəblər, ən vacibi əvvəl",
+      "error": {
+        "title": "Səbəblər yüklənə bilmədi",
+        "body": "Xəta baş verdi. Yenidən cəhd edin."
+      },
+      "verdict": {
+        "notDelivering": "Göstərilmir. Tapdıqlarımız:",
+        "noReasonFound": "Saxladığımız heç nə onu dayandırmır, ona görə işləyə bilər. İşləmirsə, reklam menecerində yoxlayın."
+      },
+      "asOf": "Reklam hesabınızın son sinxronizasiyasına əsasən, {date}. İndi şəbəkədən heç nə tələb olunmur.",
+      "neverSynced": "Hələ sinxronlaşdırılmayıb.",
+      "severity": {
+        "blocking": "Göstərilməni dayandırır",
+        "warning": "Göstərilməyə təsir edə bilər",
+        "info": "Qeyd"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Kampaniya: {name}} other {Kampaniya}}",
+        "adSet": "{hasName, select, yes {Reklam dəsti: {name}} other {Reklam dəsti}}",
+        "adGroup": "{hasName, select, yes {Reklam qrupu: {name}} other {Reklam qrupu}}",
+        "ad": "{hasName, select, yes {Reklam: {name}} other {Reklam}}",
+        "account": "{hasName, select, yes {Reklam hesabı: {name}} other {Reklam hesabı}}"
+      },
+      "detail": {
+        "notStarted": "Başlayır {date}",
+        "ended": "Bitdi {date}"
+      },
+      "reason": {
+        "deleted": "Silinib",
+        "archived": "Arxivləşdirilib",
+        "unlisted": "Şəbəkə artıq siyahıya salmır",
+        "switchedOff": "Söndürülüb",
+        "pausedAbove": "Üstündəki kampaniya və ya reklam dəsti tərəfindən söndürülüb",
+        "childrenOff": "İçindəki hər şey söndürülüb",
+        "rejected": "Yoxlamada rədd edildi",
+        "inReview": "Yoxlamadadır",
+        "partlyApproved": "Yalnız qismən təsdiqlənib",
+        "hasIssues": "Şəbəkə problem bildirir",
+        "billingInfoMissing": "Ödəniş məlumatları çatışmır",
+        "accountDisabled": "Reklam hesabı deaktiv edilib",
+        "accountClosed": "Reklam hesabı bağlanıb",
+        "accessLost": "Reklam hesabına girişi itirdik",
+        "balanceTooLow": "Reklam hesabının balansı çox azdır",
+        "notStarted": "Hələ başlamayıb",
+        "ended": "Bitib",
+        "budgetUsedUp": "Büdcə tükənib",
+        "learning": "Öyrənmə mərhələsindədir",
+        "budgetLimited": "Büdcə göstərilmə tezliyini məhdudlaşdırır",
+        "syncStale": "Surətimiz köhnə ola bilər",
+        "noStoredDetail": "Şəbəkə burada izah edə bilmədiyimiz vəziyyət bildirir"
+      },
+      "action": {
+        "switchOn": "İşləməsini istəyəndə yenidən aktivləşdirin.",
+        "fixReview": "Reklam menecerində açın, yoxlama səbəbini oxuyun, dəyişin və yenidən yoxlamaya göndərin.",
+        "waitReview": "Şəbəkənin yoxlamanı bitirməsini gözləyin.",
+        "details": "Şəbəkənin nə bildirdiyini görmək üçün reklam menecerində açın.",
+        "billing": "Reklam menecerində ödəniş üsulu əlavə edin.",
+        "account": "Şəbəkənin dəstəyi ilə əlaqə saxlayın və ya başqa reklam hesabı istifadə edin.",
+        "balance": "Reklam hesabına vəsait əlavə edin.",
+        "reconnect": "Reklam hesabını Əlaqələr bölməsində yenidən qoşun.",
+        "schedule": "İndi işləməlidirsə, reklam menecerində cədvəli dəyişin.",
+        "budget": "Büdcəni artırın və ya növbəti dövrü gözləyin.",
+        "deleted": "Daha işləyə bilməz. Hələ lazımdırsa, yenisini yaradın.",
+        "archived": "Yenidən işləməsi üçün reklam menecerində bərpa edin.",
+        "unlisted": "Reklam menecerində yoxlayın: arxivləşdirilmiş və ya silinmiş ola bilər.",
+        "learning": "Öyrənərkən böyük dəyişikliklərdən çəkinin.",
+        "sync": "Reklam hesabını yenidən sinxronlaşdırın, sonra yenidən baxın."
+      }
+    },
     "entityChange": {
       "failed": "Sorğu alınmadı. Bağlantını yoxla və yenidən cəhd et.",
       "menu": {
@@ -6205,84 +6592,6 @@
         "invalidCurrency": "USD kimi üç hərfli valyuta kodu istifadə et.",
         "invalidMaximum": "500 kimi 0-dan böyük məbləğ daxil et.",
         "duplicateCurrency": "Hər valyuta yalnız bir dəfə göstərilə bilər."
-      }
-    },
-    "trackingLinks": {
-      "create": "Link yarat",
-      "note": "Hələ qoşa bilmədiyimiz şəbəkələr üçün: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Hələ izləmə linki yoxdur.",
-      "deleted": "Link silindi",
-      "deleteTitle": "Bu link silinsin?",
-      "deleteBody": "Onun xərc qeydləri də silinir. Artıq sayılmış müştərilər hesabatda reklam adı olmadan qalır.",
-      "linkUnavailable": "Bu gələn qutusu artıq linki yarada bilmir (bağlantı kəsilib və ya səhifə, nömrə ya da bot adı yoxdur).",
-      "columns": {
-        "ad": "Reklam",
-        "network": "Şəbəkə",
-        "inbox": "Qəbul edən gələnlər qutusu",
-        "actions": "Əməliyyatlar"
-      },
-      "actions": {
-        "copy": "Linki kopyala",
-        "costs": "Xərclər",
-        "viewReport": "Ads hesabatında bax",
-        "menuAria": "{name} üçün əməliyyatlar"
-      },
-      "form": {
-        "title": "İzləmə linki yarat",
-        "description": "Hər müştərinin hansı reklamdan yazdığını görmək üçün linki reklamınıza yapışdırın.",
-        "name": "Reklamın adı",
-        "namePlaceholder": "Zalo yanvar bannerı",
-        "campaign": "Kampaniya adı",
-        "network": "Reklam şəbəkəsi",
-        "inbox": "Qəbul edən gələnlər qutusu",
-        "inboxPlaceholder": "Gələn qutusu seçin",
-        "noInbox": "Hələ heç bir gələnlər qutusu izləmə linki daşıya bilmir. Əvvəlcə Messenger, Instagram, WhatsApp, Telegram, LINE və ya Zalo gələnlər qutusunu qoşun.",
-        "noTelegramInbox": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Əvvəlcə Telegram gələnlər qutusu qoşun.",
-        "greeting": "Salamlama",
-        "greetingHint": "Müştəri linki açanda Zalo çat qutusuna avtomatik yazılır. Maksimum {max} simvol.",
-        "greetingPreview": "Linkin önbaxışı"
-      },
-      "ready": {
-        "title": "Link hazırdır",
-        "paste": "Bu linki reklama yapışdırın:",
-        "counted": "Linkə toxunub sonra mesaj göndərən müştərilər bu reklam üçün sayılır.",
-        "visibleRef": "Müştərinin mesaj qutusunda \"/ref-…\" görünəcək. O, bunu dəyişmədən göndərməlidir.",
-        "telegramBot": "Telegram Ads Telegram botuna yönləndirməlidir.",
-        "done": "Hazırdır"
-      },
-      "cost": {
-        "title": "Xərci daxil et",
-        "from": "Başlanğıc tarix",
-        "to": "Son tarix",
-        "amount": "Məbləğ",
-        "currency": "Valyuta",
-        "hint": "Məbləğ seçilmiş günlərə bərabər bölünür, qalıq son günə əlavə olunur.",
-        "saved": "Xərc yadda saxlanıldı"
-      },
-      "costs": {
-        "title": "Xərclər",
-        "empty": "Hələ xərc daxil edilməyib.",
-        "range": "{from} - {to}",
-        "deleted": "Xərc qeydi silindi",
-        "deleteTitle": "Bu xərc qeydi silinsin?",
-        "deleteBody": "Bu günlərin xərci hesabatdan çıxarılır."
-      },
-      "errors": {
-        "channelUnsupported": "Bu kanal izləmə linki daşıya bilmir.",
-        "nameTaken": "Başqa link artıq bu adı daşıyır.",
-        "limit": "İzləmə linki limitinə çatıldı.",
-        "invalidDates": "Tarixlər yararsızdır: son tarix başlanğıc tarixindən əvvəl ola bilməz.",
-        "invalidAmount": "Məbləğ yararsızdır.",
-        "overlap": "Bir xərc qeydi bu günlərin bir hissəsini artıq əhatə edir.",
-        "currencyMismatch": "Bu linkin xərci başqa valyutadadır. Eyni valyutadan istifadə edin.",
-        "generic": "Xəta baş verdi. Yenidən cəhd edin.",
-        "telegramNeedsBot": "Telegram Ads yalnız Telegram botuna keçid verə bilər. Telegram gələnlər qutusu seçin.",
-        "invalidDate": "Düzgün tarix daxil edin.",
-        "greetingNeedsZalo": "Salamlama yalnız Zalo gələn qutusuna aparan linkdə olur."
-      },
-      "edit": {
-        "title": "İzləmə linkini redaktə et",
-        "saved": "Link yadda saxlanıldı"
       }
     },
     "attention": {
@@ -9585,6 +9894,19 @@
         "any": "İstənilən paylaşım",
         "selected": "Seçilmiş paylaşımlar",
         "publishedFromPosts": "Yalnız Paylaşımlar bölməsindən dərc edilənlər"
+      },
+      "leadReceived": "Potensial müştəri alındı",
+      "leadReceivedFilters": {
+        "network": "Şəbəkə",
+        "anyNetwork": "İstənilən şəbəkə",
+        "meta": "Meta",
+        "conversation": "Potensial müştəriyə çevrilmiş söhbət",
+        "form": "Potensial müştəri formasının ID-si",
+        "anyForm": "İstənilən forma",
+        "formHint": "Yalnız bu formadan gələn potensial müştərilər. İstənilən forma üçün boş buraxın.",
+        "adAccount": "Reklam hesabının ID-si",
+        "anyAdAccount": "İstənilən reklam hesabı",
+        "adAccountHint": "Yalnız bu hesabdakı reklamdan gələn potensial müştərilər. Hesabı hələ məlum olmayan reklam uyğun gəlmir. Yalnız kontaktla əlaqələndirilmiş potensial müştərilər üçün işə düşür."
       }
     },
     "actions": {
@@ -11789,28 +12111,6 @@
     "targetConnectedHere": "Artıq bu iş sahəsinə qoşulub",
     "targetConnectedElsewhere": "Artıq başqa iş sahəsinə bağlıdır",
     "targetUnavailable": "Bu hesab qoşula bilməz"
-  },
-  "connectLinkBundlePage": {
-    "title": "Hesablarınızı qoşun",
-    "description": "{workspace} üçün istifadə olunmasını istədiyiniz hesabları qoşun.",
-    "connect": "Qoş",
-    "connecting": "Qoşulur…",
-    "connected": "Qoşuldu",
-    "addAnother": "Başqa hesab əlavə et",
-    "accountsLabel": "Qoşulmuş hesablar",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (Facebook vasitəsilə)",
-    "nothingToConnectTitle": "Hazırda qoşulacaq heç nə yoxdur",
-    "nothingToConnectDescription": "Bu keçiddəki kanalların heç biri hazırda qoşula bilməz. Zəhmət olmasa, keçidi sizə göndərən şəxsdən soruşun.",
-    "errorBusy": "Hazırda çox sayda adam bu keçid üzərindən qoşulur. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
-    "errorRateLimited": "Çox sayda cəhd. Bir az gözləyin və yenidən cəhd edin.",
-    "errorProviderUnavailable": "Bu kanal artıq bu keçiddə təklif olunmur.",
-    "errorStartAgain": "Bu cəhd başa çatdı. Zəhmət olmasa, yenidən başlayın.",
-    "errorUnavailable": "Bu keçiddən artıq istifadə etmək olmaz. Keçidi göndərən şəxsdən yenisini istəyin.",
-    "errorStartFailed": "Qoşulmanı başlatmaq mümkün olmadı. Yenidən cəhd edin və ya yeni keçid istəyin.",
-    "startAgainTitle": "Yenidən başla",
-    "startAgainDescription": "Bu səhifə köhnəlib və ya qoşulma cəhdi başa çatıb. Yenidən başlamaq üçün keçidə qayıdın.",
-    "startAgainButton": "Yenidən başla"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Dəstəklənən süni intellekt funksiyalarını əhatə edir. Qeydə alınmış çağırışı olmayan funksiyalar məlumat göstərmir.",
     "statusHint": "Bu, tapşırığın nəticəsi deyil, ödənişin statusudur. Ödənişin yekunlaşması tapşırığın uğurlu olması demək deyil.",
     "reportNotes": "Bu hesabat haqqında"
+  },
+  "connectLinkBundlePage": {
+    "title": "Hesablarınızı qoşun",
+    "description": "{workspace} üçün istifadə olunmasını istədiyiniz hesabları qoşun.",
+    "connect": "Qoş",
+    "connecting": "Qoşulur…",
+    "connected": "Qoşuldu",
+    "addAnother": "Başqa hesab əlavə et",
+    "accountsLabel": "Qoşulmuş hesablar",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (Facebook vasitəsilə)",
+    "nothingToConnectTitle": "Hazırda qoşulacaq heç nə yoxdur",
+    "nothingToConnectDescription": "Bu keçiddəki kanalların heç biri hazırda qoşula bilməz. Zəhmət olmasa, keçidi sizə göndərən şəxsdən soruşun.",
+    "errorBusy": "Hazırda çox sayda adam bu keçid üzərindən qoşulur. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+    "errorRateLimited": "Çox sayda cəhd. Bir az gözləyin və yenidən cəhd edin.",
+    "errorProviderUnavailable": "Bu kanal artıq bu keçiddə təklif olunmur.",
+    "errorStartAgain": "Bu cəhd başa çatdı. Zəhmət olmasa, yenidən başlayın.",
+    "errorUnavailable": "Bu keçiddən artıq istifadə etmək olmaz. Keçidi göndərən şəxsdən yenisini istəyin.",
+    "errorStartFailed": "Qoşulmanı başlatmaq mümkün olmadı. Yenidən cəhd edin və ya yeni keçid istəyin.",
+    "startAgainTitle": "Yenidən başla",
+    "startAgainDescription": "Bu səhifə köhnəlib və ya qoşulma cəhdi başa çatıb. Yenidən başlamaq üçün keçidə qayıdın.",
+    "startAgainButton": "Yenidən başla"
   }
 }

@@ -4703,209 +4703,6 @@
       "audiences": "管理目標對象，並建立 lookalike 對象、網站對象和互動對象。",
       "automationRules": "當指標超過上限時暫停廣告或調整預算，並在廣告被拒或預算用盡時收到提醒。"
     },
-    "campaigns": {
-      "tabsLabel": "廣告區段",
-      "search": "依名稱或 ID 搜尋",
-      "caption": "行銷活動、廣告組合與廣告",
-      "filters": {
-        "account": "廣告帳號",
-        "allAccounts": "所有廣告帳號",
-        "status": "狀態"
-      },
-      "status": {
-        "unlisted": "已不在清單中"
-      },
-      "unlistedHint": "自我們上次同步以來，廣告平台不再列出它。它可能已在該處被封存或刪除。",
-      "cell": {
-        "noneOrNotReported": "未設定，或廣告平台在上次同步時未回報。",
-        "perDay": "{amount} / 天",
-        "total": "共 {amount}",
-        "shared": "共用預算",
-        "sharedBy": "{count, plural, one {與 # 個行銷活動共用} other {與 # 個行銷活動共用}}",
-        "noEnd": "無結束日期",
-        "until": "至 {date}",
-        "other": "其他"
-      },
-      "column": {
-        "name": "名稱",
-        "status": "狀態",
-        "budget": "預算",
-        "spendCap": "支出上限",
-        "schedule": "排程",
-        "bid": "出價",
-        "review": "審核",
-        "lastSynced": "上次同步"
-      },
-      "row": {
-        "expand": "顯示 {name} 的內容",
-        "collapse": "隱藏 {name} 的內容",
-        "accessLost": "已失去存取權",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "無法載入。",
-        "showMore": "顯示更多（{shown} / {total} {noun}）"
-      },
-      "error": {
-        "title": "無法載入清單",
-        "body": "請檢查連線後再試一次。"
-      },
-      "firstSync": {
-        "title": "正在複製你的廣告",
-        "body": "你的廣告帳號首次同步尚未完成。完成後，行銷活動、廣告組合與廣告會顯示在這裡。"
-      },
-      "empty": {
-        "title": "還沒有行銷活動",
-        "body": "連結一個廣告帳號，首次同步後它的行銷活動、廣告組合與廣告會顯示在這裡。",
-        "action": "開啟連結"
-      },
-      "attention": "部分廣告帳號尚未完全同步，因此此清單可能已過時或不完整。",
-      "attentionLink": "查看同步狀態",
-      "insideNote": "展開一列會列出其中的所有內容，不受上方篩選條件影響。",
-      "review": {
-        "approved": "已核准",
-        "inReview": "審核中",
-        "rejected": "已拒絕",
-        "limited": "有限制核准"
-      },
-      "bid": {
-        "lowestCost": "最低成本",
-        "bidCap": "出價上限",
-        "costCap": "成本上限",
-        "minRoas": "最低 ROAS"
-      },
-      "views": {
-        "trigger": "檢視",
-        "save": "儲存目前的檢視…",
-        "shared": "共用檢視",
-        "personal": "我的檢視",
-        "showMore": "顯示更多（共 {total} 個，已顯示 {shown} 個）",
-        "loadError": "無法載入檢視。請再試一次。",
-        "saved": "檢視已儲存",
-        "renamed": "檢視已重新命名",
-        "updated": "檢視已依目前設定更新",
-        "deleted": "檢視已刪除",
-        "ignored": "已開啟「{name}」，但其中一部分已不再適用並已調整：{parts}。",
-        "accountGone": "廣告帳號 {account} 已不在清單中（已中斷連線、未選取或已隱藏）。在你變更篩選條件之前不會有任何相符項目。",
-        "part": {
-          "level": "層級",
-          "network": "網路",
-          "adAccountId": "廣告帳號",
-          "status": "狀態",
-          "q": "搜尋",
-          "sort": "排序",
-          "direction": "排序方向",
-          "columns": "欄位"
-        },
-        "columns": {
-          "trigger": "欄位",
-          "label": "顯示的欄位"
-        },
-        "dialog": {
-          "saveTitle": "儲存目前的檢視",
-          "editTitle": "編輯檢視",
-          "description": "檢視會記住你目前的層級、篩選條件、排序和欄位。",
-          "shared": "與所有能查看廣告的人共用",
-          "sharedHint": "管理廣告的成員之後可以重新命名、更新或刪除它。",
-          "personalHint": "只有你看得到此檢視。"
-        },
-        "manage": {
-          "open": "管理檢視…",
-          "title": "管理檢視",
-          "description": "重新命名、更新或刪除你的檢視，以及你有權變更的共用檢視。",
-          "rename": "編輯",
-          "update": "使用目前設定",
-          "readOnly": "只有管理廣告的成員才能變更此檢視。",
-          "sharedBadge": "共用",
-          "personalBadge": "個人"
-        },
-        "delete": {
-          "title": "刪除「{name}」？",
-          "bodyShared": "所有能查看廣告的人都將看不到它。",
-          "bodyPersonal": "此檢視將被刪除。畫面上的清單維持不變。"
-        },
-        "errors": {
-          "nameTaken": "該清單中已有同名檢視。",
-          "manageRequired": "只有管理廣告的成員才能變更共用檢視。",
-          "changed": "在此期間有人變更了此檢視。清單已重新載入：請檢查後再試一次。",
-          "notFound": "此檢視已不存在。",
-          "generic": "無法儲存檢視。請再試一次。"
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "為什麼沒有刊登？",
-      "triggerAria": "為什麼 {name} 沒有刊登？",
-      "title": "為什麼沒有刊登？",
-      "loading": "正在載入原因",
-      "listLabel": "原因（最重要的在前）",
-      "error": {
-        "title": "無法載入原因",
-        "body": "發生錯誤。請再試一次。"
-      },
-      "verdict": {
-        "notDelivering": "它沒有在刊登。我們發現：",
-        "noReasonFound": "我們儲存的資料中沒有任何內容阻止它，所以它可能正在刊登。如果沒有，請到廣告管理員檢查。"
-      },
-      "asOf": "依據廣告帳號最近一次同步（{date}）。現在不會向廣告平台發出任何要求。",
-      "neverSynced": "尚未同步。",
-      "severity": {
-        "blocking": "阻止刊登",
-        "warning": "可能影響刊登",
-        "info": "備註"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {廣告活動：{name}} other {廣告活動}}",
-        "adSet": "{hasName, select, yes {廣告組合：{name}} other {廣告組合}}",
-        "adGroup": "{hasName, select, yes {廣告群組：{name}} other {廣告群組}}",
-        "ad": "{hasName, select, yes {廣告：{name}} other {廣告}}",
-        "account": "{hasName, select, yes {廣告帳號：{name}} other {廣告帳號}}"
-      },
-      "detail": {
-        "notStarted": "開始於 {date}",
-        "ended": "結束於 {date}"
-      },
-      "reason": {
-        "deleted": "已刪除",
-        "archived": "已封存",
-        "unlisted": "廣告平台不再列出",
-        "switchedOff": "已關閉",
-        "pausedAbove": "被上層廣告活動或廣告組合關閉",
-        "childrenOff": "其中所有內容都已關閉",
-        "rejected": "審核遭拒",
-        "inReview": "審核中",
-        "partlyApproved": "僅部分通過審核",
-        "hasIssues": "廣告平台回報了問題",
-        "billingInfoMissing": "缺少帳單資訊",
-        "accountDisabled": "廣告帳號已停用",
-        "accountClosed": "廣告帳號已關閉",
-        "accessLost": "我們失去了廣告帳號的存取權",
-        "balanceTooLow": "廣告帳號餘額過低",
-        "notStarted": "尚未開始",
-        "ended": "已結束",
-        "budgetUsedUp": "預算已用完",
-        "learning": "處於學習階段",
-        "budgetLimited": "預算限制了顯示頻率",
-        "syncStale": "我們的副本可能已過時",
-        "noStoredDetail": "廣告平台回報了我們在此無法解釋的狀態"
-      },
-      "action": {
-        "switchOn": "想讓它刊登時，請重新開啟。",
-        "fixReview": "在廣告管理員中開啟，閱讀審核原因，修改後重新送審。",
-        "waitReview": "請等待廣告平台完成審核。",
-        "details": "在廣告管理員中開啟，查看廣告平台的回報。",
-        "billing": "在廣告管理員中新增付款方式。",
-        "account": "聯絡廣告平台支援，或使用其他廣告帳號。",
-        "balance": "為廣告帳號儲值。",
-        "reconnect": "在「連結」中重新連結廣告帳號。",
-        "schedule": "如果現在就要刊登，請在廣告管理員中修改排程。",
-        "budget": "提高預算，或等待下一個週期。",
-        "deleted": "無法再次刊登。如果仍需要，請新建一個。",
-        "archived": "在廣告管理員中還原，即可再次刊登。",
-        "unlisted": "請在廣告管理員中檢查：它可能已被封存或刪除。",
-        "learning": "學習期間避免大幅更動。",
-        "sync": "再次同步廣告帳號，然後重新查看。"
-      }
-    },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",
       "adAccountsReconnectBanner": "Meta 廣告帳號的存取權限已過期或被撤銷。請重新連線 Facebook Ads 以繼續查看廣告報表。",
@@ -5700,6 +5497,596 @@
         "unverified": "{count, plural, one {有#列可能已變更，也可能未變更：重試前請在廣告管理員中查看。} other {有#列可能已變更，也可能未變更：重試前請在廣告管理員中查看。}}"
       }
     },
+    "trackingLinks": {
+      "create": "建立連結",
+      "note": "適用於我們暫時無法串接的網路：Zalo Ads、LINE Ads、Telegram Ads。",
+      "empty": "尚無追蹤連結。",
+      "deleted": "連結已刪除",
+      "deleteTitle": "刪除此連結？",
+      "deleteBody": "它的費用紀錄也會一併刪除。已統計的客戶仍保留在報表中，但不再顯示廣告名稱。",
+      "linkUnavailable": "此收件匣已無法產生連結（已中斷連線，或缺少粉絲專頁、號碼或機器人名稱）。",
+      "columns": {
+        "ad": "廣告",
+        "network": "網路",
+        "inbox": "接收收件匣",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "複製連結",
+        "costs": "費用",
+        "viewReport": "在廣告報表中檢視",
+        "menuAria": "{name} 的操作"
+      },
+      "form": {
+        "title": "建立追蹤連結",
+        "description": "把連結貼到廣告中，即可看到每位客戶是從哪個廣告傳來訊息的。",
+        "name": "廣告名稱",
+        "namePlaceholder": "Zalo 一月橫幅",
+        "campaign": "活動名稱",
+        "network": "廣告網路",
+        "inbox": "接收收件匣",
+        "inboxPlaceholder": "選擇收件匣",
+        "noInbox": "目前沒有可承載追蹤連結的收件匣。請先連線 Messenger、Instagram、WhatsApp、Telegram、LINE 或 Zalo 收件匣。",
+        "noTelegramInbox": "Telegram 廣告只能連結到 Telegram 機器人。請先連接一個 Telegram 收件匣。",
+        "greeting": "問候語",
+        "greetingHint": "客戶開啟連結時，會自動填入其 Zalo 聊天輸入框。最多 {max} 個字元。",
+        "greetingPreview": "連結預覽"
+      },
+      "ready": {
+        "title": "連結已就緒",
+        "paste": "把此連結貼到廣告中：",
+        "counted": "點擊連結後傳送訊息的客戶會計入此廣告。",
+        "visibleRef": "客戶的訊息框中會顯示「/ref-…」，必須原樣傳送。",
+        "telegramBot": "Telegram 廣告必須連結到 Telegram 機器人。",
+        "done": "完成"
+      },
+      "cost": {
+        "title": "輸入費用",
+        "from": "開始日期",
+        "to": "結束日期",
+        "amount": "金額",
+        "currency": "幣別",
+        "hint": "金額將平均分配到所選日期，餘數計入最後一天。",
+        "saved": "費用已儲存"
+      },
+      "costs": {
+        "title": "費用",
+        "empty": "尚未輸入費用。",
+        "range": "{from} 至 {to}",
+        "deleted": "費用紀錄已刪除",
+        "deleteTitle": "刪除此費用紀錄？",
+        "deleteBody": "這些日期的費用將從報表中移除。"
+      },
+      "errors": {
+        "channelUnsupported": "此管道無法承載追蹤連結。",
+        "nameTaken": "已有另一個連結使用此名稱。",
+        "limit": "已達追蹤連結數量上限。",
+        "invalidDates": "日期無效：結束日期不能早於開始日期。",
+        "invalidAmount": "金額無效。",
+        "overlap": "已有費用紀錄涵蓋其中部分日期。",
+        "currencyMismatch": "此連結的費用使用另一種幣別，請使用相同幣別。",
+        "generic": "發生錯誤，請重試。",
+        "telegramNeedsBot": "Telegram 廣告只能連結到 Telegram 機器人。請選擇一個 Telegram 收件匣。",
+        "invalidDate": "請輸入有效日期。",
+        "greetingNeedsZalo": "只有指向 Zalo 收件匣的連結才有問候語。"
+      },
+      "edit": {
+        "title": "編輯追蹤連結",
+        "saved": "連結已儲存"
+      }
+    },
+    "leads": {
+      "retry": "重試",
+      "tabs": {
+        "aria": "潛在客戶分區",
+        "leads": "潛在客戶",
+        "automations": "自動化",
+        "google": "Google 潛在客戶表單",
+        "forms": "表單"
+      },
+      "filters": {
+        "network": "網路",
+        "anyNetwork": "任何網路",
+        "status": "狀態",
+        "anyStatus": "任何狀態",
+        "form": "潛在客戶表單 ID",
+        "formPlaceholder": "任何表單",
+        "from": "提交起始",
+        "to": "提交截止",
+        "clear": "清除篩選",
+        "test": "僅限測試潛在客戶"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "對話",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "新建",
+        "inProgress": "跟進中",
+        "qualified": "已審核",
+        "converted": "已轉換",
+        "lost": "已流失"
+      },
+      "state": {
+        "received": "等待讀取",
+        "processing": "讀取中",
+        "partial": "部分答案尚未套用",
+        "failed": "無法讀取",
+        "quarantined": "等待驗證",
+        "legacy": "在潛在客戶更新之前收到"
+      },
+      "row": {
+        "conversationLead": "對話潛在客戶",
+        "formLead": "表單潛在客戶",
+        "test": "測試",
+        "recovered": "已復原",
+        "erased": "已刪除",
+        "noAd": "無廣告資訊",
+        "timePending": "尚未讀取時間",
+        "statusAria": "潛在客戶狀態"
+      },
+      "list": {
+        "empty": "尚無潛在客戶。",
+        "noMatch": "沒有符合這些篩選條件的潛在客戶。",
+        "loadMore": "載入更多",
+        "loadingMore": "載入中..."
+      },
+      "loadError": {
+        "title": "無法載入潛在客戶",
+        "body": "讀取潛在客戶時發生錯誤。未做任何變更。"
+      },
+      "backfillPending": {
+        "title": "正在準備潛在客戶",
+        "body": "您先前的潛在客戶仍在為此清單做準備。請幾分鐘後重試。"
+      },
+      "sheet": {
+        "title": "潛在客戶",
+        "description": "潛在客戶的來源、狀態以及對方的回答。",
+        "loadError": "無法載入該潛在客戶。",
+        "network": "網路",
+        "form": "表單",
+        "ad": "廣告",
+        "campaign": "行銷活動",
+        "contact": "聯絡人 ID",
+        "noContact": "未連結聯絡人",
+        "failureReason": "無法完成讀取該潛在客戶：{reason}",
+        "statusTitle": "狀態",
+        "notChangeable": "無法變更該潛在客戶：它是在潛在客戶更新之前收到的，或正在等待驗證。",
+        "value": "值",
+        "currency": "貨幣",
+        "valueInvalid": "請輸入如 1250000.50 的數字和如 VND 的三位字母貨幣代碼，或兩者都留空。",
+        "valueChanged": "值已更新",
+        "saveValue": "儲存值",
+        "valueSaved": "值已儲存",
+        "answers": "回答",
+        "noAnswers": "沒有為該潛在客戶儲存任何回答。",
+        "erasedNote": "該潛在客戶已被刪除。其回答已不存在。",
+        "history": "狀態記錄"
+      },
+      "erase": {
+        "button": "刪除潛在客戶",
+        "title": "刪除該潛在客戶？",
+        "description": "對方的回答將被永久移除，如果網路再次傳送，該潛在客戶也不會再被儲存。此操作無法復原。",
+        "confirm": "刪除",
+        "done": "潛在客戶已刪除"
+      },
+      "export": {
+        "button": "下載 CSV",
+        "preparing": "準備中...",
+        "download": "下載檔案",
+        "failed": "無法準備檔案。請重試。",
+        "invalidated": "檔案產生期間有潛在客戶被刪除，因此檔案已被捨棄。請重試。",
+        "expired": "檔案已無法使用。請重新準備。"
+      },
+      "recover": {
+        "button": "檢查遺漏的潛在客戶",
+        "checking": "檢查中...",
+        "done": "已檢查{pages, plural, one {# 頁} other {# 頁}}。發現{found, plural, one {# 筆遺漏的潛在客戶} other {# 筆遺漏的潛在客戶}}。",
+        "partial": "目前已檢查{pages, plural, one {# 頁} other {# 頁}}，發現{found, plural, one {# 筆遺漏的潛在客戶} other {# 筆遺漏的潛在客戶}}。再按一次以繼續。"
+      },
+      "errors": {
+        "generic": "發生錯誤。未做任何變更。",
+        "backfillPending": "您先前的潛在客戶仍在準備中。請幾分鐘後重試。",
+        "stale": "該潛在客戶已被其他人變更。已重新整理；請重試。",
+        "erased": "該潛在客戶已被刪除，無法再變更。",
+        "notMutable": "該潛在客戶在目前狀態下無法變更。",
+        "receiptsNotEnabled": "此伺服器尚未啟用潛在客戶更新。",
+        "disabled": "此伺服器已關閉潛在客戶處理。",
+        "recoveryCoolingDown": "剛剛檢查過潛在客戶。請一分鐘後重試。",
+        "exportNotReady": "檔案尚未就緒，或已無法使用。",
+        "capabilityRefused": "此伺服器正在更新。請幾分鐘後重試。",
+        "notFound": "找不到該潛在客戶。",
+        "googleNotConnected": "請先連結 Google Ads 帳戶，再設定表單。",
+        "endpointExists": "此 Google Ads 帳戶已有潛在客戶表單網址。",
+        "endpointNotFound": "找不到此潛在客戶表單網址。",
+        "formsPageNotFound": "該 Facebook 粉絲專頁未連結到此工作區。",
+        "formNotFound": "在該粉絲專頁上找不到此潛在客戶表單。",
+        "formsReconnect": "Meta 未允許此操作。請以潛在客戶廣告權限重新連結粉絲專頁，並確認連結的人可以為該粉絲專頁刊登廣告。",
+        "formsTermsNotAccepted": "該粉絲專頁尚未接受 Meta 的潛在客戶廣告條款。需由粉絲專頁管理員接受後再重試。",
+        "formsRateLimited": "Meta 正在限制此粉絲專頁的請求。請幾分鐘後重試。",
+        "formsUnavailable": "Meta 沒有回應。請重試。",
+        "formInvalid": "Meta 拒絕了目前填寫的表單。請檢查問題和隱私權政策連結。",
+        "formNameExists": "粉絲專頁上已有同名表單。請換一個名稱，或先將該表單封存。",
+        "formCreateUnconfirmed": "Meta 未確認是否已建立。請先重新整理清單再重試。",
+        "testLeadExists": "此表單已有一個測試潛在客戶。Meta 每個表單只允許一個：請先刪除舊的。",
+        "testLeadNotFound": "這不是此表單的測試潛在客戶。"
+      },
+      "google": {
+        "title": "Google 潛在客戶表單",
+        "intro": "Google Ads 知道此網址後，您的潛在客戶表單中的名單會自動送達這裡。請建立網址並貼到 Google Ads 中的表單。",
+        "account": "Google Ads 帳戶：{account}",
+        "create": "建立網址",
+        "urlLabel": "Webhook 網址",
+        "keyLabel": "金鑰",
+        "keyOnce": "請立即複製金鑰。它只會顯示這一次。遺失時請建立新金鑰。",
+        "keyHidden": "金鑰結尾為 {hint}。不會再次顯示。",
+        "previousKey": "舊金鑰在 {time} 前仍可使用。",
+        "deleted": "網址已刪除",
+        "loadError": {
+          "title": "無法載入網址",
+          "body": "讀取時發生問題。未做任何變更。"
+        },
+        "steps": {
+          "url": "在 Google Ads 中開啟您的表單並選擇 webhook 選項。貼上下方的網址。",
+          "key": "將金鑰貼到同一表單的金鑰欄位。",
+          "test": "在 Google Ads 中按一下「Send test data」。測試名單會顯示在這裡。"
+        },
+        "status": {
+          "waiting": "正在等待 Google Ads 的測試資料...",
+          "testReceived": "於 {time} 收到測試名單",
+          "testHidden": "測試名單會標示為測試，不計入列表和統計。",
+          "lastDelivery": "Google Ads 最近一次傳送：{time}"
+        },
+        "rotate": {
+          "button": "建立新金鑰",
+          "title": "要建立新金鑰嗎？",
+          "description": "網址維持不變。請將新金鑰貼到 Google Ads 中的表單。舊金鑰還可使用 24 小時，期間不會遺失任何名單。",
+          "confirm": "建立金鑰"
+        },
+        "delete": {
+          "button": "刪除網址",
+          "title": "要刪除此網址嗎？",
+          "description": "Google Ads 將無法再傳送名單到此處。已收到的名單會保留。Google 會保留副本 30 天，不會重試。",
+          "confirm": "刪除網址"
+        }
+      },
+      "forms": {
+        "intro": "已連結的 Facebook 粉絲專頁的即時表單。其潛在客戶會出現在「潛在客戶」分頁。",
+        "refresh": "重新整理",
+        "createButton": "建立表單",
+        "noPages": "連結 Facebook 粉絲專頁，即可查看並建立其潛在客戶表單。",
+        "loadError": {
+          "title": "無法載入表單",
+          "body": "請檢查網路連線後重試。"
+        },
+        "leadsCount": "{count, plural, one {# 位潛在客戶} other {# 位潛在客戶}}",
+        "created": "建立於 {date}",
+        "status": {
+          "active": "啟用中",
+          "archived": "已封存",
+          "draft": "草稿",
+          "deleted": "已刪除"
+        },
+        "archive": {
+          "button": "封存",
+          "title": "封存「{name}」？",
+          "description": "封存後將無法用於新廣告。其潛在客戶會保留。Meta 不會刪除表單。",
+          "confirm": "封存表單",
+          "done": "表單已封存。"
+        },
+        "testLead": {
+          "button": "傳送測試潛在客戶",
+          "sent": "測試潛在客戶已傳送。稍後會顯示在「潛在客戶」中，並附有「測試」標籤。",
+          "view": "查看測試潛在客戶",
+          "exists": {
+            "title": "此表單已有測試潛在客戶",
+            "description": "Meta 每個表單只允許一個測試潛在客戶。要刪除舊的並傳送新的嗎？",
+            "confirm": "刪除並傳送新的"
+          }
+        },
+        "create": {
+          "title": "建立潛在客戶表單",
+          "stepQuestions": "第 1 步，共 2 步：你想問什麼？",
+          "stepAfter": "第 2 步，共 2 步：隱私權政策和感謝訊息。",
+          "page": "粉絲專頁",
+          "name": "表單名稱",
+          "namePlaceholder": "春季優惠",
+          "questionType": {
+            "FULL_NAME": "全名",
+            "FIRST_NAME": "名字",
+            "LAST_NAME": "姓氏",
+            "EMAIL": "電子郵件",
+            "PHONE": "電話號碼",
+            "CUSTOM": "自訂問題"
+          },
+          "customLabel": "問題",
+          "customOptions": "可選答案（每行一個，留空則為自由輸入）",
+          "removeQuestion": "移除問題 {number}",
+          "privacyUrl": "隱私權政策連結",
+          "linkText": "連結文字",
+          "defaultLinkText": "隱私權政策",
+          "thankYouTitle": "感謝標題",
+          "defaultThankYouTitle": "謝謝，已全部完成。",
+          "thankYouBody": "感謝訊息（選填）",
+          "next": "下一步",
+          "back": "返回",
+          "submit": "建立表單",
+          "done": "表單已建立。"
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "已傳送至廣告網路",
+        "notSetUp": "潛在客戶狀態尚未傳送到任何地方。",
+        "openConversions": "在轉換中設定",
+        "notAvailable": "{network} 目前無法接收潛在客戶狀態。",
+        "conversationLead": "對話潛在客戶是透過轉換回報，而不是透過其狀態。",
+        "retry": "重試",
+        "retried": "正在重試。"
+      },
+      "state": {
+        "pending": "即將傳送至 {network}",
+        "claimed": "正在傳送至 {network}",
+        "handedOff": "已到 {network}，等待其回覆",
+        "sent": "已傳送至 {network}",
+        "failed": "無法傳送至 {network}",
+        "skipped": "未傳送",
+        "expired": "已過期，{network} 無法使用"
+      },
+      "reason": {
+        "noClickId": "此潛在客戶沒有點擊 ID，Google 無法將其與廣告配對。",
+        "tooOld": "耗時過久，網路已不再接受。",
+        "needsReconnect": "請重新連結 Google Ads，然後重試。",
+        "accountChanged": "此潛在客戶更新後 Google Ads 帳戶已變更。請重新連結原帳戶，然後重試。",
+        "actionUnavailable": "該轉換動作已不存在或無法接收轉換。請在 Google Ads 中恢復它，然後重試。",
+        "consentInvalid": "Google Ads 同意設定無效，或無法為此潛在客戶讀取。請在 Google Ads 設定中修正（若同意取自某個欄位，潛在客戶需要有聯絡人），然後重試。",
+        "invalidValue": "無法傳送此潛在客戶的價值。",
+        "rejected": "網路拒絕了此轉換。",
+        "erased": "該潛在客戶已被刪除，因此不會傳送任何內容。",
+        "testLead": "測試潛在客戶不會傳送任何內容。",
+        "paused": "傳送已暫時暫停。",
+        "waitingForBudget": "正在等待網路的請求上限。它會自行繼續。",
+        "temporaryError": "暫時性問題。將自動重試。"
+      },
+      "destinations": {
+        "title": "潛在客戶狀態",
+        "description": "在潛在客戶變為合格或已轉換時通知廣告網路，讓它找到更多類似的人。只會傳送儲存之後的變更，每個階段每位潛在客戶只傳送一次，變更可在 60 秒內復原。",
+        "account": "帳戶 {name}",
+        "stageAction": "當潛在客戶為{stage}時，傳送至",
+        "doNotSend": "不傳送",
+        "save": "儲存",
+        "saved": "潛在客戶狀態已儲存。",
+        "unavailable": "尚未提供",
+        "noAccount": "連結 Google Ads 以傳送潛在客戶狀態。",
+        "needsSaveAgain": "已連結的 Google Ads 帳戶已變更。請重新儲存以傳送新的變更；之前的變更會等待原帳戶。",
+        "needs": {
+          "crmDataset": "需要接收潛在客戶事件的 Meta CRM 資料集。",
+          "leadManagementScope": "需要 TikTok Lead Management 權限。"
+        },
+        "test": {
+          "button": "測試{stage}",
+          "ok": "Google 已接受檢查。真實轉換稍後處理。",
+          "accountNotReady": "Google Ads 帳戶尚未準備好接收轉換。",
+          "needsReauth": "請重新連結 Google Ads 以繼續。",
+          "legacyUploadNotAllowed": "此 Google Ads 連結無法上傳轉換。請在 Google Ads 設定中重新連結。",
+          "consentInvalid": "Google Ads 同意設定無效。",
+          "rejected": "Google 未接受檢查。請稍後再試。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "此網路目前無法接收潛在客戶狀態。",
+        "accountNotConnected": "這不是已連結的 Google Ads 帳戶。",
+        "actionNotUsable": "該轉換動作無法接收轉換。",
+        "sameActionForStages": "合格和已轉換需要不同的轉換動作。",
+        "noClickToTest": "此帳戶還沒有帶點擊 ID 的潛在客戶可用於測試。"
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "廣告區段",
+      "search": "依名稱或 ID 搜尋",
+      "caption": "行銷活動、廣告組合與廣告",
+      "filters": {
+        "account": "廣告帳號",
+        "allAccounts": "所有廣告帳號",
+        "status": "狀態"
+      },
+      "status": {
+        "unlisted": "已不在清單中"
+      },
+      "unlistedHint": "自我們上次同步以來，廣告平台不再列出它。它可能已在該處被封存或刪除。",
+      "cell": {
+        "noneOrNotReported": "未設定，或廣告平台在上次同步時未回報。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共用預算",
+        "sharedBy": "{count, plural, one {與 # 個行銷活動共用} other {與 # 個行銷活動共用}}",
+        "noEnd": "無結束日期",
+        "until": "至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名稱",
+        "status": "狀態",
+        "budget": "預算",
+        "spendCap": "支出上限",
+        "schedule": "排程",
+        "bid": "出價",
+        "review": "審核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "顯示 {name} 的內容",
+        "collapse": "隱藏 {name} 的內容",
+        "accessLost": "已失去存取權",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "無法載入。",
+        "showMore": "顯示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "無法載入清單",
+        "body": "請檢查連線後再試一次。"
+      },
+      "firstSync": {
+        "title": "正在複製你的廣告",
+        "body": "你的廣告帳號首次同步尚未完成。完成後，行銷活動、廣告組合與廣告會顯示在這裡。"
+      },
+      "empty": {
+        "title": "還沒有行銷活動",
+        "body": "連結一個廣告帳號，首次同步後它的行銷活動、廣告組合與廣告會顯示在這裡。",
+        "action": "開啟連結"
+      },
+      "attention": "部分廣告帳號尚未完全同步，因此此清單可能已過時或不完整。",
+      "attentionLink": "查看同步狀態",
+      "insideNote": "展開一列會列出其中的所有內容，不受上方篩選條件影響。",
+      "review": {
+        "approved": "已核准",
+        "inReview": "審核中",
+        "rejected": "已拒絕",
+        "limited": "有限制核准"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出價上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      },
+      "views": {
+        "trigger": "檢視",
+        "save": "儲存目前的檢視…",
+        "shared": "共用檢視",
+        "personal": "我的檢視",
+        "showMore": "顯示更多（共 {total} 個，已顯示 {shown} 個）",
+        "loadError": "無法載入檢視。請再試一次。",
+        "saved": "檢視已儲存",
+        "renamed": "檢視已重新命名",
+        "updated": "檢視已依目前設定更新",
+        "deleted": "檢視已刪除",
+        "ignored": "已開啟「{name}」，但其中一部分已不再適用並已調整：{parts}。",
+        "accountGone": "廣告帳號 {account} 已不在清單中（已中斷連線、未選取或已隱藏）。在你變更篩選條件之前不會有任何相符項目。",
+        "part": {
+          "level": "層級",
+          "network": "網路",
+          "adAccountId": "廣告帳號",
+          "status": "狀態",
+          "q": "搜尋",
+          "sort": "排序",
+          "direction": "排序方向",
+          "columns": "欄位"
+        },
+        "columns": {
+          "trigger": "欄位",
+          "label": "顯示的欄位"
+        },
+        "dialog": {
+          "saveTitle": "儲存目前的檢視",
+          "editTitle": "編輯檢視",
+          "description": "檢視會記住你目前的層級、篩選條件、排序和欄位。",
+          "shared": "與所有能查看廣告的人共用",
+          "sharedHint": "管理廣告的成員之後可以重新命名、更新或刪除它。",
+          "personalHint": "只有你看得到此檢視。"
+        },
+        "manage": {
+          "open": "管理檢視…",
+          "title": "管理檢視",
+          "description": "重新命名、更新或刪除你的檢視，以及你有權變更的共用檢視。",
+          "rename": "編輯",
+          "update": "使用目前設定",
+          "readOnly": "只有管理廣告的成員才能變更此檢視。",
+          "sharedBadge": "共用",
+          "personalBadge": "個人"
+        },
+        "delete": {
+          "title": "刪除「{name}」？",
+          "bodyShared": "所有能查看廣告的人都將看不到它。",
+          "bodyPersonal": "此檢視將被刪除。畫面上的清單維持不變。"
+        },
+        "errors": {
+          "nameTaken": "該清單中已有同名檢視。",
+          "manageRequired": "只有管理廣告的成員才能變更共用檢視。",
+          "changed": "在此期間有人變更了此檢視。清單已重新載入：請檢查後再試一次。",
+          "notFound": "此檢視已不存在。",
+          "generic": "無法儲存檢視。請再試一次。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "為什麼沒有刊登？",
+      "triggerAria": "為什麼 {name} 沒有刊登？",
+      "title": "為什麼沒有刊登？",
+      "loading": "正在載入原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "無法載入原因",
+        "body": "發生錯誤。請再試一次。"
+      },
+      "verdict": {
+        "notDelivering": "它沒有在刊登。我們發現：",
+        "noReasonFound": "我們儲存的資料中沒有任何內容阻止它，所以它可能正在刊登。如果沒有，請到廣告管理員檢查。"
+      },
+      "asOf": "依據廣告帳號最近一次同步（{date}）。現在不會向廣告平台發出任何要求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止刊登",
+        "warning": "可能影響刊登",
+        "info": "備註"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {廣告活動：{name}} other {廣告活動}}",
+        "adSet": "{hasName, select, yes {廣告組合：{name}} other {廣告組合}}",
+        "adGroup": "{hasName, select, yes {廣告群組：{name}} other {廣告群組}}",
+        "ad": "{hasName, select, yes {廣告：{name}} other {廣告}}",
+        "account": "{hasName, select, yes {廣告帳號：{name}} other {廣告帳號}}"
+      },
+      "detail": {
+        "notStarted": "開始於 {date}",
+        "ended": "結束於 {date}"
+      },
+      "reason": {
+        "deleted": "已刪除",
+        "archived": "已封存",
+        "unlisted": "廣告平台不再列出",
+        "switchedOff": "已關閉",
+        "pausedAbove": "被上層廣告活動或廣告組合關閉",
+        "childrenOff": "其中所有內容都已關閉",
+        "rejected": "審核遭拒",
+        "inReview": "審核中",
+        "partlyApproved": "僅部分通過審核",
+        "hasIssues": "廣告平台回報了問題",
+        "billingInfoMissing": "缺少帳單資訊",
+        "accountDisabled": "廣告帳號已停用",
+        "accountClosed": "廣告帳號已關閉",
+        "accessLost": "我們失去了廣告帳號的存取權",
+        "balanceTooLow": "廣告帳號餘額過低",
+        "notStarted": "尚未開始",
+        "ended": "已結束",
+        "budgetUsedUp": "預算已用完",
+        "learning": "處於學習階段",
+        "budgetLimited": "預算限制了顯示頻率",
+        "syncStale": "我們的副本可能已過時",
+        "noStoredDetail": "廣告平台回報了我們在此無法解釋的狀態"
+      },
+      "action": {
+        "switchOn": "想讓它刊登時，請重新開啟。",
+        "fixReview": "在廣告管理員中開啟，閱讀審核原因，修改後重新送審。",
+        "waitReview": "請等待廣告平台完成審核。",
+        "details": "在廣告管理員中開啟，查看廣告平台的回報。",
+        "billing": "在廣告管理員中新增付款方式。",
+        "account": "聯絡廣告平台支援，或使用其他廣告帳號。",
+        "balance": "為廣告帳號儲值。",
+        "reconnect": "在「連結」中重新連結廣告帳號。",
+        "schedule": "如果現在就要刊登，請在廣告管理員中修改排程。",
+        "budget": "提高預算，或等待下一個週期。",
+        "deleted": "無法再次刊登。如果仍需要，請新建一個。",
+        "archived": "在廣告管理員中還原，即可再次刊登。",
+        "unlisted": "請在廣告管理員中檢查：它可能已被封存或刪除。",
+        "learning": "學習期間避免大幅更動。",
+        "sync": "再次同步廣告帳號，然後重新查看。"
+      }
+    },
     "entityChange": {
       "failed": "請求失敗。請檢查連線後再試一次。",
       "menu": {
@@ -5823,84 +6210,6 @@
         "invalidCurrency": "請使用三個字母的貨幣代碼，例如 USD。",
         "invalidMaximum": "請輸入大於 0 的金額，例如 500。",
         "duplicateCurrency": "每種貨幣只能列出一次。"
-      }
-    },
-    "trackingLinks": {
-      "create": "建立連結",
-      "note": "適用於我們暫時無法串接的網路：Zalo Ads、LINE Ads、Telegram Ads。",
-      "empty": "尚無追蹤連結。",
-      "deleted": "連結已刪除",
-      "deleteTitle": "刪除此連結？",
-      "deleteBody": "它的費用紀錄也會一併刪除。已統計的客戶仍保留在報表中，但不再顯示廣告名稱。",
-      "linkUnavailable": "此收件匣已無法產生連結（已中斷連線，或缺少粉絲專頁、號碼或機器人名稱）。",
-      "columns": {
-        "ad": "廣告",
-        "network": "網路",
-        "inbox": "接收收件匣",
-        "actions": "操作"
-      },
-      "actions": {
-        "copy": "複製連結",
-        "costs": "費用",
-        "viewReport": "在廣告報表中檢視",
-        "menuAria": "{name} 的操作"
-      },
-      "form": {
-        "title": "建立追蹤連結",
-        "description": "把連結貼到廣告中，即可看到每位客戶是從哪個廣告傳來訊息的。",
-        "name": "廣告名稱",
-        "namePlaceholder": "Zalo 一月橫幅",
-        "campaign": "活動名稱",
-        "network": "廣告網路",
-        "inbox": "接收收件匣",
-        "inboxPlaceholder": "選擇收件匣",
-        "noInbox": "目前沒有可承載追蹤連結的收件匣。請先連線 Messenger、Instagram、WhatsApp、Telegram、LINE 或 Zalo 收件匣。",
-        "noTelegramInbox": "Telegram 廣告只能連結到 Telegram 機器人。請先連接一個 Telegram 收件匣。",
-        "greeting": "問候語",
-        "greetingHint": "客戶開啟連結時，會自動填入其 Zalo 聊天輸入框。最多 {max} 個字元。",
-        "greetingPreview": "連結預覽"
-      },
-      "ready": {
-        "title": "連結已就緒",
-        "paste": "把此連結貼到廣告中：",
-        "counted": "點擊連結後傳送訊息的客戶會計入此廣告。",
-        "visibleRef": "客戶的訊息框中會顯示「/ref-…」，必須原樣傳送。",
-        "telegramBot": "Telegram 廣告必須連結到 Telegram 機器人。",
-        "done": "完成"
-      },
-      "cost": {
-        "title": "輸入費用",
-        "from": "開始日期",
-        "to": "結束日期",
-        "amount": "金額",
-        "currency": "幣別",
-        "hint": "金額將平均分配到所選日期，餘數計入最後一天。",
-        "saved": "費用已儲存"
-      },
-      "costs": {
-        "title": "費用",
-        "empty": "尚未輸入費用。",
-        "range": "{from} 至 {to}",
-        "deleted": "費用紀錄已刪除",
-        "deleteTitle": "刪除此費用紀錄？",
-        "deleteBody": "這些日期的費用將從報表中移除。"
-      },
-      "errors": {
-        "channelUnsupported": "此管道無法承載追蹤連結。",
-        "nameTaken": "已有另一個連結使用此名稱。",
-        "limit": "已達追蹤連結數量上限。",
-        "invalidDates": "日期無效：結束日期不能早於開始日期。",
-        "invalidAmount": "金額無效。",
-        "overlap": "已有費用紀錄涵蓋其中部分日期。",
-        "currencyMismatch": "此連結的費用使用另一種幣別，請使用相同幣別。",
-        "generic": "發生錯誤，請重試。",
-        "telegramNeedsBot": "Telegram 廣告只能連結到 Telegram 機器人。請選擇一個 Telegram 收件匣。",
-        "invalidDate": "請輸入有效日期。",
-        "greetingNeedsZalo": "只有指向 Zalo 收件匣的連結才有問候語。"
-      },
-      "edit": {
-        "title": "編輯追蹤連結",
-        "saved": "連結已儲存"
       }
     },
     "attention": {
@@ -8893,6 +9202,19 @@
         "any": "任何貼文",
         "selected": "指定貼文",
         "publishedFromPosts": "僅限從「貼文」發布的貼文"
+      },
+      "leadReceived": "收到潛在客戶",
+      "leadReceivedFilters": {
+        "network": "網路",
+        "anyNetwork": "任何網路",
+        "meta": "Meta",
+        "conversation": "轉為潛在客戶的對話",
+        "form": "潛在客戶表單 ID",
+        "anyForm": "任何表單",
+        "formHint": "僅限來自此表單的潛在客戶。留空表示任何表單。",
+        "adAccount": "廣告帳號 ID",
+        "anyAdAccount": "任何廣告帳號",
+        "adAccountHint": "僅限來自此帳號中某則廣告的潛在客戶。帳號尚未知的廣告不會符合。僅對已連結聯絡人的潛在客戶觸發。"
       }
     },
     "actions": {
@@ -10885,28 +11207,6 @@
     "targetConnectedHere": "已連接到此工作區",
     "targetConnectedElsewhere": "已關聯到另一個工作區",
     "targetUnavailable": "此帳號無法連接"
-  },
-  "connectLinkBundlePage": {
-    "title": "連結您的帳號",
-    "description": "連結您希望 {workspace} 使用的帳號。",
-    "connect": "連結",
-    "connecting": "連結中…",
-    "connected": "已連結",
-    "addAnother": "再新增一個",
-    "accountsLabel": "已連結的帳號",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram（透過 Facebook）",
-    "nothingToConnectTitle": "目前沒有可連結的項目",
-    "nothingToConnectDescription": "此連結上的管道目前都無法連結。請聯絡傳送連結給您的人。",
-    "errorBusy": "目前透過此連結連結的人太多。請幾分鐘後再試。",
-    "errorRateLimited": "嘗試次數過多。請稍候片刻後再試。",
-    "errorProviderUnavailable": "此連結不再提供該管道。",
-    "errorStartAgain": "該次連結已結束。請重新開始。",
-    "errorUnavailable": "此連結已無法使用。請向傳送連結的人索取新連結。",
-    "errorStartFailed": "無法開始連結。請重試或索取新連結。",
-    "startAgainTitle": "重新開始",
-    "startAgainDescription": "此頁面已過期，或連結嘗試已結束。請返回連結重新開始。",
-    "startAgainButton": "重新開始"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "包含支援的 AI 功能。沒有呼叫紀錄的功能不會顯示資料。",
     "statusHint": "這是費用狀態，不是任務結果。費用已結算不代表任務成功。",
     "reportNotes": "關於此報表"
+  },
+  "connectLinkBundlePage": {
+    "title": "連結您的帳號",
+    "description": "連結您希望 {workspace} 使用的帳號。",
+    "connect": "連結",
+    "connecting": "連結中…",
+    "connected": "已連結",
+    "addAnother": "再新增一個",
+    "accountsLabel": "已連結的帳號",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram（透過 Facebook）",
+    "nothingToConnectTitle": "目前沒有可連結的項目",
+    "nothingToConnectDescription": "此連結上的管道目前都無法連結。請聯絡傳送連結給您的人。",
+    "errorBusy": "目前透過此連結連結的人太多。請幾分鐘後再試。",
+    "errorRateLimited": "嘗試次數過多。請稍候片刻後再試。",
+    "errorProviderUnavailable": "此連結不再提供該管道。",
+    "errorStartAgain": "該次連結已結束。請重新開始。",
+    "errorUnavailable": "此連結已無法使用。請向傳送連結的人索取新連結。",
+    "errorStartFailed": "無法開始連結。請重試或索取新連結。",
+    "startAgainTitle": "重新開始",
+    "startAgainDescription": "此頁面已過期，或連結嘗試已結束。請返回連結重新開始。",
+    "startAgainButton": "重新開始"
   }
 }

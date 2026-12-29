@@ -27,6 +27,7 @@ export const POST_DELETE_PATHS: ReadonlySet<string> = new Set([
   "/v1/products/bulk-delete",
   "/v1/webhooks/bulk-delete",
   "/v1/posts/{id}/targets/{targetId}/remove",
+  "/v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete",
   "/v1/template-installations/{id}/uninstall",
   "/v1/templates/{id}/installers/{installerId}/uninstall",
 ])

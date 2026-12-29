@@ -3,8 +3,13 @@ import {
   deliverTiktokConversionEvent,
   withBlockedOwnerGuard,
 } from "@chatbotx.io/business"
+import {
+  adsLeadConsumerName,
+  startAdsLeadHeartbeat,
+} from "@chatbotx.io/business/ads-lead/heartbeat"
 import { channelTypes } from "@chatbotx.io/database/partials"
 import {
+  type AdsLeadIntakeJobData,
   AIJobAction,
   aiAgentQueue,
   type CallTranscriptionJobData,
@@ -79,6 +84,8 @@ import {
   updateIncomingMessage,
 } from "./handlers/incoming-message-change"
 import { processLeadgen } from "./handlers/lead-ads"
+import { acceptLeadgenReceipt } from "./handlers/lead-ads/receipt"
+import { processDueReceipt } from "./handlers/lead-ads/receipt-scanner"
 import { processMarketingMessageWebhook } from "./handlers/marketing-message-webhook"
 import { handleMessageStatus } from "./handlers/message-status"
 import { handleSendMetaCapiEvent } from "./handlers/meta-conversions/send-meta-capi-event"
@@ -279,6 +286,13 @@ function startQueueDepthLogging(): void {
 
 function startIntegrationWorker() {
   const processIntegrationJob = async (job: Job<IntegrationJobData>) => {
+    // Before the blocked-owner guard: in receipts mode a lead delivery is stored, not processed.
+    if (
+      job.data.type === IntegrationJobAction.processLeadgen &&
+      (await acceptLeadgenReceipt(job.data.data))
+    ) {
+      return
+    }
     const workspaceId = await resolveWorkspaceId(job.data.data)
     if (await isBlockedWorkspace(workspaceId)) {
       return
@@ -675,6 +689,8 @@ function startIntegrationWorker() {
   // A job that lost a distributed-lock race (e.g. the per-owner MAC lock when
   // many new contacts arrive at once) is deferred, not failed: failing it
   // burns one of only two attempts and drops the inbound message.
+  // The rollout controller matches this consumer name against the process's heartbeat.
+  startAdsLeadHeartbeat("worker")
   createQueueWorker(
     queueNames.enum.integration,
     withBroadcastSendAdmission(
@@ -688,6 +704,7 @@ function startIntegrationWorker() {
         }),
     ),
     {
+      name: adsLeadConsumerName(),
       // Override the shared default (5). I/O-bound webhook handling tolerates
       // more parallelism; env-tunable via INTEGRATION_WORKER_CONCURRENCY.
       concurrency: env.INTEGRATION_WORKER_CONCURRENCY,
@@ -743,6 +760,19 @@ function startIntegrationWorker() {
       concurrency: 10,
       onFailed: handleVoipSignalingFailed,
     },
+  )
+
+  // A stored lead receipt brought forward: the row is the durable copy, this only starts it
+  // sooner than the scanner would. A receipt that is not due is left to the scanner.
+  createQueueWorker(
+    queueNames.enum.adsLeadIntake,
+    async (job: Job<AdsLeadIntakeJobData>) => {
+      await processDueReceipt({
+        id: job.data.data.receiptId,
+        workspaceId: job.data.data.workspaceId,
+      })
+    },
+    { concurrency: 5, name: adsLeadConsumerName() },
   )
 }
 

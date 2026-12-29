@@ -59,4 +59,21 @@ export const adsAdOwnershipRepository = {
         })
     }
   },
+
+  /** The ad account an ad is recorded under, or null while the ad's owner is not known. */
+  async findAdAccountId(input: {
+    workspaceId: string
+    network: AdsAdOwnershipNetwork
+    adKey: string
+  }): Promise<string | null> {
+    const row = await db.query.adsAdOwnershipModel.findFirst({
+      columns: { adAccountId: true },
+      where: {
+        workspaceId: input.workspaceId,
+        network: input.network,
+        adKey: input.adKey,
+      },
+    })
+    return row?.adAccountId ?? null
+  },
 }

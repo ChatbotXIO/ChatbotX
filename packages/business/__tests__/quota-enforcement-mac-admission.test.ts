@@ -662,6 +662,48 @@ describe("quotaEnforcementService.createNewContactWithMac lock", () => {
   })
 })
 
+describe("createNewContactWithMac when the create callback throws (a refused lead hook)", () => {
+  // The callback throws inside the creation transaction, after the contact rows were written
+  // through `tx`: the transaction rolls them back, and neither strategy may keep a MAC slot.
+  class RefusedError extends Error {}
+
+  test("atomic: rethrows the same error, revokes every admitted level and commits nothing", async () => {
+    asCustomer()
+    const refused = new RefusedError("refused")
+
+    await expect(
+      quotaEnforcementService.createNewContactWithMac({
+        ownerId: CUSTOMER,
+        workspaceId: "ws-1",
+        create: vi.fn(() => Promise.reject(refused)),
+      }),
+    ).rejects.toBe(refused)
+
+    expect(userQuotaService.revokeAdmission).toHaveBeenCalledTimes(2)
+    expect(userQuotaService.commitAdmission).not.toHaveBeenCalled()
+    expect(macTrackingService.claimNewActiveContact).not.toHaveBeenCalled()
+    expect(workspaceUsageService.increment).not.toHaveBeenCalled()
+  })
+
+  test("lock: rethrows the same error and consumes no MAC and no counters", async () => {
+    quotaEnforcementSettings.QUOTA_MAC_ADMISSION = "lock"
+    asRootUser()
+    const refused = new RefusedError("refused")
+
+    await expect(
+      quotaEnforcementService.createNewContactWithMac({
+        ownerId: ROOT_USER,
+        workspaceId: "ws-1",
+        create: vi.fn(() => Promise.reject(refused)),
+      }),
+    ).rejects.toBe(refused)
+
+    expect(userQuotaService.incrementBy).not.toHaveBeenCalled()
+    expect(macTrackingService.claimNewActiveContact).not.toHaveBeenCalled()
+    expect(workspaceUsageService.increment).not.toHaveBeenCalled()
+  })
+})
+
 describe("createNewContactWithMac on an enterprise deployment", () => {
   const deploymentPeriodStart = new Date("2026-09-01T00:00:00Z")
   const deploymentQuota = {

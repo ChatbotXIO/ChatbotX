@@ -30,9 +30,12 @@ One row per resource, placed by `occurredAt`; the row's unique key is `(kind, re
 | `magicLink` | `MagicLinkStat` | link | latest click |
 | `form` | `ContactActivity` `formCompleted` / `whatsappFlow` | WhatsApp Flow | first completion since activity tracking began |
 
-Tables without `workspaceId` (`MinigameContact`, `MinigamePlay`, `FacebookLeadAdsLead`,
-`WhatsappFlow`) are scoped through their parent (`Minigame`, the lead automation, the WhatsApp
-integration). Every other branch filters `workspaceId` directly.
+Tables without `workspaceId` (`MinigameContact`, `MinigamePlay`, `WhatsappFlow`) are scoped through
+their parent (`Minigame`, the WhatsApp integration). `FacebookLeadAdsLead` has a `workspaceId` that
+the backfill fills on older rows, so `leadForm` uses the lead's own and falls back to its automation's;
+a lead whose automation is gone (a lead of the receipt engine) is grouped by the automation it matched,
+else by its own id, and named after its form. Only `network = 'meta'` leads count. Every other branch
+filters `workspaceId` directly.
 
 ## Exactness and cost
 

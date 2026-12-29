@@ -1,4 +1,9 @@
 import {
+  adsLeadConsumerName,
+  markAdsLeadScannerReady,
+  startAdsLeadHeartbeat,
+} from "@chatbotx.io/business/ads-lead/heartbeat"
+import {
   queueNames,
   ScheduleJobData,
   scheduleQueue,
@@ -113,6 +118,9 @@ async function startScheduleWorker() {
     }
   }
 
+  // This process runs the receipt scanner, and the rollout controller may rely on it.
+  markAdsLeadScannerReady()
+  startAdsLeadHeartbeat("worker")
   createQueueWorker(
     queueNames.enum.schedule,
     async (job: Job<ScheduleJobData>, token?: string) =>
@@ -460,6 +468,7 @@ async function startScheduleWorker() {
           }
         },
       ),
+    { name: adsLeadConsumerName() },
   )
 }
 

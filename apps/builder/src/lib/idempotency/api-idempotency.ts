@@ -155,6 +155,10 @@ export const redactOneTimeSecret = (
   if ("callbackSecret" in output && "url" in output) {
     return { ...output, url: null, callbackSecret: null }
   }
+  // `ads.createLeadWebhookEndpoint` / `rotateLeadWebhookEndpointKey`: the key is shown once.
+  if ("key" in output && "keyHint" in output) {
+    return { ...output, key: null }
+  }
   // Standing connect links: a full-access caller can read the URL again with
   // `connectLinkBundles.get`, so the replay need not (and must not) carry it.
   if (ONE_TIME_URL_PROCEDURES.has(procedurePath) && "url" in output) {

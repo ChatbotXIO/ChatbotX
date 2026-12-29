@@ -1,8 +1,10 @@
 import {
+  ERASED_EVENT_ERROR,
   type GoogleAdsCustomerPropertiesSnapshot,
   type GoogleAdsMatchingSnapshot,
   type GoogleAdsProcessingDetail,
   googleAdsEventOptionsSchema,
+  isErasedLeadEvent,
 } from "@chatbotx.io/database/partials"
 import { googleAdsConversionEventRepository } from "@chatbotx.io/database/repositories"
 import type { GoogleAdsConversionEventModel } from "@chatbotx.io/database/types"
@@ -40,6 +42,7 @@ import {
   computeSendDelayMs,
   FIRST_PROCESSING_CHECK_MS,
   isConversionExpired,
+  LEAD_SIGNAL_MAX_AGE_MS,
   MAX_REDRIVE_GENERATIONS,
   PROCESSING_REDRIVE_DELAY_MS,
   REDRIVE_DELAY_MS,
@@ -111,6 +114,13 @@ export const evaluateDeliveryGuards = (input: {
       lookbackWindowDays: event.lookbackWindowDays,
       now,
     })
+  ) {
+    return { kind: "skip", status: "skipped_expired" }
+  }
+  // A lead status signal has its own, shorter deadline: a retry or a long deferral never sends it later.
+  if (
+    event.source === "lead" &&
+    now.getTime() - event.occurredAt.getTime() > LEAD_SIGNAL_MAX_AGE_MS
   ) {
     return { kind: "skip", status: "skipped_expired" }
   }
@@ -424,6 +434,17 @@ const sendToGoogle = async (
   setup: GoogleAdsSetup,
   resolveMatchingTemplates: MatchingTemplateResolver | undefined,
 ): Promise<void> => {
+  // The claimed copy may be older than an erasure that came after the claim: read the row once
+  // more right before anything leaves (a request already on its way cannot be recalled).
+  if (event.source === "lead") {
+    const current = await googleAdsConversionEventRepository.findWorkspaceEvent(
+      { id: event.id, workspaceId: event.workspaceId },
+    )
+    if (!current || isErasedLeadEvent(current)) {
+      await endErasedLeadEvent(event, lease)
+      return
+    }
+  }
   // Routed by the event's pinned transport, never by the live credential.
   const uploadMethod = parseUploadMethod(event.uploadMethod)
   const snapshot = snapshotOf(event, uploadMethod)
@@ -532,11 +553,32 @@ const sendToGoogle = async (
   }
 }
 
+/** Ends the conversion of an erased lead as failed, so nothing sends or retries it. */
+const endErasedLeadEvent = async (
+  event: GoogleAdsConversionEventModel,
+  lease: Lease,
+): Promise<void> => {
+  const ended = await googleAdsConversionEventRepository.finishSending({
+    ...lease,
+    to: "failed",
+    error: ERASED_EVENT_ERROR,
+    failureStage: "delivery",
+  })
+  if (!ended) {
+    logLostClaim(event, "ending an erased lead's conversion")
+  }
+}
+
 const runClaimed = async (
   event: GoogleAdsConversionEventModel,
   lease: Lease,
   resolveMatchingTemplates: MatchingTemplateResolver | undefined,
 ): Promise<void> => {
+  // Fail closed for a lead that was erased: whatever redrove or released this event, it ends here.
+  if (isErasedLeadEvent(event)) {
+    await endErasedLeadEvent(event, lease)
+    return
+  }
   const setup = await integrationGoogleAdsService.getSetup(event.workspaceId)
   const guard = evaluateDeliveryGuards({ event, setup, now: new Date() })
   if (guard?.kind === "skip") {

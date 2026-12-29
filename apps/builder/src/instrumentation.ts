@@ -25,6 +25,11 @@ export async function register() {
     postAiLimits()
     await assertLicenseAtStartup()
     await bootstrapPlatformAdminAtStartup()
+    // Tells the lead rollout controller which protocol this builder speaks.
+    const { startAdsLeadHeartbeat } = await import(
+      "@chatbotx.io/business/ads-lead/heartbeat"
+    )
+    startAdsLeadHeartbeat("builder")
   }
 
   await import("./lib/orpc/orpc.server")

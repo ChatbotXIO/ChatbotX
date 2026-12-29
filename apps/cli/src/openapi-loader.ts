@@ -563,6 +563,54 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   "GET /v1/ads/sync-jobs/{jobId}": "ads:get-sync-job",
   "DELETE /v1/ads/sync-jobs/{jobId}": "ads:cancel-sync-job",
   "POST /v1/ads/ad-accounts/rediscover": "ads:rediscover-ad-accounts",
+  "POST /v1/ads/leads/{leadId}/discard-quarantine":
+    "ads:discard-quarantined-lead",
+  // Leads: named as the actions they are (the generic rule would give `ads:list`,
+  // `ads:find-by-leads` and several clashing `create` / `update` names).
+  "GET /v1/ads/leads": "ads:list-leads",
+  "GET /v1/ads/leads/{leadId}": "ads:get-lead",
+  "POST /v1/ads/leads/{leadId}/status": "ads:set-lead-status",
+  "POST /v1/ads/leads/{leadId}/value": "ads:set-lead-value",
+  "POST /v1/ads/leads/from-contact": "ads:create-lead-from-contact",
+  "POST /v1/ads/leads/{leadId}/close": "ads:close-lead",
+  "POST /v1/ads/leads/{leadId}/erase": "ads:erase-lead",
+  "POST /v1/ads/leads/erase-contact": "ads:erase-contact-leads",
+  "POST /v1/ads/leads/exports": "ads:export-leads",
+  "GET /v1/ads/leads/exports/{exportId}": "ads:get-lead-export",
+  "GET /v1/ads/leads/exports/{exportId}/download": "ads:download-lead-export",
+  "POST /v1/ads/leads/recover": "ads:recover-leads",
+  // Google lead form addresses.
+  "GET /v1/ads/lead-webhook-endpoints": "ads:list-lead-form-addresses",
+  "POST /v1/ads/lead-webhook-endpoints": "ads:create-lead-form-address",
+  "POST /v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key":
+    "ads:rotate-lead-form-key",
+  "DELETE /v1/ads/lead-webhook-endpoints/{endpointId}":
+    "ads:delete-lead-form-address",
+  // Meta lead forms and their test lead.
+  "GET /v1/ads/lead-forms": "ads:list-lead-forms",
+  "GET /v1/ads/lead-forms/{formId}": "ads:get-lead-form",
+  "POST /v1/ads/lead-forms": "ads:create-lead-form",
+  "POST /v1/ads/lead-forms/{formId}/archive": "ads:archive-lead-form",
+  "POST /v1/ads/lead-forms/{formId}/test-lead":
+    "ads:create-lead-form-test-lead",
+  "GET /v1/ads/lead-forms/{formId}/test-lead": "ads:get-lead-form-test-lead",
+  "POST /v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete":
+    "ads:delete-lead-form-test-lead",
+  // GET/PUT (and GET/POST) on one path would derive one command each and the
+  // second would be dropped, so each verb gets its own name.
+  "GET /v1/ads/spend-guard-rails": "ads:get-spend-guard-rails",
+  "PUT /v1/ads/spend-guard-rails": "ads:set-spend-guard-rails",
+  "GET /v1/ads/staged-changes": "ads:list-staged-changes",
+  "POST /v1/ads/staged-changes": "ads:stage-change",
+  "GET /v1/ads/approval-policy": "ads:get-approval-policy",
+  "PUT /v1/ads/approval-policy": "ads:set-approval-policy",
+  // Lead status sent back to the ad network.
+  "GET /v1/ads/lead-signals": "ads:list-lead-signals",
+  "POST /v1/ads/lead-signals/{signalId}/retry": "ads:retry-lead-signal",
+  "GET /v1/ads/lead-signal-destinations": "ads:list-lead-signal-destinations",
+  "PUT /v1/ads/lead-signal-destinations": "ads:set-lead-signal-destination",
+  "POST /v1/ads/lead-signal-destinations/test":
+    "ads:test-lead-signal-destination",
   // One path, three verbs: the generic naming would derive the same command for
   // all of them and keep only the first.
   "GET /v1/messenger/templates/{id}/content-sets":

@@ -59,6 +59,8 @@ export const queueGroupByName: Record<QueueName, QueueGroup> = {
   adsAttribution: "bulk",
   // Ad inventory sync: provider reads paced by the cost model, never latency-critical.
   adsSync: "bulk",
+  // A stored lead receipt waiting to be processed: the receipt row is the durable copy, the job only brings it forward.
+  adsLeadIntake: "hot",
   // Ad creates (Stage 5): vendor sends and lookups paced by the ledger, never latency-critical.
   adsCreate: "bulk",
   // Composed posts published to social networks: one job per destination.

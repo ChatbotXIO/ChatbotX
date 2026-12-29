@@ -144,8 +144,10 @@ type Setup = NonNullable<
   Awaited<ReturnType<typeof integrationGoogleAdsService.getSetup>>
 >
 
-type Refusal = Exclude<RecordConversionResult, { status: "queued" }>
-type Guarded<T> = { ok: true; value: T } | { ok: false; refusal: Refusal }
+export type Refusal = Exclude<RecordConversionResult, { status: "queued" }>
+export type Guarded<T> =
+  | { ok: true; value: T }
+  | { ok: false; refusal: Refusal }
 
 const refuse = (
   status: Exclude<Refusal["status"], "invalidConversionTime">,
@@ -259,8 +261,9 @@ const resolveAttribution = async (
   return { ok: true, value: { channel: channel.data, click } }
 }
 
-const resolveSetup = async (
-  input: RecordConversionInput,
+/** The workspace's ready Google Ads account and the action a conversion goes to, or the refusal. */
+export const resolveSetup = async (
+  input: Pick<RecordConversionInput, "workspaceId" | "conversionActionId">,
 ): Promise<
   Guarded<{
     setup: Setup

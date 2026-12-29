@@ -3,7 +3,7 @@ import z from "zod"
 import { conditionSchema } from "../../conditions/schema"
 import {
   describeConditionTypes,
-  triggerConditionDocs,
+  triggerOnlyConditionDocs,
 } from "../../conditions/schema/docs"
 import { allActions } from "../components/actions/schema"
 
@@ -23,7 +23,7 @@ export const updateTriggerSchema = z.object({
     .describe(
       describeConditionTypes(
         "Conditions that must all match for this trigger to fire.",
-        triggerConditionDocs,
+        triggerOnlyConditionDocs,
       ),
     ),
   actions: z

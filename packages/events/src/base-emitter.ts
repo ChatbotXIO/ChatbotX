@@ -163,16 +163,43 @@ export type PostCommentEventMetadata = {
 }
 
 /**
- * A deterministic queue job id for a post-comment event, built from the stored
- * comment message id and the event name, so the queue drops a redelivered
- * duplicate of a job that is still queued even when the Redis emit claim is
- * lost. BullMQ rejects `:` in a custom id, hence the dashes. Other events get
- * no id (undefined) and keep a generated one.
+ * A lead the trigger is told about: ids only, no answers and no contact data (the trigger's
+ * actions read the contact). There is deliberately no `sourceId`: a condition pins network, form
+ * and ad account in its `value`, and the evaluator applies them.
  */
-export const postCommentJobId = (
+export type LeadReceivedEventMetadata = {
+  leadId: string
+  network: string
+  /** The ad network the lead's ad belongs to; a conversation lead takes its ad's. Null when unknown. */
+  adNetwork: string | null
+  /** `form` for a network lead form, `conversation` for a conversation made into a lead. */
+  source: string
+  formId: string | null
+  adId: string | null
+  /** The ad account of the lead when the network names it itself (Google: the account of the lead form address). */
+  adAccountId?: string | null
+}
+
+/** The id of the queued trigger job of a lead, also the event id of the lead's `received` event. */
+export const leadReceivedEventId = (leadId: string) => `lead_received-${leadId}`
+
+/**
+ * A deterministic queue job id for an event that can be delivered twice, so the queue drops a
+ * duplicate of a job that is still queued even when the Redis emit claim is lost. A post-comment
+ * event is built from the stored comment message id and the event name, a lead from its id.
+ * BullMQ rejects `:` in a custom id, hence the dashes. Other events get no id (undefined) and
+ * keep a generated one.
+ */
+export const eventJobId = (
   eventType: string,
   metadata: Record<string, unknown> | undefined,
 ): string | undefined => {
+  if (eventType === triggerEventTypes.enum.leadReceived) {
+    const leadId = metadata?.leadId
+    return typeof leadId === "string" && leadId
+      ? leadReceivedEventId(leadId)
+      : undefined
+  }
   if (
     eventType !== triggerEventTypes.enum.contactCommentedOnPost &&
     eventType !== triggerEventTypes.enum.contactFirstCommentedOnPost
@@ -669,6 +696,19 @@ export abstract class BaseEventEmitter {
     contactInboxId?: string,
   ): Promise<void> {
     await this.emit(triggerEventTypes.enum.cartAbandoned, {
+      workspaceId,
+      contactId,
+      metadata: withContactInboxMetadata(metadata, contactInboxId),
+    })
+  }
+
+  async leadReceived(
+    workspaceId: string,
+    contactId: string,
+    metadata: LeadReceivedEventMetadata,
+    contactInboxId?: string,
+  ): Promise<void> {
+    await this.emit(triggerEventTypes.enum.leadReceived, {
       workspaceId,
       contactId,
       metadata: withContactInboxMetadata(metadata, contactInboxId),

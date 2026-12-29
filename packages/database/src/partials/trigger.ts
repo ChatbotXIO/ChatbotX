@@ -73,6 +73,7 @@ export const triggerEventTypes = z.enum([
   "contactCommentedOnPost",
   "contactFirstCommentedOnPost",
   "channelOrderCreated",
+  "leadReceived",
 ])
 export type TriggerEventType = z.infer<typeof triggerEventTypes>
 
@@ -136,3 +137,17 @@ export const POST_COMMENT_VARIABLE_NAMES = [
 ] as const
 export type PostCommentVariableName =
   (typeof POST_COMMENT_VARIABLE_NAMES)[number]
+
+/**
+ * `value` of a `leadReceived` trigger condition: what a lead must match to fire it. Each pin is
+ * optional and a missing one means any. `adAccountId` is read through the lead's ad (the
+ * workspace's ad ownership), so a lead whose ad is not known never matches a pinned account.
+ */
+export const leadReceivedConditionValueSchema = z.object({
+  network: z.string().max(32).nullish(),
+  formId: z.string().max(64).nullish(),
+  adAccountId: z.string().max(64).nullish(),
+})
+export type LeadReceivedConditionValue = z.infer<
+  typeof leadReceivedConditionValueSchema
+>

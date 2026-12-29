@@ -896,209 +896,6 @@
       "audiences": "Gestionează audiențele și creează audiențe similare, de site web și de interacțiune.",
       "automationRules": "Pune anunțuri pe pauză sau schimbă bugetele când o metrică depășește o limită și primește alerte când un anunț este respins sau rămâne fără buget."
     },
-    "campaigns": {
-      "tabsLabel": "Secțiunile Reclamelor",
-      "search": "Caută după nume sau ID",
-      "caption": "Campanii, seturi de reclame și reclame",
-      "filters": {
-        "account": "Cont de reclame",
-        "allAccounts": "Toate conturile de reclame",
-        "status": "Stare"
-      },
-      "status": {
-        "unlisted": "Nu mai este listat"
-      },
-      "unlistedHint": "Rețeaua de reclame nu îl mai listează de la ultima noastră sincronizare. Este posibil să fi fost arhivat sau șters acolo.",
-      "cell": {
-        "noneOrNotReported": "Nesetat sau nesemnalat de rețeaua de reclame la ultima sincronizare.",
-        "perDay": "{amount} / zi",
-        "total": "{amount} în total",
-        "shared": "Buget comun",
-        "sharedBy": "{count, plural, one {Folosit împreună cu # campanie} other {Folosit împreună cu # de campanii}}",
-        "noEnd": "Fără dată de încheiere",
-        "until": "Până la {date}",
-        "other": "Altul"
-      },
-      "column": {
-        "name": "Nume",
-        "status": "Stare",
-        "budget": "Buget",
-        "spendCap": "Limită de cheltuieli",
-        "schedule": "Program",
-        "bid": "Ofertă",
-        "review": "Verificare",
-        "lastSynced": "Ultima sincronizare"
-      },
-      "row": {
-        "expand": "Arată conținutul din {name}",
-        "collapse": "Ascunde conținutul din {name}",
-        "accessLost": "acces pierdut",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "Nu s-a putut încărca.",
-        "showMore": "Arată mai multe ({shown} din {total} {noun})"
-      },
-      "error": {
-        "title": "Lista nu s-a putut încărca",
-        "body": "Verifică conexiunea și încearcă din nou."
-      },
-      "firstSync": {
-        "title": "Îți copiem reclamele",
-        "body": "Prima sincronizare a conturilor tale de reclame nu s-a terminat. Campaniile, seturile de reclame și reclamele apar aici când se termină."
-      },
-      "empty": {
-        "title": "Încă nu există campanii",
-        "body": "Conectează un cont de reclame, iar campaniile, seturile de reclame și reclamele lui apar aici după prima sincronizare.",
-        "action": "Deschide conexiunile"
-      },
-      "attention": "Unele conturi de reclame nu sunt complet sincronizate, deci lista poate fi veche sau incompletă.",
-      "attentionLink": "Vezi starea sincronizării",
-      "insideNote": "Deschiderea unui rând listează tot ce conține, indiferent de filtrele de mai sus.",
-      "review": {
-        "approved": "Aprobat",
-        "inReview": "În analiză",
-        "rejected": "Respins",
-        "limited": "Aprobat cu limitări"
-      },
-      "bid": {
-        "lowestCost": "Cel mai mic cost",
-        "bidCap": "Limită de ofertă",
-        "costCap": "Limită de cost",
-        "minRoas": "ROAS minim"
-      },
-      "views": {
-        "trigger": "Vizualizări",
-        "save": "Salvează vizualizarea curentă…",
-        "shared": "Vizualizări partajate",
-        "personal": "Vizualizările mele",
-        "showMore": "Arată mai multe ({shown} din {total})",
-        "loadError": "Vizualizările nu au putut fi încărcate. Încearcă din nou.",
-        "saved": "Vizualizare salvată",
-        "renamed": "Vizualizare redenumită",
-        "updated": "Vizualizare actualizată cu setările curente",
-        "deleted": "Vizualizare ștearsă",
-        "ignored": "„{name}” a fost deschisă, dar o parte nu se mai aplică și a fost ajustată: {parts}.",
-        "accountGone": "Contul de reclame {account} nu mai apare în listă (deconectat, neselectat sau ascuns). Nimic nu se potrivește până nu schimbi filtrul.",
-        "part": {
-          "level": "nivel",
-          "network": "rețea",
-          "adAccountId": "cont de reclame",
-          "status": "stare",
-          "q": "căutare",
-          "sort": "sortare",
-          "direction": "direcția sortării",
-          "columns": "coloane"
-        },
-        "columns": {
-          "trigger": "Coloane",
-          "label": "Coloane afișate"
-        },
-        "dialog": {
-          "saveTitle": "Salvează vizualizarea curentă",
-          "editTitle": "Editează vizualizarea",
-          "description": "O vizualizare ține minte nivelul, filtrele, sortarea și coloanele pe care le ai acum.",
-          "shared": "Partajează cu toți cei care pot vedea Reclame",
-          "sharedHint": "Membrii care administrează reclamele o pot redenumi, actualiza sau șterge.",
-          "personalHint": "Doar tu vei vedea această vizualizare."
-        },
-        "manage": {
-          "open": "Gestionează vizualizările…",
-          "title": "Gestionează vizualizările",
-          "description": "Redenumește, actualizează sau șterge vizualizările tale și pe cele partajate pe care le poți modifica.",
-          "rename": "Editează",
-          "update": "Folosește setările curente",
-          "readOnly": "Doar membrii care administrează reclamele pot modifica această vizualizare.",
-          "sharedBadge": "Partajată",
-          "personalBadge": "Personală"
-        },
-        "delete": {
-          "title": "Ștergi „{name}”?",
-          "bodyShared": "Va dispărea pentru toți cei care pot vedea Reclame.",
-          "bodyPersonal": "Vizualizarea va fi ștearsă. Lista de pe ecran rămâne neschimbată."
-        },
-        "errors": {
-          "nameTaken": "Există deja o vizualizare cu acest nume în listă.",
-          "manageRequired": "Doar membrii care administrează reclamele pot modifica o vizualizare partajată.",
-          "changed": "Cineva a modificat între timp această vizualizare. Lista a fost reîncărcată: verifică și încearcă din nou.",
-          "notFound": "Această vizualizare nu mai există.",
-          "generic": "Vizualizarea nu a putut fi salvată. Încearcă din nou."
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "De ce nu rulează?",
-      "triggerAria": "De ce nu rulează {name}?",
-      "title": "De ce nu rulează aceasta?",
-      "loading": "Se încarcă motivele",
-      "listLabel": "Motive, cele mai importante primele",
-      "error": {
-        "title": "Motivele nu au putut fi încărcate",
-        "body": "Ceva nu a mers bine. Încearcă din nou."
-      },
-      "verdict": {
-        "notDelivering": "Nu se difuzează. Iată ce am găsit:",
-        "noReasonFound": "Nimic din ce am salvat nu o oprește, deci poate rula. Dacă nu rulează, verifică în managerul de reclame."
-      },
-      "asOf": "Pe baza ultimei sincronizări a contului tău publicitar, {date}. Acum nu se cere nimic rețelei.",
-      "neverSynced": "Încă nesincronizat.",
-      "severity": {
-        "blocking": "Oprește difuzarea",
-        "warning": "Poate afecta difuzarea",
-        "info": "Notă"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {Campanie: {name}} other {Campanie}}",
-        "adSet": "{hasName, select, yes {Set de reclame: {name}} other {Set de reclame}}",
-        "adGroup": "{hasName, select, yes {Grup de reclame: {name}} other {Grup de reclame}}",
-        "ad": "{hasName, select, yes {Reclamă: {name}} other {Reclamă}}",
-        "account": "{hasName, select, yes {Cont publicitar: {name}} other {Cont publicitar}}"
-      },
-      "detail": {
-        "notStarted": "Începe {date}",
-        "ended": "S-a încheiat {date}"
-      },
-      "reason": {
-        "deleted": "Șters",
-        "archived": "Arhivat",
-        "unlisted": "Nu mai este listat de rețea",
-        "switchedOff": "Dezactivat",
-        "pausedAbove": "Dezactivat de o campanie sau un set de reclame de deasupra",
-        "childrenOff": "Tot ce conține este dezactivat",
-        "rejected": "Respins la verificare",
-        "inReview": "În verificare",
-        "partlyApproved": "Aprobat doar parțial",
-        "hasIssues": "Rețeaua raportează o problemă",
-        "billingInfoMissing": "Lipsesc informațiile de facturare",
-        "accountDisabled": "Contul publicitar este dezactivat",
-        "accountClosed": "Contul publicitar este închis",
-        "accessLost": "Am pierdut accesul la contul publicitar",
-        "balanceTooLow": "Soldul contului publicitar este prea mic",
-        "notStarted": "Nu a început încă",
-        "ended": "S-a încheiat",
-        "budgetUsedUp": "Bugetul a fost epuizat",
-        "learning": "În faza de învățare",
-        "budgetLimited": "Bugetul limitează cât de des apare",
-        "syncStale": "Copia noastră poate fi depășită",
-        "noStoredDetail": "Rețeaua raportează o stare pe care nu o putem explica aici"
-      },
-      "action": {
-        "switchOn": "Reactivează-l când vrei să ruleze.",
-        "fixReview": "Deschide-l în managerul de reclame, citește motivul verificării, modifică-l și retrimite-l la verificare.",
-        "waitReview": "Așteaptă ca rețeaua să termine verificarea.",
-        "details": "Deschide-l în managerul de reclame pentru a vedea ce raportează rețeaua.",
-        "billing": "Adaugă o metodă de plată în managerul de reclame.",
-        "account": "Contactează asistența rețelei sau folosește alt cont publicitar.",
-        "balance": "Adaugă fonduri în contul publicitar.",
-        "reconnect": "Reconectează contul publicitar în Conexiuni.",
-        "schedule": "Schimbă programul în managerul de reclame dacă trebuie să ruleze acum.",
-        "budget": "Mărește bugetul sau așteaptă perioada următoare.",
-        "deleted": "Nu mai poate rula. Creează unul nou dacă mai ai nevoie.",
-        "archived": "Restaurează-l în managerul de reclame ca să ruleze din nou.",
-        "unlisted": "Verifică în managerul de reclame: poate fi arhivat sau șters.",
-        "learning": "Evită schimbările mari cât timp învață.",
-        "sync": "Sincronizează din nou contul publicitar, apoi verifică iar."
-      }
-    },
     "connectAccounts": {
       "adAccountName": "Numele contului de anunțuri",
       "adAccountsReconnectBanner": "Accesul la contul tău de anunțuri Meta a expirat sau a fost revocat. Reconectează Facebook Ads pentru a vedea în continuare rapoartele de anunțuri.",
@@ -1893,6 +1690,596 @@
         "unverified": "{count, plural, one {# rând poate fi sau nu schimbat: verifică-l în Managerul de reclame înainte să încerci din nou.} other {# rânduri pot fi sau nu schimbate: verifică-le în Managerul de reclame înainte să încerci din nou.}}"
       }
     },
+    "trackingLinks": {
+      "create": "Creează link",
+      "note": "Pentru rețelele pe care nu le putem conecta încă: Zalo Ads, LINE Ads, Telegram Ads.",
+      "empty": "Încă nu există linkuri de urmărire.",
+      "deleted": "Link șters",
+      "deleteTitle": "Ștergi acest link?",
+      "deleteBody": "Intrările lui de cost se șterg și ele. Clienții deja numărați rămân în raport, fără numele reclamei.",
+      "linkUnavailable": "Această căsuță nu mai poate crea linkul (deconectată sau lipsește pagina, numărul ori numele botului).",
+      "columns": {
+        "ad": "Reclamă",
+        "network": "Rețea",
+        "inbox": "Inbox de primire",
+        "actions": "Acțiuni"
+      },
+      "actions": {
+        "copy": "Copiază linkul",
+        "costs": "Costuri",
+        "viewReport": "Vezi în raportul Ads",
+        "menuAria": "Acțiuni pentru {name}"
+      },
+      "form": {
+        "title": "Creează un link de urmărire",
+        "description": "Lipește linkul în reclamă pentru a vedea din ce reclamă îți scrie fiecare client.",
+        "name": "Numele reclamei",
+        "namePlaceholder": "Banner Zalo ianuarie",
+        "campaign": "Numele campaniei",
+        "network": "Rețea de reclame",
+        "inbox": "Inbox de primire",
+        "inboxPlaceholder": "Alege o căsuță",
+        "noInbox": "Nicio căsuță de mesaje nu poate purta încă un link de urmărire. Conectează mai întâi o căsuță Messenger, Instagram, WhatsApp, Telegram, LINE sau Zalo.",
+        "noTelegramInbox": "Telegram Ads poate trimite doar către un bot Telegram. Conectați mai întâi o căsuță Telegram.",
+        "greeting": "Salut",
+        "greetingHint": "Completat automat în caseta de chat Zalo a clientului când deschide linkul. Cel mult {max} caractere.",
+        "greetingPreview": "Previzualizarea linkului"
+      },
+      "ready": {
+        "title": "Link gata",
+        "paste": "Lipește acest link în reclamă:",
+        "counted": "Clienții care ating linkul și apoi trimit un mesaj sunt numărați pentru această reclamă.",
+        "visibleRef": "Câmpul de mesaj al clientului va afișa \"/ref-…\". Clientul trebuie să îl trimită nemodificat.",
+        "telegramBot": "Telegram Ads trebuie să trimită către un bot Telegram.",
+        "done": "Gata"
+      },
+      "cost": {
+        "title": "Introdu costul",
+        "from": "De la data",
+        "to": "Până la data",
+        "amount": "Sumă",
+        "currency": "Monedă",
+        "hint": "Suma se împarte egal pe zilele alese, cu restul în ultima zi.",
+        "saved": "Cost salvat"
+      },
+      "costs": {
+        "title": "Costuri",
+        "empty": "Niciun cost introdus încă.",
+        "range": "{from} – {to}",
+        "deleted": "Intrare de cost ștearsă",
+        "deleteTitle": "Ștergi această intrare de cost?",
+        "deleteBody": "Costul acestor zile este scos din raport."
+      },
+      "errors": {
+        "channelUnsupported": "Acest canal nu poate purta un link de urmărire.",
+        "nameTaken": "Alt link are deja acest nume.",
+        "limit": "S-a atins limita de linkuri de urmărire.",
+        "invalidDates": "Datele nu sunt valide: data de final nu poate fi înaintea celei de început.",
+        "invalidAmount": "Suma nu este validă.",
+        "overlap": "O intrare de cost acoperă deja unele dintre aceste zile.",
+        "currencyMismatch": "Costul acestui link este în altă monedă. Folosește aceeași monedă.",
+        "generic": "Ceva nu a mers. Încearcă din nou.",
+        "telegramNeedsBot": "Telegram Ads poate trimite doar către un bot Telegram. Alegeți o căsuță Telegram.",
+        "invalidDate": "Introduceți o dată validă.",
+        "greetingNeedsZalo": "Doar un link către o căsuță Zalo are salut."
+      },
+      "edit": {
+        "title": "Editați linkul de urmărire",
+        "saved": "Link salvat"
+      }
+    },
+    "leads": {
+      "retry": "Încearcă din nou",
+      "tabs": {
+        "aria": "Secțiuni Lead-uri",
+        "leads": "Lead-uri",
+        "automations": "Automatizări",
+        "google": "Formulare de lead Google",
+        "forms": "Formulare"
+      },
+      "filters": {
+        "network": "Rețea",
+        "anyNetwork": "Orice rețea",
+        "status": "Stare",
+        "anyStatus": "Orice stare",
+        "form": "ID formular lead",
+        "formPlaceholder": "Orice formular",
+        "from": "Trimis de la",
+        "to": "Trimis până la",
+        "clear": "Șterge filtrele",
+        "test": "Doar lead-uri de test"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "Conversație",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "Nou",
+        "inProgress": "În lucru",
+        "qualified": "Calificat",
+        "converted": "Convertit",
+        "lost": "Pierdut"
+      },
+      "state": {
+        "received": "Așteaptă să fie citit",
+        "processing": "Se citește",
+        "partial": "Unele răspunsuri nu au fost aplicate încă",
+        "failed": "Nu a putut fi citit",
+        "quarantined": "Se așteaptă verificarea",
+        "legacy": "Primit înainte de actualizarea lead-urilor"
+      },
+      "row": {
+        "conversationLead": "Lead din conversație",
+        "formLead": "Lead din formular",
+        "test": "Test",
+        "recovered": "Recuperat",
+        "erased": "Șters",
+        "noAd": "Fără informații despre anunț",
+        "timePending": "Ora nu a fost citită încă",
+        "statusAria": "Starea lead-ului"
+      },
+      "list": {
+        "empty": "Niciun lead încă.",
+        "noMatch": "Niciun lead nu corespunde acestor filtre.",
+        "loadMore": "Încarcă mai multe",
+        "loadingMore": "Se încarcă..."
+      },
+      "loadError": {
+        "title": "Lead-urile nu au putut fi încărcate",
+        "body": "Ceva nu a funcționat la citirea lead-urilor. Nimic nu a fost modificat."
+      },
+      "backfillPending": {
+        "title": "Lead-urile se pregătesc",
+        "body": "Lead-urile tale anterioare sunt încă în curs de pregătire pentru această listă. Încearcă din nou peste câteva minute."
+      },
+      "sheet": {
+        "title": "Lead",
+        "description": "De unde a venit lead-ul, starea lui și ce a răspuns persoana.",
+        "loadError": "Lead-ul nu a putut fi încărcat.",
+        "network": "Rețea",
+        "form": "Formular",
+        "ad": "Anunț",
+        "campaign": "Campanie",
+        "contact": "ID contact",
+        "noContact": "Nu este asociat unui contact",
+        "failureReason": "Citirea acestui lead nu a putut fi finalizată: {reason}",
+        "statusTitle": "Stare",
+        "notChangeable": "Acest lead nu poate fi modificat: a fost primit înainte de actualizarea lead-urilor sau se așteaptă verificarea.",
+        "value": "Valoare",
+        "currency": "Monedă",
+        "valueInvalid": "Introdu un număr, de exemplu 1250000.50, și o monedă din trei litere, de exemplu VND, sau lasă ambele câmpuri goale.",
+        "valueChanged": "Valoare actualizată",
+        "saveValue": "Salvează valoarea",
+        "valueSaved": "Valoare salvată",
+        "answers": "Răspunsuri",
+        "noAnswers": "Pentru acest lead nu s-a stocat niciun răspuns.",
+        "erasedNote": "Acest lead a fost șters. Răspunsurile lui au dispărut.",
+        "history": "Istoricul stărilor"
+      },
+      "erase": {
+        "button": "Șterge lead-ul",
+        "title": "Ștergi acest lead?",
+        "description": "Răspunsurile persoanei sunt eliminate definitiv, iar lead-ul nu va fi stocat din nou dacă rețeaua îl trimite iar. Această acțiune nu poate fi anulată.",
+        "confirm": "Șterge",
+        "done": "Lead șters"
+      },
+      "export": {
+        "button": "Descarcă CSV",
+        "preparing": "Se pregătește...",
+        "download": "Descarcă fișierul",
+        "failed": "Fișierul nu a putut fi pregătit. Încearcă din nou.",
+        "invalidated": "Un lead a fost șters în timp ce fișierul se crea, așa că fișierul a fost eliminat. Încearcă din nou.",
+        "expired": "Fișierul nu mai este disponibil. Pregătește-l din nou."
+      },
+      "recover": {
+        "button": "Verifică lead-urile ratate",
+        "checking": "Se verifică...",
+        "done": "Au fost verificate {pages, plural, one {# pagină} other {# pagini}}. Găsite: {found, plural, one {# lead ratat} other {# lead-uri ratate}}.",
+        "partial": "Până acum au fost verificate {pages, plural, one {# pagină} other {# pagini}} și găsite: {found, plural, one {# lead ratat} other {# lead-uri ratate}}. Apasă din nou pentru a continua."
+      },
+      "errors": {
+        "generic": "Ceva nu a funcționat. Nimic nu a fost modificat.",
+        "backfillPending": "Lead-urile tale anterioare sunt încă în curs de pregătire. Încearcă din nou peste câteva minute.",
+        "stale": "Acest lead a fost modificat de altcineva. A fost reîmprospătat; încearcă din nou.",
+        "erased": "Acest lead a fost șters și nu mai poate fi modificat.",
+        "notMutable": "Acest lead nu poate fi modificat în starea lui actuală.",
+        "receiptsNotEnabled": "Actualizarea lead-urilor nu este încă activată pe acest server.",
+        "disabled": "Procesarea lead-urilor este dezactivată pe acest server.",
+        "recoveryCoolingDown": "Lead-urile au fost verificate acum un moment. Încearcă din nou peste un minut.",
+        "exportNotReady": "Fișierul nu este gata sau nu mai este disponibil.",
+        "capabilityRefused": "Acest server se actualizează. Încearcă din nou peste câteva minute.",
+        "notFound": "Acest lead nu a fost găsit.",
+        "googleNotConnected": "Conectează mai întâi un cont Google Ads, apoi configurează formularele.",
+        "endpointExists": "Acest cont Google Ads are deja o adresă pentru formulare.",
+        "endpointNotFound": "Adresa pentru formulare nu a fost găsită.",
+        "formsPageNotFound": "Pagina de Facebook respectivă nu este conectată la acest spațiu de lucru.",
+        "formNotFound": "Acest formular de lead nu a fost găsit pe Pagină.",
+        "formsReconnect": "Meta nu a permis acest lucru. Reconectează Pagina cu permisiunile pentru reclame de lead și asigură-te că persoana care a conectat-o poate face reclame pentru Pagină.",
+        "formsTermsNotAccepted": "Pagina nu a acceptat termenii Meta pentru reclamele de lead. Un administrator al Paginii trebuie să îi accepte, apoi încearcă din nou.",
+        "formsRateLimited": "Meta limitează cererile pentru această Pagină. Încearcă din nou peste câteva minute.",
+        "formsUnavailable": "Meta nu a răspuns. Încearcă din nou.",
+        "formInvalid": "Meta a refuzat formularul așa cum este completat. Verifică întrebările și linkul către politica de confidențialitate.",
+        "formNameExists": "Pe Pagină există deja un formular cu acest nume. Alege alt nume sau arhivează mai întâi acel formular.",
+        "formCreateUnconfirmed": "Meta nu a confirmat dacă formularul a fost creat. Reîmprospătează lista înainte de a încerca din nou.",
+        "testLeadExists": "Acest formular are deja un lead de test. Meta permite unul per formular: șterge-l mai întâi pe cel vechi.",
+        "testLeadNotFound": "Acesta nu este un lead de test al acestui formular."
+      },
+      "google": {
+        "title": "Formulare de lead Google",
+        "intro": "Lead-urile din formularele tale Google Ads ajung aici singure după ce Google Ads cunoaște această adresă. Creează adresa și lipește-o în formularul tău din Google Ads.",
+        "account": "Cont Google Ads: {account}",
+        "create": "Creează adresa",
+        "urlLabel": "URL webhook",
+        "keyLabel": "Cheie",
+        "keyOnce": "Copiază cheia acum. Este afișată doar o dată. Dacă o pierzi, creează una nouă.",
+        "keyHidden": "Cheie care se termină în {hint}. Nu mai este afișată.",
+        "previousKey": "Cheia anterioară funcționează încă până la {time}.",
+        "deleted": "Adresa a fost ștearsă",
+        "loadError": {
+          "title": "Adresa nu a putut fi încărcată",
+          "body": "Ceva nu a mers la citire. Nu s-a schimbat nimic."
+        },
+        "steps": {
+          "url": "În Google Ads, deschide formularul și alege opțiunea webhook. Lipește URL-ul de mai jos.",
+          "key": "Lipește cheia în câmpul de cheie al aceluiași formular.",
+          "test": "Apasă \"Send test data\" în Google Ads. Lead-ul de test apare aici."
+        },
+        "status": {
+          "waiting": "Se așteaptă datele de test de la Google Ads...",
+          "testReceived": "Lead de test primit la {time}",
+          "testHidden": "Lead-urile de test sunt marcate Test și rămân în afara listei și a totalurilor.",
+          "lastDelivery": "Ultima livrare de la Google Ads: {time}"
+        },
+        "rotate": {
+          "button": "Creează o cheie nouă",
+          "title": "Creezi o cheie nouă?",
+          "description": "URL-ul rămâne același. Lipește cheia nouă în formularele tale din Google Ads. Cheia veche mai funcționează 24 de ore, deci niciun lead nu se pierde între timp.",
+          "confirm": "Creează cheia"
+        },
+        "delete": {
+          "button": "Șterge adresa",
+          "title": "Ștergi această adresă?",
+          "description": "Google Ads nu mai poate livra lead-uri aici. Lead-urile deja primite rămân. Google își păstrează copia 30 de zile și nu mai încearcă.",
+          "confirm": "Șterge adresa"
+        }
+      },
+      "forms": {
+        "intro": "Formularele instant ale Paginilor de Facebook conectate. Lead-urile din ele ajung în fila Lead-uri.",
+        "refresh": "Reîmprospătează",
+        "createButton": "Creează formular",
+        "noPages": "Conectează o Pagină de Facebook pentru a-i vedea și crea formularele de lead.",
+        "loadError": {
+          "title": "Formularele nu au putut fi încărcate",
+          "body": "Verifică conexiunea și încearcă din nou."
+        },
+        "leadsCount": "{count, plural, one {# lead} other {# lead-uri}}",
+        "created": "Creat la {date}",
+        "status": {
+          "active": "Activ",
+          "archived": "Arhivat",
+          "draft": "Ciornă",
+          "deleted": "Șters"
+        },
+        "archive": {
+          "button": "Arhivează",
+          "title": "Arhivezi \"{name}\"?",
+          "description": "Nu va mai putea fi folosit în reclame noi. Lead-urile rămân. Meta nu șterge formulare.",
+          "confirm": "Arhivează formularul",
+          "done": "Formular arhivat."
+        },
+        "testLead": {
+          "button": "Trimite un lead de test",
+          "sent": "Lead de test trimis. Apare în curând în Lead-uri, cu eticheta Test.",
+          "view": "Vezi lead-urile de test",
+          "exists": {
+            "title": "Acest formular are deja un lead de test",
+            "description": "Meta permite un singur lead de test per formular. Ștergi lead-ul vechi și trimiți unul nou?",
+            "confirm": "Șterge și trimite unul nou"
+          }
+        },
+        "create": {
+          "title": "Creează un formular de lead",
+          "stepQuestions": "Pasul 1 din 2: ce vrei să întrebi?",
+          "stepAfter": "Pasul 2 din 2: politica de confidențialitate și mesajul de mulțumire.",
+          "page": "Pagină",
+          "name": "Numele formularului",
+          "namePlaceholder": "Ofertă de primăvară",
+          "questionType": {
+            "FULL_NAME": "Nume complet",
+            "FIRST_NAME": "Prenume",
+            "LAST_NAME": "Nume de familie",
+            "EMAIL": "E-mail",
+            "PHONE": "Număr de telefon",
+            "CUSTOM": "Propria întrebare"
+          },
+          "customLabel": "Întrebare",
+          "customOptions": "Răspunsuri de ales (unul pe rând, lasă gol pentru răspuns scris)",
+          "removeQuestion": "Elimină întrebarea {number}",
+          "privacyUrl": "Link către politica de confidențialitate",
+          "linkText": "Text link",
+          "defaultLinkText": "Politica de confidențialitate",
+          "thankYouTitle": "Titlul mesajului de mulțumire",
+          "defaultThankYouTitle": "Mulțumim, totul e gata.",
+          "thankYouBody": "Mesaj de mulțumire (opțional)",
+          "next": "Înainte",
+          "back": "Înapoi",
+          "submit": "Creează formularul",
+          "done": "Formular creat."
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "Trimis rețelei de reclame",
+        "notSetUp": "Starea lead-ului nu este încă trimisă nicăieri.",
+        "openConversions": "Configurează în Conversii",
+        "notAvailable": "{network} nu poate primi încă starea lead-ului.",
+        "conversationLead": "Un lead din conversație este raportat din Conversii, nu din starea lui.",
+        "retry": "Încearcă din nou",
+        "retried": "Se încearcă din nou."
+      },
+      "state": {
+        "pending": "Va fi trimis la {network} într-o clipă",
+        "claimed": "Se trimite la {network}",
+        "handedOff": "La {network}, așteaptă răspunsul",
+        "sent": "Trimis la {network}",
+        "failed": "Nu s-a putut trimite la {network}",
+        "skipped": "Netrimis",
+        "expired": "Prea vechi pentru ca {network} să îl folosească"
+      },
+      "reason": {
+        "noClickId": "Acest lead a venit fără id de click, așa că Google nu îl poate lega de o reclamă.",
+        "tooOld": "A durat prea mult, iar rețeaua nu îl mai acceptă.",
+        "needsReconnect": "Reconectează Google Ads și încearcă din nou.",
+        "accountChanged": "Contul Google Ads s-a schimbat după actualizarea acestui lead. Reconectează contul inițial și încearcă din nou.",
+        "actionUnavailable": "Acțiunea de conversie nu mai există sau nu poate primi conversii. Restaureaz-o în Google Ads și încearcă din nou.",
+        "consentInvalid": "Setarea de consimțământ din Google Ads nu este validă sau nu a putut fi citită pentru acest lead. Corect-o în setările Google Ads (un lead are nevoie de un contact dacă consimțământul se citește dintr-un câmp) și încearcă din nou.",
+        "invalidValue": "Valoarea acestui lead nu poate fi trimisă.",
+        "rejected": "Rețeaua a refuzat această conversie.",
+        "erased": "Lead-ul a fost șters, așa că nu se trimite nimic.",
+        "testLead": "Un lead de test nu trimite nimic.",
+        "paused": "Trimiterea este oprită momentan.",
+        "waitingForBudget": "Se așteaptă limita de cereri a rețelei. Va continua singură.",
+        "temporaryError": "O problemă temporară. Va încerca din nou singură."
+      },
+      "destinations": {
+        "title": "Starea lead-urilor",
+        "description": "Spune rețelei de reclame când un lead devine calificat sau convertit, ca să găsească mai mulți oameni asemănători. Se trimit doar modificările făcute după salvare, fiecare etapă o singură dată pe lead, iar o modificare poate fi anulată timp de 60 de secunde.",
+        "account": "Cont {name}",
+        "stageAction": "Când un lead este {stage}, trimite la",
+        "doNotSend": "Nu trimite",
+        "save": "Salvează",
+        "saved": "Starea lead-urilor a fost salvată.",
+        "unavailable": "Încă indisponibil",
+        "noAccount": "Conectează Google Ads pentru a trimite starea lead-urilor.",
+        "needsSaveAgain": "Contul Google Ads conectat s-a schimbat. Salvează din nou ca să trimiți modificările noi; cele anterioare așteaptă contul inițial.",
+        "needs": {
+          "crmDataset": "Are nevoie de setul de date CRM Meta care primește evenimentele lead-urilor.",
+          "leadManagementScope": "Are nevoie de permisiunea TikTok Lead Management."
+        },
+        "test": {
+          "button": "Testează {stage}",
+          "ok": "Google a acceptat verificarea. O conversie reală este procesată mai târziu.",
+          "accountNotReady": "Contul Google Ads nu este pregătit să primească conversii.",
+          "needsReauth": "Reconectează Google Ads pentru a continua.",
+          "legacyUploadNotAllowed": "Această conexiune Google Ads nu poate încărca conversii. Reconecteaz-o din setările Google Ads.",
+          "consentInvalid": "Setarea de consimțământ din Google Ads nu este validă.",
+          "rejected": "Google nu a acceptat verificarea. Încearcă mai târziu."
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "Această rețea nu poate primi încă starea lead-urilor.",
+        "accountNotConnected": "Acesta nu este contul Google Ads conectat.",
+        "actionNotUsable": "Acea acțiune de conversie nu poate primi conversii.",
+        "sameActionForStages": "Calificat și convertit au nevoie de acțiuni de conversie diferite.",
+        "noClickToTest": "Niciun lead al acestui cont nu are încă un id de click pentru test."
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "Secțiunile Reclamelor",
+      "search": "Caută după nume sau ID",
+      "caption": "Campanii, seturi de reclame și reclame",
+      "filters": {
+        "account": "Cont de reclame",
+        "allAccounts": "Toate conturile de reclame",
+        "status": "Stare"
+      },
+      "status": {
+        "unlisted": "Nu mai este listat"
+      },
+      "unlistedHint": "Rețeaua de reclame nu îl mai listează de la ultima noastră sincronizare. Este posibil să fi fost arhivat sau șters acolo.",
+      "cell": {
+        "noneOrNotReported": "Nesetat sau nesemnalat de rețeaua de reclame la ultima sincronizare.",
+        "perDay": "{amount} / zi",
+        "total": "{amount} în total",
+        "shared": "Buget comun",
+        "sharedBy": "{count, plural, one {Folosit împreună cu # campanie} other {Folosit împreună cu # de campanii}}",
+        "noEnd": "Fără dată de încheiere",
+        "until": "Până la {date}",
+        "other": "Altul"
+      },
+      "column": {
+        "name": "Nume",
+        "status": "Stare",
+        "budget": "Buget",
+        "spendCap": "Limită de cheltuieli",
+        "schedule": "Program",
+        "bid": "Ofertă",
+        "review": "Verificare",
+        "lastSynced": "Ultima sincronizare"
+      },
+      "row": {
+        "expand": "Arată conținutul din {name}",
+        "collapse": "Ascunde conținutul din {name}",
+        "accessLost": "acces pierdut",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "Nu s-a putut încărca.",
+        "showMore": "Arată mai multe ({shown} din {total} {noun})"
+      },
+      "error": {
+        "title": "Lista nu s-a putut încărca",
+        "body": "Verifică conexiunea și încearcă din nou."
+      },
+      "firstSync": {
+        "title": "Îți copiem reclamele",
+        "body": "Prima sincronizare a conturilor tale de reclame nu s-a terminat. Campaniile, seturile de reclame și reclamele apar aici când se termină."
+      },
+      "empty": {
+        "title": "Încă nu există campanii",
+        "body": "Conectează un cont de reclame, iar campaniile, seturile de reclame și reclamele lui apar aici după prima sincronizare.",
+        "action": "Deschide conexiunile"
+      },
+      "attention": "Unele conturi de reclame nu sunt complet sincronizate, deci lista poate fi veche sau incompletă.",
+      "attentionLink": "Vezi starea sincronizării",
+      "insideNote": "Deschiderea unui rând listează tot ce conține, indiferent de filtrele de mai sus.",
+      "review": {
+        "approved": "Aprobat",
+        "inReview": "În analiză",
+        "rejected": "Respins",
+        "limited": "Aprobat cu limitări"
+      },
+      "bid": {
+        "lowestCost": "Cel mai mic cost",
+        "bidCap": "Limită de ofertă",
+        "costCap": "Limită de cost",
+        "minRoas": "ROAS minim"
+      },
+      "views": {
+        "trigger": "Vizualizări",
+        "save": "Salvează vizualizarea curentă…",
+        "shared": "Vizualizări partajate",
+        "personal": "Vizualizările mele",
+        "showMore": "Arată mai multe ({shown} din {total})",
+        "loadError": "Vizualizările nu au putut fi încărcate. Încearcă din nou.",
+        "saved": "Vizualizare salvată",
+        "renamed": "Vizualizare redenumită",
+        "updated": "Vizualizare actualizată cu setările curente",
+        "deleted": "Vizualizare ștearsă",
+        "ignored": "„{name}” a fost deschisă, dar o parte nu se mai aplică și a fost ajustată: {parts}.",
+        "accountGone": "Contul de reclame {account} nu mai apare în listă (deconectat, neselectat sau ascuns). Nimic nu se potrivește până nu schimbi filtrul.",
+        "part": {
+          "level": "nivel",
+          "network": "rețea",
+          "adAccountId": "cont de reclame",
+          "status": "stare",
+          "q": "căutare",
+          "sort": "sortare",
+          "direction": "direcția sortării",
+          "columns": "coloane"
+        },
+        "columns": {
+          "trigger": "Coloane",
+          "label": "Coloane afișate"
+        },
+        "dialog": {
+          "saveTitle": "Salvează vizualizarea curentă",
+          "editTitle": "Editează vizualizarea",
+          "description": "O vizualizare ține minte nivelul, filtrele, sortarea și coloanele pe care le ai acum.",
+          "shared": "Partajează cu toți cei care pot vedea Reclame",
+          "sharedHint": "Membrii care administrează reclamele o pot redenumi, actualiza sau șterge.",
+          "personalHint": "Doar tu vei vedea această vizualizare."
+        },
+        "manage": {
+          "open": "Gestionează vizualizările…",
+          "title": "Gestionează vizualizările",
+          "description": "Redenumește, actualizează sau șterge vizualizările tale și pe cele partajate pe care le poți modifica.",
+          "rename": "Editează",
+          "update": "Folosește setările curente",
+          "readOnly": "Doar membrii care administrează reclamele pot modifica această vizualizare.",
+          "sharedBadge": "Partajată",
+          "personalBadge": "Personală"
+        },
+        "delete": {
+          "title": "Ștergi „{name}”?",
+          "bodyShared": "Va dispărea pentru toți cei care pot vedea Reclame.",
+          "bodyPersonal": "Vizualizarea va fi ștearsă. Lista de pe ecran rămâne neschimbată."
+        },
+        "errors": {
+          "nameTaken": "Există deja o vizualizare cu acest nume în listă.",
+          "manageRequired": "Doar membrii care administrează reclamele pot modifica o vizualizare partajată.",
+          "changed": "Cineva a modificat între timp această vizualizare. Lista a fost reîncărcată: verifică și încearcă din nou.",
+          "notFound": "Această vizualizare nu mai există.",
+          "generic": "Vizualizarea nu a putut fi salvată. Încearcă din nou."
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "De ce nu rulează?",
+      "triggerAria": "De ce nu rulează {name}?",
+      "title": "De ce nu rulează aceasta?",
+      "loading": "Se încarcă motivele",
+      "listLabel": "Motive, cele mai importante primele",
+      "error": {
+        "title": "Motivele nu au putut fi încărcate",
+        "body": "Ceva nu a mers bine. Încearcă din nou."
+      },
+      "verdict": {
+        "notDelivering": "Nu se difuzează. Iată ce am găsit:",
+        "noReasonFound": "Nimic din ce am salvat nu o oprește, deci poate rula. Dacă nu rulează, verifică în managerul de reclame."
+      },
+      "asOf": "Pe baza ultimei sincronizări a contului tău publicitar, {date}. Acum nu se cere nimic rețelei.",
+      "neverSynced": "Încă nesincronizat.",
+      "severity": {
+        "blocking": "Oprește difuzarea",
+        "warning": "Poate afecta difuzarea",
+        "info": "Notă"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {Campanie: {name}} other {Campanie}}",
+        "adSet": "{hasName, select, yes {Set de reclame: {name}} other {Set de reclame}}",
+        "adGroup": "{hasName, select, yes {Grup de reclame: {name}} other {Grup de reclame}}",
+        "ad": "{hasName, select, yes {Reclamă: {name}} other {Reclamă}}",
+        "account": "{hasName, select, yes {Cont publicitar: {name}} other {Cont publicitar}}"
+      },
+      "detail": {
+        "notStarted": "Începe {date}",
+        "ended": "S-a încheiat {date}"
+      },
+      "reason": {
+        "deleted": "Șters",
+        "archived": "Arhivat",
+        "unlisted": "Nu mai este listat de rețea",
+        "switchedOff": "Dezactivat",
+        "pausedAbove": "Dezactivat de o campanie sau un set de reclame de deasupra",
+        "childrenOff": "Tot ce conține este dezactivat",
+        "rejected": "Respins la verificare",
+        "inReview": "În verificare",
+        "partlyApproved": "Aprobat doar parțial",
+        "hasIssues": "Rețeaua raportează o problemă",
+        "billingInfoMissing": "Lipsesc informațiile de facturare",
+        "accountDisabled": "Contul publicitar este dezactivat",
+        "accountClosed": "Contul publicitar este închis",
+        "accessLost": "Am pierdut accesul la contul publicitar",
+        "balanceTooLow": "Soldul contului publicitar este prea mic",
+        "notStarted": "Nu a început încă",
+        "ended": "S-a încheiat",
+        "budgetUsedUp": "Bugetul a fost epuizat",
+        "learning": "În faza de învățare",
+        "budgetLimited": "Bugetul limitează cât de des apare",
+        "syncStale": "Copia noastră poate fi depășită",
+        "noStoredDetail": "Rețeaua raportează o stare pe care nu o putem explica aici"
+      },
+      "action": {
+        "switchOn": "Reactivează-l când vrei să ruleze.",
+        "fixReview": "Deschide-l în managerul de reclame, citește motivul verificării, modifică-l și retrimite-l la verificare.",
+        "waitReview": "Așteaptă ca rețeaua să termine verificarea.",
+        "details": "Deschide-l în managerul de reclame pentru a vedea ce raportează rețeaua.",
+        "billing": "Adaugă o metodă de plată în managerul de reclame.",
+        "account": "Contactează asistența rețelei sau folosește alt cont publicitar.",
+        "balance": "Adaugă fonduri în contul publicitar.",
+        "reconnect": "Reconectează contul publicitar în Conexiuni.",
+        "schedule": "Schimbă programul în managerul de reclame dacă trebuie să ruleze acum.",
+        "budget": "Mărește bugetul sau așteaptă perioada următoare.",
+        "deleted": "Nu mai poate rula. Creează unul nou dacă mai ai nevoie.",
+        "archived": "Restaurează-l în managerul de reclame ca să ruleze din nou.",
+        "unlisted": "Verifică în managerul de reclame: poate fi arhivat sau șters.",
+        "learning": "Evită schimbările mari cât timp învață.",
+        "sync": "Sincronizează din nou contul publicitar, apoi verifică iar."
+      }
+    },
     "entityChange": {
       "failed": "Solicitarea a eșuat. Verifică conexiunea și încearcă din nou.",
       "menu": {
@@ -2016,84 +2403,6 @@
         "invalidCurrency": "Folosește un cod de monedă din trei litere, precum USD.",
         "invalidMaximum": "Introdu o sumă mai mare ca 0, precum 500.",
         "duplicateCurrency": "Fiecare monedă poate apărea o singură dată."
-      }
-    },
-    "trackingLinks": {
-      "create": "Creează link",
-      "note": "Pentru rețelele pe care nu le putem conecta încă: Zalo Ads, LINE Ads, Telegram Ads.",
-      "empty": "Încă nu există linkuri de urmărire.",
-      "deleted": "Link șters",
-      "deleteTitle": "Ștergi acest link?",
-      "deleteBody": "Intrările lui de cost se șterg și ele. Clienții deja numărați rămân în raport, fără numele reclamei.",
-      "linkUnavailable": "Această căsuță nu mai poate crea linkul (deconectată sau lipsește pagina, numărul ori numele botului).",
-      "columns": {
-        "ad": "Reclamă",
-        "network": "Rețea",
-        "inbox": "Inbox de primire",
-        "actions": "Acțiuni"
-      },
-      "actions": {
-        "copy": "Copiază linkul",
-        "costs": "Costuri",
-        "viewReport": "Vezi în raportul Ads",
-        "menuAria": "Acțiuni pentru {name}"
-      },
-      "form": {
-        "title": "Creează un link de urmărire",
-        "description": "Lipește linkul în reclamă pentru a vedea din ce reclamă îți scrie fiecare client.",
-        "name": "Numele reclamei",
-        "namePlaceholder": "Banner Zalo ianuarie",
-        "campaign": "Numele campaniei",
-        "network": "Rețea de reclame",
-        "inbox": "Inbox de primire",
-        "inboxPlaceholder": "Alege o căsuță",
-        "noInbox": "Nicio căsuță de mesaje nu poate purta încă un link de urmărire. Conectează mai întâi o căsuță Messenger, Instagram, WhatsApp, Telegram, LINE sau Zalo.",
-        "noTelegramInbox": "Telegram Ads poate trimite doar către un bot Telegram. Conectați mai întâi o căsuță Telegram.",
-        "greeting": "Salut",
-        "greetingHint": "Completat automat în caseta de chat Zalo a clientului când deschide linkul. Cel mult {max} caractere.",
-        "greetingPreview": "Previzualizarea linkului"
-      },
-      "ready": {
-        "title": "Link gata",
-        "paste": "Lipește acest link în reclamă:",
-        "counted": "Clienții care ating linkul și apoi trimit un mesaj sunt numărați pentru această reclamă.",
-        "visibleRef": "Câmpul de mesaj al clientului va afișa \"/ref-…\". Clientul trebuie să îl trimită nemodificat.",
-        "telegramBot": "Telegram Ads trebuie să trimită către un bot Telegram.",
-        "done": "Gata"
-      },
-      "cost": {
-        "title": "Introdu costul",
-        "from": "De la data",
-        "to": "Până la data",
-        "amount": "Sumă",
-        "currency": "Monedă",
-        "hint": "Suma se împarte egal pe zilele alese, cu restul în ultima zi.",
-        "saved": "Cost salvat"
-      },
-      "costs": {
-        "title": "Costuri",
-        "empty": "Niciun cost introdus încă.",
-        "range": "{from} – {to}",
-        "deleted": "Intrare de cost ștearsă",
-        "deleteTitle": "Ștergi această intrare de cost?",
-        "deleteBody": "Costul acestor zile este scos din raport."
-      },
-      "errors": {
-        "channelUnsupported": "Acest canal nu poate purta un link de urmărire.",
-        "nameTaken": "Alt link are deja acest nume.",
-        "limit": "S-a atins limita de linkuri de urmărire.",
-        "invalidDates": "Datele nu sunt valide: data de final nu poate fi înaintea celei de început.",
-        "invalidAmount": "Suma nu este validă.",
-        "overlap": "O intrare de cost acoperă deja unele dintre aceste zile.",
-        "currencyMismatch": "Costul acestui link este în altă monedă. Folosește aceeași monedă.",
-        "generic": "Ceva nu a mers. Încearcă din nou.",
-        "telegramNeedsBot": "Telegram Ads poate trimite doar către un bot Telegram. Alegeți o căsuță Telegram.",
-        "invalidDate": "Introduceți o dată validă.",
-        "greetingNeedsZalo": "Doar un link către o căsuță Zalo are salut."
-      },
-      "edit": {
-        "title": "Editați linkul de urmărire",
-        "saved": "Link salvat"
       }
     },
     "attention": {
@@ -8847,6 +9156,19 @@
         "any": "Orice postare",
         "selected": "Postări specifice",
         "publishedFromPosts": "Doar postările publicate din Postări"
+      },
+      "leadReceived": "Lead primit",
+      "leadReceivedFilters": {
+        "network": "Rețea",
+        "anyNetwork": "Orice rețea",
+        "meta": "Meta",
+        "conversation": "Conversație transformată în lead",
+        "form": "ID formular lead",
+        "anyForm": "Orice formular",
+        "formHint": "Doar lead-urile din acest formular. Lasă gol pentru orice formular.",
+        "adAccount": "ID cont publicitar",
+        "anyAdAccount": "Orice cont publicitar",
+        "adAccountHint": "Doar lead-urile dintr-un anunț al acestui cont. Un anunț al cărui cont nu este încă cunoscut nu corespunde. Se declanșează doar pentru lead-urile asociate unui contact."
       }
     },
     "actions": {
@@ -12363,28 +12685,6 @@
     "targetConnectedHere": "Deja conectat la acest spațiu de lucru",
     "targetConnectedElsewhere": "Deja asociat cu alt spațiu de lucru",
     "targetUnavailable": "Acest cont nu poate fi conectat"
-  },
-  "connectLinkBundlePage": {
-    "title": "Conectează-ți conturile",
-    "description": "Conectează conturile pe care vrei să le folosească {workspace}.",
-    "connect": "Conectează",
-    "connecting": "Se conectează…",
-    "connected": "Conectat",
-    "addAnother": "Adaugă încă unul",
-    "accountsLabel": "Conturi conectate",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram (prin Facebook)",
-    "nothingToConnectTitle": "Nu este nimic de conectat acum",
-    "nothingToConnectDescription": "Niciun canal de pe acest link nu poate fi conectat momentan. Întreabă persoana care ți-a trimis linkul.",
-    "errorBusy": "Prea multe persoane se conectează prin acest link acum. Încearcă din nou peste câteva minute.",
-    "errorRateLimited": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
-    "errorProviderUnavailable": "Acest canal nu mai este oferit pe acest link.",
-    "errorStartAgain": "Încercarea s-a încheiat. Începe din nou.",
-    "errorUnavailable": "Acest link nu mai poate fi folosit. Cere unul nou persoanei care ți l-a trimis.",
-    "errorStartFailed": "Nu am putut începe conectarea. Încearcă din nou sau cere un link nou.",
-    "startAgainTitle": "Începe din nou",
-    "startAgainDescription": "Această pagină este depășită sau încercarea de conectare s-a încheiat. Revino la link pentru a începe din nou.",
-    "startAgainButton": "Începe din nou"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "Include funcțiile AI acceptate. Funcțiile fără apeluri înregistrate nu afișează date.",
     "statusHint": "Acesta este statutul taxei, nu rezultatul sarcinii. O taxă finalizată nu înseamnă că sarcina a reușit.",
     "reportNotes": "Despre acest raport"
+  },
+  "connectLinkBundlePage": {
+    "title": "Conectează-ți conturile",
+    "description": "Conectează conturile pe care vrei să le folosească {workspace}.",
+    "connect": "Conectează",
+    "connecting": "Se conectează…",
+    "connected": "Conectat",
+    "addAnother": "Adaugă încă unul",
+    "accountsLabel": "Conturi conectate",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram (prin Facebook)",
+    "nothingToConnectTitle": "Nu este nimic de conectat acum",
+    "nothingToConnectDescription": "Niciun canal de pe acest link nu poate fi conectat momentan. Întreabă persoana care ți-a trimis linkul.",
+    "errorBusy": "Prea multe persoane se conectează prin acest link acum. Încearcă din nou peste câteva minute.",
+    "errorRateLimited": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
+    "errorProviderUnavailable": "Acest canal nu mai este oferit pe acest link.",
+    "errorStartAgain": "Încercarea s-a încheiat. Începe din nou.",
+    "errorUnavailable": "Acest link nu mai poate fi folosit. Cere unul nou persoanei care ți l-a trimis.",
+    "errorStartFailed": "Nu am putut începe conectarea. Încearcă din nou sau cere un link nou.",
+    "startAgainTitle": "Începe din nou",
+    "startAgainDescription": "Această pagină este depășită sau încercarea de conectare s-a încheiat. Revino la link pentru a începe din nou.",
+    "startAgainButton": "Începe din nou"
   }
 }

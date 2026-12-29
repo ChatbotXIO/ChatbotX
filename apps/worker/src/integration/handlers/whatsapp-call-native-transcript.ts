@@ -1,6 +1,7 @@
 import {
   contactInboxService,
   whatsappCallLifecycleService,
+  whatsappVoipSignalingService,
 } from "@chatbotx.io/business"
 import type { WhatsappCallTranscriptSegments } from "@chatbotx.io/database/partials"
 import { whatsappCallRepository } from "@chatbotx.io/database/repositories"
@@ -124,6 +125,17 @@ export const handleWhatsappCallNativeTranscriptFetch = async (
       "[wa-call-transcript] : call row not found yet; retrying",
     )
     throw new WhatsappCallRowNotReadyError(data.wacid)
+  }
+  // The row was resolved by wacid, which any number's event can name: it must belong to the
+  // number the webhook named, or the event is dropped (permanent, nothing to retry).
+  if (
+    data.phoneNumberId &&
+    !(await whatsappVoipSignalingService.callBelongsToPhoneNumber(
+      call,
+      data.phoneNumberId,
+    ))
+  ) {
+    return
   }
   // See the matching guard in whatsapp-call-native-recording.ts: a job enqueued
   // before its row existed bypassed the worker-level gate.

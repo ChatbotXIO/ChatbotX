@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   finishSending: vi.fn(),
   releaseClaim: vi.fn(),
   markSendAttempted: vi.fn(),
+  findWorkspaceEvent: vi.fn(),
   resolveDeveloperToken: vi.fn(),
   getSetup: vi.fn(),
   buildActionContext: vi.fn(),
@@ -22,6 +23,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     finishSending: mocks.finishSending,
     releaseClaim: mocks.releaseClaim,
     markSendAttempted: mocks.markSendAttempted,
+    findWorkspaceEvent: mocks.findWorkspaceEvent,
   },
 }))
 vi.mock("@chatbotx.io/integration-google-ads", async (importOriginal) => {
@@ -132,6 +134,36 @@ describe("evaluateDeliveryGuards", () => {
         now,
       }),
     ).toEqual({ kind: "skip", status: "skipped_no_account" })
+  })
+
+  test("a lead status signal is never uploaded later than seven days after its stage, a retry included", () => {
+    const eightDaysAgo = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000)
+    const sixDaysAgo = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000)
+    expect(
+      evaluateDeliveryGuards({
+        event: makeEvent({ source: "lead", occurredAt: eightDaysAgo }) as never,
+        setup: makeSetup() as never,
+        now,
+      }),
+    ).toEqual({ kind: "skip", status: "skipped_expired" })
+    expect(
+      evaluateDeliveryGuards({
+        event: makeEvent({ source: "lead", occurredAt: sixDaysAgo }) as never,
+        setup: makeSetup() as never,
+        now,
+      }),
+    ).toBeNull()
+    // Any other source keeps only the click window.
+    expect(
+      evaluateDeliveryGuards({
+        event: makeEvent({
+          source: "order",
+          occurredAt: eightDaysAgo,
+        }) as never,
+        setup: makeSetup() as never,
+        now,
+      }),
+    ).toBeNull()
   })
 
   test("skips when there is no setup at all", () => {
@@ -266,6 +298,50 @@ describe("deliverGoogleAdsConversion", () => {
       attempt: 1,
       workspaceId: "ws-1",
     })
+  })
+
+  test("a conversion of an erased lead ends failed without any request, however it came back to be sent", async () => {
+    mocks.claimForSending.mockResolvedValue(
+      makeEvent({ source: "lead", clickId: "erased-lead", status: "sending" }),
+    )
+
+    await run()
+
+    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(mocks.finishSending).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "failed",
+        error: "The lead was erased before this was sent",
+      }),
+    )
+    expect(mocks.releaseClaim).not.toHaveBeenCalled()
+  })
+
+  test("a lead conversion erased after it was claimed is read again and never uploaded", async () => {
+    mocks.claimForSending.mockResolvedValue(
+      makeEvent({ source: "lead", status: "sending" }),
+    )
+    mocks.findWorkspaceEvent.mockResolvedValue(
+      makeEvent({ source: "lead", clickId: "erased-lead" }),
+    )
+
+    await run()
+
+    expect(mocks.runAction).not.toHaveBeenCalled()
+    expect(mocks.finishSending).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "failed" }),
+    )
+  })
+
+  test("a lead conversion that is still whole is uploaded", async () => {
+    mocks.claimForSending.mockResolvedValue(
+      makeEvent({ source: "lead", status: "sending" }),
+    )
+    mocks.findWorkspaceEvent.mockResolvedValue(makeEvent({ source: "lead" }))
+
+    await run()
+
+    expect(mocks.runAction).toHaveBeenCalledTimes(1)
   })
 
   test("logs only the field path and reason of each fieldWarning and still marks sent", async () => {

@@ -34,6 +34,7 @@ import {
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { distributedLock, withCache } from "@chatbotx.io/redis"
 import { formatInTimeZone } from "date-fns-tz"
+import { adsLeadExportService } from "../ads-lead/export"
 import { AiPlatformError } from "../ai-platform/types"
 import {
   dispatchAuditRecord,
@@ -935,6 +936,19 @@ class WorkspaceService extends BaseService {
       // `transition` used before the `pendingRelease` handshake existed).
       for (const pendingRelease of pendingReleases) {
         await connectionStateService.releasePendingQuota(pendingRelease)
+      }
+
+      // Lead export files hold stored objects (with lead answers) and their keys are only on
+      // the export rows: the objects go first, before the heavy-data drain deletes the rows.
+      const leadExportPurge = await adsLeadExportService.purgeWorkspace({
+        deadlineAt,
+        workspaceId: fencedWorkspace.id,
+      })
+      if (!leadExportPurge.complete) {
+        throw new WorkspacePurgeIncompleteError(
+          fencedWorkspace.id,
+          "AdsLeadExport",
+        )
       }
 
       // Drain high-volume child tables in small self-committing batches before

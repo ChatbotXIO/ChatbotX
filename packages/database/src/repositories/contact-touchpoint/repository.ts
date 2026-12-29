@@ -1,4 +1,5 @@
 import { type DatabaseClient, db, type SQL, sql } from "../../client"
+import { LEGACY_LEAD_NETWORK } from "../../partials/ads-lead"
 import {
   type ContactTouchpointKind,
   contactTouchpointKinds,
@@ -242,23 +243,31 @@ const branchBuilders: Record<ContactTouchpointKind, BranchBuilder> = {
     WHERE ${pollVoteModel.contactId} = ${contactId}
       AND ${pollVoteModel.workspaceId} = ${workspaceId}`,
 
-  // FacebookLeadAdsLead has no workspaceId: the automation scopes it.
+  // Meta lead forms. A lead's workspace is its own, or its automation's while the backfill has
+  // not filled it. A lead of the receipt engine has no automation row: it is grouped by the
+  // automation it matched (no foreign key, the automation may be gone), else by its own id, and
+  // is named after its form. The key stays a bigint.
   leadForm: ({ contactId, workspaceId }) => sql`
     SELECT max(${facebookLeadAdsLeadModel.createdAt}) AS "occurredAt",
-      ${facebookLeadAdsAutomationModel.id} AS "resourceKey",
-      ${facebookLeadAdsAutomationModel.name} AS "resourceName",
+      COALESCE(${facebookLeadAdsLeadModel.automationId}, ${facebookLeadAdsLeadModel.matchedAutomationId}, ${facebookLeadAdsLeadModel.id}) AS "resourceKey",
+      COALESCE(
+        max(${facebookLeadAdsAutomationModel.name}),
+        max(${facebookLeadAdsLeadModel.formName}),
+        'Lead form ' || max(${facebookLeadAdsLeadModel.formId})
+      ) AS "resourceName",
       ${noChannel()},
       ${noInbox()},
       jsonb_build_object(
-        'formName', ${facebookLeadAdsAutomationModel.formName},
+        'formName', COALESCE(max(${facebookLeadAdsAutomationModel.formName}), max(${facebookLeadAdsLeadModel.formName})),
         'leads', count(*)::int
       ) AS "details"
     FROM ${facebookLeadAdsLeadModel}
-    JOIN ${facebookLeadAdsAutomationModel}
+    LEFT JOIN ${facebookLeadAdsAutomationModel}
       ON ${facebookLeadAdsAutomationModel.id} = ${facebookLeadAdsLeadModel.automationId}
-      AND ${facebookLeadAdsAutomationModel.workspaceId} = ${workspaceId}
     WHERE ${facebookLeadAdsLeadModel.contactId} = ${contactId}
-    GROUP BY ${facebookLeadAdsAutomationModel.id}`,
+      AND ${facebookLeadAdsLeadModel.network} = ${LEGACY_LEAD_NETWORK}
+      AND COALESCE(${facebookLeadAdsLeadModel.workspaceId}, ${facebookLeadAdsAutomationModel.workspaceId}) = ${workspaceId}
+    GROUP BY COALESCE(${facebookLeadAdsLeadModel.automationId}, ${facebookLeadAdsLeadModel.matchedAutomationId}, ${facebookLeadAdsLeadModel.id})`,
 
   // Only requests that saved the contact: `processed`, or `completedWithErrors`
   // (the contact was saved but a field or action failed). A skipped or failed

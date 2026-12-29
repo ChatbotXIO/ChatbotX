@@ -7,6 +7,11 @@ const state = vi.hoisted(() => ({
   requestShutdown: vi.fn(),
 }))
 
+vi.mock("@chatbotx.io/business/ads-lead/heartbeat", () => ({
+  adsLeadConsumerName: () => "leadProtocol=2;pid=test",
+  markAdsLeadScannerReady: vi.fn(),
+  startAdsLeadHeartbeat: vi.fn(),
+}))
 vi.mock("bullmq", () => {
   class Queue {}
   return { Queue }

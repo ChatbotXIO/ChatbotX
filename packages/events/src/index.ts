@@ -5,12 +5,14 @@ export type {
   CartItemEventMetadata,
   ChannelOrderCreatedMetadata,
   CommerceEventProduct,
+  LeadReceivedEventMetadata,
   OrderEventMetadata,
   PipelineItemEventMetadata,
   PostCommentEventMetadata,
   ShoppingCartSentMetadata,
   UserAskedAboutProductMetadata,
 } from "./base-emitter"
+export { leadReceivedEventId } from "./base-emitter"
 export * from "./contact-inbox-context"
 export * from "./context"
 export * from "./decision-flow-lineage"

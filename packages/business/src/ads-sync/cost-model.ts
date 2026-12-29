@@ -68,6 +68,17 @@ export const PER_WINDOW_BUDGETS = {
   tiktok: { windowSeconds: 60, credentialOperations: 600 },
 } as const
 
+/**
+ * The pace lead status signals are handed to a network (class `signal`): operations per window
+ * and credential. Uploads are not charged to the read budgets above: Google's upload quota is its
+ * own, so this is a separate counter. Our own pacing ceiling (a product target, not a vendor
+ * figure); the network's answers to a real upload (429, throttling) are handled where it is sent.
+ */
+export const SIGNAL_BUDGET = {
+  windowSeconds: 60,
+  credentialOperations: 120,
+} as const
+
 /** One workspace's share of a credential's windowed budget (fairness; Google keeps its own 10%). */
 export const WORKSPACE_BUDGET_SHARE = 0.25
 

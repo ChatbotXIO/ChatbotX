@@ -101,6 +101,8 @@ describe("AddCondition order", () => {
       // Posts
       "contactCommentedOnPost",
       "contactFirstCommentedOnPost",
+      // Leads
+      "leadReceived",
       // Entry point links
       "contactReferredANewContact",
       "contactReferredExistingContact",
@@ -123,6 +125,7 @@ describe("AddCondition order", () => {
       "fields.sequences.label",
       "fields.ecommerce.label",
       "posts.title",
+      "ads.nav.leads",
       "fields.entryPointLink.label",
     ])
   })

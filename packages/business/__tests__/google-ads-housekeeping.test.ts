@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   touchStranded: vi.fn(),
   finishSending: vi.fn(),
   listStranded: vi.fn(),
+  failErasedLeadEvents: vi.fn(),
   getSetup: vi.fn(),
   buildActionContext: vi.fn(),
   runAction: vi.fn(),
@@ -31,6 +32,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     touchStranded: mocks.touchStranded,
     finishSending: mocks.finishSending,
     listStranded: mocks.listStranded,
+    failErasedLeadEvents: mocks.failErasedLeadEvents,
   },
   integrationGoogleAdsRepository: {
     listSyncTargets: mocks.listSyncTargets,
@@ -744,6 +746,17 @@ describe("sweepStrandedGoogleAdsEvents", () => {
     await sweepStrandedGoogleAdsEvents(NOW)
     expect(mocks.listStranded).toHaveBeenCalledWith(
       expect.objectContaining({ limit: 200 }),
+    )
+  })
+
+  test("ends the conversions of erased leads before it picks the stranded ones", async () => {
+    mocks.listStranded.mockResolvedValue([])
+    await sweep()
+    expect(mocks.failErasedLeadEvents).toHaveBeenCalledWith({
+      staleClaimBefore: new Date(NOW.getTime() - 15 * 60 * 1000),
+    })
+    expect(mocks.failErasedLeadEvents.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.listStranded.mock.invocationCallOrder[0] as number,
     )
   })
 

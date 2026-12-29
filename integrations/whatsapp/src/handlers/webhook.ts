@@ -464,6 +464,26 @@ const dropMismatchedPhoneNumberId = <T extends { phoneNumberId: string }>(
   })
 }
 
+/**
+ * Keeps the items of numbers the route may speak for (all of them when the route does not say).
+ * Asked once per number.
+ */
+const keepOwnedPhoneNumbers = async <T extends { phoneNumberId: string }>(
+  items: T[],
+  ownsPhoneNumber: WhatsappConfig["ownsPhoneNumber"],
+): Promise<T[]> => {
+  if (!ownsPhoneNumber) {
+    return items
+  }
+  const owned = new Map<string, boolean>()
+  for (const { phoneNumberId } of items) {
+    if (!owned.has(phoneNumberId)) {
+      owned.set(phoneNumberId, await ownsPhoneNumber(phoneNumberId))
+    }
+  }
+  return items.filter((item) => owned.get(item.phoneNumberId))
+}
+
 export const extractAutomaticEventPayloads = (
   rawBody: unknown,
 ): AutomaticEventPayload[] => {
@@ -1351,6 +1371,7 @@ const enqueueVoipConnectSignaling = async (
         }
         try {
           await whatsappVoipSignalingService.captureOutboundAnswer({
+            phoneNumberId: payload.phoneNumberId,
             attemptId: event.bizOpaqueCallbackData ?? "",
             wacid: event.wacid,
             sdp: event.session.sdp,
@@ -1424,6 +1445,7 @@ const enqueueNativeCallCapture = async (
       }
       try {
         await whatsappVoipSignalingService.captureNativeRecordingAvailable({
+          phoneNumberId: payload.phoneNumberId,
           wacid: event.wacid,
           audioMediaId: event.audio.mediaId,
           audioUrl: event.audio.url,
@@ -1457,6 +1479,7 @@ const enqueueNativeCallCapture = async (
       }
       try {
         await whatsappVoipSignalingService.captureNativeTranscriptAvailable({
+          phoneNumberId: payload.phoneNumberId,
           wacid: event.wacid,
           documentMediaId: event.document.mediaId,
           documentUrl: event.document.url,
@@ -1762,10 +1785,13 @@ export const webhookHandler = async (
         pinnedPhoneNumberId,
         "automaticEvent",
       )
-      const boundCallEventPayloads = dropMismatchedPhoneNumberId(
-        callEventPayloads,
-        pinnedPhoneNumberId,
-        "callEvent",
+      const boundCallEventPayloads = await keepOwnedPhoneNumbers(
+        dropMismatchedPhoneNumberId(
+          callEventPayloads,
+          pinnedPhoneNumberId,
+          "callEvent",
+        ),
+        props.config.ownsPhoneNumber,
       )
       const boundIdentityChangePayloads = dropMismatchedPhoneNumberId(
         identityChangePayloads,

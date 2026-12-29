@@ -26,6 +26,7 @@ export type ConditionReferenceKind =
   | "pipelineStage"
   | "inbox"
   | "channelPost"
+  | "adsLeadScope"
 
 const PIPELINE_EVENT_TYPES = [
   "pipelineItemCreated",
@@ -111,6 +112,29 @@ const channelPostIdsOf = (row: TriggerConditionRow): string[] => {
     : []
 }
 
+/**
+ * The network form and ad account a `leadReceived` condition pins in `value`. They belong to the
+ * source workspace's connected accounts and never travel in a template, so a row that pins one
+ * has nothing to map to: the install drops it and switches the trigger off, never widens it to
+ * "any lead".
+ */
+const adsLeadScopeIdsOf = (row: TriggerConditionRow): string[] => {
+  if (row.type !== "leadReceived") {
+    return []
+  }
+  const { value } = row
+  if (typeof value !== "object" || value === null) {
+    return []
+  }
+  const { formId, adAccountId } = value as {
+    formId?: unknown
+    adAccountId?: unknown
+  }
+  return [formId, adAccountId].filter(
+    (id): id is string => typeof id === "string" && id !== "",
+  )
+}
+
 const sourceKindOf = (
   row: TriggerConditionRow,
 ): ConditionReferenceKind | null =>
@@ -140,6 +164,9 @@ const referencesOf = (
     if (usable(postId)) {
       references.push({ kind: "channelPost", id: postId })
     }
+  }
+  for (const scopeId of adsLeadScopeIdsOf(row)) {
+    references.push({ kind: "adsLeadScope", id: scopeId })
   }
   return references
 }

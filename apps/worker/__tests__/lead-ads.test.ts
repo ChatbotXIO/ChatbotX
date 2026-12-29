@@ -10,7 +10,6 @@ const {
   mockIncrementLeadsHandled,
   mockClaim,
   mockRelease,
-  mockSetContactId,
   mockSetFormName,
   mockGetLeadgenFormName,
   mockSetRichSystemFieldByKey,
@@ -20,13 +19,18 @@ const {
   mockDetect,
   mockGetLeadAdAttribution,
   mockSetAdAttribution,
+  mockMarkAttemptDone,
+  mockIsAttemptCurrent,
+  mockLinkExistingContact,
+  mockLinkNewContact,
+  mockAcceptReceipt,
+  mockResolveBinding,
 } = vi.hoisted(() => ({
   mockIdentify: vi.fn(),
   mockFindMatching: vi.fn(),
   mockIncrementLeadsHandled: vi.fn(),
   mockClaim: vi.fn(),
   mockRelease: vi.fn(),
-  mockSetContactId: vi.fn(),
   mockSetFormName: vi.fn(),
   mockGetLeadgenFormName: vi.fn(),
   mockSetRichSystemFieldByKey: vi.fn(),
@@ -36,7 +40,15 @@ const {
   mockDetect: vi.fn(),
   mockGetLeadAdAttribution: vi.fn(),
   mockSetAdAttribution: vi.fn(),
+  mockMarkAttemptDone: vi.fn(),
+  mockIsAttemptCurrent: vi.fn(),
+  mockLinkExistingContact: vi.fn(),
+  mockLinkNewContact: vi.fn(),
+  mockAcceptReceipt: vi.fn(),
+  mockResolveBinding: vi.fn(),
 }))
+
+class MockAdsLeadErasedError extends Error {}
 
 const RICH_FIELDS = [
   "phone",
@@ -48,6 +60,7 @@ const RICH_FIELDS = [
 ]
 
 vi.mock("@chatbotx.io/business", () => ({
+  AdsLeadErasedError: MockAdsLeadErasedError,
   isRichSystemContactField: (name: string) => RICH_FIELDS.includes(name),
   contactService: {
     setRichSystemFieldByKey: mockSetRichSystemFieldByKey,
@@ -61,10 +74,17 @@ vi.mock("@chatbotx.io/business", () => ({
   facebookLeadAdsLeadService: {
     claim: mockClaim,
     release: mockRelease,
-    setContactId: mockSetContactId,
     setFormName: mockSetFormName,
     setAdAttribution: mockSetAdAttribution,
+    markAttemptDone: mockMarkAttemptDone,
+    isAttemptCurrent: mockIsAttemptCurrent,
+    touchHeartbeat: vi.fn(),
+    linkExistingContact: mockLinkExistingContact,
+    linkNewContact: mockLinkNewContact,
+    acceptReceipt: mockAcceptReceipt,
+    readRolloutMode: vi.fn().mockResolvedValue("legacy"),
   },
+  webhookRouteService: { resolveBinding: mockResolveBinding },
 }))
 
 vi.mock("@chatbotx.io/integration-messenger/apis/leadgen", () => ({
@@ -88,6 +108,9 @@ vi.mock("../src/lib/logger", () => ({
 }))
 
 const mockLogProviderError = vi.fn()
+vi.mock("@chatbotx.io/business/ads-lead/ingress", () => ({
+  bringReceiptForward: vi.fn(),
+}))
 vi.mock("@chatbotx.io/business/error-log", () => ({
   logProviderError: (...args: unknown[]) => mockLogProviderError(...args),
 }))
@@ -104,6 +127,23 @@ const JOB = {
   leadgenId: "lead-1",
   formId: "form-1",
   adgroupId: "adgroup-1",
+  receiptScope: {
+    workspaceId: "ws-1",
+    integrationId: "int-1",
+    ownerUserId: null,
+    appId: "app-1",
+    routeFamily: "platform",
+    stampedAt: "2026-12-27T00:00:00.000Z",
+  },
+}
+
+/** The Page's binding now: connected through app-1, in a root-tenant workspace. */
+const PAGE_BINDING = {
+  workspaceId: "ws-1",
+  integrationId: "int-1",
+  pageAppId: "app-1",
+  workspaceOwnerId: "owner-1",
+  tenantOwnerId: null,
 }
 
 /**
@@ -138,7 +178,9 @@ function primeResolvers() {
     inbox: INBOX,
     integrationRow: INTEGRATION_ROW,
   })
-  mockClaim.mockResolvedValue({ id: "claim-1" })
+  mockIsAttemptCurrent.mockResolvedValue(true)
+  mockLinkExistingContact.mockResolvedValue(true)
+  mockClaim.mockResolvedValue({ kind: "claimed", id: "claim-1" })
   mockGetLeadAdAttribution.mockResolvedValue({ id: "lead-1" })
   mockSetAdAttribution.mockResolvedValue(undefined)
   mockDetect.mockResolvedValue({
@@ -151,6 +193,7 @@ function primeResolvers() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mockResolveBinding.mockResolvedValue(PAGE_BINDING)
 })
 
 // ---------------------------------------------------------------------------
@@ -181,7 +224,7 @@ describe("processLeadgen", () => {
       id: "auto-1",
       fieldMapping: [],
     })
-    mockClaim.mockResolvedValue(null)
+    mockClaim.mockResolvedValue({ kind: "skipped" })
 
     await processLeadgen(JOB, bullJob())
 
@@ -304,11 +347,15 @@ describe("processLeadgen", () => {
     expect(mockSetValueByKey).toHaveBeenCalledWith(
       expect.objectContaining({ keyword: "12345", value: "1000" }),
     )
-    expect(mockSetContactId).toHaveBeenCalledWith({
-      id: "claim-1",
+    expect(mockLinkExistingContact).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      network: "meta",
+      leadgenId: "lead-1",
       contactId: "contact-1",
+      leadId: "claim-1",
     })
     expect(mockIncrementLeadsHandled).toHaveBeenCalledWith("auto-1")
+    expect(mockMarkAttemptDone).toHaveBeenCalledWith({ id: "claim-1" })
   })
 
   test("a blank mapped phone is ignored, never written as a clear", async () => {
@@ -399,10 +446,12 @@ describe("processLeadgen", () => {
 
     expect(mockClaim).toHaveBeenCalledWith({
       automationId: "auto-1",
+      workspaceId: "ws-1",
       leadgenId: "lead-1",
       formId: "form-1",
       formName: "Summer promo",
       adgroupId: "adgroup-1",
+      route: expect.objectContaining({ pageId: "page-1", formId: "form-1" }),
     })
     expect(mockGetLeadgenFormName).not.toHaveBeenCalled()
     expect(mockSetFormName).not.toHaveBeenCalled()
@@ -571,5 +620,184 @@ describe("processLeadgen", () => {
     )
     expect(mockRelease).not.toHaveBeenCalled()
     expect(mockIncrementLeadsHandled).toHaveBeenCalledWith("auto-1")
+  })
+
+  describe("handover to the receipt engine", () => {
+    const primeLeadWithPsid = () => {
+      primeResolvers()
+      mockFindMatching.mockResolvedValue({ id: "auto-1", fieldMapping: [] })
+      mockGetLead.mockResolvedValue(
+        leadWith([{ name: "inbox_url", values: [INBOX_URL] }]),
+      )
+    }
+
+    test("a delivery without a stamp is stored quarantined and never fetched or claimed", async () => {
+      primeResolvers()
+      mockAcceptReceipt.mockResolvedValue({ stored: true, receiptId: null })
+      const { receiptScope: _omitted, ...unstamped } = JOB
+
+      await processLeadgen(unstamped, bullJob())
+
+      expect(mockAcceptReceipt).toHaveBeenCalledWith(
+        expect.objectContaining({
+          workspaceId: "ws-1",
+          state: "quarantined",
+          onlyInReceiptsMode: false,
+        }),
+      )
+      expect(mockFindMatching).not.toHaveBeenCalled()
+      expect(mockClaim).not.toHaveBeenCalled()
+      expect(mockGetLead).not.toHaveBeenCalled()
+    })
+
+    test("a stamp that no longer matches the Page's binding fails before anything is fetched", async () => {
+      primeResolvers()
+      // The Page was reconnected through another app after the delivery was stamped.
+      mockResolveBinding.mockResolvedValue({
+        ...PAGE_BINDING,
+        pageAppId: "app-2",
+      })
+
+      await expect(processLeadgen(JOB, bullJob())).rejects.toThrow(
+        "lead_receipt_scope_mismatch",
+      )
+
+      expect(mockClaim).not.toHaveBeenCalled()
+      expect(mockGetLead).not.toHaveBeenCalled()
+    })
+
+    test("a lead the claim turned into a receipt is not processed", async () => {
+      primeResolvers()
+      mockFindMatching.mockResolvedValue({ id: "auto-1", fieldMapping: [] })
+      mockClaim.mockResolvedValue({ kind: "receipt" })
+
+      await processLeadgen(JOB, bullJob())
+
+      expect(mockGetLead).not.toHaveBeenCalled()
+      expect(mockDetect).not.toHaveBeenCalled()
+    })
+
+    test("a new contact records its identity inside its creation transaction, then links contact-first", async () => {
+      primeLeadWithPsid()
+      mockDetect.mockImplementation(
+        async (props: {
+          onNewContact: (tx: unknown, c: unknown) => unknown
+        }) => {
+          await props.onNewContact("tx", {
+            contactId: "contact-9",
+            contactInboxId: "ci-9",
+          })
+          return {
+            contact: { id: "contact-9" },
+            contactInbox: { id: "ci-9" },
+            conversation: { id: "conv-9" },
+            isNewContact: true,
+          }
+        },
+      )
+
+      await processLeadgen(JOB, bullJob())
+
+      expect(mockLinkNewContact).toHaveBeenCalledWith(
+        {
+          workspaceId: "ws-1",
+          network: "meta",
+          leadgenId: "lead-1",
+          contactId: "contact-9",
+        },
+        "tx",
+      )
+      expect(mockLinkExistingContact).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        network: "meta",
+        leadgenId: "lead-1",
+        contactId: "contact-9",
+        leadId: "claim-1",
+      })
+    })
+
+    test("an erased lead stops the attempt as handled: no release, no retry, no error log", async () => {
+      primeLeadWithPsid()
+      mockDetect.mockRejectedValue(new MockAdsLeadErasedError())
+
+      await expect(processLeadgen(JOB, bullJob())).resolves.toBeUndefined()
+
+      expect(mockMarkAttemptDone).toHaveBeenCalledWith({ id: "claim-1" })
+      expect(mockRelease).not.toHaveBeenCalled()
+      expect(mockLogProviderError).not.toHaveBeenCalled()
+      expect(mockIncrementLeadsHandled).not.toHaveBeenCalled()
+    })
+
+    test("an existing contact deleted before the link leaves the lead unlinked and handled", async () => {
+      primeLeadWithPsid()
+      mockLinkExistingContact.mockResolvedValue(false)
+
+      await processLeadgen(JOB, bullJob())
+
+      expect(mockMarkAttemptDone).toHaveBeenCalledWith({ id: "claim-1" })
+      expect(mockSetFormName).not.toHaveBeenCalled()
+      expect(mockIncrementLeadsHandled).not.toHaveBeenCalled()
+    })
+
+    test("a superseded attempt stops silently without releasing the row the receipt engine owns", async () => {
+      primeLeadWithPsid()
+      mockIsAttemptCurrent.mockResolvedValue(false)
+
+      await expect(processLeadgen(JOB, bullJob())).resolves.toBeUndefined()
+
+      expect(mockDetect).not.toHaveBeenCalled()
+      expect(mockRelease).not.toHaveBeenCalled()
+      expect(mockLogProviderError).not.toHaveBeenCalled()
+      expect(mockIncrementLeadsHandled).not.toHaveBeenCalled()
+    })
+
+    test("a failure after the receipt engine took the lead over is neither released nor retried", async () => {
+      primeLeadWithPsid()
+      mockDetect.mockRejectedValue(new Error("graph 500"))
+      mockIsAttemptCurrent.mockResolvedValueOnce(true).mockResolvedValue(false)
+
+      await expect(processLeadgen(JOB, bullJob())).resolves.toBeUndefined()
+
+      expect(mockRelease).not.toHaveBeenCalled()
+      expect(mockLogProviderError).not.toHaveBeenCalled()
+    })
+
+    test("a supersede between link and mapping stops before the counter", async () => {
+      primeLeadWithPsid()
+      mockFindMatching.mockResolvedValue({
+        id: "auto-1",
+        fieldMapping: [
+          { key: "email", label: "Email", type: "", target: "email" },
+        ],
+      })
+      mockGetLead.mockResolvedValue(
+        leadWith([
+          { name: "inbox_url", values: [INBOX_URL] },
+          { name: "email", values: ["a@b.com"] },
+        ]),
+      )
+      // Current for the first two checks (before and after the contact), then superseded.
+      mockIsAttemptCurrent
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(true)
+        .mockResolvedValue(false)
+
+      await processLeadgen(JOB, bullJob())
+
+      expect(mockSetRichSystemFieldByKey).not.toHaveBeenCalled()
+      expect(mockIncrementLeadsHandled).not.toHaveBeenCalled()
+      expect(mockRelease).not.toHaveBeenCalled()
+    })
+
+    test("a lead without a PSID is handled, not released", async () => {
+      primeResolvers()
+      mockFindMatching.mockResolvedValue({ id: "auto-1", fieldMapping: [] })
+      mockGetLead.mockResolvedValue(leadWith([]))
+
+      await processLeadgen(JOB, bullJob())
+
+      expect(mockMarkAttemptDone).toHaveBeenCalledWith({ id: "claim-1" })
+      expect(mockRelease).not.toHaveBeenCalled()
+    })
   })
 })

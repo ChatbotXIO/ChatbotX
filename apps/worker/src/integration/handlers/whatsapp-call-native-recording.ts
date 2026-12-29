@@ -2,6 +2,7 @@ import {
   callRecordingService,
   DEFAULT_RECORDING_CONTENT_TYPE,
   isAllowedRecordingContentType,
+  whatsappVoipSignalingService,
 } from "@chatbotx.io/business"
 import { whatsappCallRepository } from "@chatbotx.io/database/repositories"
 import { setWebhookExecutionContext } from "@chatbotx.io/events"
@@ -60,6 +61,17 @@ export const handleWhatsappCallNativeRecordingFetch = async (
       "[wa-call-recording] call row not found yet; retrying",
     )
     throw new WhatsappCallRowNotReadyError(data.wacid)
+  }
+  // The row was resolved by wacid, which any number's event can name: it must belong to the
+  // number the webhook named, or the event is dropped (permanent, nothing to retry).
+  if (
+    data.phoneNumberId &&
+    !(await whatsappVoipSignalingService.callBelongsToPhoneNumber(
+      call,
+      data.phoneNumberId,
+    ))
+  ) {
+    return
   }
   // A job enqueued before its row existed carries no workspaceId, so the
   // worker-level blocked-owner gate couldn't resolve it - apply it here now

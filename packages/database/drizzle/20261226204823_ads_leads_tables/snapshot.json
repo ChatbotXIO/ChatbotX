@@ -1,0 +1,3247 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e52206ab-cf54-46d2-9b40-88139c848527",
+  "prevIds": [
+    "2770fdbd-402b-4bc1-a529-f07c01b46639"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadErasure"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadErasure",
+        "n|tbl|public.AdsLeadErasure",
+        "e|tbl|public.AdsLeadErasure",
+        "n|rel|public.AdsLeadErasure",
+        "n|type|public.AdsLeadErasure",
+        "n|rel|public.AdsLeadErasure_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadEvent"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadEvent",
+        "n|tbl|public.AdsLeadEvent",
+        "e|tbl|public.AdsLeadEvent",
+        "n|rel|public.AdsLeadEvent",
+        "n|type|public.AdsLeadEvent",
+        "n|rel|public.AdsLeadEvent_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadExport"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadExport",
+        "n|tbl|public.AdsLeadExport",
+        "e|tbl|public.AdsLeadExport",
+        "n|rel|public.AdsLeadExport",
+        "n|type|public.AdsLeadExport",
+        "n|rel|public.AdsLeadExport_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadIdentity"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadIdentity",
+        "n|tbl|public.AdsLeadIdentity",
+        "e|tbl|public.AdsLeadIdentity",
+        "n|rel|public.AdsLeadIdentity",
+        "n|type|public.AdsLeadIdentity",
+        "n|rel|public.AdsLeadIdentity_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadMappingOp"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadMappingOp",
+        "n|tbl|public.AdsLeadMappingOp",
+        "e|tbl|public.AdsLeadMappingOp",
+        "n|rel|public.AdsLeadMappingOp",
+        "n|type|public.AdsLeadMappingOp",
+        "n|rel|public.AdsLeadMappingOp_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadRequest"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadRequest",
+        "n|tbl|public.AdsLeadRequest",
+        "e|tbl|public.AdsLeadRequest",
+        "n|rel|public.AdsLeadRequest",
+        "n|type|public.AdsLeadRequest",
+        "n|rel|public.AdsLeadRequest_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadRollout"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadRollout",
+        "n|tbl|public.AdsLeadRollout",
+        "e|tbl|public.AdsLeadRollout",
+        "n|rel|public.AdsLeadRollout",
+        "n|type|public.AdsLeadRollout",
+        "n|rel|public.AdsLeadRollout_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadRolloutNode"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadRolloutNode",
+        "n|tbl|public.AdsLeadRolloutNode",
+        "e|tbl|public.AdsLeadRolloutNode",
+        "n|rel|public.AdsLeadRolloutNode",
+        "n|type|public.AdsLeadRolloutNode",
+        "n|rel|public.AdsLeadRolloutNode_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadStatusChange"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadStatusChange",
+        "n|tbl|public.AdsLeadStatusChange",
+        "e|tbl|public.AdsLeadStatusChange",
+        "n|rel|public.AdsLeadStatusChange",
+        "n|type|public.AdsLeadStatusChange",
+        "n|rel|public.AdsLeadStatusChange_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadSyncState"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadSyncState",
+        "n|tbl|public.AdsLeadSyncState",
+        "e|tbl|public.AdsLeadSyncState",
+        "n|rel|public.AdsLeadSyncState",
+        "n|type|public.AdsLeadSyncState",
+        "n|rel|public.AdsLeadSyncState_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadTestIntent"
+      ],
+      "writes": [
+        "s|tbl|public.AdsLeadTestIntent",
+        "n|tbl|public.AdsLeadTestIntent",
+        "e|tbl|public.AdsLeadTestIntent",
+        "n|rel|public.AdsLeadTestIntent",
+        "n|type|public.AdsLeadTestIntent",
+        "n|rel|public.AdsLeadTestIntent_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadEvent",
+        "AdsLeadEvent_leadId_kind_version_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadEvent_leadId_kind_version_key",
+        "n|idx|public.AdsLeadEvent_leadId_kind_version_key",
+        "e|idx|public.AdsLeadEvent_leadId_kind_version_key",
+        "n|rel|public.AdsLeadEvent_leadId_kind_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadEvent",
+        "n|sch|public",
+        "n|col|public.AdsLeadEvent.leadId",
+        "n|col|public.AdsLeadEvent.kind",
+        "n|col|public.AdsLeadEvent.version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadEvent",
+        "AdsLeadEvent_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadEvent_workspaceId_idx",
+        "n|idx|public.AdsLeadEvent_workspaceId_idx",
+        "e|idx|public.AdsLeadEvent_workspaceId_idx",
+        "n|rel|public.AdsLeadEvent_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadEvent",
+        "n|sch|public",
+        "n|col|public.AdsLeadEvent.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadEvent",
+        "AdsLeadEvent_undispatched_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadEvent_undispatched_idx",
+        "n|idx|public.AdsLeadEvent_undispatched_idx",
+        "e|idx|public.AdsLeadEvent_undispatched_idx",
+        "n|rel|public.AdsLeadEvent_undispatched_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadEvent",
+        "n|sch|public",
+        "n|col|public.AdsLeadEvent.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadExport",
+        "AdsLeadExport_workspaceId_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadExport_workspaceId_createdAt_idx",
+        "n|idx|public.AdsLeadExport_workspaceId_createdAt_idx",
+        "e|idx|public.AdsLeadExport_workspaceId_createdAt_idx",
+        "n|rel|public.AdsLeadExport_workspaceId_createdAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadExport",
+        "n|sch|public",
+        "n|col|public.AdsLeadExport.workspaceId",
+        "n|col|public.AdsLeadExport.createdAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadIdentity",
+        "AdsLeadIdentity_contactId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadIdentity_contactId_idx",
+        "n|idx|public.AdsLeadIdentity_contactId_idx",
+        "e|idx|public.AdsLeadIdentity_contactId_idx",
+        "n|rel|public.AdsLeadIdentity_contactId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadIdentity",
+        "n|sch|public",
+        "n|col|public.AdsLeadIdentity.contactId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadMappingOp",
+        "AdsLeadMappingOp_leadId_fieldKey_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadMappingOp_leadId_fieldKey_key",
+        "n|idx|public.AdsLeadMappingOp_leadId_fieldKey_key",
+        "e|idx|public.AdsLeadMappingOp_leadId_fieldKey_key",
+        "n|rel|public.AdsLeadMappingOp_leadId_fieldKey_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadMappingOp",
+        "n|sch|public",
+        "n|col|public.AdsLeadMappingOp.leadId",
+        "n|col|public.AdsLeadMappingOp.fieldKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadMappingOp",
+        "AdsLeadMappingOp_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadMappingOp_workspaceId_idx",
+        "n|idx|public.AdsLeadMappingOp_workspaceId_idx",
+        "e|idx|public.AdsLeadMappingOp_workspaceId_idx",
+        "n|rel|public.AdsLeadMappingOp_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadMappingOp",
+        "n|sch|public",
+        "n|col|public.AdsLeadMappingOp.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadRequest",
+        "AdsLeadRequest_workspaceId_actor_procedure_key_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadRequest_workspaceId_actor_procedure_key_key",
+        "n|idx|public.AdsLeadRequest_workspaceId_actor_procedure_key_key",
+        "e|idx|public.AdsLeadRequest_workspaceId_actor_procedure_key_key",
+        "n|rel|public.AdsLeadRequest_workspaceId_actor_procedure_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadRequest",
+        "n|sch|public",
+        "n|col|public.AdsLeadRequest.workspaceId",
+        "n|col|public.AdsLeadRequest.actorScope",
+        "n|col|public.AdsLeadRequest.procedure",
+        "n|col|public.AdsLeadRequest.idempotencyKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadRolloutNode",
+        "AdsLeadRolloutNode_lastSeen_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadRolloutNode_lastSeen_idx",
+        "n|idx|public.AdsLeadRolloutNode_lastSeen_idx",
+        "e|idx|public.AdsLeadRolloutNode_lastSeen_idx",
+        "n|rel|public.AdsLeadRolloutNode_lastSeen_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadRolloutNode",
+        "n|sch|public",
+        "n|col|public.AdsLeadRolloutNode.lastSeen"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadStatusChange",
+        "AdsLeadStatusChange_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadStatusChange_workspaceId_idx",
+        "n|idx|public.AdsLeadStatusChange_workspaceId_idx",
+        "e|idx|public.AdsLeadStatusChange_workspaceId_idx",
+        "n|rel|public.AdsLeadStatusChange_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadStatusChange",
+        "n|sch|public",
+        "n|col|public.AdsLeadStatusChange.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadStatusChange",
+        "AdsLeadStatusChange_leadId_version_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadStatusChange_leadId_version_idx",
+        "n|idx|public.AdsLeadStatusChange_leadId_version_idx",
+        "e|idx|public.AdsLeadStatusChange_leadId_version_idx",
+        "n|rel|public.AdsLeadStatusChange_leadId_version_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadStatusChange",
+        "n|sch|public",
+        "n|col|public.AdsLeadStatusChange.leadId",
+        "n|col|public.AdsLeadStatusChange.version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadSyncState",
+        "AdsLeadSyncState_workspaceId_scope_form_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadSyncState_workspaceId_scope_form_key",
+        "n|idx|public.AdsLeadSyncState_workspaceId_scope_form_key",
+        "e|idx|public.AdsLeadSyncState_workspaceId_scope_form_key",
+        "n|rel|public.AdsLeadSyncState_workspaceId_scope_form_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadSyncState",
+        "n|sch|public",
+        "n|col|public.AdsLeadSyncState.workspaceId",
+        "n|col|public.AdsLeadSyncState.network",
+        "n|col|public.AdsLeadSyncState.scopeKey",
+        "n|col|public.AdsLeadSyncState.formKey"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadTestIntent",
+        "AdsLeadTestIntent_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadTestIntent_workspaceId_idx",
+        "n|idx|public.AdsLeadTestIntent_workspaceId_idx",
+        "e|idx|public.AdsLeadTestIntent_workspaceId_idx",
+        "n|rel|public.AdsLeadTestIntent_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadTestIntent",
+        "n|sch|public",
+        "n|col|public.AdsLeadTestIntent.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "AdsLeadTestIntent",
+        "AdsLeadTestIntent_workspaceId_network_leadgenId_key"
+      ],
+      "writes": [
+        "s|idx|public.AdsLeadTestIntent_workspaceId_network_leadgenId_key",
+        "n|idx|public.AdsLeadTestIntent_workspaceId_network_leadgenId_key",
+        "e|idx|public.AdsLeadTestIntent_workspaceId_network_leadgenId_key",
+        "n|rel|public.AdsLeadTestIntent_workspaceId_network_leadgenId_key"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadTestIntent",
+        "n|sch|public",
+        "n|col|public.AdsLeadTestIntent.workspaceId",
+        "n|col|public.AdsLeadTestIntent.network",
+        "n|col|public.AdsLeadTestIntent.leadgenId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadEvent"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadEvent.AdsLeadEvent_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadEvent.AdsLeadEvent_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadEvent.AdsLeadEvent_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadEvent.AdsLeadEvent_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadEvent",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadEvent.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadEvent"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadEvent.AdsLeadEvent_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|fk|public.AdsLeadEvent.AdsLeadEvent_leadId_FacebookLeadAdsLead_id_fkey",
+        "e|fk|public.AdsLeadEvent.AdsLeadEvent_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|con|public.AdsLeadEvent.AdsLeadEvent_leadId_FacebookLeadAdsLead_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadEvent",
+        "n|sch|public",
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.AdsLeadEvent.leadId",
+        "n|col|public.FacebookLeadAdsLead.id",
+        "e|uniqueness|public.FacebookLeadAdsLead.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadExport"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadExport.AdsLeadExport_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadExport.AdsLeadExport_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadExport.AdsLeadExport_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadExport.AdsLeadExport_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadExport",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadExport.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadMappingOp"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadMappingOp.AdsLeadMappingOp_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadMappingOp",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadMappingOp.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadMappingOp"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_leadId_FacebookLeadAdsLead_id_fkey",
+        "e|fk|public.AdsLeadMappingOp.AdsLeadMappingOp_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|con|public.AdsLeadMappingOp.AdsLeadMappingOp_leadId_FacebookLeadAdsLead_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadMappingOp",
+        "n|sch|public",
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.AdsLeadMappingOp.leadId",
+        "n|col|public.FacebookLeadAdsLead.id",
+        "e|uniqueness|public.FacebookLeadAdsLead.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadRequest"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadRequest.AdsLeadRequest_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadRequest.AdsLeadRequest_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadRequest.AdsLeadRequest_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadRequest.AdsLeadRequest_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadRequest",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadRequest.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadStatusChange"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadStatusChange.AdsLeadStatusChange_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadStatusChange",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadStatusChange.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadStatusChange"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_leadId_FacebookLeadAdsLead_id_fkey",
+        "e|fk|public.AdsLeadStatusChange.AdsLeadStatusChange_leadId_FacebookLeadAdsLead_id_fkey",
+        "n|con|public.AdsLeadStatusChange.AdsLeadStatusChange_leadId_FacebookLeadAdsLead_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadStatusChange",
+        "n|sch|public",
+        "n|tbl|public.FacebookLeadAdsLead",
+        "n|sch|public",
+        "n|col|public.AdsLeadStatusChange.leadId",
+        "n|col|public.FacebookLeadAdsLead.id",
+        "e|uniqueness|public.FacebookLeadAdsLead.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadSyncState"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadSyncState.AdsLeadSyncState_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadSyncState.AdsLeadSyncState_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadSyncState.AdsLeadSyncState_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadSyncState.AdsLeadSyncState_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadSyncState",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadSyncState.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "AdsLeadTestIntent"
+      ],
+      "writes": [
+        "s|fk|public.AdsLeadTestIntent.AdsLeadTestIntent_workspaceId_Workspace_id_fkey",
+        "n|fk|public.AdsLeadTestIntent.AdsLeadTestIntent_workspaceId_Workspace_id_fkey",
+        "e|fk|public.AdsLeadTestIntent.AdsLeadTestIntent_workspaceId_Workspace_id_fkey",
+        "n|con|public.AdsLeadTestIntent.AdsLeadTestIntent_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.AdsLeadTestIntent",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.AdsLeadTestIntent.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadErasure",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadEvent",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadExport",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadIdentity",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadMappingOp",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadRequest",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadRollout",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadRolloutNode",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadStatusChange",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadSyncState",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "AdsLeadTestIntent",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadErasure",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadErasure",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadErasure",
+        "name": "leadgenId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadErasure",
+        "name": "erasedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "leadId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "dispatchedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "requestedByUserId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'queued'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "filterShape",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "snapshotAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "storageKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "rowCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "expiresAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "invalidatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "failureReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "leadgenId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "contactId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "firstSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "leadId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "fieldKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "appliedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "actorScope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "procedure",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "idempotencyKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "inputFingerprint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "leadId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "result",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'legacy'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "quietUntil",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "hold",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "holdReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "everEnabledAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "firstProtocol1At",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "capabilities",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{\"receiptAcceptance\":1,\"processing\":1,\"maintenance\":1}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "backfillCursor",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "backfillLeaseUntil",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "backfillToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "backfillDoneAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "identityBackfillDoneAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "nodeId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "protocol",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "build",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "processId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "scannerReady",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "lastSeen",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "leadId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "fromStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "toStatus",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "via",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "actorUserId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "scopeKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "formKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "coverageWatermark",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "lastSeenAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "lastFailureAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "failureReason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "cooldownUntil",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "leaseUntil",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "leaseToken",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "network",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "formKey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "leadgenId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "createdByUserId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "resolvedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_leadId_kind_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "leadId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_undispatched_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"dispatchedAt\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "AdsLeadExport_workspaceId_createdAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "createdAt",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "AdsLeadIdentity_contactId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "contactId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "AdsLeadMappingOp_leadId_fieldKey_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "leadId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "fieldKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "AdsLeadMappingOp_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "AdsLeadRequest_workspaceId_actor_procedure_key_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "actorScope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "procedure",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "idempotencyKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "AdsLeadRolloutNode_lastSeen_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lastSeen",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "AdsLeadStatusChange_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "AdsLeadStatusChange_leadId_version_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "leadId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "AdsLeadSyncState_workspaceId_scope_form_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scopeKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "formKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "AdsLeadTestIntent_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "AdsLeadTestIntent_workspaceId_network_leadgenId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "network",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "leadgenId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"leadgenId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_leadId_FacebookLeadAdsLead_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "leadId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "FacebookLeadAdsLead",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "AdsLeadExport_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "AdsLeadMappingOp_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "AdsLeadMappingOp_leadId_FacebookLeadAdsLead_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "leadId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "FacebookLeadAdsLead",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "AdsLeadRequest_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "AdsLeadStatusChange_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "AdsLeadStatusChange_leadId_FacebookLeadAdsLead_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "leadId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "FacebookLeadAdsLead",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "AdsLeadSyncState_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "AdsLeadTestIntent_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadErasure",
+        "name": "AdsLeadErasure_pkey",
+        "columns": [
+          "workspaceId",
+          "network",
+          "leadgenId"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadIdentity",
+        "name": "AdsLeadIdentity_pkey",
+        "columns": [
+          "workspaceId",
+          "network",
+          "leadgenId",
+          "contactId"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadEvent",
+        "name": "AdsLeadEvent_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadExport",
+        "name": "AdsLeadExport_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadMappingOp",
+        "name": "AdsLeadMappingOp_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRequest",
+        "name": "AdsLeadRequest_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "AdsLeadRollout_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRolloutNode",
+        "name": "AdsLeadRolloutNode_pkey",
+        "columns": [
+          "nodeId"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadStatusChange",
+        "name": "AdsLeadStatusChange_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadSyncState",
+        "name": "AdsLeadSyncState_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadTestIntent",
+        "name": "AdsLeadTestIntent_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsLeadRollout",
+        "name": "AdsLeadRollout_singleton_check",
+        "value": "\"id\" = 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

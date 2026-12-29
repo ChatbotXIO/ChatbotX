@@ -1,4 +1,7 @@
-import { whatsappCallRepository } from "@chatbotx.io/database/repositories"
+import {
+  integrationWhatsappRepository,
+  whatsappCallRepository,
+} from "@chatbotx.io/database/repositories"
 import { casStore } from "@chatbotx.io/redis"
 import {
   enqueueIntegrationJob,
@@ -54,6 +57,8 @@ export type StoreOutboundAnswerInput = {
  * absent and rely on the wacid fallback in captureOutboundAnswer.
  */
 export type CaptureOutboundAnswerInput = {
+  /** The number the webhook named; the call row must belong to its integration. */
+  phoneNumberId: string
   attemptId: string
   wacid: string
   sdp: string
@@ -64,6 +69,8 @@ export type CaptureOutboundAnswerInput = {
  * Identifiers/URL only, never the audio bytes.
  */
 export type CaptureNativeRecordingAvailableInput = {
+  /** The number the webhook named; the call row must belong to its integration. */
+  phoneNumberId: string
   wacid: string
   /** Graph Media API id for the recording audio. */
   audioMediaId: string
@@ -78,6 +85,8 @@ export type CaptureNativeRecordingAvailableInput = {
  * Identifiers/URL only, never the transcript bytes.
  */
 export type CaptureNativeTranscriptAvailableInput = {
+  /** The number the webhook named; the call row must belong to its integration. */
+  phoneNumberId: string
   wacid: string
   /** Graph Media API id for the transcript document. */
   documentMediaId: string
@@ -100,6 +109,28 @@ export type EnqueueOutboundDialExpiryInput = {
  * call-control state machine) to keep webhook entry points small and testable.
  */
 class WhatsappVoipSignalingService {
+  /**
+   * Whether a call row belongs to the integration of the number a webhook named. A route that
+   * owns number A may send an event that names A but carries another tenant's wacid or
+   * attempt id; the row it resolves must be A's own, or the event is dropped.
+   */
+  async callBelongsToPhoneNumber(
+    call: { id: string; inboxId: string },
+    phoneNumberId: string,
+  ): Promise<boolean> {
+    const belongs = await integrationWhatsappRepository.isPhoneNumberOfInbox(
+      call.inboxId,
+      phoneNumberId,
+    )
+    if (!belongs) {
+      logger.warn(
+        { whatsappCallId: call.id, phoneNumberId },
+        "Whatsapp call event dropped: the call does not belong to the number it names",
+      )
+    }
+    return belongs
+  }
+
   /**
    * Immutable first-seen SDP offer store: SET NX PX=(deadlineAt-now), so a
    * redelivered connect webhook can't overwrite the offer or extend its TTL.
@@ -272,6 +303,9 @@ class WhatsappVoipSignalingService {
       )
       return
     }
+    if (!(await this.callBelongsToPhoneNumber(resolved, input.phoneNumberId))) {
+      return
+    }
 
     // The row's own attemptId (minted at dial time, echoed to Meta) is
     // authoritative over the caller's input, which may be "" on the wacid-
@@ -347,6 +381,12 @@ class WhatsappVoipSignalingService {
     input: CaptureNativeRecordingAvailableInput,
   ): Promise<void> {
     const row = await whatsappCallRepository.findByWacid(input.wacid)
+    if (
+      row &&
+      !(await this.callBelongsToPhoneNumber(row, input.phoneNumberId))
+    ) {
+      return
+    }
     if (row) {
       logger.info(
         {
@@ -374,12 +414,18 @@ class WhatsappVoipSignalingService {
             ? {}
             : { whatsappCallId: row.id, workspaceId: row.workspaceId }),
           wacid: input.wacid,
+          phoneNumberId: input.phoneNumberId,
           audioMediaId: input.audioMediaId,
           audioUrl: input.audioUrl,
           mimeType: input.mimeType,
         },
       },
-      { jobId: whatsappCallNativeRecordingFetchJobId(input.wacid) },
+      {
+        jobId: whatsappCallNativeRecordingFetchJobId(
+          input.wacid,
+          input.phoneNumberId,
+        ),
+      },
     )
   }
 
@@ -393,6 +439,12 @@ class WhatsappVoipSignalingService {
     input: CaptureNativeTranscriptAvailableInput,
   ): Promise<void> {
     const row = await whatsappCallRepository.findByWacid(input.wacid)
+    if (
+      row &&
+      !(await this.callBelongsToPhoneNumber(row, input.phoneNumberId))
+    ) {
+      return
+    }
     if (!row) {
       // Never drop the event for a not-yet-created row — enqueue anyway; the
       // fetch job resolves by wacid with bounded retry/backoff.
@@ -410,11 +462,17 @@ class WhatsappVoipSignalingService {
             ? {}
             : { whatsappCallId: row.id, workspaceId: row.workspaceId }),
           wacid: input.wacid,
+          phoneNumberId: input.phoneNumberId,
           documentMediaId: input.documentMediaId,
           documentUrl: input.documentUrl,
         },
       },
-      { jobId: whatsappCallNativeTranscriptFetchJobId(input.wacid) },
+      {
+        jobId: whatsappCallNativeTranscriptFetchJobId(
+          input.wacid,
+          input.phoneNumberId,
+        ),
+      },
     )
   }
 

@@ -36,6 +36,12 @@ export type WhatsappConfig = BaseConfig & {
    * endpoint can only ever deliver events for its own number.
    */
   phoneNumberId?: string
+  /**
+   * Set by the platform and credential routes: whether the route may speak for a phone number.
+   * Call signaling and recording capture act on a number through services rather than the
+   * queue, so call events for a number it does not own are dropped before they run.
+   */
+  ownsPhoneNumber?: (phoneNumberId: string) => Promise<boolean>
 }
 
 export type WhatsappAuthValue = BusinessWhatsappAuthValue

@@ -21,6 +21,7 @@ import {
   WORKSPACE_ANALYTICS_HYPERTABLES,
   workspacePurgeRepository,
 } from "@chatbotx.io/database/repositories"
+import { adsLeadBackfillRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import {
   coexistSyncRunModel,
   integrationInstagramModel,
@@ -380,6 +381,11 @@ class WorkspaceLifecycleService extends BaseService {
     })
 
     for (const table of HEAVY_WORKSPACE_TABLES) {
+      if (table === "FacebookLeadAdsLead") {
+        // First, so a row the backfill fills meanwhile (it only ever moves NULL to a
+        // workspace) is drained by the workspace pass below.
+        totalDeleted += await this.deleteLeadsWithoutWorkspace(props)
+      }
       const batchSize = HEAVY_PURGE_BATCH_SIZES[table] ?? defaultBatchSize
       totalDeleted += await drainInBatches({
         afterBatch: async () => await pause(INTER_CHUNK_DELAY_MS),
@@ -456,6 +462,42 @@ class WorkspaceLifecycleService extends BaseService {
     }
 
     return totalDeleted
+  }
+
+  /**
+   * Lead rows older than the `workspaceId` column are reached through the workspace's
+   * automations until the backfill has filled every row; a finished backfill ends this step.
+   */
+  private async deleteLeadsWithoutWorkspace(props: {
+    deadlineAt: number
+    workspaceId: string
+  }): Promise<number> {
+    const table = "FacebookLeadAdsLead"
+    if (await adsLeadBackfillRepository.isDone()) {
+      return 0
+    }
+    const deleted = await drainInBatches({
+      afterBatch: async () => await pause(INTER_CHUNK_DELAY_MS),
+      batchSize: HEAVY_PURGE_BATCH_SIZE,
+      deadlineAt: props.deadlineAt,
+      maxBatches: HEAVY_PURGE_MAX_BATCHES_PER_TABLE,
+      runBatch: async (tx) => ({
+        count: await workspacePurgeRepository.deleteLeadsWithoutWorkspaceBatch(
+          props.workspaceId,
+          HEAVY_PURGE_BATCH_SIZE,
+          tx,
+        ),
+        value: undefined,
+      }),
+      table,
+      workspaceId: props.workspaceId,
+    })
+    if (
+      await workspacePurgeRepository.hasLeadsWithoutWorkspace(props.workspaceId)
+    ) {
+      throw new WorkspacePurgeIncompleteError(props.workspaceId, table)
+    }
+    return deleted
   }
 
   private async deleteWorkspaceAnalyticsRows(

@@ -46,6 +46,8 @@ let sequence = 0
 const newId = (): string =>
   String(BigInt(Date.now()) * 1_000_000n + BigInt(++sequence))
 
+const BIGINT_KEY = /^\d+$/
+
 const at = (isoSeconds: string): Date => new Date(`${isoSeconds}Z`)
 
 describe.skipIf(!databaseUrl)("contact touchpoint repository", async () => {
@@ -916,6 +918,202 @@ describe.skipIf(!databaseUrl)("contact touchpoint repository", async () => {
     expect(first[0].resourceKey).toBe(other)
     expect(first[0].occurredAtKey).toBe("2026-11-01T00:00:00.123457Z")
     expect(second.map((row) => row.resourceKey)).toEqual([link])
+  })
+
+  describe("lead forms of the lead engine", () => {
+    const seedAutomation = async (
+      workspaceId: string,
+      name: string,
+      formName: string | null,
+    ) => {
+      const id = newId()
+      await insert("FacebookLeadAdsAutomation", {
+        id,
+        name,
+        workspaceId,
+        pageId: "p",
+        formId: `f-${id}`,
+        formName,
+      })
+      return id
+    }
+
+    const seedLead = async (input: {
+      automationId?: string | null
+      matchedAutomationId?: string | null
+      workspaceId?: string | null
+      network?: string
+      at: string
+      formName?: string | null
+      formId?: string | null
+      state?: string
+    }): Promise<string> => {
+      const id = newId()
+      await insert("FacebookLeadAdsLead", {
+        id,
+        automationId: input.automationId ?? null,
+        matchedAutomationId: input.matchedAutomationId ?? null,
+        workspaceId: input.workspaceId ?? null,
+        network: input.network ?? "meta",
+        leadgenId: `lead-${id}`,
+        contactId: world.contactId,
+        formName: input.formName ?? null,
+        formId: input.formId ?? null,
+        state: input.state ?? "legacy",
+        createdAt: at(input.at),
+      })
+      return id
+    }
+
+    test("a history lead with no workspace of its own reads like one that has it", async () => {
+      const automation = await seedAutomation(
+        world.workspaceId,
+        "Named",
+        "Form A",
+      )
+      // Only this session skips the guard trigger (a row of the shape history has).
+      await client.query("SET session_replication_role = replica")
+      try {
+        await seedLead({ automationId: automation, at: "2026-08-01T00:00:00" })
+      } finally {
+        await client.query("SET session_replication_role = origin")
+      }
+      const without = await byKind("leadForm")
+      await client.query(
+        `UPDATE "FacebookLeadAdsLead" SET "workspaceId" = $1 WHERE "automationId" = $2`,
+        [world.workspaceId, automation],
+      )
+      const withWorkspace = await byKind("leadForm")
+
+      expect(without).toEqual(withWorkspace)
+      expect(withWorkspace).toHaveLength(1)
+      expect(withWorkspace[0]).toMatchObject({
+        resourceKey: automation,
+        resourceName: "Named",
+        details: { formName: "Form A", leads: 1 },
+      })
+    })
+
+    test("a lead of the receipt engine is grouped by the automation it matched, even when that automation is gone", async () => {
+      const automation = await seedAutomation(
+        world.workspaceId,
+        "Matched",
+        "Form M",
+      )
+      await seedLead({
+        matchedAutomationId: automation,
+        workspaceId: world.workspaceId,
+        at: "2026-08-02T00:00:00",
+        formName: "Form M",
+        state: "ready",
+      })
+      await client.query(
+        `DELETE FROM "FacebookLeadAdsAutomation" WHERE id = $1`,
+        [automation],
+      )
+      await seedLead({
+        matchedAutomationId: automation,
+        workspaceId: world.workspaceId,
+        at: "2026-08-03T00:00:00",
+        formName: "Form M",
+        state: "ready",
+      })
+
+      const rows = await byKind("leadForm")
+
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatchObject({
+        resourceKey: automation,
+        resourceName: "Form M",
+        details: { formName: "Form M", leads: 2 },
+      })
+      expect(rows[0].occurredAt).toEqual(at("2026-08-03T00:00:00"))
+    })
+
+    test("a lead with no automation and no match is its own entry, named after its form or, failing that, its form id", async () => {
+      const named = await seedLead({
+        workspaceId: world.workspaceId,
+        at: "2026-08-04T00:00:00",
+        formName: "Open day",
+        formId: "111",
+        state: "ready",
+      })
+      const unnamed = await seedLead({
+        workspaceId: world.workspaceId,
+        at: "2026-08-05T00:00:00",
+        formId: "222",
+        state: "ready",
+      })
+
+      const rows = await byKind("leadForm")
+
+      expect(rows.map((row) => [row.resourceKey, row.resourceName])).toEqual([
+        [unnamed, "Lead form 222"],
+        [named, "Open day"],
+      ])
+    })
+
+    test("a lead of another network or workspace is not a lead form of this contact", async () => {
+      const automation = await seedAutomation(world.workspaceId, "Mine", "Form")
+      const foreign = await seedAutomation(
+        world.otherWorkspaceId,
+        "Foreign",
+        "Form",
+      )
+      await seedLead({
+        automationId: automation,
+        at: "2026-08-06T00:00:00",
+        network: "google",
+      })
+      await seedLead({ automationId: foreign, at: "2026-08-07T00:00:00" })
+
+      expect(await byKind("leadForm")).toEqual([])
+    })
+
+    test("pages are walked without skips or repeats across entries with equal times and NULL form ids", async () => {
+      const sameInstant = "2026-08-10T00:00:00"
+      const entries: string[] = []
+      for (let index = 0; index < 5; index += 1) {
+        const automation = await seedAutomation(
+          world.workspaceId,
+          `Equal ${index}`,
+          null,
+        )
+        await seedLead({ automationId: automation, at: sameInstant })
+        entries.push(automation)
+      }
+      entries.push(
+        await seedLead({
+          workspaceId: world.workspaceId,
+          at: sameInstant,
+          state: "ready",
+        }),
+      )
+
+      const all = await list({ kinds: ["leadForm"], limit: 100 })
+      const walked: string[] = []
+      let cursor: Parameters<
+        typeof contactTouchpointRepository.listByContact
+      >[0]["cursor"]
+      for (;;) {
+        const page = await list({ kinds: ["leadForm"], limit: 2, cursor })
+        walked.push(...page.map((row) => row.resourceKey))
+        const last = page.at(-1)
+        if (page.length < 2 || !last) {
+          break
+        }
+        cursor = {
+          occurredAt: last.occurredAtKey,
+          kind: last.kind,
+          resourceKey: last.resourceKey,
+        }
+      }
+
+      expect(walked).toEqual(all.map((row) => row.resourceKey))
+      expect(new Set(walked)).toEqual(new Set(entries))
+      expect(walked).toEqual([...walked].sort().reverse())
+      expect(all.every((row) => BIGINT_KEY.test(row.resourceKey))).toBe(true)
+    })
   })
 
   test("live view: a newer event on an older link moves it to the first page on refetch", async () => {

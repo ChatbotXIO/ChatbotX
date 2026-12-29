@@ -684,7 +684,7 @@ await import("../src/integration/worker")
 // `integration` queue, the rate-limited `callTranscription` queue, and the
 // dedicated `whatsappVoipSignaling` queue.
 await vi.waitFor(() => {
-  expect(workerState.capturedWorkers).toHaveLength(3)
+  expect(workerState.capturedWorkers).toHaveLength(4)
 })
 const findIntegrationWorker = () => {
   const captured = workerState.capturedWorkers.find(

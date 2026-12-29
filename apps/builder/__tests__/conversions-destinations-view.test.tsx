@@ -190,6 +190,10 @@ vi.mock("@/features/conversions/components/setup-wizard", () => ({
   }) => <div data-testid="wizard">{`${destinationKey}|${step}`}</div>,
 }))
 
+// The lead status section has its own test (ads-lead-signals-ui).
+vi.mock("@/features/conversions/components/lead-status-section", () => ({
+  LeadStatusSection: () => null,
+}))
 vi.mock("@/features/conversions/components/bulk-connect-bar", () => ({
   BulkConnectBar: () => null,
   BulkSelectCheckbox: () => null,

@@ -7,6 +7,12 @@ import {
   recoverAdsChangeRequests,
   runStagedChangeHousekeeping,
 } from "@chatbotx.io/business/ads-entity-management"
+import { runAdsLeadBackfill } from "@chatbotx.io/business/ads-lead/backfill"
+import {
+  runAdsLeadErasureReconcile,
+  runAdsLeadIdentityBackfill,
+} from "@chatbotx.io/business/ads-lead/maintenance"
+import { runLeadSignalSweep } from "@chatbotx.io/business/ads-lead-signal/sender"
 import { adsSyncService } from "@chatbotx.io/business/ads-sync"
 import { runConversionHistoryBackfill } from "@chatbotx.io/business/conversions/history-backfill"
 import { runConversionHousekeeping } from "@chatbotx.io/business/conversions/stats-housekeeping"
@@ -23,6 +29,8 @@ import {
   type ScheduleJobData as ScheduleJob,
   ScheduleJobData,
 } from "@chatbotx.io/worker-config"
+import { resolveLeadConsentTemplates } from "../../integration/handlers/google-ads/resolve-lead-consent-templates"
+import { runAdsLeadReceiptScan } from "../../integration/handlers/lead-ads/receipt-scanner"
 import { runExclusive } from "../../lib/run-exclusive"
 import { runIndependentSteps } from "../../lib/run-independent-steps"
 import {
@@ -30,8 +38,18 @@ import {
   conversionSchedules,
 } from "../conversion-schedules"
 import { adsAttributionFactRetention } from "./ads-attribution-fact-retention"
+import {
+  runAdsLeadExportJob,
+  runAdsLeadRecoveryJob,
+  runAdsLeadRetentionJob,
+} from "./ads-lead-features"
+import { runAdsLeadRolloutControllerJob } from "./ads-lead-rollout"
 
 const SECONDS_PER_MINUTE = 60
+const ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS = 4 * SECONDS_PER_MINUTE * 1000
+const ADS_LEAD_MAINTENANCE_BUDGET = {
+  maxMilliseconds: 4 * SECONDS_PER_MINUTE * 1000,
+}
 
 const log = getChildLogger("conversions-schedule")
 
@@ -58,6 +76,24 @@ const runByJob = {
   [ScheduleJobData.adsSyncScan]: () => adsSyncService.scan(),
   [ScheduleJobData.adsSyncMaintenance]: () =>
     runIndependentSteps(log, "ads sync maintenance", adsMaintenanceSteps),
+  [ScheduleJobData.adsLeadBackfill]: () =>
+    runAdsLeadBackfill({
+      maxMilliseconds: ADS_LEAD_BACKFILL_BUDGET_MILLISECONDS,
+    }),
+  [ScheduleJobData.adsLeadRolloutController]: () =>
+    runAdsLeadRolloutControllerJob(),
+  [ScheduleJobData.adsLeadReceiptScan]: () => runAdsLeadReceiptScan(),
+  [ScheduleJobData.adsLeadSignalSweep]: () =>
+    runLeadSignalSweep(Date.now, {
+      resolveConsentTemplates: resolveLeadConsentTemplates,
+    }),
+  [ScheduleJobData.adsLeadIdentityBackfill]: () =>
+    runAdsLeadIdentityBackfill(ADS_LEAD_MAINTENANCE_BUDGET),
+  [ScheduleJobData.adsLeadErasureReconcile]: () =>
+    runAdsLeadErasureReconcile(ADS_LEAD_MAINTENANCE_BUDGET),
+  [ScheduleJobData.adsLeadExport]: () => runAdsLeadExportJob(),
+  [ScheduleJobData.adsLeadRecovery]: () => runAdsLeadRecoveryJob(),
+  [ScheduleJobData.adsLeadRetention]: () => runAdsLeadRetentionJob(),
   [ScheduleJobData.adsChangeRecovery]: () =>
     runIndependentSteps(log, "ads change recovery", adsChangeRecoverySteps),
   [ScheduleJobData.adsChangeRetention]: () => purgeExpiredAdsChanges(),

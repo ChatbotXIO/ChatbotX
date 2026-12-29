@@ -86,6 +86,9 @@ import { adsCampaignTreePublicRouter } from "./public-campaign-tree"
 import { adsCreateRequestsPublicRouter } from "./public-create-requests"
 import { adsEntityManagementPublicRouter } from "./public-entity-management"
 import { adsExportPublicRouter } from "./public-export"
+import { adsLeadFormsPublicRouter } from "./public-lead-forms"
+import { adsLeadSignalsPublicRouter } from "./public-lead-signals"
+import { adsLeadsPublicRouter } from "./public-leads"
 import { adsNetworkHistoryPublicRouter } from "./public-network-history"
 import { adsNotRunningPublicRouter } from "./public-not-running"
 import { adsReportingPublicRouter } from "./public-reporting"
@@ -95,6 +98,10 @@ import { adsSyncPublicRouter } from "./public-sync"
 import { adsTrackingLinksPublicRouter } from "./public-tracking-links"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
+/** Routes that return unmasked contact data (names, phones, emails) also need the `contacts` scope. */
+const contactDataTokenAuthAPI = workspaceTokenAuthAPIForScope("ads", [
+  "contacts",
+])
 
 /** These routes are workspace-token only (none is in the mobile member allowlist), so every edit is made by the API token. */
 const API_RULE_EDITOR: RuleEditor = { kind: "api" }
@@ -408,13 +415,13 @@ const adsAnalyticsPublicRouter = {
       }),
     ),
 
-  listConversionExportRows: workspaceTokenAuthAPI
+  listConversionExportRows: contactDataTokenAuthAPI
     .route({
       method: "GET",
       path: "/v1/ads/conversions/export",
       summary: "Export conversion rows",
       description:
-        "Returns cursor-paginated conversion/lead/purchase rows for export, contact-level. A workspace token sees unmasked contact data.",
+        "Returns cursor-paginated conversion/lead/purchase rows for export, contact-level. A workspace token sees unmasked contact data, so it needs the `ads` and `contacts` scopes.",
       tags: ["Ads"],
     })
     .input(listAdsConversionExportRowsPublicRequest)
@@ -629,6 +636,9 @@ export const adsPublicRouter = {
   ...adsCreateRequestsPublicRouter,
   ...adsTrackingLinksPublicRouter,
   ...adsSyncPublicRouter,
+  ...adsLeadsPublicRouter,
+  ...adsLeadSignalsPublicRouter,
+  ...adsLeadFormsPublicRouter,
   ...adsCampaignTreePublicRouter,
   ...adsSavedViewsPublicRouter,
   ...adsNotRunningPublicRouter,

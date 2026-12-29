@@ -11,6 +11,7 @@ import {
   type BulkJobClass,
   CEILING_SHARE_BY_CLASS,
   PER_WINDOW_BUDGETS,
+  SIGNAL_BUDGET,
   WORKSPACE_BUDGET_SHARE,
 } from "./cost-model"
 import { isAdsSyncEnabled } from "./keys"
@@ -291,6 +292,58 @@ export async function admitBulkRead(
     return await admitForNetwork(request)
   } catch (err) {
     logger.warn({ err }, "Ads sync admission failed")
+    return refuseAdmission("storeUnavailable", STORE_UNAVAILABLE_RETRY_SECONDS)
+  }
+}
+
+/**
+ * Admission of one lead status signal handed to a network (class `signal`): a counter per
+ * credential and per workspace in the window, apart from the read budgets. A refusal means
+ * "later", never a failure. Fails CLOSED when the budget store is down, like every bulk class.
+ */
+export async function admitSignal(request: {
+  workspaceId: string
+  network: string
+  /** The account the network knows us by (Google: the customer id). */
+  credentialKey: string
+  now?: number
+}): Promise<AdmissionResult> {
+  if (!(await isBudgetStoreReachable())) {
+    return refuseAdmission("storeUnavailable", STORE_UNAVAILABLE_RETRY_SECONDS)
+  }
+  const { windowSeconds, credentialOperations } = SIGNAL_BUDGET
+  const now = request.now ?? Date.now()
+  const windowIndex = Math.floor(now / 1000 / windowSeconds)
+  const retryAfterSeconds = Math.max(
+    1,
+    Math.ceil((windowIndex + 1) * windowSeconds - now / 1000),
+  )
+  const keyBase = `ads:signal:budget:${request.network}:${request.credentialKey}`
+  try {
+    const workspaceKey = `${keyBase}:ws:${request.workspaceId}:${windowIndex}`
+    const isWorkspaceWithinBudget = await chargeFixedWindow({
+      key: workspaceKey,
+      windowSeconds,
+      limit: Math.floor(credentialOperations * WORKSPACE_BUDGET_SHARE),
+      operations: 1,
+    })
+    if (!isWorkspaceWithinBudget) {
+      return refuseAdmission("budget", retryAfterSeconds)
+    }
+    const credentialKey = `${keyBase}:${windowIndex}`
+    const isCredentialWithinBudget = await chargeFixedWindow({
+      key: credentialKey,
+      windowSeconds,
+      limit: credentialOperations,
+      operations: 1,
+    })
+    if (!isCredentialWithinBudget) {
+      await distributedStore.incrementCounter(workspaceKey, -1)
+      return refuseAdmission("budget", retryAfterSeconds)
+    }
+    return { admitted: true }
+  } catch (err) {
+    logger.warn({ err }, "Ads lead signal admission failed")
     return refuseAdmission("storeUnavailable", STORE_UNAVAILABLE_RETRY_SECONDS)
   }
 }

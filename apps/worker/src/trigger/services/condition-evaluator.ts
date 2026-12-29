@@ -3,6 +3,7 @@ import {
   contactCustomFieldService,
   customFieldService,
 } from "@chatbotx.io/business"
+import { leadMatchesTriggerCondition } from "@chatbotx.io/business/ads-lead/trigger-match"
 import {
   type OperatorType,
   type PostCommentScope,
@@ -15,6 +16,7 @@ import {
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import type {
   CartItemEventMetadata,
+  LeadReceivedEventMetadata,
   OrderEventMetadata,
   PipelineItemEventMetadata,
   PostCommentEventMetadata,
@@ -153,6 +155,14 @@ export class ConditionEvaluator {
           value,
           eventData: eventData.eventData as Partial<PostCommentEventMetadata>,
           workspaceId,
+        })
+
+      // A lead: `value` pins network, form and ad account (empty = any lead).
+      case triggerEventTypes.enum.leadReceived:
+        return await leadMatchesTriggerCondition({
+          workspaceId,
+          value,
+          event: eventData.eventData as Partial<LeadReceivedEventMetadata>,
         })
 
       case triggerEventTypes.enum.shoppingCartSent:

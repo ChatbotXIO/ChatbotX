@@ -28,7 +28,7 @@ export type GoogleAdsOrderPurchaseView = GoogleAdsOrderPurchase & {
   accountReady: boolean
 }
 
-const sendableActionsOf = async (
+export const sendableActionsOf = async (
   workspaceId: string,
 ): Promise<{
   accountReady: boolean

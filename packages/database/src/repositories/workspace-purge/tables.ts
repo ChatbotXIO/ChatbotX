@@ -74,6 +74,19 @@ export const HEAVY_WORKSPACE_TABLES = [
   "AdvertisingAccountAccess",
   "AdvertisingAccount",
   "AdvertisingAuthorizationDiscovery",
+  // Lead engine: the children of a lead (they cascade from it), then the leads. A lead of the
+  // receipt engine has no automation, so the automation cascade never reaches it; the
+  // identity and tombstone tables have no foreign key and drain after the leads (below).
+  "AdsLeadMappingOp",
+  "AdsLeadEvent",
+  "AdsLeadStatusChange",
+  "AdsLeadSignal",
+  "AdsLeadSignalDestination",
+  "AdsLeadRequest",
+  "AdsLeadSyncState",
+  "AdsLeadTestIntent",
+  "AdsLeadExport",
+  "FacebookLeadAdsLead",
   "LeaderboardAuditLog",
   "LeaderboardParticipant",
   // One short link per (tool, contact inbox | contact) a flow ever sent.
@@ -293,6 +306,10 @@ export const NO_FK_WORKSPACE_TABLES = [
     table: "MessageCleanup",
   },
   { stage: "contactInboxPost", table: "ContactInboxPost" },
+  // No foreign key: the proof that a lead was erased must outlive the lead rows, an automation
+  // delete and a contact delete. Drained after the leads (the lead delete trigger writes identities).
+  { stage: "ctid", table: "AdsLeadIdentity" },
+  { stage: "ctid", table: "AdsLeadErasure" },
   {
     stage: "leaderboard",
     table: "LeaderboardScoreEvent",

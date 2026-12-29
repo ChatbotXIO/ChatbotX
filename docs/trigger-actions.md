@@ -111,6 +111,13 @@ Both are listed under **Posts** in the Triggers condition menu (not in the Webho
 shared event list lets the webhook API accept them, and their payload is `contact_commented_on_post` /
 `contact_first_commented_on_post`).
 
+### Lead received
+
+`leadReceived` fires once when a lead from an ad (a form lead whose contact is known, or a conversation made into a
+lead) arrives. Its condition `value` is `{ network, formId, adAccountId }`, each optional (empty = any). Triggers only:
+the webhook schema does not accept it. It is announced as a step of the receipt worker, so a lead is never completed
+without it; actions act on the inbox the person came through. See `docs/ads.md`.
+
 **Channels.** Messenger (Facebook Pages), Instagram, Threads and TikTok. Those are the channels that
 track a comment's post in `ContactInboxPost` (`supportsPostTracking`); Threads and TikTok save the
 post from the comment webhook (`getPostDetails`; TikTok needs the `video.list` scope for the

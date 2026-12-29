@@ -30,6 +30,22 @@ beforeEach(() => {
   vi.resetAllMocks()
 })
 
+const erasedGoogle = { ...failedGoogle, source: "lead", clickId: "erased-lead" }
+
+describe("a conversion of an erased lead", () => {
+  test("is never retried from the Conversions screen, and the screen is not offered a Retry", async () => {
+    mocks.googleFind.mockResolvedValue(erasedGoogle)
+
+    await expect(
+      retryConversionEvent({ workspaceId: "ws-1", id: "ga_5" }),
+    ).rejects.toMatchObject({ data: { reason: "notFailed" } })
+    expect(mocks.googleRetry).not.toHaveBeenCalled()
+    await expect(
+      describeGoogleEventActions({ workspaceId: "ws-1", id: "ga_5" }),
+    ).resolves.toMatchObject({ retry: { allowed: false } })
+  })
+})
+
 describe("retryConversionEvent", () => {
   test("a Meta id goes through the Meta retry unchanged", async () => {
     const result = { id: "mc_3", status: "pending", enqueued: true }

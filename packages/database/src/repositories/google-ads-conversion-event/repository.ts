@@ -17,6 +17,8 @@ import {
   sql,
 } from "../../client"
 import {
+  ERASED_CLICK_ID,
+  ERASED_EVENT_ERROR,
   GOOGLE_ADS_EVENTS_MAX_PER_PAGE,
   type GoogleAdsChannel,
   type GoogleAdsEventOptions,
@@ -441,11 +443,32 @@ export const googleAdsConversionEventRepository = {
           eq(googleAdsConversionEventModel.workspaceId, input.workspaceId),
           eq(googleAdsConversionEventModel.status, "sending"),
           eq(googleAdsConversionEventModel.claimToken, input.claimToken),
+          // The conversion of an erased lead is not put back to be sent again.
+          sql`NOT (${googleAdsConversionEventModel.source} = 'lead' AND ${googleAdsConversionEventModel.clickId} = ${ERASED_CLICK_ID})`,
         ),
       )
       .returning()
 
     return row ?? null
+  },
+
+  /**
+   * Ends the conversions of erased leads that are not in flight: pending ones, and ones whose
+   * claim is older than `staleClaimBefore` (a worker that died). Returns how many.
+   */
+  async failErasedLeadEvents(
+    input: { staleClaimBefore: Date },
+    tx: DatabaseClient = db,
+  ): Promise<number> {
+    const result = await tx.execute<{ id: string }>(sql`
+      UPDATE "GoogleAdsConversionEvent"
+      SET "status" = 'failed', "claimToken" = NULL, "claimedAt" = NULL,
+          "error" = ${ERASED_EVENT_ERROR}, "failureStage" = 'delivery', "updatedAt" = now()
+      WHERE "source" = 'lead' AND "clickId" = ${ERASED_CLICK_ID}
+        AND ("status" = 'pending' OR ("status" = 'sending' AND "claimedAt" < ${input.staleClaimBefore}))
+      RETURNING "id"::text AS "id"
+    `)
+    return result.rows.length
   },
 
   /**
@@ -498,6 +521,8 @@ export const googleAdsConversionEventRepository = {
                 input.expectedRequestId,
               ),
           claimTokenFence(input.expectedClaimToken),
+          // A conversion of an erased lead is never redriven, by whichever entry point.
+          sql`NOT (${googleAdsConversionEventModel.source} = 'lead' AND ${googleAdsConversionEventModel.clickId} = ${ERASED_CLICK_ID})`,
         ),
       )
       .returning()

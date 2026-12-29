@@ -309,3 +309,37 @@ describe("post-comment conditions", () => {
     ).toBe(true)
   })
 })
+
+describe("leadReceived condition", () => {
+  const type = triggerEventTypes.enum.leadReceived
+
+  test("an omitted or empty pin means any, stored as null", () => {
+    const any = { network: null, formId: null, adAccountId: null }
+    expect(conditionSchema.parse({ type })).toEqual({ type, value: any })
+    expect(
+      conditionSchema.parse({
+        type,
+        value: { network: "", formId: "", adAccountId: "" },
+      }),
+    ).toEqual({ type, value: any })
+  })
+
+  test("keeps the pins that are set", () => {
+    expect(
+      conditionSchema.parse({
+        type,
+        value: { network: "meta", formId: "123", adAccountId: "act_1" },
+      }),
+    ).toEqual({
+      type,
+      value: { network: "meta", formId: "123", adAccountId: "act_1" },
+    })
+  })
+
+  test("outbound webhooks cannot listen to it", async () => {
+    const { webhookConditionSchema } = await import(
+      "../../webhooks/schema/messages-condition"
+    )
+    expect(webhookConditionSchema.safeParse({ type }).success).toBe(false)
+  })
+})

@@ -49,6 +49,7 @@ export const EMITTED_EVENT_TYPES = [
   triggerEventTypes.enum.pipelineItemValueChanged,
   triggerEventTypes.enum.pipelineItemStatusChanged,
   triggerEventTypes.enum.pipelineItemPriorityChanged,
+  triggerEventTypes.enum.leadReceived,
 ] as const
 
 /** An order's status events, one per status it reaches. */
@@ -146,6 +147,8 @@ export const EVALUATOR_FILTERED_EVENT_TYPES = [
   // the event carries no `sourceId`.
   triggerEventTypes.enum.contactCommentedOnPost,
   triggerEventTypes.enum.contactFirstCommentedOnPost,
+  // A lead condition pins network, form and ad account in `value`; the event has no `sourceId`.
+  triggerEventTypes.enum.leadReceived,
 ] as const
 
 /**
@@ -157,6 +160,8 @@ export const EVALUATOR_FILTERED_EVENT_TYPES = [
 export const INGRESS_ORIGINATED_EVENT_TYPES = [
   triggerEventTypes.enum.contactCommentedOnPost,
   triggerEventTypes.enum.contactFirstCommentedOnPost,
+  // A lead arrives from a network (or a conversation made into a lead); no trigger action creates one.
+  triggerEventTypes.enum.leadReceived,
 ] as const
 
 export const INGRESS_ORIGINATED_EVENT_TYPE_SET: ReadonlySet<TriggerEventType> =

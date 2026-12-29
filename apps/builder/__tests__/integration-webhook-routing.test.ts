@@ -208,6 +208,41 @@ describe("credential-scoped webhook routing", () => {
     ).toBe("/integrations/messenger/webhook")
   })
 
+  test("a credential with no app id has no scope to judge deliveries against, so every route fails closed", async () => {
+    isCloud.mockReturnValue(true)
+    findDecryptedForWebhook.mockResolvedValue({
+      config: { clientSecret: "secret-1" },
+      userId: "owner-1",
+    })
+    findActiveCustomDomain.mockResolvedValue({ tenantId: "tenant-1" })
+    findTenant.mockResolvedValue({ ownerId: "reseller-1", status: "active" })
+    findDecryptedForUser.mockResolvedValue({
+      config: { clientSecret: "secret-1" },
+      userId: "reseller-1",
+    })
+
+    const credentialRoute = await handleWebhook(
+      "messenger",
+      asNextRequest(
+        "http://localhost/integrations/messenger/webhook/c/credential-1",
+      ),
+      "credential-1",
+    )
+    const customDomainRoute = await handleWebhook(
+      "messenger",
+      Object.assign(
+        new Request("http://localhost/integrations/messenger/webhook", {
+          headers: { "x-domain": "reseller.example.com" },
+        }),
+        { nextUrl: new URL("http://localhost/integrations/messenger/webhook") },
+      ) as never,
+    )
+
+    expect(credentialRoute.status).toBe(404)
+    expect(customDomainRoute.status).toBe(404)
+    expect(messengerHandleRequest).not.toHaveBeenCalled()
+  })
+
   test("uses only an own credential for a custom-domain webhook", async () => {
     isCloud.mockReturnValue(true)
     findActiveCustomDomain.mockResolvedValue({ tenantId: "tenant-1" })

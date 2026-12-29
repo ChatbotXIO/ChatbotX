@@ -208,6 +208,27 @@ const requireTokenScope = (
   })
 
 /**
+ * All-of companion to `requireTokenScope` for a route whose answer spans two
+ * resource areas (lead answers are ads data AND contact personal data). Chain
+ * it through the `alsoRequire` option of `workspaceTokenAuthAPIForScope`, which
+ * runs it before idempotency replay (a cached answer must never skip a scope
+ * check). `x-mcp.scope` keeps the route's primary scope only, because MCP
+ * renders an array as "or".
+ */
+const requireAllTokenScopes = (scopes: WorkspaceApiTokenScope[]) =>
+  base.middleware(async ({ context, next }) => {
+    const missing = scopes.find(
+      (scope) => !tokenHasAnyScope(context.apiToken?.scopes, [scope]),
+    )
+    if (missing) {
+      throw new ORPCError("FORBIDDEN", {
+        message: `Token is not authorized for the '${missing}' scope`,
+      })
+    }
+    return await next()
+  })
+
+/**
  * Every workspace-token endpoint must declare its resource scope — there is
  * no default. `oo.spec` proxies `requireTokenScope(scope)` so the OpenAPI
  * generator's `applyCustomOpenAPIOperation` (which walks
@@ -222,6 +243,7 @@ const requireTokenScope = (
  */
 export const workspaceTokenAuthAPIForScope = (
   scope: WorkspaceApiTokenScope | WorkspaceApiTokenScope[],
+  alsoRequire: WorkspaceApiTokenScope[] = [],
 ) =>
   publicAPI
     .use(workspaceTokenAuthMidddleware)
@@ -234,6 +256,7 @@ export const workspaceTokenAuthAPIForScope = (
         }
       }),
     )
+    .use(requireAllTokenScopes(alsoRequire))
     .use(apiIdempotencyMiddleware)
 
 /**

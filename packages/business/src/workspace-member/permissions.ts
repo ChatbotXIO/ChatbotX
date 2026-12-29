@@ -86,6 +86,21 @@ export function hasAdsReadAccess(permissions: PermissionsInput): boolean {
 }
 
 /**
+ * Who may read and change leads in the builder: the members who manage ads (`ads`), see
+ * contacts' email and phone (`emailAndPhone`: a lead's answers are exactly that) and are not
+ * limited to their assigned contacts (a lead has no owner to scope by). Workspace API tokens are
+ * workspace-wide by their own rule. `superAdmin` passes.
+ */
+export function hasLeadDataAccess(permissions: PermissionsInput): boolean {
+  return (
+    hasWorkspacePermission(permissions, "ads") &&
+    hasWorkspacePermission(permissions, "emailAndPhone") &&
+    (permissions.superAdmin === true ||
+      permissions.onlyAssignedContacts !== true)
+  )
+}
+
+/**
  * Folder types that belong to a permission-gated section. A folder of any
  * other type keeps its existing workspace-member-only access, so this lists
  * only the types whose section has its own key.

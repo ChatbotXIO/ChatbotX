@@ -331,209 +331,6 @@
       "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
     },
-    "campaigns": {
-      "tabsLabel": "广告分区",
-      "search": "按名称或 ID 搜索",
-      "caption": "广告系列、广告组和广告",
-      "filters": {
-        "account": "广告账户",
-        "allAccounts": "所有广告账户",
-        "status": "状态"
-      },
-      "status": {
-        "unlisted": "已不在列表中"
-      },
-      "unlistedHint": "自我们上次同步以来，广告平台不再列出它。它可能已在那里被归档或删除。",
-      "cell": {
-        "noneOrNotReported": "未设置，或广告平台在上次同步时未报告。",
-        "perDay": "{amount} / 天",
-        "total": "共 {amount}",
-        "shared": "共享预算",
-        "sharedBy": "{count, plural, one {与 # 个广告系列共享} other {与 # 个广告系列共享}}",
-        "noEnd": "无结束日期",
-        "until": "截至 {date}",
-        "other": "其他"
-      },
-      "column": {
-        "name": "名称",
-        "status": "状态",
-        "budget": "预算",
-        "spendCap": "支出上限",
-        "schedule": "排期",
-        "bid": "出价",
-        "review": "审核",
-        "lastSynced": "上次同步"
-      },
-      "row": {
-        "expand": "显示 {name} 的内容",
-        "collapse": "隐藏 {name} 的内容",
-        "accessLost": "访问权限已失去",
-        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
-        "insideAdSet": "{ads} {adNoun}",
-        "childrenError": "无法加载。",
-        "showMore": "显示更多（{shown} / {total} {noun}）"
-      },
-      "error": {
-        "title": "无法加载列表",
-        "body": "请检查网络连接后重试。"
-      },
-      "firstSync": {
-        "title": "正在复制你的广告",
-        "body": "你的广告账户首次同步尚未完成。完成后，广告系列、广告组和广告会显示在这里。"
-      },
-      "empty": {
-        "title": "还没有广告系列",
-        "body": "连接一个广告账户，首次同步后它的广告系列、广告组和广告会显示在这里。",
-        "action": "打开连接"
-      },
-      "attention": "部分广告账户尚未完全同步，因此此列表可能已过时或不完整。",
-      "attentionLink": "查看同步状态",
-      "insideNote": "展开一行会列出其中的全部内容，不受上方筛选条件影响。",
-      "review": {
-        "approved": "已通过",
-        "inReview": "审核中",
-        "rejected": "已拒绝",
-        "limited": "有限制通过"
-      },
-      "bid": {
-        "lowestCost": "最低成本",
-        "bidCap": "出价上限",
-        "costCap": "成本上限",
-        "minRoas": "最低 ROAS"
-      },
-      "views": {
-        "trigger": "视图",
-        "save": "保存当前视图…",
-        "shared": "共享视图",
-        "personal": "我的视图",
-        "showMore": "显示更多（共 {total} 个，已显示 {shown} 个）",
-        "loadError": "无法加载视图。请重试。",
-        "saved": "视图已保存",
-        "renamed": "视图已重命名",
-        "updated": "视图已按当前设置更新",
-        "deleted": "视图已删除",
-        "ignored": "已打开“{name}”，但其中一部分已不再适用并已调整：{parts}。",
-        "accountGone": "广告账户 {account} 已不在列表中（已断开、未选择或已隐藏）。在你更改筛选条件之前不会有任何匹配项。",
-        "part": {
-          "level": "层级",
-          "network": "网络",
-          "adAccountId": "广告账户",
-          "status": "状态",
-          "q": "搜索",
-          "sort": "排序",
-          "direction": "排序方向",
-          "columns": "列"
-        },
-        "columns": {
-          "trigger": "列",
-          "label": "显示的列"
-        },
-        "dialog": {
-          "saveTitle": "保存当前视图",
-          "editTitle": "编辑视图",
-          "description": "视图会记住你当前的层级、筛选条件、排序和列。",
-          "shared": "与所有能查看广告的人共享",
-          "sharedHint": "管理广告的成员随后可以重命名、更新或删除它。",
-          "personalHint": "只有你能看到此视图。"
-        },
-        "manage": {
-          "open": "管理视图…",
-          "title": "管理视图",
-          "description": "重命名、更新或删除你的视图，以及你有权更改的共享视图。",
-          "rename": "编辑",
-          "update": "使用当前设置",
-          "readOnly": "只有管理广告的成员才能更改此视图。",
-          "sharedBadge": "共享",
-          "personalBadge": "个人"
-        },
-        "delete": {
-          "title": "删除“{name}”？",
-          "bodyShared": "所有能查看广告的人都将看不到它。",
-          "bodyPersonal": "该视图将被删除。屏幕上的列表保持不变。"
-        },
-        "errors": {
-          "nameTaken": "该列表中已有同名视图。",
-          "manageRequired": "只有管理广告的成员才能更改共享视图。",
-          "changed": "在此期间有人更改了此视图。列表已重新加载：请检查后重试。",
-          "notFound": "此视图已不存在。",
-          "generic": "无法保存视图。请重试。"
-        }
-      }
-    },
-    "notRunning": {
-      "trigger": "为什么没有投放？",
-      "triggerAria": "为什么 {name} 没有投放？",
-      "title": "为什么没有投放？",
-      "loading": "正在加载原因",
-      "listLabel": "原因（最重要的在前）",
-      "error": {
-        "title": "无法加载原因",
-        "body": "出了点问题。请重试。"
-      },
-      "verdict": {
-        "notDelivering": "它没有在投放。我们发现：",
-        "noReasonFound": "我们保存的数据里没有任何内容阻止它，所以它可能正在投放。如果没有，请到广告管理工具中检查。"
-      },
-      "asOf": "依据广告账户最近一次同步（{date}）。现在不会向广告平台发出任何请求。",
-      "neverSynced": "尚未同步。",
-      "severity": {
-        "blocking": "阻止投放",
-        "warning": "可能影响投放",
-        "info": "备注"
-      },
-      "source": {
-        "campaign": "{hasName, select, yes {广告系列：{name}} other {广告系列}}",
-        "adSet": "{hasName, select, yes {广告组：{name}} other {广告组}}",
-        "adGroup": "{hasName, select, yes {广告组：{name}} other {广告组}}",
-        "ad": "{hasName, select, yes {广告：{name}} other {广告}}",
-        "account": "{hasName, select, yes {广告账户：{name}} other {广告账户}}"
-      },
-      "detail": {
-        "notStarted": "开始于 {date}",
-        "ended": "结束于 {date}"
-      },
-      "reason": {
-        "deleted": "已删除",
-        "archived": "已归档",
-        "unlisted": "广告平台不再列出",
-        "switchedOff": "已关闭",
-        "pausedAbove": "被上级广告系列或广告组关闭",
-        "childrenOff": "其中的所有内容都已关闭",
-        "rejected": "审核被拒绝",
-        "inReview": "审核中",
-        "partlyApproved": "仅部分通过审核",
-        "hasIssues": "广告平台报告了问题",
-        "billingInfoMissing": "缺少结算信息",
-        "accountDisabled": "广告账户已停用",
-        "accountClosed": "广告账户已关闭",
-        "accessLost": "我们失去了对广告账户的访问权限",
-        "balanceTooLow": "广告账户余额过低",
-        "notStarted": "尚未开始",
-        "ended": "已结束",
-        "budgetUsedUp": "预算已用完",
-        "learning": "处于学习阶段",
-        "budgetLimited": "预算限制了展示频率",
-        "syncStale": "我们的副本可能已过时",
-        "noStoredDetail": "广告平台报告了我们在此无法解释的状态"
-      },
-      "action": {
-        "switchOn": "想让它投放时，请重新打开。",
-        "fixReview": "在广告管理工具中打开，阅读审核原因，修改后重新提交审核。",
-        "waitReview": "请等待广告平台完成审核。",
-        "details": "在广告管理工具中打开，查看广告平台的报告。",
-        "billing": "在广告管理工具中添加付款方式。",
-        "account": "联系广告平台支持，或使用其他广告账户。",
-        "balance": "为广告账户充值。",
-        "reconnect": "在“连接”中重新连接广告账户。",
-        "schedule": "如果现在就要投放，请在广告管理工具中修改排期。",
-        "budget": "提高预算，或等待下一个周期。",
-        "deleted": "无法再次投放。如果仍需要，请新建一个。",
-        "archived": "在广告管理工具中恢复，即可再次投放。",
-        "unlisted": "请在广告管理工具中检查：它可能已被归档或删除。",
-        "learning": "学习期间避免大的改动。",
-        "sync": "再次同步广告账户，然后重新查看。"
-      }
-    },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",
       "firstReplyOnly": "仅第一条消息",
@@ -1261,6 +1058,596 @@
         "unverified": "{count, plural, one {有#行可能已更改，也可能未更改：重试前请在广告管理工具中查看。} other {有#行可能已更改，也可能未更改：重试前请在广告管理工具中查看。}}"
       }
     },
+    "trackingLinks": {
+      "create": "创建链接",
+      "note": "适用于我们暂时无法连接的网络：Zalo Ads、LINE Ads、Telegram Ads。",
+      "empty": "还没有跟踪链接。",
+      "deleted": "链接已删除",
+      "deleteTitle": "删除此链接？",
+      "deleteBody": "它的费用记录也会一并删除。已统计的客户仍保留在报表中，但不再显示广告名称。",
+      "linkUnavailable": "此收件箱已无法生成链接（已断开连接，或缺少主页、号码或机器人名称）。",
+      "columns": {
+        "ad": "广告",
+        "network": "网络",
+        "inbox": "接收收件箱",
+        "actions": "操作"
+      },
+      "actions": {
+        "copy": "复制链接",
+        "costs": "费用",
+        "viewReport": "在广告报表中查看",
+        "menuAria": "{name} 的操作"
+      },
+      "form": {
+        "title": "创建跟踪链接",
+        "description": "把链接粘贴到广告中，即可看到每位客户是从哪个广告发来消息的。",
+        "name": "广告名称",
+        "namePlaceholder": "Zalo 一月横幅",
+        "campaign": "活动名称",
+        "network": "广告网络",
+        "inbox": "接收收件箱",
+        "inboxPlaceholder": "选择收件箱",
+        "noInbox": "暂时没有可承载跟踪链接的收件箱。请先连接 Messenger、Instagram、WhatsApp、Telegram、LINE 或 Zalo 收件箱。",
+        "noTelegramInbox": "Telegram 广告只能链接到 Telegram 机器人。请先连接一个 Telegram 收件箱。",
+        "greeting": "问候语",
+        "greetingHint": "客户打开链接时，会自动填入其 Zalo 聊天输入框。最多 {max} 个字符。",
+        "greetingPreview": "链接预览"
+      },
+      "ready": {
+        "title": "链接已就绪",
+        "paste": "把此链接粘贴到广告中：",
+        "counted": "点击链接后发送消息的客户会计入此广告。",
+        "visibleRef": "客户的消息框中会显示“/ref-…”，必须原样发送。",
+        "telegramBot": "Telegram 广告必须链接到 Telegram 机器人。",
+        "done": "完成"
+      },
+      "cost": {
+        "title": "录入费用",
+        "from": "开始日期",
+        "to": "结束日期",
+        "amount": "金额",
+        "currency": "币种",
+        "hint": "金额将平均分配到所选日期，余数计入最后一天。",
+        "saved": "费用已保存"
+      },
+      "costs": {
+        "title": "费用",
+        "empty": "尚未录入费用。",
+        "range": "{from} 至 {to}",
+        "deleted": "费用记录已删除",
+        "deleteTitle": "删除此费用记录？",
+        "deleteBody": "这些日期的费用将从报表中移除。"
+      },
+      "errors": {
+        "channelUnsupported": "此渠道无法承载跟踪链接。",
+        "nameTaken": "已有另一个链接使用此名称。",
+        "limit": "已达到跟踪链接数量上限。",
+        "invalidDates": "日期无效：结束日期不能早于开始日期。",
+        "invalidAmount": "金额无效。",
+        "overlap": "已有费用记录覆盖了其中部分日期。",
+        "currencyMismatch": "此链接的费用使用了另一种币种，请使用相同币种。",
+        "generic": "出了点问题，请重试。",
+        "telegramNeedsBot": "Telegram 广告只能链接到 Telegram 机器人。请选择一个 Telegram 收件箱。",
+        "invalidDate": "请输入有效日期。",
+        "greetingNeedsZalo": "只有指向 Zalo 收件箱的链接才有问候语。"
+      },
+      "edit": {
+        "title": "编辑跟踪链接",
+        "saved": "链接已保存"
+      }
+    },
+    "leads": {
+      "retry": "重试",
+      "tabs": {
+        "aria": "潜在客户分区",
+        "leads": "潜在客户",
+        "automations": "自动化",
+        "google": "Google 潜在客户表单",
+        "forms": "表单"
+      },
+      "filters": {
+        "network": "网络",
+        "anyNetwork": "任何网络",
+        "status": "状态",
+        "anyStatus": "任何状态",
+        "form": "潜在客户表单 ID",
+        "formPlaceholder": "任何表单",
+        "from": "提交起始",
+        "to": "提交截止",
+        "clear": "清除筛选",
+        "test": "仅测试潜在客户"
+      },
+      "network": {
+        "meta": "Meta",
+        "none": "对话",
+        "google": "Google",
+        "tiktok": "TikTok"
+      },
+      "status": {
+        "new": "新建",
+        "inProgress": "跟进中",
+        "qualified": "已审核",
+        "converted": "已转化",
+        "lost": "已流失"
+      },
+      "state": {
+        "received": "等待读取",
+        "processing": "读取中",
+        "partial": "部分答案尚未应用",
+        "failed": "无法读取",
+        "quarantined": "等待验证",
+        "legacy": "在潜在客户更新之前收到"
+      },
+      "row": {
+        "conversationLead": "对话潜在客户",
+        "formLead": "表单潜在客户",
+        "test": "测试",
+        "recovered": "已恢复",
+        "erased": "已删除",
+        "noAd": "无广告信息",
+        "timePending": "尚未读取时间",
+        "statusAria": "潜在客户状态"
+      },
+      "list": {
+        "empty": "暂无潜在客户。",
+        "noMatch": "没有符合这些筛选条件的潜在客户。",
+        "loadMore": "加载更多",
+        "loadingMore": "加载中..."
+      },
+      "loadError": {
+        "title": "无法加载潜在客户",
+        "body": "读取潜在客户时出错。未做任何更改。"
+      },
+      "backfillPending": {
+        "title": "正在准备潜在客户",
+        "body": "您之前的潜在客户仍在为此列表做准备。请几分钟后重试。"
+      },
+      "sheet": {
+        "title": "潜在客户",
+        "description": "潜在客户的来源、状态以及对方的回答。",
+        "loadError": "无法加载该潜在客户。",
+        "network": "网络",
+        "form": "表单",
+        "ad": "广告",
+        "campaign": "营销活动",
+        "contact": "联系人 ID",
+        "noContact": "未关联联系人",
+        "failureReason": "无法完成读取该潜在客户：{reason}",
+        "statusTitle": "状态",
+        "notChangeable": "无法更改该潜在客户：它是在潜在客户更新之前收到的，或正在等待验证。",
+        "value": "值",
+        "currency": "货币",
+        "valueInvalid": "请输入如 1250000.50 的数字和如 VND 的三位字母货币代码，或两者都留空。",
+        "valueChanged": "值已更新",
+        "saveValue": "保存值",
+        "valueSaved": "值已保存",
+        "answers": "回答",
+        "noAnswers": "没有为该潜在客户存储任何回答。",
+        "erasedNote": "该潜在客户已被删除。其回答已不存在。",
+        "history": "状态历史"
+      },
+      "erase": {
+        "button": "删除潜在客户",
+        "title": "删除该潜在客户？",
+        "description": "对方的回答将被永久删除，如果网络再次发送，该潜在客户也不会再被存储。此操作无法撤销。",
+        "confirm": "删除",
+        "done": "潜在客户已删除"
+      },
+      "export": {
+        "button": "下载 CSV",
+        "preparing": "准备中...",
+        "download": "下载文件",
+        "failed": "无法准备文件。请重试。",
+        "invalidated": "文件生成期间有潜在客户被删除，因此文件已被丢弃。请重试。",
+        "expired": "文件已不可用。请重新准备。"
+      },
+      "recover": {
+        "button": "检查遗漏的潜在客户",
+        "checking": "检查中...",
+        "done": "已检查{pages, plural, one {# 页} other {# 页}}。发现{found, plural, one {# 条遗漏的潜在客户} other {# 条遗漏的潜在客户}}。",
+        "partial": "目前已检查{pages, plural, one {# 页} other {# 页}}，发现{found, plural, one {# 条遗漏的潜在客户} other {# 条遗漏的潜在客户}}。再次点击以继续。"
+      },
+      "errors": {
+        "generic": "出错了。未做任何更改。",
+        "backfillPending": "您之前的潜在客户仍在准备中。请几分钟后重试。",
+        "stale": "该潜在客户已被其他人更改。已刷新；请重试。",
+        "erased": "该潜在客户已被删除，无法再更改。",
+        "notMutable": "该潜在客户在当前状态下无法更改。",
+        "receiptsNotEnabled": "此服务器尚未启用潜在客户更新。",
+        "disabled": "此服务器已关闭潜在客户处理。",
+        "recoveryCoolingDown": "刚刚检查过潜在客户。请一分钟后重试。",
+        "exportNotReady": "文件尚未就绪，或已不可用。",
+        "capabilityRefused": "此服务器正在更新。请几分钟后重试。",
+        "notFound": "未找到该潜在客户。",
+        "googleNotConnected": "请先连接 Google Ads 账号，再设置表单。",
+        "endpointExists": "此 Google Ads 账号已有潜在客户表单地址。",
+        "endpointNotFound": "未找到该潜在客户表单地址。",
+        "formsPageNotFound": "该 Facebook 公共主页未连接到此工作区。",
+        "formNotFound": "在该公共主页上找不到此潜在客户表单。",
+        "formsReconnect": "Meta 未允许此操作。请使用潜在客户广告权限重新连接公共主页，并确认连接它的人可以为该公共主页投放广告。",
+        "formsTermsNotAccepted": "该公共主页尚未接受 Meta 的潜在客户广告条款。需由公共主页管理员接受后再重试。",
+        "formsRateLimited": "Meta 正在限制此公共主页的请求。请几分钟后重试。",
+        "formsUnavailable": "Meta 没有响应。请重试。",
+        "formInvalid": "Meta 拒绝了当前填写的表单。请检查问题和隐私政策链接。",
+        "formNameExists": "公共主页上已有同名表单。请换一个名称，或先将该表单归档。",
+        "formCreateUnconfirmed": "Meta 未确认是否已创建。请先刷新列表再重试。",
+        "testLeadExists": "此表单已有一个测试潜在客户。Meta 每个表单只允许一个：请先删除旧的。",
+        "testLeadNotFound": "这不是此表单的测试潜在客户。"
+      },
+      "google": {
+        "title": "Google 潜在客户表单",
+        "intro": "Google Ads 知道此地址后，您的潜在客户表单中的线索会自动到达这里。请创建地址并粘贴到 Google Ads 中的表单。",
+        "account": "Google Ads 账号：{account}",
+        "create": "创建地址",
+        "urlLabel": "Webhook 网址",
+        "keyLabel": "密钥",
+        "keyOnce": "请立即复制密钥。它只显示这一次。丢失后请新建密钥。",
+        "keyHidden": "密钥以 {hint} 结尾。不会再次显示。",
+        "previousKey": "旧密钥在 {time} 前仍然有效。",
+        "deleted": "地址已删除",
+        "loadError": {
+          "title": "无法加载地址",
+          "body": "读取时出错。未做任何更改。"
+        },
+        "steps": {
+          "url": "在 Google Ads 中打开您的表单并选择 webhook 选项。粘贴下方的网址。",
+          "key": "将密钥粘贴到同一表单的密钥栏。",
+          "test": "在 Google Ads 中点击“Send test data”。测试线索会显示在这里。"
+        },
+        "status": {
+          "waiting": "正在等待来自 Google Ads 的测试数据...",
+          "testReceived": "于 {time} 收到测试线索",
+          "testHidden": "测试线索会标记为测试，不计入列表和统计。",
+          "lastDelivery": "Google Ads 最近一次投递：{time}"
+        },
+        "rotate": {
+          "button": "新建密钥",
+          "title": "要新建密钥吗？",
+          "description": "网址保持不变。请将新密钥粘贴到 Google Ads 中的表单。旧密钥还可使用 24 小时，期间不会丢失任何线索。",
+          "confirm": "新建密钥"
+        },
+        "delete": {
+          "button": "删除地址",
+          "title": "要删除此地址吗？",
+          "description": "Google Ads 将无法再向此处投递线索。已收到的线索会保留。Google 会保留副本 30 天，不会重试。",
+          "confirm": "删除地址"
+        }
+      },
+      "forms": {
+        "intro": "已连接的 Facebook 公共主页的即时表单。其潜在客户会出现在“潜在客户”标签页。",
+        "refresh": "刷新",
+        "createButton": "创建表单",
+        "noPages": "连接 Facebook 公共主页，即可查看并创建其潜在客户表单。",
+        "loadError": {
+          "title": "无法加载表单",
+          "body": "请检查网络连接后重试。"
+        },
+        "leadsCount": "{count, plural, one {# 个潜在客户} other {# 个潜在客户}}",
+        "created": "创建于 {date}",
+        "status": {
+          "active": "启用中",
+          "archived": "已归档",
+          "draft": "草稿",
+          "deleted": "已删除"
+        },
+        "archive": {
+          "button": "归档",
+          "title": "归档“{name}”？",
+          "description": "归档后将无法用于新广告。其潜在客户会保留。Meta 不会删除表单。",
+          "confirm": "归档表单",
+          "done": "表单已归档。"
+        },
+        "testLead": {
+          "button": "发送测试潜在客户",
+          "sent": "测试潜在客户已发送。稍后会显示在“潜在客户”中，并带有“测试”标签。",
+          "view": "查看测试潜在客户",
+          "exists": {
+            "title": "此表单已有测试潜在客户",
+            "description": "Meta 每个表单只允许一个测试潜在客户。要删除旧的并发送新的吗？",
+            "confirm": "删除并发送新的"
+          }
+        },
+        "create": {
+          "title": "创建潜在客户表单",
+          "stepQuestions": "第 1 步，共 2 步：你想问什么？",
+          "stepAfter": "第 2 步，共 2 步：隐私政策和感谢消息。",
+          "page": "公共主页",
+          "name": "表单名称",
+          "namePlaceholder": "春季优惠",
+          "questionType": {
+            "FULL_NAME": "全名",
+            "FIRST_NAME": "名字",
+            "LAST_NAME": "姓氏",
+            "EMAIL": "电子邮件",
+            "PHONE": "电话号码",
+            "CUSTOM": "自定义问题"
+          },
+          "customLabel": "问题",
+          "customOptions": "可选答案（每行一个，留空则为自由输入）",
+          "removeQuestion": "删除问题 {number}",
+          "privacyUrl": "隐私政策链接",
+          "linkText": "链接文字",
+          "defaultLinkText": "隐私政策",
+          "thankYouTitle": "感谢标题",
+          "defaultThankYouTitle": "谢谢，已全部完成。",
+          "thankYouBody": "感谢消息（可选）",
+          "next": "下一步",
+          "back": "返回",
+          "submit": "创建表单",
+          "done": "表单已创建。"
+        }
+      }
+    },
+    "leadSignals": {
+      "sheet": {
+        "title": "已发送至广告网络",
+        "notSetUp": "潜在客户状态尚未发送到任何地方。",
+        "openConversions": "在转化中设置",
+        "notAvailable": "{network} 暂时无法接收潜在客户状态。",
+        "conversationLead": "对话潜在客户通过转化上报，而不是通过其状态。",
+        "retry": "重试",
+        "retried": "正在重试。"
+      },
+      "state": {
+        "pending": "即将发送至 {network}",
+        "claimed": "正在发送至 {network}",
+        "handedOff": "已到 {network}，等待其回复",
+        "sent": "已发送至 {network}",
+        "failed": "无法发送至 {network}",
+        "skipped": "未发送",
+        "expired": "已过期，{network} 无法使用"
+      },
+      "reason": {
+        "noClickId": "此潜在客户没有点击 ID，Google 无法将其与广告匹配。",
+        "tooOld": "耗时过长，网络已不再接受。",
+        "needsReconnect": "请重新连接 Google Ads，然后重试。",
+        "accountChanged": "此潜在客户更新后 Google Ads 账户已更改。请重新连接原账户，然后重试。",
+        "actionUnavailable": "该转化操作已不存在或无法接收转化。请在 Google Ads 中恢复它，然后重试。",
+        "consentInvalid": "Google Ads 同意设置无效，或无法为此潜在客户读取。请在 Google Ads 设置中修正（若同意取自某个字段，潜在客户需要有联系人），然后重试。",
+        "invalidValue": "无法发送此潜在客户的价值。",
+        "rejected": "网络拒绝了此转化。",
+        "erased": "该潜在客户已被删除，因此不会发送任何内容。",
+        "testLead": "测试潜在客户不会发送任何内容。",
+        "paused": "发送已暂时暂停。",
+        "waitingForBudget": "正在等待网络的请求上限。它会自行继续。",
+        "temporaryError": "暂时性问题。将自动重试。"
+      },
+      "destinations": {
+        "title": "潜在客户状态",
+        "description": "在潜在客户变为合格或已转化时通知广告网络，使其找到更多类似的人。仅发送保存之后的更改，每个阶段每个潜在客户只发送一次，更改可在 60 秒内撤销。",
+        "account": "账户 {name}",
+        "stageAction": "当潜在客户为{stage}时，发送至",
+        "doNotSend": "不发送",
+        "save": "保存",
+        "saved": "潜在客户状态已保存。",
+        "unavailable": "暂不可用",
+        "noAccount": "连接 Google Ads 以发送潜在客户状态。",
+        "needsSaveAgain": "已连接的 Google Ads 账户已更改。请重新保存以发送新的更改；之前的更改会等待原账户。",
+        "needs": {
+          "crmDataset": "需要接收潜在客户事件的 Meta CRM 数据集。",
+          "leadManagementScope": "需要 TikTok Lead Management 权限。"
+        },
+        "test": {
+          "button": "测试{stage}",
+          "ok": "Google 已接受检查。真实转化稍后处理。",
+          "accountNotReady": "Google Ads 账户尚未准备好接收转化。",
+          "needsReauth": "请重新连接 Google Ads 以继续。",
+          "legacyUploadNotAllowed": "此 Google Ads 连接无法上传转化。请在 Google Ads 设置中重新连接。",
+          "consentInvalid": "Google Ads 同意设置无效。",
+          "rejected": "Google 未接受检查。请稍后重试。"
+        }
+      },
+      "errors": {
+        "networkNotAvailable": "此网络暂时无法接收潜在客户状态。",
+        "accountNotConnected": "这不是已连接的 Google Ads 账户。",
+        "actionNotUsable": "该转化操作无法接收转化。",
+        "sameActionForStages": "合格和已转化需要不同的转化操作。",
+        "noClickToTest": "此账户还没有带点击 ID 的潜在客户可用于测试。"
+      }
+    },
+    "campaigns": {
+      "tabsLabel": "广告分区",
+      "search": "按名称或 ID 搜索",
+      "caption": "广告系列、广告组和广告",
+      "filters": {
+        "account": "广告账户",
+        "allAccounts": "所有广告账户",
+        "status": "状态"
+      },
+      "status": {
+        "unlisted": "已不在列表中"
+      },
+      "unlistedHint": "自我们上次同步以来，广告平台不再列出它。它可能已在那里被归档或删除。",
+      "cell": {
+        "noneOrNotReported": "未设置，或广告平台在上次同步时未报告。",
+        "perDay": "{amount} / 天",
+        "total": "共 {amount}",
+        "shared": "共享预算",
+        "sharedBy": "{count, plural, one {与 # 个广告系列共享} other {与 # 个广告系列共享}}",
+        "noEnd": "无结束日期",
+        "until": "截至 {date}",
+        "other": "其他"
+      },
+      "column": {
+        "name": "名称",
+        "status": "状态",
+        "budget": "预算",
+        "spendCap": "支出上限",
+        "schedule": "排期",
+        "bid": "出价",
+        "review": "审核",
+        "lastSynced": "上次同步"
+      },
+      "row": {
+        "expand": "显示 {name} 的内容",
+        "collapse": "隐藏 {name} 的内容",
+        "accessLost": "访问权限已失去",
+        "insideCampaign": "{adSets} {adSetNoun} · {ads} {adNoun}",
+        "insideAdSet": "{ads} {adNoun}",
+        "childrenError": "无法加载。",
+        "showMore": "显示更多（{shown} / {total} {noun}）"
+      },
+      "error": {
+        "title": "无法加载列表",
+        "body": "请检查网络连接后重试。"
+      },
+      "firstSync": {
+        "title": "正在复制你的广告",
+        "body": "你的广告账户首次同步尚未完成。完成后，广告系列、广告组和广告会显示在这里。"
+      },
+      "empty": {
+        "title": "还没有广告系列",
+        "body": "连接一个广告账户，首次同步后它的广告系列、广告组和广告会显示在这里。",
+        "action": "打开连接"
+      },
+      "attention": "部分广告账户尚未完全同步，因此此列表可能已过时或不完整。",
+      "attentionLink": "查看同步状态",
+      "insideNote": "展开一行会列出其中的全部内容，不受上方筛选条件影响。",
+      "review": {
+        "approved": "已通过",
+        "inReview": "审核中",
+        "rejected": "已拒绝",
+        "limited": "有限制通过"
+      },
+      "bid": {
+        "lowestCost": "最低成本",
+        "bidCap": "出价上限",
+        "costCap": "成本上限",
+        "minRoas": "最低 ROAS"
+      },
+      "views": {
+        "trigger": "视图",
+        "save": "保存当前视图…",
+        "shared": "共享视图",
+        "personal": "我的视图",
+        "showMore": "显示更多（共 {total} 个，已显示 {shown} 个）",
+        "loadError": "无法加载视图。请重试。",
+        "saved": "视图已保存",
+        "renamed": "视图已重命名",
+        "updated": "视图已按当前设置更新",
+        "deleted": "视图已删除",
+        "ignored": "已打开“{name}”，但其中一部分已不再适用并已调整：{parts}。",
+        "accountGone": "广告账户 {account} 已不在列表中（已断开、未选择或已隐藏）。在你更改筛选条件之前不会有任何匹配项。",
+        "part": {
+          "level": "层级",
+          "network": "网络",
+          "adAccountId": "广告账户",
+          "status": "状态",
+          "q": "搜索",
+          "sort": "排序",
+          "direction": "排序方向",
+          "columns": "列"
+        },
+        "columns": {
+          "trigger": "列",
+          "label": "显示的列"
+        },
+        "dialog": {
+          "saveTitle": "保存当前视图",
+          "editTitle": "编辑视图",
+          "description": "视图会记住你当前的层级、筛选条件、排序和列。",
+          "shared": "与所有能查看广告的人共享",
+          "sharedHint": "管理广告的成员随后可以重命名、更新或删除它。",
+          "personalHint": "只有你能看到此视图。"
+        },
+        "manage": {
+          "open": "管理视图…",
+          "title": "管理视图",
+          "description": "重命名、更新或删除你的视图，以及你有权更改的共享视图。",
+          "rename": "编辑",
+          "update": "使用当前设置",
+          "readOnly": "只有管理广告的成员才能更改此视图。",
+          "sharedBadge": "共享",
+          "personalBadge": "个人"
+        },
+        "delete": {
+          "title": "删除“{name}”？",
+          "bodyShared": "所有能查看广告的人都将看不到它。",
+          "bodyPersonal": "该视图将被删除。屏幕上的列表保持不变。"
+        },
+        "errors": {
+          "nameTaken": "该列表中已有同名视图。",
+          "manageRequired": "只有管理广告的成员才能更改共享视图。",
+          "changed": "在此期间有人更改了此视图。列表已重新加载：请检查后重试。",
+          "notFound": "此视图已不存在。",
+          "generic": "无法保存视图。请重试。"
+        }
+      }
+    },
+    "notRunning": {
+      "trigger": "为什么没有投放？",
+      "triggerAria": "为什么 {name} 没有投放？",
+      "title": "为什么没有投放？",
+      "loading": "正在加载原因",
+      "listLabel": "原因（最重要的在前）",
+      "error": {
+        "title": "无法加载原因",
+        "body": "出了点问题。请重试。"
+      },
+      "verdict": {
+        "notDelivering": "它没有在投放。我们发现：",
+        "noReasonFound": "我们保存的数据里没有任何内容阻止它，所以它可能正在投放。如果没有，请到广告管理工具中检查。"
+      },
+      "asOf": "依据广告账户最近一次同步（{date}）。现在不会向广告平台发出任何请求。",
+      "neverSynced": "尚未同步。",
+      "severity": {
+        "blocking": "阻止投放",
+        "warning": "可能影响投放",
+        "info": "备注"
+      },
+      "source": {
+        "campaign": "{hasName, select, yes {广告系列：{name}} other {广告系列}}",
+        "adSet": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "adGroup": "{hasName, select, yes {广告组：{name}} other {广告组}}",
+        "ad": "{hasName, select, yes {广告：{name}} other {广告}}",
+        "account": "{hasName, select, yes {广告账户：{name}} other {广告账户}}"
+      },
+      "detail": {
+        "notStarted": "开始于 {date}",
+        "ended": "结束于 {date}"
+      },
+      "reason": {
+        "deleted": "已删除",
+        "archived": "已归档",
+        "unlisted": "广告平台不再列出",
+        "switchedOff": "已关闭",
+        "pausedAbove": "被上级广告系列或广告组关闭",
+        "childrenOff": "其中的所有内容都已关闭",
+        "rejected": "审核被拒绝",
+        "inReview": "审核中",
+        "partlyApproved": "仅部分通过审核",
+        "hasIssues": "广告平台报告了问题",
+        "billingInfoMissing": "缺少结算信息",
+        "accountDisabled": "广告账户已停用",
+        "accountClosed": "广告账户已关闭",
+        "accessLost": "我们失去了对广告账户的访问权限",
+        "balanceTooLow": "广告账户余额过低",
+        "notStarted": "尚未开始",
+        "ended": "已结束",
+        "budgetUsedUp": "预算已用完",
+        "learning": "处于学习阶段",
+        "budgetLimited": "预算限制了展示频率",
+        "syncStale": "我们的副本可能已过时",
+        "noStoredDetail": "广告平台报告了我们在此无法解释的状态"
+      },
+      "action": {
+        "switchOn": "想让它投放时，请重新打开。",
+        "fixReview": "在广告管理工具中打开，阅读审核原因，修改后重新提交审核。",
+        "waitReview": "请等待广告平台完成审核。",
+        "details": "在广告管理工具中打开，查看广告平台的报告。",
+        "billing": "在广告管理工具中添加付款方式。",
+        "account": "联系广告平台支持，或使用其他广告账户。",
+        "balance": "为广告账户充值。",
+        "reconnect": "在“连接”中重新连接广告账户。",
+        "schedule": "如果现在就要投放，请在广告管理工具中修改排期。",
+        "budget": "提高预算，或等待下一个周期。",
+        "deleted": "无法再次投放。如果仍需要，请新建一个。",
+        "archived": "在广告管理工具中恢复，即可再次投放。",
+        "unlisted": "请在广告管理工具中检查：它可能已被归档或删除。",
+        "learning": "学习期间避免大的改动。",
+        "sync": "再次同步广告账户，然后重新查看。"
+      }
+    },
     "entityChange": {
       "failed": "请求失败。请检查网络连接后重试。",
       "menu": {
@@ -1384,84 +1771,6 @@
         "invalidCurrency": "请使用三个字母的货币代码，例如 USD。",
         "invalidMaximum": "请输入大于 0 的金额，例如 500。",
         "duplicateCurrency": "每种货币只能列出一次。"
-      }
-    },
-    "trackingLinks": {
-      "create": "创建链接",
-      "note": "适用于我们暂时无法连接的网络：Zalo Ads、LINE Ads、Telegram Ads。",
-      "empty": "还没有跟踪链接。",
-      "deleted": "链接已删除",
-      "deleteTitle": "删除此链接？",
-      "deleteBody": "它的费用记录也会一并删除。已统计的客户仍保留在报表中，但不再显示广告名称。",
-      "linkUnavailable": "此收件箱已无法生成链接（已断开连接，或缺少主页、号码或机器人名称）。",
-      "columns": {
-        "ad": "广告",
-        "network": "网络",
-        "inbox": "接收收件箱",
-        "actions": "操作"
-      },
-      "actions": {
-        "copy": "复制链接",
-        "costs": "费用",
-        "viewReport": "在广告报表中查看",
-        "menuAria": "{name} 的操作"
-      },
-      "form": {
-        "title": "创建跟踪链接",
-        "description": "把链接粘贴到广告中，即可看到每位客户是从哪个广告发来消息的。",
-        "name": "广告名称",
-        "namePlaceholder": "Zalo 一月横幅",
-        "campaign": "活动名称",
-        "network": "广告网络",
-        "inbox": "接收收件箱",
-        "inboxPlaceholder": "选择收件箱",
-        "noInbox": "暂时没有可承载跟踪链接的收件箱。请先连接 Messenger、Instagram、WhatsApp、Telegram、LINE 或 Zalo 收件箱。",
-        "noTelegramInbox": "Telegram 广告只能链接到 Telegram 机器人。请先连接一个 Telegram 收件箱。",
-        "greeting": "问候语",
-        "greetingHint": "客户打开链接时，会自动填入其 Zalo 聊天输入框。最多 {max} 个字符。",
-        "greetingPreview": "链接预览"
-      },
-      "ready": {
-        "title": "链接已就绪",
-        "paste": "把此链接粘贴到广告中：",
-        "counted": "点击链接后发送消息的客户会计入此广告。",
-        "visibleRef": "客户的消息框中会显示“/ref-…”，必须原样发送。",
-        "telegramBot": "Telegram 广告必须链接到 Telegram 机器人。",
-        "done": "完成"
-      },
-      "cost": {
-        "title": "录入费用",
-        "from": "开始日期",
-        "to": "结束日期",
-        "amount": "金额",
-        "currency": "币种",
-        "hint": "金额将平均分配到所选日期，余数计入最后一天。",
-        "saved": "费用已保存"
-      },
-      "costs": {
-        "title": "费用",
-        "empty": "尚未录入费用。",
-        "range": "{from} 至 {to}",
-        "deleted": "费用记录已删除",
-        "deleteTitle": "删除此费用记录？",
-        "deleteBody": "这些日期的费用将从报表中移除。"
-      },
-      "errors": {
-        "channelUnsupported": "此渠道无法承载跟踪链接。",
-        "nameTaken": "已有另一个链接使用此名称。",
-        "limit": "已达到跟踪链接数量上限。",
-        "invalidDates": "日期无效：结束日期不能早于开始日期。",
-        "invalidAmount": "金额无效。",
-        "overlap": "已有费用记录覆盖了其中部分日期。",
-        "currencyMismatch": "此链接的费用使用了另一种币种，请使用相同币种。",
-        "generic": "出了点问题，请重试。",
-        "telegramNeedsBot": "Telegram 广告只能链接到 Telegram 机器人。请选择一个 Telegram 收件箱。",
-        "invalidDate": "请输入有效日期。",
-        "greetingNeedsZalo": "只有指向 Zalo 收件箱的链接才有问候语。"
-      },
-      "edit": {
-        "title": "编辑跟踪链接",
-        "saved": "链接已保存"
       }
     },
     "attention": {
@@ -11077,6 +11386,19 @@
         "any": "任意帖子",
         "selected": "指定帖子",
         "publishedFromPosts": "仅限从“帖子”发布的帖子"
+      },
+      "leadReceived": "收到潜在客户",
+      "leadReceivedFilters": {
+        "network": "网络",
+        "anyNetwork": "任何网络",
+        "meta": "Meta",
+        "conversation": "转为潜在客户的对话",
+        "form": "潜在客户表单 ID",
+        "anyForm": "任何表单",
+        "formHint": "仅限来自此表单的潜在客户。留空表示任何表单。",
+        "adAccount": "广告账户 ID",
+        "anyAdAccount": "任何广告账户",
+        "adAccountHint": "仅限来自此账户中某条广告的潜在客户。账户尚未知的广告不会匹配。仅对已关联联系人的潜在客户触发。"
       }
     },
     "day": "日",
@@ -11201,28 +11523,6 @@
     "targetConnectedHere": "已连接到此工作区",
     "targetConnectedElsewhere": "已关联到另一个工作区",
     "targetUnavailable": "此账号无法连接"
-  },
-  "connectLinkBundlePage": {
-    "title": "连接您的账号",
-    "description": "连接您希望 {workspace} 使用的账号。",
-    "connect": "连接",
-    "connecting": "正在连接…",
-    "connected": "已连接",
-    "addAnother": "再添加一个",
-    "accountsLabel": "已连接的账号",
-    "moreAccounts": "+{count}",
-    "providerInstagramFacebook": "Instagram（通过 Facebook）",
-    "nothingToConnectTitle": "目前没有可连接的内容",
-    "nothingToConnectDescription": "此链接上的渠道目前都无法连接。请联系把链接发给您的人。",
-    "errorBusy": "目前通过此链接连接的人太多。请几分钟后再试。",
-    "errorRateLimited": "尝试次数过多。请稍等片刻后再试。",
-    "errorProviderUnavailable": "此链接不再提供该渠道。",
-    "errorStartAgain": "该次连接已结束。请重新开始。",
-    "errorUnavailable": "此链接已无法使用。请向发送链接的人索取新链接。",
-    "errorStartFailed": "无法开始连接。请重试或索取新链接。",
-    "startAgainTitle": "重新开始",
-    "startAgainDescription": "此页面已过期，或连接尝试已结束。请返回链接重新开始。",
-    "startAgainButton": "重新开始"
   },
   "connectSessionPage": {
     "metadataTitle": "Connecting…",
@@ -20396,5 +20696,27 @@
     "featureHint": "包含支持的 AI 功能。没有调用记录的功能不会显示数据。",
     "statusHint": "这是费用状态，不是任务结果。费用已结算不代表任务成功。",
     "reportNotes": "关于此报表"
+  },
+  "connectLinkBundlePage": {
+    "title": "连接您的账号",
+    "description": "连接您希望 {workspace} 使用的账号。",
+    "connect": "连接",
+    "connecting": "正在连接…",
+    "connected": "已连接",
+    "addAnother": "再添加一个",
+    "accountsLabel": "已连接的账号",
+    "moreAccounts": "+{count}",
+    "providerInstagramFacebook": "Instagram（通过 Facebook）",
+    "nothingToConnectTitle": "目前没有可连接的内容",
+    "nothingToConnectDescription": "此链接上的渠道目前都无法连接。请联系把链接发给您的人。",
+    "errorBusy": "目前通过此链接连接的人太多。请几分钟后再试。",
+    "errorRateLimited": "尝试次数过多。请稍等片刻后再试。",
+    "errorProviderUnavailable": "此链接不再提供该渠道。",
+    "errorStartAgain": "该次连接已结束。请重新开始。",
+    "errorUnavailable": "此链接已无法使用。请向发送链接的人索取新链接。",
+    "errorStartFailed": "无法开始连接。请重试或索取新链接。",
+    "startAgainTitle": "重新开始",
+    "startAgainDescription": "此页面已过期，或连接尝试已结束。请返回链接重新开始。",
+    "startAgainButton": "重新开始"
   }
 }

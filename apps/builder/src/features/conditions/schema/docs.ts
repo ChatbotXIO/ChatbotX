@@ -8,6 +8,9 @@ import type z from "zod"
  * fails type checking (and `condition-docs.test.ts`).
  */
 
+/** The condition types triggers and webhooks share: a lead condition is trigger-only (no leads webhook yet). */
+export type SharedTriggerEventType = Exclude<TriggerEventType, "leadReceived">
+
 const conditionGroups = {
   messages: "Messages (webhooks only)",
   ads: "Ads (webhooks only)",
@@ -20,6 +23,7 @@ const conditionGroups = {
   call: "WhatsApp calls",
   store: "Store, cart and orders",
   pipeline: "Pipelines",
+  leads: "Leads (triggers only)",
 } as const
 type ConditionGroup = keyof typeof conditionGroups
 
@@ -490,6 +494,24 @@ export const triggerConditionDocs = {
     summary: "A pipeline item's (deal's) priority changes.",
     details: PIPELINE_DETAILS("pipelineItemPriorityChanged"),
   },
+} as const satisfies Record<SharedTriggerEventType, ConditionDoc>
+
+/** The trigger-only lead condition: listed with the trigger's conditions, never a webhook's. */
+export const leadReceivedConditionDoc = {
+  title: "Lead received",
+  group: "leads",
+  summary:
+    "A lead from an ad arrives, or a conversation is made into a lead, for a contact (leads without a contact never fire).",
+  details: [
+    "`value.network`, `value.formId`, `value.adAccountId` (each optional, null for any): only leads of that network (`meta`; `none` for a conversation lead), lead form or ad account. A lead whose ad's account is not known yet never matches an ad account.",
+    'Example: `{"type":"leadReceived","value":{"network":"meta","formId":"123"}}`',
+  ],
+} as const satisfies ConditionDoc
+
+/** Every condition a trigger accepts, in the docs table's order. */
+export const triggerOnlyConditionDocs = {
+  ...triggerConditionDocs,
+  leadReceived: leadReceivedConditionDoc,
 } as const satisfies Record<TriggerEventType, ConditionDoc>
 
 export const adsAttentionConditionDoc = {

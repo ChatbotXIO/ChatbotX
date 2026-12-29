@@ -15,6 +15,8 @@ export const MAX_REDRIVE_GENERATIONS = 30
 export const FIRST_PROCESSING_CHECK_MS = 3 * MS_PER_HOUR
 /** A request still unresolved this long after being sent is failed as timed out. */
 export const PROCESSING_TIMEOUT_MS = 7 * MS_PER_DAY
+/** A lead status signal is not uploaded later than this after its stage happened, whatever retried it (the lead signals' own deadline, enforced at hand-off and at every delivery). */
+export const LEAD_SIGNAL_MAX_AGE_MS = 7 * MS_PER_DAY
 /** A pending event past this age with no live job is considered stranded. */
 export const STRANDED_PENDING_AFTER_MS = 10 * 60 * 1000
 /** A lease older than this belongs to a crashed worker. */

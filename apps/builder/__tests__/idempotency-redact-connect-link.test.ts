@@ -50,4 +50,23 @@ describe("redactOneTimeSecret", () => {
       ),
     ).toEqual({ id: "b1", url: "https://x" })
   })
+
+  test("never stores the one-time key of a lead form address, and leaves its URL and hint", () => {
+    const stored = redactOneTimeSecret(
+      {
+        id: "e1",
+        url: "https://app.example/integrations/ads-leads/google/abc",
+        keyHint: "wxyz",
+        key: "the-plaintext-key",
+      },
+      "ads.createLeadWebhookEndpoint",
+    )
+    expect(stored).toEqual({
+      id: "e1",
+      url: "https://app.example/integrations/ads-leads/google/abc",
+      keyHint: "wxyz",
+      key: null,
+    })
+    expect(JSON.stringify(stored)).not.toContain("the-plaintext-key")
+  })
 })

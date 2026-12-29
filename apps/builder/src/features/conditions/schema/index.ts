@@ -1,9 +1,14 @@
-import type { TriggerEventType } from "@chatbotx.io/database/partials"
 import z from "zod"
 import { contactInfoUpdated } from "./contact-info-updated"
 import { customFieldValueChanged } from "./custom-field-value-changed"
 import { dateTimeBasedTrigger } from "./date-time-based-trigger"
-import { triggerConditionDocs, withConditionDocs } from "./docs"
+import {
+  leadReceivedConditionDoc,
+  type SharedTriggerEventType,
+  triggerConditionDocs,
+  withConditionDocs,
+} from "./docs"
+import { leadReceived } from "./lead-received"
 import {
   pipelineItemCreated,
   pipelineItemMovedToStage,
@@ -101,25 +106,42 @@ const undocumentedConditions = {
   pipelineItemValueChanged,
   pipelineItemStatusChanged,
   pipelineItemPriorityChanged,
-} satisfies Record<TriggerEventType, z.ZodType>
+} satisfies Record<SharedTriggerEventType, z.ZodType>
 
-const documentConditions = <T extends Record<TriggerEventType, z.ZodType>>(
+const documentConditions = <
+  T extends Record<SharedTriggerEventType, z.ZodType>,
+>(
   conditions: T,
 ): T =>
   Object.fromEntries(
     // In the docs table's (grouped) order: the docs page lists them that way.
-    (Object.keys(triggerConditionDocs) as TriggerEventType[]).map((type) => [
-      type,
-      withConditionDocs(conditions[type], type, triggerConditionDocs[type]),
-    ]),
+    (Object.keys(triggerConditionDocs) as SharedTriggerEventType[]).map(
+      (type) => [
+        type,
+        withConditionDocs(conditions[type], type, triggerConditionDocs[type]),
+      ],
+    ),
   ) as T
 
-/** Every trigger condition, each named in the API docs by its `title`. */
+/** Every condition triggers and webhooks share, each named in the API docs by its `title`. */
 export const allConditions = documentConditions(undocumentedConditions)
 
-const [firstCondition, ...otherConditions] = Object.values(allConditions)
+/**
+ * What a trigger can listen to: every shared condition and the ones outbound webhooks cannot
+ * (a lead trigger; a webhook for leads is a later step).
+ */
+export const triggerConditions = {
+  ...allConditions,
+  leadReceived: withConditionDocs(
+    leadReceived,
+    "leadReceived",
+    leadReceivedConditionDoc,
+  ),
+}
 
-/** Picks the condition by its `type`, so an error names the fields of that type only. */
+const [firstCondition, ...otherConditions] = Object.values(triggerConditions)
+
+/** Picks the trigger condition by its `type`, so an error names the fields of that type only. */
 export const conditionSchema = z.discriminatedUnion("type", [
   firstCondition,
   ...otherConditions,

@@ -156,3 +156,79 @@ export function getLeadAdAttribution(
     }),
   )
 }
+
+type PagedIds = {
+  data?: { id: string }[]
+  paging?: { cursors?: { after?: string }; next?: string }
+}
+
+const RECOVERY_PAGE_SIZE = "100"
+
+const nextCursor = (res: PagedIds): string | undefined =>
+  res.paging?.next ? res.paging.cursors?.after : undefined
+
+/**
+ * What lead recovery reads of a Page: its form ids (every status, archived included) and the ids
+ * of a form's leads created inside a time window, one cursor page at a time. Only ids are read;
+ * the answers are fetched by the normal processing of the stored receipt.
+ */
+export function createLeadFormReader(
+  pageId: string,
+  accessToken: string,
+  version: string = DEFAULT_API_VERSION,
+) {
+  return {
+    listFormIds(after?: string) {
+      const endpoint = `${version}/${pageId}/leadgen_forms`
+      return rescue(endpoint, async () => {
+        const res: PagedIds = await facebookGraphClient.get(endpoint, {
+          searchParams: {
+            fields: "id",
+            limit: RECOVERY_PAGE_SIZE,
+            access_token: accessToken,
+            ...(after ? { after } : {}),
+          },
+        })
+        return {
+          formIds: (res.data ?? []).map((form) => form.id),
+          after: nextCursor(res),
+        }
+      })
+    },
+    listLeadIds(input: {
+      formId: string
+      from: Date
+      to: Date
+      after?: string
+    }) {
+      const endpoint = `${version}/${input.formId}/leads`
+      const seconds = (date: Date) => Math.floor(date.getTime() / 1000)
+      return rescue(endpoint, async () => {
+        const res: PagedIds = await facebookGraphClient.get(endpoint, {
+          searchParams: {
+            fields: "id",
+            limit: RECOVERY_PAGE_SIZE,
+            access_token: accessToken,
+            filtering: JSON.stringify([
+              {
+                field: "time_created",
+                operator: "GREATER_THAN",
+                value: seconds(input.from) - 1,
+              },
+              {
+                field: "time_created",
+                operator: "LESS_THAN",
+                value: seconds(input.to),
+              },
+            ]),
+            ...(input.after ? { after: input.after } : {}),
+          },
+        })
+        return {
+          leadIds: (res.data ?? []).map((lead) => lead.id),
+          after: nextCursor(res),
+        }
+      })
+    },
+  }
+}

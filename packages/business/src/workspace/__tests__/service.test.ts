@@ -216,6 +216,12 @@ vi.mock("../../contact-activity/service", () => ({
   },
 }))
 
+vi.mock("../../ads-lead/export", () => ({
+  adsLeadExportService: {
+    purgeWorkspace: vi.fn().mockResolvedValue({ complete: true, deleted: 0 }),
+  },
+}))
+
 vi.mock("../../export-file/service", () => ({
   exportFileService: {
     purgeWorkspace: mocks.purgeWorkspaceExportFiles,

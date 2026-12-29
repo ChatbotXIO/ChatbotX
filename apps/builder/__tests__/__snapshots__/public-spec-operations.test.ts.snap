@@ -34,6 +34,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.archiveLeadForm",
+    "path": "/v1/ads/lead-forms/{formId}/archive",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.batchCreateRules",
     "path": "/v1/ads/conversion-rules/batch",
   },
@@ -59,6 +64,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.closeLead",
+    "path": "/v1/ads/leads/{leadId}/close",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createCampaign",
     "path": "/v1/ads/campaigns",
   },
@@ -71,6 +81,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.createCostEntry",
     "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadForm",
+    "path": "/v1/ads/lead-forms",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadFromContact",
+    "path": "/v1/ads/leads/from-contact",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.createLeadWebhookEndpoint",
+    "path": "/v1/ads/lead-webhook-endpoints",
   },
   {
     "method": "POST",
@@ -108,6 +138,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/entities/{id}",
   },
   {
+    "method": "POST",
+    "operationId": "ads.deleteLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead/{leadId}/delete",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.deleteLeadWebhookEndpoint",
+    "path": "/v1/ads/lead-webhook-endpoints/{endpointId}",
+  },
+  {
     "method": "DELETE",
     "operationId": "ads.deleteRule",
     "path": "/v1/ads/conversion-rules/{id}",
@@ -121,6 +161,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.deleteTrackingLink",
     "path": "/v1/ads/tracking-links/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.discardQuarantinedLead",
+    "path": "/v1/ads/leads/{leadId}/discard-quarantine",
   },
   {
     "method": "DELETE",
@@ -143,14 +188,34 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/advice/dismiss",
   },
   {
+    "method": "GET",
+    "operationId": "ads.downloadLeadExport",
+    "path": "/v1/ads/leads/exports/{exportId}/download",
+  },
+  {
     "method": "POST",
     "operationId": "ads.duplicateEntity",
     "path": "/v1/ads/entities/duplicate",
   },
   {
+    "method": "POST",
+    "operationId": "ads.eraseContactLeads",
+    "path": "/v1/ads/leads/erase-contact",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.eraseLead",
+    "path": "/v1/ads/leads/{leadId}/erase",
+  },
+  {
     "method": "GET",
     "operationId": "ads.explainNotRunning",
     "path": "/v1/ads/campaign-tree/explain",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.exportLeads",
+    "path": "/v1/ads/leads/exports",
   },
   {
     "method": "GET",
@@ -249,6 +314,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getLead",
+    "path": "/v1/ads/leads/{leadId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getLeadExport",
+    "path": "/v1/ads/leads/exports/{exportId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getLeadForm",
+    "path": "/v1/ads/lead-forms/{formId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getLeadFormTestLead",
+    "path": "/v1/ads/lead-forms/{formId}/test-lead",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -344,6 +429,31 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listLeadForms",
+    "path": "/v1/ads/lead-forms",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeads",
+    "path": "/v1/ads/leads",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeadSignalDestinations",
+    "path": "/v1/ads/lead-signal-destinations",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeadSignals",
+    "path": "/v1/ads/lead-signals",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listLeadWebhookEndpoints",
+    "path": "/v1/ads/lead-webhook-endpoints",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listNetworkChanges",
     "path": "/v1/ads/network-changes",
   },
@@ -419,6 +529,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.recoverLeads",
+    "path": "/v1/ads/leads/recover",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.rediscoverAdAccounts",
     "path": "/v1/ads/ad-accounts/rediscover",
   },
@@ -449,6 +564,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.retryLeadSignal",
+    "path": "/v1/ads/lead-signals/{signalId}/retry",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.rotateLeadWebhookEndpointKey",
+    "path": "/v1/ads/lead-webhook-endpoints/{endpointId}/rotate-key",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.saveView",
     "path": "/v1/ads/saved-views",
   },
@@ -456,6 +581,21 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "ads.setApprovalPolicy",
     "path": "/v1/ads/approval-policy",
+  },
+  {
+    "method": "PUT",
+    "operationId": "ads.setLeadSignalDestination",
+    "path": "/v1/ads/lead-signal-destinations",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.setLeadStatus",
+    "path": "/v1/ads/leads/{leadId}/status",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.setLeadValue",
+    "path": "/v1/ads/leads/{leadId}/value",
   },
   {
     "method": "PUT",
@@ -481,6 +621,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.syncAdAccount",
     "path": "/v1/ads/ad-accounts/sync",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.testLeadSignalDestination",
+    "path": "/v1/ads/lead-signal-destinations/test",
   },
   {
     "method": "POST",

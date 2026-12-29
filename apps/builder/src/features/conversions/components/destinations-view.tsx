@@ -76,6 +76,7 @@ import type { WhatsappConnectData } from "./destination-connect-button"
 import { DestinationDrawer } from "./destination-drawer"
 import { DestinationRowActions } from "./destination-row-actions"
 import { EditDestinationDialog } from "./edit-destination-dialog"
+import { LeadStatusSection } from "./lead-status-section"
 import { SectionError } from "./section-error"
 import { SendEventDialog } from "./send-event-dialog"
 import { SetupWizard } from "./setup-wizard"
@@ -611,6 +612,8 @@ export function DestinationsView({
           {t("actions.loadMore")}
         </Button>
       ) : null}
+
+      <LeadStatusSection />
 
       {adding ? (
         <AddDestinationDialog

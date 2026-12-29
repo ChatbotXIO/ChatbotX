@@ -97,6 +97,10 @@ vi.mock("@chatbotx.io/business/ads-export", () => ({}))
 vi.mock("@chatbotx.io/business/ads-breakdown", () => ({}))
 vi.mock("@chatbotx.io/business/ads-network-history", () => ({}))
 vi.mock("@chatbotx.io/business/ads-sync", () => ({ adsSyncService: {} }))
+// The lead twins have their own gate test (ads-permission-matrix).
+vi.mock("@/features/ads/api/leads", () => ({ adsLeadsAPI: {} }))
+vi.mock("@/features/ads/api/lead-forms", () => ({ adsLeadFormsAPI: {} }))
+vi.mock("@/features/ads/api/lead-signals", () => ({ adsLeadSignalsAPI: {} }))
 vi.mock("@chatbotx.io/business/ads-not-running", () => ({
   adsNotRunningService: { explain: mocks.explainNotRunning },
 }))
