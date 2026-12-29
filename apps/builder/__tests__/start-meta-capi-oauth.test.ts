@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   resolveOwnerForWorkspace: vi.fn(),
   buildProviderCallbackUrl: vi.fn(),
   getOriginUrlFromHeader: vi.fn(),
-  issueOAuthNonce: vi.fn(),
+  withOAuthNonce: vi.fn(),
   redirect: vi.fn(),
 }))
 
@@ -44,7 +44,7 @@ vi.mock("@/lib/domain", () => ({
   getOriginUrlFromHeader: mocks.getOriginUrlFromHeader,
 }))
 vi.mock("@/lib/oauth-state-nonce", () => ({
-  issueOAuthNonce: mocks.issueOAuthNonce,
+  withOAuthNonce: mocks.withOAuthNonce,
 }))
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -105,7 +105,12 @@ beforeEach(() => {
       `https://broker.example.test${path}`,
   )
   mocks.getOriginUrlFromHeader.mockResolvedValue("https://builder.example.test")
-  mocks.issueOAuthNonce.mockResolvedValue("nonce-1")
+  mocks.withOAuthNonce.mockImplementation(
+    async (_callbackPath: string, state: object) => ({
+      ...state,
+      nonce: "nonce-1",
+    }),
+  )
 })
 
 describe("startMetaCapiOAuth", () => {
@@ -175,7 +180,7 @@ describe("startMetaCapiOAuth", () => {
     ).rejects.toThrow("nope")
 
     expect(mocks.findMessenger).not.toHaveBeenCalled()
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
     expect(mocks.redirect).not.toHaveBeenCalled()
   })
 
@@ -190,7 +195,7 @@ describe("startMetaCapiOAuth", () => {
       }),
     ).rejects.toThrow("messengerNotFound")
 
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 
   test("refuses an Instagram Business Login account", async () => {
@@ -218,6 +223,6 @@ describe("startMetaCapiOAuth", () => {
       }),
     ).rejects.toThrow("appNotConfigured")
 
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 })

@@ -115,6 +115,19 @@ const {
   mockConnectionTransition: vi.fn(),
 }))
 
+/** The member row the super-admin recheck reads. */
+const superAdmin = vi.hoisted(() => ({ currentMember: vi.fn() }))
+
+const grantStores = vi.hoisted(() => ({
+  storeMetaCatalog: vi.fn(async () => undefined),
+  storeMarketingMessages: vi.fn(async () => undefined),
+}))
+
+vi.mock("../src/app/integrations/[...integration]/callback-stores", () => ({
+  storeMetaCatalogConnection: grantStores.storeMetaCatalog,
+  storeMarketingMessagesConnection: grantStores.storeMarketingMessages,
+}))
+
 const leadAds = vi.hoisted(() => ({
   enableLeadgen: vi.fn(async () => undefined),
   findMembership: vi.fn(),
@@ -422,6 +435,7 @@ vi.mock("@/lib/platform-credential-owner", () => ({
 
 vi.mock("@/lib/auth/utils", () => ({
   getCurrentUser: mockGetCurrentUser,
+  getCurrentUserAndTargetWorkspace: superAdmin.currentMember,
 }))
 
 vi.mock("@/lib/log", () => ({
@@ -433,11 +447,9 @@ vi.mock("@/lib/oauth-broker", () => ({
   getBrokerOrigin: () => "https://broker.example.com",
 }))
 
-vi.mock("@/lib/oauth-state-nonce", () => ({
+vi.mock("@/lib/oauth-state-nonce", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/oauth-state-nonce")>()),
   consumeOAuthNonce: mockConsumeOAuthNonce,
-  // The browser holds the nonce the state names (a forged cancel is covered in
-  // social-account-oauth-callback.test.ts).
-  matchesOAuthNonce: vi.fn(async () => true),
 }))
 
 vi.mock("@/lib/oauth-referer", () => ({
@@ -449,10 +461,31 @@ const { handleCallback } = await import(
   "../src/app/integrations/[...integration]/callback"
 )
 const { sanitizeReferer } = await import("@/lib/oauth-referer")
+const { templateInstallIntentService } = await import("@chatbotx.io/business")
+const { OAUTH_BOUND_STATE_FIELDS } = await import("@/lib/oauth-state-nonce")
+const { readCapiConnectResult } = await import(
+  "@/features/meta-conversions/lib/capi-connect-result"
+)
+const { COMMENT_HELPER_RESULT_PARAM } = await import(
+  "@/features/integration-messenger/comment-helpers/lib/paths"
+)
 const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 
 /** The nonce the browser's cookie holds: only a state that carries it is a reconnect this browser started. */
 const BROWSER_NONCE = "browser-nonce"
+
+type BoundState = Record<string, string | undefined>
+type StartedFor = { provider: string; state: BoundState }
+const bindingKey = (provider: string, state: BoundState) =>
+  JSON.stringify([
+    provider,
+    ...OAUTH_BOUND_STATE_FIELDS.map((field) => state[field] ?? ""),
+  ])
+/**
+ * What the browser's nonce was issued for (the real comparison is covered in
+ * oauth-state-nonce.test.ts); `undefined` accepts whatever the state names.
+ */
+let startedFor: StartedFor | undefined
 
 const REFERER =
   "https://app.example.com/space/1/settings/channels?channel=messenger"
@@ -472,9 +505,17 @@ describe("handleCallback OAuth reconnect", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockGetCurrentUser.mockResolvedValue({ id: "user-1" })
+    startedFor = undefined
     mockConsumeOAuthNonce.mockImplementation(
-      async (nonce: string | undefined) => nonce === BROWSER_NONCE,
+      async (nonce: string | undefined, provider: string, state: BoundState) =>
+        nonce === BROWSER_NONCE &&
+        (startedFor === undefined ||
+          bindingKey(provider, state) ===
+            bindingKey(startedFor.provider, startedFor.state)),
     )
+    superAdmin.currentMember.mockResolvedValue({
+      targetWorkspaceMember: { permissions: { superAdmin: true } },
+    })
     mockGetMessengerFacebookUser.mockResolvedValue({
       id: "fb-user-1",
       name: "FB User",
@@ -520,6 +561,7 @@ describe("handleCallback OAuth reconnect", () => {
           workspaceId: "1",
           referer: REFERER,
           flow: "facebookLeadAds",
+          nonce: BROWSER_NONCE,
         }),
       )
 
@@ -600,6 +642,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer: REFERER,
         reconnectIntegrationId: "5",
+        nonce: BROWSER_NONCE,
       }),
     ).toString("base64")
     const request = {
@@ -621,7 +664,7 @@ describe("handleCallback OAuth reconnect", () => {
         referer: REFERER,
         flow: "socialAccount",
         socialProvider: "tiktok",
-        nonce: "n-1",
+        nonce: BROWSER_NONCE,
       }),
     ).toString("base64")
     const request = {
@@ -630,7 +673,15 @@ describe("handleCallback OAuth reconnect", () => {
 
     await handleCallback("tiktok", request)
 
-    expect(mockConsumeOAuthNonce).toHaveBeenCalledWith("n-1")
+    expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(
+      BROWSER_NONCE,
+      "tiktok",
+      expect.objectContaining({
+        workspaceId: "1",
+        flow: "socialAccount",
+        socialProvider: "tiktok",
+      }),
+    )
     expect(mockRedirect).toHaveBeenCalled()
   })
 
@@ -663,7 +714,11 @@ describe("handleCallback OAuth reconnect", () => {
 
   test("cancelled consent without reconnect state keeps the plain redirect", async () => {
     const state = Buffer.from(
-      JSON.stringify({ workspaceId: "1", referer: REFERER }),
+      JSON.stringify({
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+      }),
     ).toString("base64")
     const request = {
       url: `https://app.example.com/integrations/messenger/callback?error=access_denied&state=${encodeURIComponent(state)}`,
@@ -732,7 +787,11 @@ describe("handleCallback OAuth reconnect", () => {
         }),
       )
 
-      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith("attacker-nonce")
+      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(
+        "attacker-nonce",
+        expect.anything(),
+        expect.anything(),
+      )
       expect(scenario.exchange).not.toHaveBeenCalled()
       expect(scenario.handler).not.toHaveBeenCalled()
       expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
@@ -741,18 +800,512 @@ describe("handleCallback OAuth reconnect", () => {
       expect(redirectTarget.searchParams.get("reason")).toBe("failed")
     })
 
-    test("a state without any nonce is rejected the same way", async () => {
-      await handleCallback(
+    test("a state without any nonce is not one of ours: a 404 before anything", async () => {
+      await expect(
+        handleCallback(
+          scenario.integrationType as never,
+          buildCallbackRequest(scenario.integrationType, {
+            workspaceId: "1",
+            referer: REFERER,
+            reconnectIntegrationId: "7",
+          }),
+        ),
+      ).rejects.toThrow("not found")
+
+      expect(mockConsumeOAuthNonce).not.toHaveBeenCalled()
+      expect(scenario.exchange).not.toHaveBeenCalled()
+      expect(scenario.handler).not.toHaveBeenCalled()
+    })
+  })
+
+  // Every legacy-state connect that stores a grant or acts on the workspace's
+  // pages: an attacker's code + a forged state must never reach the exchange.
+  describe.each([
+    {
+      name: "Meta catalog connect",
+      integrationType: "messenger",
+      route: "messenger",
+      state: { flow: "metaCatalog" },
+      proceeds: grantStores.storeMetaCatalog,
+      refusedAt: (target: URL) =>
+        target.toString() === REFERER &&
+        !target.searchParams.has("metaCatalog"),
+    },
+    {
+      name: "Lead Ads re-auth",
+      integrationType: "messenger",
+      route: "messenger",
+      state: { flow: "facebookLeadAds" },
+      proceeds: leadAds.enableLeadgen,
+      refusedAt: (target: URL) => target.toString() === REFERER,
+    },
+    {
+      name: "Marketing Messages grant",
+      integrationType: "messenger",
+      route: "messenger",
+      state: { flow: "facebookMarketingMessages" },
+      proceeds: grantStores.storeMarketingMessages,
+      refusedAt: (target: URL) => target.toString() === REFERER,
+    },
+    {
+      name: "Threads connect",
+      integrationType: "threads",
+      route: "threads",
+      state: {},
+      arrange: () => {
+        mockExchangeThreadsCode.mockResolvedValue({ accessToken: "t" })
+        mockGetThreadsProfile.mockResolvedValue({ id: "th-1", username: "me" })
+        mockThreadsConnect.mockResolvedValue({ id: "integration-1" })
+      },
+      proceeds: mockExchangeThreadsCode,
+      refusedAt: (target: URL) =>
+        target.pathname === "/channels/create" &&
+        target.searchParams.get("error") === "sessionExpired" &&
+        target.searchParams.get("workspaceId") === "1",
+    },
+    {
+      name: "Zalo connect",
+      integrationType: "zalo",
+      route: "zalo",
+      state: {},
+      proceeds: mockConnectZaloHandler,
+      refusedAt: (target: URL) =>
+        target.pathname === "/channels/create" &&
+        target.searchParams.get("error") === "sessionExpired",
+    },
+    {
+      name: "TikTok connect",
+      integrationType: "tiktok",
+      route: "tiktok",
+      state: {},
+      proceeds: mockConnectTiktokHandler,
+      refusedAt: (target: URL) =>
+        target.pathname === "/channels/create" &&
+        target.searchParams.get("error") === "sessionExpired",
+    },
+    {
+      name: "Google Calendar connect",
+      integrationType: "googleCalendar",
+      route: "google-calendar",
+      state: {},
+      proceeds: mockExchangeAndVerifyGoogleCalendar,
+      refusedAt: (target: URL) =>
+        target.searchParams.get("externalCalendarConnect") === "error",
+    },
+    {
+      name: "Google Sheets connect",
+      integrationType: "googleSheets",
+      route: "google-sheets",
+      state: {},
+      arrange: () => {
+        mockGoogleSheetsHandleRequest.mockResolvedValue({
+          authType: "oauth2",
+          tokens: { accessToken: "gs-token" },
+        })
+      },
+      proceeds: mockGoogleSheetsHandleRequest,
+      refusedAt: (target: URL) => target.toString() === REFERER,
+    },
+  ])("$name browser binding", (scenario) => {
+    const run = (nonce: string | undefined) =>
+      handleCallback(
         scenario.integrationType as never,
-        buildCallbackRequest(scenario.integrationType, {
+        buildCallbackRequest(scenario.route, {
           workspaceId: "1",
           referer: REFERER,
-          reconnectIntegrationId: "7",
+          ...scenario.state,
+          ...(nonce ? { nonce } : {}),
         }),
       )
 
-      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(undefined)
-      expect(scenario.handler).not.toHaveBeenCalled()
+    const expectRefused = () => {
+      expect(scenario.proceeds).not.toHaveBeenCalled()
+      expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+      expect(mockIntegrationCreate).not.toHaveBeenCalled()
+      expect(mockThreadsConnect).not.toHaveBeenCalled()
+      expect(mockCreateGoogleFromOAuthCallback).not.toHaveBeenCalled()
+      expect(
+        scenario.refusedAt(
+          new URL(mockRedirect.mock.calls[0][0], "https://relative.invalid"),
+        ),
+      ).toBe(true)
+    }
+
+    test("a nonce that is not this browser's never exchanges the code", async () => {
+      await run("attacker-nonce")
+
+      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(
+        "attacker-nonce",
+        expect.anything(),
+        expect.anything(),
+      )
+      expectRefused()
+    })
+
+    test("a state without a nonce is not one of ours: a 404 before anything", async () => {
+      await expect(run(undefined)).rejects.toThrow("not found")
+
+      expect(mockConsumeOAuthNonce).not.toHaveBeenCalled()
+      expect(scenario.proceeds).not.toHaveBeenCalled()
+      expect(mockIntegrationCreate).not.toHaveBeenCalled()
+    })
+
+    test("the nonce this browser holds lets the connect proceed", async () => {
+      scenario.arrange?.()
+      await run(BROWSER_NONCE)
+
+      expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(
+        BROWSER_NONCE,
+        scenario.integrationType,
+        expect.objectContaining({ workspaceId: "1", ...scenario.state }),
+      )
+      expect(scenario.proceeds).toHaveBeenCalledTimes(1)
+      expect(mockRedirect).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe("the nonce is bound to what the start was authorized for", () => {
+    test("a state whose workspaceId was edited after the start is refused before the code exchange", async () => {
+      startedFor = { provider: "threads", state: { workspaceId: "1" } }
+
+      await handleCallback(
+        "threads",
+        buildCallbackRequest("threads", {
+          workspaceId: "2",
+          referer: REFERER,
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+      expect(mockExchangeThreadsCode).not.toHaveBeenCalled()
+      expect(mockThreadsConnect).not.toHaveBeenCalled()
+      expect(mockRedirect).toHaveBeenCalledWith(
+        "/channels/create?workspaceId=2&error=sessionExpired",
+      )
+    })
+
+    test("a state whose flow was edited after the start is refused before anything is stored", async () => {
+      startedFor = {
+        provider: "messenger",
+        state: { workspaceId: "1", flow: "facebookLeadAds" },
+      }
+
+      await handleCallback(
+        "messenger",
+        buildCallbackRequest("messenger", {
+          workspaceId: "1",
+          referer: REFERER,
+          flow: "metaCatalog",
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+      expect(grantStores.storeMetaCatalog).not.toHaveBeenCalled()
+      expect(leadAds.enableLeadgen).not.toHaveBeenCalled()
+      expect(mockRedirect).toHaveBeenCalledWith(REFERER)
+    })
+
+    test("a reconnect state naming another integration is refused", async () => {
+      startedFor = {
+        provider: "zalo",
+        state: { workspaceId: "1", reconnectIntegrationId: "7" },
+      }
+
+      await handleCallback(
+        "zalo",
+        buildCallbackRequest("zalo", {
+          workspaceId: "1",
+          referer: REFERER,
+          reconnectIntegrationId: "8",
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+      expect(mockReconnectZaloHandler).not.toHaveBeenCalled()
+      const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+      expect(redirectTarget.searchParams.get("reason")).toBe("failed")
+    })
+
+    test("the state the start was authorized for proceeds", async () => {
+      startedFor = { provider: "threads", state: { workspaceId: "1" } }
+      mockExchangeThreadsCode.mockResolvedValue({ accessToken: "t" })
+      mockGetThreadsProfile.mockResolvedValue({ id: "th-1", username: "me" })
+      mockThreadsConnect.mockResolvedValue({ id: "integration-1" })
+
+      await handleCallback(
+        "threads",
+        buildCallbackRequest("threads", {
+          workspaceId: "1",
+          referer: REFERER,
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+      expect(mockThreadsConnect).toHaveBeenCalledTimes(1)
+      expect(mockRedirect).toHaveBeenCalledWith(REFERER)
+    })
+  })
+
+  // The channel start routes and the settings that hold the reconnect buttons
+  // are super-admin only; a role lost during the round trip writes nothing.
+  test.each([
+    {
+      name: "Threads connect",
+      integrationType: "threads",
+      state: {},
+      writes: mockExchangeThreadsCode,
+    },
+    {
+      name: "Threads reconnect",
+      integrationType: "threads",
+      state: { reconnectIntegrationId: "7" },
+      writes: mockExchangeThreadsCode,
+    },
+    {
+      name: "Zalo connect",
+      integrationType: "zalo",
+      state: {},
+      writes: mockConnectZaloHandler,
+    },
+    {
+      name: "Zalo reconnect",
+      integrationType: "zalo",
+      state: { reconnectIntegrationId: "7" },
+      writes: mockReconnectZaloHandler,
+    },
+    {
+      name: "TikTok connect",
+      integrationType: "tiktok",
+      state: {},
+      writes: mockConnectTiktokHandler,
+    },
+  ])("$name by a member who is no longer a super admin exchanges nothing", async (scenario) => {
+    superAdmin.currentMember.mockResolvedValue({
+      targetWorkspaceMember: { permissions: { inbox: true } },
+    })
+
+    await handleCallback(
+      scenario.integrationType as never,
+      buildCallbackRequest(scenario.integrationType, {
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+        ...scenario.state,
+      }),
+    )
+
+    expect(superAdmin.currentMember).toHaveBeenCalledWith("1")
+    expect(scenario.writes).not.toHaveBeenCalled()
+    expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+    expect(mockRedirect).toHaveBeenCalledTimes(1)
+  })
+
+  // A flow names what the Meta and TikTok branches run; at any other route no
+  // branch handles it, so it must never reach that route's plain connect.
+  describe.each([
+    "metaCapi",
+    "facebookCommentHelper",
+    "facebookCommentHelperInvite",
+    "socialAccount",
+    "metaCatalog",
+    "facebookLeadAds",
+    "facebookMarketingMessages",
+  ])("a %s state at a callback route that does not run it", (flow) => {
+    test.each([
+      {
+        integrationType: "threads",
+        route: "threads",
+        writes: mockExchangeThreadsCode,
+      },
+      {
+        integrationType: "zalo",
+        route: "zalo",
+        writes: mockConnectZaloHandler,
+      },
+      {
+        integrationType: "tiktok",
+        route: "tiktok",
+        writes: mockConnectTiktokHandler,
+      },
+      {
+        integrationType: "googleCalendar",
+        route: "google-calendar",
+        writes: mockExchangeAndVerifyGoogleCalendar,
+      },
+      {
+        integrationType: "googleSheets",
+        route: "google-sheets",
+        writes: mockGoogleSheetsHandleRequest,
+      },
+      {
+        integrationType: "instagram",
+        route: "instagram",
+        writes: mockExchangeInstagramCode,
+      },
+    ])("$integrationType: refused before anything, the code is never exchanged", async (scenario) => {
+      if (flow === "socialAccount" && scenario.integrationType === "tiktok") {
+        return // TikTok runs the publishing connect (`socialAccount` tests).
+      }
+      await expect(
+        handleCallback(
+          scenario.integrationType as never,
+          buildCallbackRequest(scenario.route, {
+            workspaceId: "1",
+            referer: REFERER,
+            flow,
+            socialProvider: "tiktok",
+            nonce: BROWSER_NONCE,
+          }),
+        ),
+      ).rejects.toThrow("not found")
+
+      expect(mockConsumeOAuthNonce).not.toHaveBeenCalled()
+      expect(scenario.writes).not.toHaveBeenCalled()
+      expect(mockIntegrationCreate).not.toHaveBeenCalled()
+      expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+    })
+  })
+
+  // These flows used to check the nonce inside their own completion; the one
+  // check at the top now covers them like every other flow.
+  test.each([
+    {
+      flow: "metaCapi",
+      state: { capiChannel: "messenger", capiIntegrationId: "7" },
+      outcome: (target: URL) =>
+        readCapiConnectResult(target.searchParams)?.status === "error" &&
+        target.searchParams.get("capiReason") === "sessionExpired",
+    },
+    {
+      flow: "facebookCommentHelper",
+      state: { helperChannelId: "11" },
+      outcome: (target: URL) =>
+        target.searchParams.get(COMMENT_HELPER_RESULT_PARAM) ===
+        "sessionExpired",
+    },
+  ])("a $flow state edited after its start stores nothing", async (scenario) => {
+    startedFor = {
+      provider: "messenger",
+      state: { workspaceId: "1", flow: scenario.flow, ...scenario.state },
+    }
+
+    await handleCallback(
+      "messenger",
+      buildCallbackRequest("messenger", {
+        workspaceId: "2",
+        referer: REFERER,
+        flow: scenario.flow,
+        ...scenario.state,
+        nonce: BROWSER_NONCE,
+      }),
+    )
+
+    expect(mockExchangeMessengerCode).not.toHaveBeenCalled()
+    expect(mockRecordConnectionAuthorization).not.toHaveBeenCalled()
+    expect(mockRedirect).toHaveBeenCalledTimes(1)
+    expect(
+      scenario.outcome(
+        new URL(mockRedirect.mock.calls[0][0], "https://relative.invalid"),
+      ),
+    ).toBe(true)
+  })
+
+  test.each([
+    {
+      flow: "metaCapi",
+      state: { capiChannel: "messenger", capiIntegrationId: "7" },
+    },
+    { flow: "facebookCommentHelper", state: { helperChannelId: "11" } },
+  ])("this browser's $flow cancel spends the nonce", async (scenario) => {
+    const state = Buffer.from(
+      JSON.stringify({
+        workspaceId: "1",
+        referer: REFERER,
+        flow: scenario.flow,
+        ...scenario.state,
+        nonce: BROWSER_NONCE,
+      }),
+    ).toString("base64")
+
+    await handleCallback("messenger", {
+      url: `https://app.example.com/integrations/messenger/callback?error=access_denied&state=${encodeURIComponent(state)}`,
+    } as unknown as NextRequest)
+
+    expect(mockConsumeOAuthNonce).toHaveBeenCalledWith(
+      BROWSER_NONCE,
+      "messenger",
+      expect.objectContaining({ flow: scenario.flow }),
+    )
+    expect(mockRedirect).toHaveBeenCalledTimes(1)
+  })
+
+  describe("nothing runs before the nonce check", () => {
+    const cancelRequest = (stateParams: Record<string, unknown>) => {
+      const state = Buffer.from(JSON.stringify(stateParams)).toString("base64")
+      return {
+        url: `https://app.example.com/integrations/messenger/callback?error=access_denied&state=${encodeURIComponent(state)}`,
+      } as unknown as NextRequest
+    }
+
+    test("a forged cancel keeps the pending template install", async () => {
+      await handleCallback(
+        "messenger",
+        cancelRequest({
+          workspaceId: "1",
+          referer: REFERER,
+          reconnectIntegrationId: "5",
+          nonce: "attacker-nonce",
+        }),
+      )
+
+      expect(templateInstallIntentService.clear).not.toHaveBeenCalled()
+      const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
+      expect(redirectTarget.searchParams.get("reason")).toBe("failed")
+    })
+
+    test("a forged Conversions API cancel keeps the pending template install", async () => {
+      await handleCallback(
+        "messenger",
+        cancelRequest({
+          workspaceId: "1",
+          referer: REFERER,
+          flow: "metaCapi",
+          capiChannel: "messenger",
+          nonce: "attacker-nonce",
+        }),
+      )
+
+      expect(templateInstallIntentService.clear).not.toHaveBeenCalled()
+    })
+
+    test("this browser's own cancel drops the pending template install", async () => {
+      await handleCallback(
+        "messenger",
+        cancelRequest({
+          workspaceId: "1",
+          referer: REFERER,
+          reconnectIntegrationId: "5",
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+      expect(templateInstallIntentService.clear).toHaveBeenCalledWith("user-1")
+    })
+
+    test("a forged first-channel connect creates no workspace", async () => {
+      await handleCallback(
+        "tiktok",
+        buildCallbackRequest("tiktok", {
+          referer: "https://app.example.com/",
+          nonce: "attacker-nonce",
+        }),
+      )
+
+      expect(mockCreateFirstWorkspace).not.toHaveBeenCalled()
+      expect(mockConnectTiktokHandler).not.toHaveBeenCalled()
+      expect(mockRedirect).toHaveBeenCalledWith(
+        "/channels/create?error=sessionExpired",
+      )
     })
   })
 
@@ -778,6 +1331,7 @@ describe("handleCallback OAuth reconnect", () => {
       buildCallbackRequest("messenger", {
         workspaceId: "1",
         referer: REFERER,
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -795,22 +1349,23 @@ describe("handleCallback OAuth reconnect", () => {
       messagingAdsChannel: "whatsapp",
       messagingAdsIntegrationId: "9",
     },
-  ])("retired legacy Ads state $flow no longer completes and falls to the expired-link redirect", async (legacyState) => {
-    await handleCallback(
-      "messenger",
-      buildCallbackRequest("messenger", {
-        workspaceId: "1",
-        referer: REFERER,
-        ...legacyState,
-      }),
-    )
+  ])("retired legacy Ads state $flow is accepted by no callback route", async (legacyState) => {
+    await expect(
+      handleCallback(
+        "messenger",
+        buildCallbackRequest("messenger", {
+          workspaceId: "1",
+          referer: REFERER,
+          nonce: BROWSER_NONCE,
+          ...legacyState,
+        }),
+      ),
+    ).rejects.toThrow("not found")
 
+    expect(mockConsumeOAuthNonce).not.toHaveBeenCalled()
     expect(mockExchangeFacebookAdsCode).not.toHaveBeenCalled()
     expect(mockUpsertFacebookAds).not.toHaveBeenCalled()
     expect(mockUpsertMessagingAdsConnection).not.toHaveBeenCalled()
-    expect(mockRedirect).toHaveBeenCalledWith(
-      "/channels/create?workspaceId=1&error=sessionExpired",
-    )
   })
 
   test("a legacy facebook-ads callback state no longer exchanges or stores anything", async () => {
@@ -820,6 +1375,7 @@ describe("handleCallback OAuth reconnect", () => {
         buildCallbackRequest("facebook-ads", {
           workspaceId: "1",
           referer: REFERER,
+          nonce: BROWSER_NONCE,
         }),
       ),
     ).rejects.toThrow("not found")
@@ -835,6 +1391,7 @@ describe("handleCallback OAuth reconnect", () => {
       buildCallbackRequest("instagram", {
         workspaceId: "1",
         referer: REFERER,
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -852,6 +1409,7 @@ describe("handleCallback OAuth reconnect", () => {
       buildCallbackRequest("instagramFacebook", {
         workspaceId: "1",
         referer: REFERER,
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -876,6 +1434,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer:
           "https://app.example.com/space/1/appointment-calendars/external-calendars",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -941,6 +1500,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer:
           "https://app.example.com/space/1/appointment-calendars/external-calendars",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1034,6 +1594,7 @@ describe("handleCallback OAuth reconnect", () => {
         workspaceId: "1",
         referer:
           "https://app.example.com/space/1/settings/channels?channel=zalo",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1237,7 +1798,11 @@ describe("handleCallback OAuth reconnect", () => {
 
     await handleCallback(
       "threads",
-      buildCallbackRequest("threads", { workspaceId: "1", referer: REFERER }),
+      buildCallbackRequest("threads", {
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+      }),
     )
 
     expect(mockRecordConnectionAuthorization).toHaveBeenCalledTimes(1)
@@ -1261,7 +1826,11 @@ describe("handleCallback OAuth reconnect", () => {
     await expect(
       handleCallback(
         "threads",
-        buildCallbackRequest("threads", { workspaceId: "1", referer: REFERER }),
+        buildCallbackRequest("threads", {
+          workspaceId: "1",
+          referer: REFERER,
+          nonce: BROWSER_NONCE,
+        }),
       ),
     ).rejects.toThrow("boom")
 
@@ -1280,6 +1849,7 @@ describe("handleCallback OAuth reconnect", () => {
       buildCallbackRequest("google-sheets", {
         workspaceId: "1",
         referer: REFERER,
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1299,11 +1869,19 @@ describe("handleCallback OAuth reconnect", () => {
   test("zalo and tiktok connects add no capture at the callback (their handlers own it)", async () => {
     await handleCallback(
       "zalo",
-      buildCallbackRequest("zalo", { workspaceId: "1", referer: REFERER }),
+      buildCallbackRequest("zalo", {
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+      }),
     )
     await handleCallback(
       "tiktok",
-      buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+      buildCallbackRequest("tiktok", {
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+      }),
     )
 
     expect(mockConnectZaloHandler).toHaveBeenCalled()
@@ -1324,7 +1902,11 @@ describe("handleCallback OAuth reconnect", () => {
 
     await handleCallback(
       "tiktok",
-      buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+      buildCallbackRequest("tiktok", {
+        workspaceId: "1",
+        referer: REFERER,
+        nonce: BROWSER_NONCE,
+      }),
     )
 
     const redirectTarget = new URL(mockRedirect.mock.calls[0][0])
@@ -1352,6 +1934,7 @@ describe("handleCallback OAuth reconnect", () => {
       "tiktok",
       buildCallbackRequest("tiktok", {
         referer: "https://app.example.com/",
+        nonce: BROWSER_NONCE,
       }),
     )
 
@@ -1369,7 +1952,11 @@ describe("handleCallback OAuth reconnect", () => {
     await expect(
       handleCallback(
         "tiktok",
-        buildCallbackRequest("tiktok", { workspaceId: "1", referer: REFERER }),
+        buildCallbackRequest("tiktok", {
+          workspaceId: "1",
+          referer: REFERER,
+          nonce: BROWSER_NONCE,
+        }),
       ),
     ).rejects.toThrow("boom")
     expect(mockRedirect).not.toHaveBeenCalled()

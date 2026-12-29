@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   assertWorkspaceSuperAdmin: vi.fn(),
-  consumeOAuthNonce: vi.fn(),
   takeIntent: vi.fn(),
   findMessenger: vi.fn(),
   findInstagram: vi.fn(),
@@ -24,9 +23,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
   assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
-}))
-vi.mock("@/lib/oauth-state-nonce", () => ({
-  consumeOAuthNonce: mocks.consumeOAuthNonce,
 }))
 vi.mock("@/features/meta-conversions/lib/bulk-connect-intent", () => ({
   bulkConnectIntentStore: { take: mocks.takeIntent },
@@ -124,7 +120,6 @@ const messengerRows = (ids: string[]) =>
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
-  mocks.consumeOAuthNonce.mockResolvedValue(true)
   mocks.capiDatasetProvisioner.mockReturnValue(vi.fn())
   mocks.connectCapiWithToken.mockResolvedValue({})
   mocks.recordConnectFailure.mockResolvedValue(true)
@@ -458,17 +453,6 @@ describe("bulk Conversions API connect — request binding", () => {
 
     expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
-  })
-
-  test("a nonce that does not match the cookie never reads the intent", async () => {
-    mocks.consumeOAuthNonce.mockResolvedValueOnce(false)
-
-    await expect(messengerCall()).resolves.toEqual({
-      status: "error",
-      reason: "sessionExpired",
-    })
-
-    expect(mocks.takeIntent).not.toHaveBeenCalled()
   })
 
   test.each([

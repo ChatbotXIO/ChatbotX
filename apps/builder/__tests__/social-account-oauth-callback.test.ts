@@ -7,9 +7,7 @@ const mocks = vi.hoisted(() => ({
   auditRecord: vi.fn(),
   connect: vi.fn(),
   connectAccount: vi.fn(),
-  consumeOAuthNonce: vi.fn(),
   loggerDebug: vi.fn(),
-  matchesOAuthNonce: vi.fn(),
   loggerError: vi.fn(),
   loggerInfo: vi.fn(),
   requiresReconnect: vi.fn(),
@@ -17,10 +15,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
   assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
-}))
-vi.mock("@/lib/oauth-state-nonce", () => ({
-  consumeOAuthNonce: mocks.consumeOAuthNonce,
-  matchesOAuthNonce: mocks.matchesOAuthNonce,
 }))
 vi.mock("@chatbotx.io/business", () => ({
   socialAccountService: { connect: mocks.connect },
@@ -59,11 +53,8 @@ vi.mock("@/features/social-accounts/lib/start-social-account-oauth", () => ({
   SOCIAL_ACCOUNT_OAUTH_FLOW: "socialAccount",
 }))
 
-const {
-  cancelSocialAccountConnect,
-  completeSocialAccountConnect,
-  isOwnSocialAccountCallback,
-} = await import("@/app/integrations/[...integration]/callback-social-account")
+const { completeSocialAccountConnect, isOwnSocialAccountCallback } =
+  await import("@/app/integrations/[...integration]/callback-social-account")
 const { ChatbotXException } = await import("@chatbotx.io/business/errors")
 
 const input = {
@@ -86,7 +77,6 @@ const account = { externalAccountId: "tt-1", provider: "tiktok" }
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
-  mocks.consumeOAuthNonce.mockResolvedValue(true)
   mocks.connectAccount.mockResolvedValue(account)
   mocks.connect.mockResolvedValue({})
   mocks.requiresReconnect.mockReturnValue(false)
@@ -97,35 +87,12 @@ describe("completeSocialAccountConnect", () => {
     ["no flow marker", { ...input.state, flow: undefined }],
     ["a different network", { ...input.state, socialProvider: "threads" }],
     ["no network", { ...input.state, socialProvider: undefined }],
-    ["no nonce", { ...input.state, nonce: undefined }],
   ])("a state with %s is a 404 and nothing is called", async (_name, state) => {
     const outcome = await completeSocialAccountConnect({ ...input, state })
 
     expect(outcome.notFound).toBe(true)
-    expect(mocks.consumeOAuthNonce).not.toHaveBeenCalled()
     expect(mocks.connectAccount).not.toHaveBeenCalled()
     expect(mocks.connect).not.toHaveBeenCalled()
-  })
-
-  test("a missing nonce cookie is a session-expired result, before any provider call", async () => {
-    mocks.consumeOAuthNonce.mockResolvedValue(false)
-
-    const outcome = await completeSocialAccountConnect(input)
-
-    expect(outcome.notFound).toBe(false)
-    expect(outcome.result).toMatchObject({
-      ok: false,
-      reason: "sessionExpired",
-    })
-    expect(mocks.assertWorkspaceSuperAdmin).not.toHaveBeenCalled()
-    expect(mocks.connectAccount).not.toHaveBeenCalled()
-  })
-
-  test("the nonce is single use: it is consumed once, with the state's value", async () => {
-    await completeSocialAccountConnect(input)
-
-    expect(mocks.consumeOAuthNonce).toHaveBeenCalledTimes(1)
-    expect(mocks.consumeOAuthNonce).toHaveBeenCalledWith("n-1")
   })
 
   test("a non-super-admin is a 404 and the code is never exchanged", async () => {
@@ -226,27 +193,6 @@ describe("completeSocialAccountConnect", () => {
       ok: false,
       reason: "sessionExpired",
     })
-  })
-})
-
-describe("cancelSocialAccountConnect", () => {
-  test("a forged cancel (nonce differs from the cookie) leaves the nonce alone", async () => {
-    mocks.matchesOAuthNonce.mockResolvedValue(false)
-
-    const result = await cancelSocialAccountConnect({ nonce: "forged" })
-
-    expect(result).toMatchObject({ ok: false, reason: "sessionExpired" })
-    expect(mocks.consumeOAuthNonce).not.toHaveBeenCalled()
-  })
-
-  test("a genuine cancel consumes the nonce and reports a cancellation", async () => {
-    mocks.matchesOAuthNonce.mockResolvedValue(true)
-
-    const result = await cancelSocialAccountConnect({ nonce: "n-1" })
-
-    expect(result).toMatchObject({ ok: false, reason: "cancelled" })
-    expect(mocks.consumeOAuthNonce).toHaveBeenCalledTimes(1)
-    expect(mocks.consumeOAuthNonce).toHaveBeenCalledWith("n-1")
   })
 })
 

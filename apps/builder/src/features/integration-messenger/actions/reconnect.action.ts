@@ -19,11 +19,13 @@ import {
   reconnectReturnToSchema,
 } from "@/lib/channel-reconnect"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
 import { workspaceSettingsChannelsPath } from "@/lib/workspace/settings-paths"
+
+const MESSENGER_CALLBACK_PATH = "/integrations/messenger/callback"
 
 /**
  * Start an OAuth reconnect for an existing Messenger integration: send the
@@ -77,7 +79,7 @@ export const reconnectMessengerAction = workspaceActionClient
 
       const redirectUrl = await buildProviderCallbackUrl(
         messengerCredential,
-        "/integrations/messenger/callback",
+        MESSENGER_CALLBACK_PATH,
       )
       const referer = buildReconnectReferer({
         channel: "messenger",
@@ -90,14 +92,11 @@ export const reconnectMessengerAction = workspaceActionClient
         clientId: messengerCredential.config.clientId,
         version: messengerCredential.config.version,
         redirectUrl,
-        stateParams: {
+        stateParams: await withOAuthNonce(MESSENGER_CALLBACK_PATH, {
           workspaceId,
           referer,
           reconnectIntegrationId: integrationId,
-          // Binds the round trip to this browser: the callback only stores
-          // the grant when the httpOnly cookie carries the same nonce.
-          nonce: await issueOAuthNonce(),
-        },
+        }),
       })
 
       return redirect(authUrl)

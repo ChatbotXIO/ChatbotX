@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   assertWorkspaceSuperAdmin: vi.fn(),
-  consumeOAuthNonce: vi.fn(),
   findMessenger: vi.fn(),
   findInstagram: vi.fn(),
   connectCapiWithToken: vi.fn(),
@@ -25,9 +24,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth/assert-workspace-super-admin", () => ({
   assertWorkspaceSuperAdmin: mocks.assertWorkspaceSuperAdmin,
-}))
-vi.mock("@/lib/oauth-state-nonce", () => ({
-  consumeOAuthNonce: mocks.consumeOAuthNonce,
 }))
 vi.mock("@chatbotx.io/business", () => ({
   messengerIntegrationService: { findByIdForWorkspace: mocks.findMessenger },
@@ -109,7 +105,6 @@ const instagramInput = {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.assertWorkspaceSuperAdmin.mockResolvedValue(undefined)
-  mocks.consumeOAuthNonce.mockResolvedValue(true)
   mocks.capiDatasetProvisioner.mockReturnValue(mocks.provisioner)
   mocks.connectCapiWithToken.mockResolvedValue({})
   mocks.findMessenger.mockResolvedValue(messengerIntegration)
@@ -134,7 +129,6 @@ beforeEach(() => {
 
 describe("completeMetaCapiConnect — request binding", () => {
   test.each([
-    ["no nonce", { capiChannel: "messenger", capiIntegrationId: "7" }],
     [
       "a channel other than the one this callback serves",
       { capiChannel: "instagram", capiIntegrationId: "7", nonce: "n-1" },
@@ -147,20 +141,6 @@ describe("completeMetaCapiConnect — request binding", () => {
 
     expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
     expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
-  })
-
-  test("sends the admin back with sessionExpired when the nonce does not match the browser's cookie", async () => {
-    mocks.consumeOAuthNonce.mockResolvedValueOnce(false)
-
-    await expect(completeMetaCapiConnect(messengerInput)).resolves.toEqual({
-      status: "error",
-      reason: "sessionExpired",
-    })
-
-    expect(mocks.consumeOAuthNonce).toHaveBeenCalledWith("n-1")
-    expect(mocks.exchangeMessengerCode).not.toHaveBeenCalled()
-    expect(mocks.connectCapiWithToken).not.toHaveBeenCalled()
-    expect(mocks.recordConnectFailure).not.toHaveBeenCalled()
   })
 
   test("refuses a caller who is not a super admin of the workspace", async () => {

@@ -13,6 +13,7 @@ import { getTranslations } from "next-intl/server"
 import { z } from "zod"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import {
@@ -29,6 +30,8 @@ import {
   syncProductsToMetaCatalog,
 } from "../lib/meta-catalog-operations"
 
+const MESSENGER_CALLBACK_PATH = "/integrations/messenger/callback"
+
 export const connectMetaCatalogAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
   .action(async ({ ctx, bindArgsParsedInputs: [workspaceId] }) => {
@@ -42,7 +45,7 @@ export const connectMetaCatalogAction = workspaceActionClient
     }
     const redirectUrl = await buildProviderCallbackUrl(
       credential,
-      "/integrations/messenger/callback",
+      MESSENGER_CALLBACK_PATH,
     )
     const baseUrl = await getOriginUrlFromHeader()
     const referer = new URL(
@@ -54,11 +57,11 @@ export const connectMetaCatalogAction = workspaceActionClient
         clientId: credential.config.clientId,
         version: credential.config.version,
         redirectUrl,
-        stateParams: {
+        stateParams: await withOAuthNonce(MESSENGER_CALLBACK_PATH, {
           workspaceId,
           referer,
           flow: "metaCatalog",
-        },
+        }),
       }),
     )
   })

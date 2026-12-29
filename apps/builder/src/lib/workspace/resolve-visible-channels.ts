@@ -10,7 +10,25 @@ import {
 } from "@chatbotx.io/database/partials"
 import { cache } from "react"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
+import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
+
+/**
+ * The channels the create picker offers: the tenant's channel-visibility
+ * policy narrowed by the pending-provider-approval allowlist. A UI gate, never
+ * authorization (invariant 18). With no workspace yet (`tenantId` undefined)
+ * it is the request host's tenant, which is where the new workspace will be
+ * created. Shared by `/channels/create` and its start routes.
+ */
+export async function resolveCreatableChannels(
+  tenantId: string | undefined,
+): Promise<ChannelType[]> {
+  return await filterPreviewChannels(
+    await tenantService.resolveVisibleChannels({
+      tenantId: tenantId ?? (await resolveRequestTenantId()),
+    }),
+  )
+}
 
 export type ChannelPolicy = {
   /** Tenant-aware owner (`resolveOwnerForWorkspace`) — the platform-credential key. */

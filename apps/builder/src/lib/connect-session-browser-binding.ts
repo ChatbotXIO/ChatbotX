@@ -1,7 +1,7 @@
 import "server-only"
 import { cookies } from "next/headers"
 import { getOriginFromHeader } from "@/lib/domain"
-import { OAUTH_NONCE_COOKIE_PATH } from "@/lib/oauth-state-nonce"
+import { OAUTH_NONCE_COOKIE_PATH } from "@/lib/oauth-callback-provider"
 
 const BINDING_COOKIE_MAX_AGE_SECONDS = 60 * 60
 

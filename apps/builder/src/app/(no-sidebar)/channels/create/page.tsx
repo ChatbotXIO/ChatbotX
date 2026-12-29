@@ -1,7 +1,6 @@
 import {
   platformCredentialService,
   templateInstallIntentService,
-  tenantService,
 } from "@chatbotx.io/business"
 import type { ChannelType } from "@chatbotx.io/database/partials"
 import { availableInstagramLoginTypes } from "@chatbotx.io/integration-instagram/apis/login-type"
@@ -16,26 +15,22 @@ import { MessengerCreate } from "@/features/integration-messenger/components/mes
 import { canConnectMessenger } from "@/features/integration-messenger/lib/can-connect"
 import { SmsConnect } from "@/features/integration-sms/components/sms-connect"
 import { TelegramConnect } from "@/features/integration-telegram/components/telegram-connect"
-import { generateThreadsRedirectUri } from "@/features/integration-threads/libs/oauth"
-import { generateTiktokRedirectUri } from "@/features/integration-tiktok/libs/tiktok"
 import { TIKTOK_PERSONAL_CONNECT_PARAM } from "@/features/integration-tiktok-personal/lib/constants"
 import { VoiceConnect } from "@/features/integration-voice/components/voice-connect"
 import { SimpleCreateWebchat } from "@/features/integration-webchat/simple-create-webchat"
 import WhatsappCreate from "@/features/integration-whatsapp/components/whatsapp-create"
 import { loadWhatsappSessionResult } from "@/features/integration-whatsapp/libs/session-result"
 import { connectWhatsappResultSchema } from "@/features/integration-whatsapp/schema"
-import { generateZaloRedirectUri } from "@/features/integration-zalo/libs/zalo"
 import { ZALO_PERSONAL_CONNECT_PARAM } from "@/features/integration-zalo-personal/lib/constants"
 import { continuesInstallIntent } from "@/features/templates/lib/install-intent-marker"
 import { requireWorkspacePermission } from "@/lib/auth/require-workspace-permission"
 import { getCurrentUserId } from "@/lib/auth/utils"
 import { resolvePlatformOwnerId } from "@/lib/platform-credential-owner"
-import { resolveRequestTenantId } from "@/lib/tenant/request-tenant"
 import {
   CREATE_CHANNEL_ERROR_MESSAGE_KEYS,
   isCreateChannelErrorCode,
 } from "@/lib/workspace/create-first-workspace"
-import { filterPreviewChannels } from "@/lib/workspace/preview-channels"
+import { resolveCreatableChannels } from "@/lib/workspace/resolve-visible-channels"
 
 export const dynamic = "force-dynamic"
 
@@ -91,12 +86,9 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
   // hidden channel keeps working unaffected.
   // `filterPreviewChannels` layers the pending-provider-approval allowlist
   // (Threads) on top of that policy — same UI-only semantics.
-  // Keyed by the workspace's tenant; with no workspace yet, by the host's, which
-  // is where the new workspace will be created.
-  const tenantId =
-    access?.targetWorkspace.tenantId ?? (await resolveRequestTenantId())
-  const visibleChannels = await filterPreviewChannels(
-    await tenantService.resolveVisibleChannels({ tenantId }),
+  // Keyed by the workspace's tenant; with no workspace yet, by the host's.
+  const visibleChannels = await resolveCreatableChannels(
+    access?.targetWorkspace.tenantId,
   )
   const isVisible = (channel: ChannelType) => visibleChannels.includes(channel)
 
@@ -292,19 +284,22 @@ export default async function CreateChannelPage(props: CreateChannelPageProps) {
     )
   }
 
+  // Threads, Zalo and TikTok bind their OAuth state to this browser with a
+  // cookie, which a Server Component's render cannot set: their start routes do.
   if (selectedChannel === "threads" && threads && isVisible("threads")) {
-    const redirectUri = await generateThreadsRedirectUri(threads, workspaceId)
-    redirect(redirectUri)
+    redirect(
+      getStartHref({ startPath: "/channels/create/threads", workspaceId }),
+    )
   }
 
   if (selectedChannel === "zalo" && zalo && isVisible("zalo")) {
-    const redirectUri = await generateZaloRedirectUri(zalo, workspaceId)
-    redirect(redirectUri)
+    redirect(getStartHref({ startPath: "/channels/create/zalo", workspaceId }))
   }
 
   if (selectedChannel === "tiktok" && tiktok && isVisible("tiktok")) {
-    const redirectUri = await generateTiktokRedirectUri(tiktok, workspaceId)
-    redirect(redirectUri)
+    redirect(
+      getStartHref({ startPath: "/channels/create/tiktok", workspaceId }),
+    )
   }
 
   // `instagramFacebook` is deliberately absent: it is a login flavor of the

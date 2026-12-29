@@ -10,7 +10,7 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { connectTabPath } from "./connect-route"
@@ -63,13 +63,12 @@ export async function startSocialAccountOAuth(input: {
     adapter.generateAuthUrl({
       clientId: credential.config.clientId,
       redirectUrl,
-      stateParams: {
+      stateParams: await withOAuthNonce(adapter.callbackPath, {
         flow: SOCIAL_ACCOUNT_OAUTH_FLOW,
-        nonce: await issueOAuthNonce(),
         referer,
         socialProvider: provider,
         workspaceId: workspace.id,
-      },
+      }),
     }),
   )
 }

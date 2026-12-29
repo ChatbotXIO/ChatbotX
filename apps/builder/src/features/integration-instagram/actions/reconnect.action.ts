@@ -20,7 +20,7 @@ import {
   reconnectReturnToSchema,
 } from "@/lib/channel-reconnect"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
@@ -70,11 +70,12 @@ export const reconnectInstagramAction = workspaceActionClient
         throw new ChatbotXException("Instagram App settings not found")
       }
 
+      const callbackPath = connectedWithFacebookLogin
+        ? "/integrations/instagram-facebook/callback"
+        : "/integrations/instagram/callback"
       const redirectUrl = await buildProviderCallbackUrl(
         instagramCredential,
-        connectedWithFacebookLogin
-          ? "/integrations/instagram-facebook/callback"
-          : "/integrations/instagram/callback",
+        callbackPath,
       )
       const referer = buildReconnectReferer({
         channel: "instagram",
@@ -87,14 +88,11 @@ export const reconnectInstagramAction = workspaceActionClient
         clientId: instagramCredential.config.clientId,
         version: instagramCredential.config.version,
         redirectUrl,
-        stateParams: {
+        stateParams: await withOAuthNonce(callbackPath, {
           workspaceId,
           referer,
           reconnectIntegrationId: integrationId,
-          // Binds the round trip to this browser: the callback only stores
-          // the grant when the httpOnly cookie carries the same nonce.
-          nonce: await issueOAuthNonce(),
-        },
+        }),
       }
       if (connectedWithFacebookLogin) {
         return redirect(generateInstagramFacebookAuthUrl(authUrlParams))

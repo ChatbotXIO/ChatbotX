@@ -8,9 +8,12 @@ import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { workspaceIdrequestParams } from "@/features/common/schema"
 import { getOriginUrlFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
+
+const MESSENGER_CALLBACK_PATH = "/integrations/messenger/callback"
 
 export const connectLeadAdsAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
@@ -38,7 +41,7 @@ export const connectLeadAdsAction = workspaceActionClient
       // Lead Ads list on completion or cancel.
       const redirectUrl = await buildProviderCallbackUrl(
         messengerCredential,
-        "/integrations/messenger/callback",
+        MESSENGER_CALLBACK_PATH,
       )
       const baseUrl = await getOriginUrlFromHeader()
       const referer = new URL(
@@ -50,11 +53,11 @@ export const connectLeadAdsAction = workspaceActionClient
         clientId: messengerCredential.config.clientId,
         version: messengerCredential.config.version,
         redirectUrl,
-        stateParams: {
+        stateParams: await withOAuthNonce(MESSENGER_CALLBACK_PATH, {
           workspaceId: ctx.workspace.id,
           referer,
           flow: "facebookLeadAds",
-        },
+        }),
       })
 
       return redirect(authUrl)

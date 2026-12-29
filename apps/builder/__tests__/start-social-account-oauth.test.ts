@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   assertWorkspaceSuperAdmin: vi.fn(),
   buildProviderCallbackUrl: vi.fn(),
   getOriginUrlFromHeader: vi.fn(),
-  issueOAuthNonce: vi.fn(),
+  withOAuthNonce: vi.fn(),
   redirect: vi.fn(),
   resolveForOwner: vi.fn(),
   resolveOwnerForWorkspace: vi.fn(),
@@ -40,7 +40,7 @@ vi.mock("@/lib/domain", () => ({
   getOriginUrlFromHeader: mocks.getOriginUrlFromHeader,
 }))
 vi.mock("@/lib/oauth-state-nonce", () => ({
-  issueOAuthNonce: mocks.issueOAuthNonce,
+  withOAuthNonce: mocks.withOAuthNonce,
 }))
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -86,7 +86,12 @@ beforeEach(() => {
       `https://broker.example.test${path}`,
   )
   mocks.getOriginUrlFromHeader.mockResolvedValue("https://builder.example.test")
-  mocks.issueOAuthNonce.mockResolvedValue("nonce-1")
+  mocks.withOAuthNonce.mockImplementation(
+    async (_callbackPath: string, state: object) => ({
+      ...state,
+      nonce: "nonce-1",
+    }),
+  )
 })
 
 describe("startSocialAccountOAuth", () => {
@@ -96,7 +101,7 @@ describe("startSocialAccountOAuth", () => {
     await expect(start("tiktok")).rejects.toThrow("forbidden")
 
     expect(mocks.resolveForOwner).not.toHaveBeenCalled()
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 
   test("TikTok uses its own publishing app, not the inbox one, and asks for the publishing scopes", async () => {
@@ -124,7 +129,7 @@ describe("startSocialAccountOAuth", () => {
 
     await expect(start("tiktok")).rejects.toThrow()
 
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 
   test("a workspace without the platform app configured is refused", async () => {
@@ -132,7 +137,7 @@ describe("startSocialAccountOAuth", () => {
 
     await expect(start("tiktok")).rejects.toThrow()
 
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 
   test.each([
@@ -148,7 +153,7 @@ describe("startSocialAccountOAuth", () => {
     ).rejects.toThrow("providerNotSupported")
 
     expect(mocks.resolveForOwner).not.toHaveBeenCalled()
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
   })
 
   test("the state names the flow, the network, the workspace and a fresh nonce", async () => {
@@ -169,6 +174,6 @@ describe("startSocialAccountOAuth", () => {
   test("the nonce is issued once per start", async () => {
     await start("tiktok")
 
-    expect(mocks.issueOAuthNonce).toHaveBeenCalledTimes(1)
+    expect(mocks.withOAuthNonce).toHaveBeenCalledTimes(1)
   })
 })

@@ -92,19 +92,12 @@ vi.mock("@/features/integration-messenger/components/messenger-create", () => ({
 vi.mock("@/features/integration-telegram/components/telegram-connect", () => ({
   TelegramConnect: () => null,
 }))
-vi.mock("@/features/integration-tiktok/libs/tiktok", () => ({
-  generateTiktokRedirectUri: vi.fn(async () => ""),
-}))
 vi.mock("@/features/integration-webchat/simple-create-webchat", () => ({
   SimpleCreateWebchat: () => null,
 }))
 vi.mock("@/features/integration-whatsapp/components/whatsapp-create", () => ({
   default: () => null,
 }))
-vi.mock("@/features/integration-zalo/libs/zalo", () => ({
-  generateZaloRedirectUri: vi.fn(async () => ""),
-}))
-
 const { default: CreateChannelPage } = await import(
   "../src/app/(no-sidebar)/channels/create/page"
 )

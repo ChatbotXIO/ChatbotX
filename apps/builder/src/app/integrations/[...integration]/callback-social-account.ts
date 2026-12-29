@@ -13,7 +13,6 @@ import {
 import { SOCIAL_ACCOUNT_OAUTH_FLOW } from "@/features/social-accounts/lib/start-social-account-oauth"
 import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import { logger } from "@/lib/log"
-import { consumeOAuthNonce, matchesOAuthNonce } from "@/lib/oauth-state-nonce"
 
 type ProviderCredentialConfig = {
   clientId: string
@@ -66,31 +65,14 @@ const missingPermissionsOf = (error: ChatbotXException): string[] =>
   (error.data?.permissions?.toString() ?? "").split(", ").filter(Boolean)
 
 /**
- * What a `?error=` callback of the publishing connect reports. The state is
- * attacker-forgeable, so the single-use nonce is only spent, and the attempt
- * only reported as cancelled, when the state's nonce matches the browser's
- * cookie; a forged cancel leaves the victim's in-progress connect intact.
- */
-export async function cancelSocialAccountConnect(state: {
-  nonce?: string
-}): Promise<SocialConnectResult> {
-  if (!(await matchesOAuthNonce(state.nonce))) {
-    return socialConnectFailure("sessionExpired")
-  }
-  // The cancelled attempt is over: drop the nonce so it cannot be replayed.
-  await consumeOAuthNonce(state.nonce)
-  return socialConnectFailure("cancelled")
-}
-
-/**
  * Finishes the publishing connect for the OAuth callback.
  *
  * The callback is an API boundary and `state` is attacker-forgeable (base64 JSON
  * round-tripped through the platform), so before any provider call this proves,
- * in order: the state names this callback's network and carries a nonce; the
- * browser holds the single-use nonce issued when Connect was pressed; the caller
- * is a super admin of the workspace. Only then it exchanges the code and stores
- * the identity, granted permissions and destinations exactly as the platform
+ * in order (after `handleCallback` consumed the browser's single-use nonce,
+ * issued for exactly this state): the state names this callback's network;
+ * the caller is a super admin of the workspace. Only then it exchanges the code
+ * and stores the identity, granted permissions and destinations exactly as the platform
  * answered — nothing from `state` beyond the workspace and network is trusted.
  * It creates no inbox, integration or messaging webhook.
  */
@@ -100,7 +82,7 @@ export async function completeSocialAccountConnect(input: {
   credentialConfig: ProviderCredentialConfig
   provider: SocialAccountProvider
   request: { ipAddress: string; userAgent: string | undefined }
-  state: { flow?: string; nonce?: string; socialProvider?: string }
+  state: { flow?: string; socialProvider?: string }
   userId: string
   workspaceId: string
 }): Promise<SocialConnectOutcome> {
@@ -108,25 +90,13 @@ export async function completeSocialAccountConnect(input: {
 
   if (
     state.flow !== SOCIAL_ACCOUNT_OAUTH_FLOW ||
-    state.socialProvider !== provider ||
-    !state.nonce
+    state.socialProvider !== provider
   ) {
     logger.debug(
       { workspaceId, provider },
       "socialAccount OAuth state is incomplete",
     )
     return NOT_FOUND
-  }
-  // The caller already passed the session and membership checks, so a missing
-  // nonce is almost always a legitimate admin whose cookie expired or was
-  // replaced by a second Connect in another tab: answer with a result (a redirect
-  // that also carries the cookie deletion), not a bare 404.
-  if (!(await consumeOAuthNonce(state.nonce))) {
-    logger.info(
-      { workspaceId, userId, provider },
-      "socialAccount OAuth callback without the matching nonce cookie",
-    )
-    return outcome(socialConnectFailure("sessionExpired"))
   }
   try {
     await assertWorkspaceSuperAdmin(workspaceId)

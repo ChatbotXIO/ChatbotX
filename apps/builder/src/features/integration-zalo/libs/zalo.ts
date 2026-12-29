@@ -1,7 +1,10 @@
 import type { ZaloCredentialPublic } from "@chatbotx.io/database/partials"
 import { generateAuthUrl } from "@chatbotx.io/integration-zalo"
 import { getOriginFromHeader } from "@/lib/domain"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+
+const ZALO_CALLBACK_PATH = "/integrations/zalo/callback"
 
 export async function generateZaloRedirectUri(
   credential: {
@@ -19,7 +22,7 @@ export async function generateZaloRedirectUri(
   // other integrations.
   const redirectUrl = await buildProviderCallbackUrl(
     credential,
-    "/integrations/zalo/callback",
+    ZALO_CALLBACK_PATH,
   )
   const referer = workspaceId
     ? new URL(`/space/${workspaceId}`, baseUrl).toString()
@@ -29,9 +32,9 @@ export async function generateZaloRedirectUri(
     clientId: credential.publicConfig.clientId,
     clientSecret: "",
     redirectUrl,
-    stateParams: {
+    stateParams: await withOAuthNonce(ZALO_CALLBACK_PATH, {
       workspaceId,
       referer,
-    },
+    }),
   })
 }

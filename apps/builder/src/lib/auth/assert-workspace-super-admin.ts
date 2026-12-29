@@ -22,15 +22,25 @@ export async function assertSuperAdminPermission(
   }
 }
 
+/** Whether the signed-in user is a super admin of `workspaceId` (a non-member is not). Lookup errors propagate. */
+export async function isWorkspaceSuperAdmin(
+  workspaceId: string,
+): Promise<boolean> {
+  const currentUserAndTargetWorkspace =
+    await getCurrentUserAndTargetWorkspace(workspaceId)
+  return hasWorkspacePermission(
+    currentUserAndTargetWorkspace?.targetWorkspaceMember.permissions ?? {},
+    "superAdmin",
+  )
+}
+
 export async function assertWorkspaceSuperAdmin(
   workspaceId: string,
 ): Promise<void> {
-  const currentUserAndTargetWorkspace =
-    await getCurrentUserAndTargetWorkspace(workspaceId)
-
-  await assertSuperAdminPermission(
-    currentUserAndTargetWorkspace?.targetWorkspaceMember.permissions ?? {},
-  )
+  if (!(await isWorkspaceSuperAdmin(workspaceId))) {
+    const t = await getTranslations()
+    throw new ChatbotXException(t("errors.superAdminRequired"))
+  }
 }
 
 /** The member must hold `key` (a super admin always does); for a permission that depends on the input, which a safe-action or oRPC middleware cannot see. */

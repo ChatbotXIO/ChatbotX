@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   resolveOwnerForWorkspace: vi.fn(),
   buildProviderCallbackUrl: vi.fn(),
   getOriginUrlFromHeader: vi.fn(),
-  issueOAuthNonce: vi.fn(),
+  withOAuthNonce: vi.fn(),
   putIntent: vi.fn(),
 }))
 
@@ -44,7 +44,7 @@ vi.mock("@/lib/domain", () => ({
   getOriginUrlFromHeader: mocks.getOriginUrlFromHeader,
 }))
 vi.mock("@/lib/oauth-state-nonce", () => ({
-  issueOAuthNonce: mocks.issueOAuthNonce,
+  withOAuthNonce: mocks.withOAuthNonce,
 }))
 vi.mock("@/features/meta-conversions/lib/bulk-connect-intent", () => ({
   bulkConnectIntentStore: { put: mocks.putIntent },
@@ -115,7 +115,12 @@ beforeEach(() => {
       `https://broker.example.test${path}`,
   )
   mocks.getOriginUrlFromHeader.mockResolvedValue("https://builder.example.test")
-  mocks.issueOAuthNonce.mockResolvedValue("nonce-1")
+  mocks.withOAuthNonce.mockImplementation(
+    async (_callbackPath: string, state: object) => ({
+      ...state,
+      nonce: "nonce-1",
+    }),
+  )
   mocks.putIntent.mockResolvedValue(undefined)
 })
 
@@ -183,7 +188,7 @@ describe("startBulkMetaCapiOAuth", () => {
     )
 
     expect(mocks.findMessenger).not.toHaveBeenCalled()
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
     expect(mocks.putIntent).not.toHaveBeenCalled()
   })
 
@@ -228,7 +233,7 @@ describe("startBulkMetaCapiOAuth", () => {
     await expect(start([messenger("101")])).rejects.toThrow("nope")
 
     expect(mocks.findMessenger).not.toHaveBeenCalled()
-    expect(mocks.issueOAuthNonce).not.toHaveBeenCalled()
+    expect(mocks.withOAuthNonce).not.toHaveBeenCalled()
     expect(mocks.putIntent).not.toHaveBeenCalled()
   })
 

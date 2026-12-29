@@ -301,7 +301,7 @@ beforeEach(() => {
 })
 
 describe("handleCallback — ConnectSession state dispatch", () => {
-  test("a raw sessionId.nonce state still parses as valid JSON/base64 gets routed to the legacy switch and 404s for messenger without a workspaceId/user session", async () => {
+  test("a base64-JSON state is routed to the legacy path, where a state without a nonce is not one of ours", async () => {
     // Confirms the dispatch regex is specific: legacy base64-JSON states
     // never accidentally match `^\d+\.[A-Za-z0-9_-]+$` (e.g. plain digits
     // followed by more base64 chars containing "="/"+"/"/" would not match).

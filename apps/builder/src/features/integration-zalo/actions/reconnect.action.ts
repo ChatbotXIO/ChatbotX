@@ -9,11 +9,15 @@ import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import { generateAuthUrl } from "@chatbotx.io/integration-zalo"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { redirect } from "next/navigation"
+import { assertSuperAdminPermission } from "@/lib/auth/assert-workspace-super-admin"
+import type { PermissionsInput } from "@/lib/auth/permission-routes"
 import { getOriginUrlFromHeader } from "@/lib/domain"
-import { issueOAuthNonce } from "@/lib/oauth-state-nonce"
+import { withOAuthNonce } from "@/lib/oauth-state-nonce"
 import { resolveOwnerForWorkspace } from "@/lib/platform-credential-owner"
 import { buildProviderCallbackUrl } from "@/lib/provider-origin"
 import { workspaceActionClient } from "@/lib/safe-action"
+
+const ZALO_CALLBACK_PATH = "/integrations/zalo/callback"
 
 /**
  * Start an OAuth reconnect for an existing Zalo OA integration: send the user
@@ -29,8 +33,13 @@ export const reconnectZaloAction = workspaceActionClient
       ctx,
     }: {
       bindArgsParsedInputs: readonly [string, string]
-      ctx: { workspace: WorkspaceModel }
+      ctx: {
+        workspace: WorkspaceModel
+        workspaceMemberPermissions: PermissionsInput
+      }
     }) => {
+      // The callback re-checks the same permission before the code exchange.
+      await assertSuperAdminPermission(ctx.workspaceMemberPermissions)
       // Throws when the integration does not belong to this workspace.
       await zaloIntegrationService.findById({
         id: integrationId,
@@ -49,7 +58,7 @@ export const reconnectZaloAction = workspaceActionClient
       // custom domain for a tenant-owned credential, else the broker.
       const redirectUrl = await buildProviderCallbackUrl(
         zaloCredential,
-        "/integrations/zalo/callback",
+        ZALO_CALLBACK_PATH,
       )
       const baseUrl = await getOriginUrlFromHeader()
       const referer = new URL(
@@ -63,12 +72,11 @@ export const reconnectZaloAction = workspaceActionClient
         // by the callback's token exchange, never in the browser redirect.
         clientSecret: "",
         redirectUrl,
-        stateParams: {
+        stateParams: await withOAuthNonce(ZALO_CALLBACK_PATH, {
           workspaceId,
           referer,
           reconnectIntegrationId: integrationId,
-          nonce: await issueOAuthNonce(),
-        },
+        }),
       })
 
       return redirect(authUrl)

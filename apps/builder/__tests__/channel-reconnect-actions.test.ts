@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 type ReconnectActionArgs = {
   bindArgsParsedInputs: [string, string] | [string, string, string]
-  ctx: { workspace: { id: string; ownerId: string } }
+  ctx: {
+    workspace: { id: string; ownerId: string }
+    workspaceMemberPermissions?: Record<string, boolean>
+  }
 }
 
 type ReconnectActionHandler = (args: ReconnectActionArgs) => Promise<unknown>
@@ -50,8 +53,14 @@ const {
 }))
 
 // The browser binding of the round trip; its cookie handling is covered in oauth-state-nonce.test.ts.
+const mockWithOAuthNonce = vi.hoisted(() =>
+  vi.fn(async (_callbackPath: string, state: object) => ({
+    ...state,
+    nonce: "nonce-1",
+  })),
+)
 vi.mock("@/lib/oauth-state-nonce", () => ({
-  issueOAuthNonce: vi.fn(async () => "nonce-1"),
+  withOAuthNonce: mockWithOAuthNonce,
 }))
 
 vi.mock("@/lib/safe-action", () => ({
@@ -128,6 +137,12 @@ vi.mock("next/navigation", () => ({
   redirect: mockRedirect,
 }))
 
+// The super-admin guard only reads the member's permissions here; the
+// session lookup it also exports must not open the database.
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: vi.fn(),
+}))
+
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
 }))
@@ -173,17 +188,44 @@ const executeInstagramReconnect = () =>
     ctx: { workspace: { id: "ws-1", ownerId: "owner-1" } },
   })
 
-const executeZaloReconnect = () =>
+const SUPER_ADMIN = { superAdmin: true }
+
+const executeZaloReconnect = (workspaceMemberPermissions = SUPER_ADMIN) =>
   reconnectZaloHandler({
     bindArgsParsedInputs: ["ws-1", "iz-1"],
-    ctx: { workspace: { id: "ws-1", ownerId: "owner-1" } },
+    ctx: {
+      workspace: { id: "ws-1", ownerId: "owner-1" },
+      workspaceMemberPermissions,
+    },
   })
 
-const executeThreadsReconnect = () =>
+const executeThreadsReconnect = (workspaceMemberPermissions = SUPER_ADMIN) =>
   reconnectThreadsHandler({
     bindArgsParsedInputs: ["ws-1", "th-1"],
-    ctx: { workspace: { id: "ws-1", ownerId: "owner-1" } },
+    ctx: {
+      workspace: { id: "ws-1", ownerId: "owner-1" },
+      workspaceMemberPermissions,
+    },
   })
+
+// The Threads and Zalo callbacks re-check super admin before the code
+// exchange; the start refuses anyone else so no member is sent to a dead end.
+describe.each([
+  ["reconnectZaloAction", executeZaloReconnect, mockGenerateZaloAuthUrl],
+  [
+    "reconnectThreadsAction",
+    executeThreadsReconnect,
+    mockGenerateThreadsAuthUrl,
+  ],
+])("%s", (_name, execute, generateAuthUrl) => {
+  test("refuses a member who is not a super admin before any credential or dialog", async () => {
+    await expect(execute({ superAdmin: false })).rejects.toThrow(
+      "errors.superAdminRequired",
+    )
+    expect(mockResolveForOwner).not.toHaveBeenCalled()
+    expect(generateAuthUrl).not.toHaveBeenCalled()
+  })
+})
 
 describe("reconnectMessengerAction", () => {
   beforeEach(() => {
@@ -221,6 +263,13 @@ describe("reconnectMessengerAction", () => {
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://facebook.example/auth")
+    expect(mockWithOAuthNonce).toHaveBeenCalledWith(
+      "/integrations/messenger/callback",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        reconnectIntegrationId: "im-1",
+      }),
+    )
   })
 
   test("sends a Page holding a pasted System User token to the Update token dialog instead of a login", async () => {
@@ -415,6 +464,13 @@ describe("reconnectInstagramAction", () => {
     expect(mockRedirect).toHaveBeenCalledWith(
       "https://facebook.example/instagram-auth",
     )
+    expect(mockWithOAuthNonce).toHaveBeenCalledWith(
+      "/integrations/instagram-facebook/callback",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        reconnectIntegrationId: "ig-1",
+      }),
+    )
   })
 
   test("throws when the integration does not exist in the workspace", async () => {
@@ -465,6 +521,13 @@ describe("reconnectZaloAction", () => {
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://zalo.example/auth")
+    expect(mockWithOAuthNonce).toHaveBeenCalledWith(
+      "/integrations/zalo/callback",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        reconnectIntegrationId: "iz-1",
+      }),
+    )
   })
 
   test("throws when the integration does not exist in the workspace", async () => {
@@ -544,6 +607,13 @@ describe("reconnectThreadsAction", () => {
       },
     })
     expect(mockRedirect).toHaveBeenCalledWith("https://threads.example/auth")
+    expect(mockWithOAuthNonce).toHaveBeenCalledWith(
+      "/integrations/threads/callback",
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        reconnectIntegrationId: "th-1",
+      }),
+    )
   })
 
   test("throws a translated not-found error when the integration is missing", async () => {
@@ -595,7 +665,10 @@ describe("reconnect actions — returnTo", () => {
   })
 
   test("postsConnect sends every Meta reconnect back to the Posts Connect tab", async () => {
-    const ctx = { workspace: { id: "ws-1", ownerId: "owner-1" } }
+    const ctx = {
+      workspace: { id: "ws-1", ownerId: "owner-1" },
+      workspaceMemberPermissions: SUPER_ADMIN,
+    }
 
     await reconnectMessengerHandler({
       bindArgsParsedInputs: ["ws-1", "im-1", "postsConnect"],
